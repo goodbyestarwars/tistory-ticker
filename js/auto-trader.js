@@ -1289,7 +1289,7 @@
     if (acctTab === 'deposit') {
       if (!ac) return pendingPanelHtml('예수금', '예수금·주문가능금액');
       return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>예수금</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>'
-        + '<p class="at-kpi"><small>주문가능금액(100% 증거금)</small> <b>' + (ac.orderable == null ? '—' : fmtWon(ac.orderable) + '원') + '</b></p>'
+        + '<section class="at-kpi at-kpi-one"><div><small>주문가능금액(100% 증거금)</small><b>' + (ac.orderable == null ? '—' : fmtWon(ac.orderable) + '원') + '</b></div></section>'
         + '<p class="at-note">엔진 매수 판단에 쓰는 주문가능금액입니다. 총 예수금·D+2 예수금·출금가능액은 아직 조회하지 않아 표시하지 않습니다.</p></section>';
     }
     if (acctTab === 'pending') {
