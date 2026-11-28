@@ -408,6 +408,9 @@ dict 구성을 함께 대조한다.
 | POST | `/autotrader/command` | 관리자 Google 세션 + 허용 Origin | `{"action":"start"\|"stop"}`. start=autotrader-live 타이머 켜기(휴장일·UNKNOWN 주문·이중 실행·텔레그램 충돌·상태 미수신이면 409), stop=타이머 끄기+실행 중 서비스 중지(항상 접수). 모든 호출은 서버 감사 로그(시각·계정·결과). 주문 API 아님 |
 | POST | `/autotrader/agent/sync` | `X-Ts`/`X-Sig`(HMAC-SHA256, `AUTOTRADER_CONTROL_SECRET`, 60초 창) | Google VM 에이전트 전용. 상태 업로드와 대기 명령 1건 수신. 브라우저 세션은 받지 않음 |
 | GET | `/health/ai-comments` | 없음 | AI 코멘트 상태(비밀 없음): `state`(정상/대기/오류/꺼짐), `callsToday`·`tokensToday`와 상한, 묶음별 `lastSuccessAt`·`lastRun`·`consecutiveFailures`, `visibleComments`, `hiddenComments`. `/health/schedules.internalJobs`에도 요약 |
+| GET | `/health/system` | 관리자 Google 세션(403) | 시스템 상태(2026-11-28): `sources[]`(원천 저장소별 `kind` 일배치/장중 수집/변경분 갱신, `cadence`, `dataDate`·`expectedDate` 또는 `lastAt`·`ageSec`, `state` 정상/지연/멈춤/장외/정보/미확인, `screens`), `caches[]`(캐시 JSON 갱신 시각), `realtime[]`(KIS WS), `schedules`(=/health/schedules), `deploy`(VM 배포 커밋). 읽기 전용 SQLite·파일 시각만, 외부 API 호출 없음, `Cache-Control: no-store` |
+| GET | `/health/system/garbage?force=0|1` | 관리자 Google 세션(403) | 서버 가비지 점검 `findings[]`(1시간 넘은 임시 파일, 끝난 작업의 24시간 넘은 진행 파일, 실행 중으로 남은 작업 기록, 일봉·수급·검색기 미래 날짜, 0원·음수·고가<저가 행), `storage`(디스크·DB/WAL 크기). 10분 캐시, `force=1`은 6회/창 |
+| POST | `/health/system/cleanup` | 관리자 Google 세션 + 허용 Origin | 안전 정리: 앱 폴더 바로 아래 1시간 넘은 `*.tmp`와 실행 중이 아닌 작업의 24시간 넘은 `scan_progress_*.json`만 삭제. DB 행·잠금·캐시 JSON은 지우지 않음. 응답 `removed`·`failed`·`freedBytes` |
 | GET | `/money-picks` | 없음 | 증시온도 '돈이 몰린 섹터' 대표 종목의 최근 14일 기록 `{history:[{date,code,name,theme,rank,rec_price}],windowDays,recordAfter,perTheme}`. 기준가만 주며 수익률은 화면이 현재가로 계산 |
 | GET | `/theme-list` | 없음 | 키움 전체 테마 목록 `{themes:[{code,name,stock_count,change_rate}],count}`(카테고리 추가 후보, 3분 백그라운드 값) |
 | GET | `/theme-stocks?code=` | 없음 | 한 테마의 구성종목 `{code,stocks:[{code,name,price,change_rate}]}`. 목록에 있는 테마코드만, 3분 캐시, 시장(KOSPI/KOSDAQ) 구분 없음 |

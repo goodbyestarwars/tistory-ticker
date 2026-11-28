@@ -48,7 +48,7 @@
     if (/^\/pages?\/strategy-search(?:\/|$)/.test(p)) return 'strategy';
     if (/^\/pages?\/(?:foreign-flow|dcf)(?:\/|$)/.test(p)) return 'analysis';
     if (/^\/pages?\/watchlist$/.test(p)) return 'my';
-    if (/^\/pages?\/auto-trader$/.test(p)) return 'autotrader';
+    if (/^\/pages?\/auto-trader$/.test(p)) return q.get('view') === 'system-health' ? '@admin' : 'autotrader'; // 시스템 상태: 서버 확인 관리자만
     return '';
   }
   function screenOfHref(href) {

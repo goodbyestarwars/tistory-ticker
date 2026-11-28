@@ -62,14 +62,19 @@
   }
   window.__isBlogAdmin = isBlogAdmin;
   // end:true = PC(721px 이상)에서 메뉴바 오른쪽 끝에 붙인다(2026-10-11 요청: MY 옆이 아니라 오른쪽 끝). 모바일은 가로 스크롤 줄의 맨 끝 그대로.
-  { // 표시도 NineAccess의 서버 역할별 체크값만 사용한다.
-    NAV_ALL.push({ href: '/page/auto-trader', label: '자동매매', end: true });
-    // Same display gate and group as auto-trader. Actual KIS access still requires
-    // the verified Google administrator session at the server gateway.
-    NAV_ALL.push({href:'https://goodbyestar.cloud/kis-tool/', label:'트레이딩 도구', end:true});
-  }
-  // 관리자 화면 ON/OFF 설정(서버가 확인한 Google 관리자 세션일 때만 보인다 - NineAccess '@admin').
-  NAV_ALL.push({ href: '#access-settings', label: '화면 설정', end: true });
+  // 2026-11-28 사용자 지시: 관리자 도구를 '관리자' 한 묶음(메뉴바 오른쪽 끝)으로 모은다.
+  // 각 항목의 표시는 그대로 NineAccess 서버 판정을 따른다(자동매매=autotrader, 트레이딩 도구=kis,
+  // 화면 설정·시스템 상태=@admin). KIS 실제 접근은 서버 게이트웨이의 Google 관리자 세션이 따로 확인한다.
+  NAV_ALL.push({
+    label: '관리자', end: true,
+    children: [
+      { href: '/page/auto-trader', label: '자동매매' },
+      { href: 'https://goodbyestar.cloud/kis-tool/', label: '트레이딩 도구' },
+      { href: '#access-settings', label: '화면 설정' },
+      // 데이터 원천 동기화·예약 작업·서버 가비지 점검(js/system-health.js). 같은 관리자 페이지의 view로 연다.
+      { href: '/page/auto-trader?view=system-health', label: '시스템 상태' }
+    ]
+  });
 
   /* 2026-11-11 화면 접근 정책: 보이는 메뉴는 NineAccess(서버 정책)로 거른다. 판정 전·장애 시에는 공개 4개만.
      NineAccess가 아직 로드되지 않았을 때도 같은 4개 주소만 허용한다(fail-closed). */
@@ -122,12 +127,20 @@
     independentChart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
     averaging: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
     nasdaqFx: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+    autoTrader: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+    tradingTool: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
+    settings: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+    health: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
     dot: '<circle cx="12" cy="12" r="3"/>'
   };
 
 
   function navIconKey(item) {
     var href = String(item.href || '');
+    if (href.indexOf('view=system-health') !== -1) return 'health';
+    if (href.indexOf('auto-trader') !== -1) return 'autoTrader';
+    if (href.indexOf('kis-tool') !== -1) return 'tradingTool';
+    if (href === '#access-settings') return 'settings';
     if (href.indexOf('main-news') !== -1) return 'news';
     if (href.indexOf('view=stocks') !== -1) return 'stocks';
     if (href.indexOf('view=map') !== -1) return 'map';
@@ -223,7 +236,8 @@
     if (currentPath() !== parts[0]) return false;
     var query = new URLSearchParams(location.search);
     if (parts[1] === 'tab=crypto') return (query.get('tab') || '').toLowerCase() === 'crypto';
-    if (!parts[1]) return query.get('view') !== 'stocks' && query.get('view') !== 'map' && query.get('view') !== 'auto';
+    if (!parts[1]) return query.get('view') !== 'stocks' && query.get('view') !== 'map' && query.get('view') !== 'auto' && query.get('view') !== 'system-health';
+    if (parts[1].indexOf('view=system-health') === 0) return query.get('view') === 'system-health';
     if (parts[1].indexOf('view=auto') === 0) return query.get('view') === 'auto';
     if (parts[1].indexOf('tool=independent-chart') === 0) return query.get('tool') === 'independent-chart';
     if (parts[1].indexOf('view=map') === 0) return query.get('view') === 'map';

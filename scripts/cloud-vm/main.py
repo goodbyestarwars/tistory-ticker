@@ -1708,6 +1708,44 @@ def health_volume_profile(request: Request):
     return envelope(volume_profile_collector.get_status())
 
 
+@app.get('/health/system')
+def health_system(request: Request):
+    """관리자 시스템 상태(2026-11-28): 원천 저장소별 갱신 방식·마지막 동기화·판정 + 예약 작업 + 배포 커밋.
+
+    읽기 전용 SQLite·파일 시각·기존 스냅샷만 쓰고 외부 API를 부르지 않는다. 관리자 Google 세션 전용."""
+    from fastapi.responses import JSONResponse
+    import system_health
+    _autotrader_admin(request)
+    _check_rate_limit('health_system', request, max_per_window=30)
+    sha, recorded_at = _deployed_commit()
+    data = system_health.inventory()
+    data['schedules'] = schedule_health.snapshot()
+    data['deploy'] = {'deployedCommit': sha, 'deployedCommitShort': sha[:7] if sha else None,
+                      'deployRecordedAt': recorded_at, 'processStartedAt': _PROCESS_STARTED_AT}
+    return JSONResponse(envelope(data), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
+
+
+@app.get('/health/system/garbage')
+def health_system_garbage(request: Request, force: int = Query(0, ge=0, le=1)):
+    """서버 가비지 점검(임시 파일·끝난 작업 진행 파일·미래 날짜·0원 가격·멈춘 작업 기록·디스크). 10분 캐시."""
+    from fastapi.responses import JSONResponse
+    import system_health
+    _autotrader_admin(request)
+    _check_rate_limit('health_system_garbage', request, max_per_window=6 if force else 30)
+    return JSONResponse(envelope(system_health.garbage(force=bool(force))), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
+
+
+@app.post('/health/system/cleanup')
+def health_system_cleanup(request: Request):
+    """안전 정리: 1시간 넘은 임시 파일과 실행 중이 아닌 작업의 24시간 넘은 진행 파일만 지운다. DB 행은 지우지 않는다."""
+    import system_health
+    _autotrader_admin(request, write=True)
+    _check_rate_limit('health_system_cleanup', request, max_per_window=5)
+    result = system_health.cleanup()
+    logging.getLogger('main').info('system cleanup by admin: removed=%d failed=%d', len(result['removed']), len(result['failed']))
+    return envelope(result)
+
+
 @app.get('/health/9pay')
 async def health_ninepay():
     """PC signal intake avoids the sync API thread pool and unrelated hub snapshots."""

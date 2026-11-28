@@ -245,6 +245,17 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   if (!/^\/(?:page|pages)\/auto-trader\/?$/.test(location.pathname)) return;
   if (document.querySelector('script[data-auto-trader-page]')) return;
   var base = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
+  // 2026-11-28 관리자 '시스템 상태'는 같은 관리자 페이지에 ?view=system-health로 붙인다(새 티스토리 페이지 불필요).
+  if (new URLSearchParams(location.search).get('view') === 'system-health') {
+    var healthHost = document.querySelector('.contents_style') || document.querySelector('.post-single-body') || document.querySelector('.entry-content');
+    if (!healthHost) return;
+    var healthMount = document.createElement('div'); healthMount.id = 'system-health'; healthHost.appendChild(healthMount);
+    var healthCss = document.createElement('link'); healthCss.rel = 'stylesheet'; healthCss.href = base + 'css/system-health.css?v=20261128-health-1'; document.head.appendChild(healthCss);
+    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261128-health-1'; healthJs.setAttribute('data-auto-trader-page', '1');
+    healthJs.onerror = function () { healthMount.textContent = '시스템 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
+    document.body.appendChild(healthJs);
+    return;
+  }
   var mount = document.getElementById('auto-trader');
   if (!mount) {
     mount = document.createElement('div'); mount.id = 'auto-trader';
