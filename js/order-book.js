@@ -1672,14 +1672,14 @@
     // 긴 원본/수신 상세는 툴팁에, 본문에는 최대 두 줄로 읽히는 핵심만 표시한다.
     var detail = live
       ? (state.liveTradeProvider === 'Kiwoom'
-          ? '개별 수신 체결 · FID 15 부호 기준 방향 · 거래소 원본값 수신 · '
+          ? '키움 0B 개별 수신 체결 · FID 15 부호 기준 방향 · 거래소 원본값 수신 · '
           : '개별 수신 체결 · 통합 시장 방향은 동시 호가 기준 추정 · 거래소별 구분 미제공 · ')
         + state.tradeFeedStatus + ' · 원본 이벤트 ID 없음(중복·누락 가능)'
       : state.trades.length ? 'REST 2초 표본(전체 체결 아님) · 방향 판정불가 · ' + state.tradeFeedStatus
       : state.tradeFeedStatus + ' · 수신한 체결부터 표시';
     var note = live
       ? (state.liveTradeProvider === 'Kiwoom'
-          ? '실시간 · FID 15 방향 · 중복·누락 가능'
+          ? '키움 0B 실시간 · FID 15 방향 · 중복·누락 가능' // 공급자 기준 방향임을 이름으로 밝힌다(2026-10-13 키움 0B 우선 사용)
           : '실시간 · 호가 기준 방향 추정 · 중복·누락 가능')
       : state.trades.length ? 'REST 2초 표본 · 방향 판정불가 · 전체 체결 아님'
       : '체결 수신 대기 중';

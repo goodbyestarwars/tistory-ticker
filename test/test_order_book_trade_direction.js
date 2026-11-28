@@ -67,7 +67,10 @@ assert(visibleNote(t.buildTradesHtml()).includes('연결 중단'));
 t.state.tradeFeedStatus = '실시간 체결 대기 중';
 t.state.liveTradeProvider = 'Kiwoom';
 const styles = fs.readFileSync('css/order-book.css', 'utf8');
-const noteStyles = styles.split('#order-book .ob-trades-note {')[1].split('}')[0];
+// 국내·미국 호가창이 같은 규칙을 공유한다(:is(#order-book, #usStocksOrderbook)). 예전 단독 선택자도 허용.
+const noteBlock = styles.split(/(?::is\(#order-book, #usStocksOrderbook\)|#order-book) \.ob-trades-note \{/)[1];
+assert(noteBlock, 'trade note style block exists');
+const noteStyles = noteBlock.split('}')[0];
 assert(noteStyles.includes('word-break: keep-all'));
 assert(noteStyles.includes('white-space: normal'));
 assert(!noteStyles.includes('line-clamp'));
