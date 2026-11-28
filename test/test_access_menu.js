@@ -19,7 +19,7 @@ function policy(admin, authenticated = admin, off = []) {
 }
 
 (async () => {
-  const browser = await chromium.launch({channel: 'msedge', headless: true});
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? {channel: process.env.PW_CHANNEL, headless: true} : {headless: true});
   const scenarios = [['비로그인', false, false, null], ['일반회원', false, true, null], ['인증장애', false, false, 'fail'], ['관리자', true, true, null]];
   for (const width of [1280, 390, 320]) {
     for (const [name, admin, authenticated, mode] of scenarios) {
@@ -40,7 +40,7 @@ function policy(admin, authenticated = admin, off = []) {
       const links = await page.locator('#nav-menu-mount a, #nav-menu-mount .nav-group-trigger').allTextContents();
       const text = links.map(t => t.trim()).join('|');
       if (!admin) {
-        for (const forbidden of ['증시온도', '종목분석', '검색기', '전략검색', '독립 차트', 'MY', '자동매매', 'KIS', '트레이딩', '화면 설정', '물타기']) {
+        for (const forbidden of ['증시온도', '종목분석', '검색기', '전략검색', '독립 차트', 'MY', '자동매매', 'KIS', '트레이딩', '화면 설정', '물타기', '관리자', '시스템 상태']) {
           assert.ok(!text.includes(forbidden), `${name}/${width} must hide ${forbidden}: ${text}`);
         }
         const indicatorHref = authenticated && mode !== 'fail' ? '/pages/kospi-futures' : '/pages/kospi-futures?tab=crypto';
@@ -49,7 +49,7 @@ function policy(admin, authenticated = admin, off = []) {
         for (const must of ['홈', '시장', '주요 뉴스', '마켓브리핑', '캘린더', '대화방']) assert.ok(text.includes(must), `${name}/${width} must show ${must}: ${text}`);
         assert.equal(await page.locator('#navSearchInput').count(), 0, 'no stock search UI');
       } else {
-        for (const must of ['홈', '종목분석', '검색기', 'MY', '자동매매', '화면 설정', '시장지표']) assert.ok(text.includes(must), `admin/${width} must show ${must}: ${text}`);
+        for (const must of ['홈', '종목분석', '검색기', 'MY', '관리자', '자동매매', '트레이딩 도구', '화면 설정', '시스템 상태', '시장지표']) assert.ok(text.includes(must), `admin/${width} must show ${must}: ${text}`);
         assert.equal(await page.locator('#navSearchInput').count(), 1, 'admin keeps search');
       }
       console.log('PASS', name, width);

@@ -8992,6 +8992,10 @@ html.dark body#tt-body-index .home-editorial-page .hmb-etf-table .home-negative 
   @media (min-width: 1100px) {
     .sidebar-left .nav-end-group { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
   }
+  /* 2026-11-28: 끝 묶음(관리자)의 하위 카드는 화면 오른쪽을 넘지 않게 오른쪽 끝에 맞춘다. */
+  @media (min-width: 721px) {
+    html body .sidebar-left .nav-end-group .nav-dropdown { left: auto !important; right: 0 !important; }
+  }
   @media (min-width: 721px) and (max-width: 1099px) {
     .sidebar-left #nav-menu-mount { overflow-x: auto; }
   }
