@@ -1231,6 +1231,14 @@
   // 계좌 현황 탭(2026-11-27). 잔고는 기존 장부 보유 종목+사이트 시세를 재사용하고, 서버가 아직 받지 않는 자료(예수금·미체결·체결내역)는 0이 아니라 '준비 중'으로 표시한다. 주문 기능은 없다.
   var ACCT_TABS = [['balance', '잔고'], ['deposit', '예수금'], ['pending', '미체결'], ['fills', '체결내역'], ['auto', '자동매매']];
   var acctTab = 'balance';
+  // 추가 계좌(2026-11-29): 에이전트가 올린 조회 전용 계좌. 선택하면 잔고·예수금·미체결만 보이고 주문·취소 버튼, 체결내역·자동매매 탭은 자동매매 계좌에서만 쓴다.
+  var acctSel = '';
+  function extraAccounts(c) { return (c && c.accounts) || []; }
+  function selectedExtra(c) {
+    var list = extraAccounts(c);
+    for (var i = 0; i < list.length; i++) if (list[i].label === acctSel) return list[i];
+    return null;
+  }
   function pendingPanelHtml(title, what) {
     return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>' + esc(title) + '</h3><span class="at-sub">준비 중</span></div>'
       + '<p class="at-empty">' + esc(what) + ' 자료를 아직 서버가 받지 못해 표시하지 않습니다(— 는 0이 아니라 미수신). 에이전트 연동이 추가되면 이 탭에 나타납니다.</p></section>';
@@ -1238,7 +1246,7 @@
   function acctAsOf(ac) {
     return ac ? '증권사 조회 ' + esc(String(ac.asOf || '').slice(11, 19) || '-') + (ac.stale ? ' · 오래됨(장 시작 전·중지 중일 수 있음)' : '') : '';
   }
-  function brokerBalanceHtml(ac) {
+  function brokerBalanceHtml(ac, readOnly) {
     var rows = ac.holdings || [], buy = 0, val = 0;
     var body = rows.map(function (h) {
       var ok = h.qty > 0 && h.avg > 0 && h.price > 0, v = h.qty > 0 && h.price > 0 ? h.qty * h.price : null;
@@ -1247,18 +1255,18 @@
       return '<tr><td>' + actName(h) + '</td><td class="n">' + (h.qty == null ? '-' : fmtWon(h.qty)) + '</td><td class="n">' + (h.sellable == null ? '-' : fmtWon(h.sellable)) + '</td>'
         + '<td class="n">' + fmtPrice(h.avg) + '</td><td class="n">' + fmtPrice(h.price) + '</td><td class="n">' + (v == null ? '-' : fmtWon(v)) + '</td>'
         + '<td class="n ' + tone(pnl) + '">' + signed(pnl) + '</td><td class="n ' + tone(rate) + '">' + pct(rate) + '</td>'
-        + '<td>' + (capOn('manual-sell-v1') && h.sellable > 0 ? '<button type="button" class="at-mini is-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>매도</button>' : '') + '</td></tr>';
+        + '<td>' + (!readOnly && capOn('manual-sell-v1') && h.sellable > 0 ? '<button type="button" class="at-mini is-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>매도</button>' : '') + '</td></tr>';
     }).join('');
     return '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목</th><th class="n">보유</th><th class="n">매도가능</th><th class="n">매입가</th><th class="n">현재가</th><th class="n">평가금액</th><th class="n">평가손익</th><th class="n">수익률</th><th>주문</th></tr></thead><tbody>'
       + (body || '<tr><td colspan="9" class="at-empty">보유 종목이 없습니다.</td></tr>') + '</tbody></table></div>'
       + (buy > 0 ? '<p class="at-note">합계 평가 ' + fmtWon(val) + '원 · 손익 ' + signed(val - buy) + '원 (' + pct((val / buy - 1) * 100) + ')</p>' : '');
   }
-  function pendingTableHtml(ac) {
+  function pendingTableHtml(ac, readOnly) {
     var rows = ac.pending || [];
     if (!rows.length) return '<p class="at-empty">미체결 주문이 없습니다.</p>';
     return '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목</th><th>구분</th><th class="n">주문가</th><th class="n">주문수량</th><th class="n">미체결</th><th>상태</th><th>시각</th><th>주문</th></tr></thead><tbody>'
       + rows.map(function (o) {
-        return '<tr><td>' + actName(o) + '</td><td>' + esc(o.side || '-') + '</td><td class="n">' + fmtPrice(o.price) + '</td><td class="n">' + (o.qty == null ? '-' : fmtWon(o.qty)) + '</td><td class="n">' + (o.remain == null ? '-' : fmtWon(o.remain)) + '</td><td>' + esc(o.status || '-') + '</td><td>' + esc(o.time || '-') + '</td><td>' + (capOn('manual-cancel-v1') ? '<button type="button" class="at-mini" data-order-cancel data-code="' + esc(o.code) + '" data-name="' + esc(o.name || '') + '"' + (orderLocked() ? ' disabled' : '') + '>취소</button>' : '') + '</td></tr>';
+        return '<tr><td>' + actName(o) + '</td><td>' + esc(o.side || '-') + '</td><td class="n">' + fmtPrice(o.price) + '</td><td class="n">' + (o.qty == null ? '-' : fmtWon(o.qty)) + '</td><td class="n">' + (o.remain == null ? '-' : fmtWon(o.remain)) + '</td><td>' + esc(o.status || '-') + '</td><td>' + esc(o.time || '-') + '</td><td>' + (!readOnly && capOn('manual-cancel-v1') ? '<button type="button" class="at-mini" data-order-cancel data-code="' + esc(o.code) + '" data-name="' + esc(o.name || '') + '"' + (orderLocked() ? ' disabled' : '') + '>취소</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   function fillsPanelHtml(c) {
@@ -1266,10 +1274,10 @@
     return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>체결내역</h3><span class="at-sub">엔진 장부에서 체결 확인된 주문 · 사용자가 증권사에서 직접 낸 주문은 포함되지 않습니다</span></div>'
       + (rows.length ? orderTable(rows.slice(0, 50)) : '<p class="at-empty">체결 확인된 주문 기록이 없거나 아직 수신되지 않았습니다.</p>') + '</section>';
   }
-  function balancePanelHtml(a, ac) {
+  function balancePanelHtml(a, ac, readOnly) {
     if (ac) {
-      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>보유 잔고</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + orderFormHtml(ac) + orderStatusHtml(lastControl) + brokerBalanceHtml(ac)
-        + '<p class="at-note">증권사 기준 잔고입니다(엔진이 이미 조회한 값, 추가 호출 없음). 매입가·현재가는 증권사 응답 그대로입니다.</p></section>';
+      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>보유 잔고</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (readOnly ? '' : orderFormHtml(ac) + orderStatusHtml(lastControl)) + brokerBalanceHtml(ac, readOnly)
+        + '<p class="at-note">' + (readOnly ? '조회 전용 계좌입니다. 이 계좌로는 자동매매·주문·취소를 하지 않습니다. ' : '증권사 기준 잔고입니다(엔진이 이미 조회한 값, 추가 호출 없음). ') + '매입가·현재가는 증권사 응답 그대로입니다.</p></section>';
     }
     var positions = (a && a.positions) || [];
     if (!global.KRX_MAP && positions.some(function (r) { return r && r.code && !r.name; })) loadKrxMap();
@@ -1278,14 +1286,24 @@
       + (positions.length ? positionsHtml(positions, posQuotes.map) : '<p class="at-empty">열린 보유 종목이 없거나 에이전트가 아직 내역을 올리지 않았습니다.</p>')
       + '<p class="at-note">매입가는 장부 추정값이며 증권사 HTS 잔고와 다를 수 있습니다. 예수금·평가손익 정확값은 준비 중입니다.</p></section>';
   }
-  function acctTabsHtml() {
-    return '<div class="at-tabs" role="tablist">' + ACCT_TABS.map(function (t) {
+  function acctPickerHtml(c) {
+    var list = extraAccounts(c);
+    if (!list.length) return '';
+    var names = [''].concat(list.map(function (x) { return x.label; }));
+    return '<div class="at-tabs at-acct-pick" role="tablist" aria-label="계좌 선택">' + names.map(function (n) {
+      return '<button type="button" role="tab" class="at-tab' + (acctSel === n ? ' is-on' : '') + '" aria-selected="' + (acctSel === n) + '" data-acct-sel="' + esc(n) + '">' + esc(n || '자동매매 계좌') + '</button>';
+    }).join('') + '</div>';
+  }
+  function acctTabsHtml(c) {
+    var tabs = selectedExtra(c) ? ACCT_TABS.slice(0, 3) : ACCT_TABS;
+    return acctPickerHtml(c) + '<div class="at-tabs" role="tablist">' + tabs.map(function (t) {
       return '<button type="button" role="tab" class="at-tab' + (acctTab === t[0] ? ' is-on' : '') + '" aria-selected="' + (acctTab === t[0]) + '" data-acct-tab="' + t[0] + '">' + t[1] + '</button>';
     }).join('') + '</div>';
   }
   function acctBodyHtml(c) {
-    var ac = c.account;
-    if (acctTab === 'balance') return balancePanelHtml(c.activity, ac);
+    var extra = selectedExtra(c), ac = extra || c.account;
+    if (acctTab === 'fills' || acctTab === 'auto') { if (extra) acctTab = 'balance'; }
+    if (acctTab === 'balance') return balancePanelHtml(c.activity, ac, !!extra);
     if (acctTab === 'deposit') {
       if (!ac) return pendingPanelHtml('예수금', '예수금·주문가능금액');
       return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>예수금</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>'
@@ -1294,7 +1312,7 @@
     }
     if (acctTab === 'pending') {
       if (!ac) return pendingPanelHtml('미체결', '미체결 주문');
-      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>미체결</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + orderStatusHtml(lastControl) + pendingTableHtml(ac) + '</section>';
+      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>미체결</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (extra ? '' : orderStatusHtml(lastControl)) + pendingTableHtml(ac, !!extra) + '</section>';
     }
     if (acctTab === 'fills') return fillsPanelHtml(c);
     return controlHtml(c) + activityHtml(c.activity) + targetBuyHtml(c);
@@ -1396,7 +1414,10 @@
     lastActivity = c.activity;
     // 2026-11-20 사용자 지시("사용자 측면에서 불편, 없어도 된다"): 주도주 조용한 눌림 칸 카드는 화면에서 뺀다. 칸은 내부 설정으로 켜져 자동 매수·매도한다.
     // leaderHtml·leader-config 명령 경로는 보존(다시 표시하거나 설정을 바꿀 때 재사용).
-    root.innerHTML = acctTabsHtml() + acctBodyHtml(c);
+    root.innerHTML = acctTabsHtml(c) + acctBodyHtml(c);
+    root.querySelectorAll('[data-acct-sel]').forEach(function (b) {
+      b.addEventListener('click', function () { acctSel = b.getAttribute('data-acct-sel') || ''; renderControl(lastControl); });
+    });
     root.querySelectorAll('[data-acct-tab]').forEach(function (b) {
       b.addEventListener('click', function () { acctTab = b.getAttribute('data-acct-tab'); renderControl(lastControl); });
     });

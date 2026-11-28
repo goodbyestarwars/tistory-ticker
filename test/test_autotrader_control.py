@@ -436,6 +436,17 @@ class AccountSanitizeTests(unittest.TestCase):
         old = dict(raw, asOf='2020-01-01 00:00:00')
         self.assertTrue(ac.sanitize_account(old, now)['stale'])
 
+    def test_extra_accounts_are_read_only_labelled_and_capped(self):
+        now = ac._now()
+        stamp = now.strftime('%Y-%m-%d %H:%M:%S')
+        rows = [{'label': '일반', 'asOf': stamp, 'orderable': '1000', 'acntNo': '9', 'holdings': [{'code': '005930', 'qty': 1}]},
+                {'label': '', 'asOf': stamp}, 'junk', {'label': 'ISA', 'asOf': stamp}] + [{'label': 'X%d' % i, 'asOf': stamp} for i in range(5)]
+        out = ac.sanitize_accounts(rows, now)
+        self.assertEqual([r['label'] for r in out], ['일반', 'ISA'])      # 앞 4개만 보고, 라벨·모양이 틀린 행은 버린다
+        self.assertEqual(out[0]['orderable'], 1000)
+        self.assertNotIn('9', str(out[0].get('acntNo')))
+        self.assertEqual(ac.sanitize_accounts(None, now), [])
+
     def test_missing_account_is_none_and_unknown_not_zero(self):
         now = ac._now()
         self.assertIsNone(ac.sanitize_account(None, now))

@@ -213,6 +213,7 @@ def public_status(now=None):
                                                                            if now.year in KNOWN_CALENDAR_YEARS else None),
             'activity': state.get('activity') if received else None,
             'account': sanitize_account(snapshot.get('account'), now) if received else None,
+            'accounts': sanitize_accounts(snapshot.get('accounts'), now) if received else [],
             'vm': view, 'startBlockers': blockers, 'canStart': not blockers and not pending,
             'pending': dict({'id': pending['id'], 'action': pending['action']},
                             **({'code': pending['code']} if pending['action'] in POSITION_ACTIONS and pending.get('code') else {}))
@@ -450,6 +451,22 @@ def sanitize_account(raw, now):
             'holdings': rows('holdings', (('code', 's'), ('name', 's'), ('qty', 'i'), ('sellable', 'i'), ('avg', 'i'), ('price', 'i'))),
             'pending': rows('pending', (('code', 's'), ('name', 's'), ('side', 's'), ('qty', 'i'), ('remain', 'i'), ('price', 'i'),
                                         ('status', 's'), ('time', 's')))}
+
+
+ACCOUNTS_MAX = 4
+
+
+def sanitize_accounts(raw, now):
+    """조회 전용 추가 계좌 목록(최대 4개). 각 항목은 sanitize_account 와 같은 허용 필드에 표시 이름(label)만 더한다.
+    주문·취소 검증(주문가능금액·보유·미체결 대조)은 자동매매 계좌(`account`)만 쓰므로 여기 값은 어떤 명령 판단에도 쓰이지 않는다."""
+    out = []
+    for item in (raw if isinstance(raw, list) else [])[:ACCOUNTS_MAX]:
+        view = sanitize_account(item, now)
+        label = _text(item.get('label'), 12) if isinstance(item, dict) else ''
+        if view and label:
+            view['label'] = label
+            out.append(view)
+    return out
 
 
 def sanitize_activity(raw):
