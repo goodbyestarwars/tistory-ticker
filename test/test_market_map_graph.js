@@ -1,0 +1,81 @@
+'use strict';
+// 관계도 데이터 구성 회귀: 브라우저·API 없이 market-map.js의 graphData만 검증한다.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const src = fs.readFileSync('js/market-map.js', 'utf8');
+const graphSrc = fs.readFileSync('js/market-map-graph.js', 'utf8');
+const css = fs.readFileSync('css/market-map.css', 'utf8');
+const marketTemp = fs.readFileSync('js/market-temp.js', 'utf8');
+const context = { window: { NineUI: { escapeHtml: s => String(s) } }, document: {} };
+vm.runInNewContext(src, context, { filename: 'market-map.js' });
+const map = context.window.MarketMap;
+assert.equal(typeof map.graphData, 'function');
+
+// 다중 소속: 삼성전자는 두 분야에 속한다.
+const defaults = {
+  '반도체': [{ code: '005930' }, { code: '000660' }],
+  '코스피 3대장': [{ code: '005930' }, { code: '000660' }],   // 큐레이션 그룹은 분야에서 제외
+  '2차전지': [{ code: '373220' }, { code: '005930' }]
+};
+const wics = {
+  '005930': { name: '삼성전자', sector: 'IT', industry: '반도체' },
+  '000660': { name: 'SK하이닉스', sector: 'IT', industry: '반도체' },
+  '373220': { name: 'LG에너지솔루션', sector: '전기', industry: '전지' }
+};
+const candidates = map.chooseCandidates(wics, defaults);
+const state = {
+  candidates, quotes: [
+    { code: '005930', price: 70000, changeRate: 1.5, market: 'KOSPI', marketCap: 4e14 },
+    { code: '000660', price: 200000, changeRate: -2, market: 'KOSPI', marketCap: 1.5e14 }
+  ],
+  rs: null, mode: 'business', category: '', sector: '', industry: '', search: '', market: 'ALL', page: 0, groupPage: 0
+};
+
+let data = map.graphData(state);
+const groups = data.nodes.filter(n => n.kind === 'group');
+const stocks = data.nodes.filter(n => n.kind === 'stock');
+assert.equal(stocks.length, 3, '종목은 한 번씩만 노드가 된다');
+assert.ok(groups.some(g => g.key === '반도체') && groups.some(g => g.key === '2차전지'));
+assert.ok(!groups.some(g => g.key === '코스피 3대장'), '시총 큐레이션 그룹은 분야 노드가 아니다');
+const samsungLinks = Array.from(data.links.filter(l => l[1] === 's:005930').map(l => l[0])).sort();
+assert.deepEqual(samsungLinks, ['g:2차전지', 'g:반도체'], '다중 소속 종목은 두 분야를 모두 잇는다');
+// 시세가 없는 종목은 임의 등락·시총을 만들지 않는다.
+const lg = stocks.find(n => n.code === '373220');
+assert.equal(lg.rate, null);
+assert.equal(lg.cap, null);
+assert.ok(lg.tip.includes('—'));
+// 분야 평균은 확인된 등락률만 사용한다.
+const semi = groups.find(g => g.key === '반도체');
+assert.equal(semi.rate, (1.5 + -2) / 2);
+assert.equal(semi.count, 2);
+
+// 드릴다운(분야 선택): 선택한 분야가 강조되고 그 종목이 연결된다.
+state.category = '반도체';
+data = map.graphData(state);
+assert.ok(data.nodes.find(n => n.id === 'g:반도체').focus);
+assert.ok(data.links.every(l => data.nodes.some(n => n.id === l[0]) && data.nodes.some(n => n.id === l[1])));
+// 시장 필터: KOSDAQ만 보면 KOSPI 종목은 빠진다(시세 없는 종목은 미분류로 유지).
+state.category = '';
+state.market = 'KOSDAQ';
+data = map.graphData(state);
+assert.ok(!data.nodes.some(n => n.id === 's:005930'));
+
+// WICS 모드: 선택 전에는 산업, 산업 선택 뒤에는 하위 업종이 허브가 된다.
+const wicsState = Object.assign({}, state, { mode: 'wics', market: 'ALL' });
+data = map.graphData(wicsState);
+assert.deepEqual(Array.from(data.nodes.filter(n => n.kind === 'group').map(n => n.key)).sort(), ['IT', '전기']);
+wicsState.sector = 'IT';
+data = map.graphData(wicsState);
+assert.deepEqual(Array.from(data.nodes.filter(n => n.kind === 'group').map(n => n.key)), ['반도체']);
+
+// 렌더러·연결·스타일 계약
+assert.ok(graphSrc.includes('MarketMapGraph') && graphSrc.includes('requestAnimationFrame'));
+assert.ok(!graphSrc.includes('Math.random()') || graphSrc.includes('d2 < 1'), '난수는 겹침 분리에만 쓴다');
+assert.ok(src.includes('data-mtm-view="graph"') && src.includes('data-mtm-view="scatter"'), '관계도·좌표형 전환 버튼');
+assert.ok(src.includes("state.view==='graph'") && src.includes('svgMarkup'), '좌표형은 삭제하지 않고 전환으로 보존한다');
+assert.ok(src.includes('market-map-graph.js'));
+assert.ok(css.includes('.mtm-graph'));
+assert.ok(marketTemp.includes('market-map.js?v=') && marketTemp.includes('market-map.css?v='));
+console.log('market map graph: membership links, bridges, missing quotes, drill-down, market filter, WICS hubs PASS');
