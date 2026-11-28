@@ -1064,12 +1064,16 @@ async def autotrader_command(request: Request):
         raise HTTPException(status_code=exc.status, detail=exc.detail) from None
 
 
+AGENT_SYNC_MAX_BYTES = 1024 * 1024
+
+
 @app.post('/autotrader/agent/sync')
 async def autotrader_agent_sync(request: Request):
     """Google VM 에이전트 전용(서버 간 HMAC). 브라우저 세션은 받지 않는다."""
     _check_rate_limit('autotrader_agent', request, max_per_window=30)
     raw = await request.body()
-    if len(raw) > 256 * 1024:
+    # 2026-11-29: 30분마다 과거 후보(최대 20일)를 싣는 요청이 약 290KB라 256KiB 상한에 걸려 11-25부터 매번 413이었다. 활동 저장은 sanitize_activity가 행 수로 따로 제한한다.
+    if len(raw) > AGENT_SYNC_MAX_BYTES:
         raise HTTPException(status_code=413, detail='payload too large')
     try:
         autotrader_control.verify_agent(request.headers.get('x-ts'), request.headers.get('x-sig'), raw)
