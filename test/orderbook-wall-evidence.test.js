@@ -1,6 +1,8 @@
 // 9Pay 호가창 매물벽·동시호가 표시 회귀 테스트 (Node.js 내장 모듈 전용)
 // Run: node --test test/orderbook-wall-evidence.test.js
 'use strict';
+// 사이트 공통 진입점(NineUI 등)을 다른 화면 테스트와 같은 방식으로 준비한다(2026-11-28: fmtQty가 NineUI.number를 쓴다).
+require('./helpers/common_runtime');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -21,7 +23,7 @@ function makeHarness(iso = '2026-10-22T01:05:00Z') {
   const document = { readyState: 'loading', addEventListener() {}, createElement() { return { textContent: '', className: '' }; } };
   const script = source.replace('  global.OrderBook = OrderBook;', '  global.OrderBook = OrderBook;' + instrumentation);
   const context = vm.createContext({ window, document, Date: Clock, console, setTimeout: () => 0, clearTimeout() {} });
-  new vm.Script(script, { filename: 'order-book.js' }).runInContext(context);
+  vm.runInContext(script, context, { filename: 'order-book.js' });
   return { ...window.__testOrderBook, clock };
 }
 

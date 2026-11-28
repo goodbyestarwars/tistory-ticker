@@ -4,6 +4,13 @@
 - 변경: `css/auto-trader.css`에서 카드 패딩 16px 18px·모서리 12px(모바일 14px), 제어 상태 16px·위험 제어 15px·KPI/요약 숫자 16px·제어 값 14px, 제어 버튼 8px 모서리·작은 크기, 소제목 간격 22px(카드 첫 소제목 0), 제어·위험 제어 내부 간격 12px로 통일. `js/auto-trader.js` 예수금 값은 단일 칸 `at-kpi-one`으로 표시.
 - 검증: 로컬 목업(계좌·미체결·체결 샘플)으로 PC·모바일(375px) 5개 탭 렌더 확인, 가로 넘침 없음. 데이터·계산·주문 로직은 변경하지 않음.
 - 배포: master 병합 시 Pages. 미완료: 운영 화면에서 실데이터로 눈으로 확인.
+## 2026-11-28 호가창 기존 실패 테스트 3건 수정
+- 목적: 사용자 요청(이전부터 실패하던 호가창 테스트 3건 수정).
+- 원인·변경:
+  - `test/orderbook-wall-evidence.test.js`: 시험 환경이 공통 진입점(NineUI)을 준비하지 않아 `fmtQty`가 실패. 다른 화면 테스트와 같은 `helpers/common_runtime`을 쓰고 `vm.runInContext`로 실행(코드 변경 없음).
+  - `test/test_order_book_trade_direction.js`: 키움 체결 목록 안내에서 공급자 이름이 빠져 있었다. 2026-10-13 '키움 0B 우선 사용' 명세대로 `js/order-book.js`의 본문 안내를 `키움 0B 실시간 · FID 15 방향 · 중복·누락 가능`, 툴팁을 `키움 0B 개별 수신 체결 · …`로 복원. 체결 안내 CSS가 국내·미국 공유 선택자(`:is(#order-book, #usStocksOrderbook)`)로 바뀐 것을 테스트가 읽도록 갱신(검사 속성은 그대로).
+  - `test/test_stock_search_orderbook_layout.js`: 가상 window에 document가 없어 `NineUI.persistPrefs`가 실패, Edge 고정 실행으로 이 환경에서 브라우저가 없음. window.document를 넣고 기본 Chromium(필요 시 `PW_CHANNEL`)으로 실행.
+- 검증: 세 테스트와 depth_visibility·test_order_book.py·us_orderbook 통과, shared-foundation regression Node 33개 통과, UTF-8 검사 통과.
 
 ## 2026-11-28 호가창 '호가 두께' 상자 겹침 수정
 - 목적: 사용자 요청(호가 두께 상자가 호가표 위로 겹침).
