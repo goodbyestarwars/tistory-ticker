@@ -490,6 +490,18 @@ class ExtraAccountOrderTests(WebOrderQueueTests):
         self.assertEqual([(r['label'], r['granted']) for r in rows], [('ISA', True)])
 
 
+class AgentSyncBodyLimitTests(unittest.TestCase):
+    """2026-11-29: 30분마다 과거 후보(20일)를 싣는 에이전트 요청이 약 290KB라 256KiB 상한에 걸려 11-25부터 매번 413이었다."""
+
+    def test_limit_leaves_room_for_the_largest_sync(self):
+        import re
+        src = open(os.path.join(os.path.dirname(__file__), '..', 'scripts', 'cloud-vm', 'main.py'), encoding='utf-8').read()
+        match = re.search(r'^AGENT_SYNC_MAX_BYTES = (\d+) \* (\d+)$', src, re.M)
+        self.assertIsNotNone(match)
+        self.assertGreaterEqual(int(match.group(1)) * int(match.group(2)), 1024 * 1024)
+        self.assertIn('len(raw) > AGENT_SYNC_MAX_BYTES', src)
+
+
 class AccountSanitizeTests(unittest.TestCase):
     def test_keeps_only_allowed_fields_and_marks_stale(self):
         now = ac._now()
