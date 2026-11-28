@@ -56,7 +56,7 @@
 
   function shell(root) {
     root.innerHTML = ''
-      + '<div class="sh-head"><div><h2 class="sh-title">시스템 상태</h2>'
+      + '<div class="sh-head"><div>'
       + '<p class="sh-sub">데이터 원천과 화면의 동기화, 예약 작업, 서버 가비지를 한곳에서 확인합니다. 관리자 전용 · 읽기 전용(정리 버튼 제외)</p></div>'
       + '<div class="sh-actions"><span class="sh-asof" data-sh-asof>확인 중</span><button type="button" class="sh-btn" data-sh-refresh>새로고침</button></div></div>'
       + '<div class="sh-summary" data-sh-summary></div>'

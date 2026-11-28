@@ -249,9 +249,12 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   if (new URLSearchParams(location.search).get('view') === 'system-health') {
     var healthHost = document.querySelector('.contents_style') || document.querySelector('.post-single-body') || document.querySelector('.entry-content');
     if (!healthHost) return;
+    // 2026-11-29 사용자 요청: 이 보기의 페이지 제목은 '자동매매'가 아니라 '시스템 상태'로 표시한다(티스토리 페이지 이름은 그대로).
+    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = '시스템 상태'; });
+    document.title = document.title.replace(/자동매매/, '시스템 상태');
     var healthMount = document.createElement('div'); healthMount.id = 'system-health'; healthHost.appendChild(healthMount);
-    var healthCss = document.createElement('link'); healthCss.rel = 'stylesheet'; healthCss.href = base + 'css/system-health.css?v=20261128-health-1'; document.head.appendChild(healthCss);
-    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261128-health-1'; healthJs.setAttribute('data-auto-trader-page', '1');
+    var healthCss = document.createElement('link'); healthCss.rel = 'stylesheet'; healthCss.href = base + 'css/system-health.css?v=20261129-health-2'; document.head.appendChild(healthCss);
+    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261129-health-2'; healthJs.setAttribute('data-auto-trader-page', '1');
     healthJs.onerror = function () { healthMount.textContent = '시스템 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     document.body.appendChild(healthJs);
     return;
