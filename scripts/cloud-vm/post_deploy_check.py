@@ -92,7 +92,8 @@ def main(argv=None):
         print('PASS /ohlc/005930')
 
     if not args.base_only:
-        momentum = fetch_json('/news-momentum/000660')
+        # /news-momentum 은 접근 정책의 제한 경로(2026-11-11)라 토큰 없이 부르면 401이다. 토큰이 없으면 예전처럼 무토큰으로 시도한다.
+        momentum = fetch_json('/news-momentum/000660', os.environ.get('API_TOKEN'))
         momentum_data = momentum.get('data') or {}
         if (momentum_data.get('enabled') is not True
                 or momentum_data.get('stockCode') != '000660'

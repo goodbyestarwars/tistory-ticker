@@ -71,5 +71,23 @@ class HealthWaitTest(unittest.TestCase):
         self.assertIn('degraded', str(caught.exception))
 
 
+class MomentumTokenTest(unittest.TestCase):
+    """2026-11-29: /news-momentum 은 제한 경로라 무토큰 점검이 401로 실패했고, 날짜 마커가 11-11 이후 기록되지 않아 일일 배치가 5분마다 다시 돌았다."""
+
+    def test_momentum_check_sends_api_token(self):
+        seen = []
+        real_fetch, real_env = post_deploy_check.fetch_json, dict(os.environ)
+        post_deploy_check.fetch_json = lambda path, token=None, timeout=30: (
+            seen.append((path, token)) or {'data': {'enabled': True, 'stockCode': '000660', 'coverage': {'x': 1}}})
+        os.environ['API_TOKEN'] = 'unit-test-token'
+        try:
+            self.assertEqual(post_deploy_check.main(['--momentum-only']), 0)
+        finally:
+            post_deploy_check.fetch_json = real_fetch
+            os.environ.clear()
+            os.environ.update(real_env)
+        self.assertEqual(seen, [('/news-momentum/000660', 'unit-test-token')])
+
+
 if __name__ == '__main__':
     unittest.main()
