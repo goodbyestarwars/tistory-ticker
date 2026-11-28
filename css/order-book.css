@@ -229,7 +229,8 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-book-provenance { color: #b9c
 :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-big { font-weight: 700; }
 :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-ctx { background: rgba(7, 87, 89, 0.12); color: var(--soft-accent, #075759); }
 html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-ctx { background: var(--dk-inner); color: var(--dk-text); }
-:is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { outline: 1px dashed currentColor; outline-offset: -2px; }
+:is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { background: var(--ui-surface, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); } /* 2026-11-28 사용자 지시: 점선 대신 흰 바탕+얇은 실선(채운 배지와 구분) */
+html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { background: var(--dk-card); }
 :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-suspect { background: #b5720f; color: #fff; }
 
 /* ---- 매도벽 돌파 토스트("게임처럼", 2026-07-27) - absolute 오버레이 대신 HUD와 호가창
