@@ -34,7 +34,10 @@ MANUAL_CUTOFF_HOUR = 15
 # 2026-11-20 주도주 조용한 눌림 전용 칸 켜기/끄기·금액·종목 수(에이전트가 설정 파일만 원자 저장, 주문 경로 아님).
 LEADER_ACTION = 'leader-config'
 LEADER_CAPABILITY = 'leader-pullback-v1'
-ACTIONS = ('start', 'stop', 'hold', 'resume') + TARGET_ACTIONS + POSITION_ACTIONS + (LEADER_ACTION,)
+# 2026-11-29 추가 계좌(일반·ISA 등) 수동 주문: 기본 읽기 전용, [주문 허용] 버튼으로 오늘(KST)만 켠다(에이전트가 날짜 기록, 자정 자동 해제).
+ACCOUNT_ACTIONS = ('account-grant', 'account-revoke')
+EXTRA_CAPABILITY = 'extra-account-orders-v1'
+ACTIONS = ('start', 'stop', 'hold', 'resume') + TARGET_ACTIONS + POSITION_ACTIONS + ACCOUNT_ACTIONS + (LEADER_ACTION,)
 HOLD_SCOPE = 'buy'            # 신규 매수만 보류한다. 보유분 청산 점검은 막지 않는다.
 HOLD_CAPABILITY = 'hold'      # 에이전트가 snapshot.capabilities에 이 값을 올려야 hold/resume을 접수한다.
 STALE_AFTER_SEC = 90        # 에이전트는 20초 주기. 이보다 오래되면 미수신으로 본다.
@@ -228,6 +231,62 @@ def _manual_time_gate(now):
         raise ControlError(409, '수동 주문은 평일 09:00~15:00에만 가능합니다.')
 
 
+def _extra_account(snapshot, label, now):
+    for row in sanitize_accounts(snapshot.get('accounts'), now):
+        if row['label'] == label:
+            return row
+    return None
+
+
+def _extra_ready(snapshot, now, capability):
+    age = _fresh(snapshot, now)
+    caps = snapshot.get('capabilities') or []
+    if age is None or age > STALE_AFTER_SEC or EXTRA_CAPABILITY not in caps or (capability and capability not in caps):
+        raise ControlError(409, '에이전트가 추가 계좌 기능을 지원하지 않거나 상태가 지연됐습니다.')
+
+
+def _extra_grant_command(command, action, params, snapshot, now):
+    """account-grant / account-revoke: 해당 계좌 오늘 주문 허용을 켜고 끈다. 끄는 쪽은 시간·상태와 무관하게 접수한다."""
+    label = (params or {}).get('acct')
+    _extra_ready(snapshot, now, None)
+    if not isinstance(label, str) or not _extra_account(snapshot, label, now):
+        raise ControlError(409, '알 수 없거나 조회가 오래된 계좌입니다.')
+    command.update(acct=label, day=now.date().isoformat())
+
+
+def _extra_order_command(command, action, params, snapshot, now):
+    """추가 계좌의 지정가 매수·시장가 매도·미체결 취소. 그 계좌의 증권사 조회값으로만 검증하고 오늘 주문 허용이 켜진 계좌만 접수한다."""
+    if action == 'position-drop':
+        raise ControlError(400, '추가 계좌에는 사용할 수 없는 명령입니다.')
+    _extra_ready(snapshot, now, POSITION_CAPABILITY[action])
+    _manual_time_gate(now)
+    params = params or {}
+    acct = _extra_account(snapshot, params.get('acct'), now)
+    if not acct or acct['stale']:
+        raise ControlError(409, '이 계좌의 증권사 조회가 최근 값이 아닙니다.')
+    if not acct.get('granted'):
+        raise ControlError(409, '이 계좌는 오늘 주문 허용이 꺼져 있습니다(읽기 전용). 먼저 [주문 허용]을 누르세요.')
+    code = params.get('code')
+    if not isinstance(code, str) or not re.fullmatch(r'[0-9]{6}', code):
+        raise ControlError(400, '종목코드는 숫자 6자리여야 합니다.')
+    command.update(acct=acct['label'], code=code, day=now.date().isoformat())
+    if action == 'buy':
+        price, qty = params.get('price'), params.get('qty')
+        if type(price) is not int or type(qty) is not int or not 1 <= price <= 10_000_000 or not 1 <= qty <= 100_000:
+            raise ControlError(400, '가격과 수량은 양의 정수여야 합니다(지정가 매수만 가능).')
+        if acct['orderable'] is None or price * qty > acct['orderable']:
+            raise ControlError(409, '주문가능금액을 초과하거나 확인되지 않았습니다.')
+        command.update(price=price, qty=qty)
+    elif action == 'sell':
+        qty = params.get('qty')
+        broker = [h for h in acct['holdings'] if h.get('code') == code]
+        if not broker or type(qty) is not int or not 1 <= qty <= (broker[0].get('sellable') or 0):
+            raise ControlError(400, '매도 수량은 이 계좌의 매도가능 수량 이내의 양의 정수여야 합니다.')
+        command.update(qty=qty)
+    elif not any(o.get('code') == code for o in acct['pending']):
+        raise ControlError(409, '이 종목의 미체결 주문이 없습니다.')
+
+
 def queue_command(action, account, now=None, params=None):
     now = now or _now()
     if action not in ACTIONS:
@@ -272,7 +331,12 @@ def queue_command(action, account, now=None, params=None):
                 if type(price) is not int or type(qty) is not int or not 1 <= price <= 10_000_000 or not 1 <= qty <= 100_000:
                     raise ControlError(400, '가격과 수량은 양의 정수여야 합니다.')
                 command.update(price=price, qty=qty)
-        if action in ('buy', 'cancel'):
+        extra = bool((params or {}).get('acct')) and action in POSITION_ACTIONS
+        if action in ACCOUNT_ACTIONS:
+            _extra_grant_command(command, action, params, state.get('snapshot') or {}, now)
+        elif extra:
+            _extra_order_command(command, action, params, state.get('snapshot') or {}, now)
+        if not extra and action in ('buy', 'cancel'):
             # 2026-11-27 웹 주문: 증권사 기준 계좌 조회(account)가 최근 값일 때만 접수한다. 한도는 주문가능금액이다.
             snapshot = state.get('snapshot') or {}
             age = _fresh(snapshot, now)
@@ -296,7 +360,7 @@ def queue_command(action, account, now=None, params=None):
                 command.update(price=price, qty=qty)
             elif not any(o.get('code') == code for o in acct['pending']):
                 raise ControlError(409, '이 종목의 미체결 주문이 없습니다.')
-        if action in ('sell', 'position-drop'):
+        if not extra and action in ('sell', 'position-drop'):
             snapshot = state.get('snapshot') or {}
             age = _fresh(snapshot, now)
             if age is None or age > STALE_AFTER_SEC or POSITION_CAPABILITY[action] not in (snapshot.get('capabilities') or []):
@@ -465,6 +529,7 @@ def sanitize_accounts(raw, now):
         label = _text(item.get('label'), 12) if isinstance(item, dict) else ''
         if view and label:
             view['label'] = label
+            view['granted'] = bool(item.get('granted')) and not view['stale']
             out.append(view)
     return out
 
@@ -563,6 +628,8 @@ def agent_sync(payload, now=None):
                              'reason': str(ack.get('reason') or '')[:200]}
             if pending['action'] in POSITION_ACTIONS and pending.get('code'):
                 state['last'].update(code=pending['code'], id=pending['id'], acceptedAt=time.time())
+            if pending.get('acct'):
+                state['last']['acct'] = _text(pending['acct'], 12)
             audit(pending.get('account'), pending['action'], result, ack.get('reason') or '')
             state['pending'] = pending = None
         _apply_manual_result(state, snapshot.get('manualResult'), now)
@@ -576,6 +643,6 @@ def agent_sync(payload, now=None):
                     state['last']['code'] = pending['code']
                 state['pending'] = None
             else:
-                command = {key: pending[key] for key in ('id', 'action', 'day', 'scope', 'code', 'price', 'qty', 'on', 'perStock', 'maxStocks') if key in pending}
+                command = {key: pending[key] for key in ('id', 'action', 'day', 'scope', 'code', 'price', 'qty', 'on', 'perStock', 'maxStocks', 'acct') if key in pending}
         _save(state)
     return {'command': command}

@@ -1229,11 +1229,45 @@
   }
 
   // 계좌 현황 탭(2026-11-27). 잔고는 기존 장부 보유 종목+사이트 시세를 재사용하고, 서버가 아직 받지 않는 자료(예수금·미체결·체결내역)는 0이 아니라 '준비 중'으로 표시한다. 주문 기능은 없다.
-  var ACCT_TABS = [['balance', '잔고'], ['deposit', '예수금'], ['pending', '미체결'], ['fills', '체결내역'], ['auto', '자동매매']];
-  var acctTab = 'balance';
+  var ACCT_TABS = [['hts', '한눈에'], ['balance', '잔고'], ['deposit', '예수금'], ['pending', '미체결'], ['fills', '체결내역'], ['auto', '자동매매']];
+  var acctTab = 'hts';
   // 추가 계좌(2026-11-29): 에이전트가 올린 조회 전용 계좌. 선택하면 잔고·예수금·미체결만 보이고 주문·취소 버튼, 체결내역·자동매매 탭은 자동매매 계좌에서만 쓴다.
   var acctSel = '';
   function extraAccounts(c) { return (c && c.accounts) || []; }
+  // 추가 계좌는 기본 읽기 전용이다. 에이전트가 올린 '오늘 주문 허용(granted)'이 켜진 계좌에서만 주문 버튼을 보인다(서버·에이전트도 다시 검사).
+  function canOrderOn(extra) { return !extra || (capOn('extra-account-orders-v1') && extra.granted === true); }
+  function permBarHtml(extra) {
+    if (!extra) return '';
+    var on = canOrderOn(extra), unsupported = !capOn('extra-account-orders-v1');
+    return '<div class="at-perm' + (on ? ' is-on' : '') + '"><span class="at-perm-state">' + esc(extra.label) + ' · ' + (on ? '오늘 주문 허용 중 (자정에 자동 해제)' : '읽기 전용') + '</span>'
+      + (unsupported ? '<span class="at-mute">에이전트가 아직 추가 계좌 주문을 지원하지 않습니다.</span>'
+        : on ? '<button type="button" class="at-mini" data-acct-revoke="' + esc(extra.label) + '"' + (orderLocked() ? ' disabled' : '') + '>주문 차단</button>'
+          : '<button type="button" class="at-mini is-buy" data-acct-grant="' + esc(extra.label) + '"' + (orderLocked() ? ' disabled' : '') + '>주문 허용(오늘만)</button>') + '</div>';
+  }
+  function holdingTotals(ac) {
+    var buy = 0, val = 0, n = 0;
+    (ac.holdings || []).forEach(function (h) {
+      n += 1;
+      if (h.qty > 0 && h.avg > 0 && h.price > 0) { buy += h.avg * h.qty; val += h.qty * h.price; }
+    });
+    return { n: n, buy: buy, val: val };
+  }
+  function htsKpiHtml(ac) {
+    var t = holdingTotals(ac), pnl = t.buy > 0 ? t.val - t.buy : null, rate = t.buy > 0 ? (t.val / t.buy - 1) * 100 : null;
+    var cell = function (label, value, cls) { return '<div><small>' + label + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + value + '</b></div>'; };
+    return '<section class="at-kpi at-kpi-5">' + cell('주문가능', ac.orderable == null ? '—' : fmtWon(ac.orderable) + '원') + cell('보유 종목', t.n + '개')
+      + cell('평가금액', t.val > 0 ? fmtWon(t.val) + '원' : '—') + cell('평가손익', pnl == null ? '—' : signed(pnl) + '원', tone(pnl)) + cell('수익률', rate == null ? '—' : pct(rate), tone(rate)) + '</section>';
+  }
+  function htsPanelHtml(c, extra, ac) {
+    if (!ac) return pendingPanelHtml('계좌 한눈에', '증권사 계좌');
+    return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>' + esc(extra ? extra.label : '자동매매 계좌') + '</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>'
+      + htsKpiHtml(ac) + '<div class="at-hts"><div class="at-hts-main">'
+      + '<h4 class="at-hts-h">보유 잔고</h4>' + brokerBalanceHtml(ac, extra)
+      + '<h4 class="at-hts-h">미체결</h4>' + pendingTableHtml(ac, extra) + '</div>'
+      + '<aside class="at-hts-side">' + permBarHtml(extra) + '<h4 class="at-hts-h">주문</h4>'
+      + (canOrderOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : '<p class="at-note">읽기 전용 계좌입니다. 주문하려면 위의 [주문 허용(오늘만)]을 누르세요.</p>')
+      + '</aside></div></section>';
+  }
   function selectedExtra(c) {
     var list = extraAccounts(c);
     for (var i = 0; i < list.length; i++) if (list[i].label === acctSel) return list[i];
@@ -1246,7 +1280,7 @@
   function acctAsOf(ac) {
     return ac ? '증권사 조회 ' + esc(String(ac.asOf || '').slice(11, 19) || '-') + (ac.stale ? ' · 오래됨(장 시작 전·중지 중일 수 있음)' : '') : '';
   }
-  function brokerBalanceHtml(ac, readOnly) {
+  function brokerBalanceHtml(ac, extra) {
     var rows = ac.holdings || [], buy = 0, val = 0;
     var body = rows.map(function (h) {
       var ok = h.qty > 0 && h.avg > 0 && h.price > 0, v = h.qty > 0 && h.price > 0 ? h.qty * h.price : null;
@@ -1255,18 +1289,18 @@
       return '<tr><td>' + actName(h) + '</td><td class="n">' + (h.qty == null ? '-' : fmtWon(h.qty)) + '</td><td class="n">' + (h.sellable == null ? '-' : fmtWon(h.sellable)) + '</td>'
         + '<td class="n">' + fmtPrice(h.avg) + '</td><td class="n">' + fmtPrice(h.price) + '</td><td class="n">' + (v == null ? '-' : fmtWon(v)) + '</td>'
         + '<td class="n ' + tone(pnl) + '">' + signed(pnl) + '</td><td class="n ' + tone(rate) + '">' + pct(rate) + '</td>'
-        + '<td>' + (!readOnly && capOn('manual-sell-v1') && h.sellable > 0 ? '<button type="button" class="at-mini is-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>매도</button>' : '') + '</td></tr>';
+        + '<td>' + (canOrderOn(extra) && capOn('manual-sell-v1') && h.sellable > 0 ? '<button type="button" class="at-mini is-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>매도</button>' : '') + '</td></tr>';
     }).join('');
     return '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목</th><th class="n">보유</th><th class="n">매도가능</th><th class="n">매입가</th><th class="n">현재가</th><th class="n">평가금액</th><th class="n">평가손익</th><th class="n">수익률</th><th>주문</th></tr></thead><tbody>'
       + (body || '<tr><td colspan="9" class="at-empty">보유 종목이 없습니다.</td></tr>') + '</tbody></table></div>'
       + (buy > 0 ? '<p class="at-note">합계 평가 ' + fmtWon(val) + '원 · 손익 ' + signed(val - buy) + '원 (' + pct((val / buy - 1) * 100) + ')</p>' : '');
   }
-  function pendingTableHtml(ac, readOnly) {
+  function pendingTableHtml(ac, extra) {
     var rows = ac.pending || [];
     if (!rows.length) return '<p class="at-empty">미체결 주문이 없습니다.</p>';
     return '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목</th><th>구분</th><th class="n">주문가</th><th class="n">주문수량</th><th class="n">미체결</th><th>상태</th><th>시각</th><th>주문</th></tr></thead><tbody>'
       + rows.map(function (o) {
-        return '<tr><td>' + actName(o) + '</td><td>' + esc(o.side || '-') + '</td><td class="n">' + fmtPrice(o.price) + '</td><td class="n">' + (o.qty == null ? '-' : fmtWon(o.qty)) + '</td><td class="n">' + (o.remain == null ? '-' : fmtWon(o.remain)) + '</td><td>' + esc(o.status || '-') + '</td><td>' + esc(o.time || '-') + '</td><td>' + (!readOnly && capOn('manual-cancel-v1') ? '<button type="button" class="at-mini" data-order-cancel data-code="' + esc(o.code) + '" data-name="' + esc(o.name || '') + '"' + (orderLocked() ? ' disabled' : '') + '>취소</button>' : '') + '</td></tr>';
+        return '<tr><td>' + actName(o) + '</td><td>' + esc(o.side || '-') + '</td><td class="n">' + fmtPrice(o.price) + '</td><td class="n">' + (o.qty == null ? '-' : fmtWon(o.qty)) + '</td><td class="n">' + (o.remain == null ? '-' : fmtWon(o.remain)) + '</td><td>' + esc(o.status || '-') + '</td><td>' + esc(o.time || '-') + '</td><td>' + (canOrderOn(extra) && capOn('manual-cancel-v1') ? '<button type="button" class="at-mini" data-order-cancel data-code="' + esc(o.code) + '" data-name="' + esc(o.name || '') + '"' + (orderLocked() ? ' disabled' : '') + '>취소</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   function fillsPanelHtml(c) {
@@ -1274,10 +1308,10 @@
     return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>체결내역</h3><span class="at-sub">엔진 장부에서 체결 확인된 주문 · 사용자가 증권사에서 직접 낸 주문은 포함되지 않습니다</span></div>'
       + (rows.length ? orderTable(rows.slice(0, 50)) : '<p class="at-empty">체결 확인된 주문 기록이 없거나 아직 수신되지 않았습니다.</p>') + '</section>';
   }
-  function balancePanelHtml(a, ac, readOnly) {
+  function balancePanelHtml(a, ac, extra) {
     if (ac) {
-      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>보유 잔고</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (readOnly ? '' : orderFormHtml(ac) + orderStatusHtml(lastControl)) + brokerBalanceHtml(ac, readOnly)
-        + '<p class="at-note">' + (readOnly ? '조회 전용 계좌입니다. 이 계좌로는 자동매매·주문·취소를 하지 않습니다. ' : '증권사 기준 잔고입니다(엔진이 이미 조회한 값, 추가 호출 없음). ') + '매입가·현재가는 증권사 응답 그대로입니다.</p></section>';
+      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>보유 잔고</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (canOrderOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : permBarHtml(extra)) + brokerBalanceHtml(ac, extra)
+        + '<p class="at-note">' + (extra ? '이 계좌는 자동매매를 하지 않고 수동 주문만 가능합니다(기본은 읽기 전용). ' : '증권사 기준 잔고입니다(엔진이 이미 조회한 값, 추가 호출 없음). ') + '매입가·현재가는 증권사 응답 그대로입니다.</p></section>';
     }
     var positions = (a && a.positions) || [];
     if (!global.KRX_MAP && positions.some(function (r) { return r && r.code && !r.name; })) loadKrxMap();
@@ -1295,15 +1329,16 @@
     }).join('') + '</div>';
   }
   function acctTabsHtml(c) {
-    var tabs = selectedExtra(c) ? ACCT_TABS.slice(0, 3) : ACCT_TABS;
+    var tabs = selectedExtra(c) ? ACCT_TABS.slice(0, 4) : ACCT_TABS;
     return acctPickerHtml(c) + '<div class="at-tabs" role="tablist">' + tabs.map(function (t) {
       return '<button type="button" role="tab" class="at-tab' + (acctTab === t[0] ? ' is-on' : '') + '" aria-selected="' + (acctTab === t[0]) + '" data-acct-tab="' + t[0] + '">' + t[1] + '</button>';
     }).join('') + '</div>';
   }
   function acctBodyHtml(c) {
     var extra = selectedExtra(c), ac = extra || c.account;
-    if (acctTab === 'fills' || acctTab === 'auto') { if (extra) acctTab = 'balance'; }
-    if (acctTab === 'balance') return balancePanelHtml(c.activity, ac, !!extra);
+    if (acctTab === 'fills' || acctTab === 'auto') { if (extra) acctTab = 'hts'; }
+    if (acctTab === 'hts') return htsPanelHtml(c, extra, ac);
+    if (acctTab === 'balance') return balancePanelHtml(c.activity, ac, extra);
     if (acctTab === 'deposit') {
       if (!ac) return pendingPanelHtml('예수금', '예수금·주문가능금액');
       return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>예수금</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>'
@@ -1312,7 +1347,7 @@
     }
     if (acctTab === 'pending') {
       if (!ac) return pendingPanelHtml('미체결', '미체결 주문');
-      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>미체결</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (extra ? '' : orderStatusHtml(lastControl)) + pendingTableHtml(ac, !!extra) + '</section>';
+      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>미체결</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (canOrderOn(extra) ? orderStatusHtml(lastControl) : permBarHtml(extra)) + pendingTableHtml(ac, extra) + '</section>';
     }
     if (acctTab === 'fills') return fillsPanelHtml(c);
     return controlHtml(c) + activityHtml(c.activity) + targetBuyHtml(c);
@@ -1323,12 +1358,12 @@
   function orderLocked() { return busy || !!(lastControl && lastControl.pending); }
   function orderStatusHtml(c) {
     var lc = c && c.lastCommand;
-    if (!lc || ['buy', 'sell', 'cancel'].indexOf(lc.action) < 0) return '';
-    var names = { buy: '지정가 매수', sell: '매도', cancel: '미체결 취소' }, res = { ACCEPTED: '접수(봇 처리 대기)', DONE: '완료', FAILED: '실패', EXPIRED: '미처리' };
-    return '<p class="at-note">최근 주문 요청: ' + esc(names[lc.action]) + (lc.code ? ' ' + esc(lc.code) : '') + ' · ' + esc(res[lc.result] || lc.result || '-')
+    if (!lc || ['buy', 'sell', 'cancel', 'account-grant', 'account-revoke'].indexOf(lc.action) < 0) return '';
+    var names = { buy: '지정가 매수', sell: '매도', cancel: '미체결 취소', 'account-grant': '주문 허용', 'account-revoke': '주문 차단' }, res = { ACCEPTED: '접수(봇 처리 대기)', DONE: '완료', FAILED: '실패', EXPIRED: '미처리' };
+    return '<p class="at-note">최근 주문 요청: ' + (lc.acct ? esc(lc.acct) + ' ' : '') + esc(names[lc.action]) + (lc.code ? ' ' + esc(lc.code) : '') + ' · ' + esc(res[lc.result] || lc.result || '-')
       + (lc.reason ? ' · ' + esc(lc.reason) : '') + '</p>';
   }
-  function orderFormHtml(ac) {
+  function orderFormHtml(ac, extra) {
     if (!capOn('manual-buy-v1')) return '<p class="at-note">웹 지정가 매수는 에이전트에서 아직 켜지지 않았습니다(관리자 설정 후 사용).</p>';
     var dis = orderLocked() ? ' disabled' : '';
     return '<form class="at-dl at-order-form" data-order-form><label>종목명·코드 <input name="symbol" list="at-order-symbols" autocomplete="off" placeholder="예: 삼성전자 또는 005930" required></label>'
@@ -1337,6 +1372,7 @@
       + '<label>수량(주) <input name="qty" type="number" min="1" max="100000" step="1" required></label>'
       + '<button class="at-mini is-buy" type="submit"' + dis + '>지정가 매수</button>'
       + '<output class="at-target-calc" data-order-calc aria-live="polite">주문가능 ' + (ac && ac.orderable != null ? fmtWon(ac.orderable) + '원' : '확인 안 됨') + '</output></form>'
+      + (extra ? '<p class="at-note"><b>' + esc(extra.label) + '</b> 계좌로 주문합니다.</p>' : '')
       + '<p class="at-note">주문가능금액 이내의 지정가 매수만 가능하며 수동 주문은 평일 09:00~15:00에 접수됩니다. 자동매매 시간 규칙(14:00)과 별개입니다.</p>';
   }
   function openOrderModal(spec) {
@@ -1367,27 +1403,49 @@
       }).then(function () { busy = false; refresh(); });
     });
   }
+  function withAcct(body) {
+    var extra = selectedExtra(lastControl);
+    if (extra) body.acct = extra.label;
+    return body;
+  }
+  function acctTag() { var extra = selectedExtra(lastControl); return extra ? '[' + extra.label + '] ' : ''; }
+  function sendAcctCommand(body) {
+    busy = true; lastError = ''; renderControl(lastControl);
+    controlRequest('/autotrader/command', body).catch(function (e) {
+      lastError = e && e.status === 409 ? '서버가 요청을 거부했습니다(상태·시간 확인).' : '요청을 보내지 못했습니다.';
+      global.alert(lastError);
+    }).then(function () { busy = false; refresh(); });
+  }
   function bindOrderControls() {
+    root.querySelectorAll('[data-acct-grant]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var label = b.getAttribute('data-acct-grant');
+        if (global.confirm(label + ' 계좌의 수동 주문을 오늘 자정까지 허용합니다.\n실계좌로 매수·매도·취소가 나갈 수 있습니다. 허용할까요?')) sendAcctCommand({ action: 'account-grant', acct: label });
+      });
+    });
+    root.querySelectorAll('[data-acct-revoke]').forEach(function (b) {
+      b.addEventListener('click', function () { sendAcctCommand({ action: 'account-revoke', acct: b.getAttribute('data-acct-revoke') }); });
+    });
     root.querySelectorAll('[data-order-sell]').forEach(function (b) {
       b.addEventListener('click', function () {
         var d = b.dataset, qty = Number(d.qty) || 0, price = Number(d.price) || 0;
-        openOrderModal({ title: '실계좌 시장가 매도 확인', code: d.code, name: d.name,
+        openOrderModal({ title: acctTag() + '실계좌 시장가 매도 확인', code: d.code, name: d.name,
           lines: '매도 수량 <b>' + fmtWon(qty) + '주(매도가능 전량)</b>' + (price > 0 ? ' · 현재가 ' + fmtPrice(price) + '원 기준 약 ' + fmtWon(price * qty) + '원' : ''),
           warn: '시장가로 즉시 주문하며 취소할 수 없습니다. 수수료·세금이 발생합니다. 엔진 장부 종목은 서버가 전량만 받습니다.', okText: '시장가 매도 실행',
-          body: { action: 'sell', code: d.code, qty: qty } });
+          body: withAcct({ action: 'sell', code: d.code, qty: qty }) });
       });
     });
     root.querySelectorAll('[data-order-cancel]').forEach(function (b) {
       b.addEventListener('click', function () {
-        openOrderModal({ title: '미체결 주문 취소 확인', code: b.dataset.code, name: b.dataset.name, lines: '이 종목의 미체결 주문을 모두 취소합니다.',
-          warn: '이미 체결된 수량은 취소되지 않습니다.', okText: '미체결 전부 취소', body: { action: 'cancel', code: b.dataset.code } });
+        openOrderModal({ title: acctTag() + '미체결 주문 취소 확인', code: b.dataset.code, name: b.dataset.name, lines: '이 종목의 미체결 주문을 모두 취소합니다.',
+          warn: '이미 체결된 수량은 취소되지 않습니다.', okText: '미체결 전부 취소', body: withAcct({ action: 'cancel', code: b.dataset.code }) });
       });
     });
     var form = root.querySelector('[data-order-form]');
     if (form) {
       bindTargetSymbolSearch(form);
       loadKrxMap();
-      var calc = form.querySelector('[data-order-calc]'), ac = lastControl && lastControl.account;
+      var calc = form.querySelector('[data-order-calc]'), ac = selectedExtra(lastControl) || (lastControl && lastControl.account);
       var upd = function () {
         var p = Number(form.elements.price.value), q = Number(form.elements.qty.value);
         calc.textContent = p > 0 && q > 0 ? '주문금액 ' + fmtWon(p * q) + '원' + (ac && ac.orderable != null ? ' / 주문가능 ' + fmtWon(ac.orderable) + '원' + (p * q > ac.orderable ? ' (초과)' : '') : '')
@@ -1400,10 +1458,10 @@
         if (!stock) { form.elements.symbol.setCustomValidity('검색 결과에서 종목을 선택하거나 정확한 종목명·코드를 입력하세요.'); form.elements.symbol.reportValidity(); return; }
         if (!(p >= 1 && q >= 1 && Number.isInteger(p) && Number.isInteger(q))) return;
         if (ac && ac.orderable != null && p * q > ac.orderable) { global.alert('주문가능금액(' + fmtWon(ac.orderable) + '원)을 초과합니다.'); return; }
-        openOrderModal({ title: '실계좌 지정가 매수 확인', code: stock.code, name: stock.name,
+        openOrderModal({ title: acctTag() + '실계좌 지정가 매수 확인', code: stock.code, name: stock.name,
           lines: fmtPrice(p) + '원 × ' + fmtWon(q) + '주 = <b>' + fmtWon(p * q) + '원</b> (지정가)',
           warn: '실계좌로 지정가 매수 주문을 보냅니다. 체결 여부는 미체결·잔고 탭에서 확인하세요. 인버스·레버리지·현금성 ETF는 거부됩니다.', okText: '지정가 매수 실행',
-          body: { action: 'buy', code: stock.code, price: p, qty: q } });
+          body: withAcct({ action: 'buy', code: stock.code, price: p, qty: q }) });
       });
     }
   }
