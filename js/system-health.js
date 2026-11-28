@@ -23,11 +23,20 @@
   ];
   var GH_CACHE_KEY = 'nine_syshealth_gh_v1';
   var GH_CACHE_MS = 10 * 60 * 1000; // GitHub 비인증 API는 시간당 60회라 10분 저장해 쓴다
-  var STATE_CLASS = { '정상': 'ok', '정보': 'info', '장외': 'info', '휴장': 'info', '대기': 'info', '지연': 'warn', '주의': 'warn',
+  var STATE_CLASS = { '정상': 'ok', '정보': 'info', '장외': 'info', '장 마감': 'info', '휴장': 'info', '대기': 'info', '지연': 'warn', '주의': 'warn',
     '미확정': 'warn', '멈춤': 'bad', '오류': 'bad', '미확인': 'unknown', '의도적 비활성화': 'info' };
 
   function esc(v) { return global.NineUI && global.NineUI.escapeHtml ? global.NineUI.escapeHtml(v == null ? '' : String(v)) : String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
-  function badge(state) { return '<span class="sh-badge sh-' + (STATE_CLASS[state] || 'unknown') + '">' + esc(state || '미확인') + '</span>'; }
+  // 2026-11-29 상태 이름에 마우스를 올리면 뜻을 보여 준다(title).
+  var TIPS = { '정상': '정해진 시간 안에 최신 상태로 갱신되고 있습니다.', '지연': '갱신이 평소보다 늦습니다. 곧 따라잡을 수 있어 지켜보면 됩니다.',
+    '멈춤': '갱신이 오래 멈췄습니다. 원인을 확인해야 합니다.', '오류': '실행 중 오류가 났습니다. 로그 확인이 필요합니다.',
+    '미확인': '상태를 읽어 오지 못했거나 판정할 자료가 아직 없습니다(고장이라는 뜻은 아닙니다).',
+    '장 마감': '지금은 장 시간이 아니라 갱신이 멈춰 있는 것이 정상입니다.', '장외': '지금은 장 시간이 아니라 갱신이 멈춰 있는 것이 정상입니다.',
+    '정보': '문제가 아닌 참고용 표시입니다(판정 대상이 아니거나 일부러 꺼 둔 항목).', '휴장': '휴장일이라 갱신하지 않는 것이 정상입니다.',
+    '대기': '다음 갱신을 기다리는 중입니다.', '주의': '오류는 아니지만 확인이 필요한 상태입니다.', '미확정': '결과가 아직 확정되지 않았습니다.',
+    '의도적 비활성화': '일부러 꺼 둔 기능입니다.' };
+  function tip(state) { return TIPS[state] ? ' title="' + esc(TIPS[state]) + '"' : ''; }
+  function badge(state) { return '<span class="sh-badge sh-' + (STATE_CLASS[state] || 'unknown') + '"' + tip(state) + '>' + esc(state || '미확인') + '</span>'; }
   function kst(iso) {
     if (!iso) return '-';
     var d = new Date(iso);
@@ -84,10 +93,10 @@
     var counts = {};
     (data.sources || []).concat(data.realtime || []).forEach(function (r) { counts[r.state] = (counts[r.state] || 0) + 1; });
     ((data.schedules && data.schedules.jobs) || []).forEach(function (j) { counts[j.state] = (counts[j.state] || 0) + 1; });
-    var order = ['정상', '지연', '멈춤', '오류', '미확인', '장외', '정보'];
+    var order = ['정상', '지연', '멈춤', '오류', '미확인', '장 마감', '장외', '정보'];
     root.querySelector('[data-sh-summary]').innerHTML = order.filter(function (k) { return counts[k]; })
-      .map(function (k) { return '<span class="sh-chip sh-' + (STATE_CLASS[k] || 'unknown') + '"><b>' + counts[k] + '</b> ' + esc(k) + '</span>'; }).join('')
-      + '<span class="sh-chip sh-info">' + (data.krMarketActive ? '국내 장중' : '국내 장외') + '</span>';
+      .map(function (k) { return '<span class="sh-chip sh-' + (STATE_CLASS[k] || 'unknown') + '"' + tip(k) + '><b>' + counts[k] + '</b> ' + esc(k) + '</span>'; }).join('')
+      + '<span class="sh-chip sh-info" title="국내 주식시장이 지금 열려 있는지 여부입니다.">' + (data.krMarketActive ? '국내 장중' : '국내 장 마감') + '</span>';
   }
 
   function renderSources(root, data) {

@@ -68,7 +68,7 @@ class SystemHealthTests(unittest.TestCase):
         self.assertEqual(rows['investor_flow_daily']['state'], '지연')
         self.assertEqual(rows['fundamentals']['state'], '정보')
         self.assertEqual(rows['investor_trend_daily']['state'], '미확인')      # 테이블 없음 → 미확인, 예외 없음
-        self.assertEqual(rows['futures_flow']['state'], '장외')                # 토요일 장외는 경과시간으로 판정하지 않음
+        self.assertEqual(rows['futures_flow']['state'], '장 마감')                # 토요일 장외는 경과시간으로 판정하지 않음
         self.assertFalse(data['krMarketActive'])
         self.assertEqual(os.path.getmtime(self.db), before)
         self.assertNotIn(self.dir.name, json.dumps(data, ensure_ascii=False))  # 경로를 내보내지 않는다
