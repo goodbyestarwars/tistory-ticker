@@ -421,6 +421,75 @@ class WebOrderQueueTests(ControlTest):
         self.assertEqual(ac._load()['pending']['qty'], 8)
 
 
+class ExtraAccountOrderTests(WebOrderQueueTests):
+    """추가 계좌(2026-11-29): 기본 읽기 전용. 그 계좌의 오늘 주문 허용(granted)이 켜졌을 때만, 그 계좌의 조회값으로 검증해 접수한다."""
+
+    CAPS = ('manual-buy-v1', 'manual-cancel-v1', 'manual-sell-v1', 'extra-account-orders-v1')
+
+    def seed_extra(self, now, granted=True, caps=CAPS, **kw):
+        row = self.acct(now, **kw)
+        row.update(label='ISA', granted=granted)
+        ac._save({'snapshot': good(now, capabilities=list(caps), account=self.acct(now, orderable=1), accounts=[row]),
+                  'activity': {'positions': []}})
+
+    def test_read_only_until_granted(self):
+        now = MON.replace(hour=10)
+        self.seed_extra(now, granted=False)
+        for action, params in (('buy', {'price': 1000, 'qty': 1}), ('sell', {'qty': 1}), ('cancel', {})):
+            with self.assertRaises(ac.ControlError):
+                ac.queue_command(action, 'admin', now, params=dict({'acct': 'ISA', 'code': '005930'}, **params))
+        self.assertIsNone(ac._load().get('pending'))
+
+    def test_buy_uses_that_accounts_cash_not_the_primary(self):
+        now = MON.replace(hour=10)
+        self.seed_extra(now)                      # 주 계좌 주문가능금액은 1원, ISA는 500,000원
+        with self.assertRaises(ac.ControlError):
+            ac.queue_command('buy', 'admin', now, params={'acct': 'ISA', 'code': '005930', 'price': 100000, 'qty': 6})
+        ac.queue_command('buy', 'admin', now, params={'acct': 'ISA', 'code': '005930', 'price': 100000, 'qty': 5})
+        pending = ac._load()['pending']
+        self.assertEqual((pending['acct'], pending['qty']), ('ISA', 5))
+        out = ac.agent_sync({'snapshot': good(now, capabilities=list(self.CAPS))}, now)
+        self.assertEqual(out['command']['acct'], 'ISA')
+
+    def test_unknown_account_sell_and_cancel_rules(self):
+        now = MON.replace(hour=10)
+        self.seed_extra(now)
+        with self.assertRaises(ac.ControlError):
+            ac.queue_command('buy', 'admin', now, params={'acct': '없음', 'code': '005930', 'price': 1, 'qty': 1})
+        with self.assertRaises(ac.ControlError):
+            ac.queue_command('sell', 'admin', now, params={'acct': 'ISA', 'code': '005930', 'qty': 9})
+        with self.assertRaises(ac.ControlError):
+            ac.queue_command('position-drop', 'admin', now, params={'acct': 'ISA', 'code': '005930'})
+        ac.queue_command('cancel', 'admin', now, params={'acct': 'ISA', 'code': '000660'})
+        self.assertEqual(ac._load()['pending']['acct'], 'ISA')
+
+    def test_needs_extra_capability_and_manual_window(self):
+        now = MON.replace(hour=10)
+        self.seed_extra(now, caps=('manual-buy-v1',))
+        with self.assertRaises(ac.ControlError):
+            ac.queue_command('buy', 'admin', now, params={'acct': 'ISA', 'code': '005930', 'price': 1000, 'qty': 1})
+        self.seed_extra(now)
+        with self.assertRaises(ac.ControlError):
+            ac.queue_command('buy', 'admin', now.replace(hour=15), params={'acct': 'ISA', 'code': '005930', 'price': 1000, 'qty': 1})
+
+    def test_grant_and_revoke_commands(self):
+        now = MON.replace(hour=20)                # 시간과 무관하게 접수(끄는 쪽은 더 안전한 방향)
+        self.seed_extra(now, granted=False)
+        with self.assertRaises(ac.ControlError):
+            ac.queue_command('account-grant', 'admin', now, params={'acct': '없음'})
+        ac.queue_command('account-grant', 'admin', now, params={'acct': 'ISA'})
+        out = ac.agent_sync({'snapshot': good(now, capabilities=list(self.CAPS), accounts=[dict(self.acct(now), label='ISA', granted=True)])}, now)
+        self.assertEqual((out['command']['action'], out['command']['acct']), ('account-grant', 'ISA'))
+        ac.agent_sync({'snapshot': good(now, capabilities=list(self.CAPS), accounts=[dict(self.acct(now), label='ISA', granted=True)]), 'ack': {'id': out['command']['id'], 'ok': True, 'reason': ''}}, now)
+        ac.queue_command('account-revoke', 'admin', now, params={'acct': 'ISA'})
+
+    def test_public_status_exposes_granted_flag_only(self):
+        now = MON.replace(hour=10)
+        self.seed_extra(now)
+        rows = ac.public_status(now)['accounts']
+        self.assertEqual([(r['label'], r['granted']) for r in rows], [('ISA', True)])
+
+
 class AccountSanitizeTests(unittest.TestCase):
     def test_keeps_only_allowed_fields_and_marks_stale(self):
         now = ac._now()

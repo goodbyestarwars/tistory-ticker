@@ -368,3 +368,20 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 #auto-trader .at-mini.is-buy:not(:disabled) { border-color: #E8A39E; color: #B5483F; }
 
 #auto-trader .at-kpi.at-kpi-one { grid-template-columns: minmax(0, 320px); margin: 12px 0 0; }
+
+/* HTS식 계좌 한눈에(2026-11-29): 왼쪽 잔고·미체결, 오른쪽 권한·주문창. 추가 계좌는 기본 읽기 전용이며 오늘 주문 허용 때만 주문창이 열린다. */
+#auto-trader .at-kpi.at-kpi-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#auto-trader .at-hts { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+#auto-trader .at-hts-main, #auto-trader .at-hts-side { min-width: 0; }
+#auto-trader .at-hts-side { padding: 12px 14px; border: 1px solid var(--at-line); border-radius: 12px; background: var(--at-panel); }
+#auto-trader .at-hts-h { margin: 14px 0 6px; font-size: 13px; font-weight: 700; }
+#auto-trader .at-hts-main > .at-hts-h:first-child, #auto-trader .at-hts-side > .at-hts-h:first-child { margin-top: 0; }
+#auto-trader .at-perm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--at-line); border-radius: 8px; font-size: 12.5px; }
+#auto-trader .at-perm.is-on { border-color: var(--np-ink, currentColor); }
+#auto-trader .at-perm-state { font-weight: 700; }
+#auto-trader .at-hts-side .at-order-form { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 900px) {
+  #auto-trader .at-hts { grid-template-columns: minmax(0, 1fr); }
+  #auto-trader .at-hts-side { order: -1; }
+  #auto-trader .at-kpi.at-kpi-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
