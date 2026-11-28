@@ -1,3 +1,11 @@
+## 2026-11-28 호가창 기존 실패 테스트 3건 수정
+- 목적: 사용자 요청(이전부터 실패하던 호가창 테스트 3건 수정).
+- 원인·변경:
+  - `test/orderbook-wall-evidence.test.js`: 시험 환경이 공통 진입점(NineUI)을 준비하지 않아 `fmtQty`가 실패. 다른 화면 테스트와 같은 `helpers/common_runtime`을 쓰고 `vm.runInContext`로 실행(코드 변경 없음).
+  - `test/test_order_book_trade_direction.js`: 키움 체결 목록 안내에서 공급자 이름이 빠져 있었다. 2026-10-13 '키움 0B 우선 사용' 명세대로 `js/order-book.js`의 본문 안내를 `키움 0B 실시간 · FID 15 방향 · 중복·누락 가능`, 툴팁을 `키움 0B 개별 수신 체결 · …`로 복원. 체결 안내 CSS가 국내·미국 공유 선택자(`:is(#order-book, #usStocksOrderbook)`)로 바뀐 것을 테스트가 읽도록 갱신(검사 속성은 그대로).
+  - `test/test_stock_search_orderbook_layout.js`: 가상 window에 document가 없어 `NineUI.persistPrefs`가 실패, Edge 고정 실행으로 이 환경에서 브라우저가 없음. window.document를 넣고 기본 Chromium(필요 시 `PW_CHANNEL`)으로 실행.
+- 검증: 세 테스트와 depth_visibility·test_order_book.py·us_orderbook 통과, shared-foundation regression Node 33개 통과, UTF-8 검사 통과.
+
 ## 2026-11-28 호가창 '호가 두께' 상자 겹침 수정
 - 목적: 사용자 요청(호가 두께 상자가 호가표 위로 겹침).
 - 원인: 2026-11-27 추가한 상자 `#obDepth`의 클래스 `.ob-depth`가 호가 행 잔량 칸(`.ob-depth`, height 24px·flex)과 같아 상자가 24px로 눌려 내용이 호가표 위로 넘쳤고, 반대로 상자용 `#order-book .ob-depth:not(:empty)`(점선·여백)가 모든 행 잔량 칸에 붙어 행마다 점선이 생기고 행이 길어졌다.

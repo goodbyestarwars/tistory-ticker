@@ -7,9 +7,10 @@ const { chromium } = require('playwright');
 
 // Deterministic layout check: no production APIs or trading services are called.
 function load(file, hook, exports) {
-  const window = { addEventListener() {} };
+  const document = { readyState: 'loading', addEventListener() {} };
+  const window = { addEventListener() {}, document }; // NineUI.persistPrefs는 window.document를 쓴다
   vm.runInNewContext(fs.readFileSync(file, 'utf8').replace(hook, exports + hook), {
-    window, document: { readyState: 'loading', addEventListener() {} },
+    window, document,
     location: { search: '' }, URLSearchParams, setTimeout, clearTimeout, setInterval, clearInterval
   });
   return window.test;
@@ -34,7 +35,7 @@ book.renderBoard({querySelector: () => board}, {
   bids: Array.from({length:10}, (_,i) => ({price:1234000-i*1000,qty:123456}))
 }, {price:1234567,change:12345,changeRate:1});
 (async () => {
-  const browser = await chromium.launch({channel:'msedge',headless:true});
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? {channel:process.env.PW_CHANNEL,headless:true} : {headless:true});
   try {
     const page = await browser.newPage();
     await page.setContent('<div id="stock-search">' + search.buildShell() + '</div><style>' +
