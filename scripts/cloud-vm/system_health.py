@@ -100,7 +100,7 @@ def _verdict_daily(data_date, expected):
 
 def _verdict_age(last, now, max_age_sec, active):
     if not active:
-        return '장외'
+        return '장 마감'
     if last is None:
         return '미확인'
     age = (now - last).total_seconds()
@@ -201,7 +201,7 @@ def _realtime_rows(now, kr_active):
     except Exception:
         snap = {}
     age = snap.get('lastTickAgeSec')
-    state = '장외' if not kr_active else ('미확인' if not snap.get('running') else
+    state = '장 마감' if not kr_active else ('미확인' if not snap.get('running') else
                                           '멈춤' if not snap.get('connected') else
                                           '정상' if age is not None and age <= 120 else '지연')
     rows.append({'id': 'kis_ws', 'name': 'KIS 실시간 체결·호가', 'kind': '실시간', 'cadence': 'WebSocket 상시 연결',
