@@ -1260,7 +1260,7 @@
   }
   function htsPanelHtml(c, extra, ac) {
     if (!ac) return pendingPanelHtml('계좌 한눈에', '증권사 계좌');
-    return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>' + esc(extra ? extra.label : '자동매매 계좌') + '</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>'
+    return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>' + esc(extra ? extra.label : '자동매매') + '</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>'
       + htsKpiHtml(ac) + '<div class="at-hts"><div class="at-hts-main">'
       + '<h4 class="at-hts-h">보유 잔고</h4>' + brokerBalanceHtml(ac, extra)
       + '<h4 class="at-hts-h">미체결</h4>' + pendingTableHtml(ac, extra) + '</div>'
@@ -1325,7 +1325,7 @@
     if (!list.length) return '';
     var names = [''].concat(list.map(function (x) { return x.label; }));
     return '<div class="at-tabs at-acct-pick" role="tablist" aria-label="계좌 선택">' + names.map(function (n) {
-      return '<button type="button" role="tab" class="at-tab' + (acctSel === n ? ' is-on' : '') + '" aria-selected="' + (acctSel === n) + '" data-acct-sel="' + esc(n) + '">' + esc(n || '자동매매 계좌') + '</button>';
+      return '<button type="button" role="tab" class="at-tab' + (acctSel === n ? ' is-on' : '') + '" aria-selected="' + (acctSel === n) + '" data-acct-sel="' + esc(n) + '">' + esc(n || '자동매매') + '</button>';
     }).join('') + '</div>';
   }
   function acctTabsHtml(c) {
