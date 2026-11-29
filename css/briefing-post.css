@@ -55,3 +55,87 @@
 /* 본문 강조: 굵기 대신 진한 글자색(공통 토큰)으로 다크 모드에서도 읽히게 한다. */
 .contents_style.nine-briefing-post b,
 .contents_style.nine-briefing-post strong { color: var(--text-strong, #1c2827); }
+
+/* ── 2026-11-29 글 형식 통일(사용자 "Q1부터 장평 자간이 다 문제", "출처 스타일도 글마다 다름") ──
+   js/skin-main.js styleBriefingPost가 글마다 다른 글꼴·자간·고정 크기를 지우고 아래 클래스를 붙인다. 원본 글은 그대로다. */
+.contents_style.nine-briefing-post {
+  letter-spacing: normal;
+  word-break: keep-all;      /* 한글은 낱말 단위로 줄을 바꾼다(글자 중간에서 꺾이지 않게). */
+  overflow-wrap: anywhere;   /* 긴 주소·영문은 칸을 넘지 않게 끊는다. */
+}
+/* 칸 하나짜리 표로 만든 제목(Q1. …)은 h2와 같은 제목 띠. 위의 굵은 가로줄은 띠가 대신한다. */
+.contents_style.nine-briefing-post table.nbp-heading { width: 100%; margin: 36px 0 14px; border: 0; border-collapse: separate; }
+.contents_style.nine-briefing-post table.nbp-heading td,
+.contents_style.nine-briefing-post table.nbp-heading th {
+  padding: 9px 18px;
+  border: 0;
+  border-radius: var(--ui-radius-band, 999px);
+  background: var(--ui-glass-panel, #FAF8F3);
+  color: var(--accent-dark, #075759);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.12em;
+  line-height: 1.45;
+}
+.contents_style.nine-briefing-post table.nbp-heading-wrap { width: 100%; margin: 0; border: 0; background: none; }
+.contents_style.nine-briefing-post table.nbp-heading-wrap > tbody > tr > :is(td, th) { padding: 0; border: 0; background: none; }
+.contents_style.nine-briefing-post p.nbp-subhead { margin: 28px 0 10px; color: var(--accent-dark, #075759); font-size: 1.02em; line-height: 1.45; }
+.contents_style.nine-briefing-post p.nbp-subhead :is(b, strong) { color: inherit; }
+html.dark .contents_style.nine-briefing-post p.nbp-subhead { color: var(--dk-text); }
+.contents_style.nine-briefing-post hr.nbp-hr { margin: 32px 0; border: 0; border-top: 1px solid var(--ui-border, #ECE8E1); }
+.contents_style.nine-briefing-post :is(h2, h3, table.nbp-heading) :is(b, strong) { color: inherit; }
+.contents_style.nine-briefing-post hr.nbp-hr:has(+ :is(h2, table.nbp-heading, table.nbp-heading-wrap)),
+.contents_style.nine-briefing-post hr.nbp-hr-hidden { display: none; }
+/* 표: 머리줄·행 이름 칸은 굵게, 짧은 칸(날짜·종목코드)은 한 줄로. */
+.contents_style.nine-briefing-post tr.nbp-head > * { background: var(--ui-glass-panel, #FAF8F3); color: var(--text-strong, #1c2827); font-weight: 700; }
+.contents_style.nine-briefing-post .nbp-strong { color: var(--text-strong, #1c2827); font-weight: 700; }
+.contents_style.nine-briefing-post .nbp-nowrap { white-space: nowrap; }
+/* 검은 테두리 상자 → 공통 옅은 패널 */
+.contents_style.nine-briefing-post .nbp-box {
+  margin: 18px 0;
+  padding: var(--ui-card-padding, 18px) calc(var(--ui-card-padding, 18px) + 4px);
+  border: 1px solid var(--ui-border, #ECE8E1);
+  border-radius: var(--ui-radius-card, 14px);
+  background: var(--ui-glass-panel, #FAF8F3);
+}
+/* 작은 주석·기준일 줄 */
+.contents_style.nine-briefing-post .nbp-note { color: var(--text-sub, #656a75); font-size: 13px; line-height: 1.7; }
+.contents_style.nine-briefing-post .nbp-basis { margin: 0 0 18px; padding: 0 0 12px; border-bottom: 1px solid var(--ui-border, #ECE8E1); }
+/* 출처: 글마다 달랐던 모양(굵은 제목 띠·회색 작은 글·'참고:' 한 줄)을 한 블록으로 */
+.contents_style.nine-briefing-post .nbp-sources {
+  margin: 40px 0 8px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--ui-border, #ECE8E1);
+  color: var(--text-sub, #656a75);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.contents_style.nine-briefing-post .nbp-sources > * { margin: 0 0 6px; }
+.contents_style.nine-briefing-post .nbp-sources .nbp-sources-title {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-strong, #1c2827);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.contents_style.nine-briefing-post .nbp-sources :is(b, strong) { color: var(--text-strong, #1c2827); font-weight: 600; }
+.contents_style.nine-briefing-post .nbp-sources :is(ul, ol) { margin: 0 0 8px; padding-left: 18px; }
+.contents_style.nine-briefing-post .nbp-sources li { margin: 0 0 3px; }
+.contents_style.nine-briefing-post .nbp-sources a { color: var(--accent-dark, #075759); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; word-break: break-all; }
+html.dark .contents_style.nine-briefing-post .nbp-sources a { color: var(--dk-text); }
+html.dark .contents_style.nine-briefing-post :is(.nbp-strong, tr.nbp-head > *, .nbp-sources-title) { color: var(--dk-text); }
+html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { color: var(--dk-text); }
+@layer np.np {
+  /* 사이트 공통 글꼴 규칙(!important)이 제목 띠를 본문 글꼴로 덮지 않게 명조 예외에 둔다. */
+  html body .contents_style.nine-briefing-post table.nbp-heading :is(td, th),
+  html body .contents_style.nine-briefing-post p.nbp-subhead,
+  html body .contents_style.nine-briefing-post p.nbp-subhead * { font-family: var(--font-serif) !important; font-weight: 700 !important; }
+  /* 출처 이름표가 h2였던 글도 다른 글과 같은 작은 본문 글꼴 제목으로 보인다. */
+  html body .contents_style.nine-briefing-post .nbp-sources .nbp-sources-title,
+  html body .contents_style.nine-briefing-post .nbp-sources .nbp-sources-title * { font-family: var(--font-ui) !important; font-weight: 700 !important; }
+}
