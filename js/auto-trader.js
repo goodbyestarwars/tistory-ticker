@@ -1229,7 +1229,7 @@
   }
 
   // 계좌 현황 탭(2026-11-27). 잔고는 기존 장부 보유 종목+사이트 시세를 재사용하고, 서버가 아직 받지 않는 자료(예수금·미체결·체결내역)는 0이 아니라 '준비 중'으로 표시한다. 주문 기능은 없다.
-  var ACCT_TABS = [['hts', '한눈에'], ['balance', '잔고'], ['deposit', '예수금'], ['pending', '미체결'], ['fills', '체결내역'], ['auto', '자동매매']];
+  var ACCT_TABS = [['hts', '현황'], ['balance', '잔고'], ['deposit', '예수금'], ['pending', '미체결'], ['fills', '체결내역'], ['auto', '자동매매']];
   var acctTab = 'hts';
   // 추가 계좌(2026-11-29): 에이전트가 올린 조회 전용 계좌. 선택하면 잔고·예수금·미체결만 보이고 주문·취소 버튼, 체결내역·자동매매 탭은 자동매매 계좌에서만 쓴다.
   var acctSel = '';
@@ -1259,7 +1259,7 @@
       + cell('평가금액', t.val > 0 ? fmtWon(t.val) + '원' : '—') + cell('평가손익', pnl == null ? '—' : signed(pnl) + '원', tone(pnl)) + cell('수익률', rate == null ? '—' : pct(rate), tone(rate)) + '</section>';
   }
   function htsPanelHtml(c, extra, ac) {
-    if (!ac) return pendingPanelHtml('계좌 한눈에', '증권사 계좌');
+    if (!ac) return pendingPanelHtml('계좌 현황', '증권사 계좌');
     return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>' + esc(extra ? extra.label : '자동매매') + '</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>'
       + htsKpiHtml(ac) + '<div class="at-hts"><div class="at-hts-main">'
       + '<h4 class="at-hts-h">보유 잔고</h4>' + brokerBalanceHtml(ac, extra)
