@@ -124,23 +124,38 @@
     }
 
     /* ───────── 물리 ───────── */
+    // 반발력은 300px 이내 쌍에만 작용하므로 격자 칸(300px)으로 이웃만 비교한다(전체 종목 수천 개도 한 프레임에 계산).
+    function repelPair(a, b, rep) {
+      var dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy, d, f;
+      if (d2 > 90000) return;
+      if (d2 < 1) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = dx * dx + dy * dy + .01; }
+      d = Math.sqrt(d2);
+      var w = (a.kind === 'group' ? 2.2 : 1) * (b.kind === 'group' ? 2.2 : 1) * .55 + .45;
+      f = rep * w / d2;
+      dx /= d; dy /= d;
+      a.vx -= dx * f * d; a.vy -= dy * f * d;
+      b.vx += dx * f * d; b.vy += dy * f * d;
+    }
+    var NEIGHBORS = [[1, 0], [-1, 1], [0, 1], [1, 1]];
     function tick() {
-      var n = nodes.length, i, j, a, b, dx, dy, d2, d, f, rep = P.repel * alpha;
+      var n = nodes.length, i, a, rep = P.repel * alpha, grid = new Map(), key, list, k;
       for (i = 0; i < n; i++) {
         a = nodes[i];
-        for (j = i + 1; j < n; j++) {
-          b = nodes[j];
-          dx = b.x - a.x; dy = b.y - a.y; d2 = dx * dx + dy * dy;
-          if (d2 > 90000) continue;
-          if (d2 < 1) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = dx * dx + dy * dy + .01; }
-          d = Math.sqrt(d2);
-          var w = (a.kind === 'group' ? 2.2 : 1) * (b.kind === 'group' ? 2.2 : 1) * .55 + .45;
-          f = rep * w / d2;
-          dx /= d; dy /= d;
-          a.vx -= dx * f * d; a.vy -= dy * f * d;
-          b.vx += dx * f * d; b.vy += dy * f * d;
-        }
+        a.cx = Math.floor(a.x / 300); a.cy = Math.floor(a.y / 300);
+        key = a.cx * 65536 + a.cy;
+        (grid.get(key) || (grid.set(key, []), grid.get(key))).push(a);
       }
+      grid.forEach(function (cellNodes) {
+        var first = cellNodes[0], x, y;
+        for (x = 0; x < cellNodes.length; x++) {
+          for (y = x + 1; y < cellNodes.length; y++) repelPair(cellNodes[x], cellNodes[y], rep);
+        }
+        for (k = 0; k < NEIGHBORS.length; k++) {
+          list = grid.get((first.cx + NEIGHBORS[k][0]) * 65536 + first.cy + NEIGHBORS[k][1]);
+          if (!list) continue;
+          for (x = 0; x < cellNodes.length; x++) for (y = 0; y < list.length; y++) repelPair(cellNodes[x], list[y], rep);
+        }
+      });
       links.forEach(function (l) {
         var A = l.a, B = l.b, ddx = B.x - A.x, ddy = B.y - A.y, dd = Math.sqrt(ddx * ddx + ddy * ddy) || .01;
         var k = (dd - (P.dist + A.r * .7)) / dd * P.link * alpha, share = B.adj.length > 1 ? .5 : 1;
