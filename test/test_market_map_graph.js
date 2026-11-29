@@ -59,6 +59,13 @@ assert.equal(official.name, '반도체 (공식 업종)');
 assert.equal(official.official, true);
 assert.equal(JSON.stringify(orphanData.links), JSON.stringify([[official.id, 's:111111']]));
 
+// 전체 개요는 업종별 표본(24개)이 아니라 분류된 모든 종목을 그린다.
+const many = {};
+for (let i = 0; i < 60; i++) many[String(100000 + i)] = { name: '종목' + i, sector: 'IT', industry: '반도체' };
+const manyData = map.graphData(Object.assign({}, state, { candidates: map.chooseCandidates(many, {}), quotes: [], extraQuotes: { '100001': { code: '100001', price: 1, changeRate: 3, market: 'KOSPI', marketCap: 1e12 } }, market: 'ALL' }));
+assert.equal(manyData.nodes.filter(n => n.kind === 'stock').length, 60);
+assert.equal(manyData.nodes.find(n => n.id === 's:100001').rate, 3, '표본 밖 종목 시세(extraQuotes)도 반영한다');
+
 // 드릴다운(분야 선택): 선택한 분야가 강조되고 그 종목이 연결된다.
 state.category = '반도체';
 data = map.graphData(state);
@@ -84,6 +91,7 @@ assert.ok(!graphSrc.includes('Math.random()') || graphSrc.includes('d2 < 1'), '�
 assert.ok(src.includes('data-mtm-view="graph"') && src.includes('data-mtm-view="scatter"'), '관계도·좌표형 전환 버튼');
 assert.ok(src.includes("state.view==='graph'") && src.includes('svgMarkup'), '좌표형은 삭제하지 않고 전환으로 보존한다');
 assert.ok(src.includes('market-map-graph.js'));
+assert.ok(src.includes('loadRestQuotes') && src.includes('restToken'), '표본 밖 시세는 순차 조회하고 새로고침 때 취소한다');
 assert.ok(css.includes('.mtm-graph'));
 assert.ok(marketTemp.includes('market-map.js?v=') && marketTemp.includes('market-map.css?v='));
 console.log('market map graph: membership links, bridges, missing quotes, drill-down, market filter, WICS hubs PASS');
