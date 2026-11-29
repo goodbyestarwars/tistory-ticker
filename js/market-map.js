@@ -482,8 +482,10 @@
     order.forEach(function(key){
       var g=groups[key],known=g.rows.filter(function(r){return r.rate!==null;});
       var rate=known.length?known.reduce(function(n,r){return n+r.rate;},0)/known.length:null;
-      var name=key.replace(/^사업분류 미등록 · /,'');
-      nodes.push({id:'g:'+key,kind:'group',key:key,name:name,count:g.rows.length,rate:rate,cap:null,
+      // 사업분야에 못 넣은 종목은 공식 업종 노드로 모으고, 같은 이름의 사업분야와 구분해 표시한다.
+      var official=/^사업분류 미등록 · /.test(key);
+      var name=official?key.replace(/^사업분류 미등록 · /,'')+' (공식 업종)':key;
+      nodes.push({id:'g:'+key,kind:'group',key:key,name:name,count:g.rows.length,rate:rate,cap:null,official:official,
         focus:key===state.category,
         tip:name+' · 표시 종목 '+g.rows.length+'개'+(rate===null?'':' · 평균 오늘 '+pct(rate))});
       g.rows.forEach(function(stock){links.push(['g:'+key,'s:'+stock.code]);});

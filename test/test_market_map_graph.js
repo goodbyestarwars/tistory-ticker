@@ -51,6 +51,14 @@ const semi = groups.find(g => g.key === '반도체');
 assert.equal(semi.rate, (1.5 + -2) / 2);
 assert.equal(semi.count, 2);
 
+// 사업분야에 없는 종목은 공식 업종 노드로 모인다(같은 이름의 사업분야와 구분).
+const orphan = map.chooseCandidates({ '111111': { name: '무분류전자', sector: 'IT', industry: '반도체' } }, {});
+const orphanData = map.graphData(Object.assign({}, state, { candidates: orphan, quotes: [], market: 'ALL' }));
+const official = orphanData.nodes.find(n => n.kind === 'group');
+assert.equal(official.name, '반도체 (공식 업종)');
+assert.equal(official.official, true);
+assert.equal(JSON.stringify(orphanData.links), JSON.stringify([[official.id, 's:111111']]));
+
 // 드릴다운(분야 선택): 선택한 분야가 강조되고 그 종목이 연결된다.
 state.category = '반도체';
 data = map.graphData(state);
