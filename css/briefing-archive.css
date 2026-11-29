@@ -25,7 +25,8 @@ html.dark #briefing-search-app { --ba-accent: var(--dk-text); --ba-ink: var(--dk
 #briefing-search-app .ba-month-name i { font-style: normal; text-combine-upright: all; }
 #briefing-search-app .ba-month-sticky small { display: block; margin-top: 10px; color: var(--ba-sub); font: 600 12px var(--font-ui); }
 #briefing-search-app .ba-flow { display: grid; min-width: 0; }
-#briefing-search-app .ba-scene { position: relative; display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 0 40px; align-items: start; min-width: 0; padding-bottom: 46px; }
+/* 2026-11-29 사용자 지시("오른쪽 여백이 너무 커"): 카드가 남는 폭을 쓰고 메모는 고정 폭(최대 240px)으로 둔다. */
+#briefing-search-app .ba-scene { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 240px); gap: 0 40px; align-items: start; min-width: 0; padding-bottom: 46px; }
 #briefing-search-app .ba-scene:last-child { padding-bottom: 0; }
 #briefing-search-app .ba-scene:nth-child(even) .ba-card { margin-left: 64px; }
 #briefing-search-app .ba-scene:not(:last-child)::after { content: ""; position: absolute; left: 36px; bottom: 6px; width: 30px; height: 34px;
