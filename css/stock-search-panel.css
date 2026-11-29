@@ -8,7 +8,7 @@
   bottom: 76px;
   right: 18px;
   z-index: 400;
-  font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
+  font-family: var(--font-ui, "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif);
 }
 
 .ssp-trigger {

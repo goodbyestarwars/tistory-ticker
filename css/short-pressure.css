@@ -4,7 +4,7 @@
  * 다크모드: html.dark #short-pressure ... !important (9bolt 스킨 블랑켓 규칙 대응) */
 
 #short-pressure {
-  font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
+  font-family: var(--font-ui, "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif);
   color: #222;
   line-height: 1.5;
   margin: 16px 0;

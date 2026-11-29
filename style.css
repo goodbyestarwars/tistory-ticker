@@ -2342,6 +2342,7 @@ html.dark .home-hidden-widgets button:hover { background: var(--dk-hover) !impor
   /* Market > Main news: the section heading uses MaruBuri. */
   html body:has(#main-news) .post-single-header .post-single-title,
   html body #main-news .mn-head h2,
+  html body #dcf h2,
   /* 마켓 브리핑 글: 제목과 본문 소제목은 이야기 시리즈처럼 명조(2026-11-20, css/briefing-post.css). */
   html body .post-single:has(.contents_style.nine-briefing-post) .post-single-header .post-single-title,
   html body .contents_style.nine-briefing-post :is(h2, h3) {
@@ -2351,7 +2352,9 @@ html.dark .home-hidden-widgets button:hover { background: var(--dk-hover) !impor
   html body #market-temp .mtm h1,
   html body .post-single:has(.mi-wrap #kospi-futures) .post-single-title,
   html body .post-single:has(:is(#market-temp, #foreign-flow, #pattern-scan, #strategy-search, #stock-search, #stock-calendar, #auto-trader)) .post-single-header .post-single-title,
-  html body .it-modal :is(#itTitle, #itFxTitle) {
+  html body .it-modal :is(#itTitle, #itFxTitle),
+  /* 2026-11-29 제목 통일: 로그인 창·미국주식·DCF 페이지 제목도 같은 24/22px 명조 700. */
+  html body :is(.account-login-heading h2, .us-stocks-heading h2, #dcf h1) {
     font-family: var(--font-serif) !important;
     font-weight: 700 !important;
     font-size: var(--ui-title-size) !important;
@@ -4486,8 +4489,8 @@ body.account-login-open { overflow: hidden; }
 .account-login-close:hover { background: #eef3f9; color: #1e293b; transform: rotate(90deg); }
 .account-login-close:focus-visible, .account-login-option:focus-visible { outline: 3px solid rgba(37, 99, 235, .22); outline-offset: 3px; }
 .account-login-heading { padding-right: 36px; margin-bottom: 24px; }
-.account-login-eyebrow { display: block; margin-bottom: 8px; color: #2563eb; font-family: Arial, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: .18em; }
-.account-login-heading h2 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -.04em; }
+.account-login-eyebrow { display: block; margin-bottom: 8px; color: #2563eb; font-family: var(--font-ui); font-size: 10px; font-weight: 800; letter-spacing: .18em; }
+.account-login-heading h2 { margin: 0; font-family: var(--font-serif); font-size: var(--ui-title-size); font-weight: 700; letter-spacing: -.04em; }
 .account-login-heading p { margin: 9px 0 0; color: #64748b; font-size: 13px; line-height: 1.6; }
 .account-login-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .account-login-option { display: grid; grid-template-columns: 40px minmax(0, 1fr) 18px; align-items: center; gap: 11px; min-height: 92px; box-sizing: border-box; padding: 15px; border: 1px solid #dbe5f2; border-radius: 16px; background: rgb(255, 254, 252); color: #172033; text-align: left; text-decoration: none; font: inherit; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease; }
@@ -4525,7 +4528,6 @@ html.dark .account-login-footer { border-color: var(--dk-line); }
   .account-login-backdrop { align-items: end; padding: 12px; }
   .account-login-dialog { padding: 25px 18px 18px; border-radius: 22px; }
   .account-login-heading { margin-bottom: 18px; }
-  .account-login-heading h2 { font-size: 20px; }
   .account-login-options { grid-template-columns: 1fr; gap: 9px; }
   .account-login-option { min-height: 72px; }
   .account-login-option-icon { width: 36px; height: 36px; }
@@ -7871,22 +7873,24 @@ html body :where(.post-single, .post-card, .card:not(.nav-menu), #stock-calendar
 }
 
 @layer np {
-/* UI headings only: article titles and news editorial typography remain intact. */
-html body :is(.sector-card-title, .mt-section-title, .dmi-heading h2, .dmi-subheading h3,
+/* UI headings only: article titles and news editorial typography remain intact.
+   2026-11-29: 섹션 제목·페이지 제목은 최신 지침(Noto Serif KR 700) 하나로 통일한다.
+   페이지 제목 선택자는 아래 24/22px 묶음에만 두어 17px 묶음과 중복하지 않는다. */
+html body :is(.sector-card-title, .mt-section-title, .dmi-subheading h3,
   .kf-section-title, .ibd-subtitle, .home-card-heading strong:where(:not(.ui-section-title)), .hrt-head strong,
-  .home-section-heading strong, .wl-title, .ps-title, .ss-title, .sc-title,
-  .mt-page-title, .om-title, .mi-title, .hen-head strong, .mi-block-title, .mi-sub-title,
+  .home-section-heading strong, .wl-title,
+  .om-title, .mi-title, .hen-head strong, .mi-block-title, .mi-sub-title,
   #auto-trader h2, #auto-trader .at-brand) {
-  font-family: var(--font-ui) !important;
-  font-weight: 600 !important;
+  font-family: var(--font-serif) !important;
+  font-weight: 700 !important;
   font-size: var(--ui-section-size) !important;
   line-height: 1.4 !important;
   letter-spacing: 0 !important;
 }
 html body .post-single:has(:is(#market-temp, #pattern-scan, #stock-search, .mi-wrap, #stock-calendar, #foreign-flow, #auto-trader)) .post-single-title,
 html body :is(.dmi-heading h2, .mt-page-title, .ps-title, .ss-title, .sc-title) {
-  font-family: var(--font-ui) !important;
-  font-weight: 600 !important;
+  font-family: var(--font-serif) !important;
+  font-weight: 700 !important;
   line-height: 1.4 !important;
   letter-spacing: 0 !important;
   font-size: var(--ui-title-size) !important;
@@ -8774,7 +8778,7 @@ body#tt-body-index .home-editorial-page .hmb-etf-table thead th {
 }
 body#tt-body-index .home-editorial-page .hmb-etf-table :is(th, td):first-child { width: 28%; text-align: left; }
 body#tt-body-index .home-editorial-page .hmb-etf-table tbody td:not(:first-child) {
-  text-align: right; white-space: nowrap; font-size: 12px; font-weight: 650;
+  text-align: right; white-space: nowrap; font-size: 12px; font-weight: 600;
 }
 body#tt-body-index .home-editorial-page .hmb-etf-table tbody tr:last-child td { border-bottom: 0; }
 body#tt-body-index .home-editorial-page .hmb-etf-table .hmb-etf-name {

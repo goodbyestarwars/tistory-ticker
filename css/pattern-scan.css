@@ -34,7 +34,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   #pattern-scan .ps-legacy-tools { display: grid; gap: 6px; }
 }
 
-#pattern-scan .ps-confirmation-status { padding: 10px 0; border-bottom: 1px solid var(--ps-line); font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+#pattern-scan .ps-confirmation-status { padding: 10px 0; border-bottom: 1px solid var(--ps-line); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 /* 2026-10-31: 단타/스윙/중장기 탭·상태 필터·이력 기준을 공통 카드(ui-content-block) 한 장으로 묶는다. */
 #pattern-scan .ps-control-card { margin: 0 0 var(--ui-section-gap); }
 #pattern-scan .ps-control-card > :first-child { padding-top: 0; }
@@ -1009,7 +1009,7 @@ html.dark #pattern-scan { --ps-ink: var(--dk-text); --ps-muted: var(--dk-sub); -
 #pattern-scan .ps-horizon-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--ps-ink); }
 #pattern-scan .ps-subnav { display: flex; align-items: center; gap: 20px; min-width: 0; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: thin; }
 #pattern-scan .ps-subnav .ps-tab { flex: 0 0 auto; min-height: 36px; padding: 0 0 3px; border: 0; border-radius: 0; background: transparent !important; color: var(--ps-muted) !important; font-size: 13px; font-weight: 500; white-space: nowrap; box-shadow: none; }
-#pattern-scan .ps-subnav .ps-tab.active { color: var(--ps-ink) !important; font-weight: 750; box-shadow: inset 0 -1px var(--ps-ink); }
+#pattern-scan .ps-subnav .ps-tab.active { color: var(--ps-ink) !important; font-weight: 700; box-shadow: inset 0 -1px var(--ps-ink); }
 #pattern-scan .ps-tab-desc { margin: 0; padding: var(--ui-card-padding); border: 0; border-radius: 0; background: transparent; color: var(--ps-muted); font-size: 12px; }
 #pattern-scan .ps-condition-fold { margin: 0; border: 0; padding: 0; }
 #pattern-scan .ps-condition-fold > summary { display: flex; align-items: center; gap: 12px; min-height: 34px; cursor: pointer; list-style: none; }
@@ -1032,7 +1032,7 @@ html.dark #pattern-scan { --ps-ink: var(--dk-text); --ps-muted: var(--dk-sub); -
 #pattern-scan .ps-view-tabs { display: flex; gap: 0; width: 100%; max-width: 100%; margin: 0; padding: 0; background: transparent; border-radius: 0; border-top: 1px solid var(--ps-line); border-bottom: 1px solid var(--ps-line); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
 #pattern-scan .ps-view-tab { position: relative; flex: 0 0 auto; min-height: 36px; margin: 0; padding: 6px 15px; border: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; color: var(--ps-muted) !important; font-size: 12px; white-space: nowrap; }
 #pattern-scan .ps-view-tab:first-child { padding-left: 0; }
-#pattern-scan .ps-view-tab.active { color: var(--ps-ink) !important; font-weight: 750; }
+#pattern-scan .ps-view-tab.active { color: var(--ps-ink) !important; font-weight: 700; }
 #pattern-scan .ps-view-tab.active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; background: var(--ps-ink); }
 #pattern-scan .ps-view-tab:first-child.active::after { left: 0; }
 #pattern-scan .ps-view-tab small { margin-left: 4px; padding: 0; color: inherit; background: transparent; font-size: 10px; opacity: .65; }
