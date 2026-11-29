@@ -62,4 +62,9 @@ html.dark .it-add-row input, html.dark .it-remove { border-color: var(--dk-line)
 html.dark .it-results article { border-color: var(--dk-line); background: var(--dk-card); }
 html.dark .it-results .it-primary { border-color: #466852; background: #203127; }
 html.dark .it-results .it-primary strong { color: #9bd4ad; }
+/* 2026-11-29 다크 점검: 라벨·보조 글자가 라이트 전용 회청색·진녹색으로 남아 다크 창에서 흐렸다(대비 2.0~2.9). */
+html.dark :is(.it-modal header span, .it-add-row > strong) { color: #9bd4ad; }
+html.dark :is(.it-input-grid label, .it-stock-row label) { color: var(--dk-sub); }
+html.dark :is(.it-modal header p, .it-note, .it-add-row label, .it-results span, .it-input-unit i, .it-field-help) { color: var(--dk-mute); }
+html.dark .it-close { border-color: var(--dk-line); }
 @media (max-width: 600px) { .it-modal { padding: 20px 16px; border-radius: 15px; } .it-input-grid, .it-results { grid-template-columns: 1fr; } .it-add-row { grid-template-columns: 1fr 1fr auto; } .it-add-row > strong { grid-column: 1 / -1; } .it-results .it-primary { grid-column: auto; } .it-modal h2 { font-size: 24px; } }

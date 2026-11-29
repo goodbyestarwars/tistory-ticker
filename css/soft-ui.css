@@ -156,6 +156,8 @@ html.dark .nav-dark-btn {
   border: 1px solid #F5F5F4;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .45);
 }
+/* 다크 토글: 알약이 흰색이라 기본 흰 손잡이가 보이지 않았다 → 손잡이만 반전(2026-11-29). */
+html.dark .dark-toggle-knob { background: #0F1011; box-shadow: none; }
 html.dark .nav-icon-btn { color: #0F1011; } /* 모바일 로그아웃 버튼의 ::after 라벨이 흰 배경에서 보이도록 */
 html.dark .nav-icon-btn svg { stroke: #0F1011; }
 html.dark .nav-icon-btn:focus-visible,

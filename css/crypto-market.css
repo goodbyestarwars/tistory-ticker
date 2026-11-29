@@ -30,6 +30,8 @@ html.dark body #crypto-market .cm-news-item .app-news-body > strong { color:var(
 html.dark #crypto-market .cm-news-market { color:#fbbf24; background:rgba(180,83,9,.22); }
 html.dark #crypto-market .om-card,html.dark #crypto-market .cm-news { background:#151b24; border-color:var(--dk-line); }
 html.dark #crypto-market .cm-news-item { color:#e5e7eb; border-color:var(--dk-line); }
+/* 2026-11-29 다크 점검: 뉴스 '새로고침'이 연회색 바탕에 크림색 글자라 보이지 않았다. */
+html.dark #crypto-market .cm-news-head button { background:var(--dk-inner); color:var(--dk-text); }
 @media(min-width:1600px){#crypto-market .om-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
 @media(max-width:1000px){#crypto-market .om-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:600px){#crypto-market .om-grid,#crypto-market .om-category:first-of-type .om-grid{grid-template-columns:1fr;}#crypto-market .cm-news{padding:18px;}}
