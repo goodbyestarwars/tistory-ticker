@@ -1,5 +1,5 @@
 /* 관리자 시스템 상태(js/system-health.js). 공통 UI 토큰(ui-system.css)과 다크 --dk-* 토큰만 쓴다. */
-#system-health { display: grid; gap: var(--ui-card-gap, 16px); font-family: var(--font-ui, Pretendard, sans-serif); color: var(--ui-ink, #273332); }
+#system-health { display: grid; gap: var(--ui-card-gap, 16px); font-family: var(--font-ui); color: var(--ui-ink, #273332); }
 #system-health .sh-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
 #system-health .sh-sub, #system-health .sh-note, #system-health .sh-asof { margin: 4px 0 0; color: var(--ui-muted, #64748b); font-size: 12px; line-height: 1.6; }
 #system-health .sh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

@@ -5,7 +5,7 @@
 .us-stocks-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .us-stocks-icon { flex: 0 0 auto; width: 34px; height: 34px; padding: 6px; box-sizing: border-box; border: 1px solid #e5e7eb; border-radius: 50%; background: rgb(255, 254, 252); object-fit: contain; }
 .us-stocks-eyebrow { color: #2563eb; font-size: 12px; font-weight: 800; letter-spacing: .12em; }
-.us-stocks-heading h2 { margin: 2px 0 0; font-size: 21px; }
+.us-stocks-heading h2 { margin: 2px 0 0; font-family: var(--font-serif); font-size: var(--ui-title-size); font-weight: 700; }
 .us-stocks-note, .us-stocks-disclaimer { color: #8b95a1; font-size: 13px; }
 .us-stocks-search { display: flex; gap: 8px; margin: 18px 0 14px; }
 .us-stocks-input-wrap { position: relative; flex: 0 1 33%; min-width: 220px; }

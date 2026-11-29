@@ -286,7 +286,7 @@ WTI·브렌트유·금은 `/futures?interval=day&days=30&symbols=WTI,BRENT,GOLD,
 `style.css`의 `--ui-*` 치수와 공유 `css/ui-spacing.css`의 여백 토큰을 사용한다. 메인 카드 `--ui-radius-card:14px`, 내부 요약
 `--ui-radius-inner:9px`, 카드 패딩 `--ui-card-padding:18px`(760px 이하 14px), 카드 간격
 `--ui-card-gap:var(--ui-section-gap)`, 섹션 간격 `--ui-section-gap:20px`(모바일 16px)를 재사용한다.
-페이지 제목은 24px(모바일 22px), 섹션 제목은 17px·600·Pretendard다. 기사 제목과
+페이지 제목은 24px(모바일 22px), 섹션 제목은 17px이며 둘 다 Noto Serif KR 700이다(2026-11-29 통일: 예전 17px·600·Pretendard 규칙은 폐기). 본문 글꼴 목록은 직접 쓰지 말고 `var(--font-ui)`만 쓴다. 기사 제목과
 콘텐츠 본문의 의도된 명조는 유지한다. 차트의 기능별 높이와 표의 열 구조는 공통화하지 않는다.
 
 다크 면 토큰은 `--ui-card-surface → --dk-card`, `--ui-inner-surface → --dk-inner`,

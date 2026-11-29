@@ -51,7 +51,7 @@ body.footer-docs .fig-on-accent { fill: #263445; }
 
 h1 {
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1f2937;
   margin: 0 0 6px;
 }
@@ -460,7 +460,7 @@ body.learn-page .legal-wrap .ls-snippet mark { padding: 0 2px; border-radius: 4p
 @media (max-width: 480px) {
   /* 본문 14px는 세리프(마루부리)로 읽기엔 작았다 - 본문은 PC와 같은 15px로 둔다. */
   body { padding: 32px 16px 60px; font-size: 15px; }
-  h1 { font-size: 20px; }
+  h1 { font-size: 22px; }
   /* 그림만 좌우 여백(16px)을 일부 넘어 더 넓게 쓴다 - 같은 글자가 더 크게 읽힌다.
      끝까지(-16px) 빼면 x=0에서 시작하는 라벨이 화면 모서리에 붙어 본문보다 답답해 보여서
      6px은 남긴다. 배율 0.82 -> 0.86, 보조 라벨 실효 9.4px -> 10.8px. */

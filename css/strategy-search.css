@@ -4,7 +4,7 @@
    시스템 고딕으로 고정한다(js/foreign-flow.js와 동일한 폰트 스택 - 2026-08-13 요청).
    탭·스캔 메타·방법론 설명 상자는 2026-08-14 요청으로 사이트 전역 폰트를 그대로 쓴다. */
 #strategy-search .ss-cards-grid {
-  font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
+  font-family: var(--font-ui, "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif);
 }
 
 /* 2026-10-31: 안내 문구·전략 탭·스캔 대비 필터를 공통 카드(ui-content-block) 한 장으로 묶는다. */
@@ -360,7 +360,7 @@ html.dark #strategy-search .ss-error {
   justify-content: center;
   padding: 18px;
   background: rgba(8, 13, 20, .72);
-  font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
+  font-family: var(--font-ui, "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif);
 }
 .ss-etf-modal {
   display: flex;
@@ -1178,7 +1178,7 @@ html.dark:not(.font-gothic) body #strategy-search .ss-product-tab.active {
   justify-content: center;
   padding: 18px;
   background: rgba(8, 13, 20, .72);
-  font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
+  font-family: var(--font-ui, "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif);
 }
 .ss-dividend-modal {
   display: flex;
