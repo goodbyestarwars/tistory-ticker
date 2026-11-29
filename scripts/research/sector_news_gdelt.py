@@ -76,7 +76,7 @@ def fetch(query, start, end):
 
 if __name__ == '__main__':
     work = sys.argv[1]
-    start = sys.argv[2] if len(sys.argv) > 2 else '20210601'
+    start = sys.argv[2] if len(sys.argv) > 2 else '20240601'  # 2021년부터의 긴 요청은 429·연결 끊김이 반복됐다(2026-11-29)
     end = sys.argv[3] if len(sys.argv) > 3 else time.strftime('%Y%m%d')
     out = os.path.join(work, 'news')
     os.makedirs(out, exist_ok=True)
