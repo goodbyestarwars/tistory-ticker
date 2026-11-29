@@ -62,3 +62,15 @@ assert(facetSource.includes("topicTag.getAttribute('data-briefing-topic')"));
 assert(facetSource.includes("searchTag.getAttribute('data-briefing-search')"));
 assert(facetSource.includes('topicsOf(p).indexOf(t)'));
 console.log('subject / industry / theme / stock facet tests passed');
+
+// 2026-11-29 storyboard list: month groups, card + side note, title-only stock badges, source preface trimmed.
+assert(archiveSrc.includes("last.className = 'ba-group'"));
+assert(archiveSrc.includes('class="ba-card"') && archiveSrc.includes('class="ba-note"'));
+assert(archiveSrc.includes('text-orientation') === false && archiveCss.includes('text-orientation: upright'));
+assert(archiveCss.includes('.ba-scene') && archiveCss.includes(':is(.ba-title, .ba-month-name)'));
+assert(!/#briefing-search-app \.ba-month \{/.test(archiveCss)); // .ba-month is the month <input>; groups use .ba-group
+const leadFn = new Function(archiveSrc.slice(archiveSrc.indexOf('  function lead('), archiveSrc.indexOf('  function dayLabel(')) + 'return lead;')();
+assert.strictEqual(leadFn('기준일 2026.11.20(금) 오전 KST · 엔비디아 11.18(수) 확정 종가 · 서로 다른 거래시간에 주의 젠슨 황이 물러났다.'), '젠슨 황이 물러났다.');
+assert.strictEqual(leadFn('11월 20일 코스피는 5.21% 내렸다.'), '11월 20일 코스피는 5.21% 내렸다.');
+assert.strictEqual(leadFn('본부장님에게 혼났다. 기준일 2026.11.27(금) · 한국 종가 · 수치 발췌 지난 글에서는'), '본부장님에게 혼났다. 지난 글에서는');
+console.log('storyboard list tests passed');

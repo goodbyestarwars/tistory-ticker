@@ -17,6 +17,21 @@
     });
   }
   function date(s) { return String(s || '').slice(0, 10); }
+  // 2026-11-29 스토리보드형 목록: 요약 앞의 '기준일 … · … 발췌' 출처 메모는 옆 메모(기준일)로 보내고 카드에는 본문부터 보인다.
+  // 기준일 문구가 앞쪽(80자 안)에 없으면 원문 요약을 그대로 둔다(추정해서 자르지 않음).
+  function lead(summary) {
+    var s = String(summary || '').replace(/\s+/g, ' ').trim();
+    var m = s.search(/(기준일|분석 기준)\s+\d{4}\./);
+    if (m < 0 || m > 80) return s;
+    var rest = s.slice(m), last = rest.lastIndexOf(' · ', 320);
+    if (last < 0) return s;
+    var tail = rest.slice(last + 3).replace(/^.*?(발췌|주의|검증|있을 수 있음|기준)\s+/, '');
+    return (s.slice(0, m) + tail).trim() || s;
+  }
+  function dayLabel(s) {
+    var d = /^(\d{4})-(\d{2})-(\d{2})/.exec(date(s));
+    return d ? Number(d[2]) + '월 ' + Number(d[3]) + '일' : '게시일 미확인';
+  }
   function load(src) {
     return new Promise(function (resolve, reject) {
       if (global.NINE_BRIEFING_INDEX && /briefing-index\.js/.test(src)) { resolve(); return; }
@@ -119,16 +134,25 @@
     var more = panel.querySelector('.ba-more');
     var pagination = feed.querySelector(':scope > .pagination');
     var index = null, shown = 0, matches = [];
+    // 한 장면 = 글 카드(날짜·제목·요약) + 옆 메모(기준일·주제/산업/테마·제목 확인 종목). 메모의 버튼은 기존 검색 연결을 그대로 쓴다.
     function resultCard(p) {
       var verified = /^https:\/\/ghlee\.tistory\.com\/\d+$/.test(p.url);
       var u = verified ? p.url : '';
-      var html = '<article class="ba-item"><div class="ba-meta"><time datetime="' + safe(date(p.publishedAt)) + '">' + safe(date(p.publishedAt) || '게시일 미확인') + '</time>';
-      if (p.referenceDate) html += '<span>본문 기준일 ' + safe(p.referenceDate) + '</span>';
-      if (p.pending) html += '<span>새 글 · 검색 색인 반영 전</span>';
-      html += '</div><a class="ba-title" href="' + safe(u || '#') + '">' + safe(p.title) + '</a>' +
-        '<p class="ba-excerpt">' + safe(p.summary || '원문에서 내용을 확인하세요.') + '</p><div class="ba-tags">' +
-        tagHtml(p) + '</div></article>';
+      var html = '<article class="ba-item ba-scene"><a class="ba-card" href="' + safe(u || '#') + '">' +
+        '<time datetime="' + safe(date(p.publishedAt)) + '">' + safe(dayLabel(p.publishedAt)) + '</time>' +
+        '<span class="ba-title">' + safe(p.title) + '</span>' +
+        '<span class="ba-excerpt">' + safe(lead(p.summary) || '원문에서 내용을 확인하세요.') + '</span></a>' +
+        '<aside class="ba-note">';
+      if (p.pending) html += '<span class="ba-note-line">새 글 · 검색 색인 반영 전</span>';
+      if (p.referenceDate) html += '<span class="ba-note-line"><span class="ba-note-k">본문 기준일</span>' + safe(String(p.referenceDate).replace(/-/g, '.')) + '</span>';
+      html += '<div class="ba-tags">' + tagHtml(p) + '</div></aside></article>';
       return html;
+    }
+    // 장면 묶음: 날짜순이면 게시 월, 관련도순이면 한 묶음. 더 보기로 이어 붙일 때 같은 달은 같은 묶음에 넣는다.
+    function groupOf(p) {
+      if (sort.value === 'relevance') return { key: 'rel', label: '관련도순', sub: '' };
+      var d = /^(\d{4})-(\d{2})/.exec(date(p.publishedAt));
+      return d ? { key: d[0], label: Number(d[2]) + '월', num: String(Number(d[2])), sub: d[1] } : { key: 'none', label: '날짜 미확인', sub: '' };
     }
     function update() {
       if (!index) return;
@@ -154,8 +178,22 @@
     }
     function append() {
       var part = matches.slice(shown, shown + 15);
-      results.insertAdjacentHTML('beforeend', part.map(function (x) { return resultCard(x.post); }).join('') ||
-        (shown === 0 ? '<p class="ba-empty">검색 결과가 없습니다. 다른 단어 또는 기간을 입력해 보세요.</p>' : ''));
+      if (!part.length && shown === 0) results.innerHTML = '<p class="ba-empty">검색 결과가 없습니다. 다른 단어 또는 기간을 입력해 보세요.</p>';
+      part.forEach(function (x) {
+        var g = groupOf(x.post), last = results.lastElementChild;
+        if (!last || last.getAttribute('data-group') !== g.key) {
+          last = document.createElement('section');
+          last.className = 'ba-group';
+          last.setAttribute('data-group', g.key);
+          // 한글 세로 라벨은 옆으로 눕히지 않고 위에서 아래로 세운다(숫자는 한 칸에 묶음).
+          last.innerHTML = '<div class="ba-month-label" aria-hidden="true"><span class="ba-month-sticky"><b class="ba-month-name">' +
+            (g.num ? '<i>' + safe(g.num) + '</i>월' : safe(g.label)) + '</b>' +
+            (g.sub ? '<small>' + safe(g.sub) + '</small>' : '') + '</span></div><div class="ba-flow"></div>';
+          last.setAttribute('aria-label', (g.sub ? g.sub + '년 ' : '') + g.label);
+          results.appendChild(last);
+        }
+        last.querySelector('.ba-flow').insertAdjacentHTML('beforeend', resultCard(x.post));
+      });
       shown += part.length;
       more.hidden = shown >= matches.length;
     }
