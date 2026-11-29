@@ -23,7 +23,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const kis=page.getByRole('link',{name:'트레이딩 도구',exact:true});
     await kis.waitFor();
     const group=page.locator('.nav-end-group');
-    assert.deepEqual(await group.locator('a').allTextContents(),['자동매매','트레이딩 도구','화면 설정']);
+    assert.deepEqual(await group.locator('a').allTextContents(),['계좌관리','트레이딩 도구','화면 설정']);
     const boxes=await group.locator('a').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top};}));
     assert.ok(boxes[1].left>=boxes[0].right-1,JSON.stringify({width,boxes}));
     assert.equal(Math.round(boxes[0].top),Math.round(boxes[1].top));
@@ -49,7 +49,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       },googleAdmin);
       await guest.addScriptTag({content:fs.readFileSync('js/skin-menu.js','utf8')});
       await guest.waitForTimeout(50);
-      assert.equal(await guest.getByRole('link',{name:'자동매매',exact:true}).count(),googleAdmin?1:0);
+      assert.equal(await guest.getByRole('link',{name:'계좌관리',exact:true}).count(),googleAdmin?1:0);
       assert.equal(await guest.getByRole('link',{name:'트레이딩 도구',exact:true}).count(),googleAdmin?1:0,'verified screen policy controls operational menu display');
       await guest.close();
     }

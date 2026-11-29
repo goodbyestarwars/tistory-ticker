@@ -63,12 +63,12 @@
   window.__isBlogAdmin = isBlogAdmin;
   // end:true = PC(721px 이상)에서 메뉴바 오른쪽 끝에 붙인다(2026-10-11 요청: MY 옆이 아니라 오른쪽 끝). 모바일은 가로 스크롤 줄의 맨 끝 그대로.
   // 2026-11-28 사용자 지시: 관리자 도구를 '관리자' 한 묶음(메뉴바 오른쪽 끝)으로 모은다.
-  // 각 항목의 표시는 그대로 NineAccess 서버 판정을 따른다(자동매매=autotrader, 트레이딩 도구=kis,
+  // 각 항목의 표시는 그대로 NineAccess 서버 판정을 따른다(계좌관리=autotrader, 트레이딩 도구=kis,
   // 화면 설정·시스템 상태=@admin). KIS 실제 접근은 서버 게이트웨이의 Google 관리자 세션이 따로 확인한다.
   NAV_ALL.push({
     label: '관리자', end: true,
     children: [
-      { href: '/page/auto-trader', label: '자동매매' },
+      { href: '/page/auto-trader', label: '계좌관리' },
       { href: 'https://goodbyestar.cloud/kis-tool/', label: '트레이딩 도구' },
       { href: '#access-settings', label: '화면 설정' },
       // 데이터 원천 동기화·예약 작업·서버 가비지 점검(js/system-health.js). 같은 관리자 페이지의 view로 연다.
