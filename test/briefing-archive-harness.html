@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>브리핑 기록실 하네스</title>
+<!-- 로컬 확인용: 실제 style.css·soft-ui·archive CSS/JS와 data/briefing-index.js로 기록실을 그린다. ?dark=1 다크모드. -->
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../css/ui-system.css">
+<link rel="stylesheet" href="../css/soft-ui.css">
+<link rel="stylesheet" href="../css/briefing-archive.css">
+<script>if (/dark=1/.test(location.search)) document.documentElement.classList.add('dark'); window.NineAsset = { base: '../' };</script>
+</head>
+<body>
+<div class="page-wrap"><main class="main-layout"><div class="feed">
+  <div class="category-masthead"><h1>마켓 브리핑</h1></div>
+  <div class="briefing-shelf"><div class="briefing-shelf-track"><article class="post-card feed-briefing-cards-item" data-url="/9999"><a class="post-title">색인 전 새 글 예시</a><span class="post-date">2026. 11. 29</span></article></div></div>
+  <div class="pagination"><a>1</a></div>
+</div></main></div>
+<script src="../js/briefing-archive.js"></script>
+<script>
+var feed = document.querySelector('.feed'), shelf = feed.querySelector('.briefing-shelf');
+NineBriefingArchive.mount({ feed: feed, shelf: shelf, cards: Array.prototype.slice.call(shelf.querySelectorAll('.post-card')) });
+</script>
+</body>
+</html>

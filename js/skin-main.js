@@ -3545,7 +3545,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (!document.querySelector('link[data-briefing-archive-css]')) {
         var archiveCss = document.createElement('link');
         archiveCss.rel = 'stylesheet';
-        archiveCss.href = archiveBase + 'css/briefing-archive.css?v=20261119-title-serif';
+        archiveCss.href = archiveBase + 'css/briefing-archive.css?v=20261129-storyboard';
         archiveCss.setAttribute('data-briefing-archive-css', '1');
         document.head.appendChild(archiveCss);
       }
@@ -3555,7 +3555,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (window.NineBriefingArchive) initArchive();
       else {
         var archiveScript = document.createElement('script');
-        archiveScript.src = archiveBase + 'js/briefing-archive.js?v=20261120-new-post';
+        archiveScript.src = archiveBase + 'js/briefing-archive.js?v=20261129-storyboard';
         archiveScript.async = true;
         archiveScript.onload = initArchive;
         archiveScript.onerror = function () {

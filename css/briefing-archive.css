@@ -13,12 +13,44 @@
 #briefing-search-app .ba-result-header { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--ui-border, #ddd); padding: 0 0 12px; }
 #briefing-search-app .ba-result-header strong { font: 700 14px Pretendard, sans-serif; }
 #briefing-search-app .ba-result-header small { font: 400 12px Pretendard, sans-serif; color: var(--ui-text-muted, #777); }
-#briefing-search-app .ba-item { border-bottom: 1px solid var(--ui-border, #ddd); padding: 18px 0; min-width: 0; }
-#briefing-search-app .ba-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--ui-text-muted, #777); font: 400 12px Pretendard, sans-serif; margin-bottom: 6px; }
-#briefing-search-app .ba-title { display: block; text-decoration: none; font: 700 18px/1.45 "Noto Serif KR", serif; color: inherit; overflow-wrap: anywhere; }
-#briefing-search-app .ba-title:hover, #briefing-search-app .ba-title:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
-#briefing-search-app .ba-excerpt { color: var(--ui-text-muted, #666); font: 400 14px/1.7 Pretendard, sans-serif; margin: 7px 0 10px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* 2026-11-29 사용자 지시: 스토리보드형 목록(사용자 첨부 스케치). 왼쪽 세로 달 라벨 · 글마다 테두리 카드 · 옆 괄호 메모 · 아래로 잇는 화살표.
+   메모 색은 강조색(--accent-dark)이며 빨강(상승 의미색)은 쓰지 않는다. 글꼴은 사이트 명조/Pretendard 두 가지만 쓴다. */
+#briefing-search-app { --ba-accent: var(--accent-dark, #075759); --ba-ink: var(--text-strong, #273332); --ba-sub: var(--ui-text-muted, #6b7472); }
+html.dark #briefing-search-app { --ba-accent: var(--dk-text); --ba-ink: var(--dk-text); --ba-sub: var(--dk-sub); }
+#briefing-search-app .ba-results { padding-top: 28px; }
+#briefing-search-app .ba-group { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 28px; margin-bottom: 56px; }
+#briefing-search-app .ba-month-label { border-right: 2px solid var(--ba-accent); }
+#briefing-search-app .ba-month-sticky { position: sticky; top: calc(var(--topbar-height, 48px) + 76px); display: flex; flex-direction: column; align-items: flex-end; padding: 4px 14px 4px 0; }
+#briefing-search-app .ba-month-name { writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; color: var(--ba-accent); font: 700 30px/1 var(--font-serif); letter-spacing: .08em; }
+#briefing-search-app .ba-month-name i { font-style: normal; text-combine-upright: all; }
+#briefing-search-app .ba-month-sticky small { display: block; margin-top: 10px; color: var(--ba-sub); font: 600 12px var(--font-ui); }
+#briefing-search-app .ba-flow { display: grid; min-width: 0; }
+#briefing-search-app .ba-scene { position: relative; display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 0 40px; align-items: start; min-width: 0; padding-bottom: 46px; }
+#briefing-search-app .ba-scene:last-child { padding-bottom: 0; }
+#briefing-search-app .ba-scene:nth-child(even) .ba-card { margin-left: 64px; }
+#briefing-search-app .ba-scene:not(:last-child)::after { content: ""; position: absolute; left: 36px; bottom: 6px; width: 30px; height: 34px;
+  border-left: 2px solid var(--ba-accent); border-bottom: 2px solid var(--ba-accent); border-radius: 0 0 0 22px; opacity: .55; }
+#briefing-search-app .ba-scene:nth-child(even):not(:last-child)::after { left: 100px; transform: scaleX(-1); transform-origin: left; }
+#briefing-search-app .ba-card { display: block; min-width: 0; padding: var(--ui-card-padding, 18px) calc(var(--ui-card-padding, 18px) + 4px); border: 2px solid var(--ba-ink); border-radius: 16px;
+  background: var(--ui-surface, #fff); color: inherit; text-decoration: none; box-shadow: 4px 4px 0 var(--ui-border, #ECE8E1); transition: transform .15s, box-shadow .15s; }
+#briefing-search-app .ba-card:hover, #briefing-search-app .ba-card:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ui-border, #ECE8E1); outline: none; }
+#briefing-search-app .ba-card:focus-visible { box-shadow: 6px 6px 0 var(--ui-border, #ECE8E1), 0 0 0 3px var(--ba-accent); }
+#briefing-search-app .ba-card time { display: block; margin-bottom: 8px; color: var(--ba-sub); font: 600 12px var(--font-ui); }
+#briefing-search-app .ba-title { display: block; margin-bottom: 10px; color: var(--ba-ink); font: 700 19px/1.5 var(--font-serif); word-break: keep-all; overflow-wrap: anywhere; }
+#briefing-search-app .ba-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--text-main, #4b5553); font: 400 14px/1.75 var(--font-ui); }
+#briefing-search-app .ba-note { position: relative; min-width: 0; margin-top: 14px; padding-left: 26px; color: var(--ba-accent); font: 400 13px/1.65 var(--font-ui); }
+#briefing-search-app .ba-note::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 12px; border: 2px solid var(--ba-accent); border-right: 0; border-radius: 12px 0 0 12px; opacity: .7; }
+#briefing-search-app .ba-note::after { content: ""; position: absolute; left: -32px; top: 50%; width: 28px; border-top: 2px dashed var(--ba-accent); opacity: .45; }
+#briefing-search-app .ba-note-line { display: block; margin-bottom: 6px; }
+#briefing-search-app .ba-note-k { display: block; color: var(--ba-sub); font-size: 12px; }
 #briefing-search-app .ba-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+/* 메모 안의 주제·산업·테마·종목 버튼은 칩 대신 메모 글씨처럼 보인다(누르면 기존 검색 동작). */
+#briefing-search-app .ba-note .ba-tags { flex-direction: column; align-items: flex-start; gap: 2px; }
+#briefing-search-app .ba-note :is(.ba-tag, .ba-stock) { padding: 1px 0; border: 0; border-radius: 0; background: transparent; color: var(--ba-accent); font: 600 13px/1.6 var(--font-ui); text-align: left; }
+#briefing-search-app .ba-note :is(.ba-tag, .ba-stock):hover { text-decoration: underline; text-underline-offset: 3px; outline: 0; }
+#briefing-search-app .ba-note :is(.ba-tag, .ba-stock):focus-visible { outline: 2px solid var(--ba-accent); outline-offset: 2px; }
+#briefing-search-app .ba-note .ba-tag-kind { min-width: 2.6em; color: var(--ba-sub); font: 500 11px/1.6 var(--font-ui); }
+#briefing-search-app .ba-note .ba-stock::before { content: "→ "; }
 #briefing-search-app .ba-tag, #briefing-search-app .ba-stock { border: 1px solid var(--ui-border, #ddd); color: inherit; background: transparent; border-radius: 6px; padding: 5px 8px; font: 500 12px Pretendard, sans-serif; }
 #briefing-search-app .ba-stock { cursor: pointer; }
 #briefing-search-app .ba-tag { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-align: left; }
@@ -43,7 +75,7 @@ html.dark #briefing-search-app .ba-submit { background: var(--dk-text); color: v
   #briefing-search-app .ba-controls { gap: 8px; }
   #briefing-search-app .ba-result-header { display: block; }
   #briefing-search-app .ba-result-header small { display: block; margin-top: 6px; }
-  #briefing-search-app .ba-title { font-size: 16px; }
+  #briefing-search-app .ba-title { font-size: 17px; }
   #briefing-search-app .ba-submit { padding: 0 13px; }
 }
 
@@ -54,8 +86,26 @@ html.dark #briefing-search-app .ba-submit { background: var(--dk-text); color: v
    기존 style.css의 같은 규칙은 예전 .briefing-search 구조를 기준으로 해 현재 #briefing-search-app에는 맞지 않았다.
    style.css의 !important 글꼴 규칙이 np.np 레이어에 있으므로 같은 레이어에 둔다. 크기(--ui-title-size)는 기존 규칙 그대로. */
 @layer np.np {
-  html body .feed:has(> #briefing-search-app) > .category-masthead h1 {
+  html body .feed:has(> #briefing-search-app) > .category-masthead h1,
+  html body #briefing-search-app :is(.ba-title, .ba-month-name) {
     font-family: var(--font-serif) !important;
     font-weight: 700 !important;
   }
+}
+
+/* 스토리보드형: 좁은 화면은 한 열로 접고 메모를 카드 아래 한 줄로 둔다. */
+@media (max-width: 860px) {
+  #briefing-search-app .ba-group { grid-template-columns: 40px minmax(0, 1fr); gap: 0 16px; margin-bottom: 44px; }
+  #briefing-search-app .ba-month-sticky { padding-right: 10px; }
+  #briefing-search-app .ba-month-name { font-size: 22px; }
+  #briefing-search-app .ba-month-sticky small { display: none; }
+  #briefing-search-app .ba-scene { grid-template-columns: minmax(0, 1fr); padding-bottom: 40px; }
+  #briefing-search-app .ba-scene:nth-child(even) .ba-card { margin-left: 0; }
+  #briefing-search-app .ba-scene:not(:last-child)::after, #briefing-search-app .ba-scene:nth-child(even):not(:last-child)::after { left: 24px; transform: none; }
+  #briefing-search-app .ba-note { margin: 10px 0 0 4px; padding-left: 18px; font-size: 12.5px; }
+  #briefing-search-app .ba-note::before { width: 9px; }
+  #briefing-search-app .ba-note::after, #briefing-search-app .ba-note-k { display: none; }
+  #briefing-search-app .ba-note-line { display: inline; margin: 0 8px 0 0; }
+  #briefing-search-app .ba-note .ba-tags { display: inline-flex; flex-direction: row; flex-wrap: wrap; gap: 0 10px; vertical-align: top; }
+  #briefing-search-app .ba-note .ba-tag-kind { display: none; }
 }
