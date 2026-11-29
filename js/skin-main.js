@@ -76,7 +76,7 @@ function loadMobileTabs() {
   if (!window.matchMedia || !window.matchMedia('(max-width: 720px)').matches) return;
   if (document.querySelector('script[data-mobile-tabs]')) return;
   var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-  var version = '20261129-logout-pill';
+  var version = '20261129-dark-audit';
   var link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = ASSET_BASE + 'css/home-mobile-tabs.css?v=' + version;

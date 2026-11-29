@@ -1261,7 +1261,7 @@ html.dark .home-cb-dropdown li.is-released time { color: var(--dk-mute) !importa
 }
 .home-positive { color: var(--num-up) !important; }
 .home-negative { color: var(--num-down); }
-.home-neutral { color: #555 !important; }
+html:not(.dark) .home-neutral { color: #555 !important; } /* 2026-11-29 다크 점검: 라이트 전용으로 한정. 다크에서 이 !important가 html.dark .home-neutral·홈 시장판 토큰을 이겨 '-'·'미확인'이 #555로 묻혔다 */
 .hmb-interpretation {
   margin-top: auto;
   padding: 10px 11px;
