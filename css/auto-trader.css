@@ -365,6 +365,13 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 #auto-trader .at-tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--at-line); overflow-x: auto; }
 #auto-trader .at-tab { padding: 9px 16px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-weight: 600; color: var(--at-mute); cursor: pointer; white-space: nowrap; }
 #auto-trader .at-tab.is-on { color: var(--at-text, inherit); border-bottom-color: currentColor; }
+/* 계좌 선택은 알약 버튼 + '계좌' 이름표, 그 아래 화면 메뉴는 밑줄 탭으로 구분(2026-12-01) */
+#auto-trader .at-acct-row { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }
+#auto-trader .at-acct-label { font-size: 12px; font-weight: 700; color: var(--at-mute); }
+#auto-trader .at-acct-pick { display: flex; gap: 6px; flex-wrap: wrap; }
+#auto-trader .at-acct-chip { padding: 5px 14px; border: 1px solid var(--at-line); border-radius: 999px; background: var(--at-panel); font: inherit; font-size: 13px; font-weight: 600; color: var(--at-mute); cursor: pointer; white-space: nowrap; }
+#auto-trader .at-acct-chip:hover { color: var(--at-ink); }
+#auto-trader .at-acct-chip.is-on { background: var(--at-ink); border-color: var(--at-ink); color: var(--at-panel); font-weight: 700; }
 #auto-trader .at-mini.is-buy:not(:disabled) { border-color: #E8A39E; color: #B5483F; }
 
 #auto-trader .at-kpi.at-kpi-one { grid-template-columns: minmax(0, 320px); margin: 12px 0 0; }
