@@ -56,8 +56,8 @@
 
   var PANEL_ORDER = ['KOSPI200_DAY', 'KOSPI200_NIGHT'];
   var PANEL_LABELS = {
-    KOSPI200_DAY: 'KOSPI200 주간선물 (09:00~15:45)',
-    KOSPI200_NIGHT: 'KOSPI200 야간선물 (18:00~05:00)'
+    KOSPI200_DAY: 'KOSPI200 주간선물 (08:45~15:45)',
+    KOSPI200_NIGHT: 'KOSPI200 야간선물 (18:00~06:00)'
   };
   // buildQuoteRow/updateMarketStatusBadges가 심볼 -> 세션 종류를 찾을 때 쓴다(아래 isMarketOpen).
   var PANEL_KEY_BY_SYMBOL = { KOSPI200_DAY: 'day', KOSPI200_NIGHT: 'night' };
@@ -71,8 +71,8 @@
   // 2026-07-16: 야간선물도 분봉 지원 추가 - 처음엔 KIS에 소스가 없다고 판단했었으나 공식
   // 예제 저장소에서 TR(FHKIF03020200)을 찾아 실측 확인함(night_futures_ws.py 참고).
   var CHARTS = [
-    { key: 'day', symbol: 'KOSPI200_DAY', elId: 'kfChartDay', label: '주간선물 (09:00~15:45)', intervals: ['minute', 'day', 'week'] },
-    { key: 'night', symbol: 'KOSPI200_NIGHT', elId: 'kfChartNight', label: '야간선물 (18:00~05:00)', intervals: ['minute', 'day', 'week'] }
+    { key: 'day', symbol: 'KOSPI200_DAY', elId: 'kfChartDay', label: '주간선물 (08:45~15:45)', intervals: ['minute', 'day', 'week'] },
+    { key: 'night', symbol: 'KOSPI200_NIGHT', elId: 'kfChartNight', label: '야간선물 (18:00~06:00)', intervals: ['minute', 'day', 'week'] }
   ];
   var OPTION_FLOW_API = 'https://goodbyestar.cloud/option-flow';
   var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261130-futures-asof';
@@ -274,7 +274,7 @@
       + '<section class="mi-block kf-block kf-section' + (loadCollapsed('futures') ? ' kf-collapsed' : '') + '" data-section-key="futures" data-mi-block="futures">'
       + buildBlockHead('03', 'KOSPI200 선물지표', '', '<button type="button" class="kf-collapse-btn" data-chart-key="futures" aria-expanded="' + (!loadCollapsed('futures')) + '">' + (loadCollapsed('futures') ? '펼치기' : '숨기기') + '</button>')
       + '<div class="kf-futures-body"' + (loadCollapsed('futures') ? ' hidden' : '') + '>'
-      + '<div class="mi-block-desc">KOSPI200 주간선물(09:00~15:45)과 야간선물(18:00~05:00)의 시세·미결제약정과 차트입니다.</div>'
+      + '<div class="mi-block-desc">KOSPI200 주간선물(08:45~15:45)과 야간선물(18:00~06:00, 2025-06-09 한국거래소 야간시장)의 시세·미결제약정과 차트입니다.</div>'
       + '<div class="mi-sub"><div class="mi-sub-title">주간·야간 선물 시세</div>'
       + '<div class="mi-sub-cap">현재가, 전일 대비, 등락률과 미결제약정(증감)입니다.</div>'
       + '<div class="kf-panel" id="kfPanel">' + panelCards + '<div class="kf-quote-asof" id="kfQuoteAsof"></div></div></div>'

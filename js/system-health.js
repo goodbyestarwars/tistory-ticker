@@ -93,7 +93,7 @@
     var counts = {};
     (data.sources || []).concat(data.realtime || []).forEach(function (r) { counts[r.state] = (counts[r.state] || 0) + 1; });
     ((data.schedules && data.schedules.jobs) || []).forEach(function (j) { counts[j.state] = (counts[j.state] || 0) + 1; });
-    var order = ['정상', '지연', '멈춤', '오류', '미확인', '장 마감', '장외', '정보'];
+    var order = ['정상', '대기', '지연', '멈춤', '오류', '미확인', '장 마감', '장외', '정보'];
     root.querySelector('[data-sh-summary]').innerHTML = order.filter(function (k) { return counts[k]; })
       .map(function (k) { return '<span class="sh-chip sh-' + (STATE_CLASS[k] || 'unknown') + '"' + tip(k) + '><b>' + counts[k] + '</b> ' + esc(k) + '</span>'; }).join('')
       + '<span class="sh-chip sh-info" title="국내 주식시장이 지금 열려 있는지 여부입니다.">' + (data.krMarketActive ? '국내 장중' : '국내 장 마감') + '</span>';

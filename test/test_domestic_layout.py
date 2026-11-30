@@ -94,7 +94,7 @@ class DomesticLayoutTests(unittest.TestCase):
         self.assertRegex(css, r'#kospi-futures \.kf-opt-card \{[^}]*border: 0;[^}]*border-radius: 0;[^}]*background: transparent')
         self.assertRegex(css, r'#kospi-futures \.kf-option-profile \{[^}]*border: 0;[^}]*border-radius: 0;[^}]*background: transparent')
         js = read('js/kospi-futures.js')
-        self.assertIn("label: '주간선물 (09:00~15:45)'", js)   # 04 제목에 KOSPI200 이 있어 소제목에서는 뺀다
+        self.assertIn("label: '주간선물 (08:45~15:45)'", js)   # 04 제목에 KOSPI200 이 있어 소제목에서는 뺀다
         self.assertIn('kf-option-title-meta', js)               # 만기·REST 스냅샷 문구 갱신 훅 유지
 
 

@@ -191,7 +191,7 @@ def refresh_minute(appkey, appsecret, code):
     logger.info('night futures minute chart refreshed: %d rows (code=%s)', len(rows), code)
 
 
-async def _run_once(appkey, appsecret, code, last_history_refresh=0, last_minute_refresh=0):
+async def _run_once(appkey, appsecret, code, last_history_refresh=0, last_minute_refresh=0, expiry_yyyymm=None):
     # 2026-09-14: KIS WebSocket을 직접 열지 않고 프로세스 공용 허브에 구독만 한다. 예전엔
     # 이 리스너가 24시간 KIS 세션을 쥐고 있어 같은 앱키의 브라우저 중계 세션이 곧바로 끊겼다.
     # PINGPONG 되돌림도 허브가 한다(여기서는 ws.pong으로 보내고 있었는데 KIS는 텍스트 되돌림을 기대한다).
@@ -232,6 +232,11 @@ async def _run_once(appkey, appsecret, code, last_history_refresh=0, last_minute
                     except Exception:
                         logger.exception('night futures minute refresh failed')
                 asyncio.ensure_future(_refresh_minute())
+            # 2026-12-01: 만기일 15:45가 지나면 6시간 재확인을 기다리지 않고 바로 다음 월물로 다시 붙는다
+            # (만기일 18:00 야간장부터 다음 월물이 거래된다). 계산만 하고 외부 호출은 없다.
+            if expiry_yyyymm and night_futures_code.is_rolled(expiry_yyyymm):
+                logger.info('night futures contract %s rolled after expiry; reselecting front month', code)
+                return
             if now - last_code_check > _FRONT_MONTH_RECHECK_SEC:
                 last_code_check = now
                 try:
@@ -250,13 +255,17 @@ async def _run_once(appkey, appsecret, code, last_history_refresh=0, last_minute
 async def _reconnect_loop(appkey, appsecret):
     while True:
         try:
-            code = night_futures_code.get_front_month_code()
+            front = night_futures_code.front_month()
+            code = front['code']
         except Exception:
             logger.exception('night futures front-month code lookup failed, retry in 60s')
             await asyncio.sleep(60)
             continue
         try:
-            await _run_once(appkey, appsecret, code)
+            # 마스터 갱신 지연으로 이미 지난 월물밖에 없으면 롤 확인을 끈다(바로 재접속하는 반복을 막는다).
+            expiry = front.get('expiry_yyyymm')
+            await _run_once(appkey, appsecret, code,
+                            expiry_yyyymm=None if expiry and night_futures_code.is_rolled(expiry) else expiry)
         except Exception:
             logger.exception('night futures ws disconnected, reconnecting in 5s')
             await asyncio.sleep(5)

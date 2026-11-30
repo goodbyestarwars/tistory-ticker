@@ -23,7 +23,10 @@ JOBS = (
 )
 _lock = threading.Lock()
 _cache = {'at': 0.0, 'data': None}
-_TIME = re.compile(r'\b(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) UTC\b')
+# systemctl show는 VM 시간대의 약어로 시각을 찍는다(UTC 또는 KST). 2026-12-01 운영 응답에서 모든 작업이
+# '미확인'·다음 실행 없음으로 나왔다 - 'UTC'만 읽어 'Mon 2026-11-30 20:10:04 KST'를 버렸기 때문이다.
+_TIME = re.compile(r'\b(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) (UTC|GMT|KST|[+-]\d{2}(?::?\d{2})?)\b')
+_ZONES = {'UTC': timezone.utc, 'GMT': timezone.utc, 'KST': timezone(timedelta(hours=9))}
 _SLOW_SEC = {'dailyscan': 2 * 3600, 'etfstrategyscan': 3600,
              'anglemomentumscan': 3600, 'gongpasanscan': 3600,
              'week52': 3600, 'batch': 2 * 3600, 'strategyscan': 2 * 3600}
@@ -35,7 +38,14 @@ def _kst_stamp(value):
     hit = _TIME.search(value or '')
     if not hit:
         return None
-    return datetime.fromisoformat('T'.join(hit.groups())).replace(tzinfo=timezone.utc).astimezone(KST).isoformat(timespec='seconds')
+    day, clock, zone = hit.groups()
+    if zone in _ZONES:
+        tz = _ZONES[zone]
+    else:
+        digits = zone[1:].replace(':', '')
+        offset = timedelta(hours=int(digits[:2]), minutes=int(digits[2:4] or 0))
+        tz = timezone(offset if zone[0] == '+' else -offset)
+    return datetime.fromisoformat(day + 'T' + clock).replace(tzinfo=tz).astimezone(KST).isoformat(timespec='seconds')
 
 
 def _read_units():

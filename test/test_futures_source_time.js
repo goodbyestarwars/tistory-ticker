@@ -81,5 +81,5 @@ const py = fs.readFileSync('scripts/cloud-vm/domestic_futures.py', 'utf8');
 assert.ok(py.includes("source_at=source_time(quote), source_status=quote.get('market_status')"));
 const server = fs.readFileSync('scripts/cloud-vm/main.py', 'utf8');
 assert.ok(server.includes("'source_at': p.get('source_at') if p else None") && server.includes("'source_status': p.get('source_status') if p else None"));
-assert.ok(main.includes('js/kospi-futures.js?v=20261130-futures-asof'));
+assert.ok(main.includes('js/kospi-futures.js?v=20261201-futures-hours'));
 console.log('test_futures_source_time ok');
