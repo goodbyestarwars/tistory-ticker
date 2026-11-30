@@ -254,7 +254,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.title = document.title.replace(/자동매매/, '시스템 상태');
     var healthMount = document.createElement('div'); healthMount.id = 'system-health'; healthHost.appendChild(healthMount);
     var healthCss = document.createElement('link'); healthCss.rel = 'stylesheet'; healthCss.href = base + 'css/system-health.css?v=20261129-health-3'; document.head.appendChild(healthCss);
-    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261129-health-3'; healthJs.setAttribute('data-auto-trader-page', '1');
+    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261201-health-windows'; healthJs.setAttribute('data-auto-trader-page', '1');
     healthJs.onerror = function () { healthMount.textContent = '시스템 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     document.body.appendChild(healthJs);
     return;
@@ -544,7 +544,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'domestic', label: '국내 시장지표', slug: 'kospi-futures',
         mountIds: ['domestic-market-indicators', 'kospi-futures'],
         globalName: 'KospiFutures',
-        script: ASSET_BASE + 'js/kospi-futures.js?v=20261130-futures-asof',
+        script: ASSET_BASE + 'js/kospi-futures.js?v=20261201-futures-hours',
         // kospi-futures.js·domestic-market-indicators.js는 자기 CSS를 스스로 넣는다. 증시자금 표(indicator-board)만 여기서 미리 넣는다.
         styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },

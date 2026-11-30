@@ -35,14 +35,14 @@ KR_CASH = [
 ]
 
 KR_FUTURES = [
-    ("2026-09-07T08:59", "closed"),
-    ("2026-09-07T09:00", "regular"),
+    ("2026-09-07T08:44", "closed"),
+    ("2026-09-07T08:45", "regular"),             # 2026-12-01: 실제 첫 분봉 08:45부터 정규장
     ("2026-09-07T15:44", "regular"),             # 선물은 현물보다 15분 늦게 끝난다
     ("2026-09-07T15:45", "closed"),
-    ("2026-09-07T18:00", "night"),               # 야간 18:00~익일 05:00
+    ("2026-09-07T18:00", "night"),               # KRX 야간 파생상품시장 18:00~익일 06:00(2025-06-09~)
     ("2026-09-08T04:59", "night"),
-    ("2026-09-08T05:00", "closed"),              # 2026-09-05 정정: 예전엔 06:00까지 열린 것으로 봤다
-    ("2026-09-08T05:59", "closed"),
+    ("2026-09-08T05:59", "night"),               # 2026-12-01 정정: 05:00~06:00도 거래 중
+    ("2026-09-08T06:00", "closed"),
 ]
 
 # 9월은 서머타임(EDT), 1월은 표준시(EST).
@@ -121,6 +121,11 @@ def _run():
     module = source[: source.index("})(window);") + len("})(window);")]
     script = (
         "global.window = global;\n"
+        "global.addEventListener = () => {}; global.removeEventListener = () => {};\n"
+        # 첫 IIFE 뒤쪽의 접근 게이트 확인이 document를 읽는다. 장 시간 계산과 무관한 최소 대역만 둔다.
+        "global.document = {getElementById: () => null, querySelector: () => null, querySelectorAll: () => [],"
+        " addEventListener() {}, createElement: () => ({setAttribute() {}, addEventListener() {}, style: {}}),"
+        " head: {appendChild() {}}, documentElement: {classList: {add() {}, remove() {}, contains: () => false}}, readyState: 'complete'};\n"
         + module
         + """
 const MH = global.MarketHours;
@@ -141,7 +146,7 @@ console.log(JSON.stringify({
            MH.krCash(at('2026-09-07T15:30')).label, MH.krCash(at('2026-09-07T15:40')).label],
   weekend: [MH.isWeekendClosed(at('2026-09-05T07:30')), MH.isWeekendClosed(at('2026-09-05T09:00'))],
   // 추석 연휴 09-25(금) 밤에 시작한 세션은 09-26(토) 새벽까지 같은 휴장일로 본다.
-  nightHoliday: [MH.isNightSessionHoliday(at('2026-09-26T04:59')),
+  nightHoliday: [MH.isNightSessionHoliday(at('2026-09-26T05:59')),
                  MH.isNightSessionHoliday(at('2026-09-08T04:59'))]
 }));
 """
@@ -196,7 +201,7 @@ class MarketHoursTest(unittest.TestCase):
         self.assertEqual(["프리마켓", "정규장", "대체거래소 거래", "시간외 종가"],
                          self.result["labels"])
         self.assertEqual([False, True], self.result["weekend"])
-        # 야간 세션은 00:00~05:00 동안 전날 기준으로 휴장을 따진다.
+        # 야간 세션은 00:00~06:00 동안 전날 기준으로 휴장을 따진다.
         self.assertEqual([True, False], self.result["nightHoliday"])
 
     def test_holiday_table_lives_in_one_place(self):

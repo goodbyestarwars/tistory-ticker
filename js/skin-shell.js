@@ -772,33 +772,34 @@
     return out;
   }
 
-  /* 지수선물. 정규장은 현물보다 15분 늦은 15:45에 끝나고, 야간 세션은 18:00에
-     열려 다음 날 05:00에 닫힌다. 00:00~05:00은 전날 저녁에 시작한 세션이므로
-     휴장 판정도 전날 기준으로 한다.
+  /* 지수선물. 정규장은 08:45~15:45, 야간 세션은 18:00에 열려 다음 날 06:00에 닫힌다.
+     00:00~06:00은 전날 저녁에 시작한 세션이므로 휴장 판정도 전날 기준으로 한다.
 
-     2026-09-05: 야간 종료를 06:00에서 05:00으로 정정했다. 옮겨온 코드
-     (js/kospi-futures.js·js/quick-indices.js)가 06:00을 쓰고 있었는데, 그 한 시간은
-     이미 닫힌 세션을 "실시간"으로 표시하고 시세도 계속 폴링하던 구간이다. */
+     2026-12-01 정정: 한국거래소가 직접 운영하는 야간 파생상품시장(2025-06-09 개설)은
+     18:00~익일 06:00이다(유렉스 연계 시절은 05:00). 2026-09-05에 05:00으로 바꾼 것은
+     예전 연계 시간이었고, 05:00~06:00 실제 거래를 '장 마감'으로 보였다. 정규장 시작도
+     실제 첫 분봉(08:45)과 서버 세션(home_session_chart·선물 수급 관측 08:45)에 맞췄다.
+     장기 연휴 전날 야간 휴장은 거래소가 그때그때 공지하므로 여기 규칙에 없다. */
   function krFutures(date) {
     var k = kst(date);
     var m = k.minutes;
-    if (m < M(5)) {
+    if (m < M(6)) {
       var prev = new Date((date ? date.getTime() : Date.now()) - 24 * 60 * 60 * 1000);
       return isKrHoliday(prev)
         ? { phase: 'closed', open: false, label: '휴장' }
         : { phase: 'night', open: true, label: '야간선물' };
     }
     if (isKrHoliday(date)) return { phase: 'closed', open: false, label: '휴장' };
-    if (m >= M(9) && m < M(15, 45)) return { phase: 'regular', open: true, label: '정규장' };
+    if (m >= M(8, 45) && m < M(15, 45)) return { phase: 'regular', open: true, label: '정규장' };
     if (m >= M(18)) return { phase: 'night', open: true, label: '야간선물' };
     return { phase: 'closed', open: false, label: '장 마감' };
   }
 
-  /* 야간선물 세션의 휴장 여부. 00:00~05:00은 전날 저녁에 시작한 세션이라 전날로
+  /* 야간선물 세션의 휴장 여부. 00:00~06:00은 전날 저녁에 시작한 세션이라 전날로
      판정한다. 소비자(skin-main.js·kospi-futures.js)가 각자 경계를 재지 않게 여기 둔다. */
   function isNightSessionHoliday(date) {
     var t = date ? (date.getTime ? date.getTime() : Number(date)) : Date.now();
-    return kst(t).minutes < M(5)
+    return kst(t).minutes < M(6)
       ? isKrHoliday(new Date(t - 24 * 60 * 60 * 1000))
       : isKrHoliday(new Date(t));
   }

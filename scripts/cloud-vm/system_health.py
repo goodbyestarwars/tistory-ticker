@@ -98,17 +98,42 @@ def _verdict_daily(data_date, expected):
     return '정상' if behind == 0 else '지연' if behind == 1 else '멈춤'
 
 
-def _verdict_age(last, now, max_age_sec, active):
+def _verdict_age(last, now, max_age_sec, active, window_start=None):
     if not active:
         return '장 마감'
     if last is None:
         return '미확인'
+    # 수집 창이 막 열린 직후에는 직전 세션 값이 남아 있는 것이 정상이다(첫 수집을 기다린다).
+    if window_start is not None and last < window_start and (now - window_start).total_seconds() <= max_age_sec:
+        return '대기'
     age = (now - last).total_seconds()
     return '정상' if age <= max_age_sec else '지연' if age <= max_age_sec * 4 else '멈춤'
 
 
+def collection_window(now, window):
+    """원천별 실제 수집 창(KST 분). (start, end)에서 start < end면 거래일 낮 창, start > end면 거래일 저녁에
+    열려 다음 날 새벽에 닫히는 창(야간선물). 열려 있으면 그 창의 시작 시각, 아니면 None.
+
+    2026-12-01: 예전에는 모든 장중 원천을 07:50~20:10(kr_market_active) 하나로 판정해, 15:45에 끝나는
+    선물 수급·15:30에 끝나는 체결강도 관측이 마감 뒤 20:10까지 '멈춤'으로 보였다."""
+    start, end = window
+    minute = now.hour * 60 + now.minute
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    if start < end:
+        if market_clock.is_kr_trading_day(now) and start <= minute < end:
+            return midnight + timedelta(minutes=start)
+        return None
+    if minute >= start and market_clock.is_kr_trading_day(now):
+        return midnight + timedelta(minutes=start)
+    previous = midnight - timedelta(days=1)
+    if minute < end and market_clock.is_kr_trading_day(previous):
+        return previous + timedelta(minutes=start)
+    return None
+
+
 # 화면이 읽는 원천 저장소. kind: 일배치 / 주배치 / 장중 수집 / 실시간 / 변경분 갱신.
-# expect: ('daily', 준비분) = 거래일 기준일 판정, ('age', 초) = 장중 최대 경과, None = 시각만 표시.
+# expect: ('daily', 준비분) = 거래일 기준일 판정, ('age', 초, (시작분, 끝분)) = 그 원천의 수집 창 안에서만
+# 최대 경과로 판정(창 밖은 '장 마감'), None = 시각만 표시.
 SOURCES = (
     dict(id='daily_prices', name='종목 일봉', kind='일배치', cadence='거래일 20:10 키움 일봉 수집',
          screens='검색기·종목 차트·마켓 대동여지도 상대강도', expect=('daily', 23 * 60),
@@ -131,15 +156,25 @@ SOURCES = (
     dict(id='investor_trend_intraday', name='시장 투자자 동향(장중)', kind='장중 수집', cadence='장중 30분 슬롯',
          screens='홈 투자자 동향 막대', expect=('daily', 15 * 60 + 40),
          sql='SELECT MAX(date) FROM investor_trend_intraday', args=(), value='date'),
-    dict(id='futures_flow', name='선물 투자자 수급 관측', kind='장중 수집', cadence='개장 중 5분 캐시 갱신 때 저장',
-         screens='홈 선물 수급', expect=('age', 20 * 60),
+    dict(id='futures_flow', name='선물 투자자 수급 관측', kind='장중 수집', cadence='08:45~15:45 · 네이버 5분 캐시 갱신 때 저장',
+         screens='홈 선물 수급', expect=('age', 20 * 60, (8 * 60 + 45, 15 * 60 + 50)),
          sql='SELECT MAX(observed_ts) FROM futures_flow_observations', args=(), value='epoch'),
-    dict(id='volume_power', name='체결강도 순위 관측', kind='장중 수집', cadence='종목판 응답을 5분 슬롯 저장',
-         screens='연구 자료(주문·검색기 미사용)', expect=('age', 20 * 60),
+    dict(id='volume_power', name='체결강도 순위 관측', kind='장중 수집', cadence='09:00~15:30 · 종목판 응답을 5분 슬롯 저장',
+         screens='연구 자료(주문·검색기 미사용)', expect=('age', 20 * 60, (9 * 60, 15 * 60 + 35)),
          sql='SELECT MAX(observed_ts) FROM volume_power_observations', args=(), value='epoch'),
-    dict(id='future_prices', name='선물·지수 최신값', kind='장중 수집', cadence='폴러 수초~분 주기',
-         screens='홈 선물 카드·시장지표', expect=None,
-         sql='SELECT MAX(updated_at) FROM future_prices', args=(), value='time'),
+    # 2026-12-01: 예전 한 줄(MAX(updated_at) 전 심볼)은 밤에도 갱신되는 환율·코인 때문에 늘 최신으로 보여 판정이 없었다.
+    # 화면에서 문제가 된 선물·지수를 심볼별 실제 수집 창으로 나눈다(서버 수신 시각 기준).
+    dict(id='future_prices_day', name='코스피200 주간선물 시세', kind='장중 수집',
+         cadence='08:45~16:40 · 네이버 30분 간격 저장(원본 약 20분 지연)', screens='홈 주간선물 카드·시장지표 선물 표',
+         expect=('age', 45 * 60, (8 * 60 + 45, 16 * 60 + 40)),
+         sql="SELECT updated_at FROM future_prices WHERE symbol='KOSPI200_DAY'", args=(), value='time'),
+    dict(id='future_prices_night', name='코스피200 야간선물 시세', kind='실시간',
+         cadence='18:00~익일 06:00 · KIS 실시간 체결(웹소켓)', screens='홈 야간선물 카드·시장지표 선물 표',
+         expect=('age', 15 * 60, (18 * 60, 6 * 60)),
+         sql="SELECT updated_at FROM future_prices WHERE symbol='KOSPI200_NIGHT'", args=(), value='time'),
+    dict(id='future_prices_index', name='코스피·코스닥 지수', kind='장중 수집', cadence='09:00~15:40 · 네이버 30초',
+         screens='홈 지수·관심지수 리본', expect=('age', 5 * 60, (9 * 60, 15 * 60 + 40)),
+         sql="SELECT MAX(updated_at) FROM future_prices WHERE symbol IN ('KOSPI','KOSDAQ')", args=(), value='time'),
     dict(id='morning_briefing', name='시장 브리핑(07:00 확정)', kind='일배치', cadence='거래일 07:00 확정, 재시도 15:30까지',
          screens='증시온도 시장 브리핑', expect=('daily', 8 * 60),
          sql="SELECT MAX(target_date) FROM morning_briefing WHERE status='final'", args=(), value='date'),
@@ -187,7 +222,9 @@ def _probe(conn, src, now, kr_active):
     row['ageSec'] = int((now - last).total_seconds()) if last else None
     if expect and expect[0] == 'age':
         row['maxAgeSec'] = expect[1]
-        row['state'] = _verdict_age(last, now, expect[1], kr_active)
+        start = collection_window(now, expect[2]) if len(expect) > 2 else None
+        active = start is not None if len(expect) > 2 else kr_active
+        row['state'] = _verdict_age(last, now, expect[1], active, start)
     else:
         row['state'] = '정보' if last else '미확인'
     return row
@@ -201,7 +238,9 @@ def _realtime_rows(now, kr_active):
     except Exception:
         snap = {}
     age = snap.get('lastTickAgeSec')
-    state = '장 마감' if not kr_active else ('미확인' if not snap.get('running') else
+    # 주식 체결은 NXT 프리마켓 08:00 ~ 애프터마켓 20:00에만 들어온다(07:50~08:00·20:00~20:10은 판정하지 않음).
+    stock_window = collection_window(now, (8 * 60, 20 * 60)) is not None
+    state = '장 마감' if not stock_window else ('미확인' if not snap.get('running') else
                                           '멈춤' if not snap.get('connected') else
                                           '정상' if age is not None and age <= 120 else '지연')
     rows.append({'id': 'kis_ws', 'name': 'KIS 실시간 체결·호가', 'kind': '실시간', 'cadence': 'WebSocket 상시 연결',

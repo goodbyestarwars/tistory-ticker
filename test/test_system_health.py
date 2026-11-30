@@ -73,6 +73,48 @@ class SystemHealthTests(unittest.TestCase):
         self.assertEqual(os.path.getmtime(self.db), before)
         self.assertNotIn(self.dir.name, json.dumps(data, ensure_ascii=False))  # 경로를 내보내지 않는다
 
+    def test_collection_windows_per_source(self):
+        # 2026-12-01: 장중 원천을 07:50~20:10 하나로 판정해 마감 뒤 '멈춤'으로 보이던 오탐을 막는다.
+        conn = sqlite3.connect(self.db)
+        conn.executescript('''
+          CREATE TABLE future_prices (symbol TEXT PRIMARY KEY, updated_at TEXT);
+          CREATE TABLE volume_power_observations (observed_ts INTEGER);
+        ''')
+        mon = lambda h, m=0: datetime(2026, 11, 30, h, m, tzinfo=KST)
+        conn.execute('INSERT INTO futures_flow_observations VALUES (?,?)', ('2026-11-30', int(mon(15, 40).timestamp())))
+        conn.execute('INSERT INTO volume_power_observations VALUES (?)', (int(mon(15, 30).timestamp()),))
+        conn.executemany('INSERT INTO future_prices VALUES (?,?)', [
+            ('KOSPI200_DAY', mon(16, 10).astimezone(timezone.utc).isoformat()),
+            ('KOSPI200_NIGHT', mon(22, 58).astimezone(timezone.utc).isoformat()),
+            ('KOSPI', mon(15, 39).astimezone(timezone.utc).isoformat())])
+        conn.commit()
+        conn.close()
+        def states(now):
+            return {row['id']: row['state'] for row in system_health.inventory(db_file=self.db, now=now)['sources']}
+        evening = states(mon(17, 30))
+        self.assertEqual(evening['futures_flow'], '장 마감')        # 15:45 이후는 판정하지 않는다(예전 '멈춤')
+        self.assertEqual(evening['volume_power'], '장 마감')
+        self.assertEqual(evening['future_prices_day'], '장 마감')
+        self.assertEqual(evening['future_prices_night'], '장 마감')   # 야간장은 18:00부터
+        self.assertEqual(evening['future_prices_index'], '장 마감')
+        self.assertEqual(states(mon(16, 30))['future_prices_day'], '정상')   # 지연 원본의 종가를 받는 16:40까지 판정
+        self.assertEqual(states(mon(23, 0))['future_prices_night'], '정상')
+
+        def night(at):
+            conn = sqlite3.connect(self.db)
+            conn.execute("UPDATE future_prices SET updated_at=? WHERE symbol='KOSPI200_NIGHT'", (at.astimezone(timezone.utc).isoformat(),))
+            conn.commit()
+            conn.close()
+        night(mon(5, 59))
+        self.assertEqual(states(mon(18, 5))['future_prices_night'], '대기')   # 첫 체결 전에는 직전 세션 값이 정상
+        night(datetime(2026, 12, 1, 5, 0, tzinfo=KST))
+        self.assertEqual(states(datetime(2026, 12, 1, 5, 50, tzinfo=KST))['future_prices_night'], '지연')  # 화 05:50 = 월요일 밤 세션, 50분 공백
+        night(datetime(2026, 11, 27, 22, 0, tzinfo=KST))
+        self.assertEqual(states(datetime(2026, 11, 29, 2, 0, tzinfo=KST))['future_prices_night'], '장 마감')  # 일요일 새벽
+        self.assertEqual(states(datetime(2026, 11, 28, 2, 0, tzinfo=KST))['future_prices_night'], '멈춤')  # 토 새벽=금요일 밤 세션, 4시간 공백
+        self.assertEqual(states(datetime(2026, 12, 1, 8, 50, tzinfo=KST))['futures_flow'], '대기')  # 08:45 창이 막 열림
+        self.assertEqual(states(datetime(2026, 12, 1, 10, 0, tzinfo=KST))['futures_flow'], '멈춤')  # 장중인데 오늘 관측 없음 - 실제 이상
+
     def test_garbage_and_safe_cleanup(self):
         old = time.time() - 7200
         tmp = os.path.join(self.dir.name, '.daily_scan_cache.json.abc.tmp')

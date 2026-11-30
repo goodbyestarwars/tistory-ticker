@@ -33,6 +33,24 @@ class ScheduleHealthTests(unittest.TestCase):
             self.assertEqual(jobs['swingmonitor']['state'], '의도적 비활성화')
             self.assertEqual(jobs['maintenance']['state'], '오류')
 
+    def test_kst_and_offset_timestamps_from_vm_timezone(self):
+        # 2026-12-01 운영: VM 시간대가 KST라 systemctl show가 'KST'로 찍었고, UTC만 읽어 전부 '미확인'이었다.
+        self.assertEqual(schedule_health._kst_stamp('Mon 2026-11-30 20:10:04 KST'), '2026-11-30T20:10:04+09:00')
+        self.assertEqual(schedule_health._kst_stamp('Mon 2026-11-30 11:10:04 UTC'), '2026-11-30T20:10:04+09:00')
+        self.assertEqual(schedule_health._kst_stamp('Mon 2026-11-30 20:10:04 +09'), '2026-11-30T20:10:04+09:00')
+        self.assertIsNone(schedule_health._kst_stamp('n/a'))
+        units = {
+            'kiwoom-dailyscan.service': {'Result': 'success', 'ExecMainStartTimestamp': 'Mon 2026-11-30 20:10:04 KST',
+                                         'ExecMainExitTimestamp': 'Mon 2026-11-30 20:40:00 KST'},
+            'kiwoom-dailyscan.timer': {'ActiveState': 'active', 'NextElapseUSecRealtime': 'Tue 2026-12-01 20:10:00 KST'},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            data = schedule_health.collect(directory, datetime(2026, 12, 1, 4, 17, tzinfo=timezone(timedelta(hours=9))), units)
+        job = {row['id']: row for row in data['jobs']}['dailyscan']
+        self.assertEqual(job['state'], '정상')
+        self.assertEqual(job['lastSuccessAt'], '2026-11-30T20:40:00+09:00')
+        self.assertEqual(job['nextRunAt'], '2026-12-01T20:10:00+09:00')
+
 
 if __name__ == '__main__':
     unittest.main()
