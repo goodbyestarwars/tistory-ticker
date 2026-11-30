@@ -116,7 +116,10 @@
       var c = j.contract || {};
       var progress = j.progress ? '<small>' + esc(j.progress.phase || '') + ' ' + j.progress.processed + '/' + j.progress.total + '</small>' : '';
       return '<tr><td><b>' + esc(j.name) + '</b><small>' + esc(j.id) + '</small></td><td>' + esc(c.cadenceKST || '-') + '</td><td>' + kst(j.lastSuccessAt)
-        + (j.elapsedSec != null ? '<small>' + Math.round(j.elapsedSec / 60) + '분 소요</small>' : '') + '</td><td>' + kst(j.nextRunAt) + '</td><td>' + badge(j.state) + progress + '</td></tr>';
+        // 2026-12-01: 실제 실행 시간과 직렬 잠금 대기를 나눠 보인다(예전 'N분 소요'는 대기를 포함했다).
+        + (j.runSec != null ? '<small>실행 ' + (j.runSec < 90 ? j.runSec + '초' : Math.round(j.runSec / 60) + '분')
+            + (j.waitSec ? ' · 대기 ' + Math.round(j.waitSec / 60) + '분' : '') + '</small>'
+          : j.elapsedSec != null ? '<small>' + Math.round(j.elapsedSec / 60) + '분 소요(대기 포함)</small>' : '') + '</td><td>' + kst(j.nextRunAt) + '</td><td>' + badge(j.state) + progress + '</td></tr>';
     });
     var internal = (data.schedules && data.schedules.internalJobs) || [];
     root.querySelector('[data-sh-jobs]').innerHTML = table(['작업', '주기(KST)', '마지막 성공', '다음 실행', '상태'], rows)
