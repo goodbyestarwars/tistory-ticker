@@ -3710,6 +3710,9 @@ def _read_futures(request, interval, days, symbols, stored_only):
                 'asof_date': p.get('asof_date') if p else None,
                 'high_low_scope': p.get('high_low_scope') if p else None,
                 'updated_at': p['updated_at'] if p else None,
+                # 2026-11-30: 공급자 시세 기준 시각(네이버 FUT는 약 20분 늦은 시계). updated_at은 서버 수신 시각이다.
+                'source_at': p.get('source_at') if p else None,
+                'source_status': p.get('source_status') if p else None,
                 'oi': p['oi'] if p else None,
                 'oi_change': p['oi_change'] if p else None,
                 'ask_price': p['ask_price'] if p else None,

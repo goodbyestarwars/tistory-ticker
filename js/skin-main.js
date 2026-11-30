@@ -544,7 +544,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'domestic', label: '국내 시장지표', slug: 'kospi-futures',
         mountIds: ['domestic-market-indicators', 'kospi-futures'],
         globalName: 'KospiFutures',
-        script: ASSET_BASE + 'js/kospi-futures.js?v=20261126-funds-refresh',
+        script: ASSET_BASE + 'js/kospi-futures.js?v=20261130-futures-asof',
         // kospi-futures.js·domestic-market-indicators.js는 자기 CSS를 스스로 넣는다. 증시자금 표(indicator-board)만 여기서 미리 넣는다.
         styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -2402,11 +2402,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var change = price != null ? homeNum(item.change) : null;
       var rate = price != null ? homeNum(item.change_rate) : null;
       var stamp = item && homeKstTime(item.updated_at);
+      // 2026-11-30: 네이버 주간선물은 약 20분 늦은 시계로 오고 서버는 30분마다 저장한다. 공급자 시각(source_at)이 있으면
+      // 그 시각을 시세 기준으로 보여 주고 신선도도 그 시각으로 판정한다(서버 수신 시각만 보고 '거래중'으로 보이지 않게).
+      var sourceStamp = item && item.source_at ? homeKstTime(item.source_at) : null;
       var hours = window.MarketHours;
       var state = hours && typeof hours.krFutures === 'function' ? hours.krFutures() : null;
       var holiday = !!(hours && typeof hours.isKrHoliday === 'function' && hours.isKrHoliday());
       var open = !holiday && !!(state && state.phase === 'regular');
-      var fresh = !!(item && !item.stale && homeFresh(item, 5));
+      var fresh = !!(item && !item.stale && homeFresh(sourceStamp ? {updated_at: item.source_at} : item, 5));
       var status = holiday ? '휴장' : price == null ? (failed ? '수신 지연' : '미수신')
         : open ? (fresh && !item.market_closed ? '거래중' : '시세 지연') : '장 마감';
       homeFill(card, 'data-home-day-field', 'price', price == null ? '-' : homeFmt(price, 2),
@@ -2420,7 +2423,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       homeFill(card, 'data-home-day-field', 'low', item && homeNum(item.low) != null ? homeFmt(homeNum(item.low), 2) : '-', 'home-negative');
       homeFill(card, 'data-home-day-field', 'previous', price!=null&&change!=null ? homeFmt(price-change,2) : '미확인', 'home-neutral');
       homeFill(card, 'data-home-day-field', 'time',
-        (stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음') + ' · 저장 시세 · 위 고저가는 당일 전체', 'home-neutral');
+        (sourceStamp ? (item.source_status === 'CLOSE' ? '장 마감 시세 · 마지막 체결 ' : '시세 기준 ') + sourceStamp + ' (네이버 지연 시세)' + (stamp ? ' · 서버 저장 ' + stamp : '')
+          : (stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음')) + ' · 30분 간격 저장 · 위 고저가는 당일 전체', 'home-neutral');
       renderHomeSessionChart(card.querySelector('[data-home-day-chart]'), 'KOSPI200_DAY', price != null && change != null ? price - change : null);
       renderHomeFuturesHistory();
     }

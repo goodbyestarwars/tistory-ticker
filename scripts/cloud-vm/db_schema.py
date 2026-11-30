@@ -552,6 +552,9 @@ def create_schema(conn):
     _ensure_column(conn, 'future_prices', 'bid_price', 'REAL')
     _ensure_column(conn, 'future_prices', 'ask_qty', 'REAL')
     _ensure_column(conn, 'future_prices', 'bid_qty', 'REAL')
+    # 2026-11-30: 공급자가 준 시세 기준 시각(네이버 localTradedAt 등). updated_at은 서버 수신 시각이라 둘을 구분한다.
+    _ensure_column(conn, 'future_prices', 'source_at', 'TEXT')
+    _ensure_column(conn, 'future_prices', 'source_status', 'TEXT')  # 공급자 장 상태(네이버 marketStatus: OPEN/CLOSE)
     _ensure_column(conn, 'swing_recommendation_snapshots', 'current_regime', 'TEXT')
     _ensure_column(conn, 'swing_recommendation_snapshots', 'recent_event', 'TEXT')
     _ensure_column(conn, 'swing_recommendation_snapshots', 'recent_event_stage', 'TEXT')
@@ -1018,16 +1021,19 @@ def load_future_contract(conn, symbol):
     return row[0] if row else None
 
 
-def upsert_future_price(conn, symbol, name, price, change, change_rate, high, low, updated_at, oi=None, oi_change=None):
-    """oi/oi_change(미결제약정/증감)는 KIS 소스(야간선물)만 제공 - 없는 심볼은 None 그대로 저장."""
+def upsert_future_price(conn, symbol, name, price, change, change_rate, high, low, updated_at, oi=None, oi_change=None,
+                        source_at=None, source_status=None):
+    """oi/oi_change(미결제약정/증감)는 KIS 소스(야간선물)만 제공 - 없는 심볼은 None 그대로 저장.
+    source_at은 공급자가 준 시세 기준 시각, source_status는 공급자 장 상태(없으면 None). updated_at(서버 수신 시각)과 섞지 않는다."""
     conn.execute(
-        'INSERT INTO future_prices (symbol, name, price, change, change_rate, high, low, updated_at, oi, oi_change) '
-        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+        'INSERT INTO future_prices (symbol, name, price, change, change_rate, high, low, updated_at, oi, oi_change, '
+        'source_at, source_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
         'ON CONFLICT(symbol) DO UPDATE SET '
         'name=excluded.name, price=excluded.price, change=excluded.change, '
         'change_rate=excluded.change_rate, high=excluded.high, low=excluded.low, '
-        'updated_at=excluded.updated_at, oi=excluded.oi, oi_change=excluded.oi_change',
-        (symbol, name, price, change, change_rate, high, low, updated_at, oi, oi_change),
+        'updated_at=excluded.updated_at, oi=excluded.oi, oi_change=excluded.oi_change, '
+        'source_at=excluded.source_at, source_status=excluded.source_status',
+        (symbol, name, price, change, change_rate, high, low, updated_at, oi, oi_change, source_at, source_status),
     )
     conn.commit()
 
@@ -1124,12 +1130,13 @@ def load_future_chart_minute(conn, symbol, limit_bars=1500):
 def load_all_future_prices(conn):
     rows = conn.execute(
         'SELECT symbol, name, price, change, change_rate, high, low, updated_at, oi, oi_change, '
-        'ask_price, bid_price, ask_qty, bid_qty FROM future_prices'
+        'ask_price, bid_price, ask_qty, bid_qty, source_at, source_status FROM future_prices'
     ).fetchall()
     return [
         {'symbol': r[0], 'name': r[1], 'price': r[2], 'change': r[3], 'change_rate': r[4],
          'high': r[5], 'low': r[6], 'updated_at': r[7], 'oi': r[8], 'oi_change': r[9],
-         'ask_price': r[10], 'bid_price': r[11], 'ask_qty': r[12], 'bid_qty': r[13]}
+         'ask_price': r[10], 'bid_price': r[11], 'ask_qty': r[12], 'bid_qty': r[13], 'source_at': r[14],
+         'source_status': r[15]}
         for r in rows
     ]
 

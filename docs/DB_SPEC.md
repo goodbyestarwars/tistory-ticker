@@ -218,6 +218,8 @@ KIS UN 확정 일별(키움 KRX fallback)의 주 단위 순매수다. 개인 `in
 | name, price, change, change_rate, high, low | | 지수는 포인트, 환율은 원, 채권은 %, 코인은 해당 통화 |
 | updated_at | TEXT | |
 | oi, oi_change | INTEGER | 미결제약정 — `KOSPI200_NIGHT`만 값 존재(마이그레이션으로 추가된 컬럼, §7) |
+| source_at | TEXT | 공급자 시세 기준 시각(UTC ISO, 2026-11-30 추가). 네이버 지수·주간선물(`KOSPI`·`KOSDAQ`·`KOSPI200`·`KOSPI200_DAY`)의 `localTradedAt`. 주간선물은 약 20분 늦은 시계이고 장 마감 뒤에는 마지막 체결 시각이다. 없으면 NULL(서버 시각으로 대신하지 않음) |
+| source_status | TEXT | 공급자 장 상태(네이버 `marketStatus`: `OPEN`/`CLOSE`, 2026-11-30 추가). 없으면 NULL |
 
 UPSERT: `upsert_future_price()`(`db_schema.py:223-234`), `ON CONFLICT(symbol) DO UPDATE`.
 

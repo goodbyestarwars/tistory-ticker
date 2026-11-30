@@ -34,6 +34,7 @@ market 소스 키와 겹치지 않게 KOSPI_CASH로 구분했었는데, 이제 �
 
 import json
 import logging
+import math
 import os
 import threading
 import time
@@ -112,12 +113,98 @@ def fetch_index_realtime(code):
         low = float(d['lowPriceRaw'])
     except (KeyError, ValueError, TypeError):
         return None
+    try:
+        opening = float(d['openPriceRaw'])
+    except (KeyError, ValueError, TypeError):
+        opening = None
     sign = (d.get('compareToPreviousPrice') or {}).get('name')
     if sign in ('FALLING', 'LOWER_LIMIT'):
         change = -abs(change)
         change_rate = -abs(change_rate)
     return {'price': price, 'change': change, 'change_rate': change_rate, 'high': high, 'low': low,
-            'traded_at': d.get('localTradedAt'), 'market_status': d.get('marketStatus')}
+            'open': opening, 'traded_at': d.get('localTradedAt'), 'market_status': d.get('marketStatus')}
+
+
+# 2026-11-30 사용자 신고("선물지수가 안맞아. 날짜도 지수도. 대시보드 선물도"): 실측(같은 날 15:50~16:10 KST)으로
+# 네이버 FUT 실시간·분봉은 현재 시각보다 정확히 약 20분 늦은 시계(localTradedAt = 지금-20분)로 온다. 그런데 서버는
+# 수신 시각(now)만 updated_at으로 남겨 '15:50 갱신'처럼 보였고, 주간선물은 30분 간격 스냅샷이라 최대 50분 전 값이었다.
+# 또 일봉은 6시간마다만 다시 받아 오늘 봉이 비거나(기준일이 직전 거래일) 장중 오래된 값으로 남았다.
+# 추가 호출 없이 이미 받은 실시간 응답으로 (1) 공급자 시각을 source_at으로 따로 저장하고 (2) 오늘 일봉을 갱신한다.
+def source_time(quote):
+    """공급자 시세 기준 시각을 UTC ISO로. 시간대가 없거나 형식이 다르면 None(서버 시각으로 대신하지 않는다)."""
+    try:
+        moment = datetime.fromisoformat(str((quote or {}).get('traded_at') or '').replace('Z', '+00:00'))
+    except (TypeError, ValueError):
+        return None
+    if moment.tzinfo is None:
+        return None
+    return moment.astimezone(timezone.utc).isoformat()
+
+
+# 실시간 응답의 시가·고가·저가·현재가로 오늘 일봉을 갱신할 심볼과 세션 창(KST 분). 창 밖(야간 세션·새벽 지연 시계)은 쓰지 않는다.
+DAILY_FROM_QUOTE = {'KOSPI200_DAY': (8 * 60 + 45, 17 * 60 + 59), 'KOSPI200': (9 * 60, 17 * 60 + 59)}
+
+
+def quote_daily_row(conn, symbol, quote):
+    """검증된 실시간 응답이면 그 거래일 일봉 1행을 돌려준다. 아니면 None.
+
+    - 날짜는 공급자 시각(KST)의 날짜. 거래일이 아니거나 세션 창 밖이면 쓰지 않는다.
+    - 전일 기준값(현재가-전일대비)이 저장된 직전 거래일 종가와 같아야 한다. 장 시작 직후 지연 시계가
+      오늘인데 내용은 어제 시세인 경우를 여기서 걸러 어제 값을 오늘 날짜로 만들지 않는다.
+    """
+    window = DAILY_FROM_QUOTE.get(symbol)
+    if not window or not quote:
+        return None
+    try:
+        moment = datetime.fromisoformat(str(quote.get('traded_at') or '').replace('Z', '+00:00'))
+        if moment.tzinfo is None:
+            return None
+        local = moment.astimezone(KST)
+        values = [float(quote[k]) for k in ('open', 'high', 'low', 'price', 'change')]
+    except (KeyError, TypeError, ValueError):
+        return None
+    opening, high, low, price, change = values
+    if not all(math.isfinite(v) for v in values) or min(opening, high, low, price) <= 0:
+        return None
+    if not low <= min(opening, price) <= max(opening, price) <= high:
+        return None
+    import market_clock
+    minute = local.hour * 60 + local.minute
+    if not window[0] <= minute <= window[1] or not market_clock.is_kr_trading_day(local):
+        return None
+    date = local.strftime('%Y%m%d')
+    previous = [r for r in db_schema.load_future_chart(conn, symbol, limit_days=15) if r['date'] < date]
+    try:
+        previous_close = float(previous[-1]['close']) if previous else None
+    except (KeyError, TypeError, ValueError):
+        previous_close = None
+    if previous_close is None or abs((price - change) - previous_close) > 0.011:
+        return None
+    # 전일 대비 0인 날에는 위 검사로 어제 시세를 못 가른다 - 직전 거래일 봉과 네 값이 모두 같으면 쓰지 않는다.
+    last = previous[-1]
+    try:
+        if all(abs(float(last[k]) - v) < 1e-9 for k, v in (('open', opening), ('high', high), ('low', low), ('close', price))):
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    return {'date': date, 'open': opening, 'high': high, 'low': low, 'close': price}
+
+
+def _store_quote(conn, symbol, name, quote, now_iso):
+    db_schema.upsert_future_price(
+        conn, symbol, name, quote['price'], quote['change'], quote['change_rate'], quote['high'], quote['low'], now_iso,
+        source_at=source_time(quote), source_status=quote.get('market_status'),
+    )
+    try:
+        row = quote_daily_row(conn, symbol, quote)
+        if row:
+            db_schema.upsert_future_chart_rows(conn, symbol, [row])
+    except Exception:
+        logger.exception('daily bar from quote failed: %s', symbol)
+    try:
+        home_session_chart.record(conn, symbol, quote)
+    except Exception:
+        logger.exception('home session observation failed: %s', symbol)
 
 
 def fetch_domestic_index_chart(category, code, days=250):
@@ -239,13 +326,7 @@ def refresh_realtime_all(include_day_futures=True):
                 continue
             if not q:
                 continue
-            db_schema.upsert_future_price(
-                conn, symbol, name, q['price'], q['change'], q['change_rate'], q['high'], q['low'], now_iso,
-            )
-            try:
-                home_session_chart.record(conn, symbol, q)
-            except Exception:
-                logger.exception('home session observation failed: %s', symbol)
+            _store_quote(conn, symbol, name, q, now_iso)
         try:
             fx = fetch_fx_realtime()
         except Exception:
@@ -320,16 +401,8 @@ def _poll_loop(use_kis_realtime=False):
                             if q:
                                 conn = db_schema.get_conn()
                                 try:
-                                    db_schema.upsert_future_price(
-                                        conn, symbol, name, q['price'], q['change'], q['change_rate'],
-                                        q['high'], q['low'], datetime.now(timezone.utc).isoformat(),
-                                    )
-                                    # 2026-10-16: KIS 모드에서는 이 분기가 KOSPI/KOSDAQ를 수집하므로 홈 30분 차트 관측도 여기서
-                                    # 남긴다. 빠져 있어 KIS 모드 운영 중 KOSPI/KOSDAQ 장중 기록이 한 번도 저장되지 않았다.
-                                    try:
-                                        home_session_chart.record(conn, symbol, q)
-                                    except Exception:
-                                        logger.exception('home session observation failed: %s', symbol)
+                                    # 2026-10-16: KIS 모드에서도 홈 30분 차트 관측을 남긴다(_store_quote가 함께 처리).
+                                    _store_quote(conn, symbol, name, q, datetime.now(timezone.utc).isoformat())
                                 finally:
                                     conn.close()
                         except Exception:
