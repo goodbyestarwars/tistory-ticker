@@ -289,6 +289,8 @@ KIS `FHPTJ04400000` 장중 가집계의 외국인·기관 종목별 순매수·�
 | 오류 응답 예시 | 없음 — 데이터가 없는 심볼은 필드가 `null`일 뿐 요청 자체는 항상 200 |
 
 
+2026-11-30: 각 행에 `source_at`(공급자 시세 기준 시각, UTC ISO 또는 null)과 `source_status`(공급자 장 상태 `OPEN`/`CLOSE` 또는 null)를 추가했다. `updated_at`은 그대로 서버 수신 시각이다. 네이버 코스피200 주간선물(`KOSPI200_DAY`)은 실측상 약 20분 늦은 시계로 오고 서버는 30분 간격으로 저장하므로, 화면은 `source_at`을 시세 기준 시각으로 표시하고 `CLOSE`일 때만 오늘 종가로 본다. 같은 실시간 응답이 검증(공급자 날짜가 거래일·세션 창 안, 전일 기준값=저장된 직전 거래일 종가)을 통과하면 `KOSPI200_DAY`·`KOSPI200`의 오늘 일봉도 갱신한다(추가 외부 호출 없음).
+
 시장지표 5년 차트는 이 API의 행 수를 늘리지 않고 Pages 정적 이력과 브라우저에서 합친다. [자료·용량·갱신](docs/MARKET_CHART_HISTORY.md).
 
 ### `GET /order-book/{code}`
@@ -583,6 +585,10 @@ API는 기존 캐시 결과를 반환 직전에 필터링하며 REST·경제뉴�
 
 `/foreign-flow/{code}`의 선택 종목별5분 캐시/조회는 유지한다. `retrieved_at`은 서버 자료 조회 완료시각(UTC), `data_status`는 당일15:40 KST 전 `provisional`, 그 외 `daily`다(공급자 확정 보장 아님). 공급자 집계시각은 제공하지 않는다. 같은 날 잠정 개인 수급은null, KIS 수량의 빈값/비정상 숫자 및 키움 개인 누락은null이고 명시적0은 보존한다. 잠정 개별 누락은 주체별 미집계로 표시한다.
 
+
+### `GET /futures/investor-flow` 소스 교체 (2026-11-30)
+
+사용자 지시로 현재 스냅샷과 새 관측의 소스를 네이버 공개 투자자 동향 `m.stock.naver.com/api/index/FUT/trend`(`bizdate`, 외국인·기관·개인 당일 누적 순매수)로 바꿨다. 응답은 `unit:"eok"`(억원), `source:"naver"`, `market:"FUT"`, `participants{foreign,institution,individual}{net}`, `sourceDate`(YYYY-MM-DD, 공급자 기준일), `sourceTime:null`, `totalContracts:null`, `totalStatus:"unavailable"`이며 매수·매도 분해는 없다. 단위는 같은 날 KB증권 표(억원) 대조로 판단했다. 2026-11-30 실측에서 이 값은 장 마감 뒤에도 바뀌었다(16:10 외국인 −12,840 → 16:27 −13,386). 시세처럼 지연되므로 공급자 시각이 없다고 명시한다. 기존 관리자 권한·5분 캐시·실패 30초 재시도·이전 값 stale 유지는 그대로다. `historyDate`·`observations`는 `unit`이 같은 관측만 돌려주고 응답에 `unit`이 붙는다. KIS FHPTJ04030000 경로는 `get_kis_futures_result`로 보존했다(같은 날 외국인·기관 순매수가 공개값의 약 1/3이었고 총거래량만 일치).
 
 ### `GET /futures/investor-flow` (2026-11-13)
 

@@ -75,7 +75,7 @@
     { key: 'night', symbol: 'KOSPI200_NIGHT', elId: 'kfChartNight', label: '야간선물 (18:00~05:00)', intervals: ['minute', 'day', 'week'] }
   ];
   var OPTION_FLOW_API = 'https://goodbyestar.cloud/option-flow';
-  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261121-basis-v1';
+  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261130-futures-asof';
 
   var CHART_EL_BY_KEY = {};
   CHARTS.forEach(function (c) { CHART_EL_BY_KEY[c.key] = c.elId; });
@@ -277,7 +277,7 @@
       + '<div class="mi-block-desc">KOSPI200 주간선물(09:00~15:45)과 야간선물(18:00~05:00)의 시세·미결제약정과 차트입니다.</div>'
       + '<div class="mi-sub"><div class="mi-sub-title">주간·야간 선물 시세</div>'
       + '<div class="mi-sub-cap">현재가, 전일 대비, 등락률과 미결제약정(증감)입니다.</div>'
-      + '<div class="kf-panel" id="kfPanel">' + panelCards + '</div></div>'
+      + '<div class="kf-panel" id="kfPanel">' + panelCards + '<div class="kf-quote-asof" id="kfQuoteAsof"></div></div></div>'
       + '<div class="mi-sub"><div class="mi-sub-title">시장 베이시스</div>'
       + '<div class="mi-sub-cap">주간선물 − KOSPI200 현물입니다. +는 선물이 현물보다 높고 −는 낮다는 뜻이며, 만기가 가까울수록 0에 수렴합니다. 이론가 대비 괴리나 방향 예측이 아닙니다.</div>'
       + '<div class="kf-basis" id="kfBasis"><div class="kf-loading">불러오는 중...</div></div></div>'
@@ -943,7 +943,9 @@
   // 장중 현재 베이시스: 선물·현물이 모두 최근이고 시점 차이가 작을 때만 만든다. 아니면 이유를 돌려준다(0이나 이전 값으로 채우지 않는다).
   function basisNow(fut, spot, nowMs) {
     function price(q) { var v = q && q.price != null ? Number(q.price) : NaN; return isFinite(v) && v > 0 ? v : null; }
-    function at(q) { var t = q && q.updated_at ? new Date(q.updated_at).getTime() : NaN; return isFinite(t) ? t : null; }
+    // 2026-11-30: 공급자 시세 기준 시각(source_at)이 있으면 그것으로 비교한다. 네이버 주간선물은 약 20분 늦은 시계라
+    // 서버 수신 시각(updated_at)으로 비교하면 20분 전 선물과 지금 현물을 짝지어 틀린 현재 베이시스를 만들었다.
+    function at(q) { var v = q && (q.source_at || q.updated_at), t = v ? new Date(v).getTime() : NaN; return isFinite(t) ? t : null; }
     var f = price(fut), s = price(spot), tf = at(fut), ts = at(spot);
     if (f == null || s == null) return { reason: 'missing' };
     if (tf == null || ts == null) return { reason: 'time' };
@@ -955,10 +957,16 @@
     var d = new Date(nowMs + 9 * 3600 * 1000);
     return { ymd: basisYmd(d), minutes: d.getUTCHours() * 60 + d.getUTCMinutes() };
   }
-  // 오늘 장중 일봉은 선물(15:45)·현물(15:30) 마감 시각이 달라 종가 베이시스로 쓰지 않는다(15:50 KST 이후부터 사용).
-  function basisClosedRows(rows, nowMs) {
-    var k = basisKstToday(nowMs);
-    return rows.filter(function (r) { return !(r.date === k.ymd && k.minutes < 15 * 60 + 50); });
+  // 오늘 장중 일봉은 선물(15:45)·현물(15:30) 마감 시각이 달라 종가 베이시스로 쓰지 않는다.
+  // 2026-11-30: 네이버 주간선물은 약 20분 늦게 오므로 벽시계 15:50만으로는 마감 전 값이 '종가'로 들어갔다. 선물 시세의
+  // 공급자 장 상태(source_status)가 오늘 날짜의 CLOSE일 때만 오늘 행을 쓴다(실측: 마감 뒤 시각은 마지막 체결 15:34로 돌아간다).
+  // 공급자 상태가 없는 이전 서버 응답은 기존 15:50 기준을 유지한다.
+  function basisClosedRows(rows, nowMs, futItem) {
+    var k = basisKstToday(nowMs), src = futItem && futItem.source_at ? new Date(futItem.source_at).getTime() : NaN;
+    var finalToday = futItem && futItem.source_status !== undefined
+      ? futItem.source_status === 'CLOSE' && isFinite(src) && basisKstToday(src).ymd === k.ymd
+      : k.minutes >= 15 * 60 + 50;
+    return rows.filter(function (r) { return !(r.date === k.ymd && !finalToday); });
   }
   var BASIS_PHASE_LABEL = { week: '만기 주간', expiry: '만기일', roll: '새 월물 첫날' };
   function basisDateLabel(ymd) { return ymd.slice(2, 4) + '.' + ymd.slice(4, 6) + '.' + ymd.slice(6, 8); }
@@ -1003,7 +1011,7 @@
         + '<span class="' + basisTone(now.pct) + '">' + fmtSigned(now.pct, 2) + '%</span>'
         + '<small>선물 ' + fmtPrice(now.fut) + ' · 현물 ' + fmtPrice(now.spot) + ' · ' + fmtTime(new Date(now.at).toISOString()) + ' 기준</small></div>';
     }
-    var rows = basisClosedRows(basisSeries(futItem && futItem.chart, spotItem && spotItem.chart), nowMs);
+    var rows = basisClosedRows(basisSeries(futItem && futItem.chart, spotItem && spotItem.chart), nowMs, futItem);
     if (rows.length < 2) return nowHtml + '<div class="kf-chart-error">일별 선물·현물 자료가 아직 부족합니다.</div>';
     var recent = rows.slice(-8).reverse();
     var normal = rows.filter(function (r) { return r.phase === 'normal'; }).slice(-20);
@@ -1024,9 +1032,35 @@
     if (mount) mount.innerHTML = buildBasisHtml(futItem, spotItem, Date.now());
   }
 
+  // 2026-11-30: 표의 값이 언제 기준인지 날짜·시각으로 밝힌다. 주간선물은 공급자 시각(source_at)과 서버 저장 시각을 나눠 쓴다.
+  function kstStamp(iso) {
+    var t = iso ? new Date(iso).getTime() : NaN;
+    if (!isFinite(t)) return null;
+    var d = new Date(t + 9 * 3600 * 1000);
+    return basisPad(d.getUTCMonth() + 1) + '.' + basisPad(d.getUTCDate()) + ' ' + basisPad(d.getUTCHours()) + ':' + basisPad(d.getUTCMinutes()) + ' KST';
+  }
+  function quoteAsOfText(bySymbol) {
+    var day = bySymbol.KOSPI200_DAY, night = bySymbol.KOSPI200_NIGHT, parts = [];
+    if (day) {
+      var src = kstStamp(day.source_at), saved = kstStamp(day.updated_at);
+      var lag = src && saved ? Math.round((new Date(day.updated_at).getTime() - new Date(day.source_at).getTime()) / 60000) : null;
+      var closed = day.source_status === 'CLOSE';
+      parts.push('주간선물: ' + (src ? (closed ? '네이버 장 마감 시세 · 마지막 체결 ' + src
+          : '네이버 시세 ' + src + ' 기준' + (lag != null && lag > 1 ? '(수신 때 약 ' + lag + '분 늦은 시세)' : '')) : '공급자 시각 미제공')
+        + (saved ? ' · 서버 저장 ' + saved + ' · 30분 간격' : ''));
+    }
+    if (night) {
+      var nightAt = kstStamp(night.updated_at);
+      parts.push('야간선물: ' + (nightAt ? 'KIS 마지막 수신 ' + nightAt : '수신 시각 없음'));
+    }
+    return parts.join(' / ');
+  }
+
   function renderAll(container, items) {
     var bySymbol = {};
     items.forEach(function (item) { bySymbol[item.symbol] = item; });
+    var asOf = container.querySelector('#kfQuoteAsof');
+    if (asOf) asOf.textContent = quoteAsOfText(bySymbol);
 
     var tableBody = container.querySelector('.kf-quote-table tbody');
     if (tableBody) tableBody.innerHTML = PANEL_ORDER.map(function (symbol) {
@@ -1177,7 +1211,8 @@
     fetchOptionFlow: fetchOptionFlow,
     basisSeries: basisSeries,
     basisNow: basisNow,
-    basisExpiries: basisExpiries
+    basisExpiries: basisExpiries,
+    quoteAsOfText: quoteAsOfText
   };
   global.KospiFutures = KospiFutures;
 

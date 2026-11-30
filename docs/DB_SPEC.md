@@ -218,6 +218,8 @@ KIS UN 확정 일별(키움 KRX fallback)의 주 단위 순매수다. 개인 `in
 | name, price, change, change_rate, high, low | | 지수는 포인트, 환율은 원, 채권은 %, 코인은 해당 통화 |
 | updated_at | TEXT | |
 | oi, oi_change | INTEGER | 미결제약정 — `KOSPI200_NIGHT`만 값 존재(마이그레이션으로 추가된 컬럼, §7) |
+| source_at | TEXT | 공급자 시세 기준 시각(UTC ISO, 2026-11-30 추가). 네이버 지수·주간선물(`KOSPI`·`KOSDAQ`·`KOSPI200`·`KOSPI200_DAY`)의 `localTradedAt`. 주간선물은 약 20분 늦은 시계이고 장 마감 뒤에는 마지막 체결 시각이다. 없으면 NULL(서버 시각으로 대신하지 않음) |
+| source_status | TEXT | 공급자 장 상태(네이버 `marketStatus`: `OPEN`/`CLOSE`, 2026-11-30 추가). 없으면 NULL |
 
 UPSERT: `upsert_future_price()`(`db_schema.py:223-234`), `ON CONFLICT(symbol) DO UPDATE`.
 
@@ -712,6 +714,10 @@ fetched_at INTEGER NOT NULL)` 하나를 사용한다. `/us-analysis/{symbol}`에
 ## futures_flow_observations (2026-11-13)
 
 기존 ohlc_snapshot.db의 전용 경량 관측표. `session TEXT`, `observed_ts INTEGER`, `foreign_net/institution_net/individual_net INTEGER NOT NULL`; PK(session,observed_ts). 단위는 누적 순매수 **계약**, 현물 investor_trend의 억원과 혼합하지 않는다. 실제 새 조회시각을 INSERT OR IGNORE·14일 보존, 기존 폴러/SQLite트랜잭션 사용. 한국거래일08:45~15:45 KST·동일날조회·60초이내·stale=false만저장. 역사적 체결이 아닌 서버관측이며 과거구간을 복원/제로기준 초기화하지 않는다. 재시작 시 유지한다.
+
+## futures_flow_observations 단위 구분 (2026-11-30)
+
+nullable `unit TEXT`를 SCHEMA와 `_ensure_column`으로 추가한다. 네이버 공개 투자자 동향(당일 누적 순매수 **금액, 억원**) 관측은 `'eok'`, 이전 KIS 계약 관측은 NULL(=`contracts`)이다. `get_futures_history(unit)`은 같은 단위의 가장 최근 세션만 읽어 계약과 억원을 한 차트에 섞지 않는다. 이전 KIS 행은 삭제하지 않고 보존한다. 네이버 소스는 공급자 기준일(`bizdate`)이 오늘일 때만 저장한다.
 
 ## volume_power_observations (2026-11-14)
 

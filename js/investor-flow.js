@@ -600,8 +600,10 @@
 
 
   // One observed time axis, two independently scaled net-contract panels.
+  // 2026-11-30: opts.unit==='eok'이면 네이버 순매수 금액(억원)으로 표기한다. 기본은 기존 계약 단위.
   function futuresChart(rows, options) {
     var opts=options||{}, actor=['foreign','institution','individual','all'].indexOf(opts.actor)>=0?opts.actor:'all';
+    var unitLabel=opts.unit==='eok'?'억원':'계약';
     var actors=actor==='all'?['foreign','institution','individual']:[actor], names={foreign:'외국인',institution:'기관',individual:'개인'};
     var data=futuresRows(rows,opts.date), cum=[];
     data.forEach(function(r){actors.forEach(function(k){if(validAmount(r[k]))cum.push(Math.abs(r[k]));});});
@@ -617,12 +619,12 @@
         if(!validAmount(r[k])){flush();prevSlot=null;return;}
         if(prevSlot!==null&&r.slot!==prevSlot+1)flush();
         var x=xOf(r.slot),y=50-r[k]/cm*45;points.push(x+','+y);
-        marks+='<path data-futures-slot="'+r.slot+'" class="hff-flow-dot hff-actor-'+k+'" d="M'+x+' '+y+'h0.001" vector-effect="non-scaling-stroke"><title>'+esc(names[k]+' '+time(r.ts)+' 서버 관측 · 누적 '+fmt(r[k])+'계약')+'</title></path>';
+        marks+='<path data-futures-slot="'+r.slot+'" class="hff-flow-dot hff-actor-'+k+'" d="M'+x+' '+y+'h0.001" vector-effect="non-scaling-stroke"><title>'+esc(names[k]+' '+time(r.ts)+' 서버 관측 · 누적 '+fmt(r[k])+unitLabel)+'</title></path>';
         prevSlot=r.slot;
       });
       flush();
     });
-    var legend='<div class="hff-legend">'+actors.map(function(k){return '<span class="hff-actor-'+k+'">'+names[k]+'</span>';}).join('')+'<small>당일 누적 순매수 · 계약</small></div>';
+    var legend='<div class="hff-legend">'+actors.map(function(k){return '<span class="hff-actor-'+k+'">'+names[k]+'</span>';}).join('')+'<small>당일 누적 순매수 · '+unitLabel+'</small></div>';
     var axis=function(max){return '<div class="hff-axis-scale"><span>+'+max.toLocaleString('ko-KR')+'</span><span>0</span><span>−'+max.toLocaleString('ko-KR')+'</span></div>';};
     var empty=!data.length?'장중 관측 이력 대기 · 과거 구간 복원 안 함':!cum.length?'유효한 순매수 관측 없음':'';
     return legend+'<div class="hff-chart-shell"><div class="hff-value-axis" aria-hidden="true">'+axis(cm)+'</div><div class="hmb-investor-spark-wrap hff-timeline"><svg class="hmb-investor-spark hff-combined-plot" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="'+esc((opts.date||'관측 대기')+' 당일 누적 순매수 선. 선택 구간 증감은 아래 카드에서 확인. 관측 공백과 초기 구간은 이어 그리지 않음')+'">'+marks+'</svg>'+(empty?'<span class="hff-empty">'+empty+'</span>':'')+'</div><div class="hmb-investor-axis"><span>08:45</span><span>12:15</span><span>15:45 KST</span></div></div>';
