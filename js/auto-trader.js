@@ -1324,9 +1324,10 @@
     var list = extraAccounts(c);
     if (!list.length) return '';
     var names = [''].concat(list.map(function (x) { return x.label; }));
-    return '<div class="at-tabs at-acct-pick" role="tablist" aria-label="계좌 선택">' + names.map(function (n) {
-      return '<button type="button" role="tab" class="at-tab' + (acctSel === n ? ' is-on' : '') + '" aria-selected="' + (acctSel === n) + '" data-acct-sel="' + esc(n) + '">' + esc(n || '자동매매') + '</button>';
-    }).join('') + '</div>';
+    // 계좌 고르기(알약)와 아래 메뉴 탭(밑줄)을 모양·이름표로 구분한다(2026-12-01 사용자 지시).
+    return '<div class="at-acct-row"><span class="at-acct-label" id="at-acct-label">계좌</span><div class="at-acct-pick" role="tablist" aria-labelledby="at-acct-label">' + names.map(function (n) {
+      return '<button type="button" role="tab" class="at-acct-chip' + (acctSel === n ? ' is-on' : '') + '" aria-selected="' + (acctSel === n) + '" data-acct-sel="' + esc(n) + '">' + esc(n || '자동매매') + '</button>';
+    }).join('') + '</div></div>';
   }
   function acctTabsHtml(c) {
     var tabs = selectedExtra(c) ? ACCT_TABS.slice(0, 4) : ACCT_TABS;
