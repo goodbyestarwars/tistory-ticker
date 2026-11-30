@@ -669,7 +669,11 @@ def futures_activity_details(participants):
                 totalBasis='all-investor-buy-equals-sell')
 
 
-def get_futures_result(appkey=None, appsecret=None):
+def get_kis_futures_result(appkey=None, appsecret=None):
+    """KIS FHPTJ04030000 K2I/F001 스냅샷(2026-11-30부터 화면 미사용, 원인 확인 뒤 복구용으로 보존).
+
+    2026-11-30 실측: 총거래량은 네이버 분봉 합계와 맞았지만(14:14 85,647 vs 85,008계약) 외국인·기관 순매수가
+    네이버·KB증권 공개값의 약 1/3이었다. 같은 TR은 2026-07 주식시장용으로도 HTS와 달라 폐기된 적이 있다."""
     global _futures_flow_cache, _futures_flow_retry_at
     with _futures_flow_lock:
         now = time.monotonic()
@@ -694,6 +698,60 @@ def get_futures_result(appkey=None, appsecret=None):
             available=False, stale=True, unit='contracts', market='K2I', category='F001')
 
 
+# 2026-11-30 사용자 지시("네이버로 교체해"): 홈 선물 수급을 네이버 공개 투자자 동향으로 바꾼다.
+# m.stock.naver.com/api/index/FUT/trend → {bizdate, personalValue, foreignValue, institutionalValue}(당일 누적 순매수).
+# 단위는 억원으로 본다: 같은 날 KB증권 투자자별매매동향 표(코스피 행이 네이버 억원 값과 일치, 옵션 행이 56·-50처럼
+# 계약일 수 없는 크기)의 코스피200 선물 행과 규모가 같았다(외국인 -12,840 vs -13,788). 매수·매도 분해와 공급자
+# 시각은 없다. 계약 단위 KIS 관측과 섞지 않도록 관측 행에 unit을 남긴다. 기존 5분 캐시·실패 30초 재시도 유지.
+FUTURES_FLOW_UNIT = 'eok'
+NAVER_FUTURES_TREND_URL = 'https://m.stock.naver.com/api/index/FUT/trend'
+_naver_flow_lock = threading.Lock()
+_naver_flow_cache = None
+_naver_flow_retry_at = 0.0
+
+
+def parse_naver_futures_trend(payload):
+    """(participants{foreign,institution,individual}{net}, 'YYYY-MM-DD'). 값·기준일이 없거나 정수가 아니면 ValueError."""
+    if not isinstance(payload, dict):
+        raise ValueError('futures trend payload missing')
+    bizdate = str(payload.get('bizdate') or '')
+    if not re.fullmatch(r'\d{8}', bizdate):
+        raise ValueError('futures trend date missing')
+    datetime.strptime(bizdate, '%Y%m%d')
+    result = {}
+    for who, key in (('foreign', 'foreignValue'), ('institution', 'institutionalValue'), ('individual', 'personalValue')):
+        raw = payload.get(key)
+        text = '' if raw is None else str(raw).replace(',', '').strip()
+        if not re.fullmatch(r'[+-]?\d+', text):
+            raise ValueError('futures trend value missing')
+        result[who] = {'net': int(text)}
+    return result, '%s-%s-%s' % (bizdate[:4], bizdate[4:6], bizdate[6:])
+
+
+def get_futures_result(appkey=None, appsecret=None):
+    """홈 선물 수급 현재 스냅샷(네이버). appkey/appsecret은 기존 호출부 호환용이며 쓰지 않는다."""
+    global _naver_flow_cache, _naver_flow_retry_at
+    empty = dict(available=False, stale=True, unit=FUTURES_FLOW_UNIT, source='naver', market='FUT')
+    with _naver_flow_lock:
+        now = time.monotonic()
+        if now < _naver_flow_retry_at:
+            return dict(_naver_flow_cache) if _naver_flow_cache else empty
+        try:
+            import domestic_futures
+            participants, source_date = parse_naver_futures_trend(domestic_futures._get_json(NAVER_FUTURES_TREND_URL))
+            _naver_flow_cache = dict(available=True, stale=False, unit=FUTURES_FLOW_UNIT, source='naver', market='FUT',
+                scope='KOSPI200 futures investor net amount (Naver public)', participants=participants,
+                totalContracts=None, totalStatus='unavailable', totalBasis=None,
+                retrievedAt=datetime.now(KST).isoformat(timespec='seconds'),
+                sourceDate=source_date, sourceTime=None, provisional=True)
+            _naver_flow_retry_at = now + 300
+        except Exception:
+            _naver_flow_retry_at = now + 30
+            if _naver_flow_cache:
+                _naver_flow_cache = dict(_naver_flow_cache, stale=True)
+        return dict(_naver_flow_cache) if _naver_flow_cache else empty
+
+
 def capture_futures_observation(snapshot, now=None):
     """Persist only fresh in-session server observations, never historical reconstruction."""
     import market_clock
@@ -703,6 +761,10 @@ def capture_futures_observation(snapshot, now=None):
         return False
     if not snapshot.get('available') or snapshot.get('stale'):
         return False
+    # 공급자 기준일을 주는 소스(네이버)는 오늘 자료일 때만 저장한다(장 시작 직후 어제 값을 오늘로 쌓지 않음).
+    if snapshot.get('sourceDate') is not None and snapshot.get('sourceDate') != now.strftime('%Y-%m-%d'):
+        return False
+    unit = snapshot.get('unit') or 'contracts'
     try:
         stamp = datetime.fromisoformat(snapshot['retrievedAt'])
         if stamp.tzinfo is None or stamp.astimezone(KST).date() != now.date() or not 0 <= (now-stamp).total_seconds() <= 60:
@@ -720,8 +782,8 @@ def capture_futures_observation(snapshot, now=None):
             key in details['participants'] and details['participants'][key]['net'] == values[i]
             for i, key in enumerate(('foreign', 'institution', 'individual'))) else None
         conn.execute('INSERT OR IGNORE INTO futures_flow_observations '
-            '(session,observed_ts,foreign_net,institution_net,individual_net,details_json) VALUES (?,?,?,?,?,?)',
-            (now.strftime('%Y-%m-%d'),int(stamp.timestamp()),*values,details_json))
+            '(session,observed_ts,foreign_net,institution_net,individual_net,details_json,unit) VALUES (?,?,?,?,?,?,?)',
+            (now.strftime('%Y-%m-%d'),int(stamp.timestamp()),*values,details_json,unit))
         conn.execute('DELETE FROM futures_flow_observations WHERE session < ?',((now-timedelta(days=14)).strftime('%Y-%m-%d'),))
         conn.commit()
     finally:
@@ -738,12 +800,14 @@ def poll_futures_observation(appkey=None, appsecret=None, now=None):
     return capture_futures_observation(get_futures_result(appkey,appsecret),observed_now)
 
 
-def get_futures_history():
+def get_futures_history(unit='eok'):
+    """같은 단위의 관측만 읽는다. unit이 없는 이전 행은 KIS 계약(contracts)으로 보고 남겨 두되 섞지 않는다."""
     conn = db_schema.get_conn()
     try:
         rows = conn.execute('SELECT session,observed_ts,foreign_net,institution_net,individual_net,details_json '
-            'FROM futures_flow_observations WHERE session=(SELECT MAX(session) FROM futures_flow_observations) '
-            'ORDER BY observed_ts LIMIT 200').fetchall()
+            "FROM futures_flow_observations WHERE COALESCE(unit,'contracts')=? AND session=(SELECT MAX(session) "
+            "FROM futures_flow_observations WHERE COALESCE(unit,'contracts')=?) "
+            'ORDER BY observed_ts LIMIT 200', (unit, unit)).fetchall()
         observations = []
         for row in rows:
             item = dict(ts=row[1], foreign=row[2], institution=row[3], individual=row[4])
@@ -754,7 +818,7 @@ def get_futures_history():
             except (TypeError, ValueError, AttributeError):
                 item.update(totalContracts=None, participants={}, totalStatus='incomplete')
             observations.append(item)
-        return dict(historyDate=rows[0][0] if rows else None,
+        return dict(historyDate=rows[0][0] if rows else None, unit=unit,
             observations=observations,
             observationBasis='server-retrieval-time',observationIntervalMinutes=5)
     finally:

@@ -586,6 +586,10 @@ API는 기존 캐시 결과를 반환 직전에 필터링하며 REST·경제뉴�
 `/foreign-flow/{code}`의 선택 종목별5분 캐시/조회는 유지한다. `retrieved_at`은 서버 자료 조회 완료시각(UTC), `data_status`는 당일15:40 KST 전 `provisional`, 그 외 `daily`다(공급자 확정 보장 아님). 공급자 집계시각은 제공하지 않는다. 같은 날 잠정 개인 수급은null, KIS 수량의 빈값/비정상 숫자 및 키움 개인 누락은null이고 명시적0은 보존한다. 잠정 개별 누락은 주체별 미집계로 표시한다.
 
 
+### `GET /futures/investor-flow` 소스 교체 (2026-11-30)
+
+사용자 지시로 현재 스냅샷과 새 관측의 소스를 네이버 공개 투자자 동향 `m.stock.naver.com/api/index/FUT/trend`(`bizdate`, 외국인·기관·개인 당일 누적 순매수)로 바꿨다. 응답은 `unit:"eok"`(억원), `source:"naver"`, `market:"FUT"`, `participants{foreign,institution,individual}{net}`, `sourceDate`(YYYY-MM-DD, 공급자 기준일), `sourceTime:null`, `totalContracts:null`, `totalStatus:"unavailable"`이며 매수·매도 분해는 없다. 단위는 같은 날 KB증권 표(억원) 대조로 판단했다. 2026-11-30 실측에서 이 값은 장 마감 뒤에도 바뀌었다(16:10 외국인 −12,840 → 16:27 −13,386). 시세처럼 지연되므로 공급자 시각이 없다고 명시한다. 기존 관리자 권한·5분 캐시·실패 30초 재시도·이전 값 stale 유지는 그대로다. `historyDate`·`observations`는 `unit`이 같은 관측만 돌려주고 응답에 `unit`이 붙는다. KIS FHPTJ04030000 경로는 `get_kis_futures_result`로 보존했다(같은 날 외국인·기관 순매수가 공개값의 약 1/3이었고 총거래량만 일치).
+
 ### `GET /futures/investor-flow` (2026-11-13)
 
 기존 `/futures` 접두사의 관리자 인증·CORS 및 분당20회 제한. KIS FHPTJ04030000 K2I/F001 전체 KOSPI200 선물 조회만 수행한다. 5분 메모리 캐시·동시조회 잠금, 실패 시 이전값 `stale:true` 유지/30초 뒤 재시도. 응답 `available,stale,unit:contracts,market:K2I,category:F001,participants{foreign,institution,individual}{buy,sell,net},retrievedAt,sourceDate:null,sourceTime:null,provisional:true`. 매수−매도=순매수 정수 계약 검증, 빈값/실패를0으로 대체하지 않는다. 원본 기준일/시각 미제공, 조회시각은 집계시각이 아니다. 특정 월물 잔고·신규 롱/숏을 뜻하지 않는다. 새 워커/DB/주문 호출 없음.

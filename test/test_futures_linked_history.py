@@ -15,7 +15,7 @@ class FuturesObservationHistory(unittest.TestCase):
         self.conn = sqlite3.connect(':memory:')
         tree = ast.parse((ROOT/'scripts/cloud-vm/db_schema.py').read_text(encoding='utf-8'))
         schema_env = {}
-        nodes = [n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id in ('SCHEMA','SIGNAL_REVIEW_SCHEMA') for t in n.targets)]
+        nodes = [n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id in ('SCHEMA','SIGNAL_REVIEW_SCHEMA','CHART_HISTORY_SCHEMA') for t in n.targets)]
         exec(compile(ast.Module(body=nodes,type_ignores=[]),'schema','exec'),schema_env)
         self.conn.executescript(schema_env['SCHEMA'])
         conn = self.conn
@@ -37,13 +37,13 @@ class FuturesObservationHistory(unittest.TestCase):
         stamp='2026-11-13T09:10:00+09:00';now=datetime.fromisoformat(stamp);data=self.snapshot(stamp)
         capture=self.env['capture_futures_observation']
         self.assertTrue(capture(data,now));self.assertTrue(capture(data,now))
-        self.assertEqual(len(self.env['get_futures_history']()['observations']),1)
+        self.assertEqual(len(self.env['get_futures_history']('contracts')['observations']),1)
         self.assertFalse(capture(dict(data,stale=True),now))
         self.assertFalse(capture(data,now+timedelta(minutes=2)))
         self.assertFalse(capture(self.snapshot('2026-11-13T16:00:00+09:00'),datetime.fromisoformat('2026-11-13T16:00:00+09:00')))
         self.assertFalse(capture(self.snapshot('2026-11-14T09:10:00+09:00'),datetime.fromisoformat('2026-11-14T09:10:00+09:00')))
         self.assertTrue(capture(self.snapshot('2026-11-16T09:10:00+09:00',200),datetime.fromisoformat('2026-11-16T09:10:00+09:00')))
-        history=self.env['get_futures_history']()
+        history=self.env['get_futures_history']('contracts')
         self.assertEqual(history['historyDate'],'2026-11-16');self.assertEqual(history['observations'][0]['foreign'],200)
 
     def test_gross_counts_persist_and_old_net_rows_stay_missing(self):
@@ -52,14 +52,26 @@ class FuturesObservationHistory(unittest.TestCase):
         data['participants']={key:dict(buy=12,sell=10,net=2) for key in ('foreign','institution','individual')}
         data['participants']['other']=dict(buy=1,sell=7,net=-6)
         self.assertTrue(self.env['capture_futures_observation'](data,now))
-        item=self.env['get_futures_history']()['observations'][0]
+        item=self.env['get_futures_history']('contracts')['observations'][0]
         self.assertEqual(item['totalContracts'],37)
         self.assertEqual(item['participants']['foreign']['buy'],12)
         self.conn.execute("UPDATE futures_flow_observations SET details_json=NULL")
-        item=self.env['get_futures_history']()['observations'][0]
+        item=self.env['get_futures_history']('contracts')['observations'][0]
         self.assertIsNone(item['totalContracts'])
         self.assertEqual(item['foreign'],2)
         self.assertEqual(item['participants'],{})
+
+    def test_naver_amount_rows_are_separate_and_need_today_source_date(self):
+        stamp='2026-11-30T10:00:00+09:00'; now=datetime.fromisoformat(stamp)
+        kis=self.snapshot('2026-11-30T09:55:00+09:00',100)
+        self.assertTrue(self.env['capture_futures_observation'](kis,datetime.fromisoformat('2026-11-30T09:55:00+09:00')))
+        naver=dict(self.snapshot(stamp,-500),unit='eok',sourceDate='2026-11-30')
+        self.assertFalse(self.env['capture_futures_observation'](dict(naver,sourceDate='2026-11-27'),now))  # 어제 값
+        self.assertTrue(self.env['capture_futures_observation'](naver,now))
+        eok=self.env['get_futures_history']()
+        self.assertEqual((eok['unit'],eok['historyDate'],[o['foreign'] for o in eok['observations']]),('eok','2026-11-30',[-500]))
+        contracts=self.env['get_futures_history']('contracts')
+        self.assertEqual([o['foreign'] for o in contracts['observations']],[100])  # 이전 KIS 행은 보존하되 섞지 않음
 
     def test_schema_upgrade_preserves_existing_rows(self):
         tree=ast.parse((ROOT/'scripts/cloud-vm/db_schema.py').read_text(encoding='utf-8'))

@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS futures_flow_observations (
     session TEXT NOT NULL, observed_ts INTEGER NOT NULL,
     foreign_net INTEGER NOT NULL, institution_net INTEGER NOT NULL, individual_net INTEGER NOT NULL,
     details_json TEXT,
+    unit TEXT,
     PRIMARY KEY(session, observed_ts)
 );
 CREATE TABLE IF NOT EXISTS home_session_reference (
@@ -539,6 +540,8 @@ def _migrate_investor_trend_market(conn):
 def create_schema(conn):
     conn.executescript(SCHEMA)
     _ensure_column(conn, 'futures_flow_observations', 'details_json', 'TEXT')
+    # 2026-11-30: 관측 단위(네이버 억원 'eok' / 이전 KIS 계약은 NULL='contracts'). 단위가 다른 관측을 한 차트에 섞지 않는다.
+    _ensure_column(conn, 'futures_flow_observations', 'unit', 'TEXT')
     # 2026-08-21 코드 감사: fundamentals.fetch_stock()이 dividend 키까지 반환하는데
     # migrate_fundamentals.py의 이관 INSERT와 이 테이블 스키마엔 그걸 담을 컬럼이 없어
     # DART 배당 데이터가 SQLite 이관 과정에서 통째로 누락되고 있었다. 현재 이 테이블을

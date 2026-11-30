@@ -807,7 +807,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       ? document.currentScript.src.replace(/skin-main(?:\.min)?\.js(?:\?.*)?$/, 'home-widgets.js?v=20261118-domestic-news-height-2')
       : 'https://goodbyestarwars.github.io/tistory-ticker/js/home-widgets.js?v=20261118-domestic-news-height-2';
     var HOME_CHART_HOVER_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-chart-hover.js?v=20261018-hover';
-    var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261126-funds-detail';
+    var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261130-futures-naver';
     var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261020-board-metrics';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261118-finance-filter-v2';
   var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261123-public-crypto';
@@ -2469,13 +2469,17 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       sampleButton.textContent=data.sample?'샘플 끄기':'샘플 보기';sampleButton.setAttribute('aria-pressed',String(!!data.sample));
       var rows=shared.futuresRows(data.observations,data.historyDate);
       if(homeFuturesSelectedSlot==null&&rows.length)homeFuturesSelectedSlot=rows[rows.length-1].slot;
-      card.querySelector('[data-futures-flow-bars]').innerHTML=shared.futuresChart(data.observations,{date:data.historyDate,actor:homeFuturesActor});
+      // 2026-11-30 사용자 지시: 소스가 네이버 공개 투자자 동향(억원·당일 누적 순매수)으로 바뀌었다. 매수·매도 분해가 없으므로
+      // 계약 상세 표는 숨기고, 머리줄에는 공급자 기준일의 현재 누적 3주체 값을 그대로 보인다.
+      var eok=data.unit==='eok';
+      card.querySelector('[data-futures-flow-bars]').innerHTML=shared.futuresChart(data.observations,{date:data.historyDate,actor:homeFuturesActor,unit:data.unit});
       var flowPlot=card.querySelector('[data-futures-flow-bars] .hff-timeline');if(flowPlot)flowPlot.setAttribute('data-no-swipe','');
       card.querySelectorAll('[data-futures-actor]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-futures-actor')===homeFuturesActor));});
       var n=data.available&&data.participants&&data.participants[homeFuturesActor]?homeNum(data.participants[homeFuturesActor].net):null;
-      card.querySelector('[data-futures-flow-total]').textContent=(data.sample?'샘플 표시 중 · 실제 현재 누적 ':'당일 누적 순매수 ')+(n==null?'미집계':(n>0?'+':n<0?'−':'')+homeFmt(Math.abs(n),0)+'계약');
-      var table=card.querySelector('[data-futures-activity-table]');
-      if(table&&shared.futuresActivityTable)table.innerHTML=shared.futuresActivityTable(data.observations,{date:data.historyDate,mode:'interval',selectedSlot:homeFuturesSelectedSlot,snapshot:data.sample?null:data});
+      card.querySelector('[data-futures-flow-total]').textContent=(data.sample?'샘플 표시 중 · 실제 현재 누적 ':'당일 누적 순매수 ')+(n==null?'미집계':(n>0?'+':n<0?'−':'')+homeFmt(Math.abs(n),0)+(eok?'억원':'계약'));
+      var table=card.querySelector('[data-futures-activity-table]'),details=table&&table.closest('details');
+      if(details)details.hidden=eok;
+      if(table&&!eok&&shared.futuresActivityTable)table.innerHTML=shared.futuresActivityTable(data.observations,{date:data.historyDate,mode:'interval',selectedSlot:homeFuturesSelectedSlot,snapshot:data.sample?null:data});
       syncHomeFuturesSelection();
     }
     function syncHomeFuturesSelection() {
@@ -2488,8 +2492,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var card=dashboardSection.querySelector('[data-home-futures-flow]');
       var fmtContract=function(v){return v==null?'미집계':(v>0?'+':v<0?'−':'')+homeFmt(Math.abs(v),0);};
       var totalFmt=function(v){return v==null?'미집계':homeFmt(v,0)+'계약';};
-      var heading=card&&card.querySelector('[data-futures-flow-total]');
-      if(heading)heading.textContent=row?'선택 누적 거래량 '+totalFmt(row.activity.totalContracts)+' · 구간 '+totalFmt(row.activityDelta.totalContracts):'전체 거래량 · 관측 대기';
+      var heading=card&&card.querySelector('[data-futures-flow-total]'),eok=data.unit==='eok';
+      if(heading&&eok){
+        // 네이버 현재 누적(장 마감 뒤에는 그날 최종). 관측 이력과 달리 공급자 기준일만 있고 시각은 없다.
+        var snap=data.participants||{},src=String(data.sourceDate||'');
+        heading.textContent=!data.available?'네이버 투자자 동향 미수신':['foreign','institution','individual'].map(function(k){
+          var v=snap[k]?homeNum(snap[k].net):null;return {foreign:'외국인 ',institution:'기관 ',individual:'개인 '}[k]+fmtContract(v);
+        }).join(' · ')+'억원'+(src?' · '+src.slice(5).replace('-','.')+' 누적':'')+(data.stale?' · 지연':'');
+      } else if(heading)heading.textContent=row?'선택 누적 거래량 '+totalFmt(row.activity.totalContracts)+' · 구간 '+totalFmt(row.activityDelta.totalContracts):'전체 거래량 · 관측 대기';
       if(card) {
         card.querySelectorAll('[data-futures-row]').forEach(function(tr){tr.classList.toggle('is-selected',Number(tr.getAttribute('data-futures-row'))===slot);});
         card.querySelectorAll('[data-futures-slot]').forEach(function(node){node.classList.toggle('is-selected',Number(node.getAttribute('data-futures-slot'))===slot);});
@@ -2498,7 +2508,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var kpis=card&&card.querySelector('[data-futures-selected-kpis]');
       if(kpis)kpis.innerHTML=[['foreign','외국인'],['institution','기관'],['individual','개인']].map(function(actor){
         var cumulative=row?row[actor[0]]:null,delta=row?row[actor[0]+'Delta']:null;
-        return '<div><span class="hff-actor-'+actor[0]+'">'+actor[1]+'</span><div class="hff-kpi-metric"><small>당일 누적</small><strong class="'+homeTone(cumulative)+'">'+fmtContract(cumulative)+'</strong></div><div class="hff-kpi-metric"><small>선택 구간 증감</small><strong class="'+homeTone(delta)+'">'+fmtContract(delta)+'</strong></div></div>';
+        return '<div><span class="hff-actor-'+actor[0]+'">'+actor[1]+'</span><div class="hff-kpi-metric"><small>당일 누적'+(eok?'(억원)':'')+'</small><strong class="'+homeTone(cumulative)+'">'+fmtContract(cumulative)+'</strong></div><div class="hff-kpi-metric"><small>선택 구간 증감'+(eok?'(억원)':'')+'</small><strong class="'+homeTone(delta)+'">'+fmtContract(delta)+'</strong></div></div>';
       }).join('');
       if(card){var index=rows.findIndex(function(r){return r.slot===slot;});card.querySelectorAll('[data-futures-step]').forEach(function(b){b.disabled=!rows.length||(Number(b.dataset.futuresStep)<0?index<=0:index>=rows.length-1);});var latest=card.querySelector('[data-futures-latest]');if(latest)latest.disabled=!rows.length||index>=rows.length-1;}
       if(data.sample&&flowText)flowText.textContent='[샘플 데이터 · 실제 매매 아님] '+flowText.textContent.replace(' 관측',' 예시');
@@ -2552,9 +2562,12 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var data = env && env.data || env || {}, rows = data.participants || {};
         homeFuturesPayload = data;
         renderHomeFuturesHistory();
-        card.querySelector('[data-futures-flow-meta]').textContent = 'KOSPI200 선물 전체시장 · 30분별 마지막 서버 관측 · 잠정·잔고 아님'
+        card.querySelector('[data-futures-flow-meta]').textContent = (data.unit === 'eok'
+            ? 'KOSPI200 선물 · 네이버 공개 투자자 동향(당일 누적 순매수 금액, 억원) · 30분별 마지막 서버 관측'
+              + (data.sourceDate ? ' · 공급자 기준일 ' + data.sourceDate : '') + ' · 공급자 시각 미제공(네이버 선물 시세는 약 20분 지연)'
+            : 'KOSPI200 선물 전체시장 · 30분별 마지막 서버 관측 · 잠정·잔고 아님 · 원본 기준일/시각 미제공')
           + (data.retrievedAt ? ' · 조회 ' + homeKstTime(data.retrievedAt) : '')
-          + ' · 원본 기준일/시각 미제공' + (data.stale ? ' · 지연/조회 실패' : '');
+          + (data.stale ? ' · 지연/조회 실패' : '');
       }).catch(function () {
         futuresFlowRequestedAt = Date.now() - 240000;
         card.querySelector('[data-futures-flow-meta]').textContent = '조회 실패 · 이전 표시 유지 · 다음 갱신 시 재시도';
