@@ -254,7 +254,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.title = document.title.replace(/자동매매/, '시스템 상태');
     var healthMount = document.createElement('div'); healthMount.id = 'system-health'; healthHost.appendChild(healthMount);
     var healthCss = document.createElement('link'); healthCss.rel = 'stylesheet'; healthCss.href = base + 'css/system-health.css?v=20261129-health-3'; document.head.appendChild(healthCss);
-    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261201-health-windows'; healthJs.setAttribute('data-auto-trader-page', '1');
+    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261201-health-runwait'; healthJs.setAttribute('data-auto-trader-page', '1');
     healthJs.onerror = function () { healthMount.textContent = '시스템 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     document.body.appendChild(healthJs);
     return;

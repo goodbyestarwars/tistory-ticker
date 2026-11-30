@@ -84,9 +84,24 @@ def collect(app_dir=None, now=None, units=None):
         result = service.get('Result')
         state = ('미확인' if not timer else '의도적 비활성화' if not active else
                  '오류' if result and result != 'success' else '정상' if finished else '미확인')
-        if state == '정상' and duration is not None and duration > _SLOW_SEC.get(key, 10**9):
-            state = '지연'
         execution = executions.get(key) or {}
+        # 2026-12-01: systemd 시작~종료(elapsed)에는 스캔 직렬 잠금 대기가 들어 있다. 운영에서 ETF·각도·공파산이
+        # 실제 3~41초 실행인데 65~110분 대기 때문에 '지연'으로 보였다. 느림은 작업 기록의 실제 실행 시간으로,
+        # 대기는 계약 maxWait 초과일 때만 지연으로 본다.
+        run_sec = None
+        try:
+            if execution.get('startedAt') and execution.get('finishedAt'):
+                run_sec = max(0, int((datetime.fromisoformat(execution['finishedAt'])
+                                      - datetime.fromisoformat(execution['startedAt'])).total_seconds()))
+        except (TypeError, ValueError):
+            run_sec = None
+        wait_sec = execution.get('waitSec') if isinstance(execution.get('waitSec'), (int, float)) else None
+        slow_basis = run_sec if run_sec is not None else duration
+        if state == '정상' and slow_basis is not None and slow_basis > _SLOW_SEC.get(key, 10**9):
+            state = '지연'
+        max_wait = (CONTRACTS.get(key) or {}).get('maxWait')
+        if state == '정상' and wait_sec is not None and max_wait and wait_sec > max_wait:
+            state = '지연'
         # scheduled_jobs.json is the heartbeat: every terminal record overwrites finishedAt.
         beat = execution.get('finishedAt')
         if (active and beat and service.get('ActiveState') != 'activating'
@@ -109,7 +124,8 @@ def collect(app_dir=None, now=None, units=None):
         rows.append({'progress': progress, 'id': key, 'name': label, 'state': state, 'lastStartedAt': started,
                      'lastSuccessAt': finished if result == 'success' else None,
                      'lastResult': result, 'nextRunAt': _kst_stamp(timer.get('NextElapseUSecRealtime')),
-                     'elapsedSec': duration, 'contract': CONTRACTS.get(key),
+                     'elapsedSec': duration, 'runSec': run_sec, 'waitSec': int(wait_sec) if wait_sec is not None else None,
+                     'contract': CONTRACTS.get(key),
                      'lastExecution': executions.get(key)})
     marker = os.path.join(app_dir or os.path.dirname(__file__), '.off_hours_maintenance_last_run_date')
     try:
