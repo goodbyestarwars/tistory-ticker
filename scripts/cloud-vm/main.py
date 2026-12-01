@@ -1750,6 +1750,18 @@ def health_system_cleanup(request: Request):
     return envelope(result)
 
 
+@app.get('/lab/hf-reentry')
+def lab_hf_reentry(request: Request):
+    """관리자 '시험 데이터'(2026-12-02): KOSPI 외국인 일별 수급으로 헤지펀드 재진입 단계를 날마다 판정한 내역.
+
+    기존 investor_trend_daily를 읽기 전용으로 다시 계산한다(외부 호출·저장 없음). 주문·검색기와 무관."""
+    from fastapi.responses import JSONResponse
+    import lab_hf_reentry as lab
+    _autotrader_admin(request)
+    _check_rate_limit('lab_hf_reentry', request, max_per_window=30)
+    return JSONResponse(envelope(lab.snapshot()), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
+
+
 @app.get('/health/9pay')
 async def health_ninepay():
     """PC signal intake avoids the sync API thread pool and unrelated hub snapshots."""
