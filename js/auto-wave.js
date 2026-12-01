@@ -901,6 +901,48 @@
   // ratio line at/near its recent high; a trend pullback may rest inside its range
   // but must stay ahead and rising over the longer window; a base must hold up
   // while the market falls. Long-term quality keeps its own financial gate.
+  // 2026-12-02 사용자 승인 승격(docs/ODORI_STUDY_2026-12-02.md, Oracle 일봉 2024-12~2026-11, 20거래일 고가 기준).
+  //  revSideBreakout: 20~120봉 전 사이 역배열(종가<20<60<112일선)이 20일 이상 있었고 전일 옆배열(20·60·112일선 폭 <= ATR 2배,
+  //                   60일선 20봉 기울기 <= ATR 1배)인 종목이 오늘 장대양봉(몸통 3% 또는 ATR 0.8배, 종가 봉 위 40%)으로 직전 5봉 고가 돌파.
+  //  upMarketLeader : KOSPI +1.5% 이상인 날 종목이 KOSPI보다 2%p 이상 더 오름. 테마 근사 제외(당일 +12% 초과, 직전 20일 +20% 급등일).
+  // 공통 관문: 20일 평균 거래대금 30억원 이상, 종가 1,000원 이상. 닫힌 일봉만 쓰며 미래 봉을 보지 않는다. 주문 의미 없음.
+  function breakoutEdgesOf(bars, benchmarks) {
+    var out={version:'odori-edge-v1',revSideBreakout:null,upMarketLeader:null};
+    if(!Array.isArray(bars) || bars.length<140)return out;
+    var n=bars.length,t=n-1,last=bars[t],prev=bars[t-1];
+    if(!(last.close>=1000 && prev.close>0))return out;
+    var amt=0;for(var a=n-20;a<n;a++)amt+=bars[a].close*bars[a].volume;
+    if(amt/20<3e9)return out;
+    var closes=bars.map(function(b){return b.close;});
+    var sma=function(len){var res=new Array(n).fill(null),sum=0;for(var i=0;i<n;i++){sum+=closes[i];if(i>=len)sum-=closes[i-len];if(i>=len-1)res[i]=sum/len;}return res;};
+    var m20=sma(20),m60=sma(60),m112=sma(112);
+    var tr=bars.map(function(b,i){var pc=i?bars[i-1].close:null;return pc==null?b.high-b.low:Math.max(b.high-b.low,Math.abs(b.high-pc),Math.abs(b.low-pc));});
+    var atr=new Array(n).fill(null),ts=0;for(var k=0;k<n;k++){ts+=tr[k];if(k>=14)ts-=tr[k-14];if(k>=14)atr[k]=ts/14;}
+    var dayRet=(last.close/prev.close-1)*100;
+    // 1) 역배열 상태서 옆배열 + 장대양봉 5봉 돌파
+    var rev=0;
+    for(var j=Math.max(0,t-120);j<=t-21;j++)if(m112[j]!=null && closes[j]<m20[j] && m20[j]<m60[j] && m60[j]<m112[j])rev++;
+    var p=t-1,side=false;
+    if(m112[p]!=null && m60[p-20]!=null && atr[p]>0){
+      var spread=Math.max(m20[p],m60[p],m112[p])-Math.min(m20[p],m60[p],m112[p]);
+      side=spread<=2*atr[p] && Math.abs(m60[p]-m60[p-20])<=atr[p];
+    }
+    var body=last.close-last.open,range=last.high-last.low,hi5=Math.max.apply(null,bars.slice(t-5,t).map(function(b){return b.high;}));
+    var big=body>0 && atr[t]>0 && (body/last.open*100>=3 || body>=.8*atr[t]) && range>0 && (last.close-last.low)/range>=.6;
+    if(rev>=20 && side && big && last.close>hi5)
+      out.revSideBreakout={reverseDays:rev,bodyPct:body/last.open*100,bodyATR:body/atr[t],breakoutPct:(last.close/hi5-1)*100,
+        maSpreadATR:(Math.max(m20[p],m60[p],m112[p])-Math.min(m20[p],m60[p],m112[p]))/atr[p]};
+    // 2) 상승장 강세(KOSPI 기준)
+    var k200=(benchmarks || {}).KOSPI || [],km={};
+    k200.forEach(function(r){if(r && Number(r.close)>0)km[r.date]=Number(r.close);});
+    if(km[last.date] && km[prev.date]){
+      var kr=(km[last.date]/km[prev.date]-1)*100,spike=false;
+      for(var s=Math.max(1,t-20);s<t;s++)if(bars[s].close/bars[s-1].close-1>=.2)spike=true;
+      if(kr>=1.5 && dayRet-kr>=2 && dayRet<=12 && !spike)out.upMarketLeader={kospiPct:kr,stockPct:dayRet,excessPct:dayRet-kr};
+    }
+    return out;
+  }
+
   function myWayOf(rs, group) {
     if(group==='longTermQuality')return {pass:true,applied:false};
     if(!rs || rs.status!=='ok')return {pass:null,applied:false};
@@ -1183,7 +1225,7 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  var api = { quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;
