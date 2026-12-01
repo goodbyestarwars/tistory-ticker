@@ -127,7 +127,7 @@ body.learn-page .etf-summary { margin-top:16px; }
   </section>
   <section class="learn-sec">
   <h2 id="sec-4">ETF 가격은 누가 정하나 - NAV와 시장가격</h2>
-  <p>ETF 한 주 안에 든 주식들의 값을 다 합친 <b>진짜 가치</b>를 <b>NAV(순자산가치)</b>라고 한다. 한편 ETF는 호가창에서
+  <p>ETF가 가진 자산에서 부채를 뺀 뒤 전체 좌수로 나눈 값을 <b>1좌당 NAV(순자산가치)</b>라고 한다. 한편 ETF는 호가창에서
   거래되니 <b>내가 실제로 내는 값(시장가격)</b>은 사려는 사람과 팔려는 사람이 정한다. 둘은 대체로 붙어 다니지만 항상
   같지는 않다.</p>
   <p>과일 선물 바구니를 떠올리면 쉽다. 안에 든 사과·배·귤 값을 다 더하면 10,000원(NAV)인데, 가게에서 바구니가 인기라 10,500원에 팔리기도 하고
@@ -166,6 +166,30 @@ body.learn-page .etf-summary { margin-top:16px; }
   <h2 id="sec-5">괴리율 - 10,000원짜리를 10,500원에 사고 있지 않은가</h2>
   <p>평소엔 시장가격과 NAV 차이가 거의 없다. 문제는 개미가 몰릴 때다. 한 테마가 뜨거워져 매수세가 쏟아지거나, 해외
   시장이 닫혀 있어 진짜 가치를 가늠하기 어려운 시간대에 가격이 NAV에서 멀리 벗어날 수 있다.</p>
+  <p>가상의 ETF 한 좌에 담긴 순자산이 10,000원으로 평가됐다. 같은 시점에 시장에서 얼마로 거래되느냐에 따라 괴리율의 부호가 달라진다. 순자산 10,000원을 기준으로 나눈다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">시장가격</th><th scope="col">순자산과의 차이</th><th scope="col">괴리율</th></tr></thead>
+    <tbody>
+      <tr><td>10,500원</td><td>+500원</td><td>+5%</td></tr>
+      <tr><td>10,000원</td><td>0원</td><td>0%</td></tr>
+      <tr><td>9,500원</td><td>−500원</td><td>−5%</td></tr>
+    </tbody>
+  </table>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 390 111" role="img" aria-label="가상 예시, 10,500원 5%, 10,000원 0%, 9,500원 -5%">
+      <text class="fig-sub" x="0" y="14">단위 % · 가상 예시</text>
+      <line class="fig-ink-line" x1="205" y1="20" x2="205" y2="108" />
+      <text class="fig-ink" x="0" y="40">10,500원</text>
+      <rect class="fig-bar" x="205" y="27" width="100" height="17" />
+      <text class="fig-ink" x="315" y="40">5</text>
+      <text class="fig-ink" x="0" y="69">10,000원</text>
+      <text class="fig-ink" x="315" y="69">0</text>
+      <text class="fig-ink" x="0" y="98">9,500원</text>
+      <rect class="fig-bar" x="105" y="85" width="100" height="17" />
+      <text class="fig-ink" x="315" y="98">-5</text>
+    </svg>
+    <figcaption>막대가 0의 오른쪽이면 시장가격이 NAV보다 높고, 왼쪽이면 낮다.</figcaption>
+  </figure>
 
   <figure class="learn-fig">
     <svg viewBox="0 0 420 220" role="img" aria-label="NAV 10,000원짜리 ETF를 매수세가 몰려 10,500원에 샀다가 가격이 NAV로 돌아오면 약 4.8% 손실">
@@ -194,7 +218,7 @@ body.learn-page .etf-summary { margin-top:16px; }
 
   </section>
   <section class="learn-sec">
-  <h2 id="sec-6">추적오차 - 같은 지수를 따라가는데 왜 내 수익률이 모자랄까</h2>
+  <h2 id="sec-6">추적 차이와 추적오차 - 같은 지수를 얼마나 비슷하게 따라갔을까</h2>
   <p>지수가 12% 올랐으면 ETF도 12% 올라야 할 것 같지만 조금 모자란다. 운용 비용이 들고, 모든 종목을 매 순간 정확한
   비율로 맞추기 어렵고, 배당이 들어오는 시점도 다르기 때문이다. 같은 기간 두 수익률의 차이는 <b>추적 차이</b>다. 이 차이가 기간별로 얼마나 불규칙하게 흔들리는지를 측정하는 지표가 <b>추적오차</b>다.</p>
 
@@ -259,7 +283,7 @@ body.learn-page .etf-summary { margin-top:16px; }
 
   </section>
   <section class="learn-sec">
-  <h2 id="sec-8">거래가 적은 ETF는 사자마자 손해다 - 스프레드</h2>
+  <h2 id="sec-8">스프레드 - 지금 살 수 있는 값과 팔 수 있는 값의 차이</h2>
   <p>ETF도 호가창에서 거래된다. 사려는 가격과 팔려는 가격 사이의 간격이 <b>스프레드</b>다. 거래가 활발한 ETF는 간격이
   촘촘하고, 거래가 한산한 ETF는 벌어져 있다.</p>
 

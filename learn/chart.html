@@ -50,6 +50,16 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <section class="learn-sec">
   <h2 id="sec-2">캔들 한 개 해부하기</h2>
   <p>캔들 하나에는 그 기간(일봉이면 하루)의 네 가격이 들어 있다.</p>
+  <p>가상 주식의 하루 가격을 읽어 보자. 몸통은 시작과 끝의 차이, 꼬리는 그날 올랐다가 내려오거나 내려갔다가 올라온 범위를 보여 준다. 고가와 저가 중 어느 쪽이 먼저였는지는 봉 하나로 알 수 없다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">이름</th><th scope="col">가상 가격</th><th scope="col">읽는 법</th></tr></thead>
+    <tbody>
+      <tr><td>시가</td><td>1,000원</td><td>하루 첫 가격</td></tr>
+      <tr><td>고가</td><td>1,200원</td><td>장중 가장 높은 가격</td></tr>
+      <tr><td>저가</td><td>900원</td><td>장중 가장 낮은 가격</td></tr>
+      <tr><td>종가</td><td>1,100원</td><td>하루 마지막 가격</td></tr>
+    </tbody>
+  </table>
 
   <figure class="learn-fig">
     <svg viewBox="0 0 420 240" role="img" aria-label="양봉과 음봉의 구조: 시가, 종가, 고가, 저가와 꼬리의 의미">
@@ -170,8 +180,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   </section>
   <section class="learn-sec">
-  <h2 id="sec-4">이동평균선은 '평균 매수가'의 근사치다</h2>
-  <p>20일선은 최근 20일 종가의 평균이다. 거칠게 말하면 <b>최근 한 달 동안 산 사람들의 평균 가격</b>에 가깝다. 주가가 20일선 위면 그 사람들이 대체로 이익 구간, 아래면 손실 구간이다.</p>
+  <h2 id="sec-4">이동평균선은 여러 날의 종가를 평균 낸 선이다</h2>
+  <p>20일선은 최근 20거래일의 종가를 각각 한 번씩 더해 20으로 나눈 값이다. 거래가 많았던 날과 적었던 날에 같은 비중을 둔다. 각 사람이 실제로 산 가격과 얼마나 보유하는지는 이 선으로 알 수 없다.</p>
   <p>반 친구 다섯 명의 시험 점수 평균을 내는 것과 같다. 5일 동안 종가가 100·102·104·106·108원이면 5일선은 104원이다.
   다음 날 110원이 되면 가장 오래된 100원을 빼고 110원을 넣어 다시 평균을 낸다(106원). 날마다 하루씩 밀어 가며 평균을 내서
   "이동"평균이다.</p>
@@ -181,13 +191,13 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <rect class="fig-soft" x="0" y="18" width="420" height="140" />
       <path class="fig-ink-line" d="M10 120 C60 100, 90 70, 130 62 C170 54, 200 66, 240 78 C280 90, 320 120, 410 132" />
       <path class="fig-down-line" d="M10 128 C70 118, 120 90, 180 82 C240 74, 300 96, 410 112" stroke-dasharray="5 4" />
-      <text class="fig-sub" x="120" y="44">주가가 평균선 위 = 최근 산 사람 대부분 이익</text>
-      <text class="fig-sub" x="250" y="150">아래로 내려오면 손실 구간</text>
+      <text class="fig-sub" x="120" y="44">주가가 최근 20일 종가 평균보다 높음</text>
+      <text class="fig-sub" x="250" y="150">최근 종가 평균보다 낮음</text>
       <circle class="fig-up" cx="130" cy="62" r="4" />
       <circle class="fig-down" cx="330" cy="120" r="4" />
       <text class="fig-sub" x="0" y="176">실선: 주가 · 점선: 20일 이동평균선 (모양은 이해를 돕기 위한 예시)</text>
     </svg>
-    <figcaption>선이 무너질 때 매도가 늘어나는 건, 그 근처에서 산 사람들이 한꺼번에 손실로 바뀌기 때문이다.</figcaption>
+    <figcaption>실선은 현재 주가 흐름, 점선은 최근 종가를 고르게 섞은 흐름이다. 두 선의 위치와 방향을 나란히 볼 수 있다.</figcaption>
   </figure>
 
   <ul>

@@ -188,6 +188,34 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <section class="learn-sec">
   <h2 id="sec-6">옵션 · 살 권리와 팔 권리</h2>
   <p>선물이 "반드시 지킨다"는 약속이라면 옵션은 <b>"원하면 쓸 수 있는 권리"</b>다. 권리를 가진 쪽은 안 써도 되고, 그 대가로 <b>프리미엄</b>(옵션 값)을 미리 낸다. 사고 싶을 때 쓰는 권리가 <b>콜옵션</b>, 팔고 싶을 때 쓰는 권리가 <b>풋옵션</b>이다. 정해 둔 가격을 <b>행사가</b>라 한다.</p>
+  <p>만기에 10,000원에 살 권리(콜)를 500원에 샀다고 하자. 권리 1개가 물건 1개에 해당하고 다른 비용은 없다고 가정했다. 만기에 권리를 써서 얻는 금액과 처음 낸 500원을 빼고 남는 금액을 구분하자.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">만기 가격</th><th scope="col">행사 가치</th><th scope="col">순손익</th></tr></thead>
+    <tbody>
+      <tr><td>9,000원</td><td>0원</td><td>−500원</td></tr>
+      <tr><td>10,200원</td><td>200원</td><td>−300원</td></tr>
+      <tr><td>10,500원</td><td>500원</td><td>0원</td></tr>
+      <tr><td>12,000원</td><td>2,000원</td><td>+1,500원</td></tr>
+    </tbody>
+  </table>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 390 140" role="img" aria-label="가상 예시, 9,000원 -500원, 10,200원 -300원, 10,500원 0원, 12,000원 1500원">
+      <text class="fig-sub" x="0" y="14">단위 원 · 가상 예시</text>
+      <line class="fig-ink-line" x1="205" y1="20" x2="205" y2="137" />
+      <text class="fig-ink" x="0" y="40">9,000원</text>
+      <rect class="fig-bar" x="171.667" y="27" width="33.3333" height="17" />
+      <text class="fig-ink" x="315" y="40">-500</text>
+      <text class="fig-ink" x="0" y="69">10,200원</text>
+      <rect class="fig-bar" x="185" y="56" width="20" height="17" />
+      <text class="fig-ink" x="315" y="69">-300</text>
+      <text class="fig-ink" x="0" y="98">10,500원</text>
+      <text class="fig-ink" x="315" y="98">0</text>
+      <text class="fig-ink" x="0" y="127">12,000원</text>
+      <rect class="fig-bar" x="205" y="114" width="100" height="17" />
+      <text class="fig-ink" x="315" y="127">1500</text>
+    </svg>
+    <figcaption>만기 가격이 10,200원이면 권리는 쓸 만하지만, 처음 낸 값까지 빼면 손실이다.</figcaption>
+  </figure>
   <p>보험으로 생각하면 쉽다. 자동차 보험료는 사고가 안 나면 버려지는 돈이지만, 큰 사고가 나면 보험금이 훨씬 크다. 옵션 매수자는 보험료(프리미엄)를 내고, 매도자는 보험료를 받는 대신 사고가 났을 때 책임을 진다.</p>
 
   <table class="learn-table">
@@ -408,7 +436,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </div>
   <div class="learn-grid">
     <div><h3>델타 헤지와 감마 위험</h3><p>옵션 매도자는 델타만큼 선물로 반대 포지션을 잡아 방향 위험을 지운다. 그러나 지수가 크게 움직이면 델타가 바뀌어 계속 다시 맞춰야 하고, 이 비용이 감마 위험이다. 만기 직전 급변이 위험한 까닭이다.</p></div>
-    <div><h3>0DTE와 단기 옵션</h3><p>만기가 당일인 옵션은 시간가치가 몇 시간 안에 사라져 세타와 감마가 극단적이다. 미국 주식 이야기에서 다룬 0DTE도 같은 구조이며, 작은 돈으로 큰 변동을 사는 대신 대부분 0으로 끝난다.</p></div>
+    <div><h3>0DTE와 단기 옵션</h3><p>0DTE는 그날 만기를 맞는 옵션이다. 만기가 가까울수록 시간가치가 빠르게 줄 수 있고, 기초자산 가격이 행사가 부근이면 작은 가격 변화에도 옵션 가격이 크게 반응할 수 있다. 매수자는 만기 때 권리를 쓸 가치가 없으면 처음 낸 프리미엄을 잃는다. <a href="https://www.cboe.com/tradable-products/0dte/">Cboe 0DTE 안내</a></p></div>
   </div>
   <div class="learn-sources"><strong>자료 확인</strong><ul><li><a href="https://www.krx.co.kr/" target="_blank" rel="noopener noreferrer">한국거래소 · 파생상품 상품 명세와 증거금</a></li><li><a href="https://www.fss.or.kr/" target="_blank" rel="noopener noreferrer">금융감독원 · 파생상품 투자 유의사항</a></li></ul></div>
   </section>
