@@ -17,13 +17,16 @@ import earn_signal
 import pattern_detect as pd
 
 VERSION = 'shape-selection-v1'
-GROUPS = ('liveFlow', 'trendBreakout', 'bottomFormation', 'pullbackRebreak', 'longTermQuality', 'leaderPullback')
+GROUPS = ('liveFlow', 'trendBreakout', 'bottomFormation', 'pullbackRebreak', 'longTermQuality', 'leaderPullback',
+          'sideBreakout', 'upMarketLeader')
 # 2026-11-20 독립 메뉴 leaderPullback(주도주 조용한 눌림)은 추가 키다. 이전 스냅샷에 없으면 빈 목록으로 채워 다른 메뉴를 막지 않는다.
-OPTIONAL_GROUPS = ('leaderPullback',)
+# 2026-12-02 sideBreakout(역배열 끝 옆배열 장대 돌파)·upMarketLeader(상승장 강한 종목)도 추가 키다.
+OPTIONAL_GROUPS = ('leaderPullback', 'sideBreakout', 'upMarketLeader')
 TRACK_PREFIX = 'pattern:shape:'
 BENCHMARKS = ('KOSPI', 'KOSDAQ')
 EDGE_PREFIX = 'pattern:edge:'
-EDGE_KEYS = ('surgeNextDay', 'gapVolumeClose', 'rsHighResidual', 'quietLeaderPullback', 'timeLagAccumulation')
+EDGE_KEYS = ('surgeNextDay', 'gapVolumeClose', 'rsHighResidual', 'quietLeaderPullback', 'timeLagAccumulation',
+             'revSideBreakout', 'upMarketLeader')
 # 2026-11-20 관찰 전용: 주도주 조용한 눌림 중 최근 분기 실적 개선(earn_signal EARN) 종목만 따로 쌓는다(연구 'QLP & EARN').
 EARN_TRACK = 'quietLeaderPullbackEarn'
 
@@ -88,7 +91,8 @@ def record_tracks(snapshot, conn=None):
 MONITOR_KEYS = tuple('pattern:shape-v2:' + g for g in ('liveFlow', 'trendBreakout', 'bottomFormation', 'pullbackRebreak', 'longTermQuality')) + tuple(
     'pattern:' + k for k in ('pullback', 'doubleBottom', 'invHeadShoulders', 'maCloudBreakout', 'risingLows', 'shortTermMaBreakout',
                              'boxRangeLow', 'firstPullbackBreakout', 'longTermQuality', 'accumulationBar')) + tuple(
-    EDGE_PREFIX + k for k in ('quietLeaderPullback', 'rsHighResidual', 'surgeNextDay', 'gapVolumeClose', 'timeLagAccumulation'))
+    EDGE_PREFIX + k for k in ('quietLeaderPullback', 'rsHighResidual', 'surgeNextDay', 'gapVolumeClose', 'timeLagAccumulation',
+                              'revSideBreakout', 'upMarketLeader'))
 
 
 def kospi_up_dates(conn):

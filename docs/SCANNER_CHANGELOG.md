@@ -14,6 +14,15 @@
 
 판정식·임계값을 이 대장에 다시 정의하지 않는다. 현재 기준은 코드와 원본 명세에 두고, 이곳에는 변경 이유·버전 관계·비교 결과·남은 검증을 남긴다.
 
+## 승격: SCN-20261202-ODORI-PROMOTE
+
+- 대상: 검색기 메뉴 2개 신규(`sideBreakout` 역배열 끝 옆배열 돌파, `upMarketLeader` 상승장 강한 종목), 눌림·재돌파의 `gongpasan` 메뉴 숨김. 근거·정의 [ODORI_STUDY_2026-12-02.md](ODORI_STUDY_2026-12-02.md).
+- 이유: 사용자 승인("바로 승격해"). Oracle 일봉 2024-12~2026-11 고점 기준 검증에서 역배열→옆배열 장대양봉 5봉 돌파 +5.93%p(t 6.7, 앞뒤 1년 +5.4/+6.3), 상승장 강세 +1.59%p(t 4.7, +1.5/+1.6). 역배열 그대로의 바닥 돌파(현 gongpasan 성격)는 +0.3%p로 우위 없음.
+- 이전→이후: 메뉴 6→8개. pullbackRebreak sources 3→2(gongpasan 제외, 서버 배치·이력 키 보존). 새 메뉴는 `promotedEdge` 정식 매수후보, 조용함·시장 쉬기 관문 없음.
+- 정책·추적 버전: 엔진 `odori-edge-v1`(`AutoWave.breakoutEdgesOf`), 추적 `pattern:edge:revSideBreakout`·`pattern:edge:upMarketLeader`(신규, 기존 통계와 분리). 주문 미연결.
+- 동일 입력 전후 비교: 기존 6개 메뉴 판정 불변(새 함수 추가·gongpasan은 표시만 제외). 운영 후보 수는 배포 후 첫 모양 선정에서 확인(미측정).
+- 상태: 코드·로컬 테스트 완료(`test_breakout_edges.js` 신규, `test_quiet_leader.js`·`test_scanner_groups.js` 메뉴 수 갱신). 배포·운영 확인·성과 관측은 별도 기록.
+
 ## 화면 정리: SCN-20261127-LIST-COMPACT
 
 - 대상: 검색기 터미널 왼쪽 목록 카드(`scanner-terminal.css/.js`). 선정식·임계값·추적 키·주문 정책 불변.
