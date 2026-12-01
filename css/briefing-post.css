@@ -156,7 +156,8 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
   html body .contents_style.nine-briefing-post .nbp-sources .nbp-sources-title * { font-family: var(--font-ui) !important; font-weight: 700 !important; }
 }
 
-/* 2026-12-02 사용자 지시("마켓 브리핑 폭을 저 정도로"): 글이 화면 폭을 다 써서 글마다 줄 길이가 들쑥날쑥했다.
-   마켓 브리핑 글(제목·본문·표)만 읽기 폭 1000px로 묶는다. 시작선은 지금 그대로 두고 오른쪽만 줄인다. 좁은 화면은 그대로. */
-.post-single:has(.contents_style.nine-briefing-post) { max-width: 1000px; box-sizing: border-box; }
+/* 2026-12-02 사용자 지시("마켓 브리핑 폭을 저 정도로", "가운데 정렬로, 관심종목 서랍 열면 비율 맞게"):
+   마켓 브리핑 글(제목·본문·표)만 읽기 폭 1000px로 묶고 가운데에 둔다. 관심종목 서랍이 열리면 본문(body)이 오른쪽 378px를
+   비우므로(style.css 공통 규칙) 이 글도 남은 폭의 가운데에 오고, 남은 폭이 1000px보다 좁으면 그 폭에 맞춰 줄어든다. */
+.post-single:has(.contents_style.nine-briefing-post) { max-width: 1000px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
 .contents_style.nine-briefing-post table { max-width: 100%; }
