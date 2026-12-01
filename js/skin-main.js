@@ -3863,6 +3863,55 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       strip(p, DECOR);
     });
 
+    // 질문 목록(2026-12-02 "Q 형식도 너무 달라"): 글 앞의 Q1~Qn 목록은 글마다 글머리표 목록·<strong>Q1.</strong> 목록·줄바꿈 상자로 달랐다.
+    // 'Q숫자'로 시작하는 줄이 2개 이상인 목록/상자를 같은 질문 목록 모양(.nbp-qlist)으로 보이고, 줄 맨 앞 번호만 .nbp-qnum으로 감싼다(글자는 그대로).
+    var QNUM = /^(\s*)(Q\d{1,2}[.)]?)(?=\s|$)/;
+    function lineStart(node) {
+      var p = node.previousSibling;
+      while (p && p.nodeType === 3 && !p.textContent.trim()) p = p.previousSibling;
+      return !p || p.nodeName === 'BR';
+    }
+    function markQ(container) {
+      var count = 0;
+      var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+      var nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function (n) {
+        var m = QNUM.exec(n.textContent);
+        if (!m) return;
+        var host = n.parentNode;
+        if (/^(B|STRONG)$/.test(host.nodeName) && host.textContent.trim() === m[2]) {
+          // <strong>Q1.</strong> 형태: 굵은 글자 자체가 번호다.
+          if (!lineStart(host)) return;
+          host.classList.add('nbp-qnum'); count++; return;
+        }
+        if (!lineStart(n)) return;
+        var rest = n.splitText(m[1].length + m[2].length);
+        var num = document.createElement('span');
+        num.className = 'nbp-qnum';
+        num.textContent = m[2];
+        n.textContent = m[1];
+        host.insertBefore(num, rest);
+        count++;
+      });
+      return count;
+    }
+    function qLines(el) {
+      return (el.innerText || el.textContent || '').split('\n').filter(function (s) { return /^\s*Q\d{1,2}[.)]?\s/.test(s); }).length;
+    }
+    body.querySelectorAll('ul, ol, div, p').forEach(function (el) {
+      if (el.closest('svg, table, .nbp-qlist') || /^(H\d)$/.test(el.tagName)) return;
+      if (/^(UL|OL)$/.test(el.tagName)) {
+        var items = el.querySelectorAll(':scope > li');
+        var qs = Array.prototype.filter.call(items, function (li) { return /^\s*Q\d{1,2}[.)]?\s/.test(li.textContent); });
+        if (qs.length < 2 || qs.length !== items.length) return;
+      } else {
+        // 줄바꿈 상자: 안에 다른 상자·목록이 없고 Q로 시작하는 줄이 2개 이상
+        if (el.querySelector('div, ul, ol, table, p') || qLines(el) < 2) return;
+      }
+      if (markQ(el) >= 2) el.classList.add('nbp-qlist');
+    });
+
     // 3) 표: 장식만 지우되 머리줄·행 이름 칸의 굵기는 클래스로 남기고, 날짜처럼 짧은 칸은 한 글자씩 꺾이지 않게 한다.
     body.querySelectorAll('table:not(.nbp-heading)').forEach(function (t) {
       var rows = t.querySelectorAll('tr');
@@ -3889,8 +3938,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       // 시간순 흐름 상자의 왼쪽 시각 칸: 고정 너비(flex)는 두고 배경만 공통 패널로 바꾼다.
       if (d.style.flex && d.style.backgroundColor) { strip(d, ['background', 'background-color']); d.classList.add('nbp-label'); return; }
       var framed = /solid/.test(d.style.border || d.style.borderTop || d.style.borderLeft || '') ;
-      if (framed && (d.style.backgroundColor || d.style.padding)) {
-        strip(d, ['background', 'background-color', 'border', 'border-top', 'border-bottom', 'border-left', 'border-right', 'padding', 'margin', 'border-radius']);
+      // 노란 포스트잇(배경색+그림자, 2026-12-02 "포스트잇 효과 없애줘")처럼 테두리 없이 배경·그림자로 만든 강조 상자도 같은 패널로 바꾼다.
+      var tinted = d.style.backgroundColor && !/^(transparent|rgba\(0, 0, 0, 0\)|rgb\(255, 255, 255\))$/.test(d.style.backgroundColor);
+      var lifted = !!d.style.boxShadow && d.style.boxShadow !== 'none';
+      if ((framed && (d.style.backgroundColor || d.style.padding)) || ((tinted || lifted) && d.style.padding)) {
+        strip(d, ['background', 'background-color', 'border', 'border-top', 'border-bottom', 'border-left', 'border-right', 'padding', 'margin', 'border-radius', 'box-shadow', 'transform', 'rotate']);
         d.classList.add('nbp-box');
       }
     });
@@ -3954,7 +4006,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-briefing-post-css]')) {
       var postCss = document.createElement('link');
       postCss.rel = 'stylesheet';
-      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261129-post-format';
+      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261202-q-format';
       postCss.setAttribute('data-briefing-post-css', '1');
       document.head.appendChild(postCss);
     }

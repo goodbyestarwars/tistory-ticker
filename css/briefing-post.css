@@ -79,6 +79,20 @@
 }
 .contents_style.nine-briefing-post table.nbp-heading-wrap { width: 100%; margin: 0; border: 0; background: none; }
 .contents_style.nine-briefing-post table.nbp-heading-wrap > tbody > tr > :is(td, th) { padding: 0; border: 0; background: none; }
+/* 질문 목록(2026-12-02): 글머리표 없는 옅은 패널, 줄마다 Q 번호를 강조색 굵게. 상자형(.nbp-box)과 목록형이 같은 모양이 된다. */
+.contents_style.nine-briefing-post .nbp-qlist {
+  margin: 18px 0 24px;
+  padding: var(--ui-card-padding, 18px) calc(var(--ui-card-padding, 18px) + 4px);
+  border: 1px solid var(--ui-border, #ECE8E1);
+  border-radius: var(--ui-radius-card, 14px);
+  background: var(--ui-glass-panel, #FAF8F3);
+  list-style: none;
+  line-height: 1.9;
+}
+.contents_style.nine-briefing-post :is(ul, ol).nbp-qlist > li { margin: 0; padding: 0; list-style: none; }
+.contents_style.nine-briefing-post :is(ul, ol).nbp-qlist > li::marker { content: none; }
+.contents_style.nine-briefing-post .nbp-qnum { display: inline-block; min-width: 2.4em; color: var(--accent-dark, #075759); font-weight: 700; }
+html.dark .contents_style.nine-briefing-post .nbp-qnum { color: var(--dk-text); }
 .contents_style.nine-briefing-post p.nbp-subhead { margin: 28px 0 10px; color: var(--accent-dark, #075759); font-size: 1.02em; line-height: 1.45; }
 .contents_style.nine-briefing-post p.nbp-subhead :is(b, strong) { color: inherit; }
 html.dark .contents_style.nine-briefing-post p.nbp-subhead { color: var(--dk-text); }
@@ -132,6 +146,8 @@ html.dark .contents_style.nine-briefing-post :is(.nbp-strong, tr.nbp-head > *, .
 html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { color: var(--dk-text); }
 @layer np.np {
   /* 사이트 공통 글꼴 규칙(!important)이 제목 띠를 본문 글꼴로 덮지 않게 명조 예외에 둔다. */
+  /* 제목 안의 span(글마다 박힌 글꼴)도 제목 글꼴을 따른다(1318 Q 제목이 본문 글꼴로 보이던 문제). */
+  html body .contents_style.nine-briefing-post :is(h2, h3) *,
   html body .contents_style.nine-briefing-post table.nbp-heading :is(td, th),
   html body .contents_style.nine-briefing-post p.nbp-subhead,
   html body .contents_style.nine-briefing-post p.nbp-subhead * { font-family: var(--font-serif) !important; font-weight: 700 !important; }
