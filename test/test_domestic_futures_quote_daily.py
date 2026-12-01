@@ -80,13 +80,16 @@ class QuoteDailyRowTests(unittest.TestCase):
 
 class DayFuturesCadenceTests(unittest.TestCase):
     def test_one_minute_in_session_thirty_outside(self):
-        # 2026-12-01 사용자 지시: 장중(거래일 08:45~16:10)만 1분, 그 밖은 기존 30분.
+        # 2026-12-01 사용자 지시: 장중(거래일 08:45~16:10)만 1분, 다음 장중까지는 받지 않는다(None).
         at = lambda *a: datetime(*a, tzinfo=domestic_futures.KST)
-        self.assertEqual(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 8, 44)), 1800)
+        self.assertIsNone(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 8, 44)))
         self.assertEqual(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 8, 45)), 60)
         self.assertEqual(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 16, 9)), 60)
-        self.assertEqual(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 16, 10)), 1800)
-        self.assertEqual(domestic_futures.day_futures_poll_interval(at(2026, 12, 5, 10, 0)), 1800)  # 토요일
+        self.assertIsNone(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 16, 10)))
+        self.assertIsNone(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 23, 0)))
+        self.assertIsNone(domestic_futures.day_futures_poll_interval(at(2026, 12, 5, 10, 0)))  # 토요일
+        self.assertTrue(domestic_futures.day_futures_in_session(at(2026, 12, 1, 15, 55)))
+        self.assertFalse(domestic_futures.day_futures_in_session(at(2026, 12, 1, 18, 0)))
 
 
 if __name__ == '__main__':

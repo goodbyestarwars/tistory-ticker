@@ -165,7 +165,7 @@ SOURCES = (
     # 2026-12-01: 예전 한 줄(MAX(updated_at) 전 심볼)은 밤에도 갱신되는 환율·코인 때문에 늘 최신으로 보여 판정이 없었다.
     # 화면에서 문제가 된 선물·지수를 심볼별 실제 수집 창으로 나눈다(서버 수신 시각 기준).
     dict(id='future_prices_day', name='코스피200 주간선물 시세', kind='장중 수집',
-         cadence='장중 1분·장외 30분 · 네이버(원본 약 20분 지연, 개장 첫 값 09:05쯤)', screens='홈 주간선물 카드·시장지표 선물 표',
+         cadence='장중(08:45~16:10)만 1분 · 장 밖 갱신 없음 · 네이버(원본 약 20분 지연, 개장 첫 값 09:05쯤)', screens='홈 주간선물 카드·시장지표 선물 표',
          expect=('age', 5 * 60, (9 * 60 + 5, 16 * 60 + 10)),
          sql="SELECT updated_at FROM future_prices WHERE symbol='KOSPI200_DAY'", args=(), value='time'),
     dict(id='future_prices_night', name='코스피200 야간선물 시세', kind='실시간',
