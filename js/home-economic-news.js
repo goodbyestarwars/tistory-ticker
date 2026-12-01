@@ -101,8 +101,12 @@
         var validRate = rawRate !== null && rawRate !== undefined && String(rawRate).trim() !== '' && isFinite(Number(rawRate));
         var entry = { rate: validRate ? Number(rawRate) : null, name: String(row.name || '').trim() };
         if (row.code) map[String(row.code).toUpperCase()] = entry;
-        if (entry.name) map['name:' + entry.name.toLowerCase()] = entry;
-      });
+        // 미국 시장판 code는 'US:NVDA', 뉴스 종목 사전 code는 'NVDA'라 티커로도 찾게 한다
+        // (2026-12-02 사용자 지적: 엔비디아·아마존·메타 칩에 등락률이 안 붙음).
+        var symbol = String(row.symbol || '').trim().toUpperCase()
+          || String(row.code || '').replace(/^US:/i, '').trim().toUpperCase();
+        if (symbol && !map[symbol]) map[symbol] = entry;
+        if (entry.name) map['name:' + entry.name.toLowerCase()] = entry;      });
     });
     return map;
   }
