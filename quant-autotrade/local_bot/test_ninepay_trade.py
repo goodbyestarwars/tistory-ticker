@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(__file__))
 from ninepay_trade import trade_signal_once
+import live_engine
 
 KST = timezone(timedelta(hours=9))
 NOW = datetime(2026, 10, 19, 9, 30, tzinfo=KST)
@@ -26,6 +27,9 @@ class FakePolicy:
     @staticmethod
     def load_exclusions(folder):
         return set()
+
+    manual_holdings = staticmethod(live_engine.manual_holdings)     # 2026-12-01: 실제 정책의 수동 보유 판정을 그대로 쓴다
+    ledgered_codes = staticmethod(live_engine.ledgered_codes)
 
 
 class FakeLedger:
@@ -178,6 +182,26 @@ class TradeTests(unittest.TestCase):
             self.client.call = lambda *args, n=name: {'return_code': 0, 'cur_prc': '10000', 'stk_nm': n}
             with self.subTest(name=name), patch.dict(os.environ, {'NINEPAY_LIVE_TRADING': '1'}):
                 self.assertIn(self.run_trade(), ('PRODUCT_EXCLUDED', 'PRODUCT_NAME_UNCONFIRMED'))
+        self.assertEqual(self.client.orders, [])
+
+    def test_manual_holding_does_not_block_9pay_buy_and_is_not_touched(self):
+        # 2026-12-01 사용자 승인: 장부에 한 번도 없던 수동 보유 종목은 제외로 두고 계속 진행한다.
+        self.ledger.db.execute("INSERT INTO positions VALUES('000100',3,'CLOSED','2026-10-10',0)")
+        self.ledger.db.execute("INSERT INTO intents(ts,code,side,qty,price) VALUES('2026-10-10T09:30:00+09:00','000100','BUY',3,50000)")
+        self.client.balance = lambda: [{'code': '035420', 'name': 'MANUAL', 'qty': 7, 'sellable': 7, 'avg': 200000.0, 'price': 200000.0}]
+        with patch.dict(os.environ, {'NINEPAY_LIVE_TRADING': '1'}):
+            result = self.run_trade()
+        self.assertNotEqual(result, 'FOREIGN_HOLDINGS')
+        self.assertEqual([o[0] for o in self.client.orders], ['005930'])
+        self.assertEqual([r[0] for r in self.ledger.reserved], ['005930'])      # 수동 종목은 주문·장부 기록 없음
+
+    def test_holding_with_order_history_but_no_position_still_blocks_9pay_buy(self):
+        self.ledger.db.execute("INSERT INTO positions VALUES('000100',3,'CLOSED','2026-10-10',0)")
+        self.ledger.db.execute("INSERT INTO intents(ts,code,side,qty,price) VALUES('2026-10-10T09:30:00+09:00','000100','BUY',3,50000)")
+        self.ledger.db.execute("INSERT INTO intents(ts,code,side,qty,price) VALUES('2026-10-10T09:31:00+09:00','035420','BUY',7,200000)")
+        self.client.balance = lambda: [{'code': '035420', 'name': 'X', 'qty': 7, 'sellable': 7, 'avg': 200000.0, 'price': 200000.0}]
+        with patch.dict(os.environ, {'NINEPAY_LIVE_TRADING': '1'}):
+            self.assertEqual(self.run_trade(), 'FOREIGN_HOLDINGS')
         self.assertEqual(self.client.orders, [])
 
 

@@ -173,6 +173,74 @@ class ExcludedBuyTests(Base):
         self.assertEqual([x[0] for x in b.buys], ['032640'])
 
 
+class ManualHoldingTests(Base):
+    """2026-12-01 사용자 승인: 장부에 한 번도 없던 수동 보유 종목은 제외로 간주하고 나머지 자금으로 계속 자동매매한다."""
+    MANUAL = '005930'
+
+    def setUp(self):
+        super().setUp()
+        with self.ledger.connect() as db:
+            db.execute("DELETE FROM positions")
+            db.execute("DELETE FROM intents")
+            db.execute("INSERT INTO positions(code,qty,state,buy_day,floor_reached) VALUES('000100',3,'CLOSED','2026-10-10',0)")   # 과거 종료 거래(첫 매수 전 상태가 아님)
+            db.execute("INSERT INTO intents(ts,code,side,qty,price,state,order_no) VALUES('2026-10-10T09:30:00+09:00','000100','BUY',3,50000,'ACK','B0')")
+        self.write_exclusions([])                                                      # 제외 목록에 없어도 수동 보유는 멈추지 않는다
+        self.bars = ExcludedBuyTests.bars(self)
+
+    def candidate(self, code):
+        return ExcludedBuyTests.candidate(self, code)
+
+    def test_manual_holding_does_not_stop_and_other_candidate_is_bought(self):
+        b = FakeBroker([holding(self.MANUAL, 10, 70000, 70000)], {self.MANUAL: 70000, '000660': 14750})
+        result = self.cycle(b, [self.candidate('000660')], lambda c: self.bars)
+        self.assertEqual(result, 'BUY_SENT')
+        self.assertEqual([x[0] for x in b.buys], ['000660'])
+        self.assertEqual(b.sells, [])
+
+    def test_manual_holding_is_never_sold_even_on_big_loss(self):
+        b = FakeBroker([holding(self.MANUAL, 10, 70000, 50000)], {self.MANUAL: 50000})  # -28% 이어도 자동 매도 없음
+        for _ in range(3):
+            self.cycle(b)
+        self.assertEqual(b.sells, [])
+
+    def test_manual_holding_takes_no_slot_and_is_never_bought_as_candidate(self):
+        b = FakeBroker([holding(self.MANUAL, 10, 70000, 70000)], {self.MANUAL: 70000})
+        self.cycle(b, [self.candidate(self.MANUAL)], lambda c: self.bars)
+        self.assertEqual(b.buys, [])
+
+    def test_manual_holding_does_not_change_ledger(self):
+        b = FakeBroker([holding(self.MANUAL, 10, 70000, 70000)], {self.MANUAL: 70000})
+        self.cycle(b)
+        with self.ledger.connect() as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM positions').fetchone()[0], 1)    # 기본 과거 거래 1건뿐, 수동 종목 기록 없음
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM intents').fetchone()[0], 1)
+
+    def test_cash_at_or_below_reserve_stops_new_entries(self):
+        b = FakeBroker([holding(self.MANUAL, 10, 70000, 70000)], {self.MANUAL: 70000, '000660': 14750}, cash=le.RESERVE)
+        self.assertEqual(self.cycle(b, [self.candidate('000660')], lambda c: self.bars), 'NO_ENTRY')
+        self.assertEqual(b.buys, [])
+
+    def test_no_candidates_means_no_buy(self):
+        b = FakeBroker([holding(self.MANUAL, 10, 70000, 70000)], {self.MANUAL: 70000})
+        self.cycle(b, [], lambda c: self.bars)
+        self.assertEqual(b.buys, [])
+
+    def test_holding_with_order_history_but_no_position_still_stops(self):
+        with self.ledger.connect() as db:                                              # 엔진 주문 기록은 있는데 positions 가 없는 종목 = 누락 흔적
+            db.execute("INSERT INTO intents(ts,code,side,qty,price,state,order_no) VALUES('2026-10-14T09:48:48+09:00',?,'BUY',5,70000,'ACK','B9')", (self.MANUAL,))
+        b = FakeBroker([holding(self.MANUAL, 5, 70000, 70000)], {self.MANUAL: 70000, '000660': 14750})
+        self.assertEqual(self.cycle(b, [self.candidate('000660')], lambda c: self.bars), 'FOREIGN_HOLDINGS')
+        self.assertEqual(b.buys, [])
+
+    def test_engine_position_still_gets_stop_loss_next_to_manual_holding(self):
+        with self.ledger.connect() as db:
+            db.execute("INSERT INTO positions(code,qty,state,buy_day,floor_reached) VALUES('000660',5,'OPEN','2026-10-14',0)")
+            db.execute("INSERT INTO intents(ts,code,side,qty,price,state,order_no) VALUES('2026-10-14T09:48:48+09:00','000660','BUY',5,100000,'ACK','B8')")
+        b = FakeBroker([holding(self.MANUAL, 10, 70000, 70000), holding('000660', 5, 100000, 90000)], {self.MANUAL: 70000, '000660': 90000})
+        self.assertEqual(self.cycle(b), 'STOP_EMERGENCY')
+        self.assertEqual(b.sells, [('000660', 5)])
+
+
 class FailClosedTests(Base):
     def stop_loss_broker(self):
         with self.ledger.connect() as db:

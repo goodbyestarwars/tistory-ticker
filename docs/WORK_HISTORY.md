@@ -1,3 +1,9 @@
+## 2026-12-01 자동매매 Runner 09:00 종료 원인(FOREIGN_HOLDINGS) 수정: 수동 보유 종목 자동 제외
+- 사용자 신고(텔레그램 "runner 응답 없음 · 4.0시간 경과", "매번 이래") 후 "수동으로 산 건 예외로 두고 나머지 금액으로 자동매매" 지시, "바로 해 ... 내 계좌야" 승인.
+- 원인: Google VM에서 `autotrader-live`가 08:55 시작 → 09:00:07 정상 종료(`status=0`), `live_status.json`={state: FOREIGN_HOLDINGS, checked_at 09:00:00}. 수동 매수 종목이 장부 밖 보유로 판정돼 매 거래일 하루 종일 자동매매가 멈췄다. 모니터는 갱신 멈춘 상태 파일의 막힘 상태를 무시해 "응답 없음"만 알렸다. 이 경우 `engine_excluded.json` 등록으로는 해결되지 않음(검사가 제외 목록을 보지 않음, 재현 확인).
+- 변경: `quant-autotrade/local_bot/live_engine.py`(`manual_holdings`·`ledgered_codes`, `trade_once`), `ninepay_trade.py`(같은 공통 함수), 테스트 `test_live_exclusion.py`·`test_ninepay_trade.py`, `quant-autotrade/docs/TRADING_RULES.md`·`CHANGELOG.md`. 장부·주문 기록 없는 계좌 보유 종목만 제외로 간주, 주문 기록이 있는데 positions가 없으면 기존대로 정지.
+- 검증: 신규 테스트 통과, 변경 전 master 247건 OK 기준과 비교. 미완료: 운영 VM 반영(마스터 병합 → `autotrader-deploy.timer` pull)·다음 거래일 09:00 이후 `live_status.json` 확인, 텔레그램 "응답 없음" 문구가 종료 원인을 알리도록 하는 개선(별도).
+
 ## 2026-12-01 야간선물 거래시간·월물 교체, 관리자 시스템 상태 판정 수정
 - 사용자 요청: "야간선물도 확인해줘", "관리자 > 시스템 상태가 맞지 않은거 아닌가", "전체 알고리즘부터 체크해".
 - 원인(시스템 상태): ① 공개 `/health/schedules` 실응답(12/01 04:17)에서 예약 작업 11개 중 10개가 `lastResult=success`인데 시작·종료·다음 실행이 모두 비어 '미확인'이었다. `schedule_health._kst_stamp`가 `systemctl show` 시각 중 'UTC'로 끝나는 것만 읽었고, VM은 'KST'로 찍는다. ② 장중 수집 원천을 모두 07:50~20:10(`kr_market_active`) 하나로 판정해, 15:45에 끝나는 선물 수급·15:30에 끝나는 체결강도 관측이 마감 뒤 20:10까지 '지연/멈춤'으로 보였다. ③ '선물·지수 최신값'은 전 심볼 `MAX(updated_at)`(밤에도 바뀌는 환율·코인 포함)이라 늘 최신으로 보여 판정이 없었다.
