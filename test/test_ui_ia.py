@@ -3745,11 +3745,13 @@ console.log(JSON.stringify(cases.map(function (iso) {
         menu = self.read("js/skin-menu.js")
         main = self.read("js/skin-main.js")
 
-        # 메뉴는 시장 하위, 마켓브리핑 바로 뒤. 실제 페이지 주소는 /pages/(복수형)다.
+        # 메뉴는 시장 하위. 실제 페이지 주소는 /pages/(복수형)다.
+        # 2026-12-02 사용자 지시 순서: 증시온도 / 주요 뉴스 / 마켓브리핑 / 마켓 대동여지도 / 시장지표.
         self.assertIn("{ href: '/pages/main-news', label: '주요 뉴스' },", menu)
         market_group = menu[menu.index("label: '시장'"):menu.index("label: '종목'")]
-        self.assertLess(market_group.index("마켓브리핑"), market_group.index("주요 뉴스"))
-        self.assertLess(market_group.index("주요 뉴스"), market_group.index("증시온도"))
+        order = [market_group.index("label: '%s'" % label)
+                 for label in ('증시온도', '주요 뉴스', '마켓브리핑', '마켓 대동여지도', '시장지표')]
+        self.assertEqual(order, sorted(order))
 
         # 새 백엔드 경로를 만들지 않고 기존 엔드포인트를 그대로 쓴다.
         self.assertIn("goodbyestar.cloud/domestic-news?kind=news", source)
