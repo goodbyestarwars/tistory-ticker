@@ -45,6 +45,31 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <section class="learn-sec">
   <h2 id="sec-1">회복은 하락보다 가파르다</h2>
   <p>반 토막이 나면 "50%만 오르면 본전"이 아니다. <b>100%가 올라야</b> 제자리다. 내려갈 때는 남은 돈에서 빠지고, 올라올 때는 줄어든 돈에서 불어나기 때문이다.</p>
+  <p>가상 계좌에 10만 원이 있다. 같은 10%가 내려갈 때와 올라갈 때 적용되는 원금이 어떻게 달라지는지 보자.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">단계</th><th scope="col">계산</th><th scope="col">계좌 금액</th></tr></thead>
+    <tbody>
+      <tr><td>처음</td><td>그대로</td><td>10만 원</td></tr>
+      <tr><td>10% 하락</td><td>10만 원 × 0.90</td><td>9만 원</td></tr>
+      <tr><td>그 뒤 10% 상승</td><td>9만 원 × 1.10</td><td>9만 9천 원</td></tr>
+    </tbody>
+  </table>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 390 111" role="img" aria-label="가상 예시, 처음 10만원, 하락 뒤 9만원, 이후 상승 9.9만원">
+      <text class="fig-sub" x="0" y="14">단위 만원 · 가상 예시</text>
+      <line class="fig-ink-line" x1="105" y1="20" x2="105" y2="108" />
+      <text class="fig-ink" x="0" y="40">처음</text>
+      <rect class="fig-bar" x="105" y="27" width="200" height="17" />
+      <text class="fig-ink" x="315" y="40">10</text>
+      <text class="fig-ink" x="0" y="69">하락 뒤</text>
+      <rect class="fig-bar" x="105" y="56" width="180" height="17" />
+      <text class="fig-ink" x="315" y="69">9</text>
+      <text class="fig-ink" x="0" y="98">이후 상승</text>
+      <rect class="fig-bar" x="105" y="85" width="198" height="17" />
+      <text class="fig-ink" x="315" y="98">9.9</text>
+    </svg>
+    <figcaption>오를 때의 출발점이 9만 원으로 줄어들어 10%가 올라도 처음 금액에 못 미친다.</figcaption>
+  </figure>
 
   <figure class="learn-fig">
     <svg viewBox="0 0 420 200" role="img" aria-label="하락률이 커질수록 원금 회복에 필요한 상승률이 급격히 커지는 그림">
