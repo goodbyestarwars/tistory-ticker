@@ -275,52 +275,14 @@
     return span;
   }
 
-  // 네이버 금융 차트 이미지 (PNG, API 키 불필요). sidcode는 캐시 버스터 - 장중에 옛 차트가
-  // 브라우저 캐시로 박제되지 않게 툴팁을 열 때마다 새로 받는다.
-  // area/day = 당일 시세 흐름, candle/{day|week|month} = 일봉/주봉/월봉 캔들차트.
-  var NAVER_CHART_URL = 'https://ssl.pstatic.net/imgfinance/chart/item/';
-
-  function chartImgSrc(path, code) {
-    return NAVER_CHART_URL + path + '/' + encodeURIComponent(code) + '.png?sidcode=' + Date.now();
-  }
-
   function buildTooltip(data) {
     var box = document.createElement('div');
     box.className = 'ticker-tooltip';
     box.innerHTML =
       '<div class="ticker-tooltip-title">' + stockIconHtml(data.code, 'ticker-tooltip-icon') + escapeHTML(data.name) + ' (' + escapeHTML(data.code) + ')</div>' +
-      // 2026-12-02 사용자 지시: 글 속 종목 창에 현재가·등락률·거래량·기준시각을 보이지 않는다(글은 나중에 읽어도 같아야 함). 종목 이름·차트·종목 페이지 링크만.
-      '<div class="ticker-tooltip-chart">' +
-        '<div class="ticker-chart-tabs">' +
-          '<button type="button" class="ticker-chart-tab active" data-period="area/day">당일</button>' +
-          '<button type="button" class="ticker-chart-tab" data-period="candle/day">일봉</button>' +
-          '<button type="button" class="ticker-chart-tab" data-period="candle/week">주봉</button>' +
-          '<button type="button" class="ticker-chart-tab" data-period="candle/month">월봉</button>' +
-        '</div>' +
-        // loading="lazy" 금지: 툴팁은 열 때만 생성되는데, 높이 0인 미로드 이미지를 브라우저가
-        // 뷰포트 밖으로 판단해 로드를 아예 안 하는 경우가 있음(로컬 실측)
-        '<img class="ticker-chart-img" alt="' + escapeHTML(data.name) + ' 차트" ' +
-          'src="' + chartImgSrc('area/day', data.code) + '" />' +
-      '</div>' +
+      // 2026-12-02 사용자 지시: 글 속 종목 창은 읽는 날에 따라 바뀌는 시세 숫자·차트를 보이지 않는다(글은 나중에 읽어도 같아야 함). 종목 이름·코드와 종목 페이지 링크만.
       '<a class="ticker-tooltip-link" href="' + NAVER_ITEM_URL + encodeURIComponent(data.code) + '" ' +
         'target="_blank" rel="noopener noreferrer">종목 페이지에서 보기 ↗</a>';
-
-    // 일/주/월 탭 전환 (탭 클릭은 툴팁 내부라 document의 바깥클릭 닫기에 안 걸림)
-    var img = box.querySelector('.ticker-chart-img');
-    var tabs = box.querySelectorAll('.ticker-chart-tab');
-    Array.prototype.forEach.call(tabs, function (tab) {
-      tab.addEventListener('click', function () {
-        Array.prototype.forEach.call(tabs, function (t) { t.classList.remove('active'); });
-        tab.classList.add('active');
-        img.src = chartImgSrc(tab.getAttribute('data-period'), data.code);
-      });
-    });
-
-    // 차트 이미지를 못 받으면(네이버 쪽 오류 등) 차트 영역만 조용히 숨김
-    img.addEventListener('error', function () {
-      var chartBox = box.querySelector('.ticker-tooltip-chart');
-      if (chartBox) chartBox.style.display = 'none';
-    });
 
     return box;
   }
