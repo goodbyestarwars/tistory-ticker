@@ -38,8 +38,8 @@ assert(fn.includes("if (bj.tagName === 'HR' || !(linked || subLabel) || DISCLAIM
 assert(fn.includes('SCRIPT|STYLE|LINK|NOSCRIPT|META|TITLE|BASE'));
 // CSS: 낱말 단위 줄바꿈, 제목 띠·출처 제목 글꼴 예외
 assert(css.includes('word-break: keep-all') && css.includes('@layer np.np'));
-assert(js.includes('css/briefing-post.css?v=20261202-read-width'));
-assert(css.includes('.post-single:has(.contents_style.nine-briefing-post) { max-width: 1000px'));
+assert(js.includes('css/briefing-post.css?v=20261202-read-center'));
+assert(css.includes('.post-single:has(.contents_style.nine-briefing-post) { max-width: 1000px; margin-left: auto; margin-right: auto'));
 // 질문 목록: Q로 시작하는 줄 2개 이상만, 번호만 감싸고 글자는 그대로
 assert(fn.includes("el.classList.add('nbp-qlist')") && fn.includes("num.className = 'nbp-qnum'") && fn.includes('qs.length !== items.length'));
 assert(fn.includes('var lifted = ') && fn.includes("'box-shadow', 'transform', 'rotate'"));
