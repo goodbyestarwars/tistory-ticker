@@ -982,7 +982,7 @@ def _kis_us_row(row):
             'bstp_kor_isnm', 'industry_name',
         ) or '미분류',
         'currency': 'USD',
-        'exchange': _kis_value(row, 'excd', 'exchange') or '',
+        'exchange': _kis_value(row, 'excd', 'exchange', '_query_excd') or '',
         'volume': volume,
         'trading_value': amount if amount is not None else price * volume,
     }
@@ -1000,7 +1000,12 @@ def _fetch_us_kis_metric(token, appkey, appsecret, fetcher, limit, **kwargs):
         }
         for exchange, future in futures.items():
             try:
-                rows.extend(future.result())
+                for raw in future.result():
+                    row = dict(raw)
+                    # 순위 응답에 거래소 코드가 없을 때도 시총 보강(현재가상세)에
+                    # 쓸 수 있게, 실제로 조회한 거래소를 따로 기록한다.
+                    row.setdefault('_query_excd', exchange)
+                    rows.append(row)
             except Exception as exc:
                 logger.info('KIS 미국 순위 %s 조회 실패: %s', exchange, exc)
     return rows
@@ -1122,6 +1127,79 @@ def merge_us_kis_metadata(metric_rows):
                 missing_name = key in ('name', 'name_en', 'display_name') and str(current or '').strip().upper() in (symbol, 'US:' + symbol)
                 if (current in (None, '', '미분류') or missing_name) and metadata.get(key) not in (None, '', '미분류'):
                     row[key] = metadata[key]
+
+
+# 시총순위 상위 목록 밖 종목·ETF(예: MRVL, CBRS, SOXX, SGOV)는 merge로 시총을 못 받아
+# 거래대금 탭 등에서 '-'로 남았다(2026-12-02 사용자 지적). 빈 종목만 KIS 현재가상세
+# (HHDFS76200200)로 상장주수를 받아 채운다. 2026-12-02 실측: tomv는 원 USD이고
+# shar×last와 일치(SOXX 255,700,000×144.05=36,833,585,000). 같은 응답에서 단위를
+# 검증한 상장주수만 6시간 캐시하고, 시총은 순위 행의 현재가×상장주수로 계산한다.
+_US_SHARES_TTL_SEC = 6 * 3600
+_US_SHARES_FAIL_TTL_SEC = 10 * 60
+_us_shares_cache = {}
+_US_CAP_ENRICH_MAX = 60
+
+
+def _us_listed_shares(token, appkey, appsecret, symbol, exchanges):
+    cached = _us_shares_cache.get(symbol)
+    now = time.time()
+    if cached:
+        ttl = _US_SHARES_TTL_SEC if cached[1] else _US_SHARES_FAIL_TTL_SEC
+        if now - cached[0] < ttl:
+            return cached[1]
+    shares = None
+    for excd in exchanges:
+        try:
+            raw = kis_client.fetch_overseas_price(token, appkey, appsecret, excd, symbol)
+        except Exception as exc:
+            logger.info('US price-detail failed for %s/%s: %s', symbol, excd, exc)
+            continue
+        if isinstance(raw, list):
+            raw = raw[0] if raw else {}
+        cap = _number(raw.get('tomv'))
+        count = _number(raw.get('shar'))
+        last = _number(raw.get('last'))
+        if cap and count and last and cap > 0 and count > 0 and last > 0 \
+                and 0.98 <= cap / (count * abs(last)) <= 1.02:
+            shares = count
+            break
+    _us_shares_cache[symbol] = (now, shares)
+    return shares
+
+
+def enrich_us_kis_market_caps(token, appkey, appsecret, metric_rows):
+    """시총이 빈 미국 행을 KIS 현재가상세 상장주수로 채운다(백만 USD)."""
+    targets = {}
+    for rows in metric_rows.values():
+        for row in rows or []:
+            symbol = str(row.get('symbol') or '').strip().upper()
+            if symbol and row.get('market_cap') in (None, 0) and (row.get('price') or 0) > 0:
+                targets.setdefault(symbol, []).append(row)
+    if not targets:
+        return
+    symbols = list(targets)[:_US_CAP_ENRICH_MAX]
+
+    def exchanges_for(symbol):
+        first = str(targets[symbol][0].get('exchange') or '').strip().upper()
+        order = [first] if first in ('NAS', 'NYS', 'AMS') else []
+        return order + [e for e in ('NAS', 'NYS', 'AMS') if e not in order]
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = {
+            pool.submit(_us_listed_shares, token, appkey, appsecret, symbol, exchanges_for(symbol)): symbol
+            for symbol in symbols
+        }
+        for future in as_completed(futures):
+            symbol = futures[future]
+            try:
+                shares = future.result()
+            except Exception as exc:
+                logger.info('US market cap enrichment failed for %s: %s', symbol, exc)
+                continue
+            if not shares:
+                continue
+            for row in targets[symbol]:
+                row['market_cap'] = shares * row['price'] / 1000000
 
 
 
@@ -1452,6 +1530,13 @@ def fetch_us_kis(appkey, appsecret, limit=20, finnhub_api_key=''):
     if not metric_rows.get('tradeAmount'):
         raise RuntimeError('KIS 미국 거래대금 순위 응답이 비어 있습니다.')
     merge_us_kis_metadata(metric_rows)
+    try:
+        enrich_us_kis_market_caps(
+            kis_token, appkey, appsecret,
+            {metric: rows[:limit] for metric, rows in metric_rows.items()},
+        )
+    except Exception as exc:
+        logger.warning('KIS 미국 시총 보강 실패: %s', exc)
     ordered = metric_rows['tradeAmount']
     _enrich_us_kis_industries(ordered, finnhub_api_key)
     sections = {
