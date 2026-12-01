@@ -1,5 +1,12 @@
 # 자동매매 정책·승인·검증 변경 이력
 
+## 2026-12-01 수동 보유 종목 자동 제외 (GitHub PR 대기, 운영 미반영)
+
+사용자 명령: "수동으로 주문한 걸 예외처리로 두고 나머지 금액으로 자동 매매, 예수금이 모자르면 중단", 이후 "바로 해! 내 계좌야".
+원인: 11/30·12/01 08:55 Runner가 09:00에 `FOREIGN_HOLDINGS`로 종료(`live_status.json` state·`checked_at` 09:00:00, 서비스 `status=0`) — 사용자가 직접 산 종목이 장부 밖 보유로 판정돼 하루 전체 자동매매가 멈췄고, 텔레그램은 "runner 응답 없음"만 반복했다. 기존 `FOREIGN_HOLDINGS` 검사는 `engine_excluded.json`을 보지 않아 장부에 없는 종목은 제외 목록에 넣어도 멈췄다(재현 테스트로 확인; 앞서 한 "제외 목록에 등록" 안내는 이 경우 효과가 없었음).
+변경: `live_engine.manual_holdings/ledgered_codes` 추가, `trade_once`·`ninepay_trade.trade_signal_once`가 수동 보유를 제외로 간주하고 계속 진행. 장부 주문 기록이 있는데 positions가 없는 종목은 기존대로 멈춘다. 승인 파일·.env·`engine_excluded.json`·손절/익절/예산/슬롯 값은 변경하지 않음.
+검증: `test_live_exclusion`(수동 보유 8건 추가), `test_ninepay_trade`(2건 추가, FakePolicy가 실제 함수 위임) 통과. 전체 스위트는 변경 전 247건 OK 기준과 비교. 운영 Google VM 반영·다음 거래일 09:00 이후 `live_status.json` 확인은 **미완료**.
+
 ## 2026-11-04 후속 (GitHub 반영, 운영 실측 분리)
 
 사용자 명령: 14:00 자동 종료, 웹 중지는 Runner·봇 주문 모두 수동 시작 전까지 차단, 공통 중복 주문 방어, 웹 문구 정정, 스윙/중장기 우선순위·단타 14:00 안전 경계 일치.

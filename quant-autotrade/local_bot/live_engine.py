@@ -42,6 +42,18 @@ SCANNER_PRIORITY = {
 }
 
 
+def manual_holdings(held, positions, ledgered, excluded):
+    """사용자가 직접 산 종목(2026-12-01 사용자 승인): 계좌에 있고 장부(positions)에도 주문 기록(intents)에도 한 번도 없던 종목.
+    이 종목은 그날 제외 종목으로 간주한다 - 자동 매수·매도를 하지 않고 슬롯도 차지하지 않으며 장부·잔고는 건드리지 않는다.
+    장부에 주문 기록은 있는데 positions 에 없는 종목은 엔진 주문의 누락 흔적일 수 있어 여기에 넣지 않는다(호출부가 FOREIGN_HOLDINGS 로 멈춘다)."""
+    return {c for c in held if c not in positions and c not in ledgered and c not in excluded}
+
+
+def ledgered_codes(db):
+    """장부 intents 에 한 번이라도 기록된 종목코드."""
+    return {r[0] for r in db.execute('SELECT DISTINCT code FROM intents')}
+
+
 def candidate_priority(scanner):
     """Unknown scanners are unclassified, never silently promoted to a live entry."""
     return SCANNER_PRIORITY.get(str(scanner or ''), (0, 'UNCLASSIFIED'))
@@ -309,6 +321,7 @@ def trade_once(client, ledger, candidate_rows, get_daily, folder, now=None, *,
     held = {h['code']: h for h in holdings}
     with ledger.connect() as db:
         positions = {r['code']: dict(r) for r in db.execute('SELECT * FROM positions')}
+        ledgered = ledgered_codes(db)
         sent_today = {r['code'] for r in db.execute(
             "SELECT code FROM intents WHERE side='BUY' AND substr(ts,1,10)=?", (now.strftime('%Y-%m-%d'),))}
         had_buy = db.execute("SELECT 1 FROM intents WHERE side='BUY' LIMIT 1").fetchone() is not None
@@ -361,7 +374,8 @@ def trade_once(client, ledger, candidate_rows, get_daily, folder, now=None, *,
             return reason
     if any(code in held for code in sell_sent):
         return 'SELL_FILL_UNCONFIRMED'
-    if any(code not in positions for code in held):
+    excluded = excluded | manual_holdings(held, positions, ledgered, excluded)     # 2026-12-01: 수동 보유 종목은 제외로 두고 계속 진행
+    if any(code not in positions and code not in excluded for code in held):
         return 'FOREIGN_HOLDINGS'
     if not allow_entries:
         return 'EXITS_CHECKED'
@@ -375,7 +389,7 @@ def trade_once(client, ledger, candidate_rows, get_daily, folder, now=None, *,
         why = 'SLOTS_FULL' if slots_full(slots_used) else 'NO_CASH' if cash <= RESERVE else 'BUDGET_COMMITTED'
         ledger.skip(today, '*', why, 'slots=%d/%s cash=%d committed=%d' % (slots_used, MAX_STOCKS, cash, committed))
         return 'NO_ENTRY'
-    # Existing holdings consume slots and capital even if manually acquired.
+    # Engine-managed holdings consume slots and capital. Manually bought holdings (manual_holdings) are excluded for the day.
     rejected = []
     ranked = rank_candidates(candidate_rows, get_daily, today, rejected, with_origin=True)
     for code_, reason_, detail_ in rejected:

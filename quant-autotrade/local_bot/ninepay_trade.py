@@ -83,6 +83,7 @@ def trade_signal_once(client, ledger, signal, folder, now=None, policy=None, clo
     held = {h['code']: h for h in holdings}
     with ledger.connect() as db:
         positions = {r['code']: dict(r) for r in db.execute('SELECT * FROM positions')}
+        ledgered = policy.ledgered_codes(db)
         had_buy = db.execute("SELECT 1 FROM intents WHERE side='BUY' LIMIT 1").fetchone() is not None
         sent_today = {r['code'] for r in db.execute(
             "SELECT code FROM intents WHERE side='BUY' AND substr(ts,1,10)=?", (now.strftime('%Y-%m-%d'),))}
@@ -98,7 +99,8 @@ def trade_signal_once(client, ledger, signal, folder, now=None, policy=None, clo
         return 'BUY_FILL_UNCONFIRMED'
     if any(c in held for c in sell_sent):
         return 'SELL_FILL_UNCONFIRMED'
-    if any(c not in positions for c in held):
+    excluded = excluded | policy.manual_holdings(held, positions, ledgered, excluded)     # 2026-12-01: 수동 보유 종목은 제외로 두고 계속 진행
+    if any(c not in positions and c not in excluded for c in held):
         return 'FOREIGN_HOLDINGS'
     if code in held or code in sent_today or (code in positions and positions[code]['state'] != 'CLOSED'):
         return 'ALREADY_HELD_OR_SENT'
