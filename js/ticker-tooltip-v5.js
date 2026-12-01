@@ -289,15 +289,7 @@
     box.className = 'ticker-tooltip';
     box.innerHTML =
       '<div class="ticker-tooltip-title">' + stockIconHtml(data.code, 'ticker-tooltip-icon') + escapeHTML(data.name) + ' (' + escapeHTML(data.code) + ')</div>' +
-      '<div class="ticker-tooltip-row"><span class="ticker-tooltip-label">현재가</span>' +
-        '<span class="ticker-tooltip-value">' + formatNumber(data.price) + '원</span></div>' +
-      '<div class="ticker-tooltip-row"><span class="ticker-tooltip-label">등락률</span>' +
-        '<span class="ticker-tooltip-value ' + directionClass(data.change) + '">' +
-          arrowSymbol(data.change) + Math.abs(data.changeRate).toFixed(2) + '%</span></div>' +
-      '<div class="ticker-tooltip-row"><span class="ticker-tooltip-label">거래량</span>' +
-        '<span class="ticker-tooltip-value">' + formatNumber(data.volume) + '주</span></div>' +
-      '<div class="ticker-tooltip-row"><span class="ticker-tooltip-label">기준시각</span>' +
-        '<span class="ticker-tooltip-value">' + escapeHTML(sessionPrefix(data) + data.time) + '</span></div>' +
+      // 2026-12-02 사용자 지시: 글 속 종목 창에 현재가·등락률·거래량·기준시각을 보이지 않는다(글은 나중에 읽어도 같아야 함). 종목 이름·차트·종목 페이지 링크만.
       '<div class="ticker-tooltip-chart">' +
         '<div class="ticker-chart-tabs">' +
           '<button type="button" class="ticker-chart-tab active" data-period="area/day">당일</button>' +
