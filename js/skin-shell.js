@@ -950,10 +950,10 @@
   }
 
   /* 홈 자동 전환 시각(KST). 2026-11-23 사용자 지정:
-     월요일 휴장→국내 화면은 06:00, 화~금 US→국내 화면은 기존 08:00,
+     월요일 휴장→국내 화면은 06:00, 화~금 US→국내 화면은 07:00(2026-12-02 사용자 지정, 이전 08:00),
      국내→미국 화면은 21:00. 화면 선택 시각은 거래소 개장 시각과 다르다. */
   var HOME_US_SWITCH_KST_MINUTES = M(21);
-  var HOME_DOMESTIC_START_KST_MINUTES = M(8);
+  var HOME_DOMESTIC_START_KST_MINUTES = M(7);
   var HOME_MONDAY_START_KST_MINUTES = M(6);
 
   /* 홈이 어느 시장 화면을 보여줄지. 이 함수가 유일한 기준이다(VM main.py
