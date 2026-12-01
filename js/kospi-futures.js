@@ -1047,7 +1047,7 @@
       var closed = day.source_status === 'CLOSE';
       parts.push('주간선물: ' + (src ? (closed ? '네이버 장 마감 시세 · 마지막 체결 ' + src
           : '네이버 시세 ' + src + ' 기준' + (lag != null && lag > 1 ? '(수신 때 약 ' + lag + '분 늦은 시세)' : '')) : '공급자 시각 미제공')
-        + (saved ? ' · 서버 저장 ' + saved + ' · 장중 1분 간격' : ''));
+        + (saved ? ' · 서버 저장 ' + saved : ''));
     }
     if (night) {
       var nightAt = kstStamp(night.updated_at);

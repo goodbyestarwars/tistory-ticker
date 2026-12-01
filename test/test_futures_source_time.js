@@ -71,7 +71,7 @@ Date.now = () => Date.parse('2026-11-30T06:51:00Z'); // 같은 날 15:51 KST 화
 render(Object.assign({ change: 51.05, change_rate: 6.74, high: 809.25, low: 768.45 }, fut), false);
 assert.equal(freshSeen.pop(), fut.source_at, '신선도는 공급자 시각 기준');
 assert.equal(shown.status, '시세 지연');
-assert.ok(shown.time.startsWith('시세 기준 11.30 15:30 KST (네이버 지연 시세) · 서버 저장 11.30 15:50 KST · 장중 1분 간격 저장'), shown.time);
+assert.ok(shown.time.startsWith('시세 기준 11.30 15:30 KST (네이버 지연 시세) · 서버 저장 11.30 15:50 KST · 위 고저가는 당일 전체'), shown.time);
 render(Object.assign({ change: 51.05, change_rate: 6.74, high: 809.25, low: 768.45 }, closed), false);
 assert.ok(shown.time.startsWith('장 마감 시세 · 마지막 체결 11.30 15:34 KST'), shown.time);
 render({ price: 808.2, change: 51.05, change_rate: 6.74, updated_at: '2026-11-30T06:50:56Z' }, false);

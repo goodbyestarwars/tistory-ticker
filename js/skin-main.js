@@ -2430,7 +2430,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       homeFill(card, 'data-home-day-field', 'time',
         (waitingToday ? '전일 종가 · 마지막 체결 ' + sourceStamp + ' · 오늘 첫 시세 대기(네이버 약 20분 지연, 개장 첫 값 09:05쯤)' + (stamp ? ' · 서버 확인 ' + stamp : '')
           : sourceStamp ? (item.source_status === 'CLOSE' ? '장 마감 시세 · 마지막 체결 ' : '시세 기준 ') + sourceStamp + ' (네이버 지연 시세)' + (stamp ? ' · 서버 저장 ' + stamp : '')
-          : (stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음')) + ' · 장중 1분 간격 저장' + (waitingToday ? '' : ' · 위 고저가는 당일 전체'), 'home-neutral');
+          : (stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음')) + (waitingToday ? '' : ' · 위 고저가는 당일 전체'), 'home-neutral');
       renderHomeSessionChart(card.querySelector('[data-home-day-chart]'), 'KOSPI200_DAY', price != null && change != null ? price - change : null);
       renderHomeFuturesHistory();
     }
