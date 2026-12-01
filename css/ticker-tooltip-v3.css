@@ -37,6 +37,13 @@
   background: rgba(107, 114, 128, 0.08);
 }
 
+/* 2026-12-02: 글 속 종목 칩은 이름만, 등락 색 없이 중립색(읽는 날에 따라 바뀌지 않게). */
+.ticker-badge.ticker-name {
+  color: var(--text-strong, #1f2937);
+  background: var(--ui-glass-panel, #FAF8F3);
+  border-color: var(--ui-border, #ECE8E1);
+}
+
 .ticker-badge:hover,
 .ticker-badge.ticker-badge-active {
   border-color: currentColor;
@@ -214,6 +221,7 @@ html.dark .post-single-body .ticker-mentioned-title { color: var(--dk-bg) !impor
    .ticker-mentioned-box 규칙이 선택자 특이성이 더 높아 앞 규칙보다 우선 적용된다. */
 html.dark .post-single-body .ticker-badge.ticker-up { color: var(--dk-up) !important; background: rgba(var(--dk-up-rgb),0.14) !important; }
 html.dark .post-single-body .ticker-badge.ticker-down { color: #6fa8e8 !important; background: rgba(111, 168, 232, 0.14) !important; }
+html.dark .post-single-body .ticker-badge.ticker-name { color: var(--dk-text) !important; background: var(--dk-inner) !important; border-color: var(--dk-line) !important; }
 html.dark .post-single-body .ticker-badge.ticker-flat { color: #b9c0cc !important; background: rgba(185, 192, 204, 0.12) !important; }
 
 html.dark .post-single-body .ticker-mentioned-box .ticker-badge.ticker-up { color: var(--num-up) !important; background: rgba(210, 79, 69, 0.10) !important; }
