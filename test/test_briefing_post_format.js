@@ -38,5 +38,9 @@ assert(fn.includes("if (bj.tagName === 'HR' || !(linked || subLabel) || DISCLAIM
 assert(fn.includes('SCRIPT|STYLE|LINK|NOSCRIPT|META|TITLE|BASE'));
 // CSS: 낱말 단위 줄바꿈, 제목 띠·출처 제목 글꼴 예외
 assert(css.includes('word-break: keep-all') && css.includes('@layer np.np'));
-assert(js.includes('css/briefing-post.css?v=20261129-post-format'));
+assert(js.includes('css/briefing-post.css?v=20261202-q-format'));
+// 질문 목록: Q로 시작하는 줄 2개 이상만, 번호만 감싸고 글자는 그대로
+assert(fn.includes("el.classList.add('nbp-qlist')") && fn.includes("num.className = 'nbp-qnum'") && fn.includes('qs.length !== items.length'));
+assert(fn.includes('var lifted = ') && fn.includes("'box-shadow', 'transform', 'rotate'"));
+assert(css.includes('.nbp-qlist') && css.includes('.nbp-qnum') && css.includes(':is(h2, h3) *'));
 console.log('briefing post format tests passed');
