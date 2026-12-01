@@ -138,9 +138,19 @@
       var m;
       var items = [];
       while ((m = re.exec(text))) {
-        var code = resolveCode(m[1]);
+        // 띄어쓰기가 든 종목명($LS ELECTRIC, $CJ ENM, $JYP Ent.)은 뒤 낱말을 붙인 이름이 사전에 있으면
+        // 그 긴 이름을 쓴다. 'LS'만 잡아 LS(지주)로 바뀌고 'ELECTRIC'이 떨어져 남던 문제(2026-12-02, 1312번 글).
+        var raw = m[1], end = m.index + m[0].length, code = resolveCode(raw);
+        for (var k = 0; k < 2; k++) {
+          var next = /^ ([가-힣A-Za-z0-9&.]{1,20})(?![가-힣A-Za-z0-9&])/.exec(text.slice(end));
+          if (!next) break;
+          var longer = resolveCode(raw + ' ' + next[1]);
+          if (!longer) break;
+          raw = raw + ' ' + next[1]; end += next[0].length; code = longer;
+        }
         if (!code) continue; // 매핑에 없는 종목명 -> 원문 유지, 스킵
-        items.push({ start: m.index, end: m.index + m[0].length, raw: m[1], code: code });
+        items.push({ start: m.index, end: end, raw: raw, code: code });
+        re.lastIndex = end;
       }
       if (items.length) matches.push({ node: node, items: items });
     }
@@ -246,7 +256,9 @@
 
   function createBadge(data) {
     var span = document.createElement('span');
-    span.className = 'ticker-badge ' + directionClass(data.change);
+    // 글 속 종목 표시는 이름만 보인다(2026-12-02 사용자: 글은 몇 년 뒤에 읽어도 같은 내용이어야 하므로
+    // 읽는 날의 등락률·상승/하락 색을 붙이지 않는다). 현재가·등락률은 누르거나 올렸을 때 툴팁에 기준시각과 함께 보인다.
+    span.className = 'ticker-badge ticker-name';
     span.setAttribute('data-code', data.code);
     span.setAttribute('tabindex', '0');
 
@@ -258,7 +270,7 @@
     icon.addEventListener('error', function () { global.__stockIconFallback(icon); });
     span.appendChild(icon);
 
-    span.appendChild(document.createTextNode(data.name + ' ' + arrowSymbol(data.change) + Math.abs(data.changeRate).toFixed(2) + '%'));
+    span.appendChild(document.createTextNode(data.name));
     attachTooltipHandlers(span, data);
     return span;
   }
