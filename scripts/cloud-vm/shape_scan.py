@@ -242,7 +242,10 @@ def refresh():
             try:
                 # 2026-11-20 매도 기준 추적: 기존 연구 태그 포착 기록을 읽어 exit-v1/v2를 따로 집계(읽기 전용).
                 exit_tracking = {'quietLeaderPullback': exit_plan.track_summary(conn, EDGE_PREFIX + 'quietLeaderPullback'),
-                                 EARN_TRACK: exit_plan.track_summary(conn, EDGE_PREFIX + EARN_TRACK)}
+                                 EARN_TRACK: exit_plan.track_summary(conn, EDGE_PREFIX + EARN_TRACK),
+                                 # 2026-12-02 역배열 끝 옆배열 돌파 매도 기준(exit-sb1) 실제 추적.
+                                 'revSideBreakout': exit_plan.track_summary(conn, EDGE_PREFIX + 'revSideBreakout',
+                                                                            rules=exit_plan.BREAKOUT_RULES, current='exit-sb1')}
             except Exception as error:
                 exit_tracking = {'quietLeaderPullback': dict(version='exit-tracking-v1', status='error', error=type(error).__name__)}
             try:

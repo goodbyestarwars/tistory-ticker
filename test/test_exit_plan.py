@@ -114,8 +114,6 @@ class TrackSummary(unittest.TestCase):
         self.assertEqual(sum(out['rules']['exit-v2'][k] for k in ('closed', 'open')), 1)
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class DateFilter(unittest.TestCase):
@@ -152,3 +150,37 @@ class Monitor(unittest.TestCase):
         self.assertEqual(len(out['scanners']), len(S.MONITOR_KEYS))
         self.assertTrue(out['scanners']['pattern:pullback']['kospiAbove60']['filtered'])
         self.assertFalse(out['scanners']['pattern:pullback']['all']['filtered'])
+
+
+class BreakoutExitRuleTest(unittest.TestCase):
+    """2026-12-02 역배열 끝 옆배열 돌파 exit-sb1: 손절 -10% · 익절 +15% · 최대 40거래일."""
+    rule = E.BREAKOUT_RULES['exit-sb1']
+
+    def bars(self, path):
+        return [dict(date='2026-01-%02d' % (k + 1), open=o, high=h, low=l, close=c) for k, (o, h, l, c) in enumerate(path)]
+
+    def test_take_profit_at_plus15(self):
+        b = self.bars([(100, 100, 100, 100), (100, 101, 99, 100), (101, 116, 100, 110)])
+        r = E.simulate(b, 0, self.rule)
+        self.assertEqual((r['status'], r['reason']), ('closed', 'takeProfit'))
+        self.assertAlmostEqual(r['ret'], 0.15 - E.COST)
+
+    def test_gap_up_sells_at_open(self):
+        b = self.bars([(100, 100, 100, 100), (100, 101, 99, 100), (120, 121, 119, 120)])
+        self.assertAlmostEqual(E.simulate(b, 0, self.rule)['ret'], 0.20 - E.COST)
+
+    def test_stop_before_take_same_day(self):
+        b = self.bars([(100, 100, 100, 100), (100, 116, 89, 100)])
+        self.assertEqual(E.simulate(b, 0, self.rule)['reason'], 'stopLoss')
+
+    def test_max_hold_40(self):
+        b = self.bars([(100, 100, 100, 100)] + [(100, 101, 99, 100)] * 45)
+        r = E.simulate(b, 0, self.rule)
+        self.assertEqual((r['reason'], r['days']), ('maxHold', 40))
+
+    def test_existing_rules_unchanged(self):
+        self.assertEqual(set(E.RULES), {'exit-v1', 'exit-v2'})
+
+
+if __name__ == '__main__':
+    unittest.main()

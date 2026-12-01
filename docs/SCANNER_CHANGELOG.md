@@ -14,6 +14,14 @@
 
 판정식·임계값을 이 대장에 다시 정의하지 않는다. 현재 기준은 코드와 원본 명세에 두고, 이곳에는 변경 이유·버전 관계·비교 결과·남은 검증을 남긴다.
 
+## 매도 기준: SCN-20261202-SIDE-EXIT
+
+- 대상: 역배열 끝 옆배열 돌파(`sideBreakout`) 매도 기준 exit-sb1(손절 -10% · 매입가 +15% 익절 · 최대 40거래일). 선정식·후보 불변.
+- 이유: 사용자 지시("익절·손절 규칙을 이 검색기에 적용"). 20일 뒤 종가 기준은 평균 이하(-1.9%p)였다.
+- 근거: [ODORI_STUDY_2026-12-02.md](ODORI_STUDY_2026-12-02.md) 매도 규칙 절. 92개 규칙 중 앞뒤 기간 최저 평균 최고. 전체 +0.99%·PF 1.18, 최근 1년 +0.10%·PF 1.02(본전 수준).
+- 추적: `exitTracking.revSideBreakout`(exit_plan.BREAKOUT_RULES, `pattern:edge:revSideBreakout` 읽기 전용). 기존 exit-v1/v2·주도주 추적 불변.
+- 상태: 코드·로컬 테스트 완료(`test_exit_plan.py` 익절·갭·손절 우선·최대 보유 추가). 배포 뒤 운영 확인 별도.
+
 ## 승격: SCN-20261202-ODORI-PROMOTE
 
 - 대상: 검색기 메뉴 2개 신규(`sideBreakout` 역배열 끝 옆배열 돌파, `upMarketLeader` 상승장 강한 종목), 눌림·재돌파의 `gongpasan` 메뉴 숨김. 근거·정의 [ODORI_STUDY_2026-12-02.md](ODORI_STUDY_2026-12-02.md).

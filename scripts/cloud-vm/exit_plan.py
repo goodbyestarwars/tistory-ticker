@@ -20,6 +20,12 @@ RULES = {
     'exit-v2': dict(version='exit-v2', stopLossPct=-10, protectMa=60, maxHoldDays=250),
 }
 CURRENT = 'exit-v2'
+# 2026-12-02 사용자 지시("익절·손절 규칙을 이 검색기에 적용"): 역배열 끝 옆배열 돌파 전용 exit-sb1.
+# scripts/research/odori_exit_study.py 비교 92개 규칙 중 앞뒤 두 기간 최저 평균이 가장 높은 규칙(다음 날 시가 매수·비용 0.7%):
+# 전체 1,068건 평균 +0.99%·승률 46%·PF 1.18, 2024-12~2025-11 +2.25%(PF 1.47), 2025-12~ +0.10%(PF 1.02).
+BREAKOUT_RULES = {
+    'exit-sb1': dict(version='exit-sb1', stopLossPct=-10, takeProfitPct=15, protectMa=None, maxHoldDays=40),
+}
 
 
 def _ma(closes, k, period):
@@ -44,7 +50,9 @@ def simulate(bars, i, rule):
     if not entry > 0:
         return dict(status='no_entry')
     stop = entry * (1 + rule['stopLossPct'] / 100.0)
-    hold, period = int(rule['maxHoldDays']), int(rule['protectMa'])
+    hold = int(rule['maxHoldDays'])
+    period = int(rule['protectMa']) if rule.get('protectMa') else None
+    take = entry * (1 + rule['takeProfitPct'] / 100.0) if rule.get('takeProfitPct') else None
     armed = False
     for k in range(i + 1, min(i + 1 + hold, n)):
         b = bars[k]
@@ -52,6 +60,12 @@ def simulate(bars, i, rule):
         if float(b['low']) <= stop:
             px = min(float(b['open']), stop)
             return dict(status='closed', ret=px / entry - 1 - COST, days=days, reason='stopLoss', exitDate=b['date'])
+        if take is not None and float(b['high']) >= take:
+            # 익절: 고가가 닿으면 max(그날 시가, 익절가)에 판다(갭 상승 반영). 같은 날 손절이 먼저다(보수적).
+            px = max(float(b['open']), take)
+            return dict(status='closed', ret=px / entry - 1 - COST, days=days, reason='takeProfit', exitDate=b['date'])
+        if period is None:
+            continue
         if float(b['high']) >= entry * (1 + ARM_PCT):
             armed = True
         if armed:
@@ -92,7 +106,7 @@ def summarize(results):
     return out
 
 
-def track_summary(conn, scanner, load_bars=None, date_ok=None):
+def track_summary(conn, scanner, load_bars=None, date_ok=None, rules=None, current=None):
     """기존 연구 태그 추적 기록(pattern_tracks)을 읽어 exit-v1/exit-v2 결과를 따로 집계한다(읽기 전용).
     date_ok: 포착일(YYYY-MM-DD)을 받아 포함 여부를 돌려주는 함수(예: KOSPI 60일선 위인 날만)."""
     if load_bars is None:
@@ -104,7 +118,8 @@ def track_summary(conn, scanner, load_bars=None, date_ok=None):
         rows = []
     if date_ok is not None:
         rows = [r for r in rows if date_ok(str(r[1]))]
-    per_rule = {key: [] for key in RULES}
+    rules = rules or RULES
+    per_rule = {key: [] for key in rules}
     cache, missing = {}, 0
     for code, date in rows:
         code, date = str(code), str(date)
@@ -115,8 +130,8 @@ def track_summary(conn, scanner, load_bars=None, date_ok=None):
         if i is None:
             missing += 1
             continue
-        for key, rule in RULES.items():
+        for key, rule in rules.items():
             per_rule[key].append((code, i, simulate(bars, i, rule)))
-    return dict(version='exit-tracking-v1', scanner=scanner, current=CURRENT, observationOnly=True, orderAuthorized=False,
+    return dict(version='exit-tracking-v1', scanner=scanner, current=current or CURRENT, observationOnly=True, orderAuthorized=False,
                 signals=len(rows), missingBars=missing, since=(str(rows[0][1]) if rows else None),
-                costPct=COST * 100, rules={key: dict(RULES[key], **summarize(per_rule[key])) for key in RULES})
+                costPct=COST * 100, rules={key: dict(rules[key], **summarize(per_rule[key])) for key in rules})
