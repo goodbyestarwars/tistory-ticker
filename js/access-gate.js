@@ -48,7 +48,7 @@
     if (/^\/pages?\/strategy-search(?:\/|$)/.test(p)) return 'strategy';
     if (/^\/pages?\/(?:foreign-flow|dcf)(?:\/|$)/.test(p)) return 'analysis';
     if (/^\/pages?\/watchlist$/.test(p)) return 'my';
-    if (/^\/pages?\/auto-trader$/.test(p)) return q.get('view') === 'system-health' ? '@admin' : 'autotrader'; // 시스템 상태: 서버 확인 관리자만
+    if (/^\/pages?\/auto-trader$/.test(p)) return (q.get('view') === 'system-health' || q.get('view') === 'lab-data') ? '@admin' : 'autotrader'; // 시스템 상태·시험 데이터: 서버 확인 관리자만
     return '';
   }
   function screenOfHref(href) {

@@ -259,6 +259,19 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.body.appendChild(healthJs);
     return;
   }
+  // 2026-12-02 관리자 '시험 데이터'도 같은 관리자 페이지의 ?view=lab-data로 붙인다(검증 중인 가설을 매일 다시 계산해 보는 화면).
+  if (new URLSearchParams(location.search).get('view') === 'lab-data') {
+    var labHost = document.querySelector('.contents_style') || document.querySelector('.post-single-body') || document.querySelector('.entry-content');
+    if (!labHost) return;
+    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = '시험 데이터'; });
+    document.title = document.title.replace(/자동매매/, '시험 데이터');
+    var labMount = document.createElement('div'); labMount.id = 'lab-data'; labHost.appendChild(labMount);
+    var labCss = document.createElement('link'); labCss.rel = 'stylesheet'; labCss.href = base + 'css/lab-data.css?v=20261202-lab-1'; document.head.appendChild(labCss);
+    var labJs = document.createElement('script'); labJs.src = base + 'js/lab-data.js?v=20261202-lab-1'; labJs.setAttribute('data-auto-trader-page', '1');
+    labJs.onerror = function () { labMount.textContent = '시험 데이터 화면을 불러오지 못했습니다. 새로고침하세요.'; };
+    document.body.appendChild(labJs);
+    return;
+  }
   // 2026-11-29 사용자 요청: 이 화면은 통합 계좌 관리이므로 페이지 제목을 '계좌관리'로 표시한다(티스토리 페이지 이름·주소는 그대로).
   document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = '계좌관리'; });
   document.title = document.title.replace(/자동매매/, '계좌관리');

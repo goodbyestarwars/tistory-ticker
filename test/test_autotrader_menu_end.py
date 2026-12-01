@@ -18,13 +18,13 @@ class AutoTraderMenuEndTests(unittest.TestCase):
         menu = read('js/skin-menu.js')
         group = menu[menu.index("label: '관리자', end: true"):]
         group = group[:group.index(']')]
-        for href, label in (("/page/auto-trader", "자동매매"), ("https://goodbyestar.cloud/kis-tool/", "트레이딩 도구"),
-                            ("#access-settings", "화면 설정"), ("/page/auto-trader?view=system-health", "시스템 상태")):
+        for href, label in (("/page/auto-trader", "계좌관리"), ("https://goodbyestar.cloud/kis-tool/", "트레이딩 도구"),
+                            ("#access-settings", "화면 설정"), ("/page/auto-trader?view=system-health", "시스템 상태"), ("/page/auto-trader?view=lab-data", "시험 데이터")):
             self.assertIn("{ href: '%s', label: '%s' }" % (href, label), group)
         self.assertIn("(item.end ? ' nav-item-end' : '')", menu)
         self.assertNotIn("label: '자동매매', end: true", menu)                           # 예전 낱개 끝 항목이 남지 않았다
         gate = read('js/access-gate.js')
-        self.assertIn("q.get('view') === 'system-health' ? '@admin' : 'autotrader'", gate)
+        self.assertIn("(q.get('view') === 'system-health' || q.get('view') === 'lab-data') ? '@admin' : 'autotrader'", gate)
 
     def test_rule_is_pc_only_and_in_np_layer(self):
         css = read('style.css')

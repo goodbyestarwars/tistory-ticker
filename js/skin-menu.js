@@ -71,7 +71,9 @@
       { href: 'https://goodbyestar.cloud/kis-tool/', label: '트레이딩 도구' },
       { href: '#access-settings', label: '화면 설정' },
       // 데이터 원천 동기화·예약 작업·서버 가비지 점검(js/system-health.js). 같은 관리자 페이지의 view로 연다.
-      { href: '/page/auto-trader?view=system-health', label: '시스템 상태' }
+      { href: '/page/auto-trader?view=system-health', label: '시스템 상태' },
+      // 2026-12-02 검증 중인 가설을 매일 다시 계산해 보는 관리자 연구 화면(js/lab-data.js). 주문과 무관.
+      { href: '/page/auto-trader?view=lab-data', label: '시험 데이터' }
     ]
   });
 
@@ -149,6 +151,8 @@
     settings: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/><circle cx="9" cy="6" r="2.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="7" cy="18" r="2.2" fill="currentColor" stroke="none"/>',
     // 시스템 상태: 하트비트 모니터
     health: '<rect x="2" y="3" width="20" height="18" rx="2"' + NAV_FILL + '/><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M6 12h2.5l2-4 3 8 2-4H18"/>',
+    // 시험 데이터: 플라스크
+    lab: '<path d="M9 3h6"/><path d="M10 3v6L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9V3"' + NAV_FILL + '/><path d="M10 3v6L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7 15h10"/>',
     dot: '<circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>'
   };
 
@@ -156,6 +160,7 @@
   function navIconKey(item) {
     var href = String(item.href || '');
     if (href.indexOf('view=system-health') !== -1) return 'health';
+    if (href.indexOf('view=lab-data') !== -1) return 'lab';
     if (href.indexOf('auto-trader') !== -1) return 'autoTrader';
     if (href.indexOf('kis-tool') !== -1) return 'tradingTool';
     if (href === '#access-settings') return 'settings';
@@ -254,8 +259,9 @@
     if (currentPath() !== parts[0]) return false;
     var query = new URLSearchParams(location.search);
     if (parts[1] === 'tab=crypto') return (query.get('tab') || '').toLowerCase() === 'crypto';
-    if (!parts[1]) return query.get('view') !== 'stocks' && query.get('view') !== 'map' && query.get('view') !== 'auto' && query.get('view') !== 'system-health';
+    if (!parts[1]) return query.get('view') !== 'stocks' && query.get('view') !== 'map' && query.get('view') !== 'auto' && query.get('view') !== 'system-health' && query.get('view') !== 'lab-data';
     if (parts[1].indexOf('view=system-health') === 0) return query.get('view') === 'system-health';
+    if (parts[1].indexOf('view=lab-data') === 0) return query.get('view') === 'lab-data';
     if (parts[1].indexOf('view=auto') === 0) return query.get('view') === 'auto';
     if (parts[1].indexOf('tool=independent-chart') === 0) return query.get('tool') === 'independent-chart';
     if (parts[1].indexOf('view=map') === 0) return query.get('view') === 'map';
