@@ -8252,13 +8252,15 @@ html body .hrt-tabs { align-items: center !important; padding: 6px !important; m
     width: 44px !important;
     height: 44px !important;
     border-radius: 12px !important;
-    background: rgba(var(--np-ink), .06) !important;
-    color: rgb(var(--np-ink)) !important;
+    /* 2026-12-02 사용자 지시("선명하고 확실한 아이콘"): 회색 타일 → 강조색 타일. --soft-accent는 라이트 전용이라
+       다크에서는 기존 글자색으로 돌아간다. */
+    background: color-mix(in srgb, var(--soft-accent, rgb(var(--np-ink))) 10%, transparent) !important;
+    color: var(--soft-accent, rgb(var(--np-ink))) !important;
   }
-  html body .sidebar-left .nav-dd-icon svg { width: 22px !important; height: 22px !important; }
+  html body .sidebar-left .nav-dd-icon svg { width: 24px !important; height: 24px !important; }
   html body .sidebar-left .nav-dd-label { font: 500 15px/1.2 var(--font-ui) !important; letter-spacing: -0.01em !important; }
   html body .sidebar-left .nav-dd-item.active .nav-dd-label { font-weight: 700 !important; }
-  html body .sidebar-left .nav-dd-item.active .nav-dd-icon { background: rgba(var(--np-ink), .1) !important; }
+  html body .sidebar-left .nav-dd-item.active .nav-dd-icon { background: var(--soft-accent, rgb(var(--np-ink))) !important; color: var(--soft-card, var(--np-paper)) !important; }
 }
 @media (max-width: 720px) {
   html body .sidebar-left .nav-dropdown { display: none !important; }
