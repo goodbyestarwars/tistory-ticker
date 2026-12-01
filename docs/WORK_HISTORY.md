@@ -3,6 +3,12 @@
 - 변경: `js/skin-shell.js` `HOME_DOMESTIC_START_KST_MINUTES` M(8)→M(7)(화~금 미국→국내 홈 화면). 월요일 06:00·국내→미국 21:00·토요일/공휴일 규칙은 그대로. 거래소 개장 시각이나 VM 뉴스 기본 시장은 바꾸지 않음.
 - 검증: `test_market_hours.py` 홈 경계 사례를 07:00으로 고치고 40건 직접 실행 일치(같은 파일 pytest는 Windows 명령줄 길이 WinError 206으로 기존부터 실행 불가). `test_ui_ia.py` 해당 테스트는 기존 낡은 `M(20)` 단언으로 master에서도 실패.
 
+## 2026-12-02 역배열 끝 옆배열 돌파 매도 기준(exit-sb1)
+- 사용자 지시: 흔들림 제외·KOSPI 쉬기는 두 메뉴에 적용 안 함(유지), 역배열 끝 옆배열 돌파에 익절·손절 적용. 대장 SCN-20261202-SIDE-EXIT.
+- 변경: `scripts/cloud-vm/exit_plan.py` 익절 지원·`BREAKOUT_RULES` exit-sb1(손절 -10%·익절 +15%·최대 40일), `shape_scan.py/.js` exitPlan·실제 추적, `js/pattern-scan.js` 매도 기준 카드(주도주 카드 공용화). 연구 `scripts/research/odori_exit_study.py`(92개 규칙 비교).
+- 검증: `test_exit_plan.py`(신규 4건)·`test_breakout_edges.js`·검색기 node 테스트 통과.
+- 미완료: 자동매매 연결은 실매매 기준 최근 1년 본전 수준 결과를 사용자에게 다시 확인 중.
+
 ## 2026-12-02 검색기 승격: 역배열 끝 옆배열 돌파·상승장 강한 종목
 - 사용자 지시: 오돌이 매수 자리를 조건별로 따로 Oracle DB에서 검증하고 "바로 승격해, 기존 대체할 것과 신규 정리". 근거 `docs/ODORI_STUDY_2026-12-02.md`, 대장 SCN-20261202-ODORI-PROMOTE.
 - 변경: `js/auto-wave.js` `breakoutEdgesOf`(역배열→옆배열 장대양봉 5봉 돌파, 상승장 강세), `scripts/cloud-vm/shape_scan.js/.py` 새 그룹 `sideBreakout`·`upMarketLeader` 정식 후보·추적 키, `js/pattern-scan.js` 독립 메뉴 2개(스윙·단기)·설명·성적 카드, 눌림·재돌파에서 급락 후 첫 눌림목 숨김(서버·이력 보존), `js/market-temp.js` 포착 현황 타일. 연구 스크립트 `scripts/research/odori_study.py`.

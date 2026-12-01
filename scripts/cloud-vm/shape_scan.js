@@ -27,7 +27,9 @@ const EDGE={
    note:'KOSPI +1.5% 이상인 날 KOSPI보다 2%p 이상 더 오름 · 당일 +12% 초과·직전 20일 +20% 급등 이력 제외(테마 근사)'}
 };
 // 2026-12-02 승격 근거(20거래일 최고 고가 기준, 같은 날·같은 변동성 10분위 대비 초과 %p). 고점 관찰 기준이며 20일 보유 수익이 아니다.
-const BREAKOUT_NOTE={revSideBreakout:'20일 안 고점 기준 우위(+5.9%p) · 20일 뒤 종가는 평균 이하라 오른 구간 분할 익절 필요',
+// 2026-12-02 사용자 지시: 역배열 끝 옆배열 돌파에 익절·손절 적용(exit-sb1, exit_plan.BREAKOUT_RULES와 같은 값).
+const SIDE_EXIT_PLAN={version:'exit-sb1',stopLossPct:-10,takeProfit:'매입가 +15% 닿으면 매도',maxHoldDays:40,observationOnly:true};
+const BREAKOUT_NOTE={revSideBreakout:'매도 기준: 손절 -10% · 익절 +15% · 최대 40거래일',
   upMarketLeader:'20일 안 고점 기준 우위(+1.6%p, KOSPI +2%↑ 날 +2.1%p) · 외국인·기관 순매수 동반 여부 함께 확인'};
 // Exit plan shown with the research tag. exit-v2(2026-11-20 사용자 승인): 매도 규칙 54개 중 학습 기간(2021~2023) PF 최고 규칙,
 // 검증 2024~2025.6 PF 3.49·평균 +10.3%, 시험 2025.7~ PF 3.27·평균 +9.6%(기존 exit-v1 2.34·2.41). 계산은 exit_plan.py와 같다.
@@ -126,7 +128,7 @@ const RESMOM_TOP=.4;
      const row=edgeRow(stock,daily,key,getRs()),detail=row.patternDetail;
      const strength=key==='revSideBreakout'?info.bodyATR:info.excessPct;
      Object.assign(detail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'trigger',status:'SHAPE_PROMOTED',breakout:info,
-       horizonNote:BREAKOUT_NOTE[key],interpretation:EDGE[key].label+' · 정식 매수후보(관찰 전용, 주문 신호 아님)'});
+       horizonNote:BREAKOUT_NOTE[key],exitPlan:key==='revSideBreakout'?SIDE_EXIT_PLAN:undefined,interpretation:EDGE[key].label+' · 정식 매수후보(관찰 전용, 주문 신호 아님)'});
      if(key==='revSideBreakout')detail.reasons=[EDGE[key].note,'몸통 '+info.bodyPct.toFixed(1)+'% · 5봉 고가 대비 +'+info.breakoutPct.toFixed(1)+'% · 역배열 '+info.reverseDays+'일',BREAKOUT_NOTE[key]];
      else detail.reasons=[EDGE[key].note,'KOSPI '+info.kospiPct.toFixed(1)+'% · 종목 '+info.stockPct.toFixed(1)+'% (지수보다 +'+info.excessPct.toFixed(1)+'%p)',BREAKOUT_NOTE[key]];
      row.reasons=detail.reasons;row.interpretation=detail.interpretation;

@@ -28,6 +28,7 @@ import pandas as pd
 MIN_AMOUNT = 3e9      # 20일 평균 거래대금 30억원
 MIN_PRICE = 1000
 H_LONG, H_SHORT = 20, 5
+COMPUTE_SWING = True  # 매도 규칙 연구(odori_exit_study)는 소파동 계산이 필요 없어 끈다
 
 
 def load_index(db, kospi_json):
@@ -130,7 +131,7 @@ def stock_frame(code, g, kret):
     # 소파동 돌파는 오돌이와 별개 경로로 모든 상승 마감일에서 계산
     swing = np.zeros(n, bool)
     for t in range(25, n):
-        if c[t] > c[t - 1]:
+        if COMPUTE_SWING and c[t] > c[t - 1]:
             swing[t] = downswing_break(h, c, t)
 
     # 역배열 상태서 옆배열(2026-12-02 사용자 정정): 120~20일 전 사이에 역배열이 20일 이상 있었고 지금은 옆배열

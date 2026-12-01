@@ -49,6 +49,8 @@ try{
     assert.strictEqual(d.edgeSignals[0].key,key);
     assert.ok(rows[0].score>=90);
     assert.strictEqual(out.edgeSignals.counts[key],1);
+    if(key==='revSideBreakout'){assert.strictEqual(d.exitPlan.version,'exit-sb1');assert.strictEqual(d.exitPlan.stopLossPct,-10);assert.strictEqual(d.exitPlan.maxHoldDays,40);}
+    else assert.strictEqual(d.exitPlan,undefined);
   }
 }finally{fs.rmSync(temp,{recursive:true,force:true});}
 

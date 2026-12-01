@@ -219,7 +219,7 @@
   // 2026-11-14 주도주 조용한 눌림(quietLeaderPullback) 추가: 한 메뉴에 연구 태그가 여럿일 수 있다.
   var EDGE_TAGS={liveFlow:['gapVolumeClose'],trendBreakout:['surgeNextDay'],pullbackRebreak:['rsHighResidual'],leaderPullback:['quietLeaderPullback'],sideBreakout:['revSideBreakout'],upMarketLeader:['upMarketLeader'],longTermQuality:['timeLagAccumulation']};
   var EDGE_LABELS={gapVolumeClose:'갭·거래량 5배·강마감',surgeNextDay:'급등 다음날 시가 관찰',rsHighResidual:'2~3주 내 갈 길',quietLeaderPullback:'주도주 조용한 눌림',timeLagAccumulation:'시간차 매집',revSideBreakout:'역배열 끝 옆배열 장대 돌파',upMarketLeader:'상승장 강한 종목'};
-  var EDGE_DESC={revSideBreakout:'20~120일 전 사이 역배열(종가<20<60<112일선)이 20일 이상 있었고 지금은 20·60·112일선이 모여 옆으로 가는 종목이 장대양봉(몸통 3% 또는 평소 하루 움직임의 0.8배, 종가가 봉 위쪽)으로 직전 5봉 고가를 넘은 날. 2024.12~2026.11 검증: 20일 안 최고가가 같은 날 비슷한 종목보다 +5.9%p(앞 1년 +5.4, 뒤 1년 +6.3). 20일 뒤 종가는 오히려 평균 이하라 오른 구간에서 나눠 파는 것이 전제입니다.',
+  var EDGE_DESC={revSideBreakout:'20~120일 전 사이 역배열(종가<20<60<112일선)이 20일 이상 있었고 지금은 20·60·112일선이 모여 옆으로 가는 종목이 장대양봉(몸통 3% 또는 평소 하루 움직임의 0.8배, 종가가 봉 위쪽)으로 직전 5봉 고가를 넘은 날. 2024.12~2026.11 검증: 20일 안 최고가가 같은 날 비슷한 종목보다 +5.9%p(앞 1년 +5.4, 뒤 1년 +6.3). 매도 기준: 손절 -10%, 매입가 +15% 닿으면 익절, 최대 40거래일(다음 날 시가 매수·수수료 0.7% 차감 시 1건 평균 +1.0%, 앞 1년 +2.3%·뒤 1년 +0.1%).',
     upMarketLeader:'KOSPI가 +1.5% 이상 오른 날 KOSPI보다 2%p 이상 더 오른 종목. 당일 +12% 초과나 최근 20일 +20% 급등 이력은 테마로 보고 뺍니다. 2024.12~2026.11 검증: 20일 안 최고가 +1.6%p(KOSPI +2% 이상인 날 +2.1%p), 앞뒤 1년 모두 유지. 외국인·기관이 함께 산 날이 더 나았지만 수급 자료가 6개월뿐이라 확정은 아닙니다.',
 gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거래량 전일 5배 이상·+10~29% 마감. 종가 확인 뒤 1~5거래일 고점 관찰(상한가 마감은 체결이 어려워 제외).',
     surgeNextDay:'당일 +20% 이상 마감. 다음 거래일 시가 기준으로 1~5거래일 고점 관찰.',
@@ -227,7 +227,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     timeLagAccumulation:'최근 60일 거래량이 이전보다 크게 늘었는데 주가는 좁은 박스에 머물고, 최근 10일 거래가 마르며, 그 기간 외국인+기관이 순매수(거래량 대비 상위 30%)한 종목. 연구(2021~2026): 120일 뒤 수익 100개 중 43/51/78(기준 31/38/38), 표본 적음·하락장 효과 없음. 기존 중장기 재무 관문 통과 종목만.',
     quietLeaderPullback:'거래대금 상위 15% 대형 주도주가 120봉 상승 뒤 저점을 높이며 쉬는 중(눌림/반등)이고, 조용함(낮은 고유 변동성·상승일 거래량 쏠림 없음)이 그날 상위 30%. 매도 기준: 손절 -10%, +10% 오른 뒤 종가가 60일선 아래면 다음 날 시가 매도, 최대 250거래일. 과거 검증(2024~2026.8, 수수료 0.7% 차감): 10번 중 5~6번 이익, 매매 1건 평균 +10% 안팎(이전 20일선 기준은 +6% 안팎). 하락장(2021~2023)은 거의 본전.'};
   function exitPlanHtml(item){var x=detailFor(item).exitPlan;if(!x)return '';
-    return '<small>손절 '+escapeHtml(String(x.stopLossPct))+'% · 익절 '+escapeHtml(x.takeProfit)+' · 최대 '+escapeHtml(String(x.maxHoldDays))+'거래일 · '+escapeHtml(x.marketRest)+(x.marketRestActive===true?' (현재 쉬기 구간)':x.marketRestActive===false?' (현재 아님)':'')+'</small>';}
+    return '<small>손절 '+escapeHtml(String(x.stopLossPct))+'% · 익절 '+escapeHtml(x.takeProfit)+' · 최대 '+escapeHtml(String(x.maxHoldDays))+'거래일'+(x.marketRest?' · '+escapeHtml(x.marketRest)+(x.marketRestActive===true?' (현재 쉬기 구간)':x.marketRestActive===false?' (현재 아님)':''):'')+'</small>';}
   // 조용함(quiet-v1)은 서버에서 하위 30%를 후보에서 빼는 데만 쓰고 화면에는 표시하지 않는다(2026-11-14 사용자 지시).
   function edgeTagsHtml(item){var tags=(detailFor(item).edgeSignals || []).filter(function(t){return t && EDGE_LABELS[t.key];});
     if(!tags.length)return '';
@@ -1672,7 +1672,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     rsHighResidual:['KOSPI·KOSDAQ보다 강한 흐름이 최근 60일 중 가장 높은 수준입니다.','2~3주 정도 보는 후보입니다.'],
     timeLagAccumulation:['거래량은 늘었는데 주가는 박스에 묶여 있고, 그동안 외국인·기관이 사 모았습니다(시간차 매집).','최근 거래가 말라 팔 물량이 줄어든 상태입니다. 2~6개월 보는 중장기 후보입니다.'],
     quietLeaderPullback:['거래가 많은 대형 주도주가 크게 오른 뒤 조용히 쉬고 있습니다.','손절 -10%, +10% 오른 뒤 60일선 아래로 내려오면 매도하는 기준으로 봅니다.'],
-    revSideBreakout:['역배열로 내려오던 종목이 이평선이 모여 옆으로 가다가 오늘 장대양봉으로 직전 5봉 고가를 뚫었습니다.','20일 안 고점을 노리는 후보입니다. 오래 들고 가면 성과가 줄어 오른 구간에서 나눠 팝니다. 오늘 양봉 아래로 다시 내려오면 틀린 것으로 봅니다.'],
+    revSideBreakout:['역배열로 내려오던 종목이 이평선이 모여 옆으로 가다가 오늘 장대양봉으로 직전 5봉 고가를 뚫었습니다.','매도 기준: 손절 -10%, +15% 닿으면 익절, 최대 40거래일입니다.'],
     upMarketLeader:['지수가 크게 오른 날 지수보다 더 오른 힘센 종목입니다.','외국인·기관이 같이 샀는지 함께 확인합니다. 20일 안 고점을 보는 후보입니다.']};
   function plainLines(item) {
     var edge=(detailFor(item).edgeSignals || []).filter(function(t){return t && PLAIN_EDGES[t.key];})[0];
@@ -1750,15 +1750,18 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
   }
   function leaderInfoHtml(selection) {
     // 2026-11-21 사용자 지시(전부 보기 좋게·빈칸 줄이기): 매도 기준·실제 추적을 별도 평문 줄이 아니라 성적 카드 안의 행·칩으로 합친다. 값·문구 근거는 그대로다.
-    if(activeTab!=='leaderPullback' || !selection)return '';
+    // 2026-12-02 역배열 끝 옆배열 돌파도 같은 카드로 매도 기준(exit-sb1)·실제 추적을 보인다.
+    var CFG={leaderPullback:{track:'quietLeaderPullback',rule:'exit-v2'},sideBreakout:{track:'revSideBreakout',rule:'exit-sb1'}}[activeTab];
+    if(!CFG || !selection)return '';
     var plan=null;
-    ['groups','research'].forEach(function(b){((selection[b] || {}).leaderPullback || []).forEach(function(r){plan=plan || detailFor(r).exitPlan;});});
+    ['groups','research'].forEach(function(b){((selection[b] || {})[activeTab] || []).forEach(function(r){plan=plan || detailFor(r).exitPlan;});});
     var chip=function(t,cls){return '<span class="ps-sc-chip'+(cls?' '+cls:'')+'">'+t+'</span>';};
     var pct=function(v){var n=Number(v);return isFinite(n)?'<b class="'+(n>0?'is-up':n<0?'is-down':'')+'">'+(n>0?'+':'')+escapeHtml(String(v))+'%</b>':'<b>-</b>';};
     var exit=plan?[chip('손절 '+escapeHtml(String(plan.stopLossPct))+'%'),chip(escapeHtml(plan.takeProfit || '')),chip('최대 '+escapeHtml(String(plan.maxHoldDays))+'거래일')]
+      :activeTab==='sideBreakout'?[chip('손절 -10%'),chip('매입가 +15% 닿으면 매도'),chip('최대 40거래일')]
       :[chip('손절 -10%'),chip('+10% 도달 뒤 종가가 60일선 아래면 다음 거래일 시가 매도'),chip('최대 250거래일')];
-    var t=((selection.exitTracking || {}).quietLeaderPullback) || null,track='';
-    var x=t && t.rules && t.rules['exit-v2'];
+    var t=((selection.exitTracking || {})[CFG.track]) || null,track='';
+    var x=t && t.rules && t.rules[CFG.rule];
     if(t && t.rules){
       var parts=[chip('포착 <b>'+escapeHtml(String(t.signals))+'</b>건')];
       if(x && x.closed)parts.push(chip('끝난 <b>'+escapeHtml(String(x.closed))+'</b>건 · 승률 '+(x.winPct!=null?'<b>'+escapeHtml(String(x.winPct))+'%</b>':'-')+' · 평균 '+(x.avgPct!=null?pct(x.avgPct):'-')));
