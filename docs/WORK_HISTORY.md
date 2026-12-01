@@ -1,3 +1,9 @@
+## 2026-12-02 검색기 승격: 역배열 끝 옆배열 돌파·상승장 강한 종목
+- 사용자 지시: 오돌이 매수 자리를 조건별로 따로 Oracle DB에서 검증하고 "바로 승격해, 기존 대체할 것과 신규 정리". 근거 `docs/ODORI_STUDY_2026-12-02.md`, 대장 SCN-20261202-ODORI-PROMOTE.
+- 변경: `js/auto-wave.js` `breakoutEdgesOf`(역배열→옆배열 장대양봉 5봉 돌파, 상승장 강세), `scripts/cloud-vm/shape_scan.js/.py` 새 그룹 `sideBreakout`·`upMarketLeader` 정식 후보·추적 키, `js/pattern-scan.js` 독립 메뉴 2개(스윙·단기)·설명·성적 카드, 눌림·재돌파에서 급락 후 첫 눌림목 숨김(서버·이력 보존), `js/market-temp.js` 포착 현황 타일. 연구 스크립트 `scripts/research/odori_study.py`.
+- 검증: `test_breakout_edges.js` 신규, 검색기·모양·시장온도 관련 node 테스트 통과(`test_market_temp_heatmap.js`는 master에서도 실패하는 기존 기준선), `test_shape_selection.py`·`test_earn_signal.py` 통과.
+- 미완료: 배포 후 첫 모양 선정의 후보 수·화면 확인, 자동매매 연결(별도 승인).
+
 ## 2026-12-02 마켓 브리핑 글 가운데 정렬
 - 사용자 요청: "폭은 좋아, 가운데 정렬로, 관심종목 서랍 열면 비율 맞게". 변경: `css/briefing-post.css` 브리핑 글 `.post-single`에 좌우 auto 여백(서랍 열림 시 body가 오른쪽 378px를 비우는 기존 공통 규칙 덕에 남은 폭 가운데·필요 시 축소), `?v=20261202-read-center`. 검증: `test_briefing_post_format.js`, 운영 화면 서랍 열고 닫기 위치 측정.
 

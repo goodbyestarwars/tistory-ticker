@@ -1,6 +1,7 @@
 'use strict';
 // One bounded Node worker per existing daily scan; shared browser engine, no provider calls.
 // argv[2]: stock JSONL, argv[3] (optional): {KOSPI:[{date,close}], KOSDAQ:[...]} stored index closes.
+// 2026-12-02 사용자 승인: 역배열 끝 옆배열 장대 돌파(sideBreakout)·상승장 강한 종목(upMarketLeader) 독립 메뉴로 정식 승격(docs/ODORI_STUDY_2026-12-02.md).
 // 2026-11-20(2): 주도주 조용한 눌림을 독립 메뉴 leaderPullback으로 분리(사용자 지시: 기존과 같은 검색기 메뉴).
 // 2026-11-20: 주도주 조용한 눌림 매도 기준 exit-v2(60일선 보호·최대 250거래일, docs/RALLY_ANATOMY_STUDY_2026-11-19.md 7단계).
 // 2026-11-14: quiet-v1 표시·quietLeaderPullback 연구 태그(docs/EDGE_FACTOR_STUDY_2026-11-13.md). 이 주석 갱신 배포로 장외 모양 선정 재계산을 다시 실행한다(deploy_check.sh).
@@ -19,8 +20,15 @@ const EDGE={
  timeLagAccumulation:{group:'longTermQuality',label:'시간차 매집',horizon:'최대 120거래일',
    note:'60일 거래량이 늘었는데 주가는 박스에 머묾 · 최근 10일 거래 마름 · 외국인+기관 60일 순매수 상위 30%'},
  quietLeaderPullback:{group:'leaderPullback',label:'주도주 조용한 눌림',horizon:'최대 250거래일',
-   note:'거래대금 상위 15% · 120봉 상승 뒤 눌림/반등 · 조용함 상위 30%(낮은 고유 변동성·상승일 거래량 쏠림 없음)'}
+   note:'거래대금 상위 15% · 120봉 상승 뒤 눌림/반등 · 조용함 상위 30%(낮은 고유 변동성·상승일 거래량 쏠림 없음)'},
+ revSideBreakout:{group:'sideBreakout',label:'역배열 끝 옆배열 장대 돌파',horizon:'20거래일 고점',
+   note:'20~120일 전 역배열 20일 이상 · 지금 20·60·112일선이 모인 옆배열 · 장대양봉으로 직전 5봉 고가 돌파'},
+ upMarketLeader:{group:'upMarketLeader',label:'상승장 강한 종목',horizon:'20거래일 고점',
+   note:'KOSPI +1.5% 이상인 날 KOSPI보다 2%p 이상 더 오름 · 당일 +12% 초과·직전 20일 +20% 급등 이력 제외(테마 근사)'}
 };
+// 2026-12-02 승격 근거(20거래일 최고 고가 기준, 같은 날·같은 변동성 10분위 대비 초과 %p). 고점 관찰 기준이며 20일 보유 수익이 아니다.
+const BREAKOUT_NOTE={revSideBreakout:'20일 안 고점 기준 우위(+5.9%p) · 20일 뒤 종가는 평균 이하라 오른 구간 분할 익절 필요',
+  upMarketLeader:'20일 안 고점 기준 우위(+1.6%p, KOSPI +2%↑ 날 +2.1%p) · 외국인·기관 순매수 동반 여부 함께 확인'};
 // Exit plan shown with the research tag. exit-v2(2026-11-20 사용자 승인): 매도 규칙 54개 중 학습 기간(2021~2023) PF 최고 규칙,
 // 검증 2024~2025.6 PF 3.49·평균 +10.3%, 시험 2025.7~ PF 3.27·평균 +9.6%(기존 exit-v1 2.34·2.41). 계산은 exit_plan.py와 같다.
 const EXIT_PLAN={version:'exit-v2',stopLossPct:-10,takeProfit:'+10% 도달 뒤 종가가 60일선 아래면 다음 거래일 시가 매도',
@@ -32,14 +40,14 @@ const pctRank=values=>{const idx=values.map((v,i)=>[v,i]).filter(x=>Number.isFin
   const out=new Array(values.length).fill(null);idx.forEach((x,k)=>{out[x[1]]=(k+1)/idx.length;});return out;};
 const RESMOM_TOP=.4;
 (async()=>{
- const keys=['liveFlow','trendBreakout','bottomFormation','pullbackRebreak','longTermQuality','leaderPullback'];
+ const keys=['liveFlow','trendBreakout','bottomFormation','pullbackRebreak','longTermQuality','leaderPullback','sideBreakout','upMarketLeader'];
  const groups={},observed={},extended={},research={},filteredOut={};
  for(const key of keys){groups[key]=[];observed[key]=[];extended[key]=[];research[key]=[];filteredOut[key]=0;}
  let benchmarks=null;
  try{benchmarks=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8')):null;}catch(_){benchmarks=null;}
  if(benchmarks && !Object.keys(benchmarks).length)benchmarks=null;
  let rsMissing=0,rsChecked=0;
- const edgeCounts={surgeNextDay:0,gapVolumeClose:0,rsHighResidual:0,quietLeaderPullback:0,timeLagAccumulation:0},resmoms=[],swing=[];
+ const edgeCounts={surgeNextDay:0,gapVolumeClose:0,rsHighResidual:0,quietLeaderPullback:0,timeLagAccumulation:0,revSideBreakout:0,upMarketLeader:0},resmoms=[],swing=[];
  // Pass 1: same-day universe mean return for the idiosyncratic-volatility input (last 61 sessions).
  const mSum={},mCnt={};
  const pass1=readline.createInterface({input:fs.createReadStream(process.argv[2]),crlfDelay:Infinity});
@@ -75,6 +83,7 @@ const RESMOM_TOP=.4;
    const stock=JSON.parse(line), daily=stock.daily;
    const selected=AW.selectShapesOf(daily),last=daily[daily.length-1],previous=daily[daily.length-2];
    const edge=AW.edgeSignalsOf(daily,benchmarks || {});
+   const brk=AW.breakoutEdgesOf(daily,benchmarks || {});
    const want={};
    if(edge.surgeNextDay)want.trendBreakout='surgeNextDay';
    if(edge.gapVolumeClose)want.liveFlow='gapVolumeClose';
@@ -110,6 +119,19 @@ const RESMOM_TOP=.4;
    for(const key of Object.keys(want)){
      const row=edgeRow(stock,daily,want[key],getRs());
      edgeCounts[want[key]]++;keep(research[key],row);
+   }
+   // 2026-12-02 정식 매수후보: 시장 쉬기·조용함 관문 없이 연구와 같은 정의로 groups에 바로 올린다(관찰 전용, 주문 아님).
+   for(const key of ['revSideBreakout','upMarketLeader']){
+     const info=brk[key];if(!info)continue;
+     const row=edgeRow(stock,daily,key,getRs()),detail=row.patternDetail;
+     const strength=key==='revSideBreakout'?info.bodyATR:info.excessPct;
+     Object.assign(detail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'trigger',status:'SHAPE_PROMOTED',breakout:info,
+       horizonNote:BREAKOUT_NOTE[key],interpretation:EDGE[key].label+' · 정식 매수후보(관찰 전용, 주문 신호 아님)'});
+     if(key==='revSideBreakout')detail.reasons=[EDGE[key].note,'몸통 '+info.bodyPct.toFixed(1)+'% · 5봉 고가 대비 +'+info.breakoutPct.toFixed(1)+'% · 역배열 '+info.reverseDays+'일',BREAKOUT_NOTE[key]];
+     else detail.reasons=[EDGE[key].note,'KOSPI '+info.kospiPct.toFixed(1)+'% · 종목 '+info.stockPct.toFixed(1)+'% (지수보다 +'+info.excessPct.toFixed(1)+'%p)',BREAKOUT_NOTE[key]];
+     row.reasons=detail.reasons;row.interpretation=detail.interpretation;
+     row.edgeRank=0;row.score=90+Math.min(9,Math.max(0,strength));detail.score=row.score;
+     edgeCounts[key]++;keep(groups[EDGE[key].group],row);
    }
    if(edge.rsHigh60===true && Number.isFinite(edge.resmom20))swing.push({stock,daily,value:edge.resmom20,rs:getRs()});
  }
@@ -166,7 +188,8 @@ const RESMOM_TOP=.4;
  const quietExcluded={};
  for(const key of keys){
    const before=groups[key].length+extended[key].length;
-   groups[key]=groups[key].filter(r=>r.patternDetail.quiet.band!=='noisy');
+   // 승격 연구 태그(promotedEdge)는 검증한 정의 그대로 둔다(주도주는 이미 조용함 상위, 신규 2개는 조용함 관문 없이 검증).
+   groups[key]=groups[key].filter(r=>r.patternDetail.promotedEdge || r.patternDetail.quiet.band!=='noisy');
    extended[key]=extended[key].filter(r=>r.patternDetail.quiet.band!=='noisy');
    quietExcluded[key]=before-groups[key].length-extended[key].length;
  }
