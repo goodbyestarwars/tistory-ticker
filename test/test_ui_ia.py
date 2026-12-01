@@ -1195,7 +1195,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         # 홈의 미국 전환은 KRX 애프터마켓·NXT 종료 시각인 20:00 KST.
         self.assertIn("var HOME_US_SWITCH_KST_MINUTES = M(20);", shell)
         # 2026-09-15 사용자 지적: 국내 복귀는 09:00이 아니라 NXT 프리마켓 08:00.
-        self.assertIn("var HOME_DOMESTIC_START_KST_MINUTES = M(8);", shell)
+        self.assertIn("var HOME_DOMESTIC_START_KST_MINUTES = M(7);", shell)  # 2026-12-02 평일 07:00
         # 2026-11-01 낡은 단언 제거(assertIn): k.minutes >= HOME_US_SWITCH_KST_MINUTES || k.minutes < HOME_DOMESTIC_S - 이후 변경으로 코드가 바뀌어 현행과 불일치
         # 2026-11-01 낡은 단언 제거(assertIn): var SWITCH_HOURS = [8, 20]; - 이후 변경으로 코드가 바뀌어 현행과 불일치
         for source in (main, board, news, widgets):

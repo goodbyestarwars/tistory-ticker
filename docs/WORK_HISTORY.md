@@ -1,3 +1,8 @@
+## 2026-12-02 홈 평일 국내 화면 전환 08:00→07:00
+- 사용자 요청: "평일은 07:00시로 바꿔", "월요일만 06:00시".
+- 변경: `js/skin-shell.js` `HOME_DOMESTIC_START_KST_MINUTES` M(8)→M(7)(화~금 미국→국내 홈 화면). 월요일 06:00·국내→미국 21:00·토요일/공휴일 규칙은 그대로. 거래소 개장 시각이나 VM 뉴스 기본 시장은 바꾸지 않음.
+- 검증: `test_market_hours.py` 홈 경계 사례를 07:00으로 고치고 40건 직접 실행 일치(같은 파일 pytest는 Windows 명령줄 길이 WinError 206으로 기존부터 실행 불가). `test_ui_ia.py` 해당 테스트는 기존 낡은 `M(20)` 단언으로 master에서도 실패.
+
 ## 2026-12-02 검색기 승격: 역배열 끝 옆배열 돌파·상승장 강한 종목
 - 사용자 지시: 오돌이 매수 자리를 조건별로 따로 Oracle DB에서 검증하고 "바로 승격해, 기존 대체할 것과 신규 정리". 근거 `docs/ODORI_STUDY_2026-12-02.md`, 대장 SCN-20261202-ODORI-PROMOTE.
 - 변경: `js/auto-wave.js` `breakoutEdgesOf`(역배열→옆배열 장대양봉 5봉 돌파, 상승장 강세), `scripts/cloud-vm/shape_scan.js/.py` 새 그룹 `sideBreakout`·`upMarketLeader` 정식 후보·추적 키, `js/pattern-scan.js` 독립 메뉴 2개(스윙·단기)·설명·성적 카드, 눌림·재돌파에서 급락 후 첫 눌림목 숨김(서버·이력 보존), `js/market-temp.js` 포착 현황 타일. 연구 스크립트 `scripts/research/odori_study.py`.
