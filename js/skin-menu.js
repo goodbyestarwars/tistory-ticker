@@ -111,26 +111,45 @@
   // 2026-10-03 사용자 요청(참고 이미지: 호버하면 아래로 둥근 카드가 펼쳐지고 항목마다 둥근 아이콘 타일):
   // PC(721px 이상)에서는 2차 메뉴 줄 대신 1차 메뉴 아래에 하위 메뉴 카드(.nav-dropdown)를 띄운다.
   // 모바일은 예전처럼 2차 메뉴 줄을 쓴다(카드는 CSS로 숨긴다).
-  // 2026-10-23 아이콘 정비: Lucide(ISC, legal/opensource-license.html) 24x24 격자·선 1.75로 통일하고 항목 뜻에 맞췄다.
+  // 2026-10-23 아이콘 정비: Lucide(ISC, legal/opensource-license.html) 24x24 격자로 통일하고 항목 뜻에 맞췄다.
+  // 2026-12-02 사용자 지시("선명하고 확실한 것으로"): 선 1.75→2, 핵심 면을 옅게 채운 두 톤으로 바꿔
+  // 작은 크기에서도 모양이 한눈에 구분되게 했다(같은 격자·같은 키·같은 매핑, 경로만 교체).
+  var NAV_FILL = ' fill="currentColor" fill-opacity=".22" stroke="none"';
   var NAV_ICON_PATHS = {
-    briefing: '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/>',
-    news: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>',
-    map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/>',
-    temp: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
-    indicators: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
-    stocks: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 11h8"/><path d="M7 16h3"/><path d="M7 6h12"/>',
-    analysis: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="m7.5 13 2.5-2.5 1.5 1.5L14.5 8.5"/>',
-    pattern: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/>',
-    strategy: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-    valuation: '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
-    independentChart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
-    averaging: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
-    nasdaqFx: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
-    autoTrader: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
-    tradingTool: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
-    settings: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
-    health: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
-    dot: '<circle cx="12" cy="12" r="3"/>'
+    // 마켓브리핑: 철한 노트(책등 채움)
+    briefing: '<path d="M4 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M4 4a2 2 0 0 1 2-2h2v20H6a2 2 0 0 1-2-2Z"' + NAV_FILL + '/><path d="M8 2v20"/><path d="M12 7h4"/><path d="M12 11h4"/><path d="M12 15h2"/>',
+    // 주요 뉴스: 신문(머리기사 칸 채움)
+    news: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect x="10" y="6" width="8" height="4" rx=".5"' + NAV_FILL + '/><path d="M10 6h8v4h-8z"/><path d="M18 14h-8"/><path d="M15 18h-5"/>',
+    // 마켓 대동여지도: 접힌 지도(가운데 면 채움) + 위치 점
+    map: '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3Z"/><path d="M9 3v15l6 3V6Z"' + NAV_FILL + '/><path d="M9 3v15"/><path d="M15 6v15"/>',
+    // 증시온도: 온도계(구슬·눈금 채움)
+    temp: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><circle cx="12" cy="17.5" r="2.2" fill="currentColor" stroke="none"/><path d="M12 9v6.5"/><path d="M18 5h2"/><path d="M18 9h2"/><path d="M18 13h2"/>',
+    // 시장지표: 계기판(바늘)
+    indicators: '<path d="M3.34 19a10 10 0 1 1 17.32 0Z"' + NAV_FILL + '/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.6" fill="currentColor" stroke="none"/><path d="M6 13h1"/><path d="M17 13h1"/>',
+    // 국내 주요종목: 막대 순위표
+    stocks: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><rect x="7" y="12" width="3" height="6" rx=".5"' + NAV_FILL + '/><rect x="12" y="8" width="3" height="10" rx=".5"' + NAV_FILL + '/><rect x="17" y="4" width="3" height="14" rx=".5"' + NAV_FILL + '/><path d="M7 12h3v6H7z"/><path d="M12 8h3v10h-3z"/><path d="M17 4h3v14h-3z"/>',
+    // 종목분석: 돋보기 + 상승선
+    analysis: '<circle cx="10.5" cy="10.5" r="7.5"' + NAV_FILL + '/><circle cx="10.5" cy="10.5" r="7.5"/><path d="m21 21-5.2-5.2"/><path d="m6.5 12.5 2.5-2.5 1.8 1.8 3.2-3.3"/>',
+    // 검색기: 스캔 틀 + 표적(가운데 채움)
+    pattern: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="4"' + NAV_FILL + '/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+    // 전략검색: 과녁(중심 채움)
+    strategy: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"' + NAV_FILL + '/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
+    valuation: '<circle cx="12" cy="12" r="10"' + NAV_FILL + '/><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
+    // 독립 차트: 선 아래 면 채움
+    independentChart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 17v-4l3-3 4 4 6-6v9Z"' + NAV_FILL + '/><path d="m7 13 3-3 4 4 6-6"/>',
+    // 물타기 계산기: 계산기(화면 채움)
+    averaging: '<rect width="16" height="20" x="4" y="2" rx="2"/><rect x="7.5" y="5.5" width="9" height="4" rx=".5"' + NAV_FILL + '/><path d="M7.5 5.5h9v4h-9z"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+    // 미국주식 환율 계산기: 달러 동전 + 교환 화살표
+    nasdaqFx: '<circle cx="8" cy="8" r="6"' + NAV_FILL + '/><circle cx="8" cy="8" r="6"/><path d="M8 5v6"/><path d="M9.8 6.2H7.3a1.1 1.1 0 0 0 0 2.2h1.4a1.1 1.1 0 0 1 0 2.2H6.2"/><path d="M14 18h7"/><path d="m18 15 3 3-3 3"/><path d="M18 6a4 4 0 0 1 3 4"/>',
+    // 계좌관리: 로봇(얼굴 채움)
+    autoTrader: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"' + NAV_FILL + '/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none"/>',
+    // 트레이딩 도구: 터미널 창
+    tradingTool: '<rect x="2" y="4" width="20" height="16" rx="2"' + NAV_FILL + '/><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3"/><path d="M12 15h5"/>',
+    // 화면 설정: 슬라이더(손잡이 채움)
+    settings: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/><circle cx="9" cy="6" r="2.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="7" cy="18" r="2.2" fill="currentColor" stroke="none"/>',
+    // 시스템 상태: 하트비트 모니터
+    health: '<rect x="2" y="3" width="20" height="18" rx="2"' + NAV_FILL + '/><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M6 12h2.5l2-4 3 8 2-4H18"/>',
+    dot: '<circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>'
   };
 
 
@@ -162,7 +181,7 @@
       return '<a class="nav-dd-item' + (active ? ' active' : '') + '" href="' + child.href + '" role="menuitem"'
         + (child.tool ? ' data-invest-tool="' + child.tool + '"' : '')
         + (active ? ' aria-current="page"' : '') + '>'
-        + '<span class="nav-dd-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'
+        + '<span class="nav-dd-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
         + NAV_ICON_PATHS[navIconKey(child)] + '</svg></span><span class="nav-dd-label">' + child.label + '</span></a>';
     }).join('');
     return '<div class="nav-dropdown"><div class="nav-dd-card" role="menu" aria-label="' + item.label + ' 하위 메뉴">' + links + '</div></div>';
