@@ -3502,7 +3502,10 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     var cards = Array.prototype.slice.call(feed.querySelectorAll(':scope > .post-card:not(.notice-card)'));
     var isMarketBriefing = decodeURIComponent(location.pathname) === '/category/마켓 브리핑';
-    if (!cards.length || (cards.length < 2 && !isMarketBriefing)) return;
+    if (!cards.length || (cards.length < 2 && !isMarketBriefing)) {
+      if (isMarketBriefing) document.documentElement.classList.add('ba-settled');   // 가릴 목록이 없으면 바로 푼다
+      return;
+    }
 
     var BLOCK_SEQUENCE = [
       { key: 'hero', min: 2, max: 5 },   // 최신 대표 1 + 헤드라인 최대 4
@@ -3584,13 +3587,22 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       }
       if (window.NineBriefingArchive) initArchive();
       else {
+        // 2026-12-02: 검색 색인을 기록실 JS를 받은 뒤가 아니라 같이 받기 시작한다(같은 주소라 기록실이 이 요청을 기다린다).
+        if (!window.NINE_BRIEFING_INDEX && !document.querySelector('script[data-briefing-index-preload]')) {
+          var indexScript = document.createElement('script');
+          indexScript.src = archiveBase + 'data/briefing-index.js?v=' + Math.floor(Date.now() / 600000);
+          indexScript.async = true;
+          indexScript.setAttribute('data-briefing-index-preload', '1');
+          document.head.appendChild(indexScript);
+        }
         var archiveScript = document.createElement('script');
-        archiveScript.src = archiveBase + 'js/briefing-archive.js?v=20261129-storyboard';
+        archiveScript.src = archiveBase + 'js/briefing-archive.js?v=20261202-no-flash';
         archiveScript.async = true;
         archiveScript.onload = initArchive;
         archiveScript.onerror = function () {
           // 불러오지 못해도 기존 티스토리 카드·날짜·URL·페이지 번호를 그대로 이용할 수 있다.
           console.warn('[BriefingArchive] 검색 모듈 미수신, 기존 목록을 유지합니다.');
+          document.documentElement.classList.add('ba-settled');
         };
         document.head.appendChild(archiveScript);
       }
