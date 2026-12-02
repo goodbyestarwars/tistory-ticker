@@ -17,7 +17,9 @@ from market_calendar import is_kr_trading_day
 MARKETS = ('KOSPI', 'KOSDAQ')
 WINDOWS = (5, 20, 60, 224)
 MASTER_PREFIX = 'window.DCF_MARKETS='
-_chart_cache = {'key': None, 'until': 0, 'data': None}
+# Keyed by (day, master mtime): the close overview may ask for today and the previous session
+# in the same refresh while today's nightly batch is still running (2026-12-02).
+_chart_cache = {}
 _history_lock = Lock()
 
 
@@ -147,14 +149,65 @@ def cached_market_summary(conn, day):
     path = _master_path()
     key = (day, path.stat().st_mtime_ns)
     now = time.monotonic()
-    if _chart_cache['key'] != key or now >= _chart_cache['until']:
+    hit = _chart_cache.get(key)
+    if hit is None or now >= hit['until']:
         members = load_members(path)
         # Keep every denominator on the same SQLite snapshot while the nightly batch writes.
         with conn:
             conn.execute('BEGIN')
             summary = market_summary(conn, members, day.isoformat(), _previous_session(day).isoformat())
-        _chart_cache.update(key=key, until=now + 15 * 60, data=summary if _has_market_data(summary) else None)
-    return _chart_cache['data']
+        hit = {'until': now + 15 * 60, 'data': summary if _has_market_data(summary) else None}
+        for old in [k for k, v in _chart_cache.items() if now >= v['until'] or k[1] != key[1]]:
+            _chart_cache.pop(old, None)
+        _chart_cache[key] = hit
+    return hit['data']
+
+
+def _has_stock_data(summary):
+    """True once the basis day's stock bars are in (the index alone does not count)."""
+    return bool(summary) and any(
+        row.get('sample') or any(window['sample'] for window in row['aboveMA'].values())
+        for market, row in summary['markets'].items() if market in MARKETS)
+
+
+def close_overview(conn, scan_cache, now, logger=None):
+    """Return (basis, current, shown) for the market-temperature close cards.
+
+    The basis flips to today at 20:00 KST, but the nightly batch that stores today's stock
+    bars and scanner results starts at 20:10. Until each part is ready, show the previous
+    session's close for that part (each part keeps its own asOf) instead of '미집계'.
+    `current` holds only today's parts and is what gets saved as today's history.
+    """
+    basis = close_basis(now)
+    current = {'market': None, 'scanners': None}
+    try:
+        current['market'] = cached_market_summary(conn, basis)
+    except Exception:
+        if logger:
+            logger.exception('마감 시장 체력 집계 실패')
+    if scan_cache is not None:
+        try:
+            current['scanners'] = scanner_summary(conn, scan_cache, basis.isoformat(), now)
+        except Exception:
+            if logger:
+                logger.exception('검색기 포착 현황 집계 실패')
+    shown = dict(current)
+    previous = _previous_session(basis)
+    if not _has_stock_data(current['market']):
+        try:
+            fallback = cached_market_summary(conn, previous)
+            if _has_stock_data(fallback):
+                shown['market'] = fallback
+        except Exception:
+            if logger:
+                logger.exception('직전 거래일 시장 체력 집계 실패')
+    if current['scanners'] is None and scan_cache is not None:
+        try:
+            shown['scanners'] = scanner_summary(conn, scan_cache, previous.isoformat(), now)
+        except Exception:
+            if logger:
+                logger.exception('직전 거래일 검색기 포착 현황 집계 실패')
+    return basis, current, shown
 
 
 def scanner_summary(conn, scan_cache, basis, now):

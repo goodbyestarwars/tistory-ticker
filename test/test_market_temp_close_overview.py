@@ -96,3 +96,23 @@ def test_history_upsert_preserves_last_verified_section(monkeypatch, tmp_path):
     monkeypatch.setattr(extras.db_schema, 'get_conn', lambda read_only: sqlite3.connect(db))
     assert extras.historical_overview(date(2026, 11, 26)) == {'market': market, 'scanners': scanner}
     assert extras.historical_overview(date(2026, 11, 28)) == {'market': None, 'scanners': None}
+
+
+def test_close_overview_shows_previous_session_until_tonight_batch(monkeypatch):
+    # 2026-12-02: 20:00에 기준일이 오늘로 바뀌어도 오늘 종목 일봉·검색기 결과가 들어오기 전에는
+    # 직전 거래일 집계를 보이고, 오늘 이력에는 오늘 것만 남긴다.
+    now = datetime(2026, 12, 2, 20, 5)
+    today, prev = date(2026, 12, 2), date(2026, 12, 1)
+    full = lambda day: {'asOf': day.isoformat(), 'markets': {m: {'sample': 3, 'aboveMA': {'5': {'sample': 3}}} for m in extras.MARKETS}}
+    index_only = {'asOf': today.isoformat(), 'markets': {m: {'indexChangePct': 1.0, 'sample': 0, 'aboveMA': {'5': {'sample': 0}}} for m in extras.MARKETS}}
+    monkeypatch.setattr(extras, 'cached_market_summary', lambda conn, day: index_only if day == today else full(day))
+    monkeypatch.setattr(extras, 'scanner_summary', lambda conn, cache, basis, now: {'asOf': basis} if basis == prev.isoformat() else None)
+    basis, current, shown = extras.close_overview(None, {'x': 1}, now)
+    assert basis == today
+    assert current == {'market': index_only, 'scanners': None}
+    assert shown['market']['asOf'] == prev.isoformat() and shown['scanners'] == {'asOf': prev.isoformat()}
+    # 오늘 자료가 들어오면 오늘 것을 그대로 쓴다.
+    monkeypatch.setattr(extras, 'cached_market_summary', lambda conn, day: full(day))
+    monkeypatch.setattr(extras, 'scanner_summary', lambda conn, cache, basis, now: {'asOf': basis})
+    _, current, shown = extras.close_overview(None, {'x': 1}, now)
+    assert shown == current and shown['market']['asOf'] == today.isoformat()

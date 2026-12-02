@@ -436,19 +436,16 @@ def refresh_once(conn_factory, week52_cache_file, kofia_factory, scan_loader=Non
                 LOGGER.debug('kofia fetch failed - creditRisk 없이 계산', exc_info=True)
             now_kst = datetime.now(KST)
             result = build(conn, week52_cache_file, kofia, now_kst)
-            basis = market_temp_extras.close_basis(now_kst)
-            extras = {'market': None, 'scanners': None}
-            try:
-                extras['market'] = market_temp_extras.cached_market_summary(conn, basis)
-            except Exception:
-                LOGGER.exception('마감 시장 체력 집계 실패')
+            # 20:00~저녁 배치 완료 사이에는 오늘 종목 일봉·검색기 결과가 없다. 그동안 화면은
+            # 직전 거래일 마감 집계를 보이고(각 카드의 asOf로 날짜 표시), 이력은 오늘 것만 저장한다(2026-12-02).
+            scan_cache = None
             if scan_loader is not None:
                 try:
-                    extras['scanners'] = market_temp_extras.scanner_summary(
-                        conn, scan_loader(), basis.isoformat(), now_kst)
+                    scan_cache = scan_loader()
                 except Exception:
                     LOGGER.exception('검색기 포착 현황 집계 실패')
-            result['closeOverview'] = extras
+            basis, extras, shown = market_temp_extras.close_overview(conn, scan_cache, now_kst, LOGGER)
+            result['closeOverview'] = shown
             try:
                 market_temp_extras.ensure_history_schema(conn)
                 market_temp_extras.save_history(conn, basis.isoformat(), extras)
