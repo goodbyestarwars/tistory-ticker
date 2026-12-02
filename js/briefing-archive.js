@@ -35,6 +35,12 @@
   function load(src) {
     return new Promise(function (resolve, reject) {
       if (global.NINE_BRIEFING_INDEX && /briefing-index\.js/.test(src)) { resolve(); return; }
+      var pending = document.querySelector('script[data-briefing-index-preload]');
+      if (pending && pending.src === src) {
+        pending.addEventListener('load', function () { resolve(); });
+        pending.addEventListener('error', function () { reject(new Error('검색 색인 다운로드 실패')); });
+        return;
+      }
       var node = document.createElement('script');
       node.src = src;
       node.async = true;
@@ -101,6 +107,9 @@
     }
     return total;
   }
+  // 첫 화면 가림(style.css의 html:not(.ba-settled))을 푼다.
+  function settle() { document.documentElement.classList.add('ba-settled'); }
+  function indexUrl() { return BASE + 'data/briefing-index.js?v=' + Math.floor(Date.now() / 600000); }
   function mount(opts) {
     var shelf = opts.shelf;
     var cards = opts.cards;
@@ -198,6 +207,7 @@
       more.hidden = shown >= matches.length;
     }
     function fallback(error) {
+      settle();
       panel.classList.add('ba-fallback');
       state.textContent = '전체 색인 미제공 · 현재 페이지에서만 검색';
       panel.querySelector('.ba-controls').hidden = true;
@@ -223,7 +233,7 @@
       if (error && global.console) console.warn('[BriefingArchive]', error.message || error);
     }
     // 색인 파일 주소가 고정이면 브라우저가 이전 색인을 다시 써서 새 글이 늦게 보인다. 10분 단위로 주소를 바꿔 새로 받는다.
-    load(BASE + 'data/briefing-index.js?v=' + Math.floor(Date.now() / 600000)).then(function () {
+    load(indexUrl()).then(function () {
       index = global.NINE_BRIEFING_INDEX;
       if (!index || index.schemaVersion !== 1 || !Array.isArray(index.posts) || !index.posts.length) {
         throw new Error('검색 색인 계약 오류');
@@ -278,6 +288,7 @@
       });
       more.addEventListener('click', append);
       update();
+      settle();
     }).catch(fallback);
   }
   global.NineBriefingArchive = { mount:mount, score:score, topicsOf:topicsOf, tagHtml:tagHtml };

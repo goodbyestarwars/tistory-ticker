@@ -2498,6 +2498,15 @@ html.dark .home-hidden-widgets button:hover { background: var(--dk-hover) !impor
     scrollbar-width: none; touch-action: pan-x pan-y;
   }
   html body .feed .briefing-shelf-track::-webkit-scrollbar { display: none; }
+  /* 2026-12-02 사용자 지적("불러오기 전에 전 css 화면을 불러와"): 마켓 브리핑 목록은 티스토리 원본 카드 →
+     옛 가로 선반 → 스토리보드 순으로 약 2초간 바뀌어 보였다. 페이지 제목 메타로 이 카테고리만 골라
+     기록실이 그려질 때까지(html.ba-settled) 원본 카드·선반·페이지 번호를 가린다. JS가 끝내 안 돌아도
+     4초 뒤에는 저절로 다시 보인다(원본 목록 보존). :has 미지원 브라우저는 예전처럼 보인다. */
+  html:has(meta[property="og:title"][content="'마켓 브리핑' 카테고리의 글 목록"]):not(.ba-settled) body .feed > :is(.post-card, .briefing-shelf, .pagination, .feed-block) {
+    visibility: hidden;
+    animation: nine-ba-reveal 0s linear 4s forwards;
+  }
+  @keyframes nine-ba-reveal { to { visibility: visible; } }
   html body .feed .briefing-shelf .post-card.feed-briefing-cards-item {
     display: flex !important; flex-direction: column; flex: 0 0 300px;
     width: 300px; height: 400px; min-width: 0; margin: 0 !important; padding: 24px !important;
