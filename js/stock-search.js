@@ -1401,11 +1401,13 @@
       if (Drawing) indexDrawingCtl = Drawing.attach({
         core: global.NineChartCore, container: host, chart: indexChart, series: series,
         // 예전 캔버스 배치에서 저장된 잘못된 좌표를 다시 그리지 않는다.
+        // 2026-12-02 사용자 지시: 지수 차트 그림도 종목 차트처럼 로그인 계정(/chart-drawings)에 저장한다.
+        // 저장 이름 INDEX_V2_<지수>는 종목 코드와 겹치지 않고, 지수 차트는 일·주·월봉뿐이라 서버 주기와 같다.
         bars: bars, key: 'INDEX_V2_' + symbol, timeframe: indexTimeframe,
         className: 'ss-drawing-layer', ariaLabel: '지수 차트 그리기 영역',
         bounds: 'container', point: 'anchored', tools: ['line', 'pencil', 'circle', 'box', 'hline', 'measure'],
         buttons: stockDrawingButtons(host), store: STOCK_DRAWING_STORE,
-        style: { stroke: '#e11d48', dots: true, previewDash: true }, sync: false
+        style: { stroke: '#e11d48', dots: true, previewDash: true }, sync: indexTimeframe !== 'minute'
       });
       global.NineChartCore.wireChartCaptureButtons(panel, function () {
         return { chart: indexChart, container: host, code: 'INDEX:' + symbol,

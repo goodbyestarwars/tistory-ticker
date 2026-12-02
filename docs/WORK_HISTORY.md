@@ -1,3 +1,8 @@
+## 2026-12-02 종목검색 지수 차트 그림 계정 저장
+- 사용자 요청: "지수차트도 저장하게 하면 문제가 생기나?" → "바꿔".
+- 변경: `js/stock-search.js` 지수 바로가기 차트(KOSPI·KOSDAQ·미국 지수)의 그리기 `sync: false` → `indexTimeframe !== 'minute'`. 종목 차트와 같은 공통 `chart-drawing.js` 계정 저장(브라우저 저장 우선, 로그인 시 /chart-drawings, 서버에 없으면 이 브라우저 그림을 한 번 올림). 저장 이름 `INDEX_V2_<지수>`·브라우저 키 그대로. 시장지표·선물 화면 차트는 범위 밖이라 그대로.
+- 검증: 서버 `chart_drawings` 코드 형식(영숫자·밑줄 20자)·주기(day/week/month)·계정당 600행 한도와 대조. 미확인: 로그인 계정 실제 저장 왕복(테스트 브라우저 미로그인).
+
 ## 2026-12-02 호가창 한 줄 요약
 - 사용자 요청: 호가창 설명의 "한 줄 요약을 넣어줘".
 - 변경: `js/order-book.js` `bookOneLine`이 배지와 같은 판정(호가 역상 `IMBALANCE_RATIO`, `findWallCandidate` 벽·허수 의심 제외, `sweepOrderAmount` 5천만원 소화, 최근 체결 유무)으로 결론 한 줄을 만들어 배지 위 `#obOneLine`에 표시. 국내 호가만, 미국 호가창은 비움. `css/order-book.css` 옅은 패널(다크 `--dk-inner`), `css/stock-search.css` 격자 전체 폭. 방향 예측·주문·검색기와 연결 없음.
