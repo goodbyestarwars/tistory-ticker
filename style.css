@@ -2351,7 +2351,8 @@ html.dark .home-hidden-widgets button:hover { background: var(--dk-hover) !impor
   }
   html body #market-temp .mtm h1,
   html body .post-single:has(.mi-wrap #kospi-futures) .post-single-title,
-  html body .post-single:has(:is(#market-temp, #foreign-flow, #pattern-scan, #strategy-search, #stock-search, #stock-calendar, #auto-trader)) .post-single-header .post-single-title,
+  /* 2026-12-02 사용자 지적("시험 데이터 폰트 기존 메뉴처럼"): 같은 관리자 페이지의 시스템 상태·시험 데이터 보기도 포함. */
+  html body .post-single:has(:is(#market-temp, #foreign-flow, #pattern-scan, #strategy-search, #stock-search, #stock-calendar, #auto-trader, #system-health, #lab-data)) .post-single-header .post-single-title,
   html body .it-modal :is(#itTitle, #itFxTitle),
   /* 2026-11-29 제목 통일: 로그인 창·미국주식·DCF 페이지 제목도 같은 24/22px 명조 700. */
   html body :is(.account-login-heading h2, .us-stocks-heading h2, #dcf h1) {
@@ -7896,7 +7897,7 @@ html body :is(.sector-card-title, .mt-section-title, .dmi-subheading h3,
   line-height: 1.4 !important;
   letter-spacing: 0 !important;
 }
-html body .post-single:has(:is(#market-temp, #pattern-scan, #stock-search, .mi-wrap, #stock-calendar, #foreign-flow, #auto-trader)) .post-single-title,
+html body .post-single:has(:is(#market-temp, #pattern-scan, #stock-search, .mi-wrap, #stock-calendar, #foreign-flow, #auto-trader, #system-health, #lab-data)) .post-single-title,
 html body :is(.dmi-heading h2, .mt-page-title, .ps-title, .ss-title, .sc-title) {
   font-family: var(--font-serif) !important;
   font-weight: 700 !important;
