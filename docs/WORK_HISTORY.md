@@ -8,6 +8,12 @@
 - 변경: `js/skin-shell.js` `HOME_DOMESTIC_START_KST_MINUTES` M(8)→M(7)(화~금 미국→국내 홈 화면). 월요일 06:00·국내→미국 21:00·토요일/공휴일 규칙은 그대로. 거래소 개장 시각이나 VM 뉴스 기본 시장은 바꾸지 않음.
 - 검증: `test_market_hours.py` 홈 경계 사례를 07:00으로 고치고 40건 직접 실행 일치(같은 파일 pytest는 Windows 명령줄 길이 WinError 206으로 기존부터 실행 불가). `test_ui_ia.py` 해당 테스트는 기존 낡은 `M(20)` 단언으로 master에서도 실패.
 
+## 2026-12-02 마켓 대동여지도: 전력/에너지 등 분야가 첫 페이지에서 빠지던 문제
+- 사용자 지적: "오늘 전력·전지가 올랐는데 섹터가 없어". 실제로는 `전력/에너지`(LS +10.3%·산일전기 +10.2%·가온전선 +8.1% 등) 분야가 있었지만 오른쪽 분야 목록 1쪽에 없었다.
+- 원인: 분야 목록·순서·평균 등락이 첫 표본 시세(255종목)만 써서, 관계도가 이어서 조회한 나머지 시세(`extraQuotes`)가 반영되지 않았다. 표본 밖 종목이 많은 분야는 시총 합이 거의 0으로 잡혀 뒤 페이지로 밀렸다. 분야 시총 합은 과거 비교 자료(RS)가 있는 종목만 더하고 있었다.
+- 변경: `js/market-map.js` `stocksOf`가 `extraQuotes`를 함께 쓰고, 분야 시총 합은 시세로 확인된 모든 종목으로 계산(좌표 RS 평균은 기존대로). API·호출 수·데이터 변경 없음.
+- 검증: 신규 `test_market_map_extra_quotes.js`(추가 시세 반영·분야 순서·RS 없는 시총 합산), `test_market_map.js` 77행 기존 실패는 master와 같음, `test_market_map_graph.js`·`test_market_map_zoom.js` 통과, 운영 페이지 관찰.
+
 ## 2026-12-02 역배열 끝 옆배열 돌파 실계좌 연결(판단 로그 표시)
 - 사용자 승인: "옆배열 돌파만 연결". 비공개 autotrader-private PR #21 병합(후보 수집 `groups.sideBreakout`, 칸 `SIDEBRK`, 주도주 다음 순서·전역 1종목, 매도 exit-sb1). 상승장 강한 종목은 연결하지 않음.
 - 변경(이 저장소): `scripts/cloud-vm/autotrader_control.py` 판단 로그 허용 검색기에 `revSideBreakout`, `js/auto-trader.js` 검색기 이름·SIDE_* 사유·엔진 상태 문구.

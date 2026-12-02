@@ -200,6 +200,10 @@
   }
   function stocksOf(state) {
     var byCode=Object.create(null);
+    // 2026-12-02: 관계도가 이어서 조회한 나머지 종목 시세(extraQuotes)도 목록·분야 순서·평균 등락에 쓴다.
+    // 표본 시세만 쓰면 표본 밖 종목이 많은 분야(예: 전력/에너지)의 시총이 거의 0으로 잡혀 뒤 페이지로 밀렸다.
+    var extra=state.extraQuotes||{};
+    Object.keys(extra).forEach(function(code){byCode[code]=extra[code];});
     state.quotes.forEach(function(q){if(q&&q.code)byCode[q.code]=q;});
     var term=state.search.trim().toLocaleLowerCase('ko-KR');
     return state.candidates.map(function(row){return toStock(row,byCode[row.code],state.rs);})
@@ -227,7 +231,8 @@
     var mean=function(field){return good.length?good.reduce(function(n,r){return n+r[field];},0)/good.length:null;};
     var daily=rows.filter(function(r){return r.rate!==null;});
     var rate=daily.length?daily.reduce(function(n,r){return n+r.rate;},0)/daily.length:null;
-    var caps=good.filter(function(r){return r.cap!==null;});
+    // 분야 크기·순서는 시세로 확인된 시총 합(과거 비교 자료 유무와 무관). 표시 위치(RS)는 그대로 good만 쓴다.
+    var caps=rows.filter(function(r){return r.cap!==null;});
     return {key:key,name:key,rows:rows,rs1m:mean('rs1m'),rs1y:mean('rs1y'),rate:rate,
       cap:caps.length?caps.reduce(function(n,r){return n+r.cap;},0):null,coverage:good.length,
       total:rows.length,kind:'group'};
