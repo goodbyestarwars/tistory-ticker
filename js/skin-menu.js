@@ -126,8 +126,9 @@
     map: '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3Z"/><path d="M9 3v15l6 3V6Z"' + NAV_FILL + '/><path d="M9 3v15"/><path d="M15 6v15"/>',
     // 증시온도: 온도계(구슬·눈금 채움)
     temp: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><circle cx="12" cy="17.5" r="2.2" fill="currentColor" stroke="none"/><path d="M12 9v6.5"/><path d="M18 5h2"/><path d="M18 9h2"/><path d="M18 13h2"/>',
-    // 시장지표: 계기판(바늘)
-    indicators: '<path d="M3.34 19a10 10 0 1 1 17.32 0Z"' + NAV_FILL + '/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.6" fill="currentColor" stroke="none"/><path d="M6 13h1"/><path d="M17 13h1"/>',
+    // 시장지표: 둥근 계기판(바늘). 2026-12-02 사용자 지적("아이콘 반만 나온다"): 아래가 트인 반원 계기판이
+    // 잘린 것처럼 보여 다른 아이콘과 같은 꽉 찬 원 안에 눈금·바늘을 넣었다.
+    indicators: '<circle cx="12" cy="12" r="10"' + NAV_FILL + '/><circle cx="12" cy="12" r="10"/><path d="M6.5 12H5"/><path d="M19 12h-1.5"/><path d="M8.1 8.1 7.05 7.05"/><path d="M12 6.5V5"/><path d="m12 13 4.2-4.2"/><circle cx="12" cy="13" r="1.6" fill="currentColor" stroke="none"/><path d="M9 17.5h6"/>',
     // 국내 주요종목: 막대 순위표
     stocks: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><rect x="7" y="12" width="3" height="6" rx=".5"' + NAV_FILL + '/><rect x="12" y="8" width="3" height="10" rx=".5"' + NAV_FILL + '/><rect x="17" y="4" width="3" height="14" rx=".5"' + NAV_FILL + '/><path d="M7 12h3v6H7z"/><path d="M12 8h3v10h-3z"/><path d="M17 4h3v14h-3z"/>',
     // 종목분석: 돋보기 + 상승선
