@@ -9,8 +9,13 @@ AI가 시작 토큰을 아끼면서 필요한 정보만 읽도록 문서를 목�
 | 위치 | 용도 | 로딩 |
 |---|---|---|
 | `../AGENTS.md` | ChatGPT·Codex가 `CLAUDE.md`로 이동하는 진입점 | 에이전트 시작 시 |
-| `../CLAUDE.md` | 짧은 공통 정책·원본 문서 인덱스 | 작업 시작 시 |
-| `SERVICE_MAP.md` | 서비스·메뉴·공급자·DB·스케줄·주문 경계 상세 지도(규칙 원문은 자동매매 전용 문서) | 관련 구간만 |\n| `../quant-autotrade/docs/TRADING_RULES.md` | 자동매매 **매매규칙 공식 기준**: 우선순위·매수·청산·자금·주문 게이트 | 자동매매 정책 확인 |\n| `../quant-autotrade/docs/LIVE_OPERATIONS.md` | 실계좌 PC 설치/운영/승인 상태 및 코드·PC 불일치 | 설치·배포·안전 점검 |\n| `../quant-autotrade/docs/STRATEGY_TESTS.md` | 단타·스윙·중장기 모의/회귀/성과 근거와 미검증 항목 | 전략 검증 |\n| `../quant-autotrade/docs/CHANGELOG.md` | 자동매매 변경·승인·검증·적용 상태별 이력 | 정책 변경 시 |
+| [CLAUDE.md](../CLAUDE.md) | 공통 정책과 주제별 세부 정책 링크 | 작업 시작 시 |
+| [세부 정책 폴더](policies/) | 차트·검색기, 화면, 접근 권한, 시장 데이터·콘텐츠 | 변경하는 영역만 |
+| `SERVICE_MAP.md` | 서비스·메뉴·공급자·DB·스케줄·주문 경계 상세 지도(규칙 원문은 자동매매 전용 문서) | 관련 구간만 |
+| `../quant-autotrade/docs/TRADING_RULES.md` | 자동매매 **매매규칙 공식 기준**: 우선순위·매수·청산·자금·주문 게이트 | 자동매매 정책 확인 |
+| `../quant-autotrade/docs/LIVE_OPERATIONS.md` | 실계좌 PC 설치/운영/승인 상태 및 코드·PC 불일치 | 설치·배포·안전 점검 |
+| `../quant-autotrade/docs/STRATEGY_TESTS.md` | 단타·스윙·중장기 모의/회귀/성과 근거와 미검증 항목 | 전략 검증 |
+| `../quant-autotrade/docs/CHANGELOG.md` | 자동매매 변경·승인·검증·적용 상태별 이력 | 정책 변경 시 |
 | `../ARCHITECTURE.md` | 인프라, 호출 흐름, 배포 경로 | 구조·배포 작업 |
 | `../API_REFERENCE.md` | goodbyestar.cloud API 명세 | API 작업 |
 | `API_OPERATION_SPEC.md` | API 인증·WebSocket·운영·장애 대응 | 운영/배포 작업 |
@@ -46,9 +51,9 @@ AI가 시작 토큰을 아끼면서 필요한 정보만 읽도록 문서를 목�
 | `AI_COLLABORATION.md` | ChatGPT·Claude Code 공동 개발 협업 규약(Issue 논의·PR 검토·합의/미합의·실계좌 승인) | AI가 Issue/PR로 협업할 때 |
 | `SCANNER_CHANGELOG.md` | 검색기 현재 기준·과거 핵심 변경·전후 검증/배포 대장·다음 확인 항목 | 검색기 수정 전후 |
 | `SCANNER_HISTORY_INDEX.md` | 2026-07-11부터 복원한 검색기/전략검색/스캔 과거 원문·초기 커밋 색인 | 과거 변경 근거를 찾을 때만 |
-| `WORK_HISTORY.md` | 중요한 기능·구조·배포 이력(최근 50건) | 이력 확인·갱신 시 |
+| [WORK_HISTORY.md](WORK_HISTORY.md) | 최근 작업 이력 50건과 이전 기록 링크 | 관련 항목만 |
 | `SCHEDULER_CONSOLIDATION_2026-10-20.md` | PC·VM·Actions·GAS 스케줄 통합 근거, 기준 성능, 원상복구 | 스케줄러 운영·점검 |
-| `history/WORK_HISTORY_*.md` | 옮겨 둔 지난 이력 | 과거 항목을 `grep`으로 찾을 때만 |
+| [이력 보관 폴더](history/) | 이전 작업 기록 원문 | 날짜·제목·경로로 검색 |
 | `GAS_AUTO_DEPLOY.md` | GAS 자동 배포(GitHub Actions+clasp) 설정·확인 절차 | GAS 배포 작업 |
 | `MARKET_CHART_HISTORY.md` | 시장지표 5년 이력·VM 부하·용량·갱신 | 장기 차트 수정 |
 | `COMMODITY_SOURCES.md` | 에너지·원자재 선물 KIS 권한 실측·출처·월물·스테일 정책 | 원자재 소스 수정 |
@@ -67,7 +72,7 @@ AI가 시작 토큰을 아끼면서 필요한 정보만 읽도록 문서를 목�
 
 ## 유지 원칙
 
-- 공통 규칙은 `CLAUDE.md`에만 작성하고 `AGENTS.md`에 중복하지 않는다.
+- 공통 규칙은 `CLAUDE.md`에 둔다. 주제별 세부 정책은 해당 문서에서 갱신하고 `AGENTS.md`에는 진입 경로만 둔다.
 - 반복 절차는 `.claude/skills/`에 둔다.
 - 특정 경로의 규칙은 `.claude/rules/`에 둔다.
 - 중요한 작업내역은 `WORK_HISTORY.md`, 세부 변경은 Git 커밋에 둔다.
