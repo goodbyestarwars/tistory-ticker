@@ -125,8 +125,8 @@ test('expanded cloud is scattered in two dimensions, with zero overlaps at deskt
   });
 });
 test('sentence endings, conditionals and streak counts are not topic words',()=>{
-  const data=cloud.fromHeadlines([row('버핏이 말합니다 다음 증시 죽으면 다우 7거래일째 상승 반도체',1),row('그가 말합니다 다음 투자 죽으면 다우 3거래일째 반도체',2)],title,safe);
+  const data=cloud.fromHeadlines([row('버핏이 말합니다 다음 증시 죽으면 다우 7거래일째 상승 반도체 팔고 발목',1),row('그가 말합니다 다음 투자 죽으면 다우 3거래일째 반도체 팔고 발목',2)],title,safe);
   const words=Array.from(data.keywords,w=>w.text);
-  for(const bad of ['말합니다','다음','죽으면','거래일째']) assert(!words.includes(bad),bad);
+  for(const bad of ['말합니다','다음','죽으면','거래일째','팔고','발목']) assert(!words.includes(bad),bad);
   assert(words.includes('다우')&&words.includes('반도체'));
 });
