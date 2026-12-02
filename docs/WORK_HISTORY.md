@@ -1,3 +1,8 @@
+## 2026-12-03 국내 시총 TOP100 지도: 칸 묶음을 37개 섹터로
+- 사용자 지적("섹터가 너무 이상한데")·지시("37개 섹터로 바꿔"): WICS 대분류 10개라 2차전지가 IT/소재로 갈리고 로봇·방산·조선·지주사가 '산업재' 한 칸이었다.
+- 변경: `scripts/cloud-vm/market_board.py` `load_custom_sector_map()`(기존 `sector_cards.load_static_sector_map`으로 `data/sectors-v3.js` 읽기, 종목당 파일에 처음 나오는 섹터 1개, '코스피 3대장' 제외, 6시간 캐시·실패 시 직전 값). KOSPI/KOSDAQ TOP100(NAVER)·TOP20(KIS) 행의 `sector`를 37개 섹터 우선·없으면 WICS 대분류로, `industry`는 WICS 그대로, 행별 `sector_source`(custom/WICS)·`sector_basis` 'sectors-v3+WICS'·출처 문구 갱신. S&P 500·화면 JS·시총/시세 조회는 그대로.
+- 검증: `python -m pytest test/test_market_sector_top100.py`(37개 섹터 우선·WICS 대체·3대장 제외·실제 파일 대형주).
+
 ## 2026-12-03 뉴스 키워드 클라우드 군더더기 단어 제외
 - 사용자 지적: 주요뉴스 클라우드에 '말합니다'·'거래일째'·'다음'이 핵심어로 보임.
 - 변경: `js/news-keyword-cloud.js` 제목 단어 추출에서 문장 어미(…니다/…니까/…세요), 조건 어미(…으면/…다면/…려면), 연속 횟수(…째) 낱말과 불용어 '다음·새로운·그리고·하지만·이렇게·무엇'을 제외. 기업·인물 인식·빈도 산정·배치는 그대로.

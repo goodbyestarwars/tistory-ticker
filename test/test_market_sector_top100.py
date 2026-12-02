@@ -36,7 +36,8 @@ class CapUniverseTests(unittest.TestCase):
         prior=sys.modules.get('market_temp_data')
         sys.modules['market_temp_data']=module
         try:
-            env=dict(math=math,re=re,time=time,load_wics_map=lambda:{},
+            env=dict(math=math,re=re,time=time,load_wics_map=lambda:{'000010':{'sector':'IT','industry':'반도체와반도체장비'},'000020':{'sector':'소재','industry':'소재'}},
+                     load_custom_sector_map=lambda:{'000010':'반도체'},
                      _number=lambda x:float(str(x).replace(',','')) if x is not None else None)
             functions('scripts/cloud-vm/market_board.py',{'_fetch_domestic_cap_top100'},env)
             data=env['_fetch_domestic_cap_top100']('kospi',100)
@@ -45,6 +46,11 @@ class CapUniverseTests(unittest.TestCase):
             self.assertEqual(len({r['code'] for r in data['rows']}),100)
             self.assertEqual(data['rows'][0]['code'],'000010')
             self.assertEqual(data['rows'][-1]['code'],'001000')
+            # 37개 섹터가 있으면 그것, 없으면 WICS 대분류, 둘 다 없으면 미분류.
+            by_code={r['code']:r for r in data['rows']}
+            self.assertEqual((by_code['000010']['sector'],by_code['000010']['sector_source']),('반도체','custom'))
+            self.assertEqual((by_code['000020']['sector'],by_code['000020']['sector_source']),('소재','WICS'))
+            self.assertEqual(by_code['000030']['sector'],'미분류')
         finally:
             if prior is None: sys.modules.pop('market_temp_data',None)
             else: sys.modules['market_temp_data']=prior
@@ -63,6 +69,42 @@ class CapUniverseTests(unittest.TestCase):
         self.assertEqual(calls[0][-2]['CURR_GB'],'1')
         self.assertIn('KEYB',calls[0][-2])
         self.assertEqual(calls[0][-1],100)
+
+class CustomSectorMapTests(unittest.TestCase):
+    def _env(self):
+        import logging
+        env=dict(time=time,logger=logging.getLogger('t'),_WICS_MAP_TTL_SEC=60,
+                 _CUSTOM_SECTOR_SKIP=frozenset({'코스피 3대장'}),_custom_sector_cache={'t':0,'data':{}})
+        functions('scripts/cloud-vm/market_board.py',{'load_custom_sector_map'},env)
+        return env
+
+    def test_first_industry_sector_wins_and_broad_bucket_skipped(self):
+        module=types.ModuleType('sector_cards')
+        module.load_static_sector_map=lambda:{
+            '코스피 3대장':[{'code':'005930'}],
+            '반도체':[{'code':'005930'},{'code':'000660'}],
+            '우주항공':[{'code':'012450'}],
+            '방위산업':[{'code':'012450'}]}
+        prior=sys.modules.get('sector_cards'); sys.modules['sector_cards']=module
+        try:
+            got=self._env()['load_custom_sector_map']()
+            self.assertEqual(got,{'005930':'반도체','000660':'반도체','012450':'우주항공'})
+        finally:
+            if prior is None: sys.modules.pop('sector_cards',None)
+            else: sys.modules['sector_cards']=prior
+
+    def test_real_sector_file_has_primary_for_large_caps(self):
+        path=str(ROOT/'scripts'/'cloud-vm')
+        if path not in sys.path: sys.path.insert(0,path)
+        prior=sys.modules.pop('sector_cards',None)
+        try:
+            got=self._env()['load_custom_sector_map']()
+        finally:
+            if prior is not None: sys.modules['sector_cards']=prior
+        self.assertEqual(got.get('005930'),'반도체')
+        self.assertEqual(got.get('247540'),'2차전지')
+        self.assertEqual(got.get('086520'),'2차전지')
+
 
 if __name__ == '__main__':
     unittest.main()
