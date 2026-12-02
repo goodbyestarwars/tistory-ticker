@@ -177,6 +177,21 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
 #stock-calendar .sc-day:nth-child(7n+1) .sc-day-number { color: var(--sc-retro-sunday); }
 #stock-calendar .sc-day:nth-child(7n) .sc-day-number { color: var(--sc-retro-saturday); }
 #stock-calendar .sc-day.sc-today .sc-day-number { color: #fff; }
+/* 2026-12-02: 한국 공휴일은 일요일과 같은 빨간 날, 휴장은 숫자 아래 작은 표시 */
+#stock-calendar .sc-day.sc-kr-holiday,
+#stock-calendar .sc-day.sc-kr-holiday .sc-day-number { color: var(--sc-retro-sunday); }
+#stock-calendar .sc-day.sc-today.sc-kr-holiday .sc-day-number { color: #fff; }
+#stock-calendar .sc-holiday-tag {
+  margin-top: 3px; font: 600 clamp(8px, 1.1vw, 10px)/1.1 var(--font-ui, sans-serif);
+  color: var(--sc-retro-muted); white-space: nowrap; letter-spacing: 0;
+}
+#stock-calendar .sc-day.sc-kr-holiday .sc-holiday-tag { color: var(--sc-retro-sunday); }
+#stock-calendar .sc-day.sc-today .sc-holiday-tag { color: #fff; }
+#stock-calendar .sc-holiday-note {
+  margin: 0 0 10px; padding: 8px 12px; border-radius: 8px;
+  background: var(--sc-accent-soft); color: var(--text, inherit); font-size: 13px; line-height: 1.5;
+}
+#stock-calendar .sc-holiday-note.is-kr { color: var(--sc-retro-sunday); }
 #stock-calendar .sc-day.sc-day-empty { color: var(--sc-retro-muted); pointer-events: none; }
 #stock-calendar .sc-day-clickable { cursor: pointer; }
 #stock-calendar .sc-day-clickable:hover { background: var(--sc-accent-soft); }

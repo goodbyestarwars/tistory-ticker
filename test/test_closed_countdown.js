@@ -19,6 +19,7 @@ const cases = [
  ['2026-12-24T16:00:00+09:00', '2026-12-28T00:00:00.000Z'],
 ];
 for (const [now, expected] of cases) assert.equal(hours.nextKrRegularOpen(new Date(now)).toISOString(), expected, now);
-assert.equal(hours.nextKrRegularOpen(new Date('2026-12-30T16:00:00+09:00')), null);
-assert.equal(hours.nextKrRegularOpen(new Date('2027-01-01T00:00:00Z')), null);
+// 2026-12-02: 2027년 휴장일 표가 들어갔다. 1/1 신정·주말 다음 첫 거래일, 표가 없는 2028년은 여전히 null.
+assert.equal(hours.nextKrRegularOpen(new Date('2026-12-30T16:00:00+09:00')).toISOString(), '2027-01-04T00:00:00.000Z');
+assert.equal(hours.nextKrRegularOpen(new Date('2027-12-30T16:00:00+09:00')), null);
 console.log('next regular open: 11 weekend/holiday/boundary/unknown-year cases passed');
