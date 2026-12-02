@@ -764,6 +764,21 @@
         : '선택한 날짜';
     }
 
+    // 휴일 표시(2026-12-02 사용자 지시): 한국 공휴일은 빨간 날, 평일 휴장은 칸 아래 작은 표시(한국 휴장/미국 휴장).
+    // 표는 js/skin-shell.js MarketHours 한 곳(2026·2027)이며 표에 없는 해는 아무것도 표시하지 않는다.
+    function holidayMarks(key) {
+      var hours = global.MarketHours || {};
+      var kr = typeof hours.krHolidayInfo === 'function' ? hours.krHolidayInfo(key) : null;
+      var us = typeof hours.usHolidayName === 'function' ? hours.usHolidayName(key) : null;
+      var weekday = new Date(key + 'T12:00:00Z').getUTCDay();
+      var weekend = weekday === 0 || weekday === 6;
+      var krClosed = !!(kr && kr.marketClosed && !weekend);
+      var label = krClosed && us ? '한·미 휴장' : krClosed ? '한국 휴장' : us ? '미국 휴장' : '';
+      var title = [kr ? kr.name + (krClosed ? ' · 국내 증시 휴장' : '') : '', us ? '미국 ' + us + ' · 뉴욕 증시 휴장' : '']
+        .filter(Boolean).join(' / ');
+      return { kr: kr, us: us, label: label, title: title };
+    }
+
     function hasEventOn(events, key, marketFilter) {
       return (events || []).some(function (event) {
         return eventMatchesMarket(event, marketFilter)
@@ -786,9 +801,15 @@
         var classes = ['sc-day', 'sc-day-clickable'];
         if (key === todayKey) classes.push('sc-today');
         if (key === state.selectedKey) classes.push('sc-selected');
+        var holiday = holidayMarks(key);
+        if (holiday.kr && holiday.kr.publicHoliday) classes.push('sc-kr-holiday');   // 한국 공휴일은 빨간 날
+        if (holiday.label) classes.push('sc-market-closed');
         cells.push('<button type="button" class="' + classes.join(' ') + '" data-calendar-date="' + key + '" aria-label="'
-          + (state.viewMonth + 1) + '월 ' + day + '일' + (hasEventOn(state.events, key, state.marketFilter) ? ', 일정 있음' : '') + '" aria-pressed="'
-          + (key === state.selectedKey ? 'true' : 'false') + '"><span class="sc-day-number">' + day + '</span>'
+          + (state.viewMonth + 1) + '월 ' + day + '일' + (holiday.title ? ', ' + escapeHtml(holiday.title) : '')
+          + (hasEventOn(state.events, key, state.marketFilter) ? ', 일정 있음' : '') + '" aria-pressed="'
+          + (key === state.selectedKey ? 'true' : 'false') + '"'
+          + (holiday.title ? ' title="' + escapeHtml(holiday.title) + '"' : '') + '><span class="sc-day-number">' + day + '</span>'
+          + (holiday.label ? '<span class="sc-holiday-tag">' + holiday.label + '</span>' : '')
           + (hasEventOn(state.events, key, state.marketFilter) ? '<span class="sc-dot" aria-hidden="true"></span>' : '')
           + '</button>');
       }
@@ -812,6 +833,11 @@
           && String(event && event.start || '').slice(0, 10) === state.selectedKey;
       }).sort(compareEvents);
       var isToday = state.selectedKey === kstDateKey(new Date());
+      var selectedHoliday = holidayMarks(state.selectedKey);
+      var holidayHtml = selectedHoliday.title
+        ? '<p class="sc-holiday-note' + (selectedHoliday.kr && selectedHoliday.kr.publicHoliday ? ' is-kr' : '') + '">'
+          + escapeHtml(selectedHoliday.title) + '</p>'
+        : '';
       var listHtml = loading
         ? '<div class="sc-loading">불러오는 중...</div>'
         : selectedEvents.length
@@ -828,6 +854,7 @@
         + '<div class="sc-today-head"><div><strong>' + (isToday ? '오늘의 일정' : '선택한 날짜 일정') + '</strong><span>' + dateTitle(state.selectedKey) + '</span></div>'
         + (isToday ? '<small>달력에서 날짜를 선택할 수 있습니다.</small>' : '<button type="button" class="sc-cal-today" data-calendar-action="today">오늘로 이동</button>')
         + '</div>'
+        + holidayHtml
         + listHtml
         + '</section>'
         + '</div>'

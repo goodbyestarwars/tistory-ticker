@@ -49,7 +49,7 @@ test('rest banner hides on weekdays and active US holiday/Saturday sessions; nex
     ['2026-12-25T12:00:00+09:00','2026-12-27T23:00:00.000Z','국내']]){
     const r=hours.restOverview(new Date(now));assert.equal(r.closed,true,now);assert.equal(r.next.toISOString(),next,now);assert.ok(r.market.startsWith(market));
   }
-  assert.equal(hours.restOverview(new Date('2027-01-01T12:00:00+09:00')).closed,false);
+  assert.equal(hours.restOverview(new Date('2028-01-01T12:00:00+09:00')).closed,false); // 표가 없는 해(2026-12-02 2027 추가)
 });
 test('Google month pagination uses common HTTP and preserves every page',async()=>{
   const calls=[],window={NineHttp:{json:async url=>{calls.push(url);return calls.length===1?{items:[{summary:'첫 일정',start:{date:'2026-10-26'}}],nextPageToken:'page 2'}:{items:[{summary:'다음 일정',start:{date:'2026-10-27'}}]};}}};
