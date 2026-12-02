@@ -1089,7 +1089,7 @@ html body #stock-search .ss-session-values b.ss-session-low { color: var(--num-d
 /* 2026-10-21 호가 요약 압축: 말풍선형 배경·빈 공간 제거, 한 줄 요약 행 구조 */
 #stock-search :is(#order-book, #usStocksOrderbook) .ob-hud { padding: 4px 8px; margin-bottom: 4px; gap: 2px 10px; border-radius: 3px; }
 #stock-search :is(#order-book, #usStocksOrderbook) .ob-hud-row { gap: 1px 6px; }
-#stock-search :is(#order-book, #usStocksOrderbook) .ob-hud-note, #stock-search :is(#order-book, #usStocksOrderbook) .ob-breakout-note, #stock-search :is(#order-book, #usStocksOrderbook) .ob-abnormal-badges { grid-column: 1 / -1; }
+#stock-search :is(#order-book, #usStocksOrderbook) .ob-hud-note, #stock-search :is(#order-book, #usStocksOrderbook) .ob-breakout-note, #stock-search :is(#order-book, #usStocksOrderbook) .ob-one-line, #stock-search :is(#order-book, #usStocksOrderbook) .ob-abnormal-badges { grid-column: 1 / -1; }
 #stock-search :is(#order-book, #usStocksOrderbook) .ob-hud-note { padding: 0; color: #666; }
 #stock-search :is(#order-book, #usStocksOrderbook) .ob-breakout-note:not(:empty) { padding: 2px 0 0; margin-top: 2px; font-size: 11px; line-height: 1.35; background: none; border-radius: 0; }
 #stock-search :is(#order-book, #usStocksOrderbook) .ob-breakout-note .ob-breakout-sub { margin-top: 1px; font-size: 10.5px; line-height: 1.35; }

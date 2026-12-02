@@ -685,6 +685,8 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-spread { background: #29313b;
 #order-book .ob-depth-k { font-size: 11px; font-weight: 700; }
 #order-book .ob-depth-r { font-weight: 700; }
 #order-book .ob-depth-kind { margin-top: 6px; font-weight: 700; }
+#order-book .ob-one-line:not(:empty) { margin-top: 4px; padding: 6px 8px; border-radius: 10px; background: var(--ui-glass-panel, #f4f0e8); font-size: 12px; font-weight: 700; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+html.dark #order-book .ob-one-line:not(:empty) { background: var(--dk-inner); }
 #order-book .ob-depth-foot { margin-top: 4px; }
 html.dark #order-book .ob-depth-cell { background: var(--dk-inner); }
 html.dark #order-book .ob-depth-box:not(:empty) { border-top-color: var(--dk-line); }

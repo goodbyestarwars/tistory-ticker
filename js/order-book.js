@@ -173,6 +173,7 @@
       + '<div id="obHudNote" class="ob-hud-note">종목을 선택하면 실시간으로 계산됩니다.</div>'
       + '<div id="obBookProvenance" class="ob-book-provenance" role="status">호가 출처·수신 시각 확인 중</div>'
       + '<div id="obBreakoutNote" class="ob-breakout-note"></div>'
+      + '<div id="obOneLine" class="ob-one-line" aria-live="polite"></div>' // 호가 한 줄 요약(2026-12-02 사용자 요청)
       + '<div id="obAbnormalBadges" class="ob-abnormal-badges"></div>'
       + '<div id="obDepth" class="ob-depth-box"></div>' // 호가 사다리의 행별 .ob-depth(잔량 칸)와 이름이 겹치지 않게 분리(2026-11-28)
       + '</div>'
@@ -1014,8 +1015,50 @@
       + '<div class="ob-depth-foot">깊이비율 = 1% 호가잔량 금액 ÷ 최근 1분 체결대금. 0.5배 미만 매우 얇음 · 1배 미만 얇음 · 3배 이상 두꺼움. 방향 예측이 아니라 가격이 움직이기 쉬운 정도이며 같은 시간대 과거와의 비교는 아직 없습니다.</div>';
   }
 
+  // ---- 호가 한 줄 요약(2026-12-02 사용자 요청: 배지·호가 두께를 읽고 내린 결론을 한 줄로) ----
+  // 배지와 같은 판정(IMBALANCE_RATIO 호가 역상, findWallCandidate 벽, sweepOrderAmount 5천만원 소화)을 재사용해 문장만 만든다.
+  // 방향 예측이 아니라 지금 호가 모양의 요약이며 주문·검색기와 연결하지 않는다.
+  function bookOneLine(book, quote) {
+    var asks = (book && book.asks || []).filter(function (r) { return r.price > 0 && r.qty > 0; });
+    var bids = (book && book.bids || []).filter(function (r) { return r.price > 0 && r.qty > 0; });
+    if (!asks.length || !bids.length) return '';
+    var price = quote && typeof quote.price === 'number' && quote.price > 0 ? quote.price : null;
+    var totalAsk = asks.reduce(function (s, r) { return s + r.qty; }, 0);
+    var totalBid = bids.reduce(function (s, r) { return s + r.qty; }, 0);
+    var parts = [];
+    if (totalAsk >= totalBid * IMBALANCE_RATIO) parts.push('매도 물량이 매수의 ' + (totalAsk / totalBid).toFixed(1) + '배로 많지만 호가 역상으로는 상승 쪽 참고');
+    else if (totalBid >= totalAsk * IMBALANCE_RATIO) parts.push('매수 물량이 매도의 ' + (totalBid / totalAsk).toFixed(1) + '배로 많지만 호가 역상으로는 하락 쪽 경계');
+    else parts.push('매수·매도 물량은 비슷한 편');
+    var near = function (rows) {
+      var w = findWallCandidate(rows);
+      if (!w) return null;
+      if (price && Math.abs(w.price - price) / price * 100 >= DISTANT_WALL_PCT) return null; // 허수 의심 벽은 요약에서 뺀다
+      return Math.round(w.price).toLocaleString('ko-KR') + '원';
+    };
+    var askWall = near(asks), bidWall = near(bids);
+    if (askWall && bidWall) parts.push(askWall + ' 매도벽과 ' + bidWall + ' 매수벽 사이');
+    else if (askWall) parts.push('위쪽 ' + askWall + '에 매도벽');
+    else if (bidWall) parts.push('아래쪽 ' + bidWall + '에 매수벽');
+    var up = sweepOrderAmount(asks, true), down = sweepOrderAmount(bids, false);
+    if (up && down) {
+      var um = up.moved + (up.full ? 0 : 1), dm = down.moved + (down.full ? 0 : 1);
+      if (dm >= 3 && dm >= um * 2) parts.push('매수 호가가 얇아 팔 때 크게 밀릴 수 있음');
+      else if (um >= 3 && um >= dm * 2) parts.push('매도 호가가 얇아 살 때 쉽게 오를 수 있음');
+      else if (um >= 3 && dm >= 3) parts.push('양쪽 호가가 모두 얇아 위아래로 크게 움직이기 쉬움');
+    }
+    if (recentDrivenValue('buy') == null && recentDrivenValue('sell') == null) parts.push('최근 체결이 없어 체결 기반 판정은 보류');
+    return parts.join(' · ');
+  }
+
+  function renderOneLine(container, book, quote) {
+    var el = container.querySelector('#obOneLine');
+    if (!el) return;
+    el.textContent = container.id === 'usStocksOrderbook' ? '' : bookOneLine(book, quote);
+  }
+
   function renderAbnormalBadges(container, book, quote) {
     renderDepthBox(container, book, quote);
+    renderOneLine(container, book, quote);
     var box = container.querySelector('#obAbnormalBadges');
     if (!box) return;
     var badges = computeAbnormalSignals(book, quote, { krw: container.id !== 'usStocksOrderbook' });
@@ -1147,6 +1190,8 @@
     if (depthBox) depthBox.innerHTML = '';
     var abnormalBox = container.querySelector('#obAbnormalBadges');
     if (abnormalBox) abnormalBox.innerHTML = '';
+    var oneLine = container.querySelector('#obOneLine');
+    if (oneLine) oneLine.textContent = '';
     var meta = container.querySelector('#obBookProvenance');
     if (meta) meta.textContent = '호가 출처·수신 시각 확인 중';
   }
