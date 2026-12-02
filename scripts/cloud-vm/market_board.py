@@ -131,6 +131,37 @@ def load_wics_map():
     return _wics_map_cache['data']
 
 
+# 2026-12-03 사용자 지시("37개 섹터로 바꿔"): 국내 시총 지도의 칸 묶음은 WICS 대분류(IT·산업재…)가
+# 너무 커서 2차전지가 IT/소재로 갈리고 로봇·방산·조선이 '산업재' 한 칸에 모였다. 우리가 관리하는
+# data/sectors-v3.js(37개 섹터)를 먼저 쓰고, 거기 없는 종목만 WICS 대분류로 둔다. 한 종목이 여러
+# 섹터에 있으면 파일에 처음 나오는 섹터 하나만 쓴다(지도는 한 종목 한 칸). '코스피 3대장'처럼 산업이
+# 아닌 묶음은 건너뛴다(market_temp_data.BROAD_MARKET_BUCKETS와 같은 이름).
+_CUSTOM_SECTOR_SKIP = frozenset({'코스피 3대장'})
+_custom_sector_cache = {'t': 0, 'data': {}}
+
+
+def load_custom_sector_map():
+    """Return {code: primary sectors-v3 category}; last good map on failure."""
+    now = time.time()
+    if _custom_sector_cache['data'] and now - _custom_sector_cache['t'] < _WICS_MAP_TTL_SEC:
+        return _custom_sector_cache['data']
+    try:
+        import sector_cards
+        result = {}
+        for category, stocks in (sector_cards.load_static_sector_map() or {}).items():
+            if category in _CUSTOM_SECTOR_SKIP:
+                continue
+            for stock in stocks:
+                code = str(stock.get('code') or '')
+                if code and code not in result:
+                    result[code] = category
+        if result:
+            _custom_sector_cache.update({'t': now, 'data': result})
+    except Exception as exc:
+        logger.info('custom sector map lookup failed: %s', exc)
+    return _custom_sector_cache['data']
+
+
 def _currency_units_per_usd(currency):
     """Return how many units of a profile currency equal one USD.
 
@@ -1221,6 +1252,7 @@ def _fetch_domestic_cap_top100(market, limit):
     import market_temp_data
     exchange = 'KOSPI' if market == 'kospi' else 'KOSDAQ'
     wics = load_wics_map()
+    custom = load_custom_sector_map()
     items, seen = [], set()
     for page in (1, 2):
         url = ('https://m.stock.naver.com/api/stocks/marketValue/' + exchange +
@@ -1257,8 +1289,9 @@ def _fetch_domestic_cap_top100(market, limit):
                 'trade_volume': _number(raw.get('accumulatedTradingVolumeRaw')),
                 'trade_amount': _number(raw.get('accumulatedTradingValueRaw')),
                 'quote_time': raw.get('localTradedAt'),
-                'sector': info.get('sector') or '미분류',
+                'sector': custom.get(code) or info.get('sector') or '미분류',
                 'industry': info.get('industry') or '미분류',
+                'sector_source': 'custom' if custom.get(code) else 'WICS',
             })
         if len(items) >= limit:
             break
@@ -1266,9 +1299,9 @@ def _fetch_domestic_cap_top100(market, limit):
     return {
         'market': market, 'rows': items[:limit],
         'universe': 'NAVER ' + exchange + ' 시총순 최대200행 중 보통주 검증',
-        'sector_basis': 'WICS', 'market_cap_unit': '100 million KRW',
+        'sector_basis': 'sectors-v3+WICS', 'market_cap_unit': '100 million KRW',
         'updated_at': int(time.time()), 'available': len(items[:limit]),
-        'source': 'NAVER 시장별 시가총액 순위 / WICS 업종',
+        'source': 'NAVER 시장별 시가총액 순위 / 사이트 37개 섹터(없으면 WICS 대분류)',
     }
 
 
@@ -1284,6 +1317,7 @@ def fetch_domestic_sector_top20(appkey, appsecret, market='kospi', limit=20):
     raw_rows = kis_client.fetch_domestic_market_cap_rank(
         token, appkey, appsecret, limit=max(20, min(int(limit), 100)), market_code=market_code, common_only=True)
     wics = load_wics_map()
+    custom = load_custom_sector_map()
     seen, items = set(), []
     for raw in raw_rows:
         row = _kis_domestic_row(raw)
@@ -1302,15 +1336,16 @@ def fetch_domestic_sector_top20(appkey, appsecret, market='kospi', limit=20):
                 continue
         seen.add(code)
         info = wics.get(code) or {}
-        row['sector'] = info.get('sector') or '미분류'
-        row['industry'] = info.get('industry') or row['sector']
+        row['sector'] = custom.get(code) or info.get('sector') or '미분류'
+        row['industry'] = info.get('industry') or info.get('sector') or row['sector']
+        row['sector_source'] = 'custom' if custom.get(code) else 'WICS'
         items.append(row)
     items.sort(key=lambda x: x['market_cap'], reverse=True)
     return {
         'market': market, 'rows': items[:max(1, min(int(limit), 100))], 'universe': 'KIS ' + market_code + ' 보통주',
-        'sector_basis': 'WICS', 'market_cap_unit': '100 million KRW',
+        'sector_basis': 'sectors-v3+WICS', 'market_cap_unit': '100 million KRW',
         'updated_at': int(time.time()),
-        'source': 'KIS 국내 시가총액 순위 / WICS 업종',
+        'source': 'KIS 국내 시가총액 순위 / 사이트 37개 섹터(없으면 WICS 대분류)',
     }
 
 
