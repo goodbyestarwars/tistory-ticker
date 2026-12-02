@@ -2570,9 +2570,12 @@ console.log(JSON.stringify([0, -9000, -167262, -363088, -1000000, 123456789].map
         """
         shell = self.read("js/skin-shell.js")
         self.assertIn("var US_HOLIDAYS_2026 = {", shell)
-        self.assertIn("'2026-09-07': 1,  // 노동절", shell)
+        # 2026-12-02: 값이 휴일 이름(달력 표시용)으로 바뀌고 2027년(NYSE 공고)이 더해졌다.
+        self.assertIn("'2026-09-07': '노동절'", shell)
         # 7/4가 토요일이라 앞당겨진 휴장 - 규칙만으로는 못 만드는 날이라 표가 필요하다.
-        self.assertIn("'2026-07-03': 1,", shell)
+        self.assertIn("'2026-07-03': '독립기념일(7/4 대체)'", shell)
+        self.assertIn("'2027-07-05': '독립기념일(7/4 대체)'", shell)
+        self.assertIn("'2027-03-26': '성금요일'", shell)
         self.assertIn("function isUsHoliday(date)", shell)
         self.assertIn("isUsHoliday: isUsHoliday,", shell)
         # 휴장 판정은 KST가 아니라 뉴욕 현지 날짜로 한다.
