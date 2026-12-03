@@ -32,10 +32,115 @@
     return { window: SR_PIVOT_WINDOW, cluster: SR_CLUSTER_PCT, gap: SR_MIN_GAP_PCT, maxBars: SR_MAX_BARS, near: 0.25, byStrength: false };
   }
 
+  // ---- 매물대 기준 지지·저항(2026-12-03 사용자 요청: "기존 지지/저항선은 너무 촘촘해, 실제 매물대 기준으로 딱 넣고 싶어",
+  // "매물대는 툴팁에 있으니 안 넣어도 되고 매물대를 기준으로 지지/저항을") ----
+  // 일봉·주봉·월봉은 고점·저점 터치 대신 가격대별 거래량(봉 거래량을 고가~저가에 비례 배분한 근사치, 차트 매물대와 같은 방식)에서
+  // 거래가 실제로 몰린 봉우리만 선으로 쓴다. 봉우리는 최대의 30% 이상, 같은 쪽 선끼리는 추세 설정의 최소 간격(일봉 6%·주/월 8%)
+  // 이상 떨어져야 하며, 거래량이 큰 봉우리부터 현재가 위·아래 각각 최대 2개만 남긴다. 띠는 봉우리 주변에서 봉우리의 70% 이상인
+  // 가격대다. 봉우리 기준은 현재가 근처의 최대 매물대에 대어 보고, 한쪽에 매물대가 없으면 그쪽만 2배 기간에서 찾는다.
+  // 거래량이 없는 자료(일부 지수 등)는 기존 터치 방식으로 계산한다.
+  var VP_SR_LOOKBACK = { day: 250, week: 156, month: 120 };
+  var VP_SR_BINS = 80;
+  var VP_SR_MIN_PEAK = 0.3;
+  var VP_SR_BAND = 0.7;
+  var VP_SR_MAX_PER_SIDE = 2;
+  function volumeNodeLevels(bars, referencePrice, cfg, lookback) {
+    var arr = bars.slice(-lookback).filter(function (b) {
+      return [b.high, b.low, b.close].every(function (v) { return Number.isFinite(Number(v)) && Number(v) > 0; });
+    });
+    if (arr.length < 40) return null;
+    var lastClose = Number(arr[arr.length - 1].close);
+    var price = Number(referencePrice);
+    if (!Number.isFinite(price) || price <= 0) price = lastClose;
+    var lo = Infinity, hi = -Infinity, total = 0;
+    arr.forEach(function (b) {
+      lo = Math.min(lo, Number(b.low)); hi = Math.max(hi, Number(b.high));
+      total += Math.max(0, Number(b.volume) || 0);
+    });
+    if (!(hi > lo) || !(total > 0)) return null;
+    var step = (hi - lo) / VP_SR_BINS;
+    var vol = new Array(VP_SR_BINS).fill(0);
+    arr.forEach(function (b) {
+      var v = Math.max(0, Number(b.volume) || 0), h = Number(b.high), l = Number(b.low);
+      if (!v) return;
+      if (!(h > l)) { vol[Math.min(VP_SR_BINS - 1, Math.floor((Number(b.close) - lo) / step))] += v; return; }
+      var a = Math.max(0, Math.floor((l - lo) / step)), z = Math.min(VP_SR_BINS - 1, Math.floor((h - lo) / step));
+      for (var k = a; k <= z; k++) {
+        var overlap = Math.min(lo + (k + 1) * step, h) - Math.max(lo + k * step, l);
+        if (overlap > 0) vol[k] += v * overlap / (h - l);
+      }
+    });
+    // 칸 경계에 따라 봉우리가 쪼개지지 않도록 1-2-3-2-1로 부드럽게 한 값으로 봉우리를 찾는다.
+    var kernel = [1, 2, 3, 2, 1];
+    var smooth = vol.map(function (_, i) {
+      var s = 0, w = 0;
+      for (var d = -2; d <= 2; d++) { if (i + d >= 0 && i + d < VP_SR_BINS) { s += vol[i + d] * kernel[d + 2]; w += kernel[d + 2]; } }
+      return s / w;
+    });
+    var center = function (i) { return lo + (i + 0.5) * step; };
+    var inRange = function (i) { return Math.abs(center(i) - lastClose) / lastClose <= cfg.near; };
+    // 봉우리 기준(30%)은 현재가 근처(추세 설정의 near 범위) 안의 최대 매물대에 대어 본다. 1년 전체 최대에 대면
+    // 크게 하락·상승한 종목은 지금 가격대의 매물대가 모두 묻혀 선이 하나도 안 나온다.
+    var maxS = 0;
+    smooth.forEach(function (v, i) { if (inRange(i)) maxS = Math.max(maxS, v); });
+    if (!(maxS > 0)) return null;
+    var peaks = [];
+    for (var i = 0; i < VP_SR_BINS; i++) {
+      var left = i > 0 ? smooth[i - 1] : -1, right = i < VP_SR_BINS - 1 ? smooth[i + 1] : -1;
+      if (inRange(i) && smooth[i] >= left && smooth[i] > right && smooth[i] >= maxS * VP_SR_MIN_PEAK) peaks.push(i);
+    }
+    var minGap = lastClose * cfg.gap;
+    function band(i) {
+      var a = i, z = i, limit = Math.max(1, Math.floor(minGap / 2 / step));
+      while (a > 0 && i - a < limit && smooth[a - 1] >= smooth[i] * VP_SR_BAND) a--;
+      while (z < VP_SR_BINS - 1 && z - i < limit && smooth[z + 1] >= smooth[i] * VP_SR_BAND) z++;
+      var share = 0;
+      for (var k = a; k <= z; k++) share += vol[k];
+      // 선은 띠 안에서 실제 거래량이 가장 많은 칸의 가운데
+      var poc = a;
+      for (var q = a; q <= z; q++) if (vol[q] > vol[poc]) poc = q;
+      var mid = center(poc), half = lastClose * 0.002;
+      return { price: mid, low: Math.min(lo + a * step, mid - half), high: Math.max(lo + (z + 1) * step, mid + half),
+        share: share / total * 100, score: smooth[i] / maxS * 100, touches: null, source: 'volume' };
+    }
+    // 위·아래를 함께 강한 순으로 고른다: 지지와 저항이 같은 매물대를 나눠 붙은 두 선으로 보이지 않게 한다.
+    var isSupport = function (l) { return l.price <= price; };
+    var picked = [];
+    peaks.map(band).sort(function (a, b) { return b.score - a.score; }).forEach(function (level) {
+      if (picked.filter(function (o) { return isSupport(o) === isSupport(level); }).length >= VP_SR_MAX_PER_SIDE) return;
+      if (picked.some(function (o) { return Math.abs(o.price - level.price) < minGap; })) return;
+      picked.push(level);
+    });
+    var byDistance = function (a, b) { return Math.abs(a.price - price) - Math.abs(b.price - price); };
+    var out = {
+      price: price, calculationPrice: lastClose, basis: 'volume',
+      support: picked.filter(isSupport).sort(byDistance),
+      resistance: picked.filter(function (l) { return !isSupport(l); }).sort(byDistance)
+    };
+    out.support.concat(out.resistance).forEach(function (l) { enrichLevel(l, arr); });
+    return out;
+  }
+
   function supportResistanceLevels(bars, referencePrice, options) {
     var empty = { support: [], resistance: [], price: null };
     var cfg = srProfile(options);
     if (!bars || bars.length < cfg.window * 2 + 6) return empty;
+    if (cfg.byStrength) {
+      var tf = options && options.timeframe;
+      var byVolume = volumeNodeLevels(bars, referencePrice, cfg, VP_SR_LOOKBACK[tf] || 250);
+      // 1년 안에 현재가 아래(위) 매물대가 없으면(신저가·신고가 부근) 그쪽만 2배 기간에서 찾는다.
+      if (byVolume && (!byVolume.support.length || !byVolume.resistance.length) && bars.length > (VP_SR_LOOKBACK[tf] || 250)) {
+        var longer = volumeNodeLevels(bars, referencePrice, cfg, (VP_SR_LOOKBACK[tf] || 250) * 2);
+        if (longer) {
+          var apart = function (other) {
+            return function (l) { return other.every(function (o) { return Math.abs(o.price - l.price) >= byVolume.calculationPrice * cfg.gap; }); };
+          };
+          if (!byVolume.support.length) byVolume.support = longer.support.filter(apart(byVolume.resistance));
+          if (!byVolume.resistance.length) byVolume.resistance = longer.resistance.filter(apart(byVolume.support));
+        }
+      }
+      if (byVolume) return byVolume;
+    }
     var arr = bars.slice(-cfg.maxBars);
     var len = arr.length;
     var calculationPrice = Number(arr[len - 1].close);
@@ -301,6 +406,7 @@
     // 우측 라벨 왼쪽에 붙는 보조 문구: 반응 횟수·마지막 반응일·거래량 동반·전환 시점. 근거가 없으면 비운다.
     function detailText(l) {
       var parts = [];
+      if (l.share != null) parts.push('매물 ' + l.share.toFixed(0) + '%');
       if (l.reactions != null) {
         parts.push('반응 ' + l.reactions + '회');
         var d = shortDate(l.lastReaction);

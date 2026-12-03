@@ -798,7 +798,7 @@
       + maToggleHtml('data-chart-ma-toggle')
       + '<label title="전환선(9)·기준선(26)·선행스팬(52, 26봉 앞)으로 그린 구름대입니다. 구름 위는 상승 우위, 아래는 하락 우위로 읽습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" id="ssIchimokuToggle" /> 일목균형표(구름) 표시</label>'
       + '<label title="20일 이동평균을 가운데로 위아래 표준편차 2배 폭의 밴드입니다. 밴드가 좁아지면 변동성 수축, 넓어지면 확대를 뜻합니다."><input type="checkbox" id="ssBollingerToggle" /> 볼린저 밴드</label>'
-      + '<label title="과거에 가격이 반응했던 가격대를 가로 띠로 표시합니다. 반응 횟수·최근 반응일·거래량 동반 여부로 선 굵기가 달라지고, 보라색 파선은 지지와 저항이 바뀐 가격대입니다."><input type="checkbox" id="ssSupportResistanceToggle" /> 지지·저항 표시</label>'
+      + '<label title="일·주·월봉은 거래가 많이 쌓인 가격대(매물대)를 현재가 아래 지지·위 저항으로 각각 최대 2개 가로 띠로 표시합니다. 분봉은 과거에 가격이 반응했던 가격대입니다. 라벨 옆에 띠 안 거래량 비중·반응 횟수를 적고, 보라색 파선은 지지와 저항이 바뀐 가격대입니다."><input type="checkbox" id="ssSupportResistanceToggle" /> 지지·저항 표시</label>'
       + '<label title="최근 1년 최저가 근처에 다시 닿은 바닥(몸통 하단)과, 그 위에서 종가가 가장 오래 머문 가격대(급락 직전 받침·되돌림 저항)를 붉은 두 가로선 박스로 자동으로 긋습니다. 현재가가 박스 안, 특히 하단 1/3이면 매수 관찰 구간으로 표시하고 꼬리 최저가를 손절 기준 점선으로 보여 줍니다. 상승 추세로 멀리 벗어난 종목은 표시하지 않습니다. 주문과 연결되지 않는 참고선입니다."><input type="checkbox" id="ssBuyZoneToggle" data-chart-buyzone-toggle /> 매수 관찰 박스</label>'
       + '<label title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-volmult-toggle /> 거래량 배수 표시</label>'
       + '<label title="RSI(14) 보조 패널을 표시합니다. 70 이상은 과매수, 30 이하는 과매도 구간으로 색을 입힙니다. 끄면 패널이 사라지고 RSI 다이버전스도 함께 꺼집니다."><input type="checkbox" data-chart-rsi-toggle /> RSI</label>'
@@ -2739,7 +2739,7 @@
       + maToggleHtml('data-chart-ma-toggle')
       + '<label title="전환선(9)·기준선(26)·선행스팬(52, 26봉 앞)으로 그린 구름대입니다. 구름 위는 상승 우위, 아래는 하락 우위로 읽습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-ichimoku-toggle /> 일목균형표(구름) 표시</label>'
       + '<label title="20일 이동평균을 가운데로 위아래 표준편차 2배 폭의 밴드입니다. 밴드가 좁아지면 변동성 수축, 넓어지면 확대를 뜻합니다."><input type="checkbox" data-chart-bollinger-toggle /> 볼린저 밴드</label>'
-      + '<label title="과거에 가격이 반응했던 가격대를 가로 띠로 표시합니다. 반응 횟수·최근 반응일·거래량 동반 여부로 선 굵기가 달라지고, 보라색 파선은 지지와 저항이 바뀐 가격대입니다."><input type="checkbox" data-chart-sr-toggle /> 지지·저항 표시</label>'
+      + '<label title="일·주·월봉은 거래가 많이 쌓인 가격대(매물대)를 현재가 아래 지지·위 저항으로 각각 최대 2개 가로 띠로 표시합니다. 분봉은 과거에 가격이 반응했던 가격대입니다. 라벨 옆에 띠 안 거래량 비중·반응 횟수를 적고, 보라색 파선은 지지와 저항이 바뀐 가격대입니다."><input type="checkbox" data-chart-sr-toggle /> 지지·저항 표시</label>'
       + '<label title="최근 1년 최저가 근처에 다시 닿은 바닥(몸통 하단)과, 그 위에서 종가가 가장 오래 머문 가격대(급락 직전 받침·되돌림 저항)를 붉은 두 가로선 박스로 자동으로 긋습니다. 현재가가 박스 안, 특히 하단 1/3이면 매수 관찰 구간으로 표시하고 꼬리 최저가를 손절 기준 점선으로 보여 줍니다. 상승 추세로 멀리 벗어난 종목은 표시하지 않습니다. 주문과 연결되지 않는 참고선입니다."><input type="checkbox" data-chart-buyzone-toggle /> 매수 관찰 박스</label>'
       + '<label title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-volmult-toggle /> 거래량 배수 표시</label>'
       + '<label title="RSI(14) 보조 패널을 표시합니다. 70 이상은 과매수, 30 이하는 과매도 구간으로 색을 입힙니다. 끄면 패널이 사라지고 RSI 다이버전스도 함께 꺼집니다."><input type="checkbox" data-chart-rsi-toggle /> RSI</label>'
