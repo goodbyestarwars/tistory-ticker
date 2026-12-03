@@ -1145,12 +1145,17 @@
     var index=bars.length-1, current=observation(index);
     var isToday=String(current.row.date).replace(/-/g,'')===today;
     var history=bars.slice(Math.max(0,index-20),index).map((r,j)=>observation(Math.max(0,index-20)+j)).filter(h=>h.labels.length).reverse();
+    if (!current.labels.length) {
+      if (!history.length) return '';
+      return '<details class="ob-candle-badge"><summary>거래량 관측 이력</summary><ol class="ob-candle-history">'
+        +history.map(h=>'<li><time>'+escapeHtml(String(h.row.date))+'</time><b>'+escapeHtml(h.labels.join(' · '))+'</b><span>거래량 '+(h.ratio==null?'미산출':fmt(h.ratio)+'배')+' · 종가 위치 '+h.closePosition+'</span></li>').join('')+'</ol></details>';
+    }
     var html='<div class="ob-today-card"><div class="ob-today-heading"><b>'+(isToday?'오늘 거래량':'최근 거래일 거래량')+'</b><span>'+escapeHtml(String(current.row.date))+' · '+(isToday?'당일 집계·잠정':'공급자 일봉')+'</span></div>'
-      +'<div class="ob-today-main">'+candle(current.row)+'<div><strong>'+escapeHtml(current.labels.length?current.labels.join(' · '):'특이 관측 없음')+'</strong><div class="ob-today-metric">거래량 <b>'+(current.ratio==null?'미산출':fmt(current.ratio)+'배')+'</b><small>직전 20일 평균 대비</small></div></div></div>'
+      +'<div class="ob-today-main">'+candle(current.row)+'<div><strong>'+escapeHtml(current.labels.join(' · '))+'</strong><div class="ob-today-metric">거래량 <b>'+(current.ratio==null?'미산출':fmt(current.ratio)+'배')+'</b><small>직전 20일 평균 대비</small></div></div></div>'
       +'<p>고저 범위 내 종가 위치 '+current.closePosition+'</p>'
       +(!isToday?'<p>오늘 거래량은 아직 미수신입니다.</p>':'<p>당일 누적량과 하루 평균의 잠정 비교입니다.</p>')
       +'<details class="ob-candle-badge"><summary>거래량 관측 이력</summary><p>'+escapeHtml(current.criteria)+' · 매집 의도 미확인</p><ol class="ob-candle-history">'
-      +(!history.length?'<li>최근 20봉에서 조건에 해당하는 관측이 없습니다.</li>':'')+history.map(h=>'<li><time>'+escapeHtml(String(h.row.date))+'</time><b>'+escapeHtml(h.labels.join(' · '))+'</b><span>거래량 '+(h.ratio==null?'미산출':fmt(h.ratio)+'배')+' · 종가 위치 '+h.closePosition+'</span></li>').join('')+'</ol></details></div>';
+      +history.map(h=>'<li><time>'+escapeHtml(String(h.row.date))+'</time><b>'+escapeHtml(h.labels.join(' · '))+'</b><span>거래량 '+(h.ratio==null?'미산출':fmt(h.ratio)+'배')+' · 종가 위치 '+h.closePosition+'</span></li>').join('')+'</ol></details></div>';
     return html;
   }
 

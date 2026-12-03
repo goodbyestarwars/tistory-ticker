@@ -14,7 +14,7 @@ assert.match(html,/종가 위치/);
 assert.doesNotMatch(html,/매집봉 있음/);
 assert.match(window.check.candleObservationHtml({daily:bars},'20261126'),/오늘 거래량/);
 bars[25].volume=null;
-assert.match(window.check.candleObservationHtml({daily:bars},'20261201'),/최근 거래일 거래량/);
+assert.equal(window.check.candleObservationHtml({daily:bars},'20261201'),'');
 const chart=window.check.pairedDepthGraph('잔량',[11001,3759],['11,001주','3,759주']);
 assert.match(chart,/width:100%/);
 assert.match(chart,/width:34.169/);
@@ -23,5 +23,5 @@ console.log('PASS badges use complete candles and common volume rules; missing d
 
 const plain=window.check.candleObservationHtml({daily:bars},'20261201');
 assert.doesNotMatch(plain,/양봉 형성|음봉 형성|보합봉/);
-assert.match(plain,/특이 관측 없음/);
-assert.match(plain,/조건에 해당하는 관측이 없습니다/);
+assert.equal(plain,'');
+assert.doesNotMatch(plain,/특이 관측 없음/);
