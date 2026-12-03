@@ -392,3 +392,14 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
   #auto-trader .at-hts-side { order: -1; }
   #auto-trader .at-kpi.at-kpi-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* 계좌관리 비밀번호 잠금(2026-12-04). 공통 면·선 토큰만 쓴다(다크 자동). */
+#auto-trader .at-gate { max-width: 420px; margin: 24px auto; }
+#auto-trader .at-gate-lead { margin: 8px 0 14px; font-size: 13px; line-height: 1.7; color: var(--at-mute); }
+#auto-trader .at-gate-field { display: grid; gap: 5px; margin: 0 0 12px; font-size: 12.5px; color: var(--at-mute); }
+#auto-trader .at-gate-field input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--at-line); border-radius: 8px; background: transparent; color: var(--at-ink); font-size: 15px; }
+#auto-trader .at-gate-field input:focus { outline: 2px solid rgba(var(--np-ink, 26, 26, 26), .35); outline-offset: 1px; }
+#auto-trader .at-gate .at-error { margin: 0 0 12px; }
+#auto-trader .at-gate-actions { display: flex; gap: 8px; }
+#auto-trader .at-lock-bar { display: flex; justify-content: flex-end; gap: 6px; margin: 0 0 8px; }
+#auto-trader .at-lock-btn { padding: 4px 10px; border: 1px solid var(--at-line); border-radius: 999px; background: transparent; color: var(--at-mute); font-size: 12px; cursor: pointer; }
+#auto-trader .at-lock-btn:hover { color: var(--at-ink); border-color: var(--at-ink); }

@@ -32,6 +32,7 @@ import access_policy
 import discussion_intro
 import guestbook_backup
 import autotrader_control
+import account_lock
 import bond_yield
 import commodity_kis
 import fx_koreaexim
@@ -1042,16 +1043,86 @@ def _autotrader_admin(request: Request, write=False):
     return session
 
 
+def _acct_unlock_cookie(response, value, max_age):
+    """계좌관리 잠금 해제 쿠키. 사이트 세션 쿠키와 같은 교차 사이트 속성(Secure·SameSite=None·Partitioned)."""
+    response.set_cookie(account_lock.COOKIE, value, max_age=max_age, httponly=True, secure=True, samesite='none', path='/')
+    name, content = response.raw_headers[-1]
+    response.raw_headers[-1] = (name, content + b'; Partitioned')
+
+
+def _account_unlocked(request: Request, write=False):
+    """계좌 상태·명령은 관리자 Google 세션 + 계좌관리 비밀번호 잠금 해제(2026-12-04)가 모두 있어야 한다. 잠김은 423."""
+    session = _autotrader_admin(request, write=write)
+    if not account_lock.is_unlocked(request.cookies.get(account_lock.COOKIE), session.get('email')):
+        raise HTTPException(status_code=423, detail='계좌관리 비밀번호를 입력해 잠금을 풀어 주세요.')
+    return session
+
+
+@app.get('/autotrader/lock')
+def autotrader_lock_view(request: Request):
+    from fastapi.responses import JSONResponse
+    session = _autotrader_admin(request)
+    _check_rate_limit('autotrader_lock_view', request, max_per_window=60)
+    data = account_lock.view(request.cookies.get(account_lock.COOKIE), session.get('email'))
+    return JSONResponse(envelope(data), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
+
+
+async def _lock_body(request: Request):
+    raw = await request.body()
+    if len(raw) > 1024:
+        raise HTTPException(status_code=413, detail='요청이 너무 큽니다.')
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        raise HTTPException(status_code=400, detail='JSON 형식 오류') from None
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail='요청 형식 오류')
+    return body
+
+
+@app.post('/autotrader/lock')
+async def autotrader_lock_action(request: Request):
+    """action: setup(최초 설정) | unlock(잠금 해제) | change(변경, 현재 비밀번호 필요) | lock(다시 잠그기)."""
+    from fastapi.responses import JSONResponse
+    session = _autotrader_admin(request, write=True)
+    _check_rate_limit('autotrader_lock_action', request, max_per_window=10)
+    body = await _lock_body(request)
+    action, email = body.get('action'), session.get('email')
+    try:
+        if action == 'lock':
+            token = None
+        elif action == 'setup':
+            token = account_lock.setup(body.get('password'), email)
+        elif action == 'unlock':
+            token = account_lock.unlock(body.get('password'), email)
+        elif action == 'change':
+            token = account_lock.change(body.get('current'), body.get('password'), email)
+        else:
+            raise HTTPException(status_code=400, detail='알 수 없는 동작입니다.')
+    except account_lock.LockError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from None
+    except OSError:
+        raise HTTPException(status_code=500, detail='저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.') from None
+    logging.getLogger('main').info('account lock %s by admin', action)
+    response = JSONResponse(envelope({'unlocked': bool(token), 'ttlSec': account_lock.UNLOCK_TTL_SEC}), headers={'Cache-Control': 'no-store'})
+    _acct_unlock_cookie(response, token or '', account_lock.UNLOCK_TTL_SEC if token else 0)
+    return response
+
+
 @app.get('/autotrader/status')
 def autotrader_status(request: Request):
-    _autotrader_admin(request)
+    from fastapi.responses import JSONResponse
+    session = _account_unlocked(request)
     _check_rate_limit('autotrader_status', request, max_per_window=60)
-    return envelope(autotrader_control.public_status())
+    response = JSONResponse(envelope(autotrader_control.public_status()), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
+    # 화면이 열려 있는 동안(15초 갱신) 잠금 해제를 30분씩 연장한다. 화면을 떠나면 30분 뒤 다시 잠긴다.
+    _acct_unlock_cookie(response, account_lock.issue(session.get('email')), account_lock.UNLOCK_TTL_SEC)
+    return response
 
 
 @app.post('/autotrader/command')
 async def autotrader_command(request: Request):
-    session = _autotrader_admin(request, write=True)
+    session = _account_unlocked(request, write=True)
     _check_rate_limit('autotrader_command', request, max_per_window=10)
     try:
         body = await request.json()

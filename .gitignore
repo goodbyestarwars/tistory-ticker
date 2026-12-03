@@ -103,3 +103,6 @@ scripts/cloud-vm/us_options_volume_history.json
 # Private discussion intro state and administrator audit (VM only)
 **/discussion_intro_state.json
 **/discussion_intro_state.json.lock
+
+# Account management password hash and lockout state (VM only)
+**/account_lock_state.json

@@ -1,3 +1,10 @@
+## 2026-12-04 관리자 > 계좌관리 비밀번호 잠금
+- 사용자 지시: "관리자 > 계좌관리 메뉴 전에 패스워드 입력하고 들어갈 수 있게 해줘".
+- 변경(VM): 신규 `account_lock.py` — 비밀번호는 PBKDF2-SHA256(무작위 salt, 20만 회) 해시만 비공개 `account_lock_state.json`(gitignore)에 저장, 5회 연속 오류 시 15분 거부(재시작에도 유지). 잠금 해제는 Google 관리자 이메일에 묶인 서명 쿠키 `nine_acct_unlock`(HttpOnly·Secure·SameSite=None·Partitioned, 30분 무사용 만료·상태 조회마다 연장), 비밀번호 변경 시 서명 키를 새로 만들어 기존 해제 전부 무효. `main.py`: `GET /autotrader/lock`(상태), `POST /autotrader/lock`(action setup/unlock/change/lock, 관리자+Origin, 빈도 10회), `/autotrader/status`·`/autotrader/command`는 관리자 세션에 더해 잠금 해제가 없으면 423(계좌 내용 미전송). 에이전트 동기화(`/autotrader/agent/sync`)·다른 관리자 API(시스템 상태·화면 설정 등)는 그대로.
+- 변경(화면): `js/auto-trader.js`가 먼저 잠금 상태를 읽어 최초 설정(새 비밀번호·확인)/입력 화면을 보이고, 풀린 뒤에만 계좌 상태를 읽는다. 상단 [비밀번호 변경]·[잠그기], 423이면 어느 요청에서든 입력 화면으로 복귀. `js/scanner-terminal.js`의 자동매매 상태 줄은 423이면 '계좌관리 비밀번호로 잠금을 푼 뒤 표시'. CSS `.at-gate`·`.at-lock-bar`, 자원 `?v=20261204-acct-lock`.
+- 검증: 신규 `test/test_account_lock.py` 6건(해시만 저장·계정/만료/위조 토큰 거부·5회 잠금·변경 시 이전 해제 무효·423 시 계좌 데이터 미포함·비관리자/타 Origin 403) 통과, `test_autotrader_control.py`·`test_auto_trader_ui.py`·`test_auto_trader_research_ui.py`·`test_autotrader_menu_end.py`·`test_scanner_terminal.js`·UTF-8 가드 통과. `test_auto_trader_orders.js`·`test_autotrader_activity_names.cjs` 실패는 master 동일. 로컬 하네스(모의 API)로 설정→확인 불일치 안내→잠그기→오답 안내→해제 흐름 확인.
+- 비밀번호 분실 시: Oracle VM에서 `scripts/cloud-vm/account_lock_state.json`을 지우면 다음 접속 때 새로 설정한다. 미완료: 운영 배포 후 최초 비밀번호 설정은 사용자가 직접(관리자 로그인 필요).
+
 ## 2026-12-04 파동 밴드: 직전 반대 파동 각도 대비 배수와 강도
 - 사용자 기준: "5도 오른 건 5도 올라야 한다, 10도 떨어졌는데 50도로 오르면 힘이 엄청 센 거다".
 - 변경(`js/chart-core.js`): 라벨의 비교 문구를 '직전 하락 -10°의 5.0배 · 힘 매우 셈'처럼 직전 반대 파동 각도와 배수(|이번 각도|/|직전 각도|)·강도로 표시. 상승: 3배 이상 힘 매우 셈, 1.25배 이상 힘 셈, 0.8~1.25 대칭, 0.8 이하 반등 약함. 하락: 매도 매우 셈/매도 셈/대칭/조정 완만. 직전 파동이 2° 미만이면 배수 없이 '(횡보)', 10배 초과는 '10배 이상'. 각도 정규화는 기존 ATR 기준 유지(가격대·화면 확대와 무관, 종목 간 비교 가능). 옵션 설명 갱신(`js/stock-search.js`·`js/foreign-flow.js`), chart-core `?v=20261204-wave-ratio`.
