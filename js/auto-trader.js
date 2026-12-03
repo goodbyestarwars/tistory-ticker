@@ -1653,6 +1653,8 @@
       if (v && v.unlocked) { gateMode = ''; refresh(); return; }
       showGate(v && v.configured ? 'unlock' : 'setup', v && v.lockedUntil ? GATE_ERR[429] : '');
     }).catch(function (e) {
+      // 서버에 잠금 API가 아직 배포되지 않았으면(404) 서버도 계좌 API를 잠그지 않으므로 기존처럼 연다(VM 배포는 평일 20시 이후 반영).
+      if (e && e.status === 404) { gateMode = ''; refresh(); return; }
       root.innerHTML = '<section class="at-card at-ctl"><h2>계좌관리</h2><p class="at-error">'
         + (e && e.status === 403 ? '관리자 Google 로그인이 필요합니다. 사이트에서 Google 관리자 계정으로 로그인한 뒤 새로고침하세요.' : '서버에서 잠금 상태를 읽지 못했습니다(미수신).') + '</p></section>';
     });
