@@ -12,7 +12,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2026-12-03-wave-legs';
+  var VERSION = '2026-12-04-wave-time';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var CANDLE_UP = '#d24f45';       // 상승 빨강
   var CANDLE_DOWN = '#1261c4';     // 하락 파랑
@@ -675,7 +675,7 @@
   // 2026-12-03 사용자 지적(NAVER 꼭지 부근에 '상승 파동' 라벨): 중심선 되돌림 전환은 늦어서 이미 끝난 상승을 꼭지에서 알렸다.
   // 파동 구분(색·라벨)은 기존 자동 파동 엔진(js/auto-wave.js)의 중파동 고점·저점(3xATR 되돌림 확정, 봉 수 기준 아님)을 그대로 쓴다.
   // 라벨은 실제 저점·고점에 붙고, 확정은 되돌림이 확인된 뒤라 마지막 파동은 '진행 중'으로 따로 보인다.
-  // 각도는 파동마다 따로 잰다: atan((끝-시작)/시작 ATR/봉 수). 상승·하락 각도를 비교해 비대칭(하락이 상승보다 몇 배 가파른지)을 붙인다.
+  // 각도는 파동마다 따로 잰다: atan((끝-시작)/시작 ATR/봉 수). 직전 반대 파동 각도 대비 배수(1:1 대칭에서 얼마나 벗어났는지)와 강도를 붙인다.
   function applyWaveLegs(band) {
     var list = band.list, legs;
     try { legs = global.AutoWave.analyze(list).levels.medium || []; } catch (e) { legs = []; }
@@ -699,8 +699,11 @@
       var n = w.end - w.start, atr = band.atrs[w.start] || band.atrs[w.end] || 1;
       var ang = Math.atan((w.endPrice - w.startPrice) / atr / n) * 180 / Math.PI;
       var leg = { kind: w.kind, confirmed: !!w.confirmed, start: w.start, end: w.end, startTime: list[w.start].date, endTime: list[w.end].date,
-        startPrice: w.startPrice, endPrice: w.endPrice, bars: n, pct: (w.endPrice / w.startPrice - 1) * 100, ang: ang, ratio: null };
-      if (prev && prev.kind !== leg.kind && Math.abs(prev.ang) > 0.5) leg.ratio = Math.abs(ang) / Math.abs(prev.ang);
+        startPrice: w.startPrice, endPrice: w.endPrice, bars: n, pct: (w.endPrice / w.startPrice - 1) * 100, ang: ang, ratio: null, prevAng: null, prevBars: null };
+      if (prev && prev.kind !== leg.kind) {
+        leg.prevAng = prev.ang; leg.prevBars = prev.bars;
+        if (Math.abs(prev.ang) >= 2) leg.ratio = Math.abs(ang) / Math.abs(prev.ang);
+      }
       prev = leg;
       return leg;
     });
@@ -728,13 +731,26 @@
     if (cur && band.last) band.last.leg = cur;
     return band;
   }
+  // 직전 반대 파동 각도 대비 몇 배인지(사용자 기준: 5° 내린 건 5° 올라야 대칭, -10° 뒤 +50°면 5배로 힘이 매우 셈).
+  // 각도는 둘 다 화면에 보이는 값이라 배수를 눈으로 검산할 수 있다. 직전 파동이 거의 평평하면(2° 미만) 배수가 의미 없어 각도만 적는다.
   function waveAsymText(leg) {
-    if (!leg.ratio) return '';
-    var r = leg.ratio;
-    var other = leg.kind === 'up' ? '하락' : '상승';
-    if (r >= 1.25) return ' · ' + other + '보다 ' + r.toFixed(1) + '배 가파름';
-    if (r <= 0.8) return ' · ' + other + '보다 ' + (1 / r).toFixed(1) + '배 완만';
-    return ' · ' + other + '과 비슷';
+    var p = leg.prevAng;
+    if (p == null) return '';
+    var other = leg.kind === 'up' ? '하락 ' : '상승 ';
+    var prevTxt = ' · 직전 ' + other + (p > 0 ? '+' : '') + Math.round(p) + '°';
+    if (!leg.ratio) return prevTxt + '(횡보)';
+    var r = leg.ratio, rt = r >= 10 ? '10배 이상' : r.toFixed(1) + '배';
+    var grade = leg.kind === 'up'
+      ? (r >= 3 ? '힘 매우 셈' : r >= 1.25 ? '힘 셈' : r > 0.8 ? '대칭' : '반등 약함')
+      : (r >= 3 ? '매도 매우 셈' : r >= 1.25 ? '매도 셈' : r > 0.8 ? '대칭' : '조정 완만');
+    return prevTxt + '의 ' + rt + ' · ' + grade;
+  }
+  // 기간대칭: 이번 파동 봉 수를 직전 반대 파동 봉 수와 비교한다(오른 기간만큼 조정 기간을 채우는지). 진행 중이면 몇 % 채웠는지.
+  function waveTimeText(leg) {
+    if (!leg.prevBars) return leg.bars + '봉';
+    var r = leg.bars / leg.prevBars;
+    if (!leg.confirmed) return leg.bars + '봉 · 직전 ' + leg.prevBars + '봉의 ' + Math.round(r * 100) + '% 채움';
+    return leg.bars + '봉 · 직전 ' + leg.prevBars + '봉의 ' + r.toFixed(1) + '배' + (r > 0.8 && r < 1.25 ? '(기간 대칭)' : '');
   }
   function waveLegText(leg) {
     return (leg.kind === 'up' ? '상승 ' : '하락 ') + (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + leg.bars + '봉 '
@@ -842,10 +858,36 @@
                     if (x == null || y == null) return;
                     label(x * r, y * v + (up ? 4 * r : -4 * r), up, waveLegText(leg), up ? UPC : DNC, false);
                   });
+                  // 파동 아래 각도 태그: 확대해서 시작점 라벨이 화면 밖이어도 보이는 구간 가운데 리본 아래에 각 파동 각도를 단다.
+                  var W = scope.bitmapSize.width, H = scope.bitmapSize.height;
+                  (band.legs || []).forEach(function (leg) {
+                    var vis = [];
+                    band.pts.forEach(function (p) {
+                      if (p.i < leg.start || p.i > leg.end) return;
+                      var px = ts.timeToCoordinate(p.time), py = s.priceToCoordinate(p.lower);
+                      if (px == null || py == null) return;
+                      px *= r; if (px >= 0 && px <= W) vis.push({ x: px, y: py * v });
+                    });
+                    if (vis.length < 3) return;
+                    var m = vis[Math.floor(vis.length / 2)], up = leg.kind === 'up', rgb = up ? UPC : DNC;
+                    var txt = (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + waveTimeText(leg);
+                    ctx.font = '700 ' + (10 * r) + 'px sans-serif';
+                    var w = ctx.measureText(txt).width + 10 * r, hh = 16 * r;
+                    var cx = Math.min(Math.max(m.x, w / 2 + 2 * r), W - w / 2 - 2 * r), cy = Math.min(m.y + hh / 2 + 6 * r, H - hh / 2 - 2 * r);
+                    function hits() { return placed.some(function (q) { return Math.abs(q.x - cx) < (q.w + w) / 2 + 3 * r && Math.abs(q.y - cy) < hh + 3 * r; }); }
+                    for (var t = 0; t < 2 && hits(); t++) cy += hh + 4 * r;
+                    if (hits() || cy > H - hh / 2) { ctx.font = '700 ' + (11 * r) + 'px sans-serif'; return; }   // 겹치면 생략(시작점 라벨에 같은 각도가 있다)
+                    placed.push({ x: cx, y: cy, w: w });
+                    pill(ctx, cx - w / 2, cy - hh / 2, w, hh, hh / 2);
+                    ctx.fillStyle = dark ? 'rgba(10,12,16,0.85)' : 'rgba(255,255,255,0.9)'; ctx.fill();
+                    ctx.strokeStyle = waveRgba(rgb, leg.confirmed ? 1 : 0.6); ctx.lineWidth = 1.2 * r; ctx.stroke();
+                    ctx.fillStyle = waveRgba(rgb, 1); ctx.fillText(txt, cx, cy + 0.5 * r);
+                    ctx.font = '700 ' + (11 * r) + 'px sans-serif';
+                  });
                   band.strong.forEach(function (g) {
                     var x = ts.timeToCoordinate(g.time), y = s.priceToCoordinate(g.low);
                     if (x == null || y == null) return;
-                    label(x * r, y * v + 4 * r, true, '급각도 ' + Math.round(g.ang) + '°' + (g.lowVol ? ' · 저변동' : ''), UPC, true);
+                    label(x * r, y * v + 4 * r, true, '초반 ' + Math.round(g.ang) + '°' + (g.lowVol ? ' · 저변동' : ''), UPC, true);
                   });
                   ctx.restore();
                 });
@@ -872,11 +914,11 @@
   }
   function waveBandLegend(band) {
     var l = band && band.last;
-    if (!l) return '파동 밴드: 봉 부족';
+    if (!l) return '각도·기간 대칭: 봉 부족';
     var lastStrong = band.strong[band.strong.length - 1];
     var head = l.leg ? waveLegText(l.leg)
       : (l.dir > 0 ? '상승 파동' : '하락 파동') + ' ' + l.bars + '봉째 · 각도 ' + (l.ang > 0 ? '+' : '') + Math.round(l.ang) + '°';
-    return head + (lastStrong ? ' · 최근 급각도 ' + lastStrong.time + (lastStrong.lowVol ? '(저변동)' : '') : '');
+    return head + (lastStrong ? ' · 최근 초반 가속 ' + lastStrong.time + (lastStrong.lowVol ? '(저변동)' : '') : '');
   }
 
   // Lightweight Charts는 본문 세로 팬을 제공하지 않는다. 같은 가격축의 모든

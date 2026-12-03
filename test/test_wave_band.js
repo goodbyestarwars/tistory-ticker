@@ -58,6 +58,6 @@ function day(i) { const d = new Date(Date.UTC(2024, 0, 1 + i)); return d.toISOSt
   assert.strictEqual(last.end, bars.length - 1, '진행 중 파동은 마지막 봉까지');
   const pk = band.pts.find((p) => p.i === peakIdx);
   assert.ok(pk && Math.abs(pk.mid - down.startPrice) < 1e-6, '리본 중심선이 꼭지에 닿는다');
-  assert.ok(/^하락 -\d+° · \d+봉 -\d+% · 상승보다 [\d.]+배 가파름/.test(Core.waveBandLegend({ last: { leg: down }, strong: [] })), '라벨 문구');
+  assert.ok(/^하락 -\d+° · \d+봉 -\d+% · 직전 상승 \+\d+°의 [\d.]+배 · 매도 (매우 )?셈/.test(Core.waveBandLegend({ last: { leg: down }, strong: [] })), '라벨 문구');
   console.log('wave legs OK');
 }
