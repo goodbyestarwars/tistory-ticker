@@ -12,7 +12,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2026-12-04-wave-ratio';
+  var VERSION = '2026-12-04-wave-angle-tag';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var CANDLE_UP = '#d24f45';       // 상승 빨강
   var CANDLE_DOWN = '#1261c4';     // 하락 파랑
@@ -851,10 +851,33 @@
                     if (x == null || y == null) return;
                     label(x * r, y * v + (up ? 4 * r : -4 * r), up, waveLegText(leg), up ? UPC : DNC, false);
                   });
+                  // 파동 아래 각도 태그: 확대해서 시작점 라벨이 화면 밖이어도 보이는 구간 가운데 리본 아래에 각 파동 각도를 단다.
+                  var W = scope.bitmapSize.width, H = scope.bitmapSize.height;
+                  (band.legs || []).forEach(function (leg) {
+                    var vis = [];
+                    band.pts.forEach(function (p) {
+                      if (p.i < leg.start || p.i > leg.end) return;
+                      var px = ts.timeToCoordinate(p.time), py = s.priceToCoordinate(p.lower);
+                      if (px == null || py == null) return;
+                      px *= r; if (px >= 0 && px <= W) vis.push({ x: px, y: py * v });
+                    });
+                    if (vis.length < 3) return;
+                    var m = vis[Math.floor(vis.length / 2)], up = leg.kind === 'up', rgb = up ? UPC : DNC;
+                    var txt = (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '°';
+                    ctx.font = '700 ' + (10 * r) + 'px sans-serif';
+                    var w = ctx.measureText(txt).width + 10 * r, hh = 16 * r;
+                    var cx = Math.min(Math.max(m.x, w / 2 + 2 * r), W - w / 2 - 2 * r), cy = Math.min(m.y + hh / 2 + 6 * r, H - hh / 2 - 2 * r);
+                    placed.push({ x: cx, y: cy, w: w });
+                    pill(ctx, cx - w / 2, cy - hh / 2, w, hh, hh / 2);
+                    ctx.fillStyle = dark ? 'rgba(10,12,16,0.85)' : 'rgba(255,255,255,0.9)'; ctx.fill();
+                    ctx.strokeStyle = waveRgba(rgb, leg.confirmed ? 1 : 0.6); ctx.lineWidth = 1.2 * r; ctx.stroke();
+                    ctx.fillStyle = waveRgba(rgb, 1); ctx.fillText(txt, cx, cy + 0.5 * r);
+                    ctx.font = '700 ' + (11 * r) + 'px sans-serif';
+                  });
                   band.strong.forEach(function (g) {
                     var x = ts.timeToCoordinate(g.time), y = s.priceToCoordinate(g.low);
                     if (x == null || y == null) return;
-                    label(x * r, y * v + 4 * r, true, '급각도 ' + Math.round(g.ang) + '°' + (g.lowVol ? ' · 저변동' : ''), UPC, true);
+                    label(x * r, y * v + 4 * r, true, '초반 ' + Math.round(g.ang) + '°' + (g.lowVol ? ' · 저변동' : ''), UPC, true);
                   });
                   ctx.restore();
                 });
@@ -885,7 +908,7 @@
     var lastStrong = band.strong[band.strong.length - 1];
     var head = l.leg ? waveLegText(l.leg)
       : (l.dir > 0 ? '상승 파동' : '하락 파동') + ' ' + l.bars + '봉째 · 각도 ' + (l.ang > 0 ? '+' : '') + Math.round(l.ang) + '°';
-    return head + (lastStrong ? ' · 최근 급각도 ' + lastStrong.time + (lastStrong.lowVol ? '(저변동)' : '') : '');
+    return head + (lastStrong ? ' · 최근 초반 가속 ' + lastStrong.time + (lastStrong.lowVol ? '(저변동)' : '') : '');
   }
 
   // Lightweight Charts는 본문 세로 팬을 제공하지 않는다. 같은 가격축의 모든
