@@ -8,12 +8,13 @@ const bars=Array.from({length:30},(_,i)=>({date:new Date(Date.UTC(2026,10,i+1)).
 bars[25].volume=400;
 let html=window.check.candleObservationHtml({daily:bars},'20261201');
 assert.match(html,/거래량 급증/);
-assert.match(html,/4.00배/);
+assert.match(html,/2026-11-26/);
+assert.match(html,/4배/);
 assert.match(html,/종가 위치/);
 assert.doesNotMatch(html,/매집봉 있음/);
-assert.doesNotMatch(window.check.candleObservationHtml({daily:bars},'20261126'),/거래량 급증/);
+assert.match(window.check.candleObservationHtml({daily:bars},'20261126'),/오늘 봉/);
 bars[25].volume=null;
-assert.equal(window.check.candleObservationHtml({daily:bars},'20261201'),'');
+assert.match(window.check.candleObservationHtml({daily:bars},'20261201'),/최근 거래일 봉/);
 const chart=window.check.pairedDepthGraph('잔량',[11001,3759],['11,001주','3,759주']);
 assert.match(chart,/width:100%/);
 assert.match(chart,/width:34.169/);
