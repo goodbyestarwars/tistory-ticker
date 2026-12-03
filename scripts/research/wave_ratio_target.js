@@ -97,7 +97,8 @@ function stat(arr, w) {
 }
 const head = ['mode', 'filter', 'win', 'group', 'n', 'mfeMean', 'mfeMed', ...TS.flatMap(T => { const p = Math.round(T * 100); return ['hit' + p, 'hitEx' + p, 'medBars' + p, 'lim' + p, 'limWin' + p, 'limEx' + p, 'limT' + p, 'limMdd' + p, 'ls' + p, 'lsWin' + p, 'lsEx' + p, 'lsT' + p]; })];
 const out = [head.join('\t')];
-for (const mode of ['A', 'B', 'C']) for (const flt of ['all', 'liq10억']) {
+const MODES = (process.env.MODES || 'A,B,C').split(',');
+for (const mode of MODES) for (const flt of ['all', 'liq10억']) {
   const base = events.filter(e => e.mode === mode && (flt === 'all' || (e.tv != null && e.tv >= 1e9)));
   for (const w of WS) {
     const row = (g, arr) => { const s = stat(arr, w); if (s) out.push([mode, flt, w, g, s].join('\t')); };
