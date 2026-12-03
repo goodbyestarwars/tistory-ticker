@@ -1,0 +1,27 @@
+'use strict';
+require('./helpers/common_runtime');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const core=require('../js/chart-core');
+const window={NineChartCore:core,addEventListener(){}};
+vm.runInNewContext(fs.readFileSync('js/order-book.js','utf8').replace('global.OrderBook = OrderBook;','global.check={candleObservationHtml,pairedDepthGraph};global.OrderBook = OrderBook;'),{window,document:{readyState:'loading',addEventListener(){}},Date});
+const bars=Array.from({length:30},(_,i)=>({date:new Date(Date.UTC(2026,10,i+1)).toISOString().slice(0,10),open:100,high:110,low:90,close:105,volume:100}));
+bars[25].volume=400;
+let html=window.check.candleObservationHtml({daily:bars},'20261201');
+assert.match(html,/거래량 급증/);
+assert.match(html,/2026-11-26/);
+assert.match(html,/4배/);
+assert.match(html,/종가 위치/);
+assert.doesNotMatch(html,/매집봉 있음/);
+assert.match(window.check.candleObservationHtml({daily:bars},'20261126'),/오늘 거래량/);
+bars[25].volume=null;
+assert.equal(window.check.candleObservationHtml({daily:bars},'20261201'),'');
+const chart=window.check.pairedDepthGraph('잔량',[11001,3759],['11,001주','3,759주']);
+assert.match(chart,/width:100%/);
+assert.match(chart,/width:34.169/);
+assert.equal(window.check.pairedDepthGraph('누락',[null,null],[]),'');
+console.log('PASS badges use complete candles and common volume rules; missing data and shared scale');
+
+const plain=window.check.candleObservationHtml({daily:bars},'20261201');
+assert.doesNotMatch(plain,/양봉 형성|음봉 형성|보합봉/);
+assert.equal(plain,'');
+assert.doesNotMatch(plain,/특이 관측 없음/);

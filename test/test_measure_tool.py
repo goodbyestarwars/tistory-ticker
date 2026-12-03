@@ -34,7 +34,8 @@ class MeasureMathTest(unittest.TestCase):
             {'fn': 'lines', 'start': {'price': 8835, 'logical': 1}, 'end': {'price': 6480, 'logical': 52}},
             {'fn': 'lines', 'start': {'price': 100.5, 'logical': 5}, 'end': {'price': 150.75, 'logical': 8}},
             {'fn': 'lines', 'start': {'price': 200}, 'end': {'price': 100}}])
-        self.assertEqual(down, ['-26.66%', '8,835 → 6,480 (-2,355)', '51봉'])
+        self.assertEqual(down, ['-26.66%', '8,835 → 6,480 (-2,355)', '51봉 · 봉당 -0.52%'])
+        self.assertEqual(up[2], '3봉 · 봉당 +16.67%')                          # 봉당 평균 = 변화율 / 봉 수
         self.assertEqual(up[0], '+50.00%')
         self.assertEqual(up[1], '100.5 → 150.75 (+50.25)')
         self.assertEqual(nobars, ['-50.00%', '200 → 100 (-100)'])             # 봉 수를 모르면 줄을 뺀다
@@ -64,9 +65,10 @@ class WiringTest(unittest.TestCase):
     def test_modes_buttons_and_tools_are_wired(self):
         dr = open(os.path.join(ROOT, 'js', 'chart-drawing.js'), encoding='utf-8').read()
         self.assertIn("var MODES = ['line', 'pencil', 'circle', 'box', 'hline', 'measure'];", dr)
-        self.assertIn('d.measure = { start: mStart, end: mEnd }', dr)
+        self.assertIn('d.measures.push({ start: mStart, end: mEnd })', dr)                             # 여러 측정을 쌓는다(2026-12-03)
+        self.assertNotIn('d.measure = ', dr)
         self.assertIn('측정은 저장하지 않는다', dr)
-        self.assertNotIn("measure: d.measure", dr)                                                      # 저장 payload 에 넣지 않는다
+        self.assertNotIn("measures: d.measures", dr)                                                      # 저장 payload 에 넣지 않는다
         ss = open(os.path.join(ROOT, 'js', 'stock-search.js'), encoding='utf-8').read()
         self.assertEqual(ss.count('ss-measure-toggle'), 4)                                              # 버튼 3곳 + 버튼 맵
         self.assertEqual(ss.count("'hline', 'measure']"), 2)                                            # 지수 차트·종목 차트

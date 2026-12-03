@@ -1,29 +1,56 @@
-// 호가 한 줄 요약(2026-12-02): 배지와 같은 판정으로 결론 한 줄을 만든다.
-// Run: node test/test_order_book_one_line.js
 'use strict';
 require('./helpers/common_runtime');
-const assert = require('assert');
-const fs = require('fs');
-const vm = require('vm');
-
-const source = fs.readFileSync('js/order-book.js', 'utf8').replace(
-  'global.OrderBook = OrderBook;',
-  'global.__obTest = { state, bookOneLine }; global.OrderBook = OrderBook;'
-);
-const window = { addEventListener() {} };
-vm.runInNewContext(source, {
-  window, document: { readyState: 'loading', addEventListener() {} },
-  setTimeout, clearTimeout, setInterval, clearInterval, Date, Number, Promise
-});
-const t = window.__obTest;
-
-// 스크린샷과 비슷한 장외 호가: 매도 잔량 많음, 2,600 매도벽·2,560 매수벽, 매수 쪽 얇음.
-const asks = [2585, 2590, 2595, 2600, 2605, 2610, 2615, 2620, 2625, 2630].map(p => ({ price: p, qty: p === 2600 ? 22908 : 3000 }));
-const bids = [2580, 2575, 2570, 2565, 2560, 2555, 2550, 2545, 2540, 2535].map(p => ({ price: p, qty: p === 2560 ? 7913 : 400 }));
-t.state.liveTrades = [];
-const line = t.bookOneLine({ asks, bids }, { price: 2585 });
-assert.ok(line.includes('주식 수는 매도 쪽이 많습니다'), line);
-assert.ok(line.includes('표시 범위를 넘어'), line);
-assert.ok(line.includes('최근 1분 개별 체결은 미확인'), line);
-assert.ok(!/상승 쪽|하락 쪽|허수/.test(line), line);
-assert.ok(t.bookOneLine({asks,bids:[]},{}).includes('양쪽 호가'));
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const window={addEventListener(){}};
+let now=Date.parse('2026-12-04T10:00:00+09:00');
+class Clock extends Date {static now(){return now;}}
+const injection=`global.testFlow={state,bookOneLine,combinedFlow,resetFlow,
+configure:function(current,previous,priceMove,refill){
+ resetFlow();state.code='083650';state.lastBookMeta={ws:true};
+ flowKey=[state.code,kstDay(Date.now()),'KIS','H0UNCNT0'].join('/');
+ flowStart=Date.now()-61000;
+ flow.set(Date.now()-45000,previous);flow.set(Date.now()-15000,current);
+ for(var i=60;i>=0;i--){
+  flowBooks.set(Date.now()-i*1000,{at:Date.now()-i*1000,
+   ask:{price:101+(i===0?priceMove:0),qty:i===0?(refill?150:50):100},
+   bid:{price:100+(i===0?priceMove:0),qty:i===0?(refill?150:50):100}});
+ }
+},
+partial:function(){flowStart=Date.now()-1000;},
+stale:function(){flowBooks.clear();}};global.OrderBook=OrderBook;`;
+vm.runInNewContext(fs.readFileSync('js/order-book.js','utf8').replace('global.OrderBook = OrderBook;',injection),
+ {window,document:{readyState:'loading',addEventListener(){}},Date:Clock});
+const t=window.testFlow;
+function bucket(buy,sell,count,value,estimated=0,unknownQty=0){
+ return {buyQty:buy,sellQty:sell,buy:buy*100,sell:sell*100,qty:buy+sell+unknownQty,
+ value,count,estimated,unknownQty};
+}
+const prior=bucket(100,100,10,20000);
+t.configure(bucket(300,100,30,40000),prior,1,false);
+let r=t.combinedFlow(now);assert.match(r.text,/매수세 강화.*상승/);assert.equal(r.strength,300);
+t.configure(bucket(100,300,30,40000),prior,-1,false);
+assert.match(t.combinedFlow(now).text,/매도세 강화.*하락/);
+t.configure(bucket(300,100,5,40000),prior,1,false);
+assert.match(t.combinedFlow(now).text,/매수 우위.*상승/);
+assert.doesNotMatch(t.combinedFlow(now).text,/강화/);
+t.configure(bucket(300,100,30,10000),prior,1,false);
+assert.doesNotMatch(t.combinedFlow(now).text,/강화/);
+t.configure(bucket(300,100,30,40000),prior,0,true);
+assert.match(t.combinedFlow(now).text,/상단 흡수 관찰/);
+t.configure(bucket(100,300,30,40000),prior,0,true);
+assert.match(t.combinedFlow(now).text,/하단 지지 관찰/);
+t.configure(bucket(300,100,30,40000),prior,-1,false);
+assert.match(t.combinedFlow(now).text,/방향 혼재/);
+t.configure(bucket(100,100,30,40000),prior,0,true);
+assert.match(t.combinedFlow(now).text,/체결 균형/);
+t.configure(bucket(300,0,30,40000),prior,1,false);
+assert.equal(t.combinedFlow(now).strength,null);assert.match(t.combinedFlow(now).text,/상승/);
+t.configure(bucket(300,100,30,40000,1),prior,1,false);
+assert.match(t.combinedFlow(now).text,/판단 보류/);
+t.configure(bucket(300,100,30,40000,0,10),prior,1,false);
+assert.match(t.combinedFlow(now).text,/방향 미확인분 제외/);
+t.partial();assert.match(t.combinedFlow(now).text,/연속 60초/);
+t.stale();assert.match(t.combinedFlow(now).text,/연속 60초/);
+t.resetFlow();assert.match(t.combinedFlow(now).text,/미확인/);
+assert.match(t.bookOneLine({asks:[],bids:[]},{}),/양쪽 호가/);
+console.log('PASS strength, speed, money, depth, price, mixed/absorption, partial and reset');

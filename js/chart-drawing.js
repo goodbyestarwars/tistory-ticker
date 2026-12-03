@@ -218,11 +218,13 @@
       return y0!=null && ((x>=0&&x<=width&&Math.abs(y-y0)<=tol) ||
         (lb&&x>=lb.x1&&x<=lb.x2&&y>=lb.y1&&y<=lb.y2));
     }
-    if(d.measure) {
-      var ma=coord(d.measure.start),mb=coord(d.measure.end);
-      if(ma&&mb&&(segmentDistance(x,y,ma,{x:mb.x,y:ma.y})<=tol ||
-        segmentDistance(x,y,{x:mb.x,y:ma.y},mb)<=tol))return {kind:'measure',index:0};
-    }
+    // 측정은 여러 개를 동시에 둔다(2026-12-03). 라벨 상자도 적중 영역에 넣어 개별 삭제·이동이 쉽도록 한다.
+    hit=scan('measures',function(m){
+      var ma=coord(m.start),mb=coord(m.end),lb=m._label;
+      if(lb&&x>=lb.x1&&x<=lb.x2&&y>=lb.y1&&y<=lb.y2)return true;
+      return !!(ma&&mb&&(segmentDistance(x,y,ma,{x:mb.x,y:ma.y})<=tol ||
+        segmentDistance(x,y,{x:mb.x,y:ma.y},mb)<=tol));
+    });if(hit)return hit;
     hit=scan('hlines',horizontal);if(hit)return hit;
     hit=scan('boxes',function(box){
       var a=coord(box.start),b=coord(box.end);if(!a||!b)return false;
@@ -254,11 +256,12 @@
     line: '왼쪽 시작점에서 오른쪽 끝점까지 끌면 직선이 완성됩니다.',
     circle: '왼쪽 위에서 오른쪽 아래로 끌면 동그라미가 완성됩니다.',
     pencil: '누른 채로 움직여 자유롭게 그립니다.',
-    measure: '고점에서 저점(또는 저점에서 고점)까지 끌면 가격 변화율(%)·가격 차이·봉 수를 보여 줍니다. 봉의 고가·저가 가까이에서 시작·끝내면 그 값에 붙습니다. 지우기를 누르면 사라집니다.'
+    measure: '고점에서 저점(또는 저점에서 고점)까지 끌면 가격 변화율(%)·가격 차이·봉 수·봉당 평균 변화율을 보여 줍니다. 여러 구간을 이어서 잴 수 있고 번호로 구분됩니다. 봉의 고가·저가 가까이에서 시작·끝내면 그 값에 붙습니다. 측정을 오른쪽 클릭하면 그 측정만, 지우기를 누르면 모두 사라집니다.'
   };
 
   // ---- 측정 도구(2026-10-19): 두 점 사이의 가격 변화율 ----
   // 변화율 = (끝 가격 / 시작 가격 - 1) x 100. 시작=고점, 끝=저점이면 음수(하락률)다. 저장하지 않는 임시 표시다.
+  // 봉당 평균(2026-12-03) = 변화율 / 봉 수. 화면 확대에 따라 바뀌는 픽셀 각도 대신 파동의 기울기를 비교하는 값이다.
   function measureMetrics(start, end) {
     if (!start || !end || !(start.price > 0) || !(end.price > 0)) return null;
     var bars = start.logical != null && end.logical != null ? Math.round(Math.abs(end.logical - start.logical)) : null;
@@ -273,7 +276,7 @@
   function measureLabelLines(m, start, end) {
     var sign = m.pct >= 0 ? '+' : '-';
     var lines = [sign + Math.abs(m.pct).toFixed(2) + '%', measurePriceText(start.price) + ' → ' + measurePriceText(end.price) + ' (' + (m.diff >= 0 ? '+' : '-') + measurePriceText(Math.abs(m.diff)) + ')'];
-    if (m.bars != null) lines.push(m.bars + '봉');
+    if (m.bars != null) lines.push(m.bars + '봉' + (m.bars > 0 ? ' · 봉당 ' + (m.pct >= 0 ? '+' : '-') + Math.abs(m.pct / m.bars).toFixed(2) + '%' : ''));
     return lines;
   }
 
@@ -307,7 +310,7 @@
       key: opts.key, timeframe: opts.timeframe, chart: chart, series: series, bars: opts.bars || [],
       sync: opts.sync === true,
       lines: saved.lines, paths: saved.paths, circles: saved.circles, hlines: saved.hlines, boxes: saved.boxes,
-      pending: null, preview: null, activePath: null, mode: null, enabled: false, dragHline: null, hlinePreview: null, hlineDraft: null, measure: null
+      pending: null, preview: null, activePath: null, mode: null, enabled: false, dragHline: null, hlinePreview: null, hlineDraft: null, measures: []
     };
     var detached = false, frame = 0, lastSig = '', layers = [], bounds = { w: 0, h: 0 };
     var drawingDrag = null;
@@ -477,11 +480,21 @@
         }
       }
       // 측정: 끝난 측정과 끄는 중인 미리보기. 시작점에서 가로 점선, 끝점 x 에 세로 자(눈금 양끝 표시), 오른쪽(가장자리면 왼쪽)에 % 라벨.
-      var measureShown = drawingPreview(d.measure), measureLive = false;
-      if (d.mode === 'measure' && d.pending && d.preview && d.previewPoint) { measureShown = { start: d.pending, end: d.previewPoint }; measureLive = true; }
-      if (measureShown) {
+      // 시간·가격 좌표(종목분석)는 logical 이 없어 봉 수가 빠졌다. 고가·저가 붙이기와 같은 방식(date === time)으로 봉 위치를 찾아 채운다.
+      function withBarIndex(p) {
+        if (!p || p.logical != null || p.time == null) return p;
+        for (var bi = d.bars.length - 1; bi >= 0; bi--) if (d.bars[bi].date === p.time) return Object.assign({}, p, { logical: bi });
+        return p;
+      }
+      // 여러 측정을 함께 그린다(2026-12-03). 2개 이상이면 라벨 첫 줄 앞에 번호(#1, #2…)를 붙여 구간을 비교한다.
+      var measureList = d.measures.map(function (m) { return { src: m, shape: drawingPreview(m) }; });
+      if (d.mode === 'measure' && d.pending && d.preview && d.previewPoint) measureList.push({ src: null, shape: { start: d.pending, end: d.previewPoint } });
+      var numbered = measureList.length > 1;
+      measureList.forEach(function (item, mi) {
+        var measureShown = item.shape;
+        if (item.src) item.src._label = null;
         var ma = coord(measureShown.start), mb = coord(measureShown.end);
-        var mm = measureMetrics(measureShown.start, measureShown.end);
+        var mm = measureMetrics(withBarIndex(measureShown.start), withBarIndex(measureShown.end));
         if (ma && mb && mm) {
           var down = mm.pct < 0, mcolor = down ? '#2563eb' : '#dc2626';
           ctx.save();
@@ -492,18 +505,20 @@
           ctx.beginPath(); ctx.moveTo(mb.x - 5, mb.y + tick); ctx.lineTo(mb.x, mb.y); ctx.lineTo(mb.x + 5, mb.y + tick); ctx.stroke();
           [ma, mb].forEach(function (pt) { ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2); ctx.fill(); });
           var lines = measureLabelLines(mm, measureShown.start, measureShown.end);
+          if (numbered) lines[0] = '#' + (mi + 1) + '  ' + lines[0];
           var lw = 0;
           lines.forEach(function (t, i) { ctx.font = (i === 0 ? '800 14px' : '600 11px') + ' Pretendard Variable, Pretendard, sans-serif'; lw = Math.max(lw, ctx.measureText(t).width); });
           var bw2 = lw + 14, bh2 = 8 + 18 + (lines.length - 1) * 14;
           var bx2 = mb.x + 10 + bw2 > width ? mb.x - 10 - bw2 : mb.x + 10;
           var by2 = Math.max(4, Math.min((bounds.h || 400) - bh2 - 4, (ma.y + mb.y) / 2 - bh2 / 2));
+          if (item.src) item.src._label = { x1: bx2, x2: bx2 + bw2, y1: by2, y2: by2 + bh2 };
           ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fillRect(bx2, by2, bw2, bh2);
           ctx.strokeStyle = mcolor; ctx.lineWidth = 1; ctx.strokeRect(bx2, by2, bw2, bh2);
           ctx.fillStyle = mcolor; ctx.textBaseline = 'top';
           lines.forEach(function (t, i) { ctx.font = (i === 0 ? '800 14px' : '600 11px') + ' Pretendard Variable, Pretendard, sans-serif'; ctx.fillText(t, bx2 + 7, i === 0 ? by2 + 5 : by2 + 24 + (i - 1) * 14 - 4); });
           ctx.restore();
         }
-      }
+      });
       if (d.pending && style.dots && d.mode !== 'measure') {
         var pending = coord(d.pending);
         if (pending) { ctx.beginPath(); ctx.fillStyle = stroke; ctx.arc(pending.x, pending.y, 4, 0, Math.PI * 2); ctx.fill(); }
@@ -555,7 +570,7 @@
 
     var clearDialog = null;
     function requestClearAll() {
-      if(clearDialog || (!drawingsHaveShapes(d) && !d.measure))return;
+      if(clearDialog || (!drawingsHaveShapes(d) && !d.measures.length))return;
       var previous=document.activeElement,dialog=document.createElement('dialog');
       clearDialog=dialog;dialog.className='nine-drawing-confirm';
       dialog.setAttribute('aria-label','전체 지우기 확인');
@@ -573,7 +588,7 @@
 
     function clearAll() {
       finishDrawingDrag(true);
-      d.lines = []; d.paths = []; d.circles = []; d.hlines = []; d.boxes = []; d.measure = null;
+      d.lines = []; d.paths = []; d.circles = []; d.hlines = []; d.boxes = []; d.measures = [];
       d.pending = null; d.preview = null; d.activePath = null; d.hlinePreview = null; d.hlineDraft = null;
       persist();
       redraw();
@@ -603,7 +618,7 @@
 
     // Capture a left press on a stroke before the overlay can begin a new drawing.
     function hitValue(hit) {
-      return hit.kind === 'measure' ? d.measure : d[hit.kind][hit.index];
+      return d[hit.kind][hit.index];
     }
     function drawingPreview(value) {
       return drawingDrag && value === drawingDrag.original && drawingDrag.preview ? drawingDrag.preview : value;
@@ -615,6 +630,8 @@
     function startDrawingDrag(event) {
       if (event.button !== 0 || event.pointerType === 'touch' || detached || drawingDrag) return;
       if (d.dragHline || d.hlineDraft != null || d.pending || d.activePath) return;
+      // 측정 모드에서는 누른 곳이 기존 측정·도형 위여도 새 측정을 시작한다(앞 파동 끝점에서 다음 파동을 이어 잰다). 옮기기는 측정 모드를 끈 뒤 한다.
+      if (d.enabled && d.mode === 'measure') return;
       var rect = overlay.getBoundingClientRect();
       var x = event.clientX - rect.left, y = event.clientY - rect.top;
       var scale = chart.timeScale();
@@ -666,11 +683,8 @@
       if (container.hasPointerCapture && container.hasPointerCapture(drag.id)) container.releasePointerCapture(drag.id);
       if (!cancelled && drag.preview && hitValue(drag.hit) === drag.original) {
         var kind = drag.hit.kind;
-        if (kind === 'measure') d.measure = drag.preview;
-        else {
-          d[kind][drag.hit.index] = drag.preview;
-          persist();
-        }
+        d[kind][drag.hit.index] = drag.preview;
+        if (kind !== 'measures') persist();                                       // 측정은 저장하지 않는다
       }
       redraw();
     }
@@ -707,7 +721,6 @@
         redraw();
         return;
       } else if (d.mode === 'measure') {
-        d.measure = null;
         d.pending = snapToBarExtreme(d, point, event.clientY - rect.top);       // 시작점도 봉의 고가·저가에 붙는다
       } else if (d.mode === 'line' || d.mode === 'circle' || d.mode === 'box') d.pending = point;
       if (overlay.setPointerCapture) overlay.setPointerCapture(event.pointerId);
@@ -795,7 +808,7 @@
         if (mEnd) {
           mEnd = snapToBarExtreme(d, mEnd, event.clientY - mRect.top);
           var ma0 = coord(mStart), mb0 = coord(mEnd);
-          if (ma0 && mb0 && Math.hypot(mb0.x - ma0.x, mb0.y - ma0.y) >= 6) d.measure = { start: mStart, end: mEnd };   // 클릭만 한 경우는 만들지 않는다
+          if (ma0 && mb0 && Math.hypot(mb0.x - ma0.x, mb0.y - ma0.y) >= 6) d.measures.push({ start: mStart, end: mEnd });   // 클릭만 한 경우는 만들지 않는다. 기존 측정은 남긴다
         }
         d.pending = null; d.preview = null; d.previewPoint = null;
         redraw();
@@ -850,8 +863,8 @@
       consumeDrawingEvent(event);
       if (d.dragHline) d.dragHline.hl.price = d.dragHline.originalPrice;
       d.dragHline = null; d.pending = null; d.preview = null; d.activePath = null; d.hlineDraft = null; d.hlinePreview = null;
-      if (hit.kind === 'measure') d.measure = null;
-      else { d[hit.kind].splice(hit.index, 1); persist(); }
+      d[hit.kind].splice(hit.index, 1);
+      if (hit.kind !== 'measures') persist();
       redraw();
     },true);
     scope.on(container, 'pointerdown', startDrawingDrag, true);
