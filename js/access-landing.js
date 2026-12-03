@@ -2,7 +2,7 @@
  * 9Pay 비로그인 첫 화면(로그인 랜딩) (2026-11-11).
  * 비로그인 방문자가 한 브라우저 세션에서 처음 보는 화면 위에 사용자 지정 배경 사진과 함께 덮는다.
  * 상단 메뉴는 공개 4개 화면, [로그인]을 누르면 Google·네이버·카카오(블로그 관리자) 선택.
- * 배경은 img/landing-ironman.webp(16:9)를 표시한다. 로딩 중에는 단색 배경을 유지한다.
+ * 기존 가로형 랜딩 크기에 버핏 헌정 패널을 표시한다. 인증·비회원 진입 계약은 유지한다.
  * 판정은 NineAccess가 한다: 로그인한 사용자·관리자에게는 보이지 않고, 이 파일은 표시만 맡는다.
  * 카카오는 사이트 회원 로그인이 아니라 기존 티스토리 관리자 로그인(.nav-manage-btn)으로 연결한다.
  */
@@ -48,6 +48,8 @@
     // 모바일 한 열 배치는 위 미디어쿼리에서 padding-top 비율로 높이를 확보한다. iOS Safari(WebKit)는 그리드 stretch가
     // aspect-ratio보다 우선해 SVG(absolute)만 있는 칸이 높이 0이 됐다(2026-11-20 실기기 확인). 아래는 미지원 브라우저의 PC 보완.
     '@supports not (aspect-ratio:1/1){.nl-visual{height:0;padding-top:56.25%}}';
+
+  CSS += "\n.nl{background:#171819;color:#f5f5f4}\n.nl-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);aspect-ratio:1360/548;padding:10px;background:#202123;border-color:#55575a;box-shadow:0 18px 45px rgba(0,0,0,.26)}\n.nl-login-panel{grid-column:2;grid-row:1;border-left:1px solid #414346;padding:clamp(22px,3vw,44px);background:#242628;border-radius:0 14px 14px 0}\n.nl-sub{color:#d0d0cd;font-weight:400}\n.nl-actions .nl-btn.primary{background:#eeeae1;color:#202123;border-color:#eeeae1}\n.nl-actions .nl-btn.primary:hover{background:#fffdf7}\n.nl-actions .nl-btn.ghost{background:transparent;border-color:#929493;color:#f5f5f4;box-shadow:none}\n.nl-actions .nl-btn.ghost:hover{background:#333537}\n.nl-actions .nl-btn:focus-visible{outline-color:#eeeae1}\n.nl-visual{grid-column:1;grid-row:1;aspect-ratio:auto;border-radius:14px 0 0 14px;background:#191a1b;display:grid;grid-template-columns:48% 52%;align-items:center}\n.nl-sketch{inset:0 auto 0 0;width:53%;object-fit:cover;object-position:50% 25%;filter:grayscale(1);mask-image:linear-gradient(to right,#000 65%,transparent),linear-gradient(to bottom,#000 75%,transparent);mask-composite:intersect;-webkit-mask-image:linear-gradient(to right,#000 65%,transparent)}\n.nl-tribute{position:relative;grid-column:2;padding:24px 24px 24px 0;z-index:1;word-break:keep-all}\n.nl-tribute-kicker{margin:0 0 12px;color:#bebfba;font-family:var(--font-serif,serif);font-size:clamp(12px,1.2vw,17px);font-weight:400}\n.nl-tribute-title{margin:0;color:#f5f5f4;font-family:var(--font-serif,serif);font-weight:700;font-size:clamp(26px,3vw,44px);line-height:1.5}\n.nl-tribute-name{margin:8px 0 30px;color:#b7b8b5;font-size:12px;letter-spacing:.04em}\n.nl-tribute-message{margin:0;color:#e0e0dc;font-size:clamp(13px,1.2vw,17px);font-weight:400;line-height:1.8}\n.nl-photo-credit{position:absolute;left:14px;bottom:10px;right:14px;z-index:2;font-size:9px;color:#c0c1bf;line-height:1.4}\n.nl-photo-credit a{color:inherit}\n.nl-login-panel>.nl-note{color:#f0c4bd}\n@media(max-width:720px){.nl-layout{aspect-ratio:auto;grid-template-columns:minmax(0,1fr)}.nl-visual{grid-column:1;grid-row:1;height:260px;padding-top:0;align-self:stretch;border-radius:14px 14px 0 0}.nl-login-panel{grid-column:1;grid-row:2;border-left:0;border-top:1px solid #414346;border-radius:0 0 14px 14px;padding:22px 16px}.nl-tribute{padding-right:14px}.nl-tribute-title{font-size:28px}.nl-tribute-name{margin-bottom:18px}.nl-tribute-message{font-size:13px}}\n@supports not (aspect-ratio:1/1){@media(min-width:721px){.nl-visual{height:auto;padding-top:0;min-height:420px}}}\n";
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }
@@ -112,20 +114,20 @@
     }
   }
 
-  /* 2026-11-20 사용자 지정 배경: 사용자가 제공한 설계도 일러스트를 가로(반시계 90°)로 돌려 Pages에 올린 사진.
-     이전 '양피지 설계도 스케치'(SVG 코드 그림)는 이 사진으로 교체했다. 로딩 중·실패 시에는 칸 배경색만 보인다. */
-  var ASSET_BASE = (typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
-  var PHOTO = ASSET_BASE + 'img/landing-ironman.webp';
-  // 2026-11-22: 작은 화면은 960px(약 120KB)판을 받고, 사진이 오면 배경색에서 서서히 나타나게 한다.
-  var PHOTO_SM = ASSET_BASE + 'img/landing-ironman-960.webp';
+  /* 사진: Mark Hirschey / Wikimedia Commons, CC BY-SA 2.0. CSS 흑백·크롭 적용. */
+  var PHOTO = 'https://upload.wikimedia.org/wikipedia/commons/f/fd/Warren_Buffett_KU-crop%2Cflip.jpg';
 
   function build(naverConfigured) {
     root.innerHTML = '<div class="nl-layout"><div class="nl-login-panel">' +
-      '<p class="nl-sub">오늘의 시장 흐름을 차분히 읽고, 다양한 시선 속에서 나만의 투자 판단을 쌓아보세요.</p>' +
+      '<p class="nl-sub">오늘도, 나만의 투자 원칙으로.</p>' +
       '<p class="nl-note" data-nl-error role="status" hidden></p>' +
       '<div class="nl-actions"><button type="button" class="nl-btn primary" data-nl-login="1">로그인</button>' +
       '<button type="button" class="nl-btn ghost" data-nl-guest="1">비회원으로 둘러보기</button></div></div>' +
-      '<figure class="nl-visual" aria-hidden="true"><img class="nl-sketch" src="' + PHOTO + '" srcset="' + PHOTO_SM + ' 960w, ' + PHOTO + ' 1920w" sizes="(max-width:720px) 92vw, 760px" alt="" decoding="async" fetchpriority="high"></figure></div>' +
+      '<figure class="nl-visual" aria-label="워런 버핏 추모">' +
+      '<img class="nl-sketch" src="' + PHOTO + '" alt="미소 짓는 워런 버핏" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">' +
+      '<figcaption class="nl-tribute"><p class="nl-tribute-kicker">가치투자의 전설</p><h1 class="nl-tribute-title">워런 버핏</h1>' +
+      '<p class="nl-tribute-name">Warren E. Buffett</p><p class="nl-tribute-message">오래도록,<br>당신의 지혜를 기억하겠습니다.</p></figcaption>' +
+      '<small class="nl-photo-credit"><a href="https://commons.wikimedia.org/wiki/File:Warren_Buffett_KU-crop,flip.jpg" target="_blank" rel="noopener noreferrer">사진: Mark Hirschey</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a> · 흑백·크롭</small></figure></div>' +
       '<div class="nl-modal" hidden><section class="nl-card" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="nlLoginTitle">' +
       '<button type="button" class="nl-x" data-nl-back="1" aria-label="닫기">×</button>' +
       '<h2 id="nlLoginTitle">로그인</h2><p>Google 계정으로 로그인하세요. 회원·관리자 권한은 등록된 계정에 따라 적용됩니다.</p>' +
