@@ -1065,7 +1065,7 @@
   function candleObservationHtml(summary, today, quote) {
     var core=global.NineChartCore, bars=summary && summary.daily;
     if (!core || !core.supplyTraceBars || !bars || !bars.length)
-      return '<div class="ob-today-card"><b>오늘 봉 수신 대기</b><p>일봉이 수신되면 거래량과 가격 반응을 표시합니다.</p></div>';
+      return '<div class="ob-today-card"><b>오늘 거래량 수신 대기</b><p>일봉이 수신되면 거래량과 가격 반응을 표시합니다.</p></div>';
     bars=bars.filter(b=>String(b.date).replace(/-/g,'')<=today);
     if (summary.marketScope==='UN' && quote && quote.source==='KIS WebSocket'
         && quote.trade && quote.trade.market==='H0UNCNT0' && quote.trade.date===today && quote.price>0) {
@@ -1104,10 +1104,10 @@
     var index=bars.length-1, current=observation(index);
     var isToday=String(current.row.date).replace(/-/g,'')===today;
     var history=bars.slice(Math.max(0,index-20),index).map((r,j)=>observation(Math.max(0,index-20)+j)).reverse();
-    var html='<div class="ob-today-card"><div class="ob-today-heading"><b>'+(isToday?'오늘 봉':'최근 거래일 봉')+'</b><span>'+escapeHtml(String(current.row.date))+' · '+(isToday?'당일 집계·잠정':'공급자 일봉')+'</span></div>'
+    var html='<div class="ob-today-card"><div class="ob-today-heading"><b>'+(isToday?'오늘 거래량':'최근 거래일 거래량')+'</b><span>'+escapeHtml(String(current.row.date))+' · '+(isToday?'당일 집계·잠정':'공급자 일봉')+'</span></div>'
       +'<div class="ob-today-main">'+candle(current.row)+'<div><strong>'+escapeHtml(current.labels.join(' · '))+'</strong><div class="ob-today-metric">거래량 <b>'+(current.ratio==null?'미산출':fmt(current.ratio)+'배')+'</b><small>직전 20일 평균 대비</small></div></div></div>'
       +'<p>고저 범위 내 종가 위치 '+current.closePosition+'</p>'
-      +(!isToday?'<p>오늘 일봉은 아직 미수신입니다.</p>':'<p>당일 누적량과 하루 평균의 잠정 비교입니다.</p>')
+      +(!isToday?'<p>오늘 거래량은 아직 미수신입니다.</p>':'<p>당일 누적량과 하루 평균의 잠정 비교입니다.</p>')
       +'<details class="ob-candle-badge"><summary>판단 근거와 이전 봉 보기</summary><p>'+escapeHtml(current.criteria)+' · 매집 의도 미확인</p><ol class="ob-candle-history">'
       +history.map(h=>'<li><time>'+escapeHtml(String(h.row.date))+'</time><b>'+escapeHtml(h.labels.join(' · '))+'</b><span>거래량 '+(h.ratio==null?'미산출':fmt(h.ratio)+'배')+' · 종가 위치 '+h.closePosition+'</span></li>').join('')+'</ol></details></div>';
     return html;
@@ -1149,19 +1149,9 @@
     overview+='<p class="ob-flow-status">'+(partial?'부분 관측 · 매도 '+asks.length+' / 매수 '+bids.length+'단계 · ':'')
       +(recent?'최근 60초 수신 '+fmt(recent.qty)+'주':'체결 미수신 · 방향 확인 대기')+'</p>';
     overview+=candleObservationHtml(sm,today,quote);
-    var unified=unifiedBook(book);
-    var average=sm.marketScope==='UN'?averageVolume(completedDaily(sm,today),20):null;
-    var askTotal=depth(asks),bidTotal=depth(bids);
-    var evidence='<p><b>현재 표시 잔량</b><br>매도 '+fmt(askTotal.qty)+'주 / 매수 '+fmt(bidTotal.qty)+'주</p>';
-    if(askTotal.qty>0 && bidTotal.qty>0) evidence+='<p>수량 비율 '+fmt(askTotal.qty/bidTotal.qty)+' : 1 (매도 / 매수). 가격별 누적 그래프는 이 수량을 최우선가부터 더한 값입니다.</p>';
-    evidence+='<p>잔량금액 · 매도 '+fmt(Math.round(askTotal.value/10000))+'만원 / 매수 '+fmt(Math.round(bidTotal.value/10000))+'만원</p>';
-    if(average>0 && unified)evidence+='<p>직전 20일 일평균 거래량 '+fmt(average)+'주 대비 매도 '+percent(askTotal.qty,average)+' / 매수 '+percent(bidTotal.qty,average)+'. 순간 잔량과 하루 거래 규모의 비교입니다.</p>';
-    evidence+='<p>방향 해석은 동기화된 주도 체결과 가격 반응이 함께 확인될 때 표시합니다. 잔량만 수신된 상태에서는 방향을 보류합니다.</p>';
-    var meta=state.lastBookMeta || {};
-    evidence+='<p>'+escapeHtml(meta.market || '시장 범위 미확인')+' · '+(meta.ws?'수신 시각 기준':'조회 시각 기준 · 원천 시각 미확인')+'</p>';
     var preview=box.querySelector('.ob-analysis-preview');
     if (!preview) {
-      box.innerHTML='<div class="ob-analysis-preview"></div><details class="ob-analysis-details"><summary>분석 근거</summary><div class="ob-analysis-sections"></div></details>';
+      box.innerHTML='<div class="ob-analysis-preview"></div>';
       preview=box.querySelector('.ob-analysis-preview');
     }
     if(preview && preview._obMarkup!==overview){
@@ -1170,8 +1160,6 @@
       preview.querySelectorAll('.ob-candle-badge').forEach(el=>{el.open=opened.indexOf(el.querySelector('summary').textContent)>=0;});
       preview._obMarkup=overview;
     }
-    var detail=box.querySelector('.ob-analysis-sections');
-    if(detail && detail._obMarkup!==evidence){detail.innerHTML=evidence;detail._obMarkup=evidence;}
   }
 
   function renderOneLine(container, book, quote) {

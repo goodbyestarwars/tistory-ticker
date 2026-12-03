@@ -43,5 +43,5 @@ const box={querySelector(selector){return selector==='.ob-analysis-preview'?prev
 t.renderDepthBox({querySelector(){return box;}},{asks:asks.slice(0,2),bids:[]},{price:2547});
 assert.match(preview.innerHTML,/부분 관측/);
 assert.match(preview.innerHTML,/미수신/);
-assert.doesNotMatch(detail.innerHTML,/<table|5천만원/);
+assert.equal(detail.innerHTML,undefined);
 console.log('PASS real snapshot, time windows, market change, partial depth and missing side');
