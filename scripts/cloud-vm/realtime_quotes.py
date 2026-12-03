@@ -217,6 +217,9 @@ def _kis_quote_events(raw):
                 'changeRate': change_rate or 0,
                 'source': 'KIS WebSocket',
             }
+            cumulative_value = _kis_number(row[14])  # ACML_TR_PBMN, 원
+            if cumulative_value is not None and cumulative_value >= 0:
+                event['cumulativeValueKrw'] = cumulative_value
             # KIS 체결 프레임의 CNTG_VOL(12)은 개별 체결량, ACML_VOL(13)은
             # 당일 누적량이다. CCLD_DVSN/CNTG_CLS_CODE(21)는 체결구분이다.
             # 원본 식별자는 없으므로 동일 시각·가격·수량을 여기서 합치지 않는다.

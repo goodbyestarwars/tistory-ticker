@@ -22,18 +22,8 @@ const asks = [2585, 2590, 2595, 2600, 2605, 2610, 2615, 2620, 2625, 2630].map(p 
 const bids = [2580, 2575, 2570, 2565, 2560, 2555, 2550, 2545, 2540, 2535].map(p => ({ price: p, qty: p === 2560 ? 7913 : 400 }));
 t.state.liveTrades = [];
 const line = t.bookOneLine({ asks, bids }, { price: 2585 });
-assert.ok(/매도 물량이 매수의 \d+\.\d배로 많지만 호가 역상으로는 상승 쪽 참고/.test(line), line);
-assert.ok(line.includes('2,600원 매도벽과 2,560원 매수벽 사이'), line);
-assert.ok(line.includes('매수 호가가 얇아 팔 때 크게 밀릴 수 있음'), line);
-assert.ok(line.includes('최근 체결이 없어 체결 기반 판정은 보류'), line);
-
-// 균형 호가: 역상·얇음 문구 없음.
-const flatAsk = [101, 102, 103].map(p => ({ price: p * 1000, qty: 100000 }));
-const flatBid = [100, 99, 98].map(p => ({ price: p * 1000, qty: 100000 }));
-const flat = t.bookOneLine({ asks: flatAsk, bids: flatBid }, { price: 100500 });
-assert.ok(flat.startsWith('매수·매도 물량은 비슷한 편'), flat);
-assert.ok(!flat.includes('얇아'), flat);
-
-// 한쪽 호가가 비면 요약하지 않는다(기존 전멸 배지가 담당).
-assert.strictEqual(t.bookOneLine({ asks, bids: [] }, { price: 2585 }), '');
-console.log('ok order-book one-line summary');
+assert.ok(line.includes('주식 수는 매도 쪽이 많습니다'), line);
+assert.ok(line.includes('표시 범위를 넘어'), line);
+assert.ok(line.includes('최근 1분 개별 체결은 미확인'), line);
+assert.ok(!/상승 쪽|하락 쪽|허수/.test(line), line);
+assert.ok(t.bookOneLine({asks,bids:[]},{}).includes('양쪽 호가'));

@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>호가창 이야기 · 그림으로 배우는 주식 이야기</title>
-<meta name="description" content="호가창 한 장을 칸마다 해부하고, 가격이 호가를 먹으며 움직이는 과정, 체결과 취소 구분, 호가 두께와 얇음, 잔량 쏠림, 매물벽과 허수, 동시호가·시간외까지 기본부터 심화까지 그림으로 설명한다." />
+<meta name="description" content="호가창 한 장을 칸마다 해부하고, 가격이 호가를 먹으며 움직이는 과정, 체결과 취소 구분, 호가 두께와 주문 충격, 잔량 쏠림, 매물벽과 허수, 동시호가·시간외까지 기본부터 심화까지 그림으로 설명한다." />
 <link rel="icon" type="image/svg+xml" href="https://goodbyestarwars.github.io/tistory-ticker/img/heart-monitor.svg?v=20260817-heart-monitor" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
@@ -21,19 +21,19 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
-<div class="legal-wrap story-page">
+<div class="legal-wrap story-page orderbook-story">
   <div class="legal-backs">
     <a class="legal-back" href="https://ghlee.tistory.com">← 블로그로 돌아가기</a>
     <a class="legal-back" href="https://goodbyestarwars.github.io/tistory-ticker/learn/order.html">← 2장 주문과 체결</a>
   </div>
   <div class="learn-search" id="learn-search"></div>
 
-  <h1>호가창 이야기, 기본부터 깊게</h1>
-  <p class="legal-effective-date">2장 주문과 체결의 이어 읽기 · 호가창 해부, 가격이 움직이는 원리, 체결과 취소, 호가 두께, 잔량 쏠림, 매물벽과 허수, 동시호가와 시간외</p>
+  <h1>호가창 이야기</h1>
+  <p class="legal-effective-date">잔량은 속일 수 있어도, 체결은 흔적을 남긴다</p>
 
   <section class="learn-sec learn-sec--intro">
   <p>2장에서 호가창을 <b>중고 거래 게시판</b>에 비유했다. 팔겠다는 글과 사겠다는 글이 가격순으로 줄 서 있는 표다. 이 이야기는 그 표를 한 칸씩 뜯어보고, 숫자가 바뀔 때 실제로 무슨 일이 벌어지는지까지 따라간다.</p>
-  <p>처음 절반은 칸의 이름과 가격이 움직이는 원리다. 뒤쪽 절반은 같은 호가창을 보고도 사람마다 해석이 갈리는 부분(두께, 쏠림, 벽, 허수)이다. 마지막 심화 연구실은 학계에서 호가를 어떻게 숫자로 다루는지 소개한다.</p>
+  <p><b>이론</b>은 시장제도와 주문 원리, <b>실증</b>은 출처와 표본을 명시한 관측 결과, <b>가설</b>은 검증할 해석을 뜻한다. 가상 연습의 가격과 수량은 교육용이다.</p><p>처음 절반은 칸의 이름과 가격이 움직이는 원리다. 뒤쪽 절반은 같은 호가창을 보고도 사람마다 해석이 갈리는 부분(두께, 쏠림, 벽, 허수)이다. 마지막 심화 연구실은 학계에서 호가를 어떻게 숫자로 다루는지 소개한다.</p>
   <div class="in-facts">
     <div class="in-fact"><span>가격이 오르는 방법</span><strong>매도호가를 먹는다</strong></div>
     <div class="in-fact"><span>잔량보다 중요한 것</span><strong>잔량의 움직임</strong></div>
@@ -41,9 +41,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </div>
   </section>
 
-  <section class="learn-sec">
-  <h2 id="sec-1">호가창 한 장을 칸마다 해부하기</h2>
-  <p>아래는 이 사이트의 실제 호가창 화면이다. 위아래로 10칸씩 보인다. 위쪽 파란 칸은 <b>팔겠다는 주문(매도호가)</b>, 아래쪽 빨간 칸은 <b>사겠다는 주문(매수호가)</b>이다. 가격 옆 숫자는 그 가격에 걸려 있는 주식 수, 곧 <b>잔량</b>이다.</p>
+  <section class="learn-sec"><h2 id="sec-1">1장 · 호가창의 해부</h2><p>마지막 체결은 1만원인데 지금 바로 살 수 있는 값은 1만10원이다. 마지막 체결 이후에도 주문은 새로 들어오고 빠진다.</p>
+  <p>아래는 사이트의 호가창에 가상 수량을 넣은 교육용 화면이다. 위아래로 10칸씩 보인다. 위쪽 파란 칸은 <b>팔겠다는 주문(매도호가)</b>, 아래쪽 빨간 칸은 <b>사겠다는 주문(매수호가)</b>이다. 가격 옆 숫자는 그 가격에 걸려 있는 주식 수, 곧 <b>잔량</b>이다.</p>
 
   <figure class="learn-fig learn-fig--wide">
     <a href="../img/learn-orderbook-real.webp" target="_blank" rel="noopener" aria-label="이 사이트 호가창 화면 크게 보기 (새 창)">
@@ -70,10 +69,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <div class="learn-note">
     <b>현재가는 과거다</b> 현재가는 "방금 거래된 값"이다. 지금 사려면 매도1호가(10,010원), 지금 팔려면 매수1호가(10,000원)를 봐야 한다. 거래가 드문 종목은 현재가와 1호가가 몇 칸씩 떨어져 있기도 하다.
   </div>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-2">가격은 상대 호가를 먹으면서 움직인다</h2>
+  <h3>두 가격을 함께 적기</h3><p>최우선호가 두 개를 적고 마지막 체결가를 별도 열에 적는다. 그 차이를 중간호가로 나누면 가격대가 다른 종목도 같은 단위로 비교할 수 있다. 1만원과 1만10원의 차이는 중간가 대비 약 0.10%다. 매수와 매도가 한 화면에 함께 보이지 않으면 이 계산은 보류한다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>최우선 매수 10,000원, 매도 10,010원</td><td>스프레드 10원, 중간호가 10,005원</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>한 주를 샀다가 즉시 팔면 얼마가 드는가?</summary><p>가격이 그대로이고 수수료를 제외하면 10원이다. 두 호가가 움직이면 비용도 바뀐다.</p></details></div><p><b>핵심 요약</b> 가격이 그대로이고 수수료를 제외하면 10원이다.</p><p><a href="https://www.imf.org/external/pubs/ft/wp/2002/wp02232.pdf">Sarr·Lybek, Measuring Liquidity in Financial Markets</a></p></section>
+<section class="learn-sec"><h2 id="sec-2">2장 · 가격은 어떻게 움직이는가</h2><p>마지막 매도 주문을 취소하면 체결 없이도 최우선 매도가는 올라간다. 체결가격 차트와 최우선가 차트를 나란히 놓으면 차이가 보인다.</p>
   <p>가격이 오른다는 건 누군가 <b>매도호가를 사 버려서</b> 그 칸을 비웠다는 뜻이다. 매수 주문이 많이 "쌓여" 있다고 오르는 게 아니다. 쌓인 주문은 기다리는 중이고, 가격을 옮기는 건 <b>기다리지 않고 상대 호가를 치는 주문</b>(시장가, 또는 상대 호가 가격에 낸 지정가)이다.</p>
   <figure class="learn-fig">
     <svg viewBox="0 0 460 250" role="img" aria-label="시장가 매수 3,000주가 매도호가 10,010원 1,200주, 10,020원 800주를 모두 사고 10,030원에서 1,000주를 사서 현재가가 10,030원으로 올라가는 과정. 평균 체결가 약 10,019원">
@@ -114,46 +111,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <li><b>매도 체결(파랑)</b> 매수호가 가격에 체결됐다. 파는 쪽이 급해서 사는 쪽 값을 받아들였다.</li>
     <li><b>체결강도</b> 기존 매도호가를 받아 산 체결량을 기존 매수호가를 받아 판 체결량으로 나눈 뒤 100을 곱한다. 예를 들어 각각 130주와 100주라면 130%다. 어느 체결에나 매수자와 매도자가 모두 있고, 계산에서는 먼저 상대 호가를 받아들인 쪽으로 구분한다.</li>
   </ul>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-3">잔량이 줄었다고 다 체결은 아니다</h2>
-  <p>매도1호가 잔량이 1,200주에서 200주로 줄었다. 사는 쪽이 1,000주를 먹은 걸까? 꼭 그렇지는 않다. 주문을 낸 사람이 <b>취소</b>해도 숫자는 똑같이 줄어든다. 둘을 가르는 방법은 하나다. 같은 시간에 <b>체결 목록</b>에 그 가격으로 거래가 찍혔는지 본다.</p>
-  <p>가상 호가창에서 같은 가격의 매도 잔량이 각각 100주에서 30주로 줄었다. 두 화면의 잔량은 같으니, 바로 옆 체결 내역에서 달라진 점을 찾아보자.</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">체결 내역</th><th scope="col">잔량 변화</th><th scope="col">가능한 설명</th></tr></thead>
-    <tbody>
-      <tr><td>70주 체결 표시</td><td>100주 → 30주</td><td>70주가 팔렸을 수 있다</td></tr>
-      <tr><td>새 체결 표시 없음</td><td>100주 → 30주</td><td>주문 취소나 정정이 있었을 수 있다</td></tr>
-    </tbody>
-  </table>
-  <figure class="learn-fig">
-    <svg viewBox="0 0 460 210" role="img" aria-label="같은 매도1호가 잔량 감소(1,200주에서 200주)라도 체결 목록에 10,010원 매수 1,000주가 찍히면 체결, 아무 체결이 없으면 취소. 체결은 사는 힘, 취소는 파는 사람의 마음 변화">
-      <text class="fig-ink" x="0" y="16">매도1호가 10,010원 · 1,200주 → 200주</text>
-      <rect class="fig-soft" x="0" y="32" width="220" height="150" />
-      <text class="fig-ink" x="12" y="56">경우 A · 체결</text>
-      <text class="fig-sub" x="12" y="80">체결 목록</text>
-      <rect class="fig-up" x="12" y="88" width="196" height="22" opacity="0.2" />
-      <text class="fig-up" x="20" y="104" font-size="12.5">10,010원 매수 1,000주</text>
-      <text class="fig-sub" x="12" y="136">누군가 실제로 사 갔다</text>
-      <text class="fig-sub" x="12" y="158">= 사려는 힘이 호가를 먹는 중</text>
-
-      <rect class="fig-soft" x="240" y="32" width="220" height="150" />
-      <text class="fig-ink" x="252" y="56">경우 B · 취소</text>
-      <text class="fig-sub" x="252" y="80">체결 목록</text>
-      <rect class="fig-white" x="252" y="88" width="196" height="22" />
-      <text class="fig-sub" x="260" y="104">그 시간에 체결 없음</text>
-      <text class="fig-sub" x="252" y="136">파는 사람이 주문을 거뒀다</text>
-      <text class="fig-sub" x="252" y="158">= 힘이 아니라 마음이 바뀐 것</text>
-      <text class="fig-sub" x="0" y="202">호가 숫자만 보면 A와 B는 똑같이 보인다.</text>
-    </svg>
-    <figcaption>호가 잔량과 체결 목록은 늘 짝으로 본다.</figcaption>
-  </figure>
-  <p>경우 B가 나쁜 신호라는 뜻도 아니다. 파는 사람이 "이 값엔 안 판다" 하고 주문을 더 위로 옮겼을 수도 있다. 반대로 아래쪽 매수 잔량이 늘어도 실제로 사 간 사람은 없을 수 있다. 호가창 숫자는 <b>지금 이 순간의 마음</b>이고, 체결은 <b>이미 일어난 행동</b>이다. 행동 쪽에 무게를 더 둔다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-4">호가의 두께 · 얼마를 사야 가격이 움직이나</h2>
+  <h3>체결 직후 한 줄을 더 남기기</h3><p>매수주도 체결이 위쪽 물량을 전부 가져가도 같은 가격에 새 매도 주문이 즉시 들어오면 최우선가는 그대로다. 반대로 취소만으로 최우선가는 바뀔 수 있다. 두 시각 사이에 체결 기록이 하나 보인다는 사실만으로 나머지 잔량 변화까지 설명할 수 없다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>10,010원 100주, 다음 가격 10,020원</td><td>취소 뒤 10,020원이 최우선</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>현재가도 10원 올랐을까?</summary><p>취소만 있었다면 마지막 체결가격은 그대로다. 체결 이벤트와 호가 갱신 시각을 따로 기록한다.</p></details></div><p><b>핵심 요약</b> 취소만 있었다면 마지막 체결가격은 그대로다.</p><p><a href="https://arxiv.org/pdf/1011.6402">Cont·Kukanov·Stoikov, The Price Impact of Order Book Events</a></p></section>
+<section class="learn-sec"><h2 id="sec-4">3장 · 호가창의 두께</h2><p>1% 안에 3개 호가만 있는 날과 10개 모두 들어가는 날은 관측 범위부터 다르다. 가격 간격을 확인한 뒤 수량을 더한다.</p>
   <p>같은 1,000만원어치를 사도 어떤 종목은 가격이 꿈쩍 않고 어떤 종목은 몇 칸씩 뛴다. 차이는 1호가 근처에 쌓인 <b>금액</b>이다. 이걸 호가의 <b>두께</b>(깊이)라고 부른다. 주식 수가 아니라 금액으로 봐야 한다. 1,000원짜리 1만주와 10만원짜리 1만주는 무게가 100배 다르다.</p>
   <figure class="learn-fig">
     <svg viewBox="0 0 460 260" role="img" aria-label="5천만원을 시장가로 살 때 얇은 호가(1호가 300만원, 다섯 칸 합계 약 2,610만원)는 다섯 칸을 다 먹고도 모자라고, 두꺼운 호가(1호가 약 7억 2천만원)는 1호가 안에서 끝난다">
@@ -188,18 +147,15 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <table class="learn-table">
     <thead><tr><th>위 호가창 예시</th><th>1% 안 잔량 금액</th><th>최근 1분 체결대금</th><th>깊이비율</th></tr></thead>
     <tbody>
-      <tr><td>위쪽 매도호가(10,100원까지)</td><td>약 3억 201만원</td><td>매수 체결 5억원</td><td><b>0.60배 · 얇음</b></td></tr>
-      <tr><td>아래쪽 매수호가(9,910원까지)</td><td>약 2억 8,667만원</td><td>매도 체결 8천만원</td><td><b>3.58배 · 두꺼움</b></td></tr>
+      <tr><td>위쪽 매도호가(10,100원까지)</td><td>약 3억 201만원</td><td>매수 체결 5억원</td><td><b>0.60배</b></td></tr>
+      <tr><td>아래쪽 매수호가(9,910원까지)</td><td>약 2억 8,667만원</td><td>매도 체결 8천만원</td><td><b>3.58배</b></td></tr>
     </tbody>
   </table>
-  <p>읽는 법은 이렇다. 위쪽 매도호가는 지금 들어오는 매수 체결 속도로 40초가 안 돼 다 먹힐 양이다. 아래쪽 매수호가는 지금 매도 속도로 3분 반을 버틴다. 그러니 <b>지금 이 순간에는 위로 움직이기가 아래로 움직이기보다 쉽다.</b></p>
-  <div class="learn-note">
-    <b>쉽다는 것이지 간다는 것은 아니다</b> 깊이비율은 방향을 맞히는 숫자가 아니다. "가격이 얼마나 쉽게 밀리는 상태인가"를 잴 뿐이다. 1분 뒤 매도 체결이 몰려오면 비율은 그 즉시 뒤집힌다. 예시에서는 화면의 10칸이 모두 1% 안에 들어서, 화면 밖(11칸째부터) 호가까지 더하면 실제 1% 금액은 이보다 클 수 있다. 사이트 화면은 이럴 때 금액 뒤에 + 를 붙인다.
-  </div>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-5">잔량 쏠림 · 같은 그림, 두 가지 해석</h2>
+  <p>양쪽 값은 방금 지나간 1분과 지금 남아 있는 잔량의 비율이다. 새 주문이 들어오거나 주문이 취소되면 다음 1분의 결과는 달라진다. 열 번째 호가가 1% 경계에 못 미치면 관측된 금액은 하한이다.</p>
+  <h3>가격대와 단계 수로 두 번 읽기</h3><p>1단계 잔량은 즉시 집행할 작은 주문에 해당하고, 10단계 합계는 더 큰 주문을 흡수할 범위를 보여준다. 기준가에서 가장 먼 관측 가격을 함께 적는다. 매수 쪽만 비어 있다면 매도 쪽에서 측정한 깊이는 남기고 스프레드와 양쪽 불균형은 미산출로 둔다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>1% 안에서 관측된 잔량 900주</td><td>열 번째 호가까지 현재가와 거리 0.7%</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>1% 범위의 총잔량을 900주라 할 수 있을까?</summary><p>최소 900주다. 0.7% 바깥부터 1%까지 보이지 않는 주문이 더 있을 수 있다.</p></details></div><p><b>핵심 요약</b> 최소 900주다.</p><p><a href="https://www.imf.org/external/pubs/ft/wp/2002/wp02232.pdf">Sarr·Lybek, Measuring Liquidity in Financial Markets</a></p></section>
+<section class="learn-sec"><h2 id="chapter-4">4장 · 거래량이 말해주는 것</h2><p>오전 열 시에 이미 10만 주가 거래됐다. 매도 10호가에는 800주가 있다. 같은 800주라도 평소 하루에 2만 주 거래되는 종목과 200만 주 거래되는 종목에서 차지하는 몫은 다르다.</p><h3>오전 10시의 비교군 만들기</h3><p>같은 종목의 과거 거래일에서 오전 10시까지의 누적량을 뽑는다. 개장 시각이 달랐던 날과 거래 정지일은 따로 표시한다. 오늘 10만 주, 과거 같은 시각 평균 8만 주라면 상대 거래량은 1.25배다. 직전 20일의 하루 전체 평균으로 나눈 값에는 이 이름을 붙일 수 없다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>800 ÷ 100,000 = 0.8%</td><td>평소 2만 주 대비 4%, 200만 주 대비 0.04%</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>800주가 몇 초 만에 소진될까?</summary><p>하루 누적량만으로 시간을 구할 수 없다. 같은 시간대 매수주도 체결 속도, 취소, 보충을 관찰한다. 유통주식 50만 주가 확인됐다면 당일 회전율은 20%다.</p></details></div><p><b>핵심 요약</b> 하루 누적량만으로 시간을 구할 수 없다.</p><p><a href="https://www.imf.org/external/pubs/ft/wp/2002/wp02232.pdf">Sarr·Lybek, Measuring Liquidity in Financial Markets</a></p></section>
+<section class="learn-sec"><h2 id="chapter-5">5장 · 돈으로 주가를 움직인다면</h2><p>한 주에 1만원이라고 해서 100만원이면 꼭 100주를 사는 것은 아니다. 1만원 물량이 40주뿐이고 다음 가격은 1만100원이라고 하자.</p><h3>어느 가격을 기준으로 삼았는가</h3><p>주문 직전 중간가와 최우선 매도가는 다르다. 스프레드가 넓으면 최우선가에서 한 주만 사도 중간가 대비 비용이 생긴다. 모의 계산에는 주문 도착 지연, 숨은 물량, 수수료를 넣지 않았으므로 실제 주문 기록과 비교할 때 이 세 가지를 별도 오차로 남긴다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>40주 × 10,000원 + 59주 × 10,100원</td><td>99주, 995,900원 사용, 4,100원 잔액</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>평균 체결가와 마지막 가격은 왜 다른가?</summary><p>평균은 995,900 ÷ 99 = 약 10,059.60원이다. 마지막 체결가 10,100원은 마지막 구간의 값이다. 일별 절대수익률을 실제 거래대금으로 나눠 기간 평균을 내는 아미후드 지표는 별개의 일봉 관측값이다.</p></details></div><p><b>핵심 요약</b> 평균은 995,900 ÷ 99 = 약 10,059.60원이다.</p><p><a href="https://www.cis.upenn.edu/~mkearns/finread/amihud.pdf">Amihud, Illiquidity and Stock Returns</a></p></section>
+<section class="learn-sec"><h2 id="sec-5">6장 · 호가창의 역설</h2><p>매도잔량 3만 주와 매수잔량 1만 주가 보인다. 다음 사건이 매도호가를 먹는 매수인지, 매수호가를 때리는 매도인지는 아직 비어 있다.</p>
   <p>매수 총잔량이 매도 총잔량보다 훨씬 많으면 어떻게 읽어야 할까. 여기서 해석이 둘로 갈린다. 둘 다 시장에서 흔히 쓰이는 말이고, 어느 쪽도 늘 맞지는 않는다.</p>
   <figure class="learn-fig">
     <svg viewBox="0 0 460 220" role="img" aria-label="매수 잔량이 매도의 2배 이상 쌓였을 때 단순 해석은 받쳐 주니 오른다, 역상 해석은 큰손이 아래에서 받는 척하며 위로 물량을 넘기는 중일 수 있으니 하락을 경계한다. 매도 잔량이 많은데 가격이 버티면 역상 해석은 누군가 그 물량을 받아 가고 있다고 본다">
@@ -226,11 +182,45 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <div class="learn-note">
     <b>쏠림의 함정 세 가지</b> ① 화면에 보이는 10칸만 더한 숫자다. 11칸째부터는 모른다. ② 한 칸에 걸린 큰 주문 하나가 합계 전체를 뒤집는다. ③ 순식간에 넣고 뺄 수 있다. 쏠림은 <b>몇 분 동안 유지되는지</b> 같이 본다.
   </div>
-  </section>
+  <h3>반대편 경로를 같이 남기기</h3><p>매도잔량이 많은 시점만 모두 모으고 상승한 화면만 골라내지 않는다. 이후 같은 시간 동안 중간호가가 오른 횟수, 내린 횟수, 그대로였던 횟수를 센다. 신호가 없던 같은 시간대의 비율과 거래비용을 붙여야 방향 가설의 추가 설명력을 살펴볼 수 있다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>매도 30,000주 / 매수 10,000주</td><td>정규화 잔량 불균형 (매수−매도)÷합계 = −0.5</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>이 그림 뒤 가격이 올랐다면 역상이 입증됐나?</summary><p>한 사례의 사후 결과다. 같은 시간대와 스프레드의 무신호 표본에서 상승한 빈도도 함께 구해야 한다.</p></details></div><p><b>핵심 요약</b> 한 사례의 사후 결과다.</p><p><a href="https://arxiv.org/pdf/1011.6402">Cont·Kukanov·Stoikov, The Price Impact of Order Book Events</a></p></section>
+<section class="learn-sec"><h2 id="chapter-7">7장 · 성벽의 전쟁</h2><p>매도 1호가에 1,000주가 있었다. 같은 가격에서 매수주도 700주가 체결됐는데 다시 보니 900주가 있다. 한 장만 보면 거의 움직이지 않은 벽이다.</p><h3>벽이 회복되는 데 걸린 시간</h3><p>처음 관측량, 가장 작아진 관측량, 원래 수량을 처음 되찾은 시각을 각각 적는다. 1천 주가 200주로 줄고 4초 뒤 1천 주가 됐다면 관측 회복시간은 4초다. 2초 간격 화면이라면 정확한 회복 시각 대신 관측 구간을 보고한다. 회복된 주문자의 신원은 알 수 없다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>처음 1,000주 − 체결 700주</td><td>마지막 900주 → 다른 주문 순유입 600주</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>한 사람이 600주를 다시 올렸을까?</summary><p>동기화된 동일 시장의 완전한 기록이라면 순유입 수량까지 구할 수 있다. 몇 명이 주문했는지, 중간에 몇 주를 취소했는지는 잔량 차이로 알 수 없다.</p></details></div><p><b>핵심 요약</b> 동기화된 동일 시장의 완전한 기록이라면 순유입 수량까지 구할 수 있다.</p><p><a href="https://www.bis.org/publ/cgfs11.htm">BIS CGFS, Market Liquidity</a></p></section>
+<section class="learn-sec"><h2 id="sec-3">8장 · 가짜 주문과 진짜 주문</h2><p>500주가 사라지는 동안 같은 가격에서 200주 체결을 봤다. 단말기를 다시 연결하던 순간이었다면 빠진 체결이 있을 수 있다.</p>
+  <p>매도1호가 잔량이 1,200주에서 200주로 줄었다. 사는 쪽이 1,000주를 먹은 걸까? 꼭 그렇지는 않다. 주문을 낸 사람이 <b>취소</b>해도 숫자는 똑같이 줄어든다. 둘을 가르는 방법은 하나다. 같은 시간에 <b>체결 목록</b>에 그 가격으로 거래가 찍혔는지 본다.</p>
+  <p>가상 호가창에서 같은 가격의 매도 잔량이 각각 100주에서 30주로 줄었다. 두 화면의 잔량은 같으니, 바로 옆 체결 내역에서 달라진 점을 찾아보자.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">체결 내역</th><th scope="col">잔량 변화</th><th scope="col">가능한 설명</th></tr></thead>
+    <tbody>
+      <tr><td>70주 체결 표시</td><td>100주 → 30주</td><td>70주가 팔렸을 수 있다</td></tr>
+      <tr><td>새 체결 표시 없음</td><td>100주 → 30주</td><td>주문 취소나 정정이 있었을 수 있다</td></tr>
+    </tbody>
+  </table>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 460 210" role="img" aria-label="같은 매도1호가 잔량 감소(1,200주에서 200주)라도 체결 목록에 10,010원 매수 1,000주가 찍히면 체결, 아무 체결이 없으면 취소. 체결은 사는 힘, 취소는 파는 사람의 마음 변화">
+      <text class="fig-ink" x="0" y="16">매도1호가 10,010원 · 1,200주 → 200주</text>
+      <rect class="fig-soft" x="0" y="32" width="220" height="150" />
+      <text class="fig-ink" x="12" y="56">경우 A · 체결</text>
+      <text class="fig-sub" x="12" y="80">체결 목록</text>
+      <rect class="fig-up" x="12" y="88" width="196" height="22" opacity="0.2" />
+      <text class="fig-up" x="20" y="104" font-size="12.5">10,010원 매수 1,000주</text>
+      <text class="fig-sub" x="12" y="136">누군가 실제로 사 갔다</text>
+      <text class="fig-sub" x="12" y="158">= 사려는 힘이 호가를 먹는 중</text>
 
-  <section class="learn-sec">
-  <h2 id="sec-6">매물벽과 허수 · 가까이 가면 사라지는 주문</h2>
-  <p>한 칸에 유독 큰 주문이 걸려 있으면 <b>벽</b>이라고 부른다. 위에 있으면 매도벽(저항), 아래에 있으면 매수벽(지지)으로 읽는다. 하지만 벽은 약속이 아니다. 실제로 그 값까지 가면 사라지는 일이 흔하다. 가격이 다가갈 때 빠지는 주문을 <b>허수(스푸핑)</b>라 부르며, 체결할 뜻 없이 시세에 영향을 주려고 주문을 넣고 빼는 행위는 시세조종으로 처벌 대상이다.</p>
+      <rect class="fig-soft" x="240" y="32" width="220" height="150" />
+      <text class="fig-ink" x="252" y="56">경우 B · 취소</text>
+      <text class="fig-sub" x="252" y="80">체결 목록</text>
+      <rect class="fig-white" x="252" y="88" width="196" height="22" />
+      <text class="fig-sub" x="260" y="104">그 시간에 체결 없음</text>
+      <text class="fig-sub" x="252" y="136">파는 사람이 주문을 거뒀다</text>
+      <text class="fig-sub" x="252" y="158">= 힘이 아니라 마음이 바뀐 것</text>
+      <text class="fig-sub" x="0" y="202">호가 숫자만 보면 A와 B는 똑같이 보인다.</text>
+    </svg>
+    <figcaption>호가 잔량과 체결 목록은 늘 짝으로 본다.</figcaption>
+  </figure>
+  <p>경우 B가 나쁜 신호라는 뜻도 아니다. 파는 사람이 "이 값엔 안 판다" 하고 주문을 더 위로 옮겼을 수도 있다. 반대로 아래쪽 매수 잔량이 늘어도 실제로 사 간 사람은 없을 수 있다. 호가창 숫자는 <b>지금 이 순간의 마음</b>이고, 체결은 <b>이미 일어난 행동</b>이다. 행동 쪽에 무게를 더 둔다.</p>
+  <h3>취소로 단정할 수 있는 범위</h3><p>한 가격의 잔량 변화는 신규 주문에서 취소와 체결을 뺀 순변화다. 처음 800주, 나중 300주라는 두 수치에 맞는 사건 조합은 여러 개다. 공급자·시장·시각이 같은 개별 사건을 확인한 범위까지만 표시하고 누락 가능성이 있으면 원인란을 비워 둔다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>잔량 800주 → 300주</td><td>관측 체결 200주</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>나머지 300주는 허위 주문일까?</summary><p>수신 누락, 다른 거래소 체결, 신규 주문과 취소의 동시 발생을 구별해야 한다. 주문자의 의도는 공개 집계에서 관측되지 않는다.</p></details></div><p><b>핵심 요약</b> 수신 누락, 다른 거래소 체결, 신규 주문과 취소의 동시 발생을 구별해야 한다.</p><p><a href="https://arxiv.org/pdf/1011.6402">Cont·Kukanov·Stoikov, The Price Impact of Order Book Events</a></p></section>
+<section class="learn-sec"><h2 id="chapter-9">9장 · 체결이 말해주는 것</h2><p>첫 10초 동안 24건을 받았다. 매수주도 600주, 매도주도 400주, 방향 미확인 200주다. 화면에서 밀려난 네 건까지 집계해야 한다.</p><h3>체결강도가 같은 두 구간</h3><p>매수주도 3주와 매도주도 2주인 구간도, 3만 주와 2만 주인 구간도 체결강도는 150%다. 초당 주식 수와 실제 체결대금을 옆에 적으면 두 구간의 차이가 드러난다. 분모가 0인 구간의 강도는 무한대로 표시하지 않고 미산출로 남긴다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>체결 빈도 24 ÷ 10 = 2.4건/초</td><td>방향 확인분 체결강도 600 ÷ 400 × 100 = 150%</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>미확인 200주를 어느 쪽에 넣나?</summary><p>별도로 남긴다. 체결량 불균형은 확인분에서 +200주다. 최우선 지정가의 신규·취소도 반영하는 주문 흐름 불균형과 구분한다.</p></details></div><p><b>핵심 요약</b> 별도로 남긴다.</p><p><a href="https://arxiv.org/pdf/1011.6402">Cont·Kukanov·Stoikov, The Price Impact of Order Book Events</a></p></section>
+<section class="learn-sec"><h2 id="sec-6">10장 · 큰손의 흔적</h2><p>같은 가격에 300주씩 다섯 번 체결됐다. 표시 수량은 매번 300주 근처다. 누군가 조금씩 나눠 판다는 설명은 가능하지만 여러 매도자가 우연히 모였을 수도 있다.</p>
+  <p>여러 가격 가운데 한 칸에 유독 많은 잔량이 모이면 벽이라 부른다. 같은 가격에서 잔량이 줄어들 때 체결이 함께 찍혔는지, 남은 잔량이 다시 채워졌는지 기록한다. 주문자가 가격에 영향을 줄 의도가 있었는지는 공개 호가로 확인할 수 없다.</p>
   <figure class="learn-fig">
     <svg viewBox="0 0 460 230" role="img" aria-label="매수벽 9,970원 5,800주. 현재가가 10,000원일 때는 그대로, 9,980원으로 내려오면 그대로, 9,970원 바로 위까지 오면 300주만 남고 사라진다">
       <text class="fig-ink" x="0" y="16">매수벽 9,970원 · 5,800주를 지켜본다</text>
@@ -252,7 +242,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <text class="fig-sub" x="320" y="110">체결 없이 5,500주 증발</text>
       <path class="fig-dash" d="M0 128 L460 128" />
       <text class="fig-ink" x="0" y="156" font-size="13">벽을 볼 때 묻는 세 가지</text>
-      <text class="fig-sub" x="0" y="180">1. 현재가에서 얼마나 먼가 · 멀수록 허수일 가능성이 크다</text>
+      <text class="fig-sub" x="0" y="180">1. 현재가에서 얼마나 먼가 · 현재가와의 거리 기록</text>
       <text class="fig-sub" x="0" y="200">2. 가격이 다가갈 때 남아 있나 · 남아서 체결되면 진짜 벽</text>
       <text class="fig-sub" x="0" y="220">3. 사라질 때 체결이 찍혔나 · 없으면 취소, 있으면 소화</text>
     </svg>
@@ -260,10 +250,9 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </figure>
   <p>벽이 <b>체결로 소화</b>되면(매도벽을 매수 체결이 다 먹으면) 그 위로는 막힌 곳이 줄어든다. 흔히 말하는 "벽 돌파"다. 같은 벽이 <b>가격이 급히 빠져서 화면 밖으로 밀려나</b> 안 보이게 될 수도 있다. 이건 돌파가 아니라 그 반대다. 벽이 없어진 순간 캔들이 양봉인지 음봉인지 함께 본다.</p>
   <p>현재가에서 20% 넘게 떨어진 곳, 예를 들어 상한가나 하한가 근처에 갑자기 큰 주문이 생기면 실제로 거기서 거래할 뜻보다 "이쪽으로 간다"는 인상을 주려는 경우가 많다. 그런 물량은 쏠림 계산에서 빼고 생각한다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-7">시간대마다 호가창은 다르게 움직인다</h2>
+  <h3>같은 가격에서 거래가 이어질 때</h3><p>작은 체결이 반복되면 분할 주문이라는 설명을 떠올리기 쉽다. 주문별 식별자가 없는 단말에서는 여러 참여자의 주문과 구별하기 어렵다. 연구 노트에는 같은 가격의 체결 건수, 수량, 다시 표시된 잔량만 적고 숨은 주문이나 매집은 가설 칸에 둔다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>관측 체결량 300 × 5 = 1,500주</td><td>처음 보인 300주의 다섯 배</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>숨은 주문 총량이 1,500주였나?</summary><p>1,500주는 지나간 체결의 합이다. 아직 남아 있는 숨은 주문량이나 계좌 수를 추정하는 분모로 쓸 수 없다.</p></details></div><p><b>핵심 요약</b> 1,500주는 지나간 체결의 합이다.</p><p><a href="https://www.bis.org/publ/cgfs11.htm">BIS CGFS, Market Liquidity</a></p></section>
+<section class="learn-sec"><h2 id="chapter-11">11장 · 급등과 급락의 순간</h2><p>매도 10,000원 다음 칸이 10,100원이다. 사이 가격에 팔 사람이 없다면 적은 수량도 큰 가격 차이를 만들 수 있다.</p><h3>VI 앞뒤를 나누는 이유</h3><p>연속매매에서는 도착한 주문이 반대편 최우선가부터 체결된다. 변동성완화장치가 발동해 단일가로 전환되면 주문을 모으는 동안 보이는 가격은 예상치다. 발동 직전 스냅샷으로 계산한 슬리피지와 재개 단일가의 차이는 서로 다른 체결 제도에서 나온다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>10,000원 2주 → 10,100원 1주 체결</td><td>마지막가 +1%, 평균가 약 10,033.33원</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>세 주로 1% 올랐으니 VI가 발동했을까?</summary><p>그 정보만으로 알 수 없다. 거래소의 적용 대상과 기준가격, 실제 발동 상태를 확인한다. VI 단일가 구간에서는 연속매매의 순차 소진 계산을 그대로 적용하지 않는다.</p></details></div><p><b>핵심 요약</b> 그 정보만으로 알 수 없다.</p><p><a href="https://global.krx.co.kr/contents/GLB/06/0602/0602020204/GLB0602020204T7.jsp">한국거래소, Volatility Interruption</a></p></section>
+<section class="learn-sec"><h2 id="sec-7">12장 · 시간에 따라 달라지는 호가창</h2><p>오전 9시와 오후 2시에 똑같이 1천 주가 쌓였다. 오전에는 주문이 빠르게 교체되고 오후에는 같은 잔량이 오래 남을 수 있다.</p>
   <p>정규장(09:00~15:30) 대부분은 주문이 들어오는 즉시 맞는 상대가 있으면 체결된다. 이걸 <b>접속매매</b>라 한다. 하지만 하루에 몇 번은 주문을 모아 두었다가 한 가격에 한꺼번에 체결한다. 이걸 <b>단일가매매</b>(동시호가)라 부르고, 이 시간의 호가창은 읽는 법이 다르다.</p>
   <figure class="learn-fig">
     <svg viewBox="0 0 460 150" role="img" aria-label="하루 시간표. 08:30부터 09:00 장 시작 동시호가, 09:00부터 15:20 접속매매, 15:20부터 15:30 장 마감 동시호가, 16:00부터 18:00 시간외 단일가">
@@ -286,12 +275,10 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <ul>
     <li><b>예상체결가</b> 동시호가 중에는 "지금 마감하면 이 값에 체결된다"는 예상 가격과 수량이 보인다. 마감 직전까지 주문을 넣고 뺄 수 있어서 예상가가 막판에 크게 바뀌기도 한다. 08:59에 갑자기 예상가가 뛰는 건 흔한 일이다.</li>
     <li><b>장 마감 동시호가</b> 종가가 정해지는 시간이다. ETF·지수 편입 같은 이유로 큰 주문이 몰려 마지막 10분에 가격이 튈 수 있다.</li>
-    <li><b>시간외 잔량</b> 장 뒤 시간외 시장의 매도·매수 잔량이 호가창 맨 아래에 따로 보인다. 시간외 매수 잔량이 훨씬 많으면 "다음 날도 사겠다는 사람이 남아 있다(진매수)", 매도 잔량만 많으면 "정규장의 매수 잔량은 보여 주기용이었나(허매수)"라고 읽는 경험칙이 있다. 다만 장중에는 이 숫자가 0이거나 지난 세션 값일 수 있으니 시각을 꼭 확인한다.</li>
+    <li><b>시간외 잔량</b> 시간외 물량은 정규장과 세션이 다르다. 매수잔량이 두 배여도 다음 날 같은 주문이 유지될지는 미확인이다. 수신 시각과 세션을 확인한다.</li>
   </ul>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-8">한 장을 보는 순서 · 다섯 가지 질문</h2>
+  <h3>하루를 세션별로 다시 보기</h3><p>시초 단일가의 마지막 예상체결가, 실제 시가, 정규장 첫 최우선가를 세 열로 나눠 기록한다. 종가 단일가에도 같은 방법을 쓴다. 장을 마친 뒤의 잔량을 다음 거래일의 오전 누적 체결과 곧바로 연결하면 날짜와 매매 방식이 동시에 달라진다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>09:05 누적 20,000주</td><td>과거 같은 시각 평균 10,000주 → 상대 거래량 2배</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>시가 동시호가의 예상체결량을 확정 체결량에 더할까?</summary><p>예상 수량은 취소·정정에 따라 달라진다. 실제 단일가 체결을 확인하고 정규 연속매매, 종가 단일가, 시간외를 분리한다.</p></details></div><p><b>핵심 요약</b> 예상 수량은 취소·정정에 따라 달라진다.</p><p><a href="https://global.krx.co.kr/contents/GLB/06/0602/0602020204/GLB0602020204T7.jsp">한국거래소, Volatility Interruption</a></p></section>
+<section class="learn-sec"><h2 id="sec-8">13장 · 차트와 호가창의 연결</h2><p>전고점 12,000원에 5천 주가 보인다. 가격이 12,010원을 한 번 찍었다. 이때 통과한 주문과 이후 다시 내려온 가격까지 기록해야 돌파 실패도 남는다.</p>
   <p>호가창은 숫자가 쉴 새 없이 깜빡여서 어디부터 봐야 할지 헷갈린다. 아래 순서대로 물으면 한 번에 하나씩만 보게 된다.</p>
   <ol>
     <li><b>스프레드는 몇 칸인가</b> 1칸이면 거래가 활발하다. 여러 칸 벌어져 있으면 바로 사고팔기만 해도 손해가 크다.</li>
@@ -303,34 +290,16 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <div class="learn-note">
     <b>호가창은 현미경이다</b> 몇 초, 몇 분 단위를 크게 보여 준다. 그래서 큰 그림(추세, 실적, 시장 전체)을 대신하지 못한다. 호가창 하나만 보고 매수를 결정하는 건 현미경으로 산의 높이를 재는 일이다.
   </div>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-9">이 사이트에서 확인하기</h2>
-  <p><a href="https://ghlee.tistory.com/page/stock-search">종목 검색</a>에서 종목을 열면 호가 패널 위에 이 이야기에서 다룬 내용이 배지와 표로 붙는다. 모두 <b>참고용 표시</b>이며 주문·자동매매와 연결되지 않는다.</p>
-  <table class="learn-table">
-    <thead><tr><th>화면 표시</th><th>이 이야기의 어디</th><th>판정 기준</th></tr></thead>
-    <tbody>
-      <tr><td>호가 두께</td><td>4절 깊이비율</td><td>1% 안 잔량 금액 ÷ 최근 1분 방향별 체결대금. 0.5배 미만 매우 얇음, 1배 미만 얇음, 3배 이상 두꺼움</td></tr>
-      <tr><td>매도 얇음 · 매수 얇음</td><td>4절 5천만원 예시</td><td>5천만원 시장가 주문이 1호가를 넘겨 다음 칸까지 먹으면 표시(원화 종목만)</td></tr>
-      <tr><td>매수·매도 잔량 우위 · 호가 역상</td><td>5절 쏠림</td><td>총잔량이 한쪽으로 2배 이상</td></tr>
-      <tr><td>매도벽 · 매수벽 · 허수 의심</td><td>6절 벽</td><td>한 칸이 다른 칸 평균보다 크게 쌓임, 현재가에서 20% 넘게 멀면 허수 의심</td></tr>
-      <tr><td>대량 물량</td><td>6절 벽</td><td>한 칸에 10만주 이상</td></tr>
-      <tr><td>시간외 진매수 · 허매수 의심</td><td>7절 시간외 잔량</td><td>시간외 잔량이 한쪽으로 2배 이상</td></tr>
-      <tr><td>일봉 신뢰도</td><td>8절 다섯째 질문</td><td>위 신호가 있을 때 최근 120거래일 고점 돌파·최근 20봉 안 매집봉 여부</td></tr>
-    </tbody>
-  </table>
-  <p>기준 숫자(2배, 5천만원, 10만주 등)는 실데이터로 검증하기 전의 출발점이다. 종목 크기에 따라 맞지 않을 수 있다. 예를 들어 10만주는 대형주에서는 흔하고 고가 소형주에서는 드물다.</p>
-  </section>
-
-  <section class="learn-sec">
+  <h3>차트 신호를 먼저 고정하기</h3><p>전고점은 관측 시각 전에 완성된 일봉으로만 정한다. 전고점 위에서 체결된 시각을 적고 이후 첫 되돌림에서 매수호가가 유지됐는지 본다. 돌파와 동시에 찍힌 큰 양봉도 매수 주체의 정체를 알려주지 않는다. 가격 경로와 참여자 의도를 따로 기록한다.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>12,010원 체결 뒤 11,970원</td><td>전고점 대비 마지막가 −0.25%</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>종가가 전고점 아래라는 사실을 오전의 특징에 넣어도 될까?</summary><p>오전에는 그날 종가를 알 수 없다. 오전 신호는 직전 완성 일봉까지만 사용하고 이후 가격을 결과로 저장한다.</p></details></div><p><b>핵심 요약</b> 오전에는 그날 종가를 알 수 없다.</p><p><a href="https://arxiv.org/pdf/1011.6402">Cont·Kukanov·Stoikov, The Price Impact of Order Book Events</a></p></section>
+<section class="learn-sec"><h2 id="chapter-14">14장 · 호가창 실전 연구</h2><p>9Pay 화면 한 장에서 가격 범위를 좁혔을 때 포함되는 매도잔량의 금액 비중을 검산했다. 이 한 장에는 이후 가격도 반대편 주문도 없다.</p><h3>실증 표본을 만들기 전 확인한 것</h3><p>9Pay에는 일부 연구 후보를 대상으로 5분마다 관측하는 저장 명세가 있다. 여기서 KIS J 호가는 KRX 범위이고 화면의 통합호가는 KRX와 NXT를 포함한다. 이 두 집단을 합치면 같은 종목에서도 표본 분포가 달라진다. 운영 DB의 실제 표본 수와 누락률을 확인하지 못해 성공률과 비용 차감 성과는 미산출로 둔다.</p><figure class="learn-fig"><figcaption>실증 · 산술 검산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>화면 사례 1건 · 상단 1% 금액 / 관측 10호가 금액</td><td>약 16.58% · 나머지 약 83.42%는 범위 밖</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>이 사례에서 상승 확률을 구할 수 있나?</summary><p>미산출이다. 시각·거래소·누락률이 확인된 연속 표본, 같은 시간대 비교군, 이후 중간가격과 비용 자료가 필요하다. 여기서 검산한 결과는 산술 재현성이다.</p></details></div><p><b>핵심 요약</b> 미산출이다.</p><p><a href="https://arxiv.org/pdf/1011.6402">Cont·Kukanov·Stoikov, The Price Impact of Order Book Events</a></p></section>
+<section class="learn-sec"><h2 id="chapter-15">15장 · 호가창 모의 훈련</h2><p>같은 금액을 넣기 전 마지막 체결가격을 먼저 예상해 보자. 벽을 취소하거나 새로 채우면 주문 결과가 어떻게 달라지는지 아래에서 반복할 수 있다.</p><h3>혼자 풀어보는 마지막 실험</h3><p>먼저 얇은 호가와 두꺼운 호가에 같은 금액을 넣고 평균가 차이를 적는다. 초기화한 뒤 호가 공백 상황에서 다시 시도한다. 마지막으로 매수벽 취소를 실행하고 누적량이 그대로인지 확인한다. 모의 사건의 순서를 아는 연습장과 사건 일부만 보이는 실제 화면 사이의 차이를 설명해 보자.</p><figure class="learn-fig"><figcaption>교육용 계산</figcaption><table class="learn-table"><thead><tr><th>입력</th><th>확인할 결과</th></tr></thead><tbody><tr><td>교육용 가상 잔량 · 주문 전후 비교</td><td>완전 소진 단계와 남은 원화 확인</td></tr></tbody></table></figure><div class="learn-lab"><h3>심화 연구실 · 관찰과 반례</h3><details><summary>남은 금액을 다음 보이지 않는 가격에 집행해도 될까?</summary><p>관측 밖 가격은 미확인이다. 마지막 호가에서 멈추고 남은 금액을 기록한다. 한 주 가격보다 적게 남은 경우도 있다.</p></details></div><p><b>핵심 요약</b> 관측 밖 가격은 미확인이다.</p><p><a href="https://www.bis.org/publ/cgfs11.htm">BIS CGFS, Market Liquidity</a></p><div id="obTrainer" class="learn-lab"><h3>가상 주문 연습장</h3><label>상황 <select id="labScenario"></select></label> <label>주문금액(원) <input id="labBudget" type="number" value="1000000" min="1" step="1"></label><p><button type="button" data-lab="buy">가상 매수</button> <button type="button" data-lab="sell">가상 매도</button> <button type="button" data-lab="event">상황 진행</button> <button type="button" data-lab="reset">처음으로</button></p><div data-lab-book></div><p data-lab-log role="status"></p></div></section>
+<section class="learn-sec">
   <h2 id="sec-quiz">직접 풀어 보기</h2>
   <details class="in-quiz"><summary>1. 위 호가창에서 지금 당장 100주를 사면 얼마에 사고, 바로 되팔면 얼마에 팔까?</summary><p>매도1호가 10,010원에 사고, 매수1호가 10,000원에 판다. 주당 10원, 100주면 1,000원을 스프레드로 잃는다(수수료·세금 별도).</p></details>
   <details class="in-quiz"><summary>2. 매도1호가 잔량이 갑자기 0이 됐는데 체결 목록에는 아무것도 없다. 무슨 일일까?</summary><p>누가 사 간 게 아니라 판매 주문이 취소된 것이다. 사는 힘이 들어왔다고 읽으면 안 된다.</p></details>
   <details class="in-quiz"><summary>3. 1% 안 매도 잔량이 3억원, 최근 1분 매수 체결대금이 1억원이면 깊이비율은? 얇은가?</summary><p>3억 ÷ 1억 = 3배다. 지금 매수 속도로 3분은 버틸 양이라 두꺼운 편이다. 위로 밀어 올리기 쉽지 않은 상태다.</p></details>
-  <details class="in-quiz"><summary>4. 하한가 근처에 50만주 매수 주문이 생겼다. 현재가 근처의 쏠림 계산에 넣어야 할까?</summary><p>빼고 본다. 현재가에서 아주 먼 큰 주문은 실제 거래보다 인상을 주려는 허수일 가능성이 크다. 가격이 다가가도 남아 있는지 지켜본다.</p></details>
+  <details class="in-quiz"><summary>4. 하한가 근처에 50만주 매수 주문이 생겼다. 현재가 근처의 쏠림 계산에 넣어야 할까?</summary><p>관측 범위를 먼저 정한다. 근접 잔량에는 범위 안의 주문만 포함하고 전체 표시 잔량에는 원거리 주문도 포함한다. 가격이 다가가도 남아 있는지 지켜본다.</p></details>
   </section>
-
 <section class="learn-deep" aria-labelledby="advanced-orderbook">
   <h2 id="advanced-orderbook">심화 연구실 · 호가를 숫자로 다루는 법</h2>
   <p>시장미시구조 연구는 호가창을 사진이 아니라 <b>사건의 흐름</b>으로 본다. 주문 추가, 취소, 체결이라는 세 사건이 1호가 잔량을 바꾸고, 그 순변화가 다음 가격 변화를 얼마나 설명하는지 잰다.</p>
@@ -361,11 +330,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <li><a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-14" target="_blank" rel="noopener noreferrer">미국 SEC · 시장가와 지정가 주문의 차이</a></li>
   </ul></div>
 </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-10">한 줄 정리</h2>
-  <p>호가창의 잔량은 <b>지금의 마음</b>이고 체결은 <b>이미 한 행동</b>이다. 가격은 상대 호가를 먹으며 움직이고, 얼마나 쉽게 움직이는지는 <b>두께</b>가 정한다. 쏠림·벽·허수는 체결과 시간을 함께 볼 때만 뜻이 생긴다.</p>
-  </section>
+  <p id="sec-9"><a href="https://ghlee.tistory.com/page/stock-search">9Pay 종목검색에서 호가창 열기</a></p><p id="sec-10">관찰 노트에는 가격·잔량·체결·시각·시장 범위를 함께 남긴다. 확인할 수 없는 사건에는 미확인이라고 적는다.</p>
   <div class="learn-nav">
     <a href="https://goodbyestarwars.github.io/tistory-ticker/learn/order.html">← 2장 주문과 체결</a>
     <a href="https://goodbyestarwars.github.io/tistory-ticker/learn/chart.html">3장 차트 읽기 →</a>
@@ -373,6 +338,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   <div class="legal-contact">문의: goodbyestarwars@gmail.com</div>
 </div>
+<script defer src="../js/order-book.js"></script>
+<script defer src="../js/orderbook-trainer.js"></script>
 <script defer src="../js/site-interactions.js"></script>
 <script defer src="../js/learn-cards.js?v=20261121-cards-1"></script>
 <script defer src="../js/learn-search.js"></script>

@@ -177,3 +177,9 @@ body.learn-page .lc-body .etf-table-scroll .learn-table { min-width: 0; font-siz
   .lc-body h2.lc-title { font-size: 20px; }
   .lc-card--cover h1 { font-size: 26px; }
 }
+
+body.learn-page .legal-wrap.orderbook-story { font-family: "Pretendard Variable", Pretendard, sans-serif; }
+body.learn-page .orderbook-story :is(h1,h2,h3) { font-family: "Noto Serif KR Site", serif; }
+#obTrainer :is(input,select,button) { max-width: 100%; font: inherit; color: inherit; background: var(--learn-box); border: 1px solid var(--learn-box-border); border-radius: .4em; padding: .25em .5em; }
+#obTrainer input { width: 9em; }
+#obTrainer label { display: inline-block; max-width: 100%; }

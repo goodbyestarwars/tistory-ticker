@@ -691,3 +691,7 @@ html.dark #order-book .ob-one-line:not(:empty) { background: var(--dk-inner); }
 html.dark #order-book .ob-depth-cell { background: var(--dk-inner); }
 html.dark #order-book .ob-depth-box:not(:empty) { border-top-color: var(--dk-line); }
 @media (max-width: 720px) { #order-book .ob-depth-grid { grid-template-columns: 1fr; } }
+
+#order-book .ob-depth-box details { padding: .35rem 0; border-bottom: 1px solid var(--ui-rule); }
+#order-book .ob-depth-box summary { cursor: pointer; font-weight: 650; }
+#order-book .ob-depth-box details > div { padding: .4rem 0; line-height: 1.65; overflow-wrap: anywhere; }

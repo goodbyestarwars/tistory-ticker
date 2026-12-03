@@ -42,7 +42,7 @@ test('예상체결 필드는 실제 양수 가격만 사용', () => {
 
 test('관측 근거 없는 잔량 감소와 사다리 이탈은 돌파가 아니다', () => {
   const h = makeHarness();
-  const quote = { source: 'KIS WebSocket', price: 123000, delayed: false };
+  const quote = { trade: {market: 'H0UNCNT0', date: '20261022', time:'100500'}, source: 'KIS WebSocket', price: 123000, delayed: false };
   h.state.lastWsBook = { asks: [], bids: [] };
   h.state.lastWsBookAt = h.clock;
   h.state.lastRealtimeQuote = quote;
@@ -84,7 +84,7 @@ test('매도벽·매수벽이 모두 변화 없음이면 같은 문구를 벽 �
   const asks = [{ price: 123500, qty: 100 }, { price: 123000, qty: 900 }, { price: 124000, qty: 100 }, { price: 124500, qty: 100 }];
   const bids = [{ price: 122500, qty: 100 }, { price: 122000, qty: 800 }, { price: 121500, qty: 100 }, { price: 121000, qty: 100 }];
   const book = { asks, bids };
-  const quote = { source: 'KIS WebSocket', delayed: false, price: 123200 };
+  const quote = { trade: {market: 'H0UNCNT0', date: '20261022', time:'100500'}, source: 'KIS WebSocket', delayed: false, price: 123200 };
   h.state.lastWsBook = book; h.state.lastWsBookAt = h.clock; h.state.lastRealtimeQuote = quote; h.state.lastRealtimeAt = h.clock;
   const mk = () => ({ textContent: '', children: [], appendChild(c) { this.children.push(c); } });
   const note = () => { const el = mk(); h.updateBreakoutNote({ querySelector: (q) => (q === '#obBreakoutNote' ? el : null) }, book, quote); return el; };

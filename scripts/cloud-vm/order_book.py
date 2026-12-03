@@ -80,9 +80,9 @@ def _parse_kis_order_book(row, code):
         ask_qty = _field(row, 'askp_rsqn%d' % level)
         bid_price = _field(row, 'bidp%d' % level)
         bid_qty = _field(row, 'bidp_rsqn%d' % level)
-        if ask_price is not None or ask_qty is not None:
+        if _num(ask_price) > 0 and _opt_qty(ask_qty) is not None:
             asks.append({'price': _num(ask_price), 'qty': _num(ask_qty)})
-        if bid_price is not None or bid_qty is not None:
+        if _num(bid_price) > 0 and _opt_qty(bid_qty) is not None:
             bids.append({'price': _num(bid_price), 'qty': _num(bid_qty)})
     if not asks and not bids:
         raise RuntimeError('KIS 호가 응답에 10단계 호가 필드가 없습니다.')
@@ -149,11 +149,11 @@ def _parse_levels(res):
     for n in _LEVELS:
         ask_price = res.get('sel_%dth_pre_bid' % n)
         ask_qty = res.get('sel_%dth_pre_req' % n)
-        if ask_price is not None or ask_qty is not None:
+        if _num(ask_price) > 0 and _opt_qty(ask_qty) is not None:
             asks.append({'price': _num(ask_price), 'qty': _num(ask_qty)})
         bid_price = res.get('buy_%dth_pre_bid' % n)
         bid_qty = res.get('buy_%dth_pre_req' % n)
-        if bid_price is not None or bid_qty is not None:
+        if _num(bid_price) > 0 and _opt_qty(bid_qty) is not None:
             bids.append({'price': _num(bid_price), 'qty': _num(bid_qty)})
     return asks, bids
 
