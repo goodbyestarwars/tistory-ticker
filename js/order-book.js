@@ -1041,11 +1041,16 @@
       && Date.now()-topChange.at<=WS_BOOK_FRESH_MS
       && flowKey===[String(state.code),kstDay(Date.now()),'KIS','H0UNCNT0'].join('/');
     if (synced && recent && !recent.estimated && recent.buyQty!==recent.sellQty) {
+      // Same observed window and scope as the price-flow interpretation.
+      // The provider's separately aggregated strength is not weighted a second time.
+      var strength=recent.sellQty>0 ? recent.buyQty/recent.sellQty*100 : null;
+      var strengthText=strength==null ? '매도주도 수신 0주' : '수신 체결강도 '+fmt(strength)+'%';
+      var coverage=recent.unknownQty>0 ? ' · 방향 미확인분 제외' : '';
       if (recent.buyQty>recent.sellQty && topChange.midMove>0)
-        return '상승 흐름 관측 · 매수주도 체결 우위와 중간호가 상승이 함께 확인됩니다.';
+        return '상승 흐름 관측 · '+strengthText+' · 중간호가 상승'+coverage;
       if (recent.sellQty>recent.buyQty && topChange.midMove<0)
-        return '하락 흐름 관측 · 매도주도 체결 우위와 중간호가 하락이 함께 확인됩니다.';
-      return '방향 혼재 · 주도 체결과 최근 호가의 가격 반응이 일치하지 않습니다.';
+        return '하락 흐름 관측 · '+strengthText+' · 중간호가 하락'+coverage;
+      return '방향 혼재 · '+strengthText+' · 주도 체결과 가격 반응 불일치'+coverage;
     }
     var more=depth(asks).qty>depth(bids).qty ? '매도' : depth(asks).qty<depth(bids).qty ? '매수' : '양쪽';
     var aq=depth(asks).qty, bq=depth(bids).qty;
