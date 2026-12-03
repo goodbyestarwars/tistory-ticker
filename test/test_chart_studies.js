@@ -22,7 +22,9 @@ for (let k = 0; k < 4; k++) { for (let i = 0; i < 12; i++) push(90 + i * 0.7, 0.
 for (let i = 0; i < 12; i++) push(100 + i * 1.5, 0.6, 3000);   // 돌파(종가 100 위 유지)
 push(101, 2.5, 3500);                                          // 되돌림: 100 부근을 건드리고 위로 마감
 for (let i = 0; i < 20; i++) push(110 + i * 0.3, 0.6, 1500);
-const flipResult = SR.levels(flipBars, null, { timeframe: 'day' });
+// 2026-12-03부터 일·주·월봉은 매물대 봉우리를 쓰므로(100은 매물대가 아니라 반복 고점), 전환 판정(enrichLevel, 두 방식 공용)은
+// 터치 방식(timeframe 없음)으로 확인한다.
+const flipResult = SR.levels(flipBars, null, {});
 const levels = flipResult.support.concat(flipResult.resistance);
 assert.ok(levels.length > 0, '지지·저항이 계산된다');
 levels.forEach(function (l) {

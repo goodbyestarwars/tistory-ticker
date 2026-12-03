@@ -127,5 +127,51 @@ class TrendProfileTest(unittest.TestCase):
         self.assertIn('#foreign-flow .ff-rsi-mid { stroke: #6b7280;', css)
 
 
+def node_bars(closes_vols):
+    return [{'date': '2026-%02d-%02d' % (i // 28 % 12 + 1, i % 28 + 1), 'open': c, 'high': c * 1.01, 'low': c * 0.99,
+             'close': c, 'volume': v} for i, (c, v) in enumerate(closes_vols)]
+
+
+@unittest.skipUnless(shutil.which('node'), 'node가 없으면 건너뛴다')
+class VolumeNodeLevelsTest(unittest.TestCase):
+    """2026-12-03: 일봉 지지·저항은 매물대(가격대별 거래량) 봉우리에서 위·아래 최대 2개만."""
+
+    def levels(self, bars, options):
+        out = subprocess.run(['node', '-e', TREND_HARNESS], cwd=ROOT, check=True, input=json.dumps({'bars': bars, 'options': options}),
+                             capture_output=True, text=True, encoding='utf-8')
+        return json.loads(out.stdout)
+
+    def test_heavy_volume_prices_become_support_and_resistance(self):
+        import math
+        seq = []
+        for i in range(260):
+            phase = i % 60
+            if phase < 25:      # 100 근처에서 거래가 많이 쌓임
+                seq.append((100 + 2 * math.sin(i), 50000))
+            elif phase < 30:    # 빠르게 지나가는 구간(거래 적음)
+                seq.append((100 + (phase - 24) * 5, 2000))
+            else:               # 130 근처에서 거래가 많이 쌓임
+                seq.append((130 + 2 * math.sin(i), 40000))
+        seq.append((115, 2000))
+        result = self.levels(node_bars(seq), {'timeframe': 'day'})
+        self.assertEqual(result.get('basis'), 'volume')
+        self.assertLessEqual(len(result['support']), 2)
+        self.assertLessEqual(len(result['resistance']), 2)
+        self.assertAlmostEqual(result['support'][0]['price'], 100, delta=3)
+        self.assertAlmostEqual(result['resistance'][0]['price'], 130, delta=3)
+        self.assertGreater(result['support'][0]['share'], 20)   # 띠 안 거래량 비중(%)
+
+    def test_minute_and_unspecified_keep_touch_method(self):
+        result = self.levels(wavy_bars(), {'timeframe': 'minute'})
+        self.assertNotIn('basis', result)
+
+    def test_no_volume_falls_back_to_touch_method(self):
+        bars = wavy_bars()
+        for b in bars:
+            b['volume'] = 0
+        result = self.levels(bars, {'timeframe': 'day'})
+        self.assertNotIn('basis', result)
+
+
 if __name__ == '__main__':
     unittest.main()
