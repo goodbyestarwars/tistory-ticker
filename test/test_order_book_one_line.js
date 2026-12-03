@@ -22,8 +22,8 @@ const asks = [2585, 2590, 2595, 2600, 2605, 2610, 2615, 2620, 2625, 2630].map(p 
 const bids = [2580, 2575, 2570, 2565, 2560, 2555, 2550, 2545, 2540, 2535].map(p => ({ price: p, qty: p === 2560 ? 7913 : 400 }));
 t.state.liveTrades = [];
 const line = t.bookOneLine({ asks, bids }, { price: 2585 });
-assert.ok(line.includes('주식 수는 매도 쪽이 많습니다'), line);
-assert.ok(line.includes('표시 범위를 넘어'), line);
-assert.ok(line.includes('최근 1분 개별 체결은 미확인'), line);
+assert.ok(line.includes('매도 잔량 우위'), line);
+assert.ok(line.includes('반대쪽의'), line);
+assert.ok(line.includes('체결 흐름 미확인'), line);
 assert.ok(!/상승 쪽|하락 쪽|허수/.test(line), line);
 assert.ok(t.bookOneLine({asks,bids:[]},{}).includes('양쪽 호가'));
