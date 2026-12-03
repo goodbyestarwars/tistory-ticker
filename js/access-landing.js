@@ -124,7 +124,7 @@
       '<div class="nl-actions"><button type="button" class="nl-btn primary" data-nl-login="1">로그인</button>' +
       '<button type="button" class="nl-btn ghost" data-nl-guest="1">비회원으로 둘러보기</button></div></div>' +
       '<figure class="nl-visual" aria-label="워런 버핏 추모">' +
-      '<img class="nl-sketch" src="' + PHOTO + '" alt="미소 짓는 워런 버핏" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">' +
+      '<img class="nl-sketch" style="width:53% !important;height:100% !important;object-fit:contain !important;object-position:50% 50% !important" src="' + PHOTO + '" alt="미소 짓는 워런 버핏" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">' +
       '<figcaption class="nl-tribute"><p class="nl-tribute-kicker">가치투자의 전설</p><h1 class="nl-tribute-title">워런 버핏</h1>' +
       '<p class="nl-tribute-name">Warren E. Buffett</p><p class="nl-tribute-message">오래도록,<br>당신의 지혜를 기억하겠습니다.</p></figcaption>' +
       '<small class="nl-photo-credit"><a href="https://commons.wikimedia.org/wiki/File:Warren_Buffett_KU-crop,flip.jpg" target="_blank" rel="noopener noreferrer">사진: Mark Hirschey</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a> · 흑백·크롭</small></figure></div>' +
