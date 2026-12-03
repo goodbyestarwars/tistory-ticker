@@ -695,3 +695,19 @@ html.dark #order-book .ob-depth-box:not(:empty) { border-top-color: var(--dk-lin
 #order-book .ob-depth-box details { padding: .35rem 0; border-bottom: 1px solid var(--ui-rule); }
 #order-book .ob-depth-box summary { cursor: pointer; font-weight: 650; }
 #order-book .ob-depth-box details > div { padding: .4rem 0; line-height: 1.65; overflow-wrap: anywhere; }
+
+#order-book .ob-one-line:not(:empty) { font-size: 13px; line-height: 1.6; padding: 10px 12px; font-weight: 600; }
+#order-book .ob-overview-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px; margin: 12px 0 6px; font-size: 13px; font-weight: 700; }
+#order-book .ob-overview-heading small { font-size: 11px; font-weight: 400; }
+#order-book .ob-overview table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; line-height: 1.6; }
+#order-book .ob-overview :is(th,td) { padding: 7px 3px; border-bottom: 1px solid var(--ui-rule,#ddd); text-align: right; overflow-wrap: anywhere; }
+#order-book .ob-overview th:first-child { text-align: left; font-weight: 500; width: 38%; }
+#order-book .ob-overview thead th { font-weight: 700; }
+#order-book .ob-overview p, #order-book .ob-flow-status { font-size: 11px; line-height: 1.6; margin: 8px 0; opacity: .8; }
+#order-book .ob-impact-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#order-book .ob-impact-pair > div { padding: 10px; background: var(--ui-glass-panel,#f4f0e8); border-radius: 10px; min-width: 0; }
+#order-book .ob-impact-pair :is(span,strong,small) { display: block; line-height: 1.7; overflow-wrap: anywhere; }
+#order-book .ob-impact-pair strong { font-size: 15px; }
+#order-book .ob-impact-pair small { font-size: 11px; }
+html.dark #order-book .ob-impact-pair > div { background: var(--dk-inner); }
+#order-book .ob-analysis-sections h5 { margin: 14px 0 6px; font-size: 13px; }

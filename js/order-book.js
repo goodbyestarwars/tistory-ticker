@@ -1135,21 +1135,41 @@
       if (!f) return n+'초 · 수신 체결 없음';
       return n+'초'+(now-flowStart<n*1000?' (부분 관측)':'')+' · '+fmt(f.count)+'건 / '+fmt(f.qty)+'주 / '+fmt(f.value)+'원 · 매수 '+fmt(f.buyQty)+'주 '+fmt(f.buy)+'원 · 매도 '+fmt(f.sellQty)+'주 '+fmt(f.sell)+'원 · 방향 미확인 '+fmt(f.unknownQty)+'주 '+fmt(f.unknown)+'원 · 주도 순체결량 '+fmt(f.buyQty-f.sellQty)+'주 · 빈도 '+(now-flowStart>=n*1000 ? fmt(f.count/n)+'건/초' : '부분 관측')+' · 방향 추정 '+fmt(f.estimated)+'건 · 체결강도 '+percent(f.buyQty,f.sellQty);
     }).join('<br>')+(meta.ws && topChange && now-topChange.at<=WS_BOOK_FRESH_MS ? '<br>직전 통합 호가 갱신 대비 최우선 주문 흐름 불균형 '+fmt(topChange.imbalance)+'주 · 중간호가 변화 '+fmt(topChange.midMove)+'원 (수신 스냅샷 기준)' : '<br>최우선 주문 흐름·가격 반응 미확인'));
-    // Keep disclosure elements and keyboard focus across streaming updates.
-    if (!box.querySelector('details')) box.innerHTML=sections.map(()=>'<details><summary></summary><div></div></details>').join('');
-    box.querySelectorAll('details').forEach((el,i)=>{
-      if (el.firstElementChild.textContent!==sections[i][0]) el.firstElementChild.textContent=sections[i][0];
-      if (el.lastElementChild._obMarkup!==sections[i][1]) {
-        el.lastElementChild.innerHTML=sections[i][1];
-        el.lastElementChild._obMarkup=sections[i][1];
-      }
+    var totals=[asks,bids].map(rows=>rows.length ? depth(rows) : null);
+    function cell(value,unit) { return value==null ? '미확인' : fmt(value)+(unit || ''); }
+    var overview='<div class="ob-overview"><div class="ob-overview-heading">현재 호가 비교 <small>표시된 최대 10단계</small></div>'
+      +'<table><thead><tr><th>항목</th><th>매도</th><th>매수</th></tr></thead><tbody>';
+    function comparison(label,values) {
+      overview+='<tr><th>'+label+'</th><td>'+values[0]+'</td><td>'+values[1]+'</td></tr>';
+    }
+    comparison('잔량',totals.map(t=>cell(t && t.qty,'주')));
+    comparison('잔량금액',totals.map(t=>t ? cell(Math.round(t.value/10000),'만원') : '미확인'));
+    comparison('오늘 거래량 대비',totals.map(t=>t ? percent(t.qty,unified && dayVol) : '미산출'));
+    comparison('20일 평균 대비',totals.map(t=>t ? percent(t.qty,unified && sm.marketScope==='UN' && meanVolume(20)) : '미산출'));
+    overview+='</tbody></table><p>순간 잔량을 누적 거래량과 비교한 값입니다.</p></div>';
+    overview+='<div class="ob-overview-heading">5천만원 가상 주문</div><div class="ob-impact-pair">';
+    [{rows:asks,buy:true},{rows:bids,buy:false}].forEach(side=>{
+      var result=sweepOrderAmount(side.rows,side.buy);
+      overview+='<div><span>가상 '+(side.buy?'매수':'매도')+'</span><strong>'+(result ? result.moved+'단계 소진' : '미확인')+'</strong><small>'
+        +(result && result.last ? '마지막 '+fmt(result.last)+'원'+(!result.full?' · 범위 초과':'') : '관측 체결 없음')+'</small></div>';
     });
+    overview+='</div><p class="ob-flow-status">'+(recent ? '최근 60초 수신 '+fmt(recent.qty)+'주 · '+fmt(recent.count)+'건' : '최근 60초 개별 체결 미확인')+'</p>';
+    var preview=box.querySelector('.ob-analysis-preview');
+    if (!preview) {
+      box.innerHTML='<div class="ob-analysis-preview"></div><details class="ob-analysis-details"><summary>상세 계산과 관측 근거</summary><div class="ob-analysis-sections"></div></details>';
+      preview=box.querySelector('.ob-analysis-preview');
+    }
+    if (preview && preview._obMarkup!==overview) { preview.innerHTML=overview; preview._obMarkup=overview; }
+    var detail=box.querySelector('.ob-analysis-sections');
+    if (!detail) return;
+    var markup=sections.map(section=>'<section><h5>'+section[0]+'</h5><div>'+section[1]+'</div></section>').join('');
+    if (detail._obMarkup!==markup) { detail.innerHTML=markup; detail._obMarkup=markup; }
   }
 
   function renderOneLine(container, book, quote) {
     var el = container.querySelector('#obOneLine');
     if (!el) return;
-    el.textContent = container.id === 'usStocksOrderbook' ? '' : bookOneLine(book, quote);
+    el.textContent = container.id === 'usStocksOrderbook' ? '' : bookOneLine(book, quote).split('. ')[0]+'.';
   }
 
   function renderAbnormalBadges(container, book, quote) {
