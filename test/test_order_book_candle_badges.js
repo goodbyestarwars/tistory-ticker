@@ -20,3 +20,8 @@ assert.match(chart,/width:100%/);
 assert.match(chart,/width:34.169/);
 assert.equal(window.check.pairedDepthGraph('누락',[null,null],[]),'');
 console.log('PASS badges use complete candles and common volume rules; missing data and shared scale');
+
+const plain=window.check.candleObservationHtml({daily:bars},'20261201');
+assert.doesNotMatch(plain,/양봉 형성|음봉 형성|보합봉/);
+assert.match(plain,/특이 관측 없음/);
+assert.match(plain,/조건에 해당하는 관측이 없습니다/);
