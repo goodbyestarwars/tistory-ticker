@@ -709,6 +709,10 @@
       .then(function (results) {
         if (state.code !== code) return; // 응답 오는 사이 다른 종목을 골랐으면 무시(레이스 방지)
         var book = results[0];
+        state.overtime=book ? {
+          ask:book.overtimeAskQty,bid:book.overtimeBidQty,
+          checkedAt:book.checkedAt || null,at:Date.now(),source:book.source || '미확인'
+        } : null;
         var quote = results[1];
         if (quote && quote.marketCap > 0) state.marketCap = quote.marketCap;
         // REST 시세가 WebSocket 체결가보다 늦게 도착하면 호가창이 다시 예전 가격으로
@@ -733,7 +737,6 @@
             : { source: book.source || '미확인', ws: false, at: Date.now(), checkedAt: book.checkedAt || null, market: '시장 구분 미확인', stexTp: book.stexTp || null };
           recordSnapshot(book, quote);
           // 시간외 잔량(HTS 호가창 맨 아래 줄)은 REST 호가에만 있다. WS 호가가 이어서 분석해도 쓰도록 마지막 값을 둔다.
-          if (book.overtimeAskQty != null || book.overtimeBidQty != null) state.overtime = { ask: book.overtimeAskQty, bid: book.overtimeBidQty };
           // 강도 계산은 checkWallBreakthrough가 trackedWall을 초기화(돌파 시 null)하기 전에
           // 먼저 계산해야 "돌파 직전 100에 가까운 강도"가 자연스럽게 찍힌다.
           var strength = computeExecutionStrength();
@@ -1159,6 +1162,27 @@
     return html;
   }
 
+  function overtimeObservationHtml(now) {
+    var ot=state.overtime;
+    if(!ot || now-ot.at>FETCH_TIMEOUT_MS+POLL_MS || now<ot.at) return '';
+    var clock=new Date(now+32400000), hm=clock.getUTCHours()*100+clock.getUTCMinutes();
+    // Overtime-specific fields may remain in regular-session provider responses.
+    if(hm>=900 && hm<1530)return '';
+    if(!Number.isFinite(ot.ask) || !Number.isFinite(ot.bid) || ot.ask<0 || ot.bid<0 || ot.ask+ot.bid===0)return '';
+    var buy=ot.bid>ot.ask && ot.bid>=ot.ask*IMBALANCE_RATIO;
+    var sell=ot.ask>ot.bid && ot.ask>=ot.bid*IMBALANCE_RATIO;
+    if(!buy && !sell)return '';
+    var checked=Date.parse(ot.checkedAt);
+    if(!Number.isFinite(checked) || checked>now || now-checked>FETCH_TIMEOUT_MS+POLL_MS)return '';
+    var label=buy?'시간외 매수 우위 · 진매수 관점':'시간외 매도 우위 · 허매수 관점';
+    var small=Math.min(ot.ask,ot.bid);
+    var ratio=small>0 ? ' · '+fmt(Math.max(ot.ask,ot.bid)/small)+'배' : ' · 반대쪽 관측 잔량 0주';
+    return '<details class="ob-candle-badge ob-overtime-badge"><summary>'+label+'</summary>'
+      +'<p>왼쪽 매도 '+fmt(ot.ask)+'주 / 오른쪽 매수 '+fmt(ot.bid)+'주'+ratio+'</p>'
+      +'<p>'+escapeHtml(ot.source)+' · 조회 '+escapeHtml(ot.checkedAt)+' · 원천 시각 미제공</p>'
+      +'<p>시간외 잔량의 기존 '+IMBALANCE_RATIO+'배 관측 기준입니다. 진매수·허매수는 해석 관점이며 실제 주문 의도와 다음 거래일 방향은 미확인입니다.</p></details>';
+  }
+
   function marketDepthHtml(asks,bids) {
     var all=asks.concat(bids);
     if (!all.length) return '<p>호가 수신 대기</p>';
@@ -1195,6 +1219,7 @@
     overview+='<p class="ob-flow-status">'+(partial?'부분 관측 · 매도 '+asks.length+' / 매수 '+bids.length+'단계 · ':'')
       +(recent?'최근 60초 수신 '+fmt(recent.qty)+'주':'체결 미수신 · 방향 확인 대기')+'</p>';
     overview+=candleObservationHtml(sm,today,quote);
+    overview+=overtimeObservationHtml(Date.now());
     var preview=box.querySelector('.ob-analysis-preview');
     if (!preview) {
       box.innerHTML='<div class="ob-analysis-preview"></div>';
