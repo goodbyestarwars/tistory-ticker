@@ -126,7 +126,7 @@
     var m = src && src.match(/^(.*\/)js\/foreign-flow\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261126-volume-style';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261203-wave-band';
   var CHART_OPTIONAL = ['drawing', 'sr', 'memo'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다)
   // 매물대 분석 공통 계산(js/volume-profile-analysis.js, 차트검색과 같은 파일). 못 받으면 분석 패널만 빠진다.
   var VP_ANALYSIS_URL = CHART_BASE + 'js/volume-profile-analysis.js?v=20261019-vp1';
@@ -4953,6 +4953,7 @@
         + '<label class="ff-ichimoku-toggle" title="112·224·448일선. 224일선은 굵은 검정"><input type="checkbox" id="ffMaLongToggle"' + (movingAverageLongEnabled ? ' checked' : '') + ' /> 장기 이평선(112·224·448)</label>'
         + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffIchimokuToggle"' + (ichimokuEnabled ? ' checked' : '') + ' /> 일목균형표(구름) 표시</label>'
         + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffBollingerToggle"' + (bollingerEnabled ? ' checked' : '') + ' /> 볼린저 밴드</label>'
+        + '<label class="ff-ichimoku-toggle" title="추세 중심선을 리본으로 그립니다(상승 파동 빨강·하락 파동 파랑). 완만한 하락 뒤 22° 이상으로 꺾이면 급각도, 그중 변동폭(ATR/종가) 3% 이하는 저변동으로 표시합니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" id="ffWaveBandToggle"' + (waveBandEnabled ? ' checked' : '') + ' /> 파동 밴드·각도</label>'
         + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffSupportResistanceToggle"' + (supportResistanceEnabled ? ' checked' : '') + ' /> 지지·저항 표시</label>'
         + '<label class="ff-ichimoku-toggle" title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" id="ffVolMultToggle"' + (volumeMultipleEnabled ? ' checked' : '') + ' /> 거래량 배수 표시</label>'
         + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffVolumeProfileToggle"' + (vpEnabled ? ' checked' : '') + ' /> 매물대 표시</label>'
@@ -5013,6 +5014,8 @@
   var flowLineHighlight = {};             // 범례를 눌러 굵게 표시한 이동평균선 키(2026-10-22)
   var bollingerEnabled = false;
   var bollingerOverlaySeries = [];
+  var waveBandEnabled = false;      // 파동 밴드(2026-12-03, chart-core 공통)
+  var waveBandOverlaySeries = [];
   // 예전 추세 배지의 잔여 DOM만 정리한다. 보조 설명은 대파동에 통합한다.
   function renderTrendBadge(container) {
     if(container)container.querySelectorAll('.ff-trend-badge').forEach(function(el){el.remove();});
@@ -5033,6 +5036,16 @@
   function addBollingerOverlay(daily) {
     if (!lwcChart || bollingerOverlaySeries.length || !daily || !global.NineChartCore) return;
     bollingerOverlaySeries = global.NineChartCore.addBollingerBands(lwcChart, global.LightweightCharts, daily);
+  }
+
+  function removeWaveBandOverlay() {
+    waveBandOverlaySeries.forEach(function (series) { try { lwcChart.removeSeries(series); } catch (e) { /* 이미 제거된 차트 */ } });
+    waveBandOverlaySeries = [];
+  }
+
+  function addWaveBandOverlay(daily) {
+    if (!lwcChart || waveBandOverlaySeries.length || !daily || !global.NineChartCore || typeof global.NineChartCore.addWaveBand !== 'function') return;
+    waveBandOverlaySeries = global.NineChartCore.addWaveBand(lwcChart, global.LightweightCharts, daily);
   }
 
   // 범례의 이동평균 항목을 누르면 해당 선을 굵게, 다시 누르면 원래 굵기로(2026-10-22 사용자 요청).
@@ -5164,6 +5177,11 @@
     if (bollingerToggle) bollingerToggle.addEventListener('change', function () {
       bollingerEnabled = bollingerToggle.checked;
       if (bollingerEnabled) addBollingerOverlay(chartData && chartData.daily); else removeBollingerOverlay();
+    });
+    var waveBandToggle = box.querySelector('#ffWaveBandToggle');
+    if (waveBandToggle) waveBandToggle.addEventListener('change', function () {
+      waveBandEnabled = waveBandToggle.checked;
+      if (waveBandEnabled) addWaveBandOverlay(chartData && chartData.daily); else removeWaveBandOverlay();
     });
     var accToggle = box.querySelector('#ffAccumulationToggle');
     if (accToggle) accToggle.addEventListener('change', function () {
@@ -6068,6 +6086,7 @@
       movingAverageLongEnabled: { get: function () { return movingAverageLongEnabled; }, set: function (v) { movingAverageLongEnabled = v; } },
       ichimokuEnabled: { get: function () { return ichimokuEnabled; }, set: function (v) { ichimokuEnabled = v; } },
       bollingerEnabled: { get: function () { return bollingerEnabled; }, set: function (v) { bollingerEnabled = v; } },
+      waveBandEnabled: { get: function () { return waveBandEnabled; }, set: function (v) { waveBandEnabled = v; } },
       accumulationEnabled: { get: function () { return accumulationEnabled; }, set: function (v) { accumulationEnabled = v; } },
       supplyDisplayMode: { get: function () { return supplyDisplayMode; }, set: function (v) { supplyDisplayMode = v; } },
       supportResistanceEnabled: { get: function () { return supportResistanceEnabled; }, set: function (v) { supportResistanceEnabled = v; } },
@@ -6624,6 +6643,7 @@
     movingAverageOverlaySeries = [];
     ichimokuOverlaySeries = []; // chart.remove()가 시리즈까지 다 정리하므로 참조만 비움
     bollingerOverlaySeries = [];
+    waveBandOverlaySeries = [];
     ichimokuCloudPrimitive = null;
     lwcCandleSeries = null;
     vpPrimitive = null;
@@ -6731,6 +6751,7 @@
 
       if (ichimokuEnabled) addIchimokuOverlay(daily);
       if (bollingerEnabled) addBollingerOverlay(daily);
+      if (waveBandEnabled) addWaveBandOverlay(daily);
       if (vpEnabled) addVolumeProfileOverlay(daily);
 
       // 실시간 시세와 같은 하단 30% 거래량 영역. 전체 localization formatter를 쓰지

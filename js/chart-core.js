@@ -12,7 +12,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2026-11-26-volume-style';
+  var VERSION = '2026-12-03-wave-band';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var CANDLE_UP = '#d24f45';       // 상승 빨강
   var CANDLE_DOWN = '#1261c4';     // 하락 파랑
@@ -594,6 +594,201 @@
       try { series[0].attachPrimitive(createCloudPrimitive(points.map(function (p) { return { time: p.time, a: p.upper, b: p.lower }; }), 'rgba(230,190,35,0.08)')); } catch (e) { /* 선은 유지 */ }
     }
     return series;
+  }
+
+  // ---- 파동 밴드(2026-12-03 사용자 요청): 추세 중심선을 빛나는 리본으로, 상승 파동 빨강·하락 파동 파랑 ----
+  // 모든 값은 인과적이다(i번째 값은 0..i 봉만 사용). 전환 라벨은 꼭지보다 늦게 찍히지만 새 봉이 와도 과거 색·라벨이 바뀌지 않는다.
+  // 중심선 = 종가 HMA(20) 후 EMA(3), 폭 = ATR(14) x 0.9, 전환 = 그 파동의 극값에서 ATR x 1.0 되돌림,
+  // 각도 = atan(중심선 3봉 변화 / 3 / ATR) (1 ATR/봉 = 45°, 확대·가격대와 무관).
+  // 급각도 = 직전 하락 파동(5봉 이상) 평균 각도 -20° 이내(완만) + 상승 전환 후 10봉 안 22° 이상 첫 봉.
+  // 2026-12-03 Oracle 연구(2024-07~2026-12, 2,531종목)에서 급각도 단독은 시장 평균과 같았고, ATR/종가 3% 이하 종목만
+  // 2026 검증 구간 +2.9%p(234건, 후보 165개 중 1개라 재확인 필요)였다. 그래서 그 조건은 '저변동'으로만 구분해 보여 준다.
+  // 참고용 그림이며 매수·매도 신호가 아니다.
+  var WAVE_BAND = { len: 20, mult: 0.9, hys: 1.0, steep: 22, gentle: 20, window: 10, minDown: 5, lowVolAtrPct: 3 };
+  function waveWma(src, n) {
+    return src.map(function (_, i) {
+      if (i < n - 1) return null;
+      var s = 0, w = 0;
+      for (var k = 0; k < n; k++) { var v = src[i - k]; if (v == null) return null; s += v * (n - k); w += n - k; }
+      return s / w;
+    });
+  }
+  function waveBandPoints(bars, opts) {
+    var o = Object.assign({}, WAVE_BAND, opts || {});
+    var list = (bars || []).filter(function (b) { return [b.high, b.low, b.close].every(function (v) { return Number(v) > 0; }); });
+    var out = { pts: [], flips: [], strong: [], last: null };
+    if (list.length < o.len + 6) return out;
+    var close = list.map(function (b) { return Number(b.close); });
+    var half = waveWma(close, Math.max(2, Math.round(o.len / 2))), full = waveWma(close, o.len);
+    var raw = half.map(function (v, i) { return v == null || full[i] == null ? null : 2 * v - full[i]; });
+    var hma = waveWma(raw, Math.max(2, Math.round(Math.sqrt(o.len))));
+    var alpha = 2 / 4, prevEma = null, atr = null;
+    var dir = 0, ext = null;
+    list.forEach(function (b, i) {
+      var h = Number(b.high), l = Number(b.low), pc = i ? Number(list[i - 1].close) : Number(b.close);
+      var tr = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+      atr = atr == null ? tr : (atr * 13 + tr) / 14;
+      if (hma[i] == null) return;
+      prevEma = prevEma == null ? hma[i] : prevEma + alpha * (hma[i] - prevEma);
+      var m = prevEma;
+      if (!(atr > 0)) return;
+      if (dir === 0) { var p0 = out.pts.length ? out.pts[out.pts.length - 1].mid : m; dir = m >= p0 ? 1 : -1; ext = m; }
+      else if (dir === 1) { if (m > ext) ext = m; else if (ext - m > atr * o.hys) { dir = -1; ext = m; out.flips.push({ i: i, dir: -1 }); } }
+      else { if (m < ext) ext = m; else if (m - ext > atr * o.hys) { dir = 1; ext = m; out.flips.push({ i: i, dir: 1 }); } }
+      var prev3 = out.pts.length >= 3 ? out.pts[out.pts.length - 3] : null;
+      out.pts.push({ i: i, time: b.date, mid: m, upper: m + atr * o.mult, lower: m - atr * o.mult, dir: dir, atr: atr,
+        ang: prev3 ? Math.atan((m - prev3.mid) / 3 / atr) * 180 / Math.PI : 0 });
+    });
+    var byI = {};
+    out.pts.forEach(function (p) { byI[p.i] = p; });
+    out.flips.forEach(function (f, n) {
+      f.time = list[f.i].date; f.high = Number(list[f.i].high); f.low = Number(list[f.i].low);
+      if (f.dir < 0) return;
+      var from = n ? out.flips[n - 1].i : out.pts[0].i;
+      var down = out.pts.filter(function (p) { return p.i >= from && p.i < f.i && p.dir < 0; });
+      if (down.length < o.minDown) return;
+      var avg = down.reduce(function (t, p) { return t + p.ang; }, 0) / down.length;
+      if (avg < -o.gentle) return;
+      var end = out.flips[n + 1] ? out.flips[n + 1].i : Infinity;
+      for (var i = f.i; i < f.i + o.window && i < end; i++) {
+        var p = byI[i];
+        if (p && p.ang >= o.steep) {
+          var c = Number(list[i].close);
+          out.strong.push({ i: i, time: list[i].date, low: Number(list[i].low), ang: p.ang, prevAng: avg, lowVol: c > 0 && p.atr / c * 100 <= o.lowVolAtrPct });
+          break;
+        }
+      }
+    });
+    var last = out.pts[out.pts.length - 1];
+    if (last) {
+      var lastFlip = out.flips[out.flips.length - 1];
+      out.last = { dir: last.dir, ang: last.ang, mid: last.mid, upper: last.upper, lower: last.lower, bars: list.length - 1 - (lastFlip ? lastFlip.i : last.i) };
+    }
+    return out;
+  }
+  function waveRgba(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
+  function createWaveBandPrimitive(band, dark) {
+    var UPC = dark ? '255,72,76' : '210,79,69', DNC = dark ? '64,132,255' : '18,97,196';
+    function project(self, scope) {
+      var ts = self._chart.timeScale(), s = self._series, h = scope.horizontalPixelRatio, v = scope.verticalPixelRatio;
+      return band.pts.map(function (p) {
+        var x = ts.timeToCoordinate(p.time);
+        var yu = s.priceToCoordinate(p.upper), ym = s.priceToCoordinate(p.mid), yl = s.priceToCoordinate(p.lower);
+        if (x == null || yu == null || ym == null || yl == null) return null;
+        return { x: x * h, yu: yu * v, ym: ym * v, yl: yl * v, dir: p.dir, ang: p.ang };
+      });
+    }
+    function runs(pp) {
+      var out = [], cur = null;
+      pp.forEach(function (p) {
+        if (!p) { cur = null; return; }
+        if (!cur || cur.dir !== p.dir) { var seed = cur ? [cur.pts[cur.pts.length - 1], p] : [p]; if (cur) cur.pts.push(p); cur = { dir: p.dir, pts: seed }; out.push(cur); }
+        else cur.pts.push(p);
+      });
+      return out;
+    }
+    function path(ctx, pts, key) { pts.forEach(function (q, k) { if (k) ctx.lineTo(q.x, q[key]); else ctx.moveTo(q.x, q[key]); }); }
+    function pill(ctx, x, y, w, hh, rad) {
+      ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + hh, rad); ctx.arcTo(x + w, y + hh, x, y + hh, rad);
+      ctx.arcTo(x, y + hh, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+    }
+    return {
+      _chart: null, _series: null,
+      attached: function (params) { this._chart = params.chart; this._series = params.series; },
+      detached: function () { this._chart = null; this._series = null; },
+      updateAllViews: function () {},
+      paneViews: function () {
+        var self = this;
+        return [{
+          zOrder: function () { return 'bottom'; },
+          renderer: function () {
+            return {
+              draw: function () {},
+              drawBackground: function (target) {
+                if (!self._chart || !self._series) return;
+                target.useBitmapCoordinateSpace(function (scope) {
+                  var ctx = scope.context, r = scope.horizontalPixelRatio;
+                  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+                  runs(project(self, scope)).forEach(function (sg) {
+                    var c = sg.dir > 0 ? UPC : DNC, p = sg.pts;
+                    if (p.length < 2) return;
+                    var steep = Math.min(1, Math.abs(p.reduce(function (t, q) { return t + (q.ang || 0); }, 0) / p.length) / 35);
+                    ctx.beginPath(); path(ctx, p, 'yu'); for (var k = p.length - 1; k >= 0; k--) ctx.lineTo(p[k].x, p[k].yl); ctx.closePath();
+                    if (dark) { ctx.shadowColor = waveRgba(c, 1); ctx.shadowBlur = 18 * r; }
+                    ctx.fillStyle = waveRgba(c, (dark ? 0.14 : 0.10) + steep * (dark ? 0.18 : 0.12)); ctx.fill(); ctx.shadowBlur = 0;
+                    ['yu', 'yl'].forEach(function (key) {
+                      ctx.beginPath(); path(ctx, p, key); ctx.strokeStyle = waveRgba(c, dark ? 0.85 : 0.7); ctx.lineWidth = 1.4 * r;
+                      if (dark) { ctx.shadowColor = waveRgba(c, 1); ctx.shadowBlur = 10 * r; } ctx.stroke(); ctx.shadowBlur = 0;
+                    });
+                    ctx.beginPath(); path(ctx, p, 'ym'); ctx.strokeStyle = dark ? 'rgba(255,255,255,0.75)' : waveRgba(c, 0.95);
+                    ctx.lineWidth = 1.4 * r; ctx.stroke();
+                  });
+                  ctx.restore();
+                });
+              }
+            };
+          }
+        }, {
+          zOrder: function () { return 'top'; },
+          renderer: function () {
+            return {
+              draw: function (target) {
+                if (!self._chart || !self._series) return;
+                target.useBitmapCoordinateSpace(function (scope) {
+                  var ctx = scope.context, r = scope.horizontalPixelRatio, v = scope.verticalPixelRatio, ts = self._chart.timeScale(), s = self._series, placed = [];
+                  ctx.save(); ctx.font = '700 ' + (11 * r) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                  function label(x, anchorY, upward, txt, rgb, solid) {
+                    var w = ctx.measureText(txt).width + 16 * r, hh = 20 * r, len = 14 * r;
+                    var cy = upward ? anchorY + len + hh / 2 + 4 * r : anchorY - len - hh / 2 - 4 * r;
+                    for (var n = 0; n < 6 && placed.some(function (q) { return Math.abs(q.x - x) < (q.w + w) / 2 + 4 * r && Math.abs(q.y - cy) < hh + 4 * r; }); n++) cy += (upward ? 1 : -1) * (hh + 6 * r);
+                    placed.push({ x: x, y: cy, w: w });
+                    ctx.strokeStyle = waveRgba(rgb, 1); ctx.fillStyle = waveRgba(rgb, 1); ctx.lineWidth = 2 * r;
+                    ctx.beginPath(); ctx.moveTo(x, cy + (upward ? -hh / 2 : hh / 2)); ctx.lineTo(x, anchorY + (upward ? 6 * r : -6 * r)); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(x, anchorY); ctx.lineTo(x - 5 * r, anchorY + (upward ? 7 * r : -7 * r)); ctx.lineTo(x + 5 * r, anchorY + (upward ? 7 * r : -7 * r)); ctx.closePath(); ctx.fill();
+                    pill(ctx, x - w / 2, cy - hh / 2, w, hh, hh / 2);
+                    ctx.fillStyle = solid ? waveRgba(rgb, 1) : (dark ? 'rgba(10,12,16,0.92)' : '#ffffff'); ctx.fill();
+                    ctx.lineWidth = 1.4 * r; ctx.stroke();
+                    ctx.fillStyle = solid ? '#ffffff' : (dark ? '#ffffff' : waveRgba(rgb, 1)); ctx.fillText(txt, x, cy + 0.5 * r);
+                  }
+                  band.flips.forEach(function (f) {
+                    var x = ts.timeToCoordinate(f.time), y = s.priceToCoordinate(f.dir > 0 ? f.low : f.high);
+                    if (x == null || y == null) return;
+                    label(x * r, y * v + (f.dir > 0 ? 4 * r : -4 * r), f.dir > 0, f.dir > 0 ? '상승 파동' : '하락 파동', f.dir > 0 ? UPC : DNC, false);
+                  });
+                  band.strong.forEach(function (g) {
+                    var x = ts.timeToCoordinate(g.time), y = s.priceToCoordinate(g.low);
+                    if (x == null || y == null) return;
+                    label(x * r, y * v + 4 * r, true, '급각도 ' + Math.round(g.ang) + '°' + (g.lowVol ? ' · 저변동' : ''), UPC, true);
+                  });
+                  ctx.restore();
+                });
+              }
+            };
+          }
+        }];
+      }
+    };
+  }
+  // 다른 지표처럼 시리즈 배열을 돌려준다(removeSeries 로 지우면 붙은 그림도 함께 사라진다). 배열의 band 에 계산 결과가 있다.
+  function addWaveBand(chart, LWC, bars, opts) {
+    var band = waveBandPoints(bars, opts);
+    if (!band.pts.length) { var none = []; none.band = band; return none; }
+    var dark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+    var line = chart.addSeries(LWC.LineSeries, {
+      color: 'rgba(0,0,0,0)', lineWidth: 1, priceScaleId: 'right', lastValueVisible: false, priceLineVisible: false,
+      crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; }
+    });
+    line.setData(band.pts.map(function (p) { return { time: p.time, value: p.mid }; }));
+    try { if (typeof line.attachPrimitive === 'function') line.attachPrimitive(createWaveBandPrimitive(band, dark)); } catch (e) { /* 계산 결과는 유지 */ }
+    var out = [line]; out.band = band;
+    return out;
+  }
+  function waveBandLegend(band) {
+    var l = band && band.last;
+    if (!l) return '파동 밴드: 봉 부족';
+    var lastStrong = band.strong[band.strong.length - 1];
+    return (l.dir > 0 ? '상승 파동' : '하락 파동') + ' ' + l.bars + '봉째 · 각도 ' + (l.ang > 0 ? '+' : '') + Math.round(l.ang) + '°'
+      + (lastStrong ? ' · 최근 급각도 ' + lastStrong.time + (lastStrong.lowVol ? '(저변동)' : '') : '');
   }
 
   // Lightweight Charts는 본문 세로 팬을 제공하지 않는다. 같은 가격축의 모든
@@ -1903,7 +2098,7 @@
     MA_LINE_LIMIT: MA_LINE_LIMIT, MA_SOURCES: MA_SOURCES, defaultMaLines: defaultMaLines, normalizeMaLines: normalizeMaLines, maLineColor: maLineColor, maLineStudies: maLineStudies,
     onThemeChange: onThemeChange, observeResize: observeResize, createScope: createScope,
     registerChart: registerChart, zoomBars: zoomBars, fitBars: fitBars, installSmoothWheelZoom: installSmoothWheelZoom,
-    movingAveragePoints: movingAveragePoints, bollingerPoints: bollingerPoints, addBollingerBands: addBollingerBands, installVerticalPan: installVerticalPan, chartDate: chartDate, compactVolume: compactVolume,
+    movingAveragePoints: movingAveragePoints, bollingerPoints: bollingerPoints, addBollingerBands: addBollingerBands, waveBandPoints: waveBandPoints, addWaveBand: addWaveBand, waveBandLegend: waveBandLegend, installVerticalPan: installVerticalPan, chartDate: chartDate, compactVolume: compactVolume,
     candleOptions: candleOptions, addCandles: addCandles, installCandleStyle: installCandleStyle, bindVolumeStyle: bindVolumeStyle,
     addMovingAverageLine: addMovingAverageLine, addVolumePane: addVolumePane,
     futureBarTimes: futureBarTimes, rollingMidpoint: rollingMidpoint, ichimokuCloudPoints: ichimokuCloudPoints, createCloudPrimitive: createCloudPrimitive,

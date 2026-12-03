@@ -44,7 +44,7 @@
     var m = src && src.match(/^(.*\/)js\/stock-search\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261126-volume-style';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261203-wave-band';
   var CHART_OPTIONAL = ['drawing', 'memo', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
   var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
   var CONTAINER_SELECTOR = '#stock-search';
@@ -181,6 +181,7 @@
     maLines: [],
     ichimokuEnabled: false,
     bollingerEnabled: false,
+    waveBandEnabled: false,   // 파동 밴드(2026-12-03)
     accumulationEnabled: false,
     supplyMode: 'detail',
     volumeProfileEnabled: false,
@@ -210,7 +211,7 @@
   // 지표 구성(이동평균·일목·볼린저·지지저항·RSI·파동 등)을 기억해 다시 열어도 그대로 보이게 한다(2026-11-01).
   if (global.NineUI && global.NineUI.persistPrefs) {
     var prefAccessors = {};
-    ['studyOrder', 'lineHighlight', 'movingAverageShortEnabled', 'movingAverageLongEnabled', 'customMaPeriods', 'maEnabled', 'maLines', 'ichimokuEnabled', 'bollingerEnabled',
+    ['studyOrder', 'lineHighlight', 'movingAverageShortEnabled', 'movingAverageLongEnabled', 'customMaPeriods', 'maEnabled', 'maLines', 'ichimokuEnabled', 'bollingerEnabled', 'waveBandEnabled',
      'accumulationEnabled', 'supplyMode', 'volumeProfileEnabled', 'supportResistanceEnabled', 'buyZoneEnabled', 'rsiEnabled', 'rsiDivergenceEnabled',
      'volumeMultipleEnabled', 'wave'].forEach(function (key) {
       prefAccessors[key] = { get: function () { return state[key]; }, set: function (value) {
@@ -798,6 +799,7 @@
       + maToggleHtml('data-chart-ma-toggle')
       + '<label title="전환선(9)·기준선(26)·선행스팬(52, 26봉 앞)으로 그린 구름대입니다. 구름 위는 상승 우위, 아래는 하락 우위로 읽습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" id="ssIchimokuToggle" /> 일목균형표(구름) 표시</label>'
       + '<label title="20일 이동평균을 가운데로 위아래 표준편차 2배 폭의 밴드입니다. 밴드가 좁아지면 변동성 수축, 넓어지면 확대를 뜻합니다."><input type="checkbox" id="ssBollingerToggle" /> 볼린저 밴드</label>'
+      + '<label title="추세 중심선(종가 HMA 20)을 리본으로 그립니다. 상승 파동은 빨강, 하락 파동은 파랑이고 방향이 확정된 봉에 라벨을 붙입니다. 각도는 중심선 기울기를 ATR로 나눈 값(1 ATR/봉=45°)입니다. 완만한 하락 뒤 22° 이상으로 꺾이면 급각도, 그중 변동폭(ATR/종가) 3% 이하는 저변동으로 표시합니다. 그 봉까지의 데이터로만 계산해 과거 표시가 바뀌지 않습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" id="ssWaveBandToggle" /> 파동 밴드·각도</label>'
       + '<label title="과거에 가격이 반응했던 가격대를 가로 띠로 표시합니다. 반응 횟수·최근 반응일·거래량 동반 여부로 선 굵기가 달라지고, 보라색 파선은 지지와 저항이 바뀐 가격대입니다."><input type="checkbox" id="ssSupportResistanceToggle" /> 지지·저항 표시</label>'
       + '<label title="최근 1년 최저가 근처에 다시 닿은 바닥(몸통 하단)과, 그 위에서 종가가 가장 오래 머문 가격대(급락 직전 받침·되돌림 저항)를 붉은 두 가로선 박스로 자동으로 긋습니다. 현재가가 박스 안, 특히 하단 1/3이면 매수 관찰 구간으로 표시하고 꼬리 최저가를 손절 기준 점선으로 보여 줍니다. 상승 추세로 멀리 벗어난 종목은 표시하지 않습니다. 주문과 연결되지 않는 참고선입니다."><input type="checkbox" id="ssBuyZoneToggle" data-chart-buyzone-toggle /> 매수 관찰 박스</label>'
       + '<label title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-volmult-toggle /> 거래량 배수 표시</label>'
@@ -2253,6 +2255,15 @@
         renderChartForCode(container, state.selectedCode);
       };
     }
+    var waveBandToggle = container.querySelector('#ssWaveBandToggle, [data-chart-waveband-toggle]');
+    if (waveBandToggle) {
+      waveBandToggle.checked = state.waveBandEnabled;
+      waveBandToggle.onchange = function () {
+        state.waveBandEnabled = waveBandToggle.checked;
+        rememberStudyToggle('waveband', state.waveBandEnabled);
+        renderChartForCode(container, state.selectedCode);
+      };
+    }
     var accToggle = container.querySelector('#ssAccumulationToggle');
     if (accToggle) {
       accToggle.checked = state.accumulationEnabled;
@@ -2739,6 +2750,7 @@
       + maToggleHtml('data-chart-ma-toggle')
       + '<label title="전환선(9)·기준선(26)·선행스팬(52, 26봉 앞)으로 그린 구름대입니다. 구름 위는 상승 우위, 아래는 하락 우위로 읽습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-ichimoku-toggle /> 일목균형표(구름) 표시</label>'
       + '<label title="20일 이동평균을 가운데로 위아래 표준편차 2배 폭의 밴드입니다. 밴드가 좁아지면 변동성 수축, 넓어지면 확대를 뜻합니다."><input type="checkbox" data-chart-bollinger-toggle /> 볼린저 밴드</label>'
+      + '<label title="추세 중심선(종가 HMA 20)을 리본으로 그립니다. 상승 파동은 빨강, 하락 파동은 파랑이고 방향이 확정된 봉에 라벨을 붙입니다. 각도는 중심선 기울기를 ATR로 나눈 값(1 ATR/봉=45°)입니다. 완만한 하락 뒤 22° 이상으로 꺾이면 급각도, 그중 변동폭(ATR/종가) 3% 이하는 저변동으로 표시합니다. 그 봉까지의 데이터로만 계산해 과거 표시가 바뀌지 않습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-waveband-toggle /> 파동 밴드·각도</label>'
       + '<label title="과거에 가격이 반응했던 가격대를 가로 띠로 표시합니다. 반응 횟수·최근 반응일·거래량 동반 여부로 선 굵기가 달라지고, 보라색 파선은 지지와 저항이 바뀐 가격대입니다."><input type="checkbox" data-chart-sr-toggle /> 지지·저항 표시</label>'
       + '<label title="최근 1년 최저가 근처에 다시 닿은 바닥(몸통 하단)과, 그 위에서 종가가 가장 오래 머문 가격대(급락 직전 받침·되돌림 저항)를 붉은 두 가로선 박스로 자동으로 긋습니다. 현재가가 박스 안, 특히 하단 1/3이면 매수 관찰 구간으로 표시하고 꼬리 최저가를 손절 기준 점선으로 보여 줍니다. 상승 추세로 멀리 벗어난 종목은 표시하지 않습니다. 주문과 연결되지 않는 참고선입니다."><input type="checkbox" data-chart-buyzone-toggle /> 매수 관찰 박스</label>'
       + '<label title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-volmult-toggle /> 거래량 배수 표시</label>'
@@ -3412,6 +3424,7 @@
       var priceLegendHtml = [];
       var minuteMa = [];
       var minuteBollinger = [];
+      var minuteWaveBand = [];
       var legendLines = {};   // 범례 키 -> 선 시리즈(굵게 표시용)
       if (state.maEnabled) {
         core.maLineStudies(ensureMaLines(), document.documentElement.classList.contains('dark')).forEach(function (study) {
@@ -3441,6 +3454,11 @@
         minuteBollinger = core.addBollingerBands(chart, LWC, bars);
         legendLines.bollinger = lineEntries(minuteBollinger);
         priceLegendHtml.push('<span data-study="bollinger" data-line-key="bollinger" class="ss-legend-click" title="눌러서 이 선을 굵게" style="color:#d9a600">볼린저 20·2</span>');
+      }
+      if (state.waveBandEnabled && typeof core.addWaveBand === 'function') {
+        minuteWaveBand = core.addWaveBand(chart, LWC, bars);
+        var waveLast = minuteWaveBand.band && minuteWaveBand.band.last;
+        priceLegendHtml.push('<span data-study="waveband" data-wave-band-legend style="color:' + (waveLast && waveLast.dir < 0 ? '#1261c4' : '#d24f45') + '">' + escapeHtml(core.waveBandLegend(minuteWaveBand.band)) + '</span>');
       }
 
       // futureBarTimes가 분봉 간격을 모르는 채로 하루씩 미래 날짜를 만들어버리므로
@@ -3650,6 +3668,12 @@
           minuteBollinger = core.addBollingerBands(chart, LWC, bars);
           legendLines.bollinger = lineEntries(minuteBollinger);
           applyLineHighlight(legendLines, container.querySelector('.ss-price-study-label'));
+        }
+        if (minuteWaveBand.length) {
+          minuteWaveBand.forEach(function (series) { chart.removeSeries(series); });
+          minuteWaveBand = core.addWaveBand(chart, LWC, bars);
+          var waveLegend = container.querySelector('[data-wave-band-legend]');
+          if (waveLegend) waveLegend.textContent = core.waveBandLegend(minuteWaveBand.band);
         }
         if (minuteProfile && candleSeries.detachPrimitive) {
           candleSeries.detachPrimitive(minuteProfile);
