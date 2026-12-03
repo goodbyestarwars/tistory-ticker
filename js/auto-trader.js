@@ -568,7 +568,11 @@
   function controlRequest(path, body) {
     var fetchOptions = { credentials: 'include', cache: 'no-store' };
     if (body) { fetchOptions.method = 'POST'; fetchOptions.headers = { 'Content-Type': 'application/json' }; fetchOptions.body = JSON.stringify(body); }
-    return global.NineAPI.data(controlUrl(path), { private: true, timeoutMs: body ? 15000 : 8000, fetchOptions: fetchOptions });
+    return global.NineAPI.data(controlUrl(path), { private: true, timeoutMs: body ? 15000 : 8000, fetchOptions: fetchOptions }).catch(function (e) {
+      // 잠금 해제가 만료되면(423) 어떤 요청이든 비밀번호 화면으로 돌아간다.
+      if (e && e.status === 423 && path !== '/autotrader/lock' && root) checkLock();
+      throw e;
+    });
   }
 
   function orMissing(value, map) {
@@ -1475,11 +1479,13 @@
 
   function renderControl(c) {
     lastControl = c;
+    if (gateMode) return;   // 잠금 화면 위에 계좌 내용을 그리지 않는다
     var scroll = global.pageYOffset;
     lastActivity = c.activity;
     // 2026-11-20 사용자 지시("사용자 측면에서 불편, 없어도 된다"): 주도주 조용한 눌림 칸 카드는 화면에서 뺀다. 칸은 내부 설정으로 켜져 자동 매수·매도한다.
     // leaderHtml·leader-config 명령 경로는 보존(다시 표시하거나 설정을 바꿀 때 재사용).
-    root.innerHTML = acctTabsHtml(c) + acctBodyHtml(c);
+    root.innerHTML = lockBarHtml() + acctTabsHtml(c) + acctBodyHtml(c);
+    bindLockBar();
     root.querySelectorAll('[data-acct-sel]').forEach(function (b) {
       b.addEventListener('click', function () { acctSel = b.getAttribute('data-acct-sel') || ''; renderControl(lastControl); });
     });
@@ -1586,12 +1592,92 @@
     global.scrollTo(0, scroll);
   }
 
+  /* ───────────── 계좌관리 비밀번호 잠금(2026-12-04 사용자 지시) ─────────────
+   * 서버(/autotrader/lock)가 판정한다. 잠겨 있으면 /autotrader/status·command가 423을 주며 계좌 내용은 받지 않는다.
+   * gateMode: '' = 잠금 해제됨, 'setup' = 최초 설정, 'unlock' = 입력, 'change' = 변경. 비밀번호는 화면·저장소에 남기지 않는다. */
+  var gateMode = '';
+  var gateMsg = '';
+  var gateBusy = false;
+  var GATE_ERR = { 401: '비밀번호가 맞지 않습니다. 5번 틀리면 15분 동안 잠깁니다.', 429: '여러 번 틀렸거나 너무 자주 시도해 잠시 잠겼습니다. 15분 뒤 다시 시도해 주세요.',
+    409: '이미 비밀번호가 설정되어 있습니다. 새로고침한 뒤 입력해 주세요.', 400: '비밀번호는 앞뒤 공백 없이 4~64자로 정해 주세요.', 403: '관리자 Google 로그인이 필요합니다.' };
+
+  function gateHtml() {
+    var title = gateMode === 'setup' ? '계좌관리 비밀번호 설정' : gateMode === 'change' ? '계좌관리 비밀번호 변경' : '계좌관리 잠금';
+    var lead = gateMode === 'setup' ? '처음 한 번 계좌관리 화면 비밀번호를 정합니다. 이후 이 화면에 들어올 때마다 입력합니다(30분 동안 쓰지 않으면 다시 잠김).'
+      : gateMode === 'change' ? '현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다. 다른 기기의 잠금 해제는 모두 풀립니다.'
+      : '계좌 정보를 보려면 비밀번호를 입력하세요.';
+    var field = function (name, label, auto) {
+      return '<label class="at-gate-field"><span>' + label + '</span><input type="password" name="' + name + '" autocomplete="' + auto + '" maxlength="64" required></label>';
+    };
+    return '<section class="at-card at-gate" aria-labelledby="at-gate-title"><h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + lead + '</p>'
+      + '<form data-gate-form novalidate>'
+      + (gateMode === 'unlock' ? field('password', '비밀번호', 'current-password') : '')
+      + (gateMode === 'change' ? field('current', '현재 비밀번호', 'current-password') : '')
+      + (gateMode !== 'unlock' ? field('password', '새 비밀번호(4~64자)', 'new-password') + field('confirm', '새 비밀번호 확인', 'new-password') : '')
+      + (gateMsg ? '<p class="at-error" role="alert">' + esc(gateMsg) + '</p>' : '')
+      + '<div class="at-gate-actions"><button type="submit" class="at-ctl-btn is-go"' + (gateBusy ? ' disabled' : '') + '>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</button>'
+      + (gateMode === 'change' ? '<button type="button" class="at-ctl-btn" data-gate-cancel>취소</button>' : '') + '</div></form></section>';
+  }
+
+  function showGate(mode, msg) {
+    gateMode = mode; gateMsg = msg || '';
+    root.innerHTML = gateHtml();
+    var form = root.querySelector('[data-gate-form]');
+    var first = form.querySelector('input');
+    if (first) first.focus();
+    var cancel = root.querySelector('[data-gate-cancel]');
+    if (cancel) cancel.addEventListener('click', function () { gateMode = ''; gateMsg = ''; refresh(); });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (gateBusy) return;
+      var el = form.elements, password = el.password.value;
+      if (gateMode !== 'unlock') {
+        if (password.length < 4 || password.length > 64 || password !== password.trim()) { showGate(gateMode, GATE_ERR[400]); return; }
+        if (password !== el.confirm.value) { showGate(gateMode, '새 비밀번호 확인이 일치하지 않습니다.'); return; }
+      } else if (!password) { showGate(gateMode, '비밀번호를 입력해 주세요.'); return; }
+      var body = { action: gateMode, password: password };
+      if (gateMode === 'change') body.current = el.current.value;
+      gateBusy = true;
+      controlRequest('/autotrader/lock', body).then(function () {
+        gateBusy = false; gateMode = ''; gateMsg = '';
+        refresh();
+      }).catch(function (e) {
+        gateBusy = false;
+        showGate(gateMode, GATE_ERR[e && e.status] || '서버에 요청하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      });
+    });
+  }
+
+  function checkLock() {
+    controlRequest('/autotrader/lock').then(function (v) {
+      if (v && v.unlocked) { gateMode = ''; refresh(); return; }
+      showGate(v && v.configured ? 'unlock' : 'setup', v && v.lockedUntil ? GATE_ERR[429] : '');
+    }).catch(function (e) {
+      root.innerHTML = '<section class="at-card at-ctl"><h2>계좌관리</h2><p class="at-error">'
+        + (e && e.status === 403 ? '관리자 Google 로그인이 필요합니다. 사이트에서 Google 관리자 계정으로 로그인한 뒤 새로고침하세요.' : '서버에서 잠금 상태를 읽지 못했습니다(미수신).') + '</p></section>';
+    });
+  }
+
+  function lockBarHtml() {
+    return '<div class="at-lock-bar"><button type="button" class="at-lock-btn" data-acct-pw>비밀번호 변경</button><button type="button" class="at-lock-btn" data-acct-lock>잠그기</button></div>';
+  }
+  function bindLockBar() {
+    var lockBtn = root.querySelector('[data-acct-lock]'), pwBtn = root.querySelector('[data-acct-pw]');
+    if (lockBtn) lockBtn.addEventListener('click', function () {
+      lockBtn.disabled = true;
+      controlRequest('/autotrader/lock', { action: 'lock' }).then(function () { showGate('unlock'); }, function () { lockBtn.disabled = false; checkLock(); });
+    });
+    if (pwBtn) pwBtn.addEventListener('click', function () { showGate('change'); });
+  }
+
   function refresh() {
-    if (!root) return;
+    if (!root || gateMode) return;
     controlRequest('/autotrader/status').then(function (c) {
+      if (gateMode) return;
       lastError = lastError && busy ? lastError : '';
       renderControl(c);
     }).catch(function (e) {
+      if (e && e.status === 423) return;   // controlRequest가 잠금 화면으로 돌린다
       root.innerHTML = '<section class="at-card at-ctl"><h2>자동매매 운영센터</h2><p class="at-error">'
         + (e && e.status === 403 ? '관리자 Google 로그인이 필요합니다. 사이트에서 Google 관리자 계정으로 로그인한 뒤 새로고침하세요.' : '서버에서 상태를 읽지 못했습니다(미수신).') + '</p></section>';
     });
@@ -1605,7 +1691,7 @@
     if (!(global.NineAccess && global.NineAccess.isAdmin())) { root.innerHTML = '<p class="at-empty">Google 관리자 로그인 후 이용할 수 있습니다.</p>'; return; }
     if (!global.NineAPI || !global.NineAPI.data) { root.innerHTML = '<p class="at-error">공통 API 모듈을 불러오지 못했습니다.</p>'; return; }
     widen();
-    refresh();
+    checkLock();   // 비밀번호 잠금을 먼저 확인하고, 풀려 있을 때만 계좌 상태를 읽는다.
     if (timer) clearInterval(timer);
     timer = setInterval(function () { if (!document.hidden && !busy && !(document.activeElement && document.activeElement.closest('[data-target-form], [data-alloc-form], [data-order-form]'))) refresh(); }, REFRESH_MS);
   }

@@ -378,7 +378,7 @@
     state.statusBusy = true;
     global.NineAPI.data(global.NineAPI.vmUrl + '/autotrader/status', { private: true, timeoutMs: 8000, fetchOptions: { credentials: 'include', cache: 'no-store' } })
       .then(function (data) { state.status = data; state.statusError = ''; })
-      .catch(function (e) { state.statusError = (e && e.message) || '조회 실패'; })
+      .catch(function (e) { state.statusError = e && e.status === 423 ? '계좌관리 비밀번호로 잠금을 푼 뒤 표시' : (e && e.message) || '조회 실패'; })
       .then(function () { state.statusBusy = false; if (state.view === 'auto') renderAuto(); });
   }
   function badge(kind, label, text) { return '<div class="st-tri st-tri--' + kind + '"><small>' + esc(label) + '</small><b>' + text + '</b></div>'; }
