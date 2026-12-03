@@ -36,10 +36,11 @@ class CapUniverseTests(unittest.TestCase):
         prior=sys.modules.get('market_temp_data')
         sys.modules['market_temp_data']=module
         try:
-            env=dict(math=math,re=re,time=time,load_wics_map=lambda:{'000010':{'sector':'IT','industry':'반도체와반도체장비'},'000020':{'sector':'소재','industry':'소재'}},
+            env=dict(math=math,re=re,time=time,load_wics_map=lambda:{'000010':{'sector':'IT','industry':'반도체와반도체장비'},'000020':{'sector':'소재','industry':'소재'},'000040':{'sector':'건강관리','industry':'제약과생물공학'}},
+                     _WICS_INDUSTRY_TO_CUSTOM={'제약과생물공학':'제약/바이오','반도체와반도체장비':'반도체부품소재/공정'},
                      load_custom_sector_map=lambda:{'000010':'반도체'},
                      _number=lambda x:float(str(x).replace(',','')) if x is not None else None)
-            functions('scripts/cloud-vm/market_board.py',{'_fetch_domestic_cap_top100'},env)
+            functions('scripts/cloud-vm/market_board.py',{'_fetch_domestic_cap_top100','_map_sector'},env)
             data=env['_fetch_domestic_cap_top100']('kospi',100)
             self.assertEqual(len(data['rows']),100)
             self.assertEqual(len(calls),2)
@@ -51,6 +52,8 @@ class CapUniverseTests(unittest.TestCase):
             self.assertEqual((by_code['000010']['sector'],by_code['000010']['sector_source']),('반도체','custom'))
             self.assertEqual((by_code['000020']['sector'],by_code['000020']['sector_source']),('소재','WICS'))
             self.assertEqual(by_code['000030']['sector'],'미분류')
+            # 37개 섹터에 없고 뜻이 같은 WICS 업종이면 그 섹터 이름으로.
+            self.assertEqual((by_code['000040']['sector'],by_code['000040']['sector_source']),('제약/바이오','WICS-mapped'))
         finally:
             if prior is None: sys.modules.pop('market_temp_data',None)
             else: sys.modules['market_temp_data']=prior
@@ -104,6 +107,14 @@ class CustomSectorMapTests(unittest.TestCase):
         self.assertEqual(got.get('005930'),'반도체')
         self.assertEqual(got.get('247540'),'2차전지')
         self.assertEqual(got.get('086520'),'2차전지')
+
+    def test_wics_mapping_targets_are_real_custom_sectors(self):
+        import ast as _ast
+        tree=_ast.parse((ROOT/'scripts'/'cloud-vm'/'market_board.py').read_text(encoding='utf-8'))
+        node=next(n for n in tree.body if isinstance(n,_ast.Assign) and getattr(n.targets[0],'id','')=='_WICS_INDUSTRY_TO_CUSTOM')
+        mapping=_ast.literal_eval(node.value)
+        got=self._env()['load_custom_sector_map']()
+        self.assertTrue(set(mapping.values()) <= set(got.values()), set(mapping.values())-set(got.values()))
 
 
 if __name__ == '__main__':
