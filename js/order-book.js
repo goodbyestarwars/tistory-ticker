@@ -1136,7 +1136,6 @@
       if (hit && hit.recoveries.length) labels.push('대량 거래봉 고가 재돌파');
       if (hit) hit.longMA.filter(m=>m.action!=='접근').forEach(m=>labels.push(m.period+'일선 '+m.action));
       if (prev && prev.close>prev.open && row.close<prev.close && row.volume!=null && prev.volume>0 && row.volume<prev.volume) labels.push('거래량 감소 조정');
-      if (!labels.length) labels.push(row.close>row.open?'양봉 형성':row.close<row.open?'음봉 형성':'보합봉');
       var criteria=hit && hit.volumeSurge ? '거래량 '+fmt(ratio)+'배 ≥ 기존 관측 기준 '+core.SUPPLY_TRACES.volumeMultiple+'배' : '거래량 급증 기준 '+core.SUPPLY_TRACES.volumeMultiple+'배 · 현재 '+(ratio==null?'미산출':fmt(ratio)+'배');
       if (hit && hit.recoveries.length) criteria+=' · '+hit.recoveries.map(r=>r.date+' 고가 '+fmt(r.high)+'원 재돌파').join(' / ');
       if (hit && hit.longMA.length) criteria+=' · '+hit.longMA.map(m=>m.period+'일선 '+fmt(m.ma)+'원 대비 '+fmt(m.distance)+'%').join(' / ');
@@ -1145,12 +1144,17 @@
     }
     var index=bars.length-1, current=observation(index);
     var isToday=String(current.row.date).replace(/-/g,'')===today;
-    var history=bars.slice(Math.max(0,index-20),index).map((r,j)=>observation(Math.max(0,index-20)+j)).reverse();
+    var history=bars.slice(Math.max(0,index-20),index).map((r,j)=>observation(Math.max(0,index-20)+j)).filter(h=>h.labels.length).reverse();
+    if (!current.labels.length) {
+      if (!history.length) return '';
+      return '<details class="ob-candle-badge"><summary>거래량 관측 이력</summary><ol class="ob-candle-history">'
+        +history.map(h=>'<li><time>'+escapeHtml(String(h.row.date))+'</time><b>'+escapeHtml(h.labels.join(' · '))+'</b><span>거래량 '+(h.ratio==null?'미산출':fmt(h.ratio)+'배')+' · 종가 위치 '+h.closePosition+'</span></li>').join('')+'</ol></details>';
+    }
     var html='<div class="ob-today-card"><div class="ob-today-heading"><b>'+(isToday?'오늘 거래량':'최근 거래일 거래량')+'</b><span>'+escapeHtml(String(current.row.date))+' · '+(isToday?'당일 집계·잠정':'공급자 일봉')+'</span></div>'
       +'<div class="ob-today-main">'+candle(current.row)+'<div><strong>'+escapeHtml(current.labels.join(' · '))+'</strong><div class="ob-today-metric">거래량 <b>'+(current.ratio==null?'미산출':fmt(current.ratio)+'배')+'</b><small>직전 20일 평균 대비</small></div></div></div>'
       +'<p>고저 범위 내 종가 위치 '+current.closePosition+'</p>'
       +(!isToday?'<p>오늘 거래량은 아직 미수신입니다.</p>':'<p>당일 누적량과 하루 평균의 잠정 비교입니다.</p>')
-      +'<details class="ob-candle-badge"><summary>판단 근거와 이전 봉 보기</summary><p>'+escapeHtml(current.criteria)+' · 매집 의도 미확인</p><ol class="ob-candle-history">'
+      +'<details class="ob-candle-badge"><summary>거래량 관측 이력</summary><p>'+escapeHtml(current.criteria)+' · 매집 의도 미확인</p><ol class="ob-candle-history">'
       +history.map(h=>'<li><time>'+escapeHtml(String(h.row.date))+'</time><b>'+escapeHtml(h.labels.join(' · '))+'</b><span>거래량 '+(h.ratio==null?'미산출':fmt(h.ratio)+'배')+' · 종가 위치 '+h.closePosition+'</span></li>').join('')+'</ol></details></div>';
     return html;
   }
