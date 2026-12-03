@@ -32,3 +32,32 @@ function day(i) { const d = new Date(Date.UTC(2024, 0, 1 + i)); return d.toISOSt
   assert.ok(/파동 \d+봉째 · 각도/.test(Core.waveBandLegend(full)));
   console.log('wave band OK');
 }
+
+// ---- 파동 구분: 실제 고점·저점(자동 파동 중파동) 기준, 상승·하락 각도 따로 ----
+{
+  require('../js/auto-wave.js');
+  const bars = [];
+  let px = 10000;
+  const steps = [];
+  for (let i = 0; i < 30; i++) steps.push(0.004);
+  for (let i = 0; i < 20; i++) steps.push(0.012);    // 완만한 상승 뒤 꼭지
+  for (let i = 0; i < 8; i++) steps.push(-0.04);     // 짧고 가파른 하락
+  for (let i = 0; i < 25; i++) steps.push(0.006);
+  steps.forEach(function (r, i) { px = px * (1 + r); bars.push({ date: day(i), open: px, high: px * 1.008, low: px * 0.992, close: px, volume: 1000 }); });
+  const band = Core.waveBandPoints(bars);
+  assert.ok(Array.isArray(band.legs) && band.legs.length >= 2, '고점·저점 기준 파동이 나온다');
+  const peakIdx = 49;
+  const down = band.legs.find((l) => l.kind === 'down');
+  assert.ok(down && Math.abs(down.start - peakIdx) <= 1, '하락 파동은 실제 꼭지에서 시작한다');
+  const up = band.legs.filter((l) => l.kind === 'up' && l.end <= down.start + 1).pop();
+  assert.ok(up && up.ang > 0 && down.ang < 0, '상승 각도는 +, 하락 각도는 -');
+  assert.ok(Math.abs(down.ang) > Math.abs(up.ang), '짧고 가파른 하락은 상승보다 각도가 크다');
+  assert.ok(down.ratio > 1.25, '비대칭 배수');
+  const last = band.legs[band.legs.length - 1];
+  assert.strictEqual(last.confirmed, false, '마지막 파동은 진행 중');
+  assert.strictEqual(last.end, bars.length - 1, '진행 중 파동은 마지막 봉까지');
+  const pk = band.pts.find((p) => p.i === peakIdx);
+  assert.ok(pk && Math.abs(pk.mid - down.startPrice) < 1e-6, '리본 중심선이 꼭지에 닿는다');
+  assert.ok(/^하락 -\d+° · \d+봉 -\d+% · 상승보다 [\d.]+배 가파름/.test(Core.waveBandLegend({ last: { leg: down }, strong: [] })), '라벨 문구');
+  console.log('wave legs OK');
+}
