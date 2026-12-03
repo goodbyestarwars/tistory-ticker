@@ -138,6 +138,33 @@ def load_wics_map():
 # 아닌 묶음은 건너뛴다(market_temp_data.BROAD_MARKET_BUCKETS와 같은 이름).
 _CUSTOM_SECTOR_SKIP = frozenset({'코스피 3대장'})
 _custom_sector_cache = {'t': 0, 'data': {}}
+# 2026-12-03 사용자 선택(1번): 37개 섹터에 없는 종목(코스닥 TOP100의 63개)은 WICS 한 단계 아래 업종 중
+# 뜻이 같은 것만 같은 이름의 37개 섹터로 보낸다. 사용자 목록(sectors-v3.js)은 바꾸지 않는다.
+# 짝이 분명하지 않은 업종(자본재·기술하드웨어와장비·소프트웨어와서비스·미디어와엔터테인먼트·운송·
+# 에너지·부동산 등)은 WICS 대분류로 남긴다.
+_WICS_INDUSTRY_TO_CUSTOM = {
+    '반도체와반도체장비': '반도체부품소재/공정',
+    '제약과생물공학': '제약/바이오',
+    '건강관리장비와서비스': '제약/바이오',
+    '은행': '금융',
+    '다각화된금융': '금융',
+    '증권': '증권',
+    '보험': '보험',
+    '디스플레이': '디스플레이',
+    '자동차와부품': '자동차',
+    '식품,음료,담배': '식품',
+    '전기통신서비스': '통신',
+}
+
+
+def _map_sector(code, custom, info):
+    """Return (sector, source): 37개 섹터 → 같은 뜻의 WICS 업종 → WICS 대분류 → 미분류."""
+    if custom.get(code):
+        return custom[code], 'custom'
+    mapped = _WICS_INDUSTRY_TO_CUSTOM.get(info.get('industry') or '')
+    if mapped:
+        return mapped, 'WICS-mapped'
+    return info.get('sector') or '미분류', 'WICS'
 
 
 def load_custom_sector_map():
@@ -1289,9 +1316,9 @@ def _fetch_domestic_cap_top100(market, limit):
                 'trade_volume': _number(raw.get('accumulatedTradingVolumeRaw')),
                 'trade_amount': _number(raw.get('accumulatedTradingValueRaw')),
                 'quote_time': raw.get('localTradedAt'),
-                'sector': custom.get(code) or info.get('sector') or '미분류',
+                'sector': _map_sector(code, custom, info)[0],
                 'industry': info.get('industry') or '미분류',
-                'sector_source': 'custom' if custom.get(code) else 'WICS',
+                'sector_source': _map_sector(code, custom, info)[1],
             })
         if len(items) >= limit:
             break
@@ -1336,9 +1363,8 @@ def fetch_domestic_sector_top20(appkey, appsecret, market='kospi', limit=20):
                 continue
         seen.add(code)
         info = wics.get(code) or {}
-        row['sector'] = custom.get(code) or info.get('sector') or '미분류'
+        row['sector'], row['sector_source'] = _map_sector(code, custom, info)
         row['industry'] = info.get('industry') or info.get('sector') or row['sector']
-        row['sector_source'] = 'custom' if custom.get(code) else 'WICS'
         items.append(row)
     items.sort(key=lambda x: x['market_cap'], reverse=True)
     return {
