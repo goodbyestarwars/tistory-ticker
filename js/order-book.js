@@ -168,11 +168,11 @@
     return searchHtml
       + '<div id="obHud" class="ob-hud">'
       + '<div id="obOneLine" class="ob-one-line" aria-live="polite"></div>' // 호가 한 줄 요약(2026-12-02 사용자 요청)
-      + '<div id="obDepth" class="ob-depth-box"></div>' // 호가 사다리의 행별 .ob-depth(잔량 칸)와 이름이 겹치지 않게 분리(2026-11-28)
-      + '<div id="obAbnormalBadges" class="ob-abnormal-badges"></div>'
       + '<div class="ob-hud-row"><span class="ob-hud-label ob-ask-text">저항(매도벽)</span><div class="ob-hud-bar"><span id="obResistBar" class="ob-hud-fill ob-hud-fill-ask"></span></div><span id="obResistVal" class="ob-hud-val">-</span></div>'
       + '<div class="ob-hud-row"><span class="ob-hud-label ob-bid-text">지지(매수벽)</span><div class="ob-hud-bar"><span id="obSupportBar" class="ob-hud-fill ob-hud-fill-bid"></span></div><span id="obSupportVal" class="ob-hud-val">-</span></div>'
       + '<div class="ob-hud-row"><span class="ob-hud-label">체결강도</span><div class="ob-hud-bar"><span id="obStrengthBar" class="ob-hud-fill ob-hud-fill-strength"></span></div><span id="obStrengthVal" class="ob-hud-val">-</span></div>'
+      + '<div id="obDepth" class="ob-depth-box"></div>' // 호가 사다리의 행별 .ob-depth(잔량 칸)와 이름이 겹치지 않게 분리(2026-11-28)
+      + '<div id="obAbnormalBadges" class="ob-abnormal-badges"></div>'
       + '<div id="obHudNote" class="ob-hud-note">종목을 선택하면 실시간으로 계산됩니다.</div>'
       + '<div id="obBookProvenance" class="ob-book-provenance" role="status">호가 출처·수신 시각 확인 중</div>'
       + '<div id="obBreakoutNote" class="ob-breakout-note"></div>'
@@ -1035,27 +1035,23 @@
     return (state.lastBookMeta || {}).market==='KRX+NXT 통합' || book.source==='한국투자증권 Open API';
   }
   function bookOneLine(book,quote) {
-    var a = observed(book && book.asks,true), b = observed(book && book.bids,false);
-    if (!a.length || !b.length) return '양쪽 호가가 모두 관측되어야 주문 충격을 비교할 수 있습니다.';
-    var up = sweepOrderAmount(a,true), down = sweepOrderAmount(b,false);
-    var more = depth(a).qty-depth(b).qty;
-    var text = more === 0 ? '양쪽 표시 잔량이 같습니다.' : '현재 표시된 주식 수는 '+(more>0?'매도':'매수')+' 쪽이 많습니다.';
-    var summary=state.summary || {};
-    if (summary.marketScope==='UN' && unifiedBook(book)) {
-      var usual=averageVolume(completedDaily(summary,kstDay(Date.now())),20);
-      if (usual>0) text+=' 매도 쪽 표시 잔량은 평소 하루 거래량의 '+percent(depth(a).qty,usual)+'입니다.';
+    var asks=observed(book && book.asks,true), bids=observed(book && book.bids,false);
+    if (!asks.length || !bids.length) return '흐름 미확인 · 양쪽 호가 수신을 기다립니다.';
+    var recent=flowWindow(60,Date.now());
+    var synced=state.lastBookMeta && state.lastBookMeta.ws && topChange
+      && Date.now()-topChange.at<=WS_BOOK_FRESH_MS
+      && flowKey===[String(state.code),kstDay(Date.now()),'KIS','H0UNCNT0'].join('/');
+    if (synced && recent && !recent.estimated && recent.buyQty!==recent.sellQty) {
+      if (recent.buyQty>recent.sellQty && topChange.midMove>0)
+        return '상승 흐름 관측 · 매수주도 체결 우위와 중간호가 상승이 함께 확인됩니다.';
+      if (recent.sellQty>recent.buyQty && topChange.midMove<0)
+        return '하락 흐름 관측 · 매도주도 체결 우위와 중간호가 하락이 함께 확인됩니다.';
+      return '방향 혼재 · 주도 체결과 최근 호가의 가격 반응이 일치하지 않습니다.';
     }
-    if (up && down && up.full && down.full && up.average && down.average) {
-      var u = up.average/up.best-1, d = 1-down.average/down.best;
-      text += ' 5천만원 가상 주문에서 최우선가 대비 평균 체결가 차이는 '+(u===d?'양쪽이 같습니다.':(u>d?'매수':'매도')+'할 때 더 큽니다.');
-    }
-    if (up && down && (!up.full || !down.full)) text+=' 5천만원 주문 중 한쪽 이상이 표시 범위를 넘어 전체 평균 체결가는 미확인입니다.';
-    var flow60=flowWindow(60,Date.now());
-    if (!flow60) return text+' 최근 1분 개별 체결은 미확인입니다.';
-    if (!flow60.buyQty && !flow60.sellQty) return text+' 수신 체결의 주도 방향은 미확인입니다.';
-    return text+' 최근 1분 수신분 중 '+(flow60.buyQty===flow60.sellQty?'양쪽 주도 수량이 같습니다.':(flow60.buyQty>flow60.sellQty?'매수':'매도')+'주도 수량이 많습니다.')+(flow60.estimated?' 방향 추정분이 포함됩니다.':'');
-
+    var more=depth(asks).qty>depth(bids).qty ? '매도' : depth(asks).qty<depth(bids).qty ? '매수' : '양쪽';
+    return '방향 확인 대기 · '+more+' 잔량 '+(more==='양쪽'?'동일':'우위')+' · 동기화된 체결·가격 반응 미확인';
   }
+
   function renderDepthBox(container,book,quote) {
     var box = container.querySelector('#obDepth');
     if (!box) return;
@@ -1144,15 +1140,27 @@
     }
     comparison('잔량',totals.map(t=>cell(t && t.qty,'주')));
     comparison('잔량금액',totals.map(t=>t ? cell(Math.round(t.value/10000),'만원') : '미확인'));
-    comparison('오늘 거래량 대비',totals.map(t=>t ? percent(t.qty,unified && dayVol) : '미산출'));
-    comparison('20일 평균 대비',totals.map(t=>t ? percent(t.qty,unified && sm.marketScope==='UN' && meanVolume(20)) : '미산출'));
-    overview+='</tbody></table><p>순간 잔량을 누적 거래량과 비교한 값입니다.</p></div>';
-    overview+='<div class="ob-overview-heading">5천만원 가상 주문</div><div class="ob-impact-pair">';
+    comparison('오늘 누적량 대비',totals.map(t=>t ? percent(t.qty,unified && dayVol) : '미산출'));
+    comparison('평소 하루량 대비',totals.map(t=>t ? percent(t.qty,unified && sm.marketScope==='UN' && meanVolume(20)) : '미산출'));
+    overview+='</tbody></table><p>1%는 거래된 100주당 현재 잔량 1주라는 뜻입니다. 평소 하루량은 완성 일봉 20일 평균입니다.</p></div>';
+    overview+='<div class="ob-overview-heading">호가 두께 <small>5천만원 주문 기준</small></div><div class="ob-impact-pair">';
     [{rows:asks,buy:true},{rows:bids,buy:false}].forEach(side=>{
       var result=sweepOrderAmount(side.rows,side.buy);
-      overview+='<div><span>가상 '+(side.buy?'매수':'매도')+'</span><strong>'+(result ? result.moved+'단계 소진' : '미확인')+'</strong><small>'
-        +(result && result.last ? '마지막 '+fmt(result.last)+'원'+(!result.full?' · 범위 초과':'') : '관측 체결 없음')+'</small></div>';
+      var label='미확인', note='유효 호가 수신 대기';
+      if (result) {
+        label=result.moved===0 ? '첫 호가에서 흡수' : !result.full ? '표시 10호가도 부족' : result.moved+'단계까지 소진';
+        note=result.moved===0 ? '이 주문금액에 두꺼운 쪽' : !result.full ? '이 주문금액에 얇은 쪽' : '호가를 넘겨 체결 · 아래 상대 비교';
+      }
+      overview+='<div><span>'+(side.buy?'상단 매도호가':'하단 매수호가')+'</span><strong>'+label+'</strong><small>'+note+'</small></div>';
     });
+    var up=sweepOrderAmount(asks,true), down=sweepOrderAmount(bids,false);
+    var thickness='양쪽 두께 비교 미확인';
+    if (up && down && up.average && down.average) {
+      var u=up.average/up.best-1, d=1-down.average/down.best;
+      thickness=up.full && down.full ? (u===d ? '같은 금액에서 양쪽 가격 충격이 같습니다.' : (u>d?'상단 매도호가가':'하단 매수호가가')+' 상대적으로 얇습니다. 같은 금액에서 평균 가격 충격이 더 큽니다.')
+        : '표시 범위를 넘긴 쪽은 전체 체결가를 알 수 없어 양쪽 두께의 확정 비교를 보류합니다.';
+    }
+    overview+='</div><p>'+thickness+'</p><div>';
     overview+='</div><p class="ob-flow-status">'+(recent ? '최근 60초 수신 '+fmt(recent.qty)+'주 · '+fmt(recent.count)+'건' : '최근 60초 개별 체결 미확인')+'</p>';
     var preview=box.querySelector('.ob-analysis-preview');
     if (!preview) {
@@ -1169,7 +1177,7 @@
   function renderOneLine(container, book, quote) {
     var el = container.querySelector('#obOneLine');
     if (!el) return;
-    el.textContent = container.id === 'usStocksOrderbook' ? '' : bookOneLine(book, quote).split('. ')[0]+'.';
+    el.textContent = container.id === 'usStocksOrderbook' ? '' : bookOneLine(book, quote);
   }
 
   function renderAbnormalBadges(container, book, quote) {
