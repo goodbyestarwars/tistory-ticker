@@ -711,3 +711,8 @@ html.dark #order-book .ob-depth-box:not(:empty) { border-top-color: var(--dk-lin
 #order-book .ob-impact-pair small { font-size: 11px; }
 html.dark #order-book .ob-impact-pair > div { background: var(--dk-inner); }
 #order-book .ob-analysis-sections h5 { margin: 14px 0 6px; font-size: 13px; }
+
+#order-book .ob-thickness-track { height: 8px; margin: 8px 0; border-radius: 5px; background: var(--ui-rule,#ddd); overflow: hidden; }
+#order-book .ob-thickness-track i { display: block; height: 100%; background: var(--ui-accent,#075759); border-radius: inherit; }
+html.dark #order-book .ob-thickness-track i { background: var(--dk-text,#f5f5f4); }
+#order-book .ob-analysis-preview > p { font-size: 12px; line-height: 1.65; margin: 8px 0; }

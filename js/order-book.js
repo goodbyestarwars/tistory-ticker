@@ -172,7 +172,6 @@
       + '<div class="ob-hud-row"><span class="ob-hud-label ob-bid-text">지지(매수벽)</span><div class="ob-hud-bar"><span id="obSupportBar" class="ob-hud-fill ob-hud-fill-bid"></span></div><span id="obSupportVal" class="ob-hud-val">-</span></div>'
       + '<div class="ob-hud-row"><span class="ob-hud-label">체결강도</span><div class="ob-hud-bar"><span id="obStrengthBar" class="ob-hud-fill ob-hud-fill-strength"></span></div><span id="obStrengthVal" class="ob-hud-val">-</span></div>'
       + '<div id="obDepth" class="ob-depth-box"></div>' // 호가 사다리의 행별 .ob-depth(잔량 칸)와 이름이 겹치지 않게 분리(2026-11-28)
-      + '<div id="obAbnormalBadges" class="ob-abnormal-badges"></div>'
       + '<div id="obHudNote" class="ob-hud-note">종목을 선택하면 실시간으로 계산됩니다.</div>'
       + '<div id="obBookProvenance" class="ob-book-provenance" role="status">호가 출처·수신 시각 확인 중</div>'
       + '<div id="obBreakoutNote" class="ob-breakout-note"></div>'
@@ -1143,7 +1142,8 @@
     comparison('오늘 누적량 대비',totals.map(t=>t ? percent(t.qty,unified && dayVol) : '미산출'));
     comparison('평소 하루량 대비',totals.map(t=>t ? percent(t.qty,unified && sm.marketScope==='UN' && meanVolume(20)) : '미산출'));
     overview+='</tbody></table><p>1%는 거래된 100주당 현재 잔량 1주라는 뜻입니다. 평소 하루량은 완성 일봉 20일 평균입니다.</p></div>';
-    overview+='<div class="ob-overview-heading">호가 두께 <small>5천만원 주문 기준</small></div><div class="ob-impact-pair">';
+    var comparisonTable=overview;
+    overview='<div class="ob-overview-heading">호가 두께 <small>첫 호가의 5천만원 흡수 비중</small></div><div class="ob-impact-pair">';
     [{rows:asks,buy:true},{rows:bids,buy:false}].forEach(side=>{
       var result=sweepOrderAmount(side.rows,side.buy);
       var label='미확인', note='유효 호가 수신 대기';
@@ -1151,7 +1151,8 @@
         label=result.moved===0 ? '첫 호가에서 흡수' : !result.full ? '표시 10호가도 부족' : result.moved+'단계까지 소진';
         note=result.moved===0 ? '이 주문금액에 두꺼운 쪽' : !result.full ? '이 주문금액에 얇은 쪽' : '호가를 넘겨 체결 · 아래 상대 비교';
       }
-      overview+='<div><span>'+(side.buy?'상단 매도호가':'하단 매수호가')+'</span><strong>'+label+'</strong><small>'+note+'</small></div>';
+      var capacity=result ? Math.min(1,result.first/THIN_ORDER_KRW) : null;
+      overview+='<div><span>'+(side.buy?'상단 매도호가':'하단 매수호가')+'</span><div class="ob-thickness-track" role="img" aria-label="'+(capacity==null?'미확인':'첫 호가가 주문금액의 '+fmt(capacity*100)+'% 흡수')+'"><i style="width:'+(capacity==null?0:capacity*100)+'%"></i></div><strong>'+label+'</strong><small>'+note+'</small></div>';
     });
     var up=sweepOrderAmount(asks,true), down=sweepOrderAmount(bids,false);
     var thickness='양쪽 두께 비교 미확인';
@@ -1160,17 +1161,17 @@
       thickness=up.full && down.full ? (u===d ? '같은 금액에서 양쪽 가격 충격이 같습니다.' : (u>d?'상단 매도호가가':'하단 매수호가가')+' 상대적으로 얇습니다. 같은 금액에서 평균 가격 충격이 더 큽니다.')
         : '표시 범위를 넘긴 쪽은 전체 체결가를 알 수 없어 양쪽 두께의 확정 비교를 보류합니다.';
     }
-    overview+='</div><p>'+thickness+'</p><div>';
-    overview+='</div><p class="ob-flow-status">'+(recent ? '최근 60초 수신 '+fmt(recent.qty)+'주 · '+fmt(recent.count)+'건' : '최근 60초 개별 체결 미확인')+'</p>';
+    overview+='</div><p>'+thickness+'</p>';
+    overview+='<p class="ob-flow-status">'+(asks.length<10 || bids.length<10 ? '부분 관측 · 수신 '+asks.length+' / '+bids.length+'단계<br>' : '')+(recent ? '최근 60초 수신 '+fmt(recent.qty)+'주 · '+fmt(recent.count)+'건' : '체결 미수신 · 흐름 확인 대기')+'</p>';
     var preview=box.querySelector('.ob-analysis-preview');
     if (!preview) {
-      box.innerHTML='<div class="ob-analysis-preview"></div><details class="ob-analysis-details"><summary>상세 계산과 관측 근거</summary><div class="ob-analysis-sections"></div></details>';
+      box.innerHTML='<div class="ob-analysis-preview"></div><details class="ob-analysis-details"><summary>분석 근거</summary><div class="ob-analysis-sections"></div><div id="obAbnormalBadges" class="ob-abnormal-badges"></div></details>';
       preview=box.querySelector('.ob-analysis-preview');
     }
     if (preview && preview._obMarkup!==overview) { preview.innerHTML=overview; preview._obMarkup=overview; }
     var detail=box.querySelector('.ob-analysis-sections');
     if (!detail) return;
-    var markup=sections.map(section=>'<section><h5>'+section[0]+'</h5><div>'+section[1]+'</div></section>').join('');
+    var markup=comparisonTable+sections.map(section=>'<section><h5>'+section[0]+'</h5><div>'+section[1]+'</div></section>').join('');
     if (detail._obMarkup!==markup) { detail.innerHTML=markup; detail._obMarkup=markup; }
   }
 
