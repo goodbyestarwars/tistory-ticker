@@ -12,7 +12,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2026-12-04-wave-angle-tag';
+  var VERSION = '2026-12-04-wave-time';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var CANDLE_UP = '#d24f45';       // 상승 빨강
   var CANDLE_DOWN = '#1261c4';     // 하락 파랑
@@ -699,9 +699,9 @@
       var n = w.end - w.start, atr = band.atrs[w.start] || band.atrs[w.end] || 1;
       var ang = Math.atan((w.endPrice - w.startPrice) / atr / n) * 180 / Math.PI;
       var leg = { kind: w.kind, confirmed: !!w.confirmed, start: w.start, end: w.end, startTime: list[w.start].date, endTime: list[w.end].date,
-        startPrice: w.startPrice, endPrice: w.endPrice, bars: n, pct: (w.endPrice / w.startPrice - 1) * 100, ang: ang, ratio: null, prevAng: null };
+        startPrice: w.startPrice, endPrice: w.endPrice, bars: n, pct: (w.endPrice / w.startPrice - 1) * 100, ang: ang, ratio: null, prevAng: null, prevBars: null };
       if (prev && prev.kind !== leg.kind) {
-        leg.prevAng = prev.ang;
+        leg.prevAng = prev.ang; leg.prevBars = prev.bars;
         if (Math.abs(prev.ang) >= 2) leg.ratio = Math.abs(ang) / Math.abs(prev.ang);
       }
       prev = leg;
@@ -744,6 +744,13 @@
       ? (r >= 3 ? '힘 매우 셈' : r >= 1.25 ? '힘 셈' : r > 0.8 ? '대칭' : '반등 약함')
       : (r >= 3 ? '매도 매우 셈' : r >= 1.25 ? '매도 셈' : r > 0.8 ? '대칭' : '조정 완만');
     return prevTxt + '의 ' + rt + ' · ' + grade;
+  }
+  // 기간대칭: 이번 파동 봉 수를 직전 반대 파동 봉 수와 비교한다(오른 기간만큼 조정 기간을 채우는지). 진행 중이면 몇 % 채웠는지.
+  function waveTimeText(leg) {
+    if (!leg.prevBars) return leg.bars + '봉';
+    var r = leg.bars / leg.prevBars;
+    if (!leg.confirmed) return leg.bars + '봉 · 직전 ' + leg.prevBars + '봉의 ' + Math.round(r * 100) + '% 채움';
+    return leg.bars + '봉 · 직전 ' + leg.prevBars + '봉의 ' + r.toFixed(1) + '배' + (r > 0.8 && r < 1.25 ? '(기간 대칭)' : '');
   }
   function waveLegText(leg) {
     return (leg.kind === 'up' ? '상승 ' : '하락 ') + (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + leg.bars + '봉 '
@@ -863,10 +870,13 @@
                     });
                     if (vis.length < 3) return;
                     var m = vis[Math.floor(vis.length / 2)], up = leg.kind === 'up', rgb = up ? UPC : DNC;
-                    var txt = (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '°';
+                    var txt = (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + waveTimeText(leg);
                     ctx.font = '700 ' + (10 * r) + 'px sans-serif';
                     var w = ctx.measureText(txt).width + 10 * r, hh = 16 * r;
                     var cx = Math.min(Math.max(m.x, w / 2 + 2 * r), W - w / 2 - 2 * r), cy = Math.min(m.y + hh / 2 + 6 * r, H - hh / 2 - 2 * r);
+                    function hits() { return placed.some(function (q) { return Math.abs(q.x - cx) < (q.w + w) / 2 + 3 * r && Math.abs(q.y - cy) < hh + 3 * r; }); }
+                    for (var t = 0; t < 2 && hits(); t++) cy += hh + 4 * r;
+                    if (hits() || cy > H - hh / 2) { ctx.font = '700 ' + (11 * r) + 'px sans-serif'; return; }   // 겹치면 생략(시작점 라벨에 같은 각도가 있다)
                     placed.push({ x: cx, y: cy, w: w });
                     pill(ctx, cx - w / 2, cy - hh / 2, w, hh, hh / 2);
                     ctx.fillStyle = dark ? 'rgba(10,12,16,0.85)' : 'rgba(255,255,255,0.9)'; ctx.fill();
