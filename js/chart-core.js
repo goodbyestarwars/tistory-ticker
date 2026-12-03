@@ -12,7 +12,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2026-12-03-wave-legs';
+  var VERSION = '2026-12-04-wave-ratio';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var CANDLE_UP = '#d24f45';       // 상승 빨강
   var CANDLE_DOWN = '#1261c4';     // 하락 파랑
@@ -675,7 +675,7 @@
   // 2026-12-03 사용자 지적(NAVER 꼭지 부근에 '상승 파동' 라벨): 중심선 되돌림 전환은 늦어서 이미 끝난 상승을 꼭지에서 알렸다.
   // 파동 구분(색·라벨)은 기존 자동 파동 엔진(js/auto-wave.js)의 중파동 고점·저점(3xATR 되돌림 확정, 봉 수 기준 아님)을 그대로 쓴다.
   // 라벨은 실제 저점·고점에 붙고, 확정은 되돌림이 확인된 뒤라 마지막 파동은 '진행 중'으로 따로 보인다.
-  // 각도는 파동마다 따로 잰다: atan((끝-시작)/시작 ATR/봉 수). 상승·하락 각도를 비교해 비대칭(하락이 상승보다 몇 배 가파른지)을 붙인다.
+  // 각도는 파동마다 따로 잰다: atan((끝-시작)/시작 ATR/봉 수). 직전 반대 파동 각도 대비 배수(1:1 대칭에서 얼마나 벗어났는지)와 강도를 붙인다.
   function applyWaveLegs(band) {
     var list = band.list, legs;
     try { legs = global.AutoWave.analyze(list).levels.medium || []; } catch (e) { legs = []; }
@@ -699,8 +699,11 @@
       var n = w.end - w.start, atr = band.atrs[w.start] || band.atrs[w.end] || 1;
       var ang = Math.atan((w.endPrice - w.startPrice) / atr / n) * 180 / Math.PI;
       var leg = { kind: w.kind, confirmed: !!w.confirmed, start: w.start, end: w.end, startTime: list[w.start].date, endTime: list[w.end].date,
-        startPrice: w.startPrice, endPrice: w.endPrice, bars: n, pct: (w.endPrice / w.startPrice - 1) * 100, ang: ang, ratio: null };
-      if (prev && prev.kind !== leg.kind && Math.abs(prev.ang) > 0.5) leg.ratio = Math.abs(ang) / Math.abs(prev.ang);
+        startPrice: w.startPrice, endPrice: w.endPrice, bars: n, pct: (w.endPrice / w.startPrice - 1) * 100, ang: ang, ratio: null, prevAng: null };
+      if (prev && prev.kind !== leg.kind) {
+        leg.prevAng = prev.ang;
+        if (Math.abs(prev.ang) >= 2) leg.ratio = Math.abs(ang) / Math.abs(prev.ang);
+      }
       prev = leg;
       return leg;
     });
@@ -728,13 +731,19 @@
     if (cur && band.last) band.last.leg = cur;
     return band;
   }
+  // 직전 반대 파동 각도 대비 몇 배인지(사용자 기준: 5° 내린 건 5° 올라야 대칭, -10° 뒤 +50°면 5배로 힘이 매우 셈).
+  // 각도는 둘 다 화면에 보이는 값이라 배수를 눈으로 검산할 수 있다. 직전 파동이 거의 평평하면(2° 미만) 배수가 의미 없어 각도만 적는다.
   function waveAsymText(leg) {
-    if (!leg.ratio) return '';
-    var r = leg.ratio;
-    var other = leg.kind === 'up' ? '하락' : '상승';
-    if (r >= 1.25) return ' · ' + other + '보다 ' + r.toFixed(1) + '배 가파름';
-    if (r <= 0.8) return ' · ' + other + '보다 ' + (1 / r).toFixed(1) + '배 완만';
-    return ' · ' + other + '과 비슷';
+    var p = leg.prevAng;
+    if (p == null) return '';
+    var other = leg.kind === 'up' ? '하락 ' : '상승 ';
+    var prevTxt = ' · 직전 ' + other + (p > 0 ? '+' : '') + Math.round(p) + '°';
+    if (!leg.ratio) return prevTxt + '(횡보)';
+    var r = leg.ratio, rt = r >= 10 ? '10배 이상' : r.toFixed(1) + '배';
+    var grade = leg.kind === 'up'
+      ? (r >= 3 ? '힘 매우 셈' : r >= 1.25 ? '힘 셈' : r > 0.8 ? '대칭' : '반등 약함')
+      : (r >= 3 ? '매도 매우 셈' : r >= 1.25 ? '매도 셈' : r > 0.8 ? '대칭' : '조정 완만');
+    return prevTxt + '의 ' + rt + ' · ' + grade;
   }
   function waveLegText(leg) {
     return (leg.kind === 'up' ? '상승 ' : '하락 ') + (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + leg.bars + '봉 '
