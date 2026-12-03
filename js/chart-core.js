@@ -914,7 +914,7 @@
   }
   function waveBandLegend(band) {
     var l = band && band.last;
-    if (!l) return '각도 밴드: 봉 부족';
+    if (!l) return '각도·기간 대칭: 봉 부족';
     var lastStrong = band.strong[band.strong.length - 1];
     var head = l.leg ? waveLegText(l.leg)
       : (l.dir > 0 ? '상승 파동' : '하락 파동') + ' ' + l.bars + '봉째 · 각도 ' + (l.ang > 0 ? '+' : '') + Math.round(l.ang) + '°';
