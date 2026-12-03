@@ -681,6 +681,17 @@
     try { legs = global.AutoWave.analyze(list).levels.medium || []; } catch (e) { legs = []; }
     legs = legs.filter(function (w) { return !w.isBox && (w.kind === 'up' || w.kind === 'down') && w.end > w.start; })
       .sort(function (a, b) { return a.start - b.start; });
+    // 하루 이틀짜리 튐(예: 비에이치아이 2026-06-12 장중 +42% 뒤 바로 반납)은 파동이 아니라 같은 방향 흐름 속 꼬리로 본다.
+    // 앞뒤가 같은 방향이고 튄 극점이 앞 파동 시작점을 넘지 않으면 앞뒤를 한 파동으로 합친다.
+    for (var k = 1; k < legs.length - 1; k++) {
+      var a = legs[k - 1], sp = legs[k], b = legs[k + 1];
+      if (sp.end - sp.start > 2 || a.kind !== b.kind || !a.confirmed || !sp.confirmed) continue;
+      var inside = a.kind === 'down' ? sp.endPrice <= a.startPrice && b.endPrice <= sp.startPrice
+        : sp.endPrice >= a.startPrice && b.endPrice >= sp.startPrice;
+      if (!inside) continue;
+      legs.splice(k - 1, 3, Object.assign({}, a, { end: b.end, endPrice: b.endPrice, confirmed: b.confirmed }));
+      k = Math.max(0, k - 2);
+    }
     var prev = null, lastIdx = list.length - 1;
     band.legs = legs.map(function (w) {
       // 진행 중 파동은 마지막 봉까지 이어 그린다(끝값 = 마지막 종가, 새 봉마다 바뀔 수 있다).
@@ -693,12 +704,19 @@
       prev = leg;
       return leg;
     });
-    // 리본 중심선도 파동을 따른다: 고점·저점을 잇는 부드러운 곡선(코사인 보간). 늦게 꺾이는 이동평균 대신 실제 꼭지·바닥에 닿는다.
+    // 리본 중심선도 파동을 따른다: 파동 안의 평균가(앞뒤 3봉)를 쓰되 고점·저점 가까이에서는 극점 가격으로 당겨 실제 꼭지·바닥에 닿게 한다.
+    // 늦게 꺾이는 이동평균 대신 가격 경로를 따라가며, 진행 중 파동의 오른쪽 끝은 있는 봉만 쓴다.
     var dirAt = {}, mult = band.mult || WAVE_BAND.mult;
+    function typical(i) { var b = list[i]; return (Number(b.high) + Number(b.low) + Number(b.close)) / 3; }
     band.legs.forEach(function (l) {
       for (var i = l.start; i <= l.end; i++) {
-        var t = l.bars ? (i - l.start) / l.bars : 0;
-        dirAt[i] = { dir: l.kind === 'up' ? 1 : -1, open: !l.confirmed, mid: l.startPrice + (l.endPrice - l.startPrice) * (1 - Math.cos(Math.PI * t)) / 2 };
+        var lo = Math.max(l.start, i - 3), hi = Math.min(l.end, i + 3), sum = 0;
+        for (var j = lo; j <= hi; j++) sum += typical(j);
+        var sm = sum / (hi - lo + 1);
+        var ds = i - l.start, de = l.end - i, near = ds <= de ? l.startPrice : l.endPrice;
+        if (!l.confirmed && de < ds) near = sm;   // 진행 중 끝점은 고정된 극점이 아니다
+        var w = Math.exp(-Math.min(ds, de) / 1.5);
+        dirAt[i] = { dir: l.kind === 'up' ? 1 : -1, open: !l.confirmed, mid: w * near + (1 - w) * sm };
       }
     });
     band.pts.forEach(function (p) {
