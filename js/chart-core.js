@@ -12,7 +12,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2026-12-03-wave-band';
+  var VERSION = '2026-12-03-wave-legs';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var CANDLE_UP = '#d24f45';       // 상승 빨강
   var CANDLE_DOWN = '#1261c4';     // 하락 파랑
@@ -622,12 +622,13 @@
     var half = waveWma(close, Math.max(2, Math.round(o.len / 2))), full = waveWma(close, o.len);
     var raw = half.map(function (v, i) { return v == null || full[i] == null ? null : 2 * v - full[i]; });
     var hma = waveWma(raw, Math.max(2, Math.round(Math.sqrt(o.len))));
-    var alpha = 2 / 4, prevEma = null, atr = null;
+    var alpha = 2 / 4, prevEma = null, atr = null, atrs = [];
     var dir = 0, ext = null;
     list.forEach(function (b, i) {
       var h = Number(b.high), l = Number(b.low), pc = i ? Number(list[i - 1].close) : Number(b.close);
       var tr = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
       atr = atr == null ? tr : (atr * 13 + tr) / 14;
+      atrs[i] = atr;
       if (hma[i] == null) return;
       prevEma = prevEma == null ? hma[i] : prevEma + alpha * (hma[i] - prevEma);
       var m = prevEma;
@@ -664,10 +665,83 @@
       var lastFlip = out.flips[out.flips.length - 1];
       out.last = { dir: last.dir, ang: last.ang, mid: last.mid, upper: last.upper, lower: last.lower, bars: list.length - 1 - (lastFlip ? lastFlip.i : last.i) };
     }
+    out.list = list;
+    out.mult = o.mult;
+    out.atrs = atrs;
+    if (global.AutoWave && typeof global.AutoWave.analyze === 'function') applyWaveLegs(out);
     return out;
   }
+
+  // 2026-12-03 사용자 지적(NAVER 꼭지 부근에 '상승 파동' 라벨): 중심선 되돌림 전환은 늦어서 이미 끝난 상승을 꼭지에서 알렸다.
+  // 파동 구분(색·라벨)은 기존 자동 파동 엔진(js/auto-wave.js)의 중파동 고점·저점(3xATR 되돌림 확정, 봉 수 기준 아님)을 그대로 쓴다.
+  // 라벨은 실제 저점·고점에 붙고, 확정은 되돌림이 확인된 뒤라 마지막 파동은 '진행 중'으로 따로 보인다.
+  // 각도는 파동마다 따로 잰다: atan((끝-시작)/시작 ATR/봉 수). 상승·하락 각도를 비교해 비대칭(하락이 상승보다 몇 배 가파른지)을 붙인다.
+  function applyWaveLegs(band) {
+    var list = band.list, legs;
+    try { legs = global.AutoWave.analyze(list).levels.medium || []; } catch (e) { legs = []; }
+    legs = legs.filter(function (w) { return !w.isBox && (w.kind === 'up' || w.kind === 'down') && w.end > w.start; })
+      .sort(function (a, b) { return a.start - b.start; });
+    // 하루 이틀짜리 튐(예: 비에이치아이 2026-06-12 장중 +42% 뒤 바로 반납)은 파동이 아니라 같은 방향 흐름 속 꼬리로 본다.
+    // 앞뒤가 같은 방향이고 튄 극점이 앞 파동 시작점을 넘지 않으면 앞뒤를 한 파동으로 합친다.
+    for (var k = 1; k < legs.length - 1; k++) {
+      var a = legs[k - 1], sp = legs[k], b = legs[k + 1];
+      if (sp.end - sp.start > 2 || a.kind !== b.kind || !a.confirmed || !sp.confirmed) continue;
+      var inside = a.kind === 'down' ? sp.endPrice <= a.startPrice && b.endPrice <= sp.startPrice
+        : sp.endPrice >= a.startPrice && b.endPrice >= sp.startPrice;
+      if (!inside) continue;
+      legs.splice(k - 1, 3, Object.assign({}, a, { end: b.end, endPrice: b.endPrice, confirmed: b.confirmed }));
+      k = Math.max(0, k - 2);
+    }
+    var prev = null, lastIdx = list.length - 1;
+    band.legs = legs.map(function (w) {
+      // 진행 중 파동은 마지막 봉까지 이어 그린다(끝값 = 마지막 종가, 새 봉마다 바뀔 수 있다).
+      if (!w.confirmed && w.end < lastIdx) w = Object.assign({}, w, { end: lastIdx, endPrice: Number(list[lastIdx].close) });
+      var n = w.end - w.start, atr = band.atrs[w.start] || band.atrs[w.end] || 1;
+      var ang = Math.atan((w.endPrice - w.startPrice) / atr / n) * 180 / Math.PI;
+      var leg = { kind: w.kind, confirmed: !!w.confirmed, start: w.start, end: w.end, startTime: list[w.start].date, endTime: list[w.end].date,
+        startPrice: w.startPrice, endPrice: w.endPrice, bars: n, pct: (w.endPrice / w.startPrice - 1) * 100, ang: ang, ratio: null };
+      if (prev && prev.kind !== leg.kind && Math.abs(prev.ang) > 0.5) leg.ratio = Math.abs(ang) / Math.abs(prev.ang);
+      prev = leg;
+      return leg;
+    });
+    // 리본 중심선도 파동을 따른다: 파동 안의 평균가(앞뒤 3봉)를 쓰되 고점·저점 가까이에서는 극점 가격으로 당겨 실제 꼭지·바닥에 닿게 한다.
+    // 늦게 꺾이는 이동평균 대신 가격 경로를 따라가며, 진행 중 파동의 오른쪽 끝은 있는 봉만 쓴다.
+    var dirAt = {}, mult = band.mult || WAVE_BAND.mult;
+    function typical(i) { var b = list[i]; return (Number(b.high) + Number(b.low) + Number(b.close)) / 3; }
+    band.legs.forEach(function (l) {
+      for (var i = l.start; i <= l.end; i++) {
+        var lo = Math.max(l.start, i - 3), hi = Math.min(l.end, i + 3), sum = 0;
+        for (var j = lo; j <= hi; j++) sum += typical(j);
+        var sm = sum / (hi - lo + 1);
+        var ds = i - l.start, de = l.end - i, near = ds <= de ? l.startPrice : l.endPrice;
+        if (!l.confirmed && de < ds) near = sm;   // 진행 중 끝점은 고정된 극점이 아니다
+        var w = Math.exp(-Math.min(ds, de) / 1.5);
+        dirAt[i] = { dir: l.kind === 'up' ? 1 : -1, open: !l.confirmed, mid: w * near + (1 - w) * sm };
+      }
+    });
+    band.pts.forEach(function (p) {
+      var d = dirAt[p.i];
+      p.legDir = d ? d.dir : null; p.open = d ? d.open : false;
+      if (d) { var w = (band.atrs[p.i] || 0) * mult; p.mid = d.mid; p.upper = d.mid + w; p.lower = d.mid - w; }
+    });
+    var cur = band.legs[band.legs.length - 1];
+    if (cur && band.last) band.last.leg = cur;
+    return band;
+  }
+  function waveAsymText(leg) {
+    if (!leg.ratio) return '';
+    var r = leg.ratio;
+    var other = leg.kind === 'up' ? '하락' : '상승';
+    if (r >= 1.25) return ' · ' + other + '보다 ' + r.toFixed(1) + '배 가파름';
+    if (r <= 0.8) return ' · ' + other + '보다 ' + (1 / r).toFixed(1) + '배 완만';
+    return ' · ' + other + '과 비슷';
+  }
+  function waveLegText(leg) {
+    return (leg.kind === 'up' ? '상승 ' : '하락 ') + (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + leg.bars + '봉 '
+      + (leg.pct > 0 ? '+' : '') + leg.pct.toFixed(0) + '%' + waveAsymText(leg) + (leg.confirmed ? '' : ' · 진행 중');
+  }
   function waveRgba(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
-  function createWaveBandPrimitive(band, dark) {
+  function createWaveBandPrimitive(band, dark, onLegs) {
     var UPC = dark ? '255,72,76' : '210,79,69', DNC = dark ? '64,132,255' : '18,97,196';
     function project(self, scope) {
       var ts = self._chart.timeScale(), s = self._series, h = scope.horizontalPixelRatio, v = scope.verticalPixelRatio;
@@ -675,14 +749,14 @@
         var x = ts.timeToCoordinate(p.time);
         var yu = s.priceToCoordinate(p.upper), ym = s.priceToCoordinate(p.mid), yl = s.priceToCoordinate(p.lower);
         if (x == null || yu == null || ym == null || yl == null) return null;
-        return { x: x * h, yu: yu * v, ym: ym * v, yl: yl * v, dir: p.dir, ang: p.ang };
+        return { x: x * h, yu: yu * v, ym: ym * v, yl: yl * v, dir: p.legDir != null ? p.legDir : p.dir, open: !!p.open, ang: p.ang };
       });
     }
     function runs(pp) {
       var out = [], cur = null;
       pp.forEach(function (p) {
         if (!p) { cur = null; return; }
-        if (!cur || cur.dir !== p.dir) { var seed = cur ? [cur.pts[cur.pts.length - 1], p] : [p]; if (cur) cur.pts.push(p); cur = { dir: p.dir, pts: seed }; out.push(cur); }
+        if (!cur || cur.dir !== p.dir || cur.open !== p.open) { var seed = cur ? [cur.pts[cur.pts.length - 1], p] : [p]; cur = { dir: p.dir, open: p.open, pts: seed }; out.push(cur); }
         else cur.pts.push(p);
       });
       return out;
@@ -694,7 +768,14 @@
     }
     return {
       _chart: null, _series: null,
-      attached: function (params) { this._chart = params.chart; this._series = params.series; },
+      attached: function (params) {
+        this._chart = params.chart; this._series = params.series;
+        // 자동 파동 엔진이 아직 안 받아졌으면 받은 뒤 파동 구분만 채워 다시 그린다(그 전에는 중심선 방향 색으로 보인다).
+        if (!band.legs && band.list && band.list.length) {
+          var req = params.requestUpdate;
+          loadModule('autowave').then(function () { applyWaveLegs(band); if (typeof req === 'function') req(); if (typeof onLegs === 'function') onLegs(band); }).catch(function () { /* 엔진 없이도 밴드는 유지 */ });
+        }
+      },
       detached: function () { this._chart = null; this._series = null; },
       updateAllViews: function () {},
       paneViews: function () {
@@ -715,11 +796,14 @@
                     var steep = Math.min(1, Math.abs(p.reduce(function (t, q) { return t + (q.ang || 0); }, 0) / p.length) / 35);
                     ctx.beginPath(); path(ctx, p, 'yu'); for (var k = p.length - 1; k >= 0; k--) ctx.lineTo(p[k].x, p[k].yl); ctx.closePath();
                     if (dark) { ctx.shadowColor = waveRgba(c, 1); ctx.shadowBlur = 18 * r; }
-                    ctx.fillStyle = waveRgba(c, (dark ? 0.14 : 0.10) + steep * (dark ? 0.18 : 0.12)); ctx.fill(); ctx.shadowBlur = 0;
+                    var fade = sg.open ? 0.55 : 1;   // 진행 중 파동은 옅게·점선
+                    ctx.fillStyle = waveRgba(c, ((dark ? 0.14 : 0.10) + steep * (dark ? 0.18 : 0.12)) * fade); ctx.fill(); ctx.shadowBlur = 0;
+                    if (sg.open) ctx.setLineDash([5 * r, 4 * r]);
                     ['yu', 'yl'].forEach(function (key) {
-                      ctx.beginPath(); path(ctx, p, key); ctx.strokeStyle = waveRgba(c, dark ? 0.85 : 0.7); ctx.lineWidth = 1.4 * r;
+                      ctx.beginPath(); path(ctx, p, key); ctx.strokeStyle = waveRgba(c, (dark ? 0.85 : 0.7) * fade); ctx.lineWidth = 1.4 * r;
                       if (dark) { ctx.shadowColor = waveRgba(c, 1); ctx.shadowBlur = 10 * r; } ctx.stroke(); ctx.shadowBlur = 0;
                     });
+                    ctx.setLineDash([]);
                     ctx.beginPath(); path(ctx, p, 'ym'); ctx.strokeStyle = dark ? 'rgba(255,255,255,0.75)' : waveRgba(c, 0.95);
                     ctx.lineWidth = 1.4 * r; ctx.stroke();
                   });
@@ -740,20 +824,23 @@
                   function label(x, anchorY, upward, txt, rgb, solid) {
                     var w = ctx.measureText(txt).width + 16 * r, hh = 20 * r, len = 14 * r;
                     var cy = upward ? anchorY + len + hh / 2 + 4 * r : anchorY - len - hh / 2 - 4 * r;
-                    for (var n = 0; n < 6 && placed.some(function (q) { return Math.abs(q.x - x) < (q.w + w) / 2 + 4 * r && Math.abs(q.y - cy) < hh + 4 * r; }); n++) cy += (upward ? 1 : -1) * (hh + 6 * r);
-                    placed.push({ x: x, y: cy, w: w });
+                    var W = scope.bitmapSize.width;
+                    if (x < 0 || x > W) return;   // 화면 밖 파동은 라벨을 그리지 않는다(가장자리에 쌓이지 않게)
+                    var lx = Math.min(Math.max(x, w / 2 + 4 * r), W - w / 2 - 4 * r);
+                    for (var n = 0; n < 6 && placed.some(function (q) { return Math.abs(q.x - lx) < (q.w + w) / 2 + 4 * r && Math.abs(q.y - cy) < hh + 4 * r; }); n++) cy += (upward ? 1 : -1) * (hh + 6 * r);
+                    placed.push({ x: lx, y: cy, w: w });
                     ctx.strokeStyle = waveRgba(rgb, 1); ctx.fillStyle = waveRgba(rgb, 1); ctx.lineWidth = 2 * r;
                     ctx.beginPath(); ctx.moveTo(x, cy + (upward ? -hh / 2 : hh / 2)); ctx.lineTo(x, anchorY + (upward ? 6 * r : -6 * r)); ctx.stroke();
                     ctx.beginPath(); ctx.moveTo(x, anchorY); ctx.lineTo(x - 5 * r, anchorY + (upward ? 7 * r : -7 * r)); ctx.lineTo(x + 5 * r, anchorY + (upward ? 7 * r : -7 * r)); ctx.closePath(); ctx.fill();
-                    pill(ctx, x - w / 2, cy - hh / 2, w, hh, hh / 2);
+                    pill(ctx, lx - w / 2, cy - hh / 2, w, hh, hh / 2);
                     ctx.fillStyle = solid ? waveRgba(rgb, 1) : (dark ? 'rgba(10,12,16,0.92)' : '#ffffff'); ctx.fill();
                     ctx.lineWidth = 1.4 * r; ctx.stroke();
-                    ctx.fillStyle = solid ? '#ffffff' : (dark ? '#ffffff' : waveRgba(rgb, 1)); ctx.fillText(txt, x, cy + 0.5 * r);
+                    ctx.fillStyle = solid ? '#ffffff' : (dark ? '#ffffff' : waveRgba(rgb, 1)); ctx.fillText(txt, lx, cy + 0.5 * r);
                   }
-                  band.flips.forEach(function (f) {
-                    var x = ts.timeToCoordinate(f.time), y = s.priceToCoordinate(f.dir > 0 ? f.low : f.high);
+                  (band.legs || []).forEach(function (leg) {
+                    var up = leg.kind === 'up', x = ts.timeToCoordinate(leg.startTime), y = s.priceToCoordinate(leg.startPrice);
                     if (x == null || y == null) return;
-                    label(x * r, y * v + (f.dir > 0 ? 4 * r : -4 * r), f.dir > 0, f.dir > 0 ? '상승 파동' : '하락 파동', f.dir > 0 ? UPC : DNC, false);
+                    label(x * r, y * v + (up ? 4 * r : -4 * r), up, waveLegText(leg), up ? UPC : DNC, false);
                   });
                   band.strong.forEach(function (g) {
                     var x = ts.timeToCoordinate(g.time), y = s.priceToCoordinate(g.low);
@@ -779,7 +866,7 @@
       crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; }
     });
     line.setData(band.pts.map(function (p) { return { time: p.time, value: p.mid }; }));
-    try { if (typeof line.attachPrimitive === 'function') line.attachPrimitive(createWaveBandPrimitive(band, dark)); } catch (e) { /* 계산 결과는 유지 */ }
+    try { if (typeof line.attachPrimitive === 'function') line.attachPrimitive(createWaveBandPrimitive(band, dark, opts && opts.onLegs)); } catch (e) { /* 계산 결과는 유지 */ }
     var out = [line]; out.band = band;
     return out;
   }
@@ -787,8 +874,9 @@
     var l = band && band.last;
     if (!l) return '파동 밴드: 봉 부족';
     var lastStrong = band.strong[band.strong.length - 1];
-    return (l.dir > 0 ? '상승 파동' : '하락 파동') + ' ' + l.bars + '봉째 · 각도 ' + (l.ang > 0 ? '+' : '') + Math.round(l.ang) + '°'
-      + (lastStrong ? ' · 최근 급각도 ' + lastStrong.time + (lastStrong.lowVol ? '(저변동)' : '') : '');
+    var head = l.leg ? waveLegText(l.leg)
+      : (l.dir > 0 ? '상승 파동' : '하락 파동') + ' ' + l.bars + '봉째 · 각도 ' + (l.ang > 0 ? '+' : '') + Math.round(l.ang) + '°';
+    return head + (lastStrong ? ' · 최근 급각도 ' + lastStrong.time + (lastStrong.lowVol ? '(저변동)' : '') : '');
   }
 
   // Lightweight Charts는 본문 세로 팬을 제공하지 않는다. 같은 가격축의 모든
