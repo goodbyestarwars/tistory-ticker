@@ -2230,7 +2230,9 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIn("ICHIMOKU_CLOUD_FILL = 'rgba(90,170,215,0.4)'", source)
         self.assertIn("ICHIMOKU_BORDER_COLOR = 'rgba(0,0,0,0)'", source)
         self.assertIn("color: ICHIMOKU_BORDER_COLOR", source)
-        self.assertIn("ctx.fillStyle = ICHIMOKU_CLOUD_FILL", source)
+        # 2026-12-04: 구름 색은 chart-core 공통 색 선택(studyPalette)을 따르고 기본은 기존 ICHIMOKU_CLOUD_FILL이다.
+        self.assertIn("ctx.fillStyle = cloudFill", source)
+        self.assertIn("cloudPal ? cloudPal.fill : ICHIMOKU_CLOUD_FILL", source)
         self.assertIn(".ss-ichimoku-cloud", style)
         self.assertIn(".ss-price-study-label", style)
         # 2026-11-01 낡은 단언 제거(assertIn): .ss-chart { position: relative; height: 420px; } - 이후 변경으로 코드가 바뀌어 현행과 불일치
@@ -2348,7 +2350,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIn("ICHIMOKU_CLOUD_FILL = 'rgba(90,170,215,0.4)'", source)
         self.assertIn("ICHIMOKU_BORDER_COLOR = 'rgba(0,0,0,0)'", source)
         self.assertIn("color: ICHIMOKU_BORDER_COLOR", source)
-        self.assertIn("createIchimokuCloudPrimitive(bandPts, ICHIMOKU_CLOUD_FILL)", source)
+        self.assertIn("createIchimokuCloudPrimitive(bandPts, cloudPal ? cloudPal.fill : ICHIMOKU_CLOUD_FILL)", source)
         # 2026-11-01 낡은 단언 제거(assertIn): var volumeSeries = chart.addSeries(LWC.HistogramSeries - 이후 변경으로 코드가 바뀌어 현행과 불일치
         # 2026-11-01 낡은 단언 제거(assertIn): priceFormat: { type: 'volume' } - 이후 변경으로 코드가 바뀌어 현행과 불일치
         # 2026-11-01 낡은 단언 제거(assertIn): movingAverageChartPoints(daily, 'volume', 20) - 이후 변경으로 코드가 바뀌어 현행과 불일치
@@ -2620,7 +2622,7 @@ console.log(JSON.stringify([0, -9000, -167262, -363088, -1000000, 123456789].map
         # 2026-11-01 낡은 단언 제거(assertIn): psIchimokuEnabled = activeTab === 'maCloudBreakout' - 이후 변경으로 코드가 바뀌어 현행과 불일치
         self.assertIn("ICHIMOKU_COLORS = { senkouA: '#87ceeb', senkouB: '#87ceeb' }", source)
         self.assertIn("ICHIMOKU_BORDER_COLOR = 'rgba(0,0,0,0)'", source)
-        self.assertIn("createIchimokuCloudPrimitive(bandPts, ICHIMOKU_CLOUD_FILL)", source)
+        self.assertIn("createIchimokuCloudPrimitive(bandPts, cloudPal ? cloudPal.fill : ICHIMOKU_CLOUD_FILL)", source)
 
     def test_box_range_detail_prefers_vm_snapshot_with_market_cap_filter(self):
         source = self.read("js/pattern-scan.js")

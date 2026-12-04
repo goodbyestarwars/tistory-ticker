@@ -111,6 +111,10 @@
       if (picked.some(function (o) { return Math.abs(o.price - level.price) < minGap; })) return;
       picked.push(level);
     });
+    // 2026-12-04 사용자 지적(DB 차트 "지지도 이게 맞나"): 매물대가 넓게 평평하면 거래량 최대 칸이 띠 안 아무 데나 잡혀
+    // 실제로 저점이 받친 자리와 어긋났다. 띠 안에 좌우 5봉 기준 스윙 저점(지지)·고점(저항)이 2개 이상 있으면
+    // 선을 그 가격들의 중앙값으로 옮긴다. 띠(매물대 범위)와 거래량 비중은 그대로 두고 선 위치만 실제 반응 가격에 맞춘다.
+    picked.forEach(function (level) { snapToSwings(level, arr, isSupport(level)); });
     var byDistance = function (a, b) { return Math.abs(a.price - price) - Math.abs(b.price - price); };
     var out = {
       price: price, calculationPrice: lastClose, basis: 'volume',
@@ -121,11 +125,35 @@
     return out;
   }
 
+  var SWING_SNAP_WINDOW = 5;
+  function swingPoints(arr, useLow, k) {
+    var out = [];
+    for (var i = k; i < arr.length - k; i++) {
+      var v = Number(useLow ? arr[i].low : arr[i].high), ok = true;
+      for (var j = i - k; j <= i + k && ok; j++) {
+        if (j === i) continue;
+        var w = Number(useLow ? arr[j].low : arr[j].high);
+        if (useLow ? w < v : w > v) ok = false;
+      }
+      if (ok) out.push({ i: i, price: v });
+    }
+    return out;
+  }
+  function snapToSwings(level, arr, support) {
+    var inside = swingPoints(arr, support, SWING_SNAP_WINDOW).filter(function (p) { return p.price >= level.low && p.price <= level.high; })
+      .map(function (p) { return p.price; }).sort(function (a, b) { return a - b; });
+    if (inside.length < 2) return;
+    var m = inside.length >> 1;
+    level.volumePrice = level.price;
+    level.price = inside.length % 2 ? inside[m] : (inside[m - 1] + inside[m]) / 2;
+    level.swings = inside.length;
+  }
+
   function supportResistanceLevels(bars, referencePrice, options) {
     var empty = { support: [], resistance: [], price: null };
     var cfg = srProfile(options);
     if (!bars || bars.length < cfg.window * 2 + 6) return empty;
-    if (cfg.byStrength) {
+    if (cfg.byStrength && !(options && options.touchOnly)) {
       var tf = options && options.timeframe;
       var byVolume = volumeNodeLevels(bars, referencePrice, cfg, VP_SR_LOOKBACK[tf] || 250);
       // 1년 안에 현재가 아래(위) 매물대가 없으면(신저가·신고가 부근) 그쪽만 2배 기간에서 찾는다.
@@ -139,6 +167,7 @@
           if (!byVolume.resistance.length) byVolume.resistance = longer.resistance.filter(apart(byVolume.support));
         }
       }
+      if (byVolume && (!byVolume.support.length || !byVolume.resistance.length)) fillFromSwings(byVolume, bars, referencePrice, options, cfg);
       if (byVolume) return byVolume;
     }
     var arr = bars.slice(-cfg.maxBars);
@@ -240,6 +269,35 @@
     return out;
   }
 
+  // 2026-12-04 사용자 지적(DB 차트: 지지만 있고 저항이 없음): 신고가 부근처럼 현재가 위(아래)에 2년 매물대가 하나도 없으면
+  // 그쪽은 비어 있었다. 그런 쪽만 기존 고점·저점 터치 방식(추세 설정)의 가격대로 채우고, 그래도 없으면 1년 최고가(최저가)를
+  // 한 줄 넣는다. 매물대 선과는 추세 설정의 최소 간격(일봉 6%) 이상 떨어진 것만 쓰고, 라벨에 '고점 기준'·'1년 최고가'로 구분한다.
+  function fillFromSwings(out, bars, referencePrice, options, cfg) {
+    var noVol = bars.map(function (b) { return Object.assign({}, b, { volume: 0 }); });
+    var touch = supportResistanceLevels(noVol, referencePrice, Object.assign({}, options, { touchOnly: true }));
+    var gap = out.calculationPrice * cfg.gap;
+    var arr = bars.slice(-cfg.maxBars);
+    function apart(list) { return function (l) { return list.every(function (o) { return Math.abs(o.price - l.price) >= gap; }); }; }
+    ['support', 'resistance'].forEach(function (side) {
+      if (out[side].length) return;
+      var other = side === 'support' ? out.resistance : out.support;
+      var list = (touch[side] || []).filter(apart(other)).map(function (l) { l.source = 'swing'; return l; });
+      if (list.length < VP_SR_MAX_PER_SIDE) {
+        var year = bars.slice(-250), ext = side === 'support'
+          ? Math.min.apply(null, year.map(function (b) { return Number(b.low); }).filter(Number.isFinite))
+          : Math.max.apply(null, year.map(function (b) { return Number(b.high); }).filter(Number.isFinite));
+        var beyond = side === 'support' ? ext < out.price * 0.995 : ext > out.price * 1.005;
+        if (Number.isFinite(ext) && beyond) {
+          var half = out.calculationPrice * 0.002;
+          var lvl = { price: ext, low: ext - half, high: ext + half, touches: 1, source: side === 'support' ? 'yearLow' : 'yearHigh' };
+          enrichLevel(lvl, arr);
+          if (apart(other.concat(list))(lvl)) list = list.concat([lvl]);
+        }
+      }
+      out[side] = list.slice(0, VP_SR_MAX_PER_SIDE);
+    });
+  }
+
   // 2026-10-21 강도·전환 표시. 모두 이미 정해진 가격대(low~high)를 과거 봉에 대어 보기만 하며 위치는 바꾸지 않는다.
   //  - 반응: 봉이 가격대에 닿은 뒤 종가가 가격대 밖으로 되돌아간 경우(위로 = 지지 반응, 아래로 = 저항 반응).
   //    그중 거래량이 직전 20봉 평균의 1.5배 이상이면 거래량 동반.
@@ -308,13 +366,15 @@
   //     되돌림 저항. 이 범위에 머문 자리가 없으면 박스를 만들지 않는다.
   //  3) 현재가가 상단 25% 위로 멀리 있으면 지금 자리와 무관하므로 그리지 않는다.
   // 과거 가격으로 그린 관찰 구간일 뿐이며 주문·자동매매와 연결하지 않는다.
-  function buyZone(bars, referencePrice) {
-    if (!bars || bars.length < 40) return null;
+  // diag 를 주면 박스를 못 만든 이유를 diag.reason 에 쉬운 말로 남긴다(2026-12-04 사용자 지적: "매수 관찰 박스가 안 나와" - 이유가 안 보였다).
+  function buyZone(bars, referencePrice, diag) {
+    function none(reason) { if (diag) diag.reason = reason; return null; }
+    if (!bars || bars.length < 40) return none('봉 부족(40봉 미만)');
     var arr = bars.slice(-250).filter(function (b) {
       return [b.open, b.high, b.low, b.close].every(function (v) { return Number.isFinite(Number(v)) && Number(v) > 0; });
     });
     var len = arr.length;
-    if (len < 40) return null;
+    if (len < 40) return none('봉 부족(40봉 미만)');
     var last = Number(arr[len - 1].close);
     var price = Number(referencePrice);
     if (!Number.isFinite(price) || price <= 0) price = last;
@@ -331,7 +391,10 @@
     var anchor = Infinity;
     for (var a = peakIdx; a < len; a++) anchor = Math.min(anchor, Number(arr[a].low));
     var peakHigh = Number(arr[peakIdx].high);
-    if (!(anchor < price) || peakHigh - anchor < Math.max(atr * 4, peakHigh * 0.15)) return null;
+    if (!(anchor < price) || peakHigh - anchor < Math.max(atr * 4, peakHigh * 0.15)) {
+      return none(peakIdx >= len - 5 ? '최근 1년 고점 부근(신고가 구간) · 조정 바닥 없음'
+        : '1년 고점 ' + arr[peakIdx].date + ' 뒤 조정이 ' + ((1 - anchor / peakHigh) * 100).toFixed(0) + '%로 얕음(15%·ATR 4배 미만)');
+    }
     // 방문: 앵커 위아래 허용폭 안에 저가가 닿은 구간(10봉 이상 떨어지면 별도 방문). 고점 이전의 옛 바닥 재시험도 센다.
     var tol = Math.max(atr * 0.8, anchor * 0.025);
     var visits = [], cur = null;
@@ -342,7 +405,7 @@
       cur.minClose = Math.min(cur.minClose, Number(arr[i].close));
       cur.minLow = Math.min(cur.minLow, Number(arr[i].low));
     }
-    if (!visits.length) return null;
+    if (!visits.length) return none('조정 바닥에 다시 닿은 구간 없음');
     // 하단선: 방문들의 가장 낮은 종가(몸통 하단)를 쓰되 앵커 아래로는 내리지 않고, 앵커 위 허용폭 절반을 넘지 않는다.
     var floor = Infinity;
     visits.forEach(function (v) { floor = Math.min(floor, v.minClose); });
@@ -364,10 +427,10 @@
       var prev = k > 0 ? dens[k - 1].d : -1, next = k < dens.length - 1 ? dens[k + 1].d : -1;
       if (dens[k].d >= prev && dens[k].d >= next && dens[k].d >= maxD * 0.6) { peak = dens[k]; break; }
     }
-    if (!peak || peak.d < 3) return null;   // 하단 위에서 머문 자리가 거의 없으면 박스로 보지 않는다
+    if (!peak || peak.d < 3) return none('바닥 위에서 머문 가격대 없음');   // 하단 위에서 머문 자리가 거의 없으면 박스로 보지 않는다
     // 체류 봉우리는 가격대의 중심이므로, 사람이 긋는 위쪽 경계(받침이 깨진 자리)에 맞춰 폭의 절반만큼 올린다.
     var ceiling = peak.price + bw * 0.5;
-    if (price > ceiling * 1.25) return null;
+    if (price > ceiling * 1.25) return none('현재가가 박스 상단보다 ' + ((price / ceiling - 1) * 100).toFixed(0) + '% 위(25% 초과)');
     var stop = anchor;
     var pos = (price - floor) / (ceiling - floor);
     var status = price < stop * 0.99 ? 'below' : (price > ceiling ? 'above' : (pos <= 0.34 ? 'lower' : 'inside'));
@@ -407,6 +470,9 @@
     function detailText(l) {
       var parts = [];
       if (l.share != null) parts.push('매물 ' + l.share.toFixed(0) + '%');
+      if (l.source === 'swing') parts.push('매물대 없음 · 고저점 기준');
+      if (l.source === 'yearHigh') parts.push('1년 최고가');
+      if (l.source === 'yearLow') parts.push('1년 최저가');
       if (l.reactions != null) {
         parts.push('반응 ' + l.reactions + '회');
         var d = shortDate(l.lastReaction);

@@ -126,7 +126,7 @@
     var m = src && src.match(/^(.*\/)js\/foreign-flow\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261204-wave-time';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261204-study-colors';
   var CHART_OPTIONAL = ['drawing', 'sr', 'memo'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다)
   // 매물대 분석 공통 계산(js/volume-profile-analysis.js, 차트검색과 같은 파일). 못 받으면 분석 패널만 빠진다.
   var VP_ANALYSIS_URL = CHART_BASE + 'js/volume-profile-analysis.js?v=20261019-vp1';
@@ -4951,9 +4951,9 @@
       body = '<div class="ff-price-chart-panel"><div class="ff-chart-toggles">'
         + '<label class="ff-ichimoku-toggle" title="3·5·20·60일선"><input type="checkbox" id="ffMaShortToggle"' + (movingAverageShortEnabled ? ' checked' : '') + ' /> 단기 이평선(3·5·20·60)</label>'
         + '<label class="ff-ichimoku-toggle" title="112·224·448일선. 224일선은 굵은 검정"><input type="checkbox" id="ffMaLongToggle"' + (movingAverageLongEnabled ? ' checked' : '') + ' /> 장기 이평선(112·224·448)</label>'
-        + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffIchimokuToggle"' + (ichimokuEnabled ? ' checked' : '') + ' /> 일목균형표(구름) 표시</label>'
-        + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffBollingerToggle"' + (bollingerEnabled ? ' checked' : '') + ' /> 볼린저 밴드</label>'
-        + '<label class="ff-ichimoku-toggle" title="실제 고점·저점(자동 파동의 중파동, 3xATR 되돌림 확인)을 이은 리본입니다. 상승 파동은 빨강, 하락 파동은 파랑이고 각 파동의 시작점에 각도·봉 수·등락률과 직전 반대 파동 각도 대비 배수와 강도를 붙입니다(예: 직전 하락 -10° 뒤 상승 +50°는 5배·힘 매우 셈, 1배 안팎은 대칭). 각도는 봉당 움직임을 ATR로 나눈 값(1 ATR/봉=45°)입니다. 각 파동 리본 아래에는 그 파동 전체의 평균 각도와 기간대칭(직전 반대 파동 봉 수 대비 배수, 진행 중이면 몇 % 채웠는지)을 표시합니다. 마지막 파동은 진행 중(점선)이라 새 봉에 바뀔 수 있습니다. 완만한 하락 뒤 첫 10봉 안에 22° 이상으로 꺾이면 초반 N°(전환 직후 가장 가파른 구간 각도)로 표시하고, 그중 변동폭(ATR/종가) 3% 이하는 저변동으로 표시합니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" id="ffWaveBandToggle"' + (waveBandEnabled ? ' checked' : '') + ' /> 각도·기간 대칭</label>'
+        + '<label class="ff-ichimoku-toggle" data-study-detail="ichimoku"><input type="checkbox" id="ffIchimokuToggle"' + (ichimokuEnabled ? ' checked' : '') + ' /> 일목균형표(구름) 표시</label>'
+        + '<label class="ff-ichimoku-toggle" data-study-detail="bollinger"><input type="checkbox" id="ffBollingerToggle"' + (bollingerEnabled ? ' checked' : '') + ' /> 볼린저 밴드</label>'
+        + '<label class="ff-ichimoku-toggle" data-study-detail="waveband" title="실제 고점·저점(자동 파동의 중파동, 3xATR 되돌림 확인)을 이은 리본입니다. 상승 파동은 빨강, 하락 파동은 파랑이고 시작점에 봉 수·등락률을 붙입니다. 하위 항목 [각도]는 각 파동의 각도(봉당 움직임 ÷ ATR, 1 ATR/봉=45°)와 직전 반대 파동 각도 대비 배수·강도(예: 직전 하락 -10° 뒤 상승 +50°는 5배·힘 매우 셈, 1배 안팎은 대칭), 완만한 하락 뒤 첫 10봉 안 22° 이상 꺾임(초반 N°, 변동폭 3% 이하는 저변동)을 보여 줍니다. [기간대칭]은 직전 반대 파동 봉 수 대비 배수(진행 중이면 몇 % 채웠는지)입니다. 마지막 파동은 진행 중(점선)이라 새 봉에 바뀔 수 있습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" id="ffWaveBandToggle"' + (waveBandEnabled ? ' checked' : '') + ' /> 파동 리본</label>'
         + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffSupportResistanceToggle"' + (supportResistanceEnabled ? ' checked' : '') + ' /> 지지·저항 표시</label>'
         + '<label class="ff-ichimoku-toggle" title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" id="ffVolMultToggle"' + (volumeMultipleEnabled ? ' checked' : '') + ' /> 거래량 배수 표시</label>'
         + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffVolumeProfileToggle"' + (vpEnabled ? ' checked' : '') + ' /> 매물대 표시</label>'
@@ -5153,7 +5153,8 @@
       try {
         var bandPts = pairIchimokuBand(ichi.senkouA, ichi.senkouB);
         if (bandPts.length > 1) {
-          var cloudPrimitive = createIchimokuCloudPrimitive(bandPts, ICHIMOKU_CLOUD_FILL);
+          var cloudPal = global.NineChartCore.studyPalette ? global.NineChartCore.studyPalette('ichimoku') : null;
+          var cloudPrimitive = createIchimokuCloudPrimitive(bandPts, cloudPal ? cloudPal.fill : ICHIMOKU_CLOUD_FILL);
           seriesByKey.senkouA.attachPrimitive(cloudPrimitive);
           ichimokuCloudPrimitive = { series: seriesByKey.senkouA, primitive: cloudPrimitive };
         }
@@ -5173,6 +5174,20 @@
   }
 
   function wireIchimokuToggle(box, chartData) {
+    // 보조지표 팝오버 상세: 일목·볼린저 색, 파동 리본 하위 표시(각도·기간대칭). 바꾸면 켜져 있는 것만 다시 그린다.
+    function daily() { return chartData && chartData.daily; }
+    function detail(make) {
+      return function (host) {
+        var core = global.NineChartCore;
+        if (!core || !core.studyPaletteDetail) { host.innerHTML = '<p class="nine-studies-note">차트를 불러온 뒤 설정할 수 있습니다.</p>'; return; }
+        make(core)(host);
+      };
+    }
+    if (global.NineUI.chartOptions) global.NineUI.chartOptions(box, { details: {
+      ichimoku: detail(function (core) { return core.studyPaletteDetail('ichimoku', function () { if (ichimokuEnabled) { removeIchimokuOverlay(); addIchimokuOverlay(daily()); } }); }),
+      bollinger: detail(function (core) { return core.studyPaletteDetail('bollinger', function () { if (bollingerEnabled) { removeBollingerOverlay(); addBollingerOverlay(daily()); } }); }),
+      waveband: detail(function (core) { return core.waveBandDetail(function () { if (waveBandEnabled) { removeWaveBandOverlay(); addWaveBandOverlay(daily()); } }); })
+    } });
     var bollingerToggle = box.querySelector('#ffBollingerToggle');
     if (bollingerToggle) bollingerToggle.addEventListener('change', function () {
       bollingerEnabled = bollingerToggle.checked;
