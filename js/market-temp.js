@@ -1809,6 +1809,7 @@
           var before = JSON.stringify(page.briefing && page.briefing.briefing);
           var jobs = [];
           if (has('brief')) jobs.push(loadBriefing_(container));
+          if (has('macro')) jobs.push(loadUsSectors_(container));
           if (has('live') || has('macro')) jobs.push(page.indicators.refresh({ live: has('live'), macro: has('macro') }));
           if (has('sector')) jobs.push(loadSectorFlow_(container));
           if (has('check')) jobs.push(loadIntradayFlow_(now));
@@ -2681,7 +2682,9 @@
       { symbol: 'WTI', label: 'WTI', usd: 2 }, { symbol: 'BRENT', label: '브렌트유', usd: 2 }] },
     { kind: 'gold', name: '금', items: [{ symbol: 'GOLD', label: '금 선물', usd: 1 }] },
     { kind: 'btc', name: '비트코인', items: [{ symbol: 'BTC', label: 'BTC', krw: true }] },
-    { kind: 'eth', name: '이더리움', items: [{ symbol: 'ETH', label: 'ETH', krw: true }] }
+    { kind: 'eth', name: '이더리움', items: [{ symbol: 'ETH', label: 'ETH', krw: true }] },
+    // 2026-12-05 사용자 요청: 테더 추가. 업비트 KRW-USDT(서버 기존 수집)와 원/달러 환율 차이(테더 프리미엄)를 함께 보인다.
+    { kind: 'usdt', name: '테더', items: [{ symbol: 'USDT', label: 'USDT', won: 1 }] }
   ];
   // AI 시장 코멘트(2026-10-23): 카드 옆 한 줄 해설은 더 이상 미리 쓴 문장 풀에서 고르지 않는다.
   // 서버(scripts/cloud-vm/ai_comments.py)가 실제 데이터를 정량 분석해 Groq로 생성하고, 숫자·방향·원인 단정·반복을 검증한 확정 코멘트를
@@ -2735,6 +2738,7 @@
     // 수급·심리·금리: Lucide(ISC) bar-chart-2·activity·percent 계열
     prog: '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>',
     putcall: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    usdt: '<circle cx="12" cy="12" r="10"/><path d="M8 7.5h8"/><path d="M12 7.5v10"/><ellipse cx="12" cy="11.5" rx="5.5" ry="1.6"/>',
     rate: '<line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>'
   };
   // 24x24 Lucide 계열 선 아이콘(선 1.75). 방향색은 바탕 원에만 쓰고 그림은 겹침 없이 단순하게 둔다.
@@ -2894,30 +2898,52 @@
       series: ((by.US10Y && by.US10Y.chart) || (by.US30Y && by.US30Y.chart) || []).slice(-40).map(function (r) { return { date: indicatorDate_(r.date), score: Number(r.close) }; }).filter(function (r) { return r.date && isFinite(r.score); }),
       time: '일봉 종가 ' + d.slice(4, 6) + '.' + d.slice(6, 8) + ' 기준(FRED, 하루 1회 확정)' };
   }
+  // 2026-12-05 사용자 요청("프로그램 매매 말고, 실제 수급을 한눈에"): 수급·심리·금리 첫 카드를 외국인·기관·개인 실제 순매수로 바꾼다.
+  // 값은 /domestic-market-indicators investor(시장별 일별 순매수, 억원) 그대로. 두 시장 모두 같은 날 값이 있을 때만 합산하고,
+  // 한 시장만 있으면 그 시장만 표시한다(없는 시장을 0으로 채우지 않는다). 직전 5거래일 합과 방향이 바뀌고 1,000억 이상이면 '전환'.
+  // 프로그램매매 카드 함수(programTradingCard_)와 서버 수집은 그대로 둔다(화면에서만 뺐다).
+  function investorFlowCard_(domestic) {
+    var inv = domestic && domestic.investor;
+    if (!inv) return null;
+    var names = [['KOSPI', '코스피'], ['KOSDAQ', '코스닥']], actors = [['foreign', '외국인'], ['institution', '기관'], ['individual', '개인']];
+    var series = names.map(function (e) {
+      var m = inv[e[0]] || {}, map = {};
+      (Array.isArray(m.rows) ? m.rows : []).forEach(function (r) {
+        var d = indicatorDate_(r.date || r.label, m.asOf);
+        if (d && actors.every(function (a) { return indicatorNumber_(r[a[0]]) != null; })) map[d] = r;
+      });
+      return { name: e[1], map: map, dates: Object.keys(map).sort() };
+    }).filter(function (x) { return x.dates.length; });
+    if (!series.length) return null;
+    var dates = series[0].dates.filter(function (d) { return series.every(function (x) { return x.map[d]; }); });
+    if (!dates.length) { series = [series[0]]; dates = series[0].dates; }
+    var last = dates[dates.length - 1], prior = dates.slice(-6, -1);
+    function sum(d, key) { return series.reduce(function (s, x) { return s + Number(x.map[d][key]); }, 0); }
+    var eok = function (v) { return eokText_(v); };
+    var rows = actors.map(function (a, i) {
+      var today = sum(last, a[0]), p5 = prior.length === 5 ? prior.reduce(function (s, d) { return s + sum(d, a[0]); }, 0) : null;
+      var parts = series.length > 1 ? series.map(function (x) { return x.name + ' ' + eok(Number(x.map[last][a[0]])); }) : [series[0].name + '만'];
+      if (p5 != null) parts.push('직전 5일 ' + eok(p5));
+      return { k: a[1], v: eok(today), t: today > 0 ? 'positive' : today < 0 ? 'negative' : '', sub: parts.join(' · '), today: today, p5: p5 };
+    });
+    var f = rows[0], ins = rows[1], both = f.today + ins.today;
+    var turn = f.p5 != null && Math.abs(f.today) >= 1000 && f.p5 * f.today < 0 ? (f.today < 0 ? '외국인 매도 전환' : '외국인 매수 전환') : '';
+    var state = turn || (f.today < 0 && ins.today < 0 ? '외국인·기관 동반 매도' : f.today > 0 && ins.today > 0 ? '외국인·기관 동반 매수'
+      : Math.abs(f.today) >= Math.abs(ins.today) ? (f.today < 0 ? '외국인 매도 우세' : '외국인 매수 우세') : (ins.today < 0 ? '기관 매도 우세' : '기관 매수 우세'));
+    var tone = both < 0 ? 'negative' : both > 0 ? 'positive' : 'neutral';
+    var points = dates.slice(-40).map(function (d) { return { date: d, score: sum(d, 'foreign') * 1e8 }; });
+    return { id: 'investor', icon: 'prog', label: '투자자 수급', tone: tone, state: stateWord_(tone, [state, state, state]),
+      detail: '외국인 일별 순매수(' + series.map(function (x) { return x.name; }).join('+') + ')',
+      rows: rows.map(function (r) { return { k: r.k, v: r.v, t: r.t, sub: r.sub }; }), ai: null,
+      meta: series.map(function (x) { return x.name; }).join('·') + ' · ' + shortDate_(last) + ' 기준 · 억원',
+      panel: { points: points, base: 0, zeroBase: true, format: function (v) { return eok(v / 1e8); } } };
+  }
   function extrasBlock_(domestic, macro, optionFlow, now_, selectedId) {
     var by = {}; (Array.isArray(macro) ? macro : []).forEach(function (r) { if (r && r.symbol) by[r.symbol] = r; });
     if (!domestic && !optionFlow && !Object.keys(by).length) return '';
-    var eok = function (m) { return (m > 0 ? '+' : m < 0 ? '-' : '') + Math.abs(Math.round(m / 100)).toLocaleString('ko-KR') + '억'; };
     var cards = [];
-    var pg = programTradingCard_(domestic && domestic.programTrading, now_);
-    var signTone = function (v) { return v > 0 ? 'positive' : v < 0 ? 'negative' : ''; };
-    var progCard = function (pg) {
-      var c = pg.cum, todayTotal = pg.nonArb + pg.arb, todayRow = { k: pg.live ? '오늘 잠정' : '오늘', v: moneyKr_(todayTotal), t: signTone(todayTotal), sub: '차익 ' + moneyKr_(pg.arb) + ' · 비차익 ' + moneyKr_(pg.nonArb) };
-      var meta = '코스피 · ' + pg.time + ' · 일별' + (pg.live ? ' (오늘 값은 잠정, 누적에서 제외)' : '');
-      var panel = { points: pg.points, base: 0, zeroBase: true, format: function (v) { return moneyKr_(v); } };
-      var detail = '코스피 프로그램매매 일별 순매수(차익+비차익, 외국인·기관 순매매와 다른 수치) · 매수·매도 거래대금은 수집하지 않음';
-      if (!c.complete) {
-        return { id: 'prog', icon: 'prog', detail: detail, label: '프로그램매매', tone: 'neutral', state: '집계 중 (' + c.n + '/20일)', rows: [todayRow],
-          ai: null, meta: meta, panel: panel };
-      }
-      var tone = c.cum20 < 0 && c.sellDays > c.buyDays ? 'negative' : c.cum20 > 0 && c.buyDays > c.sellDays ? 'positive' : 'neutral';
-      var word = tone === 'negative' ? '20일 매도 우세' : tone === 'positive' ? '20일 매수 우세' : '20일 엇갈림';
-      var counts = '순매도 ' + c.sellDays + '일 / 순매수 ' + c.buyDays + '일' + (c.flatDays ? ' / 중립 ' + c.flatDays + '일' : '') + (c.cum5 != null ? ' · 5일 ' + moneyKr_(c.cum5) : '');
-      return { id: 'prog', icon: 'prog', detail: detail, label: '프로그램매매', tone: tone, state: stateWord_(tone, [word, word, word]),
-        rows: [{ k: '20일 누적', v: moneyKr_(c.cum20), t: signTone(c.cum20), sub: counts }, todayRow], ai: 'program', meta: meta, panel: panel };
-    };
-    cards.push(pg ? progCard(pg)
-      : { id: 'prog', icon: 'prog', label: '프로그램매매', tone: 'neutral', state: '미수신', rows: [], ai: null, meta: '값을 받지 못했습니다', panel: null });
+    var ic = investorFlowCard_(domestic);
+    cards.push(ic || { id: 'investor', icon: 'prog', label: '투자자 수급', tone: 'neutral', state: '미수신', rows: [], ai: null, meta: '값을 받지 못했습니다', panel: null });
     var oc = optionCard_(optionFlow);
     cards.push(oc ? { id: 'putcall', icon: 'putcall', detail: '풋·콜 거래량 비중', label: '옵션 풋/콜', tone: oc.tone, state: stateWord_(oc.tone, ['콜 우세', '풋 우세', '비슷']),
       rows: [{ k: '풋/콜', v: oc.ratio.toFixed(2), sub: '풋 ' + oc.put.toLocaleString('ko-KR') + ' · 콜 ' + oc.call.toLocaleString('ko-KR') }],
@@ -2948,6 +2974,7 @@
     });
     function pad(n) { return String(n).padStart(2, '0'); }
     function fmt(it, price) {
+      if (it.won != null) return price.toLocaleString('ko-KR', { minimumFractionDigits: it.won, maximumFractionDigits: it.won }) + '원';
       if (it.krw) { var eok = Math.floor(price / 1e8), man = Math.round((price - eok * 1e8) / 1e4); if (man >= 10000) { eok++; man = 0; } return (eok ? eok + '억 ' : '') + man.toLocaleString('ko-KR') + '만원'; }
       return '$' + price.toLocaleString('en-US', { minimumFractionDigits: it.usd, maximumFractionDigits: it.usd });
     }
@@ -2963,7 +2990,7 @@
             (closed || isFinite(rate) && isFinite(at) && now - at <= 36 * 3600000))) return null;
       var kst = isFinite(at) ? new Date(at + 9 * 3600000) : null;
       var dateText = closed ? String(r.asof_date).slice(5).replace('-', '.') : '';
-      var src = r.source || (it.symbol === 'BTC' || it.symbol === 'ETH' ? '업비트 공개시세' : ''),
+      var src = r.source || (it.symbol === 'BTC' || it.symbol === 'ETH' || it.symbol === 'USDT' ? '업비트 공개시세' : ''),
           delay = r.source_delay === '미확인' ? '지연 여부 미확인' : r.source_delay || '';
       return { text: fmt(it, price), rate: isFinite(rate) ? rate : null,
         closed: closed, asof: dateText,
@@ -2979,6 +3006,11 @@
       var rateText = function (v) { return v.rate == null ? '' : (v.rate > 0 ? '+' : '') + v.rate.toFixed(2) + '%'; };
       var rowTone = function (v) { return v.rate == null || Math.abs(v.rate) < 0.3 ? '' : v.rate > 0 ? 'positive' : 'negative'; };
       var rows = mean == null ? [] : g.items.map(function (it, k) { return reads[k] ? { k: it.label + (reads[k].closed ? ' (' + reads[k].asof + (by[it.symbol].price_kind === 'daily_close' ? ' 종가)' : ' 기준)') : ''), v: reads[k].text, d: rateText(reads[k]), t: rowTone(reads[k]) } : { k: it.label, v: '미수신', miss: true }; });
+      // 테더 프리미엄 = 업비트 USDT 원화가 / 원/달러 환율 − 1. 국내 코인 시장으로 들어오는 원화 수요(과열·위험회피)를 보는 보조 지표.
+      if (g.kind === 'usdt' && reads[0] && by.USDKRW && by.USDKRW.stale !== true && Number(by.USDKRW.price) > 0) {
+        var prem = (Number(by.USDT.price) / Number(by.USDKRW.price) - 1) * 100;
+        rows[0].sub = '환율 ' + Number(by.USDKRW.price).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '원 대비 ' + (prem > 0 ? '+' : '') + prem.toFixed(2) + '% (테더 프리미엄)';
+      }
       var gi = g.items.findIndex(function (it, k) { return reads[k]; }), pts = gi >= 0 ? seriesPoints_(by[g.items[gi].symbol], 40) : [];
       var item = gi >= 0 ? g.items[gi] : g.items[0];
       return { id: g.kind, icon: g.kind, detail: item.label + ' 일봉 종가', label: g.name, tone: tone, state: mean == null ? '미수신' : have.every(function (v) { return v.closed; }) ? '휴장' : stateWord_(tone, ['상승', '하락', '보합']), rows: rows,
@@ -3421,7 +3453,7 @@
   var BRIEFING_URL_ = 'https://goodbyestar.cloud/morning-briefing';
   // 아래 두 주소는 시장 한눈에·원자재·금리 카드가 쓴다(브리핑과 무관, 같은 응답을 공유한다).
   var FUTURES_URL_ = 'https://goodbyestar.cloud/futures?interval=day&days=120&symbols=SOX,VIX,USDKRW,US10Y,KOSPI200_NIGHT,KOSPI200_DAY,SP500_INDEX,NASDAQ_INDEX,DOW_INDEX&stored_only=true';
-  var EXTRA_FUTURES_URL_ = 'https://goodbyestar.cloud/futures?interval=day&days=120&symbols=WTI,BRENT,GOLD,BTC,ETH,KTB3Y,US2Y,US30Y&stored_only=true';
+  var EXTRA_FUTURES_URL_ = 'https://goodbyestar.cloud/futures?interval=day&days=120&symbols=WTI,BRENT,GOLD,BTC,ETH,USDT,KTB3Y,US2Y,US30Y&stored_only=true';
 
   function stampHm_(stamp) { var m = /\s(\d{2}:\d{2})/.exec(String(stamp || '')); return m ? m[1] : ''; }
   function ymdLabel_(ymd) { var m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(ymd || '')); return m ? (+m[2]) + '/' + (+m[3]) : String(ymd || ''); }
@@ -3528,7 +3560,8 @@
   }
 
   function buildTomorrowCard_() {
-    return '<section class="mt-section mt-card mt-tomorrow-card" data-mt-tomorrow><div class="mt-hint">새벽 미국 장 브리핑을 불러오는 중입니다.</div></section>';
+    return '<section class="mt-section mt-card mt-tomorrow-card" data-mt-tomorrow><div class="mt-hint">새벽 미국 장 브리핑을 불러오는 중입니다.</div></section>'
+      + '<div class="mt-section mt-card mt-us-sectors-card" data-mt-us-sectors></div>';
   }
 
   function briefingHeadingHtml_(r) {
@@ -3549,6 +3582,51 @@
     mount.__mtBriefingKey = key;
   }
 
+  // 2026-12-05 사용자 요청("미국장 지수를 그냥 나열한 것과 같은데, 섹터가 더 추가되었으면"): 새벽 미국 장 브리핑 아래에
+  // SPDR 섹터 ETF 11개의 전일(미국 날짜) 등락을 막대로 보이고, 국내에서 영향 받을 수 있는 업종을 함께 적는다.
+  // 값은 서버 /us-sector-rotation(Yahoo 일봉, 15분 캐시)의 return1d 그대로. 국내 업종 연결은 참고용 대응표이며 상관 검증 수치가 아니다.
+  var US_SECTOR_URL_ = 'https://goodbyestar.cloud/us-sector-rotation';
+  var US_SECTOR_KR_ = { '기술': '반도체·IT', '커뮤니케이션': '인터넷·게임', '임의소비재': '자동차·유통', '금융': '은행·증권', '헬스케어': '제약·바이오',
+    '산업재': '조선·기계·방산', '에너지': '정유·에너지', '필수소비재': '음식료', '소재': '화학·철강', '유틸리티': '전력·가스', '부동산': '리츠·건설' };
+  function usSectorRows_(payload) {
+    var p = payload && payload.data ? payload.data : payload;
+    if (!p || !p.available) return null;
+    var rows = [];
+    Object.keys(p).forEach(function (k) {
+      if (Array.isArray(p[k])) p[k].forEach(function (r) { var v = indicatorNumber_(r && r.return1d); if (r && r.sector && v != null) rows.push({ name: r.sector, ticker: r.ticker, v: v, r5: indicatorNumber_(r.return5d) }); });
+    });
+    if (!rows.length) return null;
+    rows.sort(function (a, b) { return b.v - a.v; });
+    return { date: p.date, final: p.final, rows: rows };
+  }
+  function renderUsSectors_(payload) {
+    var d = usSectorRows_(payload);
+    if (!d) return '';
+    var max = Math.max.apply(null, d.rows.map(function (r) { return Math.abs(r.v); }).concat([0.5]));
+    var up = d.rows.filter(function (r) { return r.v >= 0.5; }), down = d.rows.filter(function (r) { return r.v <= -0.5; }).reverse();
+    var pick = function (list) { return list.slice(0, 2).map(function (r) { return (US_SECTOR_KR_[r.name] || r.name) + '(' + r.name + ' ' + (r.v > 0 ? '+' : '') + r.v.toFixed(1) + '%)'; }).join(', '); };
+    var say = up.length || down.length
+      ? [up.length ? '강세 출발 후보: ' + pick(up) : '', down.length ? '약세 주의: ' + pick(down) : ''].filter(Boolean).join(' · ')
+      : '미국 섹터가 모두 ±0.5% 안에서 움직여 국내 업종에 줄 방향성은 약합니다.';
+    var bars = d.rows.map(function (r) {
+      var w = (Math.abs(r.v) / max * 50).toFixed(1), tone = r.v > 0 ? 'up' : r.v < 0 ? 'down' : 'flat';
+      return '<li class="mt-us-sec is-' + tone + '"><span class="mt-us-sec-name">' + escapeHtml(r.name) + ' <small>' + escapeHtml(r.ticker || '') + '</small></span>'
+        + '<span class="mt-us-sec-track"><i style="' + (r.v >= 0 ? 'left:50%' : 'right:50%') + ';width:' + w + '%"></i></span>'
+        + '<b>' + (r.v > 0 ? '+' : r.v < 0 ? '−' : '') + Math.abs(r.v).toFixed(2) + '%</b>'
+        + '<em>' + escapeHtml(US_SECTOR_KR_[r.name] || '') + '</em></li>';
+    }).join('');
+    return '<section class="mt-us-sectors" aria-label="미국 섹터 등락"><div class="mt-us-sec-head"><h4>미국 섹터 <small>' + escapeHtml(d.date || '') + (d.final === false ? ' 장중' : ' 종가') + ' · SPDR 섹터 ETF</small></h4></div>'
+      + '<p class="mt-us-sec-say">' + escapeHtml(say) + '</p><ul class="mt-us-sec-list">' + bars + '</ul>'
+      + '<p class="mt-us-sec-note">오른쪽 칸은 영향을 받을 수 있는 국내 업종(참고용 대응, 상관 검증 수치 아님)입니다.</p></section>';
+  }
+  function loadUsSectors_(container) {
+    var mount = container.querySelector('[data-mt-us-sectors]');
+    if (!mount) return Promise.resolve();
+    return sharedMarketJson_('__mtUsSectorFetch', US_SECTOR_URL_, LANE_TTL_.macro).then(function (body) {
+      var html = renderUsSectors_(body);
+      if (mount.__mtHtml !== html) { mount.innerHTML = html; mount.__mtHtml = html; }
+    }).catch(function () { if (!mount.__mtHtml) mount.innerHTML = ''; });
+  }
   // 브리핑 읽기: 서버 DB를 읽기만 하는 가벼운 요청이다. 확정 전에는 1분마다 확인하고(07:00 직후·재시도 구간), 확정 뒤에는 서버가 30초 캐시를 허용한다.
   function loadBriefing_(container) {
     var page = container.__mtLivePage, final = page && page.briefing && page.briefing.briefing && page.briefing.briefing.status === 'final';

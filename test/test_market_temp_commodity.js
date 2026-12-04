@@ -15,7 +15,12 @@ const now=Date.parse('2026-10-23T05:00:00Z');
 const row=(symbol,price,rate,extra={})=>({symbol,price,change_rate:rate,updated_at:'2026-10-23T04:07:00Z',stale:false,...extra});
 assert.equal(f([],now),'');
 let html=f([row('WTI',99.99,0.52),row('BRENT',113.77,-0.75),row('GOLD',4030.9,-0.73),row('BTC',109358000,0.42)],now);
-assert.equal((html.match(/mt-xcard/g)||[]).length,4,'원유·금·비트코인·이더리움 4카드');
+assert.equal((html.match(/mt-xcard/g)||[]).length,5,'원유·금·비트코인·이더리움·테더 5카드');
+{ // 테더: 원화가와 환율 대비 프리미엄(환율이 없으면 프리미엄 줄 없음)
+  const ht=f([row('USDT',1452.5,0.2),row('USDKRW',1430,0.1)],now);
+  assert(ht.includes('1,452.5원')&&ht.includes('+1.57% (테더 프리미엄)')&&ht.includes('data-market-metric="x-usdt"'));
+  assert(!f([row('USDT',1452.5,0.2)],now).includes('테더 프리미엄'));
+}
 assert(html.includes('$99.99')&&html.includes('$113.77')&&html.includes('$4,030.9')&&html.includes('1억 936만원'));
 assert(html.includes('10.23 13:07 수신(53분 전)')&&html.includes('mt-glance-row'),'한눈에 칸과 같은 카드 + 수신 시각·경과');
 assert(html.includes('업비트 공개시세'),'BTC 출처 표기');

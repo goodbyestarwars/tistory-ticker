@@ -39,7 +39,7 @@ const story = t.frontPageStory_({ components: {}, marketBreadth: { total: { up: 
 assert(t.buildBreadthVisual_(story).includes('내린 종목이 훨씬 많아서 체감은 별로네'), '상승·하락 종목 비중 아래 코멘트');
 assert(t.buildSummaryCard({ components: {}, marketBreadth: { total: { up: 400, down: 1100, flat: 50, total: 1550 } } }).includes('mt-ai-summary'), '시장 한눈에 요약 줄');
 const extras = t.extrasBlock_({ programTrading: { available: true, date: '2026-10-22', arbitrage: 1, nonArbitrage: -1, history: Array.from({ length: 30 }, (_, i) => ({ date: new Date(Date.UTC(2026, 9, 21 - 29 + i)).toISOString().slice(0, 10), arbitrage: 0, nonArbitrage: -1000 })) } }, [], null, Date.parse('2026-10-23T09:00:00Z'));
-assert(extras.includes('20일 중 20일 팔았네… 수급이 무거워 보이네'), '프로그램매매 카드에 서버 코멘트');
+assert(!extras.includes('프로그램매매'), '2026-12-05 프로그램매매 카드는 화면에서 제외(투자자 수급으로 교체)');
 t.AI_STATE_.comments = {};
 
 // ---- 읽기: 성공 / 실패(금융 데이터 영향 없음) / 변화 없음 ----

@@ -2,7 +2,7 @@
 require('./helpers/common_runtime');
 // 수급·심리·금리 카드(표시 전용): 값은 응답 그대로, 강도는 응답 이력 분포(백분위)로, 값이 없으면 '미수신'.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
-const src=fs.readFileSync('js/market-temp.js','utf8').replace('global.MarketTemp = MarketTemp;','global.MarketTemp = MarketTemp; global.t={programTradingCard_,optionCard_,rateCard_,extrasBlock_,moneyKr_};');
+const src=fs.readFileSync('js/market-temp.js','utf8').replace('global.MarketTemp = MarketTemp;','global.MarketTemp = MarketTemp; global.t={programTradingCard_,optionCard_,rateCard_,extrasBlock_,moneyKr_,investorFlowCard_};');
 const sb={window:{},document:{readyState:'loading',addEventListener(){}},console,setTimeout,clearTimeout,fetch:async()=>({ok:true,json:async()=>({})})};
 vm.runInNewContext(src,sb);const t=sb.window.t;
 const hist=Array.from({length:100},(_,i)=>({date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),arbitrage:0,nonArbitrage:(i%2?1:-1)*(i+1)*10000}));// 절댓값 10000..1000000
@@ -77,17 +77,22 @@ pc=t.programTradingCard_(ptc({history:zero}),after);assert.equal(pc.cum.flatDays
 // 중복 일자는 한 번만, 20일 미만이면 집계 중
 const few=hist2.slice(-12);
 pc=t.programTradingCard_(ptc({history:few.concat(few.slice(-3))}),after);assert.equal(pc.cum.n,12);assert(!pc.cum.complete);
-let hb=t.extrasBlock_({programTrading:ptc({history:few})},[],null,after);
-assert(hb.includes('집계 중 (12/20일)')&&!hb.includes('20일 누적'),'20일 미만이면 집계 중 표시, 누적 금액 없음');
 // 장중 잠정치(15:40 전 오늘 값)는 누적에서 제외
 const live=Date.parse(last.date+'T03:00:00Z'); // 12:00 KST
 pc=t.programTradingCard_(ptc(),live);assert(pc.live);
 assert.equal(pc.cum.cum20,hist2.slice(0,-1).map(r=>r.arbitrage+r.nonArbitrage).slice(-20).reduce((a,b)=>a+b,0),'장중에는 오늘(잠정)을 뺀 확정 20일');
-// 카드 문구: 누적·일수·오늘·차익/비차익
-hb=t.extrasBlock_({programTrading:ptc()},[],null,after);
-assert(hb.includes('20일 누적')&&hb.includes('순매도 ')&&hb.includes('오늘')&&hb.includes('차익 ')&&hb.includes('비차익 '),'카드에 누적·일수·오늘·차익·비차익');
-assert(hb.includes('집계 중')===false);
-const html=t.extrasBlock_({programTrading:pt(-950000)},[],{CALL:{volume:1,updated_at:'2026-10-23T06:13:00Z'},PUT:{volume:2,updated_at:'2026-10-23T06:13:00Z'}},now);
-assert(html.includes('수급·심리·금리')&&html.includes('data-market-metric="x-prog"')&&html.includes('data-market-metric="x-rate"')&&html.includes('미수신'),'금리 카드는 응답 없으면 미수신');
-const sel=t.extrasBlock_({programTrading:pt(-950000)},[],null,now,'x-prog');assert(sel.includes('mt-xcard is-selected')&&sel.includes('data-market-metric="x-prog"'),'프로그램매매 카드는 누르면 최근 시장 흐름으로');
+// 2026-12-05 수급·심리·금리 첫 카드 = 실제 투자자 수급(프로그램매매는 화면에서 제외, 함수는 유지).
+const invRows=(vals)=>vals.map((v,i)=>({date:'2026-11-'+String(24+i).padStart(2,'0'),foreign:v[0],institution:v[1],individual:v[2]}));
+const dom={investor:{KOSPI:{rows:invRows([[800,100,-900],[700,100,-800],[900,-50,-850],[600,10,-610],[500,20,-520],[-15210,4120,10890]])},
+  KOSDAQ:{rows:invRows([[100,0,-100],[100,0,-100],[100,0,-100],[100,0,-100],[100,0,-100],[-2310,-640,2980]])}}};
+const ic=t.investorFlowCard_(dom);
+assert(ic.state.includes('외국인 매도 전환')&&ic.tone==='negative');
+assert.equal(ic.rows[0].v,'−1.8조');assert(ic.rows[0].sub.includes('코스피 −1.5조')&&ic.rows[0].sub.includes('코스닥 −2,310억')&&ic.rows[0].sub.includes('직전 5일 +4,000억'));
+const one=t.investorFlowCard_({investor:{KOSPI:{rows:invRows([[100,200,-300]])},KOSDAQ:{rows:[]}}});
+assert(one.rows[0].sub.includes('코스피만')&&one.state.includes('동반 매수'));
+assert.equal(t.investorFlowCard_({investor:{KOSPI:{rows:[{date:'2026-11-24'}]}}}),null,'값 없는 행은 0으로 채우지 않는다');
+const html=t.extrasBlock_(dom,[],{CALL:{volume:1,updated_at:'2026-10-23T06:13:00Z'},PUT:{volume:2,updated_at:'2026-10-23T06:13:00Z'}},now);
+assert(html.includes('수급·심리·금리')&&html.includes('data-market-metric="x-investor"')&&!html.includes('x-prog')&&html.includes('data-market-metric="x-rate"')&&html.includes('미수신'),'금리 카드는 응답 없으면 미수신');
+const sel=t.extrasBlock_(dom,[],null,now,'x-investor');assert(sel.includes('mt-xcard is-selected')&&sel.includes('data-market-metric="x-investor"'),'투자자 수급 카드는 누르면 최근 시장 흐름으로');
+assert(t.extrasBlock_({programTrading:ptc()},[],null,after).includes('투자자 수급')&&!t.extrasBlock_({programTrading:ptc()},[],null,after).includes('프로그램매매'));
 console.log('extras ok');
