@@ -4101,3 +4101,27 @@ html.dark #market-temp .mt-close-dialog {
 #market-temp .mt-close-history-status:empty {
   display: none;
 }
+
+/* 2026-12-05 새벽 미국 장 브리핑 아래 미국 섹터 등락(SPDR 섹터 ETF 11개, 0 중심 막대) */
+#market-temp .mt-us-sectors-card:empty { display: none; }
+#market-temp .mt-us-sectors-card { margin-top: 10px; padding: var(--ui-card-padding, 16px); }
+#market-temp .mt-us-sec-head h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--pulse-ink, var(--text-main)); }
+#market-temp .mt-us-sec-head small { margin-left: 6px; font-size: 11.5px; font-weight: 500; color: var(--ui-muted, var(--mt2-sub)); }
+#market-temp .mt-us-sec-say { margin: 6px 0 10px; font-size: 13px; font-weight: 600; line-height: 1.55; word-break: keep-all; }
+#market-temp .mt-us-sec-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; margin: 0; padding: 0; list-style: none; }
+#market-temp .mt-us-sec { display: grid; grid-template-columns: 112px minmax(60px, 1fr) 62px 92px; align-items: center; gap: 8px; font-size: 12.5px; min-height: 24px; }
+#market-temp .mt-us-sec-name small { font-size: 10.5px; color: var(--ui-muted, var(--mt2-sub)); }
+#market-temp .mt-us-sec-track { position: relative; height: 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 8%, transparent); }
+#market-temp .mt-us-sec-track::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: color-mix(in srgb, currentColor 25%, transparent); }
+#market-temp .mt-us-sec-track i { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+#market-temp .mt-us-sec.is-up .mt-us-sec-track i { background: var(--num-up, #d35159); }
+#market-temp .mt-us-sec.is-down .mt-us-sec-track i { background: var(--num-down, #2566d4); }
+#market-temp .mt-us-sec b { text-align: right; font-variant-numeric: tabular-nums; }
+#market-temp .mt-us-sec.is-up b { color: var(--num-up, #d35159); }
+#market-temp .mt-us-sec.is-down b { color: var(--num-down, #2566d4); }
+#market-temp .mt-us-sec em { font-style: normal; font-size: 11.5px; color: var(--ui-muted, var(--mt2-sub)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#market-temp .mt-us-sec-note { margin: 8px 0 0; font-size: 11px; color: var(--ui-muted, var(--mt2-sub)); }
+@media (max-width: 720px) {
+  #market-temp .mt-us-sec-list { grid-template-columns: minmax(0, 1fr); }
+  #market-temp .mt-us-sec { grid-template-columns: 96px minmax(50px, 1fr) 58px 78px; }
+}

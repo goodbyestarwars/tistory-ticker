@@ -244,3 +244,14 @@ assert.equal(t.rankChangeHtml_({ rank_change: null, prev_rank: null, rank_basis:
   assert(source.includes('stored_only=true'));
   console.log('briefing render, phases, lanes, status text, checkpoint context, sector rank, single-flight ok');
 })().catch((e) => { console.error(e); process.exit(1); });
+{ // 2026-12-05 미국 섹터 등락: /us-sector-rotation return1d 그대로, 국내 대응 업종은 참고 표기
+  const src2=require('fs').readFileSync('js/market-temp.js','utf8').replace('global.MarketTemp = MarketTemp;','global.MarketTemp = MarketTemp; global.us={renderUsSectors_};');
+  const sb2={window:{NineUI:{escapeHtml:s=>String(s),number:n=>String(n)}},document:{readyState:'loading',addEventListener(){}},console,setTimeout,clearTimeout,fetch:async()=>({ok:true,json:async()=>({})})};
+  require('vm').runInNewContext(src2,sb2);
+  const r=sb2.window.us.renderUsSectors_;
+  const h=r({data:{available:true,date:'2026-12-04',final:true,leading:[{sector:'기술',ticker:'XLK',return1d:2.13,return5d:3}],lagging:[{sector:'에너지',ticker:'XLE',return1d:-1.52}],neutral:[{sector:'유틸리티',ticker:'XLU',return1d:0.1},{sector:'금융',ticker:'XLF',return1d:null}]}});
+  assert(h.includes('미국 섹터')&&h.includes('2026-12-04 종가')&&h.includes('강세 출발 후보: 반도체·IT(기술 +2.1%)')&&h.includes('약세 주의: 정유·에너지(에너지 -1.5%)'));
+  assert(h.indexOf('기술')<h.indexOf('유틸리티')&&h.indexOf('유틸리티')<h.indexOf('에너지 <small>')&&!h.includes('XLF'),'등락률 순, 값 없는 섹터 제외');
+  assert.equal(r({data:{available:false}}),'');
+  console.log('us sectors ok');
+}
