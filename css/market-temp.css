@@ -3724,7 +3724,11 @@ html.dark #market-temp .heatmap-tile.is-flat {
   background:var(--dk-card,#151b24) !important;
 }
 
-/* 일봉 마감 집계는 기존 카드와 분리해 장중 카드 배치와 갱신을 유지한다. */
+/* 일봉 마감 집계는 기존 카드와 분리해 장중 카드 배치와 갱신을 유지한다.
+   2026-12-05: '시장 한눈에'·원자재 카드처럼 아이콘·방향 배지·색 배경·큰 숫자로 바꾸고 판정 한 줄을 앞에 둔다. 표본·읽는 법은 접는다. */
+/* 시장 한눈에(.mt-front-page)와 같은 색 변수를 마감 집계에도 둔다(다크 포함). */
+#market-temp .mt-close-overview { --pulse-ink: #202b3b; --pulse-sub: #778396; --pulse-line: #e7edf5; --pulse-surface: #fff; --pulse-soft: #f5f8fd; --pulse-blue: #2566d4; --pulse-red: #d35159; }
+html.dark #market-temp .mt-close-overview { --pulse-ink: var(--dk-text); --pulse-sub: var(--dk-sub); --pulse-line: var(--dk-line); --pulse-surface: var(--dk-card); --pulse-soft: var(--dk-inner); --pulse-blue: var(--dk-down); --pulse-red: var(--dk-up); }
 #market-temp .mt-close-overview {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3745,132 +3749,207 @@ html.dark #market-temp .heatmap-tile.is-flat {
 #market-temp .mt-close-heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 4px 12px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 #market-temp .mt-close-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-family: var(--font-title);
   font-size: 16px;
 }
+#market-temp .mt-cx-heading .mt-xicon {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  color: var(--pulse-blue, #2566d4);
+}
+#market-temp .mt-cx-link {
+  color: var(--pulse-blue, #2566d4);
+  font-weight: 600;
+  text-decoration: none;
+}
 #market-temp .mt-close-grid {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
+#market-temp .mt-close-grid--gap,
 #market-temp .mt-close-grid--strength {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 #market-temp .mt-close-grid--scan {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-#market-temp .mt-close-tile {
-  background: var(--mt2-soft);
-  border-radius: 9px;
-  padding: 7px 9px;
-  min-width: 0;
-}
-#market-temp .mt-close-tile h4 {
-  margin: 0 0 4px;
-  font: 600 12px/1.4 var(--font-ui);
-}
-#market-temp .mt-close-tile dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 0;
-}
-#market-temp .mt-close-tile dl > div {
-  flex: 1 0 auto;
-  min-width: 0;
-}
-#market-temp :is(.mt-close-grid--gap, .mt-close-grid--strength) dl {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 5px;
-}
-#market-temp .mt-close-grid--scan dl {
-  column-gap: 8px;
-}
-#market-temp .mt-close-grid--scan dl > div {
-  display: flex;
-  flex: 0 1 auto;
-  align-items: baseline;
-  gap: 4px;
-}
-#market-temp .mt-close-tile dt,
-#market-temp :is(.mt-close-note, .mt-close-heading small, .mt-close-sample) {
+#market-temp :is(.mt-close-note, .mt-close-heading small) {
   color: var(--ui-muted, var(--mt2-sub));
   font-size: 11px;
-}
-#market-temp .mt-close-tile dd {
-  margin: 0;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
 }
 #market-temp .mt-close-note {
   margin: 8px 0 0;
   line-height: 1.6;
 }
-#market-temp .mt-close-sample {
-  display: block;
-}
-#market-temp .mt-close-value {
-  font-weight: 600;
-}
-#market-temp .mt-close-value.is-up {
-  color: var(--num-up);
-}
-#market-temp .mt-close-value.is-down {
-  color: var(--num-down);
-}
-/* 2026-12-04 마감 지표 해석: 숫자 아래 판정 한 줄(태그+문장)과 카드 머리 설명·국면 요약 */
-#market-temp .mt-close-lead {
-  margin: 0 0 8px;
-  color: var(--ui-muted, var(--mt2-sub));
-  font-size: 12px;
+
+/* 판정 박스: 배지 + 한두 줄 */
+#market-temp .mt-close-take { margin: 0 0 12px; }
+#market-temp .mt-cx-verdict {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--pulse-soft, var(--mt2-soft));
+  font-size: 13.5px;
   line-height: 1.6;
   word-break: keep-all;
 }
-#market-temp .mt-close-read {
-  margin: 6px 0 0;
-  font-size: 12px;
-  line-height: 1.55;
-  word-break: keep-all;
-}
-#market-temp .mt-close-read b {
+#market-temp .mt-close-take .mt-cx-verdict { margin: 0; }
+#market-temp .mt-cx-verdict.is-positive { background: color-mix(in srgb, var(--num-up, #d35159) 7%, var(--pulse-surface, #fff)); }
+#market-temp .mt-cx-verdict.is-negative { background: color-mix(in srgb, var(--num-down, #2566d4) 7%, var(--pulse-surface, #fff)); }
+#market-temp .mt-cx-verdict p { margin: 4px 0 0; }
+#market-temp .mt-cx-verdict p:first-of-type { font-weight: 600; color: var(--pulse-ink, var(--text-main)); }
+#market-temp .mt-cx-verdict .mt-cx-badge {
   display: inline-block;
-  margin-right: 6px;
-  padding: 0 6px;
+  margin-bottom: 2px;
+  padding: 2px 10px;
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 18px;
-  background: var(--ui-surface, #fff);
-  border: 1px solid var(--pulse-line, var(--rule));
+  font-size: 13.5px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
-#market-temp .mt-close-read.is-hot b,
-#market-temp .mt-close-read.is-large b { color: var(--num-up); border-color: currentColor; }
-#market-temp .mt-close-read.is-cold b,
-#market-temp .mt-close-read.is-weak b,
-#market-temp .mt-close-read.is-small-weak b { color: var(--num-down); border-color: currentColor; }
-#market-temp .mt-close-take {
-  margin-top: 10px;
-  padding: 9px 11px;
-  border-radius: 9px;
-  border: 1px solid var(--pulse-line, var(--rule));
-  font-size: 13px;
-  line-height: 1.65;
+#market-temp .mt-cx-verdict .mt-cx-badge.is-neutral { color: var(--pulse-ink, var(--text-main)); background: color-mix(in srgb, var(--pulse-ink, #202b3b) 8%, transparent); }
+
+/* 타일: 원자재 카드와 같은 색 배경 카드 */
+#market-temp .mt-cx-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 13px 14px 12px;
+  border-radius: 12px;
+  background: var(--pulse-soft, var(--mt2-soft));
   word-break: keep-all;
 }
-#market-temp .mt-close-take p { margin: 0; }
-#market-temp .mt-close-take p + p { margin-top: 4px; }
-#market-temp .mt-close-take b { margin-right: 4px; }
-#market-temp .mt-close-take.is-weak b,
-#market-temp .mt-close-take.is-rebound b { color: var(--num-down); }
-#market-temp .mt-close-take.is-strong b,
-#market-temp .mt-close-take.is-dip b { color: var(--num-up); }
+#market-temp .mt-cx-tile.is-positive { background: color-mix(in srgb, var(--num-up, #d35159) 6%, var(--pulse-surface, #fff)); }
+#market-temp .mt-cx-tile.is-negative { background: color-mix(in srgb, var(--num-down, #2566d4) 6%, var(--pulse-surface, #fff)); }
+#market-temp .mt-cx-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+#market-temp .mt-cx-head .mt-xicon { flex: 0 0 30px; width: 30px; height: 30px; }
+#market-temp .mt-cx-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--pulse-ink, var(--text-main));
+}
+#market-temp .mt-cx-name small {
+  margin-left: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--pulse-sub, var(--mt2-sub));
+}
+#market-temp .mt-cx-badge { margin-left: auto; }
+#market-temp .mt-cx-verdict .mt-cx-badge { margin-left: 0; }
+#market-temp .mt-cx-v {
+  font-size: 14.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--pulse-ink, var(--text-main));
+}
+#market-temp .mt-cx-v.is-main { font-size: 20px; letter-spacing: -0.01em; }
+#market-temp .mt-cx-v small { margin-left: 1px; font-size: 12px; font-weight: 600; }
+#market-temp .mt-cx-v.is-positive, #market-temp .mt-cx-sub .is-positive { color: var(--num-up, #d35159); }
+#market-temp .mt-cx-v.is-negative, #market-temp .mt-cx-sub .is-negative { color: var(--num-down, #2566d4); }
+#market-temp .mt-cx-v.is-miss { font-size: 13px; font-weight: 500; color: var(--pulse-sub, var(--mt2-sub)); }
+#market-temp .mt-cx-nums {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 4px 12px;
+  align-items: end;
+}
+#market-temp .mt-cx-nums > span { display: flex; flex-direction: column; min-width: 0; }
+#market-temp .mt-cx-nums em, #market-temp .mt-cx-hint {
+  font-size: 11.5px;
+  font-style: normal;
+  color: var(--pulse-sub, var(--mt2-sub));
+}
+#market-temp .mt-cx-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+#market-temp .mt-cx-sub {
+  font-size: 11.5px;
+  color: var(--pulse-sub, var(--mt2-sub));
+  font-variant-numeric: tabular-nums;
+}
+#market-temp .mt-cx-say {
+  margin: 2px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid color-mix(in srgb, var(--pulse-ink, #202b3b) 9%, transparent);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--pulse-ink, var(--text-main));
+}
+/* 상승·하락·보합 막대(수급 비중 막대와 같은 톤) */
+#market-temp .mt-cx-breadth {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--pulse-line, #e7edf5);
+}
+#market-temp .mt-cx-breadth .is-up { background: var(--num-up, #d35159); opacity: .75; }
+#market-temp .mt-cx-breadth .is-down { background: var(--num-down, #2566d4); opacity: .75; }
+#market-temp .mt-cx-breadth .is-flat { background: var(--pulse-sub, #9aa5b5); opacity: .35; }
+#market-temp .mt-cx-meter {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pulse-ink, #202b3b) 8%, transparent);
+}
+#market-temp .mt-cx-meter i { display: block; height: 100%; border-radius: inherit; background: var(--pulse-sub, #9aa5b5); }
+#market-temp .mt-cx-meter i.is-positive { background: var(--num-up, #d35159); }
+#market-temp .mt-cx-meter i.is-negative { background: var(--num-down, #2566d4); }
+
+/* 검색기 타일: 0건은 흐리게, 신규 추적 증감은 작은 배지 */
+#market-temp .mt-cx-scan { gap: 4px; padding: 11px 12px; }
+#market-temp .mt-cx-scan .mt-cx-name { font-size: 12.5px; font-weight: 600; }
+#market-temp .mt-cx-scan.is-hit { background: color-mix(in srgb, var(--pulse-blue, #2566d4) 7%, var(--pulse-surface, #fff)); }
+#market-temp .mt-cx-scan.is-hit .mt-cx-v { color: var(--pulse-blue, #2566d4); }
+#market-temp .mt-cx-scan.is-zero .mt-cx-v { color: var(--pulse-sub, var(--mt2-sub)); }
+#market-temp .mt-cx-scan.is-zero { opacity: .78; }
+#market-temp .mt-cx-track { font-size: 11.5px; font-weight: 600; color: var(--pulse-sub, var(--mt2-sub)); }
+#market-temp .mt-cx-track.is-positive { color: var(--num-up, #d35159); }
+#market-temp .mt-cx-track.is-negative { color: var(--num-down, #2566d4); }
+#market-temp .mt-cx-track.is-miss { font-weight: 500; }
+
+/* 접힌 읽는 법·표본 */
+#market-temp .mt-cx-more {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--pulse-sub, var(--mt2-sub));
+}
+#market-temp .mt-cx-more summary { cursor: pointer; font-size: 11.5px; }
+#market-temp .mt-cx-more p { margin: 6px 0 0; word-break: keep-all; }
+#market-temp .mt-cx-table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#market-temp .mt-cx-table :is(th, td) {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--pulse-line, var(--rule));
+  text-align: right;
+  font-size: 11.5px;
+}
+#market-temp .mt-cx-table th:first-child { text-align: left; }
+@media (max-width: 1100px) {
+  #market-temp .mt-close-grid--scan { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 720px) {
   #market-temp .mt-close-overview {
     grid-template-columns: minmax(0, 1fr);
@@ -3881,16 +3960,12 @@ html.dark #market-temp .heatmap-tile.is-flat {
   #market-temp .mt-close-grid--scan {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  #market-temp .mt-cx-v.is-main { font-size: 18px; }
 }
-
-@media (max-width: 360px) {
-  #market-temp [data-mt-close-overview] .mt-close-grid--scan dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 4px;
-  }
-  #market-temp [data-mt-close-overview] .mt-close-grid--scan dl > div {
-    display: block;
+@media (max-width: 420px) {
+  #market-temp .mt-close-grid--gap,
+  #market-temp .mt-close-grid--strength {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

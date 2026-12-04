@@ -1,3 +1,9 @@
+## 2026-12-05 증시온도 마감 집계 카드를 시장 한눈에 스타일로 개편
+- 사용자 요청("1번(괴리·시장 체력·검색기 포착)을 2번(시장 한눈에·원자재·수급) 스타일로, 무미건조하고 어디에 쓰는지 모르겠다").
+- 변경(`js/market-temp.js` `buildCloseOverview_`, `css/market-temp.css`): 세 카드에 아이콘(공통 `commodityIcon_`, Lucide scale·heart-pulse·scan 추가)·방향 화살표 배지·색 배경 타일·큰 숫자 적용. 카드마다 판정 상자(괴리: 두 시장 판정+오늘 확인할 것, 체력: 국면+5일/20일 차 15%p 이상이면 단기 조정·반등, 검색기: 후보 합계·포착 검색기 수·국면 맥락). 괴리 타일에 상승·하락·보합 막대, 체력 타일에 비율 막대. 표본 수·읽는 법은 `읽는 법·표본 보기`로 접음. 검색기 증감은 '신규 추적' 배지로, 직전 기록일이 있고 그날 행이 없으면 '신규 추적 없음'(0건 의미), 오늘 행만 있으면 직전 0건 기준 증감. 판정 기준(`gapReading_`·`strengthReading_`)·서버 응답·체크포인트 문장 불변. 미사용 `closeReadHtml_` 삭제. 다크 모드용 pulse 색 변수를 마감 집계에도 정의.
+- 검증: `test_market_temp_checkpoint_rules.js`(새 마크업 단언 추가)·market_temp JS 14개 통과(heatmap 1건은 변경 전 기준선과 동일 실패), `test_market_temp_close_overview.py` 5 통과, UTF-8 가드 통과. PC·모바일 390px·다크 미리보기 스크린샷 확인(고정 입력).
+- 미완료: master 병합·Pages 배포는 사용자 승인 후, 운영 화면 확인.
+
 ## 2026-12-05 방명록 백업 타이머 재설치 5분 반복 실패 정리
 - 증상: VM 배포 로그에 `kiwoom-guestbookbackup.timer 재설치 실패`가 5분마다 반복(journal 보존분 12-03 20:17 KST부터, 실제로는 11-21 설치 이후 계속 추정).
 - 원인(Oracle 실측, 조회만): 배포 계정 sudoers는 `systemctl restart kiwoom-api` 하나뿐이라 `sudo tee /etc/systemd/system/...`가 거부되고 해시 마커가 안 생겨 매 회차 재시도. 타이머·백업 자체는 정상(11-29 03:00 성공, 다음 12-06 03:00, 설치 유닛 = 현재 스크립트). 다른 타이머는 마커가 일치해 건너뛰었을 뿐 같은 제약.

@@ -5462,9 +5462,28 @@
     else phase = { key: 'mid', tag: '혼조', text: '기간별 방향이 엇갈립니다. 시장 전체보다 종목별 추세를 따로 확인해야 하는 구간입니다.' };
     return { lead: lead, phase: phase, p5: p5, p20: p20, p60: p60, p224: p224 };
   }
-  function closeReadHtml_(tag, text, key) {
-    return '<p class="mt-close-read is-' + escapeHtml(key || 'mid') + '"><b>' + escapeHtml(tag) + '</b>' + escapeHtml(text) + '</p>';
+  // 2026-12-05 사용자 지시("시장 한눈에처럼, 무미건조하고 어디에 쓰는지 모르겠다"): 마감 집계 세 카드를 아이콘·방향 배지·색 배경·큰 숫자로 바꾸고
+  // 카드마다 '그래서 오늘 무엇을 볼지' 한 줄을 앞에 둔다. 값·판정 기준(gapReading_·strengthReading_)은 그대로이고, 표본 수·읽는 법은 접어 둔다.
+  // 아이콘은 원자재·수급 카드와 같은 commodityIcon_(Lucide ISC 선 아이콘)을 쓴다.
+  ART_PATHS_.scale = '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>';
+  ART_PATHS_.pulse = '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>';
+  ART_PATHS_.scan = '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/>';
+  // 괴리 판정 → 오늘 계좌에서 확인할 것 한 줄(매매 지시가 아니라 점검 순서).
+  var GAP_ACT_ = {
+    '체감 일치': '지수 등락을 계좌 체감으로 그대로 봐도 되는 날입니다.',
+    '대형주 쏠림': '지수 상승만 보고 따라붙기보다 내 종목이 실제로 올랐는지 먼저 확인할 날입니다.',
+    '대형주 주도': '대형주 위주 상승이라 중소형 보유 종목은 지수만큼 오르지 않았을 수 있습니다.',
+    '체감이 더 나쁨': '중소형주 매도세가 지수보다 셉니다. 중소형 비중이 높다면 손절 기준부터 점검할 날입니다.',
+    '지수만 하락': '대형주 매도가 지수를 끌어내렸습니다. 지수만 보고 개별 종목까지 던질 이유는 적은 날입니다.',
+    '대형주 약세': '지수 낙폭은 대형주 탓이 큽니다. 중소형 보유 종목의 체감은 지수보다 덜 나쁠 수 있습니다.',
+    '중소형 강세': '상승이 넓게 퍼졌습니다. 지수보다 개별 종목 매매 환경이 좋은 날입니다.'
+  };
+  function closeBadge_(tone, text) {
+    var arrow = tone === 'positive' ? '↗ ' : tone === 'negative' ? '↘ ' : '';
+    return '<b class="mt-xstate mt-cx-badge is-' + tone + '">' + escapeHtml(arrow + text) + '</b>';
   }
+  function bandTone_(key) { return key === 'hot' || key === 'strong' ? 'positive' : key === 'weak' || key === 'cold' ? 'negative' : 'neutral'; }
+  function phaseTone_(key) { return key === 'strong' || key === 'dip' ? 'positive' : key === 'weak' || key === 'rebound' ? 'negative' : 'neutral'; }
 
   function buildCloseOverview_(overview, historical) {
     overview = overview || {};
@@ -5477,79 +5496,145 @@
       ['leaderPullback', '주도주 조용한 눌림'], ['sideBreakout', '역배열 끝 옆배열 돌파'],
       ['upMarketLeader', '상승장 강한 종목'], ['longTermQuality', '224일선·구름대 + 재무']
     ];
+    var num = global.NineUI.number;
 
-    function signed(value, unit, digits) {
+    function signedText(value, unit, digits) {
       var n = indicatorNumber_(value);
-      if (n == null) return '미집계';
+      if (n == null) return null;
       var text = Math.abs(n).toFixed(digits);
-      var sign = Number(text) === 0 ? '' : n > 0 ? '+' : '−';
-      return '<span class="mt-close-value' + (sign ? (n > 0 ? ' is-up' : ' is-down') : '') + '">' + sign + text + unit + '</span>';
+      return (Number(text) === 0 ? '' : n > 0 ? '+' : '−') + text + unit;
     }
-    function card(title, date, tiles, note, type, lead, take) {
-      return '<section class="mt-card mt-close-card"><div class="mt-close-heading"><h3>' + title + '</h3>'
-        + '<small>' + escapeHtml(date || '미집계') + '</small></div>'
-        + (lead ? '<p class="mt-close-lead">' + lead + '</p>' : '')
-        + '<div class="mt-close-grid mt-close-grid--' + type + '">' + tiles.join('') + '</div>'
-        + (take || '')
-        + '<p class="mt-close-note">' + note + '</p></section>';
+    function toneOf(value) { var n = indicatorNumber_(value); return n == null || n === 0 ? 'neutral' : n > 0 ? 'positive' : 'negative'; }
+    function val(value, unit, digits, cls) {
+      var t = signedText(value, unit, digits);
+      return t == null ? '<b class="mt-cx-v is-miss">미집계</b>' : '<b class="mt-cx-v ' + (cls || '') + ' is-' + toneOf(value) + '">' + escapeHtml(t) + '</b>';
     }
-    function metric(label, reading) {
-      return '<div><dt>' + label + '</dt><dd>' + reading + '</dd></div>';
+    function card(type, icon, title, date, verdict, body, more, link) {
+      return '<section class="mt-card mt-close-card mt-cx-card mt-cx-card--' + type + '"><div class="mt-close-heading mt-cx-heading">'
+        + '<h3>' + commodityIcon_(icon, 'neutral') + '<span>' + title + '</span></h3>'
+        + '<small>' + escapeHtml(date || '미집계') + (link || '') + '</small></div>'
+        + (verdict || '') + body
+        + (more ? '<details class="mt-cx-more"><summary>읽는 법·표본 보기</summary>' + more + '</details>' : '') + '</section>';
     }
-    function tile(title, metrics, note, read) {
-      return '<div class="mt-close-tile"><h4>' + title + '</h4><dl>' + metrics.join('') + '</dl>'
-        + (note ? '<small class="mt-close-sample">' + note + '</small>' : '') + (read || '') + '</div>';
-    }
-    function count(value) {
-      return indicatorNumber_(value) == null ? '미집계' : global.NineUI.number(value) + '건';
+    function verdictHtml(tone, tag, lines) {
+      return '<div class="mt-cx-verdict is-' + tone + '">' + closeBadge_(tone, tag)
+        + lines.filter(Boolean).map(function (t) { return '<p>' + escapeHtml(t) + '</p>'; }).join('') + '</div>';
     }
 
+    // 1) 지수와 체감 증시의 괴리: 시장별 카드. 배지 = 괴리 판정(보통 종목 방향 색), 큰 숫자 = 지수, 아래 상승·하락·보합 막대.
     var gapTiles = exchanges.map(function (exchange) {
-      var m = markets[exchange[0]] || {};
-      var breadth = m.sample
-        ? '상승 ' + (100 * m.up / m.sample).toFixed(1) + '% · 하락 ' + (100 * m.down / m.sample).toFixed(1)
-          + '% · 보합 ' + (100 * m.flat / m.sample).toFixed(1) + '% (' + global.NineUI.number(m.sample) + '종목)'
-        : '';
-      var read = gapReading_(m);
-      return tile(exchange[1], [
-        metric('지수', signed(m.indexChangePct, '%', 2)),
-        metric('종목 중앙값', signed(m.medianChangePct, '%', 2)),
-        metric('격차', signed(m.gapPp, '%p', 2))
-      ], breadth, read ? closeReadHtml_(read.tag, read.text, read.key) : '');
+      var m = markets[exchange[0]] || {}, read = gapReading_(m), tone = toneOf(m.medianChangePct);
+      var bar = '';
+      if (m.sample) {
+        var part = function (n) { return 100 * (Number(n) || 0) / m.sample; };
+        var up = part(m.up), down = part(m.down), flat = part(m.flat);
+        bar = '<div class="mt-cx-breadth" role="img" aria-label="상승 ' + up.toFixed(1) + '%, 하락 ' + down.toFixed(1) + '%, 보합 ' + flat.toFixed(1) + '% (' + num(m.sample) + '종목)">'
+          + '<span class="is-up" style="width:' + up.toFixed(1) + '%"></span><span class="is-flat" style="width:' + flat.toFixed(1) + '%"></span><span class="is-down" style="width:' + down.toFixed(1) + '%"></span></div>'
+          + '<small class="mt-cx-sub"><span class="is-positive">상승 ' + up.toFixed(0) + '%</span> · <span class="is-negative">하락 ' + down.toFixed(0) + '%</span> · 보합 ' + flat.toFixed(0) + '% · ' + num(m.sample) + '종목</small>';
+      }
+      return '<div class="mt-cx-tile is-' + tone + '"><div class="mt-cx-head">' + commodityIcon_('scale', tone) + '<span class="mt-cx-name">' + exchange[1] + '</span>'
+        + (read ? closeBadge_(tone, read.tag) : '') + '</div>'
+        + '<div class="mt-cx-nums"><span><em>지수</em>' + val(m.indexChangePct, '%', 2, 'is-main') + '</span>'
+        + '<span><em>보통 종목</em>' + val(m.medianChangePct, '%', 2, 'is-main') + '</span>'
+        + '<span><em>격차</em>' + val(m.gapPp, '%p', 2) + '</span></div>'
+        + bar
+        + (read ? '<p class="mt-cx-say mt-close-read is-' + escapeHtml(read.key) + '">' + escapeHtml(read.text) + '</p>' : '')
+        + '</div>';
     });
-    var strengthTiles = [5, 20, 60, 224].map(function (days) {
-      return tile(days + '일선', [['all', '전체']].concat(exchanges).map(function (exchange) {
-        var m = markets[exchange[0]] || {}, v = (m.aboveMA || {})[days];
-        var reading = v && indicatorNumber_(v.pct) != null
-          ? '<span class="mt-close-value">' + v.pct.toFixed(1) + '%</span><small class="mt-close-sample">'
-            + global.NineUI.number(v.above) + ' / ' + global.NineUI.number(v.sample) + '</small>'
-          : '미집계';
-        return metric(exchange[1], reading);
-      }), '', (function () {
-        var all = (markets.all || {}).aboveMA || {}, v = all[days], p = v ? indicatorNumber_(v.pct) : null, band = breadthBand_(p);
-        return band ? closeReadHtml_(band.label, MA_MEANING_[days] + ' · 10종목 중 약 ' + tenths_(p) + '종목이 위', band.key) : '';
-      })());
-    });
+
+    // 괴리 판정 머리: 두 시장 판정이 같으면 그 판정과 오늘 확인할 것, 다르면 시장별로 나눠 적는다.
+    var gapReads = exchanges.map(function (e) { var m = markets[e[0]] || {}; return { name: e[1], read: gapReading_(m), tone: toneOf(m.medianChangePct) }; })
+      .filter(function (x) { return x.read; });
+    var gapVerdict = '';
+    if (gapReads.length) {
+      var same = gapReads.every(function (x) { return x.read.tag === gapReads[0].read.tag; });
+      gapVerdict = same
+        ? verdictHtml(gapReads[0].tone, (gapReads.length > 1 ? '코스피·코스닥 모두 ' : gapReads[0].name + ' ') + gapReads[0].read.tag, [GAP_ACT_[gapReads[0].read.tag]])
+        : verdictHtml('neutral', '시장별로 엇갈림', gapReads.map(function (x) { return x.name + ' ' + x.read.tag + ': ' + (GAP_ACT_[x.read.tag] || ''); }));
+    }
+
+    // 2) 시장 체력: 국면 판정을 맨 위에, 기간별 '전체' 비율을 큰 숫자+막대로. 시장별 값은 한 줄, 표본 수는 접는다.
     var strength = strengthReading_(markets);
-    var scanTiles = scanMenus.map(function (menu) {
-      var g = groups[menu[0]] || {};
-      var metrics = [metric('포착', count(g.candidates)), metric('증감', signed(g.trackDelta, '건', 0))];
-      if (historical) metrics.splice(1, 0, metric('신규 추적', count(g.tracked)));
-      return tile(menu[1], metrics);
+    var strengthVerdict = '';
+    if (strength) {
+      var trend = '';
+      if (strength.p5 != null && strength.p20 != null && Math.abs(strength.p5 - strength.p20) >= 15) {
+        trend = strength.p5 < strength.p20
+          ? '단기 조정: 5일선 위 ' + strength.p5.toFixed(0) + '%가 20일선 위 ' + strength.p20.toFixed(0) + '%보다 낮습니다. 최근 1주 사이 꺾인 종목이 늘었습니다.'
+          : '단기 반등: 5일선 위 ' + strength.p5.toFixed(0) + '%가 20일선 위 ' + strength.p20.toFixed(0) + '%보다 높습니다. 최근 1주 사이 올라선 종목이 늘었습니다.';
+      }
+      strengthVerdict = '<div class="mt-close-take is-' + escapeHtml(strength.phase.key) + '">'
+        + verdictHtml(phaseTone_(strength.phase.key), strength.phase.tag, [strength.phase.text, trend]) + '</div>';
+    }
+    var strengthTiles = [5, 20, 60, 224].map(function (days) {
+      var all = ((markets.all || {}).aboveMA || {})[days], p = all ? indicatorNumber_(all.pct) : null, band = breadthBand_(p), tone = band ? bandTone_(band.key) : 'neutral';
+      var byMarket = exchanges.map(function (exchange) {
+        var v = ((markets[exchange[0]] || {}).aboveMA || {})[days], q = v ? indicatorNumber_(v.pct) : null;
+        return exchange[1] + ' ' + (q == null ? '미집계' : q.toFixed(1) + '%');
+      }).join(' · ');
+      return '<div class="mt-cx-tile is-' + tone + '"><div class="mt-cx-head"><span class="mt-cx-name">' + days + '일선 <small>' + MA_MEANING_[days] + '</small></span>'
+        + (band ? closeBadge_(tone, band.label) : '') + '</div>'
+        + '<div class="mt-cx-big">' + (p == null ? '<b class="mt-cx-v is-miss">미집계</b>' : '<b class="mt-cx-v is-main is-' + tone + '">' + p.toFixed(1) + '<small>%</small></b>'
+          + '<span class="mt-cx-hint">10종목 중 ' + tenths_(p) + '종목이 위</span>') + '</div>'
+        + (p == null ? '' : '<div class="mt-cx-meter" aria-hidden="true"><i class="is-' + tone + '" style="width:' + Math.max(0, Math.min(100, p)).toFixed(0) + '%"></i></div>')
+        + '<small class="mt-cx-sub">' + escapeHtml(byMarket) + '</small></div>';
     });
+    var sampleRows = [5, 20, 60, 224].map(function (days) {
+      return '<tr><th>' + days + '일선</th>' + [['all', '전체']].concat(exchanges).map(function (exchange) {
+        var v = ((markets[exchange[0]] || {}).aboveMA || {})[days];
+        return '<td>' + (v && indicatorNumber_(v.pct) != null ? num(v.above) + ' / ' + num(v.sample) : '미집계') + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+
+    // 3) 검색기 포착 현황: 오늘 후보 합계와 시장 국면을 한 줄로, 검색기별 큰 숫자 + 신규 추적 증감 배지. 0건은 흐리게.
+    // 증감: 서버는 두 날짜 모두 등록 행이 있을 때만 trackDelta를 준다. 직전 기록일이 있는데 이 검색기 행이 없으면 그날 신규 0건이다.
+    function trackBadge(g) {
+      var d = indicatorNumber_(g.trackDelta), t = indicatorNumber_(g.tracked);
+      if (d == null && t != null && scanners.previousTrackDate) d = t;
+      if (d != null) return '<span class="mt-cx-track is-' + (d > 0 ? 'positive' : d < 0 ? 'negative' : 'neutral') + '">신규 추적 ' + (d > 0 ? '↗ +' + d : d < 0 ? '↘ −' + Math.abs(d) : '→ 0') + '</span>';
+      if (t == null && scanners.previousTrackDate) return '<span class="mt-cx-track is-neutral">신규 추적 없음</span>';
+      return '<span class="mt-cx-track is-miss">추적 미집계</span>';
+    }
+    var counted = scanMenus.map(function (menu) { return { menu: menu, g: groups[menu[0]] || {} }; });
+    var known = counted.filter(function (x) { return indicatorNumber_(x.g.candidates) != null; });
+    var total = known.reduce(function (s, x) { return s + Number(x.g.candidates); }, 0);
+    var active = known.filter(function (x) { return Number(x.g.candidates) > 0; });
+    var scanVerdict = '';
+    if (known.length) {
+      var top = active.slice().sort(function (a, b) { return b.g.candidates - a.g.candidates; })[0];
+      var scanTone = active.length >= 5 ? 'positive' : active.length <= 2 ? 'negative' : 'neutral';
+      var scanTag = !total ? '모두 쉬는 날' : active.length >= 5 ? '포착 활발' : active.length <= 2 ? '포착 적음' : '포착 보통';
+      var ctx = strength && (strength.phase.key === 'weak' || strength.phase.key === 'rebound')
+        ? strength.phase.tag + ' 구간이라 후보가 적은 것이 정상입니다. 조건에 맞는 종목이 적은 날은 관망이 기본입니다.'
+        : strength && strength.phase.key === 'dip' ? '상승 추세 속 눌림 구간이라 눌림 계열 후보를 먼저 볼 만합니다.' : '';
+      scanVerdict = verdictHtml(scanTone, scanTag, [
+        '오늘 후보 ' + num(total) + '건 · ' + known.length + '개 중 ' + active.length + '개 검색기 포착' + (top ? ' · 가장 많은 곳 ' + top.menu[1] + ' ' + num(top.g.candidates) + '건' : ''),
+        ctx]);
+    }
+    var scanTiles = counted.map(function (x) {
+      var c = indicatorNumber_(x.g.candidates), t = indicatorNumber_(x.g.tracked);
+      return '<div class="mt-cx-tile mt-cx-scan' + (c ? ' is-hit' : ' is-zero') + '"><span class="mt-cx-name">' + x.menu[1] + '</span>'
+        + '<b class="mt-cx-v is-main">' + (c == null ? '미집계' : num(c) + '<small>건</small>') + '</b>'
+        + (historical ? '<small class="mt-cx-sub">신규 추적 ' + (t == null ? '0' : num(t)) + '건</small>' : '')
+        + trackBadge(x.g) + '</div>';
+    });
+
     var marketDate = market.asOf && market.asOf + ' 마감';
-    return card('지수와 체감 증시의 괴리', marketDate, gapTiles,
-        '두 거래일 종가가 있는 종목 기준 · ETF·스팩·우선주 등 제외', 'gap',
-        '지수는 시가총액 큰 종목의 영향을 크게 받고, 종목 중앙값은 가운데 순위 종목의 등락(보통 종목의 하루)입니다. 격차가 +이면 지수가 체감보다 좋게, −이면 체감이 지수보다 좋게 나온 날입니다.')
-      + card('시장 체력', marketDate, strengthTiles,
-        '이동평균선 위 종목 수 / 해당 기간 일봉을 모두 확인한 종목 수', 'strength',
-        '이동평균선 위 비율은 그 기간 평균 가격보다 비싸게 마감한 종목의 비율입니다. 높을수록 오르는 종목이 넓게 퍼진 시장입니다.',
-        strength ? '<div class="mt-close-take is-' + escapeHtml(strength.phase.key) + '">'
-          + (strength.lead ? '<p>' + escapeHtml(strength.lead) + '</p>' : '')
-          + '<p><b>' + escapeHtml(strength.phase.tag) + '</b> ' + escapeHtml(strength.phase.text) + '</p></div>' : '')
-      + card('검색기 포착 현황', scanners.asOf && scanners.asOf + ' 일봉', scanTiles,
-        (scanners.previousTrackDate ? '추적 증감은 ' + escapeHtml(scanners.previousTrackDate) + ' 기록 대비입니다. ' : '')
-        + '포착은 후보 수이며, 추적 증감에는 두 날짜의 등록 기록이 필요합니다.', 'scan');
+    return card('gap', 'scale', '지수와 체감 증시의 괴리', marketDate, gapVerdict,
+        '<div class="mt-close-grid mt-close-grid--gap">' + gapTiles.join('') + '</div>',
+        '<p>지수는 시가총액 큰 종목의 영향을 크게 받고, 보통 종목(종목 중앙값)은 가운데 순위 종목의 하루 등락입니다. 격차가 +이면 지수가 체감보다 좋게, −이면 체감이 지수보다 좋게 나온 날입니다.</p>'
+        + '<p class="mt-close-note">두 거래일 종가가 있는 종목 기준 · ETF·스팩·우선주 등 제외</p>')
+      + card('strength', 'pulse', '시장 체력', marketDate, strengthVerdict,
+        '<div class="mt-close-grid mt-close-grid--strength">' + strengthTiles.join('') + '</div>',
+        (strength && strength.lead ? '<p>' + escapeHtml(strength.lead) + '</p>' : '')
+        + '<p>이동평균선 위 비율은 그 기간 평균 가격보다 비싸게 마감한 종목의 비율입니다. 기간마다 따로 계산하므로 합이 100%가 아닙니다.</p>'
+        + '<table class="mt-cx-table"><thead><tr><th></th><th>전체</th><th>코스피</th><th>코스닥</th></tr></thead><tbody>' + sampleRows + '</tbody></table>'
+        + '<p class="mt-close-note">이동평균선 위 종목 수 / 해당 기간 일봉을 모두 확인한 종목 수</p>')
+      + card('scan', 'scan', '검색기 포착 현황', scanners.asOf && scanners.asOf + ' 일봉', scanVerdict,
+        '<div class="mt-close-grid mt-close-grid--scan">' + scanTiles.join('') + '</div>',
+        '<p>포착은 오늘 조건을 만족한 후보 수입니다. 신규 추적은 그날 새로 성과 추적에 등록된 종목 수의 직전 기록일 대비 변화이며, 이미 추적 중인 종목은 다시 세지 않습니다.</p>'
+        + '<p class="mt-close-note">' + (scanners.previousTrackDate ? '추적 증감은 ' + escapeHtml(scanners.previousTrackDate) + ' 기록 대비입니다.' : '직전 추적 기록이 없어 증감을 계산하지 않습니다.') + '</p>',
+        ' · <a class="mt-cx-link" href="/page/pattern-scan">검색기 열기 →</a>');
   }
 
   function wireCloseHistory_(container, getCurrent) {
