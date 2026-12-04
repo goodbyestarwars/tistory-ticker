@@ -1,78 +1,12 @@
-/* Shared local-only pointer and carousel interactions. No data requests. */
+/* Shared local-only carousel interactions. No data requests. (2026-12-05: 마우스 누름 꼬리 효과 제거) */
 (function (global) {
   'use strict';
   if (global.SiteInteractions) return;
-  // Keep the effect off controls and surfaces that own pointer gestures. Avoid
+  // Controls and surfaces that own pointer gestures. Avoid
   // name-pattern selectors here: many ordinary cards and information panels
   // contain "chart" or "slider" in their class names without being interactive.
   var excluded = '[data-no-pointer-effect],[data-drag-ready],[draggable="true"],[role="scrollbar"],[role="slider"],[role="separator"],canvas,iframe,input,textarea,select,button,label,[contenteditable]:not([contenteditable="false"]),.ss-chart,.ss-lw-chart-root,.dmi-chart,.ff-chart-candle,.kf-chart,.ps-chart,.om-chart,.qi-card-chart,.umi-history-chart,.us-native-chart-mount,.ss-drawing-layer,.dmi-drawing-layer,.nc-drawing-layer';
   function isExcluded(target) { return !target || !target.closest || !!target.closest(excluded); }
-  function scrollbar(event) {
-    if(event.clientX>=document.documentElement.clientWidth||event.clientY>=document.documentElement.clientHeight)return true;
-    var el=event.target;
-    if(!el||!el.getBoundingClientRect)return false;
-    // Only measure a scrollable element with a real scrollbar gutter.
-    var vertical=el.scrollHeight>el.clientHeight&&el.offsetWidth-el.clientWidth>2;
-    var horizontal=el.scrollWidth>el.clientWidth&&el.offsetHeight-el.clientHeight>2;
-    if(!vertical&&!horizontal)return false;
-    var rect=el.getBoundingClientRect();
-    return (vertical&&event.clientX>=rect.left+el.clientLeft+el.clientWidth)||(horizontal&&event.clientY>=rect.top+el.clientTop+el.clientHeight);
-  }
-  function initPointer() {
-    if (document.querySelector('[data-site-pointer]')) return;
-    var fine = global.matchMedia('(hover: hover) and (pointer: fine)');
-    var reduced = global.matchMedia('(prefers-reduced-motion: reduce)');
-    var ns = 'http://www.w3.org/2000/svg', pointer = document.createElementNS(ns, 'svg');
-    pointer.setAttribute('data-site-pointer', ''); pointer.setAttribute('aria-hidden', 'true');
-    pointer.setAttribute('class', 'site-press-pointer');
-    pointer.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:2147483000;pointer-events:none;overflow:hidden;visibility:hidden';
-    var trail = document.createElementNS(ns, 'path');
-    trail.setAttribute('fill', 'none'); trail.setAttribute('stroke', '#d24f45');
-    trail.setAttribute('stroke-linecap', 'round'); trail.setAttribute('stroke-linejoin', 'round');
-    pointer.appendChild(trail); document.body.appendChild(pointer);
-    var held = false, size = 40, points = [], head = { x:0,y:0 }, frame = 0, lastTime = 0;
-    function hide() {
-      held = false; global.cancelAnimationFrame(frame); frame = 0; lastTime = 0;
-      trail.removeAttribute('d'); pointer.style.visibility = 'hidden';
-    }
-    function draw(time) {
-      frame = 0;
-      if (!held || document.hidden) return;
-      var delta = lastTime ? Math.min(40,time-lastTime) : 16; lastTime = time;
-      var follow = 1-Math.exp(-delta/(size*.65)); points[0] = {x:head.x,y:head.y};
-      for (var i=1;i<points.length;i++) {
-        points[i].x += (points[i-1].x-points[i].x)*follow;
-        points[i].y += (points[i-1].y-points[i].y)*follow;
-      }
-      var d='M '+head.x+' '+head.y;
-      for(var j=1;j<points.length-1;j++) d+=' Q '+points[j].x+' '+points[j].y+' '+((points[j].x+points[j+1].x)/2)+' '+((points[j].y+points[j+1].y)/2);
-      var tail=points[points.length-1]; trail.setAttribute('d',d+' L '+tail.x+' '+tail.y);
-      trail.setAttribute('stroke-width',Math.max(2,size/10)); frame=global.requestAnimationFrame(draw);
-    }
-    document.addEventListener('pointerdown',function(event) {
-      hide();
-      if(event.pointerType!=='mouse'||event.button!==0||!fine.matches||reduced.matches||document.hidden||scrollbar(event)||isExcluded(event.target))return;
-      held=true; head={x:event.clientX,y:event.clientY};
-      points=Array.from({length:16},function(){return {x:head.x,y:head.y};});
-      pointer.style.visibility='visible'; frame=global.requestAnimationFrame(draw);
-    },{passive:true,capture:true});
-    document.addEventListener('pointermove',function(event) {
-      if(!held)return;
-      // Hit-test the actual hovered element even when another widget has capture.
-      if(event.pointerType!=='mouse'||!(event.buttons&1)||scrollbar(event)||isExcluded(event.target)||isExcluded(document.elementFromPoint(event.clientX,event.clientY))){hide();return;}
-      head.x=event.clientX; head.y=event.clientY;
-    },{passive:true,capture:true});
-    global.addEventListener('pointerup',hide,true); global.addEventListener('pointercancel',hide,true);
-    global.addEventListener('blur',hide); global.addEventListener('pagehide',hide);
-    document.addEventListener('pointerout',function(e){if(!e.relatedTarget)hide();},{passive:true});
-    document.addEventListener('visibilitychange',function(){if(document.hidden)hide();});
-    fine.addEventListener('change',hide); reduced.addEventListener('change',hide);
-    document.addEventListener('wheel',function(event) {
-      if(!held)return;
-      if(isExcluded(event.target)||scrollbar(event)){hide();return;}
-      if(event.deltaY){event.preventDefault();size=Math.max(20,Math.min(96,size+(event.deltaY<0?6:-6)));}
-    },{passive:false,capture:true});
-  }
   var carousels = new WeakMap();
   function carousel(section,options) {
     if(carousels.has(section))return carousels.get(section);
@@ -148,5 +82,4 @@
     carousels.set(section,api);sync();return api;
   }
   global.SiteInteractions={carousel:carousel,isExcluded:isExcluded};
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initPointer,{once:true});else initPointer();
 })(window);

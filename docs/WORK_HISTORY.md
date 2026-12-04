@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ## 2026-12-04 지수 차트에도 파동 리본·색 선택 적용
 - 사용자 지적("지수 차트에는 반영이 안되어 있어"): PR #1428의 파동 리본(각도·기간대칭 하위)과 일목·볼린저 색 선택이 지수 차트 보조지표에 없었다.
 - 변경(`js/stock-search.js` 지수 패널): 보조지표에 '파동 리본' 추가(`indexStudies.waveband`, 공통 `core.addWaveBand`), 일목·볼린저·파동 리본 상세(색 단추·하위 체크) 연결. 지수 구름은 회색 고정(0.15)에서 공통 색 선택(기본 하늘)으로, 경계선은 종목 차트처럼 투명.
@@ -38,6 +39,13 @@
 - 캐시: market-temp·scanner-terminal `?v=20261204-explain`, stock-calendar.js `?v=20261204-dot`.
 - 검증: `test_market_temp_checkpoint_rules.js`(해석·사이트 항목 시나리오 추가), checkpoint/front_page/card_summary/visual, UTF-8 가드, 캘린더 2종, 검색기 7종 통과. 합성 데이터로 PC 1280·모바일 390 렌더(가로 넘침 없음), 캘린더 점 위치 측정(숫자 top 불변).
 - 미완료: 운영 데이터(로그인 필요)로 화면 확인은 배포 후. 배포는 사용자 확인 후 병합.
+=======
+## 2026-12-05 마우스 효과 제거
+- 사용자 지시: "마우스 효과 없애줘".
+- 변경: `js/site-interactions.js`의 마우스 왼쪽 버튼 누름 꼬리(붉은 선) 효과(`initPointer`·`scrollbar` 및 호출)를 삭제했다. 캐러셀·`SiteInteractions.isExcluded` 공개 계약은 유지. `docs/UI_GUIDE.md` 문구 정리.
+- 검증: `node --check js/site-interactions.js`, `node test/test_utf8_asset_guard.js`. 운영 화면 확인은 Pages 반영 후.
+- 미완료: 없음.
+>>>>>>> 46600a87 (Remove mouse press trail effect)
 
 ## 2026-12-04 13:10 KST 호가창 체결 흐름 키움 피드 결합 복구
 

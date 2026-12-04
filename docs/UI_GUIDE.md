@@ -257,7 +257,7 @@ Noto Serif KR 부제목 17px다. 대표 지수 흐름은 위쪽 간격 32px·구
 - **전역 글꼴 (2026-11-02 확인)**: 사이트 글꼴은 **Noto Serif KR(Noto Serif KR/Noto Serif KR, 지정 제목)**와 **Pretendard Variable(본문·숫자)** 두 가지뿐이다. 글꼴 목록은 항상 `"Pretendard Variable"`을 맨 앞에 둔다. 가변 폰트는 패밀리 이름이 `Pretendard Variable`이라 단독 `Pretendard`만 쓰면 적용되지 않고 맑은 고딕으로 떨어진다. CSS에서 새 글꼴 목록은 `var(--font-ui)`(Noto Serif KR는 `var(--font-title)`)를 쓰고 직접 쓸 때도 `"Pretendard Variable"`로 시작한다.
 - **통일 디자인 (2026-10-31)**: 단락(`h2` 구간)은 `<section class="learn-sec">` 흰색 둥근 상자(반경 22px), 심화 연구실은 `.learn-deep`가 같은 상자다. 글꼴은 Noto Serif KR(`Noto Serif KR`, 본문 크기 유지), 제목(h1~h4·목차 링크·표 머리글)만 `Noto Serif KR`이며 본문 `<b>`는 굵기 대신 남색 글자로 구분한다. 색은 상승 빨강 `--learn-up`/하락 파랑 `--learn-down`/남색 글자만 쓰고 회색·갈색·금색은 쓰지 않는다. Noto Serif KR CSS는 각 페이지 `<head>`의 `hangeul.pstatic.net/.../maru-buri.css`로 불러온다. 새 이야기 페이지는 이 구조(`learn-sec`·검색창 `#learn-search`)를 따른다.
 - **이야기 전체 검색**: 모든 `learn/*.html`이 `#learn-search`와 `js/learn-search.js` 하나를 공유한다. 색인 `data/learn-search.js`는 `node scripts/build_learn_search.js`가 `learn/` 본문과 `data/glossary.js`에서 만들며, 본문·용어를 고친 뒤 반드시 다시 실행한다(`test/test_learn_search.py`가 최신 여부를 검사).
-- 이야기 본문은 정적 HTML이므로 JavaScript가 화면을 재작성하지 않는다. `site-interactions.js`는 DOMContentLoaded 이후 숨겨진 포인터 효과를 연결한다. `learn/glossary.html`의 검색 결과는 예외적으로 사전 데이터 스크립트로 동적 렌더링한다. 실제 첫 페인트·네트워크 타이밍은 브라우저 별도 측정 대상이다.
+- 이야기 본문은 정적 HTML이므로 JavaScript가 화면을 재작성하지 않는다. `site-interactions.js`는 공통 캐러셀만 제공한다(마우스 누름 꼬리 효과는 2026-12-05 사용자 지시로 제거). `learn/glossary.html`의 검색 결과는 예외적으로 사전 데이터 스크립트로 동적 렌더링한다. 실제 첫 페인트·네트워크 타이밍은 브라우저 별도 측정 대상이다.
 - 정적 회귀 계약은 `test/test_learn_first_paint.py`에 둔다.
 
 
