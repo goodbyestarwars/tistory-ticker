@@ -150,7 +150,7 @@ ensure_volume_breakout_timer() {
 # 경우에만 여기서 다시 설치하고 타이머를 재시작해 새 시각을 바로 적용한다. 내용 해시를
 # 마커로 남기므로 이후 회차는 해시 비교 한 번으로 지나간다.
 ensure_scan_timers_current() {
-  local name setup_script marker current
+  local name setup_script marker manual_marker current
   # scanreaper: 2026-09-17 신설 - 07:30 KST 마감 타이머(setup_scanreaper_timer.sh 주석 참고).
   # volumebreakout: 2026-09-17 추가 - 아래 ensure_volume_breakout_timer는 유닛이 없을 때만
   # 설치해서, 이미 깔린 VM에는 설치 스크립트 변경(09:05 관측 타이머 신설)이 영영 안 닿았다.
@@ -165,6 +165,18 @@ ensure_scan_timers_current() {
     marker="$APP_DIR/.timer_${name}.sha256"
     current="$(sha256sum "$setup_script" | cut -d' ' -f1)"
     if [ "$(cat "$marker" 2>/dev/null || echo "")" = "$current" ]; then
+      continue
+    fi
+    # 2026-12-05: 배포 계정 sudoers는 `systemctl restart kiwoom-api` 하나뿐이라 유닛 파일 쓰기(tee)가
+    # 항상 거부된다. 그대로 두면 마커가 안 생겨 5분마다 재설치·sudo 인증 실패 로그가 반복됐다
+    # (guestbookbackup, 2026-11-21 설치 이후). 비대화형으로 권한만 먼저 묻고, 없으면 같은 스크립트
+    # 해시당 한 번만 수동 설치 안내를 남기고 넘어간다. 권한이 생기면 아래 기존 재설치가 그대로 돈다.
+    if ! sudo -n -l /usr/bin/tee "/etc/systemd/system/kiwoom-${name}.service" >/dev/null 2>&1; then
+      manual_marker="$APP_DIR/.timer_${name}.manual"
+      if [ "$(cat "$manual_marker" 2>/dev/null || echo "")" != "$current" ]; then
+        printf '%s\n' "$current" > "$manual_marker"
+        echo "kiwoom-${name}.timer 설치 스크립트 변경 감지: 배포 계정에 /etc/systemd 쓰기 권한이 없어 ubuntu 계정 수동 설치 필요(setup_${name}_timer.sh)" >&2
+      fi
       continue
     fi
     # OnCalendar를 바꾼 뒤에는 start만으로 다음 실행 시각이 새로 계산되지 않을 수 있어 restart한다.

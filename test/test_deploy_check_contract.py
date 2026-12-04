@@ -157,6 +157,11 @@ class DeployRestartScopeTest(unittest.TestCase):
         # 성공했을 때만 해시 마커를 남겨 실패하면 다음 회차가 다시 시도한다.
         self.assertLess(body.index('sudo systemctl restart'), body.index('> "$marker"'))
         self.assertIn('ensure_scan_timers_current || true', self.script)
+        # 2026-12-05: 배포 계정은 /etc/systemd 쓰기 sudo가 없다. 권한을 비대화형으로 먼저 묻고,
+        # 없으면 해시당 한 번만 안내하고 넘어가 5분마다 재설치·인증 실패가 반복되지 않게 한다.
+        precheck = body.index('sudo -n -l /usr/bin/tee "/etc/systemd/system/kiwoom-${name}.service"')
+        self.assertLess(precheck, body.index('bash "$setup_script"'))
+        self.assertIn('> "$manual_marker"', body)
         # volumebreakout: 2026-09-17 추가. ensure_volume_breakout_timer는 유닛이 없을 때만 설치해서
         # 이미 깔린 VM에는 설치 스크립트 변경(09:05 관측 타이머)이 닿지 않았다.
         for name in ('dailyscan', 'strategyscan', 'etfstrategyscan', 'anglemomentumscan', 'gongpasanscan', 'week52', 'batch',

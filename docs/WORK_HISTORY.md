@@ -1,3 +1,10 @@
+## 2026-12-05 방명록 백업 타이머 재설치 5분 반복 실패 정리
+- 증상: VM 배포 로그에 `kiwoom-guestbookbackup.timer 재설치 실패`가 5분마다 반복(journal 보존분 12-03 20:17 KST부터, 실제로는 11-21 설치 이후 계속 추정).
+- 원인(Oracle 실측, 조회만): 배포 계정 sudoers는 `systemctl restart kiwoom-api` 하나뿐이라 `sudo tee /etc/systemd/system/...`가 거부되고 해시 마커가 안 생겨 매 회차 재시도. 타이머·백업 자체는 정상(11-29 03:00 성공, 다음 12-06 03:00, 설치 유닛 = 현재 스크립트). 다른 타이머는 마커가 일치해 건너뛰었을 뿐 같은 제약.
+- 변경: `deploy_check.sh` `ensure_scan_timers_current`가 재설치 전 `sudo -n -l`로 쓰기 권한을 확인하고, 없으면 스크립트 해시당 한 번만 수동 설치 안내(`.timer_<name>.manual`)를 남기고 넘어감. 권한이 있으면 기존 재설치 그대로. sudoers·설치 스크립트 불변.
+- 검증: `test_deploy_check_contract.py` 등 31개 중 29 통과(실패 2건은 변경 전 기준선과 동일), 가짜 sudo로 2회 실행해 안내 1회·설치 미시도 확인.
+- 미완료: master 병합 후 VM 자동 배포, 반복 실패 로그 중단 운영 확인.
+
 ## 2026-12-05 224일선·구름대+재무 후보 재무 확인 누락 수정
 - 사용자 질문("검색기 포착현황 미집계·0건 직접 확인해"): Oracle 실측(조회만) 12-04 스캔·일봉(3,976종목) 정상, 0건 대부분은 폭락(KOSPI −5%)·시장 쉬기. 단 `longTermQuality` 선익시스템이 재무 확인 7일 만료(DISCLOSURE_STALE)로 공개 직전 제외됨.
 - 원인: 21:00 `batch_scan.py` 재무 갱신 우선 목록이 `patternScan.maCloudBreakout`만 읽고 모양 검색기 `shapeSelection.*.longTermQuality` 후보는 넣지 않았다.
