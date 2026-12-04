@@ -5,7 +5,7 @@ require('./helpers/common_runtime');
 const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
 const source = fs.readFileSync('js/market-temp.js', 'utf8').replace('global.MarketTemp = MarketTemp;',
   'global.MarketTemp = MarketTemp; global.t={setAiCards:function(v){AI_CARD_COMMENTS_=v;},renderBriefing_,briefingMeta_,briefingTitle_,marketPhase_,lanePeriod_,nextRunAt_,dueLanes_,liveStatusText_,' +
-  'buildCheckContext_,checkpointContextHtml_,intradayChanges_,sectorAsOf_,rankChangeHtml_,sharedMarketJson_,loadBriefing_,paintBriefing_,buildStrategy,marketRefreshDelay_,LANE_TTL_,LANE_PERIODS_,AI_STATE_,loadAiComments_};');
+  'buildCheckContext_,checkpointContextHtml_,intradayChanges_,sectorAsOf_,rankChangeHtml_,sharedMarketJson_,loadBriefing_,paintBriefing_,buildStrategy,marketRefreshDelay_,wireCloseHistory_,LANE_TTL_,LANE_PERIODS_,AI_STATE_,loadAiComments_};');
 const sb = { window: {}, document: { readyState: 'loading', addEventListener() {} }, console, setTimeout, clearTimeout, fetch: async () => ({ ok: true, json: async () => ({}) }) };
 require('./helpers/load_http_client')(sb);
 vm.runInNewContext(source, sb); sb.window.t.setAiCards(true); // 표시 계약 시험: 카드 코멘트 표시를 켜고 확인(기본 화면은 꺼져 있다 - test_market_temp_card_summary.js)
@@ -255,3 +255,31 @@ assert.equal(t.rankChangeHtml_({ rank_change: null, prev_rank: null, rank_basis:
   assert.equal(r({data:{available:false}}),'');
   console.log('us sectors ok');
 }
+
+// ---------- 페이지 전체 과거 날짜 보기(2026-12-05): 그날 브리핑 + 마감 집계, 오늘 AI 해설 섞지 않음 ----------
+(async () => {
+  const el = (extra = {}) => Object.assign({ innerHTML: '', textContent: '', attrs: {}, listeners: {}, value: '', open: true,
+    addEventListener(k, f) { this.listeners[k] = f; }, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; }, removeAttribute(k) { delete this.attrs[k]; },
+    showModal() { this.open = true; }, close() { this.open = false; }, focus() {} }, extra);
+  const input = el({ value: '2026-10-26' }), form = el({ querySelector: () => input });
+  const status = el(), cards = el(), hb = el(), closeBtn = el();
+  const dialog = el({ querySelector: (q) => q === 'form' ? form : q.includes('status') ? status : q.includes('cards') ? cards : q.includes('brief') ? hb : closeBtn });
+  const button = el();
+  const container = { querySelector: (q) => q.includes('open') ? button : dialog };
+  t.AI_STATE_.comments = { brief_summary: { text: '오늘 해설', generatedAt: 'x' } };
+  const calls = [];
+  sb.window.NineAPI = { data: (url) => { calls.push(url); return url.includes('morning-briefing') ? Promise.resolve(payload(brief())) : Promise.resolve({ asOf: '2026-10-26', closeOverview: {} }); } };
+  t.wireCloseHistory_(container, () => ({}));
+  form.listeners.submit({ preventDefault() {} });
+  await new Promise(r => setTimeout(r, 10));
+  assert(calls.some(u => u.endsWith('morning-briefing?date=2026-10-26')) && calls.some(u => u.includes('market-temp?date=2026-10-26')), calls.join(','));
+  assert(hb.innerHTML.includes('하락 우세') && hb.innerHTML.includes('새벽 미국 장 브리핑'), '과거 브리핑 표시');
+  assert(!hb.innerHTML.includes('오늘 해설'), '오늘 AI 해설 섞지 않음');
+  assert.equal(t.AI_STATE_.comments.brief_summary.text, '오늘 해설', 'AI 상태 복원');
+  // 확정 브리핑이 없는 날
+  sb.window.NineAPI.data = (url) => url.includes('morning-briefing') ? Promise.resolve(payload(null)) : Promise.reject(new Error('x'));
+  form.listeners.submit({ preventDefault() {} });
+  await new Promise(r => setTimeout(r, 10));
+  assert(hb.innerHTML.includes('확정된 새벽 미국 장 브리핑이 없습니다') && status.textContent.includes('마감 자료를 가져오지 못했습니다'), hb.innerHTML + status.textContent);
+  console.log('history page ok');
+})().catch(e => { console.error(e); process.exit(1); });
