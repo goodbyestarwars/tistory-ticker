@@ -4142,3 +4142,9 @@ html.dark #market-temp .mt-close-dialog {
   #market-temp .mt-flow-alert-list li { grid-template-columns: 42px minmax(0, 1fr); }
   #market-temp .mt-flow-alert-list span { grid-column: 2; }
 }
+
+/* 2026-12-05 페이지 전체 과거 날짜 보기(맨 위 버튼, 그날 새벽 브리핑+마감 집계) */
+#market-temp .mt-page-toolbar { margin: 0 0 6px; }
+#market-temp .mt-history-brief:not(:empty) { margin: 10px 0 14px; }
+#market-temp .mt-history-brief .mt-extra-heading { margin: 0 0 6px; }
+#market-temp .mt-history-note { margin: 10px 0 0; font-size: 11.5px; }
