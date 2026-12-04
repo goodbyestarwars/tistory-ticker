@@ -44,4 +44,14 @@ class BatchEfficiencyTest(unittest.TestCase):
             self.assertEqual(result['fetchedAt']['000002'],times['000002'])
 
 
+    def test_long_term_candidates_include_shape_selection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=pathlib.Path(folder)/'daily_scan_cache.json'
+            path.write_text(json.dumps({'patternScan':{'patterns':{'maCloudBreakout':[{'code':'000001','name':'A'}]}},
+                'shapeSelection':{'groups':{'longTermQuality':[{'code':'171090','name':'B'},{'code':'000001'}]},
+                                  'research':{'longTermQuality':[{'code':'000003'}]},'extended':None}}))
+            self.assertEqual(batch.long_term_candidates(str(path)),[('000001','A'),('171090','B'),('000003','000003')])
+            self.assertEqual(batch.long_term_candidates(str(pathlib.Path(folder)/'missing.json')),[])
+
+
 if __name__=='__main__':unittest.main()
