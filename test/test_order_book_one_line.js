@@ -5,9 +5,9 @@ const window={addEventListener(){}};
 let now=Date.parse('2026-12-04T10:00:00+09:00');
 class Clock extends Date {static now(){return now;}}
 const injection=`global.testFlow={state,bookOneLine,combinedFlow,resetFlow,
-configure:function(current,previous,priceMove,refill){
+configure:function(current,previous,priceMove,refill,provider){
  resetFlow();state.code='083650';state.lastBookMeta={ws:true};
- flowKey=[state.code,kstDay(Date.now()),'KIS','H0UNCNT0'].join('/');
+ flowKey=[state.code,kstDay(Date.now())].concat(provider==='Kiwoom'?['Kiwoom','AL']:['KIS','H0UNCNT0']).join('/');
  flowStart=Date.now()-61000;
  flow.set(Date.now()-45000,previous);flow.set(Date.now()-15000,current);
  for(var i=60;i>=0;i--){
@@ -54,3 +54,6 @@ t.stale();assert.match(t.combinedFlow(now).text,/연속 60초/);
 t.resetFlow();assert.match(t.combinedFlow(now).text,/미확인/);
 assert.match(t.bookOneLine({asks:[],bids:[]},{}),/양쪽 호가/);
 console.log('PASS strength, speed, money, depth, price, mixed/absorption, partial and reset');
+// 키움 0B(_AL 통합) 체결이 주 피드일 때도 같은 통합 호가와 결합해 흐름을 판정한다(2026-12-04 장중 회귀).
+t.configure(bucket(300,100,30,40000),prior,1,false,'Kiwoom');
+assert.match(t.combinedFlow(now).text,/매수세 강화.*상승/);

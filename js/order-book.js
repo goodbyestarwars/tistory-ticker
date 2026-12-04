@@ -983,7 +983,8 @@
     if (t.date && t.date !== day) return;
     var at = tradeTimestamp(day,tm);
     if (!Number.isFinite(at) || at > now || now-at >= 300000) return;
-    var key = [state.code,day,state.liveTradeProvider,t.market].join('/');
+    // 키움 0B는 종목코드+_AL(KRX+NXT 통합)로 등록되고 틱마다 거래소 값이 바뀔 수 있어 통합 범위 하나로 묶는다.
+    var key = [state.code,day,state.liveTradeProvider,state.liveTradeProvider==='Kiwoom' ? 'AL' : t.market].join('/');
     if (flowKey !== key) { flow.clear(); flowBooks.clear(); flowKey = key; flowStart = now; }
     for (var sec of flow.keys()) if (now-sec >= 300000) flow.delete(sec);
     var bucket = flow.get(at) || {count:0,qty:0,value:0,buy:0,sell:0,unknown:0,buyQty:0,sellQty:0,unknownQty:0,estimated:0};
@@ -1042,8 +1043,9 @@
     return (state.lastBookMeta || {}).market==='KRX+NXT 통합' || book.source==='한국투자증권 Open API';
   }
   function combinedFlow(now) {
-    var expected=[String(state.code),kstDay(now),'KIS','H0UNCNT0'].join('/');
-    if(flowKey!==expected || !state.lastBookMeta || !state.lastBookMeta.ws)
+    var prefix=[String(state.code),kstDay(now)].join('/')+'/';
+    var sameScope=flowKey===prefix+'KIS/H0UNCNT0' || flowKey===prefix+'Kiwoom/AL';
+    if(!sameScope || !state.lastBookMeta || !state.lastBookMeta.ws)
       return {text:'체결 흐름 미확인 · 동일 시장 실시간 수신 대기'};
     if(now-flowStart<60000) return {text:'체결 흐름 관측 중 · 연속 60초 수신 대기'};
     var samples=Array.from(flowBooks.values()).filter(b=>b.at<=now).sort((a,b)=>a.at-b.at);
