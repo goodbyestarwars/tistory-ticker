@@ -9,7 +9,7 @@
   // SPY 대비로 분류한 /us-sector-rotation을 읽는다. 응답 모양은 국내판과 같다.
   var US_API = 'https://goodbyestar.cloud/us-sector-rotation';
   var US_HELP = 'S&P500 섹터 ETF 11개(XLK·XLF 등)를 SPY 대비 상대강도, 최근 5일 순위 변화, 거래대금 강도, ETF가 자기 20일 평균 위에 있는지로 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 미국 일봉 종가 기준입니다.';
-  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261005-us-v1';
+  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261205-map';
   var COLUMNS = [
     { key: 'emerging', label: '유입', desc: '새롭게 강해지는 업종', cls: 'is-emerging' },
     { key: 'leading', label: '주도', desc: '시장을 이끄는 업종', cls: 'is-leading' },
@@ -62,15 +62,76 @@
       + '<p>' + col.desc + '</p></div><div class="hsr-list">' + rows + '</div></div>';
   }
 
+  // 2026-12-05 사용자 요청("업종 로테이션을 시각적으로"): 증시온도에서만(host data-hsr-chart="1") 4분면 지도를 단계 목록 위에 그린다.
+  // 가로 = 20일 시장 대비 상대수익(중기 강도), 세로 = 5일 시장 대비 상대수익(최근 흐름). 점 색은 서버가 정한 단계 그대로이며
+  // 위치는 서버 값(rs20·rs5)만 쓴다. 값이 없는 업종은 그리지 않는다(0으로 두지 않는다). 홈 화면은 기존 목록만 유지한다.
+  var PHASE_CLS = { EMERGING: 'is-emerging', LEADING: 'is-leading', WEAKENING: 'is-weakening', LAGGING: 'is-lagging', NEUTRAL: 'is-neutral' };
+  function chartHtml() {
+    var pts = [];
+    ['emerging', 'leading', 'weakening', 'lagging', 'neutral'].forEach(function (k) {
+      (data[k] || []).forEach(function (it) {
+        var x = Number(it.rs20), y = Number(it.rs5);
+        if (it.rs20 != null && it.rs5 != null && isFinite(x) && isFinite(y)) pts.push({ it: it, x: x, y: y });
+      });
+    });
+    if (pts.length < 3) return '';
+    // 화면 폭 그대로의 좌표계를 써서 모바일에서도 글자가 줄어들지 않게 한다.
+    var W = Math.max(320, Math.min(720, (host && host.clientWidth) || 640)), H = W < 520 ? 260 : 300, P = 18, PY = 26;
+    var mx = Math.max.apply(null, pts.map(function (p) { return Math.abs(p.x); })) || 1;
+    var my = Math.max.apply(null, pts.map(function (p) { return Math.abs(p.y); })) || 1;
+    function sx(v) { return P + (v / mx + 1) / 2 * (W - 2 * P); }
+    function sy(v) { return PY + (1 - (v / my + 1) / 2) * (H - 2 * PY); }
+    var labelled = pts.slice().sort(function (a, b) { return (Math.abs(b.x) / mx + Math.abs(b.y) / my) - (Math.abs(a.x) / mx + Math.abs(a.y) / my); }).slice(0, 12);
+    var placed = [];   // 이름표 후보 위치(옆·반대편·위·아래) 중 다른 이름표·점과 겹치지 않는 첫 자리에 둔다. 모두 막히면 점만 둔다(눌러서 확인).
+    function free(x0, y0, w, self) {
+      if (x0 < 2 || x0 + w > W - 2 || y0 < 2 || y0 + 14 > H - 2) return false;
+      return !placed.some(function (b) { return x0 < b[0] + b[2] && b[0] < x0 + w && Math.abs(b[1] - y0) < 15; })
+        && !pts.some(function (q) { var qx = sx(q.x), qy = sy(q.y); return q !== self && qx > x0 - 5 && qx < x0 + w + 5 && qy > y0 - 5 && qy < y0 + 19; });
+    }
+    var dots = pts.map(function (p) {
+      var name = p.it.sector.replace(/\//g, '·'), cx = sx(p.x), cy = sy(p.y), label = '';
+      if (labelled.indexOf(p) >= 0) {
+        var w = name.length * 12 + 4, right = p.x <= mx * 0.55;
+        var cands = [[right ? cx + 8 : cx - 8 - w, cy - 8, right ? 'start' : 'end'], [right ? cx - 8 - w : cx + 8, cy - 8, right ? 'end' : 'start'],
+          [cx - w / 2, cy - 22, 'middle'], [cx - w / 2, cy + 7, 'middle']];
+        for (var c = 0; c < cands.length; c++) {
+          var k = cands[c];
+          if (!free(k[0], k[1], w, p)) continue;
+          placed.push([k[0], k[1], w]);
+          var tx = k[2] === 'start' ? k[0] : k[2] === 'end' ? k[0] + w : cx;
+          label = '<text x="' + tx.toFixed(1) + '" y="' + (k[1] + 12).toFixed(1) + '" text-anchor="' + k[2] + '">' + esc(name) + '</text>';
+          break;
+        }
+      }
+      return '<g class="hsr-pt ' + (PHASE_CLS[p.it.phase] || 'is-neutral') + '" data-sector="' + esc(p.it.sector) + '"><title>' + esc(name + ' · 5일 ' + pct(p.y) + ' · 20일 ' + pct(p.x)) + '</title>'
+        + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5"></circle>' + label + '</g>';
+    }).join('');
+    var cx0 = sx(0), cy0 = sy(0);
+    return '<div class="hsr-map"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="업종 로테이션 4분면 지도">'
+      + '<rect class="hsr-q is-lead" x="' + cx0 + '" y="0" width="' + (W - cx0) + '" height="' + cy0 + '"></rect>'
+      + '<rect class="hsr-q is-emerge" x="0" y="0" width="' + cx0 + '" height="' + cy0 + '"></rect>'
+      + '<rect class="hsr-q is-weak" x="' + cx0 + '" y="' + cy0 + '" width="' + (W - cx0) + '" height="' + (H - cy0) + '"></rect>'
+      + '<rect class="hsr-q is-lag" x="0" y="' + cy0 + '" width="' + cx0 + '" height="' + (H - cy0) + '"></rect>'
+      + '<line class="hsr-axis" x1="0" x2="' + W + '" y1="' + cy0 + '" y2="' + cy0 + '"></line><line class="hsr-axis" x1="' + cx0 + '" x2="' + cx0 + '" y1="0" y2="' + H + '"></line>'
+      + '<text class="hsr-qlabel" x="' + (W - 6) + '" y="14" text-anchor="end">강하고 더 강해짐</text>'
+      + '<text class="hsr-qlabel" x="6" y="14">약했지만 살아나는 중</text>'
+      + '<text class="hsr-qlabel" x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end">강했지만 식는 중</text>'
+      + '<text class="hsr-qlabel" x="6" y="' + (H - 6) + '">약하고 더 약해짐</text>'
+      + dots + '</svg>'
+      + '<p class="hsr-map-note">가로: 20일 시장 대비 상대수익 · 세로: 최근 5일 시장 대비 상대수익 · 점 색은 아래 단계와 같습니다. 점을 누르면 상세가 열립니다.</p></div>';
+  }
+
   function render() {
     if (!host || !data || !data.available) { if (host) host.hidden = true; return; }
     var us = data.market === 'us';
     var help = us ? US_HELP : HELP;
+    host.hidden = false;   // 4분면 지도가 실제 폭(clientWidth)을 읽을 수 있도록 먼저 보이게 한다.
     host.innerHTML = '<div class="hsr-head"><div><div class="hsr-title-row"><strong>' + (us ? '미국 업종 로테이션' : '업종 로테이션') + '</strong>'
       + (document.body && document.body.id === 'tt-body-index' ? '' : '<button type="button" class="hsr-help" aria-label="업종 로테이션 설명" title="' + esc(help) + '" data-hsr-help>ⓘ</button>') + '</div>'
       + '<p class="hsr-desc">' + (us ? 'S&P500 섹터 ETF를 SPY 대비 상대강도와 최근 순위 변화로 분류합니다.' : '시장 대비 상대강도와 최근 순위 변화를 기준으로 업종 흐름을 분류합니다.') + '</p></div>'
       + '<span class="hsr-meta">5일 기준 · ' + esc(dateLabel(data.date)) + (us ? ' 미국' : '') + ' 종가' + (data.final ? '' : ' (잠정)') + '</span></div>'
       + '<div class="hsr-help-pop" data-hsr-pop hidden>' + esc(help) + '</div>'
+      + (host.getAttribute('data-hsr-chart') === '1' ? chartHtml() : '')
       + '<div class="hsr-grid">' + COLUMNS.map(groupHtml).join('') + '</div>'
       + '<div class="hsr-detail" data-hsr-detail hidden></div>';
     host.hidden = false;
@@ -149,7 +210,7 @@
     host.addEventListener('click', function (event) {
       var helpBtn = event.target.closest && event.target.closest('[data-hsr-help]');
       if (helpBtn) { var pop = host.querySelector('[data-hsr-pop]'); if (pop) pop.hidden = !pop.hidden; return; }
-      var item = event.target.closest && event.target.closest('.hsr-item');
+      var item = event.target.closest && (event.target.closest('.hsr-item') || event.target.closest('.hsr-pt'));
       if (item) { showDetail(item.getAttribute('data-sector')); return; }
       if (event.target.closest && event.target.closest('.hsr-close')) host.querySelector('[data-hsr-detail]').hidden = true;
     });

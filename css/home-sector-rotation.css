@@ -95,3 +95,25 @@ html body .home-sector-rotation .hsr-name { font-size: 15px; }
 }
 /* 미국 업종(섹터 ETF): 업종명 옆 티커는 작게 */
 .hsr-name .hsr-ticker { margin-left: 4px; font-size: 11px; font-weight: 500; color: var(--text-sub, #8a94a3); letter-spacing: 0; }
+
+/* 2026-12-05 증시온도 전용 4분면 지도(data-hsr-chart="1") */
+.hsr-map { margin: 4px 0 12px; }
+.hsr-map svg { display: block; width: 100%; height: auto; font-size: 11.5px; }
+.hsr-q { opacity: .06; }
+.hsr-q.is-lead { fill: #6d8fcf; }
+.hsr-q.is-emerge { fill: #5aa886; }
+.hsr-q.is-weak { fill: #d9a05a; }
+.hsr-q.is-lag { fill: #b3bac5; }
+.hsr-axis { stroke: currentColor; stroke-opacity: .25; stroke-width: 1; }
+.hsr-qlabel { fill: currentColor; fill-opacity: .45; font-size: 11px; font-weight: 600; }
+.hsr-pt { cursor: pointer; }
+.hsr-pt circle { stroke: #fff; stroke-width: 1.5; fill: #b3bac5; }
+.hsr-pt.is-emerging circle { fill: #5aa886; }
+.hsr-pt.is-leading circle { fill: #6d8fcf; }
+.hsr-pt.is-weakening circle { fill: #d9a05a; }
+.hsr-pt.is-lagging circle { fill: #9aa3b0; }
+.hsr-pt.is-neutral circle { fill: #d5d9df; }
+.hsr-pt text { fill: currentColor; font-size: 11.5px; paint-order: stroke; stroke: var(--card-bg, #fff); stroke-width: 3px; }
+html.dark .hsr-pt circle { stroke: #1d2129; }
+html.dark .hsr-pt text { stroke: #1d2129; }
+.hsr-map-note { margin: 4px 0 0; font-size: 11px; opacity: .65; }

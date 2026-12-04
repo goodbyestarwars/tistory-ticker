@@ -1788,10 +1788,15 @@
     function loadIntradayFlow_(now) {
       var ph = marketPhase_(now, sessionOf_(page));
       if (ph.phase !== 'open' && ph.phase !== 'post') return Promise.resolve();       // 장중 변화는 장중·마감 후 후속 구간에서만 확인한다
-      return sharedMarketJson_('__mtIntradayFlow', INTRADAY_FLOW_URL_, LANE_TTL_.check).then(function (res) {
+      var kospi = sharedMarketJson_('__mtIntradayFlow', INTRADAY_FLOW_URL_, LANE_TTL_.check).then(function (res) {
         var body = res && res.data ? res.data : res;
         if (body && body.rows) page.intraday = body;
       });
+      var kosdaq = sharedMarketJson_('__mtIntradayFlowKosdaq', INTRADAY_FLOW_URL_.replace('market=kospi', 'market=kosdaq'), LANE_TTL_.check).then(function (res) {
+        var body = res && res.data ? res.data : res;
+        if (body && body.rows) page.intradayKosdaq = body;
+      }).catch(function () { return null; });
+      return Promise.all([kospi, kosdaq]).then(function () { paintFlowShift_(container, page, now); });
     }
     page.loop = createMarketRefreshLoop_({
       alive: function () { return container.isConnected; },
@@ -2011,6 +2016,62 @@
     }
     out.sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });   // 시각 순
     return out;
+  }
+
+  // ---- 장중 흐름 전환 알림 (2026-12-05 사용자 요청: "시장이 중간에 흐름이 바뀌면 바로 흐름이 바뀌고 있다고 코멘트, 외국인이 갑자기 매도세로 전환 같은") ----
+  // 값은 /investor-trend?period=intraday(KIS 누적 순매수, 억원, 30분 슬롯마다 최신 관측값)를 그대로 읽는다. 브리핑 확정 여부와 무관하게 장중·마감 직후에만 띄운다.
+  //   전환: 오늘 누적 순매수의 부호가 바뀌었고 현재 크기가 기준(코스피 300억·코스닥 100억) 이상일 때. 0 근처 오가는 잡음은 무시한다.
+  //   확대: 전환이 아니면서 1시간(2슬롯) 새 같은 방향으로 기준×3 이상 늘었을 때.
+  // 결측 행은 건너뛰고 0으로 채우지 않는다. 오늘 자료가 아니면 아무것도 내지 않는다.
+  var FLOW_SHIFT_MARKETS_ = [['kospi', '코스피', 300], ['kosdaq', '코스닥', 100]];
+  var FLOW_SHIFT_ACTORS_ = [['frgn', '외국인'], ['orgn', '기관']];
+  function flowShiftAlerts_(flows, today) {
+    var out = [];
+    FLOW_SHIFT_MARKETS_.forEach(function (m) {
+      var flow = flows && flows[m[0]];
+      if (!flow || flow.state !== 'ok' || flow.date !== today || !Array.isArray(flow.rows)) return;
+      FLOW_SHIFT_ACTORS_.forEach(function (a) {
+        var rows = flow.rows.filter(function (r) { return r && r[a[0]] != null && isFinite(Number(r[a[0]])); });
+        if (rows.length < 2) return;
+        var last = rows[rows.length - 1], v = Number(last[a[0]]), th = m[2], sign = v > 0 ? 1 : v < 0 ? -1 : 0;
+        var at = stampHm_(String(last.asOf || '').replace('T', ' ')) || last.label || '';
+        var word = sign > 0 ? '매수' : '매도', now = eokText_(v);
+        if (!sign || Math.abs(v) < th) return;
+        for (var i = rows.length - 2; i >= 0; i--) {
+          var p = Number(rows[i][a[0]]);
+          if (p * sign < 0 && Math.abs(p) >= th / 3) {
+            out.push({ at: at, tone: sign > 0 ? 'positive' : 'negative', kind: 'turn', weight: Math.abs(v) / th + 10,
+              text: a[1] + ' ' + m[1] + ' 순' + word + ' 전환', sub: rows[i].label + ' ' + eokText_(p) + ' → 현재 ' + now });
+            return;
+          }
+        }
+        if (rows.length >= 3) {
+          var base = rows[rows.length - 3], d = v - Number(base[a[0]]);
+          if (d * sign > 0 && Math.abs(d) >= th * 3) {
+            out.push({ at: at, tone: sign > 0 ? 'positive' : 'negative', kind: 'surge', weight: Math.abs(d) / th,
+              text: a[1] + ' ' + m[1] + ' ' + word + ' 확대', sub: base.label + ' 이후 ' + eokText_(d) + ' · 현재 ' + now });
+          }
+        }
+      });
+    });
+    out.sort(function (x, y) { return y.weight - x.weight; });
+    return out.slice(0, 4);
+  }
+  function flowShiftHtml_(alerts, checkedAt) {
+    if (!alerts || !alerts.length) return '';
+    return '<div class="mt-flow-alert-head"><b>장중 흐름 변화</b><span>' + escapeHtml(checkedAt ? checkedAt + ' 확인 · ' : '') + '오늘 누적 순매수, 30분 단위 관측</span></div>'
+      + '<ul class="mt-flow-alert-list">' + alerts.map(function (x) {
+        return '<li class="is-' + x.tone + ' is-' + x.kind + '"><i>' + escapeHtml(x.at) + '</i><b>' + escapeHtml(x.text) + '</b><span>' + escapeHtml(x.sub) + '</span></li>';
+      }).join('') + '</ul>';
+  }
+  function paintFlowShift_(container, page, now) {
+    var host = container.querySelector('[data-mt-flow-alert]');
+    if (!host) return;
+    var ph = marketPhase_(now, sessionOf_(page));
+    var alerts = ph.phase === 'open' || ph.phase === 'post' ? flowShiftAlerts_({ kospi: page.intraday, kosdaq: page.intradayKosdaq }, ph.date) : [];
+    var k = kstClock_(now), html = flowShiftHtml_(alerts, pad2_(Math.floor(k.minutes / 60)) + ':' + pad2_(k.minutes % 60));
+    if (host.innerHTML !== html) host.innerHTML = html;
+    host.hidden = !html;
   }
 
   // 체크포인트 카드 문맥(순수 함수). briefPayload = /morning-briefing 응답, domestic/flow = 장중 응답, ph = marketPhase_ 결과.
@@ -4131,7 +4192,7 @@
   // 2026-10-05 요청("대시보드에 있는 업종 로테이션을 시장 > 증시온도로 옮겨줘"): 홈에서 옮겨 왔다. 돈이 몰린 섹터 바로 아래에 둔다.
   // 같은 날 미국 탭은 뺐다("미국 업종 로테이션은 의미가 없어 삭제하자. 시총 1~10위가 다 해먹는 시장"). 국내만 남는다.
   function buildRotationSlot_() {
-    return '<div class="mt-rot-wrap"><section class="home-sector-rotation" data-home-sector-rotation hidden aria-label="업종 로테이션"></section></div>';
+    return '<div class="mt-rot-wrap"><section class="home-sector-rotation" data-home-sector-rotation data-hsr-chart="1" hidden aria-label="업종 로테이션"></section></div>';
   }
 
   function mountRotation_(container) {
@@ -4141,7 +4202,7 @@
     function mount() { if (global.HomeSectorRotation) global.HomeSectorRotation.mount(host); }
     if (global.HomeSectorRotation) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261005-us-v1';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261205-map';
     script.onload = mount;
     document.head.appendChild(script);
   }
@@ -5910,6 +5971,7 @@
       // 2026-10-23 두 시스템 분리: 위쪽 '시장 브리핑'은 국내 거래일 07:00에 서버가 확정한 장 시작 전 스냅샷(장중에 바뀌지 않음),
       // 아래 '오늘의 증시' 이하는 장중 주기로 갱신되는 실시간 영역이다. 페이지 날짜·갱신 안내는 각 영역 제목 옆 한 줄로만 둔다(중복 제거).
       '<div class="mt-front-tools mt-dawn"><section class="mt-front-extra"><h3 class="mt-extra-heading" data-mt-tomorrow-heading><span class="mt-brief-title">새벽 미국 장 브리핑</span></h3>' + buildTomorrowCard_() + '</section></div>',
+      '<div class="mt-flow-alert" data-mt-flow-alert hidden aria-live="polite"></div>',
       '<div class="mt-summary-trend-row mt-front-page">' + buildMarketIntro_(data) + buildSummaryCard(data) + '<div class="mt-card mt-extras-col" data-market-extras></div></div>',
       '<div class="mt-close-toolbar"><button type="button" class="ui-btn" data-mt-history-open>과거 날짜 보기</button></div>',
       '<div class="mt-close-overview" data-mt-close-overview>' + buildCloseOverview_(data.closeOverview) + '</div>',
