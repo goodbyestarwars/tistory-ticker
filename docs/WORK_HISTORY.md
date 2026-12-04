@@ -7,6 +7,14 @@
 - 검증: `test_market_temp_checkpoint_rules.js`(해석·사이트 항목 시나리오 추가), checkpoint/front_page/card_summary/visual, UTF-8 가드, 캘린더 2종, 검색기 7종 통과. 합성 데이터로 PC 1280·모바일 390 렌더(가로 넘침 없음), 캘린더 점 위치 측정(숫자 top 불변).
 - 미완료: 운영 데이터(로그인 필요)로 화면 확인은 배포 후. 배포는 사용자 확인 후 병합.
 
+## 2026-12-04 13:10 KST 호가창 체결 흐름 키움 피드 결합 복구
+
+- 목적: 장중 모든 종목 호가창 한 줄 판정이 `체결 흐름 미확인 · 동일 시장 실시간 수신 대기`로 고정되는 회귀 복구.
+- 원인: 59ed639(12-04 02:02)의 `combinedFlow`가 체결 피드를 KIS `H0UNCNT0`로만 허용. 장중 주 피드인 키움 0B(`_AL` KRX+NXT 통합) 체결이 들어오면 공급자가 Kiwoom으로 바뀌어 항상 미확인.
+- 변경: `js/order-book.js` 키움 체결의 흐름 범위를 통합(`Kiwoom/AL`)으로 고정해 틱별 거래소 값에 따른 초기화를 막고, `combinedFlow`가 `KIS/H0UNCNT0`·`Kiwoom/AL`을 함께 허용. 테스트에 키움 경우 추가.
+- 검증: `node test/test_order_book_one_line.js`, `node test/test_utf8_asset_guard.js`. 운영 실화면 확인은 병합·Pages 반영 후.
+- 미완료: 키움 `_AL` 등록 거절 시 접미사 없이(KRX 단독) 재등록되는 경우는 프런트에서 구분하지 못함.
+
 ## 2026-12-04 관리자 > 계좌관리 비밀번호 잠금
 - 사용자 지시: "관리자 > 계좌관리 메뉴 전에 패스워드 입력하고 들어갈 수 있게 해줘".
 - 변경(VM): 신규 `account_lock.py` — 비밀번호는 PBKDF2-SHA256(무작위 salt, 20만 회) 해시만 비공개 `account_lock_state.json`(gitignore)에 저장, 5회 연속 오류 시 15분 거부(재시작에도 유지). 잠금 해제는 Google 관리자 이메일에 묶인 서명 쿠키 `nine_acct_unlock`(HttpOnly·Secure·SameSite=None·Partitioned, 30분 무사용 만료·상태 조회마다 연장), 비밀번호 변경 시 서명 키를 새로 만들어 기존 해제 전부 무효. `main.py`: `GET /autotrader/lock`(상태), `POST /autotrader/lock`(action setup/unlock/change/lock, 관리자+Origin, 빈도 10회), `/autotrader/status`·`/autotrader/command`는 관리자 세션에 더해 잠금 해제가 없으면 423(계좌 내용 미전송). 에이전트 동기화(`/autotrader/agent/sync`)·다른 관리자 API(시스템 상태·화면 설정 등)는 그대로.
