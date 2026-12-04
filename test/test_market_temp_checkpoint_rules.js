@@ -85,8 +85,14 @@ assert(withSite.avoid.some(a=>a.includes('대형주 몇 개가 지수를 끌어�
 [...withSite.items,...withSite.avoid.map(a=>({label:a}))].forEach(x=>assert(!/(사세요|파세요|매수하세요|매도하세요)/.test(JSON.stringify(x))));
 const html=T.buildCloseOverview_(overview);
 assert(html.includes('mt-close-read is-large') && html.includes('대형주 쏠림') && html.includes('체감 일치'));
+assert(html.includes('시장별로 엇갈림') && html.includes('내 종목이 실제로 올랐는지'));
 assert(html.includes('mt-close-take is-rebound') && html.includes('10종목 중 약 8종목'));
-assert(html.includes('최근 1주 단기 흐름 · 10종목 중 약 8종목이 위'));
+assert(html.includes('최근 1주 단기 흐름') && html.includes('10종목 중 8종목이 위') && html.includes('단기 반등: 5일선 위 77%'));
+assert(html.includes('630 / 900') && html.includes('<details class="mt-cx-more">'));
+assert(html.includes('오늘 후보 2건') && html.includes('포착 적음') && html.includes('하락 추세 속 단기 반등 구간이라'));
+assert(html.includes('추적 미집계') && !/사세요|파세요|매수하세요|매도하세요/.test(html));
+const tracked=T.buildCloseOverview_({scanners:{asOf:'2026-12-04',previousTrackDate:'2026-12-03',groups:{liveFlow:{candidates:7,tracked:3,trackDelta:-7},trendBreakout:{candidates:1,tracked:2},bottomFormation:{candidates:0}}}});
+assert(tracked.includes('신규 추적 ↘ −7') && tracked.includes('신규 추적 ↗ +2') && tracked.includes('신규 추적 없음'));
 const noData=T.buildCloseOverview_({});
-assert(!noData.includes('mt-close-read') && !noData.includes('mt-close-take'));
+assert(!noData.includes('mt-close-read') && !noData.includes('mt-close-take') && !noData.includes('mt-cx-verdict'));
 console.log('마감 집계 해석·사이트 체크포인트 항목 통과');
