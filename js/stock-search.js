@@ -375,7 +375,7 @@
     { code: 'DOW_INDEX', name: '다우존스', aliases: 'dow 다우 다우존스' },
     { code: 'SOX', name: '필라델피아 반도체지수', aliases: 'sox phlx 필라델피아 필라델피아반도체 반도체지수' }
   ];
-  var indexStudies = { cloud: false, bollinger: false, sr: false, rsi: false, divergence: false, volmult: false, vp: false, trace: false };   // 이동평균선은 단기(3·5·20·60)·장기(112·224·448) 두 옵션
+  var indexStudies = { cloud: false, bollinger: false, waveband: false, sr: false, rsi: false, divergence: false, volmult: false, vp: false, trace: false };   // 이동평균선은 단기(3·5·20·60)·장기(112·224·448) 두 옵션
   var indexWaveState = { enabled: false, level: 'medium', trend: false };   // trend: 파동 박스 안 추세선
   var indexStudySeries = [];
   var indexSrCleanup = null;
@@ -1441,13 +1441,15 @@
         if (indexStudies.bollinger) indexStudySeries = indexStudySeries.concat(core.addBollingerBands(indexChart, LWC, currentBars));
         if (indexStudies.cloud) {
           var cloud = core.ichimokuCloudPoints(currentBars, indexTimeframe);
+          var cloudPal = core.studyPalette ? core.studyPalette('ichimoku') : null;
           ['spanA', 'spanB'].forEach(function (key) {
-            var line = indexChart.addSeries(LWC.LineSeries, { color: '#939ca8', lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
+            var line = indexChart.addSeries(LWC.LineSeries, { color: ICHIMOKU_BORDER_COLOR, lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
             line.setData(cloud.map(function (point) { return { time: point.time, value: point[key] }; }));
             indexStudySeries.push(line);
           });
-          if (indexStudySeries.length && cloud.length) indexStudySeries[indexStudySeries.length - 1].attachPrimitive(core.createCloudPrimitive(cloud.map(function (point) { return { time: point.time, a: point.spanA, b: point.spanB }; }), 'rgba(147,156,168,0.15)'));
+          if (indexStudySeries.length && cloud.length) indexStudySeries[indexStudySeries.length - 1].attachPrimitive(core.createCloudPrimitive(cloud.map(function (point) { return { time: point.time, a: point.spanA, b: point.spanB }; }), cloudPal ? cloudPal.fill : ICHIMOKU_CLOUD_FILL));
         }
+        if (indexStudies.waveband && typeof core.addWaveBand === 'function') indexStudySeries = indexStudySeries.concat(core.addWaveBand(indexChart, LWC, currentBars));
         if (indexStudies.sr && global.NineChartSR) {
           var result = global.NineChartSR.levels(currentBars, null, { timeframe: indexTimeframe });
           if (indexSrCleanup) indexSrCleanup.update(result);
@@ -1583,8 +1585,9 @@
             + '<div class="nine-chart-ranges">' + [[30, '1개월'], [90, '3개월'], [180, '6개월'], [365, '1년'], [1095, '3년'], [0, '전체']].map(function (range) { return '<button type="button" class="nine-range-btn" data-index-range="' + range[0] + '">' + range[1] + '</button>'; }).join('') + '</div>'
             + '<div class="ss-chart-studies ss-index-studies" role="group" aria-label="차트 보조지표">'
             + maToggleHtml('data-index-study="ma"')
-            + [['cloud', '일목균형표(구름) 표시'], ['bollinger', '볼린저 밴드'], ['sr', '지지·저항 표시']].map(function (option) {
-              return '<label><input type="checkbox" data-index-study="' + option[0] + '"' + (indexStudies[option[0]] ? ' checked' : '') + ' /> ' + option[1] + '</label>';
+            // 2026-12-04 사용자 지적("지수 차트에는 반영이 안되어 있어"): 종목 차트와 같은 파동 리본·색 선택을 지수 차트에도 붙인다.
+            + [['cloud', '일목균형표(구름) 표시', 'ichimoku'], ['bollinger', '볼린저 밴드', 'bollinger'], ['waveband', '파동 리본', 'waveband'], ['sr', '지지·저항 표시', '']].map(function (option) {
+              return '<label' + (option[2] ? ' data-study-detail="' + option[2] + '"' : '') + '><input type="checkbox" data-index-study="' + option[0] + '"' + (indexStudies[option[0]] ? ' checked' : '') + ' /> ' + option[1] + '</label>';
             }).join('')
             + '<span class="ss-index-wave-group"><label><input type="checkbox" data-index-study="wave"' + (indexWaveState.enabled ? ' checked' : '') + ' /> 파동 분석</label>'
             + '<select data-index-wave-level aria-label="파동 규모"><option value="major">대파동</option><option value="medium">중파동</option><option value="minor">소파동</option></select>'
@@ -1596,8 +1599,12 @@
             }).join('') + '</div>'
             + '</div>'
             + '<div class="ss-index-chart" id="ssIndexChart"></div>';
+          var rerenderIndex = function () { if (indexChart && indexBars.length) renderIndexChart(panel, row.code); };
           if (global.NineUI.chartOptions) global.NineUI.chartOptions(panel, { details: {
-            ma: maDetailRenderer(function () { if (indexChart && indexBars.length) renderIndexChart(panel, row.code); })
+            ma: maDetailRenderer(rerenderIndex),
+            ichimoku: coreDetailRenderer(function (core) { return core.studyPaletteDetail('ichimoku', rerenderIndex); }),
+            bollinger: coreDetailRenderer(function (core) { return core.studyPaletteDetail('bollinger', rerenderIndex); }),
+            waveband: coreDetailRenderer(function (core) { return core.waveBandDetail(rerenderIndex); })
           } });
           syncIndexCapabilities(panel, bars);
           panel.querySelectorAll('[data-index-study]').forEach(function (input) {
