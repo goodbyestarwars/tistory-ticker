@@ -55,6 +55,8 @@
 
   CSS += "#nineLanding .nl-modal{z-index:10}";
 
+  CSS += "\n#nineLanding.nl{background:radial-gradient(ellipse at 16% 15%,rgba(160,119,49,.12),transparent 48%),radial-gradient(ellipse at 90% 88%,rgba(99,25,38,.15),transparent 48%),#091b16;color:#f8eedc}\n#nineLanding .nl-layout{background:#10281f;box-shadow:0 24px 72px rgba(0,0,0,.26)}\n#nineLanding .nl-visual{background:#10281f}\n#nineLanding .nl-login-panel{background:radial-gradient(ellipse at 100% 0,rgba(204,173,101,.08),transparent 65%),#142e25}\n#nineLanding .nl-sketch{filter:none!important;mask-image:linear-gradient(to right,#000 70%,transparent);-webkit-mask-image:linear-gradient(to right,#000 70%,transparent)}\n#nineLanding .nl-tribute-kicker{color:#c9b98e}\n#nineLanding .nl-tribute-title{color:#fff4de}\n#nineLanding .nl-tribute-dates{color:#e0c68f}\n#nineLanding .nl-tribute-name{color:#a9baa7}\n#nineLanding .nl-tribute-epithet{color:#e5ca94}\n#nineLanding .nl-tribute-message{color:#e5e9da}\n#nineLanding .nl-christmas-greeting{font-family:var(--font-ui,\"Pretendard Variable\",sans-serif);font-size:12px;font-weight:600;letter-spacing:.24em;line-height:1.6;color:#d6b978;margin:0 0 12px}\n#nineLanding .nl-sub{color:#d9e1d2;margin-top:0}\n#nineLanding .nl-actions .nl-btn.primary{background:#8c293b;border-color:#8c293b;color:#fff2df;box-shadow:0 6px 18px rgba(47,6,16,.18)}\n#nineLanding .nl-actions .nl-btn.primary:hover{background:#a33549;border-color:#a33549}\n#nineLanding .nl-actions .nl-btn.ghost{background:transparent;color:#eadbb7;border-color:#8e8059}\n#nineLanding .nl-actions .nl-btn.ghost:hover{background:rgba(216,187,120,.08)}\n#nineLanding .nl-btn:focus-visible,#nineLanding .nl-x:focus-visible,#nineLanding .nl-pv:focus-visible{outline-color:#e8c57a}\n#nineLanding .nl-modal{background:rgba(5,17,12,.72)}\n#nineLanding .nl-card{background:#f7f0df;border-color:#e1d1ac;box-shadow:0 24px 70px rgba(0,0,0,.35)}\n#nineLanding .nl-google,#nineLanding .nl-google:visited{background:#8c293b;border-color:#8c293b;color:#fff4e2}\n#nineLanding .nl-google:hover{background:#a33549}\n#nineLanding .nl-x{background:#efe5d0;color:#244d3c;border-color:#d9c7a0}\n#nineLanding .nl-card .nl-btn.primary{background:#8c293b;border-color:#8c293b;color:#fff4e2}\n#nineLanding .nl-card .nl-btn.ghost{background:#f2e8d3;border-color:#d2bd8c;color:#294336}\n@media(max-width:720px){#nineLanding .nl-christmas-greeting{font-size:11px;margin-bottom:9px;letter-spacing:.18em}}\n";
+
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }
   function seen() { try { return global.sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return false; } }
@@ -118,17 +120,17 @@
     }
   }
 
-  /* 사진: USA International Trade Administration / Wikimedia Commons, Public Domain. CSS 흑백·크롭 적용. */
-  var PHOTO = 'https://upload.wikimedia.org/wikipedia/commons/d/d4/Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_%28cropped%29.jpg';
+  /* 크리스마스 헌정 초상: 사용자 요청으로 생성한 AI 일러스트. */
+  var PHOTO = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/landing-buffett-christmas.png';
 
   function build(naverConfigured) {
-    root.innerHTML = '<div class="nl-layout"><div class="nl-login-panel">' +
+    root.innerHTML = '<div class="nl-layout"><div class="nl-login-panel"><p class="nl-christmas-greeting">MERRY CHRISTMAS</p>' +
       '<p class="nl-sub">오늘도, 나만의 투자 원칙으로.</p>' +
       '<p class="nl-note" data-nl-error role="status" hidden></p>' +
       '<div class="nl-actions"><button type="button" class="nl-btn primary" data-nl-login="1">로그인</button>' +
       '<button type="button" class="nl-btn ghost" data-nl-guest="1">비회원으로 둘러보기</button></div></div>' +
       '<figure class="nl-visual" aria-label="워런 버핏 추모">' +
-      '<img class="nl-sketch" style="width:53% !important;height:100% !important;object-fit:cover !important;object-position:50% 22% !important" src="' + PHOTO + '" alt="워런 버핏 정면 초상" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">' +
+      '<img class="nl-sketch" style="width:53% !important;height:100% !important;object-fit:cover !important;object-position:50% 22% !important" src="' + PHOTO + '" alt="산타 모자와 버건디 머플러를 착용한 워런 버핏 크리스마스 헌정 이미지" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">' +
       '<figcaption class="nl-tribute"><p class="nl-tribute-kicker">가치투자의 전설</p><h1 class="nl-tribute-title">워런 버핏</h1>' +
       '<p class="nl-tribute-dates">1930 ~ 2026.12</p><p class="nl-tribute-name">Warren E. Buffett</p><p class="nl-tribute-epithet">오마하의 현인</p><p class="nl-tribute-message">오래도록,<br>당신의 지혜를 기억하겠습니다.</p></figcaption>' +
       '</figure></div>' +
