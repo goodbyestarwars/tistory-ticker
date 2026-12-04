@@ -305,6 +305,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     container.innerHTML = buildShell();
     wireTabs(container);
     syncScannerGroup(container);
+    openScannerFromHash_(container);
     renderTabDesc(container);
     updateMeta(container);
     renderList(container);
@@ -431,6 +432,17 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         if (groupFor(activeTab)) loadScanPerformance(container);
       });
     });
+  }
+
+  // 2026-12-05 증시온도 '검색기 포착 현황'에서 검색기별 바로가기: /page/pattern-scan#scanner=<메뉴 key>.
+  // 알려진 메뉴 key일 때만 해당 기간 분류로 옮긴 뒤 기존 탭 클릭 경로를 그대로 탄다(상태 초기화·이력 기준 동일).
+  function openScannerFromHash_(container) {
+    var m = /(?:^#|&)scanner=([A-Za-z]+)/.exec(String(global.location && global.location.hash || ''));
+    if (!m || !groupFor(m[1]) || m[1] === activeTab) return;
+    Object.keys(SCANNER_GROUPS).forEach(function (g) { if (SCANNER_GROUPS[g].indexOf(m[1]) >= 0) activeGroup = g; });
+    syncScannerGroup(container);
+    var btn = container.querySelector('[data-tab="' + m[1] + '"]');
+    if (btn) btn.click();
   }
 
   function syncScannerGroup(container) {

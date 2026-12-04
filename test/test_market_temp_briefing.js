@@ -26,7 +26,7 @@ const payload = (b, o = {}) => Object.assign({ today: '2026-10-26', session: { p
   briefing: b, next: { targetDate: '2026-10-27', targetLabel: '10/27(화)', scheduledAt: '2026-10-27 07:00:00' } }, o);
 
 let r = t.renderBriefing_(payload(brief()));
-assert.equal(r.title, '시장 브리핑 · 10/26(월)');
+assert.equal(r.title, '새벽 미국 장 브리핑 · 10/26(월)');
 assert.equal(r.meta, '07:00 확정 · 미국장 마감 기준');
 assert(r.final && r.body.includes('하락 우세') && r.body.includes('오늘 시초는 내려서 시작할 가능성이 높습니다'), '오늘 브리핑 결론');
 assert(r.body.includes('-1.21%') && r.body.includes('-2.60%') && r.body.includes('+14.09%') && r.body.includes('-6.72%'), '미국 지표 수치');
@@ -61,7 +61,7 @@ assert(r.meta.startsWith('07:40 확정(지연 생성)'), r.meta);
 // 지난 거래일 브리핑(주말·개장 전)은 그렇게 표시하고 다음 예정을 알린다
 r = t.renderBriefing_(payload(brief({ targetDate: '2026-10-23', targetLabel: '10/23(금)', firstConfirmedAt: '2026-10-23 07:00:02', scheduledAt: '2026-10-23 07:00:00' }),
   { today: '2026-10-24', next: { targetDate: '2026-10-26', targetLabel: '10/26(월)', scheduledAt: '2026-10-26 07:00:00' } }));
-assert.equal(r.title, '시장 브리핑 · 10/23(금)');
+assert.equal(r.title, '새벽 미국 장 브리핑 · 10/23(금)');
 assert(r.meta.includes('지난 거래일 브리핑') && r.meta.includes('다음 10/26(월) 07:00 확정 예정'), r.meta);
 assert(r.body.includes('10/23(금) 시초는 내려서'), '오늘이 아니면 날짜로 쓴다');
 
@@ -72,7 +72,7 @@ assert(!/[+-]\d+\.\d\d%/.test(r.body.replace(/20261022|20261023/g, '')), '미확
 r = t.renderBriefing_(payload(brief({ status: 'failed', snapshot: null, firstConfirmedAt: null, lastError: null })));
 assert(r.meta.includes('확정하지 못했습니다') && r.body.includes('브리핑 미확정'));
 r = t.renderBriefing_(payload(null, { today: '2026-10-24' }));
-assert(r.title === '시장 브리핑 · 10/27(화)' && r.meta.includes('아직 확정된 브리핑이 없습니다'), r.title);
+assert(r.title === '새벽 미국 장 브리핑 · 10/27(화)' && r.meta.includes('아직 확정된 브리핑이 없습니다'), r.title);
 
 // 야간선물 없음 / 미국 휴장 표기
 r = t.renderBriefing_(payload(brief({ snapshot: snap({ night: { included: false, reason: 'missing' } }) })));
