@@ -21,8 +21,8 @@
   var CONTAINER_SELECTOR = '#pattern-scan';
   var KIWOOM_VM_URL = 'https://goodbyestar.cloud';
   var PATTERN_SCRIPT_URL = document.currentScript && document.currentScript.src;
-  var PATTERN_CORE_URL = PATTERN_SCRIPT_URL ? new URL('chart-core.js?v=20261204-wave-time', PATTERN_SCRIPT_URL).href
-    : 'https://goodbyestarwars.github.io/tistory-ticker/js/chart-core.js?v=20261204-wave-time';
+  var PATTERN_CORE_URL = PATTERN_SCRIPT_URL ? new URL('chart-core.js?v=20261204-study-colors', PATTERN_SCRIPT_URL).href
+    : 'https://goodbyestarwars.github.io/tistory-ticker/js/chart-core.js?v=20261204-study-colors';
   var SCAN_PERFORMANCE_PUBLIC_URL = KIWOOM_VM_URL + '/scan-performance-public';
   var FETCH_TIMEOUT_MS = 15000;
   // 목록은 VM에서 캐시 파일 서빙이라 이 안에 안 들어오면 GAS 폴백이 낫다.
@@ -2876,7 +2876,8 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       try {
         var bandPts = pairIchimokuBand(ichi.senkouA, ichi.senkouB);
         if (bandPts.length > 1) {
-          var cloudPrimitive = createIchimokuCloudPrimitive(bandPts, ICHIMOKU_CLOUD_FILL);
+          var cloudPal = global.NineChartCore && global.NineChartCore.studyPalette ? global.NineChartCore.studyPalette('ichimoku') : null;
+          var cloudPrimitive = createIchimokuCloudPrimitive(bandPts, cloudPal ? cloudPal.fill : ICHIMOKU_CLOUD_FILL);
           seriesByKey.senkouA.attachPrimitive(cloudPrimitive);
           psIchimokuCloudPrimitive = { series: seriesByKey.senkouA, primitive: cloudPrimitive };
         }

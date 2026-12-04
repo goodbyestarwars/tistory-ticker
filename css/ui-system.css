@@ -107,6 +107,18 @@
 .nine-ma-add span { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #e8eefb; color: #2563eb; font-size: 16px; }
 .nine-ma-reset { color: var(--ui-muted); font-weight: 500; }
 .nine-ma-add:hover, .nine-ma-reset:hover { background: var(--ui-accent-soft); }
+/* 보조지표 색 선택·하위 표시(2026-12-04: 일목·볼린저 색, 파동 리본의 각도·기간대칭) */
+.nine-study-swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.nine-study-swatch { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 8px; border: 1px solid var(--ui-rule); border-radius: 999px; background: var(--ui-surface); color: var(--ui-ink); font: 500 13px/1 var(--font-ui); cursor: pointer; }
+.nine-study-swatch i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.nine-study-swatch.is-on { border-color: var(--ui-ink); font-weight: 700; }
+.nine-study-swatch:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.nine-study-subs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.nine-study-subs label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.nine-study-subs small { flex-basis: 100%; padding-left: 22px; color: var(--ui-muted); font-size: 12px; font-weight: 400; }
+html.dark .nine-study-swatch { background: var(--dk-inner); border-color: var(--dk-line); color: var(--dk-text); }
+html.dark .nine-study-swatch.is-on { border-color: var(--dk-text); }
+html.dark .nine-study-subs small { color: var(--dk-sub); }
 @media (max-width: 720px) {
   .nine-studies-pop {
     position: fixed; z-index: 1001; top: auto; right: 0; bottom: 0; left: 0;

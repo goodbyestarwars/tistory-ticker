@@ -12,7 +12,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2026-12-04-wave-time';
+  var VERSION = '2026-12-04-study-colors';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var CANDLE_UP = '#d24f45';       // 상승 빨강
   var CANDLE_DOWN = '#1261c4';     // 하락 파랑
@@ -45,7 +45,7 @@
     divergence: { file: 'js/chart-divergence.js', global: 'NineChartDivergence', v: '20261022-div1', needs: ['wave'] },
     autowave: { file: 'js/auto-wave.js', global: 'AutoWave', v: '20261105-shape-selection' },
     memo: { file: 'js/chart-memo.js', global: 'NineChartMemo', v: '' },
-    sr: { file: 'js/chart-sr.js', global: 'NineChartSR', v: '20261203-sr-volume1' },
+    sr: { file: 'js/chart-sr.js', global: 'NineChartSR', v: '20261204-sr-fill' },
     vp: { file: 'js/volume-profile-analysis.js', global: 'NineVolumeProfile', v: '20261019-vp1' }
   };
 
@@ -574,13 +574,64 @@
     return out;
   }
 
+  // ---- 보조지표 색 선택(2026-12-04 사용자 요청: 일목균형표 3~4색, 볼린저 밴드 밝은 색 3~4색) ----
+  // 첫 항목이 기존 색(기본값)이다. 고른 색은 브라우저에 저장해 종목 차트·종목분석·차트검색이 같은 색을 쓴다.
+  var STUDY_PALETTES = {
+    ichimoku: [
+      { key: 'sky', label: '하늘', fill: ICHIMOKU_CLOUD_FILL, swatch: '#5aaad7' },
+      { key: 'mint', label: '민트', fill: 'rgba(32,190,140,0.32)', swatch: '#20be8c' },
+      { key: 'violet', label: '보라', fill: 'rgba(150,110,230,0.32)', swatch: '#966ee6' },
+      { key: 'gray', label: '회색', fill: 'rgba(130,140,155,0.32)', swatch: '#828c9b' }
+    ],
+    bollinger: [
+      { key: 'gold', label: '노랑', line: '#d9a600', mid: '#e6bc30', fill: 'rgba(230,190,35,0.08)', swatch: '#f0c419' },
+      { key: 'cyan', label: '하늘', line: '#1fb5d6', mid: '#66d9e8', fill: 'rgba(31,181,214,0.08)', swatch: '#3bc9db' },
+      { key: 'pink', label: '분홍', line: '#f0609a', mid: '#faa2c1', fill: 'rgba(240,96,154,0.07)', swatch: '#f783ac' },
+      { key: 'lime', label: '연두', line: '#74c21a', mid: '#a9e34b', fill: 'rgba(116,194,26,0.08)', swatch: '#94d82d' }
+    ]
+  };
+  var STUDY_COLOR_STORE = 'nine-chart-study-colors';
+  var studyColorChoice = {};
+  try { studyColorChoice = JSON.parse(global.localStorage.getItem(STUDY_COLOR_STORE) || '{}') || {}; } catch (e) { studyColorChoice = {}; }
+  function studyPalette(kind) {
+    var list = STUDY_PALETTES[kind] || [];
+    return list.filter(function (p) { return p.key === studyColorChoice[kind]; })[0] || list[0] || null;
+  }
+  function setStudyPalette(kind, key) {
+    if (!(STUDY_PALETTES[kind] || []).some(function (p) { return p.key === key; })) return;
+    studyColorChoice[kind] = key;
+    try { global.localStorage.setItem(STUDY_COLOR_STORE, JSON.stringify(studyColorChoice)); } catch (e) { /* 이 페이지에서만 유지 */ }
+  }
+  // 보조지표 팝오버 오른쪽 상세에 넣는 색 단추. onChange 는 차트를 다시 그리는 화면 함수다.
+  function studyPaletteDetail(kind, onChange) {
+    return function (host) {
+      function draw() {
+        var cur = studyPalette(kind);
+        host.innerHTML = '<div class="nine-study-swatches" role="radiogroup" aria-label="색">' + (STUDY_PALETTES[kind] || []).map(function (p) {
+          var on = cur && cur.key === p.key;
+          return '<button type="button" role="radio" aria-checked="' + on + '" class="nine-study-swatch' + (on ? ' is-on' : '') + '" data-study-color="' + p.key + '">'
+            + '<i style="background:' + p.swatch + '"></i>' + p.label + '</button>';
+        }).join('') + '</div><p class="nine-studies-note">고른 색은 이 브라우저의 모든 차트에 적용됩니다.</p>';
+      }
+      host.onclick = function (event) {
+        var btn = event.target.closest && event.target.closest('[data-study-color]');
+        if (!btn) return;
+        setStudyPalette(kind, btn.getAttribute('data-study-color'));
+        draw();
+        if (typeof onChange === 'function') onChange();
+      };
+      draw();
+    };
+  }
+
   function addBollingerBands(chart, LWC, bars) {
     var points = bollingerPoints(bars, 20, 2);
     if (!points.length) return [];
+    var pal = studyPalette('bollinger');
     var specs = [
-      { key: 'upper', color: '#d9a600', width: 2 },
-      { key: 'middle', color: '#e6bc30', width: 1, style: LWC.LineStyle.Dashed },
-      { key: 'lower', color: '#d9a600', width: 2 }
+      { key: 'upper', color: pal.line, width: 2 },
+      { key: 'middle', color: pal.mid, width: 1, style: LWC.LineStyle.Dashed },
+      { key: 'lower', color: pal.line, width: 2 }
     ];
     var series = specs.map(function (spec) {
       var line = chart.addSeries(LWC.LineSeries, {
@@ -591,7 +642,7 @@
       return line;
     });
     if (typeof series[0].attachPrimitive === 'function') {
-      try { series[0].attachPrimitive(createCloudPrimitive(points.map(function (p) { return { time: p.time, a: p.upper, b: p.lower }; }), 'rgba(230,190,35,0.08)')); } catch (e) { /* 선은 유지 */ }
+      try { series[0].attachPrimitive(createCloudPrimitive(points.map(function (p) { return { time: p.time, a: p.upper, b: p.lower }; }), pal.fill)); } catch (e) { /* 선은 유지 */ }
     }
     return series;
   }
@@ -749,12 +800,41 @@
   function waveTimeText(leg) {
     if (!leg.prevBars) return leg.bars + '봉';
     var r = leg.bars / leg.prevBars;
-    if (!leg.confirmed) return leg.bars + '봉 · 직전 ' + leg.prevBars + '봉의 ' + Math.round(r * 100) + '% 채움';
+    if (!leg.confirmed) return leg.bars + '봉 · 직전 ' + leg.prevBars + '봉의 ' + (r < 1 ? Math.round(r * 100) + '% 채움' : r.toFixed(1) + '배(진행 중)');
     return leg.bars + '봉 · 직전 ' + leg.prevBars + '봉의 ' + r.toFixed(1) + '배' + (r > 0.8 && r < 1.25 ? '(기간 대칭)' : '');
+  }
+  function waveLegPlainText(leg) {
+    return (leg.kind === 'up' ? '상승 ' : '하락 ') + leg.bars + '봉 ' + (leg.pct > 0 ? '+' : '') + leg.pct.toFixed(0) + '%' + (leg.confirmed ? '' : ' · 진행 중');
   }
   function waveLegText(leg) {
     return (leg.kind === 'up' ? '상승 ' : '하락 ') + (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + leg.bars + '봉 '
       + (leg.pct > 0 ? '+' : '') + leg.pct.toFixed(0) + '%' + waveAsymText(leg) + (leg.confirmed ? '' : ' · 진행 중');
+  }
+  // 파동 리본 하위 표시(2026-12-04 사용자 요청: '각도'와 '기간대칭'을 상위 '파동 리본' 아래 하위 항목으로).
+  // 리본 자체는 상위 체크로 켜고, 각도 라벨(시작점 각도·직전 대비 배수·초반 가속)과 기간대칭 태그는 따로 끈다.
+  var WAVE_PARTS_STORE = 'nine-chart-waveband-parts';
+  var waveParts = { angle: true, time: true };
+  try { var savedParts = JSON.parse(global.localStorage.getItem(WAVE_PARTS_STORE) || 'null'); if (savedParts) waveParts = { angle: savedParts.angle !== false, time: savedParts.time !== false }; } catch (e) { /* 기본값 */ }
+  function waveBandParts() { return { angle: waveParts.angle, time: waveParts.time }; }
+  function setWaveBandParts(next) {
+    waveParts = { angle: next.angle !== false, time: next.time !== false };
+    try { global.localStorage.setItem(WAVE_PARTS_STORE, JSON.stringify(waveParts)); } catch (e) { /* 이 페이지에서만 유지 */ }
+  }
+  function waveBandDetail(onChange) {
+    return function (host) {
+      var p = waveBandParts();
+      host.innerHTML = '<div class="nine-study-subs">'
+        + '<label><input type="checkbox" data-wave-part="angle"' + (p.angle ? ' checked' : '') + ' /> 각도 <small>시작점 각도·직전 반대 파동 대비 배수·초반 가속</small></label>'
+        + '<label><input type="checkbox" data-wave-part="time"' + (p.time ? ' checked' : '') + ' /> 기간대칭 <small>직전 반대 파동 봉 수 대비 배수·진행률</small></label>'
+        + '</div><p class="nine-studies-note">왼쪽 파동 리본을 켠 상태에서 하위 표시만 고릅니다.</p>';
+      host.onchange = function (event) {
+        var key = event.target.getAttribute('data-wave-part');
+        if (!key) return;
+        var next = waveBandParts(); next[key] = event.target.checked;
+        setWaveBandParts(next);
+        if (typeof onChange === 'function') onChange();
+      };
+    };
   }
   function waveRgba(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
   function createWaveBandPrimitive(band, dark, onLegs) {
@@ -853,10 +933,11 @@
                     ctx.lineWidth = 1.4 * r; ctx.stroke();
                     ctx.fillStyle = solid ? '#ffffff' : (dark ? '#ffffff' : waveRgba(rgb, 1)); ctx.fillText(txt, lx, cy + 0.5 * r);
                   }
+                  var parts = waveBandParts();
                   (band.legs || []).forEach(function (leg) {
                     var up = leg.kind === 'up', x = ts.timeToCoordinate(leg.startTime), y = s.priceToCoordinate(leg.startPrice);
                     if (x == null || y == null) return;
-                    label(x * r, y * v + (up ? 4 * r : -4 * r), up, waveLegText(leg), up ? UPC : DNC, false);
+                    label(x * r, y * v + (up ? 4 * r : -4 * r), up, parts.angle ? waveLegText(leg) : waveLegPlainText(leg), up ? UPC : DNC, false);
                   });
                   // 파동 아래 각도 태그: 확대해서 시작점 라벨이 화면 밖이어도 보이는 구간 가운데 리본 아래에 각 파동 각도를 단다.
                   var W = scope.bitmapSize.width, H = scope.bitmapSize.height;
@@ -870,7 +951,8 @@
                     });
                     if (vis.length < 3) return;
                     var m = vis[Math.floor(vis.length / 2)], up = leg.kind === 'up', rgb = up ? UPC : DNC;
-                    var txt = (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + waveTimeText(leg);
+                    if (!parts.angle && !parts.time) return;
+                    var txt = [parts.angle ? (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '°' : '', parts.time ? waveTimeText(leg) : ''].filter(Boolean).join(' · ');
                     ctx.font = '700 ' + (10 * r) + 'px sans-serif';
                     var w = ctx.measureText(txt).width + 10 * r, hh = 16 * r;
                     var cx = Math.min(Math.max(m.x, w / 2 + 2 * r), W - w / 2 - 2 * r), cy = Math.min(m.y + hh / 2 + 6 * r, H - hh / 2 - 2 * r);
@@ -884,7 +966,7 @@
                     ctx.fillStyle = waveRgba(rgb, 1); ctx.fillText(txt, cx, cy + 0.5 * r);
                     ctx.font = '700 ' + (11 * r) + 'px sans-serif';
                   });
-                  band.strong.forEach(function (g) {
+                  if (parts.angle) band.strong.forEach(function (g) {
                     var x = ts.timeToCoordinate(g.time), y = s.priceToCoordinate(g.low);
                     if (x == null || y == null) return;
                     label(x * r, y * v + 4 * r, true, '초반 ' + Math.round(g.ang) + '°' + (g.lowVol ? ' · 저변동' : ''), UPC, true);
@@ -914,9 +996,11 @@
   }
   function waveBandLegend(band) {
     var l = band && band.last;
-    if (!l) return '각도·기간 대칭: 봉 부족';
+    if (!l) return '파동 리본: 봉 부족';
     var lastStrong = band.strong[band.strong.length - 1];
-    var head = l.leg ? waveLegText(l.leg)
+    var parts = waveBandParts();
+    if (l.leg && !parts.angle) return '파동 리본 · ' + waveLegPlainText(l.leg) + (parts.time ? ' · ' + waveTimeText(l.leg) : '');
+    var head = l.leg ? waveLegText(l.leg) + (parts.time ? ' · ' + waveTimeText(l.leg) : '')
       : (l.dir > 0 ? '상승 파동' : '하락 파동') + ' ' + l.bars + '봉째 · 각도 ' + (l.ang > 0 ? '+' : '') + Math.round(l.ang) + '°';
     return head + (lastStrong ? ' · 최근 초반 가속 ' + lastStrong.time + (lastStrong.lowVol ? '(저변동)' : '') : '');
   }
@@ -2228,7 +2312,8 @@
     MA_LINE_LIMIT: MA_LINE_LIMIT, MA_SOURCES: MA_SOURCES, defaultMaLines: defaultMaLines, normalizeMaLines: normalizeMaLines, maLineColor: maLineColor, maLineStudies: maLineStudies,
     onThemeChange: onThemeChange, observeResize: observeResize, createScope: createScope,
     registerChart: registerChart, zoomBars: zoomBars, fitBars: fitBars, installSmoothWheelZoom: installSmoothWheelZoom,
-    movingAveragePoints: movingAveragePoints, bollingerPoints: bollingerPoints, addBollingerBands: addBollingerBands, waveBandPoints: waveBandPoints, addWaveBand: addWaveBand, waveBandLegend: waveBandLegend, installVerticalPan: installVerticalPan, chartDate: chartDate, compactVolume: compactVolume,
+    movingAveragePoints: movingAveragePoints, bollingerPoints: bollingerPoints, addBollingerBands: addBollingerBands, waveBandPoints: waveBandPoints, addWaveBand: addWaveBand, waveBandLegend: waveBandLegend, waveBandParts: waveBandParts, setWaveBandParts: setWaveBandParts, waveBandDetail: waveBandDetail,
+    STUDY_PALETTES: STUDY_PALETTES, studyPalette: studyPalette, setStudyPalette: setStudyPalette, studyPaletteDetail: studyPaletteDetail, installVerticalPan: installVerticalPan, chartDate: chartDate, compactVolume: compactVolume,
     candleOptions: candleOptions, addCandles: addCandles, installCandleStyle: installCandleStyle, bindVolumeStyle: bindVolumeStyle,
     addMovingAverageLine: addMovingAverageLine, addVolumePane: addVolumePane,
     futureBarTimes: futureBarTimes, rollingMidpoint: rollingMidpoint, ichimokuCloudPoints: ichimokuCloudPoints, createCloudPrimitive: createCloudPrimitive,
