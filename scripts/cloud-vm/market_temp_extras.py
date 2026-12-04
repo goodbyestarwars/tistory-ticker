@@ -81,6 +81,25 @@ def _index_ma(rows, sessions, window=60):
     return {'close': round(rows[days[0]], 2), 'ma': round(average, 2), 'above': rows[days[0]] > average}
 
 
+def _investor(conn, market, basis):
+    """기준일 시장별 외국인·기관·개인 순매수(억원)와 직전 5거래일 합. 기준일 행이 없으면 None(다른 날로 대체하지 않는다)."""
+    try:
+        rows = conn.execute(
+            'SELECT date, frgn_amt, orgn_amt, ind_amt FROM investor_trend_daily '
+            'WHERE market=? AND date<=? ORDER BY date DESC LIMIT 6', (market, basis.replace('-', ''))).fetchall()
+    except sqlite3.OperationalError:
+        return None
+    if not rows or rows[0][0] != basis.replace('-', '') or not all(
+            isinstance(v, (int, float)) and math.isfinite(v) for v in rows[0][1:]):
+        return None
+    prior = [r for r in rows[1:] if all(isinstance(v, (int, float)) and math.isfinite(v) for v in r[1:3])]
+
+    def total(index):
+        return round(math.fsum(r[index] for r in prior), 1) if len(prior) == 5 else None
+    return {'date': basis, 'foreign': round(rows[0][1], 1), 'institution': round(rows[0][2], 1),
+            'individual': round(rows[0][3], 1), 'foreignPrior5': total(1), 'institutionPrior5': total(2)}
+
+
 def _market_result(returns, windows, index_change, index_ma=None):
     count = len(returns)
     middle = median(returns) if count else None
@@ -145,6 +164,7 @@ def market_summary(conn, members, basis, previous=None):
         closes, confirmed = series[market]
         results[market] = _market_result(returns[market], windows[market], index_change,
                                          _index_ma({**closes, **confirmed}, sessions))
+        results[market]['investor'] = _investor(conn, market, basis)
     results['all'] = {'aboveMA': _ma_stats({
         window: windows['KOSPI'][window] + windows['KOSDAQ'][window] for window in WINDOWS
     })}

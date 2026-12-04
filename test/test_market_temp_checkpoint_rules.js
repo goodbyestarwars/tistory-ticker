@@ -93,16 +93,28 @@ assert(html.includes('오늘 후보 2건') && html.includes('포착 적음') && 
 assert(html.includes('추적 미집계') && !/사세요|파세요|매수하세요|매도하세요/.test(html));
 const tracked=T.buildCloseOverview_({scanners:{asOf:'2026-12-04',previousTrackDate:'2026-12-03',groups:{liveFlow:{candidates:7,tracked:3,trackDelta:-7},trendBreakout:{candidates:1,tracked:2},bottomFormation:{candidates:0}}}});
 assert(tracked.includes('신규 추적 ↘ −7') && tracked.includes('신규 추적 ↗ +2') && tracked.includes('신규 추적 없음'));
-// 2026-12-05 오늘 신규 진입: 20·60일선 위 비율 50% 이상, 코스피 지수 60일선 위 - 3개 공격, 2개 보통, 1개 이하 쉬기. 미집계는 미충족.
-const em=(p20,p60,above)=>({all:{aboveMA:{20:{pct:p20},60:{pct:p60}}},KOSPI:{indexMA60:above==null?null:{close:100,ma:90,above}}});
-assert.equal(T.entryReading_(em(60,55,true)).info.tag,'공격');
-assert.equal(T.entryReading_(em(60,55,false)).info.tag,'보통');
-assert.equal(T.entryReading_(em(60,55,null)).info.tag,'보통');
-assert.equal(T.entryReading_(em(64.9,29,false)).info.tag,'쉬기');
-assert.equal(T.entryReading_(em(49.9,50,true)).info.tag,'보통');
+// 2026-12-05 오늘 신규 진입(종합): 지수 충격·상승하락 종목·외국인+기관·60일선 위 종목·코스피 60일선을 −2~+2로 합산.
+const mk=(o)=>({all:{aboveMA:{20:{pct:o.p20},60:{pct:o.p60}}},
+  KOSPI:{indexChangePct:o.idx,sample:o.s,up:o.up,down:o.down,indexMA60:o.above==null?null:{close:100,ma:90,above:o.above},investor:o.inv||null},
+  KOSDAQ:{indexChangePct:o.idx,sample:o.s,up:o.up,down:o.down}});
+const crashDay=T.entryReading_(mk({idx:-5.2,s:100,up:17,down:81,p20:64.9,p60:29,above:false,inv:{foreign:-12000,institution:3000,foreignPrior5:5000,institutionPrior5:1000}}));
+assert.equal(crashDay.info.tag,'쉬기'); assert(crashDay.crash && crashDay.total<=-5);
+assert(crashDay.factors.find(f=>f.key==='flow').note.includes('매도 전환'));
+assert.equal(T.entryReading_(mk({idx:1.4,s:100,up:70,down:25,p20:65,p60:62,above:true,inv:{foreign:3000,institution:500}})).info.tag,'공격');
+assert.equal(T.entryReading_(mk({idx:0.2,s:100,up:48,down:45,p20:55,p60:45,above:true})).info.tag,'보통');
+assert.equal(T.entryReading_(mk({idx:-1.2,s:100,up:30,down:65,p20:40,p60:45,above:true})).info.tag,'쉬기');
+assert.equal(T.entryReading_({KOSPI:{indexMA60:{close:1,ma:2,above:false}}}).info.tag,'판정 보류');
 assert.equal(T.entryReading_({}),null);
-assert(html.includes('오늘 신규 진입') && html.includes('mt-cx-level is-negative') && html.includes('백테스트로 검증된 매매 신호가 아니며'));
-assert(html.includes('코스피 지수 60일선') && html.includes('미집계') && html.includes('진입 판정에 쓰지 않음'));
+const flowMissing=T.entryReading_(mk({idx:0.5,s:100,up:50,down:45,p20:55,p60:55,above:true}));
+assert.equal(flowMissing.known,4); assert(flowMissing.factors.find(f=>f.key==='flow').value==='미집계');
+// 폭락일 국면은 혼조가 아니라 급락장(이평선보다 하루 충격 우선).
+const crashPhase=T.strengthReading_(Object.assign(mk({idx:-5.2,s:100,up:17,down:81}),{all:{aboveMA:{5:{pct:36.8},20:{pct:64.9},60:{pct:29},224:{pct:14.3}}}}));
+assert.equal(crashPhase.phase.tag,'급락장');
+const crashFacts=f(Object.assign(data(400,2100),{closeOverview:{market:{asOf:'2026-12-04',markets:Object.assign(mk({idx:-5.2,s:100,up:17,down:81}),{all:{aboveMA:{5:{pct:36.8},20:{pct:64.9},60:{pct:29},224:{pct:14.3}}}})}}}),[...sell,vol(70),fx(8)],macro([20,16],[28800,29700],[10500,11500]));
+assert(crashFacts.items[0].label==='오늘 장의 국면: 급락장' && crashFacts.items[0].evidence.includes('하락 종목 81%'));
+assert(crashFacts.avoid.some(a=>a.includes('물타기나 투매')) && !crashFacts.avoid.some(a=>a.includes('합산')));
+assert(html.includes('오늘 신규 진입') && html.includes('mt-cx-level is-neutral') && html.includes('5개 중 3개 반영') && html.includes('백테스트로 검증된 매매 신호가 아니며'));
+assert(html.includes('코스피 지수 60일선') && html.includes('미집계') && html.includes('진입 판정에 쓰지 않음') && html.includes('#scanner=sideBreakout'));
 const noData=T.buildCloseOverview_({});
 assert(!noData.includes('오늘 신규 진입'));
 assert(!noData.includes('mt-close-read') && !noData.includes('mt-close-take') && !noData.includes('mt-cx-verdict'));

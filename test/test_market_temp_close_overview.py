@@ -119,3 +119,20 @@ def test_close_overview_shows_previous_session_until_tonight_batch(monkeypatch):
     monkeypatch.setattr(extras, 'scanner_summary', lambda conn, cache, basis, now: {'asOf': basis})
     _, current, shown = extras.close_overview(None, {'x': 1}, now)
     assert shown == current and shown['market']['asOf'] == today.isoformat()
+
+
+def test_investor_uses_exact_basis_row_and_full_prior_week():
+    conn = sqlite3.connect(':memory:')
+    conn.execute('CREATE TABLE investor_trend_daily(market, date, ind_amt, frgn_amt, orgn_amt, updated_at, index_close)')
+    days = ['20261127', '20261128', '20261201', '20261202', '20261203', '20261204']
+    conn.executemany('INSERT INTO investor_trend_daily VALUES (?, ?, ?, ?, ?, NULL, NULL)', [
+        ('KOSPI', day, 100.0, -50.0 if day == days[-1] else 10.0, 20.0, ) for day in days])
+    got = extras._investor(conn, 'KOSPI', '2026-12-04')
+    assert got == {'date': '2026-12-04', 'foreign': -50.0, 'institution': 20.0, 'individual': 100.0,
+                   'foreignPrior5': 50.0, 'institutionPrior5': 100.0}
+    # 기준일 행이 없으면 직전 날로 대체하지 않는다.
+    assert extras._investor(conn, 'KOSPI', '2026-12-05') is None
+    assert extras._investor(conn, 'KOSDAQ', '2026-12-04') is None
+    # 직전 5거래일이 모자라면 합계는 None.
+    assert extras._investor(conn, 'KOSPI', '2026-12-01')['foreignPrior5'] is None
+    assert extras._investor(sqlite3.connect(':memory:'), 'KOSPI', '2026-12-04') is None
