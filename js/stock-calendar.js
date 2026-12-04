@@ -804,15 +804,17 @@
         var holiday = holidayMarks(key);
         if (holiday.kr && holiday.kr.publicHoliday) classes.push('sc-kr-holiday');   // 한국 공휴일은 빨간 날
         if (holiday.label) classes.push('sc-market-closed');
+        var dot = hasEventOn(state.events, key, state.marketFilter) ? '<span class="sc-dot" aria-hidden="true"></span>' : '';
         cells.push('<button type="button" class="' + classes.join(' ') + '" data-calendar-date="' + key + '" aria-label="'
           + (state.viewMonth + 1) + '월 ' + day + '일' + (holiday.title ? ', ' + escapeHtml(holiday.title) : '')
           + (hasEventOn(state.events, key, state.marketFilter) ? ', 일정 있음' : '') + '" aria-pressed="'
           + (key === state.selectedKey ? 'true' : 'false') + '"'
           + (holiday.title ? ' title="' + escapeHtml(holiday.title) + '"' : '') + '><span class="sc-day-number">'
-          // 2026-12-04 사용자 지시: 일정 점은 숫자 아래 가운데가 아니라 숫자 앞(왼쪽)에 둔다. 숫자 칸 안의 절대 위치라 숫자 정렬은 그대로다.
-          + (hasEventOn(state.events, key, state.marketFilter) ? '<span class="sc-dot" aria-hidden="true"></span>' : '')
+          // 2026-12-04 사용자 지시(2차): 일정 점은 휴장 이름(한·미 휴장/한국 휴장/미국 휴장) 글자 앞에 둔다.
+          // 이름이 없는 날만 1차 위치(숫자 앞, 숫자 칸 기준 절대 위치)를 유지한다.
+          + (dot && !holiday.label ? dot : '')
           + day + '</span>'
-          + (holiday.label ? '<span class="sc-holiday-tag">' + holiday.label + '</span>' : '')
+          + (holiday.label ? '<span class="sc-holiday-tag">' + (dot || '') + holiday.label + '</span>' : '')
           + '</button>');
       }
       for (day = 1; cells.length % 7; day += 1) cells.push('<span class="sc-day sc-day-empty" aria-hidden="true">' + day + '</span>');
