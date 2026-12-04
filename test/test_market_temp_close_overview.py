@@ -52,6 +52,9 @@ def test_exact_basis_returns_and_independent_ma_samples(monkeypatch):
     assert kosdaq['aboveMA']['20']['pct'] == 0
     assert kosdaq['aboveMA']['224']['pct'] is None
     assert markets['all']['aboveMA']['5'] == {'above': 1, 'sample': 3, 'pct': 33.3}
+    # 지수 60일선: 확정 일봉(100)과 차트(기준일 102)를 합쳐 60거래일이 모두 있으면 위/아래, 하나라도 없으면 None.
+    assert kospi['indexMA60'] == {'close': 102, 'ma': 100.03, 'above': True}
+    assert kosdaq['indexMA60'] is None
 
 
 def test_track_comparison_reuses_only_comparable_rows():

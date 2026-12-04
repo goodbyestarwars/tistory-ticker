@@ -72,10 +72,20 @@ def _ma_stats(windows):
     return result
 
 
-def _market_result(returns, windows, index_change):
+def _index_ma(rows, sessions, window=60):
+    """지수 종가가 최근 `window` 거래일 평균보다 위인지. 그 기간 지수 종가가 하나라도 없으면 None(0이나 추정으로 채우지 않는다)."""
+    days = sessions[:window]
+    if len(days) < window or not all(day in rows for day in days):
+        return None
+    average = math.fsum(rows[day] for day in days) / window
+    return {'close': round(rows[days[0]], 2), 'ma': round(average, 2), 'above': rows[days[0]] > average}
+
+
+def _market_result(returns, windows, index_change, index_ma=None):
     count = len(returns)
     middle = median(returns) if count else None
     return {
+        'indexMA60': index_ma,
         'indexChangePct': round(index_change, 4) if index_change is not None else None,
         'medianChangePct': round(middle, 4) if middle is not None else None,
         'gapPp': round(index_change - middle, 4) if index_change is not None and middle is not None else None,
@@ -132,7 +142,9 @@ def market_summary(conn, members, basis, previous=None):
                 days = sessions[:window]
                 if len(days) == window and all(day in bars for day in days):
                     windows[market][window].append(latest[0] * window > math.fsum(bars[day][0] for day in days))
-        results[market] = _market_result(returns[market], windows[market], index_change)
+        closes, confirmed = series[market]
+        results[market] = _market_result(returns[market], windows[market], index_change,
+                                         _index_ma({**closes, **confirmed}, sessions))
     results['all'] = {'aboveMA': _ma_stats({
         window: windows['KOSPI'][window] + windows['KOSDAQ'][window] for window in WINDOWS
     })}

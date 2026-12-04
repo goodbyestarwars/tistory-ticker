@@ -2,7 +2,7 @@
 require('./helpers/common_runtime');
 // 체크포인트 '지금 할 것 / 하지 말아야 할 것' 규칙 시나리오(2026-10-23). 값이 없으면 항목을 빼고 지어내지 않는다.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
-const src=fs.readFileSync('js/market-temp.js','utf8').replace('global.MarketTemp = MarketTemp;','global.MarketTemp = MarketTemp; global.t={checkpointFacts_,checkpointMarketFlows_,renderCheckpointMarketFlows_,gapReading_,strengthReading_,buildCloseOverview_};');
+const src=fs.readFileSync('js/market-temp.js','utf8').replace('global.MarketTemp = MarketTemp;','global.MarketTemp = MarketTemp; global.t={checkpointFacts_,checkpointMarketFlows_,renderCheckpointMarketFlows_,gapReading_,strengthReading_,buildCloseOverview_,entryReading_};');
 const sb={window:{NineUI:{escapeHtml:s=>String(s),number:n=>String(n)}},document:{readyState:'loading',addEventListener(){}},console,setTimeout,clearTimeout,fetch:async()=>({ok:true,json:async()=>({data:{}})}),Date:class extends Date{static now(){return Date.UTC(2026,9,23,0,0);}}};
 vm.runInNewContext(src,sb);
 const checkpoint=sb.window.t.checkpointFacts_;
@@ -93,6 +93,17 @@ assert(html.includes('오늘 후보 2건') && html.includes('포착 적음') && 
 assert(html.includes('추적 미집계') && !/사세요|파세요|매수하세요|매도하세요/.test(html));
 const tracked=T.buildCloseOverview_({scanners:{asOf:'2026-12-04',previousTrackDate:'2026-12-03',groups:{liveFlow:{candidates:7,tracked:3,trackDelta:-7},trendBreakout:{candidates:1,tracked:2},bottomFormation:{candidates:0}}}});
 assert(tracked.includes('신규 추적 ↘ −7') && tracked.includes('신규 추적 ↗ +2') && tracked.includes('신규 추적 없음'));
+// 2026-12-05 오늘 신규 진입: 20·60일선 위 비율 50% 이상, 코스피 지수 60일선 위 - 3개 공격, 2개 보통, 1개 이하 쉬기. 미집계는 미충족.
+const em=(p20,p60,above)=>({all:{aboveMA:{20:{pct:p20},60:{pct:p60}}},KOSPI:{indexMA60:above==null?null:{close:100,ma:90,above}}});
+assert.equal(T.entryReading_(em(60,55,true)).info.tag,'공격');
+assert.equal(T.entryReading_(em(60,55,false)).info.tag,'보통');
+assert.equal(T.entryReading_(em(60,55,null)).info.tag,'보통');
+assert.equal(T.entryReading_(em(64.9,29,false)).info.tag,'쉬기');
+assert.equal(T.entryReading_(em(49.9,50,true)).info.tag,'보통');
+assert.equal(T.entryReading_({}),null);
+assert(html.includes('오늘 신규 진입') && html.includes('mt-cx-level is-negative') && html.includes('백테스트로 검증된 매매 신호가 아니며'));
+assert(html.includes('코스피 지수 60일선') && html.includes('미집계') && html.includes('진입 판정에 쓰지 않음'));
 const noData=T.buildCloseOverview_({});
+assert(!noData.includes('오늘 신규 진입'));
 assert(!noData.includes('mt-close-read') && !noData.includes('mt-close-take') && !noData.includes('mt-cx-verdict'));
 console.log('마감 집계 해석·사이트 체크포인트 항목 통과');
