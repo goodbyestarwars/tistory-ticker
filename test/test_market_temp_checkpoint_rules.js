@@ -2,8 +2,8 @@
 require('./helpers/common_runtime');
 // 체크포인트 '지금 할 것 / 하지 말아야 할 것' 규칙 시나리오(2026-10-23). 값이 없으면 항목을 빼고 지어내지 않는다.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
-const src=fs.readFileSync('js/market-temp.js','utf8').replace('global.MarketTemp = MarketTemp;','global.MarketTemp = MarketTemp; global.t={checkpointFacts_,checkpointMarketFlows_,renderCheckpointMarketFlows_};');
-const sb={window:{NineUI:{escapeHtml:s=>String(s)}},document:{readyState:'loading',addEventListener(){}},console,setTimeout,clearTimeout,fetch:async()=>({ok:true,json:async()=>({data:{}})}),Date:class extends Date{static now(){return Date.UTC(2026,9,23,0,0);}}};
+const src=fs.readFileSync('js/market-temp.js','utf8').replace('global.MarketTemp = MarketTemp;','global.MarketTemp = MarketTemp; global.t={checkpointFacts_,checkpointMarketFlows_,renderCheckpointMarketFlows_,gapReading_,strengthReading_,buildCloseOverview_};');
+const sb={window:{NineUI:{escapeHtml:s=>String(s),number:n=>String(n)}},document:{readyState:'loading',addEventListener(){}},console,setTimeout,clearTimeout,fetch:async()=>({ok:true,json:async()=>({data:{}})}),Date:class extends Date{static now(){return Date.UTC(2026,9,23,0,0);}}};
 vm.runInNewContext(src,sb);
 const checkpoint=sb.window.t.checkpointFacts_;
 const f=(data,models,macro,domestic)=>checkpoint(data,models,macro,domestic===undefined?{
@@ -56,3 +56,37 @@ const missing={investor:{KOSPI:split.investor.KOSPI,KOSDAQ:{asOf:'2026-11-12',ro
 const missingHtml=sb.window.t.renderCheckpointMarketFlows_(sb.window.t.checkpointMarketFlows_(missing));
 assert(missingHtml.includes('미집계')&&missingHtml.includes('순매매 없음')&&!missingHtml.includes('999억원'));
 console.log('코스피·코스닥 분리 수급/기준일/결측 검증 통과');
+
+// 2026-12-04 마감 집계 해석: 괴리·시장 체력을 판정 문장으로, 체크포인트 앞에 사이트 자료 항목.
+const T=sb.window.t;
+assert.equal(T.gapReading_({indexChangePct:1.2,medianChangePct:-0.3,gapPp:1.5}).tag,'대형주 쏠림');
+assert.equal(T.gapReading_({indexChangePct:-1,medianChangePct:0.2,gapPp:-1.2}).tag,'지수만 하락');
+assert.equal(T.gapReading_({indexChangePct:0.4,medianChangePct:0.3,gapPp:0.1}).tag,'체감 일치');
+assert.equal(T.gapReading_({indexChangePct:-0.5,medianChangePct:-1.5,gapPp:1}).tag,'체감이 더 나쁨');
+assert.equal(T.gapReading_({indexChangePct:null,medianChangePct:0,gapPp:null}),null);
+const ma=(a,b,c,d)=>({all:{aboveMA:{5:{pct:a},20:{pct:b},60:{pct:c},224:{pct:d}}}});
+const st=T.strengthReading_(ma(77,55,35,30));
+assert(st.lead.includes('5일선 위 77%') && st.lead.includes('약 8종목'));
+assert.equal(T.strengthReading_(ma(85,70,65,62)).phase.tag,'전반 상승 추세');
+assert(T.strengthReading_(ma(85,70,65,62)).phase.text.includes('단기 과열'));
+assert.equal(T.strengthReading_(ma(25,30,70,65)).phase.tag,'상승 추세 속 눌림');
+assert.equal(T.strengthReading_(ma(20,25,30,35)).phase.tag,'전반 약세');
+assert.equal(T.strengthReading_({}),null);
+const overview={market:{asOf:'2026-12-03',markets:Object.assign(ma(77,62,35,30),{
+  KOSPI:{indexChangePct:1.2,medianChangePct:-0.3,gapPp:1.5,sample:900,up:300,down:550,flat:50,aboveMA:{5:{pct:70,above:630,sample:900}}},
+  KOSDAQ:{indexChangePct:0.2,medianChangePct:0.1,gapPp:0.1,sample:1500,up:700,down:700,flat:100,aboveMA:{}}})},
+  scanners:{asOf:'2026-12-03',groups:{leaderPullback:{candidates:0},sideBreakout:{candidates:2}}}};
+const withSite=f(Object.assign(data(400,2100),{closeOverview:overview}),[...sell,vol(70),fx(8)],macro([20,16],[28800,29700],[10500,11500]));
+assert(withSite.items[0].label.startsWith('오늘 장의 국면: 하락 추세 속 단기 반등'));
+assert(withSite.items[1].label.includes('대형주 쏠림') && withSite.items[1].evidence.includes('보통 종목 −0.30%'));
+assert(withSite.items[2].evidence.includes('주도주 조용한 눌림(자동매수 1순위) 0건') && withSite.items[2].link.href==='/page/pattern-scan');
+assert(withSite.items.length===5 && withSite.avoid.length<=4);
+assert(withSite.avoid.some(a=>a.includes('대형주 몇 개가 지수를 끌어올렸')));
+[...withSite.items,...withSite.avoid.map(a=>({label:a}))].forEach(x=>assert(!/(사세요|파세요|매수하세요|매도하세요)/.test(JSON.stringify(x))));
+const html=T.buildCloseOverview_(overview);
+assert(html.includes('mt-close-read is-large') && html.includes('대형주 쏠림') && html.includes('체감 일치'));
+assert(html.includes('mt-close-take is-rebound') && html.includes('10종목 중 약 8종목'));
+assert(html.includes('최근 1주 단기 흐름 · 10종목 중 약 8종목이 위'));
+const noData=T.buildCloseOverview_({});
+assert(!noData.includes('mt-close-read') && !noData.includes('mt-close-take'));
+console.log('마감 집계 해석·사이트 체크포인트 항목 통과');

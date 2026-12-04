@@ -2964,6 +2964,7 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
   html body #market-temp .mt-cp-next li::before { content: counter(checkpoint); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #2566d4; background: rgba(37,102,212,.1); font-size: 11px; font-weight: 600; }
   html.dark body #market-temp .mt-cp-next li::before { color: var(--dk-down) !important; background: rgba(var(--dk-down-rgb),0.12); }
   html body #market-temp .mt-cp-next :is(.mt-cp-evidence, .mt-cp-check) { margin: 5px 0 0 !important; font-size: 12px; line-height: 1.75; word-break: keep-all; }
+  html body #market-temp .mt-cp-next .mt-cp-link { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--cp-ink, inherit); text-decoration: underline; text-underline-offset: 3px; }
   html body #market-temp .mt-cp-next .mt-cp-evidence { color: var(--cp-sub) !important; }
   /* 체크포인트 시장별 수급: 두 시장을 합산하지 않고 각 집계일·투자자별 금액을 표시 */
   html body #market-temp .mt-cp-market-flows { display: grid; gap: 4px; margin-top: 7px; }
@@ -3824,6 +3825,52 @@ html.dark #market-temp .heatmap-tile.is-flat {
 #market-temp .mt-close-value.is-down {
   color: var(--num-down);
 }
+/* 2026-12-04 마감 지표 해석: 숫자 아래 판정 한 줄(태그+문장)과 카드 머리 설명·국면 요약 */
+#market-temp .mt-close-lead {
+  margin: 0 0 8px;
+  color: var(--ui-muted, var(--mt2-sub));
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+#market-temp .mt-close-read {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+#market-temp .mt-close-read b {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  background: var(--ui-surface, #fff);
+  border: 1px solid var(--pulse-line, var(--rule));
+}
+#market-temp .mt-close-read.is-hot b,
+#market-temp .mt-close-read.is-large b { color: var(--num-up); border-color: currentColor; }
+#market-temp .mt-close-read.is-cold b,
+#market-temp .mt-close-read.is-weak b,
+#market-temp .mt-close-read.is-small-weak b { color: var(--num-down); border-color: currentColor; }
+#market-temp .mt-close-take {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--pulse-line, var(--rule));
+  font-size: 13px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+#market-temp .mt-close-take p { margin: 0; }
+#market-temp .mt-close-take p + p { margin-top: 4px; }
+#market-temp .mt-close-take b { margin-right: 4px; }
+#market-temp .mt-close-take.is-weak b,
+#market-temp .mt-close-take.is-rebound b { color: var(--num-down); }
+#market-temp .mt-close-take.is-strong b,
+#market-temp .mt-close-take.is-dip b { color: var(--num-up); }
 @media (max-width: 720px) {
   #market-temp .mt-close-overview {
     grid-template-columns: minmax(0, 1fr);

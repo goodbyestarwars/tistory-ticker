@@ -1771,6 +1771,26 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     }
     return '<dl class="ps-sc-rows"><div class="ps-sc-row"><dt>매도 기준</dt><dd>'+exit.join('')+'</dd></div>'+track+'</dl>';
   }
+  // 2026-12-04 사용자 지적("아직 종목이 없는데, 사유가?"): 후보 0건일 때 같은 스캔 응답(quiet·edgeSignals·상태별 집계)으로 이유를 적는다.
+  // 값이 없는 이유는 추정하지 않고 '확인 불가'로 둔다. 검색 조건·판정은 바꾸지 않는다.
+  function emptyReasonHtml(selection,known,model) {
+    if(!known)return '<p class="ps-state-meaning"><b>사유</b> · 일봉 스캔 응답을 받지 못해 후보 여부를 판단할 수 없습니다(평일 20:10 KST 이후 저장).</p>';
+    var q=selection.quiet || {},edge=(selection.edgeSignals || {}).counts || {},c=model.counts || {},why=[];
+    var tagKey={leaderPullback:'quietLeaderPullback',sideBreakout:'revSideBreakout'}[activeTab],found=tagKey!=null && edge[tagKey]!=null?Number(edge[tagKey]):null;
+    var rule={leaderPullback:'거래대금 상위 15% 대형주 · 120봉 상승 뒤 저점을 높이며 쉬는 중 · 조용함 상위 30%',
+      sideBreakout:'20~120일 전 역배열 20일 이상 · 지금은 20·60·112일선이 모여 옆으로 감 · 장대양봉으로 직전 5봉 고가 돌파'}[activeTab];
+    if(activeTab==='leaderPullback' && q.marketRest===true){
+      why.push('KOSPI 종가가 60일선'+(q.kospiMa60?'('+Math.round(q.kospiMa60).toLocaleString('ko-KR')+')':'')+' 아래라 신규 매수를 쉬는 구간입니다. 이 구간에는 조건을 맞춘 종목도 정식 후보로 올리지 않고 연구 목록에만 추적합니다.');
+    }
+    if(found===0)why.push((rule?'조건('+rule+')':'검색 조건')+'을 모두 만족한 종목이 기준일 '+selection.dataDate+' 일봉에 한 종목도 없었습니다.');
+    else if(found>0)why.push('조건을 맞춘 종목 '+found+'건이 있었지만 '+(activeTab==='leaderPullback'?'시장 쉬기·같은 업종 중복(업종당 가장 조용한 1종목만)':'유효 기간 경과·가격 이탈')+' 규칙으로 목록에서 빠졌습니다.');
+    var excluded=q.excluded && q.excluded[activeTab];
+    if(excluded>0)why.push('움직임이 시끄러운 하위 30% '+excluded+'종목은 조용함 필터로 제외했습니다.');
+    var other=['extended','research','expired'].filter(function(k){return c[k]>0;}).map(function(k){return PUBLIC_LABELS[k]+' '+c[k];});
+    if(other.length)why.push('다른 상태 종목('+other.join(' · ')+')은 위 상태 버튼에서 볼 수 있습니다.');
+    if(found==null && !(activeTab==='leaderPullback' && q.marketRest===true))why.unshift('지금 유효한 확정·관찰 후보가 기준일 '+selection.dataDate+' 일봉에 없습니다. 이 검색기는 포착 단계별 집계를 응답에 담지 않아 어느 조건에서 걸러졌는지는 나누어 보여 줄 수 없습니다.');
+    return '<div class="ps-state-meaning ps-empty-reason"><b>후보가 없는 이유</b><ul>'+why.map(function(t){return '<li>'+escapeHtml(t)+'</li>';}).join('')+'</ul></div>';
+  }
   function renderSimpleList(container,list,model,selection,known) {
     var current=function(r){var it=r.classified[0].member.item;return !it.track && !it._history;};
     // 승격된 주도주 조용한 눌림(promotedEdge)을 맨 위에, 쉬기 구간에 숨긴 연구(restHidden)는 표시하지 않는다.
@@ -1784,7 +1804,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     var total=yes.length+manual.length;
     list.innerHTML=market+scorecardHtml(leaderInfoHtml(selection))+'<h3>매수후보 '+total+'</h3><p class="ps-state-meaning">'+(selection?'기준일 '+escapeHtml(selection.dataDate)+' 일봉':'')+'</p>'
       +(total?yes.map(function(r){return simpleRowHtml(r,false,selection && selection.dataDate);}).join('')+manual.map(function(r){return simpleRowHtml(r,true,selection && selection.dataDate);}).join('')
-        :'<p class="ps-state-empty">'+(known?'오늘은 매수후보가 없습니다.':'자료를 확인하지 못했습니다.')+'</p>');
+        :'<p class="ps-state-empty">'+(known?'오늘은 매수후보가 없습니다.':'자료를 확인하지 못했습니다.')+'</p>'+emptyReasonHtml(selection,known,model));
     list.querySelectorAll('.ps-state-detail').forEach(function(button){button.addEventListener('click',function(){
       var r=detailNavItems.filter(function(row){return row.code===button.getAttribute('data-code');})[0];
       var m=r.classified[0].member,detail=document.getElementById('psDetail');

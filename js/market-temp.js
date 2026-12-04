@@ -3874,6 +3874,72 @@
     }).join('') + '</div>';
   }
 
+  // 마감 집계(closeOverview: 이평선 위 비율·지수와 보통 종목 격차·검색기 포착)를 '오늘 어떻게 움직일지' 항목으로 옮긴다.
+  // 값이 없으면 항목을 만들지 않는다. 매매 지시가 아니라 점검 순서다(주문·검색 기준은 바꾸지 않는다).
+  function checkpointSiteFacts_(overview) {
+    var out = { items: [], avoid: [] };
+    if (!overview) return out;
+    var market = overview.market || {}, markets = market.markets || {};
+    var strength = strengthReading_(markets);
+    var gaps = [['KOSPI', '코스피'], ['KOSDAQ', '코스닥']].map(function (e) { return { name: e[1], m: markets[e[0]] || {}, read: gapReading_(markets[e[0]]) }; })
+      .filter(function (g) { return g.read; });
+    if (strength && strength.phase.tag !== '판정 보류') {
+      var p = function (v) { return v == null ? '미집계' : v.toFixed(0) + '%'; };
+      var weak = strength.phase.key === 'weak' || strength.phase.key === 'rebound';
+      out.items.push({
+        label: '오늘 장의 국면: ' + strength.phase.tag,
+        evidence: '이동평균선 위 종목 비율 · 5일 ' + p(strength.p5) + ' · 20일 ' + p(strength.p20) + ' · 60일 ' + p(strength.p60) + ' · 224일 ' + p(strength.p224),
+        date: (market.asOf ? shortDate_(market.asOf) + ' 마감 · ' : '') + '전체 종목 기준',
+        check: strength.phase.key === 'strong' ? (strength.p5 != null && strength.p5 >= 80
+            ? '단기 과열권입니다. 새로 산다면 이미 급등한 종목보다 쉬어 가는 주도주를 고르고, 산 가격의 −10% 같은 손절선을 먼저 정해 두세요.'
+            : '추세가 넓게 살아 있습니다. 보유 종목이 시장만큼 오르지 못했다면 그 이유(업종·뉴스)를 확인하세요.')
+          : strength.phase.key === 'dip' ? '큰 추세 속 쉬는 구간입니다. 아래 검색기 후보(주도주 조용한 눌림)를 먼저 확인할 만한 날입니다.'
+          : weak ? '오른 종목보다 내린 종목이 많은 시장입니다. 새 종목을 찾기보다 보유 종목이 60일선을 지키는지부터 확인하세요.'
+          : '시장 전체 판단이 어려운 날입니다. 보유 종목 각각의 20일선·60일선 위치를 따로 확인하세요.'
+      });
+      out.title = strength.phase.tag + '입니다. ' + ({
+        strong: strength.p5 != null && strength.p5 >= 80 ? '단기 과열이라 추격보다 손절 기준이 먼저입니다.' : '보유 종목이 시장만큼 따라오는지 보세요.',
+        dip: '쉬어 가는 주도주를 찾기 좋은 국면입니다.',
+        weak: '새 종목보다 보유 종목 점검이 먼저입니다.',
+        rebound: '반등이 이어지는지 확인하기 전까지 서두르지 마세요.'
+      }[strength.phase.key] || '시장보다 종목별 추세를 따로 보세요.');
+      if (weak) out.avoid.push('단기 반등 하루만 보고 하락 추세가 끝났다고 단정하지 마세요. 60일선 위 종목 비율이 ' + p(strength.p60) + '입니다.');
+      if (strength.p5 != null && strength.p5 >= 80) out.avoid.push('5일선 위 종목이 ' + p(strength.p5) + '인 단기 과열 구간에서 급등 종목을 손절 기준 없이 따라붙지 마세요.');
+    }
+    var lopsided = gaps.filter(function (g) { return g.read.tag === '대형주 쏠림' || g.read.tag === '지수만 하락'; })[0];
+    if (gaps.length) {
+      var lead = lopsided || gaps.filter(function (g) { return g.read.key !== 'same'; })[0] || gaps[0];
+      out.items.push({
+        label: '지수와 내 계좌 체감: ' + lead.read.tag,
+        evidence: gaps.map(function (g) {
+          return g.name + ' 지수 ' + signedPct_(g.m.indexChangePct) + ' · 보통 종목 ' + signedPct_(g.m.medianChangePct);
+        }).join(' / '),
+        date: '종목 중앙값 = 가운데 순위 종목의 등락',
+        check: lead.read.text
+      });
+      if (lopsided && lopsided.read.tag === '대형주 쏠림') out.avoid.push(lopsided.name + ' 지수 상승만 보고 보유 종목도 오를 거라 기대하지 마세요. 오늘은 대형주 몇 개가 지수를 끌어올렸습니다.');
+      if (lopsided && lopsided.read.tag === '지수만 하락') out.avoid.push(lopsided.name + ' 지수 하락만 보고 보유 종목을 서둘러 정리하지 마세요. 보통 종목은 버틴 날입니다.');
+    }
+    var groups = (overview.scanners || {}).groups || {}, lp = groups.leaderPullback, sb = groups.sideBreakout;
+    var lpN = lp ? indicatorNumber_(lp.candidates) : null, sbN = sb ? indicatorNumber_(sb.candidates) : null;
+    if (lpN != null || sbN != null) {
+      out.items.push({
+        label: '검색기에 걸린 매수 후보',
+        evidence: '주도주 조용한 눌림(자동매수 1순위) ' + (lpN == null ? '미집계' : lpN + '건') + ' · 역배열 끝 옆배열 돌파(2순위) ' + (sbN == null ? '미집계' : sbN + '건'),
+        date: ((overview.scanners || {}).asOf ? shortDate_(overview.scanners.asOf) + ' 일봉 기준' : '일봉 확정 후보'),
+        check: (lpN || 0) + (sbN || 0) > 0
+          ? '후보의 차트와 손절 기준을 검색기 화면에서 확인하세요. 후보는 주문 신호가 아닙니다.'
+          : '두 검색기 모두 후보가 없는 날입니다. 조건을 낮춰 억지로 찾기보다 보유 종목 점검에 시간을 쓰는 날입니다.',
+        link: { href: '/page/pattern-scan', text: '검색기에서 후보 보기 →' }
+      });
+    }
+    return out;
+  }
+  function signedPct_(value) {
+    var n = indicatorNumber_(value);
+    return n == null ? '미집계' : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(2) + '%';
+  }
+
   function checkpointFacts_(data, models, macro, domestic) {
     models = models || [];
     var story = frontPageStory_(data), b = story.breadth, items = [], avoid = [];
@@ -3910,7 +3976,7 @@
     if (fx && fx.value != null && fx.delta != null) items.push({ label: '환율도 같은 방향인지',
       evidence: (fx.delta > 0 ? '달러 강세' : fx.delta < 0 ? '원화 강세' : '환율 변화 없음') + ' · <strong class="mt-cp-fx">$1 = ₩' + escapeHtml(String(fx.valueText).replace(/원$/, '')) + '</strong> (' + escapeHtml(fx.changeText) + ')', html: true,
       date: shortDate_(fx.date) + ' 기준', check: '환율 영향을 받는 종목은 주가와 환율이 함께 움직이는지 살펴보세요.' });
-    if (!items.length) items.push({ label: '내 종목과 시장을 구분해서 보기', evidence: b ? story.headline : '상승·하락 종목 집계를 확인하고 있습니다.',
+    if (!items.length && !(data && data.closeOverview)) items.push({ label: '내 종목과 시장을 구분해서 보기', evidence: b ? story.headline : '상승·하락 종목 집계를 확인하고 있습니다.',
       date: checkpointDate_(data), check: '시장 전체의 움직임인지, 해당 종목의 뉴스·공시가 원인인지 먼저 확인하세요.' });
     // ---- 오늘 데이터에 따른 추가 규칙(2026-10-23). 값이 없으면 규칙을 건너뛰고 값을 지어내지 않는다. 확인할 점/피할 점 어조만 쓴다. ----
     var rowBy = {}; (macro || []).forEach(function (r) { if (r && r.symbol) rowBy[r.symbol] = r; });
@@ -3929,9 +3995,16 @@
     if (fxPct != null && Math.abs(fxPct) >= 0.5) avoid.push('환율이 크게 움직인 날은 외국인 수급을 환율과 따로 떼어 단정하지 마세요.');
     if (vixC && vixC.pct >= 10) avoid.push('공포지수가 급등한 하루만 보고 시장 방향을 단정하지 마세요.');
     if (nqC && Math.abs(nqC.pct) >= 2) avoid.push('미국 증시 움직임을 내 종목에 그대로 옮겨 보지 마세요.');
-    // 같은 문구 제거, 항목은 최대 4개(핵심 순서 유지)
+    // ---- 이 사이트에만 있는 자료로 만든 항목(2026-12-04 사용자 지적: "네이버 증권도 보여 주는 기본 나열"). 마감 집계·검색기 포착을 앞에 둔다. ----
+    var site = checkpointSiteFacts_(data && data.closeOverview);
+    items = site.items.concat(items);
+    avoid = site.avoid.concat(avoid);
+    if (site.title) title = site.title;
+    if (!items.length) items.push({ label: '내 종목과 시장을 구분해서 보기', evidence: b ? story.headline : '상승·하락 종목 집계를 확인하고 있습니다.',
+      date: checkpointDate_(data), check: '시장 전체의 움직임인지, 해당 종목의 뉴스·공시가 원인인지 먼저 확인하세요.' });
+    // 같은 문구 제거, 항목은 최대 5개·피할 점 4개(핵심 순서 유지)
     avoid = avoid.filter(function (t, i) { return avoid.indexOf(t) === i; }).slice(0, 4);
-    items = items.slice(0, 4);
+    items = items.slice(0, 5);
     return { title: title, mood: story.lead, tone: down ? 'negative' : up ? 'positive' : 'neutral', items: items, avoid: avoid };
   }
 
@@ -3950,7 +4023,8 @@
       + '<div class="mt-cp-next"><h3>지금 할 것</h3><ol>' + facts.items.map(function (item) {
         return '<li><b>' + escapeHtml(item.label) + '</b>'
           + (item.marketFlows ? renderCheckpointMarketFlows_(item.marketFlows) : '<p class="mt-cp-evidence">' + (item.html ? item.evidence : escapeHtml(item.evidence)) + '</p>')
-          + '<small>' + escapeHtml(item.date) + '</small><p class="mt-cp-check">' + escapeHtml(item.check) + '</p></li>';
+          + '<small>' + escapeHtml(item.date) + '</small><p class="mt-cp-check">' + escapeHtml(item.check) + '</p>'
+          + (item.link ? '<a class="mt-cp-link" href="' + escapeHtml(item.link.href) + '">' + escapeHtml(item.link.text) + '</a>' : '') + '</li>';
       }).join('') + '</ol></div><div class="mt-cp-avoid mt-cp-next"><h3>지금 하지 말아야 할 것</h3><ol>' + facts.avoid.map(function (text) {
         return '<li><p class="mt-cp-check">' + escapeHtml(text) + '</p></li>';
       }).join('') + '</ol></div></div></div></div>';
@@ -5345,6 +5419,53 @@
       + '</section>';
   }
 
+  // ---- 마감 지표 해석 (2026-12-04 사용자 지시: "괴리·5일선 77%가 투자자에게 뭘 뜻하는지 모르겠다") ----
+  // 숫자를 바꾸지 않고 같은 응답(closeOverview.market)을 사람이 읽는 판정 한 줄로 옮긴다. 값이 없으면 판정도 만들지 않는다.
+  // 기준: |격차| 0.5%p 미만은 체감 일치, 이평선 위 비율 80/60/40/20% 경계로 과열·강세·중립·약세·침체.
+  var MA_MEANING_ = { 5: '최근 1주 단기 흐름', 20: '약 1개월 흐름', 60: '약 3개월 중기 추세', 224: '약 1년 장기 추세' };
+  function breadthBand_(pct) {
+    if (pct == null || !isFinite(pct)) return null;
+    return pct >= 80 ? { key: 'hot', label: '과열권' } : pct >= 60 ? { key: 'strong', label: '강세 우위' }
+      : pct >= 40 ? { key: 'mid', label: '중립' } : pct >= 20 ? { key: 'weak', label: '약세 우위' } : { key: 'cold', label: '침체권' };
+  }
+  function tenths_(pct) { return Math.round(pct / 10); }
+  function gapReading_(m) {
+    var idx = indicatorNumber_(m && m.indexChangePct), med = indicatorNumber_(m && m.medianChangePct), gap = indicatorNumber_(m && m.gapPp);
+    if (idx == null || med == null || gap == null) return null;
+    var g = Math.abs(gap).toFixed(1) + '%p';
+    if (Math.abs(gap) < 0.5) return { key: 'same', tag: '체감 일치', text: '지수와 보통 종목이 비슷하게 움직였습니다. 지수 등락이 계좌 체감과 크게 다르지 않은 날입니다.' };
+    if (gap > 0) {
+      if (idx > 0 && med <= 0) return { key: 'large', tag: '대형주 쏠림', text: '지수는 올랐지만 보통 종목은 ' + (med < 0 ? '내렸' : '제자리였') + '습니다. 시가총액 큰 몇 종목이 지수를 끌어올린 날이라, 지수만큼 오른 종목은 많지 않습니다.' };
+      if (idx > 0) return { key: 'large', tag: '대형주 주도', text: '지수가 보통 종목보다 ' + g + ' 더 올랐습니다. 상승이 대형주 중심이고 중소형주는 덜 올랐습니다.' };
+      return { key: 'small-weak', tag: '체감이 더 나쁨', text: '보통 종목이 지수보다 ' + g + ' 더 빠졌습니다. 지수 하락폭보다 계좌 체감 하락이 큰 날입니다.' };
+    }
+    if (idx < 0 && med >= 0) return { key: 'small', tag: '지수만 하락', text: '지수는 내렸지만 보통 종목은 ' + (med > 0 ? '올랐' : '버텼') + '습니다. 대형주 몇 개가 지수를 끌어내린 날이라 체감은 지수보다 낫습니다.' };
+    if (idx < 0) return { key: 'small', tag: '대형주 약세', text: '지수가 보통 종목보다 ' + g + ' 더 빠졌습니다. 하락이 대형주 중심입니다.' };
+    return { key: 'small', tag: '중소형 강세', text: '보통 종목이 지수보다 ' + g + ' 더 올랐습니다. 상승이 대형주보다 중소형주에 넓게 퍼진 날입니다.' };
+  }
+  // 단기(5·20일)와 중장기(60·224일)의 이평선 위 비율을 비교해 국면 한 줄을 만든다. 전체(all) 표본만 쓴다.
+  function strengthReading_(markets) {
+    var ma = ((markets || {}).all || {}).aboveMA || {};
+    function pct(days) { var v = ma[days]; return v ? indicatorNumber_(v.pct) : null; }
+    var p5 = pct(5), p20 = pct(20), p60 = pct(60), p224 = pct(224);
+    if (p5 == null && p20 == null && p60 == null) return null;
+    var lead = p5 != null ? '5일선 위 ' + p5.toFixed(0) + '% = 10종목 중 약 ' + tenths_(p5) + '종목이 최근 5거래일 평균 가격보다 위에서 마감했다는 뜻입니다.' : '';
+    var shortV = [p5, p20].filter(function (v) { return v != null; }), longV = [p60, p224].filter(function (v) { return v != null; });
+    var s = shortV.length ? shortV.reduce(function (a, b) { return a + b; }, 0) / shortV.length : null;
+    var l = longV.length ? longV.reduce(function (a, b) { return a + b; }, 0) / longV.length : null;
+    var phase;
+    if (s == null || l == null) phase = { key: 'mid', tag: '판정 보류', text: '기간별 표본이 모자라 국면을 판정하지 않습니다.' };
+    else if (s >= 60 && l >= 60) phase = { key: 'strong', tag: '전반 상승 추세', text: '단기·중장기 모두 이동평균선 위 종목이 많습니다. 시장 전반이 오름세입니다.' + (p5 != null && p5 >= 80 ? ' 다만 5일선 위가 80%를 넘어 단기 과열권입니다. 많이 오른 종목을 따라붙는 매수는 손절 기준부터 정하고 들어가야 하는 구간입니다.' : '') };
+    else if (s >= 60 && l < 50) phase = { key: 'rebound', tag: '하락 추세 속 단기 반등', text: '최근 며칠은 많이 올랐지만 60일·224일선 아래 종목이 더 많습니다. 반등이 추세 전환으로 이어지는지 확인이 필요한 구간입니다.' };
+    else if (s < 40 && l >= 60) phase = { key: 'dip', tag: '상승 추세 속 눌림', text: '큰 흐름은 살아 있고 최근 며칠 쉬어 가는 중입니다. 눌림목 검색기 후보가 나오기 쉬운 국면입니다.' };
+    else if (s < 40 && l < 40) phase = { key: 'weak', tag: '전반 약세', text: '단기·중장기 모두 이동평균선 아래 종목이 많습니다. 새로 사기보다 보유 종목의 손절 기준을 먼저 점검할 구간입니다.' };
+    else phase = { key: 'mid', tag: '혼조', text: '기간별 방향이 엇갈립니다. 시장 전체보다 종목별 추세를 따로 확인해야 하는 구간입니다.' };
+    return { lead: lead, phase: phase, p5: p5, p20: p20, p60: p60, p224: p224 };
+  }
+  function closeReadHtml_(tag, text, key) {
+    return '<p class="mt-close-read is-' + escapeHtml(key || 'mid') + '"><b>' + escapeHtml(tag) + '</b>' + escapeHtml(text) + '</p>';
+  }
+
   function buildCloseOverview_(overview, historical) {
     overview = overview || {};
     var market = overview.market || {}, markets = market.markets || {};
@@ -5364,18 +5485,20 @@
       var sign = Number(text) === 0 ? '' : n > 0 ? '+' : '−';
       return '<span class="mt-close-value' + (sign ? (n > 0 ? ' is-up' : ' is-down') : '') + '">' + sign + text + unit + '</span>';
     }
-    function card(title, date, tiles, note, type) {
+    function card(title, date, tiles, note, type, lead, take) {
       return '<section class="mt-card mt-close-card"><div class="mt-close-heading"><h3>' + title + '</h3>'
         + '<small>' + escapeHtml(date || '미집계') + '</small></div>'
+        + (lead ? '<p class="mt-close-lead">' + lead + '</p>' : '')
         + '<div class="mt-close-grid mt-close-grid--' + type + '">' + tiles.join('') + '</div>'
+        + (take || '')
         + '<p class="mt-close-note">' + note + '</p></section>';
     }
     function metric(label, reading) {
       return '<div><dt>' + label + '</dt><dd>' + reading + '</dd></div>';
     }
-    function tile(title, metrics, note) {
+    function tile(title, metrics, note, read) {
       return '<div class="mt-close-tile"><h4>' + title + '</h4><dl>' + metrics.join('') + '</dl>'
-        + (note ? '<small class="mt-close-sample">' + note + '</small>' : '') + '</div>';
+        + (note ? '<small class="mt-close-sample">' + note + '</small>' : '') + (read || '') + '</div>';
     }
     function count(value) {
       return indicatorNumber_(value) == null ? '미집계' : global.NineUI.number(value) + '건';
@@ -5387,11 +5510,12 @@
         ? '상승 ' + (100 * m.up / m.sample).toFixed(1) + '% · 하락 ' + (100 * m.down / m.sample).toFixed(1)
           + '% · 보합 ' + (100 * m.flat / m.sample).toFixed(1) + '% (' + global.NineUI.number(m.sample) + '종목)'
         : '';
+      var read = gapReading_(m);
       return tile(exchange[1], [
         metric('지수', signed(m.indexChangePct, '%', 2)),
         metric('종목 중앙값', signed(m.medianChangePct, '%', 2)),
         metric('격차', signed(m.gapPp, '%p', 2))
-      ], breadth);
+      ], breadth, read ? closeReadHtml_(read.tag, read.text, read.key) : '');
     });
     var strengthTiles = [5, 20, 60, 224].map(function (days) {
       return tile(days + '일선', [['all', '전체']].concat(exchanges).map(function (exchange) {
@@ -5401,8 +5525,12 @@
             + global.NineUI.number(v.above) + ' / ' + global.NineUI.number(v.sample) + '</small>'
           : '미집계';
         return metric(exchange[1], reading);
-      }));
+      }), '', (function () {
+        var all = (markets.all || {}).aboveMA || {}, v = all[days], p = v ? indicatorNumber_(v.pct) : null, band = breadthBand_(p);
+        return band ? closeReadHtml_(band.label, MA_MEANING_[days] + ' · 10종목 중 약 ' + tenths_(p) + '종목이 위', band.key) : '';
+      })());
     });
+    var strength = strengthReading_(markets);
     var scanTiles = scanMenus.map(function (menu) {
       var g = groups[menu[0]] || {};
       var metrics = [metric('포착', count(g.candidates)), metric('증감', signed(g.trackDelta, '건', 0))];
@@ -5411,9 +5539,14 @@
     });
     var marketDate = market.asOf && market.asOf + ' 마감';
     return card('지수와 체감 증시의 괴리', marketDate, gapTiles,
-        '두 거래일 종가가 있는 종목 기준 · ETF·스팩·우선주 등 제외', 'gap')
+        '두 거래일 종가가 있는 종목 기준 · ETF·스팩·우선주 등 제외', 'gap',
+        '지수는 시가총액 큰 종목의 영향을 크게 받고, 종목 중앙값은 가운데 순위 종목의 등락(보통 종목의 하루)입니다. 격차가 +이면 지수가 체감보다 좋게, −이면 체감이 지수보다 좋게 나온 날입니다.')
       + card('시장 체력', marketDate, strengthTiles,
-        '이동평균선 위 종목 수 / 해당 기간 일봉을 모두 확인한 종목 수', 'strength')
+        '이동평균선 위 종목 수 / 해당 기간 일봉을 모두 확인한 종목 수', 'strength',
+        '이동평균선 위 비율은 그 기간 평균 가격보다 비싸게 마감한 종목의 비율입니다. 높을수록 오르는 종목이 넓게 퍼진 시장입니다.',
+        strength ? '<div class="mt-close-take is-' + escapeHtml(strength.phase.key) + '">'
+          + (strength.lead ? '<p>' + escapeHtml(strength.lead) + '</p>' : '')
+          + '<p><b>' + escapeHtml(strength.phase.tag) + '</b> ' + escapeHtml(strength.phase.text) + '</p></div>' : '')
       + card('검색기 포착 현황', scanners.asOf && scanners.asOf + ' 일봉', scanTiles,
         (scanners.previousTrackDate ? '추적 증감은 ' + escapeHtml(scanners.previousTrackDate) + ' 기록 대비입니다. ' : '')
         + '포착은 후보 수이며, 추적 증감에는 두 날짜의 등록 기록이 필요합니다.', 'scan');

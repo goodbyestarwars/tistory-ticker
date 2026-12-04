@@ -1,3 +1,12 @@
+## 2026-12-04 증시온도·검색기·캘린더 설명력 개선
+- 사용자 지적: 괴리·시장 체력은 숫자만 있어 뜻을 모름, 체크포인트가 네이버 증권 수준의 기본 나열, 검색기 상태 라벨 뜻·후보 0건 사유 없음, 캘린더 일정 점 위치.
+- 변경(`js/market-temp.js`·`css/market-temp.css`): 같은 `closeOverview` 응답으로 판정 문장을 붙인다. 괴리 카드는 읽는 법 + 시장별 판정(체감 일치·대형주 쏠림/주도·지수만 하락·중소형 강세 등, |격차| 0.5%p 기준). 시장 체력은 기간 뜻(5일=1주 등)·'10종목 중 약 N종목'·구간(80/60/40/20%)과 단기(5·20) 대 중장기(60·224) 국면 요약. 오늘 투자 체크포인트 앞에 사이트 자료 항목(국면·지수 대 보통 종목·주도주 조용한 눌림/옆배열 돌파 후보 수와 검색기 링크)과 해당 피할 점, 제목도 국면 기준. 값이 없으면 항목을 만들지 않음. 항목 최대 5개.
+- 변경(검색기): `js/scanner-terminal.js` 목록 위 '상태 표시의 뜻' 접이식 설명(사전/장중별), 자동매매 검색기에 채택·스윙·우선순위 설명, 보유 기간 표기. `js/pattern-scan.js` 후보 0건 사유(KOSPI 60일선 쉬기·조건 충족 0건·업종 중복/만료·조용함 제외·다른 상태 수, 응답에 없는 값은 추정하지 않음). 검색 조건·판정·주문 경계 변경 없음.
+- 변경(캘린더): `js/stock-calendar.js`·`css/stock-calendar.css` 일정 점을 숫자 앞(왼쪽, 숫자 세로 가운데)으로. 숫자 칸 기준 절대 위치라 숫자 정렬 불변.
+- 캐시: market-temp·scanner-terminal `?v=20261204-explain`, stock-calendar.js `?v=20261204-dot`.
+- 검증: `test_market_temp_checkpoint_rules.js`(해석·사이트 항목 시나리오 추가), checkpoint/front_page/card_summary/visual, UTF-8 가드, 캘린더 2종, 검색기 7종 통과. 합성 데이터로 PC 1280·모바일 390 렌더(가로 넘침 없음), 캘린더 점 위치 측정(숫자 top 불변).
+- 미완료: 운영 데이터(로그인 필요)로 화면 확인은 배포 후. 배포는 사용자 확인 후 병합.
+
 ## 2026-12-04 관리자 > 계좌관리 비밀번호 잠금
 - 사용자 지시: "관리자 > 계좌관리 메뉴 전에 패스워드 입력하고 들어갈 수 있게 해줘".
 - 변경(VM): 신규 `account_lock.py` — 비밀번호는 PBKDF2-SHA256(무작위 salt, 20만 회) 해시만 비공개 `account_lock_state.json`(gitignore)에 저장, 5회 연속 오류 시 15분 거부(재시작에도 유지). 잠금 해제는 Google 관리자 이메일에 묶인 서명 쿠키 `nine_acct_unlock`(HttpOnly·Secure·SameSite=None·Partitioned, 30분 무사용 만료·상태 조회마다 연장), 비밀번호 변경 시 서명 키를 새로 만들어 기존 해제 전부 무효. `main.py`: `GET /autotrader/lock`(상태), `POST /autotrader/lock`(action setup/unlock/change/lock, 관리자+Origin, 빈도 10회), `/autotrader/status`·`/autotrader/command`는 관리자 세션에 더해 잠금 해제가 없으면 423(계좌 내용 미전송). 에이전트 동기화(`/autotrader/agent/sync`)·다른 관리자 API(시스템 상태·화면 설정 등)는 그대로.

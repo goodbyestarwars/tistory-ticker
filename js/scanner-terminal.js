@@ -10,7 +10,7 @@
 (function (global) {
   'use strict';
   var BASE = (typeof global.NineAsset !== 'undefined' && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
-  var ASSET_V = '?v=20261127-scanner-terminal';
+  var ASSET_V = '?v=20261204-explain';
   var HOST_SELECTOR = '#pattern-scan';
   var REFRESH_MS = 30000;
   var QUOTE_FRESH_MS = 120000;
@@ -66,7 +66,7 @@
     grid.className = 'st-grid';
     grid.setAttribute('data-st-pane', 'list');
     grid.innerHTML = '<nav class="st-pane-tabs" aria-label="화면 전환"><button type="button" data-st-pane-btn="list" class="active" aria-pressed="true">목록</button><button type="button" data-st-pane-btn="book" aria-pressed="false">호가</button><button type="button" data-st-pane-btn="chart" aria-pressed="false">차트</button></nav>'
-      + '<section class="st-col st-left" aria-label="검색 결과"><div class="st-intraday-notice" id="stNotice" hidden></div><div class="st-summary" id="stSummary"></div></section>'
+      + '<section class="st-col st-left" aria-label="검색 결과"><div class="st-intraday-notice" id="stNotice" hidden></div><div class="st-summary" id="stSummary"></div><details class="st-legend" id="stLegend"><summary>상태 표시의 뜻</summary><dl id="stLegendBody"></dl></details></section>'
       + '<section class="st-col st-mid" aria-label="실시간 호가와 최근 체결"><div class="st-col-title">호가 · 최근 체결</div><div class="st-book-empty" id="stBookEmpty">목록에서 종목을 선택하면 호가창과 최근 체결이 표시됩니다.</div><div id="order-book" class="st-book" hidden></div></section>'
       + '<section class="st-col st-right" aria-label="차트와 포착 근거"><div class="st-col-title">차트 · 포착 근거</div><div class="st-evidence" id="stEvidence"></div><div class="st-detail-empty" id="stDetailEmpty">종목을 선택하면 일봉 차트와 검색기 포착 근거가 표시됩니다.</div></section>';
     control.insertAdjacentElement('afterend', grid);
@@ -258,8 +258,26 @@
       ? '장중 신규 <b>' + counts.new + '</b> · 장중 충족 <b>' + counts.met + '</b> · 조건 이탈 <b>' + counts.broken + '</b> · 신호 대기 <b>' + counts.wait + '</b>'
       : '후보 <b>' + cards.length + '</b> · 가격 이탈 <b>' + counts.broken + '</b> · 가격 유지 <b>' + counts.hold + '</b>' + (counts.wait ? ' · 시세·기준 미확인 <b>' + counts.wait + '</b>' : '')) : '';
     summary.hidden = intradayUnsupported || !cards.length;
+    var legend = state.host.querySelector('#stLegendBody');
+    if (legend) legend.innerHTML = legendHtml(supported);
     if (state.selected) { var sc = list.querySelector('.ps-pick[data-code="' + state.selected + '"]'); list.querySelectorAll('.is-selected').forEach(function (c) { c.classList.remove('is-selected'); c.removeAttribute('aria-current'); }); if (sc) { sc.classList.add('is-selected'); sc.setAttribute('aria-current', 'true'); } }
     list.querySelectorAll('.ps-pick[data-code]').forEach(function (c) { c.tabIndex = 0; });
+  }
+  // 2026-12-04 사용자 질문("장중 신호 대기·가격 유지·기준 가격 미확인은 뭘 의미?"): 목록 칩의 뜻을 classify()와 같은 기준으로 풀어 쓴다.
+  function legendHtml(live) {
+    var rows = live ? [
+      ['장중 신규 포착', '어제 일봉 후보에는 없었는데 오늘 장중 신호(9Pay A/B · 거래량 급증)가 새로 뜬 종목'],
+      ['장중 조건 충족', '어제 일봉 후보이면서 오늘 장중 신호도 함께 뜬 종목'],
+      ['조건 이탈', '현재가가 \'틀렸다고 볼 가격\'(무효화 가격) 아래로 내려간 종목'],
+      ['장중 신호 대기', '어제 일봉 후보지만 오늘 장중 신호가 아직 안 뜬 종목']
+    ] : [
+      ['가격 유지', '현재가가 \'틀렸다고 볼 가격\'(무효화 가격) 위에 있는 후보. 가격만 본 점검이고 검색기가 다시 판정한 것은 아닙니다.'],
+      ['가격 이탈', '현재가가 무효화 가격 아래로 내려간 후보. 일봉 조건이 깨졌을 수 있어 차트 확인이 먼저입니다.'],
+      ['시세 미수신', '무효화 가격은 있는데 현재가가 2분 넘게 들어오지 않아 점검을 못 한 후보'],
+      ['기준 가격 미확인', '이 후보에 무효화 가격이 저장돼 있지 않아 가격 점검을 할 수 없는 후보(장중 판정을 지원하지 않는 검색기)']
+    ];
+    return rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('')
+      + '<div><dt>포착 · 기준</dt><dd>포착은 검색기가 종목을 잡은 시각, 기준은 판정에 쓴 일봉 날짜입니다.</dd></div>';
   }
   function providerNote(live) {
     var out = [];
@@ -384,7 +402,7 @@
   function badge(kind, label, text) { return '<div class="st-tri st-tri--' + kind + '"><small>' + esc(label) + '</small><b>' + text + '</b></div>'; }
   function strategyCard(s) {
     var p = promotion(s), svc = serviceState(s), ord = orderState(s);
-    return '<article class="st-strategy" data-strategy="' + esc(s.key) + '"><header><h3>' + esc(s.label) + '</h3><span class="st-chip st-chip--' + (s.adopted ? 'met' : 'wait') + '">' + (s.adopted ? '채택' : '검증 중') + '</span><small>' + ({ short: '단타', swing: '스윙', long: '중장기' }[s.horizon] || '') + '</small></header>'
+    return '<article class="st-strategy" data-strategy="' + esc(s.key) + '"><header><h3>' + esc(s.label) + '</h3><span class="st-chip st-chip--' + (s.adopted ? 'met' : 'wait') + '">' + (s.adopted ? '채택' : '검증 중') + '</span><small title="보유 기간 유형">' + ({ short: '단타 · 당일~수일 보유', swing: '스윙 · 수일~수개월 보유', long: '중장기 · 수개월 이상 보유' }[s.horizon] || '') + '</small></header>'
       + '<div class="st-tri-row">' + badge(s.adopted ? 'ok' : 'wait', '채택 상태', s.adopted ? '채택 전략' : '승격 대기(검증 중)') + badge(svc.cls, '서비스 실행 상태', svc.text) + badge(ord.cls, '실계좌 주문 허용 상태', ord.text) + '</div>'
       + '<dl class="st-conds"><div><dt>매수 조건</dt><dd>' + esc(s.buy) + '</dd></div><div><dt>매도 조건</dt><dd>' + esc(s.sell) + '</dd></div></dl>'
       + '</article>';
@@ -417,7 +435,10 @@
     if (!box || state.view !== 'auto') return;
     var adopted = strategies().filter(function (s) { return s.adopted; });
     if (!adopted.length) { box.innerHTML = '<p class="st-missing"><b>채택 전략 없음</b> · 검증 자료를 불러오지 못했거나 채택된 전략이 없습니다.</p>'; return; }
-    box.innerHTML = '<div class="st-auto-head"><p class="st-note">자동매매에 쓰는 전략만 보여 줍니다. 나머지 검색기는 일반검색기에서 확인하세요. 채택 상태 · 서비스 실행 상태 · 실계좌 주문 허용 상태는 서로 다른 값이며, 백테스트·일봉 모의·장중 모의·실계좌 결과는 섞지 않고 없는 값은 미집계로 표시합니다. 이 화면에는 승격·주문 기능이 없습니다. 기준일 ' + esc(global.SCANNER_VALIDATION.asOf) + '.</p></div>'
+    box.innerHTML = '<div class="st-auto-head"><p class="st-note">자동매매에 쓰는 전략만 보여 줍니다. 나머지 검색기는 일반검색기에서 확인하세요. 채택 상태 · 서비스 실행 상태 · 실계좌 주문 허용 상태는 서로 다른 값이며, 백테스트·일봉 모의·장중 모의·실계좌 결과는 섞지 않고 없는 값은 미집계로 표시합니다. 이 화면에는 승격·주문 기능이 없습니다. 기준일 ' + esc(global.SCANNER_VALIDATION.asOf) + '.</p>'
+      + '<dl class="st-auto-legend"><div><dt>채택</dt><dd>과거 5년 검증을 통과하고 사용자 승인을 거쳐 자동매매에 쓰기로 한 전략. 실제 주문 여부는 \'실계좌 주문 허용 상태\'가 따로 정합니다.</dd></div>'
+      + '<div><dt>스윙</dt><dd>보유 기간 유형. 며칠~몇 달 들고 가며, 매도는 아래 매도 조건(손절·60일선 이탈·최대 보유일)을 따릅니다.</dd></div>'
+      + '<div><dt>우선순위</dt><dd>주도주 조용한 눌림이 자동매수 1순위(KOSPI 60일선 위일 때만), 역배열 끝 옆배열 돌파가 2순위입니다.</dd></div></dl></div>'
       + '<div class="st-strategies">' + adopted.map(function (s) { return strategyCard(s) + performanceCard(s); }).join('') + '</div>';
   }
 

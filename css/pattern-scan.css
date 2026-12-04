@@ -1114,6 +1114,9 @@ html.dark #pattern-scan .ps-edge-tags small { color:var(--dk-mute); }
 #pattern-scan .ps-state-row summary { cursor:pointer; }
 #pattern-scan .ps-state-detail { font:inherit; font-size:13px; color:#6D233F; background:transparent; border:0; padding:6px 0; cursor:pointer; }
 #pattern-scan .ps-state-meaning,#pattern-scan .ps-state-empty { margin:8px 0; font-size:13px; line-height:1.7; }
+/* 2026-12-04 후보 0건 사유 */
+#pattern-scan .ps-empty-reason ul { margin:4px 0 0; padding-left:18px; }
+#pattern-scan .ps-empty-reason li { margin:2px 0; word-break:keep-all; }
 #pattern-scan .ps-status-filters button:focus-visible,#pattern-scan .ps-state-detail:focus-visible { outline:2px solid #6D233F; outline-offset:2px; }
 html.dark #pattern-scan .ps-status-filters button,html.dark #pattern-scan .ps-state-row { border-color:var(--dk-line); }
 html.dark #pattern-scan .ps-status-filters [aria-pressed="true"],html.dark #pattern-scan .ps-state-detail,html.dark #pattern-scan .ps-state-badge { color:var(--dk-text); }
