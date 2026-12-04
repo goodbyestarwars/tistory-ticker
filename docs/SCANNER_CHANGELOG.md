@@ -14,6 +14,14 @@
 
 판정식·임계값을 이 대장에 다시 정의하지 않는다. 현재 기준은 코드와 원본 명세에 두고, 이곳에는 변경 이유·버전 관계·비교 결과·남은 검증을 남긴다.
 
+## 재무 갱신 대상: SCN-20261205-LTQ-REFRESH
+
+- 대상: 224일선·구름대+재무(`longTermQuality`) 공개 관문의 재무 확인 갱신 대상. 선정식·임계값·7일 기한 불변.
+- 이유: 2026-12-04 Oracle 실측에서 선익시스템이 기술 조건은 통과했으나 재무 확인(11-27)이 7일을 넘겨 DISCLOSURE_STALE로 제외. 21:00 `batch_scan.py`가 예전 `maCloudBreakout`만 우선 갱신했다.
+- 이전→이후: 우선 갱신 목록 = maCloudBreakout → maCloudBreakout ∪ shapeSelection(groups·extended·research).longTermQuality.
+- 동일 입력 비교: 12-04 기준 이전 화면 0건 → 이후 다음 배치 재확인 시 선익시스템 공개 예상(재무 통과 여부는 DART 결과에 따름, 미측정).
+- 상태: 코드·로컬 테스트 완료. 배포·운영 확인·성과 관측 미완료.
+
 ## 매도 기준: SCN-20261202-SIDE-EXIT
 
 - 대상: 역배열 끝 옆배열 돌파(`sideBreakout`) 매도 기준 exit-sb1(손절 -10% · 매입가 +15% 익절 · 최대 40거래일). 선정식·후보 불변.

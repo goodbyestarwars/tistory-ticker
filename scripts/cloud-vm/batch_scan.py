@@ -79,10 +79,7 @@ def main():
     log('대상 종목 수: %d' % len(codes_map))
 
     if '--long-term-only' in sys.argv:
-        path = os.path.join(os.path.dirname(__file__), 'daily_scan_cache.json')
-        with open(path, encoding='utf-8') as f:
-            candidates = (((json.load(f).get('patternScan') or {}).get('patterns') or {}).get('maCloudBreakout') or [])
-        codes_map = {r['code']: r.get('name', r['code']) for r in candidates}
+        codes_map = dict(long_term_candidates())
         if codes_map: scan_fundamentals(codes_map, candidate_only=True)
         return
 
@@ -209,6 +206,33 @@ def disclosure_needs_refetch(dart_key, corp_code, entry):
     return False
 
 
+def long_term_candidates(path=None):
+    """재무 확인(screening)이 필요한 장기 후보 [(code, name)]를 중복 없이 돌려준다.
+
+    예전 구름대 돌파(patternScan.maCloudBreakout)에 더해, 모양 검색기(shapeSelection)의
+    224일선·구름대+재무(longTermQuality) 후보도 포함한다. shapeSelection은 공개 시점에만
+    재무 기한(7일)을 검사하므로 여기서 갱신하지 않으면 기한이 지난 후보가 화면에서 빠진다
+    (2026-12-04 선익시스템 DISCLOSURE_STALE 실측).
+    """
+    path = path or os.path.join(os.path.dirname(__file__), 'daily_scan_cache.json')
+    try:
+        with open(path, encoding='utf-8') as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        return []
+    rows = list(((cache.get('patternScan') or {}).get('patterns') or {}).get('maCloudBreakout') or [])
+    shape = cache.get('shapeSelection') or {}
+    for bucket in ('groups', 'extended', 'research'):
+        rows += ((shape.get(bucket) or {}).get('longTermQuality') or []) if isinstance(shape.get(bucket), dict) else []
+    out, seen = [], set()
+    for r in rows:
+        code = isinstance(r, dict) and r.get('code')
+        if code and code not in seen:
+            seen.add(code)
+            out.append((code, r.get('name') or code))
+    return out
+
+
 def scan_fundamentals(codes_map, candidate_only=False):
     """DART 재무제표(5년 실적 추세 + 최근 분기 YoY) - 이 배치(하루 1회) 안에서 이어서 실행.
     이미 최근(FUNDAMENTALS_STALE_DAYS 이내)에 수집한 종목은 재조회하지 않고, 하루 안에
@@ -244,12 +268,7 @@ def scan_fundamentals(codes_map, candidate_only=False):
 
     priority = []
     if not candidate_only:
-        try:
-            with open(os.path.join(os.path.dirname(__file__), 'daily_scan_cache.json'), encoding='utf-8') as f:
-                raw = (((json.load(f).get('patternScan') or {}).get('patterns') or {}).get('maCloudBreakout') or [])
-            priority = [(r['code'], codes_map[r['code']]) for r in raw if r.get('code') in codes_map]
-        except (OSError, ValueError, TypeError):
-            priority = []
+        priority = [(code, codes_map[code]) for code, _ in long_term_candidates() if code in codes_map]
     technical_codes = {code for code, _ in priority} if not candidate_only else set(codes_map)
     visited = set()
     while priority or i < len(items):

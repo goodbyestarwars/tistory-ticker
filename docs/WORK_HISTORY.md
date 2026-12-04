@@ -1,3 +1,10 @@
+## 2026-12-05 224일선·구름대+재무 후보 재무 확인 누락 수정
+- 사용자 질문("검색기 포착현황 미집계·0건 직접 확인해"): Oracle 실측(조회만) 12-04 스캔·일봉(3,976종목) 정상, 0건 대부분은 폭락(KOSPI −5%)·시장 쉬기. 단 `longTermQuality` 선익시스템이 재무 확인 7일 만료(DISCLOSURE_STALE)로 공개 직전 제외됨.
+- 원인: 21:00 `batch_scan.py` 재무 갱신 우선 목록이 `patternScan.maCloudBreakout`만 읽고 모양 검색기 `shapeSelection.*.longTermQuality` 후보는 넣지 않았다.
+- 변경: `batch_scan.long_term_candidates()` 공통 함수로 두 출처(groups·extended·research)를 중복 없이 합쳐 우선 목록과 `--long-term-only`에 재사용. 판정식·7일 기한·DART 호출 간격 불변.
+- 검증: `test_scanner_batch_efficiency.py`(신규 케이스)·`test_long_term_financial_filter.py`·`test_fundamentals_disclosure.py` 42개 통과.
+- 미완료: master 병합 후 VM 자동 배포, 다음 21:00 배치에서 선익시스템 재확인·화면 복귀 운영 확인.
+
 ## 2026-12-05 마우스 효과 제거
 - 사용자 지시: "마우스 효과 없애줘".
 - 변경: `js/site-interactions.js`의 마우스 왼쪽 버튼 누름 꼬리(붉은 선) 효과(`initPointer`·`scrollbar` 및 호출)를 삭제했다. 캐러셀·`SiteInteractions.isExcluded` 공개 계약은 유지. `docs/UI_GUIDE.md` 문구 정리.
