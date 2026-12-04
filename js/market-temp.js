@@ -5485,6 +5485,41 @@
   function bandTone_(key) { return key === 'hot' || key === 'strong' ? 'positive' : key === 'weak' || key === 'cold' ? 'negative' : 'neutral'; }
   function phaseTone_(key) { return key === 'strong' || key === 'dip' ? 'positive' : key === 'weak' || key === 'rebound' ? 'negative' : 'neutral'; }
 
+  // ---- 오늘 신규 진입 결론(2026-12-05 사용자 지시: 세 카드를 '오늘 얼마나 공격적으로 할까' 한 줄로 묶기) ----
+  // 단순 규칙(백테스트로 검증한 매매 신호가 아님, 자동매매 주문·게이트와 무관):
+  //   조건 ① 20일선 위 종목 비율 50% 이상 ② 60일선 위 종목 비율 50% 이상 ③ 코스피 지수가 60일 평균 위.
+  //   셋 다 충족 = 공격, 둘 = 보통, 하나 이하 = 쉬기. 값이 없는 조건은 충족으로 세지 않는다(그래서 공격이 나오지 않는다).
+  //   지수·체감 괴리는 단계를 바꾸지 않고 중소형 체감 보정 한 줄로만 붙인다.
+  var ENTRY_LEVELS_ = {
+    attack: { tag: '공격', tone: 'positive', text: '추세 종목 신규 진입을 평소 비중으로 검토할 수 있는 날입니다.' },
+    normal: { tag: '보통', tone: 'neutral', text: '조건 일부만 맞는 날입니다. 신규 진입은 비중을 줄이고 추세가 살아 있는 종목만 골라서 봅니다.' },
+    rest: { tag: '쉬기', tone: 'negative', text: '신규 진입은 쉬고 보유 종목의 손절 기준부터 점검할 날입니다.' }
+  };
+  function entryReading_(markets) {
+    markets = markets || {};
+    var ma = (markets.all || {}).aboveMA || {};
+    function pct(days) { var v = ma[days]; return v ? indicatorNumber_(v.pct) : null; }
+    var p20 = pct(20), p60 = pct(60), idx = (markets.KOSPI || {}).indexMA60 || null;
+    var idxAbove = idx && typeof idx.above === 'boolean' ? idx.above : null;
+    if (p20 == null && p60 == null && idxAbove == null) return null;
+    var conds = [
+      { key: 'p20', label: '20일선 위 종목', value: p20 == null ? '미집계' : p20.toFixed(1) + '%', ok: p20 == null ? null : p20 >= 50, rule: '50% 이상' },
+      { key: 'p60', label: '60일선 위 종목', value: p60 == null ? '미집계' : p60.toFixed(1) + '%', ok: p60 == null ? null : p60 >= 50, rule: '50% 이상' },
+      { key: 'kospi', label: '코스피 지수 60일선', value: idxAbove == null ? '미집계' : idxAbove ? '위' : '아래', ok: idxAbove, rule: '지수가 평균 위',
+        sub: idx && isFinite(Number(idx.close)) && isFinite(Number(idx.ma)) ? '지수 ' + Number(idx.close).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + ' / 60일 평균 ' + Number(idx.ma).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : '' }
+    ];
+    var met = conds.filter(function (c) { return c.ok === true; }).length;
+    var level = met === 3 ? 'attack' : met === 2 ? 'normal' : 'rest';
+    return { level: level, met: met, conds: conds, p5: pct(5), info: ENTRY_LEVELS_[level] };
+  }
+  // 괴리 판정 → 중소형 체감 보정 한 줄(단계는 바꾸지 않는다).
+  var GAP_FEEL_ = {
+    large: '지수 상승은 대형주 몇 개 덕분입니다. 중소형 종목 체감은 지수보다 약합니다.',
+    'small-weak': '중소형 종목이 지수보다 더 빠졌습니다. 중소형 비중이 높다면 한 단계 더 보수적으로 봅니다.',
+    small: '지수 낙폭은 대형주 탓이 큽니다. 중소형 종목 체감은 지수보다 덜 나쁩니다.',
+    same: '지수 등락과 보통 종목 체감이 비슷합니다.'
+  };
+
   function buildCloseOverview_(overview, historical) {
     overview = overview || {};
     var market = overview.market || {}, markets = market.markets || {};
@@ -5605,11 +5640,10 @@
       var scanTone = active.length >= 5 ? 'positive' : active.length <= 2 ? 'negative' : 'neutral';
       var scanTag = !total ? '모두 쉬는 날' : active.length >= 5 ? '포착 활발' : active.length <= 2 ? '포착 적음' : '포착 보통';
       var ctx = strength && (strength.phase.key === 'weak' || strength.phase.key === 'rebound')
-        ? strength.phase.tag + ' 구간이라 후보가 적은 것이 정상입니다. 조건에 맞는 종목이 적은 날은 관망이 기본입니다.'
-        : strength && strength.phase.key === 'dip' ? '상승 추세 속 눌림 구간이라 눌림 계열 후보를 먼저 볼 만합니다.' : '';
-      scanVerdict = verdictHtml(scanTone, scanTag, [
-        '오늘 후보 ' + num(total) + '건 · ' + known.length + '개 중 ' + active.length + '개 검색기 포착' + (top ? ' · 가장 많은 곳 ' + top.menu[1] + ' ' + num(top.g.candidates) + '건' : ''),
-        ctx]);
+        ? strength.phase.tag + ' 구간이라 후보가 적은 것이 정상입니다' : '';
+      scanVerdict = '<p class="mt-cx-scan-sum">' + closeBadge_(scanTone, scanTag) + '<span>'
+        + escapeHtml('오늘 후보 ' + num(total) + '건 · ' + known.length + '개 중 ' + active.length + '개 검색기 포착' + (top ? ' · 최다 ' + top.menu[1] + ' ' + num(top.g.candidates) + '건' : '') + (ctx ? ' · ' + ctx : ''))
+        + '</span></p>';
     }
     var scanTiles = counted.map(function (x) {
       var c = indicatorNumber_(x.g.candidates), t = indicatorNumber_(x.g.tracked);
@@ -5620,7 +5654,29 @@
     });
 
     var marketDate = market.asOf && market.asOf + ' 마감';
-    return card('gap', 'scale', '지수와 체감 증시의 괴리', marketDate, gapVerdict,
+    var entry = entryReading_(markets), entryCard = '';
+    if (entry) {
+      var feel = gapReads.length ? gapReads.map(function (x) { return x.name; }).join('·') + ' ' + (same ? gapReads[0].read.tag : '엇갈림') + ' · '
+        + (same ? (GAP_FEEL_[gapReads[0].read.key] || '') : gapReads.map(function (x) { return x.name + ' ' + x.read.tag; }).join(', ')) : '';
+      var condHtml = entry.conds.map(function (c) {
+        var tone = c.ok === true ? 'positive' : c.ok === false ? 'negative' : 'miss';
+        return '<li class="mt-cx-cond is-' + tone + '"><span class="mt-cx-mark" aria-hidden="true">' + (c.ok === true ? '✓' : c.ok === false ? '✕' : '–') + '</span>'
+          + '<span class="mt-cx-cond-body"><em>' + escapeHtml(c.label) + ' <small>(' + escapeHtml(c.rule) + ')</small></em><b>' + escapeHtml(c.value) + '</b>'
+          + (c.sub ? '<small>' + escapeHtml(c.sub) + '</small>' : '') + '</span></li>';
+      }).join('');
+      entryCard = '<section class="mt-card mt-close-card mt-cx-card mt-cx-card--entry is-' + entry.info.tone + '"><div class="mt-close-heading mt-cx-heading">'
+        + '<h3>' + commodityIcon_('pulse', 'neutral') + '<span>오늘 신규 진입</span></h3><small>' + escapeHtml(marketDate || '미집계') + ' 기준</small></div>'
+        + '<div class="mt-cx-entry"><div class="mt-cx-entry-main"><b class="mt-cx-level is-' + entry.info.tone + '">' + escapeHtml(entry.info.tag) + '</b>'
+        + '<p><strong>' + escapeHtml(entry.info.text) + '</strong>'
+        + (entry.level === 'attack' && entry.p5 != null && entry.p5 >= 80 ? '<span>다만 5일선 위 종목이 ' + entry.p5.toFixed(0) + '%로 단기 과열권이라 급등 종목 추격은 손절선부터 정합니다.</span>' : '')
+        + (feel ? '<span class="mt-cx-feel">체감 보정: ' + escapeHtml(feel) + '</span>' : '') + '</p></div>'
+        + '<ul class="mt-cx-conds" aria-label="판정 조건 ' + entry.met + '/3 충족">' + condHtml + '</ul></div>'
+        + '<details class="mt-cx-more"><summary>판정 기준 보기</summary>'
+        + '<p>조건 3개 중 충족 수로 정합니다. ① 20일선 위 종목 비율 50% 이상 ② 60일선 위 종목 비율 50% 이상 ③ 코스피 지수가 최근 60거래일 평균보다 위. 3개 = 공격, 2개 = 보통, 1개 이하 = 쉬기. 값이 없는 조건은 충족으로 세지 않습니다.</p>'
+        + '<p>지수·체감 괴리는 단계를 바꾸지 않고 중소형 종목 체감 보정으로만 붙입니다. 검색기 포착 수는 판정에 쓰지 않습니다.</p></details>'
+        + '<p class="mt-close-note">단순 규칙으로 만든 참고 표시입니다. 백테스트로 검증된 매매 신호가 아니며 자동매매 주문과 무관합니다.</p></section>';
+    }
+    return entryCard + card('gap', 'scale', '지수와 체감 증시의 괴리', marketDate, gapVerdict,
         '<div class="mt-close-grid mt-close-grid--gap">' + gapTiles.join('') + '</div>',
         '<p>지수는 시가총액 큰 종목의 영향을 크게 받고, 보통 종목(종목 중앙값)은 가운데 순위 종목의 하루 등락입니다. 격차가 +이면 지수가 체감보다 좋게, −이면 체감이 지수보다 좋게 나온 날입니다.</p>'
         + '<p class="mt-close-note">두 거래일 종가가 있는 종목 기준 · ETF·스팩·우선주 등 제외</p>')
@@ -5630,7 +5686,7 @@
         + '<p>이동평균선 위 비율은 그 기간 평균 가격보다 비싸게 마감한 종목의 비율입니다. 기간마다 따로 계산하므로 합이 100%가 아닙니다.</p>'
         + '<table class="mt-cx-table"><thead><tr><th></th><th>전체</th><th>코스피</th><th>코스닥</th></tr></thead><tbody>' + sampleRows + '</tbody></table>'
         + '<p class="mt-close-note">이동평균선 위 종목 수 / 해당 기간 일봉을 모두 확인한 종목 수</p>')
-      + card('scan', 'scan', '검색기 포착 현황', scanners.asOf && scanners.asOf + ' 일봉', scanVerdict,
+      + card('scan', 'scan', '검색기 포착 현황 <small class="mt-cx-title-note">점검용 · 진입 판정에 쓰지 않음</small>', scanners.asOf && scanners.asOf + ' 일봉', scanVerdict,
         '<div class="mt-close-grid mt-close-grid--scan">' + scanTiles.join('') + '</div>',
         '<p>포착은 오늘 조건을 만족한 후보 수입니다. 신규 추적은 그날 새로 성과 추적에 등록된 종목 수의 직전 기록일 대비 변화이며, 이미 추적 중인 종목은 다시 세지 않습니다.</p>'
         + '<p class="mt-close-note">' + (scanners.previousTrackDate ? '추적 증감은 ' + escapeHtml(scanners.previousTrackDate) + ' 기록 대비입니다.' : '직전 추적 기록이 없어 증감을 계산하지 않습니다.') + '</p>',

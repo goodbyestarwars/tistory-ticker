@@ -3969,6 +3969,78 @@ html.dark #market-temp .mt-close-overview { --pulse-ink: var(--dk-text); --pulse
   }
 }
 
+/* 2026-12-05 오늘 신규 진입 결론 카드(전체 폭) + 검색기 점검판 축소 */
+#market-temp .mt-cx-card--entry { grid-column: 1 / -1; }
+#market-temp .mt-cx-card--entry.is-positive { background: color-mix(in srgb, var(--num-up, #d35159) 4%, var(--pulse-surface, #fff)); }
+#market-temp .mt-cx-card--entry.is-negative { background: color-mix(in srgb, var(--num-down, #2566d4) 4%, var(--pulse-surface, #fff)); }
+#market-temp .mt-cx-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 14px 22px;
+  align-items: center;
+}
+#market-temp .mt-cx-entry-main { display: flex; align-items: center; gap: 16px; min-width: 0; }
+#market-temp .mt-cx-level {
+  flex: 0 0 auto;
+  min-width: 92px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--pulse-ink, var(--text-main));
+  background: color-mix(in srgb, var(--pulse-ink, #202b3b) 8%, transparent);
+}
+#market-temp .mt-cx-level.is-positive { color: #fff; background: var(--num-up, #d35159); }
+#market-temp .mt-cx-level.is-negative { color: #fff; background: var(--num-down, #2566d4); }
+#market-temp .mt-cx-entry-main p { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 13px; line-height: 1.55; word-break: keep-all; color: var(--pulse-sub, var(--mt2-sub)); }
+#market-temp .mt-cx-entry-main strong { font-size: 15px; font-weight: 700; color: var(--pulse-ink, var(--text-main)); }
+#market-temp .mt-cx-feel { font-size: 12.5px; }
+#market-temp .mt-cx-conds { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#market-temp .mt-cx-cond {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--pulse-soft, var(--mt2-soft));
+}
+#market-temp .mt-cx-mark {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+  color: var(--pulse-sub, #778396);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+#market-temp .mt-cx-cond.is-positive .mt-cx-mark { color: #fff; background: var(--num-up, #d35159); }
+#market-temp .mt-cx-cond.is-negative .mt-cx-mark { color: #fff; background: var(--num-down, #2566d4); }
+#market-temp .mt-cx-cond-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; flex: 1; }
+#market-temp .mt-cx-cond-body em { font-style: normal; font-size: 12.5px; color: var(--pulse-ink, var(--text-main)); }
+#market-temp .mt-cx-cond-body em small { color: var(--pulse-sub, var(--mt2-sub)); font-size: 11px; }
+#market-temp .mt-cx-cond-body b { margin-left: auto; font-size: 15px; font-variant-numeric: tabular-nums; }
+#market-temp .mt-cx-cond.is-positive b { color: var(--num-up, #d35159); }
+#market-temp .mt-cx-cond.is-negative b { color: var(--num-down, #2566d4); }
+#market-temp .mt-cx-cond.is-miss b { font-weight: 500; color: var(--pulse-sub, var(--mt2-sub)); }
+#market-temp .mt-cx-cond-body > small { flex-basis: 100%; font-size: 11px; color: var(--pulse-sub, var(--mt2-sub)); }
+#market-temp .mt-cx-title-note { margin-left: 4px; font: 500 11.5px/1.4 var(--font-ui); color: var(--pulse-sub, var(--mt2-sub)); }
+#market-temp .mt-cx-scan-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 10px; font-size: 12.5px; color: var(--pulse-sub, var(--mt2-sub)); word-break: keep-all; }
+#market-temp .mt-cx-scan-sum .mt-cx-badge { margin-left: 0; font-size: 12.5px; }
+#market-temp .mt-close-grid--scan { gap: 6px; }
+#market-temp .mt-cx-scan { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 8px 11px; border-radius: 10px; }
+#market-temp .mt-cx-scan .mt-cx-name { flex: 1 1 auto; font-size: 12px; }
+#market-temp .mt-cx-scan .mt-cx-v.is-main { font-size: 16px; }
+#market-temp .mt-cx-scan .mt-cx-track { flex-basis: 100%; font-size: 11px; }
+@media (max-width: 720px) {
+  #market-temp .mt-cx-entry { grid-template-columns: minmax(0, 1fr); }
+  #market-temp .mt-cx-level { min-width: 76px; font-size: 24px; padding: 8px 14px; }
+}
+
 #market-temp .mt-close-toolbar {
   display: flex;
   justify-content: flex-end;
