@@ -28,6 +28,15 @@
 #pattern-scan.st-terminal .st-intraday-notice p { margin: 6px 0 0; }
 #pattern-scan.st-terminal .st-summary { margin: 0 0 10px; font-size: 13px; color: var(--ui-muted, #64748b); }
 #pattern-scan.st-terminal .st-summary b { color: var(--ui-text, #273332); }
+/* 2026-12-04 상태 칩·채택/스윙 뜻 풀이 */
+#pattern-scan.st-terminal .st-legend { margin: 0 0 10px; font-size: 12px; color: var(--ui-muted, #64748b); }
+#pattern-scan.st-terminal .st-legend summary { cursor: pointer; font-weight: 600; }
+#pattern-scan.st-terminal :is(.st-legend dl, .st-auto-legend) { display: grid; gap: 4px; margin: 6px 0 0; }
+#pattern-scan.st-terminal :is(.st-legend dl, .st-auto-legend) > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 6px; line-height: 1.55; }
+#pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { font-weight: 700; color: var(--ui-text, #273332); }
+#pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dd { margin: 0; word-break: keep-all; }
+#pattern-scan.st-terminal .st-auto-legend { font-size: 12px; color: var(--ui-muted, #64748b); }
+html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color: var(--dk-text); }
 /* 목록 카드 컴팩트(2026-11-27 사용자 지시: 카드가 너무 커서 계속 스크롤해야 함).
  * 한 카드 = 이름·가격 줄 / 상태 줄 / 모양 한 줄 / 바닥~저항 막대. 나머지 설명은 선택한 카드에서만 펼치고 오른쪽 근거 칸에도 있다.
  * 카드 전체가 눌리므로 '차트·근거 보기' 버튼은 숨기기만 한다(DOM·키보드 선택은 기존 그대로). */

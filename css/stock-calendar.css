@@ -203,9 +203,12 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
 /* 2026-09-01 색감 정리: 점이 주황(#d97706)이라 이 화면에서 유일한 난색이었고,
    금융 화면에서는 '경고'로 읽힌다. 헤더 주석대로 이 화면의 포인트는 차분한 네이비이므로
    점도 같은 계열로 맞춘다. 크기도 4px는 모바일에서 잘 안 보여 5px로 키운다. */
+/* 2026-12-04 사용자 지시: 점은 숫자 앞(왼쪽, 숫자 세로 가운데). 숫자 span 기준 절대 위치라 숫자 자리·정렬을 밀지 않는다. */
+#stock-calendar .sc-day-number { position: relative; }
 #stock-calendar .sc-dot {
-  width: 5px; height: 5px; border-radius: 50%;
-  background: var(--sc-accent); position: absolute; bottom: 5px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--sc-accent); position: absolute; right: 100%; top: 50%;
+  margin-right: clamp(3px, .5vw, 5px); transform: translateY(-50%);
 }
 #stock-calendar .sc-loading,
 #stock-calendar .sc-error {

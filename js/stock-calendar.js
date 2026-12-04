@@ -808,9 +808,11 @@
           + (state.viewMonth + 1) + '월 ' + day + '일' + (holiday.title ? ', ' + escapeHtml(holiday.title) : '')
           + (hasEventOn(state.events, key, state.marketFilter) ? ', 일정 있음' : '') + '" aria-pressed="'
           + (key === state.selectedKey ? 'true' : 'false') + '"'
-          + (holiday.title ? ' title="' + escapeHtml(holiday.title) + '"' : '') + '><span class="sc-day-number">' + day + '</span>'
-          + (holiday.label ? '<span class="sc-holiday-tag">' + holiday.label + '</span>' : '')
+          + (holiday.title ? ' title="' + escapeHtml(holiday.title) + '"' : '') + '><span class="sc-day-number">'
+          // 2026-12-04 사용자 지시: 일정 점은 숫자 아래 가운데가 아니라 숫자 앞(왼쪽)에 둔다. 숫자 칸 안의 절대 위치라 숫자 정렬은 그대로다.
           + (hasEventOn(state.events, key, state.marketFilter) ? '<span class="sc-dot" aria-hidden="true"></span>' : '')
+          + day + '</span>'
+          + (holiday.label ? '<span class="sc-holiday-tag">' + holiday.label + '</span>' : '')
           + '</button>');
       }
       for (day = 1; cells.length % 7; day += 1) cells.push('<span class="sc-day sc-day-empty" aria-hidden="true">' + day + '</span>');
