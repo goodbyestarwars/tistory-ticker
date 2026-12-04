@@ -185,6 +185,12 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
   margin-top: 3px; font: 600 clamp(8px, 1.1vw, 10px)/1.1 var(--font-ui, sans-serif);
   color: var(--sc-retro-muted); white-space: nowrap; letter-spacing: 0;
 }
+/* 2026-12-04 사용자 지시(2차): 일정 점은 휴장 이름 글자 앞. 이름과 같은 줄에서 세로 가운데로 맞춘다. */
+#stock-calendar .sc-holiday-tag { display: inline-flex; align-items: center; }
+#stock-calendar .sc-holiday-tag .sc-dot {
+  position: static; flex: 0 0 auto; width: 5px; height: 5px;
+  margin-right: 3px; transform: none;
+}
 #stock-calendar .sc-day.sc-kr-holiday .sc-holiday-tag { color: var(--sc-retro-sunday); }
 #stock-calendar .sc-day.sc-today .sc-holiday-tag { color: #fff; }
 #stock-calendar .sc-holiday-note {
