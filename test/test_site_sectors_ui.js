@@ -23,7 +23,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   assert((await p.locator('.mtm-graph').boundingBox()).height>=(width>720?740:520),'taller relationship map');
   await p.locator('[data-mtm-view="scatter"]').click();
   assert((await p.locator('.mtm-chart svg').getAttribute('viewBox')).endsWith('1000 700'),'taller market matrix');
-  assert.equal(await p.evaluate(()=>document.querySelector('#market-temp').__mtm.candidates.length), await p.evaluate(()=>Object.values(KRICS_MAP).filter(r=>!/(?:ETN|스팩|SPAC)/i.test(r.name)).length));
+  assert.equal(await p.evaluate(()=>document.querySelector('#market-temp').__mtm.candidates.length), await p.evaluate(()=>Object.keys(KRICS_MAP).length));
   assert.equal(await p.locator('[data-mtm-category] option').count(),await p.evaluate(()=>SITE_SECTOR_META.groups+1));
   assert(!(await p.locator('#market-temp').innerText()).includes('사업분류 미등록'));
   await p.locator('[data-mtm-category]').selectOption(JSON.stringify(['2차전지','2차전지']));

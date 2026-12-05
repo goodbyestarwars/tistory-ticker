@@ -162,27 +162,27 @@ class IndustryRankBaselineTest(unittest.TestCase):
         self.assertEqual(date, '2026-09-10')
         self.assertEqual(ranks, {'조선': 1, '반도체': 2})
         stamped = self.conn.execute(
-            "SELECT COUNT(*) FROM market_temp_familiar_v2_industry_rank WHERE date = '2026-09-12'").fetchone()[0]
+            "SELECT COUNT(*) FROM market_temp_familiar_v3_industry_rank WHERE date = '2026-09-12'").fetchone()[0]
         self.assertEqual(stamped, 0)
 
     def test_same_day_rerun_replaces_ranks(self):
         data.industry_rank_baseline(self.conn, '2026-09-11', self.rows('반도체', '자동차', '조선'), True)
         data.industry_rank_baseline(self.conn, '2026-09-11', self.rows('원전', '반도체'), True)
         rows = self.conn.execute(
-            "SELECT rank, industry FROM market_temp_familiar_v2_industry_rank WHERE date = '2026-09-11' ORDER BY rank").fetchall()
+            "SELECT rank, industry FROM market_temp_familiar_v3_industry_rank WHERE date = '2026-09-11' ORDER BY rank").fetchall()
         self.assertEqual(rows, [(1, '원전'), (2, '반도체')])
 
     def test_retention_keeps_recent_days_only(self):
         for day in range(1, 21):
             data.record_industry_ranks(self.conn, '2026-08-%02d' % day, self.rows('반도체'))
         dates = [r[0] for r in self.conn.execute(
-            'SELECT DISTINCT date FROM market_temp_familiar_v2_industry_rank ORDER BY date')]
+            'SELECT DISTINCT date FROM market_temp_familiar_v3_industry_rank ORDER BY date')]
         self.assertEqual(len(dates), data.INDUSTRY_RANK_RETENTION_DAYS)
         self.assertEqual(dates[-1], '2026-08-20')
 
     def test_empty_rows_are_not_recorded(self):
         data.record_industry_ranks(self.conn, '2026-09-11', [])
-        self.assertEqual(self.conn.execute('SELECT COUNT(*) FROM market_temp_familiar_v2_industry_rank').fetchone()[0], 0)
+        self.assertEqual(self.conn.execute('SELECT COUNT(*) FROM market_temp_familiar_v3_industry_rank').fetchone()[0], 0)
 
 
 class FlowMultipleTest(unittest.TestCase):

@@ -54,7 +54,7 @@ class CacheFileTest(unittest.TestCase):
 
     def test_current_membership_cache_is_preserved(self):
         saved=dict(SAMPLE,industryFlow=[{'industry':'반도체'}],
-                   industryClassification={'version':'familiar-v2'})
+                   industryClassification={'version':'familiar-v3'})
         market_temp._save_cache(saved,1.0)
         self.assertEqual(market_temp.load_cache(),saved)
 

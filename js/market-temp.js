@@ -56,7 +56,7 @@
   var REPRESENTATIVE_STOCK_LIMIT_ = 8;
   // WICS 세부 업종 원문 대신 투자자가 읽기 쉬운 테마 업종으로 집계한다.
   // 저장 키도 분리해 이전 세부 업종 순위가 새 테마 업종 순위에 섞이지 않게 한다.
-  var INDUSTRY_FLOW_STORAGE_KEY = 'market_temp_industry_flow_familiar_v2_20261205';
+  var INDUSTRY_FLOW_STORAGE_KEY = 'market_temp_industry_flow_familiar_v3_20261205';
   // WICS는 자동차·부품, 반도체·장비, 자본재처럼 투자자가 실제로 보는 테마를
   // 한 덩어리로 묶는다. 아래 규칙은 상위 거래대금 종목에만 적용하는 화면용 테마
   // 태깅이며, 공식 업종 분류를 덮어쓰는 회계·지수 분류가 아니다.
@@ -1223,7 +1223,7 @@
   function loadCommonSectorFlow_() {
     return sharedMarketJson_('__mtCommonSectorFetch', SECTOR_FLOW_URL, LANE_TTL_.snap).then(function (body) {
       var payload = body && body.data ? body.data : body;
-      if (!payload || !payload.classification || payload.classification.version !== 'familiar-v2') throw new Error('공통 업종 분류 자료 갱신 중');
+      if (!payload || !payload.classification || payload.classification.version !== 'familiar-v3') throw new Error('공통 업종 분류 자료 갱신 중');
       return payload;
     });
   }
@@ -4309,7 +4309,7 @@
   // 전종목은 한 번에 수천 건을 그리거나 구독하지 않는다. 책 한 쪽만(48종목) 조회해
   // 서버·브라우저 부담을 일정하게 제한하고, 이전/다음 장으로 넘긴다.
   var KRX_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krx_map.js';
-  var WICS_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/site-sector-map.js?v=familiar-v2';
+  var WICS_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/site-sector-map.js?v=familiar-v3';
   var ALL_STOCKS_PAGE_SIZE = 48;
   var krxMapLoadPromise_ = null;
   var wicsMapLoadPromise_ = null;
@@ -4398,6 +4398,7 @@
       var classification = (wicsMap || {})[code] || {};
       return { name: name, code: code, sector: String(classification.sector || '업종 미확인') };
     }).filter(function (item) {
+      if (((global.SITE_SECTOR_META || {}).nonEquityCodes || []).indexOf(item.code) >= 0) return false;
       if (!/^[0-9A-Z]{6}$/.test(item.code) || etfNames[item.name]) return false;
       if (/(?:^|\s)ETN(?:\s|$)/i.test(item.name) || seenCodes[item.code]) return false;
       seenCodes[item.code] = true;
@@ -4423,7 +4424,8 @@
         && !(Math.abs(row.changeRate) < ACTIVE_STOCK_QUIET_RATE && row.tradingValue < ACTIVE_STOCK_QUIET_AMOUNT)
         && !(activeCaps_[row.code] > 0 && activeCaps_[row.code] < ACTIVE_STOCK_MIN_CAP)
         && (!board || (isFinite(row.volume) && row.volume >= ACTIVE_STOCK_MIN_VOLUME))
-        && !etfNames[row.name] && !/(?:ETF|ETN|스팩|SPAC)/i.test(row.name);
+        && ((global.SITE_SECTOR_META || {}).nonEquityCodes || []).indexOf(row.code) < 0
+        && !etfNames[row.name] && !/(?:ETF|ETN)$|(?:스팩|SPAC)(?:제?\d+호?)?$|기업인수목적/i.test(row.name);
     }).map(function (row) {
       var classification = (wicsMap || {})[row.code] || DOMESTIC_SECTOR_FALLBACKS[row.code] || {};
       // 공통 업종 사전의 대표 업종으로 묶고 시세·선별 조건은 보존한다.

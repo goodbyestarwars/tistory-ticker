@@ -502,7 +502,7 @@ def historical_sections(conn, day):
             sentiment.append(dict(label=label+' '+actor+' 순매수',value=value,unit='억원',date=basis,source='저장 일별 수급'))
     ranks=[];classification=None
     # Keep the labels that were actually recorded; never rename old memberships.
-    for table,version in [('market_temp_familiar_v2_industry_rank','familiar-v2'),('market_temp_familiar_v1_industry_rank','familiar-v1'),('market_temp_business_industry_rank','사업분야 구분'),('market_temp_krics_industry_rank','KRICS'),('market_temp_industry_rank','기존 테마')]:
+    for table,version in [('market_temp_familiar_v3_industry_rank','familiar-v3'),('market_temp_familiar_v2_industry_rank','familiar-v2'),('market_temp_familiar_v1_industry_rank','familiar-v1'),('market_temp_business_industry_rank','사업분야 구분'),('market_temp_krics_industry_rank','KRICS'),('market_temp_industry_rank','기존 테마')]:
         rows=query('SELECT rank,industry FROM '+table+' WHERE date=? ORDER BY rank LIMIT 10',(basis,))
         if rows:
             ranks=[dict(rank=r[0],industry=r[1]) for r in rows];classification=version;break
