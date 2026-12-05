@@ -650,3 +650,8 @@ API는 기존 캐시 결과를 반환 직전에 필터링하며 REST·경제뉴�
 
 ### 국내 로테이션 기간 선택 — GET /sector-rotation?period=5|20|40
 기본5일, 허용값 외422. 기간별5분 캐시. period/referencePeriod/rankCompareDays와 periodReturn/periodRelative/referenceReturn/referenceRelative를 반환한다. 참고기간20/40/80일, 순위 비교는 직전5거래일. 확산·MA20·거래대금 보조 기준 유지. 20/40일은 저장/외부수집 없이 기존 일봉으로 계산하고5일 확정 이력에 쓰지 않는다.5일 호환 return5d/rs5/return20d/rs20은 기본 조회에만 유지한다.
+
+
+### 선택일 이력 화면 계약 (2026-12-06)
+`GET /market-temp?date=YYYY-MM-DD`는 기존 선택일 집계/장중 흐름에 `historySections`를 추가한다. 정확히 그 날짜의 future_chart 일봉(가상자산은 업비트 원화), 일별 투자자 수급(억원), 저장 업종 순위/당시 분류명을 읽는다. 빈 항목은 null/기록없음이며 현재 캐시나 다른 날짜로 채우지 않는다. 해외·가상자산 일봉의 시장 기준일과 국내 장중 같은 시각은 다르다고 표시한다. 업종 거래대금 원금은 저장되지 않아 순위만 제공한다.
+`GET /sector-rotation?period=5|20|40&date=YYYY-MM-DD`는 선택일 이하의 저장 일봉으로 현재 공통 업종 구성 기준 재계산한다. 미래·미마감일422, 정확한 선택일 일봉이 없으면 available=false. 날짜 조회는 모든 기간 읽기 전용(스냅샷/상태 이력 미작성), 최신 값 폴백 없음. 기존 인증 경계 유지, 날짜/기간별5분 캐시 최대48개. 당시 구성종목·단계의 원본 보관과 구분한다.

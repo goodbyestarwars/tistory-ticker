@@ -2,7 +2,7 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const raw=fs.readFileSync('js/market-temp.js','utf8');
 const cut=raw.lastIndexOf("  if (document.readyState === 'loading') {");
-const script=(raw.slice(0,cut)+'})(window);').replace('global.MarketTemp = MarketTemp;','global.MarketTemp = MarketTemp; global.compactQA={buildCard,renderDayFlow_,extrasBlock_,renderSectorFlow_};');
+const script=(raw.slice(0,cut)+'})(window);').replace('global.MarketTemp = MarketTemp;','global.MarketTemp = MarketTemp; global.compactQA={buildCard,renderDayFlow_,extrasBlock_,renderSectorFlow_,wireCloseHistory_};');
 const shell=fs.readFileSync('js/skin-shell.js','utf8');const ui='/* NineUI:'+shell.split('/* NineUI:')[1].split('/* End NineUI */')[0];
 (async()=>{
  const browser=await chromium.launch({channel:'msedge',headless:true});
@@ -14,29 +14,49 @@ const shell=fs.readFileSync('js/skin-shell.js','utf8');const ui='/* NineUI:'+she
   await page.route('**/css/home-sector-rotation.css*',r=>r.abort());
   await page.addScriptTag({content:ui});await page.addScriptTag({content:script});
   await page.evaluate(()=>{
-   window.NineHttp={json:async()=>({data:{history:[]}})};
+   window.__calls=[];
+   window.NineHttp={json:async url=>{
+    __calls.push(url);if(!url.includes('sector-rotation'))return {data:{history:[]}};
+    const u=new URL(url),period=Number(u.searchParams.get('period')||5),day=u.searchParams.get('date');
+    const out={available:true,date:day||'2026-12-04',requestedDate:day,final:true,period,referencePeriod:Math.max(20,period*2),neutral:[]};
+    ['emerging','leading','weakening','lagging'].forEach((k,i)=>out[k]=[{sector:(day?'과거':'현재')+['반도체 장비','로봇','자동차','소프트웨어'][i],rank:i+1,rankChange5d:2,rotationScore:70,phase:k.toUpperCase(),rs5:i-1,rs20:i-2,periodRelative:i-1,referenceRelative:i-2}]);return {data:out};
+   }};
+   window.NineAPI={data:async url=>{
+    __calls.push(url);const day=new URL(url).searchParams.get('date');
+    if(url.includes('morning-briefing'))return {briefing:null};
+    const values=label=>[{label,value:123,unit:'원',date:day,source:'선택일 저장값'}];
+    return {asOf:day,closeOverview:{market:{asOf:day,markets:{KOSPI:{},KOSDAQ:{}}}},dayFlow:{date:day,rows:[]},historySections:{date:day,glance:values('과거 코스피'),commodities:values('과거 금'),crypto:values('과거 테더'),sentiment:values('과거 외국인'),sectorRanks:[{rank:1,industry:'과거 저장 업종'}],sectorClassification:'기록 분류'}};
+   }};
    document.querySelector('#market-temp').innerHTML=compactQA.buildCard({temp:50,components:{},closeOverview:{market:{asOf:'2026-12-04',markets:{KOSPI:{},KOSDAQ:{}}}}});
    document.querySelector('[data-market-extras]').innerHTML=compactQA.extrasBlock_({},[],{},null,'');
-   compactQA.renderSectorFlow_(document.querySelector('[data-sector-flow]'),['반도체 장비','반도체 설계·IP','PCB·기판'].map((industry,i)=>({industry,trade_amount:1e12/(i+1),avg_change_rate:-i,stocks:[]})));
-   document.querySelector('[data-mt-close-overview]').insertAdjacentHTML('beforebegin',compactQA.renderDayFlow_({date:'2026-12-04',intervalMinutes:15,rows:[]}));
-   window.NineHttp={json:async url=>{const period=Number(new URL(url).searchParams.get('period')||5),p={available:true,date:'2026-12-04',final:true,period,referencePeriod:Math.max(20,period*2),neutral:[]};['emerging','leading','weakening','lagging'].forEach((k,i)=>p[k]=[{sector:['반도체 장비','로봇','자동차','소프트웨어'][i],rank:i+1,rankChange5d:2,rotationScore:70,phase:k.toUpperCase(),periodRelative:1,referenceRelative:2}]);return {data:p};}};
+   compactQA.renderSectorFlow_(document.querySelector('[data-sector-flow]'),[{industry:'현재 업종',trade_amount:1e12,avg_change_rate:1,stocks:[]}]);
+   document.querySelector('[data-mt-close-overview]').insertAdjacentHTML('beforebegin',compactQA.renderDayFlow_({date:'2026-12-04',rows:[]}));
   });
-  await page.addScriptTag({content:fs.readFileSync('js/home-sector-rotation.js','utf8')});await page.evaluate(()=>HomeSectorRotation.mount(document.querySelector('[data-home-sector-rotation]')));
-  await page.waitForSelector('[data-hsr-period="40"]');
-  const order=await page.evaluate(()=>['.mt-dawn','.mt-temperature-actions','.mt-front-page','.mt-day-flow','[data-mt-close-overview]','.mt-rot-wrap'].map(s=>document.querySelector(s).getBoundingClientRect().top));
+  await page.addScriptTag({content:fs.readFileSync('js/home-sector-rotation.js','utf8')});
+  await page.evaluate(()=>{const root=document.querySelector('#market-temp');HomeSectorRotation.mount(root.querySelector('[data-home-sector-rotation]'));compactQA.wireCloseHistory_(root,()=>({market:{asOf:'2026-12-04'}}));});
+  await page.waitForSelector('.hsr-map svg');
+  const main=page.locator('.mt-wrap > .mt-rot-wrap'),mainBefore=await main.innerHTML();
+  assert((await page.locator('[data-mt-close-overview]').innerText()).includes('검색기 포착'));
+  assert.equal(await page.locator('[data-hot-theme], [data-market-checkpoint], .mt-market-intro').count(),3,'main sections restored');
+  await page.evaluate(()=>document.querySelector('#mt-close-history-date').value='2026-12-03');await page.locator('[data-mt-history-open]').click();
+  const dialog=page.locator('[data-mt-history-dialog]');await dialog.locator('[data-hsr-period="40"]').waitFor();
+  const order=await dialog.evaluate(d=>['[data-mt-history-brief]','[data-mt-history-cards] > section','.mt-history-pair','.mt-day-flow','.mt-close-overview','.mt-rot-wrap'].map(s=>d.querySelector(s).getBoundingClientRect().top));
   assert(order.every((v,i)=>!i||v>=order[i-1]),order.join(','));
-  assert.equal(await page.locator('.mt-cx-scan,.mt-close-scan,.hsr-map').count(),0);
-  assert(!(await page.locator('[data-mt-close-overview]').innerText()).includes('검색기 포착'));
-  assert.equal(await page.locator('.hsr-phase-icon svg').count(),4);
-  const columns=await page.locator('.mt-front-page > .mt-card').evaluateAll(a=>a.map(n=>{const b=n.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width};}));
-  if(width>760){assert.equal(columns.length,2);assert(Math.abs(columns[0].y-columns[1].y)<2);assert(Math.abs(columns[0].width-columns[1].width)<2);}
+  assert.equal(await dialog.locator('.hsr-map').count(),0,'only history excludes matrix');
+  assert(!(await dialog.innerText()).includes('검색기 포착'));
+  assert((await dialog.innerText()).includes('과거 저장 업종'));
+  assert(!(await dialog.innerText()).includes('현재 업종'));
+  await dialog.locator('[data-hsr-period="20"]').click();await page.waitForFunction(()=>document.querySelector('dialog [data-hsr-period="20"]').getAttribute('aria-pressed')==='true');
+  assert(await page.evaluate(()=>__calls.some(u=>u.includes('period=20&date=2026-12-03'))&&!__calls.some(u=>u.includes('/trend?'))));
+  assert.equal(await main.innerHTML(),mainBefore,'history selection cannot mutate live rotation');
+  assert(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1),'history dialog no horizontal overflow');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert((await page.locator('[data-mt-history-open]').evaluate(n=>getComputedStyle(n).fontFamily)).includes('Georgia'));
-  assert((await page.locator('.mt-close-card').evaluateAll(ns=>ns.every(n=>getComputedStyle(n).boxShadow==='none'))));
-  await page.locator('[data-hsr-period="40"]').click();await page.waitForFunction(()=>document.querySelector('[data-hsr-period="40"]').getAttribute('aria-pressed')==='true');
   assert.deepEqual(errors,[]);
-  if(process.env.COMPACT_QA_DIR)await page.screenshot({path:path.join(process.env.COMPACT_QA_DIR,'compact-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:true});
+  await dialog.evaluate(d=>d.scrollTop=0);
+  if(process.env.COMPACT_QA_DIR)await page.screenshot({path:path.join(process.env.COMPACT_QA_DIR,'history-scope-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:true});
+  await dialog.locator('[data-mt-history-close]').click();assert.equal(await main.innerHTML(),mainBefore);
   await page.close();
  }
- await browser.close();console.log('Compact section order, no scanners/matrix, paired columns, title font, no shadow, periods, mobile/dark PASS');
+ await browser.close();console.log('Live sections/matrix restored; history-only compact order, selected date/period, independent rotation, mobile/dark PASS');
 })().catch(e=>{console.error(e);process.exit(1);});

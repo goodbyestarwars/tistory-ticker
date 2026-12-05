@@ -26,6 +26,7 @@ const payload=process.env.TREND_REAL_PAYLOAD?JSON.parse(fs.readFileSync(process.
     if(url.includes('/money-picks'))return {data:{history:[]}};
     throw Error('unexpected URL '+url);
    }};
+   window.HomeSectorRotation={create:()=>({mount:()=>{},destroy:()=>{}})};
    window.NineAPI={domesticQuotes:async()=>[],data:async url=>{__qaCalls.push(url);return url.includes('/market-temp?date=')?{asOf:'2026-12-01',closeOverview:payload.startOverview||{},dayFlow:null}:{briefing:null};}};
   },payload);
   await p.addScriptTag({content:script});

@@ -62,7 +62,7 @@ jobs:
           python -m pytest -q test/test_sector_rotation.py test/test_site_sector_algorithm.py
           test/test_krics_classification.py test/test_market_temp_industry_flow.py
           test/test_market_temp_cache.py test/test_market_temp_close_overview.py
-          test/test_market_temp_trend.py
+          test/test_market_temp_trend.py test/test_market_history_sections.py
 
       - name: Shared industry cache version
         run: node test/test_industry_map_version.js
