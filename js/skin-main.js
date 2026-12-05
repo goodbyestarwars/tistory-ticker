@@ -493,7 +493,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   (function loadMarketTempPage() {
     if (!/^\/(?:page|pages)\/market-temp\/?$/.test(location.pathname)) return;
     var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-    var version = '20261206-history-cards';
+    var version = '20261206-matrix-layout';
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -3925,7 +3925,21 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     });
 
     // 3) 표: 장식만 지우되 머리줄·행 이름 칸의 굵기는 클래스로 남기고, 날짜처럼 짧은 칸은 한 글자씩 꺾이지 않게 한다.
-    body.querySelectorAll('table:not(.nbp-heading)').forEach(function (t) {
+    body.querySelectorAll('table:not(.nbp-heading):not(.nbp-heading-wrap)').forEach(function (t) {
+      // 2026-12-06: 620px 표와 680px 바깥 상자의 고정 폭을 풀어 본문 오른쪽 끝까지 채운다.
+      strip(t, ['width', 'max-width']);
+      t.removeAttribute('width');
+      var wrap = t.parentElement;
+      if (wrap.tagName !== 'DIV' || wrap.children.length !== 1) {
+        wrap = document.createElement('div');
+        t.parentNode.insertBefore(wrap, t);
+        wrap.appendChild(t);
+      }
+      while (wrap !== body && wrap.tagName === 'DIV' && wrap.children.length === 1 && wrap.contains(t)) {
+        strip(wrap, ['width', 'max-width', 'min-width']);
+        wrap.classList.add('nbp-table-wrap');
+        wrap = wrap.parentElement;
+      }
       var rows = t.querySelectorAll('tr');
       rows.forEach(function (tr, i) {
         var cells = tr.querySelectorAll('td, th');
@@ -3937,6 +3951,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           if (!headRow && (c.tagName === 'TH' || isBold(c))) c.classList.add('nbp-strong');
           var s = text(c);
           if (s && s.length <= 12 && !/\s.*\s/.test(s)) c.classList.add('nbp-nowrap');
+          else strip(c, ['white-space']);
           if (c.tagName === 'TH') strip(c, DECOR);
           else { strip(c, DECOR.filter(function (p) { return p !== 'color'; })); if (neutralInk(c)) strip(c, ['color']); }
         });
@@ -4047,7 +4062,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-briefing-post-css]')) {
       var postCss = document.createElement('link');
       postCss.rel = 'stylesheet';
-      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261205-source-titles';
+      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261206-table-width';
       postCss.setAttribute('data-briefing-post-css', '1');
       document.head.appendChild(postCss);
     }

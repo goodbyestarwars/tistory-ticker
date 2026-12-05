@@ -4266,7 +4266,7 @@
     }
     if (global.HomeSectorRotation && (!host.hasAttribute('data-hsr-date') || typeof global.HomeSectorRotation.create === 'function')) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261206-history-cards';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261206-matrix-layout';
     script.onload = mount;
     document.head.appendChild(script);
   }
@@ -6067,6 +6067,7 @@
 
   function wireCloseHistory_(container, getCurrent) {
     var button = container.querySelector('[data-mt-history-open]'), dialog = container.querySelector('[data-mt-history-dialog]');
+    if (!button || !dialog) return; // 과거 이력 메뉴는 화면에서 제거, 기록·렌더러는 보존.
     var form = dialog.querySelector('form'), input = form.querySelector('input'), status = dialog.querySelector('[data-mt-history-status]');
     var cards = dialog.querySelector('[data-mt-history-cards]'), brief = dialog.querySelector('[data-mt-history-brief]'), requestId = 0;
     function briefEmpty(date, text) { return '<section class="mt-card"><h3 class="mt-card-title">'+escapeHtml(date)+' 새벽 미국 장 브리핑</h3>'+historyEmptyHtml_(text)+'</section>'; }
@@ -6125,7 +6126,6 @@
       // 2026-10-23 두 시스템 분리: 위쪽 '시장 브리핑'은 국내 거래일 07:00에 서버가 확정한 장 시작 전 스냅샷(장중에 바뀌지 않음),
       // 아래 '오늘의 증시' 이하는 장중 주기로 갱신되는 실시간 영역이다. 페이지 날짜·갱신 안내는 각 영역 제목 옆 한 줄로만 둔다(중복 제거).
       // 2026-12-05: 과거 날짜 보기는 페이지 전체 기능이라 맨 위로 옮겼다(그날 새벽 브리핑+마감 집계).
-      '<div class="mt-close-toolbar mt-page-toolbar"><button type="button" class="mt-history-title" data-mt-history-open>과거 이력보기</button></div>',
       '<div class="mt-front-tools mt-dawn"><section class="mt-front-extra"><h3 class="mt-extra-heading" data-mt-tomorrow-heading><span class="mt-brief-title">새벽 미국 장 브리핑</span></h3>' + buildTomorrowCard_() + '</section></div>',
       '<div class="mt-flow-alert" data-mt-flow-alert hidden aria-live="polite"></div>',
       '<div class="mt-summary-trend-row mt-front-page">' + buildMarketIntro_(data) + buildSummaryCard(data) + '<div class="mt-card mt-extras-col" data-market-extras></div></div>',

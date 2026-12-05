@@ -75,7 +75,7 @@
     { key: 'night', symbol: 'KOSPI200_NIGHT', elId: 'kfChartNight', label: '야간선물 (18:00~06:00)', intervals: ['minute', 'day', 'week'] }
   ];
   var OPTION_FLOW_API = 'https://goodbyestar.cloud/option-flow';
-  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261130-futures-asof';
+  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261206-option-intro';
 
   var CHART_EL_BY_KEY = {};
   CHARTS.forEach(function (c) { CHART_EL_BY_KEY[c.key] = c.elId; });
@@ -315,10 +315,10 @@
         '<button type="button" class="kf-collapse-btn" data-chart-key="option" aria-label="' + (collapsed ? '펼치기' : '숨기기') + '">' + (collapsed ? '펼치기' : '숨기기') + '</button>')
       + '<div class="mi-block-desc">KOSPI200 옵션 콜·풋의 거래량·미결제약정(OI) 증감과 행사가별 분포입니다.</div>'
       + '<div class="kf-section-body">'
-      + '<div class="mi-sub"><div class="mi-sub-title">콜·풋 거래량·남아 있는 계약 수</div>'
+      + '<div class="mi-sub"><div class="kf-option-intro"><div class="mi-sub-title">콜·풋 거래량·남아 있는 계약 수</div>'
       + '<div class="mi-sub-cap">거래량은 거래된 계약 수, 미결제약정(OI)은 아직 청산되거나 만기가 끝나지 않은 계약 수입니다. 단위는 계약입니다.</div>'
       + '<div class="mi-sub-cap">OI 증감은 제공값(비교 기준 미확인)입니다. 직전 수집값을 빼서 계산한 수치가 아닙니다.</div>'
-      + '<div class="kf-opt-grid" id="kfOptGrid">' + cards + '</div></div>'
+      + '</div><div class="kf-opt-grid" id="kfOptGrid">' + cards + '</div></div>'
       + '<div class="mi-sub kf-option-profile" id="kfOptionProfile">'
       + '<div class="kf-option-profile-head"><b title="행사가(미리 정한 지수 수준)마다 거래된 계약 수와 남아 있는 계약 수가 얼마나 모여 있는지 보여주는 분포도입니다.">행사가별 콜·풋 프로파일</b><span>OI · 거래량</span></div>'
       + '<div class="kf-option-profile-loading">' + global.NineUI.spinner() + '행사가별 데이터를 불러오는 중...</div>'
