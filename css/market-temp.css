@@ -3867,7 +3867,7 @@ html.dark #market-temp .mt-close-overview { --pulse-ink: var(--dk-text); --pulse
 #market-temp .mt-cx-v.is-miss { font-size: 13px; font-weight: 500; color: var(--pulse-sub, var(--mt2-sub)); }
 #market-temp .mt-cx-nums {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
   gap: 4px 12px;
   align-items: end;
 }
@@ -4163,3 +4163,40 @@ html.dark #market-temp .mt-close-dialog {
 #market-temp .mt-day-flow small, #market-temp .mt-day-flow-empty { font-size:12px; color:var(--text-sub); line-height:1.6; }
 #market-temp .mt-cp-refresh-note { font-size:11px; color:var(--text-sub); font-weight:400; }
 @media(max-width:720px) { #market-temp .mt-day-flow header { align-items:flex-start; } #market-temp .mt-day-flow li { grid-template-columns:44px minmax(0,1fr); gap:8px; } }
+
+/* History compares a selected start through the latest confirmed observation. */
+#market-temp .mt-trend-content { display: grid; gap: 14px; }
+#market-temp .mt-trend-summary-grid, #market-temp .mt-trend-inner-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+#market-temp .mt-trend-summary { min-width: 0; padding: 14px; border-radius: 12px; background: var(--ui-glass-panel, #f6f7f8); }
+#market-temp .mt-trend-summary h3, #market-temp .mt-trend-chart h3, #market-temp .mt-trend-brief h3 { margin: 0 0 8px; font-size: 14px; }
+#market-temp .mt-trend-summary strong { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+#market-temp .mt-trend-summary p { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0 0; font-size: 12px; }
+#market-temp .mt-trend-summary p > span { display: flex; flex-direction: column; gap: 4px; }
+#market-temp .mt-trend-summary .is-positive { color: var(--num-up); }
+#market-temp .mt-trend-summary .is-negative { color: var(--num-down); }
+#market-temp .mt-trend-chart { min-width: 0; padding: 12px 0; }
+#market-temp .mt-trend-chart h3 small { display: block; margin-top: 5px; font-size: 11.5px; font-weight: 400; color: var(--text-sub); }
+#market-temp .mt-trend-chart svg { width: 100%; height: auto; overflow: visible; }
+#market-temp .mt-trend-chart svg path { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+#market-temp .mt-trend-chart svg circle { fill: currentColor; }
+#market-temp .mt-trend-chart .is-kospi { color: var(--ui-accent, #075759); }
+#market-temp .mt-trend-chart .is-kosdaq { color: var(--num-down, #527eb6); }
+#market-temp .mt-trend-legend { display: flex; gap: 14px; font-size: 12px; }
+#market-temp .mt-trend-legend span::before { content: '━'; margin-right: 5px; }
+#market-temp .mt-trend-grid line { stroke: var(--ui-border); stroke-width: 1; }
+#market-temp .mt-trend-grid text { fill: var(--text-sub); font-size: 13px; }
+#market-temp .mt-trend-baseline { stroke: var(--text-sub); stroke-dasharray: 4 4; opacity: .5; }
+#market-temp .mt-trend-brief { padding: 14px; border-radius: 12px; background: var(--ui-glass-panel, #f6f7f8); }
+#market-temp .mt-trend-brief ul { display: grid; gap: 7px; margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.65; word-break: keep-all; }
+#market-temp .mt-trend-score { margin: 10px 0 0; color: var(--text-sub); font-size: 12px; }
+#market-temp .mt-trend-records > summary { padding: 10px 0; font-size: 13px; cursor: pointer; }
+#market-temp .mt-trend-table-wrap { overflow-x: auto; }
+#market-temp .mt-trend-table-wrap table { min-width: 680px; width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+#market-temp .mt-trend-table-wrap :is(th,td) { padding: 9px; text-align: right; border-bottom: 1px solid var(--ui-border); white-space: nowrap; }
+#market-temp .mt-trend-table-wrap th:first-child { text-align: left; }
+html.dark #market-temp :is(.mt-trend-summary,.mt-trend-brief) { background: var(--dk-hover); }
+@media (max-width: 600px) {
+  #market-temp .mt-trend-summary-grid, #market-temp .mt-trend-inner-grid { grid-template-columns: minmax(0,1fr); }
+  #market-temp .mt-close-dialog-head h2 { font-size: 17px; }
+  #market-temp .mt-trend-chart svg { min-height: 150px; }
+}

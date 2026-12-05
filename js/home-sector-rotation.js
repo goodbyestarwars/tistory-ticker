@@ -9,7 +9,7 @@
   // SPY 대비로 분류한 /us-sector-rotation을 읽는다. 응답 모양은 국내판과 같다.
   var US_API = 'https://goodbyestar.cloud/us-sector-rotation';
   var US_HELP = 'S&P500 섹터 ETF 11개(XLK·XLF 등)를 SPY 대비 상대강도, 최근 5일 순위 변화, 거래대금 강도, ETF가 자기 20일 평균 위에 있는지로 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 미국 일봉 종가 기준입니다.';
-  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261205-familiar-layout';
+  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261205-trend-zoom';
   var COLUMNS = [
     { key: 'emerging', label: '유입', desc: '새롭게 강해지는 업종', cls: 'is-emerging' },
     { key: 'leading', label: '주도', desc: '시장을 이끄는 업종', cls: 'is-leading' },
@@ -22,6 +22,7 @@
   var data = null;
   var host = null;
   var cache = {};
+  var camera = { k: 1, x: .5, y: .5 }, cameraMarket = null, suppressPointUntil = 0;
   function isUs() { return !!host && host.getAttribute('data-us') === '1'; }
 
   function esc(s) { return global.NineUI.escapeHtml(s); }
@@ -124,12 +125,65 @@
 
   function renderChart() {
     var visual = host && host.querySelector('.hsr-visual');
-    if (visual) visual.innerHTML = chartHtml(visual.clientWidth) || '<p class="hsr-map-empty">지도를 표시할 상대수익 자료가 부족합니다.</p>';
+    if (!visual) return;
+    var chart = chartHtml(visual.clientWidth);
+    visual.innerHTML = chart ? '<div class="hsr-map-controls" aria-label="지도 확대 축소"><span>휠로 확대·축소 · 확대한 뒤 드래그로 이동</span><button type="button" data-hsr-zoom="out" aria-label="지도 축소">−</button><output data-hsr-zoom-level aria-live="polite"></output><button type="button" data-hsr-zoom="in" aria-label="지도 확대">＋</button><button type="button" data-hsr-zoom="reset">초기화</button></div>' + chart : '<p class="hsr-map-empty">지도를 표시할 상대수익 자료가 부족합니다.</p>';
+    var svg = visual.querySelector('.hsr-map svg');
+    if (!svg) return;
+    // The existing force-map viewport is Canvas-specific; this component keeps
+    // its SVG viewBox camera local and leaves source RS coordinates untouched.
+    var W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height, drag = null;
+    function apply() {
+      var edge = .5 / camera.k;
+      camera.x = Math.max(edge, Math.min(1 - edge, camera.x));
+      camera.y = Math.max(edge, Math.min(1 - edge, camera.y));
+      svg.setAttribute('viewBox', [(camera.x - edge) * W, (camera.y - edge) * H, W / camera.k, H / camera.k].join(' '));
+      svg.setAttribute('data-zoom', camera.k.toFixed(3));
+      visual.querySelector('[data-hsr-zoom-level]').textContent = Math.round(camera.k * 100) + '%';
+      svg.classList.toggle('is-zoomed', camera.k > 1);
+    }
+    svg.__hsrZoom = function (factor, u, v) {
+      u = u == null ? .5 : u; v = v == null ? .5 : v;
+      var k = Math.max(1, Math.min(8, camera.k * factor));
+      camera.x += (u - .5) * (1 / camera.k - 1 / k);
+      camera.y += (v - .5) * (1 / camera.k - 1 / k);
+      camera.k = k; apply();
+    };
+    svg.addEventListener('wheel', function (event) {
+      if (event.ctrlKey || event.metaKey || !event.deltaY) return;
+      event.preventDefault();
+      var rect = svg.getBoundingClientRect(), delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1);
+      svg.__hsrZoom(Math.exp(-Math.max(-120, Math.min(120, delta)) * .002), (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+    }, { passive: false });
+    svg.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0 || event.pointerType === 'touch' || camera.k <= 1) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, cx: camera.x, cy: camera.y, moved: false };
+    });
+    svg.addEventListener('pointermove', function (event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      var dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+      drag.moved = true;
+      if (!svg.hasPointerCapture(event.pointerId)) svg.setPointerCapture(event.pointerId);
+      var rect = svg.getBoundingClientRect();
+      camera.x = drag.cx - dx / rect.width / camera.k; camera.y = drag.cy - dy / rect.height / camera.k;
+      svg.classList.add('is-panning'); apply();
+    });
+    function release(event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.moved) suppressPointUntil = Date.now() + 250;
+      if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+      svg.classList.remove('is-panning'); drag = null;
+    }
+    svg.addEventListener('pointerup', release); svg.addEventListener('pointercancel', release);
+    svg.addEventListener('pointerleave', function () { if (drag && !drag.moved) drag = null; });
+    apply();
   }
 
   function render() {
     if (!host || !data || !data.available) { if (host) host.hidden = true; return; }
     var us = data.market === 'us';
+    if (cameraMarket !== us) { cameraMarket = us; camera = { k: 1, x: .5, y: .5 }; }
     var help = us ? US_HELP : HELP;
     host.hidden = false;   // 4분면 지도가 실제 폭(clientWidth)을 읽을 수 있도록 먼저 보이게 한다.
     host.innerHTML = '<div class="hsr-head"><div><div class="hsr-title-row"><strong>' + (us ? '미국 업종 로테이션' : '업종 로테이션') + '</strong>'
@@ -216,10 +270,18 @@
     host = el;
     ensureCss();
     host.addEventListener('click', function (event) {
+      var zoom = event.target.closest && event.target.closest('[data-hsr-zoom]');
+      if (zoom) {
+        var mode = zoom.getAttribute('data-hsr-zoom'), svg = host.querySelector('.hsr-map svg');
+        suppressPointUntil = 0;
+        if (mode === 'reset') { camera = { k: 1, x: .5, y: .5 }; renderChart(); }
+        else if (svg && svg.__hsrZoom) svg.__hsrZoom(mode === 'in' ? 1.4 : 1 / 1.4);
+        return;
+      }
       var helpBtn = event.target.closest && event.target.closest('[data-hsr-help]');
       if (helpBtn) { var pop = host.querySelector('[data-hsr-pop]'); if (pop) pop.hidden = !pop.hidden; return; }
       var item = event.target.closest && (event.target.closest('.hsr-item') || event.target.closest('.hsr-pt'));
-      if (item) { showDetail(item.getAttribute('data-sector')); return; }
+      if (item) { if (item.classList.contains('hsr-pt') && Date.now() < suppressPointUntil) return; showDetail(item.getAttribute('data-sector')); return; }
       if (event.target.closest && event.target.closest('.hsr-close')) host.querySelector('[data-hsr-detail]').hidden = true;
     });
     host.addEventListener('keydown', function (event) {

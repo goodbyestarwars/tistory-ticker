@@ -5,7 +5,7 @@ import sqlite3
 import time
 from functools import lru_cache
 from threading import Lock
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from statistics import median
 
@@ -353,3 +353,123 @@ def historical_overview(day):
         finally:
             _history_lock.release()
     return {'market': market, 'scanners': scanners}
+
+
+def trend_overview(conn, start, end, index_snapshots=None):
+    """Read a bounded period from existing confirmed/saved data only.
+
+    No backfill, per-day reconstruction, supplier requests, or DB writes. Missing
+    trading dates remain explicit null points; weekends aren't fabricated bars.
+    Investor amounts use the existing investor_trend_daily unit: 억원.
+    """
+    if end < start or (end - start).days > 365:
+        raise ValueError('시작일부터 현재까지 최대 366일을 조회할 수 있습니다.')
+    import market_temp_score
+    snapshots = index_snapshots if index_snapshots is not None else {
+        market: index_daily_history.peek(market) for market in MARKETS}
+    dates = [start + timedelta(days=i) for i in range((end - start).days + 1)]
+    sessions = [day.isoformat() for day in dates if is_kr_trading_day(day)]
+
+    def rows(sql, args):
+        try:
+            return conn.execute(sql, args).fetchall()
+        except sqlite3.OperationalError as error:
+            if 'no such table:' not in str(error):
+                raise
+            return []
+
+    archived = {}
+    for day, raw in rows('SELECT date, overview_json FROM market_temp_close_history WHERE date BETWEEN ? AND ? ORDER BY date', (start.isoformat(), end.isoformat())):
+        try:
+            archived[day] = json.loads(raw)
+        except (ValueError, TypeError):
+            continue
+    captured = {}
+    for day, components, breadth, stamp in rows('SELECT date, components_json, breadth_json, updated_at FROM market_temp_snapshot WHERE date BETWEEN ? AND ? ORDER BY date', (start.isoformat(), end.isoformat())):
+        try:
+            b = json.loads(breadth) if breadth else {}
+        except (ValueError, TypeError):
+            b = {}
+        try:
+            score = market_temp_score.build_axes(json.loads(components))['score100'] if components else None
+        except (ValueError, TypeError, KeyError):
+            score = None
+        captured[day] = {'breadth': b, 'score': score, 'updatedAt': stamp}
+    investor = {market: {} for market in MARKETS}
+    for market in MARKETS:
+        for day, foreign, institution in rows('SELECT date, frgn_amt, orgn_amt FROM investor_trend_daily WHERE market=? AND date BETWEEN ? AND ? ORDER BY date', (market, start.strftime('%Y%m%d'), end.strftime('%Y%m%d'))):
+            investor[market][_iso_day(day)] = {'foreignNet': foreign, 'institutionNet': institution}
+
+    def finite(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+    confirmed = {}
+    for market in MARKETS:
+        confirmed[market] = {r['date']: r['close'] for r in snapshots.get(market, {}).get('rows', [])
+                             if r.get('confirmed') is True and _positive(r.get('close')) and r['date'] <= end.isoformat()}
+    points = []
+    for day in sessions:
+        capture = captured.get(day, {})
+        overview = (archived.get(day) or {}).get('market') or {}
+        markets = overview.get('markets') if overview.get('asOf') == day else {}
+        point = {'date': day, 'score': capture.get('score'), 'markets': {}}
+        for market in MARKETS:
+            close = confirmed[market].get(day)
+            prior = confirmed[market].get(_previous_session(date.fromisoformat(day)).isoformat())
+            b = ((capture.get('breadth') or {}).get('byMarket') or {}).get(market) or {}
+            n, up = b.get('total'), b.get('up')
+            supply = investor[market].get(day, {})
+            point['markets'][market] = {
+                'close': close, 'dailyChangePct': round(100 * (close / prior - 1), 4) if close is not None and prior else None,
+                'upRatio': round(100 * up / n, 2) if finite(n) and n > 0 and finite(up) and 0 <= up <= n else None,
+                'breadthSample': n if finite(n) and n > 0 else None,
+                'medianChangePct': ((markets or {}).get(market) or {}).get('medianChangePct'),
+                'foreignNet': supply.get('foreignNet') if finite(supply.get('foreignNet')) else None,
+                'institutionNet': supply.get('institutionNet') if finite(supply.get('institutionNet')) else None,
+            }
+        points.append(point)
+    summaries, briefing = {}, []
+    labels = {'KOSPI': '코스피', 'KOSDAQ': '코스닥'}
+    for market in MARKETS:
+        valid = [p for p in points if p['markets'][market]['close'] is not None]
+        first, last = (valid[0], valid[-1]) if valid else (None, None)
+        base = first['markets'][market]['close'] if first else None
+        for point in points:
+            value = point['markets'][market]['close']
+            point['markets'][market]['indexed'] = round(100 * value / base, 4) if base and value is not None else None
+        change = round(100 * (last['markets'][market]['close'] / base - 1), 2) if base and len(valid) >= 2 else None
+        summaries[market] = {'baseDate': first['date'] if first else None, 'lastDate': last['date'] if last else None,
+                             'startClose': base, 'lastClose': last['markets'][market]['close'] if last else None,
+                             'periodChangePct': change, 'observations': len(valid)}
+        peak = max(valid, key=lambda p: p['markets'][market]['close']) if valid else None
+        drawdown = round(100 * (last['markets'][market]['close'] / peak['markets'][market]['close'] - 1), 2) if len(valid) >= 2 else None
+        summaries[market].update(peakDate=peak['date'] if peak else None,
+                                 peakClose=peak['markets'][market]['close'] if peak else None, drawdownFromPeakPct=drawdown)
+        if change is not None:
+            briefing.append({'kind': 'index', 'text': f"{labels[market]}는 {first['date'][5:]} 종가부터 {last['date'][5:]} 종가까지 {change:+.2f}% 변했습니다."})
+        if drawdown is not None and drawdown < 0:
+            briefing.append({'kind': 'pullback', 'text': f"{labels[market]}는 기간 최고 종가를 기록한 {peak['date'][5:]} 대비 {last['date'][5:]} 종가가 {drawdown:+.2f}% 낮습니다."})
+        daily = [p for p in points if p['markets'][market]['dailyChangePct'] is not None]
+        if daily:
+            shock = max(daily, key=lambda p: abs(p['markets'][market]['dailyChangePct']))
+            briefing.append({'kind': 'turn', 'text': f"{labels[market]}의 확인된 기록 중 가장 큰 하루 변동은 {shock['date'][5:]} {shock['markets'][market]['dailyChangePct']:+.2f}%입니다."})
+        breadth = [p for p in points if p['markets'][market]['upRatio'] is not None]
+        if len(breadth) >= 2:
+            a, b = breadth[0], breadth[-1]
+            av, bv = a['markets'][market]['upRatio'], b['markets'][market]['upRatio']
+            briefing.append({'kind': 'breadth', 'text': f"{labels[market]} 상승 종목 비율은 {a['date'][5:]} {av:.1f}%에서 {b['date'][5:]} {bv:.1f}%로 {bv-av:+.1f}%p 변했습니다."})
+        flows = [p['markets'][market]['foreignNet'] for p in points]
+        if flows and all(v is not None for v in flows):
+            total = math.fsum(flows)
+            briefing.append({'kind': 'flow', 'text': f"이 기간 {labels[market]} 외국인 일별 순매수 합계는 {total:+,.0f}억원입니다."})
+        for a, b in zip(points, points[1:]):
+            av, bv = a['markets'][market]['foreignNet'], b['markets'][market]['foreignNet']
+            if av is not None and bv is not None and av * bv < 0:
+                briefing.append({'kind': 'flow-turn', 'text': f"{b['date'][5:]} {labels[market]} 외국인 수급은 직전 거래일 대비 {'순매수' if bv > 0 else '순매도'}로 전환했습니다({bv:+,.0f}억원)."})
+    observed = [p['date'] for p in points if any(p['markets'][m]['close'] is not None for m in MARKETS)]
+    return {'startDate': start.isoformat(), 'endDate': end.isoformat(), 'calendarDays': len(dates),
+            'tradingDays': len(sessions), 'observedSessions': len(observed), 'lastConfirmedDate': observed[-1] if observed else None,
+            'points': points, 'summary': summaries, 'briefing': briefing,
+            'startOverview': archived.get(start.isoformat()),
+            'source': {'index': 'KIS 저장 확정 종가', 'breadth': 'KIS 시장 폭 저장 스냅샷', 'investor': '저장 투자자별 일별 순매수·억원', 'score': '저장 구성값을 같은 시장 방향 산식으로 재계산'},
+            'note': '저장된 확정 종가와 실제 관측만 표시합니다. 장중 현재가·휴장일·결측값을 채우지 않으며, 과거의 당시 전망과 기간 회고를 구분합니다.'}

@@ -680,7 +680,7 @@
     // 묶는 방식)로 내려간다. 2026-09-01: 예전 경로는 거래대금 상위 30종목 중 17개가
     // ETF라 업종이 없어 버려져 테마가 8개, 테마당 1~3종목뿐이었다. VM 쪽은 증시온도가
     // 3분마다 이미 받아두는 238종목(37개 테마)을 쓰므로 훨씬 두껍고 외부 호출도 안 는다.
-    fetchJson_(INDUSTRY_FLOW_URL)
+    loadCommonSectorFlow_()
       .then(function (body) {
         var payload = body && body.data ? body.data : body;
         var rows = (payload && payload.rows) || [];
@@ -733,7 +733,7 @@
     var now = Date.now();
     if (themeRowsCache_.promise && now - themeRowsCache_.at < 60000) return themeRowsCache_.promise;
     themeRowsCache_.at = now;
-    themeRowsCache_.promise = fetchJson_(SECTOR_FLOW_URL)
+    themeRowsCache_.promise = fetchJson_(THEME_FLOW_URL)
       .then(function (body) {
         var payload = body && body.data ? body.data : body;
         return ((payload && payload.rows) || []).slice(0, SECTOR_FLOW_TOP);
@@ -946,18 +946,18 @@
       return '<span class="mt-money-chip">' + label + '</span>';
     }).join('');
     mount.innerHTML = '<div class="mt-section mt-card mt-money-card">'
-      + '<div class="mt-money-head"><strong>테마 거래대금 TOP10</strong>'
+      + '<div class="mt-money-head"><strong>업종 거래대금 TOP10</strong>'
       + '<a href="/page/market-temp?view=map">시장 지도 보기 →</a></div>'
       + (chips ? '<div class="mt-money-chips">' + chips + '</div>'
         : '<div class="mt-hint">거래대금 상위 섹터를 불러오지 못했습니다.</div>')
-      + '<p class="mt-top-note">거래대금 순위에 따른 테마 흐름입니다. 공식 업종은 사이트 공통 세부 섹터(기업개요 기반), 테마는 별도 참고 분류이며 중복 소속될 수 있습니다.</p>'
+      + '<p class="mt-top-note">마켓대동여지도와 같은 공통 업종 기준입니다. 기존 수집 표본의 거래대금 추정 순위이며 전종목 합계·실제 순매수액은 아닙니다.</p>'
       + '</div>';
   }
 
   function loadMoneyStrip_(container) {
     var mount = container.querySelector('[data-money-strip]');
     if (!mount) return;
-    loadThemeRows_().then(function (rows) { renderMoneyStrip_(mount, rows); })
+    loadCommonSectorFlow_().then(function (payload) { renderMoneyStrip_(mount, payload.rows || []); })
       .catch(function () { mount.innerHTML = '<div class="mt-hint">섹터 순위를 불러오지 못했습니다.</div>'; });
   }
 
@@ -1215,8 +1215,25 @@
   // 2026-09-02 사용자 요청으로 추천을 섹터 단위로 바꿨다(흐름: 오늘의 섹터 → 그 종목 →
   // 파생 섹터). 2026-09-14 사용자 지적("광통신이 상한가 갔는데 하나도 없네, 내가 만든
   // 섹터잖아, 증권사 섹터로 해")으로 섹터 출처를 손으로 만든 섹터 지도(data/sectors-v3.js)에서 테마로
-  // 바꿨다. 서버(/theme-flow)가 등락률 상위 테마 20개를 구성종목 거래대금 순으로 준다.
-  var SECTOR_FLOW_URL = 'https://goodbyestar.cloud/theme-flow';
+  // 바꿨다. 2026-12-05 공통 업종 통일 후 이 카드도 /industry-flow로 연결한다.
+  // HOT 테마·내 카테고리는 별도 /theme-flow를 보존한다.
+  var SECTOR_FLOW_URL = INDUSTRY_FLOW_URL;
+  var THEME_FLOW_URL = 'https://goodbyestar.cloud/theme-flow';
+
+  function loadCommonSectorFlow_() {
+    return sharedMarketJson_('__mtCommonSectorFetch', SECTOR_FLOW_URL, LANE_TTL_.snap).then(function (body) {
+      var payload = body && body.data ? body.data : body;
+      if (!payload || !payload.classification || payload.classification.version !== 'familiar-v1') throw new Error('공통 업종 분류 자료 갱신 중');
+      return payload;
+    });
+  }
+
+  function commonSectorRows_(payload) {
+    return (payload.rows || []).map(function (row, index) {
+      var old = (payload.previousRanks || {})[row.industry];
+      return Object.assign({}, row, {rank_basis:payload.previousDate || null, prev_rank:old == null ? null : old, rank_change:old == null ? null : Number(old) - index - 1});
+    });
+  }
   var SECTOR_FLOW_TOP = 10;
 
   function tradeAmountText_(amount) {
@@ -1296,7 +1313,7 @@
     }).join('') + '</div>';
   }
 
-  var MONEY_PICKS_DISCLAIMER = '※ 대표 종목은 각 테마에서 오늘 거래대금이 가장 큰 종목을 규칙으로 고른 것이며, 매수·매도 추천이나 투자 권유가 아닙니다. 투자 판단과 그 결과의 책임은 본인에게 있으니 참고용으로만 활용하세요.';
+  var MONEY_PICKS_DISCLAIMER = '※ 대표 종목은 각 공통 업종의 수집 표본에서 거래대금이 큰 종목을 규칙으로 고른 것이며, 매수·매도 추천이나 투자 권유가 아닙니다. 투자 판단과 그 결과의 책임은 본인에게 있으니 참고용으로만 활용하세요.';
 
   function trackDateText_(date) {
     return String(date || '').slice(5).replace('-', '/');
@@ -1357,7 +1374,7 @@
         }).join('')
         + '</details>';
     }).join('') + '</div>'
-      + '<p class="mt-sf-note">기준가는 기록 시점(거래일 15:35 이후 첫 갱신)의 현재가이고, 수익률은 지금 현재가 기준입니다. 과거 기록일 뿐 앞으로를 보장하지 않으며 수수료·세금은 반영하지 않았습니다.</p>';
+      + '<p class="mt-sf-note">이 기록은 당시 테마 기준으로 선정한 종목이며 현재 공통 업종 순위와 다릅니다. 기준가는 기록 시점(거래일 15:35 이후 첫 갱신)의 현재가이고, 수익률은 지금 현재가 기준입니다. 과거 기록일 뿐 앞으로를 보장하지 않으며 수수료·세금은 반영하지 않았습니다.</p>';
   }
 
   function loadPickTracking_(mount) {
@@ -1460,7 +1477,6 @@
     if (!mount) return;
     var shown = (rows || []).slice(0, SECTOR_FLOW_TOP);
     if (!shown.length) { mount.innerHTML = ''; return; }
-    renderHotTheme_(shown[0]);
     var maxAmount = shown.reduce(function (max, row) {
       var amount = Number(row && row.trade_amount);
       return isFinite(amount) && amount > max ? amount : max;
@@ -1468,12 +1484,12 @@
     var picksByRow = selectMoneyPicks_(shown);
     var tracking = mount.querySelector('[data-pick-track]');
     var trackingHtml = tracking && tracking.outerHTML;
-    var basis = '오늘 많이 오른 테마 20개 중 구성종목 거래대금(현재가×거래량 추정)이 큰 순서입니다. 막대는 1위 거래대금 대비 비율이며, 행을 누르면 구성종목과 함께 볼 섹터가 열립니다.';
-    var sfDate = mount.getAttribute('data-sf-date'), rankBasis = rows && rows[0] && rows[0].rank_basis ? stampHm_(rows[0].rank_basis) : '';
+    var basis = '마켓대동여지도와 같은 공통 업종으로 기존 수집 표본(약 240종목)을 중복 없이 묶었습니다. 표본 내 거래대금(현재가×누적거래량 추정) 순서이며 전종목 업종 거래대금 합계는 아닙니다. 막대는 1위 대비 비율이며, 행을 누르면 표본 구성종목이 열립니다.';
+    var sfDate = mount.getAttribute('data-sf-date'), rankBasis = rows && rows[0] && rows[0].rank_basis || '';
     mount.innerHTML = '<div class="mt-section mt-card mt-sf-card">'
       + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">오늘 거래대금 상위 섹터</div>'
       + (sfDate ? '<span class="mt-cp-date">' + escapeHtml(sfDate) + '</span>' : '') + '</div>'
-      + '<p class="mt-cp-sub">거래대금 순위와 평균 등락률을 함께 봅니다. 거래대금만으로 매수 주도 여부는 알 수 없습니다.' + (rankBasis ? ' 순위 옆 ▲▼는 직전 갱신(' + escapeHtml(rankBasis) + ') 대비 변화입니다.' : '') + '</p>'
+      + '<p class="mt-cp-sub">거래대금 순위와 평균 등락률을 함께 봅니다. 거래대금만으로 매수 주도 여부는 알 수 없습니다.' + (rankBasis ? ' 순위 옆 ▲▼는 직전 저장 거래일(' + escapeHtml(rankBasis) + ') 대비 변화입니다.' : '') + '</p>'
       + '<div class="mt-sf-visual-head"><span>오늘 거래대금 상위 섹터</span><small>막대 = 1위 대비 거래대금 · 빨강 상승 · 파랑 하락</small></div>'
       + '<div class="mt-sf-thead" aria-hidden="true"><span>순위</span><span>섹터명</span><span class="mt-sf-th-meta"><span>거래대금</span><span>등락률(평균)</span></span><span>거래대금 집중도</span><span>대표 종목 (등락률)</span></div>'
       + '<div class="mt-sf-grid">'
@@ -1481,7 +1497,7 @@
       + '</div>'
       + '<p class="mt-sf-note">' + sentenceHtml_(basis) + '</p>'
       + '<p class="mt-sf-disclaimer">' + sentenceHtml_(MONEY_PICKS_DISCLAIMER) + '</p>'
-      + '<details class="mt-sf-track" data-pick-track><summary>대표 종목 2주 추적 <span data-track-summary>불러오는 중...</span></summary>'
+      + '<details class="mt-sf-track" data-pick-track><summary>기존 테마 대표 종목 2주 기록 <span data-track-summary>불러오는 중...</span></summary>'
       + '<div data-track-body><div class="mt-hint">기록을 불러오는 중입니다.</div></div></details>'
       + '</div>';
     if (trackingHtml) mount.querySelector('[data-pick-track]').outerHTML = trackingHtml;
@@ -1501,10 +1517,11 @@
   function loadSectorFlow_(container) {
     var mount = container.querySelector('[data-sector-flow]');
     if (!mount) return;
-    return sharedMarketJson_('__mtSectorFetch', SECTOR_FLOW_URL, LANE_TTL_.snap)
+    loadThemeRows_().then(function (rows) { renderHotTheme_(rows[0]); }).catch(function () { /* HOT 테마는 공통 업종 순위와 독립 */ });
+    return loadCommonSectorFlow_()
       .then(function (body) {
         var payload = body && body.data ? body.data : body;
-        var rows = (payload && payload.rows) || [];
+        var rows = commonSectorRows_(payload);
         if (!rows.length && mount.__mtSectorHasRows) throw new Error('업종 자료 지연');
         // 기준 시각은 서버가 순위를 받아 둔 시각이다(화면을 열어 본 시각이 아니다). 순위가 같아도 시각이 바뀌면 머리말만 갱신한다.
         var asOf = sectorAsOf_(payload, kstClock_(Date.now()).date);
@@ -1873,7 +1890,7 @@
   //   brief  시장 브리핑(/morning-briefing)   07:00 확정 전 1분 확인, 확정 뒤 개장 전 정정만 5분. 장중에는 고정(확정이면 요청하지 않는다)
   //   live   국내 지표·수급·프로그램매매(/domestic-market-indicators, 서버 60초 수집)  장중 1분
   //   snap   상승·하락 종목 수·증시온도(/market-temp, 서버 3분 계산)               장중 2분
-  //   sector 거래대금 상위 섹터(/theme-flow, 서버 3분 수집)                          장중 2분
+  //   sector 거래대금 상위 섹터(/industry-flow, 공통 업종·기존 표본)                          장중 2분
   //   check  오늘 투자 체크포인트 다시 쓰기(+ 외국인 30분 누적 /investor-trend?period=intraday)  장중 5분
   //   macro  해외 지수·원자재·가상자산·금리(/futures, /option-flow)                    별도: 거래일 5분, 휴장·마감 15분, 주말 휴장창 30분
   // 마감 후(15:30~+60분)에는 늦게 확정되는 수급을 위해 10분 간격으로만 후속 갱신하고, 그 뒤와 휴장일에는 요청을 멈춘다(처음 한 번과 단계 전환·다음 07:00 확인만).
@@ -2119,7 +2136,7 @@
 
   function rankChangeHtml_(row) {
     var change = row && row.rank_change;
-    if (change == null && row && row.rank_basis && row.prev_rank == null) return '<em class="mt-sf-chg is-new" title="직전 갱신에는 순위권 밖">NEW</em>';
+    if (change == null && row && row.rank_basis && row.prev_rank == null) return '<em class="mt-sf-chg is-new" title="이전 비교 시점에는 순위권 밖">NEW</em>';
     if (change == null) return '';
     if (change === 0) return '<em class="mt-sf-chg is-flat" title="직전 갱신과 같은 순위">–</em>';
     return '<em class="mt-sf-chg ' + (change > 0 ? 'is-up' : 'is-down') + '" title="직전 갱신 ' + row.prev_rank + '위">' + (change > 0 ? '▲' : '▼') + Math.abs(change) + '</em>';
@@ -4242,7 +4259,7 @@
     function mount() { if (global.HomeSectorRotation) global.HomeSectorRotation.mount(host); }
     if (global.HomeSectorRotation) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261205-familiar-layout';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261205-trend-zoom';
     script.onload = mount;
     document.head.appendChild(script);
   }
@@ -5946,70 +5963,105 @@
         ' · <a class="mt-cx-link" href="/page/pattern-scan">검색기 열기 →</a>');
   }
 
-  function wireCloseHistory_(container, getCurrent) {
-    var button = container.querySelector('[data-mt-history-open]');
-    var dialog = container.querySelector('[data-mt-history-dialog]');
-    var form = dialog.querySelector('form');
-    var input = form.querySelector('input');
-    var status = dialog.querySelector('[data-mt-history-status]');
-    var cards = dialog.querySelector('[data-mt-history-cards]');
-    var brief = dialog.querySelector('[data-mt-history-brief]');
-    var requestId = 0;
+  function historyTrendChart_(payload, field, title, unit, baseline, width) {
+    var points = payload.points || [], W = Math.max(240,Math.min(720,width || 720)), H = 208, L = 46, R = 18, T = 18, B = 32;
+    var markets = [['KOSPI', '코스피', 'is-kospi'], ['KOSDAQ', '코스닥', 'is-kosdaq']];
+    var values = [];
+    points.forEach(function (p) { markets.forEach(function (m) { var n = indicatorNumber_((p.markets[m[0]] || {})[field]); if (n != null) values.push(n); }); });
+    if (!values.length) return '<section class="mt-trend-chart"><h3>' + title + '</h3><p class="mt-hint">이 기간에 저장된 자료가 없습니다.</p></section>';
+    var lo = Math.min.apply(null, values), hi = Math.max.apply(null, values);
+    if (baseline != null) { lo = Math.min(lo, baseline); hi = Math.max(hi, baseline); }
+    var pad = Math.max((hi - lo) * .12, field === 'foreignNet' ? 1 : .5); lo -= pad; hi += pad;
+    function x(i) { return points.length < 2 ? (W + L - R) / 2 : L + i * (W - L - R) / (points.length - 1); }
+    function y(v) { return T + (hi - v) * (H - T - B) / (hi - lo); }
+    var grid = [0, .5, 1].map(function (r) { var v = lo + (hi - lo) * r, py = y(v); return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + py + '" y2="' + py + '"></line><text x="' + (L - 7) + '" y="' + (py + 4) + '" text-anchor="end">' + escapeHtml(global.NineUI.number(v, {digits:field === 'foreignNet' ? 0 : 1})) + '</text>'; }).join('');
+    var ticks = points.map(function (p, i) { if (i && i !== points.length - 1 && i % Math.max(1, Math.ceil(points.length / 6))) return ''; return '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + escapeHtml(p.date.slice(5)) + '</text>'; }).join('');
+    var series = markets.map(function (m) {
+      var path = '', active = false, dots = '';
+      points.forEach(function (p, i) {
+        var v = indicatorNumber_((p.markets[m[0]] || {})[field]);
+        if (v == null) { active = false; return; }
+        path += (active ? ' L' : ' M') + x(i).toFixed(2) + ',' + y(v).toFixed(2); active = true;
+        dots += '<circle cx="' + x(i).toFixed(2) + '" cy="' + y(v).toFixed(2) + '" r="3"><title>' + escapeHtml(p.date + ' ' + m[1] + ' ' + global.NineUI.number(v, {digits:2}) + (field === 'indexed' ? ' (기준 100)' : unit)) + '</title></circle>';
+      });
+      return '<g class="' + m[2] + '"><path d="' + path + '"></path>' + dots + '</g>';
+    }).join('');
+    return '<section class="mt-trend-chart"><h3>' + title + ' <small>' + unit + '</small></h3>'
+      + '<div class="mt-trend-legend"><span class="is-kospi">코스피</span><span class="is-kosdaq">코스닥</span></div>'
+      + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escapeHtml(title) + '"><g class="mt-trend-grid">' + grid + ticks + '</g>'
+      + (baseline == null ? '' : '<line class="mt-trend-baseline" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(baseline) + '" y2="' + y(baseline) + '"></line>') + series + '</svg></section>';
+  }
 
+  function renderHistoryTrend_(payload, width) {
+    width = width || 720;
+    var innerWidth = width > 600 ? (width - 14) / 2 : width;
+    function number(v, digits, signed) { var n = indicatorNumber_(v); return n == null ? '미집계' : (signed && n > 0 ? '+' : '') + global.NineUI.number(n, {digits:digits}); }
+    var summaries = [['KOSPI', '코스피'], ['KOSDAQ', '코스닥']].map(function (m) {
+      var s = (payload.summary || {})[m[0]] || {}, n = indicatorNumber_(s.periodChangePct);
+      return '<article class="mt-trend-summary"><h3>' + m[1] + '</h3><strong class="' + (n > 0 ? 'is-positive' : n < 0 ? 'is-negative' : '') + '">' + number(n, 2, true) + (n == null ? '' : '%') + '</strong>'
+        + (indicatorNumber_(s.drawdownFromPeakPct) == null ? '' : '<small class="mt-trend-peak">기간 고점 ' + escapeHtml(s.peakDate || '') + ' 대비 ' + number(s.drawdownFromPeakPct,2,true) + '%</small>')
+        + '<p><span>' + escapeHtml(s.baseDate || '시작 기록 없음') + ' <b>' + number(s.startClose, 2) + '</b></span><span>→</span><span>' + escapeHtml(s.lastDate || '최근 기록 없음') + ' <b>' + number(s.lastClose, 2) + '</b></span></p></article>';
+    }).join('');
+    var brief = ['index','pullback','turn','breadth','flow','flow-turn'].map(function (kind) { var lines = (payload.briefing || []).filter(function (b) { return b.kind === kind; }); if (kind === 'flow-turn') lines = lines.slice(-2); return lines.length ? '<li data-trend-fact="' + kind + '">' + lines.map(function (b) { return escapeHtml(b.text); }).join(' ') + '</li>' : ''; }).join('');
+    var rows = (payload.points || []).map(function (p) {
+      return '<tr><th scope="row">' + escapeHtml(p.date) + '</th>' + ['KOSPI', 'KOSDAQ'].map(function (m) { return '<td>' + number(p.markets[m].dailyChangePct, 2, true) + '</td>'; }).join('')
+        + ['KOSPI', 'KOSDAQ'].map(function (m) { return '<td>' + number(p.markets[m].upRatio, 1) + '</td>'; }).join('')
+        + '<td>' + number(p.markets.KOSPI.foreignNet, 0, true) + '</td><td>' + number(p.markets.KOSDAQ.foreignNet, 0, true) + '</td></tr>';
+    }).join('');
+    var scores = (payload.points || []).filter(function (p) { return indicatorNumber_(p.score) != null; });
+    var scoreText = scores.length > 1 ? '<p class="mt-trend-score">저장 구성값으로 비교한 시장 방향 점수: ' + escapeHtml(scores[0].date.slice(5)) + ' ' + number(scores[0].score, 0) + ' → ' + escapeHtml(scores[scores.length - 1].date.slice(5)) + ' ' + number(scores[scores.length - 1].score, 0) + ' / 100</p>' : '';
+    var baseDates = ['KOSPI', 'KOSDAQ'].map(function (m) { return (payload.summary[m] || {}).baseDate; }).filter(Boolean);
+    var baseNote = baseDates.length && baseDates.every(function (d) { return d === payload.startDate; }) ? '선택일 종가 = 100' : '시장별 첫 저장 종가 = 100 · 기준일은 위 비교에 표시';
+    return '<div class="mt-trend-summary-grid">' + summaries + '</div>'
+      + historyTrendChart_(payload, 'indexed', '선택일부터 최근 확정일까지 지수 흐름', baseNote, 100, width)
+      + '<section class="mt-trend-brief"><h3>기간 브리핑</h3><ul>' + (brief || '<li>변화를 비교할 저장 자료가 부족합니다.</li>') + '</ul>' + scoreText + '</section>'
+      + '<div class="mt-trend-inner-grid">' + historyTrendChart_(payload, 'upRatio', '상승 종목 비율', '%', null, innerWidth) + historyTrendChart_(payload, 'foreignNet', '외국인 일별 순매수', '억원', 0, innerWidth) + '</div>'
+      + '<details class="mt-trend-records"><summary>날짜별 근거 숫자 보기</summary><div class="mt-trend-table-wrap"><table><thead><tr><th>거래일</th><th>코스피 등락%</th><th>코스닥 등락%</th><th>코스피 상승비율%</th><th>코스닥 상승비율%</th><th>코스피 외국인·억원</th><th>코스닥 외국인·억원</th></tr></thead><tbody>' + rows + '</tbody></table></div></details>'
+      + '<p class="mt-history-note">' + escapeHtml(payload.note || '') + ' 그래프의 빈 구간은 자료가 없는 거래일입니다. 당시 브리핑은 아래에 별도로 보존합니다.</p>';
+  }
+
+  function wireCloseHistory_(container, getCurrent) {
+    var button = container.querySelector('[data-mt-history-open]'), dialog = container.querySelector('[data-mt-history-dialog]');
+    var form = dialog.querySelector('form'), input = form.querySelector('input'), status = dialog.querySelector('[data-mt-history-status]');
+    var cards = dialog.querySelector('[data-mt-history-cards]'), brief = dialog.querySelector('[data-mt-history-brief]'), requestId = 0, lastPayload = null, lastWidth = 0;
+    function paint(payload) {
+      lastPayload = payload; lastWidth = cards.clientWidth || dialog.clientWidth || 720;
+      cards.innerHTML = renderHistoryTrend_(payload,lastWidth);
+      if (payload.startOverview) cards.innerHTML += '<details class="mt-trend-records"><summary>선택일 마감 상세 지표</summary><div class="mt-close-overview">' + buildCloseOverview_(payload.startOverview,true) + '</div></details>';
+    }
+    if (typeof ResizeObserver === 'function') new ResizeObserver(function () { if (dialog.open && lastPayload && cards.clientWidth && cards.clientWidth !== lastWidth) paint(lastPayload); }).observe(dialog);
     button.addEventListener('click', function () {
-      var current = getCurrent() || {};
-      input.max = kstDateKey_();
-      if (!input.value) input.value = (current.market || current.scanners || {}).asOf || '';
-      dialog.showModal();
-      input.focus();
+      var today = kstDateKey_(), day = new Date(today + 'T00:00:00Z'); day.setUTCDate(day.getUTCDate() - 6);
+      input.max = today;
+      if (!input.value) input.value = day.toISOString().slice(0, 10);
+      dialog.showModal(); input.focus();
+      if (form.requestSubmit) form.requestSubmit();
     });
     dialog.querySelector('[data-mt-history-close]').addEventListener('click', function () { dialog.close(); });
-    dialog.addEventListener('close', function () {
-      requestId++;
-      if (cards.getAttribute('aria-busy') === 'true') status.textContent = '';
-      cards.removeAttribute('aria-busy');
-      button.focus();
-    });
+    dialog.addEventListener('close', function () { requestId++; cards.removeAttribute('aria-busy'); button.focus(); });
     form.addEventListener('submit', function (event) {
       event.preventDefault();
-      var date = input.value;
-      if (!date) return;
-      var id = ++requestId;
-      cards.innerHTML = '';
-      if (brief) brief.innerHTML = '';
-      cards.setAttribute('aria-busy', 'true');
-      status.textContent = date + ' 자료를 불러오는 중입니다.';
-      // 2026-12-05 사용자 요청("과거 날짜 보기를 이 페이지에 적용"): 날짜별로 저장된 두 자료를 함께 보인다.
-      //   ① 그날 07:00에 확정한 새벽 미국 장 브리핑(/morning-briefing?date=, 저장본 그대로)  ② 그날 마감 집계(/market-temp?date=, 신규 진입 판정·괴리·체력·검색기)
-      // 두 요청은 서로 독립이라 하나가 실패해도 다른 하나는 보인다. 실시간 지표·테마·장중 수급은 날짜별 저장이 없어 여기서 다시 만들지 않는다.
-      var briefJob = brief ? global.NineAPI.data(BRIEFING_URL_ + '?date=' + encodeURIComponent(date), {
-        timeoutMs: FETCH_TIMEOUT_MS, fetchOptions: { cache: 'no-store' }
+      var date = input.value, end = kstDateKey_(); if (!date) return;
+      var id = ++requestId; lastPayload = null; cards.innerHTML = ''; if (brief) brief.innerHTML = '';
+      cards.setAttribute('aria-busy', 'true'); status.textContent = date + '부터 ' + end + '까지의 흐름을 불러오는 중입니다.';
+      var trendJob = global.NineAPI.data(MARKET_TEMP_URL + '/trend?start=' + encodeURIComponent(date) + '&end=' + encodeURIComponent(end), {
+        private:true, timeoutMs:FETCH_TIMEOUT_MS, fetchOptions:{credentials:'include',cache:'no-store'}
       }).then(function (payload) {
+        if (id !== requestId || !dialog.open) return;
+        if (!payload || payload.startDate !== date || payload.endDate !== end || !Array.isArray(payload.points)) throw new Error('기간 응답 불일치');
+        status.textContent = date + ' ~ ' + end + ' · 달력 ' + payload.calendarDays + '일 / 거래일 ' + payload.tradingDays + '일 · 종가 기록 ' + payload.observedSessions + '일'
+          + (payload.lastConfirmedDate ? ' · 최근 확정 ' + payload.lastConfirmedDate : ' · 확정 종가 없음');
+        paint(payload);
+      }).catch(function () { if (id === requestId && dialog.open) status.textContent = '기간 흐름을 가져오지 못했습니다. 시작일은 오늘 이전, 조회 기간은 최대 366일입니다. 다시 조회해 주세요.'; });
+      var briefJob = brief ? global.NineAPI.data(BRIEFING_URL_ + '?date=' + encodeURIComponent(date), {timeoutMs:FETCH_TIMEOUT_MS,fetchOptions:{cache:'no-store'}}).then(function (payload) {
         if (id !== requestId || !dialog.open) return;
         var b = payload && payload.briefing;
         if (!b || b.targetDate !== date || b.status !== 'final' || !b.snapshot) { brief.innerHTML = '<p class="mt-hint">' + escapeHtml(date) + '에 확정된 새벽 미국 장 브리핑이 없습니다.</p>'; return; }
-        var saved = AI_STATE_.comments;
-        AI_STATE_.comments = null;   // 오늘의 AI 해설이 과거 브리핑에 섞이지 않게 한다.
-        try { brief.innerHTML = '<h3 class="mt-extra-heading"><span class="mt-brief-title">새벽 미국 장 브리핑</span></h3><section class="mt-section mt-card mt-tomorrow-card">' + renderBriefing_(payload, {}).body + '</section>'; }
+        var saved = AI_STATE_.comments; AI_STATE_.comments = null;
+        try { brief.innerHTML = '<details class="mt-trend-records"><summary>' + escapeHtml(date) + ' 새벽 미국 장 브리핑 · 당시 전망</summary><section class="mt-section mt-card mt-tomorrow-card">' + renderBriefing_(payload,{}).body + '</section></details>'; }
         finally { AI_STATE_.comments = saved; }
-      }).catch(function () {
-        if (id === requestId && dialog.open) brief.innerHTML = '<p class="mt-hint">' + escapeHtml(date) + ' 새벽 미국 장 브리핑을 가져오지 못했습니다.</p>';
-      }) : Promise.resolve();
-      var closeJob = global.NineAPI.data(MARKET_TEMP_URL + '?date=' + encodeURIComponent(date), {
-        private: true, timeoutMs: FETCH_TIMEOUT_MS, fetchOptions: { credentials: 'include', cache: 'no-store' }
-      }).then(function (data) {
-        if (id !== requestId || !dialog.open) return;
-        if (!data || data.asOf !== date || !data.closeOverview) throw new Error('날짜 응답 불일치');
-        var overview = data.closeOverview;
-        status.textContent = overview.market || overview.scanners
-          ? date + ' 기준 · 새벽 브리핑과 마감 집계' : date + '에 집계된 마감 자료가 없습니다.';
-        cards.innerHTML = renderDayFlow_(data.dayFlow) + buildCloseOverview_(overview, true);
-      }).catch(function () {
-        if (id === requestId && dialog.open) status.textContent = date + ' 마감 자료를 가져오지 못했습니다. 다시 조회해 주세요.';
-      });
-      Promise.all([briefJob, closeJob]).then(function () {
-        if (id === requestId) cards.removeAttribute('aria-busy');
-      });
+      }).catch(function () { if (id === requestId && dialog.open) brief.innerHTML = '<p class="mt-hint">선택일 새벽 미국 장 브리핑을 가져오지 못했습니다.</p>'; }) : Promise.resolve();
+      Promise.all([trendJob,briefJob]).then(function () { if (id === requestId) cards.removeAttribute('aria-busy'); });
     });
   }
 
@@ -6031,20 +6083,20 @@
       // 2026-10-23 두 시스템 분리: 위쪽 '시장 브리핑'은 국내 거래일 07:00에 서버가 확정한 장 시작 전 스냅샷(장중에 바뀌지 않음),
       // 아래 '오늘의 증시' 이하는 장중 주기로 갱신되는 실시간 영역이다. 페이지 날짜·갱신 안내는 각 영역 제목 옆 한 줄로만 둔다(중복 제거).
       // 2026-12-05: 과거 날짜 보기는 페이지 전체 기능이라 맨 위로 옮겼다(그날 새벽 브리핑+마감 집계).
-      '<div class="mt-close-toolbar mt-page-toolbar"><button type="button" class="ui-btn" data-mt-history-open>과거 날짜 보기</button></div>',
+      '<div class="mt-close-toolbar mt-page-toolbar"><button type="button" class="ui-btn" data-mt-history-open>과거 / 현재 추이 보기</button></div>',
       '<div class="mt-front-tools mt-dawn"><section class="mt-front-extra"><h3 class="mt-extra-heading" data-mt-tomorrow-heading><span class="mt-brief-title">새벽 미국 장 브리핑</span></h3>' + buildTomorrowCard_() + '</section></div>',
       '<div class="mt-flow-alert" data-mt-flow-alert hidden aria-live="polite"></div>',
       '<div class="mt-summary-trend-row mt-front-page">' + buildMarketIntro_(data) + buildSummaryCard(data) + '<div class="mt-card mt-extras-col" data-market-extras></div></div>',
       '<div class="mt-close-overview" data-mt-close-overview>' + buildCloseOverview_(data.closeOverview) + '</div>',
       '<dialog class="mt-close-dialog" data-mt-history-dialog aria-labelledby="mt-close-history-title">'
-        + '<div class="mt-close-dialog-head"><h2 id="mt-close-history-title">증시온도 과거 날짜 보기</h2>'
+        + '<div class="mt-close-dialog-head"><h2 id="mt-close-history-title">증시온도 과거 / 현재 추이 보기</h2>'
         + '<button type="button" class="ui-btn" data-mt-history-close>닫기</button></div>'
-        + '<form class="mt-close-history-form"><label for="mt-close-history-date">기준일</label>'
+        + '<form class="mt-close-history-form"><label for="mt-close-history-date">시작일</label>'
         + '<input type="date" id="mt-close-history-date" required><button class="ui-btn" type="submit">조회</button></form>'
         + '<p class="mt-close-history-status" data-mt-history-status role="status"></p>'
+        + '<div class="mt-trend-content" data-mt-history-cards></div>'
         + '<div class="mt-history-brief" data-mt-history-brief></div>'
-        + '<div class="mt-close-overview" data-mt-history-cards></div>'
-        + '<p class="mt-hint mt-history-note">시장 한눈에·원자재·수급·테마·업종 로테이션은 실시간 자료라 날짜별로 저장되지 않아 과거 보기에서 제외합니다.</p></dialog>',
+        + '<p class="mt-hint mt-history-note">선택일부터 현재까지 저장된 확정 자료로 비교합니다. 장중 실시간 흐름·원자재·테마·과거 업종 구성은 이 기간 그래프에서 추정하지 않습니다.</p></dialog>',
       '<div class="mt-hot-strip" data-hot-theme hidden></div>',
       '<div class="mt-front-tools"><section class="mt-front-extra">' + buildBriefingStrategy(data) + '</section></div>',
       buildTemperatureActions(data),
