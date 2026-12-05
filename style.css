@@ -3,6 +3,22 @@
 @import url('./css/liquid-glass.css');
 @import url('./css/ui-spacing.css');
 
+/* 2026-12-05 사용자 요청: 블로그의 box-shadow 효과를 모든 상태에서 제거한다.
+   np.np의 하위 레이어는 기존 !important/Soft UI/지연 로드 스타일보다 우선한다.
+   포커스 링은 그림자 대신 outline으로 표시한다. */
+@layer np.np.flat {
+  :root, :root *, ::before, ::after, ::backdrop {
+    box-shadow: none !important;
+  }
+  :root :focus-visible {
+    outline: 2px solid var(--ui-focus, currentColor) !important;
+    outline-offset: 3px !important;
+  }
+  :root.dark :focus-visible {
+    outline-color: var(--dk-text, currentColor) !important;
+  }
+}
+
 /* ============ RESET & BASE ============ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
