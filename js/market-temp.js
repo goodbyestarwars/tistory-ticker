@@ -1704,7 +1704,7 @@
       if (!document.querySelector('link[data-market-map-css]')) {
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/market-map.css?v=20261206-history-scope';
+        link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/market-map.css?v=20261206-history-cards';
         link.setAttribute('data-market-map-css', '1');
         document.head.appendChild(link);
       }
@@ -1717,7 +1717,7 @@
       if (global.MarketMap) return finish();
       return new Promise(function (resolve, reject) {
         var script = document.createElement('script');
-        script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/market-map.js?v=20261206-history-scope';
+        script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/market-map.js?v=20261206-history-cards';
         script.async = true;
         script.onload = resolve;
         script.onerror = function () { reject(new Error('시장 지도 화면을 불러오지 못했습니다.')); };
@@ -4266,7 +4266,7 @@
     }
     if (global.HomeSectorRotation && (!host.hasAttribute('data-hsr-date') || typeof global.HomeSectorRotation.create === 'function')) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261206-history-scope';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261206-history-cards';
     script.onload = mount;
     document.head.appendChild(script);
   }
@@ -6027,30 +6027,47 @@
       + '<p class="mt-history-note">' + escapeHtml(payload.note || '') + ' 그래프의 빈 구간은 자료가 없는 거래일입니다. 당시 브리핑은 아래에 별도로 보존합니다.</p>';
   }
 
+  function historyEmptyHtml_(text) {
+    return '<div class="mt-history-empty">'+commodityIcon_('prog','neutral')+'<div><strong>저장 기록 없음</strong><p>'+escapeHtml(text)+'</p></div></div>';
+  }
   function renderHistorySections_(payload) {
     var day = payload.asOf, data = payload.historySections || {};
     if (data.date !== day) data = {};
-    function values(title, rows) {
-      return '<section class="mt-card"><h3 class="mt-card-title">' + escapeHtml(title) + '</h3><dl class="mt-history-values">' + (rows || []).map(function(row){
-        var value = row.date === day && typeof row.value === 'number' && isFinite(row.value) ? global.NineUI.number(row.value,{digits:2}) + (row.unit ? ' ' + escapeHtml(row.unit) : '') : '저장 기록 없음';
-        return '<div><dt>' + escapeHtml(row.label) + '</dt><dd>' + value + '<small>' + escapeHtml(row.source || '') + '</small></dd></div>';
-      }).join('') + '</dl>' + (!(rows || []).length ? '<p class="mt-hint">선택일 저장 기록이 없습니다.</p>' : '') + '</section>';
+    function heading(title, icon) {
+      return '<header class="mt-history-card-head"><h3 class="mt-card-title">'+commodityIcon_(icon,'neutral')+'<span>'+escapeHtml(title)+'</span></h3><small>'+escapeHtml(day)+'</small></header>';
     }
-    return '<section class="mt-card"><h3 class="mt-card-title">당일 거래대금 상위 섹터</h3>'
-      + ((data.sectorRanks || []).length ? '<ol class="mt-history-ranks">' + data.sectorRanks.map(function(row){return '<li value="'+Number(row.rank)+'">'+escapeHtml(row.industry)+'</li>';}).join('') + '</ol>' : '<p class="mt-hint">선택일에 저장된 업종 순위가 없습니다.</p>')
-      + '<p class="mt-hint">' + escapeHtml(data.sectorClassification || '분류 기록 없음') + ' · 당시 저장 순위만 표시합니다. 거래대금 원금은 저장되지 않아 복원하지 않습니다.</p></section>'
-      + '<div class="mt-history-pair">' + values('시장 한눈에',data.glance) + values('원자재',data.commodities) + values('가상자산',data.crypto) + values('수급·심리·금리',data.sentiment) + '</div>'
-      + renderDayFlow_(payload.dayFlow).replace('오늘 장중 흐름','당일 장중 흐름')
-      + '<div class="mt-close-overview">' + buildCloseOverview_(payload.closeOverview,true) + '</div>'
-      + '<div class="mt-rot-wrap"><section class="home-sector-rotation" data-home-sector-rotation data-hsr-periods="1" data-hsr-date="'+escapeHtml(day)+'" hidden></section></div>'
-      + '<p class="mt-history-note mt-hint">' + escapeHtml(data.note || '선택일 저장 기록만 표시합니다. 현재 값으로 채우지 않습니다.') + '</p>';
+    function values(title, rows, icon, kind) {
+      var sources=[];
+      var tiles=(rows || []).map(function(row){
+        var valid=row.date===day && typeof row.value==='number' && isFinite(row.value);
+        var flow=String(row.label || '').indexOf('순매수')>=0;
+        var tone=valid && flow && row.value!==0 ? row.value>0 ? 'positive' : 'negative' : 'neutral';
+        var kind=/비트코인/.test(row.label)?'btc':/이더리움/.test(row.label)?'eth':/테더/.test(row.label)?'usdt':/금 선물/.test(row.label)?'gold':/원유|브렌트/.test(row.label)?'oil':/채|금리/.test(row.label)?'rate':icon;
+        if(row.source && sources.indexOf(row.source)<0)sources.push(row.source);
+        var value=valid ? (flow && row.value>0?'+':'')+global.NineUI.number(row.value,{digits:Number.isInteger(row.value)?0:2}) : '—';
+        return '<div class="mt-history-metric is-'+tone+(valid?'':' is-missing')+'"><dt>'+commodityIcon_(kind,'neutral')+'<span>'+escapeHtml(row.label)+'</span></dt><dd><strong>'+value+'</strong>'+(valid && row.unit?'<span class="mt-history-unit">'+escapeHtml(row.unit)+'</span>':'')+'</dd><small class="mt-history-state">'+(valid?'저장값':'기록 없음')+'</small></div>';
+      }).join('');
+      return '<section class="mt-card mt-history-card mt-history-'+kind+'">'+heading(title,icon)+(tiles?'<dl class="mt-history-values">'+tiles+'</dl>':historyEmptyHtml_('선택일에 저장된 항목이 없습니다.'))
+        +(sources.length?'<details class="mt-history-sources"><summary>기준·출처</summary><p>'+sources.map(escapeHtml).join('<br>')+'</p></details>':'')+'</section>';
+    }
+    var ranks=(data.sectorRanks || []).map(function(row){return '<li class="mt-history-rank"><span class="mt-history-rank-number">'+Number(row.rank)+'</span><strong>'+escapeHtml(row.industry)+'</strong><small>기록 순위</small></li>';}).join('');
+    var flow=payload.dayFlow;
+    var dayFlow=flow && (flow.rows || []).length ? renderDayFlow_(flow).replace('오늘 장중 흐름','당일 장중 흐름')
+      : '<section class="mt-card mt-history-card mt-day-flow">'+heading('당일 장중 흐름','prog')+historyEmptyHtml_('선택일의 15분 관측 기록이 없습니다. 빈 시간대는 추정하지 않습니다.')+'</section>';
+    return '<section class="mt-card mt-history-card">'+heading('당일 거래대금 상위 섹터','prog')
+      +(ranks?'<ol class="mt-history-ranks">'+ranks+'</ol>':historyEmptyHtml_('선택일에 저장된 업종 순위가 없습니다.'))
+      +'<p class="mt-history-caption">'+escapeHtml(data.sectorClassification || '분류 기록 없음')+' · 당시 저장 순위입니다. 거래대금 원금은 저장되지 않아 금액 막대를 표시하지 않습니다.</p></section>'
+      +'<div class="mt-history-pair">'+values('시장 한눈에',data.glance,'prog','glance')+values('원자재',data.commodities,'gold','commodity')+values('가상자산',data.crypto,'btc','crypto')+values('수급·심리·금리',data.sentiment,'rate','sentiment')+'</div>'
+      +dayFlow+'<div class="mt-close-overview">'+buildCloseOverview_(payload.closeOverview,true)+'</div>'
+      +'<div class="mt-rot-wrap"><section class="home-sector-rotation" data-home-sector-rotation data-hsr-periods="1" data-hsr-date="'+escapeHtml(day)+'" hidden></section></div>'
+      +'<p class="mt-history-note mt-hint">'+escapeHtml(data.note || '선택일 저장 기록만 표시합니다. 현재 값으로 채우지 않습니다.')+'</p>';
   }
 
   function wireCloseHistory_(container, getCurrent) {
     var button = container.querySelector('[data-mt-history-open]'), dialog = container.querySelector('[data-mt-history-dialog]');
     var form = dialog.querySelector('form'), input = form.querySelector('input'), status = dialog.querySelector('[data-mt-history-status]');
     var cards = dialog.querySelector('[data-mt-history-cards]'), brief = dialog.querySelector('[data-mt-history-brief]'), requestId = 0;
-    function briefEmpty(date, text) { return '<section class="mt-card"><h3 class="mt-card-title">'+escapeHtml(date)+' 새벽 미국 장 브리핑</h3><p class="mt-hint">'+escapeHtml(text)+'</p></section>'; }
+    function briefEmpty(date, text) { return '<section class="mt-card"><h3 class="mt-card-title">'+escapeHtml(date)+' 새벽 미국 장 브리핑</h3>'+historyEmptyHtml_(text)+'</section>'; }
     function dispose() { if(cards.querySelectorAll) [].forEach.call(cards.querySelectorAll('[data-hsr-date]'),function(node){if(node.__hsrInstance)node.__hsrInstance.destroy();}); }
     button.addEventListener('click', function () {
       var today = kstDateKey_(), current = getCurrent() || {}, overview = current.closeOverview || current;

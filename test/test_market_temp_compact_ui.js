@@ -23,9 +23,9 @@ const shell=fs.readFileSync('js/skin-shell.js','utf8');const ui='/* NineUI:'+she
    }};
    window.NineAPI={data:async url=>{
     __calls.push(url);const day=new URL(url).searchParams.get('date');
-    if(url.includes('morning-briefing'))return {briefing:null};
-    const values=label=>[{label,value:123,unit:'원',date:day,source:'선택일 저장값'}];
-    return {asOf:day,closeOverview:{market:{asOf:day,markets:{KOSPI:{},KOSDAQ:{}}}},dayFlow:{date:day,rows:[]},historySections:{date:day,glance:values('과거 코스피'),commodities:values('과거 금'),crypto:values('과거 테더'),sentiment:values('과거 외국인'),sectorRanks:[{rank:1,industry:'과거 저장 업종'}],sectorClassification:'기록 분류'}};
+    if(url.includes('morning-briefing'))return {today:day,briefing:{targetDate:day,targetLabel:day,status:'final',firstConfirmedAt:day+' 07:00:05',revision:0,snapshot:{usSessionDate:'20261202',inputs:Object.fromEntries(['spx','nas','dji','sox','vix','fx'].map((k,i)=>[k,{pct:i-2,date:'20261202'}])),night:{included:true,gapPct:0.88,sessionDate:'20261202'},signal:{tone:'flat',zsum:0,model:7,bucket:{key:'flat',label:'방향 모름',n:41,span:'최근 232일',gap:'시초 상승 60%',close:'상승 마감 55%'}}}}};
+    const values=(label,n=3)=>Array.from({length:n},(_,i)=>[123,-45.67,null][i%3]).map((value,i)=>({label:label+(i?' '+(i+1):''),value,unit:label.includes('순매수')?'억원':'원',date:day,source:'선택일 저장값'}));
+    return {asOf:day,closeOverview:{market:{asOf:day,markets:{KOSPI:{},KOSDAQ:{}}}},dayFlow:{date:day,rows:[]},historySections:{date:day,glance:values('과거 코스피'),commodities:values('과거 금'),crypto:values('과거 테더'),sentiment:values('과거 외국인 순매수',9),sectorRanks:[{rank:1,industry:'과거 저장 업종'}],sectorClassification:'기록 분류'}};
    }};
    document.querySelector('#market-temp').innerHTML=compactQA.buildCard({temp:50,components:{},closeOverview:{market:{asOf:'2026-12-04',markets:{KOSPI:{},KOSDAQ:{}}}}});
    document.querySelector('[data-market-extras]').innerHTML=compactQA.extrasBlock_({},[],{},null,'');
@@ -43,6 +43,17 @@ const shell=fs.readFileSync('js/skin-shell.js','utf8');const ui='/* NineUI:'+she
   const order=await dialog.evaluate(d=>['[data-mt-history-brief]','[data-mt-history-cards] > section','.mt-history-pair','.mt-day-flow','.mt-close-overview','.mt-rot-wrap'].map(s=>d.querySelector(s).getBoundingClientRect().top));
   assert(order.every((v,i)=>!i||v>=order[i-1]),order.join(','));
   assert.equal(await dialog.locator('.hsr-map').count(),0,'only history excludes matrix');
+  const briefTiles=await dialog.locator('.mt-tm-why > li').evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y};}));
+  assert.equal(briefTiles.length,6);
+  if(width>760){assert.equal(briefTiles[0].y,briefTiles[2].y);assert(briefTiles[3].y>briefTiles[0].y);assert.equal(briefTiles[3].y,briefTiles[5].y);}
+  else {assert.equal(briefTiles[0].y,briefTiles[1].y);assert(briefTiles[2].y>briefTiles[0].y);}
+  assert.equal(await dialog.locator('.mt-history-metric').count(),18);
+  assert.equal(await dialog.locator('.mt-history-metric.is-missing').count(),6);
+  assert.equal(await dialog.locator('.mt-history-metric.is-positive').count(),3);
+  assert.equal(await dialog.locator('.mt-history-metric.is-negative').count(),3);
+  assert.equal(await dialog.locator('.mt-history-rank-number').count(),1);
+  assert(!(await dialog.innerHTML()).includes('undefined'));
+
   assert(!(await dialog.innerText()).includes('검색기 포착'));
   assert((await dialog.innerText()).includes('과거 저장 업종'));
   assert(!(await dialog.innerText()).includes('현재 업종'));
