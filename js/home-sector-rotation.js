@@ -9,7 +9,7 @@
   // SPY 대비로 분류한 /us-sector-rotation을 읽는다. 응답 모양은 국내판과 같다.
   var US_API = 'https://goodbyestar.cloud/us-sector-rotation';
   var US_HELP = 'S&P500 섹터 ETF 11개(XLK·XLF 등)를 SPY 대비 상대강도, 최근 5일 순위 변화, 거래대금 강도, ETF가 자기 20일 평균 위에 있는지로 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 미국 일봉 종가 기준입니다.';
-  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261205-trend-zoom';
+  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261205-compact-periods';
   var COLUMNS = [
     { key: 'emerging', label: '유입', desc: '새롭게 강해지는 업종', cls: 'is-emerging' },
     { key: 'leading', label: '주도', desc: '시장을 이끄는 업종', cls: 'is-leading' },
@@ -19,7 +19,7 @@
   var PER_COLUMN = 3;
   var HELP = '사이트 공통 세부 섹터의 구성종목 기준입니다. 공개 표준 업종을 쉬운 이름으로 바꾸고 확인된 주력 사업을 반영한 표시 분류입니다. 공식 업종·당시 구성종목 복원과 다릅니다. 시장 대비 상대강도, 최근 5일 순위 변화, 업종 내부 확산도와 거래대금을 종합해 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 일봉 종가 확정 기준이며 장중에는 바뀌지 않습니다.';
   var PHASE_LABEL = { EMERGING: '유입', LEADING: '주도', WEAKENING: '둔화', LAGGING: '이탈', NEUTRAL: '중립' };
-  var data = null;
+  var data = null, period = 5;
   var host = null;
   var cache = {};
   var camera = { k: 1, x: .5, y: .5 }, cameraMarket = null, suppressPointUntil = 0;
@@ -184,12 +184,14 @@
     if (!host || !data || !data.available) { if (host) host.hidden = true; return; }
     var us = data.market === 'us';
     if (cameraMarket !== us) { cameraMarket = us; camera = { k: 1, x: .5, y: .5 }; }
-    var help = us ? US_HELP : HELP;
+    var help = us ? US_HELP : HELP + ' 선택 기간 ' + period + '일, 비교 상대수익 ' + (data.referencePeriod || 20) + '일, 순위 변화는 직전 5거래일 기준입니다.';
+    host.removeAttribute('aria-busy');
     host.hidden = false;   // 4분면 지도가 실제 폭(clientWidth)을 읽을 수 있도록 먼저 보이게 한다.
     host.innerHTML = '<div class="hsr-head"><div><div class="hsr-title-row"><strong>' + (us ? '미국 업종 로테이션' : '업종 로테이션') + '</strong>'
       + (document.body && document.body.id === 'tt-body-index' ? '' : '<button type="button" class="hsr-help" aria-label="업종 로테이션 설명" title="' + esc(help) + '" data-hsr-help>ⓘ</button>') + '</div>'
-      + '<p class="hsr-desc">' + (us ? 'S&P500 섹터 ETF를 SPY 대비 상대강도와 최근 순위 변화로 분류합니다.' : '시장 대비 상대강도와 최근 순위 변화를 기준으로 업종 흐름을 분류합니다.') + '</p></div>'
-      + '<span class="hsr-meta">5일 기준 · ' + esc(dateLabel(data.date)) + (us ? ' 미국' : '') + ' 종가' + (data.final ? '' : ' (잠정)') + '</span></div>'
+      + '<p class="hsr-desc">' + (us ? 'S&P500 섹터 ETF를 SPY 대비 상대강도와 최근 순위 변화로 분류합니다.' : '선택 기간의 시장 대비 수익률과 직전 5거래일 순위 변화로 업종 흐름을 분류합니다.') + '</p></div>'
+      + '<span class="hsr-meta">' + (us ? 5 : period) + '일 기준 · ' + esc(dateLabel(data.date)) + (us ? ' 미국' : '') + ' 종가' + (data.final ? '' : ' (잠정)') + '</span></div>'
+      + (!us && host.hasAttribute('data-hsr-periods') ? '<div class="hsr-periods" aria-label="로테이션 기준 기간">' + [5,20,40].map(function(n){return '<button type="button" data-hsr-period="'+n+'" aria-pressed="'+(period===n)+'">'+n+'일</button>';}).join('') + '</div>' : '')
       + '<div class="hsr-help-pop" data-hsr-pop hidden>' + esc(help) + '</div>'
       + (host.getAttribute('data-hsr-chart') === '1' ? '<div class="hsr-layout"><div class="hsr-visual" aria-label="업종 흐름 지도"></div>' : '')
       + '<div class="hsr-grid" aria-label="유입 주도 둔화 이탈 업종">' + COLUMNS.map(groupHtml).join('') + '</div>'
@@ -236,14 +238,15 @@
       + row('현재 순위', it.rank + '위')
       + row('5일 전', it.rank5DaysAgo == null ? '-' : it.rank5DaysAgo + '위')
       + row('순위 변화', '<em class="' + changeCls(it.rankChange5d) + '">' + changeText(it.rankChange5d) + '</em>')
-      + row('5일 상대수익', pct(it.rs5))
-      + row('20일 상대수익', pct(it.rs20))
+      + row(period + '일 상대수익', pct(it.periodRelative == null ? it.rs5 : it.periodRelative))
+      + row((data.referencePeriod || 20) + '일 상대수익', pct(it.referenceRelative == null ? it.rs20 : it.referenceRelative))
       + row('상승 종목 비율', ratio(it.breadthUpRatio))
       + row('20MA 위 종목', ratio(it.breadthAboveMA20))
       + row('거래대금 강도', it.tradingValueRatio == null ? '-' : it.tradingValueRatio.toFixed(2) + '배')
       + '</div><div class="hsr-leaders" data-hsr-leaders></div>'
       + '<div class="hsr-note">시장 대비 상대수익 기준(업종 구성종목 수익률의 중앙값). 투자 권유가 아닙니다.</div>';
     box.hidden = false;
+    if (period !== 5) return; // Period details use this response; legacy leaders are explicitly 5-day only.
     window.NineHttp.json(API + '/' + encodeURIComponent(sector)).then(function (env) {
       var d = env && env.data ? env.data : env;
       var el = box.querySelector('[data-hsr-leaders]');
@@ -255,21 +258,24 @@
   }
 
   function load() {
-    var url = isUs() ? US_API : API;
+    var url = isUs() ? US_API : API + (period === 5 ? '' : '?period=' + period);
     if (cache[url] && Date.now() - cache[url].t < 600000) { data = cache[url].data; render(); return; }
     window.NineHttp.json(url).then(function (env) {
       var next = env && env.data ? env.data : env;
+      if (url.indexOf(US_API) !== 0 && next && Number(next.period || 5) !== Number(new URL(url).searchParams.get('period') || 5)) throw new Error('기간 응답 불일치');
       cache[url] = { t: Date.now(), data: next };
-      if ((isUs() ? US_API : API) !== url) return; // 그 사이 시장 탭이 바뀐 경우
+      if ((isUs() ? US_API : API + (period === 5 ? '' : '?period=' + period)) !== url) return; // 그 사이 시장 탭이 바뀐 경우
       data = next;
       render();
-    }).catch(function () { if (host) host.hidden = true; });
+    }).catch(function () { if (host) { host.removeAttribute('aria-busy'); period = data && data.period || 5; host.hidden = false; var note=host.querySelector('.hsr-meta'); if(note) note.textContent='선택 기간 자료를 가져오지 못했습니다. 다시 선택해 주세요.'; } });
   }
 
   function mount(el) {
     host = el;
     ensureCss();
     host.addEventListener('click', function (event) {
+      var choice = event.target.closest && event.target.closest('[data-hsr-period]');
+      if (choice) { period = Number(choice.getAttribute('data-hsr-period')); host.setAttribute('aria-busy','true'); load(); return; }
       var zoom = event.target.closest && event.target.closest('[data-hsr-zoom]');
       if (zoom) {
         var mode = zoom.getAttribute('data-hsr-zoom'), svg = host.querySelector('.hsr-map svg');

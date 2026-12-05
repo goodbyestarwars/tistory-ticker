@@ -41,7 +41,7 @@
   border: 1px solid #e5e5e5;
   border-radius: 12px;
   background: rgb(255, 254, 252);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
 }
 #market-temp .mt-card-title {
   font-size: 13px;
@@ -729,7 +729,7 @@ html.dark #market-temp .mt-heat-note { color:var(--dk-text); }
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 16px 18px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
   break-inside: avoid;
   margin-bottom: 14px;
 }
@@ -2023,7 +2023,7 @@ html.dark #market-temp .mt-track-row, html.dark #market-temp .mt-track-day { bor
 #market-temp .mt-sf-picks em { font-size: 11px; }
 #market-temp .mt-sf-note, #market-temp .mt-sf-disclaimer { max-width: 760px; }
 #market-temp .mt-sf-disclaimer { background: transparent; padding: 0; color: #94a3b8; font-size: 10.5px; }
-#market-temp .mt-sf-track { border-top: 0; margin-top: 18px; padding: 16px 18px; border: 1px solid rgba(17, 17, 17, .08); border-radius: 18px; background: rgb(255, 254, 252); }
+#market-temp .mt-sf-track { border-top: 0; margin-top: 10px; padding: 9px 12px; border: 1px solid rgba(17, 17, 17, .08); border-radius: 18px; background: rgb(255, 254, 252); }
 #market-temp .mt-sf-track > summary { font-size: 14px; font-weight: 700; cursor: pointer; }
 #market-temp .mt-sf-track > summary span { margin-left: 10px; font-size: 12px; font-weight: 500; color: #64748b; }
 #market-temp .mt-track-flow { margin-top: 10px; }
@@ -2071,7 +2071,7 @@ html.dark #market-temp { --mt2-text: var(--dk-text); --mt2-sub: var(--dk-sub); -
 #market-temp .mt-tm-verdict b { font-size: 26px; font-weight: 700; }
 #market-temp .mt-tm-verdict span { font-size: 14.5px; color: var(--mt2-sub); }
 #market-temp .mt-tm-why { display: grid; grid-template-columns: repeat(var(--mt-tm-cols, 4), minmax(0, 1fr)); gap: 0; margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--mt2-line); }
-#market-temp .mt-tm-why li { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-height: 0; padding: 12px 16px; border: 0; border-left: 1px solid var(--mt2-line); }
+#market-temp .mt-tm-why li { display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; min-height: 0; padding: 12px 16px; border: 0; border-left: 1px solid var(--mt2-line); }
 #market-temp .mt-tm-why li:first-child { border-left: 0; padding-left: 0; }
 #market-temp .mt-tm-why li > span { font-size: 13px; line-height: 1.45; }
 #market-temp .mt-tm-why li > b { font-size: 22px; font-weight: 700; line-height: 1.2; text-align: left; }
@@ -2725,7 +2725,7 @@ html.dark #market-temp .mt-front-page { --pulse-ink: var(--dk-text); --pulse-sub
 html.dark #market-temp .mt-market-greed { --pulse-accent: var(--dk-up); }
 html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
 @layer np.np {
-  html body #market-temp .mt-front-page { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) !important; gap: 20px !important; align-items: start !important; margin: 0 !important; padding: 0 !important; border: 0 !important; font-family: var(--font-ui); }
+  html body #market-temp .mt-front-page { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) !important; gap: 14px !important; align-items: start !important; margin: 0 !important; padding: 0 !important; border: 0 !important; font-family: var(--font-ui); }
   html body #market-temp .mt-market-intro { grid-column: 1 / -1; margin: 0 0 2px !important; padding: 0 !important; }
   html body #market-temp .mt-front-kicker { display: flex; align-items: center !important; gap: 10px !important; font-size: 12px; color: var(--pulse-sub); }
   html body #market-temp .mt-front-kicker .mt-edition-tag { display: inline-flex; align-items: center !important; gap: 6px !important; padding: 5px 10px !important; border-radius: 7px; background: color-mix(in srgb, var(--pulse-accent) 10%, transparent); color: var(--pulse-accent) !important; font-weight: 700; }
@@ -3063,7 +3063,7 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
 /* 2026-10-23 후속: 두 카드 제목 형식 통일(카드 안 머리글+기준일+부제), 섹터 표 12px, 카드 밖 머리글 마루부리 */
 @layer np.np {
   html body #market-temp .mt-sf-card.mt-sf-card .mt-cp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin: 0; }
-  html body #market-temp .mt-sf-card.mt-sf-card .mt-cp-head .mt-strategy-panel-title { margin: 0; padding: 0; border: 0; background: transparent; font-size: 21px; font-weight: 400 !important; letter-spacing: -.02em; color: #666; }
+  html body #market-temp .mt-sf-card.mt-sf-card .mt-cp-head .mt-strategy-panel-title { margin: 0; padding: 0; border: 0; background: transparent; font-size: 16px; font-weight: 400 !important; letter-spacing: -.02em; color: #666; }
   html.dark body #market-temp .mt-sf-card.mt-sf-card .mt-cp-head .mt-strategy-panel-title { color: var(--dk-sub); }
   html body #market-temp :is(.mt-sf-card, .mt-checkpoint-facts) .mt-cp-sub { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: #778396; word-break: keep-all; }
   html.dark body #market-temp :is(.mt-sf-card, .mt-checkpoint-facts) .mt-cp-sub { color: var(--dk-sub); }
@@ -3259,7 +3259,7 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
 /* 2026-10-23 배치: [오른 종목과 내린 종목 + 시장 한눈에] | [원자재·가상자산 + 수급·심리·금리], 최근 시장 흐름은 시장 한눈에 카드 안(아래 블록 참고). 여백이 남으면 카드를 2~3개씩 나란히 */
 @layer np.np {
   @media (min-width: 761px) {
-    html body #market-temp .mt-front-page > .mt-extras-col.mt-extras-col { grid-column: 2; grid-row: 2; min-width: 0; align-self: start; }
+    html body #market-temp .mt-front-page > .mt-extras-col.mt-extras-col { grid-column: 2; grid-row: 1; min-width: 0; align-self: start; }
   }
   html body #market-temp .mt-extras-col { padding: 16px 18px; }
   html body #market-temp .mt-extras-col .mt-commodity-block:first-child { margin-top: 0; }
@@ -3406,7 +3406,7 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
 @layer np.np {
   @media (min-width: 761px) {
     html body #market-temp .mt-front-page.mt-front-page { align-items: stretch !important; }
-    html body #market-temp .mt-front-page > .mt-extras-col.mt-extras-col { align-self: stretch; display: flex !important; flex-direction: column; justify-content: space-between; }
+    html body #market-temp .mt-front-page > .mt-extras-col.mt-extras-col { align-self: stretch; display: flex !important; flex-direction: column; justify-content: flex-start; }
   }
 }
 
@@ -3741,10 +3741,10 @@ html.dark #market-temp .mt-close-overview { --pulse-ink: var(--dk-text); --pulse
   border: 1px solid var(--pulse-line, var(--rule));
   border-radius: var(--ui-radius-card, 12px);
   background: var(--ui-glass-surface, var(--pulse-surface, #fff));
-  box-shadow: var(--soft-raised-sm, none);
+  box-shadow: none;
 }
 #market-temp .mt-close-card:last-child {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 #market-temp .mt-close-heading {
   display: flex;
@@ -4085,6 +4085,8 @@ html.dark #market-temp .mt-close-dialog {
 #market-temp .mt-close-dialog-head h2 {
   margin: 0;
   font-size: 19px;
+  font-family: var(--font-serif);
+  font-weight: 700;
 }
 #market-temp .mt-close-history-form input {
   min-height: 36px;
@@ -4200,3 +4202,14 @@ html.dark #market-temp :is(.mt-trend-summary,.mt-trend-brief) { background: var(
   #market-temp .mt-close-dialog-head h2 { font-size: 17px; }
   #market-temp .mt-trend-chart svg { min-height: 150px; }
 }
+
+/* Compact briefing layout: existing card palette, aligned paired columns. */
+#market-temp .mt-history-title { padding: 0; border: 0; background: none; color: var(--text-main); font: 700 16px/1.4 var(--font-serif); cursor: pointer; }
+#market-temp .mt-wrap > .mt-front-page { gap: 14px; }
+#market-temp .mt-wrap > .mt-close-overview { gap: 14px; }
+#market-temp .mt-wrap > .mt-close-overview .mt-close-card { padding: 14px; }
+#market-temp .mt-wrap > .mt-rot-wrap .home-sector-rotation { box-shadow: none; }
+
+#market-temp .mt-dawn-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+
+#market-temp .mt-wrap { --ui-card-padding: 14px; --ui-section-gap: 14px; }

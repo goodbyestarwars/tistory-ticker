@@ -56,7 +56,7 @@
   var REPRESENTATIVE_STOCK_LIMIT_ = 8;
   // WICS 세부 업종 원문 대신 투자자가 읽기 쉬운 테마 업종으로 집계한다.
   // 저장 키도 분리해 이전 세부 업종 순위가 새 테마 업종 순위에 섞이지 않게 한다.
-  var INDUSTRY_FLOW_STORAGE_KEY = 'market_temp_industry_flow_familiar_v1_20261205';
+  var INDUSTRY_FLOW_STORAGE_KEY = 'market_temp_industry_flow_familiar_v2_20261205';
   // WICS는 자동차·부품, 반도체·장비, 자본재처럼 투자자가 실제로 보는 테마를
   // 한 덩어리로 묶는다. 아래 규칙은 상위 거래대금 종목에만 적용하는 화면용 테마
   // 태깅이며, 공식 업종 분류를 덮어쓰는 회계·지수 분류가 아니다.
@@ -1223,7 +1223,7 @@
   function loadCommonSectorFlow_() {
     return sharedMarketJson_('__mtCommonSectorFetch', SECTOR_FLOW_URL, LANE_TTL_.snap).then(function (body) {
       var payload = body && body.data ? body.data : body;
-      if (!payload || !payload.classification || payload.classification.version !== 'familiar-v1') throw new Error('공통 업종 분류 자료 갱신 중');
+      if (!payload || !payload.classification || payload.classification.version !== 'familiar-v2') throw new Error('공통 업종 분류 자료 갱신 중');
       return payload;
     });
   }
@@ -1517,7 +1517,7 @@
   function loadSectorFlow_(container) {
     var mount = container.querySelector('[data-sector-flow]');
     if (!mount) return;
-    loadThemeRows_().then(function (rows) { renderHotTheme_(rows[0]); }).catch(function () { /* HOT 테마는 공통 업종 순위와 독립 */ });
+    if (container.querySelector('[data-hot-theme]')) loadThemeRows_().then(function (rows) { renderHotTheme_(rows[0]); }).catch(function () { /* HOT 테마는 공통 업종 순위와 독립 */ });
     return loadCommonSectorFlow_()
       .then(function (body) {
         var payload = body && body.data ? body.data : body;
@@ -4249,7 +4249,7 @@
   // 2026-10-05 요청("대시보드에 있는 업종 로테이션을 시장 > 증시온도로 옮겨줘"): 홈에서 옮겨 왔다. 돈이 몰린 섹터 바로 아래에 둔다.
   // 같은 날 미국 탭은 뺐다("미국 업종 로테이션은 의미가 없어 삭제하자. 시총 1~10위가 다 해먹는 시장"). 국내만 남는다.
   function buildRotationSlot_() {
-    return '<div class="mt-rot-wrap" aria-label="업종 상대강도 분석"><section class="home-sector-rotation" data-home-sector-rotation data-hsr-chart="1" hidden aria-label="업종 로테이션"></section></div>';
+    return '<div class="mt-rot-wrap" aria-label="업종 상대강도 분석"><section class="home-sector-rotation" data-home-sector-rotation data-hsr-periods="1" hidden aria-label="업종 로테이션"></section></div>';
   }
 
   function mountRotation_(container) {
@@ -4259,7 +4259,7 @@
     function mount() { if (global.HomeSectorRotation) global.HomeSectorRotation.mount(host); }
     if (global.HomeSectorRotation) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261205-trend-zoom';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261205-compact-periods';
     script.onload = mount;
     document.head.appendChild(script);
   }
@@ -5812,6 +5812,7 @@
       return t == null ? '<b class="mt-cx-v is-miss">미집계</b>' : '<b class="mt-cx-v ' + (cls || '') + ' is-' + toneOf(value) + '">' + escapeHtml(t) + '</b>';
     }
     function card(type, icon, title, date, verdict, body, more, link) {
+      if (type === 'scan') return ''; // 이 화면에서는 검색기 영역 제외, 원본 집계는 보존.
       return '<section class="mt-card mt-close-card mt-cx-card mt-cx-card--' + type + '"><div class="mt-close-heading mt-cx-heading">'
         + '<h3>' + commodityIcon_(icon, 'neutral') + '<span>' + title + '</span></h3>'
         + '<small>' + escapeHtml(date || '미집계') + (link || '') + '</small></div>'
@@ -6024,7 +6025,7 @@
     var form = dialog.querySelector('form'), input = form.querySelector('input'), status = dialog.querySelector('[data-mt-history-status]');
     var cards = dialog.querySelector('[data-mt-history-cards]'), brief = dialog.querySelector('[data-mt-history-brief]'), requestId = 0;
     button.addEventListener('click', function () {
-      var today = kstDateKey_(), current = getCurrent() || {}, overview = current.closeOverview || {};
+      var today = kstDateKey_(), current = getCurrent() || {}, overview = current.closeOverview || current;
       var basis = (overview.market || {}).asOf || overview.asOf || today;
       input.max = today;
       if (!input.value) input.value = basis;
@@ -6076,10 +6077,11 @@
       // 2026-10-23 두 시스템 분리: 위쪽 '시장 브리핑'은 국내 거래일 07:00에 서버가 확정한 장 시작 전 스냅샷(장중에 바뀌지 않음),
       // 아래 '오늘의 증시' 이하는 장중 주기로 갱신되는 실시간 영역이다. 페이지 날짜·갱신 안내는 각 영역 제목 옆 한 줄로만 둔다(중복 제거).
       // 2026-12-05: 과거 날짜 보기는 페이지 전체 기능이라 맨 위로 옮겼다(그날 새벽 브리핑+마감 집계).
-      '<div class="mt-close-toolbar mt-page-toolbar"><button type="button" class="ui-btn" data-mt-history-open>과거 이력보기</button></div>',
-      '<div class="mt-front-tools mt-dawn"><section class="mt-front-extra"><h3 class="mt-extra-heading" data-mt-tomorrow-heading><span class="mt-brief-title">새벽 미국 장 브리핑</span></h3>' + buildTomorrowCard_() + '</section></div>',
+
+      '<div class="mt-front-tools mt-dawn"><section class="mt-front-extra"><div class="mt-dawn-head"><h3 class="mt-extra-heading" data-mt-tomorrow-heading><span class="mt-brief-title">새벽 미국 장 브리핑</span></h3><button type="button" class="mt-history-title" data-mt-history-open>과거 이력보기</button></div>' + buildTomorrowCard_() + '</section></div>',
+      buildTemperatureActions(data),
       '<div class="mt-flow-alert" data-mt-flow-alert hidden aria-live="polite"></div>',
-      '<div class="mt-summary-trend-row mt-front-page">' + buildMarketIntro_(data) + buildSummaryCard(data) + '<div class="mt-card mt-extras-col" data-market-extras></div></div>',
+      '<div class="mt-summary-trend-row mt-front-page">' + buildSummaryCard(data) + '<div class="mt-card mt-extras-col" data-market-extras></div></div>',
       '<div class="mt-close-overview" data-mt-close-overview>' + buildCloseOverview_(data.closeOverview) + '</div>',
       '<dialog class="mt-close-dialog" data-mt-history-dialog aria-labelledby="mt-close-history-title">'
         + '<div class="mt-close-dialog-head"><h2 id="mt-close-history-title">과거 이력보기</h2>'
@@ -6090,11 +6092,7 @@
         + '<div class="mt-trend-content" data-mt-history-cards></div>'
         + '<div class="mt-history-brief" data-mt-history-brief></div>'
         + '<p class="mt-hint mt-history-note">선택한 날짜의 장중 흐름·마감 집계와 당시 확정된 새벽 미국 장 브리핑을 보여줍니다. 기록이 없는 항목은 표시되지 않습니다.</p></dialog>',
-      '<div class="mt-hot-strip" data-hot-theme hidden></div>',
-      '<div class="mt-front-tools"><section class="mt-front-extra">' + buildBriefingStrategy(data) + '</section></div>',
-      buildTemperatureActions(data),
       buildRotationSlot_(),
-      buildIndexFlow_(),
       '<p class="mt-page-disclaimer">참고용 일반 시황 코멘트이며 투자 권유가 아닙니다.</p>',
     ];
 

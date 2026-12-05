@@ -142,8 +142,8 @@ html.dark .hsr-pt text { stroke: var(--dk-card, #1a1b1d); }
 .hsr-map-note { margin: 4px 0 0; font-size: 11px; opacity: .65; }
 
 /* SVG-only viewport; the phase tiles stay at their original size. */
-.hsr-map-controls { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
-.hsr-map-controls > span { margin-right: auto; color: var(--text-sub); font-size: 11px; }
+.hsr-map-controls { box-sizing: border-box; width: 100%; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
+.hsr-map-controls > span { flex-basis: 100%; margin-right: auto; color: var(--text-sub); font-size: 11px; }
 .hsr-map-controls button { min-width: 30px; min-height: 30px; padding: 3px 8px; border: 1px solid var(--ui-border); border-radius: 8px; color: inherit; background: var(--ui-card-surface); font: inherit; font-size: 12px; cursor: pointer; }
 .hsr-map-controls output { min-width: 40px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
 .hsr-map svg.is-zoomed { cursor: grab; }
@@ -151,3 +151,13 @@ html.dark .hsr-pt text { stroke: var(--dk-card, #1a1b1d); }
 .hsr-map svg { user-select: none; }
 html.dark .hsr-map-controls button { background: var(--dk-card); border-color: var(--dk-line); }
 @media (pointer: coarse) { .hsr-map-controls button { min-width: 44px; min-height: 44px; } }
+
+.home-sector-rotation[data-hsr-periods] .hsr-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.home-sector-rotation[data-hsr-periods] .hsr-col { padding: 10px; border: 0; background: transparent; box-shadow: none; }
+.hsr-periods { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 14px; }
+.hsr-periods button { border: 1px solid var(--ui-border); border-radius: 7px; background: transparent; color: inherit; padding: 5px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.hsr-periods button[aria-pressed="true"] { background: var(--ui-glass-panel); font-weight: 700; }
+@media(max-width:720px) { .home-sector-rotation[data-hsr-periods] .hsr-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+.home-sector-rotation[data-hsr-periods] .hsr-list { min-height: 72px; }
+.home-sector-rotation[data-hsr-periods] .hsr-empty { height: 72px; }

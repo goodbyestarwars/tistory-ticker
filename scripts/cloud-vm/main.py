@@ -3478,20 +3478,23 @@ def us_etf_returns_endpoint(request: Request):
 
 
 @app.get('/sector-rotation')
-def sector_rotation_endpoint(request: Request):
+def sector_rotation_endpoint(request: Request, period: int = 5):
     """업종 로테이션(유입·주도·둔화·이탈). 일봉 확정값으로 서버에서 계산하고 5분 캐시한다. 공개 읽기 전용."""
     _check_rate_limit('sector_rotation', request, max_per_window=60)
     import sector_rotation
+    if period not in (5, 20, 40):
+        raise HTTPException(status_code=422, detail='5·20·40일 중 선택해 주세요.')
     now = time.time()
-    cached = _sector_rotation_cache.get('payload')
-    if cached and now - _sector_rotation_cache.get('at', 0) < 300:
+    slot = _sector_rotation_cache.setdefault(period, {})
+    cached = slot.get('payload')
+    if cached and now - slot.get('at', 0) < 300:
         return envelope(cached)
-    conn = db_schema.get_conn()
+    conn = db_schema.get_conn(read_only=period != 5)
     try:
-        payload = sector_rotation.build_payload(conn, industry_classification.groups())
+        payload = sector_rotation.build_payload(conn, industry_classification.groups(), period=period)
     finally:
         conn.close()
-    _sector_rotation_cache.update(at=now, payload=payload)
+    slot.update(at=now, payload=payload)
     return envelope(payload)
 
 

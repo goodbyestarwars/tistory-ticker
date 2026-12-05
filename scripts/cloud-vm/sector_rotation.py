@@ -10,7 +10,7 @@
 - 시세: daily_prices(일봉 확정값). 장중 틱으로 계산하지 않고, 과거 값이 장중 값으로 덮이는 일도 없다.
 - 업종 수익률: 시가총액 데이터가 없어 구성종목 수익률의 median(소형주 한 종목이 업종을 왜곡하지 않게).
 - Benchmark: 같은 날짜의 전 종목(일평균 거래대금 하한 이상) 수익률 median. 지수 ETF가 daily_prices에 없다.
-저장: sector_rotation_familiar_v1_daily(일 1회 스냅샷). 순위·5일 전 순위는 일봉으로 정확히 재계산하고, 저장분은 기록·히스테리시스용.
+저장: sector_rotation_familiar_v2_daily(일 1회 스냅샷). 순위·5일 전 순위는 일봉으로 정확히 재계산하고, 저장분은 기록·히스테리시스용.
 """
 
 import logging
@@ -60,7 +60,7 @@ PHASES = ('EMERGING', 'LEADING', 'WEAKENING', 'LAGGING')
 PHASE_LABEL = {'EMERGING': '유입', 'LEADING': '주도', 'WEAKENING': '둔화', 'LAGGING': '이탈', 'NEUTRAL': '중립'}
 
 DDL = '''
-CREATE TABLE IF NOT EXISTS sector_rotation_familiar_v1_daily (
+CREATE TABLE IF NOT EXISTS sector_rotation_familiar_v2_daily (
     date TEXT NOT NULL,
     sector TEXT NOT NULL,
     return1d REAL, return5d REAL, return20d REAL,
@@ -228,7 +228,7 @@ def _members_for(sector_map):
     return members
 
 
-def _benchmark_returns(by_code, dates, idx):
+def _benchmark_returns(by_code, dates, idx, short=ROTATION_SHORT_DAYS, mid=ROTATION_MID_DAYS):
     """idx 시점의 1/5/20일 전 종목 median 수익률."""
     out = {}
     liquid = []
@@ -238,7 +238,7 @@ def _benchmark_returns(by_code, dates, idx):
             liquid.append(code)
     if len(liquid) < MIN_BENCH_STOCKS:
         return None
-    for k in (ROTATION_SHORT_DAYS, ROTATION_MID_DAYS):
+    for k in (short, mid):
         vals = []
         for code in liquid:
             closes, _ = series(by_code, code, dates)
@@ -247,7 +247,7 @@ def _benchmark_returns(by_code, dates, idx):
     return out
 
 
-def _sector_stats(members, by_code, dates, idx):
+def _sector_stats(members, by_code, dates, idx, short=ROTATION_SHORT_DAYS, mid=ROTATION_MID_DAYS):
     """한 업종의 idx 시점 지표(수익률 median, Breadth, 거래대금). 유효 종목이 부족하면 None."""
     r1, r5, r20 = [], [], []
     up = valid_day = above = valid_ma = 0
@@ -261,8 +261,8 @@ def _sector_stats(members, by_code, dates, idx):
         if not tradable(closes[idx], vols[idx]):
             continue
         a = pct_return(closes, idx, 1)
-        b = pct_return(closes, idx, ROTATION_SHORT_DAYS)
-        c = pct_return(closes, idx, ROTATION_MID_DAYS)
+        b = pct_return(closes, idx, short)
+        c = pct_return(closes, idx, mid)
         if a is not None:
             r1.append(a)
             valid_day += 1
@@ -294,20 +294,20 @@ def _sector_stats(members, by_code, dates, idx):
     }
 
 
-def _day_rows(members_by_sector, by_code, dates, idx):
+def _day_rows(members_by_sector, by_code, dates, idx, short=ROTATION_SHORT_DAYS, mid=ROTATION_MID_DAYS):
     """idx 시점의 업종별 지표 + RS + 순위. 벤치마크를 못 만들면 None."""
-    bench = _benchmark_returns(by_code, dates, idx)
-    if bench is None or bench.get(ROTATION_SHORT_DAYS) is None or bench.get(ROTATION_MID_DAYS) is None:
+    bench = _benchmark_returns(by_code, dates, idx, short, mid)
+    if bench is None or bench.get(short) is None or bench.get(mid) is None:
         return None
     rows = {}
     for sector, members in members_by_sector.items():
-        stats = _sector_stats(members, by_code, dates, idx)
+        stats = _sector_stats(members, by_code, dates, idx, short, mid)
         if not stats:
             continue
-        stats['benchmark_return5d'] = bench[ROTATION_SHORT_DAYS]
-        stats['benchmark_return20d'] = bench[ROTATION_MID_DAYS]
-        stats['rs5'] = stats['return5d'] - bench[ROTATION_SHORT_DAYS]
-        stats['rs20'] = stats['return20d'] - bench[ROTATION_MID_DAYS]
+        stats['benchmark_return5d'] = bench[short]
+        stats['benchmark_return20d'] = bench[mid]
+        stats['rs5'] = stats['return5d'] - bench[short]
+        stats['rs20'] = stats['return20d'] - bench[mid]
         rows[sector] = stats
     n = len(rows)
     r5 = rank_desc({s: r['rs5'] for s, r in rows.items()})
@@ -320,28 +320,29 @@ def _day_rows(members_by_sector, by_code, dates, idx):
     return rows
 
 
-def compute_snapshot(conn, sector_map, prev_phases=None, dates_history=None):
+def compute_snapshot(conn, sector_map, prev_phases=None, dates_history=None, period=5):
     """최신 거래일 기준 업종 로테이션 스냅샷. 반환: {'date', 'rows': [...], 'benchmark': {...}} 또는 None(데이터 부족).
 
     rank5d(단기 RS 순위)가 화면의 "순위"다 - 5거래일 전 같은 방식의 순위와 비교해 rankChange5d를 낸다.
     """
-    dates, by_code = dates_history if dates_history else load_history(conn)
-    if len(dates) < ROTATION_MID_DAYS + ROTATION_SHORT_DAYS + 1:
+    short, mid = period, max(20, period * 2)
+    dates, by_code = dates_history if dates_history else load_history(conn, mid + 8)
+    if len(dates) < mid + ROTATION_SHORT_DAYS + 1:
         return None
     idx = len(dates) - 1
     members = _members_for(sector_map)
-    today = _day_rows(members, by_code, dates, idx)
+    today = _day_rows(members, by_code, dates, idx, short, mid)
     if not today:
         return None
     ago_idx = idx - ROTATION_SHORT_DAYS
-    ago = _day_rows(members, by_code, dates, ago_idx) or {}
+    ago = _day_rows(members, by_code, dates, ago_idx, short, mid) or {}
     ago20 = None
-    if len(dates) > ROTATION_MID_DAYS + ROTATION_MID_DAYS:
-        ago20 = _day_rows(members, by_code, dates, idx - ROTATION_MID_DAYS)
+    if len(dates) > mid + ROTATION_MID_DAYS:
+        ago20 = _day_rows(members, by_code, dates, idx - ROTATION_MID_DAYS, short, mid)
     # 5일 전 Breadth(MA20 위 비율) - 유입 판정의 "상승 중" 확인용
     prev_above = {}
     for sector, ms in members.items():
-        st = _sector_stats(ms, by_code, dates, ago_idx)
+        st = _sector_stats(ms, by_code, dates, ago_idx, short, mid)
         prev_above[sector] = st['breadth_above_ma20'] if st else None
 
     for sector, row in today.items():
@@ -380,26 +381,26 @@ SNAPSHOT_COLUMNS = ('return1d', 'return5d', 'return20d', 'benchmark_return5d', '
 def previous_phases(conn, before_date):
     """히스테리시스용: before_date 이전 가장 최근 저장 스냅샷의 {업종: phase}."""
     ensure_schema(conn)
-    row = conn.execute('SELECT MAX(date) FROM sector_rotation_familiar_v1_daily WHERE date < ?', (before_date,)).fetchone()
+    row = conn.execute('SELECT MAX(date) FROM sector_rotation_familiar_v2_daily WHERE date < ?', (before_date,)).fetchone()
     if not row or not row[0]:
         return {}
     return {s: p for s, p in conn.execute(
-        'SELECT sector, phase FROM sector_rotation_familiar_v1_daily WHERE date = ?', (row[0],))}
+        'SELECT sector, phase FROM sector_rotation_familiar_v2_daily WHERE date = ?', (row[0],))}
 
 
 def save_snapshot(conn, snapshot, final):
     """확정(final=1) 스냅샷은 덮어쓰지 않는다. 미확정(0)은 같은 날 다시 계산하면 갱신된다."""
     ensure_schema(conn)
     date = snapshot['date']
-    existing = conn.execute('SELECT MAX(final) FROM sector_rotation_familiar_v1_daily WHERE date = ?', (date,)).fetchone()
+    existing = conn.execute('SELECT MAX(final) FROM sector_rotation_familiar_v2_daily WHERE date = ?', (date,)).fetchone()
     if existing and existing[0] == 1:
         return False
     now = datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
     cols = ','.join(SNAPSHOT_COLUMNS)
     marks = ','.join('?' * (len(SNAPSHOT_COLUMNS) + 4))
-    conn.execute('DELETE FROM sector_rotation_familiar_v1_daily WHERE date = ?', (date,))
+    conn.execute('DELETE FROM sector_rotation_familiar_v2_daily WHERE date = ?', (date,))
     for row in snapshot['rows']:
-        conn.execute('INSERT INTO sector_rotation_familiar_v1_daily (date, sector, %s, final, created_at) VALUES (%s)' % (cols, marks),
+        conn.execute('INSERT INTO sector_rotation_familiar_v2_daily (date, sector, %s, final, created_at) VALUES (%s)' % (cols, marks),
                      [date, row['sector']] + [row.get(c) for c in SNAPSHOT_COLUMNS] + [1 if final else 0, now])
     conn.commit()
     return True
@@ -412,38 +413,48 @@ def is_final(snapshot_date, now=None):
     return snapshot_date < today or (snapshot_date == today and now.hour >= 16)
 
 
-def build_payload(conn, sector_map, now=None):
+def build_payload(conn, sector_map, now=None, period=5):
     """API 응답. 계산 → 저장 → 위상별 묶음. 데이터가 부족하면 available=False."""
-    dates_history = load_history(conn)
+    if period not in (5, 20, 40):
+        raise ValueError('지원하지 않는 기간')
+    dates_history = load_history(conn, max(20, period * 2) + 8)
     dates = dates_history[0]
-    prev = previous_phases(conn, dates[-1]) if dates else {}
-    snap = compute_snapshot(conn, sector_map, prev_phases=prev, dates_history=dates_history)
+    prev = previous_phases(conn, dates[-1]) if dates and period == 5 else {}
+    snap = compute_snapshot(conn, sector_map, prev_phases=prev, dates_history=dates_history, period=period)
     if not snap:
         return {'available': False, 'reason': '일봉 데이터 부족', 'updatedAt': None}
     final = is_final(snap['date'], now)
     try:
-        save_snapshot(conn, snap, final)
+        if period == 5:
+            save_snapshot(conn, snap, final)
     except Exception:
         LOGGER.warning('업종 로테이션 스냅샷 저장 실패', exc_info=True)
     groups = {p.lower(): [] for p in PHASES}
     groups['neutral'] = []
     for row in snap['rows']:
-        groups[row['phase'].lower()].append(item_view(row))
+        item = item_view(row)
+        item.update(periodReturn=item.pop('return5d'), periodRelative=item.pop('rs5'),
+                    referenceReturn=item.pop('return20d'), referenceRelative=item.pop('rs20'))
+        # Legacy canonical fields are valid only for the unchanged 5/20 view.
+        if period == 5:
+            item.update(return5d=item['periodReturn'], rs5=item['periodRelative'],
+                        return20d=item['referenceReturn'], rs20=item['referenceRelative'])
+        groups[row['phase'].lower()].append(item)
     for key in groups:
         if key == 'emerging':
             groups[key].sort(key=lambda r: (-(r['rankChange5d'] or 0), -r['rotationScore']))
         elif key in ('weakening',):
             groups[key].sort(key=lambda r: ((r['rankChange5d'] or 0), -r['rotationScore']))
         elif key == 'lagging':
-            groups[key].sort(key=lambda r: (r['rs20'] if r['rs20'] is not None else 0))
+            groups[key].sort(key=lambda r: (r['referenceRelative'] if r['referenceRelative'] is not None else 0))
         else:
             groups[key].sort(key=lambda r: r['rank'])
     return {
-        'available': True, 'date': snap['date'], 'compareDate': snap['ago_date'], 'final': final, 'period': ROTATION_SHORT_DAYS,
-        'benchmark': {'name': '전 종목 median(일평균 거래대금 5억 이상)', **snap['benchmark']},
+        'available': True, 'date': snap['date'], 'compareDate': snap['ago_date'], 'final': final, 'period': period, 'referencePeriod': max(20, period * 2), 'rankCompareDays': 5,
+        'benchmark': {'name': '전 종목 median(일평균 거래대금 5억 이상)', 'periodReturn': snap['benchmark']['return5d'], 'referenceReturn': snap['benchmark']['return20d'], **(snap['benchmark'] if period == 5 else {})},
         'updatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z'),
         'sectorCount': len(snap['rows']),
-        'classification': {'basis': '9Pay 사업분야', 'version': 'familiar-v1', 'asOf': '2026-12-05', 'historicalMembership': False},
+        'classification': {'basis': '9Pay 사업분야', 'version': 'familiar-v2', 'asOf': '2026-12-05', 'historicalMembership': False},
         **groups,
         'map': [{'sector': r['sector'], 'x': round(r['rs20'], 2), 'y': round(r['rs5'], 2), 'phase': r['phase']} for r in snap['rows']],
     }

@@ -177,7 +177,7 @@ class SnapshotTest(unittest.TestCase):
         self.assertTrue(payload['final'])
         self.assertEqual(payload['leading'][0]['sector'], '강한업종')
         self.assertTrue(payload['map'])
-        stored = conn.execute('SELECT COUNT(*), MIN(final) FROM sector_rotation_familiar_v1_daily').fetchone()
+        stored = conn.execute('SELECT COUNT(*), MIN(final) FROM sector_rotation_familiar_v2_daily').fetchone()
         self.assertEqual(stored[0], 5)
         self.assertEqual(stored[1], 1)
 
@@ -188,7 +188,7 @@ class SnapshotTest(unittest.TestCase):
         self.assertTrue(sr.save_snapshot(conn, snap, final=True))
         snap['rows'][0]['rotation_score'] = 1.0
         self.assertFalse(sr.save_snapshot(conn, snap, final=True))
-        self.assertNotEqual(conn.execute('SELECT MIN(rotation_score) FROM sector_rotation_familiar_v1_daily').fetchone()[0], 1.0)
+        self.assertNotEqual(conn.execute('SELECT MIN(rotation_score) FROM sector_rotation_familiar_v2_daily').fetchone()[0], 1.0)
 
     def test_is_final_rule(self):
         self.assertTrue(sr.is_final('2026-10-01', datetime(2026, 10, 2, 9, 0, tzinfo=sr.KST)))
@@ -203,3 +203,31 @@ class SnapshotTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SelectedPeriodTests(unittest.TestCase):
+    def test_real_horizon_changes_leader_and_does_not_write_other_periods(self):
+        conn, sectors, days = make_db({'rebound': [0.0]*3, 'steady': [0.002]*3}, n_days=100)
+        for stock in sectors['rebound']:
+            for i, day in enumerate(days):
+                price = 10000 * (0.99 ** min(i, 92)) * (1.04 ** max(0, i-92))
+                conn.execute('UPDATE daily_prices SET close=? WHERE code=? AND date=?', (price, stock['code'], day))
+        conn.commit()
+        before = conn.total_changes
+        snapshots = {n: sr.compute_snapshot(conn, sectors, period=n) for n in (5,20,40)}
+        self.assertTrue(all(snapshots.values()))
+        self.assertEqual(snapshots[5]['rows'][0]['sector'], 'rebound')
+        self.assertEqual(snapshots[40]['rows'][0]['sector'], 'steady')
+        for n in (20,40):
+            payload=sr.build_payload(conn,sectors,period=n)
+            self.assertEqual(payload['period'],n)
+            self.assertEqual(payload['referencePeriod'],n*2)
+            items=sum((payload[k] for k in ['emerging','leading','weakening','lagging','neutral']),[])
+            self.assertTrue(all('periodRelative' in x and 'rs5' not in x for x in items))
+        self.assertEqual(conn.total_changes,before)
+        self.assertIsNone(conn.execute("SELECT name FROM sqlite_master WHERE name='sector_rotation_familiar_v2_daily'").fetchone())
+
+    def test_short_history_is_not_reused_as_forty_day_data(self):
+        conn,sectors,_=make_db({'a':[0.01]*3},n_days=40)
+        self.assertIsNone(sr.compute_snapshot(conn,sectors,period=40))
+        with self.assertRaises(ValueError):sr.build_payload(conn,sectors,period=10)

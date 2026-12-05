@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-VERSION = 'familiar-v1'
+VERSION = 'familiar-v2'
 _cache = None
 
 

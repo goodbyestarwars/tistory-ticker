@@ -60,14 +60,14 @@ class KricsTests(unittest.TestCase):
             conn.execute("INSERT INTO sector_rotation_daily VALUES ('old-theme-history')")
             sector_rotation.ensure_schema(conn)
             self.assertEqual(conn.execute('SELECT note FROM sector_rotation_daily').fetchone()[0], 'old-theme-history')
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM sector_rotation_familiar_v1_daily').fetchone()[0], 0)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM sector_rotation_familiar_v2_daily').fetchone()[0], 0)
 
     def test_flow_does_not_double_count_theme_memberships(self):
         quotes = [dict(code='005930', price=100, volume=10, changeRate=-3)]
         universe = [dict(code='005930', name='삼성전자', sectors=['반도체','코스피 3대장'])]
         rows = market_temp_data.build_industry_flow(quotes, universe)
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]['industry'], '반도체')
+        self.assertEqual(rows[0]['industry'], '반도체 제조')
         self.assertEqual(rows[0]['trade_amount'], 1000)
         self.assertEqual(rows[0]['avg_change_rate'], -3)
 
@@ -78,7 +78,7 @@ class KricsTests(unittest.TestCase):
             conn.execute(market_temp_data.INDUSTRY_RANK_TABLE_DDL)
             market_temp_data.record_industry_ranks(conn,'2026-12-05',[dict(industry='소재')])
             self.assertEqual(conn.execute('SELECT industry FROM market_temp_industry_rank').fetchone()[0], '반도체')
-            self.assertEqual(conn.execute('SELECT industry FROM market_temp_familiar_v1_industry_rank').fetchone()[0], '소재')
+            self.assertEqual(conn.execute('SELECT industry FROM market_temp_familiar_v2_industry_rank').fetchone()[0], '소재')
 
 
 if __name__ == '__main__':
