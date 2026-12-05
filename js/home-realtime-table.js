@@ -368,8 +368,8 @@
     var code = String(item.code || item.symbol || '').replace(/^US:/i, '').toUpperCase();
     var industry = item.industry || '';
     var name = String(item.name || item.symbol || '').trim();
-    var mapped = global.WICS_MAP && (global.WICS_MAP[code] || global.WICS_MAP[String(code).padStart(6, '0')]);
-    if ((!industry || industry === '미분류') && mapped) {
+    var mapped = global.KRICS_MAP && (global.KRICS_MAP[code] || global.KRICS_MAP[String(code).padStart(6, '0')]);
+    if (mapped && item.market !== 'us') {
       industry = mapped.industry || mapped.sector || '';
     }
     if (!industry || industry === '미분류') {
@@ -532,8 +532,8 @@
     var industry = industryFor(item);
     var marketCap = item.market_cap != null ? item.market_cap
       : item.marketCap != null ? item.marketCap : item.market_cap_eok;
-    if ((!industry || industry === '미분류') && global.WICS_MAP && global.WICS_MAP[code]) {
-      industry = global.WICS_MAP[code].industry || global.WICS_MAP[code].sector || '';
+    if ((!industry || industry === '미분류') && global.KRICS_MAP && global.KRICS_MAP[code]) {
+      industry = global.KRICS_MAP[code].industry || global.KRICS_MAP[code].sector || '';
     }
     var strength = item.execution_strength == null || item.execution_strength === '' ? null : number(item.execution_strength);
     if (strength != null && strength >= 999.99) strength = null;   // 999.99%는 상한 표시값(무의미)이라 감춘다
@@ -1098,9 +1098,13 @@
   // 도착하면 이미 그려진 행의 업종 라벨만 다시 채운다.
   function loadWicsMapWhenIdle() {
     function load() {
-      if (global.WICS_MAP) { if (state.data) renderRows(); return; }
+      if (global.KRICS_MAP) { if (state.data) renderRows(); return; }
+      if (global.NineAPI && global.NineAPI.industryMap) {
+        global.NineAPI.industryMap().then(function () { if (state.data) renderRows(); }).catch(function () {});
+        return;
+      }
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/data/wics-map.js?v=20260810';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/data/krics-map.js?v=20260810';
       script.onload = function () { if (state.data) renderRows(); };
       document.head.appendChild(script);
     }
@@ -1164,7 +1168,7 @@
     // FCP 2400ms). 행 렌더는 이 파일 없이도 되고 이미 늦게 와도 재렌더하도록 돼 있으니,
     // load 이후 유휴 시간으로 미뤄 첫 페인트와 경쟁하지 않게 한다.
     fetchBoard();
-    if (!global.WICS_MAP) {
+    if (!global.KRICS_MAP) {
       loadWicsMapWhenIdle();
     }
     document.addEventListener('visibilitychange', function () {

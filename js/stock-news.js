@@ -882,7 +882,7 @@
       if (found) sectors.push(sector);
     }
     if (!sectors.length) return '';
-    return '<div class="sn-sector-tags">' + sectors.map(function (s) {
+    return '<div class="sn-sector-tags" aria-label="참고 테마"><small>참고 테마</small>' + sectors.map(function (s) {
       return '<span class="sn-sector-tag">' + escapeHtml(s) + '</span>';
     }).join('') + '</div>';
   }

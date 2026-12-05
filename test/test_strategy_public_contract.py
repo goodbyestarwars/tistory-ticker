@@ -7,10 +7,13 @@ import subprocess
 import tempfile
 import threading
 import unittest
+import sys
 from datetime import datetime, timezone
 from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts/cloud-vm'))
+import industry_classification
 
 
 class Response:
@@ -30,7 +33,7 @@ def functions(folder):
     nodes = [n for n in parsed.body if isinstance(n, ast.FunctionDef) and n.name in names]
     for node in nodes:
         node.decorator_list = []
-    scope = dict(json=json, os=__import__('os'), datetime=datetime, timezone=timezone,
+    scope = dict(industry_classification=industry_classification, json=json, os=__import__('os'), datetime=datetime, timezone=timezone,
                  gzip_lib=gzip, Response=Response, Request=object, HTTPException=HttpError,
                  Header=lambda **kwargs: None, require_api_key=Mock(side_effect=HttpError(401, 'required')),
                  _check_rate_limit=Mock(), _daily_scan_response_cache={}, _daily_scan_response_lock=threading.Lock(),
@@ -52,10 +55,10 @@ class StrategyContractTest(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def test_projection_is_identical_to_the_existing_gas_function(self):
+    def test_projection_changes_only_display_classification_after_gas_projection(self):
         node = """const fs=require('fs'),vm=require('vm');const src=fs.readFileSync('gas/ticker-proxy.gs','utf8');const a=src.indexOf('function getStrategyScanResult()');const b=src.indexOf('\\n}',a)+2;const data=JSON.parse(fs.readFileSync(0,'utf8'));const ctx={getChunkedCache_:()=>null,kiwoomVmFetch_:()=>data,putChunkedCache_:()=>{},SCAN_RESULT_CACHE_TTL:1};vm.runInNewContext(src.slice(a,b),ctx);process.stdout.write(JSON.stringify(ctx.getStrategyScanResult()));"""
         result = subprocess.check_output(['node', '-e', node], input=json.dumps(self.snapshot).encode(), cwd=ROOT)
-        self.assertEqual(self.scope['_build_strategy_scan'](), json.loads(result))
+        self.assertEqual(self.scope['_build_strategy_scan'](), industry_classification.display_rows(json.loads(result)))
 
     def test_public_projection_is_cached_gzipped_and_limited(self):
         request = type('Request', (), {'headers': {'accept-encoding': 'gzip'}})()

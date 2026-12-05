@@ -56,7 +56,7 @@
   var REPRESENTATIVE_STOCK_LIMIT_ = 8;
   // WICS 세부 업종 원문 대신 투자자가 읽기 쉬운 테마 업종으로 집계한다.
   // 저장 키도 분리해 이전 세부 업종 순위가 새 테마 업종 순위에 섞이지 않게 한다.
-  var INDUSTRY_FLOW_STORAGE_KEY = 'market_temp_industry_flow_v2';
+  var INDUSTRY_FLOW_STORAGE_KEY = 'market_temp_industry_flow_krics_20261030';
   // WICS는 자동차·부품, 반도체·장비, 자본재처럼 투자자가 실제로 보는 테마를
   // 한 덩어리로 묶는다. 아래 규칙은 상위 거래대금 종목에만 적용하는 화면용 테마
   // 태깅이며, 공식 업종 분류를 덮어쓰는 회계·지수 분류가 아니다.
@@ -439,7 +439,7 @@
 
   function industryDisplayName_(name) {
     var raw = String(name || '').trim();
-    return INDUSTRY_DISPLAY_MAP_[raw] || raw || '기타 업종';
+    return raw.replace(/전자결재/g, '전자결제') || '업종 미확인';
   }
 
   function industryThemeName_(row) {
@@ -462,7 +462,7 @@
     var groups = {};
     var totalTradeAmount = 0;
     (rows || []).forEach(function (row) {
-      var displayName = industryThemeName_(row);
+      var displayName = String(row && row.industry || '').trim();
       var code = String(row && (row.code || row.stock_code || '') || '').trim();
       var name = String(row && (row.name || row.stock_name || '') || '').trim();
       var count = Number(row && (row.stock_count != null ? row.stock_count : row.stockCount));
@@ -647,9 +647,9 @@
     var title = shown.length ? '오늘 업종 TOP ' + shown.length : '오늘 업종 흐름';
     mount.innerHTML = '<div class="mt-section mt-card mt-industry-flow-card">'
       + '<div class="mt-industry-flow-head"><strong>주요 종목</strong><span>거래대금이 많이 몰린 순서 · TOP ' + shown.length + '</span></div>'
-      + '<div class="mt-money-flow-table"><div class="mt-industry-flow-columns mt-money-flow-columns" aria-hidden="true"><span>순위</span><span>테마 업종</span><span>거래대금</span><span>평균등락</span><span>흐름</span></div>'
+      + '<div class="mt-money-flow-table"><div class="mt-industry-flow-columns mt-money-flow-columns" aria-hidden="true"><span>순위</span><span>KRICS 산업그룹</span><span>거래대금</span><span>평균등락</span><span>흐름</span></div>'
       + '<div class="mt-money-flow-grid">' + (html || '<div class="mt-hint">업종 흐름 데이터가 없습니다.</div>') + '</div></div>'
-      + '<p class="mt-industry-flow-note">테마별 대표 종목 거래대금을 합산한 표입니다(약 240종목·37개 테마, 3분마다 갱신). 평균등락률은 보조지표입니다. ' + rankBasisText + ' 행을 누르면 대표 종목이 열립니다.</p>'
+      + '<p class="mt-industry-flow-note">기존 수집 표본(약 240종목)을 KRICS 산업그룹으로 묶었습니다(분류표 2026-10-30 기준). 전종목 업종지수·실제 순매수액이 아니며 거래대금은 현재가×거래량 추정입니다. ' + rankBasisText + ' 행을 누르면 표본 종목이 열립니다.</p>'
       + '</div>';
     mount.onclick = function (event) {
       var rowButton = event.target.closest && event.target.closest('.mt-industry-flow-row');
@@ -946,11 +946,11 @@
       return '<span class="mt-money-chip">' + label + '</span>';
     }).join('');
     mount.innerHTML = '<div class="mt-section mt-card mt-money-card">'
-      + '<div class="mt-money-head"><strong>오늘 거래대금 상위 섹터 TOP10</strong>'
+      + '<div class="mt-money-head"><strong>테마 거래대금 TOP10</strong>'
       + '<a href="/page/market-temp?view=map">시장 지도 보기 →</a></div>'
       + (chips ? '<div class="mt-money-chips">' + chips + '</div>'
         : '<div class="mt-hint">거래대금 상위 섹터를 불러오지 못했습니다.</div>')
-      + '<p class="mt-top-note">거래대금 순위에 따른 테마 흐름입니다. 시장 지도는 WICS 업종분류를 사용하므로 두 분류는 일치하지 않을 수 있습니다.</p>'
+      + '<p class="mt-top-note">거래대금 순위에 따른 테마 흐름입니다. 공식 업종은 KRICS(2026-10-30 기준), 테마는 별도 참고 분류이며 중복 소속될 수 있습니다.</p>'
       + '</div>';
   }
 
@@ -1427,18 +1427,23 @@
     var strip = document.querySelector('[data-hot-theme]');
     if (!strip) return;
     if (!row || !row.industry) { strip.hidden = true; return; }
-    var rate = Number(row.avg_change_rate);
-    var stocks = (row.stocks || []).slice().sort(function (a, b) { return (Number(b.change_rate) || -999) - (Number(a.change_rate) || -999); });
+    var rate = indicatorNumber_(row.avg_change_rate);
+    var stocks = (row.stocks || []).slice().sort(function (a, b) {
+      var ar = indicatorNumber_(a.change_rate), br = indicatorNumber_(b.change_rate);
+      return (br === null ? -999 : br) - (ar === null ? -999 : ar);
+    });
     var lead = stocks[0];
     var parts = [];
-    if (isFinite(rate)) parts.push('평균 ' + (rate > 0 ? '+' : '') + rate.toFixed(2) + '%');
+    if (rate !== null) parts.push('평균 ' + (rate > 0 ? '+' : '') + rate.toFixed(2) + '%');
     var amount = sectorFlowAmountText_(row);
     if (amount) parts.push('거래대금 ' + amount);
     var leadRate = lead ? Number(lead.change_rate) : NaN;
-    var headline = '거래대금이 가장 몰린 테마 · ' + parts.join(' · ')
+    var headline = '상승률 상위 20개 테마 안 거래대금 1위 · ' + parts.join(' · ')
       + (lead && isFinite(leadRate) ? ' · ' + lead.name + ' ' + (leadRate > 0 ? '+' : '') + leadRate.toFixed(1) + '% 선두' : '');
-    strip.innerHTML = '<span class="mt-hot-icon" aria-hidden="true">🔥</span>'
-      + '<span class="mt-hot-label">오늘의 <b class="mt-hot-hot">HOT</b> 테마 <b class="mt-hot-name">' + escapeHtml(industryDisplayName_(row.industry)) + '</b></span>'
+    var themeLabel = rate !== null && rate > 0 ? '최근 장 <b class="mt-hot-hot">HOT</b> 테마' : '최근 장 거래 집중 테마';
+    if (rate !== null && rate < 0) headline += ' · 평균 하락 중';
+    strip.innerHTML = '<span class="mt-hot-icon" aria-hidden="true">' + (rate !== null && rate > 0 ? '🔥' : '↔') + '</span>'
+      + '<span class="mt-hot-label">' + themeLabel + ' <b class="mt-hot-name">' + escapeHtml(String(row.industry).replace(/전자결재/g, '전자결제')) + '</b></span>'
       + '<i class="mt-hot-sep" aria-hidden="true"></i><span class="mt-hot-headline">' + escapeHtml(headline) + '</span>'
       + '<span class="mt-hot-go" aria-hidden="true">›</span>';
     strip.setAttribute('role', 'button');
@@ -3647,8 +3652,8 @@
   // SPDR 섹터 ETF 11개의 전일(미국 날짜) 등락을 막대로 보이고, 국내에서 영향 받을 수 있는 업종을 함께 적는다.
   // 값은 서버 /us-sector-rotation(Yahoo 일봉, 15분 캐시)의 return1d 그대로. 국내 업종 연결은 참고용 대응표이며 상관 검증 수치가 아니다.
   var US_SECTOR_URL_ = 'https://goodbyestar.cloud/us-sector-rotation';
-  var US_SECTOR_KR_ = { '기술': '반도체·IT', '커뮤니케이션': '인터넷·게임', '임의소비재': '자동차·유통', '금융': '은행·증권', '헬스케어': '제약·바이오',
-    '산업재': '조선·기계·방산', '에너지': '정유·에너지', '필수소비재': '음식료', '소재': '화학·철강', '유틸리티': '전력·가스', '부동산': '리츠·건설' };
+  var US_SECTOR_KR_ = { '기술': '반도체 및 디스플레이·IT 하드웨어', '커뮤니케이션': '미디어·콘텐츠', '임의소비재': '자동차 및 부품·자유소비재', '금융': '금융', '헬스케어': '제약 및 바이오·헬스케어제품 및 서비스',
+    '산업재': '자본재·기업서비스', '에너지': '에너지', '필수소비재': '필수소비재', '소재': '소재·기초화학', '유틸리티': '유틸리티', '부동산': '부동산' };
   function usSectorRows_(payload) {
     var p = payload && payload.data ? payload.data : payload;
     if (!p || !p.available) return null;
@@ -3678,7 +3683,7 @@
     }).join('');
     return '<section class="mt-us-sectors" aria-label="미국 섹터 등락"><div class="mt-us-sec-head"><h4>미국 섹터 <small>' + escapeHtml(d.date || '') + (d.final === false ? ' 장중' : ' 종가') + ' · SPDR 섹터 ETF</small></h4></div>'
       + '<p class="mt-us-sec-say">' + escapeHtml(say) + '</p><ul class="mt-us-sec-list">' + bars + '</ul>'
-      + '<p class="mt-us-sec-note">오른쪽 칸은 영향을 받을 수 있는 국내 업종(참고용 대응, 상관 검증 수치 아님)입니다.</p></section>';
+      + '<p class="mt-us-sec-note">미국은 GICS 11개 섹터, 국내는 KRICS 9개 섹터·24개 산업그룹입니다. 오른쪽은 KRICS 관련 업종을 적은 참고 대응이며 공식 일대일 분류·상관 검증 수치가 아닙니다.</p></section>';
   }
   function loadUsSectors_(container) {
     var mount = container.querySelector('[data-mt-us-sectors]');
@@ -4245,7 +4250,7 @@
   // 전종목은 한 번에 수천 건을 그리거나 구독하지 않는다. 책 한 쪽만(48종목) 조회해
   // 서버·브라우저 부담을 일정하게 제한하고, 이전/다음 장으로 넘긴다.
   var KRX_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krx_map.js';
-  var WICS_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/wics-map.js';
+  var WICS_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krics-map.js';
   var ALL_STOCKS_PAGE_SIZE = 48;
   var krxMapLoadPromise_ = null;
   var wicsMapLoadPromise_ = null;
@@ -4263,7 +4268,7 @@
   var ACTIVE_STOCK_MIN_VOLUME = 10000;
   var activeCaps_ = {};
   // WICS 편입 전 신규상장은 확인된 주사업으로만 대분류를 보강한다(WICS 공식 분류 아님).
-  var DOMESTIC_SECTOR_FALLBACKS = { '468670': { sector: '산업재', market: 'KOSDAQ' } };
+  var DOMESTIC_SECTOR_FALLBACKS = {}; // KRICS 미수록 종목은 추정하지 않는다.
   var allStockSnapshotCache_ = null;
   var allStockSnapshotPromise_ = null;
 
@@ -4293,14 +4298,15 @@
   // 전종목을 거래소만으로 나누면 한 카드에 수십 종목이 쌓여 사진처럼 읽기 어렵다.
   // WICS의 대분류(에너지·소재·금융 등)를 가져와 같은 큰 업종 카드 안에 배치한다.
   function ensureWicsMap_() {
-    if (global.WICS_MAP && typeof global.WICS_MAP === 'object') return Promise.resolve(global.WICS_MAP);
+    if (global.NineAPI && global.NineAPI.industryMap) return global.NineAPI.industryMap();
+    if (global.KRICS_MAP && typeof global.KRICS_MAP === 'object') return Promise.resolve(global.KRICS_MAP);
     if (wicsMapLoadPromise_) return wicsMapLoadPromise_;
     wicsMapLoadPromise_ = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
       script.src = WICS_MAP_JS_URL;
       script.async = true;
       script.onload = function () {
-        if (global.WICS_MAP && Object.keys(global.WICS_MAP).length) resolve(global.WICS_MAP);
+        if (global.KRICS_MAP && Object.keys(global.KRICS_MAP).length) resolve(global.KRICS_MAP);
         else {
           wicsMapLoadPromise_ = null;
           reject(new Error('업종 분류가 비어 있습니다.'));
@@ -4331,7 +4337,7 @@
     return Object.keys(krxMap || {}).map(function (name) {
       var code = String(krxMap[name] || '').toUpperCase();
       var classification = (wicsMap || {})[code] || {};
-      return { name: name, code: code, sector: String(classification.sector || '기타') };
+      return { name: name, code: code, sector: String(classification.sector || '업종 미확인') };
     }).filter(function (item) {
       if (!/^[0-9A-Z]{6}$/.test(item.code) || etfNames[item.name]) return false;
       if (/(?:^|\s)ETN(?:\s|$)/i.test(item.name) || seenCodes[item.code]) return false;
@@ -4363,7 +4369,7 @@
       var classification = (wicsMap || {})[row.code] || DOMESTIC_SECTOR_FALLBACKS[row.code] || {};
       // 2026-10-02 사용자 요청("대분류가 너무 크다, 쪼개"): IT·산업재 같은 10개 대분류 대신 WICS 중분류
       // (반도체와반도체장비·소프트웨어 등)로 카드를 나눈다. 중분류가 없는 보강 값(신규상장 등)은 대분류를 쓴다.
-      row.sector = String(classification.industry || classification.sector || industryThemeName_(row) || '');
+      row.sector = String(classification.industry || '업종 미확인');
       row.market = row.market || classification.market || '';
       return row;
     }).filter(function (row) { return row.sector && row.sector !== '기타' && row.sector !== '미분류'; });
