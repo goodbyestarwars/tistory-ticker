@@ -587,7 +587,7 @@
       return body.categories && typeof body.categories === 'object' && !Array.isArray(body.categories)
         && Object.prototype.hasOwnProperty.call(body, 'scannedAt');
     }, options).then(function (body) {
-      if (body.classification && body.classification.version === 'familiar-v1') return body;
+      if (body.classification && body.classification.version === 'familiar-v2') return body;
       // GAS fallback may still contain WICS grouping. Only regroup the display;
       // retain every candidate, numeric field and the calculation sector.
       return industryMap().catch(function () { return {}; }).then(function (mapping) {
@@ -604,24 +604,24 @@
           });
           category.sectors = grouped;
           (category.nearMisses || []).forEach(function (row) {
-            row.calculationSector = row.sector;
+            row.calculationSector = row.calculationSector || row.sector;
             row.sector = (mapping[row.code] || {}).industry || '업종 미확인';
           });
         });
-        body.classification = {basis:'9Pay 사업분야', version:'familiar-v1', asOf:'2026-12-05'};
+        body.classification = {basis:'9Pay 사업분야', version:'familiar-v2', asOf:'2026-12-05'};
         return body;
       });
     });
   }
   var industryPromise = null;
   function industryMap() {
-    if (global.KRICS_MAP && global.SITE_SECTOR_META && global.SITE_SECTOR_META.version === 'familiar-v1') return Promise.resolve(global.KRICS_MAP);
+    if (global.KRICS_MAP && global.SITE_SECTOR_META && global.SITE_SECTOR_META.version === 'familiar-v2') return Promise.resolve(global.KRICS_MAP);
     if (industryPromise) return industryPromise;
     industryPromise = new Promise(function (resolve, reject) {
       var tag = document.createElement('script');
-      tag.src = ((global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/site-sector-map.js';
+      tag.src = ((global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/site-sector-map.js?v=familiar-v2';
       tag.async = true;
-      tag.onload = function () { global.KRICS_MAP ? resolve(global.KRICS_MAP) : reject(new Error('KRICS 분류 없음')); };
+      tag.onload = function () { global.KRICS_MAP && global.SITE_SECTOR_META && global.SITE_SECTOR_META.version === 'familiar-v2' ? resolve(global.KRICS_MAP) : reject(new Error('공통 업종 분류 버전 불일치')); };
       tag.onerror = function () { reject(new Error('KRICS 분류 로드 실패')); };
       document.head.appendChild(tag);
     }).catch(function (error) { industryPromise = null; throw error; });

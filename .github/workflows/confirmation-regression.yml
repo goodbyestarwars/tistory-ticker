@@ -63,3 +63,6 @@ jobs:
           test/test_krics_classification.py test/test_market_temp_industry_flow.py
           test/test_market_temp_cache.py test/test_market_temp_close_overview.py
           test/test_market_temp_trend.py
+
+      - name: Shared industry cache version
+        run: node test/test_industry_map_version.js

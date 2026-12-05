@@ -4302,7 +4302,7 @@
   // 전종목은 한 번에 수천 건을 그리거나 구독하지 않는다. 책 한 쪽만(48종목) 조회해
   // 서버·브라우저 부담을 일정하게 제한하고, 이전/다음 장으로 넘긴다.
   var KRX_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krx_map.js';
-  var WICS_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/site-sector-map.js';
+  var WICS_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/site-sector-map.js?v=familiar-v2';
   var ALL_STOCKS_PAGE_SIZE = 48;
   var krxMapLoadPromise_ = null;
   var wicsMapLoadPromise_ = null;
