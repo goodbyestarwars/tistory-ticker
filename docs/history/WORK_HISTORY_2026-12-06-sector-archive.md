@@ -14,4 +14,3 @@
 
 
 이전 기록: [섹터 검증 작업 시 보관](history/WORK_HISTORY_2026-12-06-sector-archive.md)
-
