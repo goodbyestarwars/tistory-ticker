@@ -3478,20 +3478,26 @@ def us_etf_returns_endpoint(request: Request):
 
 
 @app.get('/sector-rotation')
-def sector_rotation_endpoint(request: Request, period: int = 5):
+def sector_rotation_endpoint(request: Request, period: int = 5, day: date | None = Query(default=None, alias='date')):
     """업종 로테이션(유입·주도·둔화·이탈). 일봉 확정값으로 서버에서 계산하고 5분 캐시한다. 공개 읽기 전용."""
     _check_rate_limit('sector_rotation', request, max_per_window=60)
     import sector_rotation
     if period not in (5, 20, 40):
         raise HTTPException(status_code=422, detail='5·20·40일 중 선택해 주세요.')
+    if day and day > market_temp_extras.close_basis(datetime.now(market_temp.KST)):
+        raise HTTPException(status_code=422, detail='마감된 기준일을 선택해 주세요.')
     now = time.time()
-    slot = _sector_rotation_cache.setdefault(period, {})
+    cache_key = (period, day.isoformat() if day else None)
+    if cache_key not in _sector_rotation_cache and len(_sector_rotation_cache) >= 48:
+        oldest = min(list(_sector_rotation_cache.items()), key=lambda item: item[1].get('at', 0))[0]
+        _sector_rotation_cache.pop(oldest, None)
+    slot = _sector_rotation_cache.setdefault(cache_key, {})
     cached = slot.get('payload')
     if cached and now - slot.get('at', 0) < 300:
         return envelope(cached)
-    conn = db_schema.get_conn(read_only=period != 5)
+    conn = db_schema.get_conn(read_only=day is not None or period != 5)
     try:
-        payload = sector_rotation.build_payload(conn, industry_classification.groups(), period=period)
+        payload = sector_rotation.build_payload(conn, industry_classification.groups(), period=period, as_of=day.isoformat() if day else None)
     finally:
         conn.close()
     slot.update(at=now, payload=payload)
@@ -4475,9 +4481,10 @@ def market_temp_endpoint(request: Request, day: date | None = Query(default=None
         conn = db_schema.get_conn()
         try:
             day_flow = market_day_flow.read(conn, day.isoformat())
+            sections = market_temp_extras.historical_sections(conn, day)
         finally:
             conn.close()
-        return JSONResponse(envelope({'asOf': day.isoformat(), 'closeOverview': overview, 'dayFlow': day_flow}),
+        return JSONResponse(envelope({'asOf': day.isoformat(), 'closeOverview': overview, 'dayFlow': day_flow, 'historySections': sections}),
                             headers={'Cache-Control': 'no-store'})
     cached = market_temp.get_cached()
     if cached.get('result') is None:

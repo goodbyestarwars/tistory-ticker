@@ -473,3 +473,39 @@ def trend_overview(conn, start, end, index_snapshots=None):
             'startOverview': archived.get(start.isoformat()),
             'source': {'index': 'KIS 저장 확정 종가', 'breadth': 'KIS 시장 폭 저장 스냅샷', 'investor': '저장 투자자별 일별 순매수·억원', 'score': '저장 구성값을 같은 시장 방향 산식으로 재계산'},
             'note': '저장된 확정 종가와 실제 관측만 표시합니다. 장중 현재가·휴장일·결측값을 채우지 않으며, 과거의 당시 전망과 기간 회고를 구분합니다.'}
+
+
+def historical_sections(conn, day):
+    """Exact-date saved values only. Never uses today's cache or fills gaps."""
+    basis = day.isoformat()
+    def query(sql, args=()):
+        try:
+            return conn.execute(sql, args).fetchall()
+        except sqlite3.OperationalError as error:
+            if 'no such table:' not in str(error):
+                raise
+            return []
+    def finite(value):
+        return isinstance(value, (int,float)) and not isinstance(value,bool) and math.isfinite(value)
+    def chart(symbol, label, unit):
+        rows=query('SELECT close FROM future_chart WHERE symbol=? AND date IN (?,?) ORDER BY CASE WHEN date=? THEN 0 ELSE 1 END LIMIT 1',(symbol,day.strftime('%Y%m%d'),basis,day.strftime('%Y%m%d')))
+        value=rows[0][0] if rows and finite(rows[0][0]) else None
+        return dict(label=label,value=value,unit=unit,date=basis,source='해당 시장 기준일 저장 일봉 종가')
+    glance=[chart('KOSPI','코스피','pt'),chart('KOSDAQ','코스닥','pt'),chart('USDKRW','원/달러','원')]
+    commodities=[chart('WTI','WTI 원유','달러/배럴'),chart('BRENT','브렌트유','달러/배럴'),chart('GOLD','금 선물','달러/온스')]
+    crypto=[chart('BTC','비트코인','원'),chart('ETH','이더리움','원'),chart('USDT','테더','원')]
+    sentiment=[chart('VIX','VIX',''),chart('KTB3Y','국고채 3년','%'),chart('US10Y','미국채 10년','%')]
+    for market,label in [('KOSPI','코스피'),('KOSDAQ','코스닥')]:
+        rows=query('SELECT frgn_amt,orgn_amt,ind_amt FROM investor_trend_daily WHERE market=? AND date=?',(market,day.strftime('%Y%m%d')))
+        for i,actor in enumerate(['외국인','기관','개인']):
+            value=rows[0][i] if rows and finite(rows[0][i]) else None
+            sentiment.append(dict(label=label+' '+actor+' 순매수',value=value,unit='억원',date=basis,source='저장 일별 수급'))
+    ranks=[];classification=None
+    # Keep the labels that were actually recorded; never rename old memberships.
+    for table,version in [('market_temp_familiar_v2_industry_rank','familiar-v2'),('market_temp_familiar_v1_industry_rank','familiar-v1'),('market_temp_business_industry_rank','사업분야 구분'),('market_temp_krics_industry_rank','KRICS'),('market_temp_industry_rank','기존 테마')]:
+        rows=query('SELECT rank,industry FROM '+table+' WHERE date=? ORDER BY rank LIMIT 10',(basis,))
+        if rows:
+            ranks=[dict(rank=r[0],industry=r[1]) for r in rows];classification=version;break
+    return dict(date=basis,glance=glance,commodities=commodities,crypto=crypto,sentiment=sentiment,
+                sectorRanks=ranks,sectorClassification=classification,
+                note='선택일 저장 자료만 표시합니다. 해외·가상자산 일봉은 해당 시장의 기준일 종가이며 국내 장중 같은 시각의 값이 아닙니다. 미저장 값과 거래량·거래대금 원금은 복원하지 않습니다.')

@@ -191,16 +191,16 @@ def rotation_score(row, pct_rank_change, pct_breadth, pct_volume):
 
 # ---------------------------------------------------------------- 데이터 로드
 
-def load_history(conn, days=HISTORY_DAYS):
+def load_history(conn, days=HISTORY_DAYS, as_of=None):
     """최근 거래일 `days`개의 (날짜 목록, {코드: {날짜: (종가, 거래량)}}). 날짜는 오름차순."""
     dates = [r[0] for r in conn.execute(
-        'SELECT DISTINCT date FROM daily_prices ORDER BY date DESC LIMIT ?', (int(days),)).fetchall()]
+        'SELECT DISTINCT date FROM daily_prices WHERE (? IS NULL OR date<=?) ORDER BY date DESC LIMIT ?', (as_of,as_of,int(days))).fetchall()]
     dates.sort()
     if not dates:
         return [], {}
     by_code = {}
     for code, date, close, volume in conn.execute(
-            'SELECT code, date, close, volume FROM daily_prices WHERE date >= ? AND close IS NOT NULL', (dates[0],)):
+            'SELECT code, date, close, volume FROM daily_prices WHERE date >= ? AND date <= ? AND close IS NOT NULL', (dates[0], dates[-1])):
         by_code.setdefault(code, {})[date] = (close, volume or 0)
     return dates, by_code
 
@@ -413,19 +413,21 @@ def is_final(snapshot_date, now=None):
     return snapshot_date < today or (snapshot_date == today and now.hour >= 16)
 
 
-def build_payload(conn, sector_map, now=None, period=5):
+def build_payload(conn, sector_map, now=None, period=5, as_of=None):
     """API 응답. 계산 → 저장 → 위상별 묶음. 데이터가 부족하면 available=False."""
     if period not in (5, 20, 40):
         raise ValueError('지원하지 않는 기간')
-    dates_history = load_history(conn, max(20, period * 2) + 8)
+    dates_history = load_history(conn, max(20, period * 2) + 8, as_of=as_of)
     dates = dates_history[0]
-    prev = previous_phases(conn, dates[-1]) if dates and period == 5 else {}
+    if as_of and (not dates or dates[-1] != as_of):
+        return {'available': False, 'period': period, 'requestedDate': as_of, 'reason': '선택일 일봉 기록 없음'}
+    prev = previous_phases(conn, dates[-1]) if dates and period == 5 and not as_of else {}
     snap = compute_snapshot(conn, sector_map, prev_phases=prev, dates_history=dates_history, period=period)
     if not snap:
-        return {'available': False, 'reason': '일봉 데이터 부족', 'updatedAt': None}
+        return {'available': False, 'reason': '일봉 데이터 부족', 'updatedAt': None, 'period': period, 'requestedDate': as_of}
     final = is_final(snap['date'], now)
     try:
-        if period == 5:
+        if period == 5 and not as_of:
             save_snapshot(conn, snap, final)
     except Exception:
         LOGGER.warning('업종 로테이션 스냅샷 저장 실패', exc_info=True)
@@ -450,7 +452,7 @@ def build_payload(conn, sector_map, now=None, period=5):
         else:
             groups[key].sort(key=lambda r: r['rank'])
     return {
-        'available': True, 'date': snap['date'], 'compareDate': snap['ago_date'], 'final': final, 'period': period, 'referencePeriod': max(20, period * 2), 'rankCompareDays': 5,
+        'available': True, 'requestedDate': as_of, 'historical': bool(as_of), 'date': snap['date'], 'compareDate': snap['ago_date'], 'final': final, 'period': period, 'referencePeriod': max(20, period * 2), 'rankCompareDays': 5,
         'benchmark': {'name': '전 종목 median(일평균 거래대금 5억 이상)', 'periodReturn': snap['benchmark']['return5d'], 'referenceReturn': snap['benchmark']['return20d'], **(snap['benchmark'] if period == 5 else {})},
         'updatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z'),
         'sectorCount': len(snap['rows']),

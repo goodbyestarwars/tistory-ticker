@@ -3,6 +3,7 @@
    장 마감 후에만 값이 바뀌므로 한 번 읽고 10분마다 다시 확인한다. */
 (function (global) {
   'use strict';
+  function createInstance() {
 
   var API = 'https://goodbyestar.cloud/sector-rotation';
   // 2026-10-04 사용자 요청("미국장에도 넣어줘"): 홈이 미국 시장일 때(host data-us="1")는 SPDR 섹터 ETF 11개를
@@ -19,7 +20,7 @@
   var PER_COLUMN = 3;
   var HELP = '사이트 공통 세부 섹터의 구성종목 기준입니다. 공개 표준 업종을 쉬운 이름으로 바꾸고 확인된 주력 사업을 반영한 표시 분류입니다. 공식 업종·당시 구성종목 복원과 다릅니다. 시장 대비 상대강도, 최근 5일 순위 변화, 업종 내부 확산도와 거래대금을 종합해 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 일봉 종가 확정 기준이며 장중에는 바뀌지 않습니다.';
   var PHASE_LABEL = { EMERGING: '유입', LEADING: '주도', WEAKENING: '둔화', LAGGING: '이탈', NEUTRAL: '중립' };
-  var data = null, period = 5;
+  var data = null, period = 5, timer = null, resizeObserver = null, mutationObserver = null;
   var host = null;
   var cache = {};
   var camera = { k: 1, x: .5, y: .5 }, cameraMarket = null, suppressPointUntil = 0;
@@ -181,7 +182,12 @@
   }
 
   function render() {
-    if (!host || !data || !data.available) { if (host) host.hidden = true; return; }
+    if (!host || !data) return;
+    if (!data.available) {
+      if (host.hasAttribute('data-hsr-date')) { host.hidden=false; host.removeAttribute('aria-busy'); host.innerHTML='<h3 class="hsr-title-row">업종 로테이션</h3>'+periodControls()+'<p class="hsr-note">'+esc(data.reason || '선택일 기록이 없습니다.')+'</p>'; }
+      else host.hidden=true;
+      return;
+    }
     var us = data.market === 'us';
     if (cameraMarket !== us) { cameraMarket = us; camera = { k: 1, x: .5, y: .5 }; }
     var help = us ? US_HELP : HELP + ' 선택 기간 ' + period + '일, 비교 상대수익 ' + (data.referencePeriod || 20) + '일, 순위 변화는 직전 5거래일 기준입니다.';
@@ -191,11 +197,12 @@
       + (document.body && document.body.id === 'tt-body-index' ? '' : '<button type="button" class="hsr-help" aria-label="업종 로테이션 설명" title="' + esc(help) + '" data-hsr-help>ⓘ</button>') + '</div>'
       + '<p class="hsr-desc">' + (us ? 'S&P500 섹터 ETF를 SPY 대비 상대강도와 최근 순위 변화로 분류합니다.' : '선택 기간의 시장 대비 수익률과 직전 5거래일 순위 변화로 업종 흐름을 분류합니다.') + '</p></div>'
       + '<span class="hsr-meta">' + (us ? 5 : period) + '일 기준 · ' + esc(dateLabel(data.date)) + (us ? ' 미국' : '') + ' 종가' + (data.final ? '' : ' (잠정)') + '</span></div>'
-      + (!us && host.hasAttribute('data-hsr-periods') ? '<div class="hsr-periods" aria-label="로테이션 기준 기간">' + [5,20,40].map(function(n){return '<button type="button" data-hsr-period="'+n+'" aria-pressed="'+(period===n)+'">'+n+'일</button>';}).join('') + '</div>' : '')
+      + periodControls()
       + '<div class="hsr-help-pop" data-hsr-pop hidden>' + esc(help) + '</div>'
       + (host.getAttribute('data-hsr-chart') === '1' ? '<div class="hsr-layout"><div class="hsr-visual" aria-label="업종 흐름 지도"></div>' : '')
       + '<div class="hsr-grid" aria-label="유입 주도 둔화 이탈 업종">' + COLUMNS.map(groupHtml).join('') + '</div>'
       + (host.getAttribute('data-hsr-chart') === '1' ? '</div>' : '')
+      + (host.hasAttribute('data-hsr-date') ? '<p class="hsr-note">선택일까지 저장된 일봉을 현재 공통 업종 구성으로 재계산했습니다. 당시 구성종목 복원과 실제 자금 유입액이 아닙니다.</p>' : '')
       + '<div class="hsr-detail" data-hsr-detail hidden></div>';
     renderChart();
     host.hidden = false;
@@ -246,7 +253,7 @@
       + '</div><div class="hsr-leaders" data-hsr-leaders></div>'
       + '<div class="hsr-note">시장 대비 상대수익 기준(업종 구성종목 수익률의 중앙값). 투자 권유가 아닙니다.</div>';
     box.hidden = false;
-    if (period !== 5) return; // Period details use this response; legacy leaders are explicitly 5-day only.
+    if (period !== 5 || host.hasAttribute('data-hsr-date')) return; // Period details use this response; legacy leaders are explicitly 5-day only.
     window.NineHttp.json(API + '/' + encodeURIComponent(sector)).then(function (env) {
       var d = env && env.data ? env.data : env;
       var el = box.querySelector('[data-hsr-leaders]');
@@ -257,14 +264,24 @@
     }).catch(function () { /* 상세는 보조 정보라 실패해도 화면을 막지 않는다 */ });
   }
 
+  function apiUrl() {
+    if (isUs()) return US_API;
+    var basis = host && host.getAttribute('data-hsr-date');
+    return API + (basis ? '?period=' + period + '&date=' + encodeURIComponent(basis) : period === 5 ? '' : '?period=' + period);
+  }
+  function periodControls() {
+    return !isUs() && host.hasAttribute('data-hsr-periods') ? '<div class="hsr-periods" aria-label="로테이션 기준 기간">' + [5,20,40].map(function(n){return '<button type="button" data-hsr-period="'+n+'" aria-pressed="'+(period===n)+'">'+n+'일</button>';}).join('') + '</div>' : '';
+  }
   function load() {
-    var url = isUs() ? US_API : API + (period === 5 ? '' : '?period=' + period);
+    var url = apiUrl();
     if (cache[url] && Date.now() - cache[url].t < 600000) { data = cache[url].data; render(); return; }
     window.NineHttp.json(url).then(function (env) {
       var next = env && env.data ? env.data : env;
       if (url.indexOf(US_API) !== 0 && next && Number(next.period || 5) !== Number(new URL(url).searchParams.get('period') || 5)) throw new Error('기간 응답 불일치');
+      var basis = host && host.getAttribute('data-hsr-date');
+      if (basis && (!next || next.requestedDate !== basis)) throw new Error('기준일 응답 불일치');
       cache[url] = { t: Date.now(), data: next };
-      if ((isUs() ? US_API : API + (period === 5 ? '' : '?period=' + period)) !== url) return; // 그 사이 시장 탭이 바뀐 경우
+      if (apiUrl() !== url) return; // 그 사이 시장 탭이 바뀐 경우
       data = next;
       render();
     }).catch(function () { if (host) { host.removeAttribute('aria-busy'); period = data && data.period || 5; host.hidden = false; var note=host.querySelector('.hsr-meta'); if(note) note.textContent='선택 기간 자료를 가져오지 못했습니다. 다시 선택해 주세요.'; } });
@@ -296,18 +313,22 @@
     });
     if (typeof ResizeObserver === 'function') {
       var lastWidth = 0;
-      new ResizeObserver(function () {
+      resizeObserver = new ResizeObserver(function () {
         var width = host.clientWidth;
         if (width !== lastWidth) { lastWidth = width; renderChart(); }
-      }).observe(host);
+      }); resizeObserver.observe(host);
     }
     load();
     // 홈의 한국/미국 탭이 바뀌면 skin-main.js가 data-us를 바꾼다 - 그때 맞는 시장 데이터로 다시 그린다.
     if (typeof MutationObserver === 'function') {
-      new MutationObserver(function () { load(); }).observe(host, { attributes: true, attributeFilter: ['data-us'] });
+      mutationObserver = new MutationObserver(function () { load(); }); mutationObserver.observe(host, { attributes: true, attributeFilter: ['data-us'] });
     }
-    setInterval(function () { if (!document.hidden) { cache = {}; load(); } }, 600000);
+    if (!host.hasAttribute('data-hsr-date')) timer = setInterval(function () { if (!document.hidden) { cache = {}; load(); } }, 600000);
   }
 
-  global.HomeSectorRotation = { mount: mount };
+  function destroy() { if(timer) clearInterval(timer); if(resizeObserver) resizeObserver.disconnect(); if(mutationObserver) mutationObserver.disconnect(); host=null; cache={}; }
+  return {mount:mount,destroy:destroy};
+  }
+  var live = createInstance();
+  global.HomeSectorRotation = { mount: live.mount, create: createInstance };
 })(window);

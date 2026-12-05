@@ -229,5 +229,23 @@ class SelectedPeriodTests(unittest.TestCase):
         self.assertIsNone(sr.compute_snapshot(conn,sectors,period=40))
         with self.assertRaises(ValueError):sr.build_payload(conn,sectors,period=10)
 
+class HistoricalRotationTests(unittest.TestCase):
+    def test_exact_date_excludes_future_prices_and_never_saves(self):
+        from unittest.mock import patch
+        conn,sectors,days=make_db({'a':[0.01]*3,'b':[0.002]*3},n_days=100)
+        basis=days[89];before=conn.total_changes
+        with patch.object(sr,'save_snapshot',side_effect=AssertionError('historical write')):
+            first=sr.build_payload(conn,sectors,period=5,as_of=basis)
+        conn.execute('UPDATE daily_prices SET close=close*100 WHERE date>?',(basis,));conn.commit()
+        second=sr.build_payload(conn,sectors,period=5,as_of=basis)
+        self.assertEqual(first['date'],basis)
+        self.assertEqual(first['leading'],second['leading'])
+        self.assertTrue(first['historical'])
+        self.assertEqual(first['requestedDate'],basis)
+        self.assertIsNone(conn.execute("SELECT name FROM sqlite_master WHERE name='sector_rotation_familiar_v2_daily'").fetchone())
+        missing=sr.build_payload(conn,sectors,as_of='2020-01-01')
+        self.assertFalse(missing['available'])
+        self.assertEqual(missing['requestedDate'],'2020-01-01')
+
 if __name__ == '__main__':
     unittest.main()
