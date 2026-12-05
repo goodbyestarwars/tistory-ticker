@@ -457,6 +457,8 @@ html.dark #kospi-futures .kf-option-bar-wrap { background: var(--dk-inner); }
 #kospi-futures .kf-chart-grid .kf-section-head { margin-bottom: 12px; }
 #kospi-futures .kf-chart-grid .kf-section-title { font-family: var(--font-ui); font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--text-main); }
 /* 옵션 콜·풋 카드: 상자 대신 평평한 두 칸(가운데 세로선) */
+#kospi-futures .kf-option-intro { display: grid; gap: 6px; margin-bottom: 16px; }
+#kospi-futures .kf-option-intro > :is(.mi-sub-title, .mi-sub-cap) { margin: 0; }
 #kospi-futures .kf-opt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
 #kospi-futures .kf-opt-card { padding: 4px 24px 6px 0; border: 0; border-radius: 0; background: transparent; }
 #kospi-futures .kf-opt-card + .kf-opt-card { padding: 4px 0 6px 24px; border-left: 1px solid #d8d8d8; }
