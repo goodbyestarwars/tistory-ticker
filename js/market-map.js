@@ -106,6 +106,7 @@
     },[]).slice(0,PAGE_SIZE);
   }
   function businessTags(row,profiles,defaults) {
+    if (row.businessTags && row.businessTags.length) return row.businessTags.slice();
     var tags=[],description=profiles&&profiles.companies&&profiles.companies[row.code];
     var text=description&&description.summary||'';
     Object.keys(defaults||{}).forEach(function(key){
@@ -167,7 +168,7 @@
       if(!source[code])source[code]={name:name,sector:'업종 미등록',industry:'업종 미등록'};
     });
     return Object.keys(source).filter(function(code){return /^[0-9A-Z]{6}$/.test(code)&&source[code]&&source[code].name&&source[code].sector&&!excluded.has(source[code].name)&&!/(?:ETN|스팩|SPAC)/i.test(source[code].name);})
-      .map(function(code){var row={code:code,name:source[code].name,sector:source[code].sector,industry:source[code].industry||'세부 업종 미분류'};
+      .map(function(code){var row={code:code,name:source[code].name,sector:source[code].sector,industry:source[code].industry||'세부 업종 미분류',businessTags:source[code].businessTags};
         row.tags=businessTags(row,profiles,defaults);return row;});
   }
   function getRS(quote,rsPayload) {
@@ -428,7 +429,7 @@
       +'<p>'+esc(summary)+'</p><small>'+esc(source)+'</small></section>'
       +'<div class="mtm-big-price">'+money(stock.price)+'<small> 원</small></div>';
     [
-      ['공식 업종',esc(stock.sector+' / '+stock.industry)],
+      ['세부 섹터',esc(stock.industry)],
       ['사업분야(참고)',esc((stock.tags||[]).join(' · '))],
       ['시가총액',capText(stock.cap)],['거래대금',stock.amount===null?'미제공':capText(stock.amount)],
       ['거래량',stock.volume===null?'미제공':money(stock.volume)+'주'],
@@ -567,7 +568,7 @@
     root.querySelector('[data-mtm-category]').innerHTML=categoryOptions(state);
     root.querySelector('[data-mtm-category-note]').textContent=state.mode==='business'
       ? '사업분야는 기존 섹터 목록과 기업개요의 명시적 핵심어에 따른 참고 분류입니다. 여러 분야에 속할 수 있으며, 미분류는 공식 업종으로 남깁니다. '+(graphView?'관계도 전체 개요는 분류된 모든 종목을 표시하고 시세는 순차 조회합니다.':'전체 개요는 표본이며 분야 선택·검색은 전체 분류 종목을 대상으로 조회합니다.')
-      : 'KRX KRICS 9개 섹터·24개 산업그룹입니다(분류표 2026-10-30 기준). 전체 개요는 업종별 표본이며 업종을 선택하거나 종목을 검색하면 해당 종목을 조회합니다.';
+      : '기업의 구체적인 사업분야로 구분한 사이트 공통 세부 섹터입니다. 복수 사업은 참고 분류에 함께 표시하며 세분류 대기는 사업 근거 보완이 필요한 종목입니다. 전체 개요는 업종별 표본이며 업종을 선택하거나 종목을 검색하면 해당 종목을 조회합니다.';
     var companies=view.level==='종목',page=companies?(state.page||0):(state.groupPage||0);
     var pages=Math.max(1,Math.ceil(companies?view.rows.length/PAGE_SIZE:view.groupCount/GROUP_PAGE_SIZE)),pager=root.querySelector('[data-mtm-page-nav]');
     pager.hidden=pages===1;
@@ -622,8 +623,8 @@
       keys.forEach(function(key){groups[key]=(groups[key]||0)+1;});
     });
     var chosen=state.mode==='business'?state.category:(state.industry?JSON.stringify([state.sector,state.industry]):'');
-    return '<option value="">'+(state.mode==='business'?'사업분야 전체':'공식 업종 전체')+'</option>'+Object.keys(groups).sort(function(a,b){return a.localeCompare(b,'ko-KR');}).map(function(key){
-      var label=state.mode==='business'?key:JSON.parse(key).join(' / ');
+    return '<option value="">'+(state.mode==='business'?'사업분야 전체':'세부 섹터 전체')+'</option>'+Object.keys(groups).sort(function(a,b){return a.localeCompare(b,'ko-KR');}).map(function(key){
+      var label=state.mode==='business'?key:Array.from(new Set(JSON.parse(key))).join(' / ');
       return '<option value="'+esc(key)+'"'+(key===chosen?' selected':'')+'>'+esc(label)+' · '+groups[key]+'종목</option>';
     }).join('');
   }
@@ -707,7 +708,7 @@
       +'<button type="button" data-mtm-market="KOSDAQ" aria-pressed="false">KOSDAQ</button></div>'
       +'<label class="mtm-search-label"><span>업종·종목 검색</span><input type="search" data-mtm-search placeholder="종목명 / 코드 / 업종" autocomplete="off"></label>'
       +'<button type="button" class="mtm-refresh" data-mtm-refresh>자료 다시 조회</button></div>'
-      +'<div class="mtm-category-bar"><label>분류<select data-mtm-mode aria-label="분류 방식"><option value="wics">KRX KRICS 업종</option><option value="business">참고 사업분야·테마</option></select></label>'
+      +'<div class="mtm-category-bar"><label>분류<select data-mtm-mode aria-label="분류 방식"><option value="wics">사이트 공통 세부 섹터</option><option value="business">참고 사업분야·테마</option></select></label>'
       +'<label>분야<select data-mtm-category aria-label="사업분야 또는 공식 업종"></select></label></div><p class="mtm-category-note" data-mtm-category-note></p>'
       +'<div class="mtm-info"><span data-mtm-scope>표본 데이터 확인 중</span><span data-mtm-status>권한 확인 중</span></div>'
       +'<div class="mtm-path"><div data-mtm-breadcrumb></div></div>'
@@ -739,7 +740,7 @@
       +'<p class="mtm-side-intro">회사명 아래에 실제 사업 소개를 표시합니다. 검색하지 않고 목록에서 바로 확인하세요.</p>'
       +'<div class="mtm-node-list" data-mtm-node-list></div></div>'
       +'</aside></div><dialog class="mtm-company-dialog" aria-label="회사 정보" data-mtm-dialog><button type="button" class="mtm-dialog-close" data-mtm-close aria-label="회사 정보 닫기">×</button><div data-mtm-detail></div></dialog>'
-      +'<footer class="mtm-footer">사업분야는 기존 섹터 목록과 기업개요의 명시적 사업 핵심어 기반 참고 분류로 중복 소속될 수 있습니다. 기본 업종은 KRX KRICS(2026-10-30 기준)이며 미수록 종목은 업종 미확인입니다. 미국 GICS 11개 섹터와 일대일로 같지 않습니다.'
+      +'<footer class="mtm-footer">사업분야는 기존 섹터 목록과 기업개요의 명시적 사업 핵심어 기반 참고 분류로 중복 소속될 수 있습니다. 기본 섹터는 기업개요와 명시 지정에 기반한 참고 사업분야입니다. 공식 KRICS 분류는 별도 원자료로 보존합니다. 미국 GICS 11개 섹터와 일대일로 같지 않습니다.'
       +' 지도 위치는 저장된 과거 자료를 기준으로 하며 오늘 주가 등락과 갱신 시각이 다를 수 있습니다.'
       +' 제공되지 않은 가격·거래대금은 추정하지 않습니다. 주문·자동매매와 연결되지 않습니다.</footer></main>';
     container.addEventListener('click',function(event){

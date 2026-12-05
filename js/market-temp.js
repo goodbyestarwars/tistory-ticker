@@ -56,7 +56,7 @@
   var REPRESENTATIVE_STOCK_LIMIT_ = 8;
   // WICS 세부 업종 원문 대신 투자자가 읽기 쉬운 테마 업종으로 집계한다.
   // 저장 키도 분리해 이전 세부 업종 순위가 새 테마 업종 순위에 섞이지 않게 한다.
-  var INDUSTRY_FLOW_STORAGE_KEY = 'market_temp_industry_flow_krics_20261030';
+  var INDUSTRY_FLOW_STORAGE_KEY = 'market_temp_industry_flow_business_20261205';
   // WICS는 자동차·부품, 반도체·장비, 자본재처럼 투자자가 실제로 보는 테마를
   // 한 덩어리로 묶는다. 아래 규칙은 상위 거래대금 종목에만 적용하는 화면용 테마
   // 태깅이며, 공식 업종 분류를 덮어쓰는 회계·지수 분류가 아니다.
@@ -647,9 +647,9 @@
     var title = shown.length ? '오늘 업종 TOP ' + shown.length : '오늘 업종 흐름';
     mount.innerHTML = '<div class="mt-section mt-card mt-industry-flow-card">'
       + '<div class="mt-industry-flow-head"><strong>주요 종목</strong><span>거래대금이 많이 몰린 순서 · TOP ' + shown.length + '</span></div>'
-      + '<div class="mt-money-flow-table"><div class="mt-industry-flow-columns mt-money-flow-columns" aria-hidden="true"><span>순위</span><span>KRICS 산업그룹</span><span>거래대금</span><span>평균등락</span><span>흐름</span></div>'
+      + '<div class="mt-money-flow-table"><div class="mt-industry-flow-columns mt-money-flow-columns" aria-hidden="true"><span>순위</span><span>세부 섹터</span><span>거래대금</span><span>평균등락</span><span>흐름</span></div>'
       + '<div class="mt-money-flow-grid">' + (html || '<div class="mt-hint">업종 흐름 데이터가 없습니다.</div>') + '</div></div>'
-      + '<p class="mt-industry-flow-note">기존 수집 표본(약 240종목)을 KRICS 산업그룹으로 묶었습니다(분류표 2026-10-30 기준). 전종목 업종지수·실제 순매수액이 아니며 거래대금은 현재가×거래량 추정입니다. ' + rankBasisText + ' 행을 누르면 표본 종목이 열립니다.</p>'
+      + '<p class="mt-industry-flow-note">기존 수집 표본(약 240종목)을 사이트 공통 세부 섹터로 묶었습니다(기업개요 기반 참고 분류). 전종목 업종지수·실제 순매수액이 아니며 거래대금은 현재가×거래량 추정입니다. ' + rankBasisText + ' 행을 누르면 표본 종목이 열립니다.</p>'
       + '</div>';
     mount.onclick = function (event) {
       var rowButton = event.target.closest && event.target.closest('.mt-industry-flow-row');
@@ -950,7 +950,7 @@
       + '<a href="/page/market-temp?view=map">시장 지도 보기 →</a></div>'
       + (chips ? '<div class="mt-money-chips">' + chips + '</div>'
         : '<div class="mt-hint">거래대금 상위 섹터를 불러오지 못했습니다.</div>')
-      + '<p class="mt-top-note">거래대금 순위에 따른 테마 흐름입니다. 공식 업종은 KRICS(2026-10-30 기준), 테마는 별도 참고 분류이며 중복 소속될 수 있습니다.</p>'
+      + '<p class="mt-top-note">거래대금 순위에 따른 테마 흐름입니다. 공식 업종은 사이트 공통 세부 섹터(기업개요 기반), 테마는 별도 참고 분류이며 중복 소속될 수 있습니다.</p>'
       + '</div>';
   }
 
@@ -1772,6 +1772,7 @@
       if (!page.indicators) {
         container.innerHTML = buildCard(data);
         container.querySelector('[data-mt-close-overview]').__mtData = data.closeOverview;
+        container.querySelector('[data-mt-close-overview]').insertAdjacentHTML('beforebegin', renderDayFlow_(data.dayFlow));
         wireCloseHistory_(container, function () { return page.data && page.data.closeOverview; });
         wireAnimations(container, data);
         page.indicators = loadMarketIndicators_(container, data);
@@ -1788,6 +1789,7 @@
         replaceMarketNode_(container.querySelector('.mt-breadth-visual'), buildBreadthVisual_(frontPageStory_(data)));
         page.indicators.setSnapshot(data);
       }
+      replaceMarketNode_(container.querySelector('.mt-day-flow'), renderDayFlow_(data.dayFlow));
       paintStatus();
     }
     function loadIntradayFlow_(now) {
@@ -2621,9 +2623,42 @@
       + '<div class="mt-visual-title mt-overview-title"><h3>시장 한눈에</h3></div>'
       + '<div data-market-indicators>' + renderIndicatorRows_(buildIndicatorModels_({}, []), 'kospi-volume') + '</div>'
       + '<details class="mt-front-details"><summary>데이터 출처·기준 안내</summary>'
-      + '<p class="mt-front-method">거래량은 직전 20개 일별 기록 평균을 100%로 비교합니다. 50% 미만 극도로 낮음, 80% 미만 낮음, 120% 미만 평소 수준, 180% 미만 높음, 그 이상 극도로 높음입니다. 장중에는 마감 전 누적치임을 표시합니다. 수급 비중은 같은 기준일의 외국인·기관·개인 순매매 금액 절댓값 합계입니다. 환율 저울은 직전 일별 기록과 비교한 원/달러 환율의 방향을 보여주며, 실제 변동 금액과 비교 날짜를 함께 표시합니다. 신용융자·예탁금과 수급은 국내 시장지표, 미국채 10년물·원/달러는 글로벌 시장지표를 사용하며 항목별 기준일은 다를 수 있습니다.</p></details>'
+      + '<p class="mt-front-method">이 영역은 WebSocket이 아닌 API 주기 조회이며 자료별 기준시각이 다릅니다. 가상자산 현물 시세만 업비트 WebSocket을 공유합니다. 거래량은 직전 20개 일별 기록 평균을 100%로 비교합니다. 50% 미만 극도로 낮음, 80% 미만 낮음, 120% 미만 평소 수준, 180% 미만 높음, 그 이상 극도로 높음입니다. 장중에는 마감 전 누적치임을 표시합니다. 수급 비중은 같은 기준일의 외국인·기관·개인 순매매 금액 절댓값 합계입니다. 환율 저울은 직전 일별 기록과 비교한 원/달러 환율의 방향을 보여주며, 실제 변동 금액과 비교 날짜를 함께 표시합니다. 신용융자·예탁금과 수급은 국내 시장지표, 미국채 10년물·원/달러는 글로벌 시장지표를 사용하며 항목별 기준일은 다를 수 있습니다.</p></details>'
       // 2026-10-24 사용자 지시: '최근 시장 흐름'(그래프 블록)은 삭제했다. buildIndicatorHistoryShell_·renderIndicatorHistory_는 다시 붙일 때를 위해 남겨 두었고, 아래 render()는 블록이 없으면 건너뛴다.
       + '</article>';
+  }
+
+  function renderDayFlow_(payload) {
+    var rows = payload && payload.rows || [], previous = null;
+    var number = function (v) { return v == null ? '미확인' : (v > 0 ? '+' : '') + Math.round(v).toLocaleString('ko-KR') + '억'; };
+    var html = rows.map(function (row) {
+      var notes = [], b = row.breadth && row.breadth.total, before = previous;
+      if (b && b.total > 0) {
+        var up = b.up / b.total * 100, old = before && before.breadth && before.breadth.total;
+        notes.push('상승 ' + up.toFixed(0) + '% · 하락 ' + (b.down / b.total * 100).toFixed(0) + '%'
+          + (old && old.total > 0 ? ' (직전 기록 대비 상승 비중 ' + ((up - old.up / old.total * 100) > 0 ? '+' : '') + (up - old.up / old.total * 100).toFixed(1) + '%p)' : ''));
+      }
+      ['KOSPI', 'KOSDAQ'].forEach(function (market) {
+        var flow = row.investors && row.investors[market], prior = before && before.investors && before.investors[market];
+        if (!flow) return;
+        ['foreign', 'institution'].forEach(function (key) {
+          var v = flow[key]; if (typeof v !== 'number' || !isFinite(v)) return;
+          var old = prior && prior[key], name = key === 'foreign' ? '외국인' : '기관';
+          var change = typeof old === 'number' && isFinite(old) ? v - old : null;
+          var turn = change !== null && v * old < 0 ? (v < 0 ? ' · 순매도 전환' : ' · 순매수 전환') : '';
+          notes.push((market === 'KOSPI' ? '코스피 ' : '코스닥 ') + name + ' 누적 ' + number(v) + turn
+            + (change !== null ? ' · 직전 기록 대비 ' + number(change) : ''));
+        });
+      });
+      previous = row;
+      return '<li><time>' + escapeHtml(row.time) + '</time><div><strong>' + (notes.length ? escapeHtml(notes[0]) : '이 구간 자료 미확인') + '</strong>'
+        + notes.slice(1).map(function (text) { return '<p>' + escapeHtml(text) + '</p>'; }).join('')
+        + '<small>관측 ' + escapeHtml(String(row.observedAt || '').slice(11, 16)) + ' · 15분 구간의 첫 관측</small></div></li>';
+    }).join('');
+    return '<section class="mt-card mt-day-flow"><header><div><h3>오늘 장중 흐름</h3><p>15분마다 시장 폭·외국인·기관 수급의 변화를 기록합니다.</p></div><small>'
+      + escapeHtml(payload && payload.date || '') + '</small></header>'
+      + (html ? '<ol>' + html + '</ol>' : '<p class="mt-day-flow-empty">' + (payload && payload.error ? '장중 기록을 저장하지 못했습니다. 다음 갱신 때 다시 확인합니다.' : '아직 저장된 장중 기록이 없습니다. 거래일 관측부터 15분 단위로 쌓이며 지나간 시점은 추정하지 않습니다.') + '</p>')
+      + '<footer>실제 관측 시각은 구간 시작과 다를 수 있습니다. 수급 원자료가 15분 이상 오래되면 미확인으로 처리합니다. 매수·매도 신호가 아닙니다.</footer></section>';
   }
 
   function indicatorNumber_(value) {
@@ -3652,8 +3687,8 @@
   // SPDR 섹터 ETF 11개의 전일(미국 날짜) 등락을 막대로 보이고, 국내에서 영향 받을 수 있는 업종을 함께 적는다.
   // 값은 서버 /us-sector-rotation(Yahoo 일봉, 15분 캐시)의 return1d 그대로. 국내 업종 연결은 참고용 대응표이며 상관 검증 수치가 아니다.
   var US_SECTOR_URL_ = 'https://goodbyestar.cloud/us-sector-rotation';
-  var US_SECTOR_KR_ = { '기술': '반도체 및 디스플레이·IT 하드웨어', '커뮤니케이션': '미디어·콘텐츠', '임의소비재': '자동차 및 부품·자유소비재', '금융': '금융', '헬스케어': '제약 및 바이오·헬스케어제품 및 서비스',
-    '산업재': '자본재·기업서비스', '에너지': '에너지', '필수소비재': '필수소비재', '소재': '소재·기초화학', '유틸리티': '유틸리티', '부동산': '부동산' };
+  var US_SECTOR_KR_ = { '기술': '반도체·소프트웨어', '커뮤니케이션': '통신·게임·콘텐츠', '임의소비재': '자동차·유통', '금융': '은행·증권·보험', '헬스케어': '제약·바이오·의료기기',
+    '산업재': '조선·방산·산업기계', '에너지': '정유·가스', '필수소비재': '식품·음료', '소재': '화학·철강·비철금속', '유틸리티': '전력·에너지', '부동산': '부동산·리츠' };
   function usSectorRows_(payload) {
     var p = payload && payload.data ? payload.data : payload;
     if (!p || !p.available) return null;
@@ -3683,7 +3718,7 @@
     }).join('');
     return '<section class="mt-us-sectors" aria-label="미국 섹터 등락"><div class="mt-us-sec-head"><h4>미국 섹터 <small>' + escapeHtml(d.date || '') + (d.final === false ? ' 장중' : ' 종가') + ' · SPDR 섹터 ETF</small></h4></div>'
       + '<p class="mt-us-sec-say">' + escapeHtml(say) + '</p><ul class="mt-us-sec-list">' + bars + '</ul>'
-      + '<p class="mt-us-sec-note">미국은 GICS 11개 섹터, 국내는 KRICS 9개 섹터·24개 산업그룹입니다. 오른쪽은 KRICS 관련 업종을 적은 참고 대응이며 공식 일대일 분류·상관 검증 수치가 아닙니다.</p></section>';
+      + '<p class="mt-us-sec-note">미국은 GICS 11개 섹터입니다. 오른쪽은 국내의 구체적인 사업분야를 적은 참고 연결이며 미국과 한국의 공식 일대일 분류·상관관계가 아닙니다.</p></section>';
   }
   function loadUsSectors_(container) {
     var mount = container.querySelector('[data-mt-us-sectors]');
@@ -4169,7 +4204,7 @@
     var facts = checkpointFacts_(data, models, macro, domestic), dateText = checkpointDate_(data);
     if (ctx && ctx.time) dateText = ctx.time + ' 기준' + (dateText && /직전 거래일/.test(dateText) ? ' · 직전 거래일 자료' : '');
     return '<div class="mt-strategy-panel mt-ant-guide mt-checkpoint-facts" id="mt-ant-guide">'
-      + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">오늘 투자 체크포인트</div>'
+      + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">오늘 투자 체크포인트</div><small class="mt-cp-refresh-note">시장 자료에 따라 5분마다 재평가 · 실시간 체결 신호 아님</small>'
       + (dateText ? '<span class="mt-cp-date">' + escapeHtml(dateText) + '</span>' : '') + '</div>'
       + '<p class="mt-cp-sub">오늘 시장 흐름을 요약하고 현재 온도에 맞는 참고용 대응 방향을 함께 보여줍니다.</p>'
       + checkpointContextHtml_(ctx)
@@ -4197,7 +4232,7 @@
   // 2026-10-05 요청("대시보드에 있는 업종 로테이션을 시장 > 증시온도로 옮겨줘"): 홈에서 옮겨 왔다. 돈이 몰린 섹터 바로 아래에 둔다.
   // 같은 날 미국 탭은 뺐다("미국 업종 로테이션은 의미가 없어 삭제하자. 시총 1~10위가 다 해먹는 시장"). 국내만 남는다.
   function buildRotationSlot_() {
-    return '<div class="mt-rot-wrap"><section class="home-sector-rotation" data-home-sector-rotation data-hsr-chart="1" hidden aria-label="업종 로테이션"></section></div>';
+    return '<div class="mt-rot-wrap" aria-label="업종 상대강도 분석"><section class="home-sector-rotation" data-home-sector-rotation data-hsr-chart="1" hidden aria-label="업종 로테이션"></section></div>';
   }
 
   function mountRotation_(container) {
@@ -4207,7 +4242,7 @@
     function mount() { if (global.HomeSectorRotation) global.HomeSectorRotation.mount(host); }
     if (global.HomeSectorRotation) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261205-map';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261205-business-flow';
     script.onload = mount;
     document.head.appendChild(script);
   }
@@ -4250,7 +4285,7 @@
   // 전종목은 한 번에 수천 건을 그리거나 구독하지 않는다. 책 한 쪽만(48종목) 조회해
   // 서버·브라우저 부담을 일정하게 제한하고, 이전/다음 장으로 넘긴다.
   var KRX_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krx_map.js';
-  var WICS_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krics-map.js';
+  var WICS_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/site-sector-map.js';
   var ALL_STOCKS_PAGE_SIZE = 48;
   var krxMapLoadPromise_ = null;
   var wicsMapLoadPromise_ = null;
@@ -5894,7 +5929,7 @@
         + '<p>합계 +3 이상 공격, −2 이하 쉬기, 그 사이 보통입니다. 지수 급락(①이 −2)과 하락 종목 우세(②가 −1 이하)가 겹치면 합계와 무관하게 쉬기입니다. 값이 없는 요소는 0점·미집계이고, 확인된 요소가 3개 미만이면 판정을 보류합니다. 지수·체감 괴리는 점수에 넣지 않고 체감 보정으로만 붙이며, 검색기 포착 수는 쓰지 않습니다.</p></details>'
         + '<p class="mt-close-note">규칙 기반 참고 표시입니다. 백테스트로 검증된 매매 신호가 아니며 자동매매 주문과 무관합니다.</p></section>';
     }
-    return entryCard + card('gap', 'scale', '지수와 체감 증시의 괴리', marketDate, gapVerdict,
+    return card('gap', 'scale', '지수와 체감 증시의 괴리', marketDate, gapVerdict,
         '<div class="mt-close-grid mt-close-grid--gap">' + gapTiles.join('') + '</div>',
         '<p>지수는 시가총액 큰 종목의 영향을 크게 받고, 보통 종목(종목 중앙값)은 가운데 순위 종목의 하루 등락입니다. 격차가 +이면 지수가 체감보다 좋게, −이면 체감이 지수보다 좋게 나온 날입니다.</p>'
         + '<p class="mt-close-note">두 거래일 종가가 있는 종목 기준 · ETF·스팩·우선주 등 제외</p>')
@@ -5968,7 +6003,7 @@
         var overview = data.closeOverview;
         status.textContent = overview.market || overview.scanners
           ? date + ' 기준 · 새벽 브리핑과 마감 집계' : date + '에 집계된 마감 자료가 없습니다.';
-        cards.innerHTML = buildCloseOverview_(overview, true);
+        cards.innerHTML = renderDayFlow_(data.dayFlow) + buildCloseOverview_(overview, true);
       }).catch(function () {
         if (id === requestId && dialog.open) status.textContent = date + ' 마감 자료를 가져오지 못했습니다. 다시 조회해 주세요.';
       });

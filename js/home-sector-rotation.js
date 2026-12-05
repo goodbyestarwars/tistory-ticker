@@ -9,7 +9,7 @@
   // SPY 대비로 분류한 /us-sector-rotation을 읽는다. 응답 모양은 국내판과 같다.
   var US_API = 'https://goodbyestar.cloud/us-sector-rotation';
   var US_HELP = 'S&P500 섹터 ETF 11개(XLK·XLF 등)를 SPY 대비 상대강도, 최근 5일 순위 변화, 거래대금 강도, ETF가 자기 20일 평균 위에 있는지로 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 미국 일봉 종가 기준입니다.';
-  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261205-map';
+  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261205-business-flow';
   var COLUMNS = [
     { key: 'emerging', label: '유입', desc: '새롭게 강해지는 업종', cls: 'is-emerging' },
     { key: 'leading', label: '주도', desc: '시장을 이끄는 업종', cls: 'is-leading' },
@@ -17,7 +17,7 @@
     { key: 'lagging', label: '이탈', desc: '관심에서 멀어지는 업종', cls: 'is-lagging' }
   ];
   var PER_COLUMN = 3;
-  var HELP = 'KRICS 24개 산업그룹(2026-10-30 분류표)의 구성종목 기준입니다. 과거 수익률도 이 분류표로 재집계하며 당시 구성 복원이 아닙니다. 시장 대비 상대강도, 최근 5일 순위 변화, 업종 내부 확산도와 거래대금을 종합해 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 일봉 종가 확정 기준이며 장중에는 바뀌지 않습니다.';
+  var HELP = '사이트 공통 세부 섹터의 구성종목 기준입니다. 기업개요 기반 참고 분류이며 공식 업종·당시 구성종목 복원과 다릅니다. 시장 대비 상대강도, 최근 5일 순위 변화, 업종 내부 확산도와 거래대금을 종합해 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 일봉 종가 확정 기준이며 장중에는 바뀌지 않습니다.';
   var PHASE_LABEL = { EMERGING: '유입', LEADING: '주도', WEAKENING: '둔화', LAGGING: '이탈', NEUTRAL: '중립' };
   var data = null;
   var host = null;

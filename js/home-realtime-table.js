@@ -1104,7 +1104,7 @@
         return;
       }
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/data/krics-map.js?v=20260810';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/data/site-sector-map.js?v=20260810';
       script.onload = function () { if (state.data) renderRows(); };
       document.head.appendChild(script);
     }

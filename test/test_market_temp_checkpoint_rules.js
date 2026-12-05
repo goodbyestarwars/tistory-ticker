@@ -113,8 +113,8 @@ assert.equal(crashPhase.phase.tag,'급락장');
 const crashFacts=f(Object.assign(data(400,2100),{closeOverview:{market:{asOf:'2026-12-04',markets:Object.assign(mk({idx:-5.2,s:100,up:17,down:81}),{all:{aboveMA:{5:{pct:36.8},20:{pct:64.9},60:{pct:29},224:{pct:14.3}}}})}}}),[...sell,vol(70),fx(8)],macro([20,16],[28800,29700],[10500,11500]));
 assert(crashFacts.items[0].label==='오늘 장의 국면: 급락장' && crashFacts.items[0].evidence.includes('하락 종목 81%'));
 assert(crashFacts.avoid.some(a=>a.includes('물타기나 투매')) && !crashFacts.avoid.some(a=>a.includes('합산')));
-assert(html.includes('오늘 신규 진입') && html.includes('mt-cx-level is-neutral') && html.includes('5개 중 3개 반영') && html.includes('백테스트로 검증된 매매 신호가 아니며'));
-assert(html.includes('코스피 지수 60일선') && html.includes('미집계') && html.includes('진입 판정에 쓰지 않음') && html.includes('#scanner=sideBreakout'));
+assert(!html.includes('오늘 신규 진입') && !html.includes('mt-cx-level')); // intraday flow replaces entry verdict
+assert(html.includes('미집계') && html.includes('진입 판정에 쓰지 않음') && html.includes('#scanner=sideBreakout'));
 const noData=T.buildCloseOverview_({});
 assert(!noData.includes('오늘 신규 진입'));
 assert(!noData.includes('mt-close-read') && !noData.includes('mt-close-take') && !noData.includes('mt-cx-verdict'));

@@ -49,11 +49,11 @@ class CapUniverseTests(unittest.TestCase):
             self.assertEqual(data['rows'][-1]['code'],'001000')
             # 37개 섹터가 있으면 그것, 없으면 WICS 대분류, 둘 다 없으면 미분류.
             by_code={r['code']:r for r in data['rows']}
-            self.assertEqual((by_code['000010']['sector'],by_code['000010']['sector_source']),('반도체와반도체장비','KRICS-2026-10-30'))
-            self.assertEqual((by_code['000020']['sector'],by_code['000020']['sector_source']),('소재','KRICS-2026-10-30'))
+            self.assertEqual((by_code['000010']['sector'],by_code['000010']['sector_source']),('반도체와반도체장비','9Pay-business-2026-12-05'))
+            self.assertEqual((by_code['000020']['sector'],by_code['000020']['sector_source']),('소재','9Pay-business-2026-12-05'))
             self.assertEqual(by_code['000030']['sector'],'업종 미확인')
             # 37개 섹터에 없고 뜻이 같은 WICS 업종이면 그 섹터 이름으로.
-            self.assertEqual((by_code['000040']['sector'],by_code['000040']['sector_source']),('제약과생물공학','KRICS-2026-10-30'))
+            self.assertEqual((by_code['000040']['sector'],by_code['000040']['sector_source']),('제약과생물공학','9Pay-business-2026-12-05'))
         finally:
             if prior is None: sys.modules.pop('market_temp_data',None)
             else: sys.modules['market_temp_data']=prior

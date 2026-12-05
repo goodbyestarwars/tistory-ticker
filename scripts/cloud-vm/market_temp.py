@@ -408,7 +408,7 @@ def build(conn, week52_cache_file, kofia, now_kst=None):
         'updatedAt': now_kst.strftime('%Y-%m-%d %H:%M:%S'),
         'quoteCount': len(quotes),
         'industryFlow': industry_flow,
-        'industryClassification': {'basis': 'KRICS', 'asOf': '2026-10-30', 'scope': 'existing-quote-sample'},
+        'industryClassification': {'basis': '9Pay 사업분야', 'asOf': '2026-12-05', 'scope': 'existing-quote-sample'},
         # 직전 거래일 업종 순위({테마: 순위})와 그 날짜. 비교할 날이 없으면 None/{}.
         'industryFlowPreviousDate': industry_prev_date,
         'industryFlowPreviousRanks': industry_prev_ranks,
@@ -416,6 +416,7 @@ def build(conn, week52_cache_file, kofia, now_kst=None):
         # 시장 전체 그림과 다르다 - 화면이 둘을 구분해 보여줄 수 있게 함께 싣는다.
         # 조회 실패·키 미설정이면 None이고, 온도 계산에는 전혀 관여하지 않는다.
         'marketBreadth': market_breadth,
+        'marketBreadthLive': bool(live_breadth),
     }
 
 
@@ -447,6 +448,12 @@ def refresh_once(conn_factory, week52_cache_file, kofia_factory, scan_loader=Non
                     LOGGER.exception('검색기 포착 현황 집계 실패')
             basis, extras, shown = market_temp_extras.close_overview(conn, scan_cache, now_kst, LOGGER)
             result['closeOverview'] = shown
+            import market_day_flow
+            try:
+                result['dayFlow'] = market_day_flow.update(conn, result, now_kst, is_kr_trading_day(now_kst))
+            except Exception:
+                LOGGER.exception('15분 시장 흐름 기록 실패 - 기존 시장 자료는 유지')
+                result['dayFlow'] = {'date': now_kst.strftime('%Y-%m-%d'), 'intervalMinutes': 15, 'rows': [], 'error': True}
             try:
                 market_temp_extras.ensure_history_schema(conn)
                 market_temp_extras.save_history(conn, basis.isoformat(), extras)

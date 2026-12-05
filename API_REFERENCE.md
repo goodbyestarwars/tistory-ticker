@@ -628,3 +628,14 @@ API는 기존 캐시 결과를 반환 직전에 필터링하며 REST·경제뉴�
 기존 관리자 `GET /futures/investor-flow`에 `totalContracts:int|null,totalStatus:complete|incomplete|unbalanced,totalBasis:all-investor-buy-equals-sell`를 추가한다. `participants.other`는 KIS `etc_corp_shnu_vol/seln_vol/ntby_vol`의 양수 정수·매수−매도 검증을 통과할 때만 제공한다. 전체는 기존3주체와 기타법인 매수합이 매도합과 같을 때의 한쪽 합계이며 기관 하위주체를 중복 합산하지 않는다. 선택적 기타법인 결측이 기존3주체 순매수 응답을 막지 않는다.
 
 `observations`는 기존 ts/foreign/institution/individual을 유지하며 신규 저장행에 동일 participants·totalContracts·totalStatus·totalBasis를 추가한다. 과거 net-only행은 participants={}·totalContracts=null이다. 기존 5분 캐시·동시잠금·기존 장중폴러·14일보존·권한은 유지한다. 최근 조회 snapshot은 장중 이력의 빈 매수/매도 값을 채우는 용도가 아니며 별도 표시한다. 공급자 기준일/시각 미제공을 조회시각으로 대체하지 않는다.
+
+## 2026-12-05 후속: 공통 세부 섹터·15분 장중 관측
+
+현재 국내 표시 업종은 `data/site-sector-map.js`(9Pay 사업분야,2026-12-05)다. 공식KRICS는
+원본·officialSector/officialIndustry로 보존한다. 로테이션/시총지도/전략검색/종목판은 공통 분류를
+사용하고 과거 계산 후보·WICS 비교군·숫자는 그대로다. `sector_rotation_business_daily`와
+`market_temp_business_industry_rank`는 이전 테마/KRICS 이력을 보존하는 별도 네임스페이스다.
+`market_day_flow(date,slot,observed_at,payload)`는PK(date,slot),15분 구간의 첫 실제 관측,90일 보존.
+`GET /market-temp` 및 `?date=`의 `dayFlow={date,intervalMinutes:15,rows:[{slot,time,observedAt,breadth,investors}],note}`로
+제공한다. 시장 폭은 성공한 당회 수집만, 수급은 당일15분 이내 서버 관측만 쓰며 구간을 소급 생성하지 않는다.
+자세한 분류/표와 갱신 제약은 `docs/INDUSTRY_CLASSIFICATION.md`, `docs/SITE_SECTORS.md`.
