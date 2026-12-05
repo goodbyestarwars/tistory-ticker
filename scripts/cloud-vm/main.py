@@ -4422,6 +4422,24 @@ def morning_briefing_revise(date: str = Query(..., pattern=r'^\d{4}-\d{2}-\d{2}$
         conn.close()
 
 
+@app.get('/market-temp/trend')
+def market_temp_trend_endpoint(request: Request, start: date, end: date | None = None):
+    """Saved period comparison; shares /market-temp authentication/rate ceiling."""
+    _check_rate_limit('market_temp', request, max_per_window=30)
+    today = datetime.now(market_temp.KST).date()
+    end = end or today
+    if end > today:
+        raise HTTPException(status_code=422, detail='미래 날짜는 조회할 수 없습니다.')
+    conn = db_schema.get_conn(read_only=True)
+    try:
+        result = market_temp_extras.trend_overview(conn, start, end)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    finally:
+        conn.close()
+    return JSONResponse(envelope(result), headers={'Cache-Control': 'no-store'})
+
+
 @app.get('/market-temp')
 def market_temp_endpoint(request: Request, day: date | None = Query(default=None, alias='date')):
     """오늘의 증시온도. GAS `?marketTemp=1`을 대체한다(docs/BACKEND_CONSOLIDATION.md 1단계).

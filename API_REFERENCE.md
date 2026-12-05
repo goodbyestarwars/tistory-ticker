@@ -639,3 +639,10 @@ API는 기존 캐시 결과를 반환 직전에 필터링하며 REST·경제뉴�
 `GET /market-temp` 및 `?date=`의 `dayFlow={date,intervalMinutes:15,rows:[{slot,time,observedAt,breadth,investors}],note}`로
 제공한다. 시장 폭은 성공한 당회 수집만, 수급은 당일15분 이내 서버 관측만 쓰며 구간을 소급 생성하지 않는다.
 자세한 분류/표와 갱신 제약은 `docs/INDUSTRY_CLASSIFICATION.md`, `docs/SITE_SECTORS.md`.
+
+
+### 증시온도 기간 추이 — GET /market-temp/trend
+- 기존 /market-temp와 동일 인증·접근 정책. start/end는 ISO 날짜, end 기본 KST 오늘. 미래/역순/366일 초과 범위는422.
+- 기존 확정 지수 종가·저장 시장 폭·일별 투자자 수급(억원)만 읽는다. 수집·복원·DB 쓰기는 하지 않는다. 누락은 null, 휴장일은 거래일에서 제외한다.
+- 지수는 기간 첫 실제 확정 종가=100, 기간 수익률·기간 고점 대비 조정·최대 일간 변동·상승 비중 변화·외국인 수급 전환을 제공한다. 일간 변화는 직전 거래일 종가가 있을 때만 계산한다. 수급 기간합은 모든 거래일이 있을 때만 제공한다.
+- 달력일/거래일/실제 관측일·최근 확정일을 구분. startOverview는 선택일의 기존 저장본이며 당시 전망과 사후 기간 해설을 분리한다.
