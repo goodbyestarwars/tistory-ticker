@@ -24,7 +24,7 @@ assert(fn.includes("classList.add('nbp-heading')") && fn.includes("classList.add
 assert(fn.includes('Math.max(r, g, b) - Math.min(r, g, b) <= 12'));
 // 출처 이름표 판정
 const SRC = new Function('return ' + /var SRC = (\/.*\/i);/.exec(fn)[1])();
-['출처', '참고자료 (뉴스 원문)', '참고 기사', '참고: CNBC', '자료 출처', '참고 출처', '참고자료 · 원문 기사', 'Sources']
+['출처', '참고자료 (뉴스 원문)', '참고 기사', '참고: CNBC', '자료 출처', '자료·출처', '자료 및 근거', '8. 참고자료 (뉴스 원문)', '참고 출처', '참고자료 · 원문 기사', 'Sources']
   .forEach(s => assert(SRC.test(s), '출처로 인식: ' + s));
 assert(!SRC.test('참고로 말하면'));      // '참고' 뒤에 한글이 붙으면 이름표가 아니다
 assert(!SRC.test('출처가 불분명한 소문'));

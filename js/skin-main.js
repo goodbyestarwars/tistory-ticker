@@ -3962,7 +3962,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
     // 5) 출처: 글마다 다르게 쓴 출처·참고 자료를 맨 끝의 한 블록(.nbp-sources)으로 묶는다. 글 내용·링크 순서는 그대로 둔다.
     //    본문 중간의 그림 주석('출처: NVIDIA 공시')이나 기사 목록 안의 줄별 '출처:'는 건드리지 않는다.
-    var SRC = /^[\[【■▶※·]?\s*(참고\s?자료|참고\s?문헌|참고\s?기사|참고\s?출처|자료[\s·・]*출처|데이터\s?출처|참고|출처|sources?|references?)(?![가-힣])/i;
+    var SRC = /^[\[【■▶※·]?\s*(?:\d{1,2}[.)]\s*)?(참고\s?자료|참고\s?문헌|참고\s?기사|참고\s?출처|자료[\s·・]*출처|자료\s*및\s*근거|데이터\s?출처|참고|출처|sources?|references?)(?![가-힣])/i;
     var DISCLAIMER = /투자\s?(권유|판단|책임)|정보 제공 목적|개인 기록/;
     // 본문 뿌리: 글 전체를 감싼 div/article 안으로 내려간다(글 안 <style>·스크립트·빈 칸은 세지 않는다).
     function contentKids(el) {
@@ -3984,10 +3984,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     // 1315처럼 출처 제목·목록이 별도 section 안에 들어간 글도 같은 출처 블록으로 처리한다.
     if (start < 0) {
-      var nestedHeads = root.querySelectorAll('h2, h3, h4');
+      var nestedHeads = root.querySelectorAll('h2, h3, h4, p');
       for (var ni = nestedHeads.length - 1; ni >= 0; ni--) {
         var nh = nestedHeads[ni];
         if (!SRC.test(text(nh)) || nh.closest('table, figure, svg')) continue;
+        if (nh.tagName === 'P' && (text(nh).length > 80 || nh.querySelector('a'))) continue;
         var siblings = contentKids(nh.parentElement), pos = siblings.indexOf(nh);
         if (!siblings.slice(pos + 1).some(function (sibling) { return sibling.querySelector('a[href], li'); })) continue;
         root = nh.parentElement; blocks = siblings; start = pos; break;
