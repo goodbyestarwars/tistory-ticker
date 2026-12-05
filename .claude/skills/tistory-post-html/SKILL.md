@@ -64,6 +64,21 @@ description: 티스토리 포스팅 HTML을 작성·수정·재출력할 때 사
 
 개인·외국인·기관 등 투자 주체별 순매수·매매 동향을 담는 표는 **제목(첫 헤더 셀 또는 캡션)을 반드시 "오늘의 행동"으로 쓴다.** "오늘의 수급", "투자자 동향" 등 다른 표현으로 바꾸지 않는다.
 
+## 마켓 브리핑 출처 양식 (2026-12-05 사용자 확정)
+
+- 기존 글 전체와 새 글은 https://ghlee.tistory.com/1319 의 사이트 표시를 기준으로 한다. 사이트의 `js/skin-main.js`와 `css/briefing-post.css`가 마켓 브리핑 카테고리에 공통 디자인을 자동 적용한다.
+- 출처는 본문 마지막에 따로 두며 위쪽 구분선 1px, 위 여백 40px, 안쪽 위 여백 16px, 글씨 13px, 줄높이 1.75를 사용한다. 출처 제목도 13px/700이며 본문 소제목 띠와 구분한다.
+- 각 자료는 **자료 제목 자체에 확인한 원문 URL을 연결**한다. `매체명｜자료 제목`을 권장하고 URL만 나열하거나 제목 옆에 별도 ‘원문’ 링크를 붙이지 않는다. URL이나 제목을 추정해서 만들지 않는다.
+- 아래처럼 출처 제목과 링크 문단을 연속해서 넣는다. 사이트에서는 기존 공통 처리로 한 출처 블록이 되고, 앱/RSS용 인라인 폴백도 같은 작은 글씨·구분선을 유지한다. 실제 제목과 URL로 교체한 뒤 출력한다.
+
+```html
+<h2 style="margin:40px 0 8px;padding:16px 0 0;border:0;border-top:1px solid #ECE8E1;background:none;font-family:inherit;font-size:13px;font-weight:700;line-height:1.6;">자료 출처</h2>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.75;"><a href="확인한 원문 URL" target="_blank" rel="noopener noreferrer" style="font-size:inherit;line-height:inherit;text-decoration:underline;text-underline-offset:2px;">매체명｜자료 제목</a></p>
+```
+
+- 출처 뒤 작성 기준·투자 유의 문구는 출처 링크 목록과 별도 문단으로 둔다.
+- 아래 제목 통일 검수에서 **자료 출처 제목은 이 출처 전용 양식을 적용하는 예외**다.
+
 ## 출력 전 검수 체크리스트
 
 포스팅 HTML을 출력하기 전에 반드시 확인한다:
