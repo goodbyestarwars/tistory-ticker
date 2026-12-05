@@ -8,7 +8,7 @@ from pathlib import Path
 from build_company_profiles import load_universe
 from site_sector_classifier import classify, SECTORS
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='familiar-v1'
+VERSION='familiar-v2'
 STANDARD_GROUPS={
  '가전':['가정용기기와용품','전자제품'],
  '비철금속':['비철금속'], '통신':['다각화된통신서비스','무선통신서비스','통신장비'],
@@ -54,6 +54,8 @@ def build():
     official=read_js(ROOT/'data/krics-map.js','window.KRICS_MAP=')
     standard=read_js(ROOT/'data/standard-industry-map.js','window.STANDARD_INDUSTRY_MAP=')
     evidence=read_js(ROOT/'data/site-sector-evidence.js','window.SITE_SECTOR_EVIDENCE=')['companies']
+    profiles=read_js(ROOT/'data/company-profiles.js','window.COMPANY_PROFILES=')['companies']
+    details=read_js(ROOT/'data/site-sector-detail-evidence.js','window.SITE_SECTOR_DETAIL_EVIDENCE=')['companies']
     _,aliases=load_universe(ROOT/'data/krx_map.js')
     names=read_js(ROOT/'data/krx_map.js','window.KRX_MAP=')
     names_by_code={code:name for name,code in names.items()}
@@ -65,6 +67,24 @@ def build():
         facts=dict(evidence.get(canonical) or evidence.get(code) or {},baseSector=base)
         decision=classify(facts)
         main=facts.get('mainBusinesses',[])
+        detail=details.get(canonical) or details.get(code)
+        source_code=(profiles.get(code) or {}).get('sourceCode')
+        if not detail and source_code and source_code!=code:
+            shared=details.get(source_code)
+            if shared and shared.get('statement')==(profiles.get(code) or {}).get('summary'):
+                detail=shared
+        parent=decision['sector']
+        if detail and detail.get('verified') and detail.get('parent')==parent:
+            if detail['sector'] not in SECTORS or not all(detail.get(k) for k in ('statement','source','sourceDate')):
+                raise ValueError('세부 사업 근거 부족: '+code)
+            decision.update(sector=detail['sector'],method='검토된 제품·공정 역할',evidenceSources=[detail['source']])
+        elif parent=='정보기술':
+            decision['sector']={'소프트웨어':'소프트웨어','IT서비스':'IT서비스','양방향미디어와서비스':'인터넷 플랫폼'}.get(row.get('industry'),'정보기술')
+        elif parent=='전자부품':
+            decision['sector']={'컴퓨터와주변기기':'컴퓨터·주변기기','사무용전자제품':'컴퓨터·주변기기','핸드셋':'휴대폰부품','전자장비와기기':'전자장비·기기'}.get(row.get('industry'),'전자부품')
+        elif parent=='반도체':
+            decision['sector']='반도체·기타'
+
         output[code]=dict(original, name=row.get('name') or names_by_code.get(code) or original.get('name') or code,
             market=original.get('market') or '미확인',sector=decision['sector'],industry=decision['sector'],
             officialSector=original.get('sector'),officialIndustry=original.get('industry'),
@@ -72,13 +92,13 @@ def build():
             companyCode=canonical,businessTags=[decision['sector']]+decision['relatedSectors'],
             classificationSource=decision['method'],classificationEvidence=(main[0].get('statement') if main else None) or row.get('industry') or original.get('industry') or '공개 업종자료 미수록',
             evidenceSources=decision['evidenceSources'] or ([standard['sourceUrl']] if row else []),
-            classificationVersion=VERSION)
+            classificationVersion=VERSION,detailEvidence=detail if detail and detail.get('parent')==parent else None)
     groups=collections.defaultdict(list)
     for code,row in output.items():groups[row['industry']].append((code,row['name']))
     meta=dict(basis='9Pay 사업분야',version=VERSION,asOf='2026-12-05',standardAsOf=standard['asOf'],
         officialAsOf='2026-10-30',count=len(output),companyCount=len(set(aliases.values())),
         dictionary=list(SECTORS),groups=len(groups),sourceCounts=dict(collections.Counter(r['classificationSource'] for r in output.values())),
-        note='표준 공개 업종을 쉬운 이름으로 변환하고 출처에 명시된 주력 사업으로 보정. 매출 전수검증·공식 KRICS 대체·과거 당시 구성 복원 아님.')
+        note='공개 표준 업종과 출처에 명시된 주력 사업을 적용하고, 검토된 실제 제품·공정 역할로 IT 업종을 세분화. 매출 전수검증·공식 KRICS 대체·과거 당시 구성 복원 아님.')
     return output,meta,groups
 
 def main():
@@ -91,6 +111,8 @@ def main():
     for label,items in sorted(groups.items()):lines.append('| '+label+' | '+str(len(items))+' | '+', '.join(n for c,n in items[:6])+' |')
     lines+=['','## 적용 규칙','','대표 업종은 동일 기준 매출 비교 → 명시된 주력 사업 → 표준 업종 매핑 순서로 결정한다. 이번 입력에는 매출 비교 확정 자료가 없으므로 명시된 사업 사실과 표준 업종을 사용한다.',
         '표준 79개 업종의 변환표는 build_site_sectors.py, 공통 판정은 site_sector_classifier.py, 명시된 사업 근거는 data/site-sector-evidence.js다.',
+        'IT서비스/소프트웨어/인터넷 플랫폼 및 휴대폰부품/컴퓨터·주변기기는 공개 표준 업종으로 나눈다. 반도체·PCB·카메라·수동부품은 site-sector-detail-evidence.js의 검토된 제품 사실을 적용한다. 신규 종목은 표준 업종으로 먼저 연결하고 근거 없는 제품 역할은 추정하지 않는다.',
+        '세부 사업 역할은 2026-10-07 기업개요 저장본을 2026-12-05 검토한 자료다. 고객 산업·테마·향후 진출만으로 바꾸지 않으며, 제품 근거가 불명확한 반도체 종목은 반도체·기타로 남긴다. 표의 예시는 일부이고 종목 수는 전체 코드 기준이다.',
         '일반 사업회사와 우선주를 대상으로 하며 ETF·ETN·스팩은 기존 별도 상품 분류를 유지한다. 우선주는 보통주와 같은 회사 분류를 공유한다.',
         '기타는 미수록 기본값이다. 관련 분야는 업종 시총·종목 수에 중복 합산하지 않는다. 공식 KRICS 소속은 officialSector/officialIndustry로 보존하며 원본 파일은 변경하지 않는다.',
         '자료 갱신 후 python scripts/build_site_sectors.py로 전 종목에 같은 규칙을 재적용한다. 뉴스·고객사·진출 계획만으로 주력 업종을 바꾸지 않는다.']

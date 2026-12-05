@@ -5,6 +5,7 @@ No ticker-specific overrides, news counts, or free-text keyword matching.
 Used by build_site_sectors.py; no trading/valuation input is changed.
 """
 SECTORS = (
+    '메모리반도체', '반도체 제조', '반도체 설계·IP', '반도체 장비', '반도체 소재·부품', '반도체 패키징·검사', '반도체·기타', 'PCB·기판', '수동부품', '카메라·광학', '소프트웨어', 'IT서비스', '인터넷 플랫폼', '컴퓨터·주변기기', '휴대폰부품', '전자장비·기기',
     '2차전지', '조선', '방산', '반도체', '자동차', '자동차부품', '금융',
     '원자력', '정보기술', 'AI', '로봇', '전력·전기장비', '발전설비',
     '신재생에너지', '정유·가스', '화학', '철강', '비철금속', '기계·장비',
@@ -105,6 +106,6 @@ def verify():
     except ValueError:pass
     else:raise AssertionError('다른 보고기간 혼합 허용')
     for sector in SECTORS:assert classify({'baseSector':sector})['sector']==sector
-    print('Algorithm prototype: 11 policy cases and 45 fallback sectors passed')
+    print('Algorithm prototype: 11 policy cases and',len(SECTORS),'fallback sectors passed')
 
 if __name__=='__main__':verify()

@@ -20,6 +20,9 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await p.evaluate(()=>MarketMap.init(document.querySelector('#market-temp'),KRICS_MAP));
   await p.waitForFunction(()=>{const s=document.querySelector('#market-temp').__mtm;return !s.loading&&!s.taxonomyLoading;});
   assert.equal(await p.locator('[data-mtm-mode]').inputValue(),'wics');
+  assert((await p.locator('.mtm-graph').boundingBox()).height>=(width>720?740:520),'taller relationship map');
+  await p.locator('[data-mtm-view="scatter"]').click();
+  assert((await p.locator('.mtm-chart svg').getAttribute('viewBox')).endsWith('1000 700'),'taller market matrix');
   assert.equal(await p.evaluate(()=>document.querySelector('#market-temp').__mtm.candidates.length), await p.evaluate(()=>Object.values(KRICS_MAP).filter(r=>!/(?:ETN|스팩|SPAC)/i.test(r.name)).length));
   assert.equal(await p.locator('[data-mtm-category] option').count(),await p.evaluate(()=>SITE_SECTOR_META.groups+1));
   assert(!(await p.locator('#market-temp').innerText()).includes('사업분류 미등록'));
@@ -31,5 +34,5 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   assert.deepEqual(errors,[]);
   await p.close();
  }
- await browser.close();console.log('Actual shared business-sector names / 44 groups, default classification, drilldown, no overflow or page errors PASS (1280/390/320)');
+ await browser.close();console.log('Actual shared business-sector names / 59 groups, default classification, drilldown, no overflow or page errors PASS (1280/390/320)');
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -48,6 +48,17 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   for(let i=0;i<12;i++)await p.locator('[data-hsr-zoom="in"]').click();
   assert(Number(await p.locator('.hsr-map svg').getAttribute('data-zoom'))<=8);
   await p.locator('[data-hsr-zoom="reset"]').click();
+  await p.evaluate(()=>{const original=NineHttp.json;window.__rotationCalls=[];NineHttp.json=async url=>{__rotationCalls.push(url);const result=await original(url);const body=result.data||result;body.period=Number(new URL(url).searchParams.get('period')||5);return result;};const h=document.querySelector('section');h.removeAttribute('data-hsr-chart');h.setAttribute('data-hsr-periods','1');h.setAttribute('data-us','1');h.setAttribute('data-us','0');});
+  await p.waitForSelector('[data-hsr-period="40"]');
+  assert.equal(await p.locator('.hsr-map').count(),0,'production matrix excluded');
+  await p.locator('[data-hsr-period="20"]').click();
+  await p.waitForFunction(()=>document.querySelector('[data-hsr-period="20"]').getAttribute('aria-pressed')==='true');
+  assert((await p.locator('.hsr-meta').textContent()).includes('20일 기준'));
+  await p.locator('[data-hsr-period="40"]').click();
+  await p.waitForFunction(()=>document.querySelector('[data-hsr-period="40"]').getAttribute('aria-pressed')==='true');
+  assert.equal(await p.locator('.hsr-phase-icon svg').count(),4);
+  assert(await p.evaluate(()=>__rotationCalls.some(u=>u.endsWith('?period=20'))&&__rotationCalls.some(u=>u.endsWith('?period=40'))));
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   if(process.env.ROTATION_QA_DIR)await p.screenshot({path:path.join(process.env.ROTATION_QA_DIR,'rotation-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:true});
   assert.deepEqual(errors,[]);await p.close();
  }
