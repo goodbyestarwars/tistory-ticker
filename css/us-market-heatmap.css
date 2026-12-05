@@ -70,3 +70,25 @@ html.dark #market-temp .uh-sector .uh-tile { border-color:var(--dk-card,#151b24)
   #market-temp .uh-sector .uh-tile { padding:2px; border-width:1px; }
 }
 
+
+/* Shared sector navigation and compact quote card. */
+#market-temp .uh-selection-help { margin:12px 0 8px; color:var(--text-sub,#64748b); font-size:12px; line-height:1.6; }
+#market-temp .uh-sector-nav { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 14px; }
+#market-temp .uh-sector-nav button { padding:7px 12px; border:1px solid var(--ui-border,#ece8e1); border-radius:999px; background:var(--ui-card-surface,#fff); color:inherit; font:500 12px/1.5 var(--font-ui,Pretendard,sans-serif); cursor:pointer; }
+#market-temp .uh-sector-nav button[aria-pressed="true"] { color:var(--ui-accent,#075759); font-weight:750; background:var(--ui-glass-panel,#f0f5f3); box-shadow:var(--soft-inset,none); }
+#market-temp button.uh-sector-title { pointer-events:auto; top:0; left:0; width:100%; height:26px; padding:3px 8px; border:0; border-radius:0; background:var(--ui-glass-panel,#f5f6f4); color:var(--text-main,#273332); text-align:left; font:700 12px/20px var(--font-ui,Pretendard,sans-serif); cursor:pointer; }
+#market-temp .uh-sector-nav button:focus-visible,#market-temp button.uh-sector-title:focus-visible { outline:2px solid var(--ui-accent,#075759); outline-offset:-2px; }
+#market-temp .uh-tooltip { position:fixed; z-index:10000; width:260px; max-width:calc(100vw - 16px); padding:16px; box-sizing:border-box; border:1px solid var(--ui-border,#ece8e1); border-radius:16px; background:var(--ui-card-surface,#fff); color:var(--text-main,#273332); box-shadow:var(--soft-raised,0 8px 32px #0002); pointer-events:none; font:400 12px/1.5 var(--font-ui,Pretendard,sans-serif); }
+#market-temp .uh-tooltip[hidden] { display:none; }
+#market-temp .uh-tip-sector { display:block; margin-bottom:6px; color:var(--text-sub,#64748b); font-size:11px; }
+#market-temp .uh-tooltip strong { display:block; font-size:17px; line-height:1.4; overflow-wrap:anywhere; }
+#market-temp .uh-tooltip b { display:block; margin:4px 0 12px; font-size:22px; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+#market-temp .uh-tooltip > div { display:flex; justify-content:space-between; gap:12px; margin-top:7px; font-variant-numeric:tabular-nums; }
+#market-temp .uh-tooltip > div span:first-child { color:var(--text-sub,#64748b); }
+#market-temp .uh-tooltip .is-up { color:var(--text-up,var(--num-up,#d24f45)); }
+#market-temp .uh-tooltip .is-down { color:var(--text-down,var(--num-down,#1261c4)); }
+html.dark #market-temp .uh-tooltip,html.dark #market-temp .uh-sector-nav button { color:var(--dk-text); background:var(--dk-card); border-color:var(--dk-line); }
+html.dark #market-temp button.uh-sector-title { color:var(--dk-text); background:var(--dk-inner); }
+html.dark #market-temp .uh-sector-nav button[aria-pressed="true"] { background:var(--dk-text); color:var(--dk-card); }
+html.dark #market-temp .uh-tooltip .uh-tip-sector,html.dark #market-temp .uh-tooltip > div span:first-child { color:var(--dk-sub); }
+@media(pointer:coarse) { #market-temp .uh-sector-nav button { min-height:44px; } }

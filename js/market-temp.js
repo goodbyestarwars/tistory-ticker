@@ -946,18 +946,21 @@
       return '<span class="mt-money-chip">' + label + '</span>';
     }).join('');
     mount.innerHTML = '<div class="mt-section mt-card mt-money-card">'
-      + '<div class="mt-money-head"><strong>테마 거래대금 TOP10</strong>'
+      + '<div class="mt-money-head"><strong>업종 거래대금 TOP10</strong>'
       + '<a href="/page/market-temp?view=map">시장 지도 보기 →</a></div>'
       + (chips ? '<div class="mt-money-chips">' + chips + '</div>'
         : '<div class="mt-hint">거래대금 상위 섹터를 불러오지 못했습니다.</div>')
-      + '<p class="mt-top-note">거래대금 순위에 따른 테마 흐름입니다. 공식 업종은 사이트 공통 세부 섹터(기업개요 기반), 테마는 별도 참고 분류이며 중복 소속될 수 있습니다.</p>'
+      + '<p class="mt-top-note">증시온도·마켓 대동여지도와 같은 공통 업종 분류입니다. 기존 수집 표본의 거래대금 순위이며, 전종목 업종지수·순매수액은 아닙니다.</p>'
       + '</div>';
   }
 
   function loadMoneyStrip_(container) {
     var mount = container.querySelector('[data-money-strip]');
     if (!mount) return;
-    loadThemeRows_().then(function (rows) { renderMoneyStrip_(mount, rows); })
+    fetchJson_(INDUSTRY_FLOW_URL).then(function (body) {
+      var payload = body && body.data ? body.data : body;
+      renderMoneyStrip_(mount, ((payload && payload.rows) || []).slice(0, SECTOR_FLOW_TOP));
+    })
       .catch(function () { mount.innerHTML = '<div class="mt-hint">섹터 순위를 불러오지 못했습니다.</div>'; });
   }
 
@@ -1267,7 +1270,7 @@
   }
 
   // ---- 대표 종목(참고용) + 2주 추적 (2026-10-02 사용자 요청) ----
-  // 테마 거래대금 TOP10 각각에서 구성종목 거래대금이 큰 종목 2~3개를 보여 주고, 서버(money_picks.py)가
+  // 업종 거래대금 TOP10 각각에서 구성종목 거래대금이 큰 종목 2~3개를 보여 주고, 서버(money_picks.py)가
   // 거래일 15:35 이후 남긴 기준가로 최근 2주 수익률을 확인한다. 선정 규칙은 서버와 같다(중복 종목은 순위 높은 테마에만).
   var MONEY_PICKS_URL = 'https://goodbyestar.cloud/money-picks';
   var MONEY_PICKS_PER_THEME = 3;
@@ -4331,7 +4334,7 @@
   }
 
   // 전종목을 거래소만으로 나누면 한 카드에 수십 종목이 쌓여 사진처럼 읽기 어렵다.
-  // WICS의 대분류(에너지·소재·금융 등)를 가져와 같은 큰 업종 카드 안에 배치한다.
+  // 증시온도·마켓 대동여지도와 같은 공통 사업분야 분류를 사용한다.
   function ensureWicsMap_() {
     if (global.NineAPI && global.NineAPI.industryMap) return global.NineAPI.industryMap();
     if (global.KRICS_MAP && typeof global.KRICS_MAP === 'object') return Promise.resolve(global.KRICS_MAP);
@@ -4402,8 +4405,7 @@
         && !etfNames[row.name] && !/(?:ETF|ETN|스팩|SPAC)/i.test(row.name);
     }).map(function (row) {
       var classification = (wicsMap || {})[row.code] || DOMESTIC_SECTOR_FALLBACKS[row.code] || {};
-      // 2026-10-02 사용자 요청("대분류가 너무 크다, 쪼개"): IT·산업재 같은 10개 대분류 대신 WICS 중분류
-      // (반도체와반도체장비·소프트웨어 등)로 카드를 나눈다. 중분류가 없는 보강 값(신규상장 등)은 대분류를 쓴다.
+      // 공통 업종 사전의 대표 업종으로 묶고 시세·선별 조건은 보존한다.
       row.sector = String(classification.industry || '업종 미확인');
       row.market = row.market || classification.market || '';
       return row;

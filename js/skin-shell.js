@@ -615,7 +615,7 @@
   }
   var industryPromise = null;
   function industryMap() {
-    if (global.KRICS_MAP) return Promise.resolve(global.KRICS_MAP);
+    if (global.KRICS_MAP && global.SITE_SECTOR_META && global.SITE_SECTOR_META.version === 'familiar-v1') return Promise.resolve(global.KRICS_MAP);
     if (industryPromise) return industryPromise;
     industryPromise = new Promise(function (resolve, reject) {
       var tag = document.createElement('script');
