@@ -33,7 +33,8 @@ const shell=fs.readFileSync('js/skin-shell.js','utf8');const ui='/* NineUI:'+she
    document.querySelector('[data-mt-close-overview]').insertAdjacentHTML('beforebegin',compactQA.renderDayFlow_({date:'2026-12-04',rows:[]}));
   });
   await page.addScriptTag({content:fs.readFileSync('js/home-sector-rotation.js','utf8')});
-  await page.evaluate(()=>{const root=document.querySelector('#market-temp');HomeSectorRotation.mount(root.querySelector('[data-home-sector-rotation]'));compactQA.wireCloseHistory_(root,()=>({market:{asOf:'2026-12-04'}}));});
+  assert.equal(await page.locator('[data-mt-history-open]').count(),0,'history menu removed from production page');
+  await page.evaluate(()=>{const root=document.querySelector('#market-temp');HomeSectorRotation.mount(root.querySelector('[data-home-sector-rotation]'));compactQA.wireCloseHistory_(root,()=>({}));root.insertAdjacentHTML('afterbegin','<button class="mt-history-title" data-mt-history-open>helper test only</button>');compactQA.wireCloseHistory_(root,()=>({market:{asOf:'2026-12-04'}}));});
   await page.waitForSelector('.hsr-map svg');
   const main=page.locator('.mt-wrap > .mt-rot-wrap'),mainBefore=await main.innerHTML();
   assert((await page.locator('[data-mt-close-overview]').innerText()).includes('검색기 포착'));
@@ -69,5 +70,5 @@ const shell=fs.readFileSync('js/skin-shell.js','utf8');const ui='/* NineUI:'+she
   await dialog.locator('[data-mt-history-close]').click();assert.equal(await main.innerHTML(),mainBefore);
   await page.close();
  }
- await browser.close();console.log('Live sections/matrix restored; history-only compact order, selected date/period, independent rotation, mobile/dark PASS');
+ await browser.close();console.log('Live history menu removed; retained archive helper regression and independent rotation, mobile/dark PASS');
 })().catch(e=>{console.error(e);process.exit(1);});

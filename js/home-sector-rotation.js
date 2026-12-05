@@ -10,7 +10,7 @@
   // SPY 대비로 분류한 /us-sector-rotation을 읽는다. 응답 모양은 국내판과 같다.
   var US_API = 'https://goodbyestar.cloud/us-sector-rotation';
   var US_HELP = 'S&P500 섹터 ETF 11개(XLK·XLF 등)를 SPY 대비 상대강도, 최근 5일 순위 변화, 거래대금 강도, ETF가 자기 20일 평균 위에 있는지로 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 미국 일봉 종가 기준입니다.';
-  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261205-compact-periods';
+  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261206-matrix-layout';
   var COLUMNS = [
     { key: 'emerging', label: '유입', desc: '새롭게 강해지는 업종', cls: 'is-emerging' },
     { key: 'leading', label: '주도', desc: '시장을 이끄는 업종', cls: 'is-leading' },
@@ -66,7 +66,7 @@
   }
 
   // 2026-12-05 사용자 요청("업종 로테이션을 시각적으로"): 증시온도에서만(host data-hsr-chart="1") 4분면 지도를 단계 목록 위에 그린다.
-  // 가로 = 20일 시장 대비 상대수익(중기 강도), 세로 = 5일 시장 대비 상대수익(최근 흐름). 점 색은 서버가 정한 단계 그대로이며
+  // 가로 = 20일 시장 대비 상대수익(중기 강도), 세로 = 5일 시장 대비 상대수익(최근 흐름). 점 색은 좌표의 사분면을 나타내며, 단계 분류는 오른쪽 목록에 표시한다.
   // 위치는 서버 값(rs20·rs5)만 쓴다. 값이 없는 업종은 그리지 않는다(0으로 두지 않는다). 홈 화면은 기존 목록만 유지한다.
   var PHASE_CLS = { EMERGING: 'is-emerging', LEADING: 'is-leading', WEAKENING: 'is-weakening', LAGGING: 'is-lagging', NEUTRAL: 'is-neutral' };
   function chartHtml(width) {
@@ -79,7 +79,7 @@
     });
     if (pts.length < 3) return '';
     // 화면 폭 그대로의 좌표계를 써서 모바일에서도 글자가 줄어들지 않게 한다.
-    var W = Math.max(240, Math.min(720, width || (host && host.clientWidth) || 640)), H = W < 520 ? 260 : 300, P = 18, PY = 26;
+    var W = Math.max(240, Math.min(960, width || (host && host.clientWidth) || 760)), H = W < 520 ? 300 : 380, P = 18, PY = 26;
     var mx = Math.max.apply(null, pts.map(function (p) { return Math.abs(p.x); })) || 1;
     var my = Math.max.apply(null, pts.map(function (p) { return Math.abs(p.y); })) || 1;
     function sx(v) { return P + (v / mx + 1) / 2 * (W - 2 * P); }
@@ -106,7 +106,8 @@
           break;
         }
       }
-      return '<g class="hsr-pt ' + (PHASE_CLS[p.it.phase] || 'is-neutral') + '" role="button" tabindex="0" aria-label="' + esc(name + ' 상세 보기') + '" data-sector="' + esc(p.it.sector) + '"><title>' + esc(name + ' · 5일 ' + pct(p.y) + ' · 20일 ' + pct(p.x)) + '</title>'
+      var quadrant = p.x > 0 && p.y > 0 ? 'is-quadrant-up' : p.x < 0 && p.y < 0 ? 'is-quadrant-down' : 'is-quadrant-neutral';
+      return '<g class="hsr-pt ' + quadrant + ' ' + (PHASE_CLS[p.it.phase] || 'is-neutral') + '" role="button" tabindex="0" aria-label="' + esc(name + ' 상세 보기') + '" data-sector="' + esc(p.it.sector) + '"><title>' + esc(name + ' · 5일 ' + pct(p.y) + ' · 20일 ' + pct(p.x)) + '</title>'
         + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5"></circle>' + label + '</g>';
     }).join('');
     var cx0 = sx(0), cy0 = sy(0);
@@ -121,14 +122,14 @@
       + '<text class="hsr-qlabel" x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end">강했지만 식는 중</text>'
       + '<text class="hsr-qlabel" x="6" y="' + (H - 6) + '">약하고 더 약해짐</text>'
       + dots + '</svg>'
-      + '<p class="hsr-map-note">가로 20일 · 세로 5일 시장 대비 상대수익<br>점 색은 단계 표시이며, 실제 자금 유입·유출액이 아닙니다. 점을 누르면 상세가 열립니다.</p></div>';
+      + '<p class="hsr-map-note">가로 20일 · 세로 5일 시장 대비 상대수익<br>점 색: 우상단 빨강 · 좌하단 파랑 · 나머지 회색. 단계 분류는 오른쪽 목록 기준입니다.<br>실제 자금 유입·유출액이 아닙니다. 점을 누르면 상세가 열립니다.</p></div>';
   }
 
   function renderChart() {
     var visual = host && host.querySelector('.hsr-visual');
     if (!visual) return;
     var chart = chartHtml(visual.clientWidth);
-    visual.innerHTML = chart ? '<div class="hsr-map-controls" aria-label="지도 확대 축소"><span>휠로 확대·축소 · 확대한 뒤 드래그로 이동</span><button type="button" data-hsr-zoom="out" aria-label="지도 축소">−</button><output data-hsr-zoom-level aria-live="polite"></output><button type="button" data-hsr-zoom="in" aria-label="지도 확대">＋</button><button type="button" data-hsr-zoom="reset">초기화</button></div>' + chart : '<p class="hsr-map-empty">지도를 표시할 상대수익 자료가 부족합니다.</p>';
+    visual.innerHTML = chart ? '<div class="hsr-chart-frame"><div class="hsr-map-controls" aria-label="지도 확대 축소"><span>휠로 확대·축소 · 확대한 뒤 드래그로 이동</span><div class="hsr-map-actions"><button type="button" data-hsr-zoom="out" aria-label="지도 축소">−</button><output data-hsr-zoom-level aria-live="polite"></output><button type="button" data-hsr-zoom="in" aria-label="지도 확대">＋</button><button type="button" data-hsr-zoom="reset">초기화</button></div></div>' + chart + '</div>' : '<p class="hsr-map-empty">지도를 표시할 상대수익 자료가 부족합니다.</p>';
     var svg = visual.querySelector('.hsr-map svg');
     if (!svg) return;
     // The existing force-map viewport is Canvas-specific; this component keeps
