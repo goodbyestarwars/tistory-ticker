@@ -98,7 +98,7 @@ html body .home-sector-rotation .hsr-name { font-size: 13px; }
 .hsr-name .hsr-ticker { margin-left: 4px; font-size: 11px; font-weight: 500; color: var(--text-sub, #8a94a3); letter-spacing: 0; }
 
 /* 2026-12-05 증시온도 전용 4분면 지도(data-hsr-chart="1") */
-.hsr-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+.hsr-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
 .hsr-visual { min-width: 0; }
 .hsr-layout > .hsr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hsr-layout .hsr-col { padding: 12px; border: 0; border-radius: var(--ui-radius-inner, 12px); background: var(--ui-glass-panel, #f6f7f8); }
@@ -106,7 +106,7 @@ html body .home-sector-rotation .hsr-name { font-size: 13px; }
 .hsr-layout .hsr-list { min-height: 96px; }
 .hsr-layout .hsr-item { height: 32px; gap: 6px; }
 .hsr-layout .hsr-empty { height: 96px; }
-.hsr-map { margin: 4px 0 0; }
+.hsr-map { margin: 0; }
 .hsr-map-empty { padding: 30px 8px; color: var(--text-sub); font-size: 13px; }
 @media (max-width: 760px) {
   .hsr-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -120,30 +120,29 @@ html body .home-sector-rotation .hsr-name { font-size: 13px; }
   .hsr-layout .hsr-chg { min-width: 22px; font-size: 12px; }
 }
 html.dark .hsr-layout .hsr-col { background: var(--dk-hover); }
-.hsr-map svg { display: block; width: 100%; max-width: 720px; height: auto; margin-inline: auto; font-size: 11.5px; }
-.hsr-q { opacity: .025; }
-.hsr-q.is-lead { fill: var(--num-up, #c75c58); }
-.hsr-q.is-emerge { fill: var(--ui-accent, #075759); }
-.hsr-q.is-weak { fill: var(--text-sub, #69747c); }
-.hsr-q.is-lag { fill: var(--num-down, #527eb6); }
+.hsr-map svg { display: block; width: 100%; max-width: 960px; height: auto; margin-inline: auto; font-size: 11.5px; }
+.hsr-q { fill:var(--text-sub, #69747c); opacity:.055; }
+.hsr-q.is-lead { fill:var(--chart-fill-up, #FAE8E7); opacity:.8; }
+.hsr-q.is-lag { fill:var(--chart-fill-down, #E4EDF8); opacity:.8; }
+html.dark .hsr-q.is-lead, html.dark .hsr-q.is-lag { opacity:.13; }
 .hsr-axis { stroke: currentColor; stroke-opacity: .12; stroke-width: 1; }
 .hsr-qlabel { fill: currentColor; fill-opacity: .8; font-size: 11px; font-weight: 600; }
 .hsr-pt { cursor: pointer; }
 .hsr-pt:focus-visible circle { stroke: var(--ui-accent, #075759); stroke-width: 3px; }
-.hsr-pt circle { stroke: #fff; stroke-width: 1.5; fill: var(--num-down, #527eb6); }
-.hsr-pt.is-emerging circle { fill: var(--ui-accent, #075759); }
-.hsr-pt.is-leading circle { fill: var(--num-up, #c75c58); }
-.hsr-pt.is-weakening circle { fill: var(--text-sub, #69747c); }
-.hsr-pt.is-lagging circle { fill: var(--num-down, #527eb6); }
-.hsr-pt.is-neutral circle { fill: #d5d9df; }
+.hsr-pt circle { stroke:#fff; stroke-width:1.5; fill:var(--text-sub, #69747c); }
+.hsr-pt.is-quadrant-up circle { fill:var(--num-up, #c75c58); }
+.hsr-pt.is-quadrant-down circle { fill:var(--num-down, #527eb6); }
 .hsr-pt text { fill: currentColor; font-size: 11.5px; paint-order: stroke; stroke: var(--card-bg, #fff); stroke-width: 3px; }
 html.dark .hsr-pt circle { stroke: var(--dk-card, #1a1b1d); }
 html.dark .hsr-pt text { stroke: var(--dk-card, #1a1b1d); }
-.hsr-map-note { margin: 4px 0 0; font-size: 11px; opacity: .65; }
+.hsr-map-note { margin: 18px 0 0; font-size: 11px; line-height:1.65; color:var(--text-sub); }
 
 /* SVG-only viewport; the phase tiles stay at their original size. */
-.hsr-map-controls { box-sizing: border-box; width: 100%; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
-.hsr-map-controls > span { flex-basis: 100%; margin-right: auto; color: var(--text-sub); font-size: 11px; }
+.hsr-chart-frame { width:100%; max-width:960px; margin-inline:auto; }
+.hsr-map-controls { box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 12px; width:100%; margin-bottom:12px; }
+.hsr-map-controls > span { color:var(--text-sub); font-size:11px; line-height:1.45; }
+.hsr-map-actions { display:flex; align-items:center; justify-content:flex-end; gap:6px; }
+@media(max-width:480px) { .hsr-map-controls { grid-template-columns:minmax(0,1fr); } }
 .hsr-map-controls button { min-width: 30px; min-height: 30px; padding: 3px 8px; border: 1px solid var(--ui-border); border-radius: 8px; color: inherit; background: var(--ui-card-surface); font: inherit; font-size: 12px; cursor: pointer; }
 .hsr-map-controls output { min-width: 40px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
 .hsr-map svg.is-zoomed { cursor: grab; }

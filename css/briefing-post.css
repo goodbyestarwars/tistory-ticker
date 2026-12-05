@@ -30,10 +30,12 @@
 
 /* 표 모양은 공통 UI를 사용하고 본문 여백만 유지한다. */
 .contents_style.nine-briefing-post table {
+  width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   margin: 4px 0 18px;
 }
+.contents_style.nine-briefing-post .nbp-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; box-sizing: border-box; }
 .contents_style.nine-briefing-post th,
 .contents_style.nine-briefing-post td {
   /* 글 원래 여백(8px 10px)을 유지해야 고정 너비 표가 가로 스크롤 없이 들어간다. */
