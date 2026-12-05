@@ -256,7 +256,7 @@ assert.equal(t.rankChangeHtml_({ rank_change: null, prev_rank: null, rank_basis:
   console.log('us sectors ok');
 }
 
-// ---------- 페이지 전체 과거 날짜 보기(2026-12-05): 그날 브리핑 + 마감 집계, 오늘 AI 해설 섞지 않음 ----------
+// ---------- 페이지 전체 과거 날짜 보기(2026-12-05): 선택일부터 현재의 기간 추이 + 당시 브리핑, 오늘 AI 해설 섞지 않음 ----------
 (async () => {
   const el = (extra = {}) => Object.assign({ innerHTML: '', textContent: '', attrs: {}, listeners: {}, value: '', open: true,
     addEventListener(k, f) { this.listeners[k] = f; }, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; }, removeAttribute(k) { delete this.attrs[k]; },
@@ -268,11 +268,11 @@ assert.equal(t.rankChangeHtml_({ rank_change: null, prev_rank: null, rank_basis:
   const container = { querySelector: (q) => q.includes('open') ? button : dialog };
   t.AI_STATE_.comments = { brief_summary: { text: '오늘 해설', generatedAt: 'x' } };
   const calls = [];
-  sb.window.NineAPI = { data: (url) => { calls.push(url); return url.includes('morning-briefing') ? Promise.resolve(payload(brief())) : Promise.resolve({ asOf: '2026-10-26', closeOverview: {} }); } };
+  sb.window.NineAPI = { data: (url) => { calls.push(url); return url.includes('morning-briefing') ? Promise.resolve(payload(brief())) : Promise.resolve({startDate:'2026-10-26',endDate:new URL(url).searchParams.get('end'),points:[],summary:{KOSPI:{},KOSDAQ:{}},briefing:[],calendarDays:41,tradingDays:30,observedSessions:0}); } };
   t.wireCloseHistory_(container, () => ({}));
   form.listeners.submit({ preventDefault() {} });
   await new Promise(r => setTimeout(r, 10));
-  assert(calls.some(u => u.endsWith('morning-briefing?date=2026-10-26')) && calls.some(u => u.includes('market-temp?date=2026-10-26')), calls.join(','));
+  assert(calls.some(u => u.endsWith('morning-briefing?date=2026-10-26')) && calls.some(u => u.includes('market-temp/trend?start=2026-10-26&end=')), calls.join(','));
   assert(hb.innerHTML.includes('하락 우세') && hb.innerHTML.includes('새벽 미국 장 브리핑'), '과거 브리핑 표시');
   assert(!hb.innerHTML.includes('오늘 해설'), '오늘 AI 해설 섞지 않음');
   assert.equal(t.AI_STATE_.comments.brief_summary.text, '오늘 해설', 'AI 상태 복원');
@@ -280,6 +280,6 @@ assert.equal(t.rankChangeHtml_({ rank_change: null, prev_rank: null, rank_basis:
   sb.window.NineAPI.data = (url) => url.includes('morning-briefing') ? Promise.resolve(payload(null)) : Promise.reject(new Error('x'));
   form.listeners.submit({ preventDefault() {} });
   await new Promise(r => setTimeout(r, 10));
-  assert(hb.innerHTML.includes('확정된 새벽 미국 장 브리핑이 없습니다') && status.textContent.includes('마감 자료를 가져오지 못했습니다'), hb.innerHTML + status.textContent);
+  assert(hb.innerHTML.includes('확정된 새벽 미국 장 브리핑이 없습니다') && status.textContent.includes('기간 흐름을 가져오지 못했습니다'), hb.innerHTML + status.textContent);
   console.log('history page ok');
 })().catch(e => { console.error(e); process.exit(1); });

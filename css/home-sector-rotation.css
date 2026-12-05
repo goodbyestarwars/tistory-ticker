@@ -140,3 +140,14 @@ html.dark .hsr-layout .hsr-col { background: var(--dk-hover); }
 html.dark .hsr-pt circle { stroke: var(--dk-card, #1a1b1d); }
 html.dark .hsr-pt text { stroke: var(--dk-card, #1a1b1d); }
 .hsr-map-note { margin: 4px 0 0; font-size: 11px; opacity: .65; }
+
+/* SVG-only viewport; the phase tiles stay at their original size. */
+.hsr-map-controls { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
+.hsr-map-controls > span { margin-right: auto; color: var(--text-sub); font-size: 11px; }
+.hsr-map-controls button { min-width: 30px; min-height: 30px; padding: 3px 8px; border: 1px solid var(--ui-border); border-radius: 8px; color: inherit; background: var(--ui-card-surface); font: inherit; font-size: 12px; cursor: pointer; }
+.hsr-map-controls output { min-width: 40px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+.hsr-map svg.is-zoomed { cursor: grab; }
+.hsr-map svg.is-panning, .hsr-map svg.is-panning * { cursor: grabbing; }
+.hsr-map svg { user-select: none; }
+html.dark .hsr-map-controls button { background: var(--dk-card); border-color: var(--dk-line); }
+@media (pointer: coarse) { .hsr-map-controls button { min-width: 44px; min-height: 44px; } }
