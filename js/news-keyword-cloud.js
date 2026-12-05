@@ -158,7 +158,7 @@
     return text.replace(new RegExp('(^|[^A-Za-z0-9가-힣])' + escaped +
       '(?=$|[^A-Za-z0-9가-힣]|[은는이가을를의에와과도만])', 'gi'), '$1 ');
   }
-  function fromHeadlines(items, titleOf, safeHref, matcher) {
+  function fromHeadlines(items, titleOf, safeHref, matcher, options) {
     var seenLinks = new Set(), seenTitles = new Set(), buckets = new Map(), articles = [];
     var entities = matcher || global.NineNewsStocks;
     items.forEach(function (item) {
@@ -191,6 +191,12 @@
         });
       }
       terms(freeText).forEach(function (term) { add(term, 'topic', term); });
+      // The server archive uses this same extraction, including singleton terms.
+      // It persists keyword facts, never a second tokenizer or article bodies.
+      if (options && options.onArticle) options.onArticle(item, article, Array.from(inArticle).map(function (key) {
+        var word = buckets.get(key);
+        return {key:key,text:word.text,kind:word.kind,group:word.group,relation:word.relation};
+      }));
     });
     var keywords = Array.from(buckets.values())
       .filter(function (word) { return word.count >= 2; })

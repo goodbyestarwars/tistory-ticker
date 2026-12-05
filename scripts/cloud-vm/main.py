@@ -57,6 +57,7 @@ import naver_news
 import news_aggregator
 import news_window
 import news_momentum
+import news_keyword_history
 import invest_opinion
 import research_reports
 import investor_flow
@@ -4281,6 +4282,19 @@ def foreign_news_endpoint(request: Request, limit: int = Query(20, ge=1, le=70),
         'sourceStatus': news_aggregator.rss_source_status('us'),
         'officialItems': news_window.recent_items(news_aggregator.get_official_news('us'), 'us', window_seconds=hours * 3600),
     })
+
+
+@app.get('/news-keyword-history')
+def news_keyword_history_endpoint(request: Request,
+                                  period: str = Query('week', pattern='^(day|week|month)$'),
+                                  date: str = Query('', max_length=10),
+                                  market: str = Query('all', pattern='^(all|domestic|us|official|crypto)$')):
+    """Public collected-headline keyword facts. SQLite read only; no provider calls."""
+    _check_rate_limit('news_keyword_history', request, max_per_window=30)
+    try:
+        return envelope(news_keyword_history.snapshot(period, date or None, market))
+    except ValueError:
+        raise HTTPException(status_code=400, detail='invalid date or future date')
 
 
 @app.get('/news-momentum/{code}')

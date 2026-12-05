@@ -39,6 +39,8 @@ scripts/cloud-vm/*.db-shm
 scripts/cloud-vm/*.db.lock
 scripts/cloud-vm/backups/
 /news_momentum.db
+/news_keyword_history.db
+/news_keyword_history.db-*
 /news_momentum.db-*
 /news_momentum.db.lock
 /news_momentum.db.disabled.*

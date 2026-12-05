@@ -201,6 +201,10 @@ GAS `getStrategyScanResult`와 필드 projection이 같다. 파일 mtime별 JSON
 | 호출 예시 | `curl "https://goodbyestar.cloud/investor-flow/005930?name=삼성전자"` |
 | 오류 응답 예시 | 데이터 없음 → 404 `{"detail":"해당 종목의 공매도/대차/수급 데이터를 찾을 수 없습니다."}` |
 
+### `GET /news-keyword-history`
+
+2026-12-06: 공개·IP당 분당30회. `period=day|week|month`(기본week), `date=YYYY-MM-DD`(기본KST오늘·미래/잘못된 날짜400), `market=all|domestic|us|official|crypto`(기본all, all은한국+미국). `data`에 `version:headline-facts-v1`, 기간start/end(양끝 포함), articleCount, previousArticleCount, keywords(최소2건·상위80개), periods, availableStart/End, collectionStartedAt/lastCapturedAt, partial:true, timeZone:Asia/Seoul을 반환한다. 키워드의key/text/kind/group/relation/count/previousCount/articles/series를 제공하며 series는14일/8주/6개월의start/end/articleCount/count다. 미집계null과 수집 기사 안 미언급0을 구분한다. articles는발행일10일 내 대표최대5건, 이후집계만남긴다. 수집표본·과거부분범위이며 완전수집/관심도/긍부정 점수가 아니다. SQLite읽기전용·공급자/번역/백필/저장/폴링 없음.
+
 ### `GET /news-momentum/{code}`
 
 2026-11-13: 기존 `topics`/DataLab 계약은 보존하고 `keywordCloud`를 추가한다. `null`은 관련성 재집계 대기(기존 집계를 대체 표시하지 않음). v2는 `dataAsOf`·`generatedAt`·`stale`·`expired`·`rejectedCount`·`verifiedTopicNames`와 `windows["7"|"30"] = {articleCount, keywords:[{text,count,articles:[{title,url,date}]}]}`다. 제목에서 이메일·URL·기자 서명을 제거한 뒤 기업명/명시적 별칭을 확인하고, 동일 제목/URL 중복 제거 후 제목 핵심어별 기사 수를 센다. 최소 2건·상위40개, 링크는 최근20일 대표 최대5건이다. 검색 결과 표본이며 전체시장 빈도·긍부정 점수가 아니다. 부분 수집·기준일은 명시한다. 배치 예산·순환 커서·사용자 요청의 외부 API 미호출은 유지한다.

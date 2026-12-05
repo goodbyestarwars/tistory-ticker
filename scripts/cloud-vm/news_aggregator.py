@@ -13,6 +13,7 @@ import os
 import re
 import sqlite3
 import subprocess
+import news_keyword_history
 import threading
 import time
 import urllib.parse
@@ -753,6 +754,7 @@ def get_general_news(alpha_api_key='', finnhub_api_key='', limit=20, ttl_sec=Non
         # 캐시를 맞춘 요청은 외부 번역 왕복을 기다리지 않는다(2026-09-08 실측:
         # src=cache인데 5.8초였던 원인). 빠진 제목은 백그라운드가 채운다.
         translate_news_titles(cached_items, max_items=min(20, len(cached_items)), allow_fetch=False)
+        news_keyword_history.capture('us', cached_items)
         return list(cached_items[:max(1, int(limit))])
 
     # 2026-08-31: 아래 갱신은 여러 공급자(RSS 2곳 + Finnhub + Alpha)를 다 받을 때까지
@@ -798,6 +800,7 @@ def get_general_news(alpha_api_key='', finnhub_api_key='', limit=20, ttl_sec=Non
             item.pop('_published_ts', None)
         translate_news_titles(selected, max_items=min(20, len(selected)))
         _general_news_cache = (now, selected)
+        news_keyword_history.capture('us', selected)
         return list(selected[:max(1, int(limit))])
     finally:
         GENERAL_NEWS_CACHE_LOCK.release()
@@ -1429,6 +1432,7 @@ def get_crypto_news(limit=20):
         _crypto_news_cache = {'items': items, 'stale': len(successful) != len(CRYPTO_NEWS_FEEDS),
                               'updatedAt': datetime.now(timezone.utc).isoformat() if successful else _crypto_news_cache['updatedAt']}
         _crypto_news_checked_at = time.time()
+        news_keyword_history.capture('crypto', items)
         return snapshot()
     finally:
         _crypto_news_lock.release()

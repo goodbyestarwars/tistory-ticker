@@ -10,7 +10,7 @@
  * 홈의 경제 종합뉴스(js/home-economic-news.js)는 **지금 시장 하나만** 보여준다
  * (장중이면 국내, 프리마켓부터는 미국). 이 페이지는 두 시장을 함께 놓는 자리다.
  *
- * 데이터는 이미 있는 엔드포인트를 그대로 쓴다. 새 백엔드 경로를 만들지 않는다.
+ * 기사 목록은 기존 엔드포인트를 사용하고, 기간별 키워드는 저장 이력만 읽는다.
  *   GET /domestic-news?kind=news&limit=N   네이버 국내 뉴스(공시 제외)
  *   GET /foreign-news?limit=N              CNBC/Bloomberg RSS + Finnhub + Alpha Vantage
  * 미국 기사는 서버가 title_ko를 채워 주면 그것을 우선 쓴다(원문은 title에 남는다).
@@ -222,13 +222,22 @@
       + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span data-mn-refresh-label>갱신</span></button>'
       + '<small class="nt-stamp" data-mn-updated>자동 갱신 대기 중</small></div></div>'
       + '</div>'
-      + '<section class="mn-keywords" aria-label="뉴스 핵심 키워드"><h3>뉴스에서 반복된 키워드</h3>'
-      + '<p data-mn-cloud-meta>현재 탭의 이번 주 월~일 기사 제목을 집계합니다.</p>'
+      + '<section class="mn-keywords" aria-label="뉴스 핵심 키워드"><h3>뉴스 키워드 흐름</h3>'
+      + '<div class="mn-cloud-periods" role="group" aria-label="키워드 집계 단위">'
+      + '<button type="button" data-mn-period="day" aria-pressed="false">일별</button>'
+      + '<button type="button" data-mn-period="week" aria-pressed="true">주별</button>'
+      + '<button type="button" data-mn-period="month" aria-pressed="false">월별</button></div>'
+      + '<div class="mn-cloud-dates"><button type="button" data-mn-step="-1" aria-label="이전 집계 기간">이전</button>'
+      + '<label>기준일 <input type="date" data-mn-cloud-date aria-label="키워드 기준일"></label>'
+      + '<button type="button" data-mn-step="1" aria-label="다음 집계 기간">다음</button>'
+      + '<button type="button" data-mn-cloud-today>오늘</button></div>'
+      + '<p data-mn-cloud-meta aria-live="polite">저장된 뉴스 키워드를 조회합니다.</p>'
       + '<div class="mn-cloud-groups" role="group" aria-label="반복 키워드 종류">'
       + '<button type="button" data-mn-cloud-group="all" aria-pressed="true">전체</button>'
       + '<button type="button" data-mn-cloud-group="entity" aria-pressed="false">기업·인물</button>'
       + '<button type="button" data-mn-cloud-group="topic" aria-pressed="false">시장·산업 이슈</button></div>'
       + '<div class="news-keyword-cloud" data-mn-cloud role="group" aria-label="반복 키워드"></div>'
+      + '<section class="mn-keyword-flow" data-mn-cloud-flow aria-label="키워드 기간 비교"></section>'
       + '<details class="mn-keywords-all"><summary>전체 키워드·기사 수</summary><div data-mn-cloud-all></div></details>'
       + '<section class="mn-keywords-evidence" data-mn-cloud-evidence hidden aria-live="polite"></section>'
       + '</section>'
@@ -283,17 +292,70 @@
   }
 
   var cloudRenderToken = 0, cloudObserver = null, cloudGroup = 'all';
+  var cloudPeriod = 'week', cloudDate = '', cloudMemo = new Map();
+  function kstToday() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0,10); }
+  function shiftKeywordDate(anchor, period, direction) {
+    var day = new Date(anchor + 'T00:00:00Z');
+    if (period === 'month') { day.setUTCDate(1); day.setUTCMonth(day.getUTCMonth() + direction); }
+    else day.setUTCDate(day.getUTCDate() + direction * (period === 'week' ? 7 : 1));
+    var result = day.toISOString().slice(0,10);
+    return result > kstToday() ? kstToday() : result;
+  }
+  function loadKeywordHistory_() {
+    var date = cloudDate || kstToday(), key = [cloudPeriod,date,state.view].join(':');
+    var memo = cloudMemo.get(key);
+    if (memo && Date.now() - memo.at < STALE_MS) return memo.promise;
+    var promise = global.NineHttp.json('https://goodbyestar.cloud/news-keyword-history?period=' + cloudPeriod
+      + '&date=' + date + '&market=' + state.view, {timeoutMs:FETCH_TIMEOUT_MS}).then(function (payload) {
+      var data = payload && payload.data || payload;
+      if (!data || data.version !== 'headline-facts-v1' || !Array.isArray(data.keywords)) throw new Error('Invalid keyword history');
+      return data;
+    }).catch(function (error) { cloudMemo.delete(key); throw error; });
+    if (cloudMemo.size >= 24) cloudMemo.delete(cloudMemo.keys().next().value);
+    cloudMemo.set(key,{at:Date.now(),promise:promise});
+    return promise;
+  }
+  function wireKeywordPeriods_(container) {
+    var date = container.querySelector('[data-mn-cloud-date]');
+    function redraw() {
+      date.value = cloudDate || kstToday(); date.max = kstToday();
+      container.querySelectorAll('[data-mn-period]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.mnPeriod === cloudPeriod));
+      });
+      renderKeywordCloud_(container, [], []);
+    }
+    container.querySelectorAll('[data-mn-period]').forEach(function (b) {
+      b.onclick = function () { cloudPeriod = b.dataset.mnPeriod; redraw(); };
+    });
+    container.querySelectorAll('[data-mn-step]').forEach(function (b) {
+      b.onclick = function () { cloudDate = shiftKeywordDate(cloudDate || kstToday(), cloudPeriod, Number(b.dataset.mnStep)); redraw(); };
+    });
+    date.onchange = function () {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date.value) || date.value > kstToday()) return;
+      cloudDate = date.value; redraw();
+    };
+    container.querySelector('[data-mn-cloud-today]').onclick = function () { cloudDate = ''; redraw(); };
+    date.value = kstToday(); date.max = kstToday();
+  }
+
   function renderKeywordCloud_(container, items, failed) {
     var token = ++cloudRenderToken;
     var area = container.querySelector('[data-mn-cloud]');
     if (!area) return;
-    global.NineUI.loadKeywordCloud().then(function (shared) {
+    if (cloudObserver) cloudObserver.disconnect();
+    area.replaceChildren(); area.textContent = '키워드 흐름을 조회하는 중입니다.';
+    area.style.height = 'auto';
+    container.querySelector('[data-mn-cloud-meta]').textContent = '선택한 기간의 저장 자료를 조회합니다.';
+    ['[data-mn-cloud-all]','[data-mn-cloud-flow]','[data-mn-cloud-evidence]'].forEach(function (s) { container.querySelector(s).replaceChildren(); });
+    Promise.all([global.NineUI.loadKeywordCloud(), loadKeywordHistory_()]).then(function (results) {
+      var shared = results[0], model = results[1];
       if (token !== cloudRenderToken || !container.isConnected) return;
       // Company IDs and verified people come from the same shared matcher used
       // by the home news; headline metadata is never modified.
-      var model = shared.fromHeadlines(items, displayTitle, safeHref, global.NineNewsStocks), selected = '';
+      var selected = '';
       var all = container.querySelector('[data-mn-cloud-all]');
       var evidence = container.querySelector('[data-mn-cloud-evidence]');
+      var flow = container.querySelector('[data-mn-cloud-flow]');
       var tabs = Array.prototype.slice.call(container.querySelectorAll('[data-mn-cloud-group]'));
       var groupCounts = {
         all:model.keywords.length,
@@ -304,10 +366,63 @@
       evidence.replaceChildren(); evidence.hidden = true;
       container.querySelector('[data-mn-cloud-meta]').textContent =
         (VIEWS.filter(function (v) { return v.key === state.view; })[0] || VIEWS[0]).label
-        + ' · 이번 주 월~일 수집 기사 ' + model.articleCount + '건 · 2건 이상 반복된 최대 80개 중 '
+        + ' · ' + model.start + ' ~ ' + model.end + ' (KST) · 수집 기사 ' + model.articleCount + '건 · 2건 이상 반복된 최대 80개 중 '
         + model.keywords.length + '개' + (model.totalKeywords > 80 ? ' (전체 ' + model.totalKeywords + '개)' : '')
-        + ' · 기업·인물/시장 이슈 분리 · 글자 크기=기사 수 (긍부정 점수 아님)'
-        + (failed.length ? ' · 일부 시장 수집 실패' : '');
+        + ' · 글자 크기=기사 수'
+        + (model.collectionStartedAt ? ' · 누적 시작 ' + model.collectionStartedAt.slice(0,10) : ' · 누적 집계 준비 중')
+        + (model.availableStart ? ' · 저장 자료 ' + model.availableStart + ' ~ ' + model.availableEnd : '')
+        + ' · 수집 표본·과거는 부분 집계. 자료 없는 기간은 미집계이며, 진행 중 기간은 이전 완료 기간과 길이가 다릅니다.';
+      var next = container.querySelector('[data-mn-step="1"]');
+      if (next) next.disabled = model.end >= kstToday();
+      function seriesHtml(word) {
+        var max = Math.max.apply(null, word.series.map(function (p) { return p.count || 0; }).concat([1]));
+        return '<div class="mn-flow-series" role="list" aria-label="' + escapeHtml(word.text) + ' 기간별 기사 수">'
+          + word.series.map(function (p) {
+            var missing = p.count == null, share = missing ? '' : ' · ' + (100*p.count/p.articleCount).toFixed(1) + '%';
+            return '<div class="mn-flow-point" role="listitem"><span>' + p.start + '</span>'
+              + '<span class="mn-flow-track">' + (missing ? '' : '<span style="width:' + (100*p.count/max).toFixed(2) + '%"></span>') + '</span>'
+              + '<span>' + (missing ? '미집계' : p.count + '건' + share) + '</span></div>';
+          }).join('') + '</div><p>키워드 기사 수 / 해당 기간 수집 기사 수. 미집계는 0건과 다릅니다. 긍부정·투자 점수가 아닙니다.</p>';
+      }
+      function selectWord(word) {
+        selected = word.key || word.text;
+        container.querySelectorAll('[data-word]').forEach(function (entry) {
+          entry.setAttribute('aria-pressed', String(entry.dataset.word === selected));
+        });
+        evidence.hidden = false;
+        var articles = (word.articles || []).filter(function (a) { return safeHref(a.url); });
+        evidence.innerHTML = '<h4>' + escapeHtml(word.text) + ' · 기간별 흐름</h4>' + seriesHtml(word)
+          + '<h4>선택 기간 근거 기사</h4>' + (articles.length ? '<ul>' + articles.map(function (a) {
+            return '<li><a href="' + escapeHtml(safeHref(a.url)) + '" target="_blank" rel="noopener noreferrer">'
+              + escapeHtml(a.title) + '</a></li>';
+          }).join('') + '</ul>' : '<p>이 기간의 제목·링크 보관 기간(10일)이 지났거나 근거 기사가 없습니다. 키워드 집계만 보존합니다.</p>');
+      }
+      function renderFlow(words) {
+        flow.replaceChildren();
+        if (!words.length) {
+          flow.textContent = model.articleCount ? '선택한 분류에 2건 이상 반복된 키워드가 없습니다.' : '이 기간에 저장된 집계가 없습니다. 다른 날짜를 선택해 주세요.';
+          return;
+        }
+        var heading = document.createElement('h4'); heading.textContent = '이전 기간과 키워드 흐름'; flow.appendChild(heading);
+        var note = document.createElement('p');
+        note.textContent = '기사 수와 수집 기사 중 비중을 비교합니다. 키워드를 누르면 ' + ({day:'최근 14일',week:'최근 8주',month:'최근 6개월'}[cloudPeriod])
+          + ' 흐름을 봅니다. 수집 범위·기사량이 달라 단순 증감이 관심도 변화를 뜻하지 않습니다.';
+        flow.appendChild(note);
+        var table = document.createElement('table');
+        table.innerHTML = '<thead><tr><th scope="col">키워드</th><th scope="col">선택 기간</th><th scope="col">이전 기간</th><th scope="col">비중 변화</th></tr></thead><tbody></tbody>';
+        words.slice(0,10).forEach(function (word) {
+          var row = document.createElement('tr'), name = document.createElement('td');
+          name.appendChild(button(word)); row.appendChild(name);
+          var share = 100 * word.count / model.articleCount;
+          var previousShare = word.previousCount == null ? null : 100 * word.previousCount / model.previousArticleCount;
+          [word.count + '건 · ' + share.toFixed(1) + '%', word.previousCount == null ? '미집계' : word.previousCount + '건 · ' + previousShare.toFixed(1) + '%',
+            previousShare == null ? '비교 없음' : ((share-previousShare > 0 ? '+' : '') + (share-previousShare).toFixed(1) + '%p')].forEach(function (value) {
+            var cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell);
+          });
+          table.querySelector('tbody').appendChild(row);
+        });
+        var scroll = document.createElement('div'); scroll.className = 'mn-flow-table'; scroll.appendChild(table); flow.appendChild(scroll);
+      }
       function kindLabel(word) {
         return word.kind === 'company' ? '기업' : word.kind === 'person' ? '인물' : '이슈';
       }
@@ -319,19 +434,7 @@
         b.title = word.text + ' · ' + word.count + '건' +
           (word.kind === 'person' && word.relation ? ' · ' + word.relation + ' 관련 인물' : '');
         b.textContent = word.text;
-        b.onclick = function () {
-          selected = b.dataset.word;
-          container.querySelectorAll('[data-word]').forEach(function (entry) {
-            entry.setAttribute('aria-pressed', String(entry.dataset.word === selected));
-          });
-          evidence.hidden = false;
-          evidence.innerHTML = '<h4>' + escapeHtml(word.text) + ' · ' + word.count + '건'
-            + (word.kind === 'person' && word.relation ? ' · ' + escapeHtml(word.relation) + ' 관련 인물' : '')
-            + '</h4><ul>' + word.articles.map(function (a) {
-              return '<li><a href="' + escapeHtml(a.url) + '" target="_blank" rel="noopener noreferrer">'
-                + escapeHtml(a.title) + '</a></li>';
-            }).join('') + '</ul>';
-        };
+        b.onclick = function () { selectWord(word); };
         return b;
       }
       function activeWords() {
@@ -356,6 +459,7 @@
         });
         evidence.hidden = true; evidence.replaceChildren(); selected = '';
         layout();
+        renderFlow(activeWords());
       }
       tabs.forEach(function (tab) {
         tab.onclick = function () {
@@ -376,7 +480,10 @@
       }
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     }).catch(function () {
-      if (token === cloudRenderToken) area.textContent = '키워드를 불러오지 못했습니다. 뉴스 목록은 아래에서 확인할 수 있습니다.';
+      if (token === cloudRenderToken) {
+        area.textContent = '키워드 이력을 불러오지 못했습니다. 갱신 버튼으로 다시 조회할 수 있습니다.';
+        container.querySelector('[data-mn-cloud-meta]').textContent = '조회 실패 · 뉴스 목록은 아래에서 확인할 수 있습니다.';
+      }
     });
   }
 
@@ -495,9 +602,10 @@
     if (!container) return;
     state.container = container;
     container.innerHTML = buildShell();
+    wireKeywordPeriods_(container);
     var refreshButton = container.querySelector('[data-mn-refresh]');
     if (refreshButton) {
-      refreshButton.addEventListener('click', function () { refresh(container); });
+      refreshButton.addEventListener('click', function () { cloudMemo.clear(); refresh(container); });
     }
     container.querySelectorAll('[data-mn-view]').forEach(function (tab) {
       tab.addEventListener('click', function () {
@@ -536,7 +644,8 @@
   var MainNews = {
     init: init, fetchJson: fetchJson, weekWindow:weekWindow, loadWeek:loadWeek,
     urls: { kr: DOMESTIC_API_URL, us: US_API_URL },
-    dateValue: dateValue, timeLabel: timeLabel, sourceLabel: sourceLabel, displayTitle: displayTitle, safeHref: safeHref
+    dateValue: dateValue, timeLabel: timeLabel, sourceLabel: sourceLabel, displayTitle: displayTitle, safeHref: safeHref,
+    shiftKeywordDate:shiftKeywordDate
   };
   global.MainNews = MainNews;
 

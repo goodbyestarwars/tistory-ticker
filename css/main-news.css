@@ -170,3 +170,33 @@ html.dark #main-news .mn-tab.is-active { border-color: var(--dk-down); backgroun
 #main-news .mn-source-status {margin:16px 0;color:var(--text-secondary,#7a8490);font-size:11px;line-height:1.7;}
 #main-news .mn-source-status summary {cursor:pointer;}
 #main-news .mn-source-status ul {padding-left:18px;}
+
+/* Period navigation and collected-headline history share the site's flat tokens. */
+#main-news :is(.mn-cloud-periods,.mn-cloud-dates) { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+#main-news :is(.mn-cloud-periods,.mn-cloud-dates) button,
+#main-news .mn-cloud-dates input { border:1px solid var(--ui-rule); border-radius:var(--ui-radius-inner,8px); background:var(--ui-surface); color:var(--ui-ink); font:500 13px/1.4 var(--font-ui); padding:7px 11px; min-height:36px; box-sizing:border-box; }
+#main-news .mn-cloud-periods button[aria-pressed="true"] { background:var(--ui-ink); color:var(--ui-surface); font-weight:700; }
+#main-news :is(.mn-cloud-periods,.mn-cloud-dates) button { cursor:pointer; }
+#main-news .mn-cloud-dates label { display:flex; align-items:center; gap:6px; color:var(--ui-muted); font-size:12px; }
+#main-news .mn-cloud-dates button:disabled { opacity:.4; cursor:default; }
+#main-news :is(.mn-cloud-periods,.mn-cloud-dates,.mn-keyword-flow) :is(button,input):focus-visible { outline:2px solid var(--ui-ink); outline-offset:2px; }
+#main-news .mn-keyword-flow { margin:18px 0; font-size:12px; color:var(--ui-ink); }
+#main-news .mn-keyword-flow h4 { margin:0 0 8px; font-size:14px; }
+#main-news .mn-flow-table { max-width:100%; overflow-x:auto; }
+#main-news .mn-keyword-flow table { width:100%; min-width:480px; border-collapse:collapse; font-size:12px; }
+#main-news .mn-keyword-flow :is(th,td) { padding:9px 8px; text-align:right; white-space:nowrap; border:0; border-bottom:1px solid var(--ui-rule); font-variant-numeric:tabular-nums; }
+#main-news .mn-keyword-flow :is(th,td):first-child { text-align:left; }
+#main-news .mn-keyword-flow button { border:0; background:transparent; color:var(--ui-ink); font:600 12px/1.5 var(--font-ui); cursor:pointer; white-space:normal; text-align:left; }
+#main-news .mn-keyword-flow button[aria-pressed="true"] { text-decoration:underline; text-underline-offset:3px; }
+#main-news .mn-flow-series { display:grid; gap:7px; margin:14px 0; }
+#main-news .mn-flow-point { display:grid; grid-template-columns:82px minmax(30px,1fr) 110px; align-items:center; gap:10px; font-size:12px; font-variant-numeric:tabular-nums; }
+#main-news .mn-flow-point > span:last-child { text-align:right; }
+#main-news .mn-flow-track { display:block; height:12px; border-radius:3px; background:var(--ui-glass-panel,var(--ui-rule)); overflow:hidden; }
+#main-news .mn-flow-track > span { display:block; height:100%; background:var(--ui-ink); opacity:.7; }
+html.dark #main-news .mn-cloud-dates input { color-scheme:dark; }
+@media(max-width:400px) {
+  #main-news .mn-cloud-dates { gap:5px; }
+  #main-news .mn-cloud-dates :is(button,input) { padding:7px; font-size:12px; }
+  #main-news .mn-cloud-dates label { font-size:11px; }
+  #main-news .mn-flow-point { grid-template-columns:76px minmax(20px,1fr) 99px; gap:6px; font-size:11px; }
+}
