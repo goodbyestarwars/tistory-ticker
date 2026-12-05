@@ -424,7 +424,7 @@
     var themes = [];
     sectorEntries(code).forEach(function (row) { if (themes.indexOf(row.sector) < 0) themes.push(row.sector); });
     pane.innerHTML = '<div class="ssw-co-head"><b>' + esc(state.name) + '</b><small>' + esc(code) + '</small><span class="ssw-co-industry" hidden></span></div>'
-      + (themes.length ? '<p class="ssw-chips" aria-label="KRICS 업종 (2026-10-30 기준)">' + themes.slice(0, 6).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</p>' : '')
+      + (themes.length ? '<p class="ssw-chips" aria-label="사이트 공통 세부 섹터">' + themes.slice(0, 6).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</p>' : '')
       + '<div class="ssw-co-profile"><p class="ssw-state" role="status">기업 개요를 불러오는 중입니다.</p></div>'
       + '<div class="ssw-co-fund"><p class="ssw-state" role="status">재무·지표를 불러오는 중입니다.</p></div>'
       + '<a class="ssw-more" href="/page/foreign-flow?code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent(state.name) + '">종목분석에서 펀더멘탈 자세히 보기 →</a>'

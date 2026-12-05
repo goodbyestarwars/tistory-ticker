@@ -587,7 +587,7 @@
       return body.categories && typeof body.categories === 'object' && !Array.isArray(body.categories)
         && Object.prototype.hasOwnProperty.call(body, 'scannedAt');
     }, options).then(function (body) {
-      if (body.classification && body.classification.basis === 'KRICS') return body;
+      if (body.classification && body.classification.basis === '9Pay 사업분야') return body;
       // GAS fallback may still contain WICS grouping. Only regroup the display;
       // retain every candidate, numeric field and the calculation sector.
       return industryMap().catch(function () { return {}; }).then(function (mapping) {
@@ -597,7 +597,7 @@
           Object.keys(category.sectors || {}).forEach(function (name) {
             ((category.sectors[name] || {}).matches || []).forEach(function (row) {
               var info = mapping[row.code] || {}, label = info.industry || '업종 미확인';
-              var copy = Object.assign({}, row, {calculationSector:row.sector || name, sector:label, industry:label});
+              var copy = Object.assign({}, row, {calculationSector:row.calculationSector || row.sector || name, sector:label, industry:label});
               if (!grouped[label]) grouped[label] = {name:label, matches:[]};
               grouped[label].matches.push(copy);
             });
@@ -608,7 +608,7 @@
             row.sector = (mapping[row.code] || {}).industry || '업종 미확인';
           });
         });
-        body.classification = {basis:'KRICS', asOf:'2026-10-30'};
+        body.classification = {basis:'9Pay 사업분야', asOf:'2026-12-05'};
         return body;
       });
     });
@@ -619,7 +619,7 @@
     if (industryPromise) return industryPromise;
     industryPromise = new Promise(function (resolve, reject) {
       var tag = document.createElement('script');
-      tag.src = ((global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krics-map.js';
+      tag.src = ((global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/site-sector-map.js';
       tag.async = true;
       tag.onload = function () { global.KRICS_MAP ? resolve(global.KRICS_MAP) : reject(new Error('KRICS 분류 없음')); };
       tag.onerror = function () { reject(new Error('KRICS 분류 로드 실패')); };

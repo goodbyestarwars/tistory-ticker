@@ -45,8 +45,8 @@ class IndustryFlowTest(unittest.TestCase):
         amounts = [r['trade_amount'] for r in rows]
         self.assertEqual(amounts, sorted(amounts, reverse=True))
         by_name = {r['industry']: r['trade_amount'] for r in rows}
-        self.assertAlmostEqual(by_name['반도체 및 디스플레이'], 300000)          # 100*1000 + 200*1000
-        self.assertAlmostEqual(by_name['자동차 및 부품'], 60000)           # 50*1000 + 10*1000
+        self.assertAlmostEqual(by_name['반도체'], 300000)          # 100*1000 + 200*1000
+        self.assertAlmostEqual(by_name['자동차'], 60000)           # 50*1000 + 10*1000
 
     def test_broad_size_bucket_is_excluded(self):
         """`코스피 3대장`은 테마가 아니라 시가총액 묶음이라 매일 상단을 차지하면서
@@ -54,13 +54,13 @@ class IndustryFlowTest(unittest.TestCase):
         """
         names = [r['industry'] for r in self.flow()]
         self.assertNotIn('코스피 3대장', names)
-        self.assertEqual(names[0], '반도체 및 디스플레이')      # 제외 후 실제 테마가 1위로 올라온다
+        self.assertEqual(names[0], '반도체')      # 제외 후 실제 테마가 1위로 올라온다
 
     def test_excluded_bucket_does_not_drop_its_stocks(self):
         """묶음만 빼고 종목은 본래 테마에 그대로 남아야 한다."""
         rows = {r['industry']: r for r in self.flow()}
-        self.assertIn('005930', [s['code'] for s in rows['반도체 및 디스플레이']['stocks']])
-        self.assertIn('005380', [s['code'] for s in rows['자동차 및 부품']['stocks']])
+        self.assertIn('005930', [s['code'] for s in rows['반도체']['stocks']])
+        self.assertIn('005380', [s['code'] for s in rows['자동차']['stocks']])
 
     def test_multi_theme_stock_counts_in_each_theme(self):
         """한 종목이 여러 테마에 속하면 각 테마에 계상한다.
@@ -70,13 +70,13 @@ class IndustryFlowTest(unittest.TestCase):
         """
         rows = {r['industry']: r for r in self.flow()}
         # 삼성전자는 반도체에, 현대차는 자동차에 들어간다(3대장 묶음은 제외 대상).
-        self.assertIn('005930', [s['code'] for s in rows['반도체 및 디스플레이']['stocks']])
-        self.assertIn('005380', [s['code'] for s in rows['자동차 및 부품']['stocks']])
+        self.assertIn('005930', [s['code'] for s in rows['반도체']['stocks']])
+        self.assertIn('005380', [s['code'] for s in rows['자동차']['stocks']])
 
     def test_quote_missing_stock_is_skipped(self):
         rows = {r['industry']: r for r in self.flow()}
-        self.assertNotIn('999999', [s['code'] for s in rows['반도체 및 디스플레이']['stocks']])
-        self.assertEqual(rows['반도체 및 디스플레이']['stock_count'], 2)
+        self.assertNotIn('999999', [s['code'] for s in rows['반도체']['stocks']])
+        self.assertEqual(rows['반도체']['stock_count'], 2)
 
     def test_stock_outside_universe_is_ignored(self):
         for row in self.flow():
@@ -84,7 +84,7 @@ class IndustryFlowTest(unittest.TestCase):
 
     def test_representative_stocks_sorted_and_capped(self):
         rows = {r['industry']: r for r in self.flow(stocks_per=1)}
-        semi = rows['반도체 및 디스플레이']['stocks']
+        semi = rows['반도체']['stocks']
         self.assertEqual(len(semi), 1)
         # 거래대금이 큰 SK하이닉스(200,000)가 삼성전자(100,000)보다 먼저다
         self.assertEqual(semi[0]['code'], '000660')
@@ -96,8 +96,8 @@ class IndustryFlowTest(unittest.TestCase):
 
     def test_avg_change_rate_is_mean_of_members(self):
         rows = {r['industry']: r for r in self.flow()}
-        self.assertAlmostEqual(rows['반도체 및 디스플레이']['avg_change_rate'], 2.0)      # (1.0+3.0)/2
-        self.assertAlmostEqual(rows['자동차 및 부품']['avg_change_rate'], -1.5)     # (-2.0+-1.0)/2
+        self.assertAlmostEqual(rows['반도체']['avg_change_rate'], 2.0)      # (1.0+3.0)/2
+        self.assertAlmostEqual(rows['자동차']['avg_change_rate'], -1.5)     # (-2.0+-1.0)/2
 
     def test_zero_amount_stock_is_skipped(self):
         quotes = [dict(q) for q in QUOTES]
@@ -159,27 +159,27 @@ class IndustryRankBaselineTest(unittest.TestCase):
         self.assertEqual(date, '2026-09-10')
         self.assertEqual(ranks, {'조선': 1, '반도체': 2})
         stamped = self.conn.execute(
-            "SELECT COUNT(*) FROM market_temp_krics_industry_rank WHERE date = '2026-09-12'").fetchone()[0]
+            "SELECT COUNT(*) FROM market_temp_business_industry_rank WHERE date = '2026-09-12'").fetchone()[0]
         self.assertEqual(stamped, 0)
 
     def test_same_day_rerun_replaces_ranks(self):
         data.industry_rank_baseline(self.conn, '2026-09-11', self.rows('반도체', '자동차', '조선'), True)
         data.industry_rank_baseline(self.conn, '2026-09-11', self.rows('원전', '반도체'), True)
         rows = self.conn.execute(
-            "SELECT rank, industry FROM market_temp_krics_industry_rank WHERE date = '2026-09-11' ORDER BY rank").fetchall()
+            "SELECT rank, industry FROM market_temp_business_industry_rank WHERE date = '2026-09-11' ORDER BY rank").fetchall()
         self.assertEqual(rows, [(1, '원전'), (2, '반도체')])
 
     def test_retention_keeps_recent_days_only(self):
         for day in range(1, 21):
             data.record_industry_ranks(self.conn, '2026-08-%02d' % day, self.rows('반도체'))
         dates = [r[0] for r in self.conn.execute(
-            'SELECT DISTINCT date FROM market_temp_krics_industry_rank ORDER BY date')]
+            'SELECT DISTINCT date FROM market_temp_business_industry_rank ORDER BY date')]
         self.assertEqual(len(dates), data.INDUSTRY_RANK_RETENTION_DAYS)
         self.assertEqual(dates[-1], '2026-08-20')
 
     def test_empty_rows_are_not_recorded(self):
         data.record_industry_ranks(self.conn, '2026-09-11', [])
-        self.assertEqual(self.conn.execute('SELECT COUNT(*) FROM market_temp_krics_industry_rank').fetchone()[0], 0)
+        self.assertEqual(self.conn.execute('SELECT COUNT(*) FROM market_temp_business_industry_rank').fetchone()[0], 0)
 
 
 class FlowMultipleTest(unittest.TestCase):

@@ -4,43 +4,43 @@
 /* 카드 면·테두리·모서리·안쪽 여백은 아래 2026-10-04 블록에서 공통 토큰으로 한 번만 정한다. */
 .home-sector-rotation[hidden] { display: none; }  /* 2026-10-05: 미국 모드도 표시(/us-sector-rotation) */
 .home-editorial-page.is-market-closed .home-sector-rotation { display: none !important; }
-.hsr-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 22px; }
+.hsr-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
 .hsr-title-row { display: flex; align-items: center; gap: 8px; }
-.hsr-title-row strong { font-size: 25px; font-weight: 700; letter-spacing: -.6px; color: var(--text-main, #20242c); line-height: 1.25; }
+.hsr-title-row strong { font-size: 16px; font-weight: 700; letter-spacing: -.6px; color: var(--text-main, #20242c); line-height: 1.25; }
 .hsr-help { border: 0; background: transparent; padding: 0; font-size: 15px; line-height: 1; color: #a3aab5; cursor: pointer; }
 .hsr-help:hover { color: #6b7684; }
 .hsr-desc { margin: 4px 0 0; font-size: 12px; color: var(--text-sub, #8a94a3); }
 .hsr-meta { font-size: 12px; font-weight: 500; color: var(--text-sub, #7b8798); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hsr-help-pop { margin: -10px 0 18px; padding: 10px 12px; border-radius: 6px; background: #f7f8fa; font-size: 12px; line-height: 1.55; color: #5b6573; }
+.hsr-help-pop { margin: -10px 0 18px; padding: 10px 12px; border-radius: 6px; background: var(--ui-glass-panel, #f6f7f8); font-size: 12px; line-height: 1.55; color: #5b6573; }
 .hsr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.hsr-col { min-width: 0; padding: 0 32px; }
+.hsr-col { min-width: 0; padding: 0 20px; }
 .hsr-col:first-child { padding-left: 0; }
 .hsr-col:last-child { padding-right: 0; }
-.hsr-col + .hsr-col { border-left: 1px solid #ecedef; }
+.hsr-col + .hsr-col { border-left: 1px solid var(--ui-border, #ece8e1); }
 .hsr-col-head { min-height: 50px; }
 .hsr-phase { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--text-main, #20242c); }
 .hsr-dot { width: 7px; height: 7px; border-radius: 50%; background: #a3acb9; flex-shrink: 0; }
-.hsr-col.is-emerging .hsr-dot { background: #5aa886; }
-.hsr-col.is-leading .hsr-dot { background: #6d8fcf; }
-.hsr-col.is-weakening .hsr-dot { background: #d9a05a; }
-.hsr-col.is-lagging .hsr-dot { background: #b3bac5; }
-.hsr-col-head p { margin: 4px 0 0 15px; font-size: 12px; line-height: 1.4; color: #98a1ad; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hsr-col.is-emerging .hsr-dot { background: var(--ui-accent, #075759); }
+.hsr-col.is-leading .hsr-dot { background: var(--num-up, #c75c58); }
+.hsr-col.is-weakening .hsr-dot { background: var(--text-sub, #69747c); }
+.hsr-col.is-lagging .hsr-dot { background: var(--num-down, #527eb6); }
+.hsr-col-head p { margin: 4px 0 0 15px; font-size: 12px; line-height: 1.4; color: var(--text-sub, #69747c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hsr-list { min-height: 114px; }
 .hsr-item { width: calc(100% + 12px); height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px; margin: 0 -6px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: inherit; cursor: pointer; transition: background .15s ease; text-align: left; }
-.hsr-item + .hsr-item { box-shadow: 0 -1px 0 #f1f2f4; }
-.hsr-item:hover { background: #f7f8fa; }
-.hsr-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13.5px; font-weight: 500; color: #272b32; }
+.hsr-item + .hsr-item { box-shadow: 0 -1px 0 var(--ui-border, #ece8e1); }
+.hsr-item:hover { background: var(--ui-glass-panel, #f6f7f8); }
+.hsr-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13.5px; font-weight: 500; color: var(--text-main, #273332); }
 .hsr-chg { min-width: 40px; flex-shrink: 0; text-align: right; font-size: 13.5px; font-weight: 600; font-style: normal; font-variant-numeric: tabular-nums; }
 .hsr-chg.is-up { color: var(--num-up); }
 .hsr-chg.is-down { color: var(--num-down); }
-.hsr-chg.is-flat { color: #98a1ad; }
+.hsr-chg.is-flat { color: var(--text-sub, #69747c); }
 .hsr-empty { height: 114px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
 .hsr-empty b { font-size: 20px; font-weight: 500; line-height: 1; color: #c3c8d0; }
 .hsr-empty span { font-size: 12px; color: #a1a8b3; }
-.hsr-detail { margin-top: 18px; padding: 14px 16px; border-radius: 8px; background: #f7f8fa; }
+.hsr-detail { margin-top: 18px; padding: 14px 16px; border-radius: 8px; background: var(--ui-glass-panel, #f6f7f8); }
 .hsr-detail-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .hsr-detail-head span { font-size: 12px; color: #7b8798; }
-.hsr-close { margin-left: auto; border: 0; background: transparent; color: #98a1ad; cursor: pointer; }
+.hsr-close { margin-left: auto; border: 0; background: transparent; color: var(--text-sub, #69747c); cursor: pointer; }
 .hsr-detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; }
 .hsr-detail-grid small, .hsr-leaders small { display: block; font-size: 11.5px; color: #7b8798; }
 .hsr-detail-grid b { font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -49,18 +49,18 @@
 .hsr-detail em.is-down { color: var(--num-down); }
 .hsr-leaders { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; font-size: 13px; }
 .hsr-leaders small { flex-basis: 100%; }
-.hsr-note { margin-top: 10px; font-size: 11.5px; color: #98a1ad; }
+.hsr-note { margin-top: 10px; font-size: 11.5px; color: var(--text-sub, #69747c); }
 @media (max-width: 960px) {
   .hsr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
   .hsr-col:nth-child(odd) { padding-left: 0; padding-right: 28px; border-left: 0; }
   .hsr-col:nth-child(even) { padding-left: 28px; padding-right: 0; }
 }
 @media (max-width: 560px) {
-  .home-sector-rotation { padding: 22px 0 8px; }
+  .home-sector-rotation { padding: var(--ui-card-padding, 16px); }
   .hsr-head { flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 14px; }
-  .hsr-title-row strong { font-size: 22px; }
+  .hsr-title-row strong { font-size: 16px; }
   .hsr-grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-  .hsr-col, .hsr-col:nth-child(odd), .hsr-col:nth-child(even) { padding: 16px 0; border-left: 0; border-bottom: 1px solid #ecedef; }
+  .hsr-col, .hsr-col:nth-child(odd), .hsr-col:nth-child(even) { padding: 16px 0; border-left: 0; border-bottom: 1px solid var(--ui-border, #ece8e1); }
   .hsr-col:last-child { border-bottom: 0; }
   .hsr-col-head { min-height: 0; margin-bottom: 6px; }
   .hsr-list, .hsr-empty { min-height: 0; height: auto; }
@@ -82,38 +82,38 @@ html.dark .hsr-chg.is-down, html.dark .hsr-detail em.is-down { color: var(--num-
 
 /* ── 2026-10-04: 큰 네모박스 + 국내 시장·경제 종합뉴스와 같은 제목 서체(마루부리 = var(--font-title)) ── */
 .home-sector-rotation {
-  margin: 24px 0 8px; padding: var(--ui-card-padding);
+  margin: 0; padding: var(--ui-card-padding);
   border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card); background: var(--ui-card-surface, #fff);
 }
 html.dark .home-sector-rotation { border-color: var(--dk-line); background: var(--dk-card); }
 html body .home-sector-rotation, html body .home-sector-rotation button { font-family: var(--font-ui) !important; }
-html body .home-sector-rotation .hsr-title-row strong { font-family: var(--font-serif); font-size: var(--ui-title-size); font-weight: 700; letter-spacing: -.8px; }
-html body .home-sector-rotation .hsr-phase { font-size: var(--ui-section-size); }
-html body .home-sector-rotation .hsr-name { font-size: 15px; }
+html body .home-sector-rotation .hsr-title-row strong { font-family: var(--font-ui); font-size: 16px; font-weight: 650; letter-spacing: -.3px; }
+html body .home-sector-rotation .hsr-phase { font-size: 13px; }
+html body .home-sector-rotation .hsr-name { font-size: 13px; }
 @media (max-width: 720px) {
-  html body .home-sector-rotation .hsr-title-row strong { font-size: 22px; }
+  html body .home-sector-rotation .hsr-title-row strong { font-size: 16px; }
 }
 /* 미국 업종(섹터 ETF): 업종명 옆 티커는 작게 */
 .hsr-name .hsr-ticker { margin-left: 4px; font-size: 11px; font-weight: 500; color: var(--text-sub, #8a94a3); letter-spacing: 0; }
 
 /* 2026-12-05 증시온도 전용 4분면 지도(data-hsr-chart="1") */
 .hsr-map { margin: 4px 0 12px; }
-.hsr-map svg { display: block; width: 100%; height: auto; font-size: 11.5px; }
-.hsr-q { opacity: .06; }
-.hsr-q.is-lead { fill: #6d8fcf; }
-.hsr-q.is-emerge { fill: #5aa886; }
-.hsr-q.is-weak { fill: #d9a05a; }
-.hsr-q.is-lag { fill: #b3bac5; }
-.hsr-axis { stroke: currentColor; stroke-opacity: .25; stroke-width: 1; }
-.hsr-qlabel { fill: currentColor; fill-opacity: .45; font-size: 11px; font-weight: 600; }
+.hsr-map svg { display: block; width: 100%; max-width: 720px; height: auto; margin-inline: auto; font-size: 11.5px; }
+.hsr-q { opacity: .025; }
+.hsr-q.is-lead { fill: var(--num-up, #c75c58); }
+.hsr-q.is-emerge { fill: var(--ui-accent, #075759); }
+.hsr-q.is-weak { fill: var(--text-sub, #69747c); }
+.hsr-q.is-lag { fill: var(--num-down, #527eb6); }
+.hsr-axis { stroke: currentColor; stroke-opacity: .12; stroke-width: 1; }
+.hsr-qlabel { fill: currentColor; fill-opacity: .8; font-size: 11px; font-weight: 600; }
 .hsr-pt { cursor: pointer; }
-.hsr-pt circle { stroke: #fff; stroke-width: 1.5; fill: #b3bac5; }
-.hsr-pt.is-emerging circle { fill: #5aa886; }
-.hsr-pt.is-leading circle { fill: #6d8fcf; }
-.hsr-pt.is-weakening circle { fill: #d9a05a; }
+.hsr-pt circle { stroke: #fff; stroke-width: 1.5; fill: var(--num-down, #527eb6); }
+.hsr-pt.is-emerging circle { fill: var(--ui-accent, #075759); }
+.hsr-pt.is-leading circle { fill: var(--num-up, #c75c58); }
+.hsr-pt.is-weakening circle { fill: var(--text-sub, #69747c); }
 .hsr-pt.is-lagging circle { fill: #9aa3b0; }
 .hsr-pt.is-neutral circle { fill: #d5d9df; }
 .hsr-pt text { fill: currentColor; font-size: 11.5px; paint-order: stroke; stroke: var(--card-bg, #fff); stroke-width: 3px; }
-html.dark .hsr-pt circle { stroke: #1d2129; }
-html.dark .hsr-pt text { stroke: #1d2129; }
+html.dark .hsr-pt circle { stroke: var(--dk-card, #1a1b1d); }
+html.dark .hsr-pt text { stroke: var(--dk-card, #1a1b1d); }
 .hsr-map-note { margin: 4px 0 0; font-size: 11px; opacity: .65; }

@@ -10,7 +10,7 @@
 - 시세: daily_prices(일봉 확정값). 장중 틱으로 계산하지 않고, 과거 값이 장중 값으로 덮이는 일도 없다.
 - 업종 수익률: 시가총액 데이터가 없어 구성종목 수익률의 median(소형주 한 종목이 업종을 왜곡하지 않게).
 - Benchmark: 같은 날짜의 전 종목(일평균 거래대금 하한 이상) 수익률 median. 지수 ETF가 daily_prices에 없다.
-저장: sector_rotation_krics_daily(일 1회 스냅샷). 순위·5일 전 순위는 일봉으로 정확히 재계산하고, 저장분은 기록·히스테리시스용.
+저장: sector_rotation_business_daily(일 1회 스냅샷). 순위·5일 전 순위는 일봉으로 정확히 재계산하고, 저장분은 기록·히스테리시스용.
 """
 
 import logging
@@ -60,7 +60,7 @@ PHASES = ('EMERGING', 'LEADING', 'WEAKENING', 'LAGGING')
 PHASE_LABEL = {'EMERGING': '유입', 'LEADING': '주도', 'WEAKENING': '둔화', 'LAGGING': '이탈', 'NEUTRAL': '중립'}
 
 DDL = '''
-CREATE TABLE IF NOT EXISTS sector_rotation_krics_daily (
+CREATE TABLE IF NOT EXISTS sector_rotation_business_daily (
     date TEXT NOT NULL,
     sector TEXT NOT NULL,
     return1d REAL, return5d REAL, return20d REAL,
@@ -380,26 +380,26 @@ SNAPSHOT_COLUMNS = ('return1d', 'return5d', 'return20d', 'benchmark_return5d', '
 def previous_phases(conn, before_date):
     """히스테리시스용: before_date 이전 가장 최근 저장 스냅샷의 {업종: phase}."""
     ensure_schema(conn)
-    row = conn.execute('SELECT MAX(date) FROM sector_rotation_krics_daily WHERE date < ?', (before_date,)).fetchone()
+    row = conn.execute('SELECT MAX(date) FROM sector_rotation_business_daily WHERE date < ?', (before_date,)).fetchone()
     if not row or not row[0]:
         return {}
     return {s: p for s, p in conn.execute(
-        'SELECT sector, phase FROM sector_rotation_krics_daily WHERE date = ?', (row[0],))}
+        'SELECT sector, phase FROM sector_rotation_business_daily WHERE date = ?', (row[0],))}
 
 
 def save_snapshot(conn, snapshot, final):
     """확정(final=1) 스냅샷은 덮어쓰지 않는다. 미확정(0)은 같은 날 다시 계산하면 갱신된다."""
     ensure_schema(conn)
     date = snapshot['date']
-    existing = conn.execute('SELECT MAX(final) FROM sector_rotation_krics_daily WHERE date = ?', (date,)).fetchone()
+    existing = conn.execute('SELECT MAX(final) FROM sector_rotation_business_daily WHERE date = ?', (date,)).fetchone()
     if existing and existing[0] == 1:
         return False
     now = datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
     cols = ','.join(SNAPSHOT_COLUMNS)
     marks = ','.join('?' * (len(SNAPSHOT_COLUMNS) + 4))
-    conn.execute('DELETE FROM sector_rotation_krics_daily WHERE date = ?', (date,))
+    conn.execute('DELETE FROM sector_rotation_business_daily WHERE date = ?', (date,))
     for row in snapshot['rows']:
-        conn.execute('INSERT INTO sector_rotation_krics_daily (date, sector, %s, final, created_at) VALUES (%s)' % (cols, marks),
+        conn.execute('INSERT INTO sector_rotation_business_daily (date, sector, %s, final, created_at) VALUES (%s)' % (cols, marks),
                      [date, row['sector']] + [row.get(c) for c in SNAPSHOT_COLUMNS] + [1 if final else 0, now])
     conn.commit()
     return True
@@ -443,7 +443,7 @@ def build_payload(conn, sector_map, now=None):
         'benchmark': {'name': '전 종목 median(일평균 거래대금 5억 이상)', **snap['benchmark']},
         'updatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z'),
         'sectorCount': len(snap['rows']),
-        'classification': {'basis': 'KRICS', 'asOf': '2026-10-30', 'historicalMembership': False},
+        'classification': {'basis': '9Pay 사업분야', 'asOf': '2026-12-05', 'historicalMembership': False},
         **groups,
         'map': [{'sector': r['sector'], 'x': round(r['rs20'], 2), 'y': round(r['rs5'], 2), 'phase': r['phase']} for r in snap['rows']],
     }

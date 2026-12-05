@@ -24,9 +24,9 @@ class KricsTests(unittest.TestCase):
         self.assertEqual(len({r['industryCode'] for r in mapping.values()}), 24)
         self.assertTrue(all(r['industryCode'].startswith(r['sectorCode']) for r in mapping.values()))
         self.assertEqual(sum(len(rows) for rows in industry.groups().values()), 2562)
-        self.assertEqual(mapping['005930']['industry'], '반도체 및 디스플레이')
-        self.assertEqual(mapping['373220']['industry'], '배터리 및 전기장비')
-        self.assertEqual(mapping['035420']['sector'], '미디어·콘텐츠')
+        self.assertEqual(mapping['005930']['officialIndustry'], '반도체 및 디스플레이')
+        self.assertEqual(mapping['373220']['officialIndustry'], '배터리 및 전기장비')
+        self.assertEqual(mapping['035420']['officialSector'], '미디어·콘텐츠')
 
     def test_reject_partial_or_empty_pdf(self):
         with self.assertRaises(ValueError):
@@ -60,14 +60,14 @@ class KricsTests(unittest.TestCase):
             conn.execute("INSERT INTO sector_rotation_daily VALUES ('old-theme-history')")
             sector_rotation.ensure_schema(conn)
             self.assertEqual(conn.execute('SELECT note FROM sector_rotation_daily').fetchone()[0], 'old-theme-history')
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM sector_rotation_krics_daily').fetchone()[0], 0)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM sector_rotation_business_daily').fetchone()[0], 0)
 
     def test_flow_does_not_double_count_theme_memberships(self):
         quotes = [dict(code='005930', price=100, volume=10, changeRate=-3)]
         universe = [dict(code='005930', name='삼성전자', sectors=['반도체','코스피 3대장'])]
         rows = market_temp_data.build_industry_flow(quotes, universe)
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]['industry'], '반도체 및 디스플레이')
+        self.assertEqual(rows[0]['industry'], '반도체')
         self.assertEqual(rows[0]['trade_amount'], 1000)
         self.assertEqual(rows[0]['avg_change_rate'], -3)
 
@@ -78,7 +78,7 @@ class KricsTests(unittest.TestCase):
             conn.execute(market_temp_data.INDUSTRY_RANK_TABLE_DDL)
             market_temp_data.record_industry_ranks(conn,'2026-12-05',[dict(industry='소재')])
             self.assertEqual(conn.execute('SELECT industry FROM market_temp_industry_rank').fetchone()[0], '반도체')
-            self.assertEqual(conn.execute('SELECT industry FROM market_temp_krics_industry_rank').fetchone()[0], '소재')
+            self.assertEqual(conn.execute('SELECT industry FROM market_temp_business_industry_rank').fetchone()[0], '소재')
 
 
 if __name__ == '__main__':

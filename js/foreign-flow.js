@@ -52,7 +52,7 @@
   var CLIENT_CACHE_MS = 5 * 60 * 1000;
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
   var KRX_MAP_JS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krx_map.js';
-  var WICS_MAP_JS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krics-map.js';
+  var WICS_MAP_JS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/site-sector-map.js';
   var krxMapPromise = null;
   var wicsMapPromise = null;
   // 신규상장·특수코드는 정적 data/krx_map.js 갱신보다 사용자가 먼저 검색한다.
@@ -3044,7 +3044,7 @@
   // 키움 공식 업종분류(ka10100 upName)도 실측해봤지만 KOSPI 기준 31개 대분류뿐이라("전기/
   // 전자" 하나에 반도체·2차전지·가전이 다 섞임) 부적합 판정. 최종적으로 FnGuide WICS(GICS를
   // 국내 실정에 맞게 재구성, 네이버/다음 증권이 쓰는 것과 같은 체계 - 인증 없는 공개
-  // 엔드포인트)로 교체(사용자 제안, 기존 WICS 이력. 현재는 scripts/import_krics_map.py가 data/krics-map.js 생성) -
+  // 엔드포인트)로 교체(사용자 제안, 기존 WICS 이력. 현재는 scripts/import_krics_map.py가 data/site-sector-map.js 생성) -
   // ~2,500종목을 GICS 수준 세밀도(예: "반도체와반도체장비")로 커버한다.
   // "테마"(2차전지/로봇/우주항공/방위산업/K뷰티 등)는 WICS에 대응 개념이 없는 내러티브
   // 중심 그룹이라(실측 확인: LG에너지솔루션의 WICS 업종은 "전자와 전기제품"일 뿐 "2차전지"가
@@ -3092,8 +3092,8 @@
           }).join('') + '</div>'
         + '</div>';
     }
-    return tagRow('KRICS 업종', industries, 'ff-badge-neutral') + tagRow('참고 테마', themes, 'ff-badge-theme')
-      + '<small class="ff-hint">KRX 분류표 2026-10-30 기준</small>';
+    return tagRow('세부 섹터', industries, 'ff-badge-neutral') + tagRow('참고 테마', themes, 'ff-badge-theme')
+      + '<small class="ff-hint">기업개요 기반 공통 사업분야 · 공식 KRICS와 별도</small>';
   }
 
   // fundamentals.py의 fetch_annual_series가 이미 계산해 캐시에 넣어둔 CAGR/최근 ROE·ROA·

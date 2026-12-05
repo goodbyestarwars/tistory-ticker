@@ -3104,11 +3104,11 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
   html body #market-temp .mt-sf-card .mt-sf-item.mt-sf-item { min-height: 0 !important; }
   /* 업종 로테이션: 위 카드들과 같은 형식 */
   html body #market-temp .mt-rot-wrap .home-sector-rotation, html body #market-temp .mt-rot-wrap .home-sector-rotation :is(*, *::before) { font-family: var(--font-ui, 'Pretendard Variable', 'Pretendard', 'Malgun Gothic', sans-serif) !important; }
-  html body #market-temp .mt-rot-wrap .home-sector-rotation .hsr-title-row strong { font-family: var(--font-serif) !important; font-weight: 700 !important; }
+  html body #market-temp .mt-rot-wrap .home-sector-rotation .hsr-title-row strong { font-family: var(--font-ui); font-weight: 650; }
   html body #market-temp .mt-rot-wrap .hsr-head { align-items: flex-start; margin-bottom: 8px; }
-  html body #market-temp .mt-rot-wrap.mt-rot-wrap .hsr-title-row strong { font-size: 17px !important; letter-spacing: -.02em; color: #666 !important; }
+  html body #market-temp .mt-rot-wrap.mt-rot-wrap .hsr-title-row strong { font-size: 16px; letter-spacing: -.02em; color: var(--text-main); }
   html.dark body #market-temp .mt-rot-wrap .hsr-title-row strong { color: var(--dk-sub) !important; }
-  html body #market-temp .mt-rot-wrap.mt-rot-wrap .hsr-desc { margin-top: 8px; font-size: 13px !important; line-height: 1.7; color: #778396; }
+  html body #market-temp .mt-rot-wrap.mt-rot-wrap .hsr-desc { margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--text-sub); }
   html body #market-temp .mt-rot-wrap .hsr-meta { padding-top: 4px; font-size: 12px; color: #64748b; }
   html body #market-temp .mt-rot-wrap .hsr-grid { margin-top: 18px; }
   html body #market-temp .mt-rot-wrap.mt-rot-wrap :is(.hsr-name, .hsr-chg, .hsr-col-head p, .hsr-detail-grid small, .hsr-leaders, .hsr-note) { font-size: 12px !important; }
@@ -4109,7 +4109,7 @@ html.dark #market-temp .mt-close-dialog {
 #market-temp .mt-us-sec-head small { margin-left: 6px; font-size: 11.5px; font-weight: 500; color: var(--ui-muted, var(--mt2-sub)); }
 #market-temp .mt-us-sec-say { margin: 6px 0 10px; font-size: 13px; font-weight: 600; line-height: 1.55; word-break: keep-all; }
 #market-temp .mt-us-sec-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; margin: 0; padding: 0; list-style: none; }
-#market-temp .mt-us-sec { display: grid; grid-template-columns: 112px minmax(60px, 1fr) 62px 92px; align-items: center; gap: 8px; font-size: 12.5px; min-height: 24px; }
+#market-temp .mt-us-sec { display: grid; grid-template-columns: 112px minmax(42px, 90px) 62px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12.5px; min-height: 24px; }
 #market-temp .mt-us-sec-name small { font-size: 10.5px; color: var(--ui-muted, var(--mt2-sub)); }
 #market-temp .mt-us-sec-track { position: relative; height: 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 8%, transparent); }
 #market-temp .mt-us-sec-track::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: color-mix(in srgb, currentColor 25%, transparent); }
@@ -4123,7 +4123,7 @@ html.dark #market-temp .mt-close-dialog {
 #market-temp .mt-us-sec-note { margin: 8px 0 0; font-size: 11px; color: var(--ui-muted, var(--mt2-sub)); }
 @media (max-width: 720px) {
   #market-temp .mt-us-sec-list { grid-template-columns: minmax(0, 1fr); }
-  #market-temp .mt-us-sec { grid-template-columns: 96px minmax(50px, 1fr) 58px 78px; }
+  #market-temp .mt-us-sec { grid-template-columns: 82px minmax(34px, 64px) 54px minmax(0, 1fr); }
 }
 
 /* 2026-12-05 장중 흐름 변화 알림(외국인·기관 누적 순매수 전환·확대) */
@@ -4148,3 +4148,18 @@ html.dark #market-temp .mt-close-dialog {
 #market-temp .mt-history-brief:not(:empty) { margin: 10px 0 14px; }
 #market-temp .mt-history-brief .mt-extra-heading { margin: 0 0 6px; }
 #market-temp .mt-history-note { margin: 10px 0 0; font-size: 11.5px; }
+
+/* Intraday briefing: one quiet card, facts rather than entry permission. */
+#market-temp .mt-day-flow { padding: var(--ui-card-padding, 18px); margin: 12px 0; }
+#market-temp .mt-day-flow header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+#market-temp .mt-day-flow header > small { white-space:nowrap; flex-shrink:0; }
+#market-temp .mt-day-flow h3 { margin:0; font:600 15px/1.5 var(--font-ui); color:var(--text-main); }
+#market-temp .mt-day-flow header p, #market-temp .mt-day-flow footer { margin:5px 0 0; font-size:12px; line-height:1.6; color:var(--text-sub); }
+#market-temp .mt-day-flow ol { list-style:none; padding:0; margin:16px 0; max-height:380px; overflow:auto; }
+#market-temp .mt-day-flow li { display:grid; grid-template-columns:54px minmax(0,1fr); gap:12px; padding:12px 0; border-top:1px solid var(--ui-border); }
+#market-temp .mt-day-flow time { font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--ui-accent, #075759); }
+#market-temp .mt-day-flow strong { font-size:13px; font-weight:600; }
+#market-temp .mt-day-flow li p { font-size:12px; margin:4px 0; line-height:1.6; }
+#market-temp .mt-day-flow small, #market-temp .mt-day-flow-empty { font-size:12px; color:var(--text-sub); line-height:1.6; }
+#market-temp .mt-cp-refresh-note { font-size:11px; color:var(--text-sub); font-weight:400; }
+@media(max-width:720px) { #market-temp .mt-day-flow header { align-items:flex-start; } #market-temp .mt-day-flow li { grid-template-columns:44px minmax(0,1fr); gap:8px; } }

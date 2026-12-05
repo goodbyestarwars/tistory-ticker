@@ -4450,7 +4450,13 @@ def market_temp_endpoint(request: Request, day: date | None = Query(default=None
             overview = market_temp_extras.historical_overview(day)
         except market_temp_extras.HistoryBusy:
             raise HTTPException(status_code=503, detail='다른 날짜를 집계 중입니다. 다시 조회해 주세요.') from None
-        return JSONResponse(envelope({'asOf': day.isoformat(), 'closeOverview': overview}),
+        import market_day_flow
+        conn = db_schema.get_conn()
+        try:
+            day_flow = market_day_flow.read(conn, day.isoformat())
+        finally:
+            conn.close()
+        return JSONResponse(envelope({'asOf': day.isoformat(), 'closeOverview': overview, 'dayFlow': day_flow}),
                             headers={'Cache-Control': 'no-store'})
     cached = market_temp.get_cached()
     if cached.get('result') is None:
@@ -4481,7 +4487,7 @@ def industry_flow_endpoint(request: Request):
             status_code=503,
             detail=cached.get('error') or '테마 흐름을 계산하는 중입니다. 잠시 후 다시 시도해주세요.')
     return envelope({
-        'rows': (result.get('industryFlow') or []) if (result.get('industryClassification') or {}).get('basis') == 'KRICS' else [],
+        'rows': (result.get('industryFlow') or []) if (result.get('industryClassification') or {}).get('basis') == '9Pay 사업분야' else [],
         'classification': result.get('industryClassification'),
         'updatedAt': result.get('updatedAt'),
         # 2026-09-14: 순위 변화 기준(직전 거래일 순위). 배포 직후 옛 캐시에는 키가 없어

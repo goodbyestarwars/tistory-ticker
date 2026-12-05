@@ -10,7 +10,7 @@ def load_map():
     if _cache is not None:
         return _cache
     here = Path(__file__).resolve().parent
-    candidates = (here / '../../data/krics-map.js', here / 'data/krics-map.js')
+    candidates = (here / '../../data/site-sector-map.js', here / 'data/site-sector-map.js')
     path = next((p for p in candidates if p.is_file()), None)
     if path is None:
         raise RuntimeError('KRICS classification asset unavailable')
@@ -53,5 +53,5 @@ def display_rows(payload):
         for row in category.get('nearMisses') or []:
             row['calculationSector'] = row.get('sector')
             row['sector'] = (mapping.get(str(row.get('code') or '')) or {}).get('industry') or '업종 미확인'
-    result['classification'] = dict(basis='KRICS', asOf='2026-10-30', calculationBasis='기존 WICS 판정 유지')
+    result['classification'] = dict(basis='9Pay 사업분야', asOf='2026-12-05', calculationBasis='기존 WICS 판정 유지')
     return result

@@ -160,7 +160,7 @@ _WICS_INDUSTRY_TO_CUSTOM = {
 
 def _map_sector(code, custom, info):
     """One official industry per code. No thematic/WICS substitution."""
-    return info.get('industry') or '업종 미확인', 'KRICS-2026-10-30'
+    return info.get('industry') or '업종 미확인', '9Pay-business-2026-12-05'
 
 
 
@@ -1323,9 +1323,9 @@ def _fetch_domestic_cap_top100(market, limit):
     return {
         'market': market, 'rows': items[:limit],
         'universe': 'NAVER ' + exchange + ' 시총순 최대200행 중 보통주 검증',
-        'sector_basis': 'KRICS-2026-10-30', 'market_cap_unit': '100 million KRW',
+        'sector_basis': '9Pay-business-2026-12-05', 'market_cap_unit': '100 million KRW',
         'updated_at': int(time.time()), 'available': len(items[:limit]),
-        'source': 'NAVER 시장별 시가총액 순위 / KRICS 산업그룹(2026-10-30 분류표)',
+        'source': 'NAVER 시장별 시가총액 순위 / 사이트 공통 세부 섹터(기업개요 기반 참고 분류)',
     }
 
 
@@ -1366,9 +1366,9 @@ def fetch_domestic_sector_top20(appkey, appsecret, market='kospi', limit=20):
     items.sort(key=lambda x: x['market_cap'], reverse=True)
     return {
         'market': market, 'rows': items[:max(1, min(int(limit), 100))], 'universe': 'KIS ' + market_code + ' 보통주',
-        'sector_basis': 'KRICS-2026-10-30', 'market_cap_unit': '100 million KRW',
+        'sector_basis': '9Pay-business-2026-12-05', 'market_cap_unit': '100 million KRW',
         'updated_at': int(time.time()),
-        'source': 'KIS 국내 시가총액 순위 / KRICS 산업그룹(2026-10-30 분류표)',
+        'source': 'KIS 국내 시가총액 순위 / 사이트 공통 세부 섹터(기업개요 기반 참고 분류)',
     }
 
 

@@ -177,7 +177,7 @@ class SnapshotTest(unittest.TestCase):
         self.assertTrue(payload['final'])
         self.assertEqual(payload['leading'][0]['sector'], '강한업종')
         self.assertTrue(payload['map'])
-        stored = conn.execute('SELECT COUNT(*), MIN(final) FROM sector_rotation_krics_daily').fetchone()
+        stored = conn.execute('SELECT COUNT(*), MIN(final) FROM sector_rotation_business_daily').fetchone()
         self.assertEqual(stored[0], 5)
         self.assertEqual(stored[1], 1)
 
@@ -188,7 +188,7 @@ class SnapshotTest(unittest.TestCase):
         self.assertTrue(sr.save_snapshot(conn, snap, final=True))
         snap['rows'][0]['rotation_score'] = 1.0
         self.assertFalse(sr.save_snapshot(conn, snap, final=True))
-        self.assertNotEqual(conn.execute('SELECT MIN(rotation_score) FROM sector_rotation_krics_daily').fetchone()[0], 1.0)
+        self.assertNotEqual(conn.execute('SELECT MIN(rotation_score) FROM sector_rotation_business_daily').fetchone()[0], 1.0)
 
     def test_is_final_rule(self):
         self.assertTrue(sr.is_final('2026-10-01', datetime(2026, 10, 2, 9, 0, tzinfo=sr.KST)))

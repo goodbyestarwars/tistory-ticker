@@ -733,3 +733,14 @@ nullable `unit TEXT`를 SCHEMA와 `_ensure_column`으로 추가한다. 네이버
 ## futures_flow_observations 계약 분해 (2026-11-17)
 
 기존 session/observed_ts PK 및 foreign_net/institution_net/individual_net을 보존하고 nullable details_json TEXT를 공통 create_schema/_ensure_column으로 추가한다. JSON은 검증된 participants{foreign,institution,individual,other?}{buy,sell,net} 및 totalContracts/totalStatus/totalBasis다. 현재 관측의 3주체 net과 일치할 때만 저장하며, 중복 관측 INSERT OR IGNORE·14일보존은 유지한다. 과거행은 NULL 그대로이며 매수/매도/전체계약을 순매수에서 소급 복원하지 않는다. 신규 수집/프로세스/주문 없음.
+
+## 2026-12-05 후속: 공통 세부 섹터·15분 장중 관측
+
+현재 국내 표시 업종은 `data/site-sector-map.js`(9Pay 사업분야,2026-12-05)다. 공식KRICS는
+원본·officialSector/officialIndustry로 보존한다. 로테이션/시총지도/전략검색/종목판은 공통 분류를
+사용하고 과거 계산 후보·WICS 비교군·숫자는 그대로다. `sector_rotation_business_daily`와
+`market_temp_business_industry_rank`는 이전 테마/KRICS 이력을 보존하는 별도 네임스페이스다.
+`market_day_flow(date,slot,observed_at,payload)`는PK(date,slot),15분 구간의 첫 실제 관측,90일 보존.
+`GET /market-temp` 및 `?date=`의 `dayFlow={date,intervalMinutes:15,rows:[{slot,time,observedAt,breadth,investors}],note}`로
+제공한다. 시장 폭은 성공한 당회 수집만, 수급은 당일15분 이내 서버 관측만 쓰며 구간을 소급 생성하지 않는다.
+자세한 분류/표와 갱신 제약은 `docs/INDUSTRY_CLASSIFICATION.md`, `docs/SITE_SECTORS.md`.
