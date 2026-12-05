@@ -1,3 +1,7 @@
+## 2026-12-05 과거 이력보기 단순화
+- 사용자 수정 요청: 제목/버튼을 과거 이력보기로 통일하고 선택한 날짜의 이력만 바로 표시. 기준일 조회로 변경, 기존 단일 날짜 API·장중 흐름·마감 집계·확정 브리핑 재사용. 기간 그래프/현재까지 비교는 이 창에서 호출하지 않음. 기간 API/원본 저장 이력과 숫자 겹침 수정은 보존.
+- 검증: 브리핑 독립 실패/오늘 AI 미혼입, 선택일 API·기간 요청 없음, PC/모바일 라이트/다크 숫자 배치/가로넘침 검사.
+
 ## 2026-12-05 국내 주요종목 공통 업종·히트맵 탐색
 - 상단 테마 TOP10을 기존 industry-flow 공통 업종 순위로 변경. 국내 TOP100도 공통 industryMap으로 분류하고 구 KRICS 전역 캐시 재사용 방지. 미국 GICS 유지.
 - 섹터명/구역 클릭으로 해당 섹터만 확대, 전체 섹터/Esc 복귀·선택 후 종목분석 연결. 작은 구역도 선택 가능한 업종 버튼 제공. 기본 title 대신 사이트 토큰 기반 현재가·등락·시총·수신상태 정보창 적용.
@@ -302,15 +306,3 @@
 - 사용자 요청: "증시온도인데 왜 미집계야?" → "고쳐". 원인: 마감 카드 기준일이 20:00에 오늘로 바뀌는데 오늘 종목 일봉·검색기 결과를 만드는 저녁 배치(dailyscan)는 20:10 시작이라, 그 사이 지수 등락률만 나오고 나머지가 미집계.
 - 변경: `scripts/cloud-vm/market_temp_extras.py` `close_overview` 추가(오늘 종목 일봉이 없으면 시장 카드, 오늘 검색기 결과가 없으면 검색기 카드만 직전 거래일 집계로 표시, 각 카드 asOf로 날짜 표시), 시장 집계 캐시를 날짜별로. `market_temp.py`는 이 함수를 쓰고 이력은 오늘 것만 저장(직전일 자료를 오늘 날짜로 저장하지 않음).
 - 검증: `test_market_temp_close_overview.py` 새 사례 포함 통과. `test_market_temp*.py` 실패 16건은 master와 동일(기준선). 운영 확인은 다음 20:00~배치 완료 구간.
-
-## 2026-12-02 종목검색 지수 차트 그림 계정 저장
-- 사용자 요청: "지수차트도 저장하게 하면 문제가 생기나?" → "바꿔".
-- 변경: `js/stock-search.js` 지수 바로가기 차트(KOSPI·KOSDAQ·미국 지수)의 그리기 `sync: false` → `indexTimeframe !== 'minute'`. 종목 차트와 같은 공통 `chart-drawing.js` 계정 저장(브라우저 저장 우선, 로그인 시 /chart-drawings, 서버에 없으면 이 브라우저 그림을 한 번 올림). 저장 이름 `INDEX_V2_<지수>`·브라우저 키 그대로. 시장지표·선물 화면 차트는 범위 밖이라 그대로.
-- 검증: 서버 `chart_drawings` 코드 형식(영숫자·밑줄 20자)·주기(day/week/month)·계정당 600행 한도와 대조. 미확인: 로그인 계정 실제 저장 왕복(테스트 브라우저 미로그인).
-
-## 2026-12-02 호가창 한 줄 요약
-- 사용자 요청: 호가창 설명의 "한 줄 요약을 넣어줘".
-- 변경: `js/order-book.js` `bookOneLine`이 배지와 같은 판정(호가 역상 `IMBALANCE_RATIO`, `findWallCandidate` 벽·허수 의심 제외, `sweepOrderAmount` 5천만원 소화, 최근 체결 유무)으로 결론 한 줄을 만들어 배지 위 `#obOneLine`에 표시. 국내 호가만, 미국 호가창은 비움. `css/order-book.css` 옅은 패널(다크 `--dk-inner`), `css/stock-search.css` 격자 전체 폭. 방향 예측·주문·검색기와 연결 없음.
-- 검증: 새 `test/test_order_book_one_line.js`(스크린샷과 같은 모양·균형 호가·한쪽 전멸), 기존 depth_visibility·trade_direction·wall-evidence·`test_order_book.py` 8건 통과, JS 구문·U+FFFD 0. `test_stock_search_orderbook_layout.js`는 로컬 playwright 없음으로 미실행.
-
-추가 보관: [기간 추이 작업 보관](history/WORK_HISTORY_2026-12-05_archive.md)

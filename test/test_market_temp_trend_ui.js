@@ -15,7 +15,7 @@ const payload=process.env.TREND_REAL_PAYLOAD?JSON.parse(fs.readFileSync(process.
  const browser=await chromium.launch({channel:process.env.NINEPAY_QA_CHANNEL||'msedge',headless:true});
  for(const width of [1280,390,320])for(const dark of [false,true]){
   const p=await browser.newPage({viewport:{width,height:1000}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.setContent('<html class="'+(dark?'dark':'')+'"><style>*{box-sizing:border-box}body{margin:16px;font-family:Arial}:root{--font-ui:Arial;--ui-card-padding:14px;--ui-card-surface:#fff;--ui-border:#dedede;--text-main:#273332;--text-sub:#69747c;--pulse-sub:#69747c;--num-up:#c75c58;--num-down:#527eb6;--ui-accent:#075759;--dk-card:#1a1b1d;--dk-text:#eee;--dk-sub:#bbb;--dk-hover:#26282b;--dk-line:#454545}.dark body{background:#111;color:#eee}</style><div id="market-temp"><span data-hot-theme></span><div data-sector-flow></div><button data-mt-history-open>과거 / 현재 추이 보기</button><dialog class="mt-close-dialog" data-mt-history-dialog><div class="mt-close-dialog-head"><h2>증시온도 과거 / 현재 추이 보기</h2><button data-mt-history-close>닫기</button></div><form class="mt-close-history-form"><label>시작일 <input type="date" required value="2026-12-01"></label><button type="submit">조회</button></form><p class="mt-close-history-status" data-mt-history-status role="status"></p><div class="mt-trend-content" data-mt-history-cards></div><div class="mt-history-brief" data-mt-history-brief></div></dialog></div></html>');
+  await p.setContent('<html class="'+(dark?'dark':'')+'"><style>*{box-sizing:border-box}body{margin:16px;font-family:Arial}:root{--font-ui:Arial;--ui-card-padding:14px;--ui-card-surface:#fff;--ui-border:#dedede;--text-main:#273332;--text-sub:#69747c;--pulse-sub:#69747c;--num-up:#c75c58;--num-down:#527eb6;--ui-accent:#075759;--dk-card:#1a1b1d;--dk-text:#eee;--dk-sub:#bbb;--dk-hover:#26282b;--dk-line:#454545}.dark body{background:#111;color:#eee}</style><div id="market-temp"><span data-hot-theme></span><div data-sector-flow></div><button data-mt-history-open>과거 이력보기</button><dialog class="mt-close-dialog" data-mt-history-dialog><div class="mt-close-dialog-head"><h2>과거 이력보기</h2><button data-mt-history-close>닫기</button></div><form class="mt-close-history-form"><label>기준일 <input type="date" required value="2026-12-01"></label><button type="submit">조회</button></form><p class="mt-close-history-status" data-mt-history-status role="status"></p><div class="mt-trend-content" data-mt-history-cards></div><div class="mt-history-brief" data-mt-history-brief></div></dialog></div></html>');
   await p.addStyleTag({content:fs.readFileSync('css/market-temp.css','utf8')});await p.addScriptTag({content:ui});
   await p.evaluate(payload=>{
    window.__qaCalls=[];
@@ -26,7 +26,7 @@ const payload=process.env.TREND_REAL_PAYLOAD?JSON.parse(fs.readFileSync(process.
     if(url.includes('/money-picks'))return {data:{history:[]}};
     throw Error('unexpected URL '+url);
    }};
-   window.NineAPI={domesticQuotes:async()=>[],data:async url=>{__qaCalls.push(url);return url.includes('/trend?')?payload:{briefing:null};}};
+   window.NineAPI={domesticQuotes:async()=>[],data:async url=>{__qaCalls.push(url);return url.includes('/market-temp?date=')?{asOf:'2026-12-01',closeOverview:payload.startOverview||{},dayFlow:null}:{briefing:null};}};
   },payload);
   await p.addScriptTag({content:script});
   await p.evaluate(async()=>{await historyQA.loadSectorFlow_(document.querySelector('#market-temp'));historyQA.wireCloseHistory_(document.querySelector('#market-temp'),()=>({}));});
@@ -36,19 +36,15 @@ const payload=process.env.TREND_REAL_PAYLOAD?JSON.parse(fs.readFileSync(process.
   assert(await p.evaluate(()=>__qaCalls.some(u=>u.endsWith('/industry-flow'))&&__qaCalls.some(u=>u.endsWith('/theme-flow'))));
   const changed=await p.evaluate(()=>historyQA.commonSectorRows_({rows:[{industry:'반도체'}],previousDate:'2026-12-03',previousRanks:{'반도체':3}}));assert.equal(changed[0].rank_change,2);
   await p.locator('[data-mt-history-open]').click();
-  await p.waitForSelector('.mt-trend-chart svg');
-  const status=await p.locator('[data-mt-history-status]').textContent();assert(status.includes('달력 5일 / 거래일 4일')&&status.includes('최근 확정 2026-12-04'),status);
-  assert.equal(await p.locator('.mt-trend-chart svg').count(),3);
-  assert.equal(await p.locator('.mt-trend-table-wrap tbody tr').count(),4);
+  await p.waitForFunction(()=>document.querySelector('[data-mt-history-status]').textContent==='2026-12-01 이력');
+  assert.equal(await p.locator('.mt-trend-chart svg').count(),0);
+  assert(await p.evaluate(()=>__qaCalls.some(u=>u.endsWith('/market-temp?date=2026-12-01'))&&!__qaCalls.some(u=>u.includes('/trend?'))));
   assert(!(await p.locator('[data-mt-history-cards]').innerHTML()).match(/NaN|Infinity|undefined/));
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  const metrics=await p.locator('.mt-trend-summary strong').allTextContents();assert.equal(metrics.length,2);assert(metrics.every(s=>s.includes('%')));
-  assert(await p.locator('.mt-trend-brief').isVisible());
   // An old membership payload cannot be presented as the shared industry map.
   assert(await p.evaluate(async()=>{window.__mtCommonSectorFetch=null;window.__qaWrongVersion=true;try{await historyQA.loadCommonSectorFlow_();return false;}catch(e){return true;}}));
   if(process.env.TREND_QA_DIR)await p.screenshot({path:path.join(process.env.TREND_QA_DIR,'history-trend-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:true});
   if(payload.startOverview){
-   await p.getByText('선택일 마감 상세 지표',{exact:true}).click();
    const overlaps=await p.locator('.mt-cx-nums').evaluateAll(groups=>groups.some(g=>{
     const boxes=[...g.querySelectorAll('b')].map(x=>x.getBoundingClientRect()).filter(r=>r.width&&r.height);
     return boxes.some((a,i)=>boxes.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1));
@@ -56,5 +52,5 @@ const payload=process.env.TREND_REAL_PAYLOAD?JSON.parse(fs.readFileSync(process.
   }
   assert.deepEqual(errors,[]);await p.close();
  }
- await browser.close();console.log('Common industry ranking/HOT split; period graphs and briefing; 5 calendar/4 trading days; nulls, mobile numbers and light/dark PASS');
+ await browser.close();console.log('Common industry ranking/HOT split; selected-day history; no period request; mobile numbers and light/dark PASS');
 })().catch(e=>{console.error(e);process.exit(1);});
