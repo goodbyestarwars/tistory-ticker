@@ -84,7 +84,7 @@ def main():
              'K뷰티':'화장품','해운물류':'해운·물류','SI':'소프트웨어·IT서비스','연예기획사':'음악·영상 콘텐츠',
              '식품':'식품·음료','석유/정유':'정유·가스','철강/제련':'철강','백화점/대형마트':'유통','리츠':'부동산·리츠',
              '우주항공':'우주·항공','항공':'항공운송','건설':'건설·건자재','지주사':'지주·다각화','금융':'금융서비스',
-             'IT/스테이블코인':'핀테크·플랫폼','신재생/원자력':'원자력·신재생','전력/에너지':'전력·에너지'}
+             'IT/스테이블코인':'인터넷·플랫폼','신재생/원자력':'원자력·신재생','전력/에너지':'전력·에너지'}
     curated={}
     for category,items in sector_cards.load_static_sector_map().items():
         if category=='코스피 3대장':continue
@@ -104,6 +104,9 @@ def main():
             source='명시 지정'; reason=evidence
         elif curated.get(code):
             label=curated[code][0];tags=curated[code]+[tag for tag in tags if tag not in curated[code]]
+            if label in {'원자력·신재생','전력·에너지'}:
+                specific=next((tag for tag in tags if tag in {'원자력·발전설비','전력기기','태양광·풍력'}),None)
+                if specific:label=specific
             source='기존 공통 사업분야';reason='sectors-v3.js 기존 검수 목록'
         elif tags:
             label=tags[0];source='공식 산업군+기업개요 핵심 사업';reason=next((m.group(0) for l,p in RULES if l==label and (m:=re.search(p,text,re.I))),row['name'])
