@@ -10,3 +10,8 @@
 - 변경: 휴장일 표에 2027년 추가 — 한국(행정안전부 공휴일·대체공휴일: 설 2/8·2/9, 노동절 대체 5/3, 부처님오신날 5/13, 제헌절 대체 7/19, 광복절 대체 8/16, 추석 9/14~16, 개천절 대체 10/4, 한글날 대체 10/11, 성탄절 대체 12/27, 연말 휴장 12/31), 미국(NYSE 공고: 1/18·2/15·3/26·5/31·6/18·7/5·9/6·11/25·12/24, 조기 마감 11/26). `js/skin-shell.js` MarketHours(`KRX_HOLIDAYS['2027']`, US 표·연도 판정, 달력용 `krHolidayInfo`/`usHolidayName`), `scripts/cloud-vm/market_calendar.py`(KRX 표·`KNOWN_YEARS`), `market_clock.py`(US 표). `js/stock-calendar.js`·`css/stock-calendar.css` 한국 공휴일 숫자 빨간색(일요일 색), 평일 휴장 칸 아래 '한국 휴장/미국 휴장/한·미 휴장', 날짜 선택 시 휴일 이름 안내.
 - 범위 밖: `quant-autotrade/research/krx_calendar.py` `KNOWN_YEARS`는 자동매매 경계라 그대로(2027 거래일 판정이 필요하면 별도 승인).
 - 검증: 2027 주요 날짜 MarketHours 직접 실행 확인, 카운트다운·주말 테스트의 '표 없는 해' 사례를 2028로 옮김, 관련 테스트 변경 전후 동일(`test_weekend_dashboard.js`·pytest 수집 오류 1건은 기준선). 미확인: 한국거래소 2027 공식 휴장일 공고와 대조.
+
+## 2026-12-02 시험 데이터·시스템 상태 페이지 제목 글꼴 통일
+- 사용자 요청: "시험 데이터 폰트 변경해 기존 메뉴처럼". 원인: 관리자 페이지의 `?view=lab-data`·`?view=system-health` 보기는 화면 루트가 `#lab-data`·`#system-health`라 페이지 제목 명조 규칙(`#auto-trader` 등)에 걸리지 않았다.
+- 변경: `style.css` 페이지 제목 명조 700·`--ui-title-size` 선택자 두 곳에 `#system-health`, `#lab-data` 추가.
+- 검증: 선택자 확인. 운영 화면은 관리자 로그인 필요(미확인).
