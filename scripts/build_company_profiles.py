@@ -106,12 +106,20 @@ def load_universe(path):
     text = Path(path).read_text(encoding='utf-8')
     stocks = json.loads(re.search(r'window.KRX_MAP\s*=\s*(\{.*?\});', text, re.S).group(1))
     etfs = set(json.loads(re.search(r'window.KRX_ETF_NAMES\s*=\s*(\[.*?\]);', text, re.S).group(1)))
+    issuer_path = Path(path).with_name('security-issuer-map.js')
+    issuers = {}
+    if issuer_path.exists():
+        payload = issuer_path.read_text(encoding='utf-8').split('window.SECURITY_ISSUER_MAP=', 1)[1]
+        issuers = json.JSONDecoder().raw_decode(payload)[0]['securities']
     targets, aliases = {}, {}
     for name, code in stocks.items():
-        if name in etfs or re.search(r'ETN|스팩|SPAC|기업인수목적', name, re.I):
+        identity = issuers.get(code) or {}
+        if identity.get('type') in {'fund', 'etf', 'etn', 'spac'} or name in etfs or re.search(r'ETN$|(?:스팩|SPAC)(?:제?\d+호?)?$|기업인수목적', name, re.I):
             continue
-        base_name = re.sub(r'(?:\d*우[A-Z]?)$', '', name)
-        canonical = stocks.get(base_name, code)
+        base_name = re.sub(r'(?:\d*우[A-Z]?(?:\(전환\))?)$', '', name).strip()
+        canonical = identity.get('companyCode') or stocks.get(base_name, code)
+        if canonical not in stocks.values():
+            raise ValueError('회사 기준 코드가 상장사전에 없습니다: ' + canonical)
         aliases[code] = canonical
         targets.setdefault(canonical, base_name if canonical != code else name)
     return targets, aliases

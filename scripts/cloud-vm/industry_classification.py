@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-VERSION = 'familiar-v2'
+VERSION = 'familiar-v3'
 _cache = None
 
 
@@ -54,5 +54,5 @@ def display_rows(payload):
         for row in category.get('nearMisses') or []:
             row['calculationSector'] = row.get('sector')
             row['sector'] = (mapping.get(str(row.get('code') or '')) or {}).get('industry') or '업종 미확인'
-    result['classification'] = dict(basis='9Pay 사업분야', version=VERSION, asOf='2026-12-05', calculationBasis='기존 WICS 판정 유지')
+    result['classification'] = dict(basis='9Pay 사업분야', version=VERSION, asOf='2026-12-06', calculationBasis='기존 WICS 판정 유지')
     return result

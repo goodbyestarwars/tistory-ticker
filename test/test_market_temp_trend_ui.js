@@ -21,7 +21,7 @@ const payload=process.env.TREND_REAL_PAYLOAD?JSON.parse(fs.readFileSync(process.
    window.__qaCalls=[];
    window.NineHttp={json:async url=>{
     __qaCalls.push(url);
-    if(url.includes('/industry-flow'))return {data:{classification:{version:window.__qaWrongVersion?'old':'familiar-v2'},updatedAt:'2026-12-04 16:00:00',previousDate:'2026-12-03',previousRanks:{'반도체':2,'자동차부품':1},rows:[{industry:'반도체',trade_amount:1e12,avg_change_rate:-1,stocks:[]},{industry:'자동차부품',trade_amount:2e11,avg_change_rate:2,stocks:[]}]}};
+    if(url.includes('/industry-flow'))return {data:{classification:{version:window.__qaWrongVersion?'old':'familiar-v3'},updatedAt:'2026-12-04 16:00:00',previousDate:'2026-12-03',previousRanks:{'반도체':2,'자동차부품':1},rows:[{industry:'반도체',trade_amount:1e12,avg_change_rate:-1,stocks:[]},{industry:'자동차부품',trade_amount:2e11,avg_change_rate:2,stocks:[]}]}};
     if(url.includes('/theme-flow'))return {data:{rows:[{industry:'전자결제',trade_amount:1e11,avg_change_rate:1,stocks:[]}]}};
     if(url.includes('/money-picks'))return {data:{history:[]}};
     throw Error('unexpected URL '+url);

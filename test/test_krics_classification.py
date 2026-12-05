@@ -19,11 +19,11 @@ import market_temp_data
 class KricsTests(unittest.TestCase):
     def test_complete_unique_source_and_hierarchy(self):
         mapping = industry.load_map()
-        self.assertEqual(len(mapping), 2734)
+        self.assertEqual(len(mapping), 2732)
         self.assertEqual(len({r['sectorCode'] for r in mapping.values() if r.get('sectorCode')}), 9)
         self.assertEqual(len({r['industryCode'] for r in mapping.values() if r.get('industryCode')}), 24)
         self.assertTrue(all(r['industryCode'].startswith(r['sectorCode']) for r in mapping.values() if r.get('industryCode')))
-        self.assertEqual(sum(len(rows) for rows in industry.groups().values()), 2734)
+        self.assertEqual(sum(len(rows) for rows in industry.groups().values()), 2732)
         self.assertEqual(mapping['005930']['officialIndustry'], '반도체 및 디스플레이')
         self.assertEqual(mapping['373220']['officialIndustry'], '배터리 및 전기장비')
         self.assertEqual(mapping['035420']['officialSector'], '미디어·콘텐츠')
@@ -60,7 +60,7 @@ class KricsTests(unittest.TestCase):
             conn.execute("INSERT INTO sector_rotation_daily VALUES ('old-theme-history')")
             sector_rotation.ensure_schema(conn)
             self.assertEqual(conn.execute('SELECT note FROM sector_rotation_daily').fetchone()[0], 'old-theme-history')
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM sector_rotation_familiar_v2_daily').fetchone()[0], 0)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM sector_rotation_familiar_v3_daily').fetchone()[0], 0)
 
     def test_flow_does_not_double_count_theme_memberships(self):
         quotes = [dict(code='005930', price=100, volume=10, changeRate=-3)]
@@ -78,7 +78,7 @@ class KricsTests(unittest.TestCase):
             conn.execute(market_temp_data.INDUSTRY_RANK_TABLE_DDL)
             market_temp_data.record_industry_ranks(conn,'2026-12-05',[dict(industry='소재')])
             self.assertEqual(conn.execute('SELECT industry FROM market_temp_industry_rank').fetchone()[0], '반도체')
-            self.assertEqual(conn.execute('SELECT industry FROM market_temp_familiar_v2_industry_rank').fetchone()[0], '소재')
+            self.assertEqual(conn.execute('SELECT industry FROM market_temp_familiar_v3_industry_rank').fetchone()[0], '소재')
 
 
 if __name__ == '__main__':

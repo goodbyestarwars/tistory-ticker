@@ -30,7 +30,7 @@ class SiteSectorAlgorithmTests(unittest.TestCase):
         for code,label in {'000660':'메모리반도체','042700':'반도체 장비','033170':'반도체 패키징·검사','005290':'반도체 소재·부품','007660':'PCB·기판','036010':'수동부품','190510':'카메라·광학'}.items():
             self.assertEqual(rows[code]['sector'],label)
             self.assertTrue(rows[code]['detailEvidence']['source'])
-        self.assertEqual(meta['version'],'familiar-v2')
+        self.assertEqual(meta['version'],'familiar-v3')
 
     def test_all_provider_categories_have_mapping(self):
         self.assertEqual(len(build.STANDARD_TO_SITE),79)

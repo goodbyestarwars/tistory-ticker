@@ -1,0 +1,1322 @@
+{
+  "asOf": "2026-12-06",
+  "baselineRevision": "601646dca504435c9ff29e377243c3cd5c6167fa",
+  "codes": 2732,
+  "companies": 2618,
+  "dictionary": 61,
+  "groups": 59,
+  "sourceStatus": {
+    "retrieved": 2578,
+    "identity_mismatch": 25,
+    "empty": 15
+  },
+  "listingFallback": 25,
+  "changedCodes": 37,
+  "changedCompanies": 29,
+  "changes": [
+    {
+      "code": "000140",
+      "name": "하이트진로홀딩스",
+      "companyCode": "000140",
+      "before": "식품·음료",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=000140"
+      ]
+    },
+    {
+      "code": "000145",
+      "name": "하이트진로홀딩스우",
+      "companyCode": "000140",
+      "before": "식품·음료",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=000140"
+      ]
+    },
+    {
+      "code": "001390",
+      "name": "KG케미칼",
+      "companyCode": "001390",
+      "before": "자동차",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=001390"
+      ]
+    },
+    {
+      "code": "001430",
+      "name": "세아베스틸지주",
+      "companyCode": "001430",
+      "before": "철강",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=001430"
+      ]
+    },
+    {
+      "code": "003030",
+      "name": "세아제강지주",
+      "companyCode": "003030",
+      "before": "철강",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=003030"
+      ]
+    },
+    {
+      "code": "003480",
+      "name": "한진중공업홀딩스",
+      "companyCode": "003480",
+      "before": "정유·가스",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=003480"
+      ]
+    },
+    {
+      "code": "004840",
+      "name": "DRB동일",
+      "companyCode": "004840",
+      "before": "화학",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=004840"
+      ]
+    },
+    {
+      "code": "005740",
+      "name": "크라운해태홀딩스",
+      "companyCode": "005740",
+      "before": "식품·음료",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=005740"
+      ]
+    },
+    {
+      "code": "005745",
+      "name": "크라운해태홀딩스우",
+      "companyCode": "005740",
+      "before": "식품·음료",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=005740"
+      ]
+    },
+    {
+      "code": "005990",
+      "name": "매일홀딩스",
+      "companyCode": "005990",
+      "before": "식품·음료",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=005990"
+      ]
+    },
+    {
+      "code": "006120",
+      "name": "SK디스커버리",
+      "companyCode": "006120",
+      "before": "정유·가스",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=006120"
+      ]
+    },
+    {
+      "code": "006125",
+      "name": "SK디스커버리우",
+      "companyCode": "006120",
+      "before": "정유·가스",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=006120"
+      ]
+    },
+    {
+      "code": "006200",
+      "name": "한국전자홀딩스",
+      "companyCode": "006200",
+      "before": "반도체 제조",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=006200"
+      ]
+    },
+    {
+      "code": "006260",
+      "name": "LS",
+      "companyCode": "006260",
+      "before": "전력·전기장비",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=006260"
+      ]
+    },
+    {
+      "code": "006840",
+      "name": "AK홀딩스",
+      "companyCode": "006840",
+      "before": "화학",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=006840"
+      ]
+    },
+    {
+      "code": "007540",
+      "name": "샘표",
+      "companyCode": "007540",
+      "before": "식품·음료",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=007540"
+      ]
+    },
+    {
+      "code": "007815",
+      "name": "코리아써우",
+      "companyCode": "007810",
+      "before": "전자장비·기기",
+      "after": "PCB·기판",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=007810"
+      ]
+    },
+    {
+      "code": "008060",
+      "name": "대덕",
+      "companyCode": "008060",
+      "before": "PCB·기판",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=008060"
+      ]
+    },
+    {
+      "code": "00806K",
+      "name": "대덕1우",
+      "companyCode": "008060",
+      "before": "PCB·기판",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=008060"
+      ]
+    },
+    {
+      "code": "012320",
+      "name": "경동인베스트",
+      "companyCode": "012320",
+      "before": "비철금속",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=012320"
+      ]
+    },
+    {
+      "code": "015860",
+      "name": "일진홀딩스",
+      "companyCode": "015860",
+      "before": "전력·전기장비",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=015860"
+      ]
+    },
+    {
+      "code": "017810",
+      "name": "풀무원",
+      "companyCode": "017810",
+      "before": "식품·음료",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=017810"
+      ]
+    },
+    {
+      "code": "036530",
+      "name": "SNT홀딩스",
+      "companyCode": "036530",
+      "before": "자동차부품",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=036530"
+      ]
+    },
+    {
+      "code": "036710",
+      "name": "심텍홀딩스",
+      "companyCode": "036710",
+      "before": "PCB·기판",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=036710"
+      ]
+    },
+    {
+      "code": "058650",
+      "name": "세아홀딩스",
+      "companyCode": "058650",
+      "before": "철강",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=058650"
+      ]
+    },
+    {
+      "code": "078930",
+      "name": "GS",
+      "companyCode": "078930",
+      "before": "정유·가스",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=078930"
+      ]
+    },
+    {
+      "code": "078935",
+      "name": "GS우",
+      "companyCode": "078930",
+      "before": "정유·가스",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=078930"
+      ]
+    },
+    {
+      "code": "084110",
+      "name": "휴온스글로벌",
+      "companyCode": "084110",
+      "before": "제약·바이오",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=084110"
+      ]
+    },
+    {
+      "code": "084690",
+      "name": "대상홀딩스",
+      "companyCode": "084690",
+      "before": "식품·음료",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=084690"
+      ]
+    },
+    {
+      "code": "084695",
+      "name": "대상홀딩스우",
+      "companyCode": "084690",
+      "before": "식품·음료",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=084690"
+      ]
+    },
+    {
+      "code": "289930",
+      "name": "웨이비스",
+      "companyCode": "289930",
+      "before": "방산",
+      "after": "반도체 제조",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=289930"
+      ]
+    },
+    {
+      "code": "363280",
+      "name": "티와이홀딩스",
+      "companyCode": "363280",
+      "before": "여행·레저",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=363280"
+      ]
+    },
+    {
+      "code": "36328K",
+      "name": "티와이홀딩스우",
+      "companyCode": "363280",
+      "before": "여행·레저",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=363280"
+      ]
+    },
+    {
+      "code": "383800",
+      "name": "LX홀딩스",
+      "companyCode": "383800",
+      "before": "상사",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=383800"
+      ]
+    },
+    {
+      "code": "38380K",
+      "name": "LX홀딩스1우",
+      "companyCode": "383800",
+      "before": "상사",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=383800"
+      ]
+    },
+    {
+      "code": "402340",
+      "name": "SK스퀘어",
+      "companyCode": "402340",
+      "before": "반도체·기타",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=402340"
+      ]
+    },
+    {
+      "code": "900070",
+      "name": "글로벌에스엠",
+      "companyCode": "900070",
+      "before": "자동차부품",
+      "after": "지주·복합기업",
+      "source": [
+        "https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=900070"
+      ]
+    }
+  ],
+  "excludedProducts": [
+    {
+      "code": "0120X0",
+      "name": "유진 챔피언중단기크레딧 X클래스",
+      "reason": "상장형 공모펀드 X클래스: 기업 업종 집계에서 분리"
+    },
+    {
+      "code": "0106J0",
+      "name": "대신 KOSPI200인덱스 X클래스",
+      "reason": "상장형 공모펀드 X클래스: 기업 업종 집계에서 분리"
+    }
+  ],
+  "reviewCodes": [
+    {
+      "code": "0007C0",
+      "name": "아크릴",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "0030R0",
+      "name": "대신밸류리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "005030",
+      "name": "부산주공",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "005110",
+      "name": "한창",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "005870",
+      "name": "휴니드",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "industry": "반도체 제조",
+      "decision": "P1",
+      "reasons": [
+        "복수 사업의 동일 기간 매출 비중 미확인: 대표 업종 잠정 유지"
+      ]
+    },
+    {
+      "code": "005935",
+      "name": "삼성전자우",
+      "industry": "반도체 제조",
+      "decision": "P1",
+      "reasons": [
+        "복수 사업의 동일 기간 매출 비중 미확인: 대표 업종 잠정 유지"
+      ]
+    },
+    {
+      "code": "006380",
+      "name": "카프로",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "008290",
+      "name": "원풍물산",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "010820",
+      "name": "퍼스텍",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "012450",
+      "name": "한화에어로스페이스",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "012510",
+      "name": "더존비즈온",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "0161M0",
+      "name": "네오사피엔스",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "028080",
+      "name": "휴맥스홀딩스",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "030530",
+      "name": "원익홀딩스",
+      "industry": "반도체 장비",
+      "decision": "P1",
+      "reasons": [
+        "주력 사업 원문 대조 필요",
+        "복수 사업의 동일 기간 매출 비중 미확인: 대표 업종 잠정 유지"
+      ]
+    },
+    {
+      "code": "031440",
+      "name": "신세계푸드",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "043090",
+      "name": "더테크놀로지",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "046070",
+      "name": "코다코",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "047810",
+      "name": "한국항공우주",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "052690",
+      "name": "한전기술",
+      "industry": "원자력",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "056080",
+      "name": "유진로봇",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "057050",
+      "name": "현대홈쇼핑",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "060240",
+      "name": "스타코링크",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "065450",
+      "name": "빅텍",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "070590",
+      "name": "인티큐브",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "079550",
+      "name": "LIG디펜스앤에어로스페이스",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "082640",
+      "name": "동양생명",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "082660",
+      "name": "코스나인",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "084180",
+      "name": "수성웹툰",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "088260",
+      "name": "이리츠코크렙",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "088980",
+      "name": "맥쿼리인프라",
+      "industry": "운송·물류",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "090360",
+      "name": "로보스타",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "090710",
+      "name": "휴림로봇",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "094800",
+      "name": "맵스리얼티",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "096610",
+      "name": "알에프세미",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "097780",
+      "name": "에코볼트",
+      "industry": "자동차부품",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "105840",
+      "name": "우진",
+      "industry": "원자력",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "108490",
+      "name": "로보티즈",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "108860",
+      "name": "셀바스AI",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "110990",
+      "name": "디아이티",
+      "industry": "반도체 장비",
+      "decision": "P1",
+      "reasons": [
+        "복수 사업의 동일 기간 매출 비중 미확인: 대표 업종 잠정 유지"
+      ]
+    },
+    {
+      "code": "112610",
+      "name": "씨에스윈드",
+      "industry": "신재생에너지",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "117730",
+      "name": "티로보틱스",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "121850",
+      "name": "코이즈",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "145270",
+      "name": "케이탑리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "196490",
+      "name": "디에이테크놀로지",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "203690",
+      "name": "아크솔루션스",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "215090",
+      "name": "솔디펜스",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "222160",
+      "name": "NPX",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "269620",
+      "name": "시스웍",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "270660",
+      "name": "에브리봇",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "272210",
+      "name": "한화시스템",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "277810",
+      "name": "레인보우로보틱스",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "282880",
+      "name": "코윈로보틱스",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "293940",
+      "name": "신한알파리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "297090",
+      "name": "씨에스베어링",
+      "industry": "신재생에너지",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "299900",
+      "name": "위지윅스튜디오",
+      "industry": "기타",
+      "decision": "U1",
+      "reasons": [
+        "기업개요 원문 미확인",
+        "표준 업종 미수록"
+      ]
+    },
+    {
+      "code": "301300",
+      "name": "바이브컴퍼니",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "304100",
+      "name": "솔트룩스",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "311320",
+      "name": "지오엘리먼트",
+      "industry": "반도체 소재·부품",
+      "decision": "P1",
+      "reasons": [
+        "복수 사업의 동일 기간 매출 비중 미확인: 대표 업종 잠정 유지"
+      ]
+    },
+    {
+      "code": "322000",
+      "name": "HD현대에너지솔루션",
+      "industry": "신재생에너지",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "330590",
+      "name": "롯데리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "334890",
+      "name": "이지스밸류플러스리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "338100",
+      "name": "NH프라임리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "340810",
+      "name": "시선AI",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "348340",
+      "name": "뉴로메카",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "348950",
+      "name": "제이알글로벌리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "350520",
+      "name": "이지스레지던스리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "355390",
+      "name": "크라우드웍스",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "357120",
+      "name": "코람코라이프인프라리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "357250",
+      "name": "미래에셋맵스리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "357430",
+      "name": "마스턴프리미어리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "365550",
+      "name": "ESR켄달스퀘어리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "367000",
+      "name": "플래티어",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "377190",
+      "name": "디앤디플랫폼리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "377480",
+      "name": "마음AI",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "381620",
+      "name": "제닉스로보틱스",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "388720",
+      "name": "유일로보틱스",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "389140",
+      "name": "포바이포",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "395400",
+      "name": "SK리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "396690",
+      "name": "미래에셋글로벌리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "400760",
+      "name": "NH올원리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "402030",
+      "name": "코난테크놀로지",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "404990",
+      "name": "신한서부티엔디리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "413640",
+      "name": "비아이매트릭스",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "415640",
+      "name": "KB발해인프라",
+      "industry": "운송·물류",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "417310",
+      "name": "코람코더원리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "432320",
+      "name": "KB스타리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "439960",
+      "name": "코스모로보틱스",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "448710",
+      "name": "코츠테크놀로지",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "448730",
+      "name": "삼성FN리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "451800",
+      "name": "한화리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "454910",
+      "name": "두산로보틱스",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "455900",
+      "name": "엔젤로보틱스",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "459510",
+      "name": "나우로보틱스",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "466100",
+      "name": "클로봇",
+      "industry": "로봇",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "466410",
+      "name": "사이냅소프트",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "474610",
+      "name": "RF시스템즈",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "477850",
+      "name": "마키나락스",
+      "industry": "AI",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    },
+    {
+      "code": "481850",
+      "name": "신한글로벌액티브리츠",
+      "industry": "부동산·리츠",
+      "decision": "S1",
+      "reasons": [
+        "기업개요 원문 미확인"
+      ]
+    },
+    {
+      "code": "484590",
+      "name": "삼양컴텍",
+      "industry": "방산",
+      "decision": "B1",
+      "reasons": [
+        "산업·테마 경계 검토"
+      ]
+    }
+  ],
+  "revenueAuditedCodes": 0,
+  "limits": [
+    "전체 회사의 공시상 사업매출·영업이익 대조 완료를 의미하지 않음",
+    "원문 부재·복수사업 매출 불명확은 검토 상태 유지",
+    "자료 대조와 분류 의미의 확인은 별개; S1은 공개 표준 업종 대조"
+  ]
+}

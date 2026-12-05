@@ -7,8 +7,9 @@ import json
 from pathlib import Path
 from build_company_profiles import load_universe
 from site_sector_classifier import classify, SECTORS
+from sector_verification import assess, taxonomy_digest
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='familiar-v2'
+VERSION='familiar-v3'
 STANDARD_GROUPS={
  '가전':['가정용기기와용품','전자제품'],
  '비철금속':['비철금속'], '통신':['다각화된통신서비스','무선통신서비스','통신장비'],
@@ -56,6 +57,8 @@ def build():
     evidence=read_js(ROOT/'data/site-sector-evidence.js','window.SITE_SECTOR_EVIDENCE=')['companies']
     profiles=read_js(ROOT/'data/company-profiles.js','window.COMPANY_PROFILES=')['companies']
     details=read_js(ROOT/'data/site-sector-detail-evidence.js','window.SITE_SECTOR_DETAIL_EVIDENCE=')['companies']
+    verification_path=ROOT/'data/site-sector-verification.js'
+    verification=read_js(verification_path,'window.SITE_SECTOR_VERIFICATION=') if verification_path.exists() else {}
     _,aliases=load_universe(ROOT/'data/krx_map.js')
     names=read_js(ROOT/'data/krx_map.js','window.KRX_MAP=')
     names_by_code={code:name for name,code in names.items()}
@@ -90,14 +93,27 @@ def build():
             officialSector=original.get('sector'),officialIndustry=original.get('industry'),
             standardIndustry=row.get('industry'),standardIndustryId=row.get('industryId'),
             companyCode=canonical,businessTags=[decision['sector']]+decision['relatedSectors'],
-            classificationSource=decision['method'],classificationEvidence=(main[0].get('statement') if main else None) or row.get('industry') or original.get('industry') or '공개 업종자료 미수록',
+            classificationSource=decision['method'],classificationEvidence=(detail['statement'] if decision['method']=='검토된 제품·공정 역할' else (main[0].get('statement') if main else None)) or row.get('industry') or original.get('industry') or '공개 업종자료 미수록',
             evidenceSources=decision['evidenceSources'] or ([standard['sourceUrl']] if row else []),
             classificationVersion=VERSION,detailEvidence=detail if detail and detail.get('parent')==parent else None)
+        observation=dict((verification.get('companies') or {}).get(canonical) or {})
+        if any(item.get('verified') and item.get('reviewType')=='공식 사업소개 대조' and item.get('reviewedAt')==verification.get('asOf') for item in main):
+            observation['businessReviewed']=True
+        output[code]['verification']=assess(output[code],observation)
+        if facts.get('auditReview'):
+            output[code]['verification'].update(decisionMethod='P1',reviewRequired=True)
+            output[code]['verification']['reviewReasons'].append(facts['auditReview'])
+        output[code]['taxonomyRevision']=taxonomy_digest(SECTORS)
     groups=collections.defaultdict(list)
     for code,row in output.items():groups[row['industry']].append((code,row['name']))
-    meta=dict(basis='9Pay 사업분야',version=VERSION,asOf='2026-12-05',standardAsOf=standard['asOf'],
+    security_path=ROOT/'data/security-issuer-map.js'
+    securities=read_js(security_path,'window.SECURITY_ISSUER_MAP=')['securities'] if security_path.exists() else {}
+    meta=dict(basis='9Pay 사업분야',version=VERSION,asOf=standard['asOf'],standardAsOf=standard['asOf'],
         officialAsOf='2026-10-30',count=len(output),companyCount=len(set(aliases.values())),
         dictionary=list(SECTORS),groups=len(groups),sourceCounts=dict(collections.Counter(r['classificationSource'] for r in output.values())),
+        taxonomyRevision=taxonomy_digest(SECTORS),verificationAsOf=verification.get('asOf'),
+        nonEquityCodes=sorted(code for code,row in securities.items() if row.get('type') in {'fund','etf','etn','spac'}),
+        verificationCounts=dict(collections.Counter(r['verification']['sourceStatus'] for r in output.values())),
         note='공개 표준 업종과 출처에 명시된 주력 사업을 적용하고, 검토된 실제 제품·공정 역할로 IT 업종을 세분화. 매출 전수검증·공식 KRICS 대체·과거 당시 구성 복원 아님.')
     return output,meta,groups
 

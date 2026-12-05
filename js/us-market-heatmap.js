@@ -105,7 +105,12 @@
     var name=document.createElement('strong');name.textContent=row.name;
     var rate=document.createElement('b');rate.className=number(row.change_rate)>0?'is-up':number(row.change_rate)<0?'is-down':'';rate.textContent=pct(row.change_rate);
     tip.append(sector,name,rate);
-    [['현재가',price(active.market,row.price)],['시가총액',currency(active.market,row.cap)],['시세',isCurrent(row)?'WS 수신':row.lastSeen?'마지막 WS':'조회값']].forEach(function(pair){
+    var pairs=[['현재가',price(active.market,row.price)],['시가총액',currency(active.market,row.cap)],['시세',isCurrent(row)?'WS 수신':row.lastSeen?'마지막 WS':'조회값']];
+    if(row.verification){
+      pairs.push(['업종 근거',({R1:'사업 매출 비교',R2:'매출·이익 비교',B1:'주력 사업 자료',S1:'표준 업종 자료',P1:'잠정 분류',U1:'미확인'})[row.verification.decisionMethod]||'확인 중']);
+      if(row.verification.reviewRequired)pairs.push(['분류 상태','추가 확인 필요']);
+    }
+    pairs.forEach(function(pair){
       var line=document.createElement('div'),key=document.createElement('span'),value=document.createElement('span');
       key.textContent=pair[0];value.textContent=pair[1];line.append(key,value);tip.appendChild(line);
     });
@@ -252,9 +257,11 @@
           if(!key||seen[key]||!(cap>0))return false;
           seen[key]=true;return true;
         }).sort(function(a,b){return number(b.market_cap)-number(a.market_cap);}).slice(0,MAX).map(function(r){
+          var info=industries && industries[String(r.code)]||{};
           return {code:String(r.code),symbol:String(r.symbol||r.code).replace(/^US:/,''),
             name:String(r.name_ko||r.name||r.symbol||r.code),sector:industries ? ((industries[String(r.code)]||{}).industry||'업종 미확인')
               : (SECTOR_KO[String(r.sector||'')]||String(r.sector||'업종 미분류')),
+            verification:info.verification||null,
             cap:number(r.market_cap),price:number(r.price),change_rate:number(r.change_rate),lastSeen:0};
         });
         if(!owner.rows.length)throw Error('시총 정보 미제공');

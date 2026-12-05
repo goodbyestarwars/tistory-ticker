@@ -177,7 +177,7 @@ class SnapshotTest(unittest.TestCase):
         self.assertTrue(payload['final'])
         self.assertEqual(payload['leading'][0]['sector'], '강한업종')
         self.assertTrue(payload['map'])
-        stored = conn.execute('SELECT COUNT(*), MIN(final) FROM sector_rotation_familiar_v2_daily').fetchone()
+        stored = conn.execute('SELECT COUNT(*), MIN(final) FROM sector_rotation_familiar_v3_daily').fetchone()
         self.assertEqual(stored[0], 5)
         self.assertEqual(stored[1], 1)
 
@@ -188,7 +188,7 @@ class SnapshotTest(unittest.TestCase):
         self.assertTrue(sr.save_snapshot(conn, snap, final=True))
         snap['rows'][0]['rotation_score'] = 1.0
         self.assertFalse(sr.save_snapshot(conn, snap, final=True))
-        self.assertNotEqual(conn.execute('SELECT MIN(rotation_score) FROM sector_rotation_familiar_v2_daily').fetchone()[0], 1.0)
+        self.assertNotEqual(conn.execute('SELECT MIN(rotation_score) FROM sector_rotation_familiar_v3_daily').fetchone()[0], 1.0)
 
     def test_is_final_rule(self):
         self.assertTrue(sr.is_final('2026-10-01', datetime(2026, 10, 2, 9, 0, tzinfo=sr.KST)))
@@ -222,7 +222,7 @@ class SelectedPeriodTests(unittest.TestCase):
             items=sum((payload[k] for k in ['emerging','leading','weakening','lagging','neutral']),[])
             self.assertTrue(all('periodRelative' in x and 'rs5' not in x for x in items))
         self.assertEqual(conn.total_changes,before)
-        self.assertIsNone(conn.execute("SELECT name FROM sqlite_master WHERE name='sector_rotation_familiar_v2_daily'").fetchone())
+        self.assertIsNone(conn.execute("SELECT name FROM sqlite_master WHERE name='sector_rotation_familiar_v3_daily'").fetchone())
 
     def test_short_history_is_not_reused_as_forty_day_data(self):
         conn,sectors,_=make_db({'a':[0.01]*3},n_days=40)
@@ -242,7 +242,7 @@ class HistoricalRotationTests(unittest.TestCase):
         self.assertEqual(first['leading'],second['leading'])
         self.assertTrue(first['historical'])
         self.assertEqual(first['requestedDate'],basis)
-        self.assertIsNone(conn.execute("SELECT name FROM sqlite_master WHERE name='sector_rotation_familiar_v2_daily'").fetchone())
+        self.assertIsNone(conn.execute("SELECT name FROM sqlite_master WHERE name='sector_rotation_familiar_v3_daily'").fetchone())
         missing=sr.build_payload(conn,sectors,as_of='2020-01-01')
         self.assertFalse(missing['available'])
         self.assertEqual(missing['requestedDate'],'2020-01-01')

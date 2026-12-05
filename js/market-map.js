@@ -162,12 +162,13 @@
   }
   function chooseCandidates(wics,defaults,profiles,catalog,etfs) {
     var source=Object.assign({},wics||{}),excluded=new Set(etfs||[]);
+    var nonEquities=new Set((global.SITE_SECTOR_META||{}).nonEquityCodes||[]);
     Object.keys(catalog||{}).forEach(function(name){
-      if(excluded.has(name)||/(?:ETN|스팩|SPAC)/i.test(name))return;
+      if(excluded.has(name)||nonEquities.has(String(catalog[name]))||/ETN$|(?:스팩|SPAC)(?:제?\d+호?)?$|기업인수목적/i.test(name))return;
       var code=String(catalog[name]);
       if(!source[code])source[code]={name:name,sector:'업종 미등록',industry:'업종 미등록'};
     });
-    return Object.keys(source).filter(function(code){return /^[0-9A-Z]{6}$/.test(code)&&source[code]&&source[code].name&&source[code].sector&&!excluded.has(source[code].name)&&!/(?:ETN|스팩|SPAC)/i.test(source[code].name);})
+    return Object.keys(source).filter(function(code){return /^[0-9A-Z]{6}$/.test(code)&&!nonEquities.has(code)&&source[code]&&source[code].name&&source[code].sector&&!excluded.has(source[code].name)&&!/ETN$|(?:스팩|SPAC)(?:제?\d+호?)?$|기업인수목적/i.test(source[code].name);})
       .map(function(code){var row={code:code,name:source[code].name,sector:source[code].sector,industry:source[code].industry||'세부 업종 미분류',businessTags:source[code].businessTags};
         row.tags=businessTags(row,profiles,defaults);return row;});
   }
