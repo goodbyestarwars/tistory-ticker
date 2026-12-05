@@ -4039,7 +4039,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
 
     // 6) 글 맨 위 기준일·출처 머리말(작은 글자 첫 줄)은 공통 '기준' 줄로 보인다.
-    var first = blocks[0];
+    var first = kids[0];
     if (first && first.classList.contains('nbp-note') && /기준/.test(text(first))) first.classList.add('nbp-basis');
 
     body.classList.add('nine-briefing-post');
