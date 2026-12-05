@@ -75,6 +75,14 @@ def load_cache():
     result = saved.get('result')
     if not result:
         return None
+    # Preserve market metrics, but never restore an older membership's industry
+    # ranks as the current classification. Existing refresh repopulates these.
+    if result.get('industryFlow') and (result.get('industryClassification') or {}).get('version') != 'familiar-v1':
+        result = dict(result)
+        result['industryFlow'] = []
+        result['industryFlowPreviousDate'] = None
+        result['industryFlowPreviousRanks'] = {}
+        result['industryClassification'] = None
     with _lock:
         if _state['result'] is None:     # 이미 새로 계산됐으면 덮지 않는다
             _state['result'] = result
@@ -408,7 +416,7 @@ def build(conn, week52_cache_file, kofia, now_kst=None):
         'updatedAt': now_kst.strftime('%Y-%m-%d %H:%M:%S'),
         'quoteCount': len(quotes),
         'industryFlow': industry_flow,
-        'industryClassification': {'basis': '9Pay 사업분야', 'asOf': '2026-12-05', 'scope': 'existing-quote-sample'},
+        'industryClassification': {'basis': '9Pay 사업분야', 'version': 'familiar-v1', 'asOf': '2026-12-05', 'scope': 'existing-quote-sample'},
         # 직전 거래일 업종 순위({테마: 순위})와 그 날짜. 비교할 날이 없으면 None/{}.
         'industryFlowPreviousDate': industry_prev_date,
         'industryFlowPreviousRanks': industry_prev_ranks,

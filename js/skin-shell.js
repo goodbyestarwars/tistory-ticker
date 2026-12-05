@@ -587,7 +587,7 @@
       return body.categories && typeof body.categories === 'object' && !Array.isArray(body.categories)
         && Object.prototype.hasOwnProperty.call(body, 'scannedAt');
     }, options).then(function (body) {
-      if (body.classification && body.classification.basis === '9Pay 사업분야') return body;
+      if (body.classification && body.classification.version === 'familiar-v1') return body;
       // GAS fallback may still contain WICS grouping. Only regroup the display;
       // retain every candidate, numeric field and the calculation sector.
       return industryMap().catch(function () { return {}; }).then(function (mapping) {
@@ -608,7 +608,7 @@
             row.sector = (mapping[row.code] || {}).industry || '업종 미확인';
           });
         });
-        body.classification = {basis:'9Pay 사업분야', asOf:'2026-12-05'};
+        body.classification = {basis:'9Pay 사업분야', version:'familiar-v1', asOf:'2026-12-05'};
         return body;
       });
     });

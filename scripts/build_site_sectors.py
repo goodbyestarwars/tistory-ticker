@@ -1,137 +1,100 @@
-"""Build shared business sectors from existing descriptions and curated lists.
+"""Build shared equity sectors from standard membership and declared facts.
 
-This is a site classification, never an official replacement for KRICS.
+No company override or first-keyword matching. Original KRICS/WICS unchanged.
 """
+import collections
 import json
 from pathlib import Path
-import re
-import sys
-ROOT = Path(__file__).resolve().parents[1]
-
-def read_js(path, prefix):
-    text = path.read_text(encoding='utf-8')
+from build_company_profiles import load_universe
+from site_sector_classifier import classify, SECTORS
+ROOT=Path(__file__).resolve().parents[1]
+VERSION='familiar-v1'
+STANDARD_GROUPS={
+ '가전':['가정용기기와용품','전자제품'],
+ '비철금속':['비철금속'], '통신':['다각화된통신서비스','무선통신서비스','통신장비'],
+ '정보기술':['소프트웨어','IT서비스','양방향미디어와서비스'],
+ '식품·음료':['담배','음료','식품'], '여행·레저':['레저용장비와제품','호텔,레스토랑,레저'],
+ '교육·서비스':['상업서비스와공급품','교육서비스','다각화된소비자서비스'],
+ '운송·물류':['해운사','운송인프라','도로와철도운송','항공화물운송과물류'],
+ '상사':['무역회사와판매업체','판매업체'],
+ '유통':['전문소매','식품과기본식료품소매','백화점과일반상점','인터넷과카탈로그소매'],
+ '금융':['은행','손해보험','카드','기타금융','생명보험','증권','창업투자'],
+ '부동산·리츠':['부동산'], '생활용품':['가구','가정용품','문구류'],
+ '건설·건자재':['건축제품','건설','건축자재'], '패션·섬유':['섬유,의류,신발,호화품'],
+ '미디어·콘텐츠':['출판','광고','방송과엔터테인먼트'],
+ '전력·전기장비':['복합유틸리티','전기유틸리티','전기제품','전기장비'],
+ '종이·포장재':['종이와목재','포장재'], '제약·바이오':['제약','생명과학도구및서비스','생물공학'],
+ '정유·가스':['가스유틸리티','석유와가스'],
+ '전자부품':['컴퓨터와주변기기','사무용전자제품','핸드셋','전자장비와기기'],
+ '자동차':['자동차'], '자동차부품':['자동차부품'], '철강':['철강'],
+ '화장품':['화장품'], '게임':['게임엔터테인먼트'], '지주·복합기업':['복합기업'],
+ '의료기기·헬스케어':['건강관리업체및서비스','건강관리장비와용품','건강관리기술'],
+ '디스플레이':['디스플레이장비및부품','디스플레이패널'], '화학':['화학'],
+ '우주·항공':['우주항공과국방'], '발전설비':['에너지장비및서비스'],
+ '반도체':['반도체와반도체장비'], '조선':['조선'], '기계·장비':['기계'],
+ '항공운송':['항공사'], '기타':['기타'],
+}
+STANDARD_TO_SITE={source:site for site,sources in STANDARD_GROUPS.items() for source in sources}
+KRICS_TO_SITE={
+ '자본재':'기계·장비','소재':'화학','제약 및 바이오':'제약·바이오',
+ '반도체 및 디스플레이':'반도체','자유소비재':'생활용품','IT 하드웨어':'전자부품',
+ '필수소비재':'생활용품','자동차 및 부품':'자동차부품',
+ '헬스케어제품 및 서비스':'의료기기·헬스케어','배터리 및 전기장비':'전력·전기장비',
+ '금융':'금융','IT 소프트웨어':'정보기술','콘텐츠':'미디어·콘텐츠','IT 서비스':'정보기술',
+ '미디어':'미디어·콘텐츠','에너지':'정유·가스','무역 및 물류서비스':'운송·물류',
+ '부동산':'부동산·리츠','기업서비스':'교육·서비스','기초화학':'화학',
+ '복합기업':'지주·복합기업','모빌리티서비스':'운송·물류','유틸리티':'전력·전기장비',
+ '통신서비스':'통신',
+}
+def read_js(path,prefix):
+    text=path.read_text(encoding='utf-8')
     return json.JSONDecoder().raw_decode(text[text.index(prefix)+len(prefix):])[0]
 
-OVERRIDES = {
-    '086520': ('2차전지', '사용자 지정: 에코프로'),
-    '247540': ('2차전지', '기존 사업분야: 에코프로비엠'),
-    '083650': ('원자력·발전설비', '사용자 지정: 비에이치아이'),
-    '042660': ('조선', '사용자 지정: 한화오션'),
-    '028260': ('건설·상사', '복수 사업: 삼성물산'),
-}
-# Specific products before broad activities. Multiple matches are retained as tags.
-RULES = [
- ('환경·오염저감', r'유해가스 제거|온실가스 감축|미세먼지 저감|폐기물|폐수처리'),
- ('2차전지', r'이차전지|2차전지|리튬.?이온|양극재|음극재|전해액|전지용|배터리 소재'),
- ('원자력·발전설비',r'원자력|원전|발전용 보일러|배열회수보일러|HRSG'),
- ('방산',r'방위산업|방산|유도무기|군용|탄약|자주포'),
- ('조선',r'선박 건조|선박건조|조선업|LNG운반선|조선 기자재|선박엔진|선박용'),
- ('우주·항공',r'항공기|우주항공|인공위성|발사체'),
- ('로봇',r'산업용 로봇|협동로봇|서비스 로봇|로봇 제조|로봇제조'),
- ('전력기기',r'변압기|배전반|차단기|송전|전력케이블'),
- ('반도체 장비',r'반도체.{0,12}장비|반도체.{0,10}검사|웨이퍼.{0,10}장비'),
- ('반도체 소재·부품',r'반도체.{0,12}소재|반도체.{0,12}부품|반도체용'),
- ('반도체',r'반도체|DRAM|NAND|파운드리'),
- ('디스플레이',r'디스플레이|OLED|LCD'),
- ('태양광·풍력',r'태양광|풍력'),
- ('제약·바이오',r'의약품|신약|바이오의약|백신|항체'),
- ('의료기기·진단',r'의료기기|진단기기|임플란트|체외진단'),
- ('자동차 부품',r'자동차.{0,10}부품|차량용.{0,8}부품|타이어'),
- ('자동차',r'완성차|자동차 제조|자동차제조'),
- ('게임',r'게임 개발|게임개발|온라인게임|모바일게임'),
- ('음악·영상 콘텐츠',r'음반|아티스트|영화 제작|드라마 제작|엔터테인먼트'),
- ('화장품',r'화장품|스킨케어|메이크업'),
- ('철강',r'철강|강판|강관|제철|제강'),
- ('비철금속',r'비철금속|알루미늄|동합금|아연 제련'),
- ('전자부품',r'전자부품|인쇄회로기판|PCB|커넥터'),
- ('건설·건자재',r'건설업|건설공사|토목공사|주택건설|시멘트|콘크리트'),
- ('산업기계',r'산업기계|공작기계|유압|공기압|자동화 설비'),
- ('식품·음료',r'식품|식자재|유제품|제과|음료'),
- ('소프트웨어·IT서비스',r'소프트웨어|시스템통합|클라우드|IT서비스'),
- ('통신',r'이동통신|유선통신|통신서비스'),
- ('해운·물류',r'해상운송|해운업|물류|육상운송'),
- ('항공운송',r'항공운송|항공여객|항공화물'),
- ('은행',r'은행업|시중은행|지방은행'),
- ('증권',r'증권업|증권중개|투자중개|금융투자업'),
- ('보험',r'보험업|생명보험|손해보험|재보험'),
- ('유통',r'백화점|대형마트|편의점|홈쇼핑|전자상거래'),
- ('정유·가스',r'정유|석유정제|도시가스|LPG'),
- ('화학',r'석유화학|정밀화학|합성수지|화학제품'),
- ('섬유·의류',r'의류|섬유|봉제|메리야스'),
- ('제지·포장',r'제지|골판지|포장용지'),
- ('호텔·여행·레저',r'호텔|여행업|카지노|리조트'),
- ('부동산·리츠',r'부동산투자|리츠|부동산 임대'),
-]
-ALLOWED = {
- '2차전지':{'20','30','50'}, '원자력·발전설비':{'10','30'}, '방산':{'30','50'}, '조선':{'30'},
- '우주·항공':{'30','50'}, '로봇':{'30','50'}, '전력기기':{'30'}, '반도체 장비':{'50'},
- '반도체 소재·부품':{'20','50'}, '반도체':{'50'}, '디스플레이':{'50'}, '태양광·풍력':{'10','30'},
- '제약·바이오':{'80'}, '의료기기·진단':{'80'}, '자동차 부품':{'40'}, '자동차':{'40'},
- '게임':{'90'}, '음악·영상 콘텐츠':{'90'}, '화장품':{'70'}, '철강':{'20'}, '비철금속':{'20'},
- '전자부품':{'50'}, '건설·건자재':{'20','30'}, '산업기계':{'30'}, '식품·음료':{'70'},
- '소프트웨어·IT서비스':{'50'}, '통신':{'90'}, '해운·물류':{'30','40'}, '항공운송':{'40'},
- '은행':{'60'}, '증권':{'60'}, '보험':{'60'}, '유통':{'70'}, '정유·가스':{'10'}, '화학':{'10','20'},
- '섬유·의류':{'70'}, '제지·포장':{'20'}, '호텔·여행·레저':{'70'}, '부동산·리츠':{'60'},
- '환경·오염저감':{'30','20','50'},
-}
+def build():
+    official=read_js(ROOT/'data/krics-map.js','window.KRICS_MAP=')
+    standard=read_js(ROOT/'data/standard-industry-map.js','window.STANDARD_INDUSTRY_MAP=')
+    evidence=read_js(ROOT/'data/site-sector-evidence.js','window.SITE_SECTOR_EVIDENCE=')['companies']
+    _,aliases=load_universe(ROOT/'data/krx_map.js')
+    names=read_js(ROOT/'data/krx_map.js','window.KRX_MAP=')
+    names_by_code={code:name for name,code in names.items()}
+    output={}
+    for code,canonical in sorted(aliases.items()):
+        original=official.get(code) or official.get(canonical) or {}
+        row=standard['companies'].get(code) or standard['companies'].get(canonical) or {}
+        base=STANDARD_TO_SITE.get(row.get('industry')) or KRICS_TO_SITE.get(original.get('industry')) or '기타'
+        facts=dict(evidence.get(canonical) or evidence.get(code) or {},baseSector=base)
+        decision=classify(facts)
+        main=facts.get('mainBusinesses',[])
+        output[code]=dict(original, name=row.get('name') or names_by_code.get(code) or original.get('name') or code,
+            market=original.get('market') or '미확인',sector=decision['sector'],industry=decision['sector'],
+            officialSector=original.get('sector'),officialIndustry=original.get('industry'),
+            standardIndustry=row.get('industry'),standardIndustryId=row.get('industryId'),
+            companyCode=canonical,businessTags=[decision['sector']]+decision['relatedSectors'],
+            classificationSource=decision['method'],classificationEvidence=(main[0].get('statement') if main else None) or row.get('industry') or original.get('industry') or '공개 업종자료 미수록',
+            evidenceSources=decision['evidenceSources'] or ([standard['sourceUrl']] if row else []),
+            classificationVersion=VERSION)
+    groups=collections.defaultdict(list)
+    for code,row in output.items():groups[row['industry']].append((code,row['name']))
+    meta=dict(basis='9Pay 사업분야',version=VERSION,asOf='2026-12-05',standardAsOf=standard['asOf'],
+        officialAsOf='2026-10-30',count=len(output),companyCount=len(set(aliases.values())),
+        dictionary=list(SECTORS),groups=len(groups),sourceCounts=dict(collections.Counter(r['classificationSource'] for r in output.values())),
+        note='표준 공개 업종을 쉬운 이름으로 변환하고 출처에 명시된 주력 사업으로 보정. 매출 전수검증·공식 KRICS 대체·과거 당시 구성 복원 아님.')
+    return output,meta,groups
 
 def main():
-    mapping=read_js(ROOT/'data/krics-map.js','window.KRICS_MAP=')
-    profiles=read_js(ROOT/'data/company-profiles.js','window.COMPANY_PROFILES=')['companies']
-    sys.path.insert(0,str(ROOT/'scripts/cloud-vm'))
-    import sector_cards
-    aliases={'제약/바이오':'제약·바이오','반도체부품소재/공정':'반도체 소재·부품','조선사':'조선','방위산업':'방산',
-             'K뷰티':'화장품','해운물류':'해운·물류','SI':'소프트웨어·IT서비스','연예기획사':'음악·영상 콘텐츠',
-             '식품':'식품·음료','석유/정유':'정유·가스','철강/제련':'철강','백화점/대형마트':'유통','리츠':'부동산·리츠',
-             '우주항공':'우주·항공','항공':'항공운송','건설':'건설·건자재','지주사':'지주·다각화','금융':'금융서비스',
-             'IT/스테이블코인':'인터넷·플랫폼','신재생/원자력':'원자력·신재생','전력/에너지':'전력·에너지'}
-    curated={}
-    for category,items in sector_cards.load_static_sector_map().items():
-        if category=='코스피 3대장':continue
-        for item in items:curated.setdefault(item['code'],[]).append(aliases.get(category,category))
-    out={}
-    for code, row in mapping.items():
-        text=(profiles.get(code) or {}).get('summary') or ''
-        permitted=lambda label:row['sectorCode'] in ALLOWED.get(label,set())
-        tags=[label for label, pattern in RULES if permitted(label) and re.search(pattern,text,re.I)]
-        first_clause=re.split(r'하고 있으며|이며|하며,',text)[0]
-        first_tags=[label for label,pattern in RULES if permitted(label) and re.search(pattern,first_clause,re.I)]
-        if first_tags:tags=first_tags+[tag for tag in tags if tag not in first_tags]
-        if '건설' in row['name'] and row['sectorCode']=='30':tags=['건설·건자재']+[t for t in tags if t!='건설·건자재']
-        if code in OVERRIDES:
-            label,evidence=OVERRIDES[code]
-            tags=[label]+[t for t in tags if t!=label]
-            source='명시 지정'; reason=evidence
-        elif curated.get(code):
-            label=curated[code][0];tags=curated[code]+[tag for tag in tags if tag not in curated[code]]
-            if label in {'원자력·신재생','전력·에너지'}:
-                specific=next((tag for tag in tags if tag in {'원자력·발전설비','전력기기','태양광·풍력'}),None)
-                if specific:label=specific
-            source='기존 공통 사업분야';reason='sectors-v3.js 기존 검수 목록'
-        elif tags:
-            label=tags[0];source='공식 산업군+기업개요 핵심 사업';reason=next((m.group(0) for l,p in RULES if l==label and (m:=re.search(p,text,re.I))),row['name'])
-        else:
-            label=row['industry']+' · 세분류 대기';tags=[label];source='공식 산업그룹 보존';reason='사업 근거 부족: 추정하지 않음'
-        out[code]=dict(row,sector=label,industry=label,officialSector=row['sector'],officialIndustry=row['industry'],
-                       businessTags=tags,classificationSource=source,classificationEvidence=reason)
-        if code=='028260':out[code]['businessTags']=['건설·상사','패션','리조트','급식·식자재','바이오']
-    meta=dict(basis='9Pay 사업분야',asOf='2026-12-05',officialAsOf='2026-10-30',profileAsOf='2026-10-07',count=len(out),
-              note='기업개요 기반 참고 분류·복수 사업 태그. 공식 KRICS와 별도이며 주사업 매출비중 확정 아님.')
-    dump=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
-    (ROOT/'data/site-sector-map.js').write_text('window.KRICS_MAP='+dump(out)+';\nwindow.SITE_SECTOR_META='+dump(meta)+';\n',encoding='utf-8',newline='\n')
-    groups={}
-    for code,row in out.items():groups.setdefault(row['industry'],[]).append((code,row['name']))
-    lines=['# 사이트 공통 세부 섹터','',meta['note'],'','## 사업분야별 표','','| 세부 섹터 | 종목 수 | 예시 |','|---|---:|---|']
-    priority=['086520','083650','042660','028260','373220','005930','000660','012450','009540','034020','207940']
-    for label,items in sorted(groups.items()):
-        if '세분류 대기' in label:continue
-        items=sorted(items,key=lambda pair:priority.index(pair[0]) if pair[0] in priority else 999)
-        lines.append('| '+label+' | '+str(len(items))+' | '+', '.join(n for c,n in items[:4])+' |')
-    lines+=['','## 사업 근거 보완 대상','','| 현재 산업그룹 | 종목 수 | 예시 |','|---|---:|---|']
-    for label,items in sorted(groups.items()):
-        if '세분류 대기' in label:lines.append('| '+label+' | '+str(len(items))+' | '+', '.join(n for c,n in items[:4])+' |')
-    lines+=['','- 기준: 기업개요 2026-10-07, 공식 분류 2026-10-30, 사용자 지정 2026-12-05.','- 다각화 기업은 다른 사업 태그도 보존하고 지도에서는 중복 시총을 피하기 위해 대표 한 곳에 표시.','- 세분류 대기는 확인되지 않은 기업을 임의로 원자력·방산 등에 편입하지 않았다는 뜻.']
+    output,meta,groups=build()
+    dump=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
+    (ROOT/'data/site-sector-map.js').write_text('window.KRICS_MAP='+dump(output)+';\nwindow.SITE_SECTOR_META='+dump(meta)+';\n',encoding='utf-8',newline='\n')
+    lines=['# 사이트 공통 업종 분류','',meta['note'],'',
+        f"기준일 {meta['asOf']} · {meta['count']:,}종목 코드 · {meta['companyCount']:,}개 회사 기준 코드 · 표시 업종 {meta['groups']}개",'',
+        '| 업종 | 종목 수 | 예시 |','|---|---:|---|']
+    for label,items in sorted(groups.items()):lines.append('| '+label+' | '+str(len(items))+' | '+', '.join(n for c,n in items[:6])+' |')
+    lines+=['','## 적용 규칙','','대표 업종은 동일 기준 매출 비교 → 명시된 주력 사업 → 표준 업종 매핑 순서로 결정한다. 이번 입력에는 매출 비교 확정 자료가 없으므로 명시된 사업 사실과 표준 업종을 사용한다.',
+        '표준 79개 업종의 변환표는 build_site_sectors.py, 공통 판정은 site_sector_classifier.py, 명시된 사업 근거는 data/site-sector-evidence.js다.',
+        '일반 사업회사와 우선주를 대상으로 하며 ETF·ETN·스팩은 기존 별도 상품 분류를 유지한다. 우선주는 보통주와 같은 회사 분류를 공유한다.',
+        '기타는 미수록 기본값이다. 관련 분야는 업종 시총·종목 수에 중복 합산하지 않는다. 공식 KRICS 소속은 officialSector/officialIndustry로 보존하며 원본 파일은 변경하지 않는다.',
+        '자료 갱신 후 python scripts/build_site_sectors.py로 전 종목에 같은 규칙을 재적용한다. 뉴스·고객사·진출 계획만으로 주력 업종을 바꾸지 않는다.']
     (ROOT/'docs/SITE_SECTORS.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
-    print(len(out),'stocks;',len(groups),'business sectors')
+    print(meta['count'],'codes;',meta['companyCount'],'companies;',len(groups),'sectors;',meta['sourceCounts'])
 
 if __name__=='__main__':main()

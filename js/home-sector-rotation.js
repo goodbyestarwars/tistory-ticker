@@ -9,7 +9,7 @@
   // SPY 대비로 분류한 /us-sector-rotation을 읽는다. 응답 모양은 국내판과 같다.
   var US_API = 'https://goodbyestar.cloud/us-sector-rotation';
   var US_HELP = 'S&P500 섹터 ETF 11개(XLK·XLF 등)를 SPY 대비 상대강도, 최근 5일 순위 변화, 거래대금 강도, ETF가 자기 20일 평균 위에 있는지로 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 미국 일봉 종가 기준입니다.';
-  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261205-business-flow';
+  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261205-familiar-layout';
   var COLUMNS = [
     { key: 'emerging', label: '유입', desc: '새롭게 강해지는 업종', cls: 'is-emerging' },
     { key: 'leading', label: '주도', desc: '시장을 이끄는 업종', cls: 'is-leading' },
@@ -17,7 +17,7 @@
     { key: 'lagging', label: '이탈', desc: '관심에서 멀어지는 업종', cls: 'is-lagging' }
   ];
   var PER_COLUMN = 3;
-  var HELP = '사이트 공통 세부 섹터의 구성종목 기준입니다. 기업개요 기반 참고 분류이며 공식 업종·당시 구성종목 복원과 다릅니다. 시장 대비 상대강도, 최근 5일 순위 변화, 업종 내부 확산도와 거래대금을 종합해 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 일봉 종가 확정 기준이며 장중에는 바뀌지 않습니다.';
+  var HELP = '사이트 공통 세부 섹터의 구성종목 기준입니다. 공개 표준 업종을 쉬운 이름으로 바꾸고 확인된 주력 사업을 반영한 표시 분류입니다. 공식 업종·당시 구성종목 복원과 다릅니다. 시장 대비 상대강도, 최근 5일 순위 변화, 업종 내부 확산도와 거래대금을 종합해 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 일봉 종가 확정 기준이며 장중에는 바뀌지 않습니다.';
   var PHASE_LABEL = { EMERGING: '유입', LEADING: '주도', WEAKENING: '둔화', LAGGING: '이탈', NEUTRAL: '중립' };
   var data = null;
   var host = null;
@@ -58,7 +58,8 @@
         + '<span class="hsr-name">' + esc(it.sector.replace(/\//g, '·')) + (it.ticker ? ' <small class="hsr-ticker">' + esc(it.ticker) + '</small>' : '') + '</span>'
         + '<span class="hsr-chg ' + changeCls(it.rankChange5d) + '">' + changeText(it.rankChange5d) + '</span></button>';
     }).join('') : '<div class="hsr-empty"><b>—</b><span>해당 업종 없음</span></div>';
-    return '<div class="hsr-col ' + col.cls + '"><div class="hsr-col-head"><div class="hsr-phase"><i class="hsr-dot"></i>' + col.label + '</div>'
+    var paths = { emerging: 'M5 17 17 5M5 5h12v12', leading: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z', weakening: 'M5 6v6h6M5 12a7 7 0 1 1 2 6', lagging: 'M19 5 7 17M7 5v12h12' };
+    return '<div class="hsr-col ' + col.cls + '" data-hsr-phase="' + col.key + '"><div class="hsr-col-head"><div class="hsr-phase"><span class="hsr-phase-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + paths[col.key] + '"></path></svg></span>' + col.label + '</div>'
       + '<p>' + col.desc + '</p></div><div class="hsr-list">' + rows + '</div></div>';
   }
 
@@ -66,7 +67,7 @@
   // 가로 = 20일 시장 대비 상대수익(중기 강도), 세로 = 5일 시장 대비 상대수익(최근 흐름). 점 색은 서버가 정한 단계 그대로이며
   // 위치는 서버 값(rs20·rs5)만 쓴다. 값이 없는 업종은 그리지 않는다(0으로 두지 않는다). 홈 화면은 기존 목록만 유지한다.
   var PHASE_CLS = { EMERGING: 'is-emerging', LEADING: 'is-leading', WEAKENING: 'is-weakening', LAGGING: 'is-lagging', NEUTRAL: 'is-neutral' };
-  function chartHtml() {
+  function chartHtml(width) {
     var pts = [];
     ['emerging', 'leading', 'weakening', 'lagging', 'neutral'].forEach(function (k) {
       (data[k] || []).forEach(function (it) {
@@ -76,7 +77,7 @@
     });
     if (pts.length < 3) return '';
     // 화면 폭 그대로의 좌표계를 써서 모바일에서도 글자가 줄어들지 않게 한다.
-    var W = Math.max(320, Math.min(720, (host && host.clientWidth) || 640)), H = W < 520 ? 260 : 300, P = 18, PY = 26;
+    var W = Math.max(240, Math.min(720, width || (host && host.clientWidth) || 640)), H = W < 520 ? 260 : 300, P = 18, PY = 26;
     var mx = Math.max.apply(null, pts.map(function (p) { return Math.abs(p.x); })) || 1;
     var my = Math.max.apply(null, pts.map(function (p) { return Math.abs(p.y); })) || 1;
     function sx(v) { return P + (v / mx + 1) / 2 * (W - 2 * P); }
@@ -103,7 +104,7 @@
           break;
         }
       }
-      return '<g class="hsr-pt ' + (PHASE_CLS[p.it.phase] || 'is-neutral') + '" data-sector="' + esc(p.it.sector) + '"><title>' + esc(name + ' · 5일 ' + pct(p.y) + ' · 20일 ' + pct(p.x)) + '</title>'
+      return '<g class="hsr-pt ' + (PHASE_CLS[p.it.phase] || 'is-neutral') + '" role="button" tabindex="0" aria-label="' + esc(name + ' 상세 보기') + '" data-sector="' + esc(p.it.sector) + '"><title>' + esc(name + ' · 5일 ' + pct(p.y) + ' · 20일 ' + pct(p.x)) + '</title>'
         + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5"></circle>' + label + '</g>';
     }).join('');
     var cx0 = sx(0), cy0 = sy(0);
@@ -118,7 +119,12 @@
       + '<text class="hsr-qlabel" x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end">강했지만 식는 중</text>'
       + '<text class="hsr-qlabel" x="6" y="' + (H - 6) + '">약하고 더 약해짐</text>'
       + dots + '</svg>'
-      + '<p class="hsr-map-note">가로: 20일 시장 대비 상대수익 · 세로: 최근 5일 시장 대비 상대수익 · 점 색은 아래 단계와 같습니다. 점을 누르면 상세가 열립니다.</p></div>';
+      + '<p class="hsr-map-note">가로 20일 · 세로 5일 시장 대비 상대수익<br>점 색은 단계 표시이며, 실제 자금 유입·유출액이 아닙니다. 점을 누르면 상세가 열립니다.</p></div>';
+  }
+
+  function renderChart() {
+    var visual = host && host.querySelector('.hsr-visual');
+    if (visual) visual.innerHTML = chartHtml(visual.clientWidth) || '<p class="hsr-map-empty">지도를 표시할 상대수익 자료가 부족합니다.</p>';
   }
 
   function render() {
@@ -131,9 +137,11 @@
       + '<p class="hsr-desc">' + (us ? 'S&P500 섹터 ETF를 SPY 대비 상대강도와 최근 순위 변화로 분류합니다.' : '시장 대비 상대강도와 최근 순위 변화를 기준으로 업종 흐름을 분류합니다.') + '</p></div>'
       + '<span class="hsr-meta">5일 기준 · ' + esc(dateLabel(data.date)) + (us ? ' 미국' : '') + ' 종가' + (data.final ? '' : ' (잠정)') + '</span></div>'
       + '<div class="hsr-help-pop" data-hsr-pop hidden>' + esc(help) + '</div>'
-      + (host.getAttribute('data-hsr-chart') === '1' ? chartHtml() : '')
-      + '<div class="hsr-grid">' + COLUMNS.map(groupHtml).join('') + '</div>'
+      + (host.getAttribute('data-hsr-chart') === '1' ? '<div class="hsr-layout"><div class="hsr-visual" aria-label="업종 흐름 지도"></div>' : '')
+      + '<div class="hsr-grid" aria-label="유입 주도 둔화 이탈 업종">' + COLUMNS.map(groupHtml).join('') + '</div>'
+      + (host.getAttribute('data-hsr-chart') === '1' ? '</div>' : '')
       + '<div class="hsr-detail" data-hsr-detail hidden></div>';
+    renderChart();
     host.hidden = false;
   }
 
@@ -214,6 +222,17 @@
       if (item) { showDetail(item.getAttribute('data-sector')); return; }
       if (event.target.closest && event.target.closest('.hsr-close')) host.querySelector('[data-hsr-detail]').hidden = true;
     });
+    host.addEventListener('keydown', function (event) {
+      var point = event.target.closest && event.target.closest('.hsr-pt');
+      if (point && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); showDetail(point.getAttribute('data-sector')); }
+    });
+    if (typeof ResizeObserver === 'function') {
+      var lastWidth = 0;
+      new ResizeObserver(function () {
+        var width = host.clientWidth;
+        if (width !== lastWidth) { lastWidth = width; renderChart(); }
+      }).observe(host);
+    }
     load();
     // 홈의 한국/미국 탭이 바뀌면 skin-main.js가 data-us를 바꾼다 - 그때 맞는 시장 데이터로 다시 그린다.
     if (typeof MutationObserver === 'function') {

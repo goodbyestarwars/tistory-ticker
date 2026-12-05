@@ -41,6 +41,23 @@ class CacheFileTest(unittest.TestCase):
         self.assertIsNone(market_temp.load_cache())
         self.assertIsNone(market_temp._state['result'])
 
+    def test_old_membership_ranks_not_restored_as_current(self):
+        saved=dict(SAMPLE,industryFlow=[{'industry':'old-sector'}],
+                   industryClassification={'basis':'9Pay 사업분야'},
+                   industryFlowPreviousRanks={'old-sector':1})
+        market_temp._save_cache(saved,1.0)
+        restored=market_temp.load_cache()
+        self.assertEqual(restored['temp'],SAMPLE['temp'])
+        self.assertEqual(restored['components'],SAMPLE['components'])
+        self.assertEqual(restored['industryFlow'],[])
+        self.assertEqual(restored['industryFlowPreviousRanks'],{})
+
+    def test_current_membership_cache_is_preserved(self):
+        saved=dict(SAMPLE,industryFlow=[{'industry':'반도체'}],
+                   industryClassification={'version':'familiar-v1'})
+        market_temp._save_cache(saved,1.0)
+        self.assertEqual(market_temp.load_cache(),saved)
+
     def test_round_trip_restores_after_restart(self):
         market_temp._save_cache(SAMPLE, 1756000000.0)
         market_temp._state = {'result': None, 'computed_at': 0.0, 'error': None}  # 재시작
