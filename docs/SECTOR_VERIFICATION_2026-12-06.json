@@ -1318,5 +1318,35 @@
     "전체 회사의 공시상 사업매출·영업이익 대조 완료를 의미하지 않음",
     "원문 부재·복수사업 매출 불명확은 검토 상태 유지",
     "자료 대조와 분류 의미의 확인은 별개; S1은 공개 표준 업종 대조"
-  ]
+  ],
+  "deployment": {
+    "asOf": "2026-12-06 KST",
+    "pullRequest": "https://github.com/goodbyestarwars/tistory-ticker/pull/1453",
+    "commit": "8b52eac7a301bf6fbe57c60e2d72485ceecfac66",
+    "ci": "4 checks passed",
+    "pagesRun": 47578016411,
+    "pages": "success",
+    "assets": {
+      "data/site-sector-map.js": true,
+      "data/site-sector-evidence.js": true,
+      "data/site-sector-detail-evidence.js": true,
+      "data/security-issuer-map.js": true,
+      "data/site-sector-verification.js": true,
+      "js/skin-shell.js": true,
+      "js/market-temp.js": true,
+      "js/market-map.js": true,
+      "js/us-market-heatmap.js": true
+    },
+    "oracle": "success",
+    "oracleStartedAt": "2026-12-06 07:38:25 KST",
+    "health": true,
+    "codes": 2732,
+    "groups": 59,
+    "candidateRows": 2916,
+    "candidateDigest": "87859ea3bf2e58350f07cb9aa9c724ab65d2ea4f2d16ee760ba53a5a41998048",
+    "candidateValuesUnchanged": true,
+    "oldHistoryCountsUnchanged": true,
+    "reviewCodes": 100,
+    "revenueAuditedCodes": 0
+  }
 }
