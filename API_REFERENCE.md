@@ -432,7 +432,7 @@ dict 구성을 함께 대조한다.
 | GET | `/invest-signal` | 없음 | 종목분석 차트 흐름별 탐색(`/daily-scan-batch`를 GAS와 같은 형태로 재포장) |
 | GET | `/sector-rotation`, `/sector-rotation/{업종}` | 없음 | 업종 로테이션(유입 `emerging`·주도 `leading`·둔화 `weakening`·이탈 `lagging`·중립 `neutral`, 각 항목 `rank`·`rank5DaysAgo`·`rankChange5d`(양수=순위 상승)·`rs5`·`rs20`·퍼센타일·Breadth·`tradingValueRatio`·`rotationScore`). 일봉 확정값 서버 계산, 5분 캐시. `map`은 Rotation Map용 `{sector,x=rs20,y=rs5,phase}`. 상세는 대표 강세 종목 `leaders` 포함 |
 
-2026-12-05 국내 공식 업종 통일: `/sector-rotation`·국내 `/market-sector-top20`은 KRICS 산업그룹을 쓴다.
+2026-12-05 국내 공식 업종 통일: `/sector-rotation`·국내 `/market-board/sector-top20`은 KRICS 산업그룹을 쓴다.
 로테이션 `classification={basis:KRICS,asOf:2026-10-30,historicalMembership:false}`, 시총 지도
 `sector_basis=KRICS-2026-10-30`. `/strategy-scan`은 후보·수치·계산 WICS 비교군을 유지하고
 공개 `sector`/그룹만 KRICS로 변환(`calculationSector`에 이전 비교군 보존). `/industry-flow`는 기존
