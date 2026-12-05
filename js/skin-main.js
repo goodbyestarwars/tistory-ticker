@@ -3962,7 +3962,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
     // 5) 출처: 글마다 다르게 쓴 출처·참고 자료를 맨 끝의 한 블록(.nbp-sources)으로 묶는다. 글 내용·링크 순서는 그대로 둔다.
     //    본문 중간의 그림 주석('출처: NVIDIA 공시')이나 기사 목록 안의 줄별 '출처:'는 건드리지 않는다.
-    var SRC = /^[\[【■▶※·]?\s*(참고\s?자료|참고\s?문헌|참고\s?기사|참고\s?출처|자료\s?출처|데이터\s?출처|참고|출처|sources?|references?)(?![가-힣])/i;
+    var SRC = /^[\[【■▶※·]?\s*(참고\s?자료|참고\s?문헌|참고\s?기사|참고\s?출처|자료[\s·・]*출처|데이터\s?출처|참고|출처|sources?|references?)(?![가-힣])/i;
     var DISCLAIMER = /투자\s?(권유|판단|책임)|정보 제공 목적|개인 기록/;
     // 본문 뿌리: 글 전체를 감싼 div/article 안으로 내려간다(글 안 <style>·스크립트·빈 칸은 세지 않는다).
     function contentKids(el) {
@@ -3982,12 +3982,24 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (rest.some(function (b) { return b.querySelector && b.querySelector('a, li'); }) || /^(UL|OL)$/.test((blocks[i + 1] || {}).tagName || '')) { start = i; }
       break;
     }
+    // 1315처럼 출처 제목·목록이 별도 section 안에 들어간 글도 같은 출처 블록으로 처리한다.
+    if (start < 0) {
+      var nestedHeads = root.querySelectorAll('h2, h3, h4');
+      for (var ni = nestedHeads.length - 1; ni >= 0; ni--) {
+        var nh = nestedHeads[ni];
+        if (!SRC.test(text(nh)) || nh.closest('table, figure, svg')) continue;
+        var siblings = contentKids(nh.parentElement), pos = siblings.indexOf(nh);
+        if (!siblings.slice(pos + 1).some(function (sibling) { return sibling.querySelector('a[href], li'); })) continue;
+        root = nh.parentElement; blocks = siblings; start = pos; break;
+      }
+    }
     if (start >= 0) {
       var box = document.createElement('section');
       box.className = 'nbp-sources';
       box.setAttribute('aria-label', '출처');
       var head = blocks[start];
       var prev = head.previousElementSibling;
+      if (!prev && root !== body) prev = root.previousElementSibling;
       if (prev && prev.tagName === 'HR') prev.classList.add('nbp-hr-hidden');
       root.insertBefore(box, head);
       // 이어지는 줄은 링크가 있거나 목록이거나, 바로 다음 링크 묶음의 짧은 소제목일 때만 넣는다.
@@ -4008,6 +4020,22 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         el.classList.remove('nbp-note', 'nbp-subhead');
         strip(el, ['color', 'font-size', 'line-height', 'margin', 'padding', 'background', 'background-color', 'border', 'border-top', 'border-bottom']);
       });
+      // 1319 기준: 자료 제목 자체가 링크다. 기존 제목 + '원문'/URL 링크만 합치고 주소·출처 순서는 보존한다.
+      // 제목이 없거나 링크가 여럿인 행은 추정하지 않는다. 중첩 목록도 한 행씩만 처리한다.
+      box.querySelectorAll('p, li').forEach(function (row) {
+        var links = row.querySelectorAll('a[href]');
+        if (links.length !== 1 || row.querySelector('p, ul, ol, table, img, svg, iframe')) return;
+        var link = links[0], href = link.getAttribute('href');
+        if (!/^https?:\/\//i.test(href)) return;
+        var label = text(link);
+        if (!/^(?:https?:\/\/\S+|www\.\S+|원문(?:\s*(?:보기|링크))?|기사\s*(?:보기|원문)|링크|바로가기|link|source)$/i.test(label)) return;
+        var copy = row.cloneNode(true);
+        copy.querySelector('a').remove();
+        var title = text(copy).replace(/\(\s*\)|\[\s*\]|（\s*）/g, '').replace(/^[\s:：|·—–-]+|[\s:：|·—–-]+$/g, '');
+        if (!title) return;
+        link.textContent = title;
+        row.replaceChildren(link);
+      });
     }
 
     // 6) 글 맨 위 기준일·출처 머리말(작은 글자 첫 줄)은 공통 '기준' 줄로 보인다.
@@ -4018,7 +4046,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-briefing-post-css]')) {
       var postCss = document.createElement('link');
       postCss.rel = 'stylesheet';
-      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261202-read-center';
+      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261205-source-titles';
       postCss.setAttribute('data-briefing-post-css', '1');
       document.head.appendChild(postCss);
     }
