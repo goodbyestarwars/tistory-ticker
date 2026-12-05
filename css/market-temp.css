@@ -3359,7 +3359,7 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
     html body #market-temp .mt-tomorrow-card .mt-tm-why.mt-tm-why { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   }
   @container mttm (min-width: 800px) {
-    html body #market-temp .mt-tomorrow-card .mt-tm-why.mt-tm-why { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+    html body #market-temp .mt-tomorrow-card .mt-tm-why.mt-tm-why { grid-template-columns: repeat(var(--mt-brief-columns, 6), minmax(0, 1fr)) !important; }
   }
   html body #market-temp .mt-tomorrow-card .mt-tm-why.mt-tm-why li.mt-tm-item { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px; min-width: 0; padding: 8px 10px !important; border: 1px solid var(--mt2-line, #e7edf5) !important; border-radius: 10px; background: var(--mt-soft, #f5f8fd) !important; }
   html body #market-temp .mt-tomorrow-card .mt-tm-name { display: block; font-size: 11.5px; font-weight: 600; line-height: 1.3; word-break: keep-all; }
@@ -4205,15 +4205,42 @@ html.dark #market-temp :is(.mt-trend-summary,.mt-trend-brief) { background: var(
 
 /* Compact layout belongs only to the selected-day history dialog. */
 #market-temp .mt-history-title { padding: 0; border: 0; background: none; color: var(--text-main); font: 700 16px/1.4 var(--font-serif); cursor: pointer; }
-#market-temp .mt-close-dialog { --ui-card-padding:14px; --ui-section-gap:14px; }
+#market-temp .mt-close-dialog { --ui-card-padding:14px; --ui-section-gap:14px; --mt-brief-columns:3; }
 #market-temp .mt-history-layout { display:grid; gap:14px; }
 #market-temp .mt-history-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 #market-temp .mt-history-layout .mt-card, #market-temp .mt-history-brief .mt-card { min-width:0; box-shadow:none; }
 #market-temp .mt-history-layout .mt-close-card:last-child { grid-column:auto; }
-#market-temp .mt-history-values { display:grid; gap:8px; margin:12px 0 0; }
-#market-temp .mt-history-values > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; border-bottom:1px solid var(--ui-border); padding:6px 0; }
-#market-temp .mt-history-values dt, #market-temp .mt-history-values dd { margin:0; font-size:12px; line-height:1.5; }
-#market-temp .mt-history-values dd { font-variant-numeric:tabular-nums; }
-#market-temp .mt-history-values small { display:block; font-size:10px; color:var(--text-sub); }
-#market-temp .mt-history-ranks { display:grid; gap:7px; padding-left:24px; font-size:13px; }
+#market-temp .mt-history-card-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+#market-temp .mt-history-card-head h3 { display:flex; align-items:center; gap:8px; margin:0; }
+#market-temp .mt-history-card-head .mt-xicon { width:28px; height:28px; flex:0 0 28px; }
+#market-temp .mt-history-card-head > small { font-size:11px; color:var(--text-sub); font-variant-numeric:tabular-nums; }
+#market-temp .mt-history-values { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; }
+#market-temp .mt-history-metric { min-width:0; padding:10px; border-radius:10px; background:var(--ui-glass-panel,#f5f8fd); }
+#market-temp .mt-history-metric dt { display:flex; align-items:center; gap:5px; margin:0 0 7px; font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+#market-temp .mt-history-metric dt .mt-xicon { width:23px; height:23px; flex:0 0 23px; }
+#market-temp .mt-history-metric dd { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px; margin:0; font-variant-numeric:tabular-nums; }
+#market-temp .mt-history-metric strong { font-size:17px; line-height:1.35; overflow-wrap:anywhere; }
+#market-temp .mt-history-unit { font-size:11px; color:var(--text-sub); }
+#market-temp .mt-history-metric.is-positive strong { color:var(--num-up); }
+#market-temp .mt-history-metric.is-negative strong { color:var(--num-down); }
+#market-temp .mt-history-state { display:block; margin-top:5px; font-size:10px; color:var(--text-sub); }
+#market-temp .mt-history-metric.is-missing { border:1px dashed var(--ui-border); background:transparent; }
+#market-temp .mt-history-ranks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:0; margin:0; list-style:none; }
+#market-temp .mt-history-rank { display:flex; align-items:center; gap:9px; min-width:0; padding:10px; border-radius:10px; background:var(--ui-glass-panel,#f5f8fd); }
+#market-temp .mt-history-rank-number { display:grid; place-items:center; flex:0 0 27px; height:27px; border:1px solid var(--ui-border); border-radius:8px; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+#market-temp .mt-history-rank strong { min-width:0; font-size:12px; overflow-wrap:anywhere; }
+#market-temp .mt-history-rank small { margin-left:auto; white-space:nowrap; font-size:10px; color:var(--text-sub); }
+#market-temp .mt-history-caption, #market-temp .mt-history-sources { margin:10px 0 0; color:var(--text-sub); font-size:11px; line-height:1.6; }
+#market-temp .mt-history-sources summary { cursor:pointer; }
+#market-temp .mt-history-empty { display:flex; align-items:center; gap:12px; padding:14px; margin-top:10px; border:1px dashed var(--ui-border); border-radius:10px; color:var(--text-sub); background:var(--ui-glass-panel,#f5f8fd); }
+#market-temp .mt-history-empty > .mt-xicon { flex:0 0 34px; width:34px; height:34px; }
+#market-temp .mt-history-empty strong { font-size:12px; }
+#market-temp .mt-history-empty p { margin:4px 0 0; font-size:11px; line-height:1.6; }
+html.dark #market-temp :is(.mt-history-metric:not(.is-missing),.mt-history-rank,.mt-history-empty) { background:var(--dk-inner); }
+@media(max-width:380px) { #market-temp .mt-history-values, #market-temp .mt-history-ranks { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:600px) { #market-temp .mt-history-pair { grid-template-columns:minmax(0,1fr); } }
+
+@media(min-width:601px) {
+  #market-temp .mt-history-pair > :is(.mt-history-glance,.mt-history-sentiment) { grid-column:1 / -1; }
+  #market-temp :is(.mt-history-glance,.mt-history-sentiment) .mt-history-values { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
