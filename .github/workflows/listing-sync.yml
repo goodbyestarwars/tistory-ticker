@@ -55,13 +55,15 @@ jobs:
             git fetch origin master
             git reset --hard origin/master
             python scripts/sync_listings.py
-            git add data/krx_map.js
-            if git diff --cached --quiet -- data/krx_map.js; then
-              echo "No listing changes"
+            python scripts/refresh_standard_industries.py
+            python scripts/build_site_sectors.py
+            git add data/krx_map.js data/standard-industry-map.js data/site-sector-map.js docs/SITE_SECTORS.md
+            if git diff --cached --quiet; then
+              echo "No listing or industry changes"
               exit 0
             fi
             node test/test_krx_map_etn.js
-            git commit -m "data(listings): register newly listed securities in krx_map"
+            git commit -m "data(listings): sync listed securities and shared industry classification"
             if git push origin HEAD:master; then
               echo "Published listing sync"
               exit 0

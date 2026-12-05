@@ -1,5 +1,5 @@
 /* 홈 업종 로테이션 (2026-10-04, 3차): 국내 시장·경제 뉴스 아래 전체 폭 영역. Apple Stocks/News 식 정돈감.
-   외곽 카드·그림자·그라데이션·아이콘 박스 없음. 상태는 7px 점 + 이름, 업종명 왼쪽 / 순위 변화 오른쪽 끝(tabular-nums).
+   공통 카드 면·서체를 사용. 상태는 선형 아이콘 + 이름, 업종명 왼쪽 / 순위 변화 오른쪽 끝(tabular-nums).
    상승 빨강·하락 파랑은 사이트 기존 색 유지, 유입 초록·둔화 주황은 채도를 낮춘다. */
 /* 카드 면·테두리·모서리·안쪽 여백은 아래 2026-10-04 블록에서 공통 토큰으로 한 번만 정한다. */
 .home-sector-rotation[hidden] { display: none; }  /* 2026-10-05: 미국 모드도 표시(/us-sector-rotation) */
@@ -19,12 +19,13 @@
 .hsr-col + .hsr-col { border-left: 1px solid var(--ui-border, #ece8e1); }
 .hsr-col-head { min-height: 50px; }
 .hsr-phase { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--text-main, #20242c); }
-.hsr-dot { width: 7px; height: 7px; border-radius: 50%; background: #a3acb9; flex-shrink: 0; }
-.hsr-col.is-emerging .hsr-dot { background: var(--ui-accent, #075759); }
-.hsr-col.is-leading .hsr-dot { background: var(--num-up, #c75c58); }
-.hsr-col.is-weakening .hsr-dot { background: var(--text-sub, #69747c); }
-.hsr-col.is-lagging .hsr-dot { background: var(--num-down, #527eb6); }
-.hsr-col-head p { margin: 4px 0 0 15px; font-size: 12px; line-height: 1.4; color: var(--text-sub, #69747c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hsr-phase-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; background: var(--ui-glass-panel, #f6f7f8); }
+.hsr-phase-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hsr-col.is-emerging .hsr-phase-icon { color: var(--ui-accent, #075759); }
+.hsr-col.is-leading .hsr-phase-icon { color: var(--num-up, #c75c58); }
+.hsr-col.is-weakening .hsr-phase-icon { color: var(--text-sub, #69747c); }
+.hsr-col.is-lagging .hsr-phase-icon { color: var(--num-down, #527eb6); }
+.hsr-col-head p { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--text-sub, #69747c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hsr-list { min-height: 114px; }
 .hsr-item { width: calc(100% + 12px); height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px; margin: 0 -6px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: inherit; cursor: pointer; transition: background .15s ease; text-align: left; }
 .hsr-item + .hsr-item { box-shadow: 0 -1px 0 var(--ui-border, #ece8e1); }
@@ -97,7 +98,28 @@ html body .home-sector-rotation .hsr-name { font-size: 13px; }
 .hsr-name .hsr-ticker { margin-left: 4px; font-size: 11px; font-weight: 500; color: var(--text-sub, #8a94a3); letter-spacing: 0; }
 
 /* 2026-12-05 증시온도 전용 4분면 지도(data-hsr-chart="1") */
-.hsr-map { margin: 4px 0 12px; }
+.hsr-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+.hsr-visual { min-width: 0; }
+.hsr-layout > .hsr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hsr-layout .hsr-col { padding: 12px; border: 0; border-radius: var(--ui-radius-inner, 12px); background: var(--ui-glass-panel, #f6f7f8); }
+.hsr-layout .hsr-col-head { min-height: 58px; }
+.hsr-layout .hsr-list { min-height: 96px; }
+.hsr-layout .hsr-item { height: 32px; gap: 6px; }
+.hsr-layout .hsr-empty { height: 96px; }
+.hsr-map { margin: 4px 0 0; }
+.hsr-map-empty { padding: 30px 8px; color: var(--text-sub); font-size: 13px; }
+@media (max-width: 760px) {
+  .hsr-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .hsr-layout .hsr-col { padding: 10px; border: 0; }
+  .hsr-layout .hsr-col-head { min-height: 58px; }
+  .hsr-layout .hsr-list { min-height: 96px; }
+  .hsr-layout .hsr-empty { height: 96px; }
+  .hsr-layout .hsr-col-head p { white-space: normal; overflow: visible; }
+  .hsr-layout .hsr-item { height: auto; min-height: 38px; }
+  .hsr-layout .hsr-name { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.4; }
+  .hsr-layout .hsr-chg { min-width: 22px; font-size: 12px; }
+}
+html.dark .hsr-layout .hsr-col { background: var(--dk-hover); }
 .hsr-map svg { display: block; width: 100%; max-width: 720px; height: auto; margin-inline: auto; font-size: 11.5px; }
 .hsr-q { opacity: .025; }
 .hsr-q.is-lead { fill: var(--num-up, #c75c58); }
@@ -107,11 +129,12 @@ html body .home-sector-rotation .hsr-name { font-size: 13px; }
 .hsr-axis { stroke: currentColor; stroke-opacity: .12; stroke-width: 1; }
 .hsr-qlabel { fill: currentColor; fill-opacity: .8; font-size: 11px; font-weight: 600; }
 .hsr-pt { cursor: pointer; }
+.hsr-pt:focus-visible circle { stroke: var(--ui-accent, #075759); stroke-width: 3px; }
 .hsr-pt circle { stroke: #fff; stroke-width: 1.5; fill: var(--num-down, #527eb6); }
 .hsr-pt.is-emerging circle { fill: var(--ui-accent, #075759); }
 .hsr-pt.is-leading circle { fill: var(--num-up, #c75c58); }
 .hsr-pt.is-weakening circle { fill: var(--text-sub, #69747c); }
-.hsr-pt.is-lagging circle { fill: #9aa3b0; }
+.hsr-pt.is-lagging circle { fill: var(--num-down, #527eb6); }
 .hsr-pt.is-neutral circle { fill: #d5d9df; }
 .hsr-pt text { fill: currentColor; font-size: 11.5px; paint-order: stroke; stroke: var(--card-bg, #fff); stroke-width: 3px; }
 html.dark .hsr-pt circle { stroke: var(--dk-card, #1a1b1d); }

@@ -56,7 +56,7 @@
   var REPRESENTATIVE_STOCK_LIMIT_ = 8;
   // WICS 세부 업종 원문 대신 투자자가 읽기 쉬운 테마 업종으로 집계한다.
   // 저장 키도 분리해 이전 세부 업종 순위가 새 테마 업종 순위에 섞이지 않게 한다.
-  var INDUSTRY_FLOW_STORAGE_KEY = 'market_temp_industry_flow_business_20261205';
+  var INDUSTRY_FLOW_STORAGE_KEY = 'market_temp_industry_flow_familiar_v1_20261205';
   // WICS는 자동차·부품, 반도체·장비, 자본재처럼 투자자가 실제로 보는 테마를
   // 한 덩어리로 묶는다. 아래 규칙은 상위 거래대금 종목에만 적용하는 화면용 테마
   // 태깅이며, 공식 업종 분류를 덮어쓰는 회계·지수 분류가 아니다.
@@ -4242,7 +4242,7 @@
     function mount() { if (global.HomeSectorRotation) global.HomeSectorRotation.mount(host); }
     if (global.HomeSectorRotation) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261205-business-flow';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261205-familiar-layout';
     script.onload = mount;
     document.head.appendChild(script);
   }

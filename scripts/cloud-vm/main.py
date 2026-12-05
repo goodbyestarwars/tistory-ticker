@@ -4487,7 +4487,7 @@ def industry_flow_endpoint(request: Request):
             status_code=503,
             detail=cached.get('error') or '테마 흐름을 계산하는 중입니다. 잠시 후 다시 시도해주세요.')
     return envelope({
-        'rows': (result.get('industryFlow') or []) if (result.get('industryClassification') or {}).get('basis') == '9Pay 사업분야' else [],
+        'rows': (result.get('industryFlow') or []) if (result.get('industryClassification') or {}).get('version') == industry_classification.VERSION else [],
         'classification': result.get('industryClassification'),
         'updatedAt': result.get('updatedAt'),
         # 2026-09-14: 순위 변화 기준(직전 거래일 순위). 배포 직후 옛 캐시에는 키가 없어
