@@ -125,6 +125,8 @@ html.dark .contents_style.nine-briefing-post p.nbp-subhead { color: var(--dk-tex
   line-height: 1.75;
 }
 .contents_style.nine-briefing-post .nbp-sources > * { margin: 0 0 6px; }
+/* 1319 기준: 옛 글의 p/span/a 고정 크기와 목록 줄간격도 출처의 13px/1.75를 따른다. */
+.contents_style.nine-briefing-post .nbp-sources :is(p, ul, ol, li, a, span, small) { font-size: inherit; line-height: inherit; }
 .contents_style.nine-briefing-post .nbp-sources .nbp-sources-title {
   margin: 0 0 8px;
   padding: 0;
@@ -138,8 +140,8 @@ html.dark .contents_style.nine-briefing-post p.nbp-subhead { color: var(--dk-tex
   line-height: 1.6;
 }
 .contents_style.nine-briefing-post .nbp-sources :is(b, strong) { color: var(--text-strong, #1c2827); font-weight: 600; }
-.contents_style.nine-briefing-post .nbp-sources :is(ul, ol) { margin: 0 0 8px; padding-left: 18px; }
-.contents_style.nine-briefing-post .nbp-sources li { margin: 0 0 3px; }
+.contents_style.nine-briefing-post .nbp-sources :is(ul, ol) { margin: 0 0 8px; padding-left: 0; list-style: none; }
+.contents_style.nine-briefing-post .nbp-sources li { margin: 0 0 6px; list-style: none; }
 .contents_style.nine-briefing-post .nbp-sources a { color: var(--accent-dark, #075759); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; word-break: break-all; }
 html.dark .contents_style.nine-briefing-post .nbp-sources a { color: var(--dk-text); }
 html.dark .contents_style.nine-briefing-post :is(.nbp-strong, tr.nbp-head > *, .nbp-sources-title) { color: var(--dk-text); }
