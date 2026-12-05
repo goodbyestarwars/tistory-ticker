@@ -27,17 +27,17 @@ description: 티스토리 포스팅 HTML을 작성·수정·재출력할 때 사
 
 ## 표(Table) 규칙
 
-- 표는 항상 `<table>` HTML로 작성한다. **`width:100%`는 절대 쓰지 않는다.**
-- 표 전체 최대 너비는 `680px`. 일반 2열 표는 `620px`를 우선 적용한다.
-- 모바일 대응으로 `max-width:calc(100vw - 40px)`를 같이 건다.
+- 표는 항상 `<table>` HTML로 작성한다. **마켓 브리핑 표는 본문 전체 폭(`width:100%;max-width:100%`)을 사용한다(2026-12-06 사용자 확정).**
+- 기존 `620px` 고정 너비·바깥 `680px` 최대 너비를 새 글에 넣지 않는다. 사이트 공통 처리도 옛 글의 이 제한을 해제한다.
+- 모바일에서는 긴 설명 셀을 줄바꿈하고, 실제로 넘치는 표만 바깥 상자 안에서 가로 스크롤한다.
 - 표가 실제로 넘칠 때만(열이 많거나 셀 내용이 길 때) 바깥 `<div>`에 `overflow-x:auto`를 걸어 가로 스크롤을 허용한다. 안 넘치는 표에 스크롤 컨테이너를 습관적으로 씌우지 않는다.
 - 열 비율은 `<colgroup>`으로 지정한다. 각 `<td>`에 개별 width를 흩어 넣지 않는다.
 
-기본 템플릿(2열 표, 620px 우선):
+기본 템플릿(2열 표, 본문 전체 폭):
 
 ```html
-<div style="max-width:680px;overflow-x:auto;">
-  <table style="width:620px;max-width:calc(100vw - 40px);border-collapse:collapse;font-family:inherit;font-size:inherit;">
+<div style="max-width:100%;overflow-x:auto;">
+  <table style="width:100%;max-width:100%;border-collapse:collapse;font-family:inherit;font-size:inherit;">
     <colgroup>
       <col style="width:50%;">
       <col style="width:50%;">
@@ -58,7 +58,7 @@ description: 티스토리 포스팅 HTML을 작성·수정·재출력할 때 사
 </div>
 ```
 
-열이 2개보다 많으면 `<colgroup>`의 `<col>` 개수·비율만 조정한다. 표 최대폭(680px)과 헤더 스타일(배경/글자색/위아래 선)은 열 수와 무관하게 그대로 유지한다.
+열이 2개보다 많으면 `<colgroup>`의 `<col>` 개수·비율만 조정한다. 본문 전체 폭과 헤더 스타일(배경/글자색/위아래 선)은 열 수와 무관하게 그대로 유지한다.
 
 ### 투자 주체 표
 
@@ -85,7 +85,7 @@ description: 티스토리 포스팅 HTML을 작성·수정·재출력할 때 사
 
 1. 깨진 문자(인코딩 깨짐, `�` 등)나 의도치 않은 반복 문자가 없는지
 2. 모든 제목(h2)이 위 스타일 그대로 통일돼 있는지(크기·굵기 차이 없는지)
-3. 표에 `width:100%`가 없는지, `colgroup` 비율이 실제 열 수와 맞는지
+3. 표가 본문 전체 폭인지, 고정 620/680px 제한이 없는지, `colgroup` 비율이 실제 열 수와 맞는지
 4. 투자 주체 표 제목이 정확히 "오늘의 행동"인지
 5. `skin.html`/`style.css`를 건드리지 않았는지 - 이 스킬은 포스트 본문 HTML만 다룬다
 
