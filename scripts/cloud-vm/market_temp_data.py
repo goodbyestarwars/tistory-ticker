@@ -327,7 +327,7 @@ INTRADAY_RETENTION_DAYS = 15
 # 열흘 전과 비교되기도 했다(라이브 브라우저 저장분: 8/30·9/01·9/13). 서버가 거래일마다
 # 마지막 순위를 남기고 직전 거래일 순위를 내려준다. 운영 DB에 테이블 하나만 추가한다.
 INDUSTRY_RANK_RETENTION_DAYS = 15
-INDUSTRY_RANK_TABLE_DDL = ('CREATE TABLE IF NOT EXISTS market_temp_industry_rank ('
+INDUSTRY_RANK_TABLE_DDL = ('CREATE TABLE IF NOT EXISTS market_temp_krics_industry_rank ('
                            ' date TEXT NOT NULL, rank INTEGER NOT NULL, industry TEXT NOT NULL,'
                            ' PRIMARY KEY(date, rank))')
 
@@ -371,17 +371,17 @@ def record_industry_ranks(conn, date, rows):
     names = [r.get('industry') for r in (rows or []) if r and r.get('industry')]
     if not names:
         return
-    conn.execute('DELETE FROM market_temp_industry_rank WHERE date = ?', (date,))
-    conn.executemany('INSERT INTO market_temp_industry_rank(date, rank, industry) VALUES (?, ?, ?)',
+    conn.execute('DELETE FROM market_temp_krics_industry_rank WHERE date = ?', (date,))
+    conn.executemany('INSERT INTO market_temp_krics_industry_rank(date, rank, industry) VALUES (?, ?, ?)',
                      [(date, index + 1, name) for index, name in enumerate(names)])
-    conn.execute('DELETE FROM market_temp_industry_rank WHERE date NOT IN '
-                 '(SELECT DISTINCT date FROM market_temp_industry_rank ORDER BY date DESC LIMIT ?)',
+    conn.execute('DELETE FROM market_temp_krics_industry_rank WHERE date NOT IN '
+                 '(SELECT DISTINCT date FROM market_temp_krics_industry_rank ORDER BY date DESC LIMIT ?)',
                  (INDUSTRY_RANK_RETENTION_DAYS,))
     conn.commit()
 
 
 def _latest_rank_date_before(conn, date):
-    row = conn.execute('SELECT MAX(date) FROM market_temp_industry_rank WHERE date < ?',
+    row = conn.execute('SELECT MAX(date) FROM market_temp_krics_industry_rank WHERE date < ?',
                        (date,)).fetchone()
     return row[0] if row and row[0] else None
 
@@ -406,7 +406,7 @@ def industry_rank_baseline(conn, today, rows, session_started):
     if not previous:
         return None, {}
     ranks = {industry: rank for rank, industry in conn.execute(
-        'SELECT rank, industry FROM market_temp_industry_rank WHERE date = ? ORDER BY rank',
+        'SELECT rank, industry FROM market_temp_krics_industry_rank WHERE date = ? ORDER BY rank',
         (previous,))}
     return previous, ranks
 
@@ -630,6 +630,8 @@ def build_industry_flow(quotes, universe, top_n=10, stocks_per=8):
     화면의 막대가 '1위 대비 비율'이라 합이 100%일 필요가 없으므로 중복을 그대로 각
     테마에 계상한다 - 어느 테마를 버릴지 임의로 정하지 않기 위해서다.
     """
+    import industry_classification
+    classification = industry_classification.load_map()
     by_code = {q.get('code'): q for q in (quotes or []) if q.get('code')}
     groups = {}
 
@@ -642,7 +644,8 @@ def build_industry_flow(quotes, universe, top_n=10, stocks_per=8):
         amount = price * volume
         if amount <= 0:
             continue
-        for theme in (entry.get('sectors') or []):
+        info = classification.get(entry.get('code')) or {}
+        for theme in ([info['industry']] if info.get('industry') else []):
             if theme in BROAD_MARKET_BUCKETS:
                 continue
             group = groups.setdefault(theme, {'industry': theme, 'trade_amount': 0.0,

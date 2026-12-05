@@ -20,6 +20,7 @@ import kis_client
 import market_rank
 import us_analysis
 import us_stocks
+import industry_classification
 
 logger = logging.getLogger('market_board')
 
@@ -158,13 +159,9 @@ _WICS_INDUSTRY_TO_CUSTOM = {
 
 
 def _map_sector(code, custom, info):
-    """Return (sector, source): 37개 섹터 → 같은 뜻의 WICS 업종 → WICS 대분류 → 미분류."""
-    if custom.get(code):
-        return custom[code], 'custom'
-    mapped = _WICS_INDUSTRY_TO_CUSTOM.get(info.get('industry') or '')
-    if mapped:
-        return mapped, 'WICS-mapped'
-    return info.get('sector') or '미분류', 'WICS'
+    """One official industry per code. No thematic/WICS substitution."""
+    return info.get('industry') or '업종 미확인', 'KRICS-2026-10-30'
+
 
 
 def load_custom_sector_map():
@@ -527,7 +524,7 @@ def fetch_domestic(token, limit=20, wics_map=None):
     rows.extend(_enrich_domestic(token, [row for row in merged.values() if row.get('code') in volume_codes]))
     wics_map = wics_map or {}
     for row in rows:
-        info = wics_map.get(row.get('code')) or {}
+        info = industry_classification.load_map().get(row.get('code')) or {}
         row['industry'] = info.get('industry') or info.get('sector') or '미분류'
         row['market'] = 'domestic'
         row['currency'] = 'KRW'
@@ -672,7 +669,7 @@ def fetch_domestic_kis(appkey, appsecret, limit=20, wics_map=None):
                     current[key] = value
     wics_map = wics_map or {}
     for row in merged.values():
-        info = wics_map.get(row['code']) or {}
+        info = industry_classification.load_map().get(row['code']) or {}
         row['industry'] = info.get('industry') or info.get('sector') or '미분류'
     # 기본 화면(거래대금 상위)에서 바로 사용할 20개를 우선 보강한다.
     # 순위 API가 52주 필드를 함께 주는 경우에는 추가 호출하지 않는다.
@@ -1278,8 +1275,8 @@ def _fetch_domestic_cap_top100(market, limit):
     """
     import market_temp_data
     exchange = 'KOSPI' if market == 'kospi' else 'KOSDAQ'
-    wics = load_wics_map()
-    custom = load_custom_sector_map()
+    wics = industry_classification.load_map()
+    custom = {}
     items, seen = [], set()
     for page in (1, 2):
         url = ('https://m.stock.naver.com/api/stocks/marketValue/' + exchange +
@@ -1326,9 +1323,9 @@ def _fetch_domestic_cap_top100(market, limit):
     return {
         'market': market, 'rows': items[:limit],
         'universe': 'NAVER ' + exchange + ' 시총순 최대200행 중 보통주 검증',
-        'sector_basis': 'sectors-v3+WICS', 'market_cap_unit': '100 million KRW',
+        'sector_basis': 'KRICS-2026-10-30', 'market_cap_unit': '100 million KRW',
         'updated_at': int(time.time()), 'available': len(items[:limit]),
-        'source': 'NAVER 시장별 시가총액 순위 / 사이트 37개 섹터(없으면 WICS 대분류)',
+        'source': 'NAVER 시장별 시가총액 순위 / KRICS 산업그룹(2026-10-30 분류표)',
     }
 
 
@@ -1343,8 +1340,8 @@ def fetch_domestic_sector_top20(appkey, appsecret, market='kospi', limit=20):
     market_code = '0001' if market == 'kospi' else '1001'
     raw_rows = kis_client.fetch_domestic_market_cap_rank(
         token, appkey, appsecret, limit=max(20, min(int(limit), 100)), market_code=market_code, common_only=True)
-    wics = load_wics_map()
-    custom = load_custom_sector_map()
+    wics = industry_classification.load_map()
+    custom = {}
     seen, items = set(), []
     for raw in raw_rows:
         row = _kis_domestic_row(raw)
@@ -1369,9 +1366,9 @@ def fetch_domestic_sector_top20(appkey, appsecret, market='kospi', limit=20):
     items.sort(key=lambda x: x['market_cap'], reverse=True)
     return {
         'market': market, 'rows': items[:max(1, min(int(limit), 100))], 'universe': 'KIS ' + market_code + ' 보통주',
-        'sector_basis': 'sectors-v3+WICS', 'market_cap_unit': '100 million KRW',
+        'sector_basis': 'KRICS-2026-10-30', 'market_cap_unit': '100 million KRW',
         'updated_at': int(time.time()),
-        'source': 'KIS 국내 시가총액 순위 / 사이트 37개 섹터(없으면 WICS 대분류)',
+        'source': 'KIS 국내 시가총액 순위 / KRICS 산업그룹(2026-10-30 분류표)',
     }
 
 

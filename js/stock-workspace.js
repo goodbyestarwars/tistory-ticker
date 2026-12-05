@@ -114,14 +114,8 @@
   /* ───── 머리말 보강: 시장 구분·자료 기준시각·종목정보 열기 ───── */
   // data/sectors-v3.js: { 섹터명: [{ name, code, market }] } (stock-search.js lookupSectors와 같은 자료)
   function sectorEntries(code) {
-    var map = global.SECTOR_MAP, out = [];
-    if (!map || !code) return out;
-    Object.keys(map).forEach(function (sector) {
-      var list = map[sector];
-      if (!Array.isArray(list)) return;
-      list.forEach(function (row) { if (row && row.code === code) out.push({ sector: sector, market: row.market }); });
-    });
-    return out;
+    var info = global.KRICS_MAP && global.KRICS_MAP[code];
+    return info ? [{sector:info.industry, market:info.market}] : [];
   }
   function marketLabel(code) {
     var hit = sectorEntries(code).filter(function (row) { return row.market; })[0];
@@ -430,7 +424,7 @@
     var themes = [];
     sectorEntries(code).forEach(function (row) { if (themes.indexOf(row.sector) < 0) themes.push(row.sector); });
     pane.innerHTML = '<div class="ssw-co-head"><b>' + esc(state.name) + '</b><small>' + esc(code) + '</small><span class="ssw-co-industry" hidden></span></div>'
-      + (themes.length ? '<p class="ssw-chips" aria-label="테마">' + themes.slice(0, 6).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</p>' : '')
+      + (themes.length ? '<p class="ssw-chips" aria-label="KRICS 업종 (2026-10-30 기준)">' + themes.slice(0, 6).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</p>' : '')
       + '<div class="ssw-co-profile"><p class="ssw-state" role="status">기업 개요를 불러오는 중입니다.</p></div>'
       + '<div class="ssw-co-fund"><p class="ssw-state" role="status">재무·지표를 불러오는 중입니다.</p></div>'
       + '<a class="ssw-more" href="/page/foreign-flow?code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent(state.name) + '">종목분석에서 펀더멘탈 자세히 보기 →</a>'

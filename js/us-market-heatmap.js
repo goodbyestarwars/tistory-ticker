@@ -221,7 +221,7 @@
         if(note)note.textContent=market==='sp500'
           ? 'S&P 500 편입 확인: Wikipedia 목록(GICS 섹터, CC BY-SA 4.0) · '+(data.membership_count||'?')+
             '개 편입 종목 명단과 KIS 거래소별 최대100개 조회 표본 교집합 중 최대100개. S&P 500 전체 시총순위나 공식 지수 가중치가 아닙니다.'
-          : 'NAVER '+label(market)+' 보통주 시총순위 상위100(확인된 종목만). WICS 섹터·시총 구역면적 기준, 시장 전체 종목 수와는 다릅니다.';
+          : 'NAVER '+label(market)+' 보통주 시총순위 상위100(확인된 종목만). KRICS 산업그룹(2026-10-30)·시총 구역면적 기준, 시장 전체 종목 수와는 다릅니다.';
         if(note)note.textContent+=' 실제 확인 '+owner.rows.length+'/100종목. 면적은 시총, 색은 전일 대비 등락이며 실제 자금 유입·유출액은 아닙니다. WS는 시총 상위 최대20종목만 구독하며 나머지는 조회값입니다.';
         draw();connect();
       }).catch(function(e){

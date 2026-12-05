@@ -55,7 +55,7 @@ assert.equal(semi.count, 2);
 const orphan = map.chooseCandidates({ '111111': { name: '무분류전자', sector: 'IT', industry: '반도체' } }, {});
 const orphanData = map.graphData(Object.assign({}, state, { candidates: orphan, quotes: [], market: 'ALL' }));
 const official = orphanData.nodes.find(n => n.kind === 'group');
-assert.equal(official.name, '반도체 (공식 업종)');
+assert.equal(official.name, '반도체 (KRICS 업종)');
 assert.equal(official.official, true);
 assert.equal(JSON.stringify(orphanData.links), JSON.stringify([[official.id, 's:111111']]));
 

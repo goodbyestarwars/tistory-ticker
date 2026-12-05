@@ -36,7 +36,7 @@ class CapUniverseTests(unittest.TestCase):
         prior=sys.modules.get('market_temp_data')
         sys.modules['market_temp_data']=module
         try:
-            env=dict(math=math,re=re,time=time,load_wics_map=lambda:{'000010':{'sector':'IT','industry':'반도체와반도체장비'},'000020':{'sector':'소재','industry':'소재'},'000040':{'sector':'건강관리','industry':'제약과생물공학'}},
+            env=dict(math=math,re=re,time=time,industry_classification=types.SimpleNamespace(load_map=lambda:{'000010':{'sector':'IT','industry':'반도체와반도체장비'},'000020':{'sector':'소재','industry':'소재'},'000040':{'sector':'건강관리','industry':'제약과생물공학'}}),
                      _WICS_INDUSTRY_TO_CUSTOM={'제약과생물공학':'제약/바이오','반도체와반도체장비':'반도체부품소재/공정'},
                      load_custom_sector_map=lambda:{'000010':'반도체'},
                      _number=lambda x:float(str(x).replace(',','')) if x is not None else None)
@@ -49,11 +49,11 @@ class CapUniverseTests(unittest.TestCase):
             self.assertEqual(data['rows'][-1]['code'],'001000')
             # 37개 섹터가 있으면 그것, 없으면 WICS 대분류, 둘 다 없으면 미분류.
             by_code={r['code']:r for r in data['rows']}
-            self.assertEqual((by_code['000010']['sector'],by_code['000010']['sector_source']),('반도체','custom'))
-            self.assertEqual((by_code['000020']['sector'],by_code['000020']['sector_source']),('소재','WICS'))
-            self.assertEqual(by_code['000030']['sector'],'미분류')
+            self.assertEqual((by_code['000010']['sector'],by_code['000010']['sector_source']),('반도체와반도체장비','KRICS-2026-10-30'))
+            self.assertEqual((by_code['000020']['sector'],by_code['000020']['sector_source']),('소재','KRICS-2026-10-30'))
+            self.assertEqual(by_code['000030']['sector'],'업종 미확인')
             # 37개 섹터에 없고 뜻이 같은 WICS 업종이면 그 섹터 이름으로.
-            self.assertEqual((by_code['000040']['sector'],by_code['000040']['sector_source']),('제약/바이오','WICS-mapped'))
+            self.assertEqual((by_code['000040']['sector'],by_code['000040']['sector_source']),('제약과생물공학','KRICS-2026-10-30'))
         finally:
             if prior is None: sys.modules.pop('market_temp_data',None)
             else: sys.modules['market_temp_data']=prior

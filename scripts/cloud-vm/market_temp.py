@@ -408,6 +408,7 @@ def build(conn, week52_cache_file, kofia, now_kst=None):
         'updatedAt': now_kst.strftime('%Y-%m-%d %H:%M:%S'),
         'quoteCount': len(quotes),
         'industryFlow': industry_flow,
+        'industryClassification': {'basis': 'KRICS', 'asOf': '2026-10-30', 'scope': 'existing-quote-sample'},
         # 직전 거래일 업종 순위({테마: 순위})와 그 날짜. 비교할 날이 없으면 None/{}.
         'industryFlowPreviousDate': industry_prev_date,
         'industryFlowPreviousRanks': industry_prev_ranks,

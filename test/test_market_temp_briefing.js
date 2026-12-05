@@ -250,7 +250,7 @@ assert.equal(t.rankChangeHtml_({ rank_change: null, prev_rank: null, rank_basis:
   require('vm').runInNewContext(src2,sb2);
   const r=sb2.window.us.renderUsSectors_;
   const h=r({data:{available:true,date:'2026-12-04',final:true,leading:[{sector:'기술',ticker:'XLK',return1d:2.13,return5d:3}],lagging:[{sector:'에너지',ticker:'XLE',return1d:-1.52}],neutral:[{sector:'유틸리티',ticker:'XLU',return1d:0.1},{sector:'금융',ticker:'XLF',return1d:null}]}});
-  assert(h.includes('미국 섹터')&&h.includes('2026-12-04 종가')&&h.includes('강세 출발 후보: 반도체·IT(기술 +2.1%)')&&h.includes('약세 주의: 정유·에너지(에너지 -1.5%)'));
+  assert(h.includes('미국 섹터')&&h.includes('2026-12-04 종가')&&h.includes('강세 출발 후보: 반도체 및 디스플레이·IT 하드웨어(기술 +2.1%)')&&h.includes('약세 주의: 에너지(에너지 -1.5%)'));
   assert(h.indexOf('기술')<h.indexOf('유틸리티')&&h.indexOf('유틸리티')<h.indexOf('에너지 <small>')&&!h.includes('XLF'),'등락률 순, 값 없는 섹터 제외');
   assert.equal(r({data:{available:false}}),'');
   console.log('us sectors ok');

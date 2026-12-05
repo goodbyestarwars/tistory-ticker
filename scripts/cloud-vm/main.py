@@ -94,6 +94,7 @@ import volume_profile_collector
 import scan_forward
 import schedule_health
 import sector_cards
+import industry_classification
 import swing_model
 import us_analysis
 import us_etf_holdings
@@ -3386,8 +3387,8 @@ def _build_strategy_scan():
     with open(STRATEGY_SCAN_CACHE_FILE, encoding='utf-8') as stream:
         cached = json.load(stream)
     fields = ('scanned', 'universe', 'skippedNoData', 'skippedIlliquid', 'skippedNoSector', 'skippedNoFundamentals')
-    return dict(scannedAt=cached.get('scannedAt'), categories=cached.get('categories') or {},
-                **{key: cached.get(key) or 0 for key in fields})
+    return industry_classification.display_rows(dict(scannedAt=cached.get('scannedAt'), categories=cached.get('categories') or {},
+                **{key: cached.get(key) or 0 for key in fields}))
 
 
 @app.get('/strategy-scan')
@@ -3487,7 +3488,7 @@ def sector_rotation_endpoint(request: Request):
         return envelope(cached)
     conn = db_schema.get_conn()
     try:
-        payload = sector_rotation.build_payload(conn, _load_sector_cards_cached()['sectors'])
+        payload = sector_rotation.build_payload(conn, industry_classification.groups())
     finally:
         conn.close()
     _sector_rotation_cache.update(at=now, payload=payload)
@@ -3501,7 +3502,7 @@ def sector_rotation_detail_endpoint(sector: str, request: Request):
     import sector_rotation
     conn = db_schema.get_conn()
     try:
-        detail = sector_rotation.sector_detail(conn, _load_sector_cards_cached()['sectors'], sector)
+        detail = sector_rotation.sector_detail(conn, industry_classification.groups(), sector)
     finally:
         conn.close()
     if not detail:
@@ -4480,7 +4481,8 @@ def industry_flow_endpoint(request: Request):
             status_code=503,
             detail=cached.get('error') or '테마 흐름을 계산하는 중입니다. 잠시 후 다시 시도해주세요.')
     return envelope({
-        'rows': result.get('industryFlow') or [],
+        'rows': (result.get('industryFlow') or []) if (result.get('industryClassification') or {}).get('basis') == 'KRICS' else [],
+        'classification': result.get('industryClassification'),
         'updatedAt': result.get('updatedAt'),
         # 2026-09-14: 순위 변화 기준(직전 거래일 순위). 배포 직후 옛 캐시에는 키가 없어
         # None이 가고, 프론트는 그때만 예전 브라우저 저장분으로 물러난다.

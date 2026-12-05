@@ -452,6 +452,13 @@ KIS `FHPTJ04160001`이 00:00~15:40(KST)에 TR 자체가 막히는 정책 때문�
 
 PK `(date, sector)`. 업종(운영 `sector_cards` 설정의 테마, "코스피 3대장" 제외)별 1/5/20일 수익률(구성종목 median), 시장 대비 상대수익(`rs5`·`rs20`), 순위(`rank5d`=화면 순위, `rank20d`), 5일 전 순위·변화, 퍼센타일, Breadth(상승 비율·20MA 위 비율), 거래대금 강도(5일/20일 평균 비), 점수, `phase`(EMERGING/LEADING/WEAKENING/LAGGING/NEUTRAL), `final`(1=확정). `daily_prices` 일봉 확정값만으로 계산하며 확정 스냅샷은 덮어쓰지 않는다. 히스테리시스는 직전 스냅샷의 phase를 읽는다. `sector_rotation.py`가 `/sector-rotation` 호출 시 생성(5분 캐시, 하루 1행 세트).
 
+2026-12-05부터 공식 업종은 `data/krics-map.js`(KRICS 2026-10-30, 2,562종목·9섹터/24산업그룹)를
+사용한다. 기존 `sector_rotation_daily`는 보존하고 현재 응답은 동일 열 계약의
+`sector_rotation_krics_daily`에 저장한다. 과거 수익률도 이 분류표로 재집계하며 당시 구성 복원이 아니다.
+기존 `market_temp_industry_rank`는 보존하고 KRICS 표본 업종 순위는
+`market_temp_krics_industry_rank`에 별도15일 보존한다. 원본 분류·종목코드 매핑과 갱신 절차는
+[공통 업종 분류](INDUSTRY_CLASSIFICATION.md)를 따른다.
+
 ### 2.21 `market_temp_snapshot` — 증시온도 일별 구성값(검증용, 2026-10-04)
 
 하루 1행(약 4KB). `date`(PK), `score100`, `axes_json`, `components_json`(10개 지표 원값·점수), `breadth_json`(전종목 등락 종목 수), `updated_at`. 거래일에 3~15분 주기 계산이 같은 날짜 행을 덮어써서 장 마감 뒤 마지막 값이 남는다. 800일 보관. 지표별 예측력을 과거로 검증하려고 만들었다(`scripts/analysis/`).

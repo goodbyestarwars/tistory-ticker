@@ -1674,8 +1674,10 @@
     var items = names.map(function (name) { return { name: name, code: map[name] }; });
     var codes = items.map(function (it) { return it.code; });
 
-    global.NineAPI.domesticQuotes(codes, {request:fetchJson})
-      .then(function (response) {
+    var classificationReady = global.NineAPI.industryMap ? global.NineAPI.industryMap().catch(function () { return {}; }) : Promise.resolve({});
+    Promise.all([global.NineAPI.domesticQuotes(codes, {request:fetchJson}), classificationReady])
+      .then(function (values) {
+        var response = values[0];
         var quotes = response && response.data ? response.data : response;
         if (searchId !== stockSearchRequestId) return;
         var byCode = {};
@@ -1756,14 +1758,8 @@
 
   // 종목이 속한 섹터(data/sectors-v3.js) 조회 - 없으면(SECTOR_MAP 미로드 등) 빈 배열
   function lookupSectors(code) {
-    var map = global.SECTOR_MAP;
-    if (!map || !code) return [];
-    var out = [];
-    for (var sector in map) {
-      if (!map.hasOwnProperty(sector)) continue;
-      if (map[sector].some(function (s) { return s.code === code; })) out.push(sector);
-    }
-    return out;
+    var info = global.KRICS_MAP && global.KRICS_MAP[code];
+    return info ? [info.industry] : [];
   }
 
   // Search results remain in the same card as selected-stock details.
