@@ -201,9 +201,6 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(detail['leaders'][0]['excess5d'], max(s['excess5d'] for s in detail['leaders']))
 
 
-if __name__ == '__main__':
-    unittest.main()
-
 
 class SelectedPeriodTests(unittest.TestCase):
     def test_real_horizon_changes_leader_and_does_not_write_other_periods(self):
@@ -231,3 +228,6 @@ class SelectedPeriodTests(unittest.TestCase):
         conn,sectors,_=make_db({'a':[0.01]*3},n_days=40)
         self.assertIsNone(sr.compute_snapshot(conn,sectors,period=40))
         with self.assertRaises(ValueError):sr.build_payload(conn,sectors,period=10)
+
+if __name__ == '__main__':
+    unittest.main()
