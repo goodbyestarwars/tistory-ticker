@@ -29,7 +29,7 @@
     if(active)active.socket=null;
     if(ws){ws.onclose=null;try{ws.close();}catch(e){}}
   }
-  function pause(){disconnect();}
+  function pause(){hideTip();disconnect();}
   function scheduleDraw(){
     if(paintTimer)return;
     paintTimer=setTimeout(function(){paintTimer=null;if(visible())draw();},220);
@@ -93,14 +93,55 @@
       var cutY=h*weight;treemap(a,x,y,w,cutY,out);treemap(b,x,y+cutY,w,h-cutY,out);
     }
   }
+  function hideTip(){
+    var tip=active&&active.panel.querySelector('[data-uh-tip]');
+    if(tip)tip.hidden=true;
+  }
+  function showTip(row,anchor,event){
+    var tip=active.panel.querySelector('[data-uh-tip]');
+    if(!tip)return;
+    tip.replaceChildren();
+    var sector=document.createElement('span');sector.className='uh-tip-sector';sector.textContent=row.sector;
+    var name=document.createElement('strong');name.textContent=row.name;
+    var rate=document.createElement('b');rate.className=number(row.change_rate)>0?'is-up':number(row.change_rate)<0?'is-down':'';rate.textContent=pct(row.change_rate);
+    tip.append(sector,name,rate);
+    [['현재가',price(active.market,row.price)],['시가총액',currency(active.market,row.cap)],['시세',isCurrent(row)?'WS 수신':row.lastSeen?'마지막 WS':'조회값']].forEach(function(pair){
+      var line=document.createElement('div'),key=document.createElement('span'),value=document.createElement('span');
+      key.textContent=pair[0];value.textContent=pair[1];line.append(key,value);tip.appendChild(line);
+    });
+    tip.hidden=false;
+    var rect=anchor.getBoundingClientRect(),x=event&&event.clientX||rect.left+rect.width/2,y=event&&event.clientY||rect.top+24;
+    tip.style.left=Math.max(8,Math.min(x+16,global.innerWidth-tip.offsetWidth-8))+'px';
+    tip.style.top=Math.max(8,Math.min(y+16,global.innerHeight-tip.offsetHeight-8))+'px';
+  }
+  function selectSector(sector){
+    if(!active)return;
+    active.selectedSector=sector;hideTip();
+    var table=active.panel.querySelector('[data-uh-rows]');if(table)table.replaceChildren();
+    draw();
+    var button=active.panel.querySelector('[data-uh-sector-current]');if(button)button.focus({preventScroll:true});
+  }
+  function drawSectorNav(root){
+    var nav=root.querySelector('[data-uh-sectors]');if(!nav)return;
+    nav.replaceChildren();
+    var names=Array.from(new Set(active.rows.map(function(row){return row.sector;})));
+    ['전체 섹터'].concat(names).forEach(function(name,index){
+      var value=index?name:null,button=document.createElement('button');button.type='button';button.textContent=name;
+      button.setAttribute('aria-pressed',String(active.selectedSector===value));
+      if(active.selectedSector===value)button.setAttribute('data-uh-sector-current','');
+      button.addEventListener('click',function(){selectSector(value);});nav.appendChild(button);
+    });
+  }
   function draw(){
     if(!active||!active.panel)return;
     var root=active.panel,chart=root.querySelector('[data-uh-tiles]'),tbody=root.querySelector('[data-uh-rows]');
     if(!chart||!tbody)return;
+    hideTip();
     chart.replaceChildren();
     var w=Math.max(300,Math.round(chart.clientWidth||root.clientWidth||720)),h=w<580?680:780;
     chart.style.height=h+'px';
-    var groups={},rows=active.rows;
+    var groups={},rows=active.selectedSector?active.rows.filter(function(row){return row.sector===active.selectedSector;}):active.rows;
+    drawSectorNav(root);
     rows.forEach(function(r){
       var sector=r.sector||'업종 미분류';
       (groups[sector]=groups[sector]||[]).push(r);
@@ -114,9 +155,10 @@
       space.className='uh-sector';
       Object.assign(space.style,{left:group.x.toFixed(1)+'px',top:group.y.toFixed(1)+'px',
         width:group.w.toFixed(1)+'px',height:group.h.toFixed(1)+'px'});
-      var title=document.createElement('span');title.className='uh-sector-title';
-      title.textContent=sector.sector;space.appendChild(title);
-      var head=group.h>=76?22:0;
+      var title=document.createElement('button');title.type='button';title.className='uh-sector-title';
+      title.textContent=sector.sector+' ↗';title.setAttribute('aria-label',sector.sector+' 섹터만 보기');
+      title.addEventListener('click',function(){selectSector(sector.sector);});space.appendChild(title);
+      var head=group.h>=50?28:0;
       var cells=[];
       var items=sector.items.slice().sort(function(a,b){return b.cap-a.cap;});
       treemap(items,0,head,Math.max(group.w-3,1),Math.max(group.h-head-3,1),cells);
@@ -128,7 +170,14 @@
           width:cell.w.toFixed(1)+'px',height:cell.h.toFixed(1)+'px'});
         tile.style.setProperty('--uh-strength',Math.round(Math.min(.68,Math.max(.25,Math.abs(up||0)/10))*100)+'%');
         var fullLabel=row.name+' '+pct(row.change_rate)+' '+currency(active.market,row.cap);
-        tile.setAttribute('aria-label',fullLabel);tile.title=fullLabel;
+        tile.setAttribute('aria-label',row.sector+' · '+fullLabel+(active.selectedSector?' 종목분석 열기':' · 클릭하면 이 섹터만 보기'));
+        tile.addEventListener('click',function(event){
+          if(!active.selectedSector&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey){event.preventDefault();selectSector(row.sector);}
+        });
+        tile.addEventListener('pointermove',function(event){if(event.pointerType!=='touch')showTip(row,tile,event);});
+        tile.addEventListener('pointerleave',hideTip);
+        tile.addEventListener('focus',function(){showTip(row,tile);});
+        tile.addEventListener('blur',hideTip);
         if(cell.w>58&&cell.h>28){
           var title=document.createElement('strong');title.textContent=active.market==='sp500'?row.symbol:row.name;tile.appendChild(title);
         }
@@ -147,7 +196,7 @@
     });
     drawTable(tbody, rows, active.market);
     var count=root.querySelector('[data-uh-count]');
-    if(count)count.textContent=label(active.market)+' '+rows.length+'종목 · '+areas.length+'개 섹터';
+    if(count)count.textContent=(active.selectedSector?active.selectedSector+' · ':label(active.market)+' · ')+rows.length+'종목 · '+(active.selectedSector?'선택한 섹터 내 시총 비중':areas.length+'개 섹터');
   }
   function drawTable(tbody, rows, market) {
     // Rows are cleared only when the market changes. Quotes update the existing
@@ -178,7 +227,7 @@
   function load(market){
     disconnect();
     var owner=active,id=++owner.seq;
-    owner.market=market;owner.rows=[];owner.byCode={};
+    hideTip();owner.selectedSector=null;owner.market=market;owner.rows=[];owner.byCode={};
     var chart=owner.panel.querySelector('[data-uh-tiles]');
     var table=owner.panel.querySelector('[data-uh-rows]');
     if(chart)chart.replaceChildren();if(table)table.replaceChildren();
@@ -188,8 +237,11 @@
     if(buttonWrap)buttonWrap.querySelectorAll('button').forEach(function(b){
       b.classList.toggle('is-active',b.getAttribute('data-mkt')===market);
     });
-    return global.NineHttp.json(API+'/market-board/sector-top20?market='+encodeURIComponent(market)+'&limit=100',{timeoutMs:26000})
-      .then(function(payload){
+    return Promise.all([
+      global.NineHttp.json(API+'/market-board/sector-top20?market='+encodeURIComponent(market)+'&limit=100',{timeoutMs:26000}),
+      market==='sp500' ? Promise.resolve(null) : global.NineAPI.industryMap()
+    ]).then(function(results){
+        var payload=results[0],industries=results[1];
         if(active!==owner||id!==owner.seq)return;
         var data=payload&&payload.data||payload;
         var raw=data&&data.rows;
@@ -201,7 +253,8 @@
           seen[key]=true;return true;
         }).sort(function(a,b){return number(b.market_cap)-number(a.market_cap);}).slice(0,MAX).map(function(r){
           return {code:String(r.code),symbol:String(r.symbol||r.code).replace(/^US:/,''),
-            name:String(r.name_ko||r.name||r.symbol||r.code),sector:SECTOR_KO[String(r.sector||'')]||String(r.sector||'업종 미분류'),
+            name:String(r.name_ko||r.name||r.symbol||r.code),sector:industries ? ((industries[String(r.code)]||{}).industry||'업종 미확인')
+              : (SECTOR_KO[String(r.sector||'')]||String(r.sector||'업종 미분류')),
             cap:number(r.market_cap),price:number(r.price),change_rate:number(r.change_rate),lastSeen:0};
         });
         if(!owner.rows.length)throw Error('시총 정보 미제공');
@@ -235,7 +288,7 @@
     if(!panel)return;
     disconnect();
     active={panel:panel,kind:kind||'sp500',market:kind==='domestic'?'kospi':/^(kospi|kosdaq)$/.test(kind)?kind:'sp500',
-      seq:0,rows:[],byCode:{},socket:null};
+      seq:0,rows:[],byCode:{},socket:null,selectedSector:null};
     var domestic=kind==='domestic';
     panel.innerHTML='<section class="uh-panel">'
       +'<div class="uh-head"><div><h3>'+(domestic?'국내 시가총액 TOP100':/^(kospi|kosdaq)$/.test(kind)?label(kind)+' 시가총액 TOP100':'S&P 500 표본 시총 TOP100')+'</h3>'
@@ -244,7 +297,10 @@
       +(domestic?'<div class="uh-filters" data-uh-select role="group" aria-label="국내 시장">'
         +'<button type="button" class="is-active" data-mkt="kospi">코스피 TOP100</button>'
         +'<button type="button" data-mkt="kosdaq">코스닥 TOP100</button></div>':'')
-      +'<div class="uh-count" data-uh-count></div>'
+      +'<p class="uh-selection-help">구역이나 섹터명을 누르면 해당 업종만 크게 봅니다. 선택 후 종목을 누르면 종목분석이 열립니다.</p>'
+      +'<div class="uh-sector-nav" data-uh-sectors role="group" aria-label="섹터 선택"></div>'
+      +'<div class="uh-count" data-uh-count aria-live="polite"></div>'
+      +'<div class="uh-tooltip" data-uh-tip role="tooltip" hidden></div>'
       +'<div class="uh-tiles" data-uh-tiles aria-label="섹터별 시가총액 히트맵"></div>'
       +'<p class="uh-source" data-uh-source></p>'
       +'<p class="uh-disclaimer" data-uh-disclaimer></p>'
@@ -254,6 +310,7 @@
     if(domestic)panel.querySelector('[data-uh-select]').addEventListener('click',function(e){
       var b=e.target.closest('[data-mkt]');if(b&&visible())load(b.getAttribute('data-mkt'));
     });
+    panel.addEventListener('keydown',function(event){if(event.key==='Escape'){hideTip();if(active&&active.panel===panel&&active.selectedSector)selectSector(null);}});
     load(active.market);
   }
   document.addEventListener('visibilitychange',function(){
