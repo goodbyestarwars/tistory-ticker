@@ -555,7 +555,7 @@
         if (rows.length) state.cryptoLoadedAt = Date.now();
       })
       .catch(function () { state.cryptoFailed = true; })
-      .then(function () { if (state.container) renderNews_(container); });
+      .then(function () { if (state.container) { cloudMemo.clear(); renderNews_(container); } });
   }
 
   function refresh(container) {
@@ -584,6 +584,7 @@
           collected.sort(function (a, b) { return dateValue(b.pubDate) - dateValue(a.pubDate); });
           state.items = collected.slice(0, RENDER_LIMIT);
           state.failed = failed;
+          cloudMemo.clear(); // Existing fetches may have just captured new keyword facts.
           renderCurrent_(container);
           if (collected.length) state.loadedAt = Date.now();
           // 전부 실패했을 때만 한 번 더. 성공분이 있으면 5분 주기에 맡긴다.
