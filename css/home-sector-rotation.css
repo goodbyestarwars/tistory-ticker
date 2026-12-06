@@ -100,7 +100,7 @@ html body .home-sector-rotation .hsr-name { font-size: 13px; }
 /* 2026-12-05 증시온도 전용 4분면 지도(data-hsr-chart="1") */
 .hsr-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
 .hsr-visual { min-width: 0; }
-.hsr-layout > .hsr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hsr-layout > .hsr-grid { margin-top:var(--hsr-plot-offset, 42px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hsr-layout .hsr-col { padding: 12px; border: 0; border-radius: var(--ui-radius-inner, 12px); background: var(--ui-glass-panel, #f6f7f8); }
 .hsr-layout .hsr-col-head { min-height: 58px; }
 .hsr-layout .hsr-list { min-height: 96px; }
@@ -110,6 +110,7 @@ html body .home-sector-rotation .hsr-name { font-size: 13px; }
 .hsr-map-empty { padding: 30px 8px; color: var(--text-sub); font-size: 13px; }
 @media (max-width: 760px) {
   .hsr-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .hsr-layout > .hsr-grid { margin-top:0; }
   .hsr-layout .hsr-col { padding: 10px; border: 0; }
   .hsr-layout .hsr-col-head { min-height: 58px; }
   .hsr-layout .hsr-list { min-height: 96px; }
