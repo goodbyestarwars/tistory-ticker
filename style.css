@@ -10,11 +10,11 @@
   :root, :root *, ::before, ::after, ::backdrop {
     box-shadow: none !important;
   }
-  :root :focus-visible {
+  :root :focus-visible:not(.nav-search-input) {
     outline: 2px solid var(--ui-focus, currentColor) !important;
     outline-offset: 3px !important;
   }
-  :root.dark :focus-visible {
+  :root.dark :focus-visible:not(.nav-search-input) {
     outline-color: var(--dk-text, currentColor) !important;
   }
 }
