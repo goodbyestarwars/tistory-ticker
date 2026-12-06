@@ -3617,7 +3617,7 @@
       + (b && b.lastError ? '<p class="mt-tm-meta">확인 중인 항목: ' + escapeHtml(b.lastError) + '</p>' : '');
   }
 
-  // 확정된 스냅샷을 카드 본문(결론 패널 + 근거 칸 + 통계 박스)으로 그린다. 수치는 모두 서버 스냅샷 그대로다.
+  // 확정된 스냅샷을 카드 본문(결론·통계 통합 패널 + 근거 칸)으로 그린다. 수치는 모두 서버 스냅샷 그대로다.
   function briefingFinalHtml_(b, payload, opts) {
     var s = b.snapshot, sig = s.signal, bucket = sig.bucket, tone = sig.tone, inp = s.inputs, night = s.night;
     var W = b.targetDate === payload.today ? '오늘' : b.targetLabel;
@@ -3662,12 +3662,12 @@
     var holidayNote = s.usHolidayAssumed ? ' · 미국 휴장 추정, ' + ymdLabel_(s.usHolidayAssumed) + ' 종가 기준'
       : s.usHoliday && s.usHoliday.length ? ' · 미국 휴장(' + s.usHoliday.map(function (h) { return ymdLabel_(String(h.date).replace(/-/g, '')) + ' ' + h.name; }).join(', ') + ') 직전 거래일 종가 기준' : '';
     return '<div class="mt-tm-verdict mt-tm-' + tone + '"><em class="mt-tm-badge">' + badge + '</em><b>' + escapeHtml(bucket.label) + '</b><span>' + escapeHtml(verdictText) + '</span>'
-      + '<div class="mt-tm-brief"><p><i>미국장</i>' + briefUs + '</p><p><i>한국장 영향</i>' + briefKr + '</p></div>' + aiSayHtml_('brief_summary', 'mt-ai-line mt-ai-summary') + '</div>'
-      + '<ul class="mt-tm-why">' + items + nightItem + '</ul>'
-      + '<p class="mt-tm-meta">미국 정규장 종가 ' + usDates + ' · VIX·환율은 일봉 기준 · 오르면 부담(VIX는 위험회피, 환율은 원화 약세) · 반도체는 코스피 비중이 커서 반영' + escapeHtml(holidayNote) + '</p>'
+      + '<div class="mt-tm-brief"><p><i>미국장</i>' + briefUs + '</p><p><i>한국장 영향</i>' + briefKr + '</p></div>' + aiSayHtml_('brief_summary', 'mt-ai-line mt-ai-summary')
       + '<div class="mt-tm-proof"><b>이 신호를 믿을 만한 이유</b>'
       + '<span class="mt-tm-proof-line">같은 강도 신호 <b>' + bucket.n + '거래일</b>(' + escapeHtml(bucket.span || '최근 220일') + ') 중 <b>' + escapeHtml(bucket.gap) + '</b>, ' + escapeHtml(bucket.close) + '.</span>'
-      + '<span class="mt-tm-proof-line">' + (tone === 'flat' ? '평소 확률과 같아 방향을 단정할 수 없습니다.' : '종가까지 이어질 가능성은 시초보다 낮습니다.') + '</span></div>';
+      + '<span class="mt-tm-proof-line">' + (tone === 'flat' ? '평소 확률과 같아 방향을 단정할 수 없습니다.' : '종가까지 이어질 가능성은 시초보다 낮습니다.') + '</span></div></div>'
+      + '<ul class="mt-tm-why">' + items + nightItem + '</ul>'
+      + '<p class="mt-tm-meta">미국 정규장 종가 ' + usDates + ' · VIX·환율은 일봉 기준 · 오르면 부담(VIX는 위험회피, 환율은 원화 약세) · 반도체는 코스피 비중이 커서 반영' + escapeHtml(holidayNote) + '</p>';
   }
 
   // 응답(payload) -> 화면 조각. 순수 함수라 시험에서 그대로 부른다.
