@@ -201,3 +201,7 @@ html.dark #main-news .mn-cloud-dates input { color-scheme:dark; }
   #main-news .mn-cloud-dates label { font-size:11px; }
   #main-news .mn-flow-point { grid-template-columns:76px minmax(20px,1fr) 99px; gap:6px; font-size:11px; }
 }
+
+#main-news :is(.news-keyword-cloud,.mn-cloud-groups,.mn-keywords-all)[hidden]{display:none;}
+#main-news .mn-period-row{padding:16px 0;border-bottom:1px solid var(--ui-rule);line-height:1.9;font-size:14px;overflow-wrap:anywhere;}
+#main-news .mn-period-row strong{display:inline-block;margin-right:8px;}
