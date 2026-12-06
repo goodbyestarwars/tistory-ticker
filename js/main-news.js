@@ -303,11 +303,12 @@
     var result = day.toISOString().slice(0,10);
     return result > kstToday() ? kstToday() : result;
   }
-  function loadKeywordHistory_() {
-    var date = cloudDate || kstToday(), key = [cloudPeriod,date,state.view].join(':');
+  function loadKeywordHistory_(period, anchor) {
+    period = period || cloudPeriod;
+    var date = anchor || cloudDate || kstToday(), key = [period,date,state.view].join(':');
     var memo = cloudMemo.get(key);
     if (memo && Date.now() - memo.at < STALE_MS) return memo.promise;
-    var promise = global.NineHttp.json('https://goodbyestar.cloud/news-keyword-history?period=' + cloudPeriod
+    var promise = global.NineHttp.json('https://goodbyestar.cloud/news-keyword-history?period=' + period
       + '&date=' + date + '&market=' + state.view, {timeoutMs:FETCH_TIMEOUT_MS}).then(function (payload) {
       var data = payload && payload.data || payload;
       if (!data || data.version !== 'headline-facts-v1' || !Array.isArray(data.keywords)) throw new Error('Invalid keyword history');
@@ -359,7 +360,11 @@
     Promise.all([global.NineUI.loadKeywordCloud(), loadKeywordHistory_(), global.NineUI.loadNewsStocks()]).then(function (results) {
       var shared = results[0], model = results[1];
       if (token !== cloudRenderToken || !container.isConnected) return;
-      var core = shared.coreKeywords(model.keywords,global.NineNewsStocks,10);
+      var daily = cloudPeriod === 'day';
+      var core = daily ? model.keywords : shared.coreKeywords(model.keywords,global.NineNewsStocks,10);
+      area.hidden = !daily;
+      container.querySelector('.mn-cloud-groups').hidden = !daily;
+      container.querySelector('.mn-keywords-all').hidden = !daily;
       // Company IDs and verified people come from the same shared matcher used
       // by the home news; headline metadata is never modified.
       var selected = '';
@@ -376,7 +381,7 @@
       evidence.replaceChildren(); evidence.hidden = true;
       container.querySelector('[data-mn-cloud-meta]').textContent =
         (VIEWS.filter(function (v) { return v.key === state.view; })[0] || VIEWS[0]).label
-        + ' · ' + model.start + (model.start === model.end ? '' : ' ~ ' + model.end) + ' (KST) · 수집 기사 ' + model.articleCount + '건 · 핵심 키워드 ' + core.length + '개 (최대 10개)'
+        + ' · ' + model.start + (model.start === model.end ? '' : ' ~ ' + model.end) + ' (KST) · 수집 기사 ' + model.articleCount + '건 · ' + (daily ? '반복 키워드 ' + core.length + '개' : '기간별 핵심 키워드')
         + ' · 글자 크기=기사 수'
         + (model.collectionStartedAt ? ' · 누적 시작 ' + model.collectionStartedAt.slice(0,10) : ' · 누적 집계 준비 중')
         + (model.availableStart ? ' · 저장 자료 ' + model.availableStart + ' ~ ' + model.availableEnd : '')
@@ -407,31 +412,39 @@
           }).join('') + '</ul>' : '<p>이 기간의 제목·링크 보관 기간(10일)이 지났거나 근거 기사가 없습니다. 키워드 집계만 보존합니다.</p>');
       }
       function renderFlow(words) {
-        flow.replaceChildren();
-        flow.hidden = cloudPeriod === 'day';
-        if (!words.length) {
-          flow.textContent = model.articleCount ? '선택한 분류에 2건 이상 반복된 키워드가 없습니다.' : '이 기간에 저장된 집계가 없습니다. 다른 날짜를 선택해 주세요.';
-          return;
-        }
-        var heading = document.createElement('h4'); heading.textContent = '이전 기간과 키워드 흐름'; flow.appendChild(heading);
-        var note = document.createElement('p');
-        note.textContent = '기사 수와 수집 기사 중 비중을 비교합니다. 키워드를 누르면 ' + ({day:'최근 14일',week:'최근 8주',month:'최근 6개월'}[cloudPeriod])
-          + ' 흐름을 봅니다. 수집 범위·기사량이 달라 단순 증감이 관심도 변화를 뜻하지 않습니다.';
-        flow.appendChild(note);
-        var table = document.createElement('table');
-        table.innerHTML = '<thead><tr><th scope="col">키워드</th><th scope="col">선택 기간</th><th scope="col">이전 기간</th><th scope="col">비중 변화</th></tr></thead><tbody></tbody>';
-        words.slice(0,10).forEach(function (word) {
-          var row = document.createElement('tr'), name = document.createElement('td');
-          name.appendChild(button(word)); row.appendChild(name);
-          var share = 100 * word.count / model.articleCount;
-          var previousShare = word.previousCount == null ? null : 100 * word.previousCount / model.previousArticleCount;
-          [word.count + '건 · ' + share.toFixed(1) + '%', word.previousCount == null ? '미집계' : word.previousCount + '건 · ' + previousShare.toFixed(1) + '%',
-            previousShare == null ? '비교 없음' : ((share-previousShare > 0 ? '+' : '') + (share-previousShare).toFixed(1) + '%p')].forEach(function (value) {
-            var cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell);
+        flow.replaceChildren(); flow.hidden = daily;
+        if (daily) return;
+        flow.textContent = '기간별 핵심 키워드를 조회합니다.';
+        var period = cloudPeriod;
+        Promise.all(model.periods.map(function (p) {
+          return loadKeywordHistory_(period,p.start).then(function (data) { return {period:p,data:data}; })
+            .catch(function () { return {period:p,data:null}; });
+        })).then(function (rows) {
+          if (token !== cloudRenderToken || !flow.isConnected) return;
+          flow.replaceChildren();
+          rows.forEach(function (entry) {
+            var row = document.createElement('div'); row.className = 'mn-period-row';
+            var start = new Date(entry.period.start + 'T00:00:00Z');
+            var label = document.createElement('strong');
+            // A week belongs to the month containing its Thursday (ISO convention).
+            if (period === 'week') start.setUTCDate(start.getUTCDate()+3);
+            var month = start.getUTCMonth()+1;
+            label.textContent = start.getUTCFullYear() + '년 ' + month + '월'
+              + (period === 'week' ? ' ' + Math.ceil(start.getUTCDate()/7) + '주차' : '') + ' : ';
+            label.title = entry.period.start + ' ~ ' + entry.period.end;
+            row.appendChild(label);
+            var keys = entry.data ? shared.coreKeywords(entry.data.keywords,global.NineNewsStocks,5) : [];
+            if (!keys.length) {
+              var empty = document.createElement('span');
+              empty.textContent = entry.data ? '집계된 핵심 키워드 없음' : '조회 실패'; row.appendChild(empty);
+            }
+            keys.forEach(function (word,i) {
+              if (i) row.appendChild(document.createTextNode(', '));
+              row.appendChild(button(word));
+            });
+            flow.appendChild(row);
           });
-          table.querySelector('tbody').appendChild(row);
         });
-        var scroll = document.createElement('div'); scroll.className = 'mn-flow-table'; scroll.appendChild(table); flow.appendChild(scroll);
       }
       function kindLabel(word) {
         return word.kind === 'company' ? '기업' : word.kind === 'person' ? '인물' : '이슈';
@@ -453,7 +466,7 @@
       }
       function layout() {
         if (token !== cloudRenderToken || !area.isConnected) return;
-        shared.layout(area, activeWords(), button, {packed:true});
+        if (daily) shared.layout(area, activeWords(), button, {packed:true});
       }
       function renderGroup() {
         tabs.forEach(function (tab) {
