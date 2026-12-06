@@ -388,24 +388,26 @@
         + ' · 수집 표본·과거는 부분 집계. 자료 없는 기간은 미집계이며, 진행 중 기간은 이전 완료 기간과 길이가 다릅니다.';
       var next = container.querySelector('[data-mn-step="1"]');
       if (next) next.disabled = model.end >= kstToday();
-      function seriesHtml(word) {
+      function seriesHtml(word, context) {
         var max = Math.max.apply(null, word.series.map(function (p) { return p.count || 0; }).concat([1]));
         return '<div class="mn-flow-series" role="list" aria-label="' + escapeHtml(word.text) + ' 기간별 기사 수">'
           + word.series.map(function (p) {
             var missing = p.count == null, share = missing ? '' : ' · ' + (100*p.count/p.articleCount).toFixed(1) + '%';
-            return '<div class="mn-flow-point" role="listitem"><span>' + p.start + '</span>'
+            var label = cloudPeriod === 'month' ? p.start.slice(0,4) + '년 ' + Number(p.start.slice(5,7)) + '월' : cloudPeriod === 'week' ? p.start.slice(5).replace('-','/') + ' ~ ' + p.end.slice(5).replace('-','/') : p.start;
+            return '<div class="mn-flow-point" role="listitem"' + (p.start === context.start ? ' aria-current="true"' : '') + '><span title="' + p.start + ' ~ ' + p.end + '">' + label + '</span>'
               + '<span class="mn-flow-track">' + (missing ? '' : '<span style="width:' + (100*p.count/max).toFixed(2) + '%"></span>') + '</span>'
               + '<span>' + (missing ? '미집계' : p.count + '건' + share) + '</span></div>';
           }).join('') + '</div><p>키워드 기사 수 / 해당 기간 수집 기사 수. 미집계는 0건과 다릅니다. 긍부정·투자 점수가 아닙니다.</p>';
       }
-      function selectWord(word) {
-        selected = word.key || word.text;
+      function selectWord(word, context) {
+        context = context || model;
+        selected = (word.key || word.text) + '@' + context.start;
         container.querySelectorAll('[data-word]').forEach(function (entry) {
           entry.setAttribute('aria-pressed', String(entry.dataset.word === selected));
         });
         evidence.hidden = false;
         var articles = (word.articles || []).filter(function (a) { return safeHref(a.url); });
-        evidence.innerHTML = '<h4>' + escapeHtml(word.text) + ' · 기간별 흐름</h4>' + seriesHtml(word)
+        evidence.innerHTML = '<h4>' + escapeHtml(word.text) + ' · 기간별 흐름</h4><p>선택한 기간: ' + context.start + ' ~ ' + context.end + ' · 기간 전체의 기사 합계입니다.</p>' + seriesHtml(word, context)
           + '<h4>선택 기간 근거 기사</h4>' + (articles.length ? '<ul>' + articles.map(function (a) {
             return '<li><a href="' + escapeHtml(safeHref(a.url)) + '" target="_blank" rel="noopener noreferrer">'
               + escapeHtml(a.title) + '</a></li>';
@@ -423,7 +425,7 @@
           if (token !== cloudRenderToken || !flow.isConnected) return;
           flow.replaceChildren();
           var table = document.createElement('table'); table.className = 'mn-period-table';
-          table.innerHTML = '<thead><tr><th scope="col">월</th>' + (period === 'week' ? '<th scope="col">주차</th>' : '') + '<th scope="col">핵심 키워드</th></tr></thead>';
+          table.innerHTML = '<colgroup><col style="width:108px">' + (period === 'week' ? '<col style="width:50px">' : '') + '<col></colgroup><thead><tr><th scope="col">월</th>' + (period === 'week' ? '<th scope="col">주차</th>' : '') + '<th scope="col">핵심 키워드</th></tr></thead>';
           var body = document.createElement('tbody'); table.appendChild(body);
           var previousMonth = '', monthCell = null;
           rows.forEach(function (entry) {
@@ -446,7 +448,7 @@
             if (!keys.length) content.textContent = entry.data ? '집계된 핵심 키워드 없음' : '조회 실패';
             keys.forEach(function (word,i) {
               if (i) content.appendChild(document.createTextNode(', '));
-              content.appendChild(button(word));
+              content.appendChild(button(word,entry.data));
             });
             body.appendChild(row);
           });
@@ -456,15 +458,16 @@
       function kindLabel(word) {
         return word.kind === 'company' ? '기업' : word.kind === 'person' ? '인물' : '이슈';
       }
-      function button(word) {
+      function button(word, context) {
+        context = context || model;
         var b = document.createElement('button'); b.type = 'button';
-        b.dataset.word = word.key || word.text;
+        b.dataset.word = (word.key || word.text) + '@' + context.start;
         b.setAttribute('aria-pressed', String(selected === b.dataset.word));
         b.setAttribute('aria-label', kindLabel(word) + ' ' + word.text + ' ' + word.count + '건, 근거 기사 보기');
         b.title = word.text + ' · ' + word.count + '건' +
           (word.kind === 'person' && word.relation ? ' · ' + word.relation + ' 관련 인물' : '');
         b.textContent = word.text;
-        b.onclick = function () { selectWord(word); };
+        b.onclick = function () { selectWord(word,context); };
         return b;
       }
       function activeWords() {
