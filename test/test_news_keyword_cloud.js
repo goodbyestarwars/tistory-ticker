@@ -5,6 +5,19 @@ const cloud = scope.window.NineKeywordCloud;
 const title = row => row.title_ko || row.title;
 const safe = url => /^https?:\/\//.test(url || '') ? url : '';
 const row = (text,i,extra={}) => ({title:text,link:'https://example.test/'+i,...extra});
+test('compact core selection excludes generic high-frequency words and preserves evidence',()=>{
+  const company={text:'삼성전자',kind:'company',count:5,articles:[{url:'https://example.test/company'}]};
+  const person={text:'젠슨 황',kind:'person',count:3};
+  const words=[{text:'시간',kind:'topic',count:100},{text:'연속',kind:'topic',count:90},
+    {text:'회복',kind:'topic',count:80},{text:'증시',kind:'topic',count:70},
+    {text:'AI',kind:'topic',count:9},{text:'FOMC',kind:'topic',count:8},company,person];
+  const matcher={relatedSectors:({title})=>title==='AI'?['AI']:[]};
+  const core=cloud.coreKeywords(words,matcher);
+  assert.deepEqual(Array.from(core,w=>w.text),['AI','FOMC','삼성전자','젠슨 황']);
+  assert.strictEqual(core[2],company);
+  assert.equal(cloud.coreKeywords(Array.from({length:20},(_,i)=>({text:'기업'+i,kind:'company',count:20-i})),matcher).length,10);
+  assert.equal(words.length,8,'persisted input is unchanged');
+});
 test('each repeated term counts once per deduplicated article, not word occurrences',()=>{
   const data=cloud.fromHeadlines([row('반도체 AI AI 투자',1),row('반도체 AI 실적',2),row('반도체 AI 실적!',3),row('반도체 AI 수출',1)],title,safe);
   assert.equal(data.articleCount,2);
