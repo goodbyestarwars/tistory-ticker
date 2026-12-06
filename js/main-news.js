@@ -224,8 +224,10 @@
       + '</div>'
       + '<section class="mn-keywords" aria-label="뉴스 핵심 키워드"><h3>뉴스 키워드 흐름</h3>'
       + '<div class="mn-cloud-periods" role="group" aria-label="키워드 집계 단위">'
-      + '<button type="button" data-mn-period="day" aria-pressed="false">일별</button>'
-      + '<button type="button" data-mn-period="week" aria-pressed="true">주별</button>'
+      + '<button type="button" data-mn-period="day" aria-pressed="true">일별 보기</button>'
+      + '<button type="button" data-mn-history aria-pressed="false">주별·월별 흐름</button></div>'
+      + '<div class="mn-cloud-periods" data-mn-history-periods role="group" aria-label="기간별 흐름 단위" hidden>'
+      + '<button type="button" data-mn-period="week" aria-pressed="false">주별</button>'
       + '<button type="button" data-mn-period="month" aria-pressed="false">월별</button></div>'
       + '<div class="mn-cloud-dates"><button type="button" data-mn-step="-1" aria-label="이전 집계 기간">이전</button>'
       + '<label>기준일 <input type="date" data-mn-cloud-date aria-label="키워드 기준일"></label>'
@@ -238,7 +240,7 @@
       + '<button type="button" data-mn-cloud-group="topic" aria-pressed="false">시장·산업 이슈</button></div>'
       + '<div class="news-keyword-cloud" data-mn-cloud role="group" aria-label="반복 키워드"></div>'
       + '<section class="mn-keyword-flow" data-mn-cloud-flow aria-label="키워드 기간 비교"></section>'
-      + '<details class="mn-keywords-all"><summary>전체 키워드·기사 수</summary><div data-mn-cloud-all></div></details>'
+      + '<details class="mn-keywords-all"><summary>핵심 키워드·기사 수</summary><div data-mn-cloud-all></div></details>'
       + '<section class="mn-keywords-evidence" data-mn-cloud-evidence hidden aria-live="polite"></section>'
       + '</section>'
       + '<div class="mn-list" data-mn-list><p class="mn-state">뉴스를 불러오는 중입니다.</p></div>';
@@ -292,7 +294,7 @@
   }
 
   var cloudRenderToken = 0, cloudObserver = null, cloudGroup = 'all';
-  var cloudPeriod = 'week', cloudDate = '', cloudMemo = new Map();
+  var cloudPeriod = 'day', historyPeriod = 'week', cloudDate = '', cloudMemo = new Map();
   function kstToday() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0,10); }
   function shiftKeywordDate(anchor, period, direction) {
     var day = new Date(anchor + 'T00:00:00Z');
@@ -319,14 +321,21 @@
     var date = container.querySelector('[data-mn-cloud-date]');
     function redraw() {
       date.value = cloudDate || kstToday(); date.max = kstToday();
+      container.querySelector('[data-mn-history-periods]').hidden = cloudPeriod === 'day';
+      container.querySelector('[data-mn-history]').setAttribute('aria-pressed', String(cloudPeriod !== 'day'));
       container.querySelectorAll('[data-mn-period]').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset.mnPeriod === cloudPeriod));
       });
       renderKeywordCloud_(container, [], []);
     }
     container.querySelectorAll('[data-mn-period]').forEach(function (b) {
-      b.onclick = function () { cloudPeriod = b.dataset.mnPeriod; redraw(); };
+      b.onclick = function () {
+        cloudPeriod = b.dataset.mnPeriod;
+        if (cloudPeriod !== 'day') historyPeriod = cloudPeriod;
+        redraw();
+      };
     });
+    container.querySelector('[data-mn-history]').onclick = function () { cloudPeriod = historyPeriod; redraw(); };
     container.querySelectorAll('[data-mn-step]').forEach(function (b) {
       b.onclick = function () { cloudDate = shiftKeywordDate(cloudDate || kstToday(), cloudPeriod, Number(b.dataset.mnStep)); redraw(); };
     });
@@ -347,9 +356,10 @@
     area.style.height = 'auto';
     container.querySelector('[data-mn-cloud-meta]').textContent = '선택한 기간의 저장 자료를 조회합니다.';
     ['[data-mn-cloud-all]','[data-mn-cloud-flow]','[data-mn-cloud-evidence]'].forEach(function (s) { container.querySelector(s).replaceChildren(); });
-    Promise.all([global.NineUI.loadKeywordCloud(), loadKeywordHistory_()]).then(function (results) {
+    Promise.all([global.NineUI.loadKeywordCloud(), loadKeywordHistory_(), global.NineUI.loadNewsStocks()]).then(function (results) {
       var shared = results[0], model = results[1];
       if (token !== cloudRenderToken || !container.isConnected) return;
+      var core = shared.coreKeywords(model.keywords,global.NineNewsStocks,10);
       // Company IDs and verified people come from the same shared matcher used
       // by the home news; headline metadata is never modified.
       var selected = '';
@@ -358,16 +368,15 @@
       var flow = container.querySelector('[data-mn-cloud-flow]');
       var tabs = Array.prototype.slice.call(container.querySelectorAll('[data-mn-cloud-group]'));
       var groupCounts = {
-        all:model.keywords.length,
-        entity:model.keywords.filter(function (w) { return w.group === 'entity'; }).length,
-        topic:model.keywords.filter(function (w) { return w.group === 'topic'; }).length
+        all:core.length,
+        entity:core.filter(function (w) { return w.group === 'entity'; }).length,
+        topic:core.filter(function (w) { return w.group === 'topic'; }).length
       };
       var labels = {all:'전체',entity:'기업·인물',topic:'시장·산업 이슈'};
       evidence.replaceChildren(); evidence.hidden = true;
       container.querySelector('[data-mn-cloud-meta]').textContent =
         (VIEWS.filter(function (v) { return v.key === state.view; })[0] || VIEWS[0]).label
-        + ' · ' + model.start + ' ~ ' + model.end + ' (KST) · 수집 기사 ' + model.articleCount + '건 · 2건 이상 반복된 최대 80개 중 '
-        + model.keywords.length + '개' + (model.totalKeywords > 80 ? ' (전체 ' + model.totalKeywords + '개)' : '')
+        + ' · ' + model.start + (model.start === model.end ? '' : ' ~ ' + model.end) + ' (KST) · 수집 기사 ' + model.articleCount + '건 · 핵심 키워드 ' + core.length + '개 (최대 10개)'
         + ' · 글자 크기=기사 수'
         + (model.collectionStartedAt ? ' · 누적 시작 ' + model.collectionStartedAt.slice(0,10) : ' · 누적 집계 준비 중')
         + (model.availableStart ? ' · 저장 자료 ' + model.availableStart + ' ~ ' + model.availableEnd : '')
@@ -399,6 +408,7 @@
       }
       function renderFlow(words) {
         flow.replaceChildren();
+        flow.hidden = cloudPeriod === 'day';
         if (!words.length) {
           flow.textContent = model.articleCount ? '선택한 분류에 2건 이상 반복된 키워드가 없습니다.' : '이 기간에 저장된 집계가 없습니다. 다른 날짜를 선택해 주세요.';
           return;
@@ -438,8 +448,8 @@
         return b;
       }
       function activeWords() {
-        return cloudGroup === 'all' ? model.keywords
-          : model.keywords.filter(function (word) { return word.group === cloudGroup; });
+        return cloudGroup === 'all' ? core
+          : core.filter(function (word) { return word.group === cloudGroup; });
       }
       function layout() {
         if (token !== cloudRenderToken || !area.isConnected) return;

@@ -173,6 +173,7 @@ html.dark #main-news .mn-tab.is-active { border-color: var(--dk-down); backgroun
 
 /* Period navigation and collected-headline history share the site's flat tokens. */
 #main-news :is(.mn-cloud-periods,.mn-cloud-dates) { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+#main-news .mn-cloud-periods[hidden], #main-news .mn-keyword-flow[hidden] { display:none; }
 #main-news :is(.mn-cloud-periods,.mn-cloud-dates) button,
 #main-news .mn-cloud-dates input { border:1px solid var(--ui-rule); border-radius:var(--ui-radius-inner,8px); background:var(--ui-surface); color:var(--ui-ink); font:500 13px/1.4 var(--font-ui); padding:7px 11px; min-height:36px; box-sizing:border-box; }
 #main-news .mn-cloud-periods button[aria-pressed="true"] { background:var(--ui-ink); color:var(--ui-surface); font-weight:700; }

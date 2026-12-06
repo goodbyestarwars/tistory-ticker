@@ -206,5 +206,16 @@
     keywords = keywords.slice(0, 80);
     return {articleCount:articles.length,keywords:keywords,totalKeywords:totalKeywords};
   }
-  global.NineKeywordCloud = { layout:layout, fromHeadlines:fromHeadlines };
+  // A compact display selection over persisted facts; no changes to extraction
+  // or historical counts. Reuse the shared sector matcher for industry terms.
+  function coreKeywords(words, matcher, limit) {
+    var macro = /^(?:금리(?:인하|인상)?|기준금리|연준|FOMC|FED|CPI|PCE|GDP|PMI|인플레이션|물가|고용|실업률|경기침체|환율|원달러|달러|엔화|국채|채권|유가|원유|관세|수출규제|실적|영업이익|순이익|배당|자사주|IPO|상장|인수합병|비트코인|이더리움|가상자산)$/i;
+    return (words || []).filter(function (word) {
+      if (word.kind === 'company' || word.kind === 'person') return true;
+      return macro.test(word.text) || !!(matcher && matcher.relatedSectors
+        && matcher.relatedSectors({title:word.text}).length);
+    }).sort(function (a,b) { return b.count-a.count || a.text.localeCompare(b.text,'ko'); })
+      .slice(0,limit == null ? 10 : limit);
+  }
+  global.NineKeywordCloud = { layout:layout, fromHeadlines:fromHeadlines, coreKeywords:coreKeywords };
 })(window);
