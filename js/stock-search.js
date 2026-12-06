@@ -44,7 +44,7 @@
     var m = src && src.match(/^(.*\/)js\/stock-search\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261204-study-colors';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261206-ribbon-clarity';
   var CHART_OPTIONAL = ['drawing', 'memo', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
   var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
   var CONTAINER_SELECTOR = '#stock-search';
@@ -807,9 +807,9 @@
       + maToggleHtml('data-chart-ma-toggle')
       + '<label data-study-detail="ichimoku" title="전환선(9)·기준선(26)·선행스팬(52, 26봉 앞)으로 그린 구름대입니다. 구름 위는 상승 우위, 아래는 하락 우위로 읽습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" id="ssIchimokuToggle" /> 일목균형표(구름) 표시</label>'
       + '<label data-study-detail="bollinger" title="20일 이동평균을 가운데로 위아래 표준편차 2배 폭의 밴드입니다. 밴드가 좁아지면 변동성 수축, 넓어지면 확대를 뜻합니다."><input type="checkbox" id="ssBollingerToggle" /> 볼린저 밴드</label>'
-      + '<label data-study-detail="waveband" title="실제 고점·저점(자동 파동의 중파동, 3xATR 되돌림 확인)을 이은 리본입니다. 상승 파동은 빨강, 하락 파동은 파랑이고 시작점에 봉 수·등락률을 붙입니다. 하위 항목 [각도]는 각 파동의 각도(봉당 움직임 ÷ ATR, 1 ATR/봉=45°)와 직전 반대 파동 각도 대비 배수·강도(예: 직전 하락 -10° 뒤 상승 +50°는 5배·힘 매우 셈, 1배 안팎은 대칭), 완만한 하락 뒤 첫 10봉 안 22° 이상 꺾임(초반 N°, 변동폭 3% 이하는 저변동)을 보여 줍니다. [기간대칭]은 직전 반대 파동 봉 수 대비 배수(진행 중이면 몇 % 채웠는지)입니다. 마지막 파동은 진행 중(점선)이라 새 봉에 바뀔 수 있습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" id="ssWaveBandToggle" /> 파동 리본</label>'
+      + '<label data-study-detail="waveband" title="추세 흐름을 빨강(상승)·파랑(하락) 리본으로 표시합니다. 기울기 비교는 직전 움직임보다 강한지, 기간 비교는 더 오래 이어지는지 보여 줍니다. 점선은 진행 중이며 매매 신호가 아닙니다."><input type="checkbox" id="ssWaveBandToggle" /> 추세 리본</label>'
       + '<label title="일·주·월봉은 거래가 많이 쌓인 가격대(매물대)를 현재가 아래 지지·위 저항으로 각각 최대 2개 가로 띠로 표시합니다. 선은 띠 안에서 실제 저점(지지)·고점(저항)이 받친 가격에 맞추고, 신고가 부근처럼 한쪽에 매물대가 없으면 그쪽은 고점·저점 기준 가격대나 1년 최고·최저가로 채웁니다. 분봉은 과거에 가격이 반응했던 가격대입니다. 라벨 옆에 띠 안 거래량 비중·반응 횟수를 적고, 보라색 파선은 지지와 저항이 바뀐 가격대입니다."><input type="checkbox" id="ssSupportResistanceToggle" /> 지지·저항 표시</label>'
-      + '<label title="최근 1년 최저가 근처에 다시 닿은 바닥(몸통 하단)과, 그 위에서 종가가 가장 오래 머문 가격대(급락 직전 받침·되돌림 저항)를 붉은 두 가로선 박스로 자동으로 긋습니다. 현재가가 박스 안, 특히 하단 1/3이면 매수 관찰 구간으로 표시하고 꼬리 최저가를 손절 기준 점선으로 보여 줍니다. 상승 추세로 멀리 벗어난 종목은 표시하지 않습니다. 주문과 연결되지 않는 참고선입니다."><input type="checkbox" id="ssBuyZoneToggle" data-chart-buyzone-toggle /> 매수 관찰 박스</label>'
+      + '<label title="최근 고점 이후 조정 바닥(몸통 하단)과, 그 위에서 종가가 가장 오래 머문 가격대(급락 직전 받침·되돌림 저항)를 붉은 두 가로선 박스로 자동으로 긋습니다. 현재가가 박스 안, 특히 하단 1/3이면 매수 관찰 구간으로 표시하고 꼬리 최저가를 손절 기준 점선으로 보여 줍니다. 상승 추세로 멀리 벗어난 종목은 표시하지 않습니다. 주문과 연결되지 않는 참고선입니다."><input type="checkbox" id="ssBuyZoneToggle" data-chart-buyzone-toggle /> 매수 관찰 박스</label>'
       + '<label title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-volmult-toggle /> 거래량 배수 표시</label>'
       + '<label title="RSI(14) 보조 패널을 표시합니다. 70 이상은 과매수, 30 이하는 과매도 구간으로 색을 입힙니다. 끄면 패널이 사라지고 RSI 다이버전스도 함께 꺼집니다."><input type="checkbox" data-chart-rsi-toggle /> RSI</label>'
       + '<label title="자동 파동이 확정한 고점·저점끼리 가격과 RSI의 방향이 엇갈린 구간에 선을 긋습니다. 과거 구조를 보여 줄 뿐 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-rsidiv-toggle /> RSI 다이버전스</label>'
@@ -1585,8 +1585,8 @@
             + '<div class="nine-chart-ranges">' + [[30, '1개월'], [90, '3개월'], [180, '6개월'], [365, '1년'], [1095, '3년'], [0, '전체']].map(function (range) { return '<button type="button" class="nine-range-btn" data-index-range="' + range[0] + '">' + range[1] + '</button>'; }).join('') + '</div>'
             + '<div class="ss-chart-studies ss-index-studies" role="group" aria-label="차트 보조지표">'
             + maToggleHtml('data-index-study="ma"')
-            // 2026-12-04 사용자 지적("지수 차트에는 반영이 안되어 있어"): 종목 차트와 같은 파동 리본·색 선택을 지수 차트에도 붙인다.
-            + [['cloud', '일목균형표(구름) 표시', 'ichimoku'], ['bollinger', '볼린저 밴드', 'bollinger'], ['waveband', '파동 리본', 'waveband'], ['sr', '지지·저항 표시', '']].map(function (option) {
+            // 2026-12-04 사용자 지적("지수 차트에는 반영이 안되어 있어"): 종목 차트와 같은 추세 리본·색 선택을 지수 차트에도 붙인다.
+            + [['cloud', '일목균형표(구름) 표시', 'ichimoku'], ['bollinger', '볼린저 밴드', 'bollinger'], ['waveband', '추세 리본', 'waveband'], ['sr', '지지·저항 표시', '']].map(function (option) {
               return '<label' + (option[2] ? ' data-study-detail="' + option[2] + '"' : '') + '><input type="checkbox" data-index-study="' + option[0] + '"' + (indexStudies[option[0]] ? ' checked' : '') + ' /> ' + option[1] + '</label>';
             }).join('')
             + '<span class="ss-index-wave-group"><label><input type="checkbox" data-index-study="wave"' + (indexWaveState.enabled ? ' checked' : '') + ' /> 파동 분석</label>'
@@ -2767,9 +2767,9 @@
       + maToggleHtml('data-chart-ma-toggle')
       + '<label data-study-detail="ichimoku" title="전환선(9)·기준선(26)·선행스팬(52, 26봉 앞)으로 그린 구름대입니다. 구름 위는 상승 우위, 아래는 하락 우위로 읽습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-ichimoku-toggle /> 일목균형표(구름) 표시</label>'
       + '<label data-study-detail="bollinger" title="20일 이동평균을 가운데로 위아래 표준편차 2배 폭의 밴드입니다. 밴드가 좁아지면 변동성 수축, 넓어지면 확대를 뜻합니다."><input type="checkbox" data-chart-bollinger-toggle /> 볼린저 밴드</label>'
-      + '<label data-study-detail="waveband" title="실제 고점·저점(자동 파동의 중파동, 3xATR 되돌림 확인)을 이은 리본입니다. 상승 파동은 빨강, 하락 파동은 파랑이고 시작점에 봉 수·등락률을 붙입니다. 하위 항목 [각도]는 각 파동의 각도(봉당 움직임 ÷ ATR, 1 ATR/봉=45°)와 직전 반대 파동 각도 대비 배수·강도(예: 직전 하락 -10° 뒤 상승 +50°는 5배·힘 매우 셈, 1배 안팎은 대칭), 완만한 하락 뒤 첫 10봉 안 22° 이상 꺾임(초반 N°, 변동폭 3% 이하는 저변동)을 보여 줍니다. [기간대칭]은 직전 반대 파동 봉 수 대비 배수(진행 중이면 몇 % 채웠는지)입니다. 마지막 파동은 진행 중(점선)이라 새 봉에 바뀔 수 있습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-waveband-toggle /> 파동 리본</label>'
+      + '<label data-study-detail="waveband" title="추세 흐름을 빨강(상승)·파랑(하락) 리본으로 표시합니다. 기울기 비교는 직전 움직임보다 강한지, 기간 비교는 더 오래 이어지는지 보여 줍니다. 점선은 진행 중이며 매매 신호가 아닙니다."><input type="checkbox" data-chart-waveband-toggle /> 추세 리본</label>'
       + '<label title="일·주·월봉은 거래가 많이 쌓인 가격대(매물대)를 현재가 아래 지지·위 저항으로 각각 최대 2개 가로 띠로 표시합니다. 선은 띠 안에서 실제 저점(지지)·고점(저항)이 받친 가격에 맞추고, 신고가 부근처럼 한쪽에 매물대가 없으면 그쪽은 고점·저점 기준 가격대나 1년 최고·최저가로 채웁니다. 분봉은 과거에 가격이 반응했던 가격대입니다. 라벨 옆에 띠 안 거래량 비중·반응 횟수를 적고, 보라색 파선은 지지와 저항이 바뀐 가격대입니다."><input type="checkbox" data-chart-sr-toggle /> 지지·저항 표시</label>'
-      + '<label title="최근 1년 최저가 근처에 다시 닿은 바닥(몸통 하단)과, 그 위에서 종가가 가장 오래 머문 가격대(급락 직전 받침·되돌림 저항)를 붉은 두 가로선 박스로 자동으로 긋습니다. 현재가가 박스 안, 특히 하단 1/3이면 매수 관찰 구간으로 표시하고 꼬리 최저가를 손절 기준 점선으로 보여 줍니다. 상승 추세로 멀리 벗어난 종목은 표시하지 않습니다. 주문과 연결되지 않는 참고선입니다."><input type="checkbox" data-chart-buyzone-toggle /> 매수 관찰 박스</label>'
+      + '<label title="최근 고점 이후 조정 바닥(몸통 하단)과, 그 위에서 종가가 가장 오래 머문 가격대(급락 직전 받침·되돌림 저항)를 붉은 두 가로선 박스로 자동으로 긋습니다. 현재가가 박스 안, 특히 하단 1/3이면 매수 관찰 구간으로 표시하고 꼬리 최저가를 손절 기준 점선으로 보여 줍니다. 상승 추세로 멀리 벗어난 종목은 표시하지 않습니다. 주문과 연결되지 않는 참고선입니다."><input type="checkbox" data-chart-buyzone-toggle /> 매수 관찰 박스</label>'
       + '<label title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-volmult-toggle /> 거래량 배수 표시</label>'
       + '<label title="RSI(14) 보조 패널을 표시합니다. 70 이상은 과매수, 30 이하는 과매도 구간으로 색을 입힙니다. 끄면 패널이 사라지고 RSI 다이버전스도 함께 꺼집니다."><input type="checkbox" data-chart-rsi-toggle /> RSI</label>'
       + '<label title="자동 파동이 확정한 고점·저점끼리 가격과 RSI의 방향이 엇갈린 구간에 선을 긋습니다. 과거 구조를 보여 줄 뿐 매수·매도 신호가 아닙니다."><input type="checkbox" data-chart-rsidiv-toggle /> RSI 다이버전스</label>'
@@ -2912,7 +2912,7 @@
     var out = state.supportResistanceEnabled ? api.levels(bars, referencePrice, { timeframe: timeframe }) : { support: [], resistance: [], price: null };
     var why = {};
     out.buyZone = state.buyZoneEnabled && timeframe !== 'minute' && api.buyZone ? api.buyZone(bars, referencePrice, why) : null;
-    out.buyZoneReason = why.reason || '';
+    out.buyZoneReason = state.buyZoneEnabled && timeframe === 'minute' ? '일·주·월봉에서 표시합니다' : (why.reason || '');
     return out;
   }
   function stockBuyZoneLegendHtml(result, isUsChart) {
@@ -3521,7 +3521,7 @@
       if (state.supportResistanceEnabled) {
         priceLegendHtml.push('<span data-study="sr" class="ss-sr-label">' + stockSrLegendHtml(srResult, isUsChart) + '</span>');
       }
-      if (state.buyZoneEnabled && timeframe !== 'minute') {
+      if (state.buyZoneEnabled) {
         priceLegendHtml.push('<span data-study="buyzone" class="ss-buyzone-label">' + (global.NineChartSR ? stockBuyZoneLegendHtml(srResult, isUsChart) : '매수 박스 <b>모듈 로드 실패</b>') + '</span>');
       }
 

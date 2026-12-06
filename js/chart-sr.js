@@ -391,7 +391,7 @@
     var anchor = Infinity;
     for (var a = peakIdx; a < len; a++) anchor = Math.min(anchor, Number(arr[a].low));
     var peakHigh = Number(arr[peakIdx].high);
-    if (!(anchor < price) || peakHigh - anchor < Math.max(atr * 4, peakHigh * 0.15)) {
+    if (peakHigh - anchor < Math.max(atr * 4, peakHigh * 0.15)) {
       return none(peakIdx >= len - 5 ? '최근 1년 고점 부근(신고가 구간) · 조정 바닥 없음'
         : '1년 고점 ' + arr[peakIdx].date + ' 뒤 조정이 ' + ((1 - anchor / peakHigh) * 100).toFixed(0) + '%로 얕음(15%·ATR 4배 미만)');
     }
@@ -483,7 +483,7 @@
       return parts.join(' · ');
     }
     var all = itemsFor(result);
-    if (!all.length && !(result && result.buyZone)) return function () {};
+    // 빈 결과에도 갱신 가능한 캔버스를 유지한다. 이후 가격 갱신으로 박스가 생길 수 있다.
     var chartRoot = container.firstElementChild;
     if (chartRoot) chartRoot.classList.add('ss-lw-chart-root');
     var canvas = document.createElement('canvas');
@@ -602,12 +602,26 @@
     // 라벨은 지지·저항 라벨(오른쪽)과 겹치지 않게 왼쪽에 둔다. 현재가가 하단 1/3이면 면을 조금 진하게 칠한다.
     function drawBuyZone(ctx, right, height) {
       var zone = result && result.buyZone;
-      if (!zone) return;
+      function note(text) {
+        ctx.fillStyle = global.document.documentElement.classList.contains('dark') ? '#e5e7eb' : '#4b5563';
+        ctx.font = '600 11px Pretendard Variable, Pretendard, "Malgun Gothic", sans-serif';
+        var line = '', y = 48, maxWidth = Math.max(40, right - 24);
+        Array.from(text).forEach(function (ch) {
+          if (line && ctx.measureText(line + ch).width > maxWidth) { ctx.fillText(line, 12, y); line = ''; y += 17; }
+          line += ch;
+        });
+        if (line) ctx.fillText(line, 12, y);
+      }
+      if (!zone) {
+        if (result && result.buyZoneReason) note('매수 관찰 박스 없음 · ' + result.buyZoneReason);
+        return;
+      }
       var yTop = candleSeries.priceToCoordinate(zone.ceiling), yBot = candleSeries.priceToCoordinate(zone.floor);
       var yStop = candleSeries.priceToCoordinate(zone.stop);
       if (!Number.isFinite(yTop) || !Number.isFinite(yBot)) return;
       var c = BUY_ZONE_COLOR, dark = global.document.documentElement.classList.contains('dark');
       var top = Math.max(0, Math.min(yTop, yBot)), bottom = Math.min(height, Math.max(yTop, yBot));
+      if (bottom <= top) note('매수 관찰 박스 ' + displayPrice(zone.floor) + '~' + displayPrice(zone.ceiling) + ' · 현재 화면 밖');
       if (bottom > top) {
         ctx.fillStyle = 'rgba(' + c + ',' + (zone.status === 'lower' ? 0.13 : 0.06) + ')';
         ctx.fillRect(0, top, right, bottom - top);

@@ -84,6 +84,7 @@
     liveTrades: [],      // KIS WebSocket에서 실제 수신한 개별 체결(최대 20건)
     lastLiveTradeDate: null,
     liveTradeProvider: null,
+    lastLiveTradeAt: 0,
     tradeFeedStatus: 'REST 표본만 수신 중',
     tradeRenderTimer: null,
     startTime: null,
@@ -358,6 +359,7 @@
   function stopRealtimeQuote() {
     resetFlow();
     state.liveTradeProvider=null;
+    state.lastLiveTradeAt=0;
     state.realtimeGeneration += 1;
     clearTimeout(state.realtimeReconnectTimer);
     clearInterval(state.realtimeKeepaliveTimer);
@@ -443,13 +445,17 @@
     else if (quote.source === 'Kiwoom WebSocket' && state.liveTradeProvider !== 'Kiwoom') state.tradeFeedStatus = '실시간 수신';
     if (quote.trade && !quote.delayed && (quote.source === 'KIS WebSocket' || quote.source === 'Kiwoom WebSocket')) {
       var provider = quote.source === 'Kiwoom WebSocket' ? 'Kiwoom' : 'KIS';
-      if (provider === 'Kiwoom' && state.liveTradeProvider !== 'Kiwoom') {
-        state.liveTrades = [];
-        state.lastLiveTradeDate = null;
-      }
-      if (provider === 'Kiwoom' || state.liveTradeProvider !== 'Kiwoom') {
+      // 서버는 KIS 통합 피드 등록이 완료되면 키움 보조 체결 전송을 멈춘다.
+      // 처음 받은 키움에 고정되면 이후 KIS 체결을 영구히 버리므로 수신 공백 뒤 전환한다.
+      if (provider === 'Kiwoom' || state.liveTradeProvider !== 'Kiwoom' || Date.now() - state.lastLiveTradeAt > 10000) {
+        if (state.liveTradeProvider !== provider) {
+          resetFlow();
+          state.liveTrades = [];
+          state.lastLiveTradeDate = null;
+        }
         state.liveTradeProvider = provider;
         recordLiveTrade(quote.trade);
+        state.lastLiveTradeAt = Date.now();
         state.tradeFeedStatus = provider === 'Kiwoom' ? '실시간 체결 수신' : '실시간 수신 · 보조 체결 대기';
         scheduleTradeRender(container);
       }
@@ -1043,10 +1049,16 @@
     return (state.lastBookMeta || {}).market==='KRX+NXT 통합' || book.source==='한국투자증권 Open API';
   }
   function combinedFlow(now) {
+    var session = global.MarketHours && global.MarketHours.krCash(new Date(now));
+    if (session && session.phase === 'closed' && !session.nxtOpen)
+      return {text:session.label + ' · 체결 흐름은 거래 시간에 관측합니다'};
     var prefix=[String(state.code),kstDay(now)].join('/')+'/';
     var sameScope=flowKey===prefix+'KIS/H0UNCNT0' || flowKey===prefix+'Kiwoom/AL';
-    if(!sameScope || !state.lastBookMeta || !state.lastBookMeta.ws)
-      return {text:'체결 흐름 미확인 · 동일 시장 실시간 수신 대기'};
+    if(!sameScope) return {text:'체결 흐름 미확인 · ' + (state.tradeFeedStatus || '동일 시장 개별 체결 미수신')};
+    if(!state.lastBookMeta || !state.lastBookMeta.ws)
+      return {text:'체결 수신 중 · 실시간 통합 호가 미수신(REST 호가로 흐름 판단 불가)'};
+    if(now - state.lastBookMeta.at > WS_BOOK_FRESH_MS)
+      return {text:'체결 흐름 판단 보류 · 실시간 호가 수신 공백'};
     if(now-flowStart<60000) return {text:'체결 흐름 관측 중 · 연속 60초 수신 대기'};
     var samples=Array.from(flowBooks.values()).filter(b=>b.at<=now).sort((a,b)=>a.at-b.at);
     var latest=samples[samples.length-1], boundary=now-30000;

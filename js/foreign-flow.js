@@ -126,7 +126,7 @@
     var m = src && src.match(/^(.*\/)js\/foreign-flow\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261204-study-colors';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261206-ribbon-clarity';
   var CHART_OPTIONAL = ['drawing', 'sr', 'memo'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다)
   // 매물대 분석 공통 계산(js/volume-profile-analysis.js, 차트검색과 같은 파일). 못 받으면 분석 패널만 빠진다.
   var VP_ANALYSIS_URL = CHART_BASE + 'js/volume-profile-analysis.js?v=20261019-vp1';
@@ -4955,7 +4955,7 @@
         + '<label class="ff-ichimoku-toggle" title="112·224·448일선. 224일선은 굵은 검정"><input type="checkbox" id="ffMaLongToggle"' + (movingAverageLongEnabled ? ' checked' : '') + ' /> 장기 이평선(112·224·448)</label>'
         + '<label class="ff-ichimoku-toggle" data-study-detail="ichimoku"><input type="checkbox" id="ffIchimokuToggle"' + (ichimokuEnabled ? ' checked' : '') + ' /> 일목균형표(구름) 표시</label>'
         + '<label class="ff-ichimoku-toggle" data-study-detail="bollinger"><input type="checkbox" id="ffBollingerToggle"' + (bollingerEnabled ? ' checked' : '') + ' /> 볼린저 밴드</label>'
-        + '<label class="ff-ichimoku-toggle" data-study-detail="waveband" title="실제 고점·저점(자동 파동의 중파동, 3xATR 되돌림 확인)을 이은 리본입니다. 상승 파동은 빨강, 하락 파동은 파랑이고 시작점에 봉 수·등락률을 붙입니다. 하위 항목 [각도]는 각 파동의 각도(봉당 움직임 ÷ ATR, 1 ATR/봉=45°)와 직전 반대 파동 각도 대비 배수·강도(예: 직전 하락 -10° 뒤 상승 +50°는 5배·힘 매우 셈, 1배 안팎은 대칭), 완만한 하락 뒤 첫 10봉 안 22° 이상 꺾임(초반 N°, 변동폭 3% 이하는 저변동)을 보여 줍니다. [기간대칭]은 직전 반대 파동 봉 수 대비 배수(진행 중이면 몇 % 채웠는지)입니다. 마지막 파동은 진행 중(점선)이라 새 봉에 바뀔 수 있습니다. 참고용이며 매수·매도 신호가 아닙니다."><input type="checkbox" id="ffWaveBandToggle"' + (waveBandEnabled ? ' checked' : '') + ' /> 파동 리본</label>'
+        + '<label class="ff-ichimoku-toggle" data-study-detail="waveband" title="추세 흐름을 빨강(상승)·파랑(하락) 리본으로 표시합니다. 기울기 비교는 직전 움직임보다 강한지, 기간 비교는 더 오래 이어지는지 보여 줍니다. 점선은 진행 중이며 매매 신호가 아닙니다."><input type="checkbox" id="ffWaveBandToggle"' + (waveBandEnabled ? ' checked' : '') + ' /> 추세 리본</label>'
         + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffSupportResistanceToggle"' + (supportResistanceEnabled ? ' checked' : '') + ' /> 지지·저항 표시</label>'
         + '<label class="ff-ichimoku-toggle" title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" id="ffVolMultToggle"' + (volumeMultipleEnabled ? ' checked' : '') + ' /> 거래량 배수 표시</label>'
         + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffVolumeProfileToggle"' + (vpEnabled ? ' checked' : '') + ' /> 매물대 표시</label>'
@@ -5176,7 +5176,7 @@
   }
 
   function wireIchimokuToggle(box, chartData) {
-    // 보조지표 팝오버 상세: 일목·볼린저 색, 파동 리본 하위 표시(각도·기간대칭). 바꾸면 켜져 있는 것만 다시 그린다.
+    // 보조지표 팝오버 상세: 일목·볼린저 색, 추세 리본 하위 표시(각도·기간대칭). 바꾸면 켜져 있는 것만 다시 그린다.
     function daily() { return chartData && chartData.daily; }
     function detail(make) {
       return function (host) {
