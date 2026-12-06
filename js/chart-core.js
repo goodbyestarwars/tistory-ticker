@@ -12,7 +12,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2026-12-04-study-colors';
+  var VERSION = '2026-12-06-ribbon-clarity';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var CANDLE_UP = '#d24f45';       // 상승 빨강
   var CANDLE_DOWN = '#1261c4';     // 하락 파랑
@@ -810,7 +810,14 @@
     return (leg.kind === 'up' ? '상승 ' : '하락 ') + (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + leg.bars + '봉 '
       + (leg.pct > 0 ? '+' : '') + leg.pct.toFixed(0) + '%' + waveAsymText(leg) + (leg.confirmed ? '' : ' · 진행 중');
   }
-  // 파동 리본 하위 표시(2026-12-04 사용자 요청: '각도'와 '기간대칭'을 상위 '파동 리본' 아래 하위 항목으로).
+  function waveCompactText(leg, parts) {
+    var text = leg.kind === 'up' ? '상승' : '하락';
+    if (parts.angle && leg.ratio) text += leg.ratio >= 1.25 ? ' 강함' : leg.ratio > 0.8 ? ' 비슷' : ' 약함';
+    text += ' ' + (leg.pct > 0 ? '+' : '') + leg.pct.toFixed(0) + '%';
+    if (parts.time) text += ' · ' + leg.bars + '봉' + (leg.prevBars ? (leg.bars / leg.prevBars > 1.25 ? ' 길어짐' : leg.bars / leg.prevBars >= 0.8 ? ' 비슷' : ' 짧음') : '');
+    return text + (leg.confirmed ? '' : ' · 진행 중');
+  }
+  // 추세 리본 하위 표시(2026-12-04 사용자 요청: '각도'와 '기간대칭'을 상위 '추세 리본' 아래 하위 항목으로).
   // 리본 자체는 상위 체크로 켜고, 각도 라벨(시작점 각도·직전 대비 배수·초반 가속)과 기간대칭 태그는 따로 끈다.
   var WAVE_PARTS_STORE = 'nine-chart-waveband-parts';
   var waveParts = { angle: true, time: true };
@@ -824,9 +831,9 @@
     return function (host) {
       var p = waveBandParts();
       host.innerHTML = '<div class="nine-study-subs">'
-        + '<label><input type="checkbox" data-wave-part="angle"' + (p.angle ? ' checked' : '') + ' /> 각도 <small>시작점 각도·직전 반대 파동 대비 배수·초반 가속</small></label>'
-        + '<label><input type="checkbox" data-wave-part="time"' + (p.time ? ' checked' : '') + ' /> 기간대칭 <small>직전 반대 파동 봉 수 대비 배수·진행률</small></label>'
-        + '</div><p class="nine-studies-note">왼쪽 파동 리본을 켠 상태에서 하위 표시만 고릅니다.</p>';
+        + '<label><input type="checkbox" data-wave-part="angle"' + (p.angle ? ' checked' : '') + ' /> 기울기 비교 <small>직전 움직임보다 강함·비슷·약함</small></label>'
+        + '<label><input type="checkbox" data-wave-part="time"' + (p.time ? ' checked' : '') + ' /> 기간 비교 <small>직전 움직임보다 짧음·비슷·길어짐</small></label>'
+        + '</div><p class="nine-studies-note">빨강은 상승, 파랑은 하락입니다. 차트에는 최근 구간만 짧게 표시하고, 아래 범례에서 현재 구간 수치를 확인합니다. 점선은 진행 중입니다.</p>';
       host.onchange = function (event) {
         var key = event.target.getAttribute('data-wave-part');
         if (!key) return;
@@ -923,7 +930,7 @@
                     var W = scope.bitmapSize.width;
                     if (x < 0 || x > W) return;   // 화면 밖 파동은 라벨을 그리지 않는다(가장자리에 쌓이지 않게)
                     var lx = Math.min(Math.max(x, w / 2 + 4 * r), W - w / 2 - 4 * r);
-                    for (var n = 0; n < 6 && placed.some(function (q) { return Math.abs(q.x - lx) < (q.w + w) / 2 + 4 * r && Math.abs(q.y - cy) < hh + 4 * r; }); n++) cy += (upward ? 1 : -1) * (hh + 6 * r);
+                    if (w > W - 8 * r || cy < hh / 2 || cy > scope.bitmapSize.height - hh / 2 || placed.some(function (q) { return Math.abs(q.x - lx) < (q.w + w) / 2 + 8 * r && Math.abs(q.y - cy) < hh + 8 * r; })) return;
                     placed.push({ x: lx, y: cy, w: w });
                     ctx.strokeStyle = waveRgba(rgb, 1); ctx.fillStyle = waveRgba(rgb, 1); ctx.lineWidth = 2 * r;
                     ctx.beginPath(); ctx.moveTo(x, cy + (upward ? -hh / 2 : hh / 2)); ctx.lineTo(x, anchorY + (upward ? 6 * r : -6 * r)); ctx.stroke();
@@ -934,42 +941,14 @@
                     ctx.fillStyle = solid ? '#ffffff' : (dark ? '#ffffff' : waveRgba(rgb, 1)); ctx.fillText(txt, lx, cy + 0.5 * r);
                   }
                   var parts = waveBandParts();
-                  (band.legs || []).forEach(function (leg) {
+                  var labelLimit = Math.max(2, Math.min(6, Math.floor(scope.bitmapSize.width / (180 * r))));
+                  (band.legs || []).filter(function (leg) {
+                    var x = ts.timeToCoordinate(leg.startTime);
+                    return x != null && x >= 0 && x * r <= scope.bitmapSize.width;
+                  }).slice(-labelLimit).reverse().forEach(function (leg) {
                     var up = leg.kind === 'up', x = ts.timeToCoordinate(leg.startTime), y = s.priceToCoordinate(leg.startPrice);
                     if (x == null || y == null) return;
-                    label(x * r, y * v + (up ? 4 * r : -4 * r), up, parts.angle ? waveLegText(leg) : waveLegPlainText(leg), up ? UPC : DNC, false);
-                  });
-                  // 파동 아래 각도 태그: 확대해서 시작점 라벨이 화면 밖이어도 보이는 구간 가운데 리본 아래에 각 파동 각도를 단다.
-                  var W = scope.bitmapSize.width, H = scope.bitmapSize.height;
-                  (band.legs || []).forEach(function (leg) {
-                    var vis = [];
-                    band.pts.forEach(function (p) {
-                      if (p.i < leg.start || p.i > leg.end) return;
-                      var px = ts.timeToCoordinate(p.time), py = s.priceToCoordinate(p.lower);
-                      if (px == null || py == null) return;
-                      px *= r; if (px >= 0 && px <= W) vis.push({ x: px, y: py * v });
-                    });
-                    if (vis.length < 3) return;
-                    var m = vis[Math.floor(vis.length / 2)], up = leg.kind === 'up', rgb = up ? UPC : DNC;
-                    if (!parts.angle && !parts.time) return;
-                    var txt = [parts.angle ? (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '°' : '', parts.time ? waveTimeText(leg) : ''].filter(Boolean).join(' · ');
-                    ctx.font = '700 ' + (10 * r) + 'px sans-serif';
-                    var w = ctx.measureText(txt).width + 10 * r, hh = 16 * r;
-                    var cx = Math.min(Math.max(m.x, w / 2 + 2 * r), W - w / 2 - 2 * r), cy = Math.min(m.y + hh / 2 + 6 * r, H - hh / 2 - 2 * r);
-                    function hits() { return placed.some(function (q) { return Math.abs(q.x - cx) < (q.w + w) / 2 + 3 * r && Math.abs(q.y - cy) < hh + 3 * r; }); }
-                    for (var t = 0; t < 2 && hits(); t++) cy += hh + 4 * r;
-                    if (hits() || cy > H - hh / 2) { ctx.font = '700 ' + (11 * r) + 'px sans-serif'; return; }   // 겹치면 생략(시작점 라벨에 같은 각도가 있다)
-                    placed.push({ x: cx, y: cy, w: w });
-                    pill(ctx, cx - w / 2, cy - hh / 2, w, hh, hh / 2);
-                    ctx.fillStyle = dark ? 'rgba(10,12,16,0.85)' : 'rgba(255,255,255,0.9)'; ctx.fill();
-                    ctx.strokeStyle = waveRgba(rgb, leg.confirmed ? 1 : 0.6); ctx.lineWidth = 1.2 * r; ctx.stroke();
-                    ctx.fillStyle = waveRgba(rgb, 1); ctx.fillText(txt, cx, cy + 0.5 * r);
-                    ctx.font = '700 ' + (11 * r) + 'px sans-serif';
-                  });
-                  if (parts.angle) band.strong.forEach(function (g) {
-                    var x = ts.timeToCoordinate(g.time), y = s.priceToCoordinate(g.low);
-                    if (x == null || y == null) return;
-                    label(x * r, y * v + 4 * r, true, '초반 ' + Math.round(g.ang) + '°' + (g.lowVol ? ' · 저변동' : ''), UPC, true);
+                    label(x * r, y * v + (up ? 4 * r : -4 * r), up, waveCompactText(leg, parts), up ? UPC : DNC, false);
                   });
                   ctx.restore();
                 });
@@ -996,10 +975,10 @@
   }
   function waveBandLegend(band) {
     var l = band && band.last;
-    if (!l) return '파동 리본: 봉 부족';
+    if (!l) return '추세 리본: 봉 부족';
     var lastStrong = band.strong[band.strong.length - 1];
     var parts = waveBandParts();
-    if (l.leg && !parts.angle) return '파동 리본 · ' + waveLegPlainText(l.leg) + (parts.time ? ' · ' + waveTimeText(l.leg) : '');
+    if (l.leg && !parts.angle) return '추세 리본 · ' + waveLegPlainText(l.leg) + (parts.time ? ' · ' + waveTimeText(l.leg) : '');
     var head = l.leg ? waveLegText(l.leg) + (parts.time ? ' · ' + waveTimeText(l.leg) : '')
       : (l.dir > 0 ? '상승 파동' : '하락 파동') + ' ' + l.bars + '봉째 · 각도 ' + (l.ang > 0 ? '+' : '') + Math.round(l.ang) + '°';
     return head + (lastStrong ? ' · 최근 초반 가속 ' + lastStrong.time + (lastStrong.lowVol ? '(저변동)' : '') : '');
