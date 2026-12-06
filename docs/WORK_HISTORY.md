@@ -3,7 +3,7 @@
 - 매수 박스: 빈 결과에도 같은 공통 캔버스의 update를 유지하고 박스 없음 이유·분봉 미지원·현재 화면 밖 가격을 차트에 표시. 현재가가 바닥과 같거나 아래라는 이유만으로 박스를 버리던 분기를 제거해 하단 이탈 상태도 표시 가능. 조정 깊이/체류 가격대/상단 초과 조건 유지.
 - 호가: 서버의 KIS 통합 등록 후 키움 보조 체결 송신 종료에 대응해, 키움 체결 10초 공백 뒤 KIS로 전환(중복 집계 방지·전환 시 통계/목록 초기화). 통합 호가 미수신/수신 공백/개별 체결 상태를 분리하고 공통 MarketHours로 휴장·장 마감 표시. 서버/주문 변경 없음.
 - 검증: 신규 test_chart_clarity(피드 전환·중복 제외·빈 박스→동일 캔버스 갱신), 기존 wave_band/study_options_sr_fallback/chart_core/order_book_one_line/trade_direction/research/UTF8 및 5개 JS 구문 통과. 실제 Edge 1280/390px×라이트/다크4조합 합성 봉 렌더·하위 항목·라벨 축약·빈 이유→박스 갱신 통과·화면 검수. test_sr_band는 Canvas mock의 quadraticCurveTo 누락으로 기준선에서도 동일 실패(이번 신규 캔버스 회귀는 통과).
-- 배포: 작업 브랜치 검증 완료, master→Pages 반영 확인 예정. 일요일로 실제 장중 연속 체결 판정 복구는 미검증. Oracle 서비스 active 확인, 재시작 없음. 오래된 1건은 [보관](history/WORK_HISTORY_2026-12-06_chart_clarity_archive.md).
+- 배포 완료(21:19 KST): PR #1465·자동검증3개/보안검사 통과, master `90df148` 병합·Pages `47648535350` 성공. 운영 스킨이 읽는 기존 URL의 chart-core/chart-sr/stock-search/foreign-flow/order-book 5개 자산 HTTP200·LF 정규화 SHA256 원문 일치 확인. 일요일로 실제 장중 연속 체결 판정 복구는 미검증. Oracle 서비스 active 확인, 재시작 없음. 오래된 1건은 [보관](history/WORK_HISTORY_2026-12-06_chart_clarity_archive.md).
 
 ## 2026-12-06 전역 검색 입력란 포커스 테두리 제거
 - 사용자 첨부 검색창의 검정 사각 테두리는 그림자 제거 후 전역으로 추가한 focus-visible outline. 기존 전역 선택자에서 .nav-search-input만 제외해 검색 입력란 테두리 제거, 다른 버튼/링크의 키보드 포커스 표시는 유지. 검색/닫기/입력/최근조회 로직과 skin.html 불변.
