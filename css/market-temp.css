@@ -1978,17 +1978,17 @@ html.dark #market-temp .mt-track-row, html.dark #market-temp .mt-track-day { bor
 #market-temp .mt-tm-head strong { font: 700 20px/1.2 var(--font-title, inherit); letter-spacing: -.02em; }
 #market-temp .mt-tm-head small { color: #94a3b8; font-size: 11.5px; }
 #market-temp .mt-tm-verdict { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 14px 18px; border-radius: 16px; background: rgba(100, 116, 139, .07); }
-#market-temp .mt-tm-verdict b { font: 700 26px/1.1 var(--font-title, inherit); letter-spacing: -.02em; }
-#market-temp .mt-tm-verdict span { color: #475569; font-size: 14px; }
+#market-temp .mt-tm-verdict > b { font: 700 26px/1.1 var(--font-title, inherit); letter-spacing: -.02em; }
+#market-temp .mt-tm-verdict > span { color: #475569; font-size: 14px; }
 #market-temp .mt-tm-up { background: rgba(210, 79, 69, .08); }
-#market-temp .mt-tm-up b { color: var(--num-up); }
+#market-temp .mt-tm-up > b { color: var(--num-up); }
 #market-temp .mt-tm-down { background: rgba(18, 97, 196, .08); }
-#market-temp .mt-tm-down b { color: var(--num-down); }
+#market-temp .mt-tm-down > b { color: var(--num-down); }
 #market-temp .mt-tm-why {  margin: 14px 0 4px;  }
 #market-temp .mt-tm-why li {   align-items: baseline; gap: 12px; padding: 8px 2px; border-top: 1px solid rgba(17, 17, 17, .07); font-size: 13.5px; }
 #market-temp .mt-tm-why li small { display: block; color: #94a3b8; font-size: 11px; margin-top: 2px; }
 #market-temp .mt-tm-why li b { font-variant-numeric: tabular-nums; font-size: 15px; white-space: nowrap; }
-#market-temp .mt-tm-proof { margin: 10px 0 6px; padding: 12px 14px; border-radius: 12px; background: rgba(100, 116, 139, .06); color: #334155; font-size: 12.5px; line-height: 1.6; }
+#market-temp .mt-tm-proof { margin: 8px 0 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--mt2-line, #e7edf5); border-radius: 0; background: transparent; color: #334155; font-size: 12.5px; line-height: 1.6; }
 #market-temp .mt-tm-night { margin: 6px 0; color: #475569; font-size: 12.5px; }
 #market-temp .mt-tm-night small, #market-temp .mt-tm-note { color: #94a3b8; font-size: 11px; line-height: 1.55; }
 #market-temp .mt-tm-note { margin-top: 8px; }
@@ -2068,8 +2068,8 @@ html.dark #market-temp { --mt2-text: var(--dk-text); --mt2-sub: var(--dk-sub); -
 #market-temp .mt-tm-head strong { font-size: 15px; color: var(--mt2-sub); font-weight: 600; letter-spacing: 0; }
 #market-temp .mt-tm-head small { font-size: 12.5px; color: var(--mt2-sub); }
 #market-temp .mt-tm-verdict, #market-temp .mt-tm-verdict.mt-tm-up, #market-temp .mt-tm-verdict.mt-tm-down { padding: 0; border-radius: 0; background: transparent; gap: 4px 16px; align-items: baseline; }
-#market-temp .mt-tm-verdict b { font-size: 26px; font-weight: 700; }
-#market-temp .mt-tm-verdict span { font-size: 14.5px; color: var(--mt2-sub); }
+#market-temp .mt-tm-verdict > b { font-size: 26px; font-weight: 700; }
+#market-temp .mt-tm-verdict > span { font-size: 14.5px; color: var(--mt2-sub); }
 #market-temp .mt-tm-why { display: grid; grid-template-columns: repeat(var(--mt-tm-cols, 4), minmax(0, 1fr)); gap: 0; margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--mt2-line); }
 #market-temp .mt-tm-why li { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-height: 0; padding: 12px 16px; border: 0; border-left: 1px solid var(--mt2-line); }
 #market-temp .mt-tm-why li:first-child { border-left: 0; padding-left: 0; }
@@ -2196,7 +2196,7 @@ html.dark #market-temp { --mt2-text: var(--dk-text); --mt2-sub: var(--dk-sub); -
   #market-temp .mt-wrap { gap: var(--ui-section-gap); }
   #market-temp .mt-card, #market-temp .mt-section.mt-card { padding: var(--ui-card-padding); }
   #market-temp .mt-tomorrow-card { padding: 16px; }
-  #market-temp .mt-tm-verdict b { font-size: 22px; }
+  #market-temp .mt-tm-verdict > b { font-size: 22px; }
   #market-temp .mt-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #market-temp .mt-kpi { padding: 14px 16px; }
   #market-temp .mt-kpi:nth-child(odd) { border-left: 0; }
@@ -3381,8 +3381,8 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
   html body #market-temp .mt-tomorrow-card .mt-tm-verdict.mt-tm-down > b, html body #market-temp .mt-tomorrow-card .mt-tm-item b.mt-val-neg { color: color-mix(in srgb, var(--num-down, #2566d4) 78%, var(--mt2-text, #1f2937)) !important; }
   html body #market-temp .mt-tomorrow-card .mt-tm-meta { margin: 0 0 8px !important; font-size: 10.5px; line-height: 1.5; color: var(--mt2-sub, #64748b); }
 
-  /* 신뢰도 박스: 한 덩어리로 얇게(왼쪽 세로선 없음) */
-  html body #market-temp .mt-tomorrow-card .mt-tm-proof { margin: 0 !important; padding: 10px 12px !important; border: 1px solid var(--mt2-line, #e7edf5); border-radius: 10px; background: var(--mt-soft, #f5f8fd); font-size: 12.5px !important; line-height: 1.6 !important; }
+  /* 판단과 신뢰 근거는 한 패널: 내부 근거는 전체 열을 쓰고 얇은 가로선만 둔다. */
+  html body #market-temp .mt-tomorrow-card .mt-tm-proof { grid-column: 1 / -1; margin: 8px 0 0 !important; padding: 10px 0 0 !important; border: 0; border-top: 1px solid var(--mt2-line, #e7edf5); border-radius: 0; background: transparent; font-size: 12.5px !important; line-height: 1.6 !important; }
   html body #market-temp .mt-tomorrow-card .mt-tm-proof > b:first-child { display: block; margin: 0 0 2px !important; font-size: 12px; font-weight: 700; }
   html body #market-temp .mt-tomorrow-card .mt-tm-proof-line b { font-weight: 700; }
 }
@@ -3434,7 +3434,6 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
     html body #market-temp .mt-front-page > .mt-card { padding: var(--ui-card-padding) !important; border-radius: var(--ui-radius-card) !important; }
     html body #market-temp .mt-tomorrow-card .mt-tm-verdict.mt-tm-verdict { padding: 8px 12px !important; border-radius: 8px !important; }
     html body #market-temp .mt-tomorrow-card .mt-tm-why.mt-tm-why li.mt-tm-item { border-radius: 6px; }
-    html body #market-temp .mt-tomorrow-card .mt-tm-proof { border-radius: 6px; }
   }
 }
 
