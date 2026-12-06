@@ -361,7 +361,7 @@
       var shared = results[0], model = results[1];
       if (token !== cloudRenderToken || !container.isConnected) return;
       var daily = cloudPeriod === 'day';
-      var core = daily ? model.keywords : shared.coreKeywords(model.keywords,global.NineNewsStocks,10);
+      var core = daily ? model.keywords.slice(0,40) : shared.coreKeywords(model.keywords,global.NineNewsStocks,10);
       area.hidden = !daily;
       container.querySelector('.mn-cloud-groups').hidden = !daily;
       container.querySelector('.mn-keywords-all').hidden = !daily;
