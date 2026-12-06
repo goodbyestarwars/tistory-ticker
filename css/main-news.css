@@ -205,3 +205,9 @@ html.dark #main-news .mn-cloud-dates input { color-scheme:dark; }
 #main-news :is(.news-keyword-cloud,.mn-cloud-groups,.mn-keywords-all)[hidden]{display:none;}
 #main-news .mn-period-row{padding:16px 0;border-bottom:1px solid var(--ui-rule);line-height:1.9;font-size:14px;overflow-wrap:anywhere;}
 #main-news .mn-period-row strong{display:inline-block;margin-right:8px;}
+
+#main-news .mn-keyword-flow .mn-period-table{min-width:0;table-layout:fixed;width:100%;}
+#main-news .mn-keyword-flow .mn-period-table :is(th,td){white-space:normal;text-align:left;vertical-align:top;padding:12px 6px;line-height:1.8;overflow-wrap:anywhere;}
+#main-news .mn-period-table th:first-child{width:82px;}
+#main-news .mn-period-table th:nth-child(2):not(:last-child){width:48px;}
+#main-news .mn-period-table tbody th{font-weight:500;}

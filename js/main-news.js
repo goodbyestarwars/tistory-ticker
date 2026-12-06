@@ -422,28 +422,35 @@
         })).then(function (rows) {
           if (token !== cloudRenderToken || !flow.isConnected) return;
           flow.replaceChildren();
+          var table = document.createElement('table'); table.className = 'mn-period-table';
+          table.innerHTML = '<thead><tr><th scope="col">월</th>' + (period === 'week' ? '<th scope="col">주차</th>' : '') + '<th scope="col">핵심 키워드</th></tr></thead>';
+          var body = document.createElement('tbody'); table.appendChild(body);
+          var previousMonth = '', monthCell = null;
           rows.forEach(function (entry) {
-            var row = document.createElement('div'); row.className = 'mn-period-row';
+            var row = document.createElement('tr'); row.className = 'mn-period-row';
             var start = new Date(entry.period.start + 'T00:00:00Z');
-            var label = document.createElement('strong');
-            // A week belongs to the month containing its Thursday (ISO convention).
             if (period === 'week') start.setUTCDate(start.getUTCDate()+3);
-            var month = start.getUTCMonth()+1;
-            label.textContent = start.getUTCFullYear() + '년 ' + month + '월'
-              + (period === 'week' ? ' ' + Math.ceil(start.getUTCDate()/7) + '주차' : '') + ' : ';
-            label.title = entry.period.start + ' ~ ' + entry.period.end;
-            row.appendChild(label);
-            var keys = entry.data ? shared.coreKeywords(entry.data.keywords,global.NineNewsStocks,5) : [];
-            if (!keys.length) {
-              var empty = document.createElement('span');
-              empty.textContent = entry.data ? '집계된 핵심 키워드 없음' : '조회 실패'; row.appendChild(empty);
+            var month = start.getUTCFullYear() + '년 ' + (start.getUTCMonth()+1) + '월';
+            if (month !== previousMonth) {
+              monthCell = document.createElement('th'); monthCell.scope = 'rowgroup';
+              monthCell.textContent = month; monthCell.rowSpan = 1; row.appendChild(monthCell);
+              previousMonth = month;
+            } else monthCell.rowSpan++;
+            if (period === 'week') {
+              var week = document.createElement('th'); week.scope = 'row';
+              week.textContent = Math.ceil(start.getUTCDate()/7) + '주차';
+              week.title = entry.period.start + ' ~ ' + entry.period.end; row.appendChild(week);
             }
+            var content = document.createElement('td'); row.appendChild(content);
+            var keys = entry.data ? shared.coreKeywords(entry.data.keywords,global.NineNewsStocks,5) : [];
+            if (!keys.length) content.textContent = entry.data ? '집계된 핵심 키워드 없음' : '조회 실패';
             keys.forEach(function (word,i) {
-              if (i) row.appendChild(document.createTextNode(', '));
-              row.appendChild(button(word));
+              if (i) content.appendChild(document.createTextNode(', '));
+              content.appendChild(button(word));
             });
-            flow.appendChild(row);
+            body.appendChild(row);
           });
+          flow.appendChild(table);
         });
       }
       function kindLabel(word) {
