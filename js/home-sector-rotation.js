@@ -10,7 +10,7 @@
   // SPY 대비로 분류한 /us-sector-rotation을 읽는다. 응답 모양은 국내판과 같다.
   var US_API = 'https://goodbyestar.cloud/us-sector-rotation';
   var US_HELP = 'S&P500 섹터 ETF 11개(XLK·XLF 등)를 SPY 대비 상대강도, 최근 5일 순위 변화, 거래대금 강도, ETF가 자기 20일 평균 위에 있는지로 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 미국 일봉 종가 기준입니다.';
-  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261206-matrix-layout';
+  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261206-matrix-top';
   var COLUMNS = [
     { key: 'emerging', label: '유입', desc: '새롭게 강해지는 업종', cls: 'is-emerging' },
     { key: 'leading', label: '주도', desc: '시장을 이끄는 업종', cls: 'is-leading' },
@@ -20,7 +20,7 @@
   var PER_COLUMN = 3;
   var HELP = '사이트 공통 세부 섹터의 구성종목 기준입니다. 공개 표준 업종을 쉬운 이름으로 바꾸고 확인된 주력 사업을 반영한 표시 분류입니다. 공식 업종·당시 구성종목 복원과 다릅니다. 시장 대비 상대강도, 최근 5일 순위 변화, 업종 내부 확산도와 거래대금을 종합해 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 일봉 종가 확정 기준이며 장중에는 바뀌지 않습니다.';
   var PHASE_LABEL = { EMERGING: '유입', LEADING: '주도', WEAKENING: '둔화', LAGGING: '이탈', NEUTRAL: '중립' };
-  var data = null, period = 5, timer = null, resizeObserver = null, mutationObserver = null;
+  var data = null, period = 5, timer = null, resizeObserver = null, mutationObserver = null, alignmentObserver = null;
   var host = null;
   var cache = {};
   var camera = { k: 1, x: .5, y: .5 }, cameraMarket = null, suppressPointUntil = 0;
@@ -126,12 +126,21 @@
   }
 
   function renderChart() {
+    if (alignmentObserver) { alignmentObserver.disconnect(); alignmentObserver = null; }
     var visual = host && host.querySelector('.hsr-visual');
     if (!visual) return;
     var chart = chartHtml(visual.clientWidth);
     visual.innerHTML = chart ? '<div class="hsr-chart-frame"><div class="hsr-map-controls" aria-label="지도 확대 축소"><span>휠로 확대·축소 · 확대한 뒤 드래그로 이동</span><div class="hsr-map-actions"><button type="button" data-hsr-zoom="out" aria-label="지도 축소">−</button><output data-hsr-zoom-level aria-live="polite"></output><button type="button" data-hsr-zoom="in" aria-label="지도 확대">＋</button><button type="button" data-hsr-zoom="reset">초기화</button></div></div>' + chart + '</div>' : '<p class="hsr-map-empty">지도를 표시할 상대수익 자료가 부족합니다.</p>';
     var svg = visual.querySelector('.hsr-map svg');
     if (!svg) return;
+    function alignPlotTop() {
+      var layout = host && host.querySelector('.hsr-layout');
+      if (!layout || !svg.isConnected) return;
+      var offset = svg.getBoundingClientRect().top - layout.getBoundingClientRect().top;
+      layout.style.setProperty('--hsr-plot-offset', Math.max(0, offset) + 'px');
+    }
+    alignPlotTop();
+    if (typeof ResizeObserver === 'function') { alignmentObserver = new ResizeObserver(alignPlotTop); alignmentObserver.observe(visual.querySelector('.hsr-chart-frame')); }
     // The existing force-map viewport is Canvas-specific; this component keeps
     // its SVG viewBox camera local and leaves source RS coordinates untouched.
     var W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height, drag = null;
@@ -327,7 +336,7 @@
     if (!host.hasAttribute('data-hsr-date')) timer = setInterval(function () { if (!document.hidden) { cache = {}; load(); } }, 600000);
   }
 
-  function destroy() { if(timer) clearInterval(timer); if(resizeObserver) resizeObserver.disconnect(); if(mutationObserver) mutationObserver.disconnect(); host=null; cache={}; }
+  function destroy() { if(timer) clearInterval(timer); if(resizeObserver) resizeObserver.disconnect(); if(mutationObserver) mutationObserver.disconnect(); if(alignmentObserver) alignmentObserver.disconnect(); host=null; cache={}; }
   return {mount:mount,destroy:destroy};
   }
   var live = createInstance();

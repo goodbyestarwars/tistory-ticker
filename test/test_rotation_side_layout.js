@@ -28,6 +28,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   assert(tiles[0].x<tiles[1].x&&tiles[0].y===tiles[1].y&&tiles[2].y>tiles[0].y,'2x2 phases');
 
   const plotBox=await p.locator('.hsr-map svg').boundingBox(),actionsBox=await p.locator('.hsr-map-actions').boundingBox(),noteBox=await p.locator('.hsr-map-note').boundingBox();
+  if(width>760)assert(Math.abs(grid.y-plotBox.y)<1,'right cards align with matrix top, below controls');
   assert(Math.abs(actionsBox.x+actionsBox.width-plotBox.x-plotBox.width)<1,'controls align with plot right edge');
   assert(noteBox.y>=plotBox.y+plotBox.height+17,'caption has breathing room below plot');
   assert(plotBox.height>=(width>760?379:299),'matrix enlarged');
