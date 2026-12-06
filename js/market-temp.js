@@ -1384,6 +1384,10 @@
   // 2026-10-04 /page/market-temp 재디자인: 1~5 / 6~10 두 열을 걷고 1~10위를 위에서 아래로 읽는 한 줄 표로 바꿨다.
   // 거래대금 집중도 = 1위 거래대금 대비 비율(1위 100%). 막대는 중립색, 빨강·파랑은 등락률 숫자에만 쓴다.
   // 대표 종목은 표 오른쪽 열에 이름+등락률만 두고(행 전체가 버튼이라 링크는 펼친 구성종목 목록에 있다).
+  function wicsChip_(row) {
+    var tag = wicsTagOf_(row && row.stocks);
+    return tag ? '<small class="mt-sf-wics" title="구성종목 거래대금 기준 WICS 업종">' + escapeHtml(tag.industry) + '</small>' : '';
+  }
   function sectorFlowRowHtml_(row, index, rows, maxAmount, picks) {
     var rate = Number(row.avg_change_rate);
     var tone = rate > 0 ? 'is-up' : rate < 0 ? 'is-down' : 'is-flat';
@@ -1406,7 +1410,7 @@
     return '<div class="mt-sf-item">'
       + '<button type="button" class="mt-sf-row ' + tone + '" data-sf-index="' + index + '" aria-expanded="false">'
       + '<i class="mt-sf-rank">' + rank + '</i>'
-      + '<b>' + escapeHtml(row.industry || '-') + rankChangeHtml_(row) + '</b>'
+      + '<b>' + escapeHtml(row.industry || '-') + rankChangeHtml_(row) + wicsChip_(row) + '</b>'
       + '<span class="mt-sf-meta">'
       + '<span class="mt-sf-mult">' + escapeHtml(sectorFlowAmountText_(row) || '-') + '</span>'
       + '<span class="mt-sf-rate">' + (isFinite(rate) ? (rate > 0 ? '+' : '') + rate.toFixed(2) + '%' : '-') + '</span>'
@@ -1423,10 +1427,70 @@
   }
 
   // 오늘의 HOT 테마: 서버가 내려준 섹터 자금 흐름 1위 테마를 그대로 읽어 문구를 만든다(뉴스·추측 문구 없음, 값이 바뀌면 문구도 바뀜).
-  function renderHotTheme_(row) {
+  // 2026-12-05 사용자 결정("마켓대동여지도랑 같게"): 블로그 업종 표기는 마켓 대동여지도의 공식 WICS 분류(data/wics-map.js,
+  // 산업=대분류 › 업종=중분류 › 종목)로 통일한다. 키움 테마는 이름 그대로 두되 '테마'로만 부르고, 구성종목의 WICS 업종을 함께 적는다.
+  // 구성종목 거래대금 가중 다수결. WICS 미편입 종목은 빼고 계산하며, 확인된 종목이 없으면 null(추정해서 채우지 않는다).
+  function wicsTagOf_(stocks, wics) {
+    wics = wics || global.WICS_MAP;
+    if (!wics) return null;
+    var w = {}, total = 0, known = 0;
+    (stocks || []).forEach(function (st) {
+      var info = st && wics[String(st.code || '')];
+      var amt = Math.max(Number(st && st.trade_amount) || 0, 1);
+      total += amt;
+      if (!info || !info.industry) return;
+      known += amt;
+      var key = info.sector + '\u0000' + info.industry;
+      w[key] = (w[key] || 0) + amt;
+    });
+    var best = Object.keys(w).sort(function (a, b) { return w[b] - w[a]; })[0];
+    if (!best) return null;
+    var parts = best.split('\u0000');
+    return { sector: parts[0], industry: parts[1], share: w[best] / total, amount: w[best] };
+  }
+  function wicsLabel_(tag) {
+    if (!tag) return '';
+    return tag.sector === tag.industry ? tag.industry : tag.sector + ' › ' + tag.industry;
+  }
+  // HOT 업종: 상위 테마 구성종목을 종목코드로 한 번만 세어 WICS 업종별 거래대금을 합한다(테마끼리 중복 합산 없음).
+  function hotWicsIndustry_(rows, wics) {
+    wics = wics || global.WICS_MAP;
+    if (!wics) return null;
+    var seen = {}, by = {};
+    (rows || []).forEach(function (row) {
+      (row.stocks || []).forEach(function (st) {
+        var code = String(st.code || ''), info = wics[code];
+        if (!code || seen[code] || !info || !info.industry) return;
+        seen[code] = 1;
+        var key = info.sector + '\u0000' + info.industry, b = by[key] || (by[key] = { sector: info.sector, industry: info.industry, amount: 0, stocks: [], themes: [] });
+        b.amount += Number(st.trade_amount) || 0;
+        b.stocks.push(st);
+      });
+      var tag = wicsTagOf_(row.stocks, wics);
+      if (tag && by[tag.sector + '\u0000' + tag.industry]) by[tag.sector + '\u0000' + tag.industry].themes.push(row.industry);
+    });
+    var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.amount - a.amount; });
+    return list[0] || null;
+  }
+
+  function renderHotTheme_(row, rows) {
     var strip = document.querySelector('[data-hot-theme]');
     if (!strip) return;
     if (!row || !row.industry) { strip.hidden = true; return; }
+    var hot = hotWicsIndustry_(rows || [row]);
+    if (hot) {
+      var hs = hot.stocks.slice().sort(function (a, b) { return (Number(b.change_rate) || -999) - (Number(a.change_rate) || -999); }), hl = hs[0], hlr = hl ? Number(hl.change_rate) : NaN;
+      var hpAmt = sectorFlowAmountText_({ trade_amount: hot.amount }), hp = hpAmt ? ['거래대금 ' + hpAmt] : [];
+      if (hot.themes.length) hp.push('관련 테마 ' + hot.themes.slice(0, 2).join('·'));
+      if (hl && isFinite(hlr)) hp.push(hl.name + ' ' + (hlr > 0 ? '+' : '') + hlr.toFixed(1) + '% 선두');
+      strip.innerHTML = '<span class="mt-hot-icon" aria-hidden="true">🔥</span>'
+        + '<span class="mt-hot-label">오늘의 <b class="mt-hot-hot">HOT</b> 업종 <b class="mt-hot-name">' + escapeHtml(hot.industry) + '</b>'
+        + (hot.sector !== hot.industry ? '<small class="mt-hot-wics">WICS ' + escapeHtml(hot.sector) + '</small>' : '<small class="mt-hot-wics">WICS</small>') + '</span>'
+        + '<i class="mt-hot-sep" aria-hidden="true"></i><span class="mt-hot-headline">' + escapeHtml('상승 테마 구성종목의 거래대금이 가장 몰린 업종 · ' + hp.join(' · ')) + '</span>'
+        + '<span class="mt-hot-go" aria-hidden="true">›</span>';
+      wireHotStrip_(strip);
+      return;
+    }
     var rate = Number(row.avg_change_rate);
     var stocks = (row.stocks || []).slice().sort(function (a, b) { return (Number(b.change_rate) || -999) - (Number(a.change_rate) || -999); });
     var lead = stocks[0];
@@ -1441,6 +1505,9 @@
       + '<span class="mt-hot-label">오늘의 <b class="mt-hot-hot">HOT</b> 테마 <b class="mt-hot-name">' + escapeHtml(industryDisplayName_(row.industry)) + '</b></span>'
       + '<i class="mt-hot-sep" aria-hidden="true"></i><span class="mt-hot-headline">' + escapeHtml(headline) + '</span>'
       + '<span class="mt-hot-go" aria-hidden="true">›</span>';
+    wireHotStrip_(strip);
+  }
+  function wireHotStrip_(strip) {
     strip.setAttribute('role', 'button');
     strip.tabIndex = 0;
     strip.onclick = strip.onkeydown = function (event) {
@@ -1455,7 +1522,7 @@
     if (!mount) return;
     var shown = (rows || []).slice(0, SECTOR_FLOW_TOP);
     if (!shown.length) { mount.innerHTML = ''; return; }
-    renderHotTheme_(shown[0]);
+    renderHotTheme_(shown[0], shown);
     var maxAmount = shown.reduce(function (max, row) {
       var amount = Number(row && row.trade_amount);
       return isFinite(amount) && amount > max ? amount : max;
@@ -1463,7 +1530,7 @@
     var picksByRow = selectMoneyPicks_(shown);
     var tracking = mount.querySelector('[data-pick-track]');
     var trackingHtml = tracking && tracking.outerHTML;
-    var basis = '오늘 많이 오른 테마 20개 중 구성종목 거래대금(현재가×거래량 추정)이 큰 순서입니다. 막대는 1위 거래대금 대비 비율이며, 행을 누르면 구성종목과 함께 볼 섹터가 열립니다.';
+    var basis = '섹터명은 키움 테마 이름이고, 옆 작은 글씨는 구성종목 거래대금 기준 WICS 업종(마켓 대동여지도와 같은 분류)입니다. 오늘 많이 오른 테마 20개 중 구성종목 거래대금(현재가×거래량 추정)이 큰 순서입니다. 막대는 1위 거래대금 대비 비율이며, 행을 누르면 구성종목과 함께 볼 섹터가 열립니다.';
     var sfDate = mount.getAttribute('data-sf-date'), rankBasis = rows && rows[0] && rows[0].rank_basis ? stampHm_(rows[0].rank_basis) : '';
     mount.innerHTML = '<div class="mt-section mt-card mt-sf-card">'
       + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">오늘 거래대금 상위 섹터</div>'
@@ -1508,9 +1575,12 @@
         if (mount.__mtSectorKey === key) return;
         // 상세를 읽는 동안 목록을 교체해 포커스·선택한 섹터를 바꾸지 않는다.
         if (mount.__mtTrackingPending || mount.contains(document.activeElement) || mount.querySelector('.mt-sf-row.is-open, details[open]')) return;
-        renderSectorFlow_(mount, rows);
-        mount.__mtSectorKey = key;
-        mount.__mtSectorHasRows = rows.length > 0;
+        // WICS 업종 표기는 보조 정보라 분류 파일을 못 받아도 테마 목록은 그대로 그린다.
+        return ensureWicsMap_().catch(function () { return null; }).then(function () {
+          renderSectorFlow_(mount, rows);
+          mount.__mtSectorKey = key;
+          mount.__mtSectorHasRows = rows.length > 0;
+        });
       });
   }
 
@@ -4202,7 +4272,7 @@
     function mount() { if (global.HomeSectorRotation) global.HomeSectorRotation.mount(host); }
     if (global.HomeSectorRotation) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261205-map';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261206-wics';
     script.onload = mount;
     document.head.appendChild(script);
   }

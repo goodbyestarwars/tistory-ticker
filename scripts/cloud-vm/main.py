@@ -3487,7 +3487,8 @@ def sector_rotation_endpoint(request: Request):
         return envelope(cached)
     conn = db_schema.get_conn()
     try:
-        payload = sector_rotation.build_payload(conn, _load_sector_cards_cached()['sectors'])
+        sector_map, groups, taxonomy = _rotation_sector_map()
+        payload = sector_rotation.build_payload(conn, sector_map, taxonomy=taxonomy, groups=groups)
     finally:
         conn.close()
     _sector_rotation_cache.update(at=now, payload=payload)
@@ -3501,7 +3502,7 @@ def sector_rotation_detail_endpoint(sector: str, request: Request):
     import sector_rotation
     conn = db_schema.get_conn()
     try:
-        detail = sector_rotation.sector_detail(conn, _load_sector_cards_cached()['sectors'], sector)
+        detail = sector_rotation.sector_detail(conn, _rotation_sector_map()[0], sector)
     finally:
         conn.close()
     if not detail:
@@ -3510,6 +3511,21 @@ def sector_rotation_detail_endpoint(sector: str, request: Request):
 
 
 _sector_rotation_cache = {}
+
+
+def _rotation_sector_map():
+    """업종 로테이션 분류: 마켓 대동여지도와 같은 공식 WICS 중분류(2026-12-05 사용자 결정).
+
+    WICS 정적 자료(data/wics-map.js, market_board가 6시간 캐시)를 못 받으면 기존 sector_cards 분류로 계산하고
+    응답 taxonomy='custom'으로 구분한다(같은 응답 안에서 두 분류를 섞지 않는다).
+    """
+    import sector_rotation
+    wics = market_board.load_wics_map()
+    if wics:
+        members, groups = sector_rotation.wics_sector_map(wics)
+        if members:
+            return members, groups, 'WICS'
+    return _load_sector_cards_cached()['sectors'], {}, 'custom'
 
 
 @app.get('/pattern-tracks')

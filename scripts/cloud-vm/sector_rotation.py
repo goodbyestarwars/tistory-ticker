@@ -219,6 +219,27 @@ def tradable(close, volume):
 
 # ---------------------------------------------------------------- 스냅샷 계산
 
+WICS_MIN_MEMBERS = 5
+
+
+def wics_sector_map(wics, min_members=WICS_MIN_MEMBERS):
+    """2026-12-05 사용자 결정("마켓대동여지도랑 같게"): 업종 단위를 마켓 대동여지도의 공식 WICS 중분류로 통일한다.
+
+    wics: {코드: {'name', 'sector'(대분류), 'industry'(중분류)}} - data/wics-map.js(market_board.load_wics_map) 그대로.
+    반환: ({중분류: [{'code', 'name'}]}, {중분류: 대분류}). 구성종목이 min_members 미만인 중분류는 중앙값이 한두 종목에
+    좌우되므로 제외한다(빈 값을 다른 업종으로 옮기거나 합치지 않는다).
+    """
+    members, groups = {}, {}
+    for code, info in (wics or {}).items():
+        industry = (info or {}).get('industry')
+        if not code or not industry:
+            continue
+        members.setdefault(industry, []).append({'code': code, 'name': info.get('name') or code})
+        groups[industry] = info.get('sector') or industry
+    members = {k: v for k, v in members.items() if len(v) >= min_members}
+    return members, {k: groups[k] for k in members}
+
+
 def _members_for(sector_map):
     members = {}
     for sector, stocks in (sector_map or {}).items():
@@ -412,7 +433,7 @@ def is_final(snapshot_date, now=None):
     return snapshot_date < today or (snapshot_date == today and now.hour >= 16)
 
 
-def build_payload(conn, sector_map, now=None):
+def build_payload(conn, sector_map, now=None, taxonomy=None, groups=None):
     """API 응답. 계산 → 저장 → 위상별 묶음. 데이터가 부족하면 available=False."""
     dates_history = load_history(conn)
     dates = dates_history[0]
@@ -425,25 +446,30 @@ def build_payload(conn, sector_map, now=None):
         save_snapshot(conn, snap, final)
     except Exception:
         LOGGER.warning('업종 로테이션 스냅샷 저장 실패', exc_info=True)
-    groups = {p.lower(): [] for p in PHASES}
-    groups['neutral'] = []
+    parents = groups or {}
+    phase_groups = {p.lower(): [] for p in PHASES}
+    phase_groups['neutral'] = []
     for row in snap['rows']:
-        groups[row['phase'].lower()].append(item_view(row))
-    for key in groups:
+        view = item_view(row)
+        if row['sector'] in parents:
+            view['group'] = parents[row['sector']]
+        phase_groups[row['phase'].lower()].append(view)
+    for key in phase_groups:
         if key == 'emerging':
-            groups[key].sort(key=lambda r: (-(r['rankChange5d'] or 0), -r['rotationScore']))
+            phase_groups[key].sort(key=lambda r: (-(r['rankChange5d'] or 0), -r['rotationScore']))
         elif key in ('weakening',):
-            groups[key].sort(key=lambda r: ((r['rankChange5d'] or 0), -r['rotationScore']))
+            phase_groups[key].sort(key=lambda r: ((r['rankChange5d'] or 0), -r['rotationScore']))
         elif key == 'lagging':
-            groups[key].sort(key=lambda r: (r['rs20'] if r['rs20'] is not None else 0))
+            phase_groups[key].sort(key=lambda r: (r['rs20'] if r['rs20'] is not None else 0))
         else:
-            groups[key].sort(key=lambda r: r['rank'])
+            phase_groups[key].sort(key=lambda r: r['rank'])
     return {
         'available': True, 'date': snap['date'], 'compareDate': snap['ago_date'], 'final': final, 'period': ROTATION_SHORT_DAYS,
         'benchmark': {'name': '전 종목 median(일평균 거래대금 5억 이상)', **snap['benchmark']},
         'updatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z'),
         'sectorCount': len(snap['rows']),
-        **groups,
+        'taxonomy': taxonomy or 'custom',
+        **phase_groups,
         'map': [{'sector': r['sector'], 'x': round(r['rs20'], 2), 'y': round(r['rs5'], 2), 'phase': r['phase']} for r in snap['rows']],
     }
 

@@ -200,6 +200,23 @@ class SnapshotTest(unittest.TestCase):
         detail = sr.sector_detail(conn, smap, '강한업종')
         self.assertEqual(detail['leaders'][0]['excess5d'], max(s['excess5d'] for s in detail['leaders']))
 
+    def test_wics_sector_map_groups_by_industry_and_drops_small(self):
+        wics = {('%06d' % i): {'name': 'A%d' % i, 'sector': 'IT', 'industry': '반도체와반도체장비'} for i in range(6)}
+        wics.update({('%06d' % (100 + i)): {'name': 'B%d' % i, 'sector': '금융', 'industry': '은행'} for i in range(3)})
+        wics['000999'] = {'name': 'X', 'sector': 'IT', 'industry': ''}
+        members, groups = sr.wics_sector_map(wics)
+        self.assertEqual(list(members), ['반도체와반도체장비'])
+        self.assertEqual(len(members['반도체와반도체장비']), 6)
+        self.assertEqual(groups, {'반도체와반도체장비': 'IT'})
+
+    def test_payload_carries_taxonomy_and_parent_group(self):
+        conn, smap, _ = make_db({'강한업종': [0.01] * 4, '약한업종': [-0.01] * 4, '보통업종': [0.0005] * 4})
+        payload = sr.build_payload(conn, smap, now=datetime(2030, 1, 1, 17, 0), taxonomy='WICS', groups={'강한업종': 'IT'})
+        self.assertEqual(payload['taxonomy'], 'WICS')
+        items = [r for k in ('emerging', 'leading', 'weakening', 'lagging', 'neutral') for r in payload[k]]
+        self.assertEqual({r['sector']: r.get('group') for r in items}['강한업종'], 'IT')
+        self.assertEqual(sr.build_payload(conn, smap, now=datetime(2030, 1, 1, 17, 0))['taxonomy'], 'custom')
+
 
 if __name__ == '__main__':
     unittest.main()

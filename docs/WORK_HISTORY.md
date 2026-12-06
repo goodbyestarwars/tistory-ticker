@@ -1,3 +1,9 @@
+## 2026-12-06 업종 표기를 마켓 대동여지도 WICS 분류로 통일(HOT 업종·테마 WICS 표기·업종 로테이션)
+- 사용자 결정: "WICS 분류 3단계로 통일(블로그 공통)" → 분류 선택 질문에 "마켓대동여지도랑 같게". HOT테마 '전자결재'는 키움 테마명이었음.
+- 변경: `js/market-temp.js` HOT 띠를 'HOT 업종'(상위 테마 구성종목을 코드당 한 번만 세어 WICS 중분류별 거래대금 합, 관련 테마·선두 종목 표시)으로, 분류 파일을 못 받으면 기존 HOT 테마 표시. 거래대금 상위 섹터 행에 WICS 업종 칩(구성종목 거래대금 가중 다수결, 미편입은 제외). `scripts/cloud-vm/sector_rotation.py` `wics_sector_map`(중분류, 5종목 미만 제외)·응답 `taxonomy`·항목 `group`(대분류), `main.py` `/sector-rotation`·상세가 `market_board.load_wics_map()`(기존 6시간 캐시) 기반 WICS 분류 사용, 실패 시 기존 sector_cards 분류+`taxonomy:custom`. `js/home-sector-rotation.js` 대분류 표시·WICS 설명. `docs/policies/market-content.md` 업종 표기 원칙 추가.
+- 검증: `test_market_temp_wics.js` 신규·`test_sector_rotation.py` 27 통과, market_temp JS 통과(heatmap 기준선 동일 실패), UTF-8 가드 통과.
+- 미완료: VM 배포 후 `/sector-rotation` taxonomy=WICS 실측. 오늘(12-05) 확정 스냅샷은 기존 분류명으로 저장돼 다음 거래일부터 WICS 이름으로 저장·히스테리시스 적용. 종목 검색·섹터 대시보드 등 sectors-v3 기반 화면은 이번 범위 밖.
+
 ## 2026-12-05 증시온도 개편 3차: 페이지 전체 과거 날짜 보기
 - 사용자 요청: "오늘 신규 진입의 과거 날짜보기를 이 페이지에 적용".
 - 변경(`js/market-temp.js`, `css/market-temp.css`): '과거 날짜 보기' 버튼을 페이지 맨 위로 옮기고, 선택한 날짜의 새벽 미국 장 브리핑(`/morning-briefing?date=` 저장 확정본)과 마감 집계(`/market-temp?date=`, 신규 진입·괴리·체력·검색기)를 한 창에 함께 표시. 두 요청은 독립(한쪽 실패해도 다른 쪽 표시), 확정 브리핑이 없는 날은 없다고 표시, 과거 브리핑에는 오늘 AI 해설을 섞지 않음. 실시간 영역(시장 한눈에·원자재·수급·테마·로테이션)은 날짜별 저장이 없어 제외한다고 명시.
