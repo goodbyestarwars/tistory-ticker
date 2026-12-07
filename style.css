@@ -309,15 +309,24 @@ a { text-decoration: none; color: inherit; }
   .navbar .nav-icons { grid-column: 3; grid-row: 1; justify-self: end; margin-left: 0; }
 }
 
-/* PC 검색은 로고 행(56px)과 기본 메뉴 행(48px)의 세로 중앙에 둔다.
-   양옆 메뉴와 겹치지 않는 넓은 화면만 적용; 모바일/좁은 PC는 기존 행 유지. */
-@media (min-width: 1280px) {
+/* 검색은 모니터 해상도나 확대 배율과 무관하게 로고와 같은 행에 둔다.
+   관심종목 서랍으로 실제 헤더 폭이 줄어들어도 로고·아이콘의 고유 폭만 확보한다. */
+@media (min-width: 721px) {
+  .navbar {
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, 760px) minmax(max-content, 1fr);
+    gap: clamp(8px, 1vw, 16px);
+  }
   .navbar .nav-search {
-    top: 24px;
-    max-width: min(760px, 100%, calc(100vw - 960px));
+    top: 0;
+    max-width: 760px;
     justify-self: center;
   }
-  html.sidebar-collapsed .navbar .nav-search { top: 0; }
+  .navbar .nav-search-wrap,
+  .navbar .nav-search-input-wrap { width: 100%; min-width: 0; box-sizing: border-box; }
+  .navbar .nav-search-input { width: 0; flex: 1 1 0; min-width: 0; }
+}
+@media (min-width: 721px) and (max-width: 1279px) {
+  .navbar { grid-template-columns: max-content minmax(0, 1fr) max-content; }
 }
 
 /* 2026-07-28: navbar 안에 종목검색 입력창(js/skin-menu.js의 SEARCH_HTML, 원래는 왼쪽
@@ -9421,5 +9430,7 @@ html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
 
 /* 상단 검색 확장 패널: 닫힌 검색창의 grid 배치와 독립 */
 @media (min-width:721px) {
-  html.search-open body .nav-search-wrap { width:min(1240px, calc(100vw - 32px)) !important; }
+  html.search-open body .nav-search-wrap { width:min(1240px, calc(100vw - 32px)) !important; max-height:calc(100dvh - 28px) !important; }
+  html.search-open body .nav-search-input-wrap { padding-right:48px !important; }
+  html.search-open body .nav-search-input { width:0; min-width:0; }
 }
