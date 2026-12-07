@@ -810,6 +810,35 @@
     return (leg.kind === 'up' ? '상승 ' : '하락 ') + (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + leg.bars + '봉 '
       + (leg.pct > 0 ? '+' : '') + leg.pct.toFixed(0) + '%' + waveAsymText(leg) + (leg.confirmed ? '' : ' · 진행 중');
   }
+  // 추세선(2026-12-08 사용자 요청: 마지막 파동의 추세를 직선으로 계속 그어 그 추세를 벗어나는지 매매 관점에서 보게).
+  // 마지막 '완성'된 파동(진행 중 파동 바로 앞)을 쓴다. 하락 파동은 시작 고점에서 그 파동의 모든 고가를 덮는 가장 완만한
+  // 저항선, 상승 파동은 시작 저점에서 모든 저가를 받치는 지지선이고, 반대쪽 극점을 지나는 평행선을 함께 긋는다.
+  // 두 선은 파동 끝에서 멈추지 않고 오른쪽 끝까지 직선으로 연장한다. 파동 이후 종가가 주선을 넘어(하락선 위·상승선 아래)
+  // 마감한 첫 봉을 '추세선 돌파/이탈'로 표시한다. 과거 봉으로 그은 참고선이며 매수·매도 신호가 아니다.
+  function waveTrendLine(band) {
+    var legs = band.legs || [], list = band.list || [];
+    var leg = null;
+    for (var k = legs.length - 1; k >= 0; k--) if (legs[k].confirmed && legs[k].bars >= 3) { leg = legs[k]; break; }
+    if (!leg) return null;
+    // 기울기 = 파동 전체 방향(시작 극점 → 끝 극점). 주선은 그 기울기로 하락이면 모든 고가 위, 상승이면 모든 저가 아래에
+    // 닿게 올리고·내리며, 평행선은 반대쪽 극값(하락은 최저가·상승은 최고가)에 닿는다. 가까운 봉 하나에 끌려 수평이 되지 않는다.
+    var down = leg.kind === 'down', s0 = leg.start, slope = (leg.endPrice - leg.startPrice) / Math.max(1, leg.end - s0);
+    var y0 = null, off = null;
+    for (var j = s0; j <= leg.end; j++) {
+      var hi = Number(list[j].high) - slope * (j - s0), lo = Number(list[j].low) - slope * (j - s0);
+      var main = down ? hi : lo, opp = down ? lo : hi;
+      if (y0 == null || (down ? main > y0 : main < y0)) y0 = main;
+      if (off == null || (down ? opp < off : opp > off)) off = opp;
+    }
+    off -= y0;
+    var brk = null;
+    for (var b = leg.end + 1; b < list.length; b++) {
+      var line = y0 + slope * (b - s0), c = Number(list[b].close);
+      if (down ? c > line : c < line) { brk = { i: b, time: list[b].date, price: c }; break; }
+    }
+    return { kind: leg.kind, start: s0, end: leg.end, y0: y0, slope: slope, off: off || 0, brk: brk,
+      priceAt: function (i) { return y0 + slope * (i - s0); } };
+  }
   function waveCompactText(leg, parts) {
     var text = leg.kind === 'up' ? '상승' : '하락';
     if (parts.angle && leg.ratio) text += leg.ratio >= 1.25 ? ' 강함' : leg.ratio > 0.8 ? ' 비슷' : ' 약함';
@@ -820,11 +849,12 @@
   // 추세 리본 하위 표시(2026-12-04 사용자 요청: '각도'와 '기간대칭'을 상위 '추세 리본' 아래 하위 항목으로).
   // 리본 자체는 상위 체크로 켜고, 각도 라벨(시작점 각도·직전 대비 배수·초반 가속)과 기간대칭 태그는 따로 끈다.
   var WAVE_PARTS_STORE = 'nine-chart-waveband-parts';
-  var waveParts = { angle: true, time: true };
-  try { var savedParts = JSON.parse(global.localStorage.getItem(WAVE_PARTS_STORE) || 'null'); if (savedParts) waveParts = { angle: savedParts.angle !== false, time: savedParts.time !== false }; } catch (e) { /* 기본값 */ }
-  function waveBandParts() { return { angle: waveParts.angle, time: waveParts.time }; }
+  // 2026-12-08: 기존 파동 분석(대·중·소 박스)을 없애고 이 리본을 '파동 분석'으로 합치면서 하위 [추세선]을 더했다.
+  var waveParts = { angle: true, time: true, trend: true };
+  try { var savedParts = JSON.parse(global.localStorage.getItem(WAVE_PARTS_STORE) || 'null'); if (savedParts) waveParts = { angle: savedParts.angle !== false, time: savedParts.time !== false, trend: savedParts.trend !== false }; } catch (e) { /* 기본값 */ }
+  function waveBandParts() { return { angle: waveParts.angle, time: waveParts.time, trend: waveParts.trend }; }
   function setWaveBandParts(next) {
-    waveParts = { angle: next.angle !== false, time: next.time !== false };
+    waveParts = { angle: next.angle !== false, time: next.time !== false, trend: next.trend !== false };
     try { global.localStorage.setItem(WAVE_PARTS_STORE, JSON.stringify(waveParts)); } catch (e) { /* 이 페이지에서만 유지 */ }
   }
   function waveBandDetail(onChange) {
@@ -833,7 +863,8 @@
       host.innerHTML = '<div class="nine-study-subs">'
         + '<label><input type="checkbox" data-wave-part="angle"' + (p.angle ? ' checked' : '') + ' /> 기울기 비교 <small>직전 움직임보다 강함·비슷·약함</small></label>'
         + '<label><input type="checkbox" data-wave-part="time"' + (p.time ? ' checked' : '') + ' /> 기간 비교 <small>직전 움직임보다 짧음·비슷·길어짐</small></label>'
-        + '</div><p class="nine-studies-note">빨강은 상승, 파랑은 하락입니다. 차트에는 최근 구간만 짧게 표시하고, 아래 범례에서 현재 구간 수치를 확인합니다. 점선은 진행 중입니다.</p>';
+        + '<label><input type="checkbox" data-wave-part="trend"' + (p.trend ? ' checked' : '') + ' /> 추세선 <small>마지막 완성 파동의 추세선·평행선을 오른쪽 끝까지 직선 연장, 이탈 표시</small></label>'
+        + '</div><p class="nine-studies-note">빨강은 상승, 파랑은 하락입니다. 파동마다 기울기·기간 태그가 붙고, 태그를 누르면 비교 대상 파동이 함께 강조됩니다. 점선 리본은 진행 중입니다.</p>';
       host.onchange = function (event) {
         var key = event.target.getAttribute('data-wave-part');
         if (!key) return;
@@ -873,6 +904,41 @@
     // 그려 나머지 파동엔 비교값이 없었다. 화면에 한 봉이라도 보이는 모든 파동의 리본 옆에 작은 태그(기울기°·봉 수)를 달고,
     // 겹치면 리본 아래·위로 비켜 놓되 생략하지 않는다. 태그에 마우스를 올리면(누르면 고정) 그 파동과 비교 대상인 직전 반대
     // 파동(1:1 쌍)을 굵은 테두리·채운 태그·점선 연결로 함께 강조하고, 강조된 태그에만 직전 대비 배수를 적는다.
+    function drawTrendLine(ctx, scope, ts, s, placed) {
+      var t = band._trendLine !== undefined && band._trendLegs === band.legs ? band._trendLine : (band._trendLine = waveTrendLine(band));
+      band._trendLegs = band.legs;
+      if (!t) return;
+      var r = scope.horizontalPixelRatio, v = scope.verticalPixelRatio, W = scope.bitmapSize.width, list = band.list;
+      var x0 = ts.timeToCoordinate(list[t.start].date), x1 = ts.timeToCoordinate(list[t.end].date);
+      if (x0 == null || x1 == null || t.end === t.start) return;
+      x0 *= r; x1 *= r;
+      var dxBar = (x1 - x0) / (t.end - t.start);
+      if (!(dxBar > 0)) return;
+      var iEnd = t.start + (W - x0) / dxBar;   // 화면 오른쪽 끝까지(미래 빈 칸 포함) 직선 연장
+      var rgb = t.kind === 'down' ? '18,97,196' : '210,79,69';
+      if (dark) rgb = t.kind === 'down' ? '64,132,255' : '255,72,76';
+      [[0, 2.2, []], [t.off, 1.3, [6, 4]]].forEach(function (spec) {
+        var ya = s.priceToCoordinate(t.priceAt(t.start) + spec[0]), yb = s.priceToCoordinate(t.priceAt(iEnd) + spec[0]);
+        if (ya == null || yb == null) return;
+        ctx.save(); ctx.setLineDash(spec[2].map(function (n) { return n * r; }));
+        ctx.strokeStyle = waveRgba(rgb, spec[0] ? 0.7 : 0.95); ctx.lineWidth = spec[1] * r;
+        ctx.beginPath(); ctx.moveTo(x0, ya * v); ctx.lineTo(W, yb * v); ctx.stroke(); ctx.restore();
+      });
+      ctx.font = '700 ' + (10 * r) + 'px sans-serif';
+      if (t.brk) {
+        var bx = ts.timeToCoordinate(t.brk.time), by = s.priceToCoordinate(t.priceAt(t.brk.i));
+        if (bx != null && by != null) {
+          bx *= r; by *= v;
+          var txt = t.kind === 'down' ? '하락 추세선 돌파 ' + t.brk.time : '상승 추세선 이탈 ' + t.brk.time, w = ctx.measureText(txt).width + 12 * r, hh = 18 * r;
+          var cy = t.kind === 'down' ? by - hh - 8 * r : by + hh + 8 * r, cx = Math.min(Math.max(bx, w / 2 + 2 * r), W - w / 2 - 2 * r);
+          ctx.beginPath(); ctx.arc(bx, by, 5 * r, 0, Math.PI * 2); ctx.lineWidth = 2 * r; ctx.strokeStyle = waveRgba(rgb, 1); ctx.stroke();
+          pill(ctx, cx - w / 2, cy - hh / 2, w, hh, hh / 2); ctx.fillStyle = waveRgba(rgb, 1); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.fillText(txt, cx, cy + 0.5 * r);
+          placed.push({ x: cx, y: cy, w: w });
+        }
+      }
+      ctx.font = '700 ' + (11 * r) + 'px sans-serif';
+    }
     function drawLegTags(ctx, scope, ts, s, parts, placed) {
       var r = scope.horizontalPixelRatio, v = scope.verticalPixelRatio, W = scope.bitmapSize.width, H = scope.bitmapSize.height, legs = band.legs || [];
       band._tags = [];
@@ -1027,6 +1093,7 @@
                     if (x == null || y == null) return;
                     label(x * r, y * v + (up ? 4 * r : -4 * r), up, waveCompactText(leg, parts), up ? UPC : DNC, false);
                   });
+                  if (parts.trend) drawTrendLine(ctx, scope, ts, s, placed);
                   drawLegTags(ctx, scope, ts, s, parts, placed);
                   ctx.restore();
                 });
@@ -1052,11 +1119,19 @@
     return out;
   }
   function waveBandLegend(band) {
+    var l = band && band.last, trendNote = '';
+    if (band && band.legs && waveParts.trend) {
+      var tl = waveTrendLine(band);
+      if (tl) trendNote = ' · 추세선(' + (tl.kind === 'down' ? '하락' : '상승') + ') ' + (tl.brk ? (tl.kind === 'down' ? '돌파 ' : '이탈 ') + tl.brk.time : '유지 중');
+    }
+    return waveBandLegendBase(band) + trendNote;
+  }
+  function waveBandLegendBase(band) {
     var l = band && band.last;
-    if (!l) return '추세 리본: 봉 부족';
+    if (!l) return '파동 분석: 봉 부족';
     var lastStrong = band.strong[band.strong.length - 1];
     var parts = waveBandParts();
-    if (l.leg && !parts.angle) return '추세 리본 · ' + waveLegPlainText(l.leg) + (parts.time ? ' · ' + waveTimeText(l.leg) : '');
+    if (l.leg && !parts.angle) return '파동 분석 · ' + waveLegPlainText(l.leg) + (parts.time ? ' · ' + waveTimeText(l.leg) : '');
     var head = l.leg ? waveLegText(l.leg) + (parts.time ? ' · ' + waveTimeText(l.leg) : '')
       : (l.dir > 0 ? '상승 파동' : '하락 파동') + ' ' + l.bars + '봉째 · 각도 ' + (l.ang > 0 ? '+' : '') + Math.round(l.ang) + '°';
     return head + (lastStrong ? ' · 최근 초반 가속 ' + lastStrong.time + (lastStrong.lowVol ? '(저변동)' : '') : '');
