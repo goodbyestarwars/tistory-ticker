@@ -36,7 +36,8 @@ placeholder.isConnected=false;
 placeholder=clock();
 context.window.HomeSwitchCountdown.refresh();
 assert.equal(placeholder.hidden,false);
-assert.match(label.textContent,/미국 정규장 종료/);
+// 2026-12-07: 미국은 다음 세션 이름으로 센다. 정규장 중에는 마감(=애프터마켓 시작)까지.
+assert.match(label.textContent,/미국 애프터마켓까지/);
 assert.match(placeholder['aria-label'],/6시간 0분/);
 const next=context.window.HomeSwitchCountdown.nextOpening(FixedDate.now());
 assert.equal(next.next.toISOString(),'2026-10-27T00:00:00.000Z');

@@ -45,7 +45,8 @@ t.AI_STATE_.comments = { brief_summary: { text: '<b>x</b> 요약', generatedAt: 
   t.AI_STATE_.comments = {};
 }
 assert(r.body.includes('환율 상승(원화 약세)') && !r.body.includes('원/달러</span>'), '원/달러는 한국장 영향 문장에만(칸 없음)');
-assert(r.body.includes('<b>35거래일</b>') && r.body.includes('시초 하락 출발 86%'), '과거 통계');
+// 2026-12-07: 판정 한 줄. 근거 요약(35일 중 …)은 줄 안에, 긴 문장(35거래일…)은 title에 보존.
+assert(r.body.includes('35일 중 시초 하락 출발 86%') && r.body.includes('같은 강도 신호 35거래일'), '과거 통계');
 // 같은 응답이면 언제 그려도 같다(브라우저 시각·새로고침에 따라 바뀌지 않음)
 const realNow = Date.now; Date.now = () => kst(2026, 10, 26, 14, 0);
 const again = t.renderBriefing_(payload(brief()));
