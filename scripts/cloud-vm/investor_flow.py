@@ -408,6 +408,10 @@ def fetch_stock(token, code, name, include_series=False):
     short_rows = sorted(short_rows, key=lambda r: r.get('dt', ''), reverse=True)
     loan_rows = sorted(loan_rows, key=lambda r: r.get('dt', ''), reverse=True)
     invsr_rows = sorted(invsr_rows, key=lambda r: r.get('dt', ''), reverse=True)
+    # 2026-12-08: 장 시작 전 당일 행은 투자자 순매매가 전부 0으로 온다. 이를 확정 0으로 읽으면
+    # 공매도 점수의 외국인·기관 순매도 항목과 연기금 연속일이 하루 밀려 0이 되므로 앞쪽 빈 행만 뺀다.
+    while len(invsr_rows) > 1 and not any(to_num(invsr_rows[0].get(k)) for k in ('frgnr_invsr', 'orgn', 'ind_invsr', 'penfnd_etc')):
+        invsr_rows = invsr_rows[1:]
 
     if not short_rows or not loan_rows or not invsr_rows:
         return None
