@@ -3627,7 +3627,7 @@ def home_session_prices(request: Request):
 
 
 # 2026-11-21: 기본 /futures 응답에는 싣지 않고 symbols로 명시 요청할 때만 내려주는 심볼(선물 베이시스용 KOSPI200 현물).
-_EXPLICIT_ONLY_FUTURES_SYMBOLS = ('KOSPI200',)
+_EXPLICIT_ONLY_FUTURES_SYMBOLS = ('KOSPI200', 'QQQ', 'SPY', 'SOXX')
 _CALENDAR_MACRO_SYMBOLS = ('US_INITIAL_CLAIMS', 'US_DURABLE_GOODS', 'US_FACTORY_ORDERS', 'US_HOUSING_STARTS',
                            'US_NEW_HOME_SALES', 'US_INDUSTRIAL_PRODUCTION', 'US_TRADE_BALANCE', 'US_PRODUCTIVITY')
 
@@ -3794,7 +3794,9 @@ def _read_futures(request, interval, days, symbols, stored_only):
                 'change_rate': p['change_rate'] if p and not stale else None,
                 'high': p['high'] if p and not stale else None,
                 'low': p['low'] if p and not stale else None,
-                'source': commodity_source,
+                'source': 'Naver 미국 ETF 시간외 시세 · 거래 장소 미제공' if symbol in home_session_chart.EQUITY_ETFS else commodity_source,
+                **({'equity_monitor': home_session_chart.equity_monitor_view(conn, symbol)}
+                   if symbol in home_session_chart.EQUITY_ETFS else {}),
                 'source_delay': '미확인' if commodity_source else None,
                 'contract_code': contract_code,
                 'stale': stale,

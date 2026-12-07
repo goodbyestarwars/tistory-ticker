@@ -94,7 +94,7 @@
   var FETCH_TIMEOUT_MS = 8000;
   // The home market cards also consume spot-index chart history.
   // Bump the key so browsers do not reuse the old futures-only payload.
-  var FUTURES_CACHE_KEY = 'quick_indices_futures_v2';
+  var FUTURES_CACHE_KEY = 'quick_indices_futures_v3';
   var FUTURES_CACHE_MAX_AGE_MS = 60 * 1000;
   var LWC_CDN = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var SPARKLINE_HEIGHT = 30;
@@ -144,7 +144,7 @@
   var FUTURES_SYMBOLS = OPTIONS
     .filter(function (o) { return o.source === 'futures'; })
     .map(function (o) { return o.sourceKey; })
-    .concat(['NASDAQ_INDEX', 'SP500_INDEX']).concat(['US10Y'])
+    .concat(['NASDAQ_INDEX', 'SP500_INDEX', 'QQQ', 'SPY', 'SOXX']).concat(['US10Y'])
     .join(',');
   var DEFAULT_SELECTED = ['kospi', 'kosdaq', 'usdkrw', 'nasdaq', 'sp500', 'vix', 'btc', 'wti'];
 

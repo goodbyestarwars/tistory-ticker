@@ -272,3 +272,122 @@ def _read_results():
         return output
     finally:
         conn.close()
+
+
+# ETF/Asia observations share this module's storage and the existing foreign poller.
+# These are observed quotes, not exchange OHLCV bars. Null volume stays null.
+EQUITY_ETFS = {'QQQ', 'SPY', 'SOXX'}
+_equity_pruned_at = 0
+
+
+def record_equity_observation(conn, symbol, quote, now=None):
+    import market_clock
+    if symbol not in EQUITY_ETFS:
+        return False
+    now = now or datetime.now(timezone.utc)
+    try:
+        moment = datetime.fromisoformat(str(quote.get('traded_at') or '').replace('Z', '+00:00'))
+        price = float(quote['price'])
+        meta = market_clock.us_equity_session(moment)
+        current = market_clock.us_equity_session(now)
+        if (moment.tzinfo is None or not math.isfinite(price) or price <= 0
+                or not 0 <= (now - moment).total_seconds() <= 1200
+                or meta['phase'] not in ('night', 'pre', 'after')
+                or (meta['phase'], meta['tradeDate']) != (current['phase'], current['tradeDate'])
+                or quote.get('market_status') != 'OPEN'):
+            return False
+    except (ValueError, KeyError, TypeError):
+        return False
+    _save_equity_observation(conn, symbol, meta['tradeDate'], meta['phase'], moment, now, price,
+                             quote.get('source') or 'Naver 미국 ETF 시간외 시세')
+    return True
+
+
+def _save_equity_observation(conn, symbol, trade_date, phase, moment, now, price, source):
+    global _equity_pruned_at
+    ts, observed = int(moment.timestamp()), int(now.timestamp())
+    conn.execute('''INSERT INTO us_equity_observations
+        (symbol,trade_date,phase,slot,ts,observed_ts,price,source)
+        VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(symbol,trade_date,phase,slot) DO UPDATE SET
+        ts=excluded.ts,observed_ts=excluded.observed_ts,price=excluded.price,source=excluded.source
+        WHERE excluded.ts > us_equity_observations.ts''',
+        (symbol, trade_date, phase, ts // 60, ts, observed, price, source))
+    if observed - _equity_pruned_at > 3600:
+        conn.execute('DELETE FROM us_equity_observations WHERE observed_ts < ?', (observed - 400 * 86400,))
+        _equity_pruned_at = observed
+    conn.commit()
+
+
+def record_korean_equity_observations(conn, now=None):
+    """Reuse timestamped KR observations, never the server's fetch timestamp."""
+    import market_clock
+    now = now or datetime.now(timezone.utc)
+    if market_clock.kr_market_phase(now.astimezone(KST))['phase'] != 'open':
+        return
+    for symbol in ('KOSPI', 'KOSDAQ'):
+        row = conn.execute('SELECT close,ts FROM home_session_prices WHERE symbol=? ORDER BY ts DESC LIMIT 1',
+                           (symbol,)).fetchone()
+        if not row or not 0 <= now.timestamp() - row[1] <= 120:
+            continue
+        moment = datetime.fromtimestamp(row[1], KST)
+        if moment.date() != now.astimezone(KST).date():
+            continue
+        _save_equity_observation(conn, symbol, moment.date().isoformat(), 'kr_regular', moment,
+                                 now, row[0], '기존 국내 지수 시세 관측')
+
+
+def equity_monitor_view(conn, symbol, now=None):
+    """Stored-only ETF session chart + simultaneous KR return differences.
+
+    A matched pair shares the same UTC minute and is at most 60s apart. No
+    interpolation, prior-day closes or lagging regular quotes fill missing pairs.
+    """
+    import market_clock
+    now = now or datetime.now(timezone.utc)
+    current = market_clock.us_equity_session(now)
+    latest = conn.execute('''SELECT trade_date,phase,ts FROM us_equity_observations
+        WHERE symbol=? ORDER BY ts DESC LIMIT 1''', (symbol,)).fetchone()
+    empty = {'available': False, 'volume': None, 'trade_value': None, 'spread': None,
+             'basis': '시세 관측 · 거래량·거래대금·호가 미제공', 'comparisons': []}
+    if not latest:
+        return empty
+    trade_date, phase, last_ts = latest
+    rows = conn.execute('''SELECT slot,ts,price FROM us_equity_observations
+        WHERE symbol=? AND trade_date=? AND phase=? ORDER BY ts''', (symbol, trade_date, phase)).fetchall()
+    meta = market_clock.us_equity_session(datetime.fromtimestamp(last_ts, timezone.utc))
+    start = datetime.fromisoformat(meta['start'])
+    durations = {'night': 415, 'pre': 330, 'after': 240}
+    duration = durations[phase]
+    if phase == 'after' and start.hour == 13:
+        duration = 240  # early-close post-market 13:00--17:00
+    buckets = {}
+    for _, ts, price in rows:
+        slot = int((ts - start.timestamp()) // 1800)
+        b = buckets.setdefault(slot, dict(slot=slot, open=price, high=price, low=price, close=price, ts=ts))
+        b.update(high=max(b['high'], price), low=min(b['low'], price), close=price, ts=ts)
+    meta.update(date=trade_date, end=(start + timedelta(minutes=duration)).isoformat(),
+                slotCount=duration // 30 + 1)
+    out = dict(empty, available=True, tradeDate=trade_date, phase=phase, sourceAt=last_ts,
+               ageSeconds=max(0, int(now.timestamp()) - last_ts), observationCount=len(rows),
+               currentSession=(trade_date, phase) == (current['tradeDate'], current['phase']),
+               session_chart=dict(symbol=symbol, session=meta, rows=list(buckets.values()),
+                                  reference=None, intervalMinutes=30, basis=empty['basis']))
+    if phase != 'night':
+        return out
+    kr_date = now.astimezone(KST).date().isoformat()
+    for kr in ('KOSPI', 'KOSDAQ'):
+        pairs = conn.execute('''SELECT u.ts,u.price,k.ts,k.price FROM us_equity_observations u
+            JOIN us_equity_observations k ON u.slot=k.slot
+            WHERE u.symbol=? AND u.trade_date=? AND u.phase='night'
+            AND k.symbol=? AND k.trade_date=? AND k.phase='kr_regular'
+            AND ABS(u.ts-k.ts)<=60 ORDER BY u.ts''', (symbol, trade_date, kr, kr_date)).fetchall()
+        result = {'symbol': kr, 'pairCount': len(pairs), 'gapPp': None,
+                  'usReturn': None, 'krReturn': None, 'firstAt': None, 'lastAt': None}
+        if len(pairs) >= 2 and pairs[-1][0] - pairs[0][0] >= 60:
+            first, last = pairs[0], pairs[-1]
+            us_return = (last[1] / first[1] - 1) * 100
+            kr_return = (last[3] / first[3] - 1) * 100
+            result.update(usReturn=us_return, krReturn=kr_return, gapPp=kr_return-us_return,
+                          firstAt=max(first[0], first[2]), lastAt=max(last[0], last[2]))
+        out['comparisons'].append(result)
+    return out

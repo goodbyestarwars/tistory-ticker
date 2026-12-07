@@ -15,12 +15,14 @@ import json
 import logging
 import threading
 import time
+import math
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import db_schema
 import commodity_kis
 import home_session_chart
+import market_clock
 
 logger = logging.getLogger('foreign_futures')
 
@@ -47,6 +49,60 @@ SYMBOLS = [
 
 _REALTIME_POLL_SEC = 30
 _HISTORY_REFRESH_INTERVAL = 6 * 3600
+
+# Existing Naver real-time route; verified OVERNIGHT payloads, not synthetic indexes.
+EQUITY_ETFS = [
+    {'key': 'QQQ', 'name': '나스닥100 ETF · QQQ', 'code': 'QQQ.O', 'category': 'stock'},
+    {'key': 'SPY', 'name': 'S&P500 ETF · SPY', 'code': 'SPY', 'category': 'stock'},
+    {'key': 'SOXX', 'name': '반도체 ETF · SOXX', 'code': 'SOXX.O', 'category': 'stock'},
+]
+
+
+def _number(value):
+    try:
+        value = float(str(value).replace(',', ''))
+        return value if math.isfinite(value) else None
+    except (ValueError, TypeError):
+        return None
+
+
+def parse_equity_quote(row, now=None):
+    """Only actual provider-session quotes; never substitute a regular close.
+
+    Overnight payloads do not supply session volume/bid/ask. Preserve nulls,
+    rather than reuse accumulatedTradingVolume from the previous regular day.
+    """
+    now = now or datetime.now(timezone.utc)
+    session = market_clock.us_equity_session(now)
+    over = row.get('overMarketPriceInfo') or {}
+    expected = {'night': 'OVERNIGHT', 'pre': 'PRE_MARKET', 'after': 'AFTER_MARKET'}
+    phase = session['phase']
+    if phase not in expected or over.get('tradingSessionType') != expected[phase] or over.get('overMarketStatus') != 'OPEN':
+        return None
+    price = _number(over.get('overPriceRaw', over.get('overPrice')))
+    change = _number(over.get('compareToPreviousClosePriceRaw', over.get('compareToPreviousClosePrice')))
+    rate = _number(over.get('fluctuationsRatioRaw', over.get('fluctuationsRatio')))
+    try:
+        moment = datetime.fromisoformat(str(over.get('localTradedAt') or '').replace('Z', '+00:00'))
+        actual = market_clock.us_equity_session(moment)
+        if moment.tzinfo is None or not 0 <= (now - moment).total_seconds() <= 1200:
+            return None
+    except (ValueError, TypeError):
+        return None
+    if price is None or price <= 0 or (actual['tradeDate'], actual['phase']) != (session['tradeDate'], phase):
+        return None
+    return {'price': price, 'change': change, 'change_rate': rate, 'high': None, 'low': None,
+            'traded_at': moment.isoformat(), 'market_status': 'OPEN', 'phase': phase,
+            'volume': None, 'trade_value': None, 'bid': None, 'ask': None,
+            'source': 'Naver 미국 ETF 시간외 시세 · 거래 장소 미제공'}
+
+
+def fetch_equity_quote(sym, now=None):
+    data = _get_json('https://polling.finance.naver.com/api/realtime/worldstock/stock/' + sym['code'])
+    rows = data.get('datas') or []
+    if not rows or rows[0].get('symbolCode') != sym['key']:
+        return None
+    return parse_equity_quote(rows[0], now)
 
 
 def _get_json(url):
@@ -103,7 +159,12 @@ def refresh_realtime_all():
     conn = db_schema.get_conn()
     try:
         now_iso = datetime.now(timezone.utc).isoformat()
-        for sym in SYMBOLS:
+        equity_session = market_clock.us_equity_session()
+        extended = equity_session['phase'] in ('night', 'pre', 'after')
+        # Replace the five closed index requests with three ETF requests outside
+        # regular hours. No new poller, faster cadence or larger per-cycle budget.
+        symbols = [s for s in SYMBOLS if not (extended and s['category'] == 'index')]
+        for sym in symbols:
             try:
                 q = fetch_realtime(sym)
             except Exception:
@@ -114,11 +175,27 @@ def refresh_realtime_all():
             db_schema.upsert_future_price(
                 conn, sym['key'], sym['name'], q['price'], q['change'], q['change_rate'],
                 q['high'], q['low'], now_iso,
+                source_at=q.get('traded_at'), source_status=q.get('market_status'),
             )
             try:
                 home_session_chart.record(conn, sym['key'], q)
             except Exception:
                 logger.exception('home session observation failed: %s', sym['key'])
+        if extended:
+            for sym in EQUITY_ETFS:
+                try:
+                    q = fetch_equity_quote(sym)
+                    if not q:
+                        continue
+                    db_schema.upsert_future_price(conn, sym['key'], sym['name'], q['price'], q['change'],
+                        q['change_rate'], None, None, now_iso, source_at=q['traded_at'], source_status=q['phase'])
+                    home_session_chart.record_equity_observation(conn, sym['key'], q)
+                except Exception:
+                    logger.exception('extended ETF observation failed: %s', sym['key'])
+            try:
+                home_session_chart.record_korean_equity_observations(conn)
+            except Exception:
+                logger.exception('KR matched equity observation failed')
         # ICE 브렌트유만 KIS 시세/일봉 권한과 값을 운영 계정으로 실측 확인했다.
         # 다른 원자재는 거래소 시세 권한이 없어 기존 경로를 그대로 둔다.
         try:

@@ -138,6 +138,7 @@
   var SPARKLINE_HEIGHT = 230;
 
   var LABELS = {
+    QQQ: '나스닥100 ETF · QQQ', SPY: 'S&P500 ETF · SPY', SOXX: '반도체 ETF · SOXX',
     KOSPI: 'KOSPI',
     KOSDAQ: 'KOSDAQ',
     NASDAQ_INDEX: '나스닥 종합지수',
@@ -164,6 +165,7 @@
   // 카테고리별로 카드를 묶어 보여주고, 종합 요약(buildSummaryText)도 이 방향을 반영해 계산한다 -
   // "환율/VIX/채권은 오른다고 무조건 좋은 게 아니다"라는 사용자 지적을 코드로 명시한 것.
   var CATEGORIES = [
+    { key: 'cash_etf', label: '미국 시간외 현물 ETF', direction: 0, listIndividually: true, symbols: ['QQQ', 'SPY', 'SOXX'] },
     // 2026-09-06: 코스피·코스닥을 뺐다. 국내 시장지표 탭(js/kospi-futures.js +
     // domestic-market-indicators.js)이 같은 지수를 차트까지 갖고 있어 한 지면 안에서
     // 두 번 나오던 것(사용자 지적 "코스피는 중복 같고"). LABELS에는 남겨 둔다 -
@@ -395,6 +397,17 @@
     var note = BENCHMARK_NOTE[symbol]
       ? '<div class="ibd-ln">' + escapeHtml(BENCHMARK_NOTE[symbol]) + '</div><div class="ibd-ln"><small>평균은 선택한 기간의 종가 평균이며, 객관적인 "적정 수준"이 아니라 실측 평균 참고선입니다.</small></div>'
       : '';
+    if (['QQQ', 'SPY', 'SOXX'].indexOf(symbol) >= 0) {
+      var session = global.MarketHours && global.MarketHours.us();
+      var stamp = Date.parse(item.source_at), age = (Date.now() - stamp) / 1000;
+      var monitor = item.equity_monitor;
+      var state = session ? session.label : '세션 확인 중';
+      if (!isFinite(stamp)) state += ' · 체결 시각 미확인';
+      else if (!monitor || !monitor.currentSession || age < 0 || age > 120) state += ' · 마지막 저장 시세';
+      note += '<div class="ibd-ln"><small>' + escapeHtml(state)
+        + (isFinite(stamp) ? ' · 마지막 체결 ' + escapeHtml(new Date(stamp).toLocaleString('ko-KR', {timeZone:'Asia/Seoul'})) + ' KST' : '')
+        + ' · 공식 지수와 별도 · 거래량·호가 미제공</small></div>';
+    }
     if (item.source) {
       note += '<div class="ibd-ln"><small>출처: ' + escapeHtml(item.source)
         + (item.contract_code ? ' · 월물 ' + escapeHtml(item.contract_code) : '')

@@ -325,7 +325,7 @@
     return save;
   }
   function marketSessionLabel(value) {
-    return {pre: '프리마켓', regular: '정규장', post: '정규장 마감 · 애프터마켓', closed: '장 마감'}[value] || '시장 상태 확인 중';
+    return {pre: '프리마켓', regular: '정규장', post: '애프터마켓', after: '애프터마켓', night: '야간 거래', handoff: '세션 전환 중', maintenance: '거래소 정기 점검', closed: '장 마감'}[value] || '시장 상태 확인 중';
   }
   /* 차트 보조지표 설정(2026-11-07): 각 차트의 체크박스 줄을 '+ 보조지표' 팝오버로 옮긴다.
      왼쪽은 기존 label/체크박스 노드를 그대로 옮긴 목록(화면별 id·data-* 와 change 처리 유지), 오른쪽은 선택한 지표의
@@ -999,12 +999,37 @@
     }
     var dst = clock ? clock.dst : usDstFallback(date);
     var windows = dst
-      ? { pre: '17:00~22:30', regular: '22:30~05:00', after: '05:00~09:00' }
-      : { pre: '18:00~23:30', regular: '23:30~06:00', after: '06:00~10:00' };
-    var out = { phase: 'closed', open: false, label: '휴장', dst: dst, kst: windows };
+      ? { night: '10:00~16:55', maintenance: '09:00~10:00', pre: '17:00~22:30', regular: '22:30~05:00', after: '05:00~09:00' }
+      : { night: '11:00~17:55', maintenance: '10:00~11:00', pre: '18:00~23:30', regular: '23:30~06:00', after: '06:00~10:00' };
+    // open keeps its existing regular-session contract (breadth/index calculations).
+    var out = { phase: 'closed', open: false, trading: false, label: '휴장', dst: dst, kst: windows };
     if (!clock) { out.label = '상태 확인 중'; out.phase = 'unknown'; return out; }
+    var expanded = clock.dateKey > '2026-12-06' || (clock.dateKey === '2026-12-06' && clock.minutes >= M(21));
+    var nextDay = new Date(clock.dateKey + 'T12:00:00Z');
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+    var nextKey = nextDay.toISOString().slice(0, 10);
+    var nextTrades = nextDay.getUTCDay() !== 0 && nextDay.getUTCDay() !== 6 && !US_HOLIDAYS_2026[nextKey];
+    function transition(minute, tomorrow) {
+      out.nextTransitionAt = new Date(Date.parse(clock.dateKey + 'T00:00:00Z')
+        + ((tomorrow ? 1440 : 0) + minute + (dst ? 240 : 300)) * 60000).toISOString();
+    }
+    if (expanded && clock.minutes >= M(21)) {
+      if (nextTrades) { out.phase = 'night'; out.trading = true; out.label = '야간 거래'; out.tradeDate = nextKey; transition(M(3,55), true); }
+      return out;
+    }
     if (clock.weekday === 'Sat' || clock.weekday === 'Sun') return out;
     if (US_HOLIDAYS_2026[clock.dateKey]) { out.holiday = true; return out; }
+    out.tradeDate = clock.dateKey;
+    // Nasdaq issuer FAQ: five-minute handoff at 03:55--04:00 ET.
+    if (expanded && clock.minutes >= M(3, 55) && clock.minutes < M(4)) {
+      out.phase = 'handoff'; transition(M(4)); out.label = '세션 전환 중 · ' + (dst ? '17:00' : '18:00') + ' 프리마켓 재개'; return out;
+    }
+    if (expanded && clock.minutes < M(4)) {
+      out.phase = 'night'; out.trading = true; out.label = '야간 거래'; transition(M(3,55)); return out;
+    }
+    if (expanded && clock.minutes >= M(20) && nextTrades) {
+      out.phase = 'maintenance'; transition(M(21)); out.label = '거래소 정기 점검 · ' + (dst ? '10:00' : '11:00') + ' 재개'; return out;
+    }
     // 조기 마감일은 정규장이 13:00 ET에 끝나고 애프터마켓도 17:00에 닫힌다.
     var earlyClose = !!US_EARLY_CLOSE_2026[clock.dateKey];
     var closeMinute = earlyClose ? M(13) : M(16);
@@ -1017,6 +1042,8 @@
     } else if (m >= M(4) && m < M(9, 30)) { out.phase = 'pre'; out.label = '프리마켓'; }
     else if (m >= closeMinute && m < afterEnd) { out.phase = 'after'; out.label = '애프터마켓'; }
     else { out.label = '장 마감'; }
+    out.trading = /^(pre|regular|after)$/.test(out.phase);
+    if (expanded && out.trading) transition(out.phase === 'pre' ? M(9,30) : out.phase === 'regular' ? closeMinute : afterEnd);
     return out;
   }
 
@@ -1041,7 +1068,7 @@
   function restOverview(date) {
     var now = date || new Date(), k = kst(now), american = us(now);
     var active = krCash(now).phase !== 'closed' || krFutures(now).open
-      || /^(pre|regular|after)$/.test(american.phase);
+      || american.trading;
     var closed = !active && american.phase !== 'unknown' && !!KRX_HOLIDAYS[String(k.year)]
       && (isWeekendClosed(now) || isKrHoliday(now) || isUsHoliday(now));
     if (!closed) return {closed: false, next: null, market: ''};
@@ -1056,9 +1083,11 @@
       var utcDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + j);
       var clock = nyClock(new Date(utcDay + 12 * 3600000));
       if (!US_HOLIDAY_YEARS[clock.dateKey.slice(0,4)]) break; // Unknown holiday year: do not invent an opening.
-      var open = new Date(utcDay + (clock.dst ? 8 : 9) * 3600000); // 04:00 New York
+      var open = new Date(utcDay + (clock.dst ? 8 : 9) * 3600000); // 04:00 New York before 23/5 launch
+      var expanded = clock.dateKey >= '2026-12-07';
+      if (expanded) open = new Date(open.getTime() - 7 * 3600000); // 21:00 previous NY day
       if (open > now && clock.weekday !== 'Sat' && clock.weekday !== 'Sun' && !US_HOLIDAYS_2026[clock.dateKey]) {
-        candidates.push({next: open, market: '미국 프리마켓'}); break;
+        candidates.push({next: open, market: expanded ? '미국 야간 거래' : '미국 프리마켓'}); break;
       }
     }
     candidates.sort(function (a,b) { return a.next - b.next; });
@@ -1082,7 +1111,7 @@
     var domesticWindow = k.day !== 6
       && k.minutes >= domesticStart && k.minutes < HOME_US_SWITCH_KST_MINUTES;
     // 한국 공휴일에는 국내 화면 대신 휴장 지면을 보여준다. 미국 세션은 별도로 유지한다.
-    if (domesticWindow && isKrHoliday(date)) return 'closed';
+    if (domesticWindow && isKrHoliday(date)) return (date || new Date()).getTime() >= Date.parse('2026-12-07T02:00:00Z') && us(date).trading ? 'us' : 'closed';
     return domesticWindow ? 'domestic' : 'us';
   }
 

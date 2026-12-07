@@ -1002,6 +1002,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         + '<div class="hmb-etf-table-wrap"><table class="hmb-etf-table" aria-label="주요 미국 ETF 수익률 비교">'
         + '<thead><tr><th scope="col">ETF</th><th scope="col">1일</th><th scope="col">1개월</th><th scope="col">3개월</th><th scope="col">6개월</th><th scope="col">YTD</th></tr></thead>'
         + '<tbody data-home-us-etfs-list></tbody></table></div></div>'
+        + '<section class="hmb-etf ui-content-block" data-home-equity-monitor aria-label="미국 야간 현물과 한국장 비교">'
+        + '<div class="hmb-summary-head"><strong class="ui-section-title">미국 야간 현물 · 한국장 비교</strong><span data-equity-monitor-status>시세 확인 중</span></div>'
+        + '<div class="hmb-etf-table-wrap"><table class="hmb-etf-table"><thead><tr><th scope="col">현물 ETF</th><th scope="col">가격·정규장 종가 대비</th><th scope="col">마지막 체결</th><th scope="col">관측</th></tr></thead><tbody data-equity-monitor-quotes></tbody></table></div>'
+        + '<p class="ui-kpi-source" data-equity-monitor-comparison>동시간대 비교 자료 수집 전</p>'
+        + '<p class="ui-kpi-source">QQQ·SPY·SOXX는 현물 ETF이며 공식 지수가 아닙니다. 거래량·거래대금·호가는 공급자 미제공. 체결 간격·지연과 거래량 부족은 구분합니다.</p></section>'
         + '<section class="home-top-disclosures ui-content-block" aria-label="관심종목 주간 공시" data-home-disclosure-section hidden>'
         + '<div class="home-top-disclosures-head"><strong class="ui-section-title" data-home-disclosure-field="title">관심종목 주간 공시</strong><span data-home-disclosure-field="meta">최근 7일</span></div>'
         + '<div class="home-disclosure-list" id="homeDisclosureList"><p class="home-card-state">공시를 확인하는 중...</p></div>'
@@ -1485,28 +1490,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
 
     function usRegularSessionState(now) {
-      var clock;
-      try {
-        clock = nyClockParts(now);
-      } catch (error) {
-        return { open: false, label: '본장 상태 확인 중', subtitle: '미국 현물 · 본장 상태 확인 중' };
-      }
-      var minute = clock.minutes;
-      var weekend = clock.weekday === 'Sat' || clock.weekday === 'Sun';
-      if (weekend) return { open: false, label: '미국장 휴장', subtitle: '미국 현물 · 휴장' };
-      // 2026-09-07 리포트("미국장 노동절인데 휴장 아닌 걸로 나와"): 여기 판정이 주말만
-      // 보고 있었다. 휴장일 표는 js/skin-shell.js의 MarketHours 한 곳에만 둔다 - 같은
-      // 판정을 여러 파일에 복제했다가 화면이 갈렸던 전례(2026-09-05 MarketHours 도입)를
-      // 반복하지 않는다.
-      // skin-main.js에는 global 별칭이 없다 - window로 읽어야 ReferenceError가 안 난다
-      // (2026-09-06 시장지표 탭에서 같은 실수를 했다).
-      if (window.MarketHours && window.MarketHours.isUsHoliday
-          && window.MarketHours.isUsHoliday(now)) {
-        return { open: false, label: '미국장 휴장', subtitle: '미국 현물 · 휴장' };
-      }
-      if (minute < 9 * 60 + 30) return { open: false, label: '본장 개장 전', subtitle: '미국 현물 · 본장 개장 전' };
-      if (minute >= 16 * 60) return { open: false, label: '본장 마감', subtitle: '미국 현물 · 본장 마감' };
-      return { open: true, label: '장중', subtitle: '미국 현물 · 장중' };
+      var hours = window.MarketHours;
+      var state = hours && hours.us ? hours.us(now) : null;
+      if (!state) return { open: false, label: '미국장 상태 확인 중', subtitle: '미국 현물 · 상태 확인 중' };
+      return { open: state.open && state.phase === 'regular', phase: state.phase,
+        label: state.label, subtitle: '미국 현물 · ' + state.label };
     }
 
     // CME 주가지수 선물 거래시간(ET) 근사. 일요일 18:00에 열려 금요일 17:00에 닫히고,
@@ -1540,6 +1528,12 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           statusLabel: spot.label,
           subtitle: spot.subtitle
         };
+      }
+      if ((now || new Date()).getTime() >= Date.parse('2026-12-07T02:00:00Z')) {
+        return { source: 'etf', keys: ['QQQ', 'SPY'],
+          labels: ['나스닥100 ETF · QQQ', 'S&P500 ETF · SPY'],
+          live: '미국 현물 ETF · ' + spot.label, statusLabel: spot.label,
+          subtitle: '현물 ETF · ' + spot.label + ' · 공식 지수와 별도 · 선물은 글로벌 시장지표에서 비교' };
       }
       if (usFuturesSessionOpen(now)) {
         return {
@@ -2057,7 +2051,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var metricMini = key === 'USDKRW' || key === 'KOSPI200_DAY';
       if (metricMini) element.setAttribute('data-metric-symbol', key);
       // 다우 선물의 30분 관측값이 없는 경우 일봉 차트를 정확한 기간 표기와 함께 사용한다.
-      if (['KOSPI', 'KOSDAQ', 'NASDAQ_INDEX', 'SP500_INDEX', 'SOX', 'NASDAQ100', 'SP500', 'kospiNight'].indexOf(key) >= 0
+      if (['KOSPI', 'KOSDAQ', 'NASDAQ_INDEX', 'SP500_INDEX', 'SOX', 'NASDAQ100', 'SP500', 'QQQ', 'SPY', 'SOXX', 'kospiNight'].indexOf(key) >= 0
           || (key === 'DOW' && homeSessionCharts.DOW && homeSessionCharts.DOW.rows && homeSessionCharts.DOW.rows.length)) {
         stopHomeChartMotion(element);
         var oldCaption = element.nextElementSibling;
@@ -2691,16 +2685,65 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var hours = window.MarketHours;
       var spot = hours && typeof hours.us === 'function' ? hours.us(now) : null;
       var regular = !!(spot && spot.open && spot.phase === 'regular');
+      if (!regular && (now || new Date()).getTime() >= Date.parse('2026-12-07T02:00:00Z')) {
+        return { key: 'SOXX', label: '반도체 ETF · SOXX', regular: false, etf: true };
+      }
       return regular
         ? { key: 'SOX', label: '필라델피아 반도체', regular: true }
         : { key: 'DOW', label: '다우존스30 선물(CME)', regular: false };
+    }
+
+    function homeEquityStatus(item) {
+      var clock = window.MarketHours && window.MarketHours.us();
+      var stamp = item && Date.parse(item.source_at), age = (Date.now() - stamp) / 1000;
+      if (clock && (clock.phase === 'maintenance' || clock.phase === 'handoff' || clock.phase === 'closed')) {
+        return clock.label + (isFinite(stamp) && item ? ' · 마지막 체결 ' + homeKstTime(item.source_at) : '');
+      }
+      var monitor = item && item.equity_monitor;
+      if (!item || item.price == null || !isFinite(stamp)) return '현물 시세 미수신';
+      var label = !clock || !monitor || !monitor.currentSession || item.source_status !== clock.phase
+        ? '이전 세션 마지막 체결' : age < 0 || age > 120 ? '체결 지연 · 마지막 시세' : clock.label;
+      return label + ' · 체결 ' + (homeKstTime(item.source_at) || '시각 미확인');
+    }
+
+    function renderHomeEquityMonitor(bySymbol) {
+      var panel = dashboardSection.querySelector('[data-home-equity-monitor]');
+      if (!panel) return;
+      var board = dashboardSection.querySelector('#homeMarketBoard');
+      if (board && panel.parentNode !== board) board.appendChild(panel);
+      var clock = window.MarketHours && window.MarketHours.us();
+      var status = panel.querySelector('[data-equity-monitor-status]');
+      if (status) status.textContent = clock ? clock.label + ' · 조회 시각과 체결 시각 구분' : '시장 상태 확인 중';
+      var body = panel.querySelector('[data-equity-monitor-quotes]');
+      if (body) body.innerHTML = ['QQQ', 'SPY', 'SOXX'].map(function (key) {
+        var item = bySymbol[key], monitor = item && item.equity_monitor;
+        var price = item ? homeNum(item.price) : null, rate = item ? homeNum(item.change_rate) : null;
+        return '<tr><th scope="row">' + key + '</th><td>' + (price == null ? '미수신' : '$' + homeFmt(price, 2))
+          + (rate == null ? '' : ' / ' + (rate > 0 ? '+' : '') + rate.toFixed(2) + '%') + '</td><td>'
+          + escapeHomeHtml(homeEquityStatus(item)) + '</td><td>' + (monitor ? monitor.observationCount || 0 : 0) + '분</td></tr>';
+      }).join('');
+      var qqq = bySymbol.QQQ && bySymbol.QQQ.equity_monitor;
+      var comparisons = qqq && qqq.comparisons || [];
+      var note = panel.querySelector('[data-equity-monitor-comparison]');
+      if (note) note.textContent = comparisons.map(function (row) {
+        if (row.gapPp == null) return row.symbol + ': 동시 관측 2개 이상 필요';
+        var stale = Date.now() / 1000 - Number(row.lastAt) > 120;
+        return row.symbol + '−QQQ 공통 관측 시작 대비 차이 ' + (row.gapPp > 0 ? '+' : '') + row.gapPp.toFixed(2)
+          + '%p · ' + row.pairCount + '쌍 · ' + homeKstTime(Number(row.firstAt) * 1000)
+          + '~' + homeKstTime(Number(row.lastAt) * 1000) + (stale ? ' · 과거 관측 구간' : '');
+      }).join(' / ') || '공통 최초 관측 대비 현지통화 수익률 · 같은 분·체결 시각 차이 60초 이내 자료가 2개 이상일 때 비교';
     }
 
     function renderHomeIndices(items) {
       var session = homeMarketSession();
       applyHomeMarketSession(session);
       var bySymbol = {};
-      (items || []).forEach(function (item) { if (item && item.symbol) bySymbol[item.symbol] = item; });
+      (items || []).forEach(function (item) {
+        if (!item || !item.symbol) return;
+        bySymbol[item.symbol] = item;
+        if (item.equity_monitor && item.equity_monitor.session_chart) homeSessionCharts[item.symbol] = item.equity_monitor.session_chart;
+      });
+      renderHomeEquityMonitor(bySymbol);
       latestHomeIndices = items || [];
       renderMarketParticipation();
       if (session.market === 'domestic') renderDomesticDirection(homeDomesticMarketTemp);
@@ -2757,7 +2800,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         if (thirdChangeEl) { thirdChangeEl.textContent = thirdRate == null ? '-' : (thirdChange > 0 ? '▲' : thirdChange < 0 ? '▼' : '') + Math.abs(thirdRate).toFixed(2) + '%'; thirdChangeEl.className = thirdTone; }
         if (thirdStatusEl) {
           var thirdDelayed = !!(thirdItem && (thirdItem.stale || !homeFresh(thirdItem, 30)));
-          thirdStatusEl.textContent = !thirdItem ? '· 미수신'
+          thirdStatusEl.textContent = third.etf ? '· ' + homeEquityStatus(thirdItem) : !thirdItem ? '· 미수신'
             : thirdDelayed ? '· 시세 지연'
             : third.regular ? '· 현물 거래중'
             : usFuturesSessionOpen() ? '· 선물 거래시간' : '· 선물 마지막 값';
@@ -2780,7 +2823,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var chartEl = card.querySelector('[data-index-field="chart"]');
         if (priceEl) { priceEl.textContent = isFinite(price) ? price.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : '-'; priceEl.className = tone; }
         if (changeEl) { changeEl.textContent = isFinite(rate) ? (change > 0 ? '▲' : change < 0 ? '▼' : '') + Math.abs(rate).toFixed(2) + '%' : '-'; changeEl.className = tone; }
-        if (statusEl) statusEl.textContent = item ? '· ' + (item.status || session.statusLabel || '장중') : '· 데이터 지연';
+        if (statusEl) statusEl.textContent = ['QQQ', 'SPY'].indexOf(key) >= 0 ? '· ' + homeEquityStatus(item)
+          : item ? '· ' + (item.status || session.statusLabel || '장중') : '· 데이터 지연';
         renderHomeIndexChart(chartEl, item && item.chart, key, item && item.price != null && item.change != null ? Number(item.price) - Number(item.change) : null);
       });
     }
@@ -2811,7 +2855,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (session.closed) return;
       var request = window.QuickIndices && typeof window.QuickIndices.fetchFutures === 'function'
         ? window.QuickIndices.fetchFutures()
-        : fetchHomeJson('https://goodbyestar.cloud/futures?symbols=KOSPI%2CKOSDAQ%2CNASDAQ_INDEX%2CSP500_INDEX%2CNASDAQ100%2CSP500%2CDOW%2CKOSPI200_NIGHT%2CVIX%2CWTI%2CGOLD%2CUSDKRW%2CUS10Y%2CBTC%2CSOX&stored_only=true', 12000)
+        : fetchHomeJson('https://goodbyestar.cloud/futures?symbols=KOSPI%2CKOSDAQ%2CNASDAQ_INDEX%2CSP500_INDEX%2CNASDAQ100%2CSP500%2CDOW%2CKOSPI200_NIGHT%2CVIX%2CWTI%2CGOLD%2CUSDKRW%2CUS10Y%2CBTC%2CSOX%2CQQQ%2CSPY%2CSOXX&stored_only=true', 12000)
           .then(function (data) { return data && data.data ? data.data : []; });
       request.then(renderHomeIndices).catch(function () {
         ['primary', 'secondary'].forEach(function (slot) {

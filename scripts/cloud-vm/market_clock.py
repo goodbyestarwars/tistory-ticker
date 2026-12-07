@@ -174,6 +174,47 @@ def is_us_trading_day(day):
     return day.weekday() < 5 and day.strftime('%Y-%m-%d') not in US_HOLIDAYS_2026
 
 
+def us_equity_session(moment=None):
+    """Nasdaq cash sessions, including 23/5 from 2026-12-06 21:00 ET.
+
+    Regular-session/index/breadth jobs keep their existing clocks. This clock is
+    for ETF observations; 21:00 trades belong to the next US business date.
+    """
+    from zoneinfo import ZoneInfo
+    local = (moment or datetime.now(timezone.utc)).astimezone(ZoneInfo('America/New_York'))
+    minute = local.hour * 60 + local.minute
+    day = local.date()
+    expanded = day.isoformat() > '2026-12-06' or (day.isoformat() == '2026-12-06' and minute >= 1260)
+    phase = 'closed'
+    trade_day = day + timedelta(days=1) if expanded and minute >= 1260 else day
+    if expanded and minute >= 1260:
+        if is_us_trading_day(trade_day):
+            phase = 'night'
+    elif is_us_trading_day(day):
+        early = day.isoformat() in ('2026-11-27', '2026-12-24', '2027-11-26')
+        close, after_end = (780, 1020) if early else (960, 1200)
+        if expanded and 235 <= minute < 240:
+            phase = 'handoff'
+        elif expanded and minute < 235:
+            phase = 'night'
+        elif 240 <= minute < 570:
+            phase = 'pre'
+        elif 570 <= minute < close:
+            phase = 'regular'
+        elif close <= minute < after_end:
+            phase = 'after'
+        elif expanded and 1200 <= minute < 1260 and is_us_trading_day(day + timedelta(days=1)):
+            phase = 'maintenance'
+    starts = {'night': 1260, 'pre': 240, 'regular': 570, 'after': 780 if day.isoformat() in
+              ('2026-11-27', '2026-12-24', '2027-11-26') else 960}
+    start = local.replace(hour=starts.get(phase, 0) // 60, minute=starts.get(phase, 0) % 60,
+                          second=0, microsecond=0)
+    if phase == 'night' and minute < 240:
+        start -= timedelta(days=1)
+    return {'phase': phase, 'trading': phase in starts, 'tradeDate': trade_day.isoformat(),
+            'start': start.isoformat(), 'timeZone': 'America/New_York'}
+
+
 def us_session_before_kr_day(target):
     """한국 거래일 target의 장 시작 전(KST 07:00)에 이미 끝나 있는 가장 최근 미국 정규장 날짜.
 

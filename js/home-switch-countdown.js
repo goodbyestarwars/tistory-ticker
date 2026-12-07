@@ -180,7 +180,11 @@
         var targetLabel = '';
         if (market === 'us') {
           var usSession = marketHours && marketHours.us ? marketHours.us(new Date(now)) : null;
-          if (usSession && usSession.phase === 'regular') {
+          if (usSession && usSession.nextTransitionAt && usSession.phase !== 'regular') {
+            targetAt = Date.parse(usSession.nextTransitionAt);
+            targetLabel = { night: '야간 세션 종료까지', pre: '정규장 시작까지', after: '시간외 세션 종료까지',
+              maintenance: '거래소 점검 종료까지', handoff: '프리마켓 재개까지' }[usSession.phase] || '다음 세션까지';
+          } else if (usSession && usSession.phase === 'regular') {
             targetAt = nextUsClose(now, marketHours);
             targetLabel = '정규장 종료까지';
           } else {

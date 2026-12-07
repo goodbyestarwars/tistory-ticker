@@ -52,6 +52,15 @@ CREATE TABLE IF NOT EXISTS home_session_reference (
     symbol TEXT NOT NULL, session TEXT NOT NULL, reference REAL NOT NULL,
     ts INTEGER NOT NULL, PRIMARY KEY(symbol,session)
 );
+CREATE TABLE IF NOT EXISTS us_equity_observations (
+    symbol TEXT NOT NULL, trade_date TEXT NOT NULL, phase TEXT NOT NULL,
+    slot INTEGER NOT NULL, ts INTEGER NOT NULL, observed_ts INTEGER NOT NULL,
+    price REAL NOT NULL, volume REAL, trade_value REAL, bid REAL, ask REAL,
+    source TEXT NOT NULL,
+    PRIMARY KEY(symbol,trade_date,phase,slot)
+);
+CREATE INDEX IF NOT EXISTS idx_us_equity_observed ON us_equity_observations(observed_ts);
+CREATE INDEX IF NOT EXISTS idx_us_equity_symbol_ts ON us_equity_observations(symbol,ts);
 CREATE TABLE IF NOT EXISTS home_session_prices (
     symbol TEXT NOT NULL, session TEXT NOT NULL, slot INTEGER NOT NULL,
     open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL, close REAL NOT NULL,
