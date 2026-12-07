@@ -493,7 +493,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   (function loadMarketTempPage() {
     if (!/^\/(?:page|pages)\/market-temp\/?$/.test(location.pathname)) return;
     var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-    var version = '20261206-briefing-proof';
+    var version = '20261207-sector-oneline';
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -932,7 +932,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         + '<div class="home-overview-grid home-editorial-lead">'
         + '<section class="home-market-board editorial-section hmb2 home-block-column" id="homeMarketBoard">'
         + '<section class="home-market-overview ui-content-block"><div class="home-card-heading"><div><strong class="ui-section-title" data-home-market-field="title">국내 시장</strong><span id="hmbUpdated">오늘의 시장판 · 시세 확인 중</span></div>'
-        + '<div class="home-cb-wrap"><button type="button" class="vol-history-link" data-vol-open="all" data-vol-history hidden aria-expanded="false" aria-controls="volPanel">오늘 변동성 이력</button><span class="home-market-live" data-home-market-field="live">실시간</span></div></div>'
+        + '<div class="home-cb-wrap"><button type="button" class="vol-history-link" data-vol-open="all" data-vol-history hidden aria-expanded="false" aria-controls="volPanel">오늘 변동성 이력</button><span class="home-us-source" data-home-us-source hidden role="group" aria-label="미국 시세 기준"><button type="button" class="vol-history-link" data-home-us-source-pick="cash" aria-pressed="true">현물</button><button type="button" class="vol-history-link" data-home-us-source-pick="futures" aria-pressed="false">선물</button></span><span class="home-market-live" data-home-market-field="live">실시간</span></div></div>'
         + '<div class="hmb2-status" data-hmb-status>'
         + '<dl class="hmb-list hmb2-verdict">'
         + '<div class="hmb2-temp"><dt>증시온도</dt><dd data-market-field="temperature">데이터 확인 중</dd></div>'
@@ -1062,14 +1062,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261120-home-liquidity2';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261207-sector-oneline';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
     var dashboardSection = dashboard.firstElementChild;
     // Own the dependency at the asynchronous dashboard mount as well as in the skin.
     // The shared module guards duplicate loads and rebinds its existing timer.
-    loadHomeScript('https://goodbyestarwars.github.io/tistory-ticker/js/home-switch-countdown.js?v=20261026-restore', 'HomeSwitchCountdown')
+    loadHomeScript('https://goodbyestarwars.github.io/tistory-ticker/js/home-switch-countdown.js?v=20261207-sector-oneline', 'HomeSwitchCountdown')
       .then(function (countdown) { countdown.refresh(); })
       .catch(function (error) { console.warn('시장 카운트다운 초기화 실패', error); });
 
@@ -1517,8 +1517,24 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 전날 종가가 그대로 굳어 있는 카드를 계속 보게 된다(사용자 지적: "미국 실시간 티커에
     // 표현만 되는게 있어"). 본장이 닫혀 있고 지수선물이 열려 있는 시간대에는 이미 수집 중인
     // 나스닥100·S&P500 선물로 바꿔 실제로 움직이는 값을 보여준다.
+    // 2026-12-07 사용자 지시: 23시간 현물(나이트세션) 도입 후 미국 대시보드 기준을 현물/선물 중 고를 수 있게 한다.
+    // 현물: 정규장=공식 지수, 그 밖=현물 ETF(QQQ·SPY·SOXX). 선물: 시간과 무관하게 CME 지수선물. 선택은 이 브라우저에만 저장.
+    function homeUsSourcePref() {
+      try { return localStorage.getItem('home-us-source') === 'futures' ? 'futures' : 'cash'; } catch (e) { return 'cash'; }
+    }
+    function usFuturesState(spot) {
+      return {
+        source: 'futures',
+        keys: ['NASDAQ100', 'SP500'],
+        labels: ['나스닥100 선물(CME)', 'S&P500 선물(CME)'],
+        live: '나스닥100 · S&P500 선물(CME)',
+        statusLabel: usFuturesSessionOpen() ? '선물 거래중' : '선물 마감',
+        subtitle: '미국 지수선물(CME) · 현물 지수와 값이 다름(현물 ' + spot.label + ')'
+      };
+    }
     function usIndexSessionState(now) {
       var spot = usRegularSessionState(now);
+      if (homeUsSourcePref() === 'futures') return usFuturesState(spot);
       if (spot.open) {
         return {
           source: 'spot',
@@ -2327,6 +2343,21 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var updated = document.getElementById('hmbUpdated');
       if (title) title.textContent = session.title;
       if (live) live.textContent = session.live;
+      var usSourceBox = dashboardSection.querySelector('[data-home-us-source]');
+      if (usSourceBox) {
+        usSourceBox.hidden = session.market !== 'us';
+        var pref = homeUsSourcePref();
+        usSourceBox.querySelectorAll('[data-home-us-source-pick]').forEach(function (button) {
+          button.setAttribute('aria-pressed', button.getAttribute('data-home-us-source-pick') === pref ? 'true' : 'false');
+          if (button.__nineBound) return;
+          button.__nineBound = true;
+          button.addEventListener('click', function () {
+            try { localStorage.setItem('home-us-source', button.getAttribute('data-home-us-source-pick')); } catch (e) { /* 저장 불가면 이번 화면만 */ }
+            if (updated && updated.dataset) updated.dataset.homeSession = '';
+            renderHomeIndices(latestHomeIndices || []);
+          });
+        });
+      }
       var sessionSignature = session.keys.join('|') + '·' + (session.subtitle || '');
       if (updated && (!updated.dataset || updated.dataset.homeSession !== sessionSignature)) {
         updated.textContent = session.subtitle;
@@ -2685,6 +2716,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var hours = window.MarketHours;
       var spot = hours && typeof hours.us === 'function' ? hours.us(now) : null;
       var regular = !!(spot && spot.open && spot.phase === 'regular');
+      if (homeUsSourcePref() === 'futures') return { key: 'DOW', label: '다우존스30 선물(CME)', regular: false };
       if (!regular && (now || new Date()).getTime() >= Date.parse('2026-12-07T02:00:00Z')) {
         return { key: 'SOXX', label: '반도체 ETF · SOXX', regular: false, etf: true };
       }
@@ -3622,7 +3654,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (!document.querySelector('link[data-briefing-archive-css]')) {
         var archiveCss = document.createElement('link');
         archiveCss.rel = 'stylesheet';
-        archiveCss.href = archiveBase + 'css/briefing-archive.css?v=20261129-storyboard-wide';
+        archiveCss.href = archiveBase + 'css/briefing-archive.css?v=20261207-sector-oneline';
         archiveCss.setAttribute('data-briefing-archive-css', '1');
         document.head.appendChild(archiveCss);
       }
@@ -3640,7 +3672,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           document.head.appendChild(indexScript);
         }
         var archiveScript = document.createElement('script');
-        archiveScript.src = archiveBase + 'js/briefing-archive.js?v=20261202-no-flash';
+        archiveScript.src = archiveBase + 'js/briefing-archive.js?v=20261207-sector-oneline';
         archiveScript.async = true;
         archiveScript.onload = initArchive;
         archiveScript.onerror = function () {

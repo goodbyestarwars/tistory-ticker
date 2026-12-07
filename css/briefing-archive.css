@@ -5,8 +5,10 @@
 #briefing-search-app .ba-query { display: flex; flex: 1 1 540px; width: 100%; max-width: 720px; min-width: 0; box-sizing: border-box; align-items: stretch; gap: 8px; margin: 0; }
 #briefing-search-app .ba-input { flex: 1; min-width: 0; border: 1px solid var(--ui-border, #ccc); background: var(--ui-surface, #fff); color: inherit; border-radius: 10px; padding: 12px 14px; font: 600 15px Pretendard, sans-serif; }
 #briefing-search-app .ba-submit { padding: 0 22px; background: var(--ui-text, #202020); color: var(--ui-surface, #fff); border: 0; border-radius: 10px; font: 600 14px Pretendard, sans-serif; cursor: pointer; }
-#briefing-search-app .ba-controls { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 20px; }
-#briefing-search-app .ba-controls label { font: 500 12px Pretendard, sans-serif; color: var(--ui-text-muted, #777); display: flex; flex-direction: column; gap: 5px; }
+#briefing-search-app .ba-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0; }
+#briefing-search-app .ba-controls label { font: 500 12px Pretendard, sans-serif; color: var(--ui-text-muted, #777); display: flex; flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; }
+#briefing-search-app .ba-index-state { margin: -2px 0 14px; text-align: left; }
+#briefing-search-app .ba-search-row > .ba-query { flex: 1 1 320px; }
 #briefing-search-app .ba-controls .ba-month-control[hidden] { display: none !important; }
 #briefing-search-app .ba-controls input, #briefing-search-app .ba-controls select { border: 1px solid var(--ui-border, #ccc); border-radius: 9px; padding: 9px 10px; background: var(--ui-surface, #fff); color: inherit; font: 500 13px Pretendard, sans-serif; max-width: 180px; }
 #briefing-search-app .ba-reset { border: 0; padding: 10px; color: inherit; background: transparent; font: 500 13px Pretendard, sans-serif; cursor: pointer; }
@@ -72,8 +74,8 @@ html.dark #briefing-search-app .ba-submit { background: var(--dk-text); color: v
 @media (max-width:720px) {
   #briefing-search-app .ba-search-row { display: block; }
   #briefing-search-app .ba-query { width: 100%; max-width: none; }
-  #briefing-search-app .ba-index-state { margin: 8px 0 0; text-align: left; white-space: normal; }
-  #briefing-search-app .ba-controls { gap: 8px; }
+  #briefing-search-app .ba-index-state { margin: 8px 0 14px; text-align: left; white-space: normal; }
+  #briefing-search-app .ba-controls { gap: 8px; margin-top: 8px; }
   #briefing-search-app .ba-result-header { display: block; }
   #briefing-search-app .ba-result-header small { display: block; margin-top: 6px; }
   #briefing-search-app .ba-title { font-size: 17px; }

@@ -31,9 +31,11 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await page.addScriptTag({content:fs.readFileSync('js/home-sector-rotation.js','utf8')});
   await page.evaluate(()=>HomeSectorRotation.mount(document.querySelector('[data-home-sector-rotation]')));
   await page.waitForSelector('.hsr-grid');
-  assert((await page.locator('.mt-day-flow').innerText()).includes('순매도 전환'));
-  assert((await page.locator('.mt-day-flow').innerText()).includes('-700억'));
-  assert.equal(await page.locator('.mt-day-flow li').count(),2);
+  // 2026-12-07: 로그 대신 처음→지금 요약 한 줄 + 접힌 숫자 표
+  const flowText=await page.locator('.mt-day-flow-sum').innerText();
+  assert(flowText.includes('55% → 35%')&&flowText.includes('-450억')&&flowText.includes('11:15 매도 전환'),flowText);
+  assert.equal(await page.locator('.mt-day-flow tbody tr').count(),2);
+  assert.equal(await page.locator('.mt-day-flow li').count(),0);
   assert(!(await page.locator('#market-temp').innerText()).includes('오늘 신규 진입'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert(await page.locator('.mt-day-flow').evaluate(e=>parseFloat(getComputedStyle(e).paddingLeft)>=14));

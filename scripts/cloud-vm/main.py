@@ -4228,6 +4228,9 @@ def crypto_news_endpoint(request: Request, limit: int = Query(20, ge=1, le=50),
     _check_rate_limit('crypto_news', request, max_per_window=20)
     result = dict(news_aggregator.get_crypto_news(limit=limit))
     result['items'] = news_window.recent_items(result.get('items', []), 'crypto', window_seconds=hours * 3600)
+    # 2026-12-07 사용자 지시: 미국 뉴스와 같은 번역(title_ko)을 붙인다. 방문자를 막지 않도록 캐시만 쓰고
+    # 빠진 제목은 기존 백그라운드 번역으로 넘겨 다음 조회부터 한국어로 나온다(원문 title은 보존).
+    result['items'] = news_aggregator.translate_news_titles(result['items'], max_items=limit, allow_fetch=False)
     return envelope(dict(result, market='crypto', newsWindowHours=hours, newsTimeZone='UTC',
                          source='CoinDesk RSS + Cointelegraph RSS'))
 

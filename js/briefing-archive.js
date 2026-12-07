@@ -122,11 +122,12 @@
       '<form class="ba-query" role="search" autocomplete="off">' +
       '<input type="search" class="ba-input" aria-label="전체 브리핑 검색" placeholder="예: 한화오션, 042660, 방산 해운, 2차전지" />' +
       '<button type="submit" class="ba-submit">검색</button></form>' +
-      '<div class="ba-index-state" role="status" aria-live="polite">전체 기록을 불러오는 중…</div></div>' +
+      // 2026-12-07 사용자 지시: 주제·정렬을 검색창과 같은 한 줄에 둔다(아래 별도 줄은 공간 낭비).
       '<div class="ba-controls"><label class="ba-month-control" hidden>월별 <input type="month" class="ba-month" aria-label="게시일 또는 기준일의 연월" /></label>' +
       '<label>주제 <select class="ba-topic" aria-label="브리핑 주제"><option value="">전체 주제</option></select></label>' +
       '<label>정렬 <select class="ba-sort" aria-label="정렬 기준"><option value="recent">최신순</option><option value="relevance">관련도순</option><option value="oldest">오래된순</option></select></label>' +
-      '<button type="button" class="ba-reset">초기화</button></div>' +
+      '<button type="button" class="ba-reset">초기화</button></div></div>' +
+      '<div class="ba-index-state" role="status" aria-live="polite">전체 기록을 불러오는 중…</div>' +
       '<div class="ba-result-header"><strong class="ba-count"></strong><small>한 글에 여러 종목·산업이 연결될 수 있습니다.</small></div>' +
       '<div class="ba-results" aria-live="polite"></div>' +
       '<button type="button" class="ba-more" hidden>더 보기</button>' +

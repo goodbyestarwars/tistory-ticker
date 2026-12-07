@@ -491,3 +491,11 @@ html.dark #watchlist .wl-flow { color: var(--dk-mute) !important; }
 }
 html.dark #watchlist .wl-group-add:hover { background: var(--dk-hover); }
 html.dark #watchlist .wl-input:focus { background: var(--dk-inner) !important; }
+
+/* 2026-12-07 미국 관심종목 세션 이름표(프리마켓·정규장·애프터마켓·나이트세션) */
+#watchlist .wl-session.wl-session-tag { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 600; line-height: 1.5; background: #f1f5f9; color: #475569; }
+#watchlist .wl-session.wl-session-tag[hidden] { display: none; }
+#watchlist .wl-session-tag[data-us-session="regular"] { background: #e8f5ee; color: #15803d; }
+#watchlist .wl-session-tag[data-us-session="pre"], #watchlist .wl-session-tag[data-us-session="post"] { background: #fff4e5; color: #b45309; }
+#watchlist .wl-session-tag[data-us-session="night"] { background: #eef2ff; color: #4338ca; }
+html.dark #watchlist .wl-session.wl-session-tag { background: rgba(148,163,184,.16); color: var(--dk-text, #e5e7eb) !important; }

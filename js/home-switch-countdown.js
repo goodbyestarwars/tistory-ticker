@@ -157,6 +157,26 @@
         return null;
       }
 
+      var US_NEXT_LABEL = { night: '나이트세션까지', pre: '프리마켓까지', regular: '정규장 시작까지', after: '애프터마켓까지' };
+      var usNextCache = null;
+      // 5분 간격(모든 세션 경계가 5분 단위)으로 앞으로 훑어 현재와 다른 '거래 세션'이 시작되는 시각을 찾는다.
+      // 점검·전환·휴장은 세는 대상이 아니다. 찾은 값은 그 시각이 지날 때까지 재사용한다.
+      function nextUsSessionStart(now, marketHours) {
+        if (!marketHours || !marketHours.us) return null;
+        if (usNextCache && usNextCache.at > now && usNextCache.from <= now) return usNextCache;
+        var step = 5 * 60 * 1000, current = marketHours.us(new Date(now));
+        var curPhase = current && current.phase;
+        if (!curPhase || curPhase === 'unknown') return null;
+        var t = Math.floor(now / step) * step + step;
+        for (var i = 0; i < 6 * 24 * 12; i++, t += step) {
+          var phase = (marketHours.us(new Date(t)) || {}).phase;
+          if (phase === curPhase) continue;
+          if (US_NEXT_LABEL[phase]) { usNextCache = { at: t, label: US_NEXT_LABEL[phase], from: now }; return usNextCache; }
+          curPhase = phase;
+        }
+        return null;
+      }
+
       function tick() {
         var selected = window.HomeMarketSelection && window.HomeMarketSelection.get
           ? window.HomeMarketSelection.get() : 'domestic';
@@ -179,34 +199,10 @@
         var targetAt = null;
         var targetLabel = '';
         if (market === 'us') {
-          var usSession = marketHours && marketHours.us ? marketHours.us(new Date(now)) : null;
-          if (usSession && usSession.nextTransitionAt && usSession.phase !== 'regular') {
-            targetAt = Date.parse(usSession.nextTransitionAt);
-            targetLabel = { night: '야간 세션 종료까지', pre: '정규장 시작까지', after: '시간외 세션 종료까지',
-              maintenance: '거래소 점검 종료까지', handoff: '프리마켓 재개까지' }[usSession.phase] || '다음 세션까지';
-          } else if (usSession && usSession.phase === 'regular') {
-            targetAt = nextUsClose(now, marketHours);
-            targetLabel = '정규장 종료까지';
-          } else {
-            var nyParts = new Intl.DateTimeFormat('en-US', {
-              timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit',
-              hour12: false
-            }).formatToParts(new Date(now)).reduce(function (out, part) {
-              if (part.type !== 'literal') out[part.type] = part.value;
-              return out;
-            }, {});
-            var nyMinute = (Number(nyParts.hour) % 24) * 60 + Number(nyParts.minute);
-            var usTradingDate = nyParts.weekday !== 'Sat' && nyParts.weekday !== 'Sun'
-              && !marketHours.isUsHoliday(new Date(now));
-            var usCloseMinute = usSession && usSession.earlyClose ? 13 * 60 : 16 * 60;
-            if (usTradingDate && nyMinute >= usCloseMinute) {
-              targetAt = nextUsClose(now, marketHours);
-              targetLabel = '다음 정규장 종료까지';
-            } else {
-              targetAt = nextUsOpen(now, marketHours);
-              targetLabel = '정규장 시작까지';
-            }
-          }
+          // 2026-12-07 사용자 지시: 23시간 세션 도입 후 '다음에 시작하는 세션' 이름으로 센다
+          // (나이트세션까지 → 프리마켓까지 → 정규장 시작까지 → 애프터마켓까지). 경계는 공통 MarketHours.us.
+          var nextUs = nextUsSessionStart(now, marketHours);
+          if (nextUs) { targetAt = nextUs.at; targetLabel = nextUs.label; }
         } else {
           var kstNow = marketHours && marketHours.kst ? marketHours.kst(new Date(now)) : null;
           var krTradingDay = marketHours && marketHours.isKrTradingDay

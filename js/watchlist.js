@@ -1009,8 +1009,19 @@
       var sessionLabel = !isUs && hours && hours.krQuoteSession
         ? hours.krQuoteSession(quote).label
         : usSessionLabel(quote.marketState || quote.market_state);
+      // 2026-12-07 사용자 지시: 미국 종목은 프리마켓·정규장 등 세션을 이름표(배지)로 보여준다.
+      // 시세 출처(us-quote)는 야간 체결을 주지 않으므로, 공통 시계가 나이트세션이면 '나이트세션 · 마지막 시세'로 구분한다.
+      var usState = isUs ? String(quote.marketState || quote.market_state || '') : '';
+      if (isUs && usState === 'closed' && hours && hours.us) {
+        var usClock = hours.us();
+        if (usClock && usClock.phase === 'night') sessionLabel = '나이트세션 · 마지막 시세';
+      }
       sessionEl.textContent = sessionLabel;
       sessionEl.hidden = !sessionLabel;
+      if (isUs) {
+        sessionEl.classList.add('wl-session-tag');
+        sessionEl.setAttribute('data-us-session', usState === 'closed' && /나이트/.test(sessionLabel) ? 'night' : usState || 'unknown');
+      }
     }
     if (sameSignature) return;
     var price = Number(quote.price);

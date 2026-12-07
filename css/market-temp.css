@@ -4246,3 +4246,21 @@ html.dark #market-temp :is(.mt-history-metric:not(.is-missing),.mt-history-rank,
   #market-temp .mt-history-pair > :is(.mt-history-glance,.mt-history-sentiment) { grid-column:1 / -1; }
   #market-temp :is(.mt-history-glance,.mt-history-sentiment) .mt-history-values { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+/* 2026-12-07 미국장 신호 한 줄·장중 흐름 요약: 이 두 블록에만 적용(기존 공통 스타일 변경 없음) */
+#market-temp .mt-tm-oneline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 14px; border: 1px solid var(--mt2-line, #e7edf5); border-radius: 12px; font-size: 13px; line-height: 1.5; color: var(--mt2-text, #1f2937); word-break: keep-all; }
+#market-temp .mt-tm-oneline.mt-tm-up { background: color-mix(in srgb, var(--num-up, #d35159) 7%, var(--mt2-bg, #fff)); }
+#market-temp .mt-tm-oneline.mt-tm-down { background: color-mix(in srgb, var(--num-down, #2566d4) 7%, var(--mt2-bg, #fff)); }
+#market-temp .mt-tm-oneline > b { font-size: 15px; font-weight: 600; }
+#market-temp .mt-tm-oneline.mt-tm-up > b { color: var(--num-up, #d35159); }
+#market-temp .mt-tm-oneline.mt-tm-down > b { color: var(--num-down, #2566d4); }
+#market-temp .mt-tm-oneline i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--mt2-sub, #64748b); }
+#market-temp .mt-tm-ol-sep { color: var(--mt2-sub, #94a3b8); }
+#market-temp .mt-day-flow-sum { margin: 12px 0 8px; font-size: 13px; line-height: 1.7; color: var(--text-main); word-break: keep-all; }
+#market-temp .mt-day-flow-sum > span:first-child { color: var(--text-sub); margin-right: 4px; }
+#market-temp .mt-day-flow-more > summary { cursor: pointer; font-size: 12px; color: var(--text-sub); }
+#market-temp .mt-day-flow-wrap { max-height: 300px; overflow: auto; margin-top: 8px; }
+#market-temp .mt-day-flow-wrap table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+#market-temp .mt-day-flow-wrap th, #market-temp .mt-day-flow-wrap td { padding: 5px 8px; border-top: 1px solid var(--ui-border); text-align: right; white-space: nowrap; }
+#market-temp .mt-day-flow-wrap th:first-child, #market-temp .mt-day-flow-wrap td:first-child { text-align: left; }
+#market-temp .mt-day-flow-wrap th { position: sticky; top: 0; background: var(--mt2-bg, #fff); font-weight: 600; color: var(--text-sub); }

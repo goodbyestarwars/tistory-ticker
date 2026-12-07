@@ -17,22 +17,23 @@ const inputs = Object.fromEntries(['spx', 'nas', 'dji', 'sox', 'vix', 'fx'].map(
       await page.route('**/*', r => r.abort());
       await page.setContent('<html class="' + (dark ? 'dark' : '') + '"><body style="margin:16px"><div id="market-temp"><section class="mt-section mt-card mt-tomorrow-card">' + rendered.body + '</section></div></body></html>');
       await page.addStyleTag({ content: css });
-      assert.equal(await page.locator('.mt-tm-verdict > .mt-tm-proof').count(), 1, '판단 안에 신뢰 근거 한 번');
-      assert.equal(await page.locator('.mt-tomorrow-card > .mt-tm-proof').count(), 0, '별도 근거 상자 없음');
+      // 2026-12-07: 판정·미국장·한국장 영향·근거를 한 줄(.mt-tm-oneline)로. 근거 상세 문장은 title로 보존.
+      assert.equal(await page.locator('.mt-tm-oneline').count(), 1, '한 줄 판정');
+      assert.equal(await page.locator('.mt-tm-proof, .mt-tm-brief').count(), 0, '여러 줄 근거 상자 없음');
       assert.equal(await page.locator('.mt-tm-item').count(), 6, '기존 지표6개 유지');
-      const proof = page.locator('.mt-tm-proof');
-      assert.equal(await proof.locator(':scope > b').evaluate(n => getComputedStyle(n).fontSize), '12px', '근거 제목 크기 보존');
-      assert.equal(await proof.locator('.mt-tm-proof-line b').first().evaluate(n => getComputedStyle(n).fontSize), '12.5px', '통계가 판단 제목 크기를 상속하지 않음');
-      assert((await proof.innerText()).includes('41거래일') && (await proof.innerText()).includes('93%') && (await proof.innerText()).includes('78%'), '원래 통계 보존');
+      const line = page.locator('.mt-tm-oneline');
+      const text = await line.innerText();
+      assert(text.includes('41일') && text.includes('93%'), '근거 통계 보존');
+      assert((await line.locator('[title]').getAttribute('title')).includes('78%'), '마감 통계는 상세(title)에 보존');
       const layout = await page.evaluate(() => {
-        const panel = document.querySelector('.mt-tm-verdict'), proof = panel.querySelector('.mt-tm-proof'), brief = panel.querySelector('.mt-tm-brief'), p = panel.getBoundingClientRect(), r = proof.getBoundingClientRect(), indicators = document.querySelector('.mt-tm-why').getBoundingClientRect(), s = getComputedStyle(proof);
-        return { contained: r.bottom <= p.bottom && r.top >= brief.getBoundingClientRect().bottom, fullWidth: r.width >= p.width - 40, after: indicators.top >= p.bottom, background: s.backgroundColor, border: s.borderTopWidth, radius: s.borderRadius, overflow: document.documentElement.scrollWidth > innerWidth };
+        const l = document.querySelector('.mt-tm-oneline').getBoundingClientRect();
+        return { height: l.height, overflow: document.documentElement.scrollWidth > innerWidth };
       });
-      assert(layout.contained && layout.fullWidth && layout.after, JSON.stringify({ width, dark, tone, layout }));
-      assert.equal(layout.background, 'rgba(0, 0, 0, 0)'); assert.equal(layout.border, '1px'); assert.equal(layout.radius, '0px'); assert(!layout.overflow);
+      if (width === 1280) assert(layout.height <= 44, 'PC 한 줄 높이 ' + layout.height);
+      assert(!layout.overflow, JSON.stringify({ width, dark, tone, layout }));
       if (tone === 'up' && process.env.BRIEFING_SCREENSHOT_DIR) await page.locator('.mt-tomorrow-card').screenshot({ path: path.join(process.env.BRIEFING_SCREENSHOT_DIR, 'combined-' + width + '-' + dark + '.png') });
       await page.close();
     }
-    console.log('PASS briefing judgment/proof one panel, statistics and6 indicators unchanged, up/down/flat × desktop/mobile320/390 × light/dark (18 cases)');
+    console.log('PASS briefing one-line verdict with statistics, 6 indicators unchanged, up/down/flat × desktop/mobile320/390 × light/dark (18 cases)');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
