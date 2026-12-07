@@ -126,7 +126,7 @@
     var m = src && src.match(/^(.*\/)js\/foreign-flow\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261208-wave-merge';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261208-live-trend';
   var CHART_OPTIONAL = ['drawing', 'sr', 'memo'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다)
   // 매물대 분석 공통 계산(js/volume-profile-analysis.js, 차트검색과 같은 파일). 못 받으면 분석 패널만 빠진다.
   var VP_ANALYSIS_URL = CHART_BASE + 'js/volume-profile-analysis.js?v=20261019-vp1';
@@ -4955,7 +4955,7 @@
         + '<label class="ff-ichimoku-toggle" title="112·224·448일선. 224일선은 굵은 검정"><input type="checkbox" id="ffMaLongToggle"' + (movingAverageLongEnabled ? ' checked' : '') + ' /> 장기 이평선(112·224·448)</label>'
         + '<label class="ff-ichimoku-toggle" data-study-detail="ichimoku"><input type="checkbox" id="ffIchimokuToggle"' + (ichimokuEnabled ? ' checked' : '') + ' /> 일목균형표(구름) 표시</label>'
         + '<label class="ff-ichimoku-toggle" data-study-detail="bollinger"><input type="checkbox" id="ffBollingerToggle"' + (bollingerEnabled ? ' checked' : '') + ' /> 볼린저 밴드</label>'
-        + '<label class="ff-ichimoku-toggle" data-study-detail="waveband" title="추세 흐름을 빨강(상승)·파랑(하락) 리본으로 표시합니다. 기울기 비교는 직전 움직임보다 강한지, 기간 비교는 더 오래 이어지는지 보여 줍니다. 추세선은 마지막 완성 파동의 기울기로 그은 주선·평행선을 오른쪽 끝까지 직선 연장하고, 종가가 그 선을 넘어 마감한 첫 봉을 돌파·이탈로 표시합니다. 파동마다 기울기·기간 태그가 붙고 태그를 누르면 비교 대상 파동이 함께 강조됩니다. 기존 대·중·소 파동 박스는 이 항목으로 합쳐졌습니다. 점선은 진행 중이며 매매 신호가 아닙니다."><input type="checkbox" id="ffWaveBandToggle"' + (waveBandEnabled ? ' checked' : '') + ' /> 파동 분석</label>'
+        + '<label class="ff-ichimoku-toggle" data-study-detail="waveband" title="추세 흐름을 빨강(상승)·파랑(하락) 리본으로 표시합니다. 기울기 비교는 직전 움직임보다 강한지, 기간 비교는 더 오래 이어지는지 보여 줍니다. 추세선은 진행 중인 파동의 최근 스윙 저점 2개(하락이면 고점 2개)를 이은 선과 평행선을 오른쪽으로 계속 연장하고, 종가가 그 선 밖으로 마감한 첫 봉을 추세 전환 주의로 표시합니다. 파동마다 기울기·기간 태그가 붙고 태그를 누르면 비교 대상 파동이 함께 강조됩니다. 기존 대·중·소 파동 박스는 이 항목으로 합쳐졌습니다. 점선은 진행 중이며 매매 신호가 아닙니다."><input type="checkbox" id="ffWaveBandToggle"' + (waveBandEnabled ? ' checked' : '') + ' /> 파동 분석</label>'
         + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffSupportResistanceToggle"' + (supportResistanceEnabled ? ' checked' : '') + ' /> 지지·저항 표시</label>'
         + '<label class="ff-ichimoku-toggle" title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" id="ffVolMultToggle"' + (volumeMultipleEnabled ? ' checked' : '') + ' /> 거래량 배수 표시</label>'
         + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffVolumeProfileToggle"' + (vpEnabled ? ' checked' : '') + ' /> 매물대 표시</label>'
