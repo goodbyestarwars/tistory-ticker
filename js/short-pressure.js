@@ -193,10 +193,13 @@
   function buildResultHtml(data, displayName) {
     var b = data.breakdownList = [];
     var br = (data.pressure && data.pressure.breakdown) || {};
-    b.push({ label: '공매도 거래비중', value: fmtPct(data.today.short_ratio_pct), score: br.short_ratio, max: 40 });
-    b.push({ label: '공매도 잔고 증감', value: fmtSignedPct(data.balance.change_pct), score: br.balance_increase, max: 30 });
-    b.push({ label: '외국인 순매도 여부', value: data.foreign_net_today < 0 ? '순매도' : '순매수', score: br.foreign_sell, max: 15 });
-    b.push({ label: '기관 순매도 여부', value: data.inst_net_today < 0 ? '순매도' : '순매수', score: br.inst_sell, max: 15 });
+    var mx = data.breakdown_max || { short_ratio: 40, balance_increase: 30, foreign_sell: 15, inst_sell: 15 };
+    var sideText = function (n) { return n == null ? '-' : n < 0 ? '순매도' : '순매수'; };
+    b.push({ label: '공매도 거래비중', value: fmtPct(data.today.short_ratio_pct), score: br.short_ratio, max: mx.short_ratio });
+    if (mx.loan_increase != null) b.push({ label: '대차잔고 증감', value: fmtSignedPct(data.loan && data.loan.change_pct), score: br.loan_increase, max: mx.loan_increase });
+    b.push({ label: '공매도 잔고 증감', value: fmtSignedPct(data.balance.change_pct), score: br.balance_increase, max: mx.balance_increase });
+    b.push({ label: '외국인 순매도 여부', value: sideText(data.foreign_net_today), score: br.foreign_sell, max: mx.foreign_sell });
+    b.push({ label: '기관 순매도 여부', value: sideText(data.inst_net_today), score: br.inst_sell, max: mx.inst_sell });
 
     var grade = data.pressure.grade || {};
     var tone = scoreTone(data.pressure.score);

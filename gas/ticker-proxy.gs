@@ -2178,6 +2178,15 @@ function getForeignFlow(code) {
     return { error: 'INVALID_CODE', message: '6자리 종목코드가 필요합니다.' };
   }
 
+  // 2026-12-08: 네이버 frgn.naver가 stock.naver.com으로 이전돼 크롤링이 실패한다. 서버의
+  // KIS/키움 수급(/foreign-flow, 화면 1차 경로와 같은 원천)을 먼저 쓰고 네이버는 예비로만 남긴다.
+  var vmFlow = kiwoomVmFetch_('/foreign-flow/' + encodeURIComponent(code.toUpperCase()) + '?days=42');
+  if (vmFlow && vmFlow.daily && vmFlow.daily.length) {
+    vmFlow.name = vmFlow.name || '';
+    vmFlow.source = 'vm';
+    return vmFlow;
+  }
+
   var name = '';
   var daily = [];
   var seen = {};
@@ -2481,10 +2490,80 @@ function debugShortTradeNaver(code) {
   return { rowCount: rows.length, sample: rows.slice(0, 3), pages: SHORT_TRADE_LAST_DEBUG };
 }
 
+// 2026-12-08: 네이버 short_trade.naver 이전으로 크롤링이 실패해 서버의 키움 공매도(ka10014)·
+// 대차(ka20068) 계산(/investor-flow, 종목분석 공매도 카드와 같은 원천)을 1차로 쓴다.
+// 서버 점수는 거래비중30/대차증가30/잔고증가20/외국인10/기관10 배분이라 항목별 만점을 같이 내린다.
+function getShortPressureFromVm_(code) {
+  var inv = kiwoomVmFetch_('/investor-flow/' + encodeURIComponent(code.toUpperCase()));
+  var sh = inv && inv.short;
+  if (!sh || !sh.pressure) return null;
+  var flow = kiwoomVmFetch_('/foreign-flow/' + encodeURIComponent(code.toUpperCase()) + '?days=5');
+  var asOf = inv.as_of ? String(inv.as_of).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3') : null;
+  // 장 시작 전 당일 행(거래량 0)은 확정 수급이 아니므로 공매도 기준일과 같은 날의 행을 쓴다.
+  var d0 = null;
+  (flow && flow.daily || []).forEach(function (r) { if (!d0 && r.date === asOf) d0 = r; });
+  var br = sh.pressure.breakdown || {};
+  var loan = inv.loan || {};
+  return {
+    code: code.toUpperCase(),
+    name: inv.name || '',
+    as_of: asOf,
+    balance: { qty: sh.balance_qty, avg_price: sh.avg_price, change_pct: sh.balance_change_pct },
+    loan: { qty: loan.balance_qty, change_pct: loan.balance_change_pct },
+    today: { short_volume: null, total_volume: null, short_ratio_pct: sh.today_ratio_pct },
+    avg_volume_20d: sh.avg_volume_20d,
+    days_to_cover: sh.days_to_cover,
+    foreign_net_today: d0 ? d0.foreign_net : null,
+    inst_net_today: d0 ? d0.inst_net : null,
+    short_squeeze_index: sh.short_squeeze_index,
+    pressure: sh.pressure,
+    breakdown_max: { short_ratio: 30, loan_increase: 30, balance_increase: 20, foreign_sell: 10, inst_sell: 10 },
+    columnMappingVerified: true,
+    source: 'vm',
+    note: '키움 공매도·대차거래 자료 기준입니다. 공매도 압박은 항상 "가능성/추정"이며, 공매도가 주가를 누른다고 단정하지 않습니다.'
+  };
+}
+
+// 2026-12-08: 서버 /investor-flow의 연기금 단독 순매매(키움 ka10059 penfnd_etc, 백만원)를 1차로 쓴다.
+// 예전 네이버 경로는 연기금을 구할 수 없어 기관 합산으로 대체했지만 이제 실제 연기금 값이다.
+function getPensionFundFromVm_(code) {
+  var inv = kiwoomVmFetch_('/investor-flow/' + encodeURIComponent(code.toUpperCase()));
+  var p = inv && inv.pension;
+  if (!p || !p.as_of) return null;
+  var flow = kiwoomVmFetch_('/foreign-flow/' + encodeURIComponent(code.toUpperCase()) + '?days=5');
+  var won = function (v) { return v == null ? null : v * 1000000; };
+  var streak = p.streak || { days: 0, direction: 'flat' };
+  var foreignNet5d = flow && flow.rolling && flow.rolling['5d'] ? flow.rolling['5d'].foreign : 0;
+  var interp = pensionInterpretation_(streak, foreignNet5d);
+  interp.text = String(interp.text || '').replace(/기관/g, '연기금');
+  return {
+    code: code.toUpperCase(),
+    name: inv.name || '',
+    as_of: p.as_of,
+    streak: streak,
+    net_5d: won(p.net_5d),
+    net_20d: won(p.net_20d),
+    net_60d: won(p.net_60d),
+    net_cumulative: won(p.net_cumulative),
+    cumulative_window_days: p.cumulative_window_days,
+    avg_buy_price: null,
+    current_price: p.current_price,
+    return_pct: null,
+    foreign_net_5d: foreignNet5d,
+    interpretation: interp,
+    is_institution_aggregate: false,
+    source: 'vm',
+    note: '키움 투자자별 매매(연기금 등) 순매수 금액 기준입니다. 평균 매수가는 거래 단가 자료가 없어 표시하지 않습니다.'
+  };
+}
+
 function getShortPressure(code) {
   if (!/^[0-9A-Z]{6}$/i.test(code)) {
     return { error: 'INVALID_CODE', message: '6자리 종목코드가 필요합니다.' };
   }
+
+  var vmShort = getShortPressureFromVm_(code);
+  if (vmShort) return vmShort;
 
   var rows = fetchShortTradeRows_(code);
   if (!rows.length) {
@@ -2596,6 +2675,9 @@ function getPensionFund(code) {
   if (!/^[0-9A-Z]{6}$/i.test(code)) {
     return { error: 'INVALID_CODE', message: '6자리 종목코드가 필요합니다.' };
   }
+
+  var vmPension = safeCall(function () { return getPensionFundFromVm_(code); });
+  if (vmPension) return vmPension;
 
   var flow = safeCall(function () { return getForeignFlow(code); });
   if (!flow || flow.error) {

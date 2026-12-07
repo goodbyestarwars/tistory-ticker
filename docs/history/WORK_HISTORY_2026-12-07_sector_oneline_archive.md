@@ -32,3 +32,11 @@
 - 추가(사용자: "헷갈려, 크게 보니까 각도 라벨만 보여, 파동 하위에 각도 넣어줘"): 각 파동의 보이는 구간 가운데 리본 아래에 그 파동 평균 각도 태그(+17° 등)를 달아 확대해서 시작점 라벨이 화면 밖이어도 보이게 함. 전체 각도와 헷갈리던 '급각도 N°'는 '초반 N°'(전환 직후 10봉 안 가장 가파른 구간), 범례 '최근 초반 가속'으로 이름 변경. chart-core `?v=20261204-wave-angle-tag`. 비에이치아이 전체·7~10월 확대 렌더 확인.
 - 추가(사용자: "파동 하위에 각도랑 기간대칭도 넣어줘"): 아래 태그에 기간대칭 추가 — 확정 파동은 '27봉 · 직전 57봉의 0.5배'(0.8~1.25배면 '기간 대칭'), 진행 중 파동은 '직전 52봉의 10% 채움'. chart-core `?v=20261204-wave-time`.
 - 기존 '파동 분석'(자동 파동 구조)과 이름이 겹쳐 옵션 이름을 '각도·기간 대칭'(사용자 선택)으로 변경(내부 키·저장값은 waveband 유지). 툴팁 문자열 안 작은따옴표로 생긴 JS 구문 오류(CI regression)를 수정.
+
+## 2026-12-04 관리자 > 계좌관리 비밀번호 잠금
+- 사용자 지시: "관리자 > 계좌관리 메뉴 전에 패스워드 입력하고 들어갈 수 있게 해줘".
+- 변경(VM): 신규 `account_lock.py` — 비밀번호는 PBKDF2-SHA256(무작위 salt, 20만 회) 해시만 비공개 `account_lock_state.json`(gitignore)에 저장, 5회 연속 오류 시 15분 거부(재시작에도 유지). 잠금 해제는 Google 관리자 이메일에 묶인 서명 쿠키 `nine_acct_unlock`(HttpOnly·Secure·SameSite=None·Partitioned, 30분 무사용 만료·상태 조회마다 연장), 비밀번호 변경 시 서명 키를 새로 만들어 기존 해제 전부 무효. `main.py`: `GET /autotrader/lock`(상태), `POST /autotrader/lock`(action setup/unlock/change/lock, 관리자+Origin, 빈도 10회), `/autotrader/status`·`/autotrader/command`는 관리자 세션에 더해 잠금 해제가 없으면 423(계좌 내용 미전송). 에이전트 동기화(`/autotrader/agent/sync`)·다른 관리자 API(시스템 상태·화면 설정 등)는 그대로.
+- 변경(화면): `js/auto-trader.js`가 먼저 잠금 상태를 읽어 최초 설정(새 비밀번호·확인)/입력 화면을 보이고, 풀린 뒤에만 계좌 상태를 읽는다. 상단 [비밀번호 변경]·[잠그기], 423이면 어느 요청에서든 입력 화면으로 복귀. `js/scanner-terminal.js`의 자동매매 상태 줄은 423이면 '계좌관리 비밀번호로 잠금을 푼 뒤 표시'. CSS `.at-gate`·`.at-lock-bar`, 자원 `?v=20261204-acct-lock`.
+- 검증: 신규 `test/test_account_lock.py` 6건(해시만 저장·계정/만료/위조 토큰 거부·5회 잠금·변경 시 이전 해제 무효·423 시 계좌 데이터 미포함·비관리자/타 Origin 403) 통과, `test_autotrader_control.py`·`test_auto_trader_ui.py`·`test_auto_trader_research_ui.py`·`test_autotrader_menu_end.py`·`test_scanner_terminal.js`·UTF-8 가드 통과. `test_auto_trader_orders.js`·`test_autotrader_activity_names.cjs` 실패는 master 동일. 로컬 하네스(모의 API)로 설정→확인 불일치 안내→잠그기→오답 안내→해제 흐름 확인.
+- 후속: VM 변경은 자동 배포 보호(평일 08:00~20:00 KST)로 20시 이후 반영이라, 그 사이 Pages 화면이 잠금 API 404에 막히지 않도록 404면 기존처럼 연다(서버가 잠그지 않는 상태와 같음). `auto-trader.js?v=20261204-acct-lock2`.
+- 비밀번호 분실 시: Oracle VM에서 `scripts/cloud-vm/account_lock_state.json`을 지우면 다음 접속 때 새로 설정한다. 미완료: 운영 배포 후 최초 비밀번호 설정은 사용자가 직접(관리자 로그인 필요).

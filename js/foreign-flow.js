@@ -1796,16 +1796,28 @@
   function downsideShape_(daily) {
     var rows = (daily || []).filter(function (d) { return d && ['open', 'high', 'low', 'close', 'volume'].every(function (k) { return downsideNum_(d[k]) != null; }) && Number(d.close) > 0; }).slice(-60);
     if (rows.length < 25) return null;
-    var highs = [], lows = [];
+    var highs = [], lows = [], highIdx = [], lowIdx = [];
     for (var i = 2; i < rows.length - 2; i++) {
       var h = Number(rows[i].high), l = Number(rows[i].low), isH = true, isL = true;
       for (var k = i - 2; k <= i + 2; k++) { if (k === i) continue; if (Number(rows[k].high) > h) isH = false; if (Number(rows[k].low) < l) isL = false; }
-      if (isH) highs.push(h); if (isL) lows.push(l);
+      if (isH) { highs.push(h); highIdx.push(i); } if (isL) { lows.push(l); lowIdx.push(i); }
     }
     var last = rows[rows.length - 1], recent = rows.slice(-DOWNSIDE_WINDOW);
     var lowNow = Math.min.apply(null, rows.slice(-5).map(function (d) { return Number(d.low); }));
-    var lowerHigh = highs.length >= 2 ? highs[highs.length - 1] < highs[highs.length - 2] : null;
+    // 꼭지점은 좌우 2봉이 지나야 확정되므로 최근 봉의 새 고점이 비교에서 빠질 수 있다.
+    // 마지막 확정 고점 이후 실제로 더 높은 고점이 나왔다면 '고점이 낮아짐'으로 보지 않는다.
+    var lastH = highs.length ? highs[highs.length - 1] : null;
+    var afterHigh = highIdx.length ? Math.max.apply(null, rows.slice(highIdx[highIdx.length - 1] + 1).map(function (d) { return Number(d.high); }).concat([-Infinity])) : -Infinity;
+    var lowerHigh = highs.length >= 2 ? (afterHigh > lastH ? false : lastH < highs[highs.length - 2]) : null;
     var lowerLow = lows.length >= 2 ? Math.min(lows[lows.length - 1], lowNow) < lows[lows.length - 2] : null;
+    // 저점을 낮춘 뒤 그 저점 직전의 고점을 종가로 넘었다면 하락 구조가 아니라 전환 시도로 본다.
+    var rebound = null;
+    if (lowIdx.length >= 2 && lows[lows.length - 1] < lows[lows.length - 2]) {
+      var li = lowIdx[lowIdx.length - 1], prevHigh = null;
+      for (var q = highIdx.length - 1; q >= 0; q--) { if (highIdx[q] < li) { prevHigh = highs[q]; break; } }
+      var maxClose = Math.max.apply(null, rows.slice(li + 1).map(function (d) { return Number(d.close); }).concat([-Infinity]));
+      if (prevHigh != null && maxClose > prevHigh) rebound = { low: lows[lows.length - 1], lowDate: rows[li].date, high: prevHigh, holding: Number(last.close) > prevHigh };
+    }
     var upVol = [], dnVol = [];
     recent.forEach(function (d, j) {
       var prev = j ? recent[j - 1] : rows[rows.length - DOWNSIDE_WINDOW - 1];
@@ -1819,7 +1831,7 @@
       if (avgVol && range > 0 && Number(d.volume) >= avgVol * 2 && (body - Number(d.low)) / range >= 0.5) climax = d.date;
     });
     return {
-      lowerHigh: lowerHigh, lowerLow: lowerLow, highs: highs.slice(-3), lows: lows.slice(-3),
+      lowerHigh: lowerHigh, lowerLow: lowerLow, rebound: rebound, highs: highs.slice(-3), lows: lows.slice(-3),
       upVol: avg(upVol), dnVol: avg(dnVol), climax: climax, close: Number(last.close), date: last.date
     };
   }
@@ -1928,6 +1940,12 @@
       if (shape.lowerHigh) parts.push('고점이 낮아지고'); if (shape.lowerLow) parts.push('저점도 깨지고');
       if (heavyDown) parts.push('하락일 거래량이 상승일보다 많습니다');
       if (shape.climax) { st4 = 'ok'; msg4 = shape.climax + ' 대량거래와 긴 아래꼬리(투매를 받아낸 봉)가 나왔습니다. 바닥 확인 신호 후보입니다.'; }
+      else if (shape.rebound) {
+        var won = function (v) { return Math.round(v).toLocaleString('ko-KR'); };
+        st4 = 'mid';
+        msg4 = '저점(' + won(shape.rebound.low) + ')을 낮춘 뒤 직전 고점(' + won(shape.rebound.high) + ')을 넘는 반등이 나왔습니다. 하락 구조에서 벗어나려는 전환 시도입니다. '
+          + (shape.rebound.holding ? '종가가 아직 그 고점 위에 있습니다. 다음 눌림에서 저점을 높이는지 확인하세요.' : '다만 종가가 다시 그 고점 아래로 내려왔습니다. 돌파가 유지되는지 확인이 필요합니다.');
+      }
       else if (shape.lowerHigh && shape.lowerLow) { st4 = heavyDown ? 'risk' : 'warn'; msg4 = parts.join(', ') + '. 투매봉은 아직 없습니다.'; }
       else if (shape.lowerLow === false && shape.lowerHigh === false) { st4 = 'ok'; msg4 = '고점과 저점이 함께 높아지는 흐름입니다.'; }
       else { st4 = heavyDown ? 'warn' : 'mid'; msg4 = (parts.length ? parts.join(', ') + '. ' : '') + '하락 구조가 뚜렷하지 않습니다.'; }
