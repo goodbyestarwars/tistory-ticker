@@ -71,6 +71,12 @@ SQLite 중복 방지/시간 정렬/동시 비교/미수신·미제공 값/호출
 동일한 실패가 있어 전체 통과로 보고하지 않는다. 실제 배포는 master→Pages와 Oracle 자동 배포를
 분리해 확인하며 운영 DB 수집은 관리자 화면의 관측 수 증가로 확인한다.
 
+12/7 배포 결과: Pages 성공, 운영 홈 PC/390px 모바일 및 글로벌 지표에서 신규 화면 확인.
+실제 공급자3종목의 파서/임시SQLite 검증 통과. Oracle은 08~20시 자동 배포 보호 중이며
+사용자가 **오늘20시 기존 자동 배포 유지**를 선택했다. 서버 반영 전까지 ETF는 미수신으로
+표시한다. 운영 수집 확인은 아직 완료되지 않았다. 오늘 국내장 구간은 소급 생성하지 않으며
+한미 동시 비교는 다음 실제 겹치는 세션에서 표본이 쌓인 뒤 표시된다.
+
 출처: https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-77
 https://www.nasdaq.com/docs/nasdaq-global-trading-hours-faqs-for-issuers
 https://www.nasdaqtrader.com/TraderNews.aspx?id=DN2026-8
