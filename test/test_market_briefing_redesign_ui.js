@@ -32,8 +32,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await page.evaluate(()=>HomeSectorRotation.mount(document.querySelector('[data-home-sector-rotation]')));
   await page.waitForSelector('.hsr-grid');
   // 2026-12-07: 로그 대신 처음→지금 요약 한 줄 + 접힌 숫자 표
-  const flowText=await page.locator('.mt-day-flow-sum').innerText();
-  assert(flowText.includes('55% → 35%')&&flowText.includes('-450억')&&flowText.includes('11:15 매도 전환'),flowText);
+  const flowText=await page.locator('.mt-df-visual').innerText();
+  assert(flowText.includes('35%')&&flowText.includes('시작 55%')&&flowText.includes('-450억')&&flowText.includes('11:15 매도 전환'),flowText);
   assert.equal(await page.locator('.mt-day-flow tbody tr').count(),2);
   assert.equal(await page.locator('.mt-day-flow li').count(),0);
   assert(!(await page.locator('#market-temp').innerText()).includes('오늘 신규 진입'));

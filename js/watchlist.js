@@ -1018,10 +1018,10 @@
       }
       sessionEl.textContent = sessionLabel;
       sessionEl.hidden = !sessionLabel;
-      if (isUs) {
-        sessionEl.classList.add('wl-session-tag');
-        sessionEl.setAttribute('data-us-session', usState === 'closed' && /나이트/.test(sessionLabel) ? 'night' : usState || 'unknown');
-      }
+      // 2026-12-08 사용자 지시: 국내(정규장·프리/애프터·NXT·장 마감)도 미국과 같은 이름표·색으로 통일한다.
+      sessionEl.classList.add('wl-session-tag');
+      sessionEl.setAttribute('data-session', sessionKind(sessionLabel));
+      if (isUs) sessionEl.setAttribute('data-us-session', usState === 'closed' && /나이트/.test(sessionLabel) ? 'night' : usState || 'unknown');
     }
     if (sameSignature) return;
     var price = Number(quote.price);
@@ -1555,6 +1555,17 @@
   }
 
   // js/us-stocks.js의 marketStateLabel()과 같은 문구(장전/정규장/장후/장 마감).
+  // 세션 이름표 색 분류: 국내·미국 공통 문구 기준(정규/프리·장전/애프터·장후·시간외/나이트/마감·휴장)
+  function sessionKind(label) {
+    var t = String(label || '');
+    if (/나이트/.test(t)) return 'night';
+    if (/휴장|마감|미수신/.test(t)) return 'closed';
+    if (/프리|장전|장 시작 전|동시호가/.test(t)) return 'pre';
+    if (/애프터|장후|시간외/.test(t)) return 'post';
+    if (/정규|장중/.test(t)) return 'regular';
+    return 'unknown';
+  }
+
   function usSessionLabel(state) {
     return global.NineUI.marketSessionLabel(state);
   }
