@@ -4414,7 +4414,7 @@
     return global.NineAPI.domesticQuotes(codes, {request:fetchJson_});
   }
 
-  function activeStockRows_(scan, wicsMap) {
+  function activeStockRows_(scan, wicsMap, groupByIndustry) {
     var board = scan && scan.data && Array.isArray(scan.data.rows);
     var etfNames = {};
     (global.KRX_ETF_NAMES || []).forEach(function (name) { etfNames[name] = true; });
@@ -4430,13 +4430,22 @@
       var classification = (wicsMap || {})[row.code] || DOMESTIC_SECTOR_FALLBACKS[row.code] || {};
       // 공통 업종 사전의 대표 업종으로 묶고 시세·선별 조건은 보존한다.
       row.sector = String(classification.industry || '업종 미확인');
+      // 국내 주요종목 표시에서만 반도체 가치사슬을 상위 카드 하나로 묶는다.
+      // 공통 대표 업종·개인 카테고리·로테이션의 원본은 바꾸지 않는다.
+      row.subsector = '';
+      if (groupByIndustry && ['반도체', '메모리반도체', '반도체 제조', '반도체 설계·IP', '반도체 장비', '반도체 소재·부품', '반도체 패키징·검사', '반도체·기타'].indexOf(row.sector) >= 0) {
+        var detail = classification.detailEvidence || {};
+        row.subsector = detail.verified && detail.parent === '반도체' && detail.sector === row.sector && detail.displaySubsectorSource && detail.displaySubsectorReviewedAt && detail.displaySubsector
+          ? String(detail.displaySubsector) : row.sector === '반도체 제조' ? '반도체 제조(세부 미확인)' : row.sector === '반도체' ? '반도체·기타' : row.sector;
+        row.sector = '반도체';
+      }
       row.market = row.market || classification.market || '';
       return row;
     }).filter(function (row) { return row.sector && row.sector !== '기타' && row.sector !== '미분류'; });
   }
 
-  function activeStockGroups_(scan, wicsMap) {
-    var rows = activeStockRows_(scan, wicsMap);
+  function activeStockGroups_(scan, wicsMap, groupByIndustry) {
+    var rows = activeStockRows_(scan, wicsMap, groupByIndustry);
     var bySector = {};
     rows.forEach(function (row) {
       if (!bySector[row.sector]) bySector[row.sector] = [];
@@ -4500,7 +4509,7 @@
     function cardHtml(key) {
       var sector = key.slice(key.indexOf('|') + 1);
       var kind = key.slice(0, key.indexOf('|'));
-      var rows = groups[key].map(function (entry) {
+      function stockRowHtml(entry) {
         var quote = entry.quote && Object.keys(entry.quote).length ? entry.quote : entry.item;
         var rate = Number(quote.changeRate);
         var direction = isFinite(rate) && rate > 0 ? 'sector-up' : isFinite(rate) && rate < 0 ? 'sector-down' : 'sector-flat';
@@ -4514,11 +4523,26 @@
           + '<span class="sector-row-name"><span class="mt-all-stock-name" title="' + escapeHtml(entry.item.name) + '">' + escapeHtml(entry.item.name) + '</span></span>'
           + '<span><span class="sector-row-price">' + priceText + '</span><span class="sector-row-rate ' + direction + '">' + rateText + '</span>' + (market ? '<small class="mt-all-stock-market ' + market.toLowerCase() + '">' + market + '</small>' : '') + (quote.quoteBasis ? '<small class="mt-all-stock-quote-basis">' + escapeHtml(quote.quoteBasis) + '</small>' : '') + '</span>'
           + '</button>';
-      }).join('');
+      }
+      var entries = groups[key];
+      var rows;
+      if (entries.some(function (entry) { return entry.item.subsector; })) {
+        var subgroups = Object.create(null);
+        entries.forEach(function (entry) {
+          var label = entry.item.subsector || '세부 업종 미확인';
+          if (!subgroups[label]) subgroups[label] = [];
+          subgroups[label].push(entry);
+        });
+        rows = Object.keys(subgroups).map(function (label) {
+          return '<div class="mt-all-stock-subsector"><div class="mt-all-stock-subsector-title">' + escapeHtml(label) + ' <small>' + subgroups[label].length + '종목</small></div><div class="mt-all-stock-rows">' + subgroups[label].map(stockRowHtml).join('') + '</div></div>';
+        }).join('');
+      } else {
+        rows = '<div class="mt-all-stock-rows">' + entries.map(stockRowHtml).join('') + '</div>';
+      }
       var summary = (summaries || {})[key];
       var groupAdopt = kind === 'cand' ? '<span class="mt-group-adopt" role="button" tabindex="0" data-adopt-group="' + escapeHtml(key) + '" title="이 업종 종목을 한 번에 내 카테고리로">＋ ' + groups[key].length + '종목 한 번에 편입</span>' : '';
       return '<section class="sector-card' + (kind ? ' is-' + kind : '') + '"><div class="sector-card-title">' + escapeHtml(sector) + ' <small>' + groups[key].length + '종목</small>' + (global.NineUI.categoryBreadth ? global.NineUI.categoryBreadth(groups[key].map(function (entry) { var quote = entry.quote && Object.keys(entry.quote).length ? entry.quote : entry.item; return quote.changeRate; })) : '') + groupAdopt
-        + (summary ? '<span class="mt-all-stock-sector-total" title="' + (summary.scanTotal ? '스캔 선별 종목의 거래대금 합계(장중 추가 종목 제외)' : '조회 종목의 거래대금 합계') + '">' + formatFlowAmount_(summary.total) + '</span>' : '') + '</div><div class="mt-all-stock-rows">' + rows + '</div></section>';
+        + (summary ? '<span class="mt-all-stock-sector-total" title="' + (summary.scanTotal ? '스캔 선별 종목의 거래대금 합계(장중 추가 종목 제외)' : '조회 종목의 거래대금 합계') + '">' + formatFlowAmount_(summary.total) + '</span>' : '') + '</div>' + rows + '</section>';
     }
     function byTotal(a, b) {
       var totals = summaries || {};
@@ -4578,7 +4602,7 @@
       options.readOnly ? Promise.resolve(null) : fetchSectorConfig_().catch(function () { return null; })]).then(function (results) {
       var sources = results[2];
       categoryConfig = results[3];
-      var allGroups = sources.scan ? activeStockGroups_(sources.scan, results[1]) : [];
+      var allGroups = sources.scan ? activeStockGroups_(sources.scan, results[1], options.readOnly) : [];
       if (allGroups.length) {
         var quotes = {};
         var boardRows = sources.board && sources.board.data && sources.board.data.rows || [];
@@ -4606,7 +4630,7 @@
         var addedCount = 0;
         if (sources.board) {
           var additions = {};
-          activeStockRows_(sources.board, results[1]).forEach(function (row) {
+          activeStockRows_(sources.board, results[1], options.readOnly).forEach(function (row) {
             if (seenCodes[row.code] || !groupsBySector[row.sector]) return;
             seenCodes[row.code] = true;
             row.quoteBasis = '시세';
@@ -4619,7 +4643,7 @@
             groupsBySector[sector].rows = additions[sector].sort(function (a, b) { return b.tradingValue - a.tradingValue; }).concat(groupsBySector[sector].rows);
           });
           // 스캔에 없던 새 섹터도 같은 섹터 합계·구성 종목 수 기준을 충족할 때만 추가한다.
-          activeStockGroups_(sources.board, results[1]).forEach(function (group) {
+          activeStockGroups_(sources.board, results[1], options.readOnly).forEach(function (group) {
             if (groupsBySector[group.sector]) return;
             group.rows.forEach(function (row) { row.quoteBasis = '시세'; });
             allGroups.push(group);
@@ -4630,7 +4654,7 @@
         return { snapshot: sources.scan, groups: allGroups, quoteCount: quoteCount, addedCount: addedCount,
           quoteAt: quoteCount ? sources.board.data.scannedAt : '' };
       }
-      return { snapshot: sources.board, groups: sources.board ? activeStockGroups_(sources.board, results[1]) : [], quoteCount: 0 };
+      return { snapshot: sources.board, groups: sources.board ? activeStockGroups_(sources.board, results[1], options.readOnly) : [], quoteCount: 0 };
     }).then(function (selection) {
       var snapshot = selection.snapshot;
       var allGroups = options.readOnly ? selection.groups : regroupByCategories_(selection.groups, categoryConfig);
@@ -4663,7 +4687,7 @@
       function visibleItems_(groups) {
         return groups.reduce(function (out, group) {
           return out.concat(group.rows.map(function (item) {
-            return { code: item.code, name: item.name, sector: group.sector, kind: group.kind, price: item.price, changeRate: item.changeRate, market: item.market, quoteBasis: item.quoteBasis };
+            return { code: item.code, name: item.name, sector: group.sector, subsector: options.readOnly ? item.subsector : '', kind: group.kind, price: item.price, changeRate: item.changeRate, market: item.market, quoteBasis: item.quoteBasis };
           }));
         }, []);
       }
@@ -4675,7 +4699,7 @@
         var summaries = {};
         groups.forEach(function (group) { summaries[(group.kind || '') + '|' + group.sector] = group; });
         panel.innerHTML = '<section class="mt-all-stock-browser">'
-          + '<div class="mt-all-stock-head"><div><strong>' + (options.readOnly ? '거래 활발종목 · 업종별' : '주요 섹터 카드') + '</strong><span>거래가 활발한 일부 종목을 업종별로 보여줍니다. 전체 상장종목은 포함하지 않습니다.</span></div><span data-all-stock-count>' + total.toLocaleString('ko-KR') + '종목 · ' + escapeHtml(scannedAt) + ' 기준' + (isBoard ? '' : ' · 일일 스캔') + '</span></div>'
+          + '<div class="mt-all-stock-head"><div><strong>' + (options.readOnly ? '거래 활발종목 · 업종별' : '주요 섹터 카드') + '</strong><span>거래가 활발한 일부 종목을 업종별로 보여줍니다. 전체 상장종목은 포함하지 않습니다.' + (options.readOnly ? ' 반도체는 상위 산업으로 합산하고 세부 업종을 구분합니다.' : '') + '</span></div><span data-all-stock-count>' + total.toLocaleString('ko-KR') + '종목 · ' + escapeHtml(scannedAt) + ' 기준' + (isBoard ? '' : ' · 일일 스캔') + '</span></div>'
           + '<div class="mt-all-stock-toolbar"><label><span class="mt-all-stock-search-label">종목 검색</span><input type="search" data-all-stock-search placeholder="종목명 또는 코드" value="' + escapeHtml(state.query) + '" autocomplete="off"></label><button type="button" data-all-stock-refresh>목록 새로고침</button>' + (options.readOnly ? '' : '<button type="button" data-theme-picker-open>＋ 테마로 카테고리 추가</button>') + '</div>'
           + '<p class="mt-all-stock-legend"><b>' + (isBoard ? '현재가' : '최근 거래일 가격·등락률') + '</b> · <b class="mt-legend-up">▲ 상승</b> · <b class="mt-legend-down">▼ 하락</b><br><b>선정 기준</b> · 종목 거래대금 10억원 이상' + (isBoard ? ' · 거래량 1만 주 이상' : ' · 스캔값은 거래량 미제공') + '<br>등락이 0.5% 미만이면서 거래대금도 50억원 미만인 종목 제외 · 확인된 시총 1,000억원 미만 제외 · ETF·ETN·스팩 제외'
           + (!isBoard ? '<br>스캔: 선별 기준시각의 가격 · 시세: 시장판 조회값' + (selection.quoteCount ? ' (' + escapeHtml(selection.quoteAt) + ' 기준 · ' + selection.quoteCount + '종목)' : '') : '')
