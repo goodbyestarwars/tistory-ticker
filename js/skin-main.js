@@ -2813,16 +2813,16 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var card = homeIndexCard(index === 0 ? 'primary' : 'secondary');
         var item = bySymbol[key];
         if (!card) return;
-        var price = item && Number(item.price);
-        var change = item && Number(item.change);
-        var rate = item && Number(item.change_rate);
-        var tone = !isFinite(change) || change === 0 ? 'home-neutral' : change > 0 ? 'home-positive' : 'home-negative';
+        var price = item ? homeNum(item.price) : null;
+        var change = item ? homeNum(item.change) : null;
+        var rate = item ? homeNum(item.change_rate) : null;
+        var tone = homeTone(change);
         var priceEl = card.querySelector('[data-index-field="price"]');
         var changeEl = card.querySelector('[data-index-field="change"]');
         var statusEl = card.querySelector('[data-index-field="status"]');
         var chartEl = card.querySelector('[data-index-field="chart"]');
-        if (priceEl) { priceEl.textContent = isFinite(price) ? price.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : '-'; priceEl.className = tone; }
-        if (changeEl) { changeEl.textContent = isFinite(rate) ? (change > 0 ? '▲' : change < 0 ? '▼' : '') + Math.abs(rate).toFixed(2) + '%' : '-'; changeEl.className = tone; }
+        if (priceEl) { priceEl.textContent = Number.isFinite(price) ? price.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : '-'; priceEl.className = tone; }
+        if (changeEl) { changeEl.textContent = Number.isFinite(rate) ? (change > 0 ? '▲' : change < 0 ? '▼' : '') + Math.abs(rate).toFixed(2) + '%' : '-'; changeEl.className = tone; }
         if (statusEl) statusEl.textContent = ['QQQ', 'SPY'].indexOf(key) >= 0 ? '· ' + homeEquityStatus(item)
           : item ? '· ' + (item.status || session.statusLabel || '장중') : '· 데이터 지연';
         renderHomeIndexChart(chartEl, item && item.chart, key, item && item.price != null && item.change != null ? Number(item.price) - Number(item.change) : null);

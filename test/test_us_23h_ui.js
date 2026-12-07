@@ -44,3 +44,13 @@ assert.match(fields['[data-equity-monitor-comparison]'].textContent,/KOSPI−QQQ
 assert.match(fields['[data-equity-monitor-comparison]'].textContent,/KOSDAQ: 동시 관측 2개 이상 필요/);
 assert.ok(!fields['[data-equity-monitor-quotes]'].innerHTML.includes('NaN'));
 console.log('PASS 23/5 ETF selection, maintenance, stale/missing quotes, matched comparisons and shared mobile panel');
+
+const renderLoopStart=src.indexOf('      session.keys.forEach(function (key, index) {', src.indexOf('    function renderHomeIndices'));
+const renderLoopEnd=src.indexOf('\n      });',renderLoopStart)+'\n      });'.length;
+const cells={price:{},change:{},status:{},chart:{}};
+context.session={keys:['QQQ']};context.bySymbol={QQQ:{price:null,change:null,change_rate:null}};
+context.homeIndexCard=()=>({querySelector:selector=>cells[selector.match(/"([^"\]]+)"/)[1]]});
+context.homeTone=x=>x==null?'neutral':'other';context.renderHomeIndexChart=()=>{};
+vm.runInContext(src.slice(renderLoopStart,renderLoopEnd),context);
+assert.equal(cells.price.textContent,'-');assert.equal(cells.change.textContent,'-');
+console.log('PASS missing ETF quotes never become zero prices or zero returns');
