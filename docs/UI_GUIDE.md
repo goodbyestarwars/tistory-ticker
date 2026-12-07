@@ -4,6 +4,8 @@
 
 거래량 제목과 평균 100 안내는 시장 카드마다 한 번씩, 지수별 막대 아래에는 숫자만 표시한다. 공통 차트의 봉 주기·작도·독립차트 버튼은 윗선을 맞춘다.
 
+2026-12-07 폰트 로딩: `css/fonts.css`가 명조와 Pretendard v1.3.9의 공식 부분집합 선언을 함께 소유한다. style.css·legal.css에서 외부 Pretendard CSS import를 제거해 CDN CSS 발견 요청을 줄인다. 실제 WOFF2 주소·가변 굵기·범위·명조 메트릭은 보존한다. 두 글꼴의 font-display:block은 브라우저의 유한한 초기 대기 동안 기본 글꼴 노출을 줄이며, 느린 통신/실패에는 폴백이 가능하다. 화면 전체를 숨기거나 JS로 폰트 완료를 기다리지 않는다.
+
 ## 전역 그래프 채움색 — 공통 팔레트 (2026-11-06)
 
 상승·매수 방향의 **차트 채움색**은 `#FAE8E7`(연한 빨강), 하락·매도 방향의 **차트 채움색**은 `#E4EDF8`(연한 파랑)이다. 단일 출처는 항상 로드되는 `css/ui-system.css`의 `--chart-fill-up`·`--chart-fill-down`이며, SVG/CSS는 직접 변수 참조, LWC Canvas는 공통 `NineUI.chartFill(up)`로 실색을 읽는다. 로드 전 폴백도 동일 HEX다.
@@ -151,7 +153,7 @@ PNG 파일명은 `종목코드_주기_YYYY-MM-DD.png`. 클립보드는 HTTPS 및
 
 ## 명조·종목분석 카드 (2026-11-05)
 
-`css/fonts.css`가 Noto Serif KR 가변 웹폰트·유니코드 부분집합·swap·`--font-serif`의 단일 출처다.
+`css/fonts.css`가 Noto Serif KR 가변 웹폰트·유니코드 부분집합·block·`--font-serif`의 단일 출처다.
 `style.css`와 독립 문서 `css/legal.css`에서 가져온다. 기존 명조 역할만 변경하며 Pretendard UI·숫자·버튼은 유지한다.
 기존 별도 Bold 패밀리에 weight 400을 주던 제목·SVG 문구도 실제 700으로 승계한다. 400/600/700은 실제 웹폰트 굵기를 쓰며 font-synthesis를 끈다.
 2026-11-05 후속: 공식 Google Fonts v32 가변 WOFF2 unicode-range를 공통 fonts.css에서 직접 선언해 중간 Google CSS 요청을 없앤다. 각 부분집합은 필요한 글자에만 내려받는다.
