@@ -3,7 +3,7 @@
 - 변경(`gas/ticker-proxy.gs`): foreignFlow는 서버 `/foreign-flow`(KIS/키움) 1순위, shortPressure는 `/investor-flow` 키움 공매도·대차 점수(항목별 만점 30/30/20/10/10을 `breakdown_max`로 전달, 외국인·기관은 공매도 기준일 행), pensionFund는 키움 연기금 단독 순매매(백만원→원, 평균매수가 없음). 네이버 경로는 예비로 유지. `js/short-pressure.js` 대차 항목·만점 표시, `js/pension-fund.js` 연기금 단독이면 제목에서 '기관 합산 추정치' 제거.
 - 차트 모양(`js/foreign-flow.js` `downsideShape_`): 미확정 최근 고점이 마지막 확정 고점보다 높으면 '고점 낮아짐'으로 보지 않음, 저점 갱신 뒤 직전 고점을 종가로 넘으면 '전환 시도'로 판정. 비에이치아이 실일봉: 저점 31,550 → 직전 고점 41,150 돌파, 현재 종가 37,850은 그 아래(돌파 유지 확인 필요) 문구.
 - 검증: 운영 서버에서 수정본 shim 실행(083650·005930) 3개 액션 정상 응답, node --check 통과.
-- 미완료: 서버 공매도 점수의 외국인·기관 항목은 장 시작 전 당일 0행 기준으로 계산돼 0점일 수 있음(서버 investor_flow 별도 과제).
+- 후속(같은 날): `investor_flow.fetch_stock`이 장 시작 전 투자자 순매매 전부 0인 당일 행을 앞에서 제외 → 공매도 점수 외국인·기관 항목과 연기금 연속일이 직전 거래일 기준으로 계산됨. pytest test_investor_flow 11 passed.
 
 ## 2026-12-08 GAS 웹앱 제거: ticker-proxy를 Oracle 서버 `/gas`로 이전
 - 원인: GAS 웹앱 배포 2개가 모두 HTTP 404(배포 삭제). 펀더멘탈 탭 등 GAS 호출 19개 파일이 실패.
