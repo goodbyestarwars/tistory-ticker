@@ -11,6 +11,7 @@
 - 변경: 홈 미국 [현물][선물]을 세그먼트 토글로(`home-us-seg`). 장중 흐름을 상승 비중 선 그래프 + 주체별 누적 수급 미니 차트 카드로(표는 접힘 유지). 관심종목 세션 이름표를 국내·미국 공통 `data-session` 색(정규 초록·프리/애프터 주황·나이트 남색·마감 회색)으로. 브리핑은 검색창 → '전체 N건 · 색인 날짜 · 초기화' → 주제·정렬 순. PC 헤더 검색창 margin-top 8px.
 - 검증: 구문 검사, test_briefing_archive·test_market_temp_briefing·test_utf8_asset_guard 통과. 브라우저 테스트는 로컬 Playwright 없음(CI 확인).
 - 배포: master → Pages. 미완료: 로그인 화면 실측.
+- 후속(사용자 화면 지시): 브리핑 주제·정렬을 검색 버튼 오른쪽으로, '전체 N건 · 색인 · 초기화'는 아래 오른쪽 끝으로 재배치.
 - 보관: 가장 오래된 1건을 `docs/history/WORK_HISTORY_2026-12-07_sector_oneline_archive.md`로 이동.
 
 ## 2026-12-07 HOT 섹터 공통화·미국장 신호 한 줄·장중 흐름 요약·미국 세션 표시
