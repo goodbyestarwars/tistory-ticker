@@ -3,7 +3,8 @@
 - 변경: `gas/ticker-proxy.gs` 원본을 고치지 않고 `scripts/cloud-vm/gas_shim.js`(Node 런타임: UrlFetchApp·CacheService 파일 캐시·PropertiesService env·Utilities)로 요청마다 실행, `legacy_gas.py`+`GET /gas`(동일 쿼리 15초 메모·동시 4개·IP당 분당 240)로 노출. 화면의 GAS 주소를 `https://goodbyestar.cloud/gas`로 교체. goodbyestar.cloud 내부 호출은 127.0.0.1:8080+서버 키로 돌린다. 공개 범위는 기존 GAS 익명 GET과 동일, doPost(Groq, 이미 비활성)는 열지 않음.
 - 검증: 신규 test_gas_shim_runtime.js, shared_ui_api 폴백 조건 수정 후 통과. 로컬에서 ?codes·?market=1·?news·?action=fundamentals 응답 확인.
 - 기존 결함(이번 범위 밖): 네이버 frgn.naver·short_trade.naver가 stock.naver.com으로 302 이동돼 GAS의 foreignFlow 폴백·연기금·공매도 압박은 GAS 시절에도 PARSE_FAILED. KRX 공시 RSS 별도 GAS(AKfycbxGl…)는 원본이 저장소에 없어 이전 불가(빈 결과 처리).
-- 배포: master → Pages + VM 자동 배포. 미완료: 운영 `/gas` 실측은 배포 후 확인.
+- 운영 확인: `/gas`의 codes·market·rankNews·bubble·flowChart·patternScan·investSignal·strategyScan·news·fundamentals 모두 200 응답(2026-12-08 03:40 KST), Pages 주소 교체 반영.
+- 후속: 공매도 과열 위험 승격 게이트(investor_flow)가 죽은 KRX 공시 GAS를 쓰던 것을 서버 공통 공시 피드(domestic_news.get_disclosures, KIND+DART)로 교체. 화면 공시 패널은 원래 VM `/domestic-disclosures`가 1순위라 영향 없었음.
 
 ## 2026-12-08 파동 분석 추세선: 지난 파동 대신 진행 파동을 앞으로 연장
 - 사용자 지적(DB 차트 비교 그림): "넌 이미 지난 걸 그렸고 난 예측해서 쭉 그린 거야, 저 빨간선에서 빠지면 추세가 바뀌겠다".
