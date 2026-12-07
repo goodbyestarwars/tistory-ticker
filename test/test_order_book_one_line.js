@@ -51,7 +51,7 @@ t.configure(bucket(300,100,30,40000,0,10),prior,1,false);
 assert.match(t.combinedFlow(now).text,/방향 미확인분 제외/);
 t.partial();assert.match(t.combinedFlow(now).text,/연속 60초/);
 t.stale();assert.match(t.combinedFlow(now).text,/연속 60초/);
-t.resetFlow();assert.match(t.combinedFlow(now).text,/미확인/);
+t.resetFlow();assert.match(t.combinedFlow(now).text,/관측 대기/);
 assert.match(t.bookOneLine({asks:[],bids:[]},{}),/양쪽 호가/);
 console.log('PASS strength, speed, money, depth, price, mixed/absorption, partial and reset');
 // 키움 0B(_AL 통합) 체결이 주 피드일 때도 같은 통합 호가와 결합해 흐름을 판정한다(2026-12-04 장중 회귀).

@@ -1048,18 +1048,40 @@
   function unifiedBook(book) {
     return (state.lastBookMeta || {}).market==='KRX+NXT 통합' || book.source==='한국투자증권 Open API';
   }
-  function combinedFlow(now) {
+  // The market clock is not proof that this stock trades on NXT. Outside the
+  // regular session require an actual dated print from the current phase.
+  function tradeSessionState(now) {
     var session = global.MarketHours && global.MarketHours.krCash(new Date(now));
-    if (session && session.phase === 'closed' && !session.nxtOpen)
-      return {text:session.label + ' · 체결 흐름은 거래 시간에 관측합니다'};
+    if (!session) return null;
+    var closed = session.phase === 'closed' && !session.nxtOpen;
+    var kst = new Date(now + 32400000), minute = kst.getUTCHours()*60 + kst.getUTCMinutes();
+    var starts = {pre:480, preAuction:510, nxt:930, afterClose:940, after:960};
+    var startAt = kst.setUTCHours(0,0,0,0) - 32400000 + (starts[session.phase] || 540)*60000;
+    var latest = state.liveTrades[0], at = latest && latest.date === kstDay(now)
+      ? tradeTimestamp(latest.date,latest.time) : NaN;
+    var fresh = Number.isFinite(at) && at >= startAt && at <= now && now-at < 60000;
+    return {session:session, closed:closed, outside:session.phase !== 'regular',
+      afterRegular:minute >= 930, startAt:startAt, fresh:fresh,
+      idle:closed ? session.label + ' · 체결 흐름 관측 종료'
+        : minute >= 930 ? '정규장 종료 · 시간외 개별 체결 미수신'
+        : session.label + ' 시간대 · 개별 체결 미수신'};
+  }
+
+  function combinedFlow(now) {
+    var context = tradeSessionState(now), session = context && context.session;
+    if (context && context.closed) return {text:context.idle};
+    if (context && (session.closeAuction || session.phase === 'preAuction' || session.phase === 'afterClose'))
+      return {text:session.label + ' · 단일가격 체결 구간(연속매매 흐름 비교 제외)'};
+    if (context && context.outside && !context.fresh) return {text:context.idle};
     var prefix=[String(state.code),kstDay(now)].join('/')+'/';
     var sameScope=flowKey===prefix+'KIS/H0UNCNT0' || flowKey===prefix+'Kiwoom/AL';
-    if(!sameScope) return {text:'체결 흐름 미확인 · ' + (state.tradeFeedStatus || '동일 시장 개별 체결 미수신')};
+    if(!sameScope) return {text:'체결 흐름 관측 대기 · ' + (state.tradeFeedStatus || '동일 시장 개별 체결 미수신')};
     if(!state.lastBookMeta || !state.lastBookMeta.ws)
       return {text:'체결 수신 중 · 실시간 통합 호가 미수신(REST 호가로 흐름 판단 불가)'};
     if(now - state.lastBookMeta.at > WS_BOOK_FRESH_MS)
       return {text:'체결 흐름 판단 보류 · 실시간 호가 수신 공백'};
-    if(now-flowStart<60000) return {text:'체결 흐름 관측 중 · 연속 60초 수신 대기'};
+    if(now-Math.max(flowStart,context && context.outside ? context.startAt : 0)<60000)
+      return {text:'체결 흐름 관측 중 · 같은 세션 연속 60초 수신 대기'};
     var samples=Array.from(flowBooks.values()).filter(b=>b.at<=now).sort((a,b)=>a.at-b.at);
     var latest=samples[samples.length-1], boundary=now-30000;
     var before=samples.filter(b=>b.at<=boundary), start=before[before.length-1];
@@ -1905,7 +1927,7 @@
         ? (t.directionSource === 'provider' ? '▲ 매수주도' : '▲ 매수추정')
         : cls === 'ob-down'
           ? (t.directionSource === 'provider' ? '▼ 매도주도' : '▼ 매도추정')
-          : '— 판정불가';
+          : live ? '— 방향 미확인' : '— 방향 미제공';
       return '<div class="ob-trade-row">'
         + '<span class="ob-trade-time">' + fmtTime(t.time) + '</span>'
         + '<span class="ob-trade-price ' + cls + '">' + Math.round(t.price).toLocaleString('ko-KR') + '</span>'
@@ -1919,13 +1941,13 @@
           ? '키움 0B 개별 수신 체결 · FID 15 부호 기준 방향 · 거래소 원본값 수신 · '
           : '개별 수신 체결 · 통합 시장 방향은 동시 호가 기준 추정 · 거래소별 구분 미제공 · ')
         + state.tradeFeedStatus + ' · 원본 이벤트 ID 없음(중복·누락 가능)'
-      : state.trades.length ? 'REST 2초 표본(전체 체결 아님) · 방향 판정불가 · ' + state.tradeFeedStatus
+      : state.trades.length ? 'REST 2초 간격 조회 표본(전체 체결 아님) · 매수·매도 방향 정보 미제공 · ' + state.tradeFeedStatus
       : state.tradeFeedStatus + ' · 수신한 체결부터 표시';
     var note = live
       ? (state.liveTradeProvider === 'Kiwoom'
           ? '키움 0B 실시간 · FID 15 방향 · 중복·누락 가능' // 공급자 기준 방향임을 이름으로 밝힌다(2026-10-13 키움 0B 우선 사용)
           : '실시간 · 호가 기준 방향 추정 · 중복·누락 가능')
-      : state.trades.length ? 'REST 2초 표본 · 방향 판정불가 · 전체 체결 아님'
+      : state.trades.length ? 'REST 2초 표본 · 방향 미제공 · 전체 체결 아님'
       : '체결 수신 대기 중';
     if (state.tradeFeedStatus.indexOf('재연결 중') !== -1) {
       note = '실시간 재연결 중 · 기존 체결 일부 누락 가능';
@@ -1936,11 +1958,21 @@
     } else if (!live && !state.trades.length && state.tradeFeedStatus) {
       note = state.tradeFeedStatus;
     }
+    var context = tradeSessionState(Date.now());
+    var empty = '체결 수신 대기 중';
+    if (context && context.closed) {
+      note = context.session.label + ' · 마지막 수신 기록';
+      empty = context.session.label + ' · 표시할 체결 없음';
+    } else if (context && context.outside && !context.fresh) {
+      note = context.afterRegular ? '정규장 종료 · 마지막 수신 기록' : context.session.label + ' · 마지막 수신 기록';
+      empty = context.idle;
+    }
+    if (context) detail = context.session.label + ' · ' + detail;
     return '<div class="ob-trades">'
       + '<div class="ob-trades-title"><span class="ob-trades-label">최근 체결</span>'
       + '<span class="ob-trades-note" title="' + escapeAttr(detail) + '">' + escapeHtml(note) + '</span></div>'
       + '<div class="ob-trades-header"><span>시간</span><span>체결가</span><span>체결량</span><span>체결 방향</span></div>'
-      + '<div class="ob-trades-list">' + (rows || '<div class="ob-trade-empty">체결 수신 대기 중</div>') + '</div>'
+      + '<div class="ob-trades-list">' + (rows || '<div class="ob-trade-empty">' + escapeHtml(empty) + '</div>') + '</div>'
       + '</div>';
   }
 

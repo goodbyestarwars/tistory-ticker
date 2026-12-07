@@ -24,7 +24,7 @@ assert(t.buildTradesHtml().includes('ob-trade-price ob-up'));
 live('sell', '093113', 70100, 830);
 assert(t.buildTradesHtml().includes('▼ 매도주도'));
 live('unknown', '093114', 70050, 420);
-assert(t.buildTradesHtml().includes('— 판정불가'));
+assert(t.buildTradesHtml().includes('— 방향 미확인'));
 t.recordLiveTrade({ direction: 'buy', directionSource: 'estimate', time: '093114', price: 70100, qty: 20 });
 assert(t.buildTradesHtml().includes('▲ 매수추정'));
 
@@ -83,6 +83,6 @@ assert(!t.buildTradesHtml().includes('69,900'));
 t.state.liveTrades = [];
 const sampled = t.buildTradesHtml();
 assert(sampled.includes('REST 2초 표본'));
-assert(sampled.includes('— 판정불가'));
+assert(sampled.includes('— 방향 미제공'));
 assert(!sampled.includes('▲ 매수주도'));
 console.log('order-book trade direction: ok');
