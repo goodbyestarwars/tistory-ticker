@@ -24,7 +24,6 @@ LOOKBACK_DAYS = 100
 # 지정/연장" 공시가 이 피드에 그대로 뜨는 걸 스크린샷으로 확인함. 오늘자 공시만 도는
 # 피드라 "최근 며칠"이 아니라 "오늘" 기준이 됨 - 공매도 과열지정은 통상 하루 단위라
 # (연장되면 그날 또 공시가 뜸) 이 정도면 충분히 근접한 근사.
-DISC_GAS_URL = 'https://script.google.com/macros/s/AKfycbxGl0gCeiQs4QFV1FmPZP_xJQSiVRa1-Dg8Mv23VpevpE9j4xdL9MFxud34teslWzL0wg/exec'
 SHORT_OVERHEAT_KEYWORD = '공매도 과열'
 # kiwoom_client.COMMON_HEADERS와 동일한 값(실제 브라우저 UA로 검증된 값) - 굳이 다른
 # 문자열을 새로 쓸 이유가 없어 그대로 맞춤.
@@ -56,44 +55,27 @@ def _disc_extract_corp(title):
 
 
 def _fetch_disclosure_items():
-    """KRX 공시 RSS(js/quick-indices.js와 동일 GAS) 파싱. 실패해도 빈 리스트로 조용히
-    폴백(safeCall 패턴) - 이 게이트는 "되면 보너스"고, 실패해도 아래 압박점수(100점)
-    계산 자체엔 영향 없어야 한다.
+    """오늘자 국내 공시에서 (회사명, 공시명) 목록. 실패하면 빈 리스트(게이트는 보너스라 점수 계산엔 영향 없음).
 
-    2026-07-22 버그 수정: 처음엔 응답이 '<'로 시작 안 하면 그냥 빈 리스트로 스킵했는데,
-    js/quick-indices.js의 discParseXML 호출부(loadDisclosures)를 다시 보니 이게 "혹시 모를
-    예외"가 아니라 실제로 쓰이는 정상 분기였다 - GAS가 XML을 그대로 안 주고 base64로 인코딩해
-    줄 때가 있어(원인 불명, 구버전 포맷 추정) 프론트는 atob()로 디코드 후 파싱한다. 이걸
-    안 하면 "삼천당제약" 공시가 실제로 피드에 있어도 매번 빈 리스트만 받아서 위험 게이트가
-    항상 조용히 꺼져 있었을 것 - 실측(사용자: "보통으로 뜨는데?")과 정확히 일치하는 증상."""
+    2026-12-08: 예전 KRX 공시 RSS GAS(별도 프로젝트)가 삭제(404)돼 이 게이트가 조용히 꺼져 있었다.
+    화면 긴급공시 패널과 같은 서버 공통 피드(domestic_news.get_disclosures, KIND 속보+DART 병합)를
+    프로세스 안에서 그대로 읽는다(새 수집 경로 없음)."""
     try:
-        req = urllib.request.Request(DISC_GAS_URL + '?market=0', headers=_DISC_HEADERS)
-        with urllib.request.urlopen(req, timeout=8) as res:
-            text = res.read().decode('utf-8', 'ignore')
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as e:
-        logger.warning('공시 RSS 조회 실패 - 위험 승격 게이트 건너뜀: %s', e)
+        import domestic_news
+        rows = domestic_news.get_disclosures(limit=50) or []
+    except Exception as e:  # noqa: BLE001 - 공시 피드 실패는 게이트만 건너뛴다
+        logger.warning('공시 피드 조회 실패 - 위험 승격 게이트 건너뜀: %s', e)
         return []
-
-    text = text.strip().lstrip('﻿')
-    if not text:
-        return []
-    if not text.startswith('<'):
-        try:
-            decoded = base64.b64decode(re.sub(r'\s', '', text))
-            text = decoded.decode('utf-8', 'ignore')
-        except (binascii.Error, ValueError) as e:
-            logger.warning('공시 RSS base64 디코드 실패 - 위험 승격 게이트 건너뜀: %s', e)
-            return []
-    if not text.startswith('<'):
-        return []
-
     items = []
-    for chunk in text.split('<item>')[1:]:
-        chunk = chunk.split('</item>')[0]
-        title = _disc_extract_tag(chunk, 'title')
+    for row in rows:
+        title = str((row or {}).get('title') or '').strip()
+        corp = str(row.get('stockName') or row.get('description') or '').strip()
         if not title:
             continue
-        corp, disc = _disc_extract_corp(title)
+        if not corp:
+            corp, disc = _disc_extract_corp(title)
+        else:
+            disc = title[len(corp):].strip() if title.startswith(corp) else title
         items.append({'corp': corp, 'disc': disc or title})
     return items
 
