@@ -18,7 +18,7 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
+  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var KIWOOM_VM_URL = 'https://goodbyestar.cloud';
   var CONTAINER_SELECTOR = '#foreign-flow';
   var FETCH_TIMEOUT_MS = 20000; // 종목별 조회 기본 제한시간

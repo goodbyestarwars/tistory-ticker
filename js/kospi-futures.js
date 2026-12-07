@@ -32,7 +32,7 @@
 
   var CONTAINER_SELECTOR = '#kospi-futures';
   var FUTURES_API = 'https://goodbyestar.cloud/futures';
-  var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
+  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var FETCH_TIMEOUT_MS = 10000;
   // 분봉 응답은 심볼당 최대 1500봉(db_schema.load_future_chart_minute)이라 일봉보다 훨씬 커서
   // 10초로는 장중에 자주 타임아웃됐다(2026-07-31 "시간이 너무 오래걸려서 뜬다" 신고) -

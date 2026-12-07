@@ -108,3 +108,5 @@ scripts/cloud-vm/us_options_volume_history.json
 
 # Account management password hash and lockout state (VM only)
 **/account_lock_state.json
+scripts/cloud-vm/.gas_shim_cache/
+.gas_shim_cache/

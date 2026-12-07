@@ -10,7 +10,7 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
+  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var CONTAINER_SELECTOR = '#marketcap-bubble';
   var REFRESH_MS = 45 * 1000;
   var FETCH_TIMEOUT_MS = 8000;

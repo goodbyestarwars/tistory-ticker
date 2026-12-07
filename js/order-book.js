@@ -19,7 +19,7 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
+  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var VM_ORDER_BOOK_URL = 'https://goodbyestar.cloud/order-book/';
   var VM_FLOW_CHART_URL = 'https://goodbyestar.cloud/flow-chart/';
   var chartRequests = {};

@@ -536,7 +536,7 @@
   'use strict';
   if (global.NineAPI) return;
   var VM = 'https://goodbyestar.cloud';
-  var GAS = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
+  var GAS = 'https://goodbyestar.cloud/gas';
   function unwrap(body) {
     if (!body || body.success === false || body.error) throw new Error('데이터 응답을 확인할 수 없습니다.');
     return body.data !== undefined ? body.data : body;

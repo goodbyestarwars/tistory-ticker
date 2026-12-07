@@ -16,7 +16,7 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
+  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var API_BASE_URL = 'https://goodbyestar.cloud';
   var WATCHLIST_API_URL = API_BASE_URL + '/watchlist';
   var GOOGLE_AUTH_ME_URL = API_BASE_URL + '/auth/google/me';

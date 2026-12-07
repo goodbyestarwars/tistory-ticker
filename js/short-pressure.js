@@ -14,7 +14,7 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
+  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var CONTAINER_SELECTOR = '#short-pressure';
   var FETCH_TIMEOUT_MS = 20000; // KRX + 네이버 조합 크롤링이라 여유 있게
   var MAX_SUGGESTIONS = 8;

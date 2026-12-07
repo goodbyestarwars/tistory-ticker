@@ -9,7 +9,7 @@
   'use strict';
 
   var API_BASE = 'https://goodbyestar.cloud';
-  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
+  var GAS_URL = 'https://goodbyestar.cloud/gas';
   var VM_URL = API_BASE;
   var FOREIGN_FLOW_SCRIPT = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/foreign-flow.js?v=20260816-banner-race-fix';
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
