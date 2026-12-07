@@ -319,6 +319,7 @@ a { text-decoration: none; color: inherit; }
     top: 0;
     max-width: 760px;
     justify-self: center;
+    margin-top: 8px; /* 2026-12-08 사용자 지시: 검색창 위쪽 여백 */
   }
   .navbar .nav-search-wrap,
   .navbar .nav-search-input-wrap { width: 100%; min-width: 0; box-sizing: border-box; }

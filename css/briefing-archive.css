@@ -112,3 +112,9 @@ html.dark #briefing-search-app .ba-submit { background: var(--dk-text); color: v
   #briefing-search-app .ba-note .ba-tags { display: inline-flex; flex-direction: row; flex-wrap: wrap; gap: 0 10px; vertical-align: top; }
   #briefing-search-app .ba-note .ba-tag-kind { display: none; }
 }
+
+/* 2026-12-08 검색창 → 상태(전체 N건·색인·초기화) → 주제·정렬 순서 */
+#briefing-search-app .ba-state-row { display: flex; align-items: center; gap: 4px; margin: 0 0 6px; }
+#briefing-search-app .ba-state-row .ba-index-state { margin: 0; margin-left: 0; text-align: left; }
+#briefing-search-app .ba-state-row .ba-reset { padding: 4px 8px; font-size: 12px; color: var(--ui-text-muted, #777); text-decoration: underline; text-underline-offset: 3px; }
+#briefing-search-app .ba-search-row + .ba-state-row + .ba-controls { margin: 0 0 14px; }
