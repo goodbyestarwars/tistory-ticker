@@ -4430,14 +4430,13 @@
       var classification = (wicsMap || {})[row.code] || DOMESTIC_SECTOR_FALLBACKS[row.code] || {};
       // 공통 업종 사전의 대표 업종으로 묶고 시세·선별 조건은 보존한다.
       row.sector = String(classification.industry || '업종 미확인');
-      // 국내 주요종목 표시에서만 반도체 가치사슬을 상위 카드 하나로 묶는다.
-      // 공통 대표 업종·개인 카테고리·로테이션의 원본은 바꾸지 않는다.
+      // 투자자가 익숙한 산업 이름을 우선 표시. 공통 원본·과거 집계는 보존한다.
       row.subsector = '';
-      if (groupByIndustry && ['반도체', '메모리반도체', '반도체 제조', '반도체 설계·IP', '반도체 장비', '반도체 소재·부품', '반도체 패키징·검사', '반도체·기타'].indexOf(row.sector) >= 0) {
-        var detail = classification.detailEvidence || {};
-        row.subsector = detail.verified && detail.parent === '반도체' && detail.sector === row.sector && detail.displaySubsectorSource && detail.displaySubsectorReviewedAt && detail.displaySubsector
-          ? String(detail.displaySubsector) : row.sector === '반도체 제조' ? '반도체 제조(세부 미확인)' : row.sector === '반도체' ? '반도체·기타' : row.sector;
-        row.sector = '반도체';
+      if (groupByIndustry && classification.investorDisplay) {
+        var display = classification.investorDisplay;
+        row.sector = String(display.sector || row.sector);
+        row.subsector = String(display.subsector || '');
+        if (display.evidence && display.reviewRequired && row.subsector && row.subsector.indexOf('잠정') < 0) row.subsector += ' (잠정)';
       }
       row.market = row.market || classification.market || '';
       return row;
@@ -4699,7 +4698,7 @@
         var summaries = {};
         groups.forEach(function (group) { summaries[(group.kind || '') + '|' + group.sector] = group; });
         panel.innerHTML = '<section class="mt-all-stock-browser">'
-          + '<div class="mt-all-stock-head"><div><strong>' + (options.readOnly ? '거래 활발종목 · 업종별' : '주요 섹터 카드') + '</strong><span>거래가 활발한 일부 종목을 업종별로 보여줍니다. 전체 상장종목은 포함하지 않습니다.' + (options.readOnly ? ' 반도체는 상위 산업으로 합산하고 세부 업종을 구분합니다.' : '') + '</span></div><span data-all-stock-count>' + total.toLocaleString('ko-KR') + '종목 · ' + escapeHtml(scannedAt) + ' 기준' + (isBoard ? '' : ' · 일일 스캔') + '</span></div>'
+          + '<div class="mt-all-stock-head"><div><strong>' + (options.readOnly ? '거래 활발종목 · 업종별' : '주요 섹터 카드') + '</strong><span>거래가 활발한 일부 종목을 업종별로 보여줍니다. 전체 상장종목은 포함하지 않습니다.' + (options.readOnly ? ' 투자자가 익숙한 산업으로 묶고 세부 사업을 구분합니다. 잠정 표시는 저장 기업개요 기준이며 재검증 대상입니다.' : '') + '</span></div><span data-all-stock-count>' + total.toLocaleString('ko-KR') + '종목 · ' + escapeHtml(scannedAt) + ' 기준' + (isBoard ? '' : ' · 일일 스캔') + '</span></div>'
           + '<div class="mt-all-stock-toolbar"><label><span class="mt-all-stock-search-label">종목 검색</span><input type="search" data-all-stock-search placeholder="종목명 또는 코드" value="' + escapeHtml(state.query) + '" autocomplete="off"></label><button type="button" data-all-stock-refresh>목록 새로고침</button>' + (options.readOnly ? '' : '<button type="button" data-theme-picker-open>＋ 테마로 카테고리 추가</button>') + '</div>'
           + '<p class="mt-all-stock-legend"><b>' + (isBoard ? '현재가' : '최근 거래일 가격·등락률') + '</b> · <b class="mt-legend-up">▲ 상승</b> · <b class="mt-legend-down">▼ 하락</b><br><b>선정 기준</b> · 종목 거래대금 10억원 이상' + (isBoard ? ' · 거래량 1만 주 이상' : ' · 스캔값은 거래량 미제공') + '<br>등락이 0.5% 미만이면서 거래대금도 50억원 미만인 종목 제외 · 확인된 시총 1,000억원 미만 제외 · ETF·ETN·스팩 제외'
           + (!isBoard ? '<br>스캔: 선별 기준시각의 가격 · 시세: 시장판 조회값' + (selection.quoteCount ? ' (' + escapeHtml(selection.quoteAt) + ' 기준 · ' + selection.quoteCount + '종목)' : '') : '')

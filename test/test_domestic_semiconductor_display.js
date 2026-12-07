@@ -36,3 +36,12 @@ assert.equal((result.html.match(/data-all-stock-code=/g)||[]).length,6);
 assert.ok(!result.oldHtml.includes('mt-all-stock-subsector-title'));
 assert.equal(map['005930'].sector,'반도체 제조');
 console.log('domestic semiconductor presentation: passed');
+
+for(const [code,row] of Object.entries(map)) {
+  assert.ok(row.investorDisplay.sector, code);
+  assert.deepEqual(row.investorDisplay,map[row.companyCode].investorDisplay,code);
+}
+const expanded=run(map,['000660','005930','005935','000990','066310','042700','005380','277880','360070','203450','140860','105560','005940','000810','017670','028260']);
+assert.equal(expanded.groups.reduce((n,g)=>n+g.rows.length,0),16);
+assert.equal(expanded.groups.length,10);
+for(const sector of ['2차전지','보안','정밀계측·검사장비','은행','증권','보험','통신사']) assert.ok(expanded.groups.some(g=>g.sector===sector),sector);

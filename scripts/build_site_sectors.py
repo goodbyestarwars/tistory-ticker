@@ -51,6 +51,30 @@ def read_js(path,prefix):
     text=path.read_text(encoding='utf-8')
     return json.JSONDecoder().raw_decode(text[text.index(prefix)+len(prefix):])[0]
 
+def investor_display(row, taxonomy):
+    """Display taxonomy only; preserve canonical industry and historical statistics."""
+    fact=taxonomy['facts'].get(row['companyCode'])
+    if fact:
+        return dict(sector=fact['sector'],subsector=fact['subsector'],
+                    method=fact['method'],reviewRequired=True,evidence=fact)
+    base=row['sector']
+    parent=next((p for p,children in taxonomy['groups'].items() if base in children), '업종 미확인')
+    pair=taxonomy['standard'].get(base,{}).get(row.get('standardIndustry'))
+    sector=pair[0] if pair else parent
+    detail=row.get('detailEvidence') or {}
+    sub=pair[1] if pair else {'반도체 제조':'반도체 제조(세부 미확인)',
+         '반도체':'반도체·기타','전자장비·기기':'전자장비(세부 미확인)',
+         '기타':'업종 미확인'}.get(base,base)
+    if (detail.get('verified') and detail.get('parent')=='반도체'
+            and detail.get('sector')==base and detail.get('displaySubsectorSource')
+            and detail.get('displaySubsectorReviewedAt') and detail.get('displaySubsector')):
+        sub=detail['displaySubsector']
+    return dict(sector=sector,subsector='' if sub==sector else sub,
+                method='공개 표준 업종 세분화' if pair else '기존 대표 업종 계층화',
+                reviewRequired=bool((row.get('verification') or {}).get('reviewRequired')
+                                    or base in {'기타','전자장비·기기','반도체·기타'}))
+
+
 def build():
     official=read_js(ROOT/'data/krics-map.js','window.KRICS_MAP=')
     standard=read_js(ROOT/'data/standard-industry-map.js','window.STANDARD_INDUSTRY_MAP=')
@@ -62,6 +86,10 @@ def build():
     _,aliases=load_universe(ROOT/'data/krx_map.js')
     names=read_js(ROOT/'data/krx_map.js','window.KRX_MAP=')
     names_by_code={code:name for name,code in names.items()}
+    taxonomy=read_js(ROOT/'data/investor-sector-taxonomy.js','window.INVESTOR_SECTOR_TAXONOMY=')
+    flattened=[label for children in taxonomy['groups'].values() for label in children]
+    if len(flattened)!=len(set(flattened)) or set(flattened)!=set(SECTORS):
+        raise ValueError('투자자 표시 분류의 누락 또는 중복')
     output={}
     for code,canonical in sorted(aliases.items()):
         original=official.get(code) or official.get(canonical) or {}
@@ -104,6 +132,8 @@ def build():
             output[code]['verification'].update(decisionMethod='P1',reviewRequired=True)
             output[code]['verification']['reviewReasons'].append(facts['auditReview'])
         output[code]['taxonomyRevision']=taxonomy_digest(SECTORS)
+    for row in output.values():
+        row['investorDisplay']=investor_display(output.get(row['companyCode'],row),taxonomy)
     groups=collections.defaultdict(list)
     for code,row in output.items():groups[row['industry']].append((code,row['name']))
     security_path=ROOT/'data/security-issuer-map.js'
@@ -115,6 +145,8 @@ def build():
         nonEquityCodes=sorted(code for code,row in securities.items() if row.get('type') in {'fund','etf','etn','spac'}),
         verificationCounts=dict(collections.Counter(r['verification']['sourceStatus'] for r in output.values())),
         note='공개 표준 업종과 출처에 명시된 주력 사업을 적용하고, 검토된 실제 제품·공정 역할로 IT 업종을 세분화. 매출 전수검증·공식 KRICS 대체·과거 당시 구성 복원 아님.')
+    meta.update(investorDisplayVersion=taxonomy['version'],
+                investorDisplayGroups=len({r['investorDisplay']['sector'] for r in output.values()}))
     return output,meta,groups
 
 def main():
