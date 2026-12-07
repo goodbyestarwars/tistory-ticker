@@ -77,8 +77,8 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
-  var DISC_GAS_URL = 'https://script.google.com/macros/s/AKfycbxGl0gCeiQs4QFV1FmPZP_xJQSiVRa1-Dg8Mv23VpevpE9j4xdL9MFxud34teslWzL0wg/exec';
+  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
+  var DISC_GAS_URL = 'https://goodbyestar.cloud/gas';
   var DISC_VM_URL = 'https://goodbyestar.cloud/domestic-disclosures?limit=30';
   var FUTURES_API = 'https://goodbyestar.cloud/futures';
   var CONTAINER_ID = 'quick-indices';

@@ -31,6 +31,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, Response
 import access_policy
 import discussion_intro
 import guestbook_backup
+import legacy_gas
 import autotrader_control
 import account_lock
 import bond_yield
@@ -1212,6 +1213,20 @@ def _access_denied(request_like):
     if not _site_admin(session):
         return JSONResponse({'detail': 'admin only'}, status_code=403)
     return None
+
+
+@app.get('/gas')
+def legacy_gas_get(request: Request):
+    """2026-12-08 사라진 GAS 웹앱(ticker-proxy) 대체. gas/ticker-proxy.gs doGet을 그대로 실행한다.
+    공개 범위는 기존 GAS(익명 GET)와 같고, 응답 본문 계약도 같다."""
+    _check_rate_limit('legacy_gas', request, max_per_window=240)
+    params = legacy_gas.clean_params(request.query_params)
+    try:
+        text = legacy_gas.handle(params)
+    except Exception as exc:  # Node 실패·타임아웃은 GAS 오류 응답과 같은 모양으로
+        logging.getLogger(__name__).warning('legacy gas failed %s: %s', params.get('action') or sorted(params), exc)
+        return JSONResponse({'error': 'GAS_RUNTIME_FAILED'}, status_code=502, headers={'Cache-Control': 'no-store'})
+    return Response(text, media_type='application/json', headers={'Cache-Control': 'no-store'})
 
 
 @app.get('/discussion-intro')

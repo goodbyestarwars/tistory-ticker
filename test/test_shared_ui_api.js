@@ -17,12 +17,12 @@ assert.match(ui.state('loading','자료 <확인>','ff-loading'),/aria-busy="true
 assert.match(ui.state('error','실패','ss-error'),/role="alert"/);
 assert.doesNotMatch(ui.state('error','<script>'),/<script>/);
 const existingGas=(fs.readFileSync('js/foreign-flow.js','utf8').match(/var GAS_TICKER_URL = '([^']+)'/)||[])[1];
-assert.equal(api.gasUrl,existingGas,'canonical GAS URL must match the deployed web app');
+assert.equal(api.gasUrl,existingGas,'canonical GAS URL must match the replacement /gas route');
 (async()=>{
  const calls=[];const snapshot={scannedAt:'2026-10-23T14:00:00Z',scanned:10,categories:{value:{sectors:{}}}};
  const fresh=await api.strategyScan({request:async url=>{calls.push(url);return {success:true,data:snapshot};}});
  assert.equal(fresh,snapshot);assert.deepEqual(calls,['https://goodbyestar.cloud/strategy-scan']);
- const fallback=await api.strategyScan({request:async url=>{if(url.startsWith(api.vmUrl))throw Error('404');return snapshot;}});
+ const fallback=await api.strategyScan({request:async url=>{if(url.startsWith(api.vmUrl+'/strategy-scan'))throw Error('404');return snapshot;}});
  assert.equal(fallback.degraded,true);assert.equal(fallback.scannedAt,snapshot.scannedAt);
  await assert.rejects(api.strategyScan({fallback:false,request:async()=>{throw Error('offline');}}));
  await assert.rejects(api.strategyScan({request:async()=>({categories:[]})}));
@@ -45,7 +45,7 @@ assert.equal(api.gasUrl,existingGas,'canonical GAS URL must match the deployed w
  }}));
  assert.equal(denied,1);
  await assert.rejects(api.flowChart('005930',{request:async()=>({daily:[{...row,close:null}]})}));
- const failed=await api.flowChart('005930',{request:async url=>{if(url.startsWith(api.vmUrl))throw Error('offline');return {daily:[row]};}});
+ const failed=await api.flowChart('005930',{request:async url=>{if(url.startsWith(api.vmUrl)&&!url.startsWith(api.gasUrl))throw Error('offline');return {daily:[row]};}});
  assert.equal(failed.source,'gas-vm-derived');assert.equal(failed.daily[0].date,row.date);
  const quoteCalls=[];
  const quotes=await api.domesticQuotes(['005930','000660','005930'],{request:async url=>{quoteCalls.push(url);return {data:[{code:'005930',price:213500,volume:100,changeRate:-.47},{code:'000660',price:0}]};}});
@@ -57,7 +57,7 @@ assert.equal(api.gasUrl,existingGas,'canonical GAS URL must match the deployed w
  const atlasCalls=[];
  await api.domesticQuotes(batch,{scope:'market-atlas',fallback:false,request:async url=>{atlasCalls.push(url);return [];}});
  assert.deepEqual(atlasCalls,[api.vmUrl+'/domestic-quotes?scope=market-atlas&codes='+batch.join(',')]);
- const legacy=await api.domesticQuotes(['005930'],{request:async url=>{if(url.startsWith(api.vmUrl))throw Error('offline');return [{code:'005930',price:1,time:'2026-10-23 20:00'}];}});
+ const legacy=await api.domesticQuotes(['005930'],{request:async url=>{if(url.startsWith(api.vmUrl)&&!url.startsWith(api.gasUrl))throw Error('offline');return [{code:'005930',price:1,time:'2026-10-23 20:00'}];}});
  assert.equal(legacy[0].degraded,true);assert.equal(legacy[0].transportSource,'gas-proxy');assert.equal(legacy[0].dataDate,null);
  assert.throws(()=>api.domesticQuotes(['US:AAPL']),/국내 종목 코드/);
  console.log('shared UI/API: escaping, missing/zero/sign/rounding, loading accessibility, canonical routes, envelopes and explicit validated fallbacks passed');

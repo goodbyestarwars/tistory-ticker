@@ -10,7 +10,7 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
+  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var CONTAINER_SELECTOR = '#stock-news';
   // 2026-08-14 요청: 사이트 곳곳의 Groq AI 요약 상자 제목이 "참고의견"/"종합 요약"/"요약"으로
   // 제각각이라는 지적 - js/kospi-futures.js 등이 이미 쓰는 "참고의견" + 말풍선 아이콘으로 통일.
@@ -22,7 +22,7 @@
   var RANK_OPEN_KEY = 'stock-news-rank-open-v1';
   var RANK_REFRESH_MS = 30 * 60 * 1000; // 30분
   // 실시간 공시(KRX 공시 RSS) - js/quick-indices.js "긴급속보" 패널과 동일한 GAS(?market=0)
-  var DISC_GAS_URL = 'https://script.google.com/macros/s/AKfycbxGl0gCeiQs4QFV1FmPZP_xJQSiVRa1-Dg8Mv23VpevpE9j4xdL9MFxud34teslWzL0wg/exec';
+  var DISC_GAS_URL = 'https://goodbyestar.cloud/gas';
   var DISC_VM_URL = 'https://goodbyestar.cloud/domestic-disclosures?limit=30';
   var DISC_REFRESH_MS = 30 * 1000; // 30초
   var stockNewsScriptSrc = document.currentScript && document.currentScript.src;

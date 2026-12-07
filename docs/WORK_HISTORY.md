@@ -1,3 +1,10 @@
+## 2026-12-08 GAS 웹앱 제거: ticker-proxy를 Oracle 서버 `/gas`로 이전
+- 원인: GAS 웹앱 배포 2개가 모두 HTTP 404(배포 삭제). 펀더멘탈 탭 등 GAS 호출 19개 파일이 실패.
+- 변경: `gas/ticker-proxy.gs` 원본을 고치지 않고 `scripts/cloud-vm/gas_shim.js`(Node 런타임: UrlFetchApp·CacheService 파일 캐시·PropertiesService env·Utilities)로 요청마다 실행, `legacy_gas.py`+`GET /gas`(동일 쿼리 15초 메모·동시 4개·IP당 분당 240)로 노출. 화면의 GAS 주소를 `https://goodbyestar.cloud/gas`로 교체. goodbyestar.cloud 내부 호출은 127.0.0.1:8080+서버 키로 돌린다. 공개 범위는 기존 GAS 익명 GET과 동일, doPost(Groq, 이미 비활성)는 열지 않음.
+- 검증: 신규 test_gas_shim_runtime.js, shared_ui_api 폴백 조건 수정 후 통과. 로컬에서 ?codes·?market=1·?news·?action=fundamentals 응답 확인.
+- 기존 결함(이번 범위 밖): 네이버 frgn.naver·short_trade.naver가 stock.naver.com으로 302 이동돼 GAS의 foreignFlow 폴백·연기금·공매도 압박은 GAS 시절에도 PARSE_FAILED. KRX 공시 RSS 별도 GAS(AKfycbxGl…)는 원본이 저장소에 없어 이전 불가(빈 결과 처리).
+- 배포: master → Pages + VM 자동 배포. 미완료: 운영 `/gas` 실측은 배포 후 확인.
+
 ## 2026-12-08 파동 분석 추세선: 지난 파동 대신 진행 파동을 앞으로 연장
 - 사용자 지적(DB 차트 비교 그림): "넌 이미 지난 걸 그렸고 난 예측해서 쭉 그린 거야, 저 빨간선에서 빠지면 추세가 바뀌겠다".
 - 변경(`js/chart-core.js` `waveTrendLine`): 마지막 완성 파동 채널 → 진행 중 파동의 최근 스윙 저점(하락은 고점, ATR 0.3배 허용)에서 그 뒤(오늘 제외) 저가를 모두 받치는 지지선(하락은 저항선)과 반대 극값 평행선을 오른쪽 끝까지 연장. 기준점 2개 표시, 이후 종가가 선 밖으로 마감한 첫 봉을 '이탈 · 추세 전환 주의'로 표시, 범례에 기준일. 캐시 `v=20261208-live-trend`.
@@ -341,8 +348,3 @@
 - 측정(선·라벨 상자)을 오른쪽 클릭하면 그 측정만, 전체 지우기는 모두 지운다. 봉 수 줄에 봉당 평균 변화율(변화율/봉 수)을 더했다. 화면 확대로 바뀌는 픽셀 각도 대신 파동 기울기 비교용이다. 종목분석(시간·가격 좌표)은 봉 위치를 고가·저가 붙이기와 같은 date=time 방식으로 찾아 봉 수를 표시한다.
 - 측정은 이전처럼 저장하지 않는다(브라우저·계정 저장 payload 변경 없음). 차트검색·실시간 시세·종목분석이 같은 모듈을 쓴다.
 - 검증: `test_measure_tool.py` 10, 신규 `test/test_measure_multi.js`(쌓기·번호·개별 삭제·전체 지우기·미저장), 드로잉 관련 py 13·`test_chart_drawings_sync.js` 통과, 실제 캔버스 3구간 렌더링 이미지 확인. `test_foreign_flow_drawing.py` 5건은 변경 전 master에서도 같은 오류(기존 기준선). 배포: master 병합 시 Pages.
-
-## 2026-12-04 시간외 진매수·허매수 관점 배지
-- 기존 시간외 전용 잔량의 한쪽 2배 우위에 진매수/허매수 관점 배지를 연결했다. 양쪽 실제 숫자와 조회시각이 확인된 최근 응답만 사용하며 정규장 시간에는 숨긴다.
-- 펼치면 매도/매수 수량, 비율, 출처와 원천시각 미제공·의도 미확인 안내를 표시한다. 재조회 결측은 종전 시간외 값을 유지하지 않는다.
-- 검증은 양쪽 우위·0/결측·동률·장중·오래된 응답 검사 및 기존 회귀.

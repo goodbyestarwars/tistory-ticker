@@ -20,7 +20,7 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://script.google.com/macros/s/AKfycbzhKxOqOzw6N1xjW0Jhj5tlbiN0PMRdrQQD6nORBTlP0NDAOvtKfidHU2xwMAbV33mOuQ/exec';
+  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var SECTOR_CARDS_API_URL = 'https://goodbyestar.cloud/sector-cards';
   var USER_SECTOR_CARDS_API_URL = SECTOR_CARDS_API_URL + '/me';
   var GOOGLE_AUTH_START_URL = 'https://goodbyestar.cloud/auth/google/start';
