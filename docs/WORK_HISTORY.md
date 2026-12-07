@@ -1,3 +1,10 @@
+## 2026-12-08 네이버 이전으로 죽은 공매도 압박·연기금·수급 예비를 서버 키움 자료로 교체 + 차트 모양 전환 시도 판정
+- 원인: 네이버 frgn.naver·short_trade.naver가 stock.naver.com으로 이동해 `/gas`의 shortPressure·pensionFund·foreignFlow가 GAS 시절부터 PARSE_FAILED.
+- 변경(`gas/ticker-proxy.gs`): foreignFlow는 서버 `/foreign-flow`(KIS/키움) 1순위, shortPressure는 `/investor-flow` 키움 공매도·대차 점수(항목별 만점 30/30/20/10/10을 `breakdown_max`로 전달, 외국인·기관은 공매도 기준일 행), pensionFund는 키움 연기금 단독 순매매(백만원→원, 평균매수가 없음). 네이버 경로는 예비로 유지. `js/short-pressure.js` 대차 항목·만점 표시, `js/pension-fund.js` 연기금 단독이면 제목에서 '기관 합산 추정치' 제거.
+- 차트 모양(`js/foreign-flow.js` `downsideShape_`): 미확정 최근 고점이 마지막 확정 고점보다 높으면 '고점 낮아짐'으로 보지 않음, 저점 갱신 뒤 직전 고점을 종가로 넘으면 '전환 시도'로 판정. 비에이치아이 실일봉: 저점 31,550 → 직전 고점 41,150 돌파, 현재 종가 37,850은 그 아래(돌파 유지 확인 필요) 문구.
+- 검증: 운영 서버에서 수정본 shim 실행(083650·005930) 3개 액션 정상 응답, node --check 통과.
+- 미완료: 서버 공매도 점수의 외국인·기관 항목은 장 시작 전 당일 0행 기준으로 계산돼 0점일 수 있음(서버 investor_flow 별도 과제).
+
 ## 2026-12-08 GAS 웹앱 제거: ticker-proxy를 Oracle 서버 `/gas`로 이전
 - 원인: GAS 웹앱 배포 2개가 모두 HTTP 404(배포 삭제). 펀더멘탈 탭 등 GAS 호출 19개 파일이 실패.
 - 변경: `gas/ticker-proxy.gs` 원본을 고치지 않고 `scripts/cloud-vm/gas_shim.js`(Node 런타임: UrlFetchApp·CacheService 파일 캐시·PropertiesService env·Utilities)로 요청마다 실행, `legacy_gas.py`+`GET /gas`(동일 쿼리 15초 메모·동시 4개·IP당 분당 240)로 노출. 화면의 GAS 주소를 `https://goodbyestar.cloud/gas`로 교체. goodbyestar.cloud 내부 호출은 127.0.0.1:8080+서버 키로 돌린다. 공개 범위는 기존 GAS 익명 GET과 동일, doPost(Groq, 이미 비활성)는 열지 않음.
@@ -327,11 +334,3 @@
 - 변경: `js/order-book.js` 키움 체결의 흐름 범위를 통합(`Kiwoom/AL`)으로 고정해 틱별 거래소 값에 따른 초기화를 막고, `combinedFlow`가 `KIS/H0UNCNT0`·`Kiwoom/AL`을 함께 허용. 테스트에 키움 경우 추가.
 - 검증: `node test/test_order_book_one_line.js`, `node test/test_utf8_asset_guard.js`. 운영 실화면 확인은 병합·Pages 반영 후.
 - 미완료: 키움 `_AL` 등록 거절 시 접미사 없이(KRX 단독) 재등록되는 경우는 프런트에서 구분하지 못함.
-
-## 2026-12-04 관리자 > 계좌관리 비밀번호 잠금
-- 사용자 지시: "관리자 > 계좌관리 메뉴 전에 패스워드 입력하고 들어갈 수 있게 해줘".
-- 변경(VM): 신규 `account_lock.py` — 비밀번호는 PBKDF2-SHA256(무작위 salt, 20만 회) 해시만 비공개 `account_lock_state.json`(gitignore)에 저장, 5회 연속 오류 시 15분 거부(재시작에도 유지). 잠금 해제는 Google 관리자 이메일에 묶인 서명 쿠키 `nine_acct_unlock`(HttpOnly·Secure·SameSite=None·Partitioned, 30분 무사용 만료·상태 조회마다 연장), 비밀번호 변경 시 서명 키를 새로 만들어 기존 해제 전부 무효. `main.py`: `GET /autotrader/lock`(상태), `POST /autotrader/lock`(action setup/unlock/change/lock, 관리자+Origin, 빈도 10회), `/autotrader/status`·`/autotrader/command`는 관리자 세션에 더해 잠금 해제가 없으면 423(계좌 내용 미전송). 에이전트 동기화(`/autotrader/agent/sync`)·다른 관리자 API(시스템 상태·화면 설정 등)는 그대로.
-- 변경(화면): `js/auto-trader.js`가 먼저 잠금 상태를 읽어 최초 설정(새 비밀번호·확인)/입력 화면을 보이고, 풀린 뒤에만 계좌 상태를 읽는다. 상단 [비밀번호 변경]·[잠그기], 423이면 어느 요청에서든 입력 화면으로 복귀. `js/scanner-terminal.js`의 자동매매 상태 줄은 423이면 '계좌관리 비밀번호로 잠금을 푼 뒤 표시'. CSS `.at-gate`·`.at-lock-bar`, 자원 `?v=20261204-acct-lock`.
-- 검증: 신규 `test/test_account_lock.py` 6건(해시만 저장·계정/만료/위조 토큰 거부·5회 잠금·변경 시 이전 해제 무효·423 시 계좌 데이터 미포함·비관리자/타 Origin 403) 통과, `test_autotrader_control.py`·`test_auto_trader_ui.py`·`test_auto_trader_research_ui.py`·`test_autotrader_menu_end.py`·`test_scanner_terminal.js`·UTF-8 가드 통과. `test_auto_trader_orders.js`·`test_autotrader_activity_names.cjs` 실패는 master 동일. 로컬 하네스(모의 API)로 설정→확인 불일치 안내→잠그기→오답 안내→해제 흐름 확인.
-- 후속: VM 변경은 자동 배포 보호(평일 08:00~20:00 KST)로 20시 이후 반영이라, 그 사이 Pages 화면이 잠금 API 404에 막히지 않도록 404면 기존처럼 연다(서버가 잠그지 않는 상태와 같음). `auto-trader.js?v=20261204-acct-lock2`.
-- 비밀번호 분실 시: Oracle VM에서 `scripts/cloud-vm/account_lock_state.json`을 지우면 다음 접속 때 새로 설정한다. 미완료: 운영 배포 후 최초 비밀번호 설정은 사용자가 직접(관리자 로그인 필요).

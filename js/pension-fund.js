@@ -188,7 +188,7 @@
     return ''
       + '<div class="pf-card">'
       + '<div class="pf-header">'
-      + '<div class="pf-title">' + escapeHtml(data.name || displayName) + ' 기관 수급 동향<span class="pf-title-sub">(연기금 단독 아님, 기관 합산 추정치)</span></div>'
+      + '<div class="pf-title">' + escapeHtml(data.name || displayName) + (data.is_institution_aggregate === false ? ' 연기금 수급 동향</div>' : ' 기관 수급 동향<span class="pf-title-sub">(연기금 단독 아님, 기관 합산 추정치)</span></div>')
       + '<div class="pf-asof">' + escapeHtml((window.NineTime && window.NineTime.asOf(data.as_of)) || ((data.as_of || '') + ' 기준')) + '</div>'
       + '</div>'
       + '<div class="pf-streak-row">'
