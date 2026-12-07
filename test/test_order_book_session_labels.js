@@ -20,7 +20,8 @@ assert.equal(t.combinedFlow(now).text,'정규장 종료 · 시간외 개별 체�
 // Old regular-session live prints remain original evidence, without claiming a live after-hours feed.
 t.state.liveTradeProvider='Kiwoom';
 t.recordLiveTrade({time:'152959',date:'20261207',price:37400,qty:10,direction:'buy',directionSource:'provider'});
-html=t.buildTradesHtml();assert.match(html,/▲ 매수주도/);assert.match(html,/정규장 종료 · 마지막 수신 기록/);
+t.state.sessionPrices=null; // This fixture mocks one phase for every timestamp; isolate historical-list labels.
+html=t.buildTradesHtml();assert.match(html,/▲ 매수주도/);assert.equal(t.state.liveTrades[0].direction,'buy');assert.match(html,/정규장 종료 · 마지막 수신 기록/);
 assert.match(t.combinedFlow(now).text,/시간외 개별 체결 미수신/);
 // A dated current-session print can restore monitoring; low turnover is not a connection failure.
 now=Date.parse('2026-12-07T16:01:00+09:00');hours={phase:'after',label:'애프터마켓',nxtOpen:true};
@@ -39,9 +40,9 @@ assert.doesNotMatch(html,/ob-trade-empty">체결 수신 대기 중/);
 hours={phase:'closed',label:'휴장',nxtOpen:false};assert.match(t.combinedFlow(now).text,/휴장/);
 // Auction/fixed-price periods are not modeled as continuous buy/sell flow.
 hours={phase:'regular',label:'마감 동시호가',closeAuction:true,nxtOpen:true};
-assert.match(t.combinedFlow(now).text,/마감 동시호가 · 단일가격 체결 구간/);
+assert.match(t.combinedFlow(now).text,/마감 동시호가 시간대 · 거래소별 체결 방식 구분 필요/);
 hours={phase:'afterClose',label:'시간외 종가',nxtOpen:true};
-assert.match(t.combinedFlow(now).text,/시간외 종가 · 단일가격 체결 구간/);
+assert.match(t.combinedFlow(now).text,/시간외 종가 시간대 · 거래소별 체결 방식 구분 필요/);
 // During normal trading the REST qualification remains visible, not a market-closure label.
 hours={phase:'regular',label:'정규장',nxtOpen:true};
 t.state.trades=[{time:'150000',price:37400,qty:1}];

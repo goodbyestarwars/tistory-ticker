@@ -25,6 +25,7 @@
   var chartRequests = {};
   var chartResponses = {};
   var quoteRequests = {};
+  var regularReferences = new Map(), regularReferenceJobs = new Map();
   var REALTIME_QUOTES_URL = 'wss://goodbyestar.cloud/ws/quotes';
   var REALTIME_RECONNECT_MS = 5000;
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
@@ -87,6 +88,8 @@
     lastLiveTradeAt: 0,
     tradeFeedStatus: 'REST 표본만 수신 중',
     tradeRenderTimer: null,
+    sessionPrices: null, // Price observations only; never merged into signed trade volume.
+    regularReference: null,
     startTime: null,
     lastBase: null,      // 직전 tick의 현재가(quote 조회가 실패한 틱에서 이어받을 기준가)
     trackedWall: null,   // { price, peakQty } - 지금 지켜보고 있는 매도벽
@@ -293,6 +296,9 @@
     state.tradeRenderTimer = null;
     state.startTime = Date.now();
     state.lastBase = null;
+    state.sessionPrices = null;
+    state.regularReference = null;
+
     state.lastRealtimeQuote = null;
     state.lastRealtimeAt = 0;
     state.lastWsBook = null;
@@ -720,6 +726,8 @@
           checkedAt:book.checkedAt || null,at:Date.now(),source:book.source || '미확인'
         } : null;
         var quote = results[1];
+        observeQuotePrice(quote);
+        refreshRegularReference(code);
         if (quote && quote.marketCap > 0) state.marketCap = quote.marketCap;
         // REST 시세가 WebSocket 체결가보다 늦게 도착하면 호가창이 다시 예전 가격으로
         // 돌아가 차트와 벌어진다. 최근 체결가가 있으면 이번 폴링 렌더에도 같은 값을 쓴다.
@@ -787,11 +795,12 @@
   function recordTrade(book) {
     var t = book && book.trade;
     if (!t || t.price == null || !t.qty) return;
+    observePricePrint(Object.assign({},t,{date:t.date || kstDay(Date.now()),observedAt:Date.now()}), 'REST', Date.now());
     var last = state.trades[0];
     if (last && String(t.time || '') < String(last.time || '')) state.trades = [];
     last = state.trades[0];
     if (last && last.time === t.time && last.price === t.price && last.qty === t.qty) return;
-    state.trades.unshift({ time: t.time, price: t.price, qty: t.qty, up: t.up, down: t.down });
+    state.trades.unshift({ time: t.time, price: t.price, qty: t.qty, up: t.up, down: t.down, date: t.date || kstDay(Date.now()), observedAt: Date.now() });
     if (state.trades.length > TRADE_LIST_MAX) state.trades.length = TRADE_LIST_MAX;
   }
 
@@ -812,6 +821,8 @@
       directionSource: source,
       market: trade.market || ''
     });
+    state.liveTrades[0].observedAt = Date.now();
+    observePricePrint(state.liveTrades[0], '실시간', Date.now());
     observeFlow(state.liveTrades[0]);
     if (state.liveTrades.length > TRADE_LIST_MAX) state.liveTrades.length = TRADE_LIST_MAX;
   }
@@ -1048,8 +1059,90 @@
   function unifiedBook(book) {
     return (state.lastBookMeta || {}).market==='KRX+NXT 통합' || book.source==='한국투자증권 Open API';
   }
+  function pricePrintAt(t,now) {
+    if (!t) return NaN;
+    if (t.observedAt && (now<t.observedAt || kstDay(t.observedAt)!==kstDay(now))) return NaN;
+    var day = /^\d{8}$/.test(String(t.date || '')) ? String(t.date) : kstDay(now);
+    var tm = String(t.time || '').replace(/:/g,'');
+    var at = tradeTimestamp(day,tm);
+    // Missing broker dates are inferred only for recent prints; never change the original date field.
+    var dated = /^\d{8}$/.test(String(t.date || ''));
+    return Number.isFinite(at) && at <= now && (dated || now-at < 300000) ? at : NaN;
+  }
+  function priceSessionKey(now) {
+    var session = global.MarketHours && global.MarketHours.krCash(new Date(now));
+    return session ? [state.code,kstDay(now),session.phase].join('/') : '';
+  }
+  function observePricePrint(t,source,now) {
+    var at=pricePrintAt(t,now), price=t && Number(t.price), key=priceSessionKey(now);
+    var hours=global.MarketHours;
+    if (!key || !Number.isFinite(at) || !(price>0) || !Number.isFinite(price)) return;
+    var current=hours.krCash(new Date(now)), actual=hours.krCash(new Date(at));
+    if ((current.phase==='closed' && !current.nxtOpen) || current.phase!==actual.phase) return;
+    var prices=state.sessionPrices;
+    if (!prices || prices.key!==key) prices=state.sessionPrices={key:key,first:null,last:null,count:0};
+    if (prices.last && (at<prices.last.at || (at===prices.last.at && price===prices.last.price))) return;
+    var point={at:at,price:price,source:source};
+    if (!prices.first) prices.first=point;
+    prices.last=point; prices.count++;
+  }
+  function observeQuotePrice(quote) {
+    if (!quote || !quote.quote_time) return;
+    var date=new Date(quote.quote_time), at=date.getTime(), now=Date.now();
+    if (!Number.isFinite(at) || at>now || now-at>=300000) return;
+    var kst=new Date(at+32400000);
+    observePricePrint({date:kstDay(at),time:kst.toISOString().slice(11,19).replace(/:/g,''),price:quote.price},'시세',now);
+  }
+  function regularReferenceFromChart(body,code,now) {
+    if (!body || body.code!==code || body.marketScope!=='KRX' || body.degraded || body.integratedUnavailable) return null;
+    var today=kstDay(now), minute=new Date(now+32400000);
+    if (minute.getUTCHours()*60+minute.getUTCMinutes()<932) return null;
+    var row=(body.daily || []).find(function (r) {return String(r.date).replace(/-/g,'')===today;});
+    var price=row && Number(row.close);
+    return price>0 && Number.isFinite(price) ? {code:code,date:today,price:price,source:'KRX 범위 일봉 종가'} : null;
+  }
+  function refreshRegularReference(code) {
+    var now=Date.now(), context=tradeSessionState(now);
+    if (!context || context.closed || !context.outside || !context.afterRegular || !global.NineAPI || !global.NineAPI.flowChart) return;
+    var key=code+'/'+kstDay(now), hit=regularReferences.get(key);
+    if (hit && now-hit.at<300000) {state.regularReference=hit.value;return;}
+    if (regularReferenceJobs.has(key)) return;
+    var job=Promise.resolve().then(function () {return global.NineAPI.flowChart(code,{market:'KRX',timeoutMs:12000});})
+      .then(function (body) {return regularReferenceFromChart(body,code,Date.now());},function () {return null;})
+      .then(function (reference) {
+        regularReferences.set(key,{at:Date.now(),value:reference});
+        if (regularReferences.size>20) regularReferences.delete(regularReferences.keys().next().value);
+        if (state.code===code && key===code+'/'+kstDay(Date.now())) state.regularReference=reference;
+        regularReferenceJobs.delete(key);
+      });
+    regularReferenceJobs.set(key,job);
+  }
+  function sessionPriceFlow(now) {
+    var prices=state.sessionPrices, context=tradeSessionState(now);
+    if (!prices || !context || prices.key!==priceSessionKey(now)) return '';
+    var point=prices.last, change=(point.price/prices.first.price-1)*100;
+    var label=context.session.phase==='regular' ? '정규장' : context.afterRegular ? '시간외' : '장전';
+    var trend=prices.count<2 ? '첫 가격 관측' : change>0 ? '수신 구간 상승' : change<0 ? '수신 구간 하락' : '수신 구간 보합';
+    var text=label+' '+trend+(prices.count>1?' '+(change>0?'+':'')+change.toFixed(2)+'%':'')
+      +' · '+fmtPrice(point.price)+' · '+point.source+' 가격 관측';
+    if (context.afterRegular && context.outside) {
+      var ref=state.regularReference;
+      if (ref && ref.code===state.code && ref.date===kstDay(now) && ref.price>0) {
+        var rate=(point.price/ref.price-1)*100;
+        text+=' · KRX 일봉 종가 '+fmtPrice(ref.price)+' 대비 '+(rate>0?'상승 +':rate<0?'하락 ':'보합 ')+rate.toFixed(2)+'%';
+      } else text+=' · 비교 기준 미확인';
+    }
+    var firstTime=new Date(prices.first.at+32400000).toISOString().slice(11,19);
+    var lastTime=new Date(point.at+32400000).toISOString().slice(11,19);
+    text+=' · 관측 '+firstTime+'~'+lastTime;
+    if (now-point.at>=60000) text+=' · 마지막 관측값';
+    if (point.source==='REST') text+=' · 매수·매도 방향 미제공';
+    if (context.closed) text=context.session.label+' · '+text;
+    return text;
+  }
+
   // The market clock is not proof that this stock trades on NXT. Outside the
-  // regular session require an actual dated print from the current phase.
+  // regular session require an actual recent print from the current phase.
   function tradeSessionState(now) {
     var session = global.MarketHours && global.MarketHours.krCash(new Date(now));
     if (!session) return null;
@@ -1057,11 +1150,16 @@
     var kst = new Date(now + 32400000), minute = kst.getUTCHours()*60 + kst.getUTCMinutes();
     var starts = {pre:480, preAuction:510, nxt:930, afterClose:940, after:960};
     var startAt = kst.setUTCHours(0,0,0,0) - 32400000 + (starts[session.phase] || 540)*60000;
-    var latest = state.liveTrades[0], at = latest && latest.date === kstDay(now)
-      ? tradeTimestamp(latest.date,latest.time) : NaN;
-    var fresh = Number.isFinite(at) && at >= startAt && at <= now && now-at < 60000;
+    var at = state.liveTrades.reduce(function (latest,t) {
+      var stamp = pricePrintAt(t,now);
+      return Number.isFinite(stamp) ? Math.max(latest,stamp) : latest;
+    }, -Infinity);
+    var liveFresh = Number.isFinite(at) && at >= startAt && at <= now && now-at < 60000;
+    var prices = state.sessionPrices;
+    var fresh = liveFresh || !!(prices && prices.key === priceSessionKey(now)
+      && prices.last.at >= startAt && now-prices.last.at < 60000);
     return {session:session, closed:closed, outside:session.phase !== 'regular',
-      afterRegular:minute >= 930, startAt:startAt, fresh:fresh,
+      afterRegular:minute >= 930, startAt:startAt, fresh:fresh, liveFresh:liveFresh,
       idle:closed ? session.label + ' · 체결 흐름 관측 종료'
         : minute >= 930 ? '정규장 종료 · 시간외 개별 체결 미수신'
         : session.label + ' 시간대 · 개별 체결 미수신'};
@@ -1071,7 +1169,7 @@
     var context = tradeSessionState(now), session = context && context.session;
     if (context && context.closed) return {text:context.idle};
     if (context && (session.closeAuction || session.phase === 'preAuction' || session.phase === 'afterClose'))
-      return {text:session.label + ' · 단일가격 체결 구간(연속매매 흐름 비교 제외)'};
+      return {text:session.label + ' 시간대 · 거래소별 체결 방식 구분 필요'};
     if (context && context.outside && !context.fresh) return {text:context.idle};
     var prefix=[String(state.code),kstDay(now)].join('/')+'/';
     var sameScope=flowKey===prefix+'KIS/H0UNCNT0' || flowKey===prefix+'Kiwoom/AL';
@@ -1129,9 +1227,11 @@
   }
 
   function bookOneLine(book,quote) {
+    var now=Date.now(), prices=sessionPriceFlow(now);
+    var result=combinedFlow(now);
+    if (prices) return prices + (result.recent ? ' · '+result.text : '');
     var asks=observed(book && book.asks,true), bids=observed(book && book.bids,false);
     if (!asks.length || !bids.length) return '흐름 미확인 · 양쪽 호가 수신을 기다립니다.';
-    var result=combinedFlow(Date.now());
     return result.text;
   }
 
@@ -1919,7 +2019,9 @@
 
   // 실시간 체결과 2초 REST 표본을 한 목록에 섞지 않는다. 표본에는 방향색을 쓰지 않는다.
   function buildTradesHtml() {
-    var live = state.liveTrades.length > 0;
+    var now = Date.now(), liveAt = pricePrintAt(state.liveTrades[0],now), restAt = pricePrintAt(state.trades[0],now);
+    var live = state.liveTrades.length > 0 && !(Number.isFinite(restAt) && now-restAt < 60000
+      && (!Number.isFinite(liveAt) || (restAt > liveAt && now-liveAt > 10000)));
     var trades = live ? state.liveTrades : state.trades;
     var rows = trades.map(function (t) {
       var cls = live && t.direction === 'buy' ? 'ob-up' : live && t.direction === 'sell' ? 'ob-down' : 'ob-flat';
@@ -1958,12 +2060,15 @@
     } else if (!live && !state.trades.length && state.tradeFeedStatus) {
       note = state.tradeFeedStatus;
     }
-    var context = tradeSessionState(Date.now());
+    var context = tradeSessionState(now);
+    if (!live && context && context.fresh && state.trades.length) {
+      note = 'REST 체결 수신 · 매수·매도 방향 미제공';
+    }
     var empty = '체결 수신 대기 중';
     if (context && context.closed) {
       note = context.session.label + ' · 마지막 수신 기록';
       empty = context.session.label + ' · 표시할 체결 없음';
-    } else if (context && context.outside && !context.fresh) {
+    } else if (context && context.outside && !context.fresh && !(state.sessionPrices && state.sessionPrices.key === priceSessionKey(now))) {
       note = context.afterRegular ? '정규장 종료 · 마지막 수신 기록' : context.session.label + ' · 마지막 수신 기록';
       empty = context.idle;
     }
