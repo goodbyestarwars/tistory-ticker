@@ -810,34 +810,47 @@
     return (leg.kind === 'up' ? '상승 ' : '하락 ') + (leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '° · ' + leg.bars + '봉 '
       + (leg.pct > 0 ? '+' : '') + leg.pct.toFixed(0) + '%' + waveAsymText(leg) + (leg.confirmed ? '' : ' · 진행 중');
   }
-  // 추세선(2026-12-08 사용자 요청: 마지막 파동의 추세를 직선으로 계속 그어 그 추세를 벗어나는지 매매 관점에서 보게).
-  // 마지막 '완성'된 파동(진행 중 파동 바로 앞)을 쓴다. 하락 파동은 시작 고점에서 그 파동의 모든 고가를 덮는 가장 완만한
-  // 저항선, 상승 파동은 시작 저점에서 모든 저가를 받치는 지지선이고, 반대쪽 극점을 지나는 평행선을 함께 긋는다.
-  // 두 선은 파동 끝에서 멈추지 않고 오른쪽 끝까지 직선으로 연장한다. 파동 이후 종가가 주선을 넘어(하락선 위·상승선 아래)
-  // 마감한 첫 봉을 '추세선 돌파/이탈'로 표시한다. 과거 봉으로 그은 참고선이며 매수·매도 신호가 아니다.
+  // 추세선(2026-12-08 사용자 요청): 지난 파동을 다시 긋지 않고, 지금 진행 중인 파동의 추세를 앞으로 연장한다(사용자 그림:
+  // 최근 눌림 저점 두 개를 이은 빨간 선을 오른쪽으로 쭉 긋고, 종가가 그 선 밖으로 빠지면 '추세가 바뀌겠다'고 본다).
+  // 상승 파동은 최근 스윙 저점에서 그 뒤 저가를 모두 받치는 지지선, 하락 파동은 최근 스윙 고점에서 그 뒤 고가를 모두 누르는
+  // 저항선이다(검색기 detect_short_ma_breakout 의 '하락 추세선을 앞으로 연장해 첫 돌파'와 같은 관점). 평행선은 반대쪽 극값에 닿고,
+  // 두 선은 오른쪽 끝까지 직선으로 연장한다. 두 번째 기준점 뒤 종가가 선 밖으로 마감한 첫 봉을 이탈(추세 전환 주의)로 표시한다.
+  // 참고선이며 매수·매도 신호가 아니다.
   function waveTrendLine(band) {
-    var legs = band.legs || [], list = band.list || [];
-    var leg = null;
-    for (var k = legs.length - 1; k >= 0; k--) if (legs[k].confirmed && legs[k].bars >= 3) { leg = legs[k]; break; }
-    if (!leg) return null;
-    // 기울기 = 파동 전체 방향(시작 극점 → 끝 극점). 주선은 그 기울기로 하락이면 모든 고가 위, 상승이면 모든 저가 아래에
-    // 닿게 올리고·내리며, 평행선은 반대쪽 극값(하락은 최저가·상승은 최고가)에 닿는다. 가까운 봉 하나에 끌려 수평이 되지 않는다.
-    var down = leg.kind === 'down', s0 = leg.start, slope = (leg.endPrice - leg.startPrice) / Math.max(1, leg.end - s0);
-    var y0 = null, off = null;
-    for (var j = s0; j <= leg.end; j++) {
-      var hi = Number(list[j].high) - slope * (j - s0), lo = Number(list[j].low) - slope * (j - s0);
-      var main = down ? hi : lo, opp = down ? lo : hi;
-      if (y0 == null || (down ? main > y0 : main < y0)) y0 = main;
-      if (off == null || (down ? opp < off : opp > off)) off = opp;
+    var legs = band.legs || [], list = band.list || [], last = list.length - 1;
+    var leg = legs[legs.length - 1];
+    if (!leg || last < 6) return null;
+    var up = leg.kind === 'up', key = up ? 'low' : 'high';
+    function val(i) { return Number(list[i][key]); }
+    // 기준점 1 = 진행 파동 안의 가장 최근 스윙 저점(고점). 앞뒤 2봉 중 ATR 0.3배 넘게 더 낮은(높은) 봉이 없으면 스윙으로 본다
+    // (계단식으로 저점을 높이는 구간에서 몇 원 차이로 기준점을 놓치지 않게). 뒤에 3봉 이상 있어야 선을 그을 수 있다.
+    var p1 = leg.start;
+    for (var i = Math.max(leg.start + 1, 2); i <= last - 3; i++) {
+      var tol = (band.atrs[i] || 0) * 0.3, ok = true;
+      for (var k = i - 2; k <= i + 2; k++) if (k !== i && (up ? val(k) < val(i) - tol : val(k) > val(i) + tol)) { ok = false; break; }
+      if (ok) p1 = i;
     }
-    off -= y0;
+    // 기준점 2 = 기준점 1 뒤(오늘 제외) 모든 저가를 아래에서 받치는(하락은 모든 고가를 위에서 누르는) 선이 닿는 봉.
+    // 오늘 봉은 선을 만드는 데 쓰지 않고 그 선으로 판정한다(오늘 종가가 선 밖이면 이탈).
+    var p2 = null, slope = null;
+    for (var j = p1 + 2; j <= last - 1; j++) {
+      var sl = (val(j) - val(p1)) / (j - p1);
+      if (slope == null || (up ? sl <= slope : sl >= slope)) { slope = sl; p2 = j; }
+    }
+    if (p2 == null || (up ? !(slope > 0) : !(slope < 0))) return null;   // 방향이 안 맞으면 추세선이 아니다
+    var y0 = val(p1);
+    var off = 0;
+    for (var j = p1; j <= last; j++) {
+      var d = Number(list[j][up ? 'high' : 'low']) - (y0 + slope * (j - p1));
+      if (up ? d > off : d < off) off = d;
+    }
     var brk = null;
-    for (var b = leg.end + 1; b < list.length; b++) {
-      var line = y0 + slope * (b - s0), c = Number(list[b].close);
-      if (down ? c > line : c < line) { brk = { i: b, time: list[b].date, price: c }; break; }
+    for (var b = p2 + 1; b <= last; b++) {
+      var line = y0 + slope * (b - p1), c = Number(list[b].close);
+      if (up ? c < line : c > line) { brk = { i: b, time: list[b].date, price: c }; break; }
     }
-    return { kind: leg.kind, start: s0, end: leg.end, y0: y0, slope: slope, off: off || 0, brk: brk,
-      priceAt: function (i) { return y0 + slope * (i - s0); } };
+    return { kind: up ? 'up' : 'down', start: p1, end: p2, p1: p1, p2: p2, y0: y0, slope: slope, off: off, brk: brk,
+      priceAt: function (x) { return y0 + slope * (x - p1); } };
   }
   function waveCompactText(leg, parts) {
     var text = leg.kind === 'up' ? '상승' : '하락';
@@ -863,7 +876,7 @@
       host.innerHTML = '<div class="nine-study-subs">'
         + '<label><input type="checkbox" data-wave-part="angle"' + (p.angle ? ' checked' : '') + ' /> 기울기 비교 <small>직전 움직임보다 강함·비슷·약함</small></label>'
         + '<label><input type="checkbox" data-wave-part="time"' + (p.time ? ' checked' : '') + ' /> 기간 비교 <small>직전 움직임보다 짧음·비슷·길어짐</small></label>'
-        + '<label><input type="checkbox" data-wave-part="trend"' + (p.trend ? ' checked' : '') + ' /> 추세선 <small>마지막 완성 파동의 추세선·평행선을 오른쪽 끝까지 직선 연장, 이탈 표시</small></label>'
+        + '<label><input type="checkbox" data-wave-part="trend"' + (p.trend ? ' checked' : '') + ' /> 추세선 <small>진행 중 파동의 최근 스윙 저점(고점) 2개를 이은 선·평행선을 앞으로 연장, 이탈 시 추세 전환 주의</small></label>'
         + '</div><p class="nine-studies-note">빨강은 상승, 파랑은 하락입니다. 파동마다 기울기·기간 태그가 붙고, 태그를 누르면 비교 대상 파동이 함께 강조됩니다. 점선 리본은 진행 중입니다.</p>';
       host.onchange = function (event) {
         var key = event.target.getAttribute('data-wave-part');
@@ -924,12 +937,18 @@
         ctx.strokeStyle = waveRgba(rgb, spec[0] ? 0.7 : 0.95); ctx.lineWidth = spec[1] * r;
         ctx.beginPath(); ctx.moveTo(x0, ya * v); ctx.lineTo(W, yb * v); ctx.stroke(); ctx.restore();
       });
+      [t.p1, t.p2].forEach(function (pi) {   // 기준점(스윙 저점·고점) 표시
+        var px = ts.timeToCoordinate(list[pi].date), py = s.priceToCoordinate(t.priceAt(pi));
+        if (px == null || py == null) return;
+        ctx.beginPath(); ctx.arc(px * r, py * v, 4 * r, 0, Math.PI * 2); ctx.fillStyle = dark ? '#111' : '#fff'; ctx.fill();
+        ctx.lineWidth = 2 * r; ctx.strokeStyle = waveRgba(rgb, 1); ctx.stroke();
+      });
       ctx.font = '700 ' + (10 * r) + 'px sans-serif';
       if (t.brk) {
         var bx = ts.timeToCoordinate(t.brk.time), by = s.priceToCoordinate(t.priceAt(t.brk.i));
         if (bx != null && by != null) {
           bx *= r; by *= v;
-          var txt = t.kind === 'down' ? '하락 추세선 돌파 ' + t.brk.time : '상승 추세선 이탈 ' + t.brk.time, w = ctx.measureText(txt).width + 12 * r, hh = 18 * r;
+          var txt = (t.kind === 'down' ? '하락 추세선 돌파 ' : '상승 추세선 이탈 ') + t.brk.time + ' · 추세 전환 주의', w = ctx.measureText(txt).width + 12 * r, hh = 18 * r;
           var cy = t.kind === 'down' ? by - hh - 8 * r : by + hh + 8 * r, cx = Math.min(Math.max(bx, w / 2 + 2 * r), W - w / 2 - 2 * r);
           ctx.beginPath(); ctx.arc(bx, by, 5 * r, 0, Math.PI * 2); ctx.lineWidth = 2 * r; ctx.strokeStyle = waveRgba(rgb, 1); ctx.stroke();
           pill(ctx, cx - w / 2, cy - hh / 2, w, hh, hh / 2); ctx.fillStyle = waveRgba(rgb, 1); ctx.fill();
@@ -1122,10 +1141,11 @@
     var l = band && band.last, trendNote = '';
     if (band && band.legs && waveParts.trend) {
       var tl = waveTrendLine(band);
-      if (tl) trendNote = ' · 추세선(' + (tl.kind === 'down' ? '하락' : '상승') + ') ' + (tl.brk ? (tl.kind === 'down' ? '돌파 ' : '이탈 ') + tl.brk.time : '유지 중');
+      if (tl) trendNote = ' · 진행 추세선(' + (tl.kind === 'down' ? '하락' : '상승') + ', ' + list2date(band, tl.p1) + '·' + list2date(band, tl.p2) + ' 기준) ' + (tl.brk ? (tl.kind === 'down' ? '돌파 ' : '이탈 ') + tl.brk.time + ' · 추세 전환 주의' : '유지 중');
     }
     return waveBandLegendBase(band) + trendNote;
   }
+  function list2date(band, i) { var d = String(band.list[i].date || ''); return d.slice(5).replace('-', '/'); }
   function waveBandLegendBase(band) {
     var l = band && band.last;
     if (!l) return '파동 분석: 봉 부족';
