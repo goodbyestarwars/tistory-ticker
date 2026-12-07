@@ -869,17 +869,94 @@
       ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + hh, rad); ctx.arcTo(x + w, y + hh, x, y + hh, rad);
       ctx.arcTo(x, y + hh, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
     }
+    // 파동 태그(기울기·기간 비교): 2026-12-07 사용자 지적("기울기/기간비교가 전체 차트에 안 나와") - 시작점 라벨은 최근 2~6개만
+    // 그려 나머지 파동엔 비교값이 없었다. 화면에 한 봉이라도 보이는 모든 파동의 리본 옆에 작은 태그(기울기°·봉 수)를 달고,
+    // 겹치면 리본 아래·위로 비켜 놓되 생략하지 않는다. 태그에 마우스를 올리면(누르면 고정) 그 파동과 비교 대상인 직전 반대
+    // 파동(1:1 쌍)을 굵은 테두리·채운 태그·점선 연결로 함께 강조하고, 강조된 태그에만 직전 대비 배수를 적는다.
+    function drawLegTags(ctx, scope, ts, s, parts, placed) {
+      var r = scope.horizontalPixelRatio, v = scope.verticalPixelRatio, W = scope.bitmapSize.width, H = scope.bitmapSize.height, legs = band.legs || [];
+      band._tags = [];
+      if (!parts.angle && !parts.time) return;
+      var act = band._active != null ? band._active : band._hover, pair = {};
+      if (act != null && legs[act]) { pair[act] = 'cur'; if (act > 0 && legs[act].prevBars != null) pair[act - 1] = 'prev'; }
+      Object.keys(pair).forEach(function (k) {
+        var leg = legs[k], rgb = leg.kind === 'up' ? UPC : DNC;
+        ['upper', 'lower'].forEach(function (key) {
+          ctx.beginPath(); var n = 0;
+          band.pts.forEach(function (p) {
+            if (p.i < leg.start || p.i > leg.end) return;
+            var px = ts.timeToCoordinate(p.time), py = s.priceToCoordinate(p[key]);
+            if (px == null || py == null) return;
+            if (n++) ctx.lineTo(px * r, py * v); else ctx.moveTo(px * r, py * v);
+          });
+          ctx.strokeStyle = waveRgba(rgb, 1); ctx.lineWidth = 3 * r; ctx.shadowColor = waveRgba(rgb, 0.9); ctx.shadowBlur = 12 * r;
+          ctx.stroke(); ctx.shadowBlur = 0;
+        });
+      });
+      var pos = {};
+      ctx.font = '700 ' + (10 * r) + 'px sans-serif';
+      legs.forEach(function (leg, k) {
+        var vis = [];
+        band.pts.forEach(function (p) {
+          if (p.i < leg.start || p.i > leg.end) return;
+          var px = ts.timeToCoordinate(p.time), pl = s.priceToCoordinate(p.lower), pu = s.priceToCoordinate(p.upper);
+          if (px == null || pl == null || pu == null) return;
+          px *= r; if (px >= 0 && px <= W) vis.push({ x: px, y: pl * v, yu: pu * v });
+        });
+        if (!vis.length) return;
+        var m = vis[Math.floor(vis.length / 2)], rgb = leg.kind === 'up' ? UPC : DNC, role = pair[k];
+        var bits = [];
+        if (parts.angle) bits.push((leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '°' + (role === 'cur' && leg.ratio ? '(직전의 ' + leg.ratio.toFixed(1) + '배)' : ''));
+        if (parts.time) bits.push(leg.bars + '봉' + (role === 'cur' && leg.prevBars ? '(직전의 ' + (leg.bars / leg.prevBars).toFixed(1) + '배)' : ''));
+        var txt = (role === 'prev' ? '비교 대상 · ' : '') + bits.join(' · ');
+        var w = ctx.measureText(txt).width + 10 * r, hh = 16 * r, gap = hh + 4 * r;
+        var cx = Math.min(Math.max(m.x, w / 2 + 2 * r), W - w / 2 - 2 * r);
+        var below = m.y + hh / 2 + 6 * r, above = m.yu - hh / 2 - 6 * r, cy = below;
+        function clampY(y) { return Math.min(Math.max(y, hh / 2 + 2 * r), H - hh / 2 - 2 * r); }
+        function hits() { return placed.some(function (q) { return Math.abs(q.x - cx) < (q.w + w) / 2 + 3 * r && Math.abs(q.y - cy) < hh + 3 * r; }); }
+        var tries = [below, above];
+        for (var t = 1; t <= 4; t++) tries.push(below + t * gap, above - t * gap);
+        for (var q = 0; q < tries.length; q++) { cy = clampY(tries[q]); if (!hits()) break; }
+        if (hits()) cy = clampY(below);   // 자리가 없어도 생략하지 않는다
+        placed.push({ x: cx, y: cy, w: w });
+        pos[k] = { x: cx, y: cy };
+        band._tags.push({ k: k, x: (cx - w / 2) / r, y: (cy - hh / 2) / v, w: w / r, h: hh / v });
+        pill(ctx, cx - w / 2, cy - hh / 2, w, hh, hh / 2);
+        if (role) { ctx.shadowColor = waveRgba(rgb, 0.9); ctx.shadowBlur = 10 * r; }
+        ctx.fillStyle = role ? waveRgba(rgb, 1) : (dark ? 'rgba(10,12,16,0.85)' : 'rgba(255,255,255,0.9)'); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.strokeStyle = waveRgba(rgb, leg.confirmed || role ? 1 : 0.6); ctx.lineWidth = (role ? 2 : 1.2) * r; ctx.stroke();
+        ctx.fillStyle = role ? '#ffffff' : waveRgba(rgb, 1); ctx.fillText(txt, cx, cy + 0.5 * r);
+      });
+      var pk = Object.keys(pair);
+      if (pk.length === 2 && pos[pk[0]] && pos[pk[1]]) {
+        ctx.setLineDash([4 * r, 3 * r]); ctx.strokeStyle = dark ? 'rgba(255,255,255,0.8)' : 'rgba(40,40,40,0.7)'; ctx.lineWidth = 1.4 * r;
+        ctx.beginPath(); ctx.moveTo(pos[pk[0]].x, pos[pk[0]].y); ctx.lineTo(pos[pk[1]].x, pos[pk[1]].y); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
     return {
       _chart: null, _series: null,
       attached: function (params) {
         this._chart = params.chart; this._series = params.series;
+        // 태그 1:1 쌍 강조: 올리면 잠깐, 누르면 고정(같은 태그·빈 곳을 다시 누르면 해제).
+        var upd = params.requestUpdate;
+        function tagAt(pt) {
+          if (!pt) return null;
+          var hit = (band._tags || []).filter(function (t) { return pt.x >= t.x && pt.x <= t.x + t.w && pt.y >= t.y && pt.y <= t.y + t.h; });
+          return hit.length ? hit[hit.length - 1].k : null;
+        }
+        this._move = function (p) { var k = tagAt(p && p.point); if (k !== band._hover) { band._hover = k; if (typeof upd === 'function') upd(); } };
+        this._click = function (p) { var k = tagAt(p && p.point); var next = k == null || k === band._active ? null : k; if (next !== band._active) { band._active = next; if (typeof upd === 'function') upd(); } };
+        try { params.chart.subscribeCrosshairMove(this._move); params.chart.subscribeClick(this._click); } catch (e) { /* 강조 없이 표시 */ }
         // 자동 파동 엔진이 아직 안 받아졌으면 받은 뒤 파동 구분만 채워 다시 그린다(그 전에는 중심선 방향 색으로 보인다).
         if (!band.legs && band.list && band.list.length) {
           var req = params.requestUpdate;
           loadModule('autowave').then(function () { applyWaveLegs(band); if (typeof req === 'function') req(); if (typeof onLegs === 'function') onLegs(band); }).catch(function () { /* 엔진 없이도 밴드는 유지 */ });
         }
       },
-      detached: function () { this._chart = null; this._series = null; },
+      detached: function () {
+        try { if (this._chart) { this._chart.unsubscribeCrosshairMove(this._move); this._chart.unsubscribeClick(this._click); } } catch (e) { /* 이미 정리됨 */ }
+        this._chart = null; this._series = null;
+      },
       updateAllViews: function () {},
       paneViews: function () {
         var self = this;
@@ -950,6 +1027,7 @@
                     if (x == null || y == null) return;
                     label(x * r, y * v + (up ? 4 * r : -4 * r), up, waveCompactText(leg, parts), up ? UPC : DNC, false);
                   });
+                  drawLegTags(ctx, scope, ts, s, parts, placed);
                   ctx.restore();
                 });
               }
