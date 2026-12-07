@@ -60,13 +60,19 @@ class NewsDeliveryTests(unittest.TestCase):
                   '_DOMESTIC_DART_LIMIT':10,'_US_NEWS_LIMIT':70,'_DOMESTIC_NEWS_LIMIT':50,
                   '_FLASH_MACRO_RULES':[('물가',['cpi'],50)],
                   'domestic_news':SimpleNamespace(get_news=Mock(return_value={'items':self.rows}),get_disclosures=Mock(return_value=[])),
-                  'news_aggregator':SimpleNamespace(get_general_news=Mock(return_value=self.rows),get_sec_filings=Mock(return_value=[]),get_crypto_news=Mock(return_value={'items':self.rows}))}
+                  'news_aggregator':SimpleNamespace(get_general_news=Mock(return_value=self.rows),get_sec_filings=Mock(return_value=[]),get_crypto_news=Mock(return_value={'items':self.rows}),
+                                                    translate_news_titles=Mock(side_effect=lambda items,**kw:[dict(i,title_ko='번역') for i in items]))}
         exec(compile(ast.Module(body=funcs,type_ignores=[]),str(source),'exec'),self.ctx)
     def test_rest_all_markets_filter_cached_articles(self):
         for endpoint in ['domestic_news_endpoint','foreign_news_endpoint','crypto_news_endpoint']:
             data=self.ctx[endpoint](object())
             self.assertEqual(len(data['items']),1)
             self.assertEqual(data['newsWindowHours'],24)
+    def test_crypto_news_gets_korean_titles_without_blocking(self):
+        data=self.ctx['crypto_news_endpoint'](object())
+        self.assertEqual(data['items'][0]['title_ko'],'번역')
+        kwargs=self.ctx['news_aggregator'].translate_news_titles.call_args.kwargs
+        self.assertFalse(kwargs['allow_fetch'])
     def test_websocket_and_breaking_news_share_window(self):
         for market in ['domestic','us']:
             data=self.ctx['_fetch_economic_news_snapshot'](market)

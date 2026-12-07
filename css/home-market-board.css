@@ -807,3 +807,8 @@ body#tt-body-index .home-editorial-page .home-futures-pair .hff-timeline svg { c
 
 /* The widget grid already owns the section gap; do not add it a second time. */
 body#tt-body-index .home-editorial-page .home-widget-grid > .home-futures-pair { margin-top:0; }
+
+/* 2026-12-07 미국 시세 기준(현물/선물) 선택 버튼: 기존 vol-history-link 모양 재사용, 선택 상태만 표시 */
+.home-us-source { display: inline-flex; gap: 4px; }
+.home-us-source[hidden] { display: none; }
+.home-us-source [aria-pressed="true"] { font-weight: 700; color: var(--text-main, #111827); text-decoration: none; }

@@ -1440,6 +1440,16 @@
   }
 
   // 오늘의 HOT 테마: 서버가 내려준 섹터 자금 흐름 1위 테마를 그대로 읽어 문구를 만든다(뉴스·추측 문구 없음, 값이 바뀌면 문구도 바뀜).
+  // 거래대금 상위 10개 공통 섹터 중 평균 상승인 첫 섹터. 없으면 거래대금 1위(하락 표시).
+  function hotSectorRow_(rows) {
+    var top = (rows || []).slice(0, SECTOR_FLOW_TOP);
+    for (var i = 0; i < top.length; i++) {
+      var rate = indicatorNumber_(top[i] && top[i].avg_change_rate);
+      if (rate !== null && rate > 0) return Object.assign({}, top[i], { __hotRank: i + 1 });
+    }
+    return top[0] ? Object.assign({}, top[0], { __hotRank: 1 }) : null;
+  }
+
   function renderHotTheme_(row) {
     var strip = document.querySelector('[data-hot-theme]');
     if (!strip) return;
@@ -1455,12 +1465,12 @@
     var amount = sectorFlowAmountText_(row);
     if (amount) parts.push('거래대금 ' + amount);
     var leadRate = lead ? Number(lead.change_rate) : NaN;
-    var headline = '상승률 상위 20개 테마 안 거래대금 1위 · ' + parts.join(' · ')
+    var headline = '오늘 거래대금 상위 섹터 ' + (row.__hotRank || 1) + '위 · ' + parts.join(' · ')
       + (lead && isFinite(leadRate) ? ' · ' + lead.name + ' ' + (leadRate > 0 ? '+' : '') + leadRate.toFixed(1) + '% 선두' : '');
-    var themeLabel = rate !== null && rate > 0 ? '최근 장 <b class="mt-hot-hot">HOT</b> 테마' : '최근 장 거래 집중 테마';
+    var themeLabel = rate !== null && rate > 0 ? '오늘 <b class="mt-hot-hot">HOT</b> 섹터' : '오늘 거래 집중 섹터';
     if (rate !== null && rate < 0) headline += ' · 평균 하락 중';
     strip.innerHTML = '<span class="mt-hot-icon" aria-hidden="true">' + (rate !== null && rate > 0 ? '🔥' : '↔') + '</span>'
-      + '<span class="mt-hot-label">' + themeLabel + ' <b class="mt-hot-name">' + escapeHtml(String(row.industry).replace(/전자결재/g, '전자결제')) + '</b></span>'
+      + '<span class="mt-hot-label">' + themeLabel + ' <b class="mt-hot-name">' + escapeHtml(String(row.industry)) + '</b></span>'
       + '<i class="mt-hot-sep" aria-hidden="true"></i><span class="mt-hot-headline">' + escapeHtml(headline) + '</span>'
       + '<span class="mt-hot-go" aria-hidden="true">›</span>';
     strip.setAttribute('role', 'button');
@@ -1517,11 +1527,13 @@
   function loadSectorFlow_(container) {
     var mount = container.querySelector('[data-sector-flow]');
     if (!mount) return;
-    if (container.querySelector('[data-hot-theme]')) loadThemeRows_().then(function (rows) { renderHotTheme_(rows[0]); }).catch(function () { /* HOT 테마는 공통 업종 순위와 독립 */ });
+    // 2026-12-07 사용자 지시: HOT도 사이트 공통 섹터(/industry-flow, familiar-v3) 한 곳에서 읽는다.
+    // 예전 /theme-flow(네이버 테마, 예: 전자결제)는 공통 섹터가 아니어서 거래대금 상위 섹터와 어긋났다.
     return loadCommonSectorFlow_()
       .then(function (body) {
         var payload = body && body.data ? body.data : body;
         var rows = commonSectorRows_(payload);
+        renderHotTheme_(hotSectorRow_(rows));
         if (!rows.length && mount.__mtSectorHasRows) throw new Error('업종 자료 지연');
         // 기준 시각은 서버가 순위를 받아 둔 시각이다(화면을 열어 본 시각이 아니다). 순위가 같아도 시각이 바뀌면 머리말만 갱신한다.
         var asOf = sectorAsOf_(payload, kstClock_(Date.now()).date);
@@ -2645,37 +2657,38 @@
       + '</article>';
   }
 
+  // 2026-12-07 사용자 지시: 15분 로그를 다 읽을 사람은 없다. 처음→지금 변화 요약 한 줄 + 숫자 표(접힘)로 보여준다.
+  // 원자료(15분 구간 첫 관측)·미확인 처리 규칙은 그대로이고, 표현만 바꾼다.
   function renderDayFlow_(payload) {
-    var rows = payload && payload.rows || [], previous = null;
-    var number = function (v) { return v == null ? '미확인' : (v > 0 ? '+' : '') + Math.round(v).toLocaleString('ko-KR') + '억'; };
-    var html = rows.map(function (row) {
-      var notes = [], b = row.breadth && row.breadth.total, before = previous;
-      if (b && b.total > 0) {
-        var up = b.up / b.total * 100, old = before && before.breadth && before.breadth.total;
-        notes.push('상승 ' + up.toFixed(0) + '% · 하락 ' + (b.down / b.total * 100).toFixed(0) + '%'
-          + (old && old.total > 0 ? ' (직전 기록 대비 상승 비중 ' + ((up - old.up / old.total * 100) > 0 ? '+' : '') + (up - old.up / old.total * 100).toFixed(1) + '%p)' : ''));
-      }
-      ['KOSPI', 'KOSDAQ'].forEach(function (market) {
-        var flow = row.investors && row.investors[market], prior = before && before.investors && before.investors[market];
-        if (!flow) return;
-        ['foreign', 'institution'].forEach(function (key) {
-          var v = flow[key]; if (typeof v !== 'number' || !isFinite(v)) return;
-          var old = prior && prior[key], name = key === 'foreign' ? '외국인' : '기관';
-          var change = typeof old === 'number' && isFinite(old) ? v - old : null;
-          var turn = change !== null && v * old < 0 ? (v < 0 ? ' · 순매도 전환' : ' · 순매수 전환') : '';
-          notes.push((market === 'KOSPI' ? '코스피 ' : '코스닥 ') + name + ' 누적 ' + number(v) + turn
-            + (change !== null ? ' · 직전 기록 대비 ' + number(change) : ''));
-        });
+    var rows = (payload && payload.rows || []).filter(function (row) { return row && row.time; });
+    var eok = function (v) { return typeof v === 'number' && isFinite(v) ? (v > 0 ? '+' : '') + Math.round(v).toLocaleString('ko-KR') + '억' : '–'; };
+    var upPct = function (row) { var t = row && row.breadth && row.breadth.total; return t && t.total > 0 ? t.up / t.total * 100 : null; };
+    var flowOf = function (row, market, key) { var v = row && row.investors && row.investors[market] && row.investors[market][key]; return typeof v === 'number' && isFinite(v) ? v : null; };
+    var actors = [['KOSPI', 'foreign', '코스피 외국인'], ['KOSPI', 'institution', '코스피 기관'], ['KOSDAQ', 'foreign', '코스닥 외국인'], ['KOSDAQ', 'institution', '코스닥 기관']];
+    var summary = '';
+    if (rows.length) {
+      var first = rows[0], last = rows[rows.length - 1], bits = [];
+      var u0 = upPct(first), u1 = upPct(last);
+      if (u1 !== null) bits.push('상승 종목 ' + (u0 !== null && rows.length > 1 ? u0.toFixed(0) + '% → ' : '') + '<b>' + u1.toFixed(0) + '%</b>');
+      actors.forEach(function (a) {
+        var v = flowOf(last, a[0], a[1]); if (v === null) return;
+        var turn = '', prev = null;
+        rows.forEach(function (row) { var x = flowOf(row, a[0], a[1]); if (x === null || x === 0) return; if (prev !== null && prev * x < 0) turn = ' (' + row.time + ' ' + (x > 0 ? '매수' : '매도') + ' 전환)'; prev = x; });
+        bits.push(a[2] + ' <b class="' + (v > 0 ? 'mt-val-pos' : v < 0 ? 'mt-val-neg' : '') + '">' + eok(v) + '</b>' + turn);
       });
-      previous = row;
-      return '<li><time>' + escapeHtml(row.time) + '</time><div><strong>' + (notes.length ? escapeHtml(notes[0]) : '이 구간 자료 미확인') + '</strong>'
-        + notes.slice(1).map(function (text) { return '<p>' + escapeHtml(text) + '</p>'; }).join('')
-        + '<small>관측 ' + escapeHtml(String(row.observedAt || '').slice(11, 16)) + ' · 15분 구간의 첫 관측</small></div></li>';
-    }).join('');
-    return '<section class="mt-card mt-day-flow"><header><div><h3>오늘 장중 흐름</h3><p>15분마다 시장 폭·외국인·기관 수급의 변화를 기록합니다.</p></div><small>'
+      summary = '<p class="mt-day-flow-sum"><span>' + escapeHtml(last.time) + ' 기준</span> ' + bits.join(' · ') + '</p>';
+    }
+    var table = rows.length ? '<details class="mt-day-flow-more"><summary>15분 기록 표 (' + rows.length + '구간)</summary><div class="mt-day-flow-wrap"><table><thead><tr><th>시각</th><th>상승 비중</th>'
+      + actors.map(function (a) { return '<th>' + a[2] + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + rows.slice().reverse().map(function (row) {
+        var u = upPct(row);
+        return '<tr><td>' + escapeHtml(row.time) + '</td><td>' + (u === null ? '–' : u.toFixed(0) + '%') + '</td>'
+          + actors.map(function (a) { var v = flowOf(row, a[0], a[1]); return '<td class="' + (v > 0 ? 'mt-val-pos' : v < 0 ? 'mt-val-neg' : '') + '">' + eok(v) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div></details>' : '';
+    return '<section class="mt-card mt-day-flow"><header><div><h3>오늘 장중 흐름</h3><p>장 시작부터 지금까지 시장 폭·외국인·기관 누적 수급 변화입니다.</p></div><small>'
       + escapeHtml(payload && payload.date || '') + '</small></header>'
-      + (html ? '<ol>' + html + '</ol>' : '<p class="mt-day-flow-empty">' + (payload && payload.error ? '장중 기록을 저장하지 못했습니다. 다음 갱신 때 다시 확인합니다.' : '아직 저장된 장중 기록이 없습니다. 거래일 관측부터 15분 단위로 쌓이며 지나간 시점은 추정하지 않습니다.') + '</p>')
-      + '<footer>실제 관측 시각은 구간 시작과 다를 수 있습니다. 수급 원자료가 15분 이상 오래되면 미확인으로 처리합니다. 매수·매도 신호가 아닙니다.</footer></section>';
+      + (rows.length ? summary + table : '<p class="mt-day-flow-empty">' + (payload && payload.error ? '장중 기록을 저장하지 못했습니다. 다음 갱신 때 다시 확인합니다.' : '아직 저장된 장중 기록이 없습니다. 거래일 관측부터 15분 단위로 쌓이며 지나간 시점은 추정하지 않습니다.') + '</p>')
+      + '<footer>15분 구간의 첫 관측값입니다. 수급 원자료가 15분 이상 오래되면 미확인(–)으로 처리합니다. 매수·매도 신호가 아닙니다.</footer></section>';
   }
 
   function indicatorNumber_(value) {
@@ -3661,11 +3674,16 @@
     var usDates = [inp.spx.date, inp.nas.date, inp.dji.date].filter(function (d, i, a) { return a.indexOf(d) === i; }).map(ymdLabel_).join('·');
     var holidayNote = s.usHolidayAssumed ? ' · 미국 휴장 추정, ' + ymdLabel_(s.usHolidayAssumed) + ' 종가 기준'
       : s.usHoliday && s.usHoliday.length ? ' · 미국 휴장(' + s.usHoliday.map(function (h) { return ymdLabel_(String(h.date).replace(/-/g, '')) + ' ' + h.name; }).join(', ') + ') 직전 거래일 종가 기준' : '';
-    return '<div class="mt-tm-verdict mt-tm-' + tone + '"><em class="mt-tm-badge">' + badge + '</em><b>' + escapeHtml(bucket.label) + '</b><span>' + escapeHtml(verdictText) + '</span>'
-      + '<div class="mt-tm-brief"><p><i>미국장</i>' + briefUs + '</p><p><i>한국장 영향</i>' + briefKr + '</p></div>' + aiSayHtml_('brief_summary', 'mt-ai-line mt-ai-summary')
-      + '<div class="mt-tm-proof"><b>이 신호를 믿을 만한 이유</b>'
-      + '<span class="mt-tm-proof-line">같은 강도 신호 <b>' + bucket.n + '거래일</b>(' + escapeHtml(bucket.span || '최근 220일') + ') 중 <b>' + escapeHtml(bucket.gap) + '</b>, ' + escapeHtml(bucket.close) + '.</span>'
-      + '<span class="mt-tm-proof-line">' + (tone === 'flat' ? '평소 확률과 같아 방향을 단정할 수 없습니다.' : '종가까지 이어질 가능성은 시초보다 낮습니다.') + '</span></div></div>'
+    // 2026-12-07 사용자 지시: 판정·미국장·한국장 영향·근거를 한 줄로. 근거 상세는 title(마우스 올림)로 보존.
+    var proofTitle = '같은 강도 신호 ' + bucket.n + '거래일(' + (bucket.span || '최근 220일') + ') 중 ' + bucket.gap + ', ' + bucket.close + '. '
+      + (tone === 'flat' ? '평소 확률과 같아 방향을 단정할 수 없습니다.' : '종가까지 이어질 가능성은 시초보다 낮습니다.');
+    return '<div class="mt-tm-oneline mt-tm-' + tone + '"><em class="mt-tm-badge">' + badge + '</em>'
+      + '<b>' + escapeHtml(bucket.label) + '</b><span class="mt-tm-ol-sep" aria-hidden="true">·</span><span title="' + escapeHtml(verdictText) + '">'
+      + (tone === 'up' ? '시초 상승 우세' : tone === 'down' ? '시초 하락 우세' : '방향 불명') + '</span>'
+      + '<span class="mt-tm-ol-sep" aria-hidden="true">|</span><span><i>미국</i> ' + briefUs + '</span>'
+      + '<span class="mt-tm-ol-sep" aria-hidden="true">|</span><span><i>한국</i> ' + briefKr + '</span>'
+      + '<span class="mt-tm-ol-sep" aria-hidden="true">|</span><span title="' + escapeHtml(proofTitle) + '"><i>근거</i> ' + bucket.n + '일 중 ' + escapeHtml(bucket.gap) + '</span>'
+      + '</div>' + aiSayHtml_('brief_summary', 'mt-ai-line mt-ai-summary')
       + '<ul class="mt-tm-why">' + items + nightItem + '</ul>'
       + '<p class="mt-tm-meta">미국 정규장 종가 ' + usDates + ' · VIX·환율은 일봉 기준 · 오르면 부담(VIX는 위험회피, 환율은 원화 약세) · 반도체는 코스피 비중이 커서 반영' + escapeHtml(holidayNote) + '</p>';
   }
