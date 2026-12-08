@@ -1,3 +1,9 @@
+## 2026-12-08 홈 미국 모드 QQQ·SPY·SOXX 카드 제목 줄 상태 문구 한 줄화
+- 사용자 지시("칸 넘쳤어. 2줄 쓰지말고, 안될꺼 같으면 삭제해"): '야간 거래 · 체결 12.08 15:23 KST' 등이 카드 밖으로 넘침.
+- 변경(`js/skin-main.js`): `setHomeEquityStatus`가 제목 줄에는 상태 단어만(야간 거래·체결 지연·이전 세션·장 상태명) 표시하고 체결 시각 포함 전체 문구는 `title`로 이동. `homeEquityStatus` 반환값·다른 카드 문구는 그대로. (`css/home-market-board.css`) `.home-index-top` 한 줄 고정: 지수명 nowrap, 상태는 남는 폭 초과 시 말줄임.
+- 검증: `test_us_23h_ui`·`test_utf8_asset_guard` 통과, `test_home_us_third_index`는 기준선 실패 동일. 동일 CSS 합성 카드(270/300px 폭)에서 세 카드 모두 18px 한 줄·잘림 없음, 240px 이하에서는 가장 긴 '거래소 정기 점검'만 말줄임.
+- 배포: master 병합 시 Pages. 미완료: 병합 후 운영 실측.
+
 ## 2026-12-08 시장지표 추이 차트 첫 진입 시 가운데 작게 그려지는 문제
 - 사용자 지적: 시장지표(예: 신용잔고(빚투) 추이)를 처음 열면 차트가 가운데 작게, 지표를 다시 누르면 전체 폭.
 - 원인(`js/indicator-board.js`): 탭이 숨겨진(폭 0) 상태에서 첫 `drawChart`가 `clientWidth || 640`으로 viewBox 640을 만들어, 표시된 뒤에도 높이 고정 SVG가 640px로 가운데 정렬. 재그리기는 window resize에만 걸려 탭 전환을 못 잡음.
