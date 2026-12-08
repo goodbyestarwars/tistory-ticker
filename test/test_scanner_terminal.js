@@ -76,3 +76,9 @@ assert.ok(!/skin\.html/.test(js), 'skin.html 수정/의존 금지');
 assert.ok(!/(placeOrder|\/orders?(?![-\w])|buy_stock|sell_stock|method:\s*['"]POST)/i.test(js), '읽기 전용: 주문·쓰기 호출 없음');
 assert.ok(!/�/.test(js + css + read('data/scanner-validation.js')), 'U+FFFD 손상 문자 없음');
 console.log('scanner terminal tests passed');
+
+// 5) 2026-12-09: 자동매매 검색기는 일반검색기와 같은 화면에서 채택 전략만 남긴다(별도 설명·성과 카드 없음).
+assert.match(js, /st-view-auto/);
+assert.ok(!/id = 'stAuto'|strategyCard|performanceCard/.test(js), '별도 자동매매 카드 화면 없음');
+assert.match(js, /data-tab="' \+ k\.key/);
+console.log('scanner terminal auto view tests passed');

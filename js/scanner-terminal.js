@@ -3,7 +3,7 @@
  * 기존 js/pattern-scan.js(검색 알고리즘·API·이력)를 그대로 쓰고, 그 위에 다음만 얹는다.
  *   - 일반검색기: 사전 스캔 / 장중 스캔 탭 + 좌 30%(목록) · 중 25%(호가·최근 체결) · 우 45%(차트·포착 근거) 3열.
  *     호가·최근 체결은 js/order-book.js(OrderBook.init/select), 차트·근거는 pattern-scan의 openDetail 결과(chart-core 경로)를 옮겨 둔 것이다.
- *   - 자동매매 검색기: 채택 전략 / 승격 대기 전략 / 전략별 검증 성과(data/scanner-validation.js + /pattern-scan 모니터 + /autotrader/status).
+ *   - 자동매매 검색기: 일반검색기와 같은 화면에서 채택 전략(data/scanner-validation.js adopted)의 기간 탭·검색기만 남긴다(2026-12-09).
  * 이 파일은 읽기 전용 화면이다. 주문·승격·설정 변경 기능은 없고, 데이터 권한은 서버(/pattern-scan·/order-book·/autotrader 관리자 경계)가 판정한다.
  * pattern-scan.js 훅: #pattern-scan[data-terminal] 일 때만 상세를 오른쪽 칸에 두고 nine-scanner-select/list/quotes 이벤트를 낸다.
  */
@@ -74,12 +74,6 @@
     grid.querySelector('.st-right').appendChild(detail);
     list.classList.add('st-list');
 
-    var auto = document.createElement('div');
-    auto.className = 'st-auto';
-    auto.id = 'stAuto';
-    auto.hidden = true;
-    grid.insertAdjacentElement('afterend', auto);
-
     wire(host);
     var view = new URLSearchParams(location.search).get('view') === 'auto' ? 'auto' : 'general';
     setView(view, true);
@@ -119,7 +113,7 @@
     if (state.docWired) return;
     state.docWired = true;
     document.addEventListener('nine-scanner-select', function (event) { onSelect(event.detail || {}); });
-    document.addEventListener('nine-scanner-list', function () { annotate(); if (state.view === 'auto') renderAuto(); });
+    document.addEventListener('nine-scanner-list', function () { annotate(); if (state.view === 'auto') focusAdopted(); });
     document.addEventListener('nine-scanner-quotes', function () { annotate(); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) syncTimer(); });
   }
@@ -135,21 +129,36 @@
   }
 
   /* ───────── 보기 전환 ───────── */
+  // 2026-12-09 사용자 지시("다른 검색기랑 같게"): 자동매매 검색기도 일반검색기와 같은 화면(기간 탭 → 검색기 → 목록·호가·차트)을
+  // 쓰고, 채택 전략(data/scanner-validation.js adopted)의 기간 탭·검색기 버튼만 남긴다. 별도 설명·성과 카드는 두지 않는다.
+  function adoptedKeys() { return strategies().filter(function (s) { return s.adopted; }).map(function (s) { return { key: s.key, horizon: s.horizon }; }); }
+  function autoStyle() {
+    var el = document.getElementById('stAutoFilter'), keys = adoptedKeys();
+    if (!el) { el = document.createElement('style'); el.id = 'stAutoFilter'; document.head.appendChild(el); }
+    var tabs = keys.map(function (k) { return ':not([data-tab="' + k.key + '"])'; }).join(''), hz = keys.map(function (k) { return ':not([data-horizon="' + k.horizon + '"])'; }).join('');
+    el.textContent = '#pattern-scan.st-view-auto .ps-subnav [data-tab]' + tabs + ', #pattern-scan.st-view-auto .ps-horizon [data-horizon]' + hz + ' { display: none; }';
+  }
+  function focusAdopted() {
+    var host = state.host, keys = adoptedKeys();
+    if (!keys.length) return;
+    var active = host.querySelector('.ps-subnav [data-tab].active'), want = keys.filter(function (k) { return active && active.getAttribute('data-tab') === k.key; })[0];
+    if (want) return;
+    var hz = host.querySelector('.ps-horizon [data-horizon="' + keys[0].horizon + '"]');
+    if (hz && !hz.classList.contains('active')) hz.click();
+    var tab = host.querySelector('.ps-subnav [data-tab="' + keys[0].key + '"]');
+    if (tab && !tab.classList.contains('active')) tab.click();
+  }
   function setView(view, silent) {
     state.view = view === 'auto' ? 'auto' : 'general';
     var host = state.host;
-    host.querySelector('.ps-control-card').hidden = state.view === 'auto';
-    host.querySelector('.st-grid').hidden = state.view === 'auto';
-    host.querySelector('#stAuto').hidden = state.view !== 'auto';
-    host.querySelector('#stModeBadge').hidden = state.view === 'auto';
-    host.querySelector('#stModeNote').hidden = state.view === 'auto';
+    host.classList.toggle('st-view-auto', state.view === 'auto');
     host.querySelectorAll('[data-st-view]').forEach(function (b) { var on = b.getAttribute('data-st-view') === state.view; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
     if (!silent && global.history && global.history.replaceState) {
       var url = new URL(location.href);
       if (state.view === 'auto') url.searchParams.set('view', 'auto'); else url.searchParams.delete('view');
       global.history.replaceState(null, '', url.pathname + url.search + url.hash);
     }
-    if (state.view === 'auto') { loadStatus(); renderAuto(); }
+    if (state.view === 'auto') { autoStyle(); focusAdopted(); }
     setMode(state.mode, true);
   }
   function setMode(mode, silent) {
@@ -369,79 +378,6 @@
       : { key: 'pending', text: '요건 미충족 · 승격 대기', basis: '끝난 매매 ' + fmtInt(best.closed) + '/' + req.minClosed + '건 · PF ' + (best.pf == null ? '미집계' : best.pf) + '/' + req.minPf + ' · 1건 평균 ' + fmtPct(best.avgPct, 2, true) + '/+' + req.minAvgPct + '%'
         + (strategy.backtest && strategy.backtest.note ? ' · 5년 백테스트: ' + strategy.backtest.note : '') };
   }
-  function serviceState(strategy) {
-    var sel = selection(), st = T() && T().state(), live = T() && T().live();
-    var daily = !st || !st.scanSettled ? { cls: 'wait', text: '일봉 스캔 확인 중' }
-      : !sel ? { cls: 'bad', text: '일봉 스캔 미수신' }
-      : { cls: 'ok', text: '일봉 스캔 수신 · 기준일 ' + esc(sel.dataDate) + ' · 후보 ' + (((sel.groups || {})[strategy.key] || []).length) + '건' };
-    if (strategy.key !== 'liveFlow') return daily;
-    var nine = !live ? '9Pay 상태 미확인' : live.ninepay.error ? '9Pay 상태 오류' : !live.ninepay.running ? '9Pay 감시 중단' : live.ninepay.active ? '9Pay 장중 감시 중' : '9Pay 장외 대기';
-    return { cls: daily.cls, text: daily.text + ' · ' + nine };
-  }
-  function orderState(strategy) {
-    var s = state.status;
-    if (state.statusBusy && !s) return { cls: 'wait', text: '확인 중' };
-    if (!s || !s.received) return { cls: 'bad', text: '미수신' + (state.statusError ? ' · ' + esc(state.statusError) : ' (에이전트 상태 없음)') };
-    var f = (s.vm || {}).flags || {}, lp = f.leaderPullback;
-    if (strategy.key === 'leaderPullback') {
-      if (!lp) return { cls: 'wait', text: '미확인 · 에이전트가 주도주 칸 설정을 보고하지 않음' };
-      var on = lp.on === true && f.liveTrading === true && f.manualStop !== true;
-      return { cls: on ? 'ok' : 'off', text: (lp.on ? '주도주 칸 켜짐' : '주도주 칸 꺼짐') + ' · 실주문 스위치 ' + (f.liveTrading ? '켜짐' : '꺼짐') + (f.manualStop ? ' · 수동 중지' : '') + (on ? ' → 조건 충족 시 주문 허용' : ' → 주문 허용 안 됨') };
-    }
-    if (strategy.key === 'liveFlow') return { cls: f.ninepayLive === true ? 'ok' : 'off', text: '9Pay 주문 스위치 ' + (f.ninepayLive === true ? '켜짐' : f.ninepayLive === false ? '꺼짐' : '미확인') };
-    return { cls: 'wait', text: '미확인 · 스윙 신규 매수 스위치는 상태 API에 없음(문서상 중지, 서버 설정 확인 필요)' };
-  }
-  function loadStatus() {
-    if (state.statusBusy || !global.NineAPI || !global.NineAPI.data) return;
-    state.statusBusy = true;
-    global.NineAPI.data(global.NineAPI.vmUrl + '/autotrader/status', { private: true, timeoutMs: 8000, fetchOptions: { credentials: 'include', cache: 'no-store' } })
-      .then(function (data) { state.status = data; state.statusError = ''; })
-      .catch(function (e) { state.statusError = e && e.status === 423 ? '계좌관리 비밀번호로 잠금을 푼 뒤 표시' : (e && e.message) || '조회 실패'; })
-      .then(function () { state.statusBusy = false; if (state.view === 'auto') renderAuto(); });
-  }
-  function badge(kind, label, text) { return '<div class="st-tri st-tri--' + kind + '"><small>' + esc(label) + '</small><b>' + text + '</b></div>'; }
-  function strategyCard(s) {
-    var p = promotion(s), svc = serviceState(s), ord = orderState(s);
-    return '<article class="st-strategy" data-strategy="' + esc(s.key) + '"><header><h3>' + esc(s.label) + '</h3><span class="st-chip st-chip--' + (s.adopted ? 'met' : 'wait') + '">' + (s.adopted ? '채택' : '검증 중') + '</span><small title="보유 기간 유형">' + ({ short: '단타 · 당일~수일 보유', swing: '스윙 · 수일~수개월 보유', long: '중장기 · 수개월 이상 보유' }[s.horizon] || '') + '</small></header>'
-      + '<div class="st-tri-row">' + badge(s.adopted ? 'ok' : 'wait', '채택 상태', s.adopted ? '채택 전략' : '승격 대기(검증 중)') + badge(svc.cls, '서비스 실행 상태', svc.text) + badge(ord.cls, '실계좌 주문 허용 상태', ord.text) + '</div>'
-      + '<dl class="st-conds"><div><dt>매수 조건</dt><dd>' + esc(s.buy) + '</dd></div><div><dt>매도 조건</dt><dd>' + esc(s.sell) + '</dd></div></dl>'
-      + '</article>';
-  }
-  function metricRow(label, r) {
-    return '<tr><th scope="row">' + esc(label) + '</th><td>' + fmtInt(r.n) + '</td><td class="' + tone(r.avg) + '">' + fmtPct(r.avg, 2, true) + '</td><td>' + (r.win == null ? '미집계' : fmtPct(r.win, 1)) + '</td><td>' + (r.pf == null ? '미집계' : esc(r.pf)) + '</td><td>' + (r.mdd == null ? '미집계' : esc(r.mdd) + '%p') + '</td>'
-      + (r.excess === undefined ? '' : '<td class="' + tone(r.excess) + '">' + fmtPct(r.excess, 2, true).replace('%', '%p') + '</td>') + '</tr>';
-  }
-  function resultTable(rows, withExcess) {
-    return '<div class="st-table-wrap"><table class="st-table"><thead><tr><th>구간</th><th>표본 수</th><th>평균 수익률(1건)</th><th>승률</th><th>PF</th><th>MDD</th>' + (withExcess ? '<th>초과(아무 종목 대비)</th>' : '') + '</tr></thead><tbody>'
-      + rows.map(function (r) { return metricRow(r.period, r); }).join('') + '</tbody></table></div>';
-  }
-  function block(title, meta, body) { return '<section class="st-result"><h4>' + esc(title) + '</h4>' + (meta ? '<p class="st-meta">' + meta + '</p>' : '') + body + '</section>'; }
-  function missing(note) { return '<p class="st-missing"><b>미집계</b>' + (note ? ' · ' + esc(note) : '') + '</p>'; }
-  function performanceCard(s) {
-    var b = s.backtest, mon = monitorOf(s), paper;
-    if (mon) {
-      var row = function (label, r, signals) { return r ? metricRow(label + ' (포착 ' + fmtInt(signals) + '건)', { n: r.closed, avg: r.avgPct, win: r.winPct, pf: r.pf, mdd: null }) : ''; };
-      paper = block('일봉 모의매매 (서버 포착 추적)', '다음 거래일 시가 매수 가정 · exit-v2 · 비용 0.7% · ' + esc(mon.since || '시작일 미확인') + '부터 · 보유 중 ' + fmtInt(mon.all.open) + '건 별도(평균 ' + fmtPct(mon.all.openAvgPct, 2, true) + ')',
-        '<div class="st-table-wrap"><table class="st-table"><thead><tr><th>구간</th><th>끝난 매매</th><th>평균 수익률(1건)</th><th>승률</th><th>PF</th><th>MDD</th></tr></thead><tbody>' + row('전체', mon.all, mon.signals) + row('KOSPI 60일선 위', mon.kospi, mon.kospiSignals) + '</tbody></table></div>');
-    } else paper = block('일봉 모의매매 (서버 포착 추적)', '', missing('추적 기록을 수신하지 못했거나 아직 쌓이지 않음'));
-    var intraday = s.intraday ? block('장중 모의매매 (실시간 신호 분봉 전진 검증)', esc(s.intraday.exitRule) + ' · 비용 ' + esc(s.intraday.cost) + ' · ' + esc(s.intraday.source), resultTable(s.intraday.rows, false) + '<p class="st-note">' + esc(s.intraday.note) + '</p>')
-      : block('장중 모의매매', '', missing('이 전략은 장중 신호가 없거나 아직 검증 전'));
-    return '<article class="st-strategy st-perf" data-strategy="' + esc(s.key) + '"><header><h3>검증 성과</h3></header>'
-      + block('백테스트 (과거 5년 일봉 재현)', esc(b.exitRule) + ' · 비용 ' + esc(b.cost) + ' · ' + esc(b.source), resultTable(b.rows, b.rows[0].excess !== undefined) + '<p class="st-note">' + esc(b.note) + '</p>')
-      + paper + intraday + block('실계좌 매매 결과', '', missing(s.real.note)) + '</article>';
-  }
-  function renderAuto() {
-    var box = state.host && state.host.querySelector('#stAuto');
-    if (!box || state.view !== 'auto') return;
-    var adopted = strategies().filter(function (s) { return s.adopted; });
-    if (!adopted.length) { box.innerHTML = '<p class="st-missing"><b>채택 전략 없음</b> · 검증 자료를 불러오지 못했거나 채택된 전략이 없습니다.</p>'; return; }
-    box.innerHTML = '<div class="st-auto-head"><p class="st-note">자동매매에 쓰는 전략만 보여 줍니다. 나머지 검색기는 일반검색기에서 확인하세요. 채택 상태 · 서비스 실행 상태 · 실계좌 주문 허용 상태는 서로 다른 값이며, 백테스트·일봉 모의·장중 모의·실계좌 결과는 섞지 않고 없는 값은 미집계로 표시합니다. 이 화면에는 승격·주문 기능이 없습니다. 기준일 ' + esc(global.SCANNER_VALIDATION.asOf) + '.</p>'
-      + '<dl class="st-auto-legend"><div><dt>채택</dt><dd>과거 5년 검증을 통과하고 사용자 승인을 거쳐 자동매매에 쓰기로 한 전략. 실제 주문 여부는 \'실계좌 주문 허용 상태\'가 따로 정합니다.</dd></div>'
-      + '<div><dt>스윙</dt><dd>보유 기간 유형. 며칠~몇 달 들고 가며, 매도는 아래 매도 조건(손절·60일선 이탈·최대 보유일)을 따릅니다.</dd></div>'
-      + '<div><dt>우선순위</dt><dd>주도주 조용한 눌림이 자동매수 1순위(KOSPI 60일선 위일 때만), 역배열 끝 옆배열 돌파가 2순위입니다.</dd></div></dl></div>'
-      + '<div class="st-strategies">' + adopted.map(function (s) { return strategyCard(s) + performanceCard(s); }).join('') + '</div>';
-  }
-
   global.ScannerTerminal = { start: start, classify: classify, promotion: promotion, _state: state };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })(window);
