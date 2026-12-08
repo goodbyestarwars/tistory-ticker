@@ -1105,7 +1105,12 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (nightFutures.parentNode !== nightParent) nightParent.appendChild(nightFutures);
       if (isUs) {
         summary.setAttribute('data-home-global-panel', '');
-        if (summary.nextSibling !== nightFutures) nightParent.insertBefore(summary, nightFutures);
+        // 2026-12-08 사용자 요청("글로벌 지수 왼쪽 배치, 주요 ETF 수익률 밑 공간이 빈다"):
+        // 글로벌 지수는 PC·모바일 모두 시장 칸의 주요 ETF 수익률 바로 아래에 둔다. 야간선물 위치는 기존대로.
+        var etfBlock = market.querySelector('[data-home-us-etfs]');
+        if (etfBlock) {
+          if (etfBlock.nextSibling !== summary) market.insertBefore(summary, etfBlock.nextSibling);
+        } else if (summary.nextSibling !== nightFutures) nightParent.insertBefore(summary, nightFutures);
       } else {
         summary.removeAttribute('data-home-global-panel');
         if (homeSummarySlot.nextSibling !== summary) homeSummarySlot.parentNode.insertBefore(summary, homeSummarySlot.nextSibling);
