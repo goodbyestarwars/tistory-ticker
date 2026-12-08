@@ -85,7 +85,26 @@ CHART_SYMBOLS = {
 }
 
 _REALTIME_POLL_SEC = 30
-_DAY_FUTURES_POLL_SEC = 30 * 60  # KOSPI200 DAY: 30m snapshot, indices still 30s
+# 2026-12-01 사용자 지시("네이버 1분 갱신", "장중에만 1분 갱신 · 다음날 장중까지는 갱신할 필요없어"):
+# 예전 30분 저장 때문에 개장 뒤에도 어제 종가가 최대 50분 남았다(네이버 원본은 약 20분 지연).
+# 주간선물 세션(거래일 08:45~16:10, 지연 원본의 종가가 들어오는 시각까지)에만 1분마다 받고 그 밖에는 받지 않는다.
+# 네이버 호출이며 KIS 실시간 예산(2026-10-27 결정의 이유)과는 무관하다. 장 밖에는 마지막 저장값(종가)이 남는다.
+_DAY_FUTURES_SESSION_POLL_SEC = 60
+_DAY_FUTURES_SESSION_WINDOW = (8 * 60 + 45, 16 * 60 + 10)
+
+
+def day_futures_in_session(now=None):
+    """주간선물 현재가·분봉을 받을 시간인가(거래일 08:45~16:10 KST)."""
+    import market_clock
+    now = (now or datetime.now(KST)).astimezone(KST)
+    minute = now.hour * 60 + now.minute
+    start, end = _DAY_FUTURES_SESSION_WINDOW
+    return start <= minute < end and market_clock.is_kr_trading_day(now)
+
+
+def day_futures_poll_interval(now=None):
+    """주간선물 현재가 저장 주기(초): 세션 창이면 1분, 아니면 None(받지 않음)."""
+    return _DAY_FUTURES_SESSION_POLL_SEC if day_futures_in_session(now) else None
 _OFF_HOURS_POLL_SEC = 120
 _HISTORY_REFRESH_INTERVAL = 6 * 3600
 
@@ -389,7 +408,8 @@ def _poll_loop(use_kis_realtime=False):
             # 단일 실시간 소스가 된다. KOSPI/KOSDAQ/환율은 기존 Naver 수집을
             # 유지하되, FUT만 중복 폴링하지 않는다.
             if not use_kis_realtime:
-                day_due = time.time() - last_day_futures_refresh >= _DAY_FUTURES_POLL_SEC
+                interval = day_futures_poll_interval()
+                day_due = interval is not None and time.time() - last_day_futures_refresh >= interval
                 refresh_realtime_all(include_day_futures=day_due)
                 if day_due:
                     last_day_futures_refresh = time.time()
@@ -416,8 +436,8 @@ def _poll_loop(use_kis_realtime=False):
             except Exception:
                 logger.exception('refresh_history_all failed')
             last_history_refresh = now
-        # 주간선물 분봉은 장중에만 새로 생긴다.
-        if kr_active and now - last_minute_refresh > _MINUTE_REFRESH_INTERVAL:
+        # 주간선물 분봉은 장중에만 새로 생긴다(2026-12-01: 현재가와 같은 08:45~16:10 창으로 맞춤).
+        if day_futures_in_session() and now - last_minute_refresh > _MINUTE_REFRESH_INTERVAL:
             try:
                 refresh_minute_all()
             except Exception:

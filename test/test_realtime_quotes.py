@@ -59,6 +59,16 @@ class RealtimeQuotesTests(unittest.TestCase):
         self.assertEqual(buy['source'], 'Kiwoom WebSocket')
         self.assertNotIn('trade', realtime_quotes._quote_events(frame('0'))[0])
 
+    def test_kiwoom_trade_scope_follows_registered_code(self):
+        def frame(item):
+            return {'trnm': 'REAL', 'data': [{'item': item, 'type': '0B',
+                'values': {'10': '176100', '20': '093456', '15': '+5'}}]}
+        self.assertEqual(realtime_quotes._quote_events(frame('035420_AL'))[0]['trade']['scope'], 'AL')
+        # _AL 등록이 거절되면 허브가 접미사 없이 재등록한다: KRX 단독 체결이다.
+        plain = realtime_quotes._quote_events(frame('035420'))[0]
+        self.assertEqual((plain['code'], plain['trade']['scope']), ('035420', 'KRX'))
+        self.assertEqual(realtime_quotes._quote_events(frame('035420_NX'))[0]['trade']['scope'], 'NX')
+
     def test_accepts_single_data_row_and_named_values(self):
         events = realtime_quotes._quote_events({
             'trnm': 'REAL',

@@ -1,3 +1,21 @@
+## 2026-12-08 모바일이 PC 화면으로 계속 열리는 문제 + 다크모드 점검 수정 (#1374 이식)
+- 목적: 11/29 사용자 지적("모바일에서 pc버전으로 열려", 다크모드 전수조사) 초안 #1374가 master보다 320커밋 뒤처져 미반영이라 최신 master에 이식(사용자 승인 2026-12-08).
+- 변경: #1374와 동일. `js/skin-shell.js` PC 화면 선택을 sessionStorage(현재 탭)로만 유지·예전 localStorage 값 삭제, 좁은 기기에서 PC 모드면 떠 있는 '모바일 화면' 버튼. 다크 대비 보정 CSS 7개 파일·`style.css`(.home-neutral 라이트 한정), `learn/glossary.html` 1줄, 에셋 버전 문자열.
+- 검증: 3-way 적용 충돌 없음, node --check 통과, 관련 JS 시험 20개 결과가 수정 전 기준선과 동일(새 실패 없음), UTF-8 가드 통과.
+- 배포: 이 브랜치 PR, 병합 시 Pages. 미완료: 모바일 실기기·다크 육안 확인(12/08 원형 메뉴 개편 뒤 로그아웃 버튼 모양 포함).
+
+## 2026-12-08 주간선물 장중(08:45~16:10)만 1분 갱신·개장 전 오늘 시세 대기 표시 (#1381 이식)
+- 목적: 12/01 사용자 지시("네이버 1분 갱신, 장중에만")를 담은 초안 #1381이 master보다 282커밋 뒤처져 미반영 상태라 최신 master에 이식(사용자 승인 2026-12-08).
+- 변경: #1381과 동일. `domestic_futures.py` `day_futures_poll_interval`(거래일 08:45~16:10 60초, 그 밖 미수집), 분봉도 같은 창. `js/skin-main.js` 홈 카드: 개장했는데 원본 시각이 오늘이 아니면 '오늘 시세 대기'·전일 종가 표시. `system_health.py` 판정 창·주기 문구, `kospi-futures.js` '30분 간격' 문구 제거, API 문서 2곳.
+- 검증: pytest domestic_futures_quote_daily·system_health·toss_ws_hub 18 passed(toss 1건은 수정 전 기준선 동일 실패), `test_futures_source_time.js` 통과. 홈 관련 JS 시험 16개는 수정 전에도 실패(기준선 동일).
+- 배포: 이 브랜치 PR, 병합 시 Pages+VM. 미완료: 다음 거래일 09:05 이후 홈 카드·시스템 상태 운영 확인.
+
+## 2026-12-08 호가창: 키움 _AL 등록 거절 뒤 KRX 단독 체결을 통합 흐름과 구분
+- 목적: 12/04 기록의 미완료("_AL 거절 시 접미사 없이 재등록되는 경우 프런트 구분 불가") 해소.
+- 변경: `scripts/cloud-vm/realtime_quotes.py` 키움 0B 체결에 등록 표기 기준 `trade.scope`(AL·KRX·NX) 추가. `js/order-book.js` 흐름 범위 키에 scope 사용(없으면 기존처럼 AL), KRX/NX 단독이면 한 줄 판정을 '판단 보류 · KRX 단독 체결만 수신'으로 표시하고 체결 목록 주석에 단독 등록 표기. 허브 등록·재등록 동작과 KIS 경로는 불변.
+- 검증: `node test/test_order_book_one_line.js`(KRX 단독 판정 추가)·나머지 `test_order_book_*.js` 통과, pytest realtime_quotes·kiwoom/kis/toss ws hub 44 passed(toss 1건 실패는 수정 전 기준선 동일), UTF-8 가드 통과.
+- 함께 대조: 같은 미완료 목록의 증시온도 과거 날짜 실시간 영역(`historySections`)과 장전 공매도 점수 0점(#1479)은 master에 이미 구현돼 있음.
+- 배포: 초안 PR, 병합 시 Pages+VM. 미완료: 병합 후 _AL 거절 상황 운영 확인(평시에는 AL만 옴).
 ## 2026-12-08 홈 원형 시계 → 원형 뱃지 3개(시계·달력·날씨)
 - 사용자 요청: 원형 뱃지를 시계·달력·날씨 3개로 늘려 나란히.
 - 변경: `js/home-switch-countdown.js` 같은 자리(`.home-switch-countdown`)에 뱃지 3개 렌더(시계 HH:MM·KST / 달력 N월·일·요일 / 날씨 아이콘·기온·상태). 날씨 실패·결측(기온 null 포함)은 0°·맑음 대신 '–'. `css/home-market-board.css` 흰 배경·회색 1px 원 62px×3(모바일 56px, 탭 아래 줄로 감쌈), 다크는 패널색. 에셋 `?v=20261208-clock-badges3`.

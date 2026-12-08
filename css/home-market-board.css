@@ -87,7 +87,8 @@ html.dark body#tt-body-index .home-editorial-page .home-switch-countdown {
     line-height: 1.2 !important;
   }
 }
-html.dark body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 {
+/* 2026-11-29 다크 점검: 라이트 토큰은 .home-futures-pair에도 정의되는데 다크 토큰은 빠져 있어 예탁금 박스의 흐린 글자가 흰색 38%로 남았다. */
+html.dark body#tt-body-index .home-editorial-page :is(#homeMarketBoard.hmb2, .home-futures-pair) {
   --hmb-chart-up: var(--dk-up);
   --hmb-chart-line: var(--dk-sub);
   --hmb-chart-down: var(--dk-down);

@@ -84,7 +84,7 @@ class SystemHealthTests(unittest.TestCase):
         conn.execute('INSERT INTO futures_flow_observations VALUES (?,?)', ('2026-11-30', int(mon(15, 40).timestamp())))
         conn.execute('INSERT INTO volume_power_observations VALUES (?)', (int(mon(15, 30).timestamp()),))
         conn.executemany('INSERT INTO future_prices VALUES (?,?)', [
-            ('KOSPI200_DAY', mon(16, 10).astimezone(timezone.utc).isoformat()),
+            ('KOSPI200_DAY', mon(15, 58).astimezone(timezone.utc).isoformat()),
             ('KOSPI200_NIGHT', mon(22, 58).astimezone(timezone.utc).isoformat()),
             ('KOSPI', mon(15, 39).astimezone(timezone.utc).isoformat())])
         conn.commit()
@@ -97,7 +97,9 @@ class SystemHealthTests(unittest.TestCase):
         self.assertEqual(evening['future_prices_day'], '장 마감')
         self.assertEqual(evening['future_prices_night'], '장 마감')   # 야간장은 18:00부터
         self.assertEqual(evening['future_prices_index'], '장 마감')
-        self.assertEqual(states(mon(16, 30))['future_prices_day'], '정상')   # 지연 원본의 종가를 받는 16:40까지 판정
+        self.assertEqual(states(mon(16, 0))['future_prices_day'], '정상')    # 2026-12-01: 장중 1분 저장 → 5분 기준
+        self.assertEqual(states(mon(16, 9))['future_prices_day'], '지연')
+        self.assertEqual(states(mon(9, 3))['future_prices_day'], '장 마감')  # 지연 원본의 첫 값(09:05쯤) 전은 판정하지 않음
         self.assertEqual(states(mon(23, 0))['future_prices_night'], '정상')
 
         def night(at):

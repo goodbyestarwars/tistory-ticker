@@ -71,6 +71,9 @@ html.dark #briefing-search-app { --ba-accent: var(--dk-text); --ba-ink: var(--dk
 #briefing-search-app.ba-fallback .ba-query { margin-bottom: 10px; }
 /* 2026-11-27 다크모드: 검색 버튼이 어두운 면+어두운 글자로 보이지 않았다. 사이트 다크 공통 반전(흰 알약+검정 글자)을 쓴다. */
 html.dark #briefing-search-app .ba-submit { background: var(--dk-text); color: var(--dk-bg); }
+/* 2026-11-29 다크 점검: 정렬·주제 선택값이 라벨의 #777을 물려받아 어두운 바탕에서 흐렸다. */
+html.dark #briefing-search-app .ba-controls label { color: var(--dk-sub); }
+html.dark #briefing-search-app .ba-controls :is(input, select) { color: var(--dk-text); }
 @media (max-width:720px) {
   #briefing-search-app .ba-search-row { display: block; }
   #briefing-search-app .ba-query { width: 100%; max-width: none; }

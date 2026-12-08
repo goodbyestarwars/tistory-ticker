@@ -5,6 +5,7 @@
 오늘 봉이 비거나 장중 오래된 값으로 남았다. 공급자 시각을 따로 저장하고, 검증된 실시간 응답으로만 오늘 일봉을 갱신한다.
 """
 import sqlite3
+from datetime import datetime
 import sys
 import unittest
 from pathlib import Path
@@ -75,6 +76,20 @@ class QuoteDailyRowTests(unittest.TestCase):
         self.assertEqual(rows[-1]['date'], '20261130')
         self.assertEqual(rows[-1]['close'], 808.20)
         self.assertEqual(rows[-2]['close'], 757.15)  # 이전 거래일 행은 그대로
+
+
+class DayFuturesCadenceTests(unittest.TestCase):
+    def test_one_minute_in_session_thirty_outside(self):
+        # 2026-12-01 사용자 지시: 장중(거래일 08:45~16:10)만 1분, 다음 장중까지는 받지 않는다(None).
+        at = lambda *a: datetime(*a, tzinfo=domestic_futures.KST)
+        self.assertIsNone(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 8, 44)))
+        self.assertEqual(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 8, 45)), 60)
+        self.assertEqual(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 16, 9)), 60)
+        self.assertIsNone(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 16, 10)))
+        self.assertIsNone(domestic_futures.day_futures_poll_interval(at(2026, 12, 1, 23, 0)))
+        self.assertIsNone(domestic_futures.day_futures_poll_interval(at(2026, 12, 5, 10, 0)))  # 토요일
+        self.assertTrue(domestic_futures.day_futures_in_session(at(2026, 12, 1, 15, 55)))
+        self.assertFalse(domestic_futures.day_futures_in_session(at(2026, 12, 1, 18, 0)))
 
 
 if __name__ == '__main__':

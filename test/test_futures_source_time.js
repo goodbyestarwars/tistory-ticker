@@ -66,20 +66,38 @@ const render = new Function('dashboardSection', 'window', 'homeNum', 'homeKstTim
   (v, d) => Number(v).toFixed(d == null ? 2 : d),
   () => 'home-neutral',
   () => {}, () => {});
+const realNow = Date.now;
+Date.now = () => Date.parse('2026-11-30T06:51:00Z'); // 같은 날 15:51 KST 화면
 render(Object.assign({ change: 51.05, change_rate: 6.74, high: 809.25, low: 768.45 }, fut), false);
 assert.equal(freshSeen.pop(), fut.source_at, '신선도는 공급자 시각 기준');
 assert.equal(shown.status, '시세 지연');
-assert.ok(shown.time.startsWith('시세 기준 11.30 15:30 KST (네이버 지연 시세) · 서버 저장 11.30 15:50 KST · 30분 간격 저장'), shown.time);
+assert.ok(shown.time.startsWith('시세 기준 11.30 15:30 KST (네이버 지연 시세) · 서버 저장 11.30 15:50 KST · 위 고저가는 당일 전체'), shown.time);
 render(Object.assign({ change: 51.05, change_rate: 6.74, high: 809.25, low: 768.45 }, closed), false);
 assert.ok(shown.time.startsWith('장 마감 시세 · 마지막 체결 11.30 15:34 KST'), shown.time);
 render({ price: 808.2, change: 51.05, change_rate: 6.74, updated_at: '2026-11-30T06:50:56Z' }, false);
 assert.equal(freshSeen.pop(), '2026-11-30T06:50:56Z', '공급자 시각이 없으면 기존 서버 시각');
 assert.ok(shown.time.startsWith('시세 갱신 11.30 15:50 KST'), shown.time);
+// 2026-12-01 09:04 화면: 장이 열렸는데 원본 시각이 어제(마지막 체결 11.30 15:34)면 오늘 첫 시세 대기.
+// 네이버가 새 거래일로 기준을 넘겨 0.00이 된 어제 종가를 오늘 시세처럼 보이지 않는다.
+Date.now = () => Date.parse('2026-12-01T00:04:00Z');
+render({ price: 808.2, change: 0, change_rate: 0, high: 809.25, low: 768.45, updated_at: '2026-11-30T22:59:00Z',
+  source_at: '2026-11-30T06:34:59Z', source_status: 'CLOSE' }, false);
+assert.equal(shown.status, '오늘 시세 대기');
+assert.equal(shown.change, '-');
+assert.equal(shown.high, '-');
+assert.equal(shown.previous, '808.20');
+assert.ok(shown.time.startsWith('전일 종가 · 마지막 체결 11.30 15:34 KST · 오늘 첫 시세 대기'), shown.time);
+// 오늘 시세가 들어오면 다시 일반 표시.
+render({ price: 826.9, change: 18.7, change_rate: 2.31, high: 827, low: 818, updated_at: '2026-12-01T00:06:00Z',
+  source_at: '2026-11-30T23:45:45Z', source_status: 'OPEN' }, false);
+assert.notEqual(shown.status, '오늘 시세 대기');
+assert.ok(shown.time.startsWith('시세 기준 12.01 08:45 KST'), shown.time);
+Date.now = realNow;
 
 // 서버 계약: 공급자 시각·상태를 저장하고 /futures에 그대로 싣는다.
 const py = fs.readFileSync('scripts/cloud-vm/domestic_futures.py', 'utf8');
 assert.ok(py.includes("source_at=source_time(quote), source_status=quote.get('market_status')"));
 const server = fs.readFileSync('scripts/cloud-vm/main.py', 'utf8');
 assert.ok(server.includes("'source_at': p.get('source_at') if p else None") && server.includes("'source_status': p.get('source_status') if p else None"));
-assert.ok(main.includes('js/kospi-futures.js?v=20261201-futures-hours'));
+assert.ok(main.includes('js/kospi-futures.js?v=20261201-futures-1min'));
 console.log('test_futures_source_time ok');

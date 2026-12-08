@@ -5,9 +5,9 @@ const window={addEventListener(){}};
 let now=Date.parse('2026-12-04T10:00:00+09:00');
 class Clock extends Date {static now(){return now;}}
 const injection=`global.testFlow={state,bookOneLine,combinedFlow,resetFlow,
-configure:function(current,previous,priceMove,refill,provider){
+configure:function(current,previous,priceMove,refill,provider,scope){
  resetFlow();state.code='083650';state.lastBookMeta={ws:true};
- flowKey=[state.code,kstDay(Date.now())].concat(provider==='Kiwoom'?['Kiwoom','AL']:['KIS','H0UNCNT0']).join('/');
+ flowKey=[state.code,kstDay(Date.now())].concat(provider==='Kiwoom'?['Kiwoom',scope||'AL']:['KIS','H0UNCNT0']).join('/');
  flowStart=Date.now()-61000;
  flow.set(Date.now()-45000,previous);flow.set(Date.now()-15000,current);
  for(var i=60;i>=0;i--){
@@ -57,3 +57,8 @@ console.log('PASS strength, speed, money, depth, price, mixed/absorption, partia
 // 키움 0B(_AL 통합) 체결이 주 피드일 때도 같은 통합 호가와 결합해 흐름을 판정한다(2026-12-04 장중 회귀).
 t.configure(bucket(300,100,30,40000),prior,1,false,'Kiwoom');
 assert.match(t.combinedFlow(now).text,/매수세 강화.*상승/);
+// _AL 등록 거절 뒤 접미사 없이(KRX 단독) 재등록된 체결은 통합 흐름으로 판정하지 않는다(2026-12-08).
+t.configure(bucket(300,100,30,40000),prior,1,false,'Kiwoom','KRX');
+assert.match(t.combinedFlow(now).text,/판단 보류.*KRX 단독/);
+assert.doesNotMatch(t.combinedFlow(now).text,/매수세/);
+console.log('PASS Kiwoom KRX-only registration is not read as consolidated flow');
