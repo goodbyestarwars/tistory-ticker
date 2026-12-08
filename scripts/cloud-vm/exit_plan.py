@@ -4,6 +4,8 @@
 exit-v1  손절 -10% · +10% 고가 도달 뒤 종가 < 20일선이면 다음 거래일 시가 · 최대 60거래일 (기존)
 exit-v2  손절 -10% · +10% 고가 도달 뒤 종가 < 60일선이면 다음 거래일 시가 · 최대 250거래일
          (docs/RALLY_ANATOMY_STUDY_2026-11-19.md 7단계, 학습 기간 선정 규칙이 검증·시험 통과)
+exit-v3  exit-v2와 같되 손절만 종가 판정: 종가가 -10% 이하면 다음 거래일 시가가 손절선 아래일 때 그 시가에 매도,
+         손절선 이상으로 시작하면 계속 보유 (2026-12-09 사용자 승인, 같은 문서 8단계 · scripts/research/stop_close_study.py CLOSE_R)
 
 신호일 종가까지 본 뒤 다음 거래일 시가에 산다. 손절은 저가가 닿으면 min(그날 시가, 손절가)에 판다(갭 하락 반영).
 같은 날 손절 > 보호 순. 비용 0.7%(왕복 1회). 계산식은 scripts/research/exit_rule_study.simulate와 같고,
@@ -18,8 +20,9 @@ ARM_PCT = 0.10
 RULES = {
     'exit-v1': dict(version='exit-v1', stopLossPct=-10, protectMa=20, maxHoldDays=60),
     'exit-v2': dict(version='exit-v2', stopLossPct=-10, protectMa=60, maxHoldDays=250),
+    'exit-v3': dict(version='exit-v3', stopLossPct=-10, stopBasis='close', protectMa=60, maxHoldDays=250),
 }
-CURRENT = 'exit-v2'
+CURRENT = 'exit-v3'
 # 2026-12-02 사용자 지시("익절·손절 규칙을 이 검색기에 적용"): 역배열 끝 옆배열 돌파 전용 exit-sb1.
 # scripts/research/odori_exit_study.py 비교 92개 규칙 중 앞뒤 두 기간 최저 평균이 가장 높은 규칙(다음 날 시가 매수·비용 0.7%):
 # 전체 1,068건 평균 +0.99%·승률 46%·PF 1.18, 2024-12~2025-11 +2.25%(PF 1.47), 2025-12~ +0.10%(PF 1.02).
@@ -54,10 +57,16 @@ def simulate(bars, i, rule):
     period = int(rule['protectMa']) if rule.get('protectMa') else None
     take = entry * (1 + rule['takeProfitPct'] / 100.0) if rule.get('takeProfitPct') else None
     armed = False
+    close_stop, pending = rule.get('stopBasis') == 'close', False
     for k in range(i + 1, min(i + 1 + hold, n)):
         b = bars[k]
         days = k - i
-        if float(b['low']) <= stop:
+        if pending:
+            # 전날 종가가 손절선 이하: 오늘 시가가 손절선 아래면 시가 매도, 회복해 시작하면 계속 보유.
+            pending = False
+            if float(b['open']) < stop:
+                return dict(status='closed', ret=float(b['open']) / entry - 1 - COST, days=days, reason='stopLoss', exitDate=b['date'])
+        if not close_stop and float(b['low']) <= stop:
             px = min(float(b['open']), stop)
             return dict(status='closed', ret=px / entry - 1 - COST, days=days, reason='stopLoss', exitDate=b['date'])
         if take is not None and float(b['high']) >= take:
@@ -75,6 +84,10 @@ def simulate(bars, i, rule):
                     return dict(status='closed', ret=float(bars[k + 1]['open']) / entry - 1 - COST, days=days + 1,
                                 reason='protect', exitDate=bars[k + 1]['date'])
                 return dict(status='open', ret=closes[k] / entry - 1 - COST, days=days, reason='pendingExit')
+        if close_stop and closes[k] <= stop:
+            if k + 1 >= n:
+                return dict(status='open', ret=closes[k] / entry - 1 - COST, days=days, reason='pendingStop')
+            pending = True
     if i + hold <= n - 1:
         return dict(status='closed', ret=closes[i + hold] / entry - 1 - COST, days=hold, reason='maxHold',
                     exitDate=bars[i + hold]['date'])

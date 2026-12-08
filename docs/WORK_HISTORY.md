@@ -1,3 +1,9 @@
+## 2026-12-09 주도주 조용한 눌림 손절 종가 판정(exit-v3) + 자동매매 검색기 화면을 일반검색기와 같게
+- 목적: 사용자 지시 — ① 손절을 "종가 -10% 아래 마감, 다음 날 시가에 회복 못하면 매도"로 변경(12/07 삼성SDI 장중 터치 손절 뒤 회복) ② "자동매매 검색기만 설명이 주렁주렁, 다른 검색기랑 같게".
+- 변경: `exit_plan.py` exit-v3(stopBasis=close)·CURRENT 변경, `shape_scan.js` EXIT_PLAN exit-v3, `pattern-scan.js` 매도 기준 칩·설명·성적 칸(11.33/11.24%), `scanner-validation.js` 주도주 매도·백테스트 값, `scripts/research/stop_close_study.py`(손절 11개 방식 비교) 추가. `scanner-terminal.js` 자동매매 탭을 별도 설명·성과 카드 대신 일반검색기 화면 그대로 쓰고 채택 전략(스윙 › 주도주 조용한 눌림)만 남김. 연구 8단계·검색기 대장·자동매매 규칙 문서 갱신.
+- 검증: test_exit_plan(연구 CLOSE_R과 결과 일치) 14 passed, test_scanner_terminal·test_scanner_scorecard·test_quiet_leader·test_utf8_asset_guard 통과. 전체 JS 실패 71개는 변경 전 기준선과 동일. 운영 페이지에 같은 필터를 주입해 자동매매 탭이 스윙 › 주도주 조용한 눌림 목록·호가·차트로 보이는 것 확인.
+- 배포: master→Pages(js/data)·VM(scripts/cloud-vm). 미완료: 자동매매 실계좌 반영은 비공개 `autotrader-private` PR #23 승인 대기. 역배열 끝 옆배열 돌파는 실계좌 연결(12/02)이지만 검증 자료에 채택 표시가 없어 자동매매 탭에 아직 안 나옴.
+
 ## 2026-12-08 차트 일봉 보강 보정 — 장중 미완성 마지막 봉 처리 (전 검색기 점검)
 - 목적: 사용자 지시 "다른 검색기도 검사해". 검색 캐시(daily_scan·strategy_scan) 후보 3,531종목 점검 결과 #1495 보강 조건이 117종목을 거부 — 차트 저장본 마지막 봉이 장중 미완성 값이라 확정 종가와 1% 넘게 달랐음(예: 107640 12/04 35,450 vs 확정 33,000).
 - 변경: `chart_history._fill_from_batch` 마지막 저장 봉은 비교에서 빼고 확정 일봉으로 덮어씀. 회귀 시험 1건.

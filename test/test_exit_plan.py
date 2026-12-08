@@ -59,8 +59,48 @@ class MatchesResearch(unittest.TestCase):
                     checked += 1
         self.assertGreater(checked, 50)
 
+    def test_exit_v3_same_as_close_stop_study(self):
+        """2026-12-09 exit-v3 = scripts/research/stop_close_study.py CLOSE_R(종가 손절 + 다음 시가 회복 확인)."""
+        try:
+            import numpy as np
+            import pandas as pd
+            sys.path.insert(0, os.path.join(ROOT, 'scripts', 'research'))
+            import stop_close_study as S
+        except Exception as error:
+            self.skipTest('research deps missing: %s' % error)
+        checked = 0
+        for seed in range(30):
+            o, h, l, c = walk(400, seed, drift=.004 if seed % 2 else -.001)
+            m60 = pd.Series(c).rolling(60).mean().values
+            arr = [np.array(x) for x in (o, h, l, c)]
+            bars = bars_from(o, h, l, c)
+            for i in (60, 90, 200):
+                ret, days, cens, _why = S.simulate(*arr, m60, i, 'CLOSE_R')
+                got = E.simulate(bars, i, E.RULES['exit-v3'])
+                if cens or got['status'] == 'open':
+                    continue
+                self.assertEqual(got['status'], 'closed', (seed, i))
+                self.assertAlmostEqual(got['ret'], ret, places=9)
+                self.assertEqual(got['days'], days)
+                checked += 1
+        self.assertGreater(checked, 50)
+
 
 class Rules(unittest.TestCase):
+    def test_exit_v3_ignores_intraday_touch_and_checks_next_open(self):
+        o, h, l, c = [100.0] * 70, [101.0] * 70, [99.0] * 70, [100.0] * 70
+        l[62] = 85.0                                                   # 장중 -15% 터치, 종가 100 -> 보유
+        r = E.simulate(bars_from(o, h, l, c), 60, dict(E.RULES['exit-v3'], maxHoldDays=8))
+        self.assertEqual(r['reason'], 'maxHold')
+        c[63], l[63] = 89.0, 88.0                                      # 종가 -11%
+        o[64] = 91.0                                                   # 다음 시가 회복 -> 보유
+        r = E.simulate(bars_from(o, h, l, c), 60, dict(E.RULES['exit-v3'], maxHoldDays=8))
+        self.assertEqual(r['reason'], 'maxHold')
+        o[64] = 88.5                                                   # 다음 시가 미회복 -> 그 시가 매도
+        r = E.simulate(bars_from(o, h, l, c), 60, E.RULES['exit-v3'])
+        self.assertEqual((r['reason'], r['exitDate']), ('stopLoss', '2026-064'))
+        self.assertAlmostEqual(r['ret'], 88.5 / 100 - 1 - E.COST)
+
     def test_gap_down_stop_uses_open(self):
         o, h, l, c = [100] * 70, [101] * 70, [99] * 70, [100] * 70
         o[62], h[62], l[62], c[62] = 80, 82, 79, 81
@@ -109,8 +149,8 @@ class TrackSummary(unittest.TestCase):
         self.assertEqual(out['signals'], 2)
         self.assertEqual(out['missingBars'], 1)
         self.assertFalse(out['orderAuthorized'])
-        self.assertEqual(set(out['rules']), {'exit-v1', 'exit-v2'})
-        self.assertEqual(out['current'], 'exit-v2')
+        self.assertEqual(set(out['rules']), {'exit-v1', 'exit-v2', 'exit-v3'})
+        self.assertEqual(out['current'], 'exit-v3')
         self.assertEqual(sum(out['rules']['exit-v2'][k] for k in ('closed', 'open')), 1)
 
 
@@ -179,7 +219,7 @@ class BreakoutExitRuleTest(unittest.TestCase):
         self.assertEqual((r['reason'], r['days']), ('maxHold', 40))
 
     def test_existing_rules_unchanged(self):
-        self.assertEqual(set(E.RULES), {'exit-v1', 'exit-v2'})
+        self.assertEqual(set(E.RULES), {'exit-v1', 'exit-v2', 'exit-v3'})
 
 
 if __name__ == '__main__':

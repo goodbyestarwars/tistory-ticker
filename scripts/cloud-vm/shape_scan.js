@@ -3,6 +3,7 @@
 // argv[2]: stock JSONL, argv[3] (optional): {KOSPI:[{date,close}], KOSDAQ:[...]} stored index closes.
 // 2026-12-02 사용자 승인: 역배열 끝 옆배열 장대 돌파(sideBreakout)·상승장 강한 종목(upMarketLeader) 독립 메뉴로 정식 승격(docs/ODORI_STUDY_2026-12-02.md).
 // 2026-11-20(2): 주도주 조용한 눌림을 독립 메뉴 leaderPullback으로 분리(사용자 지시: 기존과 같은 검색기 메뉴).
+// 2026-12-09: 주도주 조용한 눌림 손절을 종가 판정 exit-v3로(docs/RALLY_ANATOMY_STUDY_2026-11-19.md 8단계).
 // 2026-11-20: 주도주 조용한 눌림 매도 기준 exit-v2(60일선 보호·최대 250거래일, docs/RALLY_ANATOMY_STUDY_2026-11-19.md 7단계).
 // 2026-11-14: quiet-v1 표시·quietLeaderPullback 연구 태그(docs/EDGE_FACTOR_STUDY_2026-11-13.md). 이 주석 갱신 배포로 장외 모양 선정 재계산을 다시 실행한다(deploy_check.sh).
 const fs=require('node:fs'),readline=require('node:readline');
@@ -33,7 +34,8 @@ const BREAKOUT_NOTE={revSideBreakout:'매도 기준: 손절 -10% · 익절 +15% 
   upMarketLeader:'20일 안 고점 기준 우위(+1.6%p, KOSPI +2%↑ 날 +2.1%p) · 외국인·기관 순매수 동반 여부 함께 확인'};
 // Exit plan shown with the research tag. exit-v2(2026-11-20 사용자 승인): 매도 규칙 54개 중 학습 기간(2021~2023) PF 최고 규칙,
 // 검증 2024~2025.6 PF 3.49·평균 +10.3%, 시험 2025.7~ PF 3.27·평균 +9.6%(기존 exit-v1 2.34·2.41). 계산은 exit_plan.py와 같다.
-const EXIT_PLAN={version:'exit-v2',stopLossPct:-10,takeProfit:'+10% 도달 뒤 종가가 60일선 아래면 다음 거래일 시가 매도',
+// exit-v3(2026-12-09 사용자 승인): 손절만 종가 판정(종가 -10% 이하 → 다음 시가가 손절선 아래면 매도). exit_plan.py RULES['exit-v3']와 같다.
+const EXIT_PLAN={version:'exit-v3',stopLossPct:-10,stopBasis:'close',stopRule:'종가 -10% 아래 마감 뒤 다음 날 시가가 회복 못하면 매도',takeProfit:'+10% 도달 뒤 종가가 60일선 아래면 다음 거래일 시가 매도',
   maxHoldDays:250,marketRest:'KOSPI 종가가 60일선 아래면 신규 매수 쉬기',observationOnly:true};
 const QUIET={top:.7,noisy:.3,leader:.85};
 // 시간차 매집 E 조건(연구와 같은 날짜별 백분위): volUp 상위20%·box60 하위40%·drift60<10%·dry10 하위30%·sm60 상위30%.
