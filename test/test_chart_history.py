@@ -135,3 +135,20 @@ def test_stale_chart_history_filled_from_batch_daily_prices(tmp_path, monkeypatc
     rows = chart_history._fill_from_batch(conn, '022100', chart_history._load(conn, '022100'))
     assert rows[-1]['date'] == '2026-12-08'
     conn.close()
+
+
+def test_partial_last_chart_bar_replaced_by_confirmed_batch(tmp_path, monkeypatch):
+    import chart_history
+    import db_schema
+    monkeypatch.setattr(db_schema, 'DB_FILE', str(tmp_path / 'y.db'))
+    conn = db_schema.get_conn()
+    db_schema.create_schema(conn)
+    bars = [{'date': '2026-11-%02d' % d, 'open': 100, 'high': 110, 'low': 90, 'close': 100, 'volume': 1} for d in range(2, 8)]
+    chart_history._save(conn, '107640', bars[:-1] + [dict(bars[-1], close=108, high=110)])  # intraday partial
+    conn.executemany('INSERT INTO daily_prices(code,date,open,high,low,close,volume) VALUES (?,?,?,?,?,?,?)',
+                     [('107640', r['date'], 100, 110, 90, 100, 1) for r in bars] + [('107640', '2026-12-08', 100, 110, 90, 105, 1)])
+    conn.commit()
+    rows = chart_history._fill_from_batch(conn, '107640', chart_history._load(conn, '107640'))
+    assert rows[-1]['date'] == '2026-12-08'
+    assert [r['close'] for r in rows if r['date'] == '2026-11-07'] == [100]
+    conn.close()
