@@ -27,60 +27,55 @@ body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 {
   min-width: 0;
 }
 
-/* 국내·미국 시장 전환선과 같은 상단 줄 오른쪽에 원형 시계(날씨·KST 시:분·요일·날짜)를 둔다.
- * 2026-12-08: 정규장 카운트다운(flip clock)을 대체. 외부 JS(home-switch-countdown.js)가 같은 자리를 채운다. */
+/* 국내·미국 시장 전환선 오른쪽 빈 자리(옛 카운트다운 위치)에 작은 원형 시계(날씨·KST 시:분·날짜)를 둔다.
+ * 2026-12-08: 정규장 카운트다운(flip clock)을 대체. 툴바 높이를 늘리지 않도록 탭 높이에 맞춘 소형 원형.
+ * 외부 JS(home-switch-countdown.js)가 같은 자리를 채운다. */
 body#tt-body-index .home-editorial-page .home-market-toolbar {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
   min-width: 0; margin: 0;
 }
-/* 시계가 툴바 높이를 정하므로 시장 탭은 아래 카드 쪽에 붙인다(style.css 기본은 flex-start). */
-body#tt-body-index .home-editorial-page .home-market-toolbar > .home-market-switch { align-self: flex-end; }
 
 body#tt-body-index .home-editorial-page .home-switch-countdown {
-  --hdc-size: 132px;
+  --hdc-size: 62px;
   --hdc-face: #f1f1ef;
   --hdc-ink: #2a2e33;
   --hdc-sub: #7d838a;
   --hdc-ring-a: #d9dbde;
   --hdc-ring-b: #a9aeb4;
   position: relative; left: auto; right: auto; top: auto; bottom: auto; z-index: auto;
-  display: block; flex: 0 0 auto; width: var(--hdc-size); height: var(--hdc-size); margin: 0; padding: 5px;
+  display: block; flex: 0 0 auto; width: var(--hdc-size); height: var(--hdc-size); margin: 0 0 0 auto; padding: 3px;
   border: 0; border-radius: 50%; animation: none; box-sizing: border-box;
   background: linear-gradient(150deg, var(--hdc-ring-a), var(--hdc-ring-b));
-  box-shadow: 0 1px 2px rgba(20, 24, 30, .1), 0 6px 16px rgba(20, 24, 30, .07);
+  box-shadow: 0 1px 2px rgba(20, 24, 30, .1), 0 3px 8px rgba(20, 24, 30, .06);
   color: var(--hdc-ink); text-align: center;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 body#tt-body-index .home-editorial-page .home-switch-countdown[hidden] { display: none; }
 body#tt-body-index .home-editorial-page .hdc-face {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
   width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%;
-  background: var(--hdc-face); box-shadow: inset 0 1px 3px rgba(20, 24, 30, .12);
+  background: var(--hdc-face); box-shadow: inset 0 1px 2px rgba(20, 24, 30, .12);
 }
-body#tt-body-index .home-editorial-page .hdc-weather { display: inline-flex; align-items: center; gap: 3px; color: var(--hdc-ink); }
+body#tt-body-index .home-editorial-page .hdc-weather { display: inline-flex; align-items: center; gap: 1px; height: 13px; color: var(--hdc-ink); }
 body#tt-body-index .home-editorial-page .hdc-weather[hidden] { display: none; }
-body#tt-body-index .home-editorial-page .hdc-icon { display: block; width: 32px; height: 32px; }
-body#tt-body-index .home-editorial-page .hdc-temp { color: var(--hdc-sub); font: 400 11px/1 var(--font-ui, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+body#tt-body-index .home-editorial-page .hdc-icon { display: block; width: 14px; height: 14px; }
+body#tt-body-index .home-editorial-page .hdc-temp { color: var(--hdc-sub); font: 500 8px/1 var(--font-ui, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
 body#tt-body-index .home-editorial-page .hdc-time {
   display: block; margin: 0; color: var(--hdc-ink);
-  font: 200 34px/1.02 var(--font-ui, system-ui, sans-serif); letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+  font: 300 17px/1.05 var(--font-ui, system-ui, sans-serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums;
 }
-body#tt-body-index .home-editorial-page .hdc-date { display: block; color: var(--hdc-sub); font: 400 10px/1.3 var(--font-ui, system-ui, sans-serif); letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body#tt-body-index .home-editorial-page .hdc-date { display: block; color: var(--hdc-sub); font: 500 7.5px/1.2 var(--font-ui, system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
 html.dark body#tt-body-index .home-editorial-page .home-switch-countdown {
-  --hdc-face: #1f242a; --hdc-ink: #e6e8eb; --hdc-sub: #8f969e; --hdc-ring-a: #4a5059; --hdc-ring-b: #2b3037;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 6px 16px rgba(0, 0, 0, .25);
+  --hdc-face: #1f242a; --hdc-ink: #e6e8eb; --hdc-sub: #9aa1a9; --hdc-ring-a: #4a5059; --hdc-ring-b: #2b3037;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 3px 8px rgba(0, 0, 0, .22);
 }
-html.dark body#tt-body-index .home-editorial-page .hdc-face { box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45); }
+html.dark body#tt-body-index .home-editorial-page .hdc-face { box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45); }
 @media (max-width: 767px) {
   /* 탭과 시계를 한 줄에 두고, 탭이 넘치면 기존처럼 탭 안에서 가로 스크롤한다. */
-  body#tt-body-index .home-editorial-page .home-market-toolbar { flex-wrap: nowrap; gap: 6px; }
+  body#tt-body-index .home-editorial-page .home-market-toolbar { flex-wrap: nowrap; gap: 8px; }
   body#tt-body-index .home-editorial-page .home-market-toolbar > .home-market-switch { min-width: 0; flex: 0 1 auto; }
-  body#tt-body-index .home-editorial-page .home-switch-countdown { --hdc-size: 92px; padding: 4px; margin-left: auto; }
-  body#tt-body-index .home-editorial-page .hdc-icon { width: 22px; height: 22px; }
-  body#tt-body-index .home-editorial-page .hdc-time { font-size: 25px; }
-  body#tt-body-index .home-editorial-page .hdc-date { font-size: 9px; }
-  body#tt-body-index .home-editorial-page .hdc-year { display: none; }
-  body#tt-body-index .home-editorial-page .hdc-temp { font-size: 9px; }
+  body#tt-body-index .home-editorial-page .home-switch-countdown { --hdc-size: 58px; }
+  body#tt-body-index .home-editorial-page .hdc-time { font-size: 16px; }
 }
 
 /* 홈 주요 세 영역 제목은 국내 시장 제목 크기를 기준으로 통일한다. */

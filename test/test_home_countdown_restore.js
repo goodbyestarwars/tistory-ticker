@@ -30,7 +30,8 @@ const flush = () => new Promise(r => setImmediate(r));
   const ok = boot('2026-12-08T06:07:30Z', () => Promise.resolve({ current: { temperature_2m: 2.6, weather_code: 2, is_day: 1 } }));
   assert.equal(ok.clock.hidden, false);
   assert.equal(ok.parts['.hdc-time'].textContent, '15:07');
-  assert.equal(ok.parts['.hdc-date'].innerHTML.replace(/<[^>]+>/g, ''), '화요일 2026.12.08');
+  assert.equal(ok.parts['.hdc-date'].textContent, '12.08 화');
+  assert.match(ok.clock.attrs['aria-label'], /2026.12.08 화요일 15시 07분/);
   await flush(); await flush();
   assert.equal(ok.parts['.hdc-weather'].hidden, false);
   assert.equal(ok.parts['.hdc-temp'].textContent, '3°');
@@ -46,7 +47,7 @@ const flush = () => new Promise(r => setImmediate(r));
   // 자정 경계: UTC 15:00 = KST 다음날 00:00
   const mid = boot('2026-12-08T15:00:00Z', () => new Promise(() => {}));
   assert.equal(mid.parts['.hdc-time'].textContent, '00:00');
-  assert.equal(mid.parts['.hdc-date'].innerHTML.replace(/<[^>]+>/g, ''), '수요일 2026.12.09');
+  assert.equal(mid.parts['.hdc-date'].textContent, '12.09 수');
 
   // 실패·결측은 0°나 맑음으로 바꾸지 않고 날씨 줄을 숨긴다.
   const fail = boot('2026-12-08T06:07:30Z', () => Promise.reject(new Error('net')));

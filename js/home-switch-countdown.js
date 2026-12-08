@@ -1,4 +1,4 @@
-    // ---- 홈 대시보드 원형 시계(날씨·KST 시:분·요일·날짜) ----
+    // ---- 홈 대시보드 소형 원형 시계(날씨·KST 시:분·날짜·요일) ----
     // 2026-12-08 사용자 지시: 툴바의 정규장 카운트다운을 빼고 미니멀한 원형 시계로 교체한다.
     // 운영 skin.html 고정본과 skin-main.js가 이 파일을 HomeSwitchCountdown 이름으로 로드하므로
     // 파일 경로·전역 이름·툴바 자리(.home-switch-countdown)는 유지한다.
@@ -54,7 +54,6 @@
           hh: String(k.getUTCHours()).padStart(2, '0'),
           mm: String(k.getUTCMinutes()).padStart(2, '0'),
           weekday: WEEKDAYS[k.getUTCDay()],
-          year: String(k.getUTCFullYear()),
           monthDay: String(k.getUTCMonth() + 1).padStart(2, '0') + '.' + String(k.getUTCDate()).padStart(2, '0'),
           date: k.getUTCFullYear() + '.' + String(k.getUTCMonth() + 1).padStart(2, '0') + '.' + String(k.getUTCDate()).padStart(2, '0')
         };
@@ -72,7 +71,7 @@
         el.setAttribute('role', 'timer');
         el.setAttribute('aria-live', 'off');
         el.innerHTML = '<div class="hdc-face">'
-          + '<span class="hdc-weather" hidden><svg class="hdc-icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="hdc-temp"></span></span>'
+          + '<span class="hdc-weather" hidden><svg class="hdc-icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="hdc-temp"></span></span>'
           + '<time class="hdc-time"></time><span class="hdc-date"></span></div>';
         timeEl = el.querySelector('.hdc-time');
         dateEl = el.querySelector('.hdc-date');
@@ -118,8 +117,9 @@
         if (text !== lastText) {
           timeEl.textContent = p.hh + ':' + p.mm;
           timeEl.setAttribute('datetime', p.date.replace(/\./g, '-') + 'T' + p.hh + ':' + p.mm + '+09:00');
-          // 좁은 화면은 CSS가 연도(.hdc-year)를 숨긴다. 텍스트는 '요일 YYYY.MM.DD' 그대로.
-          dateEl.innerHTML = p.weekday + ' <span class="hdc-year">' + p.year + '.</span>' + p.monthDay;
+          // 소형 원형이라 'MM.DD 요일 한 글자'로 줄인다. 전체 날짜·요일은 aria-label/title에 둔다.
+          dateEl.textContent = p.monthDay + ' ' + p.weekday.charAt(0);
+          el.setAttribute('title', p.weekday + ' ' + p.date);
           el.setAttribute('aria-label', '한국 시간 ' + p.date + ' ' + p.weekday + ' ' + p.hh + '시 ' + p.mm + '분');
           lastText = text;
         }
