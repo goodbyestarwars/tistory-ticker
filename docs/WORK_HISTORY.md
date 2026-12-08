@@ -3,6 +3,17 @@
 - 변경: `js/skin-menu.js` 1차 메뉴에 Lucide 라인 아이콘·`aria-label`·`data-nav-tip`(이름 말풍선) 추가, 누를 때(pointerdown/키보드 click) 동심원 두 겹 물결, 페이지 진입 시 현재 메뉴 한 번 물결, PC 하위 메뉴 카드 맨 위에 그룹 이름. 새 `css/nav-icon-menu.css`(skin-menu.js가 로드)는 style.css 메뉴 규칙이 `@layer np` 안 `!important`라 같은 레이어에 ID 구체성으로 둠. 모바일(≤720px)은 툴팁이 없어 현재 메뉴만 알약 모양으로 이름 표시. 다크는 툴바처럼 활성 흰 원. `.nav-item-label`·주소·권한·2차 메뉴·메뉴 높이(48/40px) 불변, `skin.html` 불변. 줄어든 모션 설정이면 물결 없음.
 - 검증: Playwright 합성 화면(PC 1400·모바일 390, 라이트/다크, 말풍선·하위 카드·물결 프레임). `test_ui_ia`·`test_autotrader_menu_end` 실패 목록이 수정 전 기준선과 동일, `test_menu_pattern_hotfix`·`test_scanner_terminal`·`test_utf8_asset_guard` 통과(`test_access_menu` 등 5개 JS 시험은 수정 전부터 실패).
 - 배포: 초안 PR, 병합은 사용자 승인 대기. 미완료: 병합 후 운영 실측.
+## 2026-12-08 홈 원형 시계 흰 배경·회색 1px 테두리
+- 사용자 요청: 시계 배경 흰색, 테두리는 회색으로 가장 얇게.
+- 변경: `css/home-market-board.css` 시계 바탕 #fff, 테두리 1px #c9cdd2, 그라데이션 링·그림자 제거. 다크는 카드 패널색 바탕 + #4a5059 1px. CSS `?v=20261208-clock-white`.
+- 검증: home_market_contract·countdown 2종·UTF8 테스트 통과, Chromium 로컬 렌더(PC/모바일·라이트/다크) 확인. 운영 실측은 배포 후.
+- 배포: PR 생성, 병합은 사용자 승인 대기.
+
+## 2026-12-08 홈 미국 모드 QQQ·SPY·SOXX 카드 제목 줄 상태 문구 한 줄화
+- 사용자 지시("칸 넘쳤어. 2줄 쓰지말고, 안될꺼 같으면 삭제해"): '야간 거래 · 체결 12.08 15:23 KST' 등이 카드 밖으로 넘침.
+- 변경(`js/skin-main.js`): `setHomeEquityStatus`가 제목 줄에는 상태 단어만(야간 거래·체결 지연·이전 세션·장 상태명) 표시하고 체결 시각 포함 전체 문구는 `title`로 이동. `homeEquityStatus` 반환값·다른 카드 문구는 그대로. (`css/home-market-board.css`) `.home-index-top` 한 줄 고정: 지수명 nowrap, 상태는 남는 폭 초과 시 말줄임.
+- 검증: `test_us_23h_ui`·`test_utf8_asset_guard` 통과, `test_home_us_third_index`는 기준선 실패 동일. 동일 CSS 합성 카드(270/300px 폭)에서 세 카드 모두 18px 한 줄·잘림 없음, 240px 이하에서는 가장 긴 '거래소 정기 점검'만 말줄임.
+- 배포: master 병합 시 Pages. 미완료: 병합 후 운영 실측.
 
 ## 2026-12-08 시장지표 추이 차트 첫 진입 시 가운데 작게 그려지는 문제
 - 사용자 지적: 시장지표(예: 신용잔고(빚투) 추이)를 처음 열면 차트가 가운데 작게, 지표를 다시 누르면 전체 폭.

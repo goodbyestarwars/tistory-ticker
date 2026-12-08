@@ -1057,7 +1057,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261208-round-clock';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261208-clock-white';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -2737,6 +2737,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         ? '이전 세션 마지막 체결' : age < 0 || age > 120 ? '체결 지연 · 마지막 시세' : clock.label;
       return label + ' · 체결 ' + (homeKstTime(item.source_at) || '시각 미확인');
     }
+    // 2026-12-08 사용자 요청("칸 넘쳤어. 2줄 쓰지말고, 안될꺼 같으면 삭제해"): 지수 카드 제목 줄에는
+    // 상태 단어만 한 줄로 두고, 체결 시각 등 상세는 title(마우스 오버)로 옮긴다. 시각은 카드 아래 관측 줄에도 있다.
+    function setHomeEquityStatus(el, item) {
+      var full = homeEquityStatus(item);
+      var head = full.split(' · ')[0].replace(/ 마지막 체결$/, '');
+      el.textContent = '· ' + head;
+      el.title = full;
+    }
 
     function renderHomeIndices(items) {
       var session = homeMarketSession();
@@ -2803,10 +2811,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         if (thirdChangeEl) { thirdChangeEl.textContent = thirdRate == null ? '-' : (thirdChange > 0 ? '▲' : thirdChange < 0 ? '▼' : '') + Math.abs(thirdRate).toFixed(2) + '%'; thirdChangeEl.className = thirdTone; }
         if (thirdStatusEl) {
           var thirdDelayed = !!(thirdItem && (thirdItem.stale || !homeFresh(thirdItem, 30)));
-          thirdStatusEl.textContent = third.etf ? '· ' + homeEquityStatus(thirdItem) : !thirdItem ? '· 미수신'
-            : thirdDelayed ? '· 시세 지연'
-            : third.regular ? '· 현물 거래중'
-            : usFuturesSessionOpen() ? '· 선물 거래시간' : '· 선물 마지막 값';
+          if (third.etf) setHomeEquityStatus(thirdStatusEl, thirdItem);
+          else {
+            thirdStatusEl.removeAttribute('title');
+            thirdStatusEl.textContent = !thirdItem ? '· 미수신'
+              : thirdDelayed ? '· 시세 지연'
+              : third.regular ? '· 현물 거래중'
+              : usFuturesSessionOpen() ? '· 선물 거래시간' : '· 선물 마지막 값';
+          }
         }
         renderHomeIndexChart(thirdCard.querySelector('[data-index-field="chart"]'),
           thirdItem && thirdItem.chart, third.key,
@@ -2826,8 +2838,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var chartEl = card.querySelector('[data-index-field="chart"]');
         if (priceEl) { priceEl.textContent = Number.isFinite(price) ? price.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : '-'; priceEl.className = tone; }
         if (changeEl) { changeEl.textContent = Number.isFinite(rate) ? (change > 0 ? '▲' : change < 0 ? '▼' : '') + Math.abs(rate).toFixed(2) + '%' : '-'; changeEl.className = tone; }
-        if (statusEl) statusEl.textContent = ['QQQ', 'SPY'].indexOf(key) >= 0 ? '· ' + homeEquityStatus(item)
-          : item ? '· ' + (item.status || session.statusLabel || '장중') : '· 데이터 지연';
+        if (statusEl && ['QQQ', 'SPY'].indexOf(key) >= 0) setHomeEquityStatus(statusEl, item);
+        else if (statusEl) {
+          statusEl.removeAttribute('title');
+          statusEl.textContent = item ? '· ' + (item.status || session.statusLabel || '장중') : '· 데이터 지연';
+        }
         renderHomeIndexChart(chartEl, item && item.chart, key, item && item.price != null && item.change != null ? Number(item.price) - Number(item.change) : null);
       });
     }
