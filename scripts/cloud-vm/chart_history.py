@@ -97,10 +97,11 @@ def _fill_from_batch(conn, code, rows):
     except Exception:
         return rows
     last = rows[-1]['date']
-    newer = [r for r in batch if r['date'] > last]
-    if not newer:
+    if not batch or batch[-1]['date'] <= last:
         return rows
-    stored = {r['date']: r['close'] for r in rows}
+    # 저장본 마지막 봉은 장중에 저장된 미완성 봉일 수 있어 비교에서 빼고 확정 일봉으로 덮어쓴다.
+    newer = [r for r in batch if r['date'] >= last]
+    stored = {r['date']: r['close'] for r in rows[:-1]}
     overlap = [r for r in batch if r['date'] in stored and stored[r['date']]]
     if not overlap or any(abs(float(r['close']) / float(stored[r['date']]) - 1) > 0.01 for r in overlap[-5:]):
         return rows
