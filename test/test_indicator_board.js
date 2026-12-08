@@ -80,3 +80,10 @@ const main = fs.readFileSync('js/skin-main.js', 'utf8');
 assert.equal((main.match(/css\/indicator-board\.css/g) || []).length, 5, 'tab loader preloads board CSS for funds, investor, global, macro and crypto');
 
 console.log('PASS: indicator board util (dates, series, range cut, stats, ticks, sign), no network in board, five tabs wired');
+
+// 2026-12-08 첫 진입 시 숨겨진 탭(폭 0)에서 640 기본폭으로 그려져 차트가 가운데 작게 남던 문제: 폭 감시 후 재그리기.
+const ibSrc = fs.readFileSync('js/indicator-board.js', 'utf8');
+assert.ok(/function watchWidth\(/.test(ibSrc) && /ResizeObserver/.test(ibSrc), 'chart width watcher exists');
+assert.equal((ibSrc.match(/watchWidth\(/g) || []).length, 3, 'board and createChart both watch width');
+assert.equal((ibSrc.match(/unwatch\(\)/g) || []).length, 2, 'both destroy paths disconnect the watcher');
+console.log('PASS: indicator board redraws when hidden-first chart gets real width');

@@ -115,6 +115,24 @@
   }
 
   /* ---- 부품 만들기 ---- */
+  // 숨겨진 탭·CSS 로드 전처럼 폭이 0인 상태에서 그리면 640 기본폭으로 그려져 넓은 화면에서 가운데 작게 남는다.
+  // 차트 영역 폭이 실제로 바뀌면(표시·레이아웃 확정 포함) 다시 그린다. window resize만으로는 탭 전환을 잡지 못한다.
+  function watchWidth(el, drawnWidth, redraw) {
+    if (!el || typeof global.ResizeObserver !== 'function') return function () {};
+    var frame = 0;
+    var ro = new global.ResizeObserver(function () {
+      if (frame) return;
+      frame = (global.requestAnimationFrame || setTimeout)(function () {
+        frame = 0;
+        var w = el.clientWidth;
+        var drawn = drawnWidth();
+        if (w > 0 && drawn != null && Math.abs(Math.max(260, w) - drawn) > 1) redraw();
+      });
+    });
+    ro.observe(el);
+    return function () { ro.disconnect(); };
+  }
+
   function create(host, options) {
     var opts = options || {};
     var columns = opts.columns || [];
@@ -292,6 +310,7 @@
         + '<rect class="ibd-hit" x="' + m.l + '" y="' + m.t + '" width="' + (width - m.l - m.r) + '" height="' + (height - m.t - m.b) + '"/></svg>'
         + '<div class="ibd-tip" data-ib-tip hidden></div>';
       state.view = { points: points, x: x, y: y, width: width, m: m, fmt: fmt, monthly: monthly };
+      state.drawnWidth = host.clientWidth > 0 ? width : 0;
       wireHover(host);
       var t = tone(s.change);
       // 순매수처럼 0을 오가는 값은 시작값 대비 %가 뜻이 없으므로 보이지 않는다.
@@ -422,8 +441,10 @@
     root.addEventListener('click', onClick);
     root.addEventListener('keydown', onKey);
     global.addEventListener('resize', onResize);
+    var unwatch = watchWidth(root.querySelector('[data-ib-chart]'), function () { return state.drawnWidth; }, function () { if (!state.hovering) redraw(); });
 
     function destroy() {
+      unwatch();
       clearTimeout(resizeTimer);
       global.removeEventListener('resize', onResize);
       root.removeEventListener('click', onClick);
@@ -573,6 +594,7 @@
       var n = spec.dates.length;
       if (spec.type === 'lines' && n < 2) { drawEmpty('자료가 1개뿐이라 선을 그릴 수 없습니다.'); return; }
       var width = Math.max(260, chartEl.clientWidth || 640);
+      state.drawnWidth = chartEl.clientWidth > 0 ? width : 0;
       var withZero = spec.zero !== false;
       var all = []; vis.forEach(function (s) { all = all.concat(s.values); });
       if (spec.refLines) spec.refLines.forEach(function (r) { all.push(r.value); });
@@ -783,12 +805,13 @@
     }
     legendEl.addEventListener('click', onLegend);
     global.addEventListener('resize', onResize);
+    var unwatch = watchWidth(chartEl, function () { return state.drawnWidth; }, function () { if (state.spec) draw(); });
     if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', onOutside, true);
 
     return {
       update: function (spec) { state.spec = spec; renderLegend(); draw(); },
       redraw: draw,
-      destroy: function () { clearTimeout(resizeTimer); global.removeEventListener('resize', onResize); legendEl.removeEventListener('click', onLegend); if (typeof document !== 'undefined' && document.removeEventListener) document.removeEventListener('pointerdown', onOutside, true); }
+      destroy: function () { unwatch(); clearTimeout(resizeTimer); global.removeEventListener('resize', onResize); legendEl.removeEventListener('click', onLegend); if (typeof document !== 'undefined' && document.removeEventListener) document.removeEventListener('pointerdown', onOutside, true); }
     };
   }
 
