@@ -27,17 +27,18 @@ function boot(bodyId) {
 }
 function clock() {
   return {
-    isConnected: true, hidden: false, innerHTML: '',
+    isConnected: true, hidden: true, innerHTML: '',
+    classList: { add() {} },
     setAttribute() {},
-    querySelector: () => ({ textContent: '' }),
+    querySelector: () => ({ textContent: '', hidden: true, innerHTML: '', setAttribute() {} }),
     querySelectorAll: () => []
   };
 }
 
 for (const id of ['tt-body-page', 'tt-body-entry', 'tt-body-category', null]) {
   const page = boot(id);
-  assert.equal(page.intervals.length, 0, `${id}: no background countdown timer`);
-  assert.equal(page.events.length, 0, `${id}: no countdown listeners`);
+  assert.equal(page.intervals.length, 0, `${id}: no background clock timer`);
+  assert.equal(page.events.length, 0, `${id}: no clock listeners`);
 }
 const home = boot('tt-body-index');
 assert.equal(home.intervals.length, 1);
@@ -46,13 +47,13 @@ home.intervals[0](); // Async dashboard is still absent: never append to body.
 const first = clock();
 home.show(first);
 home.intervals[0]();
-assert.match(first.innerHTML, /hsc-clock/);
-assert.equal(first.hidden, true, 'Missing calendar stays hidden');
+assert.match(first.innerHTML, /hdc-face/);
+assert.equal(first.hidden, false, 'Clock is shown once mounted');
 first.isConnected = false;
 home.show(null);
 home.intervals[0]();
 const replacement = clock();
 home.show(replacement);
 home.intervals[0]();
-assert.match(replacement.innerHTML, /hsc-clock/, 'Rebind after dashboard replacement');
+assert.match(replacement.innerHTML, /hdc-face/, 'Rebind after dashboard replacement');
 console.log('PASS: non-home exclusion, async placeholder, remount, no floating fallback');
