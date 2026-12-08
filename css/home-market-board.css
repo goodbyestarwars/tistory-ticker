@@ -473,10 +473,9 @@ body#tt-body-index .home-editorial-page :is(.home-night-content, [data-home-glob
   --hmb-chart-up: #e7aaa5; --hmb-chart-line: #b0bbc8; --hmb-chart-down: #9dbbe0; --hmb-chart-up-text: #ad706b; --hmb-chart-down-text: #44709f; --hmb-flat: rgba(var(--np-ink, 26, 26, 26), .22);
   min-width: 0; margin-top: var(--ui-section-gap);
 }
-/* 2026-11-27 모바일: 시장판(#homeMarketBoard.hmb2)은 flex gap이 카드 간격을 소유한다. 직속 카드의 위 여백을 겹쳐 간격이 두 배(32px)가 되지 않게 한다. */
-@media (max-width: 720px) {
-  body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 > :is(.home-night-content, [data-home-global-panel], #homeMarketAux, .home-futures-flow) { margin-top: 0; }
-}
+/* 2026-11-27 모바일 / 2026-12-08 PC 확장: 시장판(#homeMarketBoard.hmb2)은 flex gap이 카드 간격을 소유한다. 직속 카드의 위 여백을 겹쳐 간격이 두 배가 되지 않게 한다.
+ * (PC 미국 모드에서 글로벌 지수가 주요 ETF 수익률 아래로 들어오며 gap 20px + margin 20px = 40px로 다른 카드 간격과 어긋났다.) */
+body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 > :is(.home-night-content, [data-home-global-panel], #homeMarketAux, .home-futures-flow) { margin-top: 0; }
 html.dark body#tt-body-index .home-editorial-page :is(.home-night-content, [data-home-global-panel], #homeMarketAux, .home-futures-flow) {
   --hmb-ink: var(--dk-text); --hmb-mute: var(--dk-sub); --hmb-faint: var(--dk-mute); --hmb-line: var(--dk-line);
   --hmb-chart-up: var(--dk-up); --hmb-chart-line: var(--dk-sub); --hmb-chart-down: var(--dk-down); --hmb-chart-up-text: var(--dk-up); --hmb-chart-down-text: var(--dk-down); --hmb-flat: var(--dk-mute);
