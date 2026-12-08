@@ -47,7 +47,7 @@ home.intervals[0](); // Async dashboard is still absent: never append to body.
 const first = clock();
 home.show(first);
 home.intervals[0]();
-assert.match(first.innerHTML, /hdc-face/);
+assert.match(first.innerHTML, /hdc-badge--clock/);
 assert.equal(first.hidden, false, 'Clock is shown once mounted');
 first.isConnected = false;
 home.show(null);
@@ -55,5 +55,5 @@ home.intervals[0]();
 const replacement = clock();
 home.show(replacement);
 home.intervals[0]();
-assert.match(replacement.innerHTML, /hdc-face/, 'Rebind after dashboard replacement');
+assert.match(replacement.innerHTML, /hdc-badge--clock/, 'Rebind after dashboard replacement');
 console.log('PASS: non-home exclusion, async placeholder, remount, no floating fallback');

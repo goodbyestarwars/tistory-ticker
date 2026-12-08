@@ -1,3 +1,9 @@
+## 2026-12-08 홈 원형 시계 → 원형 뱃지 3개(시계·달력·날씨)
+- 사용자 요청: 원형 뱃지를 시계·달력·날씨 3개로 늘려 나란히.
+- 변경: `js/home-switch-countdown.js` 같은 자리(`.home-switch-countdown`)에 뱃지 3개 렌더(시계 HH:MM·KST / 달력 N월·일·요일 / 날씨 아이콘·기온·상태). 날씨 실패·결측(기온 null 포함)은 0°·맑음 대신 '–'. `css/home-market-board.css` 흰 배경·회색 1px 원 62px×3(모바일 56px, 탭 아래 줄로 감쌈), 다크는 패널색. 에셋 `?v=20261208-clock-badges3`.
+- 검증: countdown 2종(뱃지 순서·달력·null 기온 추가)·home_market_contract(모바일 wrap)·toolbar_preservation·UTF8 통과, Chromium 로컬 렌더 PC/모바일·라이트/다크 확인. 운영 실측은 배포 후.
+- 배포: PR 생성, 병합은 사용자 승인 대기.
+
 ## 2026-12-08 상단 1차 메뉴 원형 아이콘 + 물결 효과
 - 사용자 요청: 상단 메뉴(홈·시장·종목·투자도구·캘린더·대화방·MY·관리자)를 툴바(알림·글쓰기·설정·로그아웃) 같은 원형 테두리 라인 아이콘으로, 선택하면 물결처럼 파동.
 - 변경: `js/skin-menu.js` 1차 메뉴에 Lucide 라인 아이콘·`aria-label`·`data-nav-tip`(이름 말풍선) 추가, 누를 때(pointerdown/키보드 click) 동심원 두 겹 물결, 페이지 진입 시 현재 메뉴 한 번 물결, PC 하위 메뉴 카드 맨 위에 그룹 이름. 새 `css/nav-icon-menu.css`(skin-menu.js가 로드)는 style.css 메뉴 규칙이 `@layer np` 안 `!important`라 같은 레이어에 ID 구체성으로 둠. 모바일(≤720px)은 툴팁이 없어 현재 메뉴만 알약 모양으로 이름 표시. 다크는 툴바처럼 활성 흰 원. `.nav-item-label`·주소·권한·2차 메뉴·메뉴 높이(48/40px) 불변, `skin.html` 불변. 줄어든 모션 설정이면 물결 없음.
