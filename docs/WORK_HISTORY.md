@@ -4,6 +4,12 @@
 - 변경: `js/skin-main.js` 홈 블록 머리말 10곳(지수 카드 3·국내 시장·투자자 동향·공시·경제뉴스·야간/주간선물·시간별 매매·수급 추이)에 공통 `.home-block-head`, 지수명에 `ui-section-title` 추가. `css/home-market-board.css` 기존 `@layer np` 블록에서 `.home-block-head`가 제목 아래 간격(`--home-block-head-gap` 12px)을 소유하고 지수 카드 제목을 공통 명조 토큰으로, 지수 카드 안쪽을 `--ui-card-padding-lg`로 맞춤. 블록별 머리말 margin 3건·`.home-market-overview` gap 중복 제거. 미국 ETF 카드·시장지표 차트는 범위 밖이라 불변. skin.html 불변.
 - 검증: 운영 화면에 브랜치 CSS·클래스 주입 실측 — PC·모바일 모두 9개 블록 제목 위치(PC 29/33px, 모바일 15/15px)·17px 700 명조·제목 아래 12px 일치. 전후 스크린샷 PR 첨부.
 - 배포: PR, 병합은 사용자 승인 대기. 미완료: 병합 후 운영 실측·다크 모드 육안 확인.
+## 2026-12-08 홈 원형 시계 흰 배경·회색 1px 테두리
+- 사용자 요청: 시계 배경 흰색, 테두리는 회색으로 가장 얇게.
+- 변경: `css/home-market-board.css` 시계 바탕 #fff, 테두리 1px #c9cdd2, 그라데이션 링·그림자 제거. 다크는 카드 패널색 바탕 + #4a5059 1px. CSS `?v=20261208-clock-white`.
+- 검증: home_market_contract·countdown 2종·UTF8 테스트 통과, Chromium 로컬 렌더(PC/모바일·라이트/다크) 확인. 운영 실측은 배포 후.
+- 배포: PR 생성, 병합은 사용자 승인 대기.
+
 ## 2026-12-08 홈 미국 모드 QQQ·SPY·SOXX 카드 제목 줄 상태 문구 한 줄화
 - 사용자 지시("칸 넘쳤어. 2줄 쓰지말고, 안될꺼 같으면 삭제해"): '야간 거래 · 체결 12.08 15:23 KST' 등이 카드 밖으로 넘침.
 - 변경(`js/skin-main.js`): `setHomeEquityStatus`가 제목 줄에는 상태 단어만(야간 거래·체결 지연·이전 세션·장 상태명) 표시하고 체결 시각 포함 전체 문구는 `title`로 이동. `homeEquityStatus` 반환값·다른 카드 문구는 그대로. (`css/home-market-board.css`) `.home-index-top` 한 줄 고정: 지수명 nowrap, 상태는 남는 폭 초과 시 말줄임.
