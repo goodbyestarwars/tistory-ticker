@@ -104,7 +104,8 @@ body#tt-body-index .home-editorial-page :is(#homeMarketBoard.hmb2, [data-home-gl
 body#tt-body-index .home-editorial-page :is(#homeMarketBoard.hmb2, [data-home-global-panel], #homeMarketAux, .home-futures-pair) :is(.home-negative) { color: var(--num-down); }
 body#tt-body-index .home-editorial-page :is(#homeMarketBoard.hmb2, [data-home-global-panel], #homeMarketAux, .home-futures-pair) :is(.home-neutral) { color: var(--hmb-ink); }
 
-.home-market-overview { display: grid; gap: var(--ui-paragraph-gap); }
+/* 제목 아래 간격은 공통 .home-block-head(--home-block-head-gap)가 소유한다(2026-12-08). 행 간격을 겹쳐 더하지 않는다. */
+.home-market-overview { display: grid; gap: 0; }
 .home-economic-content { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 
 /* ── A. 시장 개요 블록: 공통 부제목 · 갱신 시각 · 상태 ── */
@@ -207,10 +208,10 @@ body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-strip 
   background: transparent;
 }
 body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-card {
-  min-width: 0; padding: var(--ui-card-padding); border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  min-width: 0; padding: var(--ui-card-padding-lg); border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
 body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-card + .home-index-card {
-  padding: var(--ui-card-padding);
+  padding: var(--ui-card-padding-lg);
 }
 body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-top strong { font: 700 13px/1.4 var(--font-ui, system-ui, sans-serif); letter-spacing: .04em; color: var(--hmb-mute); }
@@ -551,6 +552,20 @@ body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-card[h
   body#tt-body-index .home-editorial-page :is(#homeMarketBoard.hmb2, [data-home-global-panel], #homeMarketAux, .home-futures-pair) .hmb-summary-head { border-image: none !important; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .home-top-disclosures { margin-bottom: var(--ui-section-gap) !important; }
   body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-card-heading { min-height: 0 !important; }
+  /* 2026-12-08 홈 대시보드 블록 머리말 통일: 각 블록(지수 카드 포함)의 제목 행은 공통 .home-block-head가
+     소유한다. 제목은 카드 소제목 토큰(명조 700 · --ui-section-size), 제목 아래 간격은 --home-block-head-gap 하나,
+     카드 안쪽 여백은 큰 카드와 같은 --ui-card-padding-lg다. 블록별 margin/min-height와 바로 다음 요소의
+     margin-top(4~18px로 제각각)은 여기서 0으로 맞춰 간격이 이 토큰 하나로만 정해지게 한다. */
+  body#tt-body-index .home-editorial-page { --home-block-head-gap: 12px; }
+  body#tt-body-index .home-editorial-page :is(.ui-content-block, .home-index-card) > .home-block-head {
+    margin: 0 0 var(--home-block-head-gap) !important; padding: 0 !important; min-height: 0 !important;
+  }
+  body#tt-body-index .home-editorial-page :is(.ui-content-block, .home-index-card) > .home-block-head + *,
+  body#tt-body-index .home-editorial-page :is(.ui-content-block, .home-index-card) > .home-block-head + [hidden] + * { margin-top: 0 !important; }
+  body#tt-body-index .home-editorial-page .home-index-card > .home-block-head .ui-section-title {
+    font: 700 var(--ui-section-size)/1.4 var(--font-serif) !important; letter-spacing: 0 !important; color: var(--hmb-ink) !important;
+  }
+  html.dark body#tt-body-index .home-editorial-page .home-index-card > .home-block-head .ui-section-title { color: var(--dk-text) !important; }
 }
 
 @layer np {
@@ -638,7 +653,7 @@ body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .hmb2-upbar .is-do
 
 /* KOSPI200 야간선물 카드 축소(2026-11-04): 가격·등락·고저는 왼쪽, 30분 차트는 오른쪽에 나란히 두고 차트 높이를 줄인다. 고가·저가가 위에 있어 차트 아래 '관측 고점/저점' 줄은 숨긴다. */
 body#tt-body-index .home-editorial-page :is(#homeEconomicNews, #homeMarketBoard, .home-futures-pair) .home-night-content:not([hidden]) { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); column-gap: 20px; align-items: start; }
-body#tt-body-index .home-editorial-page :is(#homeEconomicNews, #homeMarketBoard, .home-futures-pair) .home-night-content > .hmb-summary-head { grid-column: 1 / -1; margin-bottom: 6px; }
+body#tt-body-index .home-editorial-page :is(#homeEconomicNews, #homeMarketBoard, .home-futures-pair) .home-night-content > .hmb-summary-head { grid-column: 1 / -1; }
 body#tt-body-index .home-editorial-page :is(#homeEconomicNews, #homeMarketBoard, .home-futures-pair) .home-night-content > :is(.ui-kpi-value-row, .hnc-range) { grid-column: 1; }
 body#tt-body-index .home-editorial-page :is(#homeEconomicNews, #homeMarketBoard, .home-futures-pair) .home-night-content > .home-night-futures-chart { grid-column: 2; grid-row: 2 / span 3; margin: 0; }
 body#tt-body-index .home-editorial-page :is(#homeEconomicNews, #homeMarketBoard, .home-futures-pair) .home-night-content > .ui-kpi-source { grid-column: 1 / -1; margin-top: 4px; }
@@ -656,7 +671,7 @@ body#tt-body-index .home-editorial-page .home-futures-flow .ui-kpi-source { disp
 body#tt-body-index .home-editorial-page .home-futures-pair { grid-column:1/-1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items:start; gap: var(--ui-section-gap); margin-top: var(--ui-section-gap); }
 body#tt-body-index .home-editorial-page .home-futures-pair[hidden] { display: none; }
 body#tt-body-index .home-editorial-page .home-futures-pair > :is(.ui-content-block, #homeMarketAux) { min-width: 0; margin-top: 0; padding: var(--ui-card-padding); }
-body#tt-body-index .home-editorial-page .home-futures-flow .hmb-summary-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+body#tt-body-index .home-editorial-page .home-futures-flow .hmb-summary-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; }
 body#tt-body-index .home-editorial-page .hff-controls { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
 body#tt-body-index .home-editorial-page .hff-timeline { position:relative; height:80px; }
 body#tt-body-index .home-editorial-page .hff-timeline svg { display:block; width:100%; height:100%; }
@@ -673,7 +688,7 @@ body#tt-body-index .home-editorial-page .home-futures-pair > .home-liquidity { g
 body#tt-body-index .home-editorial-page .home-futures-pair > :is([data-home-futures-flow], .home-liquidity) { align-self:stretch; }
 body#tt-body-index .home-editorial-page .home-liquidity, body#tt-body-index .home-editorial-page .home-liquidity [data-home-liquidity-body] { display:flex; flex-direction:column; }
 body#tt-body-index .home-editorial-page .home-liquidity [data-home-liquidity-body] { flex:1 1 auto; min-height:0; }
-body#tt-body-index .home-editorial-page .home-liquidity .hmb-summary-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+body#tt-body-index .home-editorial-page .home-liquidity .hmb-summary-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; }
 body#tt-body-index .home-editorial-page .hlq-balances { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; flex:1 1 auto; }
 body#tt-body-index .home-editorial-page .hlq-balance { display:flex; flex-direction:column; min-width:0; }
 body#tt-body-index .home-editorial-page .hlq-name { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
