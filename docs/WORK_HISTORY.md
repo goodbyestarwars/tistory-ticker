@@ -1,3 +1,9 @@
+## 2026-12-08 홈 원형 시계 흰 배경·회색 1px 테두리
+- 사용자 요청: 시계 배경 흰색, 테두리는 회색으로 가장 얇게.
+- 변경: `css/home-market-board.css` 시계 바탕 #fff, 테두리 1px #c9cdd2, 그라데이션 링·그림자 제거. 다크는 카드 패널색 바탕 + #4a5059 1px. CSS `?v=20261208-clock-white`.
+- 검증: home_market_contract·countdown 2종·UTF8 테스트 통과, Chromium 로컬 렌더(PC/모바일·라이트/다크) 확인. 운영 실측은 배포 후.
+- 배포: PR 생성, 병합은 사용자 승인 대기.
+
 ## 2026-12-08 홈 미국 모드 QQQ·SPY·SOXX 카드 제목 줄 상태 문구 한 줄화
 - 사용자 지시("칸 넘쳤어. 2줄 쓰지말고, 안될꺼 같으면 삭제해"): '야간 거래 · 체결 12.08 15:23 KST' 등이 카드 밖으로 넘침.
 - 변경(`js/skin-main.js`): `setHomeEquityStatus`가 제목 줄에는 상태 단어만(야간 거래·체결 지연·이전 세션·장 상태명) 표시하고 체결 시각 포함 전체 문구는 `title`로 이동. `homeEquityStatus` 반환값·다른 카드 문구는 그대로. (`css/home-market-board.css`) `.home-index-top` 한 줄 고정: 지수명 nowrap, 상태는 남는 폭 초과 시 말줄임.
