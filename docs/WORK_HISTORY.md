@@ -1,3 +1,10 @@
+## 2026-12-08 홈 '미국 야간 현물 · 한국장 비교' 카드 제거
+- 사용자 지시("빼줘"): 홈 미국 모드의 QQQ·SPY·SOXX 야간 현물 가격·정규장 종가 대비·마지막 체결·관측 분 카드를 화면에서 제거.
+- 변경(`js/skin-main.js`): 카드 마크업(`data-home-equity-monitor`)과 `renderHomeEquityMonitor` 삭제. `homeEquityStatus`는 지수 카드 상태 문구가 계속 쓰므로 유지.
+- 서버 유지: `/futures`의 `equity_monitor`(home_session_chart.py)는 홈 세션 차트·`js/overnight-market.js`가 같이 쓰므로 수집·API 변경 없음.
+- 검증: `node --check`, `test_us_23h_ui`(카드 부재 확인으로 갱신)·`test_utf8_asset_guard` 통과. `test_home_*` 11개는 수정 전후 동일하게 기준선 실패(신규 실패 없음).
+- 배포: master 병합 시 Pages. 미완료: 운영 화면 실측.
+
 ## 2026-12-08 네이버 이전으로 죽은 공매도 압박·연기금·수급 예비를 서버 키움 자료로 교체 + 차트 모양 전환 시도 판정
 - 원인: 네이버 frgn.naver·short_trade.naver가 stock.naver.com으로 이동해 `/gas`의 shortPressure·pensionFund·foreignFlow가 GAS 시절부터 PARSE_FAILED.
 - 변경(`gas/ticker-proxy.gs`): foreignFlow는 서버 `/foreign-flow`(KIS/키움) 1순위, shortPressure는 `/investor-flow` 키움 공매도·대차 점수(항목별 만점 30/30/20/10/10을 `breakdown_max`로 전달, 외국인·기관은 공매도 기준일 행), pensionFund는 키움 연기금 단독 순매매(백만원→원, 평균매수가 없음). 네이버 경로는 예비로 유지. `js/short-pressure.js` 대차 항목·만점 표시, `js/pension-fund.js` 연기금 단독이면 제목에서 '기관 합산 추정치' 제거.

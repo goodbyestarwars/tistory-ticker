@@ -1002,11 +1002,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         + '<div class="hmb-etf-table-wrap"><table class="hmb-etf-table" aria-label="주요 미국 ETF 수익률 비교">'
         + '<thead><tr><th scope="col">ETF</th><th scope="col">1일</th><th scope="col">1개월</th><th scope="col">3개월</th><th scope="col">6개월</th><th scope="col">YTD</th></tr></thead>'
         + '<tbody data-home-us-etfs-list></tbody></table></div></div>'
-        + '<section class="hmb-etf ui-content-block" data-home-equity-monitor aria-label="미국 야간 현물과 한국장 비교">'
-        + '<div class="hmb-summary-head"><strong class="ui-section-title">미국 야간 현물 · 한국장 비교</strong><span data-equity-monitor-status>시세 확인 중</span></div>'
-        + '<div class="hmb-etf-table-wrap"><table class="hmb-etf-table"><thead><tr><th scope="col">현물 ETF</th><th scope="col">가격·정규장 종가 대비</th><th scope="col">마지막 체결</th><th scope="col">관측</th></tr></thead><tbody data-equity-monitor-quotes></tbody></table></div>'
-        + '<p class="ui-kpi-source" data-equity-monitor-comparison>동시간대 비교 자료 수집 전</p>'
-        + '<p class="ui-kpi-source">QQQ·SPY·SOXX는 현물 ETF이며 공식 지수가 아닙니다. 거래량·거래대금·호가는 공급자 미제공. 체결 간격·지연과 거래량 부족은 구분합니다.</p></section>'
         + '<section class="home-top-disclosures ui-content-block" aria-label="관심종목 주간 공시" data-home-disclosure-section hidden>'
         + '<div class="home-top-disclosures-head"><strong class="ui-section-title" data-home-disclosure-field="title">관심종목 주간 공시</strong><span data-home-disclosure-field="meta">최근 7일</span></div>'
         + '<div class="home-disclosure-list" id="homeDisclosureList"><p class="home-card-state">공시를 확인하는 중...</p></div>'
@@ -2738,34 +2733,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       return label + ' · 체결 ' + (homeKstTime(item.source_at) || '시각 미확인');
     }
 
-    function renderHomeEquityMonitor(bySymbol) {
-      var panel = dashboardSection.querySelector('[data-home-equity-monitor]');
-      if (!panel) return;
-      var board = dashboardSection.querySelector('#homeMarketBoard');
-      if (board && panel.parentNode !== board) board.appendChild(panel);
-      var clock = window.MarketHours && window.MarketHours.us();
-      var status = panel.querySelector('[data-equity-monitor-status]');
-      if (status) status.textContent = clock ? clock.label + ' · 조회 시각과 체결 시각 구분' : '시장 상태 확인 중';
-      var body = panel.querySelector('[data-equity-monitor-quotes]');
-      if (body) body.innerHTML = ['QQQ', 'SPY', 'SOXX'].map(function (key) {
-        var item = bySymbol[key], monitor = item && item.equity_monitor;
-        var price = item ? homeNum(item.price) : null, rate = item ? homeNum(item.change_rate) : null;
-        return '<tr><th scope="row">' + key + '</th><td>' + (price == null ? '미수신' : '$' + homeFmt(price, 2))
-          + (rate == null ? '' : ' / ' + (rate > 0 ? '+' : '') + rate.toFixed(2) + '%') + '</td><td>'
-          + escapeHomeHtml(homeEquityStatus(item)) + '</td><td>' + (monitor ? monitor.observationCount || 0 : 0) + '분</td></tr>';
-      }).join('');
-      var qqq = bySymbol.QQQ && bySymbol.QQQ.equity_monitor;
-      var comparisons = qqq && qqq.comparisons || [];
-      var note = panel.querySelector('[data-equity-monitor-comparison]');
-      if (note) note.textContent = comparisons.map(function (row) {
-        if (row.gapPp == null) return row.symbol + ': 동시 관측 2개 이상 필요';
-        var stale = Date.now() / 1000 - Number(row.lastAt) > 120;
-        return row.symbol + '−QQQ 공통 관측 시작 대비 차이 ' + (row.gapPp > 0 ? '+' : '') + row.gapPp.toFixed(2)
-          + '%p · ' + row.pairCount + '쌍 · ' + homeKstTime(Number(row.firstAt) * 1000)
-          + '~' + homeKstTime(Number(row.lastAt) * 1000) + (stale ? ' · 과거 관측 구간' : '');
-      }).join(' / ') || '공통 최초 관측 대비 현지통화 수익률 · 같은 분·체결 시각 차이 60초 이내 자료가 2개 이상일 때 비교';
-    }
-
     function renderHomeIndices(items) {
       var session = homeMarketSession();
       applyHomeMarketSession(session);
@@ -2775,7 +2742,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         bySymbol[item.symbol] = item;
         if (item.equity_monitor && item.equity_monitor.session_chart) homeSessionCharts[item.symbol] = item.equity_monitor.session_chart;
       });
-      renderHomeEquityMonitor(bySymbol);
       latestHomeIndices = items || [];
       renderMarketParticipation();
       if (session.market === 'domestic') renderDomesticDirection(homeDomesticMarketTemp);
