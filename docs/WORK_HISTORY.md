@@ -1,3 +1,10 @@
+## 2026-12-08 호가창: 키움 _AL 등록 거절 뒤 KRX 단독 체결을 통합 흐름과 구분
+- 목적: 12/04 기록의 미완료("_AL 거절 시 접미사 없이 재등록되는 경우 프런트 구분 불가") 해소.
+- 변경: `scripts/cloud-vm/realtime_quotes.py` 키움 0B 체결에 등록 표기 기준 `trade.scope`(AL·KRX·NX) 추가. `js/order-book.js` 흐름 범위 키에 scope 사용(없으면 기존처럼 AL), KRX/NX 단독이면 한 줄 판정을 '판단 보류 · KRX 단독 체결만 수신'으로 표시하고 체결 목록 주석에 단독 등록 표기. 허브 등록·재등록 동작과 KIS 경로는 불변.
+- 검증: `node test/test_order_book_one_line.js`(KRX 단독 판정 추가)·나머지 `test_order_book_*.js` 통과, pytest realtime_quotes·kiwoom/kis/toss ws hub 44 passed(toss 1건 실패는 수정 전 기준선 동일), UTF-8 가드 통과.
+- 함께 대조: 같은 미완료 목록의 증시온도 과거 날짜 실시간 영역(`historySections`)과 장전 공매도 점수 0점(#1479)은 master에 이미 구현돼 있음.
+- 배포: 초안 PR, 병합 시 Pages+VM. 미완료: 병합 후 _AL 거절 상황 운영 확인(평시에는 AL만 옴).
+
 ## 2026-12-08 상단 1차 메뉴 원형 아이콘 + 물결 효과
 - 사용자 요청: 상단 메뉴(홈·시장·종목·투자도구·캘린더·대화방·MY·관리자)를 툴바(알림·글쓰기·설정·로그아웃) 같은 원형 테두리 라인 아이콘으로, 선택하면 물결처럼 파동.
 - 변경: `js/skin-menu.js` 1차 메뉴에 Lucide 라인 아이콘·`aria-label`·`data-nav-tip`(이름 말풍선) 추가, 누를 때(pointerdown/키보드 click) 동심원 두 겹 물결, 페이지 진입 시 현재 메뉴 한 번 물결, PC 하위 메뉴 카드 맨 위에 그룹 이름. 새 `css/nav-icon-menu.css`(skin-menu.js가 로드)는 style.css 메뉴 규칙이 `@layer np` 안 `!important`라 같은 레이어에 ID 구체성으로 둠. 모바일(≤720px)은 툴팁이 없어 현재 메뉴만 알약 모양으로 이름 표시. 다크는 툴바처럼 활성 흰 원. `.nav-item-label`·주소·권한·2차 메뉴·메뉴 높이(48/40px) 불변, `skin.html` 불변. 줄어든 모션 설정이면 물결 없음.

@@ -805,6 +805,11 @@
     if (state.trades.length > TRADE_LIST_MAX) state.trades.length = TRADE_LIST_MAX;
   }
 
+  function liveScope_() {
+    var latest = state.liveTrades && state.liveTrades[0];
+    return latest && latest.scope ? latest.scope : 'AL';
+  }
+
   function recordLiveTrade(trade) {
     var price = Number(trade.price), qty = Number(trade.qty);
     if (!(price > 0 && qty > 0) || !/^\d{6}$/.test(String(trade.time || ''))) return;
@@ -820,7 +825,9 @@
       date: date,
       direction: source !== 'unknown' && (trade.direction === 'buy' || trade.direction === 'sell') ? trade.direction : 'unknown',
       directionSource: source,
-      market: trade.market || ''
+      market: trade.market || '',
+      // 키움 등록 범위(AL 통합·KRX 단독·NX). 범위 표기 없는 이전 서버 응답은 기존처럼 통합으로 본다.
+      scope: /^(AL|KRX|NX)$/.test(String(trade.scope || '')) ? String(trade.scope) : 'AL'
     });
     state.liveTrades[0].observedAt = Date.now();
     observePricePrint(state.liveTrades[0], '실시간', Date.now());
@@ -1001,8 +1008,9 @@
     if (t.date && t.date !== day) return;
     var at = tradeTimestamp(day,tm);
     if (!Number.isFinite(at) || at > now || now-at >= 300000) return;
-    // 키움 0B는 종목코드+_AL(KRX+NXT 통합)로 등록되고 틱마다 거래소 값이 바뀔 수 있어 통합 범위 하나로 묶는다.
-    var key = [state.code,day,state.liveTradeProvider,state.liveTradeProvider==='Kiwoom' ? 'AL' : t.market].join('/');
+    // 키움 0B는 종목코드+_AL(KRX+NXT 통합)로 등록되고 틱마다 거래소 값이 바뀔 수 있어 등록 범위 하나로 묶는다.
+    // _AL 등록이 거절돼 접미사 없이 재등록되면 범위가 KRX라 통합 흐름과 섞지 않는다(2026-12-08).
+    var key = [state.code,day,state.liveTradeProvider,state.liveTradeProvider==='Kiwoom' ? (t.scope || 'AL') : t.market].join('/');
     if (flowKey !== key) { flow.clear(); flowBooks.clear(); flowKey = key; flowStart = now; }
     for (var sec of flow.keys()) if (now-sec >= 300000) flow.delete(sec);
     var bucket = flow.get(at) || {count:0,qty:0,value:0,buy:0,sell:0,unknown:0,buyQty:0,sellQty:0,unknownQty:0,estimated:0};
@@ -1272,6 +1280,8 @@
     if (context && context.outside && !context.fresh) return {text:context.idle};
     var prefix=[String(state.code),kstDay(now)].join('/')+'/';
     var sameScope=flowKey===prefix+'KIS/H0UNCNT0' || flowKey===prefix+'Kiwoom/AL';
+    if(flowKey===prefix+'Kiwoom/KRX' || flowKey===prefix+'Kiwoom/NX')
+      return {text:'체결 흐름 판단 보류 · 키움 통합(KRX+NXT) 등록 거절로 '+(flowKey.slice(-2)==='NX'?'NXT':'KRX')+' 단독 체결만 수신'};
     if(!sameScope) return {text:'체결 흐름 관측 대기 · ' + (state.tradeFeedStatus || '동일 시장 개별 체결 미수신')};
     if(!state.lastBookMeta || !state.lastBookMeta.ws)
       return {text:'체결 수신 중 · 실시간 통합 호가 미수신(REST 호가로 흐름 판단 불가)'};
@@ -2143,14 +2153,15 @@
     // 긴 원본/수신 상세는 툴팁에, 본문에는 최대 두 줄로 읽히는 핵심만 표시한다.
     var detail = live
       ? (state.liveTradeProvider === 'Kiwoom'
-          ? '키움 0B 개별 수신 체결 · FID 15 부호 기준 방향 · 거래소 원본값 수신 · '
+          ? '키움 0B 개별 수신 체결 · FID 15 부호 기준 방향 · '
+            + (liveScope_() === 'AL' ? '거래소 원본값 수신 · ' : (liveScope_() === 'NX' ? 'NXT' : 'KRX') + ' 단독 등록(통합 등록 거절) · ')
           : '개별 수신 체결 · 통합 시장 방향은 동시 호가 기준 추정 · 거래소별 구분 미제공 · ')
         + state.tradeFeedStatus + ' · 원본 이벤트 ID 없음(중복·누락 가능)'
       : state.trades.length ? 'REST 2초 간격 조회 표본(전체 체결 아님) · 매수·매도 방향 정보 미제공 · ' + state.tradeFeedStatus
       : state.tradeFeedStatus + ' · 수신한 체결부터 표시';
     var note = live
       ? (state.liveTradeProvider === 'Kiwoom'
-          ? '키움 0B 실시간 · FID 15 방향 · 중복·누락 가능' // 공급자 기준 방향임을 이름으로 밝힌다(2026-10-13 키움 0B 우선 사용)
+          ? '키움 0B 실시간' + (liveScope_() === 'AL' ? '' : (liveScope_() === 'NX' ? ' · NXT 단독' : ' · KRX 단독')) + ' · FID 15 방향 · 중복·누락 가능' // 공급자 기준 방향임을 이름으로 밝힌다(2026-10-13 키움 0B 우선 사용)
           : '실시간 · 호가 기준 방향 추정 · 중복·누락 가능')
       : state.trades.length ? 'REST 2초 표본 · 방향 미제공 · 전체 체결 아님'
       : '체결 수신 대기 중';

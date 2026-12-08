@@ -107,7 +107,12 @@ def _quote_events(message):
                     return values[key]
             return None
 
-        code = _KIWOOM_SUFFIX_RE.sub('', str(row.get('item') or value('9001', 'code') or '').lstrip('A').upper())
+        raw_code = str(row.get('item') or value('9001', 'code') or '').lstrip('A').upper()
+        # 2026-12-08: 등록 표기로 체결 범위를 밝힌다. 허브가 _AL 등록 거절 뒤 접미사 없이 재등록하면
+        # KRX 단독 체결만 오므로 화면이 통합(KRX+NXT) 흐름으로 섞어 읽지 않게 한다.
+        suffix = _KIWOOM_SUFFIX_RE.search(raw_code)
+        scope = suffix.group(1) if suffix else 'KRX'
+        code = _KIWOOM_SUFFIX_RE.sub('', raw_code)
         if not _CODE_RE.match(code):
             continue
         price = _number(value('10', 'price'))
@@ -144,7 +149,8 @@ def _quote_events(message):
             event['trade'] = {'time': tm, 'price': abs(price), 'qty': abs(qty),
                               'direction': direction,
                               'directionSource': 'provider' if direction != 'unknown' else 'unknown',
-                              'market': str(exchange).strip() if exchange is not None else ''}
+                              'market': str(exchange).strip() if exchange is not None else '',
+                              'scope': scope}
         event['source'] = 'Kiwoom WebSocket'
         events.append(event)
     return events
