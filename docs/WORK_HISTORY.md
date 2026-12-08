@@ -1,3 +1,9 @@
+## 2026-12-08 상단 1차 메뉴 원형 아이콘 + 물결 효과
+- 사용자 요청: 상단 메뉴(홈·시장·종목·투자도구·캘린더·대화방·MY·관리자)를 툴바(알림·글쓰기·설정·로그아웃) 같은 원형 테두리 라인 아이콘으로, 선택하면 물결처럼 파동.
+- 변경: `js/skin-menu.js` 1차 메뉴에 Lucide 라인 아이콘·`aria-label`·`data-nav-tip`(이름 말풍선) 추가, 누를 때(pointerdown/키보드 click) 동심원 두 겹 물결, 페이지 진입 시 현재 메뉴 한 번 물결, PC 하위 메뉴 카드 맨 위에 그룹 이름. 새 `css/nav-icon-menu.css`(skin-menu.js가 로드)는 style.css 메뉴 규칙이 `@layer np` 안 `!important`라 같은 레이어에 ID 구체성으로 둠. 모바일(≤720px)은 툴팁이 없어 현재 메뉴만 알약 모양으로 이름 표시. 다크는 툴바처럼 활성 흰 원. `.nav-item-label`·주소·권한·2차 메뉴·메뉴 높이(48/40px) 불변, `skin.html` 불변. 줄어든 모션 설정이면 물결 없음.
+- 검증: Playwright 합성 화면(PC 1400·모바일 390, 라이트/다크, 말풍선·하위 카드·물결 프레임). `test_ui_ia`·`test_autotrader_menu_end` 실패 목록이 수정 전 기준선과 동일, `test_menu_pattern_hotfix`·`test_scanner_terminal`·`test_utf8_asset_guard` 통과(`test_access_menu` 등 5개 JS 시험은 수정 전부터 실패).
+- 배포: 초안 PR, 병합은 사용자 승인 대기. 미완료: 병합 후 운영 실측.
+
 ## 2026-12-08 시장지표 추이 차트 첫 진입 시 가운데 작게 그려지는 문제
 - 사용자 지적: 시장지표(예: 신용잔고(빚투) 추이)를 처음 열면 차트가 가운데 작게, 지표를 다시 누르면 전체 폭.
 - 원인(`js/indicator-board.js`): 탭이 숨겨진(폭 0) 상태에서 첫 `drawChart`가 `clientWidth || 640`으로 viewBox 640을 만들어, 표시된 뒤에도 높이 고정 SVG가 640px로 가운데 정렬. 재그리기는 window resize에만 걸려 탭 전환을 못 잡음.
