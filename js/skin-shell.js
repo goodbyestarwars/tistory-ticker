@@ -175,7 +175,7 @@
   var link = d.createElement('link');
   link.id = 'nine-soft-ui-css';
   link.rel = 'stylesheet';
-  link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/soft-ui.css?v=20261119-soft-ui-6';
+  link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/soft-ui.css?v=20261129-dark-knob';
   d.head.appendChild(link);
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1421,6 +1421,11 @@
      모바일에서 데스크톱 폭으로 보고 싶을 때 쓴다. viewport 메타의 width를 고정 폭으로
      바꾸는 방식이다 - CSS의 720px 구간이 안 걸리므로 PC 레이아웃이 그대로 나온다.
      선택은 localStorage에 남겨 다음 방문에도 유지한다(다크모드와 같은 방식).
+     2026-11-29 사용자 지적("모바일에서 PC버전으로 열려"): 한 번 누른 값이 영구 저장돼
+     이후 방문도 계속 PC로 열렸고, 푸터가 숨는 화면(마켓 브리핑 등)에서는 되돌리기
+     버튼도 보이지 않았다. 이제 선택은 현재 탭(sessionStorage)에서만 유지하고, 예전
+     localStorage 값은 지운다. 실제 기기 화면이 좁은데 PC 모드이면 화면 구석에
+     '모바일 화면' 버튼을 항상 띄워 어느 화면에서든 되돌릴 수 있게 한다.
 
      버튼은 PC 폭에서는 숨기되(style.css), PC 모드로 켜 둔 동안에는 남겨 둔다 -
      폰에서 켜면 뷰포트가 1280이 되어 "넓은 화면" 조건에 걸리는데, 거기서 버튼까지
@@ -1431,12 +1436,38 @@
     mobile: 'width=device-width, initial-scale=1.0'  // skin.html의 원래 값
   };
 
+  try { localStorage.removeItem(VIEW_MODE_KEY); } catch (error) {}
+
   function readViewMode() {
     try {
-      return localStorage.getItem(VIEW_MODE_KEY) === 'pc' ? 'pc' : 'mobile';
+      return sessionStorage.getItem(VIEW_MODE_KEY) === 'pc' ? 'pc' : 'mobile';
     } catch (error) {
       return 'mobile';
     }
+  }
+
+  // 기기 자체 화면 폭(뷰포트를 1280으로 바꿔도 변하지 않음)이 좁을 때만 떠 있는 버튼을 둔다.
+  function isNarrowDevice() {
+    var w = window.screen && (Math.min(screen.width || 0, screen.height || 0) || screen.width);
+    return !!w && w < 900;
+  }
+
+  function syncFloatingViewMode(mode) {
+    var id = 'nine-viewmode-float';
+    var existing = document.getElementById(id);
+    if (mode !== 'pc' || !isNarrowDevice()) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing || !document.body) return;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.id = id;
+    button.className = 'site-viewmode-float';
+    button.setAttribute('data-view-mode-toggle', '');
+    button.setAttribute('aria-pressed', 'true');
+    button.textContent = '모바일 화면';
+    document.body.appendChild(button);
   }
 
   function applyViewMode(mode) {
@@ -1453,9 +1484,13 @@
       button.textContent = label;
       button.setAttribute('aria-pressed', mode === 'pc' ? 'true' : 'false');
     });
+    syncFloatingViewMode(mode);
   }
 
   applyViewMode(readViewMode());
+  if (!document.body) {
+    document.addEventListener('DOMContentLoaded', function () { syncFloatingViewMode(readViewMode()); });
+  }
   // 푸터가 나중에 다시 그려져도 동작하도록 문서 위임으로 받는다.
   document.addEventListener('click', function (event) {
     var button = event.target && event.target.closest
@@ -1463,7 +1498,7 @@
       : null;
     if (!button) return;
     var next = readViewMode() === 'pc' ? 'mobile' : 'pc';
-    try { localStorage.setItem(VIEW_MODE_KEY, next); } catch (error) {}
+    try { sessionStorage.setItem(VIEW_MODE_KEY, next); } catch (error) {}
     applyViewMode(next);
   });
 
