@@ -216,6 +216,10 @@ body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-card +
 body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-top strong { font: 700 13px/1.4 var(--font-ui, system-ui, sans-serif); letter-spacing: .04em; color: var(--hmb-mute); }
 body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-top span { font: 400 11px/1.4 var(--font-ui, system-ui, sans-serif); color: var(--hmb-faint); }
+/* 2026-12-08 제목 줄은 항상 한 줄: 지수명은 줄바꿈하지 않고, 상태 문구가 남는 폭을 넘으면 말줄임한다(상세는 title). */
+body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-top { flex-wrap: nowrap; min-width: 0; }
+body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-top strong { flex: 0 0 auto; white-space: nowrap; }
+body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-top span { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; min-width: 0; margin-top: 4px; }
 body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-price-row strong {
   font: 700 27px/1.15 var(--font-data, "Pretendard Variable", Pretendard, sans-serif); font-variant-numeric: tabular-nums; letter-spacing: -.02em; min-width: 0;
