@@ -2061,6 +2061,9 @@
   // 결측 행은 건너뛰고 0으로 채우지 않는다. 오늘 자료가 아니면 아무것도 내지 않는다.
   var FLOW_SHIFT_MARKETS_ = [['kospi', '코스피', 300], ['kosdaq', '코스닥', 100]];
   var FLOW_SHIFT_ACTORS_ = [['frgn', '외국인'], ['orgn', '기관']];
+  // 2026-12-08 사용자 지적("브리핑결과랑 너무 다르다"): 30분 슬롯 label(14:00)은 슬롯 시작이고 값은 그 슬롯의 마지막 관측(14:29)이다.
+  // 비교 기준 시각은 slot label이 아닌 실제 관측 시각(asOf)으로 적어 15분 기록·투자자 수급 카드와 시각을 맞춘다. 관측 시각이 없을 때만 label을 쓴다.
+  function obsHm_(row) { return stampHm_(String(row && row.asOf || '').replace('T', ' ')) || (row && row.label) || ''; }
   function flowShiftAlerts_(flows, today) {
     var out = [];
     FLOW_SHIFT_MARKETS_.forEach(function (m) {
@@ -2077,7 +2080,7 @@
           var p = Number(rows[i][a[0]]);
           if (p * sign < 0 && Math.abs(p) >= th / 3) {
             out.push({ at: at, tone: sign > 0 ? 'positive' : 'negative', kind: 'turn', weight: Math.abs(v) / th + 10,
-              text: a[1] + ' ' + m[1] + ' 순' + word + ' 전환', sub: rows[i].label + ' ' + eokText_(p) + ' → 현재 ' + now });
+              text: a[1] + ' ' + m[1] + ' 순' + word + ' 전환', sub: obsHm_(rows[i]) + ' ' + eokText_(p) + ' → 현재 ' + now });
             return;
           }
         }
@@ -2085,7 +2088,7 @@
           var base = rows[rows.length - 3], d = v - Number(base[a[0]]);
           if (d * sign > 0 && Math.abs(d) >= th * 3) {
             out.push({ at: at, tone: sign > 0 ? 'positive' : 'negative', kind: 'surge', weight: Math.abs(d) / th,
-              text: a[1] + ' ' + m[1] + ' ' + word + ' 확대', sub: base.label + ' 이후 ' + eokText_(d) + ' · 현재 ' + now });
+              text: a[1] + ' ' + m[1] + ' ' + word + ' 확대', sub: obsHm_(base) + ' 이후 ' + eokText_(d) + ' · 현재 ' + now });
           }
         }
       });
@@ -2665,43 +2668,83 @@
     var upPct = function (row) { var t = row && row.breadth && row.breadth.total; return t && t.total > 0 ? t.up / t.total * 100 : null; };
     var flowOf = function (row, market, key) { var v = row && row.investors && row.investors[market] && row.investors[market][key]; return typeof v === 'number' && isFinite(v) ? v : null; };
     var actors = [['KOSPI', 'foreign', '코스피 외국인'], ['KOSPI', 'institution', '코스피 기관'], ['KOSDAQ', 'foreign', '코스닥 외국인'], ['KOSDAQ', 'institution', '코스닥 기관']];
-    // 2026-12-08 사용자 지시: 텍스트 나열 대신 그림으로. 상승 비중 선 그래프 + 주체별 누적 수급 미니 차트 카드.
-    var line = function (vals, w, h, pad, zero) {
-      var pts = vals.map(function (v, i) { return { i: i, v: v }; }).filter(function (p) { return p.v !== null; });
-      if (!pts.length) return null;
-      var lo = Math.min.apply(null, pts.map(function (p) { return p.v; })), hi = Math.max.apply(null, pts.map(function (p) { return p.v; }));
-      if (zero !== undefined) { lo = Math.min(lo, zero); hi = Math.max(hi, zero); }
-      if (hi === lo) { hi += 1; lo -= 1; }
-      var n = Math.max(vals.length - 1, 1);
-      var x = function (i) { return pad + (w - pad * 2) * i / n; }, y = function (v) { return pad + (h - pad * 2) * (1 - (v - lo) / (hi - lo)); };
-      return { d: pts.map(function (p, k) { return (k ? 'L' : 'M') + x(p.i).toFixed(1) + ' ' + y(p.v).toFixed(1); }).join(' '), x: x, y: y, last: pts[pts.length - 1] };
+    // 2026-12-08 사용자 지시("공간낭비가 너무 심하다", 고객예탁금·신용잔고 흐름 그래프처럼): 큰 선 1개 + 카드 4장 대신
+    // 축 눈금·격자·기준선이 있는 작은 차트 3장(상승 종목 비중 · 코스피 수급 · 코스닥 수급)을 한 줄에 둔다. 모바일은 위아래로 쌓는다.
+    // 시장지표의 IndicatorBoard.createChart는 DOM에 붙인 뒤 그리는 부품이고 이 페이지에 로드되지 않으며, renderDayFlow_는 보관 화면도 쓰는
+    // 문자열 렌더러라 같은 모양(오른쪽 눈금·격자·점선 기준선·시각 축)을 문자열 SVG로 그린다. 코스피·코스닥은 규모가 달라 축을 따로 둔다.
+    // x축은 구간 순번이 아닌 실제 시각(09:00~15:30)이라 장중에는 선이 진행 중인 위치까지만 그려진다.
+    var T0 = 540, T1 = 930;
+    var minOf = function (t) { var mm = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return mm ? +mm[1] * 60 + +mm[2] : null; };
+    var axisEok = function (v) { var a = Math.abs(v); if (!v) return '0'; return (v < 0 ? '-' : '') + (a >= 10000 ? String(+(a / 10000).toFixed(a >= 100000 ? 0 : 1)) + '조' : Math.round(a).toLocaleString('ko-KR') + '억'); };
+    var ticksOf = function (lo, hi, count) {
+      var span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / count))), err = span / count / step, out = [];
+      step *= err >= 5 ? 5 : err >= 2 ? 2 : 1;
+      for (var t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(Math.round(t / step) * step);
+      return out;
+    };
+    var plot = function (series, o) {
+      var all = [];
+      series.forEach(function (s) { s.vals.forEach(function (v) { if (v !== null) all.push(v); }); });
+      if (!all.length) return '<div class="mt-df-nodata">기록 없음</div>';
+      var lo = o.lo != null ? o.lo : Math.min.apply(null, all.concat([o.ref])), hi = o.hi != null ? o.hi : Math.max.apply(null, all.concat([o.ref]));
+      if (o.lo == null) { var pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; lo -= pad; hi += pad; }
+      var X = function (min) { return (min - T0) / (T1 - T0) * 1000; }, Y = function (v) { return 4 + 92 * (1 - (v - lo) / (hi - lo)); };
+      var svg = '', labels = '', dots = '';
+      [600, 660, 720, 780, 840, 900].forEach(function (min) { svg += '<line class="mt-df-vgrid" x1="' + X(min) + '" x2="' + X(min) + '" y1="0" y2="100"/>'; });
+      (o.ticks || ticksOf(lo, hi, 3)).forEach(function (t) {
+        if (t < lo || t > hi || t === o.ref) return;
+        svg += '<line class="mt-df-grid" x1="0" x2="1000" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '"/>';
+        labels += '<span class="mt-df-yl" style="top:' + Y(t).toFixed(1) + '%">' + escapeHtml(o.fmt(t)) + '</span>';
+      });
+      if (o.ref >= lo && o.ref <= hi) svg += '<line class="mt-df-mid" x1="0" x2="1000" y1="' + Y(o.ref).toFixed(1) + '" y2="' + Y(o.ref).toFixed(1) + '"/>';
+      series.forEach(function (s) {
+        var d = '', pen = false, lastPt = null;
+        s.vals.forEach(function (v, i) {
+          var m = s.mins[i];
+          if (v === null || m === null) { pen = false; return; }
+          d += (pen ? 'L' : 'M') + X(m).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; lastPt = { x: X(m), y: Y(v) };
+        });
+        if (d) svg += '<path class="mt-df-line' + (s.cls ? ' ' + s.cls : '') + '" d="' + d + '"' + (s.color ? ' style="stroke:' + s.color + '"' : '') + '/>';
+        if (lastPt) dots += '<i class="mt-df-end' + (s.cls ? ' ' + s.cls : '') + '" style="left:' + (lastPt.x / 10).toFixed(2) + '%;top:' + lastPt.y.toFixed(1) + '%' + (s.color ? ';background:' + s.color : '') + '"></i>';
+      });
+      // 기준선(상승 비중 50%·순매수 0)은 점선으로 긋고 오른쪽 눈금에 값을 적는다.
+      if (o.ref >= lo && o.ref <= hi) labels += '<span class="mt-df-yl is-ref" style="top:' + Y(o.ref).toFixed(1) + '%">' + escapeHtml(o.fmt(o.ref)) + '</span>';
+      return '<div class="mt-df-plot"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>' + dots + labels + '</div>'
+        + '<div class="mt-df-x">' + [540, 600, 660, 720, 780, 840, 900].map(function (min) {
+          return '<span style="left:' + (X(min) / 10).toFixed(2) + '%">' + (min / 60 | 0) + '시</span>';
+        }).join('') + '</div>';
     };
     var summary = '';
     if (rows.length) {
+      var mins = rows.map(function (row) { return minOf(row.time); });
       var ups = rows.map(upPct), last = rows[rows.length - 1], u0 = null, u1 = upPct(last);
       ups.some(function (v) { if (v !== null) { u0 = v; return true; } return false; });
-      var W = 600, H = 120, g = line(ups, W, H, 10, 50), breadth = '';
-      if (g) {
+      var panels = [];
+      if (u1 !== null) {
         var tone = u1 >= 50 ? 'pos' : 'neg';
-        breadth = '<div class="mt-df-breadth"><div class="mt-df-head"><span>상승 종목 비중</span><b class="mt-val-' + tone + '">' + u1.toFixed(0) + '%</b>'
-          + (u0 !== null && rows.length > 1 ? '<small>시작 ' + u0.toFixed(0) + '%에서 ' + (u1 - u0 >= 0 ? '+' : '') + (u1 - u0).toFixed(0) + '%p</small>' : '') + '</div>'
-          + '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="상승 종목 비중 변화">'
-          + '<line class="mt-df-mid" x1="10" x2="' + (W - 10) + '" y1="' + g.y(50).toFixed(1) + '" y2="' + g.y(50).toFixed(1) + '"/>'
-          + '<path class="mt-df-line is-' + tone + '" d="' + g.d + '"/>'
-          + '<circle class="mt-df-dot is-' + tone + '" cx="' + g.x(g.last.i).toFixed(1) + '" cy="' + g.y(g.last.v).toFixed(1) + '" r="4"/></svg>'
-          + '<div class="mt-df-axis"><span>' + escapeHtml(rows[0].time) + '</span><span>50% 기준선</span><span>' + escapeHtml(last.time) + '</span></div></div>';
+        panels.push('<div class="mt-df-panel"><div class="mt-df-head"><span>상승 종목 비중</span><b class="mt-val-' + tone + '">' + u1.toFixed(0) + '%</b>'
+          + (u0 !== null && rows.length > 1 ? '<small>시작 ' + u0.toFixed(0) + '% → ' + (u1 - u0 >= 0 ? '+' : '') + (u1 - u0).toFixed(0) + '%p</small>' : '') + '</div>'
+          + plot([{ vals: ups, mins: mins, cls: 'is-' + tone }], { lo: 0, hi: 100, ticks: [0, 25, 75, 100], ref: 50, fmt: function (t) { return t + '%'; } }) + '</div>');
       }
-      var cards = actors.map(function (a) {
-        var vals = rows.map(function (row) { return flowOf(row, a[0], a[1]); });
-        var v = flowOf(last, a[0], a[1]);
-        var turn = '', prev = null;
-        vals.forEach(function (x, i) { if (x === null || x === 0) return; if (prev !== null && prev * x < 0) turn = rows[i].time + ' ' + (x > 0 ? '매수' : '매도') + ' 전환'; prev = x; });
-        var cls = v > 0 ? 'pos' : v < 0 ? 'neg' : 'flat', sg = line(vals, 160, 44, 3, 0);
-        var spark = sg ? '<svg viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true"><line class="mt-df-mid" x1="3" x2="157" y1="' + sg.y(0).toFixed(1) + '" y2="' + sg.y(0).toFixed(1) + '"/><path class="mt-df-line is-' + cls + '" d="' + sg.d + '"/></svg>' : '<div class="mt-df-nodata">기록 없음</div>';
-        return '<div class="mt-df-actor"><span>' + a[2] + '</span><b class="mt-val-' + cls + '">' + eok(v) + '</b>' + spark
-          + '<small>' + (turn ? escapeHtml(turn) : v === null ? '미확인' : v > 0 ? '순매수 유지' : v < 0 ? '순매도 유지' : '중립') + '</small></div>';
-      }).join('');
-      summary = '<div class="mt-df-visual">' + breadth + '<div class="mt-df-actors">' + cards + '</div></div>';
+      var FLOW_COLORS = { foreign: 'var(--mt-df-frgn, #e8590c)', institution: 'var(--mt-df-orgn, #7048e8)' };
+      [['KOSPI', '코스피'], ['KOSDAQ', '코스닥']].forEach(function (mk) {
+        var series = [], legend = '', notes = [];
+        [['foreign', '외국인'], ['institution', '기관']].forEach(function (ac) {
+          var vals = rows.map(function (row) { return flowOf(row, mk[0], ac[0]); }), v = flowOf(last, mk[0], ac[0]);
+          var turn = '', prev = null;
+          vals.forEach(function (x, i) { if (x === null || x === 0) return; if (prev !== null && prev * x < 0) turn = rows[i].time + ' ' + (x > 0 ? '매수' : '매도') + ' 전환'; prev = x; });
+          series.push({ vals: vals, mins: mins, color: FLOW_COLORS[ac[0]] });
+          legend += '<span class="mt-df-leg"><i style="background:' + FLOW_COLORS[ac[0]] + '"></i>' + ac[1] + ' <b class="mt-val-' + (v > 0 ? 'pos' : v < 0 ? 'neg' : 'flat') + '">' + eok(v) + '</b></span>';
+          if (turn) notes.push(ac[1] + ' ' + turn);
+        });
+        // 현재 값은 마지막 15분 구간의 첫 관측이라 다른 카드의 실시간 값보다 최대 15분 늦을 수 있다. 원본 관측 시각을 함께 적는다(2026-12-08).
+        var inv = last && last.investors && last.investors[mk[0]], obs = inv ? stampHm_(String(inv.observedAt || '').replace('T', ' ')) : '';
+        if (obs) notes.push(obs + ' 관측');
+        panels.push('<div class="mt-df-panel"><div class="mt-df-head"><span>' + mk[1] + ' 누적 순매수</span>' + legend + '</div>'
+          + plot(series, { ref: 0, fmt: axisEok })
+          + (notes.length ? '<small class="mt-df-note">' + escapeHtml(notes.join(' · ')) + '</small>' : '') + '</div>');
+      });
+      summary = '<div class="mt-df-visual">' + panels.join('') + '</div>';
     }
     var table = rows.length ? '<details class="mt-day-flow-more"><summary>15분 기록 표 (' + rows.length + '구간)</summary><div class="mt-day-flow-wrap"><table><thead><tr><th>시각</th><th>상승 비중</th>'
       + actors.map(function (a) { return '<th>' + a[2] + '</th>'; }).join('') + '</tr></thead><tbody>'
