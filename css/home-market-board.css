@@ -33,6 +33,8 @@ body#tt-body-index .home-editorial-page .home-market-toolbar {
   display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
   min-width: 0; margin: 0;
 }
+/* 시계가 툴바 높이를 정하므로 시장 탭은 아래 카드 쪽에 붙인다(style.css 기본은 flex-start). */
+body#tt-body-index .home-editorial-page .home-market-toolbar > .home-market-switch { align-self: flex-end; }
 
 body#tt-body-index .home-editorial-page .home-switch-countdown {
   --hdc-size: 132px;
