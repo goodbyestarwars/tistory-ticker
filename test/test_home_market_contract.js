@@ -55,7 +55,9 @@ for(const expected of ['min-height: 44px','border: 0','transition:']) {
 assert(cssBlock(homeTabSelector+' button:is(.is-active, [aria-selected="true"])').includes('var(--ui-inner-surface)'));
 assert(cssBlock('html.dark '+homeTabSelector+' button:is(.is-active, [aria-selected="true"])').includes('var(--dk-inner)'));
 const marketCss=fs.readFileSync('css/home-market-board.css','utf8');
-assert.match(marketCss,/max-width:\s*100%;\s*flex-direction:\s*column;\s*align-items:\s*flex-end/,'mobile clock wraps within toolbar');
+// 2026-12-08: 카운트다운 대신 소형 원형 시계. 모바일도 탭과 한 줄에 두고 탭만 가로 스크롤한다.
+assert.match(marketCss,/\.home-market-toolbar \{ flex-wrap: nowrap;/,'mobile clock stays on the toolbar row');
+assert.match(marketCss,/\.home-market-toolbar > \.home-market-switch \{ min-width: 0;/,'mobile tabs shrink and scroll beside the clock');
 const homeWidgets=fs.readFileSync('js/home-widgets.js','utf8');
 assert(homeWidgets.includes('dashboard.appendChild(marketSwitch)'));
 assert(homeWidgets.includes('dashboard.appendChild(grid)'));
