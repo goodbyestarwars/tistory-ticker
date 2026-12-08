@@ -3,6 +3,7 @@
 import asyncio
 import pathlib
 import unittest
+from datetime import datetime
 
 import toss_ws_hub
 import realtime_quotes
@@ -106,7 +107,11 @@ class BrokerAllocationContracts(unittest.TestCase):
     def test_derivative_slow_snapshot_does_not_slow_indices(self):
         self.assertEqual(option_flow._POLL_INTERVAL_SEC, 1800)
         self.assertFalse(option_flow.realtime_ws_enabled())
-        self.assertEqual(domestic_futures._DAY_FUTURES_POLL_SEC, 1800)
+        # 2026-12-01 사용자 지시: 주간선물 현재가(네이버)는 장중(거래일 08:45~16:10)에만 1분, 장 밖에는 받지 않는다.
+        # KIS 실시간 예산과는 무관하고 지수(30초)·옵션 전광판(30분 REST) 주기는 그대로다.
+        kst = domestic_futures.KST
+        self.assertEqual(domestic_futures.day_futures_poll_interval(datetime(2026, 12, 1, 10, 0, tzinfo=kst)), 60)
+        self.assertIsNone(domestic_futures.day_futures_poll_interval(datetime(2026, 12, 1, 20, 0, tzinfo=kst)))
         self.assertEqual(domestic_futures._REALTIME_POLL_SEC, 30)
 
     def test_relay_does_not_aggregate_lossy_ticks_into_live_order_signals(self):

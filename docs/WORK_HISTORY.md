@@ -1,3 +1,9 @@
+## 2026-12-08 주간선물 장중(08:45~16:10)만 1분 갱신·개장 전 오늘 시세 대기 표시 (#1381 이식)
+- 목적: 12/01 사용자 지시("네이버 1분 갱신, 장중에만")를 담은 초안 #1381이 master보다 282커밋 뒤처져 미반영 상태라 최신 master에 이식(사용자 승인 2026-12-08).
+- 변경: #1381과 동일. `domestic_futures.py` `day_futures_poll_interval`(거래일 08:45~16:10 60초, 그 밖 미수집), 분봉도 같은 창. `js/skin-main.js` 홈 카드: 개장했는데 원본 시각이 오늘이 아니면 '오늘 시세 대기'·전일 종가 표시. `system_health.py` 판정 창·주기 문구, `kospi-futures.js` '30분 간격' 문구 제거, API 문서 2곳.
+- 검증: pytest domestic_futures_quote_daily·system_health·toss_ws_hub 18 passed(toss 1건은 수정 전 기준선 동일 실패), `test_futures_source_time.js` 통과. 홈 관련 JS 시험 16개는 수정 전에도 실패(기준선 동일).
+- 배포: 이 브랜치 PR, 병합 시 Pages+VM. 미완료: 다음 거래일 09:05 이후 홈 카드·시스템 상태 운영 확인.
+
 ## 2026-12-08 호가창: 키움 _AL 등록 거절 뒤 KRX 단독 체결을 통합 흐름과 구분
 - 목적: 12/04 기록의 미완료("_AL 거절 시 접미사 없이 재등록되는 경우 프런트 구분 불가") 해소.
 - 변경: `scripts/cloud-vm/realtime_quotes.py` 키움 0B 체결에 등록 표기 기준 `trade.scope`(AL·KRX·NX) 추가. `js/order-book.js` 흐름 범위 키에 scope 사용(없으면 기존처럼 AL), KRX/NX 단독이면 한 줄 판정을 '판단 보류 · KRX 단독 체결만 수신'으로 표시하고 체결 목록 주석에 단독 등록 표기. 허브 등록·재등록 동작과 KIS 경로는 불변.

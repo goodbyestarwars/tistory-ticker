@@ -557,7 +557,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'domestic', label: '국내 시장지표', slug: 'kospi-futures',
         mountIds: ['domestic-market-indicators', 'kospi-futures'],
         globalName: 'KospiFutures',
-        script: ASSET_BASE + 'js/kospi-futures.js?v=20261201-futures-hours',
+        script: ASSET_BASE + 'js/kospi-futures.js?v=20261201-futures-1min',
         // kospi-futures.js·domestic-market-indicators.js는 자기 CSS를 스스로 넣는다. 증시자금 표(indicator-board)만 여기서 미리 넣는다.
         styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -2448,8 +2448,13 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var holiday = !!(hours && typeof hours.isKrHoliday === 'function' && hours.isKrHoliday());
       var open = !holiday && !!(state && state.phase === 'regular');
       var fresh = !!(item && !item.stale && homeFresh(sourceStamp ? {updated_at: item.source_at} : item, 5));
+      // 2026-12-01: 장이 열렸는데 원본 시각이 오늘이 아니면 아직 오늘 첫 시세가 오지 않은 것이다(네이버 약 20분 지연).
+      // 어제 종가를 오늘 시세처럼(0.00) 보이지 않게 '전일 종가 · 오늘 시세 대기'로 표시한다.
+      var kstDay = function (value) { return new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(value)); };
+      var waitingToday = !!(open && price != null && item.source_at && !isNaN(Date.parse(item.source_at)) && kstDay(item.source_at) !== kstDay(Date.now()));
+      if (waitingToday) { change = null; rate = null; }
       var status = holiday ? '휴장' : price == null ? (failed ? '수신 지연' : '미수신')
-        : open ? (fresh && !item.market_closed ? '거래중' : '시세 지연') : '장 마감';
+        : waitingToday ? '오늘 시세 대기' : open ? (fresh && !item.market_closed ? '거래중' : '시세 지연') : '장 마감';
       homeFill(card, 'data-home-day-field', 'price', price == null ? '-' : homeFmt(price, 2),
         price == null ? 'home-neutral' : homeTone(change));
       homeFill(card, 'data-home-day-field', 'change',
@@ -2457,12 +2462,13 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           + (rate == null ? '' : ' (' + (rate > 0 ? '+' : rate < 0 ? '-' : '') + Math.abs(rate).toFixed(2) + '%)'),
         homeTone(change));
       homeFill(card, 'data-home-day-field', 'status', status, 'home-neutral');
-      homeFill(card, 'data-home-day-field', 'high', item && homeNum(item.high) != null ? homeFmt(homeNum(item.high), 2) : '-', 'home-positive');
-      homeFill(card, 'data-home-day-field', 'low', item && homeNum(item.low) != null ? homeFmt(homeNum(item.low), 2) : '-', 'home-negative');
-      homeFill(card, 'data-home-day-field', 'previous', price!=null&&change!=null ? homeFmt(price-change,2) : '미확인', 'home-neutral');
+      homeFill(card, 'data-home-day-field', 'high', !waitingToday && item && homeNum(item.high) != null ? homeFmt(homeNum(item.high), 2) : '-', 'home-positive');
+      homeFill(card, 'data-home-day-field', 'low', !waitingToday && item && homeNum(item.low) != null ? homeFmt(homeNum(item.low), 2) : '-', 'home-negative');
+      homeFill(card, 'data-home-day-field', 'previous', waitingToday ? homeFmt(price, 2) : price!=null&&change!=null ? homeFmt(price-change,2) : '미확인', 'home-neutral');
       homeFill(card, 'data-home-day-field', 'time',
-        (sourceStamp ? (item.source_status === 'CLOSE' ? '장 마감 시세 · 마지막 체결 ' : '시세 기준 ') + sourceStamp + ' (네이버 지연 시세)' + (stamp ? ' · 서버 저장 ' + stamp : '')
-          : (stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음')) + ' · 30분 간격 저장 · 위 고저가는 당일 전체', 'home-neutral');
+        (waitingToday ? '전일 종가 · 마지막 체결 ' + sourceStamp + ' · 오늘 첫 시세 대기(네이버 약 20분 지연, 개장 첫 값 09:05쯤)' + (stamp ? ' · 서버 확인 ' + stamp : '')
+          : sourceStamp ? (item.source_status === 'CLOSE' ? '장 마감 시세 · 마지막 체결 ' : '시세 기준 ') + sourceStamp + ' (네이버 지연 시세)' + (stamp ? ' · 서버 저장 ' + stamp : '')
+          : (stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음')) + (waitingToday ? '' : ' · 위 고저가는 당일 전체'), 'home-neutral');
       renderHomeSessionChart(card.querySelector('[data-home-day-chart]'), 'KOSPI200_DAY', price != null && change != null ? price - change : null);
       renderHomeFuturesHistory();
     }
