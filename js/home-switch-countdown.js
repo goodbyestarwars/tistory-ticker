@@ -54,6 +54,8 @@
           hh: String(k.getUTCHours()).padStart(2, '0'),
           mm: String(k.getUTCMinutes()).padStart(2, '0'),
           weekday: WEEKDAYS[k.getUTCDay()],
+          year: String(k.getUTCFullYear()),
+          monthDay: String(k.getUTCMonth() + 1).padStart(2, '0') + '.' + String(k.getUTCDate()).padStart(2, '0'),
           date: k.getUTCFullYear() + '.' + String(k.getUTCMonth() + 1).padStart(2, '0') + '.' + String(k.getUTCDate()).padStart(2, '0')
         };
       }
@@ -116,7 +118,8 @@
         if (text !== lastText) {
           timeEl.textContent = p.hh + ':' + p.mm;
           timeEl.setAttribute('datetime', p.date.replace(/\./g, '-') + 'T' + p.hh + ':' + p.mm + '+09:00');
-          dateEl.textContent = p.weekday + ' ' + p.date;
+          // 좁은 화면은 CSS가 연도(.hdc-year)를 숨긴다. 텍스트는 '요일 YYYY.MM.DD' 그대로.
+          dateEl.innerHTML = p.weekday + ' <span class="hdc-year">' + p.year + '.</span>' + p.monthDay;
           el.setAttribute('aria-label', '한국 시간 ' + p.date + ' ' + p.weekday + ' ' + p.hh + '시 ' + p.mm + '분');
           lastText = text;
         }
