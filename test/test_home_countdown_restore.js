@@ -1,5 +1,5 @@
 'use strict';
-// 2026-12-08: 홈 툴바 카운트다운을 원형 시계로 교체. KST 표시·날씨 렌더·결측 숨김·재조회 간격을 검증한다.
+// 2026-12-08: 홈 툴바 카운트다운 → 원형 뱃지 3개(시계·달력·날씨). KST 표시·날씨 렌더·결측 표시·재조회 간격을 검증한다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -9,7 +9,8 @@ function node() {
   return { textContent: '', innerHTML: '', hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
 }
 function boot(iso, reply) {
-  const parts = { '.hdc-time': node(), '.hdc-date': node(), '.hdc-weather': node(), '.hdc-icon': node(), '.hdc-temp': node() };
+  const parts = {};
+  for (const k of ['.hdc-time', '.hdc-month', '.hdc-day', '.hdc-weekday', '.hdc-weather', '.hdc-icon', '.hdc-temp', '.hdc-cond']) parts[k] = node();
   const clock = Object.assign(node(), { isConnected: true, classList: { add() {} }, querySelector: q => parts[q] });
   let now = Date.parse(iso);
   class FixedDate extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
@@ -30,11 +31,15 @@ const flush = () => new Promise(r => setImmediate(r));
   const ok = boot('2026-12-08T06:07:30Z', () => Promise.resolve({ current: { temperature_2m: 2.6, weather_code: 2, is_day: 1 } }));
   assert.equal(ok.clock.hidden, false);
   assert.equal(ok.parts['.hdc-time'].textContent, '15:07');
-  assert.equal(ok.parts['.hdc-date'].textContent, '12.08 화');
+  assert.match(ok.clock.innerHTML, /hdc-badge--clock[\s\S]*hdc-badge--cal[\s\S]*hdc-badge--weather/, 'clock, calendar, weather in order');
+  assert.equal(ok.parts['.hdc-month'].textContent, '12월');
+  assert.equal(ok.parts['.hdc-day'].textContent, '8');
+  assert.equal(ok.parts['.hdc-weekday'].textContent, '화요일');
   assert.match(ok.clock.attrs['aria-label'], /2026.12.08 화요일 15시 07분/);
   await flush(); await flush();
-  assert.equal(ok.parts['.hdc-weather'].hidden, false);
+  assert.equal(ok.parts['.hdc-weather'].attrs['data-state'], 'ok');
   assert.equal(ok.parts['.hdc-temp'].textContent, '3°');
+  assert.equal(ok.parts['.hdc-cond'].textContent, '구름 조금');
   assert.match(ok.parts['.hdc-icon'].innerHTML, /circle/);
   assert.match(ok.calls[0].url, /api\.open-meteo\.com/);
   assert.match(ok.calls[0].url, /timezone=Asia%2FSeoul/);
@@ -47,15 +52,21 @@ const flush = () => new Promise(r => setImmediate(r));
   // 자정 경계: UTC 15:00 = KST 다음날 00:00
   const mid = boot('2026-12-08T15:00:00Z', () => new Promise(() => {}));
   assert.equal(mid.parts['.hdc-time'].textContent, '00:00');
-  assert.equal(mid.parts['.hdc-date'].textContent, '12.09 수');
+  assert.equal(mid.parts['.hdc-day'].textContent, '9');
+  assert.equal(mid.parts['.hdc-weekday'].textContent, '수요일');
 
-  // 실패·결측은 0°나 맑음으로 바꾸지 않고 날씨 줄을 숨긴다.
+  // 실패·결측은 0°나 맑음으로 바꾸지 않고 '–'로 둔다.
   const fail = boot('2026-12-08T06:07:30Z', () => Promise.reject(new Error('net')));
   await flush(); await flush();
-  assert.equal(fail.parts['.hdc-weather'].hidden, true);
+  assert.notEqual(fail.parts['.hdc-weather'].attrs['data-state'], 'ok', 'failed fetch never renders a value');
+  assert.notEqual(fail.parts['.hdc-temp'].textContent, '0°');
   assert.equal(fail.clock.hidden, false, 'clock still shows without weather');
   const missing = boot('2026-12-08T06:07:30Z', () => Promise.resolve({ current: { weather_code: 3 } }));
   await flush(); await flush();
-  assert.equal(missing.parts['.hdc-weather'].hidden, true);
-  console.log('PASS: KST clock, weather render, TTL refetch, missing/failed weather hidden');
+  assert.equal(missing.parts['.hdc-weather'].attrs['data-state'], 'empty');
+  assert.equal(missing.parts['.hdc-temp'].textContent, '–');
+  const nullTemp = boot('2026-12-08T06:07:30Z', () => Promise.resolve({ current: { temperature_2m: null, weather_code: 0, is_day: 1 } }));
+  await flush(); await flush();
+  assert.equal(nullTemp.parts['.hdc-temp'].textContent, '–', 'null temperature is not 0°');
+  console.log('PASS: KST clock, weather render, TTL refetch, missing/failed weather as dash');
 })().catch(e => { console.error(e); process.exit(1); });

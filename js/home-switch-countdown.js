@@ -1,4 +1,5 @@
-    // ---- 홈 대시보드 소형 원형 시계(날씨·KST 시:분·날짜·요일) ----
+    // ---- 홈 대시보드 원형 뱃지 3개(시계·달력·날씨) ----
+    // 2026-12-08 사용자 지시: 원형 시계 하나를 시계·달력·날씨 세 뱃지로 나란히 늘린다.
     // 2026-12-08 사용자 지시: 툴바의 정규장 카운트다운을 빼고 미니멀한 원형 시계로 교체한다.
     // 운영 skin.html 고정본과 skin-main.js가 이 파일을 HomeSwitchCountdown 이름으로 로드하므로
     // 파일 경로·전역 이름·툴바 자리(.home-switch-countdown)는 유지한다.
@@ -15,7 +16,8 @@
         + '&current=temperature_2m,weather_code,is_day&timezone=Asia%2FSeoul';
       var WEATHER_TTL_MS = 30 * 60 * 1000;
       var WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
-      var el = null, timeEl = null, dateEl = null, iconEl = null, tempEl = null, weatherEl = null;
+      var el = null, timeEl = null, monthEl = null, dayEl = null, weekdayEl = null;
+      var iconEl = null, tempEl = null, weatherEl = null, condEl = null;
       var lastText = '', weather = null, weatherAt = 0, weatherLoading = false;
 
       // 라인 아이콘(stroke=currentColor). 그림 모양은 WMO 날씨 코드 묶음별로 고른다.
@@ -54,7 +56,8 @@
           hh: String(k.getUTCHours()).padStart(2, '0'),
           mm: String(k.getUTCMinutes()).padStart(2, '0'),
           weekday: WEEKDAYS[k.getUTCDay()],
-          monthDay: String(k.getUTCMonth() + 1).padStart(2, '0') + '.' + String(k.getUTCDate()).padStart(2, '0'),
+          month: k.getUTCMonth() + 1,
+          day: k.getUTCDate(),
           date: k.getUTCFullYear() + '.' + String(k.getUTCMonth() + 1).padStart(2, '0') + '.' + String(k.getUTCDate()).padStart(2, '0')
         };
       }
@@ -70,14 +73,19 @@
         el.classList.add('home-dash-clock');
         el.setAttribute('role', 'timer');
         el.setAttribute('aria-live', 'off');
-        el.innerHTML = '<div class="hdc-face">'
-          + '<span class="hdc-weather" hidden><svg class="hdc-icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="hdc-temp"></span></span>'
-          + '<time class="hdc-time"></time><span class="hdc-date"></span></div>';
+        el.innerHTML = '<div class="hdc-badge hdc-badge--clock"><time class="hdc-time"></time><span class="hdc-sub">KST</span></div>'
+          + '<div class="hdc-badge hdc-badge--cal"><span class="hdc-sub hdc-month"></span><strong class="hdc-day"></strong><span class="hdc-sub hdc-weekday"></span></div>'
+          + '<div class="hdc-badge hdc-badge--weather hdc-weather" data-state="empty">'
+          + '<svg class="hdc-icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>'
+          + '<span class="hdc-temp">–</span><span class="hdc-sub hdc-cond">날씨</span></div>';
         timeEl = el.querySelector('.hdc-time');
-        dateEl = el.querySelector('.hdc-date');
+        monthEl = el.querySelector('.hdc-month');
+        dayEl = el.querySelector('.hdc-day');
+        weekdayEl = el.querySelector('.hdc-weekday');
         weatherEl = el.querySelector('.hdc-weather');
         iconEl = el.querySelector('.hdc-icon');
         tempEl = el.querySelector('.hdc-temp');
+        condEl = el.querySelector('.hdc-cond');
         renderWeather();
         return true;
       }
@@ -85,12 +93,21 @@
       function renderWeather() {
         if (!weatherEl) return;
         var kind = weather && weatherKind(weather.weather_code);
-        var temp = weather && Number(weather.temperature_2m);
-        // 결측·실패는 0℃나 맑음으로 바꾸지 않고 날씨 줄을 숨긴다.
-        if (!kind || !isFinite(temp)) { weatherEl.hidden = true; return; }
+        var rawTemp = weather ? weather.temperature_2m : null;
+        var temp = rawTemp === null || rawTemp === undefined || rawTemp === '' ? null : Number(rawTemp);
+        // 결측·실패는 0℃나 맑음으로 바꾸지 않고 '–'(미수신)으로 둔다.
+        if (!kind || temp === null || !isFinite(temp)) {
+          weatherEl.setAttribute('data-state', 'empty');
+          iconEl.innerHTML = '';
+          tempEl.textContent = '–';
+          condEl.textContent = '날씨';
+          weatherEl.setAttribute('title', '날씨 정보를 받지 못했습니다');
+          return;
+        }
+        weatherEl.setAttribute('data-state', 'ok');
         iconEl.innerHTML = ICONS[kind](Number(weather.is_day) !== 0);
         tempEl.textContent = Math.round(temp) + '°';
-        weatherEl.hidden = false;
+        condEl.textContent = LABELS[kind];
         weatherEl.setAttribute('title', '서울 ' + LABELS[kind] + ' ' + Math.round(temp) + '°C');
       }
 
@@ -117,9 +134,9 @@
         if (text !== lastText) {
           timeEl.textContent = p.hh + ':' + p.mm;
           timeEl.setAttribute('datetime', p.date.replace(/\./g, '-') + 'T' + p.hh + ':' + p.mm + '+09:00');
-          // 소형 원형이라 'MM.DD 요일 한 글자'로 줄인다. 전체 날짜·요일은 aria-label/title에 둔다.
-          dateEl.textContent = p.monthDay + ' ' + p.weekday.charAt(0);
-          el.setAttribute('title', p.weekday + ' ' + p.date);
+          monthEl.textContent = p.month + '월';
+          dayEl.textContent = String(p.day);
+          weekdayEl.textContent = p.weekday;
           el.setAttribute('aria-label', '한국 시간 ' + p.date + ' ' + p.weekday + ' ' + p.hh + '시 ' + p.mm + '분');
           lastText = text;
         }

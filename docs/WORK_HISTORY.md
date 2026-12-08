@@ -16,6 +16,11 @@
 - 검증: `node test/test_order_book_one_line.js`(KRX 단독 판정 추가)·나머지 `test_order_book_*.js` 통과, pytest realtime_quotes·kiwoom/kis/toss ws hub 44 passed(toss 1건 실패는 수정 전 기준선 동일), UTF-8 가드 통과.
 - 함께 대조: 같은 미완료 목록의 증시온도 과거 날짜 실시간 영역(`historySections`)과 장전 공매도 점수 0점(#1479)은 master에 이미 구현돼 있음.
 - 배포: 초안 PR, 병합 시 Pages+VM. 미완료: 병합 후 _AL 거절 상황 운영 확인(평시에는 AL만 옴).
+## 2026-12-08 홈 원형 시계 → 원형 뱃지 3개(시계·달력·날씨)
+- 사용자 요청: 원형 뱃지를 시계·달력·날씨 3개로 늘려 나란히.
+- 변경: `js/home-switch-countdown.js` 같은 자리(`.home-switch-countdown`)에 뱃지 3개 렌더(시계 HH:MM·KST / 달력 N월·일·요일 / 날씨 아이콘·기온·상태). 날씨 실패·결측(기온 null 포함)은 0°·맑음 대신 '–'. `css/home-market-board.css` 흰 배경·회색 1px 원 62px×3(모바일 56px, 탭 아래 줄로 감쌈), 다크는 패널색. 에셋 `?v=20261208-clock-badges3`.
+- 검증: countdown 2종(뱃지 순서·달력·null 기온 추가)·home_market_contract(모바일 wrap)·toolbar_preservation·UTF8 통과, Chromium 로컬 렌더 PC/모바일·라이트/다크 확인. 운영 실측은 배포 후.
+- 배포: PR 생성, 병합은 사용자 승인 대기.
 
 ## 2026-12-08 상단 1차 메뉴 원형 아이콘 + 물결 효과
 - 사용자 요청: 상단 메뉴(홈·시장·종목·투자도구·캘린더·대화방·MY·관리자)를 툴바(알림·글쓰기·설정·로그아웃) 같은 원형 테두리 라인 아이콘으로, 선택하면 물결처럼 파동.
