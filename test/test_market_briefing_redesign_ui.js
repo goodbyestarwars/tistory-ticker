@@ -15,7 +15,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await page.addScriptTag({content:fs.readFileSync('js/market-temp.js','utf8').replace('global.MarketTemp = MarketTemp;','global.MarketTemp = MarketTemp; global.RedesignTest={renderDayFlow_,renderUsSectors_};')});
   await page.evaluate(()=>{
    const rows=[{time:'11:00',observedAt:'2026-12-07T11:02:00+09:00',breadth:{total:{up:55,down:45,total:100}},investors:{KOSPI:{foreign:250,institution:-100}}},
-    {time:'11:15',observedAt:'2026-12-07T11:16:00+09:00',breadth:{total:{up:35,down:65,total:100}},investors:{KOSPI:{foreign:-450,institution:-200}}}];
+    {time:'11:15',observedAt:'2026-12-07T11:16:00+09:00',breadth:{total:{up:35,down:65,total:100}},investors:{KOSPI:{foreign:-450,institution:-200,observedAt:'2026-12-07T11:16:30+09:00'}}}];
    const names=['기술','커뮤니케이션','임의소비재','금융','헬스케어','산업재','에너지','필수소비재','소재','유틸리티','부동산'];
    const us={available:true,date:'2026-12-04',final:true,leading:names.map((sector,i)=>({sector,ticker:'XL'+i,return1d:2-i*.4}))};
    const labels=['2차전지','원자력·발전설비','조선','방산'];
@@ -34,6 +34,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   // 2026-12-07: 로그 대신 처음→지금 요약 한 줄 + 접힌 숫자 표
   const flowText=await page.locator('.mt-df-visual').innerText();
   assert(flowText.includes('35%')&&flowText.includes('시작 55%')&&flowText.includes('-450억')&&flowText.includes('11:15 매도 전환'),flowText);
+  assert(flowText.includes('11:16 관측'),'현재 값의 원본 관측 시각 표시: '+flowText);
   assert.equal(await page.locator('.mt-day-flow tbody tr').count(),2);
   assert.equal(await page.locator('.mt-day-flow li').count(),0);
   assert(!(await page.locator('#market-temp').innerText()).includes('오늘 신규 진입'));
