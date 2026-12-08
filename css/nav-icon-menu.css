@@ -1,0 +1,210 @@
+/*
+ * 상단 1차 메뉴 원형 아이콘 + 물결 효과 (2026-12-08 사용자 요청).
+ * js/skin-menu.js가 #nav-menu-mount에 .nav-icon-menu를 붙이고 이 파일을 로드한다(skin.html 고정본 불변).
+ * 모양은 상단 툴바 원형 버튼(.nav-icon-btn, css/soft-ui.css)과 맞춘다: 흰 원 + 얇은 선 + 청록 라인 아이콘.
+ * style.css의 여러 겹(15번 PC 메뉴 블록, html:not(.font-gothic) 명조 블록)이 !important로 칸 모양을
+ * 정하므로 #nav-menu-mount(ID) 구체성으로 이 파일만 이긴다. 2차 메뉴·드롭다운 카드·주소·권한은 그대로.
+ * - PC: 아이콘만, 마우스/키보드 포커스 시 아래 말풍선으로 이름. 하위 메뉴 카드 맨 위에도 그룹 이름.
+ * - 모바일(720px 이하): 툴팁이 없으므로 현재(선택) 메뉴는 알약 모양으로 넓혀 이름을 같이 보인다.
+ * 주의: style.css의 메뉴 규칙은 @layer np 안의 !important라 레이어 밖 !important보다 강하다(레이어 역전).
+ * 그래서 이 파일도 같은 np 레이어에 두고(뒤에 로드·ID 구체성으로 이김) 다투는 속성은 !important로 쓴다.
+ * np.np.flat 레이어가 box-shadow를 전역으로 끄므로 그림자는 쓰지 않고 테두리로 원을 그린다.
+ */
+@layer np {
+  #nav-menu-mount.nav-icon-menu {
+    --nim-accent: var(--soft-accent, #075759);
+    --nim-line: var(--soft-line, #ECE8E1);
+    --nim-bg: var(--soft-card, #FFFFFF);
+    --nim-active-bg: #E6F0EC;
+    --nim-shadow: var(--soft-raised-sm, 0 1px 3px rgba(0, 0, 0, .08));
+    --nim-shadow-hover: var(--soft-hover, 0 3px 10px rgba(0, 0, 0, .12));
+    --nim-size: 38px;
+  }
+  html.dark #nav-menu-mount.nav-icon-menu {
+    --nim-accent: var(--dk-text, #F5F5F4);
+    --nim-line: var(--dk-line, #2A2C2E);
+    --nim-bg: var(--dk-card, #17181A);
+    --nim-active-bg: #F5F5F4;
+    --nim-shadow: none;
+    --nim-shadow-hover: 0 4px 12px rgba(0, 0, 0, .45);
+  }
+
+  html body #nav-menu-mount.nav-icon-menu .nav-primary-row {
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  html body #nav-menu-mount.nav-icon-menu .nav-end-group { gap: 10px; }
+
+  html body #nav-menu-mount.nav-icon-menu .nav-icon-item {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: var(--nim-size) !important;
+    min-width: var(--nim-size) !important;
+    height: var(--nim-size) !important;
+    padding: 0 !important;
+    border: 1px solid var(--nim-line) !important;
+    border-radius: 999px !important;
+    background: var(--nim-bg) !important;
+    color: var(--nim-accent) !important;
+    box-shadow: var(--nim-shadow) !important;
+    overflow: visible !important;
+    transition: box-shadow .18s ease, background-color .18s ease, border-color .18s ease, transform .12s ease !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+  html body #nav-menu-mount.nav-icon-menu .nav-icon-item .nav-primary-icon {
+    display: inline-flex !important;
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 auto !important;
+  }
+  html body #nav-menu-mount.nav-icon-menu .nav-icon-item .nav-primary-icon svg {
+    width: 100% !important;
+    height: 100% !important;
+    stroke: currentColor !important;
+  }
+  /* 이름은 DOM에 남기고(스크린리더·home-mobile-tabs.js) 원 안에서는 숨긴다. */
+  html body #nav-menu-mount.nav-icon-menu .nav-icon-item .nav-item-label {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  html body #nav-menu-mount.nav-icon-menu .nav-icon-item:hover,
+  html body #nav-menu-mount.nav-icon-menu .nav-group.is-open > .nav-icon-item {
+    background: var(--nim-bg) !important;
+    border-color: color-mix(in srgb, var(--nim-accent) 35%, var(--nim-line)) !important;
+    box-shadow: var(--nim-shadow-hover) !important;
+    color: var(--nim-accent) !important;
+  }
+  html body #nav-menu-mount.nav-icon-menu .nav-icon-item:active { transform: scale(.94) !important; }
+  html body #nav-menu-mount.nav-icon-menu .nav-icon-item:focus-visible {
+    outline: 2px solid var(--nim-accent) !important;
+    outline-offset: 2px !important;
+  }
+  /* 현재 페이지(또는 그 그룹): 옅은 청록 면 + 진한 테두리. 다크는 툴바처럼 흰 원에 검은 아이콘. */
+  html body #nav-menu-mount.nav-icon-menu .nav-icon-item.nav-item-active {
+    background: var(--nim-active-bg) !important;
+    border-color: var(--nim-accent) !important;
+    color: var(--nim-accent) !important;
+  }
+  html.dark body #nav-menu-mount.nav-icon-menu .nav-icon-item.nav-item-active {
+    color: #0F1011 !important;
+    border-color: #F5F5F4 !important;
+  }
+
+  /* PC 말풍선: 아이콘만으로 뜻이 모호하지 않게. 하위 메뉴 카드가 열리면 카드 제목이 대신한다. */
+  html body #nav-menu-mount.nav-icon-menu .nav-icon-item[data-nav-tip]::after {
+    content: attr(data-nav-tip) !important;
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    left: 50% !important;
+    transform: translate(-50%, -3px) !important;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    background: #1F2A29 !important;
+    color: #FFFFFF !important;
+    font: 500 12px/1.2 var(--font-ui, sans-serif) !important;
+    white-space: nowrap !important;
+    pointer-events: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s !important;
+    z-index: 320 !important;
+  }
+  html.dark body #nav-menu-mount.nav-icon-menu .nav-icon-item[data-nav-tip]::after { background: #F5F5F4; color: #0F1011; }
+  @media (hover: hover) and (min-width: 721px) {
+    html body #nav-menu-mount.nav-icon-menu .nav-icon-item[data-nav-tip]:hover::after,
+    html body #nav-menu-mount.nav-icon-menu .nav-icon-item[data-nav-tip]:focus-visible::after {
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: translate(-50%, 0) !important;
+      transition-delay: .12s, .12s, 0s !important;
+    }
+    html body #nav-menu-mount.nav-icon-menu .nav-group.is-open > .nav-icon-item[data-nav-tip]::after { opacity: 0 !important; visibility: hidden !important; }
+  }
+  html body #nav-menu-mount.nav-icon-menu .nav-dd-title {
+    padding: 4px 10px 8px !important;
+    color: rgba(var(--np-ink, 39, 51, 50), .55) !important;
+    font: 600 12px/1.2 var(--font-ui, sans-serif) !important;
+    letter-spacing: .02em !important;
+  }
+  html.dark body #nav-menu-mount.nav-icon-menu .nav-dd-title { color: var(--dk-mute, #9A9A98); }
+
+  /* 물결: 원 테두리에서 동심원 두 겹이 퍼지고, 안쪽은 잠깐 차올랐다 빠진다. */
+  html body #nav-menu-mount.nav-icon-menu .nav-wave {
+    position: absolute !important;
+    inset: -1px !important;
+    border-radius: inherit !important;
+    pointer-events: none !important;
+    color: var(--nim-accent) !important;
+    animation: nim-fill .6s ease-out forwards !important;
+  }
+  html.dark body #nav-menu-mount.nav-icon-menu .nav-wave { color: #F5F5F4; }
+  html body #nav-menu-mount.nav-icon-menu .nav-wave i {
+    position: absolute !important;
+    inset: 0 !important;
+    border: 1.5px solid currentColor !important;
+    border-radius: inherit !important;
+    opacity: 0; /* !important면 애니메이션 값을 이겨 링이 안 보인다 */
+    animation: nim-ring .9s cubic-bezier(.2, .6, .35, 1) forwards !important;
+  }
+  html body #nav-menu-mount.nav-icon-menu .nav-wave i + i { animation-delay: .18s !important; }
+  @keyframes nim-ring {
+    0% { transform: scale(1); opacity: .55; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+  @keyframes nim-fill {
+    0% { background: color-mix(in srgb, currentColor 22%, transparent); }
+    100% { background: transparent; }
+  }
+
+  /* 모바일: 40px 줄 안의 32px 원, 현재 메뉴는 알약으로 넓혀 이름을 보인다. */
+  @media (max-width: 720px) {
+    #nav-menu-mount.nav-icon-menu { --nim-size: 32px; }
+    html body #nav-menu-mount.nav-icon-menu .nav-primary-row {
+      gap: 6px !important;
+      padding: 0 10px !important;
+    }
+    html body #nav-menu-mount.nav-icon-menu .nav-end-group { gap: 6px; }
+    html body #nav-menu-mount.nav-icon-menu .nav-icon-item .nav-primary-icon { width: 17px; height: 17px; }
+    html body #nav-menu-mount.nav-icon-menu .nav-icon-item.nav-item-active {
+      width: auto !important;
+      padding: 0 12px 0 9px !important;
+    }
+    html body #nav-menu-mount.nav-icon-menu .nav-icon-item.nav-item-active .nav-item-label {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      overflow: visible !important;
+      clip: auto !important;
+      color: inherit !important;
+      font: 600 12px/1 var(--font-ui, sans-serif) !important;
+    }
+    html body #nav-menu-mount.nav-icon-menu .nav-icon-item[data-nav-tip]::after { display: none; }
+    /* 가로 스크롤 줄이 위아래를 자르므로 링 확산을 줄인다. */
+    @keyframes nim-ring {
+      0% { transform: scale(1); opacity: .55; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html body #nav-menu-mount.nav-icon-menu .nav-icon-item { transition: none !important; }
+    html body #nav-menu-mount.nav-icon-menu .nav-wave { display: none; }
+  }
+  @media (forced-colors: active) {
+    html body #nav-menu-mount.nav-icon-menu .nav-icon-item { border: 1px solid CanvasText !important; box-shadow: none !important; }
+  }
+}

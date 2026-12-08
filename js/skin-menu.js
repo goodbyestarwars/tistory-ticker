@@ -158,6 +158,51 @@
   };
 
 
+  // 2026-12-08 사용자 요청("이 메뉴들 아이콘으로 변경, 선택하면 물결 모양으로 파동"): 1차 메뉴를 상단 툴바
+  // (알림·글쓰기·설정·로그아웃)와 같은 원형 테두리 라인 아이콘으로 바꾼다. Lucide(ISC) 24x24 격자, 선만 쓴다.
+  // 글자(.nav-item-label)는 DOM에 그대로 둔다 - 스크린리더·툴팁·모바일 활성 라벨과 home-mobile-tabs.js가 읽는다.
+  var NAV_PRIMARY_ICONS = {
+    home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    market: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
+    stocks: '<path d="M9 5v4"/><rect width="4" height="6" x="7" y="9" rx="1"/><path d="M9 15v2"/><path d="M17 3v2"/><rect width="4" height="8" x="15" y="5" rx="1"/><path d="M17 13v3"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/>',
+    tools: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    my: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    admin: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'
+  };
+  // 1차 메뉴 이름 → 아이콘(NAV_ALL 항목 문구는 테스트·다른 화면이 그대로 찾으므로 손대지 않는다).
+  var NAV_PRIMARY_ICON_BY_LABEL = { '홈': 'home', '시장': 'market', '종목': 'stocks', '투자도구': 'tools', '캘린더': 'calendar', '대화방': 'chat', 'MY': 'my', '관리자': 'admin' };
+  function primaryIconHtml(item) {
+    var paths = NAV_PRIMARY_ICONS[NAV_PRIMARY_ICON_BY_LABEL[item.label]];
+    if (!paths) return '';
+    return '<span class="nav-primary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+      + ' stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg></span>';
+  }
+  // 원형 아이콘 메뉴 전용 스타일(PC·모바일·다크). skin.html 고정본을 건드리지 않고 여기서 한 번만 붙인다.
+  (function loadNavIconCss() {
+    if (document.getElementById('nine-nav-icon-css')) return;
+    var link = document.createElement('link');
+    link.id = 'nine-nav-icon-css';
+    link.rel = 'stylesheet';
+    link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/nav-icon-menu.css?v=20261208-nav-icons1';
+    document.head.appendChild(link);
+  })();
+
+  // 물결: 누른 메뉴의 원에서 동심원 두 겹이 퍼져 나간다. 줄어든 모션 설정이면 그리지 않는다.
+  function navWave(el) {
+    if (!el || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var old = el.querySelector('.nav-wave');
+    if (old) old.remove();
+    var wave = document.createElement('span');
+    wave.className = 'nav-wave';
+    wave.setAttribute('aria-hidden', 'true');
+    wave.innerHTML = '<i></i><i></i>';
+    el.appendChild(wave);
+    setTimeout(function () { if (wave.parentNode) wave.remove(); }, 1100);
+  }
+
+
   function navIconKey(item) {
     var href = String(item.href || '');
     if (href.indexOf('view=system-health') !== -1) return 'health';
@@ -190,7 +235,8 @@
         + '<span class="nav-dd-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
         + NAV_ICON_PATHS[navIconKey(child)] + '</svg></span><span class="nav-dd-label">' + child.label + '</span></a>';
     }).join('');
-    return '<div class="nav-dropdown"><div class="nav-dd-card" role="menu" aria-label="' + item.label + ' 하위 메뉴">' + links + '</div></div>';
+    return '<div class="nav-dropdown"><div class="nav-dd-card" role="menu" aria-label="' + item.label + ' 하위 메뉴">'
+      + (NAV_PRIMARY_ICON_BY_LABEL[item.label] ? '<div class="nav-dd-title" aria-hidden="true">' + item.label + '</div>' : '') + links + '</div></div>';
   }
 
   var SEARCH_HTML = ''
@@ -288,14 +334,17 @@
     var selected = item.children && index === selectedGroupIndex;
     var expanded = selected && !(window.matchMedia && window.matchMedia('(min-width: 721px)').matches);
     var cls = 'nav-item nav-primary-item' + (current || selected ? ' nav-item-active' : '') + (item.end ? ' nav-item-end' : '');
+    var icon = primaryIconHtml(item);
+    if (icon) cls += ' nav-icon-item';
+    var tip = icon ? ' aria-label="' + item.label + '" data-nav-tip="' + item.label + '"' : '';
     if (!item.children) {
-      return '<a class="' + cls + '" href="' + item.href + '"'
+      return '<a class="' + cls + '" href="' + item.href + '"' + tip
         + (current ? ' aria-current="page"' : '') + '>'
-        + '<span class="nav-item-label">' + item.label + '</span></a>';
+        + icon + '<span class="nav-item-label">' + item.label + '</span></a>';
     }
-    return '<div class="nav-group"><button type="button" class="' + cls + ' nav-group-trigger" data-group-index="' + index + '"'
+    return '<div class="nav-group"><button type="button" class="' + cls + ' nav-group-trigger" data-group-index="' + index + '"' + tip
       + ' aria-expanded="' + String(expanded) + '" aria-controls="nav-secondary-row" aria-haspopup="true">'
-      + '<span class="nav-item-label">' + item.label + '</span></button>' + dropdownHtml(item) + '</div>';
+      + icon + '<span class="nav-item-label">' + item.label + '</span></button>' + dropdownHtml(item) + '</div>';
   }
 
   function secondaryHtml() {
@@ -324,6 +373,7 @@
     });
     if (end) primary += '<div class="nav-end-group">' + end + '</div>';
     var secondary = secondaryHtml();
+    mount.classList.add('nav-icon-menu');
     mount.innerHTML = '<div class="nav-primary-row">' + primary + '</div>' + secondary;
     syncSecondaryHeight(Boolean(secondary));
   }
@@ -353,6 +403,14 @@
   }
 
   function wireNavigation(mount) {
+    // 누르는 순간 물결을 시작한다(링크 이동 전에 보이도록 click이 아니라 pointerdown). 키보드는 click(detail 0)에서.
+    mount.addEventListener('pointerdown', function (event) {
+      if (event.button) return;
+      navWave(event.target.closest ? event.target.closest('.nav-icon-item') : null);
+    });
+    mount.addEventListener('click', function (event) {
+      if (event.detail === 0) navWave(event.target.closest ? event.target.closest('.nav-icon-item') : null);
+    });
     document.addEventListener('click', function (event) {
       if (!event.target.closest || !event.target.closest('.nav-group')) closeDropdowns(mount);
     });
@@ -409,7 +467,7 @@
         : nextIndex;
       renderMenu(mount);
       var currentTrigger = mount.querySelector('.nav-group-trigger[data-group-index="' + nextIndex + '"]');
-      if (currentTrigger) currentTrigger.focus();
+      if (currentTrigger) { currentTrigger.focus(); navWave(currentTrigger); }
     });
   }
 
@@ -471,6 +529,11 @@
       selectedGroupIndex = activeGroupIndex();
       renderMenu(mount);
       if (!navNavigationWired) { navNavigationWired = true; wireNavigation(mount); }
+      // 페이지에 들어오면 현재 메뉴가 한 번 물결친다(선택됨을 알림). 정책 응답으로 다시 그려도 반복하지 않는다.
+      if (!navArrivalWaved) {
+        var activeIcon = mount.querySelector('.nav-icon-item.nav-item-active');
+        if (activeIcon) { navArrivalWaved = true; setTimeout(function () { navWave(mount.querySelector('.nav-icon-item.nav-item-active')); }, 250); }
+      }
     }
     if (adminSearch && window.StockSearchPanel) window.StockSearchPanel.wireSidebarSearch();
     if (adminSearch) wireBigSearch();
@@ -478,6 +541,7 @@
 
   // 정책 판정이 끝나면 메뉴를 다시 그린다(로그인·로그아웃·ON/OFF 변경 반영).
   var navNavigationWired = false;
+  var navArrivalWaved = false;
   function onAccessReady() { refreshNav(); render(); }
   render(); // 정책 응답을 기다리지 않고 즉시 그린다(직전 확인값 또는 공개 메뉴) - 응답이 오면 확정값으로 다시 그린다.
   if (window.NineAccess) window.NineAccess.ready.then(onAccessReady);

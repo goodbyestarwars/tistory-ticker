@@ -1,3 +1,8 @@
+## 2026-12-08 상단 1차 메뉴 원형 아이콘 + 물결 효과
+- 사용자 요청: 상단 메뉴(홈·시장·종목·투자도구·캘린더·대화방·MY·관리자)를 툴바(알림·글쓰기·설정·로그아웃) 같은 원형 테두리 라인 아이콘으로, 선택하면 물결처럼 파동.
+- 변경: `js/skin-menu.js` 1차 메뉴에 Lucide 라인 아이콘·`aria-label`·`data-nav-tip`(이름 말풍선) 추가, 누를 때(pointerdown/키보드 click) 동심원 두 겹 물결, 페이지 진입 시 현재 메뉴 한 번 물결, PC 하위 메뉴 카드 맨 위에 그룹 이름. 새 `css/nav-icon-menu.css`(skin-menu.js가 로드)는 style.css 메뉴 규칙이 `@layer np` 안 `!important`라 같은 레이어에 ID 구체성으로 둠. 모바일(≤720px)은 툴팁이 없어 현재 메뉴만 알약 모양으로 이름 표시. 다크는 툴바처럼 활성 흰 원. `.nav-item-label`·주소·권한·2차 메뉴·메뉴 높이(48/40px) 불변, `skin.html` 불변. 줄어든 모션 설정이면 물결 없음.
+- 검증: Playwright 합성 화면(PC 1400·모바일 390, 라이트/다크, 말풍선·하위 카드·물결 프레임). `test_ui_ia`·`test_autotrader_menu_end` 실패 목록이 수정 전 기준선과 동일, `test_menu_pattern_hotfix`·`test_scanner_terminal`·`test_utf8_asset_guard` 통과(`test_access_menu` 등 5개 JS 시험은 수정 전부터 실패).
+- 배포: 초안 PR, 병합은 사용자 승인 대기. 미완료: 병합 후 운영 실측.
 ## 2026-12-08 홈 대시보드 블록 제목·여백 통일
 - 사용자 지적: 대시보드 블록 제목과 여백이 제각각(투자자 동향·KOSPI200 주간선물·시간별 매매 등). 카드 선택으로 '명조 17px 제목으로 통일' 확정.
 - 실측(운영 PC 1600): 블록 7개는 명조 17px·안쪽 28/32px인데 KOSPI/KOSDAQ 카드만 고딕 13px 회색·안쪽 18px. 제목 아래 간격이 0/4/5/10/14/18/26px로 블록마다 다름(옛 margin·min-height·grid gap·다음 요소 margin-top 누적).
