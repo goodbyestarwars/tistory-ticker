@@ -42,6 +42,7 @@
   // "매도벽 하나를 완전히 소진해야 돌파"(2026-07-27 사용자 확인) 판정 기준 - 다른 9개
   // 매도호가 평균보다 이 배수 이상 많이 쌓인 호가만 "벽"으로 인정(사소한 잔량 튐 배제).
   var WALL_RATIO = 1.8;
+  var TREND_WINDOW_MS = 300000, TREND_KEEP_MS = 1200000, TREND_HOLD_MS = 20000; // 정규장 최근 흐름 5분, 기록 20분, 방향 전환 유지 20초
   var WALL_BREAK_RATIO = 0.15; // 최초로 확인한 벽 잔량의 이 비율 이하로 줄면 "소진"으로 판정
   // 2026-09-21 사용자 요청: "급등 종목은 호가창이 비정상적이지? 비정상적인 매물대 표시해줘".
   // 기존 trackedWall(매도벽 하나만 추적하는 돌파 판정 상태머신)과는 별개로, 매 틱마다
@@ -1080,11 +1081,96 @@
     var current=hours.krCash(new Date(now)), actual=hours.krCash(new Date(at));
     if ((current.phase==='closed' && !current.nxtOpen) || current.phase!==actual.phase) return;
     var prices=state.sessionPrices;
-    if (!prices || prices.key!==key) prices=state.sessionPrices={key:key,first:null,last:null,count:0};
+    if (!prices || prices.key!==key) prices=state.sessionPrices={key:key,first:null,last:null,count:0,points:[]};
     if (prices.last && (at<prices.last.at || (at===prices.last.at && price===prices.last.price))) return;
     var point={at:at,price:price,source:source};
     if (!prices.first) prices.first=point;
     prices.last=point; prices.count++;
+    // 최근 흐름용 초 단위 가격 기록(같은 초는 마지막 값으로 덮어씀, 20분 보관).
+    var points=prices.points, tail=points[points.length-1];
+    if (tail && Math.floor(tail.at/1000)===Math.floor(at/1000)) points[points.length-1]=point;
+    else points.push(point);
+    while (points.length && at-points[0].at>TREND_KEEP_MS) points.shift();
+  }
+
+  // ---- 정규장 전체 흐름(2026-12-08 사용자 요청: 1초마다 보합/하락이 바뀌지 않게) ----
+  // 화면을 연 뒤 첫 가격 대비 등락은 한두 호가 움직임에도 부호가 바뀐다. 대신
+  // (1) 당일 시가 대비·당일 고저 범위 안의 위치, (2) 최근 5분의 방향과 고점·저점 구조를 보여 준다.
+  // 보합 범위는 고정 %가 아니라 그 종목의 호가 단위와 최근 1분 등락폭으로 정하고,
+  // 바뀐 방향은 일정 시간 유지돼야 표시를 바꾼다.
+  function bookTickSize(book) {
+    var tick=Infinity;
+    [observed(book && book.asks,true), observed(book && book.bids,false)].forEach(function (rows) {
+      for (var i=1;i<rows.length;i++) {
+        var gap=Math.abs(rows[i].price-rows[i-1].price);
+        if (gap>0 && gap<tick) tick=gap;
+      }
+    });
+    return Number.isFinite(tick) ? tick : null;
+  }
+  function recentTrend(prices, now, tick) {
+    var pts=(prices.points || []).filter(function (p) {return p.at<=now && now-p.at<=TREND_WINDOW_MS;});
+    if (pts.length<2 || pts[pts.length-1].at-pts[0].at<60000) return {pending:true};
+    var start=pts[0].at, bars=[];
+    pts.forEach(function (p) {
+      var i=Math.floor((p.at-start)/60000), bar=bars[i];
+      if (!bar) bars[i]={high:p.price,low:p.price};
+      else {bar.high=Math.max(bar.high,p.price);bar.low=Math.min(bar.low,p.price);}
+    });
+    bars=bars.filter(Boolean);
+    var ranges=bars.map(function (b) {return b.high-b.low;}).sort(function (a,b) {return a-b;});
+    var typical=ranges[Math.floor(ranges.length/2)];
+    var first=pts[0].price, last=pts[pts.length-1].price, diff=last-first;
+    var band=Math.max((tick || 0)*2, typical/2);
+    var dir=diff>band ? 'up' : diff<-band ? 'down' : 'flat';
+    var structure='';
+    if (bars.length>=3) {
+      var part=Math.max(1,Math.floor(bars.length/3)), early=bars.slice(0,part), late=bars.slice(-part);
+      var hi=function (rows) {return Math.max.apply(null,rows.map(function (b) {return b.high;}));};
+      var lo=function (rows) {return Math.min.apply(null,rows.map(function (b) {return b.low;}));};
+      if (hi(late)>hi(early) && lo(late)>lo(early)) structure='고점·저점 높임';
+      else if (hi(late)<hi(early) && lo(late)<lo(early)) structure='고점·저점 낮춤';
+      else structure='같은 범위 등락';
+    }
+    return {dir:dir, rate:(last/first-1)*100, minutes:Math.max(1,Math.round((pts[pts.length-1].at-start)/60000)), structure:structure};
+  }
+  // 새 방향이 TREND_HOLD_MS 동안 이어져야 표시를 바꾼다(한두 호가 흔들림에 깜빡이지 않게).
+  function stableTrendDir(prices, dir, now) {
+    if (!prices.shownDir) {prices.shownDir=dir;prices.pendingDir=null;return dir;}
+    if (dir===prices.shownDir) {prices.pendingDir=null;return dir;}
+    if (prices.pendingDir!==dir) {prices.pendingDir=dir;prices.pendingSince=now;}
+    else if (now-prices.pendingSince>=TREND_HOLD_MS) {prices.shownDir=dir;prices.pendingDir=null;}
+    return prices.shownDir;
+  }
+  function todayContext(now, price) {
+    var sm=state.summary, today=kstDay(now);
+    if (!sm || String(sm.date || '').replace(/-/g,'')!==today) return '';
+    var parts=[], open=Number(sm.open), high=Number(sm.high), low=Number(sm.low);
+    if (open>0) {
+      var rate=(price/open-1)*100;
+      parts.push('시가 대비 '+(rate>0?'+':'')+rate.toFixed(2)+'%');
+    }
+    if (high>low && price>=low && price<=high) {
+      var pos=(price-low)/(high-low);
+      parts.push('당일 범위 '+(pos>=2/3?'상단':pos<=1/3?'하단':'중간')+'('+Math.round(pos*100)+'%)');
+    }
+    return parts.join(' · ');
+  }
+  function regularOverallFlow(prices, now, book) {
+    var point=prices.last, trend=recentTrend(prices, now, bookTickSize(book));
+    var parts=['오늘 흐름'], day=todayContext(now, point.price);
+    if (day) parts.push(day);
+    if (trend.pending) parts.push('최근 흐름 관측 중(1분 미만)');
+    else {
+      var dir=stableTrendDir(prices, trend.dir, now);
+      var word=dir==='up' ? '상승 흐름' : dir==='down' ? '하락 흐름' : '횡보';
+      parts.push('최근 '+trend.minutes+'분 '+word+' '+(trend.rate>0?'+':'')+trend.rate.toFixed(2)+'%'
+        +(trend.structure ? '('+trend.structure+')' : '')
+        +(prices.pendingDir ? ' · '+(prices.pendingDir==='up'?'상승':prices.pendingDir==='down'?'하락':'횡보')+' 전환 확인 중' : ''));
+    }
+    parts.push(fmtPrice(point.price));
+    if (now-point.at>=60000) parts.push('마지막 관측값');
+    return parts.join(' · ');
   }
   function observeQuotePrice(quote) {
     if (!quote || !quote.quote_time) return;
@@ -1117,9 +1203,10 @@
       });
     regularReferenceJobs.set(key,job);
   }
-  function sessionPriceFlow(now) {
+  function sessionPriceFlow(now, book) {
     var prices=state.sessionPrices, context=tradeSessionState(now);
     if (!prices || !context || prices.key!==priceSessionKey(now)) return '';
+    if (context.session.phase==='regular' && !context.closed) return regularOverallFlow(prices, now, book);
     var point=prices.last, change=(point.price/prices.first.price-1)*100;
     var label=context.session.phase==='regular' ? '정규장' : context.afterRegular ? '시간외' : '장전';
     var trend=prices.count<2 ? '첫 가격 관측' : change>0 ? '수신 구간 상승' : change<0 ? '수신 구간 하락' : '수신 구간 보합';
@@ -1227,7 +1314,7 @@
   }
 
   function bookOneLine(book,quote) {
-    var now=Date.now(), prices=sessionPriceFlow(now);
+    var now=Date.now(), prices=sessionPriceFlow(now, book);
     var result=combinedFlow(now);
     if (prices) return prices + (result.recent ? ' · '+result.text : '');
     var asks=observed(book && book.asks,true), bids=observed(book && book.bids,false);
