@@ -1,3 +1,9 @@
+## 2026-12-08 홈 미국 모드 '글로벌 지수'를 왼쪽 시장 칸(주요 ETF 수익률 아래)으로 이동
+- 사용자 지시("글로벌 지수 왼쪽으로 배치, 주요 ETF 수익률 밑 공간이 너무 빈다").
+- 변경(`js/skin-main.js` `placeHomeMarketCards`): 미국 모드에서 글로벌 지수 패널을 `#homeMarketBoard`의 `[data-home-us-etfs]` 바로 뒤로 옮김(ETF 칸이 없으면 기존 위치). KOSPI200 야간선물은 PC 오른쪽(뉴스 아래)·모바일 시장 칸 그대로. 국내 모드 복귀 슬롯·CSS(`[data-home-global-panel]`) 변경 없음. `skin.html` 미수정.
+- 검증: `node --check`, `test_home_market_contract`·`test_home_first_paint`·`test_utf8_asset_guard` 통과, `test_home_us_third_index`·`test_home_us_session_single_status`는 수정 전후 동일 기준선 실패. 운영 화면에 같은 DOM 이동을 적용해 PC 1440px(좌 1296px/우 1274px로 높이 균형)·모바일 375px(순서 ETF→글로벌 지수→야간선물, 기존과 동일) 확인.
+- 배포: master 병합 시 Pages. 미완료: 병합 후 운영 실측.
+
 ## 2026-12-08 홈 '미국 야간 현물 · 한국장 비교' 카드 제거
 - 사용자 지시("빼줘"): 홈 미국 모드의 QQQ·SPY·SOXX 야간 현물 가격·정규장 종가 대비·마지막 체결·관측 분 카드를 화면에서 제거.
 - 변경(`js/skin-main.js`): 카드 마크업(`data-home-equity-monitor`)과 `renderHomeEquityMonitor` 삭제. `homeEquityStatus`는 지수 카드 상태 문구가 계속 쓰므로 유지.
