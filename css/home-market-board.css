@@ -812,3 +812,40 @@ body#tt-body-index .home-editorial-page .home-widget-grid > .home-futures-pair {
 .home-us-seg:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
 html.dark .home-us-source { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
 html.dark .home-us-seg[aria-pressed="true"] { background: rgba(255,255,255,.16); color: #f1f5f9; }
+
+/* 2026-12-08 모바일 MTS화(사용자 지시): 시장 탭은 아이콘만, 탭+시계·달력·날씨를 한 줄에.
+ * 콘텐츠(값·차트·뉴스·글)는 그대로 두고 그 콘텐츠를 설명하는 부제·출처·관측 문구만 숨긴다.
+ * PC(768px~)에는 닿지 않는다. 버튼 이름은 aria-label로 남긴다. */
+@media (max-width: 767px) {
+  body#tt-body-index .home-editorial-page .home-market-toolbar { flex-wrap: nowrap; gap: 6px; align-items: center; }
+  body#tt-body-index .home-editorial-page .home-market-switch button > span:not(.home-market-switch-icon) { display: none; }
+  body#tt-body-index .home-editorial-page .home-market-switch button { padding: 0 9px; min-width: 38px; justify-content: center; }
+  body#tt-body-index .home-editorial-page .home-market-switch-icon { font-size: 16px; }
+  body#tt-body-index .home-editorial-page .home-switch-countdown { --hdc-size: 44px; gap: 4px; }
+  body#tt-body-index .home-editorial-page .hdc-time { font-size: 12px; font-weight: 500; }
+  body#tt-body-index .home-editorial-page .hdc-day { font-size: 15px; font-weight: 500; }
+  body#tt-body-index .home-editorial-page .hdc-sub { font-size: 7px; }
+  body#tt-body-index .home-editorial-page .hdc-icon { width: 14px; height: 14px; }
+  body#tt-body-index .home-editorial-page .hdc-temp { font-size: 11px; }
+  body#tt-body-index .home-editorial-page .hdc-month { display: none; }
+
+  /* 설명 문구 숨김 */
+  body#tt-body-index .home-card-heading > div:not(.home-cb-wrap) > span,
+  body#tt-body-index .home-market-live,
+  body#tt-body-index .hus-rot-col strong > small,
+  body#tt-body-index .ui-kpi-source,
+  body#tt-body-index .hmb-investor-asof,
+  body#tt-body-index .hmb-summary-head > span,
+  body#tt-body-index .hen-head > div > span,
+  body#tt-body-index .hrt-head > div > span,
+  body#tt-body-index .briefing-intro p,
+  body#tt-body-index .home-dashboard .wd-note,
+  body#tt-body-index .learn-intro > :not(h1):not(h2):not(h3),
+  body#tt-body-index .learn-card .learn-description { display: none !important; }
+
+  /* 오밀조밀: 카드 여백·간격 축소 */
+  body#tt-body-index .home-dashboard .ui-content-block { padding: 12px; }
+  body#tt-body-index .home-dashboard .home-block-head,
+  body#tt-body-index .home-dashboard .home-card-heading { margin-bottom: 6px; gap: 6px; }
+  body#tt-body-index .home-widget-grid { gap: 10px; }
+}
