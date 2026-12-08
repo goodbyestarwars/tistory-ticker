@@ -109,3 +109,29 @@ class ChartHistoryTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_stale_chart_history_filled_from_batch_daily_prices(tmp_path, monkeypatch):
+    """2026-12-08 POSCO DX: refresh slot busy -> chart stuck at old date. Batch daily_prices fills the tail."""
+    import sqlite3
+    import chart_history
+    import db_schema
+    db = tmp_path / 'x.db'
+    monkeypatch.setattr(db_schema, 'DB_FILE', str(db))
+    conn = db_schema.get_conn()
+    db_schema.create_schema(conn)
+    old = [{'date': '2026-10-%02d' % d, 'open': 100, 'high': 110, 'low': 90, 'close': 100, 'volume': 1} for d in range(20, 30)]
+    chart_history._save(conn, '022100', old)
+    conn.executemany('INSERT INTO daily_prices(code,date,open,high,low,close,volume) VALUES (?,?,?,?,?,?,?)',
+                     [('022100', r['date'], 100, 110, 90, 100, 1) for r in old] +
+                     [('022100', '2026-12-08', 240, 260, 240, 258, 5)])
+    conn.commit()
+    rows = chart_history._fill_from_batch(conn, '022100', chart_history._load(conn, '022100'))
+    assert rows[-1]['date'] == '2026-12-08' and rows[-1]['close'] == 258
+    # mismatched adjusted prices must not be mixed
+    conn.execute("UPDATE daily_prices SET close=50 WHERE code='022100' AND date<'2026-11-01'")
+    conn.execute("INSERT INTO daily_prices(code,date,open,high,low,close,volume) VALUES ('022100','2026-12-09',1,1,1,1,1)")
+    conn.commit()
+    rows = chart_history._fill_from_batch(conn, '022100', chart_history._load(conn, '022100'))
+    assert rows[-1]['date'] == '2026-12-08'
+    conn.close()

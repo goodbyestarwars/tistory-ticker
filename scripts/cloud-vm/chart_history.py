@@ -88,6 +88,26 @@ def _save(conn, code, rows):
         conn.commit()
 
 
+def _fill_from_batch(conn, code, rows):
+    """2026-12-08: 갱신 슬롯을 못 얻으면 오래된 저장본이 그대로 나가 차트가 10/29에 멈췄다
+    (포스코DX). daily_scan이 이미 적재한 같은 키움 수정주가 일봉으로 뒤쪽 빈 날짜만 채운다.
+    겹치는 날 종가가 1% 넘게 다르면(분할 등 수정주가 재계산) 섞지 않고 키움 재조회에 맡긴다."""
+    try:
+        batch = db_schema.load_daily_prices(conn, code)
+    except Exception:
+        return rows
+    last = rows[-1]['date']
+    newer = [r for r in batch if r['date'] > last]
+    if not newer:
+        return rows
+    stored = {r['date']: r['close'] for r in rows}
+    overlap = [r for r in batch if r['date'] in stored and stored[r['date']]]
+    if not overlap or any(abs(float(r['close']) / float(stored[r['date']]) - 1) > 0.01 for r in overlap[-5:]):
+        return rows
+    _save(conn, code, newer)
+    return _load(conn, code)
+
+
 def get_daily(code, extended=False, token_getter=None, *, market='KRX'):
     """Read SQLite first; one stock at a time may request missing Kiwoom pages."""
     with _lock((market, code)):
@@ -100,6 +120,8 @@ def get_daily(code, extended=False, token_getter=None, *, market='KRX'):
                 rows = db_schema.load_daily_prices(conn, code)
                 _save(conn, code, rows)
                 rows = _load(conn, code)
+            elif rows and market == 'KRX':
+                rows = _fill_from_batch(conn, code, rows)
             now = datetime.now(KST)
             state = conn.execute('SELECT extended,checked_at FROM chart_history_state WHERE code=?',
                                  (code,)).fetchone()
@@ -127,6 +149,8 @@ def get_daily(code, extended=False, token_getter=None, *, market='KRX'):
             acquired = needs_fetch and (_gate.acquire(timeout=3) if cold_integrated else _gate.acquire(blocking=False))
             if needs_fetch and cold_integrated and not acquired:
                 raise ChartHistoryBusy()
+            if needs_fetch and not acquired:
+                logging.getLogger('chart_history').info('history %s: refresh skipped (busy), last=%s', code, last_date)
             if acquired:
                 try:
                     fetched = _fetch(token_getter, code, 3 if needs_history else 1, market)
