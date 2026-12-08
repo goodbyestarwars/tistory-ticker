@@ -1142,19 +1142,30 @@
     else if (now-prices.pendingSince>=TREND_HOLD_MS) {prices.shownDir=dir;prices.pendingDir=null;}
     return prices.shownDir;
   }
-  function todayContext(now, price) {
+  function todayStats(now, price) {
     var sm=state.summary, today=kstDay(now);
-    if (!sm || String(sm.date || '').replace(/-/g,'')!==today) return '';
-    var parts=[], open=Number(sm.open), high=Number(sm.high), low=Number(sm.low);
-    if (open>0) {
-      var rate=(price/open-1)*100;
-      parts.push('시가 대비 '+(rate>0?'+':'')+rate.toFixed(2)+'%');
-    }
-    if (high>low && price>=low && price<=high) {
-      var pos=(price-low)/(high-low);
-      parts.push('당일 범위 '+(pos>=2/3?'상단':pos<=1/3?'하단':'중간')+'('+Math.round(pos*100)+'%)');
-    }
+    if (!sm || String(sm.date || '').replace(/-/g,'')!==today) return null;
+    var open=Number(sm.open), high=Number(sm.high), low=Number(sm.low);
+    return {rate:open>0 ? (price/open-1)*100 : null,
+      pos:high>low && price>=low && price<=high ? (price-low)/(high-low) : null};
+  }
+  function todayContext(now, price) {
+    var stats=todayStats(now, price), parts=[];
+    if (!stats) return '';
+    if (stats.rate!=null) parts.push('시가 대비 '+(stats.rate>0?'+':'')+stats.rate.toFixed(2)+'%');
+    if (stats.pos!=null)
+      parts.push('당일 범위 '+(stats.pos>=2/3?'상단':stats.pos<=1/3?'하단':'중간')+'('+Math.round(stats.pos*100)+'%)');
     return parts.join(' · ');
+  }
+  // 강한 흐름(2026-12-08 사용자 요청: 배경 번개 화살표). 최근 흐름 방향이 확정(전환 확인 중 아님)되고
+  // 고점·저점이 같은 방향으로 이동했거나, 시가 대비 같은 방향이면서 당일 범위 끝 1/3에 있을 때만 표시한다.
+  function strongFlow(prices, dir, trend, stats) {
+    if (prices.pendingDir || (dir!=='up' && dir!=='down')) return '';
+    var up=dir==='up';
+    if (trend.structure===(up ? '고점·저점 높임' : '고점·저점 낮춤')) return dir;
+    if (stats && stats.rate!=null && stats.pos!=null
+        && (up ? stats.rate>0 && stats.pos>=2/3 : stats.rate<0 && stats.pos<=1/3)) return dir;
+    return '';
   }
   function regularOverallFlow(prices, now, book) {
     var point=prices.last, trend=recentTrend(prices, now, bookTickSize(book));
@@ -1163,13 +1174,14 @@
     if (trend.pending) parts.push('최근 흐름 관측 중(1분 미만)');
     else {
       var dir=stableTrendDir(prices, trend.dir, now);
+      state.oneLineStrength=strongFlow(prices, dir, trend, todayStats(now, point.price));
       var word=dir==='up' ? '상승 흐름' : dir==='down' ? '하락 흐름' : '횡보';
       parts.push('최근 '+trend.minutes+'분 '+word+' '+(trend.rate>0?'+':'')+trend.rate.toFixed(2)+'%'
         +(trend.structure ? '('+trend.structure+')' : '')
         +(prices.pendingDir ? ' · '+(prices.pendingDir==='up'?'상승':prices.pendingDir==='down'?'하락':'횡보')+' 전환 확인 중' : ''));
     }
     parts.push(fmtPrice(point.price));
-    if (now-point.at>=60000) parts.push('마지막 관측값');
+    if (now-point.at>=60000) {parts.push('마지막 관측값');state.oneLineStrength='';}
     return parts.join(' · ');
   }
   function observeQuotePrice(quote) {
@@ -1314,6 +1326,7 @@
   }
 
   function bookOneLine(book,quote) {
+    state.oneLineStrength='';
     var now=Date.now(), prices=sessionPriceFlow(now, book);
     var result=combinedFlow(now);
     if (prices) return prices + (result.recent ? ' · '+result.text : '');
@@ -1460,6 +1473,9 @@
     var el = container.querySelector('#obOneLine');
     if (!el) return;
     el.textContent = container.id === 'usStocksOrderbook' ? '' : bookOneLine(book, quote);
+    // 강한 상승/하락이면 배경 번개 화살표(css/order-book.css .ob-one-line[data-strength]).
+    var strength = container.id === 'usStocksOrderbook' ? '' : state.oneLineStrength;
+    if (strength) el.setAttribute('data-strength', strength); else el.removeAttribute('data-strength');
   }
 
   function renderAbnormalBadges(container, book, quote) {
