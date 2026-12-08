@@ -1,52 +1,60 @@
+'use strict';
+// 2026-12-08: 홈 툴바 카운트다운을 원형 시계로 교체. KST 표시·날씨 렌더·결측 숨김·재조회 간격을 검증한다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const shell = fs.readFileSync('js/skin-shell.js', 'utf8');
-const anchor = shell.indexOf('  var KST_OFFSET_MS');
-const calendar = { window: {} };
-vm.runInNewContext(shell.slice(shell.lastIndexOf('(function (global)', anchor), shell.indexOf('})(window);', anchor) + 11), calendar);
 const source = fs.readFileSync('js/home-switch-countdown.js', 'utf8');
-let selected = 'domestic';
-let placeholder;
-const label = { textContent: '' };
-const units = Array.from({length:4}, (_,i) => {
-  const digits = Array.from({length:2}, () => {
-    const faces = [{textContent:'0'}, {textContent:'0'}];
-    return {faces, classList:{remove(){},add(){}}, querySelectorAll:q => q === '.hsc-flap' ? [] : faces};
-  });
-  return {getAttribute:()=>String(i), querySelectorAll:q => q === '.hsc-digit' ? digits : digits.flatMap(d=>d.faces)};
-});
-function clock() {
-  return {isConnected:true,hidden:true,classList:{toggle(){}},setAttribute(k,v){this[k]=v;},
-    querySelector:()=>label,querySelectorAll:()=>units};
+
+function node() {
+  return { textContent: '', innerHTML: '', hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
 }
-placeholder = clock();
-const intervals=[];
-class FixedDate extends Date { constructor(...args) {super(...(args.length?args:['2026-10-26T23:00:00+09:00']));} static now(){return new FixedDate().getTime();} }
-const context = {Date:FixedDate,Intl,document:{body:{id:'tt-body-index'},hidden:false,
-  querySelector:()=>placeholder, addEventListener(){}},
-  window:{MarketHours:calendar.window.MarketHours,HomeMarketSelection:{get:()=>selected},addEventListener(){}},
-  setInterval:fn=>intervals.push(fn)};
-vm.runInNewContext(source, context);
-assert.equal(placeholder.hidden,false);
-assert.match(label.textContent,/국내 다음 정규장 종료/);
-assert.match(placeholder['aria-label'],/16시간 30분/);
-selected='us';
-placeholder.isConnected=false;
-placeholder=clock();
-context.window.HomeSwitchCountdown.refresh();
-assert.equal(placeholder.hidden,false);
-// 2026-12-07: 미국은 다음 세션 이름으로 센다. 정규장 중에는 마감(=애프터마켓 시작)까지.
-assert.match(label.textContent,/미국 애프터마켓까지/);
-assert.match(placeholder['aria-label'],/6시간 0분/);
-const next=context.window.HomeSwitchCountdown.nextOpening(FixedDate.now());
-assert.equal(next.next.toISOString(),'2026-10-27T00:00:00.000Z');
-assert.equal(next.market,'국내 정규장');
-selected='closed';
-placeholder.isConnected=false;
-placeholder=clock();
-context.window.HomeSwitchCountdown.refresh();
-assert.equal(placeholder.hidden,true,'Closed tab never shows the white toolbar clock');
-vm.runInNewContext(source, context);
-assert.equal(intervals.length,1,'A second skin/dashboard load reuses the existing timer');
-console.log('PASS domestic/US clocks, closed toolbar exclusion, remount and duplicate load');
+function boot(iso, reply) {
+  const parts = { '.hdc-time': node(), '.hdc-date': node(), '.hdc-weather': node(), '.hdc-icon': node(), '.hdc-temp': node() };
+  const clock = Object.assign(node(), { isConnected: true, classList: { add() {} }, querySelector: q => parts[q] });
+  let now = Date.parse(iso);
+  class FixedDate extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
+  const calls = [], intervals = [];
+  const http = { json(url, opts) { calls.push({ url, opts }); return reply(calls.length); } };
+  vm.runInNewContext(source, {
+    Date: FixedDate, Number, Math, String, isFinite,
+    document: { body: { id: 'tt-body-index' }, hidden: false, querySelector: () => clock, addEventListener() {} },
+    window: { NineHttp: http, addEventListener() {} },
+    setInterval: fn => intervals.push(fn)
+  });
+  return { clock, parts, calls, tick: () => intervals[0](), advance: ms => { now += ms; } };
+}
+const flush = () => new Promise(r => setImmediate(r));
+
+(async () => {
+  // UTC 2026-12-08 06:07 = KST 15:07 화요일
+  const ok = boot('2026-12-08T06:07:30Z', () => Promise.resolve({ current: { temperature_2m: 2.6, weather_code: 2, is_day: 1 } }));
+  assert.equal(ok.clock.hidden, false);
+  assert.equal(ok.parts['.hdc-time'].textContent, '15:07');
+  assert.equal(ok.parts['.hdc-date'].textContent, '화요일 2026.12.08');
+  await flush(); await flush();
+  assert.equal(ok.parts['.hdc-weather'].hidden, false);
+  assert.equal(ok.parts['.hdc-temp'].textContent, '3°');
+  assert.match(ok.parts['.hdc-icon'].innerHTML, /circle/);
+  assert.match(ok.calls[0].url, /api\.open-meteo\.com/);
+  assert.match(ok.calls[0].url, /timezone=Asia%2FSeoul/);
+  // 30분 안에는 다시 부르지 않는다.
+  ok.advance(10 * 60 * 1000); ok.tick();
+  assert.equal(ok.calls.length, 1);
+  ok.advance(21 * 60 * 1000); ok.tick();
+  assert.equal(ok.calls.length, 2);
+
+  // 자정 경계: UTC 15:00 = KST 다음날 00:00
+  const mid = boot('2026-12-08T15:00:00Z', () => new Promise(() => {}));
+  assert.equal(mid.parts['.hdc-time'].textContent, '00:00');
+  assert.equal(mid.parts['.hdc-date'].textContent, '수요일 2026.12.09');
+
+  // 실패·결측은 0°나 맑음으로 바꾸지 않고 날씨 줄을 숨긴다.
+  const fail = boot('2026-12-08T06:07:30Z', () => Promise.reject(new Error('net')));
+  await flush(); await flush();
+  assert.equal(fail.parts['.hdc-weather'].hidden, true);
+  assert.equal(fail.clock.hidden, false, 'clock still shows without weather');
+  const missing = boot('2026-12-08T06:07:30Z', () => Promise.resolve({ current: { weather_code: 3 } }));
+  await flush(); await flush();
+  assert.equal(missing.parts['.hdc-weather'].hidden, true);
+  console.log('PASS: KST clock, weather render, TTL refetch, missing/failed weather hidden');
+})().catch(e => { console.error(e); process.exit(1); });

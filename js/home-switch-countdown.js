@@ -1,4 +1,7 @@
-    // ---- 국내/미국 정규장 마감 카운트다운 ----
+    // ---- 홈 대시보드 원형 시계(날씨·KST 시:분·요일·날짜) ----
+    // 2026-12-08 사용자 지시: 툴바의 정규장 카운트다운을 빼고 미니멀한 원형 시계로 교체한다.
+    // 운영 skin.html 고정본과 skin-main.js가 이 파일을 HomeSwitchCountdown 이름으로 로드하므로
+    // 파일 경로·전역 이름·툴바 자리(.home-switch-countdown)는 유지한다.
     (function setupHomeSwitchCountdown() {
       if (window.HomeSwitchCountdown) { window.HomeSwitchCountdown.refresh(); return; }
       if (!document.body && document.readyState === 'loading') {
@@ -6,257 +9,124 @@
         return;
       }
       if (!document.body || document.body.id !== 'tt-body-index') return;
-      var el = null, labelEl = null, units = {}, lastDigits = {};
+
+      // 사이트 기준 시간대(KST)·대표 위치(서울 시청). 위치 권한은 묻지 않는다.
+      var WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978'
+        + '&current=temperature_2m,weather_code,is_day&timezone=Asia%2FSeoul';
+      var WEATHER_TTL_MS = 30 * 60 * 1000;
+      var WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+      var el = null, timeEl = null, dateEl = null, iconEl = null, tempEl = null, weatherEl = null;
+      var lastText = '', weather = null, weatherAt = 0, weatherLoading = false;
+
+      // 라인 아이콘(stroke=currentColor). 그림 모양은 WMO 날씨 코드 묶음별로 고른다.
+      var SUN = '<circle cx="15" cy="12" r="4.2"/><path d="M15 3.5v2M15 18.5v2M6.5 12h2M21.5 12h2M9 6l1.4 1.4M19.6 16.6 21 18M9 18l1.4-1.4M19.6 7.4 21 6"/>';
+      var MOON = '<path d="M19.5 15.5A7 7 0 0 1 11 6a7 7 0 1 0 8.5 9.5z"/>';
+      var CLOUD = '<path d="M8 24h13.5a4.5 4.5 0 0 0 .4-9A6.5 6.5 0 0 0 9.6 14.2 4.9 4.9 0 0 0 8 24z"/>';
+      var SMALL_SUN = '<circle cx="21" cy="9" r="3.4"/><path d="M21 2.4v1.4M27.6 9h-1.4M25.7 4.3l-1 1M25.7 13.7l-1-1M16.3 4.3l1 1"/>';
+      var SMALL_MOON = '<path d="M25.5 11.5A5 5 0 0 1 19.5 5a5 5 0 1 0 6 6.5z"/>';
+      var ICONS = {
+        clear: function (day) { return day ? SUN : MOON; },
+        partly: function (day) { return (day ? SMALL_SUN : SMALL_MOON) + CLOUD; },
+        cloudy: function () { return CLOUD; },
+        rain: function () { return '<path d="M8 20h13.5a4.5 4.5 0 0 0 .4-9A6.5 6.5 0 0 0 9.6 10.2 4.9 4.9 0 0 0 8 20z"/><path d="M10.5 23.5l-1 3M15.5 23.5l-1 3M20.5 23.5l-1 3"/>'; },
+        fog: function () { return '<path d="M5 12h20M3 17h22M7 22h18"/>'; },
+        snow: function () { return '<path d="M8 20h13.5a4.5 4.5 0 0 0 .4-9A6.5 6.5 0 0 0 9.6 10.2 4.9 4.9 0 0 0 8 20z"/><path d="M10 25h.01M15 27h.01M20 25h.01"/>'; },
+        storm: function () { return '<path d="M8 20h13.5a4.5 4.5 0 0 0 .4-9A6.5 6.5 0 0 0 9.6 10.2 4.9 4.9 0 0 0 8 20z"/><path d="M15.5 21 13 25.5h3.5L14 30"/>'; }
+      };
+      var LABELS = { clear: '맑음', partly: '구름 조금', cloudy: '흐림', fog: '안개', rain: '비', snow: '눈', storm: '뇌우' };
+
+      function weatherKind(code) {
+        code = Number(code);
+        if (code === 0 || code === 1) return 'clear';
+        if (code === 2) return 'partly';
+        if (code === 3) return 'cloudy';
+        if (code === 45 || code === 48) return 'fog';
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+        if (code >= 95) return 'storm';
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+        return null;
+      }
+
+      function kstParts(now) {
+        // 브라우저 시간대와 무관하게 KST(UTC+9, 서머타임 없음)로 표시한다.
+        var k = new Date(now + 9 * 60 * 60 * 1000);
+        return {
+          hh: String(k.getUTCHours()).padStart(2, '0'),
+          mm: String(k.getUTCMinutes()).padStart(2, '0'),
+          weekday: WEEKDAYS[k.getUTCDay()],
+          date: k.getUTCFullYear() + '.' + String(k.getUTCMonth() + 1).padStart(2, '0') + '.' + String(k.getUTCDate()).padStart(2, '0')
+        };
+      }
 
       function mount() {
-        // skin-main.js renders the dashboard asynchronously and may replace its
-        // innerHTML after this deferred module has already mounted. Only bind to
-        // its existing placeholder; never create a floating fallback in body.
+        // skin-main.js가 대시보드를 비동기로 다시 그릴 수 있으므로 기존 자리에만 붙는다.
         if (el && el.isConnected) return true;
         el = null;
-        labelEl = null;
-        units = {};
-        lastDigits = {};
+        lastText = '';
         el = document.querySelector('.home-dashboard .home-market-toolbar > .home-switch-countdown');
         if (!el) return false;
         el.hidden = true;
+        el.classList.add('home-dash-clock');
         el.setAttribute('role', 'timer');
         el.setAttribute('aria-live', 'off');
-        el.innerHTML = '<span class="hsc-label"></span><div class="hsc-clock" aria-hidden="true">'
-          + ['일', '시간', '분', '초'].map(function (unit, index) {
-            return '<span class="hsc-unit"><span class="hsc-digits" data-hsc-unit="' + index + '">'
-              + '<span class="hsc-digit"><span class="hsc-face hsc-face-top"><span>0</span></span><span class="hsc-face hsc-face-bottom"><span>0</span></span></span>'
-              + '<span class="hsc-digit"><span class="hsc-face hsc-face-top"><span>0</span></span><span class="hsc-face hsc-face-bottom"><span>0</span></span></span></span><small>' + unit + '</small></span>';
-          }).join('<span class="hsc-separator">:</span>') + '</div>';
-        labelEl = el.querySelector('.hsc-label');
-        el.querySelectorAll('[data-hsc-unit]').forEach(function (node) {
-          units[node.getAttribute('data-hsc-unit')] = node;
-        });
+        el.innerHTML = '<div class="hdc-face">'
+          + '<span class="hdc-weather" hidden><svg class="hdc-icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="hdc-temp"></span></span>'
+          + '<time class="hdc-time"></time><span class="hdc-date"></span></div>';
+        timeEl = el.querySelector('.hdc-time');
+        dateEl = el.querySelector('.hdc-date');
+        weatherEl = el.querySelector('.hdc-weather');
+        iconEl = el.querySelector('.hdc-icon');
+        tempEl = el.querySelector('.hdc-temp');
+        renderWeather();
         return true;
       }
 
-      function updateUnit(index, value) {
-        var pair = units[index];
-        if (!pair) return;
-        var digits = String(value).padStart(2, '0');
-        var old = lastDigits[index];
-        var currentFaces = Array.from(pair.querySelectorAll('.hsc-face > span'));
-        var renderedMatches = currentFaces.length === 4
-          && currentFaces.every(function (face, i) { return face.textContent === digits.charAt(Math.floor(i / 2)); });
-        if (old === digits && renderedMatches) return;
-        // 첫 렌더에서는 애니메이션 없이 현재 숫자를 면에 직접 넣는다.
-        // old가 없을 때 각 자릿수의 oldDigit을 nextDigit으로 두면 아래 비교가
-        // 항상 같아져 초기값(예: 1일, 15시간)이 기본 00으로 남는다.
-        if (!old || !renderedMatches) {
-          pair.querySelectorAll('.hsc-digit').forEach(function (digit, i) {
-            var valueDigit = digits.charAt(i);
-            digit.classList.remove('is-flipping');
-            digit.querySelectorAll('.hsc-flap').forEach(function (flap) { flap.remove(); });
-            digit.querySelectorAll('.hsc-face > span').forEach(function (face) {
-              face.textContent = valueDigit;
-            });
-          });
-          lastDigits[index] = digits;
-          return;
-        }
-        pair.querySelectorAll('.hsc-digit').forEach(function (digit, i) {
-          var nextDigit = digits.charAt(i);
-          var oldDigit = old.charAt(i);
-          if (oldDigit === nextDigit) return;
-          if (old) {
-            var top = digit.querySelector('.hsc-face-top');
-            var bottom = digit.querySelector('.hsc-face-bottom');
-            var topFlap = document.createElement('span');
-            topFlap.className = 'hsc-flap hsc-flap-top';
-            topFlap.innerHTML = '<span>' + oldDigit + '</span>';
-            var bottomFlap = document.createElement('span');
-            bottomFlap.className = 'hsc-flap hsc-flap-bottom';
-            bottomFlap.innerHTML = '<span>' + nextDigit + '</span>';
-            digit.appendChild(topFlap);
-            digit.appendChild(bottomFlap);
-            digit.classList.add('is-flipping');
-            window.setTimeout(function () {
-              top.querySelector('span').textContent = nextDigit;
-              bottom.querySelector('span').textContent = nextDigit;
-              digit.classList.remove('is-flipping');
-              topFlap.remove();
-              bottomFlap.remove();
-            }, 440);
-          } else {
-            digit.querySelectorAll('.hsc-face > span').forEach(function (face) { face.textContent = nextDigit; });
-          }
-        });
-        lastDigits[index] = digits;
+      function renderWeather() {
+        if (!weatherEl) return;
+        var kind = weather && weatherKind(weather.weather_code);
+        var temp = weather && Number(weather.temperature_2m);
+        // 결측·실패는 0℃나 맑음으로 바꾸지 않고 날씨 줄을 숨긴다.
+        if (!kind || !isFinite(temp)) { weatherEl.hidden = true; return; }
+        iconEl.innerHTML = ICONS[kind](Number(weather.is_day) !== 0);
+        tempEl.textContent = Math.round(temp) + '°';
+        weatherEl.hidden = false;
+        weatherEl.setAttribute('title', '서울 ' + LABELS[kind] + ' ' + Math.round(temp) + '°C');
       }
 
-      function nextDomesticClose(now, marketHours) {
-        if (!marketHours || !marketHours.kst || !marketHours.isKrTradingDay) return null;
-        var k = marketHours.kst(new Date(now));
-        var today = Date.UTC(k.year, Number(k.dateKey.slice(4, 6)) - 1, Number(k.dateKey.slice(6)));
-        for (var day = 0; day < 15; day++) {
-          // UTC 자정은 KST 정규장 개장(09:00)이다. 휴장일은 MarketHours 달력을 따른다.
-          var openAt = today + day * 86400000;
-          // openAt은 UTC 자정(한국 09:00)이므로 종가 15:30까지 6시간 30분이다.
-          var closeAt = openAt + (6 * 60 + 30) * 60 * 1000;
-          if (closeAt <= now || !marketHours.isKrTradingDay(new Date(openAt))) continue;
-          return closeAt;
-        }
-        return null;
-      }
-
-      function nextDomesticOpen(now, marketHours) {
-        if (!marketHours || typeof marketHours.nextKrRegularOpen !== 'function') return null;
-        var open = marketHours.nextKrRegularOpen(new Date(now));
-        return open ? open.getTime() : null;
-      }
-
-      function nextUsClose(now, marketHours) {
-        if (!marketHours || !marketHours.us || !marketHours.isUsHoliday) return null;
-        var parts = new Intl.DateTimeFormat('en-US', {
-          timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
-        }).formatToParts(new Date(now)).reduce(function (out, part) {
-          if (part.type !== 'literal') out[part.type] = part.value;
-          return out;
-        }, {});
-        var base = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
-        for (var day = 0; day < 15; day++) {
-          var dayStart = base + day * 86400000;
-          // 16:00Z는 뉴욕의 오전이므로 같은 현지 날짜의 휴일·거래 여부를 확인하기에 안전하다.
-          var probe = new Date(dayStart + 16 * 60 * 60 * 1000);
-          var weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(probe);
-          if (weekday === 'Sat' || weekday === 'Sun' || marketHours.isUsHoliday(probe)) continue;
-          var session = marketHours.us(probe);
-          if (!session || !session.open) continue;
-          var closeHourUtc = (session.earlyClose ? 13 : 16) + (session.dst ? 4 : 5);
-          var closeAt = dayStart + closeHourUtc * 60 * 60 * 1000;
-          if (closeAt > now) return closeAt;
-        }
-        return null;
-      }
-
-      function nextUsOpen(now, marketHours) {
-        if (!marketHours || !marketHours.us || !marketHours.isUsHoliday) return null;
-        var parts = new Intl.DateTimeFormat('en-US', {
-          timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
-        }).formatToParts(new Date(now)).reduce(function (out, part) {
-          if (part.type !== 'literal') out[part.type] = part.value;
-          return out;
-        }, {});
-        var base = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
-        for (var day = 0; day < 15; day++) {
-          var dayStart = base + day * 86400000;
-          var probe = new Date(dayStart + 16 * 60 * 60 * 1000);
-          var weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(probe);
-          if (weekday === 'Sat' || weekday === 'Sun' || marketHours.isUsHoliday(probe)) continue;
-          var session = marketHours.us(probe);
-          if (!session || !session.open) continue;
-          // 09:30 ET: 서머타임은 13:30Z, 표준시는 14:30Z.
-          var openAt = dayStart + ((session.dst ? 13 : 14) * 60 + 30) * 60 * 1000;
-          if (openAt > now) return openAt;
-        }
-        return null;
-      }
-
-      var US_NEXT_LABEL = { night: '나이트세션까지', pre: '프리마켓까지', regular: '정규장 시작까지', after: '애프터마켓까지' };
-      var usNextCache = null;
-      // 5분 간격(모든 세션 경계가 5분 단위)으로 앞으로 훑어 현재와 다른 '거래 세션'이 시작되는 시각을 찾는다.
-      // 점검·전환·휴장은 세는 대상이 아니다. 찾은 값은 그 시각이 지날 때까지 재사용한다.
-      function nextUsSessionStart(now, marketHours) {
-        if (!marketHours || !marketHours.us) return null;
-        if (usNextCache && usNextCache.at > now && usNextCache.from <= now) return usNextCache;
-        var step = 5 * 60 * 1000, current = marketHours.us(new Date(now));
-        var curPhase = current && current.phase;
-        if (!curPhase || curPhase === 'unknown') return null;
-        var t = Math.floor(now / step) * step + step;
-        for (var i = 0; i < 6 * 24 * 12; i++, t += step) {
-          var phase = (marketHours.us(new Date(t)) || {}).phase;
-          if (phase === curPhase) continue;
-          if (US_NEXT_LABEL[phase]) { usNextCache = { at: t, label: US_NEXT_LABEL[phase], from: now }; return usNextCache; }
-          curPhase = phase;
-        }
-        return null;
+      function loadWeather(now) {
+        if (weatherLoading || (weatherAt && now - weatherAt < WEATHER_TTL_MS)) return;
+        var http = window.NineHttp;
+        if (!http || typeof http.json !== 'function') return;
+        weatherLoading = true;
+        http.json(WEATHER_URL, { timeoutMs: 10000, ttlMs: WEATHER_TTL_MS }).then(function (data) {
+          weather = data && data.current ? data.current : null;
+          weatherAt = Date.now();
+          renderWeather();
+        }, function () {
+          // 실패 시 마지막 정상값은 유지하고, 5분 뒤 다시 시도한다.
+          weatherAt = Date.now() - WEATHER_TTL_MS + 5 * 60 * 1000;
+        }).then(function () { weatherLoading = false; });
       }
 
       function tick() {
-        var selected = window.HomeMarketSelection && window.HomeMarketSelection.get
-          ? window.HomeMarketSelection.get() : 'domestic';
         if (!mount()) return;
-        // The closed-market dashboard owns its weekend clock; the white toolbar
-        // clock belongs exclusively to the domestic and US market views.
-        if (selected === 'closed') {
-          el.hidden = true;
-          return;
-        }
         var now = Date.now();
-        var marketHours = window.MarketHours;
-        if (!marketHours) {
-          el.hidden = true;
-          return;
-        }
-        // 한국·미국 탭은 해당 시장의 정규장 시작/종료 단계를 보여준다.
-        var market = selected === 'us' ? 'us' : 'domestic';
-        var marketName = market === 'us' ? '미국' : '국내';
-        var targetAt = null;
-        var targetLabel = '';
-        if (market === 'us') {
-          // 2026-12-07 사용자 지시: 23시간 세션 도입 후 '다음에 시작하는 세션' 이름으로 센다
-          // (나이트세션까지 → 프리마켓까지 → 정규장 시작까지 → 애프터마켓까지). 경계는 공통 MarketHours.us.
-          var nextUs = nextUsSessionStart(now, marketHours);
-          if (nextUs) { targetAt = nextUs.at; targetLabel = nextUs.label; }
-        } else {
-          var kstNow = marketHours && marketHours.kst ? marketHours.kst(new Date(now)) : null;
-          var krTradingDay = marketHours && marketHours.isKrTradingDay
-            && marketHours.isKrTradingDay(new Date(now));
-          var krSession = marketHours && marketHours.krCash
-            ? marketHours.krCash(new Date(now)) : null;
-          if (krSession && krSession.phase === 'regular') {
-            targetAt = nextDomesticClose(now, marketHours);
-            targetLabel = '정규장 종료까지';
-          } else if (krTradingDay && kstNow && kstNow.minutes >= 15 * 60 + 30) {
-            targetAt = nextDomesticClose(now, marketHours);
-            targetLabel = '다음 정규장 종료까지';
-          } else {
-            targetAt = nextDomesticOpen(now, marketHours);
-            targetLabel = '정규장 시작까지';
-          }
-        }
-        if (!targetAt || targetAt <= now) {
-          el.hidden = true;
-          return;
+        var p = kstParts(now);
+        var text = p.hh + ':' + p.mm + ' ' + p.weekday + ' ' + p.date;
+        if (text !== lastText) {
+          timeEl.textContent = p.hh + ':' + p.mm;
+          timeEl.setAttribute('datetime', p.date.replace(/\./g, '-') + 'T' + p.hh + ':' + p.mm + '+09:00');
+          dateEl.textContent = p.weekday + ' ' + p.date;
+          el.setAttribute('aria-label', '한국 시간 ' + p.date + ' ' + p.weekday + ' ' + p.hh + '시 ' + p.mm + '분');
+          lastText = text;
         }
         el.hidden = false;
-        el.classList.toggle('hsc-to-us', market === 'us');
-        el.classList.toggle('hsc-to-kr', market === 'domestic');
-        labelEl.textContent = marketName + ' ' + targetLabel;
-        var total = Math.max(0, Math.ceil((targetAt - now) / 1000));
-        var days = Math.floor(total / 86400);
-        var hours = Math.floor(total / 3600) % 24;
-        var minutes = Math.floor(total / 60) % 60;
-        var seconds = total % 60;
-        updateUnit(0, days);
-        updateUnit(1, hours);
-        updateUnit(2, minutes);
-        updateUnit(3, seconds);
-        el.setAttribute('aria-label', marketName + ' ' + targetLabel + ' ' + days + '일 ' + hours + '시간 ' + minutes + '분 ' + seconds + '초');
+        loadWeather(now);
       }
 
-      window.HomeSwitchCountdown = {
-        refresh: tick,
-        nextOpening: function (now) {
-          var hours = window.MarketHours;
-          var candidates = [
-            { next: nextDomesticOpen(now, hours), market: '국내 정규장' },
-            { next: nextUsOpen(now, hours), market: '미국 정규장' }
-          ].filter(function (item) { return item.next && item.next > now; });
-          candidates.sort(function (a, b) { return a.next - b.next; });
-          return candidates.length ? { next: new Date(candidates[0].next), market: candidates[0].market } : null;
-        }
-      };
+      window.HomeSwitchCountdown = { refresh: tick };
       tick();
-      // 2026-08-21 코드 감사: 다른 60초 타이머(loadHomeIndices)는 이미 document.hidden을
-      // 체크하는데 이 1초 카운트다운만 빠져 있었다 - 백그라운드 탭에서도 계속 돌던 걸
-      // 통일. 탭이 다시 보이면 그 즉시 최신 상태로 갱신되도록 visibilitychange에서도
-      // 한 번 더 tick()을 호출한다.
+      // 백그라운드 탭에서는 멈추고, 다시 보이면 즉시 갱신한다(분 단위 표시라 1초 간격으로 충분).
       setInterval(function () { if (!document.hidden) tick(); }, 1000);
       document.addEventListener('visibilitychange', function () {
         if (!document.hidden) tick();
