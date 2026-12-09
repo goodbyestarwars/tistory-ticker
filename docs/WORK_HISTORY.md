@@ -1,3 +1,9 @@
+## 2026-12-09 검색기 기간 재분류·탈락 숨김·연구 권장 매도 표시
+- 목적: 사용자 위임 "검색기는 너에게 일임" 후 연구 결과 화면 반영(사용자 "ㅇㅇ" 승인).
+- 변경: `js/pattern-scan.js` 기간 분류(단타 거래량·가격 회복/옆배열 돌파, 스윙 추세 돌파/주도주 조용한 눌림/바닥 형성, 중장기 224일선/눌림·재돌파), 상승장 강한 종목 메뉴·급등 다음날·갭거래량 태그 숨김(`HIDDEN_EDGES`), 매수후보 위 '연구 권장' 매도·성적 한 줄. `js/market-temp.js` 검색기 타일에서 상승장 강한 종목 제거. 서버·주문·자동매매 불변. 대장 SCN-20261209-HORIZON.
+- 검증: test_breakout_edges·test_quiet_leader·test_scanner_scorecard·test_shape_selection(새 계약으로 갱신)·test_scanner_groups·test_scanner_terminal·test_market_temp_checkpoint_rules·test_utf8_asset_guard 통과. 로컬 test/pattern-scan.html 세 기간 탭 확인.
+- 미완료: 운영 Pages 반영 확인, 자동매매 매도 규칙은 별도 승인 전 불변.
+
 ## 2026-12-09 검색기 알고리즘 2단계(연구만) — 하락장 금지·기간별 보유·손익비·매물대
 - 목적: 사용자 위임 "검색기는 너에게 일임" + 규칙(하락장 금지·단타 2~3일/스윙 1~2주/중장기 3주+·손익비·매물대 아이디어).
 - 변경: `scripts/research/scanner_algo_study.py`(기간별 매도 격자·추적 손절·손익비≥1.5 관문·KOSPI 60일선 관문·자료 오류/미종료 보정), `scripts/research/scanner_grid_study.py`(매물대 특징 ovh10/ovh20/sup10/air), `docs/SCANNER_ALGO_STUDY_2026-12-09.md`. 검색기·자동매매 변경 없음.

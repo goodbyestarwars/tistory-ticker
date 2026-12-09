@@ -5914,7 +5914,7 @@
       ['liveFlow', '거래량·가격 회복'], ['trendBreakout', '추세 돌파'],
       ['bottomFormation', '바닥 형성'], ['pullbackRebreak', '눌림·재돌파'],
       ['leaderPullback', '주도주 조용한 눌림'], ['sideBreakout', '역배열 끝 옆배열 돌파'],
-      ['upMarketLeader', '상승장 강한 종목'], ['longTermQuality', '224일선·구름대 + 재무']
+      ['longTermQuality', '224일선·구름대 + 재무']  // 2026-12-09 상승장 강한 종목은 전 기간 탈락으로 검색기 메뉴에서 숨김
     ];
     var num = global.NineUI.number;
 
