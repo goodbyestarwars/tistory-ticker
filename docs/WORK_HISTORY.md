@@ -1,3 +1,9 @@
+## 2026-12-10 홈 주요 ETF '지금' 열 5종 추가(DIA·IWM·SCHD·TLT·GLD)
+- 목적: 사용자 요청("안나오는 ETF" → "ㅇㅇ"). 기존 '지금' 열은 /futures의 QQQ·SPY·SOXX 시간외 관측만 있어 나머지 5종이 '–'.
+- 변경: `foreign_futures.py` EXTRA_EQUITY_ETFS(네이버 코드 실측 DIA·IWM·GLD 무접미사, SCHD.K, TLT.O)를 미국 시간외에 30초 주기당 1종씩 번갈아 저장(종목별 약 2.5분, 세션 차트 기록 없음, 주기당 요청 9회로 기존 예산 10회 이내). `main.py` /futures 명시 요청 허용·출처 문구, `js/skin-main.js` 요청 심볼·머리글 설명.
+- 검증: 신규 `test/test_home_etf_now_extra.py` 2건, `test_us_23h_sessions` ETF 호출 수 3→4 갱신(예산 검사 유지). 관련 테스트 수정 전후 동일(기존 Windows 실패 50·오류 1). Oracle에서 5종 실시간 응답 실측: IWM·SCHD·TLT·GLD 값 수신, DIA는 마지막 체결 20분 초과로 기존 규칙대로 미표시.
+- 한계: 미국 정규장 시간에는 기존 3종과 같이 시간외 관측이 없어 '–'.
+
 ## 2026-12-10 눌림 지정가 매수 거래량 구분 (연구)
 - 목적: 사용자 질문 "눌림 -3% 매수 때 거래량을 같이 봐야 하지 않나". 
 - 변경: `scripts/research/entry_timing_pullback_volume.py`, `docs/ENTRY_TIMING_STUDY_2026-12-09.md` 추가 절. 운영 불변.

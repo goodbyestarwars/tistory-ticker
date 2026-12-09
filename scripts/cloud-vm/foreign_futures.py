@@ -56,6 +56,24 @@ EQUITY_ETFS = [
     {'key': 'SPY', 'name': 'S&P500 ETF · SPY', 'code': 'SPY', 'category': 'stock'},
     {'key': 'SOXX', 'name': '반도체 ETF · SOXX', 'code': 'SOXX.O', 'category': 'stock'},
 ]
+# 2026-12-10 사용자 요청: 홈 '주요 ETF 수익률' 표 '지금' 열의 나머지 5종. 같은 네이버 시간외 경로(코드 실측:
+# DIA/IWM/GLD=AMX 무접미사, SCHD=.K, TLT=.O). 요청 예산을 늘리지 않으려고 30초 주기마다 1종목씩 번갈아
+# 받는다(종목별 약 2.5분 간격, 홈은 30분 넘은 관측을 '–'로 둔다). 세션 차트 기록은 하지 않는다.
+EXTRA_EQUITY_ETFS = [
+    {'key': 'DIA', 'name': '다우30 ETF · DIA', 'code': 'DIA', 'category': 'stock'},
+    {'key': 'IWM', 'name': '러셀2000 ETF · IWM', 'code': 'IWM', 'category': 'stock'},
+    {'key': 'SCHD', 'name': '배당 ETF · SCHD', 'code': 'SCHD.K', 'category': 'stock'},
+    {'key': 'TLT', 'name': '미국 장기채 ETF · TLT', 'code': 'TLT.O', 'category': 'stock'},
+    {'key': 'GLD', 'name': '금 ETF · GLD', 'code': 'GLD', 'category': 'stock'},
+]
+EXTRA_EQUITY_ETF_KEYS = tuple(s['key'] for s in EXTRA_EQUITY_ETFS)
+_extra_etf_cursor = {'i': 0}
+
+
+def next_extra_equity_etf():
+    sym = EXTRA_EQUITY_ETFS[_extra_etf_cursor['i'] % len(EXTRA_EQUITY_ETFS)]
+    _extra_etf_cursor['i'] += 1
+    return sym
 
 
 def _number(value):
@@ -192,6 +210,14 @@ def refresh_realtime_all():
                     home_session_chart.record_equity_observation(conn, sym['key'], q)
                 except Exception:
                     logger.exception('extended ETF observation failed: %s', sym['key'])
+            sym = next_extra_equity_etf()
+            try:
+                q = fetch_equity_quote(sym)
+                if q:
+                    db_schema.upsert_future_price(conn, sym['key'], sym['name'], q['price'], q['change'],
+                        q['change_rate'], None, None, now_iso, source_at=q['traded_at'], source_status=q['phase'])
+            except Exception:
+                logger.exception('extended ETF observation failed: %s', sym['key'])
             try:
                 home_session_chart.record_korean_equity_observations(conn)
             except Exception:
