@@ -119,10 +119,12 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(rows['약한업종']['phase'], 'LAGGING')
         self.assertGreater(rows['강한업종']['rotation_score'], rows['약한업종']['rotation_score'])
 
-    def test_excluded_bucket_and_small_sector_are_skipped(self):
+    def test_excluded_bucket_is_skipped_but_small_sector_is_kept(self):
+        # 2026-12-09: 공통 분류 통일 - 3종목 미만 업종도 표본 수(memberCount)와 함께 남긴다.
         conn, smap, _ = make_db({'코스피 3대장': [0.01] * 4, '작은업종': [0.01, 0.01], '정상': [0.01] * 4})
-        names = {r['sector'] for r in sr.compute_snapshot(conn, smap)['rows']}
-        self.assertEqual(names, {'정상'})
+        rows = {r['sector']: r for r in sr.compute_snapshot(conn, smap)['rows']}
+        self.assertEqual(set(rows), {'정상', '작은업종'})
+        self.assertEqual(rows['작은업종']['member_count'], 2)
 
     def test_missing_benchmark_returns_none(self):
         conn, smap, _ = make_db({'정상': [0.01] * 4}, bench_count=5)

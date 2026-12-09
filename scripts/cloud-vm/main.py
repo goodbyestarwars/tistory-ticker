@@ -1226,7 +1226,29 @@ def legacy_gas_get(request: Request):
     except Exception as exc:  # Node 실패·타임아웃은 GAS 오류 응답과 같은 모양으로
         logging.getLogger(__name__).warning('legacy gas failed %s: %s', params.get('action') or sorted(params), exc)
         return JSONResponse({'error': 'GAS_RUNTIME_FAILED'}, status_code=502, headers={'Cache-Control': 'no-store'})
+    if params.get('bubble') == '1':
+        text = _bubble_with_common_industry(text)
     return Response(text, media_type='application/json', headers={'Cache-Control': 'no-store'})
+
+
+def _bubble_with_common_industry(text):
+    """2026-12-09 사용자 지시("다 통일시켜"): 시총 버블 종목에 공통 업종(familiar-v3)을 덧붙인다.
+    기존 `sectors`(내 카테고리 필터용)는 그대로 두고, 홈 주도·주의 업종은 `industry`로 묶는다."""
+    try:
+        body = json.loads(text)
+        payload = body.get('data') if isinstance(body.get('data'), dict) else body
+        mapping = industry_classification.load_map()
+        for market in ('KOSPI', 'KOSDAQ'):
+            for item in payload.get(market) or []:
+                info = mapping.get(str(item.get('code') or '')) or {}
+                if info.get('industry'):
+                    item['industry'] = info['industry']
+        payload['classification'] = {'basis': '9Pay 사업분야', 'version': industry_classification.VERSION, 'asOf': '2026-12-06',
+                                     'field': 'industry'}
+        return json.dumps(body, ensure_ascii=False)
+    except Exception:  # 분류 자산 문제로 기존 응답까지 막지 않는다
+        logging.getLogger(__name__).warning('bubble industry relabel failed', exc_info=True)
+        return text
 
 
 @app.get('/discussion-intro')

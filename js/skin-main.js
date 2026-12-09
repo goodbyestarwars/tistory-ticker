@@ -493,7 +493,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   (function loadMarketTempPage() {
     if (!/^\/(?:page|pages)\/market-temp\/?$/.test(location.pathname)) return;
     var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-    var version = '20261209-phase-color';
+    var version = '20261209-unify';
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -1267,8 +1267,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       all.forEach(function (item) {
         var changeRate = Number(item && (item.changeRate != null ? item.changeRate : item.change_rate));
         if (!isFinite(changeRate)) return;
-        var sectors = Array.isArray(item && item.sectors) ? item.sectors : [];
-        if (!sectors.length && item && (item.sector || item.industry)) sectors = [item.sector || item.industry];
+        // 2026-12-09 사용자 지시("다 통일시켜"): 홈 주도·주의 업종도 사이트 공통 업종(familiar-v3)으로 묶는다.
+        // 서버가 시총 버블 종목마다 붙인 industry만 쓰고, 내 카테고리용 sectors(예전 테마 이름)는 업종으로 쓰지 않는다.
+        var sectors = item && item.industry ? [item.industry] : [];
         sectors.forEach(function (sector) {
           sector = String(sector || '').trim();
           if (!sector || /^(미분류|unknown|n\/a|na|-|기타)$/i.test(sector)) return;
@@ -2979,7 +2980,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 제공처가 바뀌거나 서버가 복구된 뒤에도 오래된 환율이 화면에 남을 수 있다.
     // 키를 올려 기존 값을 폐기하고, 최신 응답을 받은 뒤에만 정상값을 그린다.
     var marketTempCacheKey = 'home_market_temp_vm_v3';
-    var marketSectorCacheKey = 'home_market_sectors_v1';
+    var marketSectorCacheKey = 'home_market_sectors_v2_familiar';
     var cachedMarketTemp = readHomeDataCache(marketTempCacheKey, 2 * 60 * 1000);
     var cachedMarketSectors = readHomeDataCache(marketSectorCacheKey, 5 * 60 * 1000);
     var summarySessionKey = '';

@@ -50,7 +50,9 @@ HYST_BREADTH = 0.05
 W_RS20, W_RS5, W_RANK, W_BREADTH, W_VOLUME = 30, 15, 20, 20, 15
 
 # 데이터 품질 기준
-MIN_MEMBERS = 3              # 업종 내 유효 종목이 이보다 적으면 계산 제외
+# 2026-12-09 사용자 지시("다 통일시켜"): 공통 분류(familiar-v3) 59개 업종이 모든 화면에 같이 나와야 한다.
+# 3종목 미만 업종(메모리반도체=SK하이닉스 1종목 등)도 빼지 않고 계산하며 memberCount로 표본 수를 함께 보낸다.
+MIN_MEMBERS = 1              # 업종 내 유효 종목이 이보다 적으면 계산 제외
 MIN_BENCH_STOCKS = 200       # 벤치마크 종목 수가 이보다 적으면 계산 불가
 BENCH_MIN_AVG_TRADING_VALUE = 500_000_000   # 벤치마크 포함 하한(일평균 거래대금 5억)
 HISTORY_DAYS = ROTATION_MID_DAYS + ROTATION_SHORT_DAYS + 3   # 5일 전 순위까지 계산하는 데 필요한 거래일 수

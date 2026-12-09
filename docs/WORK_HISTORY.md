@@ -1,3 +1,7 @@
+## 2026-12-09 사이트 업종 분류 familiar-v3로 통일
+- 목적: 사용자 지시 "다 통일시켜". 검증 결과 증시온도 HOT·자금흐름·로테이션은 familiar-v3였지만 홈 주도·주의 업종(GAS 시총 버블 `sectors`)은 예전 테마 37개, 로테이션은 3종목 미만 업종 4개(메모리반도체=SK하이닉스, 원자력, 환경, 정보기술)를 빼서 59개 중 55개만 표시.
+- 변경: `scripts/cloud-vm/main.py` `/gas?bubble=1` 응답 종목에 공통 업종 `industry`·`classification` 추가(기존 `sectors` 유지). `js/skin-main.js` 홈 주도·주의 업종은 `industry`로만 묶음(캐시 키 v2). `scripts/cloud-vm/sector_rotation.py` MIN_MEMBERS 3→1, `js/home-sector-rotation.js` 상세에 구성 종목 수·표본 적음 표시. `js/sector-dashboard-v4.js` 내 카테고리(사용자 편집 카드) 화면의 "섹터" 문구를 "카테고리"로 — 저장된 카테고리 데이터는 변경 안 함.
+- 검증: test_sector_rotation 28 통과(소형 업종 유지 테스트로 갱신), bubble 재분류 함수 실자산 확인, node --check, utf8 guard.
 ## 2026-12-09 사전 스캔 후보 장중 진입 타이밍 검증 (연구)
 - 목적: 사전 선정+장중 확인 구조 합의("ㅇㅇ") 후, 다음 날 시가 매수 대비 장중 신호일 고가 돌파 매수가 나은지 분봉으로 검증.
 - 변경: `scripts/research/entry_timing_study.py`, 결과 `docs/ENTRY_TIMING_STUDY_2026-12-09.md`. 운영 코드·선정·매도·주문 불변.
