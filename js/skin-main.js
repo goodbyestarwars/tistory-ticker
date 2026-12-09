@@ -1000,7 +1000,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         // 공통 머리말 아래 ETF 8개를 1일·1개월·YTD 비교 표로 표시한다. 값은 기존 /us-etf-returns.
         + '<div class="hmb-etf ui-content-block" data-home-us-etfs hidden><div class="hmb-summary-head"><strong class="ui-section-title">주요 ETF 수익률</strong><span data-home-us-etfs-meta>1일 · 1개월 · 3개월 · 6개월 · 연초 이후</span></div>'
         + '<div class="hmb-etf-table-wrap"><table class="hmb-etf-table" aria-label="주요 미국 ETF 수익률 비교">'
-        + '<thead><tr><th scope="col">ETF</th><th scope="col">1일</th><th scope="col">1개월</th><th scope="col">3개월</th><th scope="col">6개월</th><th scope="col">YTD</th></tr></thead>'
+        + '<thead><tr><th scope="col">ETF</th><th scope="col" title="직전 미국 종가 대비 현재(프리·정규·애프터) 등락률. 실시간 관측은 QQQ·SPY·SOXX만">지금</th><th scope="col">1일</th><th scope="col">1개월</th><th scope="col">3개월</th><th scope="col">6개월</th><th scope="col">YTD</th></tr></thead>'
         + '<tbody data-home-us-etfs-list></tbody></table></div></div>'
         + '<section class="home-top-disclosures ui-content-block" aria-label="관심종목 주간 공시" data-home-disclosure-section hidden>'
         + '<div class="home-top-disclosures-head home-block-head"><strong class="ui-section-title" data-home-disclosure-field="title">관심종목 주간 공시</strong><span data-home-disclosure-field="meta">최근 7일</span></div>'
@@ -1187,6 +1187,26 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       }
     }
 
+    // 2026-12-09 사용자 결정: 상단 ETF 카드 대신 표 '지금' 열. 같은 /futures 응답의 QQQ·SPY·SOXX 현재가를
+    // 표의 직전 종가(close)와 비교한다. 관측이 그 종가 이후가 아니거나 30분 넘게 오래되면 '–'(0으로 꾸미지 않음).
+    var homeUsEtfCloses = {};
+    function fillHomeEtfNow() {
+      var cells = document.querySelectorAll('[data-etf-now]');
+      if (!cells || !cells.length) return;
+      Array.prototype.forEach.call(cells, function (cell) {
+        var sym = cell.getAttribute('data-etf-now'), base = homeUsEtfCloses[sym];
+        var item = latestFuturesBySymbol && latestFuturesBySymbol[sym];
+        var price = item ? homeNum(item.price) : null, at = item ? Date.parse(item.source_at) : NaN;
+        var ok = base && Number.isFinite(price) && price > 0 && Number.isFinite(at)
+          && at > Date.parse(base.date + 'T20:00:00Z') && Date.now() - at < 1800000;
+        if (!ok) { cell.textContent = '–'; cell.className = 'home-neutral'; cell.removeAttribute('title'); return; }
+        var rate = (price / base.close - 1) * 100;
+        cell.textContent = window.NineUI.signedPercent(Math.round(rate * 100) / 100);
+        cell.className = rate > 0 ? 'home-positive' : rate < 0 ? 'home-negative' : 'home-neutral';
+        cell.title = base.date + ' 종가 ' + base.close + ' 대비 · 현재 ' + price + ' · ' + homeKstTime(item.source_at) + ' KST 관측';
+      });
+    }
+
     // 주요 ETF 수익률(미국 모드). 일봉 기준이라 10분 안에는 다시 부르지 않는다. 실패하면 칸을 숨긴 채 둔다.
     function loadHomeUsEtfs(box) {
       if (Date.now() - homeUsEtfsAt < 600000 && box.getAttribute('data-loaded') === '1') { box.hidden = false; return; }
@@ -1198,11 +1218,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         if (!items.length || !list) return;
         function pct(v) { return window.NineUI.signedPercent(v); }
         function tone(v) { return v > 0 ? 'home-positive' : v < 0 ? 'home-negative' : 'home-neutral'; }
+        homeUsEtfCloses = {};
+        items.forEach(function (it) { if (it && it.symbol && it.close > 0) homeUsEtfCloses[it.symbol] = { close: Number(it.close), date: it.date }; });
         list.innerHTML = items.map(function (it) {
           var title = (it.symbol || '') + ' ' + (it.name || '') + ' · 1주 ' + pct(it.return1w)
             + ' · 1개월 ' + pct(it.return1m) + ' · 3개월 ' + pct(it.return3m) + ' · 6개월 ' + pct(it.return6m) + ' · 연초 이후 ' + pct(it.returnYtd);
           return '<tr title="' + escapeHomeHtml(title) + '">'
             + '<td><span class="hmb-etf-name"><b>' + escapeHomeHtml(it.symbol || '') + '</b><span>' + escapeHomeHtml(it.name || '') + '</span></span></td>'
+            + '<td class="home-neutral" data-etf-now="' + escapeHomeHtml(it.symbol || '') + '">–</td>'
             + '<td class="' + tone(it.return1d) + '">' + pct(it.return1d) + '</td>'
             + '<td class="' + tone(it.return1m) + '">' + pct(it.return1m) + '</td>'
             + '<td class="' + tone(it.return3m) + '">' + pct(it.return3m) + '</td>'
@@ -1212,6 +1235,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var meta = box.querySelector('[data-home-us-etfs-meta]');
         if (meta && d.date) meta.textContent = d.date.slice(5).replace('-', '.') + ' 미국 종가' + (d.final === false ? '(잠정)' : '') + ' · 1일 · 1개월 · 3개월 · 6개월 · 연초 이후';
         box.setAttribute('data-loaded', '1');
+        fillHomeEtfNow();
         box.hidden = !homeShowsUs; // 응답이 오는 사이 국내 탭으로 바뀌었으면 숨긴 채 둔다
       }).catch(function () { box.hidden = true; });
     }
@@ -1545,12 +1569,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           subtitle: spot.subtitle
         };
       }
-      if ((now || new Date()).getTime() >= Date.parse('2026-12-07T02:00:00Z')) {
-        return { source: 'etf', keys: ['QQQ', 'SPY'],
-          labels: ['나스닥100 ETF · QQQ', 'S&P500 ETF · SPY'],
-          live: '미국 현물 ETF · ' + spot.label, statusLabel: spot.label,
-          subtitle: '현물 ETF · ' + spot.label + ' · 공식 지수와 별도 · 선물은 글로벌 시장지표에서 비교' };
-      }
+      // 2026-12-09 사용자 결정: 상단 ETF 카드(QQQ·SPY)는 아래 주요 ETF 표와 겹쳐 제거하고, 표의 '지금' 열로 옮겼다.
       if (usFuturesSessionOpen(now)) {
         return {
           source: 'futures',
@@ -2723,9 +2742,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var spot = hours && typeof hours.us === 'function' ? hours.us(now) : null;
       var regular = !!(spot && spot.open && spot.phase === 'regular');
       if (homeUsSourcePref() === 'futures') return { key: 'DOW', label: '다우존스30 선물(CME)', regular: false };
-      if (!regular && (now || new Date()).getTime() >= Date.parse('2026-12-07T02:00:00Z')) {
-        return { key: 'SOXX', label: '반도체 ETF · SOXX', regular: false, etf: true };
-      }
+      // 2026-12-09: SOXX 카드도 주요 ETF 표의 '지금' 열로 옮김(정규장 밖에는 다우 선물).
       return regular
         ? { key: 'SOX', label: '필라델피아 반도체', regular: true }
         : { key: 'DOW', label: '다우존스30 선물(CME)', regular: false };
@@ -2772,6 +2789,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       renderHomeNightCard(nightItem);
       latestFuturesBySymbol = bySymbol;
       renderHomeUsPanels();
+      fillHomeEtfNow();
       if (isNightFuturesHoliday()) {
         setField('nightFutures', '휴장', 'home-neutral');
         // 휴장 문구는 값 칸에만 표시한다. 차트 빈 상태까지 "휴장"을
