@@ -4361,7 +4361,7 @@
     }
     if (global.HomeSectorRotation && (!host.hasAttribute('data-hsr-date') || typeof global.HomeSectorRotation.create === 'function')) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261209-phase-color';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261209-unify';
     script.onload = mount;
     document.head.appendChild(script);
   }

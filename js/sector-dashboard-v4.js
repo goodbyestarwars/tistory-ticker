@@ -47,7 +47,7 @@
       var key = String(entry.code || entry.name || '').toUpperCase();
       return key && !listed[key] && !manualNames[String(entry.name || '').toLowerCase()];
     }).map(function (entry) {
-      return { name: entry.name, code: entry.code, market: entry.market, note: '섹터 관련 후보' };
+      return { name: entry.name, code: entry.code, market: entry.market, note: '카테고리 관련 후보' };
     });
     return manual.concat(automatic).slice(0, 6);
   }
@@ -220,9 +220,9 @@
   }
 
   function sectorDetailPendingRowHtml(item) {
-    return '<div class="sector-detail-row is-pending" aria-label="' + escapeHTML(item.name) + ' 섹터 관련 후보">'
+    return '<div class="sector-detail-row is-pending" aria-label="' + escapeHTML(item.name) + ' 카테고리 관련 후보">'
       + '<span class="sector-detail-row-name">' + escapeHTML(item.name) + marketBadgeHtml(item.market) + '</span>'
-      + '<span class="sector-detail-row-status">' + escapeHTML(item.note || '섹터 관련 후보') + '</span></div>';
+      + '<span class="sector-detail-row-status">' + escapeHTML(item.note || '카테고리 관련 후보') + '</span></div>';
   }
 
   function renderSectorLineList(entries, recommendations, dataByCode, selectedCode, listedCodes) {
@@ -238,7 +238,7 @@
       var key = String(entry.code || entry.name || '').toUpperCase();
       return listedCodes != null && !listed[key];
     }).map(function (entry) {
-      return { name: entry.name, code: entry.code, market: entry.market, note: '섹터 관련 후보' };
+      return { name: entry.name, code: entry.code, market: entry.market, note: '카테고리 관련 후보' };
     });
     var pending = pendingEntries.concat(recommendations || []).filter(function (item, index, list) {
       var name = String(item.name || '').toLowerCase();
@@ -247,7 +247,7 @@
         return String(candidate.name || '').toLowerCase() === name;
       }) === index;
     });
-    return '<div class="sector-detail-line-list" aria-label="섹터 종목 목록">'
+    return '<div class="sector-detail-line-list" aria-label="카테고리 종목 목록">'
       + listedEntries.map(function (entry) { return sectorDetailListedRowHtml(entry, dataByCode, selectedCode); }).join('')
       + pending.map(sectorDetailPendingRowHtml).join('')
       + '</div>';
@@ -257,8 +257,8 @@
     var mapped = sectors.slice(0, 3);
     if (!mapped.length) return '';
     var extraCount = Math.max(0, sectors.length - mapped.length);
-    return '<div class="sector-detail-mapping" aria-label="중복 섹터 매핑">'
-      + '<div class="sector-detail-mapping-head"><strong>섹터 매핑</strong><small>' + mapped.length + '개' + (extraCount ? ' · +' + extraCount + '개 더 있음' : '') + '</small></div>'
+    return '<div class="sector-detail-mapping" aria-label="중복 카테고리 매핑">'
+      + '<div class="sector-detail-mapping-head"><strong>카테고리 매핑</strong><small>' + mapped.length + '개' + (extraCount ? ' · +' + extraCount + '개 더 있음' : '') + '</small></div>'
       + '<div class="sector-detail-mapping-route">'
       + '<span class="sector-detail-mapping-source">' + escapeHTML(selectedName) + '</span>'
       + '<span class="sector-detail-mapping-arrow" aria-hidden="true">→</span>'
@@ -284,7 +284,7 @@
     return '<div class="sector-detail-view">'
       + '<div class="sector-detail-head"><button type="button" class="sector-detail-back" data-sector-detail-back aria-label="카드 보기로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><span>카드 보기</span></button><div><strong>' + escapeHTML(selectedName || selectedCode) + '</strong><small>관련 섹터 종목</small></div></div>'
       + renderSectorMappingHtml(sectors, selectedName || selectedCode)
-      + (sections || '<div class="sector-detail-empty">이 종목의 섹터 정보가 없습니다.</div>')
+      + (sections || '<div class="sector-detail-empty">이 종목의 카테고리 정보가 없습니다.</div>')
       + '<p class="sector-detail-note">현재 카드에 편집된 종목은 검은색 선으로, 함께 비교할 만하지만 아직 카드에 편집하지 않은 종목은 옅은색 선으로 표시합니다. 옅은색은 매수 추천이 아니라 섹터 관련 비교 후보입니다.</p>'
       + '</div>';
   }
