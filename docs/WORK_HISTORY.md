@@ -1,3 +1,9 @@
+## 2026-12-09 옆배열 돌파 매도 단타 규칙 정렬·중장기 성적 문구 정정
+- 목적: 사용자 "옆배열 돌파는 니가 알아서 판단해", "보유중인거? 수동 매수한 것밖에 없는데" 정정.
+- 변경: `js/pattern-scan.js` 연구 권장 문구 — 중장기 '보유 중인 거래'를 '과거 자료 모의 계산, 250일 미충족 신호는 11-12 종가'로 정정, 옆배열 돌파는 자동매매 단타 규칙 반영 예정 명시. `docs/SCANNER_ALGO_STUDY_2026-12-09.md` 같은 정정. `quant-autotrade/docs/TRADING_RULES.md` exit-sb2 기록.
+- 자동매매: autotrader-private `feat/side-breakout-day-exit` 로컬 커밋 ac91069(12-10 이후 매수분 익절 +15%·손절 -3% 종가 확인·최대 3일). 테스트 77개 통과, 전체 실패 16개 기준선 동일. 푸시는 권한 검사에서 거부돼 대기.
+- 미완료: 비공개 PR 푸시·병합, Oracle `exit_plan.BREAKOUT_RULES`(화면 종목 행의 exit-sb1 표시·추적)는 그대로.
+
 ## 2026-12-09 계좌관리 잠금 비밀번호 칸 클릭 시 댓글 로그인 창 뜨는 문제
 - 원인: Tistory `common.js`의 `commentObserverForAuth`가 문서 전체 클릭에서 입력칸 name이 `name|password|homepage|secret|comment`를 포함하면 "로그인한 사용자에게만 댓글…" 확인창을 띄움(정적 페이지는 ROLE=guest로 내려옴).
 - 변경: `js/auto-trader.js` 잠금 폼 입력 name `password`→`pw`(서버 전송 키 `password`는 그대로), `js/skin-main.js` 버전 `20261209-acct-lock-pw`.
