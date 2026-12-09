@@ -2726,7 +2726,7 @@
           + (u0 !== null && rows.length > 1 ? '<small>시작 ' + u0.toFixed(0) + '% → ' + (u1 - u0 >= 0 ? '+' : '') + (u1 - u0).toFixed(0) + '%p</small>' : '') + '</div>'
           + plot([{ vals: ups, mins: mins, cls: 'is-' + tone }], { lo: 0, hi: 100, ticks: [0, 25, 75, 100], ref: 50, fmt: function (t) { return t + '%'; } }) + '</div>');
       }
-      var FLOW_COLORS = { foreign: 'var(--mt-df-frgn, #e8590c)', institution: 'var(--mt-df-orgn, #7048e8)' };
+      var FLOW_COLORS = { foreign: 'var(--mt-df-frgn, #e8590c)', institution: 'var(--mt-df-orgn, #1c7ed6)' /* 2026-12-09 사용자 요청: 기관 선 파란색 */ };
       [['KOSPI', '코스피'], ['KOSDAQ', '코스닥']].forEach(function (mk) {
         var series = [], legend = '', notes = [];
         [['foreign', '외국인'], ['institution', '기관']].forEach(function (ac) {
