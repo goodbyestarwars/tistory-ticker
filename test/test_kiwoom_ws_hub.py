@@ -159,6 +159,43 @@ class KiwoomWsHubTests(unittest.TestCase):
             self.assertTrue(await _wait_until(lambda: not hub.health()['connected'], timeout=4))
         self.run_scenario(scenario)
 
+    def test_condition_search_registers_and_records_insert_delete(self):
+        async def scenario(fake, hub):
+            got = []
+            hub.add_condition_listener(got.append)
+            sub = hub.subscribe(['005930'])
+            # FakeKiwoom.handler는 받은 메시지를 messages에 쌓기만 하므로 조건 응답은 여기서 직접 흉내 낸다.
+            self.assertTrue(await _wait_until(lambda: any(m.get('trnm') == 'CNSRLST' for m in fake.messages)))
+            await fake.send_all({'trnm': 'CNSRLST', 'return_code': 0, 'data': [['1', '다른식'], ['30', '9pay_장중1차']]})
+            self.assertTrue(await _wait_until(lambda: any(m.get('trnm') == 'CNSRREQ' for m in fake.messages)))
+            req = [m for m in fake.messages if m.get('trnm') == 'CNSRREQ'][-1]
+            self.assertEqual((req['seq'], req['search_type'], req['stex_tp']), ('30', '1', 'K'))
+            await fake.send_all({'trnm': 'CNSRREQ', 'return_code': 0, 'seq': '30', 'data': [{'jmcode': 'A005930'}]})
+            self.assertTrue(await _wait_until(lambda: hub.condition_members() == frozenset({'005930'})))
+            await fake.send_all({'trnm': 'REAL', 'data': [{'type': '02', 'name': '조건검색', 'item': '000660',
+                                 'values': {'841': '30', '9001': 'A000660', '843': 'I', '20': '090105'}}]})
+            self.assertTrue(await _wait_until(lambda: len(got) == 1))
+            self.assertEqual({k: got[0][k] for k in ('code', 'kind', 'tradeTime')}, {'code': '000660', 'kind': 'I', 'tradeTime': '090105'})
+            await fake.send_all({'trnm': 'REAL', 'data': [{'type': '02', 'values': {'9001': 'A005930', '843': 'D'}}]})
+            self.assertTrue(await _wait_until(lambda: hub.condition_members() == frozenset({'000660'})))
+            cond = hub.health()['condition']
+            self.assertEqual((cond['seq'], cond['registered'], cond['inserts'], cond['deletes']), ('30', True, 1, 1))
+            # 100건 초과 응답은 등록 실패로 본다(기존 체결 구독은 영향 없음).
+            await fake.send_all({'trnm': 'CNSRREQ', 'return_code': 0, 'return_msg': '검색결과 100건 초과시 실시간 처리되지 않습니다.', 'data': []})
+            self.assertTrue(await _wait_until(lambda: not hub.health()['condition']['registered']))
+            self.assertEqual(hub.condition_members(), frozenset())
+            self.assertTrue(await _wait_until(lambda: hub.live_codes() == frozenset({'005930'})))
+            sub.close()
+        self.run_scenario(scenario, condition_name='9pay_장중1차')
+
+    def test_condition_disabled_sends_nothing(self):
+        async def scenario(fake, hub):
+            sub = hub.subscribe(['005930'])
+            self.assertTrue(await _wait_until(lambda: fake.regs()))
+            self.assertFalse(any(m.get('trnm') == 'CNSRLST' for m in fake.messages))
+            sub.close()
+        self.run_scenario(scenario, condition_name='')
+
     def test_rejected_suffix_retries_without_suffix(self):
         async def scenario(fake, hub):
             hub.subscribe(['005930'])

@@ -42,6 +42,13 @@
 - 추적: `exitTracking.quietLeaderPullback.rules`에 exit-v3 추가(current=exit-v3), 기존 exit-v1/v2 값 유지. 화면 성적 칸 11.33·11.24.
 - 상태: 코드·로컬 테스트 완료(test_exit_plan 연구 구현 대조 포함). 배포 후 운영 응답 확인 필요. 자동매매 반영은 비공개 PR #23 승인 대기. 성과 관측 미측정.
 
+## 관찰: SCN-20261209-KIWOOM-CONDITION
+
+- 대상: 거래량·가격 회복 장중 신호의 후보 유입 경로. 판정식·후보·매도·주문 불변, 편입/이탈 기록만 추가.
+- 이유: 순위 상위만 감시해 늦게 잡음(신호 순간 등락률 중앙값 +9.5%). 영웅문 조건식 실시간 편입으로 전 종목을 본다.
+- 조건식·100건 상한·실측은 WORK_HISTORY 2026-12-09 항목. 추적: 보존 기록 `type:condition`, `/health/realtime` `kiwoom.condition`.
+- 상태: 코드·로컬 테스트·장외 API 확인. 장중 수신·포착 시각 비교 미측정. 비교 결과가 좋으면 편입 종목을 판정 후보로 넣는 변경을 별도 제안.
+
 ## 연구: SCN-20261209-LIVEFLOW-RECHECK
 
 - 대상: 거래량·가격 회복(`liveFlow`)의 장중 신호(`ninepayLive`). 선정식·매도·주문 불변(기록만).
