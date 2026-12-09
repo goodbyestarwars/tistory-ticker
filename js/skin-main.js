@@ -1057,7 +1057,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261208-mobile-mts1';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261209-us-strip-hide';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -2377,6 +2377,10 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           });
         });
       }
+      // 2026-12-09 사용자 지적("아직도 나오는데"): 미국 모드에서 정규장 밖(현물 기준 선택)에는 상단 카드 3개를 통째로 숨긴다.
+      // 그 시간대 ETF 움직임은 아래 주요 ETF 표의 '지금' 열, 지수선물은 [선물] 선택 또는 글로벌 시장지표에서 본다.
+      var indexStrip = dashboardSection.querySelector('.home-index-strip');
+      if (indexStrip) indexStrip.hidden = session.market === 'us' && homeUsSourcePref() !== 'futures' && !usRegularSessionState().open;
       var sessionSignature = session.keys.join('|') + '·' + (session.subtitle || '');
       if (updated && (!updated.dataset || updated.dataset.homeSession !== sessionSignature)) {
         updated.textContent = session.subtitle;

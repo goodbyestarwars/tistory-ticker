@@ -5,6 +5,11 @@
 - 검증: 신규 `test/test_kis_us_rank_keyb.py` 2건(수정 전 1 실패 → 수정 후 통과).
 - 미완료: 배포 후 Oracle 로그에서 OPSQ2001 소멸 확인.
 
+## 2026-12-09 KST 미국 홈 정규장 밖 상단 카드 3개 숨김
+- 목적: PR #1516 뒤에도 정규장 밖 상단에 CME 선물 카드 3개가 계속 보임(사용자 "아직도 나오는데"). 원래 제안은 카드 제거.
+- 변경: `js/skin-main.js` 미국 모드·현물 기준·정규장 밖이면 `.home-index-strip` 숨김(정규장 현물 지수 카드, [선물] 선택 시 선물 카드는 유지). `css/home-market-board.css` `[hidden]` display:none !important, 캐시 버전 갱신.
+- 검증: node 구문, test_us_23h_ui, UTF-8 가드. 배포: master→Pages. 미완료: 운영 화면 확인.
+
 ## 2026-12-09 가상자산 뉴스 영어 제목 → 한국어 번역 복구
 - 원인: `/crypto-news`는 캐시 번역만 붙이고 빠진 제목은 백그라운드 번역으로 넘기는데, Oracle VM에서 무료 gtx 경로가 5분 쿨다운 직후마다 429, MyMemory는 익명 일일 한도 소진 → 50건 중 1건만 한국어(미국 뉴스도 30건 중 16건).
 - 변경: `scripts/cloud-vm/news_aggregator.py` 번역 실패 시 Google dict-chrome-ex 경로(키 없음, 한 요청 최대 25제목, VM 실측 200) → 남은 것만 MyMemory. 실패는 기존처럼 캐시하지 않음. 테스트 1건 추가, 기존 테스트 1건 격리 mock 추가.
