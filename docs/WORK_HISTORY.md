@@ -1,7 +1,16 @@
+<<<<<<< HEAD
 ## 2026-12-09 가상자산 뉴스 영어 제목 → 한국어 번역 복구
 - 원인: `/crypto-news`는 캐시 번역만 붙이고 빠진 제목은 백그라운드 번역으로 넘기는데, Oracle VM에서 무료 gtx 경로가 5분 쿨다운 직후마다 429, MyMemory는 익명 일일 한도 소진 → 50건 중 1건만 한국어(미국 뉴스도 30건 중 16건).
 - 변경: `scripts/cloud-vm/news_aggregator.py` 번역 실패 시 Google dict-chrome-ex 경로(키 없음, 한 요청 최대 25제목, VM 실측 200) → 남은 것만 MyMemory. 실패는 기존처럼 캐시하지 않음. 테스트 1건 추가, 기존 테스트 1건 격리 mock 추가.
 - 검증: 뉴스·번역 관련 테스트 실패 목록이 master 기준선과 동일(기존 6건, Windows fcntl/socket 수집 오류 제외).
+=======
+## 2026-12-09 KIS 미국 순위 조회 KEYB 누락 거절 복구
+- 증상: 20:25 KST부터 미국 상승률(HHDFS76290000)·신고신저가(HHDFS76300000)·거래량(HHDFS76310010) 순위가 NAS/NYS/AMS 모두 `OPSQ2001 ERROR INPUT FIELD NOT FOUND [KEYB]`로 실패(30분 약 6천 줄). 사용자 승인("ㅇㅇ 고쳐").
+- 원인: KIS가 KEYB(NEXT KEY BUFF) 누락 요청을 거절하기 시작. 정상이던 시총·거래대금 순위는 이미 `KEYB: ''`를 보냄. Oracle에서 같은 토큰으로 KEYB 없음=실패, KEYB 빈값=정상 5건 실측. 공식 예제(open-trading-api updown_rate)도 항상 KEYB 전송.
+- 변경(`scripts/cloud-vm/kis_client.py`): 공통 `_fetch_us_rank_rows`가 KEYB 기본값 ''를 넣음(상승률·신고신저가·거래량·거래량급증·체결강도 전부 적용, 기존 값은 유지).
+- 검증: 신규 `test/test_kis_us_rank_keyb.py` 2건(수정 전 1 실패 → 수정 후 통과).
+- 미완료: 배포 후 Oracle 로그에서 OPSQ2001 소멸 확인.
+>>>>>>> da5cc0cd (KIS 미국 순위 조회에 KEYB 기본 전송(OPSQ2001 거절 복구))
 
 ## 2026-12-09 캘린더 일정 점 위치: 숫자 앞 → 숫자 아래 가운데
 - 목적: 사용자 지시 "숫자 앞에 동그라미, 위치 바꿔줘".

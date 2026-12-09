@@ -1028,8 +1028,14 @@ def fetch_us_trade_amount_rank(token, appkey, appsecret, exchange, limit=20):
 
 
 def _fetch_us_rank_rows(token, appkey, appsecret, exchange, path, tr_id, params, limit=20):
-    """해외주식 순위 API의 output2를 공통으로 꺼낸다."""
-    data = _get_overseas_rank(token, appkey, appsecret, path, tr_id, dict(params, EXCD=exchange))
+    """해외주식 순위 API의 output2를 공통으로 꺼낸다.
+
+    2026-12-09 20:25 KST부터 KIS가 KEYB(NEXT KEY BUFF, 다음 페이지 키)가 빠진 요청을
+    'OPSQ2001 ERROR INPUT FIELD NOT FOUND [KEYB]'로 거절한다(상승률·신고신저가·거래량 순위 실측).
+    공식 예제처럼 첫 페이지는 빈 값으로 항상 보낸다."""
+    params = dict(params, EXCD=exchange)
+    params.setdefault('KEYB', '')
+    data = _get_overseas_rank(token, appkey, appsecret, path, tr_id, params)
     rows = data.get('output2') or data.get('output') or []
     if not isinstance(rows, list):
         rows = [rows] if isinstance(rows, dict) else []
