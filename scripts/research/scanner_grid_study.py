@@ -119,12 +119,60 @@ def simulate(O, H, L, C, gidx, gend, lines, tp_a, sk_a, sv_a, cap_a, be_a, R, HD
                 HD[s, x] = hold
 
 
+@njit(cache=True)
+def volume_profile(h, l, c, v, win=250):
+    """매물대(2026-12-09 사용자 아이디어: 현재가 위 빨간 선까지 매물대가 비면 쭉 날아간다).
+    지난 win봉의 (고+저+종)/3 가격에 거래대금을 쌓아 현재 종가 기준으로 잰다.
+    ovh10/ovh20: 현재가~+10%/+20% 구간 거래대금 비중(작을수록 위가 빔), sup10: -10%~현재가 비중(받침),
+    air: 현재가 위 2% 칸 중 비중 4% 이상인 첫 칸까지 거리(없으면 0.4)."""
+    n = len(c)
+    o10 = np.full(n, np.nan)
+    o20 = np.full(n, np.nan)
+    s10 = np.full(n, np.nan)
+    air = np.full(n, np.nan)
+    for i in range(win - 1, n):
+        tot = 0.0
+        a = 0.0
+        b = 0.0
+        sp = 0.0
+        bands = np.zeros(20)
+        ci = c[i]
+        for j in range(i - win + 1, i + 1):
+            tp = (h[j] + l[j] + c[j]) / 3.0
+            val = tp * v[j]
+            tot += val
+            r = tp / ci - 1
+            if 0 < r <= 0.1:
+                a += val
+            if 0 < r <= 0.2:
+                b += val
+            if -0.1 <= r <= 0:
+                sp += val
+            if 0 < r <= 0.4:
+                k = int(r / 0.02)
+                if k >= 20:
+                    k = 19
+                bands[k] += val
+        if tot <= 0:
+            continue
+        o10[i] = a / tot
+        o20[i] = b / tot
+        s10[i] = sp / tot
+        air[i] = 0.4
+        for k in range(20):
+            if bands[k] / tot >= 0.04:
+                air[i] = k * 0.02
+                break
+    return o10, o20, s10, air
+
+
 def roll(s, w, f):
     return getattr(s.rolling(w, min_periods=w), f)()
 
 
 FEATS = ['ret5', 'ret20', 'ret60', 'c_m20', 'c_m60', 'c_m120', 's20', 's60', 'rng20', 'atrp', 'volr', 'lval', 'hl', 'dd',
-         'alow', 'dret', 'gap', 'body', 'ushadow', 'frg20', 'updown', 'kret20', 'k60', 'fin1', 'fin']
+         'alow', 'dret', 'gap', 'body', 'ushadow', 'frg20', 'updown', 'kret20', 'k60', 'fin1', 'fin',
+         'ovh10', 'ovh20', 'sup10', 'air']
 
 
 def load(lab):
@@ -174,6 +222,7 @@ def load(lab):
         f['k60'] = [k60.get(x, np.nan) for x in d]
         fin, fin1 = B.fin_series(d, B.earn_events(earn.get(code)))
         f['fin'], f['fin1'] = fin.astype(float), fin1.astype(float)
+        f['ovh10'], f['ovh20'], f['sup10'], f['air'] = volume_profile(h.values, l.values, c.values, v.values)
         f['liq'] = ((c >= 1000) & (val20 >= 10)).astype(float)
         f['low1'] = l
         f['low20'], f['low40'], f['low60'] = roll(l, 20, 'min'), roll(l, 40, 'min'), roll(l, 60, 'min')
