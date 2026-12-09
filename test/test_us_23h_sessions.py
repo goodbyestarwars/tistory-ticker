@@ -156,7 +156,8 @@ class Observations(unittest.TestCase):
              mock.patch.object(ff.commodity_kis, 'front_brent_code', return_value=None):
             ff.refresh_realtime_all()
             self.assertLessEqual(index.call_count + etf.call_count, len(ff.SYMBOLS))
-            self.assertEqual(etf.call_count, 3)
+            # 핵심 3종 + 홈 '지금' 열 추가 5종 중 주기당 1종(2026-12-10)
+            self.assertEqual(etf.call_count, 4)
             self.assertTrue(all(c.args[0]['category'] != 'index' for c in index.call_args_list))
 
 

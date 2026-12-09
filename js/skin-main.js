@@ -1000,7 +1000,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         // 공통 머리말 아래 ETF 8개를 1일·1개월·YTD 비교 표로 표시한다. 값은 기존 /us-etf-returns.
         + '<div class="hmb-etf ui-content-block" data-home-us-etfs hidden><div class="hmb-summary-head"><strong class="ui-section-title">주요 ETF 수익률</strong><span data-home-us-etfs-meta>1일 · 1개월 · 3개월 · 6개월 · 연초 이후</span></div>'
         + '<div class="hmb-etf-table-wrap"><table class="hmb-etf-table" aria-label="주요 미국 ETF 수익률 비교">'
-        + '<thead><tr><th scope="col">ETF</th><th scope="col" title="직전 미국 종가 대비 현재(프리·정규·애프터) 등락률. 실시간 관측은 QQQ·SPY·SOXX만">지금</th><th scope="col">1일</th><th scope="col">1개월</th><th scope="col">3개월</th><th scope="col">6개월</th><th scope="col">YTD</th></tr></thead>'
+        + '<thead><tr><th scope="col">ETF</th><th scope="col" title="직전 미국 종가 대비 미국 시간외(야간·프리·애프터) 관측 등락률. QQQ·SPY·SOXX는 30초, 나머지는 약 2.5분 간격">지금</th><th scope="col">1일</th><th scope="col">1개월</th><th scope="col">3개월</th><th scope="col">6개월</th><th scope="col">YTD</th></tr></thead>'
         + '<tbody data-home-us-etfs-list></tbody></table></div></div>'
         + '<section class="home-top-disclosures ui-content-block" aria-label="관심종목 주간 공시" data-home-disclosure-section hidden>'
         + '<div class="home-top-disclosures-head home-block-head"><strong class="ui-section-title" data-home-disclosure-field="title">관심종목 주간 공시</strong><span data-home-disclosure-field="meta">최근 7일</span></div>'
@@ -1189,7 +1189,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       }
     }
 
-    // 2026-12-09 사용자 결정: 상단 ETF 카드 대신 표 '지금' 열. 같은 /futures 응답의 QQQ·SPY·SOXX 현재가를
+    // 2026-12-09 사용자 결정: 상단 ETF 카드 대신 표 '지금' 열. 같은 /futures 응답의 ETF 현재가를(2026-12-10 DIA·IWM·SCHD·TLT·GLD 추가)
     // 표의 직전 종가(close)와 비교한다. 관측이 그 종가 이후가 아니거나 30분 넘게 오래되면 '–'(0으로 꾸미지 않음).
     var homeUsEtfCloses = {};
     function fillHomeEtfNow() {
@@ -2904,7 +2904,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (session.closed) return;
       var request = window.QuickIndices && typeof window.QuickIndices.fetchFutures === 'function'
         ? window.QuickIndices.fetchFutures()
-        : fetchHomeJson('https://goodbyestar.cloud/futures?symbols=KOSPI%2CKOSDAQ%2CNASDAQ_INDEX%2CSP500_INDEX%2CNASDAQ100%2CSP500%2CDOW%2CKOSPI200_NIGHT%2CVIX%2CWTI%2CGOLD%2CUSDKRW%2CUS10Y%2CBTC%2CSOX%2CQQQ%2CSPY%2CSOXX&stored_only=true', 12000)
+        : fetchHomeJson('https://goodbyestar.cloud/futures?symbols=KOSPI%2CKOSDAQ%2CNASDAQ_INDEX%2CSP500_INDEX%2CNASDAQ100%2CSP500%2CDOW%2CKOSPI200_NIGHT%2CVIX%2CWTI%2CGOLD%2CUSDKRW%2CUS10Y%2CBTC%2CSOX%2CQQQ%2CSPY%2CSOXX%2CDIA%2CIWM%2CSCHD%2CTLT%2CGLD&stored_only=true', 12000)
           .then(function (data) { return data && data.data ? data.data : []; });
       request.then(renderHomeIndices).catch(function () {
         ['primary', 'secondary'].forEach(function (slot) {
