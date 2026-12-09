@@ -4,6 +4,10 @@
 - 검증: 신규 `test/test_home_etf_now_extra.py` 2건, `test_us_23h_sessions` ETF 호출 수 3→4 갱신(예산 검사 유지). 관련 테스트 수정 전후 동일(기존 Windows 실패 50·오류 1). Oracle에서 5종 실시간 응답 실측: IWM·SCHD·TLT·GLD 값 수신, DIA는 마지막 체결 20분 초과로 기존 규칙대로 미표시.
 - 한계: 미국 정규장 시간에는 기존 3종과 같이 시간외 관측이 없어 '–'.
 
+## 2026-12-10 홈 ETF '지금' 툴팁 KST 중복 제거
+- 변경: `js/skin-main.js` fillHomeEtfNow 툴팁에서 `homeKstTime()`이 이미 붙이는 ' KST'를 한 번 더 붙이던 문자열 제거("07:36 KST KST 관측" → "07:36 KST 관측").
+- 검증: 문자열 1곳 치환, node 구문 검사, U+FFFD 없음. 배포: master → Pages.
+
 ## 2026-12-10 눌림 지정가 매수 거래량 구분 (연구)
 - 목적: 사용자 질문 "눌림 -3% 매수 때 거래량을 같이 봐야 하지 않나". 
 - 변경: `scripts/research/entry_timing_pullback_volume.py`, `docs/ENTRY_TIMING_STUDY_2026-12-09.md` 추가 절. 운영 불변.
