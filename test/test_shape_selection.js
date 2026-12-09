@@ -118,8 +118,11 @@ console.log('shape selection: new shallow candidate, falling negative, scale/mis
     assert.strictEqual(tb.patternDetail.orderAuthorized,false);assert.strictEqual(tb.patternDetail.observationOnly,true);
     assert.strictEqual(out.edgeSignals.counts.surgeNextDay,1);assert.strictEqual(out.edgeSignals.resmomCut,null,'too few stocks for a cross-sectional cut');
     // web: tag rendered, label/history key mapped
+    // 2026-12-09 급등 다음날·갭거래량은 전 기간 탈락으로 화면 태그만 숨긴다(서버 태깅·추적은 유지).
     const html=api.shapeHtml(Object.assign({},tb,{chartShape:tb.patternDetail.shape}));
-    assert.ok(html.indexOf('ps-edge-tag')>0 && html.indexOf('주문 신호 아님')>0);
+    assert.ok(html.indexOf('ps-edge-tag')<0,'hidden failed research tag');
+    const kept=api.shapeHtml(Object.assign({},tb,{chartShape:tb.patternDetail.shape,patternDetail:Object.assign({},tb.patternDetail,{edgeSignals:[{key:'quietLeaderPullback',horizon:'스윙'}]})}));
+    assert.ok(kept.indexOf('ps-edge-tag')>0 && kept.indexOf('주문 신호 아님')>0);
   }finally{fs.rmSync(tmp,{recursive:true,force:true});}
   console.log('edge-v1: surge/gap-volume/limit-up/uptrend rules, ratio-line high + residual momentum, missing index unknown, worker tagging/sorting, web tag OK');
 }

@@ -68,7 +68,7 @@ const src=fs.readFileSync('js/pattern-scan.js','utf8');
 assert.ok(/quietLeaderPullback:'주도주 조용한 눌림'/.test(src));
 assert.ok(/pullbackRebreak:\['rsHighResidual'\],leaderPullback:\['quietLeaderPullback'\]/.test(src));
 assert.ok(/\{key:'leaderPullback',label:'주도주 조용한 눌림'/.test(src),'독립 메뉴');
-assert.ok(/swing: \['bottomFormation', 'pullbackRebreak', 'leaderPullback'/.test(src),'스윙 묶음에 메뉴');
+assert.ok(/swing: \['trendBreakout', 'leaderPullback', 'bottomFormation'\]/.test(src),'스윙 묶음에 메뉴');
 assert.ok(/기본 후보에서 제외합니다/.test(src),'조용함 하위 30% 제외 안내');
 assert.ok(!/quietHtml/.test(src),'조용함 배지는 화면에 표시하지 않음');
 assert.ok(/function renderSimpleList/.test(src) && /자세히 보기/.test(src),'간단 화면 + 자세히 보기 접기');

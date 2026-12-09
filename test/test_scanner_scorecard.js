@@ -11,7 +11,7 @@ assert.ok(make('pullbackRebreak').includes('우위 없음'));
 assert.ok(make('leaderPullback').includes('+11.3%')&&make('leaderPullback').includes('2024~2025.6') && make('leaderPullback').includes('검증 통과'));
 assert.ok(make('longTermQuality').includes('재무 조건 제외 근사'));
 assert.equal(make('unknown'),'');
-assert.ok(/list\.innerHTML=market\+scorecardHtml\(leaderInfoHtml\(selection\)\)/.test(src),'매수후보 위에 표시');
+assert.ok(/list\.innerHTML=market\+researchExitHtml\(activeTab\)\+scorecardHtml\(leaderInfoHtml\(selection\)\)/.test(src),'매수후보 위에 표시');
 { // 주도주 눌림: 매도 기준·실제 추적이 같은 카드 안 행(칩)으로 들어간다
   const mk=sel=>new Function('var escapeHtml=s=>String(s);var activeTab="leaderPullback";function detailFor(){return {};}'+card+grab('leaderInfoHtml')+grab('scorecardHtml')+'return scorecardHtml(leaderInfoHtml('+JSON.stringify(sel)+'));')();
   const h=mk({exitTracking:{quietLeaderPullback:{since:'2026-11-13',signals:2,rules:{'exit-v3':{closed:0,open:2,openAvgPct:1.52}}}}});
