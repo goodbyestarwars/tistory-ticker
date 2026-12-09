@@ -1,3 +1,8 @@
+## 2026-12-09 가상자산 뉴스 영어 제목 → 한국어 번역 복구
+- 원인: `/crypto-news`는 캐시 번역만 붙이고 빠진 제목은 백그라운드 번역으로 넘기는데, Oracle VM에서 무료 gtx 경로가 5분 쿨다운 직후마다 429, MyMemory는 익명 일일 한도 소진 → 50건 중 1건만 한국어(미국 뉴스도 30건 중 16건).
+- 변경: `scripts/cloud-vm/news_aggregator.py` 번역 실패 시 Google dict-chrome-ex 경로(키 없음, 한 요청 최대 25제목, VM 실측 200) → 남은 것만 MyMemory. 실패는 기존처럼 캐시하지 않음. 테스트 1건 추가, 기존 테스트 1건 격리 mock 추가.
+- 검증: 뉴스·번역 관련 테스트 실패 목록이 master 기준선과 동일(기존 6건, Windows fcntl/socket 수집 오류 제외).
+
 ## 2026-12-09 캘린더 일정 점 위치: 숫자 앞 → 숫자 아래 가운데
 - 목적: 사용자 지시 "숫자 앞에 동그라미, 위치 바꿔줘".
 - 변경: `css/stock-calendar.css` `.sc-dot`를 숫자 span 아래 가운데 절대 위치로(숫자 정렬 불변), 휴장 이름표 안 점은 기존처럼 글자 앞(margin 초기화). `js/stock-calendar.js` 주석만.

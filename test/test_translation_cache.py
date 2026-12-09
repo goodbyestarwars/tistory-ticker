@@ -90,5 +90,23 @@ class TranslationCacheTest(unittest.TestCase):
         self.assertEqual(1, len(calls))
 
 
+class TranslationFallbackOrderTest(unittest.TestCase):
+    """2026-12-09: gtx 429·MyMemory 한도 소진 때 dict-chrome-ex 경로가 먼저 쓰인다."""
+
+    def test_rate_limited_gtx_uses_dict_then_mymemory_for_rest(self):
+        import news_aggregator as na
+        calls = []
+        orig = (na._post_translation_form, na._translate_with_mymemory, na._translation_retry_after)
+        self.addCleanup(lambda: (setattr(na, '_post_translation_form', orig[0]),
+                                 setattr(na, '_translate_with_mymemory', orig[1]),
+                                 setattr(na, '_translation_retry_after', orig[2])))
+        na._post_translation_form = lambda url, body: (calls.append('dict'), ['비트코인 상승', 'Ether falls'])[1]
+        na._translate_with_mymemory = lambda titles: (calls.append(('mm', list(titles))), {})[1]
+        na._translation_retry_after = time.time() + 60  # gtx 쿨다운 중
+        result = na._translate_title_batch_unlocked(['Bitcoin rises', 'Ether falls'])
+        self.assertEqual(result, {'Bitcoin rises': '비트코인 상승'})
+        self.assertEqual(calls, ['dict', ('mm', ['Ether falls'])])  # 번역 안 된(원문 그대로) 제목만 MyMemory로
+
+
 if __name__ == '__main__':
     unittest.main()

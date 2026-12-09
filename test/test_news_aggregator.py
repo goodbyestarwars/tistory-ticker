@@ -82,7 +82,7 @@ class NewsAggregatorTests(unittest.TestCase):
             success.__enter__ = mock.Mock(return_value=success)
             success.__exit__ = mock.Mock(return_value=False)
             with mock.patch.object(news_aggregator.urllib.request, 'urlopen', side_effect=[failed, success]) as urlopen, \
-                    mock.patch.object(news_aggregator, '_translate_with_mymemory', return_value={}):
+                    mock.patch.object(news_aggregator, '_translate_with_mymemory', return_value={}),                     mock.patch.object(news_aggregator, '_translate_with_google_dict', return_value={}):
                 self.assertEqual(news_aggregator.translate_news_title('Original headline'), 'Original headline')
                 self.assertNotIn('Original headline', news_aggregator._translation_cache)
                 self.assertEqual(news_aggregator.translate_news_title('Original headline'), '재시도 성공')
