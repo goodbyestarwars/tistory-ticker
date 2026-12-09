@@ -3,6 +3,8 @@
 scripts/fetch_investor_flow.py의 get_token/call_tr 패턴을 그대로 재사용."""
 
 import json
+import os
+import tempfile
 import threading
 import time
 import urllib.error
@@ -15,6 +17,76 @@ BASE_URL = 'https://api.kiwoom.com'
 COMMON_HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
 }
+
+# ---- 시세·차트 조회 공통 속도 제한(2026-12-09 키움 공지: 국내주식 시세/차트 카테고리 유량 '초당 3회'로 일시 감축) ----
+# 같은 앱키를 쓰는 API 서버와 각 스캔(systemd 서비스별 별도 프로세스)이 따로 쉬어 가던 것을, 서버 안 모든 프로세스를 합쳐
+# 시세(/mrkcond)·차트(/chart) 호출 간격을 최소 QUOTE_MIN_GAP_SEC(=초당 2.5회)로 묶는다. 다른 카테고리(종목정보·순위 등)는 그대로.
+# 프로세스 간 공유는 /dev/shm 의 작은 파일 + fcntl 잠금으로 한다(fcntl 이 없는 Windows 테스트 환경은 프로세스 안에서만 묶는다).
+# 키움이 유량 초과로 답하면 1초 쉬고 한 번만 다시 시도한다. 실패를 0이나 정상값으로 바꾸지 않고 기존처럼 오류로 올린다.
+QUOTE_LIMITED_PATHS = ('/api/dostk/mrkcond', '/api/dostk/chart')
+QUOTE_MIN_GAP_SEC = float(os.environ.get('KIWOOM_QUOTE_MIN_GAP_SEC') or 0.4)
+QUOTE_RATE_RETRY_SEC = 1.0
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+_quote_lock = threading.Lock()
+_quote_last = {'t': 0.0}
+
+
+def _quote_state_path():
+    base = '/dev/shm' if os.path.isdir('/dev/shm') else tempfile.gettempdir()
+    return os.path.join(base, 'kiwoom_quote_rate.%s' % (os.getuid() if hasattr(os, 'getuid') else 'user'))
+
+
+def _wait_quote_slot(path, sleep=time.sleep, now=time.time):
+    """시세·차트 경로면 직전 호출(모든 프로세스 합계)과 QUOTE_MIN_GAP_SEC 이상 벌어질 때까지 기다린다."""
+    if path not in QUOTE_LIMITED_PATHS or QUOTE_MIN_GAP_SEC <= 0:
+        return
+    with _quote_lock:
+        if fcntl is None:
+            wait = QUOTE_MIN_GAP_SEC - (now() - _quote_last['t'])
+            if wait > 0:
+                sleep(wait)
+            _quote_last['t'] = now()
+            return
+        try:
+            fd = os.open(_quote_state_path(), os.O_RDWR | os.O_CREAT, 0o600)
+        except OSError:
+            fd = None
+        if fd is None:   # 공유 파일을 못 열면 프로세스 안에서라도 묶는다
+            wait = QUOTE_MIN_GAP_SEC - (now() - _quote_last['t'])
+            if wait > 0:
+                sleep(wait)
+            _quote_last['t'] = now()
+            return
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            try:
+                last = float(os.pread(fd, 32, 0).decode('ascii').strip() or 0)
+            except (ValueError, OSError):
+                last = 0.0
+            wait = QUOTE_MIN_GAP_SEC - (now() - last)
+            if 0 < wait <= 5:
+                sleep(wait)
+            stamp = ('%.6f' % now()).ljust(32).encode('ascii')
+            os.pwrite(fd, stamp, 0)
+        finally:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            finally:
+                os.close(fd)
+
+
+def is_rate_limited(status=None, payload=None, detail=''):
+    """키움 유량 초과 응답인지 본다(HTTP 429 또는 '허용된 요청 개수 초과'류 메시지)."""
+    if status == 429:
+        return True
+    text = str(detail or '')
+    if isinstance(payload, dict):
+        text += ' ' + str(payload.get('return_msg') or '')
+    return '초과' in text and ('요청' in text or '호출' in text or '유량' in text)
+
 
 _token_lock = threading.Lock()
 _token_cache = {'token': None, 'expires_at': 0}
@@ -120,7 +192,8 @@ def get_token(appkey, secretkey):
         return token
 
 
-def call_tr(token, api_id, path, body):
+def call_tr(token, api_id, path, body, _retried=False):
+    _wait_quote_slot(path)
     req = urllib.request.Request(
         BASE_URL + path,
         data=json.dumps(body).encode('utf-8'),
@@ -136,10 +209,16 @@ def call_tr(token, api_id, path, body):
         with urllib.request.urlopen(req, timeout=15) as res:
             payload = json.loads(res.read().decode('utf-8'))
     except urllib.error.HTTPError as e:
-        body = e.read().decode('utf-8', 'ignore')
+        body_text = e.read().decode('utf-8', 'ignore')
         if e.code in (401, 403):
             invalidate_token(token)
-        raise RuntimeError('%s HTTP %s: %s' % (api_id, e.code, body))
+        if not _retried and path in QUOTE_LIMITED_PATHS and is_rate_limited(e.code, None, body_text):
+            time.sleep(QUOTE_RATE_RETRY_SEC)
+            return call_tr(token, api_id, path, body, True)
+        raise RuntimeError('%s HTTP %s: %s' % (api_id, e.code, body_text))
+    if not _retried and path in QUOTE_LIMITED_PATHS and is_rate_limited(None, payload):
+        time.sleep(QUOTE_RATE_RETRY_SEC)
+        return call_tr(token, api_id, path, body, True)
     # 키움은 토큰이 죽어도 HTTP 200에 return_code=3으로 답한다. 여기서 잡아 두지 않으면
     # 호출부는 그냥 '데이터 없음'으로 보고 넘어가고, 캐시된 죽은 토큰은 그대로 남는다.
     if is_token_invalid(payload):
@@ -162,6 +241,7 @@ def call_tr_pages(token, api_id, path, body, max_pages=8, sleep=time.sleep, gap_
         if cont_yn == 'Y' and next_key:
             headers['cont-yn'] = 'Y'
             headers['next-key'] = next_key
+        _wait_quote_slot(path)
         req = urllib.request.Request(BASE_URL + path, data=json.dumps(body).encode('utf-8'),
                                      headers=headers, method='POST')
         try:
