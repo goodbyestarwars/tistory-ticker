@@ -1205,7 +1205,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var rate = (price / base.close - 1) * 100;
         cell.textContent = window.NineUI.signedPercent(Math.round(rate * 100) / 100);
         cell.className = rate > 0 ? 'home-positive' : rate < 0 ? 'home-negative' : 'home-neutral';
-        cell.title = base.date + ' 종가 ' + base.close + ' 대비 · 현재 ' + price + ' · ' + homeKstTime(item.source_at) + ' KST 관측';
+        cell.title = base.date + ' 종가 ' + base.close + ' 대비 · 현재 ' + price + ' · ' + homeKstTime(item.source_at) + ' 관측';
       });
     }
 
