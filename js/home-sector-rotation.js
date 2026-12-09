@@ -10,7 +10,7 @@
   // SPY 대비로 분류한 /us-sector-rotation을 읽는다. 응답 모양은 국내판과 같다.
   var US_API = 'https://goodbyestar.cloud/us-sector-rotation';
   var US_HELP = 'S&P500 섹터 ETF 11개(XLK·XLF 등)를 SPY 대비 상대강도, 최근 5일 순위 변화, 거래대금 강도, ETF가 자기 20일 평균 위에 있는지로 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 미국 일봉 종가 기준입니다.';
-  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261206-matrix-top';
+  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261209-hot-mark';
   var COLUMNS = [
     { key: 'emerging', label: '유입', desc: '새롭게 강해지는 업종', cls: 'is-emerging' },
     { key: 'leading', label: '주도', desc: '시장을 이끄는 업종', cls: 'is-leading' },
@@ -20,6 +20,7 @@
   var PER_COLUMN = 3;
   var HELP = '사이트 공통 세부 섹터의 구성종목 기준입니다. 공개 표준 업종을 쉬운 이름으로 바꾸고 확인된 주력 사업을 반영한 표시 분류입니다. 공식 업종·당시 구성종목 복원과 다릅니다. 시장 대비 상대강도, 최근 5일 순위 변화, 업종 내부 확산도와 거래대금을 종합해 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 일봉 종가 확정 기준이며 장중에는 바뀌지 않습니다.';
   var PHASE_LABEL = { EMERGING: '유입', LEADING: '주도', WEAKENING: '둔화', LAGGING: '이탈', NEUTRAL: '중립' };
+  var hotListening = false;
   var data = null, period = 5, timer = null, resizeObserver = null, mutationObserver = null, alignmentObserver = null;
   var host = null;
   var cache = {};
@@ -84,6 +85,10 @@
     var my = Math.max.apply(null, pts.map(function (p) { return Math.abs(p.y); })) || 1;
     function sx(v) { return P + (v / mx + 1) / 2 * (W - 2 * P); }
     function sy(v) { return PY + (1 - (v / my + 1) / 2) * (H - 2 * PY); }
+    // 오늘 HOT은 오늘 장중 값이므로 과거 날짜·미국 화면에서는 강조하지 않는다.
+    var hotName = typeof window.__nineHotSector === 'string' && !isUs() && !data.historical && !(host && host.hasAttribute('data-hsr-date')) ? window.__nineHotSector : '';
+    var hot = hotName ? pts.filter(function (p) { return p.it.sector === hotName; })[0] : null;
+    if (hot) pts = [hot].concat(pts.filter(function (p) { return p !== hot; }));  // 이름표 자리를 HOT 섹터가 먼저 잡는다.
     var labelled = pts.slice().sort(function (a, b) { return (Math.abs(b.x) / mx + Math.abs(b.y) / my) - (Math.abs(a.x) / mx + Math.abs(a.y) / my); }).slice(0, 12);
     var placed = [];   // 이름표 후보 위치(옆·반대편·위·아래) 중 다른 이름표·점과 겹치지 않는 첫 자리에 둔다. 모두 막히면 점만 둔다(눌러서 확인).
     function free(x0, y0, w, self) {
@@ -92,11 +97,13 @@
         && !pts.some(function (q) { var qx = sx(q.x), qy = sy(q.y); return q !== self && qx > x0 - 5 && qx < x0 + w + 5 && qy > y0 - 5 && qy < y0 + 19; });
     }
     var dots = pts.map(function (p) {
-      var name = p.it.sector.replace(/\//g, '·'), cx = sx(p.x), cy = sy(p.y), label = '';
-      if (labelled.indexOf(p) >= 0) {
+      var name = p.it.sector.replace(/\//g, '·'), cx = sx(p.x), cy = sy(p.y), label = '', isHot = p === hot;
+      if (isHot) name = '🔥 ' + name + ' 오늘 HOT';
+      if (isHot || labelled.indexOf(p) >= 0) {
         var w = name.length * 12 + 4, right = p.x <= mx * 0.55;
         var cands = [[right ? cx + 8 : cx - 8 - w, cy - 8, right ? 'start' : 'end'], [right ? cx - 8 - w : cx + 8, cy - 8, right ? 'end' : 'start'],
           [cx - w / 2, cy - 22, 'middle'], [cx - w / 2, cy + 7, 'middle']];
+        if (isHot) cands = cands.concat([[cx - w / 2, cy - 36, 'middle'], [cx - w / 2, cy + 21, 'middle']]);
         for (var c = 0; c < cands.length; c++) {
           var k = cands[c];
           if (!free(k[0], k[1], w, p)) continue;
@@ -107,9 +114,11 @@
         }
       }
       var quadrant = p.x > 0 && p.y > 0 ? 'is-quadrant-up' : p.x < 0 && p.y < 0 ? 'is-quadrant-down' : 'is-quadrant-neutral';
-      return '<g class="hsr-pt ' + quadrant + ' ' + (PHASE_CLS[p.it.phase] || 'is-neutral') + '" role="button" tabindex="0" aria-label="' + esc(name + ' 상세 보기') + '" data-sector="' + esc(p.it.sector) + '"><title>' + esc(name + ' · 5일 ' + pct(p.y) + ' · 20일 ' + pct(p.x)) + '</title>'
-        + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5"></circle>' + label + '</g>';
-    }).join('');
+      return '<g class="hsr-pt ' + quadrant + ' ' + (PHASE_CLS[p.it.phase] || 'is-neutral') + (isHot ? ' is-hot' : '') + '" role="button" tabindex="0" aria-label="' + esc(name + ' 상세 보기') + '" data-sector="' + esc(p.it.sector) + '"><title>' + esc(name + ' · 5일 ' + pct(p.y) + ' · 20일 ' + pct(p.x)) + '</title>'
+        + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (isHot ? 7 : 5) + '"></circle>' + label + '</g>';
+    });
+    if (hot) dots.push(dots.shift());  // 강조 점은 맨 위에 그린다.
+    dots = dots.join('');
     var cx0 = sx(0), cy0 = sy(0);
     return '<div class="hsr-map"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="업종 로테이션 4분면 지도">'
       + '<rect class="hsr-q is-lead" x="' + cx0 + '" y="0" width="' + (W - cx0) + '" height="' + cy0 + '"></rect>'
@@ -122,7 +131,7 @@
       + '<text class="hsr-qlabel" x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end">강했지만 식는 중</text>'
       + '<text class="hsr-qlabel" x="6" y="' + (H - 6) + '">약하고 더 약해짐</text>'
       + dots + '</svg>'
-      + '<p class="hsr-map-note">가로 20일 · 세로 5일 시장 대비 상대수익<br>점 색: 우상단 빨강 · 좌하단 파랑 · 나머지 회색. 단계 분류는 오른쪽 목록 기준입니다.<br>실제 자금 유입·유출액이 아닙니다. 점을 누르면 상세가 열립니다.</p></div>';
+      + '<p class="hsr-map-note">' + (hot ? '🔥 오늘 HOT은 오늘 장중 거래대금 상위 섹터이고, 지도 위치는 ' + esc(String(data.date || '').slice(5).replace('-', '.')) + ' 종가까지의 5·20일 흐름이라 서로 다를 수 있습니다.<br>' : '') + '가로 20일 · 세로 5일 시장 대비 상대수익<br>점 색: 우상단 빨강 · 좌하단 파랑 · 나머지 회색. 단계 분류는 오른쪽 목록 기준입니다.<br>실제 자금 유입·유출액이 아닙니다. 점을 누르면 상세가 열립니다.</p></div>';
   }
 
   function renderChart() {
@@ -329,6 +338,7 @@
       }); resizeObserver.observe(host);
     }
     load();
+    if (!hotListening) { hotListening = true; document.addEventListener('nine:hot-sector', function () { if (data) renderChart(); }); }
     // 홈의 한국/미국 탭이 바뀌면 skin-main.js가 data-us를 바꾼다 - 그때 맞는 시장 데이터로 다시 그린다.
     if (typeof MutationObserver === 'function') {
       mutationObserver = new MutationObserver(function () { load(); }); mutationObserver.observe(host, { attributes: true, attributeFilter: ['data-us'] });

@@ -1450,10 +1450,19 @@
     return top[0] ? Object.assign({}, top[0], { __hotRank: 1 }) : null;
   }
 
+  // 2026-12-09 사용자 지적: HOT 섹터가 업종 로테이션 지도에서 이름표 없이 묻혀 안 보였다.
+  // 같은 분류(familiar-v3) 이름을 공유해 지도가 해당 점을 강조하게 한다(값·분류는 각자 원본 그대로).
+  function announceHotSector_(name) {
+    if (global.__nineHotSector === name) return;
+    global.__nineHotSector = name;
+    try { document.dispatchEvent(new CustomEvent('nine:hot-sector', { detail: { sector: name } })); } catch (e) {}
+  }
+
   function renderHotTheme_(row) {
     var strip = document.querySelector('[data-hot-theme]');
     if (!strip) return;
-    if (!row || !row.industry) { strip.hidden = true; return; }
+    if (!row || !row.industry) { strip.hidden = true; announceHotSector_(null); return; }
+    announceHotSector_(String(row.industry));
     var rate = indicatorNumber_(row.avg_change_rate);
     var stocks = (row.stocks || []).slice().sort(function (a, b) {
       var ar = indicatorNumber_(a.change_rate), br = indicatorNumber_(b.change_rate);
@@ -4352,7 +4361,7 @@
     }
     if (global.HomeSectorRotation && (!host.hasAttribute('data-hsr-date') || typeof global.HomeSectorRotation.create === 'function')) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261206-matrix-top';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261209-hot-mark';
     script.onload = mount;
     document.head.appendChild(script);
   }

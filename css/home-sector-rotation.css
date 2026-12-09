@@ -136,6 +136,10 @@ html.dark .hsr-q.is-lead, html.dark .hsr-q.is-lag { opacity:.13; }
 .hsr-pt text { fill: currentColor; font-size: 11.5px; paint-order: stroke; stroke: var(--card-bg, #fff); stroke-width: 3px; }
 html.dark .hsr-pt circle { stroke: var(--dk-card, #1a1b1d); }
 html.dark .hsr-pt text { stroke: var(--dk-card, #1a1b1d); }
+/* 2026-12-09 증시온도 HOT 섹터 강조 */
+.hsr-pt.is-hot circle { stroke:#f08c00; stroke-width:3; }
+.hsr-pt.is-hot text { font-weight:700; fill:#d9480f; }
+html.dark .hsr-pt.is-hot text { fill:#ffa94d; }
 .hsr-map-note { margin: 18px 0 0; font-size: 11px; line-height:1.65; color:var(--text-sub); }
 
 /* SVG-only viewport; the phase tiles stay at their original size. */
