@@ -3,6 +3,9 @@
 - 변경: `js/auto-trader.js` 잠금 폼 입력 name `password`→`pw`(서버 전송 키 `password`는 그대로), `js/skin-main.js` 버전 `20261209-acct-lock-pw`.
 - 검증: 운영 페이지에서 confirm 가로채기로 원인 스택 확인, name 변경 후 클릭 시 확인창 0회. `node --check` 통과.
 
+## 2026-12-09 KST 오늘 장중 흐름 기관 선 파란색
+- 변경: `js/market-temp.js` 코스피·코스닥 누적 순매수 기관 선·범례 색 보라(#7048e8)→파랑(#1c7ed6). 검증: node 구문·UTF-8 가드. 배포: master→Pages.
+
 ## 2026-12-09 주도주 칸 신규 매수분 스윙 매도(exit-sw1) 승인 반영
 - 목적: 사용자 승인 "새로 사는 종목만 스윙 규칙".
 - 변경: 비공개 autotrader-private PR #24(d5e001b) — 2026-12-10 이후 매수한 주도주 칸만 손절 -3%(종가 확인)·익절 +30%·+8% 뒤 고점 종가 -8% 추적·최대 10거래일. 기존 보유는 exit-v3. 이 저장소: `js/auto-trader.js` 새 사유 4개 문구, `quant-autotrade/docs/TRADING_RULES.md`.
