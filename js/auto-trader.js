@@ -1617,9 +1617,9 @@
     };
     return '<section class="at-card at-gate" aria-labelledby="at-gate-title"><h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + lead + '</p>'
       + '<form data-gate-form novalidate>'
-      + (gateMode === 'unlock' ? field('password', '비밀번호', 'current-password') : '')
+      + (gateMode === 'unlock' ? field('pw', '비밀번호', 'current-password') : '')
       + (gateMode === 'change' ? field('current', '현재 비밀번호', 'current-password') : '')
-      + (gateMode !== 'unlock' ? field('password', '새 비밀번호(4~64자)', 'new-password') + field('confirm', '새 비밀번호 확인', 'new-password') : '')
+      + (gateMode !== 'unlock' ? field('pw', '새 비밀번호(4~64자)', 'new-password') + field('confirm', '새 비밀번호 확인', 'new-password') : '')
       + (gateMsg ? '<p class="at-error" role="alert">' + esc(gateMsg) + '</p>' : '')
       + '<div class="at-gate-actions"><button type="submit" class="at-ctl-btn is-go"' + (gateBusy ? ' disabled' : '') + '>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</button>'
       + (gateMode === 'change' ? '<button type="button" class="at-ctl-btn" data-gate-cancel>취소</button>' : '') + '</div></form></section>';
@@ -1636,7 +1636,7 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       if (gateBusy) return;
-      var el = form.elements, password = el.password.value;
+      var el = form.elements, password = el.pw.value;
       if (gateMode !== 'unlock') {
         if (password.length < 4 || password.length > 64 || password !== password.trim()) { showGate(gateMode, GATE_ERR[400]); return; }
         if (password !== el.confirm.value) { showGate(gateMode, '새 비밀번호 확인이 일치하지 않습니다.'); return; }
