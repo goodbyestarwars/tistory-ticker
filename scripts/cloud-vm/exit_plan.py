@@ -28,6 +28,8 @@ CURRENT = 'exit-v3'
 # 전체 1,068건 평균 +0.99%·승률 46%·PF 1.18, 2024-12~2025-11 +2.25%(PF 1.47), 2025-12~ +0.10%(PF 1.02).
 BREAKOUT_RULES = {
     'exit-sb1': dict(version='exit-sb1', stopLossPct=-10, takeProfitPct=15, protectMa=None, maxHoldDays=40),
+    # 2026-12-09 사용자 승인: 손절 -3% 종가 확인 · 익절 +15% · 최대 20거래일(docs/SCANNER_ALGO_STUDY_2026-12-09.md 부록).
+    'exit-sb2': dict(version='exit-sb2', stopLossPct=-3, stopBasis='close', takeProfitPct=15, protectMa=None, maxHoldDays=20),
 }
 
 
@@ -73,17 +75,17 @@ def simulate(bars, i, rule):
             # 익절: 고가가 닿으면 max(그날 시가, 익절가)에 판다(갭 상승 반영). 같은 날 손절이 먼저다(보수적).
             px = max(float(b['open']), take)
             return dict(status='closed', ret=px / entry - 1 - COST, days=days, reason='takeProfit', exitDate=b['date'])
-        if period is None:
-            continue
-        if float(b['high']) >= entry * (1 + ARM_PCT):
-            armed = True
-        if armed:
-            ma = _ma(closes, k, period)
-            if ma is not None and closes[k] < ma:
-                if k + 1 < n:
-                    return dict(status='closed', ret=float(bars[k + 1]['open']) / entry - 1 - COST, days=days + 1,
-                                reason='protect', exitDate=bars[k + 1]['date'])
-                return dict(status='open', ret=closes[k] / entry - 1 - COST, days=days, reason='pendingExit')
+        # 2026-12-09: 보호 이평이 없는 규칙(exit-sb2)도 아래 종가 손절 판정까지 가도록 continue 대신 블록으로 감쌌다(exit-v1~v3 순서 불변).
+        if period is not None:
+            if float(b['high']) >= entry * (1 + ARM_PCT):
+                armed = True
+            if armed:
+                ma = _ma(closes, k, period)
+                if ma is not None and closes[k] < ma:
+                    if k + 1 < n:
+                        return dict(status='closed', ret=float(bars[k + 1]['open']) / entry - 1 - COST, days=days + 1,
+                                    reason='protect', exitDate=bars[k + 1]['date'])
+                    return dict(status='open', ret=closes[k] / entry - 1 - COST, days=days, reason='pendingExit')
         if close_stop and closes[k] <= stop:
             if k + 1 >= n:
                 return dict(status='open', ret=closes[k] / entry - 1 - COST, days=days, reason='pendingStop')

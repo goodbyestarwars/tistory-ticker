@@ -1,3 +1,9 @@
+## 2026-12-09 옆배열 돌파 단타 조건·최대 20일(exit-sb2)
+- 목적: 사용자 "20일로 바꿔"(검증 뒤 승인).
+- 변경: `scripts/cloud-vm/shape_scan.js` 단타 조건(sideDayFilter) 미통과 신호는 연구 목록, 정식 후보 exitPlan exit-sb2(손절 -3% 종가 확인·익절 +15%·20일). `scripts/cloud-vm/exit_plan.py` exit-sb2 추가·보호 이평 없는 규칙 종가 손절 판정 수정, `shape_scan.py` 추적 current exit-sb2. `js/pattern-scan.js` 연구 권장·설명·성적 카드 규칙. autotrader-private PR #26(eb3778a) 주문 경로 같은 조건·20일. 대장 SCN-20261209-SIDE-SB2.
+- 검증: test_exit_plan(+exit-sb2 4개)·test_shape_selection.py 27 통과, test_breakout_edges(필터 미통과 → 연구)·test_quiet_leader·test_scanner_scorecard·test_shape_selection·test_scanner_groups·test_scanner_terminal·test_utf8_asset_guard·test_market_temp_checkpoint_rules 통과. 비공개 79개 통과, 전체 실패 16 기준선 동일.
+- 미완료: Oracle 다음 스캔(평일 20:10) 응답 확인, 실계좌 엔진은 사용자 중지.
+
 ## 2026-12-09 옆배열 돌파 exit-sb2 병합
 - 사용자 승인 "병합해 허용할께" → autotrader-private PR #25 병합(364102b), Google VM pull 확인. 실계좌 엔진은 사용자 중지 상태. 화면 문구·TRADING_RULES 상태 갱신.
 

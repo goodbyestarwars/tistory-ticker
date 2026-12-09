@@ -41,7 +41,14 @@ try{
   fs.writeFileSync(file,JSON.stringify({code:'000100',name:'돌파합성',daily:bars,financialScreen:{passed:false}})+'\n');
   fs.writeFileSync(bench,JSON.stringify({KOSPI:kospi(2),KOSDAQ:kospi(2)}));
   const out=JSON.parse(cp.execFileSync(process.execPath,['scripts/cloud-vm/shape_scan.js',file,bench],{encoding:'utf8'}));
-  for(const [group,key] of [['sideBreakout','revSideBreakout'],['upMarketLeader','upMarketLeader']]){
+  // 2026-12-09 옆배열 돌파는 단타 조건(변동성 6.6%↑·5일 +22.5%↑) 미통과면 연구 목록(restHidden)으로만 남는다.
+  const side=out.research.sideBreakout.filter(r=>r.patternDetail.status==='SIDE_FILTER_OUT');
+  assert.strictEqual(out.groups.sideBreakout.length,0,'합성 차트는 5일 +22.5% 미만이라 정식 후보 아님');
+  assert.strictEqual(side.length,1);assert.strictEqual(out.edgeSignals.counts.revSideBreakout,1,'연구 추적 수는 그대로 센다');
+  {const d=side[0].patternDetail;assert.strictEqual(d.promotedEdge,false);assert.strictEqual(d.restHidden,true);
+   assert.strictEqual(d.sideFilter.pass,false);assert.ok(Number.isFinite(d.sideFilter.ret5Pct));
+   assert.strictEqual(d.exitPlan.version,'exit-sb2');assert.strictEqual(d.exitPlan.stopLossPct,-3);assert.strictEqual(d.exitPlan.maxHoldDays,20);}
+  for(const [group,key] of [['upMarketLeader','upMarketLeader']]){
     const rows=out.groups[group];
     assert.strictEqual(rows.length,1,group+' 후보 1건');
     const d=rows[0].patternDetail;
@@ -49,8 +56,7 @@ try{
     assert.strictEqual(d.edgeSignals[0].key,key);
     assert.ok(rows[0].score>=90);
     assert.strictEqual(out.edgeSignals.counts[key],1);
-    if(key==='revSideBreakout'){assert.strictEqual(d.exitPlan.version,'exit-sb1');assert.strictEqual(d.exitPlan.stopLossPct,-10);assert.strictEqual(d.exitPlan.maxHoldDays,40);}
-    else assert.strictEqual(d.exitPlan,undefined);
+    assert.strictEqual(d.exitPlan,undefined);
   }
 }finally{fs.rmSync(temp,{recursive:true,force:true});}
 
