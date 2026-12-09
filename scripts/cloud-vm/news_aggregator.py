@@ -543,6 +543,70 @@ def _request_translation_payload(query):
             raise original_error
 
 
+TRANSLATION_DICT_URL = 'https://clients5.google.com/translate_a/t'
+TRANSLATION_DICT_BATCH = 25
+
+
+def _post_translation_form(url, body):
+    """POST form body; urllib first, curl fallback (same TLS reasoning as _request_translation_payload)."""
+    try:
+        request = urllib.request.Request(url, data=body, headers={
+            'User-Agent': 'Mozilla/5.0',
+            'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8',
+        })
+        with urllib.request.urlopen(request, timeout=TRANSLATION_TIMEOUT_SEC) as response:
+            return json.loads(response.read().decode('utf-8'))
+    except urllib.error.HTTPError:
+        raise
+    except Exception:
+        completed = subprocess.run(
+            ['curl', '--fail', '--silent', '--show-error', '--max-time', str(TRANSLATION_TIMEOUT_SEC),
+             '-X', 'POST', '--data-binary', '@-',
+             '-H', 'Content-Type: application/x-www-form-urlencoded;charset=utf-8', url],
+            input=body, capture_output=True, check=True, timeout=TRANSLATION_TIMEOUT_SEC + 2)
+        return json.loads(completed.stdout.decode('utf-8'))
+
+
+def _translate_with_google_dict(titles):
+    """2026-12-09: 키 없는 두 번째 무료 번역 경로.
+
+    운영 실측: Oracle VM에서 기존 gtx 경로는 5분 쿨다운이 끝나자마자 다시 429, MyMemory는
+    익명 일일 한도 소진으로 가상자산 뉴스 50건 중 1건만 한국어였다. 같은 시각 Google
+    dict-chrome-ex 경로는 200이었고 q를 여러 개 보내면 한 요청에 여러 제목을 순서대로
+    돌려준다. 실패는 캐시하지 않고 빈 결과로 돌아가 MyMemory로 넘긴다.
+    """
+    titles = [str(title or '').strip() for title in titles]
+    titles = [title for title in titles if title]
+    result = {}
+    url = TRANSLATION_DICT_URL + '?' + urllib.parse.urlencode({'client': 'dict-chrome-ex', 'sl': 'en', 'tl': 'ko'})
+    for start in range(0, len(titles), TRANSLATION_DICT_BATCH):
+        chunk = titles[start:start + TRANSLATION_DICT_BATCH]
+        body = urllib.parse.urlencode([('q', title[:500]) for title in chunk]).encode('utf-8')
+        try:
+            payload = _post_translation_form(url, body)
+        except Exception:
+            logger.warning('Google dict news title translation failed', exc_info=True)
+            break
+        if not isinstance(payload, list) or len(payload) != len(chunk):
+            continue
+        for title, translated in zip(chunk, payload):
+            if isinstance(translated, list):  # sl=auto 응답 형태 [번역, 감지언어] 대비
+                translated = translated[0] if translated else ''
+            translated = html.unescape(str(translated or '')).replace('​', '').strip()
+            if _valid_translation(title, translated):
+                result[title] = translated
+    return result
+
+
+def _translate_fallback(titles):
+    """gtx가 막혔을 때: dict-chrome-ex 먼저, 남은 제목만 MyMemory."""
+    result = _translate_with_google_dict(titles)
+    missing = [title for title in titles if str(title or '').strip() and str(title).strip() not in result]
+    if missing:
+        result.update(_translate_with_mymemory(missing))
+    return result
+
+
 def _translate_with_mymemory(titles):
     """Free, keyless fallback used only while Google rejects the VM.
 
@@ -606,7 +670,7 @@ def _translate_title_batch_unlocked(titles):
     if not titles:
         return {}
     if time.time() < _translation_retry_after:
-        return _translate_with_mymemory(titles)
+        return _translate_fallback(titles)
     joined = '\n'.join('<<<%d>>> %s' % (index, title[:500]) for index, title in enumerate(titles))
     try:
         query = urllib.parse.urlencode({
@@ -625,7 +689,7 @@ def _translate_title_batch_unlocked(titles):
                 result[titles[index]] = translated.strip()
         missing = [title for title in titles if title not in result]
         if missing:
-            result.update(_translate_with_mymemory(missing))
+            result.update(_translate_fallback(missing))
         return result
     except urllib.error.HTTPError as error:
         if error.code == 429:
@@ -633,10 +697,10 @@ def _translate_title_batch_unlocked(titles):
             logger.warning('News title translation rate limited; retry delayed')
         else:
             logger.warning('News title translation HTTP failure: %s', error.code)
-        return _translate_with_mymemory(titles)
+        return _translate_fallback(titles)
     except Exception:
         logger.warning('News title translation failed', exc_info=True)
-        return _translate_with_mymemory(titles)
+        return _translate_fallback(titles)
 
 
 def _translate_title_batch(titles):
