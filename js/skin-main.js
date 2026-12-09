@@ -1101,7 +1101,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         homeSummarySlot = document.createComment('home-summary-original-slot');
         summary.parentNode.insertBefore(homeSummarySlot, summary);
       }
-      var nightParent = isUs && homeMobileMarket && homeMobileMarket.matches ? market : news;
+      // 2026-12-09 사용자 요청("야간선물 box를 왼쪽으로 옮겨서 가로를 맞춰줘"): 미국 모드는 PC에서도 야간선물을 왼쪽 시장 칸 맨 아래에 둔다
+      // (오른쪽 뉴스 칸 아래에 붙어 왼쪽 칸 밑이 비던 문제). 국내 모드는 기존대로 뉴스 칸.
+      var nightParent = isUs ? market : news;
       if (nightFutures.parentNode !== nightParent) nightParent.appendChild(nightFutures);
       if (isUs) {
         summary.setAttribute('data-home-global-panel', '');
