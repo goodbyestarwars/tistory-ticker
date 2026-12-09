@@ -209,6 +209,8 @@ body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-strip 
   padding: 0; border: 0;
   background: transparent;
 }
+/* 2026-12-09: 미국 정규장 밖 상단 카드 숨김 — display:grid가 [hidden]을 덮지 않게 */
+body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-strip[hidden], .home-index-strip[hidden] { display: none !important; }
 body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-card {
   min-width: 0; padding: var(--ui-card-padding-lg); border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
