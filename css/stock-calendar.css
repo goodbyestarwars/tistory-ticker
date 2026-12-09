@@ -189,7 +189,7 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
 #stock-calendar .sc-holiday-tag { display: inline-flex; align-items: center; }
 #stock-calendar .sc-holiday-tag .sc-dot {
   position: static; flex: 0 0 auto; width: 5px; height: 5px;
-  margin-right: 3px; transform: none;
+  margin: 0 3px 0 0; transform: none;
 }
 #stock-calendar .sc-day.sc-kr-holiday .sc-holiday-tag { color: var(--sc-retro-sunday); }
 #stock-calendar .sc-day.sc-today .sc-holiday-tag { color: #fff; }
@@ -209,12 +209,13 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
 /* 2026-09-01 색감 정리: 점이 주황(#d97706)이라 이 화면에서 유일한 난색이었고,
    금융 화면에서는 '경고'로 읽힌다. 헤더 주석대로 이 화면의 포인트는 차분한 네이비이므로
    점도 같은 계열로 맞춘다. 크기도 4px는 모바일에서 잘 안 보여 5px로 키운다. */
-/* 2026-12-04 사용자 지시: 점은 숫자 앞(왼쪽, 숫자 세로 가운데). 숫자 span 기준 절대 위치라 숫자 자리·정렬을 밀지 않는다. */
+/* 2026-12-09 사용자 지시("숫자 앞에 동그라미, 위치 바꿔줘"): 점은 숫자 아래 가운데. 휴장 이름표가 숫자 아래에 붙는 것과 같은 축.
+   숫자 span 기준 절대 위치라 숫자 자리·정렬을 밀지 않는다(12-04 숫자 앞 → 12-09 숫자 아래). */
 #stock-calendar .sc-day-number { position: relative; }
 #stock-calendar .sc-dot {
   width: 6px; height: 6px; border-radius: 50%;
-  background: var(--sc-accent); position: absolute; right: 100%; top: 50%;
-  margin-right: clamp(3px, .5vw, 5px); transform: translateY(-50%);
+  background: var(--sc-accent); position: absolute; left: 50%; top: 100%;
+  margin-top: clamp(3px, .5vw, 5px); transform: translateX(-50%);
 }
 #stock-calendar .sc-loading,
 #stock-calendar .sc-error {
