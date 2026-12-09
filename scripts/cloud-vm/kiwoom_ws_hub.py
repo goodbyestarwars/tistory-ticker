@@ -35,6 +35,7 @@ import kiwoom_client
 logger = logging.getLogger('kiwoom_ws_hub')
 
 KIWOOM_WS_URL = 'wss://api.kiwoom.com:10000/api/dostk/websocket'
+DEFAULT_CONDITION_NAME = '9pay_장중1차'
 DEFAULT_MAX_CODES = 200
 DEFAULT_CODE_SUFFIX = '_AL'
 DEFAULT_WATCHDOG_SEC = 180
@@ -127,7 +128,7 @@ class KiwoomWsHub:
                  max_codes=None, code_suffix=None, watchdog_sec=None,
                  reconnect_min_sec=RECONNECT_MIN_SEC, reconnect_max_sec=RECONNECT_MAX_SEC,
                  reg_min_gap_sec=REG_MIN_GAP_SEC, reg_ack_grace_sec=REG_ACK_GRACE_SEC,
-                 idle_close_sec=IDLE_CLOSE_SEC, parse_fn=None):
+                 idle_close_sec=IDLE_CLOSE_SEC, parse_fn=None, condition_name=None):
         self._url = url or KIWOOM_WS_URL
         self._token_fn = token_fn or (lambda: kiwoom_client.get_token(appkey, secretkey))
         # 이번 세션이 LOGIN에 쓴 토큰. 거부당하면 이 값만 캐시에서 지운다.
@@ -147,6 +148,14 @@ class KiwoomWsHub:
         self.reg_ack_grace_sec = reg_ack_grace_sec
         self.idle_close_sec = idle_close_sec
         self._parse_fn = parse_fn
+        # 2026-12-09 사용자 승인: 영웅문 조건식 실시간 편입·이탈(관찰 전용). 같은 연결에 얹어 두 번째 접속을 만들지 않는다.
+        # 키움은 결과가 100건을 넘으면 실시간 등록을 거절한다 - 그때는 기록만 남기고 기존 순위 감시가 그대로 돈다.
+        if condition_name is None:
+            condition_name = os.environ.get('KIWOOM_CONDITION_NAME', DEFAULT_CONDITION_NAME)
+        self._cond_name = str(condition_name or '').strip()
+        self._cond_listeners = []
+        self._cond = {'seq': None, 'registered': False, 'lastResponse': None, 'members': set(),
+                      'inserts': 0, 'deletes': 0, 'lastEventAt': None}
 
         self._lock = threading.Lock()
         self._subs = {}
@@ -386,6 +395,7 @@ class KiwoomWsHub:
                     self._state['connected'] = False
                     self._state['loggedIn'] = False
                     self._reset_registration()
+                    self._cond['registered'] = False
 
     async def _sync_registrations(self, ws, desired):
         target = frozenset(desired)
@@ -439,7 +449,12 @@ class KiwoomWsHub:
             with self._lock:
                 self._state['loggedIn'] = True
             logger.info('키움 실시간 로그인 성공')
+            if self._cond_name:
+                await ws.send(json.dumps({'trnm': 'CNSRLST'}))
             return True
+        if trnm in ('CNSRLST', 'CNSRREQ', 'CNSRCLR'):
+            await self._handle_condition(ws, trnm, message, now)
+            return False
         if trnm == 'REG':
             info = {'at': _utc_iso(now), 'returnCode': message.get('return_code'),
                     'msg': str(message.get('return_msg') or '')[:200]}
@@ -465,8 +480,98 @@ class KiwoomWsHub:
             logger.warning('키움 실시간 등록 거절: %s', info['msg'])
             return False
         if trnm == 'REAL':
+            self._condition_events(message, now)
             self._dispatch(message, now)
         return False
+
+    # ---- 조건검색(관찰 전용) ----
+
+    def add_condition_listener(self, fn):
+        """편입/이탈 이벤트 dict를 허브 스레드에서 받는다. 짧게 끝내야 한다."""
+        with self._lock:
+            self._cond_listeners.append(fn)
+
+    def _cond_response(self, trnm, message, now, **extra):
+        info = {'at': _utc_iso(now), 'trnm': trnm, 'returnCode': message.get('return_code'),
+                'msg': str(message.get('return_msg') or '')[:200]}
+        info.update(extra)
+        self._cond['lastResponse'] = info
+
+    async def _handle_condition(self, ws, trnm, message, now):
+        if not self._cond_name:
+            return
+        if trnm == 'CNSRLST':
+            seq = None
+            for row in message.get('data') or []:
+                if isinstance(row, (list, tuple)) and len(row) >= 2 and str(row[1]).strip() == self._cond_name:
+                    seq = str(row[0])
+                elif isinstance(row, dict) and str(row.get('name', '')).strip() == self._cond_name:
+                    seq = str(row.get('seq'))
+            with self._lock:
+                self._cond['seq'] = seq
+                self._cond_response(trnm, message, now, found=seq is not None)
+            if seq is None:
+                logger.warning('키움 조건식 %s 없음 - 조건검색 관찰 생략', self._cond_name)
+                return
+            await ws.send(json.dumps({'trnm': 'CNSRREQ', 'seq': seq, 'search_type': '1', 'stex_tp': 'K'}))
+            return
+        if trnm == 'CNSRREQ':
+            # 100건 초과는 return_code 0이지만 '실시간 처리되지 않습니다' 문구로 온다(2026-12-09 실측).
+            ok = _return_ok(message) and '초과' not in str(message.get('return_msg') or '')
+            members = set()
+            for row in message.get('data') or []:
+                code = str((row or {}).get('jmcode') or (row or {}).get('9001') or '').lstrip('A')[:6] if isinstance(row, dict) else ''
+                if code:
+                    members.add(code)
+            with self._lock:
+                self._cond['registered'] = ok
+                self._cond['members'] = members if ok else set()
+                self._cond_response(trnm, message, now, count=len(members))
+            if not ok:
+                logger.warning('키움 조건검색 실시간 등록 안 됨: %s', str(message.get('return_msg') or '')[:120])
+            return
+        with self._lock:
+            self._cond_response(trnm, message, now)
+
+    def _condition_events(self, message, now):
+        rows = message.get('data') or []
+        if isinstance(rows, dict):
+            rows = [rows]
+        events = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            values = row.get('values') or {}
+            if not isinstance(values, dict) or '843' not in values:
+                continue
+            kind = str(values.get('843') or '').strip().upper()
+            code = str(values.get('9001') or row.get('item') or '').strip().lstrip('A')[:6]
+            if kind not in ('I', 'D') or not code:
+                continue
+            events.append({'code': code, 'kind': kind, 'at': now, 'tradeTime': values.get('20'),
+                           'seq': values.get('841'), 'condition': self._cond_name})
+        if not events:
+            return
+        with self._lock:
+            for event in events:
+                if event['kind'] == 'I':
+                    self._cond['members'].add(event['code'])
+                    self._cond['inserts'] += 1
+                else:
+                    self._cond['members'].discard(event['code'])
+                    self._cond['deletes'] += 1
+            self._cond['lastEventAt'] = now
+            listeners = list(self._cond_listeners)
+        for event in events:
+            for fn in listeners:
+                try:
+                    fn(dict(event))
+                except Exception:
+                    logger.exception('조건검색 이벤트 처리 실패')
+
+    def condition_members(self):
+        with self._lock:
+            return frozenset(self._cond['members']) if self._cond['registered'] else frozenset()
 
     def _dispatch(self, message, now):
         parse = self._parse_fn
@@ -526,6 +631,11 @@ class KiwoomWsHub:
             rejected = self._reg_rejected
             receipts = {code: self._last_quote.get(code) for code in desired}
             acknowledged = self._reg_acked
+            cond = {'name': self._cond_name or None, 'seq': self._cond['seq'],
+                    'registered': self._cond['registered'], 'members': len(self._cond['members']),
+                    'inserts': self._cond['inserts'], 'deletes': self._cond['deletes'],
+                    'lastEventAt': _utc_iso(self._cond['lastEventAt']),
+                    'lastResponse': self._cond['lastResponse'], 'observationOnly': True}
         last_tick = state.get('lastTickAt')
         return {
             'running': bool(self._running and self._thread is not None and self._thread.is_alive()),
@@ -557,6 +667,7 @@ class KiwoomWsHub:
             'reconnects': state['reconnects'],
             'watchdogReconnects': state['watchdogReconnects'],
             'lastDisconnect': state['lastDisconnect'],
+            'condition': cond,
         }
 
 

@@ -1,3 +1,10 @@
+## 2026-12-09 키움 실시간 조건검색(영웅문 `9pay_장중1차`) 관찰 연결
+- 목적: 사용자 지적 — 장중 스캔이 HTS보다 늦다. 원인은 순위 상위 20~30종목만 감시(신호 순간 등락률 중앙값 +9.5%). HTS처럼 전 종목 조건 편입을 실시간으로 받는다.
+- 조건식(사용자가 영웅문에 저장, seq 30): 등락률 0~20% · 오늘 누적 거래량 ≥ 어제 100% · 거래대금 ≥ 100억 · 1,000원 이상 · 관리/우선주/정지/정리매매/ETF/ETN/스팩 제외. 키움은 결과 100건 초과 시 실시간 거절 → 12-09 마감 기준 73건으로 맞춤(30억·50%일 때 109~114건 거절 실측).
+- 변경: `scripts/cloud-vm/kiwoom_ws_hub.py` 기존 허브 연결의 LOGIN 뒤 CNSRLST→CNSRREQ(실시간, KRX) 등록, REAL 편입(I)/이탈(D) 수신·`health.condition` 표시·리스너. 환경변수 `KIWOOM_CONDITION_NAME`(빈 값이면 끔). `kiwoom_9pay_live.py` 편입/이탈을 월별 보존 기록(`type:condition`)에 추가. 후보 선정·판정·주문 불변(관찰 전용).
+- 검증: 장외 실 API(별도 연결) 목록·일반 검색 73건·실시간 등록·해제 정상. pytest kiwoom_ws_hub 11(조건 2개 추가)·9pay 41·realtime_quotes/kis_ws_hub 28 통과.
+- 배포: master→VM. 미완료: 다음 장 실시간 편입 수신·기존 순위 감시 대비 포착 시각 비교.
+
 ## 2026-12-09 KIS 미국 순위 조회 KEYB 누락 거절 복구
 - 증상: 20:25 KST부터 미국 상승률(HHDFS76290000)·신고신저가(HHDFS76300000)·거래량(HHDFS76310010) 순위가 NAS/NYS/AMS 모두 `OPSQ2001 ERROR INPUT FIELD NOT FOUND [KEYB]`로 실패(30분 약 6천 줄). 사용자 승인("ㅇㅇ 고쳐").
 - 원인: KIS가 KEYB(NEXT KEY BUFF) 누락 요청을 거절하기 시작. 정상이던 시총·거래대금 순위는 이미 `KEYB: ''`를 보냄. Oracle에서 같은 토큰으로 KEYB 없음=실패, KEYB 빈값=정상 5건 실측. 공식 예제(open-trading-api updown_rate)도 항상 KEYB 전송.

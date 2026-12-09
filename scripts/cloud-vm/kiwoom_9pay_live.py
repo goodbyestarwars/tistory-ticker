@@ -23,7 +23,7 @@ LOG_PATH = os.path.join(os.path.dirname(__file__), 'kiwoom_9pay_research.jsonl')
 # 2026-11-20 단타 검증용 보존 기록(사용자 지시 "진행해"): 1MiB 회전 로그와 별도로 신호·결과·단계만 월별 파일에 지우지 않고 쌓는다.
 # 5초 순위 기록은 넣지 않아 하루 수 KB 수준이다. 판정 기준은 docs/NINEPAY_DAYTRADE_VALIDATION_2026-11-20.md.
 ARCHIVE_DIR = os.path.dirname(__file__)
-ARCHIVE_TYPES = ('signal', 'outcome', 'stage')
+ARCHIVE_TYPES = ('signal', 'outcome', 'stage', 'condition')  # condition: 영웅문 조건식 편입/이탈(2026-12-09, 관찰 전용)
 STATE_PATH = os.path.join(os.path.dirname(__file__), 'kiwoom_9pay_state.json')
 _lock = threading.Lock()
 _thread = None
@@ -251,6 +251,9 @@ async def _run(appkey, secretkey):
         _set(rankError='키움 공유 허브 시작 불가')
         return
     sub = hub.subscribe([], loop=asyncio.get_running_loop(), maxsize=500, include_volume=True)
+    if hasattr(hub, 'add_condition_listener') and not getattr(hub, '_9pay_condition_hooked', False):
+        hub._9pay_condition_hooked = True  # 재시작 루프에서 중복 기록 방지
+        hub.add_condition_listener(lambda event: _record({'type': 'condition', **event}))
     ws = logic.Observer([], {})
     kis = ws  # One A OR B state across WS and polling; per-source volume baselines.
     last_ws_volume = {}
