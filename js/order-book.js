@@ -1179,6 +1179,27 @@
     if (!stats || stats.rate==null || stats.pos==null) return '';
     return stats.rate>0 && stats.pos>=2/3 ? 'up' : stats.rate<0 && stats.pos<=1/3 ? 'down' : '';
   }
+  // 2026-12-09 사용자 결정(1번): 표시된 최대 10단계 누적 잔량 차이도 흐름 판단에 넣되, 잔량은 허수 주문일 수 있어
+  // 보조 근거로만 쓴다. 1.5배 이상 한쪽으로 쏠렸고 체결 쪽 방향(최근 흐름·전환 확인 중 방향, 관측 전이면 당일 흐름)과
+  // 같을 때만 판단(문구·화살표)에 반영하고, 다르면 '참고'로만 적는다. 실제 체결강도가 반대로 강하면(매수 쪽 70% 미만,
+  // 매도 쪽 130% 이상) 일치로 보지 않는다.
+  var DEPTH_TILT = 1.5;
+  function depthTilt(book) {
+    var bid=depth(observed(book && book.bids,false)).qty, ask=depth(observed(book && book.asks,true)).qty;
+    if (!(bid>0 && ask>0)) return null;
+    if (bid/ask>=DEPTH_TILT) return {dir:'up', side:'매수', ratio:bid/ask};
+    if (ask/bid>=DEPTH_TILT) return {dir:'down', side:'매도', ratio:ask/bid};
+    return null;
+  }
+  function depthFlowNote(book, tradeDir) {
+    var tilt=depthTilt(book);
+    if (!tilt) return null;
+    var real=state.lastRealStrength && Number(state.lastRealStrength.value);
+    var against=Number.isFinite(real) && (tilt.dir==='up' ? real<70 : real>=130);
+    var agree=tradeDir===tilt.dir && !against;
+    return {dir:tilt.dir, agree:agree,
+      text:'호가 잔량 '+tilt.side+' '+tilt.ratio.toFixed(1)+'배'+(agree ? '(체결 방향과 일치)' : '(체결 방향과 불일치 · 참고)')};
+  }
   function regularOverallFlow(prices, now, book) {
     var point=prices.last, trend=recentTrend(prices, now, bookTickSize(book));
     var parts=['오늘 흐름'], day=todayContext(now, point.price);
@@ -1187,15 +1208,22 @@
     // 당일 흐름(시가 대비 같은 방향 + 당일 범위 끝 1/3)은 이미 확정된 정보이므로 즉시 표시하고,
     // 최근 흐름이 반대 방향으로 확인될 때만 끈다.
     var stats=todayStats(now, point.price), dayDir=dayStrongDir(stats);
+    var tradeDir=dayDir;
     if (trend.pending) {parts.push('최근 흐름 관측 중(1분 미만)');state.oneLineStrength=dayDir;}
     else {
       var dir=stableTrendDir(prices, trend.dir, now);
       var opposite=dayDir && (dir==='up'||dir==='down') && dir!==dayDir && !prices.pendingDir;
       state.oneLineStrength=strongFlow(prices, dir, trend, stats) || (opposite ? '' : dayDir);
+      tradeDir=prices.pendingDir || (dir==='flat' ? '' : dir);
       var word=dir==='up' ? '상승 흐름' : dir==='down' ? '하락 흐름' : '횡보';
       parts.push('최근 '+trend.minutes+'분 '+word+' '+(trend.rate>0?'+':'')+trend.rate.toFixed(2)+'%'
         +(trend.structure ? '('+trend.structure+')' : '')
         +(prices.pendingDir ? ' · '+(prices.pendingDir==='up'?'상승':prices.pendingDir==='down'?'하락':'횡보')+' 전환 확인 중' : ''));
+    }
+    var depthNote=depthFlowNote(book, tradeDir);
+    if (depthNote) {
+      parts.push(depthNote.text);
+      if (depthNote.agree && !state.oneLineStrength) state.oneLineStrength=depthNote.dir;
     }
     parts.push(fmtPrice(point.price));
     if (now-point.at>=60000) {parts.push('마지막 관측값');state.oneLineStrength='';}
