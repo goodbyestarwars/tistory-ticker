@@ -1,3 +1,8 @@
+## 2026-12-09 계좌관리 잠금 비밀번호 칸 클릭 시 댓글 로그인 창 뜨는 문제
+- 원인: Tistory `common.js`의 `commentObserverForAuth`가 문서 전체 클릭에서 입력칸 name이 `name|password|homepage|secret|comment`를 포함하면 "로그인한 사용자에게만 댓글…" 확인창을 띄움(정적 페이지는 ROLE=guest로 내려옴).
+- 변경: `js/auto-trader.js` 잠금 폼 입력 name `password`→`pw`(서버 전송 키 `password`는 그대로), `js/skin-main.js` 버전 `20261209-acct-lock-pw`.
+- 검증: 운영 페이지에서 confirm 가로채기로 원인 스택 확인, name 변경 후 클릭 시 확인창 0회. `node --check` 통과.
+
 ## 2026-12-09 주도주 칸 신규 매수분 스윙 매도(exit-sw1) 승인 반영
 - 목적: 사용자 승인 "새로 사는 종목만 스윙 규칙".
 - 변경: 비공개 autotrader-private PR #24(d5e001b) — 2026-12-10 이후 매수한 주도주 칸만 손절 -3%(종가 확인)·익절 +30%·+8% 뒤 고점 종가 -8% 추적·최대 10거래일. 기존 보유는 exit-v3. 이 저장소: `js/auto-trader.js` 새 사유 4개 문구, `quant-autotrade/docs/TRADING_RULES.md`.
