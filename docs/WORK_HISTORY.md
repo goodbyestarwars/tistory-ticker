@@ -1,3 +1,8 @@
+## 2026-12-09 증시온도 HOT 섹터를 업종 로테이션 지도에서 강조
+- 원인: HOT(오늘 장중 /industry-flow 거래대금 상위 섹터, 제약·바이오)와 로테이션(/sector-rotation, 12.08 종가 5·20일 상대수익)은 같은 familiar-v3 분류지만, 제약·바이오 점(x -1.23, y 0.55)이 원점 근처라 이름표 상위 12개에 못 들어 이름 없는 회색 점으로 묻힘.
+- 변경: `js/market-temp.js`가 HOT 섹터 이름을 `window.__nineHotSector`·`nine:hot-sector` 이벤트로 알림, `js/home-sector-rotation.js`가 해당 점을 이름표 우선 배치·🔥 표시·주황 테두리로 강조하고 기준 시점 차이 안내 한 줄 추가(과거 날짜·미국 화면 제외), `css/home-sector-rotation.css`, 버전 `20261209-hot-mark`. 값·분류 계산은 바꾸지 않음.
+- 검증: node --check, test_utf8_asset_guard 통과. 운영 확인은 배포 후.
+
 ## 2026-12-09 옆배열 돌파 단타 조건·최대 20일(exit-sb2)
 - 목적: 사용자 "20일로 바꿔"(검증 뒤 승인).
 - 변경: `scripts/cloud-vm/shape_scan.js` 단타 조건(sideDayFilter) 미통과 신호는 연구 목록, 정식 후보 exitPlan exit-sb2(손절 -3% 종가 확인·익절 +15%·20일). `scripts/cloud-vm/exit_plan.py` exit-sb2 추가·보호 이평 없는 규칙 종가 손절 판정 수정, `shape_scan.py` 추적 current exit-sb2. `js/pattern-scan.js` 연구 권장·설명·성적 카드 규칙. autotrader-private PR #26(eb3778a) 주문 경로 같은 조건·20일. 대장 SCN-20261209-SIDE-SB2.
