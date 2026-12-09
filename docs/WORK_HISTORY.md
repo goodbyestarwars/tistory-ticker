@@ -1,3 +1,9 @@
+## 2026-12-10 눌림 지정가 매수 거래량 구분 (연구)
+- 목적: 사용자 질문 "눌림 -3% 매수 때 거래량을 같이 봐야 하지 않나". 
+- 변경: `scripts/research/entry_timing_pullback_volume.py`, `docs/ENTRY_TIMING_STUDY_2026-12-09.md` 추가 절. 운영 불변.
+- 결과: 상승기 눌림 당일 거래량이 평소 수준(0.8~1.5배)일 때만 +3.07%(n206), 적거나 많으면 손실. 하락기는 모두 손실.
+- 미완료: 사전 후보 장중 감시 설계에 '눌림 거래량 보통' 조건을 기록 항목으로 포함.
+
 ## 2026-12-09 사이트 업종 분류 familiar-v3로 통일
 - 목적: 사용자 지시 "다 통일시켜". 검증 결과 증시온도 HOT·자금흐름·로테이션은 familiar-v3였지만 홈 주도·주의 업종(GAS 시총 버블 `sectors`)은 예전 테마 37개, 로테이션은 3종목 미만 업종 4개(메모리반도체=SK하이닉스, 원자력, 환경, 정보기술)를 빼서 59개 중 55개만 표시.
 - 변경: `scripts/cloud-vm/main.py` `/gas?bubble=1` 응답 종목에 공통 업종 `industry`·`classification` 추가(기존 `sectors` 유지). `js/skin-main.js` 홈 주도·주의 업종은 `industry`로만 묶음(캐시 키 v2). `scripts/cloud-vm/sector_rotation.py` MIN_MEMBERS 3→1, `js/home-sector-rotation.js` 상세에 구성 종목 수·표본 적음 표시. `js/sector-dashboard-v4.js` 내 카테고리(사용자 편집 카드) 화면의 "섹터" 문구를 "카테고리"로 — 저장된 카테고리 데이터는 변경 안 함.
