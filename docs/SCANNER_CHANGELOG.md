@@ -42,6 +42,13 @@
 - 추적: `exitTracking.quietLeaderPullback.rules`에 exit-v3 추가(current=exit-v3), 기존 exit-v1/v2 값 유지. 화면 성적 칸 11.33·11.24.
 - 상태: 코드·로컬 테스트 완료(test_exit_plan 연구 구현 대조 포함). 배포 후 운영 응답 확인 필요. 자동매매 반영은 비공개 PR #23 승인 대기. 성과 관측 미측정.
 
+## 연구: SCN-20261209-ENTRY-TIMING
+
+- 대상: 사전 스캔 6개(revSideBreakout·trendBreakout·quietLeaderPullback·bottomFormation·longTermQuality·pullbackRebreak) 진입 시점. 선정식·매도·주문 불변.
+- 근거 [ENTRY_TIMING_STUDY_2026-12-09.md](ENTRY_TIMING_STUDY_2026-12-09.md). 키움 5분봉, 1,492건, 상승(2025-12~2026-05)·하락(2026-06~11) 구분.
+- 결과: 3일 안 신호일 고가 돌파 여부가 성과를 가름(무돌파는 전 검색기 손실). 돌파 순간 매수는 시가 매수 대비 소폭 개선 또는 비슷. -3% 눌림 지정가는 불리.
+- 상태: 코드 변경 없음. 장중 감시 구현 시 돌파 확정/3일 무돌파 탈락 기록을 넣을 것. 표본 1년·250건/검색기 한계.
+
 ## 관찰: SCN-20261209-KIWOOM-CONDITION
 
 - 대상: 거래량·가격 회복 장중 신호의 후보 유입 경로. 판정식·후보·매도·주문 불변, 편입/이탈 기록만 추가.
