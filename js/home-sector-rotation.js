@@ -10,7 +10,7 @@
   // SPY 대비로 분류한 /us-sector-rotation을 읽는다. 응답 모양은 국내판과 같다.
   var US_API = 'https://goodbyestar.cloud/us-sector-rotation';
   var US_HELP = 'S&P500 섹터 ETF 11개(XLK·XLF 등)를 SPY 대비 상대강도, 최근 5일 순위 변화, 거래대금 강도, ETF가 자기 20일 평균 위에 있는지로 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 미국 일봉 종가 기준입니다.';
-  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261209-hot-mark';
+  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261209-phase-color';
   var COLUMNS = [
     { key: 'emerging', label: '유입', desc: '새롭게 강해지는 업종', cls: 'is-emerging' },
     { key: 'leading', label: '주도', desc: '시장을 이끄는 업종', cls: 'is-leading' },
@@ -49,16 +49,24 @@
     document.head.appendChild(link);
   }
 
+  // 오늘 HOT은 오늘 장중 값이므로 과거 날짜·미국 화면에서는 강조하지 않는다.
+  function hotSectorName() {
+    return typeof window.__nineHotSector === 'string' && data && !isUs() && !data.historical && !(host && host.hasAttribute('data-hsr-date')) ? window.__nineHotSector : '';
+  }
+
   function dateLabel(d) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
     return m ? (m[2] + '.' + m[3]) : '';
   }
 
   function groupHtml(col) {
-    var items = (data[col.key] || []).slice(0, PER_COLUMN);
+    var all = data[col.key] || [], items = all.slice(0, PER_COLUMN), hotName = hotSectorName();
+    // 2026-12-09: 지도에서 강조한 HOT 섹터가 이 단계의 상위 N개 밖이면 목록 끝에 덧붙여 지도와 목록을 맞춘다.
+    var hotIt = hotName ? all.filter(function (it) { return it.sector === hotName; })[0] : null;
+    if (hotIt && items.indexOf(hotIt) < 0) items = items.concat([hotIt]);
     var rows = items.length ? items.map(function (it, i) {
-      return '<button type="button" class="hsr-item' + (i === 0 ? ' is-first' : '') + '" data-sector="' + esc(it.sector) + '">'
-        + '<span class="hsr-name">' + esc(it.sector.replace(/\//g, '·')) + (it.ticker ? ' <small class="hsr-ticker">' + esc(it.ticker) + '</small>' : '') + '</span>'
+      return '<button type="button" class="hsr-item' + (i === 0 ? ' is-first' : '') + (it === hotIt ? ' is-hot' : '') + '" data-sector="' + esc(it.sector) + '">'
+        + '<span class="hsr-name">' + (it === hotIt ? '🔥 ' : '') + esc(it.sector.replace(/\//g, '·')) + (it.ticker ? ' <small class="hsr-ticker">' + esc(it.ticker) + '</small>' : '') + '</span>'
         + '<span class="hsr-chg ' + changeCls(it.rankChange5d) + '">' + changeText(it.rankChange5d) + '</span></button>';
     }).join('') : '<div class="hsr-empty"><b>—</b><span>해당 업종 없음</span></div>';
     var paths = { emerging: 'M5 17 17 5M5 5h12v12', leading: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z', weakening: 'M5 6v6h6M5 12a7 7 0 1 1 2 6', lagging: 'M19 5 7 17M7 5v12h12' };
@@ -86,7 +94,7 @@
     function sx(v) { return P + (v / mx + 1) / 2 * (W - 2 * P); }
     function sy(v) { return PY + (1 - (v / my + 1) / 2) * (H - 2 * PY); }
     // 오늘 HOT은 오늘 장중 값이므로 과거 날짜·미국 화면에서는 강조하지 않는다.
-    var hotName = typeof window.__nineHotSector === 'string' && !isUs() && !data.historical && !(host && host.hasAttribute('data-hsr-date')) ? window.__nineHotSector : '';
+    var hotName = hotSectorName();
     var hot = hotName ? pts.filter(function (p) { return p.it.sector === hotName; })[0] : null;
     if (hot) pts = [hot].concat(pts.filter(function (p) { return p !== hot; }));  // 이름표 자리를 HOT 섹터가 먼저 잡는다.
     var labelled = pts.slice().sort(function (a, b) { return (Math.abs(b.x) / mx + Math.abs(b.y) / my) - (Math.abs(a.x) / mx + Math.abs(a.y) / my); }).slice(0, 12);
@@ -99,7 +107,7 @@
     }
     var dots = pts.map(function (p) {
       var name = p.it.sector.replace(/\//g, '·'), cx = sx(p.x), cy = sy(p.y), label = '', isHot = p === hot;
-      if (isHot) name = '🔥 ' + name + ' 오늘 HOT';
+      if (isHot) name = '🔥 ' + name + ' HOT · ' + (PHASE_LABEL[p.it.phase] || '중립');
       if (isHot || labelled.indexOf(p) >= 0) {
         var w = name.length * 12 + 4, right = p.x <= mx * 0.55;
         var cands = [[right ? cx + 8 : cx - 8 - w, cy - 8, right ? 'start' : 'end'], [right ? cx - 8 - w : cx + 8, cy - 8, right ? 'end' : 'start'],
@@ -132,7 +140,8 @@
       + '<text class="hsr-qlabel" x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end">강했지만 식는 중</text>'
       + '<text class="hsr-qlabel" x="6" y="' + (H - 6) + '">약하고 더 약해짐</text>'
       + dots + '</svg>'
-      + '<p class="hsr-map-note">' + (hot ? '🔥 오늘 HOT은 오늘 장중 거래대금 상위 섹터이고, 지도 위치는 ' + esc(String(data.date || '').slice(5).replace('-', '.')) + ' 종가까지의 5·20일 흐름이라 서로 다를 수 있습니다.<br>' : '') + '가로 20일 · 세로 5일 시장 대비 상대수익<br>점 색: 우상단 빨강 · 좌하단 파랑 · 나머지 회색. 단계 분류는 오른쪽 목록 기준입니다.<br>실제 자금 유입·유출액이 아닙니다. 점을 누르면 상세가 열립니다.</p></div>';
+      + '<p class="hsr-map-note">' + (hot ? '🔥 오늘 HOT은 오늘 장중 거래대금 상위 섹터이고, 지도 위치는 ' + esc(String(data.date || '').slice(5).replace('-', '.')) + ' 종가까지의 5·20일 흐름이라 서로 다를 수 있습니다.<br>' : '') + '가로 20일 · 세로 5일 시장 대비 상대수익<br>'
+      + '점 색은 오른쪽 목록 단계와 같습니다: <span class="hsr-key is-emerging">유입</span> <span class="hsr-key is-leading">주도</span> <span class="hsr-key is-weakening">둔화</span> <span class="hsr-key is-lagging">이탈</span> <span class="hsr-key is-neutral">중립</span>. 목록은 단계별 상위 ' + PER_COLUMN + '개, 중립은 목록 없음.<br>실제 자금 유입·유출액이 아닙니다. 점을 누르면 상세가 열립니다.</p></div>';
   }
 
   function renderChart() {
@@ -339,7 +348,7 @@
       }); resizeObserver.observe(host);
     }
     load();
-    if (!hotListening) { hotListening = true; document.addEventListener('nine:hot-sector', function () { if (data) renderChart(); }); }
+    if (!hotListening) { hotListening = true; document.addEventListener('nine:hot-sector', function () { if (data) render(); }); }
     // 홈의 한국/미국 탭이 바뀌면 skin-main.js가 data-us를 바꾼다 - 그때 맞는 시장 데이터로 다시 그린다.
     if (typeof MutationObserver === 'function') {
       mutationObserver = new MutationObserver(function () { load(); }); mutationObserver.observe(host, { attributes: true, attributeFilter: ['data-us'] });

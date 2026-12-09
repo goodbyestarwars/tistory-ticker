@@ -23,7 +23,7 @@
 .hsr-phase-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .hsr-col.is-emerging .hsr-phase-icon { color: var(--ui-accent, #075759); }
 .hsr-col.is-leading .hsr-phase-icon { color: var(--num-up, #c75c58); }
-.hsr-col.is-weakening .hsr-phase-icon { color: var(--text-sub, #69747c); }
+.hsr-col.is-weakening .hsr-phase-icon { color: #d08a2e; }
 .hsr-col.is-lagging .hsr-phase-icon { color: var(--num-down, #527eb6); }
 .hsr-col-head p { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--text-sub, #69747c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hsr-list { min-height: 114px; }
@@ -130,9 +130,17 @@ html.dark .hsr-q.is-lead, html.dark .hsr-q.is-lag { opacity:.13; }
 .hsr-qlabel { fill: currentColor; fill-opacity: .8; font-size: 11px; font-weight: 600; }
 .hsr-pt { cursor: pointer; }
 .hsr-pt:focus-visible circle { stroke: var(--ui-accent, #075759); stroke-width: 3px; }
-.hsr-pt circle { stroke:#fff; stroke-width:1.5; fill:var(--text-sub, #69747c); }
-.hsr-pt.is-quadrant-up circle { fill:var(--num-up, #c75c58); }
-.hsr-pt.is-quadrant-down circle { fill:var(--num-down, #527eb6); }
+.hsr-pt circle { stroke:#fff; stroke-width:1.5; fill:#b5bcc3; }
+/* 2026-12-09 사용자 지적("맵에는 있는데 옆 표에는 없어"): 점 색을 사분면이 아니라 오른쪽 목록과 같은 단계(phase)로 칠한다. */
+.hsr-pt.is-emerging circle, .hsr-key.is-emerging::before { fill:var(--ui-accent, #075759); background:var(--ui-accent, #075759); }
+.hsr-pt.is-leading circle, .hsr-key.is-leading::before { fill:var(--num-up, #c75c58); background:var(--num-up, #c75c58); }
+.hsr-pt.is-weakening circle, .hsr-key.is-weakening::before { fill:#d08a2e; background:#d08a2e; }
+.hsr-pt.is-lagging circle, .hsr-key.is-lagging::before { fill:var(--num-down, #527eb6); background:var(--num-down, #527eb6); }
+.hsr-key.is-neutral::before { background:#b5bcc3; }
+.hsr-key { white-space:nowrap; }
+.hsr-key::before { content:''; display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:3px; vertical-align:1px; }
+.hsr-item.is-hot .hsr-name { color:#d9480f; font-weight:700; }
+html.dark .hsr-item.is-hot .hsr-name { color:#ffa94d; }
 .hsr-pt text { fill: currentColor; font-size: 11.5px; paint-order: stroke; stroke: var(--card-bg, #fff); stroke-width: 3px; }
 html.dark .hsr-pt circle { stroke: var(--dk-card, #1a1b1d); }
 html.dark .hsr-pt text { stroke: var(--dk-card, #1a1b1d); }
