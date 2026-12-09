@@ -245,7 +245,7 @@ def refresh():
                                  EARN_TRACK: exit_plan.track_summary(conn, EDGE_PREFIX + EARN_TRACK),
                                  # 2026-12-02 역배열 끝 옆배열 돌파 매도 기준(exit-sb1) 실제 추적.
                                  'revSideBreakout': exit_plan.track_summary(conn, EDGE_PREFIX + 'revSideBreakout',
-                                                                            rules=exit_plan.BREAKOUT_RULES, current='exit-sb1')}
+                                                                            rules=exit_plan.BREAKOUT_RULES, current='exit-sb2')}
             except Exception as error:
                 exit_tracking = {'quietLeaderPullback': dict(version='exit-tracking-v1', status='error', error=type(error).__name__)}
             try:

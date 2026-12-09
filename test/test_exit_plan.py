@@ -224,3 +224,30 @@ class BreakoutExitRuleTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class BreakoutExitSb2Test(unittest.TestCase):
+    """2026-12-09 exit-sb2: 손절 -3% 종가 확인 · 익절 +15% · 최대 20거래일."""
+    rule = E.BREAKOUT_RULES['exit-sb2']
+
+    def bars(self, path):
+        return [dict(date='2026-02-%02d' % (k + 1), open=o, high=h, low=l, close=c) for k, (o, h, l, c) in enumerate(path)]
+
+    def test_intraday_touch_does_not_stop(self):
+        b = self.bars([(100, 100, 100, 100), (100, 101, 95, 99), (99, 100, 98, 99)] + [(99, 100, 98, 99)] * 20)
+        self.assertEqual(E.simulate(b, 0, self.rule)['reason'], 'maxHold')
+
+    def test_close_below_then_open_below_sells_at_open(self):
+        b = self.bars([(100, 100, 100, 100), (100, 101, 96, 96.5), (96, 97, 95, 96)])
+        r = E.simulate(b, 0, self.rule)
+        self.assertEqual((r['reason'], r['days']), ('stopLoss', 2))
+        self.assertAlmostEqual(r['ret'], 0.96 - 1 - E.COST)
+
+    def test_recovered_open_keeps(self):
+        b = self.bars([(100, 100, 100, 100), (100, 101, 96, 96.5), (98, 116, 97, 110)])
+        self.assertEqual(E.simulate(b, 0, self.rule)['reason'], 'takeProfit')
+
+    def test_max_hold_twenty(self):
+        b = self.bars([(100, 100, 100, 100)] + [(100, 101, 99, 100)] * 22)
+        r = E.simulate(b, 0, self.rule)
+        self.assertEqual((r['reason'], r['days']), ('maxHold', 20))

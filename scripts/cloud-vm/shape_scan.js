@@ -29,8 +29,24 @@ const EDGE={
 };
 // 2026-12-02 승격 근거(20거래일 최고 고가 기준, 같은 날·같은 변동성 10분위 대비 초과 %p). 고점 관찰 기준이며 20일 보유 수익이 아니다.
 // 2026-12-02 사용자 지시: 역배열 끝 옆배열 돌파에 익절·손절 적용(exit-sb1, exit_plan.BREAKOUT_RULES와 같은 값).
-const SIDE_EXIT_PLAN={version:'exit-sb1',stopLossPct:-10,takeProfit:'매입가 +15% 닿으면 매도',maxHoldDays:40,observationOnly:true};
-const BREAKOUT_NOTE={revSideBreakout:'매도 기준: 손절 -10% · 익절 +15% · 최대 40거래일',
+// 2026-12-09 사용자 승인(검색기 위임 + "20일로 바꿔" 검증 뒤 "ㅇㅇ"): exit-sb2 — 손절 -3% 종가 확인(다음 날 시가 미회복 시 매도) ·
+// 익절 +15% · 최대 20거래일. 근거 docs/SCANNER_ALGO_STUDY_2026-12-09.md 부록(최대 보유 3·5·10·20·40일 비교: 10일 이상은 같은 결과).
+const SIDE_EXIT_PLAN={version:'exit-sb2',stopLossPct:-3,stopBasis:'close',stopRule:'종가 -3% 아래 마감 뒤 다음 날 시가가 회복 못하면 매도',
+  takeProfit:'매입가 +15% 닿으면 매도',maxHoldDays:20,observationOnly:true};
+// 2026-12-09 단타 조건: 신호를 거르지 않으면 학습·검증 기간 거래당 -1.3·-1.4%였고, 이 조건을 통과한 신호만 +0.8·+0.8%(시험 +0.9%).
+// atrp = 최근 20봉 평균 실제 변동폭 / 종가, ret5 = 5봉 전 종가 대비 상승률. 통과 못 한 신호는 연구 목록(restHidden)으로만 남긴다.
+const SIDE_DAY_FILTER={atrpMin:0.06564,ret5Min:0.2251};
+function sideDayFilter(daily){
+  const n=(daily || []).length;
+  if(n<26)return {pass:false,missing:true};
+  let sum=0;
+  for(let k=n-20;k<n;k++){const b=daily[k],pc=Number(daily[k-1].close);sum+=Math.max(Number(b.high),pc)-Math.min(Number(b.low),pc);}
+  const close=Number(daily[n-1].close),base=Number(daily[n-6].close);
+  if(!(close>0 && base>0))return {pass:false,missing:true};
+  const atrp=sum/20/close,ret5=close/base-1;
+  return {pass:atrp>=SIDE_DAY_FILTER.atrpMin && ret5>=SIDE_DAY_FILTER.ret5Min,atrpPct:+(atrp*100).toFixed(2),ret5Pct:+(ret5*100).toFixed(2)};
+}
+const BREAKOUT_NOTE={revSideBreakout:'매도 기준: 손절 -3%(종가 확인) · 익절 +15% · 최대 20거래일 · 단타 조건(변동성 6.6%↑·5일 +22.5%↑) 통과만 후보',
   upMarketLeader:'20일 안 고점 기준 우위(+1.6%p, KOSPI +2%↑ 날 +2.1%p) · 외국인·기관 순매수 동반 여부 함께 확인'};
 // Exit plan shown with the research tag. exit-v2(2026-11-20 사용자 승인): 매도 규칙 54개 중 학습 기간(2021~2023) PF 최고 규칙,
 // 검증 2024~2025.6 PF 3.49·평균 +10.3%, 시험 2025.7~ PF 3.27·평균 +9.6%(기존 exit-v1 2.34·2.41). 계산은 exit_plan.py와 같다.
@@ -135,6 +151,13 @@ const RESMOM_TOP=.4;
      else detail.reasons=[EDGE[key].note,'KOSPI '+info.kospiPct.toFixed(1)+'% · 종목 '+info.stockPct.toFixed(1)+'% (지수보다 +'+info.excessPct.toFixed(1)+'%p)',BREAKOUT_NOTE[key]];
      row.reasons=detail.reasons;row.interpretation=detail.interpretation;
      row.edgeRank=0;row.score=90+Math.min(9,Math.max(0,strength));detail.score=row.score;
+     if(key==='revSideBreakout'){
+       const f=sideDayFilter(daily);detail.sideFilter=Object.assign({version:'side-day-v1'},f);
+       if(!f.pass){
+         Object.assign(detail,{promotedEdge:false,listKind:'research',status:'SIDE_FILTER_OUT',restHidden:true});
+         edgeCounts[key]++;keep(research[EDGE[key].group],row);continue;
+       }
+     }
      edgeCounts[key]++;keep(groups[EDGE[key].group],row);
    }
    if(edge.rsHigh60===true && Number.isFinite(edge.resmom20))swing.push({stock,daily,value:edge.resmom20,rs:getRs()});
