@@ -1175,14 +1175,23 @@
         && (up ? stats.rate>0 && stats.pos>=2/3 : stats.rate<0 && stats.pos<=1/3)) return dir;
     return '';
   }
+  function dayStrongDir(stats) {
+    if (!stats || stats.rate==null || stats.pos==null) return '';
+    return stats.rate>0 && stats.pos>=2/3 ? 'up' : stats.rate<0 && stats.pos<=1/3 ? 'down' : '';
+  }
   function regularOverallFlow(prices, now, book) {
     var point=prices.last, trend=recentTrend(prices, now, bookTickSize(book));
     var parts=['오늘 흐름'], day=todayContext(now, point.price);
     if (day) parts.push(day);
-    if (trend.pending) parts.push('최근 흐름 관측 중(1분 미만)');
+    // 2026-12-09 사용자 지적: 화면을 연 뒤 1분·20초 확인을 기다리느라 화살표가 늦었다.
+    // 당일 흐름(시가 대비 같은 방향 + 당일 범위 끝 1/3)은 이미 확정된 정보이므로 즉시 표시하고,
+    // 최근 흐름이 반대 방향으로 확인될 때만 끈다.
+    var stats=todayStats(now, point.price), dayDir=dayStrongDir(stats);
+    if (trend.pending) {parts.push('최근 흐름 관측 중(1분 미만)');state.oneLineStrength=dayDir;}
     else {
       var dir=stableTrendDir(prices, trend.dir, now);
-      state.oneLineStrength=strongFlow(prices, dir, trend, todayStats(now, point.price));
+      var opposite=dayDir && (dir==='up'||dir==='down') && dir!==dayDir && !prices.pendingDir;
+      state.oneLineStrength=strongFlow(prices, dir, trend, stats) || (opposite ? '' : dayDir);
       var word=dir==='up' ? '상승 흐름' : dir==='down' ? '하락 흐름' : '횡보';
       parts.push('최근 '+trend.minutes+'분 '+word+' '+(trend.rate>0?'+':'')+trend.rate.toFixed(2)+'%'
         +(trend.structure ? '('+trend.structure+')' : '')

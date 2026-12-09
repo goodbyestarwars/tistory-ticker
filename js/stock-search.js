@@ -2125,7 +2125,7 @@
     var changeEl = box && box.querySelector('.ss-summary-change');
     if (changeEl) { changeEl.textContent = fmtSignedPct(quote.changeRate); changeEl.className = 'ss-summary-change ' + cls; }
     document.dispatchEvent(new CustomEvent('nine-stock-quote', { detail: {
-      code: quote.code, price: quote.price, changeRate: quote.changeRate
+      code: quote.code, price: quote.price, change: quote.change, changeRate: quote.changeRate
     } }));
     updateLiveChartQuote(quote.code, quote);
     updateStockSrReference(quote.price);
