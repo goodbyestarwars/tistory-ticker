@@ -178,6 +178,9 @@
     var scopeLabel = s.marketScope === 'UN' ? '통합 거래량' : s.integratedUnavailable ? 'KRX 거래량' : '일봉 거래량';
     var volumeLabel = date ? date.slice(5).replace('-', '.') + ' ' + scopeLabel : scopeLabel;
     var change = num(q.change);
+    // 체결 이벤트에 대비값이 빠졌으면 같은 체결가·등락률로 역산한다(2026-12-09 전일 대비 '—' 지적).
+    if (change == null && num(q.price) != null && num(q.changeRate) != null && q.changeRate > -100)
+      change = Math.round(q.price - q.price / (1 + q.changeRate / 100));
     box.innerHTML = '<div class="ss-session-values">'
       + '<div><span>전일 대비</span><b class="' + tone(change).trim() + '">' + (change == null ? '—' : signed(change) + '원') + '</b></div>'
       + '<div title="' + (date || '기준일 미확인') + ' 일봉 · 차트와 동일 기준' + (s.integratedUnavailable ? ' · 통합 조회 실패' : '') + '"><span>' + volumeLabel + '</span><b>' + (volume > 0 ? fmt(volume) + '주' : '—') + '</b></div></div>'; // 0·미수신은 0으로 꾸미지 않는다
