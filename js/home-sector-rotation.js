@@ -93,8 +93,9 @@
     var placed = [];   // 이름표 후보 위치(옆·반대편·위·아래) 중 다른 이름표·점과 겹치지 않는 첫 자리에 둔다. 모두 막히면 점만 둔다(눌러서 확인).
     function free(x0, y0, w, self) {
       if (x0 < 2 || x0 + w > W - 2 || y0 < 2 || y0 + 14 > H - 2) return false;
+      // HOT 이름표는 밀집 구간에서도 보여야 하므로 다른 점 위에는 겹쳐 둔다(글자 테두리로 읽힘).
       return !placed.some(function (b) { return x0 < b[0] + b[2] && b[0] < x0 + w && Math.abs(b[1] - y0) < 15; })
-        && !pts.some(function (q) { var qx = sx(q.x), qy = sy(q.y); return q !== self && qx > x0 - 5 && qx < x0 + w + 5 && qy > y0 - 5 && qy < y0 + 19; });
+        && (self === hot || !pts.some(function (q) { var qx = sx(q.x), qy = sy(q.y); return q !== self && qx > x0 - 5 && qx < x0 + w + 5 && qy > y0 - 5 && qy < y0 + 19; }));
     }
     var dots = pts.map(function (p) {
       var name = p.it.sector.replace(/\//g, '·'), cx = sx(p.x), cy = sy(p.y), label = '', isHot = p === hot;
