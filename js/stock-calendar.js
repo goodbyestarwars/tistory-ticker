@@ -811,7 +811,7 @@
           + (key === state.selectedKey ? 'true' : 'false') + '"'
           + (holiday.title ? ' title="' + escapeHtml(holiday.title) + '"' : '') + '><span class="sc-day-number">'
           // 2026-12-04 사용자 지시(2차): 일정 점은 휴장 이름(한·미 휴장/한국 휴장/미국 휴장) 글자 앞에 둔다.
-          // 이름이 없는 날만 1차 위치(숫자 앞, 숫자 칸 기준 절대 위치)를 유지한다.
+          // 이름이 없는 날은 숫자 아래 가운데(2026-12-09 사용자 지시, 숫자 span 기준 절대 위치).
           + (dot && !holiday.label ? dot : '')
           + day + '</span>'
           + (holiday.label ? '<span class="sc-holiday-tag">' + (dot || '') + holiday.label + '</span>' : '')
