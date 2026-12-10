@@ -847,6 +847,7 @@ html.dark .home-us-seg[aria-pressed="true"] { background: rgba(255,255,255,.16);
   body#tt-body-index .home-widget-grid { gap: 10px; }
 }
 
+/* 2026-12-11 사용자 지시 "전 날 데이터라도 회색으로 표시": 숨기던 전날 등락·수급·차트를 회색(흑백·흐리게)으로 남긴다. */
 /* 클렌징 타임(2026-12-10): js/skin-main.js applyHomeCleansing이 data-home-cleanse(domestic|us)를 붙이는 동안
    전날 등락·누적 수급·장중 차트를 가리고 가격은 '전일 종가' 기준값으로 흐리게 남긴다. 값·캐시는 그대로다. */
 .home-cleanse-badge {
@@ -862,19 +863,19 @@ body#tt-body-index [data-home-cleanse] .home-cleanse-note {
 html.dark body#tt-body-index [data-home-cleanse] .home-cleanse-note { color: var(--dk-sub, #9ca3af); }
 /* 지수 카드(국내·미국 공통): 가격은 흐리게, 등락·장중 차트는 비운다. */
 body#tt-body-index [data-home-cleanse] .home-index-card [data-index-field="price"] { color: var(--ui-muted, #9ca3af) !important; }
-body#tt-body-index [data-home-cleanse] .home-index-card [data-index-field="change"] { visibility: hidden; }
-body#tt-body-index [data-home-cleanse] .home-index-card [data-index-field="chart"] { display: none !important; }
+body#tt-body-index [data-home-cleanse] .home-index-card [data-index-field="change"] { filter: grayscale(1) !important; opacity: .45 !important; pointer-events: none; }
+body#tt-body-index [data-home-cleanse] .home-index-card [data-index-field="chart"] { filter: grayscale(1) !important; opacity: .45 !important; pointer-events: none; }
 /* 국내: 시장 방향·거래량·상승/하락 비율·업종·변동성, 투자자 동향, 주간선물(08:45 전). */
 body#tt-body-index [data-home-cleanse="domestic"] [data-hmb-status] > .hmb2-verdict > :not(.home-cleanse-note):not(.hmb2-temp:first-child),
 body#tt-body-index [data-home-cleanse="domestic"] [data-home-kr-rotation],
 body#tt-body-index [data-home-cleanse="domestic"] [data-vol-monitor],
 body#tt-body-index [data-home-cleanse="domestic"] [data-home-investor-trend] .hmb-investor-trend-body,
 body#tt-body-index [data-home-cleanse="domestic"] [data-home-investor-mini-legend],
-body#tt-body-index [data-home-cleanse="domestic"] [data-home-investor-mini-fallback] { display: none !important; }
+body#tt-body-index [data-home-cleanse="domestic"] [data-home-investor-mini-fallback] { filter: grayscale(1) !important; opacity: .45 !important; pointer-events: none; }
 body#tt-body-index [data-home-cleanse="domestic"] [data-hmb-status] > .home-cleanse-note[data-home-cleanse-note="status"] { display: block; }
-body#tt-body-index [data-home-cleanse="domestic"]:not([data-home-cleanse-futures-open]) [data-home-futures-flow] > :not(.hmb-summary-head):not(.home-cleanse-note) { display: none !important; }
+body#tt-body-index [data-home-cleanse="domestic"]:not([data-home-cleanse-futures-open]) [data-home-futures-flow] > :not(.hmb-summary-head):not(.home-cleanse-note) { filter: grayscale(1) !important; opacity: .45 !important; pointer-events: none; }
 body#tt-body-index [data-home-cleanse="domestic"]:not([data-home-cleanse-futures-open]) [data-home-day-futures] [data-home-day-field="price"] { color: var(--ui-muted, #9ca3af) !important; }
-body#tt-body-index [data-home-cleanse="domestic"]:not([data-home-cleanse-futures-open]) [data-home-day-futures] :is(.hnc-change, .hnc-range, [data-home-day-chart], [data-futures-price-readout]) { display: none !important; }
+body#tt-body-index [data-home-cleanse="domestic"]:not([data-home-cleanse-futures-open]) [data-home-day-futures] :is(.hnc-change, .hnc-range, [data-home-day-chart], [data-futures-price-readout]) { filter: grayscale(1) !important; opacity: .45 !important; pointer-events: none; }
 body#tt-body-index [data-home-cleanse-futures-open] :is([data-home-futures-flow], [data-home-day-futures]) .home-cleanse-note { display: none; }
 /* 미국: 주요 ETF 표 '지금' 열(시간외 관측)만 비운다. 1일 이상 수익률은 확정 종가라 그대로 둔다. */
 body#tt-body-index [data-home-cleanse="us"] [data-etf-now] { color: transparent !important; }
