@@ -1,3 +1,9 @@
+## 2026-12-10 '마켓브리핑' 표시명을 '시장 이야기'로 변경
+- 목적: 사용자 요청(대동여지도 이름 변경과 같은 방식).
+- 변경: 메뉴(`js/skin-menu.js`, 아이콘 판정은 옛 이름도 인식), 홈·휴장 화면 섹션 제목·안내·aria(`js/skin-main.js`, `js/guest-home.js`, `js/home-widgets.js`, `js/home-weekly-report.js`), 카테고리 목록 머리말 'MARKET STORY / 시장 이야기', 비회원 안내(`js/access-landing.js`), 시스템 상태 화면명. 티스토리 카테고리명·주소(`/category/마켓 브리핑`)와 글 분류 판정(data-cat·배지 비교)은 그대로.
+- 검증: test_ui_ia 실패 34건 수정 전과 동일(기준선, 라벨 단언 3건 갱신), test_home_first_paint·briefing_archive·briefing_post_format·access_gate·utf8 guard 통과.
+- 배포: master → Pages. 미완료: 티스토리가 직접 그리는 글 배지·브라우저 탭 제목의 '마켓 브리핑'은 카테고리 이름이라 바뀌지 않음(티스토리 관리에서 카테고리명을 바꾸면 주소도 바뀜). 법률·이용안내 HTML 표기 유지.
+
 ## 2026-12-10 증시온도 HOT 섹터를 평소 대비 거래대금 배수로
 - 목적: 사용자 지적(거래대금 1위로 뽑으면 매일 삼성전자·SK하이닉스 섹터)·결정(섹터별 오늘 거래대금 ÷ 최근 5거래일 평균 배수, 20일 대신 5일).
 - 변경: `scripts/cloud-vm/market_temp_data.py` hot_sector(전 섹터 대상, 기준선 있는 같은 종목 집합으로 배수, 안전장치: 평소 하루 500억 이상·기준선 종목 2개 이상·5일 중 3일 이상 이력, 평균 상승 섹터 우선·없으면 배수 1위를 하락으로). `market_temp.py` 결과 `industryHotSector`, `main.py` `/industry-flow`에 `hotSector`. `js/market-temp.js` HOT 줄은 hotSector 사용(없으면 기존 거래대금 기준으로 물러남), 문구 '평소(5일 평균) 대비 N배(HH:MM 장중 누적)', 표 🔥도 같은 섹터. 기존 거래대금 표·20일 flow_multiple 계약은 유지. API_REFERENCE 갱신. 캐시 버전 `20261210-hot-multiple`.

@@ -16,7 +16,7 @@
         // (마켓·종목 메뉴에 /page/와 /pages/가 섞여 있다), skin-main.js의 로더는 두 형태를
         // 모두 잡지만 메뉴 링크는 하나뿐이라 실제 주소를 써야 404가 안 난다.
         { href: '/pages/main-news', label: '주요 뉴스' },
-        { href: '/category/마켓 브리핑', label: '마켓브리핑' },
+        { href: '/category/마켓 브리핑', label: '시장 이야기' },  // 2026-12-10 사용자 지시: 표시명 '마켓브리핑' → '시장 이야기'(티스토리 카테고리·주소는 그대로)
         // 2026-11-21 사용자 지시: 마켓 대동여지도를 종목에서 시장 메뉴로 옮김(URL·접근 정책 불변).
         { href: '/page/market-temp?view=map', label: '대동여지도' },  // 2026-12-10 사용자 지시: '마켓 대동여지도' → '대동여지도'
         // 2026-09-06: '글로벌 시장지표'·'국내시장지표' 두 칸을 한 칸으로 합쳤다. 두 지면이
@@ -222,7 +222,7 @@
     if (item.label === '독립 차트') return 'independentChart';
     if (href.indexOf('pattern-scan') !== -1) return 'pattern';
     if (href.indexOf('strategy-search') !== -1) return 'strategy';
-    if (item.label === '마켓브리핑') return 'briefing';
+    if (item.label === '시장 이야기' || item.label === '마켓브리핑') return 'briefing';
     return 'dot';
   }
 

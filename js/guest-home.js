@@ -54,7 +54,7 @@
       cards = [];
     }
     if (!cards.length) {
-      grid.innerHTML = '<div class="home-card-state">최신 마켓브리핑을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</div>';
+      grid.innerHTML = '<div class="home-card-state">최신 시장 이야기를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</div>';
       return;
     }
     var section = shared.build(cards.slice(0, 8));
@@ -114,7 +114,7 @@
     // 뉴스는 그리드 밖(위)에 둔다: 모바일 브리핑/이야기 스와이프(.home-widget-grid 직속 섹션 전환)에 끼어들지 않는다.
     var showCrypto = global.NineAccess && global.NineAccess.allowsScreen('indicators-crypto');
     page.innerHTML = (showCrypto ? '<section class="home-weekly-report weekend-dashboard home-widget home-widget--full" aria-label="가상자산·바이낸스 선물"><div class="wd-live-panel" data-hwr-live><p class="home-card-state">가상자산·바이낸스 선물 시세 확인 중</p></div></section>' : '')
-      + newsShellHtml() + '<div class="home-widget-grid"><div class="home-card-state">마켓브리핑을 불러오는 중입니다.</div></div>';
+      + newsShellHtml() + '<div class="home-widget-grid"><div class="home-card-state">시장 이야기를 불러오는 중입니다.</div></div>';
     feed.appendChild(page);
     var news = page.querySelector('[data-guest-news]');
     loadWeeklyReport().then(function () {

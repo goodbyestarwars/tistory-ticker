@@ -43,10 +43,10 @@ window.NineHomeBriefing = window.NineHomeBriefing || {
   build: function (cards) {
     var briefing = document.createElement('section');
     briefing.className = 'home-briefing-section';
-    briefing.innerHTML = '<div class="home-section-heading briefing-intro"><div><span class="learn-eyebrow">시장을 읽는 투자 노트</span><strong><svg class="briefing-title-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <rect width="16" height="20" x="4" y="2" rx="2" /> <path d="M9.5 8h5" /> <path d="M9.5 12H16" /> <path d="M9.5 16H14" /> </svg> 마켓브리핑</strong>'
+    briefing.innerHTML = '<div class="home-section-heading briefing-intro"><div><span class="learn-eyebrow">시장을 읽는 투자 노트</span><strong><svg class="briefing-title-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <rect width="16" height="20" x="4" y="2" rx="2" /> <path d="M9.5 8h5" /> <path d="M9.5 12H16" /> <path d="M9.5 16H14" /> </svg> 시장 이야기</strong>'
       + '<p>주가를 움직인 사건과 흐름, 핵심 해석을 살펴보세요.</p></div>'
       + '<a class="home-briefing-more" href="/category/마켓 브리핑"><svg class="briefing-archive-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>브리핑 아카이브</span> <i aria-hidden="true">↗</i></a></div>'
-      + '<div class="home-briefing-grid briefing-carousel-track" tabindex="0" role="region" aria-label="마켓브리핑 카드"></div>'
+      + '<div class="home-briefing-grid briefing-carousel-track" tabindex="0" role="region" aria-label="시장 이야기 카드"></div>'
       + '<div class="briefing-carousel-controls"><input class="briefing-carousel-progress" type="range" min="0" max="1000" value="0" aria-label="브리핑 카드 이동 위치">'
       + '<div><button type="button" data-briefing-prev aria-label="이전 브리핑">←</button><button type="button" data-briefing-next aria-label="다음 브리핑">→</button></div></div>';
     var track = briefing.querySelector('.briefing-carousel-track');
@@ -3558,10 +3558,10 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     } else {
       briefing = document.createElement('section');
       briefing.className = 'home-briefing-section';
-      briefing.innerHTML = '<div class="home-section-heading"><div><strong><svg class="briefing-title-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <rect width="16" height="20" x="4" y="2" rx="2" /> <path d="M9.5 8h5" /> <path d="M9.5 12H16" /> <path d="M9.5 16H14" /> </svg> 마켓브리핑</strong>'
+      briefing.innerHTML = '<div class="home-section-heading"><div><strong><svg class="briefing-title-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <rect width="16" height="20" x="4" y="2" rx="2" /> <path d="M9.5 8h5" /> <path d="M9.5 12H16" /> <path d="M9.5 16H14" /> </svg> 시장 이야기</strong>'
         + '<span>투자 판단에 필요한 핵심 해석</span></div></div>'
-        + '<div class="home-card-state">최신 마켓브리핑을 확인하는 중입니다.</div>'
-        + '<a class="home-briefing-more" href="/category/마켓 브리핑"><span>브리핑 아카이브</span><strong>마켓 브리핑</strong><i aria-hidden="true">→</i></a>';
+        + '<div class="home-card-state">최신 시장 이야기를 확인하는 중입니다.</div>'
+        + '<a class="home-briefing-more" href="/category/마켓 브리핑"><span>브리핑 아카이브</span><strong>시장 이야기</strong><i aria-hidden="true">→</i></a>';
       feed.appendChild(briefing);
     }
 
@@ -3638,7 +3638,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!feed.querySelector('.category-masthead')) {
       var masthead = document.createElement('header');
       masthead.className = 'category-masthead';
-      masthead.innerHTML = '<div><p>MARKET BRIEFING</p><h1>마켓 브리핑</h1><span>지난 시장과 종목의 흐름을 돌아보며, 다음 거래를 생각해봅니다.</span></div>'
+      masthead.innerHTML = '<div><p>MARKET STORY</p><h1>시장 이야기</h1><span>지난 시장과 종목의 흐름을 돌아보며, 다음 거래를 생각해봅니다.</span></div>'
         + '<small>최신순 · 전체 글</small>';
       feed.insertBefore(masthead, feed.firstChild);
     }
@@ -3698,9 +3698,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       // original articles, links, dates and order; reuse the shared carousel.
       var shelf = document.createElement('section');
       shelf.className = 'briefing-shelf';
-      shelf.innerHTML = '<div class="briefing-shelf-track" tabindex="0" role="region" aria-label="마켓브리핑 카드"></div>'
-        + '<button type="button" class="briefing-shelf-arrow briefing-shelf-prev" data-briefing-shelf-prev aria-label="이전 마켓브리핑">‹</button>'
-        + '<button type="button" class="briefing-shelf-arrow briefing-shelf-next" data-briefing-shelf-next aria-label="다음 마켓브리핑">›</button>'
+      shelf.innerHTML = '<div class="briefing-shelf-track" tabindex="0" role="region" aria-label="시장 이야기 카드"></div>'
+        + '<button type="button" class="briefing-shelf-arrow briefing-shelf-prev" data-briefing-shelf-prev aria-label="이전 시장 이야기">‹</button>'
+        + '<button type="button" class="briefing-shelf-arrow briefing-shelf-next" data-briefing-shelf-next aria-label="다음 시장 이야기">›</button>'
         + '<p class="briefing-shelf-empty" hidden>검색 결과가 없습니다.</p>';
       feed.insertBefore(shelf, cards[0]);
       var shelfTrack = shelf.querySelector('.briefing-shelf-track');
