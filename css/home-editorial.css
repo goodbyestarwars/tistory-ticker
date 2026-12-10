@@ -36,7 +36,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-fo
   box-shadow: none;
   text-align: left;
 }
-html body:is(#tt-body-index, :not(#tt-body-index)) section.home-briefing-section.he-section { background: var(--ui-card-surface, #fff); }
+html body:is(#tt-body-index, :not(#tt-body-index)) :is(section.home-briefing-section.he-section, nav.site-footer-learn.site-footer-learn.site-footer-learn) { background: var(--ui-card-surface, #fff); } /* 2026-12-11: 경제이야기 바깥 박스도 흰 면 */
 html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn {
   width: 100%;
   max-width: var(--home-content-max, 1440px);
@@ -47,7 +47,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-fo
   contain: inline-size; /* 가로 캐러셀 내용이 푸터 그리드·플렉스 열 폭을 밀어내지 않게 */
   font-size: inherit;
 }
-html.dark body:is(#tt-body-index, :not(#tt-body-index)) section.home-briefing-section.he-section { background: var(--dk-card); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) :is(section.home-briefing-section.he-section, nav.site-footer-learn.site-footer-learn.site-footer-learn) { background: var(--dk-card); }
 html.dark body:is(#tt-body-index, :not(#tt-body-index)) :is(section.home-briefing-section.he-section, nav.site-footer-learn.site-footer-learn.site-footer-learn) { border-color: var(--dk-line); }
 
 /* ───── 공통 머리줄 ───── */
@@ -151,11 +151,11 @@ html.dark body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-f
 html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill { border-color: var(--dk-text); background: var(--dk-text); color: var(--dk-bg); }
 html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill:hover { background: var(--dk-sub); border-color: var(--dk-sub); }
 
-/* ───── 시장 이야기: 같은 폭 카드 3장 + 기존 캐러셀 ───── */
+/* ───── 시장 이야기: 같은 폭 카드 4장 + 기존 캐러셀 ───── */
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 2 * var(--he-gap)) / 3);
+  grid-auto-columns: calc((100% - 3 * var(--he-gap)) / 4); /* PC 4장(2026-12-11 사용자 지시) */
   gap: var(--he-gap);
   margin: 0;
   padding: 2px 0 4px;
