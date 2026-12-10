@@ -833,7 +833,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var HOME_CHART_HOVER_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-chart-hover.js?v=20261018-hover';
     var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261130-futures-naver';
     var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261020-board-metrics';
-    var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261210-fill-column';
+    var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261210-blocks-right';
   var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261210-news-summary';
 
     function isWeekendReportWindow() {
@@ -1103,6 +1103,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var homeShowsUs = false;
     var homeSummarySlot = null;
     var homeMobileMarket = window.matchMedia && window.matchMedia('(max-width: 720px)');
+    var homeWideMarket = window.matchMedia && window.matchMedia('(min-width: 1101px)');
     function placeHomeMarketCards(isUs, summary, nightFutures) {
       if (!summary || !nightFutures) return;
       var news = dashboardSection.querySelector('#homeEconomicNews');
@@ -1114,6 +1115,18 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       }
       // 2026-12-09 사용자 요청("야간선물 box를 왼쪽으로 옮겨서 가로를 맞춰줘"): 미국 모드는 PC에서도 야간선물을 왼쪽 시장 칸 맨 아래에 둔다
       // (오른쪽 뉴스 칸 아래에 붙어 왼쪽 칸 밑이 비던 문제). 국내 모드는 기존대로 뉴스 칸.
+      // 2026-12-10 사용자 요청("뉴스가 아니라 블럭(야간선물, 글로벌 지수)을 옮기는 게 낫지 않아?"): PC 2단(1101px 이상) 미국 모드는
+      // 왼쪽(시장 상황·지수 3장·ETF)이 오른쪽 뉴스보다 훨씬 길어 좌우 균형이 깨졌다. 글로벌 지수·야간선물을 오른쪽 뉴스 칸 아래로 옮긴다.
+      // 뉴스 목록은 남는 높이만큼만 보인다(home-economic-news.js). 1100px 이하·모바일은 아래 기존 배치.
+      var wideUs = isUs && !!(homeWideMarket && homeWideMarket.matches);
+      if (wideUs) {
+        summary.setAttribute('data-home-global-panel', '');
+        if (summary.parentNode !== news || nightFutures.previousSibling !== summary || news.lastChild !== nightFutures) {
+          news.appendChild(summary);
+          news.appendChild(nightFutures);
+        }
+        return;
+      }
       var nightParent = isUs ? market : news;
       if (nightFutures.parentNode !== nightParent) nightParent.appendChild(nightFutures);
       if (isUs) {
@@ -1136,6 +1149,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       };
       if (homeMobileMarket.addEventListener) homeMobileMarket.addEventListener('change', onHomeMarketWidthChange);
       else if (homeMobileMarket.addListener) homeMobileMarket.addListener(onHomeMarketWidthChange);
+      if (homeWideMarket && homeWideMarket.addEventListener) homeWideMarket.addEventListener('change', onHomeMarketWidthChange);
+      else if (homeWideMarket && homeWideMarket.addListener) homeWideMarket.addListener(onHomeMarketWidthChange);
     }
     function applyHomeSummarySession(session) {
       var isUs = !!session && session.market === 'us';
