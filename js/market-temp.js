@@ -950,7 +950,7 @@
       + '<a href="/page/market-temp?view=map">시장 지도 보기 →</a></div>'
       + (chips ? '<div class="mt-money-chips">' + chips + '</div>'
         : '<div class="mt-hint">거래대금 상위 섹터를 불러오지 못했습니다.</div>')
-      + '<p class="mt-top-note">마켓대동여지도와 같은 공통 업종 기준입니다. 기존 수집 표본의 거래대금 추정 순위이며 전종목 합계·실제 순매수액은 아닙니다.</p>'
+      + '<p class="mt-top-note">대동여지도와 같은 공통 업종 기준입니다. 기존 수집 표본의 거래대금 추정 순위이며 전종목 합계·실제 순매수액은 아닙니다.</p>'
       + '</div>';
   }
 
@@ -1401,7 +1401,7 @@
   // 2026-10-04 /page/market-temp 재디자인: 1~5 / 6~10 두 열을 걷고 1~10위를 위에서 아래로 읽는 한 줄 표로 바꿨다.
   // 거래대금 집중도 = 1위 거래대금 대비 비율(1위 100%). 막대는 중립색, 빨강·파랑은 등락률 숫자에만 쓴다.
   // 대표 종목은 표 오른쪽 열에 이름+등락률만 두고(행 전체가 버튼이라 링크는 펼친 구성종목 목록에 있다).
-  function sectorFlowRowHtml_(row, index, rows, maxAmount, picks) {
+  function sectorFlowRowHtml_(row, index, rows, maxAmount, picks, isHot) {
     var rate = Number(row.avg_change_rate);
     var tone = rate > 0 ? 'is-up' : rate < 0 ? 'is-down' : 'is-flat';
     var derived = derivedSectors_(row, rows);
@@ -1423,7 +1423,8 @@
     return '<div class="mt-sf-item">'
       + '<button type="button" class="mt-sf-row ' + tone + '" data-sf-index="' + index + '" aria-expanded="false">'
       + '<i class="mt-sf-rank">' + rank + '</i>'
-      + '<b>' + escapeHtml(row.industry || '-') + rankChangeHtml_(row) + '</b>'
+      // 2026-12-10 사용자 지시: HOT 섹터는 위 HOT 줄·업종 로테이션과 같은 불(🔥) 표시로 이어 보이게 한다.
+      + '<b>' + (isHot ? '<span class="mt-sf-hot" title="오늘 HOT 섹터" aria-label="오늘 HOT 섹터">🔥</span> ' : '') + escapeHtml(row.industry || '-') + rankChangeHtml_(row) + '</b>'
       + '<span class="mt-sf-meta">'
       + '<span class="mt-sf-mult">' + escapeHtml(sectorFlowAmountText_(row) || '-') + '</span>'
       + '<span class="mt-sf-rate">' + (isFinite(rate) ? (rate > 0 ? '+' : '') + rate.toFixed(2) + '%' : '-') + '</span>'
@@ -1501,9 +1502,12 @@
       return isFinite(amount) && amount > max ? amount : max;
     }, 0);
     var picksByRow = selectMoneyPicks_(shown);
+    // HOT 줄과 같은 기준(hotSectorRow_)이며, HOT 줄이 🔥를 쓰는 평균 상승일 때만 표시한다.
+    var hotRow = hotSectorRow_(rows), hotRate = hotRow && indicatorNumber_(hotRow.avg_change_rate);
+    var hotIndex = hotRow && hotRate !== null && hotRate > 0 ? hotRow.__hotRank - 1 : -1;
     var tracking = mount.querySelector('[data-pick-track]');
     var trackingHtml = tracking && tracking.outerHTML;
-    var basis = '마켓대동여지도와 같은 공통 업종으로 기존 수집 표본(약 240종목)을 중복 없이 묶었습니다. 표본 내 거래대금(현재가×누적거래량 추정) 순서이며 전종목 업종 거래대금 합계는 아닙니다. 막대는 1위 대비 비율이며, 행을 누르면 표본 구성종목이 열립니다.';
+    var basis = '대동여지도와 같은 공통 업종으로 기존 수집 표본(약 240종목)을 중복 없이 묶었습니다. 표본 내 거래대금(현재가×누적거래량 추정) 순서이며 전종목 업종 거래대금 합계는 아닙니다. 막대는 1위 대비 비율이며, 행을 누르면 표본 구성종목이 열립니다.';
     var sfDate = mount.getAttribute('data-sf-date'), rankBasis = rows && rows[0] && rows[0].rank_basis || '';
     mount.innerHTML = '<div class="mt-section mt-card mt-sf-card">'
       + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">오늘 거래대금 상위 섹터</div>'
@@ -1512,7 +1516,7 @@
       + '<div class="mt-sf-visual-head"><span>오늘 거래대금 상위 섹터</span><small>막대 = 1위 대비 거래대금 · 빨강 상승 · 파랑 하락</small></div>'
       + '<div class="mt-sf-thead" aria-hidden="true"><span>순위</span><span>섹터명</span><span class="mt-sf-th-meta"><span>거래대금</span><span>등락률(평균)</span></span><span>거래대금 집중도</span><span>대표 종목 (등락률)</span></div>'
       + '<div class="mt-sf-grid">'
-      + shown.map(function (row, i) { return sectorFlowRowHtml_(row, i, rows, maxAmount, picksByRow[i]); }).join('')
+      + shown.map(function (row, i) { return sectorFlowRowHtml_(row, i, rows, maxAmount, picksByRow[i], i === hotIndex); }).join('')
       + '</div>'
       + '<p class="mt-sf-note">' + sentenceHtml_(basis) + '</p>'
       + '<p class="mt-sf-disclaimer">' + sentenceHtml_(MONEY_PICKS_DISCLAIMER) + '</p>'
@@ -1562,7 +1566,7 @@
     // is NOT mounted here; these tabs must exist in this returned HTML.
     return '<div class="mt-stocks-only">'
       + '<div class="mt-stocks-only-heading"><h1>국내 주요종목</h1>'
-      + '<p>거래가 활발한 국내 종목을 업종별로 확인하고, 마켓 대동여지도에서 강약을 비교합니다.</p></div>'
+      + '<p>거래가 활발한 국내 종목을 업종별로 확인하고, 대동여지도에서 강약을 비교합니다.</p></div>'
       + '<div class="mt-view-toggle mt-stocks-switcher" role="tablist" aria-label="주요종목 보기 방식">'
       + '<button type="button" class="mt-view-btn active" id="mt-stocks-tab-list" data-stocks-tab="list" aria-controls="mt-stocks-panel-list" aria-selected="true" role="tab">종목 목록</button>'
       + '<button type="button" class="mt-view-btn" id="mt-stocks-tab-etf" data-stocks-tab="etf" aria-controls="mt-stocks-panel-etf" aria-selected="false" role="tab">코스피 TOP100</button>'
@@ -1738,7 +1742,7 @@
       if (global.MarketMap) return finish();
       return new Promise(function (resolve, reject) {
         var script = document.createElement('script');
-        script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/market-map.js?v=20261206-history-cards';
+        script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/market-map.js?v=20261210-rate-sort';
         script.async = true;
         script.onload = resolve;
         script.onerror = function () { reject(new Error('시장 지도 화면을 불러오지 못했습니다.')); };
@@ -4471,7 +4475,7 @@
   }
 
   // 전종목을 거래소만으로 나누면 한 카드에 수십 종목이 쌓여 사진처럼 읽기 어렵다.
-  // 증시온도·마켓 대동여지도와 같은 공통 사업분야 분류를 사용한다.
+  // 증시온도·대동여지도와 같은 공통 사업분야 분류를 사용한다.
   function ensureWicsMap_() {
     if (global.NineAPI && global.NineAPI.industryMap) return global.NineAPI.industryMap();
     if (global.KRICS_MAP && typeof global.KRICS_MAP === 'object') return Promise.resolve(global.KRICS_MAP);

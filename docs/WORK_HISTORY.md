@@ -1,3 +1,9 @@
+## 2026-12-10 대동여지도 명칭·전체 산업 상승률 정렬·증시온도 HOT 섹터 🔥
+- 목적: 사용자 요청. ① 메뉴·화면 명칭 '마켓 대동여지도' → '대동여지도' ② 대동여지도 오른쪽 '전체 산업' 목록을 상승률 순으로 ③ 증시온도 HOT 섹터를 HOT 줄·업종 로테이션과 같은 불(🔥) 표시로.
+- 변경: `js/skin-menu.js` 메뉴 라벨, `js/market-map.js` aria-label·분야(그룹) 정렬을 오늘 평균 등락률 내림차순(미확인은 0으로 두지 않고 뒤, 동률은 시총 합→이름)으로, 종목 목록은 기존 시총 순 유지. `js/market-temp.js` 거래대금 상위 섹터 표의 HOT 섹터(hotSectorRow_, 평균 상승일 때만) 이름 앞 🔥, 안내 문구 명칭. `js/system-health.js` 화면명. 캐시 버전 market-temp `20261210-hot-fire`, market-map `20261210-rate-sort`.
+- 검증: test_market_map_extra_quotes(상승률 정렬 단언 추가)·graph 통과, utf8 guard 통과, Playwright로 섹터 표 PC/모바일/다크 확인(🔥는 HOT 행만, 하락 HOT엔 없음). test_market_map·zoom·ui_ia 뉴스 4건 실패는 수정 전과 동일(기준선), market_map_ui·compact_ui는 msedge 없음.
+- 배포: master → Pages. 미완료: 법률·이용안내·릴리스 노트 HTML과 학습 검색 색인의 '마켓 대동여지도' 표기는 별도 범위로 그대로 둠. 운영 화면 확인.
+
 ## 2026-12-10 클렌징 타임(일일 화면 초기화) 추가
 - 목적: 사용자 요청. 한국장(지수·투자자 동향·거래량·주간선물)과 증시온도 새벽 미국 장 브리핑을 KST 06:00에 초기화. 미국장은 사용자 선택(결정 카드)으로 23/5 거래의 거래소 점검 1시간 시작(KST 10:00, 서머타임 09:00)에 초기화.
 - 변경: `js/skin-shell.js` MarketHours.cleansing()(국내 거래일 06:00~09:00·주간선물 08:45 해제, 미국 us().phase==='maintenance'; 주말·공휴일·휴장 표 없는 해는 제외). `js/skin-main.js` applyHomeCleansing(30초 확인)이 data-home-cleanse 속성·제목 줄 배지·안내 문구만 붙이고 `css/home-market-board.css`가 전날 등락·장중 차트·누적 수급·시장 방향/비율/업종/변동성·미국 ETF '지금' 열을 가림. 지수·선물 가격은 '전일 종가'로 흐리게 유지. `js/market-temp.js` 06:00~07:00(오늘 브리핑 수신 전) "새벽 미국 장 브리핑 · 오늘 · 06:00 초기화 · 07:00 확정 대기". 값·캐시·서버 응답 불변. CSS·market-temp ?v= 갱신.

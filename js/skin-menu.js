@@ -18,7 +18,7 @@
         { href: '/pages/main-news', label: '주요 뉴스' },
         { href: '/category/마켓 브리핑', label: '마켓브리핑' },
         // 2026-11-21 사용자 지시: 마켓 대동여지도를 종목에서 시장 메뉴로 옮김(URL·접근 정책 불변).
-        { href: '/page/market-temp?view=map', label: '마켓 대동여지도' },
+        { href: '/page/market-temp?view=map', label: '대동여지도' },  // 2026-12-10 사용자 지시: '마켓 대동여지도' → '대동여지도'
         // 2026-09-06: '글로벌 시장지표'·'국내시장지표' 두 칸을 한 칸으로 합쳤다. 두 지면이
         // 코스피·코스닥을 각각 들고 있어 중복이었고, 이제 한 지면에서 버튼으로 오간다
         // (js/skin-main.js loadMarketIndicatorTabs). 옛 주소도 그대로 열린다.
@@ -122,7 +122,7 @@
     briefing: '<path d="M4 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M4 4a2 2 0 0 1 2-2h2v20H6a2 2 0 0 1-2-2Z"' + NAV_FILL + '/><path d="M8 2v20"/><path d="M12 7h4"/><path d="M12 11h4"/><path d="M12 15h2"/>',
     // 주요 뉴스: 신문(머리기사 칸 채움)
     news: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect x="10" y="6" width="8" height="4" rx=".5"' + NAV_FILL + '/><path d="M10 6h8v4h-8z"/><path d="M18 14h-8"/><path d="M15 18h-5"/>',
-    // 마켓 대동여지도: 접힌 지도(가운데 면 채움) + 위치 점
+    // 대동여지도: 접힌 지도(가운데 면 채움) + 위치 점
     map: '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3Z"/><path d="M9 3v15l6 3V6Z"' + NAV_FILL + '/><path d="M9 3v15"/><path d="M15 6v15"/>',
     // 증시온도: 온도계(구슬·눈금 채움)
     temp: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><circle cx="12" cy="17.5" r="2.2" fill="currentColor" stroke="none"/><path d="M12 9v6.5"/><path d="M18 5h2"/><path d="M18 9h2"/><path d="M18 13h2"/>',
