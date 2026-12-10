@@ -322,3 +322,17 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
     html body .contents_style.nine-briefing-post .nbp-aside { display: none !important; }
   }
 }
+
+/* 왼쪽 목차 글 넓게·본문 크게 (2026-12-10 사용자 "본문이 너무 작아, 왼쪽으로 더 이동시켜서 본문을 더 크게"):
+   SKT 실측(본문 24px/1.8, 큰 제목 56px)에 맞춰 글 상자 1000→1440px, 왼쪽 30%, 본문 22px, 표 18px. */
+@layer np.np.flat {
+  @media (min-width: 1001px) {
+    html.nbp-has-layout body article.post-single { max-width: 1440px !important; }
+    html body .contents_style.nine-briefing-post .nbp-layout { grid-template-columns: minmax(260px, 30%) minmax(0, 1fr) !important; column-gap: 72px !important; }
+    html body .contents_style.nine-briefing-post .nbp-aside p.nbp-aside-title { font-size: clamp(30px, 2.6vw, 46px) !important; }
+    html body .contents_style.nine-briefing-post .nbp-toc a { font-size: 19px !important; }
+    html body .contents_style.nine-briefing-post .nbp-main :is(p, li):not(.nbp-subhead, .nbp-note, .nbp-basis) { font-size: 22px !important; line-height: 1.85 !important; }
+    html body .contents_style.nine-briefing-post .nbp-main table :is(td, th) { font-size: 18px !important; }
+    html body .contents_style.nine-briefing-post .nbp-main h2 { font-size: 18px !important; }
+  }
+}
