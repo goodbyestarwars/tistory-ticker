@@ -9433,3 +9433,26 @@ html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-
   html.search-open body .nav-search-input-wrap { padding-right:48px !important; }
   html.search-open body .nav-search-input { width:0; min-width:0; }
 }
+
+/* 경제이야기 머리글 한 줄 (2026-12-10 사용자 "이것도 한줄로 바꿀까 → 그렇게 하자"): 왼쪽 표지 칸을 없애고 시장 이야기처럼
+   위쪽 머리글(작은 문구·제목·설명 | 오른쪽 '전 20장') + 아래 목차 전체 폭으로 바꾼다. 비회원 홈·휴장·푸터 모두 같은 원본 nav.
+   :is(#tt-body-index,:not(...))는 기존 홈 전용 id 선택자보다 우선하기 위한 것. */
+@layer np.np {
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn { grid-template-columns:minmax(0,1fr)!important; grid-template-areas:none!important; gap:20px!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro {
+    display:grid!important; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"eyebrow vol" "title vol" "desc vol";
+    column-gap:24px; row-gap:6px; align-items:end; align-self:auto!important;
+    margin:0!important; padding:0 0 4px!important; border:0!important; /* 아래 구분은 목차 머리선이 맡는다 */
+  }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > .learn-eyebrow { grid-area:eyebrow; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > h2 { grid-area:title; margin:0!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > p { grid-area:desc; margin:0!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > .learn-volume { grid-area:vol; align-self:end; margin:0!important; white-space:nowrap; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > :is(.learn-intro-note,.learn-folio) { display:none!important; }
+  @media (min-width:1101px) { html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { --learn-columns:5; } }
+  @media (max-width:720px) {
+    html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro { grid-template-columns:minmax(0,1fr); grid-template-areas:"eyebrow" "title" "vol" "desc"; }
+    html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > h2 { white-space:normal!important; }
+    html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > .learn-volume { justify-self:start; }
+  }
+}
