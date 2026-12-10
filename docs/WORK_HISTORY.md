@@ -1,3 +1,8 @@
+## 2026-12-11 KST 홈 클렌징 타임: 전날 값 숨김 → 회색 표시
+- 목적: 사용자 지시 "전 날데이터라도 표시, 회색으로". 06:00~09:00(미국 점검 1시간 포함) 홈이 비어 보이던 문제.
+- 변경: `css/home-market-board.css` 클렌징 규칙의 display:none/visibility:hidden을 흑백·opacity .45로 교체. 안내 문구·판정(MarketHours.cleansing)·데이터 무변경. US ETF '지금' 열 투명 처리는 유지.
+- 배포: master→Pages.
+
 ## 2026-12-11 KST 홈 경제 종합뉴스: 개장 전 2건만 보이던 문제
 - 원인: 수집은 정상(08:38 갱신, 50건). PC 넓은 화면에서 목록 기본 높이(인라인 min-height)를 `css/home-market-board.css`의 `min-height:0 !important`가 무시해, 06:00~09:00 초기화로 왼쪽 칸이 짧아지면 목록이 88px로 잘렸다.
 - 변경: `js/home-economic-news.js` 기본 높이를 important 인라인으로 지정(최소 10건). 사용자 지시 "뉴스는 기본은 다 표시"로 PC 넓은 화면은 칸 높이로 줄을 숨기지 않고 받은 기사 전부(최대 40건)를 목록 스크롤로 표시. 배포: master→Pages.
