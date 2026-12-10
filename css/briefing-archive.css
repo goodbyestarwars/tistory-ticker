@@ -138,7 +138,8 @@ html.dark #briefing-search-app .ba-controls :is(input, select) { color: var(--dk
   #briefing-search-app .ba-flow::before, #briefing-search-app .ba-flow::after,
   #briefing-search-app .ba-item::before, #briefing-search-app .ba-item::after,
   #briefing-search-app .ba-card::before, #briefing-search-app .ba-card::after,
-  #briefing-search-app .ba-month-label::before, #briefing-search-app .ba-month-label::after { content: none !important; display: none !important; }
+  #briefing-search-app .ba-month-label::before, #briefing-search-app .ba-month-label::after,
+  #briefing-search-app .ba-note::before, #briefing-search-app .ba-note::after { content: none !important; display: none !important; }
   #briefing-search-app .ba-item {
     display: grid !important; grid-template-columns: minmax(0, 1fr) 220px !important; gap: 0 !important; align-items: stretch !important;
     margin: 0 !important; padding: 0 !important; transform: none !important;
