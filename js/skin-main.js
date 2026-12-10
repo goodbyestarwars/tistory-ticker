@@ -493,7 +493,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   (function loadMarketTempPage() {
     if (!/^\/(?:page|pages)\/market-temp\/?$/.test(location.pathname)) return;
     var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-    var version = '20261209-unify';
+    var version = '20261210-cleanse';
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -1057,7 +1057,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261209-us-strip-hide';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261210-cleanse';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -2359,7 +2359,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       // 같은 isClosed 기준으로 동기화한다.
       var weeklyReport = document.getElementById('homeWeeklyReport');
       if (weeklyReport) weeklyReport.hidden = !isClosed;
-      if (isClosed) return;
+      if (isClosed) { applyHomeCleansing(); return; }
       var title = dashboardSection.querySelector('[data-home-market-field="title"]');
       var live = dashboardSection.querySelector('[data-home-market-field="live"]');
       var updated = document.getElementById('hmbUpdated');
@@ -2408,7 +2408,56 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           if (chart) chart.innerHTML = '<span class="home-index-chart-empty">시세 전환 중</span>';
         }
       });
+      applyHomeCleansing();
     }
+
+    /* 클렌징 타임(2026-12-10 사용자 지정). 판정은 MarketHours.cleansing() 한 곳이 하고 여기서는 표시만 바꾼다.
+       렌더러가 쓰는 값·캐시는 그대로 두고 data-home-cleanse 속성 + CSS로 전날 등락·누적 수급·장중 차트를 가린다.
+       지수·선물 가격은 '전일 종가' 기준값으로 흐리게 남긴다. 시간이 지나면 속성만 빠져 원래 화면이 돌아온다. */
+    var HOME_CLEANSE_NOTES = [
+      ['.home-index-card .home-index-price-row', 'index', '전일 종가 · 등락 집계 전'],
+      ['[data-hmb-status] > .hmb2-verdict', 'status', '상승·하락 비율과 거래량은 개장 후 다시 집계합니다'],
+      ['[data-home-investor-trend] .hmb-investor-trend-head', 'investor', '오늘 수급은 09:00 개장 후 집계합니다'],
+      ['[data-home-futures-flow] > .hmb-summary-head', 'futures-flow', '오늘 선물 수급은 08:45 개장 후 집계합니다'],
+      ['[data-home-day-futures] .hnc-change', 'day-futures', '전일 종가 · 08:45 개장 대기'],
+      ['[data-home-us-etfs] .hmb-summary-head', 'us-etf', '\'지금\' 열은 야간 거래 시작 후 다시 집계합니다']
+    ];
+    function applyHomeCleansing() {
+      var hours = window.MarketHours;
+      var state = hours && typeof hours.cleansing === 'function' ? hours.cleansing() : null;
+      var market = homeMarketSession().market;
+      var current = state && (market === 'domestic' ? state.kr : market === 'us' ? state.us : null);
+      if (current) dashboardSection.setAttribute('data-home-cleanse', market);
+      else dashboardSection.removeAttribute('data-home-cleanse');
+      dashboardSection.toggleAttribute('data-home-cleanse-futures-open', !!(current && current.futuresOpen));
+      // 배지는 제목 줄(왼쪽)에 둔다. 오른쪽 묶음은 미국 현물/선물 선택이 있어 밀려나면 잘린다.
+      var wrap = dashboardSection.querySelector('.home-market-overview .home-card-heading > div:not(.home-cb-wrap)');
+      var badge = wrap && wrap.querySelector('[data-home-cleanse-badge]');
+      if (wrap && !badge) {
+        badge = document.createElement('b');
+        badge.className = 'home-cleanse-badge';
+        badge.setAttribute('data-home-cleanse-badge', '');
+        wrap.appendChild(badge);
+      }
+      if (badge) {
+        badge.hidden = !current;
+        badge.textContent = current ? current.label : '';
+        badge.title = current ? '클렌징 타임: 전날 장중 값을 비우고 다음 세션을 기다리는 시간입니다' : '';
+      }
+      if (!current) return;
+      (HOME_CLEANSE_NOTES || []).forEach(function (def) {
+        Array.prototype.forEach.call(dashboardSection.querySelectorAll(def[0]), function (anchor) {
+          var next = anchor.nextElementSibling;
+          if (next && next.getAttribute('data-home-cleanse-note') === def[1]) return;
+          var note = document.createElement('p');
+          note.className = 'home-cleanse-note';
+          note.setAttribute('data-home-cleanse-note', def[1]);
+          note.textContent = def[2];
+          anchor.parentNode.insertBefore(note, anchor.nextSibling);
+        });
+      });
+    }
+    setInterval(applyHomeCleansing, 30000);
 
     function loadHomeSessionCharts() {
       // Home KOSPI/KOSDAQ cards (domestic) and the US panel share this feed; skip it only when the home is closed or the tab is hidden.

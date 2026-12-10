@@ -1094,6 +1094,28 @@
     return {closed: true, next: candidates.length ? candidates[0].next : null, market: candidates.length ? candidates[0].market : ''};
   }
 
+  /* 클렌징 타임(2026-12-10 사용자 지정). 전날 값을 '오늘 값'처럼 보이지 않게 화면에서 비우는 시간대다.
+     데이터·캐시는 지우지 않고 표시만 바꾼다(소비자: skin-main 홈 대시보드, market-temp 새벽 브리핑).
+       kr  국내 거래일 06:00(야간선물 세션 종료) ~ 09:00 정규장. 주간선물은 08:45 개장부터 다시 보인다.
+       us  거래소 정기 점검 1시간(20:00~21:00 ET = KST 10:00~11:00, 서머타임 09:00~10:00).
+           23/5 거래에서 거래일이 바뀌는 유일한 빈 시간이라 이 시각을 쓴다. 판정은 us().phase가 한다.
+     주말·공휴일·휴장 표가 없는 해는 초기화하지 않는다(기존 휴장 화면이 담당). */
+  var KR_CLEANSE_START_KST_MINUTES = M(6);
+  function cleansing(date) {
+    var now = date || new Date(), k = kst(now), out = { kr: null, us: null };
+    if (KRX_HOLIDAYS[String(k.year)] && isKrTradingDay(now)
+        && k.minutes >= KR_CLEANSE_START_KST_MINUTES && k.minutes < M(9)) {
+      out.kr = { since: '06:00', until: '09:00', futuresOpen: k.minutes >= M(8, 45),
+        label: '06:00 초기화 · 09:00 개장 대기' };
+    }
+    var american = us(now);
+    if (american.phase === 'maintenance') {
+      var since = american.dst ? '09:00' : '10:00', until = american.dst ? '10:00' : '11:00';
+      out.us = { since: since, until: until, label: since + ' 초기화 · ' + until + ' 재개' };
+    }
+    return out;
+  }
+
   /* 홈 자동 전환 시각(KST). 2026-11-23 사용자 지정:
      월요일 휴장→국내 화면은 06:00, 화~금 US→국내 화면은 07:00(2026-12-02 사용자 지정, 이전 08:00),
      국내→미국 화면은 21:00. 화면 선택 시각은 거래소 개장 시각과 다르다. */
@@ -1179,6 +1201,7 @@
     weekendStartKstMinutes: weekendStartKstMinutes,
     isWeekendClosed: isWeekendClosed,
     restOverview: restOverview,
+    cleansing: cleansing,
     homeMarket: homeMarket
   };
 })(window);

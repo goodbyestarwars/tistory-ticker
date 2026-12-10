@@ -1,3 +1,9 @@
+## 2026-12-10 클렌징 타임(일일 화면 초기화) 추가
+- 목적: 사용자 요청. 한국장(지수·투자자 동향·거래량·주간선물)과 증시온도 새벽 미국 장 브리핑을 KST 06:00에 초기화. 미국장은 사용자 선택(결정 카드)으로 23/5 거래의 거래소 점검 1시간 시작(KST 10:00, 서머타임 09:00)에 초기화.
+- 변경: `js/skin-shell.js` MarketHours.cleansing()(국내 거래일 06:00~09:00·주간선물 08:45 해제, 미국 us().phase==='maintenance'; 주말·공휴일·휴장 표 없는 해는 제외). `js/skin-main.js` applyHomeCleansing(30초 확인)이 data-home-cleanse 속성·제목 줄 배지·안내 문구만 붙이고 `css/home-market-board.css`가 전날 등락·장중 차트·누적 수급·시장 방향/비율/업종/변동성·미국 ETF '지금' 열을 가림. 지수·선물 가격은 '전일 종가'로 흐리게 유지. `js/market-temp.js` 06:00~07:00(오늘 브리핑 수신 전) "새벽 미국 장 브리핑 · 오늘 · 06:00 초기화 · 07:00 확정 대기". 값·캐시·서버 응답 불변. CSS·market-temp ?v= 갱신.
+- 검증: 신규 `test/test_cleansing_time.js`(경계 06:00/08:45/09:00·토요일·공휴일·2028·미국 10:00/11:00·서머타임·브리핑), test_market_temp_briefing·test_closed_countdown·utf8 guard 통과. 홈/증시온도 기존 실패 16건은 수정 전과 동일(기준선). Playwright 시계 고정 06:30·08:50·09:10·10:20·11:10 PC/모바일/다크(데이터 API 차단 환경이라 값은 비어 있음).
+- 배포: master → Pages. 미완료: 운영 데이터가 있는 실제 06:00·10:00 화면 확인.
+
 ## 2026-12-10 홈 주요 ETF '지금' 열 5종 추가(DIA·IWM·SCHD·TLT·GLD)
 - 목적: 사용자 요청("안나오는 ETF" → "ㅇㅇ"). 기존 '지금' 열은 /futures의 QQQ·SPY·SOXX 시간외 관측만 있어 나머지 5종이 '–'.
 - 변경: `foreign_futures.py` EXTRA_EQUITY_ETFS(네이버 코드 실측 DIA·IWM·GLD 무접미사, SCHD.K, TLT.O)를 미국 시간외에 30초 주기당 1종씩 번갈아 저장(종목별 약 2.5분, 세션 차트 기록 없음, 주기당 요청 9회로 기존 예산 10회 이내). `main.py` /futures 명시 요청 허용·출처 문구, `js/skin-main.js` 요청 심볼·머리글 설명.

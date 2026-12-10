@@ -3765,9 +3765,29 @@
       + '<p class="mt-tm-meta">미국 정규장 종가 ' + usDates + ' · VIX·환율은 일봉 기준 · 오르면 부담(VIX는 위험회피, 환율은 원화 약세) · 반도체는 코스피 비중이 커서 반영' + escapeHtml(holidayNote) + '</p>';
   }
 
-  // 응답(payload) -> 화면 조각. 순수 함수라 시험에서 그대로 부른다.
+  // 클렌징 타임(2026-12-10 사용자 지정): 국내 거래일 06:00부터는 지난 거래일 브리핑을 내리고 오늘 07:00 확정을 기다린다고 쓴다.
+  // 서버는 07:00 전엔 직전 확정분을 주므로(morning_briefing.py) 화면에서만 바꾼다. 시각 판정은 MarketHours.cleansing() 한 곳.
+  function briefingCleansed_(payload, now) {
+    var hours = global.MarketHours, b = payload && payload.briefing;
+    var state = hours && typeof hours.cleansing === 'function' ? hours.cleansing(now) : null;
+    if (!state || !state.kr || !payload || !payload.today) return false;
+    if (String(payload.today).replace(/-/g, '') !== hours.kst(now).dateKey) return false;
+    return !b || b.targetDate !== payload.today;
+  }
+
+  function briefingCleansedHtml_() {
+    return '<div class="mt-tm-verdict mt-tm-flat is-unconfirmed is-cleansed"><em class="mt-tm-badge">대기</em><b>오늘 브리핑 대기</b>'
+      + '<span>06:00에 지난 거래일 브리핑을 내렸습니다. 미국장 마감 자료로 07:00에 오늘 브리핑이 확정됩니다.</span></div>';
+  }
+
+  // 응답(payload) -> 화면 조각. 순수 함수라 시험에서 그대로 부른다(클렌징 여부는 opts.cleansed로 받는다).
   function renderBriefing_(payload, opts) {
     var b = payload && payload.briefing;
+    if (opts && opts.cleansed) {
+      var next = payload && payload.next;
+      return { title: '새벽 미국 장 브리핑 · ' + (next ? next.targetLabel : ''), meta: '06:00 초기화 · 07:00 확정 대기',
+        body: briefingCleansedHtml_(), final: false };
+    }
     var body = b && b.status === 'final' && b.snapshot ? briefingFinalHtml_(b, payload, opts) : briefingUnconfirmedHtml_(payload);
     return { title: briefingTitle_(payload), meta: briefingMeta_(payload), body: body, final: !!(b && b.status === 'final') };
   }
@@ -3787,7 +3807,8 @@
   function paintBriefing_(container, payload) {
     var mount = container.querySelector('[data-mt-tomorrow]'), heading = container.querySelector('[data-mt-tomorrow-heading]');
     if (!mount) return;
-    var r = renderBriefing_(payload, { nightOpen: !!mount.querySelector('.mt-tm-nd[open]') }), key = JSON.stringify(payload.briefing) + '|' + payload.today + '|' + (payload.next && payload.next.targetDate) + '|' + aiBriefKey_();
+    var cleansed = briefingCleansed_(payload, new Date());
+    var r = renderBriefing_(payload, { nightOpen: !!mount.querySelector('.mt-tm-nd[open]'), cleansed: cleansed }), key = JSON.stringify(payload.briefing) + '|' + payload.today + '|' + (payload.next && payload.next.targetDate) + '|' + aiBriefKey_() + '|' + cleansed;
     if (mount.__mtBriefingKey === key) return;
     if (heading) heading.innerHTML = briefingHeadingHtml_(r);
     mount.innerHTML = r.body;
