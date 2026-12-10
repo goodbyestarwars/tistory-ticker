@@ -587,6 +587,10 @@
     doc.addEventListener('nine-stock-quote', function (e) {
       var q = e.detail || {};
       if (q.code !== state.code) return;
+      // 2026-12-10: 체결이 없는 시세 틱(호가 기준가 갱신 등)은 시각이 없어 머리말이 '체결시각 미제공'으로
+      // 깜빡였다. 같은 종목의 직전 체결 시각을 이어 쓴다(받은 시각으로 꾸미지 않음).
+      var prevClock = state.quote && state.quote.code === q.code && ((state.quote.trade && state.quote.trade.time) || state.quote.time);
+      if (!q.delayed && !((q.trade && q.trade.time) || q.time) && prevClock) q = Object.assign({}, q, { time: prevClock });
       state.quote = q;
       refreshVisibleFlow();
       decorateHead();
