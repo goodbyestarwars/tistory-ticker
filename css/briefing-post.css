@@ -287,11 +287,12 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
     html body .contents_style.nine-briefing-post .nbp-layout {
       display: grid; grid-template-columns: minmax(240px, 34%) minmax(0, 1fr); column-gap: 64px; align-items: start;
     }
-    html body .contents_style.nine-briefing-post .nbp-aside { position: sticky; top: 96px; max-height: calc(100vh - 120px); overflow-y: auto; }
+    html body .contents_style.nine-briefing-post .nbp-aside { position: sticky; top: 96px; max-height: calc(100vh - 120px); overflow-y: auto; scrollbar-width: none; }
+    html body .contents_style.nine-briefing-post .nbp-aside::-webkit-scrollbar { display: none; }
     html.nbp-has-layout body .post-single-header .post-single-title { display: none !important; }
     html body .contents_style.nine-briefing-post .nbp-aside p.nbp-aside-title {
       margin: 0 0 40px !important; font-family: var(--font-serif) !important; font-weight: 400 !important;
-      font-size: clamp(30px, 2.8vw, 40px) !important; line-height: 1.5 !important; letter-spacing: -.03em !important; color: #000 !important;
+      font-size: clamp(28px, 2.4vw, 36px) !important; line-height: 1.5 !important; letter-spacing: -.03em !important; color: #000 !important;
       word-break: keep-all;
     }
     html body .contents_style.nine-briefing-post .nbp-toc { margin: 0 !important; padding: 0 !important; list-style: none !important; }

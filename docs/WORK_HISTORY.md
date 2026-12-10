@@ -1,3 +1,8 @@
+## 2026-12-10 시장 이야기 글 왼쪽 고정 제목·소제목 목록
+- 목적: 사용자 "왼쪽에 큰 제목, 작은 제목은 밑으로, 마우스 내릴 때 해당 제목이 검은색"(security.sktelecom.com 거버넌스 구역). PR #1560의 단락별 왼쪽 제목을 대체.
+- 변경: `js/skin-main.js` buildSectionLayout — .nbp-layout(왼쪽 .nbp-aside: 글 제목+소제목 목록, 오른쪽 .nbp-main), 스크롤 위치(화면 40% 선)로 현재 단락 목록만 .is-on, 목록 클릭 시 이동. `css/briefing-post.css` 1001px 이상 2단(왼쪽 34% sticky, 목록 회색 #c4c4c4→현재 검정, 본문 h2는 16px 작은 라벨, 원래 글 제목 숨김), 1000px 이하 한 단(기존 모양).
+- 검증: `node --check`, 운영 1320번 글 1400px에서 브랜치 코드 주입 — 목록 10개, 3번째 단락에서 3번째 줄 검정. 모바일·다른 글 미확인.
+
 ## 2026-12-10 시장 이야기 글 2단 단락(왼쪽 제목·오른쪽 내용)
 - 목적: 사용자 "SKT처럼 왼쪽에" — security.sktelecom.com처럼 소제목을 왼쪽 칸에.
 - 변경: `js/skin-main.js` styleBriefingPost 7단계 — 본문 최상위 h2(또는 h2 감싼 제목 표)마다 다음 제목까지를 `.nbp-sec`(머리·본문 칸)로 묶고 번호(01…) 추가, 첫 제목 앞은 `.nbp-sec--lead`, 출처 블록 이후는 한 단(`--tail`). 제목 2개 미만 글은 그대로. `css/briefing-post.css` 2단 grid(왼쪽 26%·간격 56px·제목 sticky·단락 사이 옅은 선), 900px 이하 한 단. 원문 글 변경 없음.
