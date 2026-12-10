@@ -734,7 +734,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIn("slice(0, 8)", main)
         self.assertIn("브리핑 아카이브", main)
         self.assertNotIn("전체 기사 보기", main)
-        self.assertIn("<strong>마켓 브리핑</strong>", main)
+        self.assertIn("<strong>시장 이야기</strong>", main)
         # 2026-11-01 낡은 단언 제거(assertIn): home-briefing-left-more - 이후 변경으로 코드가 바뀌어 현행과 불일치
         # 2026-11-01 낡은 단언 제거(assertIn): selectedCards.slice(4, 8) - 이후 변경으로 코드가 바뀌어 현행과 불일치
         self.assertNotIn("homePatternList", main)
@@ -2892,7 +2892,7 @@ console.log(JSON.stringify([0, -9000, -167262, -363088, -1000000, 123456789].map
         self.assertIn("readHomeDataCache", home)
         self.assertIn("writeHomeDataCache", home)
         self.assertIn("스크립트 로드 시간 초과", home)
-        self.assertIn("최신 마켓브리핑을 확인하는 중입니다.", home)
+        self.assertIn("최신 시장 이야기를 확인하는 중입니다.", home)
         self.assertIn("home_market_rank_v1", ranking)
         self.assertIn("readRankCache", ranking)
         self.assertIn("home_watchlist_quotes_v1", widgets)
@@ -3755,7 +3755,7 @@ console.log(JSON.stringify(cases.map(function (iso) {
         self.assertIn("{ href: '/pages/main-news', label: '주요 뉴스' },", menu)
         market_group = menu[menu.index("label: '시장'"):menu.index("label: '종목'")]
         order = [market_group.index("label: '%s'" % label)
-                 for label in ('증시온도', '주요 뉴스', '마켓브리핑', '대동여지도', '시장지표')]
+                 for label in ('증시온도', '주요 뉴스', '시장 이야기', '대동여지도', '시장지표')]
         self.assertEqual(order, sorted(order))
 
         # 새 백엔드 경로를 만들지 않고 기존 엔드포인트를 그대로 쓴다.

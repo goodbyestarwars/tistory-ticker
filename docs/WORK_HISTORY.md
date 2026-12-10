@@ -1,3 +1,8 @@
+## 2026-12-10 '마켓브리핑' 표시명을 '시장 이야기'로 변경
+- 목적: 사용자 요청(대동여지도 이름 변경과 같은 방식).
+- 변경: 메뉴(`js/skin-menu.js`, 아이콘 판정은 옛 이름도 인식), 홈·휴장 화면 섹션 제목·안내·aria(`js/skin-main.js`, `js/guest-home.js`, `js/home-widgets.js`, `js/home-weekly-report.js`), 카테고리 목록 머리말 'MARKET STORY / 시장 이야기', 비회원 안내(`js/access-landing.js`), 시스템 상태 화면명. 티스토리 카테고리명·주소(`/category/마켓 브리핑`)와 글 분류 판정(data-cat·배지 비교)은 그대로.
+- 검증: test_ui_ia 실패 34건 수정 전과 동일(기준선, 라벨 단언 3건 갱신), test_home_first_paint·briefing_archive·briefing_post_format·access_gate·utf8 guard 통과.
+- 배포: master → Pages. 미완료: 티스토리가 직접 그리는 글 배지·브라우저 탭 제목의 '마켓 브리핑'은 카테고리 이름이라 바뀌지 않음(티스토리 관리에서 카테고리명을 바꾸면 주소도 바뀜). 법률·이용안내 HTML 표기 유지.
 ## 2026-12-10 연구 PR 3건(#1421·#1375·#1349) 최신 master로 이식·병합
 - 목적: 사용자 지시("병합해")로 오래된 초안 연구 PR을 병합. 원본 브랜치가 master와 WORK_HISTORY 충돌이라 같은 내용을 최신 master에 이식했다.
 - 변경: 연구 스크립트 6개·섹터 주기 문서·docs/README 1줄 신규. 운영·검색기·주문 코드 무변경. 아래 원본 이력 3건 원문 보존.
