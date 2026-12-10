@@ -184,7 +184,7 @@
 (function (global) {
   var d = global.document;
   if (!d || d.getElementById('nine-home-editorial-css')) return;
-  var version = '20261211-cards';
+  var version = '20261211-cards3';
   var base = 'https://goodbyestarwars.github.io/tistory-ticker/';
   var link = d.createElement('link');
   link.id = 'nine-home-editorial-css';

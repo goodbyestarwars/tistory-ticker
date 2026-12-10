@@ -60,6 +60,16 @@
       cleanExcerpt(card);
       addChip(card);
       card.classList.add('home-briefing-card');
+      // 2026-12-11 사용자 지시: 홈 카드의 읽기 버튼은 모달(readPost) 대신 글 페이지로 바로 이동한다.
+      var readBtn = card.querySelector('button.btn-read');
+      var postLink = card.querySelector('a[href]');
+      if (readBtn && postLink) {
+        var readLink = doc.createElement('a');
+        readLink.className = readBtn.className;
+        readLink.href = postLink.getAttribute('href');
+        readLink.textContent = readBtn.textContent;
+        readBtn.parentNode.replaceChild(readLink, readBtn);
+      }
       card.classList.toggle('is-latest', index === 0);
       card.setAttribute('data-briefing-number', String(index + 1).padStart(2, '0'));
       if (index === 0) {
