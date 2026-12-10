@@ -647,12 +647,6 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
    네이버 증권 "뉴스·리서치" 탭 참고 - 큰 사진 카드 1개 + 헤드라인 리스트(상단),
    나머지는 이미지 카드 그리드(하단). 데이터는 기존 그대로(image/title/body/press/
    datetime) - GAS 변경 없이 레이아웃만 재구성. */
-.sn-news-top {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 14px;
-  margin-bottom: 14px;
-}
 
 .sn-news-featured {
   display: flex;
@@ -689,12 +683,6 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   font-size: 12px;
   color: #9ca3af;
   display: flex;
-  gap: 8px;
-}
-
-.sn-news-headlines {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
 }
 .sn-news-headline-item {
@@ -765,7 +753,6 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
    쪽 media 블록에 넣었다가 여기 기본 규칙에 밀려 3열 그리드가 그대로 나오는 버그가
    있었음 - 실측으로 발견). */
 @media (max-width: 480px) {
-  .sn-news-top { grid-template-columns: 1fr; }
   .sn-news-featured-img { height: 160px; }
   .sn-news-featured-title { font-size: 14.5px; }
   .sn-news-grid { grid-template-columns: repeat(2, 1fr); }

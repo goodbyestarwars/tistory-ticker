@@ -53,76 +53,10 @@
   50% { opacity: .35; }
 }
 
-:is(#overnight-market, #crypto-market, .mi-panel) .om-summary {
-  padding: var(--ui-card-padding);
-  margin-bottom: var(--ui-section-gap);
-  background: #f7f7f8;
-  border-radius: 10px;
-  font-size: 13px;
-}
-
-:is(#overnight-market, #crypto-market, .mi-panel) .om-summary-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-:is(#overnight-market, #crypto-market, .mi-panel) .om-summary-icon {
-  flex: 0 0 auto;
-  color: #666;
-}
-
-:is(#overnight-market, #crypto-market, .mi-panel) .om-summary-body {
-  color: #111;
-}
-
 /* 카테고리별 한 줄씩 분리(사용자 요청 - 예전엔 " · "로 이어붙인 한 줄이라 단락 구분이
    안 됐음). 라벨(<b>)만 굵게, 본문은 검은색 그대로. */
-:is(#overnight-market, #crypto-market, .mi-panel) .om-summary-line {
-  line-height: 1.6;
-  margin-bottom: 5px;
-}
-:is(#overnight-market, #crypto-market, .mi-panel) .om-summary-line:last-child { margin-bottom: 0; }
-
-:is(#overnight-market, #crypto-market, .mi-panel) .om-summary-tone {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #e5e5e7;
-  font-weight: 600;
-  line-height: 1.6;
-}
-
-:is(#overnight-market, #crypto-market) .om-ai {
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  background: #f0f6ff;
-  border-radius: 10px;
-  font-size: 13px;
-}
-
-:is(#overnight-market, #crypto-market) .om-ai-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-:is(#overnight-market, #crypto-market) .om-ai-icon {
-  flex: 0 0 auto;
-  color: #4a7fd6;
-}
-
-:is(#overnight-market, #crypto-market) .om-ai-body {
-  color: #111;
-}
 
 /* 문장 단위로 자기 줄에 그린다(글로벌 시장지표 요약 박스와 동일한 단락 구분 패턴). */
-:is(#overnight-market, #crypto-market) .om-ai-line {
-  line-height: 1.6;
-  margin-bottom: 5px;
-}
-:is(#overnight-market, #crypto-market) .om-ai-line:last-child { margin-bottom: 0; }
 
 :is(#overnight-market, #crypto-market) .om-category {
   margin-bottom: 22px;
@@ -171,8 +105,7 @@
   margin-bottom: 6px;
 }
 
-:is(#overnight-market, #crypto-market) .om-loading,
-:is(#overnight-market, #crypto-market) .om-error {
+:is(#overnight-market, #crypto-market) .om-loading {
   font-size: 13px;
   color: #999;
   padding: 20px 0;
@@ -292,18 +225,9 @@ html.dark :is(#overnight-market, #crypto-market, .mi-panel) .om-live-status[data
   color: #fbbf24 !important;
 }
 html.dark :is(#overnight-market, #crypto-market) .om-title { color: var(--dk-mute) !important; }
-html.dark :is(#overnight-market, #crypto-market) .om-loading,
-html.dark :is(#overnight-market, #crypto-market) .om-error,
-html.dark :is(#overnight-market, #crypto-market) .om-chart-error { color: var(--dk-mute) !important; }
+html.dark :is(#overnight-market, #crypto-market) .om-loading, html.dark :is(#overnight-market, #crypto-market) .om-chart-error { color: var(--dk-mute) !important; }
 html.dark :is(#overnight-market, #crypto-market) .om-hl { color: var(--dk-mute) !important; }
 html.dark :is(#overnight-market, #crypto-market) .om-zero { color: var(--dk-text) !important; }
-html.dark :is(#overnight-market, #crypto-market, .mi-panel) .om-summary { background: var(--dk-inner) !important; }
-html.dark :is(#overnight-market, #crypto-market, .mi-panel) .om-summary-icon { color: var(--dk-mute) !important; }
-html.dark :is(#overnight-market, #crypto-market, .mi-panel) .om-summary-body { color: var(--dk-text) !important; }
-html.dark :is(#overnight-market, #crypto-market, .mi-panel) .om-summary-tone { border-top-color: var(--dk-line) !important; }
-html.dark :is(#overnight-market, #crypto-market) .om-ai { background: var(--dk-inner) !important; }
-html.dark :is(#overnight-market, #crypto-market) .om-ai-icon { color: var(--dk-text) !important; }
-html.dark :is(#overnight-market, #crypto-market) .om-ai-body { color: var(--dk-text) !important; }
 html.dark :is(#overnight-market, #crypto-market) .om-cat-hint { color: var(--dk-mute) !important; }
 html.dark :is(#overnight-market, #crypto-market) .om-benchmark { color: #e0954a !important; border-top-color: var(--dk-line) !important; }
 html.dark :is(#overnight-market, #crypto-market) .om-benchmark-6m { color: #b78ce0 !important; }

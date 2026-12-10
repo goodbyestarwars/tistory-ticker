@@ -61,7 +61,6 @@
 .discussion-item-body { margin:12px 0 0; color:#4c6076; font-size:13px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
 .discussion-replies { margin:14px 0 0 25px; padding:12px 0 0 15px; border-left:2px solid #e7eef6; list-style:none; }
 .discussion-reply { padding:8px 0; }
-.discussion-empty { padding:35px; text-align:center; color:#9aa8b8; }
 @media (max-width:700px) {
   .market-discussion { padding:20px 14px; }
   .discussion-heading { display:block; }
@@ -114,7 +113,6 @@ html.dark .discussion-item-head .date { color: var(--dk-mute); }
 html.dark .discussion-item-head .control a { color: var(--dk-mute); }
 html.dark .discussion-item-body { color: var(--dk-sub); }
 html.dark .discussion-replies { border-left-color: var(--dk-line); }
-html.dark .discussion-empty { color: var(--dk-mute); }
 
 /* 클래식 PC통신 화면의 팔레트는 방명록 안에 한정한다. */
 .market-discussion [hidden] { display: none; }

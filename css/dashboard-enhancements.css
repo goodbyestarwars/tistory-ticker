@@ -41,19 +41,14 @@
   gap: 8px;
   box-shadow: none;
 }
-#market-temp .mt-guide-card-extreme-fear .mt-guide-season,
 #market-temp .mt-guide-card-extreme-fear .mt-guide-card-range,
 #market-temp .mt-guide-card-extreme-fear .mt-guide-card-stars { color: #55728f !important; }
-#market-temp .mt-guide-card-fear .mt-guide-season,
 #market-temp .mt-guide-card-fear .mt-guide-card-range,
 #market-temp .mt-guide-card-fear .mt-guide-card-stars { color: #6f9bb7 !important; }
-#market-temp .mt-guide-card-neutral .mt-guide-season,
 #market-temp .mt-guide-card-neutral .mt-guide-card-range,
 #market-temp .mt-guide-card-neutral .mt-guide-card-stars { color: #a28d58 !important; }
-#market-temp .mt-guide-card-greed .mt-guide-season,
 #market-temp .mt-guide-card-greed .mt-guide-card-range,
 #market-temp .mt-guide-card-greed .mt-guide-card-stars { color: #b27d58 !important; }
-#market-temp .mt-guide-card-extreme-greed .mt-guide-season,
 #market-temp .mt-guide-card-extreme-greed .mt-guide-card-range,
 #market-temp .mt-guide-card-extreme-greed .mt-guide-card-stars { color: #a66b6b !important; }
 #market-temp .mt-guide-stars-empty { color: #e1e5e8 !important; }
@@ -93,17 +88,6 @@
   border-radius: 12px 0 0 12px;
   background: var(--mt-guide-color);
   opacity: .38;
-}
-#market-temp .mt-guide-season {
-  justify-content: flex-start;
-  margin-bottom: 8px;
-  color: #33463c !important;
-  font-size: 12px;
-}
-#market-temp .mt-guide-season-emoji {
-  width: 20px;
-  filter: grayscale(1);
-  opacity: .62;
 }
 #market-temp .mt-guide-card-label {
   margin-bottom: 8px;
@@ -355,97 +339,9 @@ html.dark .de-custom-add { background: var(--dk-inner); color: #9bd4ad; border-c
 html.dark .de-chart-modal-body { background: var(--dk-card); }
 
 /* A small illustrated thermometer for the market-temperature hero. */
-#market-temp .mt-hero-main { align-items: center; }
-#market-temp .mt-thermometer-art {
-  position: relative;
-  display: inline-block;
-  width: 30px;
-  height: 72px;
-  flex: 0 0 30px;
-  margin-right: 2px;
-  border: 2px solid #68747a;
-  border-radius: 18px 18px 12px 12px;
-  background: #f6f8f8;
-  box-sizing: border-box;
-}
-#market-temp .mt-thermometer-art::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  width: 8px;
-  height: 43px;
-  transform: translateX(-50%);
-  border-radius: 8px;
-  background: #e5e9e8;
-}
-#market-temp .mt-thermometer-art::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -10px;
-  width: 27px;
-  height: 27px;
-  transform: translateX(-50%);
-  border: 2px solid #68747a;
-  border-radius: 50%;
-  background: #f6f8f8;
-  box-sizing: border-box;
-}
-#market-temp .mt-thermometer-mercury {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: 8px;
-  width: 8px;
-  height: 31px;
-  transform: translateX(-50%);
-  border-radius: 8px;
-  background: #7f9baa;
-}
-#market-temp .mt-thermometer-mercury::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -13px;
-  width: 19px;
-  height: 19px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: inherit;
-}
-#market-temp .mt-wrap.mt-tone-extreme-fear .mt-thermometer-mercury { background: #1565C0; }
-#market-temp .mt-wrap.mt-tone-fear .mt-thermometer-mercury { background: #42A5F5; }
-#market-temp .mt-wrap.mt-tone-neutral .mt-thermometer-mercury { background: #FFD54F; }
-#market-temp .mt-wrap.mt-tone-greed .mt-thermometer-mercury { background: #FB8C00; }
-#market-temp .mt-wrap.mt-tone-extreme-greed .mt-thermometer-mercury { background: #E53935; }
 
 /* Hero alignment: the gauge follows the main reading, while the signal stays centered. */
-#market-temp .mt-wrap.mt-tone-neutral .mt-grade-pill { display: none; }
-#market-temp .mt-hero-row { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
 #market-temp .mt-hero {  flex-basis: auto; }
-#market-temp .mt-gauge-side {
-  flex: 0 0 auto !important;
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  height: auto !important;
-  padding-top: 14px;
-  border-top: 1px solid #edf0ef;
-}
-#market-temp .mt-gauge-side .mt-gauge-title { margin: 0 0 8px; color: #53645b; text-align: center; }
-#market-temp .mt-gauge-side .mt-gauge { max-width: 760px; margin: 0 auto; }
-#market-temp .mt-hero-right {
-  flex: 0 0 220px !important;
-  width: 220px;
-  align-items: center;
-  justify-content: center;
-  padding-left: 0;
-  border-left: 0;
-  border-top: 1px solid #edf0ef;
-  padding-top: 14px;
-  text-align: center;
-}
 #market-temp .mt-hero {
   display: grid !important;
   flex: 0 0 auto !important;
@@ -455,21 +351,11 @@ html.dark .de-chart-modal-body { background: var(--dk-card); }
   grid-template-columns: minmax(0, 1fr) 220px;
   align-items: center;
 }
-#market-temp .mt-hero-left { min-height: 0; }
 @media (max-width: 640px) {
   #market-temp .mt-hero { grid-template-columns: 1fr; }
-  #market-temp .mt-hero-right { width: 100%; flex-basis: auto; }
 }
 
 /* Simplify the hero: no separate gauge or investment-signal panel. */
-#market-temp .mt-gauge-side,
-#market-temp .mt-hero-right { display: none !important; }
-#market-temp .mt-hero-card > .mt-card {
-  margin-top: 18px;
-  border-top: 1px solid #edf0ef;
-  padding-top: 14px;
-}
-#market-temp .mt-row-2col:has(.mt-spark) > .mt-card:first-child { display: none; }
 #market-temp .mt-strategy-action {
   border: 1px solid currentColor;
   border-radius: 10px;
@@ -482,11 +368,7 @@ html.dark .de-chart-modal-body { background: var(--dk-card); }
 }
 
 /* Short explanations keep each block interpretable without adding visual noise. */
-#market-temp .mt-hero-card::after,
-#market-temp .mt-briefing-strategy-card::after,
-#market-temp .mt-row-2col > .mt-card:first-child::after,
-#market-temp .mt-row-2col > .mt-card:last-child::after,
-#market-temp .mt-strategy-card::after {
+#market-temp .mt-briefing-strategy-card::after {
   display: block;
   margin-top: 12px;
   padding-top: 10px;
@@ -495,11 +377,7 @@ html.dark .de-chart-modal-body { background: var(--dk-card); }
   font-size: 11px;
   line-height: 1.55;
 }
-#market-temp .mt-hero-card::after { content: '현재 시장의 과열·침체 정도와 최근 단기흐름을 함께 보여줍니다.'; }
 #market-temp .mt-briefing-strategy-card::after { content: '오늘 시장 흐름을 요약하고 현재 온도에 맞는 참고용 대응 방향을 함께 보여줍니다.'; }
-#market-temp .mt-row-2col > .mt-card:first-child::after { content: '증시온도에 영향을 준 지표를 기여도 순으로 보여줍니다.'; }
-#market-temp .mt-row-2col > .mt-card:last-child::after { content: '시장 흐름을 여러 축으로 나누어 상대적인 강도를 보여줍니다.'; }
-#market-temp .mt-strategy-card::after { content: '현재 온도와 시장 흐름을 바탕으로 한 참고용 대응 방향입니다.'; }
 
 @media (max-width: 720px) {
   #foreign-flow .ff-chart-candle { height: 540px !important; }

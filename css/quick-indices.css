@@ -61,13 +61,6 @@
 .qi-scroll::-webkit-scrollbar-track { background: transparent; }
 .qi-wrap.qi-collapsed .qi-scroll { display: none; }
 
-.qi-featured {
-  flex: 0 0 auto;
-  height: 100%;
-  display: flex;
-  margin-right: 4px; /* 13차: 큰 카드와 그리드 사이를 살짝 더 띄움(.qi-scroll gap 8px + 4px) */
-}
-
 /* height:100%을 명시적으로 줘야 한다 - align-items:stretch(부모 flex)만 믿으면
    크롬에서 이 높이가 grid-template-rows: 1fr 트랙 계산에 "definite height"로 인정되지
    않아 그리드 카드가 내용 크기(약 71px)에서 안 늘어나는 버그가 있었음(2026-07-17 실측
@@ -124,42 +117,11 @@
   border-left: 1px solid #f0f0f0;
   overflow: hidden;
 }
-.qi-news-header {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px; /* 2026-07-18: 10px -> 12px, 폰트가 너무 작다는 피드백 */
-  font-weight: 700;
-  color: var(--num-up);
-  letter-spacing: 0.3px;
-  padding-bottom: 3px;
-}
 /* 11차: 빨간 점 -> 확성기 SVG(currentColor라 헤더 글자색을 그대로 따라감) */
-.qi-news-ico {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-}
-.qi-news-wrap {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  position: relative;
-}
 @keyframes qiNewsScroll {
   0%   { transform: translateY(0); }
   100% { transform: translateY(-50%); }
 }
-.qi-news-track {
-  display: flex;
-  flex-direction: column;
-  /* 2026-08-21 코드 감사: 30초 무한 transform 애니메이션이라 합성 레이어 힌트를 줘서
-     매 프레임 리페인트 범위가 넓어지는 걸 막는다. */
-  will-change: transform;
-  animation: qiNewsScroll 30s linear infinite;
-}
-.qi-news-track:hover { animation-play-state: paused; }
 .qi-news-item {
   display: flex;
   align-items: center;
@@ -228,13 +190,6 @@ html.dark .qi-card-group {
 }
 .qi-card.qi-dragging { opacity: 0.4; }
 
-.qi-card-featured {
-  width: 160px;
-  height: 100%;
-  padding: 6px 8px;
-  cursor: default;
-}
-
 /* min-height:0이 핵심 - 그리드 아이템의 기본 자동 최소 크기(내용물의 min-content 높이,
    여기선 체결/미니차트 캔버스의 내재 높이 때문에 약 71px)가 1fr 트랙이 그보다 작게
    줄어드는 걸 막아서, 바 높이를 줄여도 그리드 카드가 71px 밑으로 안 줄어드는 버그가
@@ -265,7 +220,6 @@ html.dark .qi-card-group {
   line-height: 1;
   flex: 0 0 auto;
 }
-.qi-card-featured .qi-card-flag { font-size: 13px; }
 
 .qi-card-label {
   font-weight: 700;
@@ -275,7 +229,6 @@ html.dark .qi-card-group {
   text-overflow: ellipsis;
   min-width: 0;
 }
-.qi-card-featured .qi-card-label { font-size: 13px; }
 
 .qi-card-status {
   font-weight: 600;
@@ -283,7 +236,6 @@ html.dark .qi-card-group {
   white-space: nowrap;
   flex: 0 0 auto;
 }
-.qi-card-featured .qi-card-status { font-size: 11px; }
 .qi-card-grid .qi-card-status { display: none; }
 
 /* 11차: 가격+등락률을 한 줄로(사용자 요청 - 그만큼 카드 높이가 한 줄 줄었다) */
@@ -293,7 +245,6 @@ html.dark .qi-card-group {
   gap: 5px;
   min-width: 0;
 }
-.qi-card-featured .qi-card-priceline { margin-top: 2px; }
 
 .qi-card-price {
   /* 10차: 700 -> 500 (사용자 피드백: "숫자를 저렇게 굵게 할 필요 없어") */
@@ -302,7 +253,6 @@ html.dark .qi-card-group {
   line-height: 1.1;
   white-space: nowrap;
 }
-.qi-card-featured .qi-card-price { font-size: 22px; }
 
 
 .qi-card-change {
@@ -310,13 +260,11 @@ html.dark .qi-card-group {
   color: #888;
   white-space: nowrap;
 }
-.qi-card-featured .qi-card-change { font-size: 12px; }
 
 .qi-card-chart {
   flex: 1;
   min-height: 0;
 }
-.qi-card-featured .qi-card-chart { margin-top: 6px; }
 
 .qi-pos { color: var(--num-up); }
 .qi-neg { color: var(--num-down); }
@@ -340,69 +288,17 @@ html.dark .qi-card-group {
 
 /* (12차: "전체 지수보기" 링크(.qi-all-link) 삭제 - 사용자 요청) */
 
-.qi-controls-icons {
-  display: flex;
-  align-items: center;
-  gap: 4px; /* 2026-07-18: 6px -> 4px */
-}
-
 /* 15차: 11차에서 붙였던 "리본 접기/펼치기" 한글 라벨 제거(사용자 요청) - 아이콘 전용
    원형 버튼으로 되돌리고, 옆 "+" 버튼과 크기를 맞춰서(26px vs 32px, 둘 다 원형) 가지런히
    정렬되게 정리했다.
    2026-07-18: "리본 버튼이랑 + 버튼이 중앙에 너무 많은 부분을 차지한다"는 피드백 - 둘 다
    더 작게(26->20px, 32->24px) 줄임. */
-.qi-collapse-btn {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 auto;
-  border: 1px solid #e2e8f0;
-  border-radius: 50%;
-  background: rgb(255, 254, 252);
-  color: #888;
-  font-size: 10px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.qi-collapse-btn:hover { background: #f2f2f2; }
-
-.qi-add-wrap { position: relative; }
-.qi-add-btn {
-  width: 24px;
-  height: 24px;
-  border: 1px dashed #ccc;
-  border-radius: 50%;
-  background: transparent;
-  color: #888;
-  font-size: 13px;
-  line-height: 1;
-  font-family: inherit;
-  cursor: pointer;
-}
-.qi-add-btn:hover { background: #f7f7f8; color: #555; }
 
 /* .qi-popover에 display:grid를 무조건 걸어두면 hidden 속성으로는 실제로 안 숨겨진다(작성자
    스타일이 UA [hidden] 규칙보다 우선순위가 높음) - class 토글(open) 방식으로만 표시한다.
    .qi-add-wrap(position:relative)에 바로 앵커해서 카드 스크롤 위치와 무관하게 버튼
    바로 아래에 뜬다(2026-07-16 버그 수정 - 예전엔 .qi-wrap 기준 right:16px라 스크롤과
    무관하게 화면 오른쪽 끝에 떠서 "이상한 위치"로 보였음). */
-.qi-popover {
-  display: none;
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 20;
-  background: rgb(255, 254, 252);
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 8px;
-  grid-template-columns: repeat(2, minmax(120px, 1fr));
-  gap: 2px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-}
-.qi-popover.open { display: grid; }
 
 .qi-pop-item {
   display: flex;
@@ -416,10 +312,6 @@ html.dark .qi-card-group {
 }
 .qi-pop-item:hover { background: #f2f2f2; }
 .qi-pop-item input { cursor: pointer; }
-
-@media (max-width: 900px) {
-  .qi-popover { grid-template-columns: 1fr; right: -8px; }
-}
 /* 참고: 그리드는 JS에서 항상 8칸(4x2)을 채워 넣는데, 여기서 2칸(2x2=4칸)으로 줄이면
    나머지 4칸은 화면 밖으로 넘쳐 overflow:hidden에 가려진다(에러는 아니지만 일부 지수가
    안 보임) - 모바일에서 페이지당 개수를 다르게 하려면 JS의 GRID_SIZE도 반응형으로
@@ -428,7 +320,6 @@ html.dark .qi-card-group {
   /* 14차: 모바일에선 리본이 화면 양끝에 붙으므로 라운드 제거, 컨트롤도 좀 더 컴팩트하게 */
   .qi-wrap { gap: 6px;  }
   .qi-controls { padding-left: 6px; }
-  .qi-card-featured { width: 150px; }
   /* 14차: 좁은 화면에선 열 폭을 150px로 고정하고 넘치는 만큼 .qi-scroll의 가로
      스와이프로 넘긴다(이전 minmax(140px,1fr)+overflow:hidden 조합은 넘친 카드를
      볼 방법이 없었음). 속보 패널은 계속 숨김. */
@@ -466,11 +357,6 @@ html.dark .qi-card-change { color: var(--dk-sub) !important; }
 html.dark .qi-pos { color: var(--dk-up) !important; }
 html.dark .qi-neg { color: var(--dk-down) !important; }
 html.dark .qi-zero { color: var(--dk-sub) !important; }
-html.dark .qi-collapse-btn { background: var(--dk-inner) !important; border-color: var(--dk-line) !important; color: var(--dk-sub) !important; }
-html.dark .qi-collapse-btn:hover { background: var(--dk-active) !important; }
-html.dark .qi-add-btn { border-color: var(--dk-line) !important; color: var(--dk-sub) !important; }
-html.dark .qi-add-btn:hover { background: var(--dk-hover) !important; color: var(--dk-text) !important; }
-html.dark .qi-popover { background: var(--dk-card) !important; border-color: var(--dk-line) !important; }
 html.dark .qi-pop-item { color: var(--dk-text) !important; }
 html.dark .qi-pop-item:hover { background: var(--dk-hover) !important; }
 
