@@ -9427,6 +9427,22 @@ html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-
 }
 
 
+/* 시장 이야기 화이트·보라 톤 (2026-12-10 사용자 "security.sktelecom.com처럼 깔끔하게, 색상도"): 라이트 모드만.
+   제목은 명조 대신 고딕 굵게·검정(#141414), 본문 회색(#666), 포인트는 보라(#3617CE)와 라벤더 면(#F9F7FE)만 쓴다. 다크는 기존 --dk-* 유지. */
+@layer np.np {
+  html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card { border-left-color:#ececec!important; }
+  html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card:first-child { border-left-color:transparent!important; }
+  html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-title { font:700 18px/1.5 var(--font-ui)!important; letter-spacing:-.02em!important; color:#141414!important; }
+  html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card > a:is(:hover,:focus-visible) .post-title,
+  html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .btn-read { color:#3617ce!important; }
+  html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-excerpt { color:#666!important; }
+  html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card :is(.post-date,.btn-share) { color:#767676!important; }
+  html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card:first-child .post-header::before { color:#3617ce; background:#f9f7fe; border:1px solid #e4defb; border-radius:999px!important; padding:1px 9px!important; }
+  html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-footer { border-top-color:#ececec!important; }
+  html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card :is(.btn-share,.btn-read):is(:hover,:focus-visible) { background:#f9f7fe!important; }
+  @media (max-width:720px) { html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-title { font-size:16px!important; } }
+}
+
 /* 상단 검색 확장 패널: 닫힌 검색창의 grid 배치와 독립 */
 @media (min-width:721px) {
   html.search-open body .nav-search-wrap { width:min(1240px, calc(100vw - 32px)) !important; max-height:calc(100dvh - 28px) !important; }
