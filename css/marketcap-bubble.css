@@ -182,26 +182,6 @@
 /* 다크모드: style.css의 블랑켓 규칙(html.dark .post-single-body * { color:#eaeef5 !important; })이
    SVG 텍스트/박스 배경까지 침범하지 않도록 #marketcap-bubble로 specificity 확보
    (sector-dashboard-v3.css와 동일 패턴). 카테고리/등락 컬러 자체는 다크모드에서도 그대로 유지. */
-html.dark #marketcap-bubble .mcb-canvas {
-  background: linear-gradient(180deg, #1c1c1e 0%, #131316 100%);
-}
-html.dark #marketcap-bubble .mcb-cell.mcb-c-3 { fill: #2f5fb0; }
-html.dark #marketcap-bubble .mcb-cell.mcb-c-2 { fill: var(--dk-down); }
-html.dark #marketcap-bubble .mcb-cell.mcb-c-1 { fill: #7ec2fa; }
-html.dark #marketcap-bubble .mcb-cell.mcb-c0 { fill: var(--dk-mute); }
-html.dark #marketcap-bubble .mcb-cell.mcb-c1 { fill: #ff9d90; }
-html.dark #marketcap-bubble .mcb-cell.mcb-c2 { fill: var(--dk-up); }
-html.dark #marketcap-bubble .mcb-cell.mcb-c3 { fill: #d94a3f; }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c-3 { background: #2f5fb0; }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c-2 { background: var(--dk-down); }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c-1 { background: #7ec2fa; }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c0 { background: #7c8aa5; }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c1 { background: #ff9d90; }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c2 { background: var(--dk-up); }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c3 { background: #d94a3f; }
-html.dark #marketcap-bubble .mcb-zone-label {
-  fill: var(--dk-mute);
-}
 html.dark #marketcap-bubble .mcb-legend {
   color: var(--dk-sub) !important;
 }

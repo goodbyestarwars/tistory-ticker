@@ -24,7 +24,6 @@
 
 #strategy-search .ss-tabs {
   display: flex;
-  gap: 6px;
   flex-wrap: wrap;
 }
 
@@ -94,20 +93,8 @@
 /* ETF명·코드 검색은 통합 상품 toolbar 안에 배치한다. */
 #strategy-search .ss-etf-search-input {
   margin-left: auto;
-  min-width: 200px;
-  font: inherit;
-  font-size: 12.5px;
-  padding: 7px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
-  background: rgb(255, 254, 252);
-  color: #111827;
 }
 #strategy-search .ss-etf-search-input::placeholder { color: #9ca3af; }
-#strategy-search .ss-etf-search-input:focus {
-  outline: none;
-  border-color: #111827;
-}
 
 /* 카드 하나 = WICS 대분류 섹터 하나. js/market-temp.js 카드보기(css/market-temp.css의
    #market-temp .sector-cards-grid/.sector-card/.sector-row)와 동일한 값을 그대로 옮겼다
@@ -176,7 +163,6 @@
 #strategy-search .ss-row-name {
   color: #374151;
   font-weight: 500;
-  display: block;
   line-height: 1.35;
 }
 
@@ -300,8 +286,6 @@ html.dark #strategy-search .ss-methodology-summary { color: var(--dk-text) !impo
 html.dark #strategy-search .ss-methodology-full { border-top-color: var(--dk-line); }
 html.dark #strategy-search .ss-methodology-label { color: var(--dk-text) !important; }
 html.dark #strategy-search .ss-etf-search-input {
-  background: var(--dk-inner);
-  border-color: var(--dk-line);
   color: var(--dk-text) !important;
 }
 html.dark #strategy-search .ss-etf-search-input::placeholder { color: var(--dk-mute); }
@@ -368,22 +352,18 @@ html.dark #strategy-search .ss-error {
   width: min(560px, 100%);
   max-height: calc(100vh - 36px);
   overflow: hidden;
-  border-radius: 16px;
   background: rgb(255, 254, 252);
-  box-shadow: 0 24px 70px rgba(0,0,0,.35);
 }
 .ss-etf-modal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
   position: sticky;
   top: 0;
   z-index: 1;
   border-bottom: 1px solid #e5e9ef;
   color: #25303b;
-  font-size: 15px;
   font-weight: 700;
 }
 .ss-etf-modal-close {
@@ -395,13 +375,11 @@ html.dark #strategy-search .ss-error {
   cursor: pointer;
   padding: 4px 6px;
 }
-.ss-etf-modal-body { flex: 1 1 auto; overflow: auto; padding: 14px 16px 18px; }
+.ss-etf-modal-body { flex: 1 1 auto; overflow: auto; }
 .ss-etf-loading, .ss-etf-empty { color: #6b7280; font-size: 13px; text-align: center; padding: 24px 8px; }
 .ss-etf-error { color: #c14c4c; }
 .ss-etf-summary {
-  display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
   margin-bottom: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid #eef1f5;
@@ -411,7 +389,7 @@ html.dark #strategy-search .ss-error {
 .ss-etf-summary b { color: #111827; font-size: 14px; margin-left: 4px; }
 .ss-etf-table-wrap { overflow-x: auto; }
 .ss-etf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.ss-etf-table th, .ss-etf-table td { padding: 7px 8px; text-align: right; border-bottom: 1px solid #f1f3f6; white-space: nowrap; }
+.ss-etf-table th, .ss-etf-table td { text-align: right; border-bottom: 1px solid #f1f3f6; white-space: nowrap; }
 .ss-etf-table th:first-child, .ss-etf-table td:first-child { text-align: center; }
 .ss-etf-table th { color: #8a9099; font-weight: 600; font-size: 11.5px; }
 .ss-etf-comp-row { cursor: pointer; }
@@ -442,15 +420,12 @@ html.dark .ss-etf-table .ss-flat { color: var(--dk-mute); }
 
 /* 2026-08 결과 지면: ETF·ETN·배당주는 그룹 카드가 아닌 하나의 순위표다. */
 #strategy-search .ss-product-tabs {
-  gap: 22px;
   margin: 0 0 14px;
-  border-bottom: 1px solid #d9dde2;
 }
 /* 2026-08-21 코드 감사: .ss-tab과 동일한 구세대 규칙(밑줄형) - 최종 규칙(이 파일 하단,
    알약형+!important)으로 덮어쓰여 죽어 있어 삭제. */
 #strategy-search .ss-product-toolbar,
 #strategy-search .ss-dividend-toolbar {
-  padding: 11px 0;
   border-top: 1px solid #e5e7eb;
   border-bottom: 1px solid #e5e7eb;
 }
@@ -509,7 +484,7 @@ html.dark #strategy-search .ss-table-wrap::-webkit-scrollbar-thumb { background:
 #strategy-search .ss-col-code { min-width: 72px; color: #6b7280 !important; text-align: left !important; }
 #strategy-search .ss-col-provider { min-width: 120px; text-align: left !important; }
 #strategy-search .ss-col-sector { min-width: 150px; text-align: left !important; }
-#strategy-search .ss-col-product strong { display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; white-space: nowrap; }
+#strategy-search .ss-col-product strong { overflow: hidden; text-overflow: ellipsis; vertical-align: middle; white-space: nowrap; }
 #strategy-search .ss-col-product strong { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
 #strategy-search .ss-col-product strong > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #strategy-search .ss-etf-comp-name { display: inline-flex; align-items: center; gap: 7px; }
@@ -524,7 +499,6 @@ html.dark #strategy-search .ss-table-wrap::-webkit-scrollbar-thumb { background:
 }
 #strategy-search .ss-col-product small { display: none; }
 #strategy-search .ss-dividend-basis {
-  margin: 0 0 9px;
   color: #374151;
   font-size: 12px;
   font-weight: 700;
@@ -542,8 +516,7 @@ html.dark #strategy-search .ss-table-wrap::-webkit-scrollbar-thumb { background:
 
 @media (max-width: 640px) {
   #strategy-search .ss-product-toolbar,
-  #strategy-search .ss-dividend-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #strategy-search .ss-product-toolbar .ss-etf-search-input { grid-column: 1 / -1; }
+  #strategy-search .ss-dividend-toolbar { display: grid; }
   #strategy-search .ss-table-wrap { overflow: visible; }
   #strategy-search .ss-comparison-table {
     min-width: 0;
@@ -669,7 +642,6 @@ html.dark #strategy-search .ss-table-wrap::-webkit-scrollbar-thumb { background:
 #strategy-search .ss-comparison-table .ss-col-product,
 #strategy-search .ss-comparison-table .ss-col-product strong,
 #strategy-search .ss-comparison-table .ss-col-product strong > span { text-align: left !important; }
-#strategy-search .ss-strategy-table { min-width: 900px; }
 #strategy-search .ss-col-signal,
 #strategy-search .ss-col-fundamentals { min-width: 145px; text-align: left !important; white-space: normal !important; }
 #strategy-search .ss-strategy-table .ss-col-signal,
@@ -813,8 +785,6 @@ html.dark .ss-etf-facts dd { color: var(--dk-text); }
    브라우저 버튼처럼 보이지 않고, 행 안에서 독립된 클릭 영역으로 보인다. */
 #strategy-search .ss-product-toolbar,
 #strategy-search .ss-dividend-toolbar { column-gap: 14px; row-gap: 10px; }
-#strategy-search .ss-product-toolbar label,
-#strategy-search .ss-dividend-toolbar label {  }
 #strategy-search .ss-etf-search-input { padding-inline: 14px; }
 #strategy-search .ss-watch-toggle {
   appearance: none;
@@ -1114,9 +1084,6 @@ html.dark:not(.font-gothic) body #strategy-search .ss-product-tab.active {
 
 #strategy-search .ss-product-toolbar label,
 #strategy-search .ss-dividend-toolbar label {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
   white-space: nowrap;
 }
 

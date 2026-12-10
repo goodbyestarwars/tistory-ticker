@@ -56,7 +56,7 @@ assert(cssBlock(homeTabSelector+' button:is(.is-active, [aria-selected="true"])'
 assert(cssBlock('html.dark '+homeTabSelector+' button:is(.is-active, [aria-selected="true"])').includes('var(--dk-inner)'));
 const marketCss=fs.readFileSync('css/home-market-board.css','utf8');
 // 2026-12-08: 카운트다운 대신 원형 뱃지 3개(시계·달력·날씨). 모바일은 탭 아래 줄로 감싼다.
-assert.match(marketCss,/\.home-market-toolbar \{ flex-wrap: wrap;/,'mobile badges wrap below the tabs');
+assert.match(marketCss,/\.home-market-toolbar \{ flex-wrap: nowrap;/,'mobile tabs and badges share one row (2026-12-08 MTS compact)');
 assert.match(marketCss,/\.home-market-toolbar > \.home-market-switch \{ min-width: 0;/,'mobile tabs keep their scroll contract');
 const homeWidgets=fs.readFileSync('js/home-widgets.js','utf8');
 assert(homeWidgets.includes('dashboard.appendChild(marketSwitch)'));

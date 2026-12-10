@@ -408,7 +408,6 @@ html.dark .discussion-empty { color: var(--dk-mute); }
 }
 
 /* Admin-only editor uses the shared site surface and typography. */
-.discussion-terminal-welcome { position:relative; }
 .discussion-terminal .discussion-intro-edit { display:block; margin:12px 12px 0 auto; background:var(--discussion-terminal-accent,#fff47f); color:var(--discussion-terminal-bg,#000080); border:1px solid var(--discussion-terminal-accent,#fff47f); padding:6px 12px; font:inherit; cursor:pointer; }
 .discussion-intro-edit[hidden] { display:none !important; }
 .discussion-terminal .discussion-backup { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin:8px 12px 0; font-size:12px; }

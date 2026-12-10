@@ -138,20 +138,15 @@ body.learn-page .legal-wrap > ol { line-height: 1.88; }
 body.learn-page .legal-wrap .learn-fig svg { max-width: 520px; }
 body.learn-page .legal-wrap .learn-fig figcaption { max-width: 680px; margin-inline: auto; }
 body.learn-page .legal-wrap .fig-on-accent { fill: #fff; }
-body.learn-page .legal-wrap .fig-on-strong { fill: #fff; font-size: 14px; font-weight: 700; }
+body.learn-page .legal-wrap .fig-on-strong { fill: #fff; font-size: 14px; }
 body.learn-page .legal-wrap .learn-nav {
   padding: var(--ui-card-padding);
   border-top: 1px solid #cbd8e5;
-  background: var(--ui-glass-surface); background-image: var(--ui-glass-sheen);
-  border-radius: 8px;
 }
 body.learn-page .legal-wrap .legal-contact {
   margin-top: 14px;
   padding: 15px 20px;
-  color: #334155;
   border-top: 1px solid #cbd8e5;
-  background: var(--ui-glass-surface);
-  border-radius: 8px;
 }
 .learn-deep { margin: 36px 0 22px; }
 .learn-deep > h2 { border-top: 2px solid #cbd8e5; padding-top: 22px; }
@@ -303,8 +298,6 @@ body.learn-page .legal-wrap .ls-snippet mark { padding: 0 2px; border-radius: 4p
   }
   body.learn-page .legal-wrap .learn-sec,
   body.learn-page .legal-wrap .learn-deep { background: #161d2c; box-shadow: none; }
-  body.learn-page .legal-wrap .learn-nav,
-  body.learn-page .legal-wrap .legal-contact { background: #161d2c; }
   body.learn-page .legal-wrap .fig-bar { fill: #4f6aa8; }
   body.learn-page .legal-wrap { --learn-navy: #9db4e8; }
   body.learn-page .legal-wrap .fig-acc { fill: #4f6aa8; }

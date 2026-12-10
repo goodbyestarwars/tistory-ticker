@@ -86,17 +86,13 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
    ========================================================================== */
 
 .weekend-dashboard .wd-header {
-  min-height: 142px;
-  display: flex;
 
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 20px;
-  padding: 20px;
   border: 1px solid var(--wd-line);
   border-radius: var(--ui-radius-card);
   color: var(--wd-banner-text);
-  background: radial-gradient(ellipse at 80% 0%,var(--wd-banner-end),transparent 65%),linear-gradient(115deg,var(--wd-banner),var(--wd-banner-end));
 }
 
 .weekend-dashboard .wd-header h2 {
@@ -658,7 +654,6 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
 }
 
 .weekend-dashboard .hwr2-name strong {
-  display: block;
   font-size: 14px;
 }
 

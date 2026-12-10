@@ -2,9 +2,9 @@
 
 #pattern-scan [hidden] { display: none !important; }
 #pattern-scan .np-mobile-hint { display: none; }
-#pattern-scan .ps-horizon { display: inline-flex; width: fit-content; max-width: 100%; box-sizing: border-box; gap: 8px; padding: 0; background: transparent; }
-#pattern-scan .ps-horizon-tab { padding: 10px 22px; border: 1px solid #d9e2ee; background: transparent; color: inherit; border-radius: 4px;  font: inherit; }
-#pattern-scan .ps-horizon-tab.active { background: #172033; color: #fff; border-color: #172033; }
+#pattern-scan .ps-horizon { max-width: 100%; box-sizing: border-box; padding: 0; background: transparent; }
+#pattern-scan .ps-horizon-tab {  font: inherit; }
+#pattern-scan .ps-horizon-tab.active { background: #172033; border-color: #172033; }
 #pattern-scan .np-live h2 { margin: 22px 0 12px; }
 #pattern-scan .np-state { padding: 12px 0; border-bottom: 1px solid #d9e2ee; font-weight: 700; }
 #pattern-scan .np-note { font-size: 13px; line-height: 1.7; color: #64748b; margin: 12px 0; }
@@ -29,7 +29,6 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   #pattern-scan .np-table td small { grid-column: 2; }
   #pattern-scan .np-table td[colspan] { display: block; }
   #pattern-scan .np-table td[colspan]::before { content: none; }
-  #pattern-scan .ps-horizon-tab { flex: 1; padding: 10px; }
   #pattern-scan .ps-horizon { width: 100%; }
   #pattern-scan .ps-legacy-tools { display: grid; gap: 6px; }
 }
@@ -59,7 +58,6 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: var(--ui-section-gap);
   margin-bottom: var(--ui-section-gap);
 }
 
@@ -110,12 +108,6 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 #pattern-scan .ps-scan-ref { display: block; margin: 2px 0 0; color: #94a3b8; font-size: 10px; font-weight: 500; white-space: nowrap; }
 
 #pattern-scan .ps-tab-desc {
-  font-size: 12.5px;
-  color: #6b7280;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: var(--ui-card-padding);
   margin-bottom: 14px;
   line-height: 1.5;
 }
@@ -162,7 +154,6 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 }
 
 #pattern-scan .ps-track-chip {
-  display: block;
   width: fit-content;
   margin-top: 5px;
   padding: 2px 6px;
@@ -872,7 +863,7 @@ html.dark #pattern-scan .ps-footnote b {
 #pattern-scan .ps-perf-fold > span, #pattern-scan .ps-perf-fold > em { display: inline-block; margin: 2px 12px 2px 0; font-size: 12px; }
 
 /* 패턴 포착 생애주기: 현재 포착 / 추적 중 / 추적 종료 (2026-10-04) */
-.ps-view-tabs { display: inline-flex; gap: 4px; margin: 10px 0 8px; padding: 3px; border-radius: 999px; background: rgba(17, 17, 17, .06); }
+.ps-view-tabs { display: inline-flex; gap: 4px; margin: 10px 0 8px; padding: 3px; background: rgba(17, 17, 17, .06); }
 .ps-view-tab { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-size: 13px; color: #64748b; cursor: pointer; }
 .ps-view-tab.active { background: #fff; color: #111827; font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .ps-track-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; background: rgba(17, 17, 17, .04); }
@@ -973,8 +964,8 @@ html.dark #pattern-scan .ps-risk.is-high { background: rgba(249, 115, 22, .24); 
 html.dark #pattern-scan .ps-risk.is-pending { background: rgba(148, 163, 184, .18); color: var(--dk-text); }
 
 /* Five consolidated menus; original-pattern history remains selectable. */
-#pattern-scan .ps-source-history { display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;font-size:12px; }
-#pattern-scan .ps-source-history select { max-width:100%;padding:6px;background:transparent;color:inherit;border:1px solid #aaa; }
+#pattern-scan .ps-source-history { display:flex;flex-wrap:wrap;align-items:center;font-size:12px; }
+#pattern-scan .ps-source-history select {background:transparent; }
 #pattern-scan .ps-pattern-tags { display:flex;flex-wrap:wrap;gap:4px;min-width:0; }
 #pattern-scan .ps-pattern-tag { display:inline-block;padding:3px 6px;background:rgba(120,120,120,.10);font-size:11px;font-weight:500;white-space:normal;overflow-wrap:anywhere; }
 #pattern-scan .ps-unified-note { padding:10px 0;font-size:12px;line-height:1.6;overflow-wrap:anywhere; }
@@ -983,10 +974,7 @@ html.dark #pattern-scan .ps-risk.is-pending { background: rgba(148, 163, 184, .1
 #pattern-scan .ps-financial { display:block;font-size:11px;line-height:1.6; }
 @media(max-width:768px) {
  #pattern-scan .ps-unified-item { display:grid;grid-template-columns:30px minmax(0,1fr) minmax(90px,.6fr);gap:8px;width:100%;min-width:0; }
- #pattern-scan .ps-unified-item .ps-mini-chart-wrap { grid-column:2/4; }
- #pattern-scan .ps-unified-item .ps-pattern-tags {  }
  #pattern-scan .ps-unified-item .ps-quote { grid-column:3;grid-row:1; }
- #pattern-scan .ps-unified-item .ps-observation {  }
  #pattern-scan .ps-source-history label,#pattern-scan .ps-source-history select { width:100%; }
 }
 

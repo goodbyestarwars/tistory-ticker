@@ -31,11 +31,9 @@
   margin: 0 auto;
   display: flex;
   align-items: stretch;
-  gap: 8px;
   background: rgb(255, 254, 252);
   border-radius: 14px; /* 11차: navbar에서 떨어지면서 위쪽도 둥글게 */
   box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
-  padding: 4px 12px;
   box-sizing: border-box;
 }
 
@@ -50,7 +48,6 @@
   height: 100%;
   display: flex;
   align-items: stretch;
-  gap: 8px;
   /* 14차(모바일 반응형 검토): overflow:hidden -> 가로 스크롤 허용. 1380px 데스크톱에선
      전부 들어가서 스크롤바가 아예 안 생기고, 모바일/좁은 창에서만 스와이프로 나머지
      카드에 접근할 수 있다(이전엔 넘친 카드를 볼 방법이 없었음 - 375px 실측 확인). */
@@ -94,14 +91,8 @@
 .qi-grid {
   flex: 1 1 auto;
   height: 100%;
-
-  grid-auto-flow: column;
-  grid-auto-columns: 200px;
-  grid-template-rows: repeat(3, 1fr);
   row-gap: 5px;
   column-gap: 12px;
-  background-image: repeating-linear-gradient(to right,
-    transparent 0, transparent 205px, #e2e8f0 205px, #e2e8f0 206px, transparent 206px, transparent 212px);
 }
 
 /* 상단 뉴스 패널을 제거한 뒤, 대표 지수 1개 + 나머지 7개가 전체 폭을 고르게 사용한다. */
@@ -253,20 +244,14 @@ html.dark .qi-card-group {
    .qi-card 기본(flex-column)을 grid로 오버라이드하고 자식들을 2열로 재배치한다. */
 /* 11차: 등락률이 가격 옆(.qi-card-priceline 한 줄)으로 합쳐지면서 3행 -> 2행. */
 .qi-card-grid {
-  width: 100%;
 
   min-height: 0;
-  padding: 3px 6px;
-  cursor: grab;
 
   /* 12차: 차트 썸네일 34 -> 68px (사용자 요청: 지금의 2배) */
-  grid-template-columns: 68px 1fr;
 
   column-gap: 6px;
   align-items: center;
 }
-.qi-card-grid .qi-card-top { grid-column: 2;  }
-.qi-card-grid .qi-card-priceline { grid-column: 2;  }
 .qi-card-grid .qi-card-chart { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; margin-top: 0; }
 
 .qi-card-top {
@@ -281,7 +266,6 @@ html.dark .qi-card-group {
   flex: 0 0 auto;
 }
 .qi-card-featured .qi-card-flag { font-size: 13px; }
-.qi-card-grid .qi-card-flag { font-size: 10px; }
 
 .qi-card-label {
   font-weight: 700;
@@ -292,7 +276,6 @@ html.dark .qi-card-group {
   min-width: 0;
 }
 .qi-card-featured .qi-card-label { font-size: 13px; }
-.qi-card-grid .qi-card-label { font-size: 10px; }
 
 .qi-card-status {
   font-weight: 600;
@@ -328,7 +311,6 @@ html.dark .qi-card-group {
   white-space: nowrap;
 }
 .qi-card-featured .qi-card-change { font-size: 12px; }
-.qi-card-grid .qi-card-change { font-size: 10px; }
 
 .qi-card-chart {
   flex: 1;
@@ -348,7 +330,6 @@ html.dark .qi-card-group {
 .qi-controls {
   flex: 0 0 auto;
   margin-left: auto;
-  display: flex;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
@@ -445,7 +426,7 @@ html.dark .qi-card-group {
    바꿔야 하는데, 이번 요청 범위 밖이라 일단 보류. */
 @media (max-width: 640px) {
   /* 14차: 모바일에선 리본이 화면 양끝에 붙으므로 라운드 제거, 컨트롤도 좀 더 컴팩트하게 */
-  .qi-wrap { padding: 6px 8px; gap: 6px;  }
+  .qi-wrap { gap: 6px;  }
   .qi-controls { padding-left: 6px; }
   .qi-card-featured { width: 150px; }
   /* 14차: 좁은 화면에선 열 폭을 150px로 고정하고 넘치는 만큼 .qi-scroll의 가로
@@ -487,10 +468,6 @@ html.dark .qi-neg { color: var(--dk-down) !important; }
 html.dark .qi-zero { color: var(--dk-sub) !important; }
 html.dark .qi-collapse-btn { background: var(--dk-inner) !important; border-color: var(--dk-line) !important; color: var(--dk-sub) !important; }
 html.dark .qi-collapse-btn:hover { background: var(--dk-active) !important; }
-html.dark .qi-grid {
-  background-image: repeating-linear-gradient(to right,
-    transparent 0, transparent 205px, var(--dk-hover) 205px, var(--dk-hover) 206px, transparent 206px, transparent 212px) !important;
-}
 html.dark .qi-add-btn { border-color: var(--dk-line) !important; color: var(--dk-sub) !important; }
 html.dark .qi-add-btn:hover { background: var(--dk-hover) !important; color: var(--dk-text) !important; }
 html.dark .qi-popover { background: var(--dk-card) !important; border-color: var(--dk-line) !important; }

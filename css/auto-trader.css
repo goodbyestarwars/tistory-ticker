@@ -118,7 +118,7 @@ html.dark body #auto-trader .at-table td.at-down, html.dark body #auto-trader .a
 
 /* ── 장중 실시간 가상매매 (2026-10-12): A 백테스트·B 일봉 사후와 구분되는 C 영역. 상승 빨강·하락 파랑은 기존 at-up/at-down 을 그대로 쓴다 ── */
 #auto-trader .at-live { border-color: var(--at-ink); }
-#auto-trader .at-sub { margin: 16px 0 4px; font-size: 12.5px; font-weight: 700; color: var(--at-ink); }
+#auto-trader .at-sub { margin: 16px 0 4px; font-size: 12.5px; font-weight: 700; }
 #auto-trader .at-spark { display: block; max-width: 160px; }
 #auto-trader .at-table td svg.at-spark { color: currentColor; }
 #auto-trader .at-journal-item { padding: 14px 0; border-bottom: 1px solid var(--at-line); }
@@ -169,7 +169,6 @@ html.dark body #auto-trader .at-table td.at-down, html.dark body #auto-trader .a
 #auto-trader .at-hold td:nth-child(2) { white-space: normal; min-width: 9em; }
 #auto-trader .at-st-ERROR { color: var(--at-up); font-weight: 600; }
 #auto-trader .at-st-UNKNOWN { color: var(--at-warn); font-weight: 600; }
-#auto-trader .at-more { margin-top: 8px; }
 #auto-trader .at-more summary { cursor: pointer; padding: 6px 0; font-size: 12.5px; font-weight: 600; color: var(--at-mute); }
 #auto-trader .at-ana { padding: 12px 0; border-top: 1px solid var(--at-line); }
 #auto-trader .at-ana:first-of-type { border-top: 0; }
@@ -183,7 +182,6 @@ html.dark body #auto-trader .at-table td.at-down, html.dark body #auto-trader .a
 #auto-trader .at-levels { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0; }
 #auto-trader .at-levels span { font-size: 12px; }
 #auto-trader .at-levels small { margin-right: 6px; color: var(--at-mute); }
-#auto-trader .at-why { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.7; }
 #auto-trader .at-why li.is-warn { color: var(--at-warn); }
 #auto-trader .at-why li.is-ok { color: var(--at-ok); }
 #auto-trader .at-why li.is-info { color: var(--at-mute); }
@@ -263,7 +261,7 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 #auto-trader .at-ctl-status { margin: 8px 0 0; font-size: 16px; font-weight: 700; }
 #auto-trader .at-ctl-status.is-ok { color: var(--at-ok, var(--at-ink)); }
 #auto-trader .at-ctl-status.is-bad { color: var(--num-up); }
-#auto-trader .at-ctl-log { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.7; }
+#auto-trader .at-ctl-log { margin: 6px 0 0; padding: 0; list-style: none; }
 #auto-trader .at-ctl-last { font-size: 12.5px; color: var(--at-mute); }
 
 /* 주문 내역·보유·연구 후보(2026-11-04) */

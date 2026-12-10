@@ -45,7 +45,6 @@
 #stock-calendar .sc-search-submit:focus-visible,
 #stock-calendar .sc-search:focus-within { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 #stock-calendar .sc-ev-title { overflow-wrap: anywhere; white-space: normal; }
-#stock-calendar .sc-ev-body { min-width: 0; }
 #stock-calendar .sc-event-status { display: block; font-size: 12px; font-weight: 700; margin-top: 4px; }
 /* 2026-11-09 발표 완료 경제지표 결과 한 줄(공통 UsMacroIndicators 값). */
 #stock-calendar .sc-econ-result { display: block; margin-top: 4px; color: inherit; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -62,9 +61,6 @@ html.dark #stock-calendar .sc-econ-result--license { color: var(--dk-sub); }
 #stock-calendar .sc-more summary, #stock-calendar .sc-source-health summary { cursor: pointer; padding: 12px 0; }
 #stock-calendar .sc-source-health { margin-top: var(--ui-section-gap, 20px); font-size: 12px; }
 html.dark #stock-calendar .sc-event-proof { color: var(--dk-sub); }
-@media (max-width: 480px) {
-  #stock-calendar .sc-ev-time { white-space: normal; max-width: 90px; }
-}
 #stock-calendar .sc-disclosure-search .sc-search { margin-bottom: 0; }
 #stock-calendar .sc-disclosure-search small { display: block; color: #64748b; font-size: 11px; }
 html.dark #stock-calendar .sc-disclosure-search small { color: var(--dk-sub) !important; }
@@ -341,7 +337,6 @@ html.dark #stock-calendar .sc-search input::placeholder { color: var(--dk-mute) 
 /* 2026-09-01 색감 정리분의 다크 대응. 네이비 포인트는 어두운 배경에서 묻히므로
    점과 날짜는 밝은 청색 계열로 올린다. */
 html.dark #stock-calendar .sc-dot { background: #7fb0d8 !important; }
-html.dark #stock-calendar .sc-ev-date { color: #7fb0d8 !important; }
 html.dark #stock-calendar .sc-ev-item-disabled,
 html.dark #stock-calendar .sc-ev-item-disabled:hover { background: transparent !important; }
 html.dark #stock-calendar .sc-ev-item-disabled .sc-ev-title { color: var(--dk-mute) !important; }

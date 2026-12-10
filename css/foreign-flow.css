@@ -559,10 +559,6 @@
   position: relative;
   width: 100%;
   box-sizing: border-box;
-  background: #F8FAFC;
-  border: 1px solid #e7ebf1;
-  border-radius: 10px;
-  padding: 4px 10px 8px;
   margin: 4px 0 10px;
   opacity: 0;
   transform: translateY(14px);
@@ -603,8 +599,6 @@
   border-radius: 24px;
   padding: 12px 14px 14px;
   box-shadow: 0 18px 42px rgba(38,55,74,.10), inset 0 1px 0 rgba(255,255,255,.95);
-}
-@media (max-width: 520px) {
 }
 
 :is(#foreign-flow, .ff-vp-host) .ff-apt-empty {
@@ -691,7 +685,6 @@
 }
 
 #foreign-flow .ff-chart-title {
-  font-size: 14px;
   font-weight: 700;
   margin: 14px 0 6px;
 }
@@ -1013,7 +1006,7 @@ html.dark #foreign-flow .ff-draw-tools .is-active { background:var(--dk-text); b
 #foreign-flow .ff-sim-stat { display: flex; flex-direction: column; gap: 2px; }
 #foreign-flow .ff-sim-stat span { font-size: 11px; color: #888; }
 #foreign-flow .ff-sim-stat b { font-size: 15px; font-weight: 800; }
-#foreign-flow .ff-sim-line { fill: none; stroke: #888; stroke-width: 2.4; stroke-linejoin: round; }
+#foreign-flow .ff-sim-line { fill: none; stroke: #888; stroke-linejoin: round; }
 #foreign-flow .ff-sim-line.ff-buy { stroke: #d24f45; }
 #foreign-flow .ff-sim-line.ff-sell { stroke: #1261c4; }
 #foreign-flow .ff-sim-dot { fill: #111827; stroke: #fff; stroke-width: 1.5; }
@@ -2368,39 +2361,35 @@ html.dark #foreign-flow .ff-sig-banner-score-sub { color: var(--dk-sub) !importa
 /* 4주 스윙 국면 판정: 별점/합산등급 대신 차트 국면과 보유자·미보유자 행동을
    분리해 표시한다. 224일선 관련 차트 스타일은 위 기존 규칙을 그대로 유지한다. */
 #foreign-flow .ff-swing-summary { padding: 14px; }
-#foreign-flow .ff-swing-regime {   gap: 10px;  padding-bottom: 12px; border-bottom: 1px solid #e8ebef; }
+#foreign-flow .ff-swing-regime {  padding-bottom: 12px; border-bottom: 1px solid #e8ebef; }
 #foreign-flow .ff-swing-regime .ff-panel-title { margin: 0; }
 #foreign-flow .ff-swing-regime strong { font-size: 20px; color: #0c447c; }
 #foreign-flow .ff-swing-regime small { color: #64748b; }
 #foreign-flow .ff-swing-flow { padding: 12px 0 0; }
-#foreign-flow .ff-swing-flow-track { display: grid;  border-top: 1px solid #e1e7ee; border-bottom: 1px solid #e1e7ee; }
+#foreign-flow .ff-swing-flow-track {  border-top: 1px solid #e1e7ee; border-bottom: 1px solid #e1e7ee; }
 #foreign-flow .ff-swing-step {
-  display: grid;
   grid-template-columns: 90px minmax(0, 1fr);
   align-items: baseline;
   column-gap: 12px;
   min-width: 0;
-  padding: 13px 14px 14px;
 }
 #foreign-flow .ff-swing-step + .ff-swing-step { border-left: 1px solid #e1e7ee; }
-#foreign-flow .ff-swing-step-label { display: inline-flex;  flex: 0 0 auto; gap: 4px;   line-height: 1.35; white-space: nowrap; }
+#foreign-flow .ff-swing-step-label {  flex: 0 0 auto;   line-height: 1.35; white-space: nowrap; }
 #foreign-flow .ff-swing-step-name, #foreign-flow .ff-swing-step-context { display: inline-block; }
 #foreign-flow .ff-swing-step-context { color: #94a3b8; font-size: 11px; }
 #foreign-flow .ff-swing-step strong { display: block; min-width: 0; margin-top: 0; color: #0f4c81; font-size: 15px; line-height: 1.35; }
-#foreign-flow .ff-swing-diagnosis {    padding: 14px 2px; border-bottom: 1px solid #e1e7ee; }
+#foreign-flow .ff-swing-diagnosis { border-bottom: 1px solid #e1e7ee; }
 #foreign-flow .ff-swing-diagnosis span, #foreign-flow .ff-swing-action span { flex: 0 0 auto; color: #64748b; font-size: 12px; }
 #foreign-flow .ff-swing-diagnosis strong { color: #0f4c81; font-size: 16px; line-height: 1.4; }
-#foreign-flow .ff-swing-actions { display: grid;  border-bottom: 1px solid #e1e7ee; }
-#foreign-flow .ff-swing-action { display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 13px 2px; }
+#foreign-flow .ff-swing-actions {  border-bottom: 1px solid #e1e7ee; }
+#foreign-flow .ff-swing-action { align-items: baseline; min-width: 0; }
 #foreign-flow .ff-swing-action + .ff-swing-action { padding-left: 18px; border-left: 1px solid #e1e7ee; }
 #foreign-flow .ff-swing-action strong { min-width: 0; color: #1e293b; font-size: 14px; line-height: 1.45; }
-#foreign-flow .ff-swing-facts { display: flex;  gap: 0 20px; padding: 12px 2px 4px; }
 #foreign-flow .ff-swing-fact {    min-width: 0; }
 
-#foreign-flow .ff-swing-fact b { color: #334155; font-size: 12px; font-weight: 600; }
+#foreign-flow .ff-swing-fact b { color: #334155; font-weight: 600; }
 #foreign-flow .ff-swing-fact:first-child b { color: #0f4c81; }
-#foreign-flow .ff-swing-reasons, #foreign-flow .ff-swing-invalidation, #foreign-flow .ff-swing-risk-detail { margin-top: 7px; color: #475569; font-size: 12px; line-height: 1.55; }
-#foreign-flow .ff-swing-risk-detail { color: #b42318; }
+#foreign-flow .ff-swing-reasons, #foreign-flow .ff-swing-invalidation, #foreign-flow .ff-swing-risk-detail { margin-top: 7px; }
 #foreign-flow .ff-sig-banner-score { font-size: 12px; color: #334155; }
 @media (max-width: 760px) {
   #foreign-flow .ff-swing-flow-track { grid-template-columns: 1fr; }
@@ -2526,9 +2515,6 @@ html.dark .ff-related-item:hover { background: var(--dk-hover) !important; }
 html.dark #foreign-flow .ff-apt-meaning { border-color: var(--dk-line); background: #20262d; color: var(--dk-sub); }
 html.dark #foreign-flow .ff-apt-meaning strong,
 html.dark #foreign-flow .ff-apt-meaning b { color: var(--dk-text); }
-
-@media (max-width: 640px) {
-}
 #foreign-flow .ff-apt-price-map-surface .ff-apt-illustration-building { cursor: grab; }
 #foreign-flow .ff-apt-price-map-surface.is-dragging .ff-apt-illustration-building { cursor: grabbing; }
 #foreign-flow .ff-apt-signal-card rect { fill: rgba(255,255,255,.94); stroke: var(--ff-signal-color); stroke-width: 1.2; }
@@ -2570,8 +2556,6 @@ html.dark #foreign-flow .ff-apt-illustration-building.poc-band > rect:first-chil
   #foreign-flow .ff-apt-basement-flow-line,
   #foreign-flow .ff-apt-basement-flow-arrow,
   #foreign-flow .ff-apt-basement-door-light { animation: none; }
-}
-@media (max-width: 640px) {
 }
 
 /* 종목분석 > 매물대: 장식 없이 가격·거래량 관계만 보여주는 compact profile */
@@ -3129,7 +3113,7 @@ html.dark #foreign-flow .ff-company-profile-head a:focus-visible { background: v
 }
 
 /* 미니 매물대(2026-10-04): 가격대별 거래량 목록 옆에 전체 가격대를 한 장으로 */
-:is(#foreign-flow, .ff-vp-host) .ff-apt-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(128px,150px); gap: 12px; align-items: start; }
+:is(#foreign-flow, .ff-vp-host) .ff-apt-split { grid-template-columns: minmax(0, 1fr) minmax(128px,150px); gap: 12px; align-items: start; }
 :is(#foreign-flow, .ff-vp-host) .ff-apt-mini { position: sticky; top: 90px; padding: 12px 8px; border-radius: 12px; background: transparent; border: 1px solid rgba(100,116,139,.12); }
 :is(#foreign-flow, .ff-vp-host) .ff-apt-mini-title { margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #475569; }
 :is(#foreign-flow, .ff-vp-host) .ff-apt-mini-svg { display: block; width: 100%; height: auto; }
