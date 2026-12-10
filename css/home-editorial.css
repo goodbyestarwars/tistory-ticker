@@ -28,6 +28,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-fo
   display: block;
   box-sizing: border-box;
   min-width: 0;
+  --card-pad-override: var(--ui-card-padding-lg, 28px 32px); /* style.css 공통 .home-widget 여백 규칙이 이 값을 쓴다 */
   padding: var(--ui-card-padding-lg, 28px 32px);
   border: 1px solid var(--ui-border, #ECE8E1);
   border-radius: var(--ui-radius-card, 20px);
@@ -376,7 +377,7 @@ html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section :is(.he-roun
 }
 @media (max-width: 720px) {
   :root { --he-gap: 12px; }
-  html body:is(#tt-body-index, :not(#tt-body-index)) :is(section.home-briefing-section.he-section, nav.site-footer-learn.site-footer-learn.site-footer-learn) { padding: var(--ui-card-padding, 18px); }
+  html body:is(#tt-body-index, :not(#tt-body-index)) :is(section.home-briefing-section.he-section, nav.site-footer-learn.site-footer-learn.site-footer-learn) { --card-pad-override: var(--ui-card-padding, 18px); padding: var(--ui-card-padding, 18px); }
   html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-head { flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
   html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-head-copy { flex: 1 1 200px; }
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-copy > strong,

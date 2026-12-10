@@ -7708,7 +7708,7 @@ html body :where(.post-single, .post-card:not(.home-briefing-card), .card:not(.n
    페이지 제목 선택자는 아래 24/22px 묶음에만 두어 17px 묶음과 중복하지 않는다. */
 html body :is(.sector-card-title, .mt-section-title, .dmi-subheading h3,
   .kf-section-title, .ibd-subtitle, .home-card-heading strong:where(:not(.ui-section-title)), .hrt-head strong,
-  .home-section-heading strong, .wl-title,
+  .home-section-heading:not(.he-head) strong, .wl-title,
   .om-title, .mi-title, .hen-head strong, .mi-block-title, .mi-sub-title,
   #auto-trader h2, #auto-trader .at-brand) {
   font-family: var(--font-serif) !important;
