@@ -348,3 +348,20 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
     html body .contents_style.nine-briefing-post .nbp-main table :is(td, th) { font-size: 18px !important; }
   }
 }
+
+/* 2026-12-11 사용자("모바일인데 제목이 왜 이래"): 1000px 이하 본문 소제목(h2)이 왼쪽 막대+위아래 회색 줄+22px로
+   상자처럼 무거웠다. 줄·막대를 없애고 위에 짧은 청록 막대만 둔 20px 고딕 제목으로 정리(PC 목차형은 그대로). */
+@layer np.np.flat {
+  @media (max-width: 1000px) {
+    html:is(.dark,:not(.dark)) body .contents_style.nine-briefing-post h2 {
+      border: 0 !important; padding: 0 !important; background: none !important; border-radius: 0 !important;
+      font: 700 20px/1.45 var(--font-ui) !important; letter-spacing: -.02em !important; word-break: keep-all;
+      margin-top: 44px !important; margin-bottom: 14px !important;
+    }
+    html:not(.dark) body .contents_style.nine-briefing-post.nine-briefing-post h2 { color: #000 !important; }
+    html body .contents_style.nine-briefing-post h2::before {
+      content: ""; display: block; width: 24px; height: 3px; margin: 0 0 12px; border-radius: 2px; background: #075759;
+    }
+    html.dark body .contents_style.nine-briefing-post h2::before { background: var(--accent, #2fb3a6); }
+  }
+}
