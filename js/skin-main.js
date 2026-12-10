@@ -2507,6 +2507,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var state = hours && typeof hours.krFutures === 'function' ? hours.krFutures() : null;
       var holiday = !!(hours && typeof hours.isKrHoliday === 'function' && hours.isKrHoliday());
       var open = !holiday && !!(state && state.phase === 'regular');
+      var kstMin = (function () { var p = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date()); var g = function (t) { return +p.filter(function (x) { return x.type === t; })[0].value; }; return g('hour') * 60 + g('minute'); })();
+      var preOpen = !holiday && !!(state && state.phase === 'closed') && kstMin >= 360 && kstMin < 525;
       var fresh = !!(item && !item.stale && homeFresh(sourceStamp ? {updated_at: item.source_at} : item, 5));
       // 2026-12-01: 장이 열렸는데 원본 시각이 오늘이 아니면 아직 오늘 첫 시세가 오지 않은 것이다(네이버 약 20분 지연).
       // 어제 종가를 오늘 시세처럼(0.00) 보이지 않게 '전일 종가 · 오늘 시세 대기'로 표시한다.
@@ -2514,7 +2516,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var waitingToday = !!(open && price != null && item.source_at && !isNaN(Date.parse(item.source_at)) && kstDay(item.source_at) !== kstDay(Date.now()));
       if (waitingToday) { change = null; rate = null; }
       var status = holiday ? '휴장' : price == null ? (failed ? '수신 지연' : '미수신')
-        : waitingToday ? '오늘 시세 대기' : open ? (fresh && !item.market_closed ? '거래중' : '시세 지연') : '장 마감';
+        : waitingToday ? '오늘 시세 대기' : open ? (fresh && !item.market_closed ? '거래중' : '시세 지연')
+        // 2026-12-11: 거래일 06:00~08:45(야간 종료 뒤 주간 개장 전)는 마감이 아니라 개장 대기다.
+        : preOpen ? '개장 대기' : '장 마감';
       homeFill(card, 'data-home-day-field', 'price', price == null ? '-' : homeFmt(price, 2),
         price == null ? 'home-neutral' : homeTone(change));
       homeFill(card, 'data-home-day-field', 'change',
