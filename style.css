@@ -9490,3 +9490,24 @@ html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-
     html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > .learn-volume { justify-self:start; }
   }
 }
+
+/* 홈 대시보드 정렬 통일 (2026-12-10 사용자 "대시보드 UI 손 좀 봐줘. 정렬 맞춤에 신경써서, 요즘 스타일로").
+   실측(1440px): 데이터 카드는 공통 --ui-card-padding-lg(28px 32px)로 글줄 x=49인데, 실시간 종목판 제목은 알약 띠 안쪽 18px 때문에 x=67,
+   시장 이야기·경제이야기는 18px 여백이라 x=34·35, 테두리색·모서리도 달랐다. 모든 홈 섹션을 같은 카드 규격(여백·모서리·테두리)으로 맞춰
+   한 세로선(PC 49px·모바일 31px)에 정렬한다. 모바일은 --ui-card-padding-lg 자체가 14px로 줄어 따로 덮지 않는다.
+   PC 2단(시장판|경제 종합뉴스)은 뉴스 칸을 늘려 두 칸의 아래 끝을 맞춘다(목록이 남는 높이만큼 더 보인다). */
+@layer np.np {
+  html body#tt-body-index .home-editorial-page .home-widget.home-briefing-section,
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn {
+    padding:var(--ui-card-padding-lg)!important; border:1px solid var(--ui-border)!important; border-radius:var(--ui-radius-card)!important;
+  }
+  html.dark body#tt-body-index .home-editorial-page .home-widget.home-briefing-section,
+  html.dark body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn { border-color:var(--dk-line)!important; }
+  html body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head.hrt-head {
+    padding-left:0!important; padding-right:0!important; background:transparent!important; box-shadow:none!important;
+  }
+  @media (min-width:1101px) {
+    html body#tt-body-index .home-editorial-page #homeEconomicNews.home-block-column { align-self:stretch!important; }
+    html body#tt-body-index .home-editorial-page #homeEconomicNews.home-block-column > .home-economic-content { flex:1 1 auto!important; display:flex!important; flex-direction:column!important; }
+  }
+}
