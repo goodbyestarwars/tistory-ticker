@@ -9443,6 +9443,22 @@ html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-
   @media (max-width:720px) { html:not(.dark) body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-title { font-size:16px!important; } }
 }
 
+/* 시장 이야기 진행 막대·경제이야기 카드도 같은 화이트·보라 톤 (2026-12-10 사용자 승인). 라이트 전용, 책 구조·배치는 유지. */
+@layer np.np {
+  html:not(.dark) body#tt-body-index .briefing-carousel-progress::-webkit-slider-runnable-track { background:#ececec!important; }
+  html:not(.dark) body#tt-body-index .briefing-carousel-progress::-webkit-slider-thumb { background:#3617ce!important; }
+  html:not(.dark) body#tt-body-index .briefing-carousel-progress::-moz-range-track { background:#ececec!important; }
+  html:not(.dark) body#tt-body-index .briefing-carousel-progress::-moz-range-thumb { background:#3617ce!important; }
+  html:not(.dark) body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card b { font:700 21px/1.45 var(--font-ui)!important; letter-spacing:-.02em!important; color:#141414!important; }
+  html:not(.dark) body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-description { color:#666!important; }
+  html:not(.dark) body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card small { color:#767676!important; }
+  html:not(.dark) body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card::before { font:700 56px/1 var(--font-ui)!important; letter-spacing:-.03em!important; color:#efecfb!important; text-shadow:none!important; }
+  html:not(.dark) body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card > svg { color:#3617ce!important; background:#f9f7fe!important; }
+  html:not(.dark) body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card:is(:hover,:focus-visible) { border-color:#d9d2f7!important; }
+  html:not(.dark) body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card:is(:hover,:focus-visible) b { color:#3617ce!important; }
+  html:not(.dark) body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn :is(.learn-folio,.learn-toc-head b) { font-family:var(--font-ui)!important; }
+}
+
 /* 상단 검색 확장 패널: 닫힌 검색창의 grid 배치와 독립 */
 @media (min-width:721px) {
   html.search-open body .nav-search-wrap { width:min(1240px, calc(100vw - 32px)) !important; max-height:calc(100dvh - 28px) !important; }
