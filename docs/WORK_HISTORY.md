@@ -1,3 +1,8 @@
+## 2026-12-11 KST 시장 이야기 글 모바일 소제목 정리
+- 목적: 모바일에서 h2가 왼쪽 막대+위아래 줄로 상자처럼 무거움(사용자 지적).
+- 변경: `css/briefing-post.css` 1000px 이하 h2 테두리 제거, 위 짧은 청록 막대+20px 고딕.
+- 검증: 운영 글 1320 모바일 375px에 CSS 주입 확인. 다크모드 미확인.
+
 ## 2026-12-11 홈 시장 이야기·경제이야기 카드형 분리 (KST)
 - 목적: 사용자 작업지시서(시안 artifact 5eaf79fb) — 두 섹션 안쪽 머리줄·카드만 카드형으로, 배경·위치·바깥 박스·폭 토큰 유지.
 - 변경: 새 `css/home-editorial.css`·`js/home-editorial.js`(NineHomeBriefing 이전, 전역 계약 유지), `js/skin-shell.js`(로더·`NineHomeEditorialReady`, 경제이야기 머리줄·카드 마크업, 쪽수 `01 / 05`), `js/skin-main.js`·`js/guest-home.js`(빌더 대기), `style.css`(옛 브리핑·이야기 규칙 414개 제거, 전역 `.post-card`·`.btn-read/share`·푸터 링크 important 셀렉터에서 홈 카드만 제외), 문서 2종 규칙 교체, `test/test_mobile_home_story_card.js`, `test/home-editorial-cards.html`(확인 픽스처).
