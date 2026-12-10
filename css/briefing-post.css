@@ -189,15 +189,17 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
 }
 .contents_style.nine-briefing-post :is(figure, div):has(> svg) > svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 
-/* 2026-12-10 사용자 확정("첨부파일이 제목 양식", 2번→1번): 글 맨 위 기준일 줄(.nbp-basis)은 선 사이 회색 글 대신
-   제목 띠와 같은 둥근 #FAF8F3 띠·청록 글자. 글자 크기는 지금처럼 13px. 글 끝 작성기준 줄은 선 없는 작은 회색 글. */
-.contents_style.nine-briefing-post .nbp-basis {
-  margin: 0 0 18px;
-  padding: 9px 18px;
+/* 2026-12-10 사용자 확정("첨부파일이 제목 양식", "둥근 띠가 아니고 위아래 얇은 선"): 제목(h2·칸 하나 표 제목)은
+   둥근 띠 대신 위·아래 1px 얇은 선 사이 청록 명조. 글자 크기는 지금처럼 1.12em. 맨 위 기준일 줄은 원래 모양 유지. */
+.contents_style.nine-briefing-post h2,
+.contents_style.nine-briefing-post table.nbp-heading td,
+.contents_style.nine-briefing-post table.nbp-heading th {
+  padding: 10px 2px;
   border: 0;
-  border-radius: var(--ui-radius-band, 999px);
-  background: var(--ui-glass-panel, #FAF8F3);
-  color: var(--accent-dark, #075759);
+  border-top: 1px solid var(--ui-border, #ECE8E1);
+  border-bottom: 1px solid var(--ui-border, #ECE8E1);
+  border-radius: 0;
+  background: none;
 }
-html.dark .contents_style.nine-briefing-post .nbp-basis { color: var(--dk-text); }
+/* 글 끝 작성기준 줄은 선 없는 작은 회색 글. */
 .contents_style.nine-briefing-post .nbp-basis-end { margin: 24px 0 0; padding: 0; border: 0; }
