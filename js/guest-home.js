@@ -6,7 +6,7 @@
  * NineAccess.run은 전체 대시보드를 시작하지 않으며, 이 페이지는 공개 시세 카드만 요청한다.
  *
  * 재사용(복제 금지) - 모양·글꼴·넘김 화살표는 회원 대시보드와 같은 컴포넌트가 그린다:
- *  - 마켓브리핑: skin-main 의 NineHomeBriefing(같은 마크업·SiteInteractions.carousel)과 대시보드 래퍼 클래스
+ *  - 마켓브리핑: js/home-editorial.js 의 NineHomeBriefing(같은 마크업·SiteInteractions.carousel)과 대시보드 래퍼 클래스
  *    (.home-dashboard.home-editorial-page > .home-widget-grid)를 그대로 써서 style.css 규칙이 동일하게 적용된다.
  *    카드는 티스토리 피드의 .post-card(data-cat='마켓 브리핑'). 홈 피드에 부족하면 /category/마켓 브리핑 을 읽어온다.
  *  - 이야기 시리즈·법적 링크·회사 정보: skin-shell 이 그린 원본 푸터(.site-footer)를 손대지 않는다.
@@ -48,7 +48,11 @@
 
   /* skin-main 이 아직 실행 전이면(드묾) 공용 빌더를 잠시 기다린다. 끝내 없으면 안내 문구. */
   function fillBriefing(grid, cards, tries) {
-    var shared = global.NineHomeBriefing;
+    var shared = global.NineHomeBriefing; // js/home-editorial.js(skin-shell이 로드)
+    if (!shared && tries > 0 && global.NineHomeEditorialReady) {
+      global.NineHomeEditorialReady.then(function () { fillBriefing(grid, cards, 0); });
+      return;
+    }
     if (!shared) {
       if (tries > 0) { global.setTimeout(function () { fillBriefing(grid, cards, tries - 1); }, 250); return; }
       cards = [];

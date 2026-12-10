@@ -19,11 +19,14 @@ assert.match(js, /if \(modeKey === 'open'\) adoptStory\(\)/);
 assert.match(js, /\['\.learn-card-grid', ''\]/);
 assert.match(css, /@media \(max-width: 720px\)/);
 assert.doesNotMatch(css, /!important/);
-// 책 모양(2026-11-12): 표지·목차·쪽수 마크업과 부록(금융용어사전) 장 번호 제외.
-assert.match(shell, /<span class="learn-volume">전 20장<\/span>/);
-assert.match(shell, /<div class="learn-toc-head" aria-hidden="true">/);
-assert.match(shell, /data-learn-prev[^>]*>←<\/button><span class="learn-page-count"/);
-assert.equal((shell.match(/<a class="learn-card"/g) || []).length, 21);
-assert.match(style, /a\.learn-card\[href\$="\/glossary\.html"\] \{ counter-increment:none!important; \}/);
-assert.match(style, /content:"제" counter\(story\) "장"!important/);
+// 카드형(2026-12-11): 머리줄(LEARN·제목·설명 | 쪽수·이전·다음) + 같은 크기 카드(44px 색 아이콘 칸·↗). 책 모양 잔여 금지.
+const editorial = fs.readFileSync('css/home-editorial.css', 'utf8');
+assert.match(shell, /<span class="learn-eyebrow he-eyebrow">LEARN<\/span>/);
+assert.match(shell, /<span class="learn-page-count he-page"[^>]*><\/span><button type="button" class="he-round" data-learn-prev/);
+assert.doesNotMatch(shell, /learn-volume|learn-toc-head|learn-folio/);
+assert.equal((shell.match(/<a class="learn-card"/g) || []).length, (shell.match(/<span class="learn-icon">/g) || []).length);
+assert.match(shell, /padStart\(2, '0'\) \+ ' \/ ' \+ String\(total\)\.padStart\(2, '0'\)/);
+assert.doesNotMatch(style, /counter\(story\)|learn-book-edges|learn-ribbon/);
+assert.doesNotMatch(editorial, /!important|box-shadow:(?!\s*none)/);
+assert.match(editorial, /grid-auto-columns: calc\(\(100% - 4 \* var\(--he-gap\)\) \/ 5\)/);
 console.log('모바일 경제이야기 단일 카드·공통 패딩·이동/복원 검증 통과');

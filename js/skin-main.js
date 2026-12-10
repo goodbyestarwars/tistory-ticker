@@ -37,49 +37,8 @@ document.documentElement.classList.add('skin-ready');
   });
 })();
 
-/* 홈 마켓브리핑 캐러셀(최신 브리핑 카드를 좌우로 넘김). 회원 대시보드(buildHomeDashboard)와 비회원 홈(js/guest-home.js)이
-   같은 마크업·같은 SiteInteractions.carousel을 쓴다. 카드는 티스토리 원본 .post-card를 옮겨 담는다(복제 금지). */
-window.NineHomeBriefing = window.NineHomeBriefing || {
-  build: function (cards) {
-    var briefing = document.createElement('section');
-    briefing.className = 'home-briefing-section';
-    briefing.innerHTML = '<div class="home-section-heading briefing-intro"><div><span class="learn-eyebrow">시장을 읽는 투자 노트</span><strong><svg class="briefing-title-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <rect width="16" height="20" x="4" y="2" rx="2" /> <path d="M9.5 8h5" /> <path d="M9.5 12H16" /> <path d="M9.5 16H14" /> </svg> 시장 이야기</strong>'
-      + '<p>주가를 움직인 사건과 흐름, 핵심 해석을 살펴보세요.</p></div>'
-      + '<a class="home-briefing-more" href="/category/마켓 브리핑"><svg class="briefing-archive-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>브리핑 아카이브</span> <i aria-hidden="true">↗</i></a></div>'
-      + '<div class="home-briefing-grid briefing-carousel-track" tabindex="0" role="region" aria-label="시장 이야기 카드"></div>'
-      + '<div class="briefing-carousel-controls"><input class="briefing-carousel-progress" type="range" min="0" max="1000" value="0" aria-label="브리핑 카드 이동 위치">'
-      + '<div><button type="button" data-briefing-prev aria-label="이전 브리핑">←</button><button type="button" data-briefing-next aria-label="다음 브리핑">→</button></div></div>';
-    var track = briefing.querySelector('.briefing-carousel-track');
-    cards.forEach(function (card, index) {
-      // 티스토리 요약은 글 맨 앞 HTML 주석(작업 메모)까지 글자로 담는다(2026-11-20 1315번). 주석 끝(-->) 뒤 본문부터 보인다.
-      var excerpt = card.querySelector('.post-excerpt');
-      if (excerpt) {
-        // 신문 단 미리보기(2026-12-10): <br>은 띄어쓰기로 바꿔 줄 사이 글자가 붙지 않게 하고, 공백을 하나로 접고,
-        // 본문 첫머리가 제목을 되풀이하면 그 부분을 뺀다. 요약 생성·외부 호출은 하지 않는다.
-        Array.prototype.forEach.call(excerpt.querySelectorAll('br'), function (br) { br.replaceWith(' '); });
-        var excerptText = excerpt.textContent;
-        var commentEnd = excerptText.indexOf('-->');
-        if (commentEnd !== -1 && commentEnd < 1200) excerptText = excerptText.slice(commentEnd + 3);
-        excerptText = excerptText.replace(/\s+/g, ' ').trim();
-        var titleEl = card.querySelector('.post-title');
-        var titleText = titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : '';
-        if (titleText && excerptText.indexOf(titleText) === 0) excerptText = excerptText.slice(titleText.length).replace(/^[\s\-–—:·|]+/, '');
-        excerpt.textContent = excerptText;
-        if (!excerptText) excerpt.hidden = true;
-      }
-      card.classList.add('home-briefing-card');
-      card.setAttribute('data-briefing-number', String(index + 1).padStart(2, '0'));
-      track.appendChild(card);
-    });
-    return briefing;
-  },
-  initCarousel: function (section) {
-    (window.SiteInteractionsReady || Promise.resolve(window.SiteInteractions)).then(function (module) {
-      if (!module) return;
-      module.carousel(section, {track:'.briefing-carousel-track',previous:'[data-briefing-prev]',next:'[data-briefing-next]',progress:'.briefing-carousel-progress',card:'.home-briefing-card'});
-    }).catch(function () {});
-  }
-};
+/* 홈 마켓브리핑(시장 이야기) 빌더 NineHomeBriefing은 2026-12-11부터 js/home-editorial.js가 소유한다(skin-shell이 로드,
+   NineHomeEditorialReady). 회원 대시보드와 비회원 홈(js/guest-home.js)이 같은 마크업을 쓴다. */
 
 /* 모바일(≤720px) 하단 탭바 + 얇은 헤더 + 홈 섹션 스와이프(2026-11-08). 720px 이하에서만 파일을 받는다 - PC는 받지 않는다.
    끄려면 이 함수와 아래 두 호출을 지운다(라이브 점검은 주소 ?mtabs=off). js/home-mobile-tabs.js, css/home-mobile-tabs.css, docs/UI_GUIDE.md '모바일 하단 탭바' */
@@ -3578,9 +3537,19 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
     var briefing = null;
     if (selectedCards.length) {
-      briefing = window.NineHomeBriefing.build(selectedCards); // 정의는 파일 위쪽 - 비회원 홈과 공유
+      // 빌더는 js/home-editorial.js(비동기 로드). 자리를 먼저 잡고, 카드는 숨긴 보관함에 옮겨 둔 뒤 준비되면 채운다.
+      briefing = document.createElement('section');
+      briefing.className = 'home-briefing-section';
+      var briefingHold = document.createElement('div');
+      briefingHold.hidden = true;
+      selectedCards.forEach(function (card) { briefingHold.appendChild(card); });
+      briefing.appendChild(briefingHold);
       feed.appendChild(briefing);
-      window.NineHomeBriefing.initCarousel(briefing);
+      (window.NineHomeEditorialReady || Promise.resolve(window.NineHomeBriefing)).then(function (shared) {
+        if (!shared) { briefingHold.hidden = false; return; }
+        shared.build(selectedCards, briefing);
+        shared.initCarousel(briefing);
+      });
     } else {
       briefing = document.createElement('section');
       briefing.className = 'home-briefing-section';

@@ -1,0 +1,402 @@
+/* 홈 '시장 이야기'(.home-briefing-section) · '경제이야기'(nav.site-footer-learn) 카드형 - 2026-12-11 사용자 지시.
+   소유: 이 파일 + js/home-editorial.js(시장 이야기 빌더). 경제이야기 원본 노드는 js/skin-shell.js 푸터 nav(복제 금지).
+   유지: 페이지 배경·두 섹션의 위치·순서·바깥 박스(흰 면·테두리·--ui-card-padding-lg·--ui-radius-card)·공통 폭 토큰.
+   규칙: important 선언·파일 끝 우회 금지, 그림자 금지(hover는 테두리색·배경색·translateY(-2px)까지), 다크는 --dk-* 토큰만.
+   주의: style.css @layer np의 `.post-card{background-color:transparent(important)}` 때문에 카드 면은 background-image로 칠한다.
+   문서: docs/policies/frontend.md · docs/UI_GUIDE.md '홈 시장 이야기·경제이야기 카드형(2026-12-11)'. */
+
+:root {
+  --he-gap: 16px;
+  --he-ink: #111418;
+  --he-sub: #5F6B7A;
+  --he-latest: #0E3B30;           /* 진녹색 - 강조색 #075759 계열 */
+  --he-latest-line: #075759;
+  --he-new-bg: #C7F36B;
+  --he-new-fg: #10301F;
+  --he-card-radius: 20px;
+}
+html.dark {
+  --he-ink: var(--dk-text);
+  --he-sub: var(--dk-sub);
+  --he-latest: #123A31;
+  --he-latest-line: #2E6B5E;
+}
+
+/* ───── 공통: 바깥 박스(기존 값 유지) ───── */
+html body:is(#tt-body-index, :not(#tt-body-index)) section.home-briefing-section.he-section,
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--ui-card-padding-lg, 28px 32px);
+  border: 1px solid var(--ui-border, #ECE8E1);
+  border-radius: var(--ui-radius-card, 20px);
+  box-shadow: none;
+  text-align: left;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) section.home-briefing-section.he-section { background: var(--ui-card-surface, #fff); }
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn {
+  width: 100%;
+  max-width: var(--home-content-max, 1440px);
+  margin: 0 auto 14px;
+  order: 1;
+  flex: 0 0 100%;
+  grid-area: footer-learn;
+  contain: inline-size; /* 가로 캐러셀 내용이 푸터 그리드·플렉스 열 폭을 밀어내지 않게 */
+  font-size: inherit;
+}
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) section.home-briefing-section.he-section { background: var(--dk-card); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) :is(section.home-briefing-section.he-section, nav.site-footer-learn.site-footer-learn.site-footer-learn) { border-color: var(--dk-line); }
+
+/* ───── 공통 머리줄 ───── */
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head,
+html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-copy,
+html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-head-copy { display: block; min-width: 0; margin: 0; padding: 0; border: 0; }
+html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-eyebrow {
+  display: block;
+  margin: 0 0 6px;
+  font: 700 12px/1.3 var(--font-ui);
+  letter-spacing: .14em;
+  color: var(--accent-dark, #075759);
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-copy > strong,
+html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-head-copy > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 800 var(--ui-title-size, 24px)/1.3 var(--font-ui);
+  letter-spacing: -.01em;
+  color: var(--he-ink);
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-head-copy svg { width: 24px; height: 24px; flex: none; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-copy > p,
+html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-head-copy > p {
+  margin: 6px 0 0;
+  font: 400 14px/1.6 var(--font-ui);
+  color: var(--he-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-round {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ui-border, #ECE8E1);
+  border-radius: 50%;
+  background: var(--ui-card-surface, #fff);
+  color: var(--he-ink);
+  font: 500 18px/1 var(--font-ui);
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-round--fill { border-color: var(--he-ink); background: var(--he-ink); color: #fff; }
+html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-round:hover:not(:disabled) { border-color: var(--he-ink); }
+html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-round:disabled { opacity: .35; cursor: default; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-width: 0;
+  height: 46px;
+  margin: 0 0 0 4px;
+  padding: 0 20px;
+  border: 1px solid var(--he-ink);
+  border-radius: 999px;
+  background: var(--he-ink);
+  color: #fff;
+  font: 700 14px/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .15s, border-color .15s;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill :is(span, i) { font: inherit; font-style: normal; color: inherit; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill:hover { background: #2A3038; border-color: #2A3038; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-page {
+  min-width: 64px;
+  margin: 0 4px 0 0;
+  font: 700 13px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  color: var(--he-sub);
+  text-align: right;
+}
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-eyebrow { color: var(--dk-sub); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-round { border-color: var(--dk-line); background: var(--dk-inner); color: var(--dk-text); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-round--fill,
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill { border-color: var(--dk-text); background: var(--dk-text); color: var(--dk-bg); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill:hover { background: var(--dk-sub); border-color: var(--dk-sub); }
+
+/* ───── 시장 이야기: 같은 폭 카드 3장 + 기존 캐러셀 ───── */
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--he-gap)) / 3);
+  gap: var(--he-gap);
+  margin: 0;
+  padding: 2px 0 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track::-webkit-scrollbar { display: none; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track.is-dragging { scroll-snap-type: none; cursor: grabbing; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  min-height: 272px;
+  height: auto;
+  margin: 0;
+  padding: 20px 22px;
+  overflow: hidden;
+  border: 1px solid var(--ui-border, #ECE8E1);
+  border-radius: var(--he-card-radius);
+  background-image: linear-gradient(var(--ui-card-surface, #fff), var(--ui-card-surface, #fff));
+  box-shadow: none;
+  scroll-snap-align: start;
+  transition: transform .18s ease, border-color .18s ease;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card:hover { border-color: #B9B2A6; transform: translateY(-2px); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card:focus-within { border-color: var(--accent-dark, #075759); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-header {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-date { font: 500 12px/1.4 var(--font-ui); color: var(--he-sub); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-tags { display: none; } /* 칩의 원본 데이터 - 칩으로만 표시 */
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card > a { display: block; color: inherit; text-decoration: none; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font: 800 16px/1.45 var(--font-ui);
+  letter-spacing: -.01em;
+  color: var(--he-ink);
+  word-break: keep-all;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-excerpt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  font: 400 13px/1.65 var(--font-ui);
+  color: var(--he-sub);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin: auto 0 0;
+  padding: 8px 0 0;
+  border: 0;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-footer-left:empty { display: none; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-footer-right { display: flex; align-items: center; gap: 4px; margin: 0; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card :is(.btn-share, .btn-read) {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  font: 700 13px/1 var(--font-ui);
+  color: var(--he-sub);
+  text-decoration: none;
+  cursor: pointer;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .btn-read { color: var(--accent-dark, #075759); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card :is(.btn-share, .btn-read):hover { background: rgba(17, 20, 24, .05); }
+
+/* 분류 칩: 글의 기존 태그가 있을 때만 js가 만든다 */
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font: 700 11px/1 var(--font-ui); background: #EEF1F4; color: #374151; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--kr { background: #E3EEFF; color: #1D4ED8; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--us { background: #FFEBD9; color: #9A3D07; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--issue { background: #EEE7FB; color: #5B32A8; }
+
+/* 맨 앞(최신) 카드 */
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest {
+  border-color: var(--he-latest);
+  background-image: linear-gradient(var(--he-latest), var(--he-latest));
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest:hover { border-color: var(--he-latest-line); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest :is(.post-title, .post-date) { color: #fff; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-title { font-size: 20px; line-height: 1.4; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-excerpt { color: rgba(255, 255, 255, .8); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-date { opacity: .85; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-new { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--he-new-bg); color: var(--he-new-fg); font: 800 11px/1 var(--font-ui); letter-spacing: .08em; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-chip { background: rgba(255, 255, 255, .16); color: #fff; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-rise { position: absolute; right: -6px; bottom: 54px; width: 150px; height: 75px; color: #fff; opacity: .14; pointer-events: none; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-footer { position: relative; z-index: 1; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .btn-share {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .btn-read { height: 44px; padding: 0 18px; background: #fff; color: var(--he-latest); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest :is(.btn-share, .btn-read):hover { background: rgba(255, 255, 255, .88); color: var(--he-latest); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .he-rise { display: none; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-rise { display: block; }
+
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card { border-color: var(--dk-line); background-image: linear-gradient(var(--dk-card), var(--dk-card)); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card:hover { border-color: var(--dk-mute); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .btn-read { color: var(--dk-text); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card :is(.btn-share, .btn-read):hover { background: var(--dk-hover); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest { border-color: var(--he-latest-line); background-image: linear-gradient(var(--he-latest), var(--he-latest)); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .btn-read { background: var(--dk-text); color: var(--he-latest); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip { background: var(--dk-inner); color: var(--dk-sub); }
+
+/* ───── 경제이야기: 같은 크기 흰 카드 5열 한 줄 + 기존 캐러셀 sync 쪽수 ───── */
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-area { display: block; min-width: 0; margin: 0; padding: 0; border: 0; }
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: none;
+  grid-template-columns: none;
+  grid-auto-columns: calc((100% - 4 * var(--he-gap)) / 5);
+  gap: var(--he-gap);
+  margin: 0;
+  padding: 2px 0 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  counter-reset: none;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid::-webkit-scrollbar { display: none; }
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 210px;
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--ui-border, #ECE8E1);
+  border-radius: var(--he-card-radius);
+  background: var(--ui-card-surface, #fff);
+  box-shadow: none;
+  color: var(--he-ink);
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+  scroll-snap-align: start;
+  transition: transform .18s ease, border-color .18s ease;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card::before,
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card::after { content: none; display: none; }
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card:hover { border-color: #B9B2A6; color: var(--he-ink); transform: translateY(-2px); }
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 6px;
+  border-radius: 14px;
+  background: var(--lc-a, #EEF1F4);
+  color: color-mix(in srgb, var(--lc-b, #9AA3AF) 45%, #1F2937);
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-icon svg { width: 22px; height: 22px; margin: 0; padding: 0; border: 0; background: none; }
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-arrow { position: absolute; top: 20px; right: 22px; font: 500 16px/1 var(--font-ui); font-style: normal; color: var(--he-sub); }
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card b { display: block; margin: 0; font: 800 18px/1.35 var(--font-ui); letter-spacing: -.01em; color: var(--he-ink); }
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font: 400 14px/1.6 var(--font-ui);
+  color: var(--he-sub);
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card small { display: block; margin: auto 0 0; padding: 6px 0 0; font: 700 12px/1.4 var(--font-ui); color: var(--accent-dark, #075759); }
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn :is(a.learn-card, .he-round, .learn-card-grid):focus-visible,
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section :is(.he-round, .he-pill, .briefing-carousel-track, .btn-share, .btn-read, .post-card a):focus-visible { outline: 2px solid var(--accent-dark, #075759); outline-offset: 2px; }
+
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card { border-color: var(--dk-line); background: var(--dk-card); color: var(--dk-text); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card:hover { border-color: var(--dk-mute); color: var(--dk-text); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-icon { background: color-mix(in srgb, var(--lc-b, #9AA3AF) 18%, var(--dk-card)); color: var(--lc-b, var(--dk-sub)); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card small { color: var(--dk-sub); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn :is(a.learn-card, .he-round, .learn-card-grid):focus-visible,
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section :is(.he-round, .he-pill, .briefing-carousel-track, .btn-share, .btn-read, .post-card a):focus-visible { outline-color: var(--dk-text); }
+
+/* ───── 반응형 ───── */
+@media (max-width: 1100px) {
+  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track { grid-auto-columns: calc((100% - var(--he-gap)) / 2); }
+  html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-auto-columns: calc((100% - 2 * var(--he-gap)) / 3); }
+}
+@media (max-width: 720px) {
+  :root { --he-gap: 12px; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) :is(section.home-briefing-section.he-section, nav.site-footer-learn.site-footer-learn.site-footer-learn) { padding: var(--ui-card-padding, 18px); }
+  html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-head { flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-head-copy { flex: 1 1 200px; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-copy > strong,
+  html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-head-copy > h2 { font-size: var(--ui-title-size, 20px); }
+  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-copy > p,
+  html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-head-copy > p { white-space: normal; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track { grid-auto-columns: 88%; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card { min-height: 248px; padding: 18px 20px; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-title { font-size: 18px; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-auto-columns: calc((100% - var(--he-gap)) / 2); }
+  html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card { min-height: 180px; padding: 16px 18px; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card b { font-size: 16px; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-description { font-size: 13px; }
+}
+@media (max-width: 480px) {
+  html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-auto-columns: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card,
+  html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn a.learn-card { transition: none; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card:hover,
+  html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card:hover { transform: none; }
+}

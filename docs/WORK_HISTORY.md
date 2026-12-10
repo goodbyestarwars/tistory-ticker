@@ -1,3 +1,10 @@
+## 2026-12-11 홈 시장 이야기·경제이야기 카드형 분리 (KST)
+- 목적: 사용자 작업지시서(시안 artifact 5eaf79fb) — 두 섹션 안쪽 머리줄·카드만 카드형으로, 배경·위치·바깥 박스·폭 토큰 유지.
+- 변경: 새 `css/home-editorial.css`·`js/home-editorial.js`(NineHomeBriefing 이전, 전역 계약 유지), `js/skin-shell.js`(로더·`NineHomeEditorialReady`, 경제이야기 머리줄·카드 마크업, 쪽수 `01 / 05`), `js/skin-main.js`·`js/guest-home.js`(빌더 대기), `style.css`(옛 브리핑·이야기 규칙 414개 제거, 전역 `.post-card`·`.btn-read/share`·푸터 링크 important 셀렉터에서 홈 카드만 제외), 문서 2종 규칙 교체, `test/test_mobile_home_story_card.js`, `test/home-editorial-cards.html`(확인 픽스처).
+- 측정: style.css `!important` 2197→1791(기준선 낮춤), 새 CSS 0개. 탭·분류 칩·종목명: 운영 브리핑 8건 모두 태그·종목 데이터 없음 → 탭 미적용, 칩·종목명은 태그 있을 때만 표시.
+- 검증: 픽스처 1440/1100/375 라이트·다크 스크린샷, 홈 관련 테스트 master 기준선과 동일(경제이야기 테스트 실패→통과). 기준선 실패(site_interactions·ui_ia·common_spacing·important 타 파일 증가 등)는 기존 그대로.
+- 미완료: 운영 로그인·비회원·휴장 실화면은 배포 후 확인.
+
 ## 2026-12-11 거래량 폭발 → 조용한 쉼 → 재돌파(B형) 검증 (연구)
 - 목적: 12-10 +20% 이상 종목 중 놓친 B형(자이언트스텝·SV인베스트먼트)을 거래대금 기준을 낮춰 5년 일봉으로 검증. 사용자 승인 "ㅇㅇ".
 - 변경: `docs/BREAKOUT_REST_STUDY_2026-12-11.md`, `scripts/research/breakout_rest_{nextopen,intraday}_study.py`. 운영 불변.
