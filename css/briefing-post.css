@@ -277,3 +277,31 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
     html:not(.dark) body .contents_style.nine-briefing-post :is(.nbp-note, .nbp-basis, .nbp-sources, .nbp-sources *) { font-size: 13px !important; }
   }
 }
+
+/* 2단 단락 (2026-12-10 사용자 "SKT처럼 왼쪽에"): js/skin-main.js가 h2마다 묶은 .nbp-sec — 왼쪽 칸에 번호·제목(스크롤해도 머묾),
+   오른쪽 칸에 내용. 900px 이하는 한 단(제목 위, 내용 아래). 배치는 라이트·다크 공통, 색만 모드별. */
+@layer np.np.flat {
+  html body .contents_style.nine-briefing-post .nbp-sec {
+    display: grid !important; grid-template-columns: minmax(180px, 26%) minmax(0, 1fr); column-gap: 56px;
+    align-items: start; margin: 0 !important; padding: 56px 0 !important; border-top: 1px solid var(--ui-border, #ececec);
+  }
+  html body .contents_style.nine-briefing-post .nbp-sec--lead { border-top: 0; padding-top: 8px !important; }
+  html body .contents_style.nine-briefing-post .nbp-sec--tail { display: block !important; }
+  html body .contents_style.nine-briefing-post .nbp-sec-head { position: sticky; top: 96px; }
+  html body .contents_style.nine-briefing-post .nbp-sec-body { min-width: 0; }
+  html body .contents_style.nine-briefing-post .nbp-sec-body > :first-child { margin-top: 0 !important; }
+  html body .contents_style.nine-briefing-post .nbp-sec-no {
+    display: block; margin: 0 0 14px; font: 600 15px/1 var(--font-ui) !important; letter-spacing: .02em; color: #3617ce;
+  }
+  html body .contents_style.nine-briefing-post .nbp-sec-head :is(h2, table) { margin: 0 !important; }
+  html body .contents_style.nine-briefing-post .nbp-sec-head h2 {
+    padding: 0 !important; border: 0 !important; background: none !important;
+    font-size: 28px !important; line-height: 1.45 !important; word-break: keep-all;
+  }
+  html.dark body .contents_style.nine-briefing-post .nbp-sec-no { color: var(--dk-sub, #a9c2e6); }
+  @media (max-width: 900px) {
+    html body .contents_style.nine-briefing-post .nbp-sec { display: block !important; padding: 40px 0 !important; }
+    html body .contents_style.nine-briefing-post .nbp-sec-head { position: static; margin-bottom: 18px; }
+    html body .contents_style.nine-briefing-post .nbp-sec-head h2 { font-size: 22px !important; }
+  }
+}

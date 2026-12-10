@@ -4222,11 +4222,40 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     });
     if (ends.length) { var endLine = ends[ends.length - 1]; strip(endLine, ['border', 'border-top', 'border-bottom', 'margin', 'padding', 'color', 'font-size']); endLine.classList.add('nbp-note', 'nbp-basis-end'); }
 
+    // 7) 2026-12-10 사용자("SKT처럼 왼쪽에"): 본문 최상위의 h2(또는 h2를 감싼 제목 표)마다 다음 제목 전까지를 한 단락으로 묶어
+    //    제목은 왼쪽 칸, 내용은 오른쪽 칸에 둔다(css/briefing-post.css .nbp-sec). 첫 제목 앞 머리글은 제목 없는 단락. 원문 순서·내용은 그대로.
+    (function splitSections() {
+      var isHead = function (el) { return el.tagName === 'H2' || (el.tagName === 'TABLE' && el.classList.contains('nbp-heading-wrap') && el.querySelector('h2')); };
+      var top = Array.prototype.slice.call(root.children);
+      if (top.filter(isHead).length < 2) return;
+      var sec = null, holder = null, n = 0;
+      top.forEach(function (el) {
+        if (el.classList.contains('nbp-sources') || (sec && sec.classList.contains('nbp-sec--tail'))) {
+          if (!sec || !sec.classList.contains('nbp-sec--tail')) { sec = document.createElement('div'); sec.className = 'nbp-sec nbp-sec--tail'; root.insertBefore(sec, el); holder = sec; }
+          holder.appendChild(el); return;
+        }
+        if (isHead(el) || !sec) {
+          sec = document.createElement('section'); sec.className = 'nbp-sec';
+          var head = document.createElement('div'); head.className = 'nbp-sec-head';
+          holder = document.createElement('div'); holder.className = 'nbp-sec-body';
+          sec.appendChild(head); sec.appendChild(holder);
+          root.insertBefore(sec, el);
+          if (isHead(el)) {
+            n += 1;
+            var no = document.createElement('span'); no.className = 'nbp-sec-no'; no.textContent = (n < 10 ? '0' : '') + n;
+            head.appendChild(no); head.appendChild(el); return;
+          }
+          sec.classList.add('nbp-sec--lead');
+        }
+        holder.appendChild(el);
+      });
+    })();
+
     body.classList.add('nine-briefing-post');
     if (!document.querySelector('link[data-briefing-post-css]')) {
       var postCss = document.createElement('link');
       postCss.rel = 'stylesheet';
-      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261210-teal';
+      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261210-2col';
       postCss.setAttribute('data-briefing-post-css', '1');
       document.head.appendChild(postCss);
     }
