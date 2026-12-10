@@ -188,3 +188,6 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
   text-align: center;
 }
 .contents_style.nine-briefing-post :is(figure, div):has(> svg) > svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+
+/* 2026-12-10 사용자 확정(첨부 2번): 글 끝 작성기준 한 줄 = 위·아래 얇은 선 사이 작은 회색 글. */
+.contents_style.nine-briefing-post .nbp-basis.nbp-basis-end { margin: 24px 0 0; padding: 12px 0; border-top: 1px solid var(--ui-border, #ECE8E1); border-bottom: 1px solid var(--ui-border, #ECE8E1); }

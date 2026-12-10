@@ -1,6 +1,7 @@
 ## 2026-12-10 마켓 브리핑 양식 갱신(제목 띠·표/그래프 패널·출처·작성기준)
 - 목적: 사용자 지시(첨부 2장). 제목은 옛 선 양식 → 사이트 제목 띠(둥근 #FAF8F3·#075759·1.12em), 표·그래프 상자 #FAF8F3·가운데 정렬, 출처 `뉴스이름 | 제목`, 글 끝 작성기준 한 줄.
 - 변경: `.claude/skills/tistory-post-html/SKILL.md` 인라인 양식(제목·표·그래프 상자·출처·작성기준·검수표). `css/briefing-post.css` 맨 바깥 `.nbp-table-wrap`·SVG 상자 패널·가운데·칸 가운데(글에 적힌 text-align은 유지). `js/skin-main.js`·테스트 `?v=20261210-panel-center`.
+- 추가(14:44 사용자 "첨부 2번"): 글 끝 작성기준 줄을 첨부 2번 모양(위·아래 1px 선, 13px 회색)으로. `styleBriefingPost`가 출처 밖 마지막 "작성기준" 줄에 `.nbp-basis-end` 부여, 양식 인라인도 동일. `?v=20261210-basis-end`.
 - 검증: test_briefing_post_format 통과, U+FFFD 신규 없음, Playwright 정적 미리보기(제목 띠·표·SVG 패널·출처·작성기준). 배포: master → Pages. 미완료: 운영 글 PC/모바일/다크 실측.
 
 ## 2026-12-10 클렌징 타임(일일 화면 초기화) 추가

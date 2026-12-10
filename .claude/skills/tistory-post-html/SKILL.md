@@ -86,10 +86,10 @@ SVG·그림 그래프도 같은 패널에 가운데로 둔다.
 <p style="margin:0 0 6px;font-size:13px;line-height:1.75;"><a href="확인한 원문 URL" target="_blank" rel="noopener noreferrer" style="font-size:inherit;line-height:inherit;text-decoration:underline;text-underline-offset:2px;">뉴스이름 | 제목</a></p>
 ```
 
-- 글은 출처 다음 **작성기준 한 줄로 마무리**한다(2026-12-10 사용자 확정). 링크 없는 별도 문단이라 사이트 출처 블록에 섞이지 않는다.
+- 글은 출처 다음 **작성기준 한 줄로 마무리**한다(2026-12-10 사용자 확정, 첨부 2번 모양: 위·아래 얇은 선 사이 13px 회색 글). 링크 없는 별도 문단이라 사이트 출처 블록에 섞이지 않는다.
 
 ```html
-<p style="margin:16px 0 0;font-size:13px;line-height:1.7;color:#888888;">작성기준 2026.12.10(목) 오전 KST · 12.09(수) 정규장 확정 종가 · 배당·세금·거래비용 제외 · 투자 권유 아님</p>
+<p style="margin:24px 0 0;padding:12px 0;border-top:1px solid #ECE8E1;border-bottom:1px solid #ECE8E1;font-size:13px;line-height:1.7;color:#888888;">작성기준 2026.12.10(목) 오전 KST · 12.09(수) 정규장 확정 종가 · 배당·세금·거래비용 제외 · 투자 권유 아님</p>
 ```
 - 아래 제목 통일 검수에서 **자료 출처 제목은 이 출처 전용 양식을 적용하는 예외**다.
 
