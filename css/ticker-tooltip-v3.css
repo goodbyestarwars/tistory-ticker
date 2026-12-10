@@ -83,29 +83,6 @@
   background: rgb(255, 254, 252);
 }
 
-.ticker-tooltip-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  padding: 2px 0;
-}
-
-.ticker-tooltip-label {
-  color: var(--ticker-tt-label, #6b7280);
-  font-size: 12px;
-  flex-shrink: 0;
-}
-
-.ticker-tooltip-value {
-  font-weight: 600;
-  text-align: right;
-}
-
-.ticker-tooltip-value.ticker-up { color: var(--num-up); }
-.ticker-tooltip-value.ticker-down { color: var(--num-down); }
-.ticker-tooltip-value.ticker-flat { color: #6b7280; }
-
 .ticker-tooltip-link {
   display: block;
   margin-top: 8px;
@@ -119,45 +96,7 @@
 
 /* ============ 툴팁 차트 (일/주/월 탭) ============ */
 
-.ticker-tooltip-chart {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--ticker-tt-border, #e2e8f0);
-  min-width: 260px; /* 시세 텍스트만으로는 툴팁이 200px까지 좁아져 차트가 답답해 보임 -> 차트가 폭을 벌림 */
-}
-
-.ticker-chart-tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 6px;
-}
-
-.ticker-chart-tab {
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.4;
-  padding: 2px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--ticker-tt-border, #e2e8f0);
-  background: transparent;
-  color: var(--ticker-tt-label, #6b7280);
-  cursor: pointer;
-}
-
-.ticker-chart-tab.active {
-  background: #6366f1;
-  border-color: #6366f1;
-  color: #ffffff;
-}
-
 /* 네이버 차트 PNG는 흰 배경이라 다크모드 툴팁 안에서도 흰 카드로 자연스럽게 보이게 유지 */
-.ticker-chart-img {
-  display: block;
-  width: 100%;
-  border-radius: 6px;
-  background: rgb(255, 254, 252);
-}
 
 /* ============ 언급 종목 요약 박스 (3단계) ============ */
 
@@ -203,9 +142,6 @@ html.dark .ticker-tooltip {
   --ticker-tt-border: var(--dk-bg);
   --ticker-tt-label: #55523f;
 }
-html.dark .ticker-tooltip-value.ticker-up { color: #b23a32; }
-html.dark .ticker-tooltip-value.ticker-down { color: #0d4a94; }
-html.dark .ticker-tooltip-value.ticker-flat { color: #55523f; }
 html.dark .ticker-tooltip-link { color: #0d4a94; }
 
 html.dark .post-single-body .ticker-mentioned-box {

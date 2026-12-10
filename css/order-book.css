@@ -202,14 +202,6 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-breakout-note .ob-breakout-su
 html.dark :is(#order-book, #usStocksOrderbook) .ob-book-provenance { color: #b9c5d4 !important; }
 
 /* 비정상 매물대 배지(2026-09-21) - 매수/매도 잔량 쏠림·특정 호가 벽을 한눈에 보이게 표시 */
-:is(#order-book, #usStocksOrderbook) .ob-abnormal-badges:not(:empty) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-top: 6px;
-  margin-top: 4px;
-  border-top: 1px dashed #eee;
-}
 :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge {
   font-size: 11px;
   font-weight: 700;
@@ -504,7 +496,6 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-hud-bar { background: var(--d
 html.dark :is(#order-book, #usStocksOrderbook) .ob-hud-val { color: var(--dk-sub) !important; }
 html.dark :is(#order-book, #usStocksOrderbook) .ob-hud-note { color: var(--dk-mute) !important; }
 html.dark :is(#order-book, #usStocksOrderbook) .ob-breakout-note:not(:empty) { color: #f0b429 !important; border-top-color: var(--dk-line) !important; }
-html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badges:not(:empty) { border-top-color: var(--dk-line) !important; }
 html.dark :is(#order-book, #usStocksOrderbook) .ob-milestones-title { color: var(--dk-mute) !important; }
 html.dark :is(#order-book, #usStocksOrderbook) .ob-milestones-list { color: var(--dk-text) !important; }
 html.dark :is(#order-book, #usStocksOrderbook) .ob-milestone-time { color: var(--dk-mute) !important; }
@@ -639,10 +630,8 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-sil-dot { stroke: var(--dk-bg
 :is(#order-book, #usStocksOrderbook) .ob-depth .ob-bar-wrap > span { position: absolute; height: 100%; top: 0; }
 :is(#order-book, #usStocksOrderbook) .ob-row-ask .ob-bar-wrap > span { right: 0; left: auto; }
 :is(#order-book, #usStocksOrderbook) .ob-row-bid .ob-bar-wrap > span { left: 0; }
-:is(#order-book, #usStocksOrderbook) .ob-spread { padding: 5px 8px; text-align: center; font-size: 10px; font-weight: 700; color: #64748b; background: #f1f5f9; border-block: 1px solid #cbd5e1; }
 html.dark :is(#order-book, #usStocksOrderbook) .ob-table-pairs > .ob-row-ask { background: rgba(60,130,220,.08); }
 html.dark :is(#order-book, #usStocksOrderbook) .ob-table-pairs > .ob-row-bid { background: rgba(220,90,90,.08); }
-html.dark :is(#order-book, #usStocksOrderbook) .ob-spread { background: #29313b; color: var(--dk-text); }
 @media (max-width: 420px) {
   :is(#order-book, #usStocksOrderbook) .ob-pair-head, :is(#order-book, #usStocksOrderbook) .ob-table-pairs > .ob-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 3px; }
   :is(#order-book, #usStocksOrderbook) .ob-depth { gap: 3px; }
@@ -673,23 +662,11 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-spread { background: #29313b;
 /* 호가 두께(2026-11-27): 1% 호가잔량 금액과 깊이비율. 색은 매도=파랑·매수=빨강 의미색만 쓴다. */
 /* 호가 두께 상자(#obDepth). 2026-11-28: 예전 이름 .ob-depth가 호가 행의 잔량 칸과 같아 상자가 24px로 눌려 호가표 위에 겹치고, 행마다 점선이 생겼다 → .ob-depth-box로 분리. */
 #order-book .ob-depth-box:not(:empty) { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--ui-rule, #eee); font-size: 12px; }
-#order-book .ob-depth-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 6px; }
-#order-book .ob-depth-head small, #order-book .ob-depth-n, #order-book .ob-depth-foot { color: var(--ui-muted, #64748b); font-size: 11px; line-height: 1.5; }
-#order-book .ob-depth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-#order-book .ob-depth-cell { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: 10px; background: var(--ui-glass-panel, #f4f0e8); min-width: 0; }
-#order-book .ob-depth-cell b { font-size: 14px; font-variant-numeric: tabular-nums; }
-#order-book .ob-depth-cell b small { font-size: 11px; margin-left: 1px; }
-#order-book .ob-depth-ask .ob-depth-k { color: var(--num-down); }
-#order-book .ob-depth-bid .ob-depth-k { color: var(--num-up); }
-#order-book .ob-depth-k { font-size: 11px; font-weight: 700; }
+#order-book .ob-depth-n { color: var(--ui-muted, #64748b); font-size: 11px; line-height: 1.5; }
 #order-book .ob-depth-r { font-weight: 700; }
-#order-book .ob-depth-kind { margin-top: 6px; font-weight: 700; }
 #order-book .ob-one-line:not(:empty) { margin-top: 4px; border-radius: 10px; background: var(--ui-glass-panel, #f4f0e8); word-break: keep-all; overflow-wrap: anywhere; }
 html.dark #order-book .ob-one-line:not(:empty) { background: var(--dk-inner); }
-#order-book .ob-depth-foot { margin-top: 4px; }
-html.dark #order-book .ob-depth-cell { background: var(--dk-inner); }
 html.dark #order-book .ob-depth-box:not(:empty) { border-top-color: var(--dk-line); }
-@media (max-width: 720px) { #order-book .ob-depth-grid { grid-template-columns: 1fr; } }
 
 #order-book .ob-depth-box details { padding: .35rem 0; border-bottom: 1px solid var(--ui-rule); }
 #order-book .ob-depth-box summary { cursor: pointer; font-weight: 650; }
@@ -701,24 +678,7 @@ html.dark #order-book .ob-depth-box:not(:empty) { border-top-color: var(--dk-lin
 #order-book .ob-one-line[data-strength]::before { content: ''; position: absolute; right: 10px; top: 50%; width: 58px; height: 58px; transform: translateY(-50%); z-index: -1; opacity: .18; pointer-events: none; background-color: var(--num-up, #e5484d); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M6 94 L44 60 L36 54 L66 32 L58 26 L78 14 L72 8 L96 4 L92 28 L86 22 L66 38 L74 44 L44 68 L52 74 Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M6 94 L44 60 L36 54 L66 32 L58 26 L78 14 L72 8 L96 4 L92 28 L86 22 L66 38 L74 44 L44 68 L52 74 Z'/%3E%3C/svg%3E") center / contain no-repeat; }
 #order-book .ob-one-line[data-strength="down"]::before { background-color: var(--num-down, #3182f6); transform: translateY(-50%) scaleY(-1); }
 html.dark #order-book .ob-one-line[data-strength]::before { opacity: .26; }
-#order-book .ob-overview-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px; margin: 12px 0 6px; font-size: 13px; font-weight: 700; }
-#order-book .ob-overview-heading small { font-size: 11px; font-weight: 400; }
-#order-book .ob-overview table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; line-height: 1.6; }
-#order-book .ob-overview :is(th,td) { padding: 7px 3px; border-bottom: 1px solid var(--ui-rule,#ddd); text-align: right; overflow-wrap: anywhere; }
-#order-book .ob-overview th:first-child { text-align: left; font-weight: 500; width: 38%; }
-#order-book .ob-overview thead th { font-weight: 700; }
-#order-book .ob-overview p, #order-book .ob-flow-status { font-size: 11px; line-height: 1.6; margin: 8px 0; opacity: .8; }
-#order-book .ob-impact-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#order-book .ob-impact-pair > div { padding: 10px; background: var(--ui-glass-panel,#f4f0e8); border-radius: 10px; min-width: 0; }
-#order-book .ob-impact-pair :is(span,strong,small) { display: block; line-height: 1.7; overflow-wrap: anywhere; }
-#order-book .ob-impact-pair strong { font-size: 15px; }
-#order-book .ob-impact-pair small { font-size: 11px; }
-html.dark #order-book .ob-impact-pair > div { background: var(--dk-inner); }
-#order-book .ob-analysis-sections h5 { margin: 14px 0 6px; font-size: 13px; }
-
-#order-book .ob-thickness-track { height: 8px; margin: 8px 0; border-radius: 5px; background: var(--ui-rule,#ddd); overflow: hidden; }
-#order-book .ob-thickness-track i { display: block; height: 100%; background: var(--ui-accent,#075759); border-radius: inherit; }
-html.dark #order-book .ob-thickness-track i { background: var(--dk-text,#f5f5f4); }
+#order-book .ob-flow-status { font-size: 11px; line-height: 1.6; margin: 8px 0; opacity: .8; }
 #order-book .ob-analysis-preview > p { font-size: 12px; line-height: 1.65; margin: 8px 0; }
 
 #order-book .ob-compare-group { margin: 10px 0; }
@@ -729,8 +689,6 @@ html.dark #order-book .ob-thickness-track i { background: var(--dk-text,#f5f5f4)
 #order-book .ob-compare-track i { display: block; height: 100%; border-radius: inherit; }
 #order-book .ob-compare-track .ask { background: var(--bar-down,#86aee1); }
 #order-book .ob-compare-track .bid { background: var(--bar-up,#e8a39e); }
-#order-book .ob-candle-observations { margin: 10px 0; }
-#order-book .ob-observation-label { display: block; font-size: 11px; opacity: .75; margin-bottom: 4px; }
 #order-book details.ob-candle-badge { display: inline-block; max-width: 100%; margin: 2px 4px 2px 0; border: 1px solid var(--ui-rule,#ddd); border-radius: 8px; padding: 4px 7px; font-size: 11px; vertical-align: top; }
 #order-book details.ob-candle-badge p { max-width: 280px; margin: 6px 0; line-height: 1.65; font-weight: 400; }
 

@@ -45,8 +45,6 @@
 #stock-search .us-stocks-embedded .us-stocks-detail { margin-top: 18px; }
 #stock-search .us-stocks-embedded .us-stocks-live-head { justify-content: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 #stock-search .us-stocks-embedded .ss-summary-price > [data-us-price] { font-size: inherit; }
-#stock-search .us-stocks-embedded .us-stocks-metrics-more { margin-top: 10px; border-top: 1px solid #eef0f2; color: #69717c; font-size: 12px; }
-#stock-search .us-stocks-embedded .us-stocks-metrics-more summary { padding-top: 8px; cursor: pointer; }
 #stock-search .us-stocks-embedded .us-stocks-metrics { margin-top: 8px; }
 #stock-search .us-stocks-embedded .us-stocks-analysis-grid { margin-top: 0; }
 #stock-search .us-stocks-embedded .us-stocks-market-grid { margin-top: 0; }
@@ -99,34 +97,16 @@
 .us-book-ask-fill { background: #9dbbe0; }
 .us-book-bid-fill { background: #e7aaa5; }
 .us-book-strength-fill { background: #0ca678; }
-.us-book-ask-text, .us-book-ask-price { color: var(--num-down); }
-.us-book-bid-text, .us-book-bid-price { color: var(--num-up); }
+.us-book-ask-text { color: var(--num-down); }
+.us-book-bid-text { color: var(--num-up); }
 .us-stocks-level-summary p { margin: 4px 0 0; color: #8b95a1; font-size: 10px; line-height: 1.45; }
 .us-stocks-level-summary p strong { color: #64748b; }
-.us-stocks-book-head, .us-stocks-book-current, .us-stocks-book-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding-inline: 5px;
-}
 .us-stocks-orderbook { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; overflow-y: auto; }
-.us-stocks-book-head { padding-block: 10px 5px; color: #9ca3af; font-size: 10px; }
-.us-stocks-book-head span { text-align: center; white-space: nowrap; }
-.us-stocks-book-row { min-height: 30px; padding-block: 3px; border-top: 1px solid #f1f5f9; font-size: 11px; text-align: right; }
-.us-stocks-book-price { text-align: center; font-size: 12px; }
-.us-book-side { display: flex; align-items: center; gap: 5px; min-width: 0; }
-.us-book-side b { min-width: 34px; font-size: 11px; }
-.us-book-side i { display: block; flex: 1 1 auto; height: 9px; min-width: 10px; overflow: hidden; border-radius: 3px; background: #f1f3f5; }
-.us-book-side em { display: block; height: 100%; border-radius: inherit; }
 .us-book-ask { justify-content: flex-end; color: var(--num-up); }
 .us-book-ask i { order: 2; }
 .us-book-ask em { margin-left: auto; background: #e7a09b; }
 .us-book-bid { color: var(--num-down); }
 .us-book-bid em { background: #91b5e4; }
-.us-stocks-book-current { margin: 5px 0 2px; padding-block: 8px; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; background: #fafafa; color: #8b95a1; font-size: 11px; text-align: center; }
-.us-stocks-book-current strong { color: #222; font-size: 15px; }
-.us-stocks-book-current span:last-child { color: #64748b; }
 .us-native-chart-mount { min-height: 420px; overflow: hidden; }
 .us-native-chart-mount .ss-chart-tabs { max-width: 100%; flex-wrap: wrap; }
 .us-native-chart-mount .ss-chart-tabs button { flex: 0 0 auto; white-space: nowrap; }
@@ -134,9 +114,6 @@
 .us-stocks-news-panel { margin-top: 12px; }
 .us-stocks-news { padding: 2px 8px 4px; }
 .us-stocks-news-timeline { display: grid; }
-.us-stocks-news-group + .us-stocks-news-group { margin-top: 8px; }
-.us-stocks-news-group h5 { display: flex; align-items: baseline; gap: 6px; margin: 8px 0 0; padding-bottom: 5px; border-bottom: 1px solid #eef2f7; color: #334155; font-size: 13px; }
-.us-stocks-news-group h5 small { color: #94a3b8; font-size: 11px; font-weight: 500; }
 .us-stocks-news-item { position: relative; display: grid; grid-template-columns: 56px 13px minmax(0, 1fr); align-items: start; gap: 10px; min-width: 0; padding: 9px 0 11px; color: inherit; text-decoration: none; }
 /* 공통 .app-news-rail이 열 왼쪽 끝에 긋는 1px 선을 끈다. 여기서는 아래 ::after가
    열 가운데(left:6px)에 선을 그으므로, 끄지 않으면 선이 두 줄로 겹친다. */
@@ -165,14 +142,10 @@ html.dark .us-stocks-analysis-card span, html.dark .us-stocks-analysis-card smal
 html.dark .us-stocks-congress-link { border-color: var(--dk-line); background: var(--dk-inner); }
 html.dark .us-stocks-congress-link:hover { border-color: #60a5fa; background: rgba(96,165,250,.12); }
 html.dark .us-stocks-congress-link span, html.dark .us-stocks-congress-note { color: var(--dk-sub); }
-html.dark .us-stocks-news-group h5 { border-bottom-color: var(--dk-line); color: var(--dk-text); }
 html.dark .us-stocks-icon { border-color: var(--dk-line); background: rgb(255, 254, 252); }
 html.dark .us-stocks-panel { border-color: var(--dk-line); background: var(--dk-card); }
 html.dark .us-stocks-market-grid > .us-stocks-panel { border-color: transparent; background: transparent; }
 html.dark .us-stocks-level-summary { border-color: var(--dk-line); background: var(--dk-inner); }
-html.dark .us-stocks-book-row, html.dark .us-stocks-book-current { border-color: var(--dk-line); }
-html.dark .us-stocks-book-current { background: var(--dk-inner); }
-html.dark .us-stocks-book-row { border-top-color: var(--dk-line); }
 html.dark .us-stocks-news-rail::after { background: var(--dk-active); }
 html.dark .us-stocks-news-rail i { border-color: var(--dk-mute); background: var(--dk-card); }
 html.dark .us-stocks-news-rail i.is-latest { border-color: #fb923c; background: #f97316; }
@@ -191,7 +164,6 @@ html.dark .us-stocks-news-rail i.is-latest { border-color: #fb923c; background: 
   .us-stocks-live-price { font-size: 30px; }
   .us-stocks-live-footer { flex-wrap: wrap; }
   .us-stocks-market-grid { grid-template-columns: 1fr; }
-  .us-stocks-book-balance-values { font-size: 9px; }
   .us-stocks-congress-links { grid-template-columns: 1fr; }
   .us-stocks-news-item { grid-template-columns: 48px 11px minmax(0, 1fr); gap: 8px; }
   .us-stocks-news-rail::after { left: 5px; }
@@ -203,93 +175,16 @@ html.dark .us-stocks-news-rail i.is-latest { border-color: #fb923c; background: 
 }
 
 /* 국내와 같은 좌우 호가창(2026-10-05): 왼쪽 매수 빨강·오른쪽 매도 파랑, 막대는 가운데에서 바깥으로 */
-.us-ob-head { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; padding: 10px 8px 4px; font-size: 11px; font-weight: 700; }
-.us-ob-head span:last-child { text-align: right; }
-.us-ob-table { position: relative; padding: 2px 4px 8px; }
-.us-ob-pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; }
-.us-ob-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 26px; padding: 4px 8px; box-sizing: border-box; isolation: isolate; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.us-ob-row-bid { flex-direction: row-reverse; }
-.us-ob-qty { color: #475569; font-weight: 500; }
-.us-ob-price { font-weight: 700; }
-.us-ob-bar-wrap { position: absolute; inset: 2px 0; z-index: -1; overflow: hidden; }
-.us-ob-bar { position: absolute; top: 0; height: 100%; }
-.us-ob-row-bid .us-ob-bar { right: 0; background: rgba(210, 79, 69, .16); border-radius: 4px 0 0 4px; }
-.us-ob-row-ask .us-ob-bar { left: 0; background: rgba(18, 97, 196, .16); border-radius: 0 4px 4px 0; }
-.us-ob-row-odd .us-ob-bar { background: rgba(255, 138, 0, .26); }
-.us-ob-row-odd .us-ob-price { color: #d97000; }
-.us-ob-sil { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
-.us-ob-sil-under { z-index: 0; }
-.us-ob-sil-over { z-index: 2; }
-.us-ob-sil-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.us-ob-sil-bid { stroke: #ff2d2d; filter: drop-shadow(0 0 3px rgba(255, 45, 45, .75)); }
-.us-ob-sil-ask { stroke: #1e7bff; filter: drop-shadow(0 0 3px rgba(30, 123, 255, .75)); }
-.us-ob-sil-dot { fill: #ff8a00; stroke: #fff; stroke-width: 1.5; }
-html.dark .us-ob-qty { color: var(--dk-sub); }
-html.dark .us-ob-row-odd .us-ob-price { color: #ffa032; }
-html.dark .us-ob-sil-dot { stroke: var(--dk-bg); }
 
 /* 0DTE 옵션 감마 카드(2026-10-05) - 호가창 아래 */
-.us-opt-card { margin-top: 10px; border-top: 1px solid #eee; font-variant-numeric: tabular-nums; }
-.us-opt-head { display: flex; align-items: baseline; gap: 8px; padding: 10px 6px 6px; }
-.us-opt-head b { font-size: 13px; }
-.us-opt-head span { margin-left: auto; font-size: 11px; color: #9ca3af; }
-.us-opt-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px 4px 8px; }
-.us-opt-tiles > div { padding: 7px 8px; border: 1px solid #eceef1; border-radius: 8px; font-size: 10.5px; color: #8a9099; }
-.us-opt-tiles b { display: block; margin-top: 2px; font-size: 13px; color: #333; }
-.us-opt-call { color: var(--num-up) !important; }
-.us-opt-put { color: var(--num-down) !important; }
-.us-opt-cols { display: grid; grid-template-columns: 1fr 54px 1fr; padding: 2px 8px; font-size: 11px; font-weight: 700; }
-.us-opt-cols span:first-child { text-align: right; padding-right: 6px; }
-.us-opt-cols span:last-child { padding-left: 6px; }
-.us-opt-row { display: grid; grid-template-columns: 1fr 54px 1fr; align-items: center; height: 28px; padding: 0 8px; font-size: 12px; }
-.us-opt-row b { text-align: center; }
-.us-opt-l { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
 .us-opt-r { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.us-opt-row i { display: block; height: 14px; }
-.us-opt-bar-put { background: rgba(18, 97, 196, .2); border-radius: 4px 0 0 4px; }
-.us-opt-bar-call { background: rgba(210, 79, 69, .2); border-radius: 0 4px 4px 0; }
-.us-opt-row.is-wall b { color: #d97000; }
-.us-opt-row.is-wall i { background: rgba(255, 138, 0, .3); }
-.us-opt-cur { padding: 4px 8px; background: #f7f7f8; border-block: 1px solid #eee; text-align: center; font-size: 12.5px; font-weight: 800; }
-.us-opt-note { margin: 6px 8px 4px; font-size: 10.5px; line-height: 1.5; color: #8b95a1; }
-html.dark .us-opt-card { border-top-color: var(--dk-line); }
-html.dark .us-opt-tiles > div { border-color: var(--dk-line); }
-html.dark .us-opt-tiles b { color: var(--dk-text); }
-html.dark .us-opt-cur { background: var(--dk-inner); border-color: var(--dk-line); }
-.us-opt-sub { padding: 0 6px 6px; font-size: 11px; font-weight: 700; color: #b5720f; }
 .us-opt-n { font-size: 10px; color: #8a9099; white-space: nowrap; }
 .us-opt-n em { font-style: normal; font-weight: 700; color: #b5720f; }
-html.dark .us-opt-sub, html.dark .us-opt-n em { color: #f0b429; }
+html.dark .us-opt-n em { color: #f0b429; }
 
 /* 옵션 종합(2026-11-03): 전체 만기 풋/콜·맥스 페인·거래량 비중·감마 레벨 */
-.us-opt-kv { margin: 0; padding: 0 6px; }
-.us-opt-kv > div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0f1f3; font-size: 12px; }
-.us-opt-kv dt { margin: 0; color: #6b7280; }
-.us-opt-kv dd { margin: 0; font-weight: 800; color: #333; }
-.us-opt-shares { margin: 8px 6px 4px; padding: 8px; border-radius: 8px; background: #f7f8fa; }
-.us-opt-share { display: grid; grid-template-columns: 74px minmax(0, 1fr) 72px; align-items: center; gap: 6px; padding: 3px 0; font-size: 11px; }
-.us-opt-share span { color: #6b7280; }
-.us-opt-share em { font-style: normal; text-align: right; color: #6b7280; font-size: 10.5px; }
-.us-opt-share-bar { height: 7px; border-radius: 4px; background: var(--num-down); opacity: .85; overflow: hidden; }
-.us-opt-share-bar i { display: block; height: 100%; background: var(--num-up); }
-.us-opt-sub-plain { color: #4b5563; }
-.us-opt-sub-plain b { color: #333; }
-.us-opt-tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.us-opt-head-0dte { margin-top: 6px; border-top: 1px solid #eee; }
-html.dark .us-opt-kv > div { border-bottom-color: var(--dk-line); }
-html.dark .us-opt-kv dt, html.dark .us-opt-share span, html.dark .us-opt-share em { color: var(--dk-sub); }
-html.dark .us-opt-kv dd, html.dark .us-opt-sub-plain b { color: var(--dk-text); }
-html.dark .us-opt-shares { background: var(--dk-inner); }
-html.dark .us-opt-sub-plain { color: var(--dk-text); }
-html.dark .us-opt-head-0dte { border-top-color: var(--dk-line); }
 html.dark .us-opt-n { color: var(--dk-mute); }
 /* 증시검색 안 미국 카드: 국내와 같은 핵심 시세 5칸(2026-10-05) */
-.us-stocks-metrics-core { margin-top: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.us-stocks-metrics-core .us-stocks-metric-wide { grid-column: span 2; }
-.us-stocks-metrics-core .us-stocks-metric b.us-up { color: var(--num-up); }
-.us-stocks-metrics-core .us-stocks-metric b.us-down { color: var(--num-down); }
-html.dark .us-stocks-metrics-core .us-stocks-metric b.us-up { color: var(--dk-up); }
-html.dark .us-stocks-metrics-core .us-stocks-metric b.us-down { color: var(--dk-down); }
 :root { --us-tone-up: #d24f45; --us-tone-down: #1261c4; }
 html.dark { --us-tone-up: var(--dk-up); --us-tone-down: var(--dk-down); }
 /* 호가·차트 사이 구분 막대: 미국 패널 공통 스타일(테두리·배경·여백)을 받아 흰 알약으로 보이던 것을 국내와 같게(2026-10-05) */
@@ -303,24 +198,10 @@ html.dark .us-stocks-quote-line > span:first-child { color: var(--dk-text); }
 html.dark .us-stocks-quote-line b { color: var(--dk-text); }
 /* 위쪽 종목 카드 안 한 줄 요약 / 아래 세부 시세 칸(2026-10-05) */
 .us-stocks-live-card .us-stocks-quote-line { margin: 10px 0 0; padding: 10px 0 0; border: 0; border-top: 1px solid #eef0f2; border-radius: 0; background: transparent; }
-.us-stocks-detail-quotes .us-stocks-metrics-core { margin-top: 0; }
 html.dark .us-stocks-live-card .us-stocks-quote-line { border-top-color: var(--dk-line); background: transparent; }
 /* 세부 시세 칸: 좁은 폰에서는 2열(시가·고가 / 저가·거래량 / 전일 거래량 대비 전체 폭) */
-@media (max-width: 480px) {
-  .us-stocks-metrics-core { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .us-stocks-metrics-core .us-stocks-metric-wide { grid-column: span 2; }
-}
-.us-stocks-detail-quotes { margin-top: 12px; }
 
 /* 세부 시세 5칸을 한 줄로(2026-10-06 사용자 요청) - 넓은 화면 5열, 좁은 폰은 위 규칙의 2열 유지 */
-@media (min-width: 641px) {
-  .us-stocks-metrics-core { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .us-stocks-metrics-core .us-stocks-metric-wide { grid-column: span 1; }
-}
-@media (min-width: 481px) and (max-width: 640px) {
-  .us-stocks-metrics-core { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .us-stocks-metrics-core .us-stocks-metric-wide { grid-column: span 1; }
-}
 
 /* Analysis provenance and licensed ETF snapshots in both US detail hosts. */
 .us-stocks-analysis-card .us-analysis-source { margin: 7px 0 0; color: #64748b; font-size: 11px; overflow-wrap: anywhere; }
@@ -355,7 +236,6 @@ html.dark .us-stocks-analysis-card a { color: #93c5fd; }
 .us-stocks-quote-line[data-us-session-comparison][hidden] { display: none; }
 
 /* 옵션 패널(2026-11-03): 호가 옆 좁은 칸에서 차트 아래 전체 폭으로 옮기고 종합/0DTE를 좌우 두 단으로 나눈다 */
-.us-opt-card.us-stocks-panel { margin-top: 0; border-top-width: 1px; padding: 14px 18px 12px; }
 #stock-search .ss-panels > .ss-options-panel { grid-column: 1 / -1; width: 100%; min-width: 0; box-sizing: border-box; }
 /* 차트 바로 아래: 그리드와 같은 폭, 표 전체 폭, 자료 안내는 하단의 한 흐름. */
 .us-alpaca-options { box-sizing: border-box; margin-top: var(--ui-section-gap, 20px); container: us-expiry-options / inline-size; }
@@ -388,73 +268,16 @@ html.dark .us-alpaca-options-table .us-option-spot td { background: var(--dk-car
   .us-alpaca-options-table table { font-size: 12px; }
   .us-alpaca-options-table :is(th,td) { padding: 7px 6px; }
 }
-.us-opt-grid { display: grid; grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr); gap: 8px 28px; align-items: start; }
-.us-opt-col { min-width: 0; }
 /* 좌우 두 단(861px~)에서는 호가 칸을 차트 높이만큼 늘리고, 호가 내용은 칸 안에서 가운데로 모아 위·아래 여백을 같게 한다 */
 @media (min-width: 861px) {
   #stock-search .ss-panels.us-stocks-market-grid > .ss-panel-left.us-stocks-orderbook-panel { align-self: stretch; }
   #stock-search .us-stocks-orderbook-panel .us-stocks-orderbook { justify-content: center; }
 }
 /* 옵션 패널: 종합은 호가 칸 아래, 0DTE는 차트 칸 아래에 같은 열 폭으로 맞춘다(열 폭은 호가·차트 사이 조절 핸들 값을 그대로 따른다) */
-@media (min-width: 861px) {
-  #stock-search .ss-panels > .ss-options-panel.us-opt-card { display: grid; grid-template-columns: minmax(300px, var(--ss-left-width)) 16px minmax(0, 1fr); padding: 0; border: 0; background: transparent; }
-  #stock-search .ss-options-panel .us-opt-grid { display: contents; }
-  #stock-search .ss-options-panel .us-opt-col { box-sizing: border-box; padding: 14px; border: 1px solid #e5e5e5; border-radius: 12px; }
-  #stock-search .ss-options-panel .us-opt-col:first-child { grid-column: 1; }
-  #stock-search .ss-options-panel .us-opt-col:last-child { grid-column: 3; }
-}
-html.dark #stock-search .ss-options-panel .us-opt-col { border-color: var(--dk-line); }
-.us-opt-card:not(.is-opt-expanded) .us-opt-far { display: none; }
-.us-opt-loading { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; min-height: 280px; box-sizing: border-box; border: 1px solid #e5e5e5; border-radius: 12px; background: var(--ui-card-surface, #fff); color: #888; font-size: 13px; }
-html.dark .us-opt-loading { border-color: var(--dk-line); color: var(--dk-muted, #9aa4b2); }
-.us-opt-more { display: block; width: calc(100% - 16px); margin: 6px 8px; padding: 8px 0; border: 1px solid #d9dee5; border-radius: 6px; background: #fff; color: #4e5968; font-size: 12.5px; cursor: pointer; }
-.us-opt-more:hover { background: #f4f6f8; }
-html.dark .us-opt-more { background: var(--dk-card); border-color: var(--dk-line); color: var(--dk-sub); }
-html.dark .us-opt-more:hover { background: var(--dk-hover); }
-.us-opt-card.us-stocks-panel .us-opt-head b { font-size: 15px; }
-.us-opt-card.us-stocks-panel .us-opt-head span { font-size: 12px; }
-.us-opt-card.us-stocks-panel .us-opt-kv > div { padding: 8px 0; font-size: 13.5px; }
-.us-opt-card.us-stocks-panel .us-opt-share { grid-template-columns: 84px minmax(0, 1fr) 84px; font-size: 12.5px; padding: 4px 0; }
-.us-opt-card.us-stocks-panel .us-opt-share em { font-size: 12px; }
-.us-opt-card.us-stocks-panel .us-opt-sub { font-size: 12.5px; padding: 4px 6px 8px; }
-.us-opt-card.us-stocks-panel .us-opt-tiles > div { padding: 9px 10px; font-size: 12px; }
-.us-opt-card.us-stocks-panel .us-opt-tiles b { font-size: 16px; }
-.us-opt-card.us-stocks-panel .us-opt-row { height: 32px; font-size: 13.5px; grid-template-columns: 1fr 72px 1fr; }
-.us-opt-card.us-stocks-panel .us-opt-cols { grid-template-columns: 1fr 72px 1fr; font-size: 12.5px; }
-.us-opt-card.us-stocks-panel .us-opt-n { font-size: 12px; }
-.us-opt-card.us-stocks-panel .us-opt-cur { font-size: 13.5px; padding: 6px 8px; }
-.us-opt-card.us-stocks-panel .us-opt-note { font-size: 11.5px; }
-.us-opt-card.us-stocks-panel .us-opt-head-0dte { margin-top: 0; border-top: 0; }
-@media (max-width: 960px) {
-  .us-opt-grid { grid-template-columns: minmax(0, 1fr); }
-  .us-opt-card.us-stocks-panel .us-opt-head-0dte { margin-top: 10px; border-top: 1px solid #eee; }
-  .us-opt-card.us-stocks-panel { padding: 12px 12px 10px; }
-}
-@media (max-width: 480px) {
-  .us-opt-card.us-stocks-panel .us-opt-row { grid-template-columns: 1fr 60px 1fr; font-size: 12.5px; }
-  .us-opt-card.us-stocks-panel .us-opt-n { font-size: 10.5px; }
-}
-html.dark .us-opt-card.us-stocks-panel .us-opt-head-0dte { border-top-color: var(--dk-line); }
-.us-opt-head b { white-space: nowrap; }
 
 /* Entire nearest-expiry ladder, with numeric GEX and direct maximum navigation. */
-.us-opt-card .us-opt-ladder { position:relative; max-height:500px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
-.us-opt-card .us-opt-row { height:49px; border-bottom:1px solid var(--ui-rule,#eceef1); grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr); }
-.us-opt-card .us-opt-cols { grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr); }
-.us-opt-card :is(.us-opt-l,.us-opt-r) { position:relative; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:2px; height:100%; isolation:isolate; overflow:hidden; padding:0 5px; }
-.us-opt-card .us-opt-l { align-items:flex-end; }
-.us-opt-card .us-opt-row i { position:absolute; bottom:0; height:100%; max-width:100%; z-index:-1; opacity:.7; }
-.us-opt-card .us-opt-l i { right:0; background:var(--chart-fill-down); }
-.us-opt-card .us-opt-r i { left:0; background:var(--chart-fill-up); }
-.us-opt-card .us-opt-gex { font-size:13px; font-weight:700; }
-.us-opt-card .us-opt-n { font-size:9px; }
-.us-opt-card .us-opt-tiles small { display:block; margin-top:4px; font-size:11px; color:var(--ui-text-secondary,#69717c); }
-.us-opt-card .us-opt-jumps { display:flex; gap:6px; padding:6px 8px 10px; }
-.us-opt-card .us-opt-jumps button { border:1px solid var(--ui-rule,#eceef1); border-radius:var(--ui-radius-band,999px); background:transparent; color:inherit; padding:5px 10px; font:500 11px/1.5 var(--font-ui); cursor:pointer; }
-html.dark .us-opt-card .us-opt-tiles small { color:var(--dk-sub); }
 
 /* 옵션 패널 박스는 콘텐츠 카드 공통 면(--ui-card-surface: 라이트 흰색·다크 --dk-card)을 쓴다(2026-11-03). 칸·지표 타일이 투명해 페이지 바탕색이 비치던 것을 바로잡는다. */
-.us-opt-col, .us-opt-tiles > div { background: var(--ui-card-surface, #fff); }
 
 /* 모바일 재무·실적·애널리스트·내부자 카드(2026-11-04): 2열 세로로 길게 늘어지던 것을 한 열 가로 행으로 줄인다.
    라벨·값은 한 줄, 상세는 아래 한 줄, 출처 문단은 한 줄로 줄이되(전체 문구는 title/펼침으로 유지) 내용은 그대로 둔다. */

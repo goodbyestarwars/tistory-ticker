@@ -375,11 +375,6 @@ html.dark #watchlist.is-reordering .wl-group-empty {
 #watchlist .wl-session { font-size: 9.5px; color: #94a3b8; }
 
 /* 수급(외국인·기관 5일 방향) + 차트 이동 (2026-07-27, "9Pay 증권" MY 메뉴 개편) */
-#watchlist .wl-flow {
-  margin-top: 6px;
-  font-size: 11px;
-  color: #888;
-}
 @media (max-width: 640px) {
   .global-watchlist-drawer { top: 0; bottom: 0; width: min(330px, calc(100vw - 28px)); }
   .global-watchlist-toggle { width: 42px; min-height: 68px; }
@@ -472,7 +467,6 @@ html.dark #watchlist .wl-change { color: var(--dk-mute) !important; background: 
 html.dark #watchlist .wl-change.wl-up { color: var(--dk-up) !important; background: rgba(var(--dk-up-rgb),.16) !important; }
 html.dark #watchlist .wl-change.wl-down { color: var(--dk-down) !important; background: var(--dk-card) !important; }
 html.dark #watchlist .wl-session { color: var(--dk-mute) !important; }
-html.dark #watchlist .wl-flow { color: var(--dk-mute) !important; }
 
 
 /* ============================================================

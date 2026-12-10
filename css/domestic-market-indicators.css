@@ -6,85 +6,33 @@
    -value/-average/-date)로 각자 color:#000을 이미 명시하고 있어(아래), 유니버설
    자손 선택자 없이도 검은색이 유지된다. .dmi-fund-card 컨테이너 자체는 남겨서
    "데이터 준비 중" 같은 클래스 없는 텍스트는 그대로 검게 나온다. */
-.dmi-shell .dmi-heading h2,
 .dmi-shell .dmi-subheading h3,
-.dmi-shell .dmi-muted,
 .dmi-shell .dmi-panel-title,
 .dmi-shell .dmi-flow-title,
 .dmi-shell .dmi-flow-table th,
 .dmi-shell .dmi-flow-table td,
 .dmi-shell .dmi-fund-card,
-.dmi-shell .dmi-ai,
-.dmi-shell .dmi-ai *,
 .dmi-shell .dmi-error { color: #000 !important; }
 /* 증시자금 카드 위 "종합 요약". 원래 js/kospi-futures.js의 .kf-ai와 같은 박스
    스타일이었으나 그쪽 참고의견은 2026-09-12 사용자 요청으로 제거됐다 - 이 규칙은
    독립적으로 유지된다. 글자색은 위 .dmi-shell .dmi-ai * 규칙(항상 검정)을 따른다. */
-.dmi-ai { margin-bottom: 14px; font-size: 13px; line-height: 1.6; }
-.dmi-ai-title { display: flex; align-items: center; gap: 6px; font-weight: 700; margin-bottom: 4px; }
-.dmi-ai-icon { flex: 0 0 auto; }
-.dmi-ai p { margin: 0; }
-.dmi-heading,
 .dmi-subheading {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
 }
-.dmi-heading h2,
 .dmi-subheading h3 { margin: 0; }
 /* 2026-08-21: WS 연결 상태("실시간"/"지연"/"연결 재시도")가 그냥 맨 텍스트로만 떠서
    눈에 안 띈다는 요청 - 점(dot) + 배지 형태로 바꾸고 상태별 색을 입혔다. .dmi-heading이
    이미 flex라 flex 아이템인 이 span은 자기 내용 폭만큼만 차지해서 자연스러운 배지가 된다. */
-.dmi-live-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px 3px 8px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #64748b;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  flex: none;
-}
-.dmi-live-status::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  flex: none;
-}
-.dmi-live-status[data-state="live"] {
-  background: rgba(22, 163, 74, .12);
-  color: #16a34a;
-}
-.dmi-live-status[data-state="live"]::before {
-  animation: dmi-live-pulse 1.6s ease-in-out infinite;
-}
-.dmi-live-status[data-state="stale"] {
-  background: rgba(217, 119, 6, .12);
-  color: #d97706;
-}
-.dmi-live-status[data-state="retry"] {
-  background: rgba(100, 116, 139, .12);
-  color: #64748b;
-}
 @keyframes dmi-live-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: .35; }
 }
 .dmi-spot-quotes { grid-template-columns: repeat(2, minmax(0, 1fr));  }
-.dmi-spot-card { min-width: 0; box-sizing: border-box; }
-.dmi-spot-label { display: block; color: #64748b; font-size: 12px; font-weight: 600; }
 .dmi-spot-price { display: block; margin-top: 5px; color: #111827; font-size: 24px; line-height: 1.1; }
-.dmi-spot-change { display: block; margin-top: 5px; color: #64748b; font-size: 12px; font-weight: 600; }
-.dmi-spot-change.dmi-positive { color: var(--num-up) !important; }
-.dmi-spot-change.dmi-negative { color: var(--num-down) !important; }
 .dmi-subheading { margin: 28px 0 12px; }
-.dmi-muted { color: #000; font-size: 13px; }
 .dmi-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* 2026-08-14 요청: 증시자금 6개 카드를 2줄x3개로 - 카드 폭이 좁아지는 대신 한 화면에 더
    많이 보인다. 차트 그리드(코스피/코스닥)는 카드가 넓어야 하는 콘텐츠라 계속 2열로 둔다. */
@@ -181,7 +129,6 @@
 .dmi-shell { margin-top: 28px; color: #111; }
 .dmi-chart-section { border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; }
 .dmi-chart-section .dmi-subheading { margin: 0; padding: 16px 0 12px; }
-.dmi-heading h2 { font-family: var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); font-size: 28px; letter-spacing: -.03em; }
 .dmi-subheading h3 { font-family: var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); font-size: 20px; }
 .dmi-chart-grid { gap: 0; align-items: stretch; }
 .dmi-panel,
@@ -216,13 +163,11 @@
 .dmi-fund-value { margin: 8px 0 2px; font-size: 24px; }
 .dmi-fund-average,
 .dmi-fund-date { color: #777; font-size: 11px; }
-.dmi-ai { margin: 0; padding: 12px 0; border-top: 1px solid #e7e7e7; border-radius: 0; background: transparent; }
 .dmi-error { border: 1px solid #d8d8d8; border-radius: 0; background: transparent; }
 
 @media (max-width: 760px) {
   .dmi-spot-quotes { gap: 8px; margin-bottom: 14px; }
   .dmi-spot-price { font-size: 20px; }
-  .dmi-heading h2 { font-size: 24px; }
   .dmi-subheading h3 { font-size: 18px; }
   .dmi-chart-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .dmi-panel { padding: 0 0 16px; }
@@ -237,35 +182,17 @@
   .dmi-fund-card:nth-child(3n + 2),
   .dmi-fund-card:nth-child(3n + 3) { border-left: 0; }
 }
-
-html.dark .dmi-live-status {
-  background: var(--dk-inner) !important;
-  color: var(--dk-sub) !important;
-}
-html.dark .dmi-live-status[data-state="live"] {
-  background: rgba(74, 222, 128, 0.16) !important;
-  color: #4ade80 !important;
-}
-html.dark .dmi-live-status[data-state="stale"] {
-  background: rgba(251, 191, 36, 0.16) !important;
-  color: #fbbf24 !important;
-}
 html.dark .dmi-chart-section,
 html.dark .dmi-flow-grid,
 html.dark .dmi-fund-grid,
 html.dark .dmi-panel + .dmi-panel,
 html.dark .dmi-flow-card + .dmi-flow-card,
 html.dark .dmi-fund-card:nth-child(3n + 2),
-html.dark .dmi-fund-card:nth-child(3n + 3),
-html.dark .dmi-ai { border-color: var(--dk-line); }
+html.dark .dmi-fund-card:nth-child(3n + 3) { border-color: var(--dk-line); }
 html.dark .dmi-panel,
 html.dark .dmi-fund-card,
-html.dark .dmi-flow-card,
-html.dark .dmi-ai { background: transparent !important; box-shadow: none !important; }
-html.dark .dmi-spot-card { background: transparent !important; border-color: var(--dk-line); }
-html.dark .dmi-spot-label,
-html.dark .dmi-spot-price,
-html.dark .dmi-spot-change { color: var(--dk-text) !important; }
+html.dark .dmi-flow-card { background: transparent !important; box-shadow: none !important; }
+html.dark .dmi-spot-price { color: var(--dk-text) !important; }
 html.dark .dmi-spot-table .dmi-spot-price.dmi-positive { color: var(--num-up) !important; }
 html.dark .dmi-spot-table .dmi-spot-price.dmi-negative { color: var(--num-down) !important; }
 html.dark .dmi-tab,
@@ -293,18 +220,6 @@ html.dark .dmi-market-status { color: var(--dk-mute) !important; }
 
   border-top: 1px solid #d8d8d8;
   border-bottom: 1px solid #d8d8d8;
-}
-.dmi-spot-card,
-.dmi-spot-card + .dmi-spot-card {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  padding: 14px 20px 16px 0;
-}
-.dmi-spot-card + .dmi-spot-card {
-  border-left: 1px solid #d8d8d8;
-  padding-right: 0;
-  padding-left: 20px;
 }
 
 /* 증시자금은 지표를 한 장씩 비교하는 카드형 UI로 원복한다. */
@@ -340,14 +255,6 @@ html.dark .dmi-market-status { color: var(--dk-mute) !important; }
 .dmi-mini-chart.dmi-flat .dmi-mini-chart-line { stroke: #9ca3af; }
 
 @media (max-width: 760px) {
-  .dmi-spot-card,
-  .dmi-spot-card + .dmi-spot-card {
-    padding: 14px 0;
-  }
-  .dmi-spot-card + .dmi-spot-card {
-    border-top: 1px solid #d8d8d8;
-    border-left: 0;
-  }
   .dmi-fund-card,
   .dmi-fund-card:nth-child(3n + 2),
   .dmi-fund-card:nth-child(3n + 3) {
@@ -360,14 +267,12 @@ html.dark .dmi-market-status { color: var(--dk-mute) !important; }
 }
 
 html.dark .dmi-spot-quotes { border-color: var(--dk-line); }
-html.dark .dmi-spot-card + .dmi-spot-card { border-left-color: var(--dk-line); }
 html.dark .dmi-fund-card,
 html.dark .dmi-fund-card:nth-child(3n + 2),
 html.dark .dmi-fund-card:nth-child(3n + 3) {
   border-color: var(--dk-line);
   background: transparent !important;
 }
-html.dark .dmi-spot-card + .dmi-spot-card { border-top-color: var(--dk-line); }
 
 /* 2026-08-26: 현물 차트는 영역 전체의 접기 버튼으로 함께 제어한다.
    개별 차트 버튼은 같은 기능을 중복 제공하므로 화면에서 제거한다. */
@@ -548,7 +453,6 @@ html.dark .dmi-spot-table th,
 html.dark .dmi-spot-table td { color: var(--dk-text); border-color: var(--dk-line); }
 
 /* 참고의견과 증시자금 그리드가 맞닿는 곳에 같은 구분선이 두 번 그려지지 않게 한다. */
-.dmi-ai { border-bottom: 0 !important; }
 
 /* 글로벌시장지표의 추이 그래프처럼 평균선·가이드선·영역 채움을 함께 사용한다.
    미니 그래프 선은 전체 흐름이 상승이면 빨강, 하락이면 파랑 한 색으로 표시한다. */
@@ -607,7 +511,6 @@ html.dark .dmi-mini-chart-guide { stroke: var(--dk-line); }
 .dmi-shell .dmi-investor-section .dmi-flow-grid { border-bottom: 0; }
 .dmi-shell .dmi-block .dmi-subheading { margin: 0; padding: 30px 0 0; }
 .dmi-shell .dmi-block.mi-block--first .dmi-subheading { padding-top: 0; }
-.dmi-shell .dmi-balance-sub .dmi-ai { margin-top: 22px; }
 /* 02·03 안의 투자자·잔고 화면이 늦게 올 때의 자리표시·실패 문구 */
 .dmi-invflow-loading, .dmi-invflow-fail { padding: 22px 0; font-size: 13px; color: #6b7280; }
 html.dark .dmi-invflow-loading, html.dark .dmi-invflow-fail { color: var(--dk-sub); }

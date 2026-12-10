@@ -158,8 +158,6 @@ html.dark #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--dk
 #stock-search.ss-workspace .ssw-table :is(th, td) { padding: 7px 4px; border-bottom: 1px solid var(--ui-rule); font-size: 13px; text-align: right; white-space: nowrap; }
 #stock-search.ss-workspace .ssw-table thead th { color: var(--ui-muted); font-weight: 500; }
 #stock-search.ss-workspace .ssw-table :is(th:first-child, td:first-child) { text-align: left; font-weight: 500; }
-#stock-search.ss-workspace .ssw-streaks { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
-#stock-search.ss-workspace .ssw-streaks b { font-weight: 600; }
 #stock-search.ss-workspace :is(.ssw-facts dd, .ssw-facts small, .ssw-table td, .ssw-streaks span, .ssw-flow-name small, .ssw-flow-val b).up { color: var(--num-up, #d92d20); }
 #stock-search.ss-workspace :is(.ssw-facts dd, .ssw-facts small, .ssw-table td, .ssw-streaks span, .ssw-flow-name small, .ssw-flow-val b).down { color: var(--num-down, #1d5fd1); }
 #stock-search.ss-workspace .ssw-error { color: var(--ui-ink); }

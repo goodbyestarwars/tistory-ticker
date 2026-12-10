@@ -226,36 +226,11 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
   white-space: nowrap;
 }
 
-.weekend-dashboard .wd-index-change {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  column-gap: 3px;
-  font-weight: 600;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.weekend-dashboard .wd-index-change small {
-  color: inherit;
-  font-size: 11px;
-  font-weight: 400;
-  margin-left: auto;
-}
-
 .weekend-dashboard .wd-direction {
   flex: 0 0 16px;
   width: 16px;
   height: 16px;
   vertical-align: -.18em;
-}
-
-.weekend-dashboard .wd-index-spark {
-  position: relative;
-  height: 26px;
-  min-height: 26px;
-  margin-top: auto;
-  color: var(--wd-tone);
 }
 
 .weekend-dashboard .wd-spark {
@@ -297,17 +272,6 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
 
 .weekend-dashboard .hwr-glow-dot {
   display: none;
-}
-
-.weekend-dashboard .wd-index-date {
-  font-size: 10px;
-  line-height: 1.2;
-  color: var(--wd-sub);
-}
-
-.weekend-dashboard .wd-no-series {
-  font-size: 11px;
-  color: var(--wd-sub);
 }
 
 /* ==========================================================================
@@ -596,14 +560,6 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
   gap: 5px;
   margin-top: 5px;
   font-size: 12px;
-}
-
-.weekend-dashboard .wd-sector {
-  padding: 2px 8px;
-  border: 1px solid var(--wd-line);
-  border-radius: 999px;
-  background: var(--wd-inner);
-  color: var(--wd-sub);
 }
 
 .weekend-dashboard .wd-related {
@@ -1092,7 +1048,6 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
 /* 2026-11-09: '주요 뉴스 전체' 링크를 제목 아래 기간 줄(small)과 같은 줄 오른쪽 끝에 맞춤. */
 .weekend-dashboard .wd-news-section > .wd-panel-head { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
 .weekend-dashboard .wd-news-section > .wd-panel-head > h3 { grid-column: 1 / -1; }
-.weekend-dashboard .wd-news-section > .wd-panel-head > .wd-news-more { min-height: 0; margin: 0; white-space: nowrap; }
 .weekend-dashboard .wd-news-track { box-sizing: border-box; display: flex; width: 100%; max-width: 100%; min-width: 0; gap: var(--ui-section-gap); overflow-x: auto; padding: 12px 4px 24px; scroll-snap-type: x proximity; scroll-padding-inline: 4px; scrollbar-width: none; cursor: grab; touch-action: pan-x pan-y; }
 .weekend-dashboard .wd-news-track::-webkit-scrollbar { display: none; }
 .weekend-dashboard .wd-news-track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }

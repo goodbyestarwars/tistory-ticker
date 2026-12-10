@@ -31,7 +31,6 @@ html.dark .it-recovery-result { background: #203127; color: #9bd4ad; }
 .it-target-detail summary { cursor: pointer; font-weight: 700; }
 html.dark .it-summary-table th, html.dark .it-summary-table td { border-color: var(--dk-line); }
 html.dark .it-summary-table thead th { background: var(--dk-inner); }
-.it-current-grid { margin-bottom: 22px; }
 .it-additions-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .it-additions-head > strong { font-size: 15px; }
 .it-add-more { min-height: 40px; padding: 0 17px; border: 0; border-radius: 999px; background: #315b43; color: #fff; font: 800 14px/1 inherit; cursor: pointer; }
