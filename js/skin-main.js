@@ -4199,17 +4199,17 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 6) 글 맨 위 기준일·출처 머리말(작은 글자 첫 줄)은 공통 '기준' 줄로 보인다.
     var first = kids[0];
     if (first && first.classList.contains('nbp-note') && /기준/.test(text(first))) first.classList.add('nbp-basis');
-    // 2026-12-10 사용자 확정(첨부 2번): 글 끝 '작성기준' 한 줄도 같은 기준 줄 모양(위·아래 얇은 선)으로 마무리한다.
+    // 2026-12-10 사용자 확정: 글 끝 '작성기준' 한 줄은 작은 회색 글로 마무리한다(출처 블록과 분리).
     var ends = Array.prototype.filter.call(body.querySelectorAll('p, div'), function (el) {
       return !el.closest('.nbp-sources, svg, table') && el.children.length <= 3 && /^작성\s?기준/.test(text(el)) && text(el).length <= 200;
     });
-    if (ends.length) { var endLine = ends[ends.length - 1]; strip(endLine, ['border', 'border-top', 'border-bottom', 'margin', 'padding', 'color', 'font-size']); endLine.classList.add('nbp-note', 'nbp-basis', 'nbp-basis-end'); }
+    if (ends.length) { var endLine = ends[ends.length - 1]; strip(endLine, ['border', 'border-top', 'border-bottom', 'margin', 'padding', 'color', 'font-size']); endLine.classList.add('nbp-note', 'nbp-basis-end'); }
 
     body.classList.add('nine-briefing-post');
     if (!document.querySelector('link[data-briefing-post-css]')) {
       var postCss = document.createElement('link');
       postCss.rel = 'stylesheet';
-      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261210-basis-end';
+      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261210-basis-band';
       postCss.setAttribute('data-briefing-post-css', '1');
       document.head.appendChild(postCss);
     }
