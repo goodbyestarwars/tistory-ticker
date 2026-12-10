@@ -28,13 +28,14 @@ try{
   const kospi=base.map((_,i)=>({date:day(i),close:3000-i})),kosdaq=base.map((_,i)=>({date:day(i),close:900}));
   fs.writeFileSync(bench,JSON.stringify({KOSPI:kospi,KOSDAQ:kosdaq}));
   const out=JSON.parse(cp.execFileSync(process.execPath,['scripts/cloud-vm/shape_scan.js',file,bench],{encoding:'utf8'}));
-  const tagged=out.research.leaderPullback.filter(r=>r.patternDetail.edgeSignals.some(t=>t.key==='quietLeaderPullback'));
+  const tagged=out.research.leaderPullback.concat(out.groups.leaderPullback).filter(r=>r.patternDetail.edgeSignals.some(t=>t.key==='quietLeaderPullback'));
   assert.deepStrictEqual(tagged.map(r=>r.code),['000010'],'거래대금 상위·조용함 상위·120봉 눌림만 태그');
   const d=tagged[0].patternDetail;
   assert.strictEqual(d.orderAuthorized,false);assert.strictEqual(d.observationOnly,true);
   assert.strictEqual(d.exitPlan.stopLossPct,-10);assert.strictEqual(d.exitPlan.maxHoldDays,250);
   assert.strictEqual(d.exitPlan.version,'exit-v3');assert.strictEqual(d.exitPlan.stopBasis,'close');assert.ok(/60일선/.test(d.exitPlan.takeProfit),'매도 기준은 60일선 보호');
-  assert.strictEqual(d.exitPlan.marketRestActive,true,'하락 중인 KOSPI는 60일선 아래 → 쉬기 구간');
+  assert.strictEqual(d.exitPlan.marketRestActive,true,'하락 중인 KOSPI는 60일선 아래(참고값)');
+  assert.ok(/매수 당일/.test(d.exitPlan.marketRest),'쉬기 기준은 매수 당일 지수(2026-12-10)');
   assert.strictEqual(d.quiet.band,'quiet');
   assert.strictEqual(out.edgeSignals.counts.quietLeaderPullback,1);
   assert.strictEqual(out.quiet.version,'quiet-v1');assert.strictEqual(out.quiet.checked,20);
@@ -43,8 +44,11 @@ try{
   const shown=Object.values(out.groups).flat().concat(Object.values(out.extended).flat());
   assert.ok(shown.every(r=>r.patternDetail.quiet.band!=='noisy'),'하위 30%(noisy)는 기본·확장 후보에서 제외');
   assert.strictEqual(out.quiet.role,'filter');assert.ok(out.quiet.excluded && typeof out.quiet.excluded.pullbackRebreak==='number');
-  assert.strictEqual(d.restHidden,true,'쉬기 구간에는 정식 후보로 올리지 않고 연구에 숨김 표시');
-  assert.ok(!Object.values(out.groups).flat().some(r=>r.patternDetail.promotedEdge),'쉬기 구간 승격 없음');
+  // 2026-12-10: 60일선 아래여도 숨기지 않는다(하락일은 매수 당일 지수로 판단). 60일선은 참고값.
+  assert.ok(!d.restHidden,'60일선 아래도 숨기지 않음');
+  assert.ok(out.groups.leaderPullback.some(r=>r.patternDetail.promotedEdge),'60일선 아래도 승격');
+  assert.strictEqual(out.quiet.marketRest,true);assert.strictEqual(out.quiet.marketRestRole,'reference');
+  assert.strictEqual(out.quiet.marketGate.version,'market-day-v1');
   // KOSPI가 60일선 위면 정식 매수후보(groups)로 승격, 같은 업종은 1종목
   const rising=base.map((_,i)=>({date:day(i),close:2000+i}));
   const loud=[];for(let k=0;k<18;k++)loud.push({code:String(200+k).padStart(6,'0'),name:'소형큰흔들림'+k,daily:make(1,.08+.01*k,40+k)});

@@ -58,6 +58,9 @@ def health_snapshot():
     for item in snapshot['items']:
         item['signalReview'] = signal_review.intraday_review(item, snapshot, now)
     snapshot['confirmationMode'] = 'shadow'
+    # 2026-12-10 당일 지수 하락일 판정(market-day-v1, 표시·기록 전용). PC 수신 계약(signal_snapshot)에는 넣지 않는다.
+    import market_day
+    snapshot['marketDay'] = market_day.cached()
     return snapshot
 
 
@@ -451,6 +454,8 @@ def _handle_signal(result, signaled):
     if logic.excluded_product(item['name']):
         return
     item['signalId'] = '%s:%s' % (datetime.fromtimestamp(result['at'], KST).strftime('%Y-%m-%d'), code)
+    import market_day
+    item['marketDay'] = market_day.cached()
     with _lock:
         _status['signalCount'] += 1
         _status['signals'] = (_status['signals'] + [item])[-20:]

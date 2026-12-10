@@ -52,7 +52,7 @@ const BREAKOUT_NOTE={revSideBreakout:'매도 기준: 손절 -3%(종가 확인) �
 // 검증 2024~2025.6 PF 3.49·평균 +10.3%, 시험 2025.7~ PF 3.27·평균 +9.6%(기존 exit-v1 2.34·2.41). 계산은 exit_plan.py와 같다.
 // exit-v3(2026-12-09 사용자 승인): 손절만 종가 판정(종가 -10% 이하 → 다음 시가가 손절선 아래면 매도). exit_plan.py RULES['exit-v3']와 같다.
 const EXIT_PLAN={version:'exit-v3',stopLossPct:-10,stopBasis:'close',stopRule:'종가 -10% 아래 마감 뒤 다음 날 시가가 회복 못하면 매도',takeProfit:'+10% 도달 뒤 종가가 60일선 아래면 다음 거래일 시가 매도',
-  maxHoldDays:250,marketRest:'KOSPI 종가가 60일선 아래면 신규 매수 쉬기',observationOnly:true};
+  maxHoldDays:250,marketRest:'매수 당일 장중 KOSPI 하락폭이 최근 20거래일 평균 등락폭 이상이면 그날 신규 매수 쉬기(60일선은 참고)',observationOnly:true};
 const QUIET={top:.7,noisy:.3,leader:.85};
 // 시간차 매집 E 조건(연구와 같은 날짜별 백분위): volUp 상위20%·box60 하위40%·drift60<10%·dry10 하위30%·sm60 상위30%.
 const ACCUM={volUp:.8,box:.4,drift:.10,dry:.3,sm:.7};
@@ -180,7 +180,7 @@ const RESMOM_TOP=.4;
  quietPool.forEach((q,i)=>{const sp=pScore[i];quietBy[q.code]={version:'quiet-v1',ivol60:q.ivol60,upvol20:q.upvol20,scorePct:sp,amtPct:pAmt[i],
    band:sp==null?'unknown':sp>QUIET.top?'quiet':sp<=QUIET.noisy?'noisy':'neutral',excludeAdvice:sp!=null && sp<=QUIET.noisy,observationOnly:true};});
  // 2026-11-14 사용자 승인: 주도주 조용한 눌림을 정식 매수후보(groups)로 승격. 같은 업종(WICS industry)은 가장 조용한 1종목,
- // KOSPI 60일선 아래(marketRest)면 정식 후보로 올리지 않고 연구 목록에 restHidden으로만 남겨 추적한다.
+ // (2026-12-10까지는 KOSPI 60일선 아래면 연구 목록에 숨겼다. 이제 매수 당일 지수로 판단 - 아래 참고.)
  const leaders=pullbackPool.map(p=>({p,q:quietBy[p.stock.code]})).filter(x=>x.q && x.q.amtPct>QUIET.leader && x.q.scorePct>QUIET.top)
    .sort((a,b)=>b.q.scorePct-a.q.scorePct || a.p.stock.code.localeCompare(b.p.stock.code));
  const seenIndustry=new Set();
@@ -190,12 +190,14 @@ const RESMOM_TOP=.4;
    const row=edgeRow(p.stock,p.daily,'quietLeaderPullback',p.rs);
    Object.assign(row.patternDetail,{shape120:p.shape120,industry:ind,exitPlan:Object.assign({},EXIT_PLAN,{marketRestActive:marketRest})});
    edgeCounts.quietLeaderPullback++;
-   if(marketRest===false && !dup){
+   // 2026-12-10 사용자 지시: 하락장은 60일선이 아니라 매수 당일 지수 등락(market-day-v1)으로 본다. 전날(포착일) 지수는
+   // 성과를 가르지 못해 사전 스캔 단계에서는 거르지 않고, 60일선은 marketRest 참고값으로만 남긴다.
+   if(!dup){
      Object.assign(row.patternDetail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'prepare',status:'SHAPE_PROMOTED',
        interpretation:'주도주 조용한 눌림 · 정식 매수후보(관찰 전용, 주문 신호 아님)'});
      row.edgeRank=0;row.score=Math.max(row.score,90);keep(groups[EDGE.quietLeaderPullback.group],row);
    }else{
-     Object.assign(row.patternDetail,{restHidden:marketRest!==false,industryDuplicate:!!dup});
+     Object.assign(row.patternDetail,{restHidden:false,industryDuplicate:!!dup});
      keep(research[EDGE.quietLeaderPullback.group],row);
    }
  }
@@ -227,5 +229,6 @@ const RESMOM_TOP=.4;
    edgeSignals:{version:'edge-v1',counts:edgeCounts,resmomCut:cut,resmomChecked:resmoms.length,
      benchmarks:benchmarks?'ok':'missing'},
    quiet:{version:'quiet-v1',role:'filter',excluded:quietExcluded,checked:quietPool.length,ranked:raw.filter(v=>v!=null).length,
-     noisyCut:QUIET.noisy,quietCut:QUIET.top,marketRest,kospiMa60}}));
+     noisyCut:QUIET.noisy,quietCut:QUIET.top,marketRest,kospiMa60,marketRestRole:'reference',
+     marketGate:{version:'market-day-v1',basis:'매수 당일 장중 KOSPI',lookback:20,multiplier:1,observationOnly:true}}}));
 })().catch(()=>{process.stderr.write('shape worker failed\n');process.exitCode=1;});

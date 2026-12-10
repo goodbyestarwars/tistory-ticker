@@ -1290,6 +1290,10 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     if (n && n.amountFallback) notices.push('거래대금 순위 미수신 · 후보 누락 가능');
     if (n && n.persistenceError) notices.push(n.persistenceError);
     if (n && n.queueDropped) notices.push('검색기 수신 큐 누락 ' + n.queueDropped + '건');
+    var md = n && n.marketDay;
+    if (md && md.weakDay === true) notices.push('KOSPI 당일 ' + npNumber(md.changePct, '%', 2) + ' · 최근 20일 평균 등락폭(' + npNumber(md.avgAbsPct, '%', 2) + ') 이상 하락 → 오늘은 신규 매수 쉬는 날입니다(신호는 기록만).');
+    else if (md && md.status === 'ok' && md.weakDay === false) notices.push('KOSPI 당일 ' + npNumber(md.changePct, '%', 2) + ' · 하락일 기준(' + npNumber(md.thresholdPct, '%', 2) + ' 이하) 아님 → 쉬는 날 아님');
+    else if (md && n.active && md.status !== 'ok') notices.push('KOSPI 당일 등락 미확인 · 하락일 판정 보류');
     if (n && n.capacityOmitted && n.capacityOmitted.length) notices.push('20개 구독 한도로 순위 후보 ' + n.capacityOmitted.length + '개 제외');
     if (n && n.hubCoverage && n.hubCoverage.droppedCount) notices.push('공유 키움 허브 구독 누락 ' + n.hubCoverage.droppedCount + '개 · 해당 후보 영향은 미확인');
     if (n && n.active && n.rankAt && Date.now() - Date.parse(n.rankAt) > 120000) notices.push('순위 갱신 2분 이상 지연');
@@ -1812,7 +1816,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     var tagKey={leaderPullback:'quietLeaderPullback',sideBreakout:'revSideBreakout'}[activeTab],found=tagKey!=null && edge[tagKey]!=null?Number(edge[tagKey]):null;
     var rule={leaderPullback:'거래대금 상위 15% 대형주 · 120봉 상승 뒤 눌림/반등 중 · 조용함 상위 30%',
       sideBreakout:'20~120일 전 역배열 20일 이상 · 지금은 20·60·112일선이 모여 옆으로 감 · 장대양봉으로 직전 5봉 고가 돌파'}[activeTab];
-    if(activeTab==='leaderPullback' && q.marketRest===true){
+    if(activeTab==='leaderPullback' && q.marketRest===true && !q.marketGate){
       why.push('KOSPI 종가가 60일선'+(q.kospiMa60?'('+Math.round(q.kospiMa60).toLocaleString('ko-KR')+')':'')+' 아래라 신규 매수를 쉬는 구간입니다. 이 구간에는 조건을 맞춘 종목도 정식 후보로 올리지 않고 연구 목록에만 추적합니다.');
     }
     if(found===0)why.push((rule?'조건('+rule+')':'검색 조건')+'을 모두 만족한 종목이 기준일 '+selection.dataDate+' 일봉에 한 종목도 없었습니다.');
@@ -1821,7 +1825,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     if(excluded>0)why.push('움직임이 시끄러운 하위 30% '+excluded+'종목은 조용함 필터로 제외했습니다.');
     var other=['extended','research','expired'].filter(function(k){return c[k]>0;}).map(function(k){return PUBLIC_LABELS[k]+' '+c[k];});
     if(other.length)why.push('다른 상태 종목('+other.join(' · ')+')은 위 상태 버튼에서 볼 수 있습니다.');
-    if(found==null && !(activeTab==='leaderPullback' && q.marketRest===true))why.unshift('지금 유효한 확정·관찰 후보가 기준일 '+selection.dataDate+' 일봉에 없습니다. 이 검색기는 포착 단계별 집계를 응답에 담지 않아 어느 조건에서 걸러졌는지는 나누어 보여 줄 수 없습니다.');
+    if(found==null && !(activeTab==='leaderPullback' && q.marketRest===true && !q.marketGate))why.unshift('지금 유효한 확정·관찰 후보가 기준일 '+selection.dataDate+' 일봉에 없습니다. 이 검색기는 포착 단계별 집계를 응답에 담지 않아 어느 조건에서 걸러졌는지는 나누어 보여 줄 수 없습니다.');
     return '<div class="ps-state-meaning ps-empty-reason"><b>후보가 없는 이유</b><ul>'+why.map(function(t){return '<li>'+escapeHtml(t)+'</li>';}).join('')+'</ul></div>';
   }
   function renderSimpleList(container,list,model,selection,known) {
@@ -1831,7 +1835,10 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     var yes=model.rows.filter(function(r){return ['confirmed','observation'].indexOf(r.publicStatus.key)>=0;})
       .sort(function(a,b){return (promoted(b)?1:0)-(promoted(a)?1:0);});
     var manual=model.rows.filter(function(r){return r.publicStatus.key==='research' && current(r) && (activeTab==='leaderPullback' || !detailFor(r.classified[0].member.item).restHidden);});
-    var q=selection && selection.quiet || {},market=q.marketRest===true?'<p class="ps-state-meaning"><b>관찰 구간</b> · 시장이 약해 새로 사지 않고 지켜보는 중 (KOSPI 60일선 아래)</p>'
+    // 2026-12-10: 하락장 판단은 매수 당일 장중 KOSPI(최근 20일 평균 등락폭 이상 하락하면 그날 쉼). 60일선은 큰 흐름 참고만.
+    var q=selection && selection.quiet || {},trend=q.marketRest===true?' · 큰 흐름 참고: KOSPI 60일선 아래':q.marketRest===false?' · 큰 흐름 참고: KOSPI 60일선 위':'';
+    var market=q.marketGate?'<p class="ps-state-meaning"><b>매수 판단</b> · 매수하는 날 장중 KOSPI가 최근 20일 평균 등락폭 이상 빠지면 그날은 쉽니다'+trend+'</p>'
+      :q.marketRest===true?'<p class="ps-state-meaning"><b>관찰 구간</b> · 시장이 약해 새로 사지 않고 지켜보는 중 (KOSPI 60일선 아래)</p>'
       :q.marketRest===false?'<p class="ps-state-meaning"><b>매수 검토 구간</b> · KOSPI 60일선 위</p>':'';
     detailNavItems=yes.concat(manual);
     var total=yes.length+manual.length;

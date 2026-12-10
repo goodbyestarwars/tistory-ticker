@@ -1,3 +1,9 @@
+## 2026-12-10 검색기 하락장 판정을 매수 당일 지수 등락으로 (market-day-v1)
+- 목적: 사용자 지시 "60일선 말고 그날 등락률", "1.5%는 좁다" → 검증 후 "응 그렇게 해".
+- 변경: `scripts/cloud-vm/market_day.py`(신규 공통 판정), `kiwoom_9pay_live.py`(신호·상태에 marketDay), `shape_scan.js`(주도주 60일선 숨김 해제·marketGate), `shape_scan.py`(entryDayOk 집계), `js/pattern-scan.js`(안내 문구), 연구 `scripts/research/market_regime_gate_study.py`, 문서 `docs/MARKET_DAY_GATE_2026-12-10.md`.
+- 검증: pytest market_day 4·9pay/exit_plan/shape 등 61 통과(deploy_check watch_paths 1건은 변경 전에도 실패하는 기존 실패), node 검색기 테스트 12개·UTF-8 가드 통과. Oracle DB 실측: 평균 절대 등락 2.86%, 9/15 이후 하락일 17일.
+- 배포: master→VM(20:00 이후)·Pages. 자동매매 주문 기준·PC 수신 계약 불변. 미완료: 장중 표시 확인, 실시간 적용 성과.
+
 ## 2026-12-10 조건검색 `9pay_장중1차` 거래량 필수 조건 제거
 - 목적: 첫 장중 관찰에서 조건검색이 순위 감시보다 늦음(전달 0.6초, 조건 D 충족 대기 최대 31분). 사용자 지침: 거래량 비율은 동점 우선순위, 필수 아님.
 - 변경(영웅문, 사용자): `A(4~20%) and E and H`. 서버 코드 변경 없음. 20:56 자동 재등록은 저장 전 구버전 103건으로 거절, 저장 후 서버 확인 78건·실시간 등록 정상.
