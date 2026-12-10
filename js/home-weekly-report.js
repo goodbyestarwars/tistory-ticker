@@ -6,7 +6,7 @@
   'use strict';
 
   var API_URL = 'https://goodbyestar.cloud/weekly-report';
-  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261027-block-subtitles';
+  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261210-news-summary';
   var LOCAL_CACHE_KEY = 'tistoryTicker:weeklyReport:v5';
   var GOLD_FALLBACK_URL = 'https://goodbyestar.cloud/futures?interval=day&days=365&symbols=GOLD';
   var FETCH_TIMEOUT_MS = 8000;
@@ -533,8 +533,11 @@
         var stocks = (theme.krStocks || []).filter(function (stock) { return stock.code && stock.name; });
         // 2026-11-09 요청: 제목은 한글 번역 전체를 그대로 표시(말줄임 없음). 번역이 없으면 원문 제목.
         var koTitle = String(headline.title_ko || '').trim();
-        var koreanLine = headline.summary_ko || headline.description_ko || '';
-        return '<article class="wd-news-card"><small class="wd-news-source">' + escapeHtml(headline.source || '출처 미상') + ' · ' + escapeHtml(dateLabel(headline.pubDate)) + '</small>'
+        // 2026-12-10 사용자 지적("휴장 쪽인데 왜 제목만 나와"): 서버는 summary_ko/description_ko를 주지 않는다.
+        // 국내 기사는 수집 API의 한국어 description(네이버 발췌)을 쓰고, 미국 영문 발췌는 넣지 않는다.
+        var koreanLine = String(headline.summary_ko || headline.description_ko || (options.domestic ? headline.description : '') || '').replace(/\s+/g, ' ').trim();
+        if (koreanLine === String(headline.title || '').trim()) koreanLine = '';
+        return '<article class="wd-news-card' + (koreanLine ? '' : ' is-title-only') + '"><small class="wd-news-source">' + escapeHtml(headline.source || '출처 미상') + ' · ' + escapeHtml(dateLabel(headline.pubDate)) + '</small>'
           + '<a class="wd-news-title" href="' + escapeHtml(headline.link) + '" target="_blank" rel="noopener"' + (koTitle ? ' lang="ko"' : '') + '>' + escapeHtml(koTitle || headline.title) + '</a>'
           + (options.domestic ? '' : koTitle ? '<small class="wd-news-original" lang="en">원문 · ' + escapeHtml(headline.title) + '</small>' : '<small class="wd-news-original">한국어 번역 준비 중 · 원문 제목</small>')
           + '<hr class="wd-news-rule" aria-hidden="true">'

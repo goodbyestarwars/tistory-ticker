@@ -1,3 +1,10 @@
+## 2026-12-10 휴장 '이번 주 주요뉴스' 카드 요약 표시·빈 공간 정리
+- 목적: 사용자 지적("휴장 쪽인데 왜 제목만 나와", 카드 가운데 큰 빈 공간).
+- 원인: `home-weekly-report.js` 카드가 `summary_ko`/`description_ko`만 읽는데 서버(`/domestic-news`·`/foreign-news`)는 이 필드를 주지 않음(코드 전체에 생산처 없음). 요약이 늘 비고, `.wd-news-topics{margin-top:auto}`+카드 최소 높이 420px가 관련 분야를 아래로 밀어 빈 공간 발생.
+- 변경: 국내 기사는 수집 API가 이미 담는 한국어 `description`(네이버 발췌)을 요약으로 표시(4줄 말줄임, 제목과 같으면 생략). 미국 영문 발췌는 넣지 않음. 요약 없는 카드는 `.is-title-only`로 최소 높이·관련 분야 아래 밀기 해제. `?v=20261210-news-summary`(JS·CSS, skin-main·guest-home 로더).
+- 검증: 정적 Playwright 미리보기(모의 카드) PC·모바일 전후. test_home_weekly_report_css·closed_briefing·weekend_native_content·closed_countdown 통과, test_weekend_dashboard 3건은 수정 전과 동일 실패(기준선).
+- 배포: master → Pages. 미완료: 운영 API의 주간 목록 description 실제 채움 비율 미확인(이 환경에서 VM 접속 차단).
+
 ## 2026-12-10 하단 법률·이용 안내 및 릴리스 노트 갱신
 - 목적: 사용자 요청. 현재 메뉴 표시명, 공개 가상자산 탭, 메모·MY 처리, GAS 조회 이전, 최신 학습 및 검색 기능과 기존 안내 정합성 개선.
 - 변경: `legal/terms.html`, `legal/privacy.html`, `legal/opensource-license.html`, `release-notes.html`, `legal/guide.html`. 기존 시행일·문의 이메일·과거 이력 및 라이선스 고지 유지. 서버·스킨·권한·주문 설정 불변.
