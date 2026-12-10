@@ -166,6 +166,18 @@ def _kis_number(value):
         return None
 
 
+def _forward_kiwoom_event(event, kiwoom_primary):
+    """키움 0B 이벤트를 브라우저로 보낼지 정한다.
+
+    2026-12-10 장중 실측: 상세 호가(단일 종목) 모드에서 KIS H0UNCNT0 등록만으로 키움 0B를
+    끊었더니, NXT 미거래 종목(032820·010170 등)은 KIS 통합 체결이 오지 않아 실시간 체결이
+    사라지고 REST 표본(방향 미제공)만 남았다. NXT 종목도 KIS 통합 체결 방향은 호가 기준
+    추정뿐이다. 키움 0B FID 15 부호는 공급자 방향이므로 등록된 종목이면 항상 전달하고,
+    공급자 선택은 브라우저(js/order-book.js)가 키움 우선으로 한다.
+    """
+    return bool(event) and event.get('code') in kiwoom_primary
+
+
 def _kis_trade_direction(tr_id, division, price, ask, bid):
     # KIS 공식 레거시 예제의 KRX CCLD_DVSN: 1=매수(+), 5=매도(-).
     # 통합/NXT CNTG_CLS_CODE의 값별 의미는 공식 예제에서 확인되지 않아
@@ -452,10 +464,7 @@ async def _relay_once_three_brokers(browser_ws, domestic_codes, us_symbols):
             if kiwoom_sub is not None:
                 while not kiwoom_sub.queue.empty():
                     event = kiwoom_sub.queue.get_nowait()
-                    if event.get('code') in kiwoom_primary and (
-                        not include_orderbook or
-                        ('H0UNCNT0', event.get('code')) not in kis_live
-                    ):
+                    if _forward_kiwoom_event(event, kiwoom_primary):
                         await browser_ws.send_json(event)
                         last_message_at = now
             if toss_sub is not None:

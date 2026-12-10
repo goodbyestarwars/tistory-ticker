@@ -1,3 +1,10 @@
+## 2026-12-10 호가창 최근 체결 '방향 미제공' 수정 (키움 0B 상시 전달)
+- 목적: 사용자 제보(09:07 KST 장중, 2,660원대 종목 최근 체결이 전부 'REST 체결 수신 · 방향 미제공').
+- 원인(장중 실측 09:08~09:20 KST, 관리자 브라우저 wss 수집): `realtime_quotes.py`가 단일 종목(상세 호가) 모드에서 KIS H0UNCNT0이 등록·대기 상태면 키움 0B를 끊음. NXT 미거래 종목(032820·010170)은 KIS 통합 체결·호가 프레임이 25~35초 동안 0건이라 실시간 체결이 없고 REST 표본만 남음. NXT 종목(005930·247540·086520)은 KIS 추정 방향(estimate/unknown)만 표시.
+- 변경: `scripts/cloud-vm/realtime_quotes.py` `_forward_kiwoom_event` — 등록 종목의 키움 0B를 항상 전달. `js/order-book.js` 키움 우선 유지, KIS 전환 공백 10초→60초(같은 체결이 두 공급자로 와 목록이 번갈아 지워지지 않게).
+- 검증: test_realtime_quotes 11(신규 1), kiwoom/kis hub·order_book 32 통과·16 skip, order-book JS 테스트 11개 통과, utf8 guard. test_ninepay_feed_reliability는 로컬 fastapi 부재로 수정 전후 동일 수집 오류.
+- 배포: master 병합 시 VM 자동 배포(API 재시작 포함)·Pages. 미완료: 병합·배포 후 장중 실측.
+
 ## 2026-12-10 홈 주요 ETF '지금' 열 5종 추가(DIA·IWM·SCHD·TLT·GLD)
 - 목적: 사용자 요청("안나오는 ETF" → "ㅇㅇ"). 기존 '지금' 열은 /futures의 QQQ·SPY·SOXX 시간외 관측만 있어 나머지 5종이 '–'.
 - 변경: `foreign_futures.py` EXTRA_EQUITY_ETFS(네이버 코드 실측 DIA·IWM·GLD 무접미사, SCHD.K, TLT.O)를 미국 시간외에 30초 주기당 1종씩 번갈아 저장(종목별 약 2.5분, 세션 차트 기록 없음, 주기당 요청 9회로 기존 예산 10회 이내). `main.py` /futures 명시 요청 허용·출처 문구, `js/skin-main.js` 요청 심볼·머리글 설명.
