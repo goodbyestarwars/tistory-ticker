@@ -42,6 +42,13 @@
 - 추적: `exitTracking.quietLeaderPullback.rules`에 exit-v3 추가(current=exit-v3), 기존 exit-v1/v2 값 유지. 화면 성적 칸 11.33·11.24.
 - 상태: 코드·로컬 테스트 완료(test_exit_plan 연구 구현 대조 포함). 배포 후 운영 응답 확인 필요. 자동매매 반영은 비공개 PR #23 승인 대기. 성과 관측 미측정.
 
+## 관찰: SCN-20261210-KIWOOM-CONDITION-V2
+
+- 대상: 영웅문 조건식 `9pay_장중1차`(seq 30). 서버 코드·판정·주문 불변, 사용자가 영웅문4에서 수정·저장.
+- 이유: 12-10 첫 장중 관찰에서 편입 알림 지연은 0.6초(중앙값, 68건)였지만 순위 감시 대비 3종목이 11~31분 늦음. 원인은 필수 조건 D(오늘 거래량 ≥ 어제 100%)가 장 초반 늦게 충족된 것. 사용자 원칙: 거래량 비율은 필수가 아니라 동점 우선순위 기준.
+- 이전→이후: `A(0~20%) and D and E and H` → `A(4~20%) and E and H`. D는 수식에서 제외(항목만 남김). A 0%는 231건(100건 초과), 3%는 89건, 4%는 HTS 72건·서버 일반검색 78건, 실시간 등록 정상(21:20 KST).
+- 상태: 다음 장 아침 허브 재연결 때 자동 재등록. 순위 감시 대비 포착 시각 재비교와 서버 우선순위(차트 모양→거래량 비율) 계산은 미구현·미측정.
+
 ## 연구: SCN-20261209-ENTRY-TIMING
 
 - 대상: 사전 스캔 6개(revSideBreakout·trendBreakout·quietLeaderPullback·bottomFormation·longTermQuality·pullbackRebreak) 진입 시점. 선정식·매도·주문 불변.
