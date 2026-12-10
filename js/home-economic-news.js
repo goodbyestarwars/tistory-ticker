@@ -28,6 +28,12 @@
   var COMPACT_MAX = 50;
   // 모바일 하단 탭 모드(body.m-tabs)에서만 처음 10건 + 더보기(10건씩, 상한 50). PC는 기존 10건 그대로.
   function compact() { return !!(document.body && document.body.classList.contains('m-tabs')); }
+  // PC 2단(1101px 이상)은 왼쪽 시장판 높이만큼 뉴스를 채운다(2026-12-10 사용자 "좌/우 밸런스가 너무 안맞아").
+  // 최대 PC_FILL_MAX건을 그린 뒤 칸 밖으로 넘치는 줄은 숨긴다. 최소 10건(기존 PC 건수)은 항상 보인다.
+  var PC_BASE = 10;
+  var PC_FILL_MAX = 40;
+  var FILL_MIN_WIDTH = 1101;
+  function desktopFill() { return !compact() && (global.innerWidth || 0) >= FILL_MIN_WIDTH; }
 
   function escapeHtml(value) { return global.NineUI.escapeHtml(value); }
   function safeHref(url) { return global.NineUI && global.NineUI.safeUrl ? global.NineUI.safeUrl(url) : (/^https?:\/\//i.test(String(url || '').trim()) ? String(url).trim() : ''); }
@@ -268,10 +274,14 @@
     }).slice().sort(function (a, b) {
       return dateValue(b.pubDate) - dateValue(a.pubDate);
     });
-    var available = Math.min(rows.length, compact() ? COMPACT_MAX : 10);
-    if (session) session.textContent += ' · 최신순 ' + Math.min(rows.length, compact() ? Math.min(state.shown, available) : 10) + '건 표시' + (compact() ? ' (더보기 10건씩·최대 50건)' : ' (최대 10건)') + ' · 공시는 속보에서 분리';
+    var pcLimit = desktopFill() ? PC_FILL_MAX : PC_BASE;
+    var available = Math.min(rows.length, compact() ? COMPACT_MAX : pcLimit);
+    if (session) {
+      state.sessionBase = session.textContent;
+      session.textContent += ' · 최신순 ' + Math.min(rows.length, compact() ? Math.min(state.shown, available) : PC_BASE) + '건 표시' + (compact() ? ' (더보기 10건씩·최대 50건)' : ' (최대 10건)') + ' · 공시는 속보에서 분리';
+    }
     // 접힌 건은 DOM에 두지 않는다. 갱신 때마다 보이는 건수만 다시 그린다.
-    rows = rows.slice(0, compact() ? Math.min(state.shown, available) : 10);
+    rows = rows.slice(0, compact() ? Math.min(state.shown, available) : pcLimit);
     if (!rows.length) {
       list.innerHTML = '<p class="home-card-state">' + (!global.NineNewsStocks && (items || []).length ? '경제 뉴스 분류 자료를 확인하는 중입니다.' : '현재 표시할 경제 뉴스가 없습니다.') + '</p>';
       return;
@@ -301,6 +311,51 @@
           : '<a href="/pages/main-news">전체 뉴스 보기 →</a>') + '</div>'
         : '');
     if (updated) updated.textContent = (window.NineTime && window.NineTime.updated(new Date())) || '';
+    fitDesktopRows();
+  }
+
+  // 왼쪽 시장판이 정한 칸 높이 안에 들어오는 줄만 남긴다. 목록(.hen-list)은 CSS에서 높이 기여 0(flex-basis 0)이라
+  // 숨김·표시가 칸 높이를 바꾸지 않는다. 기본 10건 높이는 min-height로 보장해 시장판이 짧아도 기존보다 줄지 않는다.
+  function fitDesktopRows() {
+    if (!state.mount || compact()) return;
+    var list = state.mount.querySelector('.hen-list');
+    if (!list) return;
+    var rowEls = Array.prototype.slice.call(list.querySelectorAll('.hen-row'));
+    var periods = Array.prototype.slice.call(list.querySelectorAll('.hen-period'));
+    rowEls.forEach(function (row) { row.style.display = ''; });
+    periods.forEach(function (period) { period.style.display = ''; });
+    var fill = desktopFill();
+    if (!fill) list.style.minHeight = '';
+    if (!rowEls.length) return;
+    var shown = rowEls.length;
+    if (fill) {
+      var top = list.getBoundingClientRect().top;
+      var base = rowEls[Math.min(PC_BASE, rowEls.length) - 1].getBoundingClientRect().bottom;
+      list.style.minHeight = Math.ceil(base - top + 2) + 'px';
+      var limit = list.getBoundingClientRect().bottom + 1;
+      shown = 0;
+      rowEls.forEach(function (row, index) {
+        if (index >= PC_BASE && row.getBoundingClientRect().bottom > limit) row.style.display = 'none';
+        else shown += 1;
+      });
+    } else {
+      rowEls.forEach(function (row, index) { if (index >= PC_BASE) { row.style.display = 'none'; } });
+      shown = Math.min(PC_BASE, rowEls.length);
+    }
+    periods.forEach(function (period) {
+      var visible = Array.prototype.some.call(period.querySelectorAll('.hen-row'), function (row) { return row.style.display !== 'none'; });
+      if (!visible) period.style.display = 'none';
+    });
+    var session = state.mount.querySelector('[data-hen-session]');
+    if (session && state.sessionBase != null) {
+      session.textContent = state.sessionBase + ' · 최신순 ' + shown + '건 표시' + (fill ? ' (칸 높이만큼)' : ' (최대 10건)') + ' · 공시는 속보에서 분리';
+    }
+  }
+
+  var fitFrame = 0;
+  function scheduleFit() {
+    if (fitFrame) return;
+    fitFrame = (global.requestAnimationFrame || global.setTimeout)(function () { fitFrame = 0; fitDesktopRows(); });
   }
 
   function fetchJson(url) {
@@ -581,6 +636,20 @@
     state.mount = mount;
     state.market = currentMarket();
     mount.setAttribute('data-hen-ready', '1');
+    global.addEventListener('resize', function () {
+      // 1101px 경계를 넘으면 그릴 건수(10 ↔ 40)가 바뀌므로 다시 그린다.
+      var fill = desktopFill();
+      if (fill !== state.lastFill) { state.lastFill = fill; render(state.items, state.market, state.flash); }
+      else scheduleFit();
+    });
+    state.lastFill = desktopFill();
+    if (global.ResizeObserver) {
+      // 왼쪽 시장판(ETF·지수·선물 블록)이 늦게 채워지면 칸 높이가 바뀐다.
+      var board = document.getElementById('homeMarketBoard');
+      var observer = new global.ResizeObserver(scheduleFit);
+      observer.observe(mount);
+      if (board) observer.observe(board);
+    }
     mount.addEventListener('click', function (event) {
       var more = event.target.closest ? event.target.closest('[data-hen-more-btn]') : null;
       if (!more) return;
