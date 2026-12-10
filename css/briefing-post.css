@@ -223,3 +223,5 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
 }
 .contents_style.nine-briefing-post .ma-panel .ma-note { margin-top: 12px; }
 .contents_style.nine-briefing-post :is(.nbp-table-wrap, .ma-panel) + p { margin-top: 0; }
+/* 2026-12-10 사용자("제목이 반복된다"): 바로 앞 제목과 같은 차트 상자 제목은 숨긴다(js/skin-main.js가 판정). */
+.contents_style.nine-briefing-post .nbp-dup-title { display: none !important; }

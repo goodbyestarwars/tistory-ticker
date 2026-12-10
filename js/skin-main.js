@@ -4199,6 +4199,12 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 6) 글 맨 위 기준일·출처 머리말(작은 글자 첫 줄)은 공통 '기준' 줄로 보인다.
     var first = kids[0];
     if (first && first.classList.contains('nbp-note') && /기준/.test(text(first))) first.classList.add('nbp-basis');
+    // 2026-12-10 사용자("제목이 반복된다"): 차트 상자 제목(.ma-title)이 바로 앞 제목과 같은 글자면 상자 제목만 숨긴다(원문 보존).
+    body.querySelectorAll('.ma-panel > .ma-title').forEach(function (t) {
+      var prev = t.parentElement.previousElementSibling;
+      while (prev && (prev.tagName === 'HR' || !text(prev))) prev = prev.previousElementSibling;
+      if (prev && text(prev).replace(/\s+/g, '') === text(t).replace(/\s+/g, '')) t.classList.add('nbp-dup-title');
+    });
     // 2026-12-10 사용자 확정: 글 끝 '작성기준' 한 줄은 작은 회색 글로 마무리한다(출처 블록과 분리).
     var ends = Array.prototype.filter.call(body.querySelectorAll('p, div'), function (el) {
       return !el.closest('.nbp-sources, svg, table') && el.children.length <= 3 && /^작성\s?기준/.test(text(el)) && text(el).length <= 200;
@@ -4209,7 +4215,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-briefing-post-css]')) {
       var postCss = document.createElement('link');
       postCss.rel = 'stylesheet';
-      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261210-table-align';
+      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261210-dup-title';
       postCss.setAttribute('data-briefing-post-css', '1');
       document.head.appendChild(postCss);
     }
