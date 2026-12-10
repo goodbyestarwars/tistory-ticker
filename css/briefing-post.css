@@ -225,3 +225,31 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
 .contents_style.nine-briefing-post :is(.nbp-table-wrap, .ma-panel) + p { margin-top: 0; }
 /* 2026-12-10 사용자("제목이 반복된다"): 바로 앞 제목과 같은 차트 상자 제목은 숨긴다(js/skin-main.js가 판정). */
 .contents_style.nine-briefing-post .nbp-dup-title { display: none !important; }
+
+/* 시장 이야기 글 화이트·보라 톤 (2026-12-10 사용자 "security.sktelecom.com처럼 깔끔하게, 색상도"). 라이트 전용.
+   흰 바탕·검정 제목(고딕 굵게)·회색 본문(#484848)·보라 포인트(#3617CE)·라벤더 면(#F9F7FE). 상승/하락 글자색·그림은 그대로. */
+html:not(.dark) body:has(.contents_style.nine-briefing-post) { background: #fff !important; }
+html:not(.dark) body:has(.contents_style.nine-briefing-post) .post-single-title {
+  font-family: var(--font-ui) !important; font-weight: 700 !important; letter-spacing: -.025em !important; color: #141414 !important;
+}
+html:not(.dark) .contents_style.nine-briefing-post {
+  --font-serif: var(--font-ui);
+  --accent-dark: #3617ce;
+  --ui-glass-panel: #f9f7fe;
+  --ui-border: #ececec;
+  --text-strong: #141414;
+  color: #484848;
+}
+html:not(.dark) .contents_style.nine-briefing-post :is(h2, h3, p.nbp-subhead) { letter-spacing: -.02em; }
+html:not(.dark) .contents_style.nine-briefing-post h2 {
+  padding: 0 0 0 14px; background: none; border-left: 3px solid #3617ce; border-radius: 0; color: #141414;
+}
+html:not(.dark) .contents_style.nine-briefing-post h3,
+html:not(.dark) .contents_style.nine-briefing-post p.nbp-subhead { color: #141414; }
+html:not(.dark) .contents_style.nine-briefing-post p.nbp-subhead::before {
+  content: ""; display: block; width: 24px; height: 3px; margin: 0 0 12px; border-radius: 2px; background: #3617ce;
+}
+html:not(.dark) .contents_style.nine-briefing-post :is(b, strong) { color: #141414; }
+html:not(.dark) .contents_style.nine-briefing-post .nbp-table-wrap:not(.nbp-table-wrap .nbp-table-wrap) { background: #fff; border: 1px solid #ececec; }
+html:not(.dark) .contents_style.nine-briefing-post .nbp-table-wrap .nbp-table-wrap { border: 0; }
+html:not(.dark) .contents_style.nine-briefing-post .nbp-table-wrap tr.nbp-head > * { background: #f9f7fe; }
