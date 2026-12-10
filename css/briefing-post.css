@@ -226,8 +226,8 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
 /* 2026-12-10 사용자("제목이 반복된다"): 바로 앞 제목과 같은 차트 상자 제목은 숨긴다(js/skin-main.js가 판정). */
 .contents_style.nine-briefing-post .nbp-dup-title { display: none !important; }
 
-/* 시장 이야기 글 화이트·보라 톤 (2026-12-10 사용자 "security.sktelecom.com처럼 깔끔하게, 색상도" → "폰트 크기도", "마루부리체가 어울리지").
-   라이트 전용. 본문은 마루부리(--font-serif)·회색 #484848, 강조(b/strong)는 고딕 600 검정, 소제목 고딕 굵게+보라 막대,
+/* 시장 이야기 글 화이트·청록 톤 (2026-12-10 사용자 "security.sktelecom.com처럼 깔끔하게, 색상도" → "폰트 크기도", "마루부리체가 어울리지").
+   라이트 전용. 본문은 마루부리(--font-serif)·회색 #484848, 강조(b/strong)는 고딕 600 검정, 소제목 고딕 굵게+청록 막대,
    작은 주석·기준일·표는 고딕. 크기는 그 사이트 실측(큰 제목 56/1.5, 본문 24/1.8, 보조 18/1.8, 라벨 16)을 글 폭에 맞춰 줄였다.
    사이트 공통 글꼴 규칙이 @layer np의 !important라 같은 층(np.np.flat)에 둔다. 상승/하락 글자색·그림은 그대로. */
 @layer np.np.flat {
@@ -237,8 +237,8 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
     line-height: 1.45 !important; letter-spacing: -.025em !important; color: #000 !important;
   }
   html:not(.dark) .contents_style.nine-briefing-post {
-    --accent-dark: #3617ce;
-    --ui-glass-panel: #f9f7fe;
+    --accent-dark: #075759;
+    --ui-glass-panel: #EEF4F1;
     --ui-border: #ececec;
     --text-strong: #141414;
     color: #484848 !important;
@@ -255,18 +255,18 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
   }
   html:not(.dark) body .contents_style.nine-briefing-post h2 {
     font-size: 28px !important; line-height: 1.5 !important; padding: 0 0 0 14px !important;
-    background: none !important; border-left: 3px solid #3617ce !important; border-radius: 0 !important;
+    background: none !important; border-left: 3px solid #075759 !important; border-radius: 0 !important;
   }
   html:not(.dark) body .contents_style.nine-briefing-post :is(h3, p.nbp-subhead) { font-size: 24px !important; line-height: 1.5 !important; margin-top: 48px !important; }
   html:not(.dark) body .contents_style.nine-briefing-post p.nbp-subhead::before {
-    content: ""; display: block; width: 24px; height: 3px; margin: 0 0 14px; border-radius: 2px; background: #3617ce;
+    content: ""; display: block; width: 24px; height: 3px; margin: 0 0 14px; border-radius: 2px; background: #075759;
   }
   html:not(.dark) body .contents_style.nine-briefing-post :is(.nbp-note, .nbp-basis, .nbp-sources, .nbp-sources *) {
     font-family: var(--font-ui) !important; font-size: 15px !important; line-height: 1.8 !important; color: #767676 !important;
   }
   html:not(.dark) body .contents_style.nine-briefing-post .nbp-table-wrap:not(.nbp-table-wrap .nbp-table-wrap) { background: #fff !important; border: 1px solid #ececec !important; }
   html:not(.dark) body .contents_style.nine-briefing-post .nbp-table-wrap .nbp-table-wrap { border: 0 !important; }
-  html:not(.dark) body .contents_style.nine-briefing-post .nbp-table-wrap tr.nbp-head > * { background: #f9f7fe !important; }
+  html:not(.dark) body .contents_style.nine-briefing-post .nbp-table-wrap tr.nbp-head > * { background: #EEF4F1 !important; }
   html:not(.dark) body .contents_style.nine-briefing-post table :is(td, th) { font-family: var(--font-ui) !important; font-size: 17px !important; }
   @media (max-width: 720px) {
     html:not(.dark) body:has(.contents_style.nine-briefing-post) .post-single-title { font-size: 26px !important; }
