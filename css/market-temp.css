@@ -3490,10 +3490,10 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
   html body #market-temp .mt-cp-ctx-row.is-live > i { background: color-mix(in srgb, var(--pulse-blue, #2566d4) 14%, transparent); color: var(--pulse-blue, #2566d4); }
   html body #market-temp .mt-cp-ctx-row.is-quiet > span { color: var(--pulse-sub, #778396); }
   /* 섹터 순위 변화(직전 갱신 대비): 상승 빨강, 하락 파랑 */
-  html body #market-temp .mt-sf-chg { display: inline-block; margin-left: 6px; font-size: 10.5px; font-style: normal; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; vertical-align: 1px; color: var(--pulse-sub, #778396); }
+  html body #market-temp .mt-sf-chg { display: inline-block; margin-left: 6px !important; font-size: 10.5px; font-style: normal; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; vertical-align: 1px; color: var(--pulse-sub, #778396); }
   html body #market-temp .mt-sf-chg.is-up { color: var(--num-up, #d35159); }
   html body #market-temp .mt-sf-chg.is-down { color: var(--num-down, #2566d4); }
-  html body #market-temp .mt-sf-chg.is-new { padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--num-up, #d35159) 12%, transparent); color: var(--num-up, #d35159); }
+  html body #market-temp .mt-sf-chg.is-new { padding: 0 4px !important; border-radius: 4px; background: color-mix(in srgb, var(--num-up, #d35159) 12%, transparent); color: var(--num-up, #d35159); }
 }
 
 /* AI 시장 코멘트(2026-10-23): 카드 옆 한 줄 해설(최대 2줄). 비어 있어도 한 줄 높이를 예약해 AI 로딩 때문에 카드가 흔들리지 않게 한다. */
