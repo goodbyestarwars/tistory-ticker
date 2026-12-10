@@ -9449,6 +9449,8 @@ html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-
   html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > p { grid-area:desc; margin:0!important; }
   html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > .learn-volume { grid-area:vol; align-self:end; margin:0!important; white-space:nowrap; }
   html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro > :is(.learn-intro-note,.learn-folio) { display:none!important; }
+  /* 목차도 한 줄(12-10 사용자 "2줄이잖아. 1줄로"): 01·02·03… 순서로 가로 한 줄, 나머지는 기존 좌우 화살표로 넘긴다. */
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-template-rows:auto!important; row-gap:0!important; }
   @media (min-width:1101px) { html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { --learn-columns:5; } }
   @media (max-width:720px) {
     html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn > .learn-intro { grid-template-columns:minmax(0,1fr); grid-template-areas:"eyebrow" "title" "vol" "desc"; }
