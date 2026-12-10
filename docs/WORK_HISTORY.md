@@ -1,3 +1,9 @@
+## 2026-12-10 하단 법률·이용 안내 및 릴리스 노트 갱신
+- 목적: 사용자 요청. 현재 메뉴 표시명, 공개 가상자산 탭, 메모·MY 처리, GAS 조회 이전, 최신 학습 및 검색 기능과 기존 안내 정합성 개선.
+- 변경: `legal/terms.html`, `legal/privacy.html`, `legal/opensource-license.html`, `release-notes.html`, `legal/guide.html`. 기존 시행일·문의 이메일·과거 이력 및 라이선스 고지 유지. 서버·스킨·권한·주문 설정 불변.
+- 검증: 저장소 정책·소스·작업 이력 대조, UTF-8·내부 앵커·문의 주소 정적 검사. 운영 페이지·법률 적합성·외부 공급자의 보관 정책 및 서버 실상태는 별도 확인 필요.
+- 배포: master → Pages. 실제 운영 반영 별도 확인.
+
 ## 2026-12-10 '마켓브리핑' 표시명을 '시장 이야기'로 변경
 - 목적: 사용자 요청(대동여지도 이름 변경과 같은 방식).
 - 변경: 메뉴(`js/skin-menu.js`, 아이콘 판정은 옛 이름도 인식), 홈·휴장 화면 섹션 제목·안내·aria(`js/skin-main.js`, `js/guest-home.js`, `js/home-widgets.js`, `js/home-weekly-report.js`), 카테고리 목록 머리말 'MARKET STORY / 시장 이야기', 비회원 안내(`js/access-landing.js`), 시스템 상태 화면명. 티스토리 카테고리명·주소(`/category/마켓 브리핑`)와 글 분류 판정(data-cat·배지 비교)은 그대로.
