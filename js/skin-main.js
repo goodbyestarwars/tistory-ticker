@@ -4222,40 +4222,58 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     });
     if (ends.length) { var endLine = ends[ends.length - 1]; strip(endLine, ['border', 'border-top', 'border-bottom', 'margin', 'padding', 'color', 'font-size']); endLine.classList.add('nbp-note', 'nbp-basis-end'); }
 
-    // 7) 2026-12-10 사용자("SKT처럼 왼쪽에"): 본문 최상위의 h2(또는 h2를 감싼 제목 표)마다 다음 제목 전까지를 한 단락으로 묶어
-    //    제목은 왼쪽 칸, 내용은 오른쪽 칸에 둔다(css/briefing-post.css .nbp-sec). 첫 제목 앞 머리글은 제목 없는 단락. 원문 순서·내용은 그대로.
-    (function splitSections() {
+    // 7) 2026-12-10 사용자("SKT처럼 왼쪽에" → "왼쪽에 큰 제목, 작은 제목은 밑으로, 내릴 때 해당 제목이 검은색"):
+    //    security.sktelecom.com 거버넌스 구역처럼 왼쪽 칸(고정)에 글 제목과 소제목 목록, 오른쪽 칸에 본문.
+    //    본문 최상위 h2(또는 h2를 감싼 제목 표)마다 다음 제목 전까지를 .nbp-sec로 묶어, 화면에 걸린 단락의 목록 줄을 .is-on(검정)으로 바꾼다.
+    //    목록 줄을 누르면 그 단락으로 이동. 제목 2개 미만 글은 그대로. 원문 순서·내용은 그대로(css/briefing-post.css .nbp-layout).
+    (function buildSectionLayout() {
       var isHead = function (el) { return el.tagName === 'H2' || (el.tagName === 'TABLE' && el.classList.contains('nbp-heading-wrap') && el.querySelector('h2')); };
       var top = Array.prototype.slice.call(root.children);
-      if (top.filter(isHead).length < 2) return;
-      var sec = null, holder = null, n = 0;
+      var heads = top.filter(isHead);
+      if (heads.length < 2) return;
+      var layout = document.createElement('div'); layout.className = 'nbp-layout';
+      var aside = document.createElement('aside'); aside.className = 'nbp-aside';
+      var main = document.createElement('div'); main.className = 'nbp-main';
+      var titleEl = document.querySelector('.post-single-header .post-single-title');
+      if (titleEl) { var big = document.createElement('p'); big.className = 'nbp-aside-title'; big.textContent = text(titleEl); aside.appendChild(big); }
+      var list = document.createElement('ol'); list.className = 'nbp-toc';
+      aside.appendChild(list);
+      root.insertBefore(layout, top[0]);
+      layout.appendChild(aside); layout.appendChild(main);
+      var sec = null, items = [];
       top.forEach(function (el) {
-        if (el.classList.contains('nbp-sources') || (sec && sec.classList.contains('nbp-sec--tail'))) {
-          if (!sec || !sec.classList.contains('nbp-sec--tail')) { sec = document.createElement('div'); sec.className = 'nbp-sec nbp-sec--tail'; root.insertBefore(sec, el); holder = sec; }
-          holder.appendChild(el); return;
-        }
-        if (isHead(el) || !sec) {
+        if (isHead(el)) {
           sec = document.createElement('section'); sec.className = 'nbp-sec';
-          var head = document.createElement('div'); head.className = 'nbp-sec-head';
-          holder = document.createElement('div'); holder.className = 'nbp-sec-body';
-          sec.appendChild(head); sec.appendChild(holder);
-          root.insertBefore(sec, el);
-          if (isHead(el)) {
-            n += 1;
-            var no = document.createElement('span'); no.className = 'nbp-sec-no'; no.textContent = (n < 10 ? '0' : '') + n;
-            head.appendChild(no); head.appendChild(el); return;
-          }
-          sec.classList.add('nbp-sec--lead');
+          sec.id = 'nbp-sec-' + (items.length + 1);
+          main.appendChild(sec);
+          var li = document.createElement('li');
+          var a = document.createElement('a'); a.href = '#' + sec.id; a.textContent = text(el.tagName === 'H2' ? el : el.querySelector('h2'));
+          a.addEventListener('click', function (ev) { ev.preventDefault(); this.sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }.bind({ sec: sec }));
+          li.appendChild(a); list.appendChild(li); items.push({ sec: sec, li: li });
+        } else if (!sec) {
+          sec = document.createElement('div'); sec.className = 'nbp-sec nbp-sec--lead'; main.appendChild(sec);
         }
-        holder.appendChild(el);
+        sec.appendChild(el);
       });
+      // 화면 위쪽 40% 선을 지난 마지막 단락을 현재 단락으로 본다(머리말 구간에서는 첫 항목).
+      var ticking = false;
+      function mark() {
+        ticking = false;
+        var line = window.innerHeight * 0.4, cur = items[0];
+        items.forEach(function (it) { if (it.sec.getBoundingClientRect().top <= line) cur = it; });
+        items.forEach(function (it) { it.li.classList.toggle('is-on', it === cur); });
+      }
+      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });
+      window.addEventListener('resize', mark);
+      mark();
+      document.documentElement.classList.add('nbp-has-layout');
     })();
 
     body.classList.add('nine-briefing-post');
     if (!document.querySelector('link[data-briefing-post-css]')) {
       var postCss = document.createElement('link');
       postCss.rel = 'stylesheet';
-      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261210-2col';
+      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261210-toc';
       postCss.setAttribute('data-briefing-post-css', '1');
       document.head.appendChild(postCss);
     }

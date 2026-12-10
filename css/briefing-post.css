@@ -278,30 +278,46 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
   }
 }
 
-/* 2단 단락 (2026-12-10 사용자 "SKT처럼 왼쪽에"): js/skin-main.js가 h2마다 묶은 .nbp-sec — 왼쪽 칸에 번호·제목(스크롤해도 머묾),
-   오른쪽 칸에 내용. 900px 이하는 한 단(제목 위, 내용 아래). 배치는 라이트·다크 공통, 색만 모드별. */
+/* 왼쪽 고정 목차 (2026-12-10 사용자 "SKT처럼 왼쪽에 큰 제목, 작은 제목은 밑으로, 내릴 때 해당 제목이 검은색"):
+   js/skin-main.js buildSectionLayout이 만든 .nbp-layout — 왼쪽 .nbp-aside(큰 글 제목 + 소제목 목록, 스크롤해도 머묾),
+   오른쪽 .nbp-main(본문). 현재 단락 목록 줄만 검정(.is-on), 나머지는 옅은 회색. 본문 안 h2는 작은 라벨로.
+   1000px 이하는 왼쪽 칸 없이 한 단(원래 글 제목·소제목 그대로). */
 @layer np.np.flat {
-  html body .contents_style.nine-briefing-post .nbp-sec {
-    display: grid !important; grid-template-columns: minmax(180px, 26%) minmax(0, 1fr); column-gap: 56px;
-    align-items: start; margin: 0 !important; padding: 56px 0 !important; border-top: 1px solid var(--ui-border, #ececec);
+  @media (min-width: 1001px) {
+    html body .contents_style.nine-briefing-post .nbp-layout {
+      display: grid; grid-template-columns: minmax(240px, 34%) minmax(0, 1fr); column-gap: 64px; align-items: start;
+    }
+    html body .contents_style.nine-briefing-post .nbp-aside { position: sticky; top: 96px; max-height: calc(100vh - 120px); overflow-y: auto; }
+    html.nbp-has-layout body .post-single-header .post-single-title { display: none !important; }
+    html body .contents_style.nine-briefing-post .nbp-aside-title {
+      margin: 0 0 40px !important; font-family: var(--font-serif) !important; font-weight: 400 !important;
+      font-size: clamp(30px, 2.8vw, 40px) !important; line-height: 1.5 !important; letter-spacing: -.03em !important; color: #000 !important;
+      word-break: keep-all;
+    }
+    html body .contents_style.nine-briefing-post .nbp-toc { margin: 0 !important; padding: 0 !important; list-style: none !important; }
+    html body .contents_style.nine-briefing-post .nbp-toc li {
+      margin: 0 !important; padding: 0 !important; border-top: 1px solid #e5e5e5; font-size: 0 !important;
+    }
+    html body .contents_style.nine-briefing-post .nbp-toc li:last-child { border-bottom: 1px solid #e5e5e5; }
+    html body .contents_style.nine-briefing-post .nbp-toc li::marker { content: none; }
+    html body .contents_style.nine-briefing-post .nbp-toc a {
+      display: block; padding: 20px 0; font: 700 18px/1.5 var(--font-ui) !important; letter-spacing: -.02em;
+      color: #c4c4c4 !important; text-decoration: none !important; transition: color .2s; word-break: keep-all;
+    }
+    html body .contents_style.nine-briefing-post .nbp-toc a:hover { color: #767676 !important; }
+    html body .contents_style.nine-briefing-post .nbp-toc li.is-on a { color: #000 !important; }
+    html body .contents_style.nine-briefing-post .nbp-sec { padding: 0 0 72px; }
+    html body .contents_style.nine-briefing-post .nbp-sec > :first-child { margin-top: 0 !important; }
+    html body .contents_style.nine-briefing-post .nbp-main .nbp-sec > :is(h2, table.nbp-heading-wrap) { margin: 0 0 16px !important; }
+    html body .contents_style.nine-briefing-post .nbp-main h2 {
+      padding: 0 !important; border: 0 !important; background: none !important;
+      font: 700 16px/1.5 var(--font-ui) !important; letter-spacing: 0 !important; color: #000 !important;
+    }
+    html.dark body .contents_style.nine-briefing-post :is(.nbp-aside-title, .nbp-toc li.is-on a, .nbp-main h2) { color: var(--dk-text, #e8eef7) !important; }
+    html.dark body .contents_style.nine-briefing-post .nbp-toc a { color: var(--dk-mute, #5b6a85) !important; }
+    html.dark body .contents_style.nine-briefing-post .nbp-toc li { border-color: var(--dk-line, #2a3750); }
   }
-  html body .contents_style.nine-briefing-post .nbp-sec--lead { border-top: 0; padding-top: 8px !important; }
-  html body .contents_style.nine-briefing-post .nbp-sec--tail { display: block !important; }
-  html body .contents_style.nine-briefing-post .nbp-sec-head { position: sticky; top: 96px; }
-  html body .contents_style.nine-briefing-post .nbp-sec-body { min-width: 0; }
-  html body .contents_style.nine-briefing-post .nbp-sec-body > :first-child { margin-top: 0 !important; }
-  html body .contents_style.nine-briefing-post .nbp-sec-no {
-    display: block; margin: 0 0 14px; font: 600 15px/1 var(--font-ui) !important; letter-spacing: .02em; color: #3617ce;
-  }
-  html body .contents_style.nine-briefing-post .nbp-sec-head :is(h2, table) { margin: 0 !important; }
-  html body .contents_style.nine-briefing-post .nbp-sec-head h2 {
-    padding: 0 !important; border: 0 !important; background: none !important;
-    font-size: 28px !important; line-height: 1.45 !important; word-break: keep-all;
-  }
-  html.dark body .contents_style.nine-briefing-post .nbp-sec-no { color: var(--dk-sub, #a9c2e6); }
-  @media (max-width: 900px) {
-    html body .contents_style.nine-briefing-post .nbp-sec { display: block !important; padding: 40px 0 !important; }
-    html body .contents_style.nine-briefing-post .nbp-sec-head { position: static; margin-bottom: 18px; }
-    html body .contents_style.nine-briefing-post .nbp-sec-head h2 { font-size: 22px !important; }
+  @media (max-width: 1000px) {
+    html body .contents_style.nine-briefing-post .nbp-aside { display: none !important; }
   }
 }
