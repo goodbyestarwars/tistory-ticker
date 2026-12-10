@@ -9509,8 +9509,7 @@ html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-
   @media (min-width:1101px) {
     html body#tt-body-index .home-editorial-page #homeEconomicNews.home-block-column { align-self:stretch!important; }
     html body#tt-body-index .home-editorial-page #homeEconomicNews.home-block-column > .home-economic-content { flex:1 1 auto!important; display:flex!important; flex-direction:column!important; }
-    /* 뉴스 목록은 칸 높이를 정하지 않고(기여 0) 왼쪽 시장판 높이를 채운다. 넘치는 줄은 home-economic-news.js가 숨긴다(2026-12-10). */
-    html body#tt-body-index .home-editorial-page #homeEconomicNews.home-block-column > .home-economic-content { min-height:0!important; }
+    /* 뉴스 목록은 칸 높이를 정하지 않고(기여 0) 왼쪽 시장판 높이에 맞춘다(미국 모드는 아래에 글로벌 지수·야간선물). 넘치는 줄은 home-economic-news.js가 숨긴다(2026-12-10). */
     html body#tt-body-index .home-editorial-page #homeEconomicNews.home-block-column > .home-economic-content > .hen-list { flex:1 1 0!important; overflow:hidden!important; }
   }
 }

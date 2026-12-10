@@ -28,9 +28,11 @@
   var COMPACT_MAX = 50;
   // 모바일 하단 탭 모드(body.m-tabs)에서만 처음 10건 + 더보기(10건씩, 상한 50). PC는 기존 10건 그대로.
   function compact() { return !!(document.body && document.body.classList.contains('m-tabs')); }
-  // PC 2단(1101px 이상)은 왼쪽 시장판 높이만큼 뉴스를 채운다(2026-12-10 사용자 "좌/우 밸런스가 너무 안맞아").
-  // 최대 PC_FILL_MAX건을 그린 뒤 칸 밖으로 넘치는 줄은 숨긴다. 최소 10건(기존 PC 건수)은 항상 보인다.
+  // PC 2단(1101px 이상)은 왼쪽 시장판 높이에 맞춰 뉴스 줄 수를 정한다(2026-12-10 사용자 "좌/우 밸런스가 너무 안맞아").
+  // 최대 PC_FILL_MAX건을 그린 뒤 칸 밖으로 넘치는 줄은 숨긴다. 미국 모드는 글로벌 지수·야간선물이 뉴스 아래로 오므로(skin-main
+  // placeHomeMarketCards) 줄 수가 10건보다 줄 수 있고, 최소 PC_FILL_MIN건은 항상 보인다.
   var PC_BASE = 10;
+  var PC_FILL_MIN = 6;
   var PC_FILL_MAX = 40;
   var FILL_MIN_WIDTH = 1101;
   function desktopFill() { return !compact() && (global.innerWidth || 0) >= FILL_MIN_WIDTH; }
@@ -330,12 +332,12 @@
     var shown = rowEls.length;
     if (fill) {
       var top = list.getBoundingClientRect().top;
-      var base = rowEls[Math.min(PC_BASE, rowEls.length) - 1].getBoundingClientRect().bottom;
+      var base = rowEls[Math.min(PC_FILL_MIN, rowEls.length) - 1].getBoundingClientRect().bottom;
       list.style.minHeight = Math.ceil(base - top + 2) + 'px';
       var limit = list.getBoundingClientRect().bottom + 1;
       shown = 0;
       rowEls.forEach(function (row, index) {
-        if (index >= PC_BASE && row.getBoundingClientRect().bottom > limit) row.style.display = 'none';
+        if (index >= PC_FILL_MIN && row.getBoundingClientRect().bottom > limit) row.style.display = 'none';
         else shown += 1;
       });
     } else {
