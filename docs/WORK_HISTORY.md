@@ -5,6 +5,11 @@
 - 검증: 정적 Playwright 미리보기(모의 카드) PC·모바일 전후. test_home_weekly_report_css·closed_briefing·weekend_native_content·closed_countdown 통과, test_weekend_dashboard 3건은 수정 전과 동일 실패(기준선).
 - 배포: master → Pages. 미완료: 운영 API의 주간 목록 description 실제 채움 비율 미확인(이 환경에서 VM 접속 차단).
 
+## 2026-12-10 증시온도 거래대금 상위 섹터 NEW 배지 간격
+- 목적: 사용자 지적 "자동차 뒤에 NEW가 너무 딱 붙었다". 레이어(np.np) 안 margin-left 6px·padding이 style.css 비레이어 리셋에 져 0으로 계산됨.
+- 변경: `css/market-temp.css` `.mt-sf-chg` margin-left·`.is-new` padding에 !important, `js/skin-main.js` 증시온도 자산 버전 20261210-new-gap.
+- 검증: 운영 계산값 확인(수정 전 margin 0). 배포 후 재확인.
+
 ## 2026-12-10 하단 법률·이용 안내 및 릴리스 노트 갱신
 - 목적: 사용자 요청. 현재 메뉴 표시명, 공개 가상자산 탭, 메모·MY 처리, GAS 조회 이전, 최신 학습 및 검색 기능과 기존 안내 정합성 개선.
 - 변경: `legal/terms.html`, `legal/privacy.html`, `legal/opensource-license.html`, `release-notes.html`, `legal/guide.html`. 기존 시행일·문의 이메일·과거 이력 및 라이선스 고지 유지. 서버·스킨·권한·주문 설정 불변.
