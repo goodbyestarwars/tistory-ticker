@@ -380,6 +380,12 @@ def build(conn, week52_cache_file, kofia, now_kst=None):
         data.attach_flow_multiple(industry_flow, baselines)
     except Exception:
         LOGGER.exception('테마 평소 대비 배수 계산 실패 - 거래대금 순위는 그대로 낸다')
+    # 2026-12-10 사용자 결정: HOT 섹터는 평소(5거래일 평균) 대비 거래대금 배수 1위. 이미 받은 시세·DB만 쓴다.
+    hot_sector = None
+    try:
+        hot_sector = data.hot_sector(quotes, universe, conn, today)
+    except Exception:
+        LOGGER.exception('HOT 섹터 배수 계산 실패 - 화면은 기존 거래대금 기준으로 물러난다')
     # 순위 변화의 비교 기준(직전 거래일 순위). 실패해도 흐름 자체는 그대로 낸다.
     industry_prev_date, industry_prev_ranks = None, {}
     try:
@@ -420,6 +426,8 @@ def build(conn, week52_cache_file, kofia, now_kst=None):
         # 직전 거래일 업종 순위({테마: 순위})와 그 날짜. 비교할 날이 없으면 None/{}.
         'industryFlowPreviousDate': industry_prev_date,
         'industryFlowPreviousRanks': industry_prev_ranks,
+        # 평소 대비 거래대금 배수 기준 HOT 섹터(없으면 None - 화면이 기존 기준으로 물러난다).
+        'industryHotSector': hot_sector,
         # 전종목(코스피+코스닥) 등락 종목 수. 위 컴포넌트들은 섹터 풀 237종목 기준이라
         # 시장 전체 그림과 다르다 - 화면이 둘을 구분해 보여줄 수 있게 함께 싣는다.
         # 조회 실패·키 미설정이면 None이고, 온도 계산에는 전혀 관여하지 않는다.

@@ -263,5 +263,77 @@ class FlowMultipleTest(unittest.TestCase):
     def test_empty_codes_does_not_query(self):
         self.assertEqual(data.baseline_trade_amounts(self.conn, [], '2026-09-01'), {})
 
+
+class HotSectorByMultipleTest(unittest.TestCase):
+    """2026-12-10 사용자 결정: HOT = 오늘 거래대금 ÷ 최근 5거래일 평균 배수 1위(거래대금 1위가 아니다)."""
+
+    def setUp(self):
+        import sqlite3
+        self.conn = sqlite3.connect(':memory:')
+        self.conn.execute('CREATE TABLE daily_prices (code TEXT, date TEXT, open REAL,'
+                          ' high REAL, low REAL, close REAL, volume INTEGER, PRIMARY KEY (code, date))')
+        # 평소 하루 거래대금(원): 대형 A1·A2 각 5,000억, 중형 B1·B2 각 400억, 소형 C1·C2 각 100억, 단독 D1 1,000억.
+        base = {'A1': 5000e8, 'A2': 5000e8, 'B1': 400e8, 'B2': 400e8, 'C1': 100e8, 'C2': 100e8, 'D1': 1000e8}
+        rows = []
+        for i in range(1, 8):   # 7거래일 기록, 최근 5일만 평소값으로 쓴다
+            day = '2026-12-%02d' % i
+            for code, amt in base.items():
+                rows.append((code, day, 0, 0, 0, amt / 1000, 1000))
+        self.conn.executemany('INSERT INTO daily_prices VALUES (?,?,?,?,?,?,?)', rows)
+        self.conn.commit()
+        self._orig = data.build_industry_flow
+
+    def tearDown(self):
+        data.build_industry_flow = self._orig
+        self.conn.close()
+
+    def _rows(self, spec):
+        out = []
+        for name, rate, stocks in spec:
+            out.append({'industry': name, 'avg_change_rate': rate, 'stock_count': len(stocks),
+                        'trade_amount': sum(a for _, a in stocks),
+                        'stocks': [{'code': c, 'trade_amount': a} for c, a in stocks]})
+        out.sort(key=lambda r: -r['trade_amount'])
+        return out
+
+    def _hot(self, spec):
+        rows = self._rows(spec)
+        data.build_industry_flow = lambda *a, **k: [dict(r, stocks=list(r['stocks'])) for r in rows]
+        return data.hot_sector([], [], self.conn, '2026-12-10')
+
+    def test_multiple_beats_absolute_amount(self):
+        hot = self._hot([
+            ('반도체', 2.0, [('A1', 6000e8), ('A2', 6000e8)]),   # 1.2배, 거래대금 1위
+            ('IT서비스', 4.0, [('B1', 1200e8), ('B2', 1200e8)]),  # 3.0배
+        ])
+        self.assertEqual(hot['industry'], 'IT서비스')
+        self.assertAlmostEqual(hot['flow_multiple'], 3.0)
+        self.assertEqual(hot['amount_rank'], 2)
+        self.assertTrue(hot['rising'])
+        self.assertEqual(hot['baseline_days'], 5)
+
+    def test_small_or_single_stock_sector_is_not_hot(self):
+        hot = self._hot([
+            ('반도체', 1.0, [('A1', 6000e8), ('A2', 6000e8)]),   # 1.2배
+            ('소형', 9.0, [('C1', 1000e8), ('C2', 1000e8)]),     # 10배지만 평소 200억 < 500억
+            ('단독', 9.0, [('D1', 9000e8)]),                     # 9배지만 종목 1개
+        ])
+        self.assertEqual(hot['industry'], '반도체')
+
+    def test_rising_sector_preferred_then_falls_back(self):
+        hot = self._hot([
+            ('반도체', 0.5, [('A1', 6000e8), ('A2', 6000e8)]),
+            ('IT서비스', -1.0, [('B1', 1200e8), ('B2', 1200e8)]),
+        ])
+        self.assertEqual(hot['industry'], '반도체')
+        hot = self._hot([('IT서비스', -1.0, [('B1', 1200e8), ('B2', 1200e8)])])
+        self.assertEqual(hot['industry'], 'IT서비스')
+        self.assertFalse(hot['rising'])
+
+    def test_no_eligible_sector_gives_none(self):
+        self.assertIsNone(self._hot([('소형', 1.0, [('C1', 500e8), ('C2', 500e8)])]))
+        self.assertIsNone(self._hot([]))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

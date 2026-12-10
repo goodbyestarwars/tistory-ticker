@@ -679,7 +679,7 @@ BASELINE_DAYS = 20          # "평소"의 기준 창. 한 달 남짓 거래일.
 MIN_BASELINE_DAYS = 5       # 이보다 이력이 적은 종목은 기준선에서 뺀다(신규 상장 등)
 
 
-def baseline_trade_amounts(conn, codes, today_kst, days=BASELINE_DAYS):
+def baseline_trade_amounts(conn, codes, today_kst, days=BASELINE_DAYS, min_days=MIN_BASELINE_DAYS):
     """종목별 '평소 하루 거래대금'(최근 days 거래일 평균)을 낸다.
 
     2026-09-02 사용자 요청("돈이 도는 흐름을 보고싶어"). 거래대금 절대액만 보면 덩치
@@ -704,7 +704,7 @@ def baseline_trade_amounts(conn, codes, today_kst, days=BASELINE_DAYS):
     ).fetchall()
     out = {}
     for code, avg_amt, n in rows:
-        if avg_amt and n >= MIN_BASELINE_DAYS:
+        if avg_amt and n >= min(int(min_days), int(days)):
             out[code] = avg_amt
     return out
 
@@ -731,3 +731,56 @@ def attach_flow_multiple(rows, baselines):
         row['baseline_stock_count'] = covered
         row['flow_multiple'] = (today / base) if base > 0 else None
     return rows
+
+
+# ---- 오늘의 HOT 섹터(2026-12-10 사용자 결정) ----
+# 거래대금 절대값 1위는 덩치 순서라 매일 삼성전자·SK하이닉스가 든 반도체가 뽑혔다.
+# 사용자 결정: 섹터별 '오늘 거래대금 ÷ 최근 5거래일 평균 하루 거래대금' 배수로 순위를 매긴다(20일 대신 5일).
+HOT_BASELINE_DAYS = 5
+HOT_MIN_BASELINE_DAYS = 3          # 5일 중 3일 이상 이력이 있어야 평소값으로 쓴다(신규 상장 등 제외)
+HOT_MIN_BASELINE_AMOUNT = 500e8    # 안전장치 1: 평소 하루 500억 미만 섹터는 배수만 튀기 쉬워 제외
+HOT_MIN_STOCKS = 2                 # 안전장치 2: 기준선이 있는 종목 2개 이상(한 종목 뉴스가 섹터 HOT이 되지 않게)
+
+
+def hot_sector(quotes, universe, conn, today_kst):
+    """평소(최근 5거래일 평균) 대비 오늘 거래대금 배수가 가장 큰 섹터를 고른다.
+
+    오늘 값은 장중 누적이고 평소값은 하루 전체라 장중 배수는 1보다 작게 나올 수 있다.
+    모든 섹터가 같은 시각 기준이라 순위 비교에는 문제가 없으며, 화면은 '장중 누적'임을 함께 적는다.
+    분자·분모는 기준선이 있는 같은 종목 집합으로 계산한다(attach_flow_multiple과 같은 규칙).
+    평균 상승 섹터를 먼저 고르고, 없으면 배수 1위를 하락 섹터로 표시하도록 rising=False로 낸다.
+    """
+    rows = build_industry_flow(quotes, universe, top_n=1000, stocks_per=1000)
+    if not rows:
+        return None
+    codes = sorted({s['code'] for r in rows for s in r['stocks'] if s.get('code')})
+    baselines = baseline_trade_amounts(conn, codes, today_kst, days=HOT_BASELINE_DAYS,
+                                       min_days=HOT_MIN_BASELINE_DAYS)
+    attach_flow_multiple(rows, baselines)
+    amount_rank = {r['industry']: i + 1 for i, r in enumerate(rows)}
+    eligible = [r for r in rows
+                if r.get('flow_multiple') is not None
+                and (r.get('baseline_trade_amount') or 0) >= HOT_MIN_BASELINE_AMOUNT
+                and (r.get('baseline_stock_count') or 0) >= HOT_MIN_STOCKS]
+    if not eligible:
+        return None
+    eligible.sort(key=lambda r: (-r['flow_multiple'], -(r['trade_amount'] or 0)))
+    rising = [r for r in eligible if (r.get('avg_change_rate') or 0) > 0]
+    pick = (rising or eligible)[0]
+    return {
+        'industry': pick['industry'],
+        'flow_multiple': pick['flow_multiple'],
+        'baseline_days': HOT_BASELINE_DAYS,
+        'baseline_trade_amount': pick['baseline_trade_amount'],
+        'trade_amount': pick['trade_amount'],
+        'avg_change_rate': pick['avg_change_rate'],
+        'stock_count': pick['stock_count'],
+        'baseline_stock_count': pick['baseline_stock_count'],
+        'amount_rank': amount_rank.get(pick['industry']),
+        'multiple_rank': eligible.index(pick) + 1,
+        'rising': bool(rising),
+        'eligible_count': len(eligible),
+        'rule': {'minBaselineAmount': HOT_MIN_BASELINE_AMOUNT, 'minStocks': HOT_MIN_STOCKS,
+                 'minBaselineDays': HOT_MIN_BASELINE_DAYS},
+        'stocks': pick['stocks'][:8],
+    }

@@ -1451,6 +1451,17 @@
     return top[0] ? Object.assign({}, top[0], { __hotRank: 1 }) : null;
   }
 
+  // 2026-12-10 사용자 결정: HOT은 평소(최근 5거래일 평균) 대비 오늘 거래대금 배수 1위(서버 hotSector).
+  // 서버가 아직 배포 전이거나 값을 못 낸 경우만 위 거래대금 기준으로 물러난다.
+  function hotFromPayload_(payload, rows) {
+    var hot = payload && payload.hotSector;
+    var multiple = hot && indicatorNumber_(hot.flow_multiple);
+    if (!hot || !hot.industry || multiple === null) return hotSectorRow_(rows);
+    var index = -1;
+    (rows || []).slice(0, SECTOR_FLOW_TOP).forEach(function (row, i) { if (index < 0 && row.industry === hot.industry) index = i; });
+    return Object.assign({}, hot, { __byMultiple: true, __hotRank: index + 1, __asOf: String(payload.updatedAt || '') });
+  }
+
   // 2026-12-09 사용자 지적: HOT 섹터가 업종 로테이션 지도에서 이름표 없이 묻혀 안 보였다.
   // 같은 분류(familiar-v3) 이름을 공유해 지도가 해당 점을 강조하게 한다(값·분류는 각자 원본 그대로).
   function announceHotSector_(name) {
@@ -1475,9 +1486,15 @@
     var amount = sectorFlowAmountText_(row);
     if (amount) parts.push('거래대금 ' + amount);
     var leadRate = lead ? Number(lead.change_rate) : NaN;
-    var headline = '오늘 거래대금 상위 섹터 ' + (row.__hotRank || 1) + '위 · ' + parts.join(' · ')
+    if (row.__byMultiple) {
+      var hm = /(\d{2}):(\d{2})/.exec(row.__asOf.slice(11)), clock = hm ? hm[1] + ':' + hm[2] : '';
+      // 오늘 값은 장중 누적, 평소값은 하루 전체 평균이라 장중에는 1배보다 작을 수 있다(순위 비교는 같은 시각 기준).
+      var intraday = clock && clock >= '09:00' && clock < '15:30';
+      parts.unshift('평소(5일 평균) 대비 ' + Number(row.flow_multiple).toFixed(1) + '배' + (intraday ? '(' + clock + ' 장중 누적)' : ''));
+    }
+    var headline = (row.__byMultiple ? '' : '오늘 거래대금 상위 섹터 ' + (row.__hotRank || 1) + '위 · ') + parts.join(' · ')
       + (lead && isFinite(leadRate) ? ' · ' + lead.name + ' ' + (leadRate > 0 ? '+' : '') + leadRate.toFixed(1) + '% 선두' : '');
-    var themeLabel = rate !== null && rate > 0 ? '오늘 <b class="mt-hot-hot">HOT</b> 섹터' : '오늘 거래 집중 섹터';
+    var themeLabel = rate !== null && rate > 0 ? '오늘 <b class="mt-hot-hot">HOT</b> 섹터' : row.__byMultiple ? '오늘 거래 급증 섹터' : '오늘 거래 집중 섹터';
     if (rate !== null && rate < 0) headline += ' · 평균 하락 중';
     strip.innerHTML = '<span class="mt-hot-icon" aria-hidden="true">' + (rate !== null && rate > 0 ? '🔥' : '↔') + '</span>'
       + '<span class="mt-hot-label">' + themeLabel + ' <b class="mt-hot-name">' + escapeHtml(String(row.industry)) + '</b></span>'
@@ -1493,7 +1510,7 @@
     strip.hidden = false;
   }
 
-  function renderSectorFlow_(mount, rows) {
+  function renderSectorFlow_(mount, rows, hot) {
     if (!mount) return;
     var shown = (rows || []).slice(0, SECTOR_FLOW_TOP);
     if (!shown.length) { mount.innerHTML = ''; return; }
@@ -1503,8 +1520,8 @@
     }, 0);
     var picksByRow = selectMoneyPicks_(shown);
     // HOT 줄과 같은 기준(hotSectorRow_)이며, HOT 줄이 🔥를 쓰는 평균 상승일 때만 표시한다.
-    var hotRow = hotSectorRow_(rows), hotRate = hotRow && indicatorNumber_(hotRow.avg_change_rate);
-    var hotIndex = hotRow && hotRate !== null && hotRate > 0 ? hotRow.__hotRank - 1 : -1;
+    var hotRow = hot === undefined ? hotSectorRow_(rows) : hot, hotRate = hotRow && indicatorNumber_(hotRow.avg_change_rate);
+    var hotIndex = hotRow && hotRate !== null && hotRate > 0 && hotRow.__hotRank > 0 ? hotRow.__hotRank - 1 : -1;
     var tracking = mount.querySelector('[data-pick-track]');
     var trackingHtml = tracking && tracking.outerHTML;
     var basis = '대동여지도와 같은 공통 업종으로 기존 수집 표본(약 240종목)을 중복 없이 묶었습니다. 표본 내 거래대금(현재가×누적거래량 추정) 순서이며 전종목 업종 거래대금 합계는 아닙니다. 막대는 1위 대비 비율이며, 행을 누르면 표본 구성종목이 열립니다.';
@@ -1546,16 +1563,17 @@
       .then(function (body) {
         var payload = body && body.data ? body.data : body;
         var rows = commonSectorRows_(payload);
-        renderHotTheme_(hotSectorRow_(rows));
+        var hot = hotFromPayload_(payload, rows);
+        renderHotTheme_(hot);
         if (!rows.length && mount.__mtSectorHasRows) throw new Error('업종 자료 지연');
         // 기준 시각은 서버가 순위를 받아 둔 시각이다(화면을 열어 본 시각이 아니다). 순위가 같아도 시각이 바뀌면 머리말만 갱신한다.
         var asOf = sectorAsOf_(payload, kstClock_(Date.now()).date);
         if (asOf) mount.setAttribute('data-sf-date', asOf);
-        var key = JSON.stringify(rows) + '|' + asOf;
+        var key = JSON.stringify(rows) + '|' + asOf + '|' + (hot && hot.industry || '');
         if (mount.__mtSectorKey === key) return;
         // 상세를 읽는 동안 목록을 교체해 포커스·선택한 섹터를 바꾸지 않는다.
         if (mount.__mtTrackingPending || mount.contains(document.activeElement) || mount.querySelector('.mt-sf-row.is-open, details[open]')) return;
-        renderSectorFlow_(mount, rows);
+        renderSectorFlow_(mount, rows, hot);
         mount.__mtSectorKey = key;
         mount.__mtSectorHasRows = rows.length > 0;
       });
