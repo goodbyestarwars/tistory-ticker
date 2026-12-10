@@ -53,9 +53,20 @@ window.NineHomeBriefing = window.NineHomeBriefing || {
     cards.forEach(function (card, index) {
       // 티스토리 요약은 글 맨 앞 HTML 주석(작업 메모)까지 글자로 담는다(2026-11-20 1315번). 주석 끝(-->) 뒤 본문부터 보인다.
       var excerpt = card.querySelector('.post-excerpt');
-      var excerptText = excerpt ? excerpt.textContent : '';
-      var commentEnd = excerptText.indexOf('-->');
-      if (commentEnd !== -1 && commentEnd < 1200) excerpt.textContent = excerptText.slice(commentEnd + 3).trim();
+      if (excerpt) {
+        // 신문 단 미리보기(2026-12-10): <br>은 띄어쓰기로 바꿔 줄 사이 글자가 붙지 않게 하고, 공백을 하나로 접고,
+        // 본문 첫머리가 제목을 되풀이하면 그 부분을 뺀다. 요약 생성·외부 호출은 하지 않는다.
+        Array.prototype.forEach.call(excerpt.querySelectorAll('br'), function (br) { br.replaceWith(' '); });
+        var excerptText = excerpt.textContent;
+        var commentEnd = excerptText.indexOf('-->');
+        if (commentEnd !== -1 && commentEnd < 1200) excerptText = excerptText.slice(commentEnd + 3);
+        excerptText = excerptText.replace(/\s+/g, ' ').trim();
+        var titleEl = card.querySelector('.post-title');
+        var titleText = titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : '';
+        if (titleText && excerptText.indexOf(titleText) === 0) excerptText = excerptText.slice(titleText.length).replace(/^[\s\-–—:·|]+/, '');
+        excerpt.textContent = excerptText;
+        if (!excerptText) excerpt.hidden = true;
+      }
       card.classList.add('home-briefing-card');
       card.setAttribute('data-briefing-number', String(index + 1).padStart(2, '0'));
       track.appendChild(card);
