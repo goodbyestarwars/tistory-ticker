@@ -4234,6 +4234,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
   /* ── 인덱스 요약 텍스트 줄바꿈 개선 ── */
   document.querySelectorAll('.post-excerpt').forEach(function(el) {
+    /* 홈 시장 이야기(신문 단)는 NineHomeBriefing.build가 한 덩어리 문단으로 정리한다 - 줄바꿈을 다시 넣지 않는다(2026-12-10). */
+    if (el.closest('.home-briefing-card')) return;
     /* innerHTML 기반 처리: 티스토리가 삽입한 <br> 보존 */
     var raw = el.innerHTML;
     /* ① <br> → \n */
