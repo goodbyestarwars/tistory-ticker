@@ -1151,17 +1151,33 @@
     else if (now-prices.pendingSince>=TREND_HOLD_MS) {prices.shownDir=dir;prices.pendingDir=null;}
     return prices.shownDir;
   }
+  // 2026-12-10 사용자 지적: 갭상승 뒤 밀린 종목(전일 대비 +5.48%, 시가 대비 -4.55%)에 '당일 범위 하단'과
+  // 파란 강한 하락 화살표만 보여 머리말 등락률과 반대로 읽혔다. 머리말과 같은 실시간 전일 대비 등락률을
+  // 앞에 적고, 갭 이후 되돌림을 이름 붙이며, 당일 기준 강한 흐름은 전일 대비와 같은 방향일 때만 표시한다.
+  function prevCloseRate() {
+    var q=state.lastRealtimeQuote, rate=q && !q.delayed && (!q.code || q.code===state.code) ? Number(q.changeRate) : NaN;
+    return Number.isFinite(rate) ? rate : null;
+  }
   function todayStats(now, price) {
     var sm=state.summary, today=kstDay(now);
     if (!sm || String(sm.date || '').replace(/-/g,'')!==today) return null;
-    var open=Number(sm.open), high=Number(sm.high), low=Number(sm.low);
-    return {rate:open>0 ? (price/open-1)*100 : null,
+    var open=Number(sm.open), high=Number(sm.high), low=Number(sm.low), prev=prevCloseRate();
+    var prevClose=prev!=null && prev>-100 ? price/(1+prev/100) : null, gap='';
+    if (open>0 && prevClose>0) {
+      if (open>prevClose && price<open) gap=price>prevClose ? '갭상승 후 밀림' : '갭상승분 반납';
+      else if (open<prevClose && price>open) gap=price<prevClose ? '갭하락 후 반등' : '갭하락분 회복';
+    }
+    return {rate:open>0 ? (price/open-1)*100 : null, prev:prev, gap:gap,
       pos:high>low && price>=low && price<=high ? (price-low)/(high-low) : null};
+  }
+  function againstPrev(stats, up) {
+    return !!stats && stats.prev!=null && (up ? stats.prev<0 : stats.prev>0);
   }
   function todayContext(now, price) {
     var stats=todayStats(now, price), parts=[];
     if (!stats) return '';
-    if (stats.rate!=null) parts.push('시가 대비 '+(stats.rate>0?'+':'')+stats.rate.toFixed(2)+'%');
+    if (stats.prev!=null) parts.push('전일 대비 '+(stats.prev>0?'+':'')+stats.prev.toFixed(2)+'%');
+    if (stats.rate!=null) parts.push('시가 대비 '+(stats.rate>0?'+':'')+stats.rate.toFixed(2)+'%'+(stats.gap ? '('+stats.gap+')' : ''));
     if (stats.pos!=null)
       parts.push('당일 범위 '+(stats.pos>=2/3?'상단':stats.pos<=1/3?'하단':'중간')+'('+Math.round(stats.pos*100)+'%)');
     return parts.join(' · ');
@@ -1172,13 +1188,14 @@
     if (prices.pendingDir || (dir!=='up' && dir!=='down')) return '';
     var up=dir==='up';
     if (trend.structure===(up ? '고점·저점 높임' : '고점·저점 낮춤')) return dir;
-    if (stats && stats.rate!=null && stats.pos!=null
+    if (stats && stats.rate!=null && stats.pos!=null && !againstPrev(stats, up)
         && (up ? stats.rate>0 && stats.pos>=2/3 : stats.rate<0 && stats.pos<=1/3)) return dir;
     return '';
   }
   function dayStrongDir(stats) {
     if (!stats || stats.rate==null || stats.pos==null) return '';
-    return stats.rate>0 && stats.pos>=2/3 ? 'up' : stats.rate<0 && stats.pos<=1/3 ? 'down' : '';
+    var dir=stats.rate>0 && stats.pos>=2/3 ? 'up' : stats.rate<0 && stats.pos<=1/3 ? 'down' : '';
+    return dir && !againstPrev(stats, dir==='up') ? dir : '';
   }
   // 2026-12-09 사용자 결정(1번): 표시된 최대 10단계 누적 잔량 차이도 흐름 판단에 넣되, 잔량은 허수 주문일 수 있어
   // 보조 근거로만 쓴다. 1.5배 이상 한쪽으로 쏠렸고 체결 쪽 방향(최근 흐름·전환 확인 중 방향, 관측 전이면 당일 흐름)과
