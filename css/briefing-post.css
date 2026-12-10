@@ -342,7 +342,7 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
 @layer np.np.flat {
   @media (min-width: 1001px) {
     html body .contents_style.nine-briefing-post .nbp-layout { grid-template-columns: minmax(280px, 398fr) minmax(0, 750fr) !important; column-gap: clamp(48px, 6.4vw, 92px) !important; }
-    html body .contents_style.nine-briefing-post .nbp-aside p.nbp-aside-title { font-size: clamp(34px, 3.9vw, 56px) !important; line-height: 1.5 !important; margin-bottom: 48px !important; }
+    html body .contents_style.nine-briefing-post .nbp-aside p.nbp-aside-title { font-size: clamp(30px, 2.6vw, 40px) !important; line-height: 1.5 !important; margin-bottom: 40px !important; /* 12-10 "줄이자": 긴 제목이 5줄 → 3줄 */ }
     html body .contents_style.nine-briefing-post .nbp-toc a { font-size: 20px !important; line-height: 1.6 !important; padding: 22px 0 !important; }
     html body .contents_style.nine-briefing-post .nbp-main :is(p, li):not(.nbp-subhead, .nbp-note, .nbp-basis) { font-size: 24px !important; line-height: 1.8 !important; }
     html body .contents_style.nine-briefing-post .nbp-main table :is(td, th) { font-size: 18px !important; }
