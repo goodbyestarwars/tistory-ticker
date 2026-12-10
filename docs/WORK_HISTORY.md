@@ -9,6 +9,19 @@
 - 변경: `js/skin-menu.js` 메뉴 라벨, `js/market-map.js` aria-label·분야(그룹) 정렬을 오늘 평균 등락률 내림차순(미확인은 0으로 두지 않고 뒤, 동률은 시총 합→이름)으로, 종목 목록은 기존 시총 순 유지. `js/market-temp.js` 거래대금 상위 섹터 표의 HOT 섹터(hotSectorRow_, 평균 상승일 때만) 이름 앞 🔥, 안내 문구 명칭. `js/system-health.js` 화면명. 캐시 버전 market-temp `20261210-hot-fire`, market-map `20261210-rate-sort`.
 - 검증: test_market_map_extra_quotes(상승률 정렬 단언 추가)·graph 통과, utf8 guard 통과, Playwright로 섹터 표 PC/모바일/다크 확인(🔥는 HOT 행만, 하락 HOT엔 없음). test_market_map·zoom·ui_ia 뉴스 4건 실패는 수정 전과 동일(기준선), market_map_ui·compact_ui는 msedge 없음.
 - 배포: master → Pages. 미완료: 법률·이용안내·릴리스 노트 HTML과 학습 검색 색인의 '마켓 대동여지도' 표기는 별도 범위로 그대로 둠. 운영 화면 확인.
+## 2026-12-10 기업분석 이야기 지배구조·경영권 승계 추가
+- 목적: 사용자 요청. 재무제표와 주가의 관계에서 이사회·대주주·경영권 승계 및 일반주주 이해관계로 확장.
+- 변경: `learn/company-analysis.html` 배당수익률 뒤 5개 카드(이사회, 지분·의결권, 승계, 주가 누르기·지배구조 할인, DART/KIND 확인), 가상 사례·SVG·표·퀴즈 2개·공식 법령 링크. 기존 ID·공통 CSS/JS·skin.html 유지.
+- 검증: 원문 기반 치환 앵커, ID 중복/내부 링크, section 개폐 수, U+FFFD 검사. 상법·상증세법·자본시장법 조문 확인. 실제 브라우저 PC/모바일/다크 미검증.
+- 배포: master → Pages. 이력 보존, 배포 완료 여부는 별도 확인.
+
+
+## 2026-12-10 뉴스 주별·월별 핵심 키워드 표 강조
+- 목적: 사용자 요청("주별, 월별 표는 좋은데 좀 눈에 띄게"). 집계·데이터·API는 변경 없음(화면 표시만).
+- 변경: `js/main-news.js` 기간 표 키워드를 쉼표 글자 → 칩(`.mn-period-chip`, 1순위 `.is-top` 채움), 오늘이 든 기간 행 `.is-current`+`진행 중` 배지·aria-current, 빈/실패 행 `.is-empty` 흐리게, 주차 열 50→62px. `css/main-news.css` 기존 기간 표 블록 안에서 칩·현재 행·빈 행·다크(`--ui-*` 토큰)·모바일 규칙. `js/skin-main.js` `?v=20261210-keyword-chips-v1`.
+- 검증: Playwright 로컬 하네스(모의 키워드 응답, 실제 main-news.js·CSS)로 PC 1280·모바일 390·다크·주별/월별 전후 캡처, 콘솔 오류 없음. test_news_keyword_history_dates·test_news_keyword_cloud 통과, test_news_week·test_news_24h는 수정 전과 동일 실패(기준선).
+- 배포: master → Pages. 미완료: 운영 화면 실데이터 확인.
+
 ## 2026-12-10 호가창 '오늘 흐름'에 전일 대비 병기·갭 되돌림 표현
 - 목적: 사용자 지적(15:09 KST, KODEX SK하이닉스단일종목레버리지 전일 대비 +5.48%인데 한 줄은 '시가 대비 -4.55% · 당일 범위 하단'+파란 강한 하락 화살표).
 - 변경: `js/order-book.js` 한 줄 앞에 머리말과 같은 실시간 전일 대비 등락률, 시가 대비 뒤에 '갭상승 후 밀림/갭상승분 반납/갭하락 후 반등/갭하락분 회복'. 당일 기준(시가 대비+범위 끝) 강한 화살표는 전일 대비와 같은 방향일 때만(최근 5분 고점·저점 구조 화살표는 유지). `js/stock-workspace.js` 시각 없는 시세 틱은 직전 체결 시각을 이어 써 머리말 '체결시각 미제공' 깜빡임 제거.
