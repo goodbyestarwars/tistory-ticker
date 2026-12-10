@@ -1,7 +1,3 @@
-.dmi-shell {
-
-  color: #000;
-}
 /* 국내시장지표의 세 영역은 스킨의 상속 색상과 무관하게 검은색으로 통일한다.
    2026-08-21 코드 감사: .dmi-fund-card의 모든 자손(*) 유니버설 선택자가 걸려 있어서
    .dmi-fund-value.dmi-positive/.dmi-negative의 상승/하락 색(아래)이 한 번도 안
@@ -24,7 +20,7 @@
 /* 증시자금 카드 위 "종합 요약". 원래 js/kospi-futures.js의 .kf-ai와 같은 박스
    스타일이었으나 그쪽 참고의견은 2026-09-12 사용자 요청으로 제거됐다 - 이 규칙은
    독립적으로 유지된다. 글자색은 위 .dmi-shell .dmi-ai * 규칙(항상 검정)을 따른다. */
-.dmi-ai { padding: 12px 14px; margin-bottom: 14px; background: #f0f6ff; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.dmi-ai { margin-bottom: 14px; font-size: 13px; line-height: 1.6; }
 .dmi-ai-title { display: flex; align-items: center; gap: 6px; font-weight: 700; margin-bottom: 4px; }
 .dmi-ai-icon { flex: 0 0 auto; }
 .dmi-ai p { margin: 0; }
@@ -80,38 +76,29 @@
   0%, 100% { opacity: 1; }
   50% { opacity: .35; }
 }
-.dmi-heading h2,
-.dmi-subheading h3,
-.dmi-muted,
-.dmi-heading h2 { font-size: 24px; }
-.dmi-spot-quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;  }
-.dmi-spot-card { min-width: 0; border: 1px solid #e4eaf2; border-radius: 12px; background: rgb(255, 254, 252); padding: 14px 16px; box-sizing: border-box; }
+.dmi-spot-quotes { grid-template-columns: repeat(2, minmax(0, 1fr));  }
+.dmi-spot-card { min-width: 0; box-sizing: border-box; }
 .dmi-spot-label { display: block; color: #64748b; font-size: 12px; font-weight: 600; }
 .dmi-spot-price { display: block; margin-top: 5px; color: #111827; font-size: 24px; line-height: 1.1; }
 .dmi-spot-change { display: block; margin-top: 5px; color: #64748b; font-size: 12px; font-weight: 600; }
 .dmi-spot-change.dmi-positive { color: var(--num-up) !important; }
 .dmi-spot-change.dmi-negative { color: var(--num-down) !important; }
 .dmi-subheading { margin: 28px 0 12px; }
-.dmi-subheading h3 { font-size: 18px; }
 .dmi-muted { color: #000; font-size: 13px; }
-.dmi-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dmi-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* 2026-08-14 요청: 증시자금 6개 카드를 2줄x3개로 - 카드 폭이 좁아지는 대신 한 화면에 더
    많이 보인다. 차트 그리드(코스피/코스닥)는 카드가 넓어야 하는 콘텐츠라 계속 2열로 둔다. */
 .dmi-fund-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));  }
 .dmi-panel,
 .dmi-fund-card,
-.dmi-flow-card { border: 1px solid #e4eaf2; border-radius: 16px; background: rgb(255, 254, 252); padding: 16px; box-sizing: border-box; }
-.dmi-panel { border: none; border-radius: 6px; padding: 0; overflow: hidden; }
-.dmi-panel-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 14px 0; font-size: 15px; font-weight: 700; }
-.dmi-chart-tools { display: flex; gap: 5px; margin-left: auto; }
-.dmi-chart-tools button { border: 1px solid #d7dee8; border-radius: 999px; background: rgb(255, 254, 252); color: #000; padding: 4px 9px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.dmi-flow-card { box-sizing: border-box; }
+.dmi-panel-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
+.dmi-chart-tools { display: flex; margin-left: auto; }
+.dmi-chart-tools button { border: 1px solid #d7dee8; background: rgb(255, 254, 252); color: #000; padding: 4px 9px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .dmi-chart-tools button:hover,
 .dmi-chart-tools button.is-active { border-color: #e11d48; color: #e11d48; }
 .dmi-tabs .dmi-draw-toggle,
-.dmi-tabs .dmi-draw-clear { border: 1px solid #d7dee8; border-radius: 999px; background: rgb(255, 254, 252); color: #000; padding: 4px 9px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap; }
-.dmi-tabs .dmi-draw-toggle:hover,
-.dmi-tabs .dmi-draw-toggle.is-active,
-.dmi-tabs .dmi-draw-clear:hover { border-color: #e11d48; color: #e11d48; }
+.dmi-tabs .dmi-draw-clear { cursor: pointer; font: inherit; font-weight: 600; white-space: nowrap; }
 .dmi-chart-tools .dmi-collapse-btn { width: 26px; height: 26px; padding: 0; border-radius: 6px; border-color: #e2e8f0; background: #f8fafc; color: #6b7280; font-size: 13px; line-height: 1; }
 .dmi-chart-tools .dmi-collapse-btn:hover { border-color: #cbd5e1; color: #374151; }
 /* !important: 접었을 때 "선 그리기"·"지우기" 버튼이 계속 보이는 리포트를 실측으로 파본
@@ -127,15 +114,14 @@
    보였다(리포트: kospi-futures.js 쪽은 패널에 테두리가 없어서 이 문제가 안 보였을 뿐).
    접힌 패널만 제 내용(제목줄) 높이로 줄어들도록 행 늘림에서 뺀다. */
 .dmi-panel.dmi-collapsed { align-self: start; }
-.dmi-tabs { display: flex; gap: 6px; margin: 10px 14px; }
-.dmi-tab { border: 1px solid #e2e8f0; border-radius: 999px; background: #f8fafc; color: #000; padding: 4px 12px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
-.dmi-tab.is-active { background: #222; border-color: #222; color: #fff; }
-.dmi-chart { position: relative;  min-height: 230px; }
+.dmi-tabs { display: flex; }
+.dmi-tab { cursor: pointer; font: inherit; font-weight: 600; }
+.dmi-chart { position: relative; }
 .dmi-chart canvas { touch-action: none; }
 .dmi-chart .dmi-drawing-layer { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; touch-action: none; }
 .dmi-chart .dmi-drawing-layer.is-active { pointer-events: auto; cursor: crosshair; }
-.dmi-chart-message { display: grid; place-items: center; height: 100%; color: #000; font-size: 14px; }
-.dmi-flow-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dmi-chart-message { display: grid; place-items: center; height: 100%; font-size: 14px; }
+.dmi-flow-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dmi-rank-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .dmi-rank-card { min-width: 0; border-top: 1px solid #d8d8d8; padding-top: 14px; }
 .dmi-rank-card h4 { margin: 0 0 10px; font-size: 15px; }
@@ -144,21 +130,19 @@
 .dmi-rank-card li span { display: inline-block; max-width: 68%; overflow-wrap: anywhere; }
 .dmi-rank-card li b { float: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .dmi-rank-grid { grid-template-columns: 1fr; } }
-.dmi-flow-card { padding: 12px; }
-.dmi-flow-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.dmi-flow-title { font-weight: 700; }
 .dmi-flow-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .dmi-flow-table th,
 .dmi-flow-table th,
-.dmi-flow-table td { border-bottom: 1px solid #edf1f6; padding: 6px 5px; text-align: right; font-size: 12px; }
+.dmi-flow-table td { border-bottom: 1px solid #edf1f6; text-align: right; font-size: 12px; }
 .dmi-flow-table th:first-child,
 .dmi-flow-table td:first-child { text-align: left; color: #000; }
 .dmi-flow-table th { color: #000; font-weight: 500; }
 .dmi-flow-table td.dmi-positive { color: var(--num-up) !important; }
 .dmi-flow-table td.dmi-negative { color: var(--num-down) !important; }
-.dmi-fund-card { min-height: 150px; }
-.dmi-fund-label { color: #000; font-size: 14px; font-weight: 700; }
-.dmi-fund-desc { display: block; margin-top: 5px; color: #000; font-size: 12px; line-height: 1.45; }
-.dmi-fund-value { display: block; margin: 8px 0 4px; color: #000; font-size: 23px; font-weight: 700; }
+.dmi-fund-label { color: #000; font-weight: 700; }
+.dmi-fund-desc { display: block; margin-top: 5px; line-height: 1.45; }
+.dmi-fund-value { display: block; color: #000; font-weight: 700; }
 /* 2026-08-14: 예전엔 .dmi-shell .dmi-fund-card의 모든 자손(*) 유니버설 선택자가 있어서
    이 색이 실제로는 한 번도 안 보이지 않았음 - 그때는 !important로 임시 대응했는데,
    2026-08-21 코드 감사로 그 유니버설 선택자 자체를 걷어냈다(파일 위쪽 참고). !important는
@@ -166,32 +150,31 @@
    없어졌지만, 회귀 방지 차원에서 그대로 남겨둔다. */
 .dmi-fund-value.dmi-positive { color: var(--num-up) !important; }
 .dmi-fund-value.dmi-negative { color: var(--num-down) !important; }
-.dmi-fund-average { display: block; color: #000; font-size: 12px; }
-.dmi-fund-date { display: block; margin-top: 6px; color: #000; font-size: 12px; }
+.dmi-fund-average { display: block; }
+.dmi-fund-date { display: block; margin-top: 6px; }
 
 /* 2026-08-14 요청: 평균선을 그은 미니 그래프 - 값이 평균보다 위/아래인지 색으로
    구분한다(상승=빨강/하락=파랑, 사이트 공통 규칙을 "평균 대비"로 적용). */
-.dmi-mini-chart { display: block; width: 100%; height: 40px; margin: 8px 0 2px; }
+.dmi-mini-chart { display: block; width: 100%; }
 /* 글로벌시장지표의 평균 참고선과 동일한 주황색 실선으로 통일한다. */
 
-.dmi-mini-chart-line { fill: none; stroke-width: 1.6; }
+.dmi-mini-chart-line { fill: none; }
 
 
 
-.dmi-error { border: 1px solid #f0d4d4; border-radius: 12px; padding: 14px; color: #c14c4c; background: #fff8f8; }
+.dmi-error { padding: 14px; color: #c14c4c; }
 @media (max-width: 760px) {
 
   /* 선물 차트와 같은 모바일 흐름: 제목 → 조작 탭 → 차트. */
-  .dmi-chart-grid { grid-template-columns: 1fr; gap: 14px; }
-  .dmi-panel { border: 0; border-radius: 0; padding: 0; background: transparent; overflow: visible; }
+  .dmi-chart-grid { grid-template-columns: 1fr; }
+  .dmi-panel { border: 0; border-radius: 0; background: transparent; overflow: visible; }
   .dmi-panel-title { padding: 0; margin-bottom: 10px; font-size: 15px; }
   .dmi-tabs { flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
   .dmi-tab,
   .dmi-tabs .dmi-draw-toggle,
   .dmi-tabs .dmi-draw-clear { padding: 4px 10px; font-size: 11px; }
   .dmi-chart {  min-height: 230px; border: 0; border-radius: 0; background: rgb(255, 254, 252); }
-  .dmi-heading h2 { font-size: 21px; }
-  .dmi-fund-card, .dmi-flow-card { border-radius: 13px; padding: 12px; }
+  .dmi-fund-card, .dmi-flow-card { border-radius: 13px; }
 }
 
 /* 2026-08-17 국내시장지표: 카드가 아닌 평평한 리서치 섹션. */
@@ -208,7 +191,6 @@
 .dmi-panel + .dmi-panel { border-left: 1px solid #d8d8d8; padding: 0 0 18px 22px; }
 .dmi-panel-title { padding: 0 0 7px; font-family: var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); font-size: 18px; }
 .dmi-chart-tools { gap: 10px; }
-.dmi-chart-tools .dmi-collapse-btn { display: none; }
 .dmi-tabs { flex-wrap: wrap; gap: 8px 15px; margin: 0 0 8px; }
 .dmi-tab,
 .dmi-tabs .dmi-draw-toggle,
@@ -226,8 +208,7 @@
 .dmi-flow-title { margin-bottom: 8px; font-family: var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); font-size: 16px; }
 .dmi-flow-table th,
 .dmi-flow-table td { padding: 7px 5px; border-bottom-color: #e7e7e7; }
-.dmi-fund-grid { gap: 0; border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; }
-.dmi-fund-card { min-height: 0; padding: 14px 18px 16px 0; }
+.dmi-fund-grid { border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; }
 .dmi-fund-card:nth-child(3n + 2),
 .dmi-fund-card:nth-child(3n + 3) { border-left: 1px solid #d8d8d8; padding-left: 18px; }
 .dmi-fund-label { font-family: var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); font-size: 16px; }
@@ -235,13 +216,11 @@
 .dmi-fund-value { margin: 8px 0 2px; font-size: 24px; }
 .dmi-fund-average,
 .dmi-fund-date { color: #777; font-size: 11px; }
-.dmi-mini-chart { height: 42px; margin: 10px 0 3px; }
-.dmi-ai { margin: 0; padding: 12px 0; border-top: 1px solid #e7e7e7; border-bottom: 1px solid #e7e7e7; border-radius: 0; background: transparent; }
+.dmi-ai { margin: 0; padding: 12px 0; border-top: 1px solid #e7e7e7; border-radius: 0; background: transparent; }
 .dmi-error { border: 1px solid #d8d8d8; border-radius: 0; background: transparent; }
 
 @media (max-width: 760px) {
   .dmi-spot-quotes { gap: 8px; margin-bottom: 14px; }
-  .dmi-spot-card { padding: 12px; }
   .dmi-spot-price { font-size: 20px; }
   .dmi-heading h2 { font-size: 24px; }
   .dmi-subheading h3 { font-size: 18px; }
@@ -256,8 +235,7 @@
   .dmi-flow-card + .dmi-flow-card { border-top: 1px solid #d8d8d8; border-left: 0; }
   .dmi-fund-card,
   .dmi-fund-card:nth-child(3n + 2),
-  .dmi-fund-card:nth-child(3n + 3) { padding: 14px 0 16px; border-left: 0; }
-  .dmi-fund-card + .dmi-fund-card { border-top: 1px solid #d8d8d8; }
+  .dmi-fund-card:nth-child(3n + 3) { border-left: 0; }
 }
 
 html.dark .dmi-live-status {
@@ -432,8 +410,6 @@ html:not(.font-gothic) body #domestic-market-indicators .dmi-spot-section .dmi-c
 }
 
 /* 증시자금 그래프는 전체 흐름이 상승이면 빨강, 하락이면 파랑으로 읽는다. */
-.dmi-mini-chart-line { stroke-width: 1.2; }
-.dmi-mini-chart-area { opacity: .10; }
 
 
 

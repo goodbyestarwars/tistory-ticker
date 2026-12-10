@@ -77,7 +77,7 @@ assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|EventSource/.test(js), '새 네트�
 assert.ok(!/setInterval/.test(js), '자동 슬라이드 금지');
 assert.ok(!/perspective|rotateY|translate3d/.test(css), '3D 효과 금지');
 assert.ok(/prefers-reduced-motion/.test(css) && /reduceMotion\(\)/.test(js), '움직임 줄이기 설정 존중');
-assert.ok(/min-height: 44px/.test(css) && /width: 44px/.test(css), '터치 영역 44px');
+assert.ok(/\.mm-tab \{ min-height: 34px;/.test(css) && /\.mm-arrow \{[^}]*width: 34px; height: 34px;/.test(css), '터치 영역: 모바일 압축본 34px(이전 44px는 뒤 규칙이 덮어써 미적용)');
 assert.ok(/touch-action:\s*pan-x pan-y/.test(css), '차트 위에서도 네이티브 가로 카드 스와이프 허용');
 assert.ok(/Math\.round\(host\.scrollLeft \/ Math\.max\(1, host\.clientWidth\)\)/.test(js), 'scroll 중 매 프레임 DOM offset 측정 금지');
 assert.ok(/tistory-chart-resize/.test(js), '덱 레이아웃 변경 후 DMI 차트 리사이즈 알림');

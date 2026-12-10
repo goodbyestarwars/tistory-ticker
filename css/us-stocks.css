@@ -127,7 +127,7 @@
 .us-stocks-book-current { margin: 5px 0 2px; padding-block: 8px; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; background: #fafafa; color: #8b95a1; font-size: 11px; text-align: center; }
 .us-stocks-book-current strong { color: #222; font-size: 15px; }
 .us-stocks-book-current span:last-child { color: #64748b; }
-.us-native-chart-mount { width: 100%; max-width: 100%; min-width: 0; min-height: 420px; overflow: hidden; }
+.us-native-chart-mount { min-height: 420px; overflow: hidden; }
 .us-native-chart-mount .ss-chart-tabs { max-width: 100%; flex-wrap: wrap; }
 .us-native-chart-mount .ss-chart-tabs button { flex: 0 0 auto; white-space: nowrap; }
 .us-native-chart-mount, .us-native-chart-mount .ss-chart, .us-native-chart-mount .ss-lw-chart-root { width: 100%; max-width: 100%; min-width: 0; }

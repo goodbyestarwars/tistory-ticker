@@ -175,7 +175,6 @@ html.dark :is(#stock-search .ss-spinner, #order-book .ob-spinner, #foreign-flow 
   --text-main: #4b5563; /* 2026-10-23 본문 회색(흰 바탕 7.6:1). 굵은 글자는 --text-strong */
   --text-strong: #1f2937;
   --text-sub: #656a75;
-  --rule: #D8D8D8;
   --up: #B42318;
   --down: #245B9E;
   --neutral: #777777;
@@ -298,10 +297,8 @@ a { text-decoration: none; color: inherit; }
     grid-row: 1;
     position: relative;
     left: auto;
-    top: auto;
     width: 100%;
     min-width: 0;
-    max-width: 760px;
     margin: 0;
     transform: none;
   }
@@ -452,8 +449,6 @@ html.dark .nav-icon-btn svg { stroke: var(--dk-text); }
 }
 .sidebar-left .card.nav-menu,
 .sidebar-left .nav-menu {
-
-  flex-direction: row;
   align-items: stretch;
   height: 100%;
   /* nav-menu는 .card 클래스도 같이 갖고 있어 .card { background:#fff }가 그대로 먹으면
@@ -465,7 +460,6 @@ html.dark .nav-icon-btn svg { stroke: var(--dk-text); }
      로고는 뷰포트 왼쪽 끝(padding-left:14px)에 고정인데 이 메뉴는 화면 중앙 기준으로
      떠 있어서 넓은 화면에서 서로 어긋나 보였음(사용자 리포트). navbar와 동일한
      좌측 패딩(14px)으로 맞춰 항상 같은 x좌표에서 시작하게 함. */
-  padding: 0 8px 0 14px;
   /* 데스크톱에서 overflow-x:auto를 주면 CSS 계산상 overflow-y도 auto가 되어,
      position:absolute 드롭다운이 50px 메뉴바 안에서 잘린다. PC는 완전히 열어두고
      가로 스크롤이 필요한 모바일에서만 아래 media query로 다시 활성화한다. */
@@ -2250,9 +2244,6 @@ html.dark .home-hidden-widgets button:hover { background: var(--dk-hover) !impor
   /* Market briefing masthead uses the brand serif for its label and title. */
   html body .feed:has(> .briefing-search) > .category-masthead > div > :is(p, h1) {
     font-family: var(--font-serif) !important;
-  }
-  html body .feed:has(> .briefing-search) > .category-masthead > div > :is(p, h1) {
-    font-family: var(--font-serif) !important;
     font-weight: 700 !important;
   }
   /* Market > Main news: the section heading uses MaruBuri. */
@@ -3825,7 +3816,6 @@ html.dark .post-card.feed-headline-item { border-bottom-color: var(--dk-line) !i
   border-top: 1px solid #e5e7eb;
   margin-top: 12px;
   padding: 18px 16px 32px;
-  display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
@@ -3849,7 +3839,6 @@ html.dark .post-card.feed-headline-item { border-bottom-color: var(--dk-line) !i
   border-right: 1px solid #e5e7eb;
   transition: color .15s;
 }
-.site-footer-links a:last-child { border-right: none; }
 .site-footer-links a:hover { color: #374151; }
 .site-footer-notice { display: block; max-width: 760px; margin: 8px 0 0; padding: 0; color: #8b929d; font: 400 11px/1.6 var(--font-ui); word-break: keep-all; }
 .site-footer-notice a { color: inherit; text-decoration: underline; }
@@ -3926,12 +3915,6 @@ html.dark .copyright:hover { color: var(--dk-text); }
    "Footer: centered links"(아래, body#tt-body-index #tt-body-index ID 포함) 블록이
    훨씬 구체적이라 항상 이긴다(라이트 모드 #737b87로 고정). 같은 우선순위로 덮어써야
    실제로 적용된다. */
-html.dark body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links a:not(.learn-card),
-html.dark body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button,
-html.dark body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-version small,
-html.dark body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::after {
-  color: var(--dk-sub);
-}
 
 html.dark body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links:not(.site-footer-learn) > *:not(:last-child)::after {
   background: var(--dk-active);
@@ -4025,15 +4008,6 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer
   gap: 0;
 }
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links a:not(.learn-card),
-html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button,
-html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-version small,
-html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::after {
-  color: #737b87;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.7;
-}
-html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links a:not(.learn-card),
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button { padding: 0; border: 0; white-space: nowrap; }
 /* 2026-09-22(2차) 사용자 정정: "이게? 주식이야기 | 미국 주식 이야기 | 차트 이야기 이렇게
    구분자 있게 하는게 맞는거 아닌가?" - 구분자를 없앤 앞선 수정이 방향을 잘못 잡았다.
@@ -4066,8 +4040,6 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright {
 }
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::after {
   content: '사이트 이용방법';
-  font-family: var(--font-ui) !important;
-  font-size: 16px;
 }
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::before { content: none; display: none; }
 
@@ -4078,11 +4050,8 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links a:not(.learn-card),
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button,
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::after {
-  color: #737b87;
-  text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
-  font-weight: 400;
 }
 
 
@@ -4112,12 +4081,6 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::
   html body#tt-body-index .site-footer * {
     font-size: 12px;
   }
-  html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links a:not(.learn-card),
-  html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button,
-  html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-version small,
-  html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::after {
-    font-size: 12px;
-  }
 }
 
 /* Mobile footer final layout override. */
@@ -4128,13 +4091,9 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::
   html body#tt-body-index .site-footer:not(:has(.site-footer-main)) {
 
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    grid-template-areas: "footer-links footer-links" "footer-copyright footer-learn" "footer-version footer-version" !important;
-    gap: 10px 18px !important;
 
   }
   html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links:not(.site-footer-learn) {
-    grid-area: footer-links !important;
-    width: fit-content !important;
     max-width: 100% !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 7px 0 !important;
@@ -4147,11 +4106,8 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::
     text-align: center !important;
     justify-self: stretch !important;
   }
-  html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright {  }
   
   html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-version {
-    grid-area: footer-version !important;
-    margin: 2px 0 0 !important;
     justify-self: center !important;
   }
 }
@@ -4164,24 +4120,9 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::
 
 
     grid-template-columns: 1fr;
-    grid-template-areas: "footer-links" "footer-copyright" "footer-learn" "footer-version";
     justify-items: center;
     row-gap: 14px;
-    padding: 24px 16px 22px;
 
-  }
-  html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links:not(.site-footer-learn) {
-    width: min(100%, 360px);
-
-
-    gap: 10px 0;
-
-  }
-
-
-
-  html body#tt-body-index .site-footer:not(:has(.site-footer-main)) .site-footer-viewmode {
-    grid-column: 1 / -1;
   }
 
 
@@ -4258,16 +4199,6 @@ html body .copyright { font-family: var(--font-ui) !important; }
 @media (max-width: 1100px) {
   .sidebar-right { display: none; }
   .main-layout { max-width: 860px; }
-}
-@media (max-width: 720px) {
-  /* 2026-07-27: 상단 메뉴바 전환 이후 모바일도 사이드바(=메뉴바)를 숨기지 않고
-     가로 스크롤 형태로 계속 노출한다(9Pay 증권 작업지시서 #12 - 모바일도 상단 메뉴
-     유지, 서브메뉴만 가로 스크롤). 실제 모바일 전용 스타일은 아래 두 번째
-     반응형 블록(720px)에서 재정의. */
-  .main-layout { padding: 12px 10px; }
-  .post-card { padding: 16px 16px; }
-
-  .post-single-title { font-size: 20px; }
 }
 
 /* ============ 모바일 햄버거 버튼 ============ */
@@ -4520,7 +4451,7 @@ html.dark .account-login-footer { border-color: var(--dk-line); }
      기본 36px 크기로는 좁은 화면에서 로그아웃 아이콘이 뷰포트 밖으로 밀려 잘림 -> 축소 */
   .nav-icon-btn { width: 32px; height: 32px; }
   .nav-icons { gap: 6px; }
-  .scroll-top-btn { display: flex; bottom: 20px; right: 14px; width: 38px; height: 38px; }
+  .scroll-top-btn { bottom: 20px; right: 14px; width: 38px; height: 38px; }
 
   /* 2026-08-31 사용자 요구("단어 잘림 허용 안 되게"): 이 떠 있는 버튼이 본문 글자를
      덮고 있었다(실측: "009150 · 시가총액 상위 · 거래대금 상위" 30x10px,
@@ -4555,10 +4486,6 @@ html.dark .account-login-footer { border-color: var(--dk-line); }
      가로 스크롤"). 위쪽 데스크톱 규칙(.sidebar-left, min-width 스코프 없음)과 겹치는
      값은 여기서 모바일 전용으로만 다시 좁힌다. */
   .sidebar-left {
-    top: calc(56px + var(--navbar-mobile-extra-height));
-    left: 0; right: 0;
-
-    height: 40px;
     z-index: 250;
     overflow-y: hidden;
     padding: 0;
@@ -4574,7 +4501,6 @@ html.dark .account-login-footer { border-color: var(--dk-line); }
   .drawer-header { display: none; }
 
   /* 모바일 navbar 좌측 패딩(위 .navbar 규칙, 12px)과 맞춰 로고와 같은 x좌표에서 시작 */
-  .sidebar-left .nav-menu { padding: 0 4px 0 12px; }
   .sidebar-left .nav-item { padding: 0 12px; margin-bottom: 0; }
   .sidebar-left .nav-item-label { font-size: 12px; }
 
@@ -4692,8 +4618,6 @@ html.dark .account-login-footer { border-color: var(--dk-line); }
   }
   .home-realtime-board .hrt-table-wrap table {
     width: 100%;
-    min-width: 0;
-    table-layout: fixed;
   }
   .home-realtime-board .hrt-table-wrap th,
   .home-realtime-board .hrt-table-wrap td {
@@ -4735,10 +4659,6 @@ html.dark .account-login-footer { border-color: var(--dk-line); }
     display: table-cell;
     width: 25%;
   }
-  .home-realtime-board .hrt-table-wrap th[data-field="stock"],
-  .home-realtime-board .hrt-table-wrap td[data-field="stock"],
-  .home-realtime-board .hrt-table-wrap th[data-field="industry"],
-  .home-realtime-board .hrt-table-wrap td[data-field="industry"] { width: 48%; }
   .home-realtime-board .hrt-table-wrap .hrt-stock strong { font-size: 12px; }
   .home-realtime-board .hrt-table-wrap .hrt-stock small { font-size: 11px; }
   /* 2026-09-04: 모바일은 컬럼이 종목/현재가/활성 탭 값 3개뿐이라 거래대금·거래량·
@@ -5416,7 +5336,6 @@ html.dark .sidebar-left .nav-secondary-separator { color: var(--dk-mute); }
 .home-realtime-board {
   width: 100%;
   min-width: 0;
-  padding: 20px 22px 14px;
   overflow: hidden;
 }
 .hrt-head, .hrt-head > div, .hrt-foot { display: flex; align-items: baseline; }
@@ -5426,24 +5345,24 @@ html.dark .sidebar-left .nav-secondary-separator { color: var(--dk-mute); }
 .hrt-etf-toggle { flex: 0 0 auto; padding: 4px 9px; border: 1px solid #dbe3ee; border-radius: 999px; background: rgb(255, 254, 252); color: #64748b; cursor: pointer; font: 700 10px/1.2 inherit; }
 .hrt-etf-toggle:hover { border-color: #e59b8f; color: #c84d3d; }
 .hrt-etf-toggle[aria-pressed="true"] { border-color: #e59b8f; background: #fff7f5; color: #c84d3d; }
-.hrt-head strong { color: #18202a; font-size: 20px; letter-spacing: -.5px; }
+.hrt-head strong { color: #18202a; letter-spacing: -.5px; }
 .hrt-head span, .hrt-head small { color: #6b7684; font-size: 12px; }
-.hrt-tabs { display: flex; gap: 7px; margin: 17px 0 0; border-bottom: 1px solid #e8ecef; overflow-x: auto; }
-.hrt-tabs button { flex: 0 0 auto; padding: 8px 13px 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #8d98a5; font: inherit; font-size: 13px; cursor: pointer; }
+.hrt-tabs { display: flex; margin: 17px 0 0; border-bottom: 1px solid #e8ecef; overflow-x: auto; }
+.hrt-tabs button { flex: 0 0 auto; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #8d98a5; font: inherit; cursor: pointer; }
 .hrt-tabs button.active { border-bottom-color: #263dce; color: #263dce; font-weight: 700; }
 .hrt-table-wrap { overflow-x: auto; }
 .hrt-table-wrap table { width: 100%;  border-collapse: collapse; table-layout: fixed; }
-.hrt-table-wrap th, .hrt-table-wrap td { padding: 12px 9px; border-bottom: 1px solid #edf0f2; text-align: right; white-space: nowrap; font-size: 13px; }
-.hrt-table-wrap th { color: #8a94a1; font-size: 11px; font-weight: 600; }
+.hrt-table-wrap th, .hrt-table-wrap td { border-bottom: 1px solid #edf0f2; text-align: right; white-space: nowrap; }
+.hrt-table-wrap th { color: #8a94a1; font-weight: 600; }
 .hrt-table-wrap th:first-child, .hrt-table-wrap td:first-child { text-align: left; }
 .hrt-table-wrap th:nth-child(1) { width: 22%; }
 .hrt-table-wrap th:nth-child(8) { width: 12%; }
 .hrt-table-wrap th:nth-child(9), .hrt-table-wrap th:nth-child(10) { width: 10%; }
-.hrt-stock { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hrt-stock { display: flex; align-items: center; min-width: 0; }
 .hrt-stock a { min-width: 0; color: #17202a; text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
-.hrt-stock strong { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
-.hrt-stock small { display: block; margin-top: 2px; color: #6b7684; font-size: 10px; }
-.hrt-rank { width: 16px; color: #6b7684; font-size: 12px; text-align: center; }
+.hrt-stock strong { display: block; overflow: hidden; text-overflow: ellipsis; }
+.hrt-stock small { display: block; color: #6b7684; }
+.hrt-rank { color: #6b7684; text-align: center; }
 .hrt-price { color: #152033; font-weight: 700; }
 /* 2026-09-14: KIS 실시간 등록 자리에 못 들어가 REST 통합 시세(약 15초)로 갱신되는 행.
    종목명은 말줄임으로 잘리므로 코드 줄에 붙인다. */
@@ -5464,7 +5383,7 @@ html.dark .hrt-pill-up { background-color: rgba(227, 77, 75, .28); box-shadow: 0
 html.dark .hrt-pill-down { background-color: rgba(38, 116, 217, .28); box-shadow: 0 0 0 6px rgba(38, 116, 217, .28); }
 .hrt-industry { overflow: hidden; text-overflow: ellipsis; color: #586474; }
 .hrt-state { height: 90px; color: #9da5ad !important; text-align: center !important; }
-.hrt-foot { justify-content: space-between; gap: 12px; padding-top: 10px; color: #a1a9b2; font-size: 10px; }
+.hrt-foot { justify-content: space-between; gap: 12px; color: #a1a9b2; }
 html.dark .home-realtime-board { background: var(--dk-card); }
 html.dark .hrt-head strong, html.dark .hrt-stock a, html.dark .hrt-price { color: var(--dk-text); }
 html.dark .hrt-etf-toggle { border-color: var(--dk-line); background: var(--dk-inner); color: var(--dk-sub); }
@@ -5474,7 +5393,6 @@ html.dark .hrt-table-wrap th, html.dark .hrt-table-wrap td { border-color: var(-
 html.dark .hrt-industry, html.dark .hrt-head span, html.dark .hrt-head small, html.dark .hrt-foot { color: var(--dk-mute); }
 html.dark .hrt-stock small, html.dark .hrt-rank, html.dark .hen-head span, html.dark .hen-head small, html.dark .hen-main small { color: var(--dk-mute); }
 @media (max-width: 640px) {
-  .home-realtime-board { padding: 16px 14px 12px; }
   .hrt-head strong { font-size: 17px; }
   .hrt-head small { display: none; }
 }
@@ -6256,7 +6174,6 @@ body#tt-body-index .home-editorial-page .home-widget-grid {
 body#tt-body-index .home-editorial-page .home-widget--summary.home-market-board,
 body#tt-body-index .home-editorial-page .home-widget--summary.home-economic-news {
   grid-column: span 6;
-  min-height: 430px;
   padding: 28px 30px 30px;
   border: 0 !important;
   border-radius: 0 !important;
@@ -6284,7 +6201,6 @@ body#tt-body-index .home-editorial-page .home-card-heading strong,
 body#tt-body-index .home-editorial-page .hen-head strong {
   color: var(--text-strong);
   font-family: var(--font-title);
-  font-size: 29px;
   font-weight: 700;
   letter-spacing: -.8px;
   line-height: 1.2;
@@ -6319,7 +6235,6 @@ body#tt-body-index .home-editorial-page .home-market-live {
 body#tt-body-index .home-editorial-page .home-index-strip {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
-  margin-top: 27px;
   padding: 15px 0 13px;
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
@@ -6417,39 +6332,22 @@ body#tt-body-index .home-editorial-page .home-top-disclosures-head strong {
   font-size: 15px;
 }
 body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-list {
-  display: flex;
-  flex-direction: column;
 
   margin-top: 5px;
-  overflow: visible;
 }
 body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-row {
   flex: 0 0 auto;
-  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-  min-height: 34px;
-  padding: 8px 0;
-  border: 0;
-  border-bottom: 1px solid var(--rule);
-  border-radius: 0;
-  background: transparent;
-}
-body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-row strong {
-  font-size: 11px;
 }
 body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-row span,
 body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-row time {
   width: auto;
   color: var(--text-sub);
-  font-size: 10px;
 }
 
 /* 경제뉴스는 하나의 세로 타임라인이다. 속보도 별도 박스처럼 보이지 않는다. */
 body#tt-body-index .home-editorial-page .home-economic-news {
-  min-height: 430px;
   padding: 28px 30px 30px;
-  overflow: visible;
   background: transparent;
 }
 body#tt-body-index .home-editorial-page .hen-head {
@@ -6554,7 +6452,6 @@ body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head {
 body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head strong {
   color: var(--text-strong);
   font-family: var(--font-title);
-  font-size: 25px;
 }
 body#tt-body-index .home-editorial-page .home-realtime-board .hrt-tabs {
   margin: 0;
@@ -6653,10 +6550,6 @@ html.dark body#tt-body-index .home-editorial-page .home-realtime-board .hrt-tabs
   body#tt-body-index .home-editorial-page .home-widget--summary.home-economic-news {
     padding: 22px 0 24px;
   }
-  body#tt-body-index .home-editorial-page .home-card-heading strong,
-  body#tt-body-index .home-editorial-page .hen-head strong {
-    font-size: 25px;
-  }
   body#tt-body-index .home-editorial-page .home-index-card {
     min-height: 78px;
   }
@@ -6666,23 +6559,12 @@ html.dark body#tt-body-index .home-editorial-page .home-realtime-board .hrt-tabs
   body#tt-body-index .home-editorial-page .hmb-list {
     gap: 0 16px;
   }
-  body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head strong {
-    font-size: 22px;
-  }
   body#tt-body-index .home-editorial-page .home-widget--full.home-realtime-board {
     padding-top: 24px;
   }
 }
 
 /* 2026-08-17 editorial density pass: lead with the signal, then offer the archive. */
-body#tt-body-index .home-editorial-page .home-card-heading strong,
-body#tt-body-index .home-editorial-page .hen-head strong {
-  font-size: 28px;
-}
-body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-list {
-  max-height: 316px;
-  overflow: hidden;
-}
 body#tt-body-index .home-editorial-page .home-disclosure-more,
 body#tt-body-index .home-editorial-page .home-news-more,
 body#tt-body-index .home-editorial-page .hrt-more {
@@ -6709,14 +6591,6 @@ body#tt-body-index .home-editorial-page .hrt-more:hover {
 body#tt-body-index .home-editorial-page .hen-list {
   min-height: 0;
 }
-body#tt-body-index .home-editorial-page .hen-featured .app-news-body > strong {
-  font-size: 25px !important;
-  line-height: 1.45;
-}
-body#tt-body-index .home-editorial-page .hen-regular .app-news-body > strong {
-  font-size: 16px;
-  line-height: 1.55;
-}
 body#tt-body-index .home-editorial-page .home-news-more {
   margin-top: 12px;
   padding-top: 10px;
@@ -6739,15 +6613,8 @@ body#tt-body-index .home-editorial-page .hrt-more {
   flex: 0 0 auto;
 }
 @media (max-width: 640px) {
-  body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-list {
-    max-height: 288px;
-  }
   body#tt-body-index .home-editorial-page .hen-featured .app-news-body > strong {
-    font-size: 22px !important;
     line-height: 1.45;
-  }
-  body#tt-body-index .home-editorial-page .hen-regular .app-news-body > strong {
-    font-size: 15px;
   }
   body#tt-body-index .home-editorial-page .hrt-table-wrap td {
     font-size: 12px;
@@ -6759,10 +6626,6 @@ body#tt-body-index .home-editorial-page .home-widget--summary.home-market-board,
 body#tt-body-index .home-editorial-page .home-widget--summary.home-economic-news {
   height: auto !important;
   min-height: 0 !important;
-}
-body#tt-body-index .home-editorial-page .home-economic-news {
-
-
 }
 body#tt-body-index .home-editorial-page .home-economic-news .hen-list,
 body#tt-body-index .home-editorial-page .home-economic-news .hen-periods {
@@ -6794,13 +6657,7 @@ body#tt-body-index .home-editorial-page .home-economic-news .hen-list {
 
 /* 2026-08-18 final density override: keep the home schedule/news as bounded editorial
    columns even after the legacy mobile flow-safety rules above. */
-body#tt-body-index .home-editorial-page .home-top-disclosures {
-  overflow: hidden;
-}
 body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-list {
-  max-height: 210px;
-  overflow-y: auto;
-  overflow-x: hidden;
   overscroll-behavior: contain;
 }
 body#tt-body-index .home-editorial-page .home-news-more,
@@ -6858,14 +6715,9 @@ body#tt-body-index .home-editorial-page .home-disclosure-more { display: none !i
 
 body#tt-body-index .home-editorial-page .home-economic-news {
   display: block;
-  height: 430px;
-
-  overflow: hidden;
 }
 body#tt-body-index .home-editorial-page .home-economic-news .hen-list {
   display: block;
-  height: 290px;
-  max-height: 290px;
 
 
   overscroll-behavior: contain;
@@ -6893,18 +6745,10 @@ body#tt-body-index .home-editorial-page .home-economic-news .app-news-body > str
   font-size: 15px !important;
   line-height: 1.5 !important;
 }
-body#tt-body-index .home-editorial-page .hen-head strong { font-size: 22px; }
 body#tt-body-index .home-editorial-page .home-realtime-board .hrt-table-wrap th { font-size: 12px; }
 body#tt-body-index .home-editorial-page .home-realtime-board .hrt-table-wrap td { font-size: 13px; }
 @media (max-width: 640px) {
-
-  body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-list { max-height: 165px; }
   body#tt-body-index .home-editorial-page .home-economic-news { height: 350px; }
-  body#tt-body-index .home-editorial-page .home-economic-news .hen-list {
-    height: 220px;
-    max-height: 220px;
-  }
-  body#tt-body-index .home-editorial-page .hen-head strong { font-size: 20px; }
   body#tt-body-index .home-editorial-page .hen-featured .app-news-body > strong,
   body#tt-body-index .home-editorial-page .hen-regular .app-news-body > strong,
   body#tt-body-index .home-editorial-page .home-economic-news .app-news-body > strong { font-size: 14px !important; }
@@ -6917,8 +6761,6 @@ body#tt-body-index .home-editorial-page .home-top-disclosures {
   overflow: visible;
 }
 body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-list {
-  display: block;
-  max-height: none;
   overflow: visible;
 }
 body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-row {
@@ -6926,8 +6768,6 @@ body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-r
   grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 8px 0 !important;
 
   border-bottom: 0 !important;
   border-radius: 0 !important;
@@ -6953,23 +6793,13 @@ body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-r
 }
 
 /* The live renderer no longer has a featured row: item 1, 2, and 3 share one scale. */
-body#tt-body-index .home-editorial-page .home-economic-news .app-news-event:first-child .app-news-body > strong,
-body#tt-body-index .home-editorial-page .home-economic-news .app-news-event:nth-child(2) .app-news-body > strong,
-body#tt-body-index .home-editorial-page .home-economic-news .hen-row .app-news-body > strong {
-  font-size: 15px !important;
-  line-height: 1.5 !important;
-}
 @media (max-width: 640px) {
 
   body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-row {
     grid-template-columns: max-content minmax(0, 1fr) max-content;
     gap: 8px;
-    min-height: 50px;
   }
   body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-row span { font-size: 14px !important; }
-  body#tt-body-index .home-editorial-page .home-economic-news .app-news-event:first-child .app-news-body > strong,
-  body#tt-body-index .home-editorial-page .home-economic-news .app-news-event:nth-child(2) .app-news-body > strong,
-  body#tt-body-index .home-editorial-page .home-economic-news .hen-row .app-news-body > strong { font-size: 14px !important; }
 }
 
 /* 2026-08-18 home follow-up: keep the full watchlist schedule in a compact
@@ -6988,16 +6818,9 @@ body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-l
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  scrollbar-width: thin;
   scrollbar-color: var(--rule) transparent;
   cursor: grab;
   touch-action: pan-x;
-}
-body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-list::-webkit-scrollbar {
-  height: 3px;
-}
-body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-list::-webkit-scrollbar-thumb {
-  background: var(--rule);
 }
 body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-list.is-dragging {
   cursor: grabbing;
@@ -7095,8 +6918,6 @@ body#tt-body-index .home-editorial-page .home-economic-news {
   overflow: visible;
 }
 body#tt-body-index .home-editorial-page .home-economic-news .hen-list {
-  height: auto;
-  max-height: 360px;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
@@ -7125,10 +6946,6 @@ body#tt-body-index .home-editorial-page [data-home-night-futures] .home-night-fu
 @media (max-width: 640px) {
   body#tt-body-index .home-editorial-page .home-economic-news {
     min-height: 0;
-  }
-  body#tt-body-index .home-editorial-page .home-economic-news .hen-list {
-    height: auto;
-    max-height: 280px;
   }
   body#tt-body-index .home-editorial-page .home-economic-news .hen-row .app-news-body > strong,
   body#tt-body-index .home-editorial-page .home-economic-news .app-news-event:first-child .app-news-body > strong,
@@ -7899,7 +7716,6 @@ html body .nav-search-input-wrap:focus-within { border-color: rgba(var(--np-ink)
 
 /* ── 9. 푸터 : 바탕색 그대로 + 위 가는 선 ── */
 html body .site-footer {
-  background-color: var(--page-bg) !important;
   border-top: 0 !important;
   background-image: var(--np-line-h) !important;
   background-size: 100% 1px !important;
@@ -7996,7 +7812,7 @@ html body .hrt-tabs { align-items: center !important; padding: 6px !important; m
 
 /* ── 15. 메뉴 : 호버하면 아래로 둥근 유리 카드가 펼쳐지고, 항목마다 둥근 아이콘 타일(PC 721px 이상) ── */
 @media (min-width: 721px) {
-  html body .sidebar-left .nav-primary-row { overflow: visible !important; height: 48px !important; align-items: center !important;  }
+  html body .sidebar-left .nav-primary-row { overflow: visible !important; align-items: center !important;  }
   html body .sidebar-left .nav-secondary-row { display: none !important; }
   html.nav-secondary-open { --topbar-height: 48px !important; }
   html body .sidebar-left .nav-group { position: relative !important; display: flex !important; align-items: center !important; flex: 0 0 auto !important; }
@@ -8004,14 +7820,12 @@ html body .hrt-tabs { align-items: center !important; padding: 6px !important; m
 
     padding: 0 16px !important;
     border: 0 !important;
-    border-radius: 18px !important;
     background: transparent !important;
     color: rgba(var(--np-ink), .62) !important;
     transition: background-color .18s ease, color .18s ease !important;
   }
   html body .sidebar-left .nav-primary-item .nav-item-label { font: 500 14.5px/1 var(--font-ui) !important; letter-spacing: -0.01em !important; color: inherit !important; }
   html body .sidebar-left :where(.nav-primary-item:hover, .nav-group.is-open > .nav-primary-item) {
-    background: rgba(var(--np-ink), .07) !important;
     color: rgb(var(--np-ink)) !important;
   }
   html body .sidebar-left .nav-primary-item.nav-item-active { color: rgb(var(--np-ink)) !important; border-bottom: 0 !important;  }
@@ -8126,7 +7940,6 @@ html body :where(.mt-view-toggle, .mi-tabs, .ps-tabs, .ss-tabs, .ss-product-tabs
     gap: 2px !important;
     background: transparent !important;
     border-radius: 14px !important;
-    align-self: center !important;
   }
   html body .sidebar-left .nav-primary-item { height: 36px !important; border-radius: 10px !important; }
   html body .sidebar-left :where(.nav-primary-item:hover, .nav-group.is-open > .nav-primary-item) {
@@ -8169,7 +7982,7 @@ html:not(.dark) body .home-weekly-report :is(article.hwr-schedule, article.hwr-m
 /* 모바일 다듬기(2026-10-03): ★ 관심 버튼이 좁은 표 칸에서 잘리지 않게 30px로, 우측 서랍 손잡이는 얇게 */
 html body .ss-fav-btn { width: 30px !important; min-width: 30px !important; height: 30px !important; min-height: 30px !important; }
 @media (max-width: 720px) {
-  html body .global-watchlist-toggle { width: 26px !important; min-width: 26px !important; padding: 0 !important; opacity: .72 !important; }
+  html body .global-watchlist-toggle { padding: 0 !important; }
 }
 
 /* ── 20. 큰 검색 패널 (2026-10-03 사용자 요청) ──
@@ -8329,7 +8142,7 @@ html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer
 html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) a::after { margin-left:24px!important; background:rgba(var(--np-ink),.2)!important; }
 html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) a:last-of-type::after { display:none!important; }
 @media(max-width:720px) {
- html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) :is(a,button) { font-size:14px!important; padding-right:16px!important; }
+ html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) :is(a,button) { padding-right:16px!important; }
  html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) a::after { margin-left:16px!important; }
 }
 /* 종목 이름/인라인 표시만 톤을 낮춘다. 가격·등락 수치는 기존 의미색 유지. */
@@ -8382,8 +8195,6 @@ html body#tt-body-index .home-editorial-page .home-closed-lead {
   display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px) !important; align-items: center !important; gap: 24px !important;
   padding: var(--ui-card-padding) !important; margin: 0 0 var(--ui-section-gap) !important;
   border: 1px solid rgba(var(--np-ink), .09) !important; border-radius: var(--ui-radius-card) !important;
-  background: rgba(255, 252, 242, .55) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.3) !important; backdrop-filter: blur(14px) saturate(1.3) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7) !important;
 }
 html body#tt-body-index .home-editorial-page .home-closed-kicker > span {
@@ -8398,9 +8209,7 @@ html body#tt-body-index .home-editorial-page .home-closed-lock {
 }
 html body#tt-body-index .home-editorial-page .home-closed-kicker h1 { font-family: var(--font-ui) !important; font-weight: 600 !important; font-size: var(--ui-title-size) !important; line-height: 1.08 !important; letter-spacing: -0.025em !important; margin: 0 !important; }
 html body#tt-body-index .home-editorial-page .home-closed-kicker p { margin: 12px 0 0 !important; color: rgba(var(--np-ink), .62) !important; font-size: 14px !important; }
-html body#tt-body-index .home-editorial-page .home-closed-status {
-  border: 0 !important; border-radius: 20px !important; padding: 18px 20px !important; margin: 0 !important;
-  background: rgba(var(--np-ink), .045) !important;
+html body#tt-body-index .home-editorial-page .home-closed-status { margin: 0 !important;
 }
 @media (max-width: 900px) {
   html body#tt-body-index .home-editorial-page .home-closed-lead { grid-template-columns: minmax(0, 1fr) !important; padding: var(--ui-card-padding) !important; gap: 16px !important; }
@@ -8664,23 +8473,6 @@ html.dark body#tt-body-index .home-editorial-page .hmb-etf-table .home-negative 
 
 /* 이야기 시리즈 책 모양 (2026-11-12): 펼친 책 한 권 = 표지(.learn-intro) | 제본선 | 목차(.learn-card-area).
    원본 nav 한 벌(푸터·모바일 홈·휴장·비회원 홈 공용)에만 적용하고 카드·캐러셀 계약은 그대로다. */
-@layer np.np {
-  
-  
-  
-  
-  
-  
-  
-  /* 금융용어사전은 이야기 11장에 세지 않는 부록이다(소개 문구 '11가지 이야기'와 장 번호 일치). */
-  
-  
-  
-  
-   /* 가로줄 제거(2026-12-10 사용자 "목차 ---- 가로줄은 지워") */
-  
-  
-}
 
 /* 비회원 홈 '지금 주목할 뉴스' = 신문 한 면: 각진 종이 + 뒤에 겹친 두 장(안쪽 지면은 css/guest-home.css). */
 @layer np.np {
@@ -8837,48 +8629,9 @@ html.dark .nine-candle-style {
    실측(1440px) 브리핑 카드 380x460/패딩30/제목26px/섹션제목40px, 이야기 카드 309.6x260/패딩24/제목23px/섹션제목40px.
    기존 규칙이 @layer np 및 unlayered의 !important라 np 하위 레이어에서 같은 선택자로 덮는다. 작은 글씨(12px 이하)는 가독성 때문에 11~12px 아래로 내리지 않는다.
    이야기 카드는 폭이 격자 비율로 정해지므로 소개:카드 열 비율을 1fr:1.8fr로 바꿔 카드 폭도 약 10% 줄인다(오른쪽 끝은 그대로 맞춤). */
-@layer np { @layer np {
-  /* 마켓브리핑 */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  /* 이야기 시리즈 */
-  
-   /* 카드 묶음 위 여백(4px)과 맞춰 소개 글 윗선을 첫 카드 윗선에 정렬, 왼쪽은 14px 들여 박스 가장자리에서 띄운다 */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-} }
+@layer np { }
 @media (max-width: 1100px) {
-  @layer np { @layer np {
-    
-     /* 한 단: 표지 아래 가로줄로 목차와 구분 */
-    
-  } }
+  @layer np { }
 }
 @media (max-width: 720px) {
   @layer np { @layer np {
@@ -9030,25 +8783,6 @@ html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
 
   
   /* 다크: 공식 --dk-* 토큰 */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  @media (max-width:720px) {
-    
-    /* 1단: 다음 글 첫머리가 조금 보여 넘길 수 있음을 알린다 */
-    
-    
-    
-    
-    
-  }
 }
 
 
@@ -9069,19 +8803,6 @@ html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
 /* 경제이야기 머리글 한 줄 (2026-12-10 사용자 "이것도 한줄로 바꿀까 → 그렇게 하자"): 왼쪽 표지 칸을 없애고 시장 이야기처럼
    위쪽 머리글(작은 문구·제목·설명 | 오른쪽 '전 20장') + 아래 목차 전체 폭으로 바꾼다. 비회원 홈·휴장·푸터 모두 같은 원본 nav.
    :is(#tt-body-index,:not(...))는 기존 홈 전용 id 선택자보다 우선하기 위한 것. */
-@layer np.np {
-  
-  
-  
-   /* 시장 이야기 머리글과 같은 리듬: 작은 문구-11-제목-11-설명 */
-  
-  
-  
-  /* 목차도 한 줄(12-10 사용자 "2줄이잖아. 1줄로"): 01·02·03… 순서로 가로 한 줄, 나머지는 기존 좌우 화살표로 넘긴다. */
-  
-  
-  
-}
 
 /* 홈 대시보드 정렬 통일 (2026-12-10 사용자 "대시보드 UI 손 좀 봐줘. 정렬 맞춤에 신경써서, 요즘 스타일로").
    실측(1440px): 데이터 카드는 공통 --ui-card-padding-lg(28px 32px)로 글줄 x=49인데, 실시간 종목판 제목은 알약 띠 안쪽 18px 때문에 x=67,
@@ -9105,64 +8826,8 @@ html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
 
 /* 경제이야기 한눈에 보기 = 시장 이야기와 같은 단 편집 (2026-12-10 사용자 "아주 맘에 들어 경제 이야기도 똑같이", "목차 단어는 지워주고").
    상자·그림자·큰 번호·'목차'·'전 20장'·책 쪽번호를 걷고, 세로 구분선으로 단을 나눈다. 끝에 얇은 선 + '읽기 →'. 넘김 버튼·카드 수는 그대로. */
-@layer np.np.flat {
-  
-   /* 12-10 모바일 5칸 찌그러짐 수정: 화면별 칸 수(--learn-columns) 유지 */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-}
 
 
 /* 홈 시장 이야기·경제이야기 재디자인 (2026-12-10 사용자 "대시보드 어떻게 안되냐, 다시 디자인해").
    두 구역 모두 '읽을거리 서가' 한 가지 말투: 옅은 회색 바닥 위 흰 판, 선·장식 없이 여백과 글자 크기로만 위계.
    경제이야기 판은 각 장이 이미 가진 고유 색(--lc-a)을 아이콘 바탕에 써서 한눈에 구분. 마크업·JS·링크 변경 없음. */
-@layer np.np.flat {
-  /* 공통 머리: 작은 윗글(eyebrow) 숨김, 제목만 */
-  
-  
-  
-  
-  
-  
-
-  /* 시장 이야기 카드 */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  /* 경제이야기 판 */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  /* 다크 */
-  
-  
-  
-  
-}

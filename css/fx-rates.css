@@ -51,7 +51,6 @@ html.dark #fx-rates .fxr-state.is-warn { color:#fbbf24; }
 #fx-rates .fxr-range-btn { appearance:none; margin:0; padding:5px 12px; border:1px solid var(--fxr-line-strong); border-right-width:0; border-radius:0; background:transparent; color:rgb(var(--fxr-ink)); font:700 12px/1.2 "Pretendard Variable", Pretendard,"Malgun Gothic",sans-serif; cursor:pointer; }
 #fx-rates .fxr-range-btn:last-child { border-right-width:1px; }
 #fx-rates .fxr-range-btn.is-active { background:rgb(var(--fxr-ink)); color:#fff; }
-html.dark #fx-rates .fxr-range-btn.is-active { color:var(--dk-bg); }
 #fx-rates .fxr-chart { position:relative; min-width:0; height:230px; }
 #fx-rates .fxr-chart .fxr-empty { padding-top:90px; }
 #fx-rates .fxr-svg { display:block; width:100%; height:230px; overflow:visible; touch-action:pan-y; }

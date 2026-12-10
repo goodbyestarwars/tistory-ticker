@@ -14,11 +14,7 @@
 }
 .contents_style.nine-briefing-post h2 {
   margin: 36px 0 14px;
-  padding: 9px 18px;
   font-size: 1.12em;
-  background: var(--ui-glass-panel, #FAF8F3);
-  border: 0;
-  border-radius: var(--ui-radius-band, 999px);
 }
 .contents_style.nine-briefing-post h3 {
   margin: 26px 0 10px;
@@ -69,10 +65,6 @@
 .contents_style.nine-briefing-post table.nbp-heading { width: 100%; margin: 36px 0 14px; border: 0; border-collapse: separate; }
 .contents_style.nine-briefing-post table.nbp-heading td,
 .contents_style.nine-briefing-post table.nbp-heading th {
-  padding: 9px 18px;
-  border: 0;
-  border-radius: var(--ui-radius-band, 999px);
-  background: var(--ui-glass-panel, #FAF8F3);
   color: var(--accent-dark, #075759);
   font-family: var(--font-serif);
   font-weight: 700;
@@ -169,15 +161,13 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
 /* 2026-12-10 사용자 지시("표나 그래프 박스 색상 #FAF8F3, 가운데 정렬"): 표 바깥 상자와 그래프(SVG) 상자를 같은 옅은 패널로,
    상자는 가운데, 칸 글자도 가운데. 글에 직접 적은 text-align은 그대로 둔다. 중첩된 바깥 상자는 맨 바깥 하나만 패널. */
 .contents_style.nine-briefing-post .nbp-table-wrap {
-  margin: 8px auto 20px;
   padding: 6px 12px;
   border: 0;
   border-radius: var(--ui-radius-card, 14px);
   background: var(--ui-glass-panel, #FAF8F3);
 }
-.contents_style.nine-briefing-post .nbp-table-wrap .nbp-table-wrap { margin: 0; padding: 0; background: none; border-radius: 0; }
+.contents_style.nine-briefing-post .nbp-table-wrap .nbp-table-wrap { padding: 0; background: none; border-radius: 0; }
 .contents_style.nine-briefing-post .nbp-table-wrap table { margin: 0 auto; background: none; }
-.contents_style.nine-briefing-post .nbp-table-wrap :is(th, td) { text-align: center; }
 .contents_style.nine-briefing-post .nbp-table-wrap tr.nbp-head > * { background: none; border-bottom: 1px solid var(--ui-border, #ECE8E1); }
 .contents_style.nine-briefing-post :is(figure, div):not(.nbp-table-wrap):has(> svg),
 .contents_style.nine-briefing-post .nbp-box:has(> :is(svg, img, figure)) {
@@ -285,14 +275,14 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
 @layer np.np.flat {
   @media (min-width: 1001px) {
     html body .contents_style.nine-briefing-post .nbp-layout {
-      display: grid; grid-template-columns: minmax(240px, 34%) minmax(0, 1fr); column-gap: 64px; align-items: start;
+      display: grid; grid-template-columns: minmax(240px, 34%) minmax(0, 1fr); align-items: start;
     }
     html body .contents_style.nine-briefing-post .nbp-aside { position: sticky; top: 96px; max-height: calc(100vh - 120px); overflow-y: auto; scrollbar-width: none; }
     html body .contents_style.nine-briefing-post .nbp-aside::-webkit-scrollbar { display: none; }
     html.nbp-has-layout body .post-single-header .post-single-title { display: none !important; }
     html body .contents_style.nine-briefing-post .nbp-aside p.nbp-aside-title {
       margin: 0 0 40px !important; font-family: var(--font-serif) !important; font-weight: 400 !important;
-      font-size: clamp(28px, 2.4vw, 36px) !important; line-height: 1.5 !important; letter-spacing: -.03em !important; color: #000 !important;
+      font-size: clamp(28px, 2.4vw, 36px) !important; letter-spacing: -.03em !important; color: #000 !important;
       word-break: keep-all;
     }
     html body .contents_style.nine-briefing-post .nbp-toc { margin: 0 !important; padding: 0 !important; list-style: none !important; }
@@ -302,7 +292,7 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
     html body .contents_style.nine-briefing-post .nbp-toc li:last-child { border-bottom: 1px solid #e5e5e5; }
     html body .contents_style.nine-briefing-post .nbp-toc li::marker { content: none; }
     html body .contents_style.nine-briefing-post .nbp-toc a {
-      display: block !important; padding: 20px 0 !important; font: 700 18px/1.5 var(--font-ui) !important; letter-spacing: -.02em;
+      display: block !important; font: 700 18px/1.5 var(--font-ui) !important; letter-spacing: -.02em;
       color: #c4c4c4 !important; text-decoration: none !important; transition: color .2s; word-break: keep-all;
     }
     html body .contents_style.nine-briefing-post .nbp-toc a:hover { color: #767676 !important; }
@@ -330,9 +320,6 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
     html.nbp-has-layout body article.post-single { max-width: 1440px !important; }
     html body .contents_style.nine-briefing-post .nbp-layout { grid-template-columns: minmax(260px, 30%) minmax(0, 1fr) !important; column-gap: 72px !important; }
     html body .contents_style.nine-briefing-post .nbp-aside p.nbp-aside-title { font-size: clamp(30px, 2.6vw, 46px) !important; }
-    html body .contents_style.nine-briefing-post .nbp-toc a { font-size: 19px !important; }
-    html body .contents_style.nine-briefing-post .nbp-main :is(p, li):not(.nbp-subhead, .nbp-note, .nbp-basis) { font-size: 22px !important; line-height: 1.85 !important; }
-    html body .contents_style.nine-briefing-post .nbp-main table :is(td, th) { font-size: 18px !important; }
     html body .contents_style.nine-briefing-post .nbp-main h2 { font-size: 18px !important; }
   }
 }

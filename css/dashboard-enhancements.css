@@ -21,8 +21,6 @@
   overflow: hidden;
   border-width: 1px;
   border-color: #dfe5e8 !important;
-
-  box-shadow: 0 3px 10px rgba(31,41,55,.05);
   transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
 #market-temp .mt-guide-card::before {
@@ -34,8 +32,6 @@
   opacity: .45;
 }
 #market-temp .mt-guide-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(31,41,55,.08);
   filter: none;
 }
 /* Keep the temperature guide calm: preserve the five bands without the neon palette. */
@@ -43,11 +39,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 12px;
-  margin: -14px -16px 14px;
-  color: #315b43;
-  background: #f1f5f2;
-  border-bottom: 1px solid #dfe8e1;
   box-shadow: none;
 }
 #market-temp .mt-guide-card-extreme-fear .mt-guide-season,

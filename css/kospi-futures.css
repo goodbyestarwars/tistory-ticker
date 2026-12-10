@@ -80,7 +80,6 @@
 #kospi-futures .kf-chart-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
 }
 
 #kospi-futures .kf-section[data-section-key="ai"] {
@@ -128,7 +127,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   margin-bottom: 10px;
 }
 
@@ -264,27 +262,16 @@
 #kospi-futures .kf-opt-desc {
 
   color: #888;
-  margin-top: 12px;
   line-height: 1.5;
 }
 
 #kospi-futures .kf-opt-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-#kospi-futures .kf-opt-card {
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 14px;
-  background: rgb(255, 254, 252);
 }
 
 #kospi-futures .kf-opt-title {
-  font-size: 14px;
   font-weight: 700;
-  margin-bottom: 8px;
 }
 
 #kospi-futures .kf-opt-tendency {
@@ -318,13 +305,6 @@
 }
 
 /* ---- 행사가별 콜·풋 OI/거래량 프로파일 ---- */
-#kospi-futures .kf-option-profile {
-  margin-top: 16px;
-  border: 1px solid #e8edf3;
-  border-radius: 10px;
-  padding: 14px;
-  background: rgba(255,255,255,.72);
-}
 #kospi-futures .kf-option-title-meta { margin-left: 8px; color: #8993a1; font-size: 11px; font-weight: 400; }
 #kospi-futures .kf-option-profile-head,
 #kospi-futures .kf-option-profile-labels {
@@ -334,7 +314,7 @@
   gap: 12px;
 }
 #kospi-futures .kf-option-profile-head { color: #333; font-size: 13px; }
-#kospi-futures .kf-option-profile-head span { color: #8993a1; font-size: 11px; font-weight: 400; }
+#kospi-futures .kf-option-profile-head span { font-weight: 400; }
 #kospi-futures .kf-option-profile-head .call-dot,
 #kospi-futures .kf-option-profile-head .put-dot {
   display: inline-block; width: 7px; height: 7px; border-radius: 50%; vertical-align: 1px;
@@ -427,14 +407,10 @@ html.dark #kospi-futures .kf-collapse-btn {
 }
 html.dark #kospi-futures .kf-stat-oi { color: var(--dk-mute) !important; }
 html.dark #kospi-futures .kf-opt-desc { color: var(--dk-mute) !important; }
-html.dark #kospi-futures .kf-opt-card {
-  background: var(--dk-card) !important;
-  border-color: var(--dk-line) !important;
-}
 html.dark #kospi-futures .kf-opt-tendency { background: var(--dk-inner) !important; }
 html.dark #kospi-futures .kf-opt-row { border-bottom-color: var(--dk-line) !important; }
 html.dark #kospi-futures .kf-opt-updated { color: var(--dk-mute) !important; }
-html.dark #kospi-futures .kf-option-profile { border-color: var(--dk-line); background: var(--dk-card); }
+html.dark #kospi-futures .kf-option-profile { border-color: var(--dk-line); }
 html.dark #kospi-futures .kf-option-profile-head,
 html.dark #kospi-futures .kf-option-strike { color: var(--dk-text); }
 html.dark #kospi-futures .kf-option-profile-head span,
