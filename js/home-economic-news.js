@@ -332,15 +332,12 @@
     var shown = rowEls.length;
     if (fill) {
       var top = list.getBoundingClientRect().top;
-      var base = rowEls[Math.min(PC_FILL_MIN, rowEls.length) - 1].getBoundingClientRect().bottom;
+      // 2026-12-11 사용자 지시 "뉴스는 기본은 다 표시": 칸 높이로 줄을 숨기지 않고 받은 기사 전부를 목록 스크롤로 보인다.
+      // 목록 높이는 최소 PC_BASE(10)건을 보장하고, 남는 칸 높이가 더 크면 그만큼 늘어난다.
+      var base = rowEls[Math.min(PC_BASE, rowEls.length) - 1].getBoundingClientRect().bottom;
       // 2026-12-11: css/home-market-board.css의 min-height:0 !important가 인라인 값을 무시해 개장 전(왼쪽 칸이 짧을 때) 2건만 보였다.
       list.style.setProperty('min-height', Math.ceil(base - top + 2) + 'px', 'important');
-      var limit = list.getBoundingClientRect().bottom + 1;
-      shown = 0;
-      rowEls.forEach(function (row, index) {
-        if (index >= PC_FILL_MIN && row.getBoundingClientRect().bottom > limit) row.style.display = 'none';
-        else shown += 1;
-      });
+      shown = rowEls.length;
     } else {
       rowEls.forEach(function (row, index) { if (index >= PC_BASE) { row.style.display = 'none'; } });
       shown = Math.min(PC_BASE, rowEls.length);
@@ -351,7 +348,7 @@
     });
     var session = state.mount.querySelector('[data-hen-session]');
     if (session && state.sessionBase != null) {
-      session.textContent = state.sessionBase + ' · 최신순 ' + shown + '건 표시' + (fill ? ' (칸 높이만큼)' : ' (최대 10건)') + ' · 공시는 속보에서 분리';
+      session.textContent = state.sessionBase + ' · 최신순 ' + shown + '건 표시' + (fill ? ' (스크롤)' : ' (최대 10건)') + ' · 공시는 속보에서 분리';
     }
   }
 
