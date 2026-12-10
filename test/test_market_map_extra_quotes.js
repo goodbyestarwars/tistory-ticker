@@ -47,4 +47,11 @@ assert.equal(power.rs1m, null, '좌표(RS)는 과거 비교 자료가 있을 때
 const both = Object.assign({}, withExtra, {quotes: withExtra.quotes.concat([{code: '010120', market: 'KOSPI', price: 1, changeRate: 1, marketCap: 1}])});
 const ls = map.nodesOf(Object.assign({}, both, {category: '전력/에너지'})).find(n => n.code === '010120');
 assert.equal(ls.price, 1);
+// 2026-12-10 사용자 지시: 분야 목록은 오늘 평균 상승률 높은 순(시총이 작아도 더 오른 분야가 앞). 미확인 등락은 뒤.
+const hotInsurance = Object.assign({}, withExtra, {quotes: [{code: '000810', market: 'KOSPI', price: 400000, changeRate: 12, marketCap: 19e12}]});
+nodes = map.nodesOf(hotInsurance, true);
+assert.equal(nodes[0].key, '보험', '상승률이 더 높으면 시총이 작아도 앞에 온다');
+assert.equal(nodes[1].key, '전력/에너지');
+const src2 = fs.readFileSync('js/market-map.js', 'utf8');
+assert.ok(src2.includes("a.rate===null?-Infinity:a.rate"), '등락 미확인은 0으로 두지 않고 뒤로');
 console.log('test_market_map_extra_quotes ok');

@@ -3755,7 +3755,7 @@ console.log(JSON.stringify(cases.map(function (iso) {
         self.assertIn("{ href: '/pages/main-news', label: '주요 뉴스' },", menu)
         market_group = menu[menu.index("label: '시장'"):menu.index("label: '종목'")]
         order = [market_group.index("label: '%s'" % label)
-                 for label in ('증시온도', '주요 뉴스', '마켓브리핑', '마켓 대동여지도', '시장지표')]
+                 for label in ('증시온도', '주요 뉴스', '마켓브리핑', '대동여지도', '시장지표')]
         self.assertEqual(order, sorted(order))
 
         # 새 백엔드 경로를 만들지 않고 기존 엔드포인트를 그대로 쓴다.

@@ -19,7 +19,7 @@
     { path: 'data/official-economic-calendar.js', name: '공식 경제 일정', cadence: '하루 8회', screens: '캘린더' },
     { path: 'dcf-data/index.js', name: 'DCF 공시 원본', cadence: '매시 :17·:47 (30일 경과분 갱신)', screens: 'DCF' },
     { path: 'data/chart-history/global.js', name: '5년 시장지표 이력', cadence: '매주 토요일 09:15', screens: '시장지표 장기 차트' },
-    { path: 'data/company-profiles.js', name: '회사 사업 소개', cadence: '수동 생성', screens: '마켓 대동여지도·종목정보' }
+    { path: 'data/company-profiles.js', name: '회사 사업 소개', cadence: '수동 생성', screens: '대동여지도·종목정보' }
   ];
   var GH_CACHE_KEY = 'nine_syshealth_gh_v1';
   var GH_CACHE_MS = 10 * 60 * 1000; // GitHub 비인증 API는 시간당 60회라 10분 저장해 쓴다

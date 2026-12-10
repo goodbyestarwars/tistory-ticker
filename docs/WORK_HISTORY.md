@@ -1,3 +1,14 @@
+## 2026-12-10 증시온도 HOT 섹터를 평소 대비 거래대금 배수로
+- 목적: 사용자 지적(거래대금 1위로 뽑으면 매일 삼성전자·SK하이닉스 섹터)·결정(섹터별 오늘 거래대금 ÷ 최근 5거래일 평균 배수, 20일 대신 5일).
+- 변경: `scripts/cloud-vm/market_temp_data.py` hot_sector(전 섹터 대상, 기준선 있는 같은 종목 집합으로 배수, 안전장치: 평소 하루 500억 이상·기준선 종목 2개 이상·5일 중 3일 이상 이력, 평균 상승 섹터 우선·없으면 배수 1위를 하락으로). `market_temp.py` 결과 `industryHotSector`, `main.py` `/industry-flow`에 `hotSector`. `js/market-temp.js` HOT 줄은 hotSector 사용(없으면 기존 거래대금 기준으로 물러남), 문구 '평소(5일 평균) 대비 N배(HH:MM 장중 누적)', 표 🔥도 같은 섹터. 기존 거래대금 표·20일 flow_multiple 계약은 유지. API_REFERENCE 갱신. 캐시 버전 `20261210-hot-multiple`.
+- 검증: test_market_temp_industry_flow 신규 4건 포함 통과, test_market_temp* 16건 실패는 수정 전과 동일(기준선). Playwright로 HOT 줄·표 PC/모바일/다크, 서버 값 없을 때 기존 기준 확인. 운영 데이터(16:41) 기준 상위 10개 중 배수 최대는 IT서비스 2.15배(20일 기준값, 5일 값은 배포 후 확인).
+- 배포: master 병합 시 Pages + VM(장중 자동배포 보류 → 장 마감 뒤 반영, API 재시작 필요). 미완료: 배포 후 실제 5일 배수·HOT 선정 확인.
+
+## 2026-12-10 대동여지도 명칭·전체 산업 상승률 정렬·증시온도 HOT 섹터 🔥
+- 목적: 사용자 요청. ① 메뉴·화면 명칭 '마켓 대동여지도' → '대동여지도' ② 대동여지도 오른쪽 '전체 산업' 목록을 상승률 순으로 ③ 증시온도 HOT 섹터를 HOT 줄·업종 로테이션과 같은 불(🔥) 표시로.
+- 변경: `js/skin-menu.js` 메뉴 라벨, `js/market-map.js` aria-label·분야(그룹) 정렬을 오늘 평균 등락률 내림차순(미확인은 0으로 두지 않고 뒤, 동률은 시총 합→이름)으로, 종목 목록은 기존 시총 순 유지. `js/market-temp.js` 거래대금 상위 섹터 표의 HOT 섹터(hotSectorRow_, 평균 상승일 때만) 이름 앞 🔥, 안내 문구 명칭. `js/system-health.js` 화면명. 캐시 버전 market-temp `20261210-hot-fire`, market-map `20261210-rate-sort`.
+- 검증: test_market_map_extra_quotes(상승률 정렬 단언 추가)·graph 통과, utf8 guard 통과, Playwright로 섹터 표 PC/모바일/다크 확인(🔥는 HOT 행만, 하락 HOT엔 없음). test_market_map·zoom·ui_ia 뉴스 4건 실패는 수정 전과 동일(기준선), market_map_ui·compact_ui는 msedge 없음.
+- 배포: master → Pages. 미완료: 법률·이용안내·릴리스 노트 HTML과 학습 검색 색인의 '마켓 대동여지도' 표기는 별도 범위로 그대로 둠. 운영 화면 확인.
 ## 2026-12-10 기업분석 이야기 지배구조·경영권 승계 추가
 - 목적: 사용자 요청. 재무제표와 주가의 관계에서 이사회·대주주·경영권 승계 및 일반주주 이해관계로 확장.
 - 변경: `learn/company-analysis.html` 배당수익률 뒤 5개 카드(이사회, 지분·의결권, 승계, 주가 누르기·지배구조 할인, DART/KIND 확인), 가상 사례·SVG·표·퀴즈 2개·공식 법령 링크. 기존 ID·공통 CSS/JS·skin.html 유지.

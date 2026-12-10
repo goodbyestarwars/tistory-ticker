@@ -254,8 +254,13 @@
       var key=state.sector?stock.industry:stock.sector;
       (groups[key]||(groups[key]=[])).push(stock);
     });
+    // 2026-12-10 사용자 지시: 전체 산업(분야) 목록은 오늘 평균 상승률 높은 순. 시세 미확인(null)은 0으로 두지 않고 뒤로 보내며,
+    // 같은 값·미확인끼리는 기존처럼 확인된 시총 합 → 이름 순이다. 분야 쪽 나누기도 같은 순서를 따른다.
     var nodes=Object.keys(groups).map(function(key){return aggregate(key,groups[key]);})
-      .sort(function(a,b){return (b.cap||0)-(a.cap||0)||a.name.localeCompare(b.name,'ko-KR');});
+      .sort(function(a,b){
+        var ra=a.rate===null?-Infinity:a.rate,rb=b.rate===null?-Infinity:b.rate;
+        return (rb>ra?1:rb<ra?-1:0)||(b.cap||0)-(a.cap||0)||a.name.localeCompare(b.name,'ko-KR');
+      });
     return allGroups?nodes:nodes.slice((state.groupPage||0)*GROUP_PAGE_SIZE,((state.groupPage||0)+1)*GROUP_PAGE_SIZE);
   }
   function layout(nodes) {
@@ -586,7 +591,7 @@
       +(state.category?'<span>›</span><span>'+esc(state.category)+'</span>':'')
       +(state.sector?'<span>›</span><button type="button" data-mtm-nav="sector">'+esc(state.sector)+'</button>':'')
       +(state.industry?'<span>›</span><span>'+esc(state.industry)+'</span>':'');
-    var list=view.nodes.slice().sort(function(a,b){return (b.cap||0)-(a.cap||0);});
+    var list=view.level==='종목'?view.nodes.slice().sort(function(a,b){return (b.cap||0)-(a.cap||0);}):view.nodes.slice();
     syncChartView(state,view,lay,list);
     var missing=lay.missing.length;
     root.querySelector('[data-mtm-quality]').textContent=state.graphStatus==='error'
@@ -699,7 +704,7 @@
       selectedCode:'',loading:false,error:'',checkedAt:'',profiles:null,profileStatus:'loading',
       view:'graph',graph:null,graphStatus:''};
     container.__mtm=state;
-    container.innerHTML='<main class="mtm" aria-label="마켓 대동여지도">'
+    container.innerHTML='<main class="mtm" aria-label="대동여지도">'
       +'<header class="mtm-header"><div><span class="mtm-eyebrow">9PAY MARKET ATLAS</span>'
       +'<h1>길 위에는 신분도 없고 귀천도 없다</h1><p>사업분야별로 회사를 찾고 시장 흐름을 비교하세요.</p></div>'
       +'</header>'

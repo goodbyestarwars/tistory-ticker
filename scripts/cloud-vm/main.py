@@ -4578,6 +4578,8 @@ def industry_flow_endpoint(request: Request):
         # None이 가고, 프론트는 그때만 예전 브라우저 저장분으로 물러난다.
         'previousDate': result.get('industryFlowPreviousDate'),
         'previousRanks': result.get('industryFlowPreviousRanks'),
+        # 2026-12-10: 평소(5거래일 평균) 대비 거래대금 배수 기준 HOT 섹터. 옛 캐시는 None.
+        'hotSector': result.get('industryHotSector') if (result.get('industryClassification') or {}).get('version') == industry_classification.VERSION else None,
     })
 
 
