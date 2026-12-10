@@ -9511,3 +9511,30 @@ html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-
     html body#tt-body-index .home-editorial-page #homeEconomicNews.home-block-column > .home-economic-content { flex:1 1 auto!important; display:flex!important; flex-direction:column!important; }
   }
 }
+
+
+/* 경제이야기 한눈에 보기 = 시장 이야기와 같은 단 편집 (2026-12-10 사용자 "아주 맘에 들어 경제 이야기도 똑같이", "목차 단어는 지워주고").
+   상자·그림자·큰 번호·'목차'·'전 20장'·책 쪽번호를 걷고, 세로 구분선으로 단을 나눈다. 끝에 얇은 선 + '읽기 →'. 넘김 버튼·카드 수는 그대로. */
+@layer np.np.flat {
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn :is(.learn-toc-head, .learn-volume, .learn-intro-note, .learn-folio) { display:none!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { gap:0!important; grid-auto-columns:20%!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card {
+    height:auto!important; min-height:0!important; padding:4px 24px 0!important; transform:none!important;
+    background:transparent!important; background-image:none!important; box-shadow:none!important;
+    border:0!important; border-left:1px solid var(--ui-border,#ececec)!important; border-radius:0!important;
+  }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card:first-child { border-left-color:transparent!important; padding-left:0!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card::before { content:none!important; display:none!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card::after {
+    content:"읽기 →"!important; position:static!important; display:block!important; grid-row:5!important; width:100%!important;
+    margin-top:16px!important; padding-top:10px!important; border-top:1px solid var(--ui-border,#ececec)!important; text-align:right;
+    font:700 13px/1.4 var(--font-ui)!important; color:#3617ce!important; background:none!important; transform:none!important;
+  }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card > svg { justify-self:start!important; width:36px!important; height:36px!important; margin:0 0 6px!important; padding:8px!important; border-radius:10px!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card b { font:700 18px/1.5 var(--font-ui)!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-description { font:400 14px/1.7 var(--font-ui)!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card small { font:500 12px/1.5 var(--font-ui)!important; }
+  html.dark body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card { border-left-color:var(--dk-line)!important; }
+  html.dark body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card:first-child { border-left-color:transparent!important; }
+  html.dark body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card::after { color:var(--dk-text)!important; border-top-color:var(--dk-line)!important; }
+}
