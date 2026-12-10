@@ -651,6 +651,9 @@
       var observer = new global.ResizeObserver(scheduleFit);
       observer.observe(mount);
       if (board) observer.observe(board);
+      // 뉴스 칸이 늘어나면(시장판 높이 변화) 목록 높이만 바뀌므로 목록 자체도 본다.
+      var listEl = mount.querySelector('[data-hen-list]') || mount.querySelector('.hen-list');
+      if (listEl) observer.observe(listEl);
     }
     mount.addEventListener('click', function (event) {
       var more = event.target.closest ? event.target.closest('[data-hen-more-btn]') : null;

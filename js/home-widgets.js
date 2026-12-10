@@ -178,6 +178,9 @@
     // Match the domestic PC columns; US panels and stacked/mobile layouts keep natural height.
     var dashboard = market.closest('.home-dashboard');
     if (market.closest('.home-editorial-page') && (market.closest('body.m-tabs') || (dashboard && dashboard.classList.contains('is-us-market')))) return;
+    // 2026-12-10: 편집형 홈 PC 2단(1101px 이상)은 style.css가 뉴스 칸을 시장 칸 높이로 늘린다(align-self:stretch).
+    // 여기서 높이를 못 박으면 시장판이 다 그려지기 전 높이(예: 710px)로 굳어 두 칸 끝이 어긋났다.
+    if (market.closest('.home-editorial-page') && (global.innerWidth || 0) >= 1101) return;
     var marketRect = market.getBoundingClientRect();
     var economicRect = economic.getBoundingClientRect();
     // Browser zoom changes the CSS viewport width. Only equalize cards while

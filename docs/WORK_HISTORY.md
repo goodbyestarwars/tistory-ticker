@@ -9,6 +9,7 @@
 - 변경: `js/skin-main.js` placeHomeMarketCards — 1101px 이상 미국 모드에서 글로벌 지수·야간선물을 #homeEconomicNews 끝으로(창 폭 변경 시 재배치), 1100px 이하·국내 모드는 기존 배치. `js/home-economic-news.js` 채움 최소 10→6건. `style.css` 뉴스 본문 min-height:0 제거(최소 줄 보장이 먹도록). 2026-12-08·09의 "왼쪽 배치" 결정은 PC 2단에 한해 이번 지시로 대체.
 - 검증: node --check, utf8 guard, 배포 후 운영 실측.
 
+- 후속 수정(국내 탭): `js/home-widgets.js` syncEconomicHeight가 시장판이 덜 그려진 때 높이(710px)로 뉴스 칸을 `!important` 고정해 한국 탭 좌우 1085/710px로 어긋남 → 1101px 이상 편집형 홈은 고정하지 않고 CSS stretch에 맡김. `js/home-economic-news.js` 목록 자체도 ResizeObserver로 봐 칸이 늘면 줄 수를 다시 맞춤.
 ## 2026-12-10 홈 시장 이야기·경제이야기 재디자인
 - 목적: 사용자 "대시보드 어떻게 안되냐, 다시 디자인해"(두 홈 구역).
 - 변경: `style.css` 끝 @layer np.np.flat — 윗글 숨김·제목 24px 고딕, 아카이브 링크 작은 회색 알약. 시장 이야기 카드는 테두리 없는 #f7f8fa 판·둥근 20px·제목 20px·요약 3줄·공유/더 보기 글자 버튼. 경제이야기는 세로 구분선 단 → 같은 회색 판, 아이콘은 장마다 가진 색(--lc-a) 둥근 사각, 제목 17px·설명 2줄·장 수. 다크 대응. 마크업·JS 변경 없음.
