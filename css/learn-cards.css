@@ -183,3 +183,51 @@ body.learn-page .orderbook-story :is(h1,h2,h3) { font-family: "Noto Serif KR Sit
 #obTrainer :is(input,select,button) { max-width: 100%; font: inherit; color: inherit; background: var(--learn-box); border: 1px solid var(--learn-box-border); border-radius: .4em; padding: .25em .5em; }
 #obTrainer input { width: 9em; }
 #obTrainer label { display: inline-block; max-width: 100%; }
+
+/* SKT형 스크롤 읽기 (2026-12-10 사용자 "경제이야기 본문도 시장 이야기 글처럼"): js/learn-cards.js buildSideLayout.
+   시장 이야기 글(css/briefing-post.css .nbp-layout)과 같은 크기 — 왼쪽 398:본문 750 비율, 큰 제목 최대 40px, 목록 20px,
+   본문 마루부리 24px/1.8 #484848, 강조 고딕 600 검정, 본문 안 소제목은 18px 라벨. 1000px 이하는 한 단(기존 모습). 라이트 전용 색. */
+html.lsk-on body.learn-page .legal-wrap .lsk-main > :is(.learn-sec, .learn-deep) > h2 { scroll-margin-top: 24px; }
+@media (min-width: 1001px) {
+  html.lsk-on body.learn-page .legal-wrap { max-width: 1440px; }
+  html.lsk-on body.learn-page .legal-wrap > h1 { display: none; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-layout {
+    display: grid; grid-template-columns: minmax(280px, 398fr) minmax(0, 750fr); column-gap: clamp(48px, 6.4vw, 92px); align-items: start;
+  }
+  html.lsk-on body.learn-page .legal-wrap .lsk-aside { position: sticky; top: 32px; max-height: calc(100vh - 56px); overflow-y: auto; scrollbar-width: none; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-aside::-webkit-scrollbar { display: none; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-title {
+    margin: 0 0 40px; font-family: var(--font-serif); font-weight: 400; font-size: clamp(30px, 2.6vw, 40px); line-height: 1.5;
+    letter-spacing: -.03em; color: var(--learn-ink); word-break: keep-all;
+  }
+  html.lsk-on body.learn-page .legal-wrap .lsk-toc { margin: 0; padding: 0; list-style: none; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-toc li { margin: 0; padding: 0; border-top: 1px solid var(--learn-line); }
+  html.lsk-on body.learn-page .legal-wrap .lsk-toc li:last-child { border-bottom: 1px solid var(--learn-line); }
+  html.lsk-on body.learn-page .legal-wrap .lsk-toc a {
+    display: block; padding: 22px 0; font: 700 20px/1.6 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: -.02em;
+    color: #c4c4c4; text-decoration: none; transition: color .2s; word-break: keep-all;
+  }
+  html.lsk-on body.learn-page .legal-wrap .lsk-toc a:hover { color: #767676; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-toc li.is-on a { color: var(--learn-ink); }
+  html.lsk-on body.learn-page .legal-wrap .lsk-main > :is(.learn-sec, .learn-deep) {
+    margin: 0; padding: 0 0 72px; background: none; border: 0; border-radius: 0; box-shadow: none;
+  }
+  html.lsk-on body.learn-page .legal-wrap .lsk-main > :is(.learn-sec, .learn-deep) > h2 {
+    margin: 0 0 16px; font: 700 18px/1.5 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: 0; color: var(--learn-ink);
+  }
+  html.lsk-on body.learn-page .legal-wrap .lsk-main :is(p, li) { font-size: 24px; line-height: 1.8; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-main :is(.learn-fig figcaption, .learn-sources, .learn-sources *, table, details summary) { font-size: 16px; line-height: 1.7; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(td, th) { font-size: 18px; }
+}
+@media (min-width: 1001px) and (prefers-color-scheme: light) {
+  html.lsk-on body.learn-page { background: #fff; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-main :is(p, li) { color: #484848; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-main :is(p, li) :is(b, strong) { font-family: "Pretendard Variable", Pretendard, sans-serif; font-weight: 600; color: #000; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-title,
+  html.lsk-on body.learn-page .legal-wrap .lsk-toc li.is-on a,
+  html.lsk-on body.learn-page .legal-wrap .lsk-main > :is(.learn-sec, .learn-deep) > h2 { color: #000; }
+}
+@media (prefers-color-scheme: dark) and (min-width: 1001px) {
+  html.lsk-on body.learn-page .legal-wrap .lsk-toc a { color: #5b6a85; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-toc li.is-on a { color: var(--learn-ink); }
+}
