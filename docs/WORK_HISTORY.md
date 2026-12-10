@@ -9,6 +9,17 @@
 - 변경: `js/skin-menu.js` 메뉴 라벨, `js/market-map.js` aria-label·분야(그룹) 정렬을 오늘 평균 등락률 내림차순(미확인은 0으로 두지 않고 뒤, 동률은 시총 합→이름)으로, 종목 목록은 기존 시총 순 유지. `js/market-temp.js` 거래대금 상위 섹터 표의 HOT 섹터(hotSectorRow_, 평균 상승일 때만) 이름 앞 🔥, 안내 문구 명칭. `js/system-health.js` 화면명. 캐시 버전 market-temp `20261210-hot-fire`, market-map `20261210-rate-sort`.
 - 검증: test_market_map_extra_quotes(상승률 정렬 단언 추가)·graph 통과, utf8 guard 통과, Playwright로 섹터 표 PC/모바일/다크 확인(🔥는 HOT 행만, 하락 HOT엔 없음). test_market_map·zoom·ui_ia 뉴스 4건 실패는 수정 전과 동일(기준선), market_map_ui·compact_ui는 msedge 없음.
 - 배포: master → Pages. 미완료: 법률·이용안내·릴리스 노트 HTML과 학습 검색 색인의 '마켓 대동여지도' 표기는 별도 범위로 그대로 둠. 운영 화면 확인.
+## 2026-12-10 마켓 브리핑 양식 갱신(제목 띠·표/그래프 패널·출처·작성기준)
+- 목적: 사용자 지시(첨부 2장). 제목은 옛 선 양식 → 사이트 제목 띠(둥근 #FAF8F3·#075759·1.12em), 표·그래프 상자 #FAF8F3·가운데 정렬, 출처 `뉴스이름 | 제목`, 글 끝 작성기준 한 줄.
+- 변경: `.claude/skills/tistory-post-html/SKILL.md` 인라인 양식(제목·표·그래프 상자·출처·작성기준·검수표). `css/briefing-post.css` 맨 바깥 `.nbp-table-wrap`·SVG 상자 패널·가운데·칸 가운데(글에 적힌 text-align은 유지). `js/skin-main.js`·테스트 `?v=20261210-panel-center`.
+- 추가(15:02 사용자 "제목이 반복된다"): 차트 상자 제목 `.ma-title`이 바로 앞 제목(h3 등)과 같으면 `.nbp-dup-title`로 숨김(원문 보존). 운영 1320에 새 JS·CSS 주입 확인: 차트 제목 15개 중 중복 5개만 숨김. `?v=20261210-dup-title`.
+- 추가(15:00 사용자 "표 첫 줄과 내용 정렬", "딱 붙은 거 띄워"): 1320 실측 — 머리칸 인라인 text-align:left·표 상자 인라인 margin 아래 8px이 공통 규칙을 이김. 표 칸 전부 가운데(!important)·상자 위아래 14/24px 고정, 글 속 차트 `.ma-panel`도 #FAF8F3 상자·좌우 18px. 운영 1320 글에 새 CSS 주입해 Playwright 확인. `?v=20261210-table-align`.
+- 추가(14:52 사용자 "chatgpt가 포스팅해도 적용"): 공용 양식 `docs/MARKET_BRIEFING_POST_TEMPLATE.md`(규칙·조각 HTML·검사표, raw URL로 ChatGPT가 읽음) 추가, 스킬에 공용 원본 링크.
+- 추가(14:51 사용자 "한줄요약 위 빈칸"): 기준일 줄 18px + 첫 제목 36px 겹침 → 기준일 줄 바로 다음/글 첫 제목 margin-top 0. 양식 첫 제목도 동일. `?v=20261210-first-gap`.
+- 정정(14:50 사용자 "둥근 띠가 아니고 위아래 얇은 선"): 제목 양식 = 첨부(위·아래 1px 선 사이 청록 명조 1.12em). h2·`.nbp-heading` 띠 → 선, 기준일 줄은 원래 모양으로 복구(14:48 띠 철회). 양식 h2 인라인 동일. `?v=20261210-heading-lines`.
+- 정정(14:48 사용자 "번호는 없애", "첨부파일이 제목 양식"): 2번→1번 대상은 글 맨 위 기준일 줄. `.nbp-basis`를 선 사이 회색 글 → 둥근 #FAF8F3 띠·청록·13px로. 글 끝 작성기준은 선 없는 13px 회색 글(`.nbp-basis-end`만). 양식 제목 번호 제거. `?v=20261210-basis-band`.
+- 추가(14:44 사용자 "첨부 2번"): 글 끝 작성기준 줄을 첨부 2번 모양(위·아래 1px 선, 13px 회색)으로. `styleBriefingPost`가 출처 밖 마지막 "작성기준" 줄에 `.nbp-basis-end` 부여, 양식 인라인도 동일. `?v=20261210-basis-end`.
+- 검증: test_briefing_post_format 통과, U+FFFD 신규 없음, Playwright 정적 미리보기(제목 띠·표·SVG 패널·출처·작성기준). 배포: master → Pages. 미완료: 운영 글 PC/모바일/다크 실측.
 
 ## 2026-12-10 클렌징 타임(일일 화면 초기화) 추가
 - 목적: 사용자 요청. 한국장(지수·투자자 동향·거래량·주간선물)과 증시온도 새벽 미국 장 브리핑을 KST 06:00에 초기화. 미국장은 사용자 선택(결정 카드)으로 23/5 거래의 거래소 점검 1시간 시작(KST 10:00, 서머타임 09:00)에 초기화.

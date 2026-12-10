@@ -165,3 +165,63 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
    비우므로(style.css 공통 규칙) 이 글도 남은 폭의 가운데에 오고, 남은 폭이 1000px보다 좁으면 그 폭에 맞춰 줄어든다. */
 .post-single:has(.contents_style.nine-briefing-post) { max-width: 1000px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
 .contents_style.nine-briefing-post table { max-width: 100%; }
+
+/* 2026-12-10 사용자 지시("표나 그래프 박스 색상 #FAF8F3, 가운데 정렬"): 표 바깥 상자와 그래프(SVG) 상자를 같은 옅은 패널로,
+   상자는 가운데, 칸 글자도 가운데. 글에 직접 적은 text-align은 그대로 둔다. 중첩된 바깥 상자는 맨 바깥 하나만 패널. */
+.contents_style.nine-briefing-post .nbp-table-wrap {
+  margin: 8px auto 20px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--ui-radius-card, 14px);
+  background: var(--ui-glass-panel, #FAF8F3);
+}
+.contents_style.nine-briefing-post .nbp-table-wrap .nbp-table-wrap { margin: 0; padding: 0; background: none; border-radius: 0; }
+.contents_style.nine-briefing-post .nbp-table-wrap table { margin: 0 auto; background: none; }
+.contents_style.nine-briefing-post .nbp-table-wrap :is(th, td) { text-align: center; }
+.contents_style.nine-briefing-post .nbp-table-wrap tr.nbp-head > * { background: none; border-bottom: 1px solid var(--ui-border, #ECE8E1); }
+.contents_style.nine-briefing-post :is(figure, div):not(.nbp-table-wrap):has(> svg),
+.contents_style.nine-briefing-post .nbp-box:has(> :is(svg, img, figure)) {
+  margin: 18px auto;
+  padding: var(--ui-card-padding, 18px);
+  border-radius: var(--ui-radius-card, 14px);
+  background: var(--ui-glass-panel, #FAF8F3);
+  text-align: center;
+}
+.contents_style.nine-briefing-post :is(figure, div):has(> svg) > svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+
+/* 2026-12-10 사용자 확정("첨부파일이 제목 양식", "둥근 띠가 아니고 위아래 얇은 선"): 제목(h2·칸 하나 표 제목)은
+   둥근 띠 대신 위·아래 1px 얇은 선 사이 청록 명조. 글자 크기는 지금처럼 1.12em. 맨 위 기준일 줄은 원래 모양 유지. */
+.contents_style.nine-briefing-post h2,
+.contents_style.nine-briefing-post table.nbp-heading td,
+.contents_style.nine-briefing-post table.nbp-heading th {
+  padding: 10px 2px;
+  border: 0;
+  border-top: 1px solid var(--ui-border, #ECE8E1);
+  border-bottom: 1px solid var(--ui-border, #ECE8E1);
+  border-radius: 0;
+  background: none;
+}
+/* 글 끝 작성기준 줄은 선 없는 작은 회색 글. */
+.contents_style.nine-briefing-post .nbp-basis-end { margin: 24px 0 0; padding: 0; border: 0; }
+/* 2026-12-10 사용자("한줄요약 위에 빈칸은 뭐야"): 기준일 줄 바로 다음(또는 글 첫머리)의 첫 제목은 위 여백을 없앤다.
+   기준일 줄 아래 18px + 제목 위 36px이 겹쳐 54px 빈칸이 생기던 것. */
+.contents_style.nine-briefing-post .nbp-basis + :is(h2, h3, table.nbp-heading, table.nbp-heading-wrap),
+.contents_style.nine-briefing-post > :is(h2, h3, table.nbp-heading, table.nbp-heading-wrap):first-child { margin-top: 0; }
+/* 2026-12-10 사용자("표 첫 줄이랑 내용 정렬이 안 맞아", "딱 붙은 거는 띄워줘", 1320 실측):
+   옛 글 머리칸의 인라인 text-align:left와 표 상자 인라인 margin(아래 8px)이 공통 규칙을 이겨 머리줄만 왼쪽,
+   표·그래프 바로 아래 주석이 붙어 보였다. 표 칸은 머리줄·내용 모두 가운데(세로도 가운데), 표·그래프 상자 위아래 간격을 고정한다.
+   글 속 차트 패널(.ma-panel: 위아래 선, 좌우 여백 0)도 #FAF8F3 그래프 상자로 맞추고 차트 아래 주석과 띄운다. */
+.contents_style.nine-briefing-post .nbp-table-wrap :is(th, td) { text-align: center !important; vertical-align: middle !important; }
+.contents_style.nine-briefing-post .nbp-table-wrap { margin: 14px auto 24px !important; }
+.contents_style.nine-briefing-post .nbp-table-wrap .nbp-table-wrap { margin: 0 !important; }
+.contents_style.nine-briefing-post .ma-panel {
+  margin: 22px auto 24px !important;
+  padding: 16px 18px !important;
+  border: 0 !important;
+  border-radius: var(--ui-radius-card, 14px);
+  background: var(--ui-glass-panel, #FAF8F3);
+}
+.contents_style.nine-briefing-post .ma-panel .ma-note { margin-top: 12px; }
+.contents_style.nine-briefing-post :is(.nbp-table-wrap, .ma-panel) + p { margin-top: 0; }
+/* 2026-12-10 사용자("제목이 반복된다"): 바로 앞 제목과 같은 차트 상자 제목은 숨긴다(js/skin-main.js가 판정). */
+.contents_style.nine-briefing-post .nbp-dup-title { display: none !important; }
