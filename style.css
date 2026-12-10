@@ -9369,8 +9369,8 @@ html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
     display:flex!important; align-items:center!important; justify-content:flex-start!important; gap:8px!important; min-height:22px; margin:0 0 10px!important; padding:0!important; border:0!important;
   }
   html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card:first-child .post-header::before {
-    content:"최신 글"; display:inline-flex; align-items:center; padding:1px 7px; border-radius:4px;
-    font:700 11px/1.6 var(--font-ui); letter-spacing:0; color:#fff; background:var(--accent-dark,#075759);
+    content:"최신 글"; display:inline-flex!important; align-items:center; padding:2px 8px!important; margin:0!important; border-radius:4px!important;
+    font:700 11px/1.5 var(--font-ui)!important; letter-spacing:0!important; color:#fff; background:var(--accent-dark,#075759);
   }
   html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-date { font:500 12px/1.5 var(--font-ui)!important; color:var(--ui-muted)!important; }
   /* ② 제목: 최대 3줄, 밑줄 없음 */
