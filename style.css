@@ -9517,7 +9517,7 @@ html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-
    상자·그림자·큰 번호·'목차'·'전 20장'·책 쪽번호를 걷고, 세로 구분선으로 단을 나눈다. 끝에 얇은 선 + '읽기 →'. 넘김 버튼·카드 수는 그대로. */
 @layer np.np.flat {
   html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn :is(.learn-toc-head, .learn-volume, .learn-intro-note, .learn-folio) { display:none!important; }
-  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { gap:0!important; grid-auto-columns:20%!important; }
+  html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { column-gap:0!important; grid-auto-columns:calc(100% / var(--learn-columns, 5))!important; } /* 12-10 모바일 5칸 찌그러짐 수정: 화면별 칸 수(--learn-columns) 유지 */
   html body:is(#tt-body-index,:not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card {
     height:auto!important; min-height:0!important; padding:4px 24px 0!important; transform:none!important;
     background:transparent!important; background-image:none!important; box-shadow:none!important;
