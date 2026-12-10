@@ -2368,7 +2368,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       // 2026-12-09 사용자 지적("아직도 나오는데"): 미국 모드에서 정규장 밖(현물 기준 선택)에는 상단 카드 3개를 통째로 숨긴다.
       // 그 시간대 ETF 움직임은 아래 주요 ETF 표의 '지금' 열, 지수선물은 [선물] 선택 또는 글로벌 시장지표에서 본다.
       var indexStrip = dashboardSection.querySelector('.home-index-strip');
-      if (indexStrip) indexStrip.hidden = session.market === 'us' && homeUsSourcePref() !== 'futures' && !usRegularSessionState().open;
+      // 2026-12-11 사용자 지시 "미국은 23시간 거래, 쭉 가는거야": 정규장 밖에도 숨기지 않는다(#1520 숨김 해제).
+      // 정규장 밖은 CME 선물 카드(라벨에 선물 명시), 점검 1시간은 클렌징 CSS가 회색 처리한다.
+      if (indexStrip) indexStrip.hidden = false;
       var sessionSignature = session.keys.join('|') + '·' + (session.subtitle || '');
       if (updated && (!updated.dataset || updated.dataset.homeSession !== sessionSignature)) {
         updated.textContent = session.subtitle;

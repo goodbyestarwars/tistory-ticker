@@ -1,3 +1,7 @@
+## 2026-12-11 KST 미국 홈 지수 카드: 정규장 밖 숨김 해제
+- 목적: 사용자 지시 "미국은 23시간 거래, 쭉 가는거야". 12-09 #1520의 정규장 밖 `.home-index-strip` 숨김을 해제.
+- 변경: `js/skin-main.js` 숨김 조건 제거. 정규장 밖은 기존 CME 선물 카드(선물 라벨), 점검 시간은 회색. 배포: master→Pages.
+
 ## 2026-12-11 KST 홈 클렌징 타임: 전날 값 숨김 → 회색 표시
 - 목적: 사용자 지시 "전 날데이터라도 표시, 회색으로". 06:00~09:00(미국 점검 1시간 포함) 홈이 비어 보이던 문제.
 - 변경: `css/home-market-board.css` 클렌징 규칙의 display:none/visibility:hidden을 흑백·opacity .45로 교체. 안내 문구·판정(MarketHours.cleansing)·데이터 무변경. US ETF '지금' 열 투명 처리는 유지.
