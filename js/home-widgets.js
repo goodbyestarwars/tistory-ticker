@@ -45,7 +45,7 @@
     'economic-news': '경제 종합뉴스',
     'realtime-board': '실시간 종목판',
     'market-summary': '오늘의 시장판',
-    briefing: '마켓브리핑'
+    briefing: '시장 이야기'
   };
 
   var context = null;

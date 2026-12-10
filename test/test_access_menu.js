@@ -46,7 +46,7 @@ function policy(admin, authenticated = admin, off = []) {
         const indicatorHref = authenticated && mode !== 'fail' ? '/pages/kospi-futures' : '/pages/kospi-futures?tab=crypto';
         assert.ok(await page.locator('#nav-menu-mount a[href="' + indicatorHref + '"]').count(), `${name}/${width} 시장지표 target`);
         assert.ok(!text.includes('이야기 시리즈'), `${name}/${width} story series is dashboard content, not a menu: ${text}`);
-        for (const must of ['홈', '시장', '주요 뉴스', '마켓브리핑', '캘린더', '대화방']) assert.ok(text.includes(must), `${name}/${width} must show ${must}: ${text}`);
+        for (const must of ['홈', '시장', '주요 뉴스', '시장 이야기', '캘린더', '대화방']) assert.ok(text.includes(must), `${name}/${width} must show ${must}: ${text}`);
         assert.equal(await page.locator('#navSearchInput').count(), 0, 'no stock search UI');
       } else {
         for (const must of ['홈', '종목분석', '검색기', 'MY', '관리자', '계좌관리', '트레이딩 도구', '화면 설정', '시스템 상태', '시장지표']) assert.ok(text.includes(must), `admin/${width} must show ${must}: ${text}`);

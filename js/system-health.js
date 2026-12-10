@@ -15,7 +15,7 @@
   // Pages 정적 데이터(GitHub Actions 생성). 내용이 바뀔 때만 커밋되므로 "마지막 변경"은 실패가 아닐 수 있다.
   var STATIC_FILES = [
     { path: 'data/krx_map.js', name: '상장 종목 사전', cadence: '매일 08:25·16:25 (변경 시에만 커밋)', screens: '검색·관심종목' },
-    { path: 'data/briefing-index.js', name: '마켓 브리핑 검색 색인', cadence: '매일 03:35·12:05·19:05·23:05', screens: '마켓 브리핑 기록실' },
+    { path: 'data/briefing-index.js', name: '시장 이야기 검색 색인', cadence: '매일 03:35·12:05·19:05·23:05', screens: '시장 이야기 기록실' },
     { path: 'data/official-economic-calendar.js', name: '공식 경제 일정', cadence: '하루 8회', screens: '캘린더' },
     { path: 'dcf-data/index.js', name: 'DCF 공시 원본', cadence: '매시 :17·:47 (30일 경과분 갱신)', screens: 'DCF' },
     { path: 'data/chart-history/global.js', name: '5년 시장지표 이력', cadence: '매주 토요일 09:15', screens: '시장지표 장기 차트' },

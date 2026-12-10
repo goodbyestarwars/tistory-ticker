@@ -146,7 +146,7 @@
       '<p>로그인 없이 공개 콘텐츠를 둘러볼 수 있습니다.</p>' +
       '<div class="nl-quote"><b>이용약관</b><br>고객은 회사에서 제공하는 시세(국내주식, 해외주식, 국내선물/옵션 등)정보를 고객이 직접 개발한 프로그램 등 개인의 업무에 한하여 이용해야 하며, 제3자에게 제공해서는 아니 된다.</div>' +
       '<ul class="nl-points"><li>이 약관에 따라 <b>시세·호가·수급 등 시세 정보는 비회원에게 제공하지 않습니다.</b></li>' +
-      '<li>비회원은 뉴스, 마켓 브리핑, 이야기, 캘린더 같은 공개 콘텐츠를 볼 수 있습니다.</li>' +
+      '<li>비회원은 뉴스, 시장 이야기, 이야기 시리즈, 캘린더 같은 공개 콘텐츠를 볼 수 있습니다.</li>' +
       '<li><b>회원 가입은 무료이며 별도 문의로 안내합니다.</b> 약관상 허용되는 범위를 알려 드립니다.</li></ul>' +
       '<div class="nl-two"><a class="nl-btn primary" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="mailto:goodbyestarwars@gmail.com?subject=%ED%9A%8C%EC%9B%90%20%EA%B0%80%EC%9E%85%20%EB%AC%B8%EC%9D%98">회원 가입 문의하기</a>' +
       '<button type="button" class="nl-btn ghost" data-nl-guestgo="1">확인하고 공개 콘텐츠 보기</button></div>' +
