@@ -769,7 +769,7 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
 
   html body#tt-body-index #homeWeeklyReport .site-footer-learn {
     display: grid !important;
-    grid-template-columns: minmax(200px,1fr) minmax(0,2.3fr) !important;
+    grid-template-columns: minmax(0,1fr) !important; /* 2026-12-10 머리글 한 줄: style.css '경제이야기 머리글' */
     gap: var(--ui-section-gap) !important;
     padding: var(--ui-card-padding) !important;
   }
