@@ -8988,7 +8988,7 @@ html.dark body#tt-body-index .home-editorial-page .hmb-etf-table .home-negative 
   html body .site-footer-learn a.learn-card[href$="/glossary.html"]::before { content:"부록"!important; }
   html body .site-footer-learn .learn-toc-head { display:flex!important; align-items:baseline; gap:12px; margin:6px 0 8px!important; }
   html body .site-footer-learn .learn-toc-head b { font:700 15px/1 var(--font-serif)!important; letter-spacing:.3em!important; color:rgb(var(--np-ink))!important; }
-  html body .site-footer-learn .learn-toc-head i { flex:1; border-top:1px solid rgba(var(--np-ink),.14); }
+  html body .site-footer-learn .learn-toc-head i { flex:1; } /* 가로줄 제거(2026-12-10 사용자 "목차 ---- 가로줄은 지워") */
   @media(max-width:1100px) {
     html body .site-footer-learn .learn-card-area::before, html body .site-footer-learn .learn-folio { display:none!important; }
     html body .site-footer-learn .learn-volume { margin-bottom:12px!important; }
