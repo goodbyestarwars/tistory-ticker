@@ -5,6 +5,11 @@
 - 검증: 정적 Playwright 미리보기(모의 카드) PC·모바일 전후. test_home_weekly_report_css·closed_briefing·weekend_native_content·closed_countdown 통과, test_weekend_dashboard 3건은 수정 전과 동일 실패(기준선).
 - 배포: master → Pages. 미완료: 운영 API의 주간 목록 description 실제 채움 비율 미확인(이 환경에서 VM 접속 차단).
 
+## 2026-12-10 시장 이야기 첫 단 여백·본문 2줄 추가, 경제이야기 책등 제거
+- 목적: 사용자 지적 "너무 딱 붙었어 · 본문 2줄 더 · 두번째 저 효과 없애줘"(경제이야기 왼쪽 책등 그림자).
+- 변경: `style.css` 시장 이야기 첫 단 padding-left 0 제거(모든 단 같은 여백), 본문 미리보기 5→7줄(모바일 4→6), `nav.site-footer-learn::before` 책등 그라데이션 규칙 삭제(제본선·카드 등 다른 책 표현은 유지). UI_GUIDE·frontend 정책 줄 수 갱신.
+- 검증: 배포 후 운영 화면 확인.
+
 ## 2026-12-10 홈 시장 이야기를 경제신문 단 편집으로 개편
 - 목적: 사용자 작업지시서 "사진 없이 읽는 경제신문" — 펼친 노트 카드 제거, 제목·본문·구분선 중심.
 - 변경: `style.css` 노트 블록 2개(철 구멍·`노트 NN`·펼친 노트 종이·중앙 접힘·drop-shadow·PC 520px)와 휴장 카드 테두리/폭·장중 342px 카드 폭·노트 여백 규칙 제거 → np.np 신문 단 블록 1개(PC 3단/≤1100 2단/≤720 1단, 세로 구분선, '최신 글'은 첫 글 CSS 표지, 제목 18/16px 3줄, 본문 14/13px 5/4줄, `공유 | 더 보기 →`, 다크 `--dk-*`). `js/skin-main.js` `NineHomeBriefing.build` 미리보기 정리(`<br>`→공백, 공백 접기, 제목 반복 제거, 빈 미리보기 숨김). 비회원 홈·휴장은 같은 마크업이라 함께 적용. 문서: `docs/UI_GUIDE.md`, `docs/policies/frontend.md`.
