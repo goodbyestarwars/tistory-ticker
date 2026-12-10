@@ -203,3 +203,7 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
 }
 /* 글 끝 작성기준 줄은 선 없는 작은 회색 글. */
 .contents_style.nine-briefing-post .nbp-basis-end { margin: 24px 0 0; padding: 0; border: 0; }
+/* 2026-12-10 사용자("한줄요약 위에 빈칸은 뭐야"): 기준일 줄 바로 다음(또는 글 첫머리)의 첫 제목은 위 여백을 없앤다.
+   기준일 줄 아래 18px + 제목 위 36px이 겹쳐 54px 빈칸이 생기던 것. */
+.contents_style.nine-briefing-post .nbp-basis + :is(h2, h3, table.nbp-heading, table.nbp-heading-wrap),
+.contents_style.nine-briefing-post > :is(h2, h3, table.nbp-heading, table.nbp-heading-wrap):first-child { margin-top: 0; }
