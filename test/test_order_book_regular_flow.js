@@ -15,6 +15,7 @@ const t=window.test;
 const book={asks:[{price:36700,qty:10},{price:36750,qty:10},{price:36800,qty:10}],bids:[{price:36650,qty:10},{price:36600,qty:10}]};
 assert.equal(t.bookTickSize(book),50);
 function hhmmss(ms){return new Date(ms+32400000).toISOString().slice(11,19).replace(/:/g,'');}
+function print2(price){t.recordLiveTrade({time:hhmmss(now),date:'20261210',price,qty:1,direction:'unknown'});}
 function print(price){t.recordLiveTrade({time:hhmmss(now),date:'20261208',price,qty:1,direction:'unknown'});}
 t.state.code='083650';
 t.state.summary={date:'2026-12-08',open:37000,high:37100,low:36500};
@@ -52,4 +53,17 @@ assert.equal(t.strongFlow({},'up',{structure:'같은 범위 등락'},{rate:2,pos
 assert.equal(t.strongFlow({},'up',{structure:'고점·저점 높임'},null),'up');
 assert.equal(t.strongFlow({pendingDir:'flat'},'up',{structure:'고점·저점 높임'},null),'');
 assert.equal(t.strongFlow({},'flat',{structure:'고점·저점 높임'},{rate:2,pos:1}),'');
+// 2026-12-10: 갭상승 후 밀림(전일 대비 +5.48%, 시가 대비 -4.55%, 당일 범위 하단)은 전일 대비를 함께 적고
+// 당일 기준 강한 하락 화살표를 띄우지 않는다. 전일 대비도 하락이면 기존처럼 강한 하락.
+assert.equal(t.strongFlow({},'down',{structure:'같은 범위 등락'},{rate:-4.55,pos:0.24,prev:5.48}),'');
+assert.equal(t.strongFlow({},'down',{structure:'같은 범위 등락'},{rate:-4.55,pos:0.24,prev:-1}),'down');
+assert.equal(t.strongFlow({},'down',{structure:'고점·저점 낮춤'},{rate:-4.55,pos:0.24,prev:5.48}),'down','최근 구조 하락은 유지');
+now=Date.parse('2026-12-10T15:00:00+09:00');
+t.state.code='0193T0';t.state.sessionPrices=null;t.state.liveTrades=[];t.state.lastLiveTradeDate=null;
+t.state.summary={date:'2026-12-10',open:4940,high:5060,low:4605};
+t.state.lastRealtimeQuote={code:'0193T0',price:4715,changeRate:5.48};
+print2(4715);
+text=t.sessionPriceFlow(now,book);
+assert.match(text,/^오늘 흐름 · 전일 대비 \+5\.48% · 시가 대비 -4\.55%\(갭상승 후 밀림\) · 당일 범위 하단\(24%\)/,text);
+assert.equal(t.state.oneLineStrength,'');
 console.log('PASS regular-session overall flow: open/range context, 5-min trend, noise band, hold time, stale day row, strong up/down');

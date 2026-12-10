@@ -9,6 +9,12 @@
 - 변경: `js/skin-menu.js` 메뉴 라벨, `js/market-map.js` aria-label·분야(그룹) 정렬을 오늘 평균 등락률 내림차순(미확인은 0으로 두지 않고 뒤, 동률은 시총 합→이름)으로, 종목 목록은 기존 시총 순 유지. `js/market-temp.js` 거래대금 상위 섹터 표의 HOT 섹터(hotSectorRow_, 평균 상승일 때만) 이름 앞 🔥, 안내 문구 명칭. `js/system-health.js` 화면명. 캐시 버전 market-temp `20261210-hot-fire`, market-map `20261210-rate-sort`.
 - 검증: test_market_map_extra_quotes(상승률 정렬 단언 추가)·graph 통과, utf8 guard 통과, Playwright로 섹터 표 PC/모바일/다크 확인(🔥는 HOT 행만, 하락 HOT엔 없음). test_market_map·zoom·ui_ia 뉴스 4건 실패는 수정 전과 동일(기준선), market_map_ui·compact_ui는 msedge 없음.
 - 배포: master → Pages. 미완료: 법률·이용안내·릴리스 노트 HTML과 학습 검색 색인의 '마켓 대동여지도' 표기는 별도 범위로 그대로 둠. 운영 화면 확인.
+## 2026-12-10 호가창 '오늘 흐름'에 전일 대비 병기·갭 되돌림 표현
+- 목적: 사용자 지적(15:09 KST, KODEX SK하이닉스단일종목레버리지 전일 대비 +5.48%인데 한 줄은 '시가 대비 -4.55% · 당일 범위 하단'+파란 강한 하락 화살표).
+- 변경: `js/order-book.js` 한 줄 앞에 머리말과 같은 실시간 전일 대비 등락률, 시가 대비 뒤에 '갭상승 후 밀림/갭상승분 반납/갭하락 후 반등/갭하락분 회복'. 당일 기준(시가 대비+범위 끝) 강한 화살표는 전일 대비와 같은 방향일 때만(최근 5분 고점·저점 구조 화살표는 유지). `js/stock-workspace.js` 시각 없는 시세 틱은 직전 체결 시각을 이어 써 머리말 '체결시각 미제공' 깜빡임 제거.
+- 검증: test_order_book_regular_flow 갭상승 사례 추가, order-book JS 11개·workspace flow·utf8 guard 통과.
+- 배포: master → Pages. 미완료: 운영 화면 실측.
+
 ## 2026-12-10 마켓 브리핑 양식 갱신(제목 띠·표/그래프 패널·출처·작성기준)
 - 목적: 사용자 지시(첨부 2장). 제목은 옛 선 양식 → 사이트 제목 띠(둥근 #FAF8F3·#075759·1.12em), 표·그래프 상자 #FAF8F3·가운데 정렬, 출처 `뉴스이름 | 제목`, 글 끝 작성기준 한 줄.
 - 변경: `.claude/skills/tistory-post-html/SKILL.md` 인라인 양식(제목·표·그래프 상자·출처·작성기준·검수표). `css/briefing-post.css` 맨 바깥 `.nbp-table-wrap`·SVG 상자 패널·가운데·칸 가운데(글에 적힌 text-align은 유지). `js/skin-main.js`·테스트 `?v=20261210-panel-center`.
