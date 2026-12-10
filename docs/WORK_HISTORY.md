@@ -1,3 +1,8 @@
+## 2026-12-10 마켓 브리핑 양식 갱신(제목 띠·표/그래프 패널·출처·작성기준)
+- 목적: 사용자 지시(첨부 2장). 제목은 옛 선 양식 → 사이트 제목 띠(둥근 #FAF8F3·#075759·1.12em), 표·그래프 상자 #FAF8F3·가운데 정렬, 출처 `뉴스이름 | 제목`, 글 끝 작성기준 한 줄.
+- 변경: `.claude/skills/tistory-post-html/SKILL.md` 인라인 양식(제목·표·그래프 상자·출처·작성기준·검수표). `css/briefing-post.css` 맨 바깥 `.nbp-table-wrap`·SVG 상자 패널·가운데·칸 가운데(글에 적힌 text-align은 유지). `js/skin-main.js`·테스트 `?v=20261210-panel-center`.
+- 검증: test_briefing_post_format 통과, U+FFFD 신규 없음, Playwright 정적 미리보기(제목 띠·표·SVG 패널·출처·작성기준). 배포: master → Pages. 미완료: 운영 글 PC/모바일/다크 실측.
+
 ## 2026-12-10 클렌징 타임(일일 화면 초기화) 추가
 - 목적: 사용자 요청. 한국장(지수·투자자 동향·거래량·주간선물)과 증시온도 새벽 미국 장 브리핑을 KST 06:00에 초기화. 미국장은 사용자 선택(결정 카드)으로 23/5 거래의 거래소 점검 1시간 시작(KST 10:00, 서머타임 09:00)에 초기화.
 - 변경: `js/skin-shell.js` MarketHours.cleansing()(국내 거래일 06:00~09:00·주간선물 08:45 해제, 미국 us().phase==='maintenance'; 주말·공휴일·휴장 표 없는 해는 제외). `js/skin-main.js` applyHomeCleansing(30초 확인)이 data-home-cleanse 속성·제목 줄 배지·안내 문구만 붙이고 `css/home-market-board.css`가 전날 등락·장중 차트·누적 수급·시장 방향/비율/업종/변동성·미국 ETF '지금' 열을 가림. 지수·선물 가격은 '전일 종가'로 흐리게 유지. `js/market-temp.js` 06:00~07:00(오늘 브리핑 수신 전) "새벽 미국 장 브리핑 · 오늘 · 06:00 초기화 · 07:00 확정 대기". 값·캐시·서버 응답 불변. CSS·market-temp ?v= 갱신.

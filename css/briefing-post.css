@@ -165,3 +165,26 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
    비우므로(style.css 공통 규칙) 이 글도 남은 폭의 가운데에 오고, 남은 폭이 1000px보다 좁으면 그 폭에 맞춰 줄어든다. */
 .post-single:has(.contents_style.nine-briefing-post) { max-width: 1000px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
 .contents_style.nine-briefing-post table { max-width: 100%; }
+
+/* 2026-12-10 사용자 지시("표나 그래프 박스 색상 #FAF8F3, 가운데 정렬"): 표 바깥 상자와 그래프(SVG) 상자를 같은 옅은 패널로,
+   상자는 가운데, 칸 글자도 가운데. 글에 직접 적은 text-align은 그대로 둔다. 중첩된 바깥 상자는 맨 바깥 하나만 패널. */
+.contents_style.nine-briefing-post .nbp-table-wrap {
+  margin: 8px auto 20px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--ui-radius-card, 14px);
+  background: var(--ui-glass-panel, #FAF8F3);
+}
+.contents_style.nine-briefing-post .nbp-table-wrap .nbp-table-wrap { margin: 0; padding: 0; background: none; border-radius: 0; }
+.contents_style.nine-briefing-post .nbp-table-wrap table { margin: 0 auto; background: none; }
+.contents_style.nine-briefing-post .nbp-table-wrap :is(th, td) { text-align: center; }
+.contents_style.nine-briefing-post .nbp-table-wrap tr.nbp-head > * { background: none; border-bottom: 1px solid var(--ui-border, #ECE8E1); }
+.contents_style.nine-briefing-post :is(figure, div):not(.nbp-table-wrap):has(> svg),
+.contents_style.nine-briefing-post .nbp-box:has(> :is(svg, img, figure)) {
+  margin: 18px auto;
+  padding: var(--ui-card-padding, 18px);
+  border-radius: var(--ui-radius-card, 14px);
+  background: var(--ui-glass-panel, #FAF8F3);
+  text-align: center;
+}
+.contents_style.nine-briefing-post :is(figure, div):has(> svg) > svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
