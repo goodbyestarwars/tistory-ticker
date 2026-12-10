@@ -8978,9 +8978,6 @@ html.dark body#tt-body-index .home-editorial-page .hmb-etf-table .home-negative 
       9px 9px 0 -1px var(--ui-card-surface), 9px 9px 0 0 var(--ui-border);
   }
   html body#tt-body-index #homeWeeklyReport .site-footer-learn { --learn-book-gap: var(--ui-section-gap); }
-  /* 책등 */
-  html body nav.site-footer-learn::before { content:""; position:absolute; left:0; top:0; bottom:0; width:10px; border-radius:6px 0 0 6px; pointer-events:none;
-    background:linear-gradient(90deg, rgba(var(--np-ink),.1), rgba(var(--np-ink),.02) 70%, transparent); }
   html body .site-footer-learn .learn-intro { position:relative!important; align-self:stretch!important; display:flex!important; flex-direction:column; align-items:flex-start; }
   /* 제본선 */
   html body .site-footer-learn .learn-card-area::before { content:""; position:absolute; left:calc(var(--learn-book-gap) / -2 - 18px); top:calc(-1 * var(--ui-card-padding)); bottom:calc(-1 * var(--ui-card-padding)); width:36px; pointer-events:none;
@@ -9351,7 +9348,7 @@ html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
 /* 시장 이야기 = 사진 없이 읽는 경제신문 (2026-12-10). 펼친 노트·종이 겹침·철 구멍·워터마크 숫자를 걷어내고
    제목·본문·여백·세로 구분선만으로 단(column)을 짠다. 회원 대시보드·비회원 홈·휴장 화면이 같은 NineHomeBriefing 마크업과
    SiteInteractions.carousel을 쓰므로 이 블록 하나가 모두에 적용된다. 경제 이야기(.site-footer-learn)의 책 표현은 건드리지 않는다.
-   PC 3단 · 1100px 이하 2단 · 720px 이하 1단(가로 스와이프 유지). 크기·줄 수는 docs/UI_GUIDE.md '시장 이야기'. */
+   PC 3단 · 1100px 이하 2단 · 720px 이하 1단(가로 스와이프 유지). 첫 단도 다른 단과 같은 안쪽 여백(12-10 사용자 "너무 딱 붙었어"), 본문 PC 7줄/모바일 6줄. 크기·줄 수는 docs/UI_GUIDE.md '시장 이야기'. */
 @layer np.np {
   html body#tt-body-index .home-briefing-section .briefing-carousel-track {
     --hb-cols:3; --hb-gap:20px;
@@ -9366,7 +9363,7 @@ html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
     background:transparent!important; box-shadow:none!important; outline:0!important; filter:none!important;
     -webkit-backdrop-filter:none!important; backdrop-filter:none!important; transform:none!important;
   }
-  html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card:first-child { border-left-color:transparent!important; padding-left:0!important; }
+  html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card:first-child { border-left-color:transparent!important; }
   html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card:hover { background:transparent!important; box-shadow:none!important; transform:none!important; }
   html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card::before,
   html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card::after { content:none!important; display:none!important; }
@@ -9389,7 +9386,7 @@ html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
   html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card > a:is(:hover,:focus-visible) .post-title { color:var(--accent-dark,#075759)!important; }
   /* ③ 본문 미리보기: PC 5줄 */
   html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-excerpt {
-    display:-webkit-box!important; -webkit-box-orient:vertical; -webkit-line-clamp:5; overflow:hidden!important;
+    display:-webkit-box!important; -webkit-box-orient:vertical; -webkit-line-clamp:7; overflow:hidden!important;
     margin:0 0 20px!important; padding:0!important; font:400 14px/1.7 var(--font-ui)!important; color:var(--ui-muted)!important; word-break:keep-all; overflow-wrap:anywhere;
   }
   html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card :is(.post-tags,.post-excerpt[hidden]) { display:none!important; }
@@ -9427,7 +9424,7 @@ html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-
     html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card { flex-basis:calc(100% - 24px)!important; width:calc(100% - 24px)!important; }
     html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-date { font-size:11px!important; }
     html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-title { font-size:16px!important; }
-    html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-excerpt { font-size:13px!important; -webkit-line-clamp:4; margin-bottom:16px!important; }
+    html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card .post-excerpt { font-size:13px!important; -webkit-line-clamp:6; margin-bottom:16px!important; }
     html body#tt-body-index .home-briefing-section .briefing-carousel-track > .home-briefing-card.post-card :is(.btn-share,.btn-read) { min-height:44px!important; }
   }
 }
