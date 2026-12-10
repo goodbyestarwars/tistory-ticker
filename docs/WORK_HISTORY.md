@@ -1,6 +1,7 @@
 ## 2026-12-10 마켓 브리핑 양식 갱신(제목 띠·표/그래프 패널·출처·작성기준)
 - 목적: 사용자 지시(첨부 2장). 제목은 옛 선 양식 → 사이트 제목 띠(둥근 #FAF8F3·#075759·1.12em), 표·그래프 상자 #FAF8F3·가운데 정렬, 출처 `뉴스이름 | 제목`, 글 끝 작성기준 한 줄.
 - 변경: `.claude/skills/tistory-post-html/SKILL.md` 인라인 양식(제목·표·그래프 상자·출처·작성기준·검수표). `css/briefing-post.css` 맨 바깥 `.nbp-table-wrap`·SVG 상자 패널·가운데·칸 가운데(글에 적힌 text-align은 유지). `js/skin-main.js`·테스트 `?v=20261210-panel-center`.
+- 추가(15:00 사용자 "표 첫 줄과 내용 정렬", "딱 붙은 거 띄워"): 1320 실측 — 머리칸 인라인 text-align:left·표 상자 인라인 margin 아래 8px이 공통 규칙을 이김. 표 칸 전부 가운데(!important)·상자 위아래 14/24px 고정, 글 속 차트 `.ma-panel`도 #FAF8F3 상자·좌우 18px. 운영 1320 글에 새 CSS 주입해 Playwright 확인. `?v=20261210-table-align`.
 - 추가(14:52 사용자 "chatgpt가 포스팅해도 적용"): 공용 양식 `docs/MARKET_BRIEFING_POST_TEMPLATE.md`(규칙·조각 HTML·검사표, raw URL로 ChatGPT가 읽음) 추가, 스킬에 공용 원본 링크.
 - 추가(14:51 사용자 "한줄요약 위 빈칸"): 기준일 줄 18px + 첫 제목 36px 겹침 → 기준일 줄 바로 다음/글 첫 제목 margin-top 0. 양식 첫 제목도 동일. `?v=20261210-first-gap`.
 - 정정(14:50 사용자 "둥근 띠가 아니고 위아래 얇은 선"): 제목 양식 = 첨부(위·아래 1px 선 사이 청록 명조 1.12em). h2·`.nbp-heading` 띠 → 선, 기준일 줄은 원래 모양으로 복구(14:48 띠 철회). 양식 h2 인라인 동일. `?v=20261210-heading-lines`.

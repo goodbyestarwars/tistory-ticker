@@ -207,3 +207,19 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
    기준일 줄 아래 18px + 제목 위 36px이 겹쳐 54px 빈칸이 생기던 것. */
 .contents_style.nine-briefing-post .nbp-basis + :is(h2, h3, table.nbp-heading, table.nbp-heading-wrap),
 .contents_style.nine-briefing-post > :is(h2, h3, table.nbp-heading, table.nbp-heading-wrap):first-child { margin-top: 0; }
+/* 2026-12-10 사용자("표 첫 줄이랑 내용 정렬이 안 맞아", "딱 붙은 거는 띄워줘", 1320 실측):
+   옛 글 머리칸의 인라인 text-align:left와 표 상자 인라인 margin(아래 8px)이 공통 규칙을 이겨 머리줄만 왼쪽,
+   표·그래프 바로 아래 주석이 붙어 보였다. 표 칸은 머리줄·내용 모두 가운데(세로도 가운데), 표·그래프 상자 위아래 간격을 고정한다.
+   글 속 차트 패널(.ma-panel: 위아래 선, 좌우 여백 0)도 #FAF8F3 그래프 상자로 맞추고 차트 아래 주석과 띄운다. */
+.contents_style.nine-briefing-post .nbp-table-wrap :is(th, td) { text-align: center !important; vertical-align: middle !important; }
+.contents_style.nine-briefing-post .nbp-table-wrap { margin: 14px auto 24px !important; }
+.contents_style.nine-briefing-post .nbp-table-wrap .nbp-table-wrap { margin: 0 !important; }
+.contents_style.nine-briefing-post .ma-panel {
+  margin: 22px auto 24px !important;
+  padding: 16px 18px !important;
+  border: 0 !important;
+  border-radius: var(--ui-radius-card, 14px);
+  background: var(--ui-glass-panel, #FAF8F3);
+}
+.contents_style.nine-briefing-post .ma-panel .ma-note { margin-top: 12px; }
+.contents_style.nine-briefing-post :is(.nbp-table-wrap, .ma-panel) + p { margin-top: 0; }
