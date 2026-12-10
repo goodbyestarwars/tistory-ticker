@@ -1,3 +1,9 @@
+## 2026-12-10 뉴스 주별·월별 핵심 키워드 표 강조
+- 목적: 사용자 요청("주별, 월별 표는 좋은데 좀 눈에 띄게"). 집계·데이터·API는 변경 없음(화면 표시만).
+- 변경: `js/main-news.js` 기간 표 키워드를 쉼표 글자 → 칩(`.mn-period-chip`, 1순위 `.is-top` 채움), 오늘이 든 기간 행 `.is-current`+`진행 중` 배지·aria-current, 빈/실패 행 `.is-empty` 흐리게, 주차 열 50→62px. `css/main-news.css` 기존 기간 표 블록 안에서 칩·현재 행·빈 행·다크(`--ui-*` 토큰)·모바일 규칙. `js/skin-main.js` `?v=20261210-keyword-chips-v1`.
+- 검증: Playwright 로컬 하네스(모의 키워드 응답, 실제 main-news.js·CSS)로 PC 1280·모바일 390·다크·주별/월별 전후 캡처, 콘솔 오류 없음. test_news_keyword_history_dates·test_news_keyword_cloud 통과, test_news_week·test_news_24h는 수정 전과 동일 실패(기준선).
+- 배포: master → Pages. 미완료: 운영 화면 실데이터 확인.
+
 ## 2026-12-10 마켓 브리핑 양식 갱신(제목 띠·표/그래프 패널·출처·작성기준)
 - 목적: 사용자 지시(첨부 2장). 제목은 옛 선 양식 → 사이트 제목 띠(둥근 #FAF8F3·#075759·1.12em), 표·그래프 상자 #FAF8F3·가운데 정렬, 출처 `뉴스이름 | 제목`, 글 끝 작성기준 한 줄.
 - 변경: `.claude/skills/tistory-post-html/SKILL.md` 인라인 양식(제목·표·그래프 상자·출처·작성기준·검수표). `css/briefing-post.css` 맨 바깥 `.nbp-table-wrap`·SVG 상자 패널·가운데·칸 가운데(글에 적힌 text-align은 유지). `js/skin-main.js`·테스트 `?v=20261210-panel-center`.

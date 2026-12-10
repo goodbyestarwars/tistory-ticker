@@ -425,11 +425,13 @@
           if (token !== cloudRenderToken || !flow.isConnected) return;
           flow.replaceChildren();
           var table = document.createElement('table'); table.className = 'mn-period-table';
-          table.innerHTML = '<colgroup><col style="width:108px">' + (period === 'week' ? '<col style="width:50px">' : '') + '<col></colgroup><thead><tr><th scope="col">월</th>' + (period === 'week' ? '<th scope="col">주차</th>' : '') + '<th scope="col">핵심 키워드</th></tr></thead>';
+          table.innerHTML = '<colgroup><col style="width:108px">' + (period === 'week' ? '<col style="width:62px">' : '') + '<col></colgroup><thead><tr><th scope="col">월</th>' + (period === 'week' ? '<th scope="col">주차</th>' : '') + '<th scope="col">핵심 키워드</th></tr></thead>';
           var body = document.createElement('tbody'); table.appendChild(body);
-          var previousMonth = '', monthCell = null;
+          var previousMonth = '', monthCell = null, today = kstToday();
           rows.forEach(function (entry) {
             var row = document.createElement('tr'); row.className = 'mn-period-row';
+            var current = entry.period.start <= today && today <= entry.period.end;
+            if (current) { row.classList.add('is-current'); row.setAttribute('aria-current','date'); }
             var start = new Date(entry.period.start + 'T00:00:00Z');
             if (period === 'week') start.setUTCDate(start.getUTCDate()+3);
             var month = start.getUTCFullYear() + '년 ' + (start.getUTCMonth()+1) + '월';
@@ -443,13 +445,23 @@
               week.textContent = Math.ceil(start.getUTCDate()/7) + '주차';
               week.title = entry.period.start + ' ~ ' + entry.period.end; row.appendChild(week);
             }
+            var label = row.querySelector('th:last-of-type');
+            if (current && label) {
+              var badge = document.createElement('span'); badge.className = 'mn-period-now';
+              badge.textContent = '진행 중'; label.appendChild(badge);
+            }
             var content = document.createElement('td'); row.appendChild(content);
             var keys = entry.data ? shared.coreKeywords(entry.data.keywords,global.NineNewsStocks,5) : [];
-            if (!keys.length) content.textContent = entry.data ? '집계된 핵심 키워드 없음' : '조회 실패';
-            keys.forEach(function (word,i) {
-              if (i) content.appendChild(document.createTextNode(', '));
-              content.appendChild(button(word,entry.data));
-            });
+            if (!keys.length) {
+              row.classList.add('is-empty');
+              content.textContent = entry.data ? '집계된 핵심 키워드 없음' : '조회 실패';
+            } else {
+              var list = document.createElement('span'); list.className = 'mn-period-keys'; content.appendChild(list);
+              keys.forEach(function (word,i) {
+                var chip = button(word,entry.data); chip.className = 'mn-period-chip' + (i ? '' : ' is-top');
+                list.appendChild(chip);
+              });
+            }
             body.appendChild(row);
           });
           flow.appendChild(table);
