@@ -452,9 +452,10 @@
     else if (quote.source === 'Kiwoom WebSocket' && state.liveTradeProvider !== 'Kiwoom') state.tradeFeedStatus = '실시간 수신';
     if (quote.trade && !quote.delayed && (quote.source === 'KIS WebSocket' || quote.source === 'Kiwoom WebSocket')) {
       var provider = quote.source === 'Kiwoom WebSocket' ? 'Kiwoom' : 'KIS';
-      // 서버는 KIS 통합 피드 등록이 완료되면 키움 보조 체결 전송을 멈춘다.
-      // 처음 받은 키움에 고정되면 이후 KIS 체결을 영구히 버리므로 수신 공백 뒤 전환한다.
-      if (provider === 'Kiwoom' || state.liveTradeProvider !== 'Kiwoom' || Date.now() - state.lastLiveTradeAt > 10000) {
+      // 2026-12-10: 서버는 상세 호가 모드에서도 키움 0B(공급자 방향)를 계속 보낸다(KIS 통합 체결은
+      // NXT 미거래 종목에 오지 않고 방향도 추정뿐). 키움을 우선하고, 키움이 60초 넘게 끊길 때만
+      // KIS로 전환한다. 같은 체결이 두 공급자로 오므로 짧은 공백에 전환하면 목록이 번갈아 지워진다.
+      if (provider === 'Kiwoom' || state.liveTradeProvider !== 'Kiwoom' || Date.now() - state.lastLiveTradeAt > 60000) {
         if (state.liveTradeProvider !== provider) {
           resetFlow();
           state.liveTrades = [];

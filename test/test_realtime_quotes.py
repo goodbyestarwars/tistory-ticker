@@ -154,6 +154,15 @@ class RealtimeQuotesTests(unittest.TestCase):
         self.assertEqual(events[0]['asks'][0], {'price': 70000.0, 'qty': 10.0})
         self.assertEqual(events[0]['bids'][0], {'price': 69900.0, 'qty': 20.0})
 
+    def test_kiwoom_trade_forwarded_even_when_kis_integrated_registered(self):
+        # 2026-12-10: NXT 미거래 종목은 KIS 통합 체결이 오지 않으므로 키움 0B를 끊지 않는다.
+        event = {'type': 'quote', 'code': '032820', 'source': 'Kiwoom WebSocket'}
+        self.assertTrue(realtime_quotes._forward_kiwoom_event(event, ['032820']))
+        self.assertFalse(realtime_quotes._forward_kiwoom_event(event, ['005930']))
+        self.assertFalse(realtime_quotes._forward_kiwoom_event(None, ['032820']))
+        source = open(realtime_quotes.__file__, encoding='utf-8').read()
+        self.assertNotIn("('H0UNCNT0', event.get('code')) not in kis_live", source)
+
 
 if __name__ == '__main__':
     unittest.main()
