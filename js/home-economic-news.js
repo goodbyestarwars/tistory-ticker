@@ -327,13 +327,14 @@
     rowEls.forEach(function (row) { row.style.display = ''; });
     periods.forEach(function (period) { period.style.display = ''; });
     var fill = desktopFill();
-    if (!fill) list.style.minHeight = '';
+    if (!fill) list.style.removeProperty('min-height');
     if (!rowEls.length) return;
     var shown = rowEls.length;
     if (fill) {
       var top = list.getBoundingClientRect().top;
       var base = rowEls[Math.min(PC_FILL_MIN, rowEls.length) - 1].getBoundingClientRect().bottom;
-      list.style.minHeight = Math.ceil(base - top + 2) + 'px';
+      // 2026-12-11: css/home-market-board.css의 min-height:0 !important가 인라인 값을 무시해 개장 전(왼쪽 칸이 짧을 때) 2건만 보였다.
+      list.style.setProperty('min-height', Math.ceil(base - top + 2) + 'px', 'important');
       var limit = list.getBoundingClientRect().bottom + 1;
       shown = 0;
       rowEls.forEach(function (row, index) {
