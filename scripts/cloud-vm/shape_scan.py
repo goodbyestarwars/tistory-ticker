@@ -111,21 +111,41 @@ def kospi_up_dates(conn):
     return out
 
 
+def entry_ok_dates(conn):
+    """매수일(다음 거래일)이 당일 지수 하락일(market-day-v1)이 아닌 포착일 집합(YYYY-MM-DD). 새 호출 없음."""
+    import market_day
+    rows = []
+    for r in db_schema.load_future_chart_since(conn, 'KOSPI', ''):
+        d = str(r.get('date', '')).replace('-', '')
+        c = r.get('close')
+        if len(d) == 8 and isinstance(c, (int, float)) and math.isfinite(c) and c > 0:
+            rows.append((d[:4] + '-' + d[4:6] + '-' + d[6:], float(c)))
+    rows.sort()
+    return market_day.entry_ok_signal_dates(rows)
+
+
 def monitor_summary(conn):
     try:
         up = kospi_up_dates(conn)
     except Exception:
         up = None
+    try:
+        calm = entry_ok_dates(conn)
+    except Exception:
+        calm = None
     out = {}
     for key in MONITOR_KEYS:
         try:
             item = {'all': exit_plan.track_summary(conn, key)}
             if up is not None:
                 item['kospiAbove60'] = exit_plan.track_summary(conn, key, date_ok=up.__contains__)
+            if calm is not None:
+                item['entryDayOk'] = exit_plan.track_summary(conn, key, date_ok=calm.__contains__)
             out[key] = item
         except Exception as error:
             out[key] = {'status': 'error', 'error': type(error).__name__}
-    return dict(version='scanner-monitor-v1', observationOnly=True, kospiAbove60Known=up is not None, scanners=out)
+    return dict(version='scanner-monitor-v1', observationOnly=True, kospiAbove60Known=up is not None,
+                entryDayOkKnown=calm is not None, entryDayRule='market-day-v1', scanners=out)
 
 
 def load_benchmarks(conn, basis):
