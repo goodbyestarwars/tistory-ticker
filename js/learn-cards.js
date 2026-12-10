@@ -17,7 +17,8 @@
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function getMode() {
-    try { return localStorage.getItem(MODE_KEY) === 'scroll' ? 'scroll' : 'card'; } catch (e) { return 'card'; }
+    /* 2026-12-10 사용자: SKT형 스크롤(왼쪽 고정 제목·목차)이 기본, 카드 넘김은 '카드로 읽기' 버튼으로 고른 사람만. */
+    try { return localStorage.getItem(MODE_KEY) === 'card' ? 'card' : 'scroll'; } catch (e) { return 'scroll'; }
   }
   function setMode(m) {
     try { localStorage.setItem(MODE_KEY, m); } catch (e) { /* 저장 불가여도 새로 고침은 진행 */ }
@@ -39,7 +40,49 @@
     var bar0 = el('div', 'lc-scrollbar');
     bar0.appendChild(switchButton('카드로 읽기', 'card'));
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar0, anchor.nextSibling);
+    buildSideLayout();
     return;
+  }
+
+  /* SKT형 스크롤 배치 (2026-12-10 사용자 "경제이야기 본문도 시장 이야기 글처럼"): security.sktelecom.com처럼
+     왼쪽 칸(고정)에 장 제목과 단락 목록, 오른쪽 칸에 본문. 화면 40% 선을 지난 단락의 목록 줄만 .is-on(검정).
+     원본 노드를 옮기기만 하므로 id·details·SVG·링크는 그대로. 넓은 화면 배치는 css/learn-cards.css .lsk-*. */
+  function buildSideLayout() {
+    var secs0 = Array.prototype.filter.call(wrap.children, function (n) {
+      return n.matches && n.matches('section.learn-sec, section.learn-deep');
+    });
+    var heads = secs0.filter(function (s) { return s.querySelector(':scope > h2'); });
+    if (heads.length < 2) return;
+    var h1a = wrap.querySelector(':scope > h1');
+    var layout = el('div', 'lsk-layout');
+    var aside = el('aside', 'lsk-aside');
+    var main = el('div', 'lsk-main');
+    if (h1a) aside.appendChild(el('p', 'lsk-title', h1a.textContent.replace(/\s+/g, ' ').trim()));
+    var list = el('ol', 'lsk-toc');
+    aside.appendChild(list);
+    layout.appendChild(aside); layout.appendChild(main);
+    wrap.insertBefore(layout, secs0[0]);
+    var items = [];
+    secs0.forEach(function (s) {
+      main.appendChild(s);
+      var h = s.querySelector(':scope > h2');
+      if (!h) return;
+      var li = el('li'), a = el('a', null, h.textContent.replace(/\s+/g, ' ').trim());
+      a.href = h.id ? '#' + h.id : '#';
+      a.addEventListener('click', function (ev) { ev.preventDefault(); s.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      li.appendChild(a); list.appendChild(li); items.push({ sec: s, li: li });
+    });
+    var ticking = false;
+    function mark() {
+      ticking = false;
+      var line = window.innerHeight * 0.4, cur = items[0];
+      items.forEach(function (it) { if (it.sec.getBoundingClientRect().top <= line) cur = it; });
+      items.forEach(function (it) { it.li.classList.toggle('is-on', it === cur); });
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });
+    window.addEventListener('resize', mark);
+    mark();
+    root.classList.add('lsk-on');
   }
 
   var h1 = wrap.querySelector(':scope > h1');
