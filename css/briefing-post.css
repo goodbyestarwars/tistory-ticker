@@ -160,6 +160,10 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
    줄바꿈 금지 칸이 있는 표의 최소 폭(약 800px)만큼 글 전체가 넓어져 휴대폰 화면이 812px로 늘어났다. 폭을 100%로 고정하고 최소 폭을 풀어 표는 .nbp-table-wrap 안에서만 가로로 밀리게 한다. */
 .post-single:has(.contents_style.nine-briefing-post) { width: 100%; min-width: 0; }
 .contents_style.nine-briefing-post table { max-width: 100%; }
+/* 2026-12-11 모바일 표: 칸을 화면 폭까지 억지로 줄이면 숫자가 한 글자씩 꺾였다(291,0/00원). 표 상자 안의 표는 최소 화면 폭을 채우되
+   낱말 단위로만 줄을 바꾸고, 그래도 넓으면 .nbp-table-wrap 안에서 옆으로 밀어 본다. */
+.contents_style.nine-briefing-post .nbp-table-wrap table { max-width: none; min-width: 100%; width: auto; }
+.contents_style.nine-briefing-post .nbp-table-wrap :is(td, th) { overflow-wrap: normal; }
 
 /* 2026-12-10 사용자 지시("표나 그래프 박스 색상 #FAF8F3, 가운데 정렬"): 표 바깥 상자와 그래프(SVG) 상자를 같은 옅은 패널로,
    상자는 가운데, 칸 글자도 가운데. 글에 직접 적은 text-align은 그대로 둔다. 중첩된 바깥 상자는 맨 바깥 하나만 패널. */
