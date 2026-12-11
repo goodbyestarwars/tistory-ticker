@@ -1639,47 +1639,83 @@
       + '</div></section>';
   }
 
-  // 엑스레이 인체(목~골반). 간(data-ls-liver)만 붉게 빛나고 누를 수 있다.
+  // 엑스레이 인체(목~골반, 직접 그린 SVG). 회색 없이 장기마다 실제 색을 입히고, 간(data-ls-liver)만 빛나며 누를 수 있다.
+  // 그리는 순서: 뼈(뒤) → 신장·췌장·비장 → 위·창자 → 폐·심장 → 담낭 → 간(맨 위) → 갈비뼈(옅게).
   function xrayBodySvg() {
-    var ribs = '';
+    var g = function (id, a, b, c) {
+      return '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset=".55" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></linearGradient>';
+    };
+    var ribs = '', spine = '', rings = '';
     for (var i = 0; i < 7; i++) {
       var y = 150 + i * 22, w = 78 + i * 6;
       ribs += '<path d="M196 ' + y + 'C170 ' + (y - 4) + ' ' + (200 - w) + ' ' + (y + 6) + ' ' + (196 - w) + ' ' + (y + 34) + '"/>'
         + '<path d="M204 ' + y + 'C230 ' + (y - 4) + ' ' + (200 + w) + ' ' + (y + 6) + ' ' + (204 + w) + ' ' + (y + 34) + '"/>';
     }
-    var spine = '';
     for (var k = 0; k < 20; k++) spine += '<rect x="193" y="' + (92 + k * 22) + '" width="14" height="17" rx="4"/>';
-    return '<svg class="at-xr-body" viewBox="0 0 400 540" aria-hidden="true" focusable="false">'
-      + '<defs>'
-      + '<radialGradient id="atxrSkin" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eef0f3"/><stop offset="1" stop-color="#d9dde3"/></radialGradient>'
-      + '<linearGradient id="atxrLiver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a4c"/><stop offset=".55" stop-color="#ff3d1f"/><stop offset="1" stop-color="#d81e0c"/></linearGradient>'
-      + '<radialGradient id="atxrLiverHi" cx="35%" cy="25%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+    for (var r = 0; r < 11; r++) rings += 'M194 ' + (30 + r * 8) + 'H206';
+    var LIVER = 'M88 300C110 278 170 272 230 278C268 282 300 290 312 300C318 308 306 316 290 322C262 332 230 340 206 352C184 364 166 386 140 396C116 404 96 396 90 376C84 354 82 320 88 300Z';
+    var GUT = ['M146 440C166 428 186 452 206 440C226 428 246 452 258 440', 'M150 464C170 452 190 476 210 464C230 452 248 474 258 462',
+      'M146 488C166 476 186 500 206 488C226 476 246 500 258 488', 'M154 512C174 502 194 522 214 512C234 502 248 518 254 510'];
+    var COLON = 'M118 524C110 490 110 452 118 418C150 406 250 406 282 418C292 452 292 490 284 524';
+    return '<svg class="at-xr-body" viewBox="0 0 400 540" aria-hidden="true" focusable="false"><defs>'
+      + g('atxrLiver', '#ff8a4c', '#ff3d1f', '#d81e0c')
+      + g('atxrLung', '#ffd3d6', '#f6a3ab', '#e47c8a')
+      + g('atxrHeart', '#ef5b5b', '#c62834', '#8e1424')
+      + g('atxrStomach', '#ffd0bd', '#f4a68c', '#e0846c')
+      + g('atxrKidney', '#d4545a', '#a8303a', '#7a1f2a')
+      + g('atxrSpleen', '#b45a7c', '#8e3b5a', '#6a2843')
+      + g('atxrPancreas', '#ffe3a6', '#f2c579', '#dba757')
+      + g('atxrGall', '#a7d98a', '#6bab5a', '#4c8a40')
+      + '<radialGradient id="atxrHi" cx="35%" cy="25%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
       + '<filter id="atxrGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>'
       + '</defs>'
-      // 몸 윤곽(목·어깨·팔·몸통)
+      // 몸 윤곽·쇄골·척추
       + '<path class="at-xr-skin" d="M172 0C172 34 170 56 160 68C128 80 86 86 60 104C36 120 26 150 22 200L14 540L56 540L62 300C64 240 66 200 70 176C76 250 84 330 86 400C88 460 82 500 80 540L320 540C318 500 312 460 314 400C316 330 324 250 330 176C334 200 336 240 338 300L344 540L386 540L378 200C374 150 364 120 340 104C314 86 272 80 240 68C230 56 228 34 228 0Z"/>'
-      + '<path class="at-xr-line" d="M196 96C170 90 132 92 96 106M204 96C230 90 268 92 304 106"/>'
-      + '<g class="at-xr-bone">' + spine + '<path d="M120 112C150 100 180 104 196 110M280 112C250 100 220 104 204 110"/></g>'
-      + '<g class="at-xr-rib">' + ribs + '</g>'
-      // 기도·폐
-      + '<path class="at-xr-organ" d="M194 40V122M206 40V122M194 122C186 134 176 140 164 146M206 122C214 134 224 140 236 146"/>'
-      + '<path class="at-xr-organ lung" d="M186 128C166 116 132 126 116 166C100 212 100 266 110 300C140 290 168 284 188 280C194 232 196 166 186 128Z"/>'
-      + '<path class="at-xr-organ lung" d="M214 128C234 116 268 126 284 166C300 212 300 266 290 300C260 290 232 284 212 280C206 232 204 166 214 128Z"/>'
-      + '<path class="at-xr-organ" d="M150 170C160 190 166 214 168 240M250 170C240 190 234 214 232 240M140 210C150 220 160 236 164 254M260 210C250 220 240 236 236 254"/>'
-      // 심장
-      + '<path class="at-xr-organ heart" d="M200 214C222 202 254 216 248 248C243 272 218 286 202 292C190 272 184 240 200 214Z"/>'
-      // 위·창자
-      + '<path class="at-xr-organ" d="M252 330C288 318 314 342 308 378C302 408 272 420 246 408C230 400 236 382 250 372C262 362 246 346 252 330Z"/>'
-      + '<path class="at-xr-organ" d="M128 404C116 446 120 492 138 512C176 520 224 520 262 512C280 492 284 446 272 404C246 396 152 396 128 404Z"/>'
-      + '<path class="at-xr-organ gut" d="M150 424C170 414 186 432 200 424C214 416 230 432 250 424M146 446C166 436 184 456 202 446C220 436 236 456 256 446M150 470C168 460 186 480 204 470C222 460 238 480 252 470M156 492C174 484 190 500 206 492C222 484 236 498 246 492"/>'
-      + '<path class="at-xr-organ" d="M120 520C150 532 250 532 280 520"/>'
+      + '<g class="at-xr-bone">' + spine + '<path d="M196 98C170 90 132 92 96 106M204 98C230 90 268 92 304 106" fill="none" stroke-width="5" stroke-linecap="round"/></g>'
+      // 신장·요관(뒤쪽)
+      + '<g class="at-xr-o" stroke="#6e1a24">'
+      + '<path d="M124 392C140 382 158 392 158 414C158 420 150 422 150 428C150 434 158 438 156 448C152 462 132 464 122 448C112 432 112 402 124 392Z" fill="url(#atxrKidney)"/>'
+      + '<path d="M276 380C260 370 242 380 242 402C242 408 250 410 250 416C250 422 242 426 244 436C248 450 268 452 278 436C288 420 288 390 276 380Z" fill="url(#atxrKidney)"/>'
+      + '<path d="M150 430C160 466 168 500 176 540M250 418C240 456 232 500 224 540" fill="none" stroke="#e7c27c" stroke-width="3"/></g>'
+      // 비장·췌장
+      + '<path class="at-xr-o" d="M300 312C318 316 326 340 320 362C316 372 306 368 306 356C306 340 300 326 300 312Z" fill="url(#atxrSpleen)" stroke="#5a2038"/>'
+      + '<path class="at-xr-o" d="M196 392C220 384 250 386 276 378C290 374 300 380 296 388C286 396 256 398 232 402C214 406 198 404 196 392Z" fill="url(#atxrPancreas)" stroke="#b88a3c"/>'
+      // 식도·위
+      + '<path d="M200 130C200 200 204 270 214 300C222 312 234 316 246 320" fill="none" stroke="#e8977e" stroke-width="7" stroke-linecap="round" opacity=".85"/>'
+      + '<path class="at-xr-o" d="M244 318C262 300 300 304 312 332C324 364 310 400 284 412C262 422 236 418 222 404C214 396 220 386 232 386C252 388 268 378 270 360C272 344 254 334 244 318Z" fill="url(#atxrStomach)" stroke="#b9604a"/>'
+      + '<path d="M262 330C280 340 290 356 292 376M252 346C266 356 276 372 276 392M240 396C256 404 276 400 290 390" fill="none" stroke="#c7735d" stroke-width="1" opacity=".6"/>'
+      // 대장(테두리)·소장(가운데 똬리)
+      + '<path d="' + COLON + '" fill="none" stroke="#c97b62" stroke-width="24" stroke-linecap="round" opacity=".9"/>'
+      + '<path d="' + COLON + '" fill="none" stroke="#f0b59d" stroke-width="18" stroke-linecap="round" stroke-dasharray="13 4"/>'
+      + GUT.map(function (d) { return '<path d="' + d + '" fill="none" stroke="#cf7f6c" stroke-width="13" stroke-linecap="round"/>'; }).join('')
+      + GUT.map(function (d) { return '<path d="' + d + '" fill="none" stroke="#f7c2b2" stroke-width="9" stroke-linecap="round"/>'; }).join('')
+      // 기도·폐(엽 경계·기관지)
+      + '<path d="M194 20V128M206 20V128" fill="none" stroke="#e2a3a8" stroke-width="2"/><path d="' + rings + '" stroke="#e8b9bd" stroke-width="2"/>'
+      + '<path class="at-xr-o" d="M186 130C168 112 134 120 118 160C102 204 100 262 108 300C124 296 150 290 176 290C182 278 184 262 184 250C186 200 192 160 186 130Z" fill="url(#atxrLung)" stroke="#c85f6e"/>'
+      + '<path class="at-xr-o" d="M214 130C232 112 266 120 282 160C298 204 300 262 292 300C272 296 252 292 236 292C246 276 250 258 244 244C236 232 222 226 214 220C210 190 208 160 214 130Z" fill="url(#atxrLung)" stroke="#c85f6e"/>'
+      + '<path d="M110 222C140 214 166 204 184 196M118 260C144 254 164 248 182 240M290 236C266 226 240 214 216 206" fill="none" stroke="#c85f6e" stroke-width="1.2" opacity=".7"/>'
+      + '<path d="M200 128C190 138 178 146 166 154M166 154C156 170 150 190 146 214M166 154C150 160 138 172 130 186M156 190C146 206 136 226 132 248M200 128C210 138 222 146 234 154M234 154C244 170 250 188 254 208M234 154C250 160 262 172 270 186M256 196C266 214 274 236 276 256"'
+      + ' fill="none" stroke="#d9848f" stroke-width="2" stroke-linecap="round" opacity=".8"/>'
+      // 심장·큰 혈관
+      + '<path d="M196 226L194 168" stroke="#3f63c9" stroke-width="8" stroke-linecap="round"/>'
+      + '<path d="M222 232C226 212 236 202 252 198" fill="none" stroke="#4a6fd1" stroke-width="8" stroke-linecap="round"/>'
+      + '<path d="M208 226C200 196 206 174 222 170C238 168 248 182 246 200" fill="none" stroke="#d2343f" stroke-width="10" stroke-linecap="round"/>'
+      + '<path d="M214 172V146M226 170L232 146" stroke="#d2343f" stroke-width="4" stroke-linecap="round"/>'
+      + '<path class="at-xr-o" d="M206 222C224 206 258 214 262 240C266 266 242 288 214 300C200 292 186 278 182 260C178 240 188 226 206 222Z" fill="url(#atxrHeart)" stroke="#6e0f1c"/>'
+      + '<path d="M212 232C224 250 230 270 226 292M240 226C246 244 248 262 242 280" fill="none" stroke="#f2c14e" stroke-width="1.6" opacity=".8"/>'
+      + '<path d="M196 250C206 246 222 246 236 252" fill="none" stroke="#ffb3b3" stroke-width="1" opacity=".5"/>'
+      // 담낭(간 아래로 살짝 보임)
+      + '<path class="at-xr-o" d="M174 360C184 358 192 368 190 384C188 396 176 398 172 388C168 378 168 366 174 360Z" fill="url(#atxrGall)" stroke="#3f6e34"/>'
       // 간: 눌러서 비밀번호 창을 연다
       + '<g class="at-xr-liver" data-ls-liver role="button" tabindex="0" aria-label="간을 눌러 비밀번호 입력 창 열기">'
-      + '<path class="glow" d="M88 300C110 278 170 272 230 278C268 282 300 290 312 300C318 308 306 316 290 322C262 332 230 340 206 352C184 364 166 386 140 396C116 404 96 396 90 376C84 354 82 320 88 300Z" fill="url(#atxrLiver)" filter="url(#atxrGlow)"/>'
-      + '<path class="lobe" d="M88 300C110 278 170 272 230 278C268 282 300 290 312 300C318 308 306 316 290 322C262 332 230 340 206 352C184 364 166 386 140 396C116 404 96 396 90 376C84 354 82 320 88 300Z" fill="url(#atxrLiver)"/>'
-      + '<path class="hi" d="M88 300C110 278 170 272 230 278C268 282 300 290 312 300C318 308 306 316 290 322C262 332 230 340 206 352C184 364 166 386 140 396C116 404 96 396 90 376C84 354 82 320 88 300Z" fill="url(#atxrLiverHi)"/>'
+      + '<path class="glow" d="' + LIVER + '" fill="url(#atxrLiver)" filter="url(#atxrGlow)"/>'
+      + '<path class="lobe" d="' + LIVER + '" fill="url(#atxrLiver)"/>'
+      + '<path class="hi" d="' + LIVER + '" fill="url(#atxrHi)"/>'
       + '<path class="vein" d="M216 280C212 302 208 328 204 352M150 290C152 318 144 350 128 380M230 300C250 306 272 308 292 306"/>'
-      + '</g></svg>';
+      + '</g>'
+      // 갈비뼈(앞, 아주 옅게)
+      + '<g class="at-xr-rib">' + ribs + '</g>'
+      + '</svg>';
   }
 
   var gateOpen = false;
