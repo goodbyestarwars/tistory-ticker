@@ -2271,6 +2271,7 @@ html.dark .home-hidden-widgets button:hover { background: var(--dk-hover) !impor
   /* Dashboard headings, including the briefing section moved on closed days. */
   html body#tt-body-index #homeMarketBoard > .home-card-heading strong,
 html body#tt-body-index #homeRealtimeBoard .hrt-head > div > strong,
+  html body#tt-body-index .home-briefing-section .home-section-heading > div > strong,
 html body#tt-body-index .guest-news .home-section-heading > div > strong {
     font-family: var(--font-serif) !important;
     font-weight: 700 !important;
@@ -2373,10 +2374,20 @@ html body#tt-body-index .guest-news .home-section-heading > div > strong {
   }
   /* Explicit serif exceptions: brand banner, story label and preview titles. */
   html body .nav-logo .nav-logo-name,
+  html body .learn-intro h2,
+  html body .learn-intro h2 *,
+  html body .site-footer-learn a.learn-card b,
+  html body .site-footer-learn a.learn-card b *,
+  html body#tt-body-index .home-briefing-section .briefing-carousel-track .post-title,
+  html body#tt-body-index .home-briefing-section .briefing-carousel-track .post-title *,
 html body .feed .briefing-shelf .post-title,
 html body .feed .briefing-shelf .post-title * {
     font-weight: 700; font-family: var(--font-serif) !important;
   }
+  /* 2026-12-11 복원: 카드형 정리 때 지워진 명조 예외(영역 제목·경제이야기 제목·미리보기/이야기 카드 제목)를 원래 목록으로 되돌린다. */
+  html body#tt-body-index .home-briefing-section .briefing-carousel-track .post-title,
+  html body .learn-intro h2,
+  html body .site-footer-learn a.learn-card b,
   html body .feed .briefing-shelf .post-title {
     font-weight: 700 !important;
   }
