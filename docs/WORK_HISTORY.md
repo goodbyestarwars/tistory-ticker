@@ -5,6 +5,14 @@
 - 변경: `js/skin-main.js` [현물]의 정규장 밖 = 23시간 현물 ETF(QQQ·SPY·SOXX, 기존 체결 상태 표시 재사용), 정규장 = 공식 지수 유지, [선물] = CME(다우 포함) 유지. `test/test_us_23h_ui.js` 기대값 갱신.
 - 검증: `node --check`, `test_us_23h_ui`·`test_utf8_asset_guard` 통과. `test_home_us_third_index`는 수정 전과 같이 실패(테스트 문맥에 homeUsSourcePref 없음).
 
+
+## 2026-12-11 KST 1분봉 보관 대상: 사후 선택 제거(09:30 전 체결강도 상위) + 단타 타이밍 격자 모의
+
+- 목적: 급등 종목을 "그날 최고 등락률"로 고르면 장 마감 뒤에야 아는 정보라 단타 모의가 부풀려짐(첫 눌림 재돌파 +2~3%/건은 사후 선택 영향).
+- 변경: `scripts/cloud-vm/minute_bar_archive.py` `surge_codes()` - 09:30 전 `volume_power_observations`에 처음 든 상승 종목(먼저 든 순, 하루 약 30). 거래대금 순위는 시총 순위가 돼 쓰지 않음(사용자 지적). `scripts/research/daytrade_timing_grid.py` - 매수 시점 x 익절 x 손절 x 보유기간 격자(비용 0.7%, 11월/12월 분리), 모집단은 9Pay 신호와 위 장중 목록(첫 관측 이후 진입).
+- 검증: 함수 단독(11-20 30종목, 12-11 32종목). 11-20~12-11 재수집은 운영 서버 임시 실행본으로 진행(주문·설정 변경 없음, 시뮬레이션 전용).
+- 미완료: 재수집 뒤 격자 결과 보고. 기간 3주로 짧음.
+
 ## 2026-12-11 KST 일반회원 증시온도·지수 데이터 개방
 - 목적: 허용목록 일반회원이 증시온도 화면에서 "시장 자료를 받지 못했습니다"·지수 공백을 보던 문제(`/market-temp`·`/futures` 등이 관리자 전용 403).
 - 변경: `access_policy.MEMBER_DATA_PREFIXES`(market-temp·futures·investor-trend·industry-flow·market-participation·option-flow·us-quotes·sector-rotation·us-sector-rotation·theme-flow·theme-list)는 허용목록 회원도 통과. 종목 시세·호가·종목판·검색기·`/ws/quotes`는 관리자 유지.

@@ -2,7 +2,7 @@
 """단타 연구용 1분봉 보관 (연구 전용, 주문·화면 연결 없음 - 2026-12-11 사용자 승인).
 
 대상(하루 최대 MAX_CODES 종목): 그날 9Pay ab70 신호 종목 + 체결강도 순위 관측(volume_power_observations)에서
-당일 등락률이 가장 높았던 종목. 키움 ka10080 1분봉을 그날 날짜 행만 골라 minute_bars.db에 저장한다.
+09:30 전에 처음 들어온 상승 종목(장중에 알 수 있던 목록, 사후 선택 아님). 키움 ka10080 1분봉을 그날 날짜 행만 골라 minute_bars.db에 저장한다.
 보관 KEEP_DAYS일, 지난 행은 실행할 때마다 지운다(최대 약 125MB 예상).
 같은 (종목, 날짜)가 이미 있으면 다시 받지 않는다. 실패는 0이나 오늘값으로 채우지 않고 건너뛰며 상태에 센다.
 
@@ -66,21 +66,27 @@ def signal_days():
 
 
 def surge_codes(day, limit):
-    """체결강도 순위 관측에서 그날 최고 등락률이 높은 종목. 관측이 없으면 빈 목록."""
+    """09:30 전 체결강도 순위 관측에 처음 들어온 상승 종목(먼저 들어온 순).
+
+    그날 최고 등락률로 고르면 장 마감 뒤에야 아는 정보가 섞인다(사후 선택).
+    장중 그 시각에 보였던 목록만 써서 모의 검증의 표본이 실제 매매와 같아지게 한다.
+    """
     if not os.path.exists(OHLC_DB):
         return []
     start = datetime.strptime(day, '%Y-%m-%d').replace(tzinfo=KST)
-    a, b = start.timestamp(), (start + timedelta(days=1)).timestamp()
+    a = start.timestamp()
+    cutoff = (start + timedelta(hours=9, minutes=30)).timestamp()
     db = sqlite3.connect('file:%s?mode=ro' % OHLC_DB, uri=True)
     try:
-        rows = db.execute('SELECT code, MAX(change_rate) m FROM volume_power_observations '
-                          'WHERE observed_ts >= ? AND observed_ts < ? GROUP BY code ORDER BY m DESC LIMIT ?',
-                          (a, b, limit)).fetchall()
+        rows = db.execute('SELECT code, MIN(observed_ts) t, MIN(rank) r FROM volume_power_observations '
+                          'WHERE observed_ts >= ? AND observed_ts <= ? AND change_rate > 0 '
+                          'GROUP BY code ORDER BY t, r LIMIT ?',
+                          (a, cutoff, limit)).fetchall()
     except sqlite3.Error:
         rows = []
     finally:
         db.close()
-    return [str(c) for c, _ in rows if c and len(str(c)) == 6]
+    return [str(c) for c, _, _ in rows if c and len(str(c)) == 6]
 
 
 def fetch_day(token, code, day):
