@@ -352,77 +352,74 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
   #auto-trader .at-hts-side { order: -1; }
   #auto-trader .at-kpi.at-kpi-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* 계좌관리 비밀번호 잠금 화면(2026-12-04 기능, 2026-12-12 디자인 개편: 오로라 배경·유리 카드·큰 시계).
-   라이트·다크 모두 같은 어두운 잠금 화면을 쓴다. 움직임 줄이기 설정이면 애니메이션을 끈다. */
-#auto-trader .at-lockscreen { --ls-a: #7c5cff; --ls-b: #22d3ee; --ls-c: #ff4d8d; --ls-ink: #f4f6ff; --ls-mute: rgba(232, 236, 255, .62);
-  position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 64px;
-  min-height: min(720px, calc(100vh - 120px)); margin: 8px 0 18px; padding: 56px 20px; overflow: hidden; border-radius: 28px;
-  background: #070912; color: var(--ls-ink); }
-#auto-trader .at-ls-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-#auto-trader .at-ls-orb { position: absolute; display: block; width: 46vmax; height: 46vmax; max-width: 720px; max-height: 720px; border-radius: 50%; filter: blur(70px); opacity: .7; mix-blend-mode: screen; animation: at-ls-drift 18s ease-in-out infinite alternate; }
-#auto-trader .at-ls-orb.o1 { top: -22%; left: -12%; background: radial-gradient(circle, var(--ls-a), transparent 65%); }
-#auto-trader .at-ls-orb.o2 { right: -16%; bottom: -30%; background: radial-gradient(circle, var(--ls-b), transparent 65%); animation-duration: 22s; animation-delay: -6s; }
-#auto-trader .at-ls-orb.o3 { top: 30%; left: 38%; width: 30vmax; height: 30vmax; background: radial-gradient(circle, var(--ls-c), transparent 65%); opacity: .32; animation-duration: 26s; animation-delay: -11s; }
-#auto-trader .at-ls-grid { position: absolute; inset: 0; display: block;
-  background-image: linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
-  background-size: 44px 44px; -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 72%); mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 72%); }
-@keyframes at-ls-drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(6%, 8%, 0) scale(1.12); } 100% { transform: translate3d(-5%, 3%, 0) scale(.94); } }
+/* 계좌관리 비밀번호 잠금 화면(2026-12-04 기능, 2026-12-12 개편: 엑스레이 인체에서 간을 누르면 유리창 비밀번호 창).
+   라이트·다크 모두 같은 흰 엑스레이 화면을 쓴다. 움직임 줄이기 설정이면 애니메이션을 끈다. */
+#auto-trader .at-xray { position: relative; isolation: isolate; display: grid; place-items: center; min-height: min(760px, calc(100vh - 110px)); margin: 8px 0 18px; overflow: hidden;
+  border-radius: 28px; background: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #f3f4f6 55%, #e4e7eb 100%); color: #1b1d22; }
+#auto-trader .at-xr-body { display: block; width: auto; height: min(720px, calc(100vh - 140px)); max-width: 100%; margin: 20px 0 0; transition: filter .45s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
+#auto-trader .at-xr-skin { fill: rgba(255, 255, 255, .55); stroke: rgba(70, 78, 92, .28); stroke-width: 1.4; }
+#auto-trader .at-xr-line { fill: none; stroke: rgba(70, 78, 92, .16); stroke-width: 1.2; }
+#auto-trader .at-xr-bone rect, #auto-trader .at-xr-bone path { fill: rgba(120, 128, 140, .1); stroke: rgba(70, 78, 92, .26); stroke-width: 1; }
+#auto-trader .at-xr-rib path { fill: none; stroke: rgba(70, 78, 92, .2); stroke-width: 3.2; stroke-linecap: round; }
+#auto-trader .at-xr-organ { fill: rgba(110, 118, 132, .07); stroke: rgba(70, 78, 92, .34); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+#auto-trader .at-xr-organ.lung { fill: rgba(110, 118, 132, .11); }
+#auto-trader .at-xr-organ.heart { fill: rgba(110, 118, 132, .14); }
+#auto-trader .at-xr-organ.gut { fill: none; }
+#auto-trader .at-xr-liver { cursor: pointer; outline: none; transform-box: fill-box; transform-origin: 50% 50%; transition: transform .25s ease; }
+#auto-trader .at-xr-liver .lobe { stroke: rgba(150, 20, 6, .55); stroke-width: 1.2; opacity: .92; }
+#auto-trader .at-xr-liver .glow { opacity: .55; animation: at-xr-pulse 2.6s ease-in-out infinite; }
+#auto-trader .at-xr-liver .vein { fill: none; stroke: rgba(130, 14, 4, .45); stroke-width: 1.4; stroke-linecap: round; }
+#auto-trader .at-xr-liver:hover, #auto-trader .at-xr-liver:focus-visible { transform: scale(1.04); }
+#auto-trader .at-xr-liver:hover .glow, #auto-trader .at-xr-liver:focus-visible .glow { opacity: .95; animation: none; }
+@keyframes at-xr-pulse { 0%, 100% { opacity: .35; } 50% { opacity: .85; } }
+#auto-trader .at-xr-hint { position: absolute; left: 50%; bottom: 18px; margin: 0; transform: translateX(-50%); font: 600 11px/1 var(--font-ui, system-ui, sans-serif); letter-spacing: .5em; color: rgba(70, 78, 92, .4); transition: opacity .3s; }
 
-#auto-trader .at-ls-clock { display: grid; justify-items: center; gap: 6px; text-align: center; user-select: none; }
-#auto-trader .at-ls-clock b { font: 200 clamp(64px, 11vw, 112px)/1 var(--font-ui, "Pretendard Variable", "Pretendard", system-ui, sans-serif); letter-spacing: -.04em;
-  background: linear-gradient(180deg, #fff 30%, rgba(255, 255, 255, .55)); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
-#auto-trader .at-ls-clock span { font-size: 15px; font-weight: 500; letter-spacing: .02em; color: var(--ls-mute); }
-
-#auto-trader .at-ls-card { position: relative; width: 100%; max-width: 400px; box-sizing: border-box; padding: 30px 28px 22px; border-radius: 24px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04)); border: 1px solid rgba(255, 255, 255, .14);
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .18);
-  -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); text-align: center; animation: at-ls-rise .6s cubic-bezier(.2, .8, .2, 1) both; }
-#auto-trader .at-lockscreen.has-error .at-ls-card { animation: at-ls-shake .45s cubic-bezier(.36, .07, .19, .97) both; }
-@keyframes at-ls-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes at-ls-shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); } }
-
-#auto-trader .at-ls-icon { position: relative; display: grid; place-items: center; width: 64px; height: 64px; margin: -62px auto 14px; border-radius: 50%;
-  background: #0d1020; box-shadow: 0 10px 30px -8px rgba(124, 92, 255, .8); }
-#auto-trader .at-ls-icon::before { content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: 50%;
-  background: conic-gradient(from 0deg, var(--ls-a), var(--ls-b), var(--ls-c), var(--ls-a)); animation: at-ls-spin 6s linear infinite; }
-#auto-trader .at-ls-icon svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-@keyframes at-ls-spin { to { transform: rotate(360deg); } }
-
-#auto-trader .at-lockscreen h2 { margin: 0; font: 700 21px/1.35 var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); letter-spacing: -.01em; color: var(--ls-ink) !important; }
-#auto-trader .at-ls-lead { margin: 8px 0 20px; font-size: 13px; line-height: 1.7; color: var(--ls-mute); }
-#auto-trader .at-ls-field { display: grid; gap: 6px; margin: 0 0 12px; text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--ls-mute); }
+/* 유리창 */
+#auto-trader .at-xr-veil { position: absolute; inset: 0; z-index: 2; background: rgba(240, 242, 246, .18); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+#auto-trader .at-xray .at-ls-card { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(400px, calc(100% - 28px)); box-sizing: border-box; padding: 30px 28px 22px; border-radius: 26px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .26)); border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 30px 70px -20px rgba(40, 48, 64, .35), inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .3);
+  -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
+  opacity: 0; visibility: hidden; transform: translate(-50%, -44%) scale(.92); transition: opacity .35s ease, transform .45s cubic-bezier(.2, .9, .2, 1.1), visibility 0s linear .45s; }
+#auto-trader .at-xray.is-open .at-xr-body { filter: blur(3px); transform: scale(1.03); }
+#auto-trader .at-xray.is-open .at-xr-veil { opacity: 1; pointer-events: auto; }
+#auto-trader .at-xray.is-open .at-xr-hint { opacity: 0; }
+#auto-trader .at-xray.is-open .at-ls-card { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); transition: opacity .35s ease, transform .45s cubic-bezier(.2, .9, .2, 1.1), visibility 0s; }
+#auto-trader .at-xray.has-error .at-ls-card { animation: at-ls-shake .45s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes at-ls-shake { 0%, 100% { transform: translate(-50%, -50%); } 20%, 60% { transform: translate(calc(-50% - 7px), -50%); } 40%, 80% { transform: translate(calc(-50% + 7px), -50%); } }
+#auto-trader .at-ls-x { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .5); color: #5a6170; cursor: pointer; }
+#auto-trader .at-ls-x:hover { background: #fff; color: #1b1d22; }
+#auto-trader .at-ls-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#auto-trader .at-xray h2 { margin: 0; padding-right: 34px; font: 700 21px/1.35 var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); letter-spacing: -.01em; color: #15171c !important; }
+#auto-trader .at-ls-lead { margin: 8px 0 20px; font-size: 13px; line-height: 1.7; color: rgba(27, 29, 34, .62); }
+#auto-trader .at-ls-field { display: grid; gap: 6px; margin: 0 0 12px; font-size: 12px; font-weight: 600; color: rgba(27, 29, 34, .6); }
 #auto-trader .at-ls-input { position: relative; display: block; }
-#auto-trader .at-ls-input input { width: 100%; box-sizing: border-box; height: 50px; padding: 0 48px 0 18px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px;
-  background: rgba(5, 7, 16, .55); color: #fff; font-size: 17px; letter-spacing: .12em; caret-color: var(--ls-b); transition: border-color .2s, box-shadow .2s, background .2s; }
-#auto-trader .at-ls-input input::placeholder { color: rgba(255, 255, 255, .25); letter-spacing: .3em; }
-#auto-trader .at-ls-input input:focus { outline: none; border-color: rgba(34, 211, 238, .7); background: rgba(5, 7, 16, .75); box-shadow: 0 0 0 4px rgba(34, 211, 238, .16), 0 0 28px -6px rgba(124, 92, 255, .7); }
-#auto-trader .at-ls-eye { position: absolute; top: 50%; right: 8px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; transform: translateY(-50%);
-  border: 0; border-radius: 10px; background: transparent; color: var(--ls-mute); cursor: pointer; }
-#auto-trader .at-ls-eye:hover, #auto-trader .at-ls-eye[aria-pressed="true"] { color: #fff; background: rgba(255, 255, 255, .08); }
+#auto-trader .at-ls-input input { width: 100%; box-sizing: border-box; height: 48px; padding: 0 46px 0 16px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 14px;
+  background: rgba(255, 255, 255, .55); color: #15171c; font-size: 17px; letter-spacing: .08em; caret-color: #ff3d1f;
+  box-shadow: inset 0 1px 3px rgba(40, 48, 64, .08); transition: border-color .2s, box-shadow .2s, background .2s; }
+#auto-trader .at-ls-input input:focus { outline: none; background: rgba(255, 255, 255, .85); border-color: rgba(255, 61, 31, .55); box-shadow: 0 0 0 4px rgba(255, 61, 31, .14); }
+#auto-trader .at-ls-eye { position: absolute; top: 50%; right: 7px; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; transform: translateY(-50%);
+  border: 0; border-radius: 10px; background: transparent; color: rgba(27, 29, 34, .45); cursor: pointer; }
+#auto-trader .at-ls-eye:hover, #auto-trader .at-ls-eye[aria-pressed="true"] { color: #15171c; background: rgba(255, 255, 255, .7); }
 #auto-trader .at-ls-eye svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; }
-#auto-trader .at-ls-error { margin: 2px 0 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 77, 141, .14); border: 1px solid rgba(255, 77, 141, .35);
-  color: #ffc2d6; font-size: 12.5px; line-height: 1.6; text-align: left; }
+#auto-trader .at-ls-error { margin: 2px 0 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 61, 31, .1); border: 1px solid rgba(255, 61, 31, .3); color: #b0200c; font-size: 12.5px; line-height: 1.6; }
 #auto-trader .at-ls-actions { display: grid; gap: 8px; margin-top: 18px; }
-#auto-trader .at-ls-go { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; overflow: hidden; border: 0; border-radius: 14px;
-  background: linear-gradient(110deg, var(--ls-a), #4f7cff 55%, var(--ls-b)); color: #fff; font-size: 15px; font-weight: 700; letter-spacing: .02em; cursor: pointer;
-  box-shadow: 0 12px 30px -10px rgba(79, 124, 255, .9); transition: transform .15s, box-shadow .2s, filter .2s; }
-#auto-trader .at-ls-go::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; transform: skewX(-20deg);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); transition: left .6s; }
-#auto-trader .at-ls-go:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 18px 40px -12px rgba(79, 124, 255, 1); filter: brightness(1.08); }
-#auto-trader .at-ls-go:hover:not(:disabled)::after { left: 120%; }
-#auto-trader .at-ls-go:active:not(:disabled) { transform: translateY(0) scale(.99); }
+#auto-trader .at-ls-go { height: 48px; border: 0; border-radius: 14px; background: linear-gradient(120deg, #ff7a45, #ff3d1f 60%, #e0240f); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 12px 26px -10px rgba(255, 61, 31, .75); transition: transform .15s, box-shadow .2s, filter .2s; }
+#auto-trader .at-ls-go:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 16px 32px -10px rgba(255, 61, 31, .9); }
 #auto-trader .at-ls-go:disabled { opacity: .5; cursor: progress; }
-#auto-trader .at-ls-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
-#auto-trader .at-ls-go:hover:not(:disabled) svg { transform: translateX(3px); }
-#auto-trader .at-ls-ghost { height: 44px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px; background: transparent; color: var(--ls-mute); font-size: 14px; font-weight: 600; cursor: pointer; }
-#auto-trader .at-ls-ghost:hover { color: #fff; border-color: rgba(255, 255, 255, .35); }
-#auto-trader .at-ls-foot { margin: 16px 0 0; font-size: 11.5px; color: rgba(232, 236, 255, .42); }
+#auto-trader .at-ls-ghost { height: 42px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 14px; background: rgba(255, 255, 255, .35); color: #4a505c; font-size: 14px; font-weight: 600; cursor: pointer; }
+#auto-trader .at-ls-ghost:hover { background: rgba(255, 255, 255, .7); color: #15171c; }
+#auto-trader .at-ls-foot { margin: 16px 0 0; font-size: 11.5px; text-align: center; color: rgba(27, 29, 34, .42); }
 @media (max-width: 600px) {
-  #auto-trader .at-lockscreen { gap: 54px; min-height: calc(100vh - 100px); padding: 44px 14px; border-radius: 22px; }
-  #auto-trader .at-ls-card { padding: 28px 20px 18px; }
+  #auto-trader .at-xray { min-height: min(680px, calc(100vh - 90px)); border-radius: 22px; }
+  #auto-trader .at-xr-body { height: min(620px, calc(100vh - 120px)); }
+  #auto-trader .at-xray .at-ls-card { padding: 28px 20px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #auto-trader .at-ls-orb, #auto-trader .at-ls-icon::before, #auto-trader .at-ls-card, #auto-trader .at-lockscreen.has-error .at-ls-card { animation: none; }
+  #auto-trader .at-xr-liver .glow, #auto-trader .at-xray.has-error .at-ls-card { animation: none; }
+  #auto-trader .at-xr-body, #auto-trader .at-xray .at-ls-card, #auto-trader .at-xr-liver { transition: none; }
 }
 #auto-trader .at-lock-bar { display: flex; justify-content: flex-end; gap: 6px; margin: 0 0 8px; }
 #auto-trader .at-lock-btn { padding: 4px 10px; border: 1px solid var(--at-line); border-radius: 999px; background: transparent; color: var(--at-mute); font-size: 12px; cursor: pointer; }

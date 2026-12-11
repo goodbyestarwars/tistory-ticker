@@ -1612,47 +1612,95 @@
     var lead = gateMode === 'setup' ? '처음 한 번 계좌관리 화면 비밀번호를 정합니다. 이후 이 화면에 들어올 때마다 입력합니다(30분 동안 쓰지 않으면 다시 잠김).'
       : gateMode === 'change' ? '현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다. 다른 기기의 잠금 해제는 모두 풀립니다.'
       : '계좌 정보를 보려면 비밀번호를 입력하세요.';
-    // 2026-12-12 잠금 화면 디자인 개편(사용자 지시): 오로라 배경 + 유리 카드 + 큰 시계. 폼 계약(data-gate-form·name·autocomplete)은 그대로다.
+    // 2026-12-12 잠금 화면 개편(사용자 지시): 엑스레이 인체 그림에서 간을 누르면 유리창 비밀번호 창이 뜬다.
+    // 그림은 직접 그린 SVG다. 폼 계약(data-gate-form·name·autocomplete·서버 /autotrader/lock 흐름)과 문구는 그대로다.
     var field = function (name, label, auto) {
       return '<label class="at-ls-field"><span>' + label + '</span><span class="at-ls-input">'
-        + '<input type="password" name="' + name + '" autocomplete="' + auto + '" maxlength="64" required placeholder="••••••">'
+        + '<input type="password" name="' + name + '" autocomplete="' + auto + '" maxlength="64" required>'
         + '<button type="button" class="at-ls-eye" data-ls-eye aria-label="비밀번호 보기" aria-pressed="false">'
         + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>';
     };
-    return '<section class="at-lockscreen' + (gateMsg ? ' has-error' : '') + '" aria-labelledby="at-gate-title">'
-      + '<div class="at-ls-bg" aria-hidden="true"><i class="at-ls-orb o1"></i><i class="at-ls-orb o2"></i><i class="at-ls-orb o3"></i><i class="at-ls-grid"></i></div>'
-      + '<div class="at-ls-clock" aria-hidden="true"><b data-ls-time>' + lsTime() + '</b><span data-ls-date>' + lsDate() + '</span></div>'
-      + '<div class="at-ls-card">'
-      + '<div class="at-ls-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg></div>'
+    var open = gateOpen || !!gateMsg || gateMode === 'change';
+    return '<section class="at-xray' + (open ? ' is-open' : '') + (gateMsg ? ' has-error' : '') + '" aria-labelledby="at-gate-title">'
+      + xrayBodySvg()
+      + '<p class="at-xr-hint" aria-hidden="true">LOCKED</p>'
+      + '<div class="at-xr-veil" data-ls-close></div>'
+      + '<div class="at-ls-card" role="dialog" aria-modal="true" aria-labelledby="at-gate-title">'
+      + '<button type="button" class="at-ls-x" data-ls-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
       + '<h2 id="at-gate-title">' + title + '</h2><p class="at-ls-lead">' + lead + '</p>'
       + '<form data-gate-form novalidate>'
       + (gateMode === 'unlock' ? field('pw', '비밀번호', 'current-password') : '')
       + (gateMode === 'change' ? field('current', '현재 비밀번호', 'current-password') : '')
       + (gateMode !== 'unlock' ? field('pw', '새 비밀번호(4~64자)', 'new-password') + field('confirm', '새 비밀번호 확인', 'new-password') : '')
       + (gateMsg ? '<p class="at-ls-error" role="alert">' + esc(gateMsg) + '</p>' : '')
-      + '<div class="at-ls-actions"><button type="submit" class="at-ls-go"' + (gateBusy ? ' disabled' : '') + '><span>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</span>'
-      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
+      + '<div class="at-ls-actions"><button type="submit" class="at-ls-go"' + (gateBusy ? ' disabled' : '') + '>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</button>'
       + (gateMode === 'change' ? '<button type="button" class="at-ls-ghost" data-gate-cancel>취소</button>' : '') + '</div></form>'
       + '<p class="at-ls-foot">30분 동안 쓰지 않으면 다시 잠김 · 5번 틀리면 15분 잠금</p>'
       + '</div></section>';
   }
 
-  // 잠금 화면 시계(KST). 화면이 바뀌면 스스로 멈춘다.
-  var lsTimer = null;
-  function lsParts() {
-    var d = new Date(Date.now() + 9 * 3600 * 1000);
-    return { h: d.getUTCHours(), m: d.getUTCMinutes(), mo: d.getUTCMonth() + 1, da: d.getUTCDate(), w: '일월화수목금토'.charAt(d.getUTCDay()) };
+  // 엑스레이 인체(목~골반). 간(data-ls-liver)만 붉게 빛나고 누를 수 있다.
+  function xrayBodySvg() {
+    var ribs = '';
+    for (var i = 0; i < 7; i++) {
+      var y = 150 + i * 22, w = 78 + i * 6;
+      ribs += '<path d="M196 ' + y + 'C170 ' + (y - 4) + ' ' + (200 - w) + ' ' + (y + 6) + ' ' + (196 - w) + ' ' + (y + 34) + '"/>'
+        + '<path d="M204 ' + y + 'C230 ' + (y - 4) + ' ' + (200 + w) + ' ' + (y + 6) + ' ' + (204 + w) + ' ' + (y + 34) + '"/>';
+    }
+    var spine = '';
+    for (var k = 0; k < 20; k++) spine += '<rect x="193" y="' + (92 + k * 22) + '" width="14" height="17" rx="4"/>';
+    return '<svg class="at-xr-body" viewBox="0 0 400 540" aria-hidden="true" focusable="false">'
+      + '<defs>'
+      + '<radialGradient id="atxrSkin" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eef0f3"/><stop offset="1" stop-color="#d9dde3"/></radialGradient>'
+      + '<linearGradient id="atxrLiver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a4c"/><stop offset=".55" stop-color="#ff3d1f"/><stop offset="1" stop-color="#d81e0c"/></linearGradient>'
+      + '<radialGradient id="atxrLiverHi" cx="35%" cy="25%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+      + '<filter id="atxrGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>'
+      + '</defs>'
+      // 몸 윤곽(목·어깨·팔·몸통)
+      + '<path class="at-xr-skin" d="M172 0C172 34 170 56 160 68C128 80 86 86 60 104C36 120 26 150 22 200L14 540L56 540L62 300C64 240 66 200 70 176C76 250 84 330 86 400C88 460 82 500 80 540L320 540C318 500 312 460 314 400C316 330 324 250 330 176C334 200 336 240 338 300L344 540L386 540L378 200C374 150 364 120 340 104C314 86 272 80 240 68C230 56 228 34 228 0Z"/>'
+      + '<path class="at-xr-line" d="M196 96C170 90 132 92 96 106M204 96C230 90 268 92 304 106"/>'
+      + '<g class="at-xr-bone">' + spine + '<path d="M120 112C150 100 180 104 196 110M280 112C250 100 220 104 204 110"/></g>'
+      + '<g class="at-xr-rib">' + ribs + '</g>'
+      // 기도·폐
+      + '<path class="at-xr-organ" d="M194 40V122M206 40V122M194 122C186 134 176 140 164 146M206 122C214 134 224 140 236 146"/>'
+      + '<path class="at-xr-organ lung" d="M186 128C166 116 132 126 116 166C100 212 100 266 110 300C140 290 168 284 188 280C194 232 196 166 186 128Z"/>'
+      + '<path class="at-xr-organ lung" d="M214 128C234 116 268 126 284 166C300 212 300 266 290 300C260 290 232 284 212 280C206 232 204 166 214 128Z"/>'
+      + '<path class="at-xr-organ" d="M150 170C160 190 166 214 168 240M250 170C240 190 234 214 232 240M140 210C150 220 160 236 164 254M260 210C250 220 240 236 236 254"/>'
+      // 심장
+      + '<path class="at-xr-organ heart" d="M200 214C222 202 254 216 248 248C243 272 218 286 202 292C190 272 184 240 200 214Z"/>'
+      // 위·창자
+      + '<path class="at-xr-organ" d="M252 330C288 318 314 342 308 378C302 408 272 420 246 408C230 400 236 382 250 372C262 362 246 346 252 330Z"/>'
+      + '<path class="at-xr-organ" d="M128 404C116 446 120 492 138 512C176 520 224 520 262 512C280 492 284 446 272 404C246 396 152 396 128 404Z"/>'
+      + '<path class="at-xr-organ gut" d="M150 424C170 414 186 432 200 424C214 416 230 432 250 424M146 446C166 436 184 456 202 446C220 436 236 456 256 446M150 470C168 460 186 480 204 470C222 460 238 480 252 470M156 492C174 484 190 500 206 492C222 484 236 498 246 492"/>'
+      + '<path class="at-xr-organ" d="M120 520C150 532 250 532 280 520"/>'
+      // 간: 눌러서 비밀번호 창을 연다
+      + '<g class="at-xr-liver" data-ls-liver role="button" tabindex="0" aria-label="간을 눌러 비밀번호 입력 창 열기">'
+      + '<path class="glow" d="M88 300C110 278 170 272 230 278C268 282 300 290 312 300C318 308 306 316 290 322C262 332 230 340 206 352C184 364 166 386 140 396C116 404 96 396 90 376C84 354 82 320 88 300Z" fill="url(#atxrLiver)" filter="url(#atxrGlow)"/>'
+      + '<path class="lobe" d="M88 300C110 278 170 272 230 278C268 282 300 290 312 300C318 308 306 316 290 322C262 332 230 340 206 352C184 364 166 386 140 396C116 404 96 396 90 376C84 354 82 320 88 300Z" fill="url(#atxrLiver)"/>'
+      + '<path class="hi" d="M88 300C110 278 170 272 230 278C268 282 300 290 312 300C318 308 306 316 290 322C262 332 230 340 206 352C184 364 166 386 140 396C116 404 96 396 90 376C84 354 82 320 88 300Z" fill="url(#atxrLiverHi)"/>'
+      + '<path class="vein" d="M216 280C212 302 208 328 204 352M150 290C152 318 144 350 128 380M230 300C250 306 272 308 292 306"/>'
+      + '</g></svg>';
   }
-  function lsTime() { var p = lsParts(); return (p.h < 10 ? '0' : '') + p.h + ':' + (p.m < 10 ? '0' : '') + p.m; }
-  function lsDate() { var p = lsParts(); return p.mo + '월 ' + p.da + '일 ' + p.w + '요일'; }
+
+  var gateOpen = false;
+  function lsOpen(on) {
+    gateOpen = !!on;
+    var s = root && root.querySelector('.at-xray');
+    if (!s) return;
+    s.classList.toggle('is-open', gateOpen);
+    if (gateOpen) { var f = s.querySelector('[data-gate-form] input'); if (f) setTimeout(function () { f.focus(); }, 180); }
+    else { var lv = s.querySelector('[data-ls-liver]'); if (lv) lv.focus(); }
+  }
   function lsBind() {
-    if (lsTimer) clearInterval(lsTimer);
-    lsTimer = setInterval(function () {
-      var t = root && root.querySelector('[data-ls-time]');
-      if (!t) { clearInterval(lsTimer); lsTimer = null; return; }
-      t.textContent = lsTime();
-      var d = root.querySelector('[data-ls-date]'); if (d) d.textContent = lsDate();
-    }, 15000);
+    var liver = root.querySelector('[data-ls-liver]');
+    if (liver) {
+      liver.addEventListener('click', function () { lsOpen(true); });
+      liver.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lsOpen(true); } });
+    }
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ls-close]'), function (b) {
+      b.addEventListener('click', function () { if (gateMode === 'change') { gateMode = ''; gateMsg = ''; gateOpen = false; refresh(); } else lsOpen(false); });
+    });
+    root.querySelector('.at-xray').addEventListener('keydown', function (e) { if (e.key === 'Escape' && gateOpen && gateMode !== 'change') lsOpen(false); });
     Array.prototype.forEach.call(root.querySelectorAll('[data-ls-eye]'), function (b) {
       b.addEventListener('click', function () {
         var input = b.parentNode.querySelector('input'), show = input.type === 'password';
@@ -1665,12 +1713,14 @@
   }
 
   function showGate(mode, msg) {
+    if (mode !== gateMode) gateOpen = false;
     gateMode = mode; gateMsg = msg || '';
+    if (gateMsg) gateOpen = true;
     root.innerHTML = gateHtml();
     lsBind();
     var form = root.querySelector('[data-gate-form]');
     var first = form.querySelector('input');
-    if (first) first.focus();
+    if (first && root.querySelector('.at-xray.is-open')) first.focus();
     var cancel = root.querySelector('[data-gate-cancel]');
     if (cancel) cancel.addEventListener('click', function () { gateMode = ''; gateMsg = ''; refresh(); });
     form.addEventListener('submit', function (event) {
