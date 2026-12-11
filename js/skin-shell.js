@@ -184,7 +184,7 @@
 (function (global) {
   var d = global.document;
   if (!d || d.getElementById('nine-home-editorial-css')) return;
-  var version = '20261211-serif';
+  var version = '20261211-story';
   var base = 'https://goodbyestarwars.github.io/tistory-ticker/';
   var link = d.createElement('link');
   link.id = 'nine-home-editorial-css';
@@ -1466,7 +1466,10 @@
       // 카드 수 ÷ 한 쪽 카드 수(폭 소수점 오차에 흔들리지 않게 반올림)로 전체 쪽수를 센다.
       var cards = track.querySelectorAll('a.learn-card');
       var cardWidth = cards.length ? cards[0].getBoundingClientRect().width : 0;
-      var perPage = cardWidth > 0 ? Math.max(1, Math.round(step / (cardWidth + gap))) : 1;
+      // 2026-12-11 모바일 정사각 타일은 한 쪽이 3열×2줄이다: 첫 열에 쌓인 카드 수(줄 수)를 곱한다.
+      var rows = 0, firstLeft = cards.length ? cards[0].offsetLeft : 0;
+      Array.prototype.forEach.call(cards, function (card) { if (Math.abs(card.offsetLeft - firstLeft) < 2) rows += 1; });
+      var perPage = cardWidth > 0 ? Math.max(1, Math.round(step / (cardWidth + gap))) * Math.max(1, rows) : 1;
       var total = cardWidth > 0 ? Math.max(1, Math.ceil(cards.length / perPage)) : Math.max(1, Math.ceil(max / step - 0.01) + 1);
       var page = next.disabled && max > 1 ? total : Math.min(total, Math.round(track.scrollLeft / step) + 1);
       if (pageCount) pageCount.textContent = String(page).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');

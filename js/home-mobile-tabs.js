@@ -6,8 +6,10 @@
  *   영구 비활성은 js/skin-main.js의 loadMobileTabs 한 줄을 지운다.
  * - 1·2차 가로 메뉴는 숨기고(CSS) 항목은 더보기 서랍으로 옮긴다. 서랍은 #nav-menu-mount가 그린 메뉴를 읽어 만들고,
  *   투자도구 항목은 원래 링크의 click을 그대로 넘겨 기존 핸들러(js/skin-menu.js openInvestmentTool)를 쓴다.
- * - 홈: 시장 / 종목판 / 공시·뉴스 / 브리핑 / 경제이야기 5그룹. 이야기 원본만 푸터에서 이동하고
+ * - 홈: 시장 / 종목판 / 공시·뉴스 / 이야기 4그룹. 이야기 원본만 푸터에서 이동하고
  *   나머지 섹션은 표시만 전환한다. 이동용 마운트는 카드가 아닌 레이아웃 컨테이너다.
+ *   2026-12-11 사용자 지시: '브리핑'·'경제이야기' 탭을 '이야기' 한 쪽으로 묶고 시장 이야기 아래에 경제이야기를 둔다.
+ *   장중은 두 섹션을 묶음 래퍼(.mtab-pack)에 담고, 모바일 탭을 끌 때(disable) 래퍼를 풀어 원래 자리로 되돌린다.
  * 규칙 문서: docs/UI_GUIDE.md '모바일 하단 탭바'.
  */
 (function (global) {
@@ -24,8 +26,7 @@
     { key: 'market', label: '시장', sel: '#homeMarketBoard' },
     { key: 'stocks', label: '종목판', sel: '#homeRealtimeBoard' },
     { key: 'news', label: '공시·뉴스', sel: '#homeEconomicNews' },
-    { key: 'brief', label: '브리핑', sel: '.home-briefing-section' },
-    { key: 'story', label: '경제이야기', sel: '#homeStorySeries' }
+    { key: 'brief', label: '이야기', pack: ['.home-briefing-section', '#homeStorySeries'] }
   ];
   // 휴장 그룹(#homeWeeklyReport). 원래 부모를 바꾸지 않고, 둘 이상을 한 쪽으로 묶는 휴장 머리말+지수만 래퍼(.mtab-pack)에 담는다.
   var CLOSED_GROUPS = [
@@ -34,12 +35,13 @@
     { key: 'c-cal', label: '일정', sel: '.wd-calendar' },
     { key: 'c-coin', label: '가상자산', sel: '.wd-live-panel' },
     { key: 'c-news', label: '뉴스', sel: '.wd-news-section' },
-    { key: 'c-brief', label: '브리핑', sel: '[data-wd-briefing]' },
-    { key: 'c-story', label: '경제이야기', sel: '[data-wd-stories]' }
+    // 휴장 보고서는 시장 이야기·경제이야기를 원래 .wd-reading 한 상자에 순서대로 담는다. 둘 다 비면 탭을 숨긴다.
+    { key: 'c-brief', label: '이야기', sel: '.wd-reading', any: ['[data-wd-briefing]', '[data-wd-stories]'] }
   ];
   var MODES = {
-    open: { groups: OPEN_GROUPS, label: '홈 섹션', hashRe: /tab=(market|stocks|news|brief|story)\b/ },
-    closed: { groups: CLOSED_GROUPS, label: '휴장 섹션', hashRe: /tab=(c-rest|c-oil|c-cal|c-coin|c-news|c-brief|c-story)\b/ }
+    // 예전 주소(#tab=story, #tab=c-story)는 묶인 '이야기' 쪽으로 연다.
+    open: { groups: OPEN_GROUPS, label: '홈 섹션', hashRe: /tab=(market|stocks|news|brief|story)\b/, alias: { story: 'brief' } },
+    closed: { groups: CLOSED_GROUPS, label: '휴장 섹션', hashRe: /tab=(c-rest|c-oil|c-cal|c-coin|c-news|c-brief|c-story)\b/, alias: { 'c-story': 'c-brief' } }
   };
 
   // 자체 가로 제스처가 있는 요소. 'drag'는 JS가 직접 끄는 요소(차트), 빈 값은 가로 스크롤러.
@@ -425,7 +427,22 @@
         grid.insertBefore(wrap, nodes[0]);
       }
       nodes.forEach(function (n) { wrap.appendChild(n); });
+      // 늦게 붙은 노드가 있어도 묶음 안 순서는 pack 순서(시장 이야기 → 경제이야기)로 맞춘다. 순서가 맞으면 건드리지 않는다.
+      var prev = null;
+      g.pack.forEach(function (sel) {
+        var n = wrap.querySelector(':scope > ' + sel);
+        if (!n) return;
+        if (prev && !(prev.compareDocumentPosition(n) & 4)) wrap.insertBefore(n, prev.nextSibling);
+        prev = n;
+      });
       return wrap;
+    }
+    // 모바일 탭을 끌 때 묶음 래퍼를 풀어 안의 노드(자리 표시 주석 포함)를 래퍼 자리로 되돌린다.
+    function unpack() {
+      Array.prototype.forEach.call(grid.querySelectorAll(':scope > .mtab-pack'), function (wrap) {
+        while (wrap.firstChild) grid.insertBefore(wrap.firstChild, wrap);
+        wrap.remove();
+      });
     }
     function collect() {
       GROUPS.forEach(function (g) {
@@ -438,8 +455,19 @@
         }
       });
     }
+    function shown(g) {
+      var panel = panels[g.key];
+      if (!panel || panel.hidden) return false;
+      if (g.any) return g.any.some(function (sel) { var n = panel.querySelector(sel); return n && !n.hidden; });
+      if (g.pack) return Array.prototype.some.call(panel.children, function (n) { return n.nodeType === 1 && !n.hidden; });
+      return true;
+    }
     function visibleKeys() {
-      return GROUPS.filter(function (g) { return panels[g.key] && !panels[g.key].hidden; }).map(function (g) { return g.key; });
+      return GROUPS.filter(shown).map(function (g) { return g.key; });
+    }
+    function hashKey() {
+      var m = mode.hashRe.exec(location.hash);
+      return m ? ((mode.alias && mode.alias[m[1]]) || m[1]) : '';
     }
     function applyHeight() {
       var node = panels[active];
@@ -507,7 +535,7 @@
     }
     function show(key, smooth) {
       collect();
-      if (!panels[key] || panels[key].hidden) key = visibleKeys()[0];
+      if (visibleKeys().indexOf(key) === -1) key = visibleKeys()[0];
       if (!key) return;
       setActive(key);
       programmatic = true;
@@ -608,7 +636,7 @@
     // 휴장 보고서가 같은 노드를 휴장 쪽으로 옮겨 가는 동안(is-market-closed)에는 건드리지 않고, 복원되면 다시 가져온다.
     var storySlot = null;
     function adoptStory() {
-      var mount = grid.querySelector(':scope > #homeStorySeries');
+      var mount = grid.querySelector('#homeStorySeries'); // '이야기' 묶음 래퍼 안에 있을 수 있다
       if (!mount) {
         mount = doc.createElement('section');
         mount.id = 'homeStorySeries';
@@ -628,7 +656,8 @@
       mount.hidden = false;
     }
     function releaseStory() {
-      var mount = grid.querySelector(':scope > #homeStorySeries');
+      if (modeKey === 'open') unpack();
+      var mount = grid.querySelector('#homeStorySeries');
       var node = doc.querySelector('.site-footer-learn');
       if (!mount || !node || !mount.contains(node) || !storySlot || !storySlot.parentNode) return;
       var footer = storySlot.parentNode;
@@ -660,9 +689,9 @@
       lastShown = nowShown;
       if (!active && visibleKeys().length) {
         // 마운트 때는 내용이 없던 휴장 보고서가 나중에 그려진 경우: 해시 또는 첫 그룹을 활성으로 잡는다.
-        var hm = mode.hashRe.exec(location.hash);
-        show((hm && panels[hm[1]] && !panels[hm[1]].hidden) ? hm[1] : visibleKeys()[0], false);
-      } else if (active && (!panels[active] || panels[active].hidden)) { active = ''; show(visibleKeys()[0], false); }
+        var hk = hashKey();
+        show(visibleKeys().indexOf(hk) !== -1 ? hk : visibleKeys()[0], false);
+      } else if (active && visibleKeys().indexOf(active) === -1) { active = ''; show(visibleKeys()[0], false); }
       paint();
       applyHeight();
     }
@@ -688,15 +717,14 @@
     });
     global.addEventListener('hashchange', function () {
       if (grid.hidden) return;
-      var m = mode.hashRe.exec(location.hash);
-      show(m ? m[1] : GROUPS[0].key, true);
+      show(hashKey() || GROUPS[0].key, true);
     });
 
     grid.classList.add('mtab-swipe');
     collect();
     refresh();
-    var m = mode.hashRe.exec(location.hash);
-    var first = (m && panels[m[1]] && !panels[m[1]].hidden) ? m[1] : (visibleKeys()[0] || GROUPS[0].key);
+    var hk0 = hashKey();
+    var first = visibleKeys().indexOf(hk0) !== -1 ? hk0 : (visibleKeys()[0] || GROUPS[0].key);
     active = '';
     setActive(first);
     // 레이아웃이 잡힌 뒤 해시 위치로 즉시 이동.
