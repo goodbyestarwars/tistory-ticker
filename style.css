@@ -4008,7 +4008,7 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer
   gap: 0;
 }
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links a:not(.learn-card),
-html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button { padding: 0; border: 0; white-space: nowrap; }
+html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button:not(.he-round) { padding: 0; border: 0; white-space: nowrap; }
 /* 2026-09-22(2차) 사용자 정정: "이게? 주식이야기 | 미국 주식 이야기 | 차트 이야기 이렇게
    구분자 있게 하는게 맞는거 아닌가?" - 구분자를 없앤 앞선 수정이 방향을 잘못 잡았다.
    2026-09-23 사용자 재지적("서비스 이용약관이랑 구분자랑 개인정보처리방침 열이 너무
@@ -4048,7 +4048,7 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-version small { margin: 0; }
 /* footer의 모든 링크는 사이트 이용방법과 같은 색·밑줄·두께로 통일한다. */
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links a:not(.learn-card),
-html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button,
+html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button:not(.he-round),
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::after {
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
@@ -7326,7 +7326,7 @@ html.dark body#tt-body-index .home-editorial-page .home-scoreboard-list .home-di
 
 /* Footer final normalization: '사이트 이용방법'을 기준으로 글꼴·크기·색상을 통일한다. */
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links a:not(.learn-card),
-html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button,
+html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button:not(.he-round),
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-version small,
 html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::after {
   color: #737b87 !important;
@@ -7339,7 +7339,7 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::
 
 @media (max-width: 1000px) {
   html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links a:not(.learn-card),
-  html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button,
+  html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button:not(.he-round),
   html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-version small,
   html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::after {
     font-size: 12px !important;
@@ -8670,7 +8670,7 @@ html.dark .app-news-date strong { color: var(--dk-mute); }
 
 
 html.dark body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links a:not(.learn-card),
-html.dark body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button,
+html.dark body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-links button:not(.he-round),
 html.dark body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer-version small,
 html.dark body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .copyright::after { color: var(--dk-sub) !important; }
 /* 티스토리 공유 레이어(.layer_post)는 흰 바탕 기본 스타일이라 위 일괄 글자색(밝은색)과 겹쳐 글자가 안 보였다. */
