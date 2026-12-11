@@ -1612,22 +1612,62 @@
     var lead = gateMode === 'setup' ? '처음 한 번 계좌관리 화면 비밀번호를 정합니다. 이후 이 화면에 들어올 때마다 입력합니다(30분 동안 쓰지 않으면 다시 잠김).'
       : gateMode === 'change' ? '현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다. 다른 기기의 잠금 해제는 모두 풀립니다.'
       : '계좌 정보를 보려면 비밀번호를 입력하세요.';
+    // 2026-12-12 잠금 화면 디자인 개편(사용자 지시): 오로라 배경 + 유리 카드 + 큰 시계. 폼 계약(data-gate-form·name·autocomplete)은 그대로다.
     var field = function (name, label, auto) {
-      return '<label class="at-gate-field"><span>' + label + '</span><input type="password" name="' + name + '" autocomplete="' + auto + '" maxlength="64" required></label>';
+      return '<label class="at-ls-field"><span>' + label + '</span><span class="at-ls-input">'
+        + '<input type="password" name="' + name + '" autocomplete="' + auto + '" maxlength="64" required placeholder="••••••">'
+        + '<button type="button" class="at-ls-eye" data-ls-eye aria-label="비밀번호 보기" aria-pressed="false">'
+        + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>';
     };
-    return '<section class="at-card at-gate" aria-labelledby="at-gate-title"><h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + lead + '</p>'
+    return '<section class="at-lockscreen' + (gateMsg ? ' has-error' : '') + '" aria-labelledby="at-gate-title">'
+      + '<div class="at-ls-bg" aria-hidden="true"><i class="at-ls-orb o1"></i><i class="at-ls-orb o2"></i><i class="at-ls-orb o3"></i><i class="at-ls-grid"></i></div>'
+      + '<div class="at-ls-clock" aria-hidden="true"><b data-ls-time>' + lsTime() + '</b><span data-ls-date>' + lsDate() + '</span></div>'
+      + '<div class="at-ls-card">'
+      + '<div class="at-ls-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg></div>'
+      + '<h2 id="at-gate-title">' + title + '</h2><p class="at-ls-lead">' + lead + '</p>'
       + '<form data-gate-form novalidate>'
       + (gateMode === 'unlock' ? field('pw', '비밀번호', 'current-password') : '')
       + (gateMode === 'change' ? field('current', '현재 비밀번호', 'current-password') : '')
       + (gateMode !== 'unlock' ? field('pw', '새 비밀번호(4~64자)', 'new-password') + field('confirm', '새 비밀번호 확인', 'new-password') : '')
-      + (gateMsg ? '<p class="at-error" role="alert">' + esc(gateMsg) + '</p>' : '')
-      + '<div class="at-gate-actions"><button type="submit" class="at-ctl-btn is-go"' + (gateBusy ? ' disabled' : '') + '>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</button>'
-      + (gateMode === 'change' ? '<button type="button" class="at-ctl-btn" data-gate-cancel>취소</button>' : '') + '</div></form></section>';
+      + (gateMsg ? '<p class="at-ls-error" role="alert">' + esc(gateMsg) + '</p>' : '')
+      + '<div class="at-ls-actions"><button type="submit" class="at-ls-go"' + (gateBusy ? ' disabled' : '') + '><span>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</span>'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
+      + (gateMode === 'change' ? '<button type="button" class="at-ls-ghost" data-gate-cancel>취소</button>' : '') + '</div></form>'
+      + '<p class="at-ls-foot">30분 동안 쓰지 않으면 다시 잠김 · 5번 틀리면 15분 잠금</p>'
+      + '</div></section>';
+  }
+
+  // 잠금 화면 시계(KST). 화면이 바뀌면 스스로 멈춘다.
+  var lsTimer = null;
+  function lsParts() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return { h: d.getUTCHours(), m: d.getUTCMinutes(), mo: d.getUTCMonth() + 1, da: d.getUTCDate(), w: '일월화수목금토'.charAt(d.getUTCDay()) };
+  }
+  function lsTime() { var p = lsParts(); return (p.h < 10 ? '0' : '') + p.h + ':' + (p.m < 10 ? '0' : '') + p.m; }
+  function lsDate() { var p = lsParts(); return p.mo + '월 ' + p.da + '일 ' + p.w + '요일'; }
+  function lsBind() {
+    if (lsTimer) clearInterval(lsTimer);
+    lsTimer = setInterval(function () {
+      var t = root && root.querySelector('[data-ls-time]');
+      if (!t) { clearInterval(lsTimer); lsTimer = null; return; }
+      t.textContent = lsTime();
+      var d = root.querySelector('[data-ls-date]'); if (d) d.textContent = lsDate();
+    }, 15000);
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ls-eye]'), function (b) {
+      b.addEventListener('click', function () {
+        var input = b.parentNode.querySelector('input'), show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        b.setAttribute('aria-pressed', show ? 'true' : 'false');
+        b.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+        input.focus();
+      });
+    });
   }
 
   function showGate(mode, msg) {
     gateMode = mode; gateMsg = msg || '';
     root.innerHTML = gateHtml();
+    lsBind();
     var form = root.querySelector('[data-gate-form]');
     var first = form.querySelector('input');
     if (first) first.focus();
