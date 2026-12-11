@@ -1,3 +1,8 @@
+## 2026-12-11 KST 티스토리 포스트 미리보기를 사이트 SKT형으로
+- 목적: 사용자 지시 "html로 만들 때 SKT 스타일로, 미리보기 때 보이게".
+- 변경: `scripts/tools/post_preview.js`(본문 HTML을 origin/master `style.css`·`css/briefing-post.css`·`js/skin-main.js`를 넣은 글 화면 틀로 감싸 사이트 배치 재사용, 복사 없음), `tistory-post-html` 스킬 6단계, `.gitignore`에 `posts/*.preview.html`.
+- 검증: 브라우저 창 1440px에서 왼쪽 제목·목차 8개·본문 24px, 좁은 폭에서 한 단 확인. 운영 화면 변경 없음.
+
 ## 2026-12-11 KST 단타 연구: 1분봉 보관 + 9Pay·스윙 매도 모의 (시뮬레이션만)
 - 목적: 사용자 지시 "별도 이야기 전까지 시뮬레이션만, 지금은 단타만", "분봉 저장(용량 작게)" 승인. 실계좌 코드·설정 변경 없음.
 - 변경: `scripts/cloud-vm/minute_bar_archive.py`(평일 20:02 KST, 9Pay 신호+체결강도 관측 상위 합계 50종목 이내 키움 ka10080 1분봉 → `minute_bars.db`, 183일 보관), `setup_minutearchive_timer.sh`, `deploy_check.sh` 타이머 목록. 연구: `scripts/research/swing_period_exit_study.py`, `ninepay_ab_exit_sim.py`, `ninepay_ab_filter_sim.py`.
