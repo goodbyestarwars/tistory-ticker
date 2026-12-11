@@ -7,4 +7,6 @@
 ChatGPT, Codex 및 기타 코딩 에이전트는 작업을 시작하기 전에 루트의
 `CLAUDE.md`를 읽고 해당 규칙을 따른다.
 
+반복 작업 절차는 `.claude/skills/*/SKILL.md`를 찾아 따른다(예: "SKT 스타일로" → `skt-scroll-reading`).
+
 `AGENTS.md`에는 규칙을 중복 작성하지 않는다.

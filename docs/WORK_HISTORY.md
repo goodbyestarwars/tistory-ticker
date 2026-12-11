@@ -1,3 +1,7 @@
+## 2026-12-11 KST SKT형 스크롤 읽기 스킬 추가
+- 목적: 사용자 지시 "시장 이야기 SKT 스타일 skill로 만들자", 본인 전용·Codex도 같은 파일 사용.
+- 변경: `.claude/skills/skt-scroll-reading/SKILL.md`(원본 `css/briefing-post.css` `.nbp-layout`·`css/learn-cards.css` 수치 정리), `AGENTS.md`에 스킬 폴더 안내 한 줄. 화면 변경 없음.
+
 ## 2026-12-11 KST 홈 주간선물 카드: 개장 전·첫 시세 전 전일 값 회색 표시
 - 목적: 사용자 지시 "주간 선물도 오픈하기 전까지는 회색으로 표시". 09:0x(네이버 지연)엔 등락·고저가가 '-'로 비었다.
 - 변경: `js/skin-main.js` 개장 대기(06:00~08:45)·오늘 시세 대기일 때 전일 등락·고저가를 유지하고 `data-home-day-prev` 부여, `css/home-market-board.css` 해당 값·차트 회색. 배포: master→Pages.
