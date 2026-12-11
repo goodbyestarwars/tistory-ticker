@@ -186,7 +186,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
   overflow: hidden;
   border: 1px solid var(--ui-border, #ECE8E1);
   border-radius: var(--he-card-radius);
-  background-image: linear-gradient(var(--ui-card-surface, #fff), var(--ui-card-surface, #fff));
+  background-image: linear-gradient(#FEFDFA, #FEFDFA); /* 2026-12-12 사용자 지시: 일반 카드 면 #FEFDFA */
   box-shadow: none;
   scroll-snap-align: start;
   transition: transform .18s ease, border-color .18s ease;
