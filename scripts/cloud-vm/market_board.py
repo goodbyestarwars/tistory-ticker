@@ -160,7 +160,7 @@ _WICS_INDUSTRY_TO_CUSTOM = {
 
 def _map_sector(code, custom, info):
     """One official industry per code. No thematic/WICS substitution."""
-    return info.get('industry') or '업종 미확인', '9Pay-business-2026-12-05'
+    return industry_classification.label(info) or '업종 미확인', '9Pay-business-2026-12-05'
 
 
 
@@ -525,7 +525,7 @@ def fetch_domestic(token, limit=20, wics_map=None):
     wics_map = wics_map or {}
     for row in rows:
         info = industry_classification.load_map().get(row.get('code')) or {}
-        row['industry'] = info.get('industry') or info.get('sector') or '미분류'
+        row['industry'] = industry_classification.label(info) or info.get('sector') or '미분류'
         row['market'] = 'domestic'
         row['currency'] = 'KRW'
     sections = _sections(rows)
@@ -670,7 +670,7 @@ def fetch_domestic_kis(appkey, appsecret, limit=20, wics_map=None):
     wics_map = wics_map or {}
     for row in merged.values():
         info = industry_classification.load_map().get(row['code']) or {}
-        row['industry'] = info.get('industry') or info.get('sector') or '미분류'
+        row['industry'] = industry_classification.label(info) or info.get('sector') or '미분류'
     # 기본 화면(거래대금 상위)에서 바로 사용할 20개를 우선 보강한다.
     # 순위 API가 52주 필드를 함께 주는 경우에는 추가 호출하지 않는다.
     quote_codes = []
@@ -1314,7 +1314,7 @@ def _fetch_domestic_cap_top100(market, limit):
                 'trade_amount': _number(raw.get('accumulatedTradingValueRaw')),
                 'quote_time': raw.get('localTradedAt'),
                 'sector': _map_sector(code, custom, info)[0],
-                'industry': info.get('industry') or '미분류',
+                'industry': industry_classification.label(info) or '미분류',
                 'sector_source': _map_sector(code, custom, info)[1],
             })
         if len(items) >= limit:
@@ -1361,7 +1361,7 @@ def fetch_domestic_sector_top20(appkey, appsecret, market='kospi', limit=20):
         seen.add(code)
         info = wics.get(code) or {}
         row['sector'], row['sector_source'] = _map_sector(code, custom, info)
-        row['industry'] = info.get('industry') or info.get('sector') or row['sector']
+        row['industry'] = industry_classification.label(info) or info.get('sector') or row['sector']
         items.append(row)
     items.sort(key=lambda x: x['market_cap'], reverse=True)
     return {

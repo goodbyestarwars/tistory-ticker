@@ -26,10 +26,17 @@ def load_map():
     return data
 
 
+def label(info):
+    """종목 하나의 표시 업종: 토스식 작은 산업(data/toss-style-industry.js) → 기존 사이트 섹터."""
+    info = info or {}
+    toss = info.get('tossIndustry') or {}
+    return toss.get('industry') or info.get('industry')
+
+
 def groups():
     result = {}
     for code, row in load_map().items():
-        result.setdefault(row['industry'], []).append(dict(code=code, name=row['name'], market=row['market']))
+        result.setdefault(label(row), []).append(dict(code=code, name=row['name'], market=row['market']))
     return result
 
 
@@ -47,12 +54,12 @@ def display_rows(payload):
                 row = dict(raw)
                 info = mapping.get(str(row.get('code') or '')) or {}
                 row['calculationSector'] = row.get('sector') or group.get('name')
-                row['sector'] = info.get('industry') or '업종 미확인'
+                row['sector'] = label(info) or '업종 미확인'
                 row['industry'] = row['sector']
                 grouped.setdefault(row['sector'], dict(name=row['sector'], matches=[]))['matches'].append(row)
         category['sectors'] = grouped
         for row in category.get('nearMisses') or []:
             row['calculationSector'] = row.get('sector')
-            row['sector'] = (mapping.get(str(row.get('code') or '')) or {}).get('industry') or '업종 미확인'
+            row['sector'] = label(mapping.get(str(row.get('code') or ''))) or '업종 미확인'
     result['classification'] = dict(basis='9Pay 사업분야', version=VERSION, asOf='2026-12-06', calculationBasis='기존 WICS 판정 유지')
     return result

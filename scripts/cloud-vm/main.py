@@ -1244,8 +1244,8 @@ def _bubble_with_common_industry(text):
         for market in ('KOSPI', 'KOSDAQ'):
             for item in payload.get(market) or []:
                 info = mapping.get(str(item.get('code') or '')) or {}
-                if info.get('industry'):
-                    item['industry'] = info['industry']
+                if industry_classification.label(info):
+                    item['industry'] = industry_classification.label(info)
         payload['classification'] = {'basis': '9Pay 사업분야', 'version': industry_classification.VERSION, 'asOf': '2026-12-06',
                                      'field': 'industry'}
         return json.dumps(body, ensure_ascii=False)

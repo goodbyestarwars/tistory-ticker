@@ -631,7 +631,7 @@
           var category = body.categories[key], grouped = {};
           Object.keys(category.sectors || {}).forEach(function (name) {
             ((category.sectors[name] || {}).matches || []).forEach(function (row) {
-              var info = mapping[row.code] || {}, label = info.industry || '업종 미확인';
+              var info = mapping[row.code] || {}, label = (info.tossIndustry && info.tossIndustry.industry) || info.industry || '업종 미확인';
               var copy = Object.assign({}, row, {calculationSector:row.calculationSector || row.sector || name, sector:label, industry:label});
               if (!grouped[label]) grouped[label] = {name:label, matches:[]};
               grouped[label].matches.push(copy);
@@ -640,7 +640,8 @@
           category.sectors = grouped;
           (category.nearMisses || []).forEach(function (row) {
             row.calculationSector = row.calculationSector || row.sector;
-            row.sector = (mapping[row.code] || {}).industry || '업종 미확인';
+            var near = mapping[row.code] || {};
+            row.sector = (near.tossIndustry && near.tossIndustry.industry) || near.industry || '업종 미확인';
           });
         });
         body.classification = {basis:'9Pay 사업분야', version:'familiar-v3', asOf:'2026-12-06'};
