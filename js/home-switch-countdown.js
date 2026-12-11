@@ -108,8 +108,7 @@
           + '<circle class="hdc-pin" cx="50" cy="50" r="2.6"/></svg>'
           + '<time class="hdc-time"></time></div>'
           + '<div class="hdc-badge hdc-badge--cal"><i class="hdc-ring" aria-hidden="true"></i><span class="hdc-sub hdc-month"></span><strong class="hdc-day"></strong><span class="hdc-sub hdc-weekday"></span>'
-          // 2026-12-12 사용자 지시(일력 샘플 그림): 뜯어 떨어진 어제 장. 장식이라 읽지 않는다.
-          + '<span class="hdc-torn" aria-hidden="true"></span></div>'
+          + '</div>'
           + '<div class="hdc-badge hdc-badge--weather hdc-weather" data-state="empty">'
           + '<span class="hdc-fx" aria-hidden="true"></span><svg class="hdc-icon" viewBox="0 0 30 30" aria-hidden="true"></svg>'
           + '<span class="hdc-temp">–</span><span class="hdc-sub hdc-cond">날씨</span></div>';
@@ -180,8 +179,6 @@
           timeEl.setAttribute('datetime', p.date.replace(/\./g, '-') + 'T' + p.hh + ':' + p.mm + '+09:00');
           monthEl.textContent = p.month + '월';
           dayEl.textContent = String(p.day);
-          var y = new Date(now + 9 * 60 * 60 * 1000 - 24 * 60 * 60 * 1000);
-          calEl.querySelector('.hdc-torn').textContent = String(y.getUTCDate());
           weekdayEl.textContent = p.weekday;
           el.setAttribute('aria-label', '한국 시간 ' + p.date + ' ' + p.weekday + ' ' + p.hh + '시 ' + p.mm + '분');
           lastText = text;
