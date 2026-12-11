@@ -156,6 +156,9 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
    마켓 브리핑 글(제목·본문·표)만 읽기 폭 1000px로 묶고 가운데에 둔다. 관심종목 서랍이 열리면 본문(body)이 오른쪽 378px를
    비우므로(style.css 공통 규칙) 이 글도 남은 폭의 가운데에 오고, 남은 폭이 1000px보다 좁으면 그 폭에 맞춰 줄어든다. */
 .post-single:has(.contents_style.nine-briefing-post) { max-width: 1000px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+/* 2026-12-11 모바일 가로 넘침: .feed(세로 flex) 안에서 좌우 margin:auto는 늘이기(stretch)를 끄고 내용 폭(fit-content)으로 잡는다.
+   줄바꿈 금지 칸이 있는 표의 최소 폭(약 800px)만큼 글 전체가 넓어져 휴대폰 화면이 812px로 늘어났다. 폭을 100%로 고정하고 최소 폭을 풀어 표는 .nbp-table-wrap 안에서만 가로로 밀리게 한다. */
+.post-single:has(.contents_style.nine-briefing-post) { width: 100%; min-width: 0; }
 .contents_style.nine-briefing-post table { max-width: 100%; }
 
 /* 2026-12-10 사용자 지시("표나 그래프 박스 색상 #FAF8F3, 가운데 정렬"): 표 바깥 상자와 그래프(SVG) 상자를 같은 옅은 패널로,
