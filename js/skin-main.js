@@ -252,8 +252,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!host) return;
     host.appendChild(mount);
   }
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = base + 'css/auto-trader.css?v=20261204-acct-lock'; document.head.appendChild(css);
-  var script = document.createElement('script'); script.src = base + 'js/auto-trader.js?v=20261209-acct-lock-pw'; script.setAttribute('data-auto-trader-page', '1');
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = base + 'css/auto-trader.css?v=20261212-lockscreen'; document.head.appendChild(css);
+  var script = document.createElement('script'); script.src = base + 'js/auto-trader.js?v=20261212-lockscreen'; script.setAttribute('data-auto-trader-page', '1');
   script.onerror = function () { mount.textContent = '자동매매 화면을 불러오지 못했습니다. 새로고침하세요.'; };
   document.body.appendChild(script);
 }());
