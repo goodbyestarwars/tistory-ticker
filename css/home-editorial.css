@@ -186,7 +186,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
   overflow: hidden;
   border: 1px solid var(--ui-border, #ECE8E1);
   border-radius: var(--he-card-radius);
-  background-image: linear-gradient(var(--ui-card-surface, #fff), var(--ui-card-surface, #fff));
+  background-image: linear-gradient(#FEFDFA, #FEFDFA); /* 2026-12-12 사용자 지시: 일반 카드 면 #FEFDFA */
   box-shadow: none;
   scroll-snap-align: start;
   transition: transform .18s ease, border-color .18s ease;
@@ -236,6 +236,9 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
   padding: 8px 0 0;
   border: 0;
 }
+/* 2026-12-12 사용자 지시: 일반 카드 본문과 공유·더보기 사이 구분선 - footer가 margin-top:auto로 바닥에 붙어 카드끼리 높이가 맞는다. */
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card:not(.is-latest) .post-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ui-border, #ECE8E1); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card:not(.is-latest) .post-footer { border-top-color: var(--dk-line); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-footer-left:empty { display: none; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-footer-right { display: flex; align-items: center; gap: 4px; margin: 0; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card :is(.btn-share, .btn-read) {
