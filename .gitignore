@@ -110,3 +110,6 @@ scripts/cloud-vm/us_options_volume_history.json
 **/account_lock_state.json
 scripts/cloud-vm/.gas_shim_cache/
 .gas_shim_cache/
+
+# 포스트 미리보기(scripts/tools/post_preview.js 산출물)
+posts/*.preview.html
