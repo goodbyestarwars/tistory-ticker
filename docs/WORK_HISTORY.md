@@ -1,3 +1,11 @@
+## 2026-12-12 KST 시장 이야기 글 깜빡임 수정(기본 모양 → SKT 배치)
+
+- 목적: 사용자 지적 "시장 이야기 > 클릭하면 다른 css 뜨고, SKT가 뜬다".
+- 원인: 마켓 브리핑 글 꾸미기(`styleBriefingPost`)가 `skin-main.js`의 접근 판정(`NineAccess.run`) 뒤 `start()` 안에 있어 약 1.1초 늦게 돌았고, 전용 CSS(`briefing-post.css`)도 배치를 다 만든 뒤에야 요청됨(운영 측정: CSS 요청 1385ms·완료 1594ms, DCL 560ms).
+- 변경: `js/skin-main.js` 꾸미기를 파일 앞쪽 `window.NineStyleBriefingPost`로 옮겨 DOM 준비 즉시 실행(공개 글이라 판정 불필요, 원래 자리는 이미 적용 시 무시되는 호출). 전용 CSS를 배치 작업 전에 요청하고 받을 때까지 `html.nbp-wait`. `style.css`에 마켓 브리핑 배지 글은 꾸미기·CSS 완료 전까지 본문 가림(3초 뒤 무조건 표시).
+- 검증: 운영 글 /1320에 원본 글 DOM을 다시 넣고 새 함수 실행 → 134ms에 배치 완성(목차 10), CSS 수신 후 nbp-wait 해제·본문 보임. JS 구문 통과, `test_utf8_asset_guard` PASS.
+- 배포: master → Pages.
+
 ## 2026-12-12 KST 티스토리 공감·구독 버튼 묶음 숨김
 
 - 목적: 사용자 지시 "모든 페이지에 저 붉은색 표시(공감·공유·더보기·구독하기·CCL)가 안 보이게".
