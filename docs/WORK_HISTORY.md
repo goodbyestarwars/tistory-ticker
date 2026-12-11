@@ -1,3 +1,11 @@
+## 2026-12-12 KST 토스식 산업 분류: 남은 검토 대기 10개 직접 배정
+
+- 목적: 사용자 지시 "남은 것도 직접 배정해". WISEreport 기업개요가 없던 10개를 공개 회사 소개로 확인해 배정, 검토 대기 0개.
+- 배정: 코다코 자동차부품, 스타코링크 게임, 와이어블 통신장비(공용 무선기지국), 코스나인 화장품(OEM/ODM), 맵스리얼티1 리츠, 알에프세미 전력·개별소자 반도체, 한전산업 발전·에너지사업(발전설비 운전·정비), 시스웍 산업장비·자동화(클린룸 제어), 기도산업 의류·패션(방수 의류 OEM), 오아 가전.
+- 변경: `data/toss-style-industry.js` 2,619곳, `build_site_sectors.py` 재생성(`site-sector-map.js` `tossIndustryPending` 빈 목록, `docs/SITE_SECTORS.md`).
+- 검증: `test_toss_style_industry` 3 passed, `test_utf8_asset_guard` PASS.
+- 배포: master → Pages.
+
 ## 2026-12-12 KST 토스식 산업 분류 후속: 검토 대기 배정·서버 업종 묶음 통일
 
 - 목적: 사용자 지시 "남은일 계속해"(#1593 미완료 2건).
