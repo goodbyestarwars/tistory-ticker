@@ -165,6 +165,11 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carouse
   scrollbar-width: none;
 }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track::-webkit-scrollbar { display: none; }
+/* 2026-12-11 모바일 가로 넘침 방지: 카드 줄의 내용 폭이 박스·탭 화면 폭을 밀어내지 않게 줄 자체 폭을 박스 안으로 고정한다. */
+html body:is(#tt-body-index, :not(#tt-body-index)) section.home-briefing-section.he-section { max-width: 100%; overflow-x: clip; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track { width: 100%; min-width: 0; max-width: 100%; contain: inline-size; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head, html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-copy, html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card { min-width: 0; max-width: 100%; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-title { overflow-wrap: anywhere; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track.is-dragging { scroll-snap-type: none; cursor: grabbing; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card {
   position: relative;
@@ -387,6 +392,7 @@ html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section :is(.he-roun
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-copy > p,
   html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-head-copy > p { white-space: normal; }
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track { grid-auto-columns: 88%; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-actions { flex-wrap: wrap; max-width: 100%; }
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card { min-height: 248px; padding: 18px 20px; }
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-title { font-size: 18px; }
   html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-auto-columns: calc((100% - var(--he-gap)) / 2); }
