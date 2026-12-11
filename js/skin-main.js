@@ -1558,25 +1558,12 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         };
       }
       // 2026-12-09 사용자 결정: 상단 ETF 카드(QQQ·SPY)는 아래 주요 ETF 표와 겹쳐 제거하고, 표의 '지금' 열로 옮겼다.
-      if (usFuturesSessionOpen(now)) {
-        return {
-          source: 'futures',
-          keys: ['NASDAQ100', 'SP500'],
-          labels: ['나스닥100 선물(CME)', 'S&P500 선물(CME)'],
-          live: '나스닥100 · S&P500 선물(CME)',
-          statusLabel: '선물 거래중',
-          // 2026-10-15 "선물이야 현물이야" 문의: 선물 값은 현물 지수와 다르다는 점을 부제에 못 박는다.
-          subtitle: '미국 지수선물(CME) 거래중 · 현물 지수와 값이 다름(현물 ' + spot.label + ')'
-        };
-      }
-      return {
-        source: 'spot',
-        keys: ['NASDAQ_INDEX', 'SP500_INDEX'],
-        labels: ['나스닥 종합 현물', 'S&P500 현물'],
-        live: '나스닥 종합 · S&P500 현물',
-        statusLabel: spot.label,
-        subtitle: spot.subtitle
-      };
+      // 2026-12-11 사용자 지적("선물 --> 현물 안바뀌네"): 카드가 23시간 다시 보이면서 정규장 밖 [현물]도 선물을 그려
+      // 토글이 무의미했다. [현물] 선택 시 정규장 밖은 23시간 거래되는 현물 ETF(QQQ·SPY)로 그린다.
+      return { source: 'etf', keys: ['QQQ', 'SPY'],
+        labels: ['나스닥100 ETF · QQQ', 'S&P500 ETF · SPY'],
+        live: '미국 현물 ETF(QQQ·SPY)', statusLabel: spot.label,
+        subtitle: '미국 현물 ETF · ' + spot.label + ' · 공식 지수와 별도' };
     }
 
     // 2026-09-05: 코스피 야간선물 휴장 판정을 js/skin-shell.js의 MarketHours로 옮겼다.
@@ -2795,9 +2782,10 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var regular = !!(spot && spot.open && spot.phase === 'regular');
       if (homeUsSourcePref() === 'futures') return { key: 'DOW', label: '다우존스30 선물(CME)', regular: false };
       // 2026-12-09: SOXX 카드도 주요 ETF 표의 '지금' 열로 옮김(정규장 밖에는 다우 선물).
+      // 2026-12-11: [현물] 선택의 정규장 밖은 현물 ETF로 맞춘다(위 usIndexSessionState와 같은 기준).
       return regular
         ? { key: 'SOX', label: '필라델피아 반도체', regular: true }
-        : { key: 'DOW', label: '다우존스30 선물(CME)', regular: false };
+        : { key: 'SOXX', label: '반도체 ETF · SOXX', regular: false, etf: true };
     }
 
     function homeEquityStatus(item) {

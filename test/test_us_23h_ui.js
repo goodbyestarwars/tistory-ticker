@@ -8,15 +8,16 @@ const src=fs.readFileSync('js/skin-main.js','utf8');
 const stateStart=src.indexOf('    function usRegularSessionState(now) {');
 const stateEnd=src.indexOf('    // 2026-09-05: 코스피 야간선물', stateStart);
 vm.runInContext(src.slice(stateStart,stateEnd),context);
-for (const [stamp,keys] of [
-  // 2026-12-09: 상단 ETF 카드 제거 → 정규장 밖에는 CME 지수선물(ETF는 주요 ETF 표 '지금' 열)
-  // (이 테스트 문맥에는 nyClockParts가 없어 선물 판정이 false → 현물 지수로 떨어진다. 핵심은 QQQ·SPY가 아니라는 것)
-  ['2026-12-07T01:00:00-05:00',['NASDAQ_INDEX','SP500_INDEX']],
-  ['2026-12-07T20:30:00-05:00',['NASDAQ_INDEX','SP500_INDEX']],
-  ['2026-12-07T10:00:00-05:00',['NASDAQ_INDEX','SP500_INDEX']]]) {
-  const state=context.usIndexSessionState(new Date(stamp));
-  assert.deepEqual(Array.from(state.keys),keys);
-}
+// 2026-12-11 "선물 --> 현물 안바뀌네": [현물] 선택은 정규장=공식 지수, 정규장 밖=현물 ETF(QQQ·SPY).
+// [선물] 선택은 시간과 무관하게 CME 지수선물. 두 선택이 같은 카드를 그리면 안 된다.
+context.localStorage={v:null,getItem(){return this.v},setItem(k,v){this.v=v}};
+context.MarketHours.us=()=>({open:false,phase:'night',label:'야간 거래'});
+assert.deepEqual(Array.from(context.usIndexSessionState(new Date('2026-12-07T20:30:00-05:00')).keys),['QQQ','SPY']);
+context.MarketHours.us=()=>({open:true,phase:'regular',label:'정규장'});
+assert.deepEqual(Array.from(context.usIndexSessionState(new Date('2026-12-07T10:00:00-05:00')).keys),['NASDAQ_INDEX','SP500_INDEX']);
+context.localStorage.v='futures';
+assert.deepEqual(Array.from(context.usIndexSessionState(new Date('2026-12-07T10:00:00-05:00')).keys),['NASDAQ100','SP500']);
+context.localStorage.v=null;
 let now=Date.parse('2026-12-07T06:10:00Z');
 context.Date=class extends Date{static now(){return now}};
 context.MarketHours.us=()=>({phase:'night',label:'야간 거래',trading:true});
