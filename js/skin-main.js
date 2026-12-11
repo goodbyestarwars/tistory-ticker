@@ -2516,7 +2516,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       // 어제 종가를 오늘 시세처럼(0.00) 보이지 않게 '전일 종가 · 오늘 시세 대기'로 표시한다.
       var kstDay = function (value) { return new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(value)); };
       var waitingToday = !!(open && price != null && item.source_at && !isNaN(Date.parse(item.source_at)) && kstDay(item.source_at) !== kstDay(Date.now()));
-      if (waitingToday) { change = null; rate = null; }
+      // 2026-12-11 사용자 지시 "주간 선물도 오픈하기 전까지는 회색으로 표시": 개장 전·오늘 첫 시세 전에는 전일 등락·고저가를
+      // 비우지 않고 카드 전체를 회색(data-home-day-prev)으로 보여 오늘 값과 구분한다.
+      card.toggleAttribute('data-home-day-prev', !!(waitingToday || (preOpen && price != null)));
       var status = holiday ? '휴장' : price == null ? (failed ? '수신 지연' : '미수신')
         : waitingToday ? '오늘 시세 대기' : open ? (fresh && !item.market_closed ? '거래중' : '시세 지연')
         // 2026-12-11: 거래일 06:00~08:45(야간 종료 뒤 주간 개장 전)는 마감이 아니라 개장 대기다.
@@ -2528,8 +2530,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           + (rate == null ? '' : ' (' + (rate > 0 ? '+' : rate < 0 ? '-' : '') + Math.abs(rate).toFixed(2) + '%)'),
         homeTone(change));
       homeFill(card, 'data-home-day-field', 'status', status, 'home-neutral');
-      homeFill(card, 'data-home-day-field', 'high', !waitingToday && item && homeNum(item.high) != null ? homeFmt(homeNum(item.high), 2) : '-', 'home-positive');
-      homeFill(card, 'data-home-day-field', 'low', !waitingToday && item && homeNum(item.low) != null ? homeFmt(homeNum(item.low), 2) : '-', 'home-negative');
+      homeFill(card, 'data-home-day-field', 'high', item && homeNum(item.high) != null ? homeFmt(homeNum(item.high), 2) : '-', 'home-positive');
+      homeFill(card, 'data-home-day-field', 'low', item && homeNum(item.low) != null ? homeFmt(homeNum(item.low), 2) : '-', 'home-negative');
       homeFill(card, 'data-home-day-field', 'previous', waitingToday ? homeFmt(price, 2) : price!=null&&change!=null ? homeFmt(price-change,2) : '미확인', 'home-neutral');
       homeFill(card, 'data-home-day-field', 'time',
         (waitingToday ? '전일 종가 · 마지막 체결 ' + sourceStamp + ' · 오늘 첫 시세 대기(네이버 약 20분 지연, 개장 첫 값 09:05쯤)' + (stamp ? ' · 서버 확인 ' + stamp : '')

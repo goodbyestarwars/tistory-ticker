@@ -881,3 +881,6 @@ body#tt-body-index [data-home-cleanse-futures-open] :is([data-home-futures-flow]
 body#tt-body-index [data-home-cleanse="us"] [data-etf-now] { color: transparent !important; }
 body#tt-body-index [data-home-cleanse="us"] :is([data-hmb-status], [data-home-investor-trend], [data-home-futures-flow]) .home-cleanse-note,
 body#tt-body-index [data-home-cleanse="domestic"] [data-home-us-etfs] .home-cleanse-note { display: none; }
+/* 2026-12-11: 주간선물 카드는 개장 전·오늘 첫 시세 전까지 전일 값을 회색으로(js/skin-main.js data-home-day-prev). 상태·출처 문구는 그대로 읽히게 둔다. */
+body#tt-body-index [data-home-day-prev] :is([data-home-day-field="price"], .hnc-change, .hnc-range, [data-home-day-chart], [data-futures-price-readout], .home-index-chart) { filter: grayscale(1) !important; opacity: .45 !important; }
+body#tt-body-index [data-home-day-prev] [data-home-day-field="price"] { color: var(--ui-muted, #9ca3af) !important; }
