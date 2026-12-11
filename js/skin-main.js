@@ -37,6 +37,331 @@ document.documentElement.classList.add('skin-ready');
   });
 })();
 
+/* ── 마켓 브리핑 글 본문 공통 디자인(2026-11-20) ──
+   글마다 제목·표에 박힌 장식용 인라인 스타일(검은 굵은 윗줄·회색 배경·고정 글자색)은 CSS 파일보다 우선해서,
+   !important를 쌓는 대신 장식 속성만 지우고 css/briefing-post.css를 입힌다.
+   정렬·너비·줄바꿈 같은 배치 속성, 상승/하락 색 글자, 그림(SVG)은 그대로 둔다. 원본 글은 바뀌지 않는다. */
+window.NineStyleBriefingPost = function styleBriefingPost() {
+  var badge = document.querySelector('.post-single-header .post-cat-badge');
+  var body = document.querySelector('.post-single-body .contents_style');
+  if (!badge || !body || badge.textContent.replace(/\s+/g, ' ').trim() !== '마켓 브리핑') return;
+  if (body.classList.contains('nine-briefing-post')) return;
+  // 2026-12-12 "다른 css 뜨고 SKT가 뜬다": 전용 CSS를 배치 작업보다 먼저 요청하고, 다 받을 때까지 html.nbp-wait로 본문을 가린다
+  // (style.css가 가림, 3초 뒤에는 CSS와 상관없이 보임).
+  if (!document.querySelector('link[data-briefing-post-css]')) {
+    var postCss = document.createElement('link');
+    postCss.rel = 'stylesheet';
+    postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261211-table-words';
+    postCss.setAttribute('data-briefing-post-css', '1');
+    var html = document.documentElement, done = function () { html.classList.remove('nbp-wait'); };
+    html.classList.add('nbp-wait');
+    postCss.addEventListener('load', done, { once: true });
+    postCss.addEventListener('error', done, { once: true });
+    setTimeout(done, 3000);
+    document.head.appendChild(postCss);
+  }
+  var DECOR = ['background', 'background-color', 'border', 'border-top', 'border-bottom', 'border-left', 'border-right',
+    'font-family', 'font-size', 'font-weight', 'margin', 'padding', 'color'];
+  function strip(el, props) { props.forEach(function (p) { el.style.removeProperty(p); }); if (!el.getAttribute('style')) el.removeAttribute('style'); }
+  // 검정·짙은 회색 글자(#000~#777 무채색)는 다크 모드에서 안 보이므로 지운다. 파랑·빨강 등 색 있는 글자(상승/하락·강조)는 둔다.
+  function neutralInk(el) {
+    var m = /^rgb\((\d+), ?(\d+), ?(\d+)\)$/.exec(el.style.color);
+    if (!m) return false;
+    var r = +m[1], g = +m[2], b = +m[3];
+    return Math.max(r, g, b) - Math.min(r, g, b) <= 12 && Math.max(r, g, b) <= 0x77;
+  }
+  function isBold(el) { var w = el.style.fontWeight; return w === 'bold' || +w >= 600; }
+  function text(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
+  var all = Array.prototype.filter.call(body.querySelectorAll('*'), function (el) { return !el.closest('svg'); });
+
+  // 1) 글자 모양: 글마다 박힌 글꼴·자간·장평을 지워 사이트 본문 글꼴 한 가지로 읽히게 한다(2026-11-29 "장평 자간").
+  //    13px 이하 작은 글자(기준일·주석)는 공통 주석 모양으로, 그 밖의 고정 글자 크기는 본문 크기로 돌린다.
+  all.forEach(function (el) {
+    if (!el.style) return;
+    var size = parseFloat(el.style.fontSize);
+    if (size && size <= 13 && /^(P|DIV|SPAN|SMALL|LI|UL|OL)$/.test(el.tagName)) el.classList.add('nbp-note');
+    strip(el, ['font-family', 'letter-spacing', 'font-stretch', 'word-spacing', 'transform']);
+    if (size && !/^(H2|H3|H4)$/.test(el.tagName)) strip(el, ['font-size']);
+    if (neutralInk(el)) strip(el, ['color']);
+  });
+
+  // 2) 제목: h2·h3과, 글에서 제목처럼 쓴 '칸 하나짜리 표'(Q1. …)를 같은 제목 띠로 맞춘다.
+  body.querySelectorAll('h2, h3, h4').forEach(function (h) { if (!h.closest('svg')) strip(h, DECOR); });
+  body.querySelectorAll('table').forEach(function (t) {
+    var cells = t.querySelectorAll('td, th');
+    if (cells.length !== 1 || t.querySelectorAll('tr').length !== 1) return;
+    var c = cells[0], s = text(c);
+    if (!s || s.length > 120 || c.querySelector('img, table, svg')) return;
+    // 안에 이미 h2/h3가 있으면 표 상자만 걷어 내고 그 제목을 그대로 쓴다(상자 안 제목 띠 이중 방지).
+    if (c.querySelector('h2, h3, h4')) {
+      t.classList.add('nbp-heading-wrap');
+      t.setAttribute('role', 'presentation');
+      strip(t, ['background', 'background-color', 'padding', 'border', 'border-collapse', 'margin']);
+      strip(c, DECOR);
+      return;
+    }
+    if (!isBold(c) && !c.style.backgroundColor && !c.querySelector('b, strong')) return;
+    t.classList.add('nbp-heading');
+    strip(t, ['border-collapse', 'margin', 'border']);
+    t.setAttribute('role', 'presentation');
+    strip(c, DECOR);
+  });
+
+  // 옛 글의 '굵은 글자 한 줄' 소제목(4. 왜 이랬나 / Q3. …)은 h3와 같은 소제목 모양으로 맞춘다.
+  body.querySelectorAll('p').forEach(function (p) {
+    var only = p.children.length === 1 && /^(B|STRONG)$/.test(p.firstElementChild.tagName) ? p.firstElementChild : null;
+    var s = text(p);
+    if (!only || text(only) !== s || s.length > 60 || !/^(\d{1,2}[.)]|Q\d{1,2}[.)]?|[①-⑳])\s*\S/.test(s)) return;
+    p.classList.add('nbp-subhead');
+    strip(p, DECOR);
+  });
+
+  // 질문 목록(2026-12-02 "Q 형식도 너무 달라"): 글 앞의 Q1~Qn 목록은 글마다 글머리표 목록·<strong>Q1.</strong> 목록·줄바꿈 상자로 달랐다.
+  // 'Q숫자'로 시작하는 줄이 2개 이상인 목록/상자를 같은 질문 목록 모양(.nbp-qlist)으로 보이고, 줄 맨 앞 번호만 .nbp-qnum으로 감싼다(글자는 그대로).
+  var QNUM = /^(\s*)(Q\d{1,2}[.)]?)(?=\s|$)/;
+  function lineStart(node) {
+    var p = node.previousSibling;
+    while (p && p.nodeType === 3 && !p.textContent.trim()) p = p.previousSibling;
+    return !p || p.nodeName === 'BR';
+  }
+  function markQ(container) {
+    var count = 0;
+    var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var m = QNUM.exec(n.textContent);
+      if (!m) return;
+      var host = n.parentNode;
+      if (/^(B|STRONG)$/.test(host.nodeName) && host.textContent.trim() === m[2]) {
+        // <strong>Q1.</strong> 형태: 굵은 글자 자체가 번호다.
+        if (!lineStart(host)) return;
+        host.classList.add('nbp-qnum'); count++; return;
+      }
+      if (!lineStart(n)) return;
+      var rest = n.splitText(m[1].length + m[2].length);
+      var num = document.createElement('span');
+      num.className = 'nbp-qnum';
+      num.textContent = m[2];
+      n.textContent = m[1];
+      host.insertBefore(num, rest);
+      count++;
+    });
+    return count;
+  }
+  function qLines(el) {
+    return (el.innerText || el.textContent || '').split('\n').filter(function (s) { return /^\s*Q\d{1,2}[.)]?\s/.test(s); }).length;
+  }
+  body.querySelectorAll('ul, ol, div, p').forEach(function (el) {
+    if (el.closest('svg, table, .nbp-qlist') || /^(H\d)$/.test(el.tagName)) return;
+    if (/^(UL|OL)$/.test(el.tagName)) {
+      var items = el.querySelectorAll(':scope > li');
+      var qs = Array.prototype.filter.call(items, function (li) { return /^\s*Q\d{1,2}[.)]?\s/.test(li.textContent); });
+      if (qs.length < 2 || qs.length !== items.length) return;
+    } else {
+      // 줄바꿈 상자: 안에 다른 상자·목록이 없고 Q로 시작하는 줄이 2개 이상
+      if (el.querySelector('div, ul, ol, table, p') || qLines(el) < 2) return;
+    }
+    if (markQ(el) >= 2) el.classList.add('nbp-qlist');
+  });
+
+  // 3) 표: 장식만 지우되 머리줄·행 이름 칸의 굵기는 클래스로 남기고, 날짜처럼 짧은 칸은 한 글자씩 꺾이지 않게 한다.
+  body.querySelectorAll('table:not(.nbp-heading):not(.nbp-heading-wrap)').forEach(function (t) {
+    // 2026-12-06: 620px 표와 680px 바깥 상자의 고정 폭을 풀어 본문 오른쪽 끝까지 채운다.
+    strip(t, ['width', 'max-width']);
+    t.removeAttribute('width');
+    var wrap = t.parentElement;
+    if (wrap.tagName !== 'DIV' || wrap.children.length !== 1) {
+      wrap = document.createElement('div');
+      t.parentNode.insertBefore(wrap, t);
+      wrap.appendChild(t);
+    }
+    while (wrap !== body && wrap.tagName === 'DIV' && wrap.children.length === 1 && wrap.contains(t)) {
+      strip(wrap, ['width', 'max-width', 'min-width']);
+      wrap.classList.add('nbp-table-wrap');
+      wrap = wrap.parentElement;
+    }
+    var rows = t.querySelectorAll('tr');
+    rows.forEach(function (tr, i) {
+      var cells = tr.querySelectorAll('td, th');
+      var headRow = cells.length > 1 && (i === 0 && (tr.style.backgroundColor ||
+        Array.prototype.every.call(cells, function (c) { return c.tagName === 'TH' || isBold(c) || c.style.backgroundColor; })));
+      if (headRow) tr.classList.add('nbp-head');
+      strip(tr, ['background', 'background-color']);
+      cells.forEach(function (c) {
+        if (!headRow && (c.tagName === 'TH' || isBold(c))) c.classList.add('nbp-strong');
+        var s = text(c);
+        if (s && s.length <= 12 && !/\s.*\s/.test(s)) c.classList.add('nbp-nowrap');
+        else strip(c, ['white-space']);
+        if (c.tagName === 'TH') strip(c, DECOR);
+        else { strip(c, DECOR.filter(function (p) { return p !== 'color'; })); if (neutralInk(c)) strip(c, ['color']); }
+      });
+    });
+  });
+  body.querySelectorAll('b, strong').forEach(function (b) { if (neutralInk(b)) strip(b, ['color']); });
+
+  // 4) 상자·가로줄: 검은 테두리 상자는 공통 옅은 패널, 굵은 가로줄은 공통 얇은 선.
+  body.querySelectorAll('div[style]').forEach(function (d) {
+    if (d.closest('svg')) return;
+    // 시간순 흐름 상자의 왼쪽 시각 칸: 고정 너비(flex)는 두고 배경만 공통 패널로 바꾼다.
+    if (d.style.flex && d.style.backgroundColor) { strip(d, ['background', 'background-color']); d.classList.add('nbp-label'); return; }
+    var framed = /solid/.test(d.style.border || d.style.borderTop || d.style.borderLeft || '') ;
+    // 노란 포스트잇(배경색+그림자, 2026-12-02 "포스트잇 효과 없애줘")처럼 테두리 없이 배경·그림자로 만든 강조 상자도 같은 패널로 바꾼다.
+    var tinted = d.style.backgroundColor && !/^(transparent|rgba\(0, 0, 0, 0\)|rgb\(255, 255, 255\))$/.test(d.style.backgroundColor);
+    var lifted = !!d.style.boxShadow && d.style.boxShadow !== 'none';
+    if ((framed && (d.style.backgroundColor || d.style.padding)) || ((tinted || lifted) && d.style.padding)) {
+      strip(d, ['background', 'background-color', 'border', 'border-top', 'border-bottom', 'border-left', 'border-right', 'padding', 'margin', 'border-radius', 'box-shadow', 'transform', 'rotate']);
+      d.classList.add('nbp-box');
+    }
+  });
+  body.querySelectorAll('hr').forEach(function (hr) { hr.removeAttribute('style'); hr.classList.add('nbp-hr'); });
+
+  // 5) 출처: 글마다 다르게 쓴 출처·참고 자료를 맨 끝의 한 블록(.nbp-sources)으로 묶는다. 글 내용·링크 순서는 그대로 둔다.
+  //    본문 중간의 그림 주석('출처: NVIDIA 공시')이나 기사 목록 안의 줄별 '출처:'는 건드리지 않는다.
+  var SRC = /^[\[【■▶※·]?\s*(?:\d{1,2}[.)]\s*)?(참고\s?자료|참고\s?문헌|참고\s?기사|참고\s?출처|자료[\s·・]*출처|자료\s*및\s*근거|데이터\s?출처|참고|출처|sources?|references?)(?![가-힣])/i;
+  var DISCLAIMER = /투자\s?(권유|판단|책임)|정보 제공 목적|개인 기록/;
+  // 본문 뿌리: 글 전체를 감싼 div/article 안으로 내려간다(글 안 <style>·스크립트·빈 칸은 세지 않는다).
+  function contentKids(el) {
+    return Array.prototype.filter.call(el.children, function (k) { return !/^(SCRIPT|STYLE|LINK|NOSCRIPT|META|TITLE|BASE)$/.test(k.tagName) && (text(k) || k.querySelector('img, svg, table, iframe')); });
+  }
+  var root = body, kids = contentKids(root);
+  while (kids.length === 1 && /^(DIV|ARTICLE|SECTION)$/.test(kids[0].tagName)) { root = kids[0]; kids = contentKids(root); }
+  var blocks = kids;
+  var start = -1;
+  for (var i = blocks.length - 1; i >= 0; i--) {
+    var el = blocks[i], s = text(el);
+    if (!SRC.test(s) || /^(TABLE|FIGURE|SVG)$/.test(el.tagName)) continue;
+    // 이름표만 있는 줄(출처, 참고자료 (뉴스 원문))이거나, 같은 블록 안에 링크가 이어지는 경우만 출처 블록으로 본다.
+    var label = s.length <= 24 || el.querySelector('a') || /^(H2|H3|H4)$/.test(el.tagName);
+    if (!label) continue;
+    var rest = blocks.slice(i).filter(function (b) { return !DISCLAIMER.test(text(b)); });
+    if (rest.some(function (b) { return b.querySelector && b.querySelector('a, li'); }) || /^(UL|OL)$/.test((blocks[i + 1] || {}).tagName || '')) { start = i; }
+    break;
+  }
+  // 1315처럼 출처 제목·목록이 별도 section 안에 들어간 글도 같은 출처 블록으로 처리한다.
+  if (start < 0) {
+    var nestedHeads = root.querySelectorAll('h2, h3, h4, p');
+    for (var ni = nestedHeads.length - 1; ni >= 0; ni--) {
+      var nh = nestedHeads[ni];
+      if (!SRC.test(text(nh)) || nh.closest('table, figure, svg')) continue;
+      if (nh.tagName === 'P' && (text(nh).length > 80 || nh.querySelector('a'))) continue;
+      var siblings = contentKids(nh.parentElement), pos = siblings.indexOf(nh);
+      if (!siblings.slice(pos + 1).some(function (sibling) { return sibling.querySelector('a[href], li'); })) continue;
+      root = nh.parentElement; blocks = siblings; start = pos; break;
+    }
+  }
+  if (start >= 0) {
+    var box = document.createElement('section');
+    box.className = 'nbp-sources';
+    box.setAttribute('aria-label', '출처');
+    var head = blocks[start];
+    var prev = head.previousElementSibling;
+    if (!prev && root !== body) prev = root.previousElementSibling;
+    if (prev && prev.tagName === 'HR') prev.classList.add('nbp-hr-hidden');
+    root.insertBefore(box, head);
+    // 이어지는 줄은 링크가 있거나 목록이거나, 바로 다음 링크 묶음의 짧은 소제목일 때만 넣는다.
+    // 링크 없는 본문(한 줄 요약·면책 문구)을 만나면 멈춰서 원래 자리에 둔다.
+    box.appendChild(head);
+    for (var j = start + 1; j < blocks.length; j++) {
+      var bj = blocks[j], next = blocks[j + 1];
+      var linked = bj.querySelector('a') || /^(UL|OL)$/.test(bj.tagName);
+      var subLabel = !linked && text(bj).length <= 40 && next && (next.querySelector('a') || /^(UL|OL)$/.test(next.tagName));
+      if (bj.tagName === 'HR' || !(linked || subLabel) || DISCLAIMER.test(text(bj))) break;
+      box.appendChild(bj);
+    }
+    // 이름표 줄은 공통 '출처' 제목 모양을 쓰고 원래 글자(참고자료·자료 출처 등)는 그대로 보인다.
+    var t0 = text(head);
+    if (/^(H2|H3|H4)$/.test(head.tagName) || t0.length <= 24) head.classList.add('nbp-sources-title');
+    else head.classList.add('nbp-sources-lead');
+    Array.prototype.forEach.call(box.querySelectorAll('*'), function (el) {
+      el.classList.remove('nbp-note', 'nbp-subhead');
+      strip(el, ['color', 'font-size', 'line-height', 'margin', 'padding', 'background', 'background-color', 'border', 'border-top', 'border-bottom']);
+    });
+    // 1319 기준: 자료 제목 자체가 링크다. 기존 제목 + '원문'/URL 링크만 합치고 주소·출처 순서는 보존한다.
+    // 제목이 없거나 링크가 여럿인 행은 추정하지 않는다. 중첩 목록도 한 행씩만 처리한다.
+    box.querySelectorAll('p, li').forEach(function (row) {
+      var links = row.querySelectorAll('a[href]');
+      if (links.length !== 1 || row.querySelector('p, ul, ol, table, img, svg, iframe')) return;
+      var link = links[0], href = link.getAttribute('href');
+      if (!/^https?:\/\//i.test(href)) return;
+      var label = text(link);
+      if (!/^(?:https?:\/\/\S+|www\.\S+|원문(?:\s*(?:보기|링크))?|기사\s*(?:보기|원문)|링크|바로가기|link|source)$/i.test(label)) return;
+      var copy = row.cloneNode(true);
+      copy.querySelector('a').remove();
+      var title = text(copy).replace(/\(\s*\)|\[\s*\]|（\s*）/g, '').replace(/^[\s:：|·—–-]+|[\s:：|·—–-]+$/g, '');
+      if (!title) return;
+      link.textContent = title;
+      row.replaceChildren(link);
+    });
+  }
+
+  // 6) 글 맨 위 기준일·출처 머리말(작은 글자 첫 줄)은 공통 '기준' 줄로 보인다.
+  var first = kids[0];
+  if (first && first.classList.contains('nbp-note') && /기준/.test(text(first))) first.classList.add('nbp-basis');
+  // 2026-12-10 사용자("제목이 반복된다"): 차트 상자 제목(.ma-title)이 바로 앞 제목과 같은 글자면 상자 제목만 숨긴다(원문 보존).
+  body.querySelectorAll('.ma-panel > .ma-title').forEach(function (t) {
+    var prev = t.parentElement.previousElementSibling;
+    while (prev && (prev.tagName === 'HR' || !text(prev))) prev = prev.previousElementSibling;
+    if (prev && text(prev).replace(/\s+/g, '') === text(t).replace(/\s+/g, '')) t.classList.add('nbp-dup-title');
+  });
+  // 2026-12-10 사용자 확정: 글 끝 '작성기준' 한 줄은 작은 회색 글로 마무리한다(출처 블록과 분리).
+  var ends = Array.prototype.filter.call(body.querySelectorAll('p, div'), function (el) {
+    return !el.closest('.nbp-sources, svg, table') && el.children.length <= 3 && /^작성\s?기준/.test(text(el)) && text(el).length <= 200;
+  });
+  if (ends.length) { var endLine = ends[ends.length - 1]; strip(endLine, ['border', 'border-top', 'border-bottom', 'margin', 'padding', 'color', 'font-size']); endLine.classList.add('nbp-note', 'nbp-basis-end'); }
+
+  // 7) 2026-12-10 사용자("SKT처럼 왼쪽에" → "왼쪽에 큰 제목, 작은 제목은 밑으로, 내릴 때 해당 제목이 검은색"):
+  //    security.sktelecom.com 거버넌스 구역처럼 왼쪽 칸(고정)에 글 제목과 소제목 목록, 오른쪽 칸에 본문.
+  //    본문 최상위 h2(또는 h2를 감싼 제목 표)마다 다음 제목 전까지를 .nbp-sec로 묶어, 화면에 걸린 단락의 목록 줄을 .is-on(검정)으로 바꾼다.
+  //    목록 줄을 누르면 그 단락으로 이동. 제목 2개 미만 글은 그대로. 원문 순서·내용은 그대로(css/briefing-post.css .nbp-layout).
+  (function buildSectionLayout() {
+    var isHead = function (el) { return el.tagName === 'H2' || (el.tagName === 'TABLE' && el.classList.contains('nbp-heading-wrap') && el.querySelector('h2')); };
+    var top = Array.prototype.slice.call(root.children);
+    var heads = top.filter(isHead);
+    if (heads.length < 2) return;
+    var layout = document.createElement('div'); layout.className = 'nbp-layout';
+    var aside = document.createElement('aside'); aside.className = 'nbp-aside';
+    var main = document.createElement('div'); main.className = 'nbp-main';
+    var titleEl = document.querySelector('.post-single-header .post-single-title');
+    if (titleEl) { var big = document.createElement('p'); big.className = 'nbp-aside-title'; big.textContent = text(titleEl); aside.appendChild(big); }
+    var list = document.createElement('ol'); list.className = 'nbp-toc';
+    aside.appendChild(list);
+    root.insertBefore(layout, top[0]);
+    layout.appendChild(aside); layout.appendChild(main);
+    var sec = null, items = [];
+    top.forEach(function (el) {
+      if (isHead(el)) {
+        sec = document.createElement('section'); sec.className = 'nbp-sec';
+        sec.id = 'nbp-sec-' + (items.length + 1);
+        main.appendChild(sec);
+        var li = document.createElement('li');
+        var a = document.createElement('a'); a.href = '#' + sec.id; a.textContent = text(el.tagName === 'H2' ? el : el.querySelector('h2'));
+        a.addEventListener('click', function (ev) { ev.preventDefault(); this.sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }.bind({ sec: sec }));
+        li.appendChild(a); list.appendChild(li); items.push({ sec: sec, li: li });
+      } else if (!sec) {
+        sec = document.createElement('div'); sec.className = 'nbp-sec nbp-sec--lead'; main.appendChild(sec);
+      }
+      sec.appendChild(el);
+    });
+    // 화면 위쪽 40% 선을 지난 마지막 단락을 현재 단락으로 본다(머리말 구간에서는 첫 항목).
+    var ticking = false;
+    function mark() {
+      ticking = false;
+      var line = window.innerHeight * 0.4, cur = items[0];
+      items.forEach(function (it) { if (it.sec.getBoundingClientRect().top <= line) cur = it; });
+      items.forEach(function (it) { it.li.classList.toggle('is-on', it === cur); });
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });
+    window.addEventListener('resize', mark);
+    mark();
+    document.documentElement.classList.add('nbp-has-layout');
+  })();
+
+  body.classList.add('nine-briefing-post');
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.NineStyleBriefingPost);
+else window.NineStyleBriefingPost();
+
 /* 홈 마켓브리핑(시장 이야기) 빌더 NineHomeBriefing은 2026-12-11부터 js/home-editorial.js가 소유한다(skin-shell이 로드,
    NineHomeEditorialReady). 회원 대시보드와 비회원 홈(js/guest-home.js)이 같은 마크업을 쓴다. */
 
@@ -3946,321 +4271,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     wrap.appendChild(table);
   });
 
-  /* ── 마켓 브리핑 글 본문 공통 디자인(2026-11-20) ──
-     글마다 제목·표에 박힌 장식용 인라인 스타일(검은 굵은 윗줄·회색 배경·고정 글자색)은 CSS 파일보다 우선해서,
-     !important를 쌓는 대신 장식 속성만 지우고 css/briefing-post.css를 입힌다.
-     정렬·너비·줄바꿈 같은 배치 속성, 상승/하락 색 글자, 그림(SVG)은 그대로 둔다. 원본 글은 바뀌지 않는다. */
-  (function styleBriefingPost() {
-    var badge = document.querySelector('.post-single-header .post-cat-badge');
-    var body = document.querySelector('.post-single-body .contents_style');
-    if (!badge || !body || badge.textContent.replace(/\s+/g, ' ').trim() !== '마켓 브리핑') return;
-    if (body.classList.contains('nine-briefing-post')) return;
-    var DECOR = ['background', 'background-color', 'border', 'border-top', 'border-bottom', 'border-left', 'border-right',
-      'font-family', 'font-size', 'font-weight', 'margin', 'padding', 'color'];
-    function strip(el, props) { props.forEach(function (p) { el.style.removeProperty(p); }); if (!el.getAttribute('style')) el.removeAttribute('style'); }
-    // 검정·짙은 회색 글자(#000~#777 무채색)는 다크 모드에서 안 보이므로 지운다. 파랑·빨강 등 색 있는 글자(상승/하락·강조)는 둔다.
-    function neutralInk(el) {
-      var m = /^rgb\((\d+), ?(\d+), ?(\d+)\)$/.exec(el.style.color);
-      if (!m) return false;
-      var r = +m[1], g = +m[2], b = +m[3];
-      return Math.max(r, g, b) - Math.min(r, g, b) <= 12 && Math.max(r, g, b) <= 0x77;
-    }
-    function isBold(el) { var w = el.style.fontWeight; return w === 'bold' || +w >= 600; }
-    function text(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
-    var all = Array.prototype.filter.call(body.querySelectorAll('*'), function (el) { return !el.closest('svg'); });
-
-    // 1) 글자 모양: 글마다 박힌 글꼴·자간·장평을 지워 사이트 본문 글꼴 한 가지로 읽히게 한다(2026-11-29 "장평 자간").
-    //    13px 이하 작은 글자(기준일·주석)는 공통 주석 모양으로, 그 밖의 고정 글자 크기는 본문 크기로 돌린다.
-    all.forEach(function (el) {
-      if (!el.style) return;
-      var size = parseFloat(el.style.fontSize);
-      if (size && size <= 13 && /^(P|DIV|SPAN|SMALL|LI|UL|OL)$/.test(el.tagName)) el.classList.add('nbp-note');
-      strip(el, ['font-family', 'letter-spacing', 'font-stretch', 'word-spacing', 'transform']);
-      if (size && !/^(H2|H3|H4)$/.test(el.tagName)) strip(el, ['font-size']);
-      if (neutralInk(el)) strip(el, ['color']);
-    });
-
-    // 2) 제목: h2·h3과, 글에서 제목처럼 쓴 '칸 하나짜리 표'(Q1. …)를 같은 제목 띠로 맞춘다.
-    body.querySelectorAll('h2, h3, h4').forEach(function (h) { if (!h.closest('svg')) strip(h, DECOR); });
-    body.querySelectorAll('table').forEach(function (t) {
-      var cells = t.querySelectorAll('td, th');
-      if (cells.length !== 1 || t.querySelectorAll('tr').length !== 1) return;
-      var c = cells[0], s = text(c);
-      if (!s || s.length > 120 || c.querySelector('img, table, svg')) return;
-      // 안에 이미 h2/h3가 있으면 표 상자만 걷어 내고 그 제목을 그대로 쓴다(상자 안 제목 띠 이중 방지).
-      if (c.querySelector('h2, h3, h4')) {
-        t.classList.add('nbp-heading-wrap');
-        t.setAttribute('role', 'presentation');
-        strip(t, ['background', 'background-color', 'padding', 'border', 'border-collapse', 'margin']);
-        strip(c, DECOR);
-        return;
-      }
-      if (!isBold(c) && !c.style.backgroundColor && !c.querySelector('b, strong')) return;
-      t.classList.add('nbp-heading');
-      strip(t, ['border-collapse', 'margin', 'border']);
-      t.setAttribute('role', 'presentation');
-      strip(c, DECOR);
-    });
-
-    // 옛 글의 '굵은 글자 한 줄' 소제목(4. 왜 이랬나 / Q3. …)은 h3와 같은 소제목 모양으로 맞춘다.
-    body.querySelectorAll('p').forEach(function (p) {
-      var only = p.children.length === 1 && /^(B|STRONG)$/.test(p.firstElementChild.tagName) ? p.firstElementChild : null;
-      var s = text(p);
-      if (!only || text(only) !== s || s.length > 60 || !/^(\d{1,2}[.)]|Q\d{1,2}[.)]?|[①-⑳])\s*\S/.test(s)) return;
-      p.classList.add('nbp-subhead');
-      strip(p, DECOR);
-    });
-
-    // 질문 목록(2026-12-02 "Q 형식도 너무 달라"): 글 앞의 Q1~Qn 목록은 글마다 글머리표 목록·<strong>Q1.</strong> 목록·줄바꿈 상자로 달랐다.
-    // 'Q숫자'로 시작하는 줄이 2개 이상인 목록/상자를 같은 질문 목록 모양(.nbp-qlist)으로 보이고, 줄 맨 앞 번호만 .nbp-qnum으로 감싼다(글자는 그대로).
-    var QNUM = /^(\s*)(Q\d{1,2}[.)]?)(?=\s|$)/;
-    function lineStart(node) {
-      var p = node.previousSibling;
-      while (p && p.nodeType === 3 && !p.textContent.trim()) p = p.previousSibling;
-      return !p || p.nodeName === 'BR';
-    }
-    function markQ(container) {
-      var count = 0;
-      var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-      var nodes = [];
-      while (walker.nextNode()) nodes.push(walker.currentNode);
-      nodes.forEach(function (n) {
-        var m = QNUM.exec(n.textContent);
-        if (!m) return;
-        var host = n.parentNode;
-        if (/^(B|STRONG)$/.test(host.nodeName) && host.textContent.trim() === m[2]) {
-          // <strong>Q1.</strong> 형태: 굵은 글자 자체가 번호다.
-          if (!lineStart(host)) return;
-          host.classList.add('nbp-qnum'); count++; return;
-        }
-        if (!lineStart(n)) return;
-        var rest = n.splitText(m[1].length + m[2].length);
-        var num = document.createElement('span');
-        num.className = 'nbp-qnum';
-        num.textContent = m[2];
-        n.textContent = m[1];
-        host.insertBefore(num, rest);
-        count++;
-      });
-      return count;
-    }
-    function qLines(el) {
-      return (el.innerText || el.textContent || '').split('\n').filter(function (s) { return /^\s*Q\d{1,2}[.)]?\s/.test(s); }).length;
-    }
-    body.querySelectorAll('ul, ol, div, p').forEach(function (el) {
-      if (el.closest('svg, table, .nbp-qlist') || /^(H\d)$/.test(el.tagName)) return;
-      if (/^(UL|OL)$/.test(el.tagName)) {
-        var items = el.querySelectorAll(':scope > li');
-        var qs = Array.prototype.filter.call(items, function (li) { return /^\s*Q\d{1,2}[.)]?\s/.test(li.textContent); });
-        if (qs.length < 2 || qs.length !== items.length) return;
-      } else {
-        // 줄바꿈 상자: 안에 다른 상자·목록이 없고 Q로 시작하는 줄이 2개 이상
-        if (el.querySelector('div, ul, ol, table, p') || qLines(el) < 2) return;
-      }
-      if (markQ(el) >= 2) el.classList.add('nbp-qlist');
-    });
-
-    // 3) 표: 장식만 지우되 머리줄·행 이름 칸의 굵기는 클래스로 남기고, 날짜처럼 짧은 칸은 한 글자씩 꺾이지 않게 한다.
-    body.querySelectorAll('table:not(.nbp-heading):not(.nbp-heading-wrap)').forEach(function (t) {
-      // 2026-12-06: 620px 표와 680px 바깥 상자의 고정 폭을 풀어 본문 오른쪽 끝까지 채운다.
-      strip(t, ['width', 'max-width']);
-      t.removeAttribute('width');
-      var wrap = t.parentElement;
-      if (wrap.tagName !== 'DIV' || wrap.children.length !== 1) {
-        wrap = document.createElement('div');
-        t.parentNode.insertBefore(wrap, t);
-        wrap.appendChild(t);
-      }
-      while (wrap !== body && wrap.tagName === 'DIV' && wrap.children.length === 1 && wrap.contains(t)) {
-        strip(wrap, ['width', 'max-width', 'min-width']);
-        wrap.classList.add('nbp-table-wrap');
-        wrap = wrap.parentElement;
-      }
-      var rows = t.querySelectorAll('tr');
-      rows.forEach(function (tr, i) {
-        var cells = tr.querySelectorAll('td, th');
-        var headRow = cells.length > 1 && (i === 0 && (tr.style.backgroundColor ||
-          Array.prototype.every.call(cells, function (c) { return c.tagName === 'TH' || isBold(c) || c.style.backgroundColor; })));
-        if (headRow) tr.classList.add('nbp-head');
-        strip(tr, ['background', 'background-color']);
-        cells.forEach(function (c) {
-          if (!headRow && (c.tagName === 'TH' || isBold(c))) c.classList.add('nbp-strong');
-          var s = text(c);
-          if (s && s.length <= 12 && !/\s.*\s/.test(s)) c.classList.add('nbp-nowrap');
-          else strip(c, ['white-space']);
-          if (c.tagName === 'TH') strip(c, DECOR);
-          else { strip(c, DECOR.filter(function (p) { return p !== 'color'; })); if (neutralInk(c)) strip(c, ['color']); }
-        });
-      });
-    });
-    body.querySelectorAll('b, strong').forEach(function (b) { if (neutralInk(b)) strip(b, ['color']); });
-
-    // 4) 상자·가로줄: 검은 테두리 상자는 공통 옅은 패널, 굵은 가로줄은 공통 얇은 선.
-    body.querySelectorAll('div[style]').forEach(function (d) {
-      if (d.closest('svg')) return;
-      // 시간순 흐름 상자의 왼쪽 시각 칸: 고정 너비(flex)는 두고 배경만 공통 패널로 바꾼다.
-      if (d.style.flex && d.style.backgroundColor) { strip(d, ['background', 'background-color']); d.classList.add('nbp-label'); return; }
-      var framed = /solid/.test(d.style.border || d.style.borderTop || d.style.borderLeft || '') ;
-      // 노란 포스트잇(배경색+그림자, 2026-12-02 "포스트잇 효과 없애줘")처럼 테두리 없이 배경·그림자로 만든 강조 상자도 같은 패널로 바꾼다.
-      var tinted = d.style.backgroundColor && !/^(transparent|rgba\(0, 0, 0, 0\)|rgb\(255, 255, 255\))$/.test(d.style.backgroundColor);
-      var lifted = !!d.style.boxShadow && d.style.boxShadow !== 'none';
-      if ((framed && (d.style.backgroundColor || d.style.padding)) || ((tinted || lifted) && d.style.padding)) {
-        strip(d, ['background', 'background-color', 'border', 'border-top', 'border-bottom', 'border-left', 'border-right', 'padding', 'margin', 'border-radius', 'box-shadow', 'transform', 'rotate']);
-        d.classList.add('nbp-box');
-      }
-    });
-    body.querySelectorAll('hr').forEach(function (hr) { hr.removeAttribute('style'); hr.classList.add('nbp-hr'); });
-
-    // 5) 출처: 글마다 다르게 쓴 출처·참고 자료를 맨 끝의 한 블록(.nbp-sources)으로 묶는다. 글 내용·링크 순서는 그대로 둔다.
-    //    본문 중간의 그림 주석('출처: NVIDIA 공시')이나 기사 목록 안의 줄별 '출처:'는 건드리지 않는다.
-    var SRC = /^[\[【■▶※·]?\s*(?:\d{1,2}[.)]\s*)?(참고\s?자료|참고\s?문헌|참고\s?기사|참고\s?출처|자료[\s·・]*출처|자료\s*및\s*근거|데이터\s?출처|참고|출처|sources?|references?)(?![가-힣])/i;
-    var DISCLAIMER = /투자\s?(권유|판단|책임)|정보 제공 목적|개인 기록/;
-    // 본문 뿌리: 글 전체를 감싼 div/article 안으로 내려간다(글 안 <style>·스크립트·빈 칸은 세지 않는다).
-    function contentKids(el) {
-      return Array.prototype.filter.call(el.children, function (k) { return !/^(SCRIPT|STYLE|LINK|NOSCRIPT|META|TITLE|BASE)$/.test(k.tagName) && (text(k) || k.querySelector('img, svg, table, iframe')); });
-    }
-    var root = body, kids = contentKids(root);
-    while (kids.length === 1 && /^(DIV|ARTICLE|SECTION)$/.test(kids[0].tagName)) { root = kids[0]; kids = contentKids(root); }
-    var blocks = kids;
-    var start = -1;
-    for (var i = blocks.length - 1; i >= 0; i--) {
-      var el = blocks[i], s = text(el);
-      if (!SRC.test(s) || /^(TABLE|FIGURE|SVG)$/.test(el.tagName)) continue;
-      // 이름표만 있는 줄(출처, 참고자료 (뉴스 원문))이거나, 같은 블록 안에 링크가 이어지는 경우만 출처 블록으로 본다.
-      var label = s.length <= 24 || el.querySelector('a') || /^(H2|H3|H4)$/.test(el.tagName);
-      if (!label) continue;
-      var rest = blocks.slice(i).filter(function (b) { return !DISCLAIMER.test(text(b)); });
-      if (rest.some(function (b) { return b.querySelector && b.querySelector('a, li'); }) || /^(UL|OL)$/.test((blocks[i + 1] || {}).tagName || '')) { start = i; }
-      break;
-    }
-    // 1315처럼 출처 제목·목록이 별도 section 안에 들어간 글도 같은 출처 블록으로 처리한다.
-    if (start < 0) {
-      var nestedHeads = root.querySelectorAll('h2, h3, h4, p');
-      for (var ni = nestedHeads.length - 1; ni >= 0; ni--) {
-        var nh = nestedHeads[ni];
-        if (!SRC.test(text(nh)) || nh.closest('table, figure, svg')) continue;
-        if (nh.tagName === 'P' && (text(nh).length > 80 || nh.querySelector('a'))) continue;
-        var siblings = contentKids(nh.parentElement), pos = siblings.indexOf(nh);
-        if (!siblings.slice(pos + 1).some(function (sibling) { return sibling.querySelector('a[href], li'); })) continue;
-        root = nh.parentElement; blocks = siblings; start = pos; break;
-      }
-    }
-    if (start >= 0) {
-      var box = document.createElement('section');
-      box.className = 'nbp-sources';
-      box.setAttribute('aria-label', '출처');
-      var head = blocks[start];
-      var prev = head.previousElementSibling;
-      if (!prev && root !== body) prev = root.previousElementSibling;
-      if (prev && prev.tagName === 'HR') prev.classList.add('nbp-hr-hidden');
-      root.insertBefore(box, head);
-      // 이어지는 줄은 링크가 있거나 목록이거나, 바로 다음 링크 묶음의 짧은 소제목일 때만 넣는다.
-      // 링크 없는 본문(한 줄 요약·면책 문구)을 만나면 멈춰서 원래 자리에 둔다.
-      box.appendChild(head);
-      for (var j = start + 1; j < blocks.length; j++) {
-        var bj = blocks[j], next = blocks[j + 1];
-        var linked = bj.querySelector('a') || /^(UL|OL)$/.test(bj.tagName);
-        var subLabel = !linked && text(bj).length <= 40 && next && (next.querySelector('a') || /^(UL|OL)$/.test(next.tagName));
-        if (bj.tagName === 'HR' || !(linked || subLabel) || DISCLAIMER.test(text(bj))) break;
-        box.appendChild(bj);
-      }
-      // 이름표 줄은 공통 '출처' 제목 모양을 쓰고 원래 글자(참고자료·자료 출처 등)는 그대로 보인다.
-      var t0 = text(head);
-      if (/^(H2|H3|H4)$/.test(head.tagName) || t0.length <= 24) head.classList.add('nbp-sources-title');
-      else head.classList.add('nbp-sources-lead');
-      Array.prototype.forEach.call(box.querySelectorAll('*'), function (el) {
-        el.classList.remove('nbp-note', 'nbp-subhead');
-        strip(el, ['color', 'font-size', 'line-height', 'margin', 'padding', 'background', 'background-color', 'border', 'border-top', 'border-bottom']);
-      });
-      // 1319 기준: 자료 제목 자체가 링크다. 기존 제목 + '원문'/URL 링크만 합치고 주소·출처 순서는 보존한다.
-      // 제목이 없거나 링크가 여럿인 행은 추정하지 않는다. 중첩 목록도 한 행씩만 처리한다.
-      box.querySelectorAll('p, li').forEach(function (row) {
-        var links = row.querySelectorAll('a[href]');
-        if (links.length !== 1 || row.querySelector('p, ul, ol, table, img, svg, iframe')) return;
-        var link = links[0], href = link.getAttribute('href');
-        if (!/^https?:\/\//i.test(href)) return;
-        var label = text(link);
-        if (!/^(?:https?:\/\/\S+|www\.\S+|원문(?:\s*(?:보기|링크))?|기사\s*(?:보기|원문)|링크|바로가기|link|source)$/i.test(label)) return;
-        var copy = row.cloneNode(true);
-        copy.querySelector('a').remove();
-        var title = text(copy).replace(/\(\s*\)|\[\s*\]|（\s*）/g, '').replace(/^[\s:：|·—–-]+|[\s:：|·—–-]+$/g, '');
-        if (!title) return;
-        link.textContent = title;
-        row.replaceChildren(link);
-      });
-    }
-
-    // 6) 글 맨 위 기준일·출처 머리말(작은 글자 첫 줄)은 공통 '기준' 줄로 보인다.
-    var first = kids[0];
-    if (first && first.classList.contains('nbp-note') && /기준/.test(text(first))) first.classList.add('nbp-basis');
-    // 2026-12-10 사용자("제목이 반복된다"): 차트 상자 제목(.ma-title)이 바로 앞 제목과 같은 글자면 상자 제목만 숨긴다(원문 보존).
-    body.querySelectorAll('.ma-panel > .ma-title').forEach(function (t) {
-      var prev = t.parentElement.previousElementSibling;
-      while (prev && (prev.tagName === 'HR' || !text(prev))) prev = prev.previousElementSibling;
-      if (prev && text(prev).replace(/\s+/g, '') === text(t).replace(/\s+/g, '')) t.classList.add('nbp-dup-title');
-    });
-    // 2026-12-10 사용자 확정: 글 끝 '작성기준' 한 줄은 작은 회색 글로 마무리한다(출처 블록과 분리).
-    var ends = Array.prototype.filter.call(body.querySelectorAll('p, div'), function (el) {
-      return !el.closest('.nbp-sources, svg, table') && el.children.length <= 3 && /^작성\s?기준/.test(text(el)) && text(el).length <= 200;
-    });
-    if (ends.length) { var endLine = ends[ends.length - 1]; strip(endLine, ['border', 'border-top', 'border-bottom', 'margin', 'padding', 'color', 'font-size']); endLine.classList.add('nbp-note', 'nbp-basis-end'); }
-
-    // 7) 2026-12-10 사용자("SKT처럼 왼쪽에" → "왼쪽에 큰 제목, 작은 제목은 밑으로, 내릴 때 해당 제목이 검은색"):
-    //    security.sktelecom.com 거버넌스 구역처럼 왼쪽 칸(고정)에 글 제목과 소제목 목록, 오른쪽 칸에 본문.
-    //    본문 최상위 h2(또는 h2를 감싼 제목 표)마다 다음 제목 전까지를 .nbp-sec로 묶어, 화면에 걸린 단락의 목록 줄을 .is-on(검정)으로 바꾼다.
-    //    목록 줄을 누르면 그 단락으로 이동. 제목 2개 미만 글은 그대로. 원문 순서·내용은 그대로(css/briefing-post.css .nbp-layout).
-    (function buildSectionLayout() {
-      var isHead = function (el) { return el.tagName === 'H2' || (el.tagName === 'TABLE' && el.classList.contains('nbp-heading-wrap') && el.querySelector('h2')); };
-      var top = Array.prototype.slice.call(root.children);
-      var heads = top.filter(isHead);
-      if (heads.length < 2) return;
-      var layout = document.createElement('div'); layout.className = 'nbp-layout';
-      var aside = document.createElement('aside'); aside.className = 'nbp-aside';
-      var main = document.createElement('div'); main.className = 'nbp-main';
-      var titleEl = document.querySelector('.post-single-header .post-single-title');
-      if (titleEl) { var big = document.createElement('p'); big.className = 'nbp-aside-title'; big.textContent = text(titleEl); aside.appendChild(big); }
-      var list = document.createElement('ol'); list.className = 'nbp-toc';
-      aside.appendChild(list);
-      root.insertBefore(layout, top[0]);
-      layout.appendChild(aside); layout.appendChild(main);
-      var sec = null, items = [];
-      top.forEach(function (el) {
-        if (isHead(el)) {
-          sec = document.createElement('section'); sec.className = 'nbp-sec';
-          sec.id = 'nbp-sec-' + (items.length + 1);
-          main.appendChild(sec);
-          var li = document.createElement('li');
-          var a = document.createElement('a'); a.href = '#' + sec.id; a.textContent = text(el.tagName === 'H2' ? el : el.querySelector('h2'));
-          a.addEventListener('click', function (ev) { ev.preventDefault(); this.sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }.bind({ sec: sec }));
-          li.appendChild(a); list.appendChild(li); items.push({ sec: sec, li: li });
-        } else if (!sec) {
-          sec = document.createElement('div'); sec.className = 'nbp-sec nbp-sec--lead'; main.appendChild(sec);
-        }
-        sec.appendChild(el);
-      });
-      // 화면 위쪽 40% 선을 지난 마지막 단락을 현재 단락으로 본다(머리말 구간에서는 첫 항목).
-      var ticking = false;
-      function mark() {
-        ticking = false;
-        var line = window.innerHeight * 0.4, cur = items[0];
-        items.forEach(function (it) { if (it.sec.getBoundingClientRect().top <= line) cur = it; });
-        items.forEach(function (it) { it.li.classList.toggle('is-on', it === cur); });
-      }
-      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });
-      window.addEventListener('resize', mark);
-      mark();
-      document.documentElement.classList.add('nbp-has-layout');
-    })();
-
-    body.classList.add('nine-briefing-post');
-    if (!document.querySelector('link[data-briefing-post-css]')) {
-      var postCss = document.createElement('link');
-      postCss.rel = 'stylesheet';
-      postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261211-table-words';
-      postCss.setAttribute('data-briefing-post-css', '1');
-      document.head.appendChild(postCss);
-    }
-  })();
+  /* 마켓 브리핑 글 디자인은 접근 판정을 기다리지 않도록 파일 앞쪽 NineStyleBriefingPost로 옮겼다(2026-12-12). 이미 적용됐으면 아무것도 하지 않는다. */
+  if (window.NineStyleBriefingPost) window.NineStyleBriefingPost();
 
   /* ── 인덱스 요약 텍스트 줄바꿈 개선 ── */
   document.querySelectorAll('.post-excerpt').forEach(function(el) {
