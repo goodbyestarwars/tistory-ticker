@@ -1,3 +1,13 @@
+## 2026-12-11 KST 토스식 산업 분류(대분류 → 작은 산업) 도입
+
+- 목적: 사용자 지시 "섹터는 단 한가지, 사용자가 직관적으로 알아봐야 한다 … 토스로 맞추자", 신규상장 때마다 자동 갱신.
+- 확인: 토스 TICS API는 서버 요청을 막아(400 invalid-client-state) 직접 동기화하지 않음(우회 안 함). 키움은 테마/업종 지수만 제공, KIS는 업종만.
+- 변경: `data/toss-style-industry.js` 신설 — 대분류 31개·작은 산업 160개 표와 회사별 배정 2,565곳(`data/company-profiles.js` 사업 요약을 읽어 배정, 초안 점수기 결과 중 729곳 직접 수정). `scripts/build_site_sectors.py`가 각 종목에 `tossIndustry{sector,industry,reviewed,source}`, 메타에 `tossIndustryTree`·`tossIndustryPending`을 붙이고 `docs/SITE_SECTORS.md`에 표 생성. 기존 `sector`/`industry`/`familiar-v3` 계약은 그대로.
+- 화면: 대동여지도(`js/market-map.js`)가 대분류 → 작은 산업 → 종목(등락) 트리로 표시. 종목 검색·종목 작업창·외국인 수급 종목 배지/업종별 묶음은 작은 산업 이름을 표시.
+- 신규상장: listing-sync 워크플로의 기존 `build_site_sectors.py` 실행으로 자동 반영. 검토 전 종목은 사이트 섹터 기본 작은 산업 + `reviewed=false`(현재 58개 코드, 사업 요약 없는 종목 포함).
+- 검증: `test/test_toss_style_industry.py` 3 passed, `test_industry_map_version`·`test_domestic_semiconductor_display`·`test_market_map_graph`·`test_market_map_extra_quotes`·`test_utf8_asset_guard`·`test_krx_map_etn`·`test_recent_kosdaq_listings` 통과. `test_krics_display`·`test_market_map`·`test_market_map_zoom`는 수정 전과 같은 줄에서 실패(기존), playwright UI 4종은 로컬 미설치로 실행 못 함 → 실제 데이터로 로컬 브라우저에서 시장지도 2,733종목·대분류 31개·선택 목록 확인.
+- 미완료: 검토 대기 종목(사업 요약 없음) 사업 요약 확보 후 배정, 서버 집계 업종(검색기·홈 실시간 업종표)은 기존 사이트 섹터 유지.
+
 ## 2026-12-11 KST 경제이야기 카드 파스텔 선그림형(194×235)
 
 - 목적: 사용자 확정 "티스토리 운영 Tip 카드처럼" - 옅은 색 면 + 굵은 소제목·제목 + 오른쪽 아래 선 그림, 카드 크기 194×235.

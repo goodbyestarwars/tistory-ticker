@@ -374,7 +374,7 @@
       currentLocation: row.currentLocation || chart.currentRegime && chart.currentRegime.label || '판단 보류',
       riskState: risk.state || '확인 안 됨',
       riskFlags: risk.flags || [],
-      industry: info.industry || info.sector || '업종 미분류',
+      industry: (info.tossIndustry && info.tossIndustry.industry) || info.industry || info.sector || '업종 미분류',
       asOf: row.asOf || row.date || ''
     };
   }
@@ -774,7 +774,8 @@
     var shortEntry = entry && entry.short;
     var valuation = fundamentals && fundamentals.valuation;
     var annual = fundamentals && fundamentals.fundamentals && fundamentals.fundamentals.annual;
-    var industry = (global.KRICS_MAP && global.KRICS_MAP[data.code] && global.KRICS_MAP[data.code].industry) || '-';
+    var kinfo = global.KRICS_MAP && global.KRICS_MAP[data.code];
+    var industry = (kinfo && ((kinfo.tossIndustry && kinfo.tossIndustry.industry) || kinfo.industry)) || '-';
     var daily = chartData && chartData.daily;
 
     function row(label, val) { return '<div class="ff-panel-row"><span class="ff-panel-label">' + label + '</span><span class="ff-panel-val">' + val + '</span></div>'; }
@@ -969,7 +970,7 @@
     var map = global.KRICS_MAP || {};
     var out = [];
     for (var code in map) {
-      if (!map.hasOwnProperty(code) || map[code].industry !== name) continue;
+      if (!map.hasOwnProperty(code) || ((map[code].tossIndustry && map[code].tossIndustry.industry) || map[code].industry) !== name) continue;
       out.push({ code: code, name: map[code].name });
     }
     return out.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
@@ -3083,7 +3084,8 @@
     if (!code) return '<div class="ff-hint">업종 데이터를 불러오지 못했어요.</div>';
 
     var wics = global.KRICS_MAP && global.KRICS_MAP[code];
-    var industries = wics && wics.industry ? [wics.industry] : [];
+    var industryLabel = wics && ((wics.tossIndustry && wics.tossIndustry.industry) || wics.industry);
+    var industries = industryLabel ? [industryLabel] : [];
 
     var sectorMap = global.SECTOR_MAP;
     var themes = [];
