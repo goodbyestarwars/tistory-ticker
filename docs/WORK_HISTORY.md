@@ -1,3 +1,12 @@
+## 2026-12-12 KST 모바일 종목 차트 1년인데 5년 폭으로 열리는 문제
+
+- 목적: 사용자 제보(모바일 DB 012030 일봉, 1년 선택 상태인데 캔들이 오른쪽 20%에만).
+- 원인(추정): DB는 1년치 일봉 결측 없음(토스 260봉 확인). `NineChartData.loadOnLeftScroll`이 모바일 크기 변경 등 사용자 조작 없는 범위 변화에서도 왼쪽 끝으로 판정해 5년 자료를 받고 당시 폭을 `viewportOverrides`로 고정.
+- 변경: `js/chart-data.js` 끌기·휠·터치 직후(1.2초 안)에만 왼쪽 추가 로딩. `chart-core.js` 모듈 `v`·`pattern-scan.js` 로드 `?v=20261212-leftscroll-user`.
+- 검증: JS 구문, `test_chart_ranges`·`test_new_listing_0013y0` 통과. `test_us_chart_ranges`는 수정 범위 밖 237행(toolsRow 목업) 오류로 실패 - 기존 기준선 여부 미확인. 로그인 필요로 운영 응답 재현 못 함.
+- 배포: master → Pages.
+- 미완료: 모바일 실기기에서 DB 1년 표시 확인.
+
 ## 2026-12-12 KST 홈 일력 테두리 정리·뜯긴 장 제거
 
 - 목적: 사용자 지시(일력 검은 테두리가 어색, 어제 날짜 장 불필요, #1609 후속).
