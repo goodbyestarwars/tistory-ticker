@@ -20,20 +20,34 @@
       var iconEl = null, tempEl = null, weatherEl = null, condEl = null;
       var lastText = '', weather = null, weatherAt = 0, weatherLoading = false;
 
-      // 라인 아이콘(stroke=currentColor). 그림 모양은 WMO 날씨 코드 묶음별로 고른다.
-      var SUN = '<circle cx="15" cy="12" r="4.2"/><path d="M15 3.5v2M15 18.5v2M6.5 12h2M21.5 12h2M9 6l1.4 1.4M19.6 16.6 21 18M9 18l1.4-1.4M19.6 7.4 21 6"/>';
-      var MOON = '<path d="M19.5 15.5A7 7 0 0 1 11 6a7 7 0 1 0 8.5 9.5z"/>';
-      var CLOUD = '<path d="M8 24h13.5a4.5 4.5 0 0 0 .4-9A6.5 6.5 0 0 0 9.6 14.2 4.9 4.9 0 0 0 8 24z"/>';
-      var SMALL_SUN = '<circle cx="21" cy="9" r="3.4"/><path d="M21 2.4v1.4M27.6 9h-1.4M25.7 4.3l-1 1M25.7 13.7l-1-1M16.3 4.3l1 1"/>';
-      var SMALL_MOON = '<path d="M25.5 11.5A5 5 0 0 1 19.5 5a5 5 0 1 0 6 6.5z"/>';
+      // 2026-12-12 사용자 지시("좀 사실적으로, 날씨도 실제 비오는 모습"): 라인 아이콘 대신 그라데이션으로 칠한 해·달·구름.
+      // 배경 하늘색과 비·눈·번개 움직임은 css/home-market-board.css의 [data-kind]/[data-day]가 맡는다.
+      var DEFS = '<defs>'
+        + '<radialGradient id="hdcSunG" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd54a"/><stop offset=".8" stop-color="#ff9a1f"/><stop offset="1" stop-color="#f0700e"/></radialGradient>'
+        + '<radialGradient id="hdcGlowG"><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient>'
+        + '<radialGradient id="hdcMoonG" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d9dde3"/><stop offset="1" stop-color="#8f97a3"/></radialGradient>'
+        + '<linearGradient id="hdcCloudG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef1f4"/><stop offset="1" stop-color="#b9c1ca"/></linearGradient>'
+        + '<linearGradient id="hdcDarkCloudG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ced5"/><stop offset=".55" stop-color="#8d96a1"/><stop offset="1" stop-color="#5b636e"/></linearGradient>'
+        + '</defs>';
+      function cloud(dx, dy, scale, fill) {
+        return '<g transform="translate(' + dx + ' ' + dy + ') scale(' + scale + ')" fill="url(#' + fill + ')">'
+          + '<circle cx="10" cy="17" r="5"/><circle cx="15.5" cy="13" r="6.5"/><circle cx="21" cy="16.5" r="4.6"/>'
+          + '<rect x="7" y="16" width="17" height="6" rx="3"/></g>';
+      }
+      var SUN = '<circle cx="15" cy="15" r="14" fill="url(#hdcGlowG)"/><circle cx="15" cy="15" r="7.5" fill="url(#hdcSunG)"/>';
+      var MOON = '<circle cx="15" cy="15" r="13" fill="#dfe6f5" opacity=".12"/><circle cx="15" cy="15" r="7.5" fill="url(#hdcMoonG)"/>'
+        + '<g fill="#7d8592" opacity=".35"><circle cx="12.5" cy="13" r="1.6"/><circle cx="17.5" cy="17.5" r="1.1"/><circle cx="16" cy="11.5" r=".7"/></g>';
+      var SMALL_SUN = '<circle cx="19" cy="10" r="10" fill="url(#hdcGlowG)"/><circle cx="19" cy="10" r="5.5" fill="url(#hdcSunG)"/>';
+      var SMALL_MOON = '<circle cx="19" cy="10" r="5.5" fill="url(#hdcMoonG)"/><circle cx="17.5" cy="9" r="1" fill="#7d8592" opacity=".35"/>';
+      var BOLT = '<path class="hdc-bolt" d="M17 17.5 12.5 24h3.6l-2.3 6 6.4-8.2h-3.8l2.4-4.3z" fill="#ffe14d" stroke="#fff6b0" stroke-width=".5"/>';
       var ICONS = {
         clear: function (day) { return day ? SUN : MOON; },
-        partly: function (day) { return (day ? SMALL_SUN : SMALL_MOON) + CLOUD; },
-        cloudy: function () { return CLOUD; },
-        rain: function () { return '<path d="M8 20h13.5a4.5 4.5 0 0 0 .4-9A6.5 6.5 0 0 0 9.6 10.2 4.9 4.9 0 0 0 8 20z"/><path d="M10.5 23.5l-1 3M15.5 23.5l-1 3M20.5 23.5l-1 3"/>'; },
-        fog: function () { return '<path d="M5 12h20M3 17h22M7 22h18"/>'; },
-        snow: function () { return '<path d="M8 20h13.5a4.5 4.5 0 0 0 .4-9A6.5 6.5 0 0 0 9.6 10.2 4.9 4.9 0 0 0 8 20z"/><path d="M10 25h.01M15 27h.01M20 25h.01"/>'; },
-        storm: function () { return '<path d="M8 20h13.5a4.5 4.5 0 0 0 .4-9A6.5 6.5 0 0 0 9.6 10.2 4.9 4.9 0 0 0 8 20z"/><path d="M15.5 21 13 25.5h3.5L14 30"/>'; }
+        partly: function (day) { return (day ? SMALL_SUN : SMALL_MOON) + cloud(-1, 2, 1, 'hdcCloudG'); },
+        cloudy: function () { return cloud(4, -4, .85, 'hdcDarkCloudG') + cloud(-1, 2, 1, 'hdcCloudG'); },
+        rain: function () { return cloud(-1, -3, 1, 'hdcDarkCloudG'); },
+        fog: function () { return cloud(-1, -2, 1, 'hdcCloudG'); },
+        snow: function () { return cloud(-1, -3, 1, 'hdcCloudG'); },
+        storm: function () { return cloud(-1, -4, 1, 'hdcDarkCloudG') + BOLT; }
       };
       var LABELS = { clear: '맑음', partly: '구름 조금', cloudy: '흐림', fog: '안개', rain: '비', snow: '눈', storm: '뇌우' };
 
@@ -76,7 +90,7 @@
         el.innerHTML = '<div class="hdc-badge hdc-badge--clock"><time class="hdc-time"></time><span class="hdc-sub">KST</span></div>'
           + '<div class="hdc-badge hdc-badge--cal"><span class="hdc-sub hdc-month"></span><strong class="hdc-day"></strong><span class="hdc-sub hdc-weekday"></span></div>'
           + '<div class="hdc-badge hdc-badge--weather hdc-weather" data-state="empty">'
-          + '<svg class="hdc-icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>'
+          + '<span class="hdc-fx" aria-hidden="true"></span><svg class="hdc-icon" viewBox="0 0 30 30" aria-hidden="true"></svg>'
           + '<span class="hdc-temp">–</span><span class="hdc-sub hdc-cond">날씨</span></div>';
         timeEl = el.querySelector('.hdc-time');
         monthEl = el.querySelector('.hdc-month');
@@ -98,14 +112,19 @@
         // 결측·실패는 0℃나 맑음으로 바꾸지 않고 '–'(미수신)으로 둔다.
         if (!kind || temp === null || !isFinite(temp)) {
           weatherEl.setAttribute('data-state', 'empty');
+          weatherEl.removeAttribute('data-kind');
+          weatherEl.removeAttribute('data-day');
           iconEl.innerHTML = '';
           tempEl.textContent = '–';
           condEl.textContent = '날씨';
           weatherEl.setAttribute('title', '날씨 정보를 받지 못했습니다');
           return;
         }
+        var isDay = Number(weather.is_day) !== 0;
         weatherEl.setAttribute('data-state', 'ok');
-        iconEl.innerHTML = ICONS[kind](Number(weather.is_day) !== 0);
+        weatherEl.setAttribute('data-kind', kind);
+        weatherEl.setAttribute('data-day', isDay ? '1' : '0');
+        iconEl.innerHTML = DEFS + ICONS[kind](isDay);
         tempEl.textContent = Math.round(temp) + '°';
         condEl.textContent = LABELS[kind];
         weatherEl.setAttribute('title', '서울 ' + LABELS[kind] + ' ' + Math.round(temp) + '°C');

@@ -66,6 +66,72 @@ body#tt-body-index .home-editorial-page .hdc-day {
 body#tt-body-index .home-editorial-page .hdc-icon { display: block; width: 17px; height: 17px; }
 body#tt-body-index .home-editorial-page .hdc-weather[data-state="empty"] .hdc-icon { display: none; }
 body#tt-body-index .home-editorial-page .hdc-temp { display: block; color: var(--hdc-ink); font: 400 13px/1.1 var(--font-ui, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+/* 2026-12-12 사용자 지시("좀 사실적으로, 실제 비오는 모습"): 날씨 원을 하늘이 보이는 작은 창으로 - 상태별 하늘색 + 그라데이션 해·달·구름(JS)
+   + 비·눈·안개·번개 움직임. 결측(data-state=empty)은 기존 흰 원 그대로. 움직임 줄이기 설정이면 멈춘다. */
+body#tt-body-index .home-editorial-page .hdc-weather[data-state="ok"] {
+  position: relative; overflow: hidden; isolation: isolate; border-color: rgba(0,0,0,.08);
+  --sky: linear-gradient(180deg, #3d8fd8 0%, #7dbbec 60%, #b9dcf6 100%);
+  background: var(--sky); color: #fff;
+  box-shadow: inset 0 2px 6px rgba(255,255,255,.35), inset 0 -6px 12px rgba(0,0,0,.12);
+}
+body#tt-body-index .home-editorial-page .hdc-weather[data-kind="partly"] { --sky: linear-gradient(180deg, #5c97c9 0%, #9cc3e2 60%, #d3e3ef 100%); }
+body#tt-body-index .home-editorial-page .hdc-weather[data-kind="cloudy"] { --sky: linear-gradient(180deg, #8a95a1 0%, #b3bcc5 60%, #d6dbe0 100%); }
+body#tt-body-index .home-editorial-page .hdc-weather[data-kind="rain"] { --sky: linear-gradient(180deg, #4b5560 0%, #6f7a85 55%, #98a2ac 100%); }
+body#tt-body-index .home-editorial-page .hdc-weather[data-kind="storm"] { --sky: linear-gradient(180deg, #23272f 0%, #3d4450 55%, #5d6672 100%); }
+body#tt-body-index .home-editorial-page .hdc-weather[data-kind="snow"] { --sky: linear-gradient(180deg, #8fa0b3 0%, #bccad7 60%, #e4eaf0 100%); }
+body#tt-body-index .home-editorial-page .hdc-weather[data-kind="fog"] { --sky: linear-gradient(180deg, #a3a9ae 0%, #c4c8cb 60%, #dfe1e2 100%); }
+body#tt-body-index .home-editorial-page .hdc-weather[data-day="0"][data-kind="clear"] { --sky: radial-gradient(circle at 70% 20%, #2e4473 0%, #172443 55%, #0b1328 100%); }
+body#tt-body-index .home-editorial-page .hdc-weather[data-day="0"]:not([data-kind="clear"])::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(8,14,32,.62), rgba(8,14,32,.38)); pointer-events: none;
+}
+body#tt-body-index .home-editorial-page .hdc-weather[data-day="0"][data-kind="clear"]::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(1px 1px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 78% 62%, rgba(255,255,255,.8) 50%, transparent 51%),
+              radial-gradient(1px 1px at 35% 75%, rgba(255,255,255,.7) 50%, transparent 51%), radial-gradient(1px 1px at 85% 25%, #fff 50%, transparent 51%);
+}
+body#tt-body-index .home-editorial-page .hdc-weather[data-state="ok"] > :not(.hdc-fx) { position: relative; z-index: 2; }
+body#tt-body-index .home-editorial-page .hdc-weather[data-state="ok"] .hdc-icon { width: 28px; height: 28px; margin: -4px 0 -3px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25)); overflow: visible; }
+body#tt-body-index .home-editorial-page .hdc-weather[data-state="ok"] :is(.hdc-temp, .hdc-sub) { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+body#tt-body-index .home-editorial-page .hdc-weather[data-state="ok"] .hdc-temp { font-weight: 600; }
+body#tt-body-index .home-editorial-page .hdc-fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+/* 비: 기울어진 빗줄기 두 겹이 다른 속도로 떨어진다. */
+body#tt-body-index .home-editorial-page .hdc-weather:is([data-kind="rain"], [data-kind="storm"]) .hdc-fx {
+  background:
+    repeating-linear-gradient(105deg, transparent 0 7px, rgba(220,232,245,.55) 7px 8px, transparent 8px 15px),
+    repeating-linear-gradient(105deg, transparent 0 11px, rgba(220,232,245,.35) 11px 12px, transparent 12px 22px);
+  background-size: 15px 18px, 22px 26px;
+  -webkit-mask: linear-gradient(180deg, transparent 30%, #000 50%, #000 100%); mask: linear-gradient(180deg, transparent 30%, #000 50%, #000 100%);
+  animation: hdcRain .55s linear infinite;
+}
+@keyframes hdcRain { from { background-position: 0 0, 0 0; } to { background-position: -5px 18px, -7px 26px; } }
+/* 눈: 크기가 다른 눈송이가 천천히 내린다. */
+body#tt-body-index .home-editorial-page .hdc-weather[data-kind="snow"] .hdc-fx {
+  background:
+    radial-gradient(circle, #fff 0 1.2px, transparent 1.6px) 0 0 / 12px 12px,
+    radial-gradient(circle, rgba(255,255,255,.85) 0 .8px, transparent 1.2px) 5px 4px / 9px 10px;
+  -webkit-mask: linear-gradient(180deg, transparent 35%, #000 55%); mask: linear-gradient(180deg, transparent 35%, #000 55%);
+  animation: hdcSnow 3.2s linear infinite;
+}
+@keyframes hdcSnow { from { background-position: 0 0, 5px 4px; } to { background-position: 4px 24px, 1px 34px; } }
+/* 안개: 흐린 띠가 옆으로 흐른다. */
+body#tt-body-index .home-editorial-page .hdc-weather[data-kind="fog"] .hdc-fx {
+  background: repeating-linear-gradient(180deg, transparent 0 5px, rgba(255,255,255,.55) 6px 9px, transparent 10px 14px);
+  background-size: 140% 100%; filter: blur(1.2px); animation: hdcFog 6s ease-in-out infinite alternate;
+}
+@keyframes hdcFog { from { transform: translateX(-12%); } to { transform: translateX(8%); } }
+/* 구름: 아주 천천히 떠간다. 뇌우: 가끔 번쩍. */
+body#tt-body-index .home-editorial-page .hdc-weather:is([data-kind="partly"], [data-kind="cloudy"]) .hdc-icon { animation: hdcDrift 7s ease-in-out infinite alternate; }
+@keyframes hdcDrift { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }
+body#tt-body-index .home-editorial-page .hdc-weather[data-kind="storm"]::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(255,255,240,.55); opacity: 0; pointer-events: none; animation: hdcFlash 5s infinite;
+}
+body#tt-body-index .home-editorial-page .hdc-weather[data-kind="storm"] .hdc-bolt { animation: hdcBolt 5s infinite; }
+@keyframes hdcFlash { 0%, 61%, 66%, 100% { opacity: 0; } 62%, 65% { opacity: 1; } 63.5% { opacity: .2; } }
+@keyframes hdcBolt { 0%, 60%, 70%, 100% { opacity: .35; } 62%, 66% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  body#tt-body-index .home-editorial-page .hdc-weather :is(.hdc-fx, .hdc-icon, .hdc-bolt),
+  body#tt-body-index .home-editorial-page .hdc-weather::after { animation: none !important; }
+}
 html.dark body#tt-body-index .home-editorial-page .home-switch-countdown {
   /* 다크: 흰 원은 화면에서 튀므로 카드 패널색 바탕 + 회색 1px 테두리로 같은 인상을 유지한다. */
   --hdc-face: var(--dk-panel, #1b1f24); --hdc-ink: #e6e8eb; --hdc-sub: #9aa1a9; --hdc-line: #4a5059;
@@ -823,6 +889,7 @@ html.dark .home-us-seg[aria-pressed="true"] { background: rgba(255,255,255,.16);
   body#tt-body-index .home-editorial-page .hdc-day { font-size: 15px; font-weight: 500; }
   body#tt-body-index .home-editorial-page .hdc-sub { font-size: 7px; }
   body#tt-body-index .home-editorial-page .hdc-icon { width: 14px; height: 14px; }
+  body#tt-body-index .home-editorial-page .hdc-weather[data-state="ok"] .hdc-icon { width: 18px; height: 18px; }
   body#tt-body-index .home-editorial-page .hdc-temp { font-size: 11px; }
   body#tt-body-index .home-editorial-page .hdc-month { display: none; }
 
