@@ -1758,7 +1758,7 @@
   // 종목이 속한 섹터(data/sectors-v3.js) 조회 - 없으면(SECTOR_MAP 미로드 등) 빈 배열
   function lookupSectors(code) {
     var info = global.KRICS_MAP && global.KRICS_MAP[code];
-    return info ? [info.industry] : [];
+    return info ? [(info.tossIndustry && info.tossIndustry.industry) || info.industry] : [];
   }
 
   // Search results remain in the same card as selected-stock details.

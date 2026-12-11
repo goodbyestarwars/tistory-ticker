@@ -87,6 +87,10 @@ def build():
     names=read_js(ROOT/'data/krx_map.js','window.KRX_MAP=')
     names_by_code={code:name for name,code in names.items()}
     taxonomy=read_js(ROOT/'data/investor-sector-taxonomy.js','window.INVESTOR_SECTOR_TAXONOMY=')
+    toss=read_js(ROOT/'data/toss-style-industry.js','window.TOSS_STYLE_INDUSTRY=')
+    leaf_parent={leaf:parent for parent,leaves in toss['tree'].items() for leaf in leaves}
+    if set(toss['defaultsBySiteSector'])!=set(SECTORS) or any(l not in leaf_parent for l in list(toss['companies'].values())+list(toss['defaultsBySiteSector'].values())):
+        raise ValueError('토스식 산업 분류표와 배정 불일치')
     flattened=[label for children in taxonomy['groups'].values() for label in children]
     if len(flattened)!=len(set(flattened)) or set(flattened)!=set(SECTORS):
         raise ValueError('투자자 표시 분류의 누락 또는 중복')
@@ -132,6 +136,10 @@ def build():
             output[code]['verification'].update(decisionMethod='P1',reviewRequired=True)
             output[code]['verification']['reviewReasons'].append(facts['auditReview'])
         output[code]['taxonomyRevision']=taxonomy_digest(SECTORS)
+        reviewed=toss['companies'].get(canonical) or toss['companies'].get(code)
+        leaf=reviewed or toss['defaultsBySiteSector'][decision['sector']]
+        output[code]['tossIndustry']=dict(sector=leaf_parent[leaf],industry=leaf,reviewed=bool(reviewed),
+            source='사업 요약 검토' if reviewed else '신규·근거 없음: 사이트 섹터 기본값(검토 대기)')
     for row in output.values():
         row['investorDisplay']=investor_display(output.get(row['companyCode'],row),taxonomy)
     groups=collections.defaultdict(list)
@@ -145,6 +153,8 @@ def build():
         nonEquityCodes=sorted(code for code,row in securities.items() if row.get('type') in {'fund','etf','etn','spac'}),
         verificationCounts=dict(collections.Counter(r['verification']['sourceStatus'] for r in output.values())),
         note='공개 표준 업종과 출처에 명시된 주력 사업을 적용하고, 검토된 실제 제품·공정 역할로 IT 업종을 세분화. 매출 전수검증·공식 KRICS 대체·과거 당시 구성 복원 아님.')
+    meta.update(tossIndustryVersion=toss['version'],tossIndustryTree=toss['tree'],
+                tossIndustryPending=sorted(c for c,r in output.items() if not r['tossIndustry']['reviewed']))
     meta.update(investorDisplayVersion=taxonomy['version'],
                 investorDisplayGroups=len({r['investorDisplay']['sector'] for r in output.values()}))
     return output,meta,groups
@@ -164,6 +174,16 @@ def main():
         '일반 사업회사와 우선주를 대상으로 하며 ETF·ETN·스팩은 기존 별도 상품 분류를 유지한다. 우선주는 보통주와 같은 회사 분류를 공유한다.',
         '기타는 미수록 기본값이다. 관련 분야는 업종 시총·종목 수에 중복 합산하지 않는다. 공식 KRICS 소속은 officialSector/officialIndustry로 보존하며 원본 파일은 변경하지 않는다.',
         '자료 갱신 후 python scripts/build_site_sectors.py로 전 종목에 같은 규칙을 재적용한다. 뉴스·고객사·진출 계획만으로 주력 업종을 바꾸지 않는다.']
+    tg=collections.defaultdict(lambda:collections.defaultdict(list))
+    for code,row in output.items():tg[row['tossIndustry']['sector']][row['tossIndustry']['industry']].append(row['name'])
+    lines+=['','## 토스식 산업 분류 (대분류 → 작은 산업)','',
+        '종목마다 사용자가 바로 알아보는 대표 산업 1개를 둔다. 토스증권 산업 화면의 구성 방식을 참고했지만 토스 데이터를 수집·복제하지 않았다. 배정 근거는 data/company-profiles.js 회사별 사업 요약이며 결과는 data/toss-style-industry.js에 있다.',
+        '사업 요약이 없는 종목과 신규상장 종목은 위 사이트 섹터의 기본 작은 산업으로 먼저 연결하고 reviewed=false(검토 대기)로 표시한다. 요약 검토 후 toss-style-industry.js의 companies에 추가한다.','',
+        '| 대분류 | 작은 산업 | 종목 수 |','|---|---|---:|']
+    for parent in meta['tossIndustryTree']:
+        for leaf in meta['tossIndustryTree'][parent]:
+            if tg[parent][leaf]:lines.append(f'| {parent} | {leaf} | {len(tg[parent][leaf])} |')
+    lines+=['',f"검토 대기 {len(meta['tossIndustryPending'])}개 코드."]
     (ROOT/'docs/SITE_SECTORS.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print(meta['count'],'codes;',meta['companyCount'],'companies;',len(groups),'sectors;',meta['sourceCounts'])
 

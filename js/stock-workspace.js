@@ -115,7 +115,7 @@
   // data/sectors-v3.js: { 섹터명: [{ name, code, market }] } (stock-search.js lookupSectors와 같은 자료)
   function sectorEntries(code) {
     var info = global.KRICS_MAP && global.KRICS_MAP[code];
-    return info ? [{sector:info.industry, market:info.market}] : [];
+    return info ? [{sector:(info.tossIndustry && info.tossIndustry.industry) || info.industry, market:info.market}] : [];
   }
   function marketLabel(code) {
     var hit = sectorEntries(code).filter(function (row) { return row.market; })[0];
