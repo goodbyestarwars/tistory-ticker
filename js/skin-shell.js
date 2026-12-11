@@ -191,8 +191,17 @@
   link.rel = 'stylesheet';
   link.href = base + 'css/home-editorial.css?v=' + version;
   var soft = d.getElementById('nine-soft-ui-css');
+  // 2026-12-11 첫 화면 무늬 수정: 이 CSS는 비동기로 붙는다. 붙기 전 경제이야기(카드 22장)가 스타일 없이
+  // 큰 아이콘 세로줄로 잠깐 그려졌으므로, 카드를 그리는 쪽은 이 약속(로드·실패·4초 중 먼저)을 기다린다.
+  global.NineHomeEditorialCssReady = new Promise(function (resolve) {
+    var done = false;
+    function finish() { if (!done) { done = true; resolve(); } }
+    link.onload = finish;
+    link.onerror = finish;
+    setTimeout(finish, 4000);
+  });
   if (soft && soft.nextSibling) d.head.insertBefore(link, soft.nextSibling); else d.head.appendChild(link);
-  global.NineHomeEditorialReady = new Promise(function (resolve) {
+  var scriptReady = new Promise(function (resolve) {
     if (global.NineHomeBriefing && global.NineHomeBriefing.editorial) { resolve(global.NineHomeBriefing); return; }
     var tag = d.createElement('script');
     tag.id = 'nine-home-editorial-js';
@@ -201,6 +210,8 @@
     tag.onerror = function () { resolve(null); };
     d.head.appendChild(tag);
   });
+  // 시장 이야기 카드도 CSS가 붙은 뒤에 만든다(스크립트가 먼저 와도 무늬 없이).
+  global.NineHomeEditorialReady = Promise.all([scriptReady, global.NineHomeEditorialCssReady]).then(function (r) { return r[0]; });
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* NineUI: shared display primitives. Domain units remain explicit at call sites. */
@@ -1425,6 +1436,16 @@
     var mount = document.getElementById('shell-' + key);
     if (mount) mount.outerHTML = SHELL[key];
   });
+
+  // 2026-12-11: 경제이야기 목록은 css/home-editorial.css가 붙을 때까지 숨긴다(스타일 없는 큰 아이콘 줄이 첫 화면에 비치지 않게).
+  // 인라인 important라 style.css 레이어 규칙에도 이긴다. 보이면 아래 ResizeObserver가 쪽수를 다시 센다.
+  (function holdLearnUntilStyled() {
+    var nav = document.querySelector('nav.site-footer-learn');
+    var ready = window.NineHomeEditorialCssReady;
+    if (!nav || !ready || typeof ready.then !== 'function') return;
+    nav.style.setProperty('display', 'none', 'important');
+    ready.then(function () { nav.style.removeProperty('display'); });
+  })();
 
   // 두 줄을 유지하며 다음 카드 묶음을 좌우로 넘긴다(PC 3열, 좁은 화면 2열).
   (function initMobileStoryCarousel() {
