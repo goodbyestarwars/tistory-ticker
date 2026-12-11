@@ -237,7 +237,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
   border: 0;
 }
 /* 2026-12-12 사용자 지시: 일반 카드 글자 줄 맞춤 - 제목을 2줄 높이로 고정해 요약 시작·끝 줄이 카드끼리 같다. */
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card:not(.is-latest) .post-title { -webkit-line-clamp: 2; min-height: 2.9em; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card:not(.is-latest) .post-title { -webkit-line-clamp: 2; min-height: 2.8em; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-footer-left:empty { display: none; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-footer-right { display: flex; align-items: center; gap: 4px; margin: 0; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card :is(.btn-share, .btn-read) {
@@ -272,7 +272,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
 }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest:hover { border-color: var(--he-latest-line); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest :is(.post-title, .post-date) { color: #fff; }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-title { font-size: 20px; line-height: 1.4; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-title { font-size: 20px; line-height: 1.4; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-excerpt { color: rgba(255, 255, 255, .8); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-date { opacity: .85; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-new { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--he-new-bg); color: var(--he-new-fg); font: 800 11px/1 var(--font-ui); letter-spacing: .08em; }
@@ -378,7 +378,7 @@ html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section :is(.he-roun
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .briefing-carousel-track { grid-auto-columns: 88%; }
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-actions { flex-wrap: wrap; max-width: 100%; }
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card { min-height: 248px; padding: 18px 20px; }
-  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-title { font-size: 18px; }
+  html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-title { font-size: 18px; }
 }
 @media (max-width: 640px) {
   :root { --he-title-size: 21px; }
