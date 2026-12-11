@@ -17,6 +17,7 @@
       var WEATHER_TTL_MS = 30 * 60 * 1000;
       var WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
       var el = null, timeEl = null, monthEl = null, dayEl = null, weekdayEl = null;
+      var handH = null, handM = null, handS = null, calEl = null;
       var iconEl = null, tempEl = null, weatherEl = null, condEl = null;
       var lastText = '', weather = null, weatherAt = 0, weatherLoading = false;
 
@@ -87,12 +88,24 @@
         el.classList.add('home-dash-clock');
         el.setAttribute('role', 'timer');
         el.setAttribute('aria-live', 'off');
-        el.innerHTML = '<div class="hdc-badge hdc-badge--clock"><time class="hdc-time"></time><span class="hdc-sub">KST</span></div>'
-          + '<div class="hdc-badge hdc-badge--cal"><span class="hdc-sub hdc-month"></span><strong class="hdc-day"></strong><span class="hdc-sub hdc-weekday"></span></div>'
+        el.innerHTML = '<div class="hdc-badge hdc-badge--clock">'
+          // 2026-12-12 사용자 지시(날씨처럼 사실적으로): 아날로그 시계판. 기존 <time>은 스크린리더·datetime 계약용으로 남기고 화면에서는 숨긴다.
+          + '<svg class="hdc-dial" viewBox="0 0 100 100" aria-hidden="true"><g class="hdc-ticks"><line x1="50" y1="7" x2="50" y2="14" transform="rotate(0 50 50)" class="hdc-tick-major"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(30 50 50)"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(60 50 50)"/><line x1="50" y1="7" x2="50" y2="14" transform="rotate(90 50 50)" class="hdc-tick-major"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(120 50 50)"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(150 50 50)"/><line x1="50" y1="7" x2="50" y2="14" transform="rotate(180 50 50)" class="hdc-tick-major"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(210 50 50)"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(240 50 50)"/><line x1="50" y1="7" x2="50" y2="14" transform="rotate(270 50 50)" class="hdc-tick-major"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(300 50 50)"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(330 50 50)"/></g>'
+          + '<text class="hdc-dial-kst" x="50" y="70" text-anchor="middle">KST</text>'
+          + '<line class="hdc-hand hdc-hand--h" x1="50" y1="56" x2="50" y2="29"/>'
+          + '<line class="hdc-hand hdc-hand--m" x1="50" y1="58" x2="50" y2="18"/>'
+          + '<line class="hdc-hand hdc-hand--s" x1="50" y1="62" x2="50" y2="15"/>'
+          + '<circle class="hdc-pin" cx="50" cy="50" r="3"/></svg>'
+          + '<time class="hdc-time"></time></div>'
+          + '<div class="hdc-badge hdc-badge--cal"><i class="hdc-ring" aria-hidden="true"></i><span class="hdc-sub hdc-month"></span><strong class="hdc-day"></strong><span class="hdc-sub hdc-weekday"></span></div>'
           + '<div class="hdc-badge hdc-badge--weather hdc-weather" data-state="empty">'
           + '<span class="hdc-fx" aria-hidden="true"></span><svg class="hdc-icon" viewBox="0 0 30 30" aria-hidden="true"></svg>'
           + '<span class="hdc-temp">–</span><span class="hdc-sub hdc-cond">날씨</span></div>';
         timeEl = el.querySelector('.hdc-time');
+        handH = el.querySelector('.hdc-hand--h');
+        handM = el.querySelector('.hdc-hand--m');
+        handS = el.querySelector('.hdc-hand--s');
+        calEl = el.querySelector('.hdc-badge--cal');
         monthEl = el.querySelector('.hdc-month');
         dayEl = el.querySelector('.hdc-day');
         weekdayEl = el.querySelector('.hdc-weekday');
@@ -159,6 +172,13 @@
           el.setAttribute('aria-label', '한국 시간 ' + p.date + ' ' + p.weekday + ' ' + p.hh + '시 ' + p.mm + '분');
           lastText = text;
         }
+        // 바늘은 매 초 돌린다(초침 포함). KST 기준.
+        var k = new Date(now + 9 * 60 * 60 * 1000);
+        var sec = k.getUTCSeconds(), min = k.getUTCMinutes() + sec / 60, hr = (k.getUTCHours() % 12) + min / 60;
+        handH.setAttribute('transform', 'rotate(' + (hr * 30).toFixed(2) + ' 50 50)');
+        handM.setAttribute('transform', 'rotate(' + (min * 6).toFixed(2) + ' 50 50)');
+        handS.setAttribute('transform', 'rotate(' + (sec * 6) + ' 50 50)');
+        calEl.setAttribute('data-dow', String(k.getUTCDay()));
         el.hidden = false;
         loadWeather(now);
       }
