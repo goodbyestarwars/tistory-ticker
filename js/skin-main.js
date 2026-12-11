@@ -2718,6 +2718,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var holiday = isNightFuturesHoliday();
       var fresh = homeFresh(item, 30);
       var status = holiday ? '휴장' : !item ? '미수신' : !inSession ? '장마감' : fresh && !item.stale ? '거래중' : '지연 · 미수신';
+      // 2026-12-11 사용자 지시 "야간 선물도 시간 종료되면 회색처리": 세션(18:00~06:00) 밖·휴장에는 마지막 값을 지우지 않고
+      // 카드 값 부분을 회색(data-home-night-closed)으로 바꿔 지금 거래 중인 값과 구분한다. 상태·수신 시각 문구는 그대로다.
+      card.toggleAttribute('data-home-night-closed', !!item && (holiday || !inSession));
       var change = item ? homeNum(item.change) : null, rate = item ? homeNum(item.change_rate) : null;
       var tone = homeTone(change);
       homeFill(card, 'data-night-field', 'status', status, status === '거래중' ? 'home-positive' : 'home-neutral');
