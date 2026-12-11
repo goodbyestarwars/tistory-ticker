@@ -3632,6 +3632,19 @@
       if (timeframe !== 'minute' && global.NineChartData && (/^[0-9A-Z]{6}$/i.test(String(state.selectedCode || '')) || isUsChart)) {
         var visibleDates = global.NineChartData.rangeDates(bars, state.selectedCode);
         if (visibleDates) chart.timeScale().setVisibleRange(visibleDates);
+        // 2026-12-12 모바일 DB(012030): 차트 탭이 숨은 채(폭 0) 그려지면 선택 기간이 맞지 않아 1년인데 약 2년 폭으로 열렸다.
+        // 처음 보이게 될 때 한 번만 같은 기간을 다시 맞춘다(그 사이 사용자가 바꾼 범위는 rangeDates의 viewportOverrides가 우선).
+        if (visibleDates && !container.clientWidth && typeof ResizeObserver === 'function') {
+          var rangeFixCode = state.selectedCode;
+          var rangeFixObserver = new ResizeObserver(function () {
+            if (!container.clientWidth) return;
+            rangeFixObserver.disconnect();
+            if (state.selectedCode !== rangeFixCode || !container.isConnected) return;
+            var again = global.NineChartData.rangeDates(bars, rangeFixCode);
+            if (again) try { chart.timeScale().setVisibleRange(again); } catch (e) {}
+          });
+          rangeFixObserver.observe(container);
+        }
         if (!isUsChart) global.NineChartData.loadOnLeftScroll(chart, container, state.selectedCode,
           function () { return state.chartCache[state.selectedCode] && state.chartCache[state.selectedCode].data; });
       }
