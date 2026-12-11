@@ -672,6 +672,8 @@
     var refreshQueued = false;
     function refresh() {
       refreshQueued = false;
+      // 모바일 탭이 꺼진 뒤(폭 확대) 늦게 도는 갱신이 묶음·이야기 이동을 다시 하지 않게 한다.
+      if (!doc.body.classList.contains(CLS)) { releaseStory(); return; }
       if (modeKey === 'open') adoptStory();
       collect();
       if (io) GROUPS.forEach(function (g) {
