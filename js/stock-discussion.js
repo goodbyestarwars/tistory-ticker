@@ -399,13 +399,13 @@
     var poem = addText(screen, 'div', 'discussion-terminal-poem', '');
     /* 제목은 쓰지 않는다(2026-11-21 사용자 지시). 저장된 과거 제목이 있어도 표시하지 않는다. */
     addText(poem, 'p', '', intro.lines.join('\n'));
-    var etiquette = addText(welcome, 'p', 'discussion-terminal-etiquette', '대화실 이용시 건전한 언어를 사용합시다.');
+    var etiquette = addText(welcome, 'p', 'discussion-terminal-etiquette', '대화실 이용 시 건전한 언어를 사용합시다.');
     setupIntroEditor(welcome, poem, rose, etiquette);
     setupBackupControl(welcome, etiquette);
     var toolbar = addText(panel, 'div', 'discussion-terminal-bar', '');
     var banner = addText(toolbar, 'div', 'discussion-terminal-banner', '');
     addText(banner, 'strong', '', '9PAY PC통신  ▸  종목 채팅');
-    addText(banner, 'small', 'discussion-terminal-modem', '56K 로 가느라 좀 느립니다.');
+    addText(banner, 'small', 'discussion-terminal-modem', '56K로 가느라 좀 느립니다.');
     var refresh = addText(toolbar, 'button', '', '[ 새로고침 ]');
     refresh.type = 'button';
     refresh.addEventListener('click', function () {
