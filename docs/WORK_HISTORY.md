@@ -1,3 +1,12 @@
+## 2026-12-12 KST 토스식 산업 분류 후속: 검토 대기 배정·서버 업종 묶음 통일
+
+- 목적: 사용자 지시 "남은일 계속해"(#1593 미완료 2건).
+- 검토 대기: 기존 수집기 `build_company_profiles.fetch_one`으로 대기 회사 기업개요를 다시 받아 44곳 배정(`data/toss-style-industry.js` 2,609곳). 남은 대기 10개 코드는 출처에 기업개요가 없음(코다코·스타코링크·와이어블·코스나인·맵스리얼티·알에프세미·한전산업·시스웍·기도산업·오아) → 기본값 유지.
+- 서버: `industry_classification.label()` 추가(토스식 작은 산업 → 기존 사이트 섹터). 검색기 공개 묶음(`display_rows`)·업종 순환(`groups`)·시총 버블 `industry`·국내 종목판/시총 목록 업종을 이 라벨로. `js/skin-shell.js` GAS 대체 경로도 같은 라벨.
+- 유지: 증시온도 업종 흐름(`market_temp` familiar-v3 순위 이력 테이블)은 과거 순위와 이어지도록 기존 사이트 섹터 그대로.
+- 검증: `test_toss_style_industry` 포함 관련 5개 파일 52 passed, 업종·섹터·검색기 관련 묶음 실행 결과 변경 전후 동일(`test_market_day_flow` 1건과 Windows socket 수집 오류는 기존). `test_market_sector_top100` 스텁에 `label` 추가.
+- 배포: master → Pages·VM 자동 배포.
+
 ## 2026-12-11 KST 토스식 산업 분류(대분류 → 작은 산업) 도입
 
 - 목적: 사용자 지시 "섹터는 단 한가지, 사용자가 직관적으로 알아봐야 한다 … 토스로 맞추자", 신규상장 때마다 자동 갱신.

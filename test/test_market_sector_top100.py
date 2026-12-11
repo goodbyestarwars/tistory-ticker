@@ -36,7 +36,7 @@ class CapUniverseTests(unittest.TestCase):
         prior=sys.modules.get('market_temp_data')
         sys.modules['market_temp_data']=module
         try:
-            env=dict(math=math,re=re,time=time,industry_classification=types.SimpleNamespace(load_map=lambda:{'000010':{'sector':'IT','industry':'반도체와반도체장비'},'000020':{'sector':'소재','industry':'소재'},'000040':{'sector':'건강관리','industry':'제약과생물공학'}}),
+            env=dict(math=math,re=re,time=time,industry_classification=types.SimpleNamespace(label=lambda info:(info or {}).get('industry'),load_map=lambda:{'000010':{'sector':'IT','industry':'반도체와반도체장비'},'000020':{'sector':'소재','industry':'소재'},'000040':{'sector':'건강관리','industry':'제약과생물공학'}}),
                      _WICS_INDUSTRY_TO_CUSTOM={'제약과생물공학':'제약/바이오','반도체와반도체장비':'반도체부품소재/공정'},
                      load_custom_sector_map=lambda:{'000010':'반도체'},
                      _number=lambda x:float(str(x).replace(',','')) if x is not None else None)
