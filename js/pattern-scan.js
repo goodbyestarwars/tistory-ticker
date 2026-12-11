@@ -2686,7 +2686,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     if (psRangePromise) return psRangePromise;
     psRangePromise = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/chart-data.js?v=20261014-history2';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/chart-data.js?v=20261212-leftscroll-user';
       script.onload = function () { global.NineChartData ? resolve(global.NineChartData) : reject(new Error('chart-data')); };
       script.onerror = function () { psRangePromise = null; reject(new Error('chart-data')); };
       document.head.appendChild(script);

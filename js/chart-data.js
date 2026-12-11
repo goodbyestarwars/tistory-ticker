@@ -277,9 +277,19 @@
   function loadOnLeftScroll(chart, chartElement, code, getData) {
     if (!chart || !chart.timeScale || !/^[0-9A-Z]{6}$/i.test(code)) return;
     var seenAwayFromStart = false;
+    // 2026-12-12 모바일 DB(012030) 1년 선택인데 5년 폭으로 열림: 주소창 접힘·크기 변경처럼 손대지 않은 범위 변화에서도
+    // 왼쪽 끝 판정이 걸려 5년 자료를 받고 그 폭을 viewportOverrides로 고정했다. 사용자가 직접 끌기·휠·터치한 직후에만 불러온다.
+    var lastUserInput = 0;
+    function markInput() { lastUserInput = Date.now(); }
+    ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'wheel'].forEach(function (type) {
+      chartElement.addEventListener(type, function (event) {
+        if (type === 'pointermove' && !event.buttons) return;
+        markInput();
+      }, { passive: true });
+    });
     chart.timeScale().subscribeVisibleLogicalRangeChange(function (range) {
       if (range && range.from > 20) seenAwayFromStart = true;
-      if (!seenAwayFromStart) return;
+      if (!seenAwayFromStart || Date.now() - lastUserInput > 1200) return;
       if (!range || range.from > 12 || loadingRanges[code] || (getData() && getData().extendedHistory)) return;
       var button = chartElement.parentElement.querySelector('.nine-chart-ranges [data-range="5y"]');
       if (!button) return;
