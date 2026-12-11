@@ -1210,9 +1210,12 @@ def _access_denied(request_like):
     session = GOOGLE_AUTH.read_session(GOOGLE_AUTH.browser_cookie(request_like.cookies))
     if not session:
         return JSONResponse({'detail': 'login required'}, status_code=401)
-    if not _site_admin(session):
-        return JSONResponse({'detail': 'admin only'}, status_code=403)
-    return None
+    if _site_admin(session):
+        return None
+    path = getattr(getattr(request_like, 'url', None), 'path', '')
+    if access_policy.is_member_data_path(path) and access_policy.is_member(session):
+        return None  # 시장 전체 데이터는 허용목록 일반회원도 받는다(2026-12-11).
+    return JSONResponse({'detail': 'admin only'}, status_code=403)
 
 
 @app.get('/gas')

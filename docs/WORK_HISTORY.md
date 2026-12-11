@@ -5,6 +5,12 @@
 - 변경: `js/skin-main.js` [현물]의 정규장 밖 = 23시간 현물 ETF(QQQ·SPY·SOXX, 기존 체결 상태 표시 재사용), 정규장 = 공식 지수 유지, [선물] = CME(다우 포함) 유지. `test/test_us_23h_ui.js` 기대값 갱신.
 - 검증: `node --check`, `test_us_23h_ui`·`test_utf8_asset_guard` 통과. `test_home_us_third_index`는 수정 전과 같이 실패(테스트 문맥에 homeUsSourcePref 없음).
 
+## 2026-12-11 KST 일반회원 증시온도·지수 데이터 개방
+- 목적: 허용목록 일반회원이 증시온도 화면에서 "시장 자료를 받지 못했습니다"·지수 공백을 보던 문제(`/market-temp`·`/futures` 등이 관리자 전용 403).
+- 변경: `access_policy.MEMBER_DATA_PREFIXES`(market-temp·futures·investor-trend·industry-flow·market-participation·option-flow·us-quotes·sector-rotation·us-sector-rotation·theme-flow·theme-list)는 허용목록 회원도 통과. 종목 시세·호가·종목판·검색기·`/ws/quotes`는 관리자 유지.
+- 검증: `test/test_member_market_data.py`·`test_access_policy.py` 18 passed. `test_access_members_api.py` 2건은 변경 전과 동일한 기존 실패.
+- 배포: master → VM 자동 배포. 미완료: 실제 회원 계정 화면 확인은 사용자 로그인 필요.
+
 ## 2026-12-11 KST 사이트 문구 띄어쓰기 점검
 - 목적: 사용자 지시 "사이트 내 띄어쓰기가 잘못된 것 확인".
 - 점검: js·scripts/cloud-vm·gas 문자열 리터럴(수 있/때/것/해야 하/어 있/지 않/안 되/~중/~시/조사·부호 앞 공백 패턴) + 운영 홈·메뉴 9종·최근 글 8건 1280/390 렌더링 텍스트.
