@@ -176,7 +176,14 @@
 
     /* ───────── 뷰 ───────── */
     function fit() {
-      if (!W || !H || !nodes.length) return;
+      if (!fitView()) return;
+      reportZoom();
+      wake();
+    }
+    // 화면 맞춤 계산만 한다. 사용자가 직접 움직이지 않았으면 배치가 움직이는 동안 매 프레임 따라가
+    // (하위 섹터 선택 뒤 점 묶음이 원점으로 흘러가며 화면 밖으로 빠지는 문제 방지) 확대율 표시는 100%로 유지된다.
+    function fitView() {
+      if (!W || !H || !nodes.length) return false;
       var minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
       nodes.forEach(function (n) {
         minx = Math.min(minx, n.x - n.r); maxx = Math.max(maxx, n.x + n.r);
@@ -188,8 +195,7 @@
       view.x = -((minx + maxx) / 2) * view.k;
       view.y = -((miny + maxy) / 2) * view.k;
       needFit = false; userMoved = false;
-      reportZoom();
-      wake();
+      return true;
     }
     function toWorld(px, py) { return { x: (px - W / 2 - view.x) / view.k, y: (py - H / 2 - view.y) / view.k }; }
     function pick(px, py) {
@@ -264,7 +270,7 @@
       raf = 0;
       if (destroyed) return;
       var active = alpha > .0045 || down;
-      if (active) { tick(); if (alpha > .05) tick(); }
+      if (active) { tick(); if (alpha > .05) tick(); if (!userMoved && !down) fitView(); }
       draw();
       dirty = false;
       if (active || dirty) raf = global.requestAnimationFrame(frame);

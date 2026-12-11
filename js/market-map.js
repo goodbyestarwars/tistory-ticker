@@ -471,7 +471,7 @@
     if(graphModulePromise)return graphModulePromise;
     graphModulePromise=new Promise(function(resolve,reject){
       var tag=document.createElement('script');
-      tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/market-map-graph.js?v=20261129-graph2';tag.async=true;
+      tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/market-map-graph.js?v=20261211-globe';tag.async=true;
       tag.onload=function(){global.MarketMapGraph?resolve(global.MarketMapGraph):reject(Error('graph unavailable'));};
       tag.onerror=function(){reject(Error('graph failed'));};document.head.appendChild(tag);
     }).catch(function(err){graphModulePromise=null;throw err;});
