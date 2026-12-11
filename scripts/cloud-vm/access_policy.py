@@ -80,6 +80,19 @@ RESTRICTED_PREFIXES = (
     '/binance-kr-equity', '/market-temp', '/watchlist/disclosures', '/futures',
 )
 
+# 2026-12-11 사용자 지시: 증시온도·지수처럼 시장 전체 데이터는 허용목록 일반회원에게도 제공한다.
+# 종목 단위 시세·호가·검색기·종목판·/ws/quotes는 계속 관리자만.
+MEMBER_DATA_PREFIXES = (
+    '/market-temp', '/futures', '/investor-trend', '/industry-flow', '/market-participation',
+    '/option-flow', '/us-quotes', '/sector-rotation', '/us-sector-rotation', '/theme-flow', '/theme-list',
+)
+
+
+def is_member_data_path(path):
+    path = str(path or '')
+    return any(path == p or path.startswith(p + '/') for p in MEMBER_DATA_PREFIXES)
+
+
 _lock = threading.Lock()
 
 MEMBERS_PATH = os.environ.get('ACCESS_MEMBERS_PATH') or os.path.join(HERE, 'access_members_state.json')
