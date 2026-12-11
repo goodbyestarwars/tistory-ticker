@@ -76,7 +76,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-head-c
   align-items: center;
   gap: 8px;
   margin: 0;
-  font: 800 var(--he-title-size)/1.3 var(--font-ui);
+  font: 700 var(--he-title-size)/1.3 var(--font-serif, var(--font-ui)); /* 2026-12-11 사용자 지시 '원래 규칙대로': 홈 영역 제목은 Noto Serif KR 700 */
   letter-spacing: -.01em;
   color: var(--he-ink);
 }
@@ -212,7 +212,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  font: 800 16px/1.45 var(--font-ui);
+  font: 700 16px/1.45 var(--font-serif, var(--font-ui)); /* 마켓브리핑 미리보기 카드 제목은 Noto Serif KR(UI_GUIDE) */
   letter-spacing: -.01em;
   color: var(--he-ink);
   word-break: keep-all;
@@ -355,7 +355,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-fo
 }
 html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-icon svg { width: 22px; height: 22px; margin: 0; padding: 0; border: 0; background: none; }
 html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-arrow { position: absolute; top: 20px; right: 22px; font: 500 16px/1 var(--font-ui); font-style: normal; color: var(--he-sub); }
-html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card b { display: block; margin: 0; font: 800 18px/1.35 var(--font-ui); letter-spacing: -.01em; color: var(--he-ink); }
+html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card b { display: block; margin: 0; font: 700 18px/1.35 var(--font-serif, var(--font-ui)); letter-spacing: -.01em; color: var(--he-ink); }
 html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-description {
   display: -webkit-box;
   margin: 0;
