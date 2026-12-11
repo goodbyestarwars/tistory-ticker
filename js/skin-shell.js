@@ -1447,7 +1447,48 @@
     ready.then(function () { nav.style.removeProperty('display'); });
   })();
 
-  // 두 줄을 유지하며 다음 카드 묶음을 좌우로 넘긴다(PC 3열, 좁은 화면 2열).
+  // 2026-12-11 사용자 확정: 경제이야기 카드에 오른쪽 아래 선 그림을 붙인다(css/home-editorial.css .learn-art).
+  // 카드 마크업·링크는 그대로 두고, 링크 파일 이름으로 그림을 찾는다. 그림이 없는 카드는 색 면만 보인다.
+  (function decorateLearnCards() {
+    var ART = {
+      'index': '<path d="M20 110h120"/><path d="M35 40v60M60 30v70M85 50v50M110 20v80"/><rect x="29" y="52" width="12" height="30" fill="currentColor"/><rect x="54" y="42" width="12" height="38" fill="#fff"/><rect x="79" y="62" width="12" height="22" fill="currentColor"/><rect x="104" y="30" width="12" height="44" fill="#fff"/><path d="M128 10l3 6M138 18l-6 2"/>',
+      'us-market': '<circle cx="58" cy="62" r="38" fill="#fff"/><path d="M58 34v28l18 12"/><circle cx="58" cy="62" r="3" fill="currentColor"/><path d="M58 28v-4M58 100v-4M24 62h4M88 62h4"/><path d="M108 30l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path d="M118 80h22M118 90h22M118 100h22"/>',
+      'chart-patterns': '<rect x="12" y="20" width="118" height="84" rx="4" fill="#fff"/><path d="M12 34h118"/><circle cx="20" cy="27" r="2" fill="currentColor"/><circle cx="28" cy="27" r="2" fill="currentColor"/><path d="M24 90l20-18 16 10 22-28 16 12 22-26"/><path d="M110 40h10v10"/><path d="M24 96c30-4 60-16 96-40" stroke-dasharray="3 5"/>',
+      'bond-market': '<path d="M30 14h58l16 16v80H30z" fill="#fff"/><path d="M88 14v16h16"/><path d="M42 44h46M42 56h46M42 68h30"/><circle cx="84" cy="92" r="12" fill="currentColor"/><path d="M80 92l3 3 6-6" stroke="#fff"/><ellipse cx="124" cy="104" rx="16" ry="5" fill="#fff"/><path d="M108 104v-8M140 104v-8"/><ellipse cx="124" cy="96" rx="16" ry="5" fill="#fff"/><path d="M108 96v-8M140 96v-8"/><ellipse cx="124" cy="88" rx="16" ry="5" fill="currentColor"/>',
+      'crypto-market': '<circle cx="64" cy="54" r="30" fill="currentColor"/><circle cx="64" cy="54" r="22" stroke="#fff"/><path d="M58 42v24M58 42h9a6 6 0 010 12h-9M58 54h10a6 6 0 010 12H58" stroke="#fff"/><path d="M64 84v26"/><path d="M64 100c-14 0-22-8-24-18 12 0 22 6 24 18zM64 96c10 0 18-8 20-18-12 0-20 6-20 18z" fill="#fff"/><path d="M112 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M20 110h110"/>',
+      'fx-market': '<circle cx="44" cy="70" r="26" fill="#fff"/><path d="M32 60l6 22 6-16 6 16 6-22M30 70h28"/><circle cx="108" cy="50" r="26" fill="currentColor"/><path d="M114 40c-4-4-16-4-16 3s16 5 16 12-12 7-16 3M106 34v32" stroke="#fff"/><path d="M60 30c12-12 30-12 40-6"/><path d="M94 18l6 6-8 3"/><path d="M92 96c-12 10-30 10-40 4"/><path d="M58 108l-6-8 9-2"/>',
+      'etf-market': '<path d="M22 60h106l-12 48H34z" fill="#fff"/><path d="M40 60l18-34M110 60L92 26"/><path d="M46 74v22M62 74v22M78 74v22M94 74v22M108 74v22"/><rect x="50" y="36" width="16" height="16" fill="currentColor"/><rect x="68" y="30" width="16" height="22" fill="#fff"/><circle cx="96" cy="44" r="8" fill="currentColor"/><path d="M128 20l4 4M138 22l-6 4M134 12v8"/>',
+      'hedge-fund': '<path d="M75 12l40 14v30c0 26-18 44-40 52-22-8-40-26-40-52V26z" fill="#fff"/><path d="M75 12v96"/><path d="M55 74V42m0 0l-9 9m9-9l9 9"/><path d="M95 42v32m0 0l-9-9m9 9l9-9"/><path d="M128 18l3 6M138 26l-6 2"/>',
+      'company-analysis': '<rect x="22" y="44" width="40" height="64" fill="#fff"/><rect x="62" y="22" width="40" height="86" fill="#fff"/><path d="M32 58h20M32 72h20M32 86h20M72 36h20M72 50h20M72 64h20"/><circle cx="112" cy="74" r="18" fill="#fff"/><path d="M125 87l14 14" stroke-width="5"/><path d="M103 80l6-8 6 4 6-10"/><path d="M12 108h130"/>',
+      'economy-story': '<path d="M75 18v86M48 110h54"/><circle cx="75" cy="16" r="4" fill="currentColor"/><path d="M28 34h94"/><path d="M28 34l-14 34h28zM122 34l-14 30h28z"/><path d="M12 68a16 8 0 0032 0z" fill="#fff"/><path d="M106 64a16 8 0 0032 0z" fill="currentColor"/>',
+      'tax-story': '<path d="M38 12h60v96l-10-7-10 7-10-7-10 7-10-7-10 7z" fill="#fff"/><path d="M52 64l32-32"/><circle cx="54" cy="36" r="6"/><circle cx="82" cy="62" r="6" fill="currentColor"/><path d="M50 84h36"/><circle cx="122" cy="90" r="16" fill="currentColor"/><path d="M116 90h12M122 84v12" stroke="#fff"/>',
+      'derivatives': '<rect x="14" y="30" width="62" height="62" rx="4" fill="#fff"/><path d="M14 46h62M30 22v14M60 22v14"/><path d="M26 60h8M42 60h8M58 60h8M26 74h8M42 74h8"/><rect x="57" y="70" width="10" height="10" fill="currentColor"/><path d="M100 96V24m0 0l-10 10m10-10l10 10"/><path d="M130 24v72m0 0l-10-10m10 10l10-10"/>',
+      'industry-cycle': '<circle cx="56" cy="56" r="26" fill="#fff"/><circle cx="56" cy="56" r="9" fill="currentColor"/><path d="M56 22v-8M56 98v-8M22 56h-8M98 56h-8M32 32l-6-6M86 86l-6-6M80 32l6-6M32 80l-6 6"/><path d="M92 104c8-20 14-20 22 0s14 0 24-24"/><path d="M12 110h130"/>',
+      'disclosure': '<path d="M24 12h52l14 14v82H24z" fill="#fff"/><path d="M76 12v14h14"/><path d="M36 44h40M36 58h40M36 72h26"/><path d="M98 66l30-16v48l-30-16z" fill="currentColor"/><rect x="88" y="66" width="12" height="16" fill="#fff"/><path d="M134 62l8-4M134 74h10M134 86l8 4"/>',
+      'investor-psychology': '<path d="M50 108V92c-14-6-22-20-22-36 0-24 18-42 44-42 22 0 40 16 40 38l10 18-10 4v10c0 8-6 12-14 12H86v12z" fill="#fff"/><path d="M60 52c0-8 12-8 12 0s-14 10-14 0c0-14 24-14 24 0"/><path d="M126 18l3 6M138 28l-6 2M132 10l-2 6"/>',
+      'market-flow': '<rect x="14" y="56" width="34" height="52" fill="#fff"/><rect x="102" y="40" width="34" height="68" fill="currentColor"/><path d="M24 70h14M24 84h14"/><path d="M48 48c18-24 38-24 54-12"/><path d="M94 28l8 8-10 4"/><path d="M102 98c-16 14-36 14-54 2"/><path d="M56 108l-8-8 10-3"/><path d="M8 110h136"/>',
+      'asset-allocation': '<circle cx="62" cy="62" r="42" fill="#fff"/><path d="M62 62V20a42 42 0 0136 64z" fill="currentColor"/><path d="M62 62L26 86"/><path d="M116 30l14-14M122 16h8v8"/><circle cx="128" cy="96" r="8"/>',
+      'commodity': '<rect x="20" y="26" width="46" height="80" rx="6" fill="#fff"/><path d="M20 46h46M20 86h46"/><path d="M43 58c-6 8-6 16 0 16s6-8 0-16z" fill="currentColor"/><path d="M80 106l8-20h44l8 20z" fill="currentColor"/><path d="M90 86l6-16h28l6 16z" fill="#fff"/><path d="M118 28l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',
+      'backtest': '<path d="M48 14h32M54 14v30L28 94a8 8 0 007 12h58a8 8 0 007-12L74 44V14z" fill="#fff"/><path d="M38 80h52"/><circle cx="58" cy="94" r="4" fill="currentColor"/><circle cx="74" cy="88" r="3"/><path d="M106 96l10-20 10 8 14-32"/><path d="M106 106h36"/>',
+      'fraud': '<path d="M58 14l46 82H12z" fill="#fff"/><path d="M58 44v26"/><circle cx="58" cy="82" r="4" fill="currentColor"/><path d="M128 12v52a12 12 0 01-24 0v-6l8 6"/><path d="M122 12h12"/>',
+      'orderbook': '<rect x="18" y="14" width="114" height="94" rx="4" fill="#fff"/><path d="M75 14v94M18 61h114"/><path d="M70 26H44M70 38H30M70 50H54M80 72h30M80 84h44M80 96h22" stroke-width="6"/>',
+      'glossary': '<path d="M14 30c20-8 40-8 61 4 21-12 41-12 61-4v72c-20-8-40-8-61 4-21-12-41-12-61-4z" fill="#fff"/><path d="M75 34v72"/><path d="M28 72l10-26 10 26M32 63h12"/><path d="M88 52h32M88 64h32M88 76h20"/>'
+    };
+    var cards = document.querySelectorAll('nav.site-footer-learn a.learn-card');
+    Array.prototype.forEach.call(cards, function (card) {
+      if (card.querySelector('.learn-art')) return;
+      var match = /\/learn\/([\w-]+)\.html/.exec(card.getAttribute('href') || '');
+      var body = match && ART[match[1]];
+      if (!body) return;
+      var span = document.createElement('span');
+      span.className = 'learn-art';
+      span.setAttribute('aria-hidden', 'true');
+      span.innerHTML = '<svg viewBox="0 0 150 120" focusable="false">' + body + '</svg>';
+      card.appendChild(span);
+    });
+  })();
+
+  // 두 줄을 유지하며 다음 카드 묶음을 좌우로 넘긴다(PC 194px 카드 2줄, 좁은 화면 2열×2줄).
   (function initMobileStoryCarousel() {
     var track = document.querySelector('.site-footer-learn .learn-card-grid');
     if (!track) return;

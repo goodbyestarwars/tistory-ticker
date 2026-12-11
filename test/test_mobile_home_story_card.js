@@ -28,5 +28,13 @@ assert.equal((shell.match(/<a class="learn-card"/g) || []).length, (shell.match(
 assert.match(shell, /padStart\(2, '0'\) \+ ' \/ ' \+ String\(total\)\.padStart\(2, '0'\)/);
 assert.doesNotMatch(style, /counter\(story\)|learn-book-edges|learn-ribbon/);
 assert.doesNotMatch(editorial, /!important|box-shadow:(?!\s*none)/);
-assert.match(editorial, /grid-auto-columns: calc\(\(100% - 4 \* var\(--he-gap\)\) \/ 5\)/);
+// 2026-12-11 사용자 확정: 파스텔 선그림 카드 194×235, 2줄, 굵은 소제목·제목, 링크 파일 이름별 그림.
+assert.match(editorial, /grid-auto-columns: 194px;/);
+assert.match(editorial, /aspect-ratio: 194 \/ 235;/);
+assert.match(editorial, /grid-template-rows: repeat\(2, auto\);/);
+assert.match(editorial, /a\.learn-card small \{ order: -1;[^}]*font: 700 11px/);
+assert.match(shell, /function decorateLearnCards\(\)/);
+for (const slug of (shell.match(/learn\/([\w-]+)\.html"><span class="learn-icon">/g) || []).map((m) => m.split('/')[1].split('.')[0])) {
+  assert.match(shell, new RegExp("'" + slug + "': '<"), slug + ' 카드 그림 없음');
+}
 console.log('모바일 경제이야기 단일 카드·공통 패딩·이동/복원 검증 통과');

@@ -1,3 +1,10 @@
+## 2026-12-11 KST 경제이야기 카드 파스텔 선그림형(194×235)
+
+- 목적: 사용자 확정 "티스토리 운영 Tip 카드처럼" - 옅은 색 면 + 굵은 소제목·제목 + 오른쪽 아래 선 그림, 카드 크기 194×235.
+- 변경: `css/home-editorial.css` 경제이야기 카드를 194px 열·2줄·`aspect-ratio 194/235`·6px 모서리·`--lc-b` 기반 파스텔 면으로, 아이콘·↗·설명은 숨기고 소제목(11px 명조 굵게)을 제목 위로. 모바일(≤720px)은 같은 비율로 2열×2줄(오늘 오전의 정사각 타일 대체). `js/skin-shell.js` `decorateLearnCards`가 링크 파일 이름별 SVG 선 그림 22종을 `.learn-art`로 붙인다(마크업·링크·`.learn-icon` DOM 계약 유지, 쪽수·넘김은 기존 `initMobileStoryCarousel` 재사용). 제목은 style.css 명조 예외(12-11 복원)를 유지해 명조 굵게.
+- 검증: 로컬 `test/home-editorial-cards.html` PC 1024px 카드 194×235·그림 22/22·쪽수 01/03, 모바일 375px 152×184·01/06→02/06 넘김, 다크 대비 확인. `test_mobile_home_story_card.js`(기대값 갱신)·`test_utf8_asset_guard` 통과. `test_site_interactions.js`(8 fail)·`test_ui_ia` beginner_study·`test_common_spacing` carousel 2건은 변경 전 origin/master와 같은 기존 실패.
+- 배포: master → Pages. 미완료: 없음(운영 반영은 아래 보고 기준).
+
 ## 2026-12-11 KST 미국 홈 현물/선물 토글이 정규장 밖에서 안 바뀌던 문제
 
 - 목적: 사용자 지적 "선물 --> 현물 안바뀌네".
