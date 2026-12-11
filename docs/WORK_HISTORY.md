@@ -1,3 +1,8 @@
+## 2026-12-11 KST 티스토리 포스트 미리보기를 사이트 SKT형으로
+- 목적: 사용자 지시 "html로 만들 때 SKT 스타일로, 미리보기 때 보이게".
+- 변경: `scripts/tools/post_preview.js`(본문 HTML을 origin/master `style.css`·`css/briefing-post.css`·`js/skin-main.js`를 넣은 글 화면 틀로 감싸 사이트 배치 재사용, 복사 없음), `tistory-post-html` 스킬 6단계, `.gitignore`에 `posts/*.preview.html`.
+- 검증: 브라우저 창 1440px에서 왼쪽 제목·목차 8개·본문 24px, 좁은 폭에서 한 단 확인. 운영 화면 변경 없음.
+
 ## 2026-12-11 KST SKT형 스크롤 읽기 스킬 추가
 - 목적: 사용자 지시 "시장 이야기 SKT 스타일 skill로 만들자", 본인 전용·Codex도 같은 파일 사용.
 - 변경: `.claude/skills/skt-scroll-reading/SKILL.md`(원본 `css/briefing-post.css` `.nbp-layout`·`css/learn-cards.css` 수치 정리), `AGENTS.md`에 스킬 폴더 안내 한 줄. 화면 변경 없음.
