@@ -19,11 +19,12 @@ import market_temp_data
 class KricsTests(unittest.TestCase):
     def test_complete_unique_source_and_hierarchy(self):
         mapping = industry.load_map()
-        self.assertEqual(len(mapping), 2732)
+        # 신규 상장 자동 동기화(listing-sync)가 종목을 더하므로 고정 개수 대신 하한과 그룹 합계 일치를 본다.
+        self.assertGreaterEqual(len(mapping), 2732)
         self.assertEqual(len({r['sectorCode'] for r in mapping.values() if r.get('sectorCode')}), 9)
         self.assertEqual(len({r['industryCode'] for r in mapping.values() if r.get('industryCode')}), 24)
         self.assertTrue(all(r['industryCode'].startswith(r['sectorCode']) for r in mapping.values() if r.get('industryCode')))
-        self.assertEqual(sum(len(rows) for rows in industry.groups().values()), 2732)
+        self.assertEqual(sum(len(rows) for rows in industry.groups().values()), len(mapping))
         self.assertEqual(mapping['005930']['officialIndustry'], '반도체 및 디스플레이')
         self.assertEqual(mapping['373220']['officialIndustry'], '배터리 및 전기장비')
         self.assertEqual(mapping['035420']['officialSector'], '미디어·콘텐츠')
