@@ -90,14 +90,26 @@
         el.setAttribute('aria-live', 'off');
         el.innerHTML = '<div class="hdc-badge hdc-badge--clock">'
           // 2026-12-12 사용자 지시(날씨처럼 사실적으로): 아날로그 시계판. 기존 <time>은 스크린리더·datetime 계약용으로 남기고 화면에서는 숨긴다.
-          + '<svg class="hdc-dial" viewBox="0 0 100 100" aria-hidden="true"><g class="hdc-ticks"><line x1="50" y1="7" x2="50" y2="14" transform="rotate(0 50 50)" class="hdc-tick-major"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(30 50 50)"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(60 50 50)"/><line x1="50" y1="7" x2="50" y2="14" transform="rotate(90 50 50)" class="hdc-tick-major"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(120 50 50)"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(150 50 50)"/><line x1="50" y1="7" x2="50" y2="14" transform="rotate(180 50 50)" class="hdc-tick-major"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(210 50 50)"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(240 50 50)"/><line x1="50" y1="7" x2="50" y2="14" transform="rotate(270 50 50)" class="hdc-tick-major"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(300 50 50)"/><line x1="50" y1="9" x2="50" y2="14" transform="rotate(330 50 50)"/></g>'
-          + '<text class="hdc-dial-kst" x="50" y="70" text-anchor="middle">KST</text>'
-          + '<line class="hdc-hand hdc-hand--h" x1="50" y1="56" x2="50" y2="29"/>'
-          + '<line class="hdc-hand hdc-hand--m" x1="50" y1="58" x2="50" y2="18"/>'
-          + '<line class="hdc-hand hdc-hand--s" x1="50" y1="62" x2="50" y2="15"/>'
-          + '<circle class="hdc-pin" cx="50" cy="50" r="3"/></svg>'
+          + '<svg class="hdc-dial" viewBox="0 0 100 100" aria-hidden="true">'
+          // 2026-12-12 사용자 지시(경주 시계 샘플 참고, 그림은 새로 그림): 시침=결승 깃발, 분침=거북이, 초침=토끼.
+          + '<text class="hdc-dial-kst" x="50" y="80" text-anchor="middle">KST</text>'
+          + '<g class="hdc-hand hdc-hand--h"><line x1="50" y1="50" x2="50" y2="31" stroke="#8a6a3a" stroke-width="3.2" stroke-linecap="round"/>'
+          + '<path d="M50 31V20" stroke="#5c4422" stroke-width="1.6"/><path d="M50.5 20h9l-2.6 3.2 2.6 3.2h-9z" fill="#e0413a" stroke="#2a2e33" stroke-width=".8" stroke-linejoin="round"/></g>'
+          + '<g class="hdc-hand hdc-hand--m"><line x1="50" y1="50" x2="50" y2="25" stroke="#7cc242" stroke-width="2.6" stroke-linecap="round"/>'
+          + '<ellipse cx="50" cy="20" rx="6.4" ry="4.6" fill="#7cc242" stroke="#2a2e33" stroke-width=".9"/>'
+          + '<path d="M46.5 19.5q3.5-3 7 0M47 22l6-4.5" stroke="#4e8a22" stroke-width=".8" fill="none"/>'
+          + '<circle cx="57.2" cy="16.6" r="2.6" fill="#7cc242" stroke="#2a2e33" stroke-width=".9"/><circle cx="58" cy="16" r=".6" fill="#2a2e33"/>'
+          + '<path d="M45.5 23.5l-1 2.2M53.5 23.8l1 2" stroke="#2a2e33" stroke-width="1.2" stroke-linecap="round"/></g>'
+          + '<g class="hdc-hand hdc-hand--s"><line x1="50" y1="56" x2="50" y2="16" stroke="#9aa0a6" stroke-width="1.2" stroke-linecap="round"/>'
+          + '<ellipse cx="50" cy="12" rx="4.6" ry="3.4" fill="#fff" stroke="#2a2e33" stroke-width=".9"/><circle cx="45.6" cy="11" r="1.5" fill="#fff" stroke="#2a2e33" stroke-width=".7"/>'
+          + '<circle cx="54" cy="8.4" r="2.6" fill="#fff" stroke="#2a2e33" stroke-width=".9"/><circle cx="54.9" cy="8" r=".55" fill="#2a2e33"/>'
+          + '<path d="M53 6.2q-1.6-4.4-.4-5.2q1.2.4 1.6 4.8M55 6.2q.6-4.2 2-4.6q.9.9-.6 5" fill="#fff" stroke="#2a2e33" stroke-width=".8"/>'
+          + '<path d="M47.5 15l-1.2 2.4M52 15.2l.8 2.4" stroke="#2a2e33" stroke-width="1" stroke-linecap="round"/></g>'
+          + '<circle class="hdc-pin" cx="50" cy="50" r="2.6"/></svg>'
           + '<time class="hdc-time"></time></div>'
-          + '<div class="hdc-badge hdc-badge--cal"><i class="hdc-ring" aria-hidden="true"></i><span class="hdc-sub hdc-month"></span><strong class="hdc-day"></strong><span class="hdc-sub hdc-weekday"></span></div>'
+          + '<div class="hdc-badge hdc-badge--cal"><i class="hdc-ring" aria-hidden="true"></i><span class="hdc-sub hdc-month"></span><strong class="hdc-day"></strong><span class="hdc-sub hdc-weekday"></span>'
+          // 2026-12-12 사용자 지시(일력 샘플 그림): 뜯어 떨어진 어제 장. 장식이라 읽지 않는다.
+          + '<span class="hdc-torn" aria-hidden="true"></span></div>'
           + '<div class="hdc-badge hdc-badge--weather hdc-weather" data-state="empty">'
           + '<span class="hdc-fx" aria-hidden="true"></span><svg class="hdc-icon" viewBox="0 0 30 30" aria-hidden="true"></svg>'
           + '<span class="hdc-temp">–</span><span class="hdc-sub hdc-cond">날씨</span></div>';
@@ -168,6 +180,8 @@
           timeEl.setAttribute('datetime', p.date.replace(/\./g, '-') + 'T' + p.hh + ':' + p.mm + '+09:00');
           monthEl.textContent = p.month + '월';
           dayEl.textContent = String(p.day);
+          var y = new Date(now + 9 * 60 * 60 * 1000 - 24 * 60 * 60 * 1000);
+          calEl.querySelector('.hdc-torn').textContent = String(y.getUTCDate());
           weekdayEl.textContent = p.weekday;
           el.setAttribute('aria-label', '한국 시간 ' + p.date + ' ' + p.weekday + ' ' + p.hh + '시 ' + p.mm + '분');
           lastText = text;

@@ -68,45 +68,56 @@ body#tt-body-index .home-editorial-page .hdc-weather[data-state="empty"] .hdc-ic
 body#tt-body-index .home-editorial-page .hdc-temp { display: block; color: var(--hdc-ink); font: 400 13px/1.1 var(--font-ui, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
 /* 2026-12-12 사용자 지시(날씨처럼 사실적으로): 시계=아날로그 손목시계판, 달력=빨간 머리띠가 있는 일력. 크기·원형 자리는 그대로. */
 body#tt-body-index .home-editorial-page .hdc-badge--clock {
-  position: relative; padding: 0; border: 0;
-  background: radial-gradient(circle at 50% 50%, #fdfdfc 0 58%, #eceae5 70%, #d9d6cf 71%, #f4f2ee 76%, #a9a6a0 88%, #e7e5e0 94%, #8e8b85 100%);
-  box-shadow: 0 2px 4px rgba(0,0,0,.18), inset 0 1px 1px rgba(255,255,255,.9);
+  /* 경주 시계: 무늬 없는 흰 판 + 가는 검은 테두리, 판 아래쪽 은은한 그림자. */
+  position: relative; padding: 0; border: 1.5px solid #1f2226;
+  background: radial-gradient(circle at 45% 35%, #ffffff 0 45%, #f1f1ef 80%, #e4e4e1 100%);
+  box-shadow: 0 3px 6px rgba(0,0,0,.14);
 }
-body#tt-body-index .home-editorial-page .hdc-dial { display: block; width: 100%; height: 100%; }
-body#tt-body-index .home-editorial-page .hdc-ticks line { stroke: #8a8f96; stroke-width: 1.4; stroke-linecap: round; }
-body#tt-body-index .home-editorial-page .hdc-ticks .hdc-tick-major { stroke: #2a2e33; stroke-width: 2.6; }
-body#tt-body-index .home-editorial-page .hdc-dial-kst { fill: #8a8f96; font: 600 8px var(--font-ui, system-ui, sans-serif); letter-spacing: .08em; }
-body#tt-body-index .home-editorial-page .hdc-hand { stroke-linecap: round; filter: drop-shadow(0 1px .8px rgba(0,0,0,.3)); }
-body#tt-body-index .home-editorial-page .hdc-hand--h { stroke: #2a2e33; stroke-width: 5; }
-body#tt-body-index .home-editorial-page .hdc-hand--m { stroke: #2a2e33; stroke-width: 3.2; }
-body#tt-body-index .home-editorial-page .hdc-hand--s { stroke: #e0413a; stroke-width: 1.4; }
-body#tt-body-index .home-editorial-page .hdc-pin { fill: #e0413a; stroke: #fff; stroke-width: 1; }
+body#tt-body-index .home-editorial-page .hdc-dial { display: block; width: 100%; height: 100%; overflow: visible; }
+body#tt-body-index .home-editorial-page .hdc-dial-kst { fill: #9aa0a6; font: 600 7px Pretendard, var(--font-ui, system-ui, sans-serif); letter-spacing: .08em; }
+body#tt-body-index .home-editorial-page .hdc-hand { filter: drop-shadow(0 1px .8px rgba(0,0,0,.25)); }
+body#tt-body-index .home-editorial-page .hdc-pin { fill: #1f2226; }
 body#tt-body-index .home-editorial-page .hdc-badge--clock .hdc-time { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 2026-12-12 사용자 지시(일력 샘플 그림): 원 대신 뜯어 쓰는 일력 - 빨간 머리판·링 2개·겹친 종이, 오른쪽 아래에 뜯겨 떨어진 어제 장. */
 body#tt-body-index .home-editorial-page .hdc-badge--cal {
-  position: relative; overflow: visible; border: 0; gap: 0; justify-content: flex-start; padding-top: 0;
-  background: linear-gradient(180deg, #d94a3f 0 31%, #b8352c 31% 33%, #fffdf8 33% 100%);
-  box-shadow: 0 1px 0 #ece8e1, 0 2px 0 #fffdf8, 0 3px 0 #e2ddd4, 0 4px 0 #fbf8f2, 0 5px 4px rgba(0,0,0,.18);
-  -webkit-clip-path: none; clip-path: none;
+  position: relative; overflow: visible; border: 0; border-radius: 0; gap: 0; justify-content: flex-start; padding: 0;
+  width: calc(var(--hdc-size) * 1.2); background: transparent; box-shadow: none;
+}
+body#tt-body-index .home-editorial-page .hdc-badge--cal::before {
+  /* 종이 묶음: 위 빨간 머리판 아래로 흰 장이 겹쳐 아래 모서리가 살짝 벌어진다. */
+  content: ""; position: absolute; left: 4%; top: 28%; width: 70%; height: 66%; z-index: 0;
+  background: #fffdf8; border: 1.2px solid #2a2e33; border-top: 0; border-radius: 0 0 3px 3px;
+  box-shadow: 1.5px 1.5px 0 -0.2px #fffdf8, 1.5px 1.5px 0 1px #2a2e33, 3px 3px 0 -0.2px #fffdf8, 3px 3px 0 1px #2a2e33, 4px 5px 5px rgba(0,0,0,.15);
 }
 body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-ring {
-  position: absolute; top: -3px; left: 50%; width: 22px; height: 7px; transform: translateX(-50%);
-  background: radial-gradient(circle at 3px 3.5px, #6b6f75 0 2.2px, transparent 2.6px), radial-gradient(circle at 19px 3.5px, #6b6f75 0 2.2px, transparent 2.6px);
+  position: absolute; top: 0; left: 12%; width: 54%; height: 16%; z-index: 3;
+  background:
+    radial-gradient(circle at 18% 70%, transparent 0 1.6px, #8a8f96 1.8px 2.8px, transparent 3px),
+    radial-gradient(circle at 82% 70%, transparent 0 1.6px, #8a8f96 1.8px 2.8px, transparent 3px);
 }
-body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-month { display: block; height: 31%; padding-top: 7%; box-sizing: border-box; color: #fff; font-weight: 700; font-size: 8px; line-height: 1; }
-body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-day { margin-top: 5%; color: #23262a; font-weight: 600; font-family: Georgia, 'Times New Roman', serif; }
-body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-weekday { color: #7d838a; }
+body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-month {
+  position: absolute; left: 3%; top: 11%; width: 72%; height: 19%; z-index: 2; padding: 0; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #ec5b43, #d9432f); border: 1.2px solid #2a2e33; border-radius: 3px 3px 1px 1px;
+  color: #fff; font: 700 7.5px/1 Pretendard, var(--font-ui, system-ui, sans-serif);
+}
+body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-day {
+  position: absolute; left: 4%; top: 37%; width: 70%; z-index: 1; margin: 0; text-align: center;
+  color: #1f2226; font: 800 20px/1 Pretendard, var(--font-ui, system-ui, sans-serif); letter-spacing: -.03em;
+}
+body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-weekday { font-family: Pretendard, var(--font-ui, system-ui, sans-serif); position: absolute; left: 4%; top: 72%; width: 70%; z-index: 1; text-align: center; color: #7d838a; }
 body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="0"] :is(.hdc-day, .hdc-weekday) { color: #d0342c; }
 body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="6"] :is(.hdc-day, .hdc-weekday) { color: #2d64c8; }
-html.dark body#tt-body-index .home-editorial-page .hdc-badge--clock {
-  background: radial-gradient(circle at 50% 50%, #23272d 0 58%, #1b1e23 70%, #3a3f46 71%, #2a2e34 76%, #5a6068 88%, #2c3036 94%, #6b7178 100%);
+body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-torn {
+  position: absolute; right: -4%; bottom: -16%; z-index: 4; width: 36%; height: 26%;
+  display: flex; align-items: center; justify-content: center;
+  background: #fffdf8; border: 1.2px solid #2a2e33; border-radius: 1px 6px 2px 8px / 1px 10px 2px 4px;
+  transform: rotate(-16deg) skewX(-6deg); box-shadow: 1px 2px 3px rgba(0,0,0,.18);
+  color: #1f2226; font: 800 8px/1 Pretendard, var(--font-ui, system-ui, sans-serif);
 }
-html.dark body#tt-body-index .home-editorial-page .hdc-ticks .hdc-tick-major,
-html.dark body#tt-body-index .home-editorial-page :is(.hdc-hand--h, .hdc-hand--m) { stroke: #e6e8eb; }
-html.dark body#tt-body-index .home-editorial-page .hdc-badge--cal {
-  background: linear-gradient(180deg, #b23b32 0 31%, #8e2d26 31% 33%, #2a2e34 33% 100%);
-  box-shadow: 0 1px 0 #1d2025, 0 2px 0 #2a2e34, 0 3px 0 #1d2025, 0 4px 0 #262a30, 0 5px 4px rgba(0,0,0,.4);
-}
-html.dark body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-day { color: #e6e8eb; }
+html.dark body#tt-body-index .home-editorial-page .hdc-badge--clock { border-color: #9aa1a9; }
+html.dark body#tt-body-index .home-editorial-page .hdc-badge--cal :is(.hdc-month, .hdc-torn) { border-color: #9aa1a9; }
+html.dark body#tt-body-index .home-editorial-page .hdc-badge--cal::before { border-color: #9aa1a9; box-shadow: 1.5px 1.5px 0 -0.2px #fffdf8, 1.5px 1.5px 0 1px #9aa1a9, 3px 3px 0 -0.2px #fffdf8, 3px 3px 0 1px #9aa1a9; }
 /* 2026-12-12 사용자 지시("좀 사실적으로, 실제 비오는 모습"): 날씨 원을 하늘이 보이는 작은 창으로 - 상태별 하늘색 + 그라데이션 해·달·구름(JS)
    + 비·눈·안개·번개 움직임. 결측(data-state=empty)은 기존 흰 원 그대로. 움직임 줄이기 설정이면 멈춘다. */
 body#tt-body-index .home-editorial-page .hdc-weather[data-state="ok"] {
@@ -933,8 +944,9 @@ html.dark .home-us-seg[aria-pressed="true"] { background: rgba(255,255,255,.16);
   body#tt-body-index .home-editorial-page .hdc-weather[data-state="ok"] .hdc-icon { width: 18px; height: 18px; }
   body#tt-body-index .home-editorial-page .hdc-temp { font-size: 11px; }
   body#tt-body-index .home-editorial-page .hdc-month { display: none; }
-  body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-month { display: block; font-size: 6px; }
-  body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-day { margin-top: 2%; }
+  body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-month { display: flex; font-size: 5.5px; }
+  body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-day { font-size: 15px; }
+  body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-torn { font-size: 7px; }
 
   /* 설명 문구 숨김 */
   body#tt-body-index .home-card-heading > div:not(.home-cb-wrap) > span,
