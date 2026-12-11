@@ -2819,10 +2819,14 @@
   // 실제 시간대와는 다른 순간을 가리키게 되지만, 이 차트는 절대시각이 아니라 "장중
   // 몇 시 몇 분"이라는 표시만 중요하므로 문제없다(다른 시간대 방문자가 봐도 거래소
   // 기준 시각이 그대로 보여야 한다는 요구사항과도 맞음).
+  // 2026-12-11 사용자 지적(LG씨엔에스 1분봉): 오늘 봉만 남기면 장 시작마다 이평선이 처음부터 다시 그려지고
+  // 왼쪽으로 밀어 볼 이전 봉이 없다. MTS처럼 받은 직전 거래일 봉도 정규장 범위로 이어 붙인다(시각 정렬·중복 제거).
   function minuteRowsToBars(rows) {
-    var latestDate = rows.reduce(function (max, r) { return r.date > max ? r.date : max; }, '');
+    var seen = {};
     return rows
-      .filter(function (r) { return r.date === latestDate && r.time >= '09:00' && r.time <= '15:20'; })
+      .filter(function (r) { return r && r.date && r.time >= '09:00' && r.time <= '15:20'; })
+      .sort(function (a, b) { var x = a.date + a.time, y = b.date + b.time; return x < y ? -1 : x > y ? 1 : 0; })
+      .filter(function (r) { var k = r.date + r.time; if (seen[k]) return false; seen[k] = 1; return true; })
       .map(function (r) {
         return {
           date: Math.floor(new Date(r.date + 'T' + r.time + ':00Z').getTime() / 1000),
@@ -3621,6 +3625,8 @@
       refreshVolumeLegend();
 
       if (savedRange) chart.timeScale().setVisibleRange(savedRange);
+      // 분봉은 직전 거래일 봉까지 받으므로 처음엔 최근 120봉만 보여 주고 나머지는 왼쪽으로 밀어 본다.
+      else if (timeframe === 'minute' && bars.length > 120) chart.timeScale().setVisibleLogicalRange({ from: bars.length - 120, to: bars.length + 2 });
       else chart.timeScale().fitContent();
       if (savedPrice && chart.priceScale('right').setVisibleRange) chart.priceScale('right').setVisibleRange(savedPrice);
       if (timeframe !== 'minute' && global.NineChartData && (/^[0-9A-Z]{6}$/i.test(String(state.selectedCode || '')) || isUsChart)) {
