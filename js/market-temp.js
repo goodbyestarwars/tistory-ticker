@@ -1470,8 +1470,9 @@
     try { document.dispatchEvent(new CustomEvent('nine:hot-sector', { detail: { sector: name } })); } catch (e) {}
   }
 
-  function renderHotTheme_(row) {
-    var strip = document.querySelector('[data-hot-theme]');
+  // target·onGo(2026-12-11): 대동여지도가 같은 HOT 줄을 자기 화면에 그리고, 누르면 그 섹터로 이동하게 한다.
+  function renderHotTheme_(row, target, onGo) {
+    var strip = target || document.querySelector('[data-hot-theme]');
     if (!strip) return;
     if (!row || !row.industry) { strip.hidden = true; announceHotSector_(null); return; }
     announceHotSector_(String(row.industry));
@@ -1504,6 +1505,7 @@
     strip.tabIndex = 0;
     strip.onclick = strip.onkeydown = function (event) {
       if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
+      if (onGo) { if (event.type === 'keydown') event.preventDefault(); onGo(row); return; }
       var card = document.querySelector('.mt-sf-card');
       if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
@@ -1553,6 +1555,17 @@
       button.setAttribute('aria-expanded', open ? 'false' : 'true');
     };
   }
+
+  // 2026-12-11 사용자 지시("대동여지도에도 로봇이 HOT인걸 알 수 있게"): 증시온도와 같은 원본(/industry-flow hotSector)·
+  // 같은 판정(hotFromPayload_)을 대동여지도(js/market-map.js)가 그대로 쓰도록 공개한다. 새 조회 경로를 만들지 않는다.
+  global.NineHotSector = {
+    load: function () {
+      return loadCommonSectorFlow_().then(function (payload) { return hotFromPayload_(payload, commonSectorRows_(payload)); });
+    },
+    // 🔥(HOT)은 증시온도 HOT 줄과 같이 평균 상승일 때만이다. 하락·미확인이면 HOT으로 표시하지 않는다.
+    isHot: function (row) { var rate = row && indicatorNumber_(row.avg_change_rate); return !!(row && row.industry && rate !== null && rate > 0); },
+    render: renderHotTheme_
+  };
 
   function loadSectorFlow_(container) {
     var mount = container.querySelector('[data-sector-flow]');
@@ -1747,7 +1760,7 @@
       if (!document.querySelector('link[data-market-map-css]')) {
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/market-map.css?v=20261206-history-cards';
+        link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/market-map.css?v=20261211-hot';
         link.setAttribute('data-market-map-css', '1');
         document.head.appendChild(link);
       }
@@ -1760,7 +1773,7 @@
       if (global.MarketMap) return finish();
       return new Promise(function (resolve, reject) {
         var script = document.createElement('script');
-        script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/market-map.js?v=20261210-rate-sort';
+        script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/market-map.js?v=20261211-hot';
         script.async = true;
         script.onload = resolve;
         script.onerror = function () { reject(new Error('시장 지도 화면을 불러오지 못했습니다.')); };

@@ -183,3 +183,6 @@ html.dark #market-temp .mtm-legend-group {color:#8fd3d0;}
 @media (max-width:760px) {
   #market-temp .mtm-graph {height:520px;}
 }
+/* 2026-12-11 증시온도 HOT 섹터 표시(지도 목록 배지·HOT 줄 간격) */
+#market-temp .mtm-hot-tag {display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--num-up,#e5484d);color:#fff;font-size:10px;font-weight:700;line-height:1.5;vertical-align:middle;}
+#market-temp .mtm-hot-strip {margin:0 0 8px;}

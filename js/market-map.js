@@ -351,7 +351,7 @@
       {l:plot.r-340,r:plot.r-15,t:plot.b-50,b:plot.b}
     ],labelsByKey={};
     lay.points.filter(function(p){return p.node.kind==='group';}).forEach(function(p){
-      var full=p.node.name.replace(/^KRICS 업종 · /,'');
+      var full=hotPrefix(state,p.node.name)+p.node.name.replace(/^KRICS 업종 · /,'');
       var name=full.length>14?full.slice(0,13)+'…':full;
       var width=Array.from(name).reduce(function(n,c){return n+(c.charCodeAt(0)>255?16:8.6);},0)+8;
       var candidates=[];
@@ -445,6 +445,9 @@
     detail+='<a class="mtm-detail-open" href="/page/stock-search?code='+encodeURIComponent(stock.code)+'">종목정보 자세히 보기</a>';
     return detail;
   }
+  // 2026-12-11: 증시온도 HOT 섹터(NineHotSector, 같은 공통 섹터 이름)를 지도·목록·분야 선택에 🔥로 표시한다.
+  function isHotName(state,name){return !!(state&&state.hot&&name===state.hot);}
+  function hotPrefix(state,name){return isHotName(state,name)?'🔥 ':'';}
   function nodeBusinessRow(state,node,index) {
     var isCompany=node.kind==='stock',selected=isCompany&&state.selectedCode===node.code;
     var members=!isCompany&&node.rows?node.rows.slice().sort(function(a,b){return (b.cap||0)-(a.cap||0);})
@@ -453,7 +456,8 @@
     return '<button type="button" data-mtm-list-node="'+esc(node.key)+'"'
       +' class="mtm-list-row'+(selected?' is-active':'')+'">'
       +'<span class="mtm-list-number '+(isCompany?'mtm-number-stock':'mtm-number-group')+'">'+(isCompany?String(index+1).padStart(2,'0'):'·')+'</span>'
-      +'<span class="mtm-list-name"><strong>'+esc(node.name)+'</strong>'
+      +'<span class="mtm-list-name"><strong>'+(!isCompany&&isHotName(state,node.name)?'<span aria-hidden="true">🔥</span> ':'')+esc(node.name)
+      +(!isCompany&&isHotName(state,node.name)?' <b class="mtm-hot-tag">오늘 HOT</b>':'')+'</strong>'
       +'<small>'+((isCompany?esc(node.code)+' · '+money(node.price)+'원':node.total+'개 종목 · 비교 가능 '+node.coverage+'개'))+'</small>'
       +'<span class="mtm-list-business" title="'+esc(business)+'">'+esc(business)+'</span></span>'
       +'<span class="mtm-list-value mtm-'+klass(node.rate)+'">'+pct(node.rate)
@@ -500,8 +504,9 @@
       // 사업분야에 못 넣은 종목은 공식 업종 노드로 모으고, 같은 이름의 사업분야와 구분해 표시한다.
       var official=/^KRICS 업종 · /.test(key);
       var name=official?key.replace(/^KRICS 업종 · /,'')+' (KRICS 업종)':key;
-      nodes.push({id:'g:'+key,kind:'group',key:key,name:name,count:g.rows.length,rate:rate,cap:null,official:official,
-        focus:key===state.category,
+      var hot=!official&&isHotName(state,key);
+      nodes.push({id:'g:'+key,kind:'group',key:key,name:(hot?'🔥 ':'')+name,count:g.rows.length,rate:rate,cap:null,official:official,
+        focus:key===state.category||hot,
         tip:name+' · 표시 종목 '+g.rows.length+'개'+(rate===null?'':' · 평균 오늘 '+pct(rate))});
       g.rows.forEach(function(stock){links.push(['g:'+key,'s:'+stock.code]);});
     });
@@ -568,7 +573,8 @@
   function draw(state) {
     var root=state.root,view=summary(state),graphView=state.view==='graph',
       lay=graphView?{points:[],missing:[]}:layout(view.nodes);
-    root.querySelector('[data-mtm-headline]').textContent=state.search.trim()?'검색 결과':state.category||state.industry||state.sector||(state.mode==='business'?'사업분야 전체':'전체 산업');
+    var headline=state.search.trim()?'검색 결과':state.category||state.industry||state.sector||(state.mode==='business'?'사업분야 전체':'전체 산업');
+    root.querySelector('[data-mtm-headline]').textContent=hotPrefix(state,headline)+headline;
     var overview=!state.sector&&!state.industry&&!state.category&&!state.search.trim();
     root.querySelector('[data-mtm-scope]').textContent=(state.catalogUnavailable?'상장 사전 조회 실패 · 현재 분류 ':'분류·상장 사전 ')+state.candidates.length+'종목 · 현재 시세 '+state.quotes.length+'종목 · 지도 '+view.valid.length+'개'+(overview?(graphView?' · 관계도는 분류된 전체 종목 표시 · 시세 확인 '+(Object.keys(state.extraQuotes||{}).length+state.quotes.length)+'종목':' · 전체 개요는 업종별 표본'):' · 선택 범위 '+view.rows.length+'종목');
     root.querySelector('[data-mtm-category]').innerHTML=categoryOptions(state);
@@ -631,7 +637,7 @@
     var chosen=state.mode==='business'?state.category:(state.industry?JSON.stringify([state.sector,state.industry]):'');
     return '<option value="">'+(state.mode==='business'?'사업분야 전체':'세부 섹터 전체')+'</option>'+Object.keys(groups).sort(function(a,b){return a.localeCompare(b,'ko-KR');}).map(function(key){
       var label=state.mode==='business'?key:Array.from(new Set(JSON.parse(key))).join(' / ');
-      return '<option value="'+esc(key)+'"'+(key===chosen?' selected':'')+'>'+esc(label)+' · '+groups[key]+'종목</option>';
+      return '<option value="'+esc(key)+'"'+(key===chosen?' selected':'')+'>'+hotPrefix(state,label)+esc(label)+' · '+groups[key]+'종목'+(isHotName(state,label)?' (오늘 HOT)':'')+'</option>';
     }).join('');
   }
   // 관계도 전체 개요: 표본(첫 조회) 밖 종목의 시세를 기존 공통 API 300종목 단위로 순차 조회한다(RS는 표본만).
@@ -708,6 +714,7 @@
       +'<header class="mtm-header"><div><span class="mtm-eyebrow">9PAY MARKET ATLAS</span>'
       +'<h1>길 위에는 신분도 없고 귀천도 없다</h1><p>사업분야별로 회사를 찾고 시장 흐름을 비교하세요.</p></div>'
       +'</header>'
+      +'<div class="mt-hot-strip mtm-hot-strip" data-mtm-hot hidden></div>'
       +'<div class="mtm-toolbar"><div class="mtm-segments" role="group" aria-label="시장 구분">'
       +'<button type="button" data-mtm-market="ALL" aria-pressed="true">전체</button>'
       +'<button type="button" data-mtm-market="KOSPI" aria-pressed="false">KOSPI</button>'
@@ -803,11 +810,31 @@
     dialog.addEventListener('click',function(e){var r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();});
     dialog.addEventListener('close',function(){var code=state.selectedCode;state.selectedCode='';draw(state);var back=container.querySelector('[data-mtm-list-node="'+code+'"]');if(back)back.focus();});
     draw(state);
+    loadHot(state);
     Promise.all([assetOr(ensureBusinessCategories(),{}),assetOr(loadCompanyDescriptions(state),null),assetOr(ensureListingCatalog(),{map:{},etfs:[],unavailable:true})]).then(function(values){
       if(state.profileStatus==='loading')state.profileStatus='error';
       state.catalogUnavailable=!!values[2].unavailable;
       state.candidates=chooseCandidates(wics,values[0],state.profiles,values[2].map,values[2].etfs);state.taxonomyLoading=false;draw(state);load(state);
     });
+  }
+  // 증시온도와 같은 HOT 줄을 지도 위에 두고, 누르면 그 공통 섹터를 연다(분야 선택과 같은 경로).
+  function loadHot(state){
+    var hs=global.NineHotSector,strip=state.root.querySelector('[data-mtm-hot]');
+    if(!hs||typeof hs.load!=='function'||!strip)return;
+    hs.load().then(function(row){
+      state.hot=hs.isHot(row)?String(row.industry):'';
+      hs.render(row,strip,function(hot){
+        // 분야 선택 목록과 같은 [sector, industry] 짝으로 연다(세부 섹터 이름 우선, 없으면 상위 섹터).
+        var name=String(hot.industry||''),match=state.candidates.find(function(c){return c.industry===name;})||state.candidates.find(function(c){return c.sector===name;});
+        if(!match)return;
+        if(state.mode!=='wics'){state.mode='wics';var mode=state.root.querySelector('[data-mtm-mode]');if(mode)mode.value='wics';}
+        var input=state.root.querySelector('[data-mtm-search]');if(input)input.value='';
+        state.search='';state.category='';state.sector=match.sector;state.industry=match.industry===name?name:'';
+        state.page=0;state.groupPage=0;state.selectedCode='';draw(state);load(state);
+        var card=state.root.querySelector('.mtm-chart-card');if(card&&card.scrollIntoView)card.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+      draw(state);
+    }).catch(function(){/* HOT 자료가 없으면 지도는 그대로 둔다 */});
   }
   global.MarketMap={init:init,chooseCandidates:chooseCandidates,grouped:grouped,getRS:getRS,layout:layout,nodesOf:nodesOf,
     viewport:viewport,zoomAt:zoomAt,businessSummary:businessSummary,businessLine:businessLine,nodeBusinessRow:nodeBusinessRow,businessTags:businessTags,scopeCandidates:scopeCandidates,graphData:graphData};
