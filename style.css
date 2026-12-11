@@ -2372,8 +2372,7 @@ html body#tt-body-index .guest-news .home-section-heading > div > strong {
     font-size: 12px !important;
     line-height: 1.5 !important;
   }
-  /* Explicit serif exceptions: brand banner, story label and preview titles. */
-  html body .nav-logo .nav-logo-name,
+  /* Explicit serif exceptions: story label and preview titles. */
   html body .learn-intro h2,
   html body .learn-intro h2 *,
   html body .site-footer-learn a.learn-card b,
@@ -2383,6 +2382,11 @@ html body#tt-body-index .guest-news .home-section-heading > div > strong {
 html body .feed .briefing-shelf .post-title,
 html body .feed .briefing-shelf .post-title * {
     font-weight: 700; font-family: var(--font-serif) !important;
+  }
+  /* 2026-12-11 사용자 지적("배너 폰트 굵기 변경 하라고 한 적 없는데"): 카드형 정리(9166c505)가 제목 공통 규칙을
+     지우면서 로고가 명조 800으로 바뀌었다. 로고는 UI_GUIDE(2026-10-08) 규칙대로 Noto Serif KR 400, 자간 -.01em. */
+  html:not(.font-gothic) body .nav-logo .nav-logo-name {
+    font-family: var(--font-serif) !important; font-weight: 400 !important; letter-spacing: -0.01em !important;
   }
   /* 2026-12-11 복원: 카드형 정리 때 지워진 명조 예외(영역 제목·경제이야기 제목·미리보기/이야기 카드 제목)를 원래 목록으로 되돌린다. */
   html body#tt-body-index .home-briefing-section .briefing-carousel-track .post-title,
