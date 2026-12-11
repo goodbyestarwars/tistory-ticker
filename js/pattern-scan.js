@@ -1879,6 +1879,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         +(n && n.persistenceError?' · 저장 오류: '+escapeHtml(n.persistenceError):'')
         +(n && n.queueDropped?' · 수신 누락 '+escapeHtml(n.queueDropped):'')+'</div>';
     }
+    if(activeTab==='liveFlow')notice+=todaySignalsHtml();
     if(activeTab==='longTermQuality') {
       var f=scanData && scanData.longTermFilter;
       notice='<div class="ps-unified-note">'+(f?'기술 후보 '+f.technical+' · 통과 '+f.passed+' · 제외 '+f.excluded+'<br>'+Object.keys(f.reasonCounts || {}).map(function(k){return escapeHtml((f.reasonLabels || {})[k] || k)+' '+f.reasonCounts[k];}).join(' · '):'재무 검증 결과를 준비 중이다. 미확인 종목은 표시하지 않는다.')+'</div>';
@@ -1888,6 +1889,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     list.innerHTML=notice+(items.length?'<div class="ps-list-head" aria-hidden="true"><span>순번</span><span>종목</span><span>최근 20일 흐름</span><span>패턴·단계</span><span>가격·등락률</span><span>관측·재무</span></div>':noRows)
       +items.map(function(it,i){return '<div class="ps-item ps-unified-item" data-code="'+escapeHtml(it.code)+'" tabindex="0" role="button"><span class="ps-rank">'+(i+1)+'</span><div class="ps-stock"><span class="ps-name">'+stockIconHtml(it.code)+escapeHtml(it.name || it.code)+'</span><span class="ps-code">'+escapeHtml(it.code)+'</span></div><div class="ps-mini-chart-wrap">'+miniChartHtml(it)+'</div><div class="ps-pattern-tags">'+it.members.map(memberTagHtml).join('')+'</div><div class="ps-quote"><span class="ps-price">'+(it.price==null?'미수신':fmt(it.price))+'</span><span class="ps-rate '+chgClass(it.changeRate)+'">'+chgSign(it.changeRate)+'</span><small>'+escapeHtml(it._quoteBasis || (it.date || '')+' 스캔 시점')+'</small></div><div class="ps-observation">'+financialHtml(it)+it.members.filter(function(m){return m.key==='ninepayLive';}).map(function(m){var r=m.item;return '<span>70% 최초 '+npTime(r.first70At)+' · 비율 '+(r.volumeRatio==null?'미수신':'≥'+npNumber(r.volumeRatio*100,'%',1))+'<br>신호 '+npTime(r.signalAt)+' · '+npNumber(r.signalPrice,'원')+' · 수신 '+npTime(r.at)+'<br>'+(r.volumeMissing?'거래량 결측 · ':'')+(r.entryInvalid?'진입 무효 · ':'')+(r.priority80?'80% 우선':'80% 미확인')+'</span>';}).join('')+'<small>원래 패턴별 근거는 상세에서 확인</small></div></div>';}).join('');
     list.querySelectorAll('.ps-item').forEach(function(el){function open(){var row=items.filter(function(it){return it.code===el.getAttribute('data-code');})[0];var chosen=row.members.filter(function(m){return m.key===historySource;})[0]||row.members[0];openDetail(container,Object.assign({},chosen.item,{_sourceKey:chosen.key}));}el.addEventListener('click',open);el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});});
+    list.querySelectorAll('[data-today-signal]').forEach(function(b){b.addEventListener('click',function(){var code=b.getAttribute('data-today-signal');var s=(ninepayData.signals||[]).filter(function(x){return x.code===code;})[0]||{code:code};openDetail(container,Object.assign({},s,{_sourceKey:'ninepayLive'}));});});
     renderTrackSummary(container);
     // Counts refer to the selected original source, never a sum across patterns.
     var cache=trackedCache[scannerKey(activeTab)+'|active'], stats=cache && cache.data && cache.data.stats;
@@ -1896,6 +1898,18 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
   }
 
   // Keep one chart alive while live results replace their row markup.
+  // Today's 9Pay A/B signals stay listed after the live feed stops; read-only record, not an order.
+  function todaySignalsHtml() {
+    var n=ninepayData;
+    if(!n || n.ruleVersion!=='ab70-v1' || !Array.isArray(n.signals))return '';
+    var rows=n.signals.filter(publicStockVisible);
+    if(!rows.length)return '';
+    var live=!!(n.active && n.running);
+    return '<div class="ps-unified-note ps-today-signals"><strong>오늘 발생한 신호 '+rows.length+'건</strong> · '+(live?'장중 감시 중':'장 종료·신규 실시간 아님')+' · 기록만, 주문 아님'
+      +rows.slice().sort(function(a,b){return Number(a.signalAt||a.at)-Number(b.signalAt||b.at);}).map(function(s){
+        return '<br>'+npTime(s.signalAt||s.at)+' · <button type="button" class="ui-btn-text" data-today-signal="'+escapeHtml(s.code)+'">'+escapeHtml(s.name||s.code)+'</button> ('+escapeHtml(s.code)+') · '+escapeHtml((s.branches||[]).join('/')||'미확인')+' · 신호가 '+npNumber(s.signalPrice==null?s.price:s.signalPrice,'원');
+      }).join('')+'</div>';
+  }
   function renderList(container) {
     var detail=document.getElementById('psDetail');
     var placeholder=container.querySelector('#psList .de-chart-placeholder');
