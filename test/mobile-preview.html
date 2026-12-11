@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- 모바일·다크 화면 확인용 로컬 미리보기(2026-12-12 사용자 지시 "모바일도 니가 스스로 볼 수 있는 테스트 UI").
+     운영 데이터·로그인 없이 저장소의 실제 js/css에 가짜 응답만 넣어 그린다. 운영 배포 대상 아님(테스트 폴더).
+     사용: .claude/launch.json 의 "static"(python -m http.server 8777)으로 띄우고
+     http://localhost:8777/test/mobile-preview.html  (?dark=1 다크, ?only=badges|stories 한 영역만)
+     에이전트는 내장 브라우저 resize_window(mobile)로 375px 화면을 캡처한다. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9Pay 모바일 미리보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../css/home-market-board.css">
+<link rel="stylesheet" href="../css/home-editorial.css">
+<style>
+  .mp-note { font: 12px/1.5 Pretendard, sans-serif; color: #7d838a; margin: 16px 12px 6px; }
+  .mp-badges { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 12px; }
+</style>
+</head>
+<body id="tt-body-index">
+<div class="home-editorial-page">
+  <p class="mp-note" data-area="badges">홈 원형 배지 - 날씨 9가지 상태(가짜 응답)</p>
+  <div class="mp-badges" id="mpBadges" data-area="badges"></div>
+  <p class="mp-note" data-area="stories">시장 이야기 카드(가짜 글 4개)</p>
+  <div id="mpStories" data-area="stories"></div>
+</div>
+<script>
+  var q = new URLSearchParams(location.search);
+  if (q.get('dark') === '1') document.documentElement.classList.add('dark');
+  if (q.get('only')) document.querySelectorAll('[data-area]').forEach(function (el) { if (el.getAttribute('data-area') !== q.get('only')) el.hidden = true; });
+</script>
+<script src="../js/site-interactions.js"></script>
+<script src="../js/home-editorial.js"></script>
+<script>
+  // 1) 배지: home-switch-countdown.js 를 상태마다 다시 실행해 툴바 묶음을 하나씩 만든다.
+  var STATES = [[0, 1], [0, 0], [2, 1], [3, 1], [61, 1], [63, 0], [73, 1], [95, 0], [45, 1]];
+  var i = 0;
+  function nextBadge() {
+    if (i >= STATES.length) return;
+    var st = STATES[i++];
+    delete window.HomeSwitchCountdown;
+    document.querySelectorAll('.home-dashboard').forEach(function (e) { e.className = 'mp-done'; });
+    var w = document.createElement('div');
+    w.className = 'home-dashboard';
+    w.innerHTML = '<div class="home-market-toolbar"><div class="home-switch-countdown"></div></div>';
+    document.getElementById('mpBadges').appendChild(w);
+    window.NineHttp = { json: function () { return Promise.resolve({ current: { temperature_2m: -1.2, weather_code: st[0], is_day: st[1] } }); } };
+    var s = document.createElement('script');
+    s.src = '../js/home-switch-countdown.js?mp=' + i;
+    s.onload = function () { setTimeout(nextBadge, 50); };
+    document.body.appendChild(s);
+  }
+  nextBadge();
+
+  // 2) 시장 이야기: 티스토리 .post-card 모양의 가짜 글로 NineHomeBriefing.build 를 그대로 부른다.
+  var POSTS = [
+    ['2026. 12. 10.', '경영권 싸움에 새우는 행복하다 — 한진칼 8년의 전쟁과 M&A의 순기능', '기준일 2026.12.10(목) 오전 KST. 경영권을 놓고 대주주들이 다투는 사이 주식을 들고 있던 사람들은 어땠을까.'],
+    ['2026. 12. 4.', '코스피는 오르고 개인은 판다…지금 올라타도 될까?', '내릴 때는 끝없이 내릴 것 같더니 오를 때는 기다려주지 않는다. 코스피가 연일 오른다.'],
+    ['2026. 11. 27.', '젠슨 황의 귀환 2탄 : 그는 돌아왔지만, 돈은 돌아오지 않았다', '기준일 2026.11.27(금) 01:50 KST. 미국 11.25 정규장 종가 기준으로 AI 시장을 분석했다.'],
+    ['2026. 11. 23.', '왜 지금 증안기금 카드를 꺼냈나 ??', '11월 20일 코스피는 5.21% 내린 4,869.96에 마감했다. 5,000선이 다시 무너졌다.']
+  ];
+  var cards = POSTS.map(function (p) {
+    var c = document.createElement('article');
+    c.className = 'post-card';
+    c.setAttribute('data-cat', '마켓 브리핑');
+    c.innerHTML = '<div class="post-header"><span class="post-date">' + p[0] + '</span></div>'
+      + '<a href="#"><h2 class="post-title">' + p[1] + '</h2><p class="post-excerpt">' + p[2] + '</p></a>'
+      + '<div class="post-footer"><div class="post-footer-left"></div><div class="post-footer-right"><button class="btn-share" type="button">공유</button><a class="btn-read" href="#">더 보기 →</a></div></div>';
+    return c;
+  });
+  if (window.NineHomeBriefing) {
+    var section = window.NineHomeBriefing.build(cards);
+    document.getElementById('mpStories').appendChild(section);
+    window.NineHomeBriefing.initCarousel(section);
+  } else {
+    document.getElementById('mpStories').textContent = 'NineHomeBriefing 로드 실패';
+  }
+</script>
+</body>
+</html>
