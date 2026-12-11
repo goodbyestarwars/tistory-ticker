@@ -1352,14 +1352,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261210-cleanse';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261212-real-weather';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
     var dashboardSection = dashboard.firstElementChild;
     // Own the dependency at the asynchronous dashboard mount as well as in the skin.
     // The shared module guards duplicate loads and rebinds its existing timer.
-    loadHomeScript('https://goodbyestarwars.github.io/tistory-ticker/js/home-switch-countdown.js?v=20261208-clock-badges3', 'HomeSwitchCountdown')
+    loadHomeScript('https://goodbyestarwars.github.io/tistory-ticker/js/home-switch-countdown.js?v=20261212-real-weather', 'HomeSwitchCountdown')
       .then(function (countdown) { countdown.refresh(); })
       .catch(function (error) { console.warn('홈 원형 시계 초기화 실패', error); });
 
