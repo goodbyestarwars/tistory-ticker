@@ -12,6 +12,7 @@
 - 목적: 사용자 지적 "한국 증시 끝났는데 회색 처리 안해?" — 정규장 밖에도 지수·등락·수급이 컬러로 보였다.
 - 변경: `js/skin-main.js` applyHomeCleansing에 `data-home-kr-closed`(MarketHours.krCash().open=false)·`data-home-kr-futures-closed`(krFutures 정규장 밖) 토글, `css/home-market-board.css`에 회색 규칙. 아침 클렌징 중에는 클렌징이 우선. 값·캐시 불변.
 - 검증: 운영 페이지에 CSS·속성 주입해 국내 화면 회색 확인, utf8 가드 PASS.
+- 추가(같은 날, 사용자 "미국 장은 왜 회색으로 안변해?"): `data-home-us-closed`(MarketHours.us().trading=false, 주말·휴장) — 미국 지수 카드·업종·ETF 표 회색. 운영 주입 검증.
 
 ## 2026-12-12 KST 검색기: 낙폭과대 반등(단타 관찰 메뉴) 신규
 
