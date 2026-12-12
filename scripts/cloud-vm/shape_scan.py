@@ -18,16 +18,17 @@ import pattern_detect as pd
 
 VERSION = 'shape-selection-v1'
 GROUPS = ('liveFlow', 'trendBreakout', 'bottomFormation', 'pullbackRebreak', 'longTermQuality', 'leaderPullback',
-          'sideBreakout', 'upMarketLeader', 'oversoldRebound')
+          'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak')
 # 2026-11-20 독립 메뉴 leaderPullback(주도주 조용한 눌림)은 추가 키다. 이전 스냅샷에 없으면 빈 목록으로 채워 다른 메뉴를 막지 않는다.
 # 2026-12-02 sideBreakout(역배열 끝 옆배열 장대 돌파)·upMarketLeader(상승장 강한 종목)도 추가 키다.
 # 2026-12-12 oversoldRebound(낙폭과대 반등, 단타 관찰)도 추가 키다.
-OPTIONAL_GROUPS = ('leaderPullback', 'sideBreakout', 'upMarketLeader', 'oversoldRebound')
+# 2026-12-13 maRebreak(눌림·재돌파 단순형, 중장기 관찰)도 추가 키다. 기존 pullbackRebreak는 그대로 계산한다.
+OPTIONAL_GROUPS = ('leaderPullback', 'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak')
 TRACK_PREFIX = 'pattern:shape:'
 BENCHMARKS = ('KOSPI', 'KOSDAQ')
 EDGE_PREFIX = 'pattern:edge:'
 EDGE_KEYS = ('surgeNextDay', 'gapVolumeClose', 'rsHighResidual', 'quietLeaderPullback', 'timeLagAccumulation',
-             'revSideBreakout', 'upMarketLeader', 'oversoldRebound')
+             'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak')
 # 2026-11-20 관찰 전용: 주도주 조용한 눌림 중 최근 분기 실적 개선(earn_signal EARN) 종목만 따로 쌓는다(연구 'QLP & EARN').
 EARN_TRACK = 'quietLeaderPullbackEarn'
 
@@ -269,7 +270,10 @@ def refresh():
                                                                             rules=exit_plan.BREAKOUT_RULES, current='exit-sb2'),
                                  # 2026-12-12 낙폭과대 반등 매도 기준(exit-or1) 실제 추적.
                                  'oversoldRebound': exit_plan.track_summary(conn, EDGE_PREFIX + 'oversoldRebound',
-                                                                            rules=exit_plan.OVERSOLD_RULES, current='exit-or1')}
+                                                                            rules=exit_plan.OVERSOLD_RULES, current='exit-or1'),
+                                 # 2026-12-13 눌림·재돌파(단순형) 매도 기준(exit-mr1) 실제 추적.
+                                 'maRebreak': exit_plan.track_summary(conn, EDGE_PREFIX + 'maRebreak',
+                                                                      rules=exit_plan.MAREBREAK_RULES, current='exit-mr1')}
             except Exception as error:
                 exit_tracking = {'quietLeaderPullback': dict(version='exit-tracking-v1', status='error', error=type(error).__name__)}
             try:
