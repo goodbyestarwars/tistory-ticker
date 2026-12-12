@@ -8,6 +8,11 @@
 - 미완료: 배포 후 운영 모바일에서 DB 첫 표시 1년 재확인.
 
 
+## 2026-12-12 KST · 홈 국내 장 마감·휴장 회색 표시
+- 목적: 사용자 지적 "한국 증시 끝났는데 회색 처리 안해?" — 정규장 밖에도 지수·등락·수급이 컬러로 보였다.
+- 변경: `js/skin-main.js` applyHomeCleansing에 `data-home-kr-closed`(MarketHours.krCash().open=false)·`data-home-kr-futures-closed`(krFutures 정규장 밖) 토글, `css/home-market-board.css`에 회색 규칙. 아침 클렌징 중에는 클렌징이 우선. 값·캐시 불변.
+- 검증: 운영 페이지에 CSS·속성 주입해 국내 화면 회색 확인, utf8 가드 PASS.
+
 ## 2026-12-12 KST 검색기: 낙폭과대 반등(단타 관찰 메뉴) 신규
 
 - 목적: 사용자 승인("띄워") - 단타 진입 지표 탐색 결과(RSI14<=36 & 5일 -13%)를 기본+강화 1개 검색기로 화면·서버에 올림. 관찰 전용, 주문 연결 없음.
