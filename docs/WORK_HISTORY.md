@@ -1,4 +1,13 @@
 ## 2026-12-12 KST 모바일 종목 차트 첫 표시 기간 보정 + 모바일 자가 확인 페이지
+
+## 2026-12-13 KST 검색기: 눌림·재돌파를 단순형(20일선 재돌파 & 60일선 상승)으로 교체
+
+- 목적: 사용자 "기본으로 돌아가자" - 메뉴 7개를 조건 1~2개 단순형과 같은 자료·매도 규칙으로 비교, 단순형이 나은 눌림·재돌파만 교체(승인 "응"). 관찰 전용.
+- 변경: `js/auto-wave.js` `maRebreakOf`, `scripts/cloud-vm/shape_scan.js`(메뉴 `maRebreak`·exit-mr1), `shape_scan.py`(그룹·추적 키·exitTracking), `exit_plan.py` `MAREBREAK_RULES`, `js/pattern-scan.js`(중장기 메뉴 교체·설명·성적·추적 카드, 기존은 "이전 눌림·재돌파"로 숨김·보존), `scripts/research/simple_vs_current.py`, 테스트. 상세 SCN-20261213-MAREBREAK.
+- 검증: `test_ma_rebreak.js`·`test_breakout_edges.js`·`test_scanner_groups.js` 등 검색기 node 테스트 통과, `test_shape_selection.py`·`test_exit_plan.py` 27 passed(기준선과 동일).
+- 배포: master 병합 시 Pages·VM 자동. 첫 실제 후보는 다음 평일 20:10 스캔.
+- 미완료: 운영 응답·화면 확인, 성과 관측. 수박지표 근사 연구(통과 0)는 사용자 "접자"로 종료.
+
 ## 2026-12-13 KST 공개 GAS 호환 API 권한 검증
 
 - GAS 작업을 공개·회원·관리자로 분류하고 로그인 및 역할 확인을 캐시 조회 전에 수행한다. 보호 작업의 응답은 역할별 캐시에 저장한다.

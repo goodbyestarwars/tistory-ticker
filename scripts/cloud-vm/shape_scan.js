@@ -1,6 +1,7 @@
 'use strict';
 // One bounded Node worker per existing daily scan; shared browser engine, no provider calls.
 // argv[2]: stock JSONL, argv[3] (optional): {KOSPI:[{date,close}], KOSDAQ:[...]} stored index closes.
+// 2026-12-13 사용자 승인("응", 단순형 비교): 눌림·재돌파를 단순형 maRebreak(20일선 재돌파 & 60일선 상승)로 교체 - AW.maRebreakOf, 매도 기준 exit-mr1(주문 연결 없음). 기존 pullbackRebreak 계산은 보존.
 // 2026-12-12 사용자 승인("띄워"): 낙폭과대 반등(oversoldRebound) 단타 관찰 메뉴 추가 - AW.oversoldReboundOf, 매도 기준 exit-or1(주문 연결 없음).
 // 2026-12-02 사용자 승인: 역배열 끝 옆배열 장대 돌파(sideBreakout)·상승장 강한 종목(upMarketLeader) 독립 메뉴로 정식 승격(docs/ODORI_STUDY_2026-12-02.md).
 // 2026-11-20(2): 주도주 조용한 눌림을 독립 메뉴 leaderPullback으로 분리(사용자 지시: 기존과 같은 검색기 메뉴).
@@ -28,8 +29,13 @@ const EDGE={
  upMarketLeader:{group:'upMarketLeader',label:'상승장 강한 종목',horizon:'20거래일 고점',
    note:'KOSPI +1.5% 이상인 날 KOSPI보다 2%p 이상 더 오름 · 당일 +12% 초과·직전 20일 +20% 급등 이력 제외(테마 근사)'},
  oversoldRebound:{group:'oversoldRebound',label:'낙폭과대 반등',horizon:'최대 3거래일',
-   note:'RSI(14) 36 이하 · 5일 전 종가 대비 -13% 이하 · 40일 채널이 하루 -1.43% 이하로 가파르면 강화'}
+   note:'RSI(14) 36 이하 · 5일 전 종가 대비 -13% 이하 · 40일 채널이 하루 -1.43% 이하로 가파르면 강화'},
+ maRebreak:{group:'maRebreak',label:'눌림·재돌파',horizon:'최대 250거래일',
+   note:'직전 5봉 20일선 아래 → 오늘 종가 20일선 위(재돌파 첫날) · 60일선이 10봉 전보다 높음'}
 };
+// 2026-12-13 눌림·재돌파(단순형) 매도 기준(exit_plan.MAREBREAK_RULES['exit-mr1']와 같은 값). 주문과 연결하지 않는다.
+const MAREBREAK_EXIT_PLAN={version:'exit-mr1',stopLossPct:-20,stopBasis:'close',stopRule:'종가 -20% 아래 마감 뒤 다음 날 시가가 회복 못하면 매도',
+  takeProfit:'없음',maxHoldDays:250,entry:'신호 다음 날 시가',observationOnly:true};
 // 2026-12-12 낙폭과대 반등 매도 기준(exit_plan.OVERSOLD_RULES['exit-or1']와 같은 값). 고가·저가 체결 연구 기준이며 주문과 연결하지 않는다.
 const OVERSOLD_EXIT_PLAN={version:'exit-or1',stopLossPct:-10,stopBasis:'low',stopRule:'저가가 매입가 -10%에 닿으면 매도',
   takeProfit:'고가가 매입가 +20%에 닿으면 전량 매도',maxHoldDays:3,entry:'신호 다음 날 시가',observationOnly:true};
@@ -66,14 +72,14 @@ const pctRank=values=>{const idx=values.map((v,i)=>[v,i]).filter(x=>Number.isFin
   const out=new Array(values.length).fill(null);idx.forEach((x,k)=>{out[x[1]]=(k+1)/idx.length;});return out;};
 const RESMOM_TOP=.4;
 (async()=>{
- const keys=['liveFlow','trendBreakout','bottomFormation','pullbackRebreak','longTermQuality','leaderPullback','sideBreakout','upMarketLeader','oversoldRebound'];
+ const keys=['liveFlow','trendBreakout','bottomFormation','pullbackRebreak','longTermQuality','leaderPullback','sideBreakout','upMarketLeader','oversoldRebound','maRebreak'];
  const groups={},observed={},extended={},research={},filteredOut={};
  for(const key of keys){groups[key]=[];observed[key]=[];extended[key]=[];research[key]=[];filteredOut[key]=0;}
  let benchmarks=null;
  try{benchmarks=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8')):null;}catch(_){benchmarks=null;}
  if(benchmarks && !Object.keys(benchmarks).length)benchmarks=null;
  let rsMissing=0,rsChecked=0;
- const edgeCounts={surgeNextDay:0,gapVolumeClose:0,rsHighResidual:0,quietLeaderPullback:0,timeLagAccumulation:0,revSideBreakout:0,upMarketLeader:0,oversoldRebound:0},resmoms=[],swing=[];
+ const edgeCounts={surgeNextDay:0,gapVolumeClose:0,rsHighResidual:0,quietLeaderPullback:0,timeLagAccumulation:0,revSideBreakout:0,upMarketLeader:0,oversoldRebound:0,maRebreak:0},resmoms=[],swing=[];
  // Pass 1: same-day universe mean return for the idiosyncratic-volatility input (last 61 sessions).
  const mSum={},mCnt={};
  const pass1=readline.createInterface({input:fs.createReadStream(process.argv[2]),crlfDelay:Infinity});
@@ -177,6 +183,19 @@ const RESMOM_TOP=.4;
        '다음 날 시가 매수 · 손절 -10% · 익절 +20% · 최대 3거래일'];
      row.reasons=detail.reasons;row.interpretation=detail.interpretation;row.edgeRank=0;
      row.score=90+Math.min(9,Math.max(0,-ovr.channelSlopePct*1.5));detail.score=row.score;
+     edgeCounts[key]++;keep(groups[key],row);
+   }
+   // 2026-12-13 눌림·재돌파(단순형): 정식 중장기 관찰 후보. 60일선 기울기가 큰 순으로 정렬한다.
+   const mrb=AW.maRebreakOf(daily).hit;
+   if(mrb){
+     const key='maRebreak',row=edgeRow(stock,daily,key,getRs()),detail=row.patternDetail;
+     Object.assign(detail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'trigger',status:'SHAPE_PROMOTED',maRebreak:mrb,
+       exitPlan:MAREBREAK_EXIT_PLAN,horizonNote:'다음 날 시가 매수 · 손절 -20%(종가 확인) · 익절 없음 · 최대 250거래일',
+       interpretation:'눌림·재돌파 · 20일선 재돌파 첫날 · 60일선 상승 · 중장기 관찰 후보(관찰 전용, 주문 신호 아님)'});
+     detail.reasons=[EDGE[key].note,'20일선 위 '+mrb.aboveMa20Pct.toFixed(1)+'% · 60일선 10봉 '+(mrb.ma60Slope10Pct>=0?'+':'')+mrb.ma60Slope10Pct.toFixed(1)+'%',
+       '다음 날 시가 매수 · 손절 -20%(종가 확인) · 익절 없음 · 최대 250거래일'];
+     row.reasons=detail.reasons;row.interpretation=detail.interpretation;row.edgeRank=0;
+     row.score=80+Math.min(19,Math.max(0,mrb.ma60Slope10Pct*2));detail.score=row.score;
      edgeCounts[key]++;keep(groups[key],row);
    }
    if(edge.rsHigh60===true && Number.isFinite(edge.resmom20))swing.push({stock,daily,value:edge.resmom20,rs:getRs()});

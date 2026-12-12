@@ -38,6 +38,12 @@ OVERSOLD_RULES = {
     'exit-or1': dict(version='exit-or1', stopLossPct=-10, takeProfitPct=20, protectMa=None, maxHoldDays=3),
 }
 
+# 2026-12-13 사용자 승인("응", 단순형 비교): 눌림·재돌파(단순형 maRebreak) 전용 exit-mr1 - 기존 눌림·재돌파 연구 매도와 같은 값.
+# 다음 날 시가 매수 · 손절 -20% 종가 확인 · 익절 없음 · 최대 250거래일. 근거 scripts/research/simple_vs_current.py(연구 비용 0.25%, 추적은 공통 0.7%).
+MAREBREAK_RULES = {
+    'exit-mr1': dict(version='exit-mr1', stopLossPct=-20, stopBasis='close', protectMa=None, maxHoldDays=250),
+}
+
 
 def _ma(closes, k, period):
     if k < period - 1:
