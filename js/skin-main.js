@@ -1352,7 +1352,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261212-cal-soft';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261212-kr-closed';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -2729,6 +2729,13 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (current) dashboardSection.setAttribute('data-home-cleanse', market);
       else dashboardSection.removeAttribute('data-home-cleanse');
       dashboardSection.toggleAttribute('data-home-cleanse-futures-open', !!(current && current.futuresOpen));
+      // 2026-12-12 사용자 지적("한국 증시 끝났는데 회색 처리 안해?"): 정규장 밖(장 마감·주말·휴장)에는 마지막 값을 회색으로 남긴다.
+      // 클렌징(06:00~09:00) 중에는 클렌징 표시가 우선한다. 주간선물은 정규 세션(08:45~15:45) 밖이면 회색.
+      var krCash = hours && typeof hours.krCash === 'function' ? hours.krCash() : null;
+      var krFut = hours && typeof hours.krFutures === 'function' ? hours.krFutures() : null;
+      var krClosed = market === 'domestic' && !current && !!krCash && !krCash.open;
+      dashboardSection.toggleAttribute('data-home-kr-closed', krClosed);
+      dashboardSection.toggleAttribute('data-home-kr-futures-closed', market === 'domestic' && !current && !!krFut && krFut.phase !== 'regular');
       // 배지는 제목 줄(왼쪽)에 둔다. 오른쪽 묶음은 미국 현물/선물 선택이 있어 밀려나면 잘린다.
       var wrap = dashboardSection.querySelector('.home-market-overview .home-card-heading > div:not(.home-cb-wrap)');
       var badge = wrap && wrap.querySelector('[data-home-cleanse-badge]');

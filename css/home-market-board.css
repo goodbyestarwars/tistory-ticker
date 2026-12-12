@@ -1000,3 +1000,15 @@ body#tt-body-index [data-home-day-prev] [data-home-day-field="price"] { color: v
 
 /* 2026-12-11: 야간선물 카드는 세션(18:00~06:00) 밖·휴장에 마지막 값을 회색으로(js/skin-main.js data-home-night-closed). 상태·수신 시각 문구는 그대로 읽히게 둔다. */
 body#tt-body-index [data-home-night-closed] :is([data-market-field="nightFutures"], .hnc-change, .hnc-range, [data-night-futures-chart]) { filter: grayscale(1); opacity: .45; }
+
+/* 2026-12-12 사용자 지적: 한국 정규장 밖(장 마감·주말·휴장)에는 마지막 시세·등락·차트·수급을 회색으로(js/skin-main.js data-home-kr-closed). 값은 그대로 읽힌다. */
+body#tt-body-index [data-home-kr-closed] .home-index-card [data-index-field="price"] { color: var(--ui-muted, #9ca3af) !important; }
+body#tt-body-index [data-home-kr-closed] .home-index-card :is([data-index-field="change"], [data-index-field="chart"]),
+body#tt-body-index [data-home-kr-closed] [data-hmb-status] > .hmb2-verdict,
+body#tt-body-index [data-home-kr-closed] [data-vol-monitor],
+body#tt-body-index [data-home-kr-closed] [data-home-kr-rotation],
+body#tt-body-index [data-home-kr-closed] [data-home-investor-trend] .hmb-investor-trend-body,
+body#tt-body-index [data-home-kr-closed] [data-home-investor-mini-legend],
+body#tt-body-index [data-home-kr-closed] [data-home-futures-flow] > :not(.hmb-summary-head) { filter: grayscale(1) !important; opacity: .55 !important; }
+body#tt-body-index [data-home-kr-futures-closed] [data-home-day-futures] [data-home-day-field="price"] { color: var(--ui-muted, #9ca3af) !important; }
+body#tt-body-index [data-home-kr-futures-closed] [data-home-day-futures] :is(.hnc-change, .hnc-range, [data-home-day-chart], [data-futures-price-readout]) { filter: grayscale(1) !important; opacity: .55 !important; }
