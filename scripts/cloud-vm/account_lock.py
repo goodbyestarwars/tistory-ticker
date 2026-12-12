@@ -7,7 +7,7 @@ Google 관리자 세션에 더해, 계좌 상태·명령 API(/autotrader/status,
 - 최초 1회는 화면에서 관리자가 직접 설정한다. 이후 변경은 현재 비밀번호가 필요하다.
 - 5회 연속 틀리면 15분 동안 모든 시도를 거부한다(파일에 남아 재시작에도 유지).
 - 잠금 해제 표시는 서명된 쿠키(30분 무사용 만료, 상태 조회마다 연장)이며 Google 계정 이메일에 묶인다.
-  서명 키는 비밀번호를 바꿀 때 새로 만들어 이전 해제를 모두 무효화한다.
+  다시 잠그거나 비밀번호를 바꾸면 이전 해제를 모두 무효화한다.
 - 비밀번호를 잊으면 VM에서 account_lock_state.json을 지우면 다음 접속 때 새로 설정한다.
 """
 import hashlib
@@ -131,6 +131,23 @@ def view(token, email, now=None):
     now = time.time() if now is None else now
     return {'configured': configured(state), 'unlocked': is_unlocked(token, email, now, state),
             'lockedUntil': _locked_until(state, now) or None, 'ttlSec': UNLOCK_TTL_SEC}
+
+
+def revoke(token, email):
+    with _LOCK:
+        state = _load()
+        if is_unlocked(token, email, state=state):
+            state['tokenKey'] = secrets.token_hex(32)
+            _save(state)
+
+
+def renew(token, email):
+    with _LOCK:
+        state = _load()
+        now = time.time()
+        if is_unlocked(token, email, now, state):
+            return issue(email, now, state)
+        return None
 
 
 def setup(password, email, now=None):

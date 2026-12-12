@@ -15,6 +15,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts/cloud-vm'))
 from google_auth import BrowserLoginBridge, GoogleAuthError, GoogleAuthService
+import account_lock
 
 ENV={'GOOGLE_OAUTH_CLIENT_ID':'test-client','GOOGLE_OAUTH_CLIENT_SECRET':'test-secret',
      'AUTH_SESSION_SECRET':'test-session','GOOGLE_ADMIN_EMAIL':'owner@example.com'}
@@ -29,11 +30,11 @@ class GoogleOnlyTests(unittest.TestCase):
                    GOOGLE_AUTH=self.auth,NAVER_AUTH=SimpleNamespace(STATE_COOKIE='old_state',RETURN_COOKIE='old_return'),
                    GOOGLE_BROWSER_LOGIN=BrowserLoginBridge(),GoogleAuthError=GoogleAuthError,
                    log_setup=SimpleNamespace(event=lambda *a,**k:None,user_ref=lambda *a:'-'),
-                   secrets=secrets,urllib=urllib,hmac=hmac,json=json,envelope=lambda d:dict(data=d))
+                   secrets=secrets,urllib=urllib,hmac=hmac,json=json,account_lock=account_lock,envelope=lambda d:dict(data=d))
         source=ast.parse((Path(__file__).resolve().parents[1]/'scripts/cloud-vm/main.py').read_text(encoding='utf-8'))
         names={'require_google_user','_safe_google_return_url','google_auth_start','naver_auth_start',
                'naver_auth_callback','google_auth_me','_site_admin','google_auth_callback',
-               '_google_auth_error_redirect','google_site_session','google_site_logout','_google_site_cookie'}
+               '_google_auth_error_redirect','google_site_session','google_site_logout','_google_site_cookie','_acct_unlock_cookie'}
         source.body=[n for n in source.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name in names]
         exec(compile(source,'main.py','exec'),scope)
         self.scope=scope;self.client=TestClient(self.app, base_url='https://goodbyestar.cloud')

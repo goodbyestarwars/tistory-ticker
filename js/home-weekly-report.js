@@ -533,12 +533,18 @@
         var stocks = (theme.krStocks || []).filter(function (stock) { return stock.code && stock.name; });
         // 2026-11-09 요청: 제목은 한글 번역 전체를 그대로 표시(말줄임 없음). 번역이 없으면 원문 제목.
         var koTitle = String(headline.title_ko || '').trim();
+        var href = global.NineUI.safeUrl(headline.link);
+        var title = escapeHtml(koTitle || headline.title);
+        var lang = koTitle ? ' lang="ko"' : '';
+        var titleMarkup = href
+          ? '<a class="wd-news-title" href="' + escapeHtml(href) + '" target="_blank" rel="noopener"' + lang + '>' + title + '</a>'
+          : '<strong class="wd-news-title"' + lang + '>' + title + '</strong>';
         // 2026-12-10 사용자 지적("휴장 쪽인데 왜 제목만 나와"): 서버는 summary_ko/description_ko를 주지 않는다.
         // 국내 기사는 수집 API의 한국어 description(네이버 발췌)을 쓰고, 미국 영문 발췌는 넣지 않는다.
         var koreanLine = String(headline.summary_ko || headline.description_ko || (options.domestic ? headline.description : '') || '').replace(/\s+/g, ' ').trim();
         if (koreanLine === String(headline.title || '').trim()) koreanLine = '';
         return '<article class="wd-news-card' + (koreanLine ? '' : ' is-title-only') + '"><small class="wd-news-source">' + escapeHtml(headline.source || '출처 미상') + ' · ' + escapeHtml(dateLabel(headline.pubDate)) + '</small>'
-          + '<a class="wd-news-title" href="' + escapeHtml(headline.link) + '" target="_blank" rel="noopener"' + (koTitle ? ' lang="ko"' : '') + '>' + escapeHtml(koTitle || headline.title) + '</a>'
+          + titleMarkup
           + (options.domestic ? '' : koTitle ? '<small class="wd-news-original" lang="en">원문 · ' + escapeHtml(headline.title) + '</small>' : '<small class="wd-news-original">한국어 번역 준비 중 · 원문 제목</small>')
           + '<hr class="wd-news-rule" aria-hidden="true">'
           + (koreanLine ? '<p class="wd-news-korean">' + escapeHtml(koreanLine) + '</p><hr class="wd-news-rule" aria-hidden="true">' : '')
@@ -917,7 +923,8 @@
     var mine = watchlistSymbolMap()[String(event.symbol || '').toUpperCase()];
     var text = (mine ? '관심 · ' : '') + info.text + (clock && !event.us_date ? ' · ' + clock : '') + (event.us_date ? ' · 미국 ' + String(event.us_date).slice(5).replace('-', '/') + (event.us_session ? ' ' + event.us_session : '') : '');
     var finnhub = /finnhub\.io/i.test(String(event.link || ''));
-    var inner = event.link && !finnhub ? '<a href="' + escapeHtml(event.link) + '" target="_blank" rel="noopener">' + escapeHtml(text) + '</a>' : escapeHtml(text);
+    var link = finnhub ? '' : global.NineUI.safeUrl(event.link);
+    var inner = link ? '<a href="' + escapeHtml(link) + '" target="_blank" rel="noopener">' + escapeHtml(text) + '</a>' : escapeHtml(text);
     return '<li class="' + (info.important ? 'is-key' : '') + '"><time>' + escapeHtml(label) + '</time><b class="hwr-schedule-market' + (info.kind === '지표' ? ' is-macro' : '') + '">' + escapeHtml(info.kind) + '</b><span>' + inner + '</span></li>';
   }
   function loadNextWeekCalendar(root) {

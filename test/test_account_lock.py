@@ -140,7 +140,10 @@ class Routes(unittest.TestCase):
         self.assertEqual(self.client.get('/autotrader/status').json()['data']['secret'], 'account-data')
         self.assertEqual(self.client.post('/autotrader/command', json={'action': 'stop'}, headers=ORIGIN).status_code, 200)
 
+        previous_token = self.client.cookies.get(account_lock.COOKIE)
         self.assertEqual(self.post_lock({'action': 'lock'}).status_code, 200)
+        self.assertFalse(account_lock.is_unlocked(previous_token, 'admin@example.com'))
+        self.assertIsNone(account_lock.renew(previous_token, 'admin@example.com'))
         self.client.cookies.delete(account_lock.COOKIE)
         self.assertEqual(self.client.get('/autotrader/status').status_code, 423)
         self.assertEqual(self.post_lock({'action': 'unlock', 'password': 'bad'}).status_code, 401)

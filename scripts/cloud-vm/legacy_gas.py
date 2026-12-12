@@ -42,7 +42,11 @@ ALLOWED_KEYS = ('codes', 'market', 'news', 'code', 'name', 'marketAnalysis', 'ac
 _sem = threading.BoundedSemaphore(MAX_PARALLEL)
 _memo = OrderedDict()
 _memo_lock = threading.Lock()
-_inflight = {}
+_inflight = set()
+
+
+class BusyError(Exception):
+    pass
 
 _PUBLIC_FLAGS = frozenset(('market', 'news', 'rankNews', 'marketAnalysis'))
 _PUBLIC_ACTIONS = frozenset(('kospiFuturesAnalysis', 'subIndexAnalysis', 'flowAiSummary', 'priceReason'))
@@ -83,9 +87,8 @@ def _run(params, access):
     env['GAS_SHIM_SOURCE'] = SOURCE
     env['GAS_SHIM_ACCESS'] = access
     env.setdefault('GAS_SHIM_LOCAL_API', 'http://127.0.0.1:8080')
-    with _sem:
-        proc = subprocess.run([NODE, SHIM], input=json.dumps({'method': 'GET', 'params': params}).encode('utf-8'),
-                              capture_output=True, timeout=TIMEOUT_SEC, env=env)
+    proc = subprocess.run([NODE, SHIM], input=json.dumps({'method': 'GET', 'params': params}).encode('utf-8'),
+                          capture_output=True, timeout=TIMEOUT_SEC, env=env)
     text = proc.stdout.decode('utf-8', 'replace').strip()
     if not text:
         raise RuntimeError('gas shim empty output: ' + proc.stderr.decode('utf-8', 'replace')[-300:])
@@ -94,24 +97,16 @@ def _run(params, access):
 
 
 def handle(params, access):
-    """정리된 파라미터로 doGet 결과(JSON 문자열)를 돌려준다. 같은 요청은 합치고 짧게 캐시한다."""
+    """짧게 캐시하고 실행 중인 중복 요청이나 한도 초과 요청은 바로 거부한다."""
     key = json.dumps((access, params), sort_keys=True, ensure_ascii=False)
     now = time.time()
     with _memo_lock:
         hit = _memo.get(key)
         if hit and now - hit[0] < MEMO_TTL_SEC:
             return hit[1]
-        event = _inflight.get(key)
-        owner = event is None
-        if owner:
-            event = _inflight[key] = threading.Event()
-    if not owner:
-        event.wait(TIMEOUT_SEC + 5)
-        with _memo_lock:
-            hit = _memo.get(key)
-        if hit:
-            return hit[1]
-        return _run(params, access)
+        if key in _inflight or not _sem.acquire(blocking=False):
+            raise BusyError()
+        _inflight.add(key)
     try:
         text = _run(params, access)
         with _memo_lock:
@@ -122,5 +117,5 @@ def handle(params, access):
         return text
     finally:
         with _memo_lock:
-            _inflight.pop(key, None)
-        event.set()
+            _inflight.remove(key)
+            _sem.release()

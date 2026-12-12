@@ -1008,8 +1008,14 @@ def google_site_logout(request: Request):
     from fastapi.responses import Response
     if request.headers.get('origin') != 'https://ghlee.tistory.com':
         raise HTTPException(status_code=403, detail='site origin required')
+    token = request.cookies.get(account_lock.COOKIE)
+    if token:
+        session = GOOGLE_AUTH.read_session(GOOGLE_AUTH.browser_cookie(request.cookies))
+        if _site_admin(session):
+            account_lock.revoke(token, session.get('email'))
     response = Response(status_code=204, headers={'Cache-Control': 'no-store'})
     _google_site_cookie(response, '', 0)
+    _acct_unlock_cookie(response, '', 0)
     return response
 
 
@@ -1093,6 +1099,7 @@ async def autotrader_lock_action(request: Request):
     action, email = body.get('action'), session.get('email')
     try:
         if action == 'lock':
+            account_lock.revoke(request.cookies.get(account_lock.COOKIE), email)
             token = None
         elif action == 'setup':
             token = account_lock.setup(body.get('password'), email)
@@ -1119,7 +1126,9 @@ def autotrader_status(request: Request):
     _check_rate_limit('autotrader_status', request, max_per_window=60)
     response = JSONResponse(envelope(autotrader_control.public_status()), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
     # 화면이 열려 있는 동안(15초 갱신) 잠금 해제를 30분씩 연장한다. 화면을 떠나면 30분 뒤 다시 잠긴다.
-    _acct_unlock_cookie(response, account_lock.issue(session.get('email')), account_lock.UNLOCK_TTL_SEC)
+    token = account_lock.renew(request.cookies.get(account_lock.COOKIE), session.get('email'))
+    if token:
+        _acct_unlock_cookie(response, token, account_lock.UNLOCK_TTL_SEC)
     return response
 
 
@@ -1233,6 +1242,9 @@ def legacy_gas_get(request: Request):
             raise HTTPException(status_code=403, detail='access denied')
     try:
         text = legacy_gas.handle(params, access)
+    except legacy_gas.BusyError:
+        return JSONResponse({'error': 'GAS_BUSY'}, status_code=503,
+                            headers={'Cache-Control': 'no-store', 'Retry-After': '2'})
     except Exception as exc:  # Node 실패·타임아웃은 GAS 오류 응답과 같은 모양으로
         logging.getLogger(__name__).warning('legacy gas failed %s: %s', params.get('action') or sorted(params), exc)
         return JSONResponse({'error': 'GAS_RUNTIME_FAILED'}, status_code=502, headers={'Cache-Control': 'no-store'})
