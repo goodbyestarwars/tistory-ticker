@@ -17,6 +17,8 @@ var childProcess = require('child_process');
 
 var LOCAL_API = process.env.GAS_SHIM_LOCAL_API || 'http://127.0.0.1:8080';
 var API_TOKEN = process.env.API_TOKEN || '';
+var ACCESS = process.env.GAS_SHIM_ACCESS || 'public';
+var MEMBER_PATHS = new Set(['/futures', '/market-temp', '/kofia-market']);
 var CACHE_DIR = process.env.GAS_SHIM_CACHE_DIR || path.join(require('os').tmpdir(), 'gas-shim-cache');
 var FETCH_TIMEOUT_MS = Number(process.env.GAS_SHIM_FETCH_TIMEOUT_MS || 20000);
 
@@ -31,7 +33,7 @@ async function fetchMode() {
     var ctrl = new AbortController();
     var timer = setTimeout(function () { ctrl.abort(); }, FETCH_TIMEOUT_MS);
     try {
-      var res = await fetch(r.url, { method: r.method || 'GET', headers: r.headers || {}, body: r.body, signal: ctrl.signal, redirect: 'follow' });
+      var res = await fetch(r.url, { method: r.method || 'GET', headers: r.headers || {}, body: r.body, signal: ctrl.signal, redirect: r.redirect });
       var buf = Buffer.from(await res.arrayBuffer());
       var headers = {};
       res.headers.forEach(function (v, k) { headers[k] = v; });
@@ -48,20 +50,26 @@ function rewriteUrl(url) {
   var u = String(url);
   var m = /^https?:\/\/(goodbyestar\.cloud|ghlee\.duckdns\.org)(\/.*)?$/i.exec(u);
   if (m) return { url: LOCAL_API + (m[2] || '/'), local: true };
-  if (u.indexOf(LOCAL_API) === 0) return { url: u, local: true };
+  if (new URL(u).origin === new URL(LOCAL_API).origin) return { url: u, local: true };
   return { url: u, local: false };
 }
 
 function toRequest(urlOrReq, opts) {
   var r = typeof urlOrReq === 'string' ? Object.assign({ url: urlOrReq }, opts || {}) : Object.assign({}, urlOrReq);
   var rw = rewriteUrl(r.url);
-  var headers = Object.assign({}, r.headers || {});
-  if (rw.local && API_TOKEN && !headers['X-API-Key']) headers['X-API-Key'] = API_TOKEN;
-  if (rw.local && API_TOKEN) headers['X-API-Key'] = API_TOKEN;
+  var headers = new Headers(r.headers || {});
+  headers.delete('X-API-Key');
+  var method = String(r.method || 'GET').toUpperCase();
+  if (rw.local && API_TOKEN && method === 'GET') {
+    var pathname = new URL(rw.url).pathname;
+    if (pathname === '/naver-news' || ACCESS === 'admin' || (ACCESS === 'member' && MEMBER_PATHS.has(pathname))) {
+      headers.set('X-API-Key', API_TOKEN);
+    }
+  }
   var body = r.payload;
   if (body != null && typeof body === 'object') body = JSON.stringify(body);
-  if (r.contentType) headers['Content-Type'] = r.contentType;
-  return { url: rw.url, method: String(r.method || 'GET').toUpperCase(), headers: headers, body: body == null ? undefined : String(body), mute: !!r.muteHttpExceptions };
+  if (r.contentType) headers.set('Content-Type', r.contentType);
+  return { url: rw.url, method: method, headers: Object.fromEntries(headers), body: body == null ? undefined : String(body), mute: !!r.muteHttpExceptions, redirect: rw.local ? 'error' : 'follow' };
 }
 
 function HTTPResponse(raw) {

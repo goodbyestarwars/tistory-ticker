@@ -3,7 +3,7 @@
 `gas/ticker-proxy.gs` 원본을 그대로 쓰고(응답 계약 동일), Node 런타임 `gas_shim.js`를
 요청마다 한 번 실행한다(상시 프로세스 추가 없음). 화면은 GAS 주소 대신 `/gas`를 부른다.
 
-- 공개 범위: 기존 GAS 웹앱(익명 GET)과 같다. 새 시세 원천을 추가하지 않는다.
+- 공개 요청은 정해진 기능만 제공하고 내부 API 키의 사용 범위를 제한한다.
 - doPost(marketComments, Groq)는 GAS에서도 비활성(callGroqJson_ → null)이라 열지 않는다.
 - 같은 쿼리는 짧게 메모리 캐시하고, 동시에 도는 Node 프로세스 수를 제한한다.
 """
@@ -44,6 +44,27 @@ _memo = OrderedDict()
 _memo_lock = threading.Lock()
 _inflight = {}
 
+_PUBLIC_FLAGS = frozenset(('market', 'news', 'rankNews', 'marketAnalysis'))
+_PUBLIC_ACTIONS = frozenset(('kospiFuturesAnalysis', 'subIndexAnalysis', 'flowAiSummary', 'priceReason'))
+_SELECTORS = frozenset(ALLOWED_KEYS) - {'code', 'name', 'symbol', 'pattern', 'scanDate'}
+
+
+def scope(params):
+    selectors = _SELECTORS.intersection(params)
+    if not selectors:
+        return 'public'
+    if len(selectors) == 1:
+        selector = next(iter(selectors))
+        if (selector in _PUBLIC_FLAGS and params[selector] == '1') or (
+            selector == 'action' and params[selector] in _PUBLIC_ACTIONS
+        ):
+            return 'public'
+        if selector in ('marketTemp', 'marketTempBriefing') and params[selector] == '1':
+            return 'member'
+        if selector == 'action' and params[selector] in ('indexChart', 'domesticFundsAnalysis'):
+            return 'member'
+    return 'admin'
+
 
 def clean_params(query):
     out = {}
@@ -56,10 +77,11 @@ def clean_params(query):
     return out
 
 
-def _run(params):
+def _run(params, access):
     env = dict(os.environ)
-    env['GAS_SHIM_CACHE_DIR'] = CACHE_DIR
+    env['GAS_SHIM_CACHE_DIR'] = os.path.join(CACHE_DIR, 'access-v1', access)
     env['GAS_SHIM_SOURCE'] = SOURCE
+    env['GAS_SHIM_ACCESS'] = access
     env.setdefault('GAS_SHIM_LOCAL_API', 'http://127.0.0.1:8080')
     with _sem:
         proc = subprocess.run([NODE, SHIM], input=json.dumps({'method': 'GET', 'params': params}).encode('utf-8'),
@@ -71,9 +93,9 @@ def _run(params):
     return text
 
 
-def handle(params):
+def handle(params, access):
     """정리된 파라미터로 doGet 결과(JSON 문자열)를 돌려준다. 같은 요청은 합치고 짧게 캐시한다."""
-    key = json.dumps(params, sort_keys=True, ensure_ascii=False)
+    key = json.dumps((access, params), sort_keys=True, ensure_ascii=False)
     now = time.time()
     with _memo_lock:
         hit = _memo.get(key)
@@ -89,9 +111,9 @@ def handle(params):
             hit = _memo.get(key)
         if hit:
             return hit[1]
-        return _run(params)
+        return _run(params, access)
     try:
-        text = _run(params)
+        text = _run(params, access)
         with _memo_lock:
             _memo[key] = (time.time(), text)
             _memo.move_to_end(key)

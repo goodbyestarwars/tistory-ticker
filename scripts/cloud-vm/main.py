@@ -1221,11 +1221,18 @@ def _access_denied(request_like):
 @app.get('/gas')
 def legacy_gas_get(request: Request):
     """2026-12-08 사라진 GAS 웹앱(ticker-proxy) 대체. gas/ticker-proxy.gs doGet을 그대로 실행한다.
-    공개 범위는 기존 GAS(익명 GET)와 같고, 응답 본문 계약도 같다."""
+    공개 뉴스와 시장 리본 외에는 서버에서 역할을 확인한다."""
     _check_rate_limit('legacy_gas', request, max_per_window=240)
     params = legacy_gas.clean_params(request.query_params)
+    access = legacy_gas.scope(params)
+    if access != 'public' and not _has_server_api_key(request):
+        session = GOOGLE_AUTH.read_session(GOOGLE_AUTH.browser_cookie(request.cookies)) if GOOGLE_AUTH.configured else None
+        if not session:
+            raise HTTPException(status_code=401, detail='login required')
+        if not _site_admin(session) and not (access == 'member' and access_policy.is_member(session)):
+            raise HTTPException(status_code=403, detail='access denied')
     try:
-        text = legacy_gas.handle(params)
+        text = legacy_gas.handle(params, access)
     except Exception as exc:  # Node 실패·타임아웃은 GAS 오류 응답과 같은 모양으로
         logging.getLogger(__name__).warning('legacy gas failed %s: %s', params.get('action') or sorted(params), exc)
         return JSONResponse({'error': 'GAS_RUNTIME_FAILED'}, status_code=502, headers={'Cache-Control': 'no-store'})
