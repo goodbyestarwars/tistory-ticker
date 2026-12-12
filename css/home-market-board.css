@@ -1012,3 +1012,9 @@ body#tt-body-index [data-home-kr-closed] [data-home-investor-mini-legend],
 body#tt-body-index [data-home-kr-closed] [data-home-futures-flow] > :not(.hmb-summary-head) { filter: grayscale(1) !important; opacity: .55 !important; }
 body#tt-body-index [data-home-kr-futures-closed] [data-home-day-futures] [data-home-day-field="price"] { color: var(--ui-muted, #9ca3af) !important; }
 body#tt-body-index [data-home-kr-futures-closed] [data-home-day-futures] :is(.hnc-change, .hnc-range, [data-home-day-chart], [data-futures-price-readout]) { filter: grayscale(1) !important; opacity: .55 !important; }
+
+/* 2026-12-12 사용자 지적: 미국 거래가 없는 시간(주말·휴장)에는 미국 화면의 마지막 시세·등락·차트·업종을 회색으로(data-home-us-closed). */
+body#tt-body-index [data-home-us-closed] .home-index-card [data-index-field="price"] { color: var(--ui-muted, #9ca3af) !important; }
+body#tt-body-index [data-home-us-closed] .home-index-card :is([data-index-field="change"], [data-index-field="chart"]),
+body#tt-body-index [data-home-us-closed] [data-hmb-status] > :not(.hmb2-verdict),
+body#tt-body-index [data-home-us-closed] [data-home-us-etfs] :is(table, .hmb-etf-table, [data-etf-now]) { filter: grayscale(1) !important; opacity: .55 !important; }

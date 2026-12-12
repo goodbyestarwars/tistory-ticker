@@ -1352,7 +1352,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261212-kr-closed';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261212-us-closed';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -2735,6 +2735,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var krFut = hours && typeof hours.krFutures === 'function' ? hours.krFutures() : null;
       var krClosed = market === 'domestic' && !current && !!krCash && !krCash.open;
       dashboardSection.toggleAttribute('data-home-kr-closed', krClosed);
+      // 2026-12-12 사용자 지적("미국 장은 왜 회색으로 안변해?"): 미국 거래가 없는 시간(주말·휴장, us().trading=false)도 같은 방식으로 회색.
+      var usState = hours && typeof hours.us === 'function' ? hours.us() : null;
+      dashboardSection.toggleAttribute('data-home-us-closed', market === 'us' && !current && !!usState && !usState.trading);
       dashboardSection.toggleAttribute('data-home-kr-futures-closed', market === 'domestic' && !current && !!krFut && krFut.phase !== 'regular');
       // 배지는 제목 줄(왼쪽)에 둔다. 오른쪽 묶음은 미국 현물/선물 선택이 있어 밀려나면 잘린다.
       var wrap = dashboardSection.querySelector('.home-market-overview .home-card-heading > div:not(.home-cb-wrap)');
