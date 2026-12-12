@@ -7,6 +7,15 @@
 - 배포: master → Pages(`stock-search.js`는 `?v` 없이 로드돼 Pages 캐시 약 10분 후 반영).
 - 미완료: 배포 후 운영 모바일에서 DB 첫 표시 1년 재확인.
 
+
+## 2026-12-12 KST 검색기: 낙폭과대 반등(단타 관찰 메뉴) 신규
+
+- 목적: 사용자 승인("띄워") - 단타 진입 지표 탐색 결과(RSI14<=36 & 5일 -13%)를 기본+강화 1개 검색기로 화면·서버에 올림. 관찰 전용, 주문 연결 없음.
+- 변경: `js/auto-wave.js` `oversoldReboundOf`, `scripts/cloud-vm/shape_scan.js`(메뉴 `oversoldRebound`·exitPlan exit-or1), `shape_scan.py`(그룹·추적 키·exitTracking), `exit_plan.py` `OVERSOLD_RULES`, `js/pattern-scan.js`(단타 첫 칸·설명·성적·실제 추적 카드), 테스트. 상세 `docs/SCANNER_CHANGELOG.md` SCN-20261212-OVERSOLD.
+- 검증: `test_oversold_rebound.js`·`test_breakout_edges.js`·`test_scanner_groups.js` 등 검색기 node 테스트 통과, CI node 목록 실패 4건과 pytest 42건은 origin/master 기준선과 동일(로컬 환경).
+- 배포: master 병합 시 Pages·VM 자동. 첫 실제 후보는 다음 평일 20:10 스캔부터.
+- 미완료: 운영 응답·화면 확인, 성과 관측.
+
 ## 2026-12-12 KST 모바일 종목 차트 1년인데 5년 폭으로 열리는 문제
 
 - 목적: 사용자 제보(모바일 DB 012030 일봉, 1년 선택 상태인데 캔들이 오른쪽 20%에만).

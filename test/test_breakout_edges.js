@@ -65,11 +65,11 @@ const src=fs.readFileSync('js/pattern-scan.js','utf8');
 assert.ok(/\{key:'sideBreakout',label:'역배열 끝 옆배열 돌파'/.test(src));
 assert.ok(/\{key:'upMarketLeader',label:'상승장 강한 종목'/.test(src));
 // 2026-12-09 기간 재분류: 상승장 강한 종목은 메뉴 묶음에서 숨김(정의·서버 계산 유지), 옆배열 돌파는 단타.
-assert.ok(/short: \['liveFlow', 'sideBreakout'\]/.test(src) && /HIDDEN_EDGES = \{gapVolumeClose:1, surgeNextDay:1, upMarketLeader:1\}/.test(src));
+assert.ok(/short: \['oversoldRebound', 'liveFlow', 'sideBreakout'\]/.test(src) && /HIDDEN_EDGES = \{gapVolumeClose:1, surgeNextDay:1, upMarketLeader:1\}/.test(src));
 assert.ok(src.includes("long: ['longTermQuality', 'pullbackRebreak']"),'중장기에 눌림·재돌파');
 assert.ok(/\{key:'pullbackRebreak',label:'눌림·재돌파',sources:\['pullback','firstPullbackBreakout'\]\}/.test(src),'gongpasan 메뉴 숨김');
 assert.ok(/\{ key: 'gongpasan', label: '급락 후 첫 눌림목'/.test(src),'gongpasan 설명은 보존');
 const py=fs.readFileSync('scripts/cloud-vm/shape_scan.py','utf8');
-assert.ok(/OPTIONAL_GROUPS = \('leaderPullback', 'sideBreakout', 'upMarketLeader'\)/.test(py));
-assert.ok(/'revSideBreakout', 'upMarketLeader'\)/.test(py),'연구 추적 키');
+assert.ok(/OPTIONAL_GROUPS = \('leaderPullback', 'sideBreakout', 'upMarketLeader', 'oversoldRebound'\)/.test(py));
+assert.ok(/'revSideBreakout', 'upMarketLeader', 'oversoldRebound'\)/.test(py),'연구 추적 키');
 console.log('test_breakout_edges ok');

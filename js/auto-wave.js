@@ -943,6 +943,31 @@
     return out;
   }
 
+  // 2026-12-12 사용자 승인("띄워", 기본+강화 합친 1개 검색기): 낙폭과대 반등(단타). 근거 scripts/research/daytrade_one_indicator_search.py
+  // (5년 일봉 13,012건, 다음 날 시가·손절 -10%·익절 +20%·최대 3일, 고가/저가 체결, 비용 0.25%: 학습 2021~24 +1.34%·시험 2025~26 +1.45%, 6년 모두 플러스).
+  //  RSI(14, Wilder) <= 36.25 그리고 5봉 전 종가 대비 <= -12.77%. 공통 관문: 20일 평균 거래대금 30억원 이상, 종가 1,000원 이상.
+  //  channelSlopePct = 최근 40봉 종가 회귀선 기울기(종가 대비 %/일). <= -1.43이면 강화(이미 가파르게 내려오던 종목, 정렬·표시만).
+  // 같은 종목이 며칠 연속 조건을 만족하면 매일 다시 잡는다(사용자 지시 "돈만 벌면 그만이야 띄워"). 닫힌 일봉만 쓴다. 주문 의미 없음.
+  function oversoldReboundOf(bars) {
+    var out={version:'oversold-v1',hit:null};
+    if(!Array.isArray(bars) || bars.length<60)return out;
+    var n=bars.length,t=n-1,last=bars[t],i,d;
+    if(!(last.close>=1000 && bars[t-5].close>0))return out;
+    var amt=0;for(i=n-20;i<n;i++)amt+=bars[i].close*bars[i].volume;
+    if(amt/20<3e9)return out;
+    var up=0,dn=0;
+    for(i=1;i<=14;i++){d=bars[i].close-bars[i-1].close;if(d>0)up+=d;else dn-=d;}
+    up/=14;dn/=14;
+    for(i=15;i<n;i++){d=bars[i].close-bars[i-1].close;up=(up*13+(d>0?d:0))/14;dn=(dn*13+(d<0?-d:0))/14;}
+    var rsi=100-100/(1+up/(dn===0?1e-9:dn)),ret5=(last.close/bars[t-5].close-1)*100;
+    if(!(rsi<=36.25 && ret5<=-12.77))return out;
+    var mean=0;for(i=n-40;i<n;i++)mean+=bars[i].close;mean/=40;
+    var num=0,den=0;for(i=0;i<40;i++){var x=i-19.5;num+=x*(bars[n-40+i].close-mean);den+=x*x;}
+    var slope=num/den/last.close*100;
+    out.hit={rsi14:rsi,ret5Pct:ret5,channelSlopePct:slope,strong:slope<=-1.43};
+    return out;
+  }
+
   function myWayOf(rs, group) {
     if(group==='longTermQuality')return {pass:true,applied:false};
     if(!rs || rs.status!=='ok')return {pass:null,applied:false};
@@ -1225,7 +1250,7 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  var api = { quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;

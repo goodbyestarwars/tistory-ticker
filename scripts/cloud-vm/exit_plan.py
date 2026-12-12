@@ -32,6 +32,12 @@ BREAKOUT_RULES = {
     'exit-sb2': dict(version='exit-sb2', stopLossPct=-3, stopBasis='close', takeProfitPct=15, protectMa=None, maxHoldDays=20),
 }
 
+# 2026-12-12 사용자 승인("띄워"): 낙폭과대 반등(단타) 전용 exit-or1 - 다음 날 시가 매수 · 저가 -10% 손절 · 고가 +20% 익절 · 최대 3거래일.
+# 근거 scripts/research/daytrade_one_indicator_search.py(연구는 비용 0.25%, 이 추적은 공통 COST 0.7%로 집계).
+OVERSOLD_RULES = {
+    'exit-or1': dict(version='exit-or1', stopLossPct=-10, takeProfitPct=20, protectMa=None, maxHoldDays=3),
+}
+
 
 def _ma(closes, k, period):
     if k < period - 1:
