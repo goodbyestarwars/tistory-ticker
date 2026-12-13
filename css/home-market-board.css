@@ -78,38 +78,34 @@ body#tt-body-index .home-editorial-page .hdc-dial-kst { fill: #9aa0a6; font: 600
 body#tt-body-index .home-editorial-page .hdc-hand { filter: drop-shadow(0 1px .8px rgba(0,0,0,.25)); }
 body#tt-body-index .home-editorial-page .hdc-pin { fill: #1f2226; }
 body#tt-body-index .home-editorial-page .hdc-badge--clock .hdc-time { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* 2026-12-12 사용자 지시(일력 샘플 그림): 원 대신 뜯어 쓰는 일력 - 빨간 머리판·링 2개·겹친 종이, 오른쪽 아래에 뜯겨 떨어진 어제 장. */
+/* 시계·날씨와 같은 원 안에 일력의 머리판과 고리를 배치한다. */
 body#tt-body-index .home-editorial-page .hdc-badge--cal {
-  position: relative; overflow: visible; border: 0; border-radius: 0; gap: 0; justify-content: flex-start; padding: 0;
-  width: calc(var(--hdc-size) * .9); background: transparent; box-shadow: none;
-}
-body#tt-body-index .home-editorial-page .hdc-badge--cal::before {
-  /* 종이 묶음: 위 빨간 머리판 아래로 흰 장이 겹쳐 아래 모서리가 살짝 벌어진다. */
-  content: ""; position: absolute; left: 4%; top: 28%; width: 92%; height: 66%; z-index: 0;
-  background: #fffdf8; border: 0; border-radius: 0 0 4px 4px;
-  box-shadow: 0 1.5px 0 #ebe6dc, 0 2.5px 0 #fffdf8, 0 3.5px 0 #e3ddd2, 0 6px 8px rgba(0,0,0,.14);
+  position: relative; overflow: hidden;
 }
 body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-ring {
-  position: absolute; top: 0; left: 20%; width: 60%; height: 16%; z-index: 3;
+  position: absolute; top: 5%; left: 26%; width: 48%; height: 16%; z-index: 1;
   background:
-    radial-gradient(circle at 18% 70%, transparent 0 1.6px, #8a8f96 1.8px 2.8px, transparent 3px),
-    radial-gradient(circle at 82% 70%, transparent 0 1.6px, #8a8f96 1.8px 2.8px, transparent 3px);
+    radial-gradient(circle at 18% 70%, transparent 0 1.6px, var(--hdc-sub) 1.8px 2.8px, transparent 3px),
+    radial-gradient(circle at 82% 70%, transparent 0 1.6px, var(--hdc-sub) 1.8px 2.8px, transparent 3px);
 }
 body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-month {
-  position: absolute; left: 4%; top: 11%; width: 92%; height: 19%; z-index: 2; padding: 0; box-sizing: border-box;
+  position: absolute; left: 16%; top: 15%; width: 68%; height: 19%;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(180deg, #ef5f47, #d6402d); border: 0; border-radius: 4px 4px 0 0; box-shadow: inset 0 -1px 0 rgba(0,0,0,.12);
+  background: linear-gradient(180deg, #ef5f47, #d6402d); border-radius: 4px 4px 2px 2px;
   color: #fff; font: 700 7.5px/1 Pretendard, var(--font-ui, system-ui, sans-serif);
 }
 body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-day {
-  position: absolute; left: 4%; top: 37%; width: 92%; z-index: 1; margin: 0; text-align: center;
-  color: #1f2226; font: 800 20px/1 Pretendard, var(--font-ui, system-ui, sans-serif); letter-spacing: -.03em;
+  position: absolute; top: 38%; margin: 0;
+  font: 800 20px/1 Pretendard, var(--font-ui, system-ui, sans-serif); letter-spacing: -.03em;
 }
-body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-weekday { font-family: Pretendard, var(--font-ui, system-ui, sans-serif); position: absolute; left: 4%; top: 72%; width: 92%; z-index: 1; text-align: center; color: #7d838a; }
-body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="0"] :is(.hdc-day, .hdc-weekday) { color: #d0342c; }
-body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="6"] :is(.hdc-day, .hdc-weekday) { color: #2d64c8; }
+body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-weekday {
+  position: absolute; top: 74%; font-family: Pretendard, var(--font-ui, system-ui, sans-serif);
+}
+body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="0"] :is(.hdc-day, .hdc-weekday) { color: var(--num-up, #d0342c); }
+body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="6"] :is(.hdc-day, .hdc-weekday) { color: var(--num-down, #2d64c8); }
+html.dark body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="0"] :is(.hdc-day, .hdc-weekday) { color: var(--dk-up); }
+html.dark body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="6"] :is(.hdc-day, .hdc-weekday) { color: var(--dk-down); }
 html.dark body#tt-body-index .home-editorial-page .hdc-badge--clock { border-color: #9aa1a9; }
-html.dark body#tt-body-index .home-editorial-page .hdc-badge--cal::before { box-shadow: 0 1.5px 0 #cfc9bd, 0 2.5px 0 #fffdf8, 0 3.5px 0 #c4bdb0, 0 6px 8px rgba(0,0,0,.4); }
 /* 2026-12-12 사용자 지시("좀 사실적으로, 실제 비오는 모습"): 날씨 원을 하늘이 보이는 작은 창으로 - 상태별 하늘색 + 그라데이션 해·달·구름(JS)
    + 비·눈·안개·번개 움직임. 결측(data-state=empty)은 기존 흰 원 그대로. 움직임 줄이기 설정이면 멈춘다. */
 body#tt-body-index .home-editorial-page .hdc-weather[data-state="ok"] {
