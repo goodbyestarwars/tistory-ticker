@@ -51,7 +51,7 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
   if (!document.querySelector('link[data-briefing-post-css]')) {
     var postCss = document.createElement('link');
     postCss.rel = 'stylesheet';
-    postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261216-nolayout';
+    postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261216-final';
     postCss.setAttribute('data-briefing-post-css', '1');
     var html = document.documentElement, done = function () { html.classList.remove('nbp-wait'); };
     html.classList.add('nbp-wait');
@@ -80,9 +80,19 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
     if (!el.style) return;
     var size = parseFloat(el.style.fontSize);
     if (size && size <= 13 && /^(P|DIV|SPAN|SMALL|LI|UL|OL)$/.test(el.tagName)) el.classList.add('nbp-note');
+    if (el.classList.contains('nbp-note') && /^rgb\((\d+), ?\1, ?\1\)$/.test(el.style.color)) strip(el, ['color']); // 회색 주석색은 공통 회색으로
     strip(el, ['font-family', 'letter-spacing', 'font-stretch', 'word-spacing', 'transform']);
     if (size && !/^(H2|H3|H4)$/.test(el.tagName)) strip(el, ['font-size']);
     if (neutralInk(el)) strip(el, ['color']);
+    // 2026-12-16 사용자("장평·문단 간격 다시 보고"): 문단마다 박힌 여백·줄간격(4~17px로 제각각)은 지우고 공통 문단 간격(1em)을 쓴다.
+    // 표·그림·차트 상자 안의 배치용 여백은 그대로 둔다.
+    if (/^(P|LI|UL|OL)$/.test(el.tagName) && !el.closest('table, .ma-panel')) strip(el, ['margin', 'margin-top', 'margin-bottom', 'line-height', 'list-style', 'list-style-type', 'padding-left']);
+    // 티스토리 기본 CSS가 #tt-body-page p[data-ke-size]·h2[data-ke-size]로 크기·굵기를 ID 우선순위로 고정한다(!important 없이 못 이김).
+    // 편집기 표시용 속성이라 화면에서만 떼어 공통 크기를 쓴다(원본 글은 그대로).
+    if (/^(P|H2|H3|H4)$/.test(el.tagName)) el.removeAttribute('data-ke-size');
+    if (el.tagName === 'UL') el.removeAttribute('data-ke-list-type'); // 같은 이유로 글머리 동그라미(#tt-body-page ul[data-ke-list-type])도 뗀다. 번호 목록(ol)은 그대로.
+    // 차트 상자(.ma-panel)의 인라인 바깥 여백·선은 공통 그래프 상자 모양으로 바꾼다(안쪽 차트 배치는 그대로).
+    if (el.classList.contains('ma-panel')) strip(el, ['width', 'max-width', 'margin', 'padding', 'border', 'border-top', 'border-bottom']);
   });
 
   // 2) 제목: h2·h3과, 글에서 제목처럼 쓴 '칸 하나짜리 표'(Q1. …)를 같은 제목 띠로 맞춘다.
@@ -191,7 +201,7 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
       wrap.appendChild(t);
     }
     while (wrap !== body && wrap.tagName === 'DIV' && wrap.children.length === 1 && wrap.contains(t)) {
-      strip(wrap, ['width', 'max-width', 'min-width']);
+      strip(wrap, ['width', 'max-width', 'min-width', 'margin', 'padding', 'border', 'background', 'background-color']);
       wrap.classList.add('nbp-table-wrap');
       wrap = wrap.parentElement;
     }
@@ -207,6 +217,7 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
         var s = text(c);
         if (s && s.length <= 12 && !/\s.*\s/.test(s)) c.classList.add('nbp-nowrap');
         else strip(c, ['white-space']);
+        strip(c, ['text-align', 'vertical-align', 'padding', 'font-size', 'line-height']);
         if (c.tagName === 'TH') strip(c, DECOR);
         else { strip(c, DECOR.filter(function (p) { return p !== 'color'; })); if (neutralInk(c)) strip(c, ['color']); }
       });
