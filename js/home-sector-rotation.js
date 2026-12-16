@@ -56,7 +56,7 @@
     var exact = ['emerging','leading','weakening','lagging','neutral'].some(function (key) {
       return (data[key] || []).some(function (item) { return item.sector === name; });
     });
-    return exact ? name : window.__nineHotRelated;
+    return exact && !window.__nineHotStock ? name : window.__nineHotRelated;
   }
 
   function dateLabel(d) {

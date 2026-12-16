@@ -1470,7 +1470,11 @@
   // 2026-12-09 사용자 지적: HOT 섹터가 업종 로테이션 지도에서 이름표 없이 묻혀 안 보였다.
   // 같은 분류(familiar-v3) 이름을 공유해 지도가 해당 점을 강조하게 한다(값·분류는 각자 원본 그대로).
   // HOT and the atlas use different taxonomies. Only link an unambiguous majority.
-  function relatedHotIndustry_(name, map) {
+  function relatedHotIndustry_(name, map, stock) {
+    var member = stock && map && map[stock.code];
+    if (member && member.tossIndustry && member.tossIndustry.industry) {
+      return member.tossIndustry.industry;
+    }
     var counts = new Map(), total = 0, result = '';
     Object.keys(map || {}).forEach(function (code) {
       var r = map[code], target = r && r.tossIndustry && r.tossIndustry.industry;
@@ -1489,7 +1493,7 @@
     global.__nineHotRelated = '';
     if (name) ensureWicsMap_().then(function (map) {
       if (global.__nineHotSector !== name) return;
-      var related = relatedHotIndustry_(name, map);
+      var related = relatedHotIndustry_(name, map, stock);
       if (related === name) return;
       global.__nineHotRelated = related;
       document.dispatchEvent(new CustomEvent('nine:hot-sector', { detail: { sector: name } }));

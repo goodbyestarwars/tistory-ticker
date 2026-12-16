@@ -858,7 +858,7 @@
     var hs=global.NineHotSector,strip=state.root.querySelector('[data-mtm-hot]');
     if(!hs||typeof hs.load!=='function'||!strip)return;
     hs.load().then(function(row){
-      var raw=String(row&&row.industry||''),related=hs.relatedIndustry?hs.relatedIndustry(raw,wics):raw;
+      var raw=String(row&&row.industry||''),related=hs.relatedIndustry?hs.relatedIndustry(raw,wics,row&&row.hot_stock):raw;
       var found=state.candidates.find(function(c){return c.industry===related;});
       state.hot=hs.isHot(row)?related:'';
       state.hotParent=found&&found.sector;
