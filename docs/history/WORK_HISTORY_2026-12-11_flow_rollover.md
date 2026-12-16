@@ -26,3 +26,10 @@
 - 변경: `style.css`·`css/*.css` 27개, 선언 1,038개·빈 규칙 240개, 약 39KB 감소(market-temp 446개/15KB, style.css 134개/9KB). 테스트 2건(`test_home_market_contract`·`test_mobile_market`)이 이미 덮인 옛 문구(툴바 wrap·44px)를 검사하고 있어 실제 적용값(nowrap·34px)으로 수정, 홈 툴바 옛 주석 갱신.
 - 검증: 운영 ghlee.tistory.com 홈·/page 4종을 1280/390px 라이트·다크로 렌더링 후 원본↔정리본 CSS 교체, 전 요소+::before/::after 계산 스타일 비교 차이 0(원본↔원본 비교에도 나오는 애니메이션 opacity 1건 제외). 비로그인이라 /page/* 는 게이트 화면만 확인. CSS 관련 node 테스트 실패 목록 master 기준선과 동일, utf8 guard·home_weekly_report_css 통과.
 - 미완료(보고만): 저장소에서 로드 경로를 찾지 못한 CSS 9개(invest-signal·liquid-glass·pattern-scan·pension-fund·sector-dashboard-v3·short-pressure·stock-news·strategy-search·ui-spacing)는 티스토리 페이지 본문 링크 가능성이 있어 유지. 미사용 클래스 정리는 다음 단계.
+
+## 2026-12-11 KST CSS 정리 2차: 마크업에서 사라진 클래스 규칙 제거
+- 목적: 사용자 지시 "이어서 진행"(1차 #1577 후속) — 기능 개편 뒤 CSS만 남은 규칙 정리.
+- 기준: 파일 고유 접두어(mt-·ff-·ob-·us- 등) 클래스 중 저장소 코드(js·gas·scripts·data·skin.html)와 운영 HTML(홈·글·/page 16종 서버 HTML + 1280/390 렌더링 DOM)에 문자열로 없고, 조합 조각('mt-tone-' + x, `x${n}`, '-row' 접미)도 없는 클래스. 그 클래스를 반드시 요구하는 선택자만 목록에서 빼고(:not/:is/:where 내부는 무시) 빈 규칙 삭제.
+- 변경: `css/*.css` 27개, 미사용 클래스 492개·선택자 1,382개·규칙 1,225개, 약 135KB 감소(market-temp 50KB, foreign-flow 15KB, us-stocks 14KB).
+- 검증: 운영 홈·글 1320·/page 4종 1280/390 라이트·다크에서 원본↔정리본 계산 스타일 차이 0(애니메이션 opacity 잡음 제외). node 테스트 실패 목록 master 기준선(72건)과 동일, 새 실패 없음.
+- 미완료: 로그인 전용 위젯 실화면은 비로그인이라 렌더링 비교 못 함(코드상 해당 클래스를 만드는 경로 없음으로 판단). 티스토리 글 본문에 손으로 넣은 클래스는 홈·글 1건만 대조.
