@@ -1,3 +1,9 @@
+## 2026-12-17 KST 티스토리 임시저장 자동화 절차(Codex·Claude 공용)
+- 목적: 공식 API 없는 티스토리에 글쓰기 자동화, Codex에서도 같은 절차 사용(사용자 지시). 마지막은 공용 CSS 최종 미리보기 필수.
+- 변경: `.claude/skills/tistory-draft/SKILL.md` 신규(Codex Playwright MCP 설정·Claude 내장 브라우저·글쓰기 선택자·ghlee 카테고리 ID·임시저장 확인·`post_preview.js` 최종 미리보기). 본문 양식은 기존 `MARKET_BRIEFING_POST_TEMPLATE.md`·`tistory-post-html` 참조만, 중복 정의 없음. 문서 색인 추가.
+- 검증: Claude 내장 브라우저로 ghlee 마켓 브리핑에 테스트 글 임시저장(`POST /manage/drafts` 200, 발행 안 함), `post_preview.js`로 샘플 본문 미리보기 생성·`.nine-briefing-post` 적용 확인.
+- 배포: 문서만(운영 코드 변경 없음). 미완료: Codex Playwright MCP 실제 연결·첫 로그인, 테스트 임시저장 글 삭제.
+
 ## 2026-12-17 KST 증시온도 모바일 지표 2열 배치
 - 변경: 시장 한눈에 일반 지표·원자재/가상자산·이동평균선·검색기 포착 카드를 모바일 2열로 배치. 수급 요약과 환율 그래프는 전체 폭.
 - 검증: CSS와 화면 마크업의 선택자 대조. 운영 모바일 화면 확인 대기.
