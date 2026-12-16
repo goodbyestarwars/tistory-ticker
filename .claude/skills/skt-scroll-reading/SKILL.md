@@ -13,20 +13,36 @@ description: 긴 글 화면을 "시장 이야기 글" SKT형 스크롤 읽기(�
 - 적용 사례: `css/learn-cards.css` 하단 `html.lsk-on` 블록 + `js/learn-cards.js` `buildSideLayout` (경제이야기, PR #1566)
 - 새 화면에 적용할 때는 먼저 위 두 곳을 읽고 같은 수치를 쓴다. 값이 달라지면 원본을 고치고 이 문서를 갱신한다.
 
-## 확정 수치 (PC, min-width 1001px)
+## 확정 수치 (2026-12-16 최종, 원본 `css/briefing-post.css`)
+
+### PC (min-width 1001px)
 
 | 요소 | 값 |
 |---|---|
-| 전체 폭 | max-width 1440px |
+| 전체 폭 | max-width 1440px (목차 없는 글은 같은 상자 왼쪽 860px 한 단) |
 | 단 구성 | grid `minmax(280px,398fr) minmax(0,750fr)`, 간격 `clamp(48px,6.4vw,92px)` |
-| 왼쪽 단 | `position:sticky; top:32px`, 스크롤바 숨김 |
-| 큰 제목 | 명조(`--font-serif`) 400, `clamp(30px,2.6vw,40px)`/1.5, 자간 -.03em, keep-all |
-| 목차 | Pretendard 700 20px/1.6, 위아래 1px 선, 기본 `#c4c4c4` → hover `#767676` → 현재 위치 검정 |
-| 본문 p·li | 24px / 1.8, 라이트 `#484848` |
-| 본문 강조 b·strong | Pretendard 600, `#000` |
-| 본문 안 소제목 h2 | Pretendard 700 18px 라벨, 섹션 아래 여백 72px |
-| 캡션·출처·표 | 16px/1.7, 표 셀 18px |
-| 배경 | 라이트 흰색, 카드 박스·그림자·둥근 모서리 없음 |
+| 왼쪽 단 | `position:sticky; top:96px; max-height:calc(100vh - 120px)`, 스크롤바 숨김 |
+| 큰 제목 | 명조(`--font-serif`) 400, `clamp(30px,2.6vw,40px)`/1.5, 자간 -.03em, 아래 40px |
+| 목차 | 고딕(`--font-ui`) 700 20px/1.6, 위아래 22px, 줄 사이 1px `#e5e5e5`, 기본 `#c4c4c4` → hover `#767676` → 현재 위치 `#000` |
+| 본문 p·li | 명조 400 **24px / 1.8**, 자간 **-.01em**, 장평 100%(font-stretch 손대지 않음), 라이트 `#484848` |
+| 문단 간격 | p·ul·ol **아래 1em**(24px), li 아래 .4em, 위 여백 0. 글마다 박힌 4~17px 인라인 여백은 스크립트가 지운다 |
+| 본문 강조 b·strong | 고딕 600 `#000` |
+| 본문 안 단락 제목 | 고딕 700 18px/1.5 `#000`, 아래 16px, 섹션 아래 여백 72px |
+| 작은 주석·기준일·출처 | 고딕 15px/1.8 `#767676` |
+| 표 셀 | 고딕 15px/1.6, 칸 8px 6px, 가운데 정렬, 머리줄 `#EEF4F1` |
+| 그래프·그림 | 본문 폭 100%, 상자 `#EEF4F1` 둥근 14px, 안쪽 18px 12px, 바깥 테두리 없음 |
+| 배경 | 라이트 흰색 |
+
+### 1000px 이하 / 720px 이하(모바일)
+
+- 왼쪽 단 숨김, 한 단. 본문 p·li 20px(721~1000) / **17px**(모바일), 문단 간격 1em 그대로(17px).
+- 모바일: 글 제목 26px, h2 20px/1.45, 주석·출처 13px, 표 12.5px/1.5·칸 6px 4px·줄바꿈 허용(가로 넘침 0).
+
+## !important 규칙
+
+- `css/briefing-post.css`는 맨 끝 `@layer np.np.flat` 예외 블록에서만 `!important`를 쓴다(글꼴·글 제목 굵기·모바일 제목 크기 15개). style.css `@layer np` 안 `!important`를 이기는 방법이 그것뿐이라서다.
+- 글 안 인라인 스타일·티스토리 ID 규칙(`#tt-body-page p[data-ke-size]`, `ul[data-ke-list-type]`)은 `!important`로 덮지 않는다. `js/skin-main.js` `NineStyleBriefingPost`가 화면에서만 인라인 여백·표시용 속성을 뗀다(원본 글은 그대로).
+- 새 수치는 파일 끝에 덧붙이지 말고 해당 구역(1 토큰 ~ 9 배치)의 값을 바꾼다.
 
 ## 규칙
 
