@@ -384,7 +384,7 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
   html body .contents_style.nine-briefing-post table:not(.nbp-heading, .nbp-heading-wrap) :is(td, th) { font-size: 15px !important; line-height: 1.6 !important; padding: 8px 6px !important; }
   @media (max-width: 720px) {
     html body .contents_style.nine-briefing-post table:not(.nbp-heading, .nbp-heading-wrap) :is(td, th) { font-size: 12.5px !important; line-height: 1.5 !important; padding: 6px 4px !important; }
-    html body .contents_style.nine-briefing-post .nbp-nowrap { white-space: normal; }
+    html body .contents_style.nine-briefing-post table:not(.nbp-heading, .nbp-heading-wrap) :is(td, th, td *, th *) { white-space: normal !important; min-width: 0 !important; word-break: keep-all; overflow-wrap: anywhere !important; }
   }
   /* 목차 단락 제목(h2 외 형태 포함): 본문 안에서는 같은 작은 고딕 라벨, 막대·줄·배경 없음 */
   html body .contents_style.nine-briefing-post .nbp-sec-head,
