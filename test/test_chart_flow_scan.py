@@ -57,15 +57,28 @@ class ChartFlowScanTest(unittest.TestCase):
         after = json.loads(self.cache.read_text(encoding='utf-8'))
         self.assertEqual(result['counts']['uptrend'],1)
         self.assertEqual(result['coverage']['stale'],1)
+        self.assertEqual(result['coverage']['assigned'],2)
+        self.assertEqual(result['counts']['data_stale'],1)
+        self.assertEqual(sum(result['counts'].values()),2)
         row = after['swingScan']['flowGroups']['uptrend'][0]
         self.assertEqual(row['name'],'시험기업')
         self.assertEqual(row['asOf'],self.basis)
         self.assertEqual(row['chartFlow']['key'],'uptrend')
         self.assertEqual(row['risk'],{'state':'주의'})
+        self.assertEqual(row['midWave'],'상승 추세')
         for key in self.original:
             if key != 'swingScan':self.assertEqual(after[key],self.original[key])
         for key in ('modelVersion','candidates','regimeCounts','eventCounts'):
             self.assertEqual(after['swingScan'][key],self.original['swingScan'][key])
+
+    def test_invalid_data_remains_visible_and_has_no_fake_quote(self):
+        c=sqlite3.connect(self.db);c.execute('UPDATE daily_prices SET close=NULL WHERE code=? AND date=?',('000001',self.basis));c.commit();c.close()
+        result=scan.refresh()
+        after=json.loads(self.cache.read_text(encoding='utf-8'))
+        self.assertEqual(result['counts']['data_error'],1)
+        row=after['swingScan']['flowGroups']['data_error'][0]
+        self.assertIsNone(row['price']);self.assertIsNone(row['changeRate'])
+        self.assertEqual(result['coverage']['assigned'],2)
 
     def test_worker_failure_preserves_bytes(self):
         before = self.cache.read_bytes()

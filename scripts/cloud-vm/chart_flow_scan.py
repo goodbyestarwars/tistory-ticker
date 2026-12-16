@@ -14,10 +14,14 @@ from datetime import datetime, timezone, timedelta
 import daily_scan_cache
 import db_schema
 import scan_inputs
+import swing_model
 from market_calendar import is_kr_trading_day
 
-VERSION = 'chart-flow-v1'
-KEYS = ('upturn', 'uptrend_resume', 'uptrend', 'compression', 'downturn', 'downtrend')
+VERSION = 'chart-flow-v2'
+FLOW_KEYS = ('upturn', 'uptrend_resume', 'uptrend', 'compression', 'downturn', 'downtrend',
+             'rebound', 'pullback', 'bottoming', 'topping', 'range', 'mixed', 'up_forming', 'down_forming')
+DATA_KEYS = ('inactive', 'short_history', 'data_stale', 'data_error')
+KEYS = FLOW_KEYS + DATA_KEYS
 
 
 def refresh():
@@ -36,7 +40,7 @@ def refresh():
     names = rescan_patterns.load_code_name_map()
     old = original.get('swingScan') or {}
     existing = {r['code']: r for rows in (old.get('flowGroups') or {}).values() for r in rows}
-    coverage = dict(universe=0, current=0, stale=0, invalid=0, unresolved=0, classified=0)
+    coverage = dict(universe=0, current=0, stale=0, invalid=0, unresolved=0, classified=0, dataOnly=0, assigned=0)
     groups = {k: [] for k in KEYS}
     # Read-only connection: this observation scan cannot migrate/write the DB.
     conn = sqlite3.connect('file:' + str(Path(db_schema.DB_FILE).resolve()) + '?mode=ro', uri=True)
@@ -47,47 +51,58 @@ def refresh():
             with incoming.open('w', encoding='utf-8') as stream:
                 for code, in conn.execute('SELECT DISTINCT code FROM daily_prices ORDER BY code'):
                     coverage['universe'] += 1
-                    daily = db_schema.load_daily_prices(conn, code)[-160:]
+                    stored = db_schema.load_daily_prices(conn, code)
+                    daily = stored[-160:]
                     if not daily or daily[-1]['date'] != basis:
                         coverage['stale'] += 1
-                        continue
-                    if not scan_inputs.valid_rows(daily, basis, ('open', 'high', 'low', 'close', 'volume')):
+                    else:
+                        coverage['current'] += 1
+                    valid = bool(daily) and scan_inputs.valid_rows(daily, daily[-1]['date'], ('open', 'high', 'low', 'close', 'volume'))
+                    if not valid:
                         coverage['invalid'] += 1
-                        continue
-                    coverage['current'] += 1
-                    last = daily[-1]
-                    previous = daily[-2]['close'] if len(daily) > 1 else None
+                    last = daily[-1] if valid else {}
+                    previous = daily[-2]['close'] if valid and len(daily) > 1 else None
                     quotes[code] = dict(existing.get(code) or {}, code=code, name=names.get(code, code),
-                                        price=last['close'], volume=last['volume'], asOf=last['date'],
-                                        tradingValue=last['close'] * last['volume'],
+                                        price=last.get('close'), volume=last.get('volume'), asOf=last.get('date'),
+                                        tradingValue=last['close'] * last['volume'] if valid else None,
                                         changeRate=(last['close'] / previous - 1) * 100 if previous else None,
-                                        volumeAvg20=round(sum(r['volume'] for r in daily[-20:]) / len(daily[-20:])))
-                    stream.write(json.dumps(dict(code=code, daily=daily)) + '\n')
-            if not coverage['current']:
-                raise ValueError('No current daily input; preserve snapshot')
+                                        volumeAvg20=round(sum(r['volume'] for r in daily[-20:]) / len(daily[-20:])) if valid else None)
+                    if valid and not all(quotes[code].get(k) for k in ('bigWave','midWave','smallWave')):
+                        # Newly visible rows also have real legacy timeframe
+                        # context. Read the full stored history; never mistake
+                        # the 160-bar morphology window for missing long data.
+                        waves = swing_model.classify_wave_structure(stored)
+                        for field, layer in (('bigWave','big'),('midWave','mid'),('smallWave','small')):
+                            quotes[code][field] = waves[layer]['label']
+                    stream.write(json.dumps(dict(code=code, daily=daily if valid else [], asOf=basis)) + '\n')
+            if not coverage['universe']:
+                raise ValueError('No stored daily input; preserve snapshot')
             here = Path(__file__).resolve().parent
             repo = here if (here / 'scripts' / 'cloud-vm').is_dir() else here.parent.parent
             runner = repo / 'scripts' / 'cloud-vm' / 'chart_flow_scan.js'
             result = subprocess.run(['node', str(runner), str(incoming)], capture_output=True,
                                     text=True, encoding='utf-8', timeout=300, check=True)
             results = json.loads(result.stdout)
-            if len(results) != coverage['current'] or len({r['code'] for r in results}) != len(results):
+            if len(results) != coverage['universe'] or len({r['code'] for r in results}) != len(results):
                 raise ValueError('Incomplete chart-flow worker output')
     finally:
         conn.close()
     for result in results:
         flow, code = result['flow'], result['code']
-        if flow.get('version') != VERSION or flow.get('key') not in (*KEYS, None):
+        if flow.get('version') != VERSION or flow.get('key') not in KEYS:
             raise ValueError('Invalid chart-flow contract')
-        if flow['key'] is None:
-            coverage['unresolved'] += 1
-            continue
         row = quotes[code]
+        if flow['key'] == 'data_error':
+            row.update(price=None, volume=None, tradingValue=None, changeRate=None, volumeAvg20=None)
         # Legacy wave context may remain, but the visible signal/location MUST
         # describe the morphology that actually selected the menu.
-        row.update(chartFlow=flow, signal={'label': flow['reasons'][0]}, currentLocation=flow['label'])
+        stage = {'structure_confirmed':'구조 확인', 'forming':'형성 중', 'observed':'현재 관찰', 'data':'자료 상태'}[flow['stage']]
+        row.update(chartFlow=flow, signal={'label': flow['reasons'][0]}, currentLocation=flow['label'] + ' · ' + stage)
         groups[flow['key']].append(row)
-        coverage['classified'] += 1
+        coverage['classified' if flow['key'] in FLOW_KEYS else 'dataOnly'] += 1
+        coverage['assigned'] += 1
+    if coverage['assigned'] != coverage['universe']:
+        raise ValueError('Unassigned stock; preserve snapshot')
     meta = dict(version=VERSION, dataDate=basis, source='Kiwoom ka10081 adjusted / daily_prices',
                 marketScope='KRX', scannedAt=datetime.now(timezone.utc).isoformat(),
                 observationOnly=True, coverage=coverage)
