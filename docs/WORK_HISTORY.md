@@ -1,3 +1,9 @@
+## 2026-12-17 KST 종목분석 차트 흐름별 탐색 재분류
+- 목적: 경남제약 등 하락 뒤 반등의 상방 변곡 오분류와 여섯 흐름 메뉴 점검.
+- 변경: 공통 AutoWave의 확정 극점·모양 분석을 확장한 조회 전용 chart-flow-v1, DB 일괄 워커·원자 캐시·기존 갱신 연결, 목록 KRX 기준일/보류 건수 및 상세 실제 시장 일봉의 흐름 표시. 기존 스윙 후보·추천·주문과 skin.html 보존. 수급 결측 때 일봉 기반 등락률 누락으로 상세 렌더가 깨지는 경로도 보정(수급은 추정 안 함).
+- 검증: 최신3,980종목 중756분류·3,224보류, 기존 화면 같은 종목군 상방1,931→213. 경남제약12/15 기존 upturn_confirmed 재현·새12/15/16 보류. 모양15·캐시5·기존스윙19·행계약6·API11·파동/인과성·UI/UTF-8 통과. 거래량 색상1건은 변경 전 동일 실패. 명세 CHART_FLOW_VALIDATION_2026-12-17.md, 대장 SCN-20261217-CHART-FLOW.
+- 배포: master→Pages/Oracle 기존 자동경로 대상. 미완료: 운영 Google 로그인 세션의 화면 최종 확인, 장중·장기 관측. 배포/API 실측은 검증 명세의 후속 기록으로 구분.
+
 ## 2026-12-17 KST 종목 메뉴 '지수 비교' 추가
 
 - 목적: 코스피·코스닥·나스닥·S&P500을 골라 한 차트에서 시작일 대비 등락률 비교(사용자 지시).
@@ -330,25 +336,5 @@
 - 검증: 운영 ghlee.tistory.com 홈·/page 4종을 1280/390px 라이트·다크로 렌더링 후 원본↔정리본 CSS 교체, 전 요소+::before/::after 계산 스타일 비교 차이 0(원본↔원본 비교에도 나오는 애니메이션 opacity 1건 제외). 비로그인이라 /page/* 는 게이트 화면만 확인. CSS 관련 node 테스트 실패 목록 master 기준선과 동일, utf8 guard·home_weekly_report_css 통과.
 - 미완료(보고만): 저장소에서 로드 경로를 찾지 못한 CSS 9개(invest-signal·liquid-glass·pattern-scan·pension-fund·sector-dashboard-v3·short-pressure·stock-news·strategy-search·ui-spacing)는 티스토리 페이지 본문 링크 가능성이 있어 유지. 미사용 클래스 정리는 다음 단계.
 
-## 2026-12-11 KST 시장 이야기 글 모바일 소제목 정리
-- 목적: 모바일에서 h2가 왼쪽 막대+위아래 줄로 상자처럼 무거움(사용자 지적).
-- 변경: `css/briefing-post.css` 1000px 이하 h2 테두리 제거, 위 짧은 청록 막대+20px 고딕.
-- 검증: 운영 글 1320 모바일 375px에 CSS 주입 확인. 다크모드 미확인.
 
-## 2026-12-11 홈 시장 이야기·경제이야기 카드형 분리 (KST)
-- 목적: 사용자 작업지시서(시안 artifact 5eaf79fb) — 두 섹션 안쪽 머리줄·카드만 카드형으로, 배경·위치·바깥 박스·폭 토큰 유지.
-- 변경: 새 `css/home-editorial.css`·`js/home-editorial.js`(NineHomeBriefing 이전, 전역 계약 유지), `js/skin-shell.js`(로더·`NineHomeEditorialReady`, 경제이야기 머리줄·카드 마크업, 쪽수 `01 / 05`), `js/skin-main.js`·`js/guest-home.js`(빌더 대기), `style.css`(옛 브리핑·이야기 규칙 414개 제거, 전역 `.post-card`·`.btn-read/share`·푸터 링크 important 셀렉터에서 홈 카드만 제외), 문서 2종 규칙 교체, `test/test_mobile_home_story_card.js`, `test/home-editorial-cards.html`(확인 픽스처).
-- 측정: style.css `!important` 2197→1791(기준선 낮춤), 새 CSS 0개. 탭·분류 칩·종목명: 운영 브리핑 8건 모두 태그·종목 데이터 없음 → 탭 미적용, 칩·종목명은 태그 있을 때만 표시.
-- 검증: 픽스처 1440/1100/375 라이트·다크 스크린샷, 홈 관련 테스트 master 기준선과 동일(경제이야기 테스트 실패→통과). 기준선 실패(site_interactions·ui_ia·common_spacing·important 타 파일 증가 등)는 기존 그대로.
-- 후속(운영 실측): 시장 이야기 바깥 여백이 공통 `.home-widget` 규칙에 18px로 덮여 `--card-pad-override`로 28px 32px 복원, 제목이 공통 17px 묶음에 걸려 `.home-section-heading:not(.he-head)`로 제외(기존 24px 유지).
-- 후속(사용자 지시): 시장 이야기 PC 카드 3장→4장, 경제이야기 바깥 박스 투명→흰 면(`--ui-card-surface`, 다크 `--dk-card`).
-- 후속(사용자 지시): 홈 시장 이야기 카드 '읽어보기/더 보기'를 모달(`readPost`) 대신 글 페이지 링크로 이동.
-- 후속(사용자 지시): 경제이야기 화살표가 푸터 회색 강제 규칙(`.site-footer-links button`)에 덮여 회색 → 5곳에서 `.he-round` 제외, 검은 원 안 흰 화살표.
-- 후속(사용자 지시): 모바일 시장 이야기 가로 넘침 방지 — 카드 줄 `contain: inline-size`·폭 100% 고정, 박스 `overflow-x: clip`, 머리줄 버튼 줄바꿈.
-- 후속(사용자 지시): 홈 KOSPI200 야간선물 카드 세션(18:00~06:00) 밖·휴장에 가격·등락·고저·차트 회색(`data-home-night-closed`, 주간선물 회색 처리와 같은 방식).
-- 후속(사용자 지시): 마켓 브리핑 글 모바일 가로 넘침(390px 화면이 812px로 늘어남) — 원인은 `.feed` 세로 flex 안 `margin:auto`로 글이 표 최소 폭만큼 넓어진 것. `css/briefing-post.css`에 `width:100%; min-width:0` 추가, 표·차트는 자기 상자 안에서만 가로 스크롤.
-- 후속(사용자 지시): 브리핑 글 모바일 표 숫자 글자 단위 꺾임(291,0/00원) — 표 상자 안 표는 `min-width:100%`·`max-width:none`, 칸 `overflow-wrap:normal`(낱말 단위 줄바꿈), 넓으면 표 상자 안 가로 스크롤.
-- 후속(사용자 지적 "대시보드 표시 전 이상한 무늬"): 원인은 비동기 `css/home-editorial.css`가 붙기 전 경제이야기 22장이 스타일 없이 큰 아이콘 세로줄(약 5,000px)로 그려진 것. `js/skin-shell.js`에 `NineHomeEditorialCssReady`(로드·실패·4초) 추가, 경제이야기는 그때까지 숨기고 시장 이야기 빌드도 CSS 뒤로.
-- 후속(사용자 지시 "폰트 원래 규칙대로"): 시장 이야기·경제이야기 한눈에 보기 제목, 시장 이야기 카드 제목, 경제이야기 카드 제목을 Pretendard 800 → Noto Serif KR 700(`--font-serif`, UI_GUIDE 홈 영역 제목·미리보기/이야기 카드 제목 규칙). 크기는 그대로. 실제 원인은 카드형 정리 스크립트가 style.css 명조 예외 목록(`.home-briefing-section .home-section-heading > div > strong`·`.learn-intro h2`·`a.learn-card b`·`.briefing-carousel-track .post-title`)까지 지운 것이라 그 셀렉터를 원래 목록에 복원(`!important` 선언 수 변화 없음).
-- 미완료: 로그인 회원·휴장 실화면은 배포 후 관리자 세션으로만 확인.
-
+이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-11_flow_rollover.md).

@@ -1272,7 +1272,91 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  // Observation-only exploration. Reuses the chart's ATR pivots and robust
+  // shape fit; never used by selectShapesOf or the legacy swing/order gates.
+  function chartFlowOf(input) {
+    var version='chart-flow-v1', labels={upturn:'상방 변곡 감지',uptrend_resume:'상승 추세 재개',
+      uptrend:'상승 추세 지속',compression:'수렴·압축',downturn:'하방 변곡 감지',downtrend:'하락 추세 지속'};
+    var out={version:version,key:null,label:'횡보·판단 보류',stage:'unresolved',reasons:[],observationOnly:true};
+    if(!Array.isArray(input)||input.length<80){out.reasons=['연결 구조를 확인할 일봉 부족'];return out;}
+    var bars=input.slice(-160),n=bars.length;
+    if(bars.some(function(r,i){return !r || ['open','high','low','close','volume'].some(function(k){return !Number.isFinite(r[k]);})
+      || r.low<=0 || r.low>Math.min(r.open,r.close) || r.high<Math.max(r.open,r.close) || r.volume<0
+      || !r.date || (i && String(r.date)<=String(bars[i-1].date));})){
+      out.reasons=['일봉 결측·가격 범위·날짜 순서 확인 필요'];return out;
+    }
+    out.asOf=bars[n-1].date;out.sampleDays=n;
+    // Suspensions/one-price stale series are not compression patterns.
+    if(bars.slice(-10).filter(function(r){return r.volume>0 && r.high>r.low;}).length<7){
+      out.reasons=['최근 거래·가격 움직임 부족'];return out;
+    }
+    var atr=atrSeries(bars,14)[n-1],tol=Math.max(atr*.35,bars[n-1].close*.003);
+    var recent=shapeOf(bars.slice(-20)),context=shapeOf(bars.slice(-60)),prior=shapeOf(bars.slice(-100,-20));
+    var a=analyze(bars),pivots=[];
+    a.levels.minor.filter(function(w){return !w.isBox && w.confirmed;}).forEach(function(w){
+      pivots.push({i:w.end,p:w.endPrice,kind:w.kind==='up'?'high':'low',known:w.confirmedIndex});
+    });
+    var high=pivots.filter(function(p){return p.kind==='high' && p.i>=n-65;});
+    var low=pivots.filter(function(p){return p.kind==='low' && p.i>=n-65;});
+    function last2(xs,dir){return xs.length>=2 && dir*(xs[xs.length-1].p-xs[xs.length-2].p)>tol;}
+    function held(level,dir){return bars.slice(-3).every(function(r){return dir*(r.close-level)>tol;});}
+    var last=bars[n-1].close,tail=bars.slice(-10),tailShape=shapeOf(tail);
+    var hh=last2(high,1),hl=last2(low,1),lh=last2(high,-1),ll=last2(low,-1);
+    var smooth=context.coherence>.8 && context.efficiency>.55 && recent.efficiency>.55;
+    var smoothUp=smooth && context.type==='up' && recent.type==='up';
+    var smoothDown=smooth && context.type==='down' && recent.type==='down';
+    var latestLow=low[low.length-1],latestHigh=high[high.length-1];
+    var upIntact=latestLow && last>latestLow.p+tol;
+    var downIntact=latestHigh && last<latestHigh.p-tol;
+    // Locate a completed low-high-higher-low or high-low-lower-high sequence.
+    // A first bounce from a falling low never constitutes a turn.
+    var turnUp=null,turnDown=null;
+    for(var j=2;j<pivots.length;j++){
+      var x=pivots[j-2],y=pivots[j-1],z=pivots[j];
+      if(z.i<n-25 || x.i<n-80 || z.i-x.i<6)continue;
+      var before=shapeOf(bars.slice(Math.max(0,x.i-50),x.i+1));
+      var pastHighs=pivots.filter(function(p){return p.kind==='high' && p.i<x.i;});
+      var pastLows=pivots.filter(function(p){return p.kind==='low' && p.i<x.i;});
+      var earlierHigh=pastHighs.slice(-1)[0];
+      var correction=earlierHigh && earlierHigh.p-x.p>atr*2 && x.i-earlierHigh.i>=4;
+      var resumes=last2(pastHighs,1) && pastLows.length && x.p>pastLows[pastLows.length-1].p+tol;
+      if(x.kind==='low' && y.kind==='high' && z.kind==='low' && z.p>=x.p-tol && held(y.p,1)
+        && ((before.slope<0 && before.lowerHighs>=2) || (correction && resumes)) && upIntact)
+        turnUp={support:z.p,resistance:y.p,start:x.i,retest:z.i,resumes:!!resumes};
+      if(x.kind==='high' && y.kind==='low' && z.kind==='high' && z.p<=x.p+tol && held(y.p,-1)
+        && before.slope>0 && before.higherLows>=2 && downIntact)
+        turnDown={support:y.p,resistance:z.p,start:x.i,retest:z.i};
+    }
+    // Compression requires repeated swings, narrowing BOTH boundaries and a
+    // quiet endpoint inside the structure. A small range while sliding is not enough.
+    var h2=high.slice(-2),l2=low.slice(-2),compression=false;
+    if(h2.length===2 && l2.length===2){
+      var width=h2[1].p-l2[1].p,oldWidth=h2[0].p-l2[0].p;
+      compression=lh && hl && width>0 && oldWidth>0 && width<oldWidth*.8
+        && n-1-Math.min(h2[1].i,l2[1].i)<=22 && last<h2[1].p && last>l2[1].p
+        && recent.efficiency<.45 && Math.abs(recent.slope||0)*19<width*.65;
+    }
+    var key=null,reason='',structure=null;
+    if(turnUp && recent.slope>0 && tailShape.type!=='down'){
+      key=turnUp.resumes?'uptrend_resume':'upturn';structure=turnUp;
+      reason=key==='upturn'?'하락 → 저점 재확인 → 반등 고점 돌파·3봉 유지':'상승 → 저점 지지 조정 → 조정 고점 회복·3봉 유지';
+    }else if(turnDown && recent.slope<0 && tailShape.type!=='up'){
+      key='downturn';structure=turnDown;reason='상승 → 고점 재확인 → 조정 저점 이탈·3봉 유지';
+    }else if(compression){key='compression';reason='반복 고점 하락·저점 상승, 양쪽 경계 안에서 진폭 축소';
+    }else if(((hh && hl && upIntact) || smoothUp) && context.slope>0 && context.higherLows>=2
+      && recent.slope>0 && tailShape.type!=='down'){
+      key='uptrend';reason='고점·저점 동반 상승, 최근 상승 방향과 지지 구조 유지';
+    }else if(((lh && ll && downIntact) || smoothDown) && context.slope<0 && context.lowerHighs>=2
+      && recent.slope<0 && tailShape.type!=='up'){
+      key='downtrend';reason='고점·저점 동반 하락, 최근 하락 방향과 저항 구조 유지';
+    }
+    out.key=key;out.label=labels[key]||out.label;out.stage=key?'structure_confirmed':'unresolved';
+    out.reasons=[reason||'반등·횡보·혼조 또는 전환 후속 구조 미확인'];
+    out.structure=structure;out.context={prior:prior.type,current:context.type,recent:recent.type,higherHigh:hh,higherLow:hl,lowerHigh:lh,lowerLow:ll};
+    return out;
+  }
+
+  var api = { chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;

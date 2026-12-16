@@ -191,6 +191,13 @@ def eligible(stock, rows, basis):
 
 
 def refresh():
+    # Independent observation cache; a failure cannot change legacy candidates.
+    try:
+        import chart_flow_scan
+        chart_flow_scan.refresh()
+    except Exception as error:
+        import logging
+        logging.getLogger('shape_scan').warning('chart-flow refresh failed; previous snapshot preserved: %s', type(error).__name__)
     import rescan_patterns
     with open(daily_scan_cache.OUTPUT_FILE, encoding='utf-8') as f:
         original = json.load(f)

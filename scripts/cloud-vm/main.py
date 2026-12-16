@@ -2754,6 +2754,8 @@ def flow_chart(request: Request, code: str = Path(..., min_length=6, max_length=
         'levels': levels,
         'historyAttempted': chart_history.history_attempted(code, market=market),
         'marketScope': market,
+        'dataAsOf': daily[-1].get('date'),
+        'source': 'Kiwoom ka10081 adjusted / chart_history',
     })
 
 
@@ -3362,6 +3364,7 @@ def _build_invest_signal():
             'modelVersion': swing_scan.get('modelVersion'),
             'scanned': swing_scan.get('scanned') or 0,
             'flowGroups': swing_scan.get('flowGroups') or {},
+            'flowAnalysis': swing_scan.get('flowAnalysis'),
             'regimeCounts': swing_scan.get('regimeCounts') or {},
             'eventCounts': swing_scan.get('eventCounts') or {},
             'waveCoverage': swing_scan.get('waveCoverage') or {},
