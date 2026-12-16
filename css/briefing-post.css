@@ -163,8 +163,7 @@ html.dark .contents_style.nine-briefing-post .nbp-table-wrap { background: var(-
 
 /* ── 6. 그래프·그림: 본문 폭 100% ── */
 .contents_style.nine-briefing-post :is(figure, div):not(.nbp-table-wrap):has(> svg),
-.contents_style.nine-briefing-post .nbp-box:has(svg, img, figure),
-.contents_style.nine-briefing-post .ma-panel {
+.contents_style.nine-briefing-post .nbp-box:has(svg, img, figure) {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -175,7 +174,16 @@ html.dark .contents_style.nine-briefing-post .nbp-table-wrap { background: var(-
   background: var(--ui-glass-panel);
   text-align: center;
 }
-.contents_style.nine-briefing-post .ma-panel { margin: 22px auto 24px; padding: 16px 12px; }
+.contents_style.nine-briefing-post .ma-panel {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 22px auto 24px;
+  padding: 16px 12px;
+  border: 0;
+  border-radius: var(--ui-radius-card, 14px);
+  background: var(--ui-glass-panel);
+}
 .contents_style.nine-briefing-post .ma-panel .ma-note { margin-top: 12px; }
 .contents_style.nine-briefing-post svg { max-width: 100%; height: auto; }
 .contents_style.nine-briefing-post :is(figure, div):has(> svg) > svg,
@@ -273,7 +281,7 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) .post-single-title 
   /* 목차가 생기지 않는 글(제목 2개 미만): 같은 1440px 상자의 왼쪽 860px 한 단, 글자 크기는 목차형과 같게 */
   html:not(.nbp-has-layout) body article.post-single:has(.contents_style.nine-briefing-post) { max-width: 1440px; }
   html:not(.nbp-has-layout) body article.post-single:has(.contents_style.nine-briefing-post) > :is(.post-single-header, .post-single-body) { max-width: 860px; margin-left: 0; margin-right: auto; text-align: left; }
-  html:not(.nbp-has-layout) body:has(.contents_style.nine-briefing-post) .post-single-title { font-weight: 400; line-height: 1.5; letter-spacing: -.03em; }
+  html:not(.nbp-has-layout) body:has(.contents_style.nine-briefing-post) .post-single-title { font-size: clamp(30px, 2.6vw, 40px); font-weight: 400; line-height: 1.5; letter-spacing: -.03em; }
   html:not(.nbp-has-layout) body .contents_style.nine-briefing-post :is(h2, h3, p.nbp-subhead),
   html:not(.nbp-has-layout) body .contents_style.nine-briefing-post table.nbp-heading :is(td, th) {
     margin: 56px 0 16px;

@@ -73,13 +73,6 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
   function isBold(el) { var w = el.style.fontWeight; return w === 'bold' || +w >= 600; }
   function text(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
   var all = Array.prototype.filter.call(body.querySelectorAll('*'), function (el) { return !el.closest('svg'); });
-  // 2026-12-16: 글 안에 직접 넣은 <style>(1315·1316의 .mb1311-brief 글꼴·문단 규칙, 1320 차트 규칙)은 낮은 레이어로 옮긴다.
-  // 공통 디자인(css/briefing-post.css, 레이어 밖)이 !important 없이 우선하고, 공통 규칙이 정하지 않는 차트·숫자 색은 그대로 남는다.
-  body.querySelectorAll('style').forEach(function (st) {
-    if (st.hasAttribute('data-nbp-layered')) return;
-    st.textContent = '@layer nbp-post {\n' + st.textContent + '\n}';
-    st.setAttribute('data-nbp-layered', '1');
-  });
 
   // 1) 글자 모양: 글마다 박힌 글꼴·자간·장평을 지워 사이트 본문 글꼴 한 가지로 읽히게 한다(2026-11-29 "장평 자간").
   //    13px 이하 작은 글자(기준일·주석)는 공통 주석 모양으로, 그 밖의 고정 글자 크기는 본문 크기로 돌린다.
@@ -87,12 +80,18 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
     if (!el.style) return;
     var size = parseFloat(el.style.fontSize);
     if (size && size <= 13 && /^(P|DIV|SPAN|SMALL|LI|UL|OL)$/.test(el.tagName)) el.classList.add('nbp-note');
+    if (el.classList.contains('nbp-note') && /^rgb\((\d+), ?\1, ?\1\)$/.test(el.style.color)) strip(el, ['color']); // 회색 주석색은 공통 회색으로
     strip(el, ['font-family', 'letter-spacing', 'font-stretch', 'word-spacing', 'transform']);
     if (size && !/^(H2|H3|H4)$/.test(el.tagName)) strip(el, ['font-size']);
     if (neutralInk(el)) strip(el, ['color']);
     // 2026-12-16 사용자("장평·문단 간격 다시 보고"): 문단마다 박힌 여백·줄간격(4~17px로 제각각)은 지우고 공통 문단 간격(1em)을 쓴다.
     // 표·그림·차트 상자 안의 배치용 여백은 그대로 둔다.
-    if (/^(P|LI|UL|OL)$/.test(el.tagName) && !el.closest('table, .ma-panel')) strip(el, ['margin', 'margin-top', 'margin-bottom', 'line-height']);
+    if (/^(P|LI|UL|OL)$/.test(el.tagName) && !el.closest('table, .ma-panel')) strip(el, ['margin', 'margin-top', 'margin-bottom', 'line-height', 'list-style', 'list-style-type', 'padding-left']);
+    // 티스토리 기본 CSS가 #tt-body-page p[data-ke-size]·h2[data-ke-size]로 크기·굵기를 ID 우선순위로 고정한다(!important 없이 못 이김).
+    // 편집기 표시용 속성이라 화면에서만 떼어 공통 크기를 쓴다(원본 글은 그대로).
+    if (/^(P|H2|H3|H4)$/.test(el.tagName)) el.removeAttribute('data-ke-size');
+    // 차트 상자(.ma-panel)의 인라인 바깥 여백·선은 공통 그래프 상자 모양으로 바꾼다(안쪽 차트 배치는 그대로).
+    if (el.classList.contains('ma-panel')) strip(el, ['width', 'max-width', 'margin', 'padding', 'border', 'border-top', 'border-bottom']);
   });
 
   // 2) 제목: h2·h3과, 글에서 제목처럼 쓴 '칸 하나짜리 표'(Q1. …)를 같은 제목 띠로 맞춘다.
