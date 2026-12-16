@@ -297,14 +297,14 @@
       try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 일부 환경 미지원 */ }
       if (pointers.size === 2) {
         var v = Array.from(pointers.values());
-        pinch = { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1 };
+        pinch = { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2, d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1 };
         down = null;
         if (dragNode) { dragNode.fx = dragNode.fy = null; dragNode = null; }
         return;
       }
       var n = pick(p.x, p.y);
       down = { x: p.x, y: p.y, vx: view.x, vy: view.y, n: n, moved: false };
-      if (n) { dragNode = n; var w = toWorld(p.x, p.y); n.fx = w.x; n.fy = w.y; reheat(.35); }
+      if (n && e.pointerType !== 'touch') { dragNode = n; var w = toWorld(p.x, p.y); n.fx = w.x; n.fy = w.y; reheat(.35); }
       else cv.classList.add('is-drag');
       tip.hidden = true;
     });
@@ -313,7 +313,10 @@
       if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
       if (pinch && pointers.size === 2) {
         var v = Array.from(pointers.values()), d = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1;
-        zoomAt(d / pinch.d, (v[0].x + v[1].x) / 2, (v[0].y + v[1].y) / 2);
+        var mx = (v[0].x + v[1].x) / 2, my = (v[0].y + v[1].y) / 2;
+        view.x += mx - pinch.x; view.y += my - pinch.y;
+        pinch.x = mx; pinch.y = my;
+        zoomAt(d / pinch.d, mx, my);
         pinch.d = d;
         return;
       }
@@ -332,7 +335,7 @@
       pointers.delete(e.pointerId);
       if (pinch && pointers.size < 2) pinch = null;
       if (dragNode) { dragNode.fx = dragNode.fy = null; }
-      if (down && !down.moved && down.n && typeof opts.onSelect === 'function') opts.onSelect(down.n);
+      if (e.type === 'pointerup' && down && !down.moved && down.n && typeof opts.onSelect === 'function') opts.onSelect(down.n);
       dragNode = null; down = null;
       cv.classList.remove('is-drag');
       wake();

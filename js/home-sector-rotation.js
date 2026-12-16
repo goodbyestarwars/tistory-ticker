@@ -51,7 +51,12 @@
 
   // 오늘 HOT은 오늘 장중 값이므로 과거 날짜·미국 화면에서는 강조하지 않는다.
   function hotSectorName() {
-    return typeof window.__nineHotSector === 'string' && data && !isUs() && !data.historical && !(host && host.hasAttribute('data-hsr-date')) ? window.__nineHotSector : '';
+    var name = typeof window.__nineHotSector === 'string' && data && !isUs() && !data.historical && !(host && host.hasAttribute('data-hsr-date')) ? window.__nineHotSector : '';
+    if (!name || !window.__nineHotRelated) return name;
+    var exact = ['emerging','leading','weakening','lagging','neutral'].some(function (key) {
+      return (data[key] || []).some(function (item) { return item.sector === name; });
+    });
+    return exact ? name : window.__nineHotRelated;
   }
 
   function dateLabel(d) {
@@ -140,7 +145,7 @@
       + '<text class="hsr-qlabel" x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end">강했지만 식는 중</text>'
       + '<text class="hsr-qlabel" x="6" y="' + (H - 6) + '">약하고 더 약해짐</text>'
       + dots + '</svg>'
-      + '<p class="hsr-map-note">' + (hot ? '🔥 오늘 HOT은 오늘 장중 거래대금 상위 섹터이고, 지도 위치는 ' + esc(String(data.date || '').slice(5).replace('-', '.')) + ' 종가까지의 5·20일 흐름이라 서로 다를 수 있습니다.<br>' : '') + '가로 20일 · 세로 5일 시장 대비 상대수익<br>'
+      + '<p class="hsr-map-note">' + (hot ? '🔥 오늘 HOT ' + esc(window.__nineHotSector) + (hotName !== window.__nineHotSector ? ' · 관련 업종 ' + esc(hotName) : '') + ' · 지도 위치는 ' + esc(String(data.date || '').slice(5).replace('-', '.')) + ' 종가까지의 5·20일 흐름이라 서로 다를 수 있습니다.<br>' : '') + '가로 20일 · 세로 5일 시장 대비 상대수익<br>'
       + '점 색은 오른쪽 목록 단계와 같습니다: <span class="hsr-key is-emerging">유입</span> <span class="hsr-key is-leading">주도</span> <span class="hsr-key is-weakening">둔화</span> <span class="hsr-key is-lagging">이탈</span> <span class="hsr-key is-neutral">중립</span>. 목록은 단계별 상위 ' + PER_COLUMN + '개, 중립은 목록 없음.<br>실제 자금 유입·유출액이 아닙니다. 점을 누르면 상세가 열립니다.</p></div>';
   }
 
@@ -171,6 +176,7 @@
       svg.setAttribute('data-zoom', camera.k.toFixed(3));
       visual.querySelector('[data-hsr-zoom-level]').textContent = Math.round(camera.k * 100) + '%';
       svg.classList.toggle('is-zoomed', camera.k > 1);
+      svg.style.touchAction = camera.k > 1 ? 'none' : 'auto';
     }
     svg.__hsrZoom = function (factor, u, v) {
       u = u == null ? .5 : u; v = v == null ? .5 : v;
@@ -186,7 +192,7 @@
       svg.__hsrZoom(Math.exp(-Math.max(-120, Math.min(120, delta)) * .002), (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
     }, { passive: false });
     svg.addEventListener('pointerdown', function (event) {
-      if (event.button !== 0 || event.pointerType === 'touch' || camera.k <= 1) return;
+      if (event.button !== 0 || camera.k <= 1) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, cx: camera.x, cy: camera.y, moved: false };
     });
     svg.addEventListener('pointermove', function (event) {

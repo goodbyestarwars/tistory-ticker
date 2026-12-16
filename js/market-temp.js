@@ -1458,15 +1458,35 @@
     var multiple = hot && indicatorNumber_(hot.flow_multiple);
     if (!hot || !hot.industry || multiple === null) return hotSectorRow_(rows);
     var index = -1;
-    (rows || []).slice(0, SECTOR_FLOW_TOP).forEach(function (row, i) { if (index < 0 && row.industry === hot.industry) index = i; });
-    return Object.assign({}, hot, { __byMultiple: true, __hotRank: index + 1, __asOf: String(payload.updatedAt || '') });
+    (rows || []).forEach(function (row, i) { if (index < 0 && row.industry === hot.industry) index = i; });
+    return Object.assign({}, hot, { __byMultiple: true, __hotRank: index >= 0 ? index + 1 : Number(hot.amount_rank) || 0, __asOf: String(payload.updatedAt || '') });
   }
 
   // 2026-12-09 사용자 지적: HOT 섹터가 업종 로테이션 지도에서 이름표 없이 묻혀 안 보였다.
   // 같은 분류(familiar-v3) 이름을 공유해 지도가 해당 점을 강조하게 한다(값·분류는 각자 원본 그대로).
+  // HOT and the atlas use different taxonomies. Only link an unambiguous majority.
+  function relatedHotIndustry_(name, map) {
+    var counts = new Map(), total = 0, result = '';
+    Object.keys(map || {}).forEach(function (code) {
+      var r = map[code], target = r && r.tossIndustry && r.tossIndustry.industry;
+      if (!r || r.industry !== name) return;
+      total++;
+      if (target) counts.set(target, (counts.get(target) || 0) + 1);
+    });
+    counts.forEach(function (count, key) { if (count > total / 2) result = key; });
+    return result || name;
+  }
   function announceHotSector_(name) {
     if (global.__nineHotSector === name) return;
     global.__nineHotSector = name;
+    global.__nineHotRelated = '';
+    if (name) ensureWicsMap_().then(function (map) {
+      if (global.__nineHotSector !== name) return;
+      var related = relatedHotIndustry_(name, map);
+      if (related === name) return;
+      global.__nineHotRelated = related;
+      document.dispatchEvent(new CustomEvent('nine:hot-sector', { detail: { sector: name } }));
+    }).catch(function () {});
     try { document.dispatchEvent(new CustomEvent('nine:hot-sector', { detail: { sector: name } })); } catch (e) {}
   }
 
@@ -1475,8 +1495,8 @@
     var strip = target || document.querySelector('[data-hot-theme]');
     if (!strip) return;
     if (!row || !row.industry) { strip.hidden = true; announceHotSector_(null); return; }
-    announceHotSector_(String(row.industry));
     var rate = indicatorNumber_(row.avg_change_rate);
+    announceHotSector_(rate > 0 ? String(row.industry) : null);
     var stocks = (row.stocks || []).slice().sort(function (a, b) {
       var ar = indicatorNumber_(a.change_rate), br = indicatorNumber_(b.change_rate);
       return (br === null ? -999 : br) - (ar === null ? -999 : ar);
@@ -1495,6 +1515,7 @@
     }
     var headline = (row.__byMultiple ? '' : '오늘 거래대금 상위 섹터 ' + (row.__hotRank || 1) + '위 · ') + parts.join(' · ')
       + (lead && isFinite(leadRate) ? ' · ' + lead.name + ' ' + (leadRate > 0 ? '+' : '') + leadRate.toFixed(1) + '% 선두' : '');
+    if (row.__byMultiple && row.__hotRank > 0) headline += ' · 거래대금 ' + row.__hotRank + '위';
     var themeLabel = rate !== null && rate > 0 ? '오늘 <b class="mt-hot-hot">HOT</b> 섹터' : row.__byMultiple ? '오늘 거래 급증 섹터' : '오늘 거래 집중 섹터';
     if (rate !== null && rate < 0) headline += ' · 평균 하락 중';
     strip.innerHTML = '<span class="mt-hot-icon" aria-hidden="true">' + (rate !== null && rate > 0 ? '🔥' : '↔') + '</span>'
@@ -1520,13 +1541,18 @@
       var amount = Number(row && row.trade_amount);
       return isFinite(amount) && amount > max ? amount : max;
     }, 0);
-    var picksByRow = selectMoneyPicks_(shown);
+
     // HOT 줄과 같은 기준(hotSectorRow_)이며, HOT 줄이 🔥를 쓰는 평균 상승일 때만 표시한다.
     var hotRow = hot === undefined ? hotSectorRow_(rows) : hot, hotRate = hotRow && indicatorNumber_(hotRow.avg_change_rate);
     var hotIndex = hotRow && hotRate !== null && hotRate > 0 && hotRow.__hotRank > 0 ? hotRow.__hotRank - 1 : -1;
+    if (hotIndex >= SECTOR_FLOW_TOP) {
+      shown.push(rows[hotIndex] || hotRow);
+    }
+    var picksByRow = selectMoneyPicks_(shown);
     var tracking = mount.querySelector('[data-pick-track]');
     var trackingHtml = tracking && tracking.outerHTML;
-    var basis = '대동여지도와 같은 공통 업종으로 기존 수집 표본(약 240종목)을 중복 없이 묶었습니다. 표본 내 거래대금(현재가×누적거래량 추정) 순서이며 전종목 업종 거래대금 합계는 아닙니다. 막대는 1위 대비 비율이며, 행을 누르면 표본 구성종목이 열립니다.';
+    var basis = '기존 수집 표본(약 240종목)을 공통 업종으로 중복 없이 묶었습니다. 대동여지도는 관련 세부 업종을 표시하므로 구성 종목이 다를 수 있습니다. 표본 내 거래대금(현재가×누적거래량 추정) 순서이며 전종목 업종 거래대금 합계는 아닙니다. 막대는 1위 대비 비율이며, 행을 누르면 표본 구성종목이 열립니다.';
+    if (hotIndex >= SECTOR_FLOW_TOP) basis += ' 상위 10개 밖의 HOT은 실제 거래대금 순위로 마지막에 표시합니다.';
     var sfDate = mount.getAttribute('data-sf-date'), rankBasis = rows && rows[0] && rows[0].rank_basis || '';
     mount.innerHTML = '<div class="mt-section mt-card mt-sf-card">'
       + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">오늘 거래대금 상위 섹터</div>'
@@ -1535,7 +1561,10 @@
       + '<div class="mt-sf-visual-head"><span>오늘 거래대금 상위 섹터</span><small>막대 = 1위 대비 거래대금 · 빨강 상승 · 파랑 하락</small></div>'
       + '<div class="mt-sf-thead" aria-hidden="true"><span>순위</span><span>섹터명</span><span class="mt-sf-th-meta"><span>거래대금</span><span>등락률(평균)</span></span><span>거래대금 집중도</span><span>대표 종목 (등락률)</span></div>'
       + '<div class="mt-sf-grid">'
-      + shown.map(function (row, i) { return sectorFlowRowHtml_(row, i, rows, maxAmount, picksByRow[i], i === hotIndex); }).join('')
+      + shown.map(function (row, i) {
+          var rankIndex = i >= SECTOR_FLOW_TOP ? hotIndex : i;
+          return sectorFlowRowHtml_(row, rankIndex, rows, maxAmount, picksByRow[i], rankIndex === hotIndex);
+         }).join('')
       + '</div>'
       + '<p class="mt-sf-note">' + sentenceHtml_(basis) + '</p>'
       + '<p class="mt-sf-disclaimer">' + sentenceHtml_(MONEY_PICKS_DISCLAIMER) + '</p>'
@@ -1559,6 +1588,7 @@
   // 2026-12-11 사용자 지시("대동여지도에도 로봇이 HOT인걸 알 수 있게"): 증시온도와 같은 원본(/industry-flow hotSector)·
   // 같은 판정(hotFromPayload_)을 대동여지도(js/market-map.js)가 그대로 쓰도록 공개한다. 새 조회 경로를 만들지 않는다.
   global.NineHotSector = {
+    relatedIndustry: relatedHotIndustry_,
     load: function () {
       return loadCommonSectorFlow_().then(function (payload) { return hotFromPayload_(payload, commonSectorRows_(payload)); });
     },
@@ -1773,7 +1803,7 @@
       if (global.MarketMap) return finish();
       return new Promise(function (resolve, reject) {
         var script = document.createElement('script');
-        script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/market-map.js?v=20261211-globe';
+        script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/market-map.js?v=20261216-touch';
         script.async = true;
         script.onload = resolve;
         script.onerror = function () { reject(new Error('시장 지도 화면을 불러오지 못했습니다.')); };
