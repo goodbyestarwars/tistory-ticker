@@ -73,6 +73,13 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
   function isBold(el) { var w = el.style.fontWeight; return w === 'bold' || +w >= 600; }
   function text(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
   var all = Array.prototype.filter.call(body.querySelectorAll('*'), function (el) { return !el.closest('svg'); });
+  // 2026-12-16: 글 안에 직접 넣은 <style>(1315·1316의 .mb1311-brief 글꼴·문단 규칙, 1320 차트 규칙)은 낮은 레이어로 옮긴다.
+  // 공통 디자인(css/briefing-post.css, 레이어 밖)이 !important 없이 우선하고, 공통 규칙이 정하지 않는 차트·숫자 색은 그대로 남는다.
+  body.querySelectorAll('style').forEach(function (st) {
+    if (st.hasAttribute('data-nbp-layered')) return;
+    st.textContent = '@layer nbp-post {\n' + st.textContent + '\n}';
+    st.setAttribute('data-nbp-layered', '1');
+  });
 
   // 1) 글자 모양: 글마다 박힌 글꼴·자간·장평을 지워 사이트 본문 글꼴 한 가지로 읽히게 한다(2026-11-29 "장평 자간").
   //    13px 이하 작은 글자(기준일·주석)는 공통 주석 모양으로, 그 밖의 고정 글자 크기는 본문 크기로 돌린다.

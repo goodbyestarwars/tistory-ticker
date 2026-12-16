@@ -19,7 +19,6 @@
   --nbp-text: 24px;          /* 본문 글자 */
   --nbp-gap: 1em;            /* 문단 사이 */
   color: var(--nbp-body);
-  letter-spacing: -.01em;
   word-break: keep-all;      /* 한글은 낱말 단위로 줄바꿈 */
   overflow-wrap: anywhere;   /* 긴 주소·영문은 칸 안에서 끊음 */
 }
@@ -96,7 +95,7 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) { background: #fff;
 }
 .contents_style.nine-briefing-post :is(ul, ol).nbp-qlist > li { margin: 0; padding: 0; list-style: none; }
 .contents_style.nine-briefing-post :is(ul, ol).nbp-qlist > li::marker { content: none; }
-.contents_style.nine-briefing-post .nbp-qnum { display: inline-block; min-width: 2.4em; color: var(--accent-dark); font-weight: 700; }
+.contents_style.nine-briefing-post .nbp-qnum { display: inline-block; min-width: 2.4em; color: #000; font-weight: 600; }
 .contents_style.nine-briefing-post .nbp-box {
   margin: 18px 0;
   padding: 18px 22px;
@@ -257,7 +256,7 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) .post-single-title 
   .contents_style.nine-briefing-post .nbp-sec { padding: 0 0 72px; }
   .contents_style.nine-briefing-post .nbp-sec > :first-child { margin-top: 0; }
   /* 본문 안 단락 제목은 18px 라벨 */
-  .contents_style.nine-briefing-post .nbp-main :is(h2, .nbp-sec-head),
+  .contents_style.nine-briefing-post .nbp-main :is(h2, .nbp-sec-head):not(.nbp-sources-title),
   .contents_style.nine-briefing-post .nbp-main table.nbp-heading.nbp-sec-head :is(td, th) {
     margin-top: 0;
     padding: 0;
