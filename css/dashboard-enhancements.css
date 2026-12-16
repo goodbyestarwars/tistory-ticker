@@ -387,3 +387,5 @@ html.dark .de-chart-modal-body { background: var(--dk-card); }
   .de-chart-modal { height: calc(100vh - 16px); max-height: calc(100vh - 16px); border-radius: 12px; }
   .de-custom-card-toolbar { align-items: flex-start; flex-direction: column; }
 }
+.de-chart-popout { flex: 0 0 auto; padding: 4px 10px; border: 1px solid var(--line, #d0d5dd); border-radius: 6px; background: var(--surface, #fff); color: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.de-chart-popout:hover { border-color: var(--accent, #3b82f6); }

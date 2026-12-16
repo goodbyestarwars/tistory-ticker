@@ -250,6 +250,15 @@
     } else if (anchor) {
       anchor.insertBefore(button, target);
     }
+    // 새 창(popup=1) 독립 차트는 열리자마자 화면 가득 차트로 띄운다.
+    if (target.id === 'ssChart' && /[?&]popup=1(&|$)/.test(global.location.search)
+        && /[?&]tool=independent-chart(&|$)/.test(global.location.search)) {
+      global.setTimeout(function () {
+        if (document.querySelector('.de-chart-overlay')) return;
+        button.click();
+        if (document.querySelector('.de-chart-overlay')) button.click();
+      }, 600);
+    }
   }
 
   function openChartModal(target, title) {
@@ -305,7 +314,8 @@
       nav.className = 'de-chart-stock-nav';
       nav.innerHTML = '<form class="de-chart-stock-form"><input type="search" aria-label="종목명 또는 종목코드" placeholder="종목명 · 코드 검색" /><button type="submit">검색</button></form>'
         + '<span class="de-chart-stock-current" aria-live="polite"></span>'
-        + '<span class="de-chart-stock-quote" aria-live="polite"><strong class="de-chart-stock-price"></strong><span class="de-chart-stock-rate"></span></span>';
+        + '<span class="de-chart-stock-quote" aria-live="polite"><strong class="de-chart-stock-price"></strong><span class="de-chart-stock-rate"></span></span>'
+        + '<button type="button" class="de-chart-popout" title="현재 종목 차트를 새 창으로 열어 모니터링">↗ 새 창</button>';
       head.insertBefore(nav, head.querySelector('.de-chart-bar-zoom') || head.querySelector('.de-chart-restore'));
       var input = nav.querySelector('input');
       var current = nav.querySelector('.de-chart-stock-current');
@@ -347,6 +357,16 @@
         input.reportValidity();
       });
       input.addEventListener('input', function () { input.setCustomValidity(''); });
+      // 종목별 모니터링: 현재 종목을 독립 차트 새 창(popup=1)으로 연다. 창 이름을 종목마다 달리해 여러 창을 띄울 수 있다.
+      nav.querySelector('.de-chart-popout').addEventListener('click', function () {
+        var sel = stockSearchApi.currentSelection() || {};
+        var code = sel.code || selectedCode;
+        if (!code) return;
+        var url = '/page/stock-search?tool=independent-chart&popup=1&code=' + encodeURIComponent(code)
+          + (sel.name ? '&name=' + encodeURIComponent(sel.name) : '');
+        var w = global.open(url, 'nine-chart-' + String(code).replace(/[^A-Za-z0-9]/g, '_'), 'popup=yes,width=1100,height=760');
+        if (w) w.focus(); else global.open(url, '_blank');
+      });
     }
     modalTarget.classList.add('de-modal-target');
     var stockLaunchButton = modalTarget.querySelector && modalTarget.querySelector('.de-expand-chart-launch');
