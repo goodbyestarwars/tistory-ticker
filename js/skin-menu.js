@@ -37,7 +37,9 @@
         { href: '/page/market-temp?view=stocks', label: '국내 주요종목' },
         { href: '/page/foreign-flow', label: '종목분석' },
         { href: '/page/pattern-scan', label: '검색기' },
-        { href: '/page/strategy-search', label: '전략검색' }
+        { href: '/page/strategy-search', label: '전략검색' },
+        // 2026-12-17 사용자 지시: 코스피·나스닥·S&P500 등락률 한 화면 비교
+        { href: '/page/stock-search?tool=index-compare', label: '지수 비교' }
       ]
     },
     {
@@ -154,6 +156,8 @@
     health: '<rect x="2" y="3" width="20" height="18" rx="2"' + NAV_FILL + '/><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M6 12h2.5l2-4 3 8 2-4H18"/>',
     // 시험 데이터: 플라스크
     lab: '<path d="M9 3h6"/><path d="M10 3v6L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9V3"' + NAV_FILL + '/><path d="M10 3v6L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7 15h10"/>',
+    // 지수 비교: 겹친 두 선
+    indexCompare: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 15 4-5 3 3 6-7"/><path d="m7 18 4-2 3 1 6-4"' + ' stroke-dasharray="2 2"/>',
     dot: '<circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>'
   };
 
@@ -220,6 +224,7 @@
     if (item.tool === 'averaging') return 'averaging';
     if (item.tool === 'nasdaqFx') return 'nasdaqFx';
     if (item.label === '독립 차트') return 'independentChart';
+    if (item.label === '지수 비교') return 'indexCompare';
     if (href.indexOf('pattern-scan') !== -1) return 'pattern';
     if (href.indexOf('strategy-search') !== -1) return 'strategy';
     if (item.label === '시장 이야기' || item.label === '마켓브리핑') return 'briefing';
@@ -311,6 +316,7 @@
     if (parts[1].indexOf('view=lab-data') === 0) return query.get('view') === 'lab-data';
     if (parts[1].indexOf('view=auto') === 0) return query.get('view') === 'auto';
     if (parts[1].indexOf('tool=independent-chart') === 0) return query.get('tool') === 'independent-chart';
+    if (parts[1].indexOf('tool=index-compare') === 0) return query.get('tool') === 'index-compare';
     if (parts[1].indexOf('view=map') === 0) return query.get('view') === 'map';
     if (parts[1].indexOf('view=stocks') === 0) {
       return query.get('view') === 'stocks' && (parts[1].indexOf('panel=heatmap') === -1 || query.get('panel') === 'heatmap');
