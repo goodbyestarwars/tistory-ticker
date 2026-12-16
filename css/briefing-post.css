@@ -251,17 +251,14 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
     font-family: var(--font-ui) !important; font-weight: 700 !important; letter-spacing: -.02em !important; color: #000 !important;
   }
   html:not(.dark) body .contents_style.nine-briefing-post h2 {
-    font-size: 28px !important; line-height: 1.5 !important; padding: 0 0 0 14px !important;
-    background: none !important; border-left: 3px solid #075759 !important; border-radius: 0 !important;
+    font-size: 28px !important; line-height: 1.5 !important; padding: 0 !important;
+    background: none !important; border: 0 !important; border-radius: 0 !important; /* 2026-12-16 왼쪽 막대 삭제 */
   }
   html:not(.dark) body .contents_style.nine-briefing-post :is(h3, p.nbp-subhead) { font-size: 24px !important; line-height: 1.5 !important; margin-top: 48px !important; }
-  html:not(.dark) body .contents_style.nine-briefing-post p.nbp-subhead::before {
-    content: ""; display: block; width: 24px; height: 3px; margin: 0 0 14px; border-radius: 2px; background: #075759;
-  }
   html:not(.dark) body .contents_style.nine-briefing-post :is(.nbp-note, .nbp-basis, .nbp-sources, .nbp-sources *) {
     font-family: var(--font-ui) !important; font-size: 15px !important; line-height: 1.8 !important; color: #767676 !important;
   }
-  html:not(.dark) body .contents_style.nine-briefing-post .nbp-table-wrap:not(.nbp-table-wrap .nbp-table-wrap) { background: #fff !important; border: 1px solid #ececec !important; }
+  html:not(.dark) body .contents_style.nine-briefing-post .nbp-table-wrap:not(.nbp-table-wrap .nbp-table-wrap) { background: #fff !important; border: 0 !important; }
   html:not(.dark) body .contents_style.nine-briefing-post .nbp-table-wrap .nbp-table-wrap { border: 0 !important; }
   html:not(.dark) body .contents_style.nine-briefing-post .nbp-table-wrap tr.nbp-head > * { background: #EEF4F1 !important; }
   html:not(.dark) body .contents_style.nine-briefing-post table :is(td, th) { font-family: var(--font-ui) !important; font-size: 17px !important; }
@@ -353,9 +350,67 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
       margin-top: 44px !important; margin-bottom: 14px !important;
     }
     html:not(.dark) body .contents_style.nine-briefing-post.nine-briefing-post h2 { color: #000 !important; }
-    html body .contents_style.nine-briefing-post h2::before {
-      content: ""; display: block; width: 24px; height: 3px; margin: 0 0 12px; border-radius: 2px; background: #075759;
-    }
-    html.dark body .contents_style.nine-briefing-post h2::before { background: var(--accent, #2fb3a6); }
   }
+}
+
+/* 2026-12-16 사용자("이야기 시리즈 css 안 먹은 게 보여", 1315·1312·1310·1319 첨부):
+   - 목차: js/skin-main.js buildSectionLayout이 h2뿐 아니라 section 안 h2·칸 하나 표·h3·굵은 번호 줄도 단락 제목(.nbp-sec-head)으로 쓴다.
+   - 삭제: 글 위 '이 글에서 언급된 종목' 상자, 티스토리 구분선(점 세 개 그림), 글머리 동그라미, 카드 바깥 테두리, 제목 위 청록 막대·앞 번호.
+   - 그래프·그림은 본문 폭 100%, 표는 글자를 줄여 본문 폭 안에 맞춘다(넘치면 상자 안 가로 스크롤만).
+   - 출처는 같은 모양으로 접어 두고 제목 줄을 누르면 펼친다. */
+.post-single-body:has(> .contents_style.nine-briefing-post) > .ticker-mentioned-box { display: none !important; }
+.contents_style.nine-briefing-post .nbp-hnum { display: none !important; }
+.contents_style.nine-briefing-post hr.nbp-hr { height: 0 !important; margin: 32px 0 !important; border: 0 !important; background: none !important; }
+.contents_style.nine-briefing-post hr.nbp-hr-hidden,
+.contents_style.nine-briefing-post .nbp-sec > hr.nbp-hr:first-child,
+.contents_style.nine-briefing-post .nbp-sec > hr.nbp-hr:last-child { display: none !important; }
+.contents_style.nine-briefing-post ul:not(.nbp-qlist, .nbp-toc) { padding-left: 0 !important; list-style: none !important; }
+.contents_style.nine-briefing-post ul:not(.nbp-qlist, .nbp-toc) > li { list-style: none !important; }
+.contents_style.nine-briefing-post ul:not(.nbp-qlist, .nbp-toc) > li::marker { content: none; }
+.contents_style.nine-briefing-post :is(.nbp-table-wrap, .nbp-box, .nbp-qlist, .ma-panel) { border: 0 !important; }
+/* 그래프·그림: 상자와 그림 모두 본문 폭 100% */
+.contents_style.nine-briefing-post :is(figure, div):has(> svg),
+.contents_style.nine-briefing-post .nbp-box:has(svg, img),
+.contents_style.nine-briefing-post .ma-panel { width: 100% !important; max-width: 100% !important; box-sizing: border-box; padding-left: 12px !important; padding-right: 12px !important; }
+.contents_style.nine-briefing-post svg:not(.ticker-badge svg) { max-width: 100% !important; height: auto; }
+.contents_style.nine-briefing-post :is(figure, div):has(> svg) > svg,
+.contents_style.nine-briefing-post .ma-svg { width: 100% !important; min-width: 0 !important; }
+.contents_style.nine-briefing-post figure:is(.imageblock, .imageslideblock) { width: 100% !important; max-width: 100% !important; }
+.contents_style.nine-briefing-post figure:is(.imageblock, .imageslideblock) img { width: 100% !important; max-width: 100% !important; height: auto !important; }
+/* 표: 본문 폭에 맞추고 글자를 줄인다(줄바꿈 금지는 날짜·코드처럼 아주 짧은 칸만) */
+.contents_style.nine-briefing-post table:not(.nbp-heading, .nbp-heading-wrap) { width: 100% !important; min-width: 0 !important; max-width: 100% !important; table-layout: auto; }
+.contents_style.nine-briefing-post .nbp-table-wrap { padding-left: 4px !important; padding-right: 4px !important; }
+@layer np.np.flat {
+  html body .contents_style.nine-briefing-post table:not(.nbp-heading, .nbp-heading-wrap) :is(td, th) { font-size: 15px !important; line-height: 1.6 !important; padding: 8px 6px !important; }
+  @media (max-width: 720px) {
+    html body .contents_style.nine-briefing-post table:not(.nbp-heading, .nbp-heading-wrap) :is(td, th) { font-size: 12.5px !important; line-height: 1.5 !important; padding: 6px 4px !important; }
+    html body .contents_style.nine-briefing-post .nbp-nowrap { white-space: normal; }
+  }
+  /* 목차 단락 제목(h2 외 형태 포함): 본문 안에서는 같은 작은 고딕 라벨, 막대·줄·배경 없음 */
+  html body .contents_style.nine-briefing-post .nbp-sec-head,
+  html body .contents_style.nine-briefing-post table.nbp-heading.nbp-sec-head :is(td, th) {
+    padding: 0 !important; border: 0 !important; background: none !important; border-radius: 0 !important;
+  }
+  html body .contents_style.nine-briefing-post table.nbp-heading.nbp-sec-head { margin: 0 0 16px !important; }
+  html body .contents_style.nine-briefing-post .nbp-sec-head::before { content: none !important; display: none !important; }
+  @media (min-width: 1001px) {
+    html body .contents_style.nine-briefing-post .nbp-main :is(.nbp-sec-head, .nbp-sec-head *),
+    html body .contents_style.nine-briefing-post .nbp-main table.nbp-heading.nbp-sec-head :is(td, th) {
+      font: 700 18px/1.5 var(--font-ui) !important; letter-spacing: 0 !important; color: #000 !important; margin-top: 0 !important;
+    }
+    html.dark body .contents_style.nine-briefing-post .nbp-main :is(.nbp-sec-head, .nbp-sec-head *),
+    html.dark body .contents_style.nine-briefing-post .nbp-main table.nbp-heading.nbp-sec-head :is(td, th) { color: var(--dk-text, #e8eef7) !important; }
+    html body .contents_style.nine-briefing-post .nbp-main .nbp-sec > :is(h3, p.nbp-subhead, table.nbp-heading).nbp-sec-head { margin: 0 0 16px !important; }
+  }
+  /* 출처 접기: 제목 줄(summary)만 보이고 누르면 펼친다. 모양은 기존 출처 블록 그대로. */
+  html body .contents_style.nine-briefing-post details.nbp-sources > summary {
+    display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; margin: 0 !important;
+  }
+  html body .contents_style.nine-briefing-post details.nbp-sources > summary::-webkit-details-marker { display: none; }
+  html body .contents_style.nine-briefing-post details.nbp-sources > summary > * { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+  html body .contents_style.nine-briefing-post details.nbp-sources > summary::after {
+    content: "펼치기 ▾"; font: 400 13px/1.6 var(--font-ui); color: var(--text-sub, #767676);
+  }
+  html body .contents_style.nine-briefing-post details.nbp-sources[open] > summary { margin-bottom: 8px !important; }
+  html body .contents_style.nine-briefing-post details.nbp-sources[open] > summary::after { content: "접기 ▴"; }
 }

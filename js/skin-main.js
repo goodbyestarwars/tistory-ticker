@@ -51,7 +51,7 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
   if (!document.querySelector('link[data-briefing-post-css]')) {
     var postCss = document.createElement('link');
     postCss.rel = 'stylesheet';
-    postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261211-table-words';
+    postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261216-toc-all';
     postCss.setAttribute('data-briefing-post-css', '1');
     var html = document.documentElement, done = function () { html.classList.remove('nbp-wait'); };
     html.classList.add('nbp-wait');
@@ -107,6 +107,19 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
     strip(c, DECOR);
   });
 
+  // 제목 앞 번호(1. ② 등)는 숨김 칸(.nbp-hnum)으로 감싼다(2026-12-10 "제목에 번호 붙이지 않는다", 2026-12-16 "② 제목 부분 삭제").
+  // 글자는 지우지 않는다. Q1 같은 질문 번호와 1-1. 같은 하위 번호는 그대로.
+  var HNUM = /^\s*(?:[①-⑳]|\d{1,2}[.)](?![\d)]))\s*/;
+  function hideHeadNum(h) {
+    if (h.querySelector('.nbp-hnum')) return;
+    var walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), tn;
+    while ((tn = walker.nextNode()) && !tn.textContent.trim()) {}
+    var m = tn && HNUM.exec(tn.textContent);
+    if (!m || !tn.textContent.slice(m[0].length).trim()) return;
+    tn.splitText(m[0].length);
+    var num = document.createElement('span'); num.className = 'nbp-hnum'; num.textContent = tn.textContent;
+    tn.parentNode.replaceChild(num, tn);
+  }
   // 옛 글의 '굵은 글자 한 줄' 소제목(4. 왜 이랬나 / Q3. …)은 h3와 같은 소제목 모양으로 맞춘다.
   body.querySelectorAll('p').forEach(function (p) {
     var only = p.children.length === 1 && /^(B|STRONG)$/.test(p.firstElementChild.tagName) ? p.firstElementChild : null;
@@ -114,6 +127,7 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
     if (!only || text(only) !== s || s.length > 60 || !/^(\d{1,2}[.)]|Q\d{1,2}[.)]?|[①-⑳])\s*\S/.test(s)) return;
     p.classList.add('nbp-subhead');
     strip(p, DECOR);
+    hideHeadNum(p);
   });
 
   // 질문 목록(2026-12-02 "Q 형식도 너무 달라"): 글 앞의 Q1~Qn 목록은 글마다 글머리표 목록·<strong>Q1.</strong> 목록·줄바꿈 상자로 달랐다.
@@ -215,6 +229,14 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
     }
   });
   body.querySelectorAll('hr').forEach(function (hr) { hr.removeAttribute('style'); hr.classList.add('nbp-hr'); });
+  // 2026-12-16 사용자("그래프·그림은 본문 폭 100%로", 1319 실측 max-width:620px): 그림(SVG·이미지)을 감싼 상자의 고정 폭만 푼다.
+  body.querySelectorAll('svg, figure img').forEach(function (g) {
+    if (g.parentElement && g.parentElement.closest('svg')) return;
+    for (var a = g.parentElement; a && a !== body; a = a.parentElement) {
+      if (/^(DIV|FIGURE|SPAN|P)$/.test(a.tagName) && a.style) strip(a, ['width', 'max-width', 'min-width']);
+    }
+    if (g.tagName === 'svg') strip(g, ['width', 'max-width', 'min-width']);
+  });
 
   // 5) 출처: 글마다 다르게 쓴 출처·참고 자료를 맨 끝의 한 블록(.nbp-sources)으로 묶는다. 글 내용·링크 순서는 그대로 둔다.
   //    본문 중간의 그림 주석('출처: NVIDIA 공시')이나 기사 목록 안의 줄별 '출처:'는 건드리지 않는다.
@@ -226,6 +248,7 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
   }
   var root = body, kids = contentKids(root);
   while (kids.length === 1 && /^(DIV|ARTICLE|SECTION)$/.test(kids[0].tagName)) { root = kids[0]; kids = contentKids(root); }
+  var layoutRoot = root; // 출처 블록을 찾느라 root가 안쪽 section으로 바뀌어도 목차는 본문 뿌리에서 만든다.
   var blocks = kids;
   var start = -1;
   for (var i = blocks.length - 1; i >= 0; i--) {
@@ -251,7 +274,8 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
     }
   }
   if (start >= 0) {
-    var box = document.createElement('section');
+    // 2026-12-16 사용자("출처는 접어줘, 양식 동일하게"): 같은 출처 블록을 <details>로 만들어 처음엔 제목 줄만 보인다.
+    var box = document.createElement('details');
     box.className = 'nbp-sources';
     box.setAttribute('aria-label', '출처');
     var head = blocks[start];
@@ -293,6 +317,14 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
       link.textContent = title;
       row.replaceChildren(link);
     });
+    // 접는 제목 줄: 이름표 줄(또는 묶음 맨 앞 제목)을 summary로 옮긴다. 이름표가 본문 문장과 붙은 글은 '출처' 제목을 새로 단다.
+    var summary = document.createElement('summary');
+    summary.className = 'nbp-sources-summary';
+    var label = head.classList.contains('nbp-sources-title') && !head.querySelector('a, li') ? head
+      : head.querySelector(':scope > :is(h2, h3, h4)');
+    if (label) { label.classList.add('nbp-sources-title'); summary.appendChild(label); }
+    else { var gen = document.createElement('span'); gen.className = 'nbp-sources-title'; gen.textContent = '출처'; summary.appendChild(gen); }
+    box.insertBefore(summary, box.firstChild);
   }
 
   // 6) 글 맨 위 기준일·출처 머리말(작은 글자 첫 줄)은 공통 '기준' 줄로 보인다.
@@ -315,10 +347,27 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
   //    본문 최상위 h2(또는 h2를 감싼 제목 표)마다 다음 제목 전까지를 .nbp-sec로 묶어, 화면에 걸린 단락의 목록 줄을 .is-on(검정)으로 바꾼다.
   //    목록 줄을 누르면 그 단락으로 이동. 제목 2개 미만 글은 그대로. 원문 순서·내용은 그대로(css/briefing-post.css .nbp-layout).
   (function buildSectionLayout() {
-    var isHead = function (el) { return el.tagName === 'H2' || (el.tagName === 'TABLE' && el.classList.contains('nbp-heading-wrap') && el.querySelector('h2')); };
-    var top = Array.prototype.slice.call(root.children);
-    var heads = top.filter(isHead);
-    if (heads.length < 2) return;
+    // 2026-12-16 사용자("목차가 없어", "이야기 시리즈 css 안 먹은 게 보여"): 글마다 단락 제목 형태가 달라 h2만 찾으면 목차가 안 생겼다
+    // (1315·1316은 <section> 안 h2, 1312는 구분선+표 안 h2를 감싼 div, 1311·1309는 칸 하나 표, 1278은 h3, 1270~1275는 굵은 번호 줄).
+    // 아래 순서로 2개 이상 있는 첫 형태를 단락 제목으로 쓴다. 원문 순서·내용은 그대로 두고 단락 묶음만 만든다.
+    function sectionHead(el) {
+      if (!/^(SECTION|DIV|ARTICLE)$/.test(el.tagName) || el.matches('.nbp-sources, .nbp-box, .nbp-table-wrap, .nbp-qlist')) return null;
+      var h = el.querySelector('h2');
+      if (!h || h.closest('.nbp-sources')) return null;
+      return text(el).indexOf(text(h)) === 0 ? h : null;
+    }
+    var LEVELS = [
+      function (el) { if (el.tagName === 'H2') return el; if (el.tagName === 'TABLE' && el.classList.contains('nbp-heading-wrap')) return el.querySelector('h2'); return sectionHead(el); },
+      function (el) { return el.tagName === 'TABLE' && el.classList.contains('nbp-heading') ? el : null; },
+      function (el) { return el.tagName === 'H3' ? el : null; },
+      function (el) { return el.tagName === 'P' && el.classList.contains('nbp-subhead') ? el : null; }
+    ];
+    var top = Array.prototype.slice.call(layoutRoot.children).filter(function (el) { return !/^(SCRIPT|STYLE|LINK|META|TITLE)$/.test(el.tagName); });
+    var headOf = null;
+    for (var li0 = 0; li0 < LEVELS.length && !headOf; li0++) {
+      if (top.filter(function (el) { return LEVELS[li0](el); }).length >= 2) headOf = LEVELS[li0];
+    }
+    if (!headOf) return;
     var layout = document.createElement('div'); layout.className = 'nbp-layout';
     var aside = document.createElement('aside'); aside.className = 'nbp-aside';
     var main = document.createElement('div'); main.className = 'nbp-main';
@@ -326,16 +375,22 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
     if (titleEl) { var big = document.createElement('p'); big.className = 'nbp-aside-title'; big.textContent = text(titleEl); aside.appendChild(big); }
     var list = document.createElement('ol'); list.className = 'nbp-toc';
     aside.appendChild(list);
-    root.insertBefore(layout, top[0]);
+    layoutRoot.insertBefore(layout, top[0]);
     layout.appendChild(aside); layout.appendChild(main);
     var sec = null, items = [];
     top.forEach(function (el) {
-      if (isHead(el)) {
+      var h = headOf(el);
+      if (h) {
+        hideHeadNum(h);
+        h.classList.add('nbp-sec-head');
+        Array.prototype.forEach.call(el.querySelectorAll('hr'), function (hr) { hr.classList.add('nbp-hr-hidden'); });
         sec = document.createElement('section'); sec.className = 'nbp-sec';
         sec.id = 'nbp-sec-' + (items.length + 1);
         main.appendChild(sec);
         var li = document.createElement('li');
-        var a = document.createElement('a'); a.href = '#' + sec.id; a.textContent = text(el.tagName === 'H2' ? el : el.querySelector('h2'));
+        var label = h.cloneNode(true);
+        Array.prototype.forEach.call(label.querySelectorAll('.nbp-hnum, .ticker-badge-icon'), function (n) { n.remove(); });
+        var a = document.createElement('a'); a.href = '#' + sec.id; a.textContent = text(label);
         a.addEventListener('click', function (ev) { ev.preventDefault(); this.sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }.bind({ sec: sec }));
         li.appendChild(a); list.appendChild(li); items.push({ sec: sec, li: li });
       } else if (!sec) {
