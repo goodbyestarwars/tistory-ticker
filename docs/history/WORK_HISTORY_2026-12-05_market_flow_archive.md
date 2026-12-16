@@ -5,4 +5,4 @@
 - 미완료: 실행 중인 runner가 새 코드를 쓰는 시점(다음 시작 08:55 KST) 이후 실제 후보·주문 확인.
 
 
-이전 기록: [업종 통일 시 보관한 이력](history/WORK_HISTORY_2026-11-28_2026-12-02_krics_archive.md).
+이전 기록: [업종 통일 시 보관한 이력](WORK_HISTORY_2026-11-28_2026-12-02_krics_archive.md).

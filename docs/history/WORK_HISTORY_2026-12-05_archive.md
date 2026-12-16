@@ -4,22 +4,22 @@
 - 변경: `js/skin-shell.js` `HOME_DOMESTIC_START_KST_MINUTES` M(8)→M(7)(화~금 미국→국내 홈 화면). 월요일 06:00·국내→미국 21:00·토요일/공휴일 규칙은 그대로. 거래소 개장 시각이나 VM 뉴스 기본 시장은 바꾸지 않음.
 - 검증: `test_market_hours.py` 홈 경계 사례를 07:00으로 고치고 40건 직접 실행 일치(같은 파일 pytest는 Windows 명령줄 길이 WinError 206으로 기존부터 실행 불가). `test_ui_ia.py` 해당 테스트는 기존 낡은 `M(20)` 단언으로 master에서도 실패.
 
-이전 항목 보관: [원문](history/WORK_HISTORY_2026-12-05-sector-archive.md)
+이전 항목 보관: [원문](WORK_HISTORY_2026-12-05-sector-archive.md)
 
 ## 2026-12-02 경제이야기 한눈에 보기 전수 개정
 - 푸터의 이야기 20개와 금융용어사전에서 연결되는 주식·경제·절세 하위 챕터까지 학습 HTML 47개를 검토했다. 생활 속 숫자로 개념을 설명하고 비교표 48개와 그래프 11개를 추가했다.
 - 한국거래소·넥스트레이드 체결과 접수 시간, 이동평균과 실제 체결 평균, ETF 순자산가치, 2026년 카드 소득공제와 증권거래세, 혼인세액공제와 예금보호를 보완했다. 기존 카드·스크롤 양식과 스타일을 재사용하고 전체 검색 색인을 다시 만들었다.
 - 검증은 학습 테스트 14개, 모바일 홈 카드 테스트, 전체 학습 URL·기존 앵커·스타일 비교, 모바일·PC 렌더링에서 했다. 배포 대상은 master → GitHub Pages 정적 파일이다.
 
-이전 항목 보관: [원문](history/WORK_HISTORY_2026-12-05-sector-archive.md)
-추가 보관: [홈 평일 화면 전환 원문](history/WORK_HISTORY_2026-12-05-briefing-archive.md)
+이전 항목 보관: [원문](WORK_HISTORY_2026-12-05-sector-archive.md)
+추가 보관: [홈 평일 화면 전환 원문](WORK_HISTORY_2026-12-05-briefing-archive.md)
 
 ## 2026-12-02 호가창 한 줄 요약
 - 사용자 요청: 호가창 설명의 "한 줄 요약을 넣어줘".
 - 변경: `js/order-book.js` `bookOneLine`이 배지와 같은 판정(호가 역상 `IMBALANCE_RATIO`, `findWallCandidate` 벽·허수 의심 제외, `sweepOrderAmount` 5천만원 소화, 최근 체결 유무)으로 결론 한 줄을 만들어 배지 위 `#obOneLine`에 표시. 국내 호가만, 미국 호가창은 비움. `css/order-book.css` 옅은 패널(다크 `--dk-inner`), `css/stock-search.css` 격자 전체 폭. 방향 예측·주문·검색기와 연결 없음.
 - 검증: 새 `test/test_order_book_one_line.js`(스크린샷과 같은 모양·균형 호가·한쪽 전멸), 기존 depth_visibility·trade_direction·wall-evidence·`test_order_book.py` 8건 통과, JS 구문·U+FFFD 0. `test_stock_search_orderbook_layout.js`는 로컬 playwright 없음으로 미실행.
 
-추가 보관: [기간 추이 작업 보관](history/WORK_HISTORY_2026-12-05_archive.md)
+추가 보관: [기간 추이 작업 보관](WORK_HISTORY_2026-12-05_archive.md)
 
 ## 2026-12-02 종목검색 지수 차트 그림 계정 저장
 - 사용자 요청: "지수차트도 저장하게 하면 문제가 생기나?" → "바꿔".
