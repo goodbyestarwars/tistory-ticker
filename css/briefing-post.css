@@ -414,3 +414,21 @@ html.dark .contents_style.nine-briefing-post table.nbp-heading :is(td, th) { col
   html body .contents_style.nine-briefing-post details.nbp-sources[open] > summary { margin-bottom: 8px !important; }
   html body .contents_style.nine-briefing-post details.nbp-sources[open] > summary::after { content: "접기 ▴"; }
 }
+
+/* 2026-12-16 사용자("폰트 사이즈만 맞춰, 왼쪽 정렬로", 1277처럼 목차가 안 생기는 글): 목차 없이 한 단이지만
+   글 상자는 목차형 글과 같은 1440px 상자의 왼쪽에 붙이고(본문 폭 860px), 글자 크기는 목차형 글과 같게 맞춘다.
+   큰 제목 40px 명조 400 · 본문 24px/1.8 · 단락 제목 18px 고딕 · 표 15px(위 공통 규칙). */
+@layer np.np.flat {
+  @media (min-width: 1001px) {
+    html:not(.nbp-has-layout) body article.post-single:has(.contents_style.nine-briefing-post) { max-width: 1440px !important; }
+    html:not(.nbp-has-layout) body article.post-single:has(.contents_style.nine-briefing-post) > :is(.post-single-header, .post-single-body) { max-width: 860px; margin-left: 0 !important; margin-right: auto !important; text-align: left; }
+    html:not(.nbp-has-layout) body:has(.contents_style.nine-briefing-post) .post-single-title {
+      font-family: var(--font-serif) !important; font-weight: 400 !important; font-size: clamp(30px, 2.6vw, 40px) !important; line-height: 1.5 !important; letter-spacing: -.03em !important;
+    }
+    html:not(.nbp-has-layout) body .contents_style.nine-briefing-post :is(p, li):not(.nbp-subhead, .nbp-note, .nbp-basis) { font-size: 24px !important; line-height: 1.8 !important; }
+    html:not(.nbp-has-layout) body .contents_style.nine-briefing-post :is(h2, h3, p.nbp-subhead, p.nbp-subhead *, table.nbp-heading :is(td, th)) {
+      font: 700 18px/1.5 var(--font-ui) !important; letter-spacing: 0 !important;
+    }
+    html:not(.nbp-has-layout) body .contents_style.nine-briefing-post :is(h2, h3, p.nbp-subhead) { margin: 56px 0 16px !important; }
+  }
+}

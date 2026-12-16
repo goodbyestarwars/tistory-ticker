@@ -51,7 +51,7 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
   if (!document.querySelector('link[data-briefing-post-css]')) {
     var postCss = document.createElement('link');
     postCss.rel = 'stylesheet';
-    postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261216-toc-all';
+    postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261216-nolayout';
     postCss.setAttribute('data-briefing-post-css', '1');
     var html = document.documentElement, done = function () { html.classList.remove('nbp-wait'); };
     html.classList.add('nbp-wait');
