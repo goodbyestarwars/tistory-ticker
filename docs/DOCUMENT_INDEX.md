@@ -12,6 +12,7 @@
 - [.claude/skills/deploy/SKILL.md](../.claude/skills/deploy/SKILL.md) — 배포 점검
 - [.claude/skills/feature-development/SKILL.md](../.claude/skills/feature-development/SKILL.md) — 기능 개발
 - [.claude/skills/skt-scroll-reading/SKILL.md](../.claude/skills/skt-scroll-reading/SKILL.md) — SKT형 스크롤 읽기 스타일
+- [.claude/skills/tistory-draft/SKILL.md](../.claude/skills/tistory-draft/SKILL.md) — 티스토리 임시저장 자동화(Codex·Claude)
 - [.claude/skills/tistory-post-html/SKILL.md](../.claude/skills/tistory-post-html/SKILL.md) — 티스토리 포스팅 HTML
 - [.claude/skills/ui-improvement/SKILL.md](../.claude/skills/ui-improvement/SKILL.md) — UI 개선
 - [.github/ISSUE_TEMPLATE/ai-proposal.md](../.github/ISSUE_TEMPLATE/ai-proposal.md) — ai-proposal.md
