@@ -5,4 +5,4 @@
 - 검증: 신규 `test_market_map_extra_quotes.js`(추가 시세 반영·분야 순서·RS 없는 시총 합산), `test_market_map.js` 77행 기존 실패는 master와 같음, `test_market_map_graph.js`·`test_market_map_zoom.js` 통과, 운영 페이지 관찰.
 
 
-이전 기록: [장중 흐름 개편 시 보관](history/WORK_HISTORY_2026-12-05_market_flow_archive.md).
+이전 기록: [장중 흐름 개편 시 보관](WORK_HISTORY_2026-12-05_market_flow_archive.md).

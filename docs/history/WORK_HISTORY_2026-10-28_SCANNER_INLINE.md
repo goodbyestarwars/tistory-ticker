@@ -18,6 +18,6 @@
 
 운영 캡처를 확인해 전역 `h3 { font-family: var(--font-title) !important; }`가 뉴스 제목의 MaruBuri CSS를 덮는 원인을 찾아 홈 휴장 뉴스 제목과 기사 제목에 중요 레이어 예외를 추가했다. `/weekend-us-themes`는 상위 테마를 4개만 보내 화면의 네 카드가 모두 보이는 폭에서 스크롤 불가했던 점을 고쳐 최대 8개를 반환한다. 기존 화살표/가로 트랙은 유지한다. skin.html 수정 없음.
 
-지난 항목 원문: [2026-10-28 이전 이력 보존본](history/WORK_HISTORY_2026-10-28_pre_confirmation_archive.md).
+지난 항목 원문: [2026-10-28 이전 이력 보존본](WORK_HISTORY_2026-10-28_pre_confirmation_archive.md).
 
-캘린더 작업 시 옮긴 원문: [2026-10-28 보존본](history/WORK_HISTORY_2026-10-28_calendar_archive.md).
+캘린더 작업 시 옮긴 원문: [2026-10-28 보존본](WORK_HISTORY_2026-10-28_calendar_archive.md).
