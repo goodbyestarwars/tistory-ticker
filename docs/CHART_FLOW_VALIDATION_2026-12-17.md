@@ -60,3 +60,13 @@
 - 한계: 수동 정답 라벨 전수조사/독립 평가셋이 없어 정밀도·재현율은 미측정. 완충·기간·파동 규모에 민감하며 새 상장·첫 V 반등·완만한 전환을 늦게 잡거나 놓칠 수 있다. 얇은 거래/일봉 꼬리·조정주가 정정·KRX/UN 차이도 잔존 위험이다. 보류 3,224개를 전부 오분류 제거로 간주하지 않는다.
 - 분류 검증으로, 매수/매도 백테스트가 아니다. 거래비용·수익률·MDD·실거래 성과는 계산/추정하지 않았다. 과거 Yahoo 5년 연구와 합치지 않는다.
 - 배포 경로: master→Pages(JS), master→Oracle deploy_check(백엔드 *.py 복사/장외 API 재시작). 기존 shape refresh 경로에서 조회용 흐름도 갱신하며 새 상시 서비스·수집·타이머는 없다. 배포 후 실제 SHA·응답 결과는 아래에 별도 기록한다.
+
+## 배포 후 실제 확인 (2026-12-17 KST)
+
+- PR [#1621](https://github.com/goodbyestarwars/tistory-ticker/pull/1621), 구현 b851e227, master 병합 a5038751(00:15:59). Oracle HEAD/.last_deployed_sha 모두 a5038751, API 시작 00:16:13, health=ok. 실행 main.py/chart_flow_scan.py/shape_scan.py와 scripts/cloud-vm 원본 바이트 일치.
+- 기존 배포 서비스 실행으로 설치 후, 장외 nice 일회성 chart_flow_scan.py로 조회 캐시를 즉시 갱신(00:17:00). 기존 shape refresh 경로도 배포 감시로 실행됐다. 신규 상시 프로세스/수집 주체 없음.
+- 인증된 운영 API /invest-signal에서 chart-flow-v1·12/16·최신3,980·보류3,224 및 214/24/145/119/25/229 확인. 그룹 내 코드 중복 없음·그룹과 행 key 일치·기준일 일치·경남제약 상방 목록 부재 확인. /flow-chart/053950?market=UN의 dataAsOf/source/marketScope도 확인. 인증키는 기존 서버의 로컬 루프백 검사에서만 사용했고 외부로 복제하지 않았다.
+- Pages 배포 run 49830314163 성공. 공개 foreign-flow.js/auto-wave.js/chart-core.js를 master의 해당 파일 내용과 대조해 모두 일치.
+- 기존 Edge 로그인 세션에서 운영 /page/foreign-flow 확인. 브라우저 캐시의 옛 안내문이 남아 있던 상태는 실제 브라우저 강력 새로고침으로 해소. 새 갱신 시각·대상3,980·기준일·보류3,224·여섯 건수 표시 확인. 실제 경남제약 상세 차트 탭에 '표시 차트 흐름 / 횡보·판단 보류 / KRX·NXT 통합 / 2026-12-16 기준 / 전환 후속 구조 미확인' 표시 확인. 초기 내장 브라우저의 로그인 제약은 해소됐으며 권한 변경은 없었다. PC/390px 로컬 렌더와 운영 로그인 화면 확인을 구분한다.
+- PR CI offline·calendar-browser·보안 검사 통과. 공통 regression은 test_common_spacing의 carousel 공식 개수 검사에서 실패: 테스트와 style.css/css 전체가 당시 master와 동일하고 로컬 동일 실패 확인. 앞서 기록한 chart_studies 색상 실패와 함께 이번 변경 전 기준선이다. 차트 core/smooth-wheel/interactions 및 foreign_flow_timeouts 4건은 추가 통과. CI 전체 성공으로 보고하지 않는다.
+- 남은 관측: 다음 정규 일일 스캔의 자동 갱신, 장중 미완성 일봉/공급자 지연에 따른 표시 변화, 독립 수동 라벨의 정밀도·누락률과 장기 관측. 이번 관찰 분류를 매매 성과나 자동매수 채택으로 해석하지 않는다.
