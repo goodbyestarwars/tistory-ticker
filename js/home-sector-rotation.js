@@ -112,7 +112,7 @@
     }
     var dots = pts.map(function (p) {
       var name = p.it.sector.replace(/\//g, '·'), cx = sx(p.x), cy = sy(p.y), label = '', isHot = p === hot;
-      if (isHot) name = '🔥 ' + name + ' HOT · ' + (PHASE_LABEL[p.it.phase] || '중립');
+      if (isHot) name = '🔥 ' + name + (window.__nineHotStock ? ' · 업종 내 HOT 종목 · ' : ' HOT · ') + (PHASE_LABEL[p.it.phase] || '중립');
       if (isHot || labelled.indexOf(p) >= 0) {
         var w = name.length * 12 + 4, right = p.x <= mx * 0.55;
         var cands = [[right ? cx + 8 : cx - 8 - w, cy - 8, right ? 'start' : 'end'], [right ? cx - 8 - w : cx + 8, cy - 8, right ? 'end' : 'start'],
@@ -145,7 +145,7 @@
       + '<text class="hsr-qlabel" x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end">강했지만 식는 중</text>'
       + '<text class="hsr-qlabel" x="6" y="' + (H - 6) + '">약하고 더 약해짐</text>'
       + dots + '</svg>'
-      + '<p class="hsr-map-note">' + (hot ? '🔥 오늘 HOT ' + esc(window.__nineHotSector) + (hotName !== window.__nineHotSector ? ' · 관련 업종 ' + esc(hotName) : '') + ' · 지도 위치는 ' + esc(String(data.date || '').slice(5).replace('-', '.')) + ' 종가까지의 5·20일 흐름이라 서로 다를 수 있습니다.<br>' : '') + '가로 20일 · 세로 5일 시장 대비 상대수익<br>'
+      + '<p class="hsr-map-note">' + (hot ? '🔥 오늘 HOT ' + esc(window.__nineHotStock || window.__nineHotSector) + (hotName !== window.__nineHotSector ? ' · 관련 업종 ' + esc(hotName) : '') + ' · 지도 위치는 ' + esc(String(data.date || '').slice(5).replace('-', '.')) + ' 종가까지의 5·20일 흐름이라 서로 다를 수 있습니다.<br>' : hotName ? '🔥 오늘 HOT ' + esc(window.__nineHotStock || window.__nineHotSector) + ' · 이 업종의 로테이션 좌표가 없습니다.<br>' : '') + '가로 20일 · 세로 5일 시장 대비 상대수익<br>'
       + '점 색은 오른쪽 목록 단계와 같습니다: <span class="hsr-key is-emerging">유입</span> <span class="hsr-key is-leading">주도</span> <span class="hsr-key is-weakening">둔화</span> <span class="hsr-key is-lagging">이탈</span> <span class="hsr-key is-neutral">중립</span>. 목록은 단계별 상위 ' + PER_COLUMN + '개, 중립은 목록 없음.<br>실제 자금 유입·유출액이 아닙니다. 점을 누르면 상세가 열립니다.</p></div>';
   }
 

@@ -1401,7 +1401,7 @@
   // 2026-10-04 /page/market-temp 재디자인: 1~5 / 6~10 두 열을 걷고 1~10위를 위에서 아래로 읽는 한 줄 표로 바꿨다.
   // 거래대금 집중도 = 1위 거래대금 대비 비율(1위 100%). 막대는 중립색, 빨강·파랑은 등락률 숫자에만 쓴다.
   // 대표 종목은 표 오른쪽 열에 이름+등락률만 두고(행 전체가 버튼이라 링크는 펼친 구성종목 목록에 있다).
-  function sectorFlowRowHtml_(row, index, rows, maxAmount, picks, isHot) {
+  function sectorFlowRowHtml_(row, index, rows, maxAmount, picks, isHot, byVolume, stockHot) {
     var rate = Number(row.avg_change_rate);
     var tone = rate > 0 ? 'is-up' : rate < 0 ? 'is-down' : 'is-flat';
     var derived = derivedSectors_(row, rows);
@@ -1424,9 +1424,9 @@
       + '<button type="button" class="mt-sf-row ' + tone + '" data-sf-index="' + index + '" aria-expanded="false">'
       + '<i class="mt-sf-rank">' + rank + '</i>'
       // 2026-12-10 사용자 지시: HOT 섹터는 위 HOT 줄·업종 로테이션과 같은 불(🔥) 표시로 이어 보이게 한다.
-      + '<b>' + (isHot ? '<span class="mt-sf-hot" title="오늘 HOT 섹터" aria-label="오늘 HOT 섹터">🔥</span> ' : '') + escapeHtml(row.industry || '-') + rankChangeHtml_(row) + '</b>'
+      + '<b>' + (isHot ? '<span class="mt-sf-hot" title="오늘 HOT 섹터" aria-label="오늘 HOT">🔥' + (stockHot ? ' 업종 내 HOT 종목' : '') + '</span> ' : '') + escapeHtml(row.industry || '-') + rankChangeHtml_(row) + '</b>'
       + '<span class="mt-sf-meta">'
-      + '<span class="mt-sf-mult">' + escapeHtml(sectorFlowAmountText_(row) || '-') + '</span>'
+      + '<span class="mt-sf-mult">' + escapeHtml((byVolume ? Number(row.volume).toLocaleString('ko-KR') + '주' : sectorFlowAmountText_(row)) || '-') + '</span>'
       + '<span class="mt-sf-rate">' + (isFinite(rate) ? (rate > 0 ? '+' : '') + rate.toFixed(2) + '%' : '-') + '</span>'
       + '</span>'
       + '<span class="mt-sf-conc"><span class="mt-sf-bar" aria-hidden="true"><i style="width:' + Math.max(2, Math.min(100, share)).toFixed(1) + '%"></i></span>'
@@ -1455,6 +1455,11 @@
   // 서버가 아직 배포 전이거나 값을 못 낸 경우만 위 거래대금 기준으로 물러난다.
   function hotFromPayload_(payload, rows) {
     var hot = payload && payload.hotSector;
+    if (payload && payload.hotVersion === 2) {
+      hot = hot || payload.hotStock;
+      return hot ? Object.assign({}, hot, { __byMultiple: true, __hotRank: Number(hot.amount_rank) || 0,
+        __asOf: String(payload.updatedAt || '') }) : null;
+    }
     var multiple = hot && indicatorNumber_(hot.flow_multiple);
     if (!hot || !hot.industry || multiple === null) return hotSectorRow_(rows);
     var index = -1;
@@ -1476,8 +1481,10 @@
     counts.forEach(function (count, key) { if (count > total / 2) result = key; });
     return result || name;
   }
-  function announceHotSector_(name) {
-    if (global.__nineHotSector === name) return;
+  function announceHotSector_(name, stock) {
+    var stockName = stock ? String(stock.name || stock.code) : '';
+    if (global.__nineHotSector === name && global.__nineHotStock === stockName) return;
+    global.__nineHotStock = stockName;
     global.__nineHotSector = name;
     global.__nineHotRelated = '';
     if (name) ensureWicsMap_().then(function (map) {
@@ -1494,9 +1501,15 @@
   function renderHotTheme_(row, target, onGo) {
     var strip = target || document.querySelector('[data-hot-theme]');
     if (!strip) return;
-    if (!row || !row.industry) { strip.hidden = true; announceHotSector_(null); return; }
+    if (!row || !row.industry) {
+      strip.textContent = '현재 HOT 없음';
+      strip.hidden = false; strip.removeAttribute('role'); strip.removeAttribute('tabindex');
+      strip.onclick = strip.onkeydown = null;
+      announceHotSector_(null);
+      return;
+    }
     var rate = indicatorNumber_(row.avg_change_rate);
-    announceHotSector_(rate > 0 ? String(row.industry) : null);
+    announceHotSector_(row.hot_stock || rate > 0 ? String(row.industry) : null, row.hot_stock);
     var stocks = (row.stocks || []).slice().sort(function (a, b) {
       var ar = indicatorNumber_(a.change_rate), br = indicatorNumber_(b.change_rate);
       return (br === null ? -999 : br) - (ar === null ? -999 : ar);
@@ -1507,7 +1520,14 @@
     var amount = sectorFlowAmountText_(row);
     if (amount) parts.push('거래대금 ' + amount);
     var leadRate = lead ? Number(lead.change_rate) : NaN;
-    if (row.__byMultiple) {
+    if (row.baseline_kind) {
+      if (row.hot_stock) {
+        parts = ['소속 업종 ' + row.industry, rateText_(row.hot_stock.change_rate),
+          '종목 거래대금 ' + tradeAmountText_(row.hot_stock.trade_amount)];
+      }
+      if (row.flow_multiple != null) parts.unshift('최근 5거래일 동시간대 평균 대비 ' + Number(row.flow_multiple).toFixed(1) + '배');
+      if (row.baseline_kind === 'absolute') parts.unshift('상승 종목 거래대금 기준 · 동시간대 이력 수집 중');
+    } else if (row.__byMultiple) {
       var hm = /(\d{2}):(\d{2})/.exec(row.__asOf.slice(11)), clock = hm ? hm[1] + ':' + hm[2] : '';
       // 오늘 값은 장중 누적, 평소값은 하루 전체 평균이라 장중에는 1배보다 작을 수 있다(순위 비교는 같은 시각 기준).
       var intraday = clock && clock >= '09:00' && clock < '15:30';
@@ -1516,10 +1536,10 @@
     var headline = (row.__byMultiple ? '' : '오늘 거래대금 상위 섹터 ' + (row.__hotRank || 1) + '위 · ') + parts.join(' · ')
       + (lead && isFinite(leadRate) ? ' · ' + lead.name + ' ' + (leadRate > 0 ? '+' : '') + leadRate.toFixed(1) + '% 선두' : '');
     if (row.__byMultiple && row.__hotRank > 0) headline += ' · 거래대금 ' + row.__hotRank + '위';
-    var themeLabel = rate !== null && rate > 0 ? '오늘 <b class="mt-hot-hot">HOT</b> 섹터' : row.__byMultiple ? '오늘 거래 급증 섹터' : '오늘 거래 집중 섹터';
+    var themeLabel = row.hot_stock ? '오늘 <b class="mt-hot-hot">HOT</b> 종목' : rate !== null && rate > 0 ? '오늘 <b class="mt-hot-hot">HOT</b> 섹터' : row.__byMultiple ? '오늘 거래 급증 섹터' : '오늘 거래 집중 섹터';
     if (rate !== null && rate < 0) headline += ' · 평균 하락 중';
     strip.innerHTML = '<span class="mt-hot-icon" aria-hidden="true">' + (rate !== null && rate > 0 ? '🔥' : '↔') + '</span>'
-      + '<span class="mt-hot-label">' + themeLabel + ' <b class="mt-hot-name">' + escapeHtml(String(row.industry)) + '</b></span>'
+      + '<span class="mt-hot-label">' + themeLabel + ' <b class="mt-hot-name">' + escapeHtml(String(row.hot_stock ? row.hot_stock.name : row.industry)) + '</b></span>'
       + '<i class="mt-hot-sep" aria-hidden="true"></i><span class="mt-hot-headline">' + escapeHtml(headline) + '</span>'
       + '<span class="mt-hot-go" aria-hidden="true">›</span>';
     strip.setAttribute('role', 'button');
@@ -1533,8 +1553,17 @@
     strip.hidden = false;
   }
 
-  function renderSectorFlow_(mount, rows, hot) {
+  function renderSectorFlow_(mount, rows, hot, volumeRows) {
     if (!mount) return;
+    var byVolume = !!(mount.__mtByVolume && volumeRows && volumeRows.length);
+    var amountRows = rows, amountHot = hot;
+    if (byVolume) {
+      rows = volumeRows.map(function (row) {
+        return Object.assign({}, row, { trade_amount: row.volume });
+      });
+      if (hot) hot = Object.assign({}, hot, { __hotRank: hot.volume_rank || 0, trade_amount: hot.volume });
+    }
+    var metric = byVolume ? '거래량' : '거래대금';
     var shown = (rows || []).slice(0, SECTOR_FLOW_TOP);
     if (!shown.length) { mount.innerHTML = ''; return; }
     var maxAmount = shown.reduce(function (max, row) {
@@ -1544,7 +1573,7 @@
 
     // HOT 줄과 같은 기준(hotSectorRow_)이며, HOT 줄이 🔥를 쓰는 평균 상승일 때만 표시한다.
     var hotRow = hot === undefined ? hotSectorRow_(rows) : hot, hotRate = hotRow && indicatorNumber_(hotRow.avg_change_rate);
-    var hotIndex = hotRow && hotRate !== null && hotRate > 0 && hotRow.__hotRank > 0 ? hotRow.__hotRank - 1 : -1;
+    var hotIndex = hotRow && (hotRow.hot_stock || (hotRate !== null && hotRate > 0)) && hotRow.__hotRank > 0 ? hotRow.__hotRank - 1 : -1;
     if (hotIndex >= SECTOR_FLOW_TOP) {
       shown.push(rows[hotIndex] || hotRow);
     }
@@ -1552,18 +1581,19 @@
     var tracking = mount.querySelector('[data-pick-track]');
     var trackingHtml = tracking && tracking.outerHTML;
     var basis = '기존 수집 표본(약 240종목)을 공통 업종으로 중복 없이 묶었습니다. 대동여지도는 관련 세부 업종을 표시하므로 구성 종목이 다를 수 있습니다. 표본 내 거래대금(현재가×누적거래량 추정) 순서이며 전종목 업종 거래대금 합계는 아닙니다. 막대는 1위 대비 비율이며, 행을 누르면 표본 구성종목이 열립니다.';
-    if (hotIndex >= SECTOR_FLOW_TOP) basis += ' 상위 10개 밖의 HOT은 실제 거래대금 순위로 마지막에 표시합니다.';
+    if (byVolume) basis = '같은 표본의 누적 거래량 합계 순위입니다. 단위는 주입니다.';
+    if (hotIndex >= SECTOR_FLOW_TOP) basis += ' 상위 10개 밖의 HOT은 ' + metric + ' 순위로 마지막에 표시합니다.';
     var sfDate = mount.getAttribute('data-sf-date'), rankBasis = rows && rows[0] && rows[0].rank_basis || '';
     mount.innerHTML = '<div class="mt-section mt-card mt-sf-card">'
-      + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">오늘 거래대금 상위 섹터</div>'
+      + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">오늘 ' + metric + ' 상위 섹터</div>'
       + (sfDate ? '<span class="mt-cp-date">' + escapeHtml(sfDate) + '</span>' : '') + '</div>'
       + '<p class="mt-cp-sub">거래대금 순위와 평균 등락률을 함께 봅니다. 거래대금만으로 매수 주도 여부는 알 수 없습니다.' + (rankBasis ? ' 순위 옆 ▲▼는 직전 저장 거래일(' + escapeHtml(rankBasis) + ') 대비 변화입니다.' : '') + '</p>'
-      + '<div class="mt-sf-visual-head"><span>오늘 거래대금 상위 섹터</span><small>막대 = 1위 대비 거래대금 · 빨강 상승 · 파랑 하락</small></div>'
-      + '<div class="mt-sf-thead" aria-hidden="true"><span>순위</span><span>섹터명</span><span class="mt-sf-th-meta"><span>거래대금</span><span>등락률(평균)</span></span><span>거래대금 집중도</span><span>대표 종목 (등락률)</span></div>'
+      + '<div class="mt-sf-visual-head"><span>오늘 ' + metric + ' 상위 섹터</span><small>막대 = 1위 대비 ' + metric + ' · 빨강 상승 · 파랑 하락</small></div>'
+      + '<div class="mt-sf-thead" aria-hidden="true"><span>순위</span><span>섹터명</span><span class="mt-sf-th-meta"><span>' + metric + '</span><span>등락률(평균)</span></span><span>' + metric + ' 비율</span><span>대표 종목 (등락률)</span></div>'
       + '<div class="mt-sf-grid">'
       + shown.map(function (row, i) {
           var rankIndex = i >= SECTOR_FLOW_TOP ? hotIndex : i;
-          return sectorFlowRowHtml_(row, rankIndex, rows, maxAmount, picksByRow[i], rankIndex === hotIndex);
+          return sectorFlowRowHtml_(row, rankIndex, rows, maxAmount, picksByRow[i], rankIndex === hotIndex, byVolume, hotRow && hotRow.hot_stock);
          }).join('')
       + '</div>'
       + '<p class="mt-sf-note">' + sentenceHtml_(basis) + '</p>'
@@ -1571,6 +1601,17 @@
       + '<details class="mt-sf-track" data-pick-track><summary>기존 테마 대표 종목 2주 기록 <span data-track-summary>불러오는 중...</span></summary>'
       + '<div data-track-body><div class="mt-hint">기록을 불러오는 중입니다.</div></div></details>'
       + '</div>';
+    if (volumeRows && volumeRows.length) {
+      var toggle = document.createElement('button');
+      toggle.type = 'button'; toggle.className = 'mt-sf-metric';
+      toggle.textContent = byVolume ? '거래대금순 보기' : '거래량순 보기';
+      toggle.onclick = function () {
+        mount.__mtByVolume = !byVolume;
+        renderSectorFlow_(mount, amountRows, amountHot, volumeRows);
+        mount.querySelector('.mt-sf-metric').focus();
+      };
+      mount.querySelector('.mt-cp-head').appendChild(toggle);
+    }
     if (trackingHtml) mount.querySelector('[data-pick-track]').outerHTML = trackingHtml;
     else loadPickTracking_(mount);
     mount.onclick = function (event) {
@@ -1593,7 +1634,7 @@
       return loadCommonSectorFlow_().then(function (payload) { return hotFromPayload_(payload, commonSectorRows_(payload)); });
     },
     // 🔥(HOT)은 증시온도 HOT 줄과 같이 평균 상승일 때만이다. 하락·미확인이면 HOT으로 표시하지 않는다.
-    isHot: function (row) { var rate = row && indicatorNumber_(row.avg_change_rate); return !!(row && row.industry && rate !== null && rate > 0); },
+    isHot: function (row) { var rate = row && indicatorNumber_(row.avg_change_rate); return !!(row && row.industry && (row.hot_stock || (rate !== null && rate > 0))); },
     render: renderHotTheme_
   };
 
@@ -1612,11 +1653,11 @@
         // 기준 시각은 서버가 순위를 받아 둔 시각이다(화면을 열어 본 시각이 아니다). 순위가 같아도 시각이 바뀌면 머리말만 갱신한다.
         var asOf = sectorAsOf_(payload, kstClock_(Date.now()).date);
         if (asOf) mount.setAttribute('data-sf-date', asOf);
-        var key = JSON.stringify(rows) + '|' + asOf + '|' + (hot && hot.industry || '');
+        var key = JSON.stringify(rows) + '|' + asOf + '|' + JSON.stringify([hot, payload.volumeRows]);
         if (mount.__mtSectorKey === key) return;
         // 상세를 읽는 동안 목록을 교체해 포커스·선택한 섹터를 바꾸지 않는다.
         if (mount.__mtTrackingPending || mount.contains(document.activeElement) || mount.querySelector('.mt-sf-row.is-open, details[open]')) return;
-        renderSectorFlow_(mount, rows, hot);
+        renderSectorFlow_(mount, rows, hot, payload.volumeRows);
         mount.__mtSectorKey = key;
         mount.__mtSectorHasRows = rows.length > 0;
       });

@@ -659,6 +659,7 @@ def build_industry_flow(quotes, universe, top_n=10, stocks_per=8):
                 'price': price,
                 'change_rate': quote.get('changeRate'),
                 'trade_amount': amount,
+                'volume': volume,
             })
 
     rows = []
@@ -669,6 +670,7 @@ def build_industry_flow(quotes, universe, top_n=10, stocks_per=8):
             'trade_amount': group['trade_amount'],
             'avg_change_rate': (group['rate_total'] / group['stock_count']) if group['stock_count'] else 0,
             'stock_count': group['stock_count'],
+            'volume': sum(stock['volume'] for stock in group['stocks']),
             'stocks': group['stocks'][:max(1, int(stocks_per))],
         })
     rows.sort(key=lambda r: (-(r['trade_amount'] or 0), -(r['avg_change_rate'] or 0)))
@@ -784,3 +786,56 @@ def hot_sector(quotes, universe, conn, today_kst):
                  'minBaselineDays': HOT_MIN_BASELINE_DAYS},
         'stocks': pick['stocks'][:8],
     }
+
+
+def intraday_hot(quotes, universe, conn, date, bucket):
+    """Compare cumulative trade value in the same five-minute window."""
+    rows = build_industry_flow(quotes, universe, top_n=1000, stocks_per=1000)
+    conn.execute("""CREATE TABLE IF NOT EXISTS industry_hot_intraday (
+        date TEXT, bucket INTEGER, code TEXT, amount REAL,
+        PRIMARY KEY (date, bucket, code))""")
+    dates = [r[0] for r in conn.execute(
+        "SELECT DISTINCT date FROM industry_hot_intraday WHERE date < ? "
+        "ORDER BY date DESC LIMIT 5", (date,))]
+    history = {}
+    for day in dates:
+        for code, amount in conn.execute(
+            "SELECT code, amount FROM industry_hot_intraday WHERE date=? AND bucket=?",
+            (day, bucket)):
+            history.setdefault(code, []).append(amount)
+    baselines = {code: sum(values) / len(values) for code, values in history.items()
+                 if len(values) >= 3}
+    conn.executemany("INSERT OR REPLACE INTO industry_hot_intraday VALUES (?,?,?,?)",
+                     [(date, bucket, stock['code'], stock['trade_amount'])
+                      for row in rows for stock in row['stocks']])
+    conn.execute("DELETE FROM industry_hot_intraday WHERE date < date(?, '-30 days')", (date,))
+    conn.commit()
+    sector_hot, stock_hot = [], []
+    for rank, row in enumerate(rows, 1):
+        comparable = [stock for stock in row['stocks'] if baselines.get(stock['code'], 0) > 0]
+        rising = [stock for stock in comparable if (stock['change_rate'] or 0) > 0]
+        common = dict(row, amount_rank=rank, baseline_kind='same_time',
+                      stocks=row['stocks'][:8])
+        if len(comparable) >= 2 and len(rising) >= 2 and len(rising) > len(row['stocks']) / 2 and row['avg_change_rate'] > 0:
+            amount = sum(stock['trade_amount'] for stock in comparable)
+            ratio = amount / sum(baselines[stock['code']] for stock in comparable)
+            if amount >= 100e8 and ratio >= 1.5:
+                sector_hot.append(dict(common, flow_multiple=ratio,
+                                       rising_count=len(rising), baseline_stock_count=len(comparable)))
+        for stock in row['stocks']:
+            if (stock['change_rate'] or 0) <= 0 or stock['trade_amount'] < 30e8:
+                continue
+            baseline = baselines.get(stock['code'], 0)
+            ratio = stock['trade_amount'] / baseline if baseline else None
+            if ratio is None or ratio >= 1.5:
+                stock_hot.append(dict(common, hot_stock=stock, flow_multiple=ratio,
+                                      baseline_kind='same_time' if ratio is not None else 'absolute'))
+    sector = max(sector_hot, key=lambda r: (r['flow_multiple'], r['trade_amount']), default=None)
+    stock = max(stock_hot, key=lambda r: (r['flow_multiple'] is not None,
+                    r['flow_multiple'] or 0, r['hot_stock']['trade_amount']), default=None)
+    volume_rows = sorted(rows, key=lambda r: -r['volume'])
+    volume_ranks = {r['industry']: i for i, r in enumerate(volume_rows, 1)}
+    for row in (sector, stock):
+        if row:
+            row['volume_rank'] = volume_ranks[row['industry']]
+    return sector, stock, [dict(row, stocks=row['stocks'][:8]) for row in volume_rows[:10]]

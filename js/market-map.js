@@ -874,7 +874,7 @@
       });
       if(found&&raw!==related){
         var label=strip.querySelector('.mt-hot-name');
-        if(label)label.textContent=raw+' · 관련 분야 '+found.sector+' / '+related;
+        if(label)label.textContent=(row.hot_stock ? row.hot_stock.name+' · ' : '')+raw+' · 관련 분야 '+found.sector+' / '+related;
       }
       draw(state);
     }).catch(function(){/* HOT 자료가 없으면 지도는 그대로 둔다 */});

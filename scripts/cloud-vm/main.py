@@ -4601,6 +4601,9 @@ def industry_flow_endpoint(request: Request):
         'previousDate': result.get('industryFlowPreviousDate'),
         'previousRanks': result.get('industryFlowPreviousRanks'),
         # 2026-12-10: 평소(5거래일 평균) 대비 거래대금 배수 기준 HOT 섹터. 옛 캐시는 None.
+        'hotVersion': result.get('industryHotVersion'),
+        'hotStock': result.get('industryHotStock'),
+        'volumeRows': result.get('industryVolumeFlow'),
         'hotSector': result.get('industryHotSector') if (result.get('industryClassification') or {}).get('version') == industry_classification.VERSION else None,
     })
 
