@@ -59,4 +59,8 @@ v1의 보류 종목을 숨기는 방식을 폐기한다. 저장 종목은 주 �
 
 ## 배포 후 확인
 
-코드 검증과 운영 확인을 구분하며, 실제 커밋·운영 API·화면 확인 결과를 이 절에 후속 기록한다.
+- PR [#1627](https://github.com/goodbyestarwars/tistory-ticker/pull/1627), 구현 `e5580d3a`, 병합 `868cce46`. Oracle 실제 설치 폴더 `/home/goodbyestarwars/kiwoom-api`, HEAD와 `.last_deployed_sha` 모두 병합 커밋 확인. `kiwoom-api` active, 시작 2026-12-17 07:13:46 KST. 설치된 워커와 저장소 원본 일치.
+- 기존 워커를 1회 실행해 즉시 반영. 운영 캐시 갱신 07:14:38 KST, 기준일 2026-12-16. 인증된 운영 API에서 위 18개 건수와 합계4,034·최신3,980·흐름3,756·자료278·누락/중복0 재확인. 경남제약 bottoming/forming, 장기·중기 하락/단기 상승. 최종 격리 갱신은 24.61초, 기존 갱신 경로에서 매일20:10 일봉 스캔 이후 재계산한다.
+- Pages는 후속 무관 변경 포함 `1d4739bd`의 run49918339667 build/deploy 성공. 공개 `auto-wave.js`, `foreign-flow.js`, `chart-core.js`를 master와 줄바꿈 정규화 비교해 모두 일치.
+- 07:18 KST 운영 Edge 화면에서 18개 카드와 각 건수, 전체4,034 표시, 바닥 형성 목록의 경남제약1,499원·장기/중기 하락·단기 상승을 확인. 상세 차트도 ‘하락 후 바닥 형성 · 형성 중’. 목록은 KRX 12월16일, 실제 조회 차트는 KRX·NXT 통합 12월17일로 각각 출처/기준일을 표시하며 같은 날짜라고 합치지 않는다.
+- PR CI의 신규 분류 검사(모양18·통합6·UI) 성공, offline/calendar-browser/GitGuardian 성공. shared-foundation 전체는 기존 common_spacing 캐러셀 식 개수 검사에서 실패했으며 해당 테스트·CSS·스타일은 base와 차이0. 전체 CI 성공으로 보고하지 않는다. 실계좌 자동매매·주문 로직 변경 없음.
