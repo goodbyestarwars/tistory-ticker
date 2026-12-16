@@ -297,6 +297,11 @@
     text-decoration: none;
     cursor: pointer;
   }
+  .hrt-more :is(button, a) {
+    box-sizing: border-box;
+    padding: 8px 16px;
+    line-height: 1.4;
+  }
   .hrt-more small,
   .hen-more small { color: var(--ui-muted); font-size: 12px; font-weight: 500; }
 
