@@ -198,8 +198,8 @@
   };
 
   // ---- 차트 흐름별 탐색 ----
-  // 기존 daily_scan의 swing assessment를 화면에서 탐색하기 위한 표현 메타데이터다.
-  // 새 점수·추천·판정식을 만들지 않고, 서버가 제공한 6개 흐름 그룹만 표시한다.
+  // 공통 auto-wave.chartFlowOf로 계산된 조회 전용 모양 분류.
+  // 기존 스윙 후보·주문 판정과 분리된 서버 6개 흐름 그룹을 표시한다.
   var FLOW_META = [
     { key: 'upturn', label: '상방 변곡 감지', tone: 'up', description: '하락·횡보 뒤 상승 전환 초기 구조를 탐색합니다.', line: 'M4 36 C18 35 24 30 34 31 S48 26 58 27 S71 16 82 12', aria: '하락 뒤 반등하는 개념 라인' },
     { key: 'uptrend_resume', label: '상승 추세 재개', tone: 'up', description: '상승 흐름의 눌림 뒤 다시 방향을 회복한 구조입니다.', line: 'M4 30 C17 27 23 18 35 22 S48 30 57 19 S70 10 82 8', aria: '눌림 뒤 상승을 재개하는 개념 라인' },
@@ -329,22 +329,8 @@
 
   function flowKeyFromRecord(record) {
     var swing = record && record.swing || record || {};
-    var chart = swing.chartRegime || {};
-    var event = swing.recentEvent || chart.recentEvent || {};
-    var eventKey = event.key;
-    if (eventKey === 'upturn_detected' || eventKey === 'upturn_confirmed' || chart.key === 'upturn') return 'upturn';
-    if (eventKey === 'uptrend_resume') return 'uptrend_resume';
-    if (eventKey === 'downturn_detected' || eventKey === 'downturn_confirmed' || chart.key === 'downturn') return 'downturn';
-    if (eventKey === 'downtrend_resume') return 'downtrend';
-    var transitions = swing.transitions || record && record.transitions || {};
-    if (eventKey !== 'breakdown' && eventKey !== 'fake_breakout' && eventKey !== 'fake_breakdown'
-      && eventKey !== 'downturn_detected' && eventKey !== 'downturn_confirmed'
-      && ((transitions.short && transitions.short.active) || (transitions.mid && transitions.mid.active))) return 'upturn';
-    var auxiliary = swing.auxiliaryStates || chart.auxiliaryStates || [];
-    if (eventKey === 'compression' || auxiliary.some(function (item) { return item && item.key === 'compression'; })) return 'compression';
-    if (chart.key === 'uptrend') return 'uptrend';
-    if (chart.key === 'downtrend') return 'downtrend';
-    return null;
+    var flow = record && record.chartFlow || swing.chartFlow;
+    return flow && flow.version === 'chart-flow-v1' ? flow.key : null;
   }
 
   function normalizeFlowRow(row, fallback) {
@@ -384,13 +370,25 @@
   // 전량 다시 돌리고 있었다. 응답이 바뀔 때만 무효화하는 흐름별 캐시를 둔다.
   var flowRowCache = {};
 
+  function flowAnalysisMeta() {
+    var scan = swingScanData();
+    if (scan.flowAnalysis && scan.flowAnalysis.version === 'chart-flow-v1') return scan.flowAnalysis;
+    // Older GAS envelopes omit top-level metadata but preserve each full row.
+    var groups = scan.flowGroups || {}, first = null;
+    Object.keys(groups).some(function (key) {
+      first = (groups[key] || []).filter(function (r) { return r.chartFlow && r.chartFlow.version === 'chart-flow-v1'; })[0];
+      return !!first;
+    });
+    return first ? {version:'chart-flow-v1', dataDate:first.asOf} : null;
+  }
+
   function flowRows(key) {
     if (flowRowCache[key]) return flowRowCache[key];
     var scan = swingScanData();
-    var groups = scan.flowGroups || {};
+    var groups = flowAnalysisMeta() ? scan.flowGroups || {} : {};
     var raw = groups[key];
     if (Array.isArray(raw)) {
-      flowRowCache[key] = raw.map(function (row) { return normalizeFlowRow(row); }).filter(function (row) { return row.code; });
+      flowRowCache[key] = raw.filter(function (row) { return flowKeyFromRecord(row) === key; }).map(function (row) { return normalizeFlowRow(row); }).filter(function (row) { return row.code; });
       return flowRowCache[key];
     }
     // 이전 캐시를 읽는 동안에는 새 그룹이 없을 수 있다. 그때도 임의의 상태/건수를
@@ -409,14 +407,15 @@
     // 카드에 찍는 건 건수뿐이다. 원본 배열 길이로 충분한데 6개 흐름을 전부 정규화해
     // 3,000종목대 객체를 만들고 length만 읽고 있었다. 원본이 없을 때(이전 캐시를 읽는
     // 중)만 기존 candidates 폴백 경로를 타도록 flowRows로 넘긴다.
-    var groups = swingScanData().flowGroups || {};
+    var scan = swingScanData();
+    var groups = flowAnalysisMeta() ? scan.flowGroups || {} : {};
     var counts = {};
     FLOW_META.forEach(function (meta) {
       var raw = groups[meta.key];
       // 코드 없는 행은 목록에서도 빠지므로 건수도 같은 기준으로 센다. 객체를 만들지
       // 않고 한 번만 훑는다.
       counts[meta.key] = Array.isArray(raw)
-        ? raw.filter(function (row) { return row && row.code; }).length
+        ? raw.filter(function (row) { return row && row.code && flowKeyFromRecord(row) === meta.key; }).length
         : flowRows(meta.key).length;
     });
     return counts;
@@ -431,7 +430,9 @@
     if (metaBox) {
       var scan = swingScanData();
       var scanned = scan.scanned || signalData.scanned || 0;
-      var when = signalData.scannedAt || signalData.generatedAt;
+      var flowMeta_ = flowAnalysisMeta();
+      if (flowMeta_ && flowMeta_.coverage) scanned = flowMeta_.coverage.current;
+      var when = flowMeta_ && flowMeta_.scannedAt || signalData.scannedAt || signalData.generatedAt;
       metaBox.innerHTML = '<div class="ff-explore-meta-copy"><strong>차트 흐름·추세 국면으로 후보를 좁혀보세요.</strong><span>'
         + (when ? escapeHtml((window.NineTime && window.NineTime.updated(when)) || ('스캔 기준 ' + when)) + ' · ' : '') + '분석 대상 ' + Number(scanned).toLocaleString('ko-KR') + '종목</span></div>'
         + '<small>라인은 흐름 형태 예시이며 실제 종목 차트가 아닙니다.</small>';
@@ -443,6 +444,10 @@
 
   function renderFlowView() {
     var counts = flowCounts();
+    var meta = flowAnalysisMeta();
+    var basisNote = meta && meta.version === 'chart-flow-v1'
+      ? 'KRX 수정주가 일봉 · ' + meta.dataDate + ' 기준 · ' + (meta.coverage ? '구조 미확인 ' + meta.coverage.unresolved + '종목은 분류 보류. ' : '') + '상세 차트는 통합시장·조회 시점에 따라 다를 수 있습니다.'
+      : '차트 모양 분류 업데이트 대기 중입니다.';
     var cards = FLOW_META.map(function (meta) {
       var count = counts[meta.key];
       return '<button type="button" class="ff-flow-card tone-' + meta.tone + (activeFlowKey === meta.key ? ' active' : '') + '" data-flow="' + meta.key + '">'
@@ -450,7 +455,7 @@
         + flowSvg(meta) + '</button>';
     }).join('');
     var detail = activeFlowKey ? renderFlowList(activeFlowKey, null) : '<div class="ff-flow-empty">흐름을 선택하면 해당 상태의 종목과 장기·중기·단기 국면을 확인할 수 있습니다.</div>';
-    return '<section class="ff-flow-overview"><div class="ff-section-head"><div><h2>차트 흐름별 탐색</h2><p>차트 흐름을 먼저 확인하고 종목분석에서 세부 데이터를 살펴봅니다.</p></div></div><div class="ff-flow-grid">' + cards + '</div></section>' + detail;
+    return '<section class="ff-flow-overview"><div class="ff-section-head"><div><h2>차트 흐름별 탐색</h2><p>' + escapeHtml(basisNote) + '</p></div></div><div class="ff-flow-grid">' + cards + '</div></section>' + detail;
   }
 
   function renderIndustryView() {
@@ -727,7 +732,7 @@
   function renderSignalBanner(box, data, entry, techScore, fundamentals, chartData) {
     if (!box) return;
     var swing = buildSwingAssessment(data, entry, chartData, computeFundamentalScore(fundamentals));
-    var chart = swing.chartRegime;
+    var chart = chartData && chartData.chartFlow || {key:null, label:'차트 흐름 확인 대기'};
     box.hidden = false;
     box.innerHTML = '<span class="ff-sig-badge ' + (chart.key === 'uptrend' || chart.key === 'upturn' ? 'ff-buy' : chart.key === 'downtrend' || chart.key === 'downturn' ? 'ff-sell' : 'ff-flat') + '">' + escapeHtml(chart.label) + '</span>'
       + stockIconHtml(data.code, 'ff-sig-banner-icon')
@@ -1216,8 +1221,11 @@
   function buildUnavailableFlowData(chartData, code, name) {
     var rows = chartData && Array.isArray(chartData.daily) ? chartData.daily.slice() : [];
     if (rows.length < 2) return null;
-    rows = rows.reverse().map(function (row) {
-      return { date: row.date, close: Number(row.close), ind_net: null, foreign_net: null, inst_net: null };
+    rows = rows.reverse().map(function (row, i, all) {
+      var previous = all[i + 1] && Number(all[i + 1].close);
+      return { date: row.date, close: Number(row.close),
+        change_pct: previous > 0 ? (Number(row.close) / previous - 1) * 100 : null,
+        ind_net: null, foreign_net: null, inst_net: null };
     }).filter(function (row) { return isFinite(row.close); });
     if (rows.length < 2) return null;
     return { code: code, name: name, daily: rows, rolling: {}, signals: {}, flowUnavailable: true };
@@ -1394,6 +1402,16 @@
   }
 
   function fetchFlowChart(code) {
+    return fetchFlowChartRaw(code).then(function (data) {
+      if (!data || !Array.isArray(data.daily)) return data;
+      return loadChartCore().then(function (core) { return core.loadModule('autowave'); }).then(function (aw) {
+        data.chartFlow = aw.chartFlowOf(data.daily);
+        return data;
+      }).catch(function () { return data; });
+    });
+  }
+
+  function fetchFlowChartRaw(code) {
     var api = global.NineChartData;
     if (api) return api.fetchFlowChart(code, requestFlowChart);
     if (sharedFlowChartMayExist(code)) {
@@ -4038,14 +4056,22 @@
     };
   }
 
+  function chartFlowSummaryHtml(chartData) {
+    var flow = chartData && chartData.chartFlow;
+    return '<div class="ff-swing-regime"><span class="ff-panel-title">표시 차트 흐름</span>'
+      + toneStrong_(flow ? flow.label : '분석 자료 확인 중')
+      + '<small>' + escapeHtml((chartData && chartData.marketScope === 'UN' ? 'KRX·NXT 통합' : 'KRX')
+        + ' · ' + (flow && flow.asOf || '-') + ' 기준 · ' + (flow && flow.reasons || []).join(' · ')) + '</small></div>';
+  }
+
   function buildSwingSummaryBox(data, entry, techScore, fundamentals, chartData) {
     var vm = swingViewModel_(data, entry, techScore, fundamentals, chartData);
     var assessment = vm.assessment, chart = vm.chart, risk = vm.risk, reasons = vm.reasons;
     var currentRegime = vm.currentRegime, recentEvent = vm.recentEvent, auxiliary = vm.auxiliary;
     var waves = vm.waves, bigWave = vm.bigWave, midWave = vm.midWave, smallWave = vm.smallWave;
     var shortSignal = vm.shortSignal, transitionLabel = vm.transitionLabel;
-    return '<div class="ff-summary ff-swing-summary">'
-      + '<div class="ff-swing-regime"><span class="ff-panel-title">2주 스윙 판정</span>' + toneStrong_(currentRegime.label) + '<small>최근 이벤트 · ' + escapeHtml(recentEvent.label) + '</small></div>'
+    return '<div class="ff-summary ff-swing-summary">' + chartFlowSummaryHtml(chartData)
+      + '<div class="ff-swing-regime"><span class="ff-panel-title">이평 기반 2주 스윙 참고</span>' + toneStrong_(currentRegime.label) + '<small>최근 이벤트 · ' + escapeHtml(recentEvent.label) + '</small></div>'
       + '<div class="ff-swing-flow" aria-label="장기·중기·단기 추세 국면">'
       + '<div class="ff-swing-flow-track">'
       + '<div class="ff-swing-step"><span class="ff-swing-step-label"><span class="ff-swing-step-name">장기 국면</span><span class="ff-swing-step-context">맥락</span></span>' + toneStrong_(bigWave.label) + '</div>'
@@ -5008,7 +5034,7 @@
         + buildRsiSection(chartData.daily);
     }
     return '<div class="ff-extra-card ff-flow-chart-card">'
-      + '<div class="ff-extra-card-title">📉 가격 차트</div>'
+      + '<div class="ff-extra-card-title">📉 가격 차트</div>' + chartFlowSummaryHtml(chartData)
       + body
       + '</div>';
   }

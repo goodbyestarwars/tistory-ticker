@@ -1,0 +1,104 @@
+"""Observation cache integration: real Node engine + temporary read-only DB."""
+import copy
+import json
+from pathlib import Path
+import sqlite3
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from datetime import datetime, timedelta, timezone
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts' / 'cloud-vm'))
+import chart_flow_scan as scan
+import daily_scan_cache
+import rescan_patterns
+
+
+class ChartFlowScanTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.db, self.cache = root / 'prices.db', root / 'cache.json'
+        now = datetime.now(timezone(timedelta(hours=9)))
+        completed = now if now.hour >= 20 else now - timedelta(days=1)
+        while not scan.is_kr_trading_day(completed):
+            completed -= timedelta(days=1)
+        self.basis = completed.date().isoformat()
+        c = sqlite3.connect(self.db)
+        c.execute('CREATE TABLE daily_prices(code TEXT,date TEXT,open REAL,high REAL,low REAL,close REAL,volume REAL)')
+        start = completed.date() - timedelta(days=159)
+        for code in ('000001', '000002'):
+            for i in range(160):
+                price = 100 + i
+                date = (start + timedelta(days=i)).isoformat()
+                if code == '000002' and i == 159:
+                    continue
+                c.execute('INSERT INTO daily_prices VALUES (?,?,?,?,?,?,?)', (code,date,price,price+1,price-1,price,1000))
+        c.commit();c.close()
+        self.original = dict(dataDate=self.basis, generatedAt='fixed', unrelated={'keep': 1},
+                             swingScan=dict(modelVersion='swing-4w-v5', candidates=[{'code':'legacy'}],
+                                            regimeCounts={'upturn':10}, eventCounts={'none':20},
+                                            flowGroups={'upturn':[{'code':'000001','name':'old','risk':{'state':'주의'}}]}))
+        self.cache.write_text(json.dumps(self.original), encoding='utf-8')
+        self.patches = [patch.object(scan.db_schema,'DB_FILE',str(self.db)),
+                        patch.object(daily_scan_cache,'OUTPUT_FILE',str(self.cache)),
+                        patch.object(daily_scan_cache,'_LOCK_FILE',str(self.cache)+'.lock'),
+                        patch.object(rescan_patterns,'load_code_name_map',return_value={'000001':'시험기업'})]
+        for p in self.patches:p.start()
+
+    def tearDown(self):
+        for p in reversed(self.patches):p.stop()
+        self.tmp.cleanup()
+
+    def test_real_worker_cache_and_legacy_isolation(self):
+        result = scan.refresh()
+        after = json.loads(self.cache.read_text(encoding='utf-8'))
+        self.assertEqual(result['counts']['uptrend'],1)
+        self.assertEqual(result['coverage']['stale'],1)
+        row = after['swingScan']['flowGroups']['uptrend'][0]
+        self.assertEqual(row['name'],'시험기업')
+        self.assertEqual(row['asOf'],self.basis)
+        self.assertEqual(row['chartFlow']['key'],'uptrend')
+        self.assertEqual(row['risk'],{'state':'주의'})
+        for key in self.original:
+            if key != 'swingScan':self.assertEqual(after[key],self.original[key])
+        for key in ('modelVersion','candidates','regimeCounts','eventCounts'):
+            self.assertEqual(after['swingScan'][key],self.original['swingScan'][key])
+
+    def test_worker_failure_preserves_bytes(self):
+        before = self.cache.read_bytes()
+        with patch.object(scan.subprocess,'run',side_effect=RuntimeError('test')):
+            with self.assertRaises(RuntimeError):scan.refresh()
+        self.assertEqual(before,self.cache.read_bytes())
+
+    def test_incomplete_worker_preserves_bytes(self):
+        before = self.cache.read_bytes()
+        with patch.object(scan.subprocess,'run') as worker:
+            worker.return_value.stdout = '[]'
+            with self.assertRaises(ValueError):scan.refresh()
+        self.assertEqual(before,self.cache.read_bytes())
+
+    def test_concurrent_daily_scan_is_not_overwritten(self):
+        real = daily_scan_cache.update
+        def concurrent(apply):
+            latest = copy.deepcopy(self.original);latest['generatedAt']='newer'
+            self.cache.write_text(json.dumps(latest),encoding='utf-8')
+            return real(apply)
+        with patch.object(daily_scan_cache,'update',side_effect=concurrent):
+            with self.assertRaises(ValueError):scan.refresh()
+        self.assertEqual(json.loads(self.cache.read_text())['generatedAt'],'newer')
+
+    def test_old_basis_and_no_current_data_are_not_published(self):
+        old = dict(self.original,dataDate='2000-01-01')
+        self.cache.write_text(json.dumps(old),encoding='utf-8')
+        before = self.cache.read_bytes()
+        with self.assertRaises(ValueError):scan.refresh()
+        self.assertEqual(before,self.cache.read_bytes())
+        self.cache.write_text(json.dumps(self.original),encoding='utf-8')
+        c=sqlite3.connect(self.db);c.execute('DELETE FROM daily_prices');c.commit();c.close()
+        with self.assertRaises(ValueError):scan.refresh()
+
+
+if __name__ == '__main__':unittest.main()

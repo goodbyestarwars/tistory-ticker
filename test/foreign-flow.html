@@ -88,6 +88,7 @@
             bigWave: key === 'downtrend' || key === 'downturn' ? '하락 추세' : '상승 추세',
             midWave: key === 'downtrend' || key === 'downturn' ? '하락 추세' : '상승 추세',
             smallWave: labels[key], signal: { label: labels[key] },
+            chartFlow: {version:'chart-flow-v1', key:key, label:labels[key], observationOnly:true},
             currentLocation: key === 'compression' ? '횡보·수렴' : key.indexOf('down') === 0 ? '하락 추세' : '상승 추세',
             risk: { state: i % 7 === 0 ? '주의' : '없음', flags: i % 7 === 0 ? ['공매도 압박 확인'] : [] },
             asOf: '2026-08-' + String(17 - Math.floor(i / 6)).padStart(2, '0')
@@ -117,6 +118,7 @@
         },
         swingScan: {
           scanned: 2691,
+          flowAnalysis: {version:'chart-flow-v1', dataDate:'2026-08-17', coverage:{unresolved:31}},
           flowGroups: {
             upturn: genFlowRows('upturn', 18), uptrend_resume: genFlowRows('uptrend_resume', 14),
             uptrend: genFlowRows('uptrend', 23), compression: genFlowRows('compression', 11),

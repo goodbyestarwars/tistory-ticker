@@ -101,7 +101,7 @@ class PublicScanRouteTests(unittest.TestCase):
         self.assertEqual(data['scanned'], 2800)
         self.assertEqual(data['universe'], 2900)
         self.assertEqual(sorted(data['swingScan']),
-                         ['eventCounts', 'flowGroups', 'modelVersion', 'regimeCounts', 'scanned', 'waveCoverage'])
+                         ['eventCounts', 'flowAnalysis', 'flowGroups', 'modelVersion', 'regimeCounts', 'scanned', 'waveCoverage'])
         # candidates는 GAS도 넘기지 않는다 - 프론트의 폴백 경로가 그 부재를 전제로 한다.
         self.assertNotIn('candidates', data['swingScan'])
 

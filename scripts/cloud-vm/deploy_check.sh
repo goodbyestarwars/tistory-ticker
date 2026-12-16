@@ -248,7 +248,7 @@ run_price_recap_cleanup_once() {
 # shape_scan.py 하나만 다시 돈다. 전체 재스캔(rescan_patterns.py)은 끝에서 이미 shape_scan을 부른다.
 # auto-wave.js는 VM 감시 경로 밖이라 FastAPI 재시작 없이 pull만 되므로 이 경로로 따로 반영한다.
 run_shape_selection_refresh_after_deploy() {
-  local shape_rule_paths="scripts/cloud-vm/shape_scan.py scripts/cloud-vm/shape_scan.js js/auto-wave.js"
+  local shape_rule_paths="scripts/cloud-vm/shape_scan.py scripts/cloud-vm/shape_scan.js scripts/cloud-vm/chart_flow_scan.py scripts/cloud-vm/chart_flow_scan.js js/auto-wave.js"
   local kst_dow kst_hm
   kst_dow="$(TZ=Asia/Seoul date +%u)"
   kst_hm=$((10#$(TZ=Asia/Seoul date +%H%M)))

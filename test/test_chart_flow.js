@@ -1,0 +1,61 @@
+'use strict';
+const assert=require('node:assert/strict'),AW=require('../js/auto-wave.js');
+function bars(points,step=10){
+  const values=[];
+  for(let i=1;i<points.length;i++)for(let j=0;j<step;j++)values.push(points[i-1]+(points[i]-points[i-1])*j/step);
+  values.push(points.at(-1));
+  return values.map((c,i)=>({date:new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10),open:c,high:c+.5,low:c-.5,close:c,volume:1000}));
+}
+const downBounce=bars([150,147,142,138,133,128,123,118,113,108,103,100,103,102,104,103]);
+const turn=bars([150,147,142,138,133,128,123,118,113,108,100,115,103,119,116,122]);
+const resume=bars([60,70,65,80,75,90,85,100,95,110,105,120,115,130,125,140]);
+const wedge=bars([100,120,90,115,95,110,97,108,98,107,99,106,100,105,101,104]);
+let checked=0;
+function test(name,fn){fn();checked++;console.log('PASS',name);}
+test('decline and small sideways bounce cannot become upturn',()=>assert.equal(AW.chartFlowOf(downBounce).key,null));
+test('low retest, resistance break and follow-through become upturn',()=>assert.equal(AW.chartFlowOf(turn).key,'upturn'));
+test('previous rising lows distinguish resumption',()=>assert.equal(AW.chartFlowOf(resume).key,'uptrend_resume'));
+test('smooth rise without a recent reversal remains uptrend',()=>assert.equal(AW.chartFlowOf(bars(Array.from({length:17},(_,i)=>100+i*4))).key,'uptrend'));
+test('smooth decline is downtrend rather than compression',()=>assert.equal(AW.chartFlowOf(bars(Array.from({length:17},(_,i)=>200-i*4))).key,'downtrend'));
+test('reflected top structure is a downturn',()=>{
+  const top=turn.map(r=>({...r,open:300-r.open,close:300-r.close,high:300-r.low,low:300-r.high}));
+  assert.equal(AW.chartFlowOf(top).key,'downturn');
+});
+test('both boundaries narrowing inside a repeated wedge',()=>assert.equal(AW.chartFlowOf(wedge).key,'compression'));
+test('a first V bounce with no retest is withheld',()=>{
+  const v=bars([150,147,142,138,133,128,123,118,113,108,103,100,105,110,115,120]);
+  assert.notEqual(AW.chartFlowOf(v).key,'upturn');
+});
+test('broken support cancels a reversal',()=>{
+  const broken=turn.slice();for(let i=broken.length-8;i<broken.length;i++)broken[i]={...broken[i],open:98,close:98,low:97.5,high:98.5};
+  assert.notEqual(AW.chartFlowOf(broken).key,'upturn');
+});
+test('one day above resistance does not confirm',()=>{
+  const first=turn.slice(0,130);first[first.length-1]={...first.at(-1),open:160,close:160,low:159,high:161};
+  assert.notEqual(AW.chartFlowOf(first).key,'upturn');
+});
+test('short history, missing prices and duplicate dates are withheld',()=>{
+  assert.equal(AW.chartFlowOf(turn.slice(-50)).key,null);
+  const missing=turn.map(r=>({...r}));missing.at(-1).high=NaN;assert.equal(AW.chartFlowOf(missing).key,null);
+  missing.at(-1).high=123;missing.at(-1).date=missing.at(-2).date;assert.equal(AW.chartFlowOf(missing).key,null);
+});
+test('flat and suspended prices are not compression',()=>{
+  const flat=bars(Array(17).fill(100)).map(r=>({...r,high:100,low:100,volume:0}));
+  assert.equal(AW.chartFlowOf(flat).key,null);
+});
+test('price scaling preserves classification',()=>{
+  for(const input of [turn,resume,wedge,downBounce])for(const scale of [.1,10,1000]){
+    const scaled=input.map(r=>({...r,open:r.open*scale,high:r.high*scale,low:r.low*scale,close:r.close*scale}));
+    assert.equal(AW.chartFlowOf(scaled).key,AW.chartFlowOf(input).key);
+  }
+});
+test('classification does not mutate input or the legacy engine output',()=>{
+  const before=JSON.stringify(turn),legacy=JSON.stringify(AW.analyze(turn));
+  AW.chartFlowOf(turn);assert.equal(JSON.stringify(turn),before);assert.equal(JSON.stringify(AW.analyze(turn)),legacy);
+});
+test('browser and worker use the same exported function',()=>{
+  const fs=require('node:fs'),vm=require('node:vm'),sandbox={};vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(require.resolve('../js/auto-wave.js'),'utf8'),sandbox);
+  assert.equal(JSON.stringify(sandbox.AutoWave.chartFlowOf(turn)),JSON.stringify(AW.chartFlowOf(turn)));
+});
+console.log(checked+' chart-flow cases passed');
