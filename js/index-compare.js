@@ -130,7 +130,7 @@
     if (!document.getElementById('index-compare-css')) { var st = document.createElement('style'); st.id = 'index-compare-css'; st.textContent = CSS; document.head.appendChild(st); }
     document.title = document.title.replace(/증시검색|실시간 시세/g, '지수 비교');
     document.querySelectorAll('.post-single-title').forEach(function (t) { t.textContent = '지수 비교'; });
-    container.innerHTML = '<section class="index-compare"><header><h2>지수 비교</h2><p>선택한 지수의 시작일 대비 등락률을 한 화면에서 비교합니다.</p></header>'
+    container.innerHTML = '<section class="index-compare"><header><p>선택한 지수의 시작일 대비 등락률을 한 화면에서 비교합니다.</p></header>'
       + '<div class="ic-controls"><div class="ic-pick">' + SERIES.map(function (s) {
         return '<label style="--c:' + s.color + '"><input type="checkbox" value="' + s.key + '"' + (s.on ? ' checked' : '') + '> ' + esc(s.label) + '</label>';
       }).join('') + '</div><div class="ic-period">' + PERIODS.map(function (p) {
