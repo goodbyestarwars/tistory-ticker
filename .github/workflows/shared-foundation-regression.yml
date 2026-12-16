@@ -49,6 +49,11 @@ jobs:
           node test/test_news_keyword_history_dates.js
       - name: Install the existing pattern-engine test dependencies
         run: python -m pip install 'numpy<3' 'pandas<3' 'websockets>=14,<17'
+      - name: Complete chart-flow coverage and isolated observation cache
+        run: |
+          node test/test_chart_flow.js
+          node test/test_chart_flow_ui.js
+          PYTHONPATH=scripts/cloud-vm:test python -m unittest test_chart_flow_scan
       - name: Sector provenance, issuer identity and preserved calculation data
         run: |
           PYTHONPATH=scripts:scripts/cloud-vm:test python -m unittest test_sector_verification test_site_sector_algorithm test_krics_classification test_sector_rotation test_market_temp_industry_flow test_market_temp_cache

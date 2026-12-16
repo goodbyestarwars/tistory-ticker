@@ -199,7 +199,7 @@
 
   // ---- 차트 흐름별 탐색 ----
   // 공통 auto-wave.chartFlowOf로 계산된 조회 전용 모양 분류.
-  // 기존 스윙 후보·주문 판정과 분리된 서버 6개 흐름 그룹을 표시한다.
+  // 기존 스윙 후보·주문 판정과 분리된 서버 흐름·자료 상태 그룹을 표시한다.
   var FLOW_META = [
     { key: 'upturn', label: '상방 변곡 감지', tone: 'up', description: '하락·횡보 뒤 상승 전환 초기 구조를 탐색합니다.', line: 'M4 36 C18 35 24 30 34 31 S48 26 58 27 S71 16 82 12', aria: '하락 뒤 반등하는 개념 라인' },
     { key: 'uptrend_resume', label: '상승 추세 재개', tone: 'up', description: '상승 흐름의 눌림 뒤 다시 방향을 회복한 구조입니다.', line: 'M4 30 C17 27 23 18 35 22 S48 30 57 19 S70 10 82 8', aria: '눌림 뒤 상승을 재개하는 개념 라인' },
@@ -208,6 +208,19 @@
     { key: 'downturn', label: '하방 변곡 감지', tone: 'down', description: '상승·횡보 뒤 하락 전환이 감지된 구조입니다.', line: 'M4 10 C18 11 25 18 35 16 S49 20 58 25 S71 31 82 36', aria: '상승 뒤 하락 전환하는 개념 라인' },
     { key: 'downtrend', label: '하락 추세 지속', tone: 'down', description: '고점과 저점이 함께 낮아지는 하락 흐름입니다.', line: 'M4 8 L18 13 L29 11 L42 21 L54 18 L67 29 L82 36', aria: '고점과 저점이 함께 낮아지는 개념 라인' }
   ];
+  // Complete coverage: observation shapes and data conditions remain separate.
+  FLOW_META.push({key:'rebound',label:'하락 중 반등',tone:'up',description:'하락 흐름 안의 단기 회복입니다. 상승 전환 확정과 구분합니다.',line:'M4 8 L28 25 L46 36 L63 30 L82 22',aria:'하락 중 반등 개념 라인'});
+  FLOW_META.push({key:'pullback',label:'상승 중 조정',tone:'down',description:'앞선 상승 뒤 조정 중이며 이전 구간 저점은 유지합니다.',line:'M4 36 L26 23 L46 8 L64 16 L82 22',aria:'상승 중 조정 개념 라인'});
+  FLOW_META.push({key:'bottoming',label:'하락 후 바닥 형성',tone:'neutral',description:'하락 뒤 저점 부근의 횡보입니다. 바닥 확정을 뜻하지 않습니다.',line:'M4 7 L28 27 L44 35 L57 32 L70 35 L82 32',aria:'하락 후 바닥 형성 개념 라인'});
+  FLOW_META.push({key:'topping',label:'상승 후 고점 횡보',tone:'neutral',description:'상승 뒤 고점 부근에서 방향이 약해진 흐름입니다.',line:'M4 36 L28 17 L44 9 L57 12 L70 8 L82 11',aria:'상승 후 고점 횡보 개념 라인'});
+  FLOW_META.push({key:'range',label:'일반 횡보',tone:'neutral',description:'뚜렷한 방향보다 범위 안 왕복 등락이 우세합니다.',line:'M4 25 L18 15 L32 29 L47 16 L63 27 L82 18',aria:'일반 횡보 개념 라인'});
+  FLOW_META.push({key:'up_forming',label:'상승 흐름 형성 중',tone:'up',description:'상승 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.',line:'M4 34 L23 29 L40 32 L60 22 L82 13',aria:'상승 흐름 형성 중 개념 라인'});
+  FLOW_META.push({key:'down_forming',label:'하락 흐름 형성 중',tone:'down',description:'하락 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.',line:'M4 10 L23 15 L40 12 L60 22 L82 31',aria:'하락 흐름 형성 중 개념 라인'});
+  FLOW_META.push({key:'mixed',label:'방향 혼조',tone:'neutral',description:'기간별 방향이 엇갈리거나 고점·저점이 양방향으로 확장됩니다.',line:'M4 23 L20 12 L36 32 L53 7 L67 37 L82 20',aria:'방향 혼조 개념 라인'});
+  FLOW_META.push({key:'inactive',label:'거래·가격 움직임 부족',tone:'neutral',description:'최근 거래·가격 움직임이 부족합니다. 거래정지를 단정하지 않습니다.',line:'M4 23 L82 23',aria:'거래·가격 움직임 부족 개념 라인'});
+  FLOW_META.push({key:'short_history',label:'짧은 이력',tone:'neutral',description:'80봉 미만입니다. 확보한 일봉 수와 최근 모양을 표시합니다.',line:'M48 30 L62 24 L72 28 L82 20',aria:'짧은 이력 개념 라인'});
+  FLOW_META.push({key:'data_stale',label:'데이터 지연',tone:'neutral',description:'스캔 기준일과 마지막 저장 일봉 날짜가 다릅니다.',line:'M4 23 L48 23',aria:'데이터 지연 개념 라인'});
+  FLOW_META.push({key:'data_error',label:'데이터 확인 필요',tone:'neutral',description:'일봉 결측·날짜·가격 오류를 별도 표시합니다.',line:'M4 23 L24 23 M56 23 L82 23',aria:'데이터 확인 필요 개념 라인'});
   var FLOW_SORT_META = [
     { key: 'signal', label: '신호 최신순' },
     { key: 'tradingValue', label: '거래대금순' },
@@ -330,7 +343,7 @@
   function flowKeyFromRecord(record) {
     var swing = record && record.swing || record || {};
     var flow = record && record.chartFlow || swing.chartFlow;
-    return flow && flow.version === 'chart-flow-v1' ? flow.key : null;
+    return flow && /^chart-flow-v[12]$/.test(flow.version) ? flow.key : null;
   }
 
   function normalizeFlowRow(row, fallback) {
@@ -372,14 +385,21 @@
 
   function flowAnalysisMeta() {
     var scan = swingScanData();
-    if (scan.flowAnalysis && scan.flowAnalysis.version === 'chart-flow-v1') return scan.flowAnalysis;
+    if (scan.flowAnalysis && /^chart-flow-v[12]$/.test(scan.flowAnalysis.version)) return scan.flowAnalysis;
     // Older GAS envelopes omit top-level metadata but preserve each full row.
     var groups = scan.flowGroups || {}, first = null;
     Object.keys(groups).some(function (key) {
-      first = (groups[key] || []).filter(function (r) { return r.chartFlow && r.chartFlow.version === 'chart-flow-v1'; })[0];
+      first = (groups[key] || []).filter(function (r) { return r.chartFlow && /^chart-flow-v[12]$/.test(r.chartFlow.version); })[0];
       return !!first;
     });
-    return first ? {version:'chart-flow-v1', dataDate:first.asOf} : null;
+    if (!first) return null;
+    var basis = first.chartFlow.scanAsOf || first.asOf;
+    var rows = Object.keys(groups).reduce(function (all, key) {
+      return all.concat((groups[key] || []).filter(function (r) { return flowKeyFromRecord(r) === key; }));
+    }, []);
+    return {version:first.chartFlow.version, dataDate:basis,
+      coverage:{universe:rows.length,assigned:rows.length,current:rows.filter(function (r) { return r.asOf === basis; }).length,
+        stale:rows.filter(function (r) { return r.chartFlow.key === 'data_stale'; }).length}};
   }
 
   function flowRows(key) {
@@ -431,7 +451,7 @@
       var scan = swingScanData();
       var scanned = scan.scanned || signalData.scanned || 0;
       var flowMeta_ = flowAnalysisMeta();
-      if (flowMeta_ && flowMeta_.coverage) scanned = flowMeta_.coverage.current;
+      if (flowMeta_ && flowMeta_.coverage) scanned = flowMeta_.coverage.assigned || flowMeta_.coverage.current;
       var when = flowMeta_ && flowMeta_.scannedAt || signalData.scannedAt || signalData.generatedAt;
       metaBox.innerHTML = '<div class="ff-explore-meta-copy"><strong>차트 흐름·추세 국면으로 후보를 좁혀보세요.</strong><span>'
         + (when ? escapeHtml((window.NineTime && window.NineTime.updated(when)) || ('스캔 기준 ' + when)) + ' · ' : '') + '분석 대상 ' + Number(scanned).toLocaleString('ko-KR') + '종목</span></div>'
@@ -445,8 +465,11 @@
   function renderFlowView() {
     var counts = flowCounts();
     var meta = flowAnalysisMeta();
-    var basisNote = meta && meta.version === 'chart-flow-v1'
-      ? 'KRX 수정주가 일봉 · ' + meta.dataDate + ' 기준 · ' + (meta.coverage ? '구조 미확인 ' + meta.coverage.unresolved + '종목은 분류 보류. ' : '') + '상세 차트는 통합시장·조회 시점에 따라 다를 수 있습니다.'
+    var coverage_ = meta && meta.coverage;
+    var basisNote = meta
+      ? 'KRX 수정주가 일봉 · ' + meta.dataDate + ' 기준 · '
+        + (coverage_ && coverage_.assigned != null ? '저장 ' + coverage_.universe + '종목 전부 표시 · 최신 ' + coverage_.current + ' · 지연 ' + coverage_.stale + '. ' : '')
+        + '흐름 형성·반등·조정과 구조 확인을 구분합니다. 상세 차트는 통합시장·조회 시점에 따라 다를 수 있습니다.'
       : '차트 모양 분류 업데이트 대기 중입니다.';
     var cards = FLOW_META.map(function (meta) {
       var count = counts[meta.key];
@@ -4058,9 +4081,10 @@
 
   function chartFlowSummaryHtml(chartData) {
     var flow = chartData && chartData.chartFlow;
+    var stage = flow && ({structure_confirmed:'구조 확인',forming:'형성 중',observed:'현재 관찰',data:'자료 상태'}[flow.stage]);
     return '<div class="ff-swing-regime"><span class="ff-panel-title">표시 차트 흐름</span>'
       + toneStrong_(flow ? flow.label : '분석 자료 확인 중')
-      + '<small>' + escapeHtml((chartData && chartData.marketScope === 'UN' ? 'KRX·NXT 통합' : 'KRX')
+      + '<small>' + escapeHtml((stage ? stage + ' · ' : '') + (chartData && chartData.marketScope === 'UN' ? 'KRX·NXT 통합' : 'KRX')
         + ' · ' + (flow && flow.asOf || '-') + ' 기준 · ' + (flow && flow.reasons || []).join(' · ')) + '</small></div>';
   }
 

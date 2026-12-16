@@ -6,13 +6,13 @@
 (function (global) {
   'use strict';
   var SERIES = [
-    { key: 'KOSPI', group: 'domestic', label: '코스피', color: '#e5484d', on: true },
-    { key: 'KOSDAQ', group: 'domestic', label: '코스닥', color: '#f59e0b', on: false },
     { key: 'NASDAQ_INDEX', group: 'global', label: '나스닥', color: '#3b82f6', on: true },
-    { key: 'SP500_INDEX', group: 'global', label: 'S&P500', color: '#10b981', on: true }
+    { key: 'SP500_INDEX', group: 'global', label: 'S&P500', color: '#10b981', on: true },
+    { key: 'KOSPI', group: 'domestic', label: '코스피', color: '#e5484d', on: true },
+    { key: 'KOSDAQ', group: 'domestic', label: '코스닥', color: '#f59e0b', on: false }
   ];
   var PERIODS = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['3Y', 36], ['5Y', 60]];
-  var state = { months: 12, rows: {} };
+  var state = { months: 12, rows: {}, mode: 'level' };  // level: 실제 지수값(0부터 같은 축, 사용자 지시 2026-12-17) / pct: 시작일 대비 등락률
   var BASE = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -55,85 +55,207 @@
         while (i < rows.length && rows[i].date <= d) { last = Number(rows[i].close); i++; }
         if (last == null) return;
         if (base == null) base = last;
-        pts.push([x, (last / base - 1) * 100, d, last]);
+        var pct = (last / base - 1) * 100;
+        pts.push([x, state.mode === 'level' ? last : pct, d, last, pct]);
       });
       return { s: s, pts: pts };
     }).filter(function (l) { return l.pts.length > 1; });
     return { axis: axis, lines: lines };
   }
 
-  function render(root) {
-    var chart = root.querySelector('.ic-chart'), legend = root.querySelector('.ic-legend');
-    var data = buildData();
-    if (!data.lines.length) { chart.innerHTML = '<p class="ic-empty">표시할 지수를 하나 이상 선택하세요.</p>'; legend.innerHTML = ''; return; }
-    var W = 900, H = 420, L = 8, R = 56, T = 14, B = 28;
-    var min = 0, max = 0;
-    data.lines.forEach(function (l) { l.pts.forEach(function (p) { if (p[1] < min) min = p[1]; if (p[1] > max) max = p[1]; }); });
-    var pad = (max - min) * 0.06 || 1; min -= pad; max += pad;
-    var n = data.axis.length - 1 || 1;
-    function X(x) { return L + (W - L - R) * x / n; }
-    function Y(v) { return T + (H - T - B) * (max - v) / (max - min); }
-    var step = Math.pow(10, Math.floor(Math.log10((max - min) / 5))), ticks = '';
-    [1, 2, 5, 10].some(function (m) { if ((max - min) / (step * m) <= 7) { step *= m; return true; } return false; });
-    for (var v = Math.ceil(min / step) * step; v <= max; v += step) {
-      var y = Y(v).toFixed(1);
-      ticks += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" class="' + (Math.abs(v) < 1e-9 ? 'ic-zero' : 'ic-grid') + '"/>'
-        + '<text x="' + (W - R + 6) + '" y="' + y + '" dy="4" class="ic-tick">' + (v > 0 ? '+' : '') + (+v.toFixed(2)) + '%</text>';
-    }
-    var xt = '';
-    for (var k = 0; k < 5; k++) {
-      var xi = Math.round(n * k / 4), d = data.axis[xi];
-      if (d) xt += '<text x="' + X(xi).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + (k === 0 ? 'start' : k === 4 ? 'end' : 'middle') + '" class="ic-tick">' + fmtDate(d) + '</text>';
-    }
-    var paths = data.lines.map(function (l) {
-      return '<path d="' + l.pts.map(function (p, j) { return (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('')
-        + '" stroke="' + l.s.color + '" class="ic-line"/>';
-    }).join('');
-    chart.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="지수 등락률 비교">'
-      + ticks + xt + paths + '<line class="ic-cross" y1="' + T + '" y2="' + (H - B) + '" x1="-9" x2="-9"/></svg><div class="ic-tip" hidden></div>';
-    legend.innerHTML = data.lines.map(function (l) {
-      var p = l.pts[l.pts.length - 1], v = p[1];
-      return '<span><i style="background:' + l.s.color + '"></i>' + esc(l.s.label) + ' <b class="' + (v >= 0 ? 'up' : 'down') + '">' + (v >= 0 ? '+' : '') + v.toFixed(2) + '%</b></span>';
-    }).join('') + '<small>기준 ' + fmtDate(data.axis[0]) + ' ~ ' + fmtDate(data.axis[n]) + ' · 일봉 종가</small>';
-
-    var svg = chart.querySelector('svg'), cross = svg.querySelector('.ic-cross'), tip = chart.querySelector('.ic-tip');
-    function move(ev) {
-      var rect = svg.getBoundingClientRect(), cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
-      var x = Math.max(0, Math.min(n, Math.round(((cx / rect.width) * W - L) / (W - L - R) * n)));
-      cross.setAttribute('x1', X(x)); cross.setAttribute('x2', X(x));
-      var html = '<strong>' + fmtDate(data.axis[x]) + '</strong>';
-      data.lines.forEach(function (l) {
-        var p = null; l.pts.some(function (q) { if (q[0] <= x) { p = q; return false; } return true; });
-        if (p) html += '<div><i style="background:' + l.s.color + '"></i>' + esc(l.s.label) + ' <b>' + (p[1] >= 0 ? '+' : '') + p[1].toFixed(2) + '%</b> <small>' + p[3].toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '</small></div>';
-      });
-      tip.innerHTML = html; tip.hidden = false;
-      tip.style.left = Math.min(cx + 12, rect.width - tip.offsetWidth - 4) + 'px';
-    }
-    svg.addEventListener('mousemove', move);
-    svg.addEventListener('touchmove', move, { passive: true });
-    svg.addEventListener('mouseleave', function () { tip.hidden = true; cross.setAttribute('x1', -9); cross.setAttribute('x2', -9); });
+  // 2026-12-17 사용자 지시: 휠 확대·축소, 드래그 이동, 정렬된 툴팁, 선명한 숫자(고정 viewBox 늘이기 제거), 최근형 그래프.
+  var view = { s: 0, e: 0, n: 0 };  // 보이는 x 범위(축 인덱스)
+  function fmtNum(v) { return v.toLocaleString('ko-KR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }); }
+  function fmtPct(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '%'; }
+  function niceStep(span) {
+    var step = Math.pow(10, Math.floor(Math.log10(span / 5)));
+    [1, 2, 2.5, 5, 10].some(function (m) { if (span / (step * m) <= 6) { step *= m; return true; } return false; });
+    return step;
   }
 
-  var CSS = '.index-compare{padding:4px 0 20px}.index-compare header h2{margin:0 0 4px;font-size:20px}.index-compare header p,.ic-note{margin:0;color:var(--np-muted,#6b7280);font-size:13px}'
-    + '.ic-controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:14px 0 8px}.ic-pick,.ic-period{display:flex;flex-wrap:wrap;gap:6px}'
-    + '.ic-pick label{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--np-border,#e5e7eb);border-radius:999px;cursor:pointer;font-size:14px}'
-    + '.ic-pick label:has(input:checked){border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}.ic-pick input{accent-color:var(--c);margin:0}'
-    + '.ic-period button{padding:6px 11px;border:1px solid var(--np-border,#e5e7eb);border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-size:13px}.ic-period button.on{background:#0f5c55;border-color:#0f5c55;color:#fff}'
-    + '.ic-legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:6px 0;font-size:14px}.ic-legend i,.ic-tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.ic-legend small{color:var(--np-muted,#6b7280);margin-left:auto}'
-    + '.ic-legend .up{color:#e5484d}.ic-legend .down{color:#3b82f6}.ic-chart{position:relative;height:420px;border:1px solid var(--np-border,#e5e7eb);border-radius:12px;background:var(--np-surface,#fff);overflow:hidden}'
-    + '.ic-chart svg{width:100%;height:100%;display:block}.ic-line{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}.ic-grid{stroke:rgba(128,128,128,.15)}.ic-zero{stroke:rgba(128,128,128,.55);stroke-dasharray:4 3}.ic-cross{stroke:rgba(128,128,128,.5)}'
-    + '.ic-tick{font-size:11px;fill:var(--np-muted,#6b7280)}.ic-empty{padding:40px;text-align:center;color:var(--np-muted,#6b7280)}'
-    + '.ic-tip{position:absolute;top:10px;padding:8px 10px;border-radius:8px;background:rgba(17,24,39,.92);color:#fff;font-size:12px;pointer-events:none;white-space:nowrap}.ic-tip div{margin-top:3px}.ic-tip small{opacity:.7}.ic-note{margin-top:8px}'
-    + '@media(max-width:640px){.ic-chart{height:300px}.ic-legend small{margin-left:0;width:100%}}';
+  function render(root, keepView) {
+    var chart = root.querySelector('.ic-chart'), legend = root.querySelector('.ic-legend');
+    var data = buildData();
+    root._data = data;
+    if (!data.lines.length) { chart.innerHTML = '<p class="ic-empty">표시할 지수를 하나 이상 선택하세요.</p>'; legend.innerHTML = ''; return; }
+    var n = data.axis.length - 1;
+    if (!keepView || view.n !== n) { view.s = 0; view.e = n; view.n = n; }
+    legend.innerHTML = data.lines.map(function (l) {
+      var p = l.pts[l.pts.length - 1], v = p[4];
+      return '<div class="ic-card" style="--c:' + l.s.color + '"><span class="ic-name"><i></i>' + esc(l.s.label) + '</span>'
+        + '<strong>' + fmtNum(p[3]) + '</strong><b class="' + (v >= 0 ? 'up' : 'down') + '">' + fmtPct(v) + '</b></div>';
+    }).join('');
+    chart.innerHTML = '<svg class="ic-svg" role="img" aria-label="지수 비교 차트"></svg><div class="ic-tip"></div>'
+      + '<div class="ic-zoom"><button type="button" data-z="in" aria-label="확대">+</button><button type="button" data-z="out" aria-label="축소">−</button><button type="button" data-z="reset" aria-label="전체 보기">↺</button></div>'
+      + '<div class="ic-range-label"></div>';
+    draw(root);
+    bind(root);
+  }
+
+  function geom(root) {
+    var chart = root.querySelector('.ic-chart');
+    return { W: Math.max(280, chart.clientWidth), H: chart.clientHeight || 420, L: 14, R: 76, T: 52, B: 30 };
+  }
+
+  function draw(root) {
+    var data = root._data, svg = root.querySelector('.ic-svg');
+    if (!data || !svg) return;
+    var g = geom(root), s = view.s, e = view.e, span = Math.max(1, e - s);
+    svg.setAttribute('viewBox', '0 0 ' + g.W + ' ' + g.H);
+    svg.setAttribute('width', g.W); svg.setAttribute('height', g.H);
+    var level = state.mode === 'level';
+    var min = level ? 0 : Infinity, max = -Infinity;
+    data.lines.forEach(function (l) { l.pts.forEach(function (p) { if (p[0] < s || p[0] > e) return; if (p[1] < min) min = p[1]; if (p[1] > max) max = p[1]; }); });
+    if (!level) { min = Math.min(min, 0); max = Math.max(max, 0); }
+    var pad = (max - min) * 0.08 || 1; if (!level) min -= pad; max += pad;
+    function X(x) { return g.L + (g.W - g.L - g.R) * (x - s) / span; }
+    function Y(v) { return g.T + (g.H - g.T - g.B) * (max - v) / (max - min); }
+    root._X = X; root._Y = Y; root._g = g;
+    var step = niceStep(max - min), out = '<defs>';
+    data.lines.forEach(function (l, i) {
+      out += '<linearGradient id="icg' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + l.s.color + '" stop-opacity=".2"/><stop offset="1" stop-color="' + l.s.color + '" stop-opacity="0"/></linearGradient>';
+    });
+    out += '<clipPath id="icclip"><rect x="' + g.L + '" y="0" width="' + (g.W - g.L - g.R) + '" height="' + g.H + '"/></clipPath></defs>';
+    for (var v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) {
+      var y = Y(v).toFixed(1), zero = Math.abs(v) < step / 1e6;
+      out += '<line x1="' + g.L + '" x2="' + (g.W - g.R) + '" y1="' + y + '" y2="' + y + '" class="' + (zero && !level ? 'ic-zero' : 'ic-grid') + '"/>'
+        + '<text x="' + (g.W - g.R + 10) + '" y="' + y + '" dy="4" class="ic-tick">' + (level ? Math.round(v).toLocaleString('ko-KR') : fmtPct(+v.toFixed(4))) + '</text>';
+    }
+    var ticks = Math.max(2, Math.min(6, Math.floor((g.W - g.L - g.R) / 110)));
+    for (var k = 0; k <= ticks; k++) {
+      var xi = Math.round(s + span * k / ticks), d = data.axis[xi];
+      if (d) out += '<text x="' + X(xi).toFixed(1) + '" y="' + (g.H - 9) + '" text-anchor="' + (k === 0 ? 'start' : k === ticks ? 'end' : 'middle') + '" class="ic-tick">' + fmtDate(d) + '</text>';
+    }
+    out += '<g clip-path="url(#icclip)">';
+    var bottom = Y(level ? 0 : min), pills = [];
+    data.lines.forEach(function (l, i) {
+      var vis = l.pts.filter(function (p) { return p[0] >= s - 1 && p[0] <= e + 1; });
+      if (vis.length < 2) return;
+      var d = vis.map(function (p, j) { return (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('');
+      var first = vis[0], last = vis[vis.length - 1];
+      out += '<path d="' + d + 'L' + X(last[0]).toFixed(1) + ' ' + bottom.toFixed(1) + 'L' + X(first[0]).toFixed(1) + ' ' + bottom.toFixed(1) + 'Z" fill="url(#icg' + i + ')"/>'
+        + '<path d="' + d + '" stroke="' + l.s.color + '" class="ic-line"/>';
+      var endP = null; vis.forEach(function (p) { if (p[0] <= e) endP = p; });
+      if (endP) pills.push({ y: Y(endP[1]), c: l.s.color, t: level ? Math.round(endP[1]).toLocaleString('ko-KR') : fmtPct(endP[1]) });
+    });
+    out += '</g>';
+    // 오른쪽 끝값 표시: 겹치면 아래로 밀어 정렬
+    pills.sort(function (a, b) { return a.y - b.y; });
+    for (var q = 1; q < pills.length; q++) if (pills[q].y - pills[q - 1].y < 22) pills[q].y = pills[q - 1].y + 22;
+    pills.forEach(function (p) {
+      out += '<g class="ic-pill"><rect x="' + (g.W - g.R + 4) + '" y="' + (p.y - 10).toFixed(1) + '" width="' + (g.R - 10) + '" height="20" rx="6" fill="' + p.c + '"/>'
+        + '<text x="' + (g.W - g.R + 4 + (g.R - 10) / 2) + '" y="' + p.y.toFixed(1) + '" dy="4" text-anchor="middle">' + p.t + '</text></g>';
+    });
+    out += '<line class="ic-cross" y1="' + g.T + '" y2="' + (g.H - g.B) + '" x1="-99" x2="-99"/><g class="ic-dots"></g>';
+    svg.innerHTML = out;
+    var lab = root.querySelector('.ic-range-label');
+    if (lab) lab.textContent = fmtDate(data.axis[s]) + ' – ' + fmtDate(data.axis[e]) + (span < view.n ? ' · 확대 중' : '');
+  }
+
+  function zoom(root, factor, anchor) {
+    var n = view.n, span = view.e - view.s, ns = Math.max(Math.min(10, n), Math.min(n, Math.round(span * factor)));
+    if (anchor == null) anchor = (view.s + view.e) / 2;
+    var ratio = span ? (anchor - view.s) / span : 0.5, s = Math.round(anchor - ns * ratio);
+    s = Math.max(0, Math.min(n - ns, s));
+    view.s = s; view.e = s + ns; draw(root);
+  }
+
+  function bind(root) {
+    var chart = root.querySelector('.ic-chart'), svg = root.querySelector('.ic-svg'), tip = root.querySelector('.ic-tip');
+    var drag = null;
+    function idxAt(cx) {
+      var g = root._g, span = view.e - view.s;
+      return Math.max(view.s, Math.min(view.e, Math.round(view.s + (cx - g.L) / (g.W - g.L - g.R) * span)));
+    }
+    function hide() {
+      tip.classList.remove('on');
+      var c = svg.querySelector('.ic-cross'); if (c) { c.setAttribute('x1', -99); c.setAttribute('x2', -99); }
+      var d = svg.querySelector('.ic-dots'); if (d) d.innerHTML = '';
+    }
+    function show(cx, cy) {
+      var data = root._data, x = idxAt(cx), X = root._X, Y = root._Y, g = root._g;
+      var cross = svg.querySelector('.ic-cross'), dots = svg.querySelector('.ic-dots');
+      cross.setAttribute('x1', X(x)); cross.setAttribute('x2', X(x));
+      var rows = '', dotHtml = '';
+      data.lines.forEach(function (l) {
+        var p = null; for (var j = l.pts.length - 1; j >= 0; j--) if (l.pts[j][0] <= x) { p = l.pts[j]; break; }
+        if (!p) return;
+        rows += '<span class="d" style="background:' + l.s.color + '"></span><span class="n">' + esc(l.s.label) + '</span>'
+          + '<span class="v">' + fmtNum(p[3]) + '</span><span class="p ' + (p[4] >= 0 ? 'up' : 'down') + '">' + fmtPct(p[4]) + '</span>';
+        dotHtml += '<circle cx="' + X(x).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="4.5" fill="' + l.s.color + '" class="ic-dot"/>';
+      });
+      dots.innerHTML = dotHtml;
+      tip.innerHTML = '<div class="t">' + fmtDate(data.axis[x]) + '</div><div class="g">' + rows + '</div>';
+      tip.classList.add('on');
+      var w = tip.offsetWidth, h = tip.offsetHeight, left = X(x) + 16;
+      if (left + w > g.W - g.R) left = X(x) - w - 16;
+      tip.style.left = Math.max(4, left) + 'px';
+      tip.style.top = Math.max(g.T, Math.min(g.H - g.B - h, cy - h / 2)) + 'px';
+    }
+    function pos(ev) { var r = svg.getBoundingClientRect(), t = ev.touches ? ev.touches[0] : ev; return [t.clientX - r.left, t.clientY - r.top]; }
+    svg.addEventListener('mousemove', function (ev) {
+      var p = pos(ev);
+      if (drag) {
+        var g = root._g, span = view.e - view.s, shift = Math.round((drag.x - p[0]) / (g.W - g.L - g.R) * span);
+        var s = Math.max(0, Math.min(view.n - span, drag.s + shift));
+        if (s !== view.s) { view.s = s; view.e = s + span; draw(root); }
+        return;
+      }
+      show(p[0], p[1]);
+    });
+    svg.addEventListener('mousedown', function (ev) {
+      if (view.e - view.s >= view.n) return;
+      drag = { x: pos(ev)[0], s: view.s }; chart.classList.add('drag'); hide(); ev.preventDefault();
+    });
+    global.addEventListener('mouseup', function () { if (drag) { drag = null; chart.classList.remove('drag'); } });
+    svg.addEventListener('mouseleave', function () { if (!drag) hide(); });
+    svg.addEventListener('touchmove', function (ev) { var p = pos(ev); show(p[0], p[1]); }, { passive: true });
+    svg.addEventListener('touchend', hide);
+    svg.addEventListener('wheel', function (ev) {
+      ev.preventDefault(); hide();
+      zoom(root, ev.deltaY < 0 ? 0.8 : 1.25, idxAt(pos(ev)[0]));
+    }, { passive: false });
+    svg.addEventListener('dblclick', function () { view.s = 0; view.e = view.n; draw(root); });
+    root.querySelector('.ic-zoom').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return; hide();
+      if (b.dataset.z === 'reset') { view.s = 0; view.e = view.n; draw(root); } else zoom(root, b.dataset.z === 'in' ? 0.7 : 1.45);
+    });
+  }
+
+  var CSS = '.index-compare{padding:4px 0 20px;font-variant-numeric:tabular-nums;--ic-muted:var(--np-muted,#8b93a1);--ic-line:var(--np-border,#eceef2)}'
+    + '.index-compare header p,.ic-note{margin:0;color:var(--ic-muted);font-size:13px;line-height:1.6}'
+    + '.ic-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 14px}.ic-pick{display:flex;flex-wrap:wrap;gap:6px;margin-right:auto}'
+    + '.ic-pick label{position:relative;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:1px solid var(--ic-line);border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ic-muted);transition:.15s}'
+    + '.ic-pick label:has(input:checked){color:inherit;border-color:color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent)}'
+    + '.ic-pick input{position:absolute;opacity:0;pointer-events:none}.ic-pick label:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.35}.ic-pick label:has(input:checked):before{opacity:1}'
+    + '.ic-period{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}'
+    + '.ic-period button{height:28px;min-width:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--ic-muted);cursor:pointer;font-size:13px;font-weight:600}'
+    + '.ic-period button.on{background:var(--np-surface,#fff);color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}'
+    + '.ic-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}'
+    + '.ic-card{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 8px;padding:12px 14px;border:1px solid var(--ic-line);border-radius:14px;background:var(--np-surface,#fff)}'
+    + '.ic-card .ic-name{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ic-muted)}.ic-card i{width:8px;height:8px;border-radius:50%;background:var(--c)}'
+    + '.ic-card strong{font-size:19px;font-weight:700;letter-spacing:-.01em}.ic-card b{font-size:13px;font-weight:700;text-align:right}'
+    + '.index-compare .up{color:#e5484d}.index-compare .down{color:#2f6fed}'
+    + '.ic-chart{position:relative;height:440px;border:1px solid var(--ic-line);border-radius:18px;background:var(--np-surface,#fff);overflow:hidden;cursor:crosshair;user-select:none;touch-action:pan-y}.ic-chart.drag{cursor:grabbing}'
+    + '.ic-svg{display:block;max-width:none}.ic-line{fill:none;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}.ic-grid{stroke:var(--ic-line);stroke-dasharray:3 4}.ic-zero{stroke:var(--ic-muted);stroke-dasharray:4 3;opacity:.7}'
+    + '.ic-cross{stroke:var(--ic-muted);stroke-dasharray:3 3}.ic-dot{stroke:var(--np-surface,#fff);stroke-width:2}'
+    + '.ic-tick{font-size:11.5px;fill:var(--ic-muted)}.ic-pill text{font-size:11.5px;font-weight:700;fill:#fff}'
+    + '.ic-empty{padding:48px;text-align:center;color:var(--ic-muted)}'
+    + '.ic-tip{position:absolute;left:0;top:0;z-index:5;display:none;padding:10px 12px;border-radius:12px;background:rgba(17,20,27,.9);backdrop-filter:blur(8px);color:#fff;font-size:12.5px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none;white-space:nowrap}.ic-tip.on{display:block}'
+    + '.ic-tip .t{margin-bottom:7px;font-weight:700;opacity:.75}.ic-tip .g{display:grid;grid-template-columns:8px auto auto auto;align-items:center;gap:6px 10px}'
+    + '.ic-tip .d{width:8px;height:8px;border-radius:50%}.ic-tip .v,.ic-tip .p{text-align:right}.ic-tip .v{font-weight:700}.ic-tip .p{min-width:56px}.ic-tip .up{color:#ff7b7f}.ic-tip .down{color:#7aa7ff}'
+    + '.ic-zoom{position:absolute;left:14px;top:12px;display:flex;gap:4px}.ic-zoom button{width:28px;height:28px;padding:0;border:1px solid var(--ic-line);border-radius:8px;background:var(--np-surface,#fff);color:inherit;font-size:15px;line-height:1;cursor:pointer}.ic-zoom button:hover{border-color:var(--ic-muted)}'
+    + '.ic-range-label{position:absolute;left:116px;top:18px;font-size:12px;color:var(--ic-muted);pointer-events:none}.ic-note{margin-top:10px}'
+    + '@media(max-width:640px){.ic-chart{height:340px}.ic-legend{grid-template-columns:repeat(2,1fr)}.ic-card strong{font-size:16px}.ic-range-label{display:none}}';
 
   function mount(container) {
     if (!document.getElementById('index-compare-css')) { var st = document.createElement('style'); st.id = 'index-compare-css'; st.textContent = CSS; document.head.appendChild(st); }
     document.title = document.title.replace(/증시검색|실시간 시세/g, '지수 비교');
     document.querySelectorAll('.post-single-title').forEach(function (t) { t.textContent = '지수 비교'; });
-    container.innerHTML = '<section class="index-compare"><header><h2>지수 비교</h2><p>선택한 지수의 시작일 대비 등락률을 한 화면에서 비교합니다.</p></header>'
+    container.innerHTML = '<section class="index-compare"><header><p>실제 지수값을 같은 축에 그려 크기를 한눈에 비교합니다. 마우스 휠로 확대·축소, 끌어서 이동, 두 번 클릭하면 전체 보기입니다.</p></header>'
       + '<div class="ic-controls"><div class="ic-pick">' + SERIES.map(function (s) {
         return '<label style="--c:' + s.color + '"><input type="checkbox" value="' + s.key + '"' + (s.on ? ' checked' : '') + '> ' + esc(s.label) + '</label>';
-      }).join('') + '</div><div class="ic-period">' + PERIODS.map(function (p) {
+      }).join('') + '</div><div class="ic-mode ic-period"><button type="button" data-mode="level" class="on">지수값</button><button type="button" data-mode="pct">등락률</button></div><div class="ic-period ic-range">' + PERIODS.map(function (p) {
         return '<button type="button" data-m="' + p[1] + '"' + (p[1] === state.months ? ' class="on"' : '') + '>' + p[0] + '</button>';
       }).join('') + '</div></div><div class="ic-legend"></div><div class="ic-chart"><p class="ic-empty">불러오는 중…</p></div>'
       + '<p class="ic-note">한국·미국 휴장일은 직전 거래일 종가로 이어 그립니다. 최근 하루 이틀은 이력 갱신 시점에 따라 늦을 수 있습니다.</p></section>';
@@ -142,16 +264,24 @@
       SERIES.forEach(function (s) { if (s.key === e.target.value) s.on = e.target.checked; });
       render(root);
     });
-    root.querySelector('.ic-period').addEventListener('click', function (e) {
+    root.querySelector('.ic-mode').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      state.mode = b.dataset.mode;
+      root.querySelectorAll('.ic-mode button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      render(root, true);
+    });
+    root.querySelector('.ic-range').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       state.months = +b.dataset.m;
-      root.querySelectorAll('.ic-period button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      root.querySelectorAll('.ic-range button').forEach(function (x) { x.classList.toggle('on', x === b); });
       render(root);
     });
     loadHistory().then(function (ok) {
       if (!ok) { root.querySelector('.ic-chart').innerHTML = '<p class="ic-empty">지수 이력을 불러오지 못했습니다.</p>'; return; }
       render(root);
     });
+    var rt = null;
+    global.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { draw(root); }, 120); });
   }
 
   global.IndexCompare = { mount: mount };
