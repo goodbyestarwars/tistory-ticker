@@ -90,6 +90,7 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
     // 티스토리 기본 CSS가 #tt-body-page p[data-ke-size]·h2[data-ke-size]로 크기·굵기를 ID 우선순위로 고정한다(!important 없이 못 이김).
     // 편집기 표시용 속성이라 화면에서만 떼어 공통 크기를 쓴다(원본 글은 그대로).
     if (/^(P|H2|H3|H4)$/.test(el.tagName)) el.removeAttribute('data-ke-size');
+    if (el.tagName === 'UL') el.removeAttribute('data-ke-list-type'); // 같은 이유로 글머리 동그라미(#tt-body-page ul[data-ke-list-type])도 뗀다. 번호 목록(ol)은 그대로.
     // 차트 상자(.ma-panel)의 인라인 바깥 여백·선은 공통 그래프 상자 모양으로 바꾼다(안쪽 차트 배치는 그대로).
     if (el.classList.contains('ma-panel')) strip(el, ['width', 'max-width', 'margin', 'padding', 'border', 'border-top', 'border-bottom']);
   });

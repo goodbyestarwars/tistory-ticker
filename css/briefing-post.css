@@ -184,7 +184,8 @@ html.dark .contents_style.nine-briefing-post .nbp-table-wrap { background: var(-
   border-radius: var(--ui-radius-card, 14px);
   background: var(--ui-glass-panel);
 }
-.contents_style.nine-briefing-post .ma-panel .ma-note { margin-top: 12px; }
+.contents_style.nine-briefing-post .ma-panel p.ma-title { font-size: 18px; font-weight: 700; line-height: 1.5; }
+.contents_style.nine-briefing-post .ma-panel p.ma-note { margin-top: 12px; color: var(--nbp-sub); font-size: 15px; line-height: 1.7; }
 .contents_style.nine-briefing-post svg { max-width: 100%; height: auto; }
 .contents_style.nine-briefing-post :is(figure, div):has(> svg) > svg,
 .contents_style.nine-briefing-post .ma-svg { display: block; width: 100%; min-width: 0; margin: 0 auto; }
@@ -304,8 +305,9 @@ html.dark .contents_style.nine-briefing-post .nbp-toc li { border-color: var(--d
 }
 
 /* ── 10. 예외: 사이트 공통 @layer np의 !important를 되돌리는 곳(이 파일의 유일한 !important) ──
-   style.css가 @layer np·np.np에서 모든 요소의 font-family를, 모바일(720px 이하)에서 .post-single-title 크기를 !important로 고정한다.
-   하위 레이어(np.np.flat)의 !important가 그보다 우선하므로 여기서 글꼴과 모바일 제목 크기만 되돌린다. 다른 속성은 넣지 않는다. */
+   style.css가 @layer np·np.np에서 모든 요소의 font-family를, 글 제목(.post-single-title)의 굵기(700)와 모바일 크기를 !important로 고정한다.
+   하위 레이어(np.np.flat)의 !important가 그보다 우선하므로 여기서 글꼴·글 제목 굵기·모바일 제목 크기만 되돌린다. 다른 속성은 넣지 않는다.
+   티스토리 기본 CSS의 ID 규칙(#tt-body-page p[data-ke-size]·ul[data-ke-list-type])은 !important 대신 스크립트가 표시용 속성을 뗀다. */
 @layer np.np.flat {
   html body .contents_style.nine-briefing-post :is(p, li) { font-family: var(--font-serif) !important; }
   html body .contents_style.nine-briefing-post :is(p, li) :is(b, strong),
@@ -315,6 +317,9 @@ html.dark .contents_style.nine-briefing-post .nbp-toc li { border-color: var(--d
   html body .contents_style.nine-briefing-post .nbp-aside-title,
   html body:has(.contents_style.nine-briefing-post) .post-single-title { font-family: var(--font-serif) !important; }
   html body .contents_style.nine-briefing-post table:not(.nbp-heading, .nbp-heading-wrap) :is(td *, th *) { font-family: var(--font-ui) !important; }
+  @media (min-width: 1001px) {
+    html:not(.nbp-has-layout) body:has(.contents_style.nine-briefing-post) .post-single-header .post-single-title { font-weight: 400 !important; }
+  }
   @media (max-width: 720px) {
     html body:has(.contents_style.nine-briefing-post) .post-single-title { font-size: 26px !important; }
   }
