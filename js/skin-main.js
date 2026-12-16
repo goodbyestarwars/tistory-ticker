@@ -115,7 +115,7 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
     var walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), tn;
     while ((tn = walker.nextNode()) && !tn.textContent.trim()) {}
     var m = tn && HNUM.exec(tn.textContent);
-    if (!m || !tn.textContent.slice(m[0].length).trim()) return;
+    if (!m || text(h).length <= m[0].trim().length + 1) return;
     tn.splitText(m[0].length);
     var num = document.createElement('span'); num.className = 'nbp-hnum'; num.textContent = tn.textContent;
     tn.parentNode.replaceChild(num, tn);
