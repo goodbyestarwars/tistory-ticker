@@ -12,7 +12,7 @@ const resume=bars([60,70,65,80,75,90,85,100,95,110,105,120,115,130,125,140]);
 const wedge=bars([100,120,90,115,95,110,97,108,98,107,99,106,100,105,101,104]);
 let checked=0;
 function test(name,fn){fn();checked++;console.log('PASS',name);}
-test('decline and small sideways bounce cannot become upturn',()=>assert.equal(AW.chartFlowOf(downBounce).key,null));
+test('decline and small sideways bounce is described as bottoming, not a turn',()=>assert.equal(AW.chartFlowOf(downBounce).key,'bottoming'));
 test('low retest, resistance break and follow-through become upturn',()=>assert.equal(AW.chartFlowOf(turn).key,'upturn'));
 test('previous rising lows distinguish resumption',()=>assert.equal(AW.chartFlowOf(resume).key,'uptrend_resume'));
 test('smooth rise without a recent reversal remains uptrend',()=>assert.equal(AW.chartFlowOf(bars(Array.from({length:17},(_,i)=>100+i*4))).key,'uptrend'));
@@ -34,14 +34,28 @@ test('one day above resistance does not confirm',()=>{
   const first=turn.slice(0,130);first[first.length-1]={...first.at(-1),open:160,close:160,low:159,high:161};
   assert.notEqual(AW.chartFlowOf(first).key,'upturn');
 });
-test('short history, missing prices and duplicate dates are withheld',()=>{
-  assert.equal(AW.chartFlowOf(turn.slice(-50)).key,null);
-  const missing=turn.map(r=>({...r}));missing.at(-1).high=NaN;assert.equal(AW.chartFlowOf(missing).key,null);
-  missing.at(-1).high=123;missing.at(-1).date=missing.at(-2).date;assert.equal(AW.chartFlowOf(missing).key,null);
+test('short history, missing prices and duplicate dates are visible data categories',()=>{
+  assert.equal(AW.chartFlowOf(turn.slice(-50)).key,'short_history');
+  const missing=turn.map(r=>({...r}));missing.at(-1).high=NaN;assert.equal(AW.chartFlowOf(missing).key,'data_error');
+  missing.at(-1).high=123;missing.at(-1).date=missing.at(-2).date;assert.equal(AW.chartFlowOf(missing).key,'data_error');
 });
 test('flat and suspended prices are not compression',()=>{
   const flat=bars(Array(17).fill(100)).map(r=>({...r,high:100,low:100,volume:0}));
-  assert.equal(AW.chartFlowOf(flat).key,null);
+  assert.equal(AW.chartFlowOf(flat).key,'inactive');
+});
+test('stale data remains visible with its actual date',()=>{
+  const flow=AW.chartFlowOf(turn,{asOf:'2026-12-16'});
+  assert.equal(flow.key,'data_stale');assert.equal(flow.asOf,turn.at(-1).date);
+});
+test('daily gap movement is valid even when a bar has zero intraday range',()=>{
+  const gap=bars(Array.from({length:17},(_,i)=>100+i*4)).map(r=>({...r,high:r.close,low:r.close}));
+  assert.notEqual(AW.chartFlowOf(gap).key,'inactive');
+});
+test('every valid price prefix has a descriptive or data category',()=>{
+  const allowed=new Set(['upturn','uptrend_resume','uptrend','compression','downturn','downtrend','rebound','pullback','bottoming','topping','range','mixed','up_forming','down_forming','inactive','short_history']);
+  for(const input of [turn,resume,wedge,downBounce])for(let n=1;n<=input.length;n++){
+    const flow=AW.chartFlowOf(input.slice(0,n));assert.ok(allowed.has(flow.key));assert.equal(flow.version,'chart-flow-v2');
+  }
 });
 test('price scaling preserves classification',()=>{
   for(const input of [turn,resume,wedge,downBounce])for(const scale of [.1,10,1000]){

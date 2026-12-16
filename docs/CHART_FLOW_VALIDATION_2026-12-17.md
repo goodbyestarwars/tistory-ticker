@@ -1,5 +1,7 @@
 # 종목분석 차트 흐름 분류 — chart-flow-v1
 
+현재 기준은 [전종목 분류 v2](CHART_FLOW_V2_2026-12-17.md)다. 아래는 보류 방식이 있었던 v1의 원본 검증 기록이다.
+
 ## 원인과 적용 범위
 
 기존 `daily_scan.swing_flow_key`는 `swing_model`의 이평·반등 신호와 단기/중기 전환 플래그를 메뉴로 승격했다. 전환 플래그만으로도 upturn이 됐고, downtrend의 recentEvent는 실제 재하락과 무관하게 downtrend_resume였다. compression은 최근 종가 범위 감소만 보았다. 따라서 차트 모양의 분류로 해석하기 어려웠다.

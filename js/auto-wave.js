@@ -1274,21 +1274,32 @@ function setupShapesOf(bars){
 
   // Observation-only exploration. Reuses the chart's ATR pivots and robust
   // shape fit; never used by selectShapesOf or the legacy swing/order gates.
-  function chartFlowOf(input) {
-    var version='chart-flow-v1', labels={upturn:'상방 변곡 감지',uptrend_resume:'상승 추세 재개',
-      uptrend:'상승 추세 지속',compression:'수렴·압축',downturn:'하방 변곡 감지',downtrend:'하락 추세 지속'};
-    var out={version:version,key:null,label:'횡보·판단 보류',stage:'unresolved',reasons:[],observationOnly:true};
-    if(!Array.isArray(input)||input.length<80){out.reasons=['연결 구조를 확인할 일봉 부족'];return out;}
+  function chartFlowOf(input, options) {
+    var version='chart-flow-v2', labels={upturn:'상방 변곡 감지',uptrend_resume:'상승 추세 재개',
+      uptrend:'상승 추세 지속',compression:'수렴·압축',downturn:'하방 변곡 감지',downtrend:'하락 추세 지속',
+      rebound:'하락 중 반등',pullback:'상승 중 조정',bottoming:'하락 후 바닥 형성',topping:'상승 후 고점 횡보',
+      range:'일반 횡보',mixed:'방향 혼조',up_forming:'상승 흐름 형성 중',down_forming:'하락 흐름 형성 중',
+      inactive:'거래·가격 움직임 부족',short_history:'짧은 이력',data_stale:'데이터 지연',data_error:'데이터 확인 필요'};
+    var out={version:version,key:'data_error',label:labels.data_error,stage:'data',reasons:[],observationOnly:true};
+    function status(key,reason){out.key=key;out.label=labels[key];out.reasons=[reason];return out;}
+    if(!Array.isArray(input)||!input.length)return status('data_error','조회 가능한 일봉 없음');
     var bars=input.slice(-160),n=bars.length;
     if(bars.some(function(r,i){return !r || ['open','high','low','close','volume'].some(function(k){return !Number.isFinite(r[k]);})
       || r.low<=0 || r.low>Math.min(r.open,r.close) || r.high<Math.max(r.open,r.close) || r.volume<0
       || !r.date || (i && String(r.date)<=String(bars[i-1].date));})){
-      out.reasons=['일봉 결측·가격 범위·날짜 순서 확인 필요'];return out;
+      return status('data_error','일봉 결측·가격 범위·날짜 순서 확인 필요');
     }
     out.asOf=bars[n-1].date;out.sampleDays=n;
+    if(options && options.asOf)out.scanAsOf=options.asOf;
+    if(options && options.asOf && out.asOf>options.asOf)return status('data_error','스캔 기준일 이후의 일봉이 포함됨: '+out.asOf);
+    if(options && options.asOf && out.asOf<options.asOf)return status('data_stale','스캔 기준일 '+options.asOf+' 대비 마지막 저장 일봉 '+out.asOf);
+    if(n<80){
+      out.context={recent:shapeOf(bars.slice(-20)).type};
+      return status('short_history','일봉 '+n+'개 · 반복 구조를 확인할 80봉 미만, 최근 모양 '+shapeOf(bars.slice(-20)).label);
+    }
     // Suspensions/one-price stale series are not compression patterns.
-    if(bars.slice(-10).filter(function(r){return r.volume>0 && r.high>r.low;}).length<7){
-      out.reasons=['최근 거래·가격 움직임 부족'];return out;
+    if(bars.slice(-10).filter(function(r,i){return r.volume>0 && (r.high>r.low || r.close!==bars[n-11+i].close);}).length<7){
+      return status('inactive','최근 10봉 중 거래량이 있고 장중 또는 전일 대비 가격 움직임이 있는 봉이 7개 미만');
     }
     var atr=atrSeries(bars,14)[n-1],tol=Math.max(atr*.35,bars[n-1].close*.003);
     var recent=shapeOf(bars.slice(-20)),context=shapeOf(bars.slice(-60)),prior=shapeOf(bars.slice(-100,-20));
@@ -1343,6 +1354,10 @@ function setupShapesOf(bars){
     }else if(turnDown && recent.slope<0 && tailShape.type!=='up'){
       key='downturn';structure=turnDown;reason='상승 → 고점 재확인 → 조정 저점 이탈·3봉 유지';
     }else if(compression){key='compression';reason='반복 고점 하락·저점 상승, 양쪽 경계 안에서 진폭 축소';
+    }else if(recent.type==='pullback' && context.slope>0 && context.higherLows>=2 && upIntact && last>bars[n-60].close+tol){
+      key='pullback';reason='상승 흐름 안에서 최근 상승 → 고점 → 조정 모양, 최근 확정 저점 유지';
+    }else if(recent.type==='rebound' && context.slope<0 && context.lowerHighs>=2 && downIntact && last<bars[n-60].close-tol){
+      key='rebound';reason='하락 흐름 안에서 최근 저점 뒤 회복 모양, 하락 저항 구조는 아직 남아 있음';
     }else if(((hh && hl && upIntact) || smoothUp) && context.slope>0 && context.higherLows>=2
       && recent.slope>0 && tailShape.type!=='down'){
       key='uptrend';reason='고점·저점 동반 상승, 최근 상승 방향과 지지 구조 유지';
@@ -1350,8 +1365,39 @@ function setupShapesOf(bars){
       && recent.slope<0 && tailShape.type!=='up'){
       key='downtrend';reason='고점·저점 동반 하락, 최근 하락 방향과 저항 구조 유지';
     }
-    out.key=key;out.label=labels[key]||out.label;out.stage=key?'structure_confirmed':'unresolved';
-    out.reasons=[reason||'반등·횡보·혼조 또는 전환 후속 구조 미확인'];
+    out.stage=key && key!=='pullback' && key!=='rebound'?'structure_confirmed':'forming';
+    // Describe every remaining VALID chart. These are current shapes, never
+    // promoted to confirmed turns merely to fill a menu.
+    if(!key){
+      function direction(shape,rows){
+        var extent=Math.abs(shape.slope||0)*Math.max(1,rows.length-1);
+        if(extent<=atr*1.5 || shape.efficiency<.2)return 0;
+        return shape.slope>0?1:-1;
+      }
+      var rd=direction(recent,bars.slice(-20)),cd=direction(context,bars.slice(-60)),pd=direction(prior,bars.slice(-100,-20));
+      var contextMove=Math.abs(context.slope||0)*59,priorMove=Math.abs(prior.slope||0)*(Math.min(80,n-20)-1);
+      var historyDown=pd<0 || cd<0 || (contextMove>atr*1.5 && context.slope<0 && context.lowerHighs>=2)
+        || (priorMove>atr*1.5 && prior.slope<0 && prior.lowerHighs>=2);
+      var historyUp=pd>0 || cd>0 || (contextMove>atr*1.5 && context.slope>0 && context.higherLows>=2)
+        || (priorMove>atr*1.5 && prior.slope>0 && prior.higherLows>=2);
+      var beforeRecent=bars.slice(-80,-20),pastLow=Math.min.apply(null,beforeRecent.map(function(r){return r.low;}));
+      var pastHigh=Math.max.apply(null,beforeRecent.map(function(r){return r.high;}));
+      var edgeBand=Math.min((pastHigh-pastLow)*.35,Math.max(atr*3,(pastHigh-pastLow)*.25));
+      var nearLow=last<=pastLow+edgeBand;
+      var nearHigh=last>=pastHigh-edgeBand;
+      var expanding=hh && ll;
+      if(historyDown && rd>0){key='rebound';reason='앞선 하락 → 최근 반등, 저점 재확인·저항 돌파 유지까지 확인되지는 않음';}
+      else if(historyUp && rd<0 && last>pastLow-tol){key='pullback';reason='앞선 상승 → 최근 조정, 앞선 구간 저점은 유지';}
+      else if(historyDown && rd===0 && nearLow){key='bottoming';reason='하락 뒤 저점 부근에서 방향 약화·횡보, 상승 전환 확정 아님';}
+      else if(historyUp && rd===0 && nearHigh){key='topping';reason='상승 뒤 고점 부근에서 방향 약화·횡보, 하락 전환 확정 아님';}
+      else if(expanding || (cd && rd && cd!==rd) || (pd && cd && pd!==cd && rd===0)){
+        key='mixed';reason='기간별 방향 충돌 또는 고점·저점 양방향 확장';
+      }else if(rd>0 || (rd===0 && cd>0)){key='up_forming';reason='상승 방향이 형성되지만 반복 고점·저점 또는 후속 유지 확인은 부족';}
+      else if(rd<0 || (rd===0 && cd<0)){key='down_forming';reason='하락 방향이 형성되지만 반복 고점·저점 또는 후속 유지 확인은 부족';}
+      else {key='range';reason='최근 방향성보다 범위 안의 왕복 등락이 우세';out.stage='observed';}
+    }
+    out.key=key;out.label=labels[key];
+    out.reasons=[reason];
     out.structure=structure;out.context={prior:prior.type,current:context.type,recent:recent.type,higherHigh:hh,higherLow:hl,lowerHigh:lh,lowerLow:ll};
     return out;
   }

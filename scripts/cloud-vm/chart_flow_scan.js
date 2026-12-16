@@ -6,7 +6,7 @@ const AW=require('../../js/auto-wave.js');
   const rows=[];
   for await(const line of readline.createInterface({input:fs.createReadStream(process.argv[2]),crlfDelay:Infinity})){
     if(!line.trim())continue;
-    const item=JSON.parse(line),flow=AW.chartFlowOf(item.daily);
+    const item=JSON.parse(line),flow=AW.chartFlowOf(item.daily,{asOf:item.asOf});
     rows.push({code:item.code,flow});
   }
   process.stdout.write(JSON.stringify(rows));
