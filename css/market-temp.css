@@ -2140,6 +2140,12 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
     html body #market-temp .mt-indicator-history .mt-flow-svg { height: 360px !important; }
   }
   @media (max-width: 760px) {
+    html body #market-temp .mt-direct-overview .mt-glance-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    html body #market-temp .mt-direct-overview .mt-glance-list > :is(:not([data-market-metric]), .mt-fx-row) {
+      grid-column: 1 / -1;
+    }
     html body #market-temp .mt-glance-row { padding: 8px 9px !important; }
     html body #market-temp .mt-glance-line { gap: 4px !important; }
     html body #market-temp .mt-glance-label { font-size: 11px !important; }
@@ -2489,6 +2495,36 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
   html body #market-temp .mt-xd.is-positive { color: var(--num-up, #d35159); }
   html body #market-temp .mt-xd.is-negative { color: var(--num-down, #2566d4); }
   html body #market-temp .mt-xsub { grid-column: 1 / -1; font-size: 11.5px; font-weight: 400; color: var(--pulse-sub, #778396); }
+
+  @media (max-width: 760px) {
+    html body #market-temp .mt-xlist.mt-xlist:has(> [data-market-metric="x-oil"]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    html body #market-temp .mt-xlist:has(> [data-market-metric="x-oil"]) > .mt-xcard {
+      min-width: 0;
+      padding: 10px !important;
+    }
+    html body #market-temp .mt-xlist:has(> [data-market-metric="x-oil"]) > .mt-xcard:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    html body #market-temp .mt-xlist:has(> [data-market-metric="x-oil"]) .mt-xvals:not(.is-empty) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 8px !important;
+    }
+    html body #market-temp .mt-xlist:has(> [data-market-metric="x-oil"]) .mt-xrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 5px;
+      min-width: 0;
+    }
+    html body #market-temp .mt-xlist:has(> [data-market-metric="x-oil"]) :is(.mt-xk, .mt-xv) {
+      white-space: normal;
+    }
+    html body #market-temp .mt-xlist:has(> [data-market-metric="x-oil"]) .mt-xsub { flex-basis: 100%; }
+  }
 
   /* 3) 코멘트(색을 입히지 않는다) 4) 기준 시각 */
   html body #market-temp .mt-xsay { display: block; flex: 1 0 auto; margin-top: 12px !important; padding-top: 11px !important; border-top: 1px solid color-mix(in srgb, var(--pulse-ink, #202b3b) 9%, transparent); font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--pulse-ink, #202b3b); overflow-wrap: break-word; }
@@ -3116,8 +3152,7 @@ html.dark #market-temp .mt-close-overview { --pulse-ink: var(--dk-text); --pulse
   #market-temp .mt-cx-v.is-main { font-size: 18px; }
 }
 @media (max-width: 420px) {
-  #market-temp .mt-close-grid--gap,
-  #market-temp .mt-close-grid--strength {
+  #market-temp .mt-close-grid--gap {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -3186,6 +3221,13 @@ html.dark #market-temp .mt-close-overview { --pulse-ink: var(--dk-text); --pulse
 #market-temp .mt-cx-scan-sum .mt-cx-badge { margin-left: 0; font-size: 12.5px; }
 #market-temp .mt-close-grid--scan { gap: 6px; }
 #market-temp .mt-close-grid.mt-close-grid--scan { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+@media (max-width: 720px) {
+  #market-temp .mt-close-grid.mt-close-grid--scan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #market-temp .mt-close-grid--strength { gap: 8px; }
+  #market-temp .mt-close-grid--strength > .mt-cx-tile { min-width: 0; padding: 9px; }
+  #market-temp .mt-close-grid--strength .mt-cx-name small { display: block; margin-left: 0; }
+  #market-temp .mt-close-grid--strength .mt-cx-badge { margin-left: 0; }
+}
 #market-temp .mt-cx-scan { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 6px; padding: 7px 10px; border-radius: 10px; color: inherit; text-decoration: none; border: 1px solid transparent; }
 #market-temp .mt-cx-scan:hover, #market-temp .mt-cx-scan:focus-visible { border-color: var(--pulse-blue, #2566d4); }
 #market-temp .mt-cx-scan .mt-cx-name { flex: 0 1 auto; font-size: 12px; }

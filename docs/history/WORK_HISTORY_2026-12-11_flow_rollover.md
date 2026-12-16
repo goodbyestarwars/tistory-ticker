@@ -20,3 +20,9 @@
 - 후속(사용자 지시 "폰트 원래 규칙대로"): 시장 이야기·경제이야기 한눈에 보기 제목, 시장 이야기 카드 제목, 경제이야기 카드 제목을 Pretendard 800 → Noto Serif KR 700(`--font-serif`, UI_GUIDE 홈 영역 제목·미리보기/이야기 카드 제목 규칙). 크기는 그대로. 실제 원인은 카드형 정리 스크립트가 style.css 명조 예외 목록(`.home-briefing-section .home-section-heading > div > strong`·`.learn-intro h2`·`a.learn-card b`·`.briefing-carousel-track .post-title`)까지 지운 것이라 그 셀렉터를 원래 목록에 복원(`!important` 선언 수 변화 없음).
 - 미완료: 로그인 회원·휴장 실화면은 배포 후 관리자 세션으로만 확인.
 
+## 2026-12-11 KST CSS 정리 1차: 뒤 규칙이 덮어써 적용되지 않던 선언 제거
+- 목적: 사용자 지시 "계속 덮어써서 남은 예전 코드·불필요 코드 정리, 특히 CSS".
+- 기준: 같은 파일·같은 @media/@layer·같은 선택자에서 뒤 규칙이 같은 속성을 다시 선언(중요도 동일 이상)해 절대 적용될 수 없는 앞 선언만 제거. 같은 규칙 안 fallback, 뒤 값이 dvh·clamp·color-mix·-webkit- 등 신기능이면 유지. 비게 된 규칙·미디어 블록 삭제.
+- 변경: `style.css`·`css/*.css` 27개, 선언 1,038개·빈 규칙 240개, 약 39KB 감소(market-temp 446개/15KB, style.css 134개/9KB). 테스트 2건(`test_home_market_contract`·`test_mobile_market`)이 이미 덮인 옛 문구(툴바 wrap·44px)를 검사하고 있어 실제 적용값(nowrap·34px)으로 수정, 홈 툴바 옛 주석 갱신.
+- 검증: 운영 ghlee.tistory.com 홈·/page 4종을 1280/390px 라이트·다크로 렌더링 후 원본↔정리본 CSS 교체, 전 요소+::before/::after 계산 스타일 비교 차이 0(원본↔원본 비교에도 나오는 애니메이션 opacity 1건 제외). 비로그인이라 /page/* 는 게이트 화면만 확인. CSS 관련 node 테스트 실패 목록 master 기준선과 동일, utf8 guard·home_weekly_report_css 통과.
+- 미완료(보고만): 저장소에서 로드 경로를 찾지 못한 CSS 9개(invest-signal·liquid-glass·pattern-scan·pension-fund·sector-dashboard-v3·short-pressure·stock-news·strategy-search·ui-spacing)는 티스토리 페이지 본문 링크 가능성이 있어 유지. 미사용 클래스 정리는 다음 단계.
