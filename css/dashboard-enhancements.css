@@ -387,5 +387,7 @@ html.dark .de-chart-modal-body { background: var(--dk-card); }
   .de-chart-modal { height: calc(100vh - 16px); max-height: calc(100vh - 16px); border-radius: 12px; }
   .de-custom-card-toolbar { align-items: flex-start; flex-direction: column; }
 }
-.de-chart-popout { flex: 0 0 auto; padding: 4px 10px; border: 1px solid var(--line, #d0d5dd); border-radius: 6px; background: var(--surface, #fff); color: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
-.de-chart-popout:hover { border-color: var(--accent, #3b82f6); }
+.de-chart-popout { flex: 0 0 auto; padding: 6px 10px; border: 1px solid #bbc5d0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.de-chart-popout:hover { border-color: #315b43; color: #315b43; }
+html.dark .de-chart-popout { border-color: var(--dk-line); color: var(--dk-text); }
+@media (max-width: 640px) { .de-chart-popout { order: 1; margin-left: auto; } .de-chart-popout + .de-chart-restore { margin-left: 0; } }

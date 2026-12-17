@@ -317,6 +317,9 @@
         + '<span class="de-chart-stock-quote" aria-live="polite"><strong class="de-chart-stock-price"></strong><span class="de-chart-stock-rate"></span></span>'
         + '<button type="button" class="de-chart-popout" title="현재 종목 차트를 새 창으로 열어 모니터링">↗ 새 창</button>';
       head.insertBefore(nav, head.querySelector('.de-chart-bar-zoom') || head.querySelector('.de-chart-restore'));
+      // 새 창 버튼은 줄이기 버튼 바로 옆에 같은 크기로 둔다(2026-12-17 사용자 지시).
+      var popoutBtn = nav.querySelector('.de-chart-popout');
+      head.insertBefore(popoutBtn, head.querySelector('.de-chart-restore'));
       var input = nav.querySelector('input');
       var current = nav.querySelector('.de-chart-stock-current');
       var quoteBox = nav.querySelector('.de-chart-stock-quote');
@@ -358,7 +361,7 @@
       });
       input.addEventListener('input', function () { input.setCustomValidity(''); });
       // 종목별 모니터링: 현재 종목을 독립 차트 새 창(popup=1)으로 연다. 창 이름을 종목마다 달리해 여러 창을 띄울 수 있다.
-      nav.querySelector('.de-chart-popout').addEventListener('click', function () {
+      popoutBtn.addEventListener('click', function () {
         var sel = stockSearchApi.currentSelection() || {};
         var code = sel.code || selectedCode;
         if (!code) return;
