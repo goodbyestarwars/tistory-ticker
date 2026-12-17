@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>5장 돈이란 무엇인가 · 경제 이야기</title>
-<meta name="description" content="물물교환의 불편함, 돈의 세 가지 기능, 이자와 금리, 은행이 돈을 불리는 신용창조, 코인과 돈의 차이를 쉽게 설명한다." />
+<meta name="description" content="물물교환의 불편함, 돈의 세 가지 기능, 이자와 금리, 장단기 금리 역전과 국책은행·중앙은행, 은행이 돈을 불리는 신용창조, 코인과 돈의 차이를 쉽게 설명한다." />
 <link rel="icon" type="image/svg+xml" href="https://goodbyestarwars.github.io/tistory-ticker/img/heart-monitor.svg?v=20260817-heart-monitor" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
@@ -195,6 +195,104 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </table>
   </section>
 
+
+  <section class="learn-sec">
+  <h2 id="rate-maturity">오늘의 금리와 미래의 금리 · 단기와 장기</h2>
+  <p>빵집 주인이 밀가루를 사려고 석 달 동안 100만 원을 빌리는 경우와, 새 오븐을 사려고 10년 동안 돈을 빌리는 경우를 생각해 보자. 같은 돈이라도 언제 돌려받느냐에 따라 빌리는 값이 달라진다. 이때 약속한 상환일까지 남은 기간을 <b>만기</b>라고 한다.</p>
+  <p>금융시장에서는 보통 1년 이하를 단기, 1년 초과를 장기로 구분하지만 상품과 통계마다 기준이 다르다. 기준금리·국채수익률·은행 대출금리는 서로 다른 금리다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">구분</th><th scope="col">무엇이 결정하나</th><th scope="col">대표 예</th></tr></thead>
+    <tbody>
+      <tr><td>기준금리</td><td>한국은행 금융통화위원회의 통화정책 결정</td><td>한국은행 기준금리</td></tr>
+      <tr><td>단기 시장금리</td><td>현재 기준금리와 가까운 미래의 정책 기대, 단기 자금 수급</td><td>콜금리, 3개월 국채수익률</td></tr>
+      <tr><td>장기 시장금리</td><td>향후 단기금리의 예상 경로, 기간 프리미엄, 채권 수급</td><td>10년 국채수익률</td></tr>
+      <tr><td>예금·대출금리</td><td>시장금리, 은행 조달비용, 신용위험, 경쟁 및 계약 조건</td><td>정기예금, 주택담보대출</td></tr>
+    </tbody>
+  </table>
+  <p>장기 국채를 사는 사람은 먼 미래의 물가와 경기가 어떻게 바뀔지 모른다. 예상 물가 상승과 경기 전망은 향후 정책금리 기대에 반영되고, 오래 돈을 묶어 두는 불확실성에 대한 보상이 <b>기간 프리미엄</b>에 반영된다. 이 보상은 시장 상황에 따라 음수가 될 수도 있다.</p>
+  <p class="learn-math">장기 국채금리 ≈ 만기 동안 예상되는 단기금리의 평균 + 기간 프리미엄</p>
+  <div class="learn-note"><b>채권 가격과 금리는 반대로 움직인다</b> 1년 뒤 105만 원을 받는 채권을 100만 원에 사면 수익률은 5%다. 사람들이 몰려 가격이 102만 원이 되면 수익률은 약 2.94%(3만 원 ÷ 102만 원)로 떨어진다. 이자를 주는 방식이 같은 채권이라는 가정이다.</div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="rate-institutions">한국은행과 산업은행은 같은 은행일까</h2>
+  <p>이름에 모두 은행이 붙어 있지만 나라의 금리를 움직이는 기관과 정책에 필요한 자금을 공급하는 기관은 역할이 다르다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">기관</th><th scope="col">주요 역할</th><th scope="col">금리와의 관계</th></tr></thead>
+    <tbody>
+      <tr><td>중앙은행<br>한국은행</td><td>물가안정, 금융안정에 유의, 화폐 발행 및 통화정책</td><td>금융통화위원회가 기준금리를 결정하고 공개시장운영 등으로 초단기 시장금리에 영향</td></tr>
+      <tr><td>국책은행<br>산업은행·수출입은행</td><td>산업 육성, 기업과 수출입에 정책금융 공급</td><td>자기 금융상품의 금리를 정하고 채권을 발행할 수 있지만 나라의 기준금리는 결정하지 않음</td></tr>
+      <tr><td>정부</td><td>세금·예산·국채 발행 등 재정정책</td><td>국채 공급과 경제 전망을 통해 시장금리에 간접 영향</td></tr>
+      <tr><td>시중은행</td><td>예금·대출·결제 등 금융중개</td><td>자금 조달비용과 신용위험 등을 반영해 고객 금리 결정</td></tr>
+    </tbody>
+  </table>
+  <div class="learn-note"><b>뉴스를 읽는 법</b> 한국은행이 기준금리를 올리는 것은 통화정책의 긴축이다. 산업은행이 정책대출 금리를 올리거나 산업금융채권을 발행하는 것은 별개의 금융 활동이다. 한국은행도 장기채 매입이나 정책 전망 전달을 통해 장기금리에 영향을 줄 수 있지만 10년 국채수익률을 평상시 직접 정하는 것은 아니다.</div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="rate-inversion">장단기 금리 역전 · 왜 경기 침체를 걱정할까</h2>
+  <p>같은 나라·통화·기준일의 국채를 만기별로 놓고 수익률을 이은 선을 <b>수익률곡선(일드 커브)</b>이라 한다. 보통 장기 금리가 더 높지만, 긴축기에는 가까운 미래의 금리가 먼 미래보다 비싸질 수 있다.</p>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 216" role="img" aria-label="가상 수익률곡선: 정상은 3개월 2.5%, 1년 3%, 2년 3.5%, 10년 4%; 역전은 각각 4.5%, 4%, 3.5%, 3%">
+      <path class="fig-line" d="M58 24 V144 H382 M58 24 H382 M58 64 H382 M58 104 H382" />
+      <text class="fig-sub" x="17" y="29">5%</text><text class="fig-sub" x="17" y="69">4%</text><text class="fig-sub" x="17" y="109">3%</text><text class="fig-sub" x="17" y="149">2%</text>
+      <path class="fig-up-line" d="M75 124 L165 104 L255 84 L365 64" fill="none" stroke-width="3" />
+      <path class="fig-down-line" d="M75 44 L165 64 L255 84 L365 104" fill="none" stroke-width="3" stroke-dasharray="7 4" />
+      <text class="fig-up" x="66" y="139" font-size="12">2.5</text><text class="fig-down" x="66" y="38" font-size="12">4.5</text>
+      <text class="fig-up" x="348" y="56" font-size="12">4.0</text><text class="fig-down" x="348" y="119" font-size="12">3.0</text>
+      <text class="fig-sub" x="58" y="163">3개월</text><text class="fig-sub" x="154" y="163">1년</text><text class="fig-sub" x="244" y="163">2년</text><text class="fig-sub" x="348" y="163">10년</text>
+      <path class="fig-up-line" d="M58 188 H88" /><text class="fig-ink" x="96" y="193" font-size="12">정상(우상향)</text>
+      <path class="fig-down-line" d="M222 188 H252" stroke-dasharray="7 4" /><text class="fig-ink" x="260" y="193" font-size="12">역전(우하향)</text>
+      <text class="fig-sub" x="58" y="210">만기 간격은 비교를 위해 단순화</text>
+    </svg>
+    <figcaption>가상 숫자. 같은 나라 국채의 만기별 수익률 비교다. 실제 곡선은 평평하거나 일부 구간만 역전될 수도 있다.</figcaption>
+  </figure>
+  <table class="learn-table">
+    <thead><tr><th scope="col">구분</th><th scope="col">3개월</th><th scope="col">10년</th><th scope="col">10년 − 3개월</th></tr></thead>
+    <tbody><tr><td>정상</td><td>2.5%</td><td>4.0%</td><td>+1.5%p</td></tr><tr><td>역전</td><td>4.5%</td><td>3.0%</td><td>−1.5%p</td></tr></tbody>
+  </table>
+  <p class="in-small">금리 차이는 퍼센트포인트(%p)로 표시한다. 두 경우는 실제 시세가 아닌 학습용 수치다.</p>
+  <p>왜 이런 일이 생길까? 물가가 너무 오르면 중앙은행은 기준금리를 올려 단기 자금을 비싸게 만든다. 대출이 늘기 어려워지고 가계는 소비를, 기업은 투자를 줄일 수 있다. 채권시장이 앞으로 경기가 식고 물가도 진정돼 기준금리가 내려갈 것으로 예상하면 장기금리는 미리 하락할 수 있다.</p>
+  <p class="learn-math">긴축 → 단기금리 상승 / 경기 둔화·금리 인하 기대 → 장기금리 하락 압력 → 장단기 역전 가능</p>
+  <p>미국에서는 10년물과 3개월물 또는 10년물과 2년물 차이를 자주 본다. 뉴욕 연방준비은행은 10년−3개월 금리 차로 12개월 뒤 미국 경기 침체 확률을 추정한다. 역전은 미래에 대한 경고이지 침체 시작 날짜를 알려 주는 시계는 아니다. 장기금리가 실제로 하락하지 않아도 단기금리가 더 많이 상승하면 역전될 수 있다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="rate-exceptions">역전되면 반드시 침체가 올까</h2>
+  <p>아니다. 금리에는 경기 전망만 들어 있는 것이 아니다. 채권을 사려는 사람과 팔려는 사람의 수, 정책과 제도도 곡선을 바꾼다. 같은 역전이라도 원인을 먼저 찾아야 한다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">요인</th><th scope="col">장기금리에 미치는 압력</th></tr></thead>
+    <tbody>
+      <tr><td>장기 국채 발행 감소</td><td>다른 조건이 같다면 공급 감소로 가격 상승·금리 하락</td></tr>
+      <tr><td>장기 국채 발행 증가</td><td>공급 증가로 가격 하락·금리 상승 압력, 역전을 완화하거나 숨길 수 있음</td></tr>
+      <tr><td>보험사·연기금의 장기채 매수</td><td>미래 지급 의무에 맞춘 장기채 수요로 금리 하락 압력</td></tr>
+      <tr><td>외국인 채권 자금 유입·유출</td><td>장기채 순매수는 금리 하락, 순매도는 상승 압력. 만기·환헤지·환율에 따라 달라짐</td></tr>
+      <tr><td>중앙은행의 양적완화</td><td>장기채 매입이 기간 프리미엄을 낮출 수 있음</td></tr>
+      <tr><td>물가 안정과 연착륙 기대</td><td>경기 침체 없이도 향후 금리 인하를 예상할 수 있음</td></tr>
+    </tbody>
+  </table>
+  <p>국채 발행이 어느 만기에 집중됐는지, 외국인이 어떤 채권을 샀는지, 경기 전망과 기간 프리미엄 중 무엇이 변했는지를 함께 본다. 미국의 침체 예측 경험을 한국에 그대로 적용해서도 안 된다.</p>
+  <div class="learn-note"><b>실전 관찰 · 역전이 풀리면 안심해도 될까</b> 단기금리가 빠르게 내려 곡선이 정상화되는 경우와 장기금리가 국채 공급·물가 우려로 올라 정상화되는 경우는 다르다. 침체 우려로 금리 인하가 시작돼 역전이 해소될 수도 있다. 고용, 소비, 생산, 기업 신용스프레드(회사채와 국채 금리 차), 대출태도를 같이 확인하자.</div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="rate-banks">은행과 우리 집은 어떻게 달라질까</h2>
+  <p>은행은 짧은 만기의 예금과 시장성 자금으로 조달하고 더 긴 만기의 대출 등으로 운용하는 경우가 많다. 이를 만기 변환이라 한다. 단기 조달비용이 올라가는데 기존 장기 고정금리 대출의 이자는 그대로라면 은행이 남기는 이자 차이가 줄어든다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">은행의 가상 장부</th><th scope="col">긴축 전</th><th scope="col">긴축 후</th></tr></thead>
+    <tbody><tr><td>고정금리 대출 100억 원</td><td>5% / 5억 원</td><td>5% / 5억 원</td></tr><tr><td>조달 100억 원</td><td>2% / 2억 원</td><td>4.5% / 4.5억 원</td></tr><tr><td>연간 순이자이익</td><td>3억 원</td><td>0.5억 원</td></tr><tr><td>단순 이자 차이</td><td>3.0%p</td><td>0.5%p</td></tr></tbody>
+  </table>
+  <p class="in-small">가상 장부. 1년간 잔액과 금리가 일정하고 비용·부실·수수료·헤지는 제외한다. 순이자마진(NIM)은 순이자이익을 평균 이자수익자산으로 나눈 비율로, 단순 예대금리차나 국채금리차와 동일하지 않다.</p>
+  <p>실제 은행은 변동금리 대출, 저원가성 예금, 장기 조달, 금리 헤지를 활용한다. 대출금리가 예금금리보다 빠르게 재조정되면 이익이 오히려 늘 수도 있다. 따라서 역전만으로 은행의 수익 감소를 단정할 수 없다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">누구에게</th><th scope="col">어떤 변화가 생길까</th></tr></thead>
+    <tbody><tr><td>가계 · 변동금리 대출</td><td>재산정 때 이자 부담이 늘 수 있다. 1억 원의 금리가 3%에서 5%로 오르면 단순 연 이자는 300만 원에서 500만 원으로 증가한다.</td></tr><tr><td>가계 · 고정금리 대출</td><td>기존 계약은 유지되지만 신규·대환 조건은 시장금리와 은행 심사에 따라 달라진다.</td></tr><tr><td>기업</td><td>단기 운전자금과 만기 연장 비용이 증가할 수 있다. 장기 국채금리가 내려도 신용위험 프리미엄이 늘면 회사채 조달금리는 오를 수 있다.</td></tr><tr><td>은행</td><td>이자마진 압박과 부실 위험이 커질 경우 대출 심사를 강화할 수 있어 가계·기업의 신용 공급에도 영향.</td></tr></tbody>
+  </table>
+  <p>예를 들어 국채금리가 4%에서 3%로 내렸는데 기업의 신용스프레드가 1%p에서 3%p로 뛰면 회사채 금리는 5%에서 6%로 오를 수 있다. 국채금리 하락이 모든 사람에게 싼 대출을 뜻하지는 않는다.</p>
+  <div class="learn-note"><b>함께 읽기</b> <a href="econ-policy.html#x-bok">11장 경기와 정책 · 한국은행은 금리를 어떻게 움직일까</a>에서 통화정책이 실물경제로 전달되는 과정을 이어 공부할 수 있다.</div>
+  <p class="in-small">참고: <a href="https://www.bok.or.kr/portal/main/contents.do?menuNo=200289" target="_blank" rel="noopener">한국은행 통화정책 효과의 파급</a> · <a href="https://www.kdb.co.kr/BZCOWS00N00.act?_mnuId=IHIHIR0010&amp;wcmsPath=%2Fhmp%2Fch%2Fbi%2Fbi%2FCHBIBI0900.html" target="_blank" rel="noopener">산업은행 정책금융</a> · <a href="https://www.federalreserve.gov/data/yield-curve-models.htm" target="_blank" rel="noopener">미 연준 수익률곡선 모형</a> · <a href="https://www.newyorkfed.org/research/capital_markets/ycfaq" target="_blank" rel="noopener">뉴욕 연은 경기침체 확률 모형</a> · <a href="https://www.federalreserve.gov/econres/notes/feds-notes/changes-in-monetary-policy-and-banks-net-interest-margins-a-comparison-20190419.html" target="_blank" rel="noopener">미 연준 은행 순이자마진 연구</a></p>
+  </section>
+
   <section class="learn-sec">
   <h2 id="sec-6">그럼 코인은 돈일까</h2>
   <table class="learn-table">
@@ -215,6 +313,11 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <details class="in-quiz"><summary>1. 50만 원을 1년 동안 연 4%로 예금하면 이자는 얼마일까? (세금은 빼고)</summary><p>50만 원 × 4% = 2만 원이다.</p></details>
   <details class="in-quiz"><summary>2. 은행이 예금의 20%를 남겨 둔다면 100만 원은 이론상 최대 얼마까지 예금을 만들 수 있을까?</summary><p>100만 원 ÷ 20% = 500만 원이다. 남겨 두는 비율이 클수록 덜 불어난다.</p></details>
   <details class="in-quiz"><summary>3. 모든 사람이 같은 날 은행에 몰려가 예금을 다 찾으면 어떻게 될까?</summary><p>은행은 일부만 남겨 두고 나머지를 빌려줬으니 그날 다 내줄 수 없다. 이것을 뱅크런이라 한다. 그래서 나라는 예금자보호 제도로 일정 금액까지 돌려받게 해 주고, 한국은행이 급할 때 은행에 돈을 빌려준다.</p></details>
+
+  <details class="in-quiz"><summary>4. 기본 · 단기금리와 장기금리는 무엇이 결정하며 중앙은행과 국책은행은 어떻게 다를까?</summary><p><b>핵심:</b> 단기는 현재 기준금리와 가까운 정책 전망·수급, 장기는 미래 단기금리의 예상 평균과 기간 프리미엄에 좌우된다. 중앙은행은 통화정책을, 국책은행은 정책금융을 담당한다. 나라의 기준금리를 정하는 기관은 한국은행 금융통화위원회다.</p></details>
+  <details class="in-quiz"><summary>5. 핵심 · 3개월 국채금리가 4.5%, 10년이 3%라면 장단기 금리차는? 왜 침체 신호일까?</summary><p><b>핵심:</b> 3.0 − 4.5 = −1.5%p다. 긴축으로 단기금리가 높아지고 미래 경기·물가 둔화와 금리 인하 기대가 장기금리를 낮출 수 있기 때문이다. 미래 침체를 확정하는 것은 아니다.</p></details>
+  <details class="in-quiz"><summary>6. 심화 · 역전되면 반드시 침체가 올까? 다른 원인 세 가지를 말해 보자.</summary><p><b>핵심:</b> 장기채 발행 감소, 보험사·연기금의 장기채 수요, 외국인 장기채 순매수, 양적완화, 연착륙에 따른 금리 인하 기대 등도 영향을 준다. 경기지표와 기간 프리미엄을 함께 봐야 한다.</p></details>
+  <details class="in-quiz"><summary>7. 응용 · 단기 조달비용이 오르면 은행과 가계·기업에 어떤 영향이 생길까?</summary><p><b>핵심:</b> 고정금리 자산을 보유한 은행은 조달비용 상승으로 순이자마진 압박을 받을 수 있다. 다만 금리 재조정 속도, 예금 구조와 헤지에 따라 다르다. 가계의 변동금리 이자, 기업의 단기 차환비용이 커지고 대출 공급이 줄 수 있다.</p></details>
   </section>
 
   <section class="learn-deep" aria-labelledby="econ-money-deep">
@@ -230,7 +333,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   <h2>한 줄 정리</h2>
   <p>돈은 모두가 받아 주기로 믿는 물건이고, 바꿔 주고·값을 매기고·모아 두는 일을 한다. 돈을 빌리는 값이 이자,
-  그 비율이 금리다. 은행이 맡고 빌려주기를 되풀이하면 세상에 도는 돈이 처음보다 커진다(신용창조).</p>
+  그 비율이 금리다. 단기는 기준금리의 영향을 크게 받고, 장기는 미래 금리 기대와 기간 프리미엄을 반영한다. 장단기 역전은 침체 경고일 수 있지만 확정 신호가 아니다. 은행이 맡고 빌려주기를 되풀이하면 세상에 도는 돈이 처음보다 커진다(신용창조).</p>
 
   <div class="learn-nav">
     <a href="https://goodbyestarwars.github.io/tistory-ticker/learn/econ-business-cycle.html">← 4장 경기변동과 실업</a>

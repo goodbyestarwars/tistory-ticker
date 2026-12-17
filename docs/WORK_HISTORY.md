@@ -1,3 +1,8 @@
+## 2026-12-17 KST 경제 이야기 5장 장단기 금리·금리 역전 확장
+- 목적: 기초 개념부터 금리 결정·중앙은행/국책은행·역전과 경기침체·예외·은행 및 가계/기업 영향을 단계별로 설명.
+- 변경: `learn/econ-money.html` 기존 학습 섹션·표·SVG·접기 퀴즈 재사용, 5개 절·연습문제 4개 추가. `learn/econ-policy.html` 연결, `learn/economy-story.html` 차례 갱신, `data/learn-search.js` 변경 페이지 색인 재생성. 실시간 금리가 아닌 가상 수치 명시. CSS·스킨 변경 없음.
+- 검증: 기존 생성기의 페이지 파싱 규칙으로 수정 전 색인 3페이지 일치 및 수정 후 재생성, ID 중복·UTF-8 손상 검사. 전체 저장소 테스트와 PC/모바일 운영 렌더 미실행. 배포: master → Pages 정적 파일 대상.
+
 ## 2026-12-17 KST 실시간 시세 차트 도구 접기·작은 창 스크롤
 - 목적: 새 창(popup=1) 작은 창에서 도구 모음이 차트를 가리고 마우스로 내려도 스크롤되지 않는다는 지적(사용자).
 - 변경: `js/stock-search.js` 차트 머리에 '도구 접기 ▴/도구 펼치기 ▾' 버튼(접힘 상태 localStorage 기억, 인라인 important로 숨김). `css/stock-search.css` 버튼 스타일. `css/dashboard-enhancements.css` 화면 가득 종목 차트가 본문 높이에 눌려 잘리던 구조(stretch+height 100%)를 align-self:flex-start·min-height 100%로 바꿔 작은 창은 본문 스크롤, 큰 창은 꽉 채움. 차트 최소 높이 240→380px.
@@ -331,31 +336,4 @@
 - 목적: 사용자 지시 "시장 이야기 SKT 스타일 skill로 만들자", 본인 전용·Codex도 같은 파일 사용.
 - 변경: `.claude/skills/skt-scroll-reading/SKILL.md`(원본 `css/briefing-post.css` `.nbp-layout`·`css/learn-cards.css` 수치 정리), `AGENTS.md`에 스킬 폴더 안내 한 줄. 화면 변경 없음.
 
-## 2026-12-11 KST 홈 주간선물 카드: 개장 전·첫 시세 전 전일 값 회색 표시
-- 목적: 사용자 지시 "주간 선물도 오픈하기 전까지는 회색으로 표시". 09:0x(네이버 지연)엔 등락·고저가가 '-'로 비었다.
-- 변경: `js/skin-main.js` 개장 대기(06:00~08:45)·오늘 시세 대기일 때 전일 등락·고저가를 유지하고 `data-home-day-prev` 부여, `css/home-market-board.css` 해당 값·차트 회색. 배포: master→Pages.
-
-## 2026-12-11 09:20 KST 분봉 차트 직전 거래일 봉 이어 붙이기
-- 목적: 종목 분봉(LG씨엔에스 1분)이 오늘 봉만 그려 장 시작마다 이평선이 새로 시작되고 이전 봉으로 밀어 볼 수 없던 문제(사용자 지적).
-- 변경: `js/stock-search.js` `minuteRowsToBars`가 받은 모든 거래일의 정규장(09:00~15:20) 봉을 시각 정렬·중복 제거해 사용, 분봉 첫 화면은 최근 120봉.
-- 검증: `node --check`, 운영 `/ohlc-minute/064400` 응답(900봉, 12-09~12-11)으로 변환 확인. 배포 후 운영 화면 확인.
-- 미완료: 주간선물 KIS 전환(근월물 코드 `101W03`→`A01703` 형식 문제 확인)은 별도 작업.
-
-## 2026-12-11 KST 미국 홈 지수 카드: 정규장 밖 숨김 해제
-- 목적: 사용자 지시 "미국은 23시간 거래, 쭉 가는거야". 12-09 #1520의 정규장 밖 `.home-index-strip` 숨김을 해제.
-- 변경: `js/skin-main.js` 숨김 조건 제거. 정규장 밖은 기존 CME 선물 카드(선물 라벨), 점검 시간은 회색. 배포: master→Pages.
-
-## 2026-12-11 KST 홈 클렌징 타임: 전날 값 숨김 → 회색 표시
-- 목적: 사용자 지시 "전 날데이터라도 표시, 회색으로". 06:00~09:00(미국 점검 1시간 포함) 홈이 비어 보이던 문제.
-- 변경: `css/home-market-board.css` 클렌징 규칙의 display:none/visibility:hidden을 흑백·opacity .45로 교체. 안내 문구·판정(MarketHours.cleansing)·데이터 무변경. US ETF '지금' 열 투명 처리는 유지.
-- 배포: master→Pages.
-
-## 2026-12-11 KST 홈 경제 종합뉴스: 개장 전 2건만 보이던 문제
-- 원인: 수집은 정상(08:38 갱신, 50건). PC 넓은 화면에서 목록 기본 높이(인라인 min-height)를 `css/home-market-board.css`의 `min-height:0 !important`가 무시해, 06:00~09:00 초기화로 왼쪽 칸이 짧아지면 목록이 88px로 잘렸다.
-- 변경: `js/home-economic-news.js` 기본 높이를 important 인라인으로 지정(최소 10건). 사용자 지시 "뉴스는 기본은 다 표시"로 PC 넓은 화면은 칸 높이로 줄을 숨기지 않고 받은 기사 전부(최대 40건)를 목록 스크롤로 표시. 배포: master→Pages.
-
-
-
-
-
-이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-11_flow_rollover.md).
+이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-17_rollover.md).
