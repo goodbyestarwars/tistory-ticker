@@ -28,3 +28,13 @@
 ## 2026-12-11 KST SKT형 스크롤 읽기 스킬 추가
 - 목적: 사용자 지시 "시장 이야기 SKT 스타일 skill로 만들자", 본인 전용·Codex도 같은 파일 사용.
 - 변경: `.claude/skills/skt-scroll-reading/SKILL.md`(원본 `css/briefing-post.css` `.nbp-layout`·`css/learn-cards.css` 수치 정리), `AGENTS.md`에 스킬 폴더 안내 한 줄. 화면 변경 없음.
+## 2026-12-11 KST 1분봉 보관 대상: 사후 선택 제거(09:30 전 체결강도 상위) + 단타 타이밍 격자 모의
+
+- 목적: 급등 종목을 "그날 최고 등락률"로 고르면 장 마감 뒤에야 아는 정보라 단타 모의가 부풀려짐(첫 눌림 재돌파 +2~3%/건은 사후 선택 영향).
+- 변경: `scripts/cloud-vm/minute_bar_archive.py` `surge_codes()` - 09:30 전 `volume_power_observations`에 처음 든 상승 종목(먼저 든 순, 하루 약 30). 거래대금 순위는 시총 순위가 돼 쓰지 않음(사용자 지적). `scripts/research/daytrade_timing_grid.py` - 매수 시점 x 익절 x 손절 x 보유기간 격자(비용 0.7%, 11월/12월 분리), 모집단은 9Pay 신호와 위 장중 목록(첫 관측 이후 진입).
+- 검증: 함수 단독(11-20 30종목, 12-11 32종목). 11-20~12-11 재수집은 운영 서버 임시 실행본으로 진행(주문·설정 변경 없음, 시뮬레이션 전용).
+- 미완료: 재수집 뒤 격자 결과 보고. 기간 3주로 짧음.
+
+이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-17_reading_format_rollover.md).
+
+보존 추가: [전세계 증시 전 이력](history/WORK_HISTORY_2026-12-17_world_rollover.md).

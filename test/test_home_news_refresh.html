@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Home news refresh regression</title><style>#list{height:100px;overflow:auto}a{display:block;height:80px}</style><div id="list"></div><pre id="result"></pre><script>(async function () {
+const source=await (await fetch('../js/home-economic-news.js')).text();
+const updateNewsList=new Function(source.slice(source.indexOf('  function updateNewsList('),source.indexOf('  function renderFlashRow('))+';return updateNewsList;')();
+const list=document.getElementById('list');
+const row=(id,title=id)=>'<a class="app-news-event" href="https://example.com/'+id+'"><strong>'+title+'</strong></a>';
+const html=rows=>'<section>'+rows.join('')+'</section>';
+let passed=[];function check(ok,message){if(!ok)throw Error(message);passed.push(message);}
+updateNewsList(list,html([row('a'),row('b'),row('c')]));
+const first=list.querySelector('a'), image=document.createElement('img');image.className='nine-news-thumb';first.append(image);first.focus();list.scrollTop=30;
+let mutations=0;const observer=new MutationObserver(records=>mutations+=records.length);observer.observe(list,{childList:true,subtree:true});
+for(let i=0;i<20;i++)updateNewsList(list,html([row('a'),row('b'),row('c')]));
+check(observer.takeRecords().length===0,'20 identical packets: zero DOM replacements');
+check(list.querySelector('a')===first && first.querySelector('img')===image,'same article and loaded thumbnail retained');
+check(document.activeElement===first && Math.abs(list.scrollTop-30)<1,'unchanged update preserves focus and scroll');
+updateNewsList(list,html([row('new'),row('a'),row('b'),row('c')]));
+check(list.querySelectorAll('a')[1]===first && image.isConnected,'new headline retains unchanged article and thumbnail');
+updateNewsList(list,html([row('a','translated title')]));
+check(list.textContent==='translated title' && !image.isConnected,'changed title and removed articles applied');
+updateNewsList(list,'');check(!list.children.length,'empty/market-switch state clears old articles');
+document.getElementById('result').textContent='PASS '+passed.length+'\n'+passed.join('\n');
+})().catch(error=>{document.getElementById('result').textContent='FAIL '+error.message;throw error;});</script>
