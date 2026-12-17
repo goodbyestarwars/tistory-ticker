@@ -74,3 +74,7 @@
 
 - 국기/문구 후속 PR [#1642](https://github.com/goodbyestarwars/tistory-ticker/pull/1642): b2df8d69 → master2571e1da. CI50057041772 regression/calendar-browser/GitGuardian 성공, Pages50057574289 성공. 공개 skin-main/world-markets/world-map 파일의 새 문구와 flagCodes 확인.
 - 로컬 실제 모듈 렌더에서28개 국기, 영문코드 대체0, SVG 참조 누락0 및 유럽13개/EU기 확인. 버튼은 전 세계 증시로 띄어쓰기 수정, 공통 글꼴13px·자간normal·아이콘 간격6px 유지. 운영 Edge의 스타일 수치는 확인했으나 이전 캐시 문구가 남고 이후 브라우저 제어 시간 초과가 발생해 새 화면 최종 확인은 미완료. API/Oracle 변경 없음.
+
+## 2026-12-18 새 창 보기
+
+- 모달 머리말 ‘새 창 ↗’에서 같은 블로그 홈 `/?world-markets=1`을 팝업으로 열고 지역·국가·지수 선택을 쿼리에 전달한다. 기존 홈 접근 정책을 통과한 뒤 공통 `world-markets.js`만 초기화하고 홈 대시보드 로더는 실행하지 않는다. 새 창은 동일한 지도/목록/갱신 기능을 화면 전체에 표시한다. 팝업 열기 성공 시 원래 모달을 닫아 중복 모달 조회를 줄이고 홈 선택은 보존한다. 팝업 차단 시 안내하며 기존 모달은 유지한다. 새 창에서 닫기/Esc는 창 종료(직접 URL 진입 시 홈 복귀)를 시도한다. 스킨 고정본·API·서버는 변경하지 않는다.
