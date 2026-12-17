@@ -30,7 +30,7 @@ function clock() {
     isConnected: true, hidden: true, innerHTML: '',
     classList: { add() {} },
     setAttribute() {},
-    querySelector: () => ({ textContent: '', hidden: true, innerHTML: '', setAttribute() {} }),
+    querySelector: () => ({ textContent: '', hidden: true, innerHTML: '', setAttribute() {}, removeAttribute() {} }),
     querySelectorAll: () => []
   };
 }
