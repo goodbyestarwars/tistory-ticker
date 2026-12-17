@@ -5,6 +5,27 @@
   var base = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
   var escape = global.NineUI.escapeHtml, dialog, back, pending, assets, timer, busy = false, centeredFor = '';
   var state = {items:[], region:'all', selected:'kr', code:null};
+  var params = new URLSearchParams(global.location.search);
+  var popupMode = params.get('world-markets') === '1';
+  if (popupMode) {
+    var region = params.get('region'), country = params.get('country');
+    if (['all','asia','america','europe'].indexOf(region) >= 0) state.region = region;
+    if (/^[a-z]{2}$/.test(country || '')) state.selected = country;
+    state.code = params.get('index') || null;
+  }
+  function openPopup() {
+    var url = new URL('/', global.location.href);
+    url.searchParams.set('world-markets', '1');
+    url.searchParams.set('region', state.region);
+    url.searchParams.set('country', state.selected);
+    if (state.code) url.searchParams.set('index', state.code);
+    var width = Math.min(1440, global.screen.availWidth || 1280);
+    var height = Math.min(1000, global.screen.availHeight || 800);
+    var child = global.open(url.href, '_blank', 'popup=yes,width='+width+',height='+height+',resizable=yes,scrollbars=yes');
+    if (!child) { global.alert('새 창이 차단되었습니다. 팝업을 허용한 뒤 다시 눌러주세요.'); return; }
+    child.opener = null;
+    dialog.close();
+  }
   var core = {de:[22,115],fr:[24,225],cn:[345,74],kr:[516,160],hk:[337,287],jp:[671,265],au:[535,448],ca:[983,65],us:[925,201],br:[1005,408]};
   function finite(n) { return n != null && Number.isFinite(Number(n)); }
   function rate(row) { return finite(row.changeRate) ? (row.changeRate>0?'+':'')+Number(row.changeRate).toFixed(2)+'%' : '—'; }
@@ -82,22 +103,27 @@
     }).then(function(){busy=false;dialog.querySelector('[data-wm-refresh]').disabled=false;});
   }
   function build() {
-    dialog=document.createElement('dialog'); dialog.className='wm-dialog'; dialog.setAttribute('aria-label','전 세계 증시'); dialog.setAttribute('aria-modal','true');
-    dialog.innerHTML='<header class="wm-header"><div><h2>전 세계 증시</h2><p>국가별 대표지수 · KIS 조회 일봉 · 전일 종가 대비</p></div><button type="button" class="wm-close" data-wm-close aria-label="전 세계 증시 닫기">×</button></header>'
+    dialog=document.createElement('dialog'); dialog.className='wm-dialog'+(popupMode?' wm-popup':''); dialog.setAttribute('aria-label','전 세계 증시'); dialog.setAttribute('aria-modal','true');
+    dialog.innerHTML='<header class="wm-header"><div><h2>전 세계 증시</h2><p>국가별 대표지수 · KIS 조회 일봉 · 전일 종가 대비</p></div><div class="wm-header-actions">'+(popupMode?'':'<button type="button" class="wm-popout" data-wm-popout aria-label="전 세계 증시 새 창으로 열기">새 창 ↗</button>')+'<button type="button" class="wm-close" data-wm-close aria-label="전 세계 증시 닫기">×</button></div></header>'
       +'<div class="wm-toolbar"><nav aria-label="지역별 지수">'+[['all','전체'],['asia','아시아·태평양'],['america','아메리카'],['europe','유럽']].map(function(p){return '<button type="button" data-wm-region="'+p[0]+'" aria-pressed="'+(p[0]==='all')+'">'+p[1]+'</button>';}).join('')+'</nav><button type="button" data-wm-refresh>갱신</button></div>'
       +'<p class="wm-status" data-wm-status>지수를 확인하고 있습니다.</p><div class="wm-scroll" data-wm-map></div><section class="wm-detail" data-wm-detail></section><p class="wm-notice">KIS 최신 조회 일봉입니다. 체결 시각·지연 여부를 제공하지 않아 실시간으로 보장하지 않습니다. 국가별 기준일을 확인하세요.</p><div class="wm-list" data-wm-list></div><footer class="wm-footer">지도 경계: Natural Earth · 국내 지수는 기존 KIS 일봉 저장값 재사용 · 네이버·야후·토스 등 대체 시세 없음</footer>';
     document.body.appendChild(dialog);
     dialog.addEventListener('click',function(e){
-      var b=e.target.closest('[data-wm-country],[data-wm-index],[data-wm-region],[data-wm-close],[data-wm-refresh]');
+      var b=e.target.closest('[data-wm-country],[data-wm-index],[data-wm-region],[data-wm-close],[data-wm-refresh],[data-wm-popout]');
       if (!b) { var rect=dialog.getBoundingClientRect(); if(e.target===dialog&&(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom))dialog.close(); return; }
-      if(b.hasAttribute('data-wm-close'))dialog.close();
+      if(b.hasAttribute('data-wm-popout'))openPopup();
+      else if(b.hasAttribute('data-wm-close'))dialog.close();
       else if(b.hasAttribute('data-wm-country'))selectCountry(b.dataset.wmCountry);
       else if(b.hasAttribute('data-wm-region')){state.region=b.dataset.wmRegion;draw();}
       else if(b.hasAttribute('data-wm-index')){var row=state.items.find(function(r){return r.code===b.dataset.wmIndex;});if(row){state.selected=row.iso;state.code=row.code;draw();}}
       else {clearTimeout(timer);load();}
     });
     dialog.addEventListener('keydown',function(e){var g=e.target.closest('g[data-wm-country]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectCountry(g.dataset.wmCountry);}});
-    dialog.addEventListener('close',function(){clearTimeout(timer);if(back&&back.isConnected)back.focus();});
+    dialog.addEventListener('close',function(){
+      clearTimeout(timer);
+      if(popupMode){global.close();if(!global.closed)global.location.replace('/');return;}
+      if(back&&back.isConnected)back.focus();
+    });
     document.addEventListener('visibilitychange',function(){clearTimeout(timer);if(!document.hidden&&dialog.open)load();});
     global.addEventListener('resize',centerSelection);
   }
@@ -111,7 +137,7 @@
   function open(button) {
     back=button;
     if(pending)return pending;
-    pending=ready().then(function(){if(!dialog)build();if(!dialog.open)dialog.showModal();if(state.items.length)draw();clearTimeout(timer);load();}).catch(function(){if(button)button.title='전 세계 증시를 불러오지 못했습니다. 다시 눌러주세요.';}).then(function(){pending=null;});
+    pending=ready().then(function(){if(!dialog)build();if(!dialog.open)dialog.showModal();if(state.items.length)draw();clearTimeout(timer);load();}).catch(function(){if(button){button.title='전 세계 증시를 불러오지 못했습니다. 다시 눌러주세요.';if(popupMode)button.textContent='전 세계 증시 다시 불러오기';}}).then(function(){pending=null;});
     return pending;
   }
   global.WorldMarkets={open:open};
