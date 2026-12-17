@@ -1,3 +1,8 @@
+## 2026-12-17 KST 실시간 시세 차트 도구 접기·작은 창 스크롤
+- 목적: 새 창(popup=1) 작은 창에서 도구 모음이 차트를 가리고 마우스로 내려도 스크롤되지 않는다는 지적(사용자).
+- 변경: `js/stock-search.js` 차트 머리에 '도구 접기 ▴/도구 펼치기 ▾' 버튼(접힘 상태 localStorage 기억, 인라인 important로 숨김). `css/stock-search.css` 버튼 스타일. `css/dashboard-enhancements.css` 화면 가득 종목 차트가 본문 높이에 눌려 잘리던 구조(stretch+height 100%)를 align-self:flex-start·min-height 100%로 바꿔 작은 창은 본문 스크롤, 큰 창은 꽉 채움. 차트 최소 높이 240→380px.
+- 검증: `node --check`, 동일 CSS 로컬 구조 재현으로 1100×640 스크롤 87px 발생·접으면 차트 380→485px·1400×1000 꽉 채움 확인. 운영 화면은 회원 전용이라 직접 확인 못함.
+
 ## 2026-12-17 KST 실시간 시세 차트 새 창 버튼 위치·크기
 - 변경: 화면 가득 종목 차트 머리의 '↗ 새 창' 버튼을 검색·시세 옆에서 '↙ 줄이기' 바로 왼쪽으로 옮기고 줄이기와 같은 테두리·여백·글꼴(다크 모드 포함)로 통일. 모바일은 줄이기와 같은 줄 오른쪽. (`js/dashboard-enhancements.js`, `css/dashboard-enhancements.css`)
 - 검증: `node --check`, 선택자·CSS 대조. 운영 화면 확인 대기.

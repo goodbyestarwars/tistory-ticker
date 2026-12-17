@@ -600,6 +600,29 @@
       + '" src="' + STOCK_ICON_BASE + encodeURIComponent(iconCode) + '.svg" alt="" loading="lazy" onerror="window.StockIconFallback ? window.StockIconFallback(this) : window.__stockIconFallback(this)">';
   }
 
+  // 차트 도구 모음(봉·기간·그리기·저장) 접기(2026-12-17 사용자 지시). 작은 새 창에서 차트 영역을 넓힌다.
+  // 사이트 @layer np의 !important를 이기도록 인라인 important로 숨기고, 선택은 브라우저에 기억한다.
+  var TOOLS_FOLD_KEY = 'ss-chart-tools-folded';
+  function applyToolsFold(btn, folded) {
+    var panel = btn.closest('.ss-panel-right'), controls = panel && panel.querySelector('.ss-stock-controls');
+    if (controls) { if (folded) controls.style.setProperty('display', 'none', 'important'); else controls.style.removeProperty('display'); }
+    btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+    btn.textContent = folded ? '도구 펼치기 ▾' : '도구 접기 ▴';
+    global.requestAnimationFrame(function () { global.dispatchEvent(new Event('resize')); });
+  }
+  function bindToolsFold(container) {
+    var btn = container.querySelector('.ss-tools-fold');
+    if (!btn || btn.getAttribute('data-fold-ready') === '1') return;
+    btn.setAttribute('data-fold-ready', '1');
+    var saved = false; try { saved = global.localStorage.getItem(TOOLS_FOLD_KEY) === '1'; } catch (e) {}
+    if (saved) applyToolsFold(btn, true);
+    btn.addEventListener('click', function () {
+      var folded = btn.getAttribute('aria-expanded') === 'true';
+      applyToolsFold(btn, folded);
+      try { global.localStorage.setItem(TOOLS_FOLD_KEY, folded ? '1' : '0'); } catch (e) {}
+    });
+  }
+
   function init() {
     var container = document.querySelector(CONTAINER_SELECTOR);
     if (!container) return;
@@ -621,6 +644,7 @@
     chartReady().catch(function () { /* 차트를 열 때 다시 시도하고 오류를 보여 준다 */ });   // 라이브러리·모듈을 검색·시세 조회와 겹쳐 미리 받는다
     if (global.OrderBook) global.OrderBook.flowChartProvider = loadSharedFlowChart;
     wirePanelResize(container);
+    bindToolsFold(container);
     wireSearch(container);
     autoSearchFromUrl(container);
     loadWorkspaceModule();
@@ -786,7 +810,7 @@
       + '<div id="order-book"></div></div>'
       + '<div class="ss-resize-handle" role="separator" aria-orientation="vertical" aria-label="호가창과 차트 폭 조절" tabindex="0"></div>'
       + '<div class="ss-panel-right">'
-      + '<div class="ss-panel-head"><h4>차트</h4></div>'
+      + '<div class="ss-panel-head"><h4>차트</h4><button type="button" class="ss-tools-fold" aria-expanded="true" title="차트 도구 모음을 접거나 펼칩니다">도구 접기 ▴</button></div>'
       + '<div class="ss-stock-controls" role="group" aria-label="종목 차트 설정">'
       + '<div class="ss-chart-tabs">'
       + '<div class="ss-timeframe-tools">'

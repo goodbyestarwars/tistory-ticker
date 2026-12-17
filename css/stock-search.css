@@ -869,6 +869,11 @@ html.dark #stock-search .ss-memo-pop-actions [data-memo-save] { background: #0a8
 /* 호가·차트 패널 제목(2026-10-05, 미국 화면과 같은 구성) */
 #stock-search .ss-panel-head { margin-bottom: 10px; }
 #stock-search .ss-panel-head h4 { margin: 0; font-size: 16px; }
+/* 차트 도구 접기 버튼(2026-12-17) */
+#stock-search .ss-panel-right > .ss-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#stock-search .ss-tools-fold { flex: 0 0 auto; padding: 5px 10px; border: 1px solid #bbc5d0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+#stock-search .ss-tools-fold:hover { border-color: #315b43; color: #315b43; }
+html.dark #stock-search .ss-tools-fold { border-color: var(--dk-line); color: var(--dk-text); }
 
 /* 파동 분석 규모 선택(대·중·소, 2026-10-12): 파동 분석 체크 옆에 놓는 작은 3칸 선택. 꺼져 있으면 숨긴다. */
 #stock-search .ss-wave-level { display: inline-flex; align-items: center; }
