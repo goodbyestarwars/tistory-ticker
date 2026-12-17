@@ -18,19 +18,29 @@ class CommonSpacingTest(unittest.TestCase):
             self.assertIn('ui-spacing.css', css)
             self.assertNotRegex(css, r'--ui-(?:card-padding|section-gap|paragraph-gap):\s*\d+px')
 
-    def test_carousel_card_width_and_gaps_share_the_same_measure(self):
-        css = (ROOT / 'style.css').read_text(encoding='utf-8')
-        formulas = []
+    def test_editorial_carousel_preserves_desktop_and_mobile_geometry(self):
+        # Since 2026-12-11 the editorial sheet owns the approved 194px,
+        # two-row cards, with two fluid columns on mobile (not three old
+        # responsive formulas in style.css).
+        css = (ROOT / 'css/home-editorial.css').read_text(encoding='utf-8')
+        shell = (ROOT / 'js/skin-shell.js').read_text(encoding='utf-8')
+        self.assertIn('css/home-editorial.css', shell)
+        grids = []
         for match in re.finditer(r'([^{}]+)\{([^{}]*)\}', css):
-            if '.learn-card-grid' not in match[1]:
+            if not match[1].strip().endswith('.learn-card-grid'):
                 continue
-            for value in re.findall(r'grid-auto-columns:\s*([^;]+)', match[2]):
-                if 'calc(' in value:
-                    formulas.append(value)
-                    self.assertIn('var(--ui-section-gap)', value)
-            for value in re.findall(r'(?<![\w-])(?:column-gap|row-gap):\s*([^;]+)', match[2]):
-                self.assertNotRegex(value, r'^\d+px')
-        self.assertGreaterEqual(len(formulas), 3)
+            grids.append(match[2])
+        self.assertEqual(len(grids), 2)
+        desktop, mobile = grids
+        self.assertRegex(desktop, r'grid-template-rows:\s*repeat\(2,\s*auto\)')
+        self.assertRegex(desktop, r'grid-auto-flow:\s*column')
+        self.assertRegex(desktop, r'grid-auto-columns:\s*194px;')
+        gap = re.search(r'\bgap:\s*(\d+)px;', desktop)
+        self.assertIsNotNone(gap)
+        # Two mobile card widths plus the actual track gap fill one page.
+        self.assertIn('(max-width: 720px)', css)
+        self.assertRegex(mobile, rf'grid-auto-columns:\s*calc\(\(100% - {gap[1]}px\) / 2\)')
+        self.assertRegex(css, r'aspect-ratio:\s*194\s*/\s*235')
 
     def test_dense_table_and_chart_geometry_is_outside_spacing_module(self):
         tokens = (ROOT / 'css/ui-spacing.css').read_text(encoding='utf-8')
