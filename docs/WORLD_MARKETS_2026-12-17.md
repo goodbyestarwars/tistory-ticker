@@ -55,3 +55,13 @@
 
 - Python7건: 날짜/0/비유한/결측/현재가-일봉 불일치, 과거일, 국내 저장자료 재사용, 서버 단일 갱신/고정 목록/실시간 미확인 메타, 실패 시 이전 값, 토큰 실패와 국내 독립. 기존 HTTP/공통UI·홈 시장 계약/툴바 회귀 통과. shared-foundation CI에 연결.
 - 실제 KIS 조회 표본으로 운영용 모달 모듈 로컬 렌더: 28지역/36행, 아메리카3지역/8행, Esc 닫기·포커스 복귀·기존 미국 선택 유지 확인. 배포는 master→Pages(JS/CSS/지도), Oracle(main.py/world_indices.py/배포 정적 예외). 최종 CI·운영 화면/API는 후속 기록.
+
+
+## 운영 반영 확인
+
+- PR [#1641](https://github.com/goodbyestarwars/tistory-ticker/pull/1641), 최종236b38f4, 병합918f7989. 최종 shared-foundation50053674429 regression1분59초/calendar-browser53초, offline50053674431 2분, GitGuardian 모두 성공.
+- Pages50054223141 성공. 공개 skin-main/skin-shell/world-markets JS·CSS/world-map 자료5개를 병합 원본과 줄바꿈 정규화 대조해 모두 일치.
+- Oracle 실제 폴더 `/home/goodbyestarwars/kiwoom-api`, HEAD/.last_deployed_sha918f7989, kiwoom-api active·2026-12-17 21:35:59 KST 시작. 이번 커밋의 정상 배포 스크립트를 /tmp의1회 실행본으로 사용(시간 보호 변경 없음, 전송 CRLF를 LF로 정규화). 기본 health/OHLC/기존 뉴스 모멘텀 검증 통과. 검색 규칙 변경 없음으로 재스캔 생략 확인.
+- 실제 공개 HTTPS API에서 진행0→7→13→18→23→29→34→36을 관측, 28개 국가·지역/36개 고유 코드·36개 양수 가격/기준일/source KIS/liveVerified=false/timePrecision=date/delayStatus=not_provided 확인. 예시·다른 공급자 자료 없음.
+- 운영 Edge 홈에서 전세계 증시→한국증시→미국증시→휴장 순서, 모달 열림, 28지역36행, 실시간 미보장/5분 캐시 안내 확인. 대만 선택 시 KIS12월17일 기준38,267.23/+3.80%와 확보 시각 표시, Esc 닫기·버튼 포커스 복귀·기존 미국 선택 유지 확인.
+- 로컬 모바일390px: 페이지 가로 넘침0, 모달 약382px/내부본문376px, 지도만920px 좌우 스크롤, 선택 한국 중앙 배치(scrollLeft214px)·목록1열 확인. 운영 전체국가 시세 제공의 지속성·지연시간은 이 표본으로 보장하지 않는다.
