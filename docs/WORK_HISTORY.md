@@ -1,3 +1,7 @@
+## 2026-12-17 KST 홈 전세계 증시 지도 모달
+- 사용자: 기존 시장 버튼 앞 전세계 증시·모달, 추가 지수 확인. 기존 시장 선택/홈 기능을 유지하는 별도 버튼·공통 API/HTTP/UI·정적 지도 재사용. KIS 실제28국가·지역/36지수, 기준일·시각/지연 미제공 명시, 5분공유캐시·열람 시만 갱신. 예시 숫자·외부 시세 폴백 없음.
+- 검증: 실제 서버 후보38개 중 무날짜/0인2개 제외, 최종36개 양수/날짜. Python7·공통UI/시장계약/툴바 통과, 로컬 모달28지역/36행·필터·Esc·기존선택 보존 확인. 상세 WORLD_MARKETS_2026-12-17.md. Pages/Oracle 최종CI·운영확인 후속 기록. 매매/주문 불변.
+
 ## 2026-12-17 KST 시장 이야기 최종 양식 → 경제 이야기 스크롤 공통 적용
 - 목적: 사용자 지시로 경제 이야기 읽기 양식을 시장 이야기 최신 규격과 통일한다. 기존 PC 레이아웃만 비슷하고 표·그림·본문 간격·모바일 등이 달랐다.
 - 변경: `css/briefing-post.css` 공용 읽기 토큰을 `css/learn-cards.css`에서 재사용, 본문/강조/표/도표/보조상자/목차 및 모바일 규격 적용. `js/learn-cards.js`는 기존 노드 순서와 ID를 유지하며 단락 밖 요약까지 같은 칼럼에 넣는다. 카드모드·학습 본문·법적 문서·스킨 제외. UI 가이드와 스킬 갱신.
@@ -323,10 +327,6 @@
 - 검증: 함수 단독(11-20 30종목, 12-11 32종목). 11-20~12-11 재수집은 운영 서버 임시 실행본으로 진행(주문·설정 변경 없음, 시뮬레이션 전용).
 - 미완료: 재수집 뒤 격자 결과 보고. 기간 3주로 짧음.
 
-## 2026-12-11 KST 일반회원 증시온도·지수 데이터 개방
-- 목적: 허용목록 일반회원이 증시온도 화면에서 "시장 자료를 받지 못했습니다"·지수 공백을 보던 문제(`/market-temp`·`/futures` 등이 관리자 전용 403).
-- 변경: `access_policy.MEMBER_DATA_PREFIXES`(market-temp·futures·investor-trend·industry-flow·market-participation·option-flow·us-quotes·sector-rotation·us-sector-rotation·theme-flow·theme-list)는 허용목록 회원도 통과. 종목 시세·호가·종목판·검색기·`/ws/quotes`는 관리자 유지.
-- 검증: `test/test_member_market_data.py`·`test_access_policy.py` 18 passed. `test_access_members_api.py` 2건은 변경 전과 동일한 기존 실패.
-- 배포: master → VM 자동 배포. 미완료: 실제 회원 계정 화면 확인은 사용자 로그인 필요.
-
 이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-17_reading_format_rollover.md).
+
+보존 추가: [전세계 증시 전 이력](history/WORK_HISTORY_2026-12-17_world_rollover.md).

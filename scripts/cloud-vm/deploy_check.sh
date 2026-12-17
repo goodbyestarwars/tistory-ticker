@@ -288,7 +288,7 @@ run_search_scan_refresh_after_deploy() {
   # 2026-09-15 실측(/health/load): 배포마다 도는 재스캔 rescan_patterns.py가 코어 약 50%를 3분 넘게 썼고,
   # 같은 창에서 FastAPI 수집기 전체는 약 1%였다. 검색 규칙 코드가 바뀐 배포에서만 다시 돈다.
   # 직전 배포 SHA를 모르거나 이 체크아웃에 없으면 예전처럼 돈다.
-  local scan_rule_paths="scripts/cloud-vm/pattern_detect.py scripts/cloud-vm/rescan_patterns.py scripts/cloud-vm/strategy_scan.py scripts/cloud-vm/etf_strategy_scan.py scripts/cloud-vm/invest_signal.py scripts/cloud-vm/invest_opinion.py scripts/cloud-vm/daily_scan_cache.py scripts/cloud-vm/scan_forward.py data/ :(exclude)data/company-profiles.js :(exclude)data/chart-history/ :(exclude)data/stock-stories.js :(exclude)data/stories/"
+  local scan_rule_paths="scripts/cloud-vm/pattern_detect.py scripts/cloud-vm/rescan_patterns.py scripts/cloud-vm/strategy_scan.py scripts/cloud-vm/etf_strategy_scan.py scripts/cloud-vm/invest_signal.py scripts/cloud-vm/invest_opinion.py scripts/cloud-vm/daily_scan_cache.py scripts/cloud-vm/scan_forward.py data/ :(exclude)data/world-map.js :(exclude)data/company-profiles.js :(exclude)data/chart-history/ :(exclude)data/stock-stories.js :(exclude)data/stories/"
   # shellcheck disable=SC2086  # 공백으로 나눈 경로 목록이라 일부러 따옴표를 뺀다
   if [ -n "${LAST_DEPLOYED:-}" ] && git cat-file -e "${LAST_DEPLOYED}^{commit}" 2>/dev/null \
       && git diff --quiet "$LAST_DEPLOYED" "$REMOTE" -- $scan_rule_paths; then
@@ -367,7 +367,7 @@ POST_CHECK=skipped
 #   GitHub Pages URL로 받아 재시작과 무관하지만, 앞으로 로컬로 읽는 파일이 생겨도 빠지지
 #   않게 디렉터리째 본다(data/ 변경은 드물다).
 # 회사 소개·종목 스토리 정적 자료는 브라우저 전용이다. 격주 데이터 갱신으로 VM을 재시작하거나 스캔하지 않는다.
-VM_WATCH_PATHS="scripts/cloud-vm/ data/ :(exclude)data/company-profiles.js :(exclude)data/chart-history/ :(exclude)data/stock-stories.js :(exclude)data/stories/ :(exclude)data/official-economic-calendar.js"
+VM_WATCH_PATHS="scripts/cloud-vm/ data/ :(exclude)data/world-map.js :(exclude)data/company-profiles.js :(exclude)data/chart-history/ :(exclude)data/stock-stories.js :(exclude)data/stories/ :(exclude)data/official-economic-calendar.js"
 
 api_deploy_window_protected() {
   local kst_dow kst_hm

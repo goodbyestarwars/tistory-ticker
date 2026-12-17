@@ -4219,6 +4219,14 @@ def news_image_endpoint(request: Request, url: str = Query(..., min_length=12, m
     return envelope(news_images.lookup(url))
 
 
+@app.get('/world-indices')
+def world_indices_endpoint(request: Request):
+    """Public broad-market indices only; no individual-stock or account data."""
+    _check_rate_limit('world_indices', request, max_per_window=30)
+    import world_indices
+    return envelope(world_indices.snapshot())
+
+
 @app.get('/domestic-news')
 def domestic_news_endpoint(
     request: Request,

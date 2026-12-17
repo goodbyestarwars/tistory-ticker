@@ -1278,6 +1278,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         return '<section class="home-dashboard home-editorial-page" aria-label="오늘의 시장 상황판">'
         + '<div class="home-market-toolbar">'
         + '<div class="home-market-switch" role="tablist" aria-label="메인 시장 전환">'
+        + '<button type="button" data-world-markets-open aria-label="전세계 증시" aria-haspopup="dialog"><span class="home-market-switch-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></span><span>전세계 증시</span></button>'
         + '<button type="button" data-home-market-switch="domestic" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇰🇷</span><span>한국증시</span></button><button type="button" data-home-market-switch="us" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇺🇸</span><span>미국증시</span></button><button type="button" data-home-market-switch="closed" role="tab"><span class="home-market-switch-icon" aria-hidden="true">📅</span><span>휴장</span></button>'
         + '</div><div class="home-switch-countdown" hidden role="timer" aria-live="off"></div></div>'
         + '<section class="home-closed-page" data-home-closed-page aria-label="시장 휴장" hidden>'
@@ -3378,6 +3379,16 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         button.setAttribute('aria-selected', active ? 'true' : 'false');
       });
     }
+    var worldButton = dashboardSection.querySelector('[data-world-markets-open]');
+    if (worldButton) worldButton.addEventListener('click', function () {
+      if (window.WorldMarkets) { window.WorldMarkets.open(worldButton); return; }
+      worldButton.disabled = true;
+      var script = document.createElement('script');
+      script.src = ((window.NineAsset && window.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/world-markets.js';
+      script.onload = function () { worldButton.disabled = false; if (window.WorldMarkets) window.WorldMarkets.open(worldButton); };
+      script.onerror = function () { worldButton.disabled = false; worldButton.title = '불러오지 못했습니다. 다시 눌러주세요.'; script.remove(); };
+      document.head.appendChild(script);
+    });
     dashboardSection.querySelectorAll('[data-home-market-switch]').forEach(function (button) {
       button.addEventListener('click', function () {
         var market = button.getAttribute('data-home-market-switch');
