@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>채권 이야기</title>
-<meta name="description" content="단기채·장기채 차이, 채권가격과 금리, 듀레이션, 장단기 금리 역전과 경기·주식시장에 미치는 영향을 그림으로 정리한다." />
+<meta name="description" content="단기채·장기채 차이, 채권가격과 금리, 듀레이션, 장단기 금리 역전, 무기명채권·전환사채(CB), 리픽싱과 주가·불공정거래 위험을 그림으로 정리한다." />
 <link rel="icon" type="image/svg+xml" href="https://goodbyestarwars.github.io/tistory-ticker/img/heart-monitor.svg?v=20260817-heart-monitor" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
@@ -26,7 +26,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <div class="learn-search" id="learn-search"></div>
 
   <h1>채권 이야기</h1>
-  <p class="legal-effective-date">단기채·장기채, 금리 역전, 듀레이션과 주식시장 · 설명 업데이트 2026-10-07</p>
+  <p class="legal-effective-date">단기채·장기채, 금리 역전, 듀레이션, 무기명채권과 전환사채 · 설명 업데이트 2026-12-17</p>
 
   <section class="learn-sec learn-sec--intro">
   <p>뉴스에서 "국채금리가 올랐다"는 말이 나오면 주식시장이 같이 흔들리는 걸 자주 본다. 그런데 채권이 정확히
@@ -242,6 +242,80 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   </section>
   <section class="learn-sec">
+  <h2 id="bearer-bond">무기명채권 · 이름이 없다는 것은 무슨 뜻일까</h2>
+  <p>친구에게 돈을 빌려주고 차용증에 이름을 적었다고 하자. 기명채권은 권리자의 이름을 표시하는 방식이고, 전통적인 무기명채권(bearer bond)은 증권에 권리자의 이름을 적지 않는 방식이다. 종이 증권 시대에는 증권의 소지와 권리 행사가 밀접했다. 그러나 오늘날 전자등록된 증권은 계좌부에 권리 내역이 남는다. <b>무기명식이라는 이름만으로 소유자가 추적 불가능하거나 불법 자금이라고 볼 수 없다.</b> 공개 공시와 등록기관의 권리 기록도 구분해야 한다.</p>
+  <p>채권을 나누는 기준은 여러 가지다. 무기명은 권리 표시 방식, 사모는 모집 방식, 전환사채는 주식으로 바꿀 권리가 있는지를 말한다. 서로 다른 기준이라 한 채권에 함께 붙을 수 있다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">구분 기준</th><th scope="col">종류</th><th scope="col">뜻</th></tr></thead>
+    <tbody>
+      <tr><td>권리 표시</td><td>기명 / 무기명</td><td>권리자 이름 표시 방식</td></tr>
+      <tr><td>모집 방식</td><td>공모 / 사모</td><td>공개 모집 또는 제한된 대상에 대한 모집</td></tr>
+      <tr><td>주식 연계</td><td>일반 회사채 / CB / BW / EB</td><td>원리금 중심 / 전환권 / 신주인수권 / 교환권</td></tr>
+      <tr><td>담보·보증</td><td>담보부 / 무보증 등</td><td>담보나 제3자 보증 등 신용보강 여부</td></tr>
+    </tbody>
+  </table>
+  <div class="learn-note"><b>공시의 긴 이름 읽기</b> '무기명식 이권부 무보증 사모 전환사채'는 이름을 표시하지 않는 형식·이자 지급 조건이 있는 채권·제3자 보증 없는 구조·사모 모집·주식 전환권이 결합된 표현이다. 이권부라도 표면금리가 0%일 수 있으므로 실제 이자 조건을 확인해야 한다. 무기명 자체가 주가 상승을 만드는 것은 아니다.</div>
+  <p class="in-small">전자증권법은 무기명식 전자등록증권도 별도로 규정한다. 실제 공시의 표현은 아래 설명 근거의 KIND 사업보고서에서 확인할 수 있다. 해당 기업을 불공정거래 사례로 지목하는 것은 아니다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="cb-stock-price">전환사채(CB) · 왜 주가가 오르면 채권자가 좋아할까</h2>
+  <p>일반 회사채는 주가가 오른다고 주식 차익을 직접 받지는 않는다. 반면 CB는 채권에 주식으로 바꿀 수 있는 권리가 붙는다. 회사는 일반 회사채보다 낮은 이자 등으로 자금을 조달할 수 있고, 투자자는 회사가 상환할 능력이 있다는 전제 아래 채권의 현금흐름과 주가 상승 가능성을 함께 평가한다.</p>
+  <p>가상의 회사가 전환가 5,000원에 CB 100억 원을 발행했다고 하자. 전액 전환할 수 있는 기간이며 전환가가 고정되고 전환비율 100%라고 가정한다. 전환하면 200만 주를 받는다.</p>
+  <p class="learn-math">전환 주식 수 = 전환 대상 원금 ÷ 전환가액 = 100억 원 ÷ 5,000원 = 200만 주</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">시장 주가</th><th scope="col">전환 주식 평가액</th><th scope="col">원금 대비 평가 차이</th></tr></thead>
+    <tbody><tr><td>3,000원</td><td>60억 원</td><td>−40억 원</td></tr><tr><td>5,000원</td><td>100억 원</td><td>0원</td></tr><tr><td>8,000원</td><td>160억 원</td><td>+60억 원</td></tr><tr><td>10,000원</td><td>200억 원</td><td>+100억 원</td></tr></tbody>
+  </table>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 520 245" role="img" aria-label="가상 CB 100억 원, 전환가 5000원, 주가 3000원일 때 전환가치 60억, 5000원 100억, 8000원 160억, 10000원 200억">
+      <text class="fig-ink" x="12" y="20">주가에 따른 전환 주식의 가치 (억 원)</text>
+      <path class="fig-line" d="M110 35 V209 H490"/>
+      <path class="fig-dash" d="M290 35 V209"/>
+      <text class="fig-sub" x="280" y="231">100</text><text class="fig-sub" x="462" y="231">200</text>
+      <text class="fig-sub" x="12" y="62">3,000원</text><rect class="fig-soft2" x="110" y="44" width="108" height="25" rx="4"/><text class="fig-ink" x="226" y="62">60</text>
+      <text class="fig-sub" x="12" y="101">5,000원</text><rect class="fig-soft2" x="110" y="83" width="180" height="25" rx="4"/><text class="fig-ink" x="298" y="101">100</text>
+      <text class="fig-sub" x="12" y="140">8,000원</text><rect class="fig-bar" x="110" y="122" width="288" height="25" rx="4"/><text class="fig-ink" x="406" y="140">160</text>
+      <text class="fig-sub" x="12" y="179">10,000원</text><rect class="fig-bar" x="110" y="161" width="360" height="25" rx="4"/><text class="fig-on-strong" x="430" y="179">200</text>
+    </svg><figcaption>점선은 원금 100억 원. 전환 주식 평가액만 비교한 가상 예시이며 실제 CB 가격·수익률은 아니다.</figcaption>
+  </figure>
+  <p>주가 8,000원에서 전환한 주식의 평가 차이는 60억 원이다. 실제 매도 가격, 유동성, 전환 가능 시점, 이자, 세금, 취득원가와 거래비용에 따라 실현손익은 다르다. 주가가 전환가보다 낮다고 채권 가치가 곧바로 60억 원이 되는 것도 아니다. 전환하지 않고 상환받을 권리가 남아 있을 수 있지만, 발행사가 부실하면 원리금도 잃을 수 있다.</p>
+  <div class="learn-note"><b>주가가 오를 유인과 실제 주가 상승은 다르다.</b> 성공적인 신규 투자·부채 재조달로 기업 가치가 좋아질 수 있지만, CB 발행 자체는 주식을 매수하는 주문이 아니다. 잠재 신주 부담이나 재무 불안 때문에 오히려 주가가 내려갈 수도 있다.</div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="cb-refixing">리픽싱과 오버행 · 기존 주주의 몫은 얼마나 줄까</h2>
+  <p>리픽싱은 계약과 규정에 따라 전환가액을 다시 조정하는 것이다. 주가 하락에 따른 하향 조정은 같은 원금으로 받을 주식 수를 늘린다. 위 가상 회사의 기존 주식이 1,000만 주라면 다음과 같다. 정수 주식 미만은 생략한다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">전환가</th><th scope="col">전환 신주</th><th scope="col">전체 주식 중 신주 비중</th></tr></thead>
+    <tbody><tr><td>5,000원</td><td>200만 주</td><td>16.7%</td></tr><tr><td>4,000원</td><td>250만 주</td><td>20.0%</td></tr><tr><td>3,500원</td><td>약 285.7만 주</td><td>22.2%</td></tr></tbody>
+  </table>
+  <p>전환 신주 비중 = 신주 수 ÷ (기존 주식 수 + 신주 수)다. 전환 후 기존 주주 지분율은 그만큼 상대적으로 희석된다. 전환 가능 주식이 미래에 시장에 나올 수 있다는 부담을 오버행(overhang)이라 한다. 실제 매도 여부는 별개다. 전환 시 이미 납입된 채권 원금이 주식으로 바뀌므로 같은 원금이 회사에 한 번 더 현금으로 들어오지는 않는다.</p>
+  <p>콜옵션은 약정된 매수청구권, 풋옵션은 약정된 조기상환청구권이다. 권리자와 조건을 읽어야 한다. 금융위원회는 2021년 사모 CB의 하향 리픽싱 후 주가 회복에 따른 상향 조정 의무와 최대주주 등의 콜옵션 제한을 도입했고, 2024년 12월 1일 시행 개정으로 행사자·재매각 등 공시와 전환가액 산정·조정 규율을 강화했다. 위 숫자는 고정 전환가를 가정한 비교이며 모든 계약에 하향 조정만 허용된다는 뜻이 아니다. 발행일과 계약별 적용 규정을 확인한다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="cb-manipulation">전환사채와 세력 · 정상 투자와 불공정거래의 경계</h2>
+  <p>주식시장에서 '세력'은 자금력이 있거나 함께 움직인다고 여겨지는 집단을 가리키는 비공식 표현이다. CB 인수자에는 정상적인 기관, 투자조합, 전략적 투자자도 있다. 전환차익을 기대하는 자체는 불법이 아니다. 다만 실질적으로 관련된 사람들의 이익을 위해 허위 정보를 유포하거나 인위적으로 시세를 형성하는 경우 불공정거래 문제가 발생한다.</p>
+  <p><b>실제 금융당국 사례:</b> 금융위원회는 2025년 3월 10일 코스닥 상장사 관련 조직적 부정거래 적발을 발표했다. 실질 없는 신규사업과 자금조달을 정상적인 투자처럼 알린 사건으로, 사모 CB·BW가 악용됐다고 밝혔다. 증권선물위원회는 2025년 2월 12일 검찰 고발과 과징금 조치를 의결했다. 이는 당국의 조치 발표이며 법원의 확정판결을 뜻하지 않는다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">관찰 항목</th><th scope="col">정상적인 설명 가능성</th><th scope="col">주의할 정황</th></tr></thead>
+    <tbody><tr><td>CB 발행</td><td>시설 투자·차환·운전자금</td><td>사업 규모에 비해 과도하고 실제 납입 불확실</td></tr><tr><td>인수자</td><td>사업 파트너·전문 투자기관</td><td>실질 관계가 불분명하거나 공시와 실제 관계 불일치</td></tr><tr><td>신사업 발표</td><td>기술·인력·예산·실행 계획 존재</td><td>실체 없는 테마성 홍보</td></tr><tr><td>주가 급등</td><td>실적 개선·정상적인 수급 변화</td><td>객관적 근거 없는 홍보와 함께 이상 거래 발생</td></tr></tbody>
+  </table>
+  <p>이 표는 위험을 확인하기 위한 관찰 기준이다. 하나의 정황이나 차트 모양만으로 조작, 내부자 연계 또는 범죄를 단정할 수 없다. 자본시장법상 시세조종·부정거래 여부는 구체적 거래 및 공시 등 증거와 당국 판단이 필요하다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="cb-disclosure-check">개인 투자자는 공시에서 무엇을 확인할까</h2>
+  <p>전자공시 DART와 거래소 KIND에서 전환사채권 발행결정, 정정공시, 전환가액 조정, 전환청구권 행사, 추가상장, 만기 전 취득 및 사업보고서의 미상환 CB 내역을 함께 본다. 한 회차뿐 아니라 남은 모든 회차의 잠재 신주를 확인한다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">확인 항목</th><th scope="col">읽는 이유</th></tr></thead>
+    <tbody><tr><td>실제 납입·자금 사용 목적</td><td>조달 결정과 납입 완료는 다르며 현금 사용처가 중요하다.</td></tr><tr><td>인수자·회사와의 관계</td><td>공시된 배정자와 특수관계, 변경 내역을 확인한다.</td></tr><tr><td>전환가·조정 하한·상향 조건</td><td>잠재 신주 규모와 조정 조건을 파악한다.</td></tr><tr><td>콜·풋옵션, 전환 기간, 추가상장</td><td>권리 귀속·상환 부담과 유통 가능 시점이 다르다.</td></tr><tr><td>미상환 잔액·기존 주식 수</td><td>회차별 전환가로 신주 수를 합산해 전체 희석 가능성을 살핀다.</td></tr><tr><td>현금흐름·부채·사업 진행</td><td>실제 기업의 가치 개선과 단기 기대를 구분한다.</td></tr></tbody>
+  </table>
+  <div class="learn-note"><b>함께 읽기</b> <a href="disclosure.html#x-cb">기업공시 이야기 · 전환사채가 지분을 얼마나 희석하나</a>, <a href="econ-money.html#rate-banks">경제 이야기 5장 · 기업의 자금 조달과 금리</a>. 채권의 이름보다 권리와 실제 자금 흐름을 읽는 것이 핵심이다.</div>
+  </section>
+
+  <section class="learn-sec">
   <h2 id="sec-7">국채 종류 - 한국 국고채와 미국 국채</h2>
   <p>같은 국채라도 만기별로 성격이 다르고, 나라마다 가리키는 이름도 다르다. 이 사이트의 "글로벌 시장지표"가
   보여주는 채권 네 종류를 정리하면 이렇다.</p>
@@ -342,6 +416,9 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <details class="in-quiz"><summary>1. 1년 뒤 10,300원을 받는 채권이 있다. 요즘 금리가 3%면 오늘 값은 10,000원이다. 금리가 5%로 오르면?</summary><p>10,300 ÷ 1.05 = 약 9,810원이다. 같은 돈을 받는 채권인데 금리가 오르니 오늘 값은 내려간다.</p></details>
   <details class="in-quiz"><summary>2. 금리가 1%p 오를 때 1년 만기 채권과 10년 만기 채권 중 어느 쪽 값이 더 많이 떨어질까?</summary><p>10년 만기다. 낮은 이자에 묶여 있는 기간이 길수록 손해가 커진다. 이것을 재는 숫자가 듀레이션이다.</p></details>
   <details class="in-quiz"><summary>3. 같은 3년 만기인데 국채는 연 3%, 어떤 회사채는 연 6%다. 3%p 차이는 왜 생길까?</summary><p>회사가 돈을 못 갚을 위험에 대한 값이다. 이 차이를 신용스프레드라 하고, 신용등급이 낮을수록 커진다.</p></details>
+  <details class="in-quiz"><summary>4. 무기명식 사모 CB라는 이유만으로 주가조작을 의심할 수 있을까?</summary><p>그 명칭만으로 판단할 수 없다. 권리 표시와 모집 방식, 전환권의 결합이며 정상적 자금조달에도 쓰인다. 공시의 실질과 거래 증거를 확인해야 한다.</p></details>
+  <details class="in-quiz"><summary>5. 전환가 5,000원, 원금 100억 원, 주가 8,000원일 때 전환 주식의 평가액은?</summary><p>200만 주 × 8,000원 = 160억 원. 원금 대비 평가 차이는 60억 원이나 실제 실현손익은 아니다.</p></details>
+  <details class="in-quiz"><summary>6. 기존 1,000만 주에 전환 신주 250만 주가 생기면 신주 비중은?</summary><p>250 ÷ 1,250 = 20%. 기존 주주의 합산 지분율은 80%가 된다. 실제 매도 여부는 별개다.</p></details>
   </section>
 
 <section class="learn-deep" aria-labelledby="bond-advanced">
@@ -373,13 +450,19 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <h2 id="sec-13">한 줄 정리</h2>
   <p>채권가격과 금리는 반대로 움직이고, 만기가 길수록 그 움직임이 더 크며(듀레이션), 신용등급이 낮을수록
   더 높은 금리(신용스프레드)를 요구한다. 금리가 오르면 채권의 수익률과 주식의 할인율도 바뀔 수 있다. 그래서 채권시장 뉴스는 주식시장에서도
-  중요하게 다뤄진다.</p>
+  중요하게 다뤄진다. 무기명식이라는 명칭만으로 주가 상승이나 조작을 설명할 수 없고, CB의 전환권·희석·공시와 실제 자금 흐름을 따로 읽어야 한다.</p>
 
   </section>
   <section class="learn-sec">
   <h2 id="sec-14">설명 근거</h2>
-  <p>2026-10-07 확인. 현재 금리나 침체 확률을 제시하는 실시간 데이터가 아니라 개념 설명이다.</p>
+  <p>2026-12-17 설명 보완. 금리와 CB 숫자는 개념 설명용 가상 값이며, 당국 조치와 제도 변경은 아래 공식 자료에 근거한다.</p>
   <ul>
+    <li><a href="https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=267561" target="_blank" rel="noopener">국가법령정보센터 · 전자증권법(2024년 말 시행본, 무기명식 전자등록증권)</a></li>
+    <li><a href="https://www.fsc.go.kr/po010101/81540" target="_blank" rel="noopener">금융위원회 · 전환사채 시장 건전성 제고방안(2024년)</a></li>
+    <li><a href="https://www.fsc.go.kr/po010102/83400" target="_blank" rel="noopener">금융위원회 · 전환사채 규정 개정 의결(2024-11-13)</a></li>
+    <li><a href="https://www.fsc.go.kr/no010101/84108" target="_blank" rel="noopener">금융위원회 · 사모 CB·BW 관련 부정거래 적발 및 조치(2025-03-10)</a></li>
+    <li><a href="https://kind.krx.co.kr/external/2026/03/16/002077/20260316005960/11011.htm" target="_blank" rel="noopener">KIND · 무기명식 사모 전환사채 공시 용어 사례(2026-03-16, 불공정거래 사례와 무관)</a></li>
+    <li><a href="https://dart.fss.or.kr/" target="_blank" rel="noopener">금융감독원 DART 전자공시</a></li>
     <li><a href="https://www.sec.gov/files/ib_interestraterisk.pdf" target="_blank" rel="noopener">SEC: 금리 변화와 채권의 만기 위험</a></li>
     <li><a href="https://www.newyorkfed.org/research/capital_markets/ycfaq.html" target="_blank" rel="noopener">뉴욕 연준: 장단기 금리차와 침체 지표</a></li>
     <li><a href="https://www.federalreserve.gov/econres/notes/feds-notes/predicting-recession-probabilities-using-the-slope-of-the-yield-curve-20180301.html" target="_blank" rel="noopener">연준: 금리차 해석과 예측의 한계</a></li>
