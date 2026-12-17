@@ -200,7 +200,7 @@
     var label = item.flashType || (item.kind === 'disclosure' ? '공시' : '속보');
     var href = safeHref(item.link) || '#';
     list.innerHTML = '<div class="app-news-timeline hen-breaking-timeline" aria-live="polite">'
-      + '<a class="app-news-event hen-breaking-row hen-breaking-row--active" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">'
+      + '<a data-news-image="' + escapeHtml(item.image || item.thumbnail || '') + '" class="app-news-event hen-breaking-row hen-breaking-row--active" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">'
       + '<div class="app-news-date"><strong>' + escapeHtml(dateLabel(item.pubDate, currentMarket())) + '</strong><small>' + escapeHtml(flashTimeLabel(item.pubDate)) + '</small></div>'
       + '<div class="app-news-rail"><i class="is-latest"></i></div>'
       + '<div class="app-news-body"><div class="app-news-meta"><b class="app-news-type app-news-type--' + (label === '공시' ? '공시' : '뉴스') + '">' + escapeHtml(label) + '</b></div><strong>' + escapeHtml(item.title_ko || item.title) + '</strong></div>'

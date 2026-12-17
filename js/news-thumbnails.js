@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   if (global.NineNewsThumbnails || !global.NineHttp || !global.NineUI) return;
-  var selector = 'a.hen-regular, a.mn-row, a.ss-news-item, a.cm-news-item, a.wd-news-title, article.sn-news-timeline-event[data-news-url]';
+  var selector = 'a.hen-regular, a.hen-breaking-row, a.mn-row, a.ss-news-item, a.cm-news-item, a.wd-news-title, article.sn-news-timeline-event[data-news-url]';
   var seen = new WeakSet(), jobs = [], active = 0, memo = new Map(), timer;
   var base = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
   var styleReady = global.NineUI.loadStyle(base + 'css/news-thumbnails.css').then(function () { return true; }, function () { return false; });
