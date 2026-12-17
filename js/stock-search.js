@@ -623,6 +623,25 @@
     });
   }
 
+  // 일봉이 긴 기간(3년·5년·전체)이나 좁은 창에서 1px 아래로 뭉개져 하루하루 구분이 안 되던 문제(2026-12-17 사용자 지적).
+  // 선택 기간을 그대로 그리면 봉 간격이 5px 미만일 때 최근 봉부터 하루 봉이 보이는 폭(7px)으로 보여 주고,
+  // 나머지 과거는 왼쪽으로 끌거나 휠로 축소해 본다. 자료·기간 선택값은 바꾸지 않는다.
+  var READABLE_BAR_PX = 7, MIN_BAR_PX = 5;
+  function keepDailyBarsReadable(chart, container, bars, range, timeframe) {
+    if (timeframe !== 'day' || !bars || !bars.length || !range) return;
+    var width = 0;
+    try { width = chart.timeScale().width(); } catch (e) {}
+    if (!width) width = (container.clientWidth || 0) - 70;
+    if (width <= 0) return;
+    var count = 0;
+    for (var i = 0; i < bars.length; i++) if (bars[i].date >= range.from && bars[i].date <= range.to) count++;
+    var status = container.parentElement && container.parentElement.querySelector('.nine-chart-range-status');
+    if (!count || width / count >= MIN_BAR_PX) { if (status && /^하루 봉/.test(status.textContent)) status.textContent = ''; return; }
+    var fit = Math.max(20, Math.floor(width / READABLE_BAR_PX));
+    chart.timeScale().setVisibleLogicalRange({ from: bars.length - fit, to: bars.length + 2 });
+    if (status && !status.textContent) status.textContent = '하루 봉이 보이게 최근 ' + fit + '일부터 표시 · 왼쪽으로 끌거나 휠로 축소';
+  }
+
   function init() {
     var container = document.querySelector(CONTAINER_SELECTOR);
     if (!container) return;
@@ -3664,6 +3683,7 @@
       if (timeframe !== 'minute' && global.NineChartData && (/^[0-9A-Z]{6}$/i.test(String(state.selectedCode || '')) || isUsChart)) {
         var visibleDates = global.NineChartData.rangeDates(bars, state.selectedCode);
         if (visibleDates) chart.timeScale().setVisibleRange(visibleDates);
+        if (visibleDates && !savedRange) keepDailyBarsReadable(chart, container, bars, visibleDates, timeframe);
         // 2026-12-12 모바일 DB(012030): 차트 탭이 숨은 채(폭 0) 그려지면 선택 기간이 맞지 않아 1년인데 약 2년 폭으로 열렸다.
         // 처음 보이게 될 때 한 번만 같은 기간을 다시 맞춘다(그 사이 사용자가 바꾼 범위는 rangeDates의 viewportOverrides가 우선).
         if (visibleDates && !container.clientWidth && typeof ResizeObserver === 'function') {
@@ -3673,7 +3693,7 @@
             rangeFixObserver.disconnect();
             if (state.selectedCode !== rangeFixCode || !container.isConnected) return;
             var again = global.NineChartData.rangeDates(bars, rangeFixCode);
-            if (again) try { chart.timeScale().setVisibleRange(again); } catch (e) {}
+            if (again) try { chart.timeScale().setVisibleRange(again); keepDailyBarsReadable(chart, container, bars, again, timeframe); } catch (e) {}
           });
           rangeFixObserver.observe(container);
         }
