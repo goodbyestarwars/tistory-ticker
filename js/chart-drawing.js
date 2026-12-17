@@ -322,8 +322,7 @@
     if (opts.title) overlay.title = opts.title;
     container.appendChild(overlay);
 
-    // Purchase uses the existing left-click horizontal-line tool.
-    overlay.ncTogglePurchaseLine = function () { setMode(d.mode === 'hline' ? null : 'hline'); };
+    if (tools.indexOf('hline') !== -1) overlay.ncPromptPurchaseLine = promptPurchaseLine;
     // ---- 크기 ----
     function measure() {
       if (opts.bounds === 'pricePane') {
@@ -360,6 +359,25 @@
     function persist() {
       writeShapesLocal(store, d);
       if (d.sync) scheduleDrawingPush(d);
+    }
+
+    function addHorizontalLine(price) {
+      d.hlines.push({ price: price });
+      persist();
+    }
+
+    function promptPurchaseLine() {
+      if (detached) return;
+      var typed = global.prompt('매입가를 입력하세요');
+      if (typed == null) return;
+      var amount = typed.trim().replace(/,/g, '');
+      var price = Number(amount);
+      if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(amount) || !isFinite(price) || price <= 0) {
+        global.alert('0보다 큰 매입가를 입력하세요.');
+        return;
+      }
+      addHorizontalLine(price);
+      redraw();
     }
 
     // ---- 그리기 ----
@@ -543,8 +561,6 @@
 
     // ---- 도구 상태·단추 ----
     function paintButtons(mode) {
-      var purchase=container.parentElement&&container.parentElement.querySelector('[data-chart-purchase]');
-      if(purchase)purchase.setAttribute('aria-pressed',mode==='hline'?'true':'false');
       MODES.forEach(function (m) {
         var btn = buttons[m];
         if (!btn) return;
@@ -794,8 +810,7 @@
         var inPlot = event.clientX >= hRect.left && event.clientX <= hRect.right && event.clientY >= hRect.top && event.clientY <= hRect.bottom;
         var hPrice = series.coordinateToPrice(event.clientY - hRect.top);
         if (!cancelled && inPlot && Number(hPrice) > 0 && isFinite(Number(hPrice))) {
-          d.hlines.push({ price: Number(hPrice) });
-          persist();
+          addHorizontalLine(Number(hPrice));
         }
         d.hlineDraft = null; d.hlinePreview = null;
         redraw();
@@ -925,7 +940,7 @@
         if (btn.classList) btn.classList.remove('is-active');
         if (btn.hasAttribute ? btn.hasAttribute('aria-pressed') : MODES.indexOf(m) > -1) btn.setAttribute('aria-pressed', 'false');
       });
-      overlay.ncTogglePurchaseLine = null;
+      overlay.ncPromptPurchaseLine = null;
       layers = [];
       if (overlay.remove) overlay.remove();
     }
