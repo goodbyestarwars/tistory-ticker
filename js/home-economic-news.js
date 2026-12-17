@@ -194,17 +194,41 @@
     state.flashTimer = null;
   }
 
+  // Compare source markup, not live innerHTML: thumbnail decoration changes the DOM.
+  // Repeated WS/REST packets must keep loaded images, focus and list scroll intact.
+  function updateNewsList(list, html) {
+    if (list._henMarkup === html) return;
+    var next = document.createElement('div');
+    next.innerHTML = html;
+    var previous = new Map();
+    list.querySelectorAll('a.app-news-event').forEach(function (row) {
+      if (row._henSource) previous.set(row._henSource, row);
+    });
+    next.querySelectorAll('a.app-news-event').forEach(function (row) {
+      var source = row.outerHTML;
+      var retained = previous.get(source);
+      if (retained) {
+        row.replaceWith(retained);
+        previous.delete(source);
+      } else row._henSource = source;
+    });
+    var scrollTop = list.scrollTop;
+    list.replaceChildren.apply(list, Array.from(next.childNodes));
+    list.scrollTop = scrollTop;
+    list._henMarkup = html;
+  }
+
   function renderFlashRow(item) {
     var list = state.mount && state.mount.querySelector('[data-hen-breaking-list]');
     if (!list || !item) return;
     var label = item.flashType || (item.kind === 'disclosure' ? '공시' : '속보');
     var href = safeHref(item.link) || '#';
-    list.innerHTML = '<div class="app-news-timeline hen-breaking-timeline" aria-live="polite">'
+    updateNewsList(list, '<div class="app-news-timeline hen-breaking-timeline" aria-live="polite">'
       + '<a data-news-image="' + escapeHtml(item.image || item.thumbnail || '') + '" class="app-news-event hen-breaking-row hen-breaking-row--active" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">'
       + '<div class="app-news-date"><strong>' + escapeHtml(dateLabel(item.pubDate, currentMarket())) + '</strong><small>' + escapeHtml(flashTimeLabel(item.pubDate)) + '</small></div>'
       + '<div class="app-news-rail"><i class="is-latest"></i></div>'
       + '<div class="app-news-body"><div class="app-news-meta"><b class="app-news-type app-news-type--' + (label === '공시' ? '공시' : '뉴스') + '">' + escapeHtml(label) + '</b></div><strong>' + escapeHtml(item.title_ko || item.title) + '</strong></div>'
-      + '</a></div>';
+      + '</a></div>');
   }
 
   function startFlashTicker() {
@@ -238,7 +262,7 @@
       state.flashRows = [];
       state.flashKey = '';
       state.flashIndex = 0;
-      list.innerHTML = '';
+      updateNewsList(list, '');
       if (breaking) breaking.hidden = true;
       return;
     }
@@ -254,6 +278,7 @@
     } else if (state.flashIndex >= rows.length) {
       state.flashIndex = 0;
     }
+    state.flashRows = rows;
     renderFlashRow(state.flashRows[state.flashIndex]);
     if (changed || !state.flashTimer) startFlashTicker();
   }
@@ -285,13 +310,13 @@
     // 접힌 건은 DOM에 두지 않는다. 갱신 때마다 보이는 건수만 다시 그린다.
     rows = rows.slice(0, compact() ? Math.min(state.shown, available) : pcLimit);
     if (!rows.length) {
-      list.innerHTML = '<p class="home-card-state">' + (!global.NineNewsStocks && (items || []).length ? '경제 뉴스 분류 자료를 확인하는 중입니다.' : '현재 표시할 경제 뉴스가 없습니다.') + '</p>';
+      updateNewsList(list, '<p class="home-card-state">' + (!global.NineNewsStocks && (items || []).length ? '경제 뉴스 분류 자료를 확인하는 중입니다.' : '현재 표시할 경제 뉴스가 없습니다.') + '</p>');
       return;
     }
     var groups = { am: [], pm: [] };
     rows.forEach(function (item) { groups[periodKey(item.pubDate, market)].push(item); });
     var groupLabels = { am: '오전', pm: '오후' };
-    list.innerHTML = '<div class="app-news-timeline hen-timeline">' + ['am', 'pm'].map(function (period) {
+    updateNewsList(list, '<div class="app-news-timeline hen-timeline">' + ['am', 'pm'].map(function (period) {
       if (!groups[period].length) return '';
       return '<div class="hen-period"><h4>' + groupLabels[period] + '</h4>' + groups[period].map(function (item) {
         var stocks = articleStocks(item);
@@ -311,7 +336,7 @@
         ? '<div class="hen-more">' + (rows.length < available
           ? '<button type="button" data-hen-more-btn>더보기 <small>' + rows.length + '/' + available + '</small></button>'
           : '<a href="/pages/main-news">전체 뉴스 보기 →</a>') + '</div>'
-        : '');
+        : ''));
     if (updated) updated.textContent = (window.NineTime && window.NineTime.updated(new Date())) || '';
     fitDesktopRows();
   }
@@ -618,7 +643,7 @@
     }).catch(function () {
       if (generation !== state.loadGeneration || state.market !== market || currentMarket() !== market) return;
       var list = state.mount && state.mount.querySelector('[data-hen-list]');
-      if (list && !list.querySelector('.hen-row')) list.innerHTML = '<p class="home-card-state">경제 뉴스를 잠시 불러오지 못했습니다.</p>';
+      if (list && !list.querySelector('.hen-row')) updateNewsList(list, '<p class="home-card-state">경제 뉴스를 잠시 불러오지 못했습니다.</p>');
     });
     var marketRequest = fetchJson(marketUrl).then(function (json) {
       if (generation !== state.loadGeneration || state.market !== market || currentMarket() !== market) return;
