@@ -3,7 +3,7 @@
   'use strict';
   if (global.WorldMarkets) return;
   var base = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
-  var escape = global.NineUI.escapeHtml, dialog, back, pending, assets, timer, busy = false;
+  var escape = global.NineUI.escapeHtml, dialog, back, pending, assets, timer, busy = false, centeredFor = '';
   var state = {items:[], region:'all', selected:'kr', code:null};
   var core = {de:[22,115],fr:[24,225],cn:[345,74],kr:[516,160],hk:[337,287],jp:[671,265],au:[535,448],ca:[983,65],us:[925,201],br:[1005,408]};
   function finite(n) { return n != null && Number.isFinite(Number(n)); }
@@ -22,6 +22,16 @@
       group.rows.push(row);
     });
     return grouped;
+  }
+  function centerSelection() {
+    if (!dialog || !dialog.open) return;
+    var scroll=dialog.querySelector('.wm-scroll'), r=state.items.find(function(r){return r.iso===state.selected;});
+    if (!r || !scroll.firstChild) return;
+    var key=state.selected+':'+scroll.clientWidth;
+    if (key===centeredFor) return;
+    var lon=r.lon>330?r.lon-360:r.lon;
+    scroll.scrollLeft=Math.max(0,((lon+30)/360)*scroll.scrollWidth-scroll.clientWidth/2);
+    centeredFor=key;
   }
   function draw() {
     var groups = countries(), filter = state.region, points = [];
@@ -50,6 +60,7 @@
     }
     dialog.querySelector('[data-wm-list]').innerHTML=groups.filter(function(g){return filter==='all'||filter===g.region;}).map(function(g){return '<section class="wm-country-block"><button type="button" class="wm-country-name" data-wm-country="'+g.iso+'">'+flag(g.iso)+escape(g.country)+'</button>'+g.rows.map(function(r){return '<button type="button" class="wm-list-row" data-wm-index="'+escape(r.code)+'"><span>'+escape(r.name)+'<small>'+escape(r.asOfDate||status(r))+(r.status==='stale'?' · 갱신 실패':'')+'</small></span><span class="wm-list-value '+tone(r)+'"><b>'+escape(value(r))+'</b><strong>'+escape(rate(r))+'</strong></span></button>';}).join('')+'</section>';}).join('');
     dialog.querySelectorAll('[data-wm-region]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.wmRegion===state.region));});
+    centerSelection();
   }
   function selectCountry(iso) { state.selected=iso; state.code=null; draw(); }
   function load() {
@@ -87,6 +98,7 @@
     dialog.addEventListener('keydown',function(e){var g=e.target.closest('g[data-wm-country]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectCountry(g.dataset.wmCountry);}});
     dialog.addEventListener('close',function(){clearTimeout(timer);if(back&&back.isConnected)back.focus();});
     document.addEventListener('visibilitychange',function(){clearTimeout(timer);if(!document.hidden&&dialog.open)load();});
+    global.addEventListener('resize',centerSelection);
   }
   function ready() {
     if (assets) return assets;
