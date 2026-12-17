@@ -402,6 +402,7 @@ dict 구성을 함께 대조한다.
 | Method | Endpoint | 인증 | 역할 |
 |---|---|---|---|
 | GET | `/domestic-news` | 없음 | 국내 일반뉴스·DART 공시. `hours`(기본 24, 1~168): 뉴스 발행시각 창, 응답 `newsWindowHours`에 반영(2026-11-13, 종목정보 패널은 168) |
+| GET | `/world-indices` | 없음 | KIS 전세계 지수28국가·지역/36개. 고정목록·5분공유캐시·요청시 직렬갱신, asOfDate/receivedAt/status, liveVerified=false. 국내는 기존KIS 일봉저장 재사용. [계약](docs/WORLD_MARKETS_2026-12-17.md) |
 | GET | `/news-image` | 없음 | 공개 기사 대표 이미지 메타데이터. `url` 최대2048자, `data.image/status`(ok/unavailable/busy). 본문/이미지 프록시 없음. IP100회/분, 공개 주소 검증·IP고정·메모리 캐시. [명세](docs/NEWS_THUMBNAILS_2026-12-17.md) |
 | GET | `/foreign-news` | 없음 | 미국·글로벌 일반뉴스 |
 | GET | `/market-board` | 관리자 세션 또는 내부 API 키 | 시장별 종목판·업종 TOP (기존 접근 정책의 제한 시세) |
