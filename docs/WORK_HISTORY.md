@@ -1,3 +1,7 @@
+## 2026-12-18 KST 전 세계 증시 새 창
+- 모달 제목 오른쪽 ‘새 창 ↗’ 추가. 같은 홈 접근 판정 후 기존 world-markets 모듈을 전체 창으로 재사용하며 지역/국가/지수 선택을 URL로 전달한다. 성공 시 원래 모달만 닫고 기존 홈 시장 선택 유지, 차단 시 모달 유지·안내. 새 창은 홈 대시보드 초기화를 건너뛰며 원래 API/캐시·닫힘/숨김 갱신 규칙 유지. skin.html/VM 변경 없음.
+- 검증: 변경 JS 구문·UTF-8·공통 모듈 호출/새 창 경로 정적 확인. master→Pages 대상. 실제 PC/모바일 렌더·CI·운영 배포는 별도 확인 필요.
+
 ## 2026-12-17 KST 홈 뉴스 자동 갱신 깜박임
 - 사용자: 모바일 웹 홈 뉴스 깜박임. WS/REST·시장판 재수신 시 동일한 뉴스도 innerHTML로 목록·속보를 교체해 썸네일을 다시 붙이는 경로 확인. 원본 마크업이 같으면 DOM 유지, 새 기사 수신 때도 변경 없는 기사 노드/이미지 재사용·스크롤 보존. 속보 동일 ID의 번역/제목 수정도 반영. 기존 조회·회전 주기·필터·시장 전환·더보기 유지.
 - 검증: 실제 수정 함수 브라우저 회귀6건 통과(동일20회 교체0, 이미지/포커스/스크롤 유지, 새 기사·번역·빈 목록). 관련성/홈시장/툴바/UTF8/구문 통과. 기존 news_24h/news_week 테스트는 변경 없는 HEAD에서도 실패, 이번 범위 밖 기대값 문제로 유지. 배포는 master→Pages, 서버/주문/스킨 변경 없음. PR#1643 최종266bfb47/병합26b11d5a. 최종 CI50061478092 regression2분1초·browser52초, offline50061478134 1분53초·GitGuardian 통과. Pages50061506603 성공, 운영이 참조하는 버전 URL의 JS 원본 일치. 공개 Pages 회귀 화면에서 PC/390px 각각6건 통과. 실제 홈34행 로드 확인하나 해당 브라우저는 구 캐시(stableRender=false)로 새 동작의 홈 직접 검증은 미완료.
@@ -317,9 +321,4 @@
 - 검증: 로컬 `test/home-editorial-cards.html` PC 1024px 카드 194×235·그림 22/22·쪽수 01/03, 모바일 375px 152×184·01/06→02/06 넘김, 다크 대비 확인. `test_mobile_home_story_card.js`(기대값 갱신)·`test_utf8_asset_guard` 통과. `test_site_interactions.js`(8 fail)·`test_ui_ia` beginner_study·`test_common_spacing` carousel 2건은 변경 전 origin/master와 같은 기존 실패.
 - 배포: master → Pages. 미완료: 없음(운영 반영은 아래 보고 기준).
 
-## 2026-12-11 KST 미국 홈 현물/선물 토글이 정규장 밖에서 안 바뀌던 문제
-
-- 목적: 사용자 지적 "선물 --> 현물 안바뀌네".
-- 원인: #1582로 정규장 밖에도 지수 카드를 보이게 했지만, [현물] 선택의 정규장 밖 분기가 CME 선물로 떨어져 [선물]과 같은 카드를 그렸다.
-- 변경: `js/skin-main.js` [현물]의 정규장 밖 = 23시간 현물 ETF(QQQ·SPY·SOXX, 기존 체결 상태 표시 재사용), 정규장 = 공식 지수 유지, [선물] = CME(다우 포함) 유지. `test/test_us_23h_ui.js` 기대값 갱신.
-- 검증: `node --check`, `test_us_23h_ui`·`test_utf8_asset_guard` 통과. `test_home_us_third_index`는 수정 전과 같이 실패(테스트 문맥에 homeUsSourcePref 없음).
+이전 이력 보존: [2026-12-18 전 세계 증시 새 창 작업 전 보존본](history/WORK_HISTORY_2026-12-18_world_popup_rollover.md).

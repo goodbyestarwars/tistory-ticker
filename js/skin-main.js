@@ -576,6 +576,37 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
    공개 4개 화면·일반 글은 기다리지 않고 바로 시작한다. 게이트 로드 실패 시에도 데이터는 서버 API가 막는다. */
 (function nineAccessBoot() {
   function start() {
+  function openWorldMarkets(button) {
+    if (window.WorldMarkets) { window.WorldMarkets.open(button); return; }
+    if (button.disabled) return;
+    button.disabled = true;
+    var script = document.createElement('script');
+    script.src = ((window.NineAsset && window.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/world-markets.js';
+    script.onload = function () {
+      button.disabled = false;
+      if (window.WorldMarkets) window.WorldMarkets.open(button);
+      else button.title = '불러오지 못했습니다. 다시 눌러주세요.';
+    };
+    script.onerror = function () {
+      button.disabled = false;
+      button.title = '불러오지 못했습니다. 다시 눌러주세요.';
+      if (button.hasAttribute('data-wm-popup-retry')) button.textContent = '전 세계 증시 다시 불러오기';
+      script.remove();
+    };
+    document.head.appendChild(script);
+  }
+  // 같은 홈 접근 판정 이후에만 새 창을 초기화하고, 홈 대시보드의 별도 조회는 시작하지 않는다.
+  if ((location.pathname === '/' || location.pathname === '') && new URLSearchParams(location.search).get('world-markets') === '1') {
+    document.title = '전 세계 증시';
+    var worldRetry = document.createElement('button');
+    worldRetry.type = 'button';
+    worldRetry.setAttribute('data-wm-popup-retry', '');
+    worldRetry.textContent = '전 세계 증시 불러오기';
+    worldRetry.addEventListener('click', function () { openWorldMarkets(worldRetry); });
+    document.body.prepend(worldRetry);
+    openWorldMarkets(worldRetry);
+    return;
+  }
 /* DCF uses the existing page-body mount pattern. Create /page/dcf in Tistory;
    code, styles and per-company disclosures are maintained on GitHub Pages. */
 (function loadDcfPage() {
@@ -3380,15 +3411,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       });
     }
     var worldButton = dashboardSection.querySelector('[data-world-markets-open]');
-    if (worldButton) worldButton.addEventListener('click', function () {
-      if (window.WorldMarkets) { window.WorldMarkets.open(worldButton); return; }
-      worldButton.disabled = true;
-      var script = document.createElement('script');
-      script.src = ((window.NineAsset && window.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/world-markets.js';
-      script.onload = function () { worldButton.disabled = false; if (window.WorldMarkets) window.WorldMarkets.open(worldButton); };
-      script.onerror = function () { worldButton.disabled = false; worldButton.title = '불러오지 못했습니다. 다시 눌러주세요.'; script.remove(); };
-      document.head.appendChild(script);
-    });
+    if (worldButton) worldButton.addEventListener('click', function () { openWorldMarkets(worldButton); });
     dashboardSection.querySelectorAll('[data-home-market-switch]').forEach(function (button) {
       button.addEventListener('click', function () {
         var market = button.getAttribute('data-home-market-switch');
