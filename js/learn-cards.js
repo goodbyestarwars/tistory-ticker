@@ -48,11 +48,14 @@
      왼쪽 칸(고정)에 장 제목과 단락 목록, 오른쪽 칸에 본문. 화면 40% 선을 지난 단락의 목록 줄만 .is-on(검정).
      원본 노드를 옮기기만 하므로 id·details·SVG·링크는 그대로. 넓은 화면 배치는 css/learn-cards.css .lsk-*. */
   function buildSideLayout() {
-    var secs0 = Array.prototype.filter.call(wrap.children, function (n) {
-      return n.matches && n.matches('section.learn-sec, section.learn-deep');
-    });
-    var heads = secs0.filter(function (s) { return s.querySelector(':scope > h2'); });
-    if (heads.length < 2) return;
+    var children = Array.prototype.slice.call(wrap.children);
+    var start = children.findIndex(function (n) { return n.matches('section.learn-sec, section.learn-deep'); });
+    if (start < 0) return;
+    var nodes = [];
+    for (var i = start; i < children.length; i++) {
+      if (children[i].matches('.learn-nav, .legal-contact, script')) break;
+      nodes.push(children[i]);
+    }
     var h1a = wrap.querySelector(':scope > h1');
     var layout = el('div', 'lsk-layout');
     var aside = el('aside', 'lsk-aside');
@@ -61,10 +64,17 @@
     var list = el('ol', 'lsk-toc');
     aside.appendChild(list);
     layout.appendChild(aside); layout.appendChild(main);
-    wrap.insertBefore(layout, secs0[0]);
+    wrap.insertBefore(layout, nodes[0]);
+    // 단락 밖의 '한 줄 정리'와 문단도 원래 순서대로 같은 본문 칼럼으로 이동한다.
+    var loose = null;
+    nodes.forEach(function (n) {
+      if (n.matches('section.learn-sec, section.learn-deep')) { loose = null; main.appendChild(n); }
+      else if (n.matches('h2')) { loose = el('section', 'learn-sec'); main.appendChild(loose); loose.appendChild(n); }
+      else if (loose) loose.appendChild(n);
+      else main.appendChild(n);
+    });
     var items = [];
-    secs0.forEach(function (s) {
-      main.appendChild(s);
+    Array.prototype.forEach.call(main.children, function (s) {
       var h = s.querySelector(':scope > h2');
       if (!h) return;
       var li = el('li'), a = el('a', null, h.textContent.replace(/\s+/g, ' ').trim());
@@ -72,6 +82,12 @@
       a.addEventListener('click', function (ev) { ev.preventDefault(); s.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       li.appendChild(a); list.appendChild(li); items.push({ sec: s, li: li });
     });
+    root.classList.add('lsk-on');
+    if (items.length < 2) {
+      wrap.insertBefore(main, layout); layout.remove(); main.classList.add('lsk-single');
+      return;
+    }
+    wrap.classList.add('lsk-has-layout');
     var ticking = false;
     function mark() {
       ticking = false;
@@ -82,7 +98,6 @@
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });
     window.addEventListener('resize', mark);
     mark();
-    root.classList.add('lsk-on');
   }
 
   var h1 = wrap.querySelector(':scope > h1');
