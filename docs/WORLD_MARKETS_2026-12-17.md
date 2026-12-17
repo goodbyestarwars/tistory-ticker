@@ -70,3 +70,7 @@
 ## 국기 보완
 
 기존 주요10개 외18개 국가·지역도 정적 SVG 국기를 추가한다. 상세 선택과 전체 목록에서 영문코드 대체 표시. 유로존은 EU기를 사용한다. 추가 벡터는 flag-icons(MIT, https://github.com/lipis/flag-icons), 라이선스 원문은 FLAG_ICONS_LICENSE.txt. SVG 내부 ID를 국가별로 구분해 충돌을 막고, 28개 전체 코드와 지도 자료를 대조했다. 브라우저 국기 이모지/외부 이미지 호출 없이 기존 자료에서 렌더한다.
+
+
+- 국기/문구 후속 PR [#1642](https://github.com/goodbyestarwars/tistory-ticker/pull/1642): b2df8d69 → master2571e1da. CI50057041772 regression/calendar-browser/GitGuardian 성공, Pages50057574289 성공. 공개 skin-main/world-markets/world-map 파일의 새 문구와 flagCodes 확인.
+- 로컬 실제 모듈 렌더에서28개 국기, 영문코드 대체0, SVG 참조 누락0 및 유럽13개/EU기 확인. 버튼은 전 세계 증시로 띄어쓰기 수정, 공통 글꼴13px·자간normal·아이콘 간격6px 유지. 운영 Edge의 스타일 수치는 확인했으나 이전 캐시 문구가 남고 이후 브라우저 제어 시간 초과가 발생해 새 화면 최종 확인은 미완료. API/Oracle 변경 없음.
