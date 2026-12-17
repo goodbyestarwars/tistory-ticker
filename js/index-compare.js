@@ -115,8 +115,8 @@
     function V(l, p) { return level ? p[3] : (p[3] / base[l.s.key] - 1) * 100; }
     function rel(l, p) { return (p[3] / base[l.s.key] - 1) * 100; }
     root._rel = rel; root._V = V;
-    var plotT = g.T, plotB = g.H - g.B, gap = level && lines.length > 1 ? 22 : 0;
-    var laneH = level ? (plotB - plotT - gap * Math.max(0, lines.length - 1)) / Math.max(1, lines.length) : plotB - plotT;
+    var plotT = g.T, plotB = g.H - g.B, gap = 0;
+    var laneH = plotB - plotT;
     function scale(list, top, h, withZero) {
       var min = Infinity, max = -Infinity;
       list.forEach(function (l) { l.pts.forEach(function (p) { if (p[0] < s || p[0] > e) return; var v = V(l, p); if (v < min) min = v; if (v > max) max = v; }); });
@@ -125,7 +125,8 @@
       return { min: min, max: max, top: top, h: h, Y: function (v) { return top + h * (max - v) / (max - min); } };
     }
     var scales = {};
-    if (level) lines.forEach(function (l, i) { scales[l.s.key] = scale([l], plotT + i * (laneH + gap), laneH, false); });
+    // 지수값: 한 화면에 겹쳐 그리되 지수마다 세로축을 따로 맞춰 하루하루 출렁임을 같은 높이로 비교한다(2026-12-17 사용자 예시 그래프).
+    if (level) lines.forEach(function (l) { scales[l.s.key] = scale([l], plotT, laneH, false); });
     else { var sh = scale(lines, plotT, laneH, true); lines.forEach(function (l) { scales[l.s.key] = sh; }); }
     root._X = X; root._g = g; root._scales = scales;
     var out = '<defs>';
@@ -143,13 +144,9 @@
       }
       return r;
     }
-    if (level) {
-      lines.forEach(function (l, i) {
-        var sc = scales[l.s.key];
-        if (i) out += '<line x1="' + g.L + '" x2="' + (g.W - g.R) + '" y1="' + (sc.top - gap / 2).toFixed(1) + '" y2="' + (sc.top - gap / 2).toFixed(1) + '" class="ic-sep"/>';
-        out += ticksFor(sc, Math.max(2, Math.min(4, Math.floor(laneH / 34))));
-        out += '<text x="' + (g.L + 6) + '" y="' + (sc.top + 13).toFixed(1) + '" class="ic-lane" fill="' + l.s.color + '">' + esc(l.s.label) + '</text>';
-      });
+    if (level && lines.length) {
+      out += ticksFor(scales[lines[0].s.key], 8);
+      tickTxt.forEach(function (k) { k.t = k.t.replace('class="ic-tick"', 'class="ic-tick" style="fill:' + lines[0].s.color + '"'); });
     } else if (lines.length) out += ticksFor(scales[lines[0].s.key], 12);
     var ticks = Math.max(2, Math.min(6, Math.floor((g.W - g.L - g.R) / 110)));
     for (var k = 0; k <= ticks; k++) {
@@ -164,7 +161,6 @@
       if (vis.length < 2) return;
       var d = vis.map(function (p, j) { return (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + sc.Y(V(l, p)).toFixed(1); }).join('');
       var first = vis[0], last = vis[vis.length - 1], bottom = sc.top + sc.h;
-      if (level) out += '<path d="' + d + 'L' + X(last[0]).toFixed(1) + ' ' + bottom.toFixed(1) + 'L' + X(first[0]).toFixed(1) + ' ' + bottom.toFixed(1) + 'Z" fill="url(#icg' + i + ')"/>';
       out += '<path d="' + d + '" stroke="' + l.s.color + '" class="ic-line"/>';
       var endP = null; vis.forEach(function (p) { if (p[0] <= e) endP = p; });
       if (endP) pills.push({ y: sc.Y(V(l, endP)), c: l.s.color, t: level ? Math.round(endP[3]).toLocaleString('ko-KR') : fmtPct(V(l, endP)) });
@@ -280,7 +276,7 @@
     + '.ic-card strong{font-size:19px;font-weight:700;letter-spacing:-.01em}.ic-card b{font-size:13px;font-weight:700;text-align:right}'
     + '.index-compare .up{color:#e5484d}.index-compare .down{color:#2f6fed}'
     + '.ic-chart{position:relative;height:440px;border:1px solid var(--ic-line);border-radius:18px;background:var(--np-surface,#fff);overflow:hidden;cursor:crosshair;user-select:none;touch-action:pan-y}.ic-chart.drag{cursor:grabbing}'
-    + '.ic-svg{display:block;max-width:none}.ic-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.ic-grid{stroke:var(--ic-line);stroke-dasharray:3 4}.ic-zero{stroke:var(--ic-muted);stroke-dasharray:4 3;opacity:.7}'
+    + '.ic-svg{display:block;max-width:none}.ic-line{fill:none;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.ic-grid{stroke:var(--ic-line);stroke-dasharray:3 4}.ic-zero{stroke:var(--ic-muted);stroke-dasharray:4 3;opacity:.7}'
     + '.ic-cross{stroke:var(--ic-muted);stroke-dasharray:3 3}.ic-dot{stroke:var(--np-surface,#fff);stroke-width:2}'
     + '.ic-tick{font-size:11.5px;fill:var(--ic-muted)}.ic-mdd{grid-column:1/-1;font-size:12px;color:var(--ic-muted)}.ic-tip .t em{margin-left:8px;font-style:normal;font-weight:500;opacity:.6;font-size:11px}.ic-sep{stroke:var(--ic-line);stroke-width:1}.ic-lane{font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--np-surface,#fff);stroke-width:4px}.ic-pill text{font-size:11.5px;font-weight:700;fill:#fff}'
     + '.ic-empty{padding:48px;text-align:center;color:var(--ic-muted)}'
@@ -295,7 +291,7 @@
     if (!document.getElementById('index-compare-css')) { var st = document.createElement('style'); st.id = 'index-compare-css'; st.textContent = CSS; document.head.appendChild(st); }
     document.title = document.title.replace(/증시검색|실시간 시세/g, '지수 비교');
     document.querySelectorAll('.post-single-title').forEach(function (t) { t.textContent = '지수 비교'; });
-    container.innerHTML = '<section class="index-compare"><header><p>지수값은 지수별 칸에 나눠 각자의 흐름을, 등락률은 같은 축에서 성과를 비교합니다. 마우스 휠로 확대·축소, 끌어서 이동, 두 번 클릭하면 전체 보기입니다.</p></header>'
+    container.innerHTML = '<section class="index-compare"><header><p>지수값은 한 화면에 겹쳐 지수마다 세로축을 따로 맞춰(오른쪽 눈금은 첫 지수) 흐름을, 등락률은 같은 축에서 성과를 비교합니다. 마우스 휠로 확대·축소, 끌어서 이동, 두 번 클릭하면 전체 보기입니다.</p></header>'
       + '<div class="ic-controls"><div class="ic-pick">' + SERIES.map(function (s) {
         return '<label style="--c:' + s.color + '"><input type="checkbox" value="' + s.key + '"' + (s.on ? ' checked' : '') + '><i class="ic-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 11.5l3.5-4 3 2.5 4.5-6"/></svg></i>' + esc(s.label) + '</label>';
       }).join('') + '</div><div class="ic-mode ic-period"><button type="button" data-mode="level" class="on">지수값</button><button type="button" data-mode="pct">등락률</button></div><div class="ic-period ic-range">' + PERIODS.map(function (p) {
