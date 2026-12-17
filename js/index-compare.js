@@ -12,7 +12,7 @@
     { key: 'KOSDAQ', group: 'domestic', label: '코스닥', color: '#f59e0b', on: false }
   ];
   var PERIODS = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['3Y', 36], ['5Y', 60]];
-  var state = { months: 12, rows: {}, mode: 'level' };  // level: 실제 지수값(0부터 같은 축, 사용자 지시 2026-12-17) / pct: 시작일 대비 등락률
+  var state = { months: 12, rows: {}, mode: 'level' };  // level: 실제 지수값(지수별 칸·구간 자동 축, 2026-12-17) / pct: 시작일 대비 등락률
   var BASE = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -104,44 +104,69 @@
     svg.setAttribute('viewBox', '0 0 ' + g.W + ' ' + g.H);
     svg.setAttribute('width', g.W); svg.setAttribute('height', g.H);
     var level = state.mode === 'level';
-    var min = level ? 0 : Infinity, max = -Infinity;
-    data.lines.forEach(function (l) { l.pts.forEach(function (p) { if (p[0] < s || p[0] > e) return; if (p[1] < min) min = p[1]; if (p[1] > max) max = p[1]; }); });
-    if (!level) { min = Math.min(min, 0); max = Math.max(max, 0); }
-    var pad = (max - min) * 0.08 || 1; if (!level) min -= pad; max += pad;
     function X(x) { return g.L + (g.W - g.L - g.R) * (x - s) / span; }
-    function Y(v) { return g.T + (g.H - g.T - g.B) * (max - v) / (max - min); }
-    root._X = X; root._Y = Y; root._g = g;
-    var step = niceStep(max - min), out = '<defs>';
+    // 각 선의 화면 구간 값만으로 세로축을 맞춘다. 지수값은 지수별 칸(나스닥 맨 위)으로 나눠 흐름이 보이게 한다(2026-12-17 사용자 지적: 0부터 그리면 너무 완만).
+    var lines = data.lines.filter(function (l) { return l.pts.some(function (p) { return p[0] >= s && p[0] <= e; }); });
+    var plotT = g.T, plotB = g.H - g.B, gap = level && lines.length > 1 ? 22 : 0;
+    var laneH = level ? (plotB - plotT - gap * Math.max(0, lines.length - 1)) / Math.max(1, lines.length) : plotB - plotT;
+    function scale(list, top, h, withZero) {
+      var min = Infinity, max = -Infinity;
+      list.forEach(function (l) { l.pts.forEach(function (p) { if (p[0] < s || p[0] > e) return; if (p[1] < min) min = p[1]; if (p[1] > max) max = p[1]; }); });
+      if (withZero) { min = Math.min(min, 0); max = Math.max(max, 0); }
+      var pad = (max - min) * 0.1 || Math.abs(max) * 0.01 || 1; min -= pad; max += pad;
+      return { min: min, max: max, top: top, h: h, Y: function (v) { return top + h * (max - v) / (max - min); } };
+    }
+    var scales = {};
+    if (level) lines.forEach(function (l, i) { scales[l.s.key] = scale([l], plotT + i * (laneH + gap), laneH, false); });
+    else { var sh = scale(lines, plotT, laneH, true); lines.forEach(function (l) { scales[l.s.key] = sh; }); }
+    root._X = X; root._g = g; root._scales = scales;
+    var out = '<defs>';
     data.lines.forEach(function (l, i) {
-      out += '<linearGradient id="icg' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + l.s.color + '" stop-opacity=".2"/><stop offset="1" stop-color="' + l.s.color + '" stop-opacity="0"/></linearGradient>';
+      out += '<linearGradient id="icg' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + l.s.color + '" stop-opacity=".22"/><stop offset="1" stop-color="' + l.s.color + '" stop-opacity="0"/></linearGradient>';
     });
     out += '<clipPath id="icclip"><rect x="' + g.L + '" y="0" width="' + (g.W - g.L - g.R) + '" height="' + g.H + '"/></clipPath></defs>';
-    for (var v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) {
-      var y = Y(v).toFixed(1), zero = Math.abs(v) < step / 1e6;
-      out += '<line x1="' + g.L + '" x2="' + (g.W - g.R) + '" y1="' + y + '" y2="' + y + '" class="' + (zero && !level ? 'ic-zero' : 'ic-grid') + '"/>'
-        + '<text x="' + (g.W - g.R + 10) + '" y="' + y + '" dy="4" class="ic-tick">' + (level ? Math.round(v).toLocaleString('ko-KR') : fmtPct(+v.toFixed(4))) + '</text>';
+    var tickTxt = [];
+    function ticksFor(sc, count) {
+      var step = niceStep((sc.max - sc.min) * 5 / count), r = '';
+      for (var v = Math.ceil(sc.min / step) * step; v <= sc.max + 1e-9; v += step) {
+        var y = sc.Y(v).toFixed(1), zero = Math.abs(v) < step / 1e6;
+        r += '<line x1="' + g.L + '" x2="' + (g.W - g.R) + '" y1="' + y + '" y2="' + y + '" class="' + (zero && !level ? 'ic-zero' : 'ic-grid') + '"/>';
+        tickTxt.push({ y: +y, t: '<text x="' + (g.W - g.R + 10) + '" y="' + y + '" dy="4" class="ic-tick">' + (level ? fmtNum(+v.toFixed(2)).replace(/\.00$/, '') : fmtPct(+v.toFixed(4))) + '</text>' });
+      }
+      return r;
     }
+    if (level) {
+      lines.forEach(function (l, i) {
+        var sc = scales[l.s.key];
+        if (i) out += '<line x1="' + g.L + '" x2="' + (g.W - g.R) + '" y1="' + (sc.top - gap / 2).toFixed(1) + '" y2="' + (sc.top - gap / 2).toFixed(1) + '" class="ic-sep"/>';
+        out += ticksFor(sc, Math.max(2, Math.min(4, Math.floor(laneH / 34))));
+        out += '<text x="' + (g.L + 6) + '" y="' + (sc.top + 13).toFixed(1) + '" class="ic-lane" fill="' + l.s.color + '">' + esc(l.s.label) + '</text>';
+      });
+    } else if (lines.length) out += ticksFor(scales[lines[0].s.key], 6);
     var ticks = Math.max(2, Math.min(6, Math.floor((g.W - g.L - g.R) / 110)));
     for (var k = 0; k <= ticks; k++) {
       var xi = Math.round(s + span * k / ticks), d = data.axis[xi];
       if (d) out += '<text x="' + X(xi).toFixed(1) + '" y="' + (g.H - 9) + '" text-anchor="' + (k === 0 ? 'start' : k === ticks ? 'end' : 'middle') + '" class="ic-tick">' + fmtDate(d) + '</text>';
     }
     out += '<g clip-path="url(#icclip)">';
-    var bottom = Y(level ? 0 : min), pills = [];
+    var pills = [];
     data.lines.forEach(function (l, i) {
+      var sc = scales[l.s.key]; if (!sc) return;
       var vis = l.pts.filter(function (p) { return p[0] >= s - 1 && p[0] <= e + 1; });
       if (vis.length < 2) return;
-      var d = vis.map(function (p, j) { return (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('');
-      var first = vis[0], last = vis[vis.length - 1];
+      var d = vis.map(function (p, j) { return (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + sc.Y(p[1]).toFixed(1); }).join('');
+      var first = vis[0], last = vis[vis.length - 1], bottom = sc.top + sc.h;
       out += '<path d="' + d + 'L' + X(last[0]).toFixed(1) + ' ' + bottom.toFixed(1) + 'L' + X(first[0]).toFixed(1) + ' ' + bottom.toFixed(1) + 'Z" fill="url(#icg' + i + ')"/>'
         + '<path d="' + d + '" stroke="' + l.s.color + '" class="ic-line"/>';
       var endP = null; vis.forEach(function (p) { if (p[0] <= e) endP = p; });
-      if (endP) pills.push({ y: Y(endP[1]), c: l.s.color, t: level ? Math.round(endP[1]).toLocaleString('ko-KR') : fmtPct(endP[1]) });
+      if (endP) pills.push({ y: sc.Y(endP[1]), c: l.s.color, t: level ? Math.round(endP[1]).toLocaleString('ko-KR') : fmtPct(endP[1]) });
     });
     out += '</g>';
     // 오른쪽 끝값 표시: 겹치면 아래로 밀어 정렬
     pills.sort(function (a, b) { return a.y - b.y; });
     for (var q = 1; q < pills.length; q++) if (pills[q].y - pills[q - 1].y < 22) pills[q].y = pills[q - 1].y + 22;
+    // 끝값 표시와 겹치는 눈금 숫자는 숨긴다
+    tickTxt.forEach(function (k) { if (!pills.some(function (p) { return Math.abs(p.y - k.y) < 16; })) out += k.t; });
     pills.forEach(function (p) {
       out += '<g class="ic-pill"><rect x="' + (g.W - g.R + 4) + '" y="' + (p.y - 10).toFixed(1) + '" width="' + (g.R - 10) + '" height="20" rx="6" fill="' + p.c + '"/>'
         + '<text x="' + (g.W - g.R + 4 + (g.R - 10) / 2) + '" y="' + p.y.toFixed(1) + '" dy="4" text-anchor="middle">' + p.t + '</text></g>';
@@ -173,16 +198,16 @@
       var d = svg.querySelector('.ic-dots'); if (d) d.innerHTML = '';
     }
     function show(cx, cy) {
-      var data = root._data, x = idxAt(cx), X = root._X, Y = root._Y, g = root._g;
+      var data = root._data, x = idxAt(cx), X = root._X, g = root._g, scales = root._scales;
       var cross = svg.querySelector('.ic-cross'), dots = svg.querySelector('.ic-dots');
       cross.setAttribute('x1', X(x)); cross.setAttribute('x2', X(x));
       var rows = '', dotHtml = '';
       data.lines.forEach(function (l) {
         var p = null; for (var j = l.pts.length - 1; j >= 0; j--) if (l.pts[j][0] <= x) { p = l.pts[j]; break; }
-        if (!p) return;
+        if (!p || !scales[l.s.key]) return;
         rows += '<span class="d" style="background:' + l.s.color + '"></span><span class="n">' + esc(l.s.label) + '</span>'
           + '<span class="v">' + fmtNum(p[3]) + '</span><span class="p ' + (p[4] >= 0 ? 'up' : 'down') + '">' + fmtPct(p[4]) + '</span>';
-        dotHtml += '<circle cx="' + X(x).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="4.5" fill="' + l.s.color + '" class="ic-dot"/>';
+        dotHtml += '<circle cx="' + X(x).toFixed(1) + '" cy="' + scales[l.s.key].Y(p[1]).toFixed(1) + '" r="4.5" fill="' + l.s.color + '" class="ic-dot"/>';
       });
       dots.innerHTML = dotHtml;
       tip.innerHTML = '<div class="t">' + fmtDate(data.axis[x]) + '</div><div class="g">' + rows + '</div>';
@@ -239,7 +264,7 @@
     + '.ic-chart{position:relative;height:440px;border:1px solid var(--ic-line);border-radius:18px;background:var(--np-surface,#fff);overflow:hidden;cursor:crosshair;user-select:none;touch-action:pan-y}.ic-chart.drag{cursor:grabbing}'
     + '.ic-svg{display:block;max-width:none}.ic-line{fill:none;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}.ic-grid{stroke:var(--ic-line);stroke-dasharray:3 4}.ic-zero{stroke:var(--ic-muted);stroke-dasharray:4 3;opacity:.7}'
     + '.ic-cross{stroke:var(--ic-muted);stroke-dasharray:3 3}.ic-dot{stroke:var(--np-surface,#fff);stroke-width:2}'
-    + '.ic-tick{font-size:11.5px;fill:var(--ic-muted)}.ic-pill text{font-size:11.5px;font-weight:700;fill:#fff}'
+    + '.ic-tick{font-size:11.5px;fill:var(--ic-muted)}.ic-sep{stroke:var(--ic-line);stroke-width:1}.ic-lane{font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--np-surface,#fff);stroke-width:4px}.ic-pill text{font-size:11.5px;font-weight:700;fill:#fff}'
     + '.ic-empty{padding:48px;text-align:center;color:var(--ic-muted)}'
     + '.ic-tip{position:absolute;left:0;top:0;z-index:5;display:none;padding:10px 12px;border-radius:12px;background:rgba(17,20,27,.9);backdrop-filter:blur(8px);color:#fff;font-size:12.5px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none;white-space:nowrap}.ic-tip.on{display:block}'
     + '.ic-tip .t{margin-bottom:7px;font-weight:700;opacity:.75}.ic-tip .g{display:grid;grid-template-columns:8px auto auto auto;align-items:center;gap:6px 10px}'
@@ -252,7 +277,7 @@
     if (!document.getElementById('index-compare-css')) { var st = document.createElement('style'); st.id = 'index-compare-css'; st.textContent = CSS; document.head.appendChild(st); }
     document.title = document.title.replace(/증시검색|실시간 시세/g, '지수 비교');
     document.querySelectorAll('.post-single-title').forEach(function (t) { t.textContent = '지수 비교'; });
-    container.innerHTML = '<section class="index-compare"><header><p>실제 지수값을 같은 축에 그려 크기를 한눈에 비교합니다. 마우스 휠로 확대·축소, 끌어서 이동, 두 번 클릭하면 전체 보기입니다.</p></header>'
+    container.innerHTML = '<section class="index-compare"><header><p>지수값은 지수별 칸에 나눠 각자의 흐름을, 등락률은 같은 축에서 성과를 비교합니다. 마우스 휠로 확대·축소, 끌어서 이동, 두 번 클릭하면 전체 보기입니다.</p></header>'
       + '<div class="ic-controls"><div class="ic-pick">' + SERIES.map(function (s) {
         return '<label style="--c:' + s.color + '"><input type="checkbox" value="' + s.key + '"' + (s.on ? ' checked' : '') + '> ' + esc(s.label) + '</label>';
       }).join('') + '</div><div class="ic-mode ic-period"><button type="button" data-mode="level" class="on">지수값</button><button type="button" data-mode="pct">등락률</button></div><div class="ic-period ic-range">' + PERIODS.map(function (p) {
