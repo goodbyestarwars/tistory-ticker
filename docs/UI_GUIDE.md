@@ -253,7 +253,7 @@ Noto Serif KR 부제목 17px다. 대표 지수 흐름은 위쪽 간격 32px·구
 ### 이야기 시리즈 25개 문서 · 교재형 레이아웃과 초기 렌더 (2026-10-26)
 
 - `learn/*.html`은 `<body class="learn-page">`로 명시적으로 범위를 구분한다. 공유 CSS `css/legal.css`의 이야기 전용 스타일은 `body.learn-page .legal-wrap` 아래에서만 적용하며 법적 고지 및 `legal/guide.html`을 건드리지 않는다.
-- 본문 최대 폭은 920px, 기존 본문 SVG는 520px, 심화 연구실 SVG는 620px까지 사용한다. 모바일 480px 이하에서는 기존 글자 크기·여백·그림 폭 조절을 유지한다. 심화 학습에 `learn-deep`/`learn-lab`/`learn-grid`/`learn-math`/`learn-sources`를 재사용한다.
+- **이야기 시리즈 전체 공통 (2026-12-17 사용자 지시):** 본문 표·그림·그래프는 현재 읽기 칼럼의 안쪽 폭 100%를 사용한다(PC·모바일·스크롤·카드 모드). 표의 바깥 테두리 및 행·열·셀 구분선을 모두 없애고 기존 머리글 배경으로 구분한다. 그림 SVG·이미지는 가로 100%, 높이 자동(원본 비율 유지), 캡션도 본문 폭에 맞춘다. 별도 고정 폭·최소 폭·모바일 음수 여백을 사용하지 않는다. `css/legal.css`의 이야기 범위 공통 규칙을 재사용하며 법적 문서·서비스 데이터 표는 제외한다. 기존 본문 최대 폭은 920px이며 SKT 스크롤 모드의 별도 칼럼 규격은 유지한다. 심화 학습에 `learn-deep`/`learn-lab`/`learn-grid`/`learn-math`/`learn-sources`를 재사용한다.
 - 밝은 그림 바탕 `fig-soft`/`fig-soft2`/`fig-white`는 블루그레이를 사용하고 도표 텍스트 `fig-ink`는 진한 색, `fig-on-strong`은 진한 상승/하락 막대 안의 밝은 텍스트, `fig-on-accent`는 금색 계열 막대 위의 진한 텍스트다. 코인 반감기 '50개' 라벨은 `fig-ink`를 쓴다. 상승/하락의 의미색은 변경하지 않는다.
 - 이야기 페이지의 `<head>`에서는 **동일한 초기 종이색·본문 폭을 최소한의 인라인 CSS로 먼저 제공**하고 CDN preconnect/font CSS preload 후 동일 오리진 `../css/legal.css?v=20261031-story-unify-1`을 로드한다. 외부 Pretendard 가변 폰트의 CSS `@import`에 따른 발견 지연을 줄인다. 추가하는 페이지는 초기 스타일과 폰트 preload를 함께 복제하되 로직/본문 스타일은 공유 CSS를 단일 출처로 사용한다.
 - 티스토리 홈페이지·휴장 푸터의 이야기 카드 11개는 `js/skin-shell.js`에 이미 있는 `--lc-a/--lc-b` 값을 차분한 블루그레이로 변경한다. 레이아웃·링크·카드 개수는 유지한다.

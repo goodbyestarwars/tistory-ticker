@@ -1,3 +1,8 @@
+## 2026-12-17 KST 이야기 시리즈 전체 표 무테두리·그림 본문 폭 통일
+- 목적: 사용자 공통 지시(모든 이야기의 표 테두리 제거, 표·그림·그래프 가로 본문 100%).
+- 변경: `css/legal.css` 이야기 전용 표/그림 규칙(외곽·셀 선 제거, 100%·비율 유지, 모바일 여백 정렬), `css/learn-cards.css` 중복 표 스타일 제거, 호가창 이미지 인라인 최대폭 및 ETF 표 최소폭·줄바꿈 예외 해제. `docs/UI_GUIDE.md`와 SKT 읽기 스킬에 공통 기준 기록. 법적 문서와 서비스 데이터 표 제외.
+- 검증: 공통 선택자·모바일·카드 모드·인라인 예외 정적 대조, UTF-8 검사. 실제 브라우저 렌더·전체 CI 미실행. 배포: master → Pages.
+
 ## 2026-12-17 KST 공통 CSS 회귀 검사 현행화
 - 원인: common_spacing은 style.css의 예전 learn 카드 계산식 3개를 요구했으나 12월11일 확정 디자인은 home-editorial.css의 PC194px·모바일2열·2줄이다.
 - 변경: 실제 로드 경로·PC폭·2줄·모바일 두 카드+동일 간격·카드 비율을 검사한다. 운영 CSS·화면은 변경하지 않는다.
@@ -331,10 +336,4 @@
 - 변경: `scripts/tools/post_preview.js`(본문 HTML을 origin/master `style.css`·`css/briefing-post.css`·`js/skin-main.js`를 넣은 글 화면 틀로 감싸 사이트 배치 재사용, 복사 없음), `tistory-post-html` 스킬 6단계, `.gitignore`에 `posts/*.preview.html`.
 - 검증: 브라우저 창 1440px에서 왼쪽 제목·목차 8개·본문 24px, 좁은 폭에서 한 단 확인. 운영 화면 변경 없음.
 
-## 2026-12-11 KST 단타 연구: 1분봉 보관 + 9Pay·스윙 매도 모의 (시뮬레이션만)
-- 목적: 사용자 지시 "별도 이야기 전까지 시뮬레이션만, 지금은 단타만", "분봉 저장(용량 작게)" 승인. 실계좌 코드·설정 변경 없음.
-- 변경: `scripts/cloud-vm/minute_bar_archive.py`(평일 20:02 KST, 9Pay 신호+체결강도 관측 상위 합계 50종목 이내 키움 ka10080 1분봉 → `minute_bars.db`, 183일 보관), `setup_minutearchive_timer.sh`, `deploy_check.sh` 타이머 목록. 연구: `scripts/research/swing_period_exit_study.py`, `ninepay_ab_exit_sim.py`, `ninepay_ab_filter_sim.py`.
-- 측정: 스윙 3종 1~2주 매도 60조합 모두 valid PF<1.2(미채택, 스윙 매수는 11-20부터 꺼짐 유지). 9Pay 신호 107건 최선(-2% 진입·손절 -3%) 거래당 -0.75%, 필터 조합 두 달 모두 플러스 없음. 1분봉 343종목-일 ≈ 5MB(백필 진행 중).
-- 배포: master→VM 자동(스크립트). 타이머는 배포 계정 권한 없어 ubuntu 계정 수동 설치 필요. 미완료: 첫 정기 실행 확인(오늘 20:02), 첫 눌림 재돌파·종가 베팅 모의.
-
-이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-17_rollover.md).
+이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-17_story_layout_rollover.md).
