@@ -3,7 +3,7 @@
 body:has(.wm-dialog[open]) { overflow:hidden; }
 .wm-dialog * { box-sizing:border-box; }
 .wm-header { position:sticky; top:0; z-index:2; background:var(--ui-surface,#fff); display:flex; justify-content:space-between; align-items:center; gap:16px; padding:19px 22px 12px; }
-.wm-header h2 { margin:0; font-size:23px; line-height:1.4; }
+.wm-header h2 { margin:0; font-family:var(--font-serif); font-weight:700; font-size:var(--ui-title-size,24px); line-height:1.4; }
 .wm-header p { margin:4px 0 0; font-size:12px; color:var(--ui-muted,#84909c); }
 .wm-close { width:36px; height:36px; border:0; background:transparent; color:inherit; font-size:26px; cursor:pointer; }
 .wm-toolbar { display:flex; justify-content:space-between; gap:10px; padding:8px 22px; }
@@ -57,7 +57,7 @@ html.dark .wm-land { fill:var(--dk-card); stroke:var(--dk-line); }
 html.dark .wm-map-card { stroke:var(--dk-line); }
 @media(max-width:720px) {
   .wm-dialog { width:98vw; max-width:98vw; max-height:94dvh; border-radius:10px; }
-  .wm-header { padding:16px 15px 8px; }.wm-header h2 { font-size:20px; }
+  .wm-header { padding:16px 15px 8px; }
   .wm-toolbar { padding:8px 10px; }.wm-toolbar button { padding:7px 9px; font-size:11px; }
   .wm-status { padding:0 15px 10px; }.wm-detail { padding:15px 15px 5px; }
   .wm-notice { margin:8px 15px 15px; }.wm-list { grid-template-columns:1fr; padding:0 15px; gap:10px; }
