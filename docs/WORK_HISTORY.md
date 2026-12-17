@@ -1,3 +1,8 @@
+## 2026-12-17 KST 공통 CSS 회귀 검사 현행화
+- 원인: common_spacing은 style.css의 예전 learn 카드 계산식 3개를 요구했으나 12월11일 확정 디자인은 home-editorial.css의 PC194px·모바일2열·2줄이다.
+- 변경: 실제 로드 경로·PC폭·2줄·모바일 두 카드+동일 간격·카드 비율을 검사한다. 운영 CSS·화면은 변경하지 않는다.
+- 검증: 로컬 common_spacing 3건 및 후속 검사 실행. 시계 모형의 removeAttribute/바늘·요일 노드 누락도 보완해 scope/restore 통과, 바늘 각도·요일 검증 추가. PR 전체 shared-foundation CI 결과는 후속 기록한다. 뉴스 전체 화면 썸네일 요청은 별도 구현 대상으로 유지한다.
+
 ## 2026-12-17 KST 경제 이야기 5장 장단기 금리·금리 역전 확장
 - 목적: 기초 개념부터 금리 결정·중앙은행/국책은행·역전과 경기침체·예외·은행 및 가계/기업 영향을 단계별로 설명.
 - 변경: `learn/econ-money.html` 기존 학습 섹션·표·SVG·접기 퀴즈 재사용, 5개 절·연습문제 4개 추가. `learn/econ-policy.html` 연결, `learn/economy-story.html` 차례 갱신, `data/learn-search.js` 변경 페이지 색인 재생성. 실시간 금리가 아닌 가상 수치 명시. CSS·스킨 변경 없음.
@@ -331,9 +336,5 @@
 - 변경: `scripts/cloud-vm/minute_bar_archive.py`(평일 20:02 KST, 9Pay 신호+체결강도 관측 상위 합계 50종목 이내 키움 ka10080 1분봉 → `minute_bars.db`, 183일 보관), `setup_minutearchive_timer.sh`, `deploy_check.sh` 타이머 목록. 연구: `scripts/research/swing_period_exit_study.py`, `ninepay_ab_exit_sim.py`, `ninepay_ab_filter_sim.py`.
 - 측정: 스윙 3종 1~2주 매도 60조합 모두 valid PF<1.2(미채택, 스윙 매수는 11-20부터 꺼짐 유지). 9Pay 신호 107건 최선(-2% 진입·손절 -3%) 거래당 -0.75%, 필터 조합 두 달 모두 플러스 없음. 1분봉 343종목-일 ≈ 5MB(백필 진행 중).
 - 배포: master→VM 자동(스크립트). 타이머는 배포 계정 권한 없어 ubuntu 계정 수동 설치 필요. 미완료: 첫 정기 실행 확인(오늘 20:02), 첫 눌림 재돌파·종가 베팅 모의.
-
-## 2026-12-11 KST SKT형 스크롤 읽기 스킬 추가
-- 목적: 사용자 지시 "시장 이야기 SKT 스타일 skill로 만들자", 본인 전용·Codex도 같은 파일 사용.
-- 변경: `.claude/skills/skt-scroll-reading/SKILL.md`(원본 `css/briefing-post.css` `.nbp-layout`·`css/learn-cards.css` 수치 정리), `AGENTS.md`에 스킬 폴더 안내 한 줄. 화면 변경 없음.
 
 이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-17_rollover.md).

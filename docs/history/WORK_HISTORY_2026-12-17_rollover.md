@@ -24,3 +24,7 @@
 - 변경: `js/home-economic-news.js` 기본 높이를 important 인라인으로 지정(최소 10건). 사용자 지시 "뉴스는 기본은 다 표시"로 PC 넓은 화면은 칸 높이로 줄을 숨기지 않고 받은 기사 전부(최대 40건)를 목록 스크롤로 표시. 배포: master→Pages.
 
 이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-11_flow_rollover.md).
+
+## 2026-12-11 KST SKT형 스크롤 읽기 스킬 추가
+- 목적: 사용자 지시 "시장 이야기 SKT 스타일 skill로 만들자", 본인 전용·Codex도 같은 파일 사용.
+- 변경: `.claude/skills/skt-scroll-reading/SKILL.md`(원본 `css/briefing-post.css` `.nbp-layout`·`css/learn-cards.css` 수치 정리), `AGENTS.md`에 스킬 폴더 안내 한 줄. 화면 변경 없음.

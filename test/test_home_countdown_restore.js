@@ -6,11 +6,11 @@ const vm = require('node:vm');
 const source = fs.readFileSync('js/home-switch-countdown.js', 'utf8');
 
 function node() {
-  return { textContent: '', innerHTML: '', hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+  return { textContent: '', innerHTML: '', hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; } };
 }
 function boot(iso, reply) {
   const parts = {};
-  for (const k of ['.hdc-time', '.hdc-month', '.hdc-day', '.hdc-weekday', '.hdc-weather', '.hdc-icon', '.hdc-temp', '.hdc-cond']) parts[k] = node();
+  for (const k of ['.hdc-time', '.hdc-hand--h', '.hdc-hand--m', '.hdc-hand--s', '.hdc-badge--cal', '.hdc-month', '.hdc-day', '.hdc-weekday', '.hdc-weather', '.hdc-icon', '.hdc-temp', '.hdc-cond']) parts[k] = node();
   const clock = Object.assign(node(), { isConnected: true, classList: { add() {} }, querySelector: q => parts[q] });
   let now = Date.parse(iso);
   class FixedDate extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
@@ -35,6 +35,8 @@ const flush = () => new Promise(r => setImmediate(r));
   assert.equal(ok.parts['.hdc-month'].textContent, '12월');
   assert.equal(ok.parts['.hdc-day'].textContent, '8');
   assert.equal(ok.parts['.hdc-weekday'].textContent, '화요일');
+  assert.equal(ok.parts['.hdc-hand--s'].attrs.transform, 'rotate(180 50 50)');
+  assert.equal(ok.parts['.hdc-badge--cal'].attrs['data-dow'], '2');
   assert.match(ok.clock.attrs['aria-label'], /2026.12.08 화요일 15시 07분/);
   await flush(); await flush();
   assert.equal(ok.parts['.hdc-weather'].attrs['data-state'], 'ok');
