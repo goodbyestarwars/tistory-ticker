@@ -83,7 +83,7 @@
     legend.innerHTML = data.lines.map(function (l) {
       var p = l.pts[l.pts.length - 1], v = p[4];
       return '<div class="ic-card" style="--c:' + l.s.color + '"><span class="ic-name"><i></i>' + esc(l.s.label) + '</span>'
-        + '<strong>' + fmtNum(p[3]) + '</strong><b class="' + (v >= 0 ? 'up' : 'down') + '">' + fmtPct(v) + '</b></div>';
+        + '<strong>' + fmtNum(p[3]) + '</strong><b class="' + (v >= 0 ? 'up' : 'down') + '" data-k="' + l.s.key + '">' + fmtPct(v) + '</b><small class="ic-mdd" data-k="' + l.s.key + '"></small></div>';
     }).join('');
     chart.innerHTML = '<svg class="ic-svg" role="img" aria-label="지수 비교 차트"></svg><div class="ic-tip"></div>'
       + '<div class="ic-zoom"><button type="button" data-z="in" aria-label="확대">+</button><button type="button" data-z="out" aria-label="축소">−</button><button type="button" data-z="reset" aria-label="전체 보기">↺</button></div>'
@@ -107,11 +107,19 @@
     function X(x) { return g.L + (g.W - g.L - g.R) * (x - s) / span; }
     // 각 선의 화면 구간 값만으로 세로축을 맞춘다. 지수값은 지수별 칸(나스닥 맨 위)으로 나눠 흐름이 보이게 한다(2026-12-17 사용자 지적: 0부터 그리면 너무 완만).
     var lines = data.lines.filter(function (l) { return l.pts.some(function (p) { return p[0] >= s && p[0] <= e; }); });
+    // 등락률은 화면 첫날을 0%로 다시 맞춘다. 확대한 구간에서 같은 출발점 기준으로 누가 더 빠지고 올랐는지 진폭을 비교한다(2026-12-17 사용자 지적).
+    var base = {};
+    data.lines.forEach(function (l) {
+      var b = null; l.pts.forEach(function (p) { if (p[0] <= s || b == null) b = p; }); base[l.s.key] = b ? b[3] : null;
+    });
+    function V(l, p) { return level ? p[3] : (p[3] / base[l.s.key] - 1) * 100; }
+    function rel(l, p) { return (p[3] / base[l.s.key] - 1) * 100; }
+    root._rel = rel; root._V = V;
     var plotT = g.T, plotB = g.H - g.B, gap = level && lines.length > 1 ? 22 : 0;
     var laneH = level ? (plotB - plotT - gap * Math.max(0, lines.length - 1)) / Math.max(1, lines.length) : plotB - plotT;
     function scale(list, top, h, withZero) {
       var min = Infinity, max = -Infinity;
-      list.forEach(function (l) { l.pts.forEach(function (p) { if (p[0] < s || p[0] > e) return; if (p[1] < min) min = p[1]; if (p[1] > max) max = p[1]; }); });
+      list.forEach(function (l) { l.pts.forEach(function (p) { if (p[0] < s || p[0] > e) return; var v = V(l, p); if (v < min) min = v; if (v > max) max = v; }); });
       if (withZero) { min = Math.min(min, 0); max = Math.max(max, 0); }
       var pad = (max - min) * 0.1 || Math.abs(max) * 0.01 || 1; min -= pad; max += pad;
       return { min: min, max: max, top: top, h: h, Y: function (v) { return top + h * (max - v) / (max - min); } };
@@ -142,7 +150,7 @@
         out += ticksFor(sc, Math.max(2, Math.min(4, Math.floor(laneH / 34))));
         out += '<text x="' + (g.L + 6) + '" y="' + (sc.top + 13).toFixed(1) + '" class="ic-lane" fill="' + l.s.color + '">' + esc(l.s.label) + '</text>';
       });
-    } else if (lines.length) out += ticksFor(scales[lines[0].s.key], 6);
+    } else if (lines.length) out += ticksFor(scales[lines[0].s.key], 12);
     var ticks = Math.max(2, Math.min(6, Math.floor((g.W - g.L - g.R) / 110)));
     for (var k = 0; k <= ticks; k++) {
       var xi = Math.round(s + span * k / ticks), d = data.axis[xi];
@@ -154,12 +162,12 @@
       var sc = scales[l.s.key]; if (!sc) return;
       var vis = l.pts.filter(function (p) { return p[0] >= s - 1 && p[0] <= e + 1; });
       if (vis.length < 2) return;
-      var d = vis.map(function (p, j) { return (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + sc.Y(p[1]).toFixed(1); }).join('');
+      var d = vis.map(function (p, j) { return (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + sc.Y(V(l, p)).toFixed(1); }).join('');
       var first = vis[0], last = vis[vis.length - 1], bottom = sc.top + sc.h;
-      out += '<path d="' + d + 'L' + X(last[0]).toFixed(1) + ' ' + bottom.toFixed(1) + 'L' + X(first[0]).toFixed(1) + ' ' + bottom.toFixed(1) + 'Z" fill="url(#icg' + i + ')"/>'
-        + '<path d="' + d + '" stroke="' + l.s.color + '" class="ic-line"/>';
+      if (level) out += '<path d="' + d + 'L' + X(last[0]).toFixed(1) + ' ' + bottom.toFixed(1) + 'L' + X(first[0]).toFixed(1) + ' ' + bottom.toFixed(1) + 'Z" fill="url(#icg' + i + ')"/>';
+      out += '<path d="' + d + '" stroke="' + l.s.color + '" class="ic-line"/>';
       var endP = null; vis.forEach(function (p) { if (p[0] <= e) endP = p; });
-      if (endP) pills.push({ y: sc.Y(endP[1]), c: l.s.color, t: level ? Math.round(endP[1]).toLocaleString('ko-KR') : fmtPct(endP[1]) });
+      if (endP) pills.push({ y: sc.Y(V(l, endP)), c: l.s.color, t: level ? Math.round(endP[3]).toLocaleString('ko-KR') : fmtPct(V(l, endP)) });
     });
     out += '</g>';
     // 오른쪽 끝값 표시: 겹치면 아래로 밀어 정렬
@@ -173,8 +181,16 @@
     });
     out += '<line class="ic-cross" y1="' + g.T + '" y2="' + (g.H - g.B) + '" x1="-99" x2="-99"/><g class="ic-dots"></g>';
     svg.innerHTML = out;
+    data.lines.forEach(function (l) {
+      var vis = l.pts.filter(function (p) { return p[0] >= s && p[0] <= e; }); if (!vis.length) return;
+      var peak = base[l.s.key], mdd = 0;
+      vis.forEach(function (p) { if (p[3] > peak) peak = p[3]; mdd = Math.min(mdd, (p[3] / peak - 1) * 100); });
+      var ch = rel(l, vis[vis.length - 1]), b = root.querySelector('.ic-card b[data-k="' + l.s.key + '"]'), m = root.querySelector('.ic-mdd[data-k="' + l.s.key + '"]');
+      if (b) { b.textContent = fmtPct(ch); b.className = ch >= 0 ? 'up' : 'down'; }
+      if (m) m.textContent = '구간 최대 낙폭 ' + (mdd < 0 ? mdd.toFixed(2) + '%' : '없음');
+    });
     var lab = root.querySelector('.ic-range-label');
-    if (lab) lab.textContent = fmtDate(data.axis[s]) + ' – ' + fmtDate(data.axis[e]) + (span < view.n ? ' · 확대 중' : '');
+    if (lab) lab.textContent = fmtDate(data.axis[s]) + ' – ' + fmtDate(data.axis[e]) + (span < view.n ? ' · 확대 중' : '') + ' · 첫날 기준 등락';
   }
 
   function zoom(root, factor, anchor) {
@@ -198,7 +214,7 @@
       var d = svg.querySelector('.ic-dots'); if (d) d.innerHTML = '';
     }
     function show(cx, cy) {
-      var data = root._data, x = idxAt(cx), X = root._X, g = root._g, scales = root._scales;
+      var data = root._data, x = idxAt(cx), X = root._X, g = root._g, scales = root._scales, rel = root._rel, V = root._V;
       var cross = svg.querySelector('.ic-cross'), dots = svg.querySelector('.ic-dots');
       cross.setAttribute('x1', X(x)); cross.setAttribute('x2', X(x));
       var rows = '', dotHtml = '';
@@ -206,11 +222,11 @@
         var p = null; for (var j = l.pts.length - 1; j >= 0; j--) if (l.pts[j][0] <= x) { p = l.pts[j]; break; }
         if (!p || !scales[l.s.key]) return;
         rows += '<span class="d" style="background:' + l.s.color + '"></span><span class="n">' + esc(l.s.label) + '</span>'
-          + '<span class="v">' + fmtNum(p[3]) + '</span><span class="p ' + (p[4] >= 0 ? 'up' : 'down') + '">' + fmtPct(p[4]) + '</span>';
-        dotHtml += '<circle cx="' + X(x).toFixed(1) + '" cy="' + scales[l.s.key].Y(p[1]).toFixed(1) + '" r="4.5" fill="' + l.s.color + '" class="ic-dot"/>';
+          + '<span class="v">' + fmtNum(p[3]) + '</span><span class="p ' + (rel(l, p) >= 0 ? 'up' : 'down') + '">' + fmtPct(rel(l, p)) + '</span>';
+        dotHtml += '<circle cx="' + X(x).toFixed(1) + '" cy="' + scales[l.s.key].Y(V(l, p)).toFixed(1) + '" r="4.5" fill="' + l.s.color + '" class="ic-dot"/>';
       });
       dots.innerHTML = dotHtml;
-      tip.innerHTML = '<div class="t">' + fmtDate(data.axis[x]) + '</div><div class="g">' + rows + '</div>';
+      tip.innerHTML = '<div class="t">' + fmtDate(data.axis[x]) + '<em>' + fmtDate(data.axis[view.s]) + ' 대비</em></div><div class="g">' + rows + '</div>';
       tip.classList.add('on');
       var w = tip.offsetWidth, h = tip.offsetHeight, left = X(x) + 16;
       if (left + w > g.W - g.R) left = X(x) - w - 16;
@@ -264,9 +280,9 @@
     + '.ic-card strong{font-size:19px;font-weight:700;letter-spacing:-.01em}.ic-card b{font-size:13px;font-weight:700;text-align:right}'
     + '.index-compare .up{color:#e5484d}.index-compare .down{color:#2f6fed}'
     + '.ic-chart{position:relative;height:440px;border:1px solid var(--ic-line);border-radius:18px;background:var(--np-surface,#fff);overflow:hidden;cursor:crosshair;user-select:none;touch-action:pan-y}.ic-chart.drag{cursor:grabbing}'
-    + '.ic-svg{display:block;max-width:none}.ic-line{fill:none;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}.ic-grid{stroke:var(--ic-line);stroke-dasharray:3 4}.ic-zero{stroke:var(--ic-muted);stroke-dasharray:4 3;opacity:.7}'
+    + '.ic-svg{display:block;max-width:none}.ic-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.ic-grid{stroke:var(--ic-line);stroke-dasharray:3 4}.ic-zero{stroke:var(--ic-muted);stroke-dasharray:4 3;opacity:.7}'
     + '.ic-cross{stroke:var(--ic-muted);stroke-dasharray:3 3}.ic-dot{stroke:var(--np-surface,#fff);stroke-width:2}'
-    + '.ic-tick{font-size:11.5px;fill:var(--ic-muted)}.ic-sep{stroke:var(--ic-line);stroke-width:1}.ic-lane{font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--np-surface,#fff);stroke-width:4px}.ic-pill text{font-size:11.5px;font-weight:700;fill:#fff}'
+    + '.ic-tick{font-size:11.5px;fill:var(--ic-muted)}.ic-mdd{grid-column:1/-1;font-size:12px;color:var(--ic-muted)}.ic-tip .t em{margin-left:8px;font-style:normal;font-weight:500;opacity:.6;font-size:11px}.ic-sep{stroke:var(--ic-line);stroke-width:1}.ic-lane{font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--np-surface,#fff);stroke-width:4px}.ic-pill text{font-size:11.5px;font-weight:700;fill:#fff}'
     + '.ic-empty{padding:48px;text-align:center;color:var(--ic-muted)}'
     + '.ic-tip{position:absolute;left:0;top:0;z-index:5;display:none;padding:10px 12px;border-radius:12px;background:rgba(17,20,27,.9);backdrop-filter:blur(8px);color:#fff;font-size:12.5px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none;white-space:nowrap}.ic-tip.on{display:block}'
     + '.ic-tip .t{margin-bottom:7px;font-weight:700;opacity:.75}.ic-tip .g{display:grid;grid-template-columns:8px auto auto auto;align-items:center;gap:6px 10px}'
