@@ -2262,7 +2262,7 @@ html.dark .home-hidden-widgets button:hover { background: var(--dk-hover) !impor
   html body .post-single:has(:is(#market-temp, #foreign-flow, #pattern-scan, #strategy-search, #stock-search, #stock-calendar, #auto-trader, #system-health, #lab-data)) .post-single-header .post-single-title,
   html body .it-modal :is(#itTitle, #itFxTitle),
   /* 2026-11-29 제목 통일: 로그인 창·미국주식·DCF 페이지 제목도 같은 24/22px 명조 700. */
-  html body :is(.account-login-heading h2, .us-stocks-heading h2, #dcf h1) {
+  html body :is(.account-login-heading h2, .us-stocks-heading h2, #dcf h1, .wm-header h2) {
     font-family: var(--font-serif) !important;
     font-weight: 700 !important;
     font-size: var(--ui-title-size) !important;
