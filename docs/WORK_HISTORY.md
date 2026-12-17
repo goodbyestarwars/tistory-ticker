@@ -1,7 +1,7 @@
 ## 2026-12-17 KST 공통 CSS 회귀 검사 현행화
 - 원인: common_spacing은 style.css의 예전 learn 카드 계산식 3개를 요구했으나 12월11일 확정 디자인은 home-editorial.css의 PC194px·모바일2열·2줄이다.
 - 변경: 실제 로드 경로·PC폭·2줄·모바일 두 카드+동일 간격·카드 비율을 검사한다. 운영 CSS·화면은 변경하지 않는다.
-- 검증: 로컬 common_spacing 3건 및 후속 검사 실행. 시계 모형의 removeAttribute/바늘·요일 노드 누락도 보완해 scope/restore 통과, 바늘 각도·요일 검증 추가. PR 전체 shared-foundation CI 결과는 후속 기록한다. 뉴스 전체 화면 썸네일 요청은 별도 구현 대상으로 유지한다.
+- 검증: 로컬 common_spacing 3건 및 후속 검사 실행. 시계 모형의 removeAttribute/바늘·요일 노드 누락도 보완해 scope/restore 통과, 바늘 각도·요일 검증 추가. PR#1636 최종75769e56에서 shared-foundation regression(2분10초)·calendar-browser(49초)·offline(1분49초)·GitGuardian 모두 성공. master 병합0e250291. 테스트/기록만 변경해 Pages·Oracle 운영 재배포/재시작 대상 없음. 뉴스 전체 화면 썸네일 요청은 별도 구현 대상으로 유지한다.
 
 ## 2026-12-17 KST 경제 이야기 5장 장단기 금리·금리 역전 확장
 - 목적: 기초 개념부터 금리 결정·중앙은행/국책은행·역전과 경기침체·예외·은행 및 가계/기업 영향을 단계별로 설명.
