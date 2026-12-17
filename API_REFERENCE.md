@@ -402,6 +402,7 @@ dict 구성을 함께 대조한다.
 | Method | Endpoint | 인증 | 역할 |
 |---|---|---|---|
 | GET | `/domestic-news` | 없음 | 국내 일반뉴스·DART 공시. `hours`(기본 24, 1~168): 뉴스 발행시각 창, 응답 `newsWindowHours`에 반영(2026-11-13, 종목정보 패널은 168) |
+| GET | `/news-image` | 없음 | 공개 기사 대표 이미지 메타데이터. `url` 최대2048자, `data.image/status`(ok/unavailable/busy). 본문/이미지 프록시 없음. IP100회/분, 공개 주소 검증·IP고정·메모리 캐시. [명세](docs/NEWS_THUMBNAILS_2026-12-17.md) |
 | GET | `/foreign-news` | 없음 | 미국·글로벌 일반뉴스 |
 | GET | `/market-board` | 관리자 세션 또는 내부 API 키 | 시장별 종목판·업종 TOP (기존 접근 정책의 제한 시세) |
 | GET | `/market-board/sector-top20` | 관리자 세션 또는 내부 API 키 | `?market=kospi/kosdaq/sp500&limit=100`(1~100, 기본20 호환). 국내100은 NAVER 시총순 최대2×100행의 보통주 검증/WICS, 국내 기본20은 기존KIS. S&P는 KIS 거래소별 최대100행∩Wikipedia 편입/GICS 표본, 전수 아님. 국내억원/미국백만USD·출처·원본시각·실제표시수. 캐시10분은 시장/limit별 분리, WS상위최대20 구독 유지. |

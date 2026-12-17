@@ -772,7 +772,7 @@
     return {
       title: item.title || '', link: item.link || '',
       press: item.category ? '[' + item.category + ']' : '',
-      datetime: datetime, body: item.description || '', image: ''
+      datetime: datetime, body: item.description || '', image: item.image || '', kind: item.kind || 'news'
     };
   }
 
@@ -818,7 +818,7 @@
     var formatted = formatDatetime(item.datetime);
     var date = formatted.slice(0, 5);
     var time = formatted.slice(6);
-    return '<article class="app-news-event sn-news-timeline-event" data-idx="' + idx + '" role="button" tabindex="0">'
+    return '<article class="app-news-event sn-news-timeline-event" data-idx="' + idx + '" data-news-url="' + escapeAttr(item.kind === 'disclosure' ? '' : item.link || '') + '" data-news-image="' + escapeAttr(item.image || '') + '" role="button" tabindex="0">'
       + '<div class="app-news-date"><strong>' + escapeHtml(date) + '</strong><small>' + escapeHtml(time) + '</small></div>'
       + '<div class="app-news-rail"><i class="' + (idx === 0 ? 'is-latest' : '') + '"></i></div>'
       + '<div class="app-news-body"><div class="app-news-meta"><b class="app-news-market app-news-market--한국">한국</b><b class="app-news-type app-news-type--뉴스">뉴스</b><small>' + escapeHtml(item.source || item.publisher || '') + '</small></div>'

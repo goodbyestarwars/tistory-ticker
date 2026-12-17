@@ -1888,3 +1888,12 @@
   });
   window.SiteInteractionsReady.catch(function () {});
 })();
+
+// Shared previews for home, main news, weekly news and stock news (no skin edit).
+(function () {
+  if (document.querySelector('script[data-nine-news-thumbnails]')) return;
+  var tag = document.createElement('script');
+  tag.src = ((window.NineAsset && window.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/news-thumbnails.js';
+  tag.setAttribute('data-nine-news-thumbnails', '1');
+  document.head.appendChild(tag);
+})();

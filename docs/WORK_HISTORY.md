@@ -1,3 +1,7 @@
+## 2026-12-17 KST 전체 뉴스 제목 앞 대표 이미지
+- 사용자: 국내·해외 미리보기 뒤 “이대로 일단 적용해”. 공통 news-thumbnails 모듈을 skin-shell에서 로드하고 홈/주요/주간·휴장/국내·미국 종목뉴스에 기존 행·이벤트를 유지하며 작은 이미지를 표시한다. 기존 공급 이미지 우선, 없으면 공개 기사 OG 메타데이터만 조회·캐시. 공시 제외, 결측/실패는 제목만.
+- 검증: 실제 국내3·CNBC1 이미지/Bloomberg2 결측, 모바일390px 가로넘침0·82×58. 서버 보안/캐시7건·기존 HTTP/공통UI/툴바/UTF8 통과. Pages+Oracle 배포·최종CI/운영확인은 후속 기록. 명세 NEWS_THUMBNAILS_2026-12-17.md. 주문/수집 타이머 변경 없음.
+
 ## 2026-12-17 KST 종목 일봉 하루 봉 가독 폭
 - 목적: 3년·5년·전체나 좁은 새 창에서 일봉이 1px 아래로 뭉개져 하루 단위 구분이 안 된다는 지적(사용자).
 - 변경: `js/stock-search.js` 일봉을 선택 기간으로 그렸을 때 봉 간격이 5px 미만이면 최근 봉부터 7px 폭으로 표시하고 '하루 봉이 보이게 최근 N일부터 표시 · 왼쪽으로 끌거나 휠로 축소' 안내. 기간 선택값·자료·왼쪽 스크롤 과거 불러오기는 그대로. 주·월·분봉 영향 없음.
@@ -331,15 +335,6 @@
 - 검증: 운영에서 재현(1600px, 생활용품→생활용품 선택 후 10초간 그림 범위가 x 607→1746으로 오른쪽 끝까지 이동). `test_market_map_graph`·`test_market_map_extra_quotes`·`test_utf8_asset_guard` 통과, `test_market_map_zoom`은 수정 전과 같은 기존 실패.
 - 미완료: 없음.
 
-## 2026-12-11 KST 대동여지도에 증시온도 HOT 섹터 표시
-- 목적: 사용자 지시 "증시온도에서 로봇이 HOT 테마지? 대동여지도에도 로봇이 HOT인걸 알 수 있게".
-- 변경: `js/market-temp.js`가 기존 HOT 판정(`/industry-flow` hotSector·`hotFromPayload_`, 평균 상승일 때만 🔥)을 `NineHotSector`(load·isHot·render)로 공개, `renderHotTheme_`에 대상·이동 콜백 인자 추가(증시온도 동작 불변). `js/market-map.js`는 지도 위에 같은 HOT 줄(누르면 그 섹터 열기), 분야 선택 목록·관계도 큰 원·강약 좌표 이름표·오른쪽 목록에 🔥/‘오늘 HOT’ 배지. `css/market-map.css` 배지, market-map js/css `?v=20261211-hot`. 새 조회 경로 없음.
-- 검증: `node --check` 2개, `test_market_map_graph`·`extra_quotes`·`test_utf8_asset_guard` 통과. `test_market_map`·`_zoom`(기존 문구·좌표 단언)·`_ui`(playwright 없음)는 수정 전 원본도 같은 실패.
-- 미완료: 배포 후 운영 화면 확인은 아래 보고.
-
-## 2026-12-11 KST 티스토리 포스트 미리보기를 사이트 SKT형으로
-- 목적: 사용자 지시 "html로 만들 때 SKT 스타일로, 미리보기 때 보이게".
-- 변경: `scripts/tools/post_preview.js`(본문 HTML을 origin/master `style.css`·`css/briefing-post.css`·`js/skin-main.js`를 넣은 글 화면 틀로 감싸 사이트 배치 재사용, 복사 없음), `tistory-post-html` 스킬 6단계, `.gitignore`에 `posts/*.preview.html`.
-- 검증: 브라우저 창 1440px에서 왼쪽 제목·목차 8개·본문 24px, 좁은 폭에서 한 단 확인. 운영 화면 변경 없음.
-
 이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-17_story_layout_rollover.md).
+
+보존 추가: [뉴스 작업 전 이력](history/WORK_HISTORY_2026-12-17_news_rollover.md).
