@@ -12,7 +12,8 @@
   function value(row) { return finite(row.price) ? Number(row.price).toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—'; }
   function status(row) { return row.status==='stale'?'갱신 실패 · 이전 값':row.status==='old'?'과거 자료':row.status==='pending'?'조회 중':row.status==='unavailable'?'자료 없음':'조회 일봉'; }
   function flag(iso) {
-    return core[iso] ? '<svg class="wm-flag" viewBox="0 0 30 20" aria-hidden="true"><use href="#flag-'+iso+'"/></svg>' : '<span class="wm-iso" aria-hidden="true">'+escape(iso.toUpperCase())+'</span>';
+    var available = global.NineWorldMap.flagCodes || Object.keys(core);
+    return available.indexOf(iso) >= 0 ? '<svg class="wm-flag" viewBox="0 0 30 20" aria-hidden="true"><use href="#flag-'+iso+'" width="30" height="20"/></svg>' : '<span class="wm-iso" aria-hidden="true">'+escape(iso.toUpperCase())+'</span>';
   }
   function countries() {
     var grouped = [];
@@ -81,8 +82,8 @@
     }).then(function(){busy=false;dialog.querySelector('[data-wm-refresh]').disabled=false;});
   }
   function build() {
-    dialog=document.createElement('dialog'); dialog.className='wm-dialog'; dialog.setAttribute('aria-label','전세계 증시'); dialog.setAttribute('aria-modal','true');
-    dialog.innerHTML='<header class="wm-header"><div><h2>전세계 증시</h2><p>국가별 대표지수 · KIS 조회 일봉 · 전일 종가 대비</p></div><button type="button" class="wm-close" data-wm-close aria-label="전세계 증시 닫기">×</button></header>'
+    dialog=document.createElement('dialog'); dialog.className='wm-dialog'; dialog.setAttribute('aria-label','전 세계 증시'); dialog.setAttribute('aria-modal','true');
+    dialog.innerHTML='<header class="wm-header"><div><h2>전 세계 증시</h2><p>국가별 대표지수 · KIS 조회 일봉 · 전일 종가 대비</p></div><button type="button" class="wm-close" data-wm-close aria-label="전 세계 증시 닫기">×</button></header>'
       +'<div class="wm-toolbar"><nav aria-label="지역별 지수">'+[['all','전체'],['asia','아시아·태평양'],['america','아메리카'],['europe','유럽']].map(function(p){return '<button type="button" data-wm-region="'+p[0]+'" aria-pressed="'+(p[0]==='all')+'">'+p[1]+'</button>';}).join('')+'</nav><button type="button" data-wm-refresh>갱신</button></div>'
       +'<p class="wm-status" data-wm-status>지수를 확인하고 있습니다.</p><div class="wm-scroll" data-wm-map></div><section class="wm-detail" data-wm-detail></section><p class="wm-notice">KIS 최신 조회 일봉입니다. 체결 시각·지연 여부를 제공하지 않아 실시간으로 보장하지 않습니다. 국가별 기준일을 확인하세요.</p><div class="wm-list" data-wm-list></div><footer class="wm-footer">지도 경계: Natural Earth · 국내 지수는 기존 KIS 일봉 저장값 재사용 · 네이버·야후·토스 등 대체 시세 없음</footer>';
     document.body.appendChild(dialog);
@@ -110,7 +111,7 @@
   function open(button) {
     back=button;
     if(pending)return pending;
-    pending=ready().then(function(){if(!dialog)build();if(!dialog.open)dialog.showModal();if(state.items.length)draw();clearTimeout(timer);load();}).catch(function(){if(button)button.title='전세계 증시를 불러오지 못했습니다. 다시 눌러주세요.';}).then(function(){pending=null;});
+    pending=ready().then(function(){if(!dialog)build();if(!dialog.open)dialog.showModal();if(state.items.length)draw();clearTimeout(timer);load();}).catch(function(){if(button)button.title='전 세계 증시를 불러오지 못했습니다. 다시 눌러주세요.';}).then(function(){pending=null;});
     return pending;
   }
   global.WorldMarkets={open:open};
