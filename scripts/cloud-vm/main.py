@@ -4211,6 +4211,14 @@ def naver_news_endpoint(query: str = Query(..., min_length=1, max_length=100), x
     return envelope(news_window.recent_items(items, 'domestic'))
 
 
+@app.get('/news-image')
+def news_image_endpoint(request: Request, url: str = Query(..., min_length=12, max_length=2048)):
+    """Public article preview metadata only; bounded, cached, public-address fetch."""
+    _check_rate_limit('news_image', request, max_per_window=100)
+    import news_images
+    return envelope(news_images.lookup(url))
+
+
 @app.get('/domestic-news')
 def domestic_news_endpoint(
     request: Request,

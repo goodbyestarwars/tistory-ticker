@@ -1288,7 +1288,7 @@
       var pubDate = item.pubDate || '';
       var date = new Date(String(pubDate));
       var dateText = isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { timeZone: 'America/New_York', month: '2-digit', day: '2-digit' });
-      return '<a class="app-news-event ss-news-item us-stocks-news-item" href="' + escapeAttr(item.link || '#') + '" target="_blank" rel="noopener" role="listitem">'
+      return '<a data-news-image="' + escapeAttr(item.image || item.thumbnail || '') + '" class="app-news-event ss-news-item us-stocks-news-item" href="' + escapeAttr(item.link || '#') + '" target="_blank" rel="noopener" role="listitem">'
         + '<div class="app-news-date"><strong>' + escapeHtml(dateText) + '</strong><small>' + escapeHtml(formatNewsTime(pubDate)) + '</small></div>'
         // 2026-09-12: 레일에 us-stocks-news-rail을 빠뜨려 css/us-stocks.css의 레일 디자인이
         // 한 번도 적용된 적이 없었다. #stock-search 안에 임베드될 때만 .ss-news-rail 규칙이

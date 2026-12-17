@@ -194,7 +194,7 @@
     var href = safeHref(item && item.link);
     var time = timeLabel(item && item.pubDate, market.key);
     var source = sourceLabel(item);
-    var open = href ? '<a class="mn-row" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">' : '<div class="mn-row">';
+    var open = href ? '<a data-news-image="' + escapeHtml(item.image || item.thumbnail || '') + '" class="mn-row" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">' : '<div class="mn-row">';
     var close = href ? '</a>' : '</div>';
     return open
       + '<span class="mn-market mn-market--' + market.key + '" aria-label="' + market.label + '">' + market.code + '</span>'

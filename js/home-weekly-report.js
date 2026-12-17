@@ -537,7 +537,7 @@
         var title = escapeHtml(koTitle || headline.title);
         var lang = koTitle ? ' lang="ko"' : '';
         var titleMarkup = href
-          ? '<a class="wd-news-title" href="' + escapeHtml(href) + '" target="_blank" rel="noopener"' + lang + '>' + title + '</a>'
+          ? '<a data-news-image="' + escapeHtml(headline.image || headline.thumbnail || '') + '" class="wd-news-title" href="' + escapeHtml(href) + '" target="_blank" rel="noopener"' + lang + '>' + title + '</a>'
           : '<strong class="wd-news-title"' + lang + '>' + title + '</strong>';
         // 2026-12-10 사용자 지적("휴장 쪽인데 왜 제목만 나와"): 서버는 summary_ko/description_ko를 주지 않는다.
         // 국내 기사는 수집 API의 한국어 description(네이버 발췌)을 쓰고, 미국 영문 발췌는 넣지 않는다.

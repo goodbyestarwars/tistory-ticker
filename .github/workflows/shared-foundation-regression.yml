@@ -44,6 +44,7 @@ jobs:
         run: node test/test_recent_kosdaq_listings.js
       - name: Collected news keyword history and shared extraction
         run: |
+          python test/test_news_images.py
           python test/test_news_keyword_history.py
           node --test test/test_news_keyword_cloud.js
           node test/test_news_keyword_history_dates.js

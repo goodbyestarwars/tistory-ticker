@@ -2126,7 +2126,7 @@
         var category = item.category || (item.kind === 'disclosure' ? '공시' : '뉴스');
         var pubDate = item.pubDate || '';
         var type = item.kind === 'disclosure' ? '공시' : '뉴스';
-        return '<a class="app-news-event ss-news-item" href="' + escapeAttr(item.link || '#') + '" target="_blank" rel="noopener" role="listitem">'
+        return '<a data-news-image="' + escapeAttr(item.image || item.thumbnail || '') + '" class="app-news-event ss-news-item" href="' + escapeAttr(item.link || '#') + '" target="_blank" rel="noopener" role="listitem">'
           + '<div class="app-news-date"><strong>' + escapeHtml(domesticNewsDate(pubDate)) + '</strong><small>' + escapeHtml(domesticNewsTime(pubDate)) + '</small></div>'
           + '<div class="app-news-rail" aria-hidden="true"><i class="' + (index === 0 ? 'is-latest' : '') + '"></i></div>'
           + '<div class="app-news-body"><div class="app-news-meta"><b class="app-news-market app-news-market--한국">한국</b><b class="app-news-type app-news-type--' + escapeHtml(type) + '">' + escapeHtml(type) + '</b><small>' + escapeHtml(item.source || item.publisher || '') + '</small></div>'
