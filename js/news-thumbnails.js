@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   if (global.NineNewsThumbnails || !global.NineHttp || !global.NineUI) return;
-  var selector = 'a.hen-regular, a.mn-row, a.ss-news-item, a.wd-news-title, article.sn-news-timeline-event[data-news-url]';
+  var selector = 'a.hen-regular, a.mn-row, a.ss-news-item, a.cm-news-item, a.wd-news-title, article.sn-news-timeline-event[data-news-url]';
   var seen = new WeakSet(), jobs = [], active = 0, memo = new Map(), timer;
   var base = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
   var styleReady = global.NineUI.loadStyle(base + 'css/news-thumbnails.css').then(function () { return true; }, function () { return false; });
@@ -37,15 +37,23 @@
     source = safe(source);
     if (!source || !row.isConnected) return;
     var body = row.querySelector('.app-news-body, .mn-row-body') || row;
-    if (body.querySelector('.nine-news-thumb')) return;
+    if (row.querySelector('.nine-news-thumb')) return;
     var image = new Image();
     image.className = 'nine-news-thumb'; image.alt = '';
     image.width = 104; image.height = 68; image.decoding = 'async'; image.referrerPolicy = 'no-referrer';
     image.onload = function () {
-      if (!row.isConnected || body.querySelector('.nine-news-thumb')) return;
-      var copy = document.createElement('span'); copy.className = 'nine-news-copy';
-      while (body.firstChild) copy.appendChild(body.firstChild);
-      body.appendChild(image); body.appendChild(copy); body.classList.add('nine-news-illustrated');
+      if (!row.isConnected || row.querySelector('.nine-news-thumb')) return;
+      var copy = body;
+      if (body === row) {
+        copy = document.createElement('span'); copy.className = 'nine-news-copy';
+        while (body.firstChild) copy.appendChild(body.firstChild);
+        body.appendChild(image); body.appendChild(copy); body.classList.add('nine-news-illustrated');
+      } else {
+        // Preserve direct-child title/metadata selectors and their inherited styles.
+        var wrap = document.createElement('div'); wrap.className = 'nine-news-illustrated';
+        body.parentNode.insertBefore(wrap, body);
+        wrap.appendChild(image); wrap.appendChild(body); body.classList.add('nine-news-copy');
+      }
       if (row.classList.contains('mn-row')) {
         var badge = row.querySelector('.mn-market'), meta = copy.querySelector('.mn-row-meta');
         if (badge && meta) meta.insertBefore(badge, meta.firstChild);
