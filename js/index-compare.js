@@ -249,13 +249,15 @@
 
   var CSS = '.index-compare{padding:4px 0 20px;font-variant-numeric:tabular-nums;--ic-muted:var(--np-muted,#8b93a1);--ic-line:var(--np-border,#eceef2)}'
     + '.index-compare header p,.ic-note{margin:0;color:var(--ic-muted);font-size:13px;line-height:1.6}'
-    + '.ic-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 14px}.ic-pick{display:flex;flex-wrap:wrap;gap:6px;margin-right:auto}'
-    + '.ic-pick label{position:relative;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:1px solid var(--ic-line);border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ic-muted);transition:.15s}'
-    + '.ic-pick label:has(input:checked){color:inherit;border-color:color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent)}'
-    + '.ic-pick input{position:absolute;opacity:0;pointer-events:none}.ic-pick label:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.35}.ic-pick label:has(input:checked):before{opacity:1}'
-    + '.ic-period{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}'
-    + '.ic-period button{height:28px;min-width:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--ic-muted);cursor:pointer;font-size:13px;font-weight:600}'
-    + '.ic-period button.on{background:var(--np-surface,#fff);color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}'
+    + '.ic-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 14px}.ic-pick{display:flex;flex-wrap:wrap;gap:8px;margin-right:auto}'
+    // 지도 앱 칩 형태 버튼(2026-12-17 사용자 지정): 흰 둥근 칩·옅은 그림자·색 아이콘, 선택은 테두리 강조
+    + '.ic-pick label{position:relative;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px 0 9px;border:1.5px solid transparent;border-radius:999px;background:var(--np-surface,#fff);box-shadow:0 1px 2px rgba(15,23,42,.06),0 3px 10px rgba(15,23,42,.10);cursor:pointer;font-size:15px;font-weight:700;color:var(--ic-muted);transition:border-color .15s,color .15s,transform .1s}.ic-pick label:active{transform:scale(.97)}'
+    + '.ic-pick label:has(input:checked){color:inherit;border-color:var(--c)}.ic-pick input{position:absolute;opacity:0;pointer-events:none}'
+    + '.ic-ico{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--c);opacity:.35;transition:opacity .15s}.ic-pick label:has(input:checked) .ic-ico{opacity:1}.ic-ico svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}'
+    + '.ic-period{display:inline-flex;gap:6px}'
+    + '@media(max-width:640px){.ic-pick{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;margin:-6px -4px 0;padding:6px 4px 8px;scrollbar-width:none}.ic-pick::-webkit-scrollbar{display:none}.ic-pick label{flex:none}}'
+    + '.ic-period button{height:36px;min-width:44px;padding:0 14px;border:1.5px solid transparent;border-radius:999px;background:var(--np-surface,#fff);box-shadow:0 1px 2px rgba(15,23,42,.06),0 3px 10px rgba(15,23,42,.10);color:var(--ic-muted);cursor:pointer;font-size:14px;font-weight:700;transition:border-color .15s,color .15s}'
+    + '.ic-period button.on{color:inherit;border-color:currentColor}'
     + '.ic-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}'
     + '.ic-card{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 8px;padding:12px 14px;border:1px solid var(--ic-line);border-radius:14px;background:var(--np-surface,#fff)}'
     + '.ic-card .ic-name{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ic-muted)}.ic-card i{width:8px;height:8px;border-radius:50%;background:var(--c)}'
@@ -269,7 +271,7 @@
     + '.ic-tip{position:absolute;left:0;top:0;z-index:5;display:none;padding:10px 12px;border-radius:12px;background:rgba(17,20,27,.9);backdrop-filter:blur(8px);color:#fff;font-size:12.5px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none;white-space:nowrap}.ic-tip.on{display:block}'
     + '.ic-tip .t{margin-bottom:7px;font-weight:700;opacity:.75}.ic-tip .g{display:grid;grid-template-columns:8px auto auto auto;align-items:center;gap:6px 10px}'
     + '.ic-tip .d{width:8px;height:8px;border-radius:50%}.ic-tip .v,.ic-tip .p{text-align:right}.ic-tip .v{font-weight:700}.ic-tip .p{min-width:56px}.ic-tip .up{color:#ff7b7f}.ic-tip .down{color:#7aa7ff}'
-    + '.ic-zoom{position:absolute;left:14px;top:12px;display:flex;gap:4px}.ic-zoom button{width:28px;height:28px;padding:0;border:1px solid var(--ic-line);border-radius:8px;background:var(--np-surface,#fff);color:inherit;font-size:15px;line-height:1;cursor:pointer}.ic-zoom button:hover{border-color:var(--ic-muted)}'
+    + '.ic-zoom{position:absolute;left:14px;top:12px;display:flex;gap:4px}.ic-zoom button{width:32px;height:32px;padding:0;border:0;border-radius:999px;background:var(--np-surface,#fff);box-shadow:0 1px 2px rgba(15,23,42,.06),0 3px 10px rgba(15,23,42,.10);color:inherit;font-size:15px;line-height:1;cursor:pointer}.ic-zoom button:hover{border-color:var(--ic-muted)}'
     + '.ic-range-label{position:absolute;left:116px;top:18px;font-size:12px;color:var(--ic-muted);pointer-events:none}.ic-note{margin-top:10px}'
     + '@media(max-width:640px){.ic-chart{height:340px}.ic-legend{grid-template-columns:repeat(2,1fr)}.ic-card strong{font-size:16px}.ic-range-label{display:none}}';
 
@@ -279,7 +281,7 @@
     document.querySelectorAll('.post-single-title').forEach(function (t) { t.textContent = '지수 비교'; });
     container.innerHTML = '<section class="index-compare"><header><p>지수값은 지수별 칸에 나눠 각자의 흐름을, 등락률은 같은 축에서 성과를 비교합니다. 마우스 휠로 확대·축소, 끌어서 이동, 두 번 클릭하면 전체 보기입니다.</p></header>'
       + '<div class="ic-controls"><div class="ic-pick">' + SERIES.map(function (s) {
-        return '<label style="--c:' + s.color + '"><input type="checkbox" value="' + s.key + '"' + (s.on ? ' checked' : '') + '> ' + esc(s.label) + '</label>';
+        return '<label style="--c:' + s.color + '"><input type="checkbox" value="' + s.key + '"' + (s.on ? ' checked' : '') + '><i class="ic-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 11.5l3.5-4 3 2.5 4.5-6"/></svg></i>' + esc(s.label) + '</label>';
       }).join('') + '</div><div class="ic-mode ic-period"><button type="button" data-mode="level" class="on">지수값</button><button type="button" data-mode="pct">등락률</button></div><div class="ic-period ic-range">' + PERIODS.map(function (p) {
         return '<button type="button" data-m="' + p[1] + '"' + (p[1] === state.months ? ' class="on"' : '') + '>' + p[0] + '</button>';
       }).join('') + '</div></div><div class="ic-legend"></div><div class="ic-chart"><p class="ic-empty">불러오는 중…</p></div>'
