@@ -577,6 +577,18 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
    공개 4개 화면·일반 글은 기다리지 않고 바로 시작한다. 게이트 로드 실패 시에도 데이터는 서버 API가 막는다. */
 (function nineAccessBoot() {
   function start() {
+  // 전 세계 증시를 누르기 전에 스크립트·CSS·지도(·지수)를 미리 받아 첫 표시를 앞당긴다. 창은 열지 않는다.
+  function warmWorldMarkets(withData) {
+    function go() { if (window.WorldMarkets && window.WorldMarkets.warm) window.WorldMarkets.warm(withData); }
+    if (window.WorldMarkets) { go(); return; }
+    if (document.querySelector('script[data-wm-warm]')) { return; }
+    var s = document.createElement('script');
+    s.src = ((window.NineAsset && window.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/world-markets.js';
+    s.setAttribute('data-wm-warm', '1');
+    s.onload = go;
+    s.onerror = function () { s.remove(); };
+    document.head.appendChild(s);
+  }
   function openWorldMarkets(button) {
     if (window.WorldMarkets) { window.WorldMarkets.open(button); return; }
     if (button.disabled) return;
@@ -3492,7 +3504,13 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       });
     }
     var worldButton = dashboardSection.querySelector('[data-world-markets-open]');
-    if (worldButton) worldButton.addEventListener('click', function () { openWorldMarkets(worldButton); });
+    if (worldButton) {
+      worldButton.addEventListener('click', function () { openWorldMarkets(worldButton); });
+      ['pointerenter', 'touchstart', 'focus'].forEach(function (name) {
+        worldButton.addEventListener(name, function () { warmWorldMarkets(true); }, {passive: true, once: true});
+      });
+      (window.requestIdleCallback || function (fn) { return setTimeout(fn, 2500); })(function () { warmWorldMarkets(false); }, {timeout: 4000});
+    }
     dashboardSection.querySelectorAll('[data-home-market-switch]').forEach(function (button) {
       button.addEventListener('click', function () {
         var market = button.getAttribute('data-home-market-switch');
