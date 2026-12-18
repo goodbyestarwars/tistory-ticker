@@ -1,3 +1,8 @@
+## 2026-12-19 KST 환율 지도 국기·통화 칩
+- 사용자: 시장지표 > 환율 세계 지도를 전 세계 증시처럼 국기 + 통화로 표시.
+- 변경: `js/fx-rates.js` 점 → 국기+통화코드+등락률 칩(지시선 포함, 유럽·걸프·동남아 겹침 방지용 고정 배치 26개), `css/fx-rates.css` 칩 스타일(다크 포함), `data/world-map.js`에 NO·SG·BN·KW·BH·SA·AE 국기 7개 추가(flag-icons MIT, 기존 라이선스 문서 범위). 유로는 EU기, 선택·`data-fx-code` 계약·히트맵 불변.
+- 검증: 목업 25개 통화 렌더(칩 25·겹침 없음), 국기 SVG 코드/태그 검사, `node --check`. 실제 API 통화 구성·모바일 실기기·Pages 반영 미확인. 환율 API가 목록에 없는 통화를 주면 지도에 표시되지 않음(기존과 동일).
+
 ## 2026-12-18 KST 시장 이야기 목록 제목 글꼴
 - 사용자: 목록 카드 제목(붉은 박스) 글꼴 변경. 원인: `css/briefing-archive.css`의 `np.np.flat` 카드 규칙이 제목을 `var(--font-ui)`(고딕) `!important`로 지정해, 상위 `np.np`의 명조 규칙(sub-layer !important 우선)을 이김.
 - 변경: 해당 규칙을 `var(--font-serif)`로 교체. 크기·굵기·색·호버·모바일 크기 불변.
