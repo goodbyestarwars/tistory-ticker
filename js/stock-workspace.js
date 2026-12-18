@@ -26,9 +26,9 @@
     var m = src && src.match(/^(.*\/)js\/stock-workspace\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-ob-cleanup';
+  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-tidy';
   var PROFILES_URL = BASE + 'data/company-profiles.js';
-  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-flow';
+  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-tidy';
   var API = 'https://goodbyestar.cloud';
   var FLOW_TTL_MS = 5 * 60 * 1000; // 서버 캐시와 같은 5분
   var TABS = [['flow', '수급'], ['news', '공시·뉴스'], ['company', '기업정보']];
@@ -294,19 +294,22 @@
         el.flow.hidden = false;
         if (!r.ok) { el.flow.innerHTML = '<p class="ssw-state">' + esc(r.reason) + '</p>'; return; }
         var arrow = r.verdict === 'up' ? '▲' : r.verdict === 'down' ? '▼' : '◆';
-        var title = r.isToday ? '오늘 흐름' : '최근 거래일 흐름 · ' + esc(r.date.slice(5).replace('-', '.'));
-        var status = r.forming ? '장중 · 봉 형성 중(마감 뒤 확정)' : r.isToday ? '오늘 봉 마감 기준' : '마감 봉 기준 · 다음 거래일 참고';
+        var title = r.isToday ? '오늘 흐름' : '최근 거래일 흐름 ' + esc(r.date.slice(5).replace('-', '.'));
+        var status = r.forming ? '장중 형성 중' : r.isToday ? '마감 기준' : '다음 거래일 참고';
         var meter = Math.max(-4, Math.min(4, r.score)) / 4 * 50; // −4~+4 점수를 가운데 기준 막대로
+        // 2026-12-18 사용자: 겹치는 정보 없이 한 줄로. 전일 종가 위/아래는 머리말 등락률과 같아 칸에서 빼고(점수에는 반영) 설명에만 둔다.
+        var shown = r.reasons.filter(function (x) { return x.label !== '전일 종가'; });
+        var how = '봉 모양(꼬리가 몸통 2배↑) · 직전 5일 흐름 · 20일 평균 대비 거래량 · 전일 종가(' + (r.reasons[3] ? r.reasons[3].text : '') + ')로 계산한 참고 판정. 장중 봉은 마감 뒤 확정. 매매 신호가 아니며 성과 검증 전입니다.';
         el.flow.setAttribute('data-verdict', r.verdict);
         el.flow.innerHTML = '<div class="ssw-flow-main">' + candleSvg(r.candle)
-          + '<div class="ssw-flow-verdict"><span class="ssw-flow-title">' + title + '</span>'
-          + '<b class="ssw-flow-label ' + r.verdict + '">' + arrow + ' ' + r.label + '</b>'
-          + '<span class="ssw-flow-pattern">' + esc(r.pattern) + ' · 점수 ' + (r.score > 0 ? '+' : '') + r.score.toFixed(1) + '</span></div>'
-          + '<div class="ssw-flow-meter" role="img" aria-label="판정 점수 ' + r.score.toFixed(1) + ' (−4 아래쪽 ~ +4 위쪽)"><i class="' + (r.score >= 0 ? 'up' : 'down') + '" style="width:' + Math.abs(meter).toFixed(1) + '%"></i></div></div>'
-          + '<ul class="ssw-flow-reasons">' + r.reasons.map(function (x) {
-            return '<li><span>' + x.label + '</span><b' + (x.score ? ' class="' + (x.score > 0 ? 'up' : 'down') + '"' : '') + '>' + esc(x.text) + '</b></li>';
-          }).join('') + '</ul>'
-          + '<p class="ssw-flow-note">' + status + ' · 봉 모양(꼬리가 몸통 2배↑)·직전 5일 흐름·20일 평균 대비 거래량·전일 종가로 계산한 참고 판정입니다. 매매 신호가 아니며 성과 검증 전입니다.</p>';
+          + '<div class="ssw-flow-verdict"><span class="ssw-flow-title">' + title + ' · ' + status + '</span>'
+          + '<b class="ssw-flow-label ' + r.verdict + '">' + arrow + ' ' + r.label + '</b></div>'
+          + '<div class="ssw-flow-score"><span>점수 <b>' + (r.score > 0 ? '+' : '') + r.score.toFixed(1) + '</b></span>'
+          + '<div class="ssw-flow-meter" role="img" aria-label="판정 점수 ' + r.score.toFixed(1) + ' (−4 아래쪽 ~ +4 위쪽)"><i class="' + (r.score >= 0 ? 'up' : 'down') + '" style="width:' + Math.abs(meter).toFixed(1) + '%"></i></div></div></div>'
+          + '<dl class="ssw-flow-reasons">' + shown.map(function (x) {
+            return '<div><dt>' + x.label + '</dt><dd' + (x.score ? ' class="' + (x.score > 0 ? 'up' : 'down') + '"' : '') + '>' + esc(x.text) + '</dd></div>';
+          }).join('') + '</dl>'
+          + '<span class="ssw-flow-info" tabindex="0" role="note" title="' + esc(how) + '" aria-label="' + esc(how) + '">참고 판정 ⓘ</span>';
       }).catch(function () { el.flow.hidden = true; });
     }, 1000);
   }

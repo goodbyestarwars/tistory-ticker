@@ -460,3 +460,52 @@ html.dark #stock-search.ss-workspace .ss-panel-left > .ssw-session-extra { borde
 #stock-search.ss-workspace .ssw-range b.up { text-align: left; }
 #stock-search.ss-workspace .ssw-range-vol { grid-template-columns: 56px max-content max-content; }
 #stock-search.ss-workspace .ssw-range-track i { transition: left .25s ease; }
+
+/* ── 2026-12-18 후속: 겹치는 정보 정리·한 줄 배치 ──
+   오늘 흐름: [봉 그림 | 제목·판정 | 점수 막대] [봉 모양 | 앞선 흐름 | 거래량] [참고 판정 ⓘ] 한 줄. 칸 배경 없이 세로 구분선만. */
+#stock-search.ss-workspace .ssw-flow { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 24px; padding: 10px 16px; }
+#stock-search.ss-workspace .ssw-flow-main { grid-template-columns: 24px auto auto; grid-template-rows: auto; gap: 0 14px; }
+#stock-search.ss-workspace .ssw-flow-candle { grid-row: auto; }
+#stock-search.ss-workspace .ssw-flow-label { font-size: 18px; }
+#stock-search.ss-workspace .ssw-flow-score { display: grid; gap: 4px; color: var(--ui-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#stock-search.ss-workspace .ssw-flow-score b { color: var(--ui-ink); font-weight: 700; }
+#stock-search.ss-workspace .ssw-flow-meter { grid-column: auto; min-width: 96px; width: 96px; }
+#stock-search.ss-workspace .ssw-flow-reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; }
+#stock-search.ss-workspace .ssw-flow-reasons > div { display: grid; gap: 2px; min-width: 0; padding: 2px 16px; border-left: 1px solid var(--ui-rule); line-height: 1.35; }
+#stock-search.ss-workspace .ssw-flow-reasons dt { color: var(--ui-muted); font-size: 11px; }
+#stock-search.ss-workspace .ssw-flow-reasons dd { margin: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#stock-search.ss-workspace .ssw-flow-reasons dd.up { color: var(--num-up, #d92d20); }
+#stock-search.ss-workspace .ssw-flow-reasons dd.down { color: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-flow-info { align-self: center; color: var(--ui-muted); font-size: 12px; white-space: nowrap; cursor: help; }
+html.dark #stock-search.ss-workspace .ssw-flow-reasons > div { border-color: var(--dk-line); }
+html.dark #stock-search.ss-workspace :is(.ssw-flow-reasons dt, .ssw-flow-score, .ssw-flow-info) { color: var(--dk-mute); }
+html.dark #stock-search.ss-workspace .ssw-flow-score b { color: var(--dk-text); }
+html.dark #stock-search.ss-workspace .ssw-flow-reasons dd.up { color: var(--dk-up) !important; }
+html.dark #stock-search.ss-workspace .ssw-flow-reasons dd.down { color: var(--dk-down) !important; }
+@media (max-width: 1099px) {
+  #stock-search.ss-workspace .ssw-flow { grid-template-columns: minmax(0, 1fr) auto; }
+  #stock-search.ss-workspace .ssw-flow-reasons { grid-column: 1 / -1; grid-row: 2; }
+  #stock-search.ss-workspace .ssw-flow-reasons > div:first-child { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 560px) {
+  #stock-search.ss-workspace .ssw-flow-main { grid-template-columns: 24px auto; }
+  #stock-search.ss-workspace .ssw-flow-score { grid-column: 2; }
+  #stock-search.ss-workspace .ssw-flow-reasons { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  #stock-search.ss-workspace .ssw-flow-reasons > div { border-left: 0; padding: 0; }
+}
+
+/* 호가 위쪽: 머리말과 겹치는 전일 대비·거래량 줄, 체결강도 막대와 겹치는 설명 문구는 숨기고
+   시가·고가·저가 → 체결강도 → 출처(한 줄, 마우스로 전체) → 장 상태 안내 순서로 한 줄씩. */
+#stock-search.ss-workspace .ss-panel-left > .ssw-session-extra,
+#stock-search.ss-workspace #order-book #obHudNote { display: none !important; }
+#stock-search.ss-workspace .ss-panel-left > #ssSessionCandle { margin: 0 0 6px; padding: 2px 2px 8px; border-bottom: 1px solid var(--ui-rule); }
+#stock-search.ss-workspace #order-book .ob-hud { gap: 4px; }
+#stock-search.ss-workspace #order-book .ob-hud-row:has(#obStrengthBar) { margin: 0; font-size: 12px; }
+#stock-search.ss-workspace #order-book .ob-hud-row:has(#obStrengthBar) .ob-hud-label { width: auto; }
+#stock-search.ss-workspace #order-book :is(#obBookProvenance, #obBreakoutNote:not(:empty)) {
+  margin: 0; padding: 0; border: 0; background: none;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ui-muted); font-size: 11px; font-weight: 500; line-height: 1.5;
+}
+html.dark #stock-search.ss-workspace .ss-panel-left > #ssSessionCandle { border-color: var(--dk-line); }
+html.dark #stock-search.ss-workspace #order-book :is(#obBookProvenance, #obBreakoutNote) { color: var(--dk-mute) !important; }
