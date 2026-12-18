@@ -8871,7 +8871,6 @@ html.nbp-wait .post-single-body .contents_style.nine-briefing-post {
 button.nine-heat-tile { cursor:pointer; }
 .nine-heat-tile:is(:focus-visible,[aria-pressed=true]) { outline:2px solid var(--ui-ink,#25303a); outline-offset:-2px; }
 html.dark .nine-heat-tile { color:var(--dk-text,#eee); --ui-surface:var(--dk-card,#222); --ui-hover:var(--dk-inner,#303030); --ui-rule:var(--dk-line,#444); }
-.cm-heat h3 { font-size:var(--ui-section-size,17px); margin:10px 0 5px; }
 
 .nine-heat-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .nine-heat-head > a { display:inline-flex; flex:0 0 30px; height:30px; align-items:center; justify-content:center; border:1px solid var(--ui-rule,#dce2e7); border-radius:6px; font:600 17px/1 var(--font-ui,sans-serif); text-decoration:none; color:var(--ui-muted,#667681); }
