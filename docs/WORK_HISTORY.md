@@ -1,3 +1,6 @@
+## 2026-12-19 KST 로그인 대문 문구 글꼴 변경
+- 사용자: "오늘도, 나만의 투자 원칙으로." 글꼴 변경 요청(글꼴 미지정 → 드로잉 분위기에 맞춰 사이트 공통 명조 `--font-serif`(Noto Serif KR Site) 적용). `js/access-landing.js`: `.nl-sub` 명조 굵게, 크기 clamp(19px,1.9vw,25px), 글자 간격 -0.02em, 색 #222. 다른 요소 불변. 검증: 목업(`css/fonts.css` 로드) 화면 확인, 구문·UTF-8 검사. 운영 미확인(병합 후 Pages 약 10분).
+
 ## 2026-12-19 KST 로그인 대문 흑백 손그림 드로잉
 - 사용자: 실사 대신 손으로 그린 검정+흰색 드로잉(눈은 흰 종이 위에 톤만 다르게)으로 교체 요청. 2단 구성 유지. Figma AI(gpt-image-2.5-sunburst)로 펜·연필 스케치풍 눈 덮인 트리·오두막 생성(1536×1024) `img/landing-christmas-sketch.webp`(301KB). `js/access-landing.js`: 사진 경로 교체 + 흑백 테마 CSS 추가(흰 종이 카드, 검정 [로그인] 버튼·흰 바탕 검정 테두리 [비회원으로 둘러보기], 글자 검정). 로그인 모달 색·동작, `NineLanding` API 불변. 미사용 `landing-christmas-real.webp` 삭제, `landing-christmas-winter.png` 보존. 검증: 목업 PC 1280px·좁은 폭(세로 쌓임) 화면 확인, 구문·UTF-8 검사. 운영 미확인(병합 후 Pages 약 10분). Figma AI 크레딧 사용.
 
