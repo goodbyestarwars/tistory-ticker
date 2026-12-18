@@ -4,7 +4,7 @@ const home=fs.readFileSync('js/skin-main.js','utf8'),quick=fs.readFileSync('js/q
 function fn(source,name,indent){const a=source.indexOf(indent+'function '+name+'(');assert(a>=0);return source.slice(a,source.indexOf('\n'+indent+'}',a)+indent.length+2);}
 (async()=>{
  let mode='domestic',calls=0,complete;
- const ctx={homeMarketSession:()=>({market:mode,closed:mode==='closed'}),document:{hidden:false},homeSessionLoading:false,
+ const ctx={panelWants:()=>true,homeMarketSession:()=>({market:mode,closed:mode==='closed'}),document:{hidden:false},homeSessionLoading:false,
  homeSessionCharts:{},latestHomeIndices:[],renderHomeIndices(){},fetchHomeJson(){calls++;return new Promise(r=>complete=r);}};
  vm.createContext(ctx);vm.runInContext(fn(home,'loadHomeSessionCharts','    '),ctx);
  ctx.loadHomeSessionCharts();assert.equal(calls,1,'domestic home KOSPI/KOSDAQ cards request the session chart');complete({data:[]});await new Promise(r=>setImmediate(r));calls=0;
