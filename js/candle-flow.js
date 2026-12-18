@@ -128,10 +128,10 @@
     // 3) 거래량(장중은 경과 시간으로 환산)
     var elapsed = forming ? Math.max(0.15, sessionElapsed(opts.now)) : 1;
     var volRatio = avgVol && last.volume > 0 ? (last.volume / elapsed) / avgVol : null;
-    var volText = '거래량 비교 불가';
+    var volText = '비교 불가';
     var shapeScore = score;
     if (volRatio != null) {
-      volText = '거래량 ' + volRatio.toFixed(1) + '배' + (forming ? '(시간 환산)' : '') + ' · 20일 평균 대비';
+      volText = '20일 평균의 ' + volRatio.toFixed(1) + '배' + (forming ? '(시간 환산)' : '');
       if (volRatio >= 1.5) shapeScore = score * 1.5;
       else if (volRatio <= 0.6) shapeScore = score * 0.5;
     }
@@ -159,7 +159,7 @@
       reasons: [
         { label: '봉 모양', text: name + ' · ' + meaning, score: score },
         { label: '앞선 흐름', text: trendText },
-        { label: '거래량', text: volText + (volRatio == null ? '' : volRatio >= 1.5 ? ' → 모양 신뢰 ↑' : volRatio <= 0.6 ? ' → 모양 신뢰 ↓' : '') },
+        { label: '거래량', text: volText + (volRatio == null ? '' : volRatio >= 1.5 ? ' · 모양 신뢰↑' : volRatio <= 0.6 ? ' · 모양 신뢰↓' : '') },
         { label: '전일 종가', text: vsPrev > 0 ? '전일 종가 위' : vsPrev < 0 ? '전일 종가 아래' : '전일 종가와 같음', score: vsPrev }
       ]
     };

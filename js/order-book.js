@@ -1869,6 +1869,7 @@
     if (quote && quote.price > 0 && meta.ws && state.lastRealtimeAt
         && Date.now() - state.lastRealtimeAt > WALL_EVIDENCE_MS) text += ' · ⚠️ 현재가 지연';
     el.textContent = text;   // 줄바꿈(\n)은 CSS white-space: pre-line으로 두 줄 표시
+    el.title = text.replace(/\n/g, ' · ');   // 한 줄로 줄여 보여 주는 화면(종목 작업 화면)에서 전체 문구를 마우스로 확인
   }
 
   // 저항(매도벽)/지지(매수벽) 강도는 "위쪽 매도벽과 아래쪽 매수벽의 높이 차이"(사용자 요청)를
