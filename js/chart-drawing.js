@@ -321,20 +321,65 @@
     try { var rawP = JSON.parse(global.localStorage.getItem(purchaseKey) || '[]'); if (Array.isArray(rawP)) purchases = rawP.map(Number).filter(function (v) { return isFinite(v) && v > 0; }).slice(0, PURCHASE_MAX).map(function (v) { return { price: v }; }); } catch (e) { purchases = []; }
     function savePurchases() { try { global.localStorage.setItem(purchaseKey, JSON.stringify(purchases.map(function (p) { return p.price; }))); } catch (e) { /* 저장 불가 환경 */ } }
     function purchaseText(v) { return v >= 1000 ? Math.round(v).toLocaleString('ko-KR') : String(Math.round(v * 100) / 100); }
-    function askPurchase(current) {
-      var typed = null;
-      try { typed = global.prompt(current == null ? '매입가를 입력하세요(분할매수는 최대 ' + PURCHASE_MAX + '개까지 추가)' : '매입가를 수정하세요(비우면 삭제합니다)', current == null ? '' : purchaseText(current)); } catch (e) { typed = null; }
-      if (typed === null) return null;
-      var cleaned = String(typed).replace(/[,\s원$]/g, '');
-      if (cleaned === '') return current == null ? null : 0;
-      var v = Number(cleaned);
-      return isFinite(v) && v > 0 ? v : null;
+    // 2026-12-18 사용자: 매입가 창을 화면 가운데로. 브라우저 기본 prompt는 위치를 바꿀 수 없어 가운데 고정 입력창을 직접 띄운다.
+    // done(값): 취소=null, 삭제=0, 금액=양수. 한 번에 하나만 연다.
+    function purchaseDialog(current, message, done) {
+      var old = document.querySelector('.nc-purchase-dialog');
+      if (old) old.remove();
+      var dark = document.documentElement.classList.contains('dark');
+      var bg = dark ? '#1f2329' : '#fff', fg = dark ? '#e8eaed' : '#111827', line = dark ? '#3a4049' : '#d1d5db', mute = dark ? '#9aa0a6' : '#6b7280';
+      var wrap = document.createElement('div');
+      wrap.className = 'nc-purchase-dialog';
+      wrap.setAttribute('role', 'dialog');
+      wrap.setAttribute('aria-modal', 'true');
+      wrap.setAttribute('aria-label', '매입가');
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.35);';
+      var btn = 'min-height:36px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;';
+      var editing = current != null;
+      wrap.innerHTML = '<form style="box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px 18px 16px;border-radius:14px;background:' + bg + ';color:' + fg + ';box-shadow:0 18px 48px rgba(15,23,42,.28);font-family:inherit;">'
+        + '<div style="margin:0 0 4px;font-size:16px;font-weight:700;">' + (editing ? '매입가 수정' : '매입가 추가') + '</div>'
+        + '<div data-msg style="margin:0 0 12px;color:' + mute + ';font-size:12px;line-height:1.5;"></div>'
+        + (message ? '' : '<input data-price inputmode="decimal" autocomplete="off" style="box-sizing:border-box;width:100%;height:42px;padding:0 12px;border:1px solid ' + line + ';border-radius:10px;background:transparent;color:' + fg + ';font-size:16px;font-variant-numeric:tabular-nums;" />')
+        + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">'
+        + (editing ? '<button type="button" data-del style="' + btn + 'margin-right:auto;border:1px solid ' + line + ';background:transparent;color:#d92d20;">삭제</button>' : '')
+        + (message ? '' : '<button type="button" data-cancel style="' + btn + 'border:1px solid ' + line + ';background:transparent;color:' + fg + ';">취소</button>')
+        + '<button type="submit" style="' + btn + 'border:0;background:#d92d20;color:#fff;">확인</button></div></form>';
+      wrap.querySelector('[data-msg]').textContent = message || (editing ? '금액을 고치거나 삭제하세요.' : '분할매수는 최대 ' + PURCHASE_MAX + '개까지 추가할 수 있습니다.');
+      var input = wrap.querySelector('[data-price]');
+      if (input) input.value = editing ? purchaseText(current) : '';
+      var prevFocus = document.activeElement, finished = false;
+      function close(value) {
+        if (finished) return;
+        finished = true;
+        document.removeEventListener('keydown', onKey, true);
+        wrap.remove();
+        try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) { /* 무시 */ }
+        if (done) done(value);
+      }
+      function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(null); } }
+      document.addEventListener('keydown', onKey, true);
+      wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) close(null); });
+      var cancel = wrap.querySelector('[data-cancel]'); if (cancel) cancel.addEventListener('click', function () { close(null); });
+      var del = wrap.querySelector('[data-del]'); if (del) del.addEventListener('click', function () { close(0); });
+      wrap.querySelector('form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!input) { close(null); return; }
+        var cleaned = String(input.value).replace(/[,\s원$]/g, '');
+        if (cleaned === '') { close(editing ? 0 : null); return; }
+        var v = Number(cleaned);
+        if (!(isFinite(v) && v > 0)) { input.style.borderColor = '#d92d20'; input.focus(); return; }
+        close(v);
+      });
+      document.body.appendChild(wrap);
+      (input || wrap.querySelector('[type="submit"]')).focus();
+      if (input) input.select();
     }
     function addPurchase() {
-      if (purchases.length >= PURCHASE_MAX) { try { global.alert('매입가는 최대 ' + PURCHASE_MAX + '개까지입니다. 줄의 금액을 눌러 수정·삭제하세요.'); } catch (e) { /* 무시 */ } return; }
-      var v = askPurchase(null);
-      if (!v) return;
-      purchases.push({ price: v }); savePurchases(); redraw();
+      if (purchases.length >= PURCHASE_MAX) { purchaseDialog(null, '매입가는 최대 ' + PURCHASE_MAX + '개까지입니다. 차트의 매입가 금액을 눌러 수정·삭제하세요.'); return; }
+      purchaseDialog(null, '', function (v) {
+        if (!v || detached || purchases.length >= PURCHASE_MAX) return;
+        purchases.push({ price: v }); savePurchases(); redraw();
+      });
     }
     function purchaseAt(x, y) {
       for (var i = purchases.length - 1; i >= 0; i--) {
@@ -344,10 +389,15 @@
       return -1;
     }
     function editPurchase(i) {
-      var v = askPurchase(purchases[i].price);
-      if (v === null) return;
-      if (v === 0) purchases.splice(i, 1); else purchases[i].price = v;
-      savePurchases(); redraw();
+      var target = purchases[i];
+      if (!target) return;
+      purchaseDialog(target.price, '', function (v) {
+        if (v === null || detached) return;
+        var at = purchases.indexOf(target);
+        if (at < 0) return;
+        if (v === 0) purchases.splice(at, 1); else target.price = v;
+        savePurchases(); redraw();
+      });
     }
 
     var overlay = document.createElement('canvas');

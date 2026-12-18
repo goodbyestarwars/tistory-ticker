@@ -2257,7 +2257,9 @@
     var html = '<div class="ff-header">' + stockIconHtml(data.code, 'ff-header-icon') + escapeHtml(data.name || data.code)
       + ' <span class="ff-code">(' + escapeHtml(data.code) + ')</span>'
       + priceHtml
-      + ' <span class="ff-asof">' + escapeHtml(asOfLabel) + ' 기준</span></div>'
+      + ' <span class="ff-asof">' + escapeHtml(asOfLabel) + ' 기준</span>'
+      // 2026-12-18 사용자: 종목분석 → 차트로 돌아가는 버튼(같은 종목의 /page/stock-search 작업 화면).
+      + '<a class="ff-back-chart" href="/page/stock-search?code=' + encodeURIComponent(data.code) + '&name=' + encodeURIComponent(data.name || data.code) + '">← 차트로</a></div>'
       + '<div class="ff-divider"></div>';
 
     // 2주 스윙 판정은 탭 밖에 항상 노출한다. 별점/구 등급은 화면 최종의견에서 제거하고
