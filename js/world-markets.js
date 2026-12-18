@@ -3,7 +3,7 @@
   'use strict';
   if (global.WorldMarkets) return;
   var base = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
-  var escape = global.NineUI.escapeHtml, dialog, back, pending, assets, timer, busy = false, centeredFor = '';
+  var escape = global.NineUI.escapeHtml, dialog, back, pending, assets, timer, busy = false, centeredFor = '', early = null, earlyAt = 0;
   var state = {items:[], region:'all', selected:'kr', code:null};
   var params = new URLSearchParams(global.location.search);
   var popupMode = params.get('world-markets') === '1';
@@ -84,12 +84,27 @@
     dialog.querySelectorAll('[data-wm-region]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.wmRegion===state.region));});
     centerSelection();
   }
+  function fetchIndices() { return global.NineAPI.worldIndices ? global.NineAPI.worldIndices() : global.NineAPI.data(global.NineAPI.vmUrl+'/world-indices',{timeoutMs:12000}); }
+  // 지수 요청을 에셋(CSS·지도) 다운로드와 동시에 시작한다. 마우스를 올리거나 터치한 순간에도 미리 시작하고, 20초가 지나면 버린다.
+  function startData() {
+    if (early && Date.now()-earlyAt < 20000) return;
+    earlyAt = Date.now();
+    early = fetchIndices();
+    early.catch(function(){});
+  }
+  // 지수가 오기 전에도 빈 지도(육지·국기)를 먼저 보여 화면이 비어 있지 않게 한다.
+  function drawBase() {
+    var holder = dialog.querySelector('[data-wm-map]');
+    if (holder.firstChild) return;
+    holder.innerHTML='<svg viewBox="0 0 1200 560" class="wm-world" xmlns="http://www.w3.org/2000/svg" aria-label="국가별 지수 지도">'+global.NineWorldMap.flags+'<rect class="wm-sea" width="1200" height="560"/>'+global.NineWorldMap.paths+'</svg>';
+  }
   function selectCountry(iso) { state.selected=iso; state.code=null; draw(); }
   function load() {
     if (!dialog.open || busy || document.hidden) return;
     busy=true;
     dialog.querySelector('[data-wm-refresh]').disabled=true;
-    var request = global.NineAPI.worldIndices ? global.NineAPI.worldIndices() : global.NineAPI.data(global.NineAPI.vmUrl+'/world-indices',{timeoutMs:12000});
+    var request = early && Date.now()-earlyAt < 20000 ? early : fetchIndices();
+    early = null;
     request.then(function(data){
       if (data.source!=='KIS'||!Array.isArray(data.items)) throw new Error('index source unavailable');
       if (!dialog.open) return;
@@ -138,8 +153,11 @@
   function open(button) {
     back=button;
     if(pending)return pending;
-    pending=ready().then(function(){if(!dialog)build();if(!dialog.open)dialog.showModal();if(state.items.length)draw();clearTimeout(timer);load();}).catch(function(){if(button){button.title='전 세계 증시를 불러오지 못했습니다. 다시 눌러주세요.';if(popupMode)button.textContent='전 세계 증시 다시 불러오기';}}).then(function(){pending=null;});
+    startData();
+    pending=ready().then(function(){if(!dialog)build();if(!dialog.open)dialog.showModal();if(state.items.length)draw();else drawBase();clearTimeout(timer);load();}).catch(function(){if(button){button.title='전 세계 증시를 불러오지 못했습니다. 다시 눌러주세요.';if(popupMode)button.textContent='전 세계 증시 다시 불러오기';}}).then(function(){pending=null;});
     return pending;
   }
-  global.WorldMarkets={open:open};
+  // 홈에서 미리 데이터/에셋을 받아 둔다(창은 열지 않는다). withData=false면 CSS·지도 파일만, true면 지수 요청도 시작한다.
+  function warm(withData) { ready().catch(function(){}); if (withData) startData(); }
+  global.WorldMarkets={open:open,warm:warm};
 })(window);
