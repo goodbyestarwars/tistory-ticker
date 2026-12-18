@@ -1027,3 +1027,15 @@ body.home-panel-window .home-popup-target:not([hidden]) { display:block !importa
 
 body#tt-body-index .home-dashboard :is(.home-block-head,.hmb-summary-head,.hrt-head):has(> .home-panel-popout) { position:relative; padding-right:38px !important; }
 body#tt-body-index .home-dashboard .home-panel-popout { position:absolute; top:0; right:0; }
+
+/* The skin's important declarations live in np.np; keep popup-only overrides in the same layer. */
+@layer np.np {
+  html body#tt-body-index.home-panel-window > :not(.home-popup-target):not(:has(.home-popup-target)),
+  html body#tt-body-index.home-panel-window :not(.home-popup-target):has(.home-popup-target) > :not(.home-popup-target):not(:has(.home-popup-target)),
+  html body#tt-body-index.home-panel-window #homeEconomicNews:has(.home-popup-target) > :not(.home-popup-target):not(:has(.home-popup-target)) { display:none!important; }
+  html body#tt-body-index.home-panel-window :not(.home-popup-target):has(.home-popup-target) { display:block!important; max-width:none!important; width:100%!important; min-width:0!important; height:auto!important; margin:0!important; padding:0!important; overflow:visible!important; }
+  html body#tt-body-index.home-panel-window .home-popup-target { width:100%!important; max-width:none!important; min-width:0!important; margin:0!important; height:auto!important; }
+  html body#tt-body-index.home-panel-window #homeEconomicNews > .home-economic-content.home-popup-target > .hen-list { flex:initial!important; overflow:visible!important; height:auto!important; max-height:none!important; }
+  html body#tt-body-index .home-dashboard :is(.home-block-head,.hmb-summary-head,.hrt-head):has(> .home-panel-popout),
+  html body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head.hrt-head:has(> .home-panel-popout) { padding-right:38px!important; }
+}
