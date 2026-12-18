@@ -150,7 +150,7 @@
 
   function build(naverConfigured) {
     root.innerHTML = '<div class="nl-layout"><div class="nl-login-panel"><p class="nl-christmas-greeting">MERRY CHRISTMAS</p>' +
-      '<p class="nl-sub">오늘도, 나만의 투자 원칙으로.</p>' +
+      '<p class="nl-sub" style="font-family:var(--font-serif,&quot;Noto Serif KR Site&quot;,serif) !important">오늘도, 나만의 투자 원칙으로.</p>' +
       '<p class="nl-note" data-nl-error role="status" hidden></p>' +
       '<div class="nl-actions"><button type="button" class="nl-btn primary" data-nl-login="1">로그인</button>' +
       '<button type="button" class="nl-btn ghost" data-nl-guest="1">비회원으로 둘러보기</button></div></div>' +
