@@ -92,3 +92,8 @@ html.dark #market-temp button.uh-sector-title { color:var(--dk-text); background
 html.dark #market-temp .uh-sector-nav button[aria-pressed="true"] { background:var(--dk-text); color:var(--dk-card); }
 html.dark #market-temp .uh-tooltip .uh-tip-sector,html.dark #market-temp .uh-tooltip > div span:first-child { color:var(--dk-sub); }
 @media(pointer:coarse) { #market-temp .uh-sector-nav button { min-height:44px; } }
+
+/* TOP100 tab action: next to the existing live-status area, not the page title. */
+#market-temp [data-stocks-panel] .uh-head-actions { display:flex; flex-direction:column; align-items:flex-end; flex:0 1 auto; max-width:100%; gap:5px; margin-left:auto; }
+#market-temp [data-stocks-panel] .uh-popout { color:inherit; text-decoration:none; font:600 12px/1.5 var(--font-ui,Pretendard,sans-serif); white-space:nowrap; padding:3px 0; }
+#market-temp [data-stocks-panel] .uh-popout:focus-visible { outline:2px solid var(--ui-accent,#075759); outline-offset:3px; }

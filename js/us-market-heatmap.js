@@ -297,10 +297,15 @@
     active={panel:panel,kind:kind||'sp500',market:kind==='domestic'?'kospi':/^(kospi|kosdaq)$/.test(kind)?kind:'sp500',
       seq:0,rows:[],byCode:{},socket:null,selectedSector:null};
     var domestic=kind==='domestic';
+    // Only the dedicated stock TOP100 tabs have the separate-window action.
+    var tab=panel.getAttribute('data-stocks-panel');
+    var popout=/^(etf|kosdaq|us)$/.test(tab||'')
+      ? '<a class="uh-popout" href="/page/market-temp?view=stocks&amp;heatmap='+tab+'" target="_blank" rel="noopener" aria-label="'+label(active.market)+' 히트맵 새 창으로 열기">새 창 ↗</a>' : '';
+    var status='<span class="uh-status" data-uh-status role="status">준비 중</span>';
     panel.innerHTML='<section class="uh-panel">'
       +'<div class="uh-head"><div><h3>'+(domestic?'국내 시가총액 TOP100':/^(kospi|kosdaq)$/.test(kind)?label(kind)+' 시가총액 TOP100':'S&P 500 표본 시총 TOP100')+'</h3>'
       +'<p>섹터별 구역 · 종목 시총에 비례하는 면적 · 전일 대비 상승 빨강 / 하락 파랑</p></div>'
-      +'<span class="uh-status" data-uh-status role="status">준비 중</span></div>'
+      +(popout?'<div class="uh-head-actions">'+popout+status+'</div>':status)+'</div>'
       +(domestic?'<div class="uh-filters" data-uh-select role="group" aria-label="국내 시장">'
         +'<button type="button" class="is-active" data-mkt="kospi">코스피 TOP100</button>'
         +'<button type="button" data-mkt="kosdaq">코스닥 TOP100</button></div>':'')
