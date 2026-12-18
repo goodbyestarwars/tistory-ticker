@@ -137,23 +137,24 @@ def grid(cases, label, sls=SLS):
                 for hd in HOLDS:
                     if hd != 'close' and tr:
                         continue
-                    a, bb = [], []
+                    per = defaultdict(list)
                     for cs in cases:
                         r = simulate(cs['code'], cs['day'], cs['bars'], cs['i'], cs['price'], tp, sl, tr, hd, cs.get('stop_struct'))
                         if r is None:
                             continue
-                        (a if cs['day'] < SPLIT else bb).append(r - COST)
-                    n = len(a) + len(bb)
+                        per[cs['day'][:7]].append(r - COST)
+                    allr = [x for v in per.values() for x in v]
+                    n = len(allr)
                     if n < 15:
                         continue
-                    allr = a + bb
-                    res.append((sum(allr) / n, n, sum(1 for x in allr if x > 0) / n * 100,
-                                sum(a) / len(a) if a else float('nan'), sum(bb) / len(bb) if bb else float('nan'), tp, sl, tr, hd))
+                    months = ' '.join('%s:%+.1f(%d)' % (k[5:], sum(v) / len(v), len(v)) for k, v in sorted(per.items()))
+                    pos = sum(1 for v in per.values() if sum(v) > 0)
+                    res.append((sum(allr) / n, n, sum(1 for x in allr if x > 0) / n * 100, pos, len(per), tp, sl, tr, hd, months))
     res.sort(key=lambda x: -x[0])
     print('\n== %s (cases %d) ==' % (label, len(cases)))
-    print('avg%   n  win%  11월   12월  | 익절 손절 트레일 보유')
+    print('avg%   n  win% 플러스월 | 익절 손절 트레일 보유 | 월별')
     for r in res[:8]:
-        print('%+.2f %4d %4.0f %+.2f %+.2f | %s %s %s %s' % r)
+        print('%+.2f %4d %4.0f  %d/%d | %s %s %s %s | %s' % r)
     base = [r for r in res if r[5] is None and r[6] == 3 and r[7] is None and r[8] == 'close']
     if base:
         print('기준(익절없음·손절3·당일종가): %+.2f n%d' % (base[0][0], base[0][1]))
@@ -213,5 +214,123 @@ def main():
         grid(cases, '첫 눌림 재돌파 · 눌림%d%%%s%s%s' % (pull, ' +거래량' if vol else '', ' +기간대칭' if tm else '', ' +갭5%%미만' if nochase else ''))
 
 
-if __name__ == '__main__':
+def prevday_picks(day, all_days, per_day=40):
+    i = all_days.index(day)
+    if i < 22:
+        return []
+    win = all_days[i - 21:i - 1]
+    rows = ddb.execute('''SELECT p.code, p.volume*1.0/a.av FROM daily_prices p
+        JOIN (SELECT code, AVG(volume) av FROM daily_prices WHERE date>=? AND date<=? GROUP BY code HAVING COUNT(*)>=15) a ON a.code=p.code
+        JOIN daily_prices q ON q.code=p.code AND q.date=?
+        WHERE p.date=? AND a.av>0 AND p.close>=1000 AND p.close*p.volume>=3e9 AND p.close>=q.close*1.05
+        ORDER BY 2 DESC''', (win[0], win[-1], all_days[i - 2], all_days[i - 1])).fetchall()
+    return [c for c, r in rows if r >= 3 and len(c) == 6 and c.isdigit()][:per_day]
+
+
+def main_prevday():
+    stored = set(mdb.execute('select code,date from minute_days').fetchall())
+    all_days = [d for (d,) in ddb.execute('SELECT DISTINCT date FROM daily_prices ORDER BY date')]
+    sdays = sorted({d for _, d in stored if d >= '2026-08-14'})
+    pk = {d: [c for c in prevday_picks(d, all_days) if (c, d) in stored] for d in sdays}
+    print('\n#### 전날 거래량 급증·급등(장 시작 전 확정) 표본: %d종목-일, %d거래일' % (sum(map(len, pk.values())), len(sdays)))
+    for pull, vol, tm, nochase in [(2, False, False, False), (3, False, False, False), (3, True, False, False),
+                                   (3, False, True, False), (3, False, False, True), (3, True, True, True)]:
+        cases = []
+        for day in sdays:
+            for code in pk[day]:
+                full = bars(code, day)
+                if nochase:
+                    pc = prev_close(code, day)
+                    if not pc or not full or full[0][1] / pc - 1 >= 0.05:
+                        continue
+                e = rebreak_entry(full, pull, vol, tm)
+                if e:
+                    cases.append(dict(code=code, day=day, bars=full, **e))
+        grid(cases, '전날급증 · 첫 눌림 재돌파 · 눌림%d%%%s%s%s' % (pull, ' +거래량' if vol else '', ' +기간대칭' if tm else '', ' +갭5%미만' if nochase else ''))
+    # 매수 시점 비교: 시가 즉시 매수(기준)
+    cases = []
+    for day in sdays:
+        for code in pk[day]:
+            full = bars(code, day)
+            if len(full) > 30:
+                cases.append(dict(code=code, day=day, bars=full, i=0, price=full[0][1], stop_struct=full[0][1] * 0.97))
+    grid(cases, '전날급증 · 시가 즉시 매수(비교용)')
+
+
+if __name__ == '__main__' and not (len(sys.argv) > 2 and sys.argv[2] == 'burn'):
+    if len(sys.argv) > 2 and sys.argv[2] == 'prevday':
+        main_prevday()
+        sys.exit()
     main()
+
+
+# ---------- 불타기(강세 추격) 모의: 몇 % 먹고 나오기 ----------
+def burn_study():
+    """장중 전일 대비 +X%를 처음 넘는 순간 산다(그 가격 체결 가정). 익절·손절·시간 제한, 당일 청산.
+    표본은 장 시작 전(전날 급증) 또는 09:30 전(체결강도 상위)에 알 수 있던 종목만. 총손익(비용 전)과 비용 0.3/0.7% 뺀 값."""
+    stored = set(mdb.execute('select code,date from minute_days').fetchall())
+    all_days = [d for (d,) in ddb.execute('SELECT DISTINCT date FROM daily_prices ORDER BY date')]
+    sdays = sorted({d for _, d in stored if d >= '2026-08-14'})
+    uni = []
+    for d in sdays:
+        codes = set(prevday_picks(d, all_days))
+        if d >= '2026-11-16':
+            codes |= set(early_list(d))
+        uni += [(c, d) for c in codes if (c, d) in stored]
+    print('표본 %d종목-일 %d거래일' % (len(uni), len(sdays)))
+    cache = {}
+    for c, d in uni:
+        pc = prev_close(c, d)
+        b = bars(c, d)
+        if pc and len(b) > 60:
+            cache[(c, d)] = (pc, b)
+    res = defaultdict(lambda: defaultdict(list))
+    for x in (3, 5, 10, 15):
+        for until in ('1000', '1400'):
+            for (c, d), (pc, b) in cache.items():
+                lim = pc * (1 + x / 100)
+                k = next((i for i, r in enumerate(b) if r[0] <= until and r[2] >= lim and r[0] >= '0901'), None)
+                if k is None or b[k][1] >= pc * 1.28:
+                    continue
+                entry = max(lim, b[k][1])
+                for tp in (1, 2, 3, 5):
+                    for sl in (1, 2, 3):
+                        for tl in (30, 60, 999):
+                            out = None
+                            t0 = hm(b[k][0])
+                            for i in range(k, len(b)):
+                                t, o, h, l, cl, v = b[i]
+                                if i > k or True:
+                                    if l <= entry * (1 - sl / 100) and i > k:
+                                        out = (min(o, entry * (1 - sl / 100)) / entry - 1) * 100; break
+                                    if h >= entry * (1 + tp / 100) and (i > k or cl >= entry * (1 + tp / 100)):
+                                        out = tp; break
+                                if hm(t) - t0 >= tl or hm(t) >= 15 * 60 + 19:
+                                    out = (cl / entry - 1) * 100; break
+                            if out is None:
+                                out = (b[-1][4] / entry - 1) * 100
+                            res[(x, until, tp, sl, tl)][d[:7]].append(out)
+    rows = []
+    for key, per in res.items():
+        allr = [v for vs in per.values() for v in vs]
+        n = len(allr)
+        if n < 30:
+            continue
+        g = sum(allr) / n
+        rows.append((g - 0.3, g - 0.7, g, n, sum(1 for v in allr if v > 0) / n * 100,
+                     sum(1 for vs in per.values() if sum(vs) / len(vs) - 0.3 > 0), len(per), key,
+                     ' '.join('%s:%+.2f' % (m[5:], sum(vs) / len(vs) - 0.3) for m, vs in sorted(per.items()))))
+    rows.sort(key=lambda r: -r[0])
+    print('비용0.3 비용0.7  총   n   win%  플러스월 | 진입+X% ~시각 익절 손절 시간제한(분) | 월별(비용0.3)')
+    for r in rows[:15]:
+        k = r[7]
+        print('%+.2f %+.2f %+.2f %4d %4.0f %d/%d | +%d%% ~%s TP%d SL%d T%s | %s' % (r[:7] + (k[0], k[1], k[2], k[3], k[4], r[8])))
+    for x in (3, 5, 10, 15):
+        sub = [r for r in rows if r[7][0] == x]
+        if sub:
+            r = sub[0]; k = r[7]
+            print('최선 +%d%% 진입: 비용0.3 %+.2f (n%d, win%.0f) TP%d SL%d T%s ~%s' % (x, r[0], r[3], r[4], k[2], k[3], k[4], k[1]))
+
+
+if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[2] == 'burn':
+    burn_study()
