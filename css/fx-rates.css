@@ -124,3 +124,9 @@ html.dark #fx-rates .fxr-map-chip { fill:var(--dk-card); }
 html.dark #fx-rates .fxr-map-code { fill:var(--dk-text); }
 html.dark #fx-rates .fxr-sea { fill:var(--dk-panel); }
 html.dark #fx-rates .wm-land { fill:var(--dk-card); stroke:var(--dk-line); }
+
+/* 지도 지역 탭(전체·아시아·태평양·아메리카·유럽·중동). 모양은 기간 버튼과 같다. */
+#fx-rates .fxr-region { display:flex; flex-wrap:wrap; margin:0 0 8px; }
+#fx-rates .fxr-region-btn:first-child { border-radius:8px 0 0 8px; }
+#fx-rates .fxr-region-btn:last-child { border-radius:0 8px 8px 0; }
+#fx-rates .fxr-world-scroll svg { transition:opacity .2s; }

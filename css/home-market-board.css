@@ -1071,3 +1071,13 @@ body#tt-body-index .home-editorial-page .home-market-toolbar::before {
 }
 @keyframes home-snow-fall { to { background-position: 0 211px, 0 251px, 0 307px; } }
 @media (prefers-reduced-motion: reduce) { body#tt-body-index .home-editorial-page .home-market-toolbar::before { animation: none; } }
+/* 2026-12-19 "전 세계 증시" 버튼을 누를 때 효과: 눌림(살짝 축소)과 지구본 한 바퀴 회전. 열린 뒤 지도 창은 world-markets.css에서 부드럽게 나타난다. */
+body#tt-body-index .home-editorial-page .home-market-switch button[data-world-markets-open] { transition: transform .16s ease, background-color .16s ease, color .16s ease; }
+body#tt-body-index .home-editorial-page .home-market-switch button[data-world-markets-open] svg { transition: transform .5s cubic-bezier(.3, .8, .3, 1); transform-origin: 50% 50%; }
+body#tt-body-index .home-editorial-page .home-market-switch button[data-world-markets-open]:hover svg { transform: rotate(40deg); }
+body#tt-body-index .home-editorial-page .home-market-switch button[data-world-markets-open]:active { transform: scale(.93); }
+body#tt-body-index .home-editorial-page .home-market-switch button[data-world-markets-open]:active svg { transform: rotate(180deg); transition-duration: .2s; }
+@media (prefers-reduced-motion: reduce) {
+  body#tt-body-index .home-editorial-page .home-market-switch button[data-world-markets-open],
+  body#tt-body-index .home-editorial-page .home-market-switch button[data-world-markets-open] svg { transition: none; }
+}
