@@ -19,7 +19,7 @@
   var state = {
     mount: null, timer: null, sessionTimer: null, socket: null, socketGeneration: 0,
     socketOpened: false, socketReconnectTimer: null, socketFallbackTimer: null, socketKeepaliveTimer: null,
-    market: '', quoteMap: {}, items: [], flash: [], loading: false, loadGeneration: 0,
+    market: '', quoteMap: {}, items: [], flash: [], loading: false, loadGeneration: 0, lastPushAt: 0,
     flashTimer: null, flashRows: [], flashKey: '', flashIndex: 0,
     translationPromise: null,
     shown: 10
@@ -519,6 +519,13 @@
     });
   }
 
+  // 2026-12-18 소켓이 '열려 있다'는 사실만으로 5분 REST 갱신을 끄면, 서버가 시간대로 고른 시장과 사용자가 직접 고른 시장이
+  // 다를 때(패킷이 계속 무시됨)나 연결이 조용히 멈췄을 때 뉴스가 영영 갱신되지 않았다.
+  // 지금 선택한 시장의 패킷이 최근(1.6주기 이내)에 실제로 반영됐을 때만 소켓을 '살아 있음'으로 본다.
+  function socketFresh() {
+    return !!(state.socketOpened && state.lastPushAt && Date.now() - state.lastPushAt < REFRESH_MS * 1.6);
+  }
+
   function applyNewsPayload(payload) {
     var data = payload && (payload.data || payload);
     if (!data || !Array.isArray(data.items)) return false;
@@ -529,6 +536,7 @@
     state.market = market;
     state.items = data.items;
     state.flash = Array.isArray(data.flash) ? data.flash : [];
+    state.lastPushAt = Date.now();
     render(state.items, market, state.flash);
     ensureClientTranslations(market);
     state.loading = false;
@@ -645,7 +653,10 @@
       var list = state.mount && state.mount.querySelector('[data-hen-list]');
       if (list && !list.querySelector('.hen-row')) updateNewsList(list, '<p class="home-card-state">경제 뉴스를 잠시 불러오지 못했습니다.</p>');
     });
-    var marketRequest = fetchJson(marketUrl).then(function (json) {
+    // 시장판 40건은 종목판이 이미 받은 공용 Promise(캐시)를 재사용한다. 모듈이 없을 때만 직접 요청한다.
+    var marketRequest = (global.HomeMarketBoard && typeof global.HomeMarketBoard.fetch === 'function'
+      ? global.HomeMarketBoard.fetch(market)
+      : fetchJson(marketUrl)).then(function (json) {
       if (generation !== state.loadGeneration || state.market !== market || currentMarket() !== market) return;
       state.quoteMap = quoteMapFrom(json);
       render(state.items, market, state.flash);
@@ -693,6 +704,7 @@
       state.shown = COMPACT_STEP;
       state.loadGeneration += 1;
       state.loading = false;
+      state.lastPushAt = 0;
       state.items = [];
       state.flash = [];
       state.quoteMap = {};
@@ -710,7 +722,7 @@
     loadMarketBoard(state.market);
     connectNewsSocket();
     state.timer = setInterval(function () {
-      if (!document.hidden && !state.socketOpened) fetchNews();
+      if (!document.hidden && !socketFresh()) fetchNews();
     }, REFRESH_MS);
     state.sessionTimer = setInterval(function () {
       if (!document.hidden && currentMarket() !== state.market) {
