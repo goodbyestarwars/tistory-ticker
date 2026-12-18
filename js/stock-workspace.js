@@ -26,9 +26,9 @@
     var m = src && src.match(/^(.*\/)js\/stock-workspace\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-strength';
+  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-noverdict';
   var PROFILES_URL = BASE + 'data/company-profiles.js';
-  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-strength';
+  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-noverdict';
   var API = 'https://goodbyestar.cloud';
   var FLOW_TTL_MS = 5 * 60 * 1000; // 서버 캐시와 같은 5분
   var TABS = [['flow', '수급'], ['news', '공시·뉴스'], ['company', '기업정보']];
@@ -268,7 +268,7 @@
     box.hidden = !box.innerHTML;
   }
 
-  /* 오늘 흐름 카드: js/candle-flow.js 판정(봉 모양·앞선 흐름·거래량·전일 종가)을 그린다. 체결마다 다시 그리지 않고 1초에 한 번만. */
+  /* 오늘 흐름 카드: js/candle-flow.js의 봉 모양·마감 위치·거래량·체결강도를 그린다(방향 판정 없음). 체결마다 다시 그리지 않고 1초에 한 번만. */
   function candleSvg(c) {
     var hi = c.high, lo = c.low, span = hi - lo || 1;
     function y(v) { return (4 + (hi - v) / span * 48).toFixed(1); }
@@ -295,37 +295,25 @@
         var r = api.analyze(daily, liveQuote(), { strength: st });
         el.flow.hidden = false;
         if (!r.ok) { el.flow.innerHTML = '<p class="ssw-state">' + esc(r.reason) + '</p>'; return; }
-        var arrow = trendArrow(r.verdict);
         var title = r.isToday ? '오늘 흐름' : '최근 거래일 흐름 ' + esc(r.date.slice(5).replace('-', '.'));
-        var status = r.forming ? '장중 형성 중' : r.isToday ? '마감 기준' : '다음 거래일 참고';
-        var meter = Math.max(-4, Math.min(4, r.score)) / 4 * 50; // −4~+4 점수를 가운데 기준 막대로
-        // 2026-12-18 사용자: 겹치는 정보 없이 한 줄로. 전일 종가 위/아래는 머리말 등락률과 같아 칸에서 빼고(점수에는 반영) 설명에만 둔다.
-        var shown = r.reasons.filter(function (x) { return x.label !== '전일 종가'; });
-        var prevReason = r.reasons.filter(function (x) { return x.label === '전일 종가'; })[0];
-        var how = '봉 모양(꼬리가 몸통 2배↑) · 직전 5일 흐름 · 20일 평균 대비 거래량 · 전일 종가(' + (prevReason ? prevReason.text : '') + ') · 체결강도 2×(S−100)/(S+100)로 계산한 참고 판정. 장중 봉은 마감 뒤 확정. 매매 신호가 아니며 성과 검증 전입니다.';
-        el.flow.setAttribute('data-verdict', r.verdict);
+        var status = r.forming ? '장중 형성 중' : r.isToday ? '마감 기준' : '지난 거래일';
+        // 2026-12-18 검증: 봉 모양 기반 '위쪽/아래쪽 우위' 판정은 다음 날 방향과 반대로 움직여 제거. 사실만 보여 준다.
+        var how = '봉 모양·마감 위치·거래량·체결강도를 있는 그대로 보여 줍니다. 2024-07~2026-11 일반 종목 92만 개 일봉으로 시험한 결과, '
+          + '봉 모양으로 다음 날 방향을 맞히지 못했습니다(망치형 다음 날 상승 42%, 전체 평균 45%). 그래서 오를지·내릴지 판정은 표시하지 않습니다. 장중 봉은 마감 뒤 확정됩니다.';
+        el.flow.removeAttribute('data-verdict');
         el.flow.innerHTML = '<div class="ssw-flow-main">' + candleSvg(r.candle)
           + '<div class="ssw-flow-verdict"><span class="ssw-flow-title">' + title + ' · ' + status + '</span>'
-          + '<b class="ssw-flow-label ' + r.verdict + '">' + arrow + ' ' + r.label + '</b></div>'
-          + '<div class="ssw-flow-score"><span>점수 <b>' + (r.score > 0 ? '+' : '') + r.score.toFixed(1) + '</b></span>'
-          + '<div class="ssw-flow-meter" role="img" aria-label="판정 점수 ' + r.score.toFixed(1) + ' (−4 아래쪽 ~ +4 위쪽)"><i class="' + (r.score >= 0 ? 'up' : 'down') + '" style="width:' + Math.abs(meter).toFixed(1) + '%"></i></div></div></div>'
-          + '<dl class="ssw-flow-reasons">' + shown.map(function (x) {
-            return '<div><dt>' + x.label + '</dt><dd' + (x.score ? ' class="' + (x.score > 0 ? 'up' : 'down') + '"' : '') + '>' + esc(x.text) + '</dd></div>';
+          + '<b class="ssw-flow-label flat">' + esc(r.pattern) + ' <small class="ssw-flow-pattern">' + esc(String(r.reasons[0].text).split(' · ').slice(1).join(' · ')) + '</small></b></div></div>'
+          + '<dl class="ssw-flow-reasons">' + r.reasons.filter(function (x) { return x.label !== '봉 모양'; }).map(function (x) {
+            return '<div><dt>' + x.label + '</dt><dd>' + esc(x.text) + '</dd></div>';
           }).join('') + '</dl>'
-          + '<span class="ssw-flow-info" tabindex="0" role="note" title="' + esc(how) + '" aria-label="' + esc(how) + '">참고 판정 ⓘ</span>';
+          + '<span class="ssw-flow-info" tabindex="0" role="note" title="' + esc(how) + '" aria-label="' + esc(how) + '">판정 없음 ⓘ</span>';
         startFlowStrength();
       }).catch(function () { el.flow.hidden = true; });
     }, 1000);
   }
 
-  // 판정 화살표: 위·아래는 꺾은선(번개형) 화살표, 미정은 마름모.
-  function trendArrow(verdict) {
-    if (verdict !== 'up' && verdict !== 'down') return '◆';
-    var path = verdict === 'up' ? 'M2 14 L7 8 L10 11 L16 4 M11 4 H16 V9' : 'M2 4 L7 10 L10 7 L16 14 M11 14 H16 V9';
-    return '<svg class="ssw-flow-arrow" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  }
-
-  // 2026-12-18 사용자: 오늘 흐름에 체결강도(점수 포함). 호가창이 이미 받는 값(OrderBook.getStrength)만 읽고 새로 요청하지 않는다.
+  // 2026-12-18 사용자: 오늘 흐름에 체결강도(값만 표시, 검증 전이라 판정에 쓰지 않음). 호가창이 이미 받는 값(OrderBook.getStrength)만 읽고 새로 요청하지 않는다.
   function currentStrength() {
     var s = global.OrderBook && typeof global.OrderBook.getStrength === 'function' ? global.OrderBook.getStrength() : null;
     return s && (!s.code || String(s.code) === String(state.code)) ? s.value : null;
