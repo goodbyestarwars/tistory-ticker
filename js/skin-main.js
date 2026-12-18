@@ -1230,6 +1230,13 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     function panelUrl(id) {
       return '/?home-panel=' + encodeURIComponent(id) + '&market=' + encodeURIComponent(window.HomeMarketSelection.get());
     }
+    // 2026-12-18 새 창은 선택한 블록만 조회한다. 나머지 12개 블록은 CSS로 가려지기만 했는데도
+    // 지수·요약·업종·수급·공시·뉴스 API와 갱신 타이머가 전부 돌아 느렸다. 일반 홈(selectedPanel 없음)은 항상 true.
+    function panelWants() {
+      if (!selectedPanel) return true;
+      for (var i = 0; i < arguments.length; i++) if (arguments[i] === selectedPanel[0]) return true;
+      return false;
+    }
     function decoratePanelLinks() {
       panelDefs.forEach(function (d) {
         var block = dashboardSection.querySelector(d[1]), head = block && block.querySelector(d[2]);
@@ -1961,6 +1968,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
 
     function loadHomeIndexBreadth() {
+      if (!panelWants('market', 'index1', 'index2', 'index3', 'summary')) return;
       if (homeMarketSession().market !== 'domestic') return;
       loadDomesticParticipation();
       fetchHomeJson(MARKET_TEMP_VM_URL, 12000).then(function (body) {
@@ -2936,6 +2944,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     setInterval(applyHomeCleansing, 30000);
 
     function loadHomeSessionCharts() {
+      if (!panelWants('market', 'index1', 'index2', 'index3')) return;
       // Home KOSPI/KOSDAQ cards (domestic) and the US panel share this feed; skip it only when the home is closed or the tab is hidden.
       if (homeMarketSession().closed || document.hidden) return;
       if (homeSessionLoading) return;
@@ -3153,6 +3162,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if(e.target.closest('[data-home-futures-pair] .hmb-investor-spark'))selectHomeFuturesAtPointer(e);
     });
     function loadHomeFuturesFlow() {
+      if (!panelWants('flow')) return;
       if (Date.now() - futuresFlowRequestedAt < 300000) return;
       var card = dashboardSection.querySelector('[data-home-futures-flow]');
       if (!card || card.closest('[data-mtab-idle]')) return;
@@ -3433,10 +3443,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     function loadHomeIndices() {
       var session = homeMarketSession();
-      loadHomeHistory(session);
+      var wantsIndices = panelWants('market', 'index1', 'index2', 'index3');
+      if (wantsIndices) loadHomeHistory(session);
       applyHomeMarketSession(session);
-      if (session.market === 'domestic') loadHomeDayFutures();
-      if (session.closed) return;
+      if (session.market === 'domestic' && panelWants('day')) loadHomeDayFutures();
+      if (session.closed || !wantsIndices) return;
       var request = window.QuickIndices && typeof window.QuickIndices.fetchFutures === 'function'
         ? window.QuickIndices.fetchFutures()
         : fetchHomeJson('https://goodbyestar.cloud/futures?symbols=KOSPI%2CKOSDAQ%2CNASDAQ_INDEX%2CSP500_INDEX%2CNASDAQ100%2CSP500%2CDOW%2CKOSPI200_NIGHT%2CVIX%2CWTI%2CGOLD%2CUSDKRW%2CUS10Y%2CBTC%2CSOX%2CQQQ%2CSPY%2CSOXX%2CDIA%2CIWM%2CSCHD%2CTLT%2CGLD&stored_only=true', 12000)
@@ -3545,7 +3556,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
     // Use the same VM score100/components as the market page. The GAS temperature
     // model has different inputs and must not silently replace this score.
-    fetchHomeJson(MARKET_TEMP_VM_URL, 12000)
+    if (panelWants('market', 'summary')) fetchHomeJson(MARKET_TEMP_VM_URL, 12000)
       .then(function (body) { return body && body.data ? body.data : body; })
       .then(function (market) {
         if (!market || typeof market.score100 !== 'number' || !isFinite(market.score100)) throw new Error('market score unavailable');
@@ -3570,6 +3581,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 첫 페인트와 수급/패턴/랭킹 렌더를 막지 않고, 브라우저가 유휴 상태가 된 뒤
     // 업종 요약만 채운다. 이전 정상 응답은 위에서 즉시 재사용한다.
     var loadHomeSectors = function () {
+      if (!panelWants('market', 'summary')) return;
       // 2026-08-05: 12000 -> 20000(위 marketTemp 호출과 동일한 이유 - 유휴시간에 실행돼
       // 첫 페인트를 막지는 않지만, 너무 짧으면 "주도 업종"/"주의 업종"도 같이 일시 지연으로 뜬다).
       fetchHomeJson(GAS_TICKER_URL + '?bubble=1', 20000)
@@ -3613,6 +3625,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 증시 수급 추이: 일별 자료라 10분 안에는 다시 묻지 않는다. 실패 시 이전 화면을 지우지 않는다.
     var homeLiquidityLastAttempt = 0, homeLiquidityLoading = false;
     function loadHomeLiquidity() {
+      if (!panelWants('liquidity')) return;
       var host = dashboardSection.querySelector('[data-home-liquidity-body]');
       if (!host || homeLiquidityLoading || homeMarketSession().market !== 'domestic') return;
       if (Date.now() - homeLiquidityLastAttempt < 10 * 60 * 1000) return;
@@ -4011,7 +4024,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
     // 일정은 즉시 의사결정에 필요한 시세보다 우선순위가 낮다. 홈의 API·WebSocket
     // 연결이 자리 잡은 뒤 불러와 첫 화면에서 15초짜리 캘린더 요청이 경쟁하지 않게 한다.
-    window.setTimeout(function () {
+    if (!selectedPanel) window.setTimeout(function () {
       loadHomeScript(CALENDAR_SCRIPT_URL, 'StockCalendar')
         .then(function (calendar) {
           if (!calendar || !calendar.fetchEvents) throw new Error('캘린더 모듈 없음');
@@ -4096,11 +4109,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 네 모듈은 서로의 코드에 의존하지 않는다. 기존 직렬 로딩을 병렬로
     // 바꿔 첫 화면에서 네트워크 왕복 한 번 이상을 줄인다.
     Promise.all([
-      loadHomeScript(HOME_WEEKLY_REPORT_SCRIPT_URL, 'HomeWeeklyReport').catch(function () { return null; }),
-      loadHomeScript(HOME_WIDGETS_SCRIPT_URL, 'HomeDashboardWidgets').catch(function () { return null; }),
-      loadHomeScript(HOME_REALTIME_TABLE_SCRIPT_URL, 'HomeRealtimeTable').catch(function () { return null; }),
-      loadHomeScript(HOME_ECONOMIC_NEWS_SCRIPT_URL, 'HomeEconomicNews').catch(function () { return null; }),
-      loadHomeScript(HOME_CHART_HOVER_SCRIPT_URL, 'HomeChartHover').catch(function () { return null; })
+      panelWants('market', 'disclosures', 'summary') ? loadHomeScript(HOME_WEEKLY_REPORT_SCRIPT_URL, 'HomeWeeklyReport').catch(function () { return null; }) : Promise.resolve(null),
+      panelWants('market', 'disclosures', 'summary', 'etfs', 'night', 'flow', 'day', 'liquidity', 'index1', 'index2', 'index3') ? loadHomeScript(HOME_WIDGETS_SCRIPT_URL, 'HomeDashboardWidgets').catch(function () { return null; }) : Promise.resolve(null),
+      panelWants('stocks') ? loadHomeScript(HOME_REALTIME_TABLE_SCRIPT_URL, 'HomeRealtimeTable').catch(function () { return null; }) : Promise.resolve(null),
+      panelWants('news') ? loadHomeScript(HOME_ECONOMIC_NEWS_SCRIPT_URL, 'HomeEconomicNews').catch(function () { return null; }) : Promise.resolve(null),
+      panelWants('market', 'index1', 'index2', 'index3', 'summary') ? loadHomeScript(HOME_CHART_HOVER_SCRIPT_URL, 'HomeChartHover').catch(function () { return null; }) : Promise.resolve(null)
     ]).then(function (modules) {
         var weekly = modules[0];
         var widgets = modules[1];

@@ -639,7 +639,7 @@
     if (!count || width / count >= MIN_BAR_PX) { if (status && /^하루 봉/.test(status.textContent)) status.textContent = ''; return; }
     var fit = Math.max(20, Math.floor(width / READABLE_BAR_PX));
     chart.timeScale().setVisibleLogicalRange({ from: bars.length - fit, to: bars.length + 2 });
-    if (status && !status.textContent) status.textContent = '하루 봉이 보이게 최근 ' + fit + '일부터 표시 · 왼쪽으로 끌거나 휠로 축소';
+    if (status && /^하루 봉/.test(status.textContent)) status.textContent = '';  // 2026-12-18 사용자 지시: 안내 문구는 표시하지 않는다(보기 범위 조정은 유지)
   }
 
   function init() {
