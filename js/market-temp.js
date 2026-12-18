@@ -1672,7 +1672,7 @@
     // is NOT mounted here; these tabs must exist in this returned HTML.
     return '<div class="mt-stocks-only">'
       + '<div class="mt-stocks-only-heading"><h1>국내 주요종목</h1>'
-      + '<p>거래가 활발한 국내 종목을 업종별로 확인하고, 대동여지도에서 강약을 비교합니다.</p><div class="nine-heat-links"><a href="/page/market-temp?view=stocks&amp;heatmap=etf" target="_blank" rel="noopener">코스피 히트맵 ↗</a><a href="/page/market-temp?view=stocks&amp;heatmap=kosdaq" target="_blank" rel="noopener">코스닥 히트맵 ↗</a><a href="/page/market-temp?view=stocks&amp;heatmap=us" target="_blank" rel="noopener">S&amp;P 500 히트맵 ↗</a></div></div>'
+      + '<p>거래가 활발한 국내 종목을 업종별로 확인하고, 대동여지도에서 강약을 비교합니다.</p></div>'
       + '<div class="mt-view-toggle mt-stocks-switcher" role="tablist" aria-label="주요종목 보기 방식">'
       + '<button type="button" class="mt-view-btn active" id="mt-stocks-tab-list" data-stocks-tab="list" aria-controls="mt-stocks-panel-list" aria-selected="true" role="tab">종목 목록</button>'
       + '<button type="button" class="mt-view-btn" id="mt-stocks-tab-etf" data-stocks-tab="etf" aria-controls="mt-stocks-panel-etf" aria-selected="false" role="tab">코스피 TOP100</button>'
@@ -5758,13 +5758,13 @@
     if (!document.querySelector('link[href*="/css/us-market-heatmap.css"]')) {
       var link=document.createElement('link');
       link.rel='stylesheet';
-      link.href=root+'css/us-market-heatmap.css?v=20261115-market-split-v1';
+      link.href=root+'css/us-market-heatmap.css?v=20261218-popout-position';
       document.head.appendChild(link);
     }
     if(!sectorHeatmapScriptJob_) {
       sectorHeatmapScriptJob_=new Promise(function(resolve,reject){
         var script=document.createElement('script');
-        script.src=root+'js/us-market-heatmap.js?v=20261126-table-scroll';
+        script.src=root+'js/us-market-heatmap.js?v=20261218-popout-position';
         script.onload=function() {
           if(global.NineUsHeatmap)resolve();else reject(new Error('sector map module missing'));
         };
