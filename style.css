@@ -5327,6 +5327,8 @@ html.dark .sidebar-left .nav-secondary-separator { color: var(--dk-mute); }
   border-radius: 0;
 }
 .nav-logo-emblem img { display: none; }
+/* 2026-12-19 크리스마스: 로고 글자 뒤에 손그림 산타(SVG, 별도 요청 없음). 철거: 아래 규칙 삭제. */
+.nav-logo-name::after { content:""; display:inline-block; width:32px; height:32px; margin-left:6px; vertical-align:middle; background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 fill=%22none%22 stroke=%22%232b2b2b%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M15 36c-1-6 3-9 15-9s16 3 15 9c0 6-4 10-15 10S16 42 15 36z%22 fill=%22%23f6cfae%22/%3E%3Cpath d=%22M13 38c-3 6-1 13 3 17 3 4 9 7 15 7s12-3 15-7c4-4 6-11 3-17-3 3-7 4-10 3-2 2-4 3-8 3s-6-1-8-3c-3 1-7 0-10-3z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M23 44c3 2 5 2 8 0 3 2 6 2 9-1%22 fill=%22none%22/%3E%3Cpath d=%22M12 31C10 15 22 6 36 8c6 1 11 4 14 9 2 4 3 9 3 14-12-4-27-4-41 0z%22 fill=%22%23d8362f%22/%3E%3Cpath d=%22M8 31c-2 4 2 7 6 6 12-4 26-4 38 0 4 1 7-2 5-6-12-4-37-4-49 0z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M50 17c4 0 8-1 10-5%22 fill=%22none%22/%3E%3Ccircle cx=%2257%22 cy=%229%22 r=%225%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2225%22 cy=%2240%22 r=%221.3%22 fill=%22%232b2b2b%22 stroke=%22none%22/%3E%3Ccircle cx=%2238%22 cy=%2240%22 r=%221.3%22 fill=%22%232b2b2b%22 stroke=%22none%22/%3E%3Ccircle cx=%2231.5%22 cy=%2242.5%22 r=%222.4%22 fill=%22%23e8584f%22/%3E%3Ccircle cx=%2221%22 cy=%2243%22 r=%222.2%22 fill=%22%23f4a5a0%22 stroke=%22none%22/%3E%3Ccircle cx=%2242%22 cy=%2243%22 r=%222.2%22 fill=%22%23f4a5a0%22 stroke=%22none%22/%3E%3C/svg%3E") center/contain no-repeat; }
 .nav-logo-image {
   display: block;
   width: 34px;
