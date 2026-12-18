@@ -64,13 +64,13 @@
 
   /* 2026-12-19: 바깥 배경은 흰색, 대문 카드는 한 톤 낮은 회백색, 드로잉은 multiply로 카드색에 녹이고, 회색 눈이 배경·카드 위로 모두 내린다. */
   CSS += "#nineLanding.nl{background:#fff}#nineLanding .nl-layout{background:#fff;border:1px solid #cfcfcf;box-shadow:none}#nineLanding .nl-visual,#nineLanding .nl-login-panel{background:#fff}#nineLanding .nl-login-panel{border-left:1px solid #cfcfcf}@media(max-width:720px){#nineLanding .nl-login-panel{border-left:0;border-top:1px solid #cfcfcf}}#nineLanding .nl-sketch{mix-blend-mode:multiply}#nineLanding .nl-actions .nl-btn.ghost{background:transparent}#nineLanding .nl-actions .nl-btn.ghost:hover{background:#f3f3f3}" +
-    "#nineLanding .nl-snow{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}#nineLanding .nl-flake{position:absolute;top:-12px;border-radius:50%;background:#a9a9a9;animation:nlFall linear infinite;will-change:transform}" +
+    "#nineLanding .nl-snow{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}#nineLanding .nl-flake{position:absolute;top:-12px;border-radius:50%;background:#b4b4b4;filter:blur(.4px);animation:nlFall linear infinite;will-change:transform}" +
     "@keyframes nlFall{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(var(--dx,24px),52vh,0)}100%{transform:translate3d(calc(var(--dx,24px) * -.6),108vh,0)}}@media (prefers-reduced-motion:reduce){#nineLanding .nl-flake{animation:none;top:var(--ty,30%)}}";
   function snowfall() {
     var out = '<div class="nl-snow" aria-hidden="true">', i, seed, sz;
-    for (i = 0; i < 44; i++) {
+    for (i = 0; i < 90; i++) {
       seed = (i * 9301 + 49297) % 233280 / 233280;
-      sz = 2 + Math.round(seed * 4);
+      sz = 4 + Math.round(seed * 9);
       out += '<span class="nl-flake" style="left:' + ((i * 37 + seed * 40) % 100).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;opacity:' + (0.4 + seed * 0.45).toFixed(2) + ';--dx:' + Math.round(seed * 60 - 20) + 'px;--ty:' + Math.round(seed * 90) + '%;animation-duration:' + (9 + seed * 12).toFixed(1) + 's;animation-delay:-' + (seed * 20).toFixed(1) + 's"></span>';
     }
     return out + '</div>';
