@@ -59,7 +59,7 @@
         hourDirectionRequests += 1;
         document.querySelector('#test-hour-direction-count').textContent = '1시간 방향 요청: ' + hourDirectionRequests + '건';
       }
-      if (u.indexOf('action=flowChart') > -1) {
+      if (u.indexOf('action=flowChart') > -1 || u.indexOf('/flow-chart/') > -1) { // VM 직접 경로(/flow-chart/{code})도 같은 mock
         return Promise.resolve({ ok: true, json: function () {
           return Promise.resolve({ code: '005930', daily: MOCK_DAILY, ma: {}, levels: {} });
         } });

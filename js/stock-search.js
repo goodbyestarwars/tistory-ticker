@@ -184,7 +184,7 @@
     waveBandEnabled: false,   // 파동 밴드(2026-12-03)
     accumulationEnabled: false,
     supplyMode: 'detail',
-    volumeProfileEnabled: false,
+    volumeProfileEnabled: true,   // 2026-12-18 기본 켬(왼쪽 매물대)
     supportResistanceEnabled: false,
     buyZoneEnabled: false,          // 매수 관찰 박스(js/chart-sr.js buyZone)
     rsiEnabled: false,             // RSI(14) 서브패널(기본 끔)
@@ -220,7 +220,15 @@
         else state[key] = value;
       } };
     });
-    global.NineUI.persistPrefs('nine.chart.studies.search.v1', prefAccessors);
+    var savePrefs = global.NineUI.persistPrefs('nine.chart.studies.search.v1', prefAccessors);
+    // 2026-12-18 사용자: 차트 왼쪽 가격대별 거래량(매물대)이 중요 → 기본 켬. 저장값이 꺼짐이어도 한 번만 켜고 이후 선택은 존중한다.
+    try {
+      if (!global.localStorage.getItem('nine.chart.vp.default.v1')) {
+        state.volumeProfileEnabled = true;
+        global.localStorage.setItem('nine.chart.vp.default.v1', '1');
+        if (typeof savePrefs === 'function') savePrefs();
+      }
+    } catch (e) { state.volumeProfileEnabled = true; }
   }
   var lwcChart = null;
   var lwcChartContainer = null;
@@ -684,7 +692,7 @@
   function loadWorkspaceModule() {
     if (isIndependentChartMode() || document.querySelector('script[data-stock-workspace]')) return;
     var script = document.createElement('script');
-    script.src = CHART_BASE + 'js/stock-workspace.js?v=20261117-us-fullwidth-v2';
+    script.src = CHART_BASE + 'js/stock-workspace.js?v=20261218-flow-below';
     script.async = true;
     script.setAttribute('data-stock-workspace', '1');
     document.head.appendChild(script);
