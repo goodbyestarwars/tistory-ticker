@@ -580,6 +580,7 @@
     state.loading = false;
     setRefreshState_(container, false);
     if (!items.length) {
+      list._mnSourceMarkup = null;
       list.innerHTML = failed.length
         ? '<p class="mn-state mn-state--error">뉴스를 불러오지 못했습니다. 잠시 후 다시 시도합니다.</p>'
         : '<p class="mn-state">'+(state.view === 'official' ? '이번 주에 수집된 공식 발표가 없습니다.' : (!global.NineNewsStocks ? '증권·경제 뉴스 분류 자료를 확인하는 중입니다.' : '이번 주 월~일 증권·경제 관련 뉴스가 없습니다.'))+'</p>';
@@ -590,7 +591,13 @@
     var notice = failed.length
       ? '<p class="mn-state mn-state--error">' + failed.join('·') + ' 뉴스를 불러오지 못했습니다.</p>'
       : '';
-    list.innerHTML = notice + items.map(rowHtml).join('');
+    var markup = notice + items.map(rowHtml).join('');
+    // The shared thumbnail module decorates rows after they arrive. Compare the
+    // original markup, not innerHTML, so unchanged refreshes retain decoded images.
+    if (list._mnSourceMarkup !== markup) {
+      list.innerHTML = markup;
+      list._mnSourceMarkup = markup;
+    }
     if (updated) updated.textContent = (window.NineTime && window.NineTime.updated(new Date())) || (timeLabel(new Date().toISOString()) + ' 기준');
   }
 
