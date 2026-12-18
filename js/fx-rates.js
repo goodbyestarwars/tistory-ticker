@@ -26,7 +26,7 @@
   var MAP_POINTS = {USD:[-98,39], CAD:[-106,56], EUR:[12,50], GBP:[-2,55], CHF:[8,47], DKK:[10,56], NOK:[10,64], SEK:[17,61], JPY:[138,36], CNH:[104,35], CNY:[104,35], HKD:[114,22], SGD:[104,1], MYR:[102,4], IDR:[118,-3], THB:[101,15], BND:[115,5], AUD:[134,-25], NZD:[172,-41], KWD:[48,29], BHD:[51,26], SAR:[45,24], AED:[55,24], INR:[79,22], TWD:[121,24], VND:[108,16]};
   // 통화 → 국기(ISO). 유로는 EU기. 칩(국기+통화+등락률) 좌상단 좌표는 밀집 지역(유럽·걸프·동남아)이 겹치지 않게 고정한다.
   var MAP_FLAG = {USD:'us',CAD:'ca',EUR:'eu',GBP:'gb',CHF:'ch',DKK:'dk',NOK:'no',SEK:'se',JPY:'jp',CNH:'cn',CNY:'cn',HKD:'hk',SGD:'sg',MYR:'my',IDR:'id',THB:'th',BND:'bn',AUD:'au',NZD:'nz',KWD:'kw',BHD:'bh',SAR:'sa',AED:'ae',INR:'in',TWD:'tw',VND:'vn'};
-  var CHIP_W = 78, CHIP_H = 42;
+  var CHIP_W = 68, CHIP_H = 38;
   var MAP_CHIPS = {USD:[940,190],CAD:[915,70],NOK:[95,10],SEK:[190,48],DKK:[180,90],EUR:[190,135],CHF:[100,178],GBP:[10,125],KWD:[180,196],BHD:[270,185],SAR:[190,250],AED:[300,250],INR:[300,300],CNH:[400,140],CNY:[490,140],JPY:[600,150],HKD:[430,205],TWD:[560,215],VND:[380,255],THB:[400,300],MYR:[370,345],SGD:[460,372],BND:[540,312],IDR:[550,355],AUD:[560,440],NZD:[690,440]};
 
   function esc(value) { return global.NineUI.escapeHtml(value); }
@@ -123,8 +123,8 @@
         return '<g class="fxr-map-point '+h.tone+(active?' selected':'')+'" role="button" tabindex="0" data-fx-code="'+esc(item.code)+'" aria-pressed="'+active+'" aria-label="'+esc(label)+'"><title>'+esc(label)+'</title>'
           +'<path class="fxr-map-line" d="M'+x+','+y+'L'+(cx+CHIP_W/2)+','+(cy+CHIP_H/2)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(active?5:3.5)+'"/>'
           +'<g transform="translate('+cx+','+cy+')"><rect class="fxr-map-chip" width="'+CHIP_W+'" height="'+CHIP_H+'" rx="8"/>'
-          +(hasFlag?'<use href="#flag-'+iso+'" x="8" y="7" width="24" height="16"/>':'')
-          +'<text class="fxr-map-code" x="'+(hasFlag?38:8)+'" y="20">'+esc(item.code)+'</text><text class="fxr-map-pct" x="8" y="'+(CHIP_H-9)+'">'+esc(h.pct)+'</text></g></g>';
+          +(hasFlag?'<use href="#flag-'+iso+'" x="7" y="6" width="20" height="13"/>':'')
+          +'<text class="fxr-map-code" x="'+(hasFlag?32:7)+'" y="16">'+esc(item.code)+'</text><text class="fxr-map-pct" x="7" y="'+(CHIP_H-7)+'">'+esc(h.pct)+'</text></g></g>';
       }).join('');
       map.innerHTML='<svg viewBox="0 0 1200 560" xmlns="http://www.w3.org/2000/svg" aria-label="통화별 환율 등락 지도">'+global.NineWorldMap.flags+'<rect class="fxr-sea" width="1200" height="560"/>'+global.NineWorldMap.paths+points+'</svg>';
       if (focusedMap) Array.prototype.forEach.call(map.querySelectorAll('[data-fx-code]'), function(el){if(el.getAttribute('data-fx-code')===focusedMap.getAttribute('data-fx-code')) el.focus();});

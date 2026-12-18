@@ -116,10 +116,10 @@ html.dark #fx-rates .fxr-range-btn.is-active { color: var(--dk-bg) !important; }
 #fx-rates .fxr-map-point circle { fill:currentColor; stroke:#fff; stroke-width:1.3; }
 #fx-rates .fxr-map-point:is(.selected,:focus-visible) circle { stroke:var(--ui-ink,#192329); stroke-width:3; }
 #fx-rates .fxr-map-line { fill:none; stroke:currentColor; stroke-width:1; stroke-dasharray:3 3; opacity:.55; }
-#fx-rates .fxr-map-chip { fill:var(--ui-surface,#fff); stroke:currentColor; stroke-width:1.2; }
-#fx-rates .fxr-map-point:is(.selected,:focus-visible) .fxr-map-chip { stroke:var(--ui-ink,#192329); stroke-width:2.6; }
-#fx-rates .fxr-map-code { font:700 14px var(--font-ui,sans-serif); fill:var(--ui-ink,#3c4c5c); }
-#fx-rates .fxr-map-pct { font:700 14px var(--font-ui,sans-serif); fill:currentColor; }
+#fx-rates .fxr-map-chip { fill:var(--ui-surface,#fff); stroke:currentColor; stroke-width:.8; }
+#fx-rates .fxr-map-point:is(.selected,:focus-visible) .fxr-map-chip { stroke:var(--ui-ink,#192329); stroke-width:1.6; }
+#fx-rates .fxr-map-code { font:600 12px var(--font-ui,sans-serif); fill:var(--ui-ink,#3c4c5c); }
+#fx-rates .fxr-map-pct { font:500 11px var(--font-ui,sans-serif); fill:currentColor; }
 html.dark #fx-rates .fxr-map-chip { fill:var(--dk-card); }
 html.dark #fx-rates .fxr-map-code { fill:var(--dk-text); }
 html.dark #fx-rates .fxr-sea { fill:var(--dk-panel); }
