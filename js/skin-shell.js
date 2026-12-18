@@ -1894,7 +1894,7 @@
 (function () {
   if (document.querySelector('script[data-nine-news-thumbnails]')) return;
   var tag = document.createElement('script');
-  tag.src = ((window.NineAsset && window.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/news-thumbnails.js';
+  tag.src = ((window.NineAsset && window.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/news-thumbnails.js?v=20261218-preview-cache';
   tag.setAttribute('data-nine-news-thumbnails', '1');
   document.head.appendChild(tag);
 })();
