@@ -1,3 +1,6 @@
+## 2026-12-19 KST 로그인 대문 흑백 손그림 드로잉
+- 사용자: 실사 대신 손으로 그린 검정+흰색 드로잉(눈은 흰 종이 위에 톤만 다르게)으로 교체 요청. 2단 구성 유지. Figma AI(gpt-image-2.5-sunburst)로 펜·연필 스케치풍 눈 덮인 트리·오두막 생성(1536×1024) `img/landing-christmas-sketch.webp`(301KB). `js/access-landing.js`: 사진 경로 교체 + 흑백 테마 CSS 추가(흰 종이 카드, 검정 [로그인] 버튼·흰 바탕 검정 테두리 [비회원으로 둘러보기], 글자 검정). 로그인 모달 색·동작, `NineLanding` API 불변. 미사용 `landing-christmas-real.webp` 삭제, `landing-christmas-winter.png` 보존. 검증: 목업 PC 1280px·좁은 폭(세로 쌓임) 화면 확인, 구문·UTF-8 검사. 운영 미확인(병합 후 Pages 약 10분). Figma AI 크레딧 사용.
+
 ## 2026-12-19 KST 로그인 대문 2단 구성 복원 + 실사 겨울 사진
 - 사용자: 중앙 카드·전체 배경(PR #1679·#1680)이 마음에 들지 않아 원래의 왼쪽 사진 + 오른쪽 로그인 패널 2단으로 되돌리고 이미지는 실사 느낌으로 요청. `js/access-landing.js`를 #1679 이전 버전으로 복원하고 사진만 교체: Figma AI(gpt-image-2.5-sunburst)로 생성한 실사풍 눈 덮인 트리·숲속 오두막 사진(1536×1024) `img/landing-christmas-real.webp`(294KB). #1680의 `landing-christmas-hd*.webp` 삭제(미사용), 기존 `landing-christmas-winter.png`는 보존. 로그인·비회원 모달·API 불변. 검증: 목업 PC 화면 확인(모바일은 복원 코드의 기존 반응형 그대로, 이번엔 미확인), 구문 검사. 운영 미확인(병합 후 Pages 약 10분). Figma AI 크레딧 사용.
 
