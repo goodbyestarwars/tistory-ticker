@@ -59,6 +59,13 @@ UI를 수정할 때 작업 범위에 해당하는 항목을 적용한다. 공통
 
 - 관심종목 서랍의 `stock-search-panel.js`는 창 모듈과 KRX 검색 사전을 병렬 로드한다. 사전 다운로드가 목록·인증 조회를 막지 않으며 `watchlist.js`의 검색·추가는 공통 `StockSearchPanel.ensureKrxMap` 완료 후 처리한다. 닫힌 서랍의 시세·인증 조회 지연 로드와 서버 계정별 저장 계약은 유지한다(2026-11-13). 첫 표시(2026-11-13): `/watchlist` 성공을 세션 확인으로 보고 `/auth/google/me`는 계정 표시용으로 기다리지 않는다. 탭 `sessionStorage`의 `wl_preview_v1`(코드·이름·그룹만, 보유수량 제외)로 서버 응답 전 inert 미리보기를 그리고 미로그인·401이면 지운다. 서랍 시세는 `fetchQuotesProgressive`로 국내·미국을 도착 즉시 표시하며 공개 `Watchlist.fetchQuotes` 계약은 유지한다. 닫힌 서랍은 실행 없이 watchlist.js만 유휴 시간에 prefetch한다.
 
+## `!important` 사용 제한 (2026-12-19 사용자 지시)
+
+- 개별 화면·위젯·모달 CSS/JS에서는 `!important`(인라인 `style="… !important"` 포함)를 쓰지 않는다. 전역 디자인(공통 토큰, 스킨 공통 규칙, 다크모드 공통 규칙)에만 쓴다.
+- 덮어써지면 먼저 선택자 구체성·선언 순서·`@layer` 위치를 확인하고, 그래도 안 되면 **전역 디자인 쪽 규칙**(예: 스킨의 `html body * { font-family … !important }`)을 고쳐서 새 요소를 예외로 두거나 공통 클래스·토큰으로 풀어 준다. 화면마다 `!important`를 덧대지 않는다.
+- 알아둘 점: `@layer` 안의 `!important`는 레이어 밖 `!important`(ID 선택자 포함)보다 우선한다(`style.css`의 `@layer np` 함정). 이를 이기려고 개별 화면에 `!important`를 더 얹지 않는다.
+- 기존 개별 화면의 `!important`는 임의로 일괄 제거하지 않고, 해당 화면을 수정할 때 위 방식으로 정리한다.
+
 ## 화면 공통 점검 4가지 (2026-12-19 사용자 지시)
 
 UI를 새로 만들거나 고칠 때 아래 네 가지를 **같은 작업 안에서 직접 보고** 맞춘다. 사용자 지적을 기다리지 않는다.

@@ -1,3 +1,6 @@
+## 2026-12-19 KST `!important` 사용 제한 지침
+- 사용자 지시: `!important`는 되도록 쓰지 말고 전역 디자인에만 쓸 것. `CLAUDE.md` 수정 원칙에 한 줄, `docs/policies/frontend.md`에 '`!important` 사용 제한' 절 추가(대안: 선택자 구체성·순서·`@layer` 위치, 안 되면 전역 디자인 규칙 수정, `@layer` 안 !important 우선 함정). 코드 변경 없음. 미완료: 로그인 대문(`js/access-landing.js`)의 기존 `!important`·인라인 `!important`는 이 지침 이전에 넣은 것으로, 스킨의 전역 글꼴 규칙을 고치는 방식으로 정리 필요.
+
 ## 2026-12-19 KST 로그인 대문 문구 글꼴 실제 원인 수정
 - 사용자: 문구 글꼴이 운영에서 계속 안 바뀜(PR #1685 이후에도). 운영 페이지에서 직접 확인: 스킨 CSS가 `@layer` 안의 `html body * { font-family … !important }`라서, 레이어 밖 `!important`(ID 선택자 포함)가 이길 수 없음(레이어 안 !important가 우선). 요소에 직접 거는 `style="font-family:… !important"`는 레이어보다 우선하므로 `.nl-sub`에 인라인 적용(운영 페이지에서 해당 방식으로 명조 Noto Serif KR Site 적용 확인). 기존 CSS 규칙은 보조로 유지. 같은 PR에서 #1689(눈 90개·크기 확대) 병합 충돌(WORK_HISTORY)을 해소. 검증: 운영 페이지에서 인라인 !important 적용 시 computed 글꼴 확인, 구문·UTF-8 검사. 병합 후 운영 재확인 필요(Pages 약 10분).
 
