@@ -1672,7 +1672,7 @@
     // is NOT mounted here; these tabs must exist in this returned HTML.
     return '<div class="mt-stocks-only">'
       + '<div class="mt-stocks-only-heading"><h1>국내 주요종목</h1>'
-      + '<p>거래가 활발한 국내 종목을 업종별로 확인하고, 대동여지도에서 강약을 비교합니다.</p></div>'
+      + '<p>거래가 활발한 국내 종목을 업종별로 확인하고, 대동여지도에서 강약을 비교합니다.</p><div class="nine-heat-links"><a href="/page/market-temp?view=stocks&amp;heatmap=etf" target="_blank" rel="noopener">코스피 히트맵 ↗</a><a href="/page/market-temp?view=stocks&amp;heatmap=kosdaq" target="_blank" rel="noopener">코스닥 히트맵 ↗</a><a href="/page/market-temp?view=stocks&amp;heatmap=us" target="_blank" rel="noopener">S&amp;P 500 히트맵 ↗</a></div></div>'
       + '<div class="mt-view-toggle mt-stocks-switcher" role="tablist" aria-label="주요종목 보기 방식">'
       + '<button type="button" class="mt-view-btn active" id="mt-stocks-tab-list" data-stocks-tab="list" aria-controls="mt-stocks-panel-list" aria-selected="true" role="tab">종목 목록</button>'
       + '<button type="button" class="mt-view-btn" id="mt-stocks-tab-etf" data-stocks-tab="etf" aria-controls="mt-stocks-panel-etf" aria-selected="false" role="tab">코스피 TOP100</button>'
@@ -1767,6 +1767,8 @@
     tabs.forEach(function (btn) {
       btn.addEventListener('click', function () { openTab(btn.getAttribute('data-stocks-tab')); });
     });
+    var initial = new URLSearchParams(global.location.search).get('heatmap');
+    if (initial === 'etf' || initial === 'kosdaq' || initial === 'us') openTab(initial);
   }
 
   // 기존 티스토리 /page/market-temp?view=map 에 새 화면을 부착한다.

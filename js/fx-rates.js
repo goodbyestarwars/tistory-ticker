@@ -22,7 +22,8 @@
 
   var root = null, timer = null, busy = false, resizeTimer = null;
   var snapshot = null, snapshotAt = 0, selected = 'USD', range = '3m';
-  var historyCache = {}, chartState = null;
+  var historyCache = {}, chartState = null, mapPromise = null;
+  var MAP_POINTS = {USD:[-98,39], CAD:[-106,56], EUR:[12,50], GBP:[-2,55], CHF:[8,47], DKK:[10,56], NOK:[10,64], SEK:[17,61], JPY:[138,36], CNH:[104,35], CNY:[104,35], HKD:[114,22], SGD:[104,1], MYR:[102,4], IDR:[118,-3], THB:[101,15], BND:[115,5], AUD:[134,-25], NZD:[172,-41], KWD:[48,29], BHD:[51,26], SAR:[45,24], AED:[55,24], INR:[79,22], TWD:[121,24], VND:[108,16]};
 
   function esc(value) { return global.NineUI.escapeHtml(value); }
 
@@ -65,6 +66,7 @@
       + '<p class="fxr-meta" data-fx-meta>데이터를 불러오는 중입니다.</p>'
       + '<p class="fxr-state" data-fx-state role="status" hidden></p>'
       + '<p class="fxr-note mi-tab-explainer">한국수출입은행의 일별 고시환율입니다. 영업일 오전 11시 이후 공개되므로 장중 실시간 환율과 다르며, 주말·공휴일에는 직전 고시일 값을 표시합니다. JPY·IDR은 100단위 기준이고 TTB·TTS는 은행 송금 적용 환율입니다. 실시간 원/달러는 글로벌 시장지표에서 확인하세요.</p>'
+      + '<section class="fxr-world-section"><div class="nine-heat-head"><h3 class="fxr-subtitle">세계 환율 지도</h3><a href="/pages/kospi-futures?tab=fx" target="_blank" rel="noopener" aria-label="환율 새 창으로 열기">↗</a></div><p class="fxr-hint">원화 매매기준율 · 전일 고시 대비 · 빨강 상승, 파랑 하락, 회색 미집계. 통화를 선택하면 아래 추이가 바뀝니다.</p><div class="fxr-world-scroll" data-fx-map>지도를 불러오는 중입니다.</div><div class="nine-heat-grid" data-fx-heat></div></section>'
       + '<div class="fxr-tablewrap"><table class="fxr-table" data-fx-table><caption class="fxr-sr">매매기준율·전일 대비·송금환율 표</caption>'
       + '<thead><tr><th scope="col" class="fxr-h-cur">통화 (기준 단위)</th><th scope="col">매매기준율 (원)</th><th scope="col">전일 대비</th><th scope="col">등락률</th>'
       + '<th scope="col" title="송금 받을 때 적용 환율(TTB)">송금 받을 때</th><th scope="col" title="송금 보낼 때 적용 환율(TTS)">송금 보낼 때</th></tr></thead>'
@@ -78,6 +80,45 @@
       + '<dl class="fxr-stats" data-fx-stats hidden></dl>'
       + '<p class="fxr-hint" data-fx-hint></p></section>'
       + '</div>';
+  }
+
+  function mapReady() {
+    if (global.NineWorldMap) return Promise.resolve();
+    if (!mapPromise) mapPromise = new Promise(function(resolve,reject) {
+      var script = document.createElement('script');
+      script.src = ((global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/world-map.js';
+      script.onload = resolve; script.onerror = function() { script.remove(); reject(new Error('map')); };
+      document.head.appendChild(script);
+    }).catch(function(error) { mapPromise = null; throw error; });
+    return mapPromise;
+  }
+  function heat(item) {
+    var v = item.changeRate == null ? null : Number(item.changeRate);
+    if (v === null || !isFinite(v)) return {tone:'missing',pct:'미집계',strength:0};
+    return {tone:tone(v),pct:(v>0?'+':'')+num(v,2)+'%',strength:Math.min(65,18+Math.abs(v)*15)};
+  }
+  function renderMap() {
+    var map = root.querySelector('[data-fx-map]'), tiles = root.querySelector('[data-fx-heat]');
+    var items = (snapshot && snapshot.currencies) || [];
+    var focusedTile = tiles.contains(document.activeElement) ? document.activeElement.getAttribute('data-fx-code') : null;
+    var focusedMap = map.contains(document.activeElement) ? document.activeElement.closest('[data-fx-code]') : null;
+    tiles.innerHTML = items.map(function(item) {
+      var h = heat(item);
+      return '<button type="button" class="nine-heat-tile '+h.tone+'" style="--heat:'+h.strength+'%" data-fx-code="'+esc(item.code)+'" aria-pressed="'+(item.code===selected)+'"><b>'+esc(item.code)+'</b><small>'+esc(unitText(item))+' '+rate(item.dealBasR)+'원</small><strong>'+h.pct+'</strong></button>';
+    }).join('');
+    if (focusedTile) Array.prototype.forEach.call(tiles.querySelectorAll('[data-fx-code]'), function(el){ if(el.getAttribute('data-fx-code')===focusedTile) el.focus(); });
+    mapReady().then(function() {
+      if (!global.NineWorldMap || !map.isConnected) return;
+      var current = (snapshot && snapshot.currencies) || [];
+      var points = current.map(function(item) {
+        var pos=MAP_POINTS[item.code]; if (!pos) return '';
+        var lon=pos[0]<-30?pos[0]+360:pos[0], x=(lon+30)/360*1200, y=(84-pos[1])/142*560;
+        var h=heat(item), active=item.code===selected, label=item.code+' · '+unitText(item)+' '+rate(item.dealBasR)+'원 · '+h.pct;
+        return '<g class="fxr-map-point '+h.tone+(active?' selected':'')+'" role="button" tabindex="0" data-fx-code="'+esc(item.code)+'" aria-pressed="'+active+'" aria-label="'+esc(label)+'"><title>'+esc(label)+'</title><circle cx="'+x+'" cy="'+y+'" r="'+(active?9:6)+'"/>'+(active?'<text x="'+(x+11)+'" y="'+(y-10)+'">'+esc(item.code+' '+h.pct)+'</text>':'')+'</g>';
+      }).join('');
+      map.innerHTML='<svg viewBox="0 0 1200 560" xmlns="http://www.w3.org/2000/svg" aria-label="통화별 환율 등락 지도"><rect class="fxr-sea" width="1200" height="560"/>'+global.NineWorldMap.paths+points+'</svg>';
+      if (focusedMap) Array.prototype.forEach.call(map.querySelectorAll('[data-fx-code]'), function(el){if(el.getAttribute('data-fx-code')===focusedMap.getAttribute('data-fx-code')) el.focus();});
+    }).catch(function(){ map.textContent='지도 경계를 불러오지 못했습니다. 아래 통화 히트맵에서 확인하세요.'; });
   }
 
   /* ---- 표 ---- */
@@ -277,7 +318,7 @@
       if (!currentItem() && data.currencies && data.currencies.length) selected = data.currencies[0].code;
     }).catch(function () {
       if (!snapshot) snapshot = null;
-    }).then(function () { renderMeta(); renderTable(); });
+    }).then(function () { renderMeta(); renderTable(); renderMap(); });
   }
 
   function active() { return !!root && document.body.contains(root) && root.offsetParent !== null && !document.hidden; }
@@ -296,6 +337,7 @@
       row.classList.toggle('is-selected', on);
       row.setAttribute('aria-selected', String(on));
     });
+    renderMap();
     loadHistory(false);
   }
 
@@ -311,11 +353,15 @@
         loadHistory(false);
         return;
       }
+      var point = event.target.closest && event.target.closest('[data-fx-code]');
+      if (point) { select(point.getAttribute('data-fx-code')); return; }
       var row = event.target.closest && event.target.closest('.fxr-row');
       if (row) select(row.getAttribute('data-code'));
     });
     root.addEventListener('keydown', function (event) {
       if (event.key !== 'Enter' && event.key !== ' ') return;
+      var point = event.target.closest && event.target.closest('g[data-fx-code]');
+      if (point) { event.preventDefault(); select(point.getAttribute('data-fx-code')); return; }
       var row = event.target.closest && event.target.closest('.fxr-row');
       if (row) { event.preventDefault(); select(row.getAttribute('data-code')); }
     });

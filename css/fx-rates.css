@@ -104,3 +104,18 @@ html.dark #fx-rates .fxr-tip { background:var(--dk-card); color:var(--dk-text); 
   #fx-rates th, #fx-rates td { background-color:transparent !important; }
 }
 html.dark #fx-rates .fxr-range-btn.is-active { color: var(--dk-bg) !important; }
+
+#fx-rates .fxr-world-section { margin:14px 0 24px; }
+#fx-rates .fxr-world-scroll { overflow:auto; border-radius:8px; background:#dce8ee; }
+#fx-rates .fxr-world-scroll svg { display:block; width:100%; min-width:680px; }
+#fx-rates .fxr-sea { fill:#dce8ee; }
+#fx-rates .wm-land { fill:#fafdfe; stroke:#c6d6df; stroke-width:.7; }
+#fx-rates .fxr-map-point { cursor:pointer; color:#83909e; }
+#fx-rates .fxr-map-point.up { color:var(--num-up,#d0342c); }
+#fx-rates .fxr-map-point.down { color:var(--num-down,#2d64c8); }
+#fx-rates .fxr-map-point circle { fill:currentColor; stroke:#fff; stroke-width:1.5; }
+#fx-rates .fxr-map-point:is(.selected,:focus-visible) circle { stroke:var(--ui-ink,#192329); stroke-width:3; }
+#fx-rates .fxr-map-point text { font:700 16px var(--font-ui,sans-serif); fill:currentColor; paint-order:stroke; stroke:var(--ui-surface,#fff); stroke-width:4px; }
+html.dark #fx-rates .fxr-sea { fill:var(--dk-panel); }
+html.dark #fx-rates .wm-land { fill:var(--dk-card); stroke:var(--dk-line); }
+#fx-rates .nine-heat-grid { margin-top:10px; }

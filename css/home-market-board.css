@@ -1012,5 +1012,30 @@ body#tt-body-index [data-home-kr-futures-closed] [data-home-day-futures] :is(.hn
 /* 2026-12-12 사용자 지적: 미국 거래가 없는 시간(주말·휴장)에는 미국 화면의 마지막 시세·등락·차트·업종을 회색으로(data-home-us-closed). */
 body#tt-body-index [data-home-us-closed] .home-index-card [data-index-field="price"] { color: var(--ui-muted, #9ca3af) !important; }
 body#tt-body-index [data-home-us-closed] .home-index-card :is([data-index-field="change"], [data-index-field="chart"]),
-body#tt-body-index [data-home-us-closed] [data-hmb-status] > :not(.hmb2-verdict),
+body#tt-body-index [data-home-us-closed] [data-hmb-status] > *,
 body#tt-body-index [data-home-us-closed] [data-home-us-etfs] :is(table, .hmb-etf-table, [data-etf-now]) { filter: grayscale(1) !important; opacity: .55 !important; }
+
+/* Per-block window: retain the original live renderer and market context. */
+body#tt-body-index .home-panel-popout { flex:0 0 auto; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border:1px solid var(--ui-rule,#dce2e7); border-radius:6px; color:var(--ui-muted,#667681); font:600 17px/1 var(--font-ui,sans-serif); text-decoration:none; }
+body#tt-body-index .home-panel-popout:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+body#tt-body-index .home-panel-popout:hover { color:var(--ui-ink); }
+body.home-panel-window:has(.home-popup-target) > :not(:has(.home-popup-target)):not(.home-popup-target),
+body.home-panel-window :not(.home-popup-target):has(.home-popup-target) > :not(.home-popup-target):not(:has(.home-popup-target)) { display:none !important; }
+body.home-panel-window :has(.home-popup-target):not(.home-popup-target) { display:block !important; width:100% !important; max-width:none !important; min-width:0 !important; height:auto !important; margin:0 !important; padding:0 !important; overflow:visible !important; }
+body.home-panel-window .home-popup-target { box-sizing:border-box; width:100% !important; max-width:none !important; min-width:0 !important; margin:0 !important; min-height:0 !important; }
+body.home-panel-window .home-popup-target:not([hidden]) { display:block !important; }
+
+body#tt-body-index .home-dashboard :is(.home-block-head,.hmb-summary-head,.hrt-head):has(> .home-panel-popout) { position:relative; padding-right:38px !important; }
+body#tt-body-index .home-dashboard .home-panel-popout { position:absolute; top:0; right:0; }
+
+/* The skin's important declarations live in np.np; keep popup-only overrides in the same layer. */
+@layer np.np {
+  html body#tt-body-index.home-panel-window > :not(.home-popup-target):not(:has(.home-popup-target)),
+  html body#tt-body-index.home-panel-window :not(.home-popup-target):has(.home-popup-target) > :not(.home-popup-target):not(:has(.home-popup-target)),
+  html body#tt-body-index.home-panel-window #homeEconomicNews:has(.home-popup-target) > :not(.home-popup-target):not(:has(.home-popup-target)) { display:none!important; }
+  html body#tt-body-index.home-panel-window :not(.home-popup-target):has(.home-popup-target) { display:block!important; max-width:none!important; width:100%!important; min-width:0!important; height:auto!important; margin:0!important; padding:0!important; overflow:visible!important; }
+  html body#tt-body-index.home-panel-window .home-popup-target { width:100%!important; max-width:none!important; min-width:0!important; margin:0!important; height:auto!important; }
+  html body#tt-body-index.home-panel-window #homeEconomicNews > .home-economic-content.home-popup-target > .hen-list { flex:initial!important; overflow:visible!important; height:auto!important; max-height:none!important; }
+  html body#tt-body-index .home-dashboard :is(.home-block-head,.hmb-summary-head,.hrt-head):has(> .home-panel-popout),
+  html body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head.hrt-head:has(> .home-panel-popout) { padding-right:38px!important; }
+}

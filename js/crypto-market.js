@@ -246,6 +246,19 @@
       { key: 'coin', label: '가상자산', hint: '원화 기준 · 전일 대비는 UTC 0시 종가 기준 · 업비트 WebSocket' },
       { key: 'token', label: '바이낸스 국내주식 토큰', hint: tokenHint }
     ]);
+    var heat = root && root.querySelector('[data-cm-heat]');
+    if (heat) {
+      var html = rows.map(function(row) {
+        var cell = row.cells && row.cells[2], raw = cell && cell.t;
+        var item = row.group === 'coin' ? coinItems[row.id] : tokenItems[row.id];
+        var change = item && (row.group === 'coin' ? item.change_rate : item.changeRate);
+        var pct = change == null ? NaN : Number(change);
+        var tone = !isFinite(pct) ? 'missing' : pct>0?'up':pct<0?'down':'flat';
+        var strength = isFinite(pct) ? Math.min(65,18+Math.abs(pct)*5) : 0;
+        return '<div class="nine-heat-tile '+tone+'" style="--heat:'+strength+'%"><b>'+esc(row.name)+'</b><small>'+esc(row.cells[0].t)+'</small><strong>'+esc(isFinite(pct)?raw:'미집계')+'</strong></div>';
+      }).join('');
+      if (heat.innerHTML !== html) heat.innerHTML = html;
+    }
     // IndicatorBoard는 같은 행 구조에서 표의 숫자만 갱신하므로 제목 옆 시각은 별도로 반영한다.
     var groupHints = board.root.querySelectorAll('.ibd-section small');
     if (groupHints[1]) groupHints[1].textContent = tokenHint;
@@ -254,6 +267,7 @@
   function shell() {
     return '<div class="cm-status" role="status">업비트 WebSocket 연결 중 · 토큰은 30초 조회 · 추이는 완료 일봉 기준</div>'
       +'<p class="cm-note mi-tab-explainer">코인은 원화, 토큰은 USDT 기준입니다. 국내주식 토큰은 무기한선물 참고 가격으로 실제 주식 시세와 다릅니다. 차트의 평균은 선택한 기간의 종가 평균입니다.</p>'
+      +'<section class="cm-heat"><div class="nine-heat-head"><h3>가상자산 히트맵</h3><a href="/pages/kospi-futures?tab=crypto" target="_blank" rel="noopener" aria-label="가상자산 새 창으로 열기">↗</a></div><p class="mi-tab-explainer">코인: 원화·UTC 전일 종가 대비 / 국내주식 토큰: USDT·24시간 등락률 (서로 다른 기준)</p><div class="nine-heat-grid" data-cm-heat></div></section>'
       +'<div class="cm-board" data-cm-board></div>'
       +'<section class="cm-news"><div class="cm-news-head"><h3>가상자산 뉴스</h3><button type="button" data-news-refresh>새로고침</button></div><div data-news-status role="status">뉴스 확인 중...</div><div class="app-news-timeline" data-news-list></div></section>';
   }
