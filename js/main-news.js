@@ -210,7 +210,7 @@
 
   function buildShell() {
     return '<div class="mn-head">'
-      + '<h2>주요 뉴스</h2>'
+      + '<div class="nine-heat-head"><h2>주요 뉴스</h2><a href="/pages/main-news" target="_blank" rel="noopener" aria-label="주요 뉴스 새 창으로 열기">↗</a></div>'
       + '<p>이번 주 월~일 수집된 증권·경제 관련 뉴스를 최신순으로 봅니다. 원본은 보존하고 화면에서만 관련성을 선별합니다. 시장별 최대 50건이며 수집 범위에 따라 일부 날짜의 기사가 없을 수 있습니다. 국내는 한국시간(KST), 미국은 동부시간(ET·서머타임 반영)으로 표시합니다.' + ' 한국은행·미국 연준 발표는 공식 발표 탭에서 구분해 봅니다.' + '</p>'
       + '<div class="mn-tabbar"><div class="mn-tabs" role="tablist" aria-label="주요 뉴스 구분">'
       + VIEWS.map(function (view) {
@@ -238,6 +238,7 @@
       + '<button type="button" data-mn-cloud-group="all" aria-pressed="true">전체</button>'
       + '<button type="button" data-mn-cloud-group="entity" aria-pressed="false">기업·인물</button>'
       + '<button type="button" data-mn-cloud-group="topic" aria-pressed="false">시장·산업 이슈</button></div>'
+      + '<p class="mn-heat-caption" data-mn-heat-caption hidden>키워드 히트맵 · 색 농도 = 수집 기사 수 (긍정·부정 아님)</p><div class="nine-heat-grid mn-heat-grid" data-mn-heat hidden></div>'
       + '<div class="news-keyword-cloud" data-mn-cloud role="group" aria-label="반복 키워드"></div>'
       + '<section class="mn-keyword-flow" data-mn-cloud-flow aria-label="키워드 기간 비교"></section>'
       + '<details class="mn-keywords-all"><summary>핵심 키워드·기사 수</summary><div data-mn-cloud-all></div></details>'
@@ -355,6 +356,9 @@
     if (cloudObserver) cloudObserver.disconnect();
     area.replaceChildren(); area.textContent = '키워드 흐름을 조회하는 중입니다.';
     area.style.height = 'auto';
+    var heatArea = container.querySelector('[data-mn-heat]');
+    heatArea.replaceChildren(); heatArea.hidden = true;
+    container.querySelector('[data-mn-heat-caption]').hidden = true;
     container.querySelector('[data-mn-cloud-meta]').textContent = '선택한 기간의 저장 자료를 조회합니다.';
     ['[data-mn-cloud-all]','[data-mn-cloud-flow]','[data-mn-cloud-evidence]'].forEach(function (s) { container.querySelector(s).replaceChildren(); });
     Promise.all([global.NineUI.loadKeywordCloud(), loadKeywordHistory_(), global.NineUI.loadNewsStocks()]).then(function (results) {
@@ -503,8 +507,19 @@
           all.appendChild(b);
         });
         evidence.hidden = true; evidence.replaceChildren(); selected = '';
+        var words = activeWords(), maxCount = Math.max.apply(null, words.map(function(w){return w.count || 0;}).concat([1]));
+        heatArea.replaceChildren();
+        heatArea.hidden = !daily || !words.length;
+        container.querySelector('[data-mn-heat-caption]').hidden = heatArea.hidden;
+        if (daily) words.forEach(function(word){
+          var tile = button(word);
+          tile.className = 'nine-heat-tile frequency';
+          tile.style.setProperty('--heat', (15+50*(word.count||0)/maxCount)+'%');
+          tile.textContent = word.text + ' · ' + word.count + '건';
+          heatArea.appendChild(tile);
+        });
         layout();
-        renderFlow(activeWords());
+        renderFlow(words);
       }
       tabs.forEach(function (tab) {
         tab.onclick = function () {
