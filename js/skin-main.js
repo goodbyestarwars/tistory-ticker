@@ -852,7 +852,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     if (document.querySelector('script[data-main-news]')) return;
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261218-heatmap';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261218-preview-cache';
     script.defer = true;
     script.setAttribute('data-main-news', '1');
     document.body.appendChild(script);
