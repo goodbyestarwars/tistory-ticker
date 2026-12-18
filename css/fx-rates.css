@@ -113,9 +113,15 @@ html.dark #fx-rates .fxr-range-btn.is-active { color: var(--dk-bg) !important; }
 #fx-rates .fxr-map-point { cursor:pointer; color:#83909e; }
 #fx-rates .fxr-map-point.up { color:var(--num-up,#d0342c); }
 #fx-rates .fxr-map-point.down { color:var(--num-down,#2d64c8); }
-#fx-rates .fxr-map-point circle { fill:currentColor; stroke:#fff; stroke-width:1.5; }
+#fx-rates .fxr-map-point circle { fill:currentColor; stroke:#fff; stroke-width:1.3; }
 #fx-rates .fxr-map-point:is(.selected,:focus-visible) circle { stroke:var(--ui-ink,#192329); stroke-width:3; }
-#fx-rates .fxr-map-point text { font:700 16px var(--font-ui,sans-serif); fill:currentColor; paint-order:stroke; stroke:var(--ui-surface,#fff); stroke-width:4px; }
+#fx-rates .fxr-map-line { fill:none; stroke:currentColor; stroke-width:1; stroke-dasharray:3 3; opacity:.55; }
+#fx-rates .fxr-map-chip { fill:var(--ui-surface,#fff); stroke:currentColor; stroke-width:1.2; }
+#fx-rates .fxr-map-point:is(.selected,:focus-visible) .fxr-map-chip { stroke:var(--ui-ink,#192329); stroke-width:2.6; }
+#fx-rates .fxr-map-code { font:700 14px var(--font-ui,sans-serif); fill:var(--ui-ink,#3c4c5c); }
+#fx-rates .fxr-map-pct { font:700 14px var(--font-ui,sans-serif); fill:currentColor; }
+html.dark #fx-rates .fxr-map-chip { fill:var(--dk-card); }
+html.dark #fx-rates .fxr-map-code { fill:var(--dk-text); }
 html.dark #fx-rates .fxr-sea { fill:var(--dk-panel); }
 html.dark #fx-rates .wm-land { fill:var(--dk-card); stroke:var(--dk-line); }
 #fx-rates .nine-heat-grid { margin-top:10px; }
