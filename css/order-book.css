@@ -400,10 +400,19 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   padding: 12px 14px 14px;
 }
 :is(#order-book, #usStocksOrderbook) .ob-footer-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
   font-size: 12px;
   color: #666;
   margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
 }
+:is(#order-book, #usStocksOrderbook) .ob-footer-side { white-space: nowrap; }
+:is(#order-book, #usStocksOrderbook) .ob-footer-side b { font-size: 14px; font-weight: 700; }
+:is(#order-book, #usStocksOrderbook) .ob-footer-side.ob-ask-text { text-align: right; }
+:is(#order-book, #usStocksOrderbook) .ob-footer-mid { color: #8a8f98; font-size: 11px; }
 :is(#order-book, #usStocksOrderbook) .ob-footer-bar {
   display: flex;
   height: 8px;

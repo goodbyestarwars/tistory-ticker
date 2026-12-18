@@ -2043,8 +2043,9 @@
     var bidPct = (totalBid / totalSum * 100).toFixed(1);
 
     var footerHtml = '<div class="ob-footer">'
-      + '<div class="ob-footer-label">표시 호가 잔량 합계 <span class="ob-ask-text">매도 <b data-field="ask-total">' + fmtQty(totalAsk) + '</b></span> · <span class="ob-bid-text">매수 <b data-field="bid-total">' + fmtQty(totalBid) + '</b></span></div>'
-      + '<div class="ob-footer-bar"><span class="ob-footer-bar-ask" style="width:' + askPct + '%"></span><span class="ob-footer-bar-bid" style="width:' + bidPct + '%"></span></div>'
+      // 2026-12-18 사용자 요청(토스형): 호가 아래 구매대기·판매대기 한 줄. 호가 열(매수 왼쪽·매도 오른쪽)과 같은 방향으로 둔다.
+      + '<div class="ob-footer-label" title="표시된 매수·매도 호가 잔량 합계"><span class="ob-bid-text ob-footer-side">구매대기 <b data-field="bid-total">' + fmtQty(totalBid) + '</b></span><span class="ob-footer-mid">잔량 합계</span><span class="ob-ask-text ob-footer-side"><b data-field="ask-total">' + fmtQty(totalAsk) + '</b> 판매대기</span></div>'
+      + '<div class="ob-footer-bar"><span class="ob-footer-bar-bid" style="width:' + bidPct + '%"></span><span class="ob-footer-bar-ask" style="width:' + askPct + '%"></span></div>'
       + '</div>';
 
     board.hidden=false;board.setAttribute('data-unavailable','false');board.removeAttribute('data-stale');

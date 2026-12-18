@@ -5,7 +5,8 @@
  * 새 화면을 따로 만들지 않는 이유: 호가(js/order-book.js)·차트(js/chart-core.js 계열)·관련 뉴스·실시간 소켓이
  * 이미 이 페이지 한 곳에 묶여 있고(소켓 1개), 종목 URL 계약(?code=&name=)도 여기에 있다. 이 파일은 그 위에
  *   - 종목 머리말(기존 #ssSummary에 시장·자료 기준시각 보강)
- *   - 종목정보(수급 / 공시·뉴스 / 기업정보) - 기존 제공 자료만 사용. 버튼으로 여닫는 비모달 오른쪽 열(넓은 PC)·떠 있는 패널(좁은 PC)
+ *   - 종목정보(수급 / 공시·뉴스 / 기업정보) - 기존 제공 자료만 사용. 2026-12-18부터 PC는 호가·차트 아래(넓으면 세 칸 나란히)
+ *   - 오늘 흐름(js/candle-flow.js 봉 모양 판정)·머리말 1일/52주 범위 막대
  *   - 호가 패널 시가·고가·저가 아래 전일 대비·거래량
  *   - 검색 옆 관심·최근 서랍(헤더 검색과 같은 저장소 stock:recent·관심종목 목록 재사용)
  *   - 첫 종목 결정(URL → 마지막 선택 → 관심종목 첫 항목), 종목 변경 시 주소 기록(뒤로가기)
@@ -25,14 +26,15 @@
     var m = src && src.match(/^(.*\/)js\/stock-workspace\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261117-us-fullwidth-v2';
+  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-flow-below';
   var PROFILES_URL = BASE + 'data/company-profiles.js';
+  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-flow';
   var API = 'https://goodbyestar.cloud';
   var FLOW_TTL_MS = 5 * 60 * 1000; // 서버 캐시와 같은 5분
   var TABS = [['flow', '수급'], ['news', '공시·뉴스'], ['company', '기업정보']];
   var PANELS = [['chart', '차트'], ['book', '호가'], ['info', '종목정보']];
 
-  var state = { code: '', name: '', tab: 'flow', panel: 'chart', session: null, quote: null, flowToken: 0, flowData: null, flowPeriod: 'today', flowLoadedAt: 0, flowRequestedAt: 0, flowLoadingCode: '', profiles: null };
+  var state = { code: '', name: '', tab: 'flow', panel: 'chart', session: null, quote: null, flowToken: 0, flowData: null, flowPeriod: 'today', flowLoadedAt: 0, flowRequestedAt: 0, flowLoadingCode: '', profiles: null, daily: null, dailyCode: '', dailyLoading: '', flowTimer: 0 };
   var el = {};
 
   function esc(value) { return global.NineUI.escapeHtml(value); }
@@ -84,7 +86,17 @@
     detail.insertBefore(mtabs, panels);
     el.mtabs = mtabs;
 
-    // 오른쪽 종목정보
+    // 오늘 흐름(2026-12-18 사용자 요청: 가장 중요한 정보 - 오늘 위/아래 어느 쪽인지). 머리말 바로 아래 전체 폭.
+    var flow = doc.createElement('section');
+    flow.id = 'sswFlow';
+    flow.className = 'ssw-flow';
+    flow.setAttribute('aria-label', '오늘 흐름');
+    flow.setAttribute('aria-live', 'polite');
+    flow.hidden = true;
+    detail.insertBefore(flow, mtabs);
+    el.flow = flow;
+
+    // 종목정보(수급·공시·뉴스·기업정보): 2026-12-18부터 PC에서는 호가·차트 아래 전체 폭에 둔다.
     var info = doc.createElement('aside');
     info.className = 'ssw-info';
     info.id = 'sswInfo';
@@ -157,6 +169,7 @@
       : quote.delayed ? '지연 시세(REST 조회)' + (clock ? ' · ' + clock + ' KST' : '')
       : clock ? '체결 ' + clock + ' KST' : '실시간 수신 · 체결시각 미제공';
     meta.querySelector('.ssw-head-time').textContent = text;
+    if (!summary.querySelector('.ssw-head-stats')) renderHeadStats();
   }
 
   /* ───── 호가 패널의 시가·고가·저가 아래: 전일 대비·거래량(2026-11-12 사용자 지시로 오른쪽 요약 칸에서 옮김) ─────
@@ -184,6 +197,118 @@
     box.innerHTML = '<div class="ss-session-values">'
       + '<div><span>전일 대비</span><b class="' + tone(change).trim() + '">' + (change == null ? '—' : signed(change) + '원') + '</b></div>'
       + '<div title="' + (date || '기준일 미확인') + ' 일봉 · 차트와 동일 기준' + (s.integratedUnavailable ? ' · 통합 조회 실패' : '') + '"><span>' + volumeLabel + '</span><b>' + (volume > 0 ? fmt(volume) + '주' : '—') + '</b></div></div>'; // 0·미수신은 0으로 꾸미지 않는다
+  }
+
+  /* ───── 일봉 공유: 호가 요약·차트가 쓰는 같은 /flow-chart 캐시(OrderBook.flowChartProvider → chart-data)만 읽는다. 추가 요청 없음. ───── */
+  function loadDaily(code) {
+    if (state.dailyCode === code && state.daily) return Promise.resolve(state.daily);
+    var ob = global.OrderBook;
+    var fetcher = ob && (ob.flowChartProvider || ob.fetchChart);
+    if (!fetcher) return Promise.resolve(null);
+    if (state.dailyLoading === code && state.dailyPromise) return state.dailyPromise; // 같은 종목 동시 요청은 하나로
+    state.dailyLoading = code;
+    state.dailyPromise = Promise.resolve(fetcher(code)).then(function (data) {
+      if (state.dailyLoading === code) { state.dailyLoading = ''; state.dailyPromise = null; }
+      var daily = data && Array.isArray(data.daily) ? data.daily : null;
+      if (state.code !== code || !daily || !daily.length) return null;
+      state.daily = daily; state.dailyCode = code;
+      return daily;
+    }, function () { if (state.dailyLoading === code) { state.dailyLoading = ''; state.dailyPromise = null; } return null; });
+    return state.dailyPromise;
+  }
+  var candleFlowReady = null;
+  function loadCandleFlow() {
+    if (global.NineCandleFlow) return Promise.resolve(global.NineCandleFlow);
+    if (candleFlowReady) return candleFlowReady;
+    candleFlowReady = new Promise(function (resolve, reject) {
+      var tag = doc.createElement('script');
+      tag.src = CANDLE_FLOW_URL;
+      tag.onload = function () { global.NineCandleFlow ? resolve(global.NineCandleFlow) : reject(new Error('candle-flow')); };
+      tag.onerror = function () { candleFlowReady = null; reject(new Error('candle-flow')); };
+      doc.head.appendChild(tag);
+    });
+    return candleFlowReady;
+  }
+  function liveQuote() {
+    var q = state.quote && state.quote.code === state.code ? state.quote : null;
+    var s = state.session || {};
+    return { price: num(q && q.price) || num(s.current), high: num(s.high), low: num(s.low), volume: num(q && q.volume) };
+  }
+
+  /* 머리말 범위 막대(토스형): 1일 범위(오늘 저가~고가)와 52주 범위(최근 1년 일봉 저가~고가) 안의 현재가 위치. */
+  function rangeHtml(label, lo, hi, cur) {
+    if (!(lo > 0 && hi > 0) || hi < lo) return '';
+    var pos = hi > lo && cur > 0 ? Math.max(0, Math.min(100, (cur - lo) / (hi - lo) * 100)) : 50;
+    return '<div class="ssw-range"><span class="ssw-range-label">' + label + '</span><b class="down">' + fmt(lo) + '</b>'
+      + '<span class="ssw-range-track" aria-hidden="true"><i style="left:' + pos.toFixed(1) + '%"></i></span><b class="up">' + fmt(hi) + '</b></div>';
+  }
+  function renderHeadStats() {
+    var summary = root.querySelector('#ssSummary');
+    if (!summary || !state.code || !isDomestic(state.code)) return;
+    var box = summary.querySelector('.ssw-head-stats');
+    if (!box) { box = doc.createElement('div'); box.className = 'ssw-head-stats'; summary.appendChild(box); }
+    var live = liveQuote(), s = state.session || {};
+    var dayLo = num(s.low), dayHi = num(s.high);
+    if (live.price > 0) { if (dayLo) dayLo = Math.min(dayLo, live.price); if (dayHi) dayHi = Math.max(dayHi, live.price); }
+    var yearLo = null, yearHi = null;
+    if (state.daily && state.dailyCode === state.code) {
+      var from = new Date(Date.now() + 9 * 3600 * 1000 - 365 * 86400000).toISOString().slice(0, 10);
+      state.daily.forEach(function (d) {
+        if (String(d.date || '') < from) return;
+        var h = num(d.high), l = num(d.low);
+        if (h > 0 && (yearHi == null || h > yearHi)) yearHi = h;
+        if (l > 0 && (yearLo == null || l < yearLo)) yearLo = l;
+      });
+      if (live.price > 0 && yearHi != null) { yearHi = Math.max(yearHi, live.price); yearLo = Math.min(yearLo, live.price); }
+    }
+    var vol = num(s.volume);
+    box.innerHTML = rangeHtml('1일 범위', dayLo, dayHi, live.price) + rangeHtml('52주 범위', yearLo, yearHi, live.price)
+      + (vol > 0 ? '<div class="ssw-range ssw-range-vol"><span class="ssw-range-label">거래량</span><b>' + fmt(vol) + '주</b>'
+        + (num(s.volumeChangePct) != null ? '<small class="' + tone(s.volumeChangePct).trim() + '">전일 대비 ' + (s.volumeChangePct > 0 ? '+' : '') + Number(s.volumeChangePct).toFixed(Math.abs(s.volumeChangePct) < 10 ? 1 : 0) + '%</small>' : '') + '</div>' : '');
+    box.hidden = !box.innerHTML;
+  }
+
+  /* 오늘 흐름 카드: js/candle-flow.js 판정(봉 모양·앞선 흐름·거래량·전일 종가)을 그린다. 체결마다 다시 그리지 않고 1초에 한 번만. */
+  function candleSvg(c) {
+    var hi = c.high, lo = c.low, span = hi - lo || 1;
+    function y(v) { return (4 + (hi - v) / span * 48).toFixed(1); }
+    var up = c.close >= c.open, top = y(Math.max(c.open, c.close)), bottom = y(Math.min(c.open, c.close));
+    var h = Math.max(1.5, bottom - top);
+    return '<svg class="ssw-flow-candle ' + (up ? 'up' : 'down') + '" viewBox="0 0 24 56" width="24" height="56" aria-hidden="true">'
+      + '<line x1="12" x2="12" y1="' + y(hi) + '" y2="' + y(lo) + '"/>'
+      + '<rect x="5" y="' + top + '" width="14" height="' + h.toFixed(1) + '" rx="1.5"/></svg>';
+  }
+  function renderTodayFlow() {
+    if (!el.flow) return;
+    if (!isDomestic(state.code)) { el.flow.hidden = true; return; }
+    if (state.flowTimer) return;
+    state.flowTimer = global.setTimeout(function () {
+      state.flowTimer = 0;
+      var code = state.code;
+      Promise.all([loadCandleFlow(), loadDaily(code)]).then(function (res) {
+        if (state.code !== code) return;
+        var api = res[0], daily = res[1];
+        renderHeadStats();
+        if (!daily) { el.flow.hidden = false; el.flow.innerHTML = '<p class="ssw-state">일봉 자료를 받으면 오늘 흐름을 표시합니다.</p>'; return; }
+        var r = api.analyze(daily, liveQuote());
+        el.flow.hidden = false;
+        if (!r.ok) { el.flow.innerHTML = '<p class="ssw-state">' + esc(r.reason) + '</p>'; return; }
+        var arrow = r.verdict === 'up' ? '▲' : r.verdict === 'down' ? '▼' : '◆';
+        var title = r.isToday ? '오늘 흐름' : '최근 거래일 흐름 · ' + esc(r.date.slice(5).replace('-', '.'));
+        var status = r.forming ? '장중 · 봉 형성 중(마감 뒤 확정)' : r.isToday ? '오늘 봉 마감 기준' : '마감 봉 기준 · 다음 거래일 참고';
+        var meter = Math.max(-4, Math.min(4, r.score)) / 4 * 50; // −4~+4 점수를 가운데 기준 막대로
+        el.flow.setAttribute('data-verdict', r.verdict);
+        el.flow.innerHTML = '<div class="ssw-flow-main">' + candleSvg(r.candle)
+          + '<div class="ssw-flow-verdict"><span class="ssw-flow-title">' + title + '</span>'
+          + '<b class="ssw-flow-label ' + r.verdict + '">' + arrow + ' ' + r.label + '</b>'
+          + '<span class="ssw-flow-pattern">' + esc(r.pattern) + ' · 점수 ' + (r.score > 0 ? '+' : '') + r.score.toFixed(1) + '</span></div>'
+          + '<div class="ssw-flow-meter" role="img" aria-label="판정 점수 ' + r.score.toFixed(1) + ' (−4 아래쪽 ~ +4 위쪽)"><i class="' + (r.score >= 0 ? 'up' : 'down') + '" style="width:' + Math.abs(meter).toFixed(1) + '%"></i></div></div>'
+          + '<ul class="ssw-flow-reasons">' + r.reasons.map(function (x) {
+            return '<li><span>' + x.label + '</span><b' + (x.score ? ' class="' + (x.score > 0 ? 'up' : 'down') + '"' : '') + '>' + esc(x.text) + '</b></li>';
+          }).join('') + '</ul>'
+          + '<p class="ssw-flow-note">' + status + ' · 봉 모양(꼬리가 몸통 2배↑)·직전 5일 흐름·20일 평균 대비 거래량·전일 종가로 계산한 참고 판정입니다. 매매 신호가 아니며 성과 검증 전입니다.</p>';
+      }).catch(function () { el.flow.hidden = true; });
+    }, 1000);
   }
 
   /* ───── 수급 탭: 기존 /foreign-flow/{code}(외국인·기관·개인 일별 순매수 수량, 서버 금액 추정 amount_estimate) ─────
@@ -261,7 +386,7 @@
         + ' · 원본 집계시각 미제공 · 금액은 순매수 수량×당일 종가 추정 · 막대는 세 주체 같은 눈금</p>';
   }
   function refreshVisibleFlow() {
-    if (doc.hidden || state.tab !== 'flow' || !el.info) return;
+    if (doc.hidden || !el.info || (state.tab !== 'flow' && !infoSpread())) return;
     var mobile = global.matchMedia && global.matchMedia('(max-width: 860px)').matches;
     if (mobile ? state.panel !== 'info' : !root.classList.contains('ssw-info-open')) return;
     loadFlow();
@@ -469,8 +594,11 @@
     });
   }
 
+  // 넓은 PC(1100px↑)는 종목정보 세 칸(수급·공시·뉴스·기업정보)을 차트 아래에 나란히 펼친다(2026-12-18). 이때는 셋 다 채운다.
+  function infoSpread() { return !!(global.matchMedia && global.matchMedia('(min-width: 1100px)').matches); }
   function showTab(key) {
     state.tab = key;
+    if (infoSpread() && root.classList.contains('ssw-info-open')) { loadFlow(); loadCompany(); }
     el.info.querySelectorAll('[data-ssw-tab]').forEach(function (btn) { btn.setAttribute('aria-selected', String(btn.getAttribute('data-ssw-tab') === key)); });
     el.info.querySelectorAll('.ssw-pane').forEach(function (pane) { pane.hidden = pane.id !== 'sswPane-' + key; });
     if (key === 'flow') loadFlow();
@@ -581,6 +709,8 @@
       showTab(state.tab);
       warmFundamentals(state.code);
       renderSessionExtra();
+      if (changed) { state.daily = null; state.dailyCode = ''; if (el.flow) { el.flow.hidden = true; el.flow.innerHTML = ''; } }
+      renderTodayFlow();
       // #ssSummary는 이 이벤트 직후 stock-search.js가 다시 그린다 → 그 뒤에 머리말을 보강한다.
       global.setTimeout(decorateHead, 0);
     });
@@ -595,6 +725,7 @@
       refreshVisibleFlow();
       decorateHead();
       renderSessionExtra();
+      renderTodayFlow();
     });
     doc.addEventListener('nine-stock-session', function (e) {
       var d = e.detail || {};
@@ -602,6 +733,7 @@
       state.session = d.summary || null;
       decorateHead();
       renderSessionExtra();
+      renderTodayFlow();
     });
     global.addEventListener('popstate', function () {
       var code = urlCode();
@@ -650,6 +782,11 @@
 
   function start() {
     if (!build()) return;
+    if (global.matchMedia) {
+      var spreadMq = global.matchMedia('(min-width: 1100px)');
+      var onSpread = function () { if (spreadMq.matches) showTab(state.tab); };
+      if (spreadMq.addEventListener) spreadMq.addEventListener('change', onSpread); else if (spreadMq.addListener) spreadMq.addListener(onSpread);
+    }
     var current = global.StockSearch && global.StockSearch.currentSelection ? global.StockSearch.currentSelection() : null;
     if (current && isDomestic(current.code)) { // 이 모듈보다 먼저 선택된 종목
       state.code = current.code; state.name = current.name || current.code;
