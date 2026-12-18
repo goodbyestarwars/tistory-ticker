@@ -13,7 +13,9 @@
 
 @media (max-width: 720px) {
   body.m-tabs {
-    --mobile-tabbar-h: calc(56px + env(safe-area-inset-bottom, 0px));
+    /* 2026-12-18 사용자 지시: 하단 탭바를 화면에 붙은 막대에서 떠 있는 플로팅 알약으로 바꿨다.
+       높이 변수는 알약(60px) + 바닥 간격(10px) + 안전영역이라 아래 겹침 계산이 그대로 맞는다. */
+    --mobile-tabbar-h: calc(70px + env(safe-area-inset-bottom, 0px));
     --topbar-height: 0px;
     --navbar-mobile-extra-height: 0px;
   }
@@ -46,22 +48,28 @@
   /* ── 본문이 탭바 뒤로 들어가지 않게 ── */
   body.m-tabs .page-wrap { padding-bottom: calc(var(--mobile-tabbar-h) + 12px); }
 
-  /* ── 하단 탭바 ── */
+  /* ── 하단 탭바: 떠 있는 알약 ──
+     사이트 정책상 box-shadow는 전역으로 꺼져 있으므로(style.css np.np.flat) 그림자 대신
+     화면 가장자리와의 간격 + 테두리 + 반투명 유리 면으로 떠 보이게 한다. */
   body.m-tabs .mtab-bar {
     display: flex;
+    align-items: stretch;
+    gap: 2px;
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 14px;
+    right: 14px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: 280;
-    height: var(--mobile-tabbar-h);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--ui-inner-surface, #fff);
-    border-top: 1px solid var(--ui-border);
-    box-shadow: 0 -2px 12px rgba(15, 23, 42, .06);
-    transition: transform .18s ease;
+    height: 60px;
+    padding: 5px;
+    border: 1px solid var(--ui-border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ui-inner-surface, #fff) 90%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    transition: transform .22s ease, opacity .18s ease;
   }
-  body.m-tabs.mtab-hide .mtab-bar { transform: translateY(100%); pointer-events: none; }
+  body.m-tabs.mtab-hide .mtab-bar { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
   .mtab-bar-item {
     flex: 1 1 0;
     min-width: 0;
@@ -69,9 +77,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    padding: 0;
+    gap: 2px;
+    padding: 0 2px;
     border: 0;
+    border-radius: 999px;
     background: none;
     color: var(--ui-muted);
     font: inherit;
@@ -79,10 +88,15 @@
     font-weight: 600;
     line-height: 1.2;
     text-decoration: none;
+    white-space: nowrap;
+    word-break: keep-all;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    transition: background-color .18s ease, color .18s ease;
   }
+  .mtab-bar-item > span { display: block; max-width: 100%; overflow: visible; }
   .mtab-bar-item svg {
+    flex: 0 0 auto;
     width: 22px;
     height: 22px;
     fill: none;
@@ -91,9 +105,17 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .mtab-bar-item.is-active { color: var(--ui-ink); font-weight: 700; }
+  /* 현재 탭: 알약을 채워 어느 탭인지 한눈에(라이트=어두운 알약/밝은 글자, 다크=토큰이 뒤집혀 밝은 알약). */
+  .mtab-bar-item.is-active { background: var(--ui-ink); color: var(--ui-inner-surface, #fff); font-weight: 700; }
   .mtab-bar-item.is-active svg { stroke-width: 2.1; }
-  .mtab-bar-item:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; border-radius: 8px; }
+  .mtab-bar-item:active { transform: scale(.96); }
+  .mtab-bar-item:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+  /* 아주 좁은 화면(≤340px)에서도 5칸 라벨이 잘리지 않게 간격과 글자를 줄인다. */
+  @media (max-width: 340px) {
+    body.m-tabs .mtab-bar { left: 8px; right: 8px; padding: 4px; gap: 0; }
+    .mtab-bar-item { font-size: 10.5px; }
+    .mtab-bar-item svg { width: 20px; height: 20px; }
+  }
 
   /* 기존 떠 있는 요소는 탭바 위로 올린다. 맨 위로 버튼은 모바일에서 숨김 유지(style.css 주석 참고) -
      다시 켜지더라도 탭바와 겹치지 않게 위치만 맞춘다. 메모 버튼은 사용자가 끌어 둔 위치(inline)를 존중한다. */
