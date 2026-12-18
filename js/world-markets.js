@@ -104,14 +104,15 @@
   }
   function build() {
     dialog=document.createElement('dialog'); dialog.className='wm-dialog'+(popupMode?' wm-popup':''); dialog.setAttribute('aria-label','전 세계 증시'); dialog.setAttribute('aria-modal','true');
-    dialog.innerHTML='<header class="wm-header"><div><h2>전 세계 증시</h2><p>국가별 대표지수 · KIS 조회 일봉 · 전일 종가 대비</p></div><div class="wm-header-actions">'+(popupMode?'':'<button type="button" class="wm-popout" data-wm-popout aria-label="전 세계 증시 새 창으로 열기">새 창 ↗</button>')+'<button type="button" class="wm-close" data-wm-close aria-label="전 세계 증시 닫기">×</button></div></header>'
+    dialog.innerHTML='<header class="wm-header"><div><h2>전 세계 증시</h2><p>국가별 대표지수 · KIS 조회 일봉 · 전일 종가 대비</p></div><div class="wm-header-actions"><button type="button" class="wm-rotate" data-wm-rotate aria-pressed="false">가로 보기</button>'+(popupMode?'':'<button type="button" class="wm-popout" data-wm-popout aria-label="전 세계 증시 새 창으로 열기">새 창 ↗</button>')+'<button type="button" class="wm-close" data-wm-close aria-label="전 세계 증시 닫기">×</button></div></header>'
       +'<div class="wm-toolbar"><nav aria-label="지역별 지수">'+[['all','전체'],['asia','아시아·태평양'],['america','아메리카'],['europe','유럽']].map(function(p){return '<button type="button" data-wm-region="'+p[0]+'" aria-pressed="'+(p[0]==='all')+'">'+p[1]+'</button>';}).join('')+'</nav><button type="button" data-wm-refresh>갱신</button></div>'
       +'<p class="wm-status" data-wm-status>지수를 확인하고 있습니다.</p><div class="wm-scroll" data-wm-map></div><section class="wm-detail" data-wm-detail></section><p class="wm-notice">KIS 최신 조회 일봉입니다. 체결 시각·지연 여부를 제공하지 않아 실시간으로 보장하지 않습니다. 국가별 기준일을 확인하세요.</p><div class="wm-list" data-wm-list></div><footer class="wm-footer">지도 경계: Natural Earth · 국내 지수는 기존 KIS 일봉 저장값 재사용 · 네이버·야후·토스 등 대체 시세 없음</footer>';
     document.body.appendChild(dialog);
     dialog.addEventListener('click',function(e){
-      var b=e.target.closest('[data-wm-country],[data-wm-index],[data-wm-region],[data-wm-close],[data-wm-refresh],[data-wm-popout]');
+      var b=e.target.closest('[data-wm-country],[data-wm-index],[data-wm-region],[data-wm-close],[data-wm-refresh],[data-wm-popout],[data-wm-rotate]');
       if (!b) { var rect=dialog.getBoundingClientRect(); if(e.target===dialog&&(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom))dialog.close(); return; }
-      if(b.hasAttribute('data-wm-popout'))openPopup();
+      if(b.hasAttribute('data-wm-rotate')){var on=dialog.classList.toggle('wm-rotated');b.setAttribute('aria-pressed',String(on));b.textContent=on?'세로 보기':'가로 보기';centerSelection();}
+      else if(b.hasAttribute('data-wm-popout'))openPopup();
       else if(b.hasAttribute('data-wm-close'))dialog.close();
       else if(b.hasAttribute('data-wm-country'))selectCountry(b.dataset.wmCountry);
       else if(b.hasAttribute('data-wm-region')){state.region=b.dataset.wmRegion;draw();}

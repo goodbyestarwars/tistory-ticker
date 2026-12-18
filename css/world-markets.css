@@ -70,3 +70,17 @@ html.dark .wm-map-card { stroke:var(--dk-line); }
 .wm-popout { border:1px solid var(--ui-rule,#e0e5ea); border-radius:6px; padding:7px 10px; background:var(--ui-surface,#fff); color:inherit; font:inherit; white-space:nowrap; cursor:pointer; }
 .wm-dialog.wm-popup { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border:0; border-radius:0; }
 @media(max-width:720px) { .wm-header:has(.wm-popout) { gap:6px; } .wm-popout { padding:6px 8px; font-size:11px; } .wm-header-actions { gap:2px; } }
+
+/* 2026-12-18 모바일 세로 화면: [가로 보기]로 모달을 90° 돌려 지도 전체를 한 화면에 보여준다. 폰을 실제로 눕히면(landscape) 자동 해제. */
+.wm-rotate { display:none; border:1px solid var(--ui-rule,#e0e5ea); border-radius:6px; padding:6px 8px; background:var(--ui-surface,#fff); color:inherit; font:inherit; font-size:11px; white-space:nowrap; cursor:pointer; }
+@media(max-width:720px) and (orientation:portrait) {
+  .wm-rotate { display:inline-block; }
+  .wm-dialog.wm-rotated { inset:auto; top:0; left:0; margin:0; width:100dvh; max-width:none; height:100vw; max-height:none; border-radius:0; transform-origin:0 0; transform:translateX(100vw) rotate(90deg); }
+  .wm-dialog.wm-rotated .wm-world { min-width:0; }
+  .wm-dialog.wm-rotated .wm-header { padding:6px 12px; gap:8px; }
+  .wm-dialog.wm-rotated .wm-header h2 { font-size:16px; line-height:1.2; }
+  .wm-dialog.wm-rotated .wm-header p { display:none; }
+  .wm-dialog.wm-rotated .wm-toolbar { padding:2px 12px; }
+  .wm-dialog.wm-rotated .wm-status { padding:0 12px 4px; font-size:10px; }
+  .wm-dialog.wm-rotated .wm-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
