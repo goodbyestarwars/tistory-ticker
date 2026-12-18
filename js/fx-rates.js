@@ -70,7 +70,7 @@
       + '<p class="fxr-meta" data-fx-meta>데이터를 불러오는 중입니다.</p>'
       + '<p class="fxr-state" data-fx-state role="status" hidden></p>'
       + '<p class="fxr-note mi-tab-explainer">한국수출입은행의 일별 고시환율입니다. 영업일 오전 11시 이후 공개되므로 장중 실시간 환율과 다르며, 주말·공휴일에는 직전 고시일 값을 표시합니다. JPY·IDR은 100단위 기준이고 TTB·TTS는 은행 송금 적용 환율입니다. 실시간 원/달러는 글로벌 시장지표에서 확인하세요.</p>'
-      + '<section class="fxr-world-section"><div class="nine-heat-head"><h3 class="fxr-subtitle">세계 환율 지도</h3><a href="/pages/kospi-futures?tab=fx" target="_blank" rel="noopener" aria-label="환율 새 창으로 열기">↗</a></div><p class="fxr-hint">원화 매매기준율 · 전일 고시 대비 · 빨강 상승, 파랑 하락, 회색 미집계. 통화를 선택하면 아래 추이가 바뀝니다.</p><div class="fxr-world-scroll" data-fx-map>지도를 불러오는 중입니다.</div><div class="nine-heat-grid" data-fx-heat></div></section>'
+      + '<section class="fxr-world-section"><div class="nine-heat-head"><h3 class="fxr-subtitle">세계 환율 지도</h3><a href="/pages/kospi-futures?tab=fx" target="_blank" rel="noopener" aria-label="환율 새 창으로 열기">↗</a></div><p class="fxr-hint">원화 매매기준율 · 전일 고시 대비 · 빨강 상승, 파랑 하락, 회색 미집계. 통화를 선택하면 아래 추이가 바뀝니다.</p><div class="fxr-world-scroll" data-fx-map>지도를 불러오는 중입니다.</div></section>'
       + '<div class="fxr-tablewrap"><table class="fxr-table" data-fx-table><caption class="fxr-sr">매매기준율·전일 대비·송금환율 표</caption>'
       + '<thead><tr><th scope="col" class="fxr-h-cur">통화 (기준 단위)</th><th scope="col">매매기준율 (원)</th><th scope="col">전일 대비</th><th scope="col">등락률</th>'
       + '<th scope="col" title="송금 받을 때 적용 환율(TTB)">송금 받을 때</th><th scope="col" title="송금 보낼 때 적용 환율(TTS)">송금 보낼 때</th></tr></thead>'
@@ -102,15 +102,8 @@
     return {tone:tone(v),pct:(v>0?'+':'')+num(v,2)+'%',strength:Math.min(65,18+Math.abs(v)*15)};
   }
   function renderMap() {
-    var map = root.querySelector('[data-fx-map]'), tiles = root.querySelector('[data-fx-heat]');
-    var items = (snapshot && snapshot.currencies) || [];
-    var focusedTile = tiles.contains(document.activeElement) ? document.activeElement.getAttribute('data-fx-code') : null;
+    var map = root.querySelector('[data-fx-map]');
     var focusedMap = map.contains(document.activeElement) ? document.activeElement.closest('[data-fx-code]') : null;
-    tiles.innerHTML = items.map(function(item) {
-      var h = heat(item);
-      return '<button type="button" class="nine-heat-tile '+h.tone+'" style="--heat:'+h.strength+'%" data-fx-code="'+esc(item.code)+'" aria-pressed="'+(item.code===selected)+'"><b>'+esc(item.code)+'</b><small>'+esc(unitText(item))+' '+rate(item.dealBasR)+'원</small><strong>'+h.pct+'</strong></button>';
-    }).join('');
-    if (focusedTile) Array.prototype.forEach.call(tiles.querySelectorAll('[data-fx-code]'), function(el){ if(el.getAttribute('data-fx-code')===focusedTile) el.focus(); });
     mapReady().then(function() {
       if (!global.NineWorldMap || !map.isConnected) return;
       var current = (snapshot && snapshot.currencies) || [];
