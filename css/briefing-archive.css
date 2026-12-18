@@ -148,7 +148,7 @@ html.dark #briefing-search-app .ba-controls :is(input, select) { color: var(--dk
   #briefing-search-app .ba-item:hover { border-color: #d6d6d6 !important; box-shadow: 0 8px 24px -12px rgba(0,0,0,.18) !important; }
   #briefing-search-app .ba-card { display: flex !important; flex-direction: column !important; gap: 8px !important; margin: 0 !important; padding: 22px 26px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; text-decoration: none !important; }
   #briefing-search-app .ba-card time { font: 500 13px/1.4 var(--font-ui) !important; color: #767676 !important; }
-  #briefing-search-app .ba-title { font: 700 20px/1.45 var(--font-ui) !important; letter-spacing: -.02em !important; color: #141414 !important; word-break: keep-all; }
+  #briefing-search-app .ba-title { font: 700 20px/1.45 var(--font-serif) !important; letter-spacing: -.02em !important; color: #141414 !important; word-break: keep-all; }
   #briefing-search-app .ba-card:hover .ba-title { color: var(--accent-dark, #075759) !important; }
   #briefing-search-app .ba-excerpt { font: 400 14.5px/1.7 var(--font-ui) !important; color: #666 !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   #briefing-search-app .ba-note { display: flex !important; flex-direction: column !important; gap: 10px !important; margin: 0 !important; padding: 22px 22px !important; border: 0 !important; border-left: 1px solid #f0f0f0 !important; background: #fafafa !important; }
