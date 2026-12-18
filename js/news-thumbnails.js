@@ -3,7 +3,8 @@
   'use strict';
   if (global.NineNewsThumbnails || !global.NineHttp || !global.NineUI) return;
   var selector = 'a.hen-regular, a.hen-breaking-row, a.mn-row, a.ss-news-item, a.cm-news-item, a.wd-news-title, article.sn-news-timeline-event[data-news-url]';
-  var seen = new WeakSet(), jobs = [], active = 0, memo = new Map(), timer;
+  var seen = new WeakSet(), jobs = [], active = 0, pending = new Map(), memo = new Map(), timer, saveTimer;
+  var CACHE_KEY = 'nine_news_previews_v2', CACHE_LIMIT = 256, OK_TTL = 6 * 60 * 60 * 1000, MISS_TTL = 30 * 60 * 1000;
   var base = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
   var styleReady = global.NineUI.loadStyle(base + 'css/news-thumbnails.css').then(function () { return true; }, function () { return false; });
 
@@ -16,22 +17,67 @@
       return url;
     } catch (_) { return ''; }
   }
+  // Public article metadata only. Session cache survives page refresh/navigation,
+  // but does not retain a user's browsing data across browser sessions.
+  try {
+    var saved = JSON.parse(global.sessionStorage.getItem(CACHE_KEY) || '[]');
+    if (Array.isArray(saved)) saved.slice(-CACHE_LIMIT).forEach(function (entry) {
+      if (!Array.isArray(entry) || !safe(entry[0]) || !entry[1] || entry[1].expires <= Date.now()) return;
+      var image = entry[1].image ? safe(entry[1].image) : '';
+      if (entry[1].image && !image) return;
+      memo.set(entry[0], {image:image, expires:entry[1].expires});
+    });
+  } catch (_) {}
+  function save() {
+    if (saveTimer) return;
+    saveTimer = setTimeout(function () {
+      saveTimer = null;
+      try { global.sessionStorage.setItem(CACHE_KEY, JSON.stringify(Array.from(memo.entries()).filter(function (entry) { return entry[1].expires > Date.now(); }))); } catch (_) {}
+    }, 100);
+  }
+  function remember(url, data) {
+    if (!data || (data.status !== 'ok' && data.status !== 'unavailable')) return;
+    var image = data.image ? safe(data.image) : '';
+    if (data.image && !image) return;
+    memo.delete(url);
+    memo.set(url, {image:image, expires:Date.now() + (image ? OK_TTL : MISS_TTL)});
+    while (memo.size > CACHE_LIMIT) memo.delete(memo.keys().next().value);
+    save();
+  }
   function pump() {
     while (active < 3 && jobs.length) {
-      active++;
       var job = jobs.shift();
-      global.NineHttp.json('https://goodbyestar.cloud/news-image?url=' + encodeURIComponent(job.url), { timeoutMs: 12000 })
-        .then(job.resolve, function () { job.resolve(null); })
-        .then(function () { active--; pump(); });
+      // Switching markets or refreshing a list must not delay new visible rows
+      // behind metadata requests for detached articles.
+      if (!Array.from(job.rows).some(function (row) { return row.isConnected; })) {
+        pending.delete(job.url);
+        job.resolve(null);
+        continue;
+      }
+      active++;
+      (function (current) {
+        global.NineHttp.json('https://goodbyestar.cloud/news-image?url=' + encodeURIComponent(current.url), { timeoutMs: 12000 })
+          .then(function (reply) {
+            var data = reply && (reply.data || reply);
+            remember(current.url, data);
+            current.resolve(data);
+          }, function () { current.resolve(null); })
+          .then(function () { pending.delete(current.url); active--; pump(); });
+      })(job);
     }
   }
-  function lookup(url) {
-    if (!memo.has(url)) {
-      memo.set(url, new Promise(function (resolve) { jobs.push({url:url, resolve:resolve}); }));
-      if (memo.size > 512) memo.delete(memo.keys().next().value);
-      pump();
-    }
-    return memo.get(url);
+  function lookup(url, row) {
+    var cached = memo.get(url);
+    if (cached && cached.expires > Date.now()) return Promise.resolve(cached);
+    if (cached) memo.delete(url);
+    var job = pending.get(url);
+    if (job) { job.rows.add(row); return job.promise; }
+    job = {url:url, rows:new Set([row])};
+    job.promise = new Promise(function (resolve) { job.resolve = resolve; });
+    pending.set(url, job);
+    jobs.push(job);
+    pump();
+    return job.promise;
   }
   function attach(row, source) {
     source = safe(source);
@@ -41,8 +87,8 @@
     var image = new Image();
     image.className = 'nine-news-thumb'; image.alt = '';
     image.width = 104; image.height = 68; image.decoding = 'async'; image.referrerPolicy = 'no-referrer';
-    image.onload = function () {
-      if (!row.isConnected || row.querySelector('.nine-news-thumb')) return;
+    image.onload = function () { styleReady.then(function (ready) {
+      if (!ready || !row.isConnected || row.querySelector('.nine-news-thumb')) return;
       var copy = body;
       if (body === row) {
         copy = document.createElement('span'); copy.className = 'nine-news-copy';
@@ -59,22 +105,25 @@
         if (badge && meta) meta.insertBefore(badge, meta.firstChild);
         row.classList.add('nine-news-main');
       }
-    };
-    styleReady.then(function (ready) { if (ready) image.src = source; }); // Failure leaves the original text row untouched.
+    }); };
+    image.src = source; // Download in parallel with CSS; insert only after both succeed.
   }
-  function load(row) {
+  function load(row, retried) {
     var supplied = safe(row.getAttribute('data-news-image'));
     if (supplied) { attach(row, supplied); return; }
     var url = safe(row.getAttribute('data-news-url') || row.getAttribute('href'));
     if (!url) return;
-    lookup(url).then(function (reply) {
+    lookup(url, row).then(function (reply) {
       var data = reply && (reply.data || reply);
       if (data && data.image) attach(row, data.image);
+      else if (data && data.status === 'busy' && !retried && row.isConnected) {
+        setTimeout(function () { if (row.isConnected) load(row, true); }, 1500);
+      }
     });
   }
   var visible = global.IntersectionObserver ? new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) { if (entry.isIntersecting) { visible.unobserve(entry.target); load(entry.target); } });
-  }, {rootMargin:'120px'}) : null;
+  }, {rootMargin:'480px'}) : null;
   function scan() {
     document.querySelectorAll(selector).forEach(function (row) {
       if (seen.has(row)) return;

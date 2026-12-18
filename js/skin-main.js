@@ -434,6 +434,7 @@ else window.NineStyleBriefingPost();
 /* 모바일(≤720px) 하단 탭바 + 얇은 헤더 + 홈 섹션 스와이프(2026-11-08). 720px 이하에서만 파일을 받는다 - PC는 받지 않는다.
    끄려면 이 함수와 아래 두 호출을 지운다(라이브 점검은 주소 ?mtabs=off). js/home-mobile-tabs.js, css/home-mobile-tabs.css, docs/UI_GUIDE.md '모바일 하단 탭바' */
 function loadMobileTabs() {
+  if (new URLSearchParams(location.search).has('home-panel')) return;
   if (!window.matchMedia || !window.matchMedia('(max-width: 720px)').matches) return;
   if (document.querySelector('script[data-mobile-tabs]')) return;
   var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
@@ -851,7 +852,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     if (document.querySelector('script[data-main-news]')) return;
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261210-keyword-chips-v1';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261218-wordcloud-restore';
     script.defer = true;
     script.setAttribute('data-main-news', '1');
     document.body.appendChild(script);
@@ -979,7 +980,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       {
         key: 'crypto', badge: '가상자산 시세', label: '가상자산', slug: 'crypto-market',
         mountIds: ['crypto-market'], globalName: 'CryptoMarket',
-        script: ASSET_BASE + 'js/crypto-market.js?v=20261123-public-crypto',
+        script: ASSET_BASE + 'js/crypto-market.js?v=20261218-restore-board',
         styles: [ASSET_BASE + 'css/overnight-market.css?v=20261110-market-badges',
           ASSET_BASE + 'css/crypto-market.css?v=20261025-tab-explainers', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -988,8 +989,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         // ?tab=fx 로 이 탭을 바로 열 수 있다. 실시간 원/달러는 글로벌 시장지표 탭이 그대로 담당한다.
         key: 'fx', badge: '일별 고시', label: '환율', slug: 'fx-rates',
         mountIds: ['fx-rates'], globalName: 'FxRates',
-        script: ASSET_BASE + 'js/fx-rates.js?v=20261025-tab-explainers',
-        styles: [ASSET_BASE + 'css/fx-rates.css?v=20261025-plain-explainer-notes']
+        script: ASSET_BASE + 'js/fx-rates.js?v=20261218-world-map',
+        styles: [ASSET_BASE + 'css/fx-rates.css?v=20261218-world-map']
       }
     ];
     var matched = /^\/(?:page|pages)\/(kospi-futures|overnight-market)\/?$/i.exec(location.pathname);
@@ -1205,6 +1206,60 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         }
       };
     })();
+
+    // A panel window reuses the signed-in home and its live renderers; never bypass NineAccess.
+    var panelParams = new URLSearchParams(location.search);
+    var panelId = panelParams.get('home-panel');
+    var panelDefs = [
+      ['market','.home-market-overview','.home-card-heading'],
+      ['index1','[data-home-index-slot="primary"]','.home-index-top'],
+      ['index2','[data-home-index-slot="secondary"]','.home-index-top'],
+      ['index3','[data-home-index-slot="tertiary"]','.home-index-top'],
+      ['summary','.home-market-summary','.hmb-summary-head'],
+      ['etfs','[data-home-us-etfs]','.hmb-summary-head'],
+      ['disclosures','[data-home-disclosure-section]','.home-block-head'],
+      ['news','.home-economic-content','.hen-head'],
+      ['night','[data-home-night-futures]','.hmb-summary-head'],
+      ['flow','[data-home-futures-flow]','.hmb-summary-head'],
+      ['day','[data-home-day-futures]','.hmb-summary-head'],
+      ['liquidity','[data-home-liquidity]','.hmb-summary-head'],
+      ['stocks','#homeRealtimeBoard','.hrt-head']
+    ];
+    var selectedPanel = panelDefs.find(function (d) { return d[0] === panelId; });
+    if (selectedPanel) window.HomeMarketSelection.set(panelParams.get('market') === 'us' ? 'us' : 'domestic');
+    function panelUrl(id) {
+      return '/?home-panel=' + encodeURIComponent(id) + '&market=' + encodeURIComponent(window.HomeMarketSelection.get());
+    }
+    function decoratePanelLinks() {
+      panelDefs.forEach(function (d) {
+        var block = dashboardSection.querySelector(d[1]), head = block && block.querySelector(d[2]);
+        if (!head) return;
+        if (selectedPanel) {
+          if (d === selectedPanel) {
+            block.classList.add('home-popup-target');
+            var heading = head.querySelector('strong, h2, h3');
+            if (heading) document.title = heading.textContent.trim() + ' · 9Pay';
+          }
+          return;
+        }
+        var link = head.querySelector('.home-panel-popout');
+        if (!link) {
+          link = document.createElement('a');
+          link.className = 'home-panel-popout';
+          link.target = '_blank'; link.rel = 'noopener';
+          link.textContent = '↗'; link.title = '새 창으로 열기';
+          link.setAttribute('aria-label', '이 대시보드 블록 새 창으로 열기');
+          link.addEventListener('click', function (event) {
+            link.href = panelUrl(d[0]);
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            var w = window.open(link.href, '_blank', 'popup=yes,width=1100,height=760,resizable=yes,scrollbars=yes');
+            if (w) { w.opener = null; event.preventDefault(); }
+          });
+          head.appendChild(link);
+        }
+        link.href = panelUrl(d[0]);
+      });
+    }
 
     var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
     var CALENDAR_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/stock-calendar.js?v=20261204-dot';
@@ -1450,11 +1505,20 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261213-calendar-circle';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261218-popup-panels';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
     var dashboardSection = dashboard.firstElementChild;
+    if (selectedPanel) {
+      document.body.classList.add('home-panel-window');
+      var popupTarget = dashboardSection.querySelector(selectedPanel[1]);
+      if (popupTarget) popupTarget.classList.add('home-popup-target');
+    }
+    decoratePanelLinks();
+    // The stock board builds its header asynchronously and rebuilds it on market changes.
+    var realtimeMount = dashboardSection.querySelector('#homeRealtimeBoard');
+    if (realtimeMount && window.MutationObserver) new MutationObserver(decoratePanelLinks).observe(realtimeMount, {childList:true, subtree:false});
     // Own the dependency at the asynchronous dashboard mount as well as in the skin.
     // The shared module guards duplicate loads and rebinds its existing timer.
     loadHomeScript('https://goodbyestarwars.github.io/tistory-ticker/js/home-switch-countdown.js?v=20261212-cal-soft', 'HomeSwitchCountdown')
@@ -2821,22 +2885,27 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     ];
     function applyHomeCleansing() {
       var hours = window.MarketHours;
-      var state = hours && typeof hours.cleansing === 'function' ? hours.cleansing() : null;
+      var now = new Date();
+      var state = hours && typeof hours.cleansing === 'function' ? hours.cleansing(now) : null;
       var market = homeMarketSession().market;
       var current = state && (market === 'domestic' ? state.kr : market === 'us' ? state.us : null);
+      var krCash = hours && typeof hours.krCash === 'function' ? hours.krCash(now) : null;
+      var usState = hours && typeof hours.us === 'function' ? hours.us(now) : null;
+      // Presentation only: use the existing exchange calendar and session boundaries.
+      var krActive = !!krCash && (krCash.open || krCash.phase === 'pre' || krCash.phase === 'preAuction');
+      var usActive = !!usState && (usState.open || (usState.phase === 'pre' && hours.us(new Date(now.getTime() + 3600000)).open));
+      if ((market === 'domestic' && krActive) || (market === 'us' && usActive)) current = null;
       if (current) dashboardSection.setAttribute('data-home-cleanse', market);
       else dashboardSection.removeAttribute('data-home-cleanse');
       dashboardSection.toggleAttribute('data-home-cleanse-futures-open', !!(current && current.futuresOpen));
       // 2026-12-12 사용자 지적("한국 증시 끝났는데 회색 처리 안해?"): 정규장 밖(장 마감·주말·휴장)에는 마지막 값을 회색으로 남긴다.
-      // 클렌징(06:00~09:00) 중에는 클렌징 표시가 우선한다. 주간선물은 정규 세션(08:45~15:45) 밖이면 회색.
-      var krCash = hours && typeof hours.krCash === 'function' ? hours.krCash() : null;
+      // 홈 화면만 개장 1시간 전부터 활성화하고 실제 장 상태 및 데이터 수집 계약은 그대로 둔다.
       var krFut = hours && typeof hours.krFutures === 'function' ? hours.krFutures() : null;
-      var krClosed = market === 'domestic' && !current && !!krCash && !krCash.open;
+      var krClosed = market === 'domestic' && !current && !!krCash && !krActive;
       dashboardSection.toggleAttribute('data-home-kr-closed', krClosed);
-      // 2026-12-12 사용자 지적("미국 장은 왜 회색으로 안변해?"): 미국 거래가 없는 시간(주말·휴장, us().trading=false)도 같은 방식으로 회색.
-      var usState = hours && typeof hours.us === 'function' ? hours.us() : null;
-      dashboardSection.toggleAttribute('data-home-us-closed', market === 'us' && !current && !!usState && !usState.trading);
-      dashboardSection.toggleAttribute('data-home-kr-futures-closed', market === 'domestic' && !current && !!krFut && krFut.phase !== 'regular');
+      // 미국은 정규장 1시간 전부터 정규장 종료까지 활성화 (ET/DST/조기마감은 MarketHours 기준).
+      dashboardSection.toggleAttribute('data-home-us-closed', market === 'us' && !current && !!usState && !usActive);
+      dashboardSection.toggleAttribute('data-home-kr-futures-closed', market === 'domestic' && !current && !!krFut && krFut.phase !== 'regular' && !krActive);
       // 배지는 제목 줄(왼쪽)에 둔다. 오른쪽 묶음은 미국 현물/선물 선택이 있어 밀려나면 잘린다.
       var wrap = dashboardSection.querySelector('.home-market-overview .home-card-heading > div:not(.home-cb-wrap)');
       var badge = wrap && wrap.querySelector('[data-home-cleanse-badge]');
@@ -3404,6 +3473,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var weekendReportWindow = isWeekendReportWindow();
     function syncMarketSwitch() {
       var selected = window.HomeMarketSelection.get();
+      decoratePanelLinks();
       dashboardSection.querySelectorAll('[data-home-market-switch]').forEach(function (button) {
         var active = button.getAttribute('data-home-market-switch') === selected;
         button.classList.toggle('is-active', active);

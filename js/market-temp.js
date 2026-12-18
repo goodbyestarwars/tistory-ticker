@@ -1767,6 +1767,8 @@
     tabs.forEach(function (btn) {
       btn.addEventListener('click', function () { openTab(btn.getAttribute('data-stocks-tab')); });
     });
+    var initial = new URLSearchParams(global.location.search).get('heatmap');
+    if (initial === 'etf' || initial === 'kosdaq' || initial === 'us') openTab(initial);
   }
 
   // 기존 티스토리 /page/market-temp?view=map 에 새 화면을 부착한다.
@@ -5756,13 +5758,13 @@
     if (!document.querySelector('link[href*="/css/us-market-heatmap.css"]')) {
       var link=document.createElement('link');
       link.rel='stylesheet';
-      link.href=root+'css/us-market-heatmap.css?v=20261115-market-split-v1';
+      link.href=root+'css/us-market-heatmap.css?v=20261218-popout-position';
       document.head.appendChild(link);
     }
     if(!sectorHeatmapScriptJob_) {
       sectorHeatmapScriptJob_=new Promise(function(resolve,reject){
         var script=document.createElement('script');
-        script.src=root+'js/us-market-heatmap.js?v=20261126-table-scroll';
+        script.src=root+'js/us-market-heatmap.js?v=20261218-popout-position';
         script.onload=function() {
           if(global.NineUsHeatmap)resolve();else reject(new Error('sector map module missing'));
         };
