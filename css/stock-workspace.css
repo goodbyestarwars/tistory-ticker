@@ -557,3 +557,7 @@ html.dark #stock-search.ss-workspace #order-book :is(#obBookProvenance, #obBreak
   #stock-search.ss-workspace .ss-stock-controls > .nine-chart-options { position: absolute !important; top: 9px !important; right: 12px !important; width: auto !important; margin: 0 !important; z-index: 3; }
 }
 } }
+
+/* 2026-12-18 오늘 흐름 방향 판정 제거: 모양 이름 옆 설명은 작고 흐리게(판정 색 없음). */
+#stock-search.ss-workspace .ssw-flow-label small.ssw-flow-pattern { margin-left: 4px; color: var(--ui-muted); font-size: 12px; font-weight: 500; }
+html.dark #stock-search.ss-workspace .ssw-flow-label small.ssw-flow-pattern { color: var(--dk-mute); }
