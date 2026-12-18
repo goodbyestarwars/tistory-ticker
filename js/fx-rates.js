@@ -119,7 +119,10 @@
           +(hasFlag?'<use href="#flag-'+iso+'" x="7" y="6" width="20" height="13"/>':'')
           +'<text class="fxr-map-code" x="'+(hasFlag?32:7)+'" y="16">'+esc(item.code)+'</text><text class="fxr-map-pct" x="7" y="'+(CHIP_H-7)+'">'+esc(h.pct)+'</text></g></g>';
       }).join('');
+      var firstDraw=!map.querySelector('svg'), keepLeft=map.scrollLeft;
       map.innerHTML='<svg viewBox="0 0 1200 560" xmlns="http://www.w3.org/2000/svg" aria-label="통화별 환율 등락 지도">'+global.NineWorldMap.flags+'<rect class="fxr-sea" width="1200" height="560"/>'+global.NineWorldMap.paths+points+'</svg>';
+      // 칩을 눌러 다시 그려도 스크롤 위치를 유지하고, 처음에는 선택한 통화(기본 USD)가 화면 가운데 오게 한다(모바일에서 지도 양끝 칩이 잘려 보이지 않도록).
+      if (map.scrollWidth>map.clientWidth) { var sc=MAP_CHIPS[selected]; map.scrollLeft = firstDraw && sc ? Math.max(0,(sc[0]+CHIP_W/2)/1200*map.scrollWidth-map.clientWidth/2) : keepLeft; }
       if (focusedMap) Array.prototype.forEach.call(map.querySelectorAll('[data-fx-code]'), function(el){if(el.getAttribute('data-fx-code')===focusedMap.getAttribute('data-fx-code')) el.focus();});
     }).catch(function(){ map.textContent='지도 경계를 불러오지 못했습니다. 아래 통화 히트맵에서 확인하세요.'; });
   }
