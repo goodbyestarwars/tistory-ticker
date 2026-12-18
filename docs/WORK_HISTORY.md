@@ -1,3 +1,6 @@
+## 2026-12-19 KST 로그인 대문 흰색 통일·회색 테두리, 문구 글꼴 !important
+- 사용자: 바깥 배경·대문 모두 흰색, 회색 테두리로 구분 / 문구 글꼴이 운영에서 안 바뀜. 원인: 스킨의 `html body * { font-family: var(--font-ui) !important }`가 !important 없는 글꼴 지정을 덮음(PR #1683 미반영). `js/access-landing.js`: `html body #nineLanding .nl-sub`에 명조 `!important`; 카드·패널·드로잉 바탕 #fff, 카드 테두리 1px #cfcfcf, 사진/패널 사이 세로 구분선(모바일은 위아래 가로선), 그림자 제거, 회색 눈 유지. 검증: 스킨 덮어쓰기(`html body *{font-family:Arial!important}`)를 흉내 낸 목업 1280px에서 문구만 명조 유지 확인, 구문·UTF-8 검사. 모바일 폭·운영 미확인(병합 후 Pages 약 10분).
+
 ## 2026-12-19 KST 로그인 대문 톤 조정·회색 눈
 - 사용자: 바깥 배경은 흰색, 대문은 한 톤 낮게, 눈은 회색으로 배경·대문 모두에 내리게. `js/access-landing.js`: 바깥 배경 #fff, 대문 카드·패널 #f1f0ed, 드로잉 `mix-blend-mode:multiply`로 카드색에 녹임, [비회원으로 둘러보기] 배경 투명, 회색(#a9a9a9) CSS 눈 44개를 화면 전체 위(모달 아래)로 내림(`prefers-reduced-motion` 시 정지). 모달·API 불변. 검증: 목업 1280px 화면 확인, 구문·UTF-8 검사. 모바일 폭·운영 미확인(병합 후 Pages 약 10분).
 
