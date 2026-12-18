@@ -76,6 +76,9 @@
     return out + '</div>';
   }
 
+  /* 2026-12-19: 그림 칸을 3:2 비율로 크게. 카드 높이는 그림이 정하고 로그인 패널이 같은 높이로 맞춘다. */
+  CSS += "#nineLanding .nl-layout{aspect-ratio:auto;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr)}#nineLanding .nl-visual{aspect-ratio:3/2;height:auto;padding-top:0;min-height:0}@media(max-width:720px){#nineLanding .nl-layout{grid-template-columns:minmax(0,1fr)}#nineLanding .nl-visual{height:auto;padding-top:0}}";
+
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }
   function seen() { try { return global.sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return false; } }
