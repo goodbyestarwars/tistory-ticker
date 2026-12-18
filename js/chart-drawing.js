@@ -315,6 +315,40 @@
     var detached = false, frame = 0, lastSig = '', layers = [], bounds = { w: 0, h: 0 };
     var drawingDrag = null;
     var buttons = opts.buttons || {};
+    // 매입가(2026-12-18): 버튼을 누르면 금액 입력창이 뜨고, 분할매수 최대 5개를 빨간 점선으로 왼쪽에 표시한다. 종목별 브라우저 저장(주기와 무관).
+    var PURCHASE_MAX = 5, purchaseKey = 'ninePurchasePrices:v1:' + String(opts.key || '');
+    var purchases = [];
+    try { var rawP = JSON.parse(global.localStorage.getItem(purchaseKey) || '[]'); if (Array.isArray(rawP)) purchases = rawP.map(Number).filter(function (v) { return isFinite(v) && v > 0; }).slice(0, PURCHASE_MAX).map(function (v) { return { price: v }; }); } catch (e) { purchases = []; }
+    function savePurchases() { try { global.localStorage.setItem(purchaseKey, JSON.stringify(purchases.map(function (p) { return p.price; }))); } catch (e) { /* 저장 불가 환경 */ } }
+    function purchaseText(v) { return v >= 1000 ? Math.round(v).toLocaleString('ko-KR') : String(Math.round(v * 100) / 100); }
+    function askPurchase(current) {
+      var typed = null;
+      try { typed = global.prompt(current == null ? '매입가를 입력하세요(분할매수는 최대 ' + PURCHASE_MAX + '개까지 추가)' : '매입가를 수정하세요(비우면 삭제합니다)', current == null ? '' : purchaseText(current)); } catch (e) { typed = null; }
+      if (typed === null) return null;
+      var cleaned = String(typed).replace(/[,\s원$]/g, '');
+      if (cleaned === '') return current == null ? null : 0;
+      var v = Number(cleaned);
+      return isFinite(v) && v > 0 ? v : null;
+    }
+    function addPurchase() {
+      if (purchases.length >= PURCHASE_MAX) { try { global.alert('매입가는 최대 ' + PURCHASE_MAX + '개까지입니다. 줄의 금액을 눌러 수정·삭제하세요.'); } catch (e) { /* 무시 */ } return; }
+      var v = askPurchase(null);
+      if (!v) return;
+      purchases.push({ price: v }); savePurchases(); redraw();
+    }
+    function purchaseAt(x, y) {
+      for (var i = purchases.length - 1; i >= 0; i--) {
+        var lb = purchases[i]._label;
+        if (lb && x >= lb.x1 && x <= lb.x2 && y >= lb.y1 && y <= lb.y2) return i;
+      }
+      return -1;
+    }
+    function editPurchase(i) {
+      var v = askPurchase(purchases[i].price);
+      if (v === null) return;
+      if (v === 0) purchases.splice(i, 1); else purchases[i].price = v;
+      savePurchases(); redraw();
+    }
 
     var overlay = document.createElement('canvas');
     overlay.className = opts.className || 'nc-drawing-layer';
@@ -322,8 +356,8 @@
     if (opts.title) overlay.title = opts.title;
     container.appendChild(overlay);
 
-    // Purchase uses the existing left-click horizontal-line tool.
-    overlay.ncTogglePurchaseLine = function () { setMode(d.mode === 'hline' ? null : 'hline'); };
+    // 매입가 버튼: 금액 입력창(chart-core 가 이 이름으로 호출한다)
+    overlay.ncTogglePurchaseLine = function () { addPurchase(); };
     // ---- 크기 ----
     function measure() {
       if (opts.bounds === 'pricePane') {
@@ -467,6 +501,23 @@
         ctx.fillStyle = stroke; ctx.fillRect(width - tw - 4, y - 18, tw, 16);
         ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(txt, width - tw + 1, y - 10);
       });
+      // 매입가: 빨간 점선 + 왼쪽 금액 표시
+      purchases.forEach(function (pu) {
+        var py = series.priceToCoordinate(pu.price);
+        pu._label = null;
+        if (py == null) return;
+        ctx.save();
+        ctx.setLineDash([2, 4]); ctx.lineCap = 'butt'; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(width, py); ctx.stroke();
+        ctx.setLineDash([]);
+        var ptxt = '매입가 ' + purchaseText(pu.price);
+        ctx.font = '700 11px Pretendard Variable, Pretendard, sans-serif';
+        var pw = ctx.measureText(ptxt).width + 10;
+        pu._label = { x1: 4, x2: 4 + pw, y1: py - 18, y2: py - 2 };
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(4, py - 18, pw, 16);
+        ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(ptxt, 9, py - 10);
+        ctx.restore();
+      });
       if (d.mode === 'hline' && d.hlinePreview != null && !d.dragHline) {
         var previewY = series.priceToCoordinate(d.hlinePreview);
         if (previewY != null) {
@@ -543,8 +594,6 @@
 
     // ---- 도구 상태·단추 ----
     function paintButtons(mode) {
-      var purchase=container.parentElement&&container.parentElement.querySelector('[data-chart-purchase]');
-      if(purchase)purchase.setAttribute('aria-pressed',mode==='hline'?'true':'false');
       MODES.forEach(function (m) {
         var btn = buttons[m];
         if (!btn) return;
@@ -634,6 +683,8 @@
       if (d.enabled && d.mode === 'measure') return;
       var rect = overlay.getBoundingClientRect();
       var x = event.clientX - rect.left, y = event.clientY - rect.top;
+      var pIdx = purchaseAt(x, y);
+      if (pIdx >= 0) { consumeDrawingEvent(event); editPurchase(pIdx); return; }
       var scale = chart.timeScale();
       var plotWidth = scale.width ? Math.min(rect.width, scale.width()) : rect.width;
       if (x < 0 || y < 0 || x > plotWidth || y > rect.height) return;
@@ -855,6 +906,8 @@
       if (drawingDrag) { consumeDrawingEvent(event); return; }
       var rect = overlay.getBoundingClientRect(), x = event.clientX - rect.left, y = event.clientY - rect.top;
       if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+      var pCtx = purchaseAt(x, y);
+      if (pCtx >= 0) { consumeDrawingEvent(event); purchases.splice(pCtx, 1); savePurchases(); redraw(); return; }
       var hit = shapeAt(d, coord, x, y, rect.width);
       if (!hit) {
         if (d.enabled) event.preventDefault();
@@ -931,7 +984,7 @@
     }
 
     var ctl = {
-      overlay: overlay, shapes: d, coord: coord,
+      overlay: overlay, shapes: d, coord: coord, purchases: purchases,
       mode: function () { return d.mode; },
       setMode: setMode, clear: clearAll,
       redraw: redraw, schedule: schedule,

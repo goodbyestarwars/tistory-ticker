@@ -2424,7 +2424,7 @@
       var purchase=save.parentNode.querySelector('[data-chart-purchase]');
       if(!purchase){purchase=document.createElement('button');purchase.type='button';purchase.textContent='매입가';
         purchase.className='nine-chart-purchase-btn';purchase.setAttribute('data-chart-purchase','');purchase.setAttribute('aria-pressed','false');
-        purchase.title='차트에서 왼쪽 클릭으로 매입가 가로선 그리기';save.parentNode.insertBefore(purchase,save);}
+        purchase.title='누르면 매입가 입력창이 뜹니다(분할매수 최대 5개, 빨간 점선). 줄의 금액을 누르면 수정·삭제';save.parentNode.insertBefore(purchase,save);}
       var memo=root.querySelector('.ss-memo-toggle');
       if(memo)save.parentNode.insertBefore(memo,purchase);
       purchase.onclick=function(){if(memo&&memo.getAttribute('aria-pressed')==='true')memo.click();var o=getOptions(),layer=o&&o.container&&o.container.querySelector('.ss-drawing-layer,.ff-drawing-layer,.nc-drawing-layer');
