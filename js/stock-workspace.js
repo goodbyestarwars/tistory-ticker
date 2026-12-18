@@ -26,9 +26,9 @@
     var m = src && src.match(/^(.*\/)js\/stock-workspace\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-tidy';
+  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-tidy2';
   var PROFILES_URL = BASE + 'data/company-profiles.js';
-  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-tidy';
+  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-tidy2';
   var API = 'https://goodbyestar.cloud';
   var FLOW_TTL_MS = 5 * 60 * 1000; // 서버 캐시와 같은 5분
   var TABS = [['flow', '수급'], ['news', '공시·뉴스'], ['company', '기업정보']];
@@ -293,7 +293,7 @@
         var r = api.analyze(daily, liveQuote());
         el.flow.hidden = false;
         if (!r.ok) { el.flow.innerHTML = '<p class="ssw-state">' + esc(r.reason) + '</p>'; return; }
-        var arrow = r.verdict === 'up' ? '▲' : r.verdict === 'down' ? '▼' : '◆';
+        var arrow = trendArrow(r.verdict);
         var title = r.isToday ? '오늘 흐름' : '최근 거래일 흐름 ' + esc(r.date.slice(5).replace('-', '.'));
         var status = r.forming ? '장중 형성 중' : r.isToday ? '마감 기준' : '다음 거래일 참고';
         var meter = Math.max(-4, Math.min(4, r.score)) / 4 * 50; // −4~+4 점수를 가운데 기준 막대로
@@ -308,11 +308,33 @@
           + '<div class="ssw-flow-meter" role="img" aria-label="판정 점수 ' + r.score.toFixed(1) + ' (−4 아래쪽 ~ +4 위쪽)"><i class="' + (r.score >= 0 ? 'up' : 'down') + '" style="width:' + Math.abs(meter).toFixed(1) + '%"></i></div></div></div>'
           + '<dl class="ssw-flow-reasons">' + shown.map(function (x) {
             return '<div><dt>' + x.label + '</dt><dd' + (x.score ? ' class="' + (x.score > 0 ? 'up' : 'down') + '"' : '') + '>' + esc(x.text) + '</dd></div>';
-          }).join('') + '</dl>'
+          }).join('') + '<div class="ssw-flow-strength"><dt>체결강도</dt><dd data-strength>—</dd></div></dl>'
           + '<span class="ssw-flow-info" tabindex="0" role="note" title="' + esc(how) + '" aria-label="' + esc(how) + '">참고 판정 ⓘ</span>';
+        renderFlowStrength();
       }).catch(function () { el.flow.hidden = true; });
     }, 1000);
   }
+
+  // 판정 화살표: 위·아래는 꺾은선(번개형) 화살표, 미정은 마름모.
+  function trendArrow(verdict) {
+    if (verdict !== 'up' && verdict !== 'down') return '◆';
+    var path = verdict === 'up' ? 'M2 14 L7 8 L10 11 L16 4 M11 4 H16 V9' : 'M2 4 L7 10 L10 7 L16 14 M11 14 H16 V9';
+    return '<svg class="ssw-flow-arrow" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  // 2026-12-18 사용자: 오늘 흐름에 체결강도를 함께. 호가창이 이미 받는 값(OrderBook.getStrength)만 읽고 새로 요청하지 않는다.
+  // 판정 점수에는 넣지 않는다(장중 순간값이라 봉 모양 판정과 성격이 다름).
+  function renderFlowStrength() {
+    var dd = el.flow && el.flow.querySelector('[data-strength]');
+    if (!dd) return;
+    var s = global.OrderBook && typeof global.OrderBook.getStrength === 'function' ? global.OrderBook.getStrength() : null;
+    var ok = s && (!s.code || String(s.code) === String(state.code));
+    var text = ok ? s.value.toFixed(1) + '% · ' + (s.value >= 100 ? '매수 우위' : '매도 우위') : '수신 대기';
+    var cls = ok ? (s.value >= 100 ? 'up' : 'down') : '';
+    if (dd.textContent !== text) dd.textContent = text;
+    if (dd.className !== cls) dd.className = cls;
+  }
+  setInterval(function () { if (!document.hidden) renderFlowStrength(); }, 2000);
 
   /* ───── 수급 탭: 기존 /foreign-flow/{code}(외국인·기관·개인 일별 순매수 수량, 서버 금액 추정 amount_estimate) ─────
      2026-11-13 재설계: 표 두 장 대신 ① 기간 선택 + 주체별 0 기준 막대(금액 추정, 세 주체 같은 눈금) ② 연속 매매·추세 전환
