@@ -650,6 +650,54 @@
     if (status && /^하루 봉/.test(status.textContent)) status.textContent = '';  // 2026-12-18 사용자 지시: 안내 문구는 표시하지 않는다(보기 범위 조정은 유지)
   }
 
+  // 모바일(640px 이하) 차트 칸 좌우 여백 줄이기(2026-12-18 사용자 지시: 여백은 줄이고 이평선은 유지).
+  // 스킨·본문 여백 크기가 화면마다 달라 고정값 대신 실제 위치를 재서 차트 패널을 화면 끝 4px까지 넓힌다.
+  // 가로로 잘라내는(overflow) 조상이 있으면 그 안쪽까지만 넓혀 가격축이 잘리지 않게 한다. 화면 가득 모달 안에서는 쓰지 않는다.
+  var BLEED_EDGE_PX = 4;
+  function bleedChartPanel(container) {
+    var panel = container && container.querySelector('.ss-panels > .ss-panel-right');
+    if (!panel) return;
+    var parent = panel.parentElement;
+    var reset = function () { if (panel.classList.contains('ss-panel-bleed')) { panel.classList.remove('ss-panel-bleed'); ['--ss-bleed-l', '--ss-bleed-r', '--ss-bleed-w'].forEach(function (k) { panel.style.removeProperty(k); }); } };
+    if (global.innerWidth > 640 || panel.closest('.de-chart-overlay') || !parent) { reset(); return; }
+    var vw = document.documentElement.clientWidth || global.innerWidth;
+    var pr = parent.getBoundingClientRect(), pcs = global.getComputedStyle(parent);
+    if (!pr.width) return;
+    var naturalLeft = pr.left + (parseFloat(pcs.borderLeftWidth) || 0) + (parseFloat(pcs.paddingLeft) || 0);
+    var naturalRight = pr.right - (parseFloat(pcs.borderRightWidth) || 0) - (parseFloat(pcs.paddingRight) || 0);
+    var minLeft = BLEED_EDGE_PX, maxRight = vw - BLEED_EDGE_PX;
+    for (var el = parent; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      var cs = global.getComputedStyle(el);
+      if (cs.overflowX === 'visible') continue;
+      var r = el.getBoundingClientRect();
+      minLeft = Math.max(minLeft, r.left + (parseFloat(cs.borderLeftWidth) || 0));
+      maxRight = Math.min(maxRight, r.right - (parseFloat(cs.borderRightWidth) || 0));
+    }
+    var ml = Math.min(0, Math.round(minLeft - naturalLeft)), mr = Math.min(0, Math.round(naturalRight - maxRight));
+    if (!ml && !mr) { reset(); return; }
+    panel.classList.add('ss-panel-bleed');
+    var next = ml + 'px', nextR = mr + 'px';
+    // 값은 CSS 변수로만 넘기고 실제 적용은 640px 이하 미디어쿼리 안에서 한다(창을 넓히면 JS 없이도 원래대로).
+    if (panel.style.getPropertyValue('--ss-bleed-l') !== next || panel.style.getPropertyValue('--ss-bleed-r') !== nextR) {
+      panel.style.setProperty('--ss-bleed-l', next); panel.style.setProperty('--ss-bleed-r', nextR);
+      panel.style.setProperty('--ss-bleed-w', (-ml - mr) + 'px');
+      global.requestAnimationFrame(function () { global.dispatchEvent(new Event('tistory-chart-resize')); });
+    }
+  }
+  function wireChartBleed(container) {
+    var run = function () { bleedChartPanel(container); };
+    run();
+    global.addEventListener('resize', run);
+    global.addEventListener('tistory-chart-resize', run);
+    // 모바일 차트·호가·종목정보 탭 전환 뒤 패널이 보이게 되면 다시 잰다.
+    container.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[role="tab"]')) global.requestAnimationFrame(run); });
+    // 패널 묶음은 종목 전환 때 다시 그려질 수 있어 바뀌지 않는 바깥 컨테이너를 지켜본다.
+    if (typeof ResizeObserver === 'function') new ResizeObserver(run).observe(container);
+    var mq = global.matchMedia ? global.matchMedia('(max-width: 640px)') : null;
+    if (mq && mq.addEventListener) mq.addEventListener('change', run);
+    if (typeof MutationObserver === 'function') new MutationObserver(function () { global.requestAnimationFrame(run); }).observe(container, { childList: true, subtree: false });
+  }
+
   function init() {
     var container = document.querySelector(CONTAINER_SELECTOR);
     if (!container) return;
@@ -672,6 +720,7 @@
     if (global.OrderBook) global.OrderBook.flowChartProvider = loadSharedFlowChart;
     wirePanelResize(container);
     bindToolsFold(container);
+    wireChartBleed(container);
     wireSearch(container);
     autoSearchFromUrl(container);
     loadWorkspaceModule();
@@ -3397,6 +3446,7 @@
   }
 
   function renderLwChart(container, bars, timeframe, preserveView) {
+    bleedChartPanel(document.querySelector(CONTAINER_SELECTOR));   // 모바일 차트 칸 좌우 여백(그리기 직전 폭 확정)
     if (preserveView && timeframe === 'minute' && lwcMinuteUpdate && lwcChartContainer === container) {
       lwcMinuteUpdate(bars);
       return;
