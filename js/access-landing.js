@@ -79,6 +79,9 @@
   /* 2026-12-19: 그림 칸을 3:2 비율로 크게. 카드 높이는 그림이 정하고 로그인 패널이 같은 높이로 맞춘다. */
   CSS += "#nineLanding .nl-layout{aspect-ratio:auto;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr)}#nineLanding .nl-visual{aspect-ratio:3/2;height:auto;padding-top:0;min-height:0}@media(max-width:720px){#nineLanding .nl-layout{grid-template-columns:minmax(0,1fr)}#nineLanding .nl-visual{height:auto;padding-top:0}}";
 
+  /* 2026-12-19: 로그인·비회원 안내 창도 흰색+회색 테두리 테마로(와인색 [Google로 계속하기]·안내 창 주 버튼은 유지). */
+  CSS += "#nineLanding .nl-card{background:#fff;border:1px solid #cfcfcf;color:#111;box-shadow:0 18px 50px rgba(0,0,0,.18)}#nineLanding .nl-card h2{color:#111}#nineLanding .nl-card p,#nineLanding .nl-card .nl-note,#nineLanding .nl-card ul.nl-points{color:#555}#nineLanding .nl-card .nl-quote{background:#f5f5f5;color:#333}#nineLanding .nl-x{background:#fff;color:#111;border-color:#cfcfcf}#nineLanding .nl-x:hover{background:#f3f3f3}#nineLanding .nl-card .nl-btn.ghost{background:#fff;border-color:#cfcfcf;color:#111}#nineLanding .nl-card .nl-btn.ghost:hover{background:#f3f3f3}";
+
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }
   function seen() { try { return global.sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return false; } }
