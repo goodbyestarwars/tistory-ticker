@@ -1597,7 +1597,7 @@ html.dark body :is(#stock-search, .de-chart-overlay) .ss-stock-controls button[a
   html body .ss-stock-controls.ss-stock-controls .ss-chart-tabs.ss-chart-tabs { position: relative; align-items: flex-start !important; }
   html body .ss-stock-controls.ss-stock-controls .ss-chart-tabs.ss-chart-tabs > .ss-timeframe-tools { order: 1; }
   html body .ss-stock-controls.ss-stock-controls .ss-chart-tabs.ss-chart-tabs > .ss-minute-scope-wrap { order: 2; margin: 0 !important; padding: 0 !important; }
-  html body .ss-stock-controls.ss-stock-controls .ss-chart-tabs.ss-chart-tabs > .ss-drawing-tools { position: absolute; right: 12px; top: 8px; order: 3; margin-left: auto !important; justify-content: flex-end !important; }
+  html body .ss-stock-controls.ss-stock-controls .ss-chart-tabs.ss-chart-tabs > .ss-drawing-tools { position: static; order: 3; margin-left: auto !important; justify-content: flex-end !important; max-width: 100%; }  /* 2026-12-18: absolute 고정이 좁은 폭에서 봉 주기 버튼과 겹쳐 일반 흐름으로 바꾼다(자리가 없으면 아래 줄로 내려감) */
   html body .ss-stock-controls.ss-stock-controls .ss-chart-tabs.ss-chart-tabs::after {
     content: '';
     order: 4;
@@ -1608,6 +1608,7 @@ html.dark body :is(#stock-search, .de-chart-overlay) .ss-stock-controls button[a
     border-top: 0;
   }
   html body .ss-stock-controls.ss-stock-controls .ss-chart-tabs.ss-chart-tabs > .nine-chart-ranges.nine-chart-ranges { order: 5; }
+  html body .ss-stock-controls.ss-stock-controls .nine-chart-drawing-segment { flex-wrap: wrap !important; }
   @media (max-width: 900px) {
     html body .ss-stock-controls.ss-stock-controls .ss-chart-tabs.ss-chart-tabs > .ss-drawing-tools { position: static; margin-left: 0 !important; justify-content: flex-start !important; }
   }
