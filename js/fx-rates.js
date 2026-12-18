@@ -22,10 +22,14 @@
 
   var root = null, timer = null, busy = false, resizeTimer = null;
   var snapshot = null, snapshotAt = 0, selected = 'USD', range = '3m';
-  var historyCache = {}, chartState = null, mapPromise = null;
+  var historyCache = {}, chartState = null, mapPromise = null, mapRegion = 'all';
   var MAP_POINTS = {USD:[-98,39], CAD:[-106,56], EUR:[12,50], GBP:[-2,55], CHF:[8,47], DKK:[10,56], NOK:[10,64], SEK:[17,61], JPY:[138,36], CNH:[104,35], CNY:[104,35], HKD:[114,22], SGD:[104,1], MYR:[102,4], IDR:[118,-3], THB:[101,15], BND:[115,5], AUD:[134,-25], NZD:[172,-41], KWD:[48,29], BHD:[51,26], SAR:[45,24], AED:[55,24], INR:[79,22], TWD:[121,24], VND:[108,16]};
   // 통화 → 국기(ISO). 유로는 EU기. 칩(국기+통화+등락률) 좌상단 좌표는 밀집 지역(유럽·걸프·동남아)이 겹치지 않게 고정한다.
   var MAP_FLAG = {USD:'us',CAD:'ca',EUR:'eu',GBP:'gb',CHF:'ch',DKK:'dk',NOK:'no',SEK:'se',JPY:'jp',CNH:'cn',CNY:'cn',HKD:'hk',SGD:'sg',MYR:'my',IDR:'id',THB:'th',BND:'bn',AUD:'au',NZD:'nz',KWD:'kw',BHD:'bh',SAR:'sa',AED:'ae',INR:'in',TWD:'tw',VND:'vn'};
+  // 지도 지역 탭(기본 전체). 통화의 소속 지역과 탭 이름. 지역을 고르면 해당 통화 칩만 남기고 지도를 그 지역으로 확대한다.
+  var MAP_REGIONS = [['all','전체'],['asia','아시아·태평양'],['america','아메리카'],['europe','유럽'],['mideast','중동']];
+  var CURRENCY_REGION = {USD:'america',CAD:'america',EUR:'europe',GBP:'europe',CHF:'europe',DKK:'europe',NOK:'europe',SEK:'europe',KWD:'mideast',BHD:'mideast',SAR:'mideast',AED:'mideast'};
+  function regionOf(code) { return CURRENCY_REGION[code] || 'asia'; }
   var CHIP_W = 68, CHIP_H = 38;
   var MAP_CHIPS = {USD:[940,190],CAD:[915,70],NOK:[95,10],SEK:[190,48],DKK:[180,90],EUR:[190,135],CHF:[100,178],GBP:[10,125],KWD:[180,196],BHD:[270,185],SAR:[190,250],AED:[300,250],INR:[300,300],CNH:[400,140],CNY:[490,140],JPY:[600,150],HKD:[430,205],TWD:[560,215],VND:[380,255],THB:[400,300],MYR:[370,345],SGD:[460,372],BND:[540,312],IDR:[550,355],AUD:[560,440],NZD:[690,440]};
 
@@ -70,7 +74,9 @@
       + '<p class="fxr-meta" data-fx-meta>데이터를 불러오는 중입니다.</p>'
       + '<p class="fxr-state" data-fx-state role="status" hidden></p>'
       + '<p class="fxr-note mi-tab-explainer">한국수출입은행의 일별 고시환율입니다. 영업일 오전 11시 이후 공개되므로 장중 실시간 환율과 다르며, 주말·공휴일에는 직전 고시일 값을 표시합니다. JPY·IDR은 100단위 기준이고 TTB·TTS는 은행 송금 적용 환율입니다. 실시간 원/달러는 글로벌 시장지표에서 확인하세요.</p>'
-      + '<section class="fxr-world-section"><div class="nine-heat-head"><h3 class="fxr-subtitle">세계 환율 지도</h3><a href="/pages/kospi-futures?tab=fx" target="_blank" rel="noopener" aria-label="환율 새 창으로 열기">↗</a></div><p class="fxr-hint">원화 매매기준율 · 전일 고시 대비 · 빨강 상승, 파랑 하락, 회색 미집계. 통화를 선택하면 아래 추이가 바뀝니다.</p><div class="fxr-world-scroll" data-fx-map>지도를 불러오는 중입니다.</div></section>'
+      + '<section class="fxr-world-section"><div class="nine-heat-head"><h3 class="fxr-subtitle">세계 환율 지도</h3><a href="/pages/kospi-futures?tab=fx" target="_blank" rel="noopener" aria-label="환율 새 창으로 열기">↗</a></div><div class="fxr-region" role="group" aria-label="지도 지역" data-fx-regions>'
+      + MAP_REGIONS.map(function (r) { return '<button type="button" class="fxr-range-btn fxr-region-btn' + (r[0] === mapRegion ? ' is-active' : '') + '" data-fx-region="' + r[0] + '" aria-pressed="' + (r[0] === mapRegion) + '">' + r[1] + '</button>'; }).join('')
+      + '</div><p class="fxr-hint">원화 매매기준율 · 전일 고시 대비 · 빨강 상승, 파랑 하락, 회색 미집계. 통화를 선택하면 아래 추이가 바뀝니다.</p><div class="fxr-world-scroll" data-fx-map>지도를 불러오는 중입니다.</div></section>'
       + '<div class="fxr-tablewrap"><table class="fxr-table" data-fx-table><caption class="fxr-sr">매매기준율·전일 대비·송금환율 표</caption>'
       + '<thead><tr><th scope="col" class="fxr-h-cur">통화 (기준 단위)</th><th scope="col">매매기준율 (원)</th><th scope="col">전일 대비</th><th scope="col">등락률</th>'
       + '<th scope="col" title="송금 받을 때 적용 환율(TTB)">송금 받을 때</th><th scope="col" title="송금 보낼 때 적용 환율(TTS)">송금 보낼 때</th></tr></thead>'
@@ -107,12 +113,16 @@
     mapReady().then(function() {
       if (!global.NineWorldMap || !map.isConnected) return;
       var current = (snapshot && snapshot.currencies) || [];
-      var points = current.map(function(item) {
+      var box = [1e9, 1e9, -1e9, -1e9];
+      function grow(x0, y0, x1, y1) { box[0] = Math.min(box[0], x0); box[1] = Math.min(box[1], y0); box[2] = Math.max(box[2], x1); box[3] = Math.max(box[3], y1); }
+      var shown = mapRegion === 'all' ? current : current.filter(function (item) { return regionOf(item.code) === mapRegion; });
+      var points = shown.map(function(item) {
         var pos=MAP_POINTS[item.code], chip=MAP_CHIPS[item.code]; if (!pos) return '';
         var lon=pos[0]<-30?pos[0]+360:pos[0], x=(lon+30)/360*1200, y=(84-pos[1])/142*560;
         var h=heat(item), active=item.code===selected, label=item.code+' · '+unitText(item)+' '+rate(item.dealBasR)+'원 · '+h.pct;
         var iso=MAP_FLAG[item.code], hasFlag=iso&&(global.NineWorldMap.flagCodes||[]).indexOf(iso)>=0;
         var cx=chip?chip[0]:x+10, cy=chip?chip[1]:y+10;
+        grow(Math.min(x, cx), Math.min(y, cy), Math.max(x, cx + CHIP_W), Math.max(y, cy + CHIP_H));
         return '<g class="fxr-map-point '+h.tone+(active?' selected':'')+'" role="button" tabindex="0" data-fx-code="'+esc(item.code)+'" aria-pressed="'+active+'" aria-label="'+esc(label)+'"><title>'+esc(label)+'</title>'
           +'<path class="fxr-map-line" d="M'+x+','+y+'L'+(cx+CHIP_W/2)+','+(cy+CHIP_H/2)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(active?5:3.5)+'"/>'
           +'<g transform="translate('+cx+','+cy+')"><rect class="fxr-map-chip" width="'+CHIP_W+'" height="'+CHIP_H+'" rx="8"/>'
@@ -120,11 +130,31 @@
           +'<text class="fxr-map-code" x="'+(hasFlag?32:7)+'" y="16">'+esc(item.code)+'</text><text class="fxr-map-pct" x="7" y="'+(CHIP_H-7)+'">'+esc(h.pct)+'</text></g></g>';
       }).join('');
       var firstDraw=!map.querySelector('svg'), keepLeft=map.scrollLeft;
-      map.innerHTML='<svg viewBox="0 0 1200 560" xmlns="http://www.w3.org/2000/svg" aria-label="통화별 환율 등락 지도">'+global.NineWorldMap.flags+'<rect class="fxr-sea" width="1200" height="560"/>'+global.NineWorldMap.paths+points+'</svg>';
+      // 지역 탭: 그 지역 칩이 모두 들어오는 영역(여백 포함, 지도 가로세로비 유지)으로 viewBox 를 좁힌다. 전체는 세계 전체.
+      var vb = [0, 0, 1200, 560];
+      if (mapRegion !== 'all' && box[0] < 1e8) {
+        var w = Math.max(box[2] - box[0] + 60, 360), h = Math.max(box[3] - box[1] + 60, w * 560 / 1200);
+        w = Math.max(w, h * 1200 / 560);
+        if (w > 1200) { w = 1200; h = 560; }
+        vb = [Math.min(Math.max(0, (box[0] + box[2]) / 2 - w / 2), 1200 - w), Math.min(Math.max(0, (box[1] + box[3]) / 2 - h / 2), 560 - h), w, h];
+      }
+      map.setAttribute('data-region', mapRegion);
+      map.innerHTML='<svg viewBox="'+vb.map(function(n){return Math.round(n*10)/10;}).join(' ')+'" xmlns="http://www.w3.org/2000/svg" aria-label="통화별 환율 등락 지도">'+global.NineWorldMap.flags+'<rect class="fxr-sea" width="1200" height="560"/>'+global.NineWorldMap.paths+points+'</svg>';
       // 칩을 눌러 다시 그려도 스크롤 위치를 유지하고, 처음에는 선택한 통화(기본 USD)가 화면 가운데 오게 한다(모바일에서 지도 양끝 칩이 잘려 보이지 않도록).
-      if (map.scrollWidth>map.clientWidth) { var sc=MAP_CHIPS[selected]; map.scrollLeft = firstDraw && sc ? Math.max(0,(sc[0]+CHIP_W/2)/1200*map.scrollWidth-map.clientWidth/2) : keepLeft; }
+      if (mapRegion !== 'all') map.scrollLeft = 0;
+      else if (map.scrollWidth>map.clientWidth) { var sc=MAP_CHIPS[selected]; map.scrollLeft = firstDraw && sc ? Math.max(0,(sc[0]+CHIP_W/2)/1200*map.scrollWidth-map.clientWidth/2) : keepLeft; }
       if (focusedMap) Array.prototype.forEach.call(map.querySelectorAll('[data-fx-code]'), function(el){if(el.getAttribute('data-fx-code')===focusedMap.getAttribute('data-fx-code')) el.focus();});
     }).catch(function(){ map.textContent='지도 경계를 불러오지 못했습니다. 아래 통화 히트맵에서 확인하세요.'; });
+  }
+
+  function setRegion(value) {
+    if (!MAP_REGIONS.some(function (r) { return r[0] === value; }) || value === mapRegion) return;
+    mapRegion = value;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-fx-region]'), function (b) {
+      var on = b.getAttribute('data-fx-region') === mapRegion;
+      b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on));
+    });
+    renderMap();
   }
 
   /* ---- 표 ---- */
@@ -359,6 +389,8 @@
         loadHistory(false);
         return;
       }
+      var regionBtn = event.target.closest && event.target.closest('[data-fx-region]');
+      if (regionBtn) { setRegion(regionBtn.getAttribute('data-fx-region')); return; }
       var point = event.target.closest && event.target.closest('[data-fx-code]');
       if (point) { select(point.getAttribute('data-fx-code')); return; }
       var row = event.target.closest && event.target.closest('.fxr-row');
