@@ -8859,18 +8859,6 @@ html.nbp-wait .post-single-body .contents_style.nine-briefing-post {
 }
 @keyframes nbp-reveal { to { visibility: visible; } }
 
-/* Data heatmaps: equal-area frequency/quote tiles, not market-cap weights. */
-.nine-heat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr)); gap:5px; margin:8px 0 16px; }
-.nine-heat-grid[hidden] { display:none; }
-.nine-heat-tile { --heat:0%; display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; min-height:76px; padding:10px 8px; border:1px solid var(--ui-rule,#dce2e7); border-radius:5px; color:var(--ui-ink,#25303a); background:var(--ui-surface,#fff); text-align:center; font:600 13px/1.4 var(--font-ui,sans-serif); overflow-wrap:anywhere; }
-.nine-heat-tile.up { background:color-mix(in srgb,var(--num-up,#d0342c) var(--heat),var(--ui-surface,#fff)); }
-.nine-heat-tile.down { background:color-mix(in srgb,var(--num-down,#2d64c8) var(--heat),var(--ui-surface,#fff)); }
-.nine-heat-tile.missing,.nine-heat-tile.flat { background:var(--ui-hover,#edf0f2); }
-.nine-heat-tile small { font-weight:400; font-size:11px; }
-.nine-heat-tile strong { font-size:15px; font-variant-numeric:tabular-nums; }
-button.nine-heat-tile { cursor:pointer; }
-.nine-heat-tile:is(:focus-visible,[aria-pressed=true]) { outline:2px solid var(--ui-ink,#25303a); outline-offset:-2px; }
-html.dark .nine-heat-tile { color:var(--dk-text,#eee); --ui-surface:var(--dk-card,#222); --ui-hover:var(--dk-inner,#303030); --ui-rule:var(--dk-line,#444); }
-
+/* 2026-12-19 네모 히트맵 타일(.nine-heat-grid/.nine-heat-tile)은 환율 탭에서 삭제되어 사용처가 없어 제거. 머리줄(.nine-heat-head)은 환율·주요뉴스가 사용한다. */
 .nine-heat-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .nine-heat-head > a { display:inline-flex; flex:0 0 30px; height:30px; align-items:center; justify-content:center; border:1px solid var(--ui-rule,#dce2e7); border-radius:6px; font:600 17px/1 var(--font-ui,sans-serif); text-decoration:none; color:var(--ui-muted,#667681); }
