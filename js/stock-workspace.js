@@ -311,6 +311,7 @@
           }).join('') + '<div class="ssw-flow-strength"><dt>체결강도</dt><dd data-strength>—</dd></div></dl>'
           + '<span class="ssw-flow-info" tabindex="0" role="note" title="' + esc(how) + '" aria-label="' + esc(how) + '">참고 판정 ⓘ</span>';
         renderFlowStrength();
+        startFlowStrength();
       }).catch(function () { el.flow.hidden = true; });
     }, 1000);
   }
@@ -334,7 +335,11 @@
     if (dd.textContent !== text) dd.textContent = text;
     if (dd.className !== cls) dd.className = cls;
   }
-  setInterval(function () { if (!document.hidden) renderFlowStrength(); }, 2000);
+  var flowStrengthTimer = null; // 오늘 흐름을 처음 그린 뒤에만 시작(화면 없는 환경에서는 돌지 않음)
+  function startFlowStrength() {
+    if (flowStrengthTimer || !global.document) return;
+    flowStrengthTimer = setInterval(function () { if (!global.document.hidden) renderFlowStrength(); }, 2000);
+  }
 
   /* ───── 수급 탭: 기존 /foreign-flow/{code}(외국인·기관·개인 일별 순매수 수량, 서버 금액 추정 amount_estimate) ─────
      2026-11-13 재설계: 표 두 장 대신 ① 기간 선택 + 주체별 0 기준 막대(금액 추정, 세 주체 같은 눈금) ② 연속 매매·추세 전환
