@@ -1038,4 +1038,13 @@ body#tt-body-index .home-dashboard .home-panel-popout { position:absolute; top:0
   html body#tt-body-index.home-panel-window #homeEconomicNews > .home-economic-content.home-popup-target > .hen-list { flex:initial!important; overflow:visible!important; height:auto!important; max-height:none!important; }
   html body#tt-body-index .home-dashboard :is(.home-block-head,.hmb-summary-head,.hrt-head):has(> .home-panel-popout),
   html body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head.hrt-head:has(> .home-panel-popout) { padding-right:38px!important; }
+  /* 2026-12-18 실시간 종목판: ↗ 버튼이 머리줄 맨 위에 절대배치돼 [ETF·ETN 제외]·상태 문구보다 높게 떠 정렬이 어긋남 → PC에선 같은 줄에서 세로 중앙 정렬 */
+  @media (min-width:721px) {
+    html body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head.hrt-head:has(> .home-panel-popout) { align-items:center; padding-right:0!important; }
+    html body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head.hrt-head > div { align-items:center; }
+    html body#tt-body-index .home-dashboard .home-realtime-board .hrt-head > .home-panel-popout { position:static; margin-left:0; }
+  }
+  /* 새 창(home-panel-window): 관심종목 서랍이 열려 있던 상태(wl-open)가 body 오른쪽 여백 378px를 남겨 카드가 좌측 일부 폭에만 그려지던 문제 */
+  html.wl-open.wl-open body#tt-body-index.home-panel-window:not(.iframe-mode):not(:has(:fullscreen)),
+  html body#tt-body-index.home-panel-window:has(.global-watchlist-drawer.is-open):not(.iframe-mode):not(:has(:fullscreen)) { padding-right:0!important; }
 }

@@ -8018,7 +8018,7 @@ html.search-open body .nav-search-wrap {
   box-sizing: border-box !important;
   padding: 30px 40px 26px !important;
   background: var(--ui-glass-sheen), linear-gradient(var(--ui-glass-panel), var(--ui-glass-panel)) !important;
-  border: 2px solid #2563eb !important;
+  border: 2px solid #0f766e !important;  /* 2026-12-18 사용자 지시: 파란 테두리 → 청녹색 */
   border-radius: 28px !important;
   box-shadow: var(--ui-glass-floating-shadow) !important;
 }
