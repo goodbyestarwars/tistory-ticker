@@ -591,7 +591,24 @@
         if (d < bestDist) { bestDist = d; best = key; }
       });
       if (best) setActive(best);
+      // 2026-12-18 보정: 스와이프가 패널 시작점이 아닌 중간(옆 패널이 일부 보이는 자리)에 멈추면 가장 가까운 패널로 맞춘다.
+      // 손가락이 닿아 있는 동안과 프로그램 이동 중에는 건드리지 않는다(브라우저 스냅과 다투지 않는다).
+      if (best && !touching && !programmatic && Math.abs(bestDist) > 2) {
+        programmatic = true;
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(function () { programmatic = false; }, 150);
+        grid.scrollTo({ left: offsetOf(panels[best]), behavior: 'auto' });
+      }
     }
+    var touching = false;
+    grid.addEventListener('touchstart', function () { touching = true; }, { passive: true });
+    var releaseTouch = function () {
+      touching = false;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settleFromScroll, 400); // 손을 뗀 뒤 브라우저 스냅 애니메이션이 끝날 시간을 준다
+    };
+    grid.addEventListener('touchend', releaseTouch, { passive: true });
+    grid.addEventListener('touchcancel', releaseTouch, { passive: true });
     grid.addEventListener('scroll', function () {
       if (programmatic) {
         clearTimeout(settleTimer);
