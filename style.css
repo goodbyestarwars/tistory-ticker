@@ -8865,7 +8865,6 @@ html.nbp-wait .post-single-body .contents_style.nine-briefing-post {
 .nine-heat-tile { --heat:0%; display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; min-height:76px; padding:10px 8px; border:1px solid var(--ui-rule,#dce2e7); border-radius:5px; color:var(--ui-ink,#25303a); background:var(--ui-surface,#fff); text-align:center; font:600 13px/1.4 var(--font-ui,sans-serif); overflow-wrap:anywhere; }
 .nine-heat-tile.up { background:color-mix(in srgb,var(--num-up,#d0342c) var(--heat),var(--ui-surface,#fff)); }
 .nine-heat-tile.down { background:color-mix(in srgb,var(--num-down,#2d64c8) var(--heat),var(--ui-surface,#fff)); }
-.nine-heat-tile.frequency { background:color-mix(in srgb,#bc852d var(--heat),var(--ui-surface,#fff)); }
 .nine-heat-tile.missing,.nine-heat-tile.flat { background:var(--ui-hover,#edf0f2); }
 .nine-heat-tile small { font-weight:400; font-size:11px; }
 .nine-heat-tile strong { font-size:15px; font-variant-numeric:tabular-nums; }
@@ -8873,8 +8872,6 @@ button.nine-heat-tile { cursor:pointer; }
 .nine-heat-tile:is(:focus-visible,[aria-pressed=true]) { outline:2px solid var(--ui-ink,#25303a); outline-offset:-2px; }
 html.dark .nine-heat-tile { color:var(--dk-text,#eee); --ui-surface:var(--dk-card,#222); --ui-hover:var(--dk-inner,#303030); --ui-rule:var(--dk-line,#444); }
 .nine-heat-links { display:flex; flex-wrap:wrap; gap:8px 16px; margin:8px 0; font:600 12px var(--font-ui,sans-serif); }
-.mn-heat-caption { font-size:12px; color:var(--ui-muted,#687382); margin:8px 0; }
-.mn-heat-grid .nine-heat-tile { min-height:52px; }
 .cm-heat h3 { font-size:var(--ui-section-size,17px); margin:10px 0 5px; }
 
 .nine-heat-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
