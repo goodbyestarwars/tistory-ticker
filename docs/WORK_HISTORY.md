@@ -1,3 +1,8 @@
+## 2026-12-18 KST 시장 이야기 목록 제목 글꼴
+- 사용자: 목록 카드 제목(붉은 박스) 글꼴 변경. 원인: `css/briefing-archive.css`의 `np.np.flat` 카드 규칙이 제목을 `var(--font-ui)`(고딕) `!important`로 지정해, 상위 `np.np`의 명조 규칙(sub-layer !important 우선)을 이김.
+- 변경: 해당 규칙을 `var(--font-serif)`로 교체. 크기·굵기·색·호버·모바일 크기 불변.
+- 검증: CSS 레이어 구조 검토. 실렌더·Pages 반영 미확인.
+
 ## 2026-12-18 KST 전 세계 증시 모바일 '가로 보기'
 - 사용자 선택: 세로 화면에서 모달을 90° 돌려 지도 전체를 보여주는 버튼.
 - 변경: `js/world-markets.js` 머리줄에 [가로 보기/세로 보기] 토글(`.wm-rotated`), `css/world-markets.css` 세로·≤720px에서만 버튼 노출·회전·지도 폭 맞춤·머리줄 압축. 실제로 폰을 눕히면(landscape) 회전 규칙은 자동 해제.
