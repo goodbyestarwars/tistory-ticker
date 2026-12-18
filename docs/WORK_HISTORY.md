@@ -1,3 +1,6 @@
+## 2026-12-19 KST 로그인 대문 고화질 사진 배경
+- 사용자: SVG 풍경 대신 고화질 이미지 요청(PR #1679의 SVG 풍경 교체). Figma AI(gpt-image-2.5-sunburst)로 눈 내리는 숲의 장식 트리·오두막 겨울밤 사진을 생성(1536×864)해 `img/landing-christmas-hd.webp`(320KB)·`landing-christmas-hd-1024.webp`(151KB, srcset 1024w)로 저장. `js/access-landing.js`: SVG 풍경 코드 제거, 전체 화면 사진 + 어두운 그라데이션 + CSS 눈 내림 + 중앙 카드 유지(모바일은 트리 쪽 `object-position:22%`). 로그인·비회원 모달, `NineLanding` API 불변. Figma AI 크레딧 사용. 검증: 목업 PC·모바일 화면 확인, 구문 검사. 운영 미확인(병합 후 Pages 약 10분). 해상도는 도구 상한 1536px(2048 요청이 1536으로 축소됨).
+
 ## 2026-12-19 KST 로그인 대문 겨울 크리스마스 개편
 - 사용자: 대문 비판이 많아 겨울 크리스마스 분위기로 교체. `js/access-landing.js`: AI 생성 사진(`img/landing-christmas-winter.png`)과 누적 패치 CSS를 걷어내고, SVG로 그린 겨울밤 풍경(달·별·눈 쌓인 전나무·불 켜진 오두막·장식 트리)과 CSS 눈 내림(`prefers-reduced-motion` 시 정지) 위에 중앙 유리 카드(MERRY CHRISTMAS·문구·[로그인]·[비회원으로 둘러보기])를 얹음. 모바일은 트리·오두막을 중앙에 따로 배치. 로그인·비회원 모달, `data-nl-*` 속성, `NineLanding` API, 인증·입장 계약은 불변. 검증: 목업 PC 1211px·모바일 375px 화면 확인, 로그인 모달 열림, 구문 검사. 운영 미확인(master 병합 후 Pages 약 10분). 미사용 PNG는 보존.
 

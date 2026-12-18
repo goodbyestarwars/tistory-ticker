@@ -2,7 +2,7 @@
  * 9Pay 비로그인 첫 화면(로그인 랜딩) (2026-11-11).
  * 비로그인 방문자가 한 브라우저 세션에서 처음 보는 화면 위에 사용자 지정 배경 사진과 함께 덮는다.
  * 상단 메뉴는 공개 4개 화면, [로그인]을 누르면 Google·네이버·카카오(블로그 관리자) 선택.
- * 겨울밤 크리스마스 풍경(SVG·눈 내림)과 중앙 로그인 카드로 구성한다(2026-12-19 개편). 인증·비회원 진입 계약은 유지한다.
+ * 고화질 겨울 크리스마스 사진·눈 내림과 중앙 로그인 카드로 구성한다(2026-12-19 개편). 인증·비회원 진입 계약은 유지한다.
  * 판정은 NineAccess가 한다: 로그인한 사용자·관리자에게는 보이지 않고, 이 파일은 표시만 맡는다.
  * 카카오는 사이트 회원 로그인이 아니라 기존 티스토리 관리자 로그인(.nav-manage-btn)으로 연결한다.
  */
@@ -17,7 +17,7 @@
   var CSS =
     'html.nine-landing-open,html.nine-landing-open body{overflow:hidden}' +
     '#nineLanding{position:fixed;inset:0;z-index:2147000000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:auto;padding:clamp(16px,4vw,56px);background:#0a1830;color:#f6efe2;font-family:var(--font-ui,"Pretendard Variable",system-ui,sans-serif)}' +
-    '#nineLanding .nl-scene{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}' +
+    '#nineLanding .nl-scene{position:fixed;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 60%;pointer-events:none}#nineLanding .nl-shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(5,12,28,.5),rgba(5,12,28,.12) 70%),linear-gradient(rgba(5,12,28,.25),rgba(5,12,28,0) 35%)}' +
     '#nineLanding .nl-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none}' +
     '#nineLanding .nl-flake{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.85;animation:nlFall linear infinite;will-change:transform}' +
     '@keyframes nlFall{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(var(--dx,24px),52vh,0)}100%{transform:translate3d(calc(var(--dx,24px) * -.6),108vh,0)}}' +
@@ -47,43 +47,13 @@
     '.nl-card .nl-two{display:grid;gap:10px;margin-top:6px}' +
     '.nl-card .nl-btn.primary{background:#b3263a;border:1px solid #b3263a;color:#fff6e8}.nl-card .nl-btn.ghost{background:#f1e9d6;border:1px solid #d2bd8c;color:#294336}' +
     '.nl-card .nl-btn{box-sizing:border-box;min-height:48px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;padding:10px 14px}' +
-    '#nineLanding .nl-card .nl-note{color:#554d40}#nineLanding .nl-m{display:none}' +
-    '@media (max-width:720px){#nineLanding .nl-layout{padding:26px 20px}#nineLanding .nl-d{display:none}#nineLanding .nl-m{display:inline}}';
+    '#nineLanding .nl-card .nl-note{color:#554d40}@media (max-width:720px){#nineLanding .nl-layout{padding:26px 20px}#nineLanding .nl-scene{object-position:22% 60%}}';
 
-  /* 겨울밤 풍경: 이미지 없이 SVG로 그린다(눈 쌓인 전나무, 불 켜진 오두막, 장식 트리). */
-  function pine(x, y, s, c, snow) {
-    var t = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
-      '<rect x="-9" y="-6" width="18" height="30" fill="#2b1d16"/>' +
-      '<polygon points="0,-230 62,-120 -62,-120" fill="' + c + '"/>' +
-      '<polygon points="0,-170 82,-50 -82,-50" fill="' + c + '"/>' +
-      '<polygon points="0,-100 104,12 -104,12" fill="' + c + '"/>';
-    if (snow) t += '<polygon points="0,-230 24,-186 8,-192 0,-180 -9,-192 -24,-186" fill="#eef5fb"/>' +
-      '<polygon points="0,-170 34,-130 14,-138 0,-126 -12,-138 -34,-130" fill="#eef5fb"/>' +
-      '<polygon points="0,-100 44,-58 18,-66 0,-52 -16,-66 -44,-58" fill="#eef5fb"/>';
-    return t + '</g>';
-  }
-  function bulbs() {
-    var pts = [[-22,-150,'#ff5a5f'],[16,-140,'#ffd36b'],[-46,-96,'#ffd36b'],[4,-100,'#ff5a5f'],[44,-90,'#7fd1ff'],[-70,-36,'#ff5a5f'],[-24,-40,'#7fd1ff'],[28,-34,'#ffd36b'],[68,-30,'#ff5a5f']], o = '';
-    pts.forEach(function (p) { o += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="' + p[2] + '"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="11" fill="' + p[2] + '" opacity=".25"/>'; });
-    return o;
-  }
-  function scene() {
-    var stars = '', i, sx = [90,210,330,470,610,760,890,1010,1140,1280,1400,1510,150,540,980,1220,1450,700], sy = [70,150,60,120,40,100,60,150,50,110,70,160,230,210,200,240,260,190];
-    for (i = 0; i < sx.length; i++) stars += '<circle cx="' + sx[i] + '" cy="' + sy[i] + '" r="' + (i % 3 ? 1.3 : 2) + '" fill="#fff" opacity="' + (i % 2 ? .6 : .9) + '"/>';
-    return '<svg class="nl-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">' +
-      '<defs><linearGradient id="nlSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07122a"/><stop offset=".55" stop-color="#17325c"/><stop offset="1" stop-color="#d98f66"/></linearGradient>' +
-      '<radialGradient id="nlMoon"><stop offset="0" stop-color="#fff8dd" stop-opacity=".55"/><stop offset="1" stop-color="#fff8dd" stop-opacity="0"/></radialGradient></defs>' +
-      '<rect width="1600" height="900" fill="url(#nlSky)"/>' + stars +
-      '<circle cx="1290" cy="170" r="130" fill="url(#nlMoon)"/><circle cx="1290" cy="170" r="42" fill="#fff6d6"/><circle cx="1304" cy="160" r="42" fill="#17325c" opacity=".0"/>' +
-      '<path d="M0 600 Q220 500 420 580 T820 560 T1220 590 T1600 540 V900 H0Z" fill="#2c4a74"/>' +
-      pine(120, 610, .6, '#112a33', 1) + pine(230, 630, .5, '#112a33', 1) + pine(1380, 600, .62, '#112a33', 1) + pine(1490, 625, .5, '#112a33', 1) + pine(1290, 640, .45, '#112a33', 1) +
-      '<path d="M0 700 Q300 630 620 690 T1240 670 T1600 700 V900 H0Z" fill="#dfe9f4"/>' +
-      '<g class="nl-d"><g transform="translate(1180 690)"><polygon points="-70,0 -70,-58 0,-100 70,-58 70,0" fill="#4a2f22"/><polygon points="-86,-52 0,-112 86,-52 70,-46 0,-92 -70,-46" fill="#eef5fb"/><rect x="-22" y="-40" width="26" height="26" fill="#ffc861"/><circle cx="-9" cy="-27" r="30" fill="#ffc861" opacity=".22"/><rect x="26" y="-34" width="18" height="34" fill="#2b1d16"/><rect x="34" y="-120" width="14" height="30" fill="#3a251b"/></g></g>' +
-      '<path d="M0 780 Q400 730 800 770 T1600 760 V900 H0Z" fill="#f2f7fc"/>' +
-      '<g class="nl-d"><g transform="translate(300 790)">' + pine(0, 0, 1.25, '#17533a', 1).replace('<g ', '<g ') + '<g transform="scale(1.25)">' + bulbs() + '<polygon points="0,-262 7,-242 28,-242 11,-230 17,-210 0,-222 -17,-210 -11,-230 -28,-242 -7,-242" fill="#ffd36b"/><circle cx="0" cy="-236" r="30" fill="#ffd36b" opacity=".25"/></g></g></g>' +
-      '<g class="nl-m"><g transform="translate(690 845) scale(.52)">' + pine(0, 0, 1.25, '#17533a', 1) + '<g transform="scale(1.25)">' + bulbs() + '<polygon points="0,-262 7,-242 28,-242 11,-230 17,-210 0,-222 -17,-210 -11,-230 -28,-242 -7,-242" fill="#ffd36b"/></g></g>' +
-      '<g transform="translate(930 745) scale(.75)"><polygon points="-70,0 -70,-58 0,-100 70,-58 70,0" fill="#4a2f22"/><polygon points="-86,-52 0,-112 86,-52 70,-46 0,-92 -70,-46" fill="#eef5fb"/><rect x="-22" y="-40" width="26" height="26" fill="#ffc861"/><circle cx="-9" cy="-27" r="30" fill="#ffc861" opacity=".22"/><rect x="26" y="-34" width="18" height="34" fill="#2b1d16"/></g></g>' +
-      '<path d="M0 850 Q500 810 1000 845 T1600 835 V900 H0Z" fill="#fff"/></svg>';
+  /* 고화질 겨울 크리스마스 풍경(눈 내리는 숲의 트리·오두막). 2026-12-19 생성, 1536×864 / 1024 폭 두 가지. */
+  var ASSET = (typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
+  function photo() {
+    return '<img class="nl-scene" src="' + ASSET + 'img/landing-christmas-hd.webp" srcset="' + ASSET + 'img/landing-christmas-hd-1024.webp 1024w, ' + ASSET + 'img/landing-christmas-hd.webp 1536w" sizes="100vw" alt="" aria-hidden="true" decoding="async" fetchpriority="high">' +
+      '<div class="nl-shade" aria-hidden="true"></div>';
   }
   function snowfall() {
     var out = '<div class="nl-snow" aria-hidden="true">', i, n = 46, sz, seed;
@@ -159,7 +129,7 @@
   }
 
   function build(naverConfigured) {
-    root.innerHTML = scene() + snowfall() + '<div class="nl-layout"><p class="nl-christmas-greeting">MERRY CHRISTMAS</p>' +
+    root.innerHTML = photo() + snowfall() + '<div class="nl-layout"><p class="nl-christmas-greeting">MERRY CHRISTMAS</p>' +
       '<p class="nl-sub">오늘도, 나만의 투자 원칙으로.</p>' +
       '<p class="nl-note" data-nl-error role="status" hidden></p>' +
       '<div class="nl-actions"><button type="button" class="nl-btn primary" data-nl-login="1">로그인</button>' +
