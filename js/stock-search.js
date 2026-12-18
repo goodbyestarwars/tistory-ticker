@@ -692,7 +692,7 @@
   function loadWorkspaceModule() {
     if (isIndependentChartMode() || document.querySelector('script[data-stock-workspace]')) return;
     var script = document.createElement('script');
-    script.src = CHART_BASE + 'js/stock-workspace.js?v=20261218-flow-below';
+    script.src = CHART_BASE + 'js/stock-workspace.js?v=20261218-ob-cleanup';
     script.async = true;
     script.setAttribute('data-stock-workspace', '1');
     document.head.appendChild(script);
@@ -3381,7 +3381,7 @@
                     var barPx = Math.max(2 * hR, cur * maxBarPx);
                     var top = yTop * vR, h = Math.max(1, (yBottom - yTop) * vR);
                     // 캔들 뒤에 빈틈 없는 사각형으로 표시하고 최대 거래량 구간만 분홍색으로 강조한다.
-                    ctx.fillStyle = i === profile.pocIndex ? 'rgba(236,72,153,0.42)' : 'rgba(56,169,225,0.28)';
+                    ctx.fillStyle = i === profile.pocIndex ? 'rgba(236,72,153,0.2)' : 'rgba(56,169,225,0.13)'; // 2026-12-18 사용자: 더 옅게(0.42·0.28 → 0.2·0.13)
                     ctx.fillRect(0, top, barPx, h);
                   });
                   ctx.restore();
@@ -3506,6 +3506,7 @@
       var minuteBollinger = [];
       var minuteWaveBand = [];
       var legendLines = {};   // 범례 키 -> 선 시리즈(굵게 표시용)
+      var maLegendValues = []; // 이동평균 범례 값: 십자선이 가리키는 봉의 값으로 바꾼다(2026-12-18)
       if (state.maEnabled) {
         core.maLineStudies(ensureMaLines(), document.documentElement.classList.contains('dark')).forEach(function (study) {
           var points = core.movingAveragePoints(bars, study.source, study.period);
@@ -3521,7 +3522,8 @@
           var latest = points.length ? chartPriceText(points[points.length - 1].value, isUsChart) : '—';
           minuteMa.push({ study: study, series: maSeries });
           legendLines[study.key] = lineEntries(maSeries);
-          priceLegendHtml.push('<span data-study="ma" data-line-key="' + study.key + '" class="ss-legend-click" title="눌러서 이 선을 굵게" style="color:' + study.color + '">' + study.label + ' <b>' + latest + '</b></span>');
+          priceLegendHtml.push('<span data-study="ma" data-line-key="' + study.key + '" class="ss-legend-click" title="눌러서 이 선을 굵게" style="color:' + study.color + '">' + study.label + ' <b data-ma-value="' + escapeHtml(study.key) + '">' + latest + '</b></span>');
+          maLegendValues.push({ key: study.key, series: maSeries, latest: latest });
         });
       }
       var markHolder = supplyMarkerHolder = { chart: chart, container: container, supplyEnabled: false, supplyMode:state.supplyMode, studyOrder:state.studyOrder, timeframe:timeframe };
@@ -3600,6 +3602,19 @@
           applyLineHighlight(legendLines, priceLegend);
         });
         applyLineHighlight(legendLines, priceLegend);
+        // 2026-12-18 사용자: 차트에서 다른 봉을 가리키면 MA 값도 그 봉 기준으로 자연스럽게 바뀌어야 한다.
+        // 십자선이 차트 밖이면 최신값으로 되돌린다. 차트를 다시 그리면 chart.remove()와 함께 구독도 사라진다.
+        if (maLegendValues.length && typeof chart.subscribeCrosshairMove === 'function') {
+          maLegendValues.forEach(function (item) { item.el = priceLegend.querySelector('[data-ma-value="' + item.key + '"]'); });
+          chart.subscribeCrosshairMove(function (param) {
+            maLegendValues.forEach(function (item) {
+              if (!item.el) return;
+              var point = param && param.time != null && param.seriesData ? param.seriesData.get(item.series) : null;
+              var value = point && Number.isFinite(Number(point.value)) ? chartPriceText(Number(point.value), isUsChart) : (param && param.time != null ? '—' : item.latest);
+              if (item.el.textContent !== value) item.el.textContent = value;
+            });
+          });
+        }
       }
 
       // TradingView v5의 독립 패널: 거래량(1) · RSI(2).

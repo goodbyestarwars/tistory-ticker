@@ -422,3 +422,41 @@ html.dark #stock-search.ss-workspace :is(.ssw-range b, .ssw-range small).down { 
   #stock-search.ss-workspace:not([data-ssw-panel="info"]) .ssw-info { display: none; }
 }
 
+
+/* ── 호가창 정리(2026-12-18 사용자): 아래 구매대기·판매대기 줄이 있으니 위쪽 저항/지지 막대, 한 줄 요약 상자,
+   가격별 누적 잔량 그림은 작업 화면에서 보이지 않게 한다. 노드·계산은 그대로 두고(다른 화면·계약 유지) 표시만 끈다.
+   체결강도 한 줄과 호가 출처 문구는 남긴다. ── */
+#stock-search.ss-workspace #order-book :is(#obOneLine, #obDepth),
+#stock-search.ss-workspace #order-book .ob-hud-row:has(#obResistBar),
+#stock-search.ss-workspace #order-book .ob-hud-row:has(#obSupportBar) { display: none !important; }
+#stock-search.ss-workspace #order-book .ob-hud {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 0 2px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--ui-rule);
+  border-radius: 0;
+  background: none;
+}
+#stock-search.ss-workspace #order-book .ob-hud-row:has(#obStrengthBar) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+html.dark #stock-search.ss-workspace #order-book .ob-hud { border-color: var(--dk-line); background: none !important; }
+
+/* 시가·고가·저가 / 전일 대비·거래량: 같은 크기 칸에 맞추지 않고 내용 폭만큼 한 줄로 흐르게(2026-12-18 사용자). */
+#stock-search.ss-workspace .ss-panel-left > .ss-session { margin: 0; padding: 2px 2px 4px; border-bottom: 0; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-session-extra { margin: 0 0 8px; padding: 0 2px 8px; border-bottom: 1px solid var(--ui-rule); }
+#stock-search.ss-workspace .ss-panel-left > .ss-session .ss-session-values { display: flex; flex-wrap: wrap; gap: 2px 14px; width: auto; }
+#stock-search.ss-workspace .ss-panel-left > .ss-session .ss-session-values div { display: inline-flex; flex-wrap: nowrap; align-items: baseline; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; }
+#stock-search.ss-workspace .ss-panel-left > .ss-session .ss-session-values span { font-size: 11px; }
+#stock-search.ss-workspace .ss-panel-left > .ss-session .ss-session-values b { font-size: 13px; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-session-extra .ss-session-values div:last-child { grid-column: auto; }
+html.dark #stock-search.ss-workspace .ss-panel-left > .ssw-session-extra { border-color: var(--dk-line); }
+
+/* 머리말 범위 막대: 숫자 길이가 바뀌어도 막대·항목 위치가 흔들리지 않게 칸 폭을 고정한다(2026-12-18 "따로 움직인다" 지적). */
+#stock-search.ss-workspace .ssw-head-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, max-content)); gap: 8px 28px; }
+#stock-search.ss-workspace .ssw-range { display: grid; grid-template-columns: 56px 9ch 72px 9ch; align-items: center; gap: 8px; }
+#stock-search.ss-workspace .ssw-range b.down { text-align: right; }
+#stock-search.ss-workspace .ssw-range b.up { text-align: left; }
+#stock-search.ss-workspace .ssw-range-vol { grid-template-columns: 56px max-content max-content; }
+#stock-search.ss-workspace .ssw-range-track i { transition: left .25s ease; }

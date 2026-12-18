@@ -26,7 +26,7 @@
     var m = src && src.match(/^(.*\/)js\/stock-workspace\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-flow-below';
+  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-ob-cleanup';
   var PROFILES_URL = BASE + 'data/company-profiles.js';
   var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-flow';
   var API = 'https://goodbyestar.cloud';
