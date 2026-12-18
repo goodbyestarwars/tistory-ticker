@@ -2308,7 +2308,13 @@
   function escapeHtml(s) { return global.NineUI.escapeHtml(s); }
   function escapeAttr(s) { return escapeHtml(s); }
 
-  var OrderBook = { sweepOrderAmount: sweepOrderAmount, init: init, fetchOrderBook: fetchOrderBook, fetchQuote: fetchQuote, fetchChart: fetchChart, select: selectStock, refreshSummary: refreshSummary, drawSilhouette: drawSilhouette };
+  // 2026-12-18: 종목 작업 화면의 '오늘 흐름'이 호가창과 같은 체결강도(키움 ka10046)를 함께 보여 주도록 읽기 전용으로 연다.
+  function getStrength() {
+    var v = state.lastRealStrength && Number(state.lastRealStrength.value);
+    return Number.isFinite(v) ? { code: state.code, value: v } : null;
+  }
+
+  var OrderBook = { getStrength: getStrength, sweepOrderAmount: sweepOrderAmount, init: init, fetchOrderBook: fetchOrderBook, fetchQuote: fetchQuote, fetchChart: fetchChart, select: selectStock, refreshSummary: refreshSummary, drawSilhouette: drawSilhouette };
   global.OrderBook = OrderBook;
 
   // init(selector)에 selector 인자가 추가된 뒤로 addEventListener가 콜백에 넘기는

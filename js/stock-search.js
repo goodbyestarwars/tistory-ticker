@@ -692,7 +692,7 @@
   function loadWorkspaceModule() {
     if (isIndependentChartMode() || document.querySelector('script[data-stock-workspace]')) return;
     var script = document.createElement('script');
-    script.src = CHART_BASE + 'js/stock-workspace.js?v=20261218-tidy';
+    script.src = CHART_BASE + 'js/stock-workspace.js?v=20261218-tidy2';
     script.async = true;
     script.setAttribute('data-stock-workspace', '1');
     document.head.appendChild(script);
@@ -3606,14 +3606,30 @@
         // 십자선이 차트 밖이면 최신값으로 되돌린다. 차트를 다시 그리면 chart.remove()와 함께 구독도 사라진다.
         if (maLegendValues.length && typeof chart.subscribeCrosshairMove === 'function') {
           maLegendValues.forEach(function (item) { item.el = priceLegend.querySelector('[data-ma-value="' + item.key + '"]'); });
-          chart.subscribeCrosshairMove(function (param) {
+          // 십자선이 없을 때는 '화면 오른쪽 끝 봉' 값: 차트를 넘기거나 확대하면 그 구간 기준으로 바뀐다(2026-12-18 후속).
+          var maHovering = false;
+          var setMaText = function (item, value) { if (item.el && item.el.textContent !== value) item.el.textContent = value; };
+          var showMaAtRightEdge = function () {
+            var range = chart.timeScale().getVisibleLogicalRange ? chart.timeScale().getVisibleLogicalRange() : null;
             maLegendValues.forEach(function (item) {
-              if (!item.el) return;
-              var point = param && param.time != null && param.seriesData ? param.seriesData.get(item.series) : null;
-              var value = point && Number.isFinite(Number(point.value)) ? chartPriceText(Number(point.value), isUsChart) : (param && param.time != null ? '—' : item.latest);
-              if (item.el.textContent !== value) item.el.textContent = value;
+              var point = null;
+              if (range && typeof item.series.dataByIndex === 'function') {
+                try { point = item.series.dataByIndex(Math.floor(range.to), -1); } catch (e) { point = null; }
+              }
+              setMaText(item, point && Number.isFinite(Number(point.value)) ? chartPriceText(Number(point.value), isUsChart) : item.latest);
+            });
+          };
+          chart.subscribeCrosshairMove(function (param) {
+            maHovering = !!(param && param.time != null);
+            if (!maHovering) { showMaAtRightEdge(); return; }
+            maLegendValues.forEach(function (item) {
+              var point = param.seriesData ? param.seriesData.get(item.series) : null;
+              setMaText(item, point && Number.isFinite(Number(point.value)) ? chartPriceText(Number(point.value), isUsChart) : '—');
             });
           });
+          if (typeof chart.timeScale().subscribeVisibleLogicalRangeChange === 'function') {
+            chart.timeScale().subscribeVisibleLogicalRangeChange(function () { if (!maHovering) showMaAtRightEdge(); });
+          }
         }
       }
 
