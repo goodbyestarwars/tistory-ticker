@@ -2,7 +2,7 @@
  * 9Pay 비로그인 첫 화면(로그인 랜딩) (2026-11-11).
  * 비로그인 방문자가 한 브라우저 세션에서 처음 보는 화면 위에 사용자 지정 배경 사진과 함께 덮는다.
  * 상단 메뉴는 공개 4개 화면, [로그인]을 누르면 Google·네이버·카카오(블로그 관리자) 선택.
- * 고화질 겨울 크리스마스 사진·눈 내림과 중앙 로그인 카드로 구성한다(2026-12-19 개편). 인증·비회원 진입 계약은 유지한다.
+ * 기존 가로형 랜딩 크기에 버핏 헌정 패널을 표시한다. 인증·비회원 진입 계약은 유지한다.
  * 판정은 NineAccess가 한다: 로그인한 사용자·관리자에게는 보이지 않고, 이 파일은 표시만 맡는다.
  * 카카오는 사이트 회원 로그인이 아니라 기존 티스토리 관리자 로그인(.nav-manage-btn)으로 연결한다.
  */
@@ -16,54 +16,48 @@
 
   var CSS =
     'html.nine-landing-open,html.nine-landing-open body{overflow:hidden}' +
-    '#nineLanding{position:fixed;inset:0;z-index:2147000000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:auto;padding:clamp(16px,4vw,56px);background:#0a1830;color:#f6efe2;font-family:var(--font-ui,"Pretendard Variable",system-ui,sans-serif)}' +
-    '#nineLanding .nl-scene{position:fixed;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 60%;pointer-events:none}#nineLanding .nl-shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(5,12,28,.5),rgba(5,12,28,.12) 70%),linear-gradient(rgba(5,12,28,.25),rgba(5,12,28,0) 35%)}' +
-    '#nineLanding .nl-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none}' +
-    '#nineLanding .nl-flake{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.85;animation:nlFall linear infinite;will-change:transform}' +
-    '@keyframes nlFall{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(var(--dx,24px),52vh,0)}100%{transform:translate3d(calc(var(--dx,24px) * -.6),108vh,0)}}' +
-    '@media (prefers-reduced-motion:reduce){#nineLanding .nl-flake{animation:none;top:var(--ty,30%)}}' +
-    '#nineLanding .nl-layout{position:relative;z-index:1;box-sizing:border-box;width:min(520px,100%);margin:auto;padding:clamp(28px,4vw,44px) clamp(22px,4vw,40px);text-align:center;border-radius:22px;background:rgba(10,24,48,.58);border:1px solid rgba(255,255,255,.2);box-shadow:0 24px 70px rgba(2,8,20,.5),inset 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}' +
-    '#nineLanding .nl-christmas-greeting{margin:0 0 14px;font-size:12px;font-weight:600;letter-spacing:.3em;line-height:1.6;color:#f0cf8a;text-indent:.3em}' +
-    '#nineLanding .nl-sub{margin:0 0 28px;font-family:var(--font-serif,"Noto Serif KR",serif);font-size:clamp(22px,4.6vw,30px);font-weight:700;line-height:1.5;color:#fff7e8;word-break:keep-all}' +
-    '#nineLanding .nl-note{margin:0 0 14px;font-size:13px;line-height:1.5;color:#ffc9c0}' +
-    '#nineLanding .nl-actions{display:grid;gap:10px}' +
-    '#nineLanding .nl-btn{box-sizing:border-box;width:100%;min-height:50px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;padding:10px 14px;transition:background .18s,border-color .18s}' +
-    '#nineLanding .nl-btn.primary{background:#b3263a;border:1px solid #b3263a;color:#fff6e8;box-shadow:0 8px 22px rgba(120,12,30,.38)}#nineLanding .nl-btn.primary:hover{background:#c8344a;border-color:#c8344a}' +
-    '#nineLanding .nl-btn.ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.35);color:#f6efe2}#nineLanding .nl-btn.ghost:hover{background:rgba(255,255,255,.14)}' +
-    '#nineLanding .nl-btn:focus-visible,#nineLanding .nl-x:focus-visible,#nineLanding .nl-pv:focus-visible{outline:2px solid #f0cf8a;outline-offset:3px}' +
-    '.nl-modal{position:fixed;inset:0;z-index:10;color:#292721;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,22,.7)}' +
+    '.nl{position:fixed;inset:0;z-index:2147000000;box-sizing:border-box;display:flex;overflow:auto;padding:clamp(16px,4vw,56px);background:#eee8dc;color:#24231f;font-family:var(--font-ui,"Pretendard Variable",system-ui,sans-serif)}' +
+    '.nl-layout{box-sizing:border-box;display:grid;grid-template-columns:minmax(340px, .82fr) minmax(0, 1.9fr);width:min(1360px,100%);margin:auto;background:#f7f0e4;border:1px solid #fff8ed;border-radius:22px;padding:10px;box-shadow:0 18px 45px rgba(93,69,37,.19)}' +
+    '.nl-login-panel{display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,3vw,44px)}' +
+    '.nl-logo{font-size:18px;font-weight:700;margin-bottom:32px;color:#292721}' +
+    '.nl-title,.nl-sub{font-family:inherit;font-size:16px;font-weight:700;line-height:1.65}.nl-title{margin:0}' +
+    '.nl-sub{margin:12px 0 26px;color:#554d40;word-break:keep-all}' +
+    '.nl-actions{display:grid;gap:10px}' +
+    '.nl-btn{box-sizing:border-box;width:100%;min-height:48px;border:1px solid #07535b;border-radius:12px;box-shadow:0 4px 10px rgba(93,69,37,.15),inset 0 1px rgba(255,255,255,.35);font:inherit;font-weight:700;cursor:pointer;padding:10px 14px}' +
+    '.nl-btn.primary{background:#07535b;color:#fff}.nl-btn.primary:hover{background:#09616a}' +
+    '.nl-btn.ghost{background:#f4ebdc;border-color:#ded1bb;color:#292721}.nl-btn.ghost:hover{background:#ebe0cd}' +
+    '.nl-btn:focus-visible,.nl-x:focus-visible,.nl-pv:focus-visible{outline:2px solid #07535b;outline-offset:3px}' +
+    '.nl-visual{position:relative;min-width:0;margin:0;align-self:stretch;overflow:hidden;border-radius:14px;background:#2f4466;aspect-ratio:16/9}' +
+    '.nl-sketch{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 30%;opacity:0;transition:opacity .35s ease}.nl-sketch.is-ready{opacity:1}@media (prefers-reduced-motion:reduce){.nl-sketch{transition:none}}' +
+    '.nl-modal{position:fixed;inset:0;color:#292721;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(25,29,28,.48)}' +
     '.nl-modal[hidden]{display:none}' +
-    '.nl-card{position:relative;box-sizing:border-box;width:min(600px,100%);max-height:100%;overflow:auto;padding:clamp(24px,4vw,44px);border-radius:20px;background:#f8f3e8;border:1px solid #e6dcc4;box-shadow:0 24px 70px rgba(0,0,0,.4);text-align:left}' +
-    '.nl-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:1px solid #d9ccb0;border-radius:50%;background:#f1e9d6;color:#244d3c;font-size:26px;line-height:1;cursor:pointer}' +
+    '.nl-card{position:relative;box-sizing:border-box;width:min(600px,100%);max-height:100%;overflow:auto;padding:clamp(24px,4vw,44px);border-radius:20px;background:#f7f0e4;border:1px solid #fff8ed;box-shadow:0 22px 60px rgba(36,25,16,.32)}' +
+    '.nl-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:1px solid #ded1bb;border-radius:50%;background:#f4ebdc;color:#07535b;font-size:26px;line-height:1;cursor:pointer}' +
     '.nl-card:focus{outline:none}.nl-card h2{margin:0 44px 8px 0;font-size:clamp(22px,3.4vw,28px);font-weight:800}' +
     '.nl-card p{margin:0 0 20px;font-size:14.5px;line-height:1.6;color:#554d40}' +
-    '.nl-pv{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:14px 16px;border:1px solid #b3263a;border-radius:12px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:left;text-decoration:none;box-sizing:border-box}' +
+    '.nl-pv{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:14px 16px;border:1px solid #07535b;border-radius:12px;box-shadow:0 4px 10px rgba(93,69,37,.15);font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:left;text-decoration:none;box-sizing:border-box}' +
     '.nl-pv i{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-style:normal;font-weight:800;font-size:14px;flex:none}' +
-    '.nl-pv small{display:block;font-size:11.5px;font-weight:500;opacity:.75}' +
-    '.nl-google,.nl-google:visited{background:#b3263a;color:#fff6e8}.nl-google:hover{background:#c8344a;color:#fff}.nl-google i{background:#f1f3f4;color:#4285f4}' +
+    '.nl-pv small{display:block;font-size:11.5px;font-weight:500;opacity:.7}' +
+    '.nl-google,.nl-google:visited{background:#07535b;color:#fff}.nl-google:hover{background:#09616a;color:#fff}.nl-google i{background:#f1f3f4;color:#4285f4}' +
+    '.nl-back{margin-top:14px;background:none;border:0;color:rgba(255,255,255,.85);font:inherit;font-size:13px;cursor:pointer;padding:4px 0}' +
     '.nl-card .nl-note{margin:14px 0 0;font-size:12px;line-height:1.5;color:#554d40}' +
-    '.nl-card .nl-quote{margin:0 0 16px;padding:14px 16px;border-radius:12px;background:#efe6d2;color:#3a3226;font-size:14px;line-height:1.7}' +
+    '.nl-card .nl-quote{margin:0 0 16px;padding:14px 16px;border-radius:12px;background:#f0e6d3;color:#3a3226;font-size:14px;line-height:1.7}' +
     '.nl-card ul.nl-points{margin:0 0 18px;padding:0 0 0 18px;font-size:14.5px;line-height:1.7;color:#554d40}.nl-card ul.nl-points li{margin:0 0 6px}' +
     '.nl-card .nl-two{display:grid;gap:10px;margin-top:6px}' +
-    '.nl-card .nl-btn.primary{background:#b3263a;border:1px solid #b3263a;color:#fff6e8}.nl-card .nl-btn.ghost{background:#f1e9d6;border:1px solid #d2bd8c;color:#294336}' +
-    '.nl-card .nl-btn{box-sizing:border-box;min-height:48px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;padding:10px 14px}' +
-    '#nineLanding .nl-card .nl-note{color:#554d40}@media (max-width:720px){#nineLanding .nl-layout{padding:26px 20px}#nineLanding .nl-scene{object-position:22% 60%}}';
+    '@media (max-width:720px){.nl-layout{grid-template-columns:minmax(0,1fr);max-width:480px}.nl-visual{grid-row:1;align-self:start;aspect-ratio:auto;height:0;padding-top:56.25%}.nl-logo{margin-bottom:16px}.nl-login-panel{padding:22px 16px}.nl-sub{margin-bottom:18px}}' +
+    // 모바일 한 열 배치는 위 미디어쿼리에서 padding-top 비율로 높이를 확보한다. iOS Safari(WebKit)는 그리드 stretch가
+    // aspect-ratio보다 우선해 SVG(absolute)만 있는 칸이 높이 0이 됐다(2026-11-20 실기기 확인). 아래는 미지원 브라우저의 PC 보완.
+    '@supports not (aspect-ratio:1/1){.nl-visual{height:0;padding-top:56.25%}}';
 
-  /* 고화질 겨울 크리스마스 풍경(눈 내리는 숲의 트리·오두막). 2026-12-19 생성, 1536×864 / 1024 폭 두 가지. */
-  var ASSET = (typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
-  function photo() {
-    return '<img class="nl-scene" src="' + ASSET + 'img/landing-christmas-hd.webp" srcset="' + ASSET + 'img/landing-christmas-hd-1024.webp 1024w, ' + ASSET + 'img/landing-christmas-hd.webp 1536w" sizes="100vw" alt="" aria-hidden="true" decoding="async" fetchpriority="high">' +
-      '<div class="nl-shade" aria-hidden="true"></div>';
-  }
-  function snowfall() {
-    var out = '<div class="nl-snow" aria-hidden="true">', i, n = 46, sz, seed;
-    for (i = 0; i < n; i++) {
-      seed = (i * 9301 + 49297) % 233280 / 233280;
-      sz = 2 + Math.round(seed * 4);
-      out += '<span class="nl-flake" style="left:' + ((i * 37 + seed * 40) % 100).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;opacity:' + (0.45 + seed * 0.5).toFixed(2) + ';--dx:' + Math.round(seed * 60 - 20) + 'px;--ty:' + Math.round(seed * 90) + '%;animation-duration:' + (9 + seed * 12).toFixed(1) + 's;animation-delay:-' + (seed * 20).toFixed(1) + 's"></span>';
-    }
-    return out + '</div>';
-  }
+  CSS += "\n.nl{background:#171819;color:#f5f5f4}\n.nl-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);aspect-ratio:1360/548;padding:10px;background:#202123;border-color:#55575a;box-shadow:0 18px 45px rgba(0,0,0,.26)}\n.nl-login-panel{grid-column:2;grid-row:1;border-left:1px solid #414346;padding:clamp(22px,3vw,44px);background:#242628;border-radius:0 14px 14px 0}\n.nl-sub{color:#d0d0cd;font-weight:400}\n.nl-actions .nl-btn.primary{background:#eeeae1;color:#202123;border-color:#eeeae1}\n.nl-actions .nl-btn.primary:hover{background:#fffdf7}\n.nl-actions .nl-btn.ghost{background:transparent;border-color:#929493;color:#f5f5f4;box-shadow:none}\n.nl-actions .nl-btn.ghost:hover{background:#333537}\n.nl-actions .nl-btn:focus-visible{outline-color:#eeeae1}\n.nl-visual{grid-column:1;grid-row:1;aspect-ratio:auto;border-radius:14px 0 0 14px;background:#191a1b;display:grid;grid-template-columns:48% 52%;align-items:center}\n.nl-sketch{inset:0 auto 0 0;width:53%;object-fit:cover;object-position:50% 25%;filter:grayscale(1);mask-image:linear-gradient(to right,#000 65%,transparent),linear-gradient(to bottom,#000 75%,transparent);mask-composite:intersect;-webkit-mask-image:linear-gradient(to right,#000 65%,transparent)}\n.nl-tribute{position:relative;grid-column:2;padding:24px 24px 24px 0;z-index:1;word-break:keep-all}\n.nl-tribute-kicker{margin:0 0 12px;color:#bebfba;font-family:var(--font-serif,serif);font-size:clamp(12px,1.2vw,17px);font-weight:400}\n.nl-tribute-title{margin:0;color:#f5f5f4;font-family:var(--font-serif,serif);font-weight:700;font-size:clamp(26px,3vw,44px);line-height:1.5}\n.nl-tribute-name{margin:8px 0 30px;color:#b7b8b5;font-size:12px;letter-spacing:.04em}\n.nl-tribute-message{margin:0;color:#e0e0dc;font-size:clamp(13px,1.2vw,17px);font-weight:400;line-height:1.8}\n.nl-photo-credit{position:absolute;left:14px;bottom:10px;right:14px;z-index:2;font-size:9px;color:#c0c1bf;line-height:1.4}\n.nl-photo-credit a{color:inherit}\n.nl-login-panel>.nl-note{color:#f0c4bd}\n@media(max-width:720px){.nl-layout{aspect-ratio:auto;grid-template-columns:minmax(0,1fr)}.nl-visual{grid-column:1;grid-row:1;height:260px;padding-top:0;align-self:stretch;border-radius:14px 14px 0 0}.nl-login-panel{grid-column:1;grid-row:2;border-left:0;border-top:1px solid #414346;border-radius:0 0 14px 14px;padding:22px 16px}.nl-tribute{padding-right:14px}.nl-tribute-title{font-size:28px}.nl-tribute-name{margin-bottom:18px}.nl-tribute-message{font-size:13px}}\n@supports not (aspect-ratio:1/1){@media(min-width:721px){.nl-visual{height:auto;padding-top:0;min-height:420px}}}\n";
+
+  CSS += "\n#nineLanding .nl-layout{isolation:isolate;padding:0;border:0;border-radius:14px;overflow:hidden;background:#191a1b;box-shadow:0 16px 40px rgba(0,0,0,.18)}\n#nineLanding .nl-visual{border:0;border-radius:0;background:#191a1b}\n#nineLanding .nl-login-panel{border:0;border-radius:0;background:#202123}\n#nineLanding .nl-sketch{border:0;border-radius:0;box-shadow:none;filter:grayscale(1);mask-image:linear-gradient(to right,#000 72%,transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 72%,transparent 100%);mask-composite:add}\n#nineLanding .nl-tribute-dates{margin:8px 0 0;color:#c5c5c1;font:400 14px/1.6 var(--font-ui,\"Pretendard Variable\",sans-serif);letter-spacing:.04em}\n#nineLanding .nl-tribute-name{margin:5px 0 28px;font-size:11px;color:#929490}\n#nineLanding .nl-tribute-epithet{margin:0 0 12px;color:#d9d9d5;font-family:var(--font-serif,serif);font-size:clamp(17px,1.6vw,21px);font-weight:500;line-height:1.5}\n#nineLanding .nl-tribute-message{line-height:1.9}\n@media(max-width:720px){#nineLanding .nl-login-panel{border-top:0}#nineLanding .nl-tribute-name{margin-bottom:20px}#nineLanding .nl-tribute-dates{font-size:12px}#nineLanding .nl-tribute-epithet{font-size:17px;margin-bottom:8px}}\n";
+
+  CSS += "#nineLanding .nl-modal{z-index:10}";
+
+  CSS += "\n#nineLanding.nl{background:radial-gradient(ellipse at 16% 15%,rgba(160,119,49,.12),transparent 48%),radial-gradient(ellipse at 90% 88%,rgba(99,25,38,.15),transparent 48%),#091b16;color:#f8eedc}\n#nineLanding .nl-layout{background:#10281f;box-shadow:0 24px 72px rgba(0,0,0,.26)}\n#nineLanding .nl-visual{background:#10281f}\n#nineLanding .nl-login-panel{background:radial-gradient(ellipse at 100% 0,rgba(204,173,101,.08),transparent 65%),#142e25}\n#nineLanding .nl-sketch{filter:none!important;mask-image:linear-gradient(to right,#000 70%,transparent);-webkit-mask-image:linear-gradient(to right,#000 70%,transparent)}\n#nineLanding .nl-tribute-kicker{color:#c9b98e}\n#nineLanding .nl-tribute-title{color:#fff4de}\n#nineLanding .nl-tribute-dates{color:#e0c68f}\n#nineLanding .nl-tribute-name{color:#a9baa7}\n#nineLanding .nl-tribute-epithet{color:#e5ca94}\n#nineLanding .nl-tribute-message{color:#e5e9da}\n#nineLanding .nl-christmas-greeting{font-family:var(--font-ui,\"Pretendard Variable\",sans-serif);font-size:12px;font-weight:600;letter-spacing:.24em;line-height:1.6;color:#d6b978;margin:0 0 12px}\n#nineLanding .nl-sub{color:#d9e1d2;margin-top:0}\n#nineLanding .nl-actions .nl-btn.primary{background:#8c293b;border-color:#8c293b;color:#fff2df;box-shadow:0 6px 18px rgba(47,6,16,.18)}\n#nineLanding .nl-actions .nl-btn.primary:hover{background:#a33549;border-color:#a33549}\n#nineLanding .nl-actions .nl-btn.ghost{background:transparent;color:#eadbb7;border-color:#8e8059}\n#nineLanding .nl-actions .nl-btn.ghost:hover{background:rgba(216,187,120,.08)}\n#nineLanding .nl-btn:focus-visible,#nineLanding .nl-x:focus-visible,#nineLanding .nl-pv:focus-visible{outline-color:#e8c57a}\n#nineLanding .nl-modal{background:rgba(5,17,12,.72)}\n#nineLanding .nl-card{background:#f7f0df;border-color:#e1d1ac;box-shadow:0 24px 70px rgba(0,0,0,.35)}\n#nineLanding .nl-google,#nineLanding .nl-google:visited{background:#8c293b;border-color:#8c293b;color:#fff4e2}\n#nineLanding .nl-google:hover{background:#a33549}\n#nineLanding .nl-x{background:#efe5d0;color:#244d3c;border-color:#d9c7a0}\n#nineLanding .nl-card .nl-btn.primary{background:#8c293b;border-color:#8c293b;color:#fff4e2}\n#nineLanding .nl-card .nl-btn.ghost{background:#f2e8d3;border-color:#d2bd8c;color:#294336}\n@media(max-width:720px){#nineLanding .nl-christmas-greeting{font-size:11px;margin-bottom:9px;letter-spacing:.18em}}\n";
+
+  CSS += "#nineLanding .nl-visual{display:block}#nineLanding .nl-sketch{filter:none!important;mask-image:none!important;-webkit-mask-image:none!important}#nineLanding .nl-login-panel{background:radial-gradient(ellipse at 100% 0,rgba(204,173,101,.08),transparent 65%),#142e25}";
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }
@@ -128,12 +122,18 @@
     }
   }
 
+  /* 실사 느낌의 눈 덮인 크리스마스 트리·숲속 오두막 겨울 사진(2026-12-19 교체). */
+  var PHOTO = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/landing-christmas-real.webp';
+
   function build(naverConfigured) {
-    root.innerHTML = photo() + snowfall() + '<div class="nl-layout"><p class="nl-christmas-greeting">MERRY CHRISTMAS</p>' +
+    root.innerHTML = '<div class="nl-layout"><div class="nl-login-panel"><p class="nl-christmas-greeting">MERRY CHRISTMAS</p>' +
       '<p class="nl-sub">오늘도, 나만의 투자 원칙으로.</p>' +
       '<p class="nl-note" data-nl-error role="status" hidden></p>' +
       '<div class="nl-actions"><button type="button" class="nl-btn primary" data-nl-login="1">로그인</button>' +
       '<button type="button" class="nl-btn ghost" data-nl-guest="1">비회원으로 둘러보기</button></div></div>' +
+      '<figure class="nl-visual" aria-label="크리스마스 겨울 풍경">' +
+      '<img class="nl-sketch" style="width:100% !important;height:100% !important;object-fit:cover !important;object-position:50% 50% !important" src="' + PHOTO + '" alt="눈 덮인 숲속의 크리스마스 트리와 오두막" decoding="async" fetchpriority="high">' +
+      '</figure></div>' +
       '<div class="nl-modal" hidden><section class="nl-card" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="nlLoginTitle">' +
       '<button type="button" class="nl-x" data-nl-back="1" aria-label="닫기">×</button>' +
       '<h2 id="nlLoginTitle">로그인</h2><p>Google 계정으로 로그인하세요. 회원·관리자 권한은 등록된 계정에 따라 적용됩니다.</p>' +
@@ -151,6 +151,11 @@
       '<div class="nl-two"><a class="nl-btn primary" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="mailto:goodbyestarwars@gmail.com?subject=%ED%9A%8C%EC%9B%90%20%EA%B0%80%EC%9E%85%20%EB%AC%B8%EC%9D%98">회원 가입 문의하기</a>' +
       '<button type="button" class="nl-btn ghost" data-nl-guestgo="1">확인하고 공개 콘텐츠 보기</button></div>' +
       '</section></div>';
+    var photo = root.querySelector('.nl-sketch');
+    if (photo) {
+      var ready = function () { photo.classList.add('is-ready'); };
+      if (photo.complete && photo.naturalWidth) ready(); else photo.addEventListener('load', ready);
+    }
     root.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target : null;
       if (!t) return;
