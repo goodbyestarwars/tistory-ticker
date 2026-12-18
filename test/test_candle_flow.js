@@ -40,4 +40,20 @@ assert.strictEqual(r.candle.close, 1030); assert.strictEqual(r.candle.high, 1030
 assert.ok(r.volumeRatio > 0.9 && r.volumeRatio < 1.2, 'time-scaled volume ' + r.volumeRatio);
 // 자료 부족
 assert.strictEqual(F.analyze([], null).ok, false);
+// 체결강도 항: 2×(S−100)/(S+100) — 100에서 0, S와 10000/S 대칭, |값| < 2, 단조 증가
+const ss = F.strengthScore;
+assert.strictEqual(ss(100), 0);
+assert.ok(Math.abs(ss(140) - 2 * 40 / 240) < 1e-12);
+assert.ok(Math.abs(ss(200) + ss(50)) < 1e-12 && Math.abs(ss(400) + ss(25)) < 1e-12, 'symmetric');
+assert.ok(ss(1e6) < 2 && ss(1e-6) > -2, 'bounded');
+assert.ok(ss(90) < ss(100) && ss(100) < ss(110), 'monotonic');
+assert.strictEqual(ss(null), null); assert.strictEqual(ss(0), null);
+// 오늘 봉이면 점수에 더하고, 지난 봉이면 더하지 않는다
+const base = series(flat, { open: 1000, high: 1005, low: 995, close: 1000, volume: 300 });
+const a0 = F.analyze(base, { price: 1030 }, { now: midday });
+const a1 = F.analyze(base, { price: 1030 }, { now: midday, strength: 300 });
+assert.ok(Math.abs((a1.score - a0.score) - 1.0) <= 0.051, 'strength adds +1.0 at 300%: ' + (a1.score - a0.score));
+const old = F.analyze(base, null, { now: midday + 5 * 86400000, strength: 300 });
+const oldBase = F.analyze(base, null, { now: midday + 5 * 86400000 });
+assert.strictEqual(old.score, oldBase.score);
 console.log('candle-flow ok');

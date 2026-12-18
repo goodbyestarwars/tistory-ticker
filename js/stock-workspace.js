@@ -26,9 +26,9 @@
     var m = src && src.match(/^(.*\/)js\/stock-workspace\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-tidy2';
+  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-strength';
   var PROFILES_URL = BASE + 'data/company-profiles.js';
-  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-tidy2';
+  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-strength';
   var API = 'https://goodbyestar.cloud';
   var FLOW_TTL_MS = 5 * 60 * 1000; // 서버 캐시와 같은 5분
   var TABS = [['flow', '수급'], ['news', '공시·뉴스'], ['company', '기업정보']];
@@ -290,7 +290,9 @@
         var api = res[0], daily = res[1];
         renderHeadStats();
         if (!daily) { el.flow.hidden = false; el.flow.innerHTML = '<p class="ssw-state">일봉 자료를 받으면 오늘 흐름을 표시합니다.</p>'; return; }
-        var r = api.analyze(daily, liveQuote());
+        var st = currentStrength();
+        state.flowStrength = st;
+        var r = api.analyze(daily, liveQuote(), { strength: st });
         el.flow.hidden = false;
         if (!r.ok) { el.flow.innerHTML = '<p class="ssw-state">' + esc(r.reason) + '</p>'; return; }
         var arrow = trendArrow(r.verdict);
@@ -299,7 +301,8 @@
         var meter = Math.max(-4, Math.min(4, r.score)) / 4 * 50; // −4~+4 점수를 가운데 기준 막대로
         // 2026-12-18 사용자: 겹치는 정보 없이 한 줄로. 전일 종가 위/아래는 머리말 등락률과 같아 칸에서 빼고(점수에는 반영) 설명에만 둔다.
         var shown = r.reasons.filter(function (x) { return x.label !== '전일 종가'; });
-        var how = '봉 모양(꼬리가 몸통 2배↑) · 직전 5일 흐름 · 20일 평균 대비 거래량 · 전일 종가(' + (r.reasons[3] ? r.reasons[3].text : '') + ')로 계산한 참고 판정. 장중 봉은 마감 뒤 확정. 매매 신호가 아니며 성과 검증 전입니다.';
+        var prevReason = r.reasons.filter(function (x) { return x.label === '전일 종가'; })[0];
+        var how = '봉 모양(꼬리가 몸통 2배↑) · 직전 5일 흐름 · 20일 평균 대비 거래량 · 전일 종가(' + (prevReason ? prevReason.text : '') + ') · 체결강도 2×(S−100)/(S+100)로 계산한 참고 판정. 장중 봉은 마감 뒤 확정. 매매 신호가 아니며 성과 검증 전입니다.';
         el.flow.setAttribute('data-verdict', r.verdict);
         el.flow.innerHTML = '<div class="ssw-flow-main">' + candleSvg(r.candle)
           + '<div class="ssw-flow-verdict"><span class="ssw-flow-title">' + title + ' · ' + status + '</span>'
@@ -308,9 +311,8 @@
           + '<div class="ssw-flow-meter" role="img" aria-label="판정 점수 ' + r.score.toFixed(1) + ' (−4 아래쪽 ~ +4 위쪽)"><i class="' + (r.score >= 0 ? 'up' : 'down') + '" style="width:' + Math.abs(meter).toFixed(1) + '%"></i></div></div></div>'
           + '<dl class="ssw-flow-reasons">' + shown.map(function (x) {
             return '<div><dt>' + x.label + '</dt><dd' + (x.score ? ' class="' + (x.score > 0 ? 'up' : 'down') + '"' : '') + '>' + esc(x.text) + '</dd></div>';
-          }).join('') + '<div class="ssw-flow-strength"><dt>체결강도</dt><dd data-strength>—</dd></div></dl>'
+          }).join('') + '</dl>'
           + '<span class="ssw-flow-info" tabindex="0" role="note" title="' + esc(how) + '" aria-label="' + esc(how) + '">참고 판정 ⓘ</span>';
-        renderFlowStrength();
         startFlowStrength();
       }).catch(function () { el.flow.hidden = true; });
     }, 1000);
@@ -323,17 +325,16 @@
     return '<svg class="ssw-flow-arrow" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
-  // 2026-12-18 사용자: 오늘 흐름에 체결강도를 함께. 호가창이 이미 받는 값(OrderBook.getStrength)만 읽고 새로 요청하지 않는다.
-  // 판정 점수에는 넣지 않는다(장중 순간값이라 봉 모양 판정과 성격이 다름).
-  function renderFlowStrength() {
-    var dd = el.flow && el.flow.querySelector('[data-strength]');
-    if (!dd) return;
+  // 2026-12-18 사용자: 오늘 흐름에 체결강도(점수 포함). 호가창이 이미 받는 값(OrderBook.getStrength)만 읽고 새로 요청하지 않는다.
+  function currentStrength() {
     var s = global.OrderBook && typeof global.OrderBook.getStrength === 'function' ? global.OrderBook.getStrength() : null;
-    var ok = s && (!s.code || String(s.code) === String(state.code));
-    var text = ok ? s.value.toFixed(1) + '% · ' + (s.value >= 100 ? '매수 우위' : '매도 우위') : '수신 대기';
-    var cls = ok ? (s.value >= 100 ? 'up' : 'down') : '';
-    if (dd.textContent !== text) dd.textContent = text;
-    if (dd.className !== cls) dd.className = cls;
+    return s && (!s.code || String(s.code) === String(state.code)) ? s.value : null;
+  }
+  // 값이 바뀌었을 때만 다시 계산·표시(1초 묶음 갱신과 같은 경로).
+  function renderFlowStrength() {
+    var v = currentStrength();
+    if (v === state.flowStrength || (v != null && state.flowStrength != null && Math.abs(v - state.flowStrength) < 0.05)) return;
+    renderTodayFlow();
   }
   var flowStrengthTimer = null; // 오늘 흐름을 처음 그린 뒤에만 시작(화면 없는 환경에서는 돌지 않음)
   function startFlowStrength() {

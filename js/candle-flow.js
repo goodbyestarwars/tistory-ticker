@@ -12,6 +12,10 @@
  *      같은 모양도 앞선 흐름에 따라 뜻이 다르다(아래꼬리 긴 봉: 하락 뒤 망치형=반등 시도, 상승 뒤 교수형=고점 경계).
  *   3) 거래량: 장중이면 경과 시간으로 환산한 오늘 거래량 ÷ 직전 20일 평균. 많으면 모양 점수를 키우고 적으면 줄인다.
  *   4) 전일 종가 위/아래.
+ *   5) 체결강도(오늘 값일 때만): S = 매수 체결량 ÷ 매도 체결량 × 100 이므로 매수 비중 p = S / (S + 100),
+ *      순매수 비중 2p − 1 = (S − 100) / (S + 100) ∈ (−1, 1). S=100이면 0, S와 10000/S는 크기가 같고 부호만 반대(대칭).
+ *      여기에 단일 항목 최대치(장대양봉 ±2)와 같은 가중 2를 곱해 체결강도 혼자서 봉 모양 한 개를 넘지 못하게 한다.
+ *      예: 140% → +0.33, 200% → +0.67, 300% → +1.00, 50% → −0.67.
  *   합계 ≥ +1.5 위쪽 우위, ≤ −1.5 아래쪽 우위, 그 사이는 방향 미정. 장중 봉은 '형성 중'이며 마감 뒤에야 모양이 확정된다.
  * 매매 신호·성과 검증 결과가 아니다.
  */
@@ -21,6 +25,14 @@
 
   var WICK_MULT = 2.0;           // 꼬리가 몸통의 2배 이상(서버 망치형 기준과 동일)
   var SESSION_MIN = 390;         // 09:00~15:30 정규장 분
+  var STRENGTH_WEIGHT = 2;       // 체결강도 항 최대 크기 = 봉 모양 단일 항목 최대치(장대양봉 ±2)
+
+  // 체결강도 S(%) → 순매수 비중 (S−100)/(S+100) × 가중. 결측·0 이하는 null.
+  function strengthScore(s) {
+    var v = num(s);
+    if (v == null || v <= 0) return null;
+    return STRENGTH_WEIGHT * (v - 100) / (v + 100);
+  }
 
   function num(v) { var n = Number(v); return v == null || v === '' || !isFinite(n) ? null : n; }
   function kstParts(now) {
@@ -138,7 +150,13 @@
 
     // 4) 전일 종가 대비
     var vsPrev = last.close > prev.close ? 0.5 : last.close < prev.close ? -0.5 : 0;
-    var total = Math.round((shapeScore + vsPrev) * 10) / 10;
+    // 5) 체결강도: 오늘 봉일 때만(다른 날 봉에 오늘 체결강도를 섞지 않는다)
+    var strength = num(opts.strength);
+    var sScore = isToday ? strengthScore(strength) : null;
+    var strengthText = strength == null ? (isToday ? '수신 대기' : '—')
+      : strength.toFixed(1) + '% · ' + (strength >= 100 ? '매수 우위' : '매도 우위')
+        + (sScore == null ? ' · 오늘 봉 아님(점수 제외)' : ' · ' + (sScore >= 0 ? '+' : '') + sScore.toFixed(2) + '점');
+    var total = Math.round((shapeScore + vsPrev + (sScore || 0)) * 10) / 10;
     var verdict = total >= 1.5 ? 'up' : total <= -1.5 ? 'down' : 'flat';
 
     return {
@@ -160,10 +178,11 @@
         { label: '봉 모양', text: name + ' · ' + meaning, score: score },
         { label: '앞선 흐름', text: trendText },
         { label: '거래량', text: volText + (volRatio == null ? '' : volRatio >= 1.5 ? ' · 모양 신뢰↑' : volRatio <= 0.6 ? ' · 모양 신뢰↓' : '') },
+        { label: '체결강도', text: strengthText, score: sScore || 0 },
         { label: '전일 종가', text: vsPrev > 0 ? '전일 종가 위' : vsPrev < 0 ? '전일 종가 아래' : '전일 종가와 같음', score: vsPrev }
       ]
     };
   }
 
-  global.NineCandleFlow = { analyze: analyze, shapeOf: shapeOf, WICK_MULT: WICK_MULT };
+  global.NineCandleFlow = { analyze: analyze, shapeOf: shapeOf, strengthScore: strengthScore, WICK_MULT: WICK_MULT, STRENGTH_WEIGHT: STRENGTH_WEIGHT };
 })(typeof window !== 'undefined' ? window : globalThis);
