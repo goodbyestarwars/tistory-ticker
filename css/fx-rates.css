@@ -124,11 +124,3 @@ html.dark #fx-rates .fxr-map-chip { fill:var(--dk-card); }
 html.dark #fx-rates .fxr-map-code { fill:var(--dk-text); }
 html.dark #fx-rates .fxr-sea { fill:var(--dk-panel); }
 html.dark #fx-rates .wm-land { fill:var(--dk-card); stroke:var(--dk-line); }
-#fx-rates .nine-heat-grid { margin-top:10px; }
-/* 2026-12-19 통화 히트맵: 사각 타일 → 알약(캡슐). 한 줄에 `통화 · 1단위당 환율 · 등락률`, 색 농도(--heat)·선택·키보드 포커스·다크 유지 */
-#fx-rates .nine-heat-grid { display:flex; flex-wrap:wrap; gap:5px; }
-#fx-rates .nine-heat-tile { flex-direction:row; align-items:center; justify-content:flex-start; gap:6px; min-height:0; padding:4px 11px; border-radius:999px; white-space:nowrap; }
-#fx-rates .nine-heat-tile b { font-size:12px; }
-#fx-rates .nine-heat-tile small { font-size:10px; }
-#fx-rates .nine-heat-tile strong { font-size:12px; }
-#fx-rates .nine-heat-tile:is(:focus-visible,[aria-pressed=true]) { outline-width:1.5px; outline-offset:1px; }
