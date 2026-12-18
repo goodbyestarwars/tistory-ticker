@@ -62,6 +62,20 @@
   /* 흑백 드로잉 테마(2026-12-19): 흰 종이 같은 카드, 검정 잉크 글자·버튼. 모달 카드는 기존 색 유지. */
   CSS += "#nineLanding.nl{background:#e9e7e2;color:#111}#nineLanding .nl-layout{background:#fff;border:1px solid #d8d5cf;box-shadow:0 18px 50px rgba(0,0,0,.12)}#nineLanding .nl-visual{background:#fff}#nineLanding .nl-login-panel{background:#fff}#nineLanding .nl-christmas-greeting{color:#111}#nineLanding .nl-sub{color:#222;font-family:var(--font-serif,\"Noto Serif KR Site\",\"Noto Serif KR\",Georgia,serif);font-weight:700;font-size:clamp(19px,1.9vw,25px);line-height:1.6;letter-spacing:-.02em}#nineLanding .nl-note{color:#b3261e}#nineLanding .nl-actions .nl-btn.primary{background:#111;border-color:#111;color:#fff;box-shadow:none}#nineLanding .nl-actions .nl-btn.primary:hover{background:#333;border-color:#333}#nineLanding .nl-actions .nl-btn.ghost{background:#fff;color:#111;border-color:#111}#nineLanding .nl-actions .nl-btn.ghost:hover{background:#f1f0ed}#nineLanding .nl-btn:focus-visible{outline-color:#111}#nineLanding .nl-card .nl-note{color:#554d40}#nineLanding .nl-modal{background:rgba(20,20,20,.55)}";
 
+  /* 2026-12-19: 바깥 배경은 흰색, 대문 카드는 한 톤 낮은 회백색, 드로잉은 multiply로 카드색에 녹이고, 회색 눈이 배경·카드 위로 모두 내린다. */
+  CSS += "#nineLanding.nl{background:#fff}#nineLanding .nl-layout{background:#f1f0ed;border-color:#e3e1dc;box-shadow:0 14px 40px rgba(0,0,0,.08)}#nineLanding .nl-visual,#nineLanding .nl-login-panel{background:#f1f0ed}#nineLanding .nl-sketch{mix-blend-mode:multiply}#nineLanding .nl-actions .nl-btn.ghost{background:transparent}#nineLanding .nl-actions .nl-btn.ghost:hover{background:#e6e4df}" +
+    "#nineLanding .nl-snow{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}#nineLanding .nl-flake{position:absolute;top:-12px;border-radius:50%;background:#a9a9a9;animation:nlFall linear infinite;will-change:transform}" +
+    "@keyframes nlFall{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(var(--dx,24px),52vh,0)}100%{transform:translate3d(calc(var(--dx,24px) * -.6),108vh,0)}}@media (prefers-reduced-motion:reduce){#nineLanding .nl-flake{animation:none;top:var(--ty,30%)}}";
+  function snowfall() {
+    var out = '<div class="nl-snow" aria-hidden="true">', i, seed, sz;
+    for (i = 0; i < 44; i++) {
+      seed = (i * 9301 + 49297) % 233280 / 233280;
+      sz = 2 + Math.round(seed * 4);
+      out += '<span class="nl-flake" style="left:' + ((i * 37 + seed * 40) % 100).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;opacity:' + (0.4 + seed * 0.45).toFixed(2) + ';--dx:' + Math.round(seed * 60 - 20) + 'px;--ty:' + Math.round(seed * 90) + '%;animation-duration:' + (9 + seed * 12).toFixed(1) + 's;animation-delay:-' + (seed * 20).toFixed(1) + 's"></span>';
+    }
+    return out + '</div>';
+  }
+
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }
   function seen() { try { return global.sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return false; } }
@@ -136,7 +150,7 @@
       '<button type="button" class="nl-btn ghost" data-nl-guest="1">비회원으로 둘러보기</button></div></div>' +
       '<figure class="nl-visual" aria-label="크리스마스 겨울 풍경">' +
       '<img class="nl-sketch" style="width:100% !important;height:100% !important;object-fit:cover !important;object-position:50% 50% !important" src="' + PHOTO + '" alt="눈 덮인 크리스마스 트리와 오두막을 손으로 그린 흑백 드로잉" decoding="async" fetchpriority="high">' +
-      '</figure></div>' +
+      '</figure></div>' + snowfall() +
       '<div class="nl-modal" hidden><section class="nl-card" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="nlLoginTitle">' +
       '<button type="button" class="nl-x" data-nl-back="1" aria-label="닫기">×</button>' +
       '<h2 id="nlLoginTitle">로그인</h2><p>Google 계정으로 로그인하세요. 회원·관리자 권한은 등록된 계정에 따라 적용됩니다.</p>' +
