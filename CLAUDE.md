@@ -86,6 +86,9 @@
 | 스케줄 | `docs/SCHEDULER_CONSOLIDATION_2026-10-20.md`, `quant-autotrade/docs/SCHEDULER.md` |
 | 자동매매 정책·PC 운영·검증·이력 | `quant-autotrade/docs/TRADING_RULES.md`, `quant-autotrade/docs/LIVE_OPERATIONS.md`, `quant-autotrade/docs/STRATEGY_TESTS.md`, `quant-autotrade/docs/CHANGELOG.md` |
 | 피드·과거 거래 기록 | `docs/NINEPAY_FEED_INCIDENT_2026-10-20.md`, `quant-autotrade/docs/NINEPAY_LIVE_TRADING_HISTORY.md` |
+| 서버 접속·연구 규칙 | `docs/ops/RESEARCH_SERVER.md` |
+| 개인용 MCP 서버 | `docs/ops/PERSONAL_MCP.md` |
+| 블로그·티스토리 작업·승인 예외 | `docs/ops/BLOG_DESIGN_UI.md`, `.claude/skills/` |
 
 ## 배포·기록
 
