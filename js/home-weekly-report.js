@@ -1016,6 +1016,39 @@
       }).join('') + '</div><small data-wd-open></small></div>';
   }
   var countdownTimer = null;
+  // 2026-12-20 사용자 지시(닉시관 사진과 똑같이): 한 자리 = 유리관 SVG. 전선을 구부린 모양의 숫자 + 뒤쪽에 겹친 다른 음극.
+  var NIXIE_PATHS = {
+    '0': 'M20 5C9 5 8 14 8 30S9 55 20 55 32 46 32 30 31 5 20 5Z',
+    '1': 'M13 15 22 6V54',
+    '2': 'M9 17C9 8 15 5 21 5S33 10 32 18C31 28 10 42 8 54H33',
+    '3': 'M9 10C14 4 30 4 31 15C32 24 22 28 18 29C28 30 33 36 32 44C31 56 14 58 8 48',
+    '4': 'M26 54V5L7 38H34',
+    '5': 'M31 6H11L9 28C14 24 20 24 25 26C34 30 33 45 27 51C20 57 11 55 8 48',
+    '6': 'M30 8C22 2 9 8 8 30C7 54 20 58 28 52C36 44 32 28 20 28C13 28 9 32 8 36',
+    '7': 'M8 6H33C28 24 24 40 22 54',
+    '8': 'M20 29C11 27 10 8 20 5S31 12 29 22C28 27 22 29 20 29C10 31 7 44 11 51C15 58 27 58 31 50C34 42 30 31 20 29Z'
+  };
+  NIXIE_PATHS['9'] = NIXIE_PATHS['6'];
+  function nixieTube(digit) {
+    var fit = 'translate(30 59) scale(1.12) translate(-20.5 -30)';
+    var ghosts = '', i;
+    for (i = 0; i < 10; i++) ghosts += '<path d="' + NIXIE_PATHS[String(i)] + '"' + (i === 9 ? ' transform="rotate(180 20.5 30)"' : '') + '/>';
+    var on = NIXIE_PATHS[digit] ? '<path d="' + NIXIE_PATHS[digit] + '"' + (digit === '9' ? ' transform="rotate(180 20.5 30)"' : '') + '/>' : '';
+    return '<svg class="nx" viewBox="0 0 60 130" aria-hidden="true" focusable="false">'
+      + '<defs><linearGradient id="nxSide" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".16" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset=".92" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>'
+      + '<linearGradient id="nxRing" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e3dccd"/><stop offset=".5" stop-color="#8d8577"/><stop offset="1" stop-color="#3a352e"/></linearGradient>'
+      + '<radialGradient id="nxHalo" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ff8a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>'
+      + '<pattern id="nxMesh" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H3M0 0V3" stroke="#d99a5c" stroke-opacity=".22" stroke-width=".4" fill="none"/></pattern></defs>'
+      + '<path class="nx-glass" d="M3.5 124V32C3.5 12 14 2.5 30 2.5S56.5 12 56.5 32V124Z"/>'
+      + '<rect class="nx-win" x="9" y="22" width="42" height="76" rx="2"/><rect x="9" y="22" width="42" height="76" rx="2" fill="url(#nxMesh)"/>'
+      + '<ellipse cx="30" cy="59" rx="22" ry="34" fill="url(#nxHalo)"/>'
+      + '<g transform="' + fit + '" class="nx-ghost">' + ghosts + '</g>'
+      + (on ? '<g transform="' + fit + '" class="nx-on">' + on + '</g><g transform="' + fit + '" class="nx-core">' + on + '</g>' : '')
+      + '<path d="M3.5 124V32C3.5 12 14 2.5 30 2.5S56.5 12 56.5 32V124Z" fill="url(#nxSide)"/>'
+      + '<ellipse cx="30" cy="8" rx="12" ry="2.4" fill="#fff" opacity=".35"/>'
+      + '<rect x="2" y="112" width="56" height="15" rx="2.5" fill="url(#nxRing)"/><rect x="2" y="112" width="56" height="2" rx="1" fill="#fff" opacity=".45"/>'
+      + '</svg>';
+  }
   function startCountdown(root) {
     clearTimeout(countdownTimer);
     function tick() {
@@ -1049,7 +1082,7 @@
           var pair = clock.querySelector('[data-wd-unit="' + i + '"]');
           var digits = String(value).padStart(2, '0');
           if (pair.textContent === digits) return;
-          pair.innerHTML = digits.split('').map(function (digit) { return '<span class="wd-flip-digit is-changing" data-d="' + digit + '">' + digit + '</span>'; }).join('');
+          pair.innerHTML = digits.split('').map(function (digit) { return '<span class="wd-flip-digit is-changing" data-d="' + digit + '">' + digit + nixieTube(digit) + '</span>'; }).join('');
         });
         clock.setAttribute('aria-label', total == null ? '거래일 캘린더 확인 필요' : values[0] + '일 ' + values[1] + '시간 ' + values[2] + '분 ' + values[3] + '초 남음');
         var nextDay = root.querySelector('[data-wd-next-trading]');
