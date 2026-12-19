@@ -1,3 +1,10 @@
+## 2026-12-20 종목 분석 왼쪽 '종목 스토리' 제목 영역 삭제
+
+- 목적: 사용자 지시("왼쪽에 있는 종목스토리 그것만 지워").
+- 변경: `js/foreign-flow.js`에서 카드 왼쪽 제목('종목 스토리 : 이름 (코드)')·부제·5분봉 미니차트(고/저)와 `loadStoryMinute`를 제거, `css/foreign-flow.css`의 `.ff-story-head`·`.ff-story-mini*` 규칙 제거. 20일선·분봉·하락 카드, 스토리 카드 본문, `data/stories`·`stock-stories.js`·Oracle 갱신 타이머는 유지.
+- 검증: 구문 검사, UTF-8 가드, `test_stock_story_chart.js`·`test_stock_downside_card.js` 통과. 운영 화면 미확인. 배포: master 병합 → Pages 약 10분.
+- 미완료: 스토리 자료·갱신 타이머까지 제거할지는 별도 결정.
+
 ## 2026-12-20 닉시관 숫자 불꽃 효과
 
 - 사용자 지시("숫자에 불나는 효과"). `nixieTube()`에 feTurbulence+feDisplacementMap(SMIL 애니메이션)으로 일렁이는 불꽃 층(.nx-flame)과 전선 전체 깜빡임(.nx-fl) 추가, 관마다 지연을 달리해 불규칙하게. CSS는 `css/home-weekly-report.css`. `prefers-reduced-motion`이면 정지.
