@@ -1022,14 +1022,15 @@ html.dark .weekend-dashboard .wd-flip-clock {
 .weekend-dashboard .nx-core path { stroke: var(--nx-hot); stroke-width: 1.5; filter: drop-shadow(0 0 1px #fff); }
 .weekend-dashboard .wd-flip-digit .nx { filter: drop-shadow(0 0 7px var(--nx-pool)); }
 /* 2026-12-20 사용자 지시("숫자에 불나는 효과"): 숫자 뒤에서 불꽃처럼 일렁이는 층 + 전선 전체가 불빛처럼 깜빡임. */
-.weekend-dashboard .nx-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: nx-lick 1.15s ease-in-out infinite alternate; }
-.weekend-dashboard .nx-flame path { fill: none; stroke: #ff6a10; stroke-width: 7.5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.weekend-dashboard .nx-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: nx-lick .55s ease-in-out infinite alternate; }
+.weekend-dashboard .nx-flame path { fill: none; stroke: #ff6a10; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: 1; filter: drop-shadow(0 0 4px #ff5a00) drop-shadow(0 0 10px #ff3d00); }
+.weekend-dashboard .nx-flame--out path { stroke: #ff3d00; stroke-width: 15; opacity: .5; }
 .weekend-dashboard .nx-fl { animation: nx-flicker 2.4s linear infinite; }
 .weekend-dashboard .wd-flip-pair .wd-flip-digit:nth-child(2) .nx-fl { animation-duration: 2.9s; animation-delay: -.7s; }
-.weekend-dashboard .wd-flip-pair .wd-flip-digit:nth-child(2) .nx-flame { animation-duration: 1.4s; animation-delay: -.4s; }
+.weekend-dashboard .wd-flip-pair .wd-flip-digit:nth-child(2) .nx-flame { animation-duration: .7s; animation-delay: -.4s; }
 .weekend-dashboard .wd-flip-unit:nth-child(2n) .nx-fl { animation-delay: -1.3s; }
 .weekend-dashboard .wd-flip-unit:nth-child(3n) .nx-flame { animation-delay: -.8s; }
-@keyframes nx-lick { from { transform: scale(1, 1) translateY(0); } to { transform: scale(1.04, 1.09) translateY(-.8px); } }
+@keyframes nx-lick { from { transform: scale(1, 1) translateY(0); } to { transform: scale(1.1, 1.28) translateY(-2.4px); } }
 @keyframes nx-flicker {
   0%, 100% { opacity: 1; } 7% { opacity: .82; } 13% { opacity: 1; } 29% { opacity: .9; }
   46% { opacity: 1; } 61% { opacity: .8; } 70% { opacity: .97; } 86% { opacity: .88; }
