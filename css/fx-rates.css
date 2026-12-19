@@ -125,8 +125,10 @@ html.dark #fx-rates .fxr-map-code { fill:var(--dk-text); }
 html.dark #fx-rates .fxr-sea { fill:var(--dk-panel); }
 html.dark #fx-rates .wm-land { fill:var(--dk-card); stroke:var(--dk-line); }
 
-/* 지도 지역 탭(전체·아시아·태평양·아메리카·유럽·중동). 모양은 기간 버튼과 같다. */
-#fx-rates .fxr-region { display:flex; flex-wrap:wrap; margin:0 0 8px; }
-#fx-rates .fxr-region-btn:first-child { border-radius:8px 0 0 8px; }
-#fx-rates .fxr-region-btn:last-child { border-radius:0 8px 8px 0; }
+/* 지도 지역 탭(전체·아시아·태평양·아메리카·유럽·중동). 전 세계 증시 지도 창의 지역 탭과 같은 모양: 테두리 없이 글자만, 선택하면 옅은 배경 알약. */
+#fx-rates .fxr-region { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 8px; }
+#fx-rates .fxr-region-btn { border:0; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:400; color:var(--ui-muted,#75838e); background:transparent; }
+#fx-rates .fxr-region-btn:last-child { border-right-width:0; }
+#fx-rates .fxr-region-btn.is-active { background:var(--ui-hover,#edf3f5); color:var(--ui-ink,#294958); font-weight:700; }
+html.dark #fx-rates .fxr-region-btn.is-active { color:var(--dk-text); background:var(--dk-hover); }
 #fx-rates .fxr-world-scroll svg { transition:opacity .2s; }
