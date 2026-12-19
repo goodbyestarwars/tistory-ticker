@@ -26,9 +26,9 @@
     var m = src && src.match(/^(.*\/)js\/stock-workspace\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261218-noverdict';
+  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261220-hoga-merge';
   var PROFILES_URL = BASE + 'data/company-profiles.js';
-  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261218-noverdict';
+  var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261220-trend';
   var API = 'https://goodbyestar.cloud';
   var FLOW_TTL_MS = 5 * 60 * 1000; // 서버 캐시와 같은 5분
   var TABS = [['flow', '수급'], ['news', '공시·뉴스'], ['company', '기업정보']];
@@ -169,7 +169,7 @@
       : quote.delayed ? '지연 시세(REST 조회)' + (clock ? ' · ' + clock + ' KST' : '')
       : clock ? '체결 ' + clock + ' KST' : '실시간 수신 · 체결시각 미제공';
     meta.querySelector('.ssw-head-time').textContent = text;
-    if (!summary.querySelector('.ssw-head-stats')) renderHeadStats();
+    if (!root.querySelector('#sswHeadStats')) renderHeadStats();
   }
 
   /* ───── 호가 패널의 시가·고가·저가 아래: 전일 대비·거래량(2026-11-12 사용자 지시로 오른쪽 요약 칸에서 옮김) ─────
@@ -242,11 +242,20 @@
     return '<div class="ssw-range"><span class="ssw-range-label">' + label + '</span><b class="down">' + fmt(lo) + '</b>'
       + '<span class="ssw-range-track" aria-hidden="true"><i style="left:' + pos.toFixed(1) + '%"></i></span><b class="up">' + fmt(hi) + '</b></div>';
   }
+  /* 2026-12-20 사용자 지시: 1일·52주 범위 막대와 오늘 흐름 카드를 호가창 위 시가·고가·저가 줄 아래로 합친다.
+     #ssSessionCandle은 stock-search.js가 내용만 다시 그리고 노드는 유지하므로 그 뒤 형제 자리에 둔다(없으면 다음 갱신 때 다시 시도). */
+  function placeInHoga(node) {
+    var anchor = root.querySelector('#sswSessionExtra') || root.querySelector('#ssSessionCandle');
+    if (!anchor || !anchor.parentNode) return;
+    var after = node.id === 'sswFlow' ? (root.querySelector('#sswHeadStats') || anchor) : anchor;
+    if (node.previousSibling !== after || node.parentNode !== after.parentNode) after.parentNode.insertBefore(node, after.nextSibling);
+  }
   function renderHeadStats() {
-    var summary = root.querySelector('#ssSummary');
-    if (!summary || !state.code || !isDomestic(state.code)) return;
-    var box = summary.querySelector('.ssw-head-stats');
-    if (!box) { box = doc.createElement('div'); box.className = 'ssw-head-stats'; summary.appendChild(box); }
+    if (!state.code || !isDomestic(state.code)) return;
+    var box = root.querySelector('#sswHeadStats');
+    if (!box) { box = doc.createElement('div'); box.id = 'sswHeadStats'; box.className = 'ssw-head-stats'; }
+    placeInHoga(box);
+    if (!box.parentNode) return;
     var live = liveQuote(), s = state.session || {};
     var dayLo = num(s.low), dayHi = num(s.high);
     if (live.price > 0) { if (dayLo) dayLo = Math.min(dayLo, live.price); if (dayHi) dayHi = Math.max(dayHi, live.price); }
@@ -289,6 +298,7 @@
         if (state.code !== code) return;
         var api = res[0], daily = res[1];
         renderHeadStats();
+        placeInHoga(el.flow);
         if (!daily) { el.flow.hidden = false; el.flow.innerHTML = '<p class="ssw-state">일봉 자료를 받으면 오늘 흐름을 표시합니다.</p>'; return; }
         var st = currentStrength();
         state.flowStrength = st;
@@ -301,7 +311,11 @@
         var how = '봉 모양·마감 위치·거래량·체결강도를 있는 그대로 보여 줍니다. 2024-07~2026-11 일반 종목 92만 개 일봉으로 시험한 결과, '
           + '봉 모양으로 다음 날 방향을 맞히지 못했습니다(망치형 다음 날 상승 42%, 전체 평균 45%). 그래서 오를지·내릴지 판정은 표시하지 않습니다. 장중 봉은 마감 뒤 확정됩니다.';
         el.flow.removeAttribute('data-verdict');
-        el.flow.innerHTML = '<div class="ssw-flow-main">' + candleSvg(r.candle)
+        var tr = api.trendOf ? api.trendOf(daily, liveQuote().price) : null;
+        var trendHtml = tr && tr.ok
+          ? '<div class="ssw-flow-trend is-' + tr.kind + '" title="종가와 20일·60일선의 위치, 20일선 기울기로 계산한 현재 추세입니다. 내일 방향 예측이 아닙니다."><span class="ssw-flow-title">현재 추세</span><b>' + tr.label + '</b><small>' + esc(tr.basis) + '</small></div>'
+          : '<div class="ssw-flow-trend is-flat"><span class="ssw-flow-title">현재 추세</span><small>' + esc(tr ? tr.reason : '계산 불가') + '</small></div>';
+        el.flow.innerHTML = trendHtml + '<div class="ssw-flow-main">' + candleSvg(r.candle)
           + '<div class="ssw-flow-verdict"><span class="ssw-flow-title">' + title + ' · ' + status + '</span>'
           + '<b class="ssw-flow-label flat">' + esc(r.pattern) + ' <small class="ssw-flow-pattern">' + esc(String(r.reasons[0].text).split(' · ').slice(1).join(' · ')) + '</small></b></div></div>'
           + '<dl class="ssw-flow-reasons">' + r.reasons.filter(function (x) { return x.label !== '봉 모양'; }).map(function (x) {
