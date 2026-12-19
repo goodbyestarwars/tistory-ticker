@@ -1,3 +1,8 @@
+## 2026-12-20 닉시관 불꽃 강화
+
+- 사용자 지시("불꽃을 좀 더 세게"). 왜곡 scale 11→20, 노이즈 주파수 변화 3s→1.8s, 불꽃 선 두께 7.5→9에 붉은 바깥 불꽃 층(.nx-flame--out) 추가, 위로 솟는 폭(scaleY 1.28)·속도(.55s) 상향.
+- 검증: 운영 화면(1024px) 주입 확인(라이트). 움직임·다크·모바일·저사양 성능 미확인. 배포: master 병합 → Pages 약 10분.
+
 ## 2026-12-20 닉시관 숫자 불꽃 효과
 
 - 사용자 지시("숫자에 불나는 효과"). `nixieTube()`에 feTurbulence+feDisplacementMap(SMIL 애니메이션)으로 일렁이는 불꽃 층(.nx-flame)과 전선 전체 깜빡임(.nx-fl) 추가, 관마다 지연을 달리해 불규칙하게. CSS는 `css/home-weekly-report.css`. `prefers-reduced-motion`이면 정지.
