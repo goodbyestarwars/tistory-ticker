@@ -1,3 +1,8 @@
+## 2026-12-20 닉시관 숫자 불꽃 효과
+
+- 사용자 지시("숫자에 불나는 효과"). `nixieTube()`에 feTurbulence+feDisplacementMap(SMIL 애니메이션)으로 일렁이는 불꽃 층(.nx-flame)과 전선 전체 깜빡임(.nx-fl) 추가, 관마다 지연을 달리해 불규칙하게. CSS는 `css/home-weekly-report.css`. `prefers-reduced-motion`이면 정지.
+- 검증: 운영 화면(1024px)에 JS·CSS 주입해 라이트/다크 확인, 카운트다운 경계 테스트·구문·UTF-8. 모바일·성능(저사양) 미확인. 배포: master 병합 → Pages 약 10분.
+
 ## 2026-12-20 닉시관 관 확대·발광 강화
 
 - 사용자 지시. `css/home-weekly-report.css` 관 폭 26–31→33–42px, 전선 굵기 3.4·5겹 발광·흰 코어·관 전체 번짐, 숫자 교체 깜빡임을 얕고 짧게(.78→1, .22s).
