@@ -1,7 +1,3 @@
-## 2026-12-20 AGENTS.md 공통 지침 갱신
-
-- 목적: 사용자 제공 ChatGPT용 공통 지침 반영. 변경: AGENTS.md 전면 교체(상단에 CLAUDE.md 우선·docs/ops·스킬 안내 유지, 존재하지 않던 SERVER_BACKTEST.md·BLOG_DESIGN_UI.md·TISTORY_AUTOMATION.md 참조를 docs/ops·스킬로 교정). 문서만, master 병합.
-
 ## 2026-12-20 CLAUDE.md 작업별 원본에 docs/ops 연결
 
 - 목적: 에이전트가 서버·MCP·블로그 운영 문서를 찾도록 함. 변경: 표 3줄 추가. 문서만, master 병합.
