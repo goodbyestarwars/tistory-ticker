@@ -920,7 +920,10 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
   text-align: center;
 }
 
-.weekend-dashboard .wd-countdown-label, .weekend-dashboard [data-wd-open] {
+/* 2026-12-20 사용자 지시: 개장 시각 문구는 화면에서 숨긴다(JS가 값은 계속 채운다). */
+.weekend-dashboard [data-wd-open] { display: none; }
+
+.weekend-dashboard .wd-countdown-label {
   display: block;
   font-size: 11px;
   color: var(--wd-banner-sub);
