@@ -90,3 +90,13 @@ html.dark .wm-map-card { stroke:var(--dk-line); }
 .wm-dialog[open]:not(.wm-rotated):not(.wm-popup) { animation: wm-dialog-in .28s cubic-bezier(.2, .8, .2, 1); }
 .wm-dialog[open]::backdrop { animation: wm-backdrop-in .28s ease; }
 @media (prefers-reduced-motion: reduce) { .wm-dialog[open], .wm-dialog[open]::backdrop { animation: none; } }
+
+/* 2026-12-19 지역 탭을 환율 지도 탭과 같은 붙은 막대 모양으로 맞춘다(테두리 + 선택 시 진한 배경·흰 글자). */
+.wm-toolbar nav { gap:0; flex-wrap:nowrap; }
+.wm-toolbar nav button { border:1px solid var(--ui-ink,#192329); border-right-width:0; border-radius:0; padding:7px 14px; font-size:13px; font-weight:700; color:var(--ui-ink,#192329); white-space:nowrap; }
+.wm-toolbar nav button:first-child { border-radius:9px 0 0 9px; }
+.wm-toolbar nav button:last-child { border-right-width:1px; border-radius:0 9px 9px 0; }
+.wm-toolbar nav button[aria-pressed=true] { background:var(--ui-ink,#192329); color:#fff; }
+html.dark .wm-toolbar nav button { border-color:var(--dk-text,#e6e9ec); color:var(--dk-text,#e6e9ec); }
+html.dark .wm-toolbar nav button[aria-pressed=true] { background:var(--dk-text,#e6e9ec); color:var(--dk-bg,#111); }
+@media (max-width:720px) { .wm-toolbar nav button { padding:7px 10px; font-size:12px; } }
