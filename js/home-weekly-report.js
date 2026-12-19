@@ -1049,7 +1049,7 @@
           var pair = clock.querySelector('[data-wd-unit="' + i + '"]');
           var digits = String(value).padStart(2, '0');
           if (pair.textContent === digits) return;
-          pair.innerHTML = digits.split('').map(function (digit) { return '<span class="wd-flip-digit is-changing">' + digit + '</span>'; }).join('');
+          pair.innerHTML = digits.split('').map(function (digit) { return '<span class="wd-flip-digit is-changing" data-d="' + digit + '">' + digit + '</span>'; }).join('');
         });
         clock.setAttribute('aria-label', total == null ? '거래일 캘린더 확인 필요' : values[0] + '일 ' + values[1] + '시간 ' + values[2] + '분 ' + values[3] + '초 남음');
         var nextDay = root.querySelector('[data-wd-next-trading]');
