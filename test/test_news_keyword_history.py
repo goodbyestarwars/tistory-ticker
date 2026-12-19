@@ -63,7 +63,7 @@ class KeywordHistoryTests(unittest.TestCase):
 
     def test_expired_evidence_removed_but_month_counts_retained(self):
         history.store_facts([self.fact('old-one','2026-11-01'),self.fact('old-two','2026-11-02'),
-                             self.fact('ttl','2026-11-26')],self.now)
+                             self.fact('ttl','2026-11-14')],self.now)
         result=history.snapshot('month','2026-11-15',now=self.now)
         self.assertEqual(result['keywords'][0]['count'],3)
         self.assertEqual(result['keywords'][0]['articles'],[])
@@ -71,6 +71,16 @@ class KeywordHistoryTests(unittest.TestCase):
         self.assertNotIn(b'https://example.test',raw)
         with closing(sqlite3.connect(self.path)) as conn:
             self.assertEqual(conn.execute('SELECT COUNT(*) FROM facts WHERE evidence IS NOT NULL').fetchone()[0],0)
+
+    def test_evidence_kept_21_days_then_removed(self):
+        # now=12-06: 11-16 is within 21 days (kept), 11-15 is the date-granular boundary (removed).
+        history.store_facts([self.fact('keep','2026-11-16'),self.fact('drop','2026-11-15')],self.now)
+        with closing(sqlite3.connect(self.path)) as conn:
+            rows=dict(conn.execute('SELECT day,evidence IS NOT NULL FROM facts'))
+        self.assertEqual(rows,{'2026-11-16':1,'2026-11-15':0})
+        result=history.snapshot('month','2026-11-15',now=self.now)
+        self.assertEqual(result['evidenceRetentionDays'],21)
+        self.assertEqual([a['url'] for a in result['keywords'][0]['articles']],['https://example.test/keep'])
 
     def test_empty_missing_db_no_creation_future_or_invalid_date_rejected(self):
         self.assertEqual(history.snapshot(now=self.now)['keywords'],[])

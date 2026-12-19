@@ -2,7 +2,8 @@
 """Keyword facts from the existing news fetches; no new feed or polling loop.
 
 Browser JS owns extraction. Persist hashed identities and extracted words for 400
-days, with headline/link evidence for at most 10 days by publication time.
+days, with headline/link evidence for at most 21 days by publication time
+(the Naver Search API terms cap server-side history storage at 21 days).
 Reads never collect, translate, backfill or write. This is a collected sample,
 not a complete news census; missing periods are null, never fabricated zeroes.
 """
@@ -21,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 DB_FILE = HERE / 'news_keyword_history.db'
 KST = timezone(timedelta(hours=9))
 VERSION = 'headline-facts-v1'
+EVIDENCE_DAYS = 21  # 네이버 검색 API 약관: 서버 보관 이력 조회 목적 최대 21일
 _lock = threading.Lock()
 _memo = {}
 LOG = logging.getLogger(__name__)
@@ -101,7 +103,7 @@ def capture(market, items, now=None):
 def store_facts(facts, now=None):
     current = now or datetime.now(KST)
     cutoff = (current - timedelta(days=400)).date().isoformat()
-    evidence_cutoff = current - timedelta(days=10)
+    evidence_cutoff = current - timedelta(days=EVIDENCE_DAYS)
     conn = _connect()
     count = 0
     try:
@@ -130,7 +132,7 @@ def store_facts(facts, now=None):
                 ))
                 count += 1
             conn.execute('DELETE FROM facts WHERE day < ?', (cutoff,))
-            # Date-granular conservative expiry is at least as strict as 10 days.
+            # Date-granular conservative expiry is at least as strict as EVIDENCE_DAYS.
             conn.execute('UPDATE facts SET evidence=NULL WHERE day <= ?', (evidence_cutoff.date().isoformat(),))
             conn.execute('INSERT OR IGNORE INTO metadata VALUES (?,?)', ('collectionStartedAt', current.isoformat()))
             conn.execute('INSERT OR REPLACE INTO metadata VALUES (?,?)', ('lastCapturedAt', current.isoformat()))
@@ -191,7 +193,7 @@ def snapshot(period='week', anchor=None, market='all', now=None):
             key = word['key']
             labels[key] = word
             bucket['counts'][key] = bucket['counts'].get(key, 0) + 1
-            if row['evidence'] and row['day'] > (current-timedelta(days=10)).date().isoformat():
+            if row['evidence'] and row['day'] > (current-timedelta(days=EVIDENCE_DAYS)).date().isoformat():
                 bucket['evidence'].setdefault(key, []).append(json.loads(row['evidence']))
     selected, previous = buckets[-1], buckets[-2]
     words = []
@@ -211,7 +213,7 @@ def snapshot(period='week', anchor=None, market='all', now=None):
                 previousArticleCount=previous['articleCount'], totalKeywords=len(words), keywords=words[:80],
                 periods=buckets, availableStart=available[0], availableEnd=available[1],
                 collectionStartedAt=metadata.get('collectionStartedAt'), lastCapturedAt=metadata.get('lastCapturedAt'),
-                partial=True, timeZone='Asia/Seoul', evidenceRetentionDays=10,
+                partial=True, timeZone='Asia/Seoul', evidenceRetentionDays=EVIDENCE_DAYS,
                 note='수집 기사 표본입니다. 과거 자료는 현재 남아 있는 기사만 포함하며, 미수집 기간은 집계 없음으로 표시합니다.')
 
 

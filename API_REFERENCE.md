@@ -205,7 +205,7 @@ GAS `getStrategyScanResult`와 필드 projection이 같다. 파일 mtime별 JSON
 
 ### `GET /news-keyword-history`
 
-2026-12-06: 공개·IP당 분당30회. `period=day|week|month`(기본week), `date=YYYY-MM-DD`(기본KST오늘·미래/잘못된 날짜400), `market=all|domestic|us|official|crypto`(기본all, all은한국+미국). `data`에 `version:headline-facts-v1`, 기간start/end(양끝 포함), articleCount, previousArticleCount, keywords(최소2건·상위80개), periods, availableStart/End, collectionStartedAt/lastCapturedAt, partial:true, timeZone:Asia/Seoul을 반환한다. 키워드의key/text/kind/group/relation/count/previousCount/articles/series를 제공하며 series는14일/8주/6개월의start/end/articleCount/count다. 미집계null과 수집 기사 안 미언급0을 구분한다. articles는발행일10일 내 대표최대5건, 이후집계만남긴다. 수집표본·과거부분범위이며 완전수집/관심도/긍부정 점수가 아니다. SQLite읽기전용·공급자/번역/백필/저장/폴링 없음.
+2026-12-06: 공개·IP당 분당30회. `period=day|week|month`(기본week), `date=YYYY-MM-DD`(기본KST오늘·미래/잘못된 날짜400), `market=all|domestic|us|official|crypto`(기본all, all은한국+미국). `data`에 `version:headline-facts-v1`, 기간start/end(양끝 포함), articleCount, previousArticleCount, keywords(최소2건·상위80개), periods, availableStart/End, collectionStartedAt/lastCapturedAt, partial:true, timeZone:Asia/Seoul을 반환한다. 키워드의key/text/kind/group/relation/count/previousCount/articles/series를 제공하며 series는14일/8주/6개월의start/end/articleCount/count다. 미집계null과 수집 기사 안 미언급0을 구분한다. articles는발행일21일 내(네이버 검색 API 약관 서버 보관 상한) 대표최대5건, 이후집계만남긴다. 수집표본·과거부분범위이며 완전수집/관심도/긍부정 점수가 아니다. SQLite읽기전용·공급자/번역/백필/저장/폴링 없음.
 
 ### `GET /news-momentum/{code}`
 
