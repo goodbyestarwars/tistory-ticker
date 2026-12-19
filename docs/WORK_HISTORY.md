@@ -1,3 +1,9 @@
+## 2026-12-19 MARKET CLOSED 배너 안쪽 여백 복구
+
+- 원인: `--closed-card-pad`가 미정의 `--ui-card-padding-lg`를 가리켜 배너 padding이 0이었다(운영 실측 padding 0px).
+- 변경: `css/home-weekly-report.css` 배너 padding을 `18px 28px`로 명시. 다른 카드의 같은 변수 사용처(뉴스 카드 등)는 건드리지 않음 — 미정의 변수 정리는 별도 확인 필요.
+- 검증: 운영 화면(1024px)에 CSS 주입해 여백·정렬 확인, 높이 약 173px. 모바일·다크 미확인. 배포: master 병합 → Pages 약 10분.
+
 ## 2026-12-19 닉시관 숫자 글라스 효과·휴장 배너 높이 축소
 
 - 목적: 사용자 지시("숫자를 글라스 효과", "MARKET CLOSED 네모박스가 세로로 크다").
