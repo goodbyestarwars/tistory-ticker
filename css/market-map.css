@@ -133,7 +133,7 @@ html.dark #market-temp .mtm .mtm-detail-open {background:var(--dk-text);color:va
   #market-temp .mtm-node-list {max-height:260px;}
   #market-temp .mtm-search-label {flex-basis:100%;}
   #market-temp .mtm-chart-top {align-items:start;gap:7px;}
-  #market-temp .mtm-chart svg {min-width:650px;}
+  #market-temp .mtm-chart svg {min-width:0;}
   #market-temp .mtm-chart {scrollbar-width:thin;}
 }
 @media (prefers-reduced-motion:reduce) {
@@ -154,6 +154,8 @@ html.dark #market-temp .mtm .mtm-detail-open {background:var(--dk-text);color:va
 #market-temp .mtm-quadrant-period {fill:var(--mtm-muted);}
 #market-temp .mtm-chart-actions {flex-wrap:wrap;}
 #market-temp .mtm-chart-actions button[data-mtm-zoom="reset"] {width:auto;padding-inline:9px;}
+#market-temp .mtm-zoom-group {display:inline-flex;align-items:center;gap:9px;flex:none;white-space:nowrap;}
+#market-temp .mtm-zoom-group output {white-space:nowrap;}
 
 /* Keep viewport guides and company labels readable at every zoom level. */
 #market-temp .mtm-quadrant {font-size:12px;font-weight:600;}
