@@ -13,6 +13,14 @@
     return 'rgb(' + lerp(from[0], to[0], t) + ',' + lerp(from[1], to[1], t) + ',' + lerp(from[2], to[2], t) + ')';
   }
   // 상승 빨강·하락 파랑(사이트 공통 의미색), 등락률 크기에 따라 옅은→진한 단계.
+  // 2026-12-19 사용자 지시: 섹터 점도 소속 종목 평균 등락률로 색을 낸다(종목과 같은 빨강/파랑, 평균이라 3%에서 최대 진하기). 시세 미확인은 기존 녹색.
+  function groupColor(rate) {
+    if (rate === null || rate === undefined || !isFinite(rate)) return null;
+    var t = Math.min(1, Math.abs(rate) / 3);
+    if (rate > 0) return mix([232, 150, 142], [196, 52, 44], t);
+    if (rate < 0) return mix([140, 176, 226], [20, 84, 186], t);
+    return 'rgb(154,163,173)';
+  }
   function stockColor(rate) {
     if (rate === null || rate === undefined || !isFinite(rate)) return 'rgb(154,163,173)';
     var t = Math.min(1, Math.abs(rate) / 6);
@@ -239,8 +247,9 @@
         var on = !ns || ns.has(n);
         if (n.kind === 'group') {
           ctx.globalAlpha = on ? 1 : .22;
-          ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 3, 0, 7); ctx.fillStyle = T.groupHalo; ctx.fill();
-          ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7); ctx.fillStyle = T.group; ctx.fill();
+          var gc = groupColor(n.rate);
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 3, 0, 7); ctx.fillStyle = gc ? gc.replace('rgb(', 'rgba(').replace(')', ',.18)') : T.groupHalo; ctx.fill();
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7); ctx.fillStyle = gc || T.group; ctx.fill();
         } else {
           ctx.globalAlpha = on ? 1 : T.dim;
           ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7); ctx.fillStyle = stockColor(n.rate); ctx.fill();
