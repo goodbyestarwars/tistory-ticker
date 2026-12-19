@@ -54,6 +54,30 @@
    * @param {Object} live  { price, open, high, low, volume } - 실시간 값(없으면 일봉 그대로)
    * @param {Object} opts  { now } 시험용 시각
    */
+  /* 현재 추세(2026-12-20 사용자 지시: 상승·하락 추세 계산 표시는 꼭 필요). 내일 방향을 맞히는 예측이 아니라 지금까지의 흐름 설명이다.
+     종가·20일선·60일선의 위치와 20일선 기울기(5거래일 전 대비)로 다섯 모양을 나눈다. 고정 봉 수가 아니라 선의 순서와 방향을 본다. */
+  function trendOf(daily, live) {
+    var closes = (Array.isArray(daily) ? daily : []).map(function (b) { return b ? num(b.close) : null; }).filter(function (v) { return v > 0; });
+    if (num(live) > 0 && closes.length) closes[closes.length - 1] = +live;
+    function ma(n, end) { if (end < n) return null; var t = 0; for (var i = end - n; i < end; i++) t += closes[i]; return t / n; }
+    var n = closes.length;
+    if (n < 25) return { ok: false, reason: '추세 계산에는 일봉 25개 이상이 필요합니다.' };
+    var c = closes[n - 1], m20 = ma(20, n), m20b = ma(20, n - 5), m60 = ma(60, n), m60b = n >= 65 ? ma(60, n - 5) : null;
+    var slope20 = m20 / m20b - 1, slope60 = m60 != null && m60b != null ? m60 / m60b - 1 : null;
+    var above20 = c >= m20, upSlope = slope20 > 0.002, downSlope = slope20 < -0.002;
+    var above60 = m60 == null ? null : c >= m60, stack = m60 == null ? null : m20 >= m60;
+    var kind, label;
+    if (above20 && upSlope && stack !== false && above60 !== false) { kind = 'up'; label = '상승 추세'; }
+    else if (!above20 && downSlope && stack !== true && above60 !== true) { kind = 'down'; label = '하락 추세'; }
+    else if (!above20 && (stack === true || upSlope) && above60 !== false) { kind = 'pullback'; label = '상승 중 조정'; }
+    else if (above20 && (stack === false || downSlope) && above60 !== true) { kind = 'rebound'; label = '하락 중 반등'; }
+    else { kind = 'flat'; label = '추세 전환·횡보'; }
+    var basis = ['종가 20일선 ' + (above20 ? '위' : '아래')];
+    if (m60 != null) basis.push('60일선 ' + (above60 ? '위' : '아래'));
+    basis.push('20일선 ' + (upSlope ? '상승' : downSlope ? '하락' : '횡보'));
+    return { ok: true, kind: kind, label: label, basis: basis.join(' · '), ma20: m20, ma60: m60, slope20: slope20, slope60: slope60 };
+  }
+
   function analyze(daily, live, opts) {
     opts = opts || {};
     var bars = (Array.isArray(daily) ? daily : []).filter(function (b) {
@@ -154,5 +178,5 @@
     };
   }
 
-  global.NineCandleFlow = { analyze: analyze, shapeOf: shapeOf, WICK_MULT: WICK_MULT };
+  global.NineCandleFlow = { analyze: analyze, trendOf: trendOf, shapeOf: shapeOf, WICK_MULT: WICK_MULT };
 })(typeof window !== 'undefined' ? window : globalThis);

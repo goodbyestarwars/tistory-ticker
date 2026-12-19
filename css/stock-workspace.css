@@ -549,3 +549,29 @@ html.dark #stock-search.ss-workspace #order-book :is(#obBookProvenance, #obBreak
 /* 2026-12-18 오늘 흐름 방향 판정 제거: 모양 이름 옆 설명은 작고 흐리게(판정 색 없음). */
 #stock-search.ss-workspace .ssw-flow-label small.ssw-flow-pattern { margin-left: 4px; color: var(--ui-muted); font-size: 12px; font-weight: 500; }
 html.dark #stock-search.ss-workspace .ssw-flow-label small.ssw-flow-pattern { color: var(--dk-mute); }
+
+/* 2026-12-20 사용자 지시: 범위 막대·오늘 흐름 카드를 호가창(왼쪽 열) 위 시가·고가·저가 줄 아래로 합친다. 좁은 열이라 세로로 쌓는다. */
+#stock-search.ss-workspace .ss-panel-left > .ssw-head-stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0 0 8px; padding: 0 2px 8px; border-top: 0; border-bottom: 1px solid var(--ui-rule); font-size: 12px; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-head-stats .ssw-range { grid-template-columns: 52px minmax(0, 1fr) 56px minmax(0, 1fr); gap: 6px; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-head-stats .ssw-range-vol { grid-template-columns: 52px max-content minmax(0, max-content); }
+#stock-search.ss-workspace .ss-panel-left > .ssw-head-stats .ssw-range-track { width: 100%; min-width: 0; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-head-stats .ssw-range b { font-size: 12px; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-flow .ssw-flow-main { grid-template-columns: 24px minmax(0, 1fr); }
+#stock-search.ss-workspace .ss-panel-left > .ssw-flow .ssw-flow-label { font-size: 16px; white-space: normal; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-flow .ssw-flow-reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-flow .ssw-flow-reasons > div { min-width: 0; padding: 0; border-left: 0; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-flow .ssw-flow-reasons dd { white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+#stock-search.ss-workspace .ss-panel-left > .ssw-flow .ssw-flow-info { justify-self: start; }
+html.dark #stock-search.ss-workspace .ss-panel-left > .ssw-head-stats { border-color: var(--dk-line); }
+
+/* 현재 추세(상승·하락 추세 계산 표시): 오늘 흐름 카드 맨 위. 예측이 아니라 지금까지의 흐름이다. */
+#stock-search.ss-workspace .ssw-flow-trend { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 10px; grid-column: 1 / -1; padding-bottom: 8px; border-bottom: 1px solid var(--ui-rule); }
+#stock-search.ss-workspace .ssw-flow-trend b { font-size: 18px; font-weight: 800; }
+#stock-search.ss-workspace .ssw-flow-trend small { grid-column: 1 / -1; color: var(--ui-muted); font-size: 12px; line-height: 1.4; }
+#stock-search.ss-workspace .ssw-flow-trend.is-up b, #stock-search.ss-workspace .ssw-flow-trend.is-rebound b { color: var(--num-up, #d92d20); }
+#stock-search.ss-workspace .ssw-flow-trend.is-down b, #stock-search.ss-workspace .ssw-flow-trend.is-pullback b { color: var(--num-down, #1d5fd1); }
+html.dark #stock-search.ss-workspace .ssw-flow-trend { border-color: var(--dk-line); }
+html.dark #stock-search.ss-workspace .ssw-flow-trend small { color: var(--dk-mute); }
+html.dark #stock-search.ss-workspace :is(.ssw-flow-trend.is-up, .ssw-flow-trend.is-rebound) b { color: var(--dk-up) !important; }
+html.dark #stock-search.ss-workspace :is(.ssw-flow-trend.is-down, .ssw-flow-trend.is-pullback) b { color: var(--dk-down) !important; }
