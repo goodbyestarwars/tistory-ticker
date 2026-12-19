@@ -26,7 +26,7 @@
     var m = src && src.match(/^(.*\/)js\/stock-workspace\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261220-hoga-merge';
+  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261220-vol-bars';
   var PROFILES_URL = BASE + 'data/company-profiles.js';
   var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261220-trend';
   var API = 'https://goodbyestar.cloud';
@@ -253,6 +253,36 @@
     var after = node.id === 'sswFlow' ? (root.querySelector('#sswHeadStats') || anchor) : anchor;
     if (node.previousSibling !== after || node.parentNode !== after.parentNode) after.parentNode.insertBefore(node, after.nextSibling);
   }
+  /* 2026-12-20 사용자 요청(거래량 숫자 줄이 보기 불편): 오늘·전일 거래량을 같은 눈금 막대로, 20일 평균은 세로선으로.
+     전일은 기존 전일 대비 %에서 역산하고(새 요청 없음), 20일 평균은 이미 받은 일봉(state.daily)의 오늘 이전 20일만 쓴다. */
+  function volText(v) {
+    if (!(v > 0)) return '—';
+    if (v >= 1e8) return (v / 1e8).toFixed(v >= 1e9 ? 0 : 1) + '억주';
+    if (v >= 1e4) return Math.round(v / 1e4).toLocaleString('ko-KR') + '만주';
+    return Math.round(v).toLocaleString('ko-KR') + '주';
+  }
+  function volumeBarsHtml(vol, pct) {
+    if (!(vol > 0)) return '';
+    var prev = pct != null && pct > -100 ? vol / (1 + pct / 100) : null;
+    var avg = null;
+    if (state.daily && state.dailyCode === state.code) {
+      var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      var past = state.daily.filter(function (d) { return String(d.date || '').slice(0, 10) < today && num(d.volume) > 0; }).slice(-20);
+      if (past.length >= 10) avg = past.reduce(function (sum, d) { return sum + num(d.volume); }, 0) / past.length;
+    }
+    var max = Math.max(vol, prev || 0, avg || 0);
+    function row(label, v, cls) {
+      return '<div class="ssw-vol-row"><span class="ssw-vol-label">' + label + '</span><span class="ssw-vol-track" aria-hidden="true"><i class="' + cls + '" style="width:' + (v / max * 100).toFixed(1) + '%"></i>'
+        + (avg ? '<em style="left:' + (avg / max * 100).toFixed(1) + '%"></em>' : '') + '</span><b>' + volText(v) + '</b></div>';
+    }
+    var t = pct == null ? '' : tone(pct).trim();
+    var head = '<div class="ssw-vol-head"><span class="ssw-range-label">거래량</span>'
+      + (pct != null ? '<small class="' + t + '">전일 대비 ' + (pct > 0 ? '+' : '') + Number(pct).toFixed(Math.abs(pct) < 10 ? 1 : 0) + '%</small>' : '')
+      + (avg ? '<small class="ssw-vol-avg">20일 평균의 ' + (vol / avg * 100).toFixed(0) + '%' + '</small>' : '') + '</div>';
+    return '<div class="ssw-vol" role="group" aria-label="거래량 ' + esc(fmt(vol)) + '주' + (prev ? ', 전일 ' + esc(fmt(prev)) + '주' : '') + (avg ? ', 20일 평균 ' + esc(fmt(avg)) + '주' : '') + '">'
+      + head + row('오늘', vol, 'today ' + t) + (prev ? row('전일', prev, 'prev') : '')
+      + (avg ? '<p class="ssw-vol-note"><em aria-hidden="true"></em>세로선 20일 평균 ' + volText(avg) + '</p>' : '') + '</div>';
+  }
   function renderHeadStats() {
     if (!state.code || !isDomestic(state.code)) return;
     var box = root.querySelector('#sswHeadStats');
@@ -274,9 +304,7 @@
       if (live.price > 0 && yearHi != null) { yearHi = Math.max(yearHi, live.price); yearLo = Math.min(yearLo, live.price); }
     }
     var vol = num(s.volume);
-    box.innerHTML = rangeHtml('1일 범위', dayLo, dayHi, live.price) + rangeHtml('52주 범위', yearLo, yearHi, live.price)
-      + (vol > 0 ? '<div class="ssw-range ssw-range-vol"><span class="ssw-range-label">거래량</span><b>' + fmt(vol) + '주</b>'
-        + (num(s.volumeChangePct) != null ? '<small class="' + tone(s.volumeChangePct).trim() + '">전일 대비 ' + (s.volumeChangePct > 0 ? '+' : '') + Number(s.volumeChangePct).toFixed(Math.abs(s.volumeChangePct) < 10 ? 1 : 0) + '%</small>' : '') + '</div>' : '');
+    box.innerHTML = rangeHtml('1일 범위', dayLo, dayHi, live.price) + rangeHtml('52주 범위', yearLo, yearHi, live.price) + volumeBarsHtml(vol, num(s.volumeChangePct));
     box.hidden = !box.innerHTML;
   }
 
