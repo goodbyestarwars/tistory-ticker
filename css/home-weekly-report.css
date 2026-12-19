@@ -940,50 +940,95 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
 
 .weekend-dashboard .wd-flip-unit small {
   display: block;
-  margin-top: 6px;
-  color: #d2ae55;
+  margin-top: 8px;
+  color: var(--nx-label);
   font-size: 10px;
+}
+
+/* 2026-12-19 사용자 지시: 카운트다운을 닉시관(Nixie tube) 모양으로. 색은 라이트/다크 각각 따로 잡는다.
+   마크업(.wd-flip-pair > .wd-flip-digit)과 JS는 그대로, 한 자리 = 유리관 하나. */
+.weekend-dashboard .wd-flip-clock {
+  --nx-glass: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 30%, rgba(255,255,255,.04) 70%, rgba(255,255,255,.4));
+  --nx-glass-line: #c9bda8;
+  --nx-window: radial-gradient(ellipse at 50% 55%, #4a2a14 0%, #2b180c 62%, #1a0e06 100%);
+  --nx-mesh: rgba(255,170,90,.11);
+  --nx-digit: #ffb25e;
+  --nx-glow-a: rgba(255,140,40,.9);
+  --nx-glow-b: rgba(255,110,20,.45);
+  --nx-base: linear-gradient(#d8cdb8, #a89a80);
+  --nx-base-line: #8c7e66;
+  --nx-shadow: 0 6px 8px -4px rgba(90,60,20,.35);
+  --nx-label: #8a6a2f;
+  --nx-dot: #e2701a;
+}
+html.dark .weekend-dashboard .wd-flip-clock {
+  --nx-glass: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.03) 30%, rgba(255,255,255,.02) 70%, rgba(255,255,255,.16));
+  --nx-glass-line: #5a4a3a;
+  --nx-window: radial-gradient(ellipse at 50% 55%, #2c1608 0%, #170b04 62%, #0b0502 100%);
+  --nx-mesh: rgba(255,150,70,.09);
+  --nx-digit: #ff9d3f;
+  --nx-glow-a: rgba(255,120,20,1);
+  --nx-glow-b: rgba(255,90,10,.6);
+  --nx-base: linear-gradient(#4a4238, #1d1912);
+  --nx-base-line: #6b5c48;
+  --nx-shadow: 0 8px 14px -6px rgba(255,110,30,.4);
+  --nx-label: #d2a35a;
+  --nx-dot: #ff9d3f;
 }
 
 .weekend-dashboard .wd-flip-pair {
   display: flex;
-  gap: 3px;
-  perspective: 300px;
+  gap: 4px;
 }
 
 .weekend-dashboard .wd-flip-digit {
   position: relative;
   display: grid;
   place-items: center;
-  width: clamp(22px,2.5vw,36px);
-  height: clamp(38px,4vw,54px);
-  border: 1px solid #414141;
-  border-radius: 4px;
-  background: linear-gradient(#252525 0%,#080808 49%,#353535 50%,#161616 100%);
-  color: #f1f4f8;
-  box-shadow: 0 2px 3px #0008,inset 0 0 0 2px #111;
-  font-size: clamp(28px,3.1vw,42px);
-  font-weight: 700;
+  width: clamp(26px,2.6vw,38px);
+  height: clamp(54px,5vw,72px);
+  padding-bottom: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--nx-glass-line);
+  border-radius: 999px 999px 7px 7px / 40% 40% 7px 7px;
+  background:
+    var(--nx-glass),
+    repeating-linear-gradient(0deg, transparent 0 3px, var(--nx-mesh) 3px 4px),
+    repeating-linear-gradient(90deg, transparent 0 3px, var(--nx-mesh) 3px 4px),
+    var(--nx-window);
+  background-clip: padding-box;
+  color: var(--nx-digit);
+  box-shadow: var(--nx-shadow), inset 0 0 8px rgba(0,0,0,.45);
+  font-size: clamp(26px,2.9vw,40px);
+  font-weight: 300;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 2px var(--nx-digit), 0 0 8px var(--nx-glow-a), 0 0 18px var(--nx-glow-b);
 }
 
+/* 관 아래 받침(소켓) */
 .weekend-dashboard .wd-flip-digit::after {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: #000b;
-  box-shadow: 0 1px #ffffff18;
+  left: -2px;
+  right: -2px;
+  bottom: -4px;
+  height: 7px;
+  border: 1px solid var(--nx-base-line);
+  border-radius: 2px 2px 4px 4px;
+  background: var(--nx-base);
 }
 
 .weekend-dashboard .wd-flip-digit.is-changing {
-  animation: wd-flip .35s ease-out;
+  animation: wd-nixie .5s ease-out;
 }
 
-@keyframes wd-flip { from { transform: rotateX(-35deg); opacity: .65; } to { transform: rotateX(0); opacity: 1; } }
+@keyframes wd-nixie {
+  0% { opacity: .35; text-shadow: 0 0 2px var(--nx-digit); }
+  35% { opacity: 1; }
+  55% { opacity: .7; }
+  100% { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) { .weekend-dashboard .wd-flip-digit.is-changing { animation: none; } }
 @media (max-width: 767px) {
   .weekend-dashboard .wd-header {
@@ -1021,9 +1066,9 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
   }
 
   .weekend-dashboard .wd-flip-digit {
-    width: clamp(23px,6vw,36px);
-    height: 46px;
-    font-size: 34px;
+    width: clamp(24px,6.4vw,36px);
+    height: 58px;
+    font-size: 30px;
   }
 
 }
@@ -1031,9 +1076,10 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
 .weekend-dashboard .wd-flip-unit + .wd-flip-unit::before {
   content: ":";
   position: absolute;
-  left: -10px;
-  top: 8px;
-  color: var(--wd-banner-sub);
+  left: -11px;
+  top: 14px;
+  color: var(--nx-dot);
+  text-shadow: 0 0 6px var(--nx-glow-a);
   font-size: 23px;
 }
 
