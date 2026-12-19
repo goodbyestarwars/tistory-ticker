@@ -1271,19 +1271,23 @@ html.dark #foreign-flow .ff-draw-tools .is-active { background:var(--dk-text); b
 #foreign-flow .ff-bar-label { font-size: 9px; fill: #999; }
 
 /* ---- 뉴스·검색 관심도 모멘텀 탭 ---- */
+/* 2026-12-20 사용자: 연한 파랑 박스(AI 느낌)를 빼고 다른 카드 제목처럼 글자·아래 구분선만 둔다. */
 #foreign-flow .ff-momentum-intro {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 13px 15px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 2px 0 10px;
   margin-bottom: 12px;
-  border: 1px solid #dbe7f3;
-  border-radius: 10px;
-  background: #f7fafd;
+  border: 0;
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 0;
+  background: none;
 }
-#foreign-flow .ff-momentum-intro b { font-size: 14px; color: #0c447c; }
-#foreign-flow .ff-momentum-intro span { font-size: 12px; line-height: 1.55; color: #667085; }
+#foreign-flow .ff-momentum-intro b { font-size: 15px; color: #111827; }
+#foreign-flow .ff-momentum-intro span { font-size: 12px; line-height: 1.55; color: #6b7280; word-break: keep-all; }
 #foreign-flow .ff-momentum-intro .ff-momentum-coverage {
+  flex-basis: 100%;
   margin-top: 3px;
   padding-top: 6px;
   border-top: 1px solid rgba(12, 68, 124, .12);
@@ -2162,7 +2166,7 @@ html.dark #foreign-flow .ff-panel-detail-link {
   color: var(--dk-down) !important;
 }
 html.dark #foreign-flow .ff-panel-detail-link:hover { background: var(--dk-active) !important; }
-html.dark #foreign-flow .ff-momentum-intro,
+html.dark #foreign-flow .ff-momentum-intro { background: none; border-color: var(--dk-line); }
 html.dark #foreign-flow .ff-momentum-card,
 html.dark #foreign-flow .ff-momentum-empty {
   background: var(--dk-card) !important;
@@ -3163,3 +3167,51 @@ html.dark :is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini {
   :is(#foreign-flow, .ff-vp-host) .ff-apt-split .ff-apt-simple-row { grid-template-columns:92px minmax(0, 1fr) 86px; }
   :is(#foreign-flow, .ff-vp-host) .ff-apt-split .ff-apt-simple-markers { grid-column:1 / -1; }
 }
+
+/* 2026-12-20 | 종목분석 차트 탭: 큰 캔들 차트 대신 종가 흐름 단순 그래프. 선은 화면 폭과 무관하게 얇게(non-scaling-stroke). */
+#foreign-flow .ff-simple-price { margin-top:8px; }
+#foreign-flow .ff-simple-price-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; margin-bottom:10px; }
+#foreign-flow .ff-simple-price-periods { display:flex; flex-wrap:wrap; gap:4px; }
+#foreign-flow .ff-simple-price-sum { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:12px; color:#64748b; word-break:keep-all; }
+#foreign-flow .ff-simple-price-sum b { font-size:15px; }
+#foreign-flow .ff-simple-price-sum b.up { color:var(--num-up); }
+#foreign-flow .ff-simple-price-sum b.down { color:var(--num-down); }
+#foreign-flow .ff-simple-price-plot { position:relative; height:220px; }
+#foreign-flow .ff-simple-price-svg { display:block; width:100%; height:100%; overflow:visible; }
+#foreign-flow .ff-simple-price-line { fill:none; stroke-width:1.5; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+#foreign-flow .ff-simple-price-svg.is-up .ff-simple-price-line { stroke:var(--num-up); }
+#foreign-flow .ff-simple-price-svg.is-down .ff-simple-price-line { stroke:var(--num-down); }
+#foreign-flow .ff-simple-price-svg.is-flat .ff-simple-price-line { stroke:#64748b; }
+#foreign-flow .ff-simple-price-area { stroke:none; opacity:.08; }
+#foreign-flow .ff-simple-price-svg.is-up .ff-simple-price-area { fill:var(--num-up); }
+#foreign-flow .ff-simple-price-svg.is-down .ff-simple-price-area { fill:var(--num-down); }
+#foreign-flow .ff-simple-price-svg.is-flat .ff-simple-price-area { fill:#64748b; }
+#foreign-flow .ff-simple-price-base { stroke:#94a3b8; stroke-width:1; stroke-dasharray:4 4; vector-effect:non-scaling-stroke; }
+#foreign-flow .ff-simple-price-dot { position:absolute; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:#fff; border:1.5px solid #475569; }
+#foreign-flow .ff-simple-price-dates { display:flex; justify-content:space-between; gap:12px; margin-top:6px; font-size:11.5px; color:#64748b; font-variant-numeric:tabular-nums; }
+#foreign-flow .ff-simple-price-note { margin:6px 0 0; font-size:11.5px; color:#94a3b8; word-break:keep-all; }
+#foreign-flow .ff-line-rsi { stroke-width:1.2; vector-effect:non-scaling-stroke; }
+html.dark #foreign-flow .ff-simple-price-dot { background:var(--dk-card, #1b222c); border-color:var(--dk-sub, #cbd5e1); }
+@media (max-width:720px) { #foreign-flow .ff-simple-price-plot { height:170px; } }
+
+/* 2026-12-20 | 과거 시뮬레이션 색 조정: 화면 폭만큼 늘어나 두껍고 진하던 선·축 글자를 가늘고 차분하게.
+   이 종목은 원금 위 빨강·아래 파랑 의미색을 유지하되 채도를 낮추고, 비교선(코스피)은 옅은 회색 점선으로 뒤로 보낸다. */
+#foreign-flow .ff-chart-sim .ff-sim-line { stroke-width:1.6; vector-effect:non-scaling-stroke; }
+#foreign-flow .ff-chart-sim .ff-sim-line.ff-buy { stroke:#d6574d; }
+#foreign-flow .ff-chart-sim .ff-sim-line.ff-sell { stroke:#3a7bd5; }
+#foreign-flow .ff-chart-sim .ff-sim-bench { stroke:#b8c0cc; stroke-width:1.2; stroke-dasharray:3 3; opacity:1; vector-effect:non-scaling-stroke; }
+#foreign-flow .ff-chart-sim .ff-zero { stroke:#cbd2db; vector-effect:non-scaling-stroke; }
+#foreign-flow .ff-chart-sim .ff-grid { stroke:#eef1f4; vector-effect:non-scaling-stroke; }
+#foreign-flow .ff-chart-sim .ff-sim-axis-label { font-weight:600; fill:#94a3b8; }
+#foreign-flow .ff-chart-sim .ff-axis:not(.ff-sim-mark-label):not(.ff-sim-axis-label) { fill:#a3adba; }
+#foreign-flow .ff-chart-sim .ff-sim-mark-peak { fill:#d6574d; }
+#foreign-flow .ff-chart-sim .ff-sim-mark-trough { fill:#3a7bd5; }
+#foreign-flow .ff-chart-sim .ff-sim-mark-label { font-weight:700; }
+#foreign-flow .ff-chart-sim .ff-sim-mark-label.ff-buy { fill:#d6574d; }
+#foreign-flow .ff-chart-sim .ff-sim-mark-label.ff-sell { fill:#3a7bd5; }
+#foreign-flow .ff-chart-sim .ff-sim-dot { fill:#334155; }
+#foreign-flow .ff-sim-legend-stock { background:linear-gradient(90deg, #d6574d 50%, #3a7bd5 50%); }
+#foreign-flow .ff-sim-legend-bench { background:repeating-linear-gradient(90deg, #b8c0cc 0 3px, transparent 3px 6px); }
+html.dark #foreign-flow .ff-chart-sim .ff-sim-bench { stroke:#5b6676; }
+html.dark #foreign-flow .ff-chart-sim .ff-grid { stroke:var(--dk-line); }
+html.dark #foreign-flow .ff-chart-sim .ff-sim-dot { fill:var(--dk-text); }

@@ -73,7 +73,8 @@ class WiringTest(unittest.TestCase):
         self.assertEqual(ss.count('ss-measure-toggle'), 4)                                              # 버튼 3곳 + 버튼 맵
         self.assertEqual(ss.count("'hline', 'measure']"), 2)                                            # 지수 차트·종목 차트
         ff = open(os.path.join(ROOT, 'js', 'foreign-flow.js'), encoding='utf-8').read()
-        self.assertIn('data-ff-draw="measure"', ff)
+        # 2026-12-20: 종목분석 큰 차트(그리기 도구 버튼)는 단순 그래프로 바뀌어 버튼은 차트 화면에만 있다.
+        self.assertNotIn('data-ff-draw="measure"', ff)
         self.assertIn("tools: ['line', 'circle', 'pencil', 'measure']", ff)
         css = open(os.path.join(ROOT, 'css', 'stock-search.css'), encoding='utf-8').read()
         self.assertGreaterEqual(css.count('ss-measure-toggle'), 4)                                      # 기본·활성·다크 2종
@@ -83,7 +84,7 @@ class VerticalLabelAndCompactToolbarTest(unittest.TestCase):
     """2026-10-19: 측정 도구 이름과 작은 차트 도구 버튼."""
 
     def test_button_label_is_measure(self):
-        for name in ('stock-search.js', 'foreign-flow.js'):
+        for name in ('stock-search.js',):  # 2026-12-20 종목분석 큰 차트 제거 - 측정 버튼은 차트 화면에만
             src = open(os.path.join(ROOT, 'js', name), encoding='utf-8').read()
             self.assertIn('>측정</button>', src)
             self.assertNotIn('>세로</button>', src)

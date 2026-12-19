@@ -2281,6 +2281,7 @@
     wireIchimokuToggle(box, chartData);
     wireVolumeProfileToggle(box, chartData);
     wireWaveControls(box);
+    wireSimplePriceGraph(box, chartData);
     wireAptTabs(box, chartData && chartData.daily, aptCurrentPrice, data.code, aptOpeningPrice);
     wireOpinionEvidence(box, data.code);
     startQuotePolling(box, data.code);
@@ -4986,45 +4987,71 @@
 
   // ---- 가격 차트: 지지/저항 + 이동평균 5/20/60일선 (?action=flowChart) ----
 
+  var SIMPLE_PRICE_PERIODS = [['21', '1개월'], ['63', '3개월'], ['126', '6개월'], ['252', '1년'], ['all', '전체']];
+  var SIMPLE_PRICE_DEFAULT = '252';
+  // 종가 흐름 단순 그래프(2026-12-20): 축·도구 없이 모양만. 기간 버튼은 다른 탭과 같은 ui-btn-tab.
+  function buildSimplePriceGraph(daily, period) {
+    var rows = (daily || []).filter(function (d) { return d && isFinite(Number(d.close)) && Number(d.close) > 0; });
+    var n = period === 'all' ? rows.length : Math.min(rows.length, Number(period) || rows.length);
+    var list = rows.slice(rows.length - n);
+    var buttons = '<div class="ff-simple-price-periods" role="group" aria-label="그래프 기간">' + SIMPLE_PRICE_PERIODS.map(function (p) {
+      return '<button type="button" class="ui-btn ui-btn-tab' + (p[0] === period ? ' active' : '') + '" data-simple-price="' + p[0] + '" aria-pressed="' + (p[0] === period) + '">' + p[1] + '</button>';
+    }).join('') + '</div>';
+    if (list.length < 2) return '<div class="ff-simple-price" data-simple-price-root>' + buttons + '<div class="ff-error">그래프로 그릴 일봉이 부족합니다.</div></div>';
+    var W = 800, H = 220, padT = 14, padB = 14;
+    var closes = list.map(function (d) { return Number(d.close); });
+    var lo = Math.min.apply(null, closes), hi = Math.max.apply(null, closes);
+    if (!(hi > lo)) { hi = lo + 1; }
+    function X(i) { return i / (list.length - 1) * W; }
+    function Y(v) { return padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB); }
+    var pts = closes.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ');
+    var first = closes[0], last = closes[closes.length - 1];
+    var change = (last / first - 1) * 100;
+    var tone = change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
+    var hiIdx = closes.indexOf(hi), loIdx = closes.indexOf(lo);
+    function price(v) { return Math.round(v).toLocaleString('ko-KR'); }
+    function day(d) { var t = String(d.date || ''); var m = t.match(/(\d{4})-?(\d{2})-?(\d{2})/); return m ? m[1].slice(2) + '/' + m[2] + '/' + m[3] : t; }
+    var svg = '<svg class="ff-simple-price-svg is-' + tone + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="종가 흐름 그래프 ' + escapeAttr(day(list[0]) + '~' + day(list[list.length - 1])) + '">'
+      + '<polygon class="ff-simple-price-area" points="0,' + H + ' ' + pts + ' ' + W + ',' + H + '"/>'
+      + '<polyline class="ff-simple-price-line" points="' + pts + '"/>'
+      + '<line class="ff-simple-price-base" x1="0" x2="' + W + '" y1="' + Y(first).toFixed(1) + '" y2="' + Y(first).toFixed(1) + '"/>'
+      + '</svg>';
+    return '<div class="ff-simple-price" data-simple-price-root>'
+      + '<div class="ff-simple-price-head">' + buttons
+      + '<div class="ff-simple-price-sum"><span>기간 등락</span><b class="' + tone + '">' + (change > 0 ? '+' : '') + change.toFixed(1) + '%</b>'
+      + '<span>고가 ' + price(hi) + ' · 저가 ' + price(lo) + '</span></div></div>'
+      + '<div class="ff-simple-price-plot">' + svg
+      + '<i class="ff-simple-price-dot hi" style="left:' + (hiIdx / (list.length - 1) * 100).toFixed(2) + '%;top:' + (Y(hi) / H * 100).toFixed(2) + '%" title="최고 종가 ' + price(hi) + '"></i>'
+      + '<i class="ff-simple-price-dot lo" style="left:' + (loIdx / (list.length - 1) * 100).toFixed(2) + '%;top:' + (Y(lo) / H * 100).toFixed(2) + '%" title="최저 종가 ' + price(lo) + '"></i></div>'
+      + '<div class="ff-simple-price-dates"><span>' + escapeHtml(day(list[0])) + '</span><span>' + escapeHtml(day(list[list.length - 1])) + ' 종가 ' + price(last) + '</span></div>'
+      + '<p class="ff-simple-price-note">종가를 이은 흐름 모양입니다. 점선은 기간 첫날 종가, 캔들·이평선·그리기 도구는 차트 화면에서 볼 수 있습니다.</p>'
+      + '</div>';
+  }
+  function wireSimplePriceGraph(box, chartData) {
+    var view = box.querySelector('#ffViewChart');
+    if (!view) return;
+    view.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-simple-price]') : null;
+      var root = btn && btn.closest('[data-simple-price-root]');
+      if (!root || !chartData || !chartData.daily) return;
+      var period = btn.getAttribute('data-simple-price');
+      root.outerHTML = buildSimplePriceGraph(chartData.daily, period);
+      var again = view.querySelector('[data-simple-price="' + period + '"]'); if (again) again.focus();
+    });
+  }
+
   function buildFlowChartCard(chartData, techScore) {
     var body;
     if (!chartData || chartData.error || !chartData.daily || chartData.daily.length < 2) {
       body = '<div class="ff-error">' + escapeHtml((chartData && chartData.message) || '차트 데이터를 불러오지 못했어요.') + '</div>';
     } else {
-      body = '<div class="ff-price-chart-panel"><div class="ff-chart-toggles">'
-        + '<label class="ff-ichimoku-toggle" title="3·5·20·60일선"><input type="checkbox" id="ffMaShortToggle"' + (movingAverageShortEnabled ? ' checked' : '') + ' /> 단기 이평선(3·5·20·60)</label>'
-        + '<label class="ff-ichimoku-toggle" title="112·224·448일선. 224일선은 굵은 검정"><input type="checkbox" id="ffMaLongToggle"' + (movingAverageLongEnabled ? ' checked' : '') + ' /> 장기 이평선(112·224·448)</label>'
-        + '<label class="ff-ichimoku-toggle" data-study-detail="ichimoku"><input type="checkbox" id="ffIchimokuToggle"' + (ichimokuEnabled ? ' checked' : '') + ' /> 일목균형표(구름) 표시</label>'
-        + '<label class="ff-ichimoku-toggle" data-study-detail="bollinger"><input type="checkbox" id="ffBollingerToggle"' + (bollingerEnabled ? ' checked' : '') + ' /> 볼린저 밴드</label>'
-        + '<label class="ff-ichimoku-toggle" data-study-detail="waveband" title="추세 흐름을 빨강(상승)·파랑(하락) 리본으로 표시합니다. 기울기 비교는 직전 움직임보다 강한지, 기간 비교는 더 오래 이어지는지 보여 줍니다. 추세선은 진행 중인 파동의 최근 스윙 저점 2개(하락이면 고점 2개)를 이은 선과 평행선을 오른쪽으로 계속 연장하고, 종가가 그 선 밖으로 마감한 첫 봉을 추세 전환 주의로 표시합니다. 파동마다 기울기·기간 태그가 붙고 태그를 누르면 비교 대상 파동이 함께 강조됩니다. 기존 대·중·소 파동 박스는 이 항목으로 합쳐졌습니다. 점선은 진행 중이며 매매 신호가 아닙니다."><input type="checkbox" id="ffWaveBandToggle"' + (waveBandEnabled ? ' checked' : '') + ' /> 파동 분석</label>'
-        + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffSupportResistanceToggle"' + (supportResistanceEnabled ? ' checked' : '') + ' /> 지지·저항 표시</label>'
-        + '<label class="ff-ichimoku-toggle" title="배수 = 그 봉 거래량 ÷ 바로 앞 20봉(일봉이면 20일) 평균 거래량(그 봉 제외). 2배 이상이면 막대를 진하게, 3배 이상이면 `3.2배`처럼 숫자를 붙입니다. 매수·매도 신호가 아닙니다."><input type="checkbox" id="ffVolMultToggle"' + (volumeMultipleEnabled ? ' checked' : '') + ' /> 거래량 배수 표시</label>'
-        + '<label class="ff-ichimoku-toggle"><input type="checkbox" id="ffVolumeProfileToggle"' + (vpEnabled ? ' checked' : '') + ' /> 매물대 표시</label>'
-        + '<label class="ff-ichimoku-toggle" title="일봉 OHLCV 관찰용. 상세 모드는 3배 거래량·장기선 접근/공방·회복의 원 관측을 하루 한 기호로 표시합니다. 축소 시 일부 기호를 생략하며 확대하면 다시 보입니다. 모든 조건은 십자선 툴팁에 있습니다. 실제 수급 주체를 뜻하지 않습니다."><input type="checkbox" id="ffAccumulationToggle"' + (accumulationEnabled ? ' checked' : '') + ' /> 거래량·가격 흔적</label>'
-        + '<span class="ff-wave-level" data-chart-wave-level role="group" aria-label="파동 규모"' + (waveState.enabled ? '' : ' hidden') + '></span>'
-        + '</div>'
-        + buildVpLegend()
-        + '<div class="ff-draw-tools" role="group" aria-label="차트 그리기 도구"><div class="nine-chart-drawing-segment" role="group" aria-label="그리기 도구">'
-        + '<button type="button" class="ui-btn ui-btn-secondary" data-ff-memo aria-pressed="false" disabled title="차트의 봉을 눌러 메모를 남깁니다">메모</button>'
-        + '<button type="button" class="ui-btn ui-btn-secondary" data-ff-draw="line" aria-pressed="false" disabled>직선</button>'
-        + '<button type="button" class="ui-btn ui-btn-secondary" data-ff-draw="circle" aria-pressed="false" disabled>동그라미</button>'
-        + '<button type="button" class="ui-btn ui-btn-secondary" data-ff-draw="pencil" aria-pressed="false" disabled>연필</button>'
-        + '<button type="button" class="ui-btn ui-btn-secondary" data-ff-draw="measure" aria-pressed="false" disabled title="고점에서 저점까지 끌면 변화율(%)을 보여 줍니다">측정</button>'
-        + '<button type="button" class="ui-btn ui-btn-secondary" data-ff-draw="clear" disabled>지우기</button>'
-        + '</div><div class="nine-chart-action-stack"><div class="nine-chart-capture-actions">'
-        + '<button type="button" class="ui-btn ui-btn-secondary" data-chart-capture="save" title="차트를 2배 해상도 PNG로 저장">📷 저장</button>'
-        + '<button type="button" class="ui-btn ui-btn-secondary" data-chart-capture="copy" title="차트를 클립보드에 복사">복사</button>'
-        + '</div></div><span>도구 선택 후 왼쪽에서 오른쪽으로 드래그 · 종목별 자동 저장</span></div>'
-        + '<div class="ff-chart ff-chart-candle" id="ffLwChart" style="height:' + FCHART_H + 'px"></div>'
-        + '</div></div>'
-        + (chartData.flow && chartData.flow.length
-          ? '<div class="ff-chart-flow-caption">아래 보라·초록 선은 외국인·기관의 하루 순매매량(주). 0 위는 순매수, 아래는 순매도.</div>'
-          : '')
+      // 2026-12-20 사용자 요청: 종목분석의 큰 캔들 차트(이평선·그리기 도구·보조지표)는 차트 화면과 중복이라 빼고,
+      // 종가 흐름의 모양만 보이는 단순 선 그래프로 바꾼다. 큰 차트 기능은 차트 화면(/page/stock-search)에 남는다.
+      body = buildSimplePriceGraph(chartData.daily, SIMPLE_PRICE_DEFAULT)
         + (chartData.source === 'flow-fallback'
-          ? '<div class="ff-hint">일봉 원천 응답이 지연되어 수급 응답의 종가·거래량으로 임시 표시 중입니다. 실제 OHLC가 도착하면 자동으로 교체됩니다.</div>'
+          ? '<div class="ff-hint">일봉 원천 응답이 지연되어 수급 응답의 종가로 임시 표시 중입니다.</div>'
           : '')
-        + (chartData.degraded ? '<div class="ff-hint">대체 경로의 일봉을 표시합니다. 데이터 기준일은 차트 날짜를 확인하세요.</div>' : '')
-        + buildLwLegend()
+        + (chartData.degraded ? '<div class="ff-hint">대체 경로의 일봉을 표시합니다. 데이터 기준일은 그래프 날짜를 확인하세요.</div>' : '')
         + buildTechBreakdown(techScore)
         + buildRsiSection(chartData.daily);
     }
