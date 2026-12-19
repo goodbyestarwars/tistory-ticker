@@ -3263,16 +3263,14 @@
   }
 
   // ---- 매물대 분석 패널(2026-10-19): 화면에 보이는 봉 기준 비중·가까운 지지/저항 후보. 계산은 js/volume-profile-analysis.js ----
+  // 2026-12-20 사용자 요청: 차트 아래 '매물대 분석' 글 패널은 종목분석 화면(가격대별 거래량)과 중복이라 화면에 붙이지 않는다.
+  // 차트 위 매물대 막대·분석 계산(publishVolumeProfile 등)은 그대로 두고, 패널은 문서에 넣지 않은 빈 요소로만 유지한다.
   function vpPanelFor(container) {
     var host = container && container.parentNode;
     if (!host) return null;
-    var panel = host.querySelector('.ss-vp-panel');
-    if (!panel) {
-      panel = document.createElement('div');
-      panel.className = 'ss-vp-panel';
-      panel.setAttribute('aria-live', 'polite');
-      container.insertAdjacentElement('afterend', panel);
-    }
+    host.querySelectorAll('.ss-vp-panel').forEach(function (el) { el.remove(); });
+    var panel = document.createElement('div');
+    panel.className = 'ss-vp-panel';
     return panel;
   }
 

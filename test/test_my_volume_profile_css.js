@@ -24,7 +24,8 @@ assert(!/(^|\n)\s*#foreign-flow\s+\.ff-(?:apt-split|apt-mini|mini-bar|mini-cur|m
   'mini CSS must not be restricted to foreign-flow only');
 assert(mini.includes('fill: rgba(18, 97, 196') && mini.includes('fill: rgba(210, 79, 69'),
   'bar colors are explicitly defined so SVG does not default to black');
-assert(mini.includes('grid-template-columns: minmax(0, 1fr) 150px'),
+// 2026-12-20: 전체 매물대는 본 그래프와 겹치지 않는 별도 열(css/foreign-flow.css 2026-12-20 블록)이다.
+assert(/\.ff-apt-split \{[^}]*display:grid;[^}]*grid-template-columns:minmax\(0, 1fr\) 1\d\dpx/.test(shared),
   'full width foreign-flow keeps its two-column mini chart');
 assert(mini.includes('@media (max-width: 720px)') &&
   mini.includes('max-height: 220px'), 'mobile mini chart remains bounded');

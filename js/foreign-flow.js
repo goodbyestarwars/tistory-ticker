@@ -4930,8 +4930,10 @@
     var toneBadgeCls = TONE_BADGE_CLASS[tone] || 'ff-badge-neutral';
 
     var grid = extraMetric('신용융자잔고', credit.balance_qty == null ? '-' : fmtAbsShares(credit.balance_qty))
-      + extraMetric('신용융자잔고 증감률(직전 집계 대비)', credit.balance_change_pct == null ? '-' :
-        '<span class="' + signClass(credit.balance_change_pct) + '">' + fmtSignedPct(credit.balance_change_pct) + '</span>');
+      // 2026-12-20: 긴 이름 '증감률(직전 집계 대비)'이 칸 폭에서 '집계/대비)'로 잘려 기준 설명은 값 아래 작은 글씨로 옮긴다.
+      + extraMetric('신용융자잔고 증감률', credit.balance_change_pct == null ? '-' :
+        '<span class="' + signClass(credit.balance_change_pct) + '">' + fmtSignedPct(credit.balance_change_pct) + '</span>'
+        + '<div class="ff-extra-metric-sub">직전 집계 대비</div>');
     if (credit.as_of) grid += extraMetric('잔고 기준일', escapeHtml(credit.as_of));
     if (credit.unavailable_date) grid += extraMetric('최신 신용융자 집계', escapeHtml(credit.unavailable_date) + ' 미집계');
     if (sig.flag) {

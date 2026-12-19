@@ -437,7 +437,9 @@
 /* 공매도 지표와 대차잔고 지표 사이 얇은 구분선 - auto-fill 그리드 전체 폭을 가로지르게
    grid-column을 1/-1로 강제한다(열 개수가 화면 폭에 따라 바뀌어도 항상 한 줄 전체). */
 #foreign-flow .ff-extra-divider { grid-column: 1 / -1; height: 1px; background: #e5e5e5; margin: 2px 0; }
-#foreign-flow .ff-extra-metric-label { font-size: 11px; color: #888; margin-bottom: 2px; }
+#foreign-flow .ff-extra-metric-label { font-size: 11px; color: #888; margin-bottom: 2px; word-break: keep-all; }
+/* 2026-12-20 단어 잘림 금지: 추가 지표 카드의 해석·도움말 문장은 한국어 어절 단위로만 줄바꿈한다. */
+#foreign-flow :is(.ff-extra-interp-text, .ff-extra-help, .ff-extra-metric-sub) { word-break: keep-all; overflow-wrap: anywhere; }
 #foreign-flow .ff-extra-metric-value { font-size: 13.5px; font-weight: 700; }
 #foreign-flow .ff-extra-metric-sub { font-size: 10.5px; font-weight: 400; color: #999; margin-top: 1px; }
 #foreign-flow .ff-warn { color: #d24f45; }
@@ -3121,63 +3123,43 @@ html.dark #foreign-flow .ff-story-row, html.dark #foreign-flow .ff-story-row spa
 html.dark :is(#foreign-flow, .ff-vp-host) .ff-apt-mini { border-color:var(--dk-line); }
 
 
-/* 2026-11-15 | 전체 매물대를 본 그래프 오른쪽에 부드럽게 겹친다.
-   조그만 안내 그림은 클릭 대상이 아니며 실측 가격·거래량 글자를 가리지 않는다. */
+/* 2026-12-20 | 전체 매물대를 본 그래프와 겹치지 않는 별도 열로 분리한다(사용자: 왼쪽 그래프와 구분이 안 됨).
+   가격대 행은 표시(현재·평균·최대) 칸을 고정 폭으로 둬서 모든 행의 막대 눈금 길이가 같다 - 이전엔 표시가 있는 행만 막대 칸이 좁아져
+   거래량이 더 많은 '최대' 행 막대가 옆 행보다 짧게 보였다. */
 :is(#foreign-flow, .ff-vp-host) .ff-apt-split {
-  display:block;
-  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) 156px;
+  gap:16px;
+  align-items:start;
   min-width:0;
-  isolation:isolate;
 }
-:is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-simple-chart {
-  position:relative;
-  z-index:1;
-  min-width:0;
-  padding-right:clamp(88px, 10vw, 114px);
+:is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-simple-chart { min-width:0; padding-right:0; }
+:is(#foreign-flow, .ff-vp-host) .ff-apt-split .ff-apt-simple-row {
+  grid-template-columns:112px minmax(0, 1fr) 104px 92px;
 }
+:is(#foreign-flow, .ff-vp-host) .ff-apt-split .ff-apt-simple-markers { flex-wrap:wrap; justify-content:flex-start; }
 :is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini {
-  position:absolute;
-  top:46px;
-  right:6px;
-  bottom:auto;
-  width:clamp(118px, 15%, 150px);
+  position:sticky;
+  top:90px;
+  margin-top:40px;
   box-sizing:border-box;
-  z-index:0;
-  opacity:.62;
-  pointer-events:none;
-  padding:10px 7px;
-  background:rgba(255,255,255,.48);
-  border:1px solid rgba(100,116,139,.14);
+  padding:10px 8px;
+  background:#f6f8fb;
+  border:1px solid rgba(100,116,139,.22);
   border-radius:12px;
-  box-shadow:none;
 }
-:is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini .ff-apt-mini-title {
-  font-size:11px;
-  margin-bottom:6px;
-}
-:is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini .ff-apt-mini-note {
-  font-size:9.5px;
-  line-height:1.35;
-}
+:is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini .ff-apt-mini-title { font-size:12px; margin-bottom:6px; }
+:is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini .ff-apt-mini-note { font-size:10px; line-height:1.4; }
 html.dark :is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini {
-  background:rgba(25,32,43,.46);
-  border-color:rgba(148,163,184,.18);
+  background:var(--dk-inner, #1b222c);
+  border-color:var(--dk-line, rgba(148,163,184,.22));
+}
+@media(max-width:900px) {
+  :is(#foreign-flow, .ff-vp-host) .ff-apt-split { grid-template-columns:minmax(0, 1fr); }
+  :is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini { position:static; margin-top:4px; max-width:320px; }
+  :is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini .ff-apt-mini-svg { max-height:220px; }
 }
 @media(max-width:720px) {
-  :is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-simple-chart {
-    padding-right:76px;
-  }
-  :is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini {
-    top:72px;
-    right:1px;
-    width:102px;
-    padding:7px 5px;
-    opacity:.50;
-  }
-  :is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini .ff-apt-mini-note {
-    display:none;
-  }
-  :is(#foreign-flow, .ff-vp-host) .ff-apt-split > .ff-apt-mini .ff-apt-mini-svg {
-    max-height:none;
-  }
+  :is(#foreign-flow, .ff-vp-host) .ff-apt-split .ff-apt-simple-row { grid-template-columns:92px minmax(0, 1fr) 86px; }
+  :is(#foreign-flow, .ff-vp-host) .ff-apt-split .ff-apt-simple-markers { grid-column:1 / -1; }
 }
