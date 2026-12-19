@@ -104,7 +104,7 @@ html.ssw-page .post-single:has(#stock-search.ss-workspace) .post-single-header {
 /* 선택 종목 하나뿐인 검색 결과 표는 머리말과 겹치므로 접는다(여러 건이면 그대로 고를 수 있게 둔다). */
 #stock-search.ss-workspace .ss-results:has(.ss-result-row):not(:has(.ss-result-row ~ .ss-result-row)) { display: none; }
 
-/* ── 1행: 호가 | 손잡이 | 차트, 2행: 종목정보(2026-12-18 아래 배치) ── */
+/* ── 호가 | 손잡이 | 차트 | 종목정보(오른쪽 열, 2026-12-20 예전 배치로 복원) ── */
 #stock-search.ss-workspace .ss-detail { margin-top: 14px; }
 #stock-search.ss-workspace .ss-panels {
   --ss-left-width: 320px;
@@ -262,46 +262,34 @@ html.dark #stock-search.ss-workspace :is(.ssw-sub, .ssw-more, .ssw-co-industry) 
   #stock-search.ss-workspace #sswPane-news .ss-domestic-news { flex: 1 1 auto; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; }
   #stock-search.ss-workspace .ssw-backdrop { display: none; }
 }
-/* 2026-12-18 사용자 지시(토스형 배치): 종목정보(수급·공시·뉴스·기업정보)는 호가·차트 아래 전체 폭에 둔다.
-   예전 오른쪽 열(1280px↑)·떠 있는 패널(861~1279px)은 쓰지 않는다. [종목정보] 버튼으로 여닫는 계약은 그대로다. */
-@media (min-width: 861px) {
-  #stock-search.ss-workspace.ssw-info-open .ssw-info {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    position: relative;
+/* 넓은 PC(1280px 이상): 차트 오른쪽 열로 붙는다. 차트는 남은 폭으로 줄어들 뿐 가려지지 않는다.
+   화면을 내려도 머리 메뉴 아래에 붙어 있도록 sticky로 두고, 내용은 열 안에서 스크롤한다. */
+@media (min-width: 1280px) {
+  #stock-search.ss-workspace.ssw-info-open .ss-panels:not(.us-stocks-market-grid) {
+    grid-template-columns: minmax(300px, var(--ss-left-width)) 16px minmax(0, 1fr) clamp(320px, 22vw, 380px);
   }
-  #stock-search.ss-workspace .ssw-info-close { position: absolute; top: 0; right: 0; }
-  #stock-search.ss-workspace .ssw-info-head { padding-right: 44px; }
-  #stock-search.ss-workspace .ssw-pane { max-height: 560px; }
+  #stock-search.ss-workspace.ssw-info-open .ssw-info {
+    grid-column: 4;
+    grid-row: 1;
+    position: sticky;
+    top: calc(56px + var(--topbar-height, 48px) + 12px);
+    max-height: calc(100vh - 56px - var(--topbar-height, 48px) - 24px);
+    margin-left: 12px;
+  }
 }
-/* 넓은 PC(1100px↑): 세 칸을 나란히 펼친다. 탭 이름이 각 칸의 제목이 되고 칸마다 따로 스크롤한다. */
-@media (min-width: 1100px) {
+/* 좁은 PC(861~1279px): 열을 하나 더 두면 차트가 너무 좁아지므로 오른쪽에 떠 있는 패널로 둔다(배경 가림 없음). */
+@media (min-width: 861px) and (max-width: 1279px) {
   #stock-search.ss-workspace.ssw-info-open .ssw-info {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    position: fixed;
+    top: calc(56px + var(--topbar-height, 48px));
+    right: 48px; /* 관심종목 손잡이 자리는 비워 둔다 */
+    bottom: 0;
+    z-index: 290;
+    width: min(360px, 92vw);
+    border-radius: 0;
+    border-width: 0 1px;
+    box-shadow: -8px 0 24px rgba(15, 23, 42, .12);
   }
-  #stock-search.ss-workspace .ssw-info-head { grid-column: 1 / -1; display: block; padding-right: 0; }
-  #stock-search.ss-workspace .ssw-tabs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); }
-  #stock-search.ss-workspace .ssw-tabs button {
-    justify-content: flex-start;
-    padding: 0 16px;
-    border-bottom: 0;
-    color: var(--ui-ink);
-    font-size: 15px;
-    font-weight: 700;
-    text-align: left;
-    cursor: default;
-    pointer-events: none;
-  }
-  #stock-search.ss-workspace .ssw-tabs button + button,
-  #stock-search.ss-workspace .ssw-pane + .ssw-pane { border-left: 1px solid var(--ui-rule); }
-  #stock-search.ss-workspace .ssw-pane,
-  #stock-search.ss-workspace .ssw-pane[hidden] { display: block; grid-row: 2; height: 520px; max-height: none; }
-  #stock-search.ss-workspace #sswPane-news,
-  #stock-search.ss-workspace #sswPane-news[hidden] { display: flex; flex-direction: column; overflow: hidden; }
-  html.dark #stock-search.ss-workspace .ssw-tabs button { color: var(--dk-text); }
-  html.dark #stock-search.ss-workspace :is(.ssw-tabs button + button, .ssw-pane + .ssw-pane) { border-color: var(--dk-line); }
 }
 
 /* ── 오늘 흐름(js/candle-flow.js 판정, 2026-12-18) ── 머리말 바로 아래 전체 폭 한 줄. */
