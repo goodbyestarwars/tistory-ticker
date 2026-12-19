@@ -861,12 +861,13 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
 .weekend-dashboard .wd-header {
   position: relative;
   overflow: hidden;
-  min-height: 210px;
-  padding: var(--closed-card-pad);
+  min-height: 0;
+  /* --closed-card-pad가 가리키는 --ui-card-padding-lg가 미정의라 안쪽 여백이 0이었다. 명시 값으로 고정. */
+  padding: 18px 28px;
   display: grid;
   grid-template-columns: minmax(0,1fr) auto auto;
   column-gap: 36px;
-  row-gap: 18px;
+  row-gap: 12px;
   align-items: center;
   background: linear-gradient(135deg,var(--wd-banner),var(--wd-banner-end));
   box-shadow: var(--wd-glass-shadow);
@@ -897,7 +898,7 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
   align-self: center;
   justify-self: center;
   display: block;
-  height: 180px;
+  height: 124px;
   width: auto;
   max-width: 100%;
   margin: 0;
@@ -909,7 +910,7 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
 }
 html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radius: 16px; opacity: .92; }
 @media (max-width: 1100px) {
-  .weekend-dashboard .wd-sleep-art { height: 150px; }
+  .weekend-dashboard .wd-sleep-art { height: 110px; }
 }
 
 .weekend-dashboard .wd-countdown {
@@ -940,7 +941,7 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
 
 .weekend-dashboard .wd-flip-unit small {
   display: block;
-  margin-top: 9px;
+  margin-top: 7px;
   color: var(--nx-label);
   font-size: 10px;
 }
@@ -960,11 +961,13 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
   --nx-label: #d8b074;
   --nx-dot: #ff9a3a;
   --nx-ring: linear-gradient(180deg, #cfc6b6, #6f665a);
+  --nx-glass-hi: rgba(255,222,170,.92);
+  --nx-glass-lo: rgba(255,132,36,.9);
   display: flex;
   width: fit-content;
   max-width: 100%;
-  margin: 12px auto;
-  padding: 16px 22px 12px;
+  margin: 8px auto;
+  padding: 12px 18px 9px;
   box-sizing: border-box;
   border: 1px solid var(--nx-stage-line);
   border-radius: 12px;
@@ -984,6 +987,8 @@ html.dark .weekend-dashboard .wd-flip-clock {
   --nx-label: #c9965a;
   --nx-dot: #ff8c2e;
   --nx-ring: linear-gradient(180deg, #8d867a, #2e2a25);
+  --nx-glass-hi: rgba(255,196,130,.9);
+  --nx-glass-lo: rgba(255,98,14,.92);
 }
 
 .weekend-dashboard .wd-flip-pair {
@@ -1009,24 +1014,25 @@ html.dark .weekend-dashboard .wd-flip-clock {
   z-index: 1;
   display: grid;
   place-items: center;
-  width: clamp(30px,3vw,44px);
-  height: clamp(78px,7.4vw,108px);
+  width: clamp(26px,2.5vw,36px);
+  height: clamp(62px,5.6vw,82px);
   padding-bottom: 6px;
   box-sizing: border-box;
   border-radius: 999px 999px 5px 5px / 22% 22% 5px 5px;
   /* 유리: 양옆 세로 반사 + 위쪽 돔 하이라이트 + 안쪽은 투명한 어둠 */
   background:
+    var(--nx-ring) bottom / 100% 8px no-repeat,
     radial-gradient(ellipse 60% 9% at 50% 5%, rgba(255,255,255,.45), transparent 70%),
     linear-gradient(90deg, rgba(255,255,255,.4) 0, rgba(255,255,255,.06) 14%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 72%, rgba(255,255,255,.12) 88%, rgba(255,255,255,.3) 100%),
     linear-gradient(180deg, rgba(20,12,6,.55), rgba(10,6,3,.75));
   border: 1px solid rgba(255,255,255,.22);
-  color: var(--nx-digit);
+  color: transparent;
   box-shadow: inset 0 0 10px rgba(0,0,0,.6), 0 0 14px -4px var(--nx-pool);
-  font-size: clamp(30px,3.3vw,46px);
+  font-size: clamp(26px,2.5vw,36px);
   font-weight: 300;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 1px #fff3dc, 0 0 6px var(--nx-glow-a), 0 0 16px var(--nx-glow-b), 0 0 30px var(--nx-pool);
+  text-shadow: none;
 }
 
 /* 안쪽 양극 철망 창 + 뒤쪽 겹친 음극의 희미한 그림자 숫자 */
@@ -1049,18 +1055,20 @@ html.dark .weekend-dashboard .wd-flip-clock {
   line-height: 1;
 }
 
-/* 관 아래 금속 링과 받침 */
+/* 숫자 글라스 효과: 위쪽 하이라이트 띠 + 반투명 호박색 몸통 + 아래 짙은 주황, 바깥으로 발광 */
 .weekend-dashboard .wd-flip-digit::after {
-  content: "";
+  content: attr(data-d);
   position: absolute;
-  z-index: 2;
-  left: -1px;
-  right: -1px;
-  bottom: -5px;
-  height: 11px;
-  border-radius: 2px 2px 5px 5px;
-  background: var(--nx-ring);
-  box-shadow: 0 2px 3px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35);
+  inset: 22% 11% 16%;
+  display: grid;
+  place-items: center;
+  color: transparent;
+  background: linear-gradient(180deg, rgba(255,255,255,.96) 0 34%, var(--nx-glass-hi) 34% 52%, var(--nx-glass-lo) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: .6px rgba(255,235,205,.55);
+  filter: drop-shadow(0 0 3px var(--nx-glow-a)) drop-shadow(0 0 9px var(--nx-glow-b));
+  pointer-events: none;
 }
 
 .weekend-dashboard .wd-flip-digit.is-changing {
@@ -1113,8 +1121,8 @@ html.dark .weekend-dashboard .wd-flip-clock {
 
   .weekend-dashboard .wd-flip-digit {
     width: clamp(24px,6.4vw,34px);
-    height: 76px;
-    font-size: 30px;
+    height: 64px;
+    font-size: 26px;
   }
 
 }
@@ -1123,7 +1131,7 @@ html.dark .weekend-dashboard .wd-flip-clock {
   content: ":";
   position: absolute;
   left: -12px;
-  top: 34px;
+  top: 22px;
   color: var(--nx-dot);
   text-shadow: 0 0 6px var(--nx-glow-a);
   font-size: 23px;
