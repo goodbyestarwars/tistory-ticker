@@ -1,3 +1,7 @@
+## 2026-12-20 카운트다운 아래 개장 시각 문구 숨김
+
+- 사용자 지시. `css/home-weekly-report.css`에서 `[data-wd-open]` display:none(JS·테스트 계약 유지). 화면 미확인. 배포: master 병합 → Pages 약 10분.
+
 ## 2026-12-20 CLAUDE.md 작업별 원본에 docs/ops 연결
 
 - 목적: 에이전트가 서버·MCP·블로그 운영 문서를 찾도록 함. 변경: 표 3줄 추가. 문서만, master 병합.
