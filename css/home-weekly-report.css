@@ -939,13 +939,6 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
   text-align: center;
 }
 
-.weekend-dashboard .wd-flip-unit small {
-  display: block;
-  margin-top: 11px;
-  color: var(--nx-label);
-  font-size: 10px;
-}
-
 /* 2026-12-19 사용자 지시(실사 닉시관 사진 참고): 어두운 받침대 위에 긴 유리관, 철망 속에서 빛나는 주황 숫자.
    라이트/다크는 받침대 톤·번짐 세기를 따로 잡는다. 마크업·JS는 그대로. */
 .weekend-dashboard .wd-flip-clock {
@@ -972,7 +965,7 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
   width: fit-content;
   max-width: 100%;
   margin: 6px auto;
-  padding: 10px 16px 7px;
+  padding: 10px 16px 14px;
   box-sizing: border-box;
   border: 1px solid var(--nx-stage-line);
   border-radius: 12px;

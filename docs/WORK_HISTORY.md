@@ -1,3 +1,8 @@
+## 2026-12-20 카운트다운 단위 글자(일·시간·분·초) 삭제
+
+- 목적: 사용자 지시. 변경: `countdownMarkup()`에서 단위 `<small>` 제거, 관련 CSS 삭제, 받침대 아래 여백만 조정. 남은 시간은 timer의 aria-label로 계속 제공.
+- 검증: test_weekend_countdown_window, 구문 검사. 화면 미확인. 배포: master 병합 → Pages 약 10분.
+
 ## 2026-12-20 운영 메모 문서화(docs/ops)
 
 - 목적: claude.ai 지침 요약을 위해 상세를 저장소로 이전(사용자 지시).
