@@ -2056,35 +2056,6 @@
       + '<footer class="ff-wide-foot"><small>' + (c.asOf ? escapeHtml(c.asOf) + ' 기준 · ' : '') + '최근 ' + DOWNSIDE_WINDOW + '거래일 비교 · 키움 신용·대차·공매도·투자자 일별 · 관찰용이며 매수·매도 신호가 아닙니다. 반대매매 금액은 종목별로 공개되지 않습니다.</small></footer></article>';
   }
 
-  // 종목 스토리 제목 아래 아주 작은 분봉(5분봉, 가장 최근 거래일 09:00~15:20). 선 하나와 전일 종가 점선만 그린다.
-  function loadStoryMinute(mount, code, chartData) {
-    var slot = mount.querySelector('[data-story-mini]');
-    // Bonus in unused wide-screen gutter, avoiding extra minute requests elsewhere.
-    if (!slot || !/^[0-9A-Z]{6}$/.test(String(code || '')) || !global.matchMedia || !global.matchMedia('(min-width: 1600px)').matches) return;
-    fetchJson('https://goodbyestar.cloud/ohlc-minute/' + encodeURIComponent(code) + '?tic_scope=5').then(function (res) {
-      if (!mount.contains(slot)) return;
-      var rows = (res && res.data) || [];
-      if (!rows.length) return;
-      var day = rows[rows.length - 1].date;
-      rows = rows.filter(function (r) { return r.date === day && r.time >= '09:00' && r.time <= '15:20' && Number(r.close) > 0; });
-      if (rows.length < 3) return;
-      var daily = (chartData && chartData.daily) || [], prev = null;
-      for (var i = daily.length - 1; i >= 0; i--) { if (String(daily[i].date) < day) { prev = Number(daily[i].close); break; } }
-      var closes = rows.map(function (r) { return Number(r.close); }), last = closes[closes.length - 1];
-      var lo = Math.min.apply(null, closes.concat(prev || closes)), hi = Math.max.apply(null, closes.concat(prev || closes)), range = (hi - lo) || 1;
-      var W = 160, H = 56, n = 79;  // 09:00~15:20 5분봉 79칸 기준으로 x를 정해 장중에는 오른쪽이 비어 보인다
-      var d = closes.map(function (v, k) { return (k ? 'L' : 'M') + (k / (n - 1) * W).toFixed(1) + ' ' + (3 + (1 - (v - lo) / range) * (H - 6)).toFixed(1); }).join('');
-      var dayHigh = Math.max.apply(null, rows.map(function (r) { return Number(r.high) || Number(r.close); })), dayLow = Math.min.apply(null, rows.map(function (r) { return Number(r.low) || Number(r.close); }));
-      var rate = prev ? (last / prev - 1) * 100 : null, tone = rate == null ? '' : rate > 0 ? 'is-up' : rate < 0 ? 'is-dn' : '';
-      slot.innerHTML = '<small class="ff-story-mini-label">최근 거래일 · 5분봉</small><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="최근 거래일 5분봉">'
-        + (prev ? '<line class="ff-mini-prev" x1="0" x2="' + W + '" y1="' + (3 + (1 - (prev - lo) / range) * (H - 6)).toFixed(1) + '" y2="' + (3 + (1 - (prev - lo) / range) * (H - 6)).toFixed(1) + '"/>' : '')
-        + '<path class="ff-mini-line ' + tone + '" d="' + d + '"/></svg>'
-        + '<div class="ff-story-mini-meta"><small>' + escapeHtml(day.slice(5)) + ' 기준 · 최근 분봉 종가 ' + Number(last).toLocaleString() + '</small>'
-        + '<b><span class="is-up">고 ' + Number(dayHigh).toLocaleString() + '</span><span class="is-dn">저 ' + Number(dayLow).toLocaleString() + '</span></b></div>';
-      slot.hidden = false;
-    }).catch(function () {});
-  }
-
   function buildStockStoryHtml(st, wideHtml, wideCount, code, chartOnly) {
     var baseline = !!st.baselineOnly;
     var asOf = baseline ? '' : ((window.NineTime && window.NineTime.asOf(st.asOf)) || (st.asOf + ' 기준'));
@@ -2094,9 +2065,6 @@
     var total = wideCount + visibleStories.length;
     // 여러 장이면 카드 왼쪽 아래에 점(현재 장)이 겹쳐 뜨므로 하단 글을 점 폭만큼 밀어 둔다.
     return '<div class="ff-wide-stage" data-wide-stage' + (total > 1 ? ' style="--ff-dots-w:' + (22 + 34 + (total - 1) * 14 + total * 6 + 14) + 'px"' : '') + '>'
-      + '<div class="ff-story-head"><span class="ff-panel-title">' + (baseline ? '종목 분석 : ' : '종목 스토리 : ') + escapeHtml(st.name) + (code ? ' (' + escapeHtml(code) + ')' : '') + '</span>'
-      + '<small>' + (chartOnly ? '일봉 차트 · 조회 데이터 기준' : (baseline ? '기본 분석 · 심층 스토리 미제공' : '작성 ' + escapeHtml(st.written) + ' · ' + escapeHtml(asOf))) + '</small>'
-      + '<div class="ff-story-mini" data-story-mini hidden></div></div>'
       + '<div class="ff-wide-track" tabindex="0" role="region" aria-label="' + escapeAttr(st.name) + ' 스토리 카드">' + wideHtml + cards + '</div>'
       + (total > 1 ? '<button type="button" class="ff-story-nav is-prev" data-wide-prev aria-label="이전 카드">‹</button>'
         + '<button type="button" class="ff-story-nav is-next" data-wide-next aria-label="다음 카드">›</button>'
@@ -2140,7 +2108,6 @@
       if (swing && swingVm) swing.classList.add('is-in-story');
       mount.innerHTML = buildStockStoryHtml(st, wide, count, code, !!chartCard);
       mount.hidden = false;
-      if (chartCard || !st.baselineOnly) loadStoryMinute(mount, code, chartData);
       (global.SiteInteractionsReady || Promise.resolve(global.SiteInteractions)).then(function (module) {
         if (!module || !box.contains(mount)) return;
         var stage = mount.querySelector('[data-wide-stage]');
