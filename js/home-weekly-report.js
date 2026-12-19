@@ -1042,8 +1042,9 @@
       + '<path class="nx-glass" d="M3.5 124V32C3.5 12 14 2.5 30 2.5S56.5 12 56.5 32V124Z"/>'
       + '<rect class="nx-win" x="9" y="22" width="42" height="76" rx="2"/><rect x="9" y="22" width="42" height="76" rx="2" fill="url(#nxMesh)"/>'
       + '<ellipse cx="30" cy="59" rx="22" ry="34" fill="url(#nxHalo)"/>'
+      + '<filter id="nxFire" x="-40%" y="-40%" width="180%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".045 .11" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" dur="3s" values=".045 .11;.06 .16;.04 .13;.045 .11" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="11"/><feGaussianBlur stdDeviation="1.1"/></filter>'
       + '<g transform="' + fit + '" class="nx-ghost">' + ghosts + '</g>'
-      + (on ? '<g transform="' + fit + '" class="nx-on">' + on + '</g><g transform="' + fit + '" class="nx-core">' + on + '</g>' : '')
+      + (on ? '<g class="nx-flame"><g transform="' + fit + '" filter="url(#nxFire)">' + on + '</g></g><g class="nx-fl"><g transform="' + fit + '" class="nx-on">' + on + '</g><g transform="' + fit + '" class="nx-core">' + on + '</g></g>' : '')
       + '<path d="M3.5 124V32C3.5 12 14 2.5 30 2.5S56.5 12 56.5 32V124Z" fill="url(#nxSide)"/>'
       + '<ellipse cx="30" cy="8" rx="12" ry="2.4" fill="#fff" opacity=".35"/>'
       + '<rect x="2" y="112" width="56" height="15" rx="2.5" fill="url(#nxRing)"/><rect x="2" y="112" width="56" height="2" rx="1" fill="#fff" opacity=".45"/>'
