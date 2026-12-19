@@ -748,3 +748,5 @@ nullable `unit TEXT`를 SCHEMA와 `_ensure_column`으로 추가한다. 네이버
 `GET /market-temp` 및 `?date=`의 `dayFlow={date,intervalMinutes:15,rows:[{slot,time,observedAt,breadth,investors}],note}`로
 제공한다. 시장 폭은 성공한 당회 수집만, 수급은 당일15분 이내 서버 관측만 쓰며 구간을 소급 생성하지 않는다.
 자세한 분류/표와 갱신 제약은 `docs/INDUSTRY_CLASSIFICATION.md`, `docs/SITE_SECTORS.md`.
+
+`press_rss.db`(2026-12-19, 연구 전용, 공개 API 없음): `articles(source,title_key,title,url,published,day,section,fetched_at)`, PK(source,title_key). 한국경제·매일경제·머니투데이·이데일리 공식 RSS의 제목·링크·발행시각만 30일 보관하고 본문·요약은 저장하지 않는다. 수집은 `press_rss_archive.py`(systemd 매시 7분)이며 상태는 `press_rss_archive_status.json`.
