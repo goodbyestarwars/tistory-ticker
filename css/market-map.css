@@ -80,7 +80,7 @@
 #market-temp .mtm-list-row {display:flex;align-items:flex-start;gap:8px;padding:11px 5px;width:100%;border:0;border-bottom:1px solid var(--mtm-line);background:transparent;color:var(--mtm-ink);text-align:left;cursor:pointer;}
 #market-temp .mtm-list-row:hover,#market-temp .mtm-list-row.is-active {background:rgba(105,123,151,.07);}
 #market-temp .mtm-list-number {flex:0 0 25px;display:flex;align-items:center;justify-content:center;min-width:25px;min-height:24px;border:1px solid var(--mtm-line);border-radius:6px;font-size:11px;font-variant-numeric:tabular-nums;font-weight:700;color:var(--mtm-ink);background:rgba(110,125,145,.07);}
-#market-temp .mtm-list-number.mtm-number-group {border-color:transparent;background:transparent;color:var(--mtm-muted);font-size:15px;}
+#market-temp .mtm-list-number.mtm-number-group {border-color:transparent;background:transparent;color:var(--mtm-muted);font-size:12px;font-weight:800;}
 #market-temp .mtm-list-name {display:flex;flex:1 1 0;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere;font-size:12px;font-weight:600;}
 #market-temp .mtm-list-name strong {font-size:13px;font-weight:700;line-height:1.4;}
 #market-temp .mtm-list-name small {font-size:10px;color:var(--mtm-muted);font-weight:400;}

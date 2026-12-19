@@ -489,7 +489,7 @@
     var business=isCompany?businessLine(state,node):(members?'포함 종목: '+members:'포함 종목 정보 없음');
     return '<button type="button" data-mtm-list-node="'+esc(node.key)+'"'
       +' class="mtm-list-row'+(selected?' is-active':'')+'">'
-      +'<span class="mtm-list-number '+(isCompany?'mtm-number-stock':'mtm-number-group')+'">'+(isCompany?String(index+1).padStart(2,'0'):'·')+'</span>'
+      +'<span class="mtm-list-number '+(isCompany?'mtm-number-stock':'mtm-number-group')+'"'+(isCompany?'':' title="오늘 평균 등락률 순위"')+'>'+(isCompany||node.rate!==null&&node.rate!==undefined?String(index+1).padStart(2,'0'):'·')+'</span>'
       +'<span class="mtm-list-name"><strong>'+(!isCompany&&isHotName(state,node.name)?'<span aria-hidden="true">🔥</span> ':'')+esc(node.name)
       +(!isCompany&&isHotName(state,node.name)?' <b class="mtm-hot-tag">오늘 HOT</b>':'')+'</strong>'
       +'<small>'+((isCompany?esc(node.code)+' · '+money(node.price)+'원':node.total+'개 종목 · 비교 가능 '+node.coverage+'개'))+'</small>'
@@ -505,7 +505,7 @@
     if(graphModulePromise)return graphModulePromise;
     graphModulePromise=new Promise(function(resolve,reject){
       var tag=document.createElement('script');
-      tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/market-map-graph.js?v=20261216-touch';tag.async=true;
+      tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/market-map-graph.js?v=20261219-groupcolor';tag.async=true;
       tag.onload=function(){global.MarketMapGraph?resolve(global.MarketMapGraph):reject(Error('graph unavailable'));};
       tag.onerror=function(){reject(Error('graph failed'));};document.head.appendChild(tag);
     }).catch(function(err){graphModulePromise=null;throw err;});
@@ -646,9 +646,9 @@
     root.querySelector('[data-mtm-detail]').innerHTML=stockDetail(state,selected);
     root.querySelector('[data-mtm-list-title]').textContent=state.industry||state.category||state.search.trim()
       ? '회사 한눈에 보기 · 지도 번호 순서'
-      : state.mode==='business'?'사업분야 · 포함 회사':state.sector ? '하위 업종 · 포함 회사' : '산업별 포함 회사';
+      : state.mode==='business'?'사업분야 · 포함 회사':state.sector ? '하위 업종 · 오늘 평균 등락률 순위' : '산업별 오늘 평균 등락률 순위';
     root.querySelector('[data-mtm-identify]').textContent=graphView
-      ? '큰 원은 분야, 작은 점은 종목입니다. 분야를 누르면 그 분야의 종목이 열리고 종목을 누르면 정보 창이 열립니다.'
+      ? '큰 원은 분야, 작은 점은 종목입니다. 분야 색은 소속 종목의 오늘 평균 등락률(빨강 상승·파랑 하락)이고, 오른쪽 순위는 그 평균이 높은 순서입니다(시세 확인된 종목만 평균). 분야를 누르면 종목이 열립니다.'
       : state.industry||state.category||state.search.trim()
       ? '원 안 번호 = 회사 목록 번호 · 회사를 누르면 정보 창이 열립니다.'
       : '산업과 하위 업종을 선택하면 포함된 회사와 사업을 볼 수 있습니다.';
@@ -766,7 +766,7 @@
       +'<button type="button" data-mtm-view="graph" aria-pressed="true">관계도</button>'
       +'<button type="button" data-mtm-view="scatter" aria-pressed="false">강약 좌표</button></div>'
       +'<div class="mtm-chart-actions"><span class="mtm-legend-up">● 오늘 상승</span><span class="mtm-legend-down">● 오늘 하락</span>'
-      +'<span class="mtm-legend-group" data-mtm-graph-only>● 분야</span>'
+      +'<span class="mtm-legend-group" data-mtm-graph-only>● 분야(색 = 평균 등락률)</span>'
       +'<button type="button" data-mtm-zoom="out" aria-label="축소">−</button>'
       +'<output data-mtm-zoom-label>100%</output><button type="button" data-mtm-zoom="in" aria-label="확대">+</button>'
       +'<button type="button" data-mtm-zoom="reset" aria-label="지도 배율 초기화">초기화</button></div></div>'
@@ -784,7 +784,7 @@
       +' 원 크기는 확인된 시가총액을 기준으로 합니다. 겹친 원은 보기 좋게 이동하고 실제 좌표에 선으로 연결합니다.'
       +' 관계도는 분야(큰 원)와 소속 종목(작은 점)의 연결을 그리며 위치 자체에는 수익률 의미가 없습니다. 여러 분야에 속한 종목은 테두리가 있는 점으로 두 분야를 이어 줍니다.'
       +' 과거 자료가 부족한 종목은 임의 값으로 채우지 않습니다.</div></details></div>'
-      +'<aside class="mtm-side"><div class="mtm-side-card"><h2 class="mtm-side-heading" data-mtm-headline>전체 산업</h2><h2 class="mtm-list-heading" data-mtm-list-title>산업별 포함 회사</h2>'
+      +'<aside class="mtm-side"><div class="mtm-side-card"><h2 class="mtm-side-heading" data-mtm-headline>전체 산업</h2><h2 class="mtm-list-heading" data-mtm-list-title>산업별 오늘 평균 등락률 순위</h2>'
       +'<p class="mtm-side-intro">회사명 아래에 실제 사업 소개를 표시합니다. 검색하지 않고 목록에서 바로 확인하세요.</p>'
       +'<div class="mtm-node-list" data-mtm-node-list></div></div>'
       +'</aside></div><dialog class="mtm-company-dialog" aria-label="회사 정보" data-mtm-dialog><button type="button" class="mtm-dialog-close" data-mtm-close aria-label="회사 정보 닫기">×</button><div data-mtm-detail></div></dialog>'
