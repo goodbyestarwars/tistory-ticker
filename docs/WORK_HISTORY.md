@@ -1,3 +1,6 @@
+## 2026-12-19 KST 이번 주 주요뉴스 카드 제목 폰트·이미지 배치
+- 사용자 지적: 카드 한글 제목이 고딕으로 나오고 이미지가 제목 옆에 끼어 제목이 잘림. 원인: `news-thumbnails.js`가 제목을 `.nine-news-copy` span으로 감싸는데 `html body * {font-family:var(--font-ui)!important}`(@layer np.np)가 span에 적용. 변경: `style.css`의 기존 주요뉴스 제목 명조 규칙(같은 @layer np.np)에 `.nine-news-copy` 추가, `css/home-weekly-report.css`에서 이미지는 카드 위 가로 150px, 제목은 아래로(세로 배치), `css/news-thumbnails.css`의 공통 가로형 규칙은 `.wd-news-title` 제외. 검증: 운영 화면에 층(np.np) 포함해 주입 — 명조 적용·이미지 위 배치 확인. 다크·모바일 미확인.
+
 ## 2026-12-19 KST 본문을 가리던 눈사람·트리 제거
 - 사용자 지적: 헤더 아래 본문(카드 제목·숫자) 위에 눈사람 둘과 트리가 떠서 글자를 가림. `style.css`의 `.nav-search::before`(헤더 띠 밖 top:+62px 눈사람 2·트리 1, 라이트·다크) 삭제. 헤더 띠 안 장면은 유지. 원인: 홈에서는 빈 자리였지만 본문이 있는 페이지에서는 콘텐츠와 겹침. 검증: CSS 규칙 삭제 확인, 운영 반영 후 사용자 화면 확인 필요.
 
