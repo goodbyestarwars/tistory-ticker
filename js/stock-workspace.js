@@ -5,7 +5,7 @@
  * 새 화면을 따로 만들지 않는 이유: 호가(js/order-book.js)·차트(js/chart-core.js 계열)·관련 뉴스·실시간 소켓이
  * 이미 이 페이지 한 곳에 묶여 있고(소켓 1개), 종목 URL 계약(?code=&name=)도 여기에 있다. 이 파일은 그 위에
  *   - 종목 머리말(기존 #ssSummary에 시장·자료 기준시각 보강)
- *   - 종목정보(수급 / 공시·뉴스 / 기업정보) - 기존 제공 자료만 사용. 2026-12-18부터 PC는 호가·차트 아래(넓으면 세 칸 나란히)
+ *   - 종목정보(기업정보. 수급·공시·뉴스 탭은 2026-12-20 종목분석과 중복이라 숨김) - 기존 제공 자료만 사용. 2026-12-18부터 PC는 호가·차트 아래(넓으면 세 칸 나란히)
  *   - 오늘 흐름(js/candle-flow.js 봉 모양 판정)·머리말 1일/52주 범위 막대
  *   - 호가 패널 시가·고가·저가 아래 전일 대비·거래량
  *   - 검색 옆 관심·최근 서랍(헤더 검색과 같은 저장소 stock:recent·관심종목 목록 재사용)
@@ -32,9 +32,12 @@
   var API = 'https://goodbyestar.cloud';
   var FLOW_TTL_MS = 5 * 60 * 1000; // 서버 캐시와 같은 5분
   var TABS = [['flow', '수급'], ['news', '공시·뉴스'], ['company', '기업정보']];
+  // 2026-12-20 사용자 요청: 수급·공시·뉴스는 종목분석(/page/foreign-flow)과 중복이라 탭 버튼에서 뺀다. 기업정보만 보인다.
+  // 수급·뉴스 칸(#sswPane-flow·#sswPane-news, 기존 뉴스 노드)은 DOM 계약 보존용으로 숨긴 채 남긴다(수급 요청은 탭이 없어 시작되지 않는다).
+  var TAB_BUTTONS = TABS.filter(function (t) { return t[0] === 'company'; });
   var PANELS = [['chart', '차트'], ['book', '호가'], ['info', '종목정보']];
 
-  var state = { code: '', name: '', tab: 'flow', panel: 'chart', session: null, quote: null, flowToken: 0, flowData: null, flowPeriod: 'today', flowLoadedAt: 0, flowRequestedAt: 0, flowLoadingCode: '', profiles: null, daily: null, dailyCode: '', dailyLoading: '', flowTimer: 0 };
+  var state = { code: '', name: '', tab: 'company', panel: 'chart', session: null, quote: null, flowToken: 0, flowData: null, flowPeriod: 'today', flowLoadedAt: 0, flowRequestedAt: 0, flowLoadingCode: '', profiles: null, daily: null, dailyCode: '', dailyLoading: '', flowTimer: 0 };
   var el = {};
 
   function esc(value) { return global.NineUI.escapeHtml(value); }
@@ -101,7 +104,7 @@
     info.className = 'ssw-info';
     info.id = 'sswInfo';
     info.setAttribute('aria-label', '종목정보');
-    info.innerHTML = '<div class="ssw-info-head"><div class="ssw-tabs" role="tablist" aria-label="종목정보">' + TABS.map(function (t) {
+    info.innerHTML = '<div class="ssw-info-head"><div class="ssw-tabs" role="tablist" aria-label="종목정보">' + TAB_BUTTONS.map(function (t) {
       return '<button type="button" role="tab" id="sswTab-' + t[0] + '" data-ssw-tab="' + t[0] + '" aria-controls="sswPane-' + t[0] + '" aria-selected="' + (t[0] === state.tab) + '">' + t[1] + '</button>';
     }).join('') + '</div><button type="button" class="ssw-info-close" aria-label="종목정보 닫기">×</button></div>' + TABS.map(function (t) {
       return '<section class="ssw-pane" role="tabpanel" id="sswPane-' + t[0] + '" aria-labelledby="sswTab-' + t[0] + '"' + (t[0] === state.tab ? '' : ' hidden') + '></section>';
@@ -630,6 +633,7 @@
   // 넓은 PC(1100px↑)는 종목정보 세 칸(수급·공시·뉴스·기업정보)을 차트 아래에 나란히 펼친다(2026-12-18). 이때는 셋 다 채운다.
   function infoSpread() { return false; } // 2026-12-20 오른쪽 열 복원: 탭 하나씩 보여 주므로 펼침 없음
   function showTab(key) {
+    if (!TAB_BUTTONS.some(function (t) { return t[0] === key; })) key = 'company';
     state.tab = key;
     if (infoSpread() && root.classList.contains('ssw-info-open')) { loadFlow(); loadCompany(); }
     el.info.querySelectorAll('[data-ssw-tab]').forEach(function (btn) { btn.setAttribute('aria-selected', String(btn.getAttribute('data-ssw-tab') === key)); });

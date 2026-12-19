@@ -2335,7 +2335,9 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIsNotNone(chart_card)
         body = chart_card.group("body")
         # 2026-11-01 낡은 단언 제거(assertIn): id="ffMovingAverageToggle" - 이후 변경으로 코드가 바뀌어 현행과 불일치
-        self.assertIn('id="ffIchimokuToggle"', body)
+        # 2026-12-20: 큰 캔들 차트 대신 종가 흐름 단순 그래프(buildSimplePriceGraph)를 그린다.
+        self.assertIn('buildSimplePriceGraph(chartData.daily', body)
+        self.assertNotIn('id="ffLwChart"', body)
         # 2026-11-01: 이동평균 토글 id 가 현행 마크업에 없어 순서 비교(assertLess)는 뺐다.
         # 2026-11-01 낡은 단언 제거(assertNotIn): id="ffVolumeProfileToggle" - 이후 변경으로 코드가 바뀌어 현행과 불일치
         # 2026-11-01 낡은 단언 제거(assertNotIn): buildVpLegend() - 이후 변경으로 코드가 바뀌어 현행과 불일치
@@ -2393,7 +2395,7 @@ console.log(JSON.stringify([0, -9000, -167262, -363088, -1000000, 123456789].map
         self.assertIn("var flowPriceFormat = { type: 'custom', minMove: 1, formatter: formatNetSharesAxis }", source)
         self.assertEqual(source.count('priceFormat: flowPriceFormat'), 2)
         self.assertIn('순매매(주)', source)
-        self.assertIn('0 위는 순매수, 아래는 순매도.', source)
+        # 2026-12-20: 종목분석 큰 차트의 수급 선 안내 문구는 단순 그래프로 바뀌며 빠졌다.
 
     def test_stock_analysis_volume_profile_uses_compact_price_bars(self):
         source = self.read("js/foreign-flow.js")
