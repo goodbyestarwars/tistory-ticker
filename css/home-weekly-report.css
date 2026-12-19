@@ -898,10 +898,10 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
   align-self: center;
   justify-self: center;
   display: block;
-  height: 124px;
+  height: 156px;
   width: auto;
   max-width: 100%;
-  margin: 0;
+  margin: -15px 0;
   mix-blend-mode: multiply;
   pointer-events: none;
   user-select: none;
