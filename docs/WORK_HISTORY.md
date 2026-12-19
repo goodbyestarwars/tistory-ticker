@@ -1,3 +1,9 @@
+## 2026-12-20 CLAUDE.md 요약·세부 분리
+
+- 목적: 사용자 지시(지침이 너무 길다).
+- 변경: CLAUDE.md 15.4KB→약 7KB. 운영·주문 경계는 `docs/policies/operations-and-orders.md`, 지표 해석·배포·기록·UTF-8은 `docs/policies/deploy-and-records.md`로 원문 이동, CLAUDE.md에는 요약과 링크만 유지.
+- 검증: 원문 구간 그대로 이동, U+FFFD 0건. 코드 변경 없음. 배포: master 병합(문서만).
+
 ## 2026-12-20 휴장 카운트다운 닉시관 SVG 실사형
 
 - 목적: 사용자 지시("닉시관 사진이랑 똑같이").
