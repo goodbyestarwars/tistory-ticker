@@ -952,16 +952,16 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
   --nx-mesh: rgba(255,175,95,.13);
   --nx-digit: #ffc47e;
   --nx-glow-a: rgba(255,140,40,.95);
-  --nx-glow-b: rgba(255,100,15,.5);
+  --nx-glow-b: rgba(255,95,10,.8);
   --nx-pool: rgba(255,130,40,.28);
   --nx-label: #d8b074;
   --nx-dot: #ff9a3a;
   --nx-ring: linear-gradient(180deg, #cfc6b6, #6f665a);
   --nx-tube: rgba(30,20,12,.35);
   --nx-win-fill: #2a160a;
-  --nx-ghost: rgba(255,130,40,.10);
-  --nx-wire: #ff8f2f;
-  --nx-hot: #ffe1b0;
+  --nx-ghost: rgba(255,130,40,.12);
+  --nx-wire: #ffa23c;
+  --nx-hot: #fff0cf;
   --nx-glass-hi: rgba(255,222,170,.92);
   --nx-glass-lo: rgba(255,132,36,.9);
   display: flex;
@@ -983,7 +983,7 @@ html.dark .weekend-dashboard .wd-flip-clock {
   --nx-mesh: rgba(255,150,70,.1);
   --nx-digit: #ffb066;
   --nx-glow-a: rgba(255,115,20,1);
-  --nx-glow-b: rgba(255,85,10,.65);
+  --nx-glow-b: rgba(255,80,0,.9);
   --nx-pool: rgba(255,110,25,.38);
   --nx-label: #c9965a;
   --nx-dot: #ff8c2e;
@@ -991,8 +991,8 @@ html.dark .weekend-dashboard .wd-flip-clock {
   --nx-tube: rgba(10,6,3,.5);
   --nx-win-fill: #170b04;
   --nx-ghost: rgba(255,110,25,.13);
-  --nx-wire: #ff7a1c;
-  --nx-hot: #ffcf94;
+  --nx-wire: #ff8f2a;
+  --nx-hot: #ffe2b8;
   --nx-glass-hi: rgba(255,196,130,.9);
   --nx-glass-lo: rgba(255,98,14,.92);
 }
@@ -1007,7 +1007,7 @@ html.dark .weekend-dashboard .wd-flip-clock {
 .weekend-dashboard .wd-flip-digit {
   position: relative;
   display: block;
-  width: clamp(26px,2.2vw,31px);
+  width: clamp(33px,3.1vw,42px);
   aspect-ratio: 60 / 130;
   font-size: 0;
   color: transparent;
@@ -1018,8 +1018,9 @@ html.dark .weekend-dashboard .wd-flip-clock {
 .weekend-dashboard .nx-win { fill: var(--nx-win-fill); stroke: rgba(205,160,110,.45); stroke-width: .6; }
 .weekend-dashboard .nx-ghost path, .weekend-dashboard .nx-on path, .weekend-dashboard .nx-core path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .weekend-dashboard .nx-ghost path { stroke: var(--nx-ghost); stroke-width: 1.1; }
-.weekend-dashboard .nx-on path { stroke: var(--nx-wire); stroke-width: 2.8; filter: drop-shadow(0 0 2px var(--nx-glow-a)) drop-shadow(0 0 6px var(--nx-glow-a)) drop-shadow(0 0 12px var(--nx-glow-b)); }
-.weekend-dashboard .nx-core path { stroke: var(--nx-hot); stroke-width: .9; }
+.weekend-dashboard .nx-on path { stroke: var(--nx-wire); stroke-width: 3.4; filter: drop-shadow(0 0 1.5px #fff1d6) drop-shadow(0 0 3px var(--nx-glow-a)) drop-shadow(0 0 7px var(--nx-glow-a)) drop-shadow(0 0 14px var(--nx-glow-b)) drop-shadow(0 0 24px var(--nx-glow-b)); }
+.weekend-dashboard .nx-core path { stroke: var(--nx-hot); stroke-width: 1.5; filter: drop-shadow(0 0 1px #fff); }
+.weekend-dashboard .wd-flip-digit .nx { filter: drop-shadow(0 0 7px var(--nx-pool)); }
 .weekend-dashboard .wd-flip-pair::after {
   content: "";
   position: absolute;
@@ -1032,13 +1033,11 @@ html.dark .weekend-dashboard .wd-flip-clock {
 }
 
 .weekend-dashboard .wd-flip-digit.is-changing {
-  animation: wd-nixie .5s ease-out;
+  animation: wd-nixie .22s ease-out;
 }
 
 @keyframes wd-nixie {
-  0% { opacity: .3; text-shadow: 0 0 1px var(--nx-digit); }
-  35% { opacity: 1; }
-  55% { opacity: .7; }
+  0% { opacity: .78; }
   100% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .weekend-dashboard .wd-flip-digit.is-changing { animation: none; } }
@@ -1080,7 +1079,7 @@ html.dark .weekend-dashboard .wd-flip-clock {
   }
 
   .weekend-dashboard .wd-flip-digit {
-    width: clamp(24px,7vw,30px);
+    width: clamp(28px,7.6vw,34px);
   }
 
 }
@@ -1088,8 +1087,8 @@ html.dark .weekend-dashboard .wd-flip-clock {
 .weekend-dashboard .wd-flip-unit + .wd-flip-unit::before {
   content: ":";
   position: absolute;
-  left: -11px;
-  top: 22px;
+  left: -13px;
+  top: 28px;
   color: var(--nx-dot);
   text-shadow: 0 0 6px var(--nx-glow-a);
   font-size: 23px;
