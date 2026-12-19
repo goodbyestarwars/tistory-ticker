@@ -1,17 +1,14 @@
-<<<<<<< HEAD
 ## 2026-12-20 CLAUDE.md 요약·세부 분리
 
 - 목적: 사용자 지시(지침이 너무 길다).
 - 변경: CLAUDE.md 15.4KB→약 7KB. 운영·주문 경계는 `docs/policies/operations-and-orders.md`, 지표 해석·배포·기록·UTF-8은 `docs/policies/deploy-and-records.md`로 원문 이동, CLAUDE.md에는 요약과 링크만 유지.
 - 검증: 원문 구간 그대로 이동, U+FFFD 0건. 코드 변경 없음. 배포: master 병합(문서만).
-=======
 ## 2026-12-20 홈 툴바 뒤 효과를 실제 날씨에 연동
 
 - 목적(사용자 지시): 눈이 항상 내리던 것을 날씨 반영으로 변경. 눈=눈, 비·뇌우=비, 맑음 등 나머지와 밤/낮 구분은 아무 표시 없음.
 - 변경: `js/home-switch-countdown.js` `setSky()`가 날씨 뱃지 결과로 `.home-market-toolbar[data-sky=snow|rain]`을 붙이고(미수신·결측은 속성 제거), `css/home-market-board.css`는 눈 이미지를 `[data-sky="snow"]`로 한정하고 `[data-sky="rain"]` 빗줄기(타일 3종, .8s) 추가. 움직임 줄이기 시 정지.
 - 검증: 운영 홈에 CSS 주입해 rain 렌더·snow/없음 computed 확인, `node --check`, UTF-8 가드. 현재 서울은 흐림이라 배포 후에도 효과 없음이 정상. 다크모드 비 색·눈 오는 날 실물은 미확인.
 - 배포: master → Pages(약 10분). 미완료: 없음.
->>>>>>> origin/master
 
 ## 2026-12-20 휴장 카운트다운 닉시관 SVG 실사형
 
