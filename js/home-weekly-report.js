@@ -1012,7 +1012,7 @@
   function countdownMarkup() {
     return '<div class="wd-countdown"><span class="wd-countdown-label">다음 국내·미국 거래 시작까지</span><div class="wd-flip-clock" role="timer" aria-live="off" aria-label="개장 시간 확인 중">'
       + ['일', '시간', '분', '초'].map(function (unit, i) {
-        return '<div class="wd-flip-unit"><div class="wd-flip-pair" data-wd-unit="' + i + '" aria-hidden="true"><span class="wd-flip-digit">-</span><span class="wd-flip-digit">-</span></div><small>' + unit + '</small></div>';
+        return '<div class="wd-flip-unit"><div class="wd-flip-pair" data-wd-unit="' + i + '" aria-hidden="true"><span class="wd-flip-digit">-</span><span class="wd-flip-digit">-</span></div></div>';
       }).join('') + '</div><small data-wd-open></small></div>';
   }
   var countdownTimer = null;
