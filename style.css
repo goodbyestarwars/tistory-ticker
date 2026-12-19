@@ -8885,6 +8885,9 @@ html.nbp-wait .post-single-body .contents_style.nine-briefing-post {
 
 /* 2026-12-19 크리스마스: 헤더 로고(송골매+이름)를 싣고 왼쪽으로 날아가는 얇은 선 썰매. 장식만(클릭 불가).
    뒤(오른쪽)로 바람 줄기가 흐른다 — 바람 자리를 위해 1100px 이상에서만 로고 오른쪽 여백을 90px 둔다. */
+/* 2026-12-19 사용자 지시: 방문자가 브라우저 100%를 써도 사이트는 90% 크기로 보이게 한다(PC만, 모바일 제외).
+   되돌리려면 이 규칙 한 줄을 지운다. vh/vw를 쓰는 요소는 줌에 맞춰 90% 높이로 보일 수 있다. */
+@media (min-width: 721px) { html { zoom: .9; } }
 .navbar .nav-logo { position: relative; justify-self: start; } /* 격자 칸 폭으로 늘어나면 배너 선·산타가 글자와 어긋난다(2026-12-19) */
 .navbar .nav-logo::after { content: ""; position: absolute; left: -8px; right: -12px; top: -9px; height: 52px; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 260 52%22 preserveAspectRatio=%22none%22 fill=%22none%22 stroke=%22%233b3b3b%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 vector-effect=%22non-scaling-stroke%22%3E%3Cpath d=%22M256 49H56C45 49 39 44 38 37C37 32 42 30 46 33%22/%3E%3Cpath d=%22M224 44V49M150 44V49M84 44V49%22/%3E%3Cpath d=%22M252 44H58%22/%3E%3Cpath d=%22M252 44C258 44 259 32 255 24C253 20 249 19 247 21%22/%3E%3Cpath d=%22M58 44C48 44 44 36 42 28C41 25 43 23 45 24%22/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%; opacity: .8; pointer-events: none; }
 html.dark .navbar .nav-logo::after { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 260 52%22 preserveAspectRatio=%22none%22 fill=%22none%22 stroke=%22%23d6d6d6%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 vector-effect=%22non-scaling-stroke%22%3E%3Cpath d=%22M256 49H56C45 49 39 44 38 37C37 32 42 30 46 33%22/%3E%3Cpath d=%22M224 44V49M150 44V49M84 44V49%22/%3E%3Cpath d=%22M252 44H58%22/%3E%3Cpath d=%22M252 44C258 44 259 32 255 24C253 20 249 19 247 21%22/%3E%3Cpath d=%22M58 44C48 44 44 36 42 28C41 25 43 23 45 24%22/%3E%3C/svg%3E"); }
