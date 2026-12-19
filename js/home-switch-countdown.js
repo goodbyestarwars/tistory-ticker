@@ -138,6 +138,7 @@
           weatherEl.setAttribute('data-state', 'empty');
           weatherEl.removeAttribute('data-kind');
           weatherEl.removeAttribute('data-day');
+          setSky('');
           iconEl.innerHTML = '';
           tempEl.textContent = '–';
           condEl.textContent = '날씨';
@@ -148,6 +149,7 @@
         weatherEl.setAttribute('data-state', 'ok');
         weatherEl.setAttribute('data-kind', kind);
         weatherEl.setAttribute('data-day', isDay ? '1' : '0');
+        setSky(kind);
         iconEl.innerHTML = DEFS + ICONS[kind](isDay);
         tempEl.textContent = Math.round(temp) + '°';
         condEl.textContent = LABELS[kind];
