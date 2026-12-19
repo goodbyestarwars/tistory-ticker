@@ -614,7 +614,7 @@
   }
 
   // 넓은 PC(1100px↑)는 종목정보 세 칸(수급·공시·뉴스·기업정보)을 차트 아래에 나란히 펼친다(2026-12-18). 이때는 셋 다 채운다.
-  function infoSpread() { return !!(global.matchMedia && global.matchMedia('(min-width: 1100px)').matches); }
+  function infoSpread() { return false; } // 2026-12-20 오른쪽 열 복원: 탭 하나씩 보여 주므로 펼침 없음
   function showTab(key) {
     state.tab = key;
     if (infoSpread() && root.classList.contains('ssw-info-open')) { loadFlow(); loadCompany(); }
