@@ -2,7 +2,7 @@
 
 ## 뉴스 키워드 흐름 (2026-12-06)
 
-앱 폴더 `news_keyword_history.db`는 기존 일반시장 뉴스 수집의 오프라인 파생 자료다. 공통 JS 추출을 재사용하며 `facts(market,url_hash,title_hash,day,official,words,evidence,captured_at)`에 기사별 키워드 사실을400일 보존한다. market+URL SHA256 PK·market+정규화 제목 SHA256 UNIQUE, day는 발행일KST. words는key/text/kind/group/relation만, evidence는발행10일 이내 제목·URL·발행시각만 포함하며 기존국내뉴스/미국캐시의 보존 기간을 늘리지 않는다. 만료 근거는 쓰기와읽기 양쪽에서 제외한다. `metadata(key,value)`는collectionStartedAt/lastCapturedAt을 기록한다. 원문본문·설명·키·개인/계좌자료 없음. API는SQLite읽기전용, 수집경로는짧은직렬잠금·타임아웃·실패격리·동일배치메모를 적용한다. 초기시드 최대국내5000/미국500건·현재남아있는부분자료만 포함한다. API계약은 `API_REFERENCE.md`의 `/news-keyword-history`.
+앱 폴더 `news_keyword_history.db`는 기존 일반시장 뉴스 수집의 오프라인 파생 자료다. 공통 JS 추출을 재사용하며 `facts(market,url_hash,title_hash,day,official,words,evidence,captured_at)`에 기사별 키워드 사실을400일 보존한다. market+URL SHA256 PK·market+정규화 제목 SHA256 UNIQUE, day는 발행일KST. words는key/text/kind/group/relation만, evidence는발행21일 이내(네이버 검색 API 약관 서버 보관 최대 21일) 제목·URL·발행시각만 포함하며 기존국내뉴스/미국캐시의 보존 기간을 늘리지 않는다. 만료 근거는 쓰기와읽기 양쪽에서 제외한다. `metadata(key,value)`는collectionStartedAt/lastCapturedAt을 기록한다. 원문본문·설명·키·개인/계좌자료 없음. API는SQLite읽기전용, 수집경로는짧은직렬잠금·타임아웃·실패격리·동일배치메모를 적용한다. 초기시드 최대국내5000/미국500건·현재남아있는부분자료만 포함한다. API계약은 `API_REFERENCE.md`의 `/news-keyword-history`.
 
 ## signal_reviews (2026-10-28, 추가 전용)
 

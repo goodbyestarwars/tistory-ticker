@@ -411,7 +411,7 @@
           + '<h4>선택 기간 근거 기사</h4>' + (articles.length ? '<ul>' + articles.map(function (a) {
             return '<li><a href="' + escapeHtml(safeHref(a.url)) + '" target="_blank" rel="noopener noreferrer">'
               + escapeHtml(a.title) + '</a></li>';
-          }).join('') + '</ul>' : '<p>이 기간의 제목·링크 보관 기간(10일)이 지났거나 근거 기사가 없습니다. 키워드 집계만 보존합니다.</p>');
+          }).join('') + '</ul>' : '<p>이 기간의 제목·링크 보관 기간(21일)이 지났거나 근거 기사가 없습니다. 키워드 집계만 보존합니다.</p>');
       }
       function renderFlow(words) {
         flow.replaceChildren(); flow.hidden = daily;
