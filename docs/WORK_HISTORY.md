@@ -1,3 +1,6 @@
+## 2026-12-19 KST 검색창 오른쪽에 두 번째 눈싸움 장면
+- 사용자 요청: 검색창 오른쪽에도 눈싸움. `style.css` `.navbar .nav-icons::after`: 아이콘 묶음 아래 빈 자리(오른쪽 정렬, 232×48px)에 눈 요새 뒤에서 던지는 아이·강아지·전나무 둘·반대편 아이가 있는 다른 구도의 손그림 장면(라이트·다크). 앞 장면과 겹치지 않도록 1400px 이상에서만. 검증: 그림 단독 렌더링 확인, 1400px 좌표 계산(앞 장면 598–938, 이 장면 1148–1380). 이 창에서는 폭이 커서 오른쪽 장면을 화면 캡처로 확인하지 못함 — 운영 반영 후 사용자 화면 확인 필요.
+
 ## 2026-12-19 KST 키워드 근거 기사 보관 10일 → 21일
 - 사용자 요청: 뉴스 주별·월별 키워드를 누르면 나오는 근거 기사를 더 오래 보이게. 네이버 검색 API 약관(특약 2.4, developers.naver.com/products/terms)이 서버 보관 이력 조회 목적 최대 21일이라 그 값으로 상향. 21일 이후는 별도 출처(언론사 RSS 등)로 재조립하기로 하고 이번 변경 범위 밖.
 - 변경: `scripts/cloud-vm/news_keyword_history.py` 근거(제목·URL) 보관 `EVIDENCE_DAYS=21` 상수화(저장·만료·읽기·`evidenceRetentionDays` 응답 일치), `js/main-news.js` 안내 문구 21일, `test/test_news_keyword_history.py` 21일 경계 테스트 추가, API_REFERENCE·DB_SPEC·market-content 정책 문구 갱신. 키워드 집계 400일 보관과 DB 스키마는 변경 없음.
