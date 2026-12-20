@@ -259,6 +259,10 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main table thead tr > :last-child {
 html.lsk-on body.learn-page .legal-wrap .lsk-main table thead tr > :only-child { border-radius: 999px; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table tbody :is(td, th) { border-bottom: 1px solid var(--lsk-rule); }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table tbody tr:last-child > :is(td, th) { border-bottom: 0; }
+/* 긴 글 열은 왼쪽 정렬(learn-cards.js가 열 단위로 .t-left 표시), 짧은 값 열은 가운데 */
+html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(td, th).t-left,
+body.learn-page .legal-wrap .lc-body table :is(td, th).t-left,
+body.learn-page .legal-wrap .learn-table :is(td, th).t-left { text-align: left; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(td, th) :is(b, strong) { font-family: var(--read-ui); font-weight: 700; color: var(--lsk-strong); }
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig {
   width: 100%; max-width: 100%; box-sizing: border-box; margin: 18px 0; padding: var(--read-figure-pad);

@@ -27,6 +27,39 @@
 
   if (!wrap) { root.classList.remove('lc-pre'); return; }
 
+  /* 2026-12-20 사용자 지시("정렬 좀 하자, 이야기 시리즈 전부"): 여러 줄로 감기는 긴 글 열을
+     가운데 정렬하면 줄마다 시작점이 달라 읽기 어렵다. 열 단위로 글 길이를 보고 긴 글 열만
+     왼쪽 정렬(.t-left)한다. 짧은 값(숫자·%·한 단어) 열은 가운데 그대로. 머리칸도 같은 열 정렬. */
+  (function alignTables() {
+    var LONG = 22;
+    Array.prototype.forEach.call(wrap.querySelectorAll('table'), function (t) {
+      var grid = [], rows = t.rows;
+      for (var r = 0; r < rows.length; r++) {
+        var c = 0;
+        Array.prototype.forEach.call(rows[r].cells, function (cell) {
+          while (grid[r] && grid[r][c]) c++;
+          var span = cell.colSpan || 1, rs = cell.rowSpan || 1;
+          for (var y = 0; y < rs; y++) {
+            grid[r + y] = grid[r + y] || [];
+            for (var x = 0; x < span; x++) grid[r + y][c + x] = cell;
+          }
+          if (span === 1) cell.setAttribute('data-col', c);
+          c += span;
+        });
+      }
+      var maxLen = [];
+      Array.prototype.forEach.call(t.querySelectorAll('tbody td, tbody th'), function (cell) {
+        var col = cell.getAttribute('data-col');
+        if (col == null) return;
+        var len = cell.textContent.replace(/\s+/g, ' ').trim().length;
+        maxLen[col] = Math.max(maxLen[col] || 0, len);
+      });
+      Array.prototype.forEach.call(t.querySelectorAll('[data-col]'), function (cell) {
+        if ((maxLen[cell.getAttribute('data-col')] || 0) > LONG) cell.classList.add('t-left');
+      });
+    });
+  })();
+
   function switchButton(label, to) {
     var b = el('button', 'lc-switch', label);
     b.type = 'button';
