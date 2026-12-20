@@ -392,3 +392,7 @@ html.dark .de-chart-modal-body { background: var(--dk-card); }
 .de-chart-popout:hover { border-color: #315b43; color: #315b43; }
 html.dark .de-chart-popout { border-color: var(--dk-line); color: var(--dk-text); }
 @media (max-width: 640px) { .de-chart-popout { order: 1; margin-left: auto; } .de-chart-popout + .de-chart-restore { margin-left: 0; } }
+/* 독립 차트: 봉 종류 줄과 기간 줄 사이 빈칸 제거(2026-12-21). 그리기 도구 칸이 2줄 높이라 같은 flex 줄(1줄)을 늘렸다 → 아래 여백만큼 겹쳐 두어 줄 높이에서 뺀다(오른쪽 빈 자리로 내려앉음). */
+@media (min-width: 901px) {
+  html body .de-chart-overlay .ss-stock-controls .ss-chart-tabs.ss-chart-tabs > .ss-drawing-tools { margin-bottom: -30px !important; }
+}
