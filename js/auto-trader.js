@@ -1666,9 +1666,9 @@
       : '계좌 정보를 보려면 비밀번호를 입력하세요.';
     // 2026-12-20 사용자: 아이디 칸 없이 비밀번호만 받는 카드형 로그인 창(가운데 카드·밑줄 입력·넓은 확인 버튼).
     var field = function (name, label, auto) {
-      return '<label class="at-gate-field"><span>' + label + '</span><input type="password" name="' + name + '" autocomplete="' + auto + '" maxlength="64" required></label>';
+      return '<label class="at-gate-field"><span>' + label + '</span><input class="at-gate-input" type="password" name="' + name + '" autocomplete="' + auto + '" maxlength="64" required></label>';
     };
-    return '<section class="at-card at-pwgate" aria-labelledby="at-gate-title"><p class="at-gate-brand" aria-hidden="true">계좌관리</p>'
+    return '<section class="at-card at-pwgate" aria-labelledby="at-gate-title">'
       + '<h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + lead + '</p>'
       + '<form data-gate-form novalidate>'
       + (gateMode === 'unlock' ? field('pw', '비밀번호', 'current-password') : '')
