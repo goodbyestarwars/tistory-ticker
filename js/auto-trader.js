@@ -1247,33 +1247,54 @@
   // 계좌 현황 탭(2026-11-27). 잔고는 기존 장부 보유 종목+사이트 시세를 재사용하고, 서버가 아직 받지 않는 자료(예수금·미체결·체결내역)는 0이 아니라 '준비 중'으로 표시한다. 주문 기능은 없다.
   var ACCT_TABS = [['hts', '현황'], ['balance', '잔고'], ['deposit', '예수금'], ['pending', '미체결'], ['fills', '체결내역'], ['auto', '자동매매']];
   var acctTab = 'hts';
-  // 2026-12-20 차트 화면 [매수]/[매도]: ?order=buy|sell&code=…로 들어오면 기존 주문 폼·매도 확인창을 그 종목으로 연다.
-  // 새 주문 경로가 아니다. 잠금 해제 뒤 첫 화면에서 한 번만 쓰고, 주문은 기존 확인창(종목코드 입력)·서버·에이전트 검증을 그대로 거친다.
-  var deepOrder = (function () {
+  // 2026-12-20 차트 화면 [매수]/[매도] 주문 창: ?order=buy|sell&code=…로 열리면(작은 새 창) 계좌 고르기와 그 종목의 매수/매도만 보이는 간결 화면을 그린다.
+  // 새 주문 경로가 아니다. 기존 지정가 매수 폼·매도 확인창(종목코드 입력)·주문 허용(추가 계좌)·서버·에이전트 검증을 그대로 쓴다.
+  var orderMode = (function () {
     try {
       var q = new URLSearchParams(global.location.search), side = q.get('order'), code = q.get('code') || '';
       if ((side === 'buy' || side === 'sell') && /^[0-9]{6}$/.test(code)) return { side: side, code: code, name: String(q.get('name') || '').slice(0, 40) };
     } catch (e) { /* 구형 브라우저 */ }
     return null;
   })();
-  if (deepOrder) acctTab = deepOrder.side === 'buy' ? 'hts' : 'balance';
-  function applyDeepOrder() {
-    if (!deepOrder || !lastControl) return;
-    var d = deepOrder, label = (d.name ? d.name + ' ' : '') + '(' + d.code + ')';
-    deepOrder = null;
-    if (d.side === 'buy') {
-      var form = root.querySelector('[data-order-form]');
-      if (!form) { global.alert(label + ' 매수: 지금은 웹 지정가 매수를 쓸 수 없습니다(에이전트 기능·계좌 주문 허용·상태 확인).'); return; }
-      form.elements.symbol.value = d.code;
-      form.scrollIntoView({ block: 'center' });
-      form.elements.price.focus();
-      return;
+  var orderDraft = { price: '', qty: '' }, orderFocused = false;
+  if (orderMode) { try { document.documentElement.classList.add('at-order-popup'); document.title = (orderMode.name || orderMode.code) + ' 주문'; } catch (e) { /* */ } }
+  function orderPopupHtml(c) {
+    var extra = selectedExtra(c), ac = extra || c.account, d = orderMode, buy = d.side === 'buy';
+    var html = '<section class="at-card at-act at-order-pop"><div class="at-hd at-subhead"><h3>' + esc(d.name || d.code) + ' <code>' + esc(d.code) + '</code></h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>'
+      + '<div class="at-pop-side" role="tablist" aria-label="주문 구분">'
+      + '<button type="button" role="tab" class="at-pop-tab is-buy' + (buy ? ' is-on' : '') + '" aria-selected="' + buy + '" data-pop-side="buy">매수</button>'
+      + '<button type="button" role="tab" class="at-pop-tab is-sell' + (buy ? '' : ' is-on') + '" aria-selected="' + !buy + '" data-pop-side="sell">매도</button></div>';
+    if (!ac) return html + '<p class="at-empty">이 계좌의 증권사 조회를 아직 받지 못했습니다(장 시작 전·중지 중일 수 있음).</p></section>';
+    html += permBarHtml(extra);
+    if (!canOrderOn(extra)) return html + '<p class="at-note">읽기 전용 계좌입니다. 주문하려면 [주문 허용(오늘만)]을 누르세요.</p></section>';
+    if (buy) return html + orderFormHtml(ac, extra) + orderStatusHtml(c) + '</section>';
+    var h = (ac.holdings || []).filter(function (x) { return x.code === d.code; })[0];
+    if (!h) return html + '<p class="at-empty">이 계좌에 보유하지 않은 종목입니다.</p>' + orderStatusHtml(c) + '</section>';
+    html += '<section class="at-kpi at-kpi-3"><div><small>보유</small><b>' + (h.qty == null ? '—' : fmtWon(h.qty) + '주') + '</b></div>'
+      + '<div><small>매도가능</small><b>' + (h.sellable == null ? '—' : fmtWon(h.sellable) + '주') + '</b></div>'
+      + '<div><small>현재가</small><b>' + (h.price > 0 ? fmtPrice(h.price) + '원' : '—') + '</b></div></section>';
+    if (capOn('manual-sell-v1') && h.sellable > 0) {
+      html += '<button type="button" class="at-ctl-btn is-stop at-pop-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || d.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>시장가 매도 (매도가능 ' + fmtWon(h.sellable) + '주)</button>';
+    } else {
+      html += '<p class="at-note">' + (capOn('manual-sell-v1') ? '매도가능 수량이 없습니다.' : '에이전트가 아직 웹 매도를 지원하지 않습니다.') + '</p>';
     }
-    var sel = '[data-code="' + d.code + '"]:not([disabled])';
-    var btn = root.querySelector('[data-order-sell]' + sel + ', [data-pos-sell]' + sel);
-    if (!btn) { global.alert(label + ' 매도: 이 계좌에 매도 가능한 보유 수량이 없거나 지금은 웹 매도를 쓸 수 없습니다.'); return; }
-    btn.scrollIntoView({ block: 'center' });
-    btn.click();
+    return html + orderStatusHtml(c) + '<p class="at-note">웹 매도는 시장가 전량, 웹 매수는 지정가만 지원합니다. 수동 주문은 평일 09:00~15:00에 접수됩니다.</p></section>';
+  }
+  function bindOrderPopup() {
+    root.querySelectorAll('[data-pop-side]').forEach(function (b) {
+      b.addEventListener('click', function () { orderMode.side = b.getAttribute('data-pop-side'); renderControl(lastControl); });
+    });
+    var form = root.querySelector('[data-order-form]');
+    if (!form) return;
+    form.elements.symbol.value = orderMode.code;
+    form.elements.symbol.readOnly = true;
+    ['price', 'qty'].forEach(function (k) {
+      var el = form.elements[k];
+      el.value = orderDraft[k];
+      el.addEventListener('input', function () { orderDraft[k] = el.value; });
+      if (el.value) el.dispatchEvent(new Event('input'));
+    });
+    if (!orderFocused) { orderFocused = true; form.elements.price.focus(); }
   }
   // 추가 계좌(2026-11-29): 에이전트가 올린 조회 전용 계좌. 선택하면 잔고·예수금·미체결만 보이고 주문·취소 버튼, 체결내역·자동매매 탭은 자동매매 계좌에서만 쓴다.
   var acctSel = '';
@@ -1518,7 +1539,9 @@
     lastActivity = c.activity;
     // 2026-11-20 사용자 지시("사용자 측면에서 불편, 없어도 된다"): 주도주 조용한 눌림 칸 카드는 화면에서 뺀다. 칸은 내부 설정으로 켜져 자동 매수·매도한다.
     // leaderHtml·leader-config 명령 경로는 보존(다시 표시하거나 설정을 바꿀 때 재사용).
-    root.innerHTML = lockBarHtml() + acctTabsHtml(c) + acctBodyHtml(c);
+    root.innerHTML = lockBarHtml() + (orderMode
+      ? (acctPickerHtml(c) || '<div class="at-acct-row"><span class="at-acct-label">계좌</span><span class="at-acct-chip is-on">자동매매</span></div>') + orderPopupHtml(c)
+      : acctTabsHtml(c) + acctBodyHtml(c));
     bindLockBar();
     root.querySelectorAll('[data-acct-sel]').forEach(function (b) {
       b.addEventListener('click', function () { acctSel = b.getAttribute('data-acct-sel') || ''; renderControl(lastControl); });
@@ -1527,8 +1550,7 @@
       b.addEventListener('click', function () { acctTab = b.getAttribute('data-acct-tab'); renderControl(lastControl); });
     });
     bindOrderControls();
-    // 아래 보유 종목 [매도]까지 모두 연결하고 스크롤 복원이 끝난 뒤 연다.
-    if (deepOrder) setTimeout(applyDeepOrder, 0);
+    if (orderMode) bindOrderPopup();
     var targetForm = root.querySelector('[data-target-form]');
     if (targetForm) {
       bindTargetSymbolSearch(targetForm);
@@ -1642,17 +1664,20 @@
     var lead = gateMode === 'setup' ? '처음 한 번 계좌관리 화면 비밀번호를 정합니다. 이후 이 화면에 들어올 때마다 입력합니다(30분 동안 쓰지 않으면 다시 잠김).'
       : gateMode === 'change' ? '현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다. 다른 기기의 잠금 해제는 모두 풀립니다.'
       : '계좌 정보를 보려면 비밀번호를 입력하세요.';
+    // 2026-12-20 사용자: 아이디 칸 없이 비밀번호만 받는 카드형 로그인 창(가운데 카드·밑줄 입력·넓은 확인 버튼).
     var field = function (name, label, auto) {
       return '<label class="at-gate-field"><span>' + label + '</span><input type="password" name="' + name + '" autocomplete="' + auto + '" maxlength="64" required></label>';
     };
-    return '<section class="at-card at-pwgate" aria-labelledby="at-gate-title"><h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + lead + '</p>'
+    return '<section class="at-card at-pwgate" aria-labelledby="at-gate-title"><p class="at-gate-brand" aria-hidden="true">계좌관리</p>'
+      + '<h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + lead + '</p>'
       + '<form data-gate-form novalidate>'
       + (gateMode === 'unlock' ? field('pw', '비밀번호', 'current-password') : '')
       + (gateMode === 'change' ? field('current', '현재 비밀번호', 'current-password') : '')
       + (gateMode !== 'unlock' ? field('pw', '새 비밀번호(4~64자)', 'new-password') + field('confirm', '새 비밀번호 확인', 'new-password') : '')
       + (gateMsg ? '<p class="at-error" role="alert">' + esc(gateMsg) + '</p>' : '')
-      + '<div class="at-gate-actions"><button type="submit" class="at-ctl-btn is-go"' + (gateBusy ? ' disabled' : '') + '>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</button>'
-      + (gateMode === 'change' ? '<button type="button" class="at-ctl-btn" data-gate-cancel>취소</button>' : '') + '</div></form></section>';
+      + '<div class="at-gate-actions"><button type="submit" class="at-gate-submit"' + (gateBusy ? ' disabled' : '') + '>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</button>'
+      + (gateMode === 'change' ? '<button type="button" class="at-gate-cancel" data-gate-cancel>취소</button>' : '') + '</div></form>'
+      + '<p class="at-gate-foot">30분 동안 쓰지 않으면 다시 잠깁니다 · 5번 틀리면 15분 잠김</p></section>';
   }
 
   function showGate(mode, msg) {
