@@ -118,6 +118,8 @@ html.ssw-page .post-single:has(#stock-search.ss-workspace) .post-single-header {
 #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--num-down, #1d5fd1); }
 html.dark #stock-search.ss-workspace .ssw-session-extra b.up { color: var(--dk-up) !important; }
 html.dark #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--dk-down) !important; }
+/* 2026-12-20: 종목정보는 종목분석 기업정보 탭으로 통합 - 서랍 DOM은 남기고 숨긴다 */
+#stock-search.ss-workspace .ssw-info[hidden] { display: none; }
 #stock-search.ss-workspace .ssw-info {
   box-sizing: border-box;
   min-width: 0;
