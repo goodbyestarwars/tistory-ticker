@@ -4818,7 +4818,7 @@ body.iframe-mode .notice-card { border-radius: 0; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s;
 }
-html.dark .nav-dark-btn { background: #22c55e; }
+html.dark .nav-dark-btn { background: #F5F5F4; border: 1px solid #F5F5F4; }
 html.dark .dark-toggle-knob { transform: translateX(20px); }
 
 /* (2026-10-23 개정: 위 --dk-* 팔레트가 현재 기준이다. 아래 설명은 2026-07-28 당시의 크림 2색 체계 기록이며 색값은 토큰으로 대체됐다.)
