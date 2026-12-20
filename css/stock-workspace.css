@@ -89,6 +89,9 @@ html.ssw-page .post-single:has(#stock-search.ss-workspace) .post-single-header {
 }
 #stock-search.ss-workspace .ssw-head-market[hidden] { display: none; }
 #stock-search.ss-workspace .ss-analysis-link { margin-left: auto; }
+/* 관리자에게 [매수]/[매도]가 보이면 그 묶음이 오른쪽 끝으로 밀고, 종목분석은 바로 옆에 붙는다. */
+html.access-admin #stock-search.ss-workspace .ss-order-actions { margin-left: auto; }
+html.access-admin #stock-search.ss-workspace .ss-order-actions + .ss-analysis-link { margin-left: 8px; }
 #stock-search.ss-workspace .ssw-info-toggle {
   display: none;
   min-height: 34px;
