@@ -250,6 +250,8 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(td, th) {
   padding: var(--read-table-pad); text-align: center; vertical-align: middle; letter-spacing: 0; color: var(--lsk-body); overflow-wrap: anywhere; white-space: normal;
 }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table th { font-weight: 700; color: var(--lsk-strong); background: var(--lsk-panel); }
+/* 공통 표 수식어: 첫 열(날짜·기간)은 글자 중간에서 끊지 않는다 */
+html.lsk-on body.learn-page .legal-wrap .lsk-main table.learn-nowrap td:first-child { white-space: nowrap; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(td, th) :is(b, strong) { font-family: var(--read-ui); font-weight: 700; color: var(--lsk-strong); }
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig {
   width: 100%; max-width: 100%; box-sizing: border-box; margin: 18px 0; padding: var(--read-figure-pad);

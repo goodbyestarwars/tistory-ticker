@@ -494,6 +494,8 @@ body.learn-page .legal-wrap .ls-snippet mark { padding: 0 2px; border-radius: 4p
 .gd-page .learn-table td.num, .gd-page .learn-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .gd-page .learn-table td:first-child { font-weight: 700; }
 .gd-page .learn-table.gd-nowrap td:first-child { white-space: nowrap; }
+/* 공통: 표 첫 열(날짜·기간 등)을 글자 중간에서 끊지 않는다 */
+.learn-table.learn-nowrap td:first-child { white-space: nowrap; }
 .gd-page .learn-table.gd-ladder { width: 320px; max-width: 100%; margin-left: auto; margin-right: auto; }
 .gd-page .learn-table.gd-ladder td:first-child { font-weight: 400; }
 
