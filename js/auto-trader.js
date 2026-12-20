@@ -1664,17 +1664,20 @@
     var lead = gateMode === 'setup' ? '처음 한 번 계좌관리 화면 비밀번호를 정합니다. 이후 이 화면에 들어올 때마다 입력합니다(30분 동안 쓰지 않으면 다시 잠김).'
       : gateMode === 'change' ? '현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다. 다른 기기의 잠금 해제는 모두 풀립니다.'
       : '계좌 정보를 보려면 비밀번호를 입력하세요.';
+    // 2026-12-20 사용자: 아이디 칸 없이 비밀번호만 받는 카드형 로그인 창(가운데 카드·밑줄 입력·넓은 확인 버튼).
     var field = function (name, label, auto) {
       return '<label class="at-gate-field"><span>' + label + '</span><input type="password" name="' + name + '" autocomplete="' + auto + '" maxlength="64" required></label>';
     };
-    return '<section class="at-card at-pwgate" aria-labelledby="at-gate-title"><h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + lead + '</p>'
+    return '<section class="at-card at-pwgate" aria-labelledby="at-gate-title"><p class="at-gate-brand" aria-hidden="true">계좌관리</p>'
+      + '<h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + lead + '</p>'
       + '<form data-gate-form novalidate>'
       + (gateMode === 'unlock' ? field('pw', '비밀번호', 'current-password') : '')
       + (gateMode === 'change' ? field('current', '현재 비밀번호', 'current-password') : '')
       + (gateMode !== 'unlock' ? field('pw', '새 비밀번호(4~64자)', 'new-password') + field('confirm', '새 비밀번호 확인', 'new-password') : '')
       + (gateMsg ? '<p class="at-error" role="alert">' + esc(gateMsg) + '</p>' : '')
-      + '<div class="at-gate-actions"><button type="submit" class="at-ctl-btn is-go"' + (gateBusy ? ' disabled' : '') + '>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</button>'
-      + (gateMode === 'change' ? '<button type="button" class="at-ctl-btn" data-gate-cancel>취소</button>' : '') + '</div></form></section>';
+      + '<div class="at-gate-actions"><button type="submit" class="at-gate-submit"' + (gateBusy ? ' disabled' : '') + '>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</button>'
+      + (gateMode === 'change' ? '<button type="button" class="at-gate-cancel" data-gate-cancel>취소</button>' : '') + '</div></form>'
+      + '<p class="at-gate-foot">30분 동안 쓰지 않으면 다시 잠깁니다 · 5번 틀리면 15분 잠김</p></section>';
   }
 
   function showGate(mode, msg) {
