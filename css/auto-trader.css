@@ -361,7 +361,7 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 /* 전역 입력칸 규칙(style.css 8번)이 열어 둔 변수로 테두리·모서리·바탕을 비우고, 밑줄은 배경선으로 그린다(!important 없이). */
 #auto-trader .at-gate-field input { --discussion-input-line: transparent; --discussion-input-radius: 0; --discussion-input-bg: transparent;
   width: 100%; box-sizing: border-box; padding: 10px 0 9px; color: var(--at-ink); font-size: 18px; letter-spacing: .08em;
-  background-image: linear-gradient(#0f766e, #0f766e); background-size: 100% 2px; background-position: left bottom; background-repeat: no-repeat; }
+  background-image: linear-gradient(#0f766e, #0f766e); background-size: 100% .75px; background-position: left bottom; background-repeat: no-repeat; }
 #auto-trader .at-gate-field input:focus { outline: none; }
 html.dark #auto-trader .at-gate-field input { background-image: linear-gradient(#2dd4bf, #2dd4bf); }
 #auto-trader .at-pwgate .at-error { margin: -6px 0 16px; }
