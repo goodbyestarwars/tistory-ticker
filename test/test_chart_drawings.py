@@ -32,6 +32,22 @@ class NormalizeTests(unittest.TestCase):
         self.assertEqual(len(out['boxes'][0]['label']), cd.MAX_LABEL)
         self.assertEqual(out['hlines'], [{'price': 123.5}])
 
+    def test_shape_colors_kept_and_bad_colors_dropped(self):
+        d = sample()
+        d['lines'][0]['color'] = '#E11D48'
+        d['circles'][0]['color'] = 'red'
+        d['boxes'][0]['color'] = '#2563eb'
+        d['hlines'][0]['color'] = '#16a34a'
+        d['paths'] = [[pt(1), pt(2)], [pt(3), pt(4)]]
+        d['pathColors'] = ['#7c3aed', 'javascript:1']
+        out = cd.normalize_drawings(d)
+        self.assertEqual(out['lines'][0]['color'], '#e11d48')
+        self.assertNotIn('color', out['circles'][0])
+        self.assertEqual(out['boxes'][0]['color'], '#2563eb')
+        self.assertEqual(out['hlines'][0], {'price': 123.5, 'color': '#16a34a'})
+        self.assertEqual(out['pathColors'], ['#7c3aed', ''])
+        self.assertNotIn('pathColors', cd.normalize_drawings(sample()))
+
     def test_rejects_bad_input(self):
         for bad in ({'lines': 'x'}, {'hlines': [{'price': -1}]}, {'hlines': [{'price': float('nan')}]},
                     {'lines': [{'start': pt(), 'end': {'price': 1}}]}, {'paths': [[pt()] * (cd.MAX_PATH_POINTS + 1)]},

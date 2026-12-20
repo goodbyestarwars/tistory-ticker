@@ -19,6 +19,7 @@ MAX_PATH_POINTS = 400
 MAX_LABEL = 20
 _CODE_RE = re.compile(r'^[A-Za-z0-9._-]{1,20}$')
 _POINT_KEYS = ('time', 'price', 'logical', 'anchorTime', 'logicalOffset')
+_COLOR_RE = re.compile(r'^#[0-9a-fA-F]{6}$')
 
 
 class ChartDrawingsError(ValueError):
@@ -72,6 +73,11 @@ def _point(raw):
     return point
 
 
+def _color(value):
+    """도형 색(#rrggbb). 형식이 다르면 버리고(기본색으로 그림) 오류로 막지 않는다."""
+    return value.lower() if isinstance(value, str) and _COLOR_RE.match(value) else ''
+
+
 def _shape(raw):
     if not isinstance(raw, dict):
         raise ChartDrawingsError('shapes must be objects')
@@ -79,6 +85,9 @@ def _shape(raw):
     label = raw.get('label')
     if label:
         shape['label'] = str(label)[:MAX_LABEL]
+    color = _color(raw.get('color'))
+    if color:
+        shape['color'] = color
     return shape
 
 
@@ -104,7 +113,11 @@ def normalize_drawings(value):
                 price = _number(item.get('price'), 'hline price')
                 if price <= 0:
                     raise ChartDrawingsError('hline price must be positive')
-                hlines.append({'price': price})
+                hline = {'price': price}
+                color = _color(item.get('color'))
+                if color:
+                    hline['color'] = color
+                hlines.append(hline)
             out[kind] = hlines
         else:
             paths = []
@@ -113,6 +126,12 @@ def normalize_drawings(value):
                     raise ChartDrawingsError('paths must be arrays of at most %d points' % MAX_PATH_POINTS)
                 paths.append([_point(point) for point in path])
             out[kind] = paths
+            # 연필 선은 점 배열이라 색을 같은 순서의 별도 목록으로 둔다(없거나 형식이 다르면 빈 문자열).
+            colors = value.get('pathColors')
+            colors = colors if isinstance(colors, list) else []
+            path_colors = [_color(colors[i]) if i < len(colors) else '' for i in range(len(paths))]
+            if any(path_colors):
+                out['pathColors'] = path_colors
     size = len(json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
     if size > MAX_ROW_BYTES:
         raise ChartDrawingsError('drawings are too large (%d bytes, max %d)' % (size, MAX_ROW_BYTES))
