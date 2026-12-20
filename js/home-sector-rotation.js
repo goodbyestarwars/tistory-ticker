@@ -170,17 +170,22 @@
     var W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height, drag = null;
     function apply() {
       var edge = .5 / camera.k;
-      camera.x = Math.max(edge, Math.min(1 - edge, camera.x));
-      camera.y = Math.max(edge, Math.min(1 - edge, camera.y));
+      // 2026-12-20: 100% 아래(최소 50%)로 줄이면 전체를 가운데에 둔다.
+      if (camera.k <= 1) { camera.x = .5; camera.y = .5; }
+      else {
+        camera.x = Math.max(edge, Math.min(1 - edge, camera.x));
+        camera.y = Math.max(edge, Math.min(1 - edge, camera.y));
+      }
       svg.setAttribute('viewBox', [(camera.x - edge) * W, (camera.y - edge) * H, W / camera.k, H / camera.k].join(' '));
       svg.setAttribute('data-zoom', camera.k.toFixed(3));
       visual.querySelector('[data-hsr-zoom-level]').textContent = Math.round(camera.k * 100) + '%';
       svg.classList.toggle('is-zoomed', camera.k > 1);
-      svg.style.touchAction = camera.k > 1 ? 'none' : 'auto';
+      // 세로 스크롤은 그대로 두고, 두 손가락은 페이지 확대 대신 지도 확대·축소로 받는다.
+      svg.style.touchAction = camera.k > 1 ? 'none' : 'pan-y';
     }
     svg.__hsrZoom = function (factor, u, v) {
       u = u == null ? .5 : u; v = v == null ? .5 : v;
-      var k = Math.max(1, Math.min(8, camera.k * factor));
+      var k = Math.max(.5, Math.min(8, camera.k * factor));
       camera.x += (u - .5) * (1 / camera.k - 1 / k);
       camera.y += (v - .5) * (1 / camera.k - 1 / k);
       camera.k = k; apply();
@@ -191,12 +196,39 @@
       var rect = svg.getBoundingClientRect(), delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1);
       svg.__hsrZoom(Math.exp(-Math.max(-120, Math.min(120, delta)) * .002), (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
     }, { passive: false });
+    // 두 손가락 확대·축소(2026-12-20): 손가락 사이 거리 비율만큼 두 손가락 가운데를 기준으로 배율을 바꾼다.
+    var touches = {}, pinch = null;
+    function pinchState() {
+      var ids = Object.keys(touches);
+      if (ids.length !== 2) return null;
+      var a = touches[ids[0]], b = touches[ids[1]], rect = svg.getBoundingClientRect();
+      return { d: Math.hypot(a.x - b.x, a.y - b.y), u: ((a.x + b.x) / 2 - rect.left) / rect.width, v: ((a.y + b.y) / 2 - rect.top) / rect.height };
+    }
     svg.addEventListener('pointerdown', function (event) {
-      if (event.button !== 0 || camera.k <= 1) return;
+      if (event.pointerType === 'touch') {
+        touches[event.pointerId] = { x: event.clientX, y: event.clientY };
+        pinch = pinchState();
+        if (pinch) { drag = null; return; }
+      }
+    });
+    svg.addEventListener('pointermove', function (event) {
+      if (!touches[event.pointerId]) return;
+      touches[event.pointerId] = { x: event.clientX, y: event.clientY };
+      var now = pinchState();
+      if (!now || !pinch || !pinch.d) return;
+      if (event.cancelable) event.preventDefault();
+      svg.__hsrZoom(now.d / pinch.d, now.u, now.v);
+      suppressPointUntil = Date.now() + 250;
+      pinch = now;
+    });
+    function dropTouch(event) { delete touches[event.pointerId]; pinch = pinchState(); }
+    svg.addEventListener('pointerup', dropTouch); svg.addEventListener('pointercancel', dropTouch);
+    svg.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0 || camera.k <= 1 || pinch) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, cx: camera.x, cy: camera.y, moved: false };
     });
     svg.addEventListener('pointermove', function (event) {
-      if (!drag || event.pointerId !== drag.id) return;
+      if (!drag || event.pointerId !== drag.id || pinch) return;
       var dx = event.clientX - drag.x, dy = event.clientY - drag.y;
       if (!drag.moved && Math.hypot(dx, dy) < 4) return;
       drag.moved = true;
