@@ -302,11 +302,13 @@
     return {points:points,missing:nodes.filter(function(n){return n.rs1m===null||n.rs1y===null;}),
       maxX:maxX,maxY:maxY};
   }
+  var ZOOM_MIN=.5;
   function viewport(state) {
-    var zoom=Math.max(1,Math.min(2.4,numeric(state.zoom)||1));
+    // 2026-12-20: 100% 아래(최소 50%)로도 줄인다. 전체보다 넓게 볼 때는 가운데에 둔다.
+    var zoom=Math.max(ZOOM_MIN,Math.min(2.4,numeric(state.zoom)||1));
     var w=W/zoom,h=H/zoom;
-    return {x:Math.max(0,Math.min(W-w,numeric(state.viewX)||0)),
-      y:Math.max(0,Math.min(H-h,numeric(state.viewY)||0)),w:w,h:h,zoom:zoom};
+    return {x:w>=W?(W-w)/2:Math.max(0,Math.min(W-w,numeric(state.viewX)||0)),
+      y:h>=H?(H-h)/2:Math.max(0,Math.min(H-h,numeric(state.viewY)||0)),w:w,h:h,zoom:zoom};
   }
   function updateViewport(state) {
     var view=viewport(state),svg=state.root.querySelector('[data-mtm-chart] svg');
@@ -349,7 +351,7 @@
       var rect=svg.getBoundingClientRect(),v=viewport(state);
       if(!rect.width||!rect.height)return;
       var dx=p.x-old.x,dy=p.y-old.y;
-      if(p.n===1&&v.zoom===1&&Math.abs(dy)>Math.abs(dx))return;
+      if(p.n===1&&v.zoom<=1&&Math.abs(dy)>Math.abs(dx))return;
       if(e.cancelable)e.preventDefault();
       blockUntil=Date.now()+350;
       var before=host.scrollLeft;
@@ -366,7 +368,7 @@
     },true);
   }
   function zoomAt(state,factor,anchor) {
-    var view=viewport(state),next=Math.max(1,Math.min(2.4,view.zoom*factor));
+    var view=viewport(state),next=Math.max(ZOOM_MIN,Math.min(2.4,view.zoom*factor));
     var u=anchor?Math.max(0,Math.min(1,anchor.x)):.5;
     var v=anchor?Math.max(0,Math.min(1,anchor.y)):.5;
     state.viewX=view.x+u*view.w-u*W/next;

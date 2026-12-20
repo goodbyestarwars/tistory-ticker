@@ -215,7 +215,8 @@
       return best;
     }
     function zoomAt(factor, px, py) {
-      var k = Math.max(MIN_K, Math.min(MAX_K, view.k * factor));
+      // 2026-12-20: 모바일은 처음 맞춘 배율(fitK)이 MIN_K 근처라 사실상 100% 아래로 못 줄였다 → 맞춘 배율의 절반까지 허용.
+      var k = Math.max(Math.min(MIN_K, fitK * .5), Math.min(MAX_K, view.k * factor));
       if (px === undefined) { px = W / 2; py = H / 2; }
       var ax = px - W / 2, ay = py - H / 2;
       view.x = ax - (ax - view.x) * (k / view.k);
