@@ -155,6 +155,8 @@ html.dark #main-news .mn-market--crypto { color: #c4b5fd; background: rgba(109, 
 #main-news .mn-keywords-evidence h4 { margin:0 0 8px; font-size:14px; }
 #main-news .mn-keywords-evidence ul { list-style:none; margin:0; padding:0; }
 #main-news .mn-keywords-evidence li { padding:10px 0; border-bottom:1px solid var(--ui-rule); overflow-wrap:anywhere; }
+#main-news .mn-keywords-evidence .mn-facts li { display:flex; justify-content:space-between; gap:12px; font-size:13px; }
+#main-news .mn-keywords-evidence .mn-facts-chips { margin:8px 0; font-size:13px; overflow-wrap:anywhere; }
 #main-news .mn-keywords-evidence a { color:var(--ui-ink); font-size:13px; line-height:1.6; }
 
 html.dark #main-news .mn-tab { border-color: var(--dk-line); background: var(--dk-card); color: var(--dk-sub); }

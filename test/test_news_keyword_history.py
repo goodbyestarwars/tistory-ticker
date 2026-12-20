@@ -51,6 +51,18 @@ class KeywordHistoryTests(unittest.TestCase):
         with closing(sqlite3.connect(self.path)) as conn:
             self.assertEqual(json.loads(conn.execute('SELECT events FROM facts').fetchone()[0]), stored)
 
+    def test_snapshot_exposes_event_facts_without_headline_text(self):
+        ev = dict(events=[dict(actor='외국인', verb='net_sell', dir=-1)], amounts=['12조원'],
+                  percents=['3.47%'], streak=[dict(n=11, unit='거래일')], topics=['수급'])
+        history.store_facts([self.fact('외국인 매도 하나','2026-12-05',events=ev),
+                             self.fact('외국인 매도 둘','2026-12-05',events=ev),
+                             self.fact('이벤트 없음','2026-12-05')], self.now)
+        word = history.snapshot('day','2026-12-05',now=self.now)['keywords'][0]
+        self.assertEqual(word['facts']['acts'][0], dict(actor='외국인', verb='net_sell', dir=-1, count=2))
+        self.assertEqual(word['facts']['streak'], dict(n=11, unit='거래일'))
+        self.assertEqual(word['facts']['amounts'], ['12조원'])
+        self.assertNotIn('매도 하나', json.dumps(word['facts'], ensure_ascii=False))
+
     def test_events_column_is_added_to_existing_database(self):
         with closing(sqlite3.connect(self.path)) as conn:
             conn.executescript('''CREATE TABLE facts (

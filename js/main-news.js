@@ -399,6 +399,25 @@
               + '<span>' + (missing ? '미집계' : p.count + '건' + share) + '</span></div>';
           }).join('') + '</div><p>키워드 기사 수 / 해당 기간 수집 기사 수. 미집계는 0건과 다릅니다. 긍부정·투자 점수가 아닙니다.</p>';
       }
+      var EVENT_VERBS = {net_sell:'순매도', net_buy:'순매수', surge:'급등', rise:'상승', plunge:'급락', fall:'하락',
+        rate_hike:'금리 인상', rate_cut:'금리 인하', earn_up:'실적 호조', earn_down:'실적 부진', hold:'동결'};
+      function factsHtml(word) {
+        var f = word.facts;
+        if (!f) return '';
+        var acts = (f.acts || []).map(function (a) {
+          var label = EVENT_VERBS[a.verb] || a.verb;
+          return '<li><span>' + escapeHtml((a.actor ? a.actor + ' ' : '') + label) + '</span><span>' + a.count + '건</span></li>';
+        }).join('');
+        var chips = [];
+        (f.amounts || []).forEach(function (v) { chips.push('규모 ' + v); });
+        (f.percents || []).forEach(function (v) { chips.push('등락 ' + v); });
+        if (f.streak && f.streak.n) chips.push('연속 ' + f.streak.n + (f.streak.unit || ''));
+        (f.topics || []).forEach(function (v) { chips.push('주제 ' + v); });
+        if (!acts && !chips.length) return '';
+        return '<h4>기사에서 읽은 사실</h4>' + (acts ? '<ul class="mn-facts">' + acts + '</ul>' : '')
+          + (chips.length ? '<p class="mn-facts-chips">' + chips.map(escapeHtml).join(' · ') + '</p>' : '')
+          + '<p>제목·본문에서 규칙으로 읽은 값이며 제목 문장은 저장하지 않습니다. 긍부정·투자 점수가 아닙니다.</p>';
+      }
       function selectWord(word, context) {
         context = context || model;
         selected = (word.key || word.text) + '@' + context.start;
@@ -407,7 +426,7 @@
         });
         evidence.hidden = false;
         var articles = (word.articles || []).filter(function (a) { return safeHref(a.url); });
-        evidence.innerHTML = '<h4>' + escapeHtml(word.text) + ' · 기간별 흐름</h4><p>선택한 기간: ' + context.start + ' ~ ' + context.end + ' · 기간 전체의 기사 합계입니다.</p>' + seriesHtml(word, context)
+        evidence.innerHTML = '<h4>' + escapeHtml(word.text) + ' · 기간별 흐름</h4><p>선택한 기간: ' + context.start + ' ~ ' + context.end + ' · 기간 전체의 기사 합계입니다.</p>' + seriesHtml(word, context) + factsHtml(word)
           + '<h4>선택 기간 근거 기사</h4>' + (articles.length ? '<ul>' + articles.map(function (a) {
             return '<li><a href="' + escapeHtml(safeHref(a.url)) + '" target="_blank" rel="noopener noreferrer">'
               + escapeHtml(a.title) + '</a></li>';
