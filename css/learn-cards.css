@@ -247,17 +247,29 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main table {
 html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(thead, tbody, tfoot, tr, th, td, col, colgroup) { border: 0; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(td, th) {
   font: 400 var(--read-table)/var(--read-table-line) var(--read-ui);
-  padding: var(--read-table-pad); text-align: center; vertical-align: middle; letter-spacing: 0; color: var(--lsk-body); overflow-wrap: anywhere; white-space: normal;
+  padding: var(--read-table-pad); text-align: center; vertical-align: middle; letter-spacing: 0; color: var(--lsk-body); overflow-wrap: break-word; word-break: keep-all; white-space: normal;
 }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table th { font-weight: 700; color: var(--lsk-strong); background: var(--lsk-panel); }
 /* 공통 표 수식어: 첫 열(날짜·기간)은 글자 중간에서 끊지 않는다 */
 html.lsk-on body.learn-page .legal-wrap .lsk-main table.learn-nowrap td:first-child { white-space: nowrap; }
+/* 2026-12-20 공통 표 양식(블로그 표와 같은 모양): 머리줄은 양 끝이 둥근 띠, 본문 줄은 얇은 구분선 */
+html.lsk-on body.learn-page .legal-wrap .lsk-main table { border-collapse: separate; border-spacing: 0; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main table thead tr > :first-child { border-radius: 999px 0 0 999px; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main table thead tr > :last-child { border-radius: 0 999px 999px 0; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main table thead tr > :only-child { border-radius: 999px; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main table tbody :is(td, th) { border-bottom: 1px solid var(--lsk-rule); }
+html.lsk-on body.learn-page .legal-wrap .lsk-main table tbody tr:last-child > :is(td, th) { border-bottom: 0; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(td, th) :is(b, strong) { font-family: var(--read-ui); font-weight: 700; color: var(--lsk-strong); }
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig {
   width: 100%; max-width: 100%; box-sizing: border-box; margin: 18px 0; padding: var(--read-figure-pad);
   border: 0; border-radius: var(--read-radius); background: var(--lsk-panel); text-align: center;
 }
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig :is(svg, img) { width: 100%; max-width: 100%; height: auto; margin: 0 auto; border: 0; }
+/* 2026-12-20 지시: 그림 상자는 본문 폭 그대로, 안의 그림만 조금 작게(모바일은 폭이 좁아 그대로) */
+html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig > :is(svg, img) { width: 82%; max-width: 640px; display: block; }
+@media (max-width: 560px) {
+  html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig > :is(svg, img) { width: 100%; }
+}
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig text { font-family: var(--read-ui); }
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig figcaption { margin: 6px 0 0; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main details summary { font-family: var(--read-ui); font-size: var(--read-table); line-height: 1.7; }
