@@ -156,7 +156,7 @@ html.dark #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--dk
 #stock-search.ss-workspace .ssw-table { width: 100%; margin-top: 10px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 #stock-search.ss-workspace .ssw-table caption { padding: 14px 0 4px; color: var(--ui-muted); font-size: 12px; text-align: left; }
 #stock-search.ss-workspace .ssw-table :is(th, td) { padding: 7px 4px; border-bottom: 1px solid var(--ui-rule); font-size: 13px; text-align: right; white-space: nowrap; }
-#stock-search.ss-workspace .ssw-table thead th { color: var(--ui-muted); font-weight: 500; }
+#stock-search.ss-workspace .ssw-table thead th { color: var(--ui-muted); font-weight: 500; white-space: normal; word-break: keep-all; }
 #stock-search.ss-workspace .ssw-table :is(th:first-child, td:first-child) { text-align: left; font-weight: 500; }
 #stock-search.ss-workspace :is(.ssw-facts dd, .ssw-facts small, .ssw-table td, .ssw-streaks span, .ssw-flow-name small, .ssw-flow-val b).up { color: var(--num-up, #d92d20); }
 #stock-search.ss-workspace :is(.ssw-facts dd, .ssw-facts small, .ssw-table td, .ssw-streaks span, .ssw-flow-name small, .ssw-flow-val b).down { color: var(--num-down, #1d5fd1); }
@@ -195,7 +195,7 @@ html.dark #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--dk
 #stock-search.ss-workspace .ssw-co-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 #stock-search.ss-workspace .ssw-co-head b { font-size: 16px; font-weight: 700; }
 #stock-search.ss-workspace .ssw-co-head small { color: var(--ui-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-#stock-search.ss-workspace .ssw-co-industry { margin-left: auto; padding: 2px 8px; border: 1px solid var(--ui-rule); border-radius: 999px; font-size: 12px; font-weight: 600; }
+#stock-search.ss-workspace .ssw-co-industry { max-width: 100%; box-sizing: border-box; word-break: keep-all; overflow-wrap: anywhere; margin-left: auto; padding: 2px 8px; border: 1px solid var(--ui-rule); border-radius: 999px; font-size: 12px; font-weight: 600; }
 #stock-search.ss-workspace .ssw-co-industry[hidden] { display: none; }
 #stock-search.ss-workspace .ssw-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; }
 #stock-search.ss-workspace .ssw-chips span { padding: 1px 7px; border-radius: 999px; background: var(--ui-accent-soft); color: var(--ui-muted); font-size: 11px; }
@@ -255,7 +255,8 @@ html.dark #stock-search.ss-workspace :is(.ssw-sub, .ssw-more, .ssw-co-industry) 
   /* 탭 머리는 고정하고 내용(탭 패널)만 스크롤한다. 공시·뉴스는 뉴스 목록 자체가 남은 높이를 채우는 스크롤 상자다(2026-11-13). */
   #stock-search.ss-workspace.ssw-info-open .ssw-info { display: flex; flex-direction: column; overflow: hidden; }
   #stock-search.ss-workspace .ssw-info-head { flex: none; }
-  #stock-search.ss-workspace .ssw-pane { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  /* 2026-12-20: overflow-y:auto면 가로도 auto가 되어, Windows 기본 스크롤바(약 17px)만큼 좁아지면 좌우 스크롤이 생겼다. 가로는 막는다. */
+  #stock-search.ss-workspace .ssw-pane { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
   #stock-search.ss-workspace #sswPane-news:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
   #stock-search.ss-workspace #sswPane-news .ss-news-panel { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
   #stock-search.ss-workspace #sswPane-news .ss-news-panel-head { flex: none; }

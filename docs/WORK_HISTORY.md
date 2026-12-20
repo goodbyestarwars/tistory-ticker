@@ -1,3 +1,10 @@
+## 2026-12-20 종목분석 '한눈에 보기' 삭제·차트 종목정보 좌우 스크롤 제거
+
+- 목적: 사용자 지시('한눈에 보기' 보드 삭제, 차트 화면 기업정보 패널의 좌우 스크롤 제거).
+- 변경: `js/foreign-flow.js` 한눈에 보기(`buildTraderBoard`·`fillTraderBoard`·candle-flow 로더) 제거, `css/foreign-flow.css` `.ff-trader-board`·`.ff-tb-*` 제거. `css/stock-workspace.css` 종목정보 패널 `.ssw-pane`에 `overflow-x: hidden`(overflow-y:auto면 가로도 auto가 되어 Windows 기본 스크롤바 폭만큼 좁아질 때 좌우 스크롤 발생), 표 머리 줄바꿈 허용, 업종 배지 폭 제한. `js/stock-workspace.js` CSS `?v=` 갱신.
+- 검증: 구문·UTF-8 가드·U+FFFD 0·`test_my_volume_profile_css` 통과, `test_measure_tool`·`test_ui_ia` 기준선 43건 그대로. 운영 차트 화면에 로컬 CSS 주입해 패널 폭 300px에서도 가로 스크롤 없음 확인. 사용자 환경 좌우 스크롤은 이 브라우저에서 재현되지 않아 원인 추정 기반, 모바일 미확인.
+- 배포: master 병합 → Pages 약 10분.
+
 ## 2026-12-20 업종로테이션·대동여지도 100% 아래로 축소
 
 - 목적: 사용자 지시(업종로테이션·대동여지도 관계도·강약좌표 최소 배율이 100%라 더 줄일 수 없음, 특히 모바일에서 불편).

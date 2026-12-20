@@ -131,7 +131,6 @@
   // 매물대 분석 공통 계산(js/volume-profile-analysis.js, 차트검색과 같은 파일). 못 받으면 분석 패널만 빠진다.
   var VP_ANALYSIS_URL = CHART_BASE + 'js/volume-profile-analysis.js?v=20261019-vp1';
   // 트레이더 보드의 현재 추세는 차트 화면 '오늘 흐름'과 같은 js/candle-flow.js trendOf 를 쓴다(같은 판정을 두 번 만들지 않음).
-  var CANDLE_FLOW_URL = CHART_BASE + 'js/candle-flow.js?v=20261220-trend';
   var lwcChart = null;         // 현재 렌더된 차트 인스턴스(재검색 시 정리용)
   var lwcChartContainer = null;
   var lwcScope = null;         // 차트 한 개가 만든 구독·옵저버·오버레이를 한 번에 해제하는 범위(chart-core)
@@ -2193,112 +2192,6 @@
     });
   }
 
-  // ---- 트레이더 보드(2026-12-20 사용자: "트레이더 입장에서 정보를 딱 볼 수 있는 창") ----
-  // 이미 받은 자료(일봉·수급·공매도/신용·기술 점수)만 한 줄 카드로 모은다. 새 요청·새 판정식 없음.
-  // 추세는 js/candle-flow.js trendOf, 매물대 후보는 js/volume-profile-analysis.js analyze(차트 화면과 같은 공통 계산)를 비동기로 채운다.
-  var candleFlowPromise = null;
-  function ensureCandleFlow() {
-    if (global.NineCandleFlow) return Promise.resolve(global.NineCandleFlow);
-    if (candleFlowPromise) return candleFlowPromise;
-    candleFlowPromise = new Promise(function (resolve, reject) {
-      var tag = document.createElement('script');
-      tag.src = CANDLE_FLOW_URL; tag.async = true;
-      tag.onload = function () {
-        if (global.NineCandleFlow) { resolve(global.NineCandleFlow); return; }
-        candleFlowPromise = null; reject(new Error('candle-flow'));
-      };
-      tag.onerror = function () { candleFlowPromise = null; reject(new Error('candle-flow')); };
-      document.head.appendChild(tag);
-    });
-    return candleFlowPromise;
-  }
-  function tbCell(key, label, valueHtml, subHtml, tone) {
-    return '<div class="ff-tb-cell' + (tone ? ' is-' + tone : '') + '" data-tb="' + key + '"><span class="ff-tb-label">' + label + '</span>'
-      + '<b class="ff-tb-value">' + valueHtml + '</b><span class="ff-tb-sub">' + (subHtml || '') + '</span></div>';
-  }
-  function tbEok(v) {
-    if (v == null || !isFinite(v)) return '—';
-    var a = Math.abs(v), sign = v > 0 ? '+' : v < 0 ? '−' : '';
-    if (a >= 1e12) return sign + (a / 1e12).toFixed(a >= 1e13 ? 1 : 2) + '조';
-    if (a >= 1e8) return sign + Math.round(a / 1e8).toLocaleString('ko-KR') + '억';
-    return sign + Math.round(a / 1e4).toLocaleString('ko-KR') + '만';
-  }
-  function buildTraderBoard(data, chartData, entry, techScore, price, changeRate) {
-    var daily = (chartData && chartData.daily) || [];
-    var cur = Number(price);
-    var cells = [];
-    cells.push(tbCell('trend', '현재 추세', '계산 중', '20·60일선 위치와 기울기', ''));
-    // 52주 위치
-    var year = daily.slice(-252), hi = null, lo = null;
-    year.forEach(function (d) { var h = Number(d.high), l = Number(d.low); if (h > 0 && (hi == null || h > hi)) hi = h; if (l > 0 && (lo == null || l < lo)) lo = l; });
-    if (cur > 0 && hi != null) { hi = Math.max(hi, cur); lo = Math.min(lo, cur); }
-    if (hi != null && hi > lo && cur > 0) {
-      var pos = (cur - lo) / (hi - lo) * 100;
-      cells.push(tbCell('range', '52주 위치', Math.round(pos) + '%',
-        '<span class="ff-tb-bar"><i style="left:' + pos.toFixed(1) + '%"></i></span>고점 대비 ' + ((cur / hi - 1) * 100).toFixed(1) + '% · 저점 대비 +' + ((cur / lo - 1) * 100).toFixed(1) + '%',
-        pos >= 70 ? 'up' : pos <= 30 ? 'down' : ''));
-    } else cells.push(tbCell('range', '52주 위치', '—', '일봉 부족', ''));
-    // 거래량: 마지막 일봉 vs 직전 20일 평균
-    var vols = daily.map(function (d) { return Number(d.volume) || 0; });
-    var lastVol = vols[vols.length - 1], prev20 = vols.slice(-21, -1).filter(function (v) { return v > 0; });
-    if (lastVol > 0 && prev20.length >= 10) {
-      var avg = prev20.reduce(function (a, b) { return a + b; }, 0) / prev20.length, ratio = lastVol / avg;
-      cells.push(tbCell('volume', '거래량', ratio.toFixed(1) + '배', '20일 평균 대비 · ' + escapeHtml(String(daily[daily.length - 1].date || '').slice(5)) + ' 일봉', ratio >= 2 ? 'hot' : ratio < 0.6 ? 'cool' : ''));
-    } else cells.push(tbCell('volume', '거래량', '—', '일봉 부족', ''));
-    // 수급: 외국인·기관 5일·20일 순매수 금액(수량×그날 종가 추정)
-    var flow = (data && data.daily) || [];
-    function sumAmt(key, n) {
-      var rows = flow.slice(0, n), total = 0, seen = 0;
-      rows.forEach(function (d) { var a = amountFromShares(d[key], d.close); if (a != null) { total += a; seen++; } });
-      return seen ? total : null;
-    }
-    var f5 = sumAmt('foreign_net', 5), f20 = sumAmt('foreign_net', 20), i5 = sumAmt('inst_net', 5), i20 = sumAmt('inst_net', 20);
-    function who(label, a5, a20) { return '<span class="ff-tb-flow"><em>' + label + '</em><span class="' + signClass(a5) + '">5일 ' + tbEok(a5) + '</span><span class="' + signClass(a20) + '">20일 ' + tbEok(a20) + '</span></span>'; }
-    var both = (f5 || 0) + (i5 || 0);
-    cells.push(tbCell('flow', '외국인·기관', f5 == null && i5 == null ? '—' : (both > 0 ? '순매수' : both < 0 ? '순매도' : '중립') + ' <small>5일 합 ' + tbEok(both) + '</small>',
-      who('외국인', f5, f20) + who('기관', i5, i20), both > 0 ? 'up' : both < 0 ? 'down' : ''));
-    cells.push(tbCell('zone', '매물대', '계산 중', '위 저항 · 아래 지지 후보', ''));
-    // 위험: 공매도 압박 등급·반대매매 감지·기술 점수
-    var shortGrade = entry && entry.short && entry.short.pressure && entry.short.pressure.grade ? entry.short.pressure.grade.label : null;
-    var credit = entry && entry.credit && entry.credit.signal;
-    // 아래 스토리 카드의 4단계 하락 점검과 다른 결론을 내지 않도록, 여기서는 판정 없이 원자료 등급만 보인다.
-    var riskOn = !!(credit && credit.flag);
-    cells.push(tbCell('risk', '공매도·신용', '공매도 ' + escapeHtml(shortGrade || '—'),
-      '반대매매 ' + escapeHtml(credit ? (credit.flag ? '감지' : '미감지') : '—') + (techScore ? ' · 기술점수 ' + techScore.score + '/100' : '') + ' · 종합 판단은 아래 점검 카드', riskOn ? 'warn' : ''));
-    return '<section class="ff-trader-board" aria-label="트레이더 보드">'
-      + '<div class="ff-tb-head"><strong>한눈에 보기</strong><span>이미 받은 일봉·수급·공매도 자료 요약 · 매매 신호 아님</span></div>'
-      + '<div class="ff-tb-grid">' + cells.join('') + '</div></section>';
-  }
-  function fillTraderBoard(box, chartData, price) {
-    var board = box.querySelector('.ff-trader-board');
-    if (!board) return;
-    var daily = (chartData && chartData.daily) || [];
-    function set(key, value, sub, tone) {
-      var cell = board.querySelector('[data-tb="' + key + '"]');
-      if (!cell || !cell.isConnected) return;
-      cell.className = 'ff-tb-cell' + (tone ? ' is-' + tone : '');
-      cell.querySelector('.ff-tb-value').innerHTML = value;
-      cell.querySelector('.ff-tb-sub').innerHTML = sub;
-    }
-    // 첫 로드에서 스크립트를 못 받는 경우가 있어(2026-12-20 운영 관측, 새로고침하면 정상) 한 번 더 시도한다.
-    ensureCandleFlow().catch(function () { return ensureCandleFlow(); }).then(function (cf) {
-      var tr = cf.trendOf(daily, price);
-      if (!tr.ok) { set('trend', '—', escapeHtml(tr.reason), ''); return; }
-      var tone = tr.kind === 'up' ? 'up' : tr.kind === 'down' ? 'down' : tr.kind === 'pullback' ? 'up-soft' : tr.kind === 'rebound' ? 'down-soft' : '';
-      set('trend', escapeHtml(tr.label), escapeHtml(tr.basis), tone);
-    }).catch(function () { set('trend', '—', '추세 모듈을 받지 못했습니다', ''); });
-    ensureVpAnalysis().then(function (VP) {
-      var est = buildApproxVolumeProfile(daily, APT_BIN_STEPS[APT_BIN_DEFAULT_INDEX]);
-      var cur = Number(price);
-      if (!VP || !est || !(cur > 0)) { set('zone', '—', '일봉 부족', ''); return; }
-      var a = VP.analyze(est.profile.bins, cur, daily.map(function (d) { return d.close; }), { format: function (v) { return Math.round(v).toLocaleString('ko-KR'); } });
-      var res = a.resistance && a.resistanceGap ? '저항 +' + a.resistanceGap.pct.toFixed(1) + '%' : '위 저항 없음';
-      var sup = a.support && a.supportGap ? '지지 −' + a.supportGap.pct.toFixed(1) + '%' : '아래 지지 없음';
-      var above = a.aboveShare != null ? Math.round(a.aboveShare) : null;
-      set('zone', above == null ? '—' : '위 매물 ' + above + '%', escapeHtml(res + ' · ' + sup), above != null && above >= 70 ? 'down-soft' : above != null && above <= 30 ? 'up-soft' : '');
-    }).catch(function () { set('zone', '—', '매물대 계산 모듈을 받지 못했습니다', ''); });
-  }
-
   // ---- 렌더링 ----
 
   function renderResult(box, data, chartData, entry, quote, fundamentals, opinion, etfInfo, selectedIsEtf) {
@@ -2336,7 +2229,6 @@
       // 2026-12-18 사용자: 종목분석 → 차트로 돌아가는 버튼(같은 종목의 /page/stock-search 작업 화면).
       + '<a class="ff-back-chart" href="/page/stock-search?code=' + encodeURIComponent(data.code) + '&name=' + encodeURIComponent(data.name || data.code) + '">← 차트로</a></div>'
       + '<div class="ff-divider"></div>';
-    html += buildTraderBoard(data, chartData, entry, techScore, aptCurrentPrice, quote ? quote.changeRate : latest && latest.change_pct);
 
     // 2주 스윙 판정은 탭 밖에 항상 노출한다. 별점/구 등급은 화면 최종의견에서 제거하고
     // 국면·보유자 행동·신규 진입을 분리해 보여준다.
@@ -2375,7 +2267,6 @@
     html += '<div class="ff-view" id="ffViewSim" hidden></div>';
 
     box.innerHTML = html;
-    fillTraderBoard(box, chartData, aptCurrentPrice);
     if (global.NineUI.chartOptions) global.NineUI.chartOptions(box);
     if (!selectedIsEtf) { loadCompanyProfile(box, data.code); loadStockStory(box, data.code, selectedIsEtf ? null : swingViewModel_(data, entry, techScore, fundamentals, chartData), chartData, data.name, { entry: entry, flow: data.flowUnavailable ? null : data }); }
     loadStockMembers_(box, data.code);
