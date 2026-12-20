@@ -2203,7 +2203,10 @@
     candleFlowPromise = new Promise(function (resolve, reject) {
       var tag = document.createElement('script');
       tag.src = CANDLE_FLOW_URL; tag.async = true;
-      tag.onload = function () { global.NineCandleFlow ? resolve(global.NineCandleFlow) : reject(new Error('candle-flow')); };
+      tag.onload = function () {
+        if (global.NineCandleFlow) { resolve(global.NineCandleFlow); return; }
+        candleFlowPromise = null; reject(new Error('candle-flow'));
+      };
       tag.onerror = function () { candleFlowPromise = null; reject(new Error('candle-flow')); };
       document.head.appendChild(tag);
     });
@@ -2277,7 +2280,8 @@
       cell.querySelector('.ff-tb-value').innerHTML = value;
       cell.querySelector('.ff-tb-sub').innerHTML = sub;
     }
-    ensureCandleFlow().then(function (cf) {
+    // 첫 로드에서 스크립트를 못 받는 경우가 있어(2026-12-20 운영 관측, 새로고침하면 정상) 한 번 더 시도한다.
+    ensureCandleFlow().catch(function () { return ensureCandleFlow(); }).then(function (cf) {
       var tr = cf.trendOf(daily, price);
       if (!tr.ok) { set('trend', '—', escapeHtml(tr.reason), ''); return; }
       var tone = tr.kind === 'up' ? 'up' : tr.kind === 'down' ? 'down' : tr.kind === 'pullback' ? 'up-soft' : tr.kind === 'rebound' ? 'down-soft' : '';
@@ -4399,8 +4403,8 @@
 
   function buildFlowPeriodButtons(activeDays) {
     return '<div class="ff-flow-period" id="ffFlowPeriod">' + FLOW_PERIOD_OPTIONS.map(function (o) {
-      return '<button type="button" class="ff-flow-period-btn' + (o.days === activeDays ? ' active' : '')
-        + '" data-days="' + o.days + '">' + o.label + '</button>';
+      return '<button type="button" class="ui-btn ui-btn-tab ff-flow-period-btn' + (o.days === activeDays ? ' active' : '')
+        + '" data-days="' + o.days + '" aria-pressed="' + (o.days === activeDays) + '">' + o.label + '</button>';
     }).join('') + '</div>';
   }
 
@@ -4454,7 +4458,7 @@
       var btn = ev.target.closest('.ff-flow-period-btn');
       if (!btn || btn.classList.contains('active')) return;
       var days = Number(btn.getAttribute('data-days'));
-      wrap.querySelectorAll('.ff-flow-period-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      wrap.querySelectorAll('.ff-flow-period-btn').forEach(function (b) { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
       chartsWrap.innerHTML = '<div class="ff-loading"><svg class="ff-spinner" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline pathLength="100" points="0,20 24,20 30,6 36,34 42,20 50,20 55,2 60,38 65,20 120,20"/></svg><div>불러오는 중...</div></div>';
       ForeignFlow.fetchFlow(code, name, days)
         .then(function (data) {
@@ -5810,7 +5814,7 @@
       + '<small>위 ' + main.aboveShare.toFixed(1) + '% · 아래 ' + main.belowShare.toFixed(1) + '%</small><small>' + (main.inZone ? '주요 집중 구간 안' : '주요 집중 구간 밖') + '</small></div>';
 
     var periodButtons = VP_PERIODS.map(function (days) {
-      return '<button type="button" class="ff-vp-period' + (days === entry.lookback ? ' on' : '') + '" data-vp-period="' + days + '" aria-pressed="' + (days === entry.lookback ? 'true' : 'false') + '">' + days + '거래일</button>';
+      return '<button type="button" class="ui-btn ui-btn-tab ff-vp-period' + (days === entry.lookback ? ' on' : '') + '" data-vp-period="' + days + '" aria-pressed="' + (days === entry.lookback ? 'true' : 'false') + '">' + days + '거래일</button>';
     }).join('');
     var included = estimate.daysIncluded;
     var shortNote = included < entry.lookback ? ' 요청 ' + entry.lookback + '거래일 중 자료가 있는 <b>' + included + '거래일</b>만 포함했습니다.' : '';

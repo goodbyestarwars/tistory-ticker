@@ -599,22 +599,6 @@
   gap: 6px;
   margin: 12px 0 4px;
 }
-#foreign-flow .ff-flow-period-btn {
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 5px 10px;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
-  background: rgb(255, 254, 252);
-  color: #6b7280;
-  cursor: pointer;
-}
-#foreign-flow .ff-flow-period-btn.active {
-  background: #eef2ff;
-  border-color: #c7d2fe;
-  color: #4338ca;
-}
 
 #foreign-flow .ff-chart-title {
   font-weight: 700;
@@ -1581,8 +1565,6 @@ html.dark #foreign-flow .ff-fund-table td { border-color: var(--dk-line) !import
 html.dark #foreign-flow .ff-fund-table th { background: var(--dk-hover) !important; }
 html.dark #foreign-flow .ff-quarter-label { color: var(--dk-sub) !important; }
 html.dark #foreign-flow .ff-chart-title { color: var(--dk-sub) !important; }
-html.dark #foreign-flow .ff-flow-period-btn { background: var(--dk-inner) !important; border-color: var(--dk-line) !important; color: var(--dk-sub) !important; }
-html.dark #foreign-flow .ff-flow-period-btn.active { background: var(--dk-text) !important; border-color: var(--dk-text) !important; color: var(--dk-bg) !important; }
 html.dark :is(#foreign-flow, .ff-vp-host) .ff-apt-chart-wrap { background: var(--dk-card) !important; border-color: var(--dk-line) !important; }
 html.dark #foreign-flow .ff-apt-bar-sell { background: var(--chart-fill-down) !important; }
 html.dark #foreign-flow .ff-apt-bar-buy { background: var(--chart-fill-up) !important; }
@@ -2220,9 +2202,9 @@ html.dark #foreign-flow .ff-apt-illustration-building.poc-band > rect:first-chil
 :is(#foreign-flow, .ff-vp-host) .ff-apt-simple-summary > div {
   min-width: 0;
   padding: 11px 12px;
-  border: 1px solid #e4e9ef;
-  border-radius: 11px;
-  background: #f8fafc;
+  border: 1px solid var(--ui-rule, #ece8e1);
+  border-radius: var(--ui-radius-inner, 9px);
+  background: #fbfaf8;
 }
 :is(#foreign-flow, .ff-vp-host) .ff-apt-current-summary {
   border-color: #c9e8df;
@@ -2265,8 +2247,8 @@ html.dark #foreign-flow .ff-apt-illustration-building.poc-band > rect:first-chil
 :is(#foreign-flow, .ff-vp-host) .ff-apt-chart-wrap.ff-apt-simple {
   min-height: 0;
   padding: 15px 16px 13px;
-  border: 1px solid #e4e9ef;
-  border-radius: 14px;
+  border: 1px solid var(--ui-rule, #ece8e1);
+  border-radius: var(--ui-radius-inner, 9px);
   background: rgb(255, 254, 252);
   box-shadow: none;
   transform: translateY(4px);
@@ -2838,8 +2820,6 @@ html.dark #foreign-flow .ff-members-sell b { background: rgba(var(--dk-down-rgb)
 .ff-vp-an-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .ff-vp-an-head > strong { font-size: 15px; font-weight: 400; color: #1f2d3d; }
 .ff-vp-periods { display: inline-flex; gap: 4px; }
-.ff-vp-period { min-height: 32px; padding: 0 12px; border: 1px solid #d5dce4; border-radius: 999px; background: #fff; color: #526173; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.ff-vp-period.on { border-color: #e8590c; background: #fff4ec; color: #c2410c; }
 .ff-vp-an-basis { margin: 6px 0 10px; color: #6b7a8a; font-size: 12px; }
 .ff-vp-an-basis b { font-weight: 400; }
 .ff-vp-an-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -2874,13 +2854,10 @@ html.dark .ff-vp-an-card, html.dark .ff-vp-an-state { border-color: var(--dk-lin
 html.dark .ff-vp-an-state.up { background: #3a2422; }
 html.dark .ff-vp-an-state.down { background: var(--dk-card); }
 html.dark .ff-vp-an-personal { background: #2d2638; color: #d8c9ee; }
-html.dark .ff-vp-period { border-color: var(--dk-line); background: var(--dk-inner); color: var(--dk-text); }
-html.dark .ff-vp-period.on { border-color: #e8590c; background: #3b2a1f; color: #ffb27a; }
 html.dark .ff-vp-an-table th, html.dark .ff-vp-an-table td { border-color: var(--dk-line); }
 html.dark .ff-vp-an-table tr.on { background: #2b2620; }
 @media (max-width: 720px) {
   .ff-vp-an-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ff-vp-period { min-height: 44px; }
   .ff-vp-an-table thead { display: none; }
   .ff-vp-an-table, .ff-vp-an-table tbody, .ff-vp-an-table tr, .ff-vp-an-table th, .ff-vp-an-table td { display: block; width: 100%; box-sizing: border-box; }
   .ff-vp-an-table tr { margin-bottom: 8px; padding: 6px 4px; border: 1px solid #e9edf2; border-radius: 10px; }
@@ -3217,11 +3194,11 @@ html.dark #foreign-flow .ff-chart-sim .ff-grid { stroke:var(--dk-line); }
 html.dark #foreign-flow .ff-chart-sim .ff-sim-dot { fill:var(--dk-text); }
 
 /* 2026-12-20 | 트레이더 보드(한눈에 보기): 헤더 바로 아래 6칸. 다른 카드와 같은 흰 면·옅은 테두리, 의미색은 숫자에만. */
-#foreign-flow .ff-trader-board { margin: 12px 0 16px; padding: 14px 16px 16px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; }
+#foreign-flow .ff-trader-board { margin: 12px 0 16px; padding: 14px 16px 16px; border: 1px solid var(--ui-border, #ece8e1); border-radius: var(--ui-radius-card, 20px); background: #fff; }
 #foreign-flow .ff-tb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 12px; }
 #foreign-flow .ff-tb-head strong { font-size: 15px; color: #111827; }
 #foreign-flow .ff-tb-head span { font-size: 11.5px; color: #94a3b8; word-break: keep-all; }
-#foreign-flow .ff-tb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: #eef1f4; border: 1px solid #eef1f4; border-radius: 10px; overflow: hidden; }
+#foreign-flow .ff-tb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: #eef1f4; border: 1px solid #eef1f4; border-radius: var(--ui-radius-inner, 9px); overflow: hidden; }
 #foreign-flow .ff-tb-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; background: #fff; }
 #foreign-flow .ff-tb-label { font-size: 12px; color: #64748b; font-weight: 600; }
 #foreign-flow .ff-tb-value { font-size: 18px; font-weight: 800; color: #111827; line-height: 1.25; word-break: keep-all; }
@@ -3253,3 +3230,22 @@ html.dark #foreign-flow :is(.ff-tb-label, .ff-tb-sub, .ff-tb-head span, .ff-tb-v
 html.dark #foreign-flow .ff-tb-cell.is-up .ff-tb-value { color: var(--dk-up); }
 html.dark #foreign-flow .ff-tb-cell.is-down .ff-tb-value { color: var(--dk-down); }
 html.dark #foreign-flow .ff-tb-bar i { background: var(--dk-text); box-shadow: 0 0 0 2px var(--dk-card); }
+
+/* ---- 2026-12-20 탭 카드 통일: 바깥 카드와 안쪽 묶음의 테두리·모서리를 전역 토큰 하나로 맞춘다 ----
+   바깥 카드(스토리·기업정보·점검 카드)는 이미 --ui-border·--ui-radius-card(20px)를 쓴다. 뒤에 붙은 블록들이
+   제각각 파란 회색 테두리(#e3e8ee·#e4e9ef·#e3eaf3·#e0e0e0)와 6~14px 모서리를 써서 탭마다 다른 화면처럼 보였다.
+   안쪽 묶음은 --ui-rule·--ui-radius-inner, 옅은 바탕이 필요한 요약 칸은 따뜻한 회백색 하나로 통일한다. */
+:is(#foreign-flow, .ff-vp-host) .ff-vp-an {
+  border-color: var(--ui-rule, #ece8e1);
+  border-radius: var(--ui-radius-inner, 9px);
+}
+#foreign-flow :is(.ff-chart, .ff-sim-personal) {
+  border-color: var(--ui-rule, #ece8e1);
+  border-radius: var(--ui-radius-inner, 9px);
+}
+#foreign-flow .ff-sim-personal { background: #fbfaf8; }
+html.dark #foreign-flow .ff-sim-personal {
+  border-color: var(--dk-line);
+  background: var(--dk-inner);
+}
+html.dark :is(#foreign-flow, .ff-vp-host) :is(.ff-vp-an, .ff-chart) { border-color: var(--dk-line); }
