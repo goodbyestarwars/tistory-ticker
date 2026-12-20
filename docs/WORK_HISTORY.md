@@ -18,7 +18,8 @@
 - 원인(실측): 서버 `/news-image`가 기사당 0.3~3.2초. 기사 HTML을 최대 512KB까지 다 읽었고(og:image는 앞 16~32KB에 있음, 실제 페이지 80~270KB), 브라우저는 기사마다 따로 3건씩만 물었다(HTTP/1.1). 또 IP 고정 접속이 `Host: 도메인:443`을 보내 일부 언론사(coinreaders 등)가 빈 페이지를 줘 3초 뒤 이미지 없음이 됐다.
 - 변경: `scripts/cloud-vm/news_images.py` 기사 HTML을 조각마다 해석해 og:image를 찾거나 `</head>`·`<body>`가 나오면 바로 중단, Host는 포트 없이 전송, 서버 동시 조회 4→12, `lookup_many`(최대 12건 병렬, 6초 안에 못 끝난 건 busy로 돌려주고 끝나면 캐시). `main.py`에 공개 GET `/news-images?u=..&u=..`(최대 12건, IP당 60회/분, 주소 길이 검증은 기존과 같음). `js/news-thumbnails.js` 화면에 보인 기사를 30ms 모아 6건씩 한 요청(동시 2요청), 새 경로가 없거나 실패하면 기존 `/news-image` 1건씩(동시 3)으로 자동 복귀. `skin-shell.js` 로더 `?v=20261220-preview-batch`. 주소·IP 차단, 리디렉션 재검증, 이미지 저장·프록시 없음은 그대로.
 - 검증: 실제 기사 11건 PC에서 `lookup_many` 0.91초에 10건 이미지 확보(이전 운영은 같은 기사 3건 실패·건당 최대 3.2초, 공시 1건은 원래대로 없음). `test_news_images.py` 12건(앞부분 중단·멀티바이트 경계·Host·병렬·상한/busy 추가) 통과, 새 `test_news_thumbnails_batch.js`(9건→6+3 묶음, 실패 시 1건씩 복귀) 통과·CI 연결, UTF-8 가드 통과. `test_news_window.py` 1건 실패는 원본 master에서도 동일한 기존 실패.
-- 배포: Pages(JS) + Oracle VM(main.py/news_images.py). 운영 확인은 아래 후속 줄에 기록.
+- 배포: PR #1751 병합 1862efd2. Pages 성공(공개 skin-shell이 `?v=20261220-preview-batch` 로드), Oracle kiwoom-api 22:50:31 KST 재시작·active.
+- 운영 확인(2026-12-20 23:00 KST): 처음 조회하는 기사 12건 묶음 0.81초(재조회 0.15초), 국내 5건 이미지·Bloomberg/MarketWatch 7건은 기존과 같이 미확보. 운영 홈(휴장 화면) 새 모듈이 `/news-images`로 조회·썸네일 부착 확인. CNBC 1건은 이미지 주소는 받았으나 CNBC 이미지 서버가 브라우저 로드를 거부해 제목만 표시(기존 설계). coinreaders는 Oracle VM에서 접속 자체가 60초 넘게 응답 없음(언론사 측 차단 추정, PC에서는 이미지 확보) — 코드로 해결 불가, 미확보로 남음.
 
 ## 2026-12-20 이야기 시리즈: 숫자 예제에 그림 10개 추가
 
