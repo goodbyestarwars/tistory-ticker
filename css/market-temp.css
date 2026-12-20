@@ -1671,6 +1671,11 @@ html.dark #market-temp .mt-history-balance > span { background: transparent !imp
 /* 오늘의 HOT 테마 한 줄 (2026-10-04): 데이터가 바뀌면 문구도 바뀐다 */
 #market-temp .mt-hot-strip { display: flex; align-items: center; gap: 12px; margin: 0 0 -8px; padding: 6px 4px; cursor: pointer; min-width: 0; }
 #market-temp .mt-hot-strip[hidden] { display: none; }
+/* HOT 없음(2026-12-20): 있을 때와 같은 줄 구조, 흐린 색·누를 수 없음 */
+#market-temp .mt-hot-strip.is-empty { cursor: default; }
+#market-temp .mt-hot-strip.is-empty :is(.mt-hot-icon) { color: var(--mt2-sub); }
+#market-temp .mt-hot-strip.is-empty :is(.mt-hot-label, .mt-hot-hot, .mt-hot-headline) { color: var(--mt2-sub); }
+#market-temp .mt-hot-strip.is-empty .mt-hot-headline { font-weight: 500; }
 #market-temp .mt-hot-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: var(--mt2-soft); font-size: 20px; }
 #market-temp .mt-hot-label { font-size: 20px; font-weight: 700; white-space: nowrap; }
 #market-temp .mt-hot-hot { color: var(--num-up); font-family: var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); letter-spacing: .02em; }

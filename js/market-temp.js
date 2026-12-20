@@ -1506,7 +1506,11 @@
     var strip = target || document.querySelector('[data-hot-theme]');
     if (!strip) return;
     if (!row || !row.industry) {
-      strip.textContent = '현재 HOT 없음';
+      // 2026-12-20: 글자만 넣으면 기본 글꼴로 보여, 있을 때와 같은 아이콘·라벨 구조를 흐린 색으로 쓴다.
+      strip.innerHTML = '<span class="mt-hot-icon" aria-hidden="true">·</span>'
+        + '<span class="mt-hot-label">오늘 <b class="mt-hot-hot">HOT</b> 섹터</span>'
+        + '<i class="mt-hot-sep" aria-hidden="true"></i><span class="mt-hot-headline">지금은 두드러진 섹터가 없습니다</span>';
+      strip.classList.add('is-empty');
       strip.hidden = false; strip.removeAttribute('role'); strip.removeAttribute('tabindex');
       strip.onclick = strip.onkeydown = null;
       announceHotSector_(null);
@@ -1546,6 +1550,7 @@
       + '<span class="mt-hot-label">' + themeLabel + ' <b class="mt-hot-name">' + escapeHtml(String(row.hot_stock ? row.hot_stock.name : row.industry)) + '</b></span>'
       + '<i class="mt-hot-sep" aria-hidden="true"></i><span class="mt-hot-headline">' + escapeHtml(headline) + '</span>'
       + '<span class="mt-hot-go" aria-hidden="true">›</span>';
+    strip.classList.remove('is-empty');
     strip.setAttribute('role', 'button');
     strip.tabIndex = 0;
     strip.onclick = strip.onkeydown = function (event) {
