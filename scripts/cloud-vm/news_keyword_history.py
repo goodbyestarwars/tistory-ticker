@@ -59,6 +59,10 @@ def _connect():
       CREATE INDEX IF NOT EXISTS facts_day ON facts(day,market);
       CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY,value TEXT NOT NULL);
     ''')
+    # 2026-12-20: derived event facts (actor/verb/direction/amounts/topics) outlive the 21-day title
+    # evidence; they hold no headline text. Added in place so existing rows and reads stay valid.
+    if 'events' not in {row[1] for row in conn.execute('PRAGMA table_info(facts)')}:
+        conn.execute('ALTER TABLE facts ADD COLUMN events TEXT')
     return conn
 
 
@@ -122,13 +126,17 @@ def store_facts(facts, now=None):
                 evidence = json.dumps({'title': title, 'url': url, 'date': published.isoformat()}, ensure_ascii=False) if published >= evidence_cutoff else None
                 # First observed identity wins across alternate URLs of the same
                 # title; later translations of that URL update the same fact.
-                conn.execute('''INSERT INTO facts VALUES (?,?,?,?,?,?,?,?)
+                events = fact.get('events')
+                conn.execute('''INSERT INTO facts (market,url_hash,title_hash,day,official,words,evidence,captured_at,events)
+                  VALUES (?,?,?,?,?,?,?,?,?)
                   ON CONFLICT(market,url_hash) DO UPDATE SET
-                  words=excluded.words,evidence=excluded.evidence,captured_at=excluded.captured_at
+                  words=excluded.words,evidence=excluded.evidence,captured_at=excluded.captured_at,
+                  events=COALESCE(excluded.events,events)
                   ON CONFLICT(market,title_hash) DO NOTHING''', (
                     market, _digest(url), _digest(title_key), published.date().isoformat(),
                     int(bool(fact.get('official'))), json.dumps(fact.get('words') or [], ensure_ascii=False),
                     evidence, current.isoformat(),
+                    json.dumps(events, ensure_ascii=False) if isinstance(events, dict) else None,
                 ))
                 count += 1
             conn.execute('DELETE FROM facts WHERE day < ?', (cutoff,))

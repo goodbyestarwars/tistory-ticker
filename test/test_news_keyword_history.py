@@ -36,6 +36,31 @@ class KeywordHistoryTests(unittest.TestCase):
         history.store_facts([fact],self.now)
         self.assertEqual(history.snapshot('day','2026-12-01',now=self.now)['articleCount'],1)
 
+    def test_event_facts_survive_evidence_expiry_without_headline_text(self):
+        events = dict(events=[dict(actor='외국인', verb='net_sell', dir=-1)], amounts=['12조원'],
+                      percents=[], streak=[dict(n=11, unit='거래일')], topics=['수급'])
+        history.store_facts([self.fact('외국인 순매도','2026-11-01',events=events)], self.now)
+        with closing(sqlite3.connect(self.path)) as conn:
+            row = conn.execute('SELECT evidence,events FROM facts').fetchone()
+        self.assertIsNone(row[0])  # 21일 지난 제목·URL은 남지 않는다.
+        stored = json.loads(row[1])
+        self.assertEqual(stored['events'][0]['verb'], 'net_sell')
+        self.assertNotIn('외국인 순매도', row[1])  # 문장은 저장하지 않는다.
+        # 같은 기사를 이벤트 없이 다시 받아도 기존 이벤트를 지우지 않는다.
+        history.store_facts([self.fact('외국인 순매도','2026-11-01')], self.now)
+        with closing(sqlite3.connect(self.path)) as conn:
+            self.assertEqual(json.loads(conn.execute('SELECT events FROM facts').fetchone()[0]), stored)
+
+    def test_events_column_is_added_to_existing_database(self):
+        with closing(sqlite3.connect(self.path)) as conn:
+            conn.executescript('''CREATE TABLE facts (
+              market TEXT NOT NULL, url_hash TEXT NOT NULL, title_hash TEXT NOT NULL,
+              day TEXT NOT NULL, official INTEGER NOT NULL, words TEXT NOT NULL,
+              evidence TEXT, captured_at TEXT NOT NULL,
+              PRIMARY KEY(market,url_hash), UNIQUE(market,title_hash));''')
+        history.store_facts([self.fact('old db','2026-12-05')], self.now)
+        self.assertEqual(history.snapshot('day','2026-12-05',now=self.now)['articleCount'],1)
+
     def test_idempotence_cross_market_dedup_and_read_only(self):
         facts=[self.fact('AI 반도체 공급','2026-12-05'),self.fact('AI 반도체 수출','2026-12-05'),
                self.fact('AI 반도체 공급','2026-12-05','us'),self.fact('future','2026-12-07')]
