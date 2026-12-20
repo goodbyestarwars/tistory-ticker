@@ -865,7 +865,9 @@
     showTab(state.tab);
     // 진입 기본값은 종목정보. 과거 닫힘 저장값과 무관하게 열고 같은 화면에서는 자유롭게 전환한다.
     setInfoOpen(true, true);
-    if (global.matchMedia && global.matchMedia('(max-width: 860px)').matches) showPanel('info');
+    // 2026-12-20: 종목정보 패널이 빠진 뒤(INFO_RETIRED)에도 모바일 진입이 'info'를 고르면 차트·호가가 모두 숨은 빈 화면이 됐다.
+    // 종목정보가 없으면 기본값(차트)을 그대로 쓴다.
+    if (!INFO_RETIRED && global.matchMedia && global.matchMedia('(max-width: 860px)').matches) showPanel('info');
     resolveInitial();
   }
 

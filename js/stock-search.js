@@ -741,7 +741,7 @@
   function loadWorkspaceModule() {
     if (isIndependentChartMode() || document.querySelector('script[data-stock-workspace]')) return;
     var script = document.createElement('script');
-    script.src = CHART_BASE + 'js/stock-workspace.js?v=20261220-info-merged';
+    script.src = CHART_BASE + 'js/stock-workspace.js?v=20261220-mobile-chart-default';
     script.async = true;
     script.setAttribute('data-stock-workspace', '1');
     document.head.appendChild(script);

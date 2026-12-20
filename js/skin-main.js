@@ -808,7 +808,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!/^\/(?:page|pages)\/pattern-scan\/?$/.test(location.pathname)) return;
     if (document.querySelector('script[data-scanner-terminal]')) return;
     var base = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-    var v = '?v=20261204-explain';
+    var v = '?v=20261220-mobile-name';
     if (!document.querySelector('link[data-scanner-terminal-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -898,7 +898,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   (function loadMarketTempPage() {
     if (!/^\/(?:page|pages)\/market-temp\/?$/.test(location.pathname)) return;
     var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-    var version = '20261210-new-gap';
+    var version = '20261220-sector-chip';
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';

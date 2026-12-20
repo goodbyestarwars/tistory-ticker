@@ -443,6 +443,10 @@ html.dark .market-discussion .discussion-recent-heading { color:var(--dk-sub); }
 .discussion-terminal-welcome { position: relative; }
 .discussion-popout { position: absolute; top: 8px; right: 8px; z-index: 2; padding: .3em .7em; border: 0; background: transparent; color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
 .discussion-popout:hover { text-decoration: underline; }
+/* 2026-12-20: 모바일(위 여백 1rem)에서 [ 새 창 ]이 소개 글 첫 줄 위에 겹쳤다 → 버튼 높이만큼 위 여백을 둔다. 새 창 모드(버튼 없음)는 그대로. */
+@media (max-width: 720px) {
+  html:not(.discussion-popup) .discussion-terminal-welcome { padding-block-start: 3rem; }
+}
 html.discussion-popup .navbar,
 html.discussion-popup #nav-menu-mount,
 html.discussion-popup .site-footer,
