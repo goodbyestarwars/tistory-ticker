@@ -2125,7 +2125,7 @@
           var card = wideTrack.querySelectorAll('.ff-wide')[on];
           if (card) wideTrack.style.height = card.offsetHeight + 'px';
         }
-        // 기업정보 탭으로 돌아오면 띠 정렬·높이를 다시 재고 가장 가까운 카드에 맞춘다(2026-12-20 탭 통합).
+        // 띠가 다시 보일 때 정렬·높이를 다시 재고 가장 가까운 카드에 맞춘다(외부에서 ff:shown 발행 시).
         stage.addEventListener('ff:shown', function () {
           alignBand();
           var on = Math.round(wideTrack.scrollLeft / wideStep());
@@ -2158,7 +2158,7 @@
         ['mouseleave', 'focusout', 'pointerup'].forEach(function (ev) { stage.addEventListener(ev, function () { hold = false; }); });
         var autoTimer = setInterval(function () {
           if (!document.body.contains(stage)) { clearInterval(autoTimer); return; }
-          // 기업정보 탭이 숨겨져 있으면(다른 탭을 보는 중) 넘기지 않는다 - 숨은 상태에선 카드 폭이 0이라 위치가 어긋난다.
+          // 띠가 숨겨져 있으면 넘기지 않는다 - 숨은 상태에선 카드 폭이 0이라 위치가 어긋난다.
           if (userPaused || hold || document.hidden || dots.length < 2 || !wideTrack.offsetWidth) return;
           var on = Math.round(wideTrack.scrollLeft / wideStep());
           wideTrack.scrollTo({ left: wideStep() * ((on + 1) % dots.length), behavior: 'smooth' });
@@ -2241,9 +2241,11 @@
     // 2026-12-20 사용자: 탭 줄을 '기업정보 / 수급 / 매물대 / 차트 …'로 쓰고, 탭 위에 늘어놓던
     // 스토리·기업개요·요약·투자의견과 펀더멘탈을 첫 탭 '기업정보' 하나로 묶는다(차트 화면 종목정보 서랍도 여기로 통합).
     activeView = 'company'; // 새 검색마다 기업정보 탭으로 리셋
+    // 2026-12-20 사용자: 탭 줄을 요약 카드 띠(스토리·판정·반대매매 점검) 아래로 내린다 - 띠는 탭과 무관하게 항상 보인다.
+    if (!selectedIsEtf) html += buildStockStoryPlaceholder(data.code);
     html += buildViewTabs();
     html += '<div class="ff-view" id="ffViewCompany">';
-    if (!selectedIsEtf) html += buildStockStoryPlaceholder(data.code) + buildCompanyProfilePlaceholder(data.code);
+    if (!selectedIsEtf) html += buildCompanyProfilePlaceholder(data.code);
     html += buildSummaryBox(data, entry, techScore, fundamentals, chartData);
 
     // 2026-08-23: "펀더멘탈 탭에 있으면 안되겠어, 요약에 넣어" 요청으로 여기(탭 밖,
@@ -2365,10 +2367,6 @@
         activeView = view;
         tabs.forEach(function (b) { b.classList.toggle('active', b === btn); });
         if (companyBox) companyBox.hidden = view !== 'company';
-        if (view === 'company' && companyBox) {
-          var storyStage = companyBox.querySelector('[data-wide-stage]');
-          if (storyStage) storyStage.dispatchEvent(new CustomEvent('ff:shown'));
-        }
         if (flowBox) flowBox.hidden = view !== 'flow';
         if (aptBox) aptBox.hidden = view !== 'apt';
         if (chartBox) chartBox.hidden = view !== 'chart';
