@@ -1429,6 +1429,7 @@
       indexChart = LWC.createChart(host, options);
       indexWheelCleanup = core.installSmoothWheelZoom(indexChart, host, { bars:bars.length, priceSeries:function () { return indexSeries; } });
       indexExtraCleanup.push(core.registerChart(host,indexChart,{bars:bars.length,timeframe:indexTimeframe}));
+      indexExtraCleanup.push(core.onThemeChange(function () { indexChart.applyOptions(core.themeUpdateOptions(LWC, 'search', { timeframe: indexTimeframe })); }));
       indexExtraCleanup.push(core.installVerticalPan(indexChart,host,{
         priceSeries:function () { return indexSeries; },
         isDrawing:function () { return !!(indexDrawingCtl && indexDrawingCtl.mode()); }
@@ -3528,7 +3529,10 @@
       stockWheelCleanup = core.installSmoothWheelZoom(chart, container, { bars: bars.length, priceSeries: function () { return lwcCandleSeries; } });
       lwcChart = chart;
       lwcChartContainer = container;
-      stockChartRegistryOff = core.registerChart(container, chart, { bars: bars.length, timeframe: timeframe });
+      var stockRegistryOff = core.registerChart(container, chart, { bars: bars.length, timeframe: timeframe });
+      // 다크모드를 차트를 연 뒤에 바꿔도 격자·축·글자색이 따라가게 한다(2026-12-21 '다크모드가 바둑판 같다' 제보: 밝은 격자가 남았음).
+      var stockThemeOff = core.onThemeChange(function () { chart.applyOptions(core.themeUpdateOptions(LWC, 'search', { timeframe: timeframe })); });
+      stockChartRegistryOff = function () { stockRegistryOff(); stockThemeOff(); };
       stockPanCleanup = core.installVerticalPan(chart, container, {
         priceSeries: function () { return lwcCandleSeries; },
         isDrawing: function () { return !!(drawingCtl && drawingCtl.mode()); }
