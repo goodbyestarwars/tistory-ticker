@@ -1912,6 +1912,12 @@ html.dark #market-temp .mt-money-chip i { background: var(--dk-inner); color: va
 html.dark #market-temp .mt-money-chip .mt-money-name { color: var(--dk-text); }
 @media (max-width: 1080px) { #market-temp .mt-money-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { #market-temp .mt-money-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } #market-temp .mt-money-card { padding: 16px; } }
+/* 2026-12-20: 폰 폭 2열에서는 업종명이 56px 남짓이라 "메모리반…·전자장…"으로 잘렸다 → 등락률을 이름 아래 줄로 내려 이름 폭을 확보한다. */
+@media (max-width: 440px) {
+  #market-temp .mt-money-chip { grid-template-columns: auto minmax(0, 1fr); row-gap: 1px; }
+  #market-temp .mt-money-chip em { grid-column: 2; grid-row: 2; }
+  #market-temp .mt-money-chip small { grid-column: 2 / -1; }
+}
 /* 링크로 들어왔을 때 상단 고정 메뉴(약 64px)에 제목이 가리지 않게 */
 #market-temp #mt-money-flow { scroll-margin-top: 88px; }
 /* "그래서?" 줄: 라이브에선 상자(테두리·배경)로 그려지는데 좌우 안쪽 여백이 0이라 글자가 테두리에 붙었다 */

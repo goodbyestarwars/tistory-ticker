@@ -123,6 +123,10 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
   #pattern-scan.st-terminal .st-grid > .st-col { display: none; max-height: none; }
   #pattern-scan.st-terminal .st-grid[data-st-pane="list"] > .st-left, #pattern-scan.st-terminal .st-grid[data-st-pane="book"] > .st-mid, #pattern-scan.st-terminal .st-grid[data-st-pane="chart"] > .st-right { display: block; }
   #pattern-scan.st-terminal .st-link { margin-left: 0; }
+  /* 2026-12-20: 가격 기준 문구(…대비 · NXT 시간외)가 가격 칸 폭을 넓혀 종목명이 "오…"로 잘리고 코드가 두 줄로 꺾였다.
+     기준 문구는 가격 칸 폭에 맞춰 줄바꿈만 하고 폭 계산에는 끼지 않는다(contain: inline-size). */
+  #pattern-scan.st-terminal .st-list .ps-pick-basis { contain: inline-size; justify-self: stretch; max-width: none; overflow: visible; white-space: normal; text-align: right; }
+  #pattern-scan.st-terminal .st-list .ps-pick-head .ps-state-stock small { white-space: nowrap; }
 }
 @media (max-width: 1180px) and (min-width: 861px) { #pattern-scan.st-terminal .st-grid { grid-template-columns: 34fr 28fr 38fr; gap: 12px; } }
 
