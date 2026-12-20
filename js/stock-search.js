@@ -2068,6 +2068,13 @@
       + '<a class="ss-analysis-link" href="/page/foreign-flow?code=' + encodeURIComponent(item.code)
       + '&amp;name=' + encodeURIComponent(item.name) + '" target="_blank" rel="noopener">종목분석</a>'
       + '</div>';
+    // 주문은 작은 새 창 하나(같은 이름)로 띄운다. 팝업이 막히면 링크 기본 동작(새 탭)으로 연다.
+    box.querySelectorAll('.ss-order-link').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var w = global.open(a.href, 'ninepay-order', 'popup,width=560,height=820');
+        if (w) { e.preventDefault(); try { w.focus(); } catch (x) { /* */ } }
+      });
+    });
   }
 
   // 같은 호가 자료로 상단 현재가를 맞추고, 호가 패널 위에 시가·고가·저가를 표시한다.

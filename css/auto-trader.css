@@ -363,3 +363,14 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 #auto-trader .at-lock-bar { display: flex; justify-content: flex-end; gap: 6px; margin: 0 0 8px; }
 #auto-trader .at-lock-btn { padding: 4px 10px; border: 1px solid var(--at-line); border-radius: 999px; background: transparent; color: var(--at-mute); font-size: 12px; cursor: pointer; }
 #auto-trader .at-lock-btn:hover { color: var(--at-ink); border-color: var(--at-ink); }
+
+/* 2026-12-20 차트 [매수]/[매도] 주문 창(?order=): 사이트 머리말·메뉴 위를 덮고 주문 화면만 보인다. */
+html.at-order-popup #auto-trader { position: fixed; inset: 0; z-index: 9990; overflow: auto; margin: 0; padding: 16px; max-width: none; background: var(--at-bg, #fff); }
+html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
+#auto-trader .at-order-pop .at-pop-side { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 14px; }
+#auto-trader .at-pop-tab { padding: 10px 0; border: 1px solid var(--at-line); border-radius: 8px; background: var(--at-panel); font: inherit; font-size: 14px; font-weight: 700; color: var(--at-mute); cursor: pointer; }
+#auto-trader .at-pop-tab.is-buy.is-on { background: #d24f45; border-color: #d24f45; color: #fff; }
+#auto-trader .at-pop-tab.is-sell.is-on { background: #1261c4; border-color: #1261c4; color: #fff; }
+#auto-trader .at-order-pop .at-kpi.at-kpi-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#auto-trader .at-order-pop .at-order-form { grid-template-columns: 1fr; }
+#auto-trader .at-pop-sell { width: 100%; margin: 12px 0 4px; }
