@@ -1301,6 +1301,8 @@
   function extraAccounts(c) { return (c && c.accounts) || []; }
   // 추가 계좌는 기본 읽기 전용이다. 에이전트가 올린 '오늘 주문 허용(granted)'이 켜진 계좌에서만 주문 버튼을 보인다(서버·에이전트도 다시 검사).
   function canOrderOn(extra) { return !extra || (capOn('extra-account-orders-v1') && extra.granted === true); }
+  // 매수 폼은 주문 허용 전에도 보여 주고, [지정가 매수] 확인 시 허용을 자동으로 켠다(2026-12-21 사용자 지시). 매도·취소는 기존대로 허용 후에만.
+  function buyFormOn(extra) { return canOrderOn(extra) || (!!extra && capOn('extra-account-orders-v1')); }
   function permBarHtml(extra) {
     if (!extra) return '';
     var on = canOrderOn(extra), unsupported = !capOn('extra-account-orders-v1');
@@ -1330,7 +1332,7 @@
       + '<h4 class="at-hts-h">보유 잔고</h4>' + brokerBalanceHtml(ac, extra)
       + '<h4 class="at-hts-h">미체결</h4>' + pendingTableHtml(ac, extra) + '</div>'
       + '<aside class="at-hts-side">' + permBarHtml(extra) + '<h4 class="at-hts-h">주문</h4>'
-      + (canOrderOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : '<p class="at-note">읽기 전용 계좌입니다. 주문하려면 위의 [주문 허용(오늘만)]을 누르세요.</p>')
+      + (buyFormOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : '<p class="at-note">읽기 전용 계좌입니다. 주문하려면 위의 [주문 허용(오늘만)]을 누르세요.</p>')
       + '</aside></div></section>';
   }
   function selectedExtra(c) {
@@ -1375,7 +1377,7 @@
   }
   function balancePanelHtml(a, ac, extra) {
     if (ac) {
-      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>보유 잔고</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (canOrderOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : permBarHtml(extra)) + brokerBalanceHtml(ac, extra)
+      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>보유 잔고</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (buyFormOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : permBarHtml(extra)) + brokerBalanceHtml(ac, extra)
         + '<p class="at-note">' + (extra ? '이 계좌는 자동매매를 하지 않고 수동 주문만 가능합니다(기본은 읽기 전용). ' : '증권사 기준 잔고입니다(엔진이 이미 조회한 값, 추가 호출 없음). ') + '매입가·현재가는 증권사 응답 그대로입니다.</p></section>';
     }
     var positions = (a && a.positions) || [];
@@ -1389,6 +1391,9 @@
     var list = extraAccounts(c);
     if (!list.length) return '';
     var names = [''].concat(list.map(function (x) { return x.label; }));
+    // 표시 순서: 일반 → ISA → 자동매매(2026-12-21 사용자 지시). 목록에 없는 계좌는 그 뒤, 자동매매는 맨 끝.
+    var ORDER = ['일반', 'ISA'], rank = function (n) { if (n === '') return 999; var i = ORDER.indexOf(n); return i < 0 ? 100 : i; };
+    names.sort(function (a, b) { return rank(a) - rank(b); });
     // 계좌 고르기(알약)와 아래 메뉴 탭(밑줄)을 모양·이름표로 구분한다(2026-12-01 사용자 지시).
     return '<div class="at-acct-row"><span class="at-acct-label" id="at-acct-label">계좌</span><div class="at-acct-pick" role="tablist" aria-labelledby="at-acct-label">' + names.map(function (n) {
       return '<button type="button" role="tab" class="at-acct-chip' + (acctSel === n ? ' is-on' : '') + '" aria-selected="' + (acctSel === n) + '" data-acct-sel="' + esc(n) + '">' + esc(n || '자동매매') + '</button>';
@@ -1463,10 +1468,30 @@
       if (ok.disabled || busy) return;
       close();
       busy = true; lastError = ''; renderControl(lastControl);
-      controlRequest('/autotrader/command', spec.body).catch(function (e) {
-        lastError = e && e.status === 409 ? '서버가 주문을 거부했습니다(시간·주문가능금액·상태 확인).' : '요청을 보내지 못했습니다.';
+      ensureGranted(spec.body.acct).then(function () { return controlRequest('/autotrader/command', spec.body); }).catch(function (e) {
+        lastError = e && e.message === 'grant-timeout' ? '주문 허용이 아직 반영되지 않았습니다. 잠시 뒤 다시 매수하세요.'
+          : e && e.status === 409 ? '서버가 주문을 거부했습니다(시간·주문가능금액·상태 확인).' : '요청을 보내지 못했습니다.';
         global.alert(lastError);
       }).then(function () { busy = false; refresh(); });
+    });
+  }
+  // 추가 계좌가 아직 주문 허용이 아니면 허용 명령을 먼저 보내고, 에이전트가 반영할 때까지 상태를 확인한 뒤 주문을 보낸다.
+  function ensureGranted(label) {
+    var extra = label ? selectedExtra(lastControl) : null;
+    if (!extra || extra.granted === true) return Promise.resolve();
+    return controlRequest('/autotrader/command', { action: 'account-grant', acct: label }).then(function () {
+      var tries = 0;
+      return new Promise(function (resolve, reject) {
+        (function poll() {
+          controlRequest('/autotrader/status').then(function (c) {
+            lastControl = c;
+            var ex = selectedExtra(c);
+            if (ex && ex.granted === true) return resolve();
+            if (++tries >= 12) return reject(new Error('grant-timeout'));
+            setTimeout(poll, 2000);
+          }).catch(reject);
+        })();
+      });
     });
   }
   function withAcct(body) {
