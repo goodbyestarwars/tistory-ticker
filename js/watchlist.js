@@ -1016,7 +1016,11 @@
         var usClock = hours.us();
         if (usClock && usClock.phase === 'night') sessionLabel = '나이트세션 · 마지막 시세';
       }
-      sessionEl.textContent = sessionLabel;
+      // 2026-12-21 사용자 요청: 세션 이름표는 한 글자 배지(프·정·후·야·마·휴)로, 전체 문구는 마우스 올림·접근성 이름에 남긴다(국내·미국 공통).
+      var sessionKindNow = sessionKind(sessionLabel);
+      sessionEl.textContent = sessionBadgeChar(sessionLabel, sessionKindNow);
+      sessionEl.title = sessionLabel || '';
+      if (sessionLabel) sessionEl.setAttribute('aria-label', sessionLabel); else sessionEl.removeAttribute('aria-label');
       sessionEl.hidden = !sessionLabel;
       // 2026-12-08 사용자 지시: 국내(정규장·프리/애프터·NXT·장 마감)도 미국과 같은 이름표·색으로 통일한다.
       sessionEl.classList.add('wl-session-tag');
@@ -1564,6 +1568,17 @@
     if (/애프터|장후|시간외/.test(t)) return 'post';
     if (/정규|장중/.test(t)) return 'regular';
     return 'unknown';
+  }
+
+  function sessionBadgeChar(label, kind) {
+    var t = String(label || '');
+    if (!t) return '';
+    if (kind === 'pre') return '프';
+    if (kind === 'regular') return '정';
+    if (kind === 'post') return '후';
+    if (kind === 'night') return '야';
+    if (kind === 'closed') return /휴장/.test(t) ? '휴' : '마';
+    return t.charAt(0);
   }
 
   function usSessionLabel(state) {
