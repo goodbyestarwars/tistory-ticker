@@ -1,5 +1,7 @@
 """Bounded public article metadata lookup. No bodies, images or credentials stored."""
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor, wait
+import codecs
 from html.parser import HTMLParser
 import http.client
 import ipaddress
@@ -11,8 +13,12 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 
 _cache = OrderedDict()
 _lock = threading.Lock()
-_slots = threading.BoundedSemaphore(4)
+SLOTS = 12
+_slots = threading.BoundedSemaphore(SLOTS)
+_pool = ThreadPoolExecutor(max_workers=SLOTS, thread_name_prefix='news-image')
 MAX_HTML = 512 * 1024
+BATCH_MAX = 12
+BATCH_WAIT = 6
 
 
 def target(url):
@@ -31,8 +37,11 @@ class Metadata(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.og = self.twitter = ''
+        self.done = False  # og:image and twitter:image live in <head>.
 
     def handle_starttag(self, tag, attrs):
+        if tag == 'body':
+            self.done = True
         if tag != 'meta':
             return
         a = dict(attrs)
@@ -41,6 +50,10 @@ class Metadata(HTMLParser):
             self.og = a.get('content', '')
         elif name in ('twitter:image', 'twitter:image:src') and not self.twitter:
             self.twitter = a.get('content', '')
+
+    def handle_endtag(self, tag):
+        if tag == 'head':
+            self.done = True
 
 
 def _read(url):
@@ -51,6 +64,8 @@ def _read(url):
         if remaining <= 0:
             raise TimeoutError()
         port = p.port or (443 if p.scheme == 'https' else 80)
+        # Default ports only, so send the bare host: some sites serve an empty page to 'host:443'.
+        host = '[%s]' % p.hostname if ':' in p.hostname else p.hostname
         # Pin the checked address; keep original hostname for Host and TLS/SNI.
         conn = http.client.HTTPConnection(p.hostname, port, timeout=min(3, remaining))
         sock = socket.create_connection((ip, port), timeout=min(3, remaining))
@@ -59,15 +74,17 @@ def _read(url):
                 sock = ssl.create_default_context().wrap_socket(sock, server_hostname=p.hostname)
             conn.sock = sock
             conn.request('GET', urlunsplit(('', '', p.path or '/', p.query, '')),
-                         headers={'User-Agent': 'Mozilla/5.0 (9Pay article preview)', 'Accept': 'text/html', 'Accept-Encoding': 'identity'})
+                         headers={'Host': host, 'User-Agent': 'Mozilla/5.0 (9Pay article preview)', 'Accept': 'text/html', 'Accept-Encoding': 'identity'})
             response = conn.getresponse()
             if response.status in (301, 302, 303, 307, 308):
                 url = urljoin(url, response.getheader('Location', ''))
                 continue
             if response.status != 200 or 'html' not in (response.getheader('Content-Type') or '').lower():
                 return ''
-            chunks, size = [], 0
-            while size < MAX_HTML:
+            # Stop at the first og:image or the end of <head>: article bodies are not needed.
+            parser, size = Metadata(), 0
+            decoder = codecs.getincrementaldecoder('utf-8')(errors='replace')
+            while size < MAX_HTML and not parser.og and not parser.done:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     raise TimeoutError()
@@ -75,9 +92,8 @@ def _read(url):
                 chunk = response.read1(min(16384, MAX_HTML - size))
                 if not chunk:
                     break
-                chunks.append(chunk); size += len(chunk)
-            parser = Metadata()
-            parser.feed(b''.join(chunks).decode('utf-8', errors='replace'))
+                size += len(chunk)
+                parser.feed(decoder.decode(chunk))
             image = urljoin(url, parser.og or parser.twitter) if parser.og or parser.twitter else ''
             if image:
                 target(image)  # Never point a visitor's browser at a private host.
@@ -88,15 +104,27 @@ def _read(url):
     return ''
 
 
-def lookup(url):
-    now = time.monotonic()
+def _cached(url):
     with _lock:
         cached = _cache.get(url)
-        if cached and cached[0] > now:
+        if cached and cached[0] > time.monotonic():
             _cache.move_to_end(url)
             return {'image': cached[1], 'status': 'ok' if cached[1] else 'unavailable'}
+    return None
+
+
+def lookup(url):
+    hit = _cached(url)
+    if hit:
+        return hit
     if not _slots.acquire(blocking=False):
         return {'image': '', 'status': 'busy'}
+    return _fetch(url)
+
+
+def _fetch(url):
+    """Caller holds one slot; released here."""
+    now = time.monotonic()
     try:
         try:
             image = _read(url)
@@ -110,3 +138,23 @@ def lookup(url):
         return {'image': image, 'status': 'ok' if image else 'unavailable'}
     finally:
         _slots.release()
+
+
+def lookup_many(urls):
+    """Resolve up to BATCH_MAX articles in parallel under the shared slot limit.
+    Unfinished lookups report busy and keep running so a retry hits the cache."""
+    urls = list(dict.fromkeys(u for u in urls if u))[:BATCH_MAX]
+    result, futures = {}, {}
+    for url in urls:
+        hit = _cached(url)
+        if hit:
+            result[url] = hit
+        elif _slots.acquire(blocking=False):
+            futures[_pool.submit(_fetch, url)] = url
+        else:
+            result[url] = {'image': '', 'status': 'busy'}
+    if futures:
+        done, _ = wait(futures, timeout=BATCH_WAIT)
+        for future, url in futures.items():
+            result[url] = future.result() if future in done else {'image': '', 'status': 'busy'}
+    return {'items': [dict(result[u], url=u) for u in urls]}

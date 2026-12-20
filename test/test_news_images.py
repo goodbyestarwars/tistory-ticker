@@ -66,5 +66,66 @@ class NewsImagesTest(unittest.TestCase):
             self.assertEqual(connect.call_args.args[0], ('8.8.8.8', 80))
             cls.return_value.close.assert_called()
 
+    def _serve(self, chunks):
+        cls = patch.object(n.http.client, 'HTTPConnection').start()
+        patch.object(n.socket, 'create_connection').start()
+        patch.object(n, 'target', return_value=(n.urlsplit('http://article.example/a'), '8.8.8.8')).start()
+        self.addCleanup(patch.stopall)
+        response = cls.return_value.getresponse.return_value
+        response.status = 200
+        response.getheader.side_effect = lambda k, d=None: 'text/html; charset=utf-8'
+        response.read1.side_effect = list(chunks) + [b''] * 5
+        return response
+
+    def test_reading_stops_once_head_metadata_is_found(self):
+        r = self._serve([b'<html><head><meta property="og:image" content="/p.jpg">', b'<body>' + b'x' * 16000, b'more body'])
+        self.assertEqual(n._read('http://article.example/a'), 'http://article.example/p.jpg')
+        self.assertEqual(r.read1.call_count, 1)
+        self.assertEqual(n.http.client.HTTPConnection.return_value.request.call_args.kwargs['headers']['Host'], 'article.example')
+
+    def test_reading_stops_at_end_of_head_without_image(self):
+        r = self._serve([b'<html><head><title>t</title>', b'</head><body>', b'<meta property="og:image" content="late.jpg">'])
+        self.assertEqual(n._read('http://article.example/a'), '')
+        self.assertEqual(r.read1.call_count, 2)
+
+    def test_multibyte_split_across_chunks_is_decoded(self):
+        data = '<head><meta property="og:image" content="/\ud55c.jpg"></head>'.encode('utf-8')
+        cut = data.index('\ud55c'.encode('utf-8')) + 1
+        self._serve([data[:cut], data[cut:]])
+        self.assertEqual(n._read('http://article.example/a'), 'http://article.example/\ud55c.jpg')
+
+    def test_batch_runs_lookups_in_parallel_and_keeps_order(self):
+        import threading, time
+        seen, lock = [], threading.Lock()
+        def slow(url):
+            with lock: seen.append(threading.get_ident())
+            time.sleep(0.2)
+            return url + '.jpg'
+        n._cache['https://article.example/cached'] = (time.monotonic() + 60, 'https://cdn.example/c.jpg')
+        urls = ['https://article.example/%d' % i for i in range(5)] + ['https://article.example/cached', 'https://article.example/0']
+        with patch.object(n, '_read', side_effect=slow):
+            start = time.monotonic()
+            items = n.lookup_many(urls)['items']
+            took = time.monotonic() - start
+        self.assertLess(took, 0.6)
+        self.assertEqual([i['url'] for i in items], urls[:6])
+        self.assertEqual(items[5]['image'], 'https://cdn.example/c.jpg')
+        self.assertTrue(all(i['status'] == 'ok' for i in items))
+        self.assertEqual(len(seen), 5)
+
+    def test_batch_is_capped_and_slow_items_report_busy(self):
+        import threading
+        gate = threading.Event()
+        def stuck(url):
+            gate.wait(2)
+            return ''
+        with patch.object(n, '_read', side_effect=stuck), patch.object(n, 'BATCH_WAIT', 0.1):
+            items = n.lookup_many(['https://article.example/%d' % i for i in range(20)])['items']
+        gate.set()
+        self.assertEqual(len(items), n.BATCH_MAX)
+        self.assertTrue(all(i['status'] == 'busy' for i in items))
+        n._pool.submit(lambda: None).result()  # let workers release slots
+        import time; time.sleep(0.2)
+        self.assertTrue(n._slots.acquire(blocking=False)); n._slots.release()
 
 if __name__ == '__main__': unittest.main()

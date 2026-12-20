@@ -45,6 +45,7 @@ jobs:
       - name: Collected news keyword history and shared extraction
         run: |
           python test/test_news_images.py
+          node test/test_news_thumbnails_batch.js
           python test/test_world_indices.py
           python test/test_news_keyword_history.py
           node --test test/test_news_keyword_cloud.js
