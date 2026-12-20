@@ -991,8 +991,12 @@
         if (!vis.length) return;
         var m = vis[Math.floor(vis.length / 2)], rgb = leg.kind === 'up' ? UPC : DNC, role = pair[k];
         var bits = [];
-        if (parts.angle) bits.push((leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '°' + (role === 'cur' && leg.ratio ? '(직전의 ' + leg.ratio.toFixed(1) + '배)' : ''));
-        if (parts.time) bits.push(leg.bars + '봉' + (role === 'cur' && leg.prevBars ? '(직전의 ' + (leg.bars / leg.prevBars).toFixed(1) + '배)' : ''));
+        // 기울기·기간 비교 말(강함·약함 / 길어짐·짧음)은 모든 파동 태그에 항상 붙인다(2026-12-21 사용자 지적: 일부 파동에만 비교가 보였다).
+        // 비교 대상이 없으면(첫 파동) 말을 생략하고, 직전이 거의 평평해 배수가 없으면 '직전 횡보'로 적는다.
+        var angWord = leg.ratio ? (leg.ratio >= 1.25 ? ' 강함' : leg.ratio > 0.8 ? ' 비슷' : ' 약함') : (leg.prevAng != null ? ' 직전 횡보' : '');
+        var timeWord = leg.prevBars ? (leg.bars / leg.prevBars > 1.25 ? ' 길어짐' : leg.bars / leg.prevBars >= 0.8 ? ' 비슷' : ' 짧음') : '';
+        if (parts.angle) bits.push((leg.ang > 0 ? '+' : '') + Math.round(leg.ang) + '°' + angWord + (role === 'cur' && leg.ratio ? '(직전의 ' + leg.ratio.toFixed(1) + '배)' : ''));
+        if (parts.time) bits.push(leg.bars + '봉' + timeWord + (role === 'cur' && leg.prevBars ? '(직전의 ' + (leg.bars / leg.prevBars).toFixed(1) + '배)' : ''));
         var txt = (role === 'prev' ? '비교 대상 · ' : '') + bits.join(' · ');
         var w = ctx.measureText(txt).width + 10 * r, hh = 16 * r, gap = hh + 4 * r;
         var cx = Math.min(Math.max(m.x, w / 2 + 2 * r), W - w / 2 - 2 * r);
