@@ -4219,6 +4219,16 @@ def news_image_endpoint(request: Request, url: str = Query(..., min_length=12, m
     return envelope(news_images.lookup(url))
 
 
+@app.get('/news-images')
+def news_images_endpoint(request: Request, u: list[str] = Query(...)):
+    """Batch form of /news-image: one request, parallel lookups, same per-URL limits."""
+    _check_rate_limit('news_images', request, max_per_window=60)
+    if len(u) > 12 or any(len(x) < 12 or len(x) > 2048 for x in u):
+        raise HTTPException(status_code=422, detail='invalid url')
+    import news_images
+    return envelope(news_images.lookup_many(u))
+
+
 @app.get('/world-indices')
 def world_indices_endpoint(request: Request):
     """Public broad-market indices only; no individual-stock or account data."""

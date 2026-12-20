@@ -3,7 +3,8 @@
   'use strict';
   if (global.NineNewsThumbnails || !global.NineHttp || !global.NineUI) return;
   var selector = 'a.hen-regular, a.hen-breaking-row, a.mn-row, a.ss-news-item, a.cm-news-item, a.wd-news-title, article.sn-news-timeline-event[data-news-url]';
-  var seen = new WeakSet(), jobs = [], active = 0, pending = new Map(), memo = new Map(), timer, saveTimer;
+  var seen = new WeakSet(), jobs = [], active = 0, pending = new Map(), memo = new Map(), timer, saveTimer, flushTimer;
+  var API = 'https://goodbyestar.cloud/', BATCH = 6, batchOff = false;
   var CACHE_KEY = 'nine_news_previews_v2', CACHE_LIMIT = 256, OK_TTL = 6 * 60 * 60 * 1000, MISS_TTL = 30 * 60 * 1000;
   var base = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
   var styleReady = global.NineUI.loadStyle(base + 'css/news-thumbnails.css').then(function () { return true; }, function () { return false; });
@@ -44,27 +45,53 @@
     while (memo.size > CACHE_LIMIT) memo.delete(memo.keys().next().value);
     save();
   }
+  function finish(job, data) {
+    remember(job.url, data);
+    pending.delete(job.url);
+    job.resolve(data);
+  }
+  function single(job) {
+    return global.NineHttp.json(API + 'news-image?url=' + encodeURIComponent(job.url), { timeoutMs: 12000 })
+      .then(function (reply) { finish(job, reply && (reply.data || reply)); }, function () { finish(job, null); });
+  }
+  // One request carries several visible articles; the server looks them up in
+  // parallel. Falls back to per-article requests if the batch route is missing.
+  function batch(group) {
+    var query = group.map(function (job) { return 'u=' + encodeURIComponent(job.url); }).join('&');
+    return global.NineHttp.json(API + 'news-images?' + query, { timeoutMs: 12000 }).then(function (reply) {
+      var items = reply && (reply.data || reply) && (reply.data || reply).items;
+      if (!Array.isArray(items)) throw new Error('batch unavailable');
+      var byUrl = {};
+      items.forEach(function (item) { if (item && item.url) byUrl[item.url] = item; });
+      group.forEach(function (job) { finish(job, byUrl[job.url] || null); });
+    }, function () {
+      batchOff = true;
+      return Promise.all(group.map(single));
+    });
+  }
   function pump() {
-    while (active < 3 && jobs.length) {
-      var job = jobs.shift();
-      // Switching markets or refreshing a list must not delay new visible rows
-      // behind metadata requests for detached articles.
-      if (!Array.from(job.rows).some(function (row) { return row.isConnected; })) {
-        pending.delete(job.url);
-        job.resolve(null);
-        continue;
+    while (active < (batchOff ? 3 : 2) && jobs.length) {
+      var group = [];
+      while (jobs.length && group.length < (batchOff ? 1 : BATCH)) {
+        var job = jobs.shift();
+        // Switching markets or refreshing a list must not delay new visible rows
+        // behind metadata requests for detached articles.
+        if (!Array.from(job.rows).some(function (row) { return row.isConnected; })) {
+          pending.delete(job.url);
+          job.resolve(null);
+          continue;
+        }
+        group.push(job);
       }
+      if (!group.length) break;
       active++;
-      (function (current) {
-        global.NineHttp.json('https://goodbyestar.cloud/news-image?url=' + encodeURIComponent(current.url), { timeoutMs: 12000 })
-          .then(function (reply) {
-            var data = reply && (reply.data || reply);
-            remember(current.url, data);
-            current.resolve(data);
-          }, function () { current.resolve(null); })
-          .then(function () { pending.delete(current.url); active--; pump(); });
-      })(job);
+      (batchOff ? single(group[0]) : batch(group)).then(function () { active--; pump(); });
     }
+  }
+  function queue() {
+    // Collect rows revealed in the same frame/scroll into one batch.
+    if (flushTimer) return;
+    flushTimer = setTimeout(function () { flushTimer = null; pump(); }, 30);
   }
   function lookup(url, row) {
     var cached = memo.get(url);
@@ -76,7 +103,7 @@
     job.promise = new Promise(function (resolve) { job.resolve = resolve; });
     pending.set(url, job);
     jobs.push(job);
-    pump();
+    queue();
     return job.promise;
   }
   function attach(row, source) {
