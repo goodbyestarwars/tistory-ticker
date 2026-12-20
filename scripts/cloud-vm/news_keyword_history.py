@@ -162,6 +162,32 @@ def period_window(anchor, period):
                    else start.replace(month=start.month+1))
 
 
+def _add_events(acc, events):
+    """Fold one article's derived events into a keyword's per-period tally (no headline text)."""
+    for event in events.get('events') or []:
+        tally = acc.setdefault('acts', {})
+        k = (event.get('actor') or '', event.get('verb') or '', event.get('dir') or 0)
+        tally[k] = tally.get(k, 0) + 1
+    for name in ('amounts', 'percents', 'topics'):
+        tally = acc.setdefault(name, {})
+        for value in events.get(name) or []:
+            tally[value] = tally.get(value, 0) + 1
+    for streak in events.get('streak') or []:
+        best = acc.get('streak')
+        if not best or streak.get('n', 0) > best.get('n', 0):
+            acc['streak'] = {'n': streak.get('n'), 'unit': streak.get('unit')}
+
+
+def _summarize_events(acc):
+    if not acc:
+        return None
+    top = lambda tally, n: [k for k, _ in sorted(tally.items(), key=lambda p: (-p[1], str(p[0])))[:n]]
+    return dict(
+        acts=[dict(actor=a, verb=v, dir=d, count=acc['acts'][(a, v, d)]) for a, v, d in top(acc.get('acts', {}), 5)],
+        amounts=top(acc.get('amounts', {}), 3), percents=top(acc.get('percents', {}), 3),
+        topics=top(acc.get('topics', {}), 4), streak=acc.get('streak'))
+
+
 def snapshot(period='week', anchor=None, market='all', now=None):
     current = now or datetime.now(KST)
     anchor = date.fromisoformat(anchor) if anchor else current.date()
@@ -190,17 +216,20 @@ def snapshot(period='week', anchor=None, market='all', now=None):
             conn.close()
     buckets = [{'start': a.isoformat(), 'end': (b-timedelta(days=1)).isoformat(),
                 'articleCount': None, 'counts': {}, 'evidence': {}} for a,b in windows]
-    labels, seen_url, seen_title = {}, set(), set()
+    labels, seen_url, seen_title, event_facts = {}, set(), set(), {}
     for row in rows:
         if row['url_hash'] in seen_url or row['title_hash'] in seen_title:
             continue
         seen_url.add(row['url_hash']); seen_title.add(row['title_hash'])
         bucket = next(b for b in buckets if b['start'] <= row['day'] <= b['end'])
         bucket['articleCount'] = (bucket['articleCount'] or 0) + 1
+        events = json.loads(row['events']) if 'events' in row.keys() and row['events'] else None
         for word in json.loads(row['words']):
             key = word['key']
             labels[key] = word
             bucket['counts'][key] = bucket['counts'].get(key, 0) + 1
+            if events and bucket is buckets[-1]:
+                _add_events(event_facts.setdefault(key, {}), events)
             if row['evidence'] and row['day'] > (current-timedelta(days=EVIDENCE_DAYS)).date().isoformat():
                 bucket['evidence'].setdefault(key, []).append(json.loads(row['evidence']))
     selected, previous = buckets[-1], buckets[-2]
@@ -211,6 +240,7 @@ def snapshot(period='week', anchor=None, market='all', now=None):
         words.append(dict(labels[key], count=count,
                           previousCount=previous['counts'].get(key, 0) if previous['articleCount'] else None,
                           articles=selected['evidence'].get(key, [])[-5:],
+                          facts=_summarize_events(event_facts.get(key)),
                           series=[dict(start=b['start'], end=b['end'], articleCount=b['articleCount'],
                                        count=b['counts'].get(key, 0) if b['articleCount'] else None)
                                   for b in buckets]))
