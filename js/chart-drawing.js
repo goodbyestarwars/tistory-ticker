@@ -434,9 +434,17 @@
 
     // ---- 좌표 ----
     function coord(point) { return toXY(d, point); }
+    // 페이지(body)에 CSS zoom이 걸려 있으면 getBoundingClientRect·clientX는 화면 픽셀, 캔버스 좌표(clientWidth)는 zoom 전 픽셀이라
+    // 마우스에서 떨어진 곳에 그려졌다(2026-12-21). 화면 픽셀을 캔버스 좌표로 환산한 사각형과 배율(sx, sy)을 돌려준다.
+    function localRect() {
+      var r = overlay.getBoundingClientRect();
+      var sx = overlay.offsetWidth > 0 && r.width > 0 ? r.width / overlay.offsetWidth : 1;
+      var sy = overlay.offsetHeight > 0 && r.height > 0 ? r.height / overlay.offsetHeight : 1;
+      return { left: r.left / sx, top: r.top / sy, right: r.right / sx, bottom: r.bottom / sy, width: r.width / sx, height: r.height / sy, sx: sx, sy: sy };
+    }
     function pointFromEvent(event, strict) {
-      var rect = overlay.getBoundingClientRect();
-      var x = event.clientX - rect.left, y = event.clientY - rect.top;
+      var rect = localRect();
+      var x = (event.clientX / rect.sx - rect.left), y = (event.clientY / rect.sy - rect.top);
       if (strict && (x < 0 || y < 0 || x > rect.width || y > rect.height)) return null;
       return fromXY(d, x, y);
     }
@@ -709,8 +717,8 @@
     // 이 점을 먼저 묻고 양보하도록 그리기 층이 자기 가로선 적중 여부를 알려 준다(2026-11-09).
     overlay.ncDrawingHit = function (clientX, clientY) {
       if (detached || !d.enabled || d.mode !== 'hline') return false;
-      var rect = overlay.getBoundingClientRect();
-      return !!hlineAt(clientX - rect.left, clientY - rect.top);
+      var rect = localRect();
+      return !!hlineAt(clientX / rect.sx - rect.left, clientY / rect.sy - rect.top);
     };
     var minLen = opts.minLengthPx || 0;
     var strict = !!opts.clampToCanvas;
@@ -731,8 +739,8 @@
       if (d.dragHline || d.hlineDraft != null || d.pending || d.activePath) return;
       // 측정 모드에서는 누른 곳이 기존 측정·도형 위여도 새 측정을 시작한다(앞 파동 끝점에서 다음 파동을 이어 잰다). 옮기기는 측정 모드를 끈 뒤 한다.
       if (d.enabled && d.mode === 'measure') return;
-      var rect = overlay.getBoundingClientRect();
-      var x = event.clientX - rect.left, y = event.clientY - rect.top;
+      var rect = localRect();
+      var x = (event.clientX / rect.sx - rect.left), y = (event.clientY / rect.sy - rect.top);
       var pIdx = purchaseAt(x, y);
       if (pIdx >= 0) { consumeDrawingEvent(event); editPurchase(pIdx); return; }
       var scale = chart.timeScale();
@@ -756,8 +764,8 @@
       var drag = drawingDrag;
       if (!drag || event.pointerId !== drag.id) return;
       if (!releasing) consumeDrawingEvent(event);
-      var rect = overlay.getBoundingClientRect();
-      var dx = event.clientX - rect.left - drag.x, dy = event.clientY - rect.top - drag.y;
+      var rect = localRect();
+      var dx = (event.clientX / rect.sx - rect.left) - drag.x, dy = (event.clientY / rect.sy - rect.top) - drag.y;
       if (!drag.moved && Math.hypot(dx, dy) < MOVE_THRESHOLD_PX) return;
       drag.moved = true;
       var cursor = drag.points ? 'move' : 'ns-resize';
@@ -799,15 +807,15 @@
       if (!d.enabled) return;
       // 새 도형은 마우스 왼쪽 버튼으로만 만든다.
       if (event.button != null && event.button !== 0) return;
-      var rect = overlay.getBoundingClientRect();
-      var point = d.mode === 'hline' ? { price: Number(series.coordinateToPrice(event.clientY - rect.top)) } : pointFromEvent(event, strict);
+      var rect = localRect();
+      var point = d.mode === 'hline' ? { price: Number(series.coordinateToPrice((event.clientY / rect.sy - rect.top))) } : pointFromEvent(event, strict);
       if (!point || !isFinite(point.price)) return;
       event.preventDefault();
       if (d.mode === 'pencil') d.activePath = [point];
       else if (d.mode === 'hline') {
         // 가로선 금액 수정(2026-10-10): 금액 라벨을 누르면 숫자를 직접 입력, 선을 끌면 가격이 따라 움직인다.
-        var py = event.clientY - rect.top;
-        var found = hlineAt(event.clientX - rect.left, py), hit = found && found.hl;
+        var py = (event.clientY / rect.sy - rect.top);
+        var found = hlineAt((event.clientX / rect.sx - rect.left), py), hit = found && found.hl;
         if (hit) {
           d.hlinePreview = null;
           d.dragHline = { hl: hit, onLabel: found.onLabel, startY: py, moved: false, originalPrice: hit.price };
@@ -822,16 +830,16 @@
         redraw();
         return;
       } else if (d.mode === 'measure') {
-        d.pending = snapToBarExtreme(d, point, event.clientY - rect.top);       // 시작점도 봉의 고가·저가에 붙는다
+        d.pending = snapToBarExtreme(d, point, (event.clientY / rect.sy - rect.top));       // 시작점도 봉의 고가·저가에 붙는다
       } else if (d.mode === 'line' || d.mode === 'circle' || d.mode === 'box') d.pending = point;
       if (overlay.setPointerCapture) overlay.setPointerCapture(event.pointerId);
       redraw();
     }
 
     function onPointerMove(event) {
-      var rect = overlay.getBoundingClientRect();
+      var rect = localRect();
       if (d.dragHline) {
-        var dy = event.clientY - rect.top;
+        var dy = (event.clientY / rect.sy - rect.top);
         if (Math.abs(dy - d.dragHline.startY) > 3) d.dragHline.moved = true;
         if (d.dragHline.moved) {
           var moved = series.coordinateToPrice(dy);
@@ -841,9 +849,9 @@
         return;
       }
       if (d.mode === 'hline') {
-        var hoverY = event.clientY - rect.top;
+        var hoverY = (event.clientY / rect.sy - rect.top);
         var hoverPrice = series.coordinateToPrice(hoverY);
-        var inside = event.clientX >= rect.left && event.clientX <= rect.right && hoverY >= 0 && hoverY <= rect.height;
+        var inside = event.clientX / rect.sx >= rect.left && event.clientX / rect.sx <= rect.right && hoverY >= 0 && hoverY <= rect.height;
         var nearLine = d.hlines.some(function (hl) { var y = series.priceToCoordinate(hl.price); return y != null && Math.abs(y - hoverY) <= 6; });
         overlay.style.cursor = nearLine ? 'ns-resize' : 'crosshair';
         d.hlinePreview = inside && !nearLine && Number(hoverPrice) > 0 && isFinite(Number(hoverPrice)) ? Number(hoverPrice) : null;
@@ -851,7 +859,7 @@
         return;
       }
       if ((d.mode === 'line' || d.mode === 'circle' || d.mode === 'box' || d.mode === 'measure') && d.pending) {
-        d.preview = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        d.preview = { x: (event.clientX / rect.sx - rect.left), y: (event.clientY / rect.sy - rect.top) };
         if (d.mode === 'measure') d.previewPoint = snapToBarExtreme(d, pointFromEvent(event, strict), d.preview.y);
         redraw();
         return;
@@ -891,9 +899,9 @@
         return;
       }
       if (d.mode === 'hline' && d.hlineDraft != null) {
-        var hRect = overlay.getBoundingClientRect();
-        var inPlot = event.clientX >= hRect.left && event.clientX <= hRect.right && event.clientY >= hRect.top && event.clientY <= hRect.bottom;
-        var hPrice = series.coordinateToPrice(event.clientY - hRect.top);
+        var hRect = localRect();
+        var inPlot = event.clientX / hRect.sx >= hRect.left && event.clientX / hRect.sx <= hRect.right && event.clientY / hRect.sy >= hRect.top && event.clientY / hRect.sy <= hRect.bottom;
+        var hPrice = series.coordinateToPrice((event.clientY / hRect.sy - hRect.top));
         if (!cancelled && inPlot && Number(hPrice) > 0 && isFinite(Number(hPrice))) {
           d.hlines.push({ price: Number(hPrice) });
           persist();
@@ -904,10 +912,10 @@
       }
       if (d.pending && d.mode === 'measure') {
         var mEnd = cancelled ? null : pointFromEvent(event, strict);
-        var mRect = overlay.getBoundingClientRect();
+        var mRect = localRect();
         var mStart = d.pending;
         if (mEnd) {
-          mEnd = snapToBarExtreme(d, mEnd, event.clientY - mRect.top);
+          mEnd = snapToBarExtreme(d, mEnd, (event.clientY / mRect.sy - mRect.top));
           var ma0 = coord(mStart), mb0 = coord(mEnd);
           if (ma0 && mb0 && Math.hypot(mb0.x - ma0.x, mb0.y - ma0.y) >= 6) d.measures.push({ start: mStart, end: mEnd });   // 클릭만 한 경우는 만들지 않는다. 기존 측정은 남긴다
         }
@@ -946,15 +954,15 @@
 
     scope.on(overlay, 'mousemove', function (event) {
       if (!d.enabled || (d.mode !== 'line' && d.mode !== 'circle' && d.mode !== 'box' && d.mode !== 'measure') || !d.pending) return;
-      var rect = overlay.getBoundingClientRect();
-      d.preview = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      var rect = localRect();
+      d.preview = { x: (event.clientX / rect.sx - rect.left), y: (event.clientY / rect.sy - rect.top) };
       if (d.mode === 'measure') d.previewPoint = snapToBarExtreme(d, pointFromEvent(event, strict), d.preview.y);
       redraw();
     });
     scope.on(container, 'contextmenu', function(event) {
       if (detached) return;
       if (drawingDrag) { consumeDrawingEvent(event); return; }
-      var rect = overlay.getBoundingClientRect(), x = event.clientX - rect.left, y = event.clientY - rect.top;
+      var rect = localRect(), x = (event.clientX / rect.sx - rect.left), y = (event.clientY / rect.sy - rect.top);
       if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
       var pCtx = purchaseAt(x, y);
       if (pCtx >= 0) { consumeDrawingEvent(event); purchases.splice(pCtx, 1); savePurchases(); redraw(); return; }
