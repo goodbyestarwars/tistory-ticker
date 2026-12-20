@@ -1684,3 +1684,17 @@ html.dark body :is(#stock-search, .de-chart-overlay) .ss-stock-controls button[a
   #stock-search .ss-panels > .ss-panel-right.ss-panel-bleed { margin-left: var(--ss-bleed-l, 0) !important; margin-right: var(--ss-bleed-r, 0) !important; width: calc(100% + var(--ss-bleed-w, 0px)) !important; max-width: none !important; border-left: 0; border-right: 0; border-radius: 0; padding-left: 0; padding-right: 0; box-shadow: none; }
   #stock-search .ss-panel-right.ss-panel-bleed > .ss-panel-head { padding-inline: 8px; }
 }
+
+/* 2026-12-20 차트 머리말 [매수]/[매도] - 관리자에게만 표시(자동매매 계좌관리 웹 주문으로 연결). */
+#stock-search .ss-order-actions { display: none; gap: 6px; align-items: center; }
+html.access-admin #stock-search .ss-order-actions { display: inline-flex; }
+#stock-search .ss-order-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 30px; padding: 4px 14px; border-radius: 6px;
+  font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  text-decoration: none; color: #fff; transition: filter .15s ease;
+}
+#stock-search .ss-order-link.is-buy { background: #d24f45; }
+#stock-search .ss-order-link.is-sell { background: #1261c4; }
+#stock-search .ss-order-link:hover { color: #fff; filter: brightness(1.08); }
+@media (max-width: 600px) { #stock-search .ss-order-link { min-height: 26px; padding: 0 10px; font-size: 11px; } }

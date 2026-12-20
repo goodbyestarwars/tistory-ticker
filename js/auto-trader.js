@@ -1247,6 +1247,34 @@
   // 계좌 현황 탭(2026-11-27). 잔고는 기존 장부 보유 종목+사이트 시세를 재사용하고, 서버가 아직 받지 않는 자료(예수금·미체결·체결내역)는 0이 아니라 '준비 중'으로 표시한다. 주문 기능은 없다.
   var ACCT_TABS = [['hts', '현황'], ['balance', '잔고'], ['deposit', '예수금'], ['pending', '미체결'], ['fills', '체결내역'], ['auto', '자동매매']];
   var acctTab = 'hts';
+  // 2026-12-20 차트 화면 [매수]/[매도]: ?order=buy|sell&code=…로 들어오면 기존 주문 폼·매도 확인창을 그 종목으로 연다.
+  // 새 주문 경로가 아니다. 잠금 해제 뒤 첫 화면에서 한 번만 쓰고, 주문은 기존 확인창(종목코드 입력)·서버·에이전트 검증을 그대로 거친다.
+  var deepOrder = (function () {
+    try {
+      var q = new URLSearchParams(global.location.search), side = q.get('order'), code = q.get('code') || '';
+      if ((side === 'buy' || side === 'sell') && /^[0-9]{6}$/.test(code)) return { side: side, code: code, name: String(q.get('name') || '').slice(0, 40) };
+    } catch (e) { /* 구형 브라우저 */ }
+    return null;
+  })();
+  if (deepOrder) acctTab = deepOrder.side === 'buy' ? 'hts' : 'balance';
+  function applyDeepOrder() {
+    if (!deepOrder || !lastControl) return;
+    var d = deepOrder, label = (d.name ? d.name + ' ' : '') + '(' + d.code + ')';
+    deepOrder = null;
+    if (d.side === 'buy') {
+      var form = root.querySelector('[data-order-form]');
+      if (!form) { global.alert(label + ' 매수: 지금은 웹 지정가 매수를 쓸 수 없습니다(에이전트 기능·계좌 주문 허용·상태 확인).'); return; }
+      form.elements.symbol.value = d.code;
+      form.scrollIntoView({ block: 'center' });
+      form.elements.price.focus();
+      return;
+    }
+    var sel = '[data-code="' + d.code + '"]:not([disabled])';
+    var btn = root.querySelector('[data-order-sell]' + sel + ', [data-pos-sell]' + sel);
+    if (!btn) { global.alert(label + ' 매도: 이 계좌에 매도 가능한 보유 수량이 없거나 지금은 웹 매도를 쓸 수 없습니다.'); return; }
+    btn.scrollIntoView({ block: 'center' });
+    btn.click();
+  }
   // 추가 계좌(2026-11-29): 에이전트가 올린 조회 전용 계좌. 선택하면 잔고·예수금·미체결만 보이고 주문·취소 버튼, 체결내역·자동매매 탭은 자동매매 계좌에서만 쓴다.
   var acctSel = '';
   function extraAccounts(c) { return (c && c.accounts) || []; }
@@ -1499,6 +1527,8 @@
       b.addEventListener('click', function () { acctTab = b.getAttribute('data-acct-tab'); renderControl(lastControl); });
     });
     bindOrderControls();
+    // 아래 보유 종목 [매도]까지 모두 연결하고 스크롤 복원이 끝난 뒤 연다.
+    if (deepOrder) setTimeout(applyDeepOrder, 0);
     var targetForm = root.querySelector('[data-target-form]');
     if (targetForm) {
       bindTargetSymbolSearch(targetForm);
