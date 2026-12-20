@@ -373,6 +373,12 @@ html.dark #watchlist.is-reordering .wl-group-empty {
    보여?? 프리마켓이나 애프터장은 안보여" - 시세는 이미 세션과 무관하게 갱신됐지만
    카드에 표시할 자리가 없었다). */
 #watchlist .wl-session { font-size: 9.5px; color: #94a3b8; }
+/* 2026-12-21 사용자 요청: 가격 / 등락률 / 장 마감 배지 3줄을 2줄로 - 가격은 윗줄, 아랫줄에 '장 마감  0.00%'를 나란히.
+   배지가 없으면(hidden) 등락률만 오른쪽에 남는다. */
+#watchlist .wl-quote { display: grid; grid-template-columns: auto auto; grid-template-areas: "price price" "session change"; justify-content: end; align-items: center; justify-items: end; column-gap: 6px; row-gap: 0; }
+#watchlist .wl-quote .wl-price { grid-area: price; }
+#watchlist .wl-quote .wl-change { grid-area: change; }
+#watchlist .wl-quote .wl-session { grid-area: session; }
 
 /* 수급(외국인·기관 5일 방향) + 차트 이동 (2026-07-27, "9Pay 증권" MY 메뉴 개편) */
 @media (max-width: 640px) {
