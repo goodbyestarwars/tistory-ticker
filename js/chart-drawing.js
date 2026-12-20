@@ -51,8 +51,9 @@
       lines: d.lines || [],
       paths: (d.paths || []).map(thinDrawingPath),
       circles: d.circles || [],
-      hlines: (d.hlines || []).map(function (item) { return { price: item.price }; }),
-      boxes: d.boxes || []
+      hlines: (d.hlines || []).map(function (item) { return item.color ? { price: item.price, color: item.color } : { price: item.price }; }),
+      boxes: d.boxes || [],
+      pathColors: (d.paths || []).map(function (path) { return validColor(path && path.color); })
     };
   }
 
@@ -115,6 +116,7 @@
           if (x.drawings) {
             d.lines = x.drawings.lines || [];
             d.paths = x.drawings.paths || [];
+            attachPathColors(d.paths, x.drawings.pathColors);
             d.circles = x.drawings.circles || [];
             d.hlines = x.drawings.hlines || [];
             d.boxes = x.drawings.boxes || [];
@@ -137,6 +139,7 @@
       var parsed = raw ? JSON.parse(raw) : [];
       if (Array.isArray(parsed)) { if (store.legacyArray) out.lines = parsed; return out; }   // 기존 추세선 배열 저장값도 그대로 복원한다
       ALL_KINDS.forEach(function (kind) { out[kind] = Array.isArray(parsed && parsed[kind]) ? parsed[kind] : []; });
+      attachPathColors(out.paths, parsed && parsed.pathColors);
       return out;
     } catch (e) { return emptyShapes(); }
   }
@@ -145,8 +148,9 @@
     try {
       var out = {};
       (store.kinds || ALL_KINDS).forEach(function (kind) {
-        out[kind] = kind === 'hlines' ? (d.hlines || []).map(function (item) { return { price: item.price }; }) : (d[kind] || []);
+        out[kind] = kind === 'hlines' ? (d.hlines || []).map(function (item) { return item.color ? { price: item.price, color: item.color } : { price: item.price }; }) : (d[kind] || []);
       });
+      if ((store.kinds || ALL_KINDS).indexOf('paths') > -1) out.pathColors = (d.paths || []).map(function (path) { return validColor(path && path.color); });
       global.localStorage.setItem(store.key(d.key, d.timeframe), JSON.stringify(out));
     } catch (e) { /* localStorage를 사용할 수 없는 환경에서도 차트는 계속 동작 */ }
   }
@@ -294,16 +298,29 @@
     return price == null ? point : Object.assign({}, point, { price: Number(price) });
   }
 
-  // ---- 그리기 색(2026-12-21 사용자 요청: 차트 도구 색 선택) ----
-  // 모든 도형이 한 색을 쓴다(브라우저 저장 'nine-drawing-color'). 서버 저장 형식은 바꾸지 않는다.
-  var COLOR_KEY = 'nine-drawing-color';
+  // ---- 그리기 색(2026-12-21) ----
+  // 도구(직선·연필·동그라미·박스·가로선)마다 색을 따로 기억한다(브라우저 저장 'nine-drawing-colors'). 그린 도형은 그 색을 도형에 담아 저장한다
+  // (서버 저장: 도형·가로선의 color, 연필은 pathColors). 색이 없는 예전 도형은 기본색(박스는 남보라)으로 그린다.
+  var COLOR_KEY = 'nine-drawing-colors', OLD_COLOR_KEY = 'nine-drawing-color';
+  var COLOR_TOOLS = ['line', 'pencil', 'circle', 'box', 'hline'];
+  var KIND_TOOL = { lines: 'line', paths: 'pencil', circles: 'circle', boxes: 'box', hlines: 'hline' };
   var COLOR_PRESETS = ['#e11d48', '#f97316', '#eab308', '#16a34a', '#2563eb', '#7c3aed', '#111827', '#ffffff'];
   function validColor(v) { return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : ''; }
-  function loadColor() { try { return validColor(global.localStorage.getItem(COLOR_KEY)); } catch (e) { return ''; } }
-  function saveColor(v) { try { global.localStorage.setItem(COLOR_KEY, v); } catch (e) { /* 저장 불가 환경 */ } }
+  function loadToolColors() {
+    var out = {};
+    try {
+      var map = JSON.parse(global.localStorage.getItem(COLOR_KEY) || 'null');
+      if (map && typeof map === 'object') COLOR_TOOLS.forEach(function (t) { var c = validColor(map[t]); if (c) out[t] = c; });
+    } catch (e) { /* 저장값이 깨졌으면 기본색 */ }
+    return out;
+  }
+  function saveToolColors(map) { try { global.localStorage.setItem(COLOR_KEY, JSON.stringify(map)); } catch (e) { /* 저장 불가 환경 */ } }
   function rgba(hex, a) {
     var n = parseInt(hex.slice(1), 16);
     return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function attachPathColors(paths, colors) {
+    (paths || []).forEach(function (path, i) { var c = validColor(colors && colors[i]); if (Array.isArray(path) && c) path.color = c; });
   }
 
   function attach(opts) {
@@ -327,7 +344,12 @@
     var detached = false, frame = 0, lastSig = '', layers = [], bounds = { w: 0, h: 0 };
     var drawingDrag = null;
     var buttons = opts.buttons || {};
-    d.color = loadColor() || style.stroke;
+    var toolColors = loadToolColors();
+    var syncToolColors = null;   // 색 칩·도구 단추의 색 표시를 현재 도구에 맞춘다(아래 색 칩 연결에서 채움)
+    // 도형·도구의 색. 도형에 색이 없으면 예전 모양대로(박스는 남보라, 나머지는 기본 빨강).
+    function defaultColor(tool) { return tool === 'box' ? '#6366f1' : style.stroke; }
+    function toolColor(tool) { return toolColors[tool] || defaultColor(tool); }
+    function shapeColor(item, tool) { return validColor(item && item.color) || defaultColor(tool); }
     // 매입가(2026-12-18): 버튼을 누르면 금액 입력창이 뜨고, 분할매수 최대 5개를 빨간 점선으로 왼쪽에 표시한다. 종목별 브라우저 저장(주기와 무관).
     var PURCHASE_MAX = 5, purchaseKey = 'ninePurchasePrices:v1:' + String(opts.key || '');
     var purchases = [];
@@ -517,13 +539,14 @@
     }
 
     function drawShapes(ctx, width) {
-      var stroke = d.color || style.stroke;
-      d.paths.forEach(function (path) {
-        path = drawingPreview(path);
-        if (Array.isArray(path) && path.length >= 2) strokePath(ctx, path, stroke, 2);
+      var stroke = toolColor(d.mode);
+      d.paths.forEach(function (orig) {
+        var path = drawingPreview(orig);
+        if (Array.isArray(path) && path.length >= 2) strokePath(ctx, path, shapeColor(orig, 'pencil'), 2);
       });
       d.lines.forEach(function (line) {
         line = drawingPreview(line);
+        var stroke = shapeColor(line, 'line');
         var start = coord(line.start), end = coord(line.end);
         if (!start || !end) return;
         ctx.beginPath(); ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.moveTo(start.x, start.y); ctx.lineTo(end.x, end.y); ctx.stroke();
@@ -536,6 +559,7 @@
       // 동그라미는 두 점으로 정한 사각 영역에 내접하는 타원을 화면 좌표로 그린다 - 시간축·가격축 축척이 달라도 항상 매끈한 원/타원으로 보인다.
       d.circles.forEach(function (circle) {
         circle = drawingPreview(circle);
+        var stroke = shapeColor(circle, 'circle');
         var start = coord(circle.start), end = coord(circle.end);
         if (!start || !end) return;
         var rx = Math.abs(end.x - start.x) / 2, ry = Math.abs(end.y - start.y) / 2;
@@ -546,6 +570,7 @@
       });
       d.boxes.forEach(function (box) {
         box = drawingPreview(box);
+        var stroke = shapeColor(box, 'box');
         var a = coord(box.start), b = coord(box.end);
         if (!a || !b) return;
         var bx = Math.min(a.x, b.x), by = Math.min(a.y, b.y), bw = Math.abs(b.x - a.x), bh = Math.abs(b.y - a.y);
@@ -560,6 +585,7 @@
       });
       // 가로선: 클릭한 가격에 차트 전체 폭으로 긋고 오른쪽 끝에 금액 표시.
       d.hlines.forEach(function (hl) {
+        var stroke = shapeColor(hl, 'hline');
         var price = drawingPreview(hl).price;
         var y = series.priceToCoordinate(price);
         if (y == null) return;
@@ -682,6 +708,7 @@
       d.pending = null; d.preview = null; d.previewPoint = null; d.activePath = null; d.dragHline = null; d.hlinePreview = null; d.hlineDraft = null;
       if (overlay.classList) { overlay.classList.toggle('is-active', !!mode); overlay.classList.toggle('is-pencil', mode === 'pencil'); }
       paintButtons(mode);
+      if (syncToolColors) syncToolColors();
       var titles = Object.assign({},DEFAULT_TITLES,opts.titles||{});
       overlay.title = mode ? (titles[mode] || '') + ' 그린 선은 왼쪽 버튼으로 끌어 옮깁니다.' : (opts.title || '');
       redraw();
@@ -787,12 +814,12 @@
       if (drag.points) {
         var translated = drag.points.map(function (p) { return p && fromXY(d, p.x + dx, p.y + dy); });
         if (!translated.every(Boolean)) return;
-        drag.preview = drag.hit.kind === 'paths' ? translated
-          : Object.assign({}, drag.original, { start: translated[0], end: translated[1] });
+        if (drag.hit.kind === 'paths') { drag.preview = translated; if (drag.original.color) translated.color = drag.original.color; }
+        else drag.preview = Object.assign({}, drag.original, { start: translated[0], end: translated[1] });
       } else {
         var price = drag.lineY == null ? null : series.coordinateToPrice(drag.lineY + dy);
         if (price == null || !isFinite(price) || !(price > 0)) return;
-        drag.preview = { price: Number(price) };
+        drag.preview = drag.original.color ? { price: Number(price), color: drag.original.color } : { price: Number(price) };
       }
       redraw();
     }
@@ -916,7 +943,7 @@
         var inPlot = event.clientX / hRect.sx >= hRect.left && event.clientX / hRect.sx <= hRect.right && event.clientY / hRect.sy >= hRect.top && event.clientY / hRect.sy <= hRect.bottom;
         var hPrice = series.coordinateToPrice((event.clientY / hRect.sy - hRect.top));
         if (!cancelled && inPlot && Number(hPrice) > 0 && isFinite(Number(hPrice))) {
-          d.hlines.push({ price: Number(hPrice) });
+          d.hlines.push({ price: Number(hPrice), color: toolColor('hline') });
           persist();
         }
         d.hlineDraft = null; d.hlinePreview = null;
@@ -940,7 +967,7 @@
         var endPoint = cancelled ? null : pointFromEvent(event, strict);
         var startPoint = d.pending;
         if (endPoint) {
-          var shape = { start: startPoint, end: endPoint };
+          var shape = { start: startPoint, end: endPoint, color: toolColor(d.mode) };
           var a = coord(startPoint), b = coord(endPoint);
           var longEnough = !minLen || (a && b && Math.hypot(b.x - a.x, b.y - a.y) >= minLen);
           if (d.mode === 'circle') { if (longEnough) d.circles.push(shape); }
@@ -959,7 +986,7 @@
         redraw();
       }
       if (!d.activePath) return;
-      if (!cancelled && d.activePath.length > 1) d.paths.push(d.activePath);
+      if (!cancelled && d.activePath.length > 1) { d.activePath.color = toolColor('pencil'); d.paths.push(d.activePath); }
       d.activePath = null;
       persist();
       redraw();
@@ -1044,17 +1071,31 @@
         host.insertBefore(colorBox, buttons.clear);
       }
       var colorInput = colorBox.querySelector('.nine-draw-color-input');
-      var syncColor = function () {
-        if (colorInput) colorInput.value = validColor(d.color) || '#e11d48';
+      var activeTool = function () { return COLOR_TOOLS.indexOf(d.mode) > -1 ? d.mode : null; };
+      syncToolColors = function () {
+        var tool = activeTool(), cur = tool ? toolColor(tool) : '';
+        colorBox.classList.toggle('is-idle', !tool);
+        colorBox.title = tool ? '' : '도구(직선·동그라미 등)를 먼저 고르면 그 도구의 색을 바꿉니다';
+        if (colorInput) { colorInput.value = cur || '#e11d48'; colorInput.disabled = !tool; }
         colorBox.querySelectorAll('.nine-draw-swatch').forEach(function (b) {
-          var on = b.getAttribute('data-color') === d.color;
-          b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          var on = !!cur && b.getAttribute('data-color') === cur;
+          b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.disabled = !tool;
+        });
+        // 도구 단추 아래 줄에 그 도구의 색을 보여 준다.
+        COLOR_TOOLS.forEach(function (t) {
+          var btn = buttons[t];
+          if (btn && btn.style && btn.style.setProperty) btn.style.setProperty('--nine-tool-color', toolColor(t));
+          if (btn && btn.classList) btn.classList.add('nine-tool-colored');
         });
       };
-      var applyColor = function (v) { v = validColor(v); if (!v) return; d.color = v; saveColor(v); syncColor(); redraw(); };
+      var applyColor = function (v) {
+        var tool = activeTool(); v = validColor(v);
+        if (!tool || !v) return;
+        toolColors[tool] = v; saveToolColors(toolColors); syncToolColors(); redraw();
+      };
       colorBox.onclick = function (e) { var b = e.target.closest && e.target.closest('.nine-draw-swatch'); if (b) applyColor(b.getAttribute('data-color')); };
       if (colorInput) colorInput.oninput = function () { applyColor(colorInput.value); };
-      syncColor();
+      syncToolColors();
     }
     if (buttons.clear) {
       if ('disabled' in buttons.clear) buttons.clear.disabled = false;

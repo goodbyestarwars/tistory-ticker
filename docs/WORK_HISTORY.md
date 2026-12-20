@@ -1,3 +1,9 @@
+## 2026-12-21 차트 그리기 색을 도형(도구)별로
+- 목적: 사용자 요청 — 직선은 빨강, 동그라미는 노랑처럼 도구마다 다른 색.
+- 변경: `js/chart-drawing.js` 색을 도구별로 기억('nine-drawing-colors')하고 그린 도형에 color를 담아 저장(색 칩은 현재 켠 도구의 색을 바꾸며, 도구가 꺼져 있으면 흐림). 각 도구 단추 아래 줄에 그 도구 색 표시, 색 없는 예전 도형은 기본색(박스 남보라). 옮기기·저장·계정 동기화에 색 유지. `scripts/cloud-vm/chart_drawings.py` 도형·가로선 `color`(#rrggbb)와 연필 `pathColors` 허용(형식 불량은 버림, 이전 클라이언트와 호환). `test/test_chart_drawings.py` 색 검증 추가.
+- 검증: pytest test_chart_drawings 7 통과, test_chart_drawings_sync.js 통과(test_foreign_flow_drawing 5건 ERROR는 수정 전에도 동일). 운영 종목검색에 패치본을 주입해 빨간 직선 + 노란 동그라미 동시 표시 확인 후 시험 도형 삭제.
+- 배포: master→Pages·VM 자동 배포(서버는 새 필드를 받아 저장). 미완료: 서버 배포 전에는 색이 브라우저에만 저장되고 계정 동기화 땐 빠짐.
+
 ## 2026-12-21 차트 그리기 도구 색 선택
 - 목적: 사용자 요청 — 직선·동그라미·박스·가로선·연필 등 차트 그리기 도구의 색을 고를 수 있게.
 - 변경: `js/chart-drawing.js` 지우기 단추 앞에 색 칩 8색 + 직접 고르기(`input[type=color]`)를 공통 삽입(종목검색·종목분석·선물·지수 차트 모두 같은 모듈). 선택색은 브라우저에 저장('nine-drawing-color')하고 모든 도형(박스 면·가로선 라벨 포함)에 적용. 측정 도구의 상승 빨강·하락 파랑은 의미색이라 유지. `css/dashboard-enhancements.css` 칩 스타일(테마가 단추 배경을 !important로 덮어 안쪽 점에 색 칠함).
