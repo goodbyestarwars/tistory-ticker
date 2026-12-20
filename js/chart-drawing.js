@@ -294,6 +294,18 @@
     return price == null ? point : Object.assign({}, point, { price: Number(price) });
   }
 
+  // ---- 그리기 색(2026-12-21 사용자 요청: 차트 도구 색 선택) ----
+  // 모든 도형이 한 색을 쓴다(브라우저 저장 'nine-drawing-color'). 서버 저장 형식은 바꾸지 않는다.
+  var COLOR_KEY = 'nine-drawing-color';
+  var COLOR_PRESETS = ['#e11d48', '#f97316', '#eab308', '#16a34a', '#2563eb', '#7c3aed', '#111827', '#ffffff'];
+  function validColor(v) { return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : ''; }
+  function loadColor() { try { return validColor(global.localStorage.getItem(COLOR_KEY)); } catch (e) { return ''; } }
+  function saveColor(v) { try { global.localStorage.setItem(COLOR_KEY, v); } catch (e) { /* 저장 불가 환경 */ } }
+  function rgba(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
   function attach(opts) {
     var core = opts.core || global.NineChartCore;
     var container = opts.container, chart = opts.chart, series = opts.series;
@@ -315,6 +327,7 @@
     var detached = false, frame = 0, lastSig = '', layers = [], bounds = { w: 0, h: 0 };
     var drawingDrag = null;
     var buttons = opts.buttons || {};
+    d.color = loadColor() || style.stroke;
     // 매입가(2026-12-18): 버튼을 누르면 금액 입력창이 뜨고, 분할매수 최대 5개를 빨간 점선으로 왼쪽에 표시한다. 종목별 브라우저 저장(주기와 무관).
     var PURCHASE_MAX = 5, purchaseKey = 'ninePurchasePrices:v1:' + String(opts.key || '');
     var purchases = [];
@@ -504,7 +517,7 @@
     }
 
     function drawShapes(ctx, width) {
-      var stroke = style.stroke;
+      var stroke = d.color || style.stroke;
       d.paths.forEach(function (path) {
         path = drawingPreview(path);
         if (Array.isArray(path) && path.length >= 2) strokePath(ctx, path, stroke, 2);
@@ -536,10 +549,10 @@
         var a = coord(box.start), b = coord(box.end);
         if (!a || !b) return;
         var bx = Math.min(a.x, b.x), by = Math.min(a.y, b.y), bw = Math.abs(b.x - a.x), bh = Math.abs(b.y - a.y);
-        ctx.fillStyle = 'rgba(99,102,241,.12)'; ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = 'rgba(99,102,241,.85)'; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
+        ctx.fillStyle = rgba(stroke, 0.12); ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = rgba(stroke, 0.85); ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
         if (box.label) {
-          ctx.font = '700 12px Pretendard Variable, Pretendard, sans-serif'; ctx.fillStyle = '#4f46e5'; ctx.textBaseline = 'top';
+          ctx.font = '700 12px Pretendard Variable, Pretendard, sans-serif'; ctx.fillStyle = stroke; ctx.textBaseline = 'top';
           var text = String(box.label);
           while (text.length > 1 && ctx.measureText(text).width > bw - 8) text = text.slice(0, -1);
           ctx.fillText(text, bx + 5, by + 4);
@@ -636,7 +649,7 @@
         var ps = coord(d.pending);
         if (ps) {
           ctx.beginPath();
-          if (style.previewDash) { ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(225,29,72,.72)'; ctx.lineWidth = 1.5; }
+          if (style.previewDash) { ctx.setLineDash([5, 4]); ctx.strokeStyle = rgba(stroke, 0.72); ctx.lineWidth = 1.5; }
           else { ctx.strokeStyle = stroke; ctx.lineWidth = 2; }
           if (d.mode === 'circle') {
             var prx = Math.abs(d.preview.x - ps.x) / 2, pry = Math.abs(d.preview.y - ps.y) / 2;
@@ -1015,6 +1028,34 @@
       if ('disabled' in btn) btn.disabled = false;
       btn.onclick = function () { setMode(d.mode === m ? null : m); };
     });
+    // 색 선택: 지우기 단추 앞에 색 칩(기본 팔레트 + 직접 고르기)을 한 번만 넣는다. 다시 붙일 때는 기존 칩의 핸들러만 새로 연결한다.
+    var colorBox = null;
+    if (buttons.clear && buttons.clear.parentNode && opts.colorPicker !== false) {
+      var host = buttons.clear.parentNode;
+      colorBox = host.querySelector('.nine-draw-color');
+      if (!colorBox) {
+        colorBox = global.document.createElement('span');
+        colorBox.className = 'nine-draw-color';
+        colorBox.setAttribute('role', 'group');
+        colorBox.setAttribute('aria-label', '그리기 색');
+        colorBox.innerHTML = COLOR_PRESETS.map(function (c) {
+          return '<button type="button" class="nine-draw-swatch" data-color="' + c + '" title="' + c + '" aria-label="색 ' + c + '"><i class="nine-draw-dot" style="background:' + c + '"></i></button>';
+        }).join('') + '<input type="color" class="nine-draw-color-input" aria-label="색 직접 고르기" title="직접 고르기">';
+        host.insertBefore(colorBox, buttons.clear);
+      }
+      var colorInput = colorBox.querySelector('.nine-draw-color-input');
+      var syncColor = function () {
+        if (colorInput) colorInput.value = validColor(d.color) || '#e11d48';
+        colorBox.querySelectorAll('.nine-draw-swatch').forEach(function (b) {
+          var on = b.getAttribute('data-color') === d.color;
+          b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      };
+      var applyColor = function (v) { v = validColor(v); if (!v) return; d.color = v; saveColor(v); syncColor(); redraw(); };
+      colorBox.onclick = function (e) { var b = e.target.closest && e.target.closest('.nine-draw-swatch'); if (b) applyColor(b.getAttribute('data-color')); };
+      if (colorInput) colorInput.oninput = function () { applyColor(colorInput.value); };
+      syncColor();
+    }
     if (buttons.clear) {
       if ('disabled' in buttons.clear) buttons.clear.disabled = false;
       buttons.clear.textContent='전체 지우기';
@@ -1036,6 +1077,7 @@
         if (btn.classList) btn.classList.remove('is-active');
         if (btn.hasAttribute ? btn.hasAttribute('aria-pressed') : MODES.indexOf(m) > -1) btn.setAttribute('aria-pressed', 'false');
       });
+      if (colorBox) { colorBox.onclick = null; var ci = colorBox.querySelector('.nine-draw-color-input'); if (ci) ci.oninput = null; }
       overlay.ncTogglePurchaseLine = null;
       layers = [];
       if (overlay.remove) overlay.remove();
