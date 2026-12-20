@@ -178,7 +178,7 @@
   var etfInfoInflight = {};
   var newsMomentumCache = {};    // code -> VM news_momentum.db 조회 결과
   var newsMomentumInflight = {}; // code -> Promise
-  var activeView = 'flow';       // 'flow' | 'apt' | 'chart' | 'fundamentals' | 'momentum'
+  var activeView = 'company';    // 'company'(기업정보, 펀더멘탈 포함) | 'flow' | 'apt' | 'chart' | 'momentum' | 'sim'
 
   // ---- 종합 점수 요약 박스용 (수급/공매도/연기금/기술적 점수 + AI 한줄요약) ----
   var PENSION_TONE_SCORE = {
@@ -2125,6 +2125,13 @@
           var card = wideTrack.querySelectorAll('.ff-wide')[on];
           if (card) wideTrack.style.height = card.offsetHeight + 'px';
         }
+        // 기업정보 탭으로 돌아오면 띠 정렬·높이를 다시 재고 가장 가까운 카드에 맞춘다(2026-12-20 탭 통합).
+        stage.addEventListener('ff:shown', function () {
+          alignBand();
+          var on = Math.round(wideTrack.scrollLeft / wideStep());
+          wideTrack.scrollLeft = wideStep() * on;
+          fitHeight(on);
+        });
         wideTrack.addEventListener('scroll', function () {
           var on = Math.round(wideTrack.scrollLeft / wideStep());
           dots.forEach(function (d, i) { d.classList.toggle('is-on', i === on); });
@@ -2151,7 +2158,8 @@
         ['mouseleave', 'focusout', 'pointerup'].forEach(function (ev) { stage.addEventListener(ev, function () { hold = false; }); });
         var autoTimer = setInterval(function () {
           if (!document.body.contains(stage)) { clearInterval(autoTimer); return; }
-          if (userPaused || hold || document.hidden || dots.length < 2) return;
+          // 기업정보 탭이 숨겨져 있으면(다른 탭을 보는 중) 넘기지 않는다 - 숨은 상태에선 카드 폭이 0이라 위치가 어긋난다.
+          if (userPaused || hold || document.hidden || dots.length < 2 || !wideTrack.offsetWidth) return;
           var on = Math.round(wideTrack.scrollLeft / wideStep());
           wideTrack.scrollTo({ left: wideStep() * ((on + 1) % dots.length), behavior: 'smooth' });
         }, 10000);
@@ -2230,8 +2238,11 @@
       + '<a class="ff-back-chart" href="/page/stock-search?code=' + encodeURIComponent(data.code) + '&name=' + encodeURIComponent(data.name || data.code) + '">← 차트로</a></div>'
       + '<div class="ff-divider"></div>';
 
-    // 2주 스윙 판정은 탭 밖에 항상 노출한다. 별점/구 등급은 화면 최종의견에서 제거하고
-    // 국면·보유자 행동·신규 진입을 분리해 보여준다.
+    // 2026-12-20 사용자: 탭 줄을 '기업정보 / 수급 / 매물대 / 차트 …'로 쓰고, 탭 위에 늘어놓던
+    // 스토리·기업개요·요약·투자의견과 펀더멘탈을 첫 탭 '기업정보' 하나로 묶는다(차트 화면 종목정보 서랍도 여기로 통합).
+    activeView = 'company'; // 새 검색마다 기업정보 탭으로 리셋
+    html += buildViewTabs();
+    html += '<div class="ff-view" id="ffViewCompany">';
     if (!selectedIsEtf) html += buildStockStoryPlaceholder(data.code) + buildCompanyProfilePlaceholder(data.code);
     html += buildSummaryBox(data, entry, techScore, fundamentals, chartData);
 
@@ -2248,10 +2259,10 @@
         + '</div>';
     }
 
-    activeView = 'flow'; // 새 검색마다 수급 탭으로 리셋
-    html += buildViewTabs();
+    html += '<div class="ff-company-fund" id="ffViewFundamentals"></div>';
+    html += '</div>';
 
-    html += '<div class="ff-view" id="ffViewFlow">';
+    html += '<div class="ff-view" id="ffViewFlow" hidden>';
     html += buildFlowCard(data);
     html += '<div class="ff-extra ff-members" data-ff-members hidden></div>';
     html += buildFlowExtraSections(entry, latest && latest.close);
@@ -2262,7 +2273,6 @@
     html += '<div class="ff-view" id="ffViewChart" hidden>';
     html += buildChartSection(chartData, techScore);
     html += '</div>';
-    html += '<div class="ff-view" id="ffViewFundamentals" hidden></div>';
     html += '<div class="ff-view" id="ffViewMomentum" hidden></div>';
     html += '<div class="ff-view" id="ffViewSim" hidden></div>';
 
@@ -2270,6 +2280,8 @@
     if (global.NineUI.chartOptions) global.NineUI.chartOptions(box);
     if (!selectedIsEtf) { loadCompanyProfile(box, data.code); loadStockStory(box, data.code, selectedIsEtf ? null : swingViewModel_(data, entry, techScore, fundamentals, chartData), chartData, data.name, { entry: entry, flow: data.flowUnavailable ? null : data }); }
     loadStockMembers_(box, data.code);
+    var companyFund = box.querySelector('#ffViewFundamentals');
+    if (companyFund) loadFundamentals(companyFund, data.code, data.name);
 
     // 캔들차트는 차트 탭이 처음 열릴 때 지연 렌더링한다(wireViewTabs) - hidden(display:none)
     // 컨테이너에 바로 그리면 TradingView Lightweight Charts가 크기를 0으로 잡아 빈 화면이 됨.
@@ -2329,10 +2341,10 @@
 
   function buildViewTabs() {
     return '<div class="ff-view-tabs">'
-      + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab active" data-view="flow">수급</button>'
+      + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab active" data-view="company">기업정보</button>'
+      + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="flow">수급</button>'
       + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="apt">매물대</button>'
       + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="chart">차트</button>'
-      + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="fundamentals">펀더멘탈</button>'
       + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="momentum">모멘텀</button>'
       + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="sim">과거 시뮬레이션</button>'
       + '</div>';
@@ -2343,7 +2355,7 @@
     var flowBox = box.querySelector('#ffViewFlow');
     var aptBox = box.querySelector('#ffViewApt');
     var chartBox = box.querySelector('#ffViewChart');
-    var fundBox = box.querySelector('#ffViewFundamentals');
+    var companyBox = box.querySelector('#ffViewCompany');
     var momentumBox = box.querySelector('#ffViewMomentum');
     var simBox = box.querySelector('#ffViewSim');
     tabs.forEach(function (btn) {
@@ -2352,13 +2364,16 @@
         if (view === activeView) return;
         activeView = view;
         tabs.forEach(function (b) { b.classList.toggle('active', b === btn); });
+        if (companyBox) companyBox.hidden = view !== 'company';
+        if (view === 'company' && companyBox) {
+          var storyStage = companyBox.querySelector('[data-wide-stage]');
+          if (storyStage) storyStage.dispatchEvent(new CustomEvent('ff:shown'));
+        }
         if (flowBox) flowBox.hidden = view !== 'flow';
         if (aptBox) aptBox.hidden = view !== 'apt';
         if (chartBox) chartBox.hidden = view !== 'chart';
-        if (fundBox) fundBox.hidden = view !== 'fundamentals';
         if (momentumBox) momentumBox.hidden = view !== 'momentum';
         if (simBox) simBox.hidden = view !== 'sim';
-        if (view === 'fundamentals' && fundBox) loadFundamentals(fundBox, code, name);
         if (view === 'momentum' && momentumBox && !momentumBox.dataset.loaded) {
           momentumBox.dataset.loaded = '1';
           loadNewsMomentum(momentumBox, code, name);

@@ -693,15 +693,19 @@
         var y = it.rr.top + it.rr.height / 2 - tr.top;
         pts.push([x, y]);
         // 막대 끝점마다 빛나는 작은 점(매수 빨강·매도 파랑), 매물대 호가는 주황 큰 점
+        // 2026-12-20 사용자: 번개 모양(빛나는 선+끝점마다 점) 대신 옅은 화살표 선. 매물대 호가 주황 점만 남긴다.
         if (it.odd) dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" class="ob-sil-dot"/>';
-        else dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6" class="ob-sil-end ob-sil-end-' + side + '"/>';
       });
+      // 화살표는 현재가에서 멀어지는 쪽 끝에 둔다(매도는 화면 위쪽이 먼 호가라 순서를 뒤집는다).
+      if (side === 'ask') pts.reverse();
       if (pts.length > 1) {
-        lines += '<polyline class="ob-sil-line ob-sil-' + side + '" points="'
+        lines += '<polyline class="ob-sil-line ob-sil-' + side + '" marker-end="url(#obSilArrow-' + side + ')" points="'
           + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>';
       }
     });
-    lineSvg.innerHTML = lines;
+    lineSvg.innerHTML = '<defs>' + ['bid', 'ask'].map(function (side) {
+      return '<marker id="obSilArrow-' + side + '" class="ob-sil-arrow ob-sil-arrow-' + side + '" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L8 5 L1 9"/></marker>';
+    }).join('') + '</defs>' + lines;
     dotSvg.innerHTML = dots;
   }
 

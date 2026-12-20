@@ -741,7 +741,7 @@
   function loadWorkspaceModule() {
     if (isIndependentChartMode() || document.querySelector('script[data-stock-workspace]')) return;
     var script = document.createElement('script');
-    script.src = CHART_BASE + 'js/stock-workspace.js?v=20261218-noverdict';
+    script.src = CHART_BASE + 'js/stock-workspace.js?v=20261220-info-merged';
     script.async = true;
     script.setAttribute('data-stock-workspace', '1');
     document.head.appendChild(script);
@@ -2060,7 +2060,7 @@
       + '<span class="ss-summary-price ' + cls + '">' + fmtPrice(item.price) + '원</span>'
       + '<span class="ss-summary-change ' + cls + '">' + fmtSignedPct(item.changeRate) + '</span>'
       + '<a class="ss-analysis-link" href="/page/foreign-flow?code=' + encodeURIComponent(item.code)
-      + '&amp;name=' + encodeURIComponent(item.name) + '">종목분석</a>'
+      + '&amp;name=' + encodeURIComponent(item.name) + '" target="_blank" rel="noopener">종목분석</a>'
       + '</div>';
   }
 

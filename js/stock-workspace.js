@@ -35,7 +35,10 @@
   // 2026-12-20 사용자 요청: 수급·공시·뉴스는 종목분석(/page/foreign-flow)과 중복이라 탭 버튼에서 뺀다. 기업정보만 보인다.
   // 수급·뉴스 칸(#sswPane-flow·#sswPane-news, 기존 뉴스 노드)은 DOM 계약 보존용으로 숨긴 채 남긴다(수급 요청은 탭이 없어 시작되지 않는다).
   var TAB_BUTTONS = TABS.filter(function (t) { return t[0] === 'company'; });
-  var PANELS = [['chart', '차트'], ['book', '호가'], ['info', '종목정보']];
+  // 2026-12-20 사용자: 종목정보(기업정보)는 종목분석 '기업정보' 탭으로 통합했다. 머리말 버튼·모바일 탭은 빼고,
+  // 서랍 DOM(#sswInfo·탭·패널)은 기존 선택자 계약 보존용으로 남기되 열지 않는다.
+  var INFO_RETIRED = true;
+  var PANELS = [['chart', '차트'], ['book', '호가'], ['info', '종목정보']].filter(function (p) { return !(INFO_RETIRED && p[0] === 'info'); });
 
   var state = { code: '', name: '', tab: 'company', panel: 'chart', session: null, quote: null, flowToken: 0, flowData: null, flowPeriod: 'today', flowLoadedAt: 0, flowRequestedAt: 0, flowLoadingCode: '', profiles: null, daily: null, dailyCode: '', dailyLoading: '', flowTimer: 0 };
   var el = {};
@@ -109,6 +112,7 @@
     }).join('') + '</div><button type="button" class="ssw-info-close" aria-label="종목정보 닫기">×</button></div>' + TABS.map(function (t) {
       return '<section class="ssw-pane" role="tabpanel" id="sswPane-' + t[0] + '" aria-labelledby="sswTab-' + t[0] + '"' + (t[0] === state.tab ? '' : ' hidden') + '></section>';
     }).join('');
+    if (INFO_RETIRED) info.hidden = true;
     panels.appendChild(info);
     el.info = info;
     if (news) info.querySelector('#sswPane-news').appendChild(news); // 기존 관련 뉴스·공시 패널을 그대로 옮긴다
@@ -158,7 +162,7 @@
       toggle.setAttribute('aria-controls', 'sswInfo');
       toggle.setAttribute('aria-expanded', String(root.classList.contains('ssw-info-open')));
       toggle.textContent = '종목정보';
-      head.appendChild(toggle);
+      if (!INFO_RETIRED) head.appendChild(toggle);
     }
     var market = marketLabel(state.code);
     var marketEl = meta.querySelector('.ssw-head-market');
@@ -695,6 +699,7 @@
   var INFO_OPEN_KEY = 'ssw_info_open_v1';
   function setInfoOpen(open, keep) {
     if (!el.backdrop) return;
+    if (INFO_RETIRED) open = false;
     if (open && panelApi() && panelApi().closeGlobalWatchlist) panelApi().closeGlobalWatchlist();
     var was = root.classList.contains('ssw-info-open');
     root.classList.toggle('ssw-info-open', open);
@@ -711,7 +716,7 @@
     state.panel = key;
     root.setAttribute('data-ssw-panel', key);
     el.mtabs.querySelectorAll('[data-ssw-panel-btn]').forEach(function (btn) { btn.setAttribute('aria-selected', String(btn.getAttribute('data-ssw-panel-btn') === key)); });
-    if (key === 'info') showTab(state.tab);
+    if (key === 'info' && !INFO_RETIRED) showTab(state.tab);
     // 숨겼던 차트가 다시 보일 때 크기를 다시 재도록 알린다(차트 엔진은 resize에 반응한다). 구독은 건드리지 않는다.
     if (key === 'chart') global.requestAnimationFrame(function () { global.dispatchEvent(new global.Event('resize')); });
   }
