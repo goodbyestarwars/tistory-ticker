@@ -24,6 +24,10 @@ import industry_classification
 
 logger = logging.getLogger('market_board')
 
+# 체결강도·거래증가율 순위는 거래량이 이 값보다 적으면 상한값만 찍혀 의미가 없다.
+RANK_MIN_VOLUME = 100000
+RANK_CAP_VALUES = {'volumePower': 999.99, 'volumePowerStocks': 999.99, 'volumeGrowth': 9999.99, 'volumeGrowthStocks': 9999.99}
+
 _BASIC_TTL_SEC = 15 * 60
 _basic_cache = {}
 _KIS_QUOTE_TTL_SEC = 15 * 60
@@ -596,17 +600,30 @@ def fetch_domestic_kis(appkey, appsecret, limit=20, wics_map=None):
         raise RuntimeError('KIS_APPKEY/KIS_APPSECRET가 없습니다.')
     kis_token = kis_client.get_token(appkey, appsecret)
     query_limit = max(12, min(int(limit), 40))
+
+    def with_volume_floor(fetch, **kwargs):
+        """거래량 하한을 건 순위를 먼저 받고, 오류·빈 응답이면 예전(하한 없음) 조회로 되돌린다."""
+        def run():
+            try:
+                rows = fetch(kis_token, appkey, appsecret, min_volume=RANK_MIN_VOLUME, **kwargs)
+                if rows:
+                    return rows
+            except Exception as exc:
+                logger.info('거래량 하한 순위 조회 실패, 전체 순위로 대체: %s', exc)
+            return fetch(kis_token, appkey, appsecret, **kwargs)
+        return run
+
     tasks = {
-        'volumePower': lambda: kis_client.fetch_domestic_volume_power_rank(
-            kis_token, appkey, appsecret, limit=query_limit),
-        'volumePowerStocks': lambda: kis_client.fetch_domestic_volume_power_rank(
-            kis_token, appkey, appsecret, limit=query_limit, exclude_etf=True),
+        # 체결강도·거래증가율은 거래량이 거의 없는 종목이 상한값(999.99/9999.99)으로 상위를 채우므로 거래량 하한을 건다.
+        'volumePower': with_volume_floor(kis_client.fetch_domestic_volume_power_rank, limit=query_limit),
+        'volumePowerStocks': with_volume_floor(
+            kis_client.fetch_domestic_volume_power_rank, limit=query_limit, exclude_etf=True),
         'amount': lambda: kis_client.fetch_domestic_volume_rank(
             kis_token, appkey, appsecret, sort_code='3', limit=query_limit),
         'volume': lambda: kis_client.fetch_domestic_volume_rank(
             kis_token, appkey, appsecret, sort_code='0', limit=query_limit),
-        'volumeGrowth': lambda: kis_client.fetch_domestic_volume_rank(
-            kis_token, appkey, appsecret, sort_code='1', limit=query_limit),
+        'volumeGrowth': with_volume_floor(
+            kis_client.fetch_domestic_volume_rank, sort_code='1', limit=query_limit),
         'turnover': lambda: kis_client.fetch_domestic_volume_rank(
             kis_token, appkey, appsecret, sort_code='2', limit=query_limit),
         'amountTurnover': lambda: kis_client.fetch_domestic_volume_rank(
@@ -616,8 +633,8 @@ def fetch_domestic_kis(appkey, appsecret, limit=20, wics_map=None):
             kis_token, appkey, appsecret, sort_code='3', limit=query_limit, exclude_etf=True),
         'volumeStocks': lambda: kis_client.fetch_domestic_volume_rank(
             kis_token, appkey, appsecret, sort_code='0', limit=query_limit, exclude_etf=True),
-        'volumeGrowthStocks': lambda: kis_client.fetch_domestic_volume_rank(
-            kis_token, appkey, appsecret, sort_code='1', limit=query_limit, exclude_etf=True),
+        'volumeGrowthStocks': with_volume_floor(
+            kis_client.fetch_domestic_volume_rank, sort_code='1', limit=query_limit, exclude_etf=True),
         # 사용자: "ETF·ETN 제외는 업종 TOP 빼고 전부" - 회전율 두 탭과 상승률·하락률도 ETF·ETN을 뺀 순위를 받는다.
         # 시가총액 순위 TR은 제외 마스크를 받지 않아(공식 예제: '0'만 허용) 화면에서 거른다(ETF가 거의 없음).
         'turnoverStocks': lambda: kis_client.fetch_domestic_volume_rank(
@@ -740,6 +757,15 @@ def fetch_domestic_kis(appkey, appsecret, limit=20, wics_map=None):
         ordered = ordered_section(rank_name)
         if section_name in metric_keys:
             ordered = [row for row in ordered if row.get(metric_keys[section_name]) is not None]
+        # 상한값에 걸렸거나 거래량이 하한에 못 미치는 행은 순위 의미가 없다. 의미 있는 행이 하나라도 있으면 그것만 남기고,
+        # 하나도 없으면(예: KIS가 하한을 무시) 예전처럼 그대로 둔다.
+        if section_name in RANK_CAP_VALUES:
+            cap = RANK_CAP_VALUES[section_name]
+            meaningful = [row for row in ordered
+                          if (row.get(metric_keys[section_name]) or 0) < cap
+                          and (row.get('trade_volume') or 0) >= RANK_MIN_VOLUME]
+            if meaningful:
+                ordered = meaningful
         if section_name.startswith('volumePower'):
             ordered = sorted([row for row in ordered if not re.search(
                 r'스팩|기업인수목적|\bSPAC(?:\b|\d)', str(row.get('name') or ''), re.I)],

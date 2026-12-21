@@ -65,3 +65,42 @@ class VolumePowerTests(TestCase):
             {'stck_shrn_iscd':'000660','hts_kor_isnm':'SK하이닉스','tday_rltv':'300'}])['sections']
         for key in ('volumePower', 'volumePowerStocks'):
             self.assertEqual([r['code'] for r in rows[key]], ['000660'])
+
+    def test_min_volume_floor_is_sent_only_when_given(self):
+        with mock.patch.object(kis_client, '_get_domestic_quote', return_value={'output': []}) as call:
+            kis_client.fetch_domestic_volume_power_rank('t','k','s')
+            kis_client.fetch_domestic_volume_power_rank('t','k','s',min_volume=100000)
+            kis_client.fetch_domestic_volume_rank('t','k','s',sort_code='1',min_volume=100000)
+        self.assertEqual(call.call_args_list[0].args[5]['FID_VOL_CNT'], '')
+        self.assertEqual(call.call_args_list[1].args[5]['FID_VOL_CNT'], '100000')
+        self.assertEqual(call.call_args_list[2].args[5]['FID_VOL_CNT'], '100000')
+
+    def test_floor_failure_falls_back_to_unfiltered_rank(self):
+        calls = []
+        def fake(token, key, secret, **kwargs):
+            calls.append(kwargs.get('min_volume', 0))
+            if kwargs.get('min_volume'):
+                raise RuntimeError('filter rejected')
+            return [{'stck_shrn_iscd':'000660','hts_kor_isnm':'SK하이닉스','tday_rltv':'300','stck_prpr':'2000','acml_vol':'500000'}]
+        with mock.patch.object(kis_client,'get_token',return_value='t'), \
+             mock.patch.object(kis_client,'fetch_domestic_volume_rank',return_value=[{'stck_shrn_iscd':'005930','hts_kor_isnm':'삼성전자','stck_prpr':'1000','acml_vol':'10000'}]), \
+             mock.patch.object(kis_client,'fetch_domestic_fluctuation_rank',return_value=[]), \
+             mock.patch.object(kis_client,'fetch_domestic_market_cap_rank',return_value=[]), \
+             mock.patch.object(kis_client,'fetch_domestic_volume_power_rank',side_effect=fake), \
+             mock.patch.object(market_board,'_enrich_domestic_kis_week52',side_effect=lambda t,k,s,rows,codes: rows):
+            result = market_board.fetch_domestic_kis('k','s',limit=30)
+        self.assertEqual([r['code'] for r in result['sections']['volumePower']], ['000660'])
+        self.assertIn(100000, calls)
+        self.assertIn(0, calls)
+
+    def test_capped_and_tiny_volume_rows_dropped_when_real_rows_exist(self):
+        rows = self.board([
+            {'stck_shrn_iscd':'200780','hts_kor_isnm':'비씨월드제약','tday_rltv':'999.99','stck_prpr':'3000','acml_vol':'817'},
+            {'stck_shrn_iscd':'000660','hts_kor_isnm':'SK하이닉스','tday_rltv':'150.2','stck_prpr':'2000','acml_vol':'500000'},
+            {'stck_shrn_iscd':'005930','hts_kor_isnm':'삼성전자','tday_rltv':'999.99','stck_prpr':'1000','acml_vol':'900000'}])['sections']
+        self.assertEqual([r['code'] for r in rows['volumePower']], ['000660'])
+
+    def test_all_capped_rows_kept_when_nothing_meaningful(self):
+        rows = self.board([
+            {'stck_shrn_iscd':'200780','hts_kor_isnm':'비씨월드제약','tday_rltv':'999.99','stck_prpr':'3000','acml_vol':'817'}])['sections']
+        self.assertEqual([r['code'] for r in rows['volumePower']], ['200780'])
