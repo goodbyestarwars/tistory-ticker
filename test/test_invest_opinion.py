@@ -105,5 +105,25 @@ class FetchRecentOpinionSummaryTests(unittest.TestCase):
         self.assertEqual(args[:4], ('token', 'appkey', 'appsecret', '005930'))
 
 
+class ClassifyOpinionTests(unittest.TestCase):
+    """2026-12-21: Reduce/Underweight/Market Perform 등이 '기타'로 빠져 매도·중립이 가려지던 문제."""
+
+    def test_sell_variants(self):
+        for text in ('매도', 'Sell', 'Reduce', 'Underweight', 'Underperform', '비중축소'):
+            self.assertEqual(invest_opinion._classify_opinion(text), 'sell', text)
+
+    def test_hold_variants(self):
+        for text in ('중립', 'Hold', 'Neutral', 'Market Perform', 'Marketperform', '시장수익률'):
+            self.assertEqual(invest_opinion._classify_opinion(text), 'hold', text)
+
+    def test_buy_variants_keep_outperform_out_of_hold(self):
+        for text in ('매수', 'Buy', 'Strong Buy', 'Trading Buy', 'Outperform', 'Overweight', '비중확대', 'Add'):
+            self.assertEqual(invest_opinion._classify_opinion(text), 'buy', text)
+
+    def test_not_rated_is_not_counted(self):
+        self.assertIsNone(invest_opinion._classify_opinion('Not Rated'))
+        self.assertIsNone(invest_opinion._classify_opinion(''))
+
+
 if __name__ == '__main__':
     unittest.main()

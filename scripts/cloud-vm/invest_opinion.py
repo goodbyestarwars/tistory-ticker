@@ -30,22 +30,36 @@ FRESH_HOURS = 20  # 배치 주기(하루 1회)보다 살짝 짧게 - 같은 날 
 
 # KIS invt_opnn 텍스트를 매수/중립/매도 3버킷으로 묶는다(정확한 표기를 몰라 넓게 매칭 -
 # 알 수 없는 문구는 '기타'로 남겨 조용히 매수/매도로 오분류하지 않는다).
-_BUY_TOKENS = ('매수', 'BUY', 'Buy', '강력매수', 'STRONG BUY', 'Strong Buy', 'Outperform', '비중확대')
-_SELL_TOKENS = ('매도', 'SELL', 'Sell', 'Underperform', '비중축소')
-_HOLD_TOKENS = ('중립', '보유', 'HOLD', 'Hold', 'Neutral')
+_BUY_TOKENS = ('매수', 'BUY', 'Buy', '강력매수', 'STRONG BUY', 'Strong Buy', 'Outperform', '비중확대',
+               'OVERWEIGHT', 'ACCUMULATE', 'ADD', 'POSITIVE', 'TOP PICK', '적극매수', '시장수익률상회', '상회')
+_SELL_TOKENS = ('매도', 'SELL', 'Sell', 'Underperform', '비중축소',
+                'REDUCE', 'UNDERWEIGHT', 'NEGATIVE', '축소', '시장수익률하회', '하회')
+_HOLD_TOKENS = ('중립', '보유', 'HOLD', 'Hold', 'Neutral',
+                'MARKET PERFORM', 'MARKETPERFORM', 'IN-LINE', 'IN LINE', 'EQUAL WEIGHT', 'EQUAL-WEIGHT',
+                'PERFORM', '시장수익률', '시장평균')
+# 의견이 아닌 문구(커버리지 중단·미평가)는 건수에 넣지 않는다 - 매수/중립/매도 어디에도 속하지 않는다.
+_SKIP_TOKENS = ('NOT RATED', 'NR', 'NO RATING', 'SUSPENDED', 'RESTRICTED', '투자의견없음', '의견없음', '커버리지')
 
 
 def _classify_opinion(text):
+    """투자의견 문구를 buy/hold/sell/other로 분류한다. 2026-12-21: Reduce·Underweight·
+    Market Perform 같은 표기가 '기타'로 빠져 매도/중립이 가려지던 문제를 보강했다.
+    순서가 중요하다 - 'Underperform'은 'PERFORM'을, 'Outperform'은 매수 토큰을 포함하므로
+    매도→매수→중립 순으로 먼저 거르고 마지막에 넓은 중립 토큰을 본다."""
     text = str(text or '').strip()
     if not text:
         return None
     upper = text.upper()
+    if upper in _SKIP_TOKENS or any(token in upper for token in ('NOT RATED', 'NO RATING')):
+        return None
     if any(token.upper() in upper for token in _SELL_TOKENS):
         return 'sell'
+    # '시장수익률하회'는 위에서 sell로 걸러졌다. '시장수익률상회'·Outperform 등 매수 토큰을 중립보다 먼저 본다.
+    if any(token.upper() in upper for token in _BUY_TOKENS if token.upper() not in ('ADD',)) \
+            or upper == 'ADD' or upper.startswith('ADD '):
+        return 'buy'
     if any(token.upper() in upper for token in _HOLD_TOKENS):
         return 'hold'
-    if any(token.upper() in upper for token in _BUY_TOKENS):
-        return 'buy'
     return 'other'
 
 

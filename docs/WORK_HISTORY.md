@@ -1,3 +1,12 @@
+## 2026-12-21 종목분석: 투자의견 분류 보강 + 회사 소개 홈페이지 링크
+- 목적: 사용자 요청 — 평균 투자의견에서 "비중축소"를 한 번도 못 봤다, 소개에 홈페이지 링크를 붙여 달라.
+- 원인(코드 근거, 라이브 응답은 로그인 필요로 미확인): `invest_opinion._classify_opinion`이 Reduce·Underweight·Market Perform·Not Rated 등을 알아보지 못해 매도/중립이 "기타"로 묻혔다. 국내 증권사는 원래 매도·비중축소 의견이 드물어 실제 0건일 가능성도 크다.
+- 변경: 분류 토큰 보강(매도→매수→중립 순, Not Rated는 건수 제외), `foreign-flow.js` 최신 의견 색 판정도 같은 표기로 맞춤. DART 기업개황 `dart_client.call_company` 추가, `scripts/build_company_homepages.py`(DART_API_KEY 환경변수만 사용)로 `data/company-homepages.js` 생성, 회사 소개 헤더에 "홈페이지 ↗"(http/https만 허용, 없으면 숨김).
+- 수집: Oracle 서버의 기존 키로 장외(23시) 1회 실행, 2,588개 회사 중 2,523개 확보(asOf 2026-12-21). 키·원시 응답은 저장하지 않고 임시 폴더는 삭제.
+- 검증: pytest test_invest_opinion*·test_company_homepages 25 통과, `node --check js/foreign-flow.js`, test_utf8_asset_guard 통과. 브라우저 화면 확인은 미실시.
+- 배포: master 병합 시 Pages(JS·CSS·데이터)·VM 자동 배포(`invest_opinion.py`, `dart_client.py`).
+- 미완료: 실제 KIS `invt_opnn` 값 종류 확인(VM 원응답), 네이버 리포트 상세의 증권사별 의견·목표가 파싱, 요약·탭 간 PER 등 반복 표시 정리는 보류.
+
 ## 2026-12-21 차트 파동 리본: 마우스 오버만으로 기울기·기간 비교 쌍 강조
 - 목적: 사용자 지적 — 작은 태그 위에 정확히 올려야만 짝(직전 반대 파동)이 강조돼 거의 반응하지 않음.
 - 변경: `js/chart-core.js` 크로스헤어가 리본 상·하단(±10px) 안에 있으면 그 시간의 파동을 찾아 쌍을 강조(태그 판정 우선, 누르면 고정은 그대로).
