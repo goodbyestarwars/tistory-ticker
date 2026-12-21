@@ -4665,7 +4665,13 @@
       row.sector = String(classification.industry || '업종 미확인');
       // 투자자가 익숙한 산업 이름을 우선 표시. 공통 원본·과거 집계는 보존한다.
       row.subsector = '';
-      if (groupByIndustry && classification.investorDisplay) {
+      // 2026-12-21 사용자 지시: 국내 주요종목도 대동여지도·종목 업종 표시와 같은 토스식 분류(tossIndustry)로 통일한다.
+      // 토스식 분류가 없는 종목만 기존 investorDisplay로 되돌린다(보안·인공지능·클라우드 등이 소프트웨어/IT서비스에 섞이던 문제).
+      var toss = classification.tossIndustry;
+      if (groupByIndustry && toss && toss.sector && toss.industry) {
+        row.sector = String(toss.sector);
+        row.subsector = String(toss.industry);
+      } else if (groupByIndustry && classification.investorDisplay) {
         var display = classification.investorDisplay;
         row.sector = String(display.sector || row.sector);
         row.subsector = String(display.subsector || '');

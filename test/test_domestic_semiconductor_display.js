@@ -29,9 +29,10 @@ assert.equal(result.original.length,4);
 assert.equal(group.rows.length,6);
 assert.equal(group.total,210000000000);
 assert.equal(new Set(group.rows.map(r=>r.code)).size,6);
-assert.equal(group.rows.find(r=>r.code==='005930').subsector,'종합반도체(잠정)');
-assert.equal(group.rows.find(r=>r.code==='005935').subsector,'종합반도체(잠정)');
-for(const label of ['메모리반도체','종합반도체(잠정)','파운드리','광·화합물반도체','반도체 장비']) assert.ok(result.html.includes(label));
+// 2026-12-21: 국내 주요종목은 토스식 분류(tossIndustry)로 통일 - 대동여지도·종목 업종과 같은 이름이 나와야 한다.
+assert.equal(group.rows.find(r=>r.code==='005930').subsector,'종합반도체');
+assert.equal(group.rows.find(r=>r.code==='005935').subsector,'종합반도체');
+for(const label of ['종합반도체','파운드리','전력·개별소자 반도체','반도체 후공정 장비']) assert.ok(result.html.includes(label));
 assert.equal((result.html.match(/data-all-stock-code=/g)||[]).length,6);
 assert.ok(!result.oldHtml.includes('mt-all-stock-subsector-title'));
 assert.equal(map['005930'].sector,'반도체 제조');
@@ -43,5 +44,7 @@ for(const [code,row] of Object.entries(map)) {
 }
 const expanded=run(map,['000660','005930','005935','000990','066310','042700','005380','277880','360070','203450','140860','105560','005940','000810','017670','028260']);
 assert.equal(expanded.groups.reduce((n,g)=>n+g.rows.length,0),16);
-assert.equal(expanded.groups.length,10);
-for(const sector of ['2차전지','보안','정밀계측·검사장비','은행','증권','보험','통신사']) assert.ok(expanded.groups.some(g=>g.sector===sector),sector);
+// 토스식 분류 기준(2026-12-21): 같은 16종목이 8개 토스 업종으로 묶인다.
+assert.equal(expanded.groups.length,8);
+for(const sector of ['2차전지','전자부품','교육·서비스','금융','통신','지주회사']) assert.ok(expanded.groups.some(g=>g.sector===sector),sector);
+assert.ok(expanded.groups.find(g=>g.sector==='금융').rows.some(r=>r.subsector==='보험'));
