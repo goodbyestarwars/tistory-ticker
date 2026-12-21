@@ -1,3 +1,8 @@
+## 2026-12-22 CME 지수선물 Yahoo 지연 시세 폴백(KIS 권한 없음·네이버 중단 대응)
+- 배경: 네이버 선물 응답 12-17부터 빈 값, KIS 계정은 CME(CBOT 서브거래소) 시세 미신청(`EGW00552`)이라 나스닥100·S&P500·다우 선물이 멈춤. 사용자 선택("1")으로 무료 비공식 경로 추가.
+- 변경: `foreign_futures`가 KIS → Yahoo 차트(`NQ=F`·`ES=F`·`YM=F`, 약 10분 지연) → 네이버 순으로 시세를 받는다. 등락은 같은 응답의 `chartPreviousClose` 기준(일봉 종가 이어붙이기 금지: 분기 롤오버 단차). 30분을 넘게 오래된 값은 버림. KIS는 `EGW00552` 응답 시 6시간 건너뜀. Yahoo는 저장소가 이미 쓰는 `us_stocks._get_yahoo_json` 재사용.
+- 검증: `test/test_commodity_kis.py`(Yahoo 파싱·오래된 값 거절 신규). 운영·VM에서 Yahoo 응답 200 확인. 비공식 경로라 차단·429 가능 → 실패 시 stale로 표시. 배포: scripts/cloud-vm.
+
 ## 2026-12-22 KIS 해외선물 HTTP 오류 본문(msg_cd/msg1) 로그
 - 배경: 배포 후 KIS CME 조회가 `HTTP 500`으로 실패하는데 본문을 버려 원인(권한/코드)을 알 수 없었다.
 - 변경: `commodity_kis._request`가 HTTPError 본문의 msg_cd·msg1(각 20·80자)만 예외 메시지에 덧붙인다.

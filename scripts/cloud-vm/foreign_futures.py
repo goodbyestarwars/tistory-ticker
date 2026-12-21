@@ -16,11 +16,13 @@ import logging
 import threading
 import time
 import math
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import db_schema
 import commodity_kis
+import us_stocks
 import home_session_chart
 import market_clock
 
@@ -184,6 +186,48 @@ def _kis_cme_realtime(sym):
             'high': quote['high'], 'low': quote['low'], 'traded_at': quote['observed_at'], 'market_status': 'OPEN'}
 
 
+YAHOO_CME = {'NASDAQ100': 'NQ=F', 'SP500': 'ES=F', 'DOW': 'YM=F'}
+_YAHOO_MAX_AGE_SEC = 30 * 60
+
+
+def parse_yahoo_future(payload, now=None):
+    """Yahoo 차트(range=1d, 5분봉) 응답에서 선물 현재가·등락을 뽑는다. 오래됐거나 값이 없으면 None.
+
+    등락은 같은 응답의 chartPreviousClose(같은 계약 계열의 직전 거래일 종가) 대비다. 일봉 종가를 이어 계산하지 않는다
+    (분기 롤오버로 계약이 바뀌면 일봉 종가 사이에 단차가 생긴다).
+    """
+    result = (((payload or {}).get('chart') or {}).get('result') or [None])[0]
+    meta = (result or {}).get('meta') or {}
+    try:
+        price = float(meta['regularMarketPrice'])
+        previous = float(meta['chartPreviousClose'])
+        traded = int(meta['regularMarketTime'])
+        high = float(meta.get('regularMarketDayHigh') or price)
+        low = float(meta.get('regularMarketDayLow') or price)
+    except (KeyError, TypeError, ValueError):
+        return None
+    now = now or time.time()
+    if price <= 0 or previous <= 0 or high < low or not 0 <= now - traded <= _YAHOO_MAX_AGE_SEC:
+        return None
+    change = price - previous
+    return {'price': price, 'change': change, 'change_rate': change / previous * 100, 'high': high, 'low': low,
+            'traded_at': datetime.fromtimestamp(traded, tz=timezone.utc).isoformat(), 'market_status': 'OPEN'}
+
+
+def _yahoo_cme_realtime(sym):
+    """KIS(CME 시세 미신청)와 네이버(12-17부터 빈 응답)가 모두 안 될 때 Yahoo 지연 시세(약 10분)를 쓴다. 실패는 None."""
+    symbol = YAHOO_CME.get(sym['key'])
+    if not symbol:
+        return None
+    try:
+        payload = us_stocks._get_yahoo_json(
+            'https://query1.finance.yahoo.com/v8/finance/chart/%s?range=1d&interval=5m' % urllib.parse.quote(symbol, safe=''))
+    except Exception:
+        logger.warning('Yahoo CME quote unavailable: %s', sym['key'])
+        return None
+    return parse_yahoo_future(payload)
+
+
 def refresh_realtime_all():
     conn = db_schema.get_conn()
     try:
@@ -195,7 +239,7 @@ def refresh_realtime_all():
         symbols = [s for s in SYMBOLS if not (extended and s['category'] == 'index')]
         for sym in symbols:
             try:
-                q = _kis_cme_realtime(sym) or fetch_realtime(sym)
+                q = _kis_cme_realtime(sym) or _yahoo_cme_realtime(sym) or fetch_realtime(sym)
             except Exception:
                 logger.exception('realtime fetch failed: %s', sym['key'])
                 continue

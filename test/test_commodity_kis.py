@@ -48,6 +48,21 @@ class CommodityKisTest(unittest.TestCase):
                 patch.object(commodity_kis, '_request', return_value={'output1': sample}):
             self.assertIsNone(commodity_kis.fetch_cme_quote('NASDAQ100'))
 
+    def test_yahoo_future_parse_uses_same_series_previous_close_and_rejects_old(self):
+        import time
+        import foreign_futures
+        now = 1_800_000_000
+        payload = {'chart': {'result': [{'meta': {'regularMarketPrice': 28120.25, 'chartPreviousClose': 28000.0,
+                                                   'regularMarketTime': now - 600, 'regularMarketDayHigh': 28200.0,
+                                                   'regularMarketDayLow': 27900.0}}]}}
+        quote = foreign_futures.parse_yahoo_future(payload, now=now)
+        self.assertAlmostEqual(quote['change'], 120.25)
+        self.assertAlmostEqual(quote['change_rate'], 120.25 / 28000.0 * 100)
+        self.assertEqual(quote['market_status'], 'OPEN')
+        self.assertIsNone(foreign_futures.parse_yahoo_future(payload, now=now + 3600))
+        payload['chart']['result'][0]['meta'].pop('chartPreviousClose')
+        self.assertIsNone(foreign_futures.parse_yahoo_future(payload, now=now))
+
     def test_contract_roll_clears_old_chart(self):
         conn = sqlite3.connect(':memory:')
         conn.execute('CREATE TABLE future_chart (symbol TEXT, date TEXT)')
