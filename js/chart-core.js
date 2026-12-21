@@ -1181,8 +1181,37 @@
 
   // Lightweight Charts는 본문 세로 팬을 제공하지 않는다. 같은 가격축의 모든
   // 시리즈 autoscale 범위를 함께 옮기면 데이터·작도 좌표는 그대로 유지된다.
+  // 페이지(html)에 CSS zoom(.9)이 걸리면 마우스 clientX/Y와 getBoundingClientRect는 화면 픽셀인데 라이브러리 좌표(clientWidth)는 zoom 전 픽셀이라
+  // 십자선이 마우스에서 떨어진 곳(거리의 10%만큼 안쪽)에 그려진다(2026-12-22 사용자 지적, 운영 실측: 십자선 위치 = 마우스 × 0.9).
+  // 마우스 이벤트를 캡처 단계에서 받아 좌표를 환산한 사본을 같은 대상에 다시 보낸다(zoom이 없으면 아무 일도 하지 않는다).
+  function installZoomMouseFix(container) {
+    var types = ['mousemove', 'mousedown', 'mouseup', 'click'];
+    function scaleOf() {
+      var r = container.getBoundingClientRect();
+      return container.offsetWidth > 0 && r.width > 0 ? r.width / container.offsetWidth : 1;
+    }
+    function handler(e) {
+      if (e.__nineZoomFixed) return;
+      var k = scaleOf();
+      if (Math.abs(k - 1) < 0.01) return;
+      if (e.target && e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable]')) return;
+      var r = container.getBoundingClientRect();
+      e.stopImmediatePropagation();
+      var n = new MouseEvent(e.type, {
+        bubbles: true, cancelable: true, composed: true, view: global,
+        clientX: r.left + (e.clientX - r.left) / k, clientY: r.top + (e.clientY - r.top) / k,
+        screenX: e.screenX, screenY: e.screenY, button: e.button, buttons: e.buttons,
+        ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey, detail: e.detail
+      });
+      n.__nineZoomFixed = true;
+      e.target.dispatchEvent(n);
+    }
+    types.forEach(function (t) { container.addEventListener(t, handler, true); });
+    return function () { types.forEach(function (t) { container.removeEventListener(t, handler, true); }); };
+  }
   function installVerticalPan(chart, container, opts) {
     opts = opts || {};
+    var removeZoomFix = installZoomMouseFix(container);
     var originalAdd = chart.addSeries.bind(chart);
     var originalRemove = chart.removeSeries.bind(chart);
     var originalTouchAction = container.style.touchAction;
@@ -1264,6 +1293,7 @@
     global.addEventListener('pointercancel', up);
     container.addEventListener('dblclick', reset);
     return function () {
+      removeZoomFix();
       if (frame) global.cancelAnimationFrame(frame);
       chart.addSeries = originalAdd;
       chart.removeSeries = originalRemove;
