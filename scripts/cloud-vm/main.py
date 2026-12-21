@@ -62,6 +62,7 @@ import news_keyword_history
 import invest_opinion
 import research_reports
 import broker_news
+import stock_disclosures
 import investor_flow
 import investor_trend
 import kis_client
@@ -361,6 +362,7 @@ _pbar_tratio_cache = OrderedDict()  # code -> (t, data)
 _invest_opinion_cache = OrderedDict()  # code -> (t, data)
 _research_reports_cache = OrderedDict()  # code -> (t, data), 공개 리포트 원문 메타데이터
 _broker_targets_cache = OrderedDict()  # code -> (t, data), 뉴스 보도 기반 증권사별 목표가
+_stock_disclosures_cache = OrderedDict()  # code -> (t, data), DART 종목별 최근 1년 공시
 # ETF 구성종목(편입 비중)은 하루 중 자주 안 바뀌어서 다른 실시간성 캐시보다 길게 둔다.
 _ETF_COMPONENTS_TTL = 10 * 60
 _etf_components_cache = OrderedDict()  # code -> (t, data)
@@ -3115,6 +3117,30 @@ def broker_targets_endpoint(request: Request, code: str = Path(..., min_length=6
     except Exception as e:
         raise _upstream_http_exception('증권사별 목표가를 불러오지 못했습니다.', e) from e
     _live_cache_put(_broker_targets_cache, cache_key, result)
+    return envelope(result)
+
+
+@app.get('/stock-disclosures/{code}')
+def stock_disclosures_endpoint(request: Request, code: str = Path(..., min_length=6, max_length=6)):
+    """종목분석 "공시" 탭 - 종목 하나의 최근 1년 DART 공시(stock_disclosures.py 참고, 2026-12-22).
+
+    corp_code 한 건으로 list.json을 1~3회 조회하고 10분 캐시한다. 탭을 열 때만 호출하며 IP당 분당 10회
+    제한을 둔다. DART 키 미설정이면 503, DART에 종목코드가 없으면 available:false(에러 아님).
+    """
+    _check_rate_limit('stock_disclosures', request, max_per_window=10)
+    if not code.isdigit():
+        raise HTTPException(status_code=400, detail='국내 종목 코드는 숫자 6자리여야 합니다.')
+    api_key = os.environ.get('DART_API_KEY', '').strip()
+    if not api_key:
+        raise HTTPException(status_code=503, detail='서버에 DART_API_KEY가 설정되지 않았습니다.')
+    cached = _live_cache_get(_stock_disclosures_cache, code, ttl=10 * 60)
+    if cached is not None:
+        return envelope(cached)
+    try:
+        result = stock_disclosures.fetch_disclosures(api_key, code)
+    except Exception as e:
+        raise _upstream_http_exception('공시 목록을 불러오지 못했습니다.', e) from e
+    _live_cache_put(_stock_disclosures_cache, code, result)
     return envelope(result)
 
 
