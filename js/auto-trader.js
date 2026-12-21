@@ -1694,6 +1694,18 @@
   var GATE_ERR = { 401: '비밀번호가 맞지 않습니다. 5번 틀리면 15분 동안 잠깁니다.', 429: '여러 번 틀렸거나 너무 자주 시도해 잠시 잠겼습니다. 15분 뒤 다시 시도해 주세요.',
     409: '이미 비밀번호가 설정되어 있습니다. 새로고침한 뒤 입력해 주세요.', 400: '비밀번호는 앞뒤 공백 없이 4~64자로 정해 주세요.', 403: '관리자 Google 로그인이 필요합니다.' };
 
+  // 2026-12-21 사용자 지시: 비밀번호 입력 화면을 금고 다이얼형으로. 상태 = '' 대기 / 'denied' 틀림(빨강) / 'ok' 해제(초록).
+  var gateState = '';
+  function vaultSvg() {
+    var spokes = '', i, a, x, y;
+    for (i = 0; i < 6; i++) { a = i * Math.PI / 3; x = (60 + 27 * Math.cos(a)).toFixed(1); y = (60 + 27 * Math.sin(a)).toFixed(1);
+      spokes += '<line x1="60" y1="60" x2="' + x + '" y2="' + y + '"/><circle cx="' + x + '" cy="' + y + '" r="4.2"/>'; }
+    var ticks = '';
+    for (i = 0; i < 36; i++) { a = i * Math.PI / 18; ticks += '<line x1="' + (60 + 41 * Math.cos(a)).toFixed(1) + '" y1="' + (60 + 41 * Math.sin(a)).toFixed(1) + '" x2="' + (60 + (i % 3 ? 43 : 45) * Math.cos(a)).toFixed(1) + '" y2="' + (60 + (i % 3 ? 43 : 45) * Math.sin(a)).toFixed(1) + '"/>'; }
+    return '<svg class="at-vault-svg" viewBox="0 0 120 120" aria-hidden="true"><circle class="v-body" cx="60" cy="60" r="56"/><circle class="v-ring" cx="60" cy="60" r="51"/>'
+      + '<g class="v-dial"><circle class="v-face" cx="60" cy="60" r="38"/><g class="v-ticks">' + ticks + '</g></g><g class="v-spokes">' + spokes + '</g>'
+      + '<circle class="v-hub" cx="60" cy="60" r="11"/><g class="v-lock"><rect x="55" y="59" width="10" height="8" rx="1.6"/><path class="v-shackle" d="M57 59v-3a3 3 0 0 1 6 0v3"/></g></svg>';
+  }
   function gateHtml() {
     var title = gateMode === 'setup' ? '계좌관리 비밀번호 설정' : gateMode === 'change' ? '계좌관리 비밀번호 변경' : '계좌관리 잠금';
     var lead = gateMode === 'setup' ? '처음 한 번 계좌관리 화면 비밀번호를 정합니다. 이후 이 화면에 들어올 때마다 입력합니다(30분 동안 쓰지 않으면 다시 잠김).'
@@ -1703,19 +1715,23 @@
     var field = function (name, label, auto) {
       return '<label class="at-gate-field"><span>' + label + '</span><input class="at-gate-input" type="password" name="' + name + '" autocomplete="' + auto + '" maxlength="64" required></label>';
     };
-    return '<section class="at-card at-pwgate" aria-labelledby="at-gate-title">'
-      + '<h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + lead + '</p>'
+    if (gateState === 'ok') { title = '금고 열림'; lead = '계좌관리 화면을 불러옵니다.'; }
+    else if (gateState === 'denied') { title = '접근 거부'; lead = gateMsg || GATE_ERR[401]; }
+    return '<section class="at-card at-pwgate at-vault' + (gateState ? ' is-' + gateState : '') + '" aria-labelledby="at-gate-title">'
+      + '<div class="at-vault-wrap">' + vaultSvg() + '</div>'
+      + '<h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + esc(lead) + '</p>'
       + '<form data-gate-form novalidate>'
       + (gateMode === 'unlock' ? field('pw', '비밀번호', 'current-password') : '')
       + (gateMode === 'change' ? field('current', '현재 비밀번호', 'current-password') : '')
       + (gateMode !== 'unlock' ? field('pw', '새 비밀번호(4~64자)', 'new-password') + field('confirm', '새 비밀번호 확인', 'new-password') : '')
-      + (gateMsg ? '<p class="at-error" role="alert">' + esc(gateMsg) + '</p>' : '')
+      + (gateMsg && gateState !== 'denied' ? '<p class="at-error" role="alert">' + esc(gateMsg) + '</p>' : '')
       + '<div class="at-gate-actions"><button type="submit" class="at-gate-submit"' + (gateBusy ? ' disabled' : '') + '>' + (gateMode === 'unlock' ? '잠금 해제' : '저장') + '</button>'
       + (gateMode === 'change' ? '<button type="button" class="at-gate-cancel" data-gate-cancel>취소</button>' : '') + '</div></form>'
       + '<p class="at-gate-foot">30분 동안 쓰지 않으면 다시 잠깁니다 · 5번 틀리면 15분 잠김</p></section>';
   }
 
   function showGate(mode, msg) {
+    if (mode !== gateMode || !msg) gateState = '';
     gateMode = mode; gateMsg = msg || '';
     root.innerHTML = gateHtml();
     var form = root.querySelector('[data-gate-form]');
@@ -1735,10 +1751,10 @@
       if (gateMode === 'change') body.current = el.current.value;
       gateBusy = true;
       controlRequest('/autotrader/lock', body).then(function () {
-        gateBusy = false; gateMode = ''; gateMsg = '';
-        refresh();
+        gateBusy = false; gateState = 'ok'; root.innerHTML = gateHtml();
+        setTimeout(function () { gateState = ''; gateMode = ''; gateMsg = ''; refresh(); }, 750);
       }).catch(function (e) {
-        gateBusy = false;
+        gateBusy = false; gateState = (e && (e.status === 401 || e.status === 429)) ? 'denied' : '';
         showGate(gateMode, GATE_ERR[e && e.status] || '서버에 요청하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
       });
     });

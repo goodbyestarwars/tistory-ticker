@@ -389,3 +389,28 @@ html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
 #auto-trader .at-order-pop .at-kpi.at-kpi-3 div:nth-child(n+4) { border-top: 1px solid var(--at-line); }
 #auto-trader .at-order-pop .at-order-form { grid-template-columns: 1fr; }
 #auto-trader .at-pop-sell { width: 100%; margin: 12px 0 4px; }
+/* 2026-12-21 금고 다이얼형 잠금 화면: 대기=회색 링, 틀림=빨강(흔들림), 해제=초록(다이얼 회전·자물쇠 열림) */
+#auto-trader .at-vault { --v: #5b6068; }
+#auto-trader .at-vault.is-denied { --v: #e5343d; }
+#auto-trader .at-vault.is-ok { --v: #17b45a; }
+#auto-trader .at-vault-wrap { width: 150px; margin: 0 auto 14px; }
+#auto-trader .at-vault-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 14px rgba(0,0,0,.18)); }
+#auto-trader .at-vault-svg .v-body { fill: #2a2d33; stroke: #43474f; stroke-width: 1.5; }
+#auto-trader .at-vault-svg .v-ring { fill: none; stroke: var(--v); stroke-width: 2.6; stroke-dasharray: 60 6; transition: stroke .25s; filter: drop-shadow(0 0 2px var(--v)); }
+#auto-trader .at-vault-svg .v-face { fill: #1c1e23; stroke: #3a3e46; stroke-width: 1; }
+#auto-trader .at-vault-svg .v-ticks line { stroke: #8a8f98; stroke-width: .7; }
+#auto-trader .at-vault-svg .v-spokes line { stroke: #9ca1aa; stroke-width: 2.6; stroke-linecap: round; }
+#auto-trader .at-vault-svg .v-spokes circle { fill: #c3c7ce; }
+#auto-trader .at-vault-svg .v-hub { fill: #1c1e23; stroke: var(--v); stroke-width: 1.6; transition: stroke .25s; }
+#auto-trader .at-vault-svg .v-lock rect { fill: var(--v); }
+#auto-trader .at-vault-svg .v-shackle { fill: none; stroke: var(--v); stroke-width: 1.6; stroke-linecap: round; transform-origin: 63px 59px; transition: transform .35s; }
+#auto-trader .at-vault-svg .v-dial { transform-origin: 60px 60px; }
+#auto-trader .at-vault.is-ok .v-dial { animation: atVaultSpin .7s ease-out; }
+#auto-trader .at-vault.is-ok .v-shackle { transform: rotate(-35deg) translateY(-1.5px); }
+#auto-trader .at-vault.is-denied .at-vault-wrap { animation: atVaultShake .38s; }
+#auto-trader .at-vault.is-denied h2 { color: #e5343d; }
+#auto-trader .at-vault.is-ok h2 { color: #17b45a; }
+#auto-trader .at-vault.is-denied .at-gate-field input { background-image: linear-gradient(#e5343d, #e5343d); }
+@keyframes atVaultSpin { from { transform: rotate(-120deg); } to { transform: rotate(0); } }
+@keyframes atVaultShake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@media (prefers-reduced-motion: reduce) { #auto-trader .at-vault * { animation: none; } }
