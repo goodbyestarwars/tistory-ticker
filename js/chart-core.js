@@ -960,7 +960,6 @@
     }
     function drawLegTags(ctx, scope, ts, s, parts, placed) {
       var r = scope.horizontalPixelRatio, v = scope.verticalPixelRatio, W = scope.bitmapSize.width, H = scope.bitmapSize.height, legs = band.legs || [];
-      band._tags = [];
       if (!parts.angle && !parts.time) return;
       var act = band._active != null ? band._active : band._hover, pair = {};
       if (act != null && legs[act]) { pair[act] = 'cur'; if (act > 0 && legs[act].prevBars != null) pair[act - 1] = 'prev'; }
@@ -1106,7 +1105,7 @@
                 target.useBitmapCoordinateSpace(function (scope) {
                   var ctx = scope.context, r = scope.horizontalPixelRatio, v = scope.verticalPixelRatio, ts = self._chart.timeScale(), s = self._series, placed = [];
                   ctx.save(); ctx.font = '700 ' + (11 * r) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                  function label(x, anchorY, upward, txt, rgb, solid) {
+                  function label(x, anchorY, upward, txt, rgb, solid, legIdx) {
                     var w = ctx.measureText(txt).width + 16 * r, hh = 20 * r, len = 14 * r;
                     var cy = upward ? anchorY + len + hh / 2 + 4 * r : anchorY - len - hh / 2 - 4 * r;
                     var W = scope.bitmapSize.width;
@@ -1114,6 +1113,8 @@
                     var lx = Math.min(Math.max(x, w / 2 + 4 * r), W - w / 2 - 4 * r);
                     if (w > W - 8 * r || cy < hh / 2 || cy > scope.bitmapSize.height - hh / 2 || placed.some(function (q) { return Math.abs(q.x - lx) < (q.w + w) / 2 + 8 * r && Math.abs(q.y - cy) < hh + 8 * r; })) return;
                     placed.push({ x: lx, y: cy, w: w });
+                    // 2026-12-22 사용자 지적(오른쪽 아래 "상승 강함" 쌍이 안 뜸): 시작점 라벨도 올리면(누르면 고정) 그 파동·직전 반대 파동 쌍을 강조한다.
+                    if (legIdx != null && legIdx > -1) band._tags.push({ k: legIdx, x: (lx - w / 2) / r, y: (cy - hh / 2) / scope.verticalPixelRatio, w: w / r, h: hh / scope.verticalPixelRatio });
                     ctx.strokeStyle = waveRgba(rgb, 1); ctx.fillStyle = waveRgba(rgb, 1); ctx.lineWidth = 2 * r;
                     ctx.beginPath(); ctx.moveTo(x, cy + (upward ? -hh / 2 : hh / 2)); ctx.lineTo(x, anchorY + (upward ? 6 * r : -6 * r)); ctx.stroke();
                     ctx.beginPath(); ctx.moveTo(x, anchorY); ctx.lineTo(x - 5 * r, anchorY + (upward ? 7 * r : -7 * r)); ctx.lineTo(x + 5 * r, anchorY + (upward ? 7 * r : -7 * r)); ctx.closePath(); ctx.fill();
@@ -1123,6 +1124,7 @@
                     ctx.fillStyle = solid ? '#ffffff' : (dark ? '#ffffff' : waveRgba(rgb, 1)); ctx.fillText(txt, lx, cy + 0.5 * r);
                   }
                   var parts = waveBandParts();
+                  band._tags = [];
                   var labelLimit = Math.max(2, Math.min(6, Math.floor(scope.bitmapSize.width / (180 * r))));
                   (band.legs || []).filter(function (leg) {
                     var x = ts.timeToCoordinate(leg.startTime);
@@ -1130,7 +1132,7 @@
                   }).slice(-labelLimit).reverse().forEach(function (leg) {
                     var up = leg.kind === 'up', x = ts.timeToCoordinate(leg.startTime), y = s.priceToCoordinate(leg.startPrice);
                     if (x == null || y == null) return;
-                    label(x * r, y * v + (up ? 4 * r : -4 * r), up, waveCompactText(leg, parts), up ? UPC : DNC, false);
+                    label(x * r, y * v + (up ? 4 * r : -4 * r), up, waveCompactText(leg, parts), up ? UPC : DNC, false, (band.legs || []).indexOf(leg));
                   });
                   if (parts.trend) drawTrendLine(ctx, scope, ts, s, placed);
                   drawLegTags(ctx, scope, ts, s, parts, placed);
