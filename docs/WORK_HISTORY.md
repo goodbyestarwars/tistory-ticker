@@ -1,3 +1,8 @@
+## 2026-12-22 KIS 해외선물 HTTP 오류 본문(msg_cd/msg1) 로그
+- 배경: 배포 후 KIS CME 조회가 `HTTP 500`으로 실패하는데 본문을 버려 원인(권한/코드)을 알 수 없었다.
+- 변경: `commodity_kis._request`가 HTTPError 본문의 msg_cd·msg1(각 20·80자)만 예외 메시지에 덧붙인다.
+- 검증: py_compile·`test/test_commodity_kis.py`. 배포: scripts/cloud-vm.
+
 ## 2026-12-22 KIS CME 선물 조회 실패 원인 로그 보강
 - 배경: #1792 배포(03:16 KST 재시작) 직후 `KIS CME quote unavailable`이 3종 모두 반복돼 원인(권한/시세 지연/필드 불일치)을 구분할 수 없었다.
 - 변경: `commodity_kis.fetch_cme_quote`가 예외 메시지(상태 코드·msg_cd만)와 거절 사유(시세 age·exch_cd·필드 누락)를 로그에 남긴다. 값·키·토큰 미기록.
