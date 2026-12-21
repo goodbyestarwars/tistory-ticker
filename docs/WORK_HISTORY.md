@@ -1,3 +1,9 @@
+## 2026-12-22 MY 그룹 카드를 사이트 공통 카드 스타일로
+- 목적: 사용자 지적 — 그룹 머리줄 UI가 사이트 스타일이 아니다(바깥 박스 안에 또 박스, 회색 머리줄, 호버가 삭제 버튼 영역까지 안 덮임).
+- 변경: `css/my-dashboard.css` 바깥 패널 테두리·배경 제거, 그룹 한 개를 공통 카드(`--ui-border`·`--ui-radius-card`·`--ui-card-surface`) 한 장으로, 머리줄 배경 투명·호버는 머리줄 전체, 그룹명 15px 700. 다크 모드 포함. `js/skin-main.js` 버전 값 갱신.
+- 검증: 운영 페이지에 주입해 다크·라이트 모두 확인. 모바일 폭은 미확인.
+- 배포: master→Pages.
+
 ## 2026-12-22 MY 관심종목 제목 서체: Black Han Sans 철회 → 사이트 제목 명조
 - 목적: 사용자 지적 — Black Han Sans가 너무 굵고 투박해 놀랐다.
 - 변경: `style.css` 전역 글꼴 예외를 `var(--font-serif)`(시장 브리핑 제목과 같은 명조) 700으로. 추가 웹폰트 로드 코드(`js/my-dashboard.js`)와 Black Han Sans 지정 제거. `js/skin-main.js` 버전 값 갱신.
