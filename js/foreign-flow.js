@@ -2328,7 +2328,7 @@
     wireWaveControls(box);
     wireSimplePriceGraph(box, chartData);
     wireAptTabs(box, chartData && chartData.daily, aptCurrentPrice, data.code, aptOpeningPrice);
-    wireOpinionEvidence(box, data.code);
+    wireOpinionEvidence(box, data.code, data.name);
     startQuotePolling(box, data.code);
   }
 
@@ -2469,21 +2469,22 @@
     return p;
   }
 
-  function fetchResearchReports(code) {
-    if (researchReportsCache[code]) return Promise.resolve(researchReportsCache[code]);
-    if (researchReportsInflight[code]) return researchReportsInflight[code];
-    var p = fetchJson(KIWOOM_VM_URL + '/research-reports/' + encodeURIComponent(code))
+  function fetchBrokerTargets(code, name) {
+    var key = code + ':' + name;
+    if (researchReportsCache[key]) return Promise.resolve(researchReportsCache[key]);
+    if (researchReportsInflight[key]) return researchReportsInflight[key];
+    var p = fetchJson(KIWOOM_VM_URL + '/broker-targets/' + encodeURIComponent(code) + '?name=' + encodeURIComponent(name), 20000)
       .then(function (envelope) {
-        delete researchReportsInflight[code];
+        delete researchReportsInflight[key];
         var data = envelope && envelope.data ? envelope.data : envelope;
-        researchReportsCache[code] = data;
+        researchReportsCache[key] = data;
         return data;
       })
       .catch(function (err) {
-        delete researchReportsInflight[code];
+        delete researchReportsInflight[key];
         throw err;
       });
-    researchReportsInflight[code] = p;
+    researchReportsInflight[key] = p;
     return p;
   }
 
@@ -2939,31 +2940,32 @@
       + '<p>원응답에는 날짜·투자의견·목표가만 있고 증권사명·보고서 제목·원문 URL은 없습니다. 아래는 평균 계산에 실제 사용한 날짜별 관측치입니다.</p>'
       + buildKisEvidenceRows(opinion)
       + (docsUrl ? '<a class="ff-opinion-source-link" href="' + escapeAttr(docsUrl) + '" target="_blank" rel="noopener noreferrer">공식 예제 코드 ↗</a>' : '')
+      + '<h4>증권사별 목표가 · 뉴스 보도 기준</h4>'
+      + '<p class="ff-opinion-source-note">증권사 원문 리포트가 아니라 언론 기사에 인용된 목표가입니다. 증권사별 최신 1건이며 기사가 없는 증권사는 빠질 수 있습니다.</p>'
+      + '<div class="ff-research-reports" data-state="idle"><div class="ff-hint">펼치면 기사에서 찾은 목표가를 불러옵니다.</div></div>'
       + '</div></details>';
   }
 
-  function buildResearchReportsHtml(data) {
-    var reports = data && data.reports || [];
-    if (!reports.length) {
-      var listOnly = safeExternalUrl(data && data.listUrl);
-      return '<div class="ff-hint">최근 3개월 공개 리포트가 없습니다.'
-        + (listOnly ? ' <a href="' + escapeAttr(listOnly) + '" target="_blank" rel="noopener noreferrer">전체 목록 보기 ↗</a>' : '')
-        + '</div>';
+  function buildBrokerTargetsHtml(data) {
+    var items = data && data.items || [];
+    if (!items.length) {
+      return '<div class="ff-hint">최근 3개월 기사에서 증권사 목표가를 찾지 못했습니다.</div>';
     }
-    var rows = reports.map(function (report) {
-      var originalUrl = safeExternalUrl(report.pdfUrl) || safeExternalUrl(report.detailUrl);
+    var rows = items.map(function (item) {
+      var target = item.targetPrice ? Math.round(item.targetPrice).toLocaleString('ko-KR') + '원' : '-';
+      var prev = item.previousTarget ? ' (이전 ' + Math.round(item.previousTarget).toLocaleString('ko-KR') + '원)' : '';
+      var url = safeExternalUrl(item.url);
+      var meta = [item.opinion ? '의견 ' + item.opinion : '의견 기사 미표기', formatOpinionDate(item.date) + ' 기사', item.source].filter(Boolean).join(' · ');
       return '<div class="ff-research-row">'
-        + '<div><strong>' + escapeHtml(report.title || '제목 없음') + '</strong><span>'
-        + escapeHtml(report.broker || '증권사 미표기') + ' · ' + escapeHtml(formatOpinionDate(report.date)) + '</span></div>'
-        + (originalUrl ? '<a href="' + escapeAttr(originalUrl) + '" target="_blank" rel="noopener noreferrer">PDF 원문 ↗</a>' : '<em>원문 없음</em>')
+        + '<div><strong>' + escapeHtml(item.broker) + ' · ' + escapeHtml(target) + escapeHtml(prev) + '</strong><span>'
+        + escapeHtml(meta) + '</span></div>'
+        + (url ? '<a href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeAttr(item.title || '') + '">기사 ↗</a>' : '<em>기사 없음</em>')
         + '</div>';
     }).join('');
-    var listUrl = safeExternalUrl(data.listUrl);
-    return '<div class="ff-research-list">' + rows + '</div>'
-      + (listUrl ? '<a class="ff-opinion-source-link" href="' + escapeAttr(listUrl) + '" target="_blank" rel="noopener noreferrer">Npay 증권 전체 목록 ↗</a>' : '');
+    return '<div class="ff-research-list">' + rows + '</div>';
   }
 
-  function wireOpinionEvidence(box, code) {
+  function wireOpinionEvidence(box, code, name) {
     var details = box.querySelector('.ff-opinion-evidence[data-code="' + code + '"]');
     if (!details) return;
     details.addEventListener('toggle', function () {
@@ -2972,13 +2974,13 @@
       var target = details.querySelector('.ff-research-reports');
       if (!target) return;
       target.dataset.state = 'loading';
-      target.innerHTML = '<div class="ff-hint">리포트 원문을 불러오는 중...</div>';
-      fetchResearchReports(code).then(function (data) {
+      target.innerHTML = '<div class="ff-hint">기사에서 증권사 목표가를 찾는 중...</div>';
+      fetchBrokerTargets(code, name || code).then(function (data) {
         target.dataset.state = 'done';
-        target.innerHTML = buildResearchReportsHtml(data);
+        target.innerHTML = buildBrokerTargetsHtml(data);
       }).catch(function () {
         target.dataset.state = 'error';
-        target.innerHTML = '<div class="ff-hint">원문 목록을 불러오지 못했습니다. 산출 근거는 위에서 확인할 수 있습니다.</div>';
+        target.innerHTML = '<div class="ff-hint">증권사별 목표가를 불러오지 못했습니다. 산출 근거는 위에서 확인할 수 있습니다.</div>';
       });
     });
   }
