@@ -1266,13 +1266,23 @@
       + '<button type="button" role="tab" class="at-pop-tab is-sell' + (buy ? '' : ' is-on') + '" aria-selected="' + !buy + '" data-pop-side="sell">매도</button></div>';
     if (!ac) return html + '<p class="at-empty">이 계좌의 증권사 조회를 아직 받지 못했습니다(장 시작 전·중지 중일 수 있음).</p></section>';
     html += permBarHtml(extra);
-    if (!canOrderOn(extra)) return html + '<p class="at-note">읽기 전용 계좌입니다. 주문하려면 [주문 허용(오늘만)]을 누르세요.</p></section>';
-    if (buy) return html + orderFormHtml(ac, extra) + orderStatusHtml(c) + '</section>';
     var h = (ac.holdings || []).filter(function (x) { return x.code === d.code; })[0];
-    if (!h) return html + '<p class="at-empty">이 계좌에 보유하지 않은 종목입니다.</p>' + orderStatusHtml(c) + '</section>';
-    html += '<section class="at-kpi at-kpi-3"><div><small>보유</small><b>' + (h.qty == null ? '—' : fmtWon(h.qty) + '주') + '</b></div>'
-      + '<div><small>매도가능</small><b>' + (h.sellable == null ? '—' : fmtWon(h.sellable) + '주') + '</b></div>'
-      + '<div><small>현재가</small><b>' + (h.price > 0 ? fmtPrice(h.price) + '원' : '—') + '</b></div></section>';
+    if (!buy) {
+      // 2026-12-21 사용자 지적("매도 버튼 정보가 나와야 매도를 하지, 몇 주 가지고 있는지도 안 보여"): 보유 수량·매도가능·매입가·손익은
+      // 주문 허용 여부와 상관없이 매도 탭에 먼저 보여준다(예전엔 읽기 전용 계좌면 이 정보를 그리기 전에 끝났다). 주문 버튼만 허용 뒤에 연다.
+      if (!h) return html + '<p class="at-empty">이 계좌에 보유하지 않은 종목입니다.</p>' + orderStatusHtml(c) + '</section>';
+      var pnl = h.avg > 0 && h.price > 0 ? (h.price / h.avg - 1) * 100 : null;
+      html += '<section class="at-kpi at-kpi-3"><div><small>보유</small><b>' + (h.qty == null ? '—' : fmtWon(h.qty) + '주') + '</b></div>'
+        + '<div><small>매도가능</small><b>' + (h.sellable == null ? '—' : fmtWon(h.sellable) + '주') + '</b></div>'
+        + '<div><small>현재가</small><b>' + (h.price > 0 ? fmtPrice(h.price) + '원' : '—') + '</b></div>'
+        + '<div><small>매입가(평단)</small><b>' + (h.avg > 0 ? fmtPrice(h.avg) + '원' : '—') + '</b></div>'
+        + '<div><small>평가 손익률</small><b class="' + (pnl == null ? '' : pnl > 0 ? 'at-up' : pnl < 0 ? 'at-down' : '') + '">' + (pnl == null ? '—' : (pnl > 0 ? '+' : '') + pnl.toFixed(2) + '%') + '</b></div>'
+        + (h.locked_qty ? '<div><small>묶임(미체결)</small><b>' + fmtWon(h.locked_qty) + '주</b></div>' : '') + '</section>';
+      if (!canOrderOn(extra)) return html + '<p class="at-note">읽기 전용 계좌입니다. 매도하려면 [주문 허용(오늘만)]을 누르세요.</p>' + orderStatusHtml(c) + '</section>';
+    } else if (!canOrderOn(extra)) {
+      return html + '<p class="at-note">읽기 전용 계좌입니다. 주문하려면 [주문 허용(오늘만)]을 누르세요.</p></section>';
+    }
+    if (buy) return html + orderFormHtml(ac, extra) + orderStatusHtml(c) + '</section>';
     if (capOn('manual-sell-v1') && h.sellable > 0) {
       html += '<button type="button" class="at-ctl-btn is-stop at-pop-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || d.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>시장가 매도 (매도가능 ' + fmtWon(h.sellable) + '주)</button>';
     } else {
