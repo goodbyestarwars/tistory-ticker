@@ -15,7 +15,7 @@
   body.m-tabs {
     /* 2026-12-18 사용자 지시: 하단 탭바를 화면에 붙은 막대에서 떠 있는 플로팅 알약으로 바꿨다.
        높이 변수는 알약(60px) + 바닥 간격(10px) + 안전영역이라 아래 겹침 계산이 그대로 맞는다. */
-    --mobile-tabbar-h: calc(70px + env(safe-area-inset-bottom, 0px));
+    --mobile-tabbar-h: calc(54px + env(safe-area-inset-bottom, 0px));
     --topbar-height: 0px;
     --navbar-mobile-extra-height: 0px;
   }
@@ -56,12 +56,12 @@
     align-items: stretch;
     gap: 2px;
     position: fixed;
-    left: 14px;
-    right: 14px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 28px;
+    right: 28px;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
     z-index: 280;
-    height: 60px;
-    padding: 5px;
+    height: 46px; /* 2026-12-21 사용자 지시: 너무 커서 사파리 주소창과 붙어 보임 → 높이 60→46, 좌우 폭 14→28, 바닥 간격 10→6 */
+    padding: 3px;
     border: 1px solid var(--ui-border);
     border-radius: 999px;
     background: color-mix(in srgb, var(--ui-inner-surface, #fff) 90%, transparent);
@@ -77,14 +77,14 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 1px;
     padding: 0 2px;
     border: 0;
     border-radius: 999px;
     background: none;
     color: var(--ui-muted);
     font: inherit;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     line-height: 1.2;
     text-decoration: none;
@@ -97,8 +97,8 @@
   .mtab-bar-item > span { display: block; max-width: 100%; overflow: visible; }
   .mtab-bar-item svg {
     flex: 0 0 auto;
-    width: 22px;
-    height: 22px;
+    width: 19px;
+    height: 19px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.75;
@@ -112,9 +112,9 @@
   .mtab-bar-item:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
   /* 아주 좁은 화면(≤340px)에서도 5칸 라벨이 잘리지 않게 간격과 글자를 줄인다. */
   @media (max-width: 340px) {
-    body.m-tabs .mtab-bar { left: 8px; right: 8px; padding: 4px; gap: 0; }
-    .mtab-bar-item { font-size: 10.5px; }
-    .mtab-bar-item svg { width: 20px; height: 20px; }
+    body.m-tabs .mtab-bar { left: 12px; right: 12px; padding: 3px; gap: 0; }
+    .mtab-bar-item { font-size: 9.5px; }
+    .mtab-bar-item svg { width: 18px; height: 18px; }
   }
 
   /* 기존 떠 있는 요소는 탭바 위로 올린다. 맨 위로 버튼은 모바일에서 숨김 유지(style.css 주석 참고) -
