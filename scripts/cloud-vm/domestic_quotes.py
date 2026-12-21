@@ -62,6 +62,13 @@ def parse(body, now):
                        changeRate=abs(_number(over.get('fluctuationsRatio')) or 0) * sign)
         # 2026-11-13 카테고리 시총비례 히트맵: 같은 응답의 상장주식수로 시총(원)을 덧붙인다(GAS ?bubble=1과 같은 산식).
         # 값이 없으면 필드를 넣지 않아 0 시총으로 오인하지 않게 한다.
+        # 2026-12-21 MY 관심종목표: 같은 응답의 누적 거래대금(aa, 원)·52주 고저가를 그대로 싣는다.
+        # 값이 없거나 0이면 필드를 넣지 않아 0원/0가격으로 오인하지 않게 한다.
+        for field, key in (('tradeAmount', 'aa'), ('week52High', 'highPriceOf52Weeks'),
+                           ('week52Low', 'lowPriceOf52Weeks')):
+            value = _number(item.get(key))
+            if value and value > 0:
+                row[field] = value
         shares = _number(item.get('countOfListedStock'))
         if shares and shares > 0 and row.get('price'):
             row['listedShares'] = int(shares)

@@ -50,6 +50,15 @@ class DomesticQuotesTests(unittest.TestCase):
         raw['result']['areas'][0]['datas'][0]['nxtOverMarketPriceInfo']['overMarketStatus'] = 'CLOSE'
         self.assertEqual(quotes.parse(raw, now.replace(hour=20))[0]['market_state'], 'closed')
 
+    def test_trade_amount_and_week52_are_passed_through_only_when_positive(self):
+        raw = body()
+        data = raw['result']['areas'][0]['datas'][0]
+        data.update({'aa': 1232863443750.0, 'highPriceOf52Weeks': 374500, 'lowPriceOf52Weeks': 0})
+        row = quotes.parse(raw, datetime.datetime(2026, 12, 21, 11, 0, tzinfo=quotes.KST))[0]
+        self.assertEqual(row['tradeAmount'], 1232863443750.0)
+        self.assertEqual(row['week52High'], 374500)
+        self.assertNotIn('week52Low', row)
+
     def test_overlapping_requests_only_fetch_missing_codes(self):
         with mock.patch.object(quotes.data, '_get_json', side_effect=[body(), body(('005930',))]) as fetch:
             quotes.fetch_quotes(['083650'])
