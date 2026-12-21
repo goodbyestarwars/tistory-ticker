@@ -1033,7 +1033,23 @@
           var hit = (band._tags || []).filter(function (t) { return pt.x >= t.x && pt.x <= t.x + t.w && pt.y >= t.y && pt.y <= t.y + t.h; });
           return hit.length ? hit[hit.length - 1].k : null;
         }
-        this._move = function (p) { var k = tagAt(p && p.point); if (k !== band._hover) { band._hover = k; if (typeof upd === 'function') upd(); } };
+        // 2026-12-21 사용자 지적("마우스 오버시 짝꿍이 안 나타난다"): 작은 태그 위에 정확히 올려야만 반응했다. 리본(상·하단 띠) 위나 그 근처에 올려도
+        // 그 파동과 직전 반대 파동 쌍이 함께 강조되게 크로스헤어 시간·가격으로 파동을 찾는다(태그 판정이 우선).
+        var series = params.series;
+        function legAt(p) {
+          try {
+            if (!p || !p.point || !p.time || !band.pts || !band.legs) return null;
+            var pt = null; for (var i = 0; i < band.pts.length; i++) { if (band.pts[i].time === p.time) { pt = band.pts[i]; break; } }
+            if (!pt) return null;
+            var yu = series.priceToCoordinate(pt.upper), yl = series.priceToCoordinate(pt.lower);
+            if (yu == null || yl == null) return null;
+            var lo = Math.min(yu, yl) - 10, hi = Math.max(yu, yl) + 10;
+            if (p.point.y < lo || p.point.y > hi) return null;
+            for (var k = 0; k < band.legs.length; k++) { var lg = band.legs[k]; if (pt.i >= lg.start && pt.i <= lg.end) return k; }
+          } catch (e) { /* 태그 판정만 사용 */ }
+          return null;
+        }
+        this._move = function (p) { var k = tagAt(p && p.point); if (k == null) k = legAt(p); if (k !== band._hover) { band._hover = k; if (typeof upd === 'function') upd(); } };
         this._click = function (p) { var k = tagAt(p && p.point); var next = k == null || k === band._active ? null : k; if (next !== band._active) { band._active = next; if (typeof upd === 'function') upd(); } };
         try { params.chart.subscribeCrosshairMove(this._move); params.chart.subscribeClick(this._click); } catch (e) { /* 강조 없이 표시 */ }
         // 자동 파동 엔진이 아직 안 받아졌으면 받은 뒤 파동 구분만 채워 다시 그린다(그 전에는 중심선 방향 색으로 보인다).
