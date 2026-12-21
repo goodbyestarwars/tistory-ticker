@@ -95,11 +95,16 @@ def fetch_cme_quote(key):
     code = front_cme_codes().get(key)
     if not code:
         return None
+    # 진단용(2026-12-22): 권한 없음·시세 지연·필드 불일치를 구분해 남긴다. 값·키·토큰은 남기지 않는다.
+    why = []
     try:
-        return fetch_price(code, exchange='CME')
-    except Exception:
-        log.warning('KIS CME quote unavailable: %s', key)
+        quote = fetch_price(code, exchange='CME', why=why)
+    except Exception as exc:
+        log.warning('KIS CME quote unavailable: %s code=%s error=%s', key, code, exc)
         return None
+    if not quote:
+        log.warning('KIS CME quote rejected: %s code=%s reason=%s', key, code, '; '.join(why) or 'empty response')
+    return quote
 
 
 def _request(path, tr_id, params):
@@ -128,7 +133,7 @@ def _request(path, tr_id, params):
     return kis_client._with_token_retry(call, token, key, secret)
 
 
-def fetch_price(code, exchange='ICE'):
+def fetch_price(code, exchange='ICE', why=None):
     data = _request('/uapi/overseas-futureoption/v1/quotations/inquire-price',
                     'HHDFC55010000', {'SRS_CD': code})
     row = (data or {}).get('output1') or {}
@@ -137,6 +142,8 @@ def fetch_price(code, exchange='ICE'):
     try:
         observed = datetime.strptime(str(row['proc_date']) + str(row['proc_time']), '%Y%m%d%H%M%S').replace(tzinfo=KST)
         if not 0 <= (datetime.now(KST) - observed).total_seconds() <= 20 * 60:
+            if why is not None:
+                why.append('stale_quote age_sec=%d' % (datetime.now(KST) - observed).total_seconds())
             return None
         price = float(row['last_price'])
         change_rate = float(row['prev_diff_rate'])
@@ -144,8 +151,12 @@ def fetch_price(code, exchange='ICE'):
         high = float(row['high_price'])
         low = float(row['low_price'])
         if price <= 0 or high < low or row.get('exch_cd') != exchange:
+            if why is not None:
+                why.append('invalid_fields exch_cd=%s' % row.get('exch_cd'))
             return None
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError) as exc:
+        if why is not None:
+            why.append('missing_or_bad_field %s rows=%d keys=%s' % (type(exc).__name__, len(row), ','.join(sorted(row))[:120]))
         return None
     return {'price': price, 'change': change, 'change_rate': change_rate,
             'high': high, 'low': low, 'observed_at': observed.astimezone(timezone.utc).isoformat()}
