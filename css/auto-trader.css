@@ -384,5 +384,8 @@ html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
 #auto-trader .at-pop-tab.is-buy.is-on { background: #d24f45; border-color: #d24f45; color: #fff; }
 #auto-trader .at-pop-tab.is-sell.is-on { background: #1261c4; border-color: #1261c4; color: #fff; }
 #auto-trader .at-order-pop .at-kpi.at-kpi-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 2026-12-21 매도 탭 보유 정보(보유·매도가능·현재가·매입가·손익률·묶임)는 3칸씩 두 줄로 쌓는다 */
+#auto-trader .at-order-pop .at-kpi.at-kpi-3 div:nth-child(3n+1) { border-left: 0; }
+#auto-trader .at-order-pop .at-kpi.at-kpi-3 div:nth-child(n+4) { border-top: 1px solid var(--at-line); }
 #auto-trader .at-order-pop .at-order-form { grid-template-columns: 1fr; }
 #auto-trader .at-pop-sell { width: 100%; margin: 12px 0 4px; }
