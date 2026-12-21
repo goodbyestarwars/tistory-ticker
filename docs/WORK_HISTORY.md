@@ -1,3 +1,9 @@
+## 2026-12-22 MY 관심종목 제목 서체: Black Han Sans 철회 → 사이트 제목 명조
+- 목적: 사용자 지적 — Black Han Sans가 너무 굵고 투박해 놀랐다.
+- 변경: `style.css` 전역 글꼴 예외를 `var(--font-serif)`(시장 브리핑 제목과 같은 명조) 700으로. 추가 웹폰트 로드 코드(`js/my-dashboard.js`)와 Black Han Sans 지정 제거. `js/skin-main.js` 버전 값 갱신.
+- 검증: 구문·UTF-8 검사, 운영 페이지 주입 확인.
+- 배포: master→Pages.
+
 ## 2026-12-22 선물(CME) 시세 멈춤을 stale로 알림
 - 발견: 홈 선물 카드(나스닥100·S&P500·다우)가 2026-12-16~17 값을 오늘처럼 표시. 네이버 `polling.../worldstock/futures/*`가 12-17부터 모든 선물(WTI·금 포함)에 빈 응답(`datas: []`)을 돌려줘 수집이 멈췄고, `/futures`는 `stale:false`로 내려갔다.
 - 변경: `home_session_chart.futures_data_stale`(선물 개장 시간에 6시간 넘게 갱신 없으면 True, 주말 휴장 제외). `/futures`가 해당 선물을 stale로 표시·가격 비움, `/home-session-chart`가 오래된 US 선물 차트를 비움.
