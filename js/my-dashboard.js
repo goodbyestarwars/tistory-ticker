@@ -167,7 +167,9 @@
   }
   function renderShell() {
     mount.innerHTML = '<header class="my-dashboard-head">'
-      + '<div><span class="my-dashboard-eyebrow">MY PORTFOLIO</span><h2>내 종목 분석</h2><p>종목을 입력하면 시세·차트·수급·매물대를 바로 분석합니다.</p></div></header>'
+      + '<div><span class="my-dashboard-eyebrow">MY PORTFOLIO</span><h2>MY 관심종목</h2><p>내 관심종목의 시세와 거래 흐름을 한눈에 보고, 종목을 누르면 상세 분석으로 이동합니다.</p></div></header>'
+      + '<div class="my-watchlist-wrap"><section class="my-watchlist-panel"><div class="my-watchlist-panel-head"><div><strong>MY 관심종목</strong><span>종목을 누르면 종목 상세 페이지에서 분석합니다. 그룹은 접어서 볼 수 있습니다.</span></div><div class="my-watchlist-head-actions"><small data-my-watchlist-count>0종목</small><button type="button" class="my-watchlist-add" data-my-watchlist-add>+ 관심종목 추가</button></div></div><div class="my-watchlist-groups" data-my-watchlist-table></div></section><button type="button" class="my-watchlist-show" data-my-watchlist-show hidden>관심종목 보기</button></div>'
+      + '<div class="my-watchlist-modal" data-my-watchlist-modal hidden><div class="my-watchlist-modal-backdrop" data-my-watchlist-close></div><section class="my-watchlist-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="myWatchlistModalTitle"><div class="my-watchlist-modal-head"><strong id="myWatchlistModalTitle">관심종목 추가</strong><button type="button" class="my-watchlist-modal-close" data-my-watchlist-close aria-label="관심종목 추가 창 닫기">×</button></div><p>국내 종목명·6자리 코드 또는 미국 티커를 입력하세요.</p><div class="my-watchlist-modal-row"><input id="myWatchlistAddInput" list="myWatchlistAddOptions" type="search" placeholder="예: 삼성전자, 005930, AAPL" autocomplete="off"><datalist id="myWatchlistAddOptions"></datalist><button type="button" data-my-watchlist-add-confirm>추가</button></div><p class="my-watchlist-modal-message" data-my-watchlist-modal-message hidden></p></section></div>'
       + '<div class="my-search-panel"><label for="myStockInput">분석할 종목</label><div class="my-search-row"><div class="my-input-wrap"><span class="my-input-logo" data-my-input-logo aria-hidden="true"><span data-my-input-initials>종목</span><img data-my-input-image alt="" hidden></span><input id="myStockInput" list="myStockOptions" type="search" placeholder="종목명, 종목코드 또는 미국 티커 입력" autocomplete="off"><datalist id="myStockOptions"></datalist></div><button type="button" data-my-load aria-label="입력한 종목 불러오기"><svg class="my-load-icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g></svg><span>불러오기</span></button></div><p>검색·조회는 분석 전용이며 보유정보를 저장할 때만 계정 데이터가 변경됩니다.</p></div>'
       + '<div id="myDashboardStatus" class="my-dashboard-status">분석할 종목을 입력하세요.</div>'
       + '<main class="my-dashboard-detail" id="myDashboardDetail"></main>';
@@ -300,25 +302,94 @@
   function tableVolume(quote) {
     return quoteField(quote, ['volume', 'tradeVolume', 'trade_volume', 'acmlVol', 'acml_vol', 'trde_qty']);
   }
+  function isUs(code) { return /^US:/i.test(code); }
+  // 종목판(js/home-realtime-table.js)과 같은 단위 표기: 1조=10^12원, 1억=10^8원.
+  function formatAmount(value, code) {
+    var n = number(value, null);
+    if (n == null || n <= 0) return '-';
+    if (isUs(code)) {
+      if (n >= 1e9) return '$' + (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+      if (n >= 1e6) return '$' + (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+      return '$' + Math.round(n).toLocaleString('en-US');
+    }
+    if (n >= 1e12) return (n / 1e12).toFixed(1).replace(/\.0$/, '') + '조';
+    if (n >= 1e8) return (n / 1e8).toFixed(1).replace(/\.0$/, '') + '억';
+    return formatNumber(n, 0) + '원';
+  }
+  function formatCount(value) {
+    var n = number(value, null);
+    if (n == null) return '-';
+    if (Math.abs(n) >= 1e8) return (n / 1e8).toFixed(1).replace(/\.0$/, '') + '억';
+    if (Math.abs(n) >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + '만';
+    return formatNumber(n, 0);
+  }
+  // 국내 시가총액은 원 단위(marketCap) 또는 억 단위(market_cap_eok·mac)로 온다. 미국은 공급자 단위 미검증이라 받은 값 그대로 표기한다.
+  function marketCapWon(quote, code) {
+    if (isUs(code)) return null;
+    var won = number(quoteField(quote, ['marketCap', 'market_cap']), null);
+    if (won != null) return won;
+    var eok = number(quoteField(quote, ['market_cap_eok', 'mac']), null);
+    return eok == null ? null : eok * 1e8;
+  }
   function tableMarketCap(quote, code) {
-    var raw = quoteField(quote, ['marketCap', 'market_cap', 'market_cap_eok', 'mac']);
-    var value = number(raw, null);
-    if (value == null) return '-';
-    if (quote && (quote.market_cap_eok != null || quote.mac != null) && !/^US:/i.test(code)) return formatNumber(value, 0) + '억';
-    if (/^US:/i.test(code)) return '$' + formatNumber(value, 0);
-    return formatNumber(value, 0);
+    if (isUs(code)) {
+      var raw = number(quoteField(quote, ['marketCap', 'market_cap']), null);
+      return raw == null ? '-' : '$' + formatNumber(raw, 0);
+    }
+    var won = marketCapWon(quote, code);
+    return won == null ? '-' : formatAmount(won, code);
+  }
+  // 거래대금: 국내는 공급자 누적 거래대금(원), 미국은 가격×거래량(종목판 미국 행과 같은 산식).
+  function tradeAmountOf(quote, code) {
+    var amount = number(quoteField(quote, ['tradeAmount', 'trade_amount', 'trading_value']), null);
+    if (amount != null && amount > 0) return amount;
+    if (!isUs(code)) return null;
+    var price = number(quoteField(quote, ['price']), null);
+    var volume = number(tableVolume(quote), null);
+    return price == null || volume == null ? null : price * volume;
+  }
+  // 거래대금회전율(%) = 거래대금 / 시가총액 × 100. 국내만 계산한다(미국 시총 단위 미검증).
+  function amountTurnoverText(quote, code) {
+    var amount = tradeAmountOf(quote, code);
+    var cap = marketCapWon(quote, code);
+    if (amount == null || !cap) return '-';
+    return (amount / cap * 100).toFixed(2) + '%';
+  }
+  function industryOf(code) {
+    if (isUs(code)) return '-';
+    var info = global.KRICS_MAP && global.KRICS_MAP[code];
+    return info && (info.industry || info.sector) || '-';
+  }
+  function rateCellText(rate, positive) {
+    var n = number(rate, null);
+    if (n == null || (positive ? n <= 0 : n >= 0)) return '-';
+    return (positive ? '▲' : '▼') + Math.abs(n).toFixed(2) + '%';
+  }
+  // 종목판 열 순서: 현재가·거래대금·시가총액·거래량·상승률·하락률·거래대금회전율·52주 최고/최저·업종.
+  // 렌더와 실시간 갱신(applyWatchlistQuote)이 같은 결과를 내도록 한 함수에서 만든다.
+  function boardCells(item, quote) {
+    var code = item.code;
+    var changeRate = quoteField(quote, ['changeRate', 'change_rate', 'change_rate_pct']);
+    var rate = number(changeRate, null);
+    var industry = industryOf(code);
+    return [
+      '<td>' + formatPrice(quoteField(quote, ['price', 'currentPrice', 'stck_prpr']), code) + '</td>',
+      '<td>' + formatAmount(tradeAmountOf(quote, code), code) + '</td>',
+      '<td>' + escapeHtml(tableMarketCap(quote, code)) + '</td>',
+      '<td>' + formatCount(tableVolume(quote)) + '</td>',
+      '<td class="' + (rate > 0 ? 'is-up' : '') + '">' + rateCellText(changeRate, true) + '</td>',
+      '<td class="' + (rate < 0 ? 'is-down' : '') + '">' + rateCellText(changeRate, false) + '</td>',
+      '<td>' + amountTurnoverText(quote, code) + '</td>',
+      '<td>' + formatPrice(quoteField(quote, ['week52High', 'week52_high']), code) + '</td>',
+      '<td>' + formatPrice(quoteField(quote, ['week52Low', 'week52_low']), code) + '</td>',
+      '<td class="my-wl-industry" title="' + escapeAttr(industry) + '">' + escapeHtml(industry) + '</td>'
+    ];
   }
   function watchlistRows(items) {
     return items.map(function (item) {
       var name = displayName(item);
       var quote = state.quotes[item.code] || {};
-      var changeRate = quoteField(quote, ['changeRate', 'change_rate', 'change_rate_pct']);
-      var price = quoteField(quote, ['price', 'currentPrice', 'stck_prpr']);
-      var change = quoteField(quote, ['change', 'changeValue', 'prdy_vrss']);
-      var high = quoteField(quote, ['high', 'highPrice', 'high_price', 'stck_hgpr']);
-      var low = quoteField(quote, ['low', 'lowPrice', 'low_price', 'stck_lwpr']);
-      var open = quoteField(quote, ['open', 'openPrice', 'open_price', 'stck_oprc']);
-      return '<tr class="my-watchlist-row' + (state.selectedCode === item.code ? ' is-selected' : '') + '" data-my-row="' + escapeAttr(item.code) + '" tabindex="0" role="button"><th><span class="my-watchlist-name">' + stockIconHtml(item) + '<span><strong>' + escapeHtml(name) + '</strong><small>' + escapeHtml(item.code) + '</small></span></span></th><td>' + formatPrice(price, item.code) + '</td><td class="' + signClass(changeRate) + '">' + (changeRate == null ? '-' : formatSigned(changeRate, 2) + '%') + (change != null ? '<small>' + formatSigned(change, /^US:/i.test(item.code) ? 2 : 0) + '</small>' : '') + '</td><td>' + formatNumber(tableVolume(quote), 0) + '</td><td>' + formatPrice(high, item.code) + '</td><td>' + formatPrice(low, item.code) + '</td><td>' + tableMarketCap(quote, item.code) + '</td><td>' + formatPrice(open, item.code) + '</td></tr>';
+      return '<tr class="my-watchlist-row' + (state.selectedCode === item.code ? ' is-selected' : '') + '" data-my-row="' + escapeAttr(item.code) + '" tabindex="0" role="button"><th><span class="my-watchlist-name">' + stockIconHtml(item) + '<span><strong>' + escapeHtml(name) + '</strong><small>' + escapeHtml(item.code) + '</small></span></span></th>' + boardCells(item, quote).join('') + '</tr>';
     }).join('');
   }
   function groupedWatchlist(items) {
@@ -365,7 +436,7 @@
       var collapsed = !!group.collapsed;
       return '<section class="my-watchlist-group' + (collapsed ? ' is-collapsed' : '') + '" data-my-group="' + escapeAttr(group.id) + '">'
         + '<button type="button" class="my-watchlist-group-toggle" data-my-group-toggle="' + escapeAttr(group.id) + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '"><span><strong>' + escapeHtml(group.name || '기본') + '</strong><small>' + entry.items.length + '종목</small></span><i aria-hidden="true"></i></button>'
-        + '<div class="my-watchlist-group-body"><div class="my-watchlist-scroll"><table class="my-watchlist-table"><thead><tr><th>종목명</th><th>현재가</th><th>전일대비</th><th>거래량</th><th>고가</th><th>저가</th><th>시가총액</th><th>시가</th></tr></thead><tbody>' + watchlistRows(entry.items) + '</tbody></table></div></div></section>';
+        + '<div class="my-watchlist-group-body"><div class="my-watchlist-scroll"><table class="my-watchlist-table my-wl-board"><thead><tr><th>종목</th><th>현재가</th><th>거래대금</th><th>시가총액</th><th>거래량</th><th>상승률</th><th>하락률</th><th>거래대금회전율</th><th>52주 최고가</th><th>52주 최저가</th><th>업종</th></tr></thead><tbody>' + watchlistRows(entry.items) + '</tbody></table></div></div></section>';
     }).join('');
   }
   function updateWatchlistVisibility() {
@@ -380,20 +451,17 @@
     state.quotes[code] = Object.assign({}, state.quotes[code] || {}, quote);
     var row = mount && mount.querySelector('[data-my-row="' + String(code).replace(/["\\]/g, '\\$&') + '"]');
     if (!row) return;
+    var item = global.Watchlist.getList().filter(function (candidate) { return candidate.code === code; })[0];
+    if (!item) return;
     var cells = row.querySelectorAll('td');
-    if (cells.length < 7) return;
-    var merged = state.quotes[code];
-    var changeRate = quoteField(merged, ['changeRate', 'change_rate', 'change_rate_pct']);
-    var change = quoteField(merged, ['change', 'changeValue', 'prdy_vrss']);
-    cells[0].textContent = formatPrice(quoteField(merged, ['price', 'currentPrice', 'stck_prpr']), code);
-    cells[1].className = signClass(changeRate);
-    cells[1].innerHTML = changeRate == null ? '-' : escapeHtml(formatSigned(changeRate, 2) + '%')
-      + (change == null ? '' : '<small>' + escapeHtml(formatSigned(change, /^US:/i.test(code) ? 2 : 0)) + '</small>');
-    cells[2].textContent = formatNumber(tableVolume(merged), 0);
-    cells[3].textContent = formatPrice(quoteField(merged, ['high', 'highPrice', 'high_price', 'stck_hgpr']), code);
-    cells[4].textContent = formatPrice(quoteField(merged, ['low', 'lowPrice', 'low_price', 'stck_lwpr']), code);
-    cells[5].textContent = tableMarketCap(merged, code);
-    cells[6].textContent = formatPrice(quoteField(merged, ['open', 'openPrice', 'open_price', 'stck_oprc']), code);
+    var next = boardCells(item, state.quotes[code]);
+    if (cells.length !== next.length) return;
+    next.forEach(function (html, index) {
+      var holder = document.createElement('tr');
+      holder.innerHTML = html;
+      cells[index].className = holder.firstChild.className;
+      cells[index].innerHTML = holder.firstChild.innerHTML;
+    });
     if (code === state.selectedCode && state.analyses[code]) updateSelectedQuote(code);
   }
   function updateSelectedQuote(code) {
@@ -945,15 +1013,10 @@
       var row = event.target.closest('[data-my-row]');
       if (row) {
         var rowItem = itemByCode(row.getAttribute('data-my-row'));
+        // 2026-12-21: 분석은 개별 종목 페이지에서 한다(관심종목 서랍과 같은 이동 규칙).
         if (rowItem) {
-          state.selectedCode = rowItem.code;
-          state.selectedItem = rowItem;
-          state.watchlistCollapsed = true;
-          var input = document.getElementById('myStockInput');
-          if (input) input.value = displayName(rowItem);
-          updateInputLogo(rowItem);
-          delete state.analyses[rowItem.code];
-          render();
+          global.location.href = '/page/stock-search?code=' + encodeURIComponent(rowItem.code)
+            + '&name=' + encodeURIComponent(displayName(rowItem)) + '&from=my';
         }
         return;
       }
@@ -1006,6 +1069,12 @@
     if (!mount) return;
     renderShell();
     wire();
+    // 업종 열은 공통 업종 분류(NineAPI.industryMap)가 로드된 뒤에 채운다. 실패해도 표는 '-'로 정상 표시된다.
+    if (global.NineAPI && global.NineAPI.industryMap) {
+      global.NineAPI.industryMap().then(function () {
+        if (global.Watchlist && global.Watchlist.isReady()) buildWatchlistTable(global.Watchlist.getList());
+      }).catch(function () {});
+    }
     waitForWatchlist().then(function () { render(); }).catch(function () {
       var status = document.getElementById('myDashboardStatus');
       if (!status) return;

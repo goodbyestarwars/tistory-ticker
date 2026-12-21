@@ -389,6 +389,21 @@ html.dark #my-dashboard .my-shape-badge.is-down { background: rgba(var(--dk-down
   scrollbar-gutter: stable;
 }
 #my-dashboard .my-watchlist-table { min-width: 0; }
+#my-dashboard .my-watchlist-groups { grid-template-columns: minmax(0, 1fr); }
+#my-dashboard .my-watchlist-show[hidden] { display: none; }
+/* 2026-12-21 종목판형 11열: 가로 스크롤을 열고 종목 열을 고정한다. */
+#my-dashboard .my-watchlist-scroll { overflow-x: auto; }
+#my-dashboard .my-watchlist-table.my-wl-board { min-width: 980px; table-layout: auto; }
+#my-dashboard .my-watchlist-table.my-wl-board th:first-child,
+#my-dashboard .my-watchlist-table.my-wl-board td:first-child { width: auto; min-width: 128px; }
+#my-dashboard .my-watchlist-table.my-wl-board tbody th { position: sticky; left: 0; z-index: 1; background: inherit; }
+#my-dashboard .my-watchlist-table.my-wl-board tbody tr { background: rgb(255, 254, 252); }
+#my-dashboard .my-watchlist-table.my-wl-board tbody tr:hover,
+#my-dashboard .my-watchlist-table.my-wl-board tbody tr.is-selected { background: #f7faff; }
+#my-dashboard .my-watchlist-table.my-wl-board .my-wl-industry { max-width: 120px; }
+html.dark #my-dashboard .my-watchlist-table.my-wl-board tbody tr { background: var(--dk-card); }
+html.dark #my-dashboard .my-watchlist-table.my-wl-board tbody tr:hover,
+html.dark #my-dashboard .my-watchlist-table.my-wl-board tbody tr.is-selected { background: var(--dk-inner); }
 #my-dashboard .my-watchlist-table th,
 #my-dashboard .my-watchlist-table td {
   min-width: 0;
