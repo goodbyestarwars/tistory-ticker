@@ -2273,7 +2273,7 @@
     activeView = 'company'; // 새 검색마다 기업정보 탭으로 리셋
     // 2026-12-20 사용자: 탭 줄을 요약 카드 띠(스토리·판정·반대매매 점검) 아래로 내린다 - 띠는 탭과 무관하게 항상 보인다.
     if (!selectedIsEtf) html += buildStockStoryPlaceholder(data.code);
-    html += buildViewTabs();
+    html += buildViewTabs(selectedIsEtf);
     html += '<div class="ff-view" id="ffViewCompany">';
     if (!selectedIsEtf) html += buildCompanyProfilePlaceholder(data.code);
     html += buildSummaryBox(data, entry, techScore, fundamentals, chartData);
@@ -2306,6 +2306,7 @@
     html += buildChartSection(chartData, techScore);
     html += '</div>';
     html += '<div class="ff-view" id="ffViewMomentum" hidden></div>';
+    html += '<div class="ff-view" id="ffViewDisclosure" hidden></div>';
     html += '<div class="ff-view" id="ffViewSim" hidden></div>';
 
     box.innerHTML = html;
@@ -2371,13 +2372,72 @@
   // 카드 자체가 옥상/사다리/로비/지하실까지 딸린 큰 위젯이 되면서 수급 탭이 너무 길어져
   // 별도 탭으로 분리(사용자 요청).
 
-  function buildViewTabs() {
+  // ---- 공시 탭 (2026-12-22): DART 종목별 최근 1년 공시, 탭을 처음 열 때만 /stock-disclosures 호출 ----
+  var disclosureCache = {};
+
+  function fetchDisclosures(code) {
+    if (disclosureCache[code]) return Promise.resolve(disclosureCache[code]);
+    // 우선주는 보통주의 공시를 본다 - 회사 소개 자료의 기준 코드(sourceCode)를 우선 쓴다.
+    return fetchCompanyProfile(code).then(function (p) { return p && p.sourceCode || code; }, function () { return code; })
+      .then(function (baseCode) {
+        return fetchJson(KIWOOM_VM_URL + '/stock-disclosures/' + encodeURIComponent(baseCode), 20000);
+      }).then(function (envelope) {
+        var data = envelope && envelope.data ? envelope.data : envelope;
+        disclosureCache[code] = data;
+        return data;
+      });
+  }
+
+  function buildDisclosureHtml(data, shown) {
+    var items = data && data.items || [];
+    if (!items.length) {
+      return '<div class="ff-hint">' + escapeHtml(data && data.reason || '최근 1년 공시가 없습니다.') + '</div>';
+    }
+    var limit = shown || 40, html = '', year = '';
+    items.slice(0, limit).forEach(function (item) {
+      var y = String(item.date).slice(0, 4);
+      if (y !== year) { year = y; html += '<div class="ff-disc-year">' + escapeHtml(y) + '년</div>'; }
+      var d = String(item.date).split('-');
+      var url = safeExternalUrl(item.url);
+      html += '<div class="ff-disc-row">'
+        + '<time datetime="' + escapeAttr(item.date) + '">' + Number(d[1]) + '월 ' + Number(d[2]) + '일</time>'
+        + '<div class="ff-disc-body"><strong>' + escapeHtml(item.title) + (item.corrected ? ' <em>정정</em>' : '') + '</strong>'
+        + (item.detail ? '<span>' + escapeHtml(item.detail) + '</span>' : '') + '</div>'
+        + (url ? '<a href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' : '')
+        + '</div>';
+    });
+    if (items.length > limit) {
+      html += '<button type="button" class="ui-btn ff-disc-more" data-more="' + (limit + 40) + '">더 보기 (' + (items.length - limit) + '건)</button>';
+    }
+    return '<div class="ff-disc-list">' + html + '</div>'
+      + '<div class="ff-footnote">' + escapeHtml(data.basisNote || '') + (data.truncated ? ' 최근 300건까지만 표시합니다.' : '') + '</div>';
+  }
+
+  function loadDisclosures(mount, code) {
+    mount.innerHTML = '<div class="ff-hint">공시를 불러오는 중...</div>';
+    fetchDisclosures(code).then(function (data) {
+      if (!document.body.contains(mount)) return;
+      function paint(shown) {
+        mount.innerHTML = buildDisclosureHtml(data, shown);
+        var more = mount.querySelector('.ff-disc-more');
+        if (more) more.addEventListener('click', function () { paint(Number(more.getAttribute('data-more'))); });
+      }
+      paint(40);
+    }).catch(function () {
+      if (!document.body.contains(mount)) return;
+      mount.innerHTML = '<div class="ff-hint">공시를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>';
+      delete mount.dataset.loaded;
+    });
+  }
+
+  function buildViewTabs(isEtf) {
     return '<div class="ff-view-tabs">'
       + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab active" data-view="company">기업정보</button>'
       + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="flow">수급</button>'
       + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="apt">매물대</button>'
       + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="chart">차트</button>'
       + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="momentum">모멘텀</button>'
+      + (isEtf ? '' : '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="disclosure">공시</button>')
       + '<button type="button" class="ui-btn ui-btn-tab ff-view-tab" data-view="sim">과거 시뮬레이션</button>'
       + '</div>';
   }
@@ -2389,6 +2449,7 @@
     var chartBox = box.querySelector('#ffViewChart');
     var companyBox = box.querySelector('#ffViewCompany');
     var momentumBox = box.querySelector('#ffViewMomentum');
+    var discBox = box.querySelector('#ffViewDisclosure');
     var simBox = box.querySelector('#ffViewSim');
     tabs.forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -2401,6 +2462,11 @@
         if (aptBox) aptBox.hidden = view !== 'apt';
         if (chartBox) chartBox.hidden = view !== 'chart';
         if (momentumBox) momentumBox.hidden = view !== 'momentum';
+        if (discBox) discBox.hidden = view !== 'disclosure';
+        if (view === 'disclosure' && discBox && !discBox.dataset.loaded) {
+          discBox.dataset.loaded = '1';
+          loadDisclosures(discBox, code);
+        }
         if (simBox) simBox.hidden = view !== 'sim';
         if (view === 'momentum' && momentumBox && !momentumBox.dataset.loaded) {
           momentumBox.dataset.loaded = '1';

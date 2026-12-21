@@ -3215,3 +3215,24 @@ html.dark #foreign-flow .ff-sim-personal {
   background: var(--dk-inner);
 }
 html.dark :is(#foreign-flow, .ff-vp-host) :is(.ff-vp-an, .ff-chart) { border-color: var(--dk-line); }
+
+/* 공시 탭 (2026-12-22) */
+#foreign-flow .ff-disc-list { padding: var(--ui-card-padding, 8px 0); }
+#foreign-flow .ff-disc-year { margin: 18px 0 6px; color: #475569; font-size: 14px; font-weight: 700; }
+#foreign-flow .ff-disc-year:first-child { margin-top: 4px; }
+#foreign-flow .ff-disc-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 11px 0; border-bottom: 1px solid var(--ui-border, #e5e5ea); }
+#foreign-flow .ff-disc-row time { color: #94a3b8; font-size: 12px; line-height: 1.6; white-space: nowrap; }
+#foreign-flow .ff-disc-body strong { display: block; color: #1e293b; font-size: 14px; font-weight: 700; line-height: 1.5; }
+#foreign-flow .ff-disc-body strong em { margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 10px; font-style: normal; font-weight: 700; }
+#foreign-flow .ff-disc-body span { display: block; margin-top: 2px; color: #64748b; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+#foreign-flow .ff-disc-row a { color: #214f84; font-size: 11px; font-weight: 700; white-space: nowrap; text-decoration: none; }
+#foreign-flow .ff-disc-more { display: block; width: 100%; margin: 14px 0 4px; }
+html.dark #foreign-flow .ff-disc-year { color: var(--dk-sub); }
+html.dark #foreign-flow .ff-disc-row { border-bottom-color: var(--dk-line); }
+html.dark #foreign-flow .ff-disc-body strong { color: var(--dk-text); }
+html.dark #foreign-flow .ff-disc-body span, html.dark #foreign-flow .ff-disc-row time { color: var(--dk-sub); }
+html.dark #foreign-flow .ff-disc-row a { color: #8dbbe7; }
+@media (max-width: 640px) {
+  #foreign-flow .ff-disc-row { grid-template-columns: 58px minmax(0, 1fr); gap: 8px; }
+  #foreign-flow .ff-disc-row a { grid-column: 2; }
+}
