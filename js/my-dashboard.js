@@ -168,9 +168,10 @@
   function renderShell() {
     mount.innerHTML = '<header class="my-dashboard-head">'
       + '<div class="my-head-text"><span class="my-dashboard-eyebrow">MY PORTFOLIO</span><h2>MY 관심종목</h2><p>내 관심종목의 시세와 거래 흐름을 한눈에 보고, 종목을 누르면 상세 분석으로 이동합니다.</p></div>'
-      + '<div class="my-head-actions"><span class="my-wl-count"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></g></svg><small data-my-watchlist-count>0종목</small></span><button type="button" class="my-wl-add-btn" data-my-watchlist-add aria-label="관심종목 추가" title="관심종목 추가"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g></svg></button></div></header>'
+      + '<div class="my-head-actions"><span class="my-wl-count"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></g></svg><small data-my-watchlist-count>0종목</small></span><button type="button" class="my-wl-add-btn" data-my-group-add aria-label="그룹 추가" title="그룹 추가"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></g></svg></button><button type="button" class="my-wl-add-btn" data-my-watchlist-add aria-label="관심종목 추가" title="관심종목 추가"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g></svg></button></div></header>'
       + '<div class="my-watchlist-wrap"><section class="my-watchlist-panel"><div class="my-watchlist-groups" data-my-watchlist-table></div></section><button type="button" class="my-watchlist-show" data-my-watchlist-show hidden>관심종목 보기</button></div>'
       + '<div class="my-watchlist-modal" data-my-watchlist-modal hidden><div class="my-watchlist-modal-backdrop" data-my-watchlist-close></div><section class="my-watchlist-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="myWatchlistModalTitle"><div class="my-watchlist-modal-head"><strong id="myWatchlistModalTitle">관심종목 추가</strong><button type="button" class="my-watchlist-modal-close" data-my-watchlist-close aria-label="관심종목 추가 창 닫기">×</button></div><p>국내 종목명·6자리 코드 또는 미국 티커를 입력하세요.</p><div class="my-watchlist-modal-row"><input id="myWatchlistAddInput" list="myWatchlistAddOptions" type="search" placeholder="예: 삼성전자, 005930, AAPL" autocomplete="off"><datalist id="myWatchlistAddOptions"></datalist><button type="button" data-my-watchlist-add-confirm>추가</button></div><p class="my-watchlist-modal-message" data-my-watchlist-modal-message hidden></p></section></div>'
+      + '<div class="my-watchlist-modal" data-my-group-modal hidden><div class="my-watchlist-modal-backdrop" data-my-group-close></div><section class="my-watchlist-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="myGroupModalTitle"><div class="my-watchlist-modal-head"><strong id="myGroupModalTitle">그룹 추가</strong><button type="button" class="my-watchlist-modal-close" data-my-group-close aria-label="그룹 추가 창 닫기">×</button></div><p>관심종목을 묶을 그룹 이름을 입력하세요. 서랍의 그룹과 같이 저장됩니다.</p><div class="my-watchlist-modal-row"><input id="myGroupAddInput" type="text" maxlength="20" placeholder="예: 반도체, 단타, 장기" autocomplete="off"><button type="button" data-my-group-add-confirm>추가</button></div><p class="my-watchlist-modal-message" data-my-group-modal-message hidden></p></section></div>'
       + '<div class="my-search-panel"><label for="myStockInput">분석할 종목</label><div class="my-search-row"><div class="my-input-wrap"><span class="my-input-logo" data-my-input-logo aria-hidden="true"><span data-my-input-initials>종목</span><img data-my-input-image alt="" hidden></span><input id="myStockInput" list="myStockOptions" type="search" placeholder="종목명, 종목코드 또는 미국 티커 입력" autocomplete="off"><datalist id="myStockOptions"></datalist></div><button type="button" data-my-load aria-label="입력한 종목 불러오기"><svg class="my-load-icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g></svg><span>불러오기</span></button></div><p>검색·조회는 분석 전용이며 보유정보를 저장할 때만 계정 데이터가 변경됩니다.</p></div>'
       + '<div id="myDashboardStatus" class="my-dashboard-status">분석할 종목을 입력하세요.</div>'
       + '<main class="my-dashboard-detail" id="myDashboardDetail"></main>';
@@ -391,8 +392,133 @@
     return items.map(function (item) {
       var name = displayName(item);
       var quote = state.quotes[item.code] || {};
-      return '<tr class="my-watchlist-row' + (state.selectedCode === item.code ? ' is-selected' : '') + '" data-my-row="' + escapeAttr(item.code) + '" tabindex="0" role="button"><th><span class="my-watchlist-name">' + stockIconHtml(item) + '<span><strong>' + escapeHtml(name) + '</strong><small>' + escapeHtml(item.code) + '</small></span></span></th>' + boardCells(item, quote).join('') + '</tr>';
+      return '<tr class="my-watchlist-row' + (state.selectedCode === item.code ? ' is-selected' : '') + '" data-my-row="' + escapeAttr(item.code) + '" tabindex="0" role="button" draggable="true"><th><span class="my-watchlist-name">' + stockIconHtml(item) + '<span><strong>' + escapeHtml(name) + '</strong><small>' + escapeHtml(item.code) + '</small></span><button type="button" class="my-wl-move" data-my-move="' + escapeAttr(item.code) + '" aria-label="그룹 이동" title="그룹 이동"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4 3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></g></svg></button></span></th>' + boardCells(item, quote).join('') + '</tr>';
     }).join('');
+  }
+  // ---- 그룹 추가·삭제·종목 이동 (2026-12-21) ----
+  // 저장·서랍 동기화는 Watchlist 모듈(addGroup/removeGroup/moveStock)이 맡는다. 여기서는 화면만 다룬다.
+  var GROUP_MESSAGES = { login: '로그인 후 사용할 수 있습니다.', invalid: '그룹 이름을 입력해 주세요.', full: '그룹은 최대 20개까지 만들 수 있습니다.', exists: '같은 이름의 그룹이 이미 있습니다.' };
+  function groupModalMessage(text) {
+    var out = mount.querySelector('[data-my-group-modal-message]');
+    if (!out) return;
+    out.textContent = text || '';
+    out.hidden = !text;
+  }
+  function openGroupModal(open) {
+    var modal = mount.querySelector('[data-my-group-modal]');
+    var input = document.getElementById('myGroupAddInput');
+    if (!modal) return;
+    groupModalMessage('');
+    modal.hidden = !open;
+    if (open && input) { input.value = ''; input.focus(); }
+  }
+  function submitGroupModal() {
+    var input = document.getElementById('myGroupAddInput');
+    var result = global.Watchlist.addGroup(input && input.value);
+    if (!result.ok) { groupModalMessage(GROUP_MESSAGES[result.reason] || '그룹을 만들지 못했습니다.'); return; }
+    openGroupModal(false);
+    render();
+  }
+  function deleteGroup(groupId) {
+    var group = global.Watchlist.getGroups().filter(function (g) { return g.id === groupId; })[0];
+    if (!group) return;
+    if (!global.confirm('“' + group.name + '” 그룹을 삭제할까요?\n그룹 안의 관심종목은 삭제되지 않고 기본 그룹으로 이동합니다.')) return;
+    global.Watchlist.removeGroup(groupId);
+    render();
+  }
+  function moveTo(code, groupId, beforeCode) {
+    var result = global.Watchlist.moveStock(code, groupId, beforeCode);
+    if (result.ok) render();
+    return result;
+  }
+  var moveMenu = null;
+  function closeMoveMenu() {
+    if (moveMenu) { moveMenu.remove(); moveMenu = null; }
+  }
+  function openMoveMenu(button) {
+    var code = button.getAttribute('data-my-move');
+    var item = itemByCode(code);
+    var wasOpen = moveMenu && moveMenu.getAttribute('data-for') === code;
+    closeMoveMenu();
+    if (!item || wasOpen) return;
+    var current = item.groupId || 'default';
+    moveMenu = document.createElement('div');
+    moveMenu.className = 'my-wl-move-menu';
+    moveMenu.setAttribute('role', 'menu');
+    moveMenu.setAttribute('data-for', code);
+    moveMenu.innerHTML = '<p>그룹 이동</p>' + global.Watchlist.getGroups().map(function (group) {
+      return '<button type="button" role="menuitem" data-my-move-to="' + escapeAttr(group.id) + '"' + (group.id === current ? ' disabled' : '') + '>' + escapeHtml(group.name || '기본') + (group.id === current ? ' <small>현재</small>' : '') + '</button>';
+    }).join('');
+    document.body.appendChild(moveMenu);
+    var rect = button.getBoundingClientRect();
+    var width = moveMenu.offsetWidth;
+    var left = Math.max(8, Math.min(rect.right - width, global.innerWidth - width - 8));
+    var top = rect.bottom + 6;
+    if (top + moveMenu.offsetHeight > global.innerHeight - 8) top = Math.max(8, rect.top - moveMenu.offsetHeight - 6);
+    moveMenu.style.left = left + 'px';
+    moveMenu.style.top = top + 'px';
+    moveMenu.addEventListener('click', function (event) {
+      var target = event.target.closest('[data-my-move-to]');
+      if (!target || target.disabled) return;
+      var groupId = target.getAttribute('data-my-move-to');
+      closeMoveMenu();
+      moveTo(code, groupId, null);
+    });
+  }
+  // 마우스 드래그: 행을 다른 그룹 표나 같은 표의 다른 행 위에 놓는다(터치는 이동 버튼 사용).
+  function wireDragAndDrop() {
+    var dragCode = null;
+    function clearMarks() {
+      mount.querySelectorAll('.is-dragging, .is-drop-target, .is-drop-before, .is-drop-after').forEach(function (el) {
+        el.classList.remove('is-dragging', 'is-drop-target', 'is-drop-before', 'is-drop-after');
+      });
+    }
+    mount.addEventListener('dragstart', function (event) {
+      var row = event.target.closest && event.target.closest('[data-my-row]');
+      if (!row) return;
+      dragCode = row.getAttribute('data-my-row');
+      row.classList.add('is-dragging');
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', dragCode);
+    });
+    mount.addEventListener('dragend', function () { dragCode = null; clearMarks(); });
+    function dropInfo(event) {
+      var section = event.target.closest && event.target.closest('[data-my-group]');
+      if (!section || !dragCode) return null;
+      var row = event.target.closest('[data-my-row]');
+      var before = null;
+      var after = false;
+      if (row && row.getAttribute('data-my-row') !== dragCode) {
+        var box = row.getBoundingClientRect();
+        after = event.clientY > box.top + box.height / 2;
+        var next = after ? row.nextElementSibling : row;
+        before = next && next.getAttribute ? next.getAttribute('data-my-row') : null;
+      }
+      return { section: section, groupId: section.getAttribute('data-my-group'), row: row, before: before, after: after };
+    }
+    mount.addEventListener('dragover', function (event) {
+      var info = dropInfo(event);
+      if (!info) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      mount.querySelectorAll('.is-drop-target, .is-drop-before, .is-drop-after').forEach(function (el) {
+        el.classList.remove('is-drop-target', 'is-drop-before', 'is-drop-after');
+      });
+      info.section.classList.add('is-drop-target');
+      if (info.row && info.row.getAttribute('data-my-row') !== dragCode) info.row.classList.add(info.after ? 'is-drop-after' : 'is-drop-before');
+    });
+    mount.addEventListener('drop', function (event) {
+      var info = dropInfo(event);
+      if (!info) return;
+      event.preventDefault();
+      var code = dragCode;
+      dragCode = null;
+      clearMarks();
+      moveTo(code, info.groupId, info.before);
+    });
+    document.addEventListener('click', function (event) {
+      if (moveMenu && !event.target.closest('.my-wl-move-menu') && !event.target.closest('[data-my-move]')) closeMoveMenu();
+    });
   }
   function groupedWatchlist(items) {
     var groups = global.Watchlist && global.Watchlist.getGroups ? global.Watchlist.getGroups() : [];
@@ -407,7 +533,7 @@
       }
       byId[id].items.push(item);
     });
-    return groups.map(function (group) { return byId[group.id]; }).filter(function (entry) { return entry && entry.items.length; });
+    return groups.map(function (group) { return byId[group.id]; }).filter(Boolean);
   }
   function watchlistState() {
     if (global.Watchlist && typeof global.Watchlist.getStatus === 'function') return global.Watchlist.getStatus();
@@ -436,9 +562,9 @@
     tableMount.innerHTML = groupedWatchlist(items).map(function (entry) {
       var group = entry.group;
       var collapsed = !!group.collapsed;
-      return '<section class="my-watchlist-group' + (collapsed ? ' is-collapsed' : '') + '" data-my-group="' + escapeAttr(group.id) + '">'
-        + '<button type="button" class="my-watchlist-group-toggle" data-my-group-toggle="' + escapeAttr(group.id) + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '"><span><strong>' + escapeHtml(group.name || '기본') + '</strong><small>' + entry.items.length + '종목</small></span><i aria-hidden="true"></i></button>'
-        + '<div class="my-watchlist-group-body"><div class="my-watchlist-scroll"><table class="my-watchlist-table my-wl-board"><thead><tr><th>종목</th><th>현재가</th><th>거래대금</th><th>시가총액</th><th>거래량</th><th>상승률</th><th>하락률</th><th>거래대금회전율</th><th>52주 최고가</th><th>52주 최저가</th><th>업종</th></tr></thead><tbody>' + watchlistRows(entry.items) + '</tbody></table></div></div></section>';
+      return '<section class="my-watchlist-group' + (collapsed ? ' is-collapsed' : '') + (entry.items.length ? '' : ' is-empty') + '" data-my-group="' + escapeAttr(group.id) + '">'
+        + '<div class="my-watchlist-group-head"><button type="button" class="my-watchlist-group-toggle" data-my-group-toggle="' + escapeAttr(group.id) + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '"><span><strong>' + escapeHtml(group.name || '기본') + '</strong><small>' + entry.items.length + '종목</small></span><i aria-hidden="true"></i></button>' + (group.id === 'default' ? '' : '<button type="button" class="my-wl-group-del" data-my-group-delete="' + escapeAttr(group.id) + '" aria-label="그룹 삭제" title="그룹 삭제"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></g></svg></button>') + '</div>'
+        + '<div class="my-watchlist-group-body"><div class="my-watchlist-scroll"><table class="my-watchlist-table my-wl-board"><thead><tr><th>종목</th><th>현재가</th><th>거래대금</th><th>시가총액</th><th>거래량</th><th>상승률</th><th>하락률</th><th>거래대금회전율</th><th>52주 최고가</th><th>52주 최저가</th><th>업종</th></tr></thead><tbody data-my-group-drop="' + escapeAttr(group.id) + '">' + (entry.items.length ? watchlistRows(entry.items) : '<tr class="my-wl-empty-row"><td colspan="11">이 그룹에 종목이 없습니다. 종목을 끌어다 놓거나 이동 버튼으로 옮기세요.</td></tr>') + '</tbody></table></div></div></section>';
     }).join('');
   }
   function updateWatchlistVisibility() {
@@ -998,6 +1124,15 @@
       }
       var load = event.target.closest('[data-my-load]');
       if (load) { selectedFromInput(); return; }
+      var moveBtn = event.target.closest('[data-my-move]');
+      if (moveBtn) { event.stopPropagation(); openMoveMenu(moveBtn); return; }
+      closeMoveMenu();
+      var groupAddBtn = event.target.closest('[data-my-group-add]');
+      if (groupAddBtn) { openGroupModal(true); return; }
+      if (event.target.closest('[data-my-group-close]')) { openGroupModal(false); return; }
+      if (event.target.closest('[data-my-group-add-confirm]')) { submitGroupModal(); return; }
+      var groupDel = event.target.closest('[data-my-group-delete]');
+      if (groupDel) { deleteGroup(groupDel.getAttribute('data-my-group-delete')); return; }
       var addWatchlist = event.target.closest('[data-my-watchlist-add]');
       if (addWatchlist) { openWatchlistAddModal(); return; }
       var closeWatchlistModal = event.target.closest('[data-my-watchlist-close]');
@@ -1052,10 +1187,14 @@
         }
       }
     });
+    wireDragAndDrop();
     mount.addEventListener('keydown', function (event) {
       if (event.target.id === 'myStockInput' && event.key === 'Enter') { event.preventDefault(); selectedFromInput(); }
       if (event.target.id === 'myWatchlistAddInput' && event.key === 'Enter') { event.preventDefault(); addFromWatchlistModal(); }
       if (event.target.id === 'myWatchlistAddInput' && event.key === 'Escape') { event.preventDefault(); closeWatchlistAddModal(); }
+      if (event.target.id === 'myGroupAddInput' && event.key === 'Enter') { event.preventDefault(); submitGroupModal(); }
+      if (event.target.id === 'myGroupAddInput' && event.key === 'Escape') { event.preventDefault(); openGroupModal(false); }
+      if (event.key === 'Escape') closeMoveMenu();
     });
     global.addEventListener('watchlist:changed', function () { render(); });
     global.addEventListener('watchlist:state', function (event) {

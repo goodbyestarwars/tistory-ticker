@@ -295,6 +295,64 @@
     return { ok: true, collapsed: !!collapsed };
   }
 
+  // 2026-12-21 MY 화면용 그룹 공개 API. 서랍(.wl-group)과 같은 remoteState·서버 저장을 쓰므로
+  // 어느 쪽에서 바꿔도 같은 계정 목록이 유지된다. 서랍이 이 페이지에 있으면 즉시 다시 그린다.
+  var MAX_GROUPS = 20;
+  function commitGroupChange(container) {
+    persistRemoteState(container);
+    if (container) render(container);
+    notifyChanged();
+  }
+  function addGroup(name) {
+    if (!remoteReady || !authState.authenticated) return { ok: false, reason: 'login' };
+    var clean = String(name || '').trim().slice(0, 20);
+    if (!clean) return { ok: false, reason: 'invalid' };
+    var groups = loadGroups();
+    if (groups.length >= MAX_GROUPS) return { ok: false, reason: 'full' };
+    if (groups.some(function (group) { return group.name === clean; })) return { ok: false, reason: 'exists' };
+    var id = 'group-' + Date.now();
+    groups.push({ id: id, name: clean, collapsed: false });
+    remoteState.groups = groups;
+    commitGroupChange(document.querySelector(CONTAINER_SELECTOR));
+    return { ok: true, id: id };
+  }
+  function removeGroup(groupId) {
+    if (!remoteReady || !authState.authenticated) return { ok: false, reason: 'login' };
+    if (!groupId || groupId === DEFAULT_GROUP_ID) return { ok: false, reason: 'default' };
+    var groups = loadGroups();
+    if (!groups.some(function (group) { return group.id === groupId; })) return { ok: false, reason: 'not-found' };
+    remoteState.groups = groups.filter(function (group) { return group.id !== groupId; });
+    remoteState.items = loadList().map(function (item) {
+      if ((item.groupId || DEFAULT_GROUP_ID) === groupId) item.groupId = DEFAULT_GROUP_ID;
+      return item;
+    });
+    commitGroupChange(document.querySelector(CONTAINER_SELECTOR));
+    return { ok: true };
+  }
+  // 종목을 다른 그룹으로 옮기거나 같은 그룹 안에서 순서를 바꾼다. beforeCode가 없으면 그룹 맨 끝.
+  function moveStock(code, groupId, beforeCode) {
+    if (!remoteReady || !authState.authenticated) return { ok: false, reason: 'login' };
+    if (!loadGroups().some(function (group) { return group.id === groupId; })) return { ok: false, reason: 'group' };
+    var list = loadList();
+    var item = list.filter(function (it) { return it.code === code; })[0];
+    if (!item) return { ok: false, reason: 'not-found' };
+    list = list.filter(function (it) { return it.code !== code; });
+    item.groupId = groupId;
+    var index = -1;
+    if (beforeCode && beforeCode !== code) {
+      index = list.map(function (it) { return it.code; }).indexOf(beforeCode);
+    }
+    if (index < 0) {
+      var last = -1;
+      list.forEach(function (it, i) { if ((it.groupId || DEFAULT_GROUP_ID) === groupId) last = i; });
+      index = last + 1;
+    }
+    list.splice(index, 0, item);
+    remoteState.items = list;
+    commitGroupChange(document.querySelector(CONTAINER_SELECTOR));
+    return { ok: true };
+  }
+
   // Only private, read-only account GETs may retry one timed-out attempt.
   // Writes and authentication failures never retry through this helper.
   function fetchAccountRead(url) {
@@ -1606,6 +1664,9 @@
     remove: removeStock,
     has: hasStock,
     updateHolding: updateHolding,
+    addGroup: addGroup,
+    removeGroup: removeGroup,
+    moveStock: moveStock,
     setGroupCollapsed: setGroupCollapsed,
     getList: function () { return loadList(); },
     getGroups: function () { return loadGroups(); },
