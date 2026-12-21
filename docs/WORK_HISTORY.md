@@ -1,3 +1,9 @@
+## 2026-12-22 CME 지수선물 시세를 KIS 해외선물로 교체(네이버 선물 응답 중단 대응)
+- 배경: 네이버 선물 실시간 응답이 12-17부터 비어 나스닥100·S&P500·다우 선물이 멈춤(stale 표시는 #1789).
+- 변경: `commodity_kis.fetch_cme_quote` — 공식 ffcode.mst(CME·최근월 플래그)에서 NQ·ES·YM 근월물 코드를 확인(실측: NQH27·ESH27·YMH27)하고 브렌트와 같은 KIS 해외선물 현재가(HHDFC55010000)로 조회, 거래소 CME·20분 신선도 검증. `foreign_futures`가 이 3종은 KIS를 먼저 쓰고 실패 시 기존 네이버 경로로 폴백. 홈 30분 차트 기록도 같은 값.
+- 검증: `test/test_commodity_kis.py` 7건 통과(근월물 선택·거래소 검증 신규). **미검증: 운영 KIS 계정의 CME 시세 권한** — 권한이 없으면 조회가 실패해 기존과 같이 멈춘 채 stale로 표시됨.
+- 배포: scripts/cloud-vm → 평일 08~20시는 자동배포가 실행 경로 변경을 미룸(20시 이후). 배포 후 `/futures`의 NASDAQ100 updated_at 갱신 여부로 확인.
+
 ## 2026-12-22 MY 관심종목 제목 서체: Black Han Sans 철회 → 사이트 제목 명조
 - 목적: 사용자 지적 — Black Han Sans가 너무 굵고 투박해 놀랐다.
 - 변경: `style.css` 전역 글꼴 예외를 `var(--font-serif)`(시장 브리핑 제목과 같은 명조) 700으로. 추가 웹폰트 로드 코드(`js/my-dashboard.js`)와 Black Han Sans 지정 제거. `js/skin-main.js` 버전 값 갱신.

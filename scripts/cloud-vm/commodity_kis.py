@@ -47,6 +47,61 @@ def front_brent_code():
         return _master['code']
 
 
+# 2026-12-22: 네이버 선물 실시간 응답이 12-17부터 비어 CME 지수선물이 멈췄다. 브렌트와 같은 KIS 해외선물 현재가(HHDFC55010000)로
+# 나스닥100·S&P500·다우 근월물을 받는다. 근월물 코드는 공식 ffcode.mst(거래소 CME, 최근월 플래그)로 확인한다.
+CME_FRONT = {
+    'NASDAQ100': ('NQ', 'E-mini Nasdaq100-'),
+    'SP500': ('ES', 'E-mini S&P500-'),
+    'DOW': ('YM', 'Mini Dow($5)-'),
+}
+_cme_master = {'codes': {}, 'checked': 0}
+
+
+def parse_cme_front_codes(lines):
+    """ffcode.mst 줄에서 CME 지수선물 근월물 코드를 키별로 하나씩 고른다(후보가 하나가 아니면 그 키는 제외)."""
+    found = {key: [] for key in CME_FRONT}
+    for line in lines:
+        code = line[:32].strip()
+        exchange = line[-92:-82].strip()
+        name = line[82:107].strip()
+        if exchange != 'CME' or line[-6:-5] != '1':
+            continue
+        for key, (prefix, name_prefix) in CME_FRONT.items():
+            if code.startswith(prefix) and name.startswith(name_prefix):
+                found[key].append(code)
+    return {key: codes[0] for key, codes in found.items() if len(codes) == 1}
+
+
+def front_cme_codes():
+    if _cme_master['codes'] and time.time() - _cme_master['checked'] < 12 * 3600:
+        return _cme_master['codes']
+    request = urllib.request.Request(MASTER_URL, headers={'User-Agent': '9Pay-market-indicators/1.0'})
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            archive = response.read(3_000_000)
+        with zipfile.ZipFile(io.BytesIO(archive)) as zipped:
+            lines = zipped.read('ffcode.mst').decode('cp949').splitlines()
+        codes = parse_cme_front_codes(lines)
+        if codes:
+            _cme_master.update(codes=codes, checked=time.time())
+        return codes or _cme_master['codes']
+    except Exception:
+        log.exception('KIS CME master unavailable')
+        return _cme_master['codes']
+
+
+def fetch_cme_quote(key):
+    """CME 지수선물(NASDAQ100·SP500·DOW) KIS 현재가. 못 받으면 None(호출부가 다른 경로를 쓴다)."""
+    code = front_cme_codes().get(key)
+    if not code:
+        return None
+    try:
+        return fetch_price(code, exchange='CME')
+    except Exception:
+        log.warning('KIS CME quote unavailable: %s', key)
+        return None
+
+
 def _request(path, tr_id, params):
     key = os.environ.get('KIS_APPKEY', '').strip()
     secret = os.environ.get('KIS_APPSECRET', '').strip()
@@ -73,7 +128,7 @@ def _request(path, tr_id, params):
     return kis_client._with_token_retry(call, token, key, secret)
 
 
-def fetch_price(code):
+def fetch_price(code, exchange='ICE'):
     data = _request('/uapi/overseas-futureoption/v1/quotations/inquire-price',
                     'HHDFC55010000', {'SRS_CD': code})
     row = (data or {}).get('output1') or {}
@@ -88,7 +143,7 @@ def fetch_price(code):
         change = price - float(row['prev_price'])
         high = float(row['high_price'])
         low = float(row['low_price'])
-        if price <= 0 or high < low or row.get('exch_cd') != 'ICE':
+        if price <= 0 or high < low or row.get('exch_cd') != exchange:
             return None
     except (KeyError, TypeError, ValueError):
         return None

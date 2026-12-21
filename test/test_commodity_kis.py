@@ -25,6 +25,29 @@ class CommodityKisTest(unittest.TestCase):
         with patch.object(commodity_kis, '_request', return_value={'output1': sample}):
             self.assertIsNone(commodity_kis.fetch_price('BRNZ26'))
 
+    def test_cme_front_codes_pick_single_recent_contract_per_index(self):
+        def line(code, name, recent, exchange='CME'):
+            body = code.ljust(82) + name.ljust(25)
+            return body.ljust(len(body) + 30) + exchange.ljust(10) + 'x' * 76 + recent + 'y' * 5
+        lines = [line('NQH27', 'E-mini Nasdaq100-202703', '1'), line('NQM27', 'E-mini Nasdaq100-202706', '0'),
+                 line('ESH27', 'E-mini S&P500-202703', '1'), line('ESGH27', 'E-mini S&P500 ESG Futures', '1'),
+                 line('YMH27', 'Mini Dow($5)-202703', '1'), line('NQH27', 'E-mini Nasdaq100-202703', '1', 'ICE')]
+        self.assertEqual(commodity_kis.parse_cme_front_codes(lines), {'NASDAQ100': 'NQH27', 'SP500': 'ESH27', 'DOW': 'YMH27'})
+
+    def test_cme_quote_requires_cme_exchange(self):
+        now = datetime.now(commodity_kis.KST)
+        sample = {'proc_date': now.strftime('%Y%m%d'), 'proc_time': now.strftime('%H%M%S'),
+                  'last_price': '26630.75', 'prev_price': '26249', 'prev_diff_rate': '1.45',
+                  'high_price': '26635.25', 'low_price': '26230', 'exch_cd': 'CME'}
+        with patch.object(commodity_kis, 'front_cme_codes', return_value={'NASDAQ100': 'NQH27'}), \
+                patch.object(commodity_kis, '_request', return_value={'output1': sample}):
+            self.assertAlmostEqual(commodity_kis.fetch_cme_quote('NASDAQ100')['price'], 26630.75)
+            self.assertIsNone(commodity_kis.fetch_cme_quote('DOW'))
+        sample['exch_cd'] = 'ICE'
+        with patch.object(commodity_kis, 'front_cme_codes', return_value={'NASDAQ100': 'NQH27'}), \
+                patch.object(commodity_kis, '_request', return_value={'output1': sample}):
+            self.assertIsNone(commodity_kis.fetch_cme_quote('NASDAQ100'))
+
     def test_contract_roll_clears_old_chart(self):
         conn = sqlite3.connect(':memory:')
         conn.execute('CREATE TABLE future_chart (symbol TEXT, date TEXT)')

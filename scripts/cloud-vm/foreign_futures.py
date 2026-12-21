@@ -173,6 +173,17 @@ def fetch_daily_chart(sym, days=400):
     return rows
 
 
+def _kis_cme_realtime(sym):
+    """CME 지수선물은 KIS 해외선물 현재가를 먼저 쓴다(네이버 선물 응답이 12-17부터 비어 있음). 실패하면 None → 기존 네이버 경로."""
+    if sym['key'] not in commodity_kis.CME_FRONT:
+        return None
+    quote = commodity_kis.fetch_cme_quote(sym['key'])
+    if not quote:
+        return None
+    return {'price': quote['price'], 'change': quote['change'], 'change_rate': quote['change_rate'],
+            'high': quote['high'], 'low': quote['low'], 'traded_at': quote['observed_at'], 'market_status': 'OPEN'}
+
+
 def refresh_realtime_all():
     conn = db_schema.get_conn()
     try:
@@ -184,7 +195,7 @@ def refresh_realtime_all():
         symbols = [s for s in SYMBOLS if not (extended and s['category'] == 'index')]
         for sym in symbols:
             try:
-                q = fetch_realtime(sym)
+                q = _kis_cme_realtime(sym) or fetch_realtime(sym)
             except Exception:
                 logger.exception('realtime fetch failed: %s', sym['key'])
                 continue
