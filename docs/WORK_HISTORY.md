@@ -1,3 +1,8 @@
+## 2026-12-22 선물(CME) 시세 멈춤을 stale로 알림
+- 발견: 홈 선물 카드(나스닥100·S&P500·다우)가 2026-12-16~17 값을 오늘처럼 표시. 네이버 `polling.../worldstock/futures/*`가 12-17부터 모든 선물(WTI·금 포함)에 빈 응답(`datas: []`)을 돌려줘 수집이 멈췄고, `/futures`는 `stale:false`로 내려갔다.
+- 변경: `home_session_chart.futures_data_stale`(선물 개장 시간에 6시간 넘게 갱신 없으면 True, 주말 휴장 제외). `/futures`가 해당 선물을 stale로 표시·가격 비움, `/home-session-chart`가 오래된 US 선물 차트를 비움.
+- 검증: `test/test_home_session_chart.py` 신규 케이스. 배포: scripts/cloud-vm → 평일 08~20시는 자동배포가 실행 경로 변경을 미룸(20:00 이후 반영). 미완료: 공급원 교체(KIS 해외선물 등)는 별도 작업, 네이버 `api.stock.naver.com/futures/*/basic`은 등락률 비어 있어 미사용.
+
 ## 2026-12-22 홈 지수 카드: 긴 제목이 ↗ 버튼과 겹치던 문제
 - 변경: `css/home-market-board.css` `.home-index-top` 제목을 줄어들게(말줄임), 상태 글자가 먼저 줄고 ↗ 버튼은 고정. 선물(CME) 카드 제목 겹침 해소.
 - 검증: 운영 페이지에 CSS 주입해 겹침 해소 확인. 배포: master → Pages. 미완료: 제목이 좁은 폭에서 말줄임으로 잘림(문구 단축은 별도 제안).

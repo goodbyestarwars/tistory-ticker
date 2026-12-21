@@ -256,3 +256,13 @@ class SessionCharts(unittest.TestCase):
         for value in (None, '', float('nan'), float('inf')):
             self.put(100, change=value)
             self.assertIsNone(self.get()['reference'])
+
+
+def test_futures_data_stale_weekday_old_and_weekend():
+    from datetime import datetime, timezone
+    import home_session_chart as h
+    wed = datetime(2026, 12, 23, 3, 0, tzinfo=timezone.utc)
+    assert h.futures_data_stale(wed.timestamp() - 7 * 3600, now=wed) is True
+    assert h.futures_data_stale(wed.timestamp() - 3600, now=wed) is False
+    sun = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+    assert h.futures_data_stale(sun.timestamp() - 40 * 3600, now=sun) is False
