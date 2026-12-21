@@ -452,3 +452,48 @@ html.dark #my-dashboard .my-watchlist-group + .my-watchlist-group { border-color
 @media(max-width:720px) {
   #my-dashboard .my-dashboard-head h2 { font-size:25px; line-height:1.35; }
 }
+
+/* 2026-12-21 MY 관심종목 화면 다듬기: 페이지 제목 숨김, 제목 서체, 개수·추가 아이콘 우측 배치, 표 글자 키움 */
+html body .post-single:has(#my-dashboard) > .post-single-header { display: none; }
+/* 표가 한 화면에 들어오도록 이 페이지만 본문 폭을 넓힌다. */
+html body .main-layout:has(#my-dashboard) { max-width: 1440px; }
+html body .post-single:has(#my-dashboard) { padding-left: 20px; padding-right: 20px; }
+#my-dashboard .my-dashboard-head { align-items: center; }
+#my-dashboard .my-dashboard-head h2 {
+  font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+  font-size: 28px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25;
+}
+#my-dashboard .my-head-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+#my-dashboard .my-wl-count {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
+  border: 1px solid #dbe5f2; border-radius: 999px; color: #475569; background: rgb(255, 254, 252);
+}
+#my-dashboard .my-wl-count svg, #my-dashboard .my-wl-add-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+#my-dashboard .my-wl-count small { margin: 0; color: inherit; font-size: 13px; font-weight: 700; }
+#my-dashboard .my-wl-add-btn {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 1px solid #c9d8ec; border-radius: 50%; background: rgb(255, 254, 252); color: #2563eb; cursor: pointer;
+}
+#my-dashboard .my-wl-add-btn:hover { border-color: #2563eb; background: #f7faff; }
+html.dark #my-dashboard .my-wl-count, html.dark #my-dashboard .my-wl-add-btn { border-color: var(--dk-line); background: var(--dk-inner); color: #bfdbfe; }
+#my-dashboard .my-watchlist-wrap { margin-top: 14px; }
+#my-dashboard .my-watchlist-group-toggle strong { font-size: 14px; }
+#my-dashboard .my-watchlist-group-toggle small { font-size: 12px; }
+#my-dashboard .my-watchlist-table.my-wl-board { min-width: 0; width: 100%; }
+#my-dashboard .my-watchlist-table.my-wl-board th,
+#my-dashboard .my-watchlist-table.my-wl-board td { padding: 13px 10px; overflow: visible; text-overflow: clip; font-size: 14px; }
+#my-dashboard .my-watchlist-table.my-wl-board thead th { font-size: 12px; font-weight: 700; }
+#my-dashboard .my-watchlist-table.my-wl-board thead th:first-child { position: sticky; left: 0; z-index: 2; background: #f8fafc; }
+#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name strong { font-size: 14px; }
+#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name small,
+#my-dashboard .my-watchlist-table.my-wl-board td small { font-size: 11px; }
+#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-icon { width: 26px; height: 26px; font-size: 9px; }
+#my-dashboard .my-watchlist-table.my-wl-board .my-wl-industry { max-width: none; padding-right: 18px; }
+html.dark #my-dashboard .my-watchlist-table.my-wl-board thead th:first-child { background: var(--dk-card); }
+@media (max-width: 720px) {
+  #my-dashboard .my-dashboard-head h2 { font-size: 22px; }
+  #my-dashboard .my-watchlist-table.my-wl-board { min-width: 900px; }
+  #my-dashboard .my-watchlist-table.my-wl-board th,
+  #my-dashboard .my-watchlist-table.my-wl-board td { padding: 11px 9px; font-size: 13px; }
+  #my-dashboard .my-watchlist-table.my-wl-board thead th { font-size: 11px; }
+}
