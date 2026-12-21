@@ -1698,6 +1698,9 @@ html.dark #market-temp .mt-history-balance > span { background: transparent !imp
 #market-temp .mt-cp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 #market-temp .mt-cp-head .mt-strategy-panel-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
 #market-temp .mt-cp-head .mt-strategy-panel-title small { margin-top: 6px; font-size: 12.5px; line-height: 1.5; }
+/* 2026-12-21 사용자 지적: 거래량순/거래대금순 전환 버튼에 스타일이 없어 브라우저 기본 버튼으로 보였다 -> 다른 토글과 같은 알약 모양 */
+#market-temp .mt-cp-head .mt-sf-metric { flex-shrink: 0; align-self: flex-start; padding: 5px 13px; border: 1px solid var(--mt2-line, #e2e8f0); border-radius: 999px; background: transparent; font: inherit; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--mt2-sub, #64748b); white-space: nowrap; cursor: pointer; }
+#market-temp .mt-cp-head .mt-sf-metric:hover, #market-temp .mt-cp-head .mt-sf-metric:focus-visible { border-color: var(--pulse-blue, #2566d4); color: var(--pulse-blue, #2566d4); outline: 0; }
 #market-temp .mt-cp-date { flex-shrink: 0; padding-top: 4px; font-size: 12px; color: var(--mt2-sub); white-space: nowrap; }
 #market-temp .mt-cp-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr); }
 #market-temp .mt-cp-call { min-width: 0; }
