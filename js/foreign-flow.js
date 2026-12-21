@@ -2933,15 +2933,12 @@
   function buildOpinionEvidence(opinion, code) {
     var docsUrl = safeExternalUrl(opinion && opinion.sourceDocumentationUrl);
     return '<details class="ff-opinion-evidence" data-code="' + escapeAttr(code) + '">'
-      + '<summary>원문 · 산출 근거 보기</summary>'
+      + '<summary>산출 근거 보기</summary>'
       + '<div class="ff-opinion-evidence-body">'
       + '<h4>산출 근거</h4>'
       + '<p>원응답에는 날짜·투자의견·목표가만 있고 증권사명·보고서 제목·원문 URL은 없습니다. 아래는 평균 계산에 실제 사용한 날짜별 관측치입니다.</p>'
       + buildKisEvidenceRows(opinion)
-      + (docsUrl ? '<a class="ff-opinion-source-link" href="' + escapeAttr(docsUrl) + '" target="_blank" rel="noopener noreferrer">공식 API 명세 ↗</a>' : '')
-      + '<h4>무료 공개 리포트 원문</h4>'
-      + '<p class="ff-opinion-source-note">Npay 증권의 최근 3개월 리포트입니다. 관측치와 공급원이 달라 1:1 대응하지 않습니다.</p>'
-      + '<div class="ff-research-reports" data-state="idle"><div class="ff-hint">펼치면 원문 목록을 불러옵니다.</div></div>'
+      + (docsUrl ? '<a class="ff-opinion-source-link" href="' + escapeAttr(docsUrl) + '" target="_blank" rel="noopener noreferrer">공식 예제 코드 ↗</a>' : '')
       + '</div></details>';
   }
 
