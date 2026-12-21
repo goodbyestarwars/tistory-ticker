@@ -1,3 +1,9 @@
+## 2026-12-21 MY 관심종목 화면 다듬기(제목·아이콘·글자 크기)
+- 목적: 사용자 지적 — 페이지 제목 "관심종목"이 중복, 41종목·추가 버튼이 제각각 배치, 표 글자가 작고 열이 잘림.
+- 변경: `css/my-dashboard.css` 티스토리 글 제목·날짜 숨김(`.post-single:has(#my-dashboard)`), MY 관심종목 제목 서체 Pretendard 800, 본문 폭 1440px로 확대, 표 글자 14px·머리글 12px(모바일 13/11px, 가로 스크롤). `js/my-dashboard.js` 개수(목록 아이콘)·추가(원형 + 아이콘)를 제목 오른쪽으로 이동하고 패널 머리글 문구 삭제. `js/skin-main.js` 캐시 무효화용 `?v=`.
+- 검증: 운영 페이지에 수정 CSS·JS를 주입해 1024px 폭에서 11열 모두 표시 확인(다크). 라이트·모바일 실물은 미확인.
+- 배포: master→Pages. 미완료: 거래대금·52주·회전율은 VM이 아직 이전 코드로 돌아 `-` 표시(VM 재시작 후 채워짐).
+
 ## 2026-12-21 업종 표시 토스식 분류 통일 2차(나머지 화면)
 - 목적: 사용자 지시 "나머지도 다 통일" — 직전 PR(국내 주요종목 목록)에 이어 업종 이름이 아직 옛 분류(`industry`/`sector`)로 나오던 곳을 토스식 `tossIndustry`로 맞춘다.
 - 변경: `js/home-realtime-table.js` 홈 실시간 표의 업종 열, `js/my-dashboard.js` MY 대시보드 업종, `js/market-temp.js` 대체 상장 목록(`allListedStocks_`)의 대분류. 토스식 분류가 없는 종목만 기존 업종으로 대신한다. 종목 업종 표시(stock-search·stock-workspace·foreign-flow)·대동여지도(market-map)는 이미 토스식이었다.
