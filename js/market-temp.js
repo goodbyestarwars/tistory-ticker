@@ -4629,7 +4629,8 @@
     return Object.keys(krxMap || {}).map(function (name) {
       var code = String(krxMap[name] || '').toUpperCase();
       var classification = (wicsMap || {})[code] || {};
-      return { name: name, code: code, sector: String(classification.sector || '업종 미확인') };
+      // 2026-12-21 사용자 지시: 업종 표시는 대동여지도와 같은 토스식 분류(tossIndustry)로 통일 - 없을 때만 기존 업종.
+      return { name: name, code: code, sector: String((classification.tossIndustry && classification.tossIndustry.sector) || classification.sector || '업종 미확인') };
     }).filter(function (item) {
       if (((global.SITE_SECTOR_META || {}).nonEquityCodes || []).indexOf(item.code) >= 0) return false;
       if (!/^[0-9A-Z]{6}$/.test(item.code) || etfNames[item.name]) return false;

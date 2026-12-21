@@ -358,7 +358,8 @@
   function industryOf(code) {
     if (isUs(code)) return '-';
     var info = global.KRICS_MAP && global.KRICS_MAP[code];
-    return info && (info.industry || info.sector) || '-';
+    // 2026-12-21 사용자 지시: 업종 표시는 대동여지도와 같은 토스식 분류(tossIndustry)로 통일 - 없을 때만 기존 업종.
+    return info && ((info.tossIndustry && info.tossIndustry.industry) || info.industry || info.sector) || '-';
   }
   function rateCellText(rate, positive) {
     var n = number(rate, null);
