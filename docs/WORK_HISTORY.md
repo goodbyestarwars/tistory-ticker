@@ -1,3 +1,10 @@
+## 2026-12-21 업종 표시 토스식 분류 통일 2차(나머지 화면)
+- 목적: 사용자 지시 "나머지도 다 통일" — 직전 PR(국내 주요종목 목록)에 이어 업종 이름이 아직 옛 분류(`industry`/`sector`)로 나오던 곳을 토스식 `tossIndustry`로 맞춘다.
+- 변경: `js/home-realtime-table.js` 홈 실시간 표의 업종 열, `js/my-dashboard.js` MY 대시보드 업종, `js/market-temp.js` 대체 상장 목록(`allListedStocks_`)의 대분류. 토스식 분류가 없는 종목만 기존 업종으로 대신한다. 종목 업종 표시(stock-search·stock-workspace·foreign-flow)·대동여지도(market-map)는 이미 토스식이었다.
+- 보류: 시장 > 주요 섹터 카드(편집 가능한 내 카테고리) 쪽 `activeStockRows_` 비읽기 전용 경로는 사용자 저장 카테고리 이름과 맞물려 있어 바꾸지 않았다(저장 데이터 보존 원칙). 서버 업종 자금흐름(`/industry-flow`)의 업종 이름도 서버 기준이라 별도.
+- 검증: `node --check` 3개 통과, 반도체 표시·홈 실시간 지표 시험 통과. `test_home_realtime_tone`·`test_weekend_dashboard`는 기준선에서도 실패(기존).
+- 배포: master→Pages. 운영 화면 실물은 배포 후 확인 필요.
+
 ## 2026-12-21 국내 주요종목 업종을 토스식 분류로 통일
 - 목적: 사용자 지시 — 국내 주요종목(시장>종목 목록)이 IT서비스/소프트웨어 두 칸뿐이라 보안주가 흩어져 보이고, 대동여지도·토스 분류와 달랐다.
 - 원인: 종목마다 분류가 둘(`investorDisplay` 표준 업종 기반 / `tossIndustry` 사업 요약 검토 토스식)인데, 주요종목만 `investorDisplay`를 써서 안랩이 소프트웨어, 한국정보인증이 IT서비스로 나뉘었다(토스식 보안 32종목 중 30개가 소프트웨어 21·IT서비스 9로 섞임).

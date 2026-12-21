@@ -370,7 +370,8 @@
     var name = String(item.name || item.symbol || '').trim();
     var mapped = global.KRICS_MAP && (global.KRICS_MAP[code] || global.KRICS_MAP[String(code).padStart(6, '0')]);
     if (mapped && item.market !== 'us') {
-      industry = mapped.industry || mapped.sector || '';
+      // 2026-12-21 사용자 지시: 업종 표시는 대동여지도와 같은 토스식 분류(tossIndustry)로 통일 - 없을 때만 기존 업종.
+      industry = (mapped.tossIndustry && mapped.tossIndustry.industry) || mapped.industry || mapped.sector || '';
     }
     if (!industry || industry === '미분류') {
       if (/ETN/i.test(name)) return 'ETN';
@@ -533,7 +534,7 @@
     var marketCap = item.market_cap != null ? item.market_cap
       : item.marketCap != null ? item.marketCap : item.market_cap_eok;
     if ((!industry || industry === '미분류') && global.KRICS_MAP && global.KRICS_MAP[code]) {
-      industry = global.KRICS_MAP[code].industry || global.KRICS_MAP[code].sector || '';
+      industry = (global.KRICS_MAP[code].tossIndustry && global.KRICS_MAP[code].tossIndustry.industry) || global.KRICS_MAP[code].industry || global.KRICS_MAP[code].sector || '';
     }
     var strength = item.execution_strength == null || item.execution_strength === '' ? null : number(item.execution_strength);
     if (strength != null && strength >= 999.99) strength = null;   // 999.99%는 상한 표시값(무의미)이라 감춘다
