@@ -851,7 +851,7 @@ def fetch_domestic_trade(token, appkey, appsecret, code, market='UN'):
 
 
 @measured('kis.volume_rank')
-def fetch_domestic_volume_rank(token, appkey, appsecret, sort_code='3', limit=20, exclude_etf=False):
+def fetch_domestic_volume_rank(token, appkey, appsecret, sort_code='3', limit=20, exclude_etf=False, min_volume=0):
     """국내주식 순위분석[v1_국내주식-047].
 
     sort_code: 0 평균거래량, 1 거래증가율, 2 평균거래회전율,
@@ -879,7 +879,9 @@ def fetch_domestic_volume_rank(token, appkey, appsecret, sort_code='3', limit=20
             'FID_TRGT_EXLS_CLS_CODE': '0000001100' if exclude_etf else '0000000000',
             'FID_INPUT_PRICE_1': '',
             'FID_INPUT_PRICE_2': '',
-            'FID_VOL_CNT': '',
+            # 거래증가율 순위(sort_code=1)는 거래량이 몇 주뿐인 종목·스팩이 상한값 9999.99로 상위를 채운다 -
+            # min_volume 으로 거래량 하한을 건다(0이면 예전처럼 전체).
+            'FID_VOL_CNT': str(int(min_volume)) if min_volume else '',
             'FID_INPUT_DATE_1': '',
         },
     )
@@ -889,8 +891,11 @@ def fetch_domestic_volume_rank(token, appkey, appsecret, sort_code='3', limit=20
     return rows[:max(1, min(int(limit), 100))]
 
 
-def fetch_domestic_volume_power_rank(token, appkey, appsecret, limit=30, exclude_etf=False):
+def fetch_domestic_volume_power_rank(token, appkey, appsecret, limit=30, exclude_etf=False, min_volume=0):
     """KRX strength ranking, FHPST01680000; tday_rltv is the reported strength.
+
+    min_volume > 0 이면 FID_VOL_CNT(거래량 이상)로 거른다. 거르지 않으면 체결이 몇 건뿐인 종목이
+    매수 체결만으로 상한값 999.99를 찍어 순위 상위를 전부 차지한다(2026-12-21 실측 30개 중 24~30개).
 
     SPAC and ETF/ETN exclusion masks verified against live KIS on 2026-10-19.
     """
@@ -899,7 +904,8 @@ def fetch_domestic_volume_power_rank(token, appkey, appsecret, limit=30, exclude
             'FID_TRGT_EXLS_CLS_CODE': '0000001101' if exclude_etf else '0000000001', 'FID_COND_MRKT_DIV_CODE': 'J',
             'FID_COND_SCR_DIV_CODE': '20168', 'FID_INPUT_ISCD': '0000',
             'FID_DIV_CLS_CODE': '0', 'FID_INPUT_PRICE_1': '',
-            'FID_INPUT_PRICE_2': '', 'FID_VOL_CNT': '', 'FID_TRGT_CLS_CODE': '0',
+            'FID_INPUT_PRICE_2': '', 'FID_VOL_CNT': str(int(min_volume)) if min_volume else '',
+            'FID_TRGT_CLS_CODE': '0',
         })
     rows = data.get('output') or []
     if isinstance(rows, dict):
