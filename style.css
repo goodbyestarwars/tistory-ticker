@@ -2389,6 +2389,10 @@ html body .feed .briefing-shelf .post-title * {
   html:not(.font-gothic) body .nav-logo .nav-logo-name {
     font-family: var(--font-serif) !important; font-weight: 400 !important; letter-spacing: -0.01em !important;
   }
+  /* 2026-12-21 사용자 지시: MY 관심종목 제목만 별도 제목체(Black Han Sans, js/my-dashboard.js가 로드). 전역 단일 글꼴 규칙의 예외. */
+  html body #my-dashboard .my-dashboard-head h2 {
+    font-family: "Black Han Sans", var(--font-ui) !important; font-weight: 400 !important; letter-spacing: -0.01em !important;
+  }
   /* 2026-12-11 복원: 카드형 정리 때 지워진 명조 예외(영역 제목·경제이야기 제목·미리보기/이야기 카드 제목)를 원래 목록으로 되돌린다. */
   html body#tt-body-index .home-briefing-section .briefing-carousel-track .post-title,
   html body .learn-intro h2,

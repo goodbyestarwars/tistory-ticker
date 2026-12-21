@@ -1,3 +1,10 @@
+## 2026-12-21 MY 관심종목 제목 서체 변경(Black Han Sans)
+- 목적: 사용자 지시 — "MY 관심종목" 제목 폰트를 다시 변경(직전 Noto Serif KR은 마음에 들지 않음).
+- 원인: `style.css` `@layer np`의 전역 `!important` 단일 글꼴 규칙이 `css/my-dashboard.css`의 글꼴을 이겨, 직전 Noto Serif 지정도 실제로는 적용되지 않았다.
+- 변경: `style.css` 전역 글꼴 예외 목록(nav-logo 옆)에 MY 제목 한 줄 추가 — Black Han Sans(굵은 고딕 제목체, 구글 무료 폰트), 로드 실패 시 UI 글꼴. `css/my-dashboard.css`에도 같은 지정. `js/my-dashboard.js`가 제목 전용 폰트 link를 한 번 주입(스킨 HTML 수정 없음). `js/skin-main.js` 버전 값 갱신.
+- 검증: 구문·UTF-8 검사, 운영 페이지에 주입해 적용 확인. 폰·라이트 모드 미확인. 다른 글꼴을 원하면 이 한 곳만 바꾸면 된다.
+- 배포: master→Pages.
+
 ## 2026-12-21 모바일 플로팅 탭바 축소
 - 목적: 사용자 지적(아이폰 사파리 스크린샷) — 하단 플로팅 탭바가 너무 크고 사파리 주소창과 붙어 보임.
 - 변경: `css/home-mobile-tabs.css` 알약 높이 60→46px, 좌우 여백 14→28px(좁은 화면 8→12), 바닥 간격 10→6px, 아이콘 22→19px·라벨 11→10px, `--mobile-tabbar-h` 70→54px(본문 하단 여백·맨 위로·메모 버튼 위치가 이 변수를 따라간다).
