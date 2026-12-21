@@ -1626,11 +1626,31 @@
     return companyProfilesPromise;
   }
 
+  // 공식 홈페이지 링크(DART 기업개황 hm_url) - 정적 자료. 없거나 로드 실패해도 회사 소개는 그대로 보인다.
+  var companyHomepagesPromise = null;
+  var COMPANY_HOMEPAGES_JS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/company-homepages.js';
+
+  function ensureCompanyHomepages() {
+    if (global.COMPANY_HOMEPAGES) return Promise.resolve(global.COMPANY_HOMEPAGES);
+    if (companyHomepagesPromise) return companyHomepagesPromise;
+    companyHomepagesPromise = new Promise(function (resolve) {
+      var script = document.createElement('script');
+      script.src = COMPANY_HOMEPAGES_JS;
+      script.onload = function () { resolve(global.COMPANY_HOMEPAGES || null); };
+      script.onerror = function () { companyHomepagesPromise = null; resolve(null); };
+      document.head.appendChild(script);
+    });
+    return companyHomepagesPromise;
+  }
+
   function fetchCompanyProfile(code) {
-    return ensureCompanyProfiles().then(function (dataset) {
+    return Promise.all([ensureCompanyProfiles(), ensureCompanyHomepages()]).then(function (res) {
+      var dataset = res[0], homepages = res[1] && res[1].homepages || {};
       var item = dataset.companies[code];
+      var sourceCode = item && item.sourceCode;
       return { code: code, available: !!(item && item.summary), summary: item && item.summary,
-        sourceCode: item && item.sourceCode, industry: item && item.industry, asOf: dataset.asOf };
+        sourceCode: sourceCode, industry: item && item.industry, asOf: dataset.asOf,
+        homepage: safeExternalUrl(homepages[sourceCode] || homepages[code]) || null };
     });
   }
 
@@ -2171,7 +2191,7 @@
     if (!/^[0-9A-Z]{6}$/.test(String(code || ''))) return '';
     var url = 'https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=' + code;
     return '<section class="ff-company-profile" aria-label="회사 소개">'
-      + '<div class="ff-company-profile-head"><span>회사 소개</span><a href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer" data-company-source>기업개요 보기 ↗</a></div>'
+      + '<div class="ff-company-profile-head"><span>회사 소개</span><span class="ff-company-links"><a href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer" data-company-source>기업개요 보기 ↗</a></span></div>'
       + '<p data-company-summary>사업 소개를 불러오는 중이에요.</p>'
       + '<small data-company-meta>출처 · 네이버 증권 / WISEreport</small></section>';
   }
@@ -2192,6 +2212,16 @@
       var link = box.querySelector('[data-company-source]');
       if (link && /^[0-9A-Z]{6}$/.test(String(data.sourceCode || ''))) {
         link.href = 'https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=' + data.sourceCode;
+      }
+      // 공식 홈페이지(DART 기업개황). 자료가 없는 회사는 링크를 만들지 않는다.
+      if (link && data.homepage && !box.querySelector('[data-company-homepage]')) {
+        var home = document.createElement('a');
+        home.href = data.homepage;
+        home.target = '_blank';
+        home.rel = 'noopener noreferrer';
+        home.setAttribute('data-company-homepage', '');
+        home.textContent = '홈페이지 ↗';
+        link.parentNode.insertBefore(home, link);
       }
       show(data.available && data.summary ? data.summary
         : (data.industry ? '업종은 ' + data.industry + '입니다. ' : '') + '등록된 사업 소개가 없어요. 기업개요 보기에서 확인해주세요.');
@@ -3023,8 +3053,9 @@
       gapPct = (opinion.avgTargetPrice - currentPrice) / currentPrice * 100;
     }
     var latestOpinion = String(opinion.latestOpinion || '-');
-    var latestClass = /BUY|매수|강력매수|비중확대/i.test(latestOpinion) ? 'ff-buy'
-      : /SELL|매도|강력매도|비중축소/i.test(latestOpinion) ? 'ff-sell' : 'ff-flat';
+    // 매도 계열을 먼저 거른다('Underperform'이 'perform'/'Outperform'과 겹침). VM 분류(invest_opinion.py)와 같은 표기를 쓴다.
+    var latestClass = /SELL|매도|강력매도|비중축소|REDUCE|UNDERWEIGHT|UNDERPERFORM|NEGATIVE|축소|하회/i.test(latestOpinion) ? 'ff-sell'
+      : /BUY|매수|강력매수|비중확대|OUTPERFORM|OVERWEIGHT|ACCUMULATE|POSITIVE|상회/i.test(latestOpinion) ? 'ff-buy' : 'ff-flat';
     var latestDate = opinion.latestDate ? String(opinion.latestDate).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1.$2.$3') : '';
     var targetValue = opinion.avgTargetPrice
       ? Math.round(opinion.avgTargetPrice).toLocaleString('ko-KR') + '원'

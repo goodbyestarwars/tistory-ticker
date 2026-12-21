@@ -63,6 +63,20 @@ def get_corp_code_map(api_key):
     return mapping
 
 
+def call_company(api_key, corp_code):
+    """기업개황(company.json) - 홈페이지(hm_url)·대표자·업종코드 등. 종목분석 회사 소개의
+    공식 홈페이지 링크용(2026-12-21). status가 '000'이 아니면 None."""
+    url = BASE_URL + '/company.json?' + urllib.parse.urlencode({'crtfc_key': api_key, 'corp_code': corp_code})
+    data = json.loads(_fetch(url).decode('utf-8'))
+    status = str(data.get('status') or '')
+    if status == '000':
+        return data
+    message = str(data.get('message') or '')
+    if status not in ('013',) and ('한도' in message or '제한' in message):
+        raise DartRateLimitError('DART company.json %s: %s' % (status, message))
+    return None
+
+
 def call_stock_totqy(api_key, corp_code, bsns_year, reprt_code='11011'):
     """주식의 총수 현황(stockTotqySttus) - 발행주식총수 조회용, 2026-08 진단 단계.
     응답 리스트 안 필드명(발행할 주식의 총수에 해당하는 키 등)이 공식 문서를 이 환경에서
