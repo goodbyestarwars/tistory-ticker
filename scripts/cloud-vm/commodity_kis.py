@@ -124,7 +124,14 @@ def _request(path, tr_id, params):
                 data = json.load(response)
         except urllib.error.HTTPError as error:
             # KIS 권한 실패 응답이 JSON이 아닌 형태로 올 수 있다. 비밀값은 로그에 남기지 않는다.
-            raise RuntimeError('KIS Brent HTTP %s' % error.code) from None
+            # 2026-12-22: 응답 본문의 오류 코드·메시지(msg_cd/msg1)만 덧붙인다(권한 없음 등 원인 구분). 키·토큰은 응답에 없다.
+            detail = ''
+            try:
+                body = json.loads(error.read().decode('utf-8', 'replace'))
+                detail = ' %s %s' % (str(body.get('msg_cd') or '')[:20], str(body.get('msg1') or '')[:80])
+            except Exception:
+                pass
+            raise RuntimeError('KIS Brent HTTP %s%s' % (error.code, detail)) from None
         if data.get('rt_cd') != '0':
             raise RuntimeError('KIS Brent API %s' % data.get('msg_cd'))
         return data
