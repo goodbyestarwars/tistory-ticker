@@ -165,15 +165,6 @@
     }
     return current;
   }
-  // 제목 전용 웹폰트(Black Han Sans, 구글 무료). 로드 전·실패 시 CSS 대체 글꼴로 보인다.
-  function ensureHeadingFont() {
-    if (document.querySelector('link[data-my-heading-font]')) return;
-    var link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap';
-    link.setAttribute('data-my-heading-font', '1');
-    document.head.appendChild(link);
-  }
   function renderShell() {
     mount.innerHTML = '<header class="my-dashboard-head">'
       + '<div class="my-head-text"><span class="my-dashboard-eyebrow">MY PORTFOLIO</span><h2>MY 관심종목</h2><p>내 관심종목의 시세와 거래 흐름을 한눈에 보고, 종목을 누르면 상세 분석으로 이동합니다.</p></div>'
@@ -1214,7 +1205,6 @@
   function init() {
     mount = mountPage();
     if (!mount) return;
-    ensureHeadingFont();
     renderShell();
     wire();
     // 업종 열은 공통 업종 분류(NineAPI.industryMap)가 로드된 뒤에 채운다. 실패해도 표는 '-'로 정상 표시된다.
