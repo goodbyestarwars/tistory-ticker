@@ -3872,6 +3872,16 @@ def _read_futures(request, interval, days, symbols, stored_only):
                                 'BRENT': 'KIS 공식 해외선물 시세'}.get(symbol)
             contract_code = db_schema.load_future_contract(conn, symbol) if symbol == 'BRENT' else None
             stale = False
+            # 2026-12-22: 네이버 선물(CME) 응답이 12-17부터 비어 시세가 5일간 멈췄는데 stale=false로 내려갔다.
+            # 선물이 열려 있어야 할 시간에 서버 수신이 6시간 넘게 멈추면 가격을 비우고 stale로 알린다(주말 휴장 제외).
+            if p and symbol in ('NASDAQ100', 'SP500', 'DOW', 'WTI', 'GOLD') and p.get('updated_at'):
+                try:
+                    last = datetime.fromisoformat(str(p['updated_at']).replace('Z', '+00:00'))
+                    if last.tzinfo is None:
+                        last = last.replace(tzinfo=timezone.utc)
+                    stale = home_session_chart.futures_data_stale(last.timestamp())
+                except (TypeError, ValueError):
+                    stale = False
             if symbol == 'BRENT':
                 # REST와 WebSocket이 완전히 같은 휴장/지연 판정을 사용한다.
                 # 휴장일 직전 유효 시세 또는 실제 KIS 일봉 종가만 제한적으로 보여 준다.

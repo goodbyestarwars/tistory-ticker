@@ -162,6 +162,15 @@ _results_lock = threading.Lock()
 _results_cache = None
 
 
+def futures_data_stale(last_ts, now=None, max_age_sec=6 * 3600):
+    """CME 선물이 열려 있어야 하는 시간인데 마지막 관측이 max_age_sec보다 오래됐으면 True(주말 휴장은 False)."""
+    import market_clock
+    now = now or datetime.now(timezone.utc)
+    if market_clock.us_futures_weekend_closed(now.astimezone(KST)):
+        return False
+    return (now.timestamp() - float(last_ts)) > max_age_sec
+
+
 def get_results():
     global _results_cache
     with _results_lock:
@@ -183,6 +192,10 @@ def _read_results():
                 WHERE symbol=? AND session=(SELECT MAX(session) FROM home_session_prices WHERE symbol=?)
                 ORDER BY slot''', (symbol, symbol)).fetchall()
             points = [dict(zip(('slot', 'open', 'high', 'low', 'close', 'ts'), r)) for r in rows]
+            # 2026-12-22: 공급자 선물 시세가 멈추면(12-17 이후 네이버 선물 응답 없음) 6일 전 차트를 오늘 것처럼 보여 줬다.
+            # CME 선물이 열려 있어야 할 시간에 마지막 관측이 6시간 넘게 지났으면 비운다(주말 휴장은 제외).
+            if symbol in US_FUTURES and points and futures_data_stale(points[-1]['ts']):
+                points = []
             meta = session(symbol, datetime.fromtimestamp(points[-1]['ts'], timezone.utc)) if points else None
             ref = conn.execute('SELECT reference FROM home_session_reference WHERE symbol=? AND session=?',
                                (symbol, meta['date'])).fetchone() if meta else None
