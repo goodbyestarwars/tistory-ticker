@@ -61,6 +61,7 @@ import news_momentum
 import news_keyword_history
 import invest_opinion
 import research_reports
+import broker_news
 import investor_flow
 import investor_trend
 import kis_client
@@ -359,6 +360,7 @@ _ohlc_minute_cache = OrderedDict()  # (code, tic_scope) -> (t, data)
 _pbar_tratio_cache = OrderedDict()  # code -> (t, data)
 _invest_opinion_cache = OrderedDict()  # code -> (t, data)
 _research_reports_cache = OrderedDict()  # code -> (t, data), 공개 리포트 원문 메타데이터
+_broker_targets_cache = OrderedDict()  # code -> (t, data), 뉴스 보도 기반 증권사별 목표가
 # ETF 구성종목(편입 비중)은 하루 중 자주 안 바뀌어서 다른 실시간성 캐시보다 길게 둔다.
 _ETF_COMPONENTS_TTL = 10 * 60
 _etf_components_cache = OrderedDict()  # code -> (t, data)
@@ -3084,6 +3086,35 @@ def research_reports_endpoint(request: Request, code: str = Path(..., min_length
     except Exception as e:
         raise _upstream_http_exception('리포트 원문 목록을 불러오지 못했습니다.', e) from e
     _live_cache_put(_research_reports_cache, code, result)
+    return envelope(result)
+
+
+@app.get('/broker-targets/{code}')
+def broker_targets_endpoint(request: Request, code: str = Path(..., min_length=6, max_length=6),
+                            name: str = Query(..., min_length=1, max_length=30)):
+    """종목분석 "증권사별 목표가(뉴스 보도)" - broker_news.py 참고(2026-12-22).
+
+    KIS에는 증권사명이 붙은 의견 데이터가 없어(invest_opbysec 시험 결과 전부 0건), 서버의 네이버 뉴스
+    공식 검색에서 "증권사+종목+목표가"가 한 문장에 있는 기사만 뽑는다. 호출마다 네이버 쿼터를 쓰므로
+    종목당 1시간 캐시와 IP당 분당 10회 제한을 둔다. 원문 리포트가 아니라는 사실을 응답에 명시한다.
+    종목분석 카드의 "산출 근거 보기"를 열 때만 호출한다.
+    """
+    _check_rate_limit('broker_targets', request, max_per_window=10)
+    if not code.isdigit() or not re.fullmatch(r'[0-9A-Za-z가-힣&.\- ]{1,30}', name.strip()):
+        raise HTTPException(status_code=400, detail='잘못된 종목 코드 또는 이름입니다.')
+    client_id = os.environ.get('NAVER_APIHUB_CLIENT_ID')
+    client_secret = os.environ.get('NAVER_APIHUB_CLIENT_SECRET')
+    if not client_id or not client_secret:
+        raise HTTPException(status_code=503, detail='서버에 네이버 뉴스 검색 키가 설정되지 않았습니다.')
+    cache_key = code + ':' + name.strip()
+    cached = _live_cache_get(_broker_targets_cache, cache_key, ttl=60 * 60)
+    if cached is not None:
+        return envelope(cached)
+    try:
+        result = broker_news.fetch_broker_targets(code, name.strip(), client_id, client_secret)
+    except Exception as e:
+        raise _upstream_http_exception('증권사별 목표가를 불러오지 못했습니다.', e) from e
+    _live_cache_put(_broker_targets_cache, cache_key, result)
     return envelope(result)
 
 
