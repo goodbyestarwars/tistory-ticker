@@ -1706,6 +1706,27 @@
       + '<g class="v-dial"><circle class="v-face" cx="60" cy="60" r="38"/><g class="v-ticks">' + ticks + '</g></g><g class="v-spokes">' + spokes + '</g>'
       + '<circle class="v-hub" cx="60" cy="60" r="11"/><g class="v-lock"><rect x="55" y="59" width="10" height="8" rx="1.6"/><path class="v-shackle" d="M57 59v-3a3 3 0 0 1 6 0v3"/></g></svg>';
   }
+  // 2026-12-21 사용자 지시: 20칸 박스. 칸을 다 채울 필요 없이 입력한 값이 비밀번호와 맞으면 된다(실제 입력은 숨은 input 하나가 받는다).
+  var PIN_LEN = 20;
+  function pinField() {
+    var boxes = '', i;
+    for (i = 0; i < PIN_LEN; i++) boxes += '<i class="at-pin-box"></i>';
+    return '<label class="at-pin" data-pin><span class="at-pin-boxes" aria-hidden="true">' + boxes + '</span>'
+      + '<input class="at-pin-input" type="password" name="pw" autocomplete="current-password" maxlength="' + PIN_LEN + '" aria-label="비밀번호(최대 ' + PIN_LEN + '자)" required></label>';
+  }
+  function bindPin(form) {
+    var wrap = form.querySelector('[data-pin]');
+    if (!wrap) return;
+    var input = wrap.querySelector('input'), boxes = wrap.querySelectorAll('.at-pin-box');
+    function paint() {
+      var n = input.value.length, focus = global.document.activeElement === input;
+      Array.prototype.forEach.call(boxes, function (b, i) {
+        b.className = 'at-pin-box' + (i < n ? ' is-filled' : '') + (focus && i === Math.min(n, PIN_LEN - 1) ? ' is-cur' : '');
+      });
+    }
+    ['input', 'focus', 'blur'].forEach(function (ev) { input.addEventListener(ev, paint); });
+    paint();
+  }
   function gateHtml() {
     var title = gateMode === 'setup' ? '계좌관리 비밀번호 설정' : gateMode === 'change' ? '계좌관리 비밀번호 변경' : '계좌관리 잠금';
     var lead = gateMode === 'setup' ? '처음 한 번 계좌관리 화면 비밀번호를 정합니다. 이후 이 화면에 들어올 때마다 입력합니다(30분 동안 쓰지 않으면 다시 잠김).'
@@ -1721,7 +1742,7 @@
       + '<div class="at-vault-wrap">' + vaultSvg() + '</div>'
       + '<h2 id="at-gate-title">' + title + '</h2><p class="at-gate-lead">' + esc(lead) + '</p>'
       + '<form data-gate-form novalidate>'
-      + (gateMode === 'unlock' ? field('pw', '비밀번호', 'current-password') : '')
+      + (gateMode === 'unlock' ? pinField() : '')
       + (gateMode === 'change' ? field('current', '현재 비밀번호', 'current-password') : '')
       + (gateMode !== 'unlock' ? field('pw', '새 비밀번호(4~64자)', 'new-password') + field('confirm', '새 비밀번호 확인', 'new-password') : '')
       + (gateMsg && gateState !== 'denied' ? '<p class="at-error" role="alert">' + esc(gateMsg) + '</p>' : '')
@@ -1736,6 +1757,7 @@
     root.innerHTML = gateHtml();
     var form = root.querySelector('[data-gate-form]');
     var first = form.querySelector('input');
+    bindPin(form);
     if (first) first.focus();
     var cancel = root.querySelector('[data-gate-cancel]');
     if (cancel) cancel.addEventListener('click', function () { gateMode = ''; gateMsg = ''; refresh(); });

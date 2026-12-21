@@ -414,3 +414,13 @@ html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
 @keyframes atVaultSpin { from { transform: rotate(-120deg); } to { transform: rotate(0); } }
 @keyframes atVaultShake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 @media (prefers-reduced-motion: reduce) { #auto-trader .at-vault * { animation: none; } }
+/* 2026-12-21 20칸 입력 박스: 숨은 input이 입력을 받고 박스는 글자 수만큼 점으로 채운다 */
+#auto-trader .at-pin { position: relative; display: block; margin: 0 0 22px; cursor: text; }
+#auto-trader .at-pin-boxes { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+#auto-trader .at-pin-box { position: relative; display: block; aspect-ratio: 1 / 1.15; border: 1px solid var(--at-line); border-radius: 8px; background: var(--at-panel); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+#auto-trader .at-pin-box.is-filled::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--at-ink); }
+#auto-trader .at-pin-box.is-cur { border-color: var(--v, #0f766e); box-shadow: 0 0 0 2px color-mix(in srgb, var(--v, #0f766e) 25%, transparent); }
+#auto-trader .at-vault.is-denied .at-pin-box { border-color: #e5343d; }
+#auto-trader .at-vault.is-denied .at-pin-box.is-filled::after { background: #e5343d; }
+#auto-trader .at-vault.is-ok .at-pin-box { border-color: #17b45a; }
+#auto-trader .at-pin-input { --discussion-input-line: transparent; --discussion-input-radius: 0; --discussion-input-bg: transparent; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: text; }
