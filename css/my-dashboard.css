@@ -572,3 +572,26 @@ html.dark .my-wl-move-menu button:hover:not(:disabled) { background: var(--dk-in
   #my-dashboard .my-head-actions { gap: 6px; }
   #my-dashboard .my-wl-move { opacity: 1; }
 }
+
+/* 2026-12-22 사이트 공통 카드 스타일로 정리: 바깥 박스 겹침 제거, 그룹 하나 = 공통 카드 한 장(UI_GUIDE --ui-* 토큰). */
+#my-dashboard .my-watchlist-panel { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+#my-dashboard .my-watchlist-groups { gap: var(--ui-card-gap, 16px); padding: 0; background: transparent; }
+#my-dashboard .my-watchlist-group,
+#my-dashboard .my-watchlist-group + .my-watchlist-group {
+  border: 1px solid var(--ui-border, #e5e7eb); border-radius: var(--ui-radius-card, 14px); background: var(--ui-card-surface, #fff);
+}
+#my-dashboard .my-watchlist-group-head, #my-dashboard .my-watchlist-group-toggle { background: transparent; }
+#my-dashboard .my-watchlist-group-head:hover { background: rgba(15, 23, 42, .03); }
+#my-dashboard .my-watchlist-group-toggle:hover { background: transparent; }
+#my-dashboard .my-watchlist-group-toggle { padding: 14px var(--ui-card-padding, 18px); }
+#my-dashboard .my-watchlist-group-toggle strong { font-size: 15px; font-weight: 700; }
+#my-dashboard .my-watchlist-group-toggle small { font-size: 12px; }
+#my-dashboard .my-wl-group-del { margin-right: 6px; }
+html.dark #my-dashboard .my-watchlist-panel, html.dark #my-dashboard .my-watchlist-groups { background: transparent; border: 0; }
+html.dark #my-dashboard .my-watchlist-group, html.dark #my-dashboard .my-watchlist-group + .my-watchlist-group { border-color: var(--dk-line); background: var(--dk-card); }
+html.dark #my-dashboard .my-watchlist-group-head, html.dark #my-dashboard .my-watchlist-group-toggle { background: transparent; }
+html.dark #my-dashboard .my-watchlist-group-head:hover { background: rgba(255, 255, 255, .04); }
+@media (max-width: 720px) {
+  #my-dashboard .my-watchlist-groups { gap: var(--ui-card-gap, 12px); padding: 0; }
+  #my-dashboard .my-watchlist-group-toggle { padding: 12px 14px; }
+}
