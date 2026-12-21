@@ -75,8 +75,9 @@ html:not(.dark) .nav-icon-btn:focus-visible,
 html:not(.dark) .nav-dark-btn:focus-visible { outline: none; box-shadow: var(--soft-raised-sm), var(--soft-focus); }
 html:not(.dark) .nav-icon-btn svg { stroke: var(--soft-accent); }
 /* 라이트 토글: 알약이 흰 카드색이고 @layer np.flat이 손잡이 그림자를 지워 흰 손잡이가 보이지 않았다
-   → 손잡이를 강조색으로(2026-12-20, 다크의 손잡이 반전과 같은 방식). */
-html:not(.dark) .dark-toggle-knob { background: var(--soft-accent); }
+   → 손잡이를 강조색으로(2026-12-20). 2026-12-21 사용자 지시로 청록→흰색: 흰 알약 위에서 보이도록 연한 테두리+drop-shadow
+   (box-shadow는 @layer np.flat이 지우지만 border·filter는 남는다). */
+html:not(.dark) .dark-toggle-knob { background: #fff; border: 1px solid #bfc3c9; box-sizing: border-box; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
 
 /* ── 입력창 / 검색창: 음각 ─────────────────────────────── */
 html:not(.dark) .navbar .nav-search-input-wrap {
