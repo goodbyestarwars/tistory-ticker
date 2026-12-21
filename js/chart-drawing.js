@@ -256,7 +256,7 @@
 
   var DEFAULT_TITLES = {
     hline: '점선으로 위치를 미리 보고 클릭하면 가로선이 완성됩니다. 선을 끌면 이동하고 금액 표시를 누르면 직접 입력할 수 있습니다.',
-    box: '끌어서 박스를 그리면 이름을 입력할 수 있습니다(구조·파동 구간 표시용).',
+    box: '끌어서 박스를 그립니다(구조·파동 구간 표시용).',
     line: '왼쪽 시작점에서 오른쪽 끝점까지 끌면 직선이 완성됩니다.',
     circle: '왼쪽 위에서 오른쪽 아래로 끌면 동그라미가 완성됩니다.',
     pencil: '누른 채로 움직여 자유롭게 그립니다.',
@@ -974,9 +974,7 @@
           else if (d.mode === 'box') {
             // 너무 작은 드래그(클릭)는 박스로 만들지 않는다.
             if (a && b && Math.abs(b.x - a.x) > 6 && Math.abs(b.y - a.y) > 6) {
-              var label = '';
-              try { label = String(global.prompt('박스 이름(예: 상승 파동, 조정, 응축)', '') || '').slice(0, 20); } catch (e) { /* 무시 */ }
-              shape.label = label;
+              shape.label = '';   // 2026-12-22 사용자 지시: 박스 이름 입력창 제거(기존 저장 박스의 이름 표시는 유지)
               d.boxes.push(shape);
             }
           } else if (longEnough) d.lines.push(shape);
@@ -1008,7 +1006,13 @@
       if (pCtx >= 0) { consumeDrawingEvent(event); purchases.splice(pCtx, 1); savePurchases(); redraw(); return; }
       var hit = shapeAt(d, coord, x, y, rect.width);
       if (!hit) {
-        if (d.enabled) event.preventDefault();
+        if (d.enabled) {
+          event.preventDefault();
+          // 2026-12-22 사용자 지시: 빈 곳에서 오른쪽 버튼을 두 번 연속 누르면 도구를 끄고 마우스(기본) 상태로 돌아간다.
+          var nowT = Date.now();
+          if (nowT - (d.lastRightAt || 0) < 600) { d.lastRightAt = 0; setMode(null); }
+          else d.lastRightAt = nowT;
+        }
         return;
       }
       consumeDrawingEvent(event);
