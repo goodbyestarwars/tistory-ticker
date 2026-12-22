@@ -409,29 +409,51 @@ html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
 #auto-trader .at-order-pop .at-kpi.at-kpi-3 div:nth-child(n+4) { border-top: 1px solid var(--at-line); }
 #auto-trader .at-order-pop .at-order-form { grid-template-columns: 1fr; }
 #auto-trader .at-pop-sell { width: 100%; margin: 12px 0 4px; }
-/* 2026-12-21 금고 다이얼형 잠금 화면: 대기=회색 링, 틀림=빨강(흔들림), 해제=초록(다이얼 회전·자물쇠 열림) */
-#auto-trader .at-vault { --v: #5b6068; }
-#auto-trader .at-vault.is-denied { --v: #e5343d; }
-#auto-trader .at-vault.is-ok { --v: #17b45a; }
-#auto-trader .at-vault-wrap { width: 150px; margin: 0 auto 14px; }
-#auto-trader .at-vault-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 14px rgba(0,0,0,.18)); }
-#auto-trader .at-vault-svg .v-body { fill: #2a2d33; stroke: #43474f; stroke-width: 1.5; }
-#auto-trader .at-vault-svg .v-ring { fill: none; stroke: var(--v); stroke-width: 2.6; stroke-dasharray: 60 6; transition: stroke .25s; filter: drop-shadow(0 0 2px var(--v)); }
-#auto-trader .at-vault-svg .v-face { fill: #1c1e23; stroke: #3a3e46; stroke-width: 1; }
-#auto-trader .at-vault-svg .v-ticks line { stroke: #8a8f98; stroke-width: .7; }
-#auto-trader .at-vault-svg .v-spokes line { stroke: #9ca1aa; stroke-width: 2.6; stroke-linecap: round; }
-#auto-trader .at-vault-svg .v-spokes circle { fill: #c3c7ce; }
-#auto-trader .at-vault-svg .v-hub { fill: #1c1e23; stroke: var(--v); stroke-width: 1.6; transition: stroke .25s; }
-#auto-trader .at-vault-svg .v-lock rect { fill: var(--v); }
-#auto-trader .at-vault-svg .v-shackle { fill: none; stroke: var(--v); stroke-width: 1.6; stroke-linecap: round; transform-origin: 63px 59px; transition: transform .35s; }
-#auto-trader .at-vault-svg .v-dial { transform-origin: 60px 60px; }
-#auto-trader .at-vault.is-ok .v-dial { animation: atVaultSpin .7s ease-out; }
-#auto-trader .at-vault.is-ok .v-shackle { transform: rotate(-35deg) translateY(-1.5px); }
+/* 2026-12-22 금색 금고문 잠금 화면: 대기=금빛, 틀림=빨간 불빛(흔들림), 해제=핸들 회전 → 문 열림 → 금고 방으로 확대 */
+#auto-trader .at-vault { --v: #a87f3a; --glow: #ffcf73; }
+#auto-trader .at-vault.is-denied { --v: #e5343d; --glow: #ff2f2f; }
+#auto-trader .at-vault.is-ok { --v: #b8892f; --glow: #fff0b8; }
+#auto-trader .at-vault-wrap { margin: -12px -8px 18px; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: #0a0704; }
+#auto-trader .at-vault-svg { display: block; width: 100%; height: 100%; }
+#auto-trader .at-vault-svg .v-frame { fill: none; stroke-width: 9; }
+#auto-trader .at-vault-svg .v-plate { stroke: #c9a45a; stroke-width: 1.2; }
+#auto-trader .at-vault-svg .v-step { fill: rgba(30,20,6,.28); stroke: #c9a45a; stroke-width: .8; stroke-opacity: .6; }
+#auto-trader .at-vault-svg .v-rivets circle { fill: #e6c078; stroke: #4a3411; stroke-width: .7; }
+#auto-trader .at-vault-svg .v-rod { fill: none; stroke: #b08a44; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+#auto-trader .at-vault-svg .v-glow { fill: none; stroke: var(--glow); stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 7px var(--glow)); transition: stroke .2s; }
+#auto-trader .at-vault-svg .v-edge { stroke-dasharray: 22 78; stroke-dashoffset: 82; }
+#auto-trader .at-vault-svg .v-spokes line { stroke: #e9c57c; stroke-width: 3; stroke-linecap: round; }
+#auto-trader .at-vault-svg .v-rim { fill: none; stroke: var(--glow); stroke-width: 3.4; filter: drop-shadow(0 0 4px var(--glow)); transition: stroke .2s; }
+#auto-trader .at-vault-svg .v-pin { fill: var(--glow); }
+#auto-trader .at-vault-svg .v-wheel, #auto-trader .at-vault-svg .v-door { transform-origin: 200px 150px; }
+#auto-trader .at-vault-svg .v-door { transform-origin: 94px 150px; }
+#auto-trader .at-vault-svg .v-camera { transform-origin: 200px 150px; }
+#auto-trader .at-vault-svg .v-lamps rect { fill: #fff; filter: drop-shadow(0 0 5px #fff); }
+#auto-trader .at-vault-svg .v-boxes rect { fill: #e4e0d3; stroke: #a9a18c; stroke-width: .5; }
+#auto-trader .at-vault-svg .v-boxes rect.k { fill: #9a7a34; stroke: none; }
+#auto-trader .at-vault-svg .v-floor path { fill: none; stroke: #b9b19c; stroke-width: .8; }
+#auto-trader .at-vault-svg .v-alarm { fill: #ff1f1f; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+#auto-trader .at-vault-svg .v-flash { fill: #fff8e6; opacity: 0; pointer-events: none; }
+#auto-trader .at-vault.is-ok .v-wheel { animation: atVaultSpin .7s cubic-bezier(.5,0,.3,1) both; }
+#auto-trader .at-vault.is-ok .v-bolt-v { animation: atBoltV .35s .55s ease-in both; transform-origin: 200px 150px; }
+#auto-trader .at-vault.is-ok .v-bolt-d { animation: atBoltD .35s .55s ease-in both; transform-origin: 200px 150px; }
+#auto-trader .at-vault.is-ok .v-bolt-h, #auto-trader .at-vault.is-ok .v-side { animation: atBoltH .35s .55s ease-in both; }
+#auto-trader .at-vault.is-ok .v-door { animation: atDoorOpen .8s .85s cubic-bezier(.45,0,.25,1) both; }
+#auto-trader .at-vault.is-ok .v-camera { animation: atVaultEnter 1s 1.55s cubic-bezier(.55,0,.6,1) both; }
+#auto-trader .at-vault.is-ok .v-flash { animation: atVaultFlash .5s 2.1s ease-in both; }
+#auto-trader .at-vault.is-denied .v-alarm { animation: atVaultAlarm .9s ease-out both; }
 #auto-trader .at-vault.is-denied .at-vault-wrap { animation: atVaultShake .38s; }
 #auto-trader .at-vault.is-denied h2 { color: #e5343d; }
-#auto-trader .at-vault.is-ok h2 { color: #17b45a; }
+#auto-trader .at-vault.is-ok h2 { color: #b8892f; }
 #auto-trader .at-vault.is-denied .at-gate-field input { background-image: linear-gradient(#e5343d, #e5343d); }
-@keyframes atVaultSpin { from { transform: rotate(-120deg); } to { transform: rotate(0); } }
+@keyframes atVaultSpin { to { transform: rotate(420deg); } }
+@keyframes atBoltV { to { transform: scaleY(.72); } }
+@keyframes atBoltD { to { transform: scale(.8); } }
+@keyframes atBoltH { to { transform: translateX(46px); opacity: .25; } }
+@keyframes atDoorOpen { to { transform: translateX(-26px) scaleX(.2) skewY(-4deg); } }
+@keyframes atVaultEnter { to { transform: scale(2.9); } }
+@keyframes atVaultFlash { to { opacity: .92; } }
+@keyframes atVaultAlarm { 0%, 45% { opacity: .34; } 25%, 65% { opacity: .1; } 100% { opacity: .18; } }
 @keyframes atVaultShake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 @media (prefers-reduced-motion: reduce) { #auto-trader .at-vault * { animation: none; } }
 /* 2026-12-21 20칸 입력 박스: 숨은 input이 입력을 받고 박스는 글자 수만큼 점으로 채운다 */
