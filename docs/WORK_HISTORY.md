@@ -3,6 +3,11 @@
 - 변경: `foreign_futures`가 KIS → Yahoo 차트(`NQ=F`·`ES=F`·`YM=F`, 약 10분 지연) → 네이버 순으로 시세를 받는다. 등락은 같은 응답의 `chartPreviousClose` 기준(일봉 종가 이어붙이기 금지: 분기 롤오버 단차). 30분을 넘게 오래된 값은 버림. KIS는 `EGW00552` 응답 시 6시간 건너뜀. Yahoo는 저장소가 이미 쓰는 `us_stocks._get_yahoo_json` 재사용.
 - 검증: `test/test_commodity_kis.py`(Yahoo 파싱·오래된 값 거절 신규). 운영·VM에서 Yahoo 응답 200 확인. 비공식 경로라 차단·429 가능 → 실패 시 stale로 표시. 배포: scripts/cloud-vm.
 
+## 2026-12-22 MY 제목 크기를 다른 메뉴와 통일
+- 목적: MY 관심종목 제목(30px)을 UI_GUIDE 페이지 제목 기준 24px(모바일 22px)로.
+- 변경: css/my-dashboard.css 제목 크기 2곳, js/skin-main.js ?v=my-board8.
+- 검증: 크기 값만 변경, 실화면 미확인. 배포: master 병합 후 Pages 약 10분.
+
 ## 2026-12-22 KIS 해외선물 HTTP 오류 본문(msg_cd/msg1) 로그
 - 배경: 배포 후 KIS CME 조회가 `HTTP 500`으로 실패하는데 본문을 버려 원인(권한/코드)을 알 수 없었다.
 - 변경: `commodity_kis._request`가 HTTPError 본문의 msg_cd·msg1(각 20·80자)만 예외 메시지에 덧붙인다.
