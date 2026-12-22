@@ -637,6 +637,7 @@
   var READABLE_BAR_PX = 7, MIN_BAR_PX = 5;
   function keepDailyBarsReadable(chart, container, bars, range, timeframe) {
     if (timeframe !== 'day' || !bars || !bars.length || !range) return;
+    if (global.innerWidth > 640) return;   // PC 는 선택한 기간을 그대로 보여준다(2026-12-22 사용자 지시)
     var width = 0;
     try { width = chart.timeScale().width(); } catch (e) {}
     if (!width) width = (container.clientWidth || 0) - 70;
@@ -2829,6 +2830,7 @@
       var bars = global.NineChartData.barsForTimeframe(cached.data.daily, timeframe);
       var chartEl = activeStockChartElement(container);
       if (chartEl) {
+        global.NineChartData.preferLongRange(code);
         global.NineChartData.installRangeButtons(chartEl, code, function () { return state.chartCache[code].data; }, function (data) {
           var prior = state.chartCache[code].data;
           if (prior.integratedUnavailable && data.marketScope !== 'UN') {
