@@ -3,6 +3,9 @@
 - 변경: 종목분석 국내 종목은 PC(폭 640px 초과)에서 기본 기간 1년 → 5년, 과거 자료 자동 요청(실패하면 반복 요청 없음). PC에서는 12-17의 "봉이 가늘면 기간 줄이기"를 적용하지 않음(모바일 유지). 모바일·미국 종목·다른 화면의 기본값은 1년 그대로. `js/chart-data.js`, `js/stock-search.js`, `js/chart-core.js`·`js/pattern-scan.js`(모듈 버전).
 - 검증: `node --check`, chart_ranges·chart_core·chart_interactions·chart_smooth_wheel 통과(us_chart_ranges·chart_bar_zoom은 변경 전에도 실패). 모의 일봉 로컬 화면에서 1800px 5년·390px 1년 확인. 운영 실데이터 화면은 미확인.
 
+## 2026-12-22 계좌관리 잔고 머리줄 색 #FAF8F3
+- 사용자 지정 색으로 표 머리줄 변경(css/auto-trader.css, ?v=). 배포: master 병합 후 Pages 약 10분.
+
 ## 2026-12-22 계좌관리 잠금: 금색 원형 금고문 · 열림 연출
 - 사용자 지시(첨부 2장): 잠금 화면을 금색 원형 금고문으로, 해제하면 문이 열리고 금고 방으로 확대해 들어가며, 실패하면 불빛이 빨강.
 - 변경: `js/auto-trader.js` `vaultSvg`(인라인 SVG, 첨부 사진·외부 이미지 미사용), `css/auto-trader.css` 잠금 연출. 해제 후 화면 전환 대기 0.75초 → 2.6초(동작 줄이기 설정이면 0.75초). 비밀번호 검증·잠금 API는 그대로.
