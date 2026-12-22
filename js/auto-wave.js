@@ -990,6 +990,64 @@
     return out;
   }
 
+  // 2026-12-23 사용자 지시("단타 / 스윙 / 중장기 종목 발굴하는 검색기", 구성 전권 위임): 5년 일봉 전수 대입(docs/SCANNER_THREE_STUDY_2026-12-23.md).
+  // 업종 급락 반등(단타)·급락 전환(스윙): 업종 평균이 5일 동안 -10% 이하로 함께 무너졌고 종목 RSI(14)도 36.25 이하인 날.
+  //  sector={ret5Pct,count}: 같은 WICS 업종 종목들의 5봉 등락률 단순 평균과 종목 수(워커가 전 종목으로 계산). 5종목 미만·업종 미확인은 판정 안 함.
+  //  overheadPct = 최근 250봉 거래량 중 대표가격이 현재가 +1%~+20%에 있는 비중(위 매물대). 12% 이하면 스윙(turn)도 성립.
+  // 공통 관문: 20일 평균 거래대금 30억원 이상, 종가 1,000원 이상. 닫힌 일봉만 쓴다. 주문 의미 없음.
+  function avgAmount20(bars){var s=0;for(var i=bars.length-20;i<bars.length;i++)s+=bars[i].close*bars[i].volume;return s/20;}
+  function rsiWilder14(bars){
+    var up=0,dn=0,i,d,n=bars.length;
+    for(i=1;i<=14;i++){d=bars[i].close-bars[i-1].close;if(d>0)up+=d;else dn-=d;}
+    up/=14;dn/=14;
+    for(i=15;i<n;i++){d=bars[i].close-bars[i-1].close;up=(up*13+(d>0?d:0))/14;dn=(dn*13+(d<0?-d:0))/14;}
+    return 100-100/(1+up/(dn===0?1e-9:dn));
+  }
+  function overheadShareOf(bars){
+    var n=bars.length,c=bars[n-1].close,tot=0,over=0;
+    for(var i=Math.max(0,n-250);i<n;i++){var b=bars[i],tp=(b.high+b.low+b.close)/3;tot+=b.volume;if(tp>c*1.01 && tp<=c*1.20)over+=b.volume;}
+    return tot>0?over/tot*100:null;
+  }
+  function sectorReboundOf(bars,sector) {
+    var out={version:'sector-rebound-v1',hit:null};
+    if(!Array.isArray(bars) || bars.length<60 || !sector || !(sector.count>=5) || !Number.isFinite(sector.ret5Pct))return out;
+    var n=bars.length,last=bars[n-1];
+    if(!(last.close>=1000 && bars[n-6].close>0) || avgAmount20(bars)<3e9 || sector.ret5Pct>-10)return out;
+    var rsi=rsiWilder14(bars);if(!(rsi<=36.25))return out;
+    var over=overheadShareOf(bars);
+    out.hit={sectorRet5Pct:sector.ret5Pct,sectorCount:sector.count,rsi14:rsi,ret5Pct:(last.close/bars[n-6].close-1)*100,overheadPct:over,turn:over!=null && over<=12};
+    return out;
+  }
+
+  // 부챗살 주도주(중장기): 224일선이 가파르게 오르고(20봉 평균 기울기 2.5도 이상, ATR 단위) 5·20·60·112·224일선이 부챗살로 벌어졌고(최고/최저 1.4배 이상)
+  //  최근 20봉에 볼린저 상단을 3번 이상 건드렸으며 종가가 밴드 위쪽(%B 0.8 이상)인 종목. 봉 244개 미만은 판정 안 함(224일선 20봉 전 값 필요).
+  function fanLeaderOf(bars) {
+    var out={version:'fan-leader-v1',hit:null};
+    if(!Array.isArray(bars) || bars.length<244)return out;
+    var n=bars.length,t=n-1,last=bars[t],i,j;
+    if(!(last.close>=1000) || avgAmount20(bars)<3e9)return out;
+    function ma(end,len){var s=0;for(var q=end-len+1;q<=end;q++)s+=bars[q].close;return s/len;}
+    var atr=0;
+    for(i=0;i<n;i++){
+      var b=bars[i],pc=i?bars[i-1].close:null,tr=i?Math.max(b.high-b.low,Math.abs(b.high-pc),Math.abs(b.low-pc)):b.high-b.low;
+      if(i<14)atr+=tr/14;else atr=(atr*13+tr)/14;
+    }
+    if(!(atr>0))return out;
+    var m224=ma(t,224),angle=Math.atan((m224-ma(t-20,224))/20/atr)*180/Math.PI;
+    if(!(angle>=2.5))return out;
+    var mas=[ma(t,5),ma(t,20),ma(t,60),ma(t,112),m224],fan=Math.max.apply(null,mas)/Math.min.apply(null,mas)-1;
+    if(!(fan>=.4))return out;
+    var touch=0,pctb=null;
+    for(j=t-19;j<=t;j++){
+      var m=ma(j,20),v=0;for(i=j-19;i<=j;i++)v+=Math.pow(bars[i].close-m,2);
+      var sd=Math.sqrt(v/20);if(bars[j].high>=m+2*sd)touch++;
+      if(j===t)pctb=sd>0?(last.close-(m-2*sd))/(4*sd):null;
+    }
+    if(!(touch>=3 && pctb!=null && pctb>=.8))return out;
+    out.hit={ma224AngleDeg:angle,fanPct:fan*100,bandTouch20:touch,pctB:pctb,ret60Pct:(last.close/bars[t-60].close-1)*100,aboveMa224Pct:(last.close/m224-1)*100};
+    return out;
+  }
+
   function myWayOf(rs, group) {
     if(group==='longTermQuality')return {pass:true,applied:false};
     if(!rs || rs.status!=='ok')return {pass:null,applied:false};
@@ -1402,7 +1460,7 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  var api = { chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;
