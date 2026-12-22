@@ -52,6 +52,32 @@ def git(repo, *args, input=None):
     return result.stdout
 
 
+SENSITIVE = DATA + ['data/company-profiles.js', 'scripts/build_stock_stories.py', 'scripts/fetch_investor_flow.py']
+
+
+def current_base(repo):
+    """배포 기준 커밋. 아무도 갱신하지 않는 체크아웃이라 여기서 fast-forward만 한다(수정·분기는 중단)."""
+    git(repo, 'fetch', '-q', 'origin', 'master')
+    if git(repo, 'status', '--porcelain', '--untracked-files=no').strip():
+        raise RuntimeError('checkout_dirty')
+    if git(repo, 'rev-parse', '--abbrev-ref', 'HEAD').decode().strip() != 'master':
+        raise RuntimeError('checkout_not_master')
+    git(repo, 'merge', '-q', '--ff-only', 'origin/master')
+    base = git(repo, 'rev-parse', 'origin/master').decode().strip()
+    if git(repo, 'rev-parse', 'HEAD').decode().strip() != base:
+        raise RuntimeError('checkout_not_clean_current')
+    return base
+
+
+def publish_parent(repo, base):
+    """수집하는 동안 master가 앞서가도 수집 입력·공개 데이터가 그대로면 새 master 위에 올린다."""
+    git(repo, 'fetch', '-q', 'origin', 'master')
+    remote = git(repo, 'rev-parse', 'origin/master').decode().strip()
+    if remote != base and git(repo, 'diff', '--name-only', base, remote, '--', *SENSITIVE).strip():
+        raise RuntimeError('remote_changed_rerun_required')
+    return remote
+
+
 def parse_main(root):
     src = (root / DATA[0]).read_text(encoding='utf-8')
     manual = re.fullmatch(r'window\.STOCK_STORIES=(\{.*\});\nwindow\.STOCK_STORY_INDEX=(\[.*\]);\n?', src)
@@ -211,8 +237,7 @@ def restore_verified(state, root, repo, base, today):
     collected = date.fromisoformat(manifest['date'])
     if not 0 <= (today - collected).days <= 1:
         raise RuntimeError('verified_output_too_old')
-    sensitive = DATA + ['data/company-profiles.js', 'scripts/build_stock_stories.py', 'scripts/fetch_investor_flow.py']
-    if git(repo, 'diff', '--name-only', manifest['base'], base, '--', *sensitive).strip():
+    if git(repo, 'diff', '--name-only', manifest['base'], base, '--', *SENSITIVE).strip():
         raise RuntimeError('collection_inputs_changed')
     actual = {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
               for p in folder.rglob('*.js')}
@@ -266,9 +291,7 @@ def publish(repo, root, runtime, base):
     with open(runtime / '.deploy_check.lock', 'a+') as lock:
         if not try_lock(lock):
             raise RuntimeError('deploy_busy')
-        git(repo, 'fetch', '-q', 'origin', 'master')
-        if git(repo, 'rev-parse', 'origin/master').decode().strip() != base:
-            raise RuntimeError('remote_changed_rerun_required')
+        parent = publish_parent(repo, base)
         if git(repo, 'rev-parse', 'HEAD').decode().strip() != base:
             raise RuntimeError('checkout_changed')
         if git(repo, 'status', '--porcelain', '--untracked-files=no').strip():
@@ -283,8 +306,8 @@ def publish(repo, root, runtime, base):
             if result.returncode:
                 raise RuntimeError('git_object_creation_failed')
             return result.stdout.decode().strip()
-        indexed('read-tree', base)
-        old = git(repo, 'ls-tree', '-r', '--name-only', base, '--', *DATA).decode().splitlines()
+        indexed('read-tree', parent)
+        old = git(repo, 'ls-tree', '-r', '--name-only', parent, '--', *DATA).decode().splitlines()
         for path in old:
             indexed('update-index', '--force-remove', '--', path)
         for path in [root / DATA[0], *sorted((root / DATA[1]).glob('*.js'))]:
@@ -301,16 +324,16 @@ def publish(repo, root, runtime, base):
                 path = Path(directory) / name
                 if path.stat().st_uid == 0:
                     shutil.chown(path, user='ubuntu', group='ubuntu')
-        if tree == git(repo, 'rev-parse', base + '^{tree}').decode().strip():
-            emit('no_data_change', sha=base)
-            return base
-        commit = git(repo, 'commit-tree', tree, '-p', base, '-m',
+        if tree == git(repo, 'rev-parse', parent + '^{tree}').decode().strip():
+            emit('no_data_change', sha=parent)
+            return parent
+        commit = git(repo, 'commit-tree', tree, '-p', parent, '-m',
                      'Refresh verified stock stories (Oracle ' + datetime.now(KST).date().isoformat() + ')').decode().strip()
         changed = git(repo, 'diff-tree', '--no-commit-id', '--name-only', '-r', commit).decode().splitlines()
         if not changed or any(p != DATA[0] and not p.startswith('data/stories/') for p in changed):
             raise RuntimeError('publish_path_violation')
         git(repo, 'push', 'origin', commit + ':refs/heads/master')
-        emit('pushed', sha=commit, rollback=base, files=len(changed))
+        emit('pushed', sha=commit, rollback=parent, files=len(changed))
         return commit
 
 
@@ -372,10 +395,7 @@ def main():
         if args.check:
             emit('locks_available')
             return
-        git(args.repo, 'fetch', '-q', 'origin', 'master')
-        base = git(args.repo, 'rev-parse', 'origin/master').decode().strip()
-        if git(args.repo, 'rev-parse', 'HEAD').decode().strip() != base or git(args.repo, 'status', '--porcelain', '--untracked-files=no').strip():
-            raise RuntimeError('checkout_not_clean_current')
+        base = current_base(args.repo)
         archive = git(args.repo, 'archive', base, '--', *INPUTS)
         with tempfile.TemporaryDirectory(prefix='refresh-', dir=args.state) as temporary:
             root = Path(temporary)
