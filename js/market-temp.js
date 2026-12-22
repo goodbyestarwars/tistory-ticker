@@ -4943,7 +4943,9 @@
           + '<p class="mt-all-stock-legend"><b>' + (isBoard ? '현재가' : '최근 거래일 가격·등락률') + '</b> · <b class="mt-legend-up">▲ 상승</b> · <b class="mt-legend-down">▼ 하락</b><br><b>선정 기준</b> · 종목 거래대금 10억원 이상' + (isBoard ? ' · 거래량 1만 주 이상' : ' · 스캔값은 거래량 미제공') + '<br>등락이 0.5% 미만이면서 거래대금도 50억원 미만인 종목 제외 · 확인된 시총 1,000억원 미만 제외 · ETF·ETN·스팩 제외'
           + (!isBoard ? '<br>스캔: 선별 기준시각의 가격 · 시세: 시장판 조회값' + (selection.quoteCount ? ' (' + escapeHtml(selection.quoteAt) + ' 기준 · ' + selection.quoteCount + '종목)' : '') : '')
           + (selection.addedCount ? '<br>장중 조건을 충족한 ' + selection.addedCount + '종목 추가 · 기존 섹터 금액은 스캔 선별 종목 합계(추가 종목 제외)' : '') + '</p>'
+          + (options.readOnly ? '<div class="mt-stock-split"><nav class="mt-sector-nav" data-sector-nav aria-label="업종 선택"></nav>' : '')
           + '<div class="sector-cards-grid mt-all-stock-sector-grid" data-all-stock-grid>' + (visible.length ? allStockCardsHtml_(visible, {}, summaries) : '<div class="mt-hint">주요 섹터 내에 찾는 종목이 없습니다.</div>') + '</div>'
+          + (options.readOnly ? '</div>' : '')
           + '<div class="mt-all-stock-summary">' + groups.length + '개 섹터 · ' + total.toLocaleString('ko-KR') + '종목 표시</div>'
           + '</section>';
         var input = panel.querySelector('[data-all-stock-search]');
@@ -4960,7 +4962,51 @@
           grid.innerHTML = nextItems.length ? allStockCardsHtml_(nextItems, {}, nextSummaries) : '<div class="mt-hint">주요 섹터 내에 찾는 종목이 없습니다.</div>';
           panel.querySelector('[data-all-stock-count]').textContent = nextItems.length.toLocaleString('ko-KR') + '종목 · ' + scannedAt + ' 기준' + (isBoard ? '' : ' · 일일 스캔');
           panel.querySelector('.mt-all-stock-summary').textContent = nextGroups.length + '개 섹터 · ' + nextItems.length.toLocaleString('ko-KR') + '종목 표시';
+          if (options.readOnly) paintSplit(nextGroups);
           wireCards();
+        }
+        var SPLIT_PREVIEW = 10; // css .is-clamped의 nth-child(n+11)과 같이 바꾼다
+        // 2026-12-22 사용자 지시: 국내 주요종목은 전 업종을 세로로 펼치지 않고 왼쪽에서 업종을 골라 본다. 검색 중에는 맞는 업종을 모두 보인다.
+        function paintSplit(groups) {
+          var nav = panel.querySelector('[data-sector-nav]');
+          if (!nav) return;
+          var names = groups.map(function (group) { return group.sector; });
+          var selected = names.indexOf(panel.__sector) !== -1 ? panel.__sector : names[0];
+          var searching = !!state.query;
+          var scroll = nav.scrollTop, scrollX = nav.scrollLeft;
+          nav.innerHTML = groups.map(function (group) {
+            var on = !searching && group.sector === selected;
+            return '<button type="button" class="mt-sector-pick' + (on ? ' is-on' : '') + '" data-sector-pick="' + escapeHtml(group.sector) + '" aria-pressed="' + on + '">'
+              + '<b>' + escapeHtml(group.sector) + '</b><small>' + group.rows.length + '종목</small><span>' + formatFlowAmount_(group.total) + '</span></button>';
+          }).join('');
+          nav.scrollTop = scroll; nav.scrollLeft = scrollX;
+          if (!searching && selected) {
+            var only = groups.filter(function (group) { return group.sector === selected; });
+            var only_ = {};
+            only_[(only[0].kind || '') + '|' + selected] = only[0];
+            grid.innerHTML = allStockCardsHtml_(visibleItems_(only), {}, only_);
+            // 세부 업종마다 거래대금 상위 10종목만 먼저 보이고 나머지는 눌러서 펼친다.
+            Array.prototype.forEach.call(grid.querySelectorAll('.mt-all-stock-rows'), function (list) {
+              var hidden = list.children.length - SPLIT_PREVIEW;
+              if (hidden <= 0) return;
+              list.classList.add('is-clamped');
+              var more = global.document.createElement('button');
+              more.type = 'button';
+              more.className = 'mt-stock-more';
+              more.textContent = hidden + '종목 더 보기';
+              more.addEventListener('click', function () {
+                more.textContent = list.classList.toggle('is-clamped') ? hidden + '종목 더 보기' : '접기';
+              });
+              list.parentNode.insertBefore(more, list.nextSibling);
+            });
+          }
+          Array.prototype.forEach.call(nav.querySelectorAll('[data-sector-pick]'), function (button) {
+            button.addEventListener('click', function () {
+              panel.__sector = button.getAttribute('data-sector-pick');
+              if (state.query) { input.value = ''; updateSearchResults(); }
+              else { paintSplit(filteredGroups()); wireCards(); }
+            });
+          });
         }
         input.addEventListener('compositionstart', function () { composing = true; });
         input.addEventListener('compositionend', function () {
@@ -5011,6 +5057,7 @@
             });
           });
         }
+        if (options.readOnly) paintSplit(groups);
         wireCards();
         var pickerButton = panel.querySelector('[data-theme-picker-open]');
         if (pickerButton) pickerButton.addEventListener('click', function () { openThemePicker_(panel); });
