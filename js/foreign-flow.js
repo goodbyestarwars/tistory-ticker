@@ -3205,8 +3205,9 @@
     return points;
   }
 
-  function buildValuationChart_(points) {
-    var W = 640, H = 260, left = 62, right = 40, top = 14, bottom = 28;
+  // viewBox를 실제 표시 폭에 맞춘다. 고정 640을 width:100%로 늘리면 넓은 화면에서 글자·점이 3배로 커진다.
+  function buildValuationChart_(points, width) {
+    var W = Math.max(280, Math.min(640, Math.round(width) || 640)), H = 190, left = 52, right = 34, top = 10, bottom = 22;
     var plotW = W - left - right, plotH = H - top - bottom;
     var epsMax = Math.max.apply(null, points.map(function (p) { return p.eps; }).concat([1]));
     var epsMin = Math.min.apply(null, points.map(function (p) { return p.eps; }).concat([0]));
@@ -3228,9 +3229,9 @@
         + '<text class="ff-val-axis" x="' + (W - right + 6) + '" y="' + (gy + 4).toFixed(1) + '">' + (ratioMax * g / 4).toFixed(ratioMax < 8 ? 1 : 0) + '배</text>';
     }
     points.forEach(function (p, i) {
-      var barW = Math.min(30, step * 0.4);
-      out += '<rect class="ff-val-bar" x="' + (x(i) - barW / 2).toFixed(1) + '" y="' + Math.min(zero, yEps(p.eps)).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.abs(yEps(p.eps) - zero).toFixed(1) + '" rx="3"><title>' + p.label + ' EPS ' + Math.round(p.eps).toLocaleString('ko-KR') + '원</title></rect>'
-        + '<text class="ff-val-axis" x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + p.label + '</text>';
+      var barW = Math.min(18, step * 0.32);
+      out += '<rect class="ff-val-bar" x="' + (x(i) - barW / 2).toFixed(1) + '" y="' + Math.min(zero, yEps(p.eps)).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.abs(yEps(p.eps) - zero).toFixed(1) + '" rx="2"><title>' + p.label + ' EPS ' + Math.round(p.eps).toLocaleString('ko-KR') + '원</title></rect>'
+        + '<text class="ff-val-axis" x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + p.label + '</text>';
     });
     ['per', 'pbr'].forEach(function (key) {
       var path = '', open = false, dots = '';
@@ -3238,18 +3239,18 @@
         if (!(p[key] > 0)) { open = false; return; }
         path += (open ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yRatio(p[key]).toFixed(1);
         open = true;
-        dots += '<circle class="ff-val-dot is-' + key + '" cx="' + x(i).toFixed(1) + '" cy="' + yRatio(p[key]).toFixed(1) + '" r="4.5"><title>' + p.label + ' ' + key.toUpperCase() + ' ' + p[key].toFixed(2) + '배</title></circle>';
+        dots += '<circle class="ff-val-dot is-' + key + '" cx="' + x(i).toFixed(1) + '" cy="' + yRatio(p[key]).toFixed(1) + '" r="3"><title>' + p.label + ' ' + key.toUpperCase() + ' ' + p[key].toFixed(2) + '배</title></circle>';
       });
       out += '<path class="ff-val-line is-' + key + '" d="' + path + '"/>' + dots;
     });
     function cell(v, suffix, digits) { return v == null || !isFinite(v) ? '-' : v.toLocaleString('ko-KR', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + suffix; }
-    return '<div class="ff-val-legend"><span class="is-eps">EPS</span><span class="is-per">PER</span><span class="is-pbr">PBR</span></div>'
+    return '<div class="ff-val-box" style="max-width:' + W + 'px"><div class="ff-val-legend"><span class="is-eps">EPS</span><span class="is-per">PER</span><span class="is-pbr">PBR</span></div>'
       + '<svg class="ff-val-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="연도별 EPS, PER, PBR">' + out + '</svg>'
       + '<table class="ff-val-table"><tr><th></th>' + points.map(function (p) { return '<th>' + p.label + '</th>'; }).join('') + '</tr>'
       + '<tr><th>EPS</th>' + points.map(function (p) { return '<td>' + cell(Math.round(p.eps), '', 0) + '</td>'; }).join('') + '</tr>'
       + '<tr><th>PER</th>' + points.map(function (p) { return '<td>' + cell(p.per, '', 1) + '</td>'; }).join('') + '</tr>'
       + '<tr><th>PBR</th>' + points.map(function (p) { return '<td>' + cell(p.pbr, '', 2) + '</td>'; }).join('') + '</tr></table>'
-      + '<div class="ff-hint">연도 값은 연말 종가, 연간 순이익·자기자본, 현재 발행주식수로 계산한 추정치라 증권사 지표와 다를 수 있습니다. ‘현재’는 시세 응답 값입니다.</div>';
+      + '<div class="ff-hint">연도 값은 연말 종가, 연간 순이익·자기자본, 현재 발행주식수로 계산한 추정치라 증권사 지표와 다를 수 있습니다. ‘현재’는 시세 응답 값입니다.</div></div>';
   }
 
   function loadValuationChart_(box, res) {
@@ -3281,7 +3282,7 @@
           } };
         }
         var points = valuationSeries_(base, daily);
-        mount.innerHTML = points.length > 1 ? buildValuationChart_(points)
+        mount.innerHTML = points.length > 1 ? buildValuationChart_(points, mount.clientWidth || window.innerWidth - 64)
           + (preferred ? '<div class="ff-hint">우선주는 보통주 실적(EPS·BPS)에 우선주 주가를 적용한 값입니다.</div>' : '') : '';
       })
       .catch(function () { mount.innerHTML = '<div class="ff-hint">가격 이력을 받지 못해 연도별 지표 차트를 표시하지 못했습니다.</div>'; });

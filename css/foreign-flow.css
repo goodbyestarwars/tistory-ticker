@@ -3248,19 +3248,26 @@ html.dark #foreign-flow .ff-own-change.is-up { color: #ff7b72; }
 html.dark #foreign-flow .ff-own-change.is-down { color: #79b8ff; }
 
 /* 2026-12-23 투자지표 차트: EPS 막대(왼쪽 원) + PER·PBR 선(오른쪽 배) */
+#foreign-flow .ff-val-box { margin-bottom:12px; }
+#foreign-flow .ff-val-box .ff-hint { margin:0; padding:0; text-align:left; font-size:11.5px; }
 #foreign-flow .ff-val-chart { display:block; width:100%; height:auto; margin-bottom:8px; }
-#foreign-flow .ff-val-grid { stroke:rgba(100,116,139,.22); stroke-width:1; }
-#foreign-flow .ff-val-axis { fill:#8a93a3; font-size:11.5px; }
-#foreign-flow .ff-val-bar { fill:#66b9ba; }
-#foreign-flow .ff-val-line { fill:none; stroke-width:2.4; }
-#foreign-flow .ff-val-line.is-per { stroke:#00897b; }
-#foreign-flow .ff-val-line.is-pbr { stroke:#f87171; }
-#foreign-flow .ff-val-dot.is-per { fill:#00897b; }
-#foreign-flow .ff-val-dot.is-pbr { fill:#f87171; }
-#foreign-flow .ff-val-legend { display:flex; gap:14px; margin:0 0 6px; font-size:12.5px; }
-#foreign-flow .ff-val-legend span::before { content:''; display:inline-block; width:10px; height:10px; margin-right:5px; border-radius:50%; background:#66b9ba; }
-#foreign-flow .ff-val-legend .is-per::before { background:#00897b; }
-#foreign-flow .ff-val-legend .is-pbr::before { background:#f87171; }
+#foreign-flow .ff-val-grid { stroke:var(--soft-line,#ece8e1); stroke-width:1; }
+#foreign-flow .ff-val-axis { fill:#8b928f; font-size:11px; }
+#foreign-flow .ff-val-bar { fill:#b9d3d0; }
+#foreign-flow .ff-val-line { fill:none; stroke-width:1.6; }
+#foreign-flow .ff-val-line.is-per { stroke:var(--soft-accent,#075759); }
+#foreign-flow .ff-val-line.is-pbr { stroke:#c58b6b; }
+#foreign-flow .ff-val-dot.is-per { fill:var(--soft-accent,#075759); }
+#foreign-flow .ff-val-dot.is-pbr { fill:#c58b6b; }
+#foreign-flow .ff-val-legend { display:flex; gap:12px; margin:0 0 4px; font-size:11.5px; color:#8b928f; }
+#foreign-flow .ff-val-legend span::before { content:''; display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%; background:#b9d3d0; }
+#foreign-flow .ff-val-legend .is-per::before { background:var(--soft-accent,#075759); }
+#foreign-flow .ff-val-legend .is-pbr::before { background:#c58b6b; }
+html.dark #foreign-flow .ff-val-grid { stroke:var(--dk-line); }
+html.dark #foreign-flow .ff-val-bar, html.dark #foreign-flow .ff-val-legend span:first-child::before { fill:#3f6b69; background:#3f6b69; }
+html.dark #foreign-flow .ff-val-line.is-per { stroke:#6fc2bd; }
+html.dark #foreign-flow .ff-val-dot.is-per { fill:#6fc2bd; }
+html.dark #foreign-flow .ff-val-legend .is-per::before { background:#6fc2bd; }
 #foreign-flow .ff-val-table { width:100%; border-collapse:collapse; margin:0 0 8px; font-size:12px; font-variant-numeric:tabular-nums; }
 #foreign-flow .ff-val-table th, #foreign-flow .ff-val-table td { padding:4px 6px; border:0; border-bottom:1px solid var(--ui-border,#e5e5ea); text-align:right; }
 #foreign-flow .ff-val-table tr > th:first-child { text-align:left; }
