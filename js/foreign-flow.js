@@ -2969,6 +2969,7 @@
   function renderFundamentalsPanel(box, res, name) {
     try {
       box.innerHTML = buildFundamentalsPanel(res, name);
+      loadValuationChart_(box, res);
     } catch (err) {
       box.innerHTML = '<div class="ff-error">펀더멘탈 데이터를 표시하지 못했어요. 응답 형식이 예상과 달라 화면을 그릴 수 없습니다.</div>';
     }
@@ -3048,6 +3049,7 @@
 
     html += '<div class="ff-fund-section">'
       + '<div class="ff-fund-title">투자지표</div>'
+      + '<div data-ff-valuation-chart></div>'
       + (valuation ? buildValuationGrid(valuation, quarter) : '<div class="ff-hint">실시간 PER·PBR·EPS 데이터가 없습니다. 재무 실적 기준 지표는 위 연간 실적을 확인해주세요.</div>')
       + '</div>';
 
@@ -3245,6 +3247,96 @@
 
   // PBR·EPS·BPS(시세)는 시세 응답 기준이라 결산 기준일을 알 수 없다. 공시 BPS는 DART 지배주주지분÷
   // (발행주식-자기주식)로 해당 분기 기준일 때만 표시하고, 근거가 없으면 '-'로 둔다.
+  // 2026-12-23 사용자 지시: EPS 막대 + PER·PBR 선. 연도 값은 연말 종가·연간 순이익·자기자본(순이익÷ROE)·현재 발행주식수로
+  // 계산한 추정치라 증권사 공시 지표(우선주·지배지분 반영)와 다를 수 있다. 마지막 '현재'는 시세 응답 값 그대로다.
+  function valuationSeries_(res, daily) {
+    var valuation = res && res.valuation;
+    var years = res && res.fundamentals && res.fundamentals.annual && res.fundamentals.annual.years || [];
+    var shares = valuation && Number(valuation.listed_shares_thousand) * 1000;
+    var closes = {};
+    (daily || []).forEach(function (bar) {
+      var date = String(bar.date).replace(/-/g, '');
+      // 12월까지 거래 자료가 있는 해만 연말 종가로 쓴다.
+      if (date.slice(4, 6) === '12' && Number(bar.close) > 0) closes[date.slice(0, 4)] = Number(bar.close);
+    });
+    var thisYear = new Date().getFullYear();
+    var points = [];
+    years.forEach(function (y) {
+      if (!(shares > 0) || y.year >= thisYear || y.net_income == null) return;
+      var eps = Number(y.eps != null ? y.eps : y.net_income / shares);
+      var equity = y.roe_pct ? y.net_income / (y.roe_pct / 100) : null;
+      var bps = equity > 0 ? equity / shares : null;
+      var close = closes[String(y.year)];
+      points.push({ label: String(y.year), eps: eps, per: close && eps > 0 ? close / eps : null, pbr: close && bps ? close / bps : null });
+    });
+    if (valuation && valuation.eps != null) {
+      points.push({ label: '현재', eps: Number(valuation.eps), per: valuation.per == null ? null : Number(valuation.per), pbr: valuation.pbr == null ? null : Number(valuation.pbr) });
+    }
+    return points;
+  }
+
+  function buildValuationChart_(points) {
+    var W = 640, H = 260, left = 62, right = 40, top = 14, bottom = 28;
+    var plotW = W - left - right, plotH = H - top - bottom;
+    var epsMax = Math.max.apply(null, points.map(function (p) { return p.eps; }).concat([1]));
+    var epsMin = Math.min.apply(null, points.map(function (p) { return p.eps; }).concat([0]));
+    var ratios = [];
+    points.forEach(function (p) { if (p.per > 0) ratios.push(p.per); if (p.pbr > 0) ratios.push(p.pbr); });
+    var ratioMax = Math.max.apply(null, ratios.concat([1])) * 1.1;
+    var ratioMin = 0;
+    function yEps(v) { return top + plotH * (epsMax * 1.1 - v) / (epsMax * 1.1 - epsMin); }
+    // 배수 축의 0은 EPS 0선에 맞춘다(적자 막대가 있어도 눈금이 어긋나지 않게).
+    var zero = yEps(0);
+    function yRatio(v) { return zero - (zero - top) * (v - ratioMin) / (ratioMax - ratioMin); }
+    var step = plotW / points.length;
+    function x(i) { return left + step * (i + 0.5); }
+    var out = '';
+    for (var g = 0; g <= 4; g++) {
+      var gy = zero - (zero - top) * g / 4;
+      out += '<line class="ff-val-grid" x1="' + left + '" x2="' + (W - right) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '"/>'
+        + '<text class="ff-val-axis" x="' + (left - 6) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end">' + Math.round(epsMax * 1.1 * g / 4).toLocaleString('ko-KR') + '원</text>'
+        + '<text class="ff-val-axis" x="' + (W - right + 6) + '" y="' + (gy + 4).toFixed(1) + '">' + (ratioMax * g / 4).toFixed(ratioMax < 8 ? 1 : 0) + '배</text>';
+    }
+    points.forEach(function (p, i) {
+      var barW = Math.min(30, step * 0.4);
+      out += '<rect class="ff-val-bar" x="' + (x(i) - barW / 2).toFixed(1) + '" y="' + Math.min(zero, yEps(p.eps)).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.abs(yEps(p.eps) - zero).toFixed(1) + '" rx="3"><title>' + p.label + ' EPS ' + Math.round(p.eps).toLocaleString('ko-KR') + '원</title></rect>'
+        + '<text class="ff-val-axis" x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + p.label + '</text>';
+    });
+    ['per', 'pbr'].forEach(function (key) {
+      var path = '', open = false, dots = '';
+      points.forEach(function (p, i) {
+        if (!(p[key] > 0)) { open = false; return; }
+        path += (open ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yRatio(p[key]).toFixed(1);
+        open = true;
+        dots += '<circle class="ff-val-dot is-' + key + '" cx="' + x(i).toFixed(1) + '" cy="' + yRatio(p[key]).toFixed(1) + '" r="4.5"><title>' + p.label + ' ' + key.toUpperCase() + ' ' + p[key].toFixed(2) + '배</title></circle>';
+      });
+      out += '<path class="ff-val-line is-' + key + '" d="' + path + '"/>' + dots;
+    });
+    function cell(v, suffix, digits) { return v == null || !isFinite(v) ? '-' : v.toLocaleString('ko-KR', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + suffix; }
+    return '<div class="ff-val-legend"><span class="is-eps">EPS</span><span class="is-per">PER</span><span class="is-pbr">PBR</span></div>'
+      + '<svg class="ff-val-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="연도별 EPS, PER, PBR">' + out + '</svg>'
+      + '<table class="ff-val-table"><tr><th></th>' + points.map(function (p) { return '<th>' + p.label + '</th>'; }).join('') + '</tr>'
+      + '<tr><th>EPS</th>' + points.map(function (p) { return '<td>' + cell(Math.round(p.eps), '', 0) + '</td>'; }).join('') + '</tr>'
+      + '<tr><th>PER</th>' + points.map(function (p) { return '<td>' + cell(p.per, '', 1) + '</td>'; }).join('') + '</tr>'
+      + '<tr><th>PBR</th>' + points.map(function (p) { return '<td>' + cell(p.pbr, '', 2) + '</td>'; }).join('') + '</tr></table>'
+      + '<div class="ff-hint">연도 값은 연말 종가, 연간 순이익·자기자본, 현재 발행주식수로 계산한 추정치라 증권사 지표와 다를 수 있습니다. ‘현재’는 시세 응답 값입니다.</div>';
+  }
+
+  function loadValuationChart_(box, res) {
+    var mount = box.querySelector('[data-ff-valuation-chart]');
+    var code = res && res.code;
+    if (!mount || !/^[0-9A-Z]{6}$/i.test(code || '')) return;
+    var annual = res.fundamentals && res.fundamentals.annual;
+    if (!annual || !annual.years || !annual.years.length || !res.valuation) return;
+    mount.innerHTML = '<div class="ff-hint">연도별 지표를 계산하는 중입니다.</div>';
+    global.NineAPI.data('https://goodbyestar.cloud/flow-chart/' + encodeURIComponent(code) + '?history=5y&market=UN', { timeoutMs: 50000 })
+      .then(function (data) {
+        var points = valuationSeries_(res, data && data.daily);
+        mount.innerHTML = points.length > 1 ? buildValuationChart_(points) : '';
+      })
+      .catch(function () { mount.innerHTML = '<div class="ff-hint">가격 이력을 받지 못해 연도별 지표 차트를 표시하지 못했습니다.</div>'; });
+  }
+
   function buildValuationGrid(v, quarter) {
     var dartBps = quarter && quarter.bps != null && isFinite(quarter.bps) ? quarter.bps : null;
     var rows = [
