@@ -142,6 +142,7 @@ def worker(root, runtime, codes):
     real_call, real_token = fif.call_tr, fif.get_token
     counts = Counter()
     missing = Counter()
+    reasons = Counter()
     allowed = {'ka10001': ('/api/dostk/stkinfo', None),
                'ka10014': ('/api/dostk/shsa', 'shrts_trnsn'),
                'ka10059': ('/api/dostk/stkinfo', 'stk_invsr_orgn')}
@@ -153,18 +154,31 @@ def worker(root, runtime, codes):
     def call(token, api, path, body):
         if api not in allowed or path != allowed[api][0]:
             raise RuntimeError('api_not_allowed')
-        try:
-            response = real_call(token, api, path, body)
-            if not isinstance(response, dict) or str(response.get('return_code', 0)) != '0':
-                raise ValueError()
-            field = allowed[api][1]
-            if field and not isinstance(response.get(field), list):
-                raise ValueError()
-            if api == 'ka10001' and not response.get('stk_nm'):
-                raise ValueError()
-        except Exception:
-            counts['failed'] += 1
-            raise RuntimeError('read_request_failed') from None
+        field = allowed[api][1]
+        # 2,696종목 × 3호출 중 일시 오류 몇 건 때문에 전체를 버리지 않게 간격을 두고 다시 시도한다.
+        # 끝내 실패하면 지금처럼 배포를 막는다. 응답 본문은 남기지 않고 사유 분류만 센다.
+        for wait in (2, 8, None):
+            reason = None
+            try:
+                response = real_call(token, api, path, body)
+                if not isinstance(response, dict):
+                    reason = 'not_object'
+                elif str(response.get('return_code', 0)) != '0':
+                    reason = 'return_code_' + re.sub(r'[^0-9-]', '', str(response.get('return_code')))[:6]
+                elif field and not isinstance(response.get(field), list):
+                    reason = 'missing_list'
+                elif api == 'ka10001' and not response.get('stk_nm'):
+                    reason = 'missing_name'
+            except Exception as error:
+                reason = type(error).__name__
+            if reason is None:
+                break
+            if wait is None:
+                counts['failed'] += 1
+                reasons[api + ':' + reason] += 1
+                raise RuntimeError('read_request_failed') from None
+            counts['retried'] += 1
+            time.sleep(wait)
         counts[api] += 1
         if field and not response[field]:
             missing[api] += 1
@@ -178,7 +192,8 @@ def worker(root, runtime, codes):
         total = len(bss.universe(sys.argv[1:]))
         emit('collection', target=total, completed=counts['ka10059'], failed=counts['failed'],
              selected=len(auto), notSelected=total - len(auto) - counts['failed'],
-             notSelectedReason='selection_threshold_or_missing_data', emptyResponses=dict(missing))
+             notSelectedReason='selection_threshold_or_missing_data', emptyResponses=dict(missing),
+             retried=counts['retried'], failureReasons=dict(reasons))
         if counts['failed'] or counts['ka10059'] != total:
             raise RuntimeError('incomplete_collection_preserve_previous')
         original_write(manual, auto, index, partial)
