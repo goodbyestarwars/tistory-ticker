@@ -1,0 +1,10 @@
+# /etc/systemd/system/9pay-server-report.service
+# ExecStart 인자만 서버별로 다르다(README 참고). 코드는 root 소유 /opt/9pay-report 복사본을 쓴다.
+[Unit]
+Description=9Pay server status report (read-only)
+
+[Service]
+Type=oneshot
+Nice=10
+EnvironmentFile=/etc/9pay-report/env
+ExecStart=/usr/bin/python3 /opt/9pay-report/server_report.py $REPORT_ARGS

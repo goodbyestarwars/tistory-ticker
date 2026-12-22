@@ -69,6 +69,7 @@
       + '<p class="sh-sub">데이터 원천과 화면의 동기화, 예약 작업, 서버 가비지를 한곳에서 확인합니다. 관리자 전용 · 읽기 전용(정리 버튼 제외)</p></div>'
       + '<div class="sh-actions"><span class="sh-asof" data-sh-asof>확인 중</span><button type="button" class="sh-btn" data-sh-refresh>새로고침</button></div></div>'
       + '<div class="sh-summary" data-sh-summary></div>'
+      + '<section class="sh-card"><h3>서버 3대</h3><p class="sh-note">Oracle·Google 자동매매·Google MCP의 디스크, 메모리, 실패한 서비스, 불필요 파일·로그 크기입니다. 1시간마다 보고받으며 여기서는 지우지 않습니다.</p><div data-sh-servers>불러오는 중…</div></section>'
       + '<section class="sh-card"><h3>배포 동기화</h3><p class="sh-note">GitHub master 최신 커밋이 VM 백엔드와 Pages 화면에 반영됐는지 봅니다.</p><div data-sh-deploy>불러오는 중…</div></section>'
       + '<section class="sh-card"><h3>원천 데이터 동기화</h3><p class="sh-note">화면이 읽는 서버 저장소의 갱신 방식과 마지막 기준일·시각입니다. 일배치는 기대 기준일(거래일 달력)과 비교하고, 장중 수집은 장중에만 경과 시간으로 판정합니다.</p><div data-sh-sources>불러오는 중…</div></section>'
       + '<section class="sh-card"><h3>정적 데이터 파일 (GitHub Pages)</h3><p class="sh-note">GitHub Actions가 만드는 파일의 마지막 변경 커밋입니다. 내용이 바뀔 때만 커밋되므로 오래돼도 실패가 아닐 수 있습니다.</p><div data-sh-static>불러오는 중…</div></section>'
@@ -196,6 +197,34 @@
       + '<p class="sh-note">' + esc(disk) + (files ? '<br>' + files : '') + '</p><p class="sh-note">' + esc(g.policy || '') + ' · 점검 시각 ' + kst(g.asOf) + '</p>';
   }
 
+  function renderServers(root, data) {
+    var list = data.servers || [];
+    var pct = function (total, free) { return total && free != null ? Math.round(100 * (total - free) / total) + '%' : '-'; };
+    var rows = list.map(function (s) {
+      var r = s.report || {};
+      return '<tr><td><b>' + esc(s.name) + '</b><small>' + esc(s.id) + '</small></td><td>' + pct(r.diskTotal, r.diskFree) + '<small>남은 ' + bytes(r.diskFree) + '</small></td>'
+        + '<td>' + pct(r.memTotal, r.memAvailable) + '<small>가용 ' + bytes(r.memAvailable) + '</small></td><td>' + (r.at ? kst(new Date(r.at * 1000).toISOString()) : '-') + '</td>'
+        + '<td>' + badge(s.state) + (s.notes || []).map(function (n) { return '<small>' + esc(n) + '</small>'; }).join('') + '</td></tr>';
+    });
+    var files = [];
+    list.forEach(function (s) {
+      var r = s.report || {};
+      (r.cleanup || []).forEach(function (c) {
+        if (c.bytes) files.push('<tr><td>' + esc(s.id) + '</td><td>' + esc(c.name) + '</td><td>' + c.count + '개</td><td>' + bytes(c.bytes) + '</td></tr>');
+      });
+      (r.folders || []).slice(0, 6).forEach(function (f) {
+        files.push('<tr><td>' + esc(s.id) + '</td><td>' + esc(f.path) + '</td><td>폴더' + (f.partial ? '<small>일부는 읽기 권한 없음</small>' : '') + '</td><td>' + bytes(f.bytes) + '</td></tr>');
+      });
+    });
+    root.querySelector('[data-sh-servers]').innerHTML = table(['서버', '디스크 사용', '메모리 사용', '점검 시각', '판정'], rows)
+      + '<h4>불필요 파일·로그·큰 폴더</h4>' + table(['서버', '항목', '건수', '크기'], files);
+  }
+
+  function loadServers(root) {
+    return vm('/health/system/servers', { timeoutMs: 90000 }).then(function (d) { renderServers(root, d); })
+      .catch(function (e) { root.querySelector('[data-sh-servers]').innerHTML = '<p class="sh-error">서버 현황을 불러오지 못했습니다. (' + esc(e && e.message || '') + ')</p>'; });
+  }
+
   function load(root, force) {
     var asof = root.querySelector('[data-sh-asof]');
     asof.textContent = '확인 중…';
@@ -223,7 +252,7 @@
       if (!t || !root.contains(t)) return;
       var confirm = root.querySelector('[data-sh-confirm]');
       var result = root.querySelector('[data-sh-clean-result]');
-      if (t.hasAttribute('data-sh-refresh')) { load(root, true); loadGarbage(root, false); }
+      if (t.hasAttribute('data-sh-refresh')) { load(root, true); loadGarbage(root, false); loadServers(root); }
       else if (t.hasAttribute('data-sh-scan')) loadGarbage(root, true);
       else if (t.hasAttribute('data-sh-clean')) { confirm.hidden = false; root.querySelector('[data-sh-yes]').focus(); }
       else if (t.hasAttribute('data-sh-no')) confirm.hidden = true;
@@ -246,7 +275,7 @@
     root.setAttribute('data-sh-ready', '1');
     root.classList.add('system-health');
     shell(root); wire(root);
-    load(root, false); loadGarbage(root, false);
+    load(root, false); loadGarbage(root, false); loadServers(root);
   }
 
   global.SystemHealth = { init: init };

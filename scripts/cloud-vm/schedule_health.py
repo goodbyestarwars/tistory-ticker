@@ -20,7 +20,15 @@ JOBS = (
     ('volumebreakout', '장중 거래량'),
     ('scanreaper', '스캔 마감'),
     ('swingmonitor', '스윙 후속'),
+    ('minutearchive', '분봉 보관'),
+    ('minutedaily', '분봉 일괄'),
+    ('pressrss', '보도자료 RSS'),
+    ('guestbookbackup', '방명록 백업'),
+    ('stock-stories', '종목 스토리 갱신'),
 )
+_UNIT_PREFIX = {'stock-stories': 'ninepay-'}
+_CADENCE = {'minutearchive': '평일 20:02', 'minutedaily': '평일 20:30', 'pressrss': '매시',
+            'guestbookbackup': '일요일 03:00', 'stock-stories': '격주 일요일 10:00'}
 _lock = threading.Lock()
 _cache = {'at': 0.0, 'data': None}
 # systemctl show는 VM 시간대의 약어로 시각을 찍는다(UTC 또는 KST). 2026-12-01 운영 응답에서 모든 작업이
@@ -49,7 +57,7 @@ def _kst_stamp(value):
 
 
 def _read_units():
-    names = [f'kiwoom-{key}.{suffix}' for key, _ in JOBS for suffix in ('service', 'timer')]
+    names = [f"{_UNIT_PREFIX.get(key, 'kiwoom-')}{key}.{suffix}" for key, _ in JOBS for suffix in ('service', 'timer')]
     completed = subprocess.run(['systemctl', 'show', *names, '-p', 'Id', '-p', 'ActiveState',
                                 '-p', 'Result', '-p', 'ExecMainStatus', '-p', 'ExecMainStartTimestamp',
                                 '-p', 'ExecMainExitTimestamp', '-p', 'NextElapseUSecRealtime',
@@ -73,8 +81,9 @@ def collect(app_dir=None, now=None, units=None):
     except (OSError, ValueError):
         executions = {}
     for key, label in JOBS:
-        service = units.get(f'kiwoom-{key}.service', {})
-        timer = units.get(f'kiwoom-{key}.timer', {})
+        prefix = _UNIT_PREFIX.get(key, 'kiwoom-')
+        service = units.get(f'{prefix}{key}.service', {})
+        timer = units.get(f'{prefix}{key}.timer', {})
         started = _kst_stamp(service.get('ExecMainStartTimestamp'))
         finished = _kst_stamp(service.get('ExecMainExitTimestamp'))
         duration = None
@@ -125,7 +134,7 @@ def collect(app_dir=None, now=None, units=None):
                      'lastSuccessAt': finished if result == 'success' else None,
                      'lastResult': result, 'nextRunAt': _kst_stamp(timer.get('NextElapseUSecRealtime')),
                      'elapsedSec': duration, 'runSec': run_sec, 'waitSec': int(wait_sec) if wait_sec is not None else None,
-                     'contract': CONTRACTS.get(key),
+                     'contract': CONTRACTS.get(key) or ({'cadenceKST': _CADENCE[key]} if key in _CADENCE else None),
                      'lastExecution': executions.get(key)})
     marker = os.path.join(app_dir or os.path.dirname(__file__), '.off_hours_maintenance_last_run_date')
     try:
