@@ -1,5 +1,96 @@
 # 9Pay UI 가이드
 
+> **화면을 만들거나 고치기 전에 아래 "현재 규칙" 절을 먼저 읽는다.** 그 아래는 날짜별 결정 기록이며, 값이 서로 다르면 이 절과 실제 CSS가 우선한다. 값은 2026-12-23 운영 화면의 계산 결과와 대조했다.
+
+## 현재 규칙 (2026-12-23 정리)
+
+### 1. 작업 순서
+
+1. 같은 모양이 이미 있는지 찾는다. 카드·표·탭·버튼·차트는 새로 만들지 않고 공통 부품을 쓴다(아래 5번).
+2. 색·간격·글꼴은 토큰만 쓴다. 값을 직접 적지 않는다.
+3. 라이트·다크, PC·모바일(375px) 네 가지를 모두 본 뒤 마친다(아래 8번).
+4. 규칙이 바뀌면 이 절을 고치고, 이유는 날짜별 기록에 짧게 남긴다.
+
+### 2. 색
+
+| 용도 | 토큰 | 라이트 | 다크 |
+|---|---|---|---|
+| 페이지 배경 | `--page-bg` | `#FEFDFA` | `#0F1011` |
+| 카드 면 | `--ui-card-surface` | `#FFFFFF` | `#1A1B1D` |
+| 카드 안쪽 면 | `--ui-inner-surface` | `#FFFFFF` | `#242527` |
+| 패널·표 머리 | `--ui-panel-surface` | `#FAF8F3` | `#202123` |
+| 테두리·구분선 | `--rule`, `--ui-border` | `#ECE8E1` | `#2F3134` |
+| 본문 글자 | `--text-main` | `#273332` | `#F5F5F4` |
+| 보조 글자 | `--text-sub` | `#656A75` | `#C4C5C7` |
+| 강조색 | `--accent-dark` | `#075759` | `#26364A`(어두운 면 전용, 글자에 쓰지 않음) |
+| 상승·매수 숫자 | `--num-up` | `#C8372D` | `#E8A39E` |
+| 하락·매도 숫자 | `--num-down` | `#1261C4` | `#86AEE1` |
+
+- 상승·매수는 빨강, 하락·매도는 파랑이다. 버튼이나 장식에 이 두 색을 쓰지 않는다. 보합은 중립색이다.
+- 차트 채움은 `--chart-fill-up/down`(`#FAE8E7`/`#E4EDF8`), 캔들 몸통과 거래량은 `--chart-ohlc-fill-up/down`(`#E88D86`/`#79A7DE`)이다. 캔버스는 `NineUI.chartFill(up)`·`NineUI.chartOhlcFill(up)`으로 읽는다.
+- 다크모드는 `html.dark` 클래스 방식이다. 다크 색은 `css/soft-ui.css`의 `--dk-*`가 최종값이고 `style.css`의 같은 이름은 로드 전 예비값이다. 다크 규칙에 색을 직접 적지 않는다.
+- 라이트 전용 토큰(`--soft-*`, `--bar-*`, `--text-up/down`)은 다크에 값이 없다. 다크에서도 보이는 요소에 쓰면 다크 값을 함께 정한다.
+
+### 3. 글꼴
+
+- 글꼴은 두 가지다. 제목은 `var(--font-serif)`(Noto Serif KR, 굵기 700), 본문·숫자·버튼은 `var(--font-ui)`(Pretendard Variable). 글꼴 이름을 직접 적지 않는다.
+- 페이지 제목 `--ui-title-size` 24px(모바일 22px), 카드·구역 제목 `--ui-section-size` 17px, 본문 14px, 날짜·보조 문구 12px.
+- 숫자 열은 오른쪽 정렬에 `font-variant-numeric: tabular-nums`를 쓴다.
+
+### 4. 간격·모서리·면
+
+| 용도 | 토큰 | PC | 모바일(760px 이하) |
+|---|---|---|---|
+| 카드 안쪽 여백 | `--ui-card-padding` | 18px | 14px |
+| 큰 카드 안쪽 여백 | `--ui-card-padding-lg` | 28px 32px | 14px |
+| 카드·구역 사이 | `--ui-section-gap` | 20px | 16px |
+| 문단 사이 | `--ui-paragraph-gap` | 14px | 12px |
+| 카드 모서리 | `--ui-radius-card` | 20px | 20px |
+| 안쪽 요소 모서리 | `--ui-radius-inner` | 9px | 9px |
+| 버튼·탭·표 머리 띠 | `--ui-radius-control`, `--ui-radius-band` | 999px | 999px |
+
+- **그림자는 쓰지 않는다**(2026-12-05). 면은 색과 1px 테두리로 나누고 키보드 포커스는 `outline`으로 표시한다.
+- 박스 안에 같은 박스를 겹치지 않는다. 카드 왼쪽의 굵은 색 띠도 쓰지 않는다.
+- PC(721px 이상)는 `html { zoom: .9 }`로 전체 배율이 90%다. 좌표를 직접 계산하는 코드는 이 배율을 고려한다.
+
+### 5. 먼저 찾아볼 공통 부품
+
+| 만들려는 것 | 쓸 것 |
+|---|---|
+| 버튼·탭 | `css/ui-system.css`의 `ui-btn-a/b/c/d`, `ui-btn-tab` |
+| 제목·목록·표 | `ui-section-heading`, `ui-list-row`, `ui-data-table` |
+| 지표 표 + 차트 | `js/indicator-board.js` |
+| 종목 차트 | `js/chart-core.js`와 그 모듈, 라이브러리는 `NineUI.loadChartLibrary` |
+| 호가 | `js/order-book.js` |
+| 가로 넘김(캐러셀) | `js/site-interactions.js` |
+| 숫자·등락률·로딩·빈 상태 | `NineUI.number/signedPercent/spinner/state` |
+| 외부 글자·링크 | `NineUI.escapeHtml`, `NineUI.safeUrl` |
+| 긴 글 읽기 화면 | `css/briefing-post.css`의 `--read-*` |
+
+### 6. 상태와 문구
+
+- 불러오는 중·자료 없음·오류·지연을 서로 다르게 보여준다. 자료가 없을 때 0으로 표시하지 않는다.
+- 숫자 옆에 단위와 기준 시각을 둔다. 문구는 짧고 쉬운 말로 쓴다.
+
+### 7. CSS 작성
+
+- `!important`는 전역 디자인 규칙에만 쓴다. 개별 화면은 선택자 구체성이나 `@layer`로 해결한다.
+- `style.css`의 `@layer np` 안 `!important`는 레이어 밖 `!important`를 이긴다. 우회 규칙을 덧대지 말고 원래 규칙을 고친다.
+- `skin.html`은 운영에 반영되지 않는다. 화면 변경은 `js/`·`css/`·`style.css`로 한다.
+
+### 8. 마치기 전 확인
+
+1. PC와 375px 모바일에서 가로로 넘치거나 글자가 잘리지 않는가
+2. 다크모드에서 글자와 면이 구분되는가
+3. 자료 없음·장외·오류 상태가 정상으로 보이는가
+4. 바꾸지 않은 다른 화면의 공통 부품이 그대로인가
+
+자세한 절차와 화면별 조건은 [화면 세부 정책](policies/frontend.md)을 따른다.
+
+---
+
+# 날짜별 결정 기록
+
 2026-12-05 사용자 지시: 블로그 전체 `box-shadow` 효과는 사용하지 않는다. `style.css`의 `np.np.flat` 공통 레이어가 라이트/다크·호버·선택·가상요소까지 제거한다. 이전 Soft UI 그림자 지침보다 우선하며, 키보드 포커스는 그림자 대신 outline으로 표시한다.
 
 거래량 제목과 평균 100 안내는 시장 카드마다 한 번씩, 지수별 막대 아래에는 숫자만 표시한다. 공통 차트의 봉 주기·작도·독립차트 버튼은 윗선을 맞춘다.
@@ -288,7 +379,7 @@ WTI·브렌트유·금은 `/futures?interval=day&days=30&symbols=WTI,BRENT,GOLD,
 
 ### 공통 UI 치수 (2026-10-24)
 
-`style.css`의 `--ui-*` 치수와 공유 `css/ui-spacing.css`의 여백 토큰을 사용한다. 메인 카드 `--ui-radius-card:14px`, 내부 요약
+`style.css`의 `--ui-*` 치수와 공유 `css/ui-spacing.css`의 여백 토큰을 사용한다. 메인 카드 `--ui-radius-card`(현재 20px, 당시 14px), 내부 요약
 `--ui-radius-inner:9px`, 카드 패딩 `--ui-card-padding:18px`(760px 이하 14px), 카드 간격
 `--ui-card-gap:var(--ui-section-gap)`, 섹션 간격 `--ui-section-gap:20px`(모바일 16px)를 재사용한다.
 페이지 제목은 24px(모바일 22px), 섹션 제목은 17px이며 둘 다 Noto Serif KR 700이다(2026-11-29 통일: 예전 17px·600·Pretendard 규칙은 폐기). 본문 글꼴 목록은 직접 쓰지 말고 `var(--font-ui)`만 쓴다. 기사 제목과
@@ -315,6 +406,8 @@ WTI·브렌트유·금은 `/futures?interval=day&days=30&symbols=WTI,BRENT,GOLD,
 
 ### 전역 글래스 리퀴드 (2026-10-26)
 
+> 대체됨: 반투명 면·광택·그림자는 현재 쓰지 않는다(2026-12-05 그림자 제거). `css/liquid-glass.css`는 면 토큰 연결용으로만 남아 있다.
+
 `css/liquid-glass.css`가 공통 재질의 단일 출처이며 `style.css`와 `css/legal.css`에서 불러온다.
 기존 공통 카드 선택자·면 토큰과 휴장 화면의 `--wd-glass*`를 연결한다. 카드에는 반투명 면·고정 반사광·안쪽 광택·그림자를 쓰고 메뉴·로그인·검색 팝업과 이야기 카드에는 배경 블러를 더한다.
 차트·페이지 래퍼에는 필터를 걸지 않아 고정 팝업의 기준 좌표와 차트 조작을 유지한다.
@@ -326,16 +419,18 @@ WTI·브렌트유·금은 `/futures?interval=day&days=30&symbols=WTI,BRENT,GOLD,
 
 | 의미 | 색상 |
 |---|---|
-| 상승·매수 | 빨강 `#d24f45` |
-| 하락·매도 | 파랑 `#1261c4` |
-| 다크 배경 | `#1A1A1A` (`--dk-bg`) |
-| 다크 기본 글자 | `#F1F4F8` (`--dk-text`) |
+| 상승·매수 | 빨강 `#C8372D` (`--num-up`) |
+| 하락·매도 | 파랑 `#1261C4` (`--num-down`) |
+| 다크 배경 | `#0F1011` (`--dk-bg`) |
+| 다크 기본 글자 | `#F5F5F4` (`--dk-text`) |
 
 - 구조색은 배경과 글자 중심의 2색 체계를 유지한다.
 - 상승·하락, 경고, 등급, 뱃지처럼 의미가 있는 색은 보존한다.
 - 다크모드는 `html.dark` 클래스 방식이다.
 
 ### 다크모드 공식 팔레트 (2026-10-23)
+
+> 아래 표의 색 값은 당시 값이다. 토큰 이름과 쓰임은 유효하지만 현재 값은 `css/soft-ui.css`의 `--dk-*`이며 문서 맨 앞 "현재 규칙" 2번에 정리했다.
 
 다크모드 색은 `style.css`의 `html.dark { --dk-* }` 한 곳이 단일 출처다. 각 `css/*.css`의 `html.dark` 규칙은 리터럴 색(`#1a1a1a`·`#f5efe0`·`rgba(245,239,224,*)`) 대신 이 토큰만 쓴다. 새 다크 규칙도 같다.
 

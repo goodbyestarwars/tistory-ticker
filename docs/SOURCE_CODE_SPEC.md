@@ -48,7 +48,7 @@ TTL 성공 응답은 최대64개; 오류 envelope/통신 실패는 저장하지 
 
 ```
 tistory-ticker/
-├── skin.html            # Tistory 스킨 HTML (수동 배포)
+├── skin.html            # Tistory 스킨 HTML 고정본(운영 미반영, 참고용)
 ├── style.css             # 스킨 공통 CSS (122,996 bytes)
 ├── js/                    # 위젯 스크립트 25개, 16,576줄 (GitHub Pages 서빙)
 ├── css/                   # 위젯 스타일 22개, 8,814줄

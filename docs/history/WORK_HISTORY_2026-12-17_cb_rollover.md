@@ -7,6 +7,6 @@
 - 검증: 운영에서 재현(1600px, 생활용품→생활용품 선택 후 10초간 그림 범위가 x 607→1746으로 오른쪽 끝까지 이동). `test_market_map_graph`·`test_market_map_extra_quotes`·`test_utf8_asset_guard` 통과, `test_market_map_zoom`은 수정 전과 같은 기존 실패.
 - 미완료: 없음.
 
-이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-17_story_layout_rollover.md).
+이전 이력 원문: [보존본](WORK_HISTORY_2026-12-17_story_layout_rollover.md).
 
-보존 추가: [뉴스 작업 전 이력](history/WORK_HISTORY_2026-12-17_news_rollover.md).
+보존 추가: [뉴스 작업 전 이력](WORK_HISTORY_2026-12-17_news_rollover.md).

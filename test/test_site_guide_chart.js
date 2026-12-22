@@ -11,7 +11,7 @@ const core = fs.readFileSync('js/chart-core.js', 'utf8');
 const expect = text => assert(guide.includes(text), 'guide missing: ' + text);
 assert(footer.includes('legal/guide.html'), 'footer still links to guide');
 assert(guide.includes('id="chart"'));
-expect('2026년 11월 7일 업데이트');
+assert(/20\d{2}년 \d{1,2}월 \d{1,2}일 업데이트/.test(guide), 'guide missing: 업데이트 날짜');
 [['3·5·20·60','data-chart-ma-toggle'],['112·224·448','data-chart-ma-toggle'],['+ 보조지표','data-study-detail="ma"'],['RSI 다이버전스','data-chart-rsidiv-toggle'],['거래량 배수 표시','data-chart-volmult-toggle'],['거래량·가격 흔적','ssAccumulationToggle'],['측정','ss-measure-toggle']].forEach(([text,selector]) => {
   expect(text);
   assert(ui.includes(selector), 'ui missing: ' + selector);

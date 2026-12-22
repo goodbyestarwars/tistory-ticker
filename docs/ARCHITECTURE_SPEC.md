@@ -139,7 +139,7 @@ KIS 자리를 넘친 국내 종목은 키움 공유 허브(`kiwoom_ws_hub.py`, �
    인증 라우트는 비밀 헤더를 노출하지 않는 별도 smoke test로 확인
 5. `gas/` 변경이 있으면 GitHub Actions `Deploy GAS ticker-proxy` 성공 여부 확인
 
-`skin.html` 변경은 위 자동 배포와 별개로 Tistory 관리자 수동 반영 여부를 확인해야 한다.
+`skin.html`은 운영에 반영되지 않는 고정본이다. 화면 변경은 `js/`·`css/`·`style.css`로 한다(`CLAUDE.md` 배포·기록).
 
 ## 4. 캐싱 계층
 

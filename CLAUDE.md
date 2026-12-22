@@ -14,7 +14,8 @@
 | 작업 영역 | 세부 정책 |
 |---|---|
 | 차트·검색기 | [추세선·눌림목·후보 선정](docs/policies/chart-and-scanner.md) |
-| 화면·스킨 | [화면 세부 정책](docs/policies/frontend.md), [UI 가이드](docs/UI_GUIDE.md) |
+| 화면·스킨 | **디자인 작업 전 필독:** [UI 가이드 "현재 규칙"](docs/UI_GUIDE.md), [화면 세부 정책](docs/policies/frontend.md) |
+| 외부 입력·저장 API·AI 연동 | [보안 세부 정책](docs/policies/security.md) |
 | 로그인·공개 화면·API 권한 | [접근 세부 정책](docs/policies/access.md), [접근 정책 명세](docs/ACCESS_POLICY_2026-11-11.md) |
 | 뉴스·브리핑·실적·수급·선물 | [시장 데이터·콘텐츠 세부 정책](docs/policies/market-content.md) |
 

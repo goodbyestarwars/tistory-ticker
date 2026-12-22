@@ -11,7 +11,7 @@ description: 9Pay 변경의 Git 반영과 GitHub Pages, VM, GAS, Tistory 배포 
 4. `master` 반영 여부를 확인한다.
 5. 파일별 배포 경로를 판정한다.
    - `js/`, `css/`, `data/`: GitHub Pages 자동 반영
-   - `scripts/cloud-vm/`: VM 자동 배포 확인
-   - `gas/ticker-proxy.gs`: GAS 새 버전 수동 배포
-   - `skin.html`: Tistory 관리자 수동 반영
+   - `scripts/cloud-vm/`: VM 자동 배포 확인(`/health`의 `deployedCommitShort`)
+   - `gas/`: GitHub Actions(clasp) 자동 배포. 실행 결과를 확인하고, 설정이 없어 건너뛰었으면 `docs/GAS_AUTO_DEPLOY.md`를 따른다
+   - `skin.html`: 운영에 반영되지 않는 고정본. 화면 변경은 `js/`·`css/`·`style.css`로 한다
 6. 커밋, 검증, 자동·수동 배포 항목을 요약한다.

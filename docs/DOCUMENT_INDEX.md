@@ -1,6 +1,6 @@
 # 전체 Markdown 색인
 
-기준: 2026-12-17 KST. [목적별 안내](README.md) · [개발 정책](../CLAUDE.md).
+기준: 2026-12-23 KST. [목적별 안내](README.md) · [개발 정책](../CLAUDE.md).
 
 파일 위치와 제목을 찾는 색인이다. 연구·검증 기록은 운영 채택이나 실거래 성과를 뜻하지 않는다. 과거 기록과 현재 명세의 역할을 구분한다.
 
@@ -34,6 +34,7 @@
 - [docs/ARCHITECTURE_SPEC.md](../docs/ARCHITECTURE_SPEC.md) — 9Pay 증권 아키텍처 정의서
 - [docs/AUTOTRADER_HOLD_AGENT_SPEC_2026-11-04.md](../docs/AUTOTRADER_HOLD_AGENT_SPEC_2026-11-04.md) — 오늘 신규 매수 보류(hold) — VM 에이전트·엔진 작업지시서 (2026-11-04)
 - [docs/BACKEND_CONSOLIDATION.md](../docs/BACKEND_CONSOLIDATION.md) — 백엔드 데이터 경로 통합
+- [docs/CHART_FLOW_V2_2026-12-17.md](../docs/CHART_FLOW_V2_2026-12-17.md) — 차트 흐름 전종목 분류 조건 — chart-flow-v2
 - [docs/CHART_REGIME_TRACES_2026-10-20.md](../docs/CHART_REGIME_TRACES_2026-10-20.md) — 차트 추세 상태 띠·거래량/가격 흔적 (2026-10-20)
 - [docs/COMMODITY_SOURCES.md](../docs/COMMODITY_SOURCES.md) — 에너지·원자재 선물 데이터 (2026-10-14 운영 계정 실측)
 - [docs/COMPANY_PROFILES.md](../docs/COMPANY_PROFILES.md) — 종목분석 회사 소개
@@ -41,6 +42,7 @@
 - [docs/DCF.md](../docs/DCF.md) — 기업가치 분석 / 자동 FCFF DCF
 - [docs/DESIGN_SNAPSHOTS.md](../docs/DESIGN_SNAPSHOTS.md) — 디자인 스냅샷 (복구 지점)
 - [docs/DISCUSSION_INTRO_EDITOR.md](../docs/DISCUSSION_INTRO_EDITOR.md) — 대화방 인트로 편집 (2026-11-15)
+- [docs/DOCUMENT_INDEX.md](../docs/DOCUMENT_INDEX.md) — 전체 Markdown 색인
 - [docs/DOMESTIC_TURNOVER.md](../docs/DOMESTIC_TURNOVER.md) — 국내 홈 누적 거래대금 — 2026-10-28
 - [docs/DOMESTIC_VOLUME_PARTICIPATION.md](../docs/DOMESTIC_VOLUME_PARTICIPATION.md) — 국내 시장 거래량 참여도 — 2026-10-28
 - [docs/DOMESTIC_VOLUME_POWER.md](../docs/DOMESTIC_VOLUME_POWER.md) — 국내 실시간 종목판 체결강도 순위
@@ -75,6 +77,7 @@
 - [docs/MARKET_HALT_KIND.md](../docs/MARKET_HALT_KIND.md) — 시장 전체 사이드카·서킷브레이커 수신 - 한국거래소 KIND 시장조치 공시 (2026-10-15)
 - [docs/MARKET_TEMP_METHOD.md](../docs/MARKET_TEMP_METHOD.md) — 증시온도 심리 점수와 위험도 (2026-10-16)
 - [docs/NAVER_AUTH_SETUP.md](../docs/NAVER_AUTH_SETUP.md) — 네이버 로그인 설정
+- [docs/NEWS_THUMBNAILS_2026-12-17.md](../docs/NEWS_THUMBNAILS_2026-12-17.md) — 뉴스 제목 앞 기사 이미지
 - [docs/NINEPAY_FEED_INCIDENT_2026-10-20.md](../docs/NINEPAY_FEED_INCIDENT_2026-10-20.md) — 9Pay PC 신호 피드 장애 — 2026-10-20
 - [docs/NINEPAY_INTEGRATED_CONFIRMATION.md](../docs/NINEPAY_INTEGRATED_CONFIRMATION.md) — 9Pay 확정 신호·Shadow 검증 통합 (2026-10-28)
 - [docs/NINEPAY_LIVE_RECHECK_2026-12-09.md](../docs/NINEPAY_LIVE_RECHECK_2026-12-09.md) — 거래량·가격 회복(liveFlow) 장중 신호 재검증 (2026-12-09)
@@ -123,10 +126,15 @@
 - [docs/WATCHLIST_TIMEOUT_2026-10-29.md](../docs/WATCHLIST_TIMEOUT_2026-10-29.md) — 관심종목 조회 timeout 회복 — 2026-10-29
 - [docs/WEB_ORDER_DESIGN_2026-11-27.md](../docs/WEB_ORDER_DESIGN_2026-11-27.md) — 웹 주문(계좌 현황 2단계) 설계 — 2026-11-27 (구현됨, 기본 꺼짐)
 - [docs/WORK_HISTORY.md](../docs/WORK_HISTORY.md) — WORK_HISTORY.md
+- [docs/WORLD_MARKETS_2026-12-17.md](../docs/WORLD_MARKETS_2026-12-17.md) — 홈 전세계 증시 모달
+- [docs/ops/BLOG_DESIGN_UI.md](../docs/ops/BLOG_DESIGN_UI.md) — 블로그·GitHub·티스토리 작업 규칙 (2026-12-20)
+- [docs/ops/PERSONAL_MCP.md](../docs/ops/PERSONAL_MCP.md) — 개인용 MCP 서버 (Google VM #2, 2026-12-20)
+- [docs/ops/RESEARCH_SERVER.md](../docs/ops/RESEARCH_SERVER.md) — 연구·서버 (claude.ai 지침에서 이전, 2026-12-20)
 - [docs/policies/access.md](../docs/policies/access.md) — 화면·API 접근 세부 정책
 - [docs/policies/chart-and-scanner.md](../docs/policies/chart-and-scanner.md) — 차트·검색기 세부 정책
 - [docs/policies/frontend.md](../docs/policies/frontend.md) — 화면 세부 정책
 - [docs/policies/market-content.md](../docs/policies/market-content.md) — 시장 데이터·콘텐츠 세부 정책
+- [docs/policies/security.md](../docs/policies/security.md) — 보안 세부 정책
 - [docs/qa/weekend-dashboard-2026-10-24/README.md](../docs/qa/weekend-dashboard-2026-10-24/README.md) — 휴장 대시보드 검증 — 2026-10-24
 - [docs/qa/weekend-restore-2026-10-24/README.md](../docs/qa/weekend-restore-2026-10-24/README.md) — 휴장 대시보드 원본 복원·컴팩트 카드 검증
 - [img/stock-icons/README.md](../img/stock-icons/README.md) — 종목 아이콘
@@ -139,6 +147,7 @@
 
 - [docs/AUTO_WAVE_VALIDATION_2026-10-13.md](../docs/AUTO_WAVE_VALIDATION_2026-10-13.md) — 자동 파동(대·중·소) 전면 검증 보고 (2026-10-13)
 - [docs/BREAKOUT_REST_STUDY_2026-12-11.md](../docs/BREAKOUT_REST_STUDY_2026-12-11.md) — 거래량 폭발 → 조용한 쉼 → 재돌파(B형) 검증 (2026-12-11 KST)
+- [docs/CHART_FLOW_VALIDATION_2026-12-17.md](../docs/CHART_FLOW_VALIDATION_2026-12-17.md) — 종목분석 차트 흐름 분류 — chart-flow-v1
 - [docs/CLOSING_BET_COMBO_STUDY_2026-11-27.md](../docs/CLOSING_BET_COMBO_STUDY_2026-11-27.md) — 종가배팅 검색식 "좋은 조건만 뽑기" 구간 분할 검증 v2 (2026-11-27)
 - [docs/CLOSING_BET_FORMULA_STUDY_2026-11-27.md](../docs/CLOSING_BET_FORMULA_STUDY_2026-11-27.md) — 「누구나 따라할 수 있는 종가배팅&스윙 검색식」 일봉 검증 사전 판정 기준 (2026-11-27)
 - [docs/EDGE_FACTOR_STUDY_2026-11-13.md](../docs/EDGE_FACTOR_STUDY_2026-11-13.md) — 상승 전 선행 특성 연구 — 가격 지표 vs 수급, "숫자 1~2개" (2026-11-13)
@@ -261,6 +270,16 @@
 - [docs/history/WORK_HISTORY_2026-12-07_session_flow_archive.md](../docs/history/WORK_HISTORY_2026-12-07_session_flow_archive.md) — WORK_HISTORY_2026-12-07_session_flow_archive.md
 - [docs/history/WORK_HISTORY_2026-12-07_us_23h_archive.md](../docs/history/WORK_HISTORY_2026-12-07_us_23h_archive.md) — WORK_HISTORY_2026-12-07_us_23h_archive.md
 - [docs/history/WORK_HISTORY_2026-12-08_font_loading_archive.md](../docs/history/WORK_HISTORY_2026-12-08_font_loading_archive.md) — WORK_HISTORY_2026-12-08_font_loading_archive.md
+- [docs/history/WORK_HISTORY_2026-12-11_2026-12-23_rollover.md](../docs/history/WORK_HISTORY_2026-12-11_2026-12-23_rollover.md) — 9Pay 작업이력 보관 (2026-12-11 ~ 2026-12-23)
+- [docs/history/WORK_HISTORY_2026-12-11_flow_rollover.md](../docs/history/WORK_HISTORY_2026-12-11_flow_rollover.md) — WORK_HISTORY_2026-12-11_flow_rollover.md
+- [docs/history/WORK_HISTORY_2026-12-17_cb_rollover.md](../docs/history/WORK_HISTORY_2026-12-17_cb_rollover.md) — 2026-12-17 채권 이야기 작업 이력 이관
+- [docs/history/WORK_HISTORY_2026-12-17_irp_rollover.md](../docs/history/WORK_HISTORY_2026-12-17_irp_rollover.md) — 2026-12-17 IRP 작업 이력 이관
+- [docs/history/WORK_HISTORY_2026-12-17_news_rollover.md](../docs/history/WORK_HISTORY_2026-12-17_news_rollover.md) — 이전 작업 이력
+- [docs/history/WORK_HISTORY_2026-12-17_reading_format_rollover.md](../docs/history/WORK_HISTORY_2026-12-17_reading_format_rollover.md) — 2026-12-17 공통 읽기 양식 이력 이관
+- [docs/history/WORK_HISTORY_2026-12-17_rollover.md](../docs/history/WORK_HISTORY_2026-12-17_rollover.md) — 2026-12-17 작업 이력 이관
+- [docs/history/WORK_HISTORY_2026-12-17_story_layout_rollover.md](../docs/history/WORK_HISTORY_2026-12-17_story_layout_rollover.md) — 2026-12-17 이야기 디자인 작업 이력 이관
+- [docs/history/WORK_HISTORY_2026-12-17_world_rollover.md](../docs/history/WORK_HISTORY_2026-12-17_world_rollover.md) — 이전 작업 이력
+- [docs/history/WORK_HISTORY_2026-12-18_world_popup_rollover.md](../docs/history/WORK_HISTORY_2026-12-18_world_popup_rollover.md) — WORK_HISTORY_2026-12-18_world_popup_rollover.md
 - [docs/history/WORK_HISTORY_ARCHIVE_2026-10-06_MANUAL_HOUR.md](../docs/history/WORK_HISTORY_ARCHIVE_2026-10-06_MANUAL_HOUR.md) — 작업이력 아카이브 (2026-10-06 오전 수동 필터 추가 시 이관)
 - [docs/history/WORK_HISTORY_ARCHIVE_2026-10-07_BLANK_DRAWING.md](../docs/history/WORK_HISTORY_ARCHIVE_2026-10-07_BLANK_DRAWING.md) — 이관 작업이력
 - [docs/history/WORK_HISTORY_ARCHIVE_2026-10-07_CARD_LINK.md](../docs/history/WORK_HISTORY_ARCHIVE_2026-10-07_CARD_LINK.md) — 이관 작업이력
