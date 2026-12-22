@@ -60,6 +60,7 @@ CME_FRONT = {
 }
 _INDEX_KEYS = ('NASDAQ100', 'SP500', 'DOW')
 _cme_master = {'codes': {}, 'checked': 0}
+_gold_retry_after = [0.0]   # KIS가 금(COMEX)을 거절하면(EGW00203 확인) 6시간 동안 다시 묻지 않는다.
 _cme_denied_until = [0.0]   # 지수선물용. WTI는 거래소 시세 권한이 달라 지수 거절의 영향을 받지 않는다.
 
 
@@ -101,6 +102,8 @@ def fetch_cme_quote(key):
     # 계정이 CME(CBOT 서브거래소) 시세를 신청하지 않으면(EGW00552) 매 주기 같은 거절을 반복하므로 6시간 건너뛴다.
     if key in _INDEX_KEYS and time.time() < _cme_denied_until[0]:
         return None
+    if key == 'GOLD' and time.time() < _gold_retry_after[0]:
+        return None
     code = front_cme_codes().get(key)
     if not code:
         return None
@@ -111,6 +114,8 @@ def fetch_cme_quote(key):
     except Exception as exc:
         if 'EGW00552' in str(exc) and key in _INDEX_KEYS:
             _cme_denied_until[0] = time.time() + 6 * 3600
+        if key == 'GOLD':
+            _gold_retry_after[0] = time.time() + 6 * 3600
         log.warning('KIS CME quote unavailable: %s code=%s error=%s', key, code, exc)
         return None
     if not quote:
