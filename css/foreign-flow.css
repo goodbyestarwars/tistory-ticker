@@ -3236,3 +3236,13 @@ html.dark #foreign-flow .ff-disc-row a { color: #8dbbe7; }
   #foreign-flow .ff-disc-row { grid-template-columns: 58px minmax(0, 1fr); gap: 8px; }
   #foreign-flow .ff-disc-row a { grid-column: 2; }
 }
+
+/* 공시 탭 안의 내부자·지분 (2026-12-22) */
+#foreign-flow .ff-disc-switch { display: flex; gap: 6px; margin: 4px 0 8px; }
+#foreign-flow .ff-own-summary { margin: 0 0 4px; color: #64748b; font-size: 12.5px; }
+#foreign-flow .ff-own-change { margin-left: 4px; font-variant-numeric: tabular-nums; }
+#foreign-flow .ff-own-change.is-up { color: #d92d20; }
+#foreign-flow .ff-own-change.is-down { color: #1565c0; }
+html.dark #foreign-flow .ff-own-summary { color: var(--dk-sub); }
+html.dark #foreign-flow .ff-own-change.is-up { color: #ff7b72; }
+html.dark #foreign-flow .ff-own-change.is-down { color: #79b8ff; }

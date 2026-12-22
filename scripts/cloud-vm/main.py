@@ -63,6 +63,7 @@ import invest_opinion
 import research_reports
 import broker_news
 import stock_disclosures
+import stock_ownership
 import investor_flow
 import investor_trend
 import kis_client
@@ -363,6 +364,7 @@ _invest_opinion_cache = OrderedDict()  # code -> (t, data)
 _research_reports_cache = OrderedDict()  # code -> (t, data), 공개 리포트 원문 메타데이터
 _broker_targets_cache = OrderedDict()  # code -> (t, data), 뉴스 보도 기반 증권사별 목표가
 _stock_disclosures_cache = OrderedDict()  # code -> (t, data), DART 종목별 최근 1년 공시
+_stock_ownership_cache = OrderedDict()  # code -> (t, data), DART 5%·임원 지분 보고
 # ETF 구성종목(편입 비중)은 하루 중 자주 안 바뀌어서 다른 실시간성 캐시보다 길게 둔다.
 _ETF_COMPONENTS_TTL = 10 * 60
 _etf_components_cache = OrderedDict()  # code -> (t, data)
@@ -3141,6 +3143,29 @@ def stock_disclosures_endpoint(request: Request, code: str = Path(..., min_lengt
     except Exception as e:
         raise _upstream_http_exception('공시 목록을 불러오지 못했습니다.', e) from e
     _live_cache_put(_stock_disclosures_cache, code, result)
+    return envelope(result)
+
+
+@app.get('/stock-ownership/{code}')
+def stock_ownership_endpoint(request: Request, code: str = Path(..., min_length=6, max_length=6)):
+    """종목분석 "내부자·지분" - DART 5% 대량보유와 임원·주요주주 보유 보고(stock_ownership.py, 2026-12-22).
+
+    종목당 DART 2회 호출, 1시간 캐시, IP당 분당 10회. 매매 내역이 아니라 보유 보고임을 응답에 명시한다.
+    """
+    _check_rate_limit('stock_ownership', request, max_per_window=10)
+    if not code.isdigit():
+        raise HTTPException(status_code=400, detail='국내 종목 코드는 숫자 6자리여야 합니다.')
+    api_key = os.environ.get('DART_API_KEY', '').strip()
+    if not api_key:
+        raise HTTPException(status_code=503, detail='서버에 DART_API_KEY가 설정되지 않았습니다.')
+    cached = _live_cache_get(_stock_ownership_cache, code, ttl=60 * 60)
+    if cached is not None:
+        return envelope(cached)
+    try:
+        result = stock_ownership.fetch_ownership(api_key, code)
+    except Exception as e:
+        raise _upstream_http_exception('지분 보고를 불러오지 못했습니다.', e) from e
+    _live_cache_put(_stock_ownership_cache, code, result)
     return envelope(result)
 
 

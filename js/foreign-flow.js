@@ -2374,18 +2374,69 @@
 
   // ---- 공시 탭 (2026-12-22): DART 종목별 최근 1년 공시, 탭을 처음 열 때만 /stock-disclosures 호출 ----
   var disclosureCache = {};
+  var ownershipCache = {};
 
-  function fetchDisclosures(code) {
-    if (disclosureCache[code]) return Promise.resolve(disclosureCache[code]);
+  function fetchDartByStock(route, cache, code) {
+    if (cache[code]) return Promise.resolve(cache[code]);
     // 우선주는 보통주의 공시를 본다 - 회사 소개 자료의 기준 코드(sourceCode)를 우선 쓴다.
     return fetchCompanyProfile(code).then(function (p) { return p && p.sourceCode || code; }, function () { return code; })
       .then(function (baseCode) {
-        return fetchJson(KIWOOM_VM_URL + '/stock-disclosures/' + encodeURIComponent(baseCode), 20000);
+        return fetchJson(KIWOOM_VM_URL + '/' + route + '/' + encodeURIComponent(baseCode), 20000);
       }).then(function (envelope) {
         var data = envelope && envelope.data ? envelope.data : envelope;
-        disclosureCache[code] = data;
+        cache[code] = data;
         return data;
       });
+  }
+
+  // 내부자·지분: 보유 보고이지 매매 내역이 아니라서 "매수/매도" 대신 "증가/감소"로 쓴다(stock_ownership.py).
+  function formatShareChange(value) {
+    if (value === null || value === undefined) return '-';
+    return (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(Math.round(value)).toLocaleString('ko-KR') + '주';
+  }
+
+  function ownershipRowHtml(item, title, sub, change) {
+    var d = String(item.date).split('-');
+    var url = safeExternalUrl(item.url);
+    var tone = change > 0 ? ' is-up' : change < 0 ? ' is-down' : '';
+    return '<div class="ff-disc-row">'
+      + '<time datetime="' + escapeAttr(item.date) + '">' + escapeHtml(d[0].slice(2)) + '.' + escapeHtml(d[1]) + '.' + escapeHtml(d[2]) + '</time>'
+      + '<div class="ff-disc-body"><strong>' + escapeHtml(title) + ' <b class="ff-own-change' + tone + '">' + escapeHtml(formatShareChange(change)) + '</b></strong>'
+      + (sub ? '<span>' + escapeHtml(sub) + '</span>' : '') + '</div>'
+      + (url ? '<a href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' : '')
+      + '</div>';
+  }
+
+  function buildOwnershipHtml(data, shown) {
+    var major = data && data.major || [];
+    var execs = data && data.executives || [];
+    var summary = data && data.summary || {};
+    if (!major.length && !execs.length) {
+      return '<div class="ff-hint">' + escapeHtml(data && data.reason || '최근 1년 지분 보고가 없습니다.') + '</div>';
+    }
+    var limit = shown || 20;
+    var html = '<div class="ff-disc-year">5% 이상 보유자</div>';
+    html += major.length ? major.map(function (item) {
+      var ratio = item.ratio === null ? '' : '보유 ' + item.ratio.toFixed(2) + '%'
+        + (item.ratioChange ? ' (' + (item.ratioChange > 0 ? '+' : '') + item.ratioChange.toFixed(2) + '%p)' : '');
+      return ownershipRowHtml(item, item.holder, [ratio, item.reason].filter(Boolean).join(' · '), item.sharesChange);
+    }).join('') : '<div class="ff-hint">최근 1년 대량보유 보고가 없습니다.</div>';
+    html += '<div class="ff-disc-year">임원·주요주주</div>';
+    if (execs.length) {
+      html += '<div class="ff-own-summary">최근 1년 보유 증가 ' + Number(summary.increased || 0) + '명 · 감소 ' + Number(summary.decreased || 0)
+        + '명 · 합계 ' + escapeHtml(formatShareChange(summary.netShares)) + '</div>';
+      html += execs.slice(0, limit).map(function (item) {
+        var sub = [item.role, item.shares === null ? '' : '보유 ' + Math.round(item.shares).toLocaleString('ko-KR') + '주'].filter(Boolean).join(' · ');
+        return ownershipRowHtml(item, item.holder, sub, item.sharesChange);
+      }).join('');
+      if (execs.length > limit) {
+        html += '<button type="button" class="ui-btn ff-disc-more" data-more="' + (limit + 40) + '">더 보기 (' + (execs.length - limit) + '건)</button>';
+      }
+    } else {
+      html += '<div class="ff-hint">최근 1년 증감 보고가 없습니다.</div>';
+    }
+    return '<div class="ff-disc-list">' + html + '</div>'
+      + '<div class="ff-footnote">' + escapeHtml(data.basisNote || '') + '</div>';
   }
 
   function buildDisclosureHtml(data, shown) {
@@ -2413,21 +2464,52 @@
       + '<div class="ff-footnote">' + escapeHtml(data.basisNote || '') + (data.truncated ? ' 최근 300건까지만 표시합니다.' : '') + '</div>';
   }
 
-  function loadDisclosures(mount, code) {
-    mount.innerHTML = '<div class="ff-hint">공시를 불러오는 중...</div>';
-    fetchDisclosures(code).then(function (data) {
+  // 공시 탭 안의 두 목록(공시 / 내부자·지분)을 같은 로더로 채운다. 지분은 버튼을 처음 누를 때만 부른다.
+  function loadDisclosureList(mount, fetcher, build, firstCount, loadingText, errorText) {
+    mount.dataset.loaded = '1';
+    mount.innerHTML = '<div class="ff-hint">' + loadingText + '</div>';
+    fetcher().then(function (data) {
       if (!document.body.contains(mount)) return;
       function paint(shown) {
-        mount.innerHTML = buildDisclosureHtml(data, shown);
+        mount.innerHTML = build(data, shown);
         var more = mount.querySelector('.ff-disc-more');
         if (more) more.addEventListener('click', function () { paint(Number(more.getAttribute('data-more'))); });
       }
-      paint(40);
+      paint(firstCount);
     }).catch(function () {
       if (!document.body.contains(mount)) return;
-      mount.innerHTML = '<div class="ff-hint">공시를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>';
+      mount.innerHTML = '<div class="ff-hint">' + errorText + '</div>';
       delete mount.dataset.loaded;
     });
+  }
+
+  function loadDisclosures(mount, code) {
+    mount.innerHTML = '<div class="ff-disc-switch">'
+      + '<button type="button" class="ui-btn ui-btn-tab active" data-disc="list">공시 목록</button>'
+      + '<button type="button" class="ui-btn ui-btn-tab" data-disc="own">내부자·지분</button>'
+      + '</div><div data-disc-pane="list"></div><div data-disc-pane="own" hidden></div>';
+    var buttons = mount.querySelectorAll('[data-disc]');
+    var listPane = mount.querySelector('[data-disc-pane="list"]');
+    var ownPane = mount.querySelector('[data-disc-pane="own"]');
+    function showList() {
+      loadDisclosureList(listPane, function () { return fetchDartByStock('stock-disclosures', disclosureCache, code); },
+        buildDisclosureHtml, 40, '공시를 불러오는 중...', '공시를 불러오지 못했습니다. 버튼을 다시 눌러 주세요.');
+    }
+    function showOwnership() {
+      loadDisclosureList(ownPane, function () { return fetchDartByStock('stock-ownership', ownershipCache, code); },
+        buildOwnershipHtml, 20, '지분 보고를 불러오는 중...', '지분 보고를 불러오지 못했습니다. 버튼을 다시 눌러 주세요.');
+    }
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var own = btn.getAttribute('data-disc') === 'own';
+        buttons.forEach(function (b) { b.classList.toggle('active', b === btn); });
+        listPane.hidden = own;
+        ownPane.hidden = !own;
+        if (own && !ownPane.dataset.loaded) showOwnership();
+        if (!own && !listPane.dataset.loaded) showList();
+      });
+    });
+    showList();
   }
 
   function buildViewTabs(isEtf) {
