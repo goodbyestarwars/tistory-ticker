@@ -16,6 +16,12 @@
 - 변경: `commodity_kis` MGC 근월물(배율 자동 판정), 실패 시 `foreign_futures` Yahoo `GC=F`(약 10분 지연).
 - 검증: test_commodity_kis. 배포: scripts/cloud-vm. 미완료: 금 일봉 차트는 네이버 중단 상태 그대로.
 
+## 2026-12-23 안 쓰는 이미지·CSS 5개 삭제
+- 목적: 사용자 승인("삭제하기"). 점검에서 참조를 찾지 못한 파일 정리.
+- 삭제: `img/landing-buffett-christmas.png`, `img/landing-christmas-winter.png`, `img/site-qr.svg`, `css/pension-fund.css`, `css/short-pressure.css`(약 5.3MB). 로컬 시험 페이지 2개의 링크와 `important_baseline.json` 항목도 정리.
+- 유지: `css/strategy-search.css`·`css/invest-signal.css`는 티스토리 페이지가 직접 불러온다. `img/landing-ironman*.webp`는 사용자가 제공한 이전 로그인 배경이라 남겼다.
+- 검증: 저장소 전체와 사이트맵의 69개 페이지에서 삭제 파일 참조 0. 복구는 Git 이력에서 가능.
+
 ## 2026-12-23 UI 가이드 현재 규칙 정리·보안 정책 신설·문서 정리
 - 목적: 사용자 요청(UI 가이드 최신화와 디자인 시 참고 지침, md 문서 정리).
 - 변경(UI): `docs/UI_GUIDE.md` 맨 앞에 "현재 규칙" 절 신설(색·글꼴·간격·공통 부품·마치기 전 확인). 운영 화면의 계산 값과 대조했고, 옛 다크 팔레트·글래스 절에는 대체됨을 표시했다. `CLAUDE.md`·`.claude/rules/frontend.md`·`ui-improvement` 스킬이 디자인 작업 전에 이 절을 읽도록 연결.
