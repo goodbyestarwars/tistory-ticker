@@ -10,7 +10,6 @@ angleMomentumBacktest(승률/평균수익률 요약)로 저장한다 - js/patter
 설치돼 있어야 한다(accumulation_angle.py 모듈 docstring 참고, 이 저장소엔 requirements.txt가
 없어 별도 설치가 필요할 수 있다)."""
 
-import json
 import os
 import re
 import sys

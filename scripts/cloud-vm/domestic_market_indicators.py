@@ -19,7 +19,6 @@ import investor_trend
 import index_daily_history
 import kis_client
 import kiwoom_client
-import program_trading_history
 import public_data
 
 logger = logging.getLogger('domestic_market_indicators')
@@ -614,54 +613,6 @@ def _fetch_kis_program_trading(kis_appkey, kis_appsecret):
         market='K',
     )
     return _normalise_kis_program_trading(rows)
-
-
-def _fetch_kiwoom_program_trading_with_history(kiwoom_token):
-    """KIS를 사용할 수 없을 때만 기존 키움 하루치 누적 이력을 사용한다."""
-    try:
-        data = _fetch_kiwoom_program_trading(kiwoom_token)
-        if data:
-            data.update({'available': True, 'source': 'kiwoom'})
-            # ka90007은 "오늘" 하루 값만 주고 과거 여러 날을 한 번에 안 줘서(위 함수 설명
-            # 참고), 조회할 때마다 로컬에 하루치씩 쌓아 1년 평균·추이 차트를 만든다
-            # (2026-08-14 요청 - program_trading_history.py 참고).
-            try:
-                program_trading_history.record(data['date'], data['arbitrage'], data['nonArbitrage'], data['total'])
-            except Exception:
-                logger.exception('Program trading history record failed')
-            history = program_trading_history.load()
-            # 수정 배포 전에 저장된 장 시작 전 0원 스냅샷도 평균과 차트에서 제외한다.
-            history = {
-                date: entry for date, entry in history.items()
-                if not (
-                    entry.get('arbitrage') == 0
-                    and entry.get('nonArbitrage') == 0
-                    and entry.get('total') == 0
-                )
-            }
-            data['recentAverage'] = {
-                'arbitrage': program_trading_history.average(history, 'arbitrage', _PROGRAM_TRADING_RECENT_DAYS),
-                'nonArbitrage': program_trading_history.average(history, 'nonArbitrage', _PROGRAM_TRADING_RECENT_DAYS),
-            }
-            data['yearAverage'] = {
-                'arbitrage': program_trading_history.average(history, 'arbitrage', _PROGRAM_TRADING_YEAR_DAYS),
-                'nonArbitrage': program_trading_history.average(history, 'nonArbitrage', _PROGRAM_TRADING_YEAR_DAYS),
-            }
-            arbitrage_series = program_trading_history.series(history, 'arbitrage', _PROGRAM_TRADING_CHART_DAYS)
-            non_arbitrage_series = program_trading_history.series(history, 'nonArbitrage', _PROGRAM_TRADING_CHART_DAYS)
-            non_arbitrage_by_date = dict(non_arbitrage_series)
-            data['history'] = [
-                {'date': date, 'arbitrage': value, 'nonArbitrage': non_arbitrage_by_date.get(date)}
-                for date, value in arbitrage_series
-            ]
-            return data
-    except Exception:
-        logger.exception('Kiwoom program trading failed')
-    return {
-        'available': False,
-        'source': 'kiwoom',
-        'message': '프로그램매매(차익/비차익) 데이터를 잠시 불러오지 못했습니다.',
-    }
 
 
 # 2026-09-01: 계측해 보니 대시보드 7.25초 중 프로그램매매 한 호출이 4.37초로 가장 컸다.

@@ -711,7 +711,6 @@
     // 차트 열 폭이 바뀌므로 크기를 다시 재게 한다(showPanel과 같은 방식, 구독은 그대로).
     if (was !== open) global.requestAnimationFrame(function () { global.dispatchEvent(new global.Event('resize')); });
   }
-  function storedInfoOpen() { try { return global.localStorage.getItem(INFO_OPEN_KEY) === '1'; } catch (e) { return false; } }
   function showPanel(key) {
     state.panel = key;
     root.setAttribute('data-ssw-panel', key);

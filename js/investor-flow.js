@@ -122,7 +122,6 @@
     return out;
   }
 
-  function round1(x) { return Math.round(x * 10) / 10; }
   function mmdd(iso) { return String(iso).slice(5).replace('-', '.'); }
 
   /* 요약: 정해진 규칙으로만 만든다(추천·점수·판정 없음). 투자자 요약(02)과 잔고 요약(03)을 따로 만들고, summarize 는 둘을 이어 붙인 래퍼다. */

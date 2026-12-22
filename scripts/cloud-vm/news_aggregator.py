@@ -124,11 +124,6 @@ def rss_source_status(market='us'):
                      'checkedAt': None, 'lastSuccessAt': None, 'articleCount': 0})) for name in names]
 
 
-def official_item(item):
-    source = item.get('source') or ''
-    return any(source == name for name, _url, _market, _category in OFFICIAL_NEWS_FEEDS)
-
-
 def get_official_news(market):
     # Per-market memo prevents existing warmers/visitors from multiplying RSS calls.
     checked, cached = _official_news_cache.get(market, (0, []))

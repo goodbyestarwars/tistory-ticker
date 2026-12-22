@@ -23,7 +23,6 @@ import db_schema
 import invest_opinion
 import invest_signal
 import kiwoom_client
-import kiwoom_market
 import market_clock
 import public_data
 import scan_forward

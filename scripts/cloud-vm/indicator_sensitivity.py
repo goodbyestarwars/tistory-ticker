@@ -144,13 +144,6 @@ def collect_indicator_trades(df, hold_days, slippage_pct):
     return records
 
 
-def _quartile_buckets(values):
-    """오름차순 정렬된 값 리스트를 4분위(Q1~Q4)로 균등하게 자른 경계 인덱스를 반환."""
-    n = len(values)
-    edges = [round(n * i / 4) for i in range(5)]
-    return edges
-
-
 def summarize_indicator_sensitivity(records, quartiles=4):
     """collect_indicator_trades()가 전종목에 걸쳐 모은 레코드 리스트를 지표별로 4분위 구간
     승률/평균수익률로 요약한다. 반환값은 지표명 -> {baseline, buckets:[...], correlation}."""

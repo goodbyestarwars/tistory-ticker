@@ -10,7 +10,6 @@
 (function (global) {
   'use strict';
   var BASE = (typeof global.NineAsset !== 'undefined' && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
-  var ASSET_V = '?v=20261204-explain';
   var HOST_SELECTOR = '#pattern-scan';
   var REFRESH_MS = 30000;
   var QUOTE_FRESH_MS = 120000;

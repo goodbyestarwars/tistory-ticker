@@ -32,7 +32,6 @@
   // 최대 PC_FILL_MAX건을 그린 뒤 칸 밖으로 넘치는 줄은 숨긴다. 미국 모드는 글로벌 지수·야간선물이 뉴스 아래로 오므로(skin-main
   // placeHomeMarketCards) 줄 수가 10건보다 줄 수 있고, 최소 PC_FILL_MIN건은 항상 보인다.
   var PC_BASE = 10;
-  var PC_FILL_MIN = 6;
   var PC_FILL_MAX = 40;
   var FILL_MIN_WIDTH = 1101;
   function desktopFill() { return !compact() && (global.innerWidth || 0) >= FILL_MIN_WIDTH; }

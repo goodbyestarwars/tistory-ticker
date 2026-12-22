@@ -36,7 +36,6 @@
   var ZONE_GAP = 5;       // 구역(코스피/코스닥/ETF/레버리지) 사이 간격
   var ZONE_LABEL_H = 20;  // 구역 이름표가 차지하는 위쪽 띠 높이
   var CELL_GAP = 1.5;       // 구역 안 종목 셀 사이 간격
-  var MIN_ZONE_H = 140;   // 구역이 아무리 작아도 보장하는 최소 높이(이름표+종목 2줄 볼 공간)
 
   function logError() {
     if (global.console && console.error) console.error.apply(console, arguments);
@@ -106,41 +105,6 @@
       if (minV <= 0) return Infinity;
       return Math.max((side * side * maxV) / (rowSum * rowSum), (rowSum * rowSum) / (side * side * minV));
     }
-  }
-
-  // 구역 높이를 시가총액 비율로 나누되, minH보다 작아지는 구역은 minH로 고정하고
-  // 남은 높이를 나머지 구역끼리 다시 비율대로 나눈다(반복 - 4개뿐이라 금방 수렴).
-  function sliceZoneHeights(zones, totalH, minH) {
-    var heights = {};
-    var pool = zones.slice();
-    var availH = totalH;
-
-    while (pool.length) {
-      var poolCap = pool.reduce(function (s, z) { return s + z.cap; }, 0);
-      var clamped = [];
-      var kept = [];
-      pool.forEach(function (z) {
-        var proposed = poolCap > 0 ? (z.cap / poolCap) * availH : availH / pool.length;
-        if (proposed < minH && pool.length > 1) {
-          clamped.push(z);
-        } else {
-          kept.push(z);
-        }
-      });
-      if (!clamped.length) {
-        pool.forEach(function (z) {
-          heights[z.key] = poolCap > 0 ? (z.cap / poolCap) * availH : availH / pool.length;
-        });
-        break;
-      }
-      clamped.forEach(function (z) {
-        heights[z.key] = minH;
-        availH -= minH;
-      });
-      pool = kept;
-    }
-
-    return heights;
   }
 
   function clamp(v, lo, hi) {

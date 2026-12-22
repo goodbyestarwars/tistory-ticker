@@ -14,6 +14,7 @@
 
   var VERSION = '2026-12-06-ribbon-clarity';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
+  var LWC_SRI = 'sha384-q1KYLSKHgBnW5tWYGGR8+6YV4/iPy31dILoF2I1OD7XiVUvHEp/TaxIQVmB0j3R2'; // skin-shell.js 와 같은 값
   var CANDLE_UP = '#d24f45';       // 상승 빨강
   var CANDLE_DOWN = '#1261c4';     // 하락 파랑
   function ohlcFill(up) {
@@ -52,9 +53,10 @@
   // ---- 라이브러리·모듈 로드: 페이지당 한 번(여러 화면·여러 호출자가 동시에 불러도 같은 약속을 돌려준다) ----
   var loads = global.__nineChartLoads = global.__nineChartLoads || {};
 
-  function injectScript(url, mark) {
+  function injectScript(url, mark, integrity) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
+      if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; }
       s.src = url;
       s.async = true;
       s.setAttribute('data-nine-chart', mark);
@@ -72,7 +74,7 @@
     loads.lwc = new Promise(function (resolve, reject) {
       function done() { global.LightweightCharts ? resolve(global.LightweightCharts) : fallback(); }
       function fallback() {
-        injectScript(LWC_URL, 'lwc').then(function () { resolve(global.LightweightCharts); }, function (e) { loads.lwc = null; reject(e); });
+        injectScript(LWC_URL, 'lwc', LWC_SRI).then(function () { resolve(global.LightweightCharts); }, function (e) { loads.lwc = null; reject(e); });
       }
       if (existing) {
         existing.addEventListener('load', done);
@@ -1853,31 +1855,6 @@
       sum += cj;
     }
     return (accNumber(bars[i].close) / (sum / period) - 1) * 100;
-  }
-
-  // i번째 봉 종가가 직전 60봉(i 제외) 최고가 대비 몇 % 위/아래인지. 직전 봉이 20개도 없으면 null.
-  function accHighDistance(bars, i) {
-    var from = Math.max(0, i - ACCUMULATION.highBars);
-    if (i - from < ACCUMULATION.avgBars) return null;
-    var top = -Infinity;
-    for (var j = from; j < i; j++) {
-      var hj = accNumber(bars[j].high);
-      if (isFinite(hj) && hj > top) top = hj;
-    }
-    return isFinite(top) && top > 0 ? (accNumber(bars[i].close) / top - 1) * 100 : null;
-  }
-
-  // i번째 봉이 최근 250봉(i 포함) 저가~고가 범위에서 몇 % 위치인지. 봉이 120개도 안 되면 null.
-  function accPosition(bars, i) {
-    var from = Math.max(0, i - 249);
-    if (i - from < 119) return null;
-    var lo = Infinity, hi = -Infinity;
-    for (var j = from; j <= i; j++) {
-      var l = accNumber(bars[j].low), h = accNumber(bars[j].high);
-      if (isFinite(l) && l < lo) lo = l;
-      if (isFinite(h) && h > hi) hi = h;
-    }
-    return hi > lo ? (accNumber(bars[i].close) - lo) / (hi - lo) * 100 : null;
   }
 
   // 반환: [{ index, date, zone, multiple, wickPct, openChange, highChange, fromHigh, position, boxRange, highDist, ma112Dist, ma224Dist }]

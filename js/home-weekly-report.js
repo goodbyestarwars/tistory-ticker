@@ -61,15 +61,6 @@
     if (parsed == null) return '-';
     return (parsed > 0 ? '+' : '') + parsed.toFixed(digits == null ? 2 : digits) + '%';
   }
-  function compact(value) {
-    var parsed = num(value);
-    if (parsed == null) return '-';
-    var absolute = Math.abs(parsed);
-    if (absolute >= 1000000000000) return (parsed / 1000000000000).toFixed(1) + '조';
-    if (absolute >= 100000000) return (parsed / 100000000).toFixed(1) + '억';
-    if (absolute >= 10000) return (parsed / 10000).toFixed(1) + '만';
-    return parsed.toLocaleString('ko-KR', { maximumFractionDigits: 0 });
-  }
   function formatPrice(value, symbol) {
     var parsed = num(value);
     if (parsed == null) return '-';
@@ -158,10 +149,6 @@
     if (isNaN(parsed.getTime())) return '';
     return String(parsed.getUTCMonth() + 1).padStart(2, '0') + '/' + String(parsed.getUTCDate()).padStart(2, '0');
   }
-  function timeLabel(value) {
-    var match = String(value || '').match(/(?:T|\s)(\d{1,2}:\d{2})/);
-    return match ? match[1] : '';
-  }
   // 2026-10-11 사용자 요청: 휴장 화면의 '시장 뉴스' 구역을 삭제했다(렌더·이벤트·뉴스 전용 함수). 서버 /weekly-report 의 뉴스 수집·응답은 그대로다.
   // 2026-10-04 주말 리포트 재디자인: 종목 하나 = 카드 하나를 걷고 한 줄 행(순위·종목·등락률/가격)으로 바꾼다.
   function moverRows(items, market, emptyText) {
@@ -197,29 +184,6 @@
   function moverPeriod(data, market) {
     var period = (data.hotStocks && data.hotStocks.period) || {};
     return period[market === 'us' ? 'us' : 'domestic'] === 'week' ? 'week' : 'lastDay';
-  }
-  function emptyMoverText(market, rising, period) {
-    if (period === 'week') return rising ? '이번 주 +3% 이상 오른 종목이 순위 후보 중에 없었습니다.' : '이번 주 -3% 이하로 내린 종목이 순위 후보 중에 없었습니다.';
-    if (market !== 'us') return '';
-    return rising ? '마지막 거래일 거래대금 상위 미국 종목 중 +1% 이상 오른 종목이 없었습니다.'
-      : '마지막 거래일 거래대금 상위 미국 종목 중 -1% 이하로 내린 종목이 없었습니다.';
-  }
-  function moversSection(data) {
-    var hot = data.hotStocks || {}, cold = data.coldStocks || {};
-    function block(label, market, hotItems, coldItems) {
-      var period = moverPeriod(data, market);
-      return '<div class="hwr2-market"><h4 class="hwr2-market-title">' + label + (period === 'lastDay' ? ' <small>(마지막 거래일 기준)</small>' : '') + '</h4><div class="hwr2-cols">'
-        + '<div class="hwr2-col"><h5 class="hwr2-col-sub is-up">많이 오른 종목</h5>' + moverRows(hotItems, market, emptyMoverText(market, true, period)) + '</div>'
-        + '<div class="hwr2-col"><h5 class="hwr2-col-sub is-down">많이 내린 종목</h5>' + moverRows(coldItems, market, emptyMoverText(market, false, period)) + '</div>'
-        + '</div></div>';
-    }
-    var weekly = moverPeriod(data, 'domestic') === 'week' || moverPeriod(data, 'us') === 'week';
-    var note = weekly ? '이번 주(월~금) 등락률 기준 · 순위에 오른 종목 중 상승은 +3% 이상, 하락은 -3% 이하만 표시'
-      : '마지막 거래일 기준 · 상승은 +1% 이상, 하락은 -1% 이하만 표시';
-    return '<section class="hwr2-section"><div class="hwr2-h"><h3>이번 주 움직인 종목</h3><p>' + note + '</p></div>'
-      + block('한국', 'domestic', hot.domestic, cold.domestic)
-      + block('미국', 'us', hot.us, cold.us)
-      + '</section>';
   }
   // 2026-08-22 신설: "기록 공유" - 지난 2주 스윙 후보가 그 후 T+5/T+10 동안 실제로 어떻게
   // 움직였는지 보여준다(이번 주 신규 후보와 별개 섹션). 데이터가 없으면(아직 확정된 결과가
@@ -521,9 +485,6 @@
     }).catch(function () { paint([['BTC','비트코인'],['ETH','이더리움'],['USDT','테더']]); });
   }
 
-  // 2026-10-04 사용자 요청("미국 주말 뉴스를 보고 주목할 만한 테마나 종목 추천"): /weekend-us-themes(30분 캐시).
-  // 서버가 금~일 미국 뉴스 제목에서 테마 키워드 언급 수를 세고, 국내 관련 종목은 운영 섹터 분류에서 꺼낸다.
-  var THEMES_URL = 'https://goodbyestar.cloud/weekend-us-themes';
   var newsCarousel = null;
   function newsCardHtml(theme, options) {
 
@@ -590,20 +551,6 @@
   function isBullishWeek(indices) {
     var values = (indices || []).filter(function (item) { return !item.group || item.group === 'index'; }).map(function (item) { return num(item && item.changeRate); }).filter(function (value) { return value != null; });
     return values.length ? values.reduce(function (sum, value) { return sum + value; }, 0) >= 0 : true;
-  }
-  // 2026-08-22 요청: "Markets Closed" 자물쇠도 같은 황소·곰 기준(빨강=상승/파랑=하락)으로
-  // 색을 입혀달라는 요청 - skin-main.js가 그리는 정적 마크업(#home-closed-page 안의
-  // .home-closed-lock)에 이 데이터가 도착한 시점(render())에 클래스만 덧입힌다. 파일이
-  // 갈려 있어(skin-main.js는 골격, 이 파일은 데이터) DOM 클래스로 다리를 놓는 방식 -
-  // 두 파일 다 이 클래스 이름(is-bull/is-bear)에 합의돼 있어야 함.
-  // 2026-08-22(3차): 래스터 이미지(lock-bull.png/lock-bear.png, 사용자가 준 손그림
-  // 레퍼런스를 크롭한 것)를 사용자 요청으로 다시 인라인 SVG로 교체 - 확대해도 흐려지지
-  // 않고 currentColor로 클래스 스와핑만으로 색이 바뀐다(이미지 두 장을 별도로 안 둬도 됨).
-  function applyLockSentiment(bullish) {
-    var lock = document.querySelector('.home-closed-lock');
-    if (!lock) return;
-    lock.classList.toggle('is-bull', bullish);
-    lock.classList.toggle('is-bear', !bullish);
   }
   // 2026-10-04 사용자 요청("캔들 말고 다른 걸로"): 장식 대신 정보를 그린다 - "주간 맥박".
   // 2026-10-05 사용자 지적("미국장이랑 구분을 할 수가 없잖아"): 4개 지수를 한 줄로 평균하면 국내·미국이 섞인다
@@ -978,21 +925,6 @@
   function newsPanelHeading(sub, tail) {
     var icon = '<svg class="wd-news-title-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>';
     return panelHeading(icon + ' 이번 주 주요뉴스', sub, tail);
-  }
-  function bindNewsArrowFallback(mount) {
-    var track = mount.querySelector('.wd-news-track');
-    if (!track || track.dataset.wdArrowFallback) return;
-    track.dataset.wdArrowFallback = 'true';
-    function move(direction) {
-      var card = track.querySelector('.wd-news-card');
-      var gap = parseFloat(global.getComputedStyle(track).columnGap) || 0;
-      var step = card ? card.getBoundingClientRect().width + gap : track.clientWidth * .8;
-      track.scrollBy({left: direction * step, behavior: 'smooth'});
-    }
-    var previous = mount.querySelector('[data-wd-news-prev]');
-    var next = mount.querySelector('[data-wd-news-next]');
-    if (previous) previous.addEventListener('click', function () { move(-1); });
-    if (next) next.addEventListener('click', function () { move(1); });
   }
   function bannerDate(value) {
     if (!value) return '미확인';

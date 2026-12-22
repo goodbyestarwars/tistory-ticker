@@ -5,8 +5,6 @@ output1=콜/output2=풋은 요청 CO/PO와 kis_client의 델타 부호 교차검
 
 import logging
 import asyncio
-import json
-import os
 import threading
 import time
 from datetime import datetime, timedelta, timezone

@@ -619,16 +619,6 @@
       + '<div class="my-holding-preview" data-my-holding-preview><span>현재 평가금액<strong>' + (metrics.value == null ? '-' : formatPrice(metrics.value, item.code)) + '</strong></span><span>평가손익<strong class="' + signClass(metrics.pnl) + '">' + (metrics.pnl == null ? '평단 입력 필요' : formatPrice(metrics.pnl, item.code)) + '</strong></span><span>수익률<strong class="' + signClass(metrics.rate) + '">' + (metrics.rate == null ? '-' : formatSigned(metrics.rate, 2) + '%') + '</strong></span></div>'
       + '<div class="my-holding-note">수량·평단을 입력하면 아래 계산값이 즉시 바뀝니다. 저장하면 다음 방문에도 유지됩니다.</div></div>';
   }
-  function buildAveragingCalculator(metrics, code) {
-    var invested = metrics.invested || 0;
-    var maxBudget = Math.max(invested * 2, metrics.price || metrics.holding.averagePrice || 1000000);
-    var defaultBudget = invested ? Math.round(invested * 0.5) : 0;
-    var step = Math.max(1, Math.round(maxBudget / 100));
-    return '<section class="my-analysis-card my-calculator"><div class="my-card-title"><strong>물타기 계산기</strong><span>슬라이더로 추가 매수금액 조절</span></div>'
-      + '<label class="my-range-label">추가 투입금액 <output data-my-calc-output>' + formatPrice(defaultBudget, code) + '</output><input type="range" min="0" max="' + escapeAttr(maxBudget) + '" step="' + escapeAttr(step) + '" value="' + escapeAttr(defaultBudget) + '" data-my-calc="budget"></label>'
-      + '<div class="my-calc-auto"><span>추가 매수가<strong data-my-calc-price>' + formatPrice(metrics.price, code) + '</strong></span><span>자동 매수 수량<strong data-my-calc-quantity>-</strong></span></div>'
-      + '<div class="my-calc-result" data-my-calc-result>현재 수량과 평단을 입력하면 예상 평단가를 계산합니다.</div></section>';
-  }
   function buildMyFlowMiniChart(flow) {
     var daily = flow && Array.isArray(flow.daily) ? flow.daily : [];
     var asc = daily.slice(0, 20).reverse().filter(function (row) { return row && row.date; });
@@ -930,31 +920,12 @@
     (summary && summary.items || []).forEach(function (item) { result[item.key] = item; });
     return result;
   }
-  function buildAveragingCalculatorWithRecovery(metrics, code, chart) {
-    var invested = metrics.invested || 0;
-    var maxBudget = Math.max(invested * 2, metrics.price || metrics.holding.averagePrice || 1000000);
-    var defaultBudget = invested ? Math.round(invested * 0.5) : 0;
-    var step = Math.max(1, Math.round(maxBudget / 100));
-    return '<section class="my-analysis-card my-calculator"><div class="my-card-title"><strong>물타기 계산기</strong><span>슬라이더로 추가 매수금액 조절</span></div>'
-      + '<label class="my-range-label">추가 투입금액 <output data-my-calc-output>' + formatPrice(defaultBudget, code) + '</output><input type="range" min="0" max="' + escapeAttr(maxBudget) + '" step="' + escapeAttr(step) + '" value="' + escapeAttr(defaultBudget) + '" data-my-calc="budget"></label>'
-      + '<div class="my-calc-auto"><span>추가 매수가<strong data-my-calc-price>' + formatPrice(metrics.price, code) + '</strong></span><span>자동 매수 수량<strong data-my-calc-quantity>-</strong></span><span>새 평균단가<strong data-my-calc-target>-</strong></span><span>원금 회복 예상시간<strong data-my-calc-recovery>-</strong></span></div>'
-      + '<div class="my-calc-result" data-my-calc-result>현재 수량과 평단을 입력하면 예상 평균단가와 회복 시간을 계산합니다.</div></section>';
-  }
   function arrangeAnalysisSections(root) {
     var holding = root.querySelector('.my-holding-card');
     if (!holding) return;
     var nodes = ['.my-composite-card', '.my-analysis-grid', '.my-chart-shape'].map(function (selector) { return root.querySelector(selector); }).filter(Boolean);
     var cursor = holding;
     nodes.forEach(function (node) { cursor.insertAdjacentElement('afterend', node); cursor = node; });
-  }
-  function appendAiChartInsight(root, chart, summary) {
-    var card = root.querySelector('.my-ai-card');
-    var text = card && card.querySelector('p');
-    if (!text) return;
-    var insight = document.createElement('p');
-    insight.className = 'my-ai-evidence';
-    insight.innerHTML = '<b>차트 모양 근거</b> ' + escapeHtml(chartShapeNote(chart, summary));
-    text.insertAdjacentElement('afterend', insight);
   }
   function fetchAi(item, summary, volume, metrics, chart) {
     if (/^US:/i.test(item.code)) return Promise.resolve('미국 종목은 수급 원천 데이터 제한으로 수급 점수 대신 가격·차트 모양을 중심으로 분석합니다. ' + chartShapeNote(chart, summary));
@@ -1027,27 +998,6 @@
       + buildCompositeOpinionCard(metrics, analysis && analysis.chart, analysis && analysis.summary, analysis && analysis.volume, analysis && analysis.ai || '')
       + '<details class="my-detail-frame"><summary>기존 차트·매물대 도구를 이 화면에서 펼치기</summary><iframe title="' + escapeAttr(name) + ' 종목분석" loading="lazy" src="' + frameUrl + '"></iframe></details>';
     arrangeAnalysisSections(detail);
-  }
-  function updateCalculator(root, metrics) {
-    var budgetInput = root.querySelector('[data-my-calc="budget"]');
-    var budgetOutput = root.querySelector('[data-my-calc-output]');
-    var priceOutput = root.querySelector('[data-my-calc-price]');
-    var quantityOutput = root.querySelector('[data-my-calc-quantity]');
-    var output = root.querySelector('[data-my-calc-result]');
-    if (!budgetInput || !output) return;
-    var addBudget = number(budgetInput.value, 0);
-    var addPrice = metrics.price || metrics.holding.averagePrice || 0;
-    var addQuantity = addPrice > 0 ? addBudget / addPrice : 0;
-    if (budgetOutput) budgetOutput.textContent = formatPrice(addBudget, state.selectedCode);
-    if (priceOutput) priceOutput.textContent = formatPrice(addPrice, state.selectedCode);
-    if (quantityOutput) quantityOutput.textContent = addQuantity ? formatNumber(addQuantity, 2) + '주' : '-';
-    var totalQuantity = metrics.holding.quantity + addQuantity;
-    if (!metrics.holding.quantity || !metrics.holding.averagePrice || !addPrice || !addQuantity || !totalQuantity) {
-      output.textContent = '현재 수량과 평단을 입력하면 슬라이더로 예상 평단가를 계산합니다.';
-      return;
-    }
-    var nextAverage = (metrics.holding.quantity * metrics.holding.averagePrice + addQuantity * addPrice) / totalQuantity;
-    output.innerHTML = '추가 후 예상 평단가 <strong>' + formatPrice(nextAverage, state.selectedCode) + '</strong> · 총 수량 ' + formatNumber(totalQuantity, 2) + '주';
   }
   function updateCalculatorWithRecovery(root, metrics, chart) {
     var budgetInput = root.querySelector('[data-my-calc="budget"]');

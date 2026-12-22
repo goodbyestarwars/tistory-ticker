@@ -553,79 +553,6 @@
       + '</button>';
   }
 
-  // 2026-07-28 사용자 리포트: 리스트 행의 가격·등락률이 daily_scan(하루 1회 배치) 시점
-  // 스냅샷이라 상세 헤더(startQuotePolling으로 실시간 갱신)와 값이 어긋나 보임 -
-  // 등급·점수·순위는 배치 기준이 맞는 값이라 그대로 두고, 화면에 보이는 종목들의 가격·
-  // 등락률만 GAS ?codes=(실시간)로 덮어쓴다.
-  function patchSignalListPrices(container) {
-    var box = container.querySelector('#ffSigList');
-    if (!box) return;
-    var rows = box.querySelectorAll('.ff-sig-row[data-code]');
-    var codes = [];
-    rows.forEach(function (row) {
-      var code = row.getAttribute('data-code');
-      if (code && codes.indexOf(code) === -1) codes.push(code);
-    });
-    if (!codes.length) return;
-
-    global.NineAPI.domesticQuotes(codes, {request:fetchJson})
-      .then(function (list) {
-        var byCode = {};
-        (list || []).forEach(function (d) { byCode[d.code] = d; });
-        rows.forEach(function (row) {
-          var d = byCode[row.getAttribute('data-code')];
-          if (!d) return;
-          var priceEl = row.querySelector('.ff-sig-price');
-          var rateEl = row.querySelector('.ff-sig-rate');
-          if (priceEl && d.price != null && !isNaN(d.price)) priceEl.textContent = Math.round(d.price).toLocaleString('ko-KR');
-          if (rateEl && d.changeRate != null && !isNaN(d.changeRate)) {
-            rateEl.textContent = fmtSignedPct(d.changeRate);
-            rateEl.className = 'ff-sig-rate ' + signClass(d.changeRate);
-          }
-        });
-      })
-      .catch(function () { /* 실패하면 배치 스냅샷 값 그대로 둔다 */ });
-  }
-
-  function listRowHtml(record) {
-    var activeCls = record.code === activeSignalCode ? ' active' : '';
-    var metricHtml = (record.rankMeta && record.metricValue != null)
-      ? '<span class="ff-sig-metric">' + escapeHtml(record.rankMeta.metricLabel) + ' ' + escapeHtml(record.rankMeta.fmt(record.metricValue)) + '</span>'
-      : '';
-    return '<button type="button" class="ff-sig-row ff-sig-list-row' + activeCls + '" data-code="' + escapeAttr(record.code) + '" data-name="' + escapeAttr(record.name) + '">'
-      + stockIconHtml(record.code, 'ff-sig-icon')
-      + '<span class="ff-sig-name">' + escapeHtml(record.name) + '<span class="ff-sig-code">(' + escapeHtml(record.code) + ')</span></span>'
-      + metricHtml
-      + '<span class="ff-sig-quote"><span class="ff-sig-price">' + (record.price == null || isNaN(record.price) ? '-' : Math.round(record.price).toLocaleString('ko-KR')) + '</span>'
-      + '<span class="ff-sig-rate ' + signClass(record.changeRate) + '">' + fmtSignedPct(record.changeRate) + '</span></span>'
-      + '</button>';
-  }
-
-  // 리스트에서 종목 클릭 -> 우측 요약 패널(+ 상단 배너) 갱신. 페이지 이동 없음(작업지시서 ③).
-  function selectListStock(container, code, name) {
-    if (activeSignalCode === code) {
-      clearSignalSelection(container);
-      return;
-    }
-    activeSignalCode = code;
-    renderSignalList(container); // 활성 행 하이라이트 갱신
-    loadSignalSummary(container, code, name);
-  }
-
-  function clearSignalSelection(container) {
-    activeSignalCode = null;
-    signalRequestSeq++;
-    var bannerBox = container.querySelector('#ffSigBanner');
-    var panelBox = container.querySelector('#ffSigSummary');
-    if (bannerBox) {
-      bannerBox.hidden = true;
-      bannerBox.innerHTML = '';
-    }
-    if (panelBox) panelBox.innerHTML = '<div class="ff-hint">종목을 선택하세요</div>';
-    renderSignalList(container);
-    syncSignalPanelHeight(container);
-  }
-
   // PC에서는 오른쪽 상세 카드의 자연 높이를 기준으로 한 행의 높이를 정하고, 왼쪽 목록만
   // 내부 스크롤한다. 모바일은 CSS가 세로 스택으로 바꾸므로 높이 제한을 제거한다.
   function syncSignalPanelHeight(container) {
@@ -2856,7 +2783,7 @@
       box.querySelector('.ff-cloud-evidence h4').textContent = word.text + ' · ' + word.count + '건';
       var refs = (word.articles || []).filter(function (a) { return safeExternalUrl(a.url); });
       box.querySelector('.ff-cloud-evidence div').innerHTML = refs.length ? '<ul>' + refs.map(function (a) {
-        return '<li><a href="' + escapeAttr(a.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(a.title) + '</a><small>' + escapeHtml(a.date) + '</small></li>';
+        return '<li><a href="' + escapeAttr(safeExternalUrl(a.url)) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(a.title) + '</a><small>' + escapeHtml(a.date) + '</small></li>';
       }).join('') + '</ul>' : '<p>보관 기간 안의 대표 기사 링크가 없습니다. 집계 건수와 제공 링크 수는 다를 수 있습니다.</p>';
       area.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.word === selected)); });
     }
@@ -4104,15 +4031,6 @@
     function slope(period, lookback) {
       var now = ma(period, daily.length - 1), before = ma(period, daily.length - 1 - lookback);
       return now == null || before == null || !before ? 0 : (now - before) / Math.abs(before);
-    }
-    function slopeAt(period, lookback, end) {
-      var now = ma(period, end), before = ma(period, end - lookback);
-      return now == null || before == null || !before ? 0 : (now - before) / Math.abs(before);
-    }
-    function crossedAbove(period) {
-      var previousMa = ma(period, daily.length - 2), currentMa = ma(period, daily.length - 1);
-      return previousMa != null && currentMa != null
-        && closes[closes.length - 2] < previousMa && closes[closes.length - 1] >= currentMa;
     }
     var ma5 = ma(5, daily.length - 1), ma20 = ma(20, daily.length - 1), ma60 = ma(60, daily.length - 1);
     var ma224 = ma(224, daily.length - 1), current = Number(daily[daily.length - 1].close);
@@ -6906,20 +6824,6 @@
     return { score: score, label: label + ' (' + mult.toFixed(1) + '배)' };
   }
 
-  function volumeMultipleText(vm) {
-    if (!vm) return '거래대금 데이터가 부족합니다.';
-    return '오늘 거래대금이 20일 평균 대비 ' + vm.multiple.toFixed(1) + '배입니다.';
-  }
-
-  function rsiInterpText(daily) {
-    var rsi = computeRSI(daily, 14);
-    var last = null;
-    for (var i = rsi.length - 1; i >= 0; i--) { if (rsi[i] != null) { last = rsi[i]; break; } }
-    if (last == null) return 'RSI 데이터가 부족합니다.';
-    var label = last >= 70 ? '과매수' : last <= 30 ? '과매도' : '중립';
-    return 'RSI(14) ' + last.toFixed(1) + '로 ' + label + ' 구간입니다.';
-  }
-
   // 요약 패널 "볼린저밴드" 행 - 종가가 상단/하단 밴드에 얼마나 붙어있는지를 한 단어로 표현.
   function bollingerInterpText(daily) {
     if (!daily || daily.length < 20) return '데이터 부족';
@@ -7155,29 +7059,9 @@
     return match ? match[1] : '';
   }
 
-  function nearestChartDate(value, dates) {
-    var target = chartDate(value);
-    if (!target) return null;
-    if (dates.indexOf(target) !== -1) return target;
-    var targetTime = new Date(target + 'T00:00:00').getTime();
-    var best = null, bestDistance = Infinity;
-    dates.forEach(function (date) {
-      var distance = Math.abs(new Date(date + 'T00:00:00').getTime() - targetTime);
-      if (distance < bestDistance && distance <= 3 * 86400000) { best = date; bestDistance = distance; }
-    });
-    return best;
-  }
-
   function buildChartMarkers(daily, chartData) {
     var dates = daily.map(function (d) { return chartDate(d.date); });
     var markerByKey = {};
-    function add(value, type, text, color, position, shape) {
-      var date = nearestChartDate(value, dates);
-      if (!date) return;
-      var key = date + ':' + type;
-      if (markerByKey[key]) return;
-      markerByKey[key] = { time: date, position: position || 'aboveBar', color: color, shape: shape || 'circle', text: text };
-    }
     // 2026-09-12 사용자 요청("수급 표시 없애줘, 너무 많이 표기되는 경우가 있어"):
     // 최근 60봉 중 외국인+기관 순매수 절댓값 합이 20만 주 이상인 날마다 '수급' 네모를
     // 찍었는데, 대형주는 거의 매일 넘어 캔들 밑이 마커로 뒤덮였다. 수급은 아래

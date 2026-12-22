@@ -56,14 +56,6 @@
     return krxMapPromise;
   }
 
-  // 공급자 세션 근거가 있을 때만 공통 krQuoteSession 문구를 앞에 붙인다(시세·등락률은 그대로).
-  function sessionPrefix(data) {
-    var hours = global.MarketHours;
-    if (!data || data.market_state == null || !hours || !hours.krQuoteSession) return '';
-    var label = hours.krQuoteSession(data).label;
-    return label ? label + ' · ' : '';
-  }
-
   function fetchTickerData(codes) {
     return global.NineAPI.domesticQuotes(codes, {timeoutMs:FETCH_TIMEOUT_MS});
   }
@@ -190,23 +182,6 @@
   }
 
   // ---- 뱃지 / 툴팁 렌더링 ----
-
-  function directionClass(change) {
-    if (change > 0) return 'ticker-up';
-    if (change < 0) return 'ticker-down';
-    return 'ticker-flat';
-  }
-
-  function arrowSymbol(change) {
-    if (change > 0) return '▲';
-    if (change < 0) return '▼';
-    return '';
-  }
-
-  function formatNumber(n) {
-    var num = Number(n);
-    return isNaN(num) ? String(n) : num.toLocaleString('ko-KR');
-  }
 
   function escapeHTML(str) {
     return String(str).replace(/[&<>"']/g, function (c) {

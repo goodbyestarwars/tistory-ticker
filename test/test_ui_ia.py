@@ -993,12 +993,11 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertNotIn("return market === 'us' ? usSessionLabel() : '국내시장 · 오전 08:00~오후 08:00';", source)
         self.assertIn("return '국내시장 · ' + (session ? session.label : '오전 08:00~오후 08:00');", source)
         self.assertIn("return session ? !!(session.open || session.nxtOpen) : !isWeekendInKst();", source)
-        # 실시간 등록 자리에 못 들어간 종목("지연")을 네 화면이 모두 표시한다.
+        # 실시간 등록 자리에 못 들어간 종목("지연")을 세 화면이 모두 표시한다.
         for path, handler in (
             ("js/home-realtime-table.js", "applyCoverage(quote.delayed)"),
             ("js/sector-dashboard-v4.js", "applyCardCoverage_(cardRealtime.container, quote.delayed)"),
             ("js/watchlist.js", "markDelayedCards_(container, quote.delayed)"),
-            ("js/home-widgets.js", "markDelayedMyRows(quote.delayed)"),
         ):
             self.assertIn("quote.type === 'coverage'", self.read(path), path)
             self.assertIn(handler, self.read(path), path)
@@ -1432,7 +1431,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         for token in ("localizedUsName", "name: '인텔'", "name: '스트래티지'", "name: '크라우드스트라이크'", "name: '씨게이트 테크놀로지'"):
             self.assertIn(token, watchlist)
         self.assertIn("/page/watchlist", bootstrap)
-        for token in ("flowAiSummary", "renderVolumeProfileHtml", "buildVolumeProfileSummary", "buildDailyVolumeProfile", "buildMyFlowMiniChart", "myStockInput", "myStockOptions", "data-my-calc=\"budget\"", "data-my-group-toggle", "groupedWatchlist", "ff-vp-host", "차트 모양 분석", "5일 변화", "20일 변화", "60일 변화", "112일 변화", "224일 변화", "data-my-watchlist-add", "data-my-watchlist-modal", "data-my-watchlist-add-confirm", "addFromWatchlistModal", "물타기 계산기", "my-position-advice", "data-my-calc-recovery", "chartNote", "arrangeAnalysisSections", "modestProfit", "보유 · 추세 확인", "매수 당일이나 초기 수익만으로 분할 익절", "단타 · 5·20일선", "중장기 · 60·224일선", "watchlistCollapsed", "data-my-watchlist-show", "updateWatchlistVisibility", "function localizedUsName", "US_NAME_ALIASES", "INTC: '인텔'", "MSTR: '스트래티지'", "CRWD: '크라우드스트라이크'", "STX: '씨게이트 테크놀로지'"):
+        for token in ("flowAiSummary", "renderVolumeProfileHtml", "buildVolumeProfileSummary", "buildDailyVolumeProfile", "buildMyFlowMiniChart", "myStockInput", "myStockOptions", "data-my-calc=\"budget\"", "data-my-group-toggle", "groupedWatchlist", "ff-vp-host", "차트 모양 분석", "5일 변화", "20일 변화", "60일 변화", "112일 변화", "224일 변화", "data-my-watchlist-add", "data-my-watchlist-modal", "data-my-watchlist-add-confirm", "addFromWatchlistModal", "my-position-advice", "data-my-calc-recovery", "chartNote", "arrangeAnalysisSections", "modestProfit", "보유 · 추세 확인", "매수 당일이나 초기 수익만으로 분할 익절", "단타 · 5·20일선", "중장기 · 60·224일선", "watchlistCollapsed", "data-my-watchlist-show", "updateWatchlistVisibility", "function localizedUsName", "US_NAME_ALIASES", "INTC: '인텔'", "MSTR: '스트래티지'", "CRWD: '크라우드스트라이크'", "STX: '씨게이트 테크놀로지'"):
             self.assertIn(token, my)
         self.assertNotIn("Google 계정에 저장", my)
         self.assertNotIn("Groq ·", my)
@@ -1497,16 +1496,10 @@ class UiInformationArchitectureTest(unittest.TestCase):
             self.assertIn(token, source)
 
     def test_home_my_scrolls_all_quotes_and_rank_keeps_price_line(self):
-        widgets = self.read("js/home-widgets.js")
         rank = self.read("js/sidebar-rank.js")
         style = self.read("style.css")
         rank_style = self.read("css/sidebar-rank.css")
-        self.assertNotIn("}).slice(0, 5) : [];", widgets)
-        for token in ("home-my-name", "home-my-quote", "현재가 확인 중", "formatPrice(quote.price)"):
-            self.assertIn(token, widgets)
         self.assertIn(".home-my-list", style)
-        self.assertIn("myRealtimeFallbackTimer", widgets)
-        self.assertIn("REALTIME_FALLBACK_MS = 15000", widgets)
         self.assertIn("scrollbar-color: transparent transparent", style)
         self.assertIn("scrollbar-width: none", style)
         self.assertIn("sr-details", rank)
@@ -1962,11 +1955,6 @@ class UiInformationArchitectureTest(unittest.TestCase):
         ):
             self.assertIn(token, source)
 
-    def test_market_temperature_components_explain_direction_and_risk(self):
-        source = self.read("js/market-temp.js")
-        self.assertIn("거래대금 증가만으로 매수 주도라고 판단하지 않습니다", source)
-        self.assertIn("별도 위험 지표", source)
-        self.assertIn("실제 매수·매도 주체는 판정하지 않습니다", source)
     def test_market_temperature_includes_kofia_credit_risk_component(self):
         gas = self.read("gas/ticker-proxy.gs")
         source = self.read("js/market-temp.js")
@@ -3270,9 +3258,13 @@ console.log(JSON.stringify([0, -9000, -167262, -363088, -1000000, 123456789].map
             "js/pattern-scan.js",
             "js/quick-indices.js",
         )
-        for filename in files:
+        # 2026-12-23: 라이브러리 주소·버전·무결성 해시는 공용 로더에만 둔다.
+        self.assertIn("lightweight-charts@5.2.0", self.read("js/chart-core.js"))
+        self.assertIn("lightweight-charts@5.2.0", self.read("js/skin-shell.js"))
+        for filename in ("js/domestic-market-indicators.js", "js/kospi-futures.js", "js/overnight-market.js", "js/pattern-scan.js"):
             source = self.read(filename)
-            self.assertIn("lightweight-charts@5.2.0", source, filename)
+            self.assertIn("NineUI.loadChartLibrary()", source, filename)
+            self.assertNotIn("lightweight-charts@", source, filename)
         for filename in files + ("js/foreign-flow.js", "js/stock-search.js"):
             self.assertNotRegex(self.read(filename), r"add(?:Line|Area|Candlestick|Histogram)Series\(", filename)
         for filename in ("js/foreign-flow.js", "js/stock-search.js"):

@@ -1,7 +1,6 @@
 """Require the completed same-session daily source before downstream scans."""
 import json
 import os
-import sys
 from datetime import datetime, timedelta, timezone
 
 import market_clock

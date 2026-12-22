@@ -1125,7 +1125,6 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     { key: 'SUPPORT_CONFIRMED', label: '지지 확인' }
   ];
   var GP_STAGE_KEYS = GP_STAGES.map(function (s) { return s.key; });
-  var GP_MAX_SHOWN = 30;
   
   function gpStageLabel(key) {
     var i = GP_STAGE_KEYS.indexOf(key);
@@ -2696,8 +2695,6 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
 
   // ---- 캔들차트 (TradingView Lightweight Charts, CDN 지연 로드) ----
 
-  var LWC_CDN = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
-  var lwcLoadPromise = null;
   var psLwcChart = null;         // 현재 렌더된 차트 인스턴스(재조회/닫기 시 정리용)
   var psChartRegistryOff = null;
   var psCandleStyleOff = null;
@@ -2716,20 +2713,8 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     return psRangePromise;
   }
 
-  function loadLightweightCharts() {
-    if (global.LightweightCharts) return Promise.resolve(global.LightweightCharts);
-    // 공용 로더(skin-shell.js)가 있으면 그쪽 약속을 쓴다 - 다른 모듈과 같은 스크립트를 두 번 받지 않는다.
-    if (global.NineUI && global.NineUI.loadChartLibrary) return global.NineUI.loadChartLibrary();
-    if (lwcLoadPromise) return lwcLoadPromise;
-    lwcLoadPromise = new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = LWC_CDN;
-      s.onload = function () { resolve(global.LightweightCharts); };
-      s.onerror = function () { lwcLoadPromise = null; reject(new Error('차트 라이브러리 로드 실패')); };
-      document.head.appendChild(s);
-    });
-    return lwcLoadPromise;
-  }
+  // 차트 라이브러리는 공용 로더(skin-shell.js NineUI) 한 곳에서만 받는다(버전·무결성 해시 단일 출처).
+  function loadLightweightCharts() { return global.NineUI.loadChartLibrary(); }
 
   var psCorePromise = null;
   function loadPatternChartCore() {

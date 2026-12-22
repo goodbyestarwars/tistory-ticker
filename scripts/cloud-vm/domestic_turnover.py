@@ -1,7 +1,7 @@
 """Home-only cumulative market turnover; no price, signal or order calculations."""
 import math
 import os
-from datetime import datetime, timedelta
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import kis_client

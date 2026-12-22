@@ -46,7 +46,6 @@
   }());
   var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261208-live-trend';
   var CHART_OPTIONAL = ['drawing', 'memo', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
-  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var CONTAINER_SELECTOR = '#stock-search';
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
   var MAX_RESULTS = 30;
@@ -826,11 +825,6 @@
 
   function minuteCacheKey(code, scope) {
     return String(code || '') + '|' + String(scope || state.minuteScope || '1');
-  }
-
-  // 파동 분석 규모 선택(대·중·소) 자리. 셸을 먼저 그려야 해서 비워 두고(숨김), 단추는 js/chart-wave-overlay.js 가 채운다.
-  function waveLevelHtml() {
-    return '<span class="ss-wave-level" data-chart-wave-level role="group" aria-label="파동 규모"' + (state.wave.enabled ? '' : ' hidden') + '></span>';
   }
 
   function minuteScopeControlHtml() {
@@ -2133,17 +2127,6 @@
       && now.getTime() - timestamp <= 24 * 60 * 60 * 1000;
   }
 
-  function domesticNewsBucket(value) {
-    var date = parseDomesticNewsDate(value);
-    if (isNaN(date.getTime())) return 'night';
-    var hour = Number(new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Seoul', hour: 'numeric', hour12: false
-    }).format(date));
-    if (hour >= 8 && hour < 12) return 'morning';
-    if (hour >= 12 && hour < 18) return 'afternoon';
-    return 'night';
-  }
-
   function domesticNewsTime(value) {
     var raw = String(value || '').trim();
     if (/^\d{8}$/.test(raw)) return raw.slice(4, 6) + '.' + raw.slice(6, 8);
@@ -2198,7 +2181,7 @@
         var category = item.category || (item.kind === 'disclosure' ? '공시' : '뉴스');
         var pubDate = item.pubDate || '';
         var type = item.kind === 'disclosure' ? '공시' : '뉴스';
-        return '<a data-news-image="' + escapeAttr(item.image || item.thumbnail || '') + '" class="app-news-event ss-news-item" href="' + escapeAttr(item.link || '#') + '" target="_blank" rel="noopener" role="listitem">'
+        return '<a data-news-image="' + escapeAttr(item.image || item.thumbnail || '') + '" class="app-news-event ss-news-item" href="' + escapeAttr(global.NineUI.safeUrl(item.link) || '#') + '" target="_blank" rel="noopener" role="listitem">'
           + '<div class="app-news-date"><strong>' + escapeHtml(domesticNewsDate(pubDate)) + '</strong><small>' + escapeHtml(domesticNewsTime(pubDate)) + '</small></div>'
           + '<div class="app-news-rail" aria-hidden="true"><i class="' + (index === 0 ? 'is-latest' : '') + '"></i></div>'
           + '<div class="app-news-body"><div class="app-news-meta"><b class="app-news-market app-news-market--한국">한국</b><b class="app-news-type app-news-type--' + escapeHtml(type) + '">' + escapeHtml(type) + '</b><small>' + escapeHtml(item.source || item.publisher || '') + '</small></div>'

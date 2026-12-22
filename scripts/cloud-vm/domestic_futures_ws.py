@@ -8,7 +8,6 @@ KIS 실시간-010/011(H0IFCNT0/H0IFASP0)을 사용해 코스피200 주간선물�
 
 import asyncio
 import io
-import json
 import logging
 import os
 import threading
@@ -18,7 +17,6 @@ import zipfile
 from datetime import datetime, timezone
 
 import db_schema
-import kis_client
 import kis_ws_hub
 
 logger = logging.getLogger('domestic_futures_ws')

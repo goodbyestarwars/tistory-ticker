@@ -2,12 +2,8 @@
 """공매도(ka10014)/대차거래(ka20068)/연기금(ka10059) 조회 + 지표 계산.
 scripts/fetch_investor_flow.py의 계산 로직을 그대로 포팅(수치 조건 동일, AI 임의판단 없음)."""
 
-import base64
-import binascii
 import logging
-import re
 import urllib.error
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
@@ -28,15 +24,6 @@ SHORT_OVERHEAT_KEYWORD = '공매도 과열'
 # kiwoom_client.COMMON_HEADERS와 동일한 값(실제 브라우저 UA로 검증된 값) - 굳이 다른
 # 문자열을 새로 쓸 이유가 없어 그대로 맞춤.
 _DISC_HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'}
-
-
-def _disc_extract_tag(chunk, tag):
-    m = re.search(r'<%s>(.*?)</%s>' % (tag, tag), chunk, re.DOTALL)
-    if not m:
-        return ''
-    text = m.group(1).strip()
-    cdata = re.search(r'<!\[CDATA\[(.*?)\]\]>', text, re.DOTALL)
-    return (cdata.group(1) if cdata else text).strip()
 
 
 def _disc_extract_corp(title):

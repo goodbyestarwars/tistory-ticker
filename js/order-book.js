@@ -19,9 +19,7 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var VM_ORDER_BOOK_URL = 'https://goodbyestar.cloud/order-book/';
-  var VM_FLOW_CHART_URL = 'https://goodbyestar.cloud/flow-chart/';
   var chartRequests = {};
   var chartResponses = {};
   var quoteRequests = {};
@@ -50,7 +48,6 @@
   // 바꿔도 별도 리셋이 필요 없다.
   var IMBALANCE_RATIO = 2; // 매수/매도 총잔량 비율이 이 배수 이상이면 호가 역상(우위)으로 표시(2026-11-27 사용자 기준 3→2)
   var BIG_LEVEL_QTY = 100000; // 한 호가에 이 수량 이상이면 대량 물량 셋팅(사용자 기준 10만~20만주)
-  var ABNORMAL_WALL_RATIO = 1.8; // 특정 호가 잔량이 같은 편 나머지 평균의 이 배수 이상이면 "벽"
   // 2026-09-21(2차) 사용자 질문: "말도 안되는 가격에 잔량이 엄청 많은 경우는?" - 벽이 현재가에서
   // 이 비율(%) 이상 떨어져 있으면 상한가·하한가(±30%) 근처에 쌓인 허수호가로 의심해 문구를
   // 강하게 바꾼다. 실제 상한가/하한가는 호가단위 반올림 규칙까지 알아야 정확히 맞힐 수 있어
@@ -1051,27 +1048,12 @@
     return result;
   }
   function fmt(n) { return n == null ? '미확인' : n.toLocaleString('ko-KR',{maximumFractionDigits:2}); }
-  function percent(n,d) { return n != null && d > 0 ? fmt(100*n/d)+'%' : '미산출'; }
   function observed(rows, asc) {
     return (rows || []).filter(r => r.price > 0 && Number.isInteger(r.qty) && r.qty >= 0)
       .sort((a,b) => asc ? a.price-b.price : b.price-a.price).slice(0,10);
   }
   function depth(rows) {
     return rows.reduce((sum,r) => ({qty:sum.qty+r.qty,value:sum.value+r.price*r.qty}),{qty:0,value:0});
-  }
-  function completedDaily(summary, today) {
-    return (summary.daily || []).filter(row => {
-      var date = String(row.date).replace(/-/g,'');
-      return /^\d{8}$/.test(date) && date < today;
-    });
-  }
-  function averageVolume(complete, n) {
-    var rows=complete.slice(-n);
-    if (rows.length!==n || !rows.every(r=>Number.isFinite(r.volume) && r.volume>=0)) return null;
-    return rows.reduce((sum,row)=>sum+row.volume,0)/n;
-  }
-  function unifiedBook(book) {
-    return (state.lastBookMeta || {}).market==='KRX+NXT 통합' || book.source==='한국투자증권 Open API';
   }
   function pricePrintAt(t,now) {
     if (!t) return NaN;
@@ -1561,17 +1543,6 @@
     }).join('');
   }
 
-  // 2026-07-28 사용자 리포트: SK하이닉스가 -10%로 급락 중인데도 "매도벽 돌파!"가 떴음 -
-  // 이 감지 로직은 "추적하던 매도호가가 사다리에서 사라지거나 거의 소진됨"만 보는데, 이건
-  // 진짜 매수세가 벽을 뚫은 경우뿐 아니라 가격이 급락해서 그 가격대가 화면에 보이는 상위
-  // 10호가 창 밖으로 밀려난 경우에도 똑같이 "사라짐"으로 잡힌다. 후자는 돌파가 아니라
-  // 오히려 그 반대(하락)인데 "돌파!"라고 표현하면 오해를 준다. 감지 로직 자체(벽 소진 여부)는
-  // 그대로 두고, 그 순간 캔들 방향(양봉/음봉, quote.changeRate)에 따라 문구만 다르게 낸다 -
-  // 양봉=진짜 돌파, 음봉=지지라인 관련 문구(사용자 제안).
-  function isUpCandle(quote) {
-    return !quote || quote.changeRate == null || quote.changeRate >= 0;
-  }
-
   // 호가 10단계 밖으로 이동한 가격은 '돌파'가 아니므로 기록하지 않는다.
   // 실제 체결 관측 없이는 취소·정정·매매 체결을 구별할 수 없다.
   function checkWallBreakthrough(container, book, quote) {
@@ -1798,26 +1769,6 @@
       track.execs.push({ t: Date.now(), qty: tradeQty });
       while (track.execs.length && Date.now() - track.execs[0].t > WALL_WINDOW_MS) track.execs.shift();
     });
-  }
-
-  // 위로 가는 데 필요한 체결량(현재가~성벽 사이 매도 잔량 + 성벽 소진 임계까지) ÷ 최근 매수 체결 속도.
-  function volumeNeedLine(book, wall, remaining) {
-    var need = remaining;
-    (book.asks || []).forEach(function (r) { if (r.price < wall.price) need += r.qty; });
-    var needText = fmtQty(Math.round(need)) + '주';
-    var now = Date.now();
-    var spanMs = Math.min(WALL_WINDOW_MS, state.volSince ? now - state.volSince : 0);
-    if (spanMs < WALL_MIN_SPAN_MS) return '📊 필요 ' + needText + ' · 속도 집계 중';
-    var cutoff = now - spanMs;
-    var buyQty = state.volFlow.reduce(function (sum, f) { return sum + (f.buy && f.t >= cutoff ? f.qty : 0); }, 0);
-    var rate = buyQty / (spanMs / 1000);
-    if (rate <= 0) return '📊 필요 ' + needText + ' · 최근 ' + Math.round(spanMs / 1000) + '초 매수 체결 없음';
-    var eta = need / rate;
-    var etaText = eta < 60 ? Math.max(1, Math.round(eta)) + '초' : Math.floor(eta / 60) + '분 ' + Math.round(eta % 60) + '초';
-    var head = '📊 필요 ' + needText + ' · 초당 ' + fmtQty(Math.round(rate)) + '주 · 약 ' + etaText;
-    if (eta <= 30) return head + ' → 가능';
-    if (eta <= 300) return head + ' → 다소 부족';
-    return head + ' → 부족';
   }
 
   function wallTrend(wall, currQty, breakThreshold, side) {

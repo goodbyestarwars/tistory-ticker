@@ -15,7 +15,7 @@
 - 히스테리시스는 저장 없이 하루 전 데이터로 계산한 상태를 prev_phase로 넘겨서 적용한다.
 """
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 import sector_rotation as sr
 

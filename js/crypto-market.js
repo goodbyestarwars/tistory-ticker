@@ -302,7 +302,7 @@
         var date=new Date(item.pubDate),parts={};
         if(!isNaN(date))new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).forEach(function(part){parts[part.type]=part.value;});
         var day=parts.month?parts.month+'/'+parts.day:'—',time=parts.hour?parts.hour+':'+parts.minute:'—';
-        return '<a class="app-news-event cm-news-item" href="'+esc(item.link)+'" target="_blank" rel="noopener noreferrer">'
+        return '<a class="app-news-event cm-news-item" href="'+esc(global.NineUI.safeUrl(item.link)||'#')+'" target="_blank" rel="noopener noreferrer">'
           +'<time class="app-news-date" datetime="'+esc(item.pubDate)+'"><strong>'+esc(day)+'</strong><small>'+esc(time)+'</small></time>'
           +'<span class="app-news-rail"><i'+(index===0?' class="is-latest"':'')+'></i></span>'
           +'<span class="app-news-body"><span class="app-news-meta"><b class="app-news-market cm-news-market">가상자산</b><b class="app-news-type app-news-type--뉴스">뉴스</b><small>'+esc(item.source)+'</small></span>'

@@ -133,7 +133,7 @@
     if(a.ok)html+='<p>기본 가치 / 최근 가격 차이: '+(a.upside==null?'가격 미확보로 비교 보류':num(a.upside)+'%')+'</p><p>'+esc(a.warning||'')+'</p>';
     if(a.completeness!=null)html+='<p>FCFF 핵심 구성값 확보율 '+num(a.completeness*100)+'% (5년×4항목 기준) · 모형 추정은 공시 확정값과 구별됩니다.</p>';
     if(draft.generatedAt)html+='<p>공시 수집 기준 '+esc(draft.generatedAt)+' · 사업연도 '+draft.baseYear+' · '+esc(draft.basis==='CFS'?'연결':'별도')+' · '+esc(a.estimateDependence||'모형 적용 보류')+'</p>';
-    if(draft.supplement)html+='<details><summary>공식 보고서 보완 출처</summary>'+draft.supplement.sources.map(function(s){return '<p><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.title)+'</a> · '+esc(s.pages)+'</p>';}).join('')+'</details>';
+    if(draft.supplement)html+='<details><summary>공식 보고서 보완 출처</summary>'+draft.supplement.sources.map(function(s){return '<p><a href="'+esc(global.NineUI.safeUrl(s.url)||'#')+'" target="_blank" rel="noopener">'+esc(s.title)+'</a> · '+esc(s.pages)+'</p>';}).join('')+'</details>';
     return html;
   }
 

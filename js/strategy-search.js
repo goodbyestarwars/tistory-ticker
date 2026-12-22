@@ -19,7 +19,6 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var CONTAINER_SELECTOR = '#strategy-search';
   var FETCH_TIMEOUT_MS = 15000;
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
@@ -1149,11 +1148,6 @@
     ].map(function (entry) {
       return '<option value="' + entry[0] + '"' + (entry[0] === activeEtfSort ? ' selected' : '') + '>' + entry[1] + '</option>';
     }).join('');
-  }
-
-  function optionalNumber(item) {
-    var value = item && (item.aum != null ? item.aum : item.assets != null ? item.assets : item.assetUnderManagement);
-    return value == null ? null : Number(value);
   }
 
   function etfType(item) {

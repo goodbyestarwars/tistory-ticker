@@ -10,7 +10,7 @@
 원칙: 없는 값은 추정하지 않는다(None → 판정 보류). RVOL은 '누적 거래량 ÷ (20일 평균 거래량 × 정규장 경과 비율)'이며 경과 비율은 단순 시간비례(09:00~15:30)다 -
 실제 장중 거래량 분포(장 초반·마감 쏠림)를 반영하지 않는 근사이므로 화면에도 그렇게 적는다. 임계값은 검증 전 임시값이며 자동매매에 연결하지 않는다.
 """
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
 

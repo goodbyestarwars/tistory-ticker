@@ -13,7 +13,6 @@ setup_gongpasanscan_timer.sh로 등록) - VM에 pandas/numpy가 설치돼 있어
 지시서 요구사항대로 angle_momentum_scan.py와는 서로 몰라도 되는 독립 모듈이다(공통 헬퍼를
 뽑아 공유하지 않음 - 코드는 비슷해도 두 전략이 서로 영향을 주고받지 않는 게 우선)."""
 
-import json
 import os
 import re
 import sys

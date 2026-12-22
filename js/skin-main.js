@@ -3776,15 +3776,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         +'<div class="hmb-investor-axis"><span>09:00</span><span>12:00</span><span>15:30</span></div>'+extrema;
     }
 
-    function showHomeInvestorMiniMode(isFallback) {
-      var host = dashboardSection.querySelector('[data-home-investor-trend]');
-      if (!host) return;
-      var legend = host.querySelector('[data-home-investor-mini-legend]');
-      var message = host.querySelector('[data-home-investor-mini-fallback]');
-      if (legend) legend.hidden = !!isFallback;
-      if (message) message.hidden = !isFallback;
-    }
-
     function renderHomeInvestorMiniHistory(history, isCached) {
       var host = dashboardSection.querySelector('[data-home-investor-trend]');
       var body = host && host.querySelector('.hmb-investor-trend-body');
@@ -4032,7 +4023,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       }
       list.innerHTML = result.items.map(function (event) {
         var meta = calendarMeta(event.title);
-        return '<a class="home-schedule-row" href="' + escapeHomeHtml(event.link || '/page/stock-calendar') + '" target="_blank" rel="noopener">'
+        return '<a class="home-schedule-row" href="' + escapeHomeHtml(window.NineUI.safeUrl(event.link) || '/page/stock-calendar') + '" target="_blank" rel="noopener">'
           + '<time>' + scheduleTime(event, result.includeDate) + '</time>'
           + '<span class="home-schedule-content">'
           + '<span class="home-schedule-category">' + escapeHomeHtml(meta.category) + '</span>'

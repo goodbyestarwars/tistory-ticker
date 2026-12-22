@@ -4,9 +4,9 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts', 'cloud-vm'))
-os.environ['ACCESS_POLICY_PATH'] = os.path.join(tempfile.mkdtemp(), 'policy.json')
 
 import access_policy as ap  # noqa: E402
 
@@ -24,8 +24,12 @@ RESTRICTED_PATHS = ['/quote', '/us-search', '/ohlc/005930', '/investor-flow/0059
 
 class PolicyTests(unittest.TestCase):
     def setUp(self):
-        if os.path.exists(ap.STATE_PATH):
-            os.remove(ap.STATE_PATH)
+        # 다른 테스트가 먼저 import하면 환경변수가 늦어 저장소 안의 상태 파일을 쓰던 문제(실제로 커밋됨)를 막는다.
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        patcher = mock.patch.object(ap, 'STATE_PATH', os.path.join(temp.name, 'policy.json'))
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_path_classification(self):
         for p in PUBLIC_PATHS:
