@@ -8,4 +8,4 @@
 - 후속: 모바일→PC 폭 전환 뒤 늦은 갱신이 묶음·이야기를 다시 옮기던 문제 수정(꺼진 상태면 refresh가 되돌리기만), 버전 `20261211-story2`.
 - 미완료: 없음.
 
-이전 이력 원문: [보존본](history/WORK_HISTORY_2026-12-17_cb_rollover.md).
+이전 이력 원문: [보존본](WORK_HISTORY_2026-12-17_cb_rollover.md).

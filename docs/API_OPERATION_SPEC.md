@@ -298,7 +298,7 @@ GAS 펀더멘털(기본정보+재무 합성), 확정 수급(KIS UN)과 GAS 수�
 - 공개 CORS를 인증으로 오해하지 않는다.
 - 휴장 상태를 임의로 이전 가격이나 가짜 실시간 값으로 채우지 않는다.
 - 저장소에 VM SQLite 실데이터·뉴스 원문·API 응답 대량 덤프를 커밋하지 않는다.
-- Tistory 수동 반영과 GitHub Pages 자동 반영을 같은 배포 단계로 간주하지 않는다.
+- 티스토리 스킨은 고정본이라 반영 단계가 없다. 화면 변경은 GitHub Pages 반영으로 확인한다.
 
 ### /crypto-news 운영 (2026-10-08)
 - CoinDesk/Cointelegraph RSS 2개만 FastAPI 요청 시 조회, 병렬2개·HTTP_TIMEOUT8초. 최대100기사의 메모리 캐시 TTL600초, 호출 limit1~50. 한국어 제목은 기존 번역 캐시/배치 재사용.
