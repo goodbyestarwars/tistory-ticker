@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2장 신용점수와 대출 · 살림 이야기</title>
+<meta name="description" content="신용점수가 정해지는 다섯 가지, 점수를 깎는 일, 리볼빙이 커지는 과정, 원금균등·원리금균등·만기일시 비교, 고정금리와 변동금리, 빚 갚는 순서, 채무조정 제도를 쉬운 예로 설명한다." />
+<link rel="icon" type="image/svg+xml" href="https://goodbyestarwars.github.io/tistory-ticker/img/heart-monitor.svg?v=20260817-heart-monitor" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+<style>
+/* First paint: preserve reading width and theme before the shared CSS/font completes. */
+html { background: #FEFDFA; }
+body.learn-page { margin: 0; padding: 48px 20px 80px; background: #FEFDFA; color: #374151; font-family: var(--font-serif); font-size: 15px; line-height: 1.8; }
+body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
+@media (max-width: 480px) { body.learn-page { padding: 32px 16px 60px; } }
+@media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
+</style>
+<link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
+<script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
+</head>
+<body class="learn-page">
+<div class="legal-wrap story-page">
+  <div class="legal-backs">
+    <a class="legal-back" href="https://ghlee.tistory.com">← 블로그로 돌아가기</a>
+    <a class="legal-back" href="https://goodbyestarwars.github.io/tistory-ticker/learn/money-life.html">← 살림 이야기</a>
+  </div>
+  <div class="learn-search" id="learn-search"></div>
+
+  <h1>2장 · 신용점수와 대출</h1>
+  <p class="legal-effective-date">은행은 나를 무엇으로 믿을까, 빌린 돈은 어떤 순서로 갚을까</p>
+
+  <section class="learn-sec learn-sec--intro">
+  <p>친구에게 만 원을 빌려줄 때 우리는 무엇을 보고 정할까? 지난번에 약속한 날 갚았는지, 여기저기 빌린 돈이 많지는 않은지, 갚을 용돈이 있는지를 떠올린다. 은행도 똑같다. 다만 은행은 나를 모른다. 그래서 내가 돈을 빌리고 갚은 기록을 숫자 하나로 바꾼 것을 본다. 그 숫자가 <b>신용점수</b>다.</p>
+  <p>이 글은 두 가지를 다룬다. 앞쪽은 신용점수가 무엇으로 정해지고 무엇에 깎이는지, 뒤쪽은 대출을 받을 때 이자가 어떻게 붙고 어떤 순서로 갚아야 덜 내는지다. 빚이 버거워졌을 때 기댈 곳도 마지막에 적었다.</p>
+  <div class="in-facts">
+    <div class="in-fact"><span>신용점수 범위</span><strong>1~1,000점</strong></div>
+    <div class="in-fact"><span>가계 빚(2026년 9월 말)</span><strong>2,030조 5천억 원</strong></div>
+    <div class="in-fact"><span>법정 최고금리</span><strong>연 20%</strong></div>
+  </div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-1">신용점수는 무엇으로 정해질까</h2>
+  <p>우리나라에는 개인의 신용점수를 매기는 큰 회사가 두 곳 있다. NICE평가정보와 KCB(코리아크레딧뷰로)다. 같은 사람인데 두 점수가 다른 일이 흔하다. 고장이 아니라 <b>무엇을 더 중요하게 보느냐</b>가 다르기 때문이다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">보는 것</th><th scope="col">쉬운 말로</th><th scope="col">NICE</th><th scope="col">KCB</th></tr></thead>
+    <tbody>
+      <tr><td>상환이력</td><td>약속한 날에 갚았나</td><td>28.4%</td><td>21%</td></tr>
+      <tr><td>부채수준</td><td>지금 빚이 얼마나 되나</td><td>24.5%</td><td>24%</td></tr>
+      <tr><td>신용거래형태</td><td>어떤 종류의 카드와 대출을 쓰나</td><td>아래 칸과 합쳐 약 47%</td><td>38%</td></tr>
+      <tr><td>거래기간·비금융 정보</td><td>얼마나 오래 거래했나, 통신비와 공과금을 꾸준히 냈나</td><td>위 칸에 포함</td><td>합쳐서 17%</td></tr>
+    </tbody>
+  </table>
+  <p>두 회사가 공개한 비중이고, KCB는 일반 고객 기준이다. 네 가지는 학교 생활기록부와 닮았다. 지각을 안 했는지(상환이력), 밀린 숙제가 많은지(부채수준), 오래 다녔는지(거래기간), 어떤 활동을 했는지(거래형태)를 본다. <b>월급 액수나 통장 잔고는 표에 없다.</b> 연봉이 높아도 연체를 하면 점수가 낮고, 월급이 적어도 잘 갚으면 점수가 높다.</p>
+  <div class="learn-note"><b>은행은 점수만 보지 않는다</b> 은행은 신용점수에 소득, 직장, 우리 은행과의 거래를 더해 자기만의 등급을 다시 매긴다. 그래서 점수가 같은 두 사람의 금리가 다르고, 같은 사람도 은행마다 금리가 다르다.</div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-2">점수를 올리는 일, 깎는 일, 상관없는 일</h2>
+  <p>신용점수에는 헛소문이 많다. 먼저 어느 쪽인지 갈라 두면 쓸데없는 걱정을 덜 수 있다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">무슨 일</th><th scope="col">점수는</th><th scope="col">까닭</th></tr></thead>
+    <tbody>
+      <tr><td>내 신용점수를 앱에서 조회했다</td><td>그대로</td><td>내가 내 점수를 보는 것은 평가에 넣지 않는다</td></tr>
+      <tr><td>카드값을 매달 제날짜에 냈다</td><td>천천히 오른다</td><td>약속을 지킨 기록이 쌓인다</td></tr>
+      <tr><td>체크카드를 꾸준히 썼다</td><td>조금 오른다</td><td>돈을 규칙적으로 쓰고 관리한다는 기록이다</td></tr>
+      <tr><td>통신비·국민연금·건강보험 납부 내역을 냈다</td><td>오를 수 있다</td><td>카드나 대출 기록이 적은 사회초년생에게 도움이 된다</td></tr>
+      <tr><td>카드값을 하루 이틀 늦게 냈다</td><td>대개 그대로</td><td>짧고 작은 연체는 등록 기준에 못 미친다. 연체 이자는 붙는다</td></tr>
+      <tr><td>10만 원 넘는 돈을 5영업일 넘게 못 갚았다</td><td>깎일 수 있다</td><td>연체 정보가 금융회사끼리 공유되는 기준이다</td></tr>
+      <tr><td>현금서비스·카드론을 썼다</td><td>깎일 수 있다</td><td>급하게 비싼 돈을 빌렸다는 신호로 본다</td></tr>
+      <tr><td>연봉이 올랐다</td><td>점수는 그대로</td><td>점수표에 소득이 없다. 대신 금리를 깎아 달라고 할 근거가 된다</td></tr>
+    </tbody>
+  </table>
+  <p>가장 무거운 것은 연체다. 흉터처럼 갚은 뒤에도 남는다. 90일이 안 되는 연체는 길게 3년, 90일 이상은 길게 5년까지 평가에 쓰인다. 처음 한 번, 30만 원이 안 되거나 30일이 안 되는 연체는 평가에서 빼 주기도 하지만 믿고 미룰 일은 아니다.</p>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 176" role="img" aria-label="연체가 길어질수록 무거워지는 단계: 하루에서 4영업일은 연체 이자, 5영업일부터는 정보 공유, 90일부터는 장기연체로 최장 5년 기록">
+      <text class="fig-sub" x="0" y="14">연체가 길어지면 생기는 일</text>
+      <rect class="fig-soft" x="0" y="26" width="130" height="60" rx="4" />
+      <text class="fig-ink" x="10" y="48" font-size="13">1~4영업일</text>
+      <text class="fig-sub" x="10" y="70" font-size="12">연체 이자가 붙는다</text>
+      <rect class="fig-soft2" x="134" y="26" width="140" height="60" rx="4" />
+      <text class="fig-ink" x="144" y="48" font-size="13">5영업일부터</text>
+      <text class="fig-sub" x="144" y="70" font-size="12">금융회사끼리 공유</text>
+      <rect class="fig-acc" x="278" y="26" width="142" height="60" rx="4" />
+      <text class="fig-on-accent" x="288" y="48" font-size="13">90일부터</text>
+      <text class="fig-on-accent" x="288" y="70" font-size="12">장기연체, 최장 5년</text>
+      <path class="fig-ink-line" d="M0 104 H412 M405 99 L413 104 L405 109" />
+      <text class="fig-sub" x="0" y="126">시간이 갈수록 되돌리기 어렵다. 못 갚을 것 같으면</text>
+      <text class="fig-sub" x="0" y="148">연체되기 전에 금융회사나 신용회복위원회에 먼저 전화한다.</text>
+    </svg>
+    <figcaption>공유 기준은 10만 원 이상, 5영업일 이상이다. 칸의 폭은 기간에 비례하지 않는다.</figcaption>
+  </figure>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-3">점수 차이가 돈으로는 얼마일까</h2>
+  <p>신용점수가 중요한 까닭은 자랑거리라서가 아니라 <b>금리</b>가 달라지기 때문이다. 같은 1,000만 원을 1년 빌려도 어디서 빌리느냐에 따라 이자가 이만큼 벌어진다.</p>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 188" role="img" aria-label="1000만 원 1년 이자 비교. 은행 5퍼센트 50만 원, 카드론 133만 원, 리볼빙 174만 원, 현금서비스 183만 원, 법정 최고 200만 원">
+      <text class="fig-sub" x="0" y="14">1,000만 원을 1년 빌렸을 때 이자</text>
+      <text class="fig-ink" x="0" y="42" font-size="12.5">은행 5%</text>
+      <rect class="fig-soft2" x="118" y="26" width="59.625" height="22" rx="3" />
+      <text class="fig-sub" x="185.625" y="42">50만 원</text>
+      <text class="fig-ink" x="0" y="74" font-size="12.5">카드론 13.3%</text>
+      <rect class="fig-bar" x="118" y="58" width="158.602" height="22" rx="3" />
+      <text class="fig-sub" x="284.602" y="74">133만 원</text>
+      <text class="fig-ink" x="0" y="106" font-size="12.5">리볼빙 17.4%</text>
+      <rect class="fig-bar" x="118" y="90" width="207.495" height="22" rx="3" />
+      <text class="fig-sub" x="333.495" y="106">174만 원</text>
+      <text class="fig-ink" x="0" y="138" font-size="12.5">현금서비스 18.3%</text>
+      <rect class="fig-bar" x="118" y="122" width="218.227" height="22" rx="3" />
+      <text class="fig-sub" x="344.227" y="138">183만 원</text>
+      <text class="fig-ink" x="0" y="170" font-size="12.5">법정 한도 20%</text>
+      <rect class="fig-up" x="118" y="154" width="238.5" height="22" rx="3" />
+      <text class="fig-sub" x="364.5" y="170">200만 원</text>
+    </svg>
+    <figcaption>원금을 1년 뒤 한 번에 갚는다고 보고 계산했다. 카드 금리는 한 카드사의 2026년 1분기 평균이고 은행 5%는 가정이다.</figcaption>
+  </figure>
+  <p>같은 돈인데 은행과 현금서비스의 차이가 133만 원이다. 한 달 식비가 넘는다. 신용을 관리한다는 말은 이 돈을 미리 아껴 두는 일이다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-4">리볼빙, 이름은 부드럽지만 카드빚이다</h2>
+  <p>카드 앱에서 "이번 달은 일부만 결제"라는 단추를 본 적이 있을 것이다. 정식 이름은 <b>일부결제금액이월약정(리볼빙)</b>이다. 카드값의 10%만 내면 나머지가 다음 달로 넘어가고 연체로 잡히지 않는다. 대신 넘어간 돈에 연 17%쯤 되는 이자가 붙는다.</p>
+  <p>민지는 매달 카드를 100만 원씩 쓴다. 한 달만 숨을 돌리려고 10%만 내는 리볼빙을 켜고 잊어버렸다(연 17.4%, 가상 사례).</p>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 196" role="img" aria-label="리볼빙 잔액이 1개월 90만 원에서 12개월 688만 원으로 늘어나는 막대그래프">
+      <text class="fig-sub" x="0" y="14">매달 100만 원 쓰고 10%만 낼 때 남은 빚</text>
+      <path class="fig-ink-line" d="M0 170 H420" />
+      <rect class="fig-soft2" x="15.96" y="152.994" width="52.08" height="17.0058" rx="2" />
+      <text class="fig-ink" x="42" y="146.994" font-size="12" text-anchor="middle">90만</text>
+      <text class="fig-sub" x="42" y="187" font-size="12" text-anchor="middle">1개월</text>
+      <rect class="fig-soft2" x="99.96" y="123.328" width="52.08" height="46.6715" rx="2" />
+      <text class="fig-ink" x="126" y="117.328" font-size="12" text-anchor="middle">247만</text>
+      <text class="fig-sub" x="126" y="187" font-size="12" text-anchor="middle">3개월</text>
+      <rect class="fig-bar" x="183.96" y="87.8052" width="52.08" height="82.1948" rx="2" />
+      <text class="fig-ink" x="210" y="81.8052" font-size="12" text-anchor="middle">435만</text>
+      <text class="fig-sub" x="210" y="187" font-size="12" text-anchor="middle">6개월</text>
+      <rect class="fig-bar" x="267.96" y="60.5959" width="52.08" height="109.404" rx="2" />
+      <text class="fig-ink" x="294" y="54.5959" font-size="12" text-anchor="middle">579만</text>
+      <text class="fig-sub" x="294" y="187" font-size="12" text-anchor="middle">9개월</text>
+      <rect class="fig-up" x="351.96" y="40" width="52.08" height="130" rx="2" />
+      <text class="fig-ink" x="378" y="34" font-size="12" text-anchor="middle">688만</text>
+      <text class="fig-sub" x="378" y="187" font-size="12" text-anchor="middle">12개월</text>
+    </svg>
+    <figcaption>1년 동안 쓴 돈은 1,200만 원, 낸 돈은 약 578만 원이다. 남은 빚 688만 원에는 이자 약 65만 원이 들어 있다.</figcaption>
+  </figure>
+  <p>민지는 매달 돈을 내고 있어서 빚이 이렇게 커진 줄 몰랐다. 리볼빙의 무서운 점은 이자율보다 <b>아프지 않게 커진다</b>는 데 있다. 카드 앱의 결제 설정에서 리볼빙이 켜져 있는지 한 번 확인해 본다. 켜져 있다면 약정 비율을 100%로 올리거나 해지하고, 남은 금액을 먼저 갚는다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-5">갚는 방식이 셋이다 · 같은 1억, 다른 이자</h2>
+  <p>대출을 받을 때 금리만 보고 갚는 방식은 지나치는 사람이 많다. 1억 원을 연 5%로 10년 빌렸다고 하자.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">갚는 방식</th><th scope="col">쉬운 말로</th><th scope="col">매달 내는 돈</th><th scope="col">10년 이자 합</th></tr></thead>
+    <tbody>
+      <tr><td>원금균등</td><td>원금을 똑같이 나눠 갚고, 이자는 남은 원금만큼 낸다</td><td>첫 달 약 125만 원, 점점 준다</td><td>약 2,521만 원</td></tr>
+      <tr><td>원리금균등</td><td>원금과 이자를 합쳐 매달 같은 돈을 낸다</td><td>약 106만 원으로 같다</td><td>약 2,728만 원</td></tr>
+      <tr><td>만기일시</td><td>이자만 내다가 마지막에 원금을 한꺼번에 갚는다</td><td>약 42만 원, 마지막에 1억 원</td><td>5,000만 원</td></tr>
+    </tbody>
+  </table>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 124" role="img" aria-label="원금균등 2521만 원, 원리금균등 2728만 원, 만기일시 5000만 원">
+      <text class="fig-sub" x="0" y="14">1억 원, 연 5%, 10년 동안 내는 이자</text>
+      <text class="fig-ink" x="0" y="42" font-size="12.5">원금균등</text>
+      <rect class="fig-soft2" x="96" y="26" width="125.672" height="22" rx="3" />
+      <text class="fig-sub" x="229.672" y="42">2,521만 원</text>
+      <text class="fig-ink" x="0" y="74" font-size="12.5">원리금균등</text>
+      <rect class="fig-bar" x="96" y="58" width="135.991" height="22" rx="3" />
+      <text class="fig-sub" x="239.991" y="74">2,728만 원</text>
+      <text class="fig-ink" x="0" y="106" font-size="12.5">만기일시</text>
+      <rect class="fig-up" x="96" y="90" width="249.25" height="22" rx="3" />
+      <text class="fig-sub" x="353.25" y="106">5,000만 원</text>
+    </svg>
+    <figcaption>원금을 빨리 줄일수록 이자가 적다. 매달 부담은 거꾸로 만기일시가 가장 가볍다.</figcaption>
+  </figure>
+  <p>매달 내는 돈이 가벼워 보이는 만기일시가 이자는 가장 많다. 이자는 <b>남은 원금</b>에 붙는데, 원금이 10년 내내 그대로이기 때문이다. 전세대출처럼 나중에 보증금을 돌려받아 갚을 돈이 정해져 있으면 만기일시가 어울리고, 월급으로 갚아 나갈 돈이면 원금이 줄어드는 방식이 낫다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-6">고정금리와 변동금리</h2>
+  <p><b>고정금리</b>는 정한 기간 동안 이자율이 그대로다. <b>변동금리</b>는 시장 금리를 따라 보통 몇 달마다 바뀐다. 우산에 빗대면 고정금리는 비가 오든 안 오든 우산값을 미리 내는 것이고, 변동금리는 맑으면 아끼고 비가 오면 젖는 쪽이다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">금리가 이렇게 되면</th><th scope="col">고정금리</th><th scope="col">변동금리</th></tr></thead>
+    <tbody>
+      <tr><td>오른다</td><td>그대로 낸다. 잘 고른 셈이다</td><td>이자가 늘어난다</td></tr>
+      <tr><td>내린다</td><td>비싼 이자를 계속 낸다. 갈아타기를 따져 본다</td><td>이자가 줄어든다</td></tr>
+      <tr><td>그대로다</td><td>보통 조금 더 비싸게 시작한다</td><td>조금 싸게 시작한 만큼 이득이다</td></tr>
+    </tbody>
+  </table>
+  <p>3억 원을 30년 동안 원리금균등으로 갚는다면 금리가 4%일 때 매달 약 143만 원, 5%면 약 161만 원, 6%면 약 180만 원이다. 1%p마다 매달 18만 원쯤 달라진다. 변동금리를 고를 때는 금리를 맞히려 하지 말고 <b>2%p 올라도 낼 수 있는지</b>를 먼저 계산한다.</p>
+  <p>2026년 10월에 은행이 새로 빌려준 주택담보대출 금리는 평균 연 4.98%다. 2012년 3월 이후 가장 높다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-7">어떤 빚부터 갚을까</h2>
+  <p>준호에게는 빚이 세 개 있다. 카드론 300만 원(연 14%), 신용대출 1,000만 원(연 6%), 학자금대출 500만 원(연 2%). 이번 달에 여윳돈 300만 원이 생겼다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">300만 원을 어디에</th><th scope="col">1년에 줄어드는 이자</th><th scope="col">생각할 점</th></tr></thead>
+    <tbody>
+      <tr><td>카드론을 다 갚는다</td><td>42만 원</td><td>가장 비싼 빚이 사라지고 신용점수에도 좋다</td></tr>
+      <tr><td>신용대출을 갚는다</td><td>18만 원</td><td>중도상환수수료가 있는지 본다</td></tr>
+      <tr><td>학자금대출을 갚는다</td><td>6만 원</td><td>이자가 싸서 가장 나중이어도 된다</td></tr>
+      <tr><td>연 3% 예금에 넣는다</td><td>이자 9만 원을 번다(세금 떼기 전)</td><td>카드론 이자 42만 원을 내면서 9만 원을 버는 셈이다</td></tr>
+    </tbody>
+  </table>
+  <p>답은 <b>금리가 높은 빚부터</b>다. 14% 빚을 갚는 일은 14%를 확실하게 버는 것과 같다. 그만한 수익을 약속하는 안전한 상품은 없다. 다만 통장을 0원으로 만들면 다음 달에 다시 카드론을 쓰게 되니, 한 달 생활비 정도는 남겨 두고 갚는다.</p>
+  <div class="learn-note"><b>마음이 지칠 때</b> 작은 빚부터 없애서 빚의 개수를 줄이는 방법도 있다. 이자로는 조금 손해지만 끝까지 갚을 힘이 생긴다면 나쁘지 않다. 금리 차이가 크지 않을 때 쓸 만하다.</div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-8">빌린 뒤에도 쓸 수 있는 권리 세 가지</h2>
+  <table class="learn-table">
+    <thead><tr><th scope="col">권리</th><th scope="col">언제 쓰나</th><th scope="col">어떻게</th></tr></thead>
+    <tbody>
+      <tr><td>대출 청약철회권</td><td>빌리고 나서 마음이 바뀌었을 때</td><td>계약서를 받은 날(돈이 더 늦게 나왔으면 나온 날)부터 14일 안에 원금과 그동안의 이자, 들어간 비용을 돌려주면 없던 일이 된다</td></tr>
+      <tr><td>금리인하요구권</td><td>취업·승진·소득 증가·빚 감소로 형편이 좋아졌을 때</td><td>금융회사 앱이나 창구에서 신청한다. 카드사는 2026년 상반기에 신청의 약 64%를 받아들였다</td></tr>
+      <tr><td>대출 갈아타기</td><td>다른 곳의 금리가 더 쌀 때</td><td>금융회사 앱에서 비교한다. 아끼는 이자가 중도상환수수료보다 큰지 계산한다</td></tr>
+    </tbody>
+  </table>
+  <p>갈아타기 계산은 간단하다. 남은 원금이 1억 원이고 금리가 5%에서 4.3%로 내려가면 1년 이자가 약 70만 원 줄어든다. 중도상환수수료가 50만 원이면 아홉 달쯤 지나야 이득이 시작된다. 곧 갚을 돈이면 갈아타지 않는 편이 낫다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-cases">경우별로 보기 · 다섯 사람의 신용과 대출</h2>
+  <table class="learn-table">
+    <thead><tr><th scope="col">누구</th><th scope="col">상황</th><th scope="col">먼저 할 일</th><th scope="col">피할 일</th></tr></thead>
+    <tbody>
+      <tr><td>스무 살 새내기</td><td>카드도 대출도 없어 점수가 어중간하다</td><td>체크카드를 꾸준히 쓰고 통신비 납부 내역을 낸다</td><td>점수를 올리겠다고 대출을 받는 것</td></tr>
+      <tr><td>입사 2년 차</td><td>월급이 40만 원 올랐다</td><td>금리인하요구권을 신청한다</td><td>한도가 늘었다고 신용대출을 채워 쓰는 것</td></tr>
+      <tr><td>카드값이 밀린 직장인</td><td>이번 달 30만 원이 모자란다</td><td>카드사에 전화해 나눠 낼 수 있는지 묻고, 구독과 외식을 줄인다</td><td>리볼빙을 켜고 잊는 것</td></tr>
+      <tr><td>자영업자</td><td>장사가 줄어 석 달 뒤가 걱정이다</td><td>연체되기 전에 은행과 신용회복위원회에 상담한다</td><td>다른 카드로 돌려 막는 것</td></tr>
+      <tr><td>부모님</td><td>"저금리로 바꿔 준다"는 전화를 받았다</td><td>끊고 금융회사 대표번호로 직접 건다</td><td>먼저 갚으라며 알려 준 계좌로 보내는 것</td></tr>
+    </tbody>
+  </table>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-9">버거워졌을 때 · 빚을 고쳐 주는 제도</h2>
+  <p>갚을 수 없게 된 빚을 숨기면 연체가 쌓이고, 결국 더 비싼 돈을 찾게 된다. 우리나라에는 빚을 조정해 주는 공적인 길이 있다. 병원처럼 <b>일찍 갈수록 치료가 가볍다.</b></p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">제도</th><th scope="col">연체 기간</th><th scope="col">무엇을 해 주나</th><th scope="col">어디서</th></tr></thead>
+    <tbody>
+      <tr><td>신속채무조정</td><td>연체 전이거나 30일 이하</td><td>이자를 낮추고 갚는 기간을 늘린다. 원금은 그대로다</td><td>신용회복위원회</td></tr>
+      <tr><td>사전채무조정(프리워크아웃)</td><td>31~89일</td><td>이자를 더 낮추고 나눠 갚는다</td><td>신용회복위원회</td></tr>
+      <tr><td>개인워크아웃</td><td>90일 이상</td><td>이자를 없애고 형편에 따라 원금도 깎는다</td><td>신용회복위원회</td></tr>
+      <tr><td>개인회생</td><td>연체와 상관없이, 꾸준한 소득이 있을 때</td><td>몇 년 동안 정한 돈을 갚으면 나머지를 면해 준다</td><td>법원</td></tr>
+      <tr><td>개인파산·면책</td><td>갚을 소득과 재산이 없을 때</td><td>재산을 정리하고 남은 빚을 면해 준다</td><td>법원</td></tr>
+    </tbody>
+  </table>
+  <p>신용회복위원회 상담 번호는 1600-5500이고 상담은 무료다. 대신 신청해 준다며 수수료를 요구하는 곳은 거른다.</p>
+  <p>연 20%가 넘는 이자는 넘는 만큼 무효다. 2025년 7월 22일부터는 연 60%가 넘거나 협박으로 맺은 불법 대부계약은 <b>원금과 이자를 모두 갚지 않아도 된다.</b> 가족이나 회사에 알리겠다는 협박을 받으면 금융감독원 1332나 경찰 112에 신고한다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-quiz">직접 풀어 보기</h2>
+  <details class="in-quiz"><summary>1. 내 신용점수를 앱에서 매일 조회했다. 점수가 떨어질까?</summary><p>떨어지지 않는다. 내가 내 점수를 보는 일은 평가에 들어가지 않는다.</p></details>
+  <details class="in-quiz"><summary>2. 500만 원을 연 18%로 1년 빌리면 이자는?</summary><p>500만 × 0.18 = 90만 원이다. 1년 뒤 한 번에 갚을 때의 계산이다.</p></details>
+  <details class="in-quiz"><summary>3. 1억 원을 만기일시로 연 4%에 빌리면 매달 내는 돈은?</summary><p>1억 × 0.04 ÷ 12 = 약 33만 원이다. 전부 이자라서 원금은 1원도 줄지 않는다.</p></details>
+  <details class="in-quiz"><summary>4. 연 15% 카드론과 연 4% 전세대출이 있다. 여윳돈으로 무엇을 먼저 갚을까?</summary><p>카드론이다. 같은 100만 원으로 줄어드는 이자가 15만 원과 4만 원이다.</p></details>
+  </section>
+
+  <section class="learn-deep" aria-labelledby="credit-deep">
+  <h2 id="credit-deep">한 걸음 더 · 은행은 왜 갚을 사람에게도 이자를 다르게 받을까</h2>
+  <p>은행이 1,000만 원씩 100명에게 빌려준다고 하자. 그 가운데 2명이 전혀 못 갚으면 은행은 2,000만 원을 잃는다. 은행은 누가 그 2명인지 미리 알 수 없으니 100명 모두에게 조금씩 나눠 받는다.</p>
+  <p class="learn-math">손해를 메우는 금리 ≈ 못 갚을 확률 × 못 돌려받는 비율 = 2% × 100% = 2%p</p>
+  <p>집을 담보로 잡으면 못 갚아도 집을 팔아 대부분을 돌려받는다. 못 돌려받는 비율이 20%라면 메우는 금리는 2% × 20% = 0.4%p로 줄어든다. 주택담보대출이 신용대출보다 싼 까닭이다. 점수가 낮은 묶음은 못 갚을 확률이 높다고 보니 금리가 더 붙는다.</p>
+  <p>여기서 어려운 문제가 생긴다. 금리를 자꾸 올리면 성실하게 갚을 사람은 떠나고, 비싸도 빌려야 하는 급한 사람만 남는다. 그래서 은행은 금리를 끝없이 올리는 대신 아예 빌려주지 않는 쪽을 고르기도 한다. 이 현상을 <b>신용할당</b>이라 하고, 정부가 서민용 정책대출을 두는 이유가 된다. 정보가 한쪽에 몰려 생기는 문제는 <a href="https://goodbyestarwars.github.io/tistory-ticker/learn/econ-game-theory.html">게임이론</a>의 중고차 이야기와 같다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-summary">한 줄 정리</h2>
+  <p>신용점수는 약속을 지킨 기록이다. 연체를 피하고, 비싼 카드빚을 만들지 않고, 빌렸다면 금리가 높은 빚부터 갚는다. 버거워지면 숨기지 말고 연체되기 전에 상담한다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-source">설명 근거</h2>
+  <p>2026-12-23 확인. 인물과 계산은 이해를 돕는 가상 예시다. 금리와 제도는 바뀌므로 실제로 빌리기 전에는 금융회사의 상품설명서를 본다.</p>
+  <ul class="learn-sources">
+    <li><a href="https://www.niceinfo.co.kr/creditrating/cb_score_1_4_1.nice" target="_blank" rel="noopener">NICE평가정보 · 신용평가체계 공시</a></li>
+    <li><a href="https://www.niceinfo.co.kr/creditrating/cb_score_1_4_2.nice" target="_blank" rel="noopener">NICE평가정보 · 연체정보 활용 기준</a></li>
+    <li><a href="https://kbthink.com/main/asset-management/wealth-manage-tip/kbthink-original/202410/kcb-nice.html" target="_blank" rel="noopener">KB의 생각 · KCB와 NICE 점수가 다른 이유</a></li>
+    <li><a href="https://www.fsc.go.kr/no010101/86796" target="_blank" rel="noopener">금융위원회 · 불법사금융 근절 대부업법 시행</a></li>
+    <li><a href="https://www.law.go.kr/법령/금융소비자%20보호에%20관한%20법률/제46조" target="_blank" rel="noopener">국가법령정보센터 · 금융소비자보호법 제46조</a></li>
+    <li><a href="https://www.etoday.co.kr/news/view/2611874" target="_blank" rel="noopener">이투데이 · 리볼빙 평균금리</a></li>
+    <li><a href="https://www.fnnews.com/news/202611251804044537" target="_blank" rel="noopener">파이낸셜뉴스 · 2026년 10월 대출금리</a></li>
+    <li><a href="https://m.ceoscoredaily.com/page/view/2026111814305370053" target="_blank" rel="noopener">CEO스코어데일리 · 가계 빚 2,030조</a></li>
+  </ul>
+  </section>
+
+  <div class="learn-nav">
+    <a href="https://goodbyestarwars.github.io/tistory-ticker/learn/life-budget.html">← 1장 월급 관리와 복리</a>
+    <a href="https://goodbyestarwars.github.io/tistory-ticker/learn/life-insurance.html">3장 보험 →</a>
+  </div>
+
+  <div class="legal-contact">문의: goodbyestarwars@gmail.com</div>
+</div>
+<script defer src="../js/site-interactions.js"></script>
+<script defer src="../js/learn-cards.js?v=20261220-align-1"></script>
+<script defer src="../js/learn-search.js"></script>
+</body>
+</html>
