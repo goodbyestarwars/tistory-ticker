@@ -96,7 +96,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   function render() {
     var rows = data.terms.filter(matches).sort(function (a, b) { return a.t.localeCompare(b.t, 'ko'); });
     document.getElementById('glCount').textContent = rows.length + '개 용어';
-    if (!rows.length) { list.innerHTML = '<div class="gl-empty">찾는 용어가 아직 없어요.</div>'; return; }
+    if (!rows.length) { list.innerHTML = '<div class="gl-empty">찾는 용어가 아직 없다.</div>'; return; }
     var known = {};
     data.terms.forEach(function (x) { known[x.t] = true; });
     list.innerHTML = rows.map(function (x) {

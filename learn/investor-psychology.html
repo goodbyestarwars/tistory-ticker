@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -57,7 +57,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>B를 팔고 A를 가진다</td><td>11,000원 × 1.3 = 14,300원 → 143만 원</td><td>팔아서 90만 원 현금</td><td>143 + 90 = 233만 원</td></tr>
     </tbody>
   </table>
-  <p>1년 뒤를 미리 알 수는 없으니 이 결과로 "B를 팔라"고 정답을 말하는 것은 아니다. 핵심은 <b>"내가 산 값보다 올랐는지 내렸는지"가 미래에 아무 영향을 주지 않는다는 점</b>이다. 시장은 내 매입가를 모른다. 그런데도 사람들은 매입가를 기준으로 팔고 버티는 쪽을 고른다. 이 편향이 이 이야기의 출발이다.</p>
+  <p>1년 뒤를 미리 알 수는 없으니 이 결과로 "B를 팔라"고 정답을 말하는 것은 아니다. 여기서 볼 것은 <b>"내가 산 값보다 올랐는지 내렸는지"가 미래에 아무 영향을 주지 않는다는 점</b>이다. 시장은 내 매입가를 모른다. 그런데도 사람들은 매입가를 기준으로 팔고 버티는 쪽을 고른다. 이 편향이 이 이야기의 출발이다.</p>
   </section>
 
 
@@ -98,7 +98,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     </svg>
     <figcaption>같은 기간 팔 수 있는 이익 종목과 손실 종목 가운데 실제로 판 비율이다. 미국 한 증권사 계좌를 분석한 결과이며 한국 투자자에게 그대로 적용한 숫자는 아니다.</figcaption>
   </figure>
-  <p>결과는 이렇게 나타난다. 오를 종목은 일찍 팔아 상승을 놓치고, 내릴 종목은 계속 들고 있다가 더 내린다. 평균 수익은 이익이 작고 손실이 큰 모양이 된다. 5장에서 본 "회복은 하락보다 가파르다"가 여기에 겹친다.</p>
+  <p>결과는 이렇게 나타난다. 오를 종목은 일찍 팔아 상승을 놓치고, 내릴 종목은 계속 들고 있다가 더 내린다. 평균 수익은 이익이 작고 손실이 큰 모양이 된다. 주식 이야기 5장에서 본 "회복은 하락보다 가파르다"가 여기에 겹친다.</p>
   <table class="learn-table">
     <thead><tr><th>가상 숫자</th><th>수익</th><th>손실</th><th>합계</th></tr></thead>
     <tbody>
@@ -107,6 +107,41 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     </tbody>
   </table>
   <p class="in-small">승률이 80%인데 합계가 마이너스인 일이 일어난다. 이긴 횟수가 아니라 이긴 크기와 진 크기를 본다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-recover">손실은 왜 더 아픈가 · 회복에 필요한 수익률</h2>
+  <p>손실에서 본전으로 돌아오려면 손실 비율보다 더 큰 수익이 필요하다. 계산은 간단하다. 100만 원이 50만 원이 되면 다시 100만 원이 되려면 100% 올라야 한다.</p>
+  <table class="learn-table">
+    <thead><tr><th>손실률</th><th>남은 돈(100만 원 기준)</th><th>본전에 필요한 수익률</th></tr></thead>
+    <tbody>
+      <tr><td>−10%</td><td>90만 원</td><td>+11.1%</td></tr>
+      <tr><td>−20%</td><td>80만 원</td><td>+25.0%</td></tr>
+      <tr><td>−30%</td><td>70만 원</td><td>+42.9%</td></tr>
+      <tr><td>−50%</td><td>50만 원</td><td>+100.0%</td></tr>
+      <tr><td>−70%</td><td>30만 원</td><td>+233.3%</td></tr>
+    </tbody>
+  </table>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 190" role="img" aria-label="손실률별 본전에 필요한 수익률 막대: 마이너스 10퍼센트는 11.1퍼센트, 20퍼센트는 25퍼센트, 30퍼센트는 42.9퍼센트, 50퍼센트는 100퍼센트">
+      <text class="fig-sub" x="0" y="14">본전까지 필요한 수익률(%)</text>
+      <text class="fig-ink" x="0" y="48" font-size="12">−10% 손실</text>
+      <rect class="fig-bar" x="88" y="34" width="28" height="20" rx="2" />
+      <text class="fig-ink" x="122" y="49" font-size="12">+11.1%</text>
+      <text class="fig-ink" x="0" y="80" font-size="12">−20% 손실</text>
+      <rect class="fig-bar" x="88" y="66" width="63" height="20" rx="2" />
+      <text class="fig-ink" x="157" y="81" font-size="12">+25.0%</text>
+      <text class="fig-ink" x="0" y="112" font-size="12">−30% 손실</text>
+      <rect class="fig-bar" x="88" y="98" width="107" height="20" rx="2" />
+      <text class="fig-ink" x="201" y="113" font-size="12">+42.9%</text>
+      <text class="fig-ink" x="0" y="144" font-size="12">−50% 손실</text>
+      <rect class="fig-down" x="88" y="130" width="250" height="20" rx="2" />
+      <text class="fig-ink" x="344" y="145" font-size="12">+100%</text>
+      <text class="fig-sub" x="0" y="180">작은 손실은 가볍게 회복되지만 큰 손실일수록 회복이 가파르게 어려워진다</text>
+    </svg>
+    <figcaption>"손실을 오래 안고 있으면 언젠가 본전"이라는 희망이 위험한 까닭이다. 손실이 깊을수록 본전이 훨씬 멀어진다.</figcaption>
+  </figure>
+  <p>그래서 손절 기준은 "얼마나 아픈가"가 아니라 <b>"얼마나 되돌리기 어려운가"</b>로 정한다. 같은 10%포인트라도 −40%에서 −50%로 가는 쪽이 −10%에서 −20%로 가는 쪽보다 회복 부담이 훨씬 크다.</p>
   </section>
 
   <section class="learn-sec">
@@ -187,67 +222,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
-  <h2 id="sec-8">감정을 이기는 장치 · 사기 전에 정해 둔다</h2>
-  <p>의지로 감정을 누르기는 어렵다. 그래서 감정이 오기 전에 미리 정해 두는 장치를 만든다.</p>
-  <table class="learn-table">
-    <thead><tr><th>장치</th><th>방법</th><th>막아 주는 편향</th></tr></thead>
-    <tbody>
-      <tr><td>매매 전 세 줄</td><td>이 종목을 사는 이유 / 내가 틀렸다고 볼 가격 / 얼마나 들고 있을지를 적고 산다</td><td>추격매수, 손실회피</td></tr>
-      <tr><td>손절을 주문으로</td><td>틀렸다고 볼 가격을 미리 주문(감시 조건)으로 걸어 둔다</td><td>손실 버티기</td></tr>
-      <tr><td>24시간 규칙</td><td>급등주를 보고 사고 싶어지면 하루 지난 뒤에도 살 이유가 있는지 본다</td><td>FOMO</td></tr>
-      <tr><td>한 종목 상한</td><td>한 종목에 넣을 금액을 계좌의 일정 비율로 묶는다</td><td>과신</td></tr>
-      <tr><td>매매 일지</td><td>샀을 때·팔았을 때 기분을 한 줄로 적는다. 한 달 뒤 읽어 본다</td><td>처분효과, 확증편향</td></tr>
-    </tbody>
-  </table>
-  <div class="learn-note"><b>일지는 가장 싼 교육이다</b> 석 달만 적어도 "내가 반복하는 실수"가 눈에 보인다. 나만 그런 것이 아니라 대부분 같은 방향으로 틀린다.</div>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-9">이 사이트에서 확인하기</h2>
-  <ul>
-    <li>종목 차트의 <b>매입가</b> 버튼으로 매입가 수평선을 그리고, <b>메모</b> 버튼에 매수 이유와 틀렸다고 볼 가격을 적는다. 같은 화면에 두 가지가 보이면 감정이 아니라 처음 적은 기준으로 판단하기 쉽다.</li>
-    <li>MY 화면에서 보유 정보와 차트 분석을 함께 보며 한 종목 비중이 얼마나 되는지 확인한다.</li>
-    <li>종목 토론방과 뉴스를 볼 때 내 생각과 반대인 글을 한 개 이상 읽고 닫는다.</li>
-  </ul>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-recover">손실은 왜 더 아픈가 · 회복에 필요한 수익률</h2>
-  <p>손실에서 본전으로 돌아오려면 손실 비율보다 더 큰 수익이 필요하다. 계산은 간단하다. 100만 원이 50만 원이 되면 다시 100만 원이 되려면 100% 올라야 한다.</p>
-  <table class="learn-table">
-    <thead><tr><th>손실률</th><th>남은 돈(100만 원 기준)</th><th>본전에 필요한 수익률</th></tr></thead>
-    <tbody>
-      <tr><td>−10%</td><td>90만 원</td><td>+11.1%</td></tr>
-      <tr><td>−20%</td><td>80만 원</td><td>+25.0%</td></tr>
-      <tr><td>−30%</td><td>70만 원</td><td>+42.9%</td></tr>
-      <tr><td>−50%</td><td>50만 원</td><td>+100.0%</td></tr>
-      <tr><td>−70%</td><td>30만 원</td><td>+233.3%</td></tr>
-    </tbody>
-  </table>
-  <figure class="learn-fig">
-    <svg viewBox="0 0 420 190" role="img" aria-label="손실률별 본전에 필요한 수익률 막대: 마이너스 10퍼센트는 11.1퍼센트, 20퍼센트는 25퍼센트, 30퍼센트는 42.9퍼센트, 50퍼센트는 100퍼센트">
-      <text class="fig-sub" x="0" y="14">본전까지 필요한 수익률(%)</text>
-      <text class="fig-ink" x="0" y="48" font-size="12">−10% 손실</text>
-      <rect class="fig-bar" x="88" y="34" width="28" height="20" rx="2" />
-      <text class="fig-ink" x="122" y="49" font-size="12">+11.1%</text>
-      <text class="fig-ink" x="0" y="80" font-size="12">−20% 손실</text>
-      <rect class="fig-bar" x="88" y="66" width="63" height="20" rx="2" />
-      <text class="fig-ink" x="157" y="81" font-size="12">+25.0%</text>
-      <text class="fig-ink" x="0" y="112" font-size="12">−30% 손실</text>
-      <rect class="fig-bar" x="88" y="98" width="107" height="20" rx="2" />
-      <text class="fig-ink" x="201" y="113" font-size="12">+42.9%</text>
-      <text class="fig-ink" x="0" y="144" font-size="12">−50% 손실</text>
-      <rect class="fig-down" x="88" y="130" width="250" height="20" rx="2" />
-      <text class="fig-ink" x="344" y="145" font-size="12">+100%</text>
-      <text class="fig-sub" x="0" y="180">작은 손실은 가볍게 회복되지만 큰 손실일수록 회복이 가파르게 어려워진다</text>
-    </svg>
-    <figcaption>"손실을 오래 안고 있으면 언젠가 본전"이라는 희망이 위험한 까닭이다. 손실이 깊을수록 본전이 훨씬 멀어진다.</figcaption>
-  </figure>
-  <p>그래서 손절 기준은 "얼마나 아픈가"가 아니라 <b>"얼마나 되돌리기 어려운가"</b>로 정한다. 같은 10%포인트라도 −40%에서 −50%로 가는 쪽이 −10%에서 −20%로 가는 쪽보다 회복 부담이 훨씬 크다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-overtrade">자주 사고팔수록 불리한 이유 · 가상 계산</h2>
+  <h2 id="x-overtrade">한 해에 두 번과 백 번 · 비용이 뒤집는 결과</h2>
   <p>두 투자자가 같은 종목 묶음으로 연 8%의 총수익을 올린다고 하자. 한 명은 일 년에 2번, 다른 한 명은 100번 사고판다. 한 번 왕복(사고 팔기)에 수수료·세금·호가 차이로 총 0.3%가 든다고 가정한다.</p>
   <table class="learn-table">
     <thead><tr><th>투자자</th><th>연 왕복 횟수</th><th>연 거래 비용</th><th>비용을 뺀 수익률</th></tr></thead>
@@ -276,24 +251,74 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
-  <h2 id="x-wave">시장 심리의 파도 · 사이클 위의 감정</h2>
-  <figure class="learn-fig">
-    <svg viewBox="0 0 420 200" role="img" aria-label="시장 심리 사이클: 불안에서 낙관, 도취로 올라가고 불안, 공포, 절망으로 내려갔다가 다시 희망으로 돌아오는 파도">
-      <text class="fig-sub" x="0" y="14">가격 사이클과 사람들의 감정 (모식)</text>
-      <path class="fig-line" d="M20 170 H400" />
-      <path class="fig-ink-line" d="M30 140 C70 150 90 110 130 90 C170 70 190 40 215 36 C250 40 270 90 300 130 C320 160 340 168 360 150 C375 140 385 128 395 118" stroke-width="2.5" fill="none" />
-      <circle class="fig-up" cx="130" cy="90" r="4" />
-      <circle class="fig-up" cx="215" cy="36" r="4" />
-      <circle class="fig-down" cx="340" cy="168" r="4" />
-      <text class="fig-ink" x="96" y="108" font-size="11">낙관</text>
-      <text class="fig-ink" x="226" y="34" font-size="11">도취·FOMO</text>
-      <text class="fig-ink" x="280" y="104" font-size="11">불안·부정</text>
-      <text class="fig-ink" x="318" y="186" font-size="11">절망·공포</text>
-      <text class="fig-ink" x="372" y="112" font-size="11">희망</text>
-      <text class="fig-sub" x="20" y="124" font-size="11">의심</text>
-    </svg>
-    <figcaption>정점에서는 모두가 낙관하고 바닥에서는 모두가 비관한다. 개인의 매매는 감정의 정점 근처에서 몰리는 경향이 있어 일반적으로 고점 매수·저점 매도로 이어지기 쉽다. 정점과 바닥은 지나고 나서야 알 수 있다.</figcaption>
-  </figure>
+  <h2 id="x-cases">경우별로 보기 · 같은 하루, 네 사람의 머릿속</h2>
+  <p>어느 날 아침 한 종목이 장이 열리자마자 7% 내렸다. 네 사람이 같은 화면을 보고 있다.</p>
+  <div class="learn-cases">
+    <div class="learn-case">
+      <div class="learn-case-head"><span class="learn-case-no">Case 1</span><span class="learn-case-tag">#손실회피</span><span class="learn-case-tag">#본전</span></div>
+      <p class="learn-case-who">20% 물려 있는 민수</p>
+      <h4>"여기서 더 사면 본전이 가까워진다"</h4>
+      <p class="learn-case-how"><b>민수는 10,000원에 100주를 샀다. </b>오늘 7,440원이 되자 100주를 더 산다.</p>
+      <p class="learn-case-q">살 이유가 늘었을까, 평균값만 낮아졌을까?</p>
+      <div class="learn-case-vs">
+        <div>평균 산 값<strong>8,720원</strong>본전이 가까워 보인다</div>
+        <div class="is-good">걸린 돈<strong>174만 4천 원</strong>처음의 1.7배가 됐다</div>
+      </div>
+      <p class="learn-case-end">오늘 이 회사를 처음 봤어도 살지 묻는다. 아니라면 물타기는 위험만 키운 셈이다.</p>
+    </div>
+    <div class="learn-case">
+      <div class="learn-case-head"><span class="learn-case-no">Case 2</span><span class="learn-case-tag">#확증편향</span></div>
+      <p class="learn-case-who">어제 토론방에서 확신을 얻은 지영</p>
+      <h4>"개미를 털어 내려는 것이다"</h4>
+      <p class="learn-case-how"><b>지영은 좋은 글만 열두 개 읽었다. </b>내린 까닭을 찾는 글은 넘겼다.</p>
+      <p class="learn-case-q">반대편 글을 몇 개나 읽었나?</p>
+      <div class="learn-case-vs">
+        <div>읽은 글<strong>찬성 12 · 반대 0</strong>이미 아는 이야기다</div>
+        <div class="is-good">공시를 열면<strong>3분</strong>유상증자가 어젯밤 나왔다</div>
+      </div>
+      <p class="learn-case-end">먼저 공시를 보고, 다음에 반대 의견을 하나 찾는다.</p>
+    </div>
+    <div class="learn-case">
+      <div class="learn-case-head"><span class="learn-case-no">Case 3</span><span class="learn-case-tag">#과신</span><span class="learn-case-tag">#잦은 매매</span></div>
+      <p class="learn-case-who">오늘도 단타를 하는 철호</p>
+      <h4>"튀어 오를 때 먹고 나온다"</h4>
+      <p class="learn-case-how"><b>철호는 어제까지 다섯 번 이겼다. </b>오늘은 금액을 세 배로 늘린다.</p>
+      <p class="learn-case-q">다섯 번 이긴 돈과 한 번 질 돈 중 어느 쪽이 클까?</p>
+      <div class="learn-case-vs">
+        <div>다섯 번 이긴 돈<strong>+25만 원</strong>한 번에 5만 원씩</div>
+        <div class="is-good">세 배로 넣고 5% 지면<strong>−30만 원</strong>200만 → 600만 원의 5%</div>
+      </div>
+      <p class="learn-case-end">이긴 뒤에 금액을 키우는 순간이 가장 위험하다.</p>
+    </div>
+    <div class="learn-case">
+      <div class="learn-case-head"><span class="learn-case-no">Case 4</span><span class="learn-case-tag">#사전 규칙</span></div>
+      <p class="learn-case-who">살 때 세 줄을 적어 둔 은주</p>
+      <h4>"9,200원 아래면 판다고 적었다"</h4>
+      <p class="learn-case-how"><b>은주는 10,000원에 살 때 </b>까닭과 팔 값을 적어 두었다. 오늘 아침 9,150원이다.</p>
+      <p class="learn-case-q">지금 새로 고민할 일이 있을까?</p>
+      <div class="learn-case-vs">
+        <div>아픈 마음<strong>똑같다</strong>−8.5%</div>
+        <div class="is-good">결정에 걸린 시간<strong>1분</strong>적은 대로 판다</div>
+      </div>
+      <p class="learn-case-end">은주가 더 똑똑한 것이 아니다. 마음이 편한 날 미리 정해 두었을 뿐이다.</p>
+    </div>
+  </div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-8">감정을 이기는 장치 · 사기 전에 정해 둔다</h2>
+  <p>의지로 감정을 누르기는 어렵다. 그래서 감정이 오기 전에 미리 정해 두는 장치를 만든다.</p>
+  <table class="learn-table">
+    <thead><tr><th>장치</th><th>방법</th><th>막아 주는 편향</th></tr></thead>
+    <tbody>
+      <tr><td>매매 전 세 줄</td><td>이 종목을 사는 이유 / 내가 틀렸다고 볼 가격 / 얼마나 들고 있을지를 적고 산다</td><td>추격매수, 손실회피</td></tr>
+      <tr><td>손절을 주문으로</td><td>틀렸다고 볼 가격을 미리 주문(감시 조건)으로 걸어 둔다</td><td>손실 버티기</td></tr>
+      <tr><td>24시간 규칙</td><td>급등주를 보고 사고 싶어지면 하루 지난 뒤에도 살 이유가 있는지 본다</td><td>FOMO</td></tr>
+      <tr><td>한 종목 상한</td><td>한 종목에 넣을 금액을 계좌의 일정 비율로 묶는다</td><td>과신</td></tr>
+      <tr><td>매매 일지</td><td>샀을 때·팔았을 때 기분을 한 줄로 적는다. 한 달 뒤 읽어 본다</td><td>처분효과, 확증편향</td></tr>
+    </tbody>
+  </table>
+  <div class="learn-note"><b>일지는 가장 싼 교육이다</b> 석 달만 적어도 "내가 반복하는 실수"가 눈에 보인다. 나만 그런 것이 아니라 대부분 같은 방향으로 틀린다.</div>
   </section>
 
   <section class="learn-sec">
@@ -310,6 +335,15 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     </tbody>
   </table>
   <p>일지는 "맞았는지"보다 "규칙을 지켰는지"를 돌아보는 도구다. 규칙대로 했는데 졌다면 운이 나빴을 수 있고, 규칙을 어겼는데 이겼다면 운이 좋았을 뿐이다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-9">이 사이트에서 확인하기</h2>
+  <ul>
+    <li>종목 차트의 <b>매입가</b> 버튼으로 매입가 수평선을 그리고, <b>메모</b> 버튼에 매수 이유와 틀렸다고 볼 가격을 적는다. 같은 화면에 두 가지가 보이면 감정이 아니라 처음 적은 기준으로 판단하기 쉽다.</li>
+    <li>MY 화면에서 보유 정보와 차트 분석을 함께 보며 한 종목 비중이 얼마나 되는지 확인한다.</li>
+    <li>종목 토론방과 뉴스를 볼 때 내 생각과 반대인 글을 한 개 이상 읽고 닫는다.</li>
+  </ul>
   </section>
 
   <section class="learn-sec">

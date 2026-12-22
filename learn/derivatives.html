@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -100,7 +100,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <section class="learn-sec">
   <h2 id="sec-2">지수선물 · 코스피200에 약속을 거는 법</h2>
   <p>한국에서 가장 많이 거래되는 선물은 코스피200 지수에 거는 <b>코스피200 선물</b>이다. 주식 200개의 묶음 값(지수)이 약속의 대상이라, 만기에 주식을 주고받을 수 없다. 그래서 만기 날 지수와 약속한 값의 차이를 <b>현금으로만 정산</b>한다.</p>
-  <p>지수는 포인트로 불리는데 돈으로 바꾸려면 <b>승수</b>를 곱한다. 코스피200 선물과 옵션의 승수는 25만 원이다. 거래소 상품 명세는 바뀔 수 있으므로 거래 전에 확인한다.</p>
+  <p>지수는 포인트로 불리는데 돈으로 바꾸려면 <b>승수</b>를 곱한다. 코스피200 선물과 옵션의 승수는 25만 원이다. 한 계약이 너무 크다면 승수가 5만 원인 미니코스피200 선물도 있다. 거래소 상품 명세는 바뀔 수 있으므로 거래 전에 확인한다.</p>
   <table class="learn-table">
     <thead><tr><th>가상 숫자</th><th>계산</th><th>결과</th></tr></thead>
     <tbody>
@@ -146,6 +146,47 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
+  <h2 id="x-daily">증거금 계좌가 하루하루 줄어드는 모습 · 일일정산</h2>
+  <p>선물은 만기에 한 번 정산하지 않고 매일 정산한다. 가격이 움직인 만큼 그날 계좌에서 더하고 뺀다. 지수선물 1계약을 400포인트에 샀고, 가상으로 승수 25만 원·개시증거금 1,000만 원·유지증거금 700만 원이라고 하자(실제 수치는 거래소와 증권사 공지로 확인한다).</p>
+  <table class="learn-table">
+    <thead><tr><th>날</th><th>종가</th><th>전일 대비</th><th>그날 손익</th><th>계좌 잔고</th><th>상태</th></tr></thead>
+    <tbody>
+      <tr><td>산 날</td><td>400</td><td>-</td><td>-</td><td>1,000만 원</td><td>시작</td></tr>
+      <tr><td>1일 뒤</td><td>402</td><td>+2</td><td>+50만 원</td><td>1,050만 원</td><td>정상</td></tr>
+      <tr><td>2일 뒤</td><td>399</td><td>−3</td><td>−75만 원</td><td>975만 원</td><td>정상</td></tr>
+      <tr><td>3일 뒤</td><td>395</td><td>−4</td><td>−100만 원</td><td>875만 원</td><td>정상(유지 700만 이상)</td></tr>
+      <tr><td>4일 뒤</td><td>385</td><td>−10</td><td>−250만 원</td><td>625만 원</td><td><b>유지증거금 아래 → 추가증거금 요구</b></td></tr>
+    </tbody>
+  </table>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 210" role="img" aria-label="선물 계좌 잔고가 1,000만 원에서 1,050, 975, 875를 거쳐 625만 원으로 줄어 유지증거금 700만 원 선 아래로 내려가 추가증거금 요구를 받는 선">
+      <text class="fig-sub" x="0" y="14">선물 계좌 잔고 (가상, 단위 만 원)</text>
+      <path class="fig-dash" d="M40 137.5 H405" />
+      <text class="fig-sub" x="40" y="131.5" font-size="11.5">유지증거금 700</text>
+      <path class="fig-ink-line" d="M60 62.5 L145 50 L230 68.75 L315 93.75 L400 156.25" stroke-width="2.5" />
+      <circle class="fig-marker" cx="60" cy="62.5" r="4" />
+      <text class="fig-ink" x="60" y="52.5" text-anchor="middle" font-size="12.5">1,000</text>
+      <text class="fig-sub" x="60" y="198" text-anchor="middle">산 날</text>
+      <circle class="fig-marker" cx="145" cy="50" r="4" />
+      <text class="fig-ink" x="145" y="40" text-anchor="middle" font-size="12.5">1,050</text>
+      <text class="fig-sub" x="145" y="198" text-anchor="middle">1일</text>
+      <circle class="fig-marker" cx="230" cy="68.75" r="4" />
+      <text class="fig-ink" x="230" y="58.75" text-anchor="middle" font-size="12.5">975</text>
+      <text class="fig-sub" x="230" y="198" text-anchor="middle">2일</text>
+      <circle class="fig-marker" cx="315" cy="93.75" r="4" />
+      <text class="fig-ink" x="315" y="83.75" text-anchor="middle" font-size="12.5">875</text>
+      <text class="fig-sub" x="315" y="198" text-anchor="middle">3일</text>
+      <circle class="fig-up" cx="400" cy="156.25" r="4" />
+      <text class="fig-ink" x="400" y="146.25" text-anchor="middle" font-size="12.5">625</text>
+      <text class="fig-sub" x="400" y="198" text-anchor="middle">4일</text>
+      <text class="fig-up" x="400" y="176.25" text-anchor="end" font-size="11.5">추가증거금 요구</text>
+    </svg>
+    <figcaption>손익은 만기가 아니라 매일 잔고에 붙는다. 3일 동안 버텼어도 하루 크게 빠지면 점선 아래로 떨어져 돈을 더 넣거나 정리해야 한다.</figcaption>
+  </figure>
+  <p>4일째에 625만 원이 되어 유지증거금 700만 원을 밑돈다. 이때 증권사는 개시증거금 1,000만 원 수준으로 돌려놓도록 375만 원을 채우라고 요구한다. 정해진 시한까지 못 채우면 증권사가 포지션을 강제로 정리한다. 처음 내 돈 1,000만 원이 4일 만에 375만 원 손실(−37.5%)이 났는데, 지수는 고작 3.75% 내렸을 뿐이다. 증거금 10%의 레버리지가 만드는 결과다.</p>
+  </section>
+
+  <section class="learn-sec">
   <h2 id="sec-4">만기와 롤오버 · 계속 들고 가려면</h2>
   <p>선물은 만기가 있다. 코스피200 선물과 옵션은 각 결제월의 <b>두 번째 목요일</b>이 최종거래일이고, 휴일이면 앞당겨진다. 3·6·9·12월에는 선물·옵션·개별주식 파생이 같은 날 만기를 맞는데, 이날 장 막판 물량이 한꺼번에 정리되며 지수가 출렁이기도 해 <b>네 마녀의 날</b>이라는 별명이 붙었다.</p>
   <p>만기 뒤에도 같은 방향을 유지하려면 <b>롤오버</b>가 필요하다. 만기가 가까운 계약(근월물)을 정리하고, 다음 달 계약(차근월물)을 새로 여는 것이다.</p>
@@ -162,6 +203,20 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     </svg>
     <figcaption>롤오버는 계약 두 개를 갈아타는 일이라 비용이 두 번 든다. 같은 방향을 오래 유지할수록 쌓인다.</figcaption>
   </figure>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-expiry">만기일에 지수가 출렁이는 까닭</h2>
+  <table class="learn-table">
+    <thead><tr><th>원인</th><th>어떤 일이 벌어지나</th></tr></thead>
+    <tbody>
+      <tr><td>포지션 정리</td><td>만기가 가까워지면 선물·옵션 매매자가 포지션을 청산하거나 다음 달로 옮기고(롤오버), 이때 현물 바스켓도 같이 사고판다</td></tr>
+      <tr><td>차익거래 청산</td><td>선물과 현물의 값 차이를 이용해 쌓아 둔 프로그램 포지션이 만기에 풀린다</td></tr>
+      <tr><td>감마가 큰 구간</td><td>행사가 근처 옵션의 값이 지수 변화에 민감해져 헤지 매매가 몰린다</td></tr>
+      <tr><td>동시호가</td><td>장 마감 직전 한꺼번에 주문이 쏟아져 가격이 흔들릴 수 있다</td></tr>
+    </tbody>
+  </table>
+  <p>만기일의 변동은 대개 하루 안에 끝나는 기술적 흔들림이다. 이 날의 급등락만 보고 추세가 바뀌었다고 읽으면 틀리기 쉽다. 다음 날 거래량이 정상으로 돌아왔는지 함께 본다.</p>
   </section>
 
   <section class="learn-sec">
@@ -198,24 +253,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>12,000원</td><td>2,000원</td><td>+1,500원</td></tr>
     </tbody>
   </table>
-  <figure class="learn-fig">
-    <svg viewBox="0 0 390 140" role="img" aria-label="가상 예시, 9,000원 -500원, 10,200원 -300원, 10,500원 0원, 12,000원 1500원">
-      <text class="fig-sub" x="0" y="14">단위 원 · 가상 예시</text>
-      <line class="fig-ink-line" x1="205" y1="20" x2="205" y2="137" />
-      <text class="fig-ink" x="0" y="40">9,000원</text>
-      <rect class="fig-bar" x="171.667" y="27" width="33.3333" height="17" />
-      <text class="fig-ink" x="315" y="40">-500</text>
-      <text class="fig-ink" x="0" y="69">10,200원</text>
-      <rect class="fig-bar" x="185" y="56" width="20" height="17" />
-      <text class="fig-ink" x="315" y="69">-300</text>
-      <text class="fig-ink" x="0" y="98">10,500원</text>
-      <text class="fig-ink" x="315" y="98">0</text>
-      <text class="fig-ink" x="0" y="127">12,000원</text>
-      <rect class="fig-bar" x="205" y="114" width="100" height="17" />
-      <text class="fig-ink" x="315" y="127">1500</text>
-    </svg>
-    <figcaption>만기 가격이 10,200원이면 권리는 쓸 만하지만, 처음 낸 값까지 빼면 손실이다.</figcaption>
-  </figure>
+  <p>만기 가격이 10,200원이면 권리는 쓸 만하지만, 처음 낸 값까지 빼면 300원 손해다. 10,500원을 넘어야 버는 셈이다.</p>
   <p>보험으로 생각하면 쉽다. 자동차 보험료는 사고가 안 나면 버려지는 돈이지만, 큰 사고가 나면 보험금이 훨씬 크다. 옵션 매수자는 보험료(프리미엄)를 내고, 매도자는 보험료를 받는 대신 사고가 났을 때 책임을 진다.</p>
 
   <table class="learn-table">
@@ -279,6 +317,20 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
+  <h2 id="x-four">옵션 네 가지 자리 · 무엇을 사고 팔았나</h2>
+  <table class="learn-table">
+    <thead><tr><th>자리</th><th>바라는 것</th><th>최대 이익</th><th>최대 손실</th><th>시간이 지나면</th></tr></thead>
+    <tbody>
+      <tr><td>콜 매수</td><td>지수가 크게 오름</td><td>한도 없음</td><td>낸 프리미엄</td><td>값이 깎인다(불리)</td></tr>
+      <tr><td>콜 매도</td><td>지수가 오르지 않음</td><td>받은 프리미엄</td><td>한도 없음</td><td>값이 깎인다(유리)</td></tr>
+      <tr><td>풋 매수</td><td>지수가 크게 내림</td><td>(지수가 0이 되는 한도까지) 크다</td><td>낸 프리미엄</td><td>값이 깎인다(불리)</td></tr>
+      <tr><td>풋 매도</td><td>지수가 내리지 않음</td><td>받은 프리미엄</td><td>지수가 0이 되는 한도까지 크다</td><td>값이 깎인다(유리)</td></tr>
+    </tbody>
+  </table>
+  <p>"매도는 프리미엄을 받으니 쉬운 돈벌이"라는 말은 위험 구조를 가린다. 평소에는 조금씩 벌다가 한 번의 큰 움직임에 모았던 이익을 넘어 크게 잃을 수 있어서, 흔히 "굴러오는 땅 다지는 기계 앞에서 동전 줍기"에 비유한다.</p>
+  </section>
+
+  <section class="learn-sec">
   <h2 id="sec-8">그릭스 · 옵션 값이 움직이는 이유 네 가지</h2>
   <p>옵션 값은 지수가 오르내린다고 같은 크기로 따라가지 않는다. 값에 영향을 주는 요소를 그리스 문자로 부르는데, 개념은 자동차 계기판과 비슷하다.</p>
   <table class="learn-table">
@@ -318,110 +370,19 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
-  <h2 id="sec-10">이 사이트에서 확인하기</h2>
-  <ul>
-    <li>홈의 한국 시장 화면에서 코스피200 주간선물과 야간선물 가격 카드, 선물 투자자 수급 카드로 선물 쪽 움직임을 같이 본다. 장외 시간에는 마지막 값이 보이는 것이 정상이다.</li>
-    <li><a href="https://ghlee.tistory.com/page/overnight-market">글로벌 시장지표</a>에서 간밤 미국 시장 흐름을 보고 아침 선물 방향을 가늠한다.</li>
-  </ul>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-daily">증거금 계좌가 하루하루 줄어드는 모습 · 일일정산</h2>
-  <p>선물은 만기에 한 번 정산하지 않고 매일 정산한다. 가격이 움직인 만큼 그날 계좌에서 더하고 뺀다. 지수선물 1계약을 400포인트에 샀고, 가상으로 승수 25만 원·개시증거금 1,000만 원·유지증거금 700만 원이라고 하자(실제 수치는 거래소와 증권사 공지로 확인한다).</p>
+  <h2 id="x-cases">경우별로 보기 · 선물과 옵션을 찾는 다섯 사람</h2>
+  <p>선물과 옵션이 모두 도박은 아니다. 누가 왜 쓰는지 보면 보험과 내기가 갈린다. 숫자는 가상이다.</p>
   <table class="learn-table">
-    <thead><tr><th>날</th><th>종가</th><th>전일 대비</th><th>그날 손익</th><th>계좌 잔고</th><th>상태</th></tr></thead>
+    <thead><tr><th scope="col">누구</th><th scope="col">걱정이나 바람</th><th scope="col">하는 일</th><th scope="col">결과</th></tr></thead>
     <tbody>
-      <tr><td>산 날</td><td>400</td><td>-</td><td>-</td><td>1,000만 원</td><td>시작</td></tr>
-      <tr><td>1일 뒤</td><td>402</td><td>+2</td><td>+50만 원</td><td>1,050만 원</td><td>정상</td></tr>
-      <tr><td>2일 뒤</td><td>399</td><td>−3</td><td>−75만 원</td><td>975만 원</td><td>정상</td></tr>
-      <tr><td>3일 뒤</td><td>395</td><td>−4</td><td>−100만 원</td><td>875만 원</td><td>정상(유지 700만 이상)</td></tr>
-      <tr><td>4일 뒤</td><td>385</td><td>−10</td><td>−250만 원</td><td>625만 원</td><td><b>유지증거금 아래 → 추가증거금 요구</b></td></tr>
+      <tr><td>석 달 뒤 100만 달러를 받을 수출 회사</td><td>그사이 환율이 떨어질까 걱정이다</td><td>1,300원에 팔기로 미리 약속한다</td><td>환율이 1,200원이 돼도 13억 원을 받는다. 1,400원이 돼도 13억 원이다</td></tr>
+      <tr><td>라면 회사</td><td>밀값이 오를까 걱정이다</td><td>밀 선물을 미리 산다</td><td>밀값이 올라 비싸게 사도 선물에서 번 돈으로 메운다</td></tr>
+      <tr><td>주식 1억 원을 가진 은퇴자</td><td>석 달만 폭락을 피하고 싶다</td><td>보험료 200만 원을 내고 풋옵션을 산다</td><td>아무 일 없으면 200만 원이 사라진다. 20% 빠지면 옵션이 손실 상당 부분을 메운다</td></tr>
+      <tr><td>지수가 오를 것 같은 개인</td><td>적은 돈으로 크게 벌고 싶다</td><td>증거금 1,000만 원으로 선물 1계약을 산다</td><td>5% 오르면 +500만 원, 5% 내리면 −500만 원. 10% 내리면 다 잃는다</td></tr>
+      <tr><td>매달 용돈처럼 벌고 싶은 개인</td><td>옵션을 팔아 보험료를 받는다</td><td>열한 달 동안 50만 원씩 받는다</td><td>모은 돈 550만 원. 열두 번째 달 폭락에 3,000만 원을 잃는다</td></tr>
     </tbody>
   </table>
-  <figure class="learn-fig">
-    <svg viewBox="0 0 420 210" role="img" aria-label="선물 계좌 잔고가 1,000만 원에서 1,050, 975, 875를 거쳐 625만 원으로 줄어 유지증거금 700만 원 선 아래로 내려가 추가증거금 요구를 받는 선">
-      <text class="fig-sub" x="0" y="14">선물 계좌 잔고 (가상, 단위 만 원)</text>
-      <path class="fig-dash" d="M40 137.5 H405" />
-      <text class="fig-sub" x="40" y="131.5" font-size="11.5">유지증거금 700</text>
-      <path class="fig-ink-line" d="M60 62.5 L145 50 L230 68.75 L315 93.75 L400 156.25" stroke-width="2.5" />
-      <circle class="fig-marker" cx="60" cy="62.5" r="4" />
-      <text class="fig-ink" x="60" y="52.5" text-anchor="middle" font-size="12.5">1,000</text>
-      <text class="fig-sub" x="60" y="198" text-anchor="middle">산 날</text>
-      <circle class="fig-marker" cx="145" cy="50" r="4" />
-      <text class="fig-ink" x="145" y="40" text-anchor="middle" font-size="12.5">1,050</text>
-      <text class="fig-sub" x="145" y="198" text-anchor="middle">1일</text>
-      <circle class="fig-marker" cx="230" cy="68.75" r="4" />
-      <text class="fig-ink" x="230" y="58.75" text-anchor="middle" font-size="12.5">975</text>
-      <text class="fig-sub" x="230" y="198" text-anchor="middle">2일</text>
-      <circle class="fig-marker" cx="315" cy="93.75" r="4" />
-      <text class="fig-ink" x="315" y="83.75" text-anchor="middle" font-size="12.5">875</text>
-      <text class="fig-sub" x="315" y="198" text-anchor="middle">3일</text>
-      <circle class="fig-up" cx="400" cy="156.25" r="4" />
-      <text class="fig-ink" x="400" y="146.25" text-anchor="middle" font-size="12.5">625</text>
-      <text class="fig-sub" x="400" y="198" text-anchor="middle">4일</text>
-      <text class="fig-up" x="400" y="176.25" text-anchor="end" font-size="11.5">추가증거금 요구</text>
-    </svg>
-    <figcaption>손익은 만기가 아니라 매일 잔고에 붙는다. 3일 동안 버텼어도 하루 크게 빠지면 점선 아래로 떨어져 돈을 더 넣거나 정리해야 한다.</figcaption>
-  </figure>
-  <p>4일째에 625만 원이 되어 유지증거금 700만 원을 밑돈다. 이때 증권사는 개시증거금 1,000만 원 수준으로 돌려놓도록 375만 원을 채우라고 요구한다. 정해진 시한까지 못 채우면 증권사가 포지션을 강제로 정리한다. 처음 내 돈 1,000만 원이 4일 만에 375만 원 손실(−37.5%)이 났는데, 지수는 고작 3.75% 내렸을 뿐이다. 증거금 10%의 레버리지가 만드는 결과다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-payoff">옵션 손익선 · 만기 날 얼마를 버나</h2>
-  <p>행사가 400 콜옵션을 프리미엄 5포인트에 샀다고 하자. 만기 날 지수에 따라 손익은 아래처럼 바뀐다(승수와 수수료는 생략하고 포인트로 본다).</p>
-  <table class="learn-table">
-    <thead><tr><th>만기 때 지수</th><th>권리 행사 가치</th><th>낸 프리미엄</th><th>순손익(포인트)</th></tr></thead>
-    <tbody>
-      <tr><td>380</td><td>0</td><td>5</td><td>−5 (최대 손실)</td></tr>
-      <tr><td>400</td><td>0</td><td>5</td><td>−5</td></tr>
-      <tr><td>405</td><td>5</td><td>5</td><td>0 (손익분기)</td></tr>
-      <tr><td>410</td><td>10</td><td>5</td><td>+5</td></tr>
-      <tr><td>420</td><td>20</td><td>5</td><td>+15</td></tr>
-    </tbody>
-  </table>
-  <figure class="learn-fig">
-    <svg viewBox="0 0 420 190" role="img" aria-label="콜옵션 매수 손익선: 지수 400 이하에서는 손실이 5로 고정되고 405에서 손익분기, 그 위에서는 지수가 오른 만큼 이익이 커진다">
-      <text class="fig-sub" x="0" y="14">행사가 400 콜 매수의 만기 손익(포인트)</text>
-      <path class="fig-line" d="M30 110 H400" />
-      <path class="fig-down-line" d="M40 130 H240" stroke-width="2.5" fill="none" />
-      <path class="fig-up-line" d="M240 130 L390 40" stroke-width="2.5" fill="none" />
-      <path class="fig-dash" d="M240 28 V170" />
-      <text class="fig-ink" x="44" y="148" font-size="12">−5 (프리미엄만 잃는다)</text>
-      <text class="fig-ink" x="246" y="44" font-size="12">행사가 400</text>
-      <text class="fig-ink" x="268" y="126" font-size="12">405 손익분기</text>
-      <text class="fig-up" x="246" y="64" font-size="12" fill="currentColor">이익 한도 없음</text>
-      <text class="fig-sub" x="0" y="186">사는 쪽은 손실이 정해져 있고 이익은 열려 있다</text>
-    </svg>
-    <figcaption>옵션 매수자의 손실은 낸 프리미엄으로 끝난다. 선물과 달리 손익선이 행사가에서 꺾이는 것이 핵심이다. 반대편인 콜 매도자는 이 그림이 위아래로 뒤집힌 모양이다.</figcaption>
-  </figure>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-four">옵션 네 가지 자리 · 무엇을 사고 팔았나</h2>
-  <table class="learn-table">
-    <thead><tr><th>자리</th><th>바라는 것</th><th>최대 이익</th><th>최대 손실</th><th>시간이 지나면</th></tr></thead>
-    <tbody>
-      <tr><td>콜 매수</td><td>지수가 크게 오름</td><td>한도 없음</td><td>낸 프리미엄</td><td>값이 깎인다(불리)</td></tr>
-      <tr><td>콜 매도</td><td>지수가 오르지 않음</td><td>받은 프리미엄</td><td>한도 없음</td><td>값이 깎인다(유리)</td></tr>
-      <tr><td>풋 매수</td><td>지수가 크게 내림</td><td>(지수가 0이 되는 한도까지) 크다</td><td>낸 프리미엄</td><td>값이 깎인다(불리)</td></tr>
-      <tr><td>풋 매도</td><td>지수가 내리지 않음</td><td>받은 프리미엄</td><td>지수가 0이 되는 한도까지 크다</td><td>값이 깎인다(유리)</td></tr>
-    </tbody>
-  </table>
-  <p>"매도는 프리미엄을 받으니 쉬운 돈벌이"라는 말은 위험 구조를 가린다. 평소에는 조금씩 벌다가 한 번의 큰 움직임에 모았던 이익을 넘어 크게 잃을 수 있어서, 흔히 "압축기 앞에서 동전 줍기"에 비유한다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-expiry">만기일에 지수가 출렁이는 까닭</h2>
-  <table class="learn-table">
-    <thead><tr><th>원인</th><th>어떤 일이 벌어지나</th></tr></thead>
-    <tbody>
-      <tr><td>포지션 정리</td><td>만기가 가까워지면 선물·옵션 매매자가 포지션을 청산하거나 다음 달로 옮기고(롤오버), 이때 현물 바스켓도 같이 사고판다</td></tr>
-      <tr><td>차익거래 청산</td><td>선물과 현물의 값 차이를 이용해 쌓아 둔 프로그램 포지션이 만기에 풀린다</td></tr>
-      <tr><td>감마가 큰 구간</td><td>행사가 근처 옵션의 값이 지수 변화에 민감해져 헤지 매매가 몰린다</td></tr>
-      <tr><td>동시호가</td><td>장 마감 직전 한꺼번에 주문이 쏟아져 가격이 흔들릴 수 있다</td></tr>
-    </tbody>
-  </table>
-  <p>만기일의 변동은 대개 하루 안에 끝나는 기술적 흔들림이다. 이 날의 급등락만 보고 추세가 바뀌었다고 읽으면 틀리기 쉽다. 다음 날 거래량이 정상으로 돌아왔는지 함께 본다.</p>
+  <p>위 세 사람은 이미 가진 위험을 줄이려고, 아래 두 사람은 없던 위험을 만들려고 썼다. 같은 상품이라도 <b>계약을 맺은 뒤 위험이 줄었는지 늘었는지</b>를 물으면 어느 쪽인지 바로 안다.</p>
   </section>
 
   <section class="learn-sec">
@@ -436,6 +397,14 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>가격만 보고 구조를 모른다</td><td>만기·롤오버·승수를 몰라 원치 않는 손실이 난다</td><td>상품 설명서와 거래소 공지를 먼저 읽는다</td></tr>
     </tbody>
   </table>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-10">이 사이트에서 확인하기</h2>
+  <ul>
+    <li>홈의 한국 시장 화면에서 코스피200 주간선물과 야간선물 가격 카드, 선물 투자자 수급 카드로 선물 쪽 움직임을 같이 본다. 장외 시간에는 마지막 값이 보이는 것이 정상이다.</li>
+    <li><a href="https://ghlee.tistory.com/page/overnight-market">시장지표</a>에서 간밤 미국 시장 흐름을 보고 아침 선물 방향을 가늠한다.</li>
+  </ul>
   </section>
 
   <section class="learn-sec">

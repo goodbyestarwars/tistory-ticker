@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -74,32 +74,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <section class="learn-sec">
   <h2 id="sec-1">시장은 누가 사고 누가 파는가</h2>
   <p>거래소의 투자자별 매매 동향은 사고파는 사람을 몇 가지 무리로 나눈다. 한 거래에는 사는 사람과 파는 사람이 있어서, 모든 무리의 순매수를 더하면 <b>항상 0</b>이다. 외국인이 1조 원을 순매수했다면 나머지 무리가 합쳐서 1조 원을 순매도한 것이다.</p>
-  <p>가상 종목에서 개인이 외국인에게 40주를 팔고 기관이 외국인에게 10주를 팔았다. 세 유형만 거래했다고 가정하면 외국인의 순매수 50주만큼 다른 두 주체의 순매도를 합해야 한다.</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">투자자</th><th scope="col">산 수 − 판 수</th><th scope="col">주식 수</th></tr></thead>
-    <tbody>
-      <tr><td>외국인</td><td>50 − 0</td><td>+50주</td></tr>
-      <tr><td>개인</td><td>0 − 40</td><td>−40주</td></tr>
-      <tr><td>기관</td><td>0 − 10</td><td>−10주</td></tr>
-      <tr><td>전체 순매수 합계</td><td>50 − 50</td><td>0주</td></tr>
-    </tbody>
-  </table>
-  <figure class="learn-fig">
-    <svg viewBox="0 0 420 190" role="img" aria-label="하루 순매수 가상 예시: 외국인 +1조, 기관 -0.4조, 개인 -0.6조로 합이 0이다">
-      <path class="fig-dash" d="M30 100 H395" />
-      <rect class="fig-up" x="70" y="30" width="70" height="70" opacity="0.85" />
-      <text class="fig-ink" x="64" y="22" font-size="12">외국인</text>
-      <text class="fig-up" x="80" y="68" font-size="13">+1.0조</text>
-      <rect class="fig-down" x="175" y="100" width="70" height="28" opacity="0.85" />
-      <text class="fig-ink" x="180" y="22" font-size="12">기관</text>
-      <text class="fig-down" x="180" y="146" font-size="12.5">-0.4조</text>
-      <rect class="fig-down" x="280" y="100" width="70" height="42" opacity="0.85" />
-      <text class="fig-ink" x="290" y="22" font-size="12">개인</text>
-      <text class="fig-down" x="288" y="162" font-size="12.5">-0.6조</text>
-      <text class="fig-sub" x="30" y="184">사는 쪽(위)과 파는 쪽(아래)의 크기가 같다. 가상 숫자다.</text>
-    </svg>
-    <figcaption>순매수의 합은 늘 0이다. 누가 받아 주고 누가 던졌는지가 그날의 이야기다.</figcaption>
-  </figure>
+  
   <table class="learn-table">
     <thead><tr><th>무리</th><th>누구인가</th><th>매매 성격</th></tr></thead>
     <tbody>
@@ -147,13 +122,36 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <text class="fig-ink" x="248" y="48" font-size="13">현물 바스켓(400)</text><text class="fig-up" x="248" y="66" font-size="12.5">→ 현물을 산다</text>
       <path class="fig-ink-line" d="M110 80 V108 M220 108 H110 M330 80 V108 M220 108 H330" />
       <path class="fig-ink-line" d="M220 108 V124 M214 118 L220 126 L226 118" />
-      <rect class="fig-white" x="110" y="130" width="220" height="40" rx="6" />
-      <text class="fig-ink" x="124" y="148" font-size="12.5">만기에 두 값이 수렴하면 차이만큼 이익</text>
-      <text class="fig-sub" x="124" y="163">이론가 401.5보다 비싼 1.5포인트 부분(가상)</text>
+      <rect class="fig-white" x="82" y="130" width="276" height="44" rx="6" />
+      <text class="fig-ink" x="220" y="149" text-anchor="middle" font-size="12.5">만기에 두 값이 수렴하면 차이만큼 이익</text>
+      <text class="fig-sub" x="220" y="166" text-anchor="middle">이론가 401.5보다 비싼 1.5포인트 부분(가상)</text>
     </svg>
     <figcaption>"사면서 팔면" 가격이 어느 쪽으로 가도 괴리만 남는다. 거래 비용이 이익보다 크면 하지 않는다.</figcaption>
   </figure>
   <div class="learn-note"><b>뉴스에서 이렇게 나온다</b> "프로그램 매수 1조 원 유입"은 이런 바스켓 거래의 합계다. 차익 매수는 선물을 팔고 현물을 사는 쪽이다. 만기일에는 이미 쌓인 차익 포지션을 한꺼번에 청산해 현물 물량이 쏟아지기도 한다. 선물·옵션 이야기의 베이시스와 이어진다.</div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-arb">차익거래 한 건 계산 · 선물이 현물보다 비쌀 때</h2>
+  <p>프로그램 매매 중 가장 이해하기 쉬운 것이 선물과 현물의 값 차이를 이용하는 차익거래다. 가상 숫자로 보자(단위는 지수 포인트).</p>
+  <table class="learn-table">
+    <thead><tr><th>항목</th><th>값</th></tr></thead>
+    <tbody>
+      <tr><td>현물 지수(바스켓 가치)</td><td>400.0</td></tr>
+      <tr><td>선물 가격</td><td>402.0</td></tr>
+      <tr><td>이론 선물가(현물 + 금리 − 배당 반영, 가정)</td><td>401.0</td></tr>
+      <tr><td>시장 선물가 − 이론가 = 고평가 폭</td><td>+1.0</td></tr>
+    </tbody>
+  </table>
+  <p>선물이 이론가보다 1.0 비싸다. 이때 <b>선물을 팔고 현물 바스켓을 사 두면</b>, 만기에는 두 가격이 같아지므로 1.0포인트 차이(승수 25만 원 가정 시 계약당 25만 원, 수수료·세금 전)가 이익으로 남는다. 이 거래를 하는 순간 현물 바스켓 매수(프로그램 매수 차익)가 시장에 나오고, 만기에 포지션을 풀 때는 현물 바스켓 매도가 나온다.</p>
+  <table class="learn-table">
+    <thead><tr><th>시점</th><th>선물</th><th>현물 바스켓</th><th>시장에 보이는 모습</th></tr></thead>
+    <tbody>
+      <tr><td>진입(선물이 비쌀 때)</td><td>매도</td><td>매수</td><td>프로그램 차익 순매수</td></tr>
+      <tr><td>만기(포지션 청산)</td><td>소멸·환매</td><td>매도</td><td>프로그램 차익 순매도(만기일 막판 출렁임)</td></tr>
+    </tbody>
+  </table>
+  <p>차익거래는 방향에 거는 내기가 아니라 가격 차이를 줍는 거래라서 시장의 호재·악재와 무관하게 대량 매매가 생긴다. 프로그램 매매 숫자가 크다고 곧바로 "시장이 좋다"고 읽으면 안 되는 까닭이다.</p>
   </section>
 
   <section class="learn-sec">
@@ -183,63 +181,6 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
-  <h2 id="sec-5">수급을 읽을 때 걸리는 함정</h2>
-  <ul>
-    <li><b>수급은 결과다</b> 오른 날 외국인 순매수가 많은 것은 오르는 동안 샀다는 뜻일 수도, 오르게 만들었다는 뜻일 수도 있다. 같은 날 값만으로는 원인과 결과를 가를 수 없다.</li>
-    <li><b>장중 집계는 잠정치다</b> 장 마감 뒤 확정치와 다를 수 있다. 장중에 본 숫자로 결론을 내지 않는다.</li>
-    <li><b>한 종목과 시장 전체는 다르다</b> 시장 전체는 외국인 순매도인데 특정 종목은 순매수일 수 있다. 같은 시장 안의 반대 흐름도 의미가 있다.</li>
-    <li><b>연속 순매수 일수</b> 며칠 연속인지는 흐름을 보여 주지만, 규모가 작은 날이 이어졌다면 힘이 약하다. 일수와 금액을 같이 본다.</li>
-    <li><b>한 가지 지표로 시장을 설명하지 않는다</b> 수급·환율·금리·업황이 같이 움직인다. 서로 다른 신호가 같은 방향을 가리킬 때 신뢰가 올라간다.</li>
-  </ul>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-6">이 사이트에서 확인하기</h2>
-  <ul>
-    <li>홈의 투자자 동향 카드에서 코스피·코스닥의 외국인·기관·개인 순매수를 같은 눈금으로 비교한다.</li>
-    <li>홈의 증시 수급 추이 카드에서 예탁금·신용융자의 흐름을 본다(돈이 들어오는 구조 이야기와 이어진다).</li>
-    <li>홈의 선물 수급 카드에서 코스피200 선물의 외국인·기관·개인 순매수 계약수와 시간별 변화를 본다.</li>
-    <li>종목분석 화면의 수급 탭에서 선택한 종목의 기간별 주체별 순매수를 본다.</li>
-  </ul>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-who">투자자별 성격 · 같은 순매수가 다른 뜻</h2>
-  <table class="learn-table">
-    <thead><tr><th>주체</th><th>주로 누구인가</th><th>매매 성격</th><th>읽을 때 주의</th></tr></thead>
-    <tbody>
-      <tr><td>외국인</td><td>해외 연기금·운용사·헤지펀드</td><td>대형주·반도체 비중이 크고 환율·글로벌 금리에 반응</td><td>패시브(지수 추종)와 액티브가 섞여 있어 한 줄로 해석하기 어렵다</td></tr>
-      <tr><td>기관</td><td>자산운용사·보험·은행·연기금·증권사</td><td>펀드 환매·자금 유입에 따라 움직이고 중기 시각이 많다</td><td>펀드 환매가 몰리면 의지와 상관없이 판다</td></tr>
-      <tr><td>개인</td><td>일반 투자자</td><td>하락 때 저가 매수, 상승 추종 매수 등 반응이 빠르다</td><td>신용·빚투 비중에 따라 속도와 위험이 달라진다</td></tr>
-      <tr><td>연기금 등</td><td>국민연금 등 장기 자금</td><td>비중 조절·리밸런싱 위주로 느리고 꾸준하다</td><td>방향 매매라기보다 배분 조절인 경우가 많다</td></tr>
-    </tbody>
-  </table>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-arb">차익거래 한 건 계산 · 선물이 현물보다 비쌀 때</h2>
-  <p>프로그램 매매 중 가장 이해하기 쉬운 것이 선물과 현물의 값 차이를 이용하는 차익거래다. 가상 숫자로 보자(단위는 지수 포인트).</p>
-  <table class="learn-table">
-    <thead><tr><th>항목</th><th>값</th></tr></thead>
-    <tbody>
-      <tr><td>현물 지수(바스켓 가치)</td><td>400.0</td></tr>
-      <tr><td>선물 가격</td><td>402.0</td></tr>
-      <tr><td>이론 선물가(현물 + 금리 − 배당 반영, 가정)</td><td>401.0</td></tr>
-      <tr><td>시장 선물가 − 이론가 = 고평가 폭</td><td>+1.0</td></tr>
-    </tbody>
-  </table>
-  <p>선물이 이론가보다 1.0 비싸다. 이때 <b>선물을 팔고 현물 바스켓을 사 두면</b>, 만기에는 두 가격이 같아지므로 1.0포인트 차이(승수 25만 원 가정 시 계약당 25만 원, 수수료·세금 전)가 이익으로 남는다. 이 거래를 하는 순간 현물 바스켓 매수(프로그램 매수 차익)가 시장에 나오고, 만기에 포지션을 풀 때는 현물 바스켓 매도가 나온다.</p>
-  <table class="learn-table">
-    <thead><tr><th>시점</th><th>선물</th><th>현물 바스켓</th><th>시장에 보이는 모습</th></tr></thead>
-    <tbody>
-      <tr><td>진입(선물이 비쌀 때)</td><td>매도</td><td>매수</td><td>프로그램 차익 순매수</td></tr>
-      <tr><td>만기(포지션 청산)</td><td>소멸·환매</td><td>매도</td><td>프로그램 차익 순매도(만기일 막판 출렁임)</td></tr>
-    </tbody>
-  </table>
-  <p>차익거래는 방향에 거는 내기가 아니라 가격 차이를 줍는 거래라서 시장의 호재·악재와 무관하게 대량 매매가 생긴다. 프로그램 매매 숫자가 크다고 곧바로 "시장이 좋다"고 읽으면 안 되는 까닭이다.</p>
-  </section>
-
-  <section class="learn-sec">
   <h2 id="x-index">지수 편입이 만드는 매수 · 가상 계산</h2>
   <p>지수를 그대로 따라가는 패시브 자금이 20조 원이라고 하자. 어떤 종목이 지수에서 차지하는 비중이 1.5%라면 이 종목에 3,000억 원이 들어 있다(20조 × 1.5%). 지수 개편으로 비중이 1.8%로 오르면 어떻게 될까.</p>
   <table class="learn-table">
@@ -263,8 +204,37 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>외국인=선행지표로 단정</td><td>패시브 환매·환율 요인 등 방향 의지가 아닌 매매가 섞인다</td><td>가격·거래량·업종 흐름과 함께 확인한다</td></tr>
       <tr><td>개인 순매수=저점</td><td>하락 추세 중 물타기일 수 있다</td><td>가격이 돌아선 뒤 수급이 따라붙는지 본다</td></tr>
       <tr><td>잠정치와 확정치 혼동</td><td>장중·장 마감 직후 숫자가 나중에 바뀔 수 있다</td><td>기준 시각과 확정 여부를 확인한다</td></tr>
+      <tr><td>올랐으니 외국인이 올렸다고 단정</td><td>오르는 동안 따라 샀을 수도 있다. 같은 날 숫자로는 앞뒤를 가를 수 없다</td><td>전날까지의 흐름과 장중 시각별 변화를 본다</td></tr>
+      <tr><td>시장 숫자를 내 종목에 그대로 적용</td><td>시장 전체로는 팔아도 내 종목은 샀을 수 있다</td><td>종목별 수급을 따로 연다</td></tr>
     </tbody>
   </table>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-cases">경우별로 보기 · 외국인이 5,000억을 판 날</h2>
+  <p>제목은 똑같이 "외국인 5,000억 순매도"다. 속사정은 날마다 다르다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">그날의 다른 숫자</th><th scope="col">속사정</th><th scope="col">내일을 볼 때</th></tr></thead>
+    <tbody>
+      <tr><td>달러값이 15원 뛰고 아시아 증시가 함께 내렸다</td><td>신흥국에서 한꺼번에 돈을 뺐다</td><td>환율이 멈추는지 본다. 내 종목 탓이 아닐 수 있다</td></tr>
+      <tr><td>판 금액의 80%가 반도체 두 종목이다</td><td>미국 반도체 실적이 나빴다</td><td>나머지 종목은 오히려 샀는지 본다</td></tr>
+      <tr><td>지수 정기변경 날, 장 마감 10분에 몰렸다</td><td>지수를 따라 하는 펀드가 정해진 만큼 팔았다</td><td>대개 하루로 끝난다</td></tr>
+      <tr><td>현물은 5,000억 팔고 선물은 6,000억 샀다</td><td>주식을 팔고 같은 크기를 선물로 바꿔 놓았다</td><td>시장을 떠난 것이 아니다</td></tr>
+      <tr><td>3주째 거의 날마다 팔고 있다</td><td>한국 비중을 줄이는 중이다</td><td>하루 반등보다 파는 금액이 줄어드는지를 본다</td></tr>
+      <tr><td>큰 회사 대주주의 지분을 한 번에 넘겼다</td><td>장이 열리기 전 큰 덩어리로 거래했다</td><td>공시에서 누가 샀는지 찾는다</td></tr>
+    </tbody>
+  </table>
+  <p>제목의 숫자 하나로는 여섯 장면을 가를 수 없다. <b>환율, 선물, 종목 쏠림, 달력</b> 네 가지를 옆에 놓으면 갈린다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-6">이 사이트에서 확인하기</h2>
+  <ul>
+    <li>홈의 투자자 동향 카드에서 코스피·코스닥의 외국인·기관·개인 순매수를 같은 눈금으로 비교한다.</li>
+    <li>홈의 증시 수급 추이 카드에서 예탁금·신용융자의 흐름을 본다(돈이 들어오는 구조 이야기와 이어진다).</li>
+    <li>홈의 선물 수급 카드에서 코스피200 선물의 외국인·기관·개인 순매수 계약수와 시간별 변화를 본다.</li>
+    <li>종목분석 화면의 수급 탭에서 선택한 종목의 기간별 주체별 순매수를 본다.</li>
+  </ul>
   </section>
 
   <section class="learn-sec">
@@ -273,10 +243,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <details class="in-quiz"><summary>2. 선물이 이론가보다 2포인트 비쌀 때 차익거래자는 어느 쪽을 사고 어느 쪽을 팔까?</summary><p>선물을 팔고 현물 바스켓을 산다. 만기에 두 값이 같아지면서 이 차이가 이익으로 남는다.</p></details>
   <details class="in-quiz"><summary>3. 코스피200 정기변경 전날 장 마감 부근에 거래량이 몰리는 이유는?</summary><p>지수 추종 펀드와 ETF가 변경 시점의 종가에 맞춰 편입 종목을 사고 편출 종목을 팔기 때문이다. 추종 오차를 줄이려고 종가에 몰린다.</p></details>
   <details class="in-quiz"><summary>4. "외국인이 순매수한 날 주가가 올랐다"로 외국인이 가격을 올렸다고 할 수 있을까?</summary><p>그럴 수 없다. 같은 날 값이어서 오르는 종목을 사서 순매수가 커졌을 수도 있다. 선후 관계는 별도 검증이 필요하다.</p></details>
-  <details class="in-quiz"><summary>5. 외국인 −3,000억, 기관 +1,000억일 때 개인의 순매수는? (3주체 합계가 0이라고 가정)</summary><p>+2,000억이다. 세 주체의 순매수 합은 0이므로 −3,000 + 1,000 + x = 0에서 x = 2,000이다.</p></details>
-  <details class="in-quiz"><summary>6. 선물이 이론가보다 비쌀 때 차익거래자는 어떻게 하는가?</summary><p>선물을 팔고 현물 바스켓을 산다. 만기에 두 가격이 같아지며 비싸게 판 값과 싸게 산 값의 차이가 이익이 된다.</p></details>
-  <details class="in-quiz"><summary>7. 지수 추종 자금이 10조 원일 때 어떤 종목의 비중이 2.0%에서 2.5%로 오르면 필요한 순매수는?</summary><p>10조 × 0.5% = 500억 원이다. 이 매수는 기업 가치와 무관하게 지수 규칙이 만드는 수급이다.</p></details>
-  <details class="in-quiz"><summary>8. 하루 외국인 순매수 숫자만 보고 방향을 단정하면 위험한 이유는?</summary><p>지수 개편, 만기일 청산, 패시브 환매 등 방향 의지와 무관한 매매가 섞이기 때문이다. 누적 일수·가격·거래량과 함께 봐야 한다.</p></details>
+  <details class="in-quiz"><summary>5. 지수 추종 자금이 10조 원일 때 어떤 종목의 비중이 2.0%에서 2.5%로 오르면 필요한 순매수는?</summary><p>10조 × 0.5% = 500억 원이다. 이 매수는 기업 가치와 무관하게 지수 규칙이 만드는 수급이다.</p></details>
+  <details class="in-quiz"><summary>6. 하루 외국인 순매수 숫자만 보고 방향을 단정하면 위험한 이유는?</summary><p>지수 개편, 만기일 청산, 패시브 환매 등 방향 의지와 무관한 매매가 섞이기 때문이다. 누적 일수·가격·거래량과 함께 봐야 한다.</p></details>
   </section>
 
   <section class="learn-deep" aria-labelledby="flow-advanced">
@@ -296,7 +264,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   <section class="learn-sec">
   <h2 id="sec-summary">한 줄 정리</h2>
-  <p>시장 전체의 순매수는 합이 0이어서 누가 받고 누가 던졌는지가 핵심 정보다. 외국인은 글로벌 위험 선호와 환율에 반응하고, 프로그램 매매는 선물·현물 값 차이와 만기일에 대량으로 나오며, 지수 리밸런싱은 일정이 미리 알려진 매매다. 수급은 결과로서 읽고 앞날을 알려 주는 신호로 단독 사용하지 않는다.</p>
+  <p>시장 전체의 순매수는 합이 0이어서 누가 받고 누가 던졌는지를 본다. 외국인은 글로벌 위험 선호와 환율에 반응하고, 프로그램 매매는 선물·현물 값 차이와 만기일에 대량으로 나오며, 지수 리밸런싱은 일정이 미리 알려진 매매다. 수급은 결과로서 읽고 앞날을 알려 주는 신호로 단독 사용하지 않는다.</p>
   </section>
 
   <section class="learn-sec">

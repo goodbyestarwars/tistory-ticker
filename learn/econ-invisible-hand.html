@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -42,15 +42,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <section class="learn-sec">
   <h2 id="sec-1">사려는 마음(수요)과 팔려는 마음(공급)</h2>
   <p>붕어빵 값에 따라 아이들이 사려는 개수와 아저씨가 굽고 싶은 개수가 어떻게 달라지는지 표로 적어 보자.</p>
-  <p>축제 때 사려는 컵 수, 팔려는 컵 수를 가격별로 적어 봤다. 아래는 가상 예시다. 어느 가격에서 사고 싶은 수와 팔고 싶은 수가 같을까?</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">컵당 가격</th><th scope="col">사려는 수</th><th scope="col">팔려는 수</th></tr></thead>
-    <tbody>
-      <tr><td>500원</td><td>30컵</td><td>10컵</td></tr>
-      <tr><td>1,000원</td><td>20컵</td><td>20컵</td></tr>
-      <tr><td>1,500원</td><td>10컵</td><td>30컵</td></tr>
-    </tbody>
-  </table>
+  
 
   <table class="learn-table">
     <thead><tr><th>한 개 값</th><th>아이들이 사려는 개수(수요)</th><th>아저씨가 굽고 싶은 개수(공급)</th><th>어떻게 되나</th></tr></thead>
@@ -127,6 +119,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>옆에 붕어빵 가게가 하나 더 생겼다</td><td>공급이 늘어남</td><td>내림</td><td>늘어남</td></tr>
     </tbody>
   </table>
+  <p>다른 물건의 값도 선을 움직인다. 붕어빵 대신 먹을 수 있는 호떡이 비싸지면 붕어빵을 찾는 아이가 늘어난다. 이런 사이를 <b>대체재</b>라 한다. 반대로 늘 함께 쓰는 물건도 있다. 프린터가 싸져 많이 팔리면 잉크도 더 팔린다. 이런 사이는 <b>보완재</b>라 한다.</p>
+  <div class="learn-note"><b>헷갈리기 쉬운 것 · 선을 따라가기와 선이 움직이기</b> 붕어빵 값이 1,000원에서 1,500원으로 올라 덜 사는 것은 같은 수요 선 <b>위에서</b> 자리만 옮긴 것이다. 날이 추워져서 같은 1,000원에도 더 사는 것은 수요 선 <b>자체가</b> 옮겨 간 것이다. 뉴스에서 "수요가 늘었다"고 하면 값이 싸져서인지, 다른 까닭이 생겨서인지부터 가른다.</div>
   </section>
 
   <section class="learn-sec">
@@ -137,11 +131,20 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <table class="learn-table">
     <thead><tr><th>상품</th><th>값이 10% 오르면</th><th>왜</th></tr></thead>
     <tbody>
-      <tr><td>아이스크림, 영화표</td><td>사는 양이 크게 준다(탄력적)</td><td>대신할 것이 많다, 안 사도 산다</td></tr>
-      <tr><td>쌀, 소금, 약, 버스비</td><td>사는 양이 조금만 준다(비탄력적)</td><td>꼭 필요하다, 대신할 것이 적다</td></tr>
+      <tr><td>아이스크림, 영화표</td><td>사는 양이 크게 준다(탄력적)</td><td>대신할 것이 많고, 없어도 지낼 수 있다</td></tr>
+      <tr><td>쌀, 소금, 약, 버스비</td><td>사는 양이 조금만 준다(비탄력적)</td><td>꼭 필요하고, 대신할 것이 적다</td></tr>
     </tbody>
   </table>
   <p>그래서 꼭 필요한 물건의 값이 갑자기 오르면 살림이 더 빠듯해진다. 안 사고 버틸 수가 없기 때문이다.</p>
+  <p>가게 주인에게 탄력성은 매출이 걸린 문제다. 둘 다 1,000원에 하루 100개를 팔다가 값을 10% 올렸다고 하자(가상 숫자).</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">가게</th><th scope="col">값을 올린 뒤 팔린 개수</th><th scope="col">매출</th><th scope="col">결과</th></tr></thead>
+    <tbody>
+      <tr><td>탄력적인 아이스크림</td><td>100개 → 80개</td><td>1,100원 × 80개 = 88,000원</td><td>12,000원 줄었다</td></tr>
+      <tr><td>비탄력적인 두통약</td><td>100개 → 97개</td><td>1,100원 × 97개 = 106,700원</td><td>6,700원 늘었다</td></tr>
+    </tbody>
+  </table>
+  <p>대신할 것이 많은 가게는 값을 올리면 오히려 손해를 본다. 라면 회사가 값을 올릴 때 눈치를 보고, 하나뿐인 병원 매점이 비싼 까닭도 여기에 있다.</p>
   </section>
 
   <section class="learn-sec">
@@ -205,6 +208,23 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>외국</td><td>물건과 돈이 나라 밖과 오간다</td><td>반도체 수출, 외국인의 주식 투자 (6장)</td></tr>
     </tbody>
   </table>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-news">경우별로 보기 · 뉴스 여섯 줄을 수요와 공급으로 읽기</h2>
+  <p>뉴스를 보면 먼저 두 가지만 묻는다. <b>사려는 쪽 일인가, 팔려는 쪽 일인가? 늘었나, 줄었나?</b></p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">뉴스</th><th scope="col">어느 쪽 일인가</th><th scope="col">값</th><th scope="col">거래량</th></tr></thead>
+    <tbody>
+      <tr><td>조류독감으로 닭이 많이 줄었다</td><td>달걀 공급 감소</td><td>오른다</td><td>줄어든다</td></tr>
+      <tr><td>여름 더위가 일찍 왔다</td><td>에어컨 수요 증가</td><td>오른다</td><td>늘어난다</td></tr>
+      <tr><td>딸기 농사가 풍년이다</td><td>딸기 공급 증가</td><td>내린다</td><td>늘어난다</td></tr>
+      <tr><td>새 스마트폰이 나왔다</td><td>지난 모델 수요 감소</td><td>내린다</td><td>줄어든다</td></tr>
+      <tr><td>휴가철인데 돼지고기 공급도 줄었다</td><td>삼겹살 수요 증가 + 공급 감소</td><td>확실히 오른다</td><td>늘 수도, 줄 수도 있다</td></tr>
+      <tr><td>전기차 공장이 늘고 전기차 인기도 커졌다</td><td>전기차 공급 증가 + 수요 증가</td><td>오를 수도, 내릴 수도 있다</td><td>확실히 늘어난다</td></tr>
+    </tbody>
+  </table>
+  <p>마지막 두 줄은 한 번 더 볼 만하다.  두 선이 함께 움직이면 값과 거래량 가운데 <b>하나만 확실하고 나머지는 어느 쪽이 더 크게 움직였는지에 달려 있다.</b> 풍년인데 농부가 울상인 일도 같은 방법으로 풀린다. 배추처럼 덜 탄력적인 물건은 공급이 조금만 늘어도 값이 크게 떨어져, 많이 팔고도 손에 쥐는 돈이 줄어든다.</p>
   </section>
 
   <section class="learn-sec">

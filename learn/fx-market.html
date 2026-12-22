@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -64,23 +64,24 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </table>
 
   <figure class="learn-fig">
-    <svg viewBox="0 0 420 170" role="img" aria-label="매매기준율 1300원 기준으로 살 때 환율은 더 비싸고 팔 때 환율은 더 싸며, 그 차이가 은행의 환전 스프레드다">
-      <path class="fig-dash" d="M0 100 L420 100" />
-      <text class="fig-sub" x="150" y="94">매매기준율 1,300원</text>
-      <rect class="fig-down" x="40" y="20" width="120" height="70" opacity="0.85" />
-      <text class="fig-ink" x="48" y="15" font-size="12">살 때(달러 매입)</text>
-      <text class="fig-on-strong" x="70" y="60" font-size="14">1,317원</text>
-      <rect class="fig-up" x="260" y="110" width="120" height="40" opacity="0.85" />
-      <text class="fig-ink" x="268" y="102" font-size="12">팔 때(달러 매도)</text>
-      <text class="fig-on-strong" x="292" y="134" font-size="14">1,283원</text>
+    <svg viewBox="0 0 420 170" role="img" aria-label="매매기준율 1300원 기준으로 살 때 환율은 17원 비싸고 팔 때 환율은 17원 싸며, 그 차이가 은행의 환전 스프레드다">
+      <text class="fig-ink" x="100" y="38" text-anchor="middle" font-size="13">달러를 살 때</text>
+      <rect class="fig-down" x="40" y="48" width="120" height="38" opacity="0.85" />
+      <text class="fig-on-strong" x="100" y="72" text-anchor="middle" font-size="14">1,317원</text>
+      <path class="fig-dash" d="M0 86 L420 86" />
+      <text class="fig-sub" x="320" y="78" text-anchor="middle" font-size="13">매매기준율 1,300원</text>
+      <rect class="fig-up" x="260" y="86" width="120" height="38" opacity="0.85" />
+      <text class="fig-on-strong" x="320" y="110" text-anchor="middle" font-size="14">1,283원</text>
+      <text class="fig-ink" x="320" y="142" text-anchor="middle" font-size="13">달러를 팔 때</text>
+      <text class="fig-sub" x="100" y="106" text-anchor="middle" font-size="13">17원 비싸다</text>
+      <text class="fig-sub" x="320" y="160" text-anchor="middle" font-size="13">17원 싸다</text>
     </svg>
     <figcaption>같은 순간에도 살 때와 팔 때 환율이 다르다 - 그 폭(스프레드)이 은행의 몫이다. 우대율이 높을수록 이 폭이 좁아진다.</figcaption>
   </figure>
 
   <div class="learn-note">
     <b>환전 우대율부터 본다</b> 창구보다 은행 앱, 앱보다 환전 특화 앱·증권사 서비스가
-    우대율이 높은 경우가 많다(수시로 바뀌므로 그때그때 비교가 필요하다). 같은 100만 원을 환전해도
-    우대율 차이만으로 수만 원이 갈릴 수 있다 - 큰 금액을 바꿀수록 이 차이가 커진다.
+    우대율이 높은 경우가 많다(수시로 바뀌므로 그때그때 비교가 필요하다). 100만 원을 바꾸면 우대율 차이로 1만 원 안팎이, 1,000만 원을 바꾸면 10만 원 넘게 갈린다. 큰 금액을 바꿀수록 먼저 비교한다.
   </div>
 
   <p>우대율이 실제로 얼마나 차이 나는지 숫자로 보자. 기준율 1,300원에서 살 때 17원이 붙는 은행에서 5,000달러(약 650만원)를 바꾼다.</p>
@@ -180,9 +181,35 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </div>
 
   </section>
+
+  <section class="learn-sec">
+  <h2 id="x-cases">경우별로 보기 · 환율이 1,300원에서 1,400원이 된 날</h2>
+  <p>환율이 100원 올랐다. 달러를 <b>받을 사람</b>은 웃고 <b>낼 사람</b>은 운다. 은행 스프레드는 빼고 계산했다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">누구</th><th scope="col">달러를 받나, 내나</th><th scope="col">원화로 바뀐 것</th><th scope="col">무엇을 할 수 있나</th></tr></thead>
+    <tbody>
+      <tr><td>미국 여행에 2,000달러를 쓸 가족</td><td>낸다</td><td>260만 → 280만 원. 20만 원 더 든다</td><td>출발 전 몇 번에 나눠 바꾸면 한 날의 값에 묶이지 않는다</td></tr>
+      <tr><td>아이에게 달마다 3,000달러를 보내는 부모</td><td>낸다</td><td>한 달 390만 → 420만 원. 한 해면 360만 원</td><td>다음 학기 등록금처럼 정해진 돈은 미리 일부 바꿔 둔다</td></tr>
+      <tr><td>해외 일감으로 2,000달러를 받는 프리랜서</td><td>받는다</td><td>260만 → 280만 원. 일은 똑같이 했다</td><td>다음 달에도 그럴 것이라 보고 생활비를 늘리지 않는다</td></tr>
+      <tr><td>외국에서 원두를 사 오는 카페</td><td>낸다</td><td>1만 달러어치가 1,300만 → 1,400만 원</td><td>커피값을 바로 못 올리면 이익이 줄어든다</td></tr>
+      <tr><td>미국 주식 1만 달러를 가진 사람</td><td>가지고 있다</td><td>1,300만 → 1,400만 원. 주가가 그대로여도 +7.7%</td><td>환율이 되돌아오면 이 이익도 사라진다</td></tr>
+    </tbody>
+  </table>
+  <h3>방법마다 세금도 다르다</h3>
+  <table class="learn-table">
+    <thead><tr><th scope="col">달러를 가진 방법</th><th scope="col">환율이 올라 번 돈</th><th scope="col">이자·배당</th></tr></thead>
+    <tbody>
+      <tr><td>달러 현찰·외화예금</td><td>세금이 없다</td><td>예금 이자에 15.4%</td></tr>
+      <tr><td>국내 상장 달러 ETF</td><td>배당소득으로 보아 15.4%</td><td>분배금에 15.4%</td></tr>
+      <tr><td>미국 주식</td><td>주가와 환율을 합친 원화 이익에서 250만 원을 뺀 나머지의 22%</td><td>미국에서 배당의 15%를 먼저 뗀다</td></tr>
+      <tr><td>FX마진거래</td><td>파생상품 양도소득세 대상</td><td>해당 없음</td></tr>
+    </tbody>
+  </table>
+  <p class="in-small">2026년 12월 기준. 사업으로 외환을 거래하는 경우는 다르다.</p>
+  </section>
   <section class="learn-sec">
   <h2 id="sec-5">리스크 관리 - 레버리지를 다룰 때 지켜야 할 원칙</h2>
-  <p>'주식 이야기' 5장(위험 관리)에서 다룬 원칙은 환율 매매에도 그대로, 오히려 더 엄격하게 적용된다.</p>
+  <p>'주식 이야기' 5장(위험 관리)에서 다룬 원칙은 환율 매매에도 그대로 쓴다. 레버리지가 걸리면 더 엄격하게 지킨다.</p>
 
   <ul>
     <li>손절선을 매매 전에 미리 정해 둔다 - 레버리지가 걸린 만큼 손실 속도도 빠르다.</li>
@@ -209,7 +236,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <p class="learn-math">F = S × (1 + 원화금리) ÷ (1 + 달러금리) = 1,300 × 1.03 ÷ 1.05 ≈ 1,275.24원</p>
     <p>이는 <b>보장된 미래 현물환율 예측치가 아니다.</b> 현물과 선물환을 활용하는 차익거래 가격의 단순 근사다. 실제 호가에는 기간·신용·유동성·담보 및 통화베이시스가 반영될 수 있다.</p>
   </div>
-  <figure class="learn-fig"><svg viewBox="0 0 520 183" role="img" aria-label="원화와 달러의 금리차가 선물환율에 반영되는 관계를 보여주는 도식">
+  <figure class="learn-fig"><svg class="fig-wide" viewBox="0 0 520 183" role="img" aria-label="원화와 달러의 금리차가 선물환율에 반영되는 관계를 보여주는 도식">
     <text class="fig-ink" x="0" y="23">환율 움직임과 헤지 비용은 다른 질문</text>
     <rect class="fig-soft" x="0" y="44" width="155" height="105" rx="6"/>
     <rect class="fig-soft2" x="182" y="44" width="155" height="105" rx="6"/>

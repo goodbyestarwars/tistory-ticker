@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -102,29 +102,9 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   <section class="learn-sec">
   <h2 id="sec-2">격차를 숫자 하나로 · 로렌츠 곡선과 지니계수</h2>
-  <p>다섯 식구가 사는 작은 마을을 상상하자. 한 달 소득이 각각 100만, 200만, 300만, 400만, 1,000만 원이다(가상
-  숫자). 소득이 낮은 사람부터 순서대로 세워 놓고, 소득을 차곡차곡 더해 가며 점을 찍는다.</p>
-  <p>소득으로 줄을 세운 가상 마을에 사람이 네 명 있다. 모든 사람이 25를 벌면 소득이 낮은 쪽 두 사람이 전체의 절반을 번다. 두 마을의 전체 소득을 100으로 맞추고 비교해 보자.</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">가상 마을</th><th scope="col">낮은 순서로 적은 네 사람의 소득</th><th scope="col">아래 두 사람의 몫</th></tr></thead>
-    <tbody>
-      <tr><td>모두 같음</td><td>25, 25, 25, 25</td><td>50%</td></tr>
-      <tr><td>차이가 있음</td><td>10, 15, 25, 50</td><td>25%</td></tr>
-    </tbody>
-  </table>
-  <figure class="learn-fig">
-    <svg viewBox="0 0 390 82" role="img" aria-label="가상 예시, 모두 같음 50%, 차이가 있음 25%">
-      <text class="fig-sub" x="0" y="14">단위 % · 가상 예시</text>
-      <line class="fig-ink-line" x1="105" y1="20" x2="105" y2="79" />
-      <text class="fig-ink" x="0" y="40">모두 같음</text>
-      <rect class="fig-bar" x="105" y="27" width="200" height="17" />
-      <text class="fig-ink" x="315" y="40">50</text>
-      <text class="fig-ink" x="0" y="69">차이가 있음</text>
-      <rect class="fig-bar" x="105" y="56" width="100" height="17" />
-      <text class="fig-ink" x="315" y="69">25</text>
-    </svg>
-    <figcaption>두 마을의 전체 소득은 같아도, 소득이 낮은 두 사람에게 돌아가는 몫은 다르다.</figcaption>
-  </figure>
+  <p>다섯 가구가 사는 작은 마을을 상상하자. 한 달 소득이 각각 100만, 200만, 300만, 400만, 1,000만 원이다(가상
+  숫자). 소득이 낮은 가구부터 순서대로 세워 놓고, 소득을 차곡차곡 더해 가며 점을 찍는다.</p>
+  
 
   <table class="learn-table">
     <thead><tr><th>가구 수(낮은 쪽부터)</th><th>그 가구들의 소득 합계</th><th>전체 소득에서 차지하는 몫</th></tr></thead>
@@ -161,58 +141,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <div class="learn-note">
     <b>헷갈리기 쉬운 것</b> 지니계수가 낮다고 그 나라가 부자라는 뜻은 아니다. 모두가 가난하게 똑같아도 0에
     가깝다. 격차의 크기를 재는 숫자일 뿐 살림의 수준을 말해 주지 않는다. 같은 나라라도 시장에서 번 소득으로 계산한
-    값과, 세금과 복지를 반영한 값은 다르다. 연도별 한국의 값은 통계청(현 국가데이터처) 자료에서 확인한다.
+    값과, 세금과 복지를 반영한 값은 다르다. 연도별 한국의 값은 국가데이터처 자료에서 확인한다.
   </div>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-3">나라는 어떻게 격차를 줄이려 할까 · 재분배</h2>
-  <p>나라가 세금으로 걷은 돈을 도움이 필요한 사람에게 옮기는 일을 <b>재분배</b>라 한다. 7장에서 본 누진세가 대표다.
-  많이 버는 사람이 더 높은 비율을 내고, 그 돈이 복지로 간다.</p>
-  <table class="learn-table">
-    <thead><tr><th>방법</th><th>어떻게 하나</th><th>우리 생활에서</th></tr></thead>
-    <tbody>
-      <tr><td>누진세</td><td>번 돈이 많을수록 높은 비율을 낸다</td><td>소득세, 상속세</td></tr>
-      <tr><td>현금 지원</td><td>돈을 직접 준다</td><td>기초연금, 아동수당, 근로장려금</td></tr>
-      <tr><td>현물 지원</td><td>서비스를 준다</td><td>무상급식, 건강보험, 공공임대주택</td></tr>
-      <tr><td>기회 평등</td><td>교육·훈련을 지원한다</td><td>무상교육, 장학금, 직업훈련</td></tr>
-    </tbody>
-  </table>
-  <p>학교에서 교복을 못 사는 친구가 있다면 모두 함께 돕는 것이 재분배의 가장 작은 모습이다. 다만 도움을 주는 방법과
-  양을 정하는 일에는 늘 논쟁이 따른다. 세금을 많이 걷으면 일할 의욕이 줄 수 있다는 걱정도 있다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-4">평등과 효율은 늘 맞바꿔야 할까</h2>
-  <p>경제학자 아서 오쿤은 재분배를 "물이 새는 양동이"에 비유했다. 부자에게서 물을 퍼서 가난한 사람에게 옮기는데,
-  운반하는 동안 일부가 새 버린다는 것이다. 세금을 걷고 나누는 과정에서 비용이 들고, 일할 의욕이 줄어 전체 파이가
-  작아질 수 있다.</p>
-  <table class="learn-table">
-    <thead><tr><th>생각</th><th>주장</th></tr></thead>
-    <tbody>
-      <tr><td>효율을 먼저 보는 쪽</td><td>파이를 키워야 모두에게 돌아갈 몫이 커진다. 지나친 재분배는 일할 이유를 줄인다.</td></tr>
-      <tr><td>평등을 먼저 보는 쪽</td><td>격차가 너무 크면 기회가 막혀 오히려 성장이 약해진다. 교육과 건강에 대한 투자는 모두에게 이익이다.</td></tr>
-    </tbody>
-  </table>
-  <p>두 쪽이 모두 일리가 있어서 나라마다, 시대마다 답이 다르다. 연구도 "얼마나 불평등하면 성장이 약해지는가"에
-  대해 하나로 모이지 않는다. 한 쪽 이야기만 듣고 단정하지 않는 것이 이 주제를 읽는 좋은 습관이다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-5">개미 관점 · 자산이 자산을 낳는다</h2>
-  <p>집값이나 주가가 오르면 자산을 가진 사람의 재산이 불어난다. 자산이 없는 사람은 같은 시기에 월급만 받으므로
-  격차가 벌어지기 쉽다. 그래서 개미가 투자를 시작하는 이유 중 하나가 "월급만으로는 따라잡기 어렵다"는 생각이다.</p>
-  <table class="learn-table">
-    <thead><tr><th>상황</th><th>알아 둘 것</th></tr></thead>
-    <tbody>
-      <tr><td>빨리 시작할수록 복리가 오래 일한다</td><td>8장의 70의 법칙. 연 7% 수익이면 약 10년마다 두 배가 된다(세금·수수료 전)</td></tr>
-      <tr><td>빚으로 투자하면</td><td>자산 가격이 떨어질 때 격차가 거꾸로 벌어질 수 있다(금융사기 이야기)</td></tr>
-      <tr><td>"남들은 다 번다"는 말</td><td>격차에 대한 불안이 판단을 서두르게 한다(투자심리 이야기)</td></tr>
-    </tbody>
-  </table>
-  <p>격차는 개인이 노력해도 해결되지 않는 구조적 문제가 섞여 있다. 하지만 지금 할 수 있는 것은 생활비를 확인하고,
-  비상금과 장기 분산 투자부터 쌓아 가는 일이다. 이 글은 투자를 권하지 않는다. 자산배분 이야기에서 기본 원칙을
-  확인하자.</p>
   </section>
 
   <section class="learn-sec">
@@ -225,7 +155,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>5분위 배율</td><td>소득 높은 20% 가구가 낮은 20% 가구의 몇 배인가</td><td>80 ÷ 2 = 40배(5가구 마을이라 한 가구씩)</td></tr>
       <tr><td>상위 몫</td><td>가장 높은 10%(또는 1%)가 전체 소득의 몇 %인가</td><td>가장 높은 한 가구(20%)가 80%</td></tr>
       <tr><td>지니계수</td><td>모든 가구의 차이를 한 숫자로 줄인 값(0~1)</td><td>약 0.65</td></tr>
-      <tr><td>상대적 빈곤율</td><td>중위소득의 절반에 못 미치는 사람의 비율</td><td>가구 소득 2.5 미만이면 빈곤(이 마을은 없다)</td></tr>
+      <tr><td>상대적 빈곤율</td><td>중위소득의 절반에 못 미치는 사람의 비율</td><td>중위소득 5의 절반인 2.5에 못 미치는 가구는 소득 2인 한 가구. 다섯 중 하나라 20%</td></tr>
     </tbody>
   </table>
   <div class="learn-note">
@@ -233,6 +163,20 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     부유해져 중위소득이 오르면 빈곤선도 함께 오른다. 그래서 나라가 부자가 되어도 상대적 빈곤율이 크게 안 줄 수 있다.
     굶주림처럼 절대적인 기준으로 재는 <b>절대적 빈곤</b>과 따로 본다.
   </div>
+  <h3>그럼 우리나라는</h3>
+  <p>국가데이터처·금융감독원·한국은행이 해마다 하는 가계금융복지조사의 2026년 결과를 같은 자로 읽어 보자. 소득은 2025년, 자산은 2026년 3월 말 기준이다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">자</th><th scope="col">값</th><th scope="col">읽는 법</th></tr></thead>
+    <tbody>
+      <tr><td>시장소득 지니계수</td><td>0.412</td><td>세금과 지원이 있기 전, 시장에서 번 돈만 본 격차</td></tr>
+      <tr><td>처분가능소득 지니계수</td><td>0.327</td><td>세금을 내고 지원을 받은 뒤의 격차. 0.412보다 작아진 만큼이 재분배 효과다</td></tr>
+      <tr><td>순자산 지니계수</td><td>0.633</td><td>재산(빚을 뺀 것)의 격차. 소득 격차보다 훨씬 크다</td></tr>
+      <tr><td>5분위 배율(처분가능소득)</td><td>5.80배</td><td>소득이 높은 20%가 낮은 20%의 5.8배를 번다</td></tr>
+      <tr><td>상대적 빈곤율</td><td>15.2%</td><td>중위소득의 절반에 못 미치는 사람. 66세 이상만 보면 38.6%다</td></tr>
+      <tr><td>순자산 상위 10%의 몫</td><td>47.0%</td><td>열 집 가운데 가장 많이 가진 한 집이 전체 재산의 절반 가까이를 가진다</td></tr>
+    </tbody>
+  </table>
+  <p>숫자 하나만 골라 "격차가 줄었다"거나 "최악이다"라고 말하기 쉽다. 소득인지 재산인지, 세금을 내기 전인지 뒤인지, 온 국민인지 노인만인지를 확인하면 같은 해의 두 기사가 왜 다르게 들리는지 알 수 있다.</p>
   </section>
 
   <section class="learn-sec">
@@ -281,12 +225,28 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <figcaption>파란 막대는 남은 자산, 빨간 막대는 나간 돈이다. 소득이 같아도 출발점의 자산이 복리로 불어나 격차가 벌어진다.</figcaption>
   </figure>
   <p>소득 격차보다 자산 격차가 더 큰 까닭이 여기 있다. 자산은 <b>가격이 오르면서 불어나고</b>, 그 불어난 돈이 다시 자산을
-  사는 데 쓰인다. 빚을 낸 투자가 오르면 격차가 빨리 벌어지고, 내리면 거꾸로 빨리 줄어들기도 한다. 이 예는 개념을 위한
-  가상이며, 모든 집이 오르는 것은 아니다.</p>
+  사는 데 쓰인다. 빚을 낸 투자가 오르면 격차가 빨리 벌어지고, 내리면 거꾸로 빨리 줄어들기도 한다. 집을 산 사람도 대출 이자와 세금, 수리비를 냈으니 실제 차이는 이보다 작다. 모든 집이 오르는 것도 아니다.</p>
   <div class="learn-note">
     <b>더 알아보기</b> 프랑스 경제학자 토마 피케티는 자본(자산)에서 나오는 수익률이 경제성장률보다 오래 높았기 때문에
     자산을 가진 쪽으로 부가 쏠렸다고 주장했다(r &gt; g). 이 주장은 널리 알려졌지만 자료와 해석을 두고 논쟁도 크다.
   </div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-3">나라는 어떻게 격차를 줄이려 할까 · 재분배</h2>
+  <p>나라가 세금으로 걷은 돈을 도움이 필요한 사람에게 옮기는 일을 <b>재분배</b>라 한다. 7장에서 본 누진세가 대표다.
+  많이 버는 사람이 더 높은 비율을 내고, 그 돈이 복지로 간다.</p>
+  <table class="learn-table">
+    <thead><tr><th>방법</th><th>어떻게 하나</th><th>우리 생활에서</th></tr></thead>
+    <tbody>
+      <tr><td>누진세</td><td>번 돈이 많을수록 높은 비율을 낸다</td><td>소득세, 상속세</td></tr>
+      <tr><td>현금 지원</td><td>돈을 직접 준다</td><td>기초연금, 아동수당, 근로장려금</td></tr>
+      <tr><td>현물 지원</td><td>서비스를 준다</td><td>무상급식, 건강보험, 공공임대주택</td></tr>
+      <tr><td>기회 평등</td><td>교육·훈련을 지원한다</td><td>무상교육, 장학금, 직업훈련</td></tr>
+    </tbody>
+  </table>
+  <p>학교에서 교복을 못 사는 친구가 있다면 모두 함께 돕는 것이 재분배의 가장 작은 모습이다. 다만 도움을 주는 방법과
+  양을 정하는 일에는 늘 논쟁이 따른다. 세금을 많이 걷으면 일할 의욕이 줄 수 있다는 걱정도 있다.</p>
   </section>
 
   <section class="learn-sec">
@@ -312,6 +272,22 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
+  <h2 id="sec-4">평등과 효율은 늘 맞바꿔야 할까</h2>
+  <p>경제학자 아서 오쿤은 재분배를 "물이 새는 양동이"에 비유했다. 부자에게서 물을 퍼서 가난한 사람에게 옮기는데,
+  운반하는 동안 일부가 새 버린다는 것이다. 세금을 걷고 나누는 과정에서 비용이 들고, 일할 의욕이 줄어 전체 파이가
+  작아질 수 있다.</p>
+  <table class="learn-table">
+    <thead><tr><th>생각</th><th>주장</th></tr></thead>
+    <tbody>
+      <tr><td>효율을 먼저 보는 쪽</td><td>파이를 키워야 모두에게 돌아갈 몫이 커진다. 지나친 재분배는 일할 이유를 줄인다.</td></tr>
+      <tr><td>평등을 먼저 보는 쪽</td><td>격차가 너무 크면 기회가 막혀 오히려 성장이 약해진다. 교육과 건강에 대한 투자는 모두에게 이익이다.</td></tr>
+    </tbody>
+  </table>
+  <p>두 쪽이 모두 일리가 있어서 나라마다, 시대마다 답이 다르다. 연구도 "얼마나 불평등하면 성장이 약해지는가"에
+  대해 하나로 모이지 않는다. 한 쪽 이야기만 듣고 단정하지 않는 것이 이 주제를 읽는 좋은 습관이다.</p>
+  </section>
+
+  <section class="learn-sec">
   <h2 id="x-ladder">사다리는 열려 있을까 · 세대를 넘는 이동</h2>
   <p>지금의 격차가 오래 이어질지 사라질지는 <b>사다리</b>가 열려 있는지에 달렸다. 부모의 소득이 자녀의 소득에 얼마나 영향을
   주는지를 보는 것이 세대 간 이동성이다. 격차가 있어도 누구나 올라갈 기회가 있다면 사회는 받아들이기 쉽지만, 출발선이
@@ -325,6 +301,23 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>창업 지원과 신용 접근</td><td>담보가 없어도 시작할 기회를 준다</td></tr>
     </tbody>
   </table>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-5">개미 관점 · 자산이 자산을 낳는다</h2>
+  <p>집값이나 주가가 오르면 자산을 가진 사람의 재산이 불어난다. 자산이 없는 사람은 같은 시기에 월급만 받으므로
+  격차가 벌어지기 쉽다. 그래서 개미가 투자를 시작하는 이유 중 하나가 "월급만으로는 따라잡기 어렵다"는 생각이다.</p>
+  <table class="learn-table">
+    <thead><tr><th>상황</th><th>알아 둘 것</th></tr></thead>
+    <tbody>
+      <tr><td>빨리 시작할수록 복리가 오래 일한다</td><td>8장의 70의 법칙. 연 7% 수익이면 약 10년마다 두 배가 된다(세금·수수료 전)</td></tr>
+      <tr><td>빚으로 투자하면</td><td>자산 가격이 떨어질 때 격차가 거꾸로 벌어질 수 있다(금융사기 이야기)</td></tr>
+      <tr><td>"남들은 다 번다"는 말</td><td>격차에 대한 불안이 판단을 서두르게 한다(투자심리 이야기)</td></tr>
+    </tbody>
+  </table>
+  <p>격차는 개인이 노력해도 해결되지 않는 구조적 문제가 섞여 있다. 하지만 지금 할 수 있는 것은 생활비를 확인하고,
+  비상금과 장기 분산 투자부터 쌓아 가는 일이다. 이 글은 투자를 권하지 않는다. 자산배분 이야기에서 기본 원칙을
+  확인하자.</p>
   </section>
 
   <section class="learn-sec">

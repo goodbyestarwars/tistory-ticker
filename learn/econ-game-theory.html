@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -63,17 +63,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   <section class="learn-sec">
   <h2 id="sec-1">두 가게의 고민 · 죄수의 딜레마</h2>
-  <p>두 분식집이 값을 높게(3,000원) 유지하느냐, 낮게(2,500원) 내리느냐 정한다. 하루 이익은 이렇다고 하자(가상 숫자,
-  단위 만 원).</p>
-  <p>축제의 두 가상 가게가 각각 제값을 받거나 할인할 수 있다. 괄호 안 숫자는 순서대로 A와 B의 이익이다. B가 제값일 때와 할인할 때 각각 A가 어느 칸을 고를지 비교해 보자.</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">A의 선택</th><th scope="col">B가 제값</th><th scope="col">B가 할인</th></tr></thead>
-    <tbody>
-      <tr><td>A가 제값</td><td>3만 원, 3만 원</td><td>1만 원, 4만 원</td></tr>
-      <tr><td>A가 할인</td><td>4만 원, 1만 원</td><td>2만 원, 2만 원</td></tr>
-    </tbody>
-  </table>
-  <p>B가 제값이면 A는 할인으로 4만 원을 번다. B가 할인해도 A는 할인으로 2만 원을 번다. B도 같은 계산을 하므로 둘 다 할인하지만, 둘 다 제값을 받을 때의 3만 원보다 각자 적게 번다.</p>
+  <p>두 분식집이 값을 높게(3,000원) 유지하느냐, 낮게(2,500원) 내리느냐 정한다. 한 달 이익은 아래 표와 같다고 하자(가상 숫자, 단위 만 원). 칸마다 앞이 A, 뒤가 B의 이익이다.</p>
+  
 
   <figure class="learn-fig">
     <svg viewBox="0 0 420 230" role="img" aria-label="두 가게의 값 선택 표: 둘 다 유지하면 각각 100, 한 곳만 내리면 내린 곳 150과 유지한 곳 40, 둘 다 내리면 각각 70">
@@ -104,7 +95,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   불러 "먼저 자백하면 풀어 준다"고 하는 예에서 왔다.</p>
 
   <div class="learn-note">
-    <b>학생 관점 · 시험 때 몰래 짜는 약속</b> 둘이 "같이 공부 안 하고 놀지 말자"고 약속했다고 하자. 한 명이 몰래
+    <b>학생 관점 · 시험 때 몰래 짜는 약속</b> 둘이 "이번 시험은 둘 다 공부하지 말고 놀자"고 약속했다고 하자. 한 명이 몰래
     공부하면 혼자만 점수가 오른다. 그래서 서로 믿지 못하면 둘 다 공부하게 된다. 약속을 지킬 이유가 없는 상황에서는
     합의가 쉽게 깨진다.
   </div>
@@ -115,7 +106,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <p>위 표에서 둘 다 값을 내린 칸(70, 70)을 보자. A는 B가 값을 내린 채라면 자기만 올릴 이유가 없다(올리면 40으로
   떨어진다). B도 같다. 이렇게 <b>상대가 그대로일 때 나도 바꿀 이유가 없는 상태</b>를 <b>내시균형</b>이라 한다.
   수학자 존 내시가 정리했다.</p>
-  <p>중요한 점은 내시균형이 <b>가장 좋은 결과라는 뜻이 아니라는 것</b>이다. 위 표에서는 오히려 둘 다 100을 얻는 칸이
+  <p>내시균형은 <b>가장 좋은 결과라는 뜻이 아니다</b>. 위 표에서는 오히려 둘 다 100을 얻는 칸이
   더 좋다. 그런데 그 칸은 한 명이 몰래 어기고 싶어지는 자리라 오래 못 간다.</p>
 
   <table class="learn-table">
@@ -130,67 +121,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
-  <h2 id="sec-3">약속하면 깨고 싶어진다 · 담합과 그 처벌</h2>
-  <p>두 가게가 "우리 둘 다 3,000원으로 하자"고 몰래 약속하면 100씩 얻을 수 있다. 이렇게 경쟁해야 할 회사들이
-  값을 짜는 것을 <b>담합</b>이라 한다. 소비자는 비싼 값을 내야 하니 우리나라 공정거래법은 담합을 금지하고
-  공정거래위원회가 과징금을 매긴다.</p>
-  <p>담합은 약속이 깨지기 쉬워서 오래가기도 어렵다. 한 회사가 몰래 값을 내리고, 담합을 먼저 자수한 회사는 처벌을
-  줄여 주는 제도도 있기 때문이다. 이 제도는 죄수의 딜레마를 법에 거꾸로 써먹은 예다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-4">한쪽만 알고 있을 때 · 정보 비대칭</h2>
-  <p>중고차 시장을 보자. 좋은 차는 1,000만 원, 문제 있는 차는 600만 원의 값어치가 있다. 파는 사람은 자기 차가 어떤지
-  안다. 사는 사람은 겉만 보고는 모른다. 이렇게 <b>한쪽이 더 많이 아는 상황</b>을 <b>정보 비대칭</b>이라 한다.</p>
-  <p>사는 사람은 좋은 차와 나쁜 차가 반반 섞여 있다고 보고 평균인 800만 원까지만 낸다고 하자. 그러면 1,000만 원짜리
-  좋은 차 주인은 800만 원에 팔기 싫어 시장에서 빠진다. 시장에는 점점 나쁜 차만 남고, 사는 사람은 더 낮은 값만
-  내려 한다. 결국 좋은 차는 거래되지 않는다. 경제학자 조지 애커로프가 이 현상을 설명해 노벨상을 받았다.</p>
-
-  <figure class="learn-fig">
-    <svg viewBox="0 0 420 170" role="img" aria-label="중고차 시장에서 좋은 차가 사라지는 과정: 값을 평균으로 쳐 주면 좋은 차 주인이 빠지고, 나쁜 차만 남는다">
-      <rect class="fig-white" x="0" y="10" width="120" height="60" rx="6" />
-      <text class="fig-ink" x="12" y="36" font-size="12">좋은 차 1,000만</text>
-      <text class="fig-ink" x="12" y="56" font-size="12">나쁜 차 600만</text>
-      <path class="fig-ink-line" d="M126 40 H156 M148 35 L156 40 L148 45" />
-      <rect class="fig-soft" x="160" y="10" width="120" height="60" rx="6" />
-      <text class="fig-ink" x="172" y="36" font-size="12">사는 사람은</text>
-      <text class="fig-ink" x="172" y="56" font-size="12">평균 800만만 낸다</text>
-      <path class="fig-ink-line" d="M286 40 H316 M308 35 L316 40 L308 45" />
-      <rect class="fig-soft2" x="320" y="10" width="100" height="60" rx="6" />
-      <text class="fig-ink" x="330" y="36" font-size="12">좋은 차는</text>
-      <text class="fig-ink" x="330" y="56" font-size="12">팔기를 접는다</text>
-      <path class="fig-down-line" d="M370 76 V104 M365 96 L370 104 L375 96" />
-      <rect class="fig-bar" x="130" y="108" width="290" height="52" rx="6" />
-      <text class="fig-on-strong" x="146" y="132" font-size="12">시장에는 나쁜 차만 남아 값이 더 내려간다</text>
-      <text class="fig-on-strong" x="146" y="150" font-size="12">그래서 성능 기록·보증이 중요해진다</text>
-    </svg>
-    <figcaption>알 수 없다는 불안이 시장을 무너뜨린다. 그래서 중고차는 성능 점검 기록부와 보증 제도가 있다.</figcaption>
-  </figure>
-
-  <p>정보 비대칭은 곳곳에 있다. 보험 가입자는 자기 건강을 더 잘 알고, 회사 경영자는 주주보다 회사 사정을 더 잘
-  안다. 이 불균형을 줄이려는 제도가 점검 기록, 보증, 그리고 아래에서 볼 공시다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-5">개미 관점 · 시장은 서로 속고 속이는 게임이다</h2>
-  <p>주식은 사는 사람과 파는 사람이 한 종목을 두고 반대 쪽에 서는 게임이다. 누군가 사려는 이유가 있다면 누군가는
-  팔려는 이유가 있다. 그 상대가 나보다 정보가 많은 사람일 수도 있다.</p>
-  <table class="learn-table">
-    <thead><tr><th>장면</th><th>게임이론으로 보면</th></tr></thead>
-    <tbody>
-      <tr><td>회사가 자사주를 사들인다</td><td>경영자가 내부 사정을 더 안다. 주가가 싸다는 신호일 수도 있고 아닐 수도 있다</td></tr>
-      <tr><td>대주주가 지분을 판다</td><td>팔 이유가 개인 사정인지, 앞날이 어두운 때문인지 알기 어렵다</td></tr>
-      <tr><td>공시 의무</td><td>정보 비대칭을 줄이려고 회사에 사실을 알리게 한 제도다</td></tr>
-      <tr><td>리딩방의 "확실한 정보"</td><td>정말 유리한 정보라면 왜 나에게 알려 주는지부터 생각한다</td></tr>
-    </tbody>
-  </table>
-  <p>기업공시 이야기와 금융사기 이야기에서 이어서 읽을 수 있다. 정보가 나에게만 없다고 느껴질 때는 상대가 나보다
-  뭘 더 아는지, 그 사람이 왜 나에게 말하는지를 먼저 따져 본다.</p>
-  </section>
-
-  <section class="learn-sec">
   <h2 id="x-find">균형 찾는 4단계 · 상대의 선택마다 내 최선에 표시하기</h2>
-  <p>복잡한 표에서도 내시균형을 찾는 방법이 있다. 분식집 표(1절)로 해 보자.</p>
+  <p>복잡한 표에서도 내시균형을 찾는 방법이 있다. 앞에서 본 분식집 표로 해 보자.</p>
   <ol>
     <li>B가 <b>값 유지</b>라고 가정하고, A의 두 점수(100과 150)를 비교한다. 150이 크니 "내림"에 표시한다.</li>
     <li>B가 <b>값 내림</b>이라고 가정하고, A의 두 점수(40과 70)를 비교한다. 70이 크니 "내림"에 표시한다.</li>
@@ -211,7 +143,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <text class="fig-ink" x="124" y="66">A 100 · B 100</text>
       <text class="fig-ink" x="264" y="66">A 40 · B 150 ✔B</text>
       <text class="fig-ink" x="124" y="146">A 150 · B 40 ✔A</text>
-      <text class="fig-up" x="264" y="146">A 70 · B 70 ✔A ✔B</text>
+      <text class="fig-up" x="264" y="142">A 70 · B 70</text>
+      <text class="fig-up" x="264" y="164">✔A ✔B 겹침</text>
       <text class="fig-sub" x="110" y="204">✔는 그 칸에서 내 점수가 상대 선택에 대한 최선임을 뜻한다</text>
     </svg>
     <figcaption>A의 ✔는 상대 선택마다 A에게 더 큰 점수 칸에, B의 ✔는 B에게 더 큰 점수 칸에 붙는다. 두 ✔가 만나는 오른쪽 아래 칸이 내시균형이다.</figcaption>
@@ -222,6 +155,15 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     그래서 "나 하나쯤" 하고 빠지는 사람이 생기고, 모두가 빠지면 조 점수가 떨어진다. 이 장의 죄수의 딜레마와 같은
     구조다. 조 점수에 개인 평가를 섞거나, 서로 평가해 한 명이 빠지기 어렵게 하는 것이 처방이다.
   </div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-3">약속하면 깨고 싶어진다 · 담합과 그 처벌</h2>
+  <p>두 가게가 "우리 둘 다 3,000원으로 하자"고 몰래 약속하면 100씩 얻을 수 있다. 이렇게 경쟁해야 할 회사들이
+  값을 짜는 것을 <b>담합</b>이라 한다. 소비자는 비싼 값을 내야 하니 우리나라 공정거래법은 담합을 금지하고
+  공정거래위원회가 과징금을 매긴다.</p>
+  <p>담합은 약속이 깨지기 쉬워서 오래가기도 어렵다. 한 회사가 몰래 값을 내리고, 담합을 먼저 자수한 회사는 처벌을
+  줄여 주는 제도도 있기 때문이다. 이 제도는 죄수의 딜레마를 법에 거꾸로 써먹은 예다.</p>
   </section>
 
   <section class="learn-sec">
@@ -276,6 +218,39 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
+  <h2 id="sec-4">한쪽만 알고 있을 때 · 정보 비대칭</h2>
+  <p>중고차 시장을 보자. 좋은 차는 1,000만 원, 문제 있는 차는 600만 원의 값어치가 있다. 파는 사람은 자기 차가 어떤지
+  안다. 사는 사람은 겉만 보고는 모른다. 이렇게 <b>한쪽이 더 많이 아는 상황</b>을 <b>정보 비대칭</b>이라 한다.</p>
+  <p>사는 사람은 좋은 차와 나쁜 차가 반반 섞여 있다고 보고 평균인 800만 원까지만 낸다고 하자. 그러면 1,000만 원짜리
+  좋은 차 주인은 800만 원에 팔기 싫어 시장에서 빠진다. 시장에는 점점 나쁜 차만 남고, 사는 사람은 더 낮은 값만
+  내려 한다. 결국 좋은 차는 거래되지 않는다. 경제학자 조지 애컬로프가 이 현상을 설명해 노벨상을 받았다.</p>
+
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 170" role="img" aria-label="중고차 시장에서 좋은 차가 사라지는 과정: 값을 평균으로 쳐 주면 좋은 차 주인이 빠지고, 나쁜 차만 남는다">
+      <rect class="fig-white" x="0" y="10" width="120" height="60" rx="6" />
+      <text class="fig-ink" x="12" y="36" font-size="12">좋은 차 1,000만</text>
+      <text class="fig-ink" x="12" y="56" font-size="12">나쁜 차 600만</text>
+      <path class="fig-ink-line" d="M126 40 H156 M148 35 L156 40 L148 45" />
+      <rect class="fig-soft" x="160" y="10" width="120" height="60" rx="6" />
+      <text class="fig-ink" x="172" y="36" font-size="12">사는 사람은</text>
+      <text class="fig-ink" x="172" y="56" font-size="12">평균 800만만 낸다</text>
+      <path class="fig-ink-line" d="M286 40 H316 M308 35 L316 40 L308 45" />
+      <rect class="fig-soft2" x="320" y="10" width="100" height="60" rx="6" />
+      <text class="fig-ink" x="330" y="36" font-size="12">좋은 차는</text>
+      <text class="fig-ink" x="330" y="56" font-size="12">팔기를 접는다</text>
+      <path class="fig-down-line" d="M370 76 V104 M365 96 L370 104 L375 96" />
+      <rect class="fig-bar" x="130" y="108" width="290" height="52" rx="6" />
+      <text class="fig-on-strong" x="146" y="132" font-size="12">시장에는 나쁜 차만 남아 값이 더 내려간다</text>
+      <text class="fig-on-strong" x="146" y="150" font-size="12">그래서 성능 기록·보증이 중요해진다</text>
+    </svg>
+    <figcaption>알 수 없다는 불안이 시장을 무너뜨린다. 그래서 중고차는 성능 점검 기록부와 보증 제도가 있다.</figcaption>
+  </figure>
+
+  <p>정보 비대칭은 곳곳에 있다. 보험 가입자는 자기 건강을 더 잘 알고, 회사 경영자는 주주보다 회사 사정을 더 잘
+  안다. 이 불균형을 줄이려는 제도가 점검 기록, 보증, 그리고 아래에서 볼 공시다.</p>
+  </section>
+
+  <section class="learn-sec">
   <h2 id="x-info">정보가 한쪽에만 있을 때 생기는 일들</h2>
   <p>정보 비대칭은 크게 두 얼굴이 있다. 계약 전에 생기는 문제와 계약 뒤에 생기는 문제다.</p>
   <table class="learn-table">
@@ -294,9 +269,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <section class="learn-sec">
   <h2 id="x-curse">이기고도 지는 경매 · 승자의 저주</h2>
   <p>유리병에 동전이 가득 들어 있다. 몇 원인지 모르는 채 각자 입찰가를 적어 내고, 가장 높게 쓴 사람이 병을 받는다.
-  병의 진짜 값은 1만 원이다(비밀). 사람들은 어림짐작으로 8천 원, 9천 원, 1만 원, 1만 3천 원, 1만 5천 원을 썼다.
-  가장 높게 쓴 사람이 이긴다. 그런데 이기는 사람은 병의 값을 <b>가장 크게 높게 어림한 사람</b>이라 평균적으로 값보다 비싸게
-  산다. 이긴 것이 곧 손해가 되는 현상을 <b>승자의 저주</b>라 한다.</p>
+  병의 진짜 값은 1만 원이다(비밀). 사람들은 어림짐작으로 8천 원, 9천 원, 1만 원, 1만 3천 원을 썼다.
+  가장 높게 쓴 사람이 이긴다. 그런데 이기는 사람은 병의 값을 <b>가장 높게 어림한 사람</b>이라 진짜 값보다 비싸게 사기 쉽다. 이긴 것이 곧 손해가 되는 현상을 <b>승자의 저주</b>라 한다.</p>
   <table class="learn-table">
     <thead><tr><th>입찰자</th><th>어림한 값</th><th>써낸 값</th><th>결과</th></tr></thead>
     <tbody>
@@ -329,7 +303,40 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </table>
   <p>실제로 해 보면 정답은 0이 아니라, 대개 10~30 사이 값이다. 사람들은 몇 단계까지만 생각하기 때문이다. 이 실험이
   주는 교훈은 <b>시장에서 이기려면 "내가 얼마나 영리한가"가 아니라 "남들이 몇 단계까지 생각하는가"를 읽어야 한다</b>는
-  점이다. 두 단계 앞을 보는 것이 최선이지, 열 단계 앞을 본다고 항상 이기는 것이 아니다.</p>
+  점이다. 남들이 한 단계만 생각하는 방에서는 두 단계 앞을 본 사람이 이기고, 열 단계 앞을 본 사람은 오히려 진다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-life">경우별로 보기 · 생활 속 게임 다섯 판</h2>
+  <p>표를 그리지 않아도 된다. <b>상대가 어떻게 나오든 나에게 유리한 쪽이 있는가, 그대로 두면 어디에서 멈추는가, 규칙을 바꾸면 달라지는가</b>만 물어본다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">장면</th><th scope="col">그냥 두면 멈추는 곳</th><th scope="col">규칙을 바꾸면</th></tr></thead>
+    <tbody>
+      <tr><td>공연장에서 앞사람이 일어선다</td><td>모두 서서 본다. 다리만 아프고 보이는 것은 같다</td><td>"앉아서 관람" 안내를 하고 지키게 한다</td></tr>
+      <tr><td>두 마트가 "최저가 보상"을 내건다</td><td>값을 내려도 상대가 바로 따라오니 둘 다 안 내린다</td><td>손님에게 유리해 보이는 약속이 값 경쟁을 멈추게 할 수도 있다</td></tr>
+      <tr><td>학원 하나 더 보내기</td><td>모두 보내면 등수는 그대로고 돈과 잠만 준다</td><td>학원 영업 시간을 함께 제한한다</td></tr>
+      <tr><td>공동 구매 배송비</td><td>다들 "누가 먼저 모으겠지" 하고 기다린다</td><td>먼저 시작한 사람에게 할인을 준다</td></tr>
+      <tr><td>좁은 길에서 마주 온 차 두 대</td><td>둘 다 버티면 둘 다 못 간다</td><td>오르막 차 우선처럼 순서를 정한다</td></tr>
+    </tbody>
+  </table>
+  <p>다섯 판 모두 사람이 나빠서 생긴 일이 아니다. 저마다 자기에게 나은 쪽을 골랐는데 모두가 불편해졌다. 그래서 게임이론은 "착하게 살자"보다 <b>규칙을 어떻게 바꿀까</b>를 묻는다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-5">개미 관점 · 주식시장에도 상대가 있다</h2>
+  <p>주식은 사는 사람과 파는 사람이 한 종목을 두고 반대 쪽에 서는 게임이다. 누군가 사려는 이유가 있다면 누군가는
+  팔려는 이유가 있다. 그 상대가 나보다 정보가 많은 사람일 수도 있다.</p>
+  <table class="learn-table">
+    <thead><tr><th>장면</th><th>게임이론으로 보면</th></tr></thead>
+    <tbody>
+      <tr><td>회사가 자사주를 사들인다</td><td>경영자가 내부 사정을 더 안다. 주가가 싸다는 신호일 수도 있고 아닐 수도 있다</td></tr>
+      <tr><td>대주주가 지분을 판다</td><td>팔 이유가 개인 사정인지, 앞날이 어두운 때문인지 알기 어렵다</td></tr>
+      <tr><td>공시 의무</td><td>정보 비대칭을 줄이려고 회사에 사실을 알리게 한 제도다</td></tr>
+      <tr><td>리딩방의 "확실한 정보"</td><td>정말 유리한 정보라면 왜 나에게 알려 주는지부터 생각한다</td></tr>
+    </tbody>
+  </table>
+  <p>기업공시 이야기와 금융사기 이야기에서 이어서 읽을 수 있다. 정보가 나에게만 없다고 느껴질 때는 상대가 나보다
+  뭘 더 아는지, 그 사람이 왜 나에게 말하는지를 먼저 따져 본다.</p>
   </section>
 
   <section class="learn-sec">
@@ -341,7 +348,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <details class="in-quiz"><summary>5. 만나기 게임(정문·후문)에서 내시균형은 몇 개일까?</summary><p>두 개다. 둘 다 정문, 또는 둘 다 후문이다. 그래서 이런 게임에서는 서로 같은 곳을 고르게 하는 약속이 중요하다.</p></details>
   <details class="in-quiz"><summary>6. 새 가게가 들어오자 "값 전쟁을 하겠다"는 기존 가게의 말은 왜 믿기 어려울까?</summary><p>새 가게가 들어온 뒤에는 값 전쟁(20)보다 받아들이는 편(50)이 기존 가게에게 이익이기 때문이다. 말하는 사람에게도 손해인 위협은 믿을 수 없다.</p></details>
   <details class="in-quiz"><summary>7. 자동차 보험에 가입한 뒤 운전을 덜 조심하게 되는 것을 무엇이라 할까?</summary><p>도덕적 해이다. 계약 뒤에 위험을 줄이려는 노력이 약해지는 문제다. 자기부담금이 그 대책의 하나다.</p></details>
-  <details class="in-quiz"><summary>8. 승자의 저주에서 가장 높게 써낸 사람이 평균적으로 손해를 보는 이유는?</summary><p>값을 가장 높게 어림한 사람이 낙찰받기 때문이다. 어림짐작에는 오차가 있어서 가장 큰 오차를 낸 사람이 이긴다.</p></details>
+  <details class="in-quiz"><summary>8. 승자의 저주에서 가장 높게 써낸 사람이 평균적으로 손해를 보는 이유는?</summary><p>값을 가장 높게 어림한 사람이 낙찰받기 때문이다. 어림짐작에는 오차가 있어서, 위쪽으로 가장 많이 빗나간 사람이 이긴다.</p></details>
   </section>
 
   <section class="learn-deep" aria-labelledby="econ-game-deep">

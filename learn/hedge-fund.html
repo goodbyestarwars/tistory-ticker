@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -90,16 +90,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <section class="learn-sec">
   <h2 id="hf-longshort">롱숏 - 오르는 것도 내리는 것도 번다</h2>
   <p>헤지펀드의 기본기는 <b>롱숏(long/short)</b>이다. 오를 것 같은 종목은 사고(롱), 내릴 것 같은 종목은 빌려서 먼저 팔았다가 싸게 되사서 갚는다(숏, 공매도). 같은 업종의 두 종목을 한 쌍으로 묶으면 시장 전체의 오르내림은 서로 상쇄되고 <b>종목 선택이 맞았는지 틀렸는지</b>만 남는다.</p>
-  <p>가상 펀드가 A 주식을 10만 원어치 사고, B 주식을 빌려 10만 원어치 먼저 팔았다. 비용이 없다고 가정할 때 A와 B가 함께 오르는 날에도 둘이 얼마나 다르게 올랐는지가 손익을 가른다.</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">가상 시나리오</th><th scope="col">A 매수 손익과 B 공매도 손익</th><th scope="col">합계</th></tr></thead>
-    <tbody>
-      <tr><td>A +10%, B +5%</td><td>+1만 원과 −5천 원</td><td>+5천 원</td></tr>
-      <tr><td>A +5%, B +10%</td><td>+5천 원과 −1만 원</td><td>−5천 원</td></tr>
-      <tr><td>A −10%, B +10%</td><td>−1만 원과 −1만 원</td><td>−2만 원</td></tr>
-    </tbody>
-  </table>
-  <p>가상의 반도체 두 종목으로 계산해 본다. A반도체는 100만원어치 사고, B반도체는 100만원어치 공매도한다.</p>
+  
+  <p>가상의 반도체 두 종목으로 계산해 본다. A반도체는 100만 원어치 사고, B반도체는 100만 원어치 공매도한다. 시장이 오른 날 A는 12%, B는 8% 올랐다. A에서 12만 원을 벌고 B에서 8만 원을 잃어 4만 원이 남는다. 시장이 내린 날에는 A가 8%, B가 12% 내렸다. 이번에는 A에서 잃고 B에서 벌어 똑같이 4만 원이 남는다.</p>
   <figure class="learn-fig">
     <svg viewBox="0 0 420 300" role="img" aria-label="롱숏 가상 계산: 시장이 오른 날은 롱 +12와 숏 -8로 합계 +4, 시장이 내린 날은 롱 -8과 숏 +12로 합계 +4, 종목 선택이 틀린 날은 롱 +4와 숏 -14로 합계 -10">
       <text class="fig-ink" x="0" y="16">같은 롱숏, 세 가지 결과 (가상 사례, 단위 %)</text>
@@ -228,6 +220,21 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <p>롱텀캐피털매니지먼트(LTCM)에는 노벨경제학상 수상자들이 참여했다. 비슷한 채권 둘의 아주 작은 가격 차이를 노리는 차익거래였고, 이익이 작으니 자기 자본의 25배 안팎까지 빌려 규모를 키웠다. 1998년 러시아가 국채 지급을 사실상 멈추자 모형이 상정하지 못한 방향으로 가격이 움직였고 손실이 수 주 만에 자본을 거의 날렸다. 거래 상대방이 너무 많아 한꺼번에 무너지면 금융시장 전체가 흔들릴 수 있다고 본 뉴욕 연준이 주선해 14개 금융회사가 약 36억 달러를 넣는 민간 구제가 이루어졌다. <b>모형이 아무리 정교해도 레버리지가 크면 한 번의 예외가 치명적</b>이라는 교훈을 남겼다.</p>
   <h3>2021 · 게임스톱 사태</h3>
   <p>미국 게임 유통업체 게임스톱은 일부 헤지펀드가 주식 수보다 많은 규모로 공매도를 걸어 둔 종목이었다. 개인 투자자들이 온라인 커뮤니티에서 함께 사들이자 주가가 한 달도 안 되어 20배 넘게 뛰었고, 공매도 쪽은 손실을 막으려 되사는 과정에서 가격을 더 밀어 올렸다. 숏을 크게 쥐고 있던 멜빈 캐피털은 큰 손실을 입고 이후 운용을 접었다. 이 사건은 <b>공매도 잔고가 많은 종목은 오히려 위험하다</b>는 점을 보여 줬지만, 개인에게도 같은 방식이 안전하다는 뜻은 아니다. 급등 뒤 가격이 다시 빠르게 내린 사례가 많다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-cases">경우별로 보기 · 1억 원을 네 곳에 나눠 맡겼다면</h2>
+  <p>좋은 해와 나쁜 해가 한 번씩 왔다고 하자. 성격이 다른 네 상품에 1억 원씩 넣었을 때 보수를 뺀 결과다. 모두 가상 숫자다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">맡긴 곳</th><th scope="col">시장이 20% 오른 해</th><th scope="col">시장이 20% 내린 해</th><th scope="col">이렇게 되는 까닭</th></tr></thead>
+    <tbody>
+      <tr><td>지수 ETF</td><td>+2,000만 원</td><td>−2,000만 원</td><td>시장을 그대로 따라간다. 언제든 판다</td></tr>
+      <tr><td>주식 롱숏 펀드</td><td>벌기 전 +8% → 받는 돈 +480만 원</td><td>벌기 전 +5% → 받는 돈 +240만 원</td><td>보수 2%를 떼고 남은 이익의 20%를 또 뗀다. 덜 벌지만 덜 흔들린다</td></tr>
+      <tr><td>빌린 돈으로 작은 차이를 노리는 펀드</td><td>벌기 전 +15% → 받는 돈 +1,040만 원</td><td>−4,700만 원</td><td>평소에는 가장 좋아 보인다. 한 번의 사고가 몇 년 치 이익을 지운다</td></tr>
+      <tr><td>환매를 막은 펀드</td><td>장부에는 +10%</td><td>돈을 찾을 수 없다</td><td>팔기 어려운 자산을 담았다. 장부의 수익은 찾아야 내 돈이다</td></tr>
+    </tbody>
+  </table>
+  <p>네 상품을 한 해 성적으로 줄 세우면 셋째가 이긴다. 두 해를 이어 보면 순서가 뒤집힌다. <b>얼마를 벌었는지와 함께 최악의 해에 얼마를 잃었는지, 돈을 언제 찾을 수 있는지</b>를 묻는다.</p>
   </section>
 
   <section class="learn-sec">
