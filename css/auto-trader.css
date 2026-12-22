@@ -344,7 +344,7 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 #auto-trader .at-kpi.at-kpi-bal div:nth-child(3n + 1) { border-left: 0; }
 #auto-trader .at-kpi.at-kpi-bal div:nth-child(n + 4) { border-top: 1px solid var(--at-line); }
 /* 2026-12-22 HTS 잔고 색: 항목 칸 회색·실현손익 분홍·시세 열 하늘색·줄무늬·코스닥 종목명 자주. 상승 빨강/하락 파랑은 at-up/at-down */
-#auto-trader { --at-hd: #efefef; --at-th: #FEFDFA; --at-pink: #fde1d8; --at-zebra: #f3f3f3; --at-kosdaq: #8e2456; }
+#auto-trader { --at-hd: #efefef; --at-th: #FAF8F3; --at-pink: #fde1d8; --at-zebra: #f3f3f3; --at-kosdaq: #8e2456; }
 html.dark #auto-trader { --at-hd: rgba(255, 255, 255, .06); --at-th: rgba(255, 255, 255, .06); --at-pink: rgba(232, 163, 158, .2); --at-zebra: rgba(255, 255, 255, .03); --at-kosdaq: #d99ac0; }
 #auto-trader .at-kpi.at-kpi-bal { overflow: hidden; }
 #auto-trader .at-kpi.at-kpi-bal div:nth-child(n) { padding: 0; }
