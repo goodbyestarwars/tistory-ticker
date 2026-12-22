@@ -145,6 +145,16 @@ async def _tune_thread_pool():
     limiter.total_tokens = _THREAD_POOL_TOTAL_TOKENS
 
 
+def _probe_krx_gold_once():
+    """2026-12-23 시험(곧 삭제): 키움 KRX 금현물 시세(ka50100)가 운영 계정에서 받아지는지 한 번 확인. 공개 시세만 로그."""
+    try:
+        time.sleep(30)
+        data = kiwoom_client.call_tr(get_kiwoom_token(), 'ka50100', '/api/dostk/mrkcond', {'stk_cd': 'M04020000'})
+        logging.getLogger('gold_probe').warning('KRX gold probe: %s', json.dumps(data, ensure_ascii=False)[:900])
+    except Exception as exc:
+        logging.getLogger('gold_probe').warning('KRX gold probe failed: %s', str(exc)[:400])
+
+
 @app.on_event('startup')
 def _start_futures_collectors():
     """야간선물(KIS)/해외선물(네이버) 백그라운드 수집기 - 프로세스 안에서 스레드로 상시 구동.
@@ -173,6 +183,7 @@ def _start_futures_collectors():
     domestic_futures.start_background()
     btc_futures.start_background()
     bond_yield.start_background()
+    threading.Thread(target=_probe_krx_gold_once, daemon=True).start()
     alpaca_options.start_background()
     # 한국수출입은행 일별 고시환율(KOREAEXIM_API_KEY가 있을 때만 수집, 요청 경로는 외부 호출 없음). docs/FX_KOREAEXIM.md
     fx_koreaexim.start_background()
