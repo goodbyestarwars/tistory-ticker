@@ -313,12 +313,46 @@ def refresh_realtime_all():
         conn.close()
 
 
+def parse_yahoo_daily(payload):
+    """Yahoo 일봉 응답 → [{date 'YYYYMMDD'(거래소 현지일), open, high, low, close}]. 값이 빈 날은 건너뛴다."""
+    result = (((payload or {}).get('chart') or {}).get('result') or [None])[0] or {}
+    offset = (result.get('meta') or {}).get('gmtoffset') or 0
+    quote = (((result.get('indicators') or {}).get('quote') or [None])[0]) or {}
+    rows = {}
+    for i, ts in enumerate(result.get('timestamp') or []):
+        try:
+            values = {f: float(quote[f][i]) for f in ('open', 'high', 'low', 'close')}
+        except (KeyError, IndexError, TypeError, ValueError):
+            continue
+        if min(values.values()) <= 0:
+            continue
+        date = datetime.fromtimestamp(ts + offset, tz=timezone.utc).strftime('%Y%m%d')
+        rows[date] = dict(values, date=date)
+    return [rows[date] for date in sorted(rows)]
+
+
+def fetch_daily_with_fallback(sym):
+    """네이버 일봉을 먼저 쓰고, 실패하거나 비면(12-17부터 선물 응답 중단) Yahoo 연속 선물 일봉을 쓴다."""
+    try:
+        rows = fetch_daily_chart(sym)
+    except Exception:
+        if sym['key'] not in YAHOO_CME:
+            raise
+        rows = []
+    if rows or sym['key'] not in YAHOO_CME:
+        return rows
+    payload = us_stocks._get_yahoo_json(
+        'https://query1.finance.yahoo.com/v8/finance/chart/%s?range=2y&interval=1d'
+        % urllib.parse.quote(YAHOO_CME[sym['key']], safe=''))
+    return parse_yahoo_daily(payload)
+
+
 def refresh_history_all():
     conn = db_schema.get_conn()
     try:
         for sym in SYMBOLS:
             try:
-                rows = fetch_daily_chart(sym)
+                rows = fetch_daily_with_fallback(sym)
             except Exception:
                 logger.exception('history fetch failed: %s', sym['key'])
                 continue

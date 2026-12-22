@@ -1,3 +1,8 @@
+## 2026-12-23 선물 일봉: Yahoo 폴백
+- 사용자 지시: 멈춘 금·WTI 일봉도 채움. 같은 원인으로 멈춘 나스닥100·S&P500·다우 일봉도 같이 적용.
+- 변경: `foreign_futures` 네이버 실패·빈 응답이면 Yahoo 연속 선물 2년 일봉 저장.
+- 검증: test_commodity_kis. 배포: scripts/cloud-vm.
+
 ## 2026-12-23 살림 이야기·공모주 이야기 신설, 경제 이야기 16·17장 추가
 - 목적: 사용자 지시("순차적으로 하나씩 다 써") — 46쪽 감수 때 보고한 빠진 주제 8개를 모두 새 글로 쓴다.
 - 변경(새 글 9쪽): `learn/money-life.html`(살림 이야기 차례)과 `life-budget`·`life-credit`·`life-insurance`·`life-home`·`life-pension`, `econ-population`(16장)·`econ-trade`(17장), `ipo.html`. 글마다 그림·계산 표·경우별로 보기·직접 풀어 보기·한 걸음 더·출처를 넣었다. 특정 상품이나 종목은 권하지 않는다.
