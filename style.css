@@ -7927,9 +7927,9 @@ html body .hrt-tabs { align-items: center !important; padding: 6px !important; m
     height: 44px !important;
     border-radius: 999px !important;
     /* 2026-12-23 사용자 지시: 청록 면 타일 → 상단 원형 메뉴처럼 흰 원 + 얇은 선. --soft-accent는 라이트 전용이라
-       다크에서는 기존 글자색으로 돌아간다. */
+       다크에서는 기존 글자색으로 돌아간다. 2026-12-23: 흰 면은 크림색 카드와 안 어울려 면을 비워 주변 색 그대로 보이게 한다. */
     border: 1px solid var(--soft-line, rgba(var(--np-ink), .14)) !important;
-    background: var(--soft-card, var(--np-paper)) !important;
+    background: transparent !important;
     color: var(--soft-accent, rgb(var(--np-ink))) !important;
   }
   html body .sidebar-left .nav-dd-icon svg { width: 24px !important; height: 24px !important; }
