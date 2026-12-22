@@ -2424,7 +2424,7 @@
     html += '<div class="ff-disc-year">임원·주요주주</div>';
     if (execs.length) {
       html += '<div class="ff-own-summary">최근 1년 보유 증가 ' + Number(summary.increased || 0) + '명 · 감소 ' + Number(summary.decreased || 0)
-        + '명 · 합계 ' + escapeHtml(formatShareChange(summary.netShares)) + '</div>';
+        + '명</div>';
       html += execs.slice(0, limit).map(function (item) {
         var sub = [item.role, item.shares === null ? '' : '보유 ' + Math.round(item.shares).toLocaleString('ko-KR') + '주'].filter(Boolean).join(' · ');
         return ownershipRowHtml(item, item.holder, sub, item.sharesChange);
