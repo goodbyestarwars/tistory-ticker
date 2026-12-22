@@ -374,6 +374,7 @@ def _daily_rows_from_kis(kis_appkey, kis_appsecret, code, end_dt, frgn_by_date_p
             'ind_net': quantity(r, 'prsn_ntby_qty'),
             'foreign_shares': abs(to_num(frgn_row.get('poss_stkcnt'))) if frgn_row else None,
             'foreign_ratio': to_num(frgn_row.get('wght')) if frgn_row else None,
+            'foreign_limit_ratio': to_num(frgn_row.get('limit_exh_rt')) if frgn_row else None,
         })
     return out
 
@@ -392,6 +393,7 @@ def _remerge_foreign_holdings(rows, frgn_by_date):
         frgn_row = frgn_by_date.get(dt)
         r['foreign_shares'] = abs(to_num(frgn_row.get('poss_stkcnt'))) if frgn_row else None
         r['foreign_ratio'] = to_num(frgn_row.get('wght')) if frgn_row else None
+        r['foreign_limit_ratio'] = to_num(frgn_row.get('limit_exh_rt')) if frgn_row else None
     return rows
 
 
