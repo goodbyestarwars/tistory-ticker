@@ -522,6 +522,12 @@ html.dark .my-watchlist-modal-row input { border-color: var(--dk-line); backgrou
 #my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name small { margin-top: 2px; line-height: 1.3; font-weight: 400; }
 #my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name { align-items: center; }
 
+/* 2026-12-23 머리글 정렬 */
+#my-dashboard .my-wl-board thead th .my-wl-sort { display: inline; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; letter-spacing: inherit; white-space: nowrap; cursor: pointer; }
+#my-dashboard .my-wl-board thead th .my-wl-sort::after { content: '↕'; margin-left: 3px; opacity: .35; }
+#my-dashboard .my-wl-board thead th[aria-sort="descending"] .my-wl-sort::after { content: '▼'; opacity: 1; }
+#my-dashboard .my-wl-board thead th[aria-sort="ascending"] .my-wl-sort::after { content: '▲'; opacity: 1; }
+
 /* 2026-12-21 그룹 추가·삭제·종목 이동, 제목 서체 */
 #my-dashboard .my-dashboard-head h2 {
   font-family: "Noto Serif KR Site", "Noto Serif KR", serif;
