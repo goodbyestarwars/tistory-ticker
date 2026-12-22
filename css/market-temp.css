@@ -3493,7 +3493,7 @@ html.dark #market-temp :is(.mt-history-metric:not(.is-missing),.mt-history-rank,
 @media (max-width: 900px) { #market-temp .mt-df-visual { grid-template-columns: minmax(0, 1fr); gap: 12px; } #market-temp .mt-df-plot { height: 84px; } }
 
 /* 2026-12-22 국내 주요종목: 왼쪽 업종 목록 + 오른쪽 선택 업종 종목. 좁은 화면은 업종을 가로 칩으로 넘긴다. */
-#market-temp .mt-stock-split { display:grid; grid-template-columns:minmax(0,660px) 210px; gap:14px; align-items:start; }
+#market-temp .mt-stock-split { display:grid; grid-template-columns:minmax(0,1fr) 210px; gap:14px; align-items:start; }
 #market-temp .mt-sector-nav { grid-column:2; grid-row:1; position:sticky; top:130px; display:flex; flex-direction:column; gap:2px; max-height:calc(100vh - 170px); overflow-y:auto; overscroll-behavior:contain; }
 #market-temp .mt-sector-pick { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1px 8px; flex:0 0 auto; padding:8px 10px; border:0; border-radius:8px; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
 #market-temp .mt-sector-pick b { grid-column:1 / -1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; font-weight:700; }
@@ -3503,13 +3503,14 @@ html.dark #market-temp :is(.mt-history-metric:not(.is-missing),.mt-history-rank,
 #market-temp .mt-stock-split > .mt-all-stock-sector-grid { grid-column:1; grid-row:1; min-width:0; }
 #market-temp .mt-stock-split > .mt-sector-nav { order:1; }
 /* HTS 관심종목형 세로 표: 종목명·현재가·대비·등락률·거래대금, 세부 업종은 노란 띠 */
-#market-temp .mt-hts { border:1px solid var(--ui-rule,#e2e8f0); font-size:13px; font-variant-numeric:tabular-nums; }
-#market-temp .mt-hts-head, #market-temp .mt-hts-row { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,.9fr); align-items:stretch; width:100%; box-sizing:border-box; }
+#market-temp .mt-hts-columns { display:grid; gap:10px; align-items:start; }
+#market-temp .mt-hts { min-width:0; border:1px solid var(--ui-rule,#e2e8f0); font-size:13px; font-variant-numeric:tabular-nums; }
+#market-temp .mt-hts-head, #market-temp .mt-hts-row { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,.65fr) minmax(0,.8fr); align-items:stretch; width:100%; box-sizing:border-box; }
 #market-temp .mt-hts-head > span { padding:5px 8px; border-right:1px solid var(--ui-rule,#e2e8f0); background:rgba(100,116,139,.12); text-align:center; font-size:12px; font-weight:700; }
 #market-temp .mt-hts-row { margin:0; padding:0; border:0; border-top:1px solid var(--ui-rule,#e2e8f0); border-radius:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
 #market-temp .mt-hts-row:nth-of-type(even) { background:rgba(100,116,139,.07); }
 #market-temp .mt-hts-row:hover { background:rgba(34,211,238,.22); }
-#market-temp .mt-hts-row > span { overflow:hidden; padding:4px 8px; border-right:1px solid var(--ui-rule,#e2e8f0); text-align:right; white-space:nowrap; text-overflow:ellipsis; line-height:1.45; }
+#market-temp .mt-hts-row > span { overflow:hidden; padding:4px 6px; border-right:1px solid var(--ui-rule,#e2e8f0); text-align:right; white-space:nowrap; text-overflow:ellipsis; line-height:1.45; }
 #market-temp .mt-hts-row > .mt-hts-name { text-align:left; }
 #market-temp .mt-hts-name small { margin-left:4px; color:var(--ui-muted,#64748b); font-size:9px; }
 #market-temp .mt-hts-head > span:last-child, #market-temp .mt-hts-row > span:last-child { border-right:0; }
@@ -3532,3 +3533,8 @@ html.dark #market-temp .mt-hts-band { background:rgba(250,204,21,.2); color:inhe
   #market-temp .mt-hts-head > span, #market-temp .mt-hts-row > span { padding-left:5px; padding-right:5px; }
   #market-temp .mt-hts-head > span:last-child, #market-temp .mt-hts-row > span.mt-hts-amount { display:none; }
 }
+#market-temp .mt-money-chips button.mt-money-chip:hover, #market-temp button.mt-money-chip.is-on { background:rgba(100,116,139,.16); }
+#market-temp .mt-money-chips button.mt-money-chip { cursor:pointer; }
+#market-temp .mt-money-chips button.mt-money-chip.is-on { box-shadow:inset 0 0 0 2px rgba(100,116,139,.55); }
+#market-temp .mt-money-detail-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; margin:12px 0 8px; font-size:15px; }
+#market-temp .mt-money-detail-head span { color:var(--ui-muted,#64748b); font-size:12px; }

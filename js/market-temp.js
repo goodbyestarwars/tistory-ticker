@@ -943,15 +943,53 @@
       var label = '<i>' + (index + 1) + '</i><span class="mt-money-name">'
         + escapeHtml(row.industry) + '</span><em class="' + (rate === null ? 'sector-flat' : dirClass_(rate)) + '">'
         + (rate === null ? '—' : rateText_(rate)) + '</em>';
-      return '<span class="mt-money-chip">' + label + '</span>';
+      return '<button type="button" class="mt-money-chip" data-money-pick="' + index + '" aria-expanded="false">' + label + '</button>';
     }).join('');
     mount.innerHTML = '<div class="mt-section mt-card mt-money-card">'
       + '<div class="mt-money-head"><strong>업종 거래대금 TOP10</strong>'
       + '<a href="/page/market-temp?view=map">시장 지도 보기 →</a></div>'
       + (chips ? '<div class="mt-money-chips">' + chips + '</div>'
         : '<div class="mt-hint">거래대금 상위 섹터를 불러오지 못했습니다.</div>')
-      + '<p class="mt-top-note">대동여지도와 같은 공통 업종 기준입니다. 기존 수집 표본의 거래대금 추정 순위이며 전종목 합계·실제 순매수액은 아닙니다.</p>'
+      + '<p class="mt-top-note">대동여지도와 같은 공통 업종 기준입니다. 기존 수집 표본의 거래대금 추정 순위이며 전종목 합계·실제 순매수액은 아닙니다. 업종을 누르면 아래에 종목이 나옵니다.</p>'
+      + '<div data-money-detail hidden></div>'
       + '</div>';
+    mount.__mtMoneyRows = rows || [];
+    Array.prototype.forEach.call(mount.querySelectorAll('[data-money-pick]'), function (button) {
+      button.addEventListener('click', function () {
+        var index = Number(button.getAttribute('data-money-pick'));
+        mount.__mtMoneyPick = mount.__mtMoneyPick === index ? null : index;
+        paintMoneyDetail_(mount);
+      });
+    });
+    paintMoneyDetail_(mount);
+  }
+
+  // 2026-12-22 사용자 지시: TOP10 업종을 누르면 바로 아래에 구성 종목을 같은 세로 표로 보인다. 시세는 아래 업종 목록과 같은 자료를 쓴다.
+  function paintMoneyDetail_(mount) {
+    var detail = mount.querySelector('[data-money-detail]');
+    if (!detail) return;
+    var pick = mount.__mtMoneyPick;
+    var row = pick == null ? null : (mount.__mtMoneyRows || [])[pick];
+    Array.prototype.forEach.call(mount.querySelectorAll('[data-money-pick]'), function (button) {
+      var on = Number(button.getAttribute('data-money-pick')) === pick;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-expanded', String(on));
+    });
+    detail.hidden = !row;
+    if (!row) { detail.innerHTML = ''; return; }
+    // 순위를 만든 구성 종목이 응답에 함께 온다(row.stocks).
+    var items = (row.stocks || []).map(function (stock) {
+      return { code: String(stock.code), name: String(stock.name || stock.code), price: Number(stock.price),
+        changeRate: stock.change_rate == null ? null : Number(stock.change_rate), tradingValue: Number(stock.trade_amount) };
+    }).sort(function (a, b) { return (b.tradingValue || 0) - (a.tradingValue || 0); });
+    detail.innerHTML = '<div class="mt-money-detail-head"><strong>' + escapeHtml(row.industry) + '</strong> <span>' + items.length + '종목'
+      + '</span></div>'
+      + (items.length ? stockTableHtml_([{ sector: row.industry, rows: items }], detail.clientWidth) : '<p class="mt-hint">표시할 종목이 없습니다.</p>');
+    Array.prototype.forEach.call(detail.querySelectorAll('[data-all-stock-code]'), function (el) {
+      el.addEventListener('click', function () {
+        global.location.href = '/page/stock-search?code=' + encodeURIComponent(el.getAttribute('data-all-stock-code')) + '&name=' + encodeURIComponent(el.getAttribute('data-all-stock-name'));
+      });
+    });
   }
 
   function loadMoneyStrip_(container) {
@@ -4746,7 +4784,13 @@
     return price - Math.round(prev / tick) * tick;
   }
 
-  function stockTableHtml_(groups) {
+  // 폭이 넓으면 HTS 창을 나란히 띄운 것처럼 표를 여러 열로 나눠 위에서 아래로 읽는다.
+  var HTS_COLUMN_MIN = 400;
+  function htsColumnCount_(width) {
+    return Math.max(1, Math.min(4, Math.floor((Number(width) || 0) / HTS_COLUMN_MIN)));
+  }
+
+  function stockTableHtml_(groups, width) {
     function rowHtml(item) {
       var rate = item.changeRate == null ? NaN : Number(item.changeRate);
       var direction = rate > 0 ? 'is-up' : rate < 0 ? 'is-down' : 'is-flat';
@@ -4761,7 +4805,8 @@
         + '<span class="mt-hts-amount">' + (amount > 0 ? formatFlowAmount_(amount) : '-') + '</span>'
         + '</button>';
     }
-    return groups.map(function (group) {
+    var entries = [];
+    groups.forEach(function (group) {
       var labels = [];
       var bySub = Object.create(null);
       group.rows.forEach(function (item) {
@@ -4769,13 +4814,34 @@
         if (!bySub[label]) { bySub[label] = []; labels.push(label); }
         bySub[label].push(item);
       });
-      return labels.map(function (label) {
+      labels.forEach(function (label) {
         var rows = bySub[label];
-        var up = rows.filter(function (item) { return Number(item.changeRate) > 0; }).length;
-        var down = rows.filter(function (item) { return Number(item.changeRate) < 0; }).length;
-        return '<div class="mt-hts-band"><b>' + escapeHtml(label) + '</b><span><em class="is-up">▲' + up + '</em><em class="is-down">▼' + down + '</em></span></div>' + rows.map(rowHtml).join('');
-      }).join('');
-    }).join('');
+        var band = { label: label,
+          up: rows.filter(function (item) { return Number(item.changeRate) > 0; }).length,
+          down: rows.filter(function (item) { return Number(item.changeRate) < 0; }).length };
+        entries.push({ band: band });
+        rows.forEach(function (item) { entries.push({ band: band, item: item }); });
+      });
+    });
+    function bandHtml(band, continued) {
+      return '<div class="mt-hts-band"><b>' + escapeHtml(band.label) + (continued ? ' (계속)' : '') + '</b><span><em class="is-up">▲' + band.up + '</em><em class="is-down">▼' + band.down + '</em></span></div>';
+    }
+    // 열이 너무 짧게 쪼개지지 않게 한 열은 최소 15줄로 한다.
+    var count = Math.max(1, Math.min(htsColumnCount_(width), Math.ceil(entries.length / 15)));
+    var size = Math.ceil(entries.length / count);
+    var columns = [];
+    var start = 0;
+    while (start < entries.length) {
+      var end = columns.length === count - 1 ? entries.length : Math.min(entries.length, start + size);
+      // 띠만 열 끝에 남으면 다음 열로 넘긴다.
+      if (end < entries.length && end - 1 > start && !entries[end - 1].item) end -= 1;
+      var html = entries[start].item ? bandHtml(entries[start].band, true) : '';
+      for (var i = start; i < end; i++) html += entries[i].item ? rowHtml(entries[i].item) : bandHtml(entries[i].band, false);
+      columns.push('<div class="mt-hts"><div class="mt-hts-head" aria-hidden="true"><span>종목명</span><span>현재가</span><span>대비</span><span>등락률</span><span>거래대금</span></div>' + html + '</div>');
+      start = end;
+    }
+    var track = columns.length > 1 ? 'repeat(' + columns.length + ',minmax(0,1fr))' : 'minmax(0,660px)';
+    return '<div class="mt-hts-columns" style="grid-template-columns:' + track + '">' + columns.join('') + '</div>';
   }
 
   // 섹터는 전체 폭으로 세로로 쌓고, 각 섹터 안의 종목은 짧은 한 줄로 비교한다.
@@ -5023,8 +5089,8 @@
           nav.scrollTop = scroll; nav.scrollLeft = scrollX;
           var shown = searching ? groups : groups.filter(function (group) { return group.sector === selected; });
           if (shown.length) {
-            grid.innerHTML = '<div class="mt-hts"><div class="mt-hts-head" aria-hidden="true"><span>종목명</span><span>현재가</span><span>대비</span><span>등락률</span><span>거래대금</span></div>'
-              + stockTableHtml_(shown.map(function (group) { return { sector: group.sector, rows: visibleItems_([group]) }; })) + '</div>';
+            grid.innerHTML = stockTableHtml_(shown.map(function (group) { return { sector: group.sector, rows: visibleItems_([group]) }; }), grid.clientWidth);
+            panel.__htsColumns = htsColumnCount_(grid.clientWidth);
           }
           Array.prototype.forEach.call(nav.querySelectorAll('[data-sector-pick]'), function (button) {
             button.addEventListener('click', function () {
@@ -5083,7 +5149,16 @@
             });
           });
         }
-        if (options.readOnly) paintSplit(groups);
+        if (options.readOnly) {
+          paintSplit(groups);
+          if (panel.__htsResize) global.removeEventListener('resize', panel.__htsResize);
+          panel.__htsResize = function () {
+            if (!grid.clientWidth || htsColumnCount_(grid.clientWidth) === panel.__htsColumns) return;
+            paintSplit(filteredGroups());
+            wireCards();
+          };
+          global.addEventListener('resize', panel.__htsResize);
+        }
         wireCards();
         var pickerButton = panel.querySelector('[data-theme-picker-open]');
         if (pickerButton) pickerButton.addEventListener('click', function () { openThemePicker_(panel); });
