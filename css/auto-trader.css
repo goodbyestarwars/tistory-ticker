@@ -450,6 +450,17 @@ html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
 #auto-trader .at-vault.is-ok .v-door { animation: atDoorOpen .8s .85s cubic-bezier(.45,0,.25,1) both; }
 #auto-trader .at-vault.is-ok .v-camera { animation: atVaultEnter 1s 1.55s cubic-bezier(.55,0,.6,1) both; }
 #auto-trader .at-vault.is-ok .v-flash { animation: atVaultFlash .5s 2.1s ease-in both; }
+/* 2026-12-23 사용자 지시: 틀리면 둥근 금고문 전체(틀·판·리벳·막대·핸들)가 빨갛게 */
+#auto-trader .at-vault.is-denied .at-vault-svg .v-frame { stroke: #b31b1b; }
+#auto-trader .at-vault.is-denied .at-vault-svg .v-plate { fill: #9c1414; stroke: #ff6a5c; }
+#auto-trader .at-vault.is-denied .at-vault-svg .v-step { fill: rgba(60,0,0,.4); stroke: #ff6a5c; }
+#auto-trader .at-vault.is-denied .at-vault-svg .v-rivets circle { fill: #ff8a7a; stroke: #5a0707; }
+#auto-trader .at-vault.is-denied .at-vault-svg .v-rod { stroke: #d32a22; }
+#auto-trader .at-vault.is-denied .at-vault-svg .v-bolt rect { fill: #d32a22; }
+#auto-trader .at-vault.is-denied .at-vault-svg .v-wheel-face { fill: #b81a17; }
+#auto-trader .at-vault.is-denied .at-vault-svg .v-spokes line { stroke: #ff8a7a; }
+#auto-trader .at-vault.is-denied .at-vault-svg .v-hub { fill: #ff5347; }
+#auto-trader .at-vault.is-denied .at-vault-svg .v-side rect { fill: #8f1212; }
 #auto-trader .at-vault.is-denied .v-alarm { animation: atVaultAlarm .9s ease-out both; }
 #auto-trader .at-vault.is-denied .at-vault-wrap { animation: atVaultShake .38s; }
 #auto-trader .at-vault.is-denied h2 { color: #e5343d; }
