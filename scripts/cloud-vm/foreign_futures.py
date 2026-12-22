@@ -186,7 +186,7 @@ def _kis_cme_realtime(sym):
             'high': quote['high'], 'low': quote['low'], 'traded_at': quote['observed_at'], 'market_status': 'OPEN'}
 
 
-YAHOO_CME = {'NASDAQ100': 'NQ=F', 'SP500': 'ES=F', 'DOW': 'YM=F'}
+YAHOO_CME = {'NASDAQ100': 'NQ=F', 'SP500': 'ES=F', 'DOW': 'YM=F', 'WTI': 'CL=F'}
 _YAHOO_MAX_AGE_SEC = 30 * 60
 
 

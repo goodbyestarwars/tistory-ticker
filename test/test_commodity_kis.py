@@ -34,6 +34,19 @@ class CommodityKisTest(unittest.TestCase):
                  line('YMH27', 'Mini Dow($5)-202703', '1'), line('NQH27', 'E-mini Nasdaq100-202703', '1', 'ICE')]
         self.assertEqual(commodity_kis.parse_cme_front_codes(lines), {'NASDAQ100': 'NQH27', 'SP500': 'ESH27', 'DOW': 'YMH27'})
 
+    def test_wti_uses_micro_contract_scaled_and_ignores_index_denial(self):
+        now = datetime.now(commodity_kis.KST)
+        sample = {'proc_date': now.strftime('%Y%m%d'), 'proc_time': now.strftime('%H%M%S'),
+                  'last_price': '8406', 'prev_price': '8178', 'prev_diff_rate': '2.79',
+                  'high_price': '8507', 'low_price': '8117', 'exch_cd': 'CME'}
+        with patch.object(commodity_kis, 'front_cme_codes', return_value={'WTI': 'MCLG27'}), \
+                patch.object(commodity_kis, '_cme_denied_until', [float('inf')]), \
+                patch.object(commodity_kis, '_request', return_value={'output1': sample}):
+            quote = commodity_kis.fetch_cme_quote('WTI')
+        self.assertAlmostEqual(quote['price'], 84.06)
+        self.assertAlmostEqual(quote['change'], 2.28)
+        self.assertAlmostEqual(quote['change_rate'], 2.79)
+
     def test_cme_quote_requires_cme_exchange(self):
         now = datetime.now(commodity_kis.KST)
         sample = {'proc_date': now.strftime('%Y%m%d'), 'proc_time': now.strftime('%H%M%S'),

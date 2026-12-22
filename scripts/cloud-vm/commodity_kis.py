@@ -53,9 +53,11 @@ CME_FRONT = {
     'NASDAQ100': ('NQ', 'E-mini Nasdaq100-'),
     'SP500': ('ES', 'E-mini S&P500-'),
     'DOW': ('YM', 'Mini Dow($5)-'),
+    # 2026-12-22: WTI는 일반 CL이 HTTP 500이라 1/10 크기 마이크로 WTI(MCL, 가격 동일)를 쓴다(운영 계정 실측).
+    'WTI': ('MCL', 'Micro Crude Oil-'),
 }
 _cme_master = {'codes': {}, 'checked': 0}
-_cme_denied_until = [0.0]
+_cme_denied_until = [0.0]   # 지수선물용. WTI는 거래소 시세 권한이 달라 지수 거절의 영향을 받지 않는다.
 
 
 def parse_cme_front_codes(lines):
@@ -94,7 +96,7 @@ def front_cme_codes():
 def fetch_cme_quote(key):
     """CME 지수선물(NASDAQ100·SP500·DOW) KIS 현재가. 못 받으면 None(호출부가 다른 경로를 쓴다)."""
     # 계정이 CME(CBOT 서브거래소) 시세를 신청하지 않으면(EGW00552) 매 주기 같은 거절을 반복하므로 6시간 건너뛴다.
-    if time.time() < _cme_denied_until[0]:
+    if key != 'WTI' and time.time() < _cme_denied_until[0]:
         return None
     code = front_cme_codes().get(key)
     if not code:
@@ -104,12 +106,18 @@ def fetch_cme_quote(key):
     try:
         quote = fetch_price(code, exchange='CME', why=why)
     except Exception as exc:
-        if 'EGW00552' in str(exc):
+        if 'EGW00552' in str(exc) and key != 'WTI':
             _cme_denied_until[0] = time.time() + 6 * 3600
         log.warning('KIS CME quote unavailable: %s code=%s error=%s', key, code, exc)
         return None
     if not quote:
         log.warning('KIS CME quote rejected: %s code=%s reason=%s', key, code, '; '.join(why) or 'empty response')
+    elif key == 'WTI':
+        # KIS는 원유 가격을 100배 정수로 준다(8406 = 84.06달러). 범위를 벗어나면 단위가 바뀐 것으로 보고 버린다.
+        quote = dict(quote, **{k: quote[k] / 100 for k in ('price', 'change', 'high', 'low')})
+        if not 10 <= quote['price'] <= 500:
+            log.warning('KIS WTI quote rejected: unexpected scale price=%s', quote['price'])
+            return None
     return quote
 
 

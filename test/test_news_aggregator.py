@@ -508,3 +508,13 @@ class TranslationOffRequestPathTest(unittest.TestCase):
         """get_general_news의 캐시 히트 경로가 allow_fetch=False로 부르는지 고정한다."""
         source = inspect.getsource(news_aggregator.get_general_news)
         self.assertIn('allow_fetch=False', source)
+
+
+class StaleNewsTests(unittest.TestCase):
+    def test_expired_cache_is_returned_without_waiting_for_providers(self):
+        cached = [{'title': '저장된 뉴스', 'link': 'https://example.com/a'}]
+        with mock.patch.object(news_aggregator, '_general_news_cache', (time.time() - 3600, cached)), \
+                mock.patch.object(news_aggregator, '_refresh_in_background') as refresh, \
+                mock.patch.object(news_aggregator, 'get_official_news', side_effect=AssertionError('blocked')):
+            self.assertEqual(news_aggregator.get_general_news(limit=5), cached)
+        self.assertEqual(refresh.call_args[0][0], 'general')
