@@ -10,25 +10,13 @@
 
   var STORAGE_KEY = 'home_dashboard_layout_v2';
   var WATCHLIST_KEY = 'wl_codes_v1';
-  var WATCHLIST_QUOTES_CACHE_KEY = 'home_watchlist_quotes_v1';
   // 2026-08-25: 미국 주요일정은 DART와 같은 응답을 공유하므로
   // 출처/시장 필터를 엄격하게 적용한다. 기존 캐시에 남아 있던 국내 공시
   // 오분류를 재사용하지 않도록 버전을 올린다.
   var US_SCHEDULE_CACHE_KEY = 'home_us_schedule_v2';
   var WATCHLIST_DISCLOSURES_URL = 'https://goodbyestar.cloud/watchlist/disclosures';
-  var GOOGLE_AUTH_START_URL = 'https://goodbyestar.cloud/auth/google/start';
   var EARNINGS_CALENDAR_URL = 'https://goodbyestar.cloud/earnings-calendar';
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
-  // 2026-07-31: 홈 MY 카드도 /page/watchlist(js/watchlist.js)와 동일한 VM 실시간 체결가
-  // WebSocket 중계에 연결한다 - 페이지 로드 시 1회 GAS 조회 후 갱신이 없던 것을 보완.
-  var REALTIME_QUOTES_URL = 'wss://goodbyestar.cloud/ws/quotes';
-  var REALTIME_RECONNECT_MS = 5000;
-  var REALTIME_FALLBACK_MS = 15000;
-  var myRealtimeSocket = null;
-  var myRealtimeReconnectTimer = null;
-  var myRealtimeKeepaliveTimer = null;
-  var myRealtimeFallbackTimer = null;
-  var myRealtimeGeneration = 0;
   var disclosureMarket = null;
   var disclosureMarketTimer = null;
   var disclosureModal = null;
@@ -52,8 +40,6 @@
   var grid = null;
   var settingsPanel = null;
   var registry = {};
-  var draggingNode = null;
-  var touchState = null;
   // 로그인 설정 저장소가 생기면 init({ layoutStorage: { get, set } })만 교체하면 된다.
   var layoutStorage = {
     get: function () { return safeStorageGet(STORAGE_KEY); },
@@ -99,40 +85,11 @@
     return { order: order, hidden: hidden };
   }
 
-  function currentState() {
-    return {
-      order: Array.prototype.map.call(grid.querySelectorAll(':scope > .home-widget'), function (node) {
-        return node.getAttribute('data-widget-id');
-      }),
-      hidden: Array.prototype.filter.call(grid.querySelectorAll(':scope > .home-widget'), function (node) {
-        return node.hidden;
-      }).map(function (node) {
-        return node.getAttribute('data-widget-id');
-      })
-    };
-  }
-
-  function saveState() {
-    layoutStorage.set(JSON.stringify(currentState()));
-  }
-
   function decorate(node, id, size) {
     node.classList.add('home-widget', 'home-widget--' + size);
     node.setAttribute('data-widget-id', id);
     node.setAttribute('data-widget-label', LABELS[id]);
     registry[id] = node;
-  }
-
-  function myCardHtml() {
-    return '<article class="card home-mini-card home-my-card">'
-      + '<div class="home-card-heading"><div><strong>MY</strong><span>관심종목</span></div></div>'
-      + '<div class="home-my-list" id="homeMyList"><p class="home-card-state">' + global.NineUI.spinner() + '관심종목을 확인하는 중...</p></div>'
-      + '<button type="button" class="home-card-more" data-open-global-watchlist>관심종목 열기 →</button>'
-      + '</article>';
-  }
-
-  function buildToolbar() {
-    return null;
   }
 
   function buildRegistry(options) {
@@ -201,61 +158,6 @@
     refreshSettings();
   }
 
-  function closeWidgetMenus(except) {
-    grid.querySelectorAll('.home-widget-menu').forEach(function (menu) {
-      if (menu === except) return;
-      menu.hidden = true;
-      var button = menu.parentNode.querySelector('.home-widget-menu-button');
-      if (button) button.setAttribute('aria-expanded', 'false');
-    });
-  }
-
-  function captureRects() {
-    var rects = {};
-    grid.querySelectorAll(':scope > .home-widget:not([hidden])').forEach(function (node) {
-      var rect = node.getBoundingClientRect();
-      rects[node.getAttribute('data-widget-id')] = { left: rect.left, top: rect.top };
-    });
-    return rects;
-  }
-
-  function animateFrom(rects) {
-    grid.querySelectorAll(':scope > .home-widget:not([hidden])').forEach(function (node) {
-      var id = node.getAttribute('data-widget-id');
-      var before = rects[id];
-      if (!before) return;
-      var after = node.getBoundingClientRect();
-      var x = before.left - after.left;
-      var y = before.top - after.top;
-      if (!x && !y) return;
-      node.style.transition = 'none';
-      node.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-      requestAnimationFrame(function () {
-        node.style.transition = 'transform .24s ease, box-shadow .2s ease, opacity .2s ease';
-        node.style.transform = '';
-        setTimeout(function () {
-          node.style.transition = '';
-          node.style.transform = '';
-        }, 260);
-      });
-    });
-  }
-
-  function moveRelative(node, target, beforeTarget) {
-    if (!node || !target || node === target) return;
-    var rects = captureRects();
-    grid.insertBefore(node, beforeTarget ? target : target.nextSibling);
-    animateFrom(rects);
-  }
-
-  function moveToEdge(node, edge) {
-    var rects = captureRects();
-    if (edge === 'top') grid.insertBefore(node, grid.firstElementChild);
-    else grid.appendChild(node);
-    animateFrom(rects);
-    saveState();
-  }
-
   function refreshSettings() {
     if (!settingsPanel) return;
     var list = settingsPanel.querySelector('.home-hidden-widgets');
@@ -265,119 +167,6 @@
         return '<button type="button" data-restore-widget="' + id + '">' + LABELS[id] + ' 다시 표시</button>';
       }).join('')
       : '<span>숨긴 카드가 없습니다.</span>';
-  }
-
-  function hideWidget(node) {
-    node.hidden = true;
-    closeWidgetMenus();
-    saveState();
-    refreshSettings();
-  }
-
-  function wireMenus(toolbar) {
-    grid.addEventListener('click', function (event) {
-      var menuButton = event.target.closest ? event.target.closest('.home-widget-menu-button') : null;
-      if (menuButton) {
-        var menu = menuButton.parentNode.querySelector('.home-widget-menu');
-        var open = menu.hidden;
-        closeWidgetMenus(menu);
-        menu.hidden = !open;
-        menuButton.setAttribute('aria-expanded', String(open));
-        return;
-      }
-      var action = event.target.closest ? event.target.closest('[data-widget-action]') : null;
-      if (!action) return;
-      var node = action.closest('.home-widget');
-      var type = action.getAttribute('data-widget-action');
-      if (type === 'hide') hideWidget(node);
-      else moveToEdge(node, type);
-      closeWidgetMenus();
-    });
-
-    document.addEventListener('click', function (event) {
-      if (!event.target.closest('.home-widget-actions')) closeWidgetMenus();
-    });
-  }
-
-  function targetFromPoint(x, y) {
-    var element = document.elementFromPoint(x, y);
-    return element && element.closest ? element.closest('.home-widget') : null;
-  }
-
-  function reorderAtPoint(node, target, x, y) {
-    if (!target || target === node || target.parentNode !== grid) return;
-    var rect = target.getBoundingClientRect();
-    var sameRow = Math.abs(rect.top - node.getBoundingClientRect().top) < Math.min(rect.height, node.getBoundingClientRect().height) / 2;
-    var before = sameRow ? x < rect.left + rect.width / 2 : y < rect.top + rect.height / 2;
-    moveRelative(node, target, before);
-  }
-
-  function wireDrag() {
-    grid.querySelectorAll('.home-widget-drag').forEach(function (handle) {
-      handle.addEventListener('dragstart', function (event) {
-        draggingNode = handle.closest('.home-widget');
-        draggingNode.classList.add('is-dragging');
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', draggingNode.getAttribute('data-widget-id'));
-        closeWidgetMenus();
-      });
-      handle.addEventListener('dragend', function () {
-        if (draggingNode) draggingNode.classList.remove('is-dragging');
-        draggingNode = null;
-        saveState();
-      });
-      handle.addEventListener('pointerdown', function (event) {
-        if (typeof event.button === 'number' && event.button !== 0) return;
-        var node = handle.closest('.home-widget');
-        if (handle.setPointerCapture) {
-          try { handle.setPointerCapture(event.pointerId); } catch (err) { /* 구형 브라우저는 캡처 없이 진행 */ }
-        }
-        touchState = {
-          node: node,
-          pointerId: event.pointerId,
-          active: event.pointerType !== 'touch',
-          timer: null
-        };
-        if (touchState.active) node.classList.add('is-dragging');
-        else {
-          touchState.timer = setTimeout(function () {
-            if (!touchState || touchState.node !== node) return;
-            touchState.active = true;
-            node.classList.add('is-dragging', 'is-touch-dragging');
-            if (navigator.vibrate) navigator.vibrate(20);
-          }, 450);
-        }
-      });
-      handle.addEventListener('pointermove', function (event) {
-        if (!touchState || touchState.pointerId !== event.pointerId || !touchState.active) return;
-        event.preventDefault();
-        reorderAtPoint(touchState.node, targetFromPoint(event.clientX, event.clientY), event.clientX, event.clientY);
-      }, { passive: false });
-      function endTouch(event) {
-        if (!touchState || touchState.pointerId !== event.pointerId) return;
-        clearTimeout(touchState.timer);
-        if (handle.releasePointerCapture) {
-          try { handle.releasePointerCapture(event.pointerId); } catch (err) { /* 이미 해제된 경우 무시 */ }
-        }
-        touchState.node.classList.remove('is-dragging', 'is-touch-dragging');
-        if (touchState.active) saveState();
-        touchState = null;
-      }
-      handle.addEventListener('pointerup', endTouch);
-      handle.addEventListener('pointercancel', endTouch);
-    });
-
-    grid.addEventListener('dragover', function (event) {
-      if (!draggingNode) return;
-      event.preventDefault();
-      event.dataTransfer.dropEffect = 'move';
-      reorderAtPoint(draggingNode, targetFromPoint(event.clientX, event.clientY), event.clientX, event.clientY);
-    });
-    grid.addEventListener('drop', function (event) {
-      if (!draggingNode) return;
-      event.preventDefault();
-      saveState();
-    });
   }
 
   function readWatchlist() {
@@ -395,177 +184,7 @@
     //
   }
 
-  function formatPrice(value) {
-    var number = Number(value);
-    return isNaN(number) ? '-' : number.toLocaleString('ko-KR') + '원';
-  }
-
-  function quoteDirection(quote) {
-    var rate = Number(quote && quote.changeRate);
-    if (!isNaN(rate) && rate !== 0) return rate;
-    var change = Number(quote && quote.change);
-    return isNaN(change) ? 0 : change;
-  }
-
-  function renderMyRows(list, quotes) {
-    var mount = document.getElementById('homeMyList');
-    if (!mount) return;
-    if (!list.length) {
-      mount.innerHTML = '<p class="home-card-state">등록한 관심종목이 없습니다.</p>';
-      return;
-    }
-    mount.innerHTML = list.map(function (item) {
-      var quote = quotes && quotes[item.code];
-      var rate = quote ? Number(quote.changeRate) : null;
-      var direction = quote ? quoteDirection(quote) : 0;
-      var tone = direction > 0 ? 'home-positive' : direction < 0 ? 'home-negative' : 'home-neutral';
-      var arrow = direction > 0 ? '▲' : direction < 0 ? '▼' : '';
-      var rateText = rate == null || isNaN(rate) ? '데이터 확인 중' : arrow + Math.abs(rate).toFixed(2) + '%';
-      return '<a class="home-my-row" data-code="' + escapeHtml(item.code) + '" href="/page/stock-search?code=' + encodeURIComponent(item.code)
-        + '&name=' + encodeURIComponent(item.name) + '">'
-        + '<span class="home-my-name"><strong>' + escapeHtml(item.name) + '</strong></span>'
-        + '<span class="home-my-quote"><small data-field="price">' + (quote ? formatPrice(quote.price) : '현재가 확인 중') + '</small>'
-        + '<em class="' + tone + '" data-field="change">' + rateText + '</em></span></a>';
-    }).join('');
-  }
-
-  function cssEscape(value) {
-    return String(value).replace(/["\\]/g, '\\$&');
-  }
-
-  // WebSocket 틱마다 목록 전체를 다시 그리지 않고 해당 종목 행의 가격/등락률 텍스트만 갱신한다.
-  // 2026-09-14: 서버가 KIS 실시간 등록 자리(40)에 못 넣은 종목을 `coverage`로 알려준다. 그
-  // 종목은 서버가 REST 통합 시세로 약 15초마다 채워 보내므로 행에 "지연"을 표시한다.
-  function markDelayedMyRows(delayed) {
-    var mount = document.getElementById('homeMyList');
-    if (!mount) return;
-    var map = {};
-    (delayed || []).forEach(function (code) { map[code] = true; });
-    var rows = mount.querySelectorAll('.home-my-row[data-code]');
-    for (var i = 0; i < rows.length; i++) {
-      rows[i].classList.toggle('is-delayed', !!map[rows[i].getAttribute('data-code')]);
-    }
-  }
-
-  function updateMyRow(code, quote) {
-    var mount = document.getElementById('homeMyList');
-    if (!mount) return;
-    var row = mount.querySelector('.home-my-row[data-code="' + cssEscape(code) + '"]');
-    if (!row) return;
-    var rate = Number(quote.changeRate);
-    var direction = quoteDirection(quote);
-    var tone = direction > 0 ? 'home-positive' : direction < 0 ? 'home-negative' : 'home-neutral';
-    var arrow = direction > 0 ? '▲' : direction < 0 ? '▼' : '';
-    var rateText = isNaN(rate) ? '데이터 확인 중' : arrow + Math.abs(rate).toFixed(2) + '%';
-    var priceEl = row.querySelector('[data-field="price"]');
-    var changeEl = row.querySelector('[data-field="change"]');
-    if (priceEl) priceEl.textContent = formatPrice(quote.price);
-    if (changeEl) { changeEl.textContent = rateText; changeEl.className = tone; }
-  }
-
   // ---- 실시간 체결가(WebSocket, js/watchlist.js와 동일 패턴) ----
-
-  function stopMyRealtime() {
-    myRealtimeGeneration += 1;
-    clearTimeout(myRealtimeReconnectTimer);
-    clearInterval(myRealtimeKeepaliveTimer);
-    clearInterval(myRealtimeFallbackTimer);
-    myRealtimeReconnectTimer = null;
-    myRealtimeKeepaliveTimer = null;
-    myRealtimeFallbackTimer = null;
-    if (myRealtimeSocket) {
-      myRealtimeSocket.onclose = null;
-      myRealtimeSocket.close();
-      myRealtimeSocket = null;
-    }
-  }
-
-  function startMyRealtime(list) {
-    stopMyRealtime();
-    if (!list.length || document.hidden) return;
-
-    var generation = myRealtimeGeneration;
-    var encodedCodes = list.map(function (item) { return encodeURIComponent(item.code); }).join(',');
-
-    // NXT 장 전환 때 upstream websocket이 잠시 조용하거나 중계가 재접속 중이어도
-    // 현재가를 계속 갱신한다. 목록 전체를 다시 그리지 않고 값이 있는 행만 수정한다.
-    myRealtimeFallbackTimer = setInterval(function () {
-      if (generation !== myRealtimeGeneration || document.hidden || !context || !context.fetchJson) return;
-      context.fetchJson(context.gasUrl + '?codes=' + list.map(function (item) {
-        return encodeURIComponent(item.code);
-      }).join(','), 10000).then(function (data) {
-        if (generation !== myRealtimeGeneration) return;
-        (Array.isArray(data) ? data : []).forEach(function (quote) {
-          if (quote && quote.code) updateMyRow(quote.code, quote);
-        });
-      }).catch(function () {});
-    }, REALTIME_FALLBACK_MS);
-
-    function connect() {
-      if (generation !== myRealtimeGeneration || document.hidden) return;
-
-      var socket;
-      try {
-        socket = new WebSocket(REALTIME_QUOTES_URL + '?codes=' + encodedCodes);
-      } catch (error) {
-        // WebView/브라우저가 WebSocket 생성 자체를 거부해도 GAS 폴백 갱신은 계속한다.
-        return;
-      }
-      myRealtimeSocket = socket;
-
-      socket.onmessage = function (event) {
-        if (generation !== myRealtimeGeneration) return;
-        try {
-          var quote = JSON.parse(event.data);
-          if (quote.type === 'quote' && quote.code) updateMyRow(quote.code, quote);
-          else if (quote.type === 'coverage') markDelayedMyRows(quote.delayed);
-        } catch (err) {}
-      };
-
-      socket.onopen = function () {
-        clearInterval(myRealtimeKeepaliveTimer);
-        myRealtimeKeepaliveTimer = setInterval(function () {
-          if (socket.readyState === WebSocket.OPEN) socket.send('ping');
-        }, 20000);
-      };
-
-      socket.onerror = function () {
-        socket.close();
-      };
-
-      socket.onclose = function () {
-        clearInterval(myRealtimeKeepaliveTimer);
-        myRealtimeKeepaliveTimer = null;
-        if (generation !== myRealtimeGeneration || document.hidden) return;
-        myRealtimeReconnectTimer = setTimeout(connect, REALTIME_RECONNECT_MS);
-      };
-    }
-
-    if ('WebSocket' in global) connect();
-  }
-
-  function loadMyWidget() {
-    var list = readWatchlist();
-    var codeKey = list.map(function (item) { return item.code; }).join(',');
-    var cached = readTimedCache(WATCHLIST_QUOTES_CACHE_KEY, 3 * 60 * 1000);
-    var cachedQuotes = cached && cached.codes === codeKey ? cached.data : null;
-    renderMyRows(list, cachedQuotes);
-    if (!list.length) { stopMyRealtime(); return; }
-    startMyRealtime(list);
-    if (!context.fetchJson) return;
-    context.fetchJson(context.gasUrl + '?codes=' + list.map(function (item) {
-      return encodeURIComponent(item.code);
-    }).join(','), 10000).then(function (data) {
-      var byCode = {};
-      (Array.isArray(data) ? data : []).forEach(function (quote) {
-        if (quote && quote.code) byCode[quote.code] = quote;
-      });
-      writeTimedCache(WATCHLIST_QUOTES_CACHE_KEY, byCode, { codes: codeKey });
-      renderMyRows(list, byCode);
-    }).catch(function () {
-      if (!cachedQuotes) renderMyRows(list, null);
-    });
-  }
 
   function shortDisclosure(title) {
     var rules = [
@@ -602,7 +221,7 @@
   }
 
   function disclosureHref(item) {
-    return String(item && item.link || '#');
+    return global.NineUI.safeUrl(item && item.link) || '#';
   }
 
   function closeDisclosureModal() {
@@ -931,7 +550,7 @@
     setDisclosureVisible(true);
     mount.classList.add('home-scoreboard-list');
     function renderItem(item) {
-      var link = isFinnhubLink(item.link) ? '' : String(item.link || '').trim();
+      var link = isFinnhubLink(item.link) ? '' : global.NineUI.safeUrl(item.link);
       var rowStart = link
         ? '<a class="home-disclosure-row home-us-schedule-row" href="' + escapeHtml(link) + '" target="_blank" rel="noopener" draggable="false">'
         : '<div class="home-disclosure-row home-us-schedule-row home-us-schedule-row-disabled" aria-disabled="true" data-external-link-blocked="finnhub">';

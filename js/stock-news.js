@@ -738,21 +738,6 @@
     return global.NineHttp.json(url, { timeoutMs: FETCH_TIMEOUT_MS });
   }
 
-  // 2026-07-27: "9Pay 증권" 개편 작업지시서 #10 - 텍스트 위주 나열형을 네이버 증권
-  // 뉴스·리서치 탭처럼 "큰 사진 1개 + 헤드라인 리스트" 상단 + 카드형 그리드 하단으로
-  // 재구성. 데이터(title/body/press/datetime/image/link)는 그대로라 GAS 변경은 불필요 -
-  // 이미 모든 뉴스 항목에 image 필드가 내려오고 있어(renderNews 원본 코드) 프론트
-  // 레이아웃만 바꾸면 된다.
-  var FEATURED_COUNT = 1;
-  var HEADLINE_COUNT = 4;
-
-  // item.datetime 형식 "YYYYMMDDHHmm" 기준 오늘 날짜(YYYYMMDD) - 로컬 타임존 사용(국내
-  // 종목 뉴스라 KST 사용자 기준으로 충분, 사이트 다른 날짜 로직도 별도 KST 변환 없음).
-  function todayYyyymmdd() {
-    var d = new Date();
-    return '' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-  }
-
   function normalizeDomesticNewsItem(item) {
     var raw = String(item && item.pubDate || '');
     var date = new Date(raw);
@@ -824,45 +809,6 @@
       + '<div class="app-news-body"><div class="app-news-meta"><b class="app-news-market app-news-market--한국">한국</b><b class="app-news-type app-news-type--뉴스">뉴스</b><small>' + escapeHtml(item.source || item.publisher || '') + '</small></div>'
       + '<strong>' + escapeHtml(item.title || '') + '</strong>'
       + '<div class="app-news-footer"><span class="app-news-open">상세 보기 ↗</span></div></div></article>';
-  }
-
-  // 2026-07-28 사용자 요청: "작은 미리보기(사진)+제목만 있어도 충분하다" - 큰 카드에만
-  // 있던 본문 스니펫(sn-news-snippet)을 빼서 헤드라인/그리드 카드와 동일하게 사진+제목+
-  // 출처/시각만 보여주도록 통일.
-  function buildFeaturedCard(item, idx) {
-    // 미리보기 이미지가 없으면 빈 회색 박스를 그리지 않고 제목만 보여준다
-    // (사용자 피드백 "미리보기 없으면 그냥 글만 보여줘" - 위젯 전체 개편 전 임시 조치).
-    return '<div class="sn-news-featured' + (item.image ? '' : ' sn-news-no-thumb') + '" data-idx="' + idx + '">'
-      + (item.image
-        ? '<img class="sn-news-featured-img" src="' + escapeAttr(item.image) + '" alt="" loading="lazy" />'
-        : '')
-      + '<div class="sn-news-featured-body">'
-      + '<div class="sn-news-featured-title">' + escapeHtml(item.title) + '</div>'
-      + '<div class="sn-news-meta"><span class="sn-news-time">' + formatDatetime(item.datetime) + '</span></div>'
-      + '</div>'
-      + '</div>';
-  }
-
-  function buildHeadlineItem(item, idx) {
-    return '<div class="sn-news-headline-item' + (item.image ? '' : ' sn-news-no-thumb') + '" data-idx="' + idx + '">'
-      + (item.image
-        ? '<img class="sn-news-headline-thumb" src="' + escapeAttr(item.image) + '" alt="" loading="lazy" />'
-        : '')
-      + '<div class="sn-news-headline-body">'
-      + '<div class="sn-news-headline-title">' + escapeHtml(item.title) + '</div>'
-      + '<div class="sn-news-meta"><span class="sn-news-time">' + formatDatetime(item.datetime) + '</span></div>'
-      + '</div>'
-      + '</div>';
-  }
-
-  function buildGridCard(item, idx) {
-    return '<div class="sn-news-grid-item' + (item.image ? '' : ' sn-news-no-thumb') + '" data-idx="' + idx + '">'
-      + (item.image
-        ? '<img class="sn-news-grid-thumb" src="' + escapeAttr(item.image) + '" alt="" loading="lazy" />'
-        : '')
-      + '<div class="sn-news-grid-title">' + escapeHtml(item.title) + '</div>'
-      + '<div class="sn-news-meta"><span class="sn-news-time">' + formatDatetime(item.datetime) + '</span></div>'
-      + '</div>';
   }
 
   // 작업지시서는 "반도체/AI/바이오/자동차/금융" 같은 고정 5개 카테고리를 예시로 들었지만

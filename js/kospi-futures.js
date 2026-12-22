@@ -32,7 +32,6 @@
 
   var CONTAINER_SELECTOR = '#kospi-futures';
   var FUTURES_API = 'https://goodbyestar.cloud/futures';
-  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var FETCH_TIMEOUT_MS = 10000;
   // 분봉 응답은 심볼당 최대 1500봉(db_schema.load_future_chart_minute)이라 일봉보다 훨씬 커서
   // 10초로는 장중에 자주 타임아웃됐다(2026-07-31 "시간이 너무 오래걸려서 뜬다" 신고) -
@@ -43,7 +42,6 @@
   // 최소 이 간격으로만 재요청한다(재시도 버튼처럼 사용자가 직접 요청하면 즉시 재요청).
   var MINUTE_MIN_REFETCH_MS = 60000;
   var REFRESH_INTERVAL_MS = 30000;
-  var LWC_CDN = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var CHART_HEIGHT = 230;
   // Lightweight Charts는 UNIX 타임스탬프의 시:분을 표시할 때 항상 UTC 기준으로 읽는다(라이브러리
   // 문서화된 동작 - js/stock-search.js가 2026-08-05에 분봉 X축에서 먼저 확인·수정한 것과 동일
@@ -90,7 +88,6 @@
     try { localStorage.setItem(collapseKey(chartKey), collapsed ? '1' : '0'); } catch (err) { /* 무시 */ }
   }
 
-  var lwcLoadPromise = null;
   var chartInstances = {}; // key -> { chart, series }
   var drawingStates = {};
   var themeObserver = null;
@@ -114,20 +111,8 @@
   var panelState = {};
   CHARTS.forEach(function (c) { panelState[c.key] = { interval: c.intervals[0] === 'minute' ? 'day' : c.intervals[0], dayItem: null, minuteRows: null }; });
 
-  function loadLightweightCharts() {
-    if (global.LightweightCharts) return Promise.resolve(global.LightweightCharts);
-    // 공용 로더(skin-shell.js)가 있으면 그쪽 약속을 쓴다 - 다른 모듈과 같은 스크립트를 두 번 받지 않는다.
-    if (global.NineUI && global.NineUI.loadChartLibrary) return global.NineUI.loadChartLibrary();
-    if (lwcLoadPromise) return lwcLoadPromise;
-    lwcLoadPromise = new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = LWC_CDN;
-      s.onload = function () { resolve(global.LightweightCharts); };
-      s.onerror = function () { lwcLoadPromise = null; reject(new Error('차트 라이브러리 로드 실패')); };
-      document.head.appendChild(s);
-    });
-    return lwcLoadPromise;
-  }
+  // 차트 라이브러리는 공용 로더(skin-shell.js NineUI) 한 곳에서만 받는다(버전·무결성 해시 단일 출처).
+  function loadLightweightCharts() { return global.NineUI.loadChartLibrary(); }
 
   // 티스토리 페이지 HTML에서 전용 CSS <link>가 빠져도 옵션 프로파일 100개 행이 일반
   // 블록으로 풀려 페이지가 수만 px까지 늘어나지 않도록 스크립트가 자기 스타일을 보장한다.

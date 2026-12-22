@@ -98,6 +98,10 @@ quant-autotrade/**/order_names.json
 quant-autotrade/**/order_fills.json
 scripts/cloud-vm/us_options_volume_history.json
 
+# Screen access policy state (VM only; 2026-12-11에 테스트 산출물이 잘못 커밋됐던 것을 제거)
+**/access_policy_state.json
+**/access_policy_state.json.lock
+
 # Private member allowlist and administrator audit (VM only)
 **/access_members_state.json
 **/access_members_state.json.lock

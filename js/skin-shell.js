@@ -524,8 +524,10 @@
     });
   }
   /* 차트 라이브러리(Lightweight Charts) 공용 로더. chart-core.js 와 같은 약속(__nineChartLoads.lwc)을 써서
-     화면 모듈 여러 개가 동시에 불러도 스크립트를 한 번만 받는다. 버전은 chart-core.js 의 LWC_URL 과 같아야 한다. */
+     화면 모듈 여러 개가 동시에 불러도 스크립트를 한 번만 받는다. 버전은 chart-core.js 의 LWC_URL 과 같아야 한다.
+     LWC_SRI: 외부 CDN 파일이 바뀌거나 변조되면 브라우저가 실행을 거부한다(2026-12-23). 버전을 올리면 해시도 새로 계산한다. */
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
+  var LWC_SRI = 'sha384-q1KYLSKHgBnW5tWYGGR8+6YV4/iPy31dILoF2I1OD7XiVUvHEp/TaxIQVmB0j3R2';
   function loadChartLibrary() {
     if (global.LightweightCharts) return Promise.resolve(global.LightweightCharts);
     var loads = global.__nineChartLoads = global.__nineChartLoads || {};
@@ -534,7 +536,7 @@
     loads.lwc = new Promise(function (resolve, reject) {
       function inject() {
         var tag = global.document.createElement('script');
-        tag.src = LWC_URL; tag.async = true; tag.setAttribute('data-nine-chart', 'lwc');
+        tag.integrity = LWC_SRI; tag.crossOrigin = 'anonymous'; tag.src = LWC_URL; tag.async = true; tag.setAttribute('data-nine-chart', 'lwc');
         tag.onload = function () { resolve(global.LightweightCharts); };
         tag.onerror = function () { tag.remove(); loads.lwc = null; reject(new Error('차트 라이브러리 로드 실패')); };
         global.document.head.appendChild(tag);

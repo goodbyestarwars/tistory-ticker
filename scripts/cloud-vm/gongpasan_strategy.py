@@ -95,12 +95,6 @@ def trading_value_series(df):
     return df['close'] * df['volume']
 
 
-def _pct_range(series, window):
-    roll_max = series.rolling(window).max()
-    roll_min = series.rolling(window).min()
-    return (roll_max - roll_min) / roll_min * 100
-
-
 def _pullback_entry_flags(breakout, low, close, sma20):
     """[호환용 - angle_momentum_pullback_variant_scan.py가 그대로 재사용하므로 2026-10-04 이전 규칙(20일선 +-2%, 40봉, 지지 실패 시 재감시) 유지]
     돌파(오돌이) 이후 처음으로 20일선에 닿아 지지받는 캔들만 True로 표시한다(스킬 §3:

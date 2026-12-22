@@ -168,11 +168,6 @@ def parse_strategy_yaml(text):
     return data
 
 
-def load_strategy_file(path):
-    with open(path, 'r', encoding='utf-8') as f:
-        return parse_strategy_yaml(f.read())
-
-
 def _validate(data):
     if not isinstance(data, dict):
         raise StrategyError('.kis.yaml 최상위는 매핑이어야 합니다.')

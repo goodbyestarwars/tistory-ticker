@@ -111,7 +111,7 @@ class Routes(unittest.TestCase):
                      _check_rate_limit=lambda *a, **k: None, envelope=lambda d: dict(success=True, data=d),
                      logging=__import__('logging'))
         tree = ast.parse((ROOT / 'scripts/cloud-vm/main.py').read_text(encoding='utf-8'))
-        names = ('_autotrader_admin', '_acct_unlock_cookie', '_account_unlocked', 'autotrader_lock_view', '_lock_body',
+        names = ('_autotrader_admin', '_acct_unlock_cookie', '_account_unlocked', 'autotrader_lock_view', '_json_object',
                  'autotrader_lock_action', 'autotrader_status', 'autotrader_command')
         tree.body = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in names]
         self.assertEqual(len(tree.body), len(names))

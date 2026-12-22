@@ -11,7 +11,6 @@ FastAPI 앱 시작 시 백그라운드 스레드로 구동 - kiwoom-api.service 
 """
 
 import asyncio
-import json
 import logging
 import threading
 import time

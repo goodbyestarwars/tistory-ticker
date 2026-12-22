@@ -10,7 +10,6 @@
 와 동일하게 신호일 다음날 시가에 진입하는 걸로 가정 - 신호일 당일 종가로 즉시 매수하는
 게 아니다)."""
 
-import numpy as np
 import pandas as pd
 
 import accumulation_angle as aa  # backtest_entry_signal/summarize_backtest 재사용

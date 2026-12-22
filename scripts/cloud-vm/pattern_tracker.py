@@ -132,27 +132,6 @@ def compute_atr(bars, period=ATR_PERIOD):
     return sum(trs) / len(trs) if trs else None
 
 
-def _support_line(detail):
-    """스윙 저점 두 개 이상이면 첫·마지막 저점을 잇는 상승 지지선을 (날짜, 가격, 날짜, 가격)으로 돌려준다."""
-    lows = (detail or {}).get('low_swings') or (detail or {}).get('pivot_lows') or []
-    lows = [p for p in lows if _num(p.get('price')) is not None and p.get('date')]
-    if len(lows) < 2:
-        return None
-    return (str(lows[0]['date']), float(lows[0]['price']), str(lows[-1]['date']), float(lows[-1]['price']))
-
-
-def _support_value_at(line, dates_index, date):
-    """지지선의 date 시점 값. dates_index = {거래일: 순번}. 순번을 모르는 날짜는 None."""
-    if not line:
-        return None
-    d1, p1, d2, p2 = line
-    i1, i2, i = dates_index.get(d1), dates_index.get(d2), dates_index.get(date)
-    if None in (i1, i2, i) or i2 == i1:
-        return None
-    slope = (p2 - p1) / (i2 - i1)
-    return p2 + slope * (i - i2)
-
-
 def snapshot_from_item(item):
     """검색 결과 항목에서 포착 당시 근거만 골라 JSON으로 직렬화한다."""
     snap = dict((item or {}).get('patternDetail') or {})

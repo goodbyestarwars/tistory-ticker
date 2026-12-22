@@ -26,7 +26,6 @@
   // 상단/사이드바 종목검색은 먼저 실시간 호가와 차트를 확인하는 흐름으로 연결한다.
   // 종목분석은 실시간 시세 상세의 명시적 버튼에서 이어간다.
   var TARGET_PAGE = '/page/stock-search';
-  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var US_API_BASE = 'https://goodbyestar.cloud';
   var LOCAL_US_SYMBOLS = [
     { symbol: 'AAPL', name: '애플', aliases: '애플 apple apple inc' },
@@ -202,19 +201,6 @@
     return DEFAULT_FAVORITE_NAMES
       .filter(function (name) { return map.hasOwnProperty(name); })
       .map(function (name) { return { code: map[name], name: name }; });
-  }
-  // 2026-07-28: 이 검색창의 즐겨찾기(stock:favorites)는 원래 "MY" 페이지(js/watchlist.js,
-  // wl_codes_v1)와 별개 저장소였음 - 여기서 별표를 눌러도 MY에 안 나타난다는 리포트로 동기화한다.
-  // 전역 드로어가 로드되기 전에도 검색 별표가 즉시 동작하도록 window.Watchlist가 있으면 공개
-  // API를 쓰고, 아직 없으면 같은 저장 형식으로 wl_codes_v1을 직접 읽고 쓴다.
-  var WATCHLIST_STORAGE_KEY = 'wl_codes_v1';
-  var WATCHLIST_MAX_ITEMS = 50;
-  function loadWatchlistRaw() {
-    try {
-      var raw = localStorage.getItem(WATCHLIST_STORAGE_KEY);
-      var list = raw ? JSON.parse(raw) : [];
-      return Array.isArray(list) ? list : [];
-    } catch (err) { return []; }
   }
   function isInWatchlist(code) {
     if (global.Watchlist && typeof global.Watchlist.has === 'function') return global.Watchlist.has(code);

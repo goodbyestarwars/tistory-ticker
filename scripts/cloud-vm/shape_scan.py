@@ -5,7 +5,6 @@ Selected rows are also kept as observation tracks under their own
 """
 import json
 import math
-import os
 from pathlib import Path
 import subprocess
 import tempfile

@@ -107,8 +107,8 @@ import alpaca_options
 import us_stocks
 import weekly_report
 import watchlist
-from google_auth import BrowserLoginBridge, GoogleAuthError, GoogleAuthService, session_provider
-from naver_auth import NaverAuthError, NaverAuthService
+from google_auth import BrowserLoginBridge, GoogleAuthError, GoogleAuthService
+from naver_auth import NaverAuthService
 
 import log_setup
 log_setup.configure('kiwoom-api')
@@ -737,6 +737,22 @@ def envelope(data):
     }
 
 
+async def _json_object(request, max_bytes=256 * 1024):
+    """쓰기 API 공용 본문 읽기: 다 받기 전에 크기 상한에서 끊고(413), JSON 객체만 돌려준다(400)."""
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > max_bytes:
+            raise HTTPException(status_code=413, detail='요청이 너무 큽니다.')
+        raw.extend(chunk)
+    try:
+        body = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise HTTPException(status_code=400, detail='request body must be valid JSON') from None
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail='request body must be an object')
+    return body
+
+
 def require_api_key(x_api_key: str = Header(default=None)):
     expected = os.environ.get('API_TOKEN')
     if not expected:
@@ -744,7 +760,7 @@ def require_api_key(x_api_key: str = Header(default=None)):
     # 2026-08-03: 일반 문자열 비교(!=)는 단락 평가라 이론적으로 타이밍 사이드채널에 노출될 수
     # 있어 상수시간 비교로 교체. hmac.compare_digest는 두 인자 모두 str 또는 둘 다 bytes여야
     # 하므로 헤더 누락 시 빈 문자열로 맞춘다.
-    if not hmac.compare_digest(x_api_key or '', expected):
+    if not hmac.compare_digest((x_api_key or '').encode('utf-8'), expected.encode('utf-8')):
         raise HTTPException(status_code=401, detail='invalid or missing X-API-Key header')
 
 
@@ -945,7 +961,7 @@ def google_auth_callback(request: Request, code: str = None, state: str = None, 
         return _google_auth_error_redirect('google_error', return_to)
     saved_state = request.cookies.get(GOOGLE_AUTH.STATE_COOKIE)
     saved_nonce = request.cookies.get(GOOGLE_AUTH.NONCE_COOKIE)
-    if not state or not saved_state or not hmac.compare_digest(state, saved_state):
+    if not state or not saved_state or not hmac.compare_digest(state.encode('utf-8'), saved_state.encode('utf-8')):
         return _google_auth_error_redirect('invalid_state', return_to)
     if not code or not saved_nonce:
         return _google_auth_error_redirect('missing_code', return_to)
@@ -1082,26 +1098,13 @@ def autotrader_lock_view(request: Request):
     return JSONResponse(envelope(data), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
 
 
-async def _lock_body(request: Request):
-    raw = await request.body()
-    if len(raw) > 1024:
-        raise HTTPException(status_code=413, detail='요청이 너무 큽니다.')
-    try:
-        body = json.loads(raw)
-    except ValueError:
-        raise HTTPException(status_code=400, detail='JSON 형식 오류') from None
-    if not isinstance(body, dict):
-        raise HTTPException(status_code=400, detail='요청 형식 오류')
-    return body
-
-
 @app.post('/autotrader/lock')
 async def autotrader_lock_action(request: Request):
     """action: setup(최초 설정) | unlock(잠금 해제) | change(변경, 현재 비밀번호 필요) | lock(다시 잠그기)."""
     from fastapi.responses import JSONResponse
     session = _autotrader_admin(request, write=True)
     _check_rate_limit('autotrader_lock_action', request, max_per_window=10)
-    body = await _lock_body(request)
+    body = await _json_object(request, 1024)
     action, email = body.get('action'), session.get('email')
     try:
         if action == 'lock':
@@ -1142,13 +1145,9 @@ def autotrader_status(request: Request):
 async def autotrader_command(request: Request):
     session = _account_unlocked(request, write=True)
     _check_rate_limit('autotrader_command', request, max_per_window=10)
+    body = await _json_object(request, 16 * 1024)
     try:
-        body = await request.json()
-    except ValueError:
-        raise HTTPException(status_code=400, detail='JSON 형식 오류') from None
-    action = body.get('action') if isinstance(body, dict) else None
-    try:
-        return envelope(autotrader_control.queue_command(action, session.get('email'), params=body if isinstance(body, dict) else None))
+        return envelope(autotrader_control.queue_command(body.get('action'), session.get('email'), params=body))
     except autotrader_control.ControlError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.detail) from None
 
@@ -1187,6 +1186,35 @@ def _has_server_api_key(request):
     return bool(expected) and hmac.compare_digest(expected.encode('utf-8'), given.encode('utf-8'))
 
 
+# X-API-Key 대입 공격 차단(2026-12-23 보안 점검): 틀린 키를 10분에 10번 보낸 주소는 맞는 키라도 잠시 거부한다.
+# 서버 내부 호출(127.0.0.1)은 세지 않는다. 재시작하면 초기화된다.
+_API_KEY_FAIL_WINDOW_SEC = 600
+_API_KEY_FAIL_MAX = 10
+_api_key_failures = OrderedDict()  # ip -> deque[timestamp]
+
+
+def _api_key_guess_blocked(request):
+    if not request.headers.get('x-api-key'):
+        return False
+    ip = request.client.host if request.client else 'unknown'
+    if ip in ('127.0.0.1', '::1'):
+        return False
+    now = time.time()
+    failures = _api_key_failures.get(ip)
+    while failures and now - failures[0] > _API_KEY_FAIL_WINDOW_SEC:
+        failures.popleft()
+    if failures and len(failures) >= _API_KEY_FAIL_MAX:
+        return True
+    if not _has_server_api_key(request):
+        if failures is None:
+            failures = _api_key_failures[ip] = deque()
+        failures.append(now)
+        _api_key_failures.move_to_end(ip)
+        while len(_api_key_failures) > _RATE_LIMIT_MAX_TRACKED_KEYS:
+            _api_key_failures.popitem(last=False)
+    return False
+
+
 # 서버 간 읽기 전용 HMAC 허용 경로. 서명 문장이 'GET <경로>'라 경로마다 서명이 달라 다른 경로·메서드에 재사용되지 않는다.
 # /volume-surge-live: 자동매매 VM 텔레그램 봇의 거래량 급증 관찰 알림(2026-11-20, 11-11 관리자 전용 전환 뒤 401로 끊겼던 것 복구).
 AGENT_SIGNED_READ_PATHS = ('/pattern-scan', '/volume-surge-live')
@@ -1210,6 +1238,8 @@ def _has_research_scan_signature(request):
 async def restrict_stock_data(request: Request, call_next):
     """종목 단위 시세·분석 REST는 관리자 세션만. 비로그인 401, 일반 회원 403(응답 본문에 데이터 없음).
     CORS/Origin은 보조 검사일 뿐이라 여기서 세션을 직접 확인한다. 인증 설정 오류도 닫힌 채로 둔다."""
+    if _api_key_guess_blocked(request):
+        return JSONResponse({'detail': 'too many requests'}, status_code=429, headers={'Retry-After': '600'})
     if request.method != 'OPTIONS' and access_policy.is_restricted_path(request.url.path) and not _has_server_api_key(request) and not _has_research_scan_signature(request):
         denied = _access_denied(request)
         if denied is not None:
@@ -1353,13 +1383,9 @@ def access_policy_get(request: Request):
 async def access_policy_put(request: Request):
     session = _autotrader_admin(request, write=True)  # 관리자 세션 + 허용 Origin
     _check_rate_limit('access_policy_put', request, max_per_window=20)
+    body = await _json_object(request, 32 * 1024)
     try:
-        body = await request.json()
-    except ValueError:
-        raise HTTPException(status_code=400, detail='JSON 형식 오류') from None
-    try:
-        access_policy.update(body.get('screens') if isinstance(body, dict) else None, session.get('email'),
-                             roles=body.get('roles') if isinstance(body, dict) else None)
+        access_policy.update(body.get('screens'), session.get('email'), roles=body.get('roles'))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
     except OSError:
@@ -1390,7 +1416,7 @@ async def access_members_put(request: Request):
         if not isinstance(body, dict):
             raise ValueError('요청 형식 오류')
         return envelope(access_policy.update_member(body.get('email'), body.get('action'), session.get('email')))
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError):
         raise HTTPException(status_code=400, detail='회원 이메일 또는 저장 형식을 확인해 주세요.') from None
     except OSError:
         raise HTTPException(status_code=500, detail='저장에 실패했습니다. 목록을 다시 확인해 주세요.') from None
@@ -1449,12 +1475,8 @@ def watchlist_disclosures_endpoint(request: Request):
 @app.put('/watchlist')
 async def update_watchlist(request: Request):
     session = require_google_user(request)
-    try:
-        body = await request.json()
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail='request body must be valid JSON') from exc
-    if not isinstance(body, dict):
-        raise HTTPException(status_code=400, detail='request body must be an object')
+    _check_rate_limit('watchlist_put', request, max_per_window=60)
+    body = await _json_object(request)
     try:
         config = watchlist.normalize_config(body)
     except watchlist.WatchlistConfigError as exc:
@@ -1499,12 +1521,8 @@ def memo_endpoint(request: Request):
 @app.put('/memo')
 async def update_memo(request: Request):
     session = require_google_user(request)
-    try:
-        body = await request.json()
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail='request body must be valid JSON') from exc
-    if not isinstance(body, dict):
-        raise HTTPException(status_code=400, detail='request body must be an object')
+    _check_rate_limit('memo_put', request, max_per_window=60)
+    body = await _json_object(request, 2 * 1024 * 1024)
     try:
         items = memo.normalize_items(body.get('items', []))
     except memo.MemoConfigError as exc:
@@ -1552,12 +1570,7 @@ def chart_drawings_get(request: Request, code: str = Query(..., max_length=20), 
 async def chart_drawings_put(request: Request):
     session = require_google_user(request)
     _check_rate_limit('chart_drawings', request, max_per_window=60)
-    try:
-        body = await request.json()
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail='request body must be valid JSON') from exc
-    if not isinstance(body, dict):
-        raise HTTPException(status_code=400, detail='request body must be an object')
+    body = await _json_object(request)
     try:
         code = chart_drawings.normalize_code(body.get('code'))
         timeframe = chart_drawings.normalize_timeframe(body.get('timeframe'))
@@ -1598,12 +1611,7 @@ def sector_cards_endpoint():
 async def update_sector_cards(request: Request, x_api_key: str = Header(default=None)):
     """관리자 전용 카드 구성 전체 교체 API."""
     require_sector_cards_editor(request, x_api_key)
-    try:
-        body = await request.json()
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail='request body must be valid JSON') from exc
-    if not isinstance(body, dict):
-        raise HTTPException(status_code=400, detail='request body must be an object')
+    body = await _json_object(request)
 
     raw_sectors = body.get('sectors', body)
     try:
@@ -1703,12 +1711,8 @@ def get_top_picks(request: Request):
 @app.put('/top-picks/me')
 async def put_top_picks(request: Request):
     session = require_google_user(request)
-    try:
-        body = await request.json()
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail='request body must be valid JSON') from exc
-    if not isinstance(body, dict):
-        raise HTTPException(status_code=400, detail='request body must be an object')
+    _check_rate_limit('top_picks_put', request, max_per_window=60)
+    body = await _json_object(request)
     picks = _normalize_top_picks(body.get('picks'))
     now = datetime.now(timezone.utc).isoformat()
     conn = db_schema.get_conn()
@@ -1729,12 +1733,8 @@ def user_sector_cards_endpoint(request: Request):
 @app.put('/sector-cards/me')
 async def update_user_sector_cards(request: Request):
     session = require_google_user(request)
-    try:
-        body = await request.json()
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail='request body must be valid JSON') from exc
-    if not isinstance(body, dict):
-        raise HTTPException(status_code=400, detail='request body must be an object')
+    _check_rate_limit('sector_cards_put', request, max_per_window=60)
+    body = await _json_object(request)
     try:
         sectors = sector_cards.normalize_sector_map(body.get('sectors', body))
     except sector_cards.SectorConfigError as exc:
@@ -1774,7 +1774,7 @@ def reset_user_sector_cards(request: Request):
 
 
 @app.get('/health/overseas-quote')
-def overseas_quote_health(symb: str = Query('AAPL', min_length=1, max_length=8),
+def overseas_quote_health(request: Request, symb: str = Query('AAPL', min_length=1, max_length=8),
                           excd: str = Query('NAS', min_length=3, max_length=3)):
     """KIS 해외주식 현재가상세(HHDFS76200200) **원본 필드**를 그대로 보여주는 진단용.
 
@@ -1783,9 +1783,12 @@ def overseas_quote_health(symb: str = Query('AAPL', min_length=1, max_length=8),
     움직인다면 어느 필드인지를 알아야 화면을 어떻게 고칠지 정할 수 있다 - KIS가 애프터
     시세를 주는지 자체가 리포에 기록이 없고, 추측으로 파라미터를 바꾸면 헛돈다.
 
-    인증 없음 - `/health/latency`와 같은 공개 수준이고, 시세 자체는 `/market-board`가
-    이미 공개한다. EXCD는 알려진 미국 거래소 코드만 받는다.
+    2026-12-23 보안 점검: 호출마다 실제 KIS 시세를 부르고 원천 시세를 그대로 내보내므로
+    관리자 세션 또는 서버 키가 있어야 한다. EXCD는 알려진 미국 거래소 코드만 받는다.
     """
+    if not _has_server_api_key(request):
+        _autotrader_admin(request)
+    _check_rate_limit('health_overseas_quote', request, max_per_window=10)
     exchange = str(excd or '').strip().upper()
     if exchange not in ('NAS', 'NYS', 'AMS'):
         raise HTTPException(status_code=400, detail='excd must be one of NAS, NYS, AMS')
@@ -1805,8 +1808,9 @@ def overseas_quote_health(symb: str = Query('AAPL', min_length=1, max_length=8),
         if isinstance(row, list):
             row = row[0] if row else {}
     except Exception as exc:
+        logging.getLogger('main').warning('overseas quote probe failed: %s', type(exc).__name__)
         return envelope({'configured': True, 'symb': symbol, 'excd': exchange,
-                         'error': str(exc)[:300], 'kst': now_kst.isoformat(timespec='seconds')})
+                         'error': type(exc).__name__, 'kst': now_kst.isoformat(timespec='seconds')})
     # 애프터장 판정에 쓸 만한 필드만 추려서 앞에 놓고, 원본도 통째로 함께 낸다.
     picked = {key: row.get(key) for key in ('last', 'base', 'open', 'high', 'low',
                                             'tvol', 'tamt', 'rate', 'diff', 'sign')}
@@ -1949,6 +1953,7 @@ _WS_MAX_CONNECTIONS = 200  # 2026-08-03: 동시 연결 수 상한 - Origin 헤�
 # 수 있는 값이라(비-브라우저 클라이언트가 임의로 설정 가능) 완전한 인증은 아니지만, 최소한
 # 이 상한으로 키움 실시간 세션/서버 스레드 자원 고갈을 막는다.
 _ws_active_connections = 0
+_WS_MAX_PER_IP = 20  # 공개 뉴스 소켓의 주소당 상한. 탭 여러 개·공유 회선은 허용한다.
 
 # 경제 종합뉴스는 브라우저마다 5분 REST 요청을 반복하지 않고, 한 번 수집한
 # 결과를 연결된 브라우저에 fan-out한다. 뉴스 원천의 캐시 TTL과 맞춰 저빈도로
@@ -2091,7 +2096,10 @@ async def economic_news_socket(websocket: WebSocket):
     if origin not in ALLOWED_BROWSER_ORIGINS:
         await websocket.close(code=1008)
         return
-    if len(_economic_news_ws_clients) >= _WS_MAX_CONNECTIONS:
+    # 공개 소켓이라 한 주소가 전체 자리를 다 차지하지 못하게 한다(2026-12-23 보안 점검).
+    ip = websocket.client.host if websocket.client else 'unknown'
+    same_ip = sum(1 for ws in _economic_news_ws_clients if ws.client and ws.client.host == ip)
+    if len(_economic_news_ws_clients) >= _WS_MAX_CONNECTIONS or same_ip >= _WS_MAX_PER_IP:
         await websocket.close(code=1013)
         return
 
@@ -2679,34 +2687,6 @@ def ohlc(code: str = Path(..., min_length=6, max_length=6), x_api_key: str = Hea
 # 종목분석 가격차트가 화면에 그릴 최근 캔들 수. gas의 FLOW_CHART_DISPLAY_DAYS와 같은 값이라
 # 이관 전후로 차트 길이가 달라지지 않는다.
 FLOW_CHART_DISPLAY_DAYS = 500
-
-
-def _load_flow_chart_daily(code):
-    """가격차트용 일봉을 가져온다. 키움(ka10081, 약 600봉)이 1차이고, 실패하면
-    daily_prices(260봉)로 내려간다.
-
-    daily_prices는 daily_scan.py가 이미 적재해둔 값이라 외부 호출이 없지만 260봉뿐이라
-    MA224가 최근 36봉에서만 그려진다. 그래서 평소엔 키움을 쓰고, 키움이 죽었을 때
-    '차트가 아예 안 나오는 것'보다는 짧은 차트라도 나오게 하는 보조 경로로만 쓴다.
-    """
-    cached = _live_cache_get(_ohlc_cache, code)
-    if cached is not None:
-        return cached
-    try:
-        token = get_kiwoom_token()
-        daily = kiwoom_market.fetch_daily_ohlc(token, code, max_days=None)
-        if daily:
-            _live_cache_put(_ohlc_cache, code, daily)
-            return daily
-    except Exception as primary_error:
-        logging.getLogger('main').warning(
-            'flow-chart 키움 일봉 실패(%s): %s', code, type(primary_error).__name__,
-        )
-    conn = db_schema.get_conn()
-    try:
-        return db_schema.load_daily_prices(conn, code)
-    finally:
-        conn.close()
 
 
 @app.get('/flow-chart/{code}')

@@ -134,7 +134,6 @@
   var lastFuturesUsedCache = false;
   var latestFuturesRequest = null;
   var REFRESH_INTERVAL_MS = 30000;
-  var LWC_CDN = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var SPARKLINE_HEIGHT = 230;
 
   var LABELS = {
@@ -203,7 +202,6 @@
     return { digits: m.digits == null ? 2 : m.digits, unit: m.unit || '', changeUnit: m.changeUnit || m.unit || '' };
   }
 
-  var lwcLoadPromise = null;
   var chartInstances = {}; // symbol -> { chart, series }
   var themeObserver = null;
   var refreshTimer = null;
@@ -222,7 +220,6 @@
   var BENCHMARK_SYMBOLS = ['WTI', 'VIX', 'USDKRW', 'GOLD', 'KTB3Y', 'US10Y', 'US2Y', 'US30Y', 'BTC', 'ETH', 'USDT'];
   // 2026-07-21: BTC/ETH 카드에만 6개월 평균선을 추가로 그린다(52주선과 별도 색으로 구분).
   var BENCHMARK_6M_SYMBOLS = CRYPTO_SYMBOLS;
-  var BENCHMARK_6M_DAYS = 180;
   var BENCHMARK_52W_COLOR = '#c9701f';
   var BENCHMARK_6M_COLOR = '#8b5fbf';
   var BENCHMARK_NOTE = {
@@ -242,20 +239,8 @@
   var benchmarks = {}; // symbol -> { avg, min, max, days } - fetchBenchmark() 참고
   var benchmarks6m = {}; // symbol -> { avg, min, max, days } (BENCHMARK_6M_SYMBOLS 전용, days=180)
 
-  function loadLightweightCharts() {
-    if (global.LightweightCharts) return Promise.resolve(global.LightweightCharts);
-    // 공용 로더(skin-shell.js)가 있으면 그쪽 약속을 쓴다 - 다른 모듈과 같은 스크립트를 두 번 받지 않는다.
-    if (global.NineUI && global.NineUI.loadChartLibrary) return global.NineUI.loadChartLibrary();
-    if (lwcLoadPromise) return lwcLoadPromise;
-    lwcLoadPromise = new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = LWC_CDN;
-      s.onload = function () { resolve(global.LightweightCharts); };
-      s.onerror = function () { lwcLoadPromise = null; reject(new Error('차트 라이브러리 로드 실패')); };
-      document.head.appendChild(s);
-    });
-    return lwcLoadPromise;
-  }
+  // 차트 라이브러리는 공용 로더(skin-shell.js NineUI) 한 곳에서만 받는다(버전·무결성 해시 단일 출처).
+  function loadLightweightCharts() { return global.NineUI.loadChartLibrary(); }
 
   function isDark() {
     return document.documentElement.classList.contains('dark');
@@ -453,28 +438,6 @@
   function buildShell() {
     return '<div class="om-live-status" data-om-connection>REST 확인 중</div>'
       + '<div class="om-board" data-om-board></div>';
-  }
-
-  // (2026-10-12 이전) 카드 격자 껍데기. 표 형식으로 바꾸면서 쓰지 않지만 되돌릴 수 있게 남긴다.
-  function buildCardShell() {
-    var groups = CATEGORIES.filter(function (cat) { return cat.key !== 'crypto'; }).map(function (cat) {
-      var hint = cat.direction === -1
-        ? '<div class="om-cat-hint">상승 = 시장에 부담 요인</div>'
-        : cat.direction === 0 ? '<div class="om-cat-hint">방향성 해석 없음(수치만 참고)</div>' : '';
-      var cards = cat.symbols.map(function (symbol) {
-        return ''
-          + '<div class="om-card" data-symbol="' + symbol + '">'
-          + '<div class="om-title">' + escapeHtml(LABELS[symbol]) + '</div>'
-          + '<div class="om-body om-loading">' + global.NineUI.spinner() + '불러오는 중...</div>'
-          + '</div>';
-      }).join('');
-      return '<div class="om-category">'
-        + '<div class="om-cat-head"><span class="om-cat-label">' + escapeHtml(cat.label) + '</span>' + hint + '</div>'
-        + '<div class="om-grid">' + cards + '</div>'
-        + '</div>';
-    }).join('');
-    return '<div class="om-live-status" data-om-connection>REST 확인 중</div>'
-      + groups;
   }
 
   // ---- 바이낸스 국내주식 토큰(참고 지표) ----

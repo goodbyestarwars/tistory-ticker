@@ -8,13 +8,11 @@
   // 안 이 파일에서만 쓰인다.
   var CHART_API_URL = 'https://goodbyestar.cloud/domestic-market-indicators/chart';
   var WS_URL = 'wss://goodbyestar.cloud/ws/market-indicators?symbols=KOSPI,KOSDAQ';
-  var LWC_CDN = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var KST_OFFSET_SEC = 9 * 60 * 60;
   var CHART_HEIGHT = 230;
   var FUNDS_REFRESH_MS = 10 * 60 * 1000;
   var chartInstances = {};
   var drawingStates = {};
-  var lwcPromise = null;
   var socket = null;
   var reconnectTimer = null;
   var reconnectDelay = 1500;
@@ -175,18 +173,8 @@
     };
   }
 
-  function loadCharts() {
-    if (global.LightweightCharts) return Promise.resolve(global.LightweightCharts);
-    if (lwcPromise) return lwcPromise;
-    lwcPromise = new Promise(function (resolve, reject) {
-      var script = document.createElement('script');
-      script.src = LWC_CDN;
-      script.onload = function () { resolve(global.LightweightCharts); };
-      script.onerror = reject;
-      document.head.appendChild(script);
-    });
-    return lwcPromise;
-  }
+  // 차트 라이브러리는 공용 로더(skin-shell.js NineUI) 한 곳에서만 받는다(버전·무결성 해시 단일 출처).
+  function loadCharts() { return global.NineUI.loadChartLibrary(); }
 
   function isDark() {
     return document.documentElement.classList.contains('dark');

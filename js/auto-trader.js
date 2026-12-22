@@ -20,9 +20,7 @@
 
 
   var ROOT_ID = 'auto-trader';
-  var VM = 'https://goodbyestar.cloud';
   var REFRESH_MS = 15000;
-  var ANALYSIS_TTL_MS = 120000;
   var timer = null;
   var root = null;
   var typeFilter = '';
@@ -35,13 +33,6 @@
   function signed(v) { return v == null ? '-' : (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(Math.round(v)).toLocaleString('ko-KR'); }
   function pct(v) { return global.NineUI.signedPercent(v); }
   function tone(v) { return v > 0 ? 'at-up' : v < 0 ? 'at-down' : ''; }
-  function hhmm(ts) { return ts ? String(ts).slice(11, 19) : '-'; }
-
-  function scheduleTime(value) {
-    if (!value) return '-';
-    var date = new Date(value);
-    return isNaN(date.getTime()) ? String(value) : date.toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 16);
-  }
 
 
   var TYPE_LABEL = { SIGNAL: '신호', SELL_SENT: '매도 전송', POSITION_CLOSED: '보유 종료', SKIP: '건너뜀',
@@ -156,60 +147,11 @@
     };
   }
 
-  /* ───────────── 화면 ───────────── */
-  function balanceChip(b) {
-    var map = { OK: ['정상', ''], STALE: ['오래됨', ' is-wait'], FAILED: ['조회 실패', ' is-off'], NOT_YET: ['조회 전', ' is-wait'] };
-    var m = map[b && b.state] || map.NOT_YET;
-    return '<span class="at-st"><i class="at-dot' + m[1] + '"></i>계좌 조회 <b>' + m[0] + '</b>'
-      + (b && b.last_ok ? ' <small>마지막 정상 ' + esc(hhmm(b.last_ok)) + '</small>' : '') + '</span>';
-  }
-
   function liveState(s) {
     var engineRunning = !!s.live_active;
     var armed = !!s.live_scheduled;
     var orders = engineRunning ? '활성' : armed ? '예약됨(08:55 시작 설정)' : '불가(승인·설정 전)';
     return { engine: engineRunning ? '실행 중' : '중지·신호 없음', orders: orders, orderTone: engineRunning ? ' is-live' : armed ? '' : ' is-paper' };
-  }
-
-  function topbarHtml(s, balance) {
-    var running = !s.stopped;
-    var live = liveState(s);
-    return '<div class="at-top"><span class="at-brand">자동매매 운영센터</span>'
-      + '<span class="at-st"><i class="at-dot"></i>로컬 연결 <b>정상</b></span>'
-      + balanceChip(balance)
-      + '<span class="at-st"><i class="at-dot' + (s.live_active ? '' : ' is-wait') + '"></i>엔진 <b>' + live.engine + '</b></span>'
-      + '<span class="at-chip2' + live.orderTone + '">실주문 ' + live.orders + '</span>'
-      + '<span class="at-st"><i class="at-dot' + (running ? '' : ' is-off') + '"></i>감시 봇 <b>' + (running ? '실행 중' : '정지됨') + '</b> <small>매도 기록 전용</small></span>'
-      + '<span class="at-st at-hide-m">최종 동기화 <b>' + esc(hhmm(s.last_poll)) + '</b> · ' + (s.market_open ? '장 시간' : '장 시간 아님') + '</span>'
-      + '<span class="at-sp"></span>'
-      + '<button type="button" class="at-btn ' + (running ? 'is-stop' : 'is-go') + '" data-toggle>' + (running ? '감시 정지' : '감시 재개') + '</button></div>'
-      + (s.last_error ? '<p class="at-error">최근 오류: ' + esc(s.last_error) + '</p>' : '');
-  }
-
-  function isToday(o, today) { return String(o.ts || '').slice(0, 10) === today; }
-
-  function kpiHtml(s, holdings, orders, balance) {
-    var ok = balance && (balance.state === 'OK' || balance.state === 'STALE');
-    var known = balance && balance.state !== 'NOT_YET' && balance.last_ok;
-    var value = 0, cost = 0, kinds = { manual: 0, engine: 0, mixed: 0 };
-    holdings.forEach(function (h) { value += (h.price || 0) * (h.qty || 0); cost += (h.avg || 0) * (h.qty || 0); kinds[h.kind] = (kinds[h.kind] || 0) + 1; });
-    var pnl = value - cost, rate = cost > 0 ? pnl / cost * 100 : null;
-    var today = String(s.now || '').slice(0, 10);
-    var real = orders.filter(function (o) { return o.status !== 'DRY' && isToday(o, today); });
-    function side(o) { return o.reason === 'BUY' ? 'BUY' : 'SELL'; }
-    var buys = real.filter(function (o) { return side(o) === 'BUY'; }).length;
-    var sells = real.filter(function (o) { return side(o) === 'SELL'; }).length;
-    var unconfirmed = real.filter(function (o) { return o.status === 'SENT' || o.status === 'ACK' || o.status === 'UNKNOWN'; }).length;
-    function cell(label, val, sub, cls) { return '<div><small>' + label + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b><i>' + (sub || '') + '</i></div>'; }
-    var unavailable = !known ? (balance && balance.state === 'FAILED' ? '확인 불가' : '조회 전') : null;
-    return '<section class="at-kpi">'
-      + cell('총 평가금액', unavailable || fmtWon(value), unavailable ? '잔고 ' + (balance && balance.state === 'FAILED' ? '조회 실패' : '조회 전') : 'KRW · ' + (s.market_open ? '장중' : '직전 종가 기준') + (balance.state === 'STALE' ? ' · 오래됨' : ''))
-      + cell('평가손익(비용 제외)', unavailable || signed(pnl), unavailable ? '' : pct(rate), unavailable ? '' : tone(pnl))
-      + cell('보유 종목', unavailable || holdings.length + '개', unavailable ? '' : '기존 ' + kinds.manual + ' · 엔진 ' + kinds.engine + ' · 혼합 ' + kinds.mixed)
-      + cell('오늘 매수 주문', buys + '건', '전송·접수 기준')
-      + cell('오늘 매도 주문', sells + ' / ' + s.max_sells_per_day, '일 한도(로컬 봇)')
-      + cell('체결 확인 전', unconfirmed + '건', '체결 여부는 키움에서 확인')
-      + '</section>';
   }
 
   function badge(text, cls) { return '<span class="at-badge2 ' + (cls || '') + '">' + esc(text) + '</span>'; }
@@ -239,99 +181,6 @@
       out.push('<button type="button" class="at-mini" data-act="watch-add" data-code="' + code + '" data-name="' + name + '">손절·익절 감시 등록</button>');
     }
     return '<div class="at-stack">' + out.join('') + '</div>';
-  }
-
-  function holdingsHtml(list, balance, cfg) {
-    var state = balance && balance.state;
-    if (state === 'NOT_YET') return '<p class="at-empty">잔고 <b>조회 전</b>입니다. 보유 종목이 없다는 뜻이 아닙니다. 로컬 봇이 첫 조회를 마치면 표시됩니다.</p>';
-    if (state === 'FAILED' && !balance.last_ok) return '<p class="at-empty is-bad">잔고 <b>확인 불가</b>: ' + esc(balance.error || '조회 실패') + '. 보유 종목 수를 알 수 없습니다(0개가 아닙니다).</p>';
-    var banner = '';
-    if (state === 'FAILED') banner = '<p class="at-banner is-bad">최근 조회 실패(' + esc(balance.error || '') + '). 아래는 <b>마지막 정상 조회 ' + esc(balance.last_ok) + '</b> 기준입니다.</p>';
-    else if (state === 'STALE') banner = '<p class="at-banner is-wait">잔고가 오래됐습니다(마지막 정상 ' + esc(balance.last_ok) + '). 최신 상태가 아닐 수 있습니다.</p>';
-    if (!list.length) return banner + '<p class="at-empty">보유 종목 <b>0개</b>입니다(잔고 조회 정상, ' + esc(hhmm(balance.last_ok)) + ').</p>';
-    return banner + '<div class="at-table-wrap"><table class="at-table at-hold"><thead><tr><th>종목</th><th>구분</th><th class="n">잔고</th><th class="n">주문 가능</th>'
-      + '<th class="n">묶임</th><th class="n">매입가</th><th class="n">현재가</th><th class="n">평가 손익률</th><th>매도 관리</th></tr></thead><tbody>'
-      + list.map(function (h) {
-        var flags = [];
-        if (h.pending_order) flags.push(badge('주문 진행 중 · 체결 확인 전', 'is-wait'));
-        if (h.qty_mismatch) flags.push(badge('엔진 수량 불일치', 'is-bad'));
-        return '<tr><td><b>' + esc(h.name || '') + '</b> <code>' + esc(h.code) + '</code></td>'
-          + '<td>' + badge(KIND_LABEL[h.kind] || h.kind, 'is-' + h.kind) + (h.kind === 'mixed' ? '<small class="at-mute">엔진 ' + h.engine_qty + ' · 기존 ' + h.manual_qty + '주</small>' : '') + flags.join('') + '</td>'
-          + '<td class="n">' + esc(h.qty) + '</td><td class="n">' + esc(h.sellable) + '</td>'
-          + '<td class="n">' + (h.locked_qty ? '<span class="at-warn-text">' + h.locked_qty + '</span>' : '0') + '</td>'
-          + '<td class="n">' + fmtPrice(h.avg) + '</td><td class="n">' + fmtPrice(h.price) + '</td>'
-          + '<td class="n ' + tone(h.gain) + '">' + pct(h.gain) + '</td><td>' + sellWatchCell(h, cfg) + '</td></tr>';
-      }).join('') + '</tbody></table></div>'
-      + '<p class="at-note">잔고 = 보유 수량, 주문 가능 = 지금 매도 주문을 낼 수 있는 수량, 묶임 = 미체결 등으로 묶인 수량입니다. 장전·마감 후 현재가는 직전 종가입니다.</p>';
-  }
-
-  function analysisHtml(state) {
-    var codes = state.analysis;
-    if (!codes.length) return '';
-    var cards = codes.map(function (a) {
-      var h = state.holdings.filter(function (x) { return x.code === a.code; })[0];
-      var res = state.analysisResult[a.code];
-      var head = '<div class="at-ana-head"><b>' + esc(a.name || (h && h.name) || a.code) + '</b> <code>' + esc(a.code) + '</code>'
-        + (h ? ' <span class="at-mute">' + esc(h.qty) + '주 · 매입가 ' + fmtPrice(h.avg) + '원</span>' : '') + '</div>';
-      if (!h) return '<div class="at-ana">' + head + '<p class="at-empty">현재 잔고에 없는 종목입니다(분석 전용 등록만 유지).</p></div>';
-      if (!res) return '<div class="at-ana">' + head + '<p class="at-empty">분석 데이터를 불러오는 중입니다…</p></div>';
-      var lv = res.levels || {};
-      var levels = [['지지', lv.support], ['저항', lv.resistance], ['20일선', lv.ma20], ['60일선', lv.ma60]].filter(function (x) { return x[1]; })
-        .map(function (x) { return '<span><small>' + x[0] + '</small><b>' + fmtPrice(x[1]) + '</b></span>'; }).join('');
-      return '<div class="at-ana">' + head
-        + '<div class="at-ana-state"><span class="at-verdict2 ' + res.tone + '">' + esc(res.label) + '</span>'
-        + '<span class="at-mute">가격 ' + esc(res.asOf.price) + ' (' + esc(res.asOf.priceBasis) + ') · 일봉 ' + esc(res.asOf.daily) + ' · 수급 ' + esc(res.asOf.flow) + '</span></div>'
-        + (levels ? '<div class="at-levels">' + levels + '</div>' : '')
-        + '<ul class="at-why">' + res.reasons.map(function (r) { return '<li class="is-' + r.k + '">' + esc(r.t) + '</li>'; }).join('') + '</ul></div>';
-    }).join('');
-    return '<section class="at-box"><div class="at-hd"><h3>분석 전용 보유 종목</h3><span>보유 유지 · 매도 주의 · 매도 검토 · 자동 주문 없음</span></div>'
-      + '<p class="at-note at-note-top">고정 손절·익절 규칙을 적용하지 않고 현재가·이동평균·지지/저항·거래량·외국인/기관 수급으로 상태만 보여 줍니다. 매도는 자동으로 실행되지 않으며 직접 확인한 뒤 증권사에서 진행합니다. 데이터가 없거나 오래되면 판단 불가로 표시합니다.</p>'
-      + cards + '</section>';
-  }
-
-  // 분석 전용으로 둔 종목이 PC 엔진 장부(live_orders.db)에도 엔진 보유로 있으면, 엔진의 고정 규칙이 별도로 적용될 수 있다(엔진은 이 화면과 무관).
-  function engineConflictHtml(d) {
-    var hit = d.holdings.filter(function (h) { return h.sell_watch === 'analysis' && h.kind !== 'manual' && h.engine_excluded !== true; });
-    if (!hit.length) return '';
-    var armed = d.status.live_active || d.status.live_scheduled;
-    return '<p class="at-banner is-bad"><b>확인 필요:</b> ' + hit.map(function (h) { return esc(h.name || h.code); }).join(', ')
-      + '은(는) 분석 전용이지만 PC 실계좌 엔진 장부에 엔진 보유 ' + hit.map(function (h) { return h.engine_qty + '주'; }).join(', ') + '로 등록돼 있습니다. '
-      + (armed ? '오늘 실주문이 시작 설정되어 있어 엔진이 가동되면 엔진 규칙(손절·익절)으로 매도 주문을 낼 수 있습니다. ' : '엔진이 가동되면 엔진 규칙으로 매도 주문을 낼 수 있습니다. ')
-      + '이 화면은 엔진 설정을 바꾸지 않습니다. 엔진 장부 처리는 직접 결정해야 합니다.</p>';
-  }
-
-  function policyHtml(s, holdings) {
-    var pol = s.live_policy, live = s.live_engine, rows = [];
-    function row(k, v) { rows.push('<div class="at-row"><span>' + k + '</span><b>' + v + '</b></div>'); }
-    if (pol) {
-      row('운용 예산', fmtWon(pol.budget) + '원 · 최대 ' + pol.max_stocks + '종목 · 종목당 최대 ' + fmtWon(pol.per_stock) + '원');
-      row('현금 예비금', fmtWon(pol.reserve) + '원 유지');
-      row('매매 비용 가정', pol.cost_pct + '% (순손익 계산용)');
-      row('청산 규칙', pol.exit ? '매입가 대비 -' + pol.exit.stop_pct + '% 손절(연속 ' + pol.exit.confirm_checks + '회 확인) · -' + pol.exit.emergency_stop_pct + '% 비상 즉시 손절 · 고점이 +' + pol.exit.trail_arm_pct + '% 이상이면 고점 대비 -' + pol.exit.trail_pct + '% 이탈 시 추적 매도(고정 익절 없음, 비용 제외)' : '확인 불가(엔진 규칙 대조 실패 - 표시 안 함)');
-    }
-    var manual = holdings.filter(function (h) { return h.kind !== 'engine'; }).length;
-    var note = pol ? '<p class="at-note">값 출처: PC 엔진 <code>live_engine.py</code>(읽기 전용). 이 화면의 문구를 고정값으로 쓰지 않습니다.</p>'
-      : '<p class="at-note is-bad">PC 엔진 정책 값을 읽지 못했습니다(엔진 파일 없음 또는 확인 불가). 예산·종목 수·손절/익절 값은 <b>현재 설정으로 표시하지 않습니다</b>.</p>';
-    var engineLine = live ? (ENGINE_STATES[live.state] || '점검 중') + ' · 확인 ' + esc(hhmm(live.checked_at && String(live.checked_at).replace('T', ' ')))
-      + (live.candidate_count != null ? ' · 후보 ' + live.candidate_count + '개' : '')
-      : '엔진 상태 신호 없음(90초 안 갱신 없음 - 중지됐거나 장 시간 밖)';
-    var warn = manual ? '<p class="at-note is-wait">기존 수동 보유 ' + manual + '종목이 있습니다. PC 엔진 코드상 이런 보유가 있으면 신규 매수 전에 <code>FOREIGN_HOLDINGS</code>로 멈추고, 엔진은 직접 산 종목만 매도합니다(기존 보유는 건드리지 않음).</p>' : '';
-    return '<section class="at-box"><div class="at-hd"><h3>오늘의 매매 규칙</h3><span>신규 후보 상태 포함</span></div>' + rows.join('') + note
-      + '<div class="at-row"><span>엔진 상태</span><b>' + engineLine + '</b></div>'
-      + '<div class="at-row"><span>엔진 제외 종목</span><b>' + (s.engine_excluded == null ? '확인 불가' : s.engine_excluded.length ? esc(s.engine_excluded.join(', ')) + ' (자동매수·매도 없음)' : '없음') + '</b></div>'
-      + '<div class="at-row"><span>실주문</span><b>' + esc(liveState(s).orders) + '</b></div>'
-      + '<div class="at-row"><span>로컬 감시 봇 매도</span><b>기록 전용(주문 없음)</b></div>' + warn + '</section>';
-  }
-
-  function watchHtml(watch) {
-    var rows = watch.length ? '<div class="at-chips">' + watch.map(function (w) {
-      return '<span class="at-chip">' + esc(w.name || '') + ' <code>' + esc(w.code) + '</code> ' + (w.confirmed ? '<small>확인됨</small>' : '<small class="at-warn-text">미확인</small>')
-        + '<button type="button" data-unwatch="' + esc(w.code) + '" aria-label="' + esc(w.code) + ' 감시 해제">×</button></span>';
-    }).join('') + '</div>' : '<p class="at-empty">손절·익절 감시 종목이 없습니다.</p>';
-    return '<section class="at-box"><div class="at-hd"><h3>손절·익절 감시 등록</h3><span>등록만으로는 주문에 쓰이지 않음 · 규칙 확인 필요</span></div>' + rows
-      + '<form class="at-token at-add" data-watch-form><input type="text" inputmode="numeric" maxlength="6" placeholder="종목코드 6자리" aria-label="종목코드" data-watch-code>'
-      + '<input type="text" maxlength="20" placeholder="종목명(선택)" aria-label="종목명" data-watch-name><button type="submit">추가</button></form>'
-      + '<p class="at-note">등록한 종목은 "규칙 미확인" 상태로 시작합니다. 보유 목록에서 규칙을 확인해도 로컬 봇의 실주문은 비활성이라 주문은 나가지 않습니다.</p></section>';
   }
 
   // 종목명: 서버가 준 name → 보유·감시 목록 → 사이트 종목 사전(data/krx_map.js, 없으면 한 번만 불러와 다시 그린다) 순서로 찾는다.
@@ -382,77 +231,11 @@
     if (!isBuy && price && buy && qty) { m.pnl = (price - buy) * qty; m.ret = (price / buy - 1) * 100; m.cost = buy * qty; }
     return m;
   }
-  function realOrders(orders) { return (orders || []).filter(function (o) { return o.status !== 'DRY' && (o.reason === 'BUY' || o.reason === 'SELL'); }); }
   var selMonth = null, selDay = null, monthScroll = null;
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
-  function daysInMonth(ym) { var p = ym.split('-'); return new Date(Number(p[0]), Number(p[1]), 0).getDate(); }
-  function shiftMonth(ym, delta) { var p = ym.split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
-  function pad2(n) { return ('0' + n).slice(-2); }
-  function monthAggregate(orders, ym) {
-    var n = daysInMonth(ym), days = [], i;
-    for (i = 1; i <= n; i++) days.push({ date: ym + '-' + pad2(i), buy: 0, sell: 0, pnl: 0, cost: 0, count: 0, unpriced: 0 });
-    realOrders(orders).forEach(function (o) {
-      var day = String(o.ts || '').slice(0, 10);
-      if (day.slice(0, 7) !== ym) return;
-      var row = days[Number(day.slice(8, 10)) - 1]; if (!row) return;
-      var m = orderMetric(o); row.count++;
-      if (m.isBuy) { if (m.amount != null) row.buy += m.amount; else row.unpriced++; }
-      else if (m.amount != null) { row.sell += m.amount; if (m.pnl != null) { row.pnl += m.pnl; row.cost += m.cost; } else row.unpriced++; }
-      else row.unpriced++;
-    });
-    return days;
-  }
-  function monthSummaryHtml(orders, today) {
-    var ym = selMonth || String(today).slice(0, 7);
-    if (!/^\d{4}-\d{2}$/.test(ym)) return '';
-    var days = monthAggregate(orders, ym);
-    var tot = days.reduce(function (a, r) { a.buy += r.buy; a.sell += r.sell; a.pnl += r.pnl; a.cost += r.cost; a.count += r.count; a.unpriced += r.unpriced; return a; }, { buy: 0, sell: 0, pnl: 0, cost: 0, count: 0, unpriced: 0 });
-    var rate = tot.cost > 0 ? tot.pnl / tot.cost * 100 : null;
-    var rows = days.map(function (r) {
-      var dt = new Date(r.date + 'T00:00:00'), has = r.count > 0, sel = selDay === r.date;
-      var rr = r.cost > 0 ? r.pnl / r.cost * 100 : null;
-      return '<tr class="at-day' + (has ? ' has' : '') + (sel ? ' is-sel' : '') + '"' + (has ? ' data-day="' + r.date + '" tabindex="0"' : '') + '>'
-        + '<td>' + Number(r.date.slice(8, 10)) + '일 <small class="at-sub-inline">' + WEEK[dt.getDay()] + '</small></td>'
-        + '<td class="n">' + (r.buy ? fmtWon(r.buy) : '-') + '</td><td class="n">' + (r.sell ? fmtWon(r.sell) : '-') + '</td>'
-        + '<td class="n ' + (r.cost ? tone(r.pnl) : '') + '">' + (r.cost ? signed(r.pnl) : '-') + '</td>'
-        + '<td class="n ' + (rr != null ? tone(rr) : '') + '">' + (rr != null ? pct(rr) : '-') + '</td>'
-        + '<td class="n">' + (has ? r.count + (r.unpriced ? ' <small class="at-sub-inline" title="가격이 없어 금액·손익에서 빠진 주문">(가격 없음 ' + r.unpriced + ')</small>' : '') : '-') + '</td></tr>';
-    }).join('');
-    return '<section class="at-box at-month"><div class="at-hd"><h3>월간 일자별 합계</h3><span>매수·매도 금액과 평가손익 · 비용 제외 · 매도가는 판정가·추정</span></div>'
-      + '<div class="at-month-ctl"><button type="button" class="at-mini" data-mon="-1" aria-label="이전 달">◀</button>'
-      + '<input type="month" data-month value="' + esc(ym) + '" aria-label="월 선택"><button type="button" class="at-mini" data-mon="1" aria-label="다음 달">▶</button>'
-      + '<button type="button" class="at-mini" data-mon="today">이번 달</button>'
-      + (selDay ? '<span class="at-day-pick">' + esc(selDay) + ' 주문만 보는 중 <button type="button" class="at-mini" data-day-clear>전체 보기</button></span>' : '<span class="at-mute">날짜 줄을 누르면 그날 주문만 아래 주문 기록에 보입니다.</span>') + '</div>'
-      + '<div class="at-month-sum"><div><small>월 매수금액</small><b>' + fmtWon(tot.buy) + '</b></div><div><small>월 매도금액(평가금액)</small><b>' + fmtWon(tot.sell) + '</b></div>'
-      + '<div><small>월 평가손익</small><b class="' + tone(tot.pnl) + '">' + (tot.cost ? signed(tot.pnl) : '-') + '</b></div>'
-      + '<div><small>월 수익률</small><b class="' + (rate != null ? tone(rate) : '') + '">' + (rate != null ? pct(rate) : '-') + '</b></div>'
-      + '<div><small>주문 건수</small><b>' + tot.count + '</b><i>' + (tot.unpriced ? '가격 없음 ' + tot.unpriced : '모두 가격 있음') + '</i></div></div>'
-      + '<div class="at-table-wrap at-month-wrap"><table class="at-table at-month-table"><thead><tr><th>일</th><th class="n">매수금액</th><th class="n">매도금액(평가금액)</th><th class="n">평가손익</th><th class="n">수익률</th><th class="n">주문</th></tr></thead><tbody>'
-      + rows + '</tbody><tfoot><tr><th>합계</th><th class="n">' + fmtWon(tot.buy) + '</th><th class="n">' + fmtWon(tot.sell) + '</th><th class="n ' + (tot.cost ? tone(tot.pnl) : '') + '">' + (tot.cost ? signed(tot.pnl) : '-') + '</th><th class="n">' + (rate != null ? pct(rate) : '-') + '</th><th class="n">' + tot.count + '</th></tr></tfoot></table></div></section>';
-  }
 
   // ---- CSV 내려받기(브라우저에서만 만든다, 서버로 보내지 않음) ----
   function csvCell(v) { var s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
-  function ordersCsv(orders, d) {
-    var names = orderNames(d || {});
-    var head = ['시각', '종목명', '종목코드', '구분', '수량', '매수 가격', '매도 가격', '가격 구분', '등락률(%)', '평가금액', '평가손익', '상태', '매도 사유', '내용'];
-    var rows = realOrders(orders).slice().sort(function (a, b) { return String(a.ts).localeCompare(String(b.ts)); }).map(function (o) {
-      var m = orderMetric(o), name = o.name || names[o.code] || krxName(o.code);
-      return [o.ts, name, o.code, m.isBuy ? '매수' : '매도', o.qty, m.isBuy ? o.price : o.buy_price, m.isBuy ? '' : o.price, PRICE_KIND[o.price_kind] || '',
-        m.ret != null ? m.ret.toFixed(2) : '', m.amount != null ? Math.round(m.amount) : '', m.pnl != null ? Math.round(m.pnl) : '',
-        ORDER_STATUS[o.status] || o.status, o.exit_reason || '', o.detail || ''].map(csvCell).join(',');
-    });
-    return '\ufeff' + head.join(',') + '\r\n' + rows.join('\r\n') + '\r\n';
-  }
-  function downloadCsv(orders, d, ym) {
-    var list = ym ? realOrders(orders).filter(function (o) { return String(o.ts || '').slice(0, 7) === ym; }) : orders;
-    var stamp = String((d.status && d.status.now) || '').slice(0, 10).replace(/-/g, '');
-    var name = ym ? '주문기록_' + ym + '.csv' : '주문기록_전체_' + stamp + '.csv';
-    var blob = new Blob([ordersCsv(list, d)], { type: 'text/csv;charset=utf-8' });
-    var url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 0);
-  }
 
   function ordersHtml(rows, today, d) {
     rows = rows.filter(function (o) { return o.status !== 'DRY'; });
@@ -505,47 +288,6 @@
     return '<section class="at-box"><div class="at-hd"><h3>이벤트 로그</h3>' + select + '</div>' + eventRows(latest)
       + (rows.length > latest.length ? '<details class="at-more"><summary>전체 로그 보기 (' + rows.length + '건)</summary>' + eventRows(rows.slice(latest.length)) + '</details>' : '')
       + '</section>';
-  }
-
-  /* ───────────── 분석 데이터 ───────────── */
-  function getJson(url) {
-    return global.NineHttp.json(url, { timeoutMs: 9000 }).then(function (b) { return b && b.data ? b.data : b; });
-  }
-
-  function loadAnalysisData(code) {
-    var hit = anaCache[code];
-    if (hit && Date.now() - hit.at < ANALYSIS_TTL_MS) return Promise.resolve(hit.data);
-    return Promise.all([
-      getJson(VM + '/flow-chart/' + code),
-      getJson(VM + '/foreign-flow/' + code + '?days=20').catch(function () { return null; })
-    ]).then(function (out) {
-      anaCache[code] = { at: Date.now(), data: { chart: out[0], flow: out[1] } };
-      return anaCache[code].data;
-    });
-  }
-
-  function analysisInput(h, data, state, balance) {
-    var fresh = balance && (balance.state === 'OK') && balance.age_sec != null && balance.age_sec <= balance.stale_after_sec;
-    return { price: h.price, avg: h.avg, priceAt: balance && balance.last_ok, priceFresh: !!fresh,
-      priceNote: balance ? ('잔고 ' + balance.state + (balance.age_sec != null ? ', ' + balance.age_sec + '초 전' : '')) : '',
-      marketOpen: !!state.market_open, today: String(state.now || '').slice(0, 10),
-      daily: data.chart && data.chart.daily, ma: data.chart && data.chart.ma, levels: data.chart && data.chart.levels, flow: data.flow };
-  }
-
-  function runAnalysis(d) {
-    var balance = d.holdingsMeta.balance || d.status.balance;
-    if (!balance) return Promise.resolve();
-    var jobs = d.analysis.map(function (a) {
-      var h = d.holdings.filter(function (x) { return x.code === a.code; })[0];
-      if (!h) return Promise.resolve();
-      return loadAnalysisData(a.code).then(function (data) {
-        d.analysisResult[a.code] = analyze(analysisInput(h, data, d.status, balance));
-      }).catch(function () {
-        d.analysisResult[a.code] = analyze({ price: h.price, priceFresh: true, daily: [], today: String(d.status.now || '').slice(0, 10) });
-        d.analysisResult[a.code].reasons = [{ k: 'warn', t: '분석 데이터(일봉·수급)를 불러오지 못했습니다.' }];
-      });
-    });
-    return Promise.all(jobs);
   }
 
   // 티스토리 본문 컨테이너가 좁아 표가 눌리므로, 이 화면을 감싼 조상의 max-width 제한만 풀어 준다(이 페이지에서만 실행).
@@ -692,14 +434,6 @@
 
   var LOG_ACTION = { start: '시작', stop: '중지', hold: '신규 매수 보류', resume: '보류 해제', 'target-add': '목표가 조건 등록', 'target-cancel': '목표가 조건 취소', sell: '보유 종목 매도', 'position-drop': 'PENDING 기록 정리', 'leader-config': '주도주 칸 설정' };
   var LOG_RESULT = { QUEUED: '접수', ACCEPTED: '봇 처리 대기', DONE: '완료', FAILED: '실패', EXPIRED: '미처리(만료)', REFUSED: '거부' };
-  function logHtml(rows) {
-    if (!rows || !rows.length) return '<h3 class="at-subhead">명령 기록</h3><p class="at-empty">아직 기록이 없습니다.</p>';
-    return '<h3 class="at-subhead">명령 기록 <small>최근 ' + rows.length + '건</small></h3><ul class="at-ctl-log">' + rows.map(function (r) {
-      return '<li><span class="at-mute">' + esc(String(r.at || '').slice(5, 16).replace('T', ' ')) + '</span> '
-        + '<b>' + esc(LOG_ACTION[r.action] || r.action) + '</b> · ' + esc(LOG_RESULT[r.result] || r.result)
-        + (r.account && r.account !== '-' ? ' · ' + esc(r.account) : '') + (r.reason ? ' · <span class="at-mute">' + esc(r.reason) + '</span>' : '') + '</li>';
-    }).join('') + '</ul>';
-  }
 
   // 에이전트가 올린 주문·보유·연구 후보(서버가 허용 필드만 남김). 주문번호·계좌·잔고는 받지 않는다.
   var ACT_REASON = { ENTRY: '연구 후보 신규 진입', NINEPAY_ENTRY: '9Pay 장중 단타 진입', TARGET_ENTRY: '목표가 진입', STOP_3: '손절(-3%)', TRAIL_2_5: '추적 청산(고점 -2.5%)', STOP_EMERGENCY: '긴급 손절',
@@ -1105,40 +839,6 @@
   // 2026-11-20 주도주 조용한 눌림 전용 칸. 에이전트가 올린 실제 설정(flags.leaderPullback)만 표시하고,
   // 켜기·끄기·금액 변경은 leader-config 명령(에이전트가 설정 파일만 저장)으로 보낸다.
   var leaderDraft = null;
-  function leaderHtml(c) {
-    var vm = c.vm || {}, lp = c.received && (vm.flags || {}).leaderPullback;
-    var head = '<div class="at-hd"><h3>주도주 조용한 눌림 칸</h3><span class="at-sub">검색기 매수후보 자동 매수 · 기존 단타·스윙 칸과 별도</span></div>';
-    if (!(vm.capabilities || []).includes('leader-pullback-v1') || !lp) {
-      return '<section class="at-card at-act">' + head + '<p class="at-empty">' + (c.received ? '에이전트가 아직 이 기능을 지원하지 않습니다(업데이트 대기).' : '상태 미수신') + '</p></section>';
-    }
-    if (!leaderDraft) leaderDraft = { perStock: lp.perStock, maxStocks: lp.maxStocks };
-    var locked = busy || c.pending ? ' disabled' : '';
-    var won = function (v) { return (v / 10000).toLocaleString('ko-KR') + '만 원'; };
-    var perOpts = [100000, 200000, 300000, 500000, 700000, 1000000, 1500000, 2000000];
-    if (perOpts.indexOf(leaderDraft.perStock) < 0) perOpts.push(leaderDraft.perStock);
-    var state = lp.on ? '<b class="at-up">켜짐</b> · 조건에 맞으면 실계좌 매수' : '<b>꺼짐</b> · 매수하지 않음';
-    if (lp.source === 'invalid') state += ' <span class="at-mute">(설정 파일 확인 필요 · 안전하게 꺼짐 처리)</span>';
-    if (lp.envOn) state += ' <span class="at-mute">(서버 환경변수로 켜짐)</span>';
-    var held = (lp.positions || []).length ? lp.positions.map(function (code) { return esc(code) + ' ' + esc(krxName(code) || ''); }).join(', ') : '없음';
-    return '<section class="at-card at-act">' + head
-      + '<div class="at-row"><span>상태</span><b>' + state + '</b></div>'
-      + '<div class="at-row"><span>종목당 상한</span><b><select data-leader="perStock"' + locked + '>'
-      + perOpts.sort(function (a, b) { return a - b; }).map(function (v) { return '<option value="' + v + '"' + (v === leaderDraft.perStock ? ' selected' : '') + '>' + won(v) + '</option>'; }).join('')
-      + '</select></b></div>'
-      + '<div class="at-row"><span>최대 종목 수</span><b><select data-leader="maxStocks"' + locked + '>'
-      + [1, 2, 3].map(function (v) { return '<option value="' + v + '"' + (v === leaderDraft.maxStocks ? ' selected' : '') + '>' + v + '종목</option>'; }).join('')
-      + '</select></b></div>'
-      + '<div class="at-row"><span>매수</span><b>전 거래일 확정 후보 · 다음 거래일 지정가 · 기준가 +2% 이상이면 추격 안 함</b></div>'
-      + '<div class="at-row"><span>매도</span><b>손절 -10% · +10% 도달 뒤 종가 60일선 이탈 시 다음 거래일 매도 · 최대 250거래일</b></div>'
-      + '<div class="at-row"><span>이 칸 보유</span><b>' + held + '</b></div>'
-      + '<div class="at-ctl-actions">'
-      + '<button type="button" class="at-ctl-btn is-go" data-leader-set="on"' + locked + '>' + (lp.on ? '설정 저장' : '켜기') + '</button>'
-      + '<button type="button" class="at-ctl-btn is-stop" data-leader-set="off"' + (lp.on && !busy && !c.pending ? '' : ' disabled') + '>끄기</button>'
-      + (lp.on ? '' : '<button type="button" class="at-ctl-btn" data-leader-set="save"' + locked + '>꺼진 채 설정 저장</button>')
-      + '</div>'
-      + '<p class="at-note">켜면 다음 매수 점검부터 실계좌 주문이 나갈 수 있습니다. 수동 중지·당일 매수 보류·14:00 종료·계좌 승인 게이트는 그대로 적용됩니다. KOSPI가 60일선 아래인 날은 검색기가 매수후보를 내지 않습니다.</p>'
-      + '</section>';
-  }
   function targetBuyHtml(c) {
     var vm = c.vm || {};
     if (!(vm.capabilities || []).includes('target-buy-v1')) {
@@ -1197,36 +897,6 @@
     return out;
   }
   var ALLOC_LIMITS = { slot: '종목 한도', cash: '주문가능현금', budget: '남은 예산', risk: '위험한도' };
-  function allocTableHtml(d) {
-    var p = allocPlan(d);
-    if (p.error) return '<p class="at-note is-bad">' + esc(p.error) + '</p>';
-    var head = '<p class="at-note at-note-top">최대 <b>' + p.slots + '종목</b>' + (p.auto ? '(100만 원당 1종목 자동)' : '') + ' · 종목당 최대 <b>' + fmtWon(p.perStock) + '원</b>'
-      + (p.risk ? ' · 1종목 손절 시 예상 손실 최대 <b>' + fmtWon(p.riskWon) + '원</b>(예산의 ' + p.risk + '%)' : ' · 위험한도 끔') + '</p>';
-    var ranges = p.risk ? ALLOC_SAMPLE_RANGES : [null];
-    var rows = [];
-    ALLOC_SAMPLE_PRICES.forEach(function (price) {
-      ranges.forEach(function (range) {
-        var r = allocSize(p, price, p.budget, 0, 0, range);
-        rows.push('<tr><td class="n">' + fmtWon(price) + '원</td>' + (p.risk ? '<td class="n">' + range + '%</td>' : '')
-          + (r.qty ? '<td class="n">' + fmtWon(r.qty) + '주</td><td class="n">' + fmtWon(r.qty * price) + '원</td><td class="n">' + fmtWon(r.worstLoss) + '원</td><td>' + ALLOC_LIMITS[r.limit] + '</td>'
-            : '<td class="n">0주</td><td class="n">-</td><td class="n">-</td><td class="at-warn-text">건너뜀 · ' + ALLOC_LIMITS[r.limit] + '</td>') + '</tr>');
-      });
-    });
-    return head + '<div class="at-table-wrap"><table class="at-table"><thead><tr><th>1주 가격</th>' + (p.risk ? '<th>평균 고저폭</th>' : '')
-      + '<th>주수</th><th>투입</th><th>손절 시 예상 손실</th><th>묶인 한도</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
-  }
-  function allocPreviewHtml() {
-    var d = allocDraft;
-    return '<section class="at-card at-act"><div class="at-hd"><h3>종목 배분 미리보기</h3><span class="at-sub">계산만 · 엔진 설정 변경 없음</span></div>'
-      + '<form class="at-dl" data-alloc-form>'
-      + '<label>총예산(원) <input name="budget" type="number" min="100000" max="1000000000" step="100000" inputmode="numeric" value="' + esc(d.budget) + '"></label>'
-      + '<label>유보현금(원) <input name="reserve" type="number" min="0" max="100000000" step="10000" inputmode="numeric" value="' + esc(d.reserve) + '"></label>'
-      + '<label>종목 수 <input name="slots" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="자동" value="' + esc(d.slots) + '"></label>'
-      + '<label>위험한도(예산 %) <input name="risk" type="number" min="0.5" max="10" step="0.5" inputmode="decimal" placeholder="끔" value="' + esc(d.risk) + '"></label>'
-      + '<label><input name="carry" type="checkbox"' + (d.carry ? ' checked' : '') + '> 남은 금액 다음 종목으로 이월</label>'
-      + '</form><output data-alloc-out aria-live="polite">' + allocTableHtml(d) + '</output>'
-      + '<p class="at-note">종목 한도 안에서 주수를 내림하고, 1주가 한도보다 비싸면 그 종목은 건너뜁니다. 위험한도를 켜면 손절선까지 밀렸을 때의 손실을 예산의 정한 비율로 묶습니다. 예상 불리 변동폭은 비상 손절 ' + ALLOC_FLOOR_PCT + '%와 최근 20봉 평균 고저폭 중 큰 값이며, 고저폭을 모르면(9Pay 단타 신호) ' + ALLOC_UNKNOWN_PCT + '%로 봅니다. 시세 공백(갭)에서는 손실이 더 커질 수 있고 수수료·세금은 빠져 있습니다. 표는 빈 계좌에서 첫 종목을 살 때 기준입니다.</p></section>';
-  }
 
   function sendTargetCommand(body) {
     if (busy || !lastControl || lastControl.pending) return;

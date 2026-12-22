@@ -16,7 +16,6 @@
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var API_BASE_URL = 'https://goodbyestar.cloud';
   var WATCHLIST_API_URL = API_BASE_URL + '/watchlist';
   var GOOGLE_AUTH_ME_URL = API_BASE_URL + '/auth/google/me';
@@ -191,14 +190,6 @@
     }
   }
 
-  function saveLocalList(list) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch (err) {
-      // localStorage 불가 환경(프라이빗 모드 등) - 조용히 무시, 이번 세션 내 메모리에는 반영됨
-    }
-  }
-
   function loadLocalGroups() {
     try {
       var raw = localStorage.getItem(GROUP_STORAGE_KEY);
@@ -211,10 +202,6 @@
     } catch (err) {
       return [{ id: DEFAULT_GROUP_ID, name: '기본', collapsed: false }];
     }
-  }
-
-  function saveLocalGroups(groups) {
-    try { localStorage.setItem(GROUP_STORAGE_KEY, JSON.stringify(groups)); } catch (err) {}
   }
 
   function readQuoteCache(codes) {

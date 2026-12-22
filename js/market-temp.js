@@ -38,7 +38,6 @@
   var GAUGE_MAX_TEMP = 40; // 서버가 실제 만점 기준으로 이미 0~40℃로 정규화해서 내려줌
   var sectorConfigPromise = null;
   var HISTORY_PERIODS = [5, 10, 20, 40];
-  var DEFAULT_HISTORY_PERIOD = 20;
   // VM이 집계한 테마 흐름(증시온도 배경 계산의 238종목 재사용). 2026-09-01 이전에는
   // 아래 폴백만 썼는데, 거래대금 상위 30종목 중 17개가 ETF라 테마가 8개뿐이었다.
   var INDUSTRY_FLOW_URL = 'https://goodbyestar.cloud/industry-flow';
@@ -244,140 +243,6 @@
     return null;
   }
 
-  function antGuide(data) {
-    var tone = crowdTone(data);
-    var base = ANT_GUIDE_BY_TONE[tone];
-    var axes = (data && data.axes) || {};
-    var todo = base.todo.slice();
-    var avoid = base.avoid.slice();
-    var risk = Number(axes.risk && axes.risk.value);
-    var money = Number(axes.money && axes.money.value);
-    var priceAxis = Number(axes.price && axes.price.value);
-    var direction = directionMood_(priceAxis, money, tone);
-    var score = score100(data);
-    var context = [];
-    if (isFinite(score)) context.push('시장 점수 ' + Math.round(score) + '점');
-    if (isFinite(risk)) context.push('위험 ' + Math.round(risk) + '점');
-    if (isFinite(priceAxis)) context.push('가격 ' + Math.round(priceAxis) + '점');
-    if (isFinite(money)) context.push('수급 ' + Math.round(money) + '점');
-
-    // 등급 하나로 같은 문구를 반복하지 않는다. 오늘의 위험·자금 축이 어느 쪽으로
-    // 기울었는지에 따라 "정리", "관망", "수익 보호" 중 우선 행동을 바꾼다.
-    if (isFinite(risk) && risk >= 65) {
-      todo[0] = '손절가를 깼으면 오늘 정리한다. 못 하겠으면 1개월 버틸 근거를 먼저 적는다';
-      avoid.unshift('손실 종목의 평단만 낮추는 물타기');
-      base = { tone: tone, mood: '위험 신호가 높아진 날', title: '오늘은 수익보다 계좌 방어가 먼저다', short: '' };
-    } else if (direction) {
-      todo[0] = direction.todo;
-      avoid.unshift(direction.avoid);
-      base = { tone: tone, mood: direction.mood, title: direction.title, short: direction.short };
-    } else if (isFinite(money) && money < 40) {
-      todo[0] = '거래대금이 붙은 종목만 남기고, 나머지는 장 마감 뒤 다시 본다';
-      avoid.unshift('돈이 없는 종목을 혼자만의 기대감으로 매수');
-      base = { tone: tone, mood: '매수 우위가 약한 날', title: '지금은 매수보다 후보 선별이 먼저다', short: '' };
-    } else if (tone === 'greed' && isFinite(money) && money >= 60) {
-      todo[0] = '수익권 종목은 익절선과 이탈가를 오늘 가격으로 올려 적는다';
-      avoid.unshift('오른 종목을 놓칠까 봐 시장가로 추격 매수');
-      base = { tone: tone, mood: '자금이 강하게 몰리는 날', title: '오늘은 진입보다 수익 보호 가격을 정한다', short: '' };
-    }
-    // 2026-10-04 사용자 지적("지금 할 것/주의할 것을 앵무새처럼 같은 메시지만 적지 말고 dynamic 하게"):
-    // 등급 템플릿은 빈자리 채우기용으로만 두고, 오늘 응답의 실제 값(돈이 몰린 섹터·순위 변화·수급·거래대금·
-    // 상승 비율·신고가/신저가·VIX·환율·금리·빚투 위험도)에서 눈에 띄는 것부터 문장을 만든다.
-    var live = dynamicChecklist_(data);
-    todo = mergeChecklist_(live.todo, todo);
-    avoid = mergeChecklist_(live.avoid, avoid);
-    return { tone: tone, mood: base.mood, title: base.title, short: base.short, todo: todo, avoid: avoid, context: context.join(' · ') };
-  }
-
-  function mergeChecklist_(dynamic, template) {
-    var out = dynamic.slice(0, 3);
-    template.forEach(function (text) { if (out.length < 3 && out.indexOf(text) < 0) out.push(text); });
-    return out;
-  }
-
-  // 각 후보는 { p: 우선순위, text } - 값이 조건을 넘을 때만 만들어지고, 우선순위가 높은 것부터 3개까지 쓴다.
-  // **굵게**는 emphasizeChecklist_가 <strong>으로 바꾼다. 수급 금액은 단위 검증 전이라 방향(순매수/순매도)만 쓴다.
-  function dynamicChecklist_(data) {
-    var comps = (data && data.components) || {};
-    var todo = [], avoid = [];
-    function pct(v, digits) { return (v > 0 ? '+' : '') + v.toFixed(digits == null ? 2 : digits) + '%'; }
-    // 받침 유무로 조사를 고른다(반도체가 / 반도체부품소재/공정이).
-    function josa(word, withFinal, withoutFinal) {
-      var code = String(word || '').charCodeAt(String(word || '').length - 1) - 0xAC00;
-      return code >= 0 && code <= 11171 && code % 28 ? withFinal : withoutFinal;
-    }
-    var flows = Array.isArray(data && data.industryFlow) ? data.industryFlow.filter(function (row) { return row && row.industry; }) : [];
-    var prevRanks = (data && data.industryFlowPreviousRanks) || {};
-    var top = flows[0];
-    if (top) {
-      var topRate = Number(top.avg_change_rate);
-      var leader = (top.stocks || []).filter(function (s) { return isFinite(Number(s.change_rate)); })
-        .sort(function (a, b) { return Number(b.change_rate) - Number(a.change_rate); })[0];
-      var prevTop = Number(prevRanks[top.industry]);
-      var amount = tradeAmountText_(top.trade_amount);
-      if (isFinite(topRate) && topRate > 0) {
-        todo.push({ p: 90, text: '**' + top.industry + '**에 거래대금이 가장 많이 몰렸다(' + (amount ? amount + ', ' : '') + '평균 ' + pct(topRate) + (prevTop > 1 ? ', 어제 ' + prevTop + '위' : '') + ').'
-          + (leader ? ' **' + leader.name + '**(' + pct(Number(leader.change_rate)) + ')부터 차트 자리를 본다' : ' 대표 종목 차트 자리부터 본다') });
-      } else if (isFinite(topRate) && topRate < 0) {
-        avoid.push({ p: 78, text: '거래대금 1위 **' + top.industry + '**' + josa(top.industry, '이', '가') + ' 평균 ' + pct(topRate) + ' - 돈이 몰린 게 아니라 **매도 물량**일 수 있다' });
-      }
-    }
-    flows.slice(1, 5).forEach(function (row, i) {
-      var rank = i + 2, prev = Number(prevRanks[row.industry]), rate = Number(row.avg_change_rate);
-      if (!isFinite(rate)) return;
-      if (rate > 0 && (!prev || prev - rank >= 3)) {
-        todo.push({ p: 80 - i, text: '**' + row.industry + '**' + josa(row.industry, '이', '가') + ' ' + (prev ? '어제 ' + prev + '위 → 오늘 ' + rank + '위' : '오늘 처음 ' + rank + '위') + '로 올라왔다. 하루짜리인지 **내일 거래대금**으로 확인' });
-      } else if (rate <= -1) {
-        avoid.push({ p: 72 - i, text: '**' + row.industry + '**' + josa(row.industry, '은', '는') + ' 거래대금 ' + rank + '위인데 평균 ' + pct(rate) + ' - 많이 거래된 하락이라 **저가 매수**는 서두르지 않는다' });
-      }
-    });
-    var foreign = comps.flow && comps.flow.foreign;
-    var foreignScore = Number(foreign && foreign.score100);
-    if (isFinite(foreignScore) && foreignScore <= 20) avoid.push({ p: 85, text: '외국인이 최근 5일 코스피를 **순매도** 중 - 외국인 비중 큰 대형주는 **추격 매수**를 미룬다' });
-    else if (isFinite(foreignScore) && foreignScore >= 65) todo.push({ p: 72, text: '외국인이 최근 5일 코스피를 **순매수** 중 - 외국인이 산 업종부터 확인한다' });
-    var tv = Number(comps.tradingValue && comps.tradingValue.relative);
-    if (isFinite(tv) && tv < 0.9) avoid.push({ p: 75, text: '거래대금이 5일 평균의 ' + Math.round(tv * 100) + '%로 줄었다 - 거래 없는 반등에 **큰 비중**을 싣지 않는다' });
-    else if (isFinite(tv) && tv >= 1.2) todo.push({ p: 66, text: '거래대금이 5일 평균의 ' + Math.round(tv * 100) + '% - **돈이 붙은 섹터** 안에서만 후보를 고른다' });
-    var rr = comps.riseRatio || {};
-    var ratio = Number(rr.ratio);
-    if (isFinite(ratio) && ratio >= 0.6) todo.push({ p: 60, text: '상승 종목이 ' + Math.round(ratio * 100) + '%(' + rr.up + '/' + rr.total + ') - 이런 날 **내 종목이 못 올랐다면** 이유부터 확인' });
-    else if (isFinite(ratio) && ratio < 0.4) avoid.push({ p: 70, text: '하락 종목이 ' + Math.round((1 - ratio) * 100) + '%(' + rr.down + '/' + rr.total + ') - **반등 첫날** 따라 사지 않는다' });
-    var w52 = comps.week52 || {};
-    var hi = Number(w52.newHigh), lo = Number(w52.newLow);
-    if (isFinite(hi) && isFinite(lo)) {
-      if (lo >= hi + 5) avoid.push({ p: 68, text: '52주 신저가 ' + lo + '개, 신고가 ' + hi + '개 - 신저가 종목 **바닥 잡기**는 하지 않는다' });
-      else if (hi >= lo + 5) todo.push({ p: 58, text: '52주 신고가 ' + hi + '개(신저가 ' + lo + '개) - 신고가 종목 중 **거래대금**이 붙은 것만 관심' });
-    }
-    var vix = Number(comps.vix && comps.vix.value);
-    if (isFinite(vix) && vix >= 20) avoid.push({ p: vix >= 25 ? 95 : 82, text: 'VIX ' + vix.toFixed(1) + ' - 변동성이 큰 장, **미수·신용**으로 크기를 키우지 않는다' });
-    var fx = comps.exchange || {};
-    var fxChg = Number(fx.changeRate), fxPrice = Number(fx.price);
-    var fxText = isFinite(fxPrice) ? ' ' + global.NineUI.number(fxPrice, {round:true}) + '원' : '';
-    if (isFinite(fxChg) && fxChg >= 0.5) avoid.push({ p: 80, text: '원/달러' + fxText + '(' + pct(fxChg) + ') - 환율이 오르는 날은 외국인 매도가 커질 수 있어 **대형주 추격** 자제' });
-    else if (isFinite(fxChg) && fxChg <= -0.5) todo.push({ p: 55, text: '원/달러' + fxText + '(' + pct(fxChg) + ')·원화 강세 - **외국인 수급**이 돌아오는지 확인' });
-    var rates = comps.rates || {};
-    var us10 = Number(rates.us10y), us10Chg = Number(rates.us10yChange);
-    if (isFinite(us10Chg) && us10Chg >= 0.05) avoid.push({ p: 64, text: '미국 10년물 ' + us10.toFixed(2) + '%(+' + us10Chg.toFixed(2) + '%p) - 금리 부담이 큰 **성장주 추격** 주의' });
-    var credit = comps.creditRisk || {};
-    if (credit.available && (credit.state === 'caution' || credit.state === 'overheat')) {
-      avoid.push({ p: credit.state === 'overheat' ? 88 : 74, text: '빚투 위험도 \'' + (credit.stateLabel || credit.state) + '\' - 신용 비중 높은 급등주는 **반대매매** 물량 주의' });
-    }
-    function pick(list) { return list.sort(function (a, b) { return b.p - a.p; }).map(function (item) { return item.text; }); }
-    return { todo: pick(todo), avoid: pick(avoid) };
-  }
-
-  function emphasizeChecklist_(text) {
-    var safe = escapeHtml(text);
-    var marked = /\*\*/.test(safe);
-    safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    if (marked) return safe;
-    // 행동의 핵심 단어만 굵게 남겨, 긴 문장을 읽지 않아도 판단이 보이게 한다.
-    ['손절가', '오늘 정리', '정리한다', '1개월 버틸', '5일선', '이틀 연속', '물타기', '신규 진입', '익절선', '이탈가', '추격 매수', '거래대금', '장 마감 뒤'].forEach(function (word) {
-      safe = safe.replace(new RegExp(word, 'g'), '<strong>' + word + '</strong>');
-    });
-    return safe;
-  }
-
   // 증시온도 화면은 온도 게이지(buildCard)만 렌더링하고, 카드/히트맵 탐색은
   // ?view=stocks의 국내 주요종목 화면에서 별도로 렌더링한다. 기존 호출부의
   // opts.gaugeOnly 인자는 하위 호환을 위해 계속 받을 수 있지만 현재는 동일한 온도 화면을 사용한다.
@@ -570,44 +435,6 @@
       var v = Number(row.trade_amount != null ? row.trade_amount : row.tradeAmount);
       return isFinite(v) && v > max ? v : max;
     }, 0);
-    function buildIndustryRankFlow_() {
-      if (!shown.length) return '';
-      var W = 640, H = 34 + shown.length * 34, leftX = 126, rightX = 514;
-      function yOf(rank) { return 24 + (rank - 1) * 34; }
-      function clampRank(rank) {
-        rank = Number(rank);
-        return isFinite(rank) && rank > 0 ? Math.min(shown.length, rank) : shown.length;
-      }
-      var paths = shown.map(function (row, index) {
-        var rank = index + 1;
-        var old = previousByName[row.industry];
-        var fromRank = old ? clampRank(old.rank) : rank;
-        var rate = Number(row.avg_change_rate != null ? row.avg_change_rate : row.avgChangeRate);
-        var tone = rate > 0 ? 'up' : rate < 0 ? 'down' : 'flat';
-        var y1 = yOf(fromRank), y2 = yOf(rank);
-        var c1 = leftX + 130, c2 = rightX - 130;
-        return '<path class="mt-if-bump-line mt-if-bump-' + tone + '" d="M' + leftX + ',' + y1
-          + ' C' + c1 + ',' + y1 + ' ' + c2 + ',' + y2 + ' ' + rightX + ',' + y2 + '"></path>';
-      }).join('');
-      var left = shown.map(function (row, index) {
-        var old = previousByName[row.industry];
-        var rank = old ? clampRank(old.rank) : index + 1;
-        return '<span style="top:' + (yOf(rank) - 10) + 'px"><em>' + rank + '</em>' + escapeHtml(row.industry || '-') + '</span>';
-      }).join('');
-      var right = shown.map(function (row, index) {
-        var rate = Number(row.avg_change_rate != null ? row.avg_change_rate : row.avgChangeRate);
-        var tone = rate > 0 ? 'up' : rate < 0 ? 'down' : 'flat';
-        return '<span class="mt-if-bump-label-' + tone + '" style="top:' + (yOf(index + 1) - 10) + 'px"><em>'
-          + (index + 1) + '</em>' + escapeHtml(row.industry || '-') + '</span>';
-      }).join('');
-      return '<div class="mt-if-bump" role="img" aria-label="직전 거래일과 오늘의 업종 순위 흐름">'
-        + '<div class="mt-if-bump-title"><span>직전 순위</span><b>순위 흐름</b><span>오늘 순위</span></div>'
-        + '<div class="mt-if-bump-stage" style="height:' + H + 'px">'
-        + '<div class="mt-if-bump-labels mt-if-bump-left">' + left + '</div>'
-        + '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + paths + '</svg>'
-        + '<div class="mt-if-bump-labels mt-if-bump-right">' + right + '</div>'
-        + '</div></div>';
-    }
 
     var html = shown.map(function (row, index) {
       var old = previousByName[row.industry];
@@ -670,31 +497,6 @@
         rowButton.classList.add('is-open');
       }
     };
-  }
-
-  function loadIndustryFlow_(container) {
-    var mount = container.querySelector('[data-industry-flow]');
-    if (!mount) return;
-    var dateKey = kstDateKey_(new Date());
-    // VM이 집계해 둔 테마 흐름을 먼저 쓰고, 실패하면 예전 경로(market-board를 브라우저가
-    // 묶는 방식)로 내려간다. 2026-09-01: 예전 경로는 거래대금 상위 30종목 중 17개가
-    // ETF라 업종이 없어 버려져 테마가 8개, 테마당 1~3종목뿐이었다. VM 쪽은 증시온도가
-    // 3분마다 이미 받아두는 238종목(37개 테마)을 쓰므로 훨씬 두껍고 외부 호출도 안 는다.
-    loadCommonSectorFlow_()
-      .then(function (body) {
-        var payload = body && body.data ? body.data : body;
-        var rows = (payload && payload.rows) || [];
-        if (!rows.length) throw new Error('industry flow empty');
-        writeIndustryFlowSnapshot_(dateKey, rows);
-        // 2026-09-14: 서버가 직전 거래일 순위를 주면 그걸 기준으로 삼는다.
-        var serverPrevious = payload && payload.previousDate && payload.previousRanks
-          ? { date: payload.previousDate, ranks: payload.previousRanks } : null;
-        renderIndustryFlow_(mount, rows, dateKey, serverPrevious);
-      })
-      .catch(function () { return loadIndustryFlowFromBoard_(mount, dateKey); })
-      .catch(function () {
-        renderIndustryFlow_(mount, readIndustryFlowSnapshots_()[dateKey] || [], dateKey);
-      });
   }
 
   // 예전 경로(폴백). VM `/industry-flow`가 아직 배포 전이거나 실패했을 때만 쓴다.
@@ -907,29 +709,6 @@
     if (container) loadMoneyStrip_(container);
   }
 
-  function focusCategory_(name) {
-    var root = categoryRoot_();
-    if (!root) return;
-    var tab = root.querySelector('.mt-view-btn[data-view="cards"]');
-    if (tab && !tab.classList.contains('active')) tab.click();
-    var tries = 0;
-    (function find() {
-      var cards = root.querySelectorAll('[data-view-panel="cards"] .sector-card');
-      var target = Array.prototype.filter.call(cards, function (card) {
-        var title = card.querySelector('.sector-card-title');
-        return title && title.getAttribute('data-category') === name;
-      })[0];
-      if (target) {
-        if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        target.classList.add('is-flash');
-        setTimeout(function () { target.classList.remove('is-flash'); }, 1800);
-      } else if (tries < 15) {
-        tries += 1;
-        setTimeout(find, 300);
-      }
-    })();
-  }
-
   // ---- 위: 오늘 거래대금 상위 섹터 → 내 카테고리 매핑 ----
   // 거래대금 막대 표는 증시온도가 기준이라 여기서는 링크로 보내고(2026-10-02 사용자 요청), 같은 TOP10을 칩으로만
   // 보여 준다. 연결된 내 카테고리가 있으면 눌러서 이동하고, 없으면 ＋로 한 번에 카테고리를 만든다.
@@ -1104,119 +883,8 @@
   }
 
   // ---- 히트맵: 내 카테고리별 ----
-  function renderCategoryHeatmap_(panel, SD, config, themeRows) {
-    var sectors = config.sectors;
-    var codes = sectorPoolCodes(sectors, global.KRX_MAP || {});
-    if (!codes.length) throw new Error('empty sector config');
-    var mapping = mapThemesToCategories_(themeRows, sectors);
-    return SD.fetchTickerData(codes).then(function (list) {
-      var byCode = {};
-      (list || []).forEach(function (q) { if (q && q.code) byCode[q.code] = q; });
-      var html = orderedCategoryNames_(sectors, mapping.byCategory).map(function (name) {
-        var tiles = (sectors[name] || []).map(function (stock) {
-          var q = byCode[stock.code];
-          if (!q) return null;
-          return { stock: stock, quote: q, rate: Number(q.changeRate) };
-        }).filter(Boolean).sort(function (a, b) { return b.rate - a.rate; }).map(function (t) {
-          var intensity = Math.min(Math.abs(t.rate) / 5, 1);
-          var bg = t.rate > 0 ? 'rgba(210, 79, 69, ' + (0.12 + intensity * 0.7).toFixed(2) + ')'
-            : t.rate < 0 ? 'rgba(18, 97, 196, ' + (0.12 + intensity * 0.7).toFixed(2) + ')'
-              : 'rgba(156, 163, 175, 0.2)';
-          return '<a class="heatmap-tile mt-top-tile" style="background:' + bg + '" href="' + stockLinkHref_(t.stock) + '" title="' + escapeHtml(name) + '">'
-            + '<span class="heatmap-tile-name">' + escapeHtml(t.stock.name) + '</span>'
-            + '<span class="heatmap-tile-price">' + priceText_(t.quote.price) + '</span>'
-            + '<span class="heatmap-tile-rate">' + rateText_(t.rate) + '</span></a>';
-        }).join('');
-        if (!tiles) return '';
-        return '<div class="mt-top-hm-group"><div class="mt-top-hm-title">' + escapeHtml(name)
-          + (mapping.byCategory[name] ? moneyBadgeHtml_(mapping.byCategory[name]) : '') + '</div>'
-          + '<div class="heatmap-grid">' + tiles + '</div></div>';
-      }).join('');
-      panel.innerHTML = html || '<div class="mt-error">표시할 시세가 없습니다.</div>';
-    });
-  }
 
   // ---- 시총비례 히트맵: 칩으로 내 카테고리를 고른다 ----
-  // 2026-11-13 사용자 지적("내 카테고리만 보여 주는 줄 알았는데 주성엔지니어링만 있다"): 전체는 카테고리마다 한 구역으로
-  // 나눠 그리고, 시총 풀(sectors-v3)에 없는 종목은 같은 화면이 쓰는 VM 카테고리 시세(/sector-quotes)의
-  // 상장주식수 × 현재가(marketCap)로 채운다. 시총을 모르는 종목(GAS 폴백 등)은 빼고 개수를 밝힌다.
-  function renderCategoryMarketcap_(panel, config, themeRows) {
-    var sectors = config.sectors;
-    var MB = global.MarketcapBubble;
-    if (!MB) { panel.innerHTML = '<div class="mt-error">시총비례 히트맵을 불러오지 못했습니다.</div>'; return; }
-    var mapping = mapThemesToCategories_(themeRows, sectors);
-    var names = orderedCategoryNames_(sectors, mapping.byCategory).filter(function (name) { return (sectors[name] || []).length; });
-    var extra = {};
-    function filterFor(selected, label) {
-      var codes = {};
-      var total = 0;
-      var groups = selected.map(function (name) {
-        var list = [];
-        (sectors[name] || []).forEach(function (stock) {
-          if (!stock || !stock.code || list.indexOf(stock.code) !== -1) return;
-          list.push(stock.code);
-          if (!codes[stock.code]) { codes[stock.code] = true; total += 1; }
-        });
-        return { label: name, codes: list };
-      });
-      return { label: label, codes: codes, total: total, groups: groups, extra: extra };
-    }
-    var chips = ['<button type="button" class="mt-top-chip is-active" data-mc-category="">내 카테고리 전체</button>'].concat(names.map(function (name, i) {
-      return '<button type="button" class="mt-top-chip" data-mc-category="' + i + '">' + escapeHtml(name) + '</button>';
-    })).join('');
-    panel.innerHTML = '<div class="mt-top-chips">' + chips + '</div>'
-      + '<p class="mt-top-note" data-mc-note></p>'
-      + '<div id="marketcap-bubble" data-theme-filter="1"></div>';
-    var box = panel.querySelector('#marketcap-bubble');
-    var note = panel.querySelector('[data-mc-note]');
-    var current = filterFor(names, '내 카테고리 전체');
-    box.addEventListener('mcb:rendered', function (event) {
-      var matched = event.detail && event.detail.matched;
-      note.textContent = current.label + ' 구성 ' + current.total + '종목 중 시총 확인 ' + matched + '종목을 카테고리별 구역으로 표시합니다.'
-        + (matched < current.total ? ' 시총(상장주식수)을 받지 못한 종목은 빠집니다.' : '')
-        + (current.groups.length > 1 ? ' 구역 크기는 카테고리 시총의 제곱근(작은 카테고리도 보이게), 구역 안 종목 크기는 시총 비례입니다. 여러 카테고리에 속한 종목은 각 구역에 나옵니다.' : '');
-    });
-    box.__mcbCodeFilter = current;
-    try { MB.init(); } catch (error) { panel.innerHTML = '<div class="mt-error">시총비례 히트맵을 불러오지 못했습니다.</div>'; return; }
-    var SD = global.SectorDashboard;
-    var allCodes = Object.keys(filterFor(names, '').codes);
-    // 풀 밖 종목 시세·시총은 2분마다 다시 받는다(화면이 숨었거나 탭에서 빠지면 중단).
-    function loadExtra() {
-      if (!SD || !SD.fetchTickerData || !allCodes.length) return;
-      SD.fetchTickerData(allCodes).then(function (list) {
-        (list || []).forEach(function (q) {
-          var cap = Number(q && q.marketCap);
-          if (q && q.code && isFinite(cap) && cap > 0) extra[q.code] = { name: q.name, cap: cap, changeRate: q.changeRate };
-        });
-        MB.setCodeFilter(box, current);
-      }).catch(function () { /* 시총 풀 종목만으로 그린다 */ });
-    }
-    loadExtra();
-    var extraTimer = global.setInterval(function () {
-      if (!box.isConnected) { global.clearInterval(extraTimer); return; }
-      if (!document.hidden && box.offsetParent) loadExtra();
-    }, 120000);
-    panel.querySelector('.mt-top-chips').onclick = function (event) {
-      var chip = event.target.closest && event.target.closest('[data-mc-category]');
-      if (!chip) return;
-      var key = chip.getAttribute('data-mc-category');
-      panel.querySelectorAll('[data-mc-category]').forEach(function (el) { el.classList.toggle('is-active', el === chip); });
-      current = key === '' ? filterFor(names, '내 카테고리 전체') : filterFor([names[Number(key)]], names[Number(key)]);
-      MB.setCodeFilter(box, current);
-    };
-  }
-
-  function loadCategoryPanel_(panel, renderer, label) {
-    if (panel.__mtLoaded) return;
-    panel.__mtLoaded = true;
-    panel.innerHTML = '<div class="mt-hint">' + global.NineUI.spinner() + '' + label + ' 불러오는 중...</div>';
-    Promise.all([fetchSectorConfig_(), loadThemeRows_().catch(function () { return []; })])
-      .then(function (values) { return renderer(panel, values[0], values[1]); })
-      .catch(function () {
-        panel.__mtLoaded = false;
-        panel.innerHTML = '<div class="mt-error">' + label + '을(를) 불러오지 못했습니다.</div>';
-      });
-  }
 
   // 활성 종목을 1차로 내 카테고리별, 어디에도 없는 종목은 편입 후보(WICS 중분류별)로 나눈다.
   function regroupByCategories_(groups, config) {
@@ -1340,15 +1008,6 @@
       });
       return picked;
     });
-  }
-
-  function moneyPicksLineHtml_(picks) {
-    if (!picks || !picks.length) return '';
-    return '<div class="mt-sf-picks"><span>대표</span>' + picks.map(function (stock) {
-      var r = Number(stock.change_rate);
-      return '<a href="' + stockLinkHref_(stock) + '">' + escapeHtml(stock.name || stock.code)
-        + '<em class="' + (r > 0 ? 'is-up' : r < 0 ? 'is-down' : 'is-flat') + '">' + rateText_(r) + '</em></a>';
-    }).join('') + '</div>';
   }
 
   var MONEY_PICKS_DISCLAIMER = '※ 대표 종목은 각 공통 업종의 수집 표본에서 거래대금이 큰 종목을 규칙으로 고른 것이며, 매수·매도 추천이나 투자 권유가 아닙니다. 투자 판단과 그 결과의 책임은 본인에게 있으니 참고용으로만 활용하세요.';
@@ -1736,51 +1395,7 @@
       + '</div></div>';
   }
 
-  // Load only the dependencies the existing ETF renderer already uses; these
-  // aren't guaranteed to exist on the dedicated ?view=stocks route.
-  var stocksEtfAssetsJob_ = null;
   var stocksTabScripts_ = {};
-  function loadStocksAssetScript_(file, globalName) {
-    if (global[globalName]) return Promise.resolve();
-    if (stocksTabScripts_[file]) return stocksTabScripts_[file];
-    stocksTabScripts_[file] = new Promise(function (resolve, reject) {
-      var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/' + file + '?v=20261115-market-split-v1';
-      script.onload = function () {
-        if (global[globalName]) resolve();
-        else reject(new Error(file + ' 전역 모듈이 없습니다.'));
-      };
-      script.onerror = function () { reject(new Error(file + ' 다운로드 실패')); };
-      document.head.appendChild(script);
-    }).catch(function (error) {
-      stocksTabScripts_[file] = null;
-      throw error;
-    });
-    return stocksTabScripts_[file];
-  }
-  function ensureStocksEtfAssets_() {
-    if (!document.querySelector('link[data-mt-stocks-bubble-css]') &&
-        !document.querySelector('link[href*="/css/marketcap-bubble.css"]')) {
-      var css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/marketcap-bubble.css?v=20261115-market-split-v1';
-      css.setAttribute('data-mt-stocks-bubble-css', '1');
-      document.head.appendChild(css);
-    }
-    if (global.SectorDashboard && global.MarketcapBubble) return Promise.resolve();
-    if (stocksEtfAssetsJob_) return stocksEtfAssetsJob_;
-    var sdJob = global.SectorDashboard ? Promise.resolve() :
-      (global.SECTOR_MAP ? Promise.resolve() : loadStocksAssetScript_('data/sectors-v3.js', 'SECTOR_MAP'))
-        .then(function () { return loadStocksAssetScript_('js/sector-dashboard-v4.js', 'SectorDashboard'); });
-    var bubbleJob = global.MarketcapBubble ? Promise.resolve() :
-      (global.MARKETCAP_CODES ? Promise.resolve() : loadStocksAssetScript_('data/marketcap-codes.js', 'MARKETCAP_CODES'))
-        .then(function () { return loadStocksAssetScript_('js/marketcap-bubble.js', 'MarketcapBubble'); });
-    stocksEtfAssetsJob_ = Promise.all([sdJob, bubbleJob]).catch(function (error) {
-      stocksEtfAssetsJob_ = null;
-      throw error;
-    });
-    return stocksEtfAssetsJob_;
-  }
   function wireStocksOnlyTabs_(container, access) {
     var tabs = container.querySelectorAll('[data-stocks-tab]');
     var panels = {};
@@ -2509,64 +2124,6 @@
     return { text: (v > 0 ? '+' : '') + v.toFixed(2) + '%', tone: pctTone };
   }
 
-  // 지표별 짧은 배지 문구(예: "매도", "활발") - 상승비율/섹터강도/52주신고저는
-  // formatRaw의 텍스트 자체가 이미 배지 역할을 겸해서 생략.
-  function classify(meta, comp) {
-    if (!comp) return null;
-    switch (meta.key) {
-      case 'vix': {
-        var v = comp.value;
-        if (v == null) return null;
-        if (v < 15) return { word: '안정', tone: 'mt-val-zero' };
-        if (v < 20) return { word: '보통', tone: 'mt-val-zero' };
-        if (v < 25) return { word: '높음', tone: 'mt-val-pos' };
-        if (v < 30) return { word: '매우높음', tone: 'mt-val-pos' };
-        return { word: '위험', tone: 'mt-val-pos' };
-      }
-      case 'flow': {
-        if (!comp.foreign || !comp.inst) return null;
-        var fR = comp.foreign.ratio, iR = comp.inst.ratio;
-        if (fR == null && iR == null) return null;
-        var net = (fR || 0) * 0.75 + (iR || 0) * 0.25;
-        if (net > 0.15) return { word: '매수', tone: 'mt-val-pos' };
-        if (net < -0.15) return { word: '매도', tone: 'mt-val-neg' };
-        return { word: '중립', tone: 'mt-val-zero' };
-      }
-      case 'tradingValue': {
-        var rel = comp.relative;
-        if (rel == null) return { word: '보통', tone: 'mt-val-zero' };
-        if (rel >= 1.1) return { word: '활발', tone: 'mt-val-pos' };
-        if (rel <= 0.9) return { word: '저조', tone: 'mt-val-neg' };
-        return { word: '보통', tone: 'mt-val-zero' };
-      }
-      case 'exchange':
-      case 'usFutures': {
-        var chg = typeof comp.changeRate === 'number' ? comp.changeRate : comp.changePct;
-        if (chg == null) return null;
-        if (chg > 0.05) return { word: '상승', tone: 'mt-val-pos' };
-        if (chg < -0.05) return { word: '하락', tone: 'mt-val-neg' };
-        return { word: '보합', tone: 'mt-val-zero' };
-      }
-      case 'rates': {
-        if (typeof comp.score !== 'number') return null;
-        if (comp.score >= 6.5) return { word: '완화', tone: 'mt-val-pos' };
-        if (comp.score <= 3.5) return { word: '부담', tone: 'mt-val-neg' };
-        return { word: '보통', tone: 'mt-val-zero' };
-      }
-      default:
-        return null;
-    }
-  }
-
-  // 점수 기여도 = 점수 - 만점/2 (양수=온도 상승 방향/탐욕, 음수=하락 방향/공포).
-  // 개별 지표 행/TOP5 영향요인 카드가 공유하는 계산식 - GAS getMarketTempBriefing()의
-  // AI 프롬프트도 동일한 공식을 쓴다(숫자 불일치 방지).
-  function contribution(meta, comp) {
-    if (meta.unit === 'creditRisk' && (!comp || !comp.available || typeof comp.score !== 'number')) return null;
-    var score = comp && typeof comp.score === 'number' ? comp.score : meta.max / 2;
-    return score - meta.max / 2;
-  }
-
   function score100(data) {
     // 2026-09-07: 서버가 돈·가격·위험 3축 평균으로 0~100 종합점수를 내려준다.
     // 옛 경로(원점수/만점 환산)는 배포 시차 동안만 쓰이는 폴백이다.
@@ -2654,26 +2211,6 @@
     return '';
   }
 
-  function buildAxisRow(axis, icon, data) {
-    var value = Number(axis && axis.value);
-    var pct = isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
-    // 위험은 안전/위험을 초록으로 표현하지 않는다. 낮음=파랑, 보통=노랑, 높음=빨강의
-    // 경고 팔레트로 읽히게 하고 돈·가격 축만 기존 좋음/보통/나쁨 의미색을 유지한다.
-    var tone = axis && axis.key === 'risk'
-      ? (pct >= 65 ? 'mt-axis-risk-high' : pct >= 35 ? 'mt-axis-risk-mid' : 'mt-axis-risk-low')
-      : (pct >= 65 ? 'mt-axis-good' : pct >= 35 ? 'mt-axis-mid' : 'mt-axis-bad');
-    var question = axis && axis.question ? axis.question : ((axis && axis.key === 'money') ? '오늘 돈이 얼마나 들어왔나?' : (axis && axis.key === 'price') ? '가격이 얼마나 움직이나?' : '위험지표가 어느 수준인가?');
-    return ''
-      + '<div class="mt-axis-row">'
-      + '<span class="mt-axis-name">' + icon + ' ' + escapeHtml((axis && axis.label) || '')
-      + '<small>' + escapeHtml(question) + '</small></span>'
-      + '<span class="mt-axis-bar"><i class="' + tone + '" style="width:' + pct.toFixed(0) + '%"></i></span>'
-      + '<b class="mt-axis-value">' + (isFinite(value) ? value.toFixed(0) + '<small>점</small>' : '-') + '</b>'
-      + '<small class="mt-axis-word">' + escapeHtml(axisWord(axis && axis.key, value)) + '</small>'
-      + '<p class="mt-axis-reason">' + (axis && axis.key === 'risk' ? axisReason_('risk', data) : escapeHtml(axisReason_(axis && axis.key, data))) + '</p>'
-      + '</div>';
-  }
-
   // 반원 다이얼 좌표 계산 - 0점은 정왼쪽(180˚), 100점은 정오른쪽(0˚), 위쪽 반원을 훑는다.
   function polarPoint_(cx, cy, r, angleDeg) {
     var rad = (angleDeg * Math.PI) / 180;
@@ -2682,40 +2219,6 @@
 
   // 0~100 점수 구간(공포·보통·과열)별 색 - 판정은 scoreTone_ 하나(서버 market_temp_score.GRADE3 경계 30·70과 같다).
   function zoneColor_(v) { return ZONE_COLOR_[scoreTone_(v)]; }
-
-  // 점수 숫자는 왼쪽 요약에 한 번만 표기하고, 계기판은 바늘·눈금으로 위치를 보여준다.
-  function buildScoreGauge(value, tone) {
-    var pct = Math.max(0, Math.min(100, value));
-    var cx = 160, cy = 116, radius = 86, tickCount = 41;
-    var startAngle = 180, sweep = 180, ticks = '';
-    for (var i = 0; i < tickCount; i++) {
-      var tickValue = (i / (tickCount - 1)) * 100;
-      var angle = startAngle - (sweep * i / (tickCount - 1));
-      var outer = polarPoint_(cx, cy, radius, angle);
-      var innerRadius = i % 5 === 0 ? radius - 13 : radius - 8;
-      var inner = polarPoint_(cx, cy, innerRadius, angle);
-      ticks += '<line class="mt-gauge-seg' + (tickValue <= pct ? ' is-lit' : '') + '" stroke="'
-        + (tickValue <= pct ? zoneColor_(tickValue) : '#c6cbd1') + '"'
-        + ' x1="' + inner.x.toFixed(2) + '" y1="' + inner.y.toFixed(2)
-        + '" x2="' + outer.x.toFixed(2) + '" y2="' + outer.y.toFixed(2) + '"></line>';
-    }
-    var needleAngle = startAngle - sweep * pct / 100;
-    var needle = polarPoint_(cx, cy, radius - 22, needleAngle);
-    return ''
-      + '<div class="mt-score-gauge mt-score-gauge-audi" role="img" aria-label="100점 만점에 ' + pct.toFixed(0) + '점">'
-      + '<svg class="mt-score-gauge-dial mt-fade-in" viewBox="0 0 320 174" aria-hidden="true">'
-      + ticks
-      + '<line class="mt-gauge-needle" x1="' + cx + '" y1="' + cy + '" x2="' + needle.x.toFixed(2) + '" y2="' + needle.y.toFixed(2) + '"></line>'
-      + '<circle class="mt-gauge-hub" cx="' + cx + '" cy="' + cy + '" r="7"></circle>'
-      + '<text class="mt-gauge-scale-text" x="70" y="137">0</text>'
-      + '<text class="mt-gauge-scale-text" x="250" y="137">100</text>'
-      + '</svg>'
-      + '<div class="mt-score-gauge-legend">'
-      + '<span class="mt-score-zone-label' + (tone === 'fear' ? ' is-active' : '') + '">공포</span>'
-      + '<span class="mt-score-zone-label' + (tone === 'neutral' ? ' is-active' : '') + '">보통</span>'
-      + '<span class="mt-score-zone-label' + (tone === 'greed' ? ' is-active' : '') + '">과열</span>'
-      + '</div></div>';
-  }
 
   // updatedAt은 수집 시각이다. 장 시작 전(09시 전)·주말에는 시세가 직전 거래일 마감값이므로
   // 오늘 값처럼 읽히지 않게 기준을 '직전 마감'으로 표시한다(2026-10-23 장전 상승 17·하락 216 문의).
@@ -3587,13 +3090,6 @@
     return panel.__mtIndicators;
   }
 
-  function fmtContribution(c) {
-    return (c > 0 ? '+' : c < 0 ? '' : '±') + c.toFixed(1) + '점';
-  }
-  function contribTone(c) {
-    return c > 0 ? 'mt-val-pos' : c < 0 ? 'mt-val-neg' : 'mt-val-zero';
-  }
-
   // ---- ① Hero: 온도 + 등급 + 전일/주간/월간 대비 + 투자시그널 별점 ----
 
   // 2026-07-18(2차 개편): Hero와 게이지를 하나의 카드로 병합(사용자 요청 - "숫자를 본
@@ -3601,56 +3097,6 @@
   // .mt-section 래퍼 없이 내부 콘텐츠만 반환하고, buildHeroCard가 하나의 카드로 합친다.
   // 시장별 상승·하락 표시 순서(코스피 먼저). 서버 byMarket 키와 1:1로 맞춘다.
   var MARKET_LABELS = [{ key: 'KOSPI', label: '코스피' }, { key: 'KOSDAQ', label: '코스닥' }];
-
-  // 2026-09-02 사용자 요청("몇 개가 오르고 몇 개가 내리는지 보고싶어") - 상승·하락 종목
-  // 수는 원래 아래 지표 상세의 "상승비율" 행에만 있어 눈에 잘 안 띄었다. 온도 바로 밑으로
-  // 올린다. 모집단은 코스피+코스닥 전종목이 아니라 data/sectors-v3.js 섹터 풀이므로
-  // 그 사실을 문구로 명시한다(전체 시장 수치로 오해하지 않도록).
-  function buildBreadth(data) {
-    var rr = (data.components || {}).riseRatio;
-    if (!rr || typeof rr.total !== 'number' || rr.total === 0) return '';
-    var mb = data.marketBreadth;
-
-    // 전종목(KIS 업종지수 제공)이 있으면 그걸 주 수치로 쓴다 - 사용자가 보고 싶은 건
-    // 시장 전체다. 없으면(키 미설정·조회 실패·구버전 응답) 섹터 풀 수치로 물러난다.
-    var head = mb && mb.total ? mb.total : { up: rr.up || 0, down: rr.down || 0 };
-    var byMarket = (mb && mb.byMarket) || rr.byMarket;
-    var wholeMarket = !!(mb && mb.total);
-
-    var marketsHtml = '';
-    if (byMarket) {
-      var chips = MARKET_LABELS.map(function (m) {
-        var b = byMarket[m.key];
-        if (!b || !b.total) return '';
-        return '<span class="mt-breadth-market"><em>' + m.label + '</em>'
-          + '<span class="mt-breadth-up">' + (b.up || 0) + '</span>'
-          + '<span class="mt-breadth-slash">/</span>'
-          + '<span class="mt-breadth-down">' + (b.down || 0) + '</span></span>';
-      }).join('');
-      if (chips) marketsHtml = '<div class="mt-hero-breadth-markets">' + chips + '</div>';
-    }
-
-    var flatHtml = '';
-    if (wholeMarket && typeof head.flat === 'number' && head.flat > 0) {
-      flatHtml = '<span class="mt-breadth-flat">보합 ' + head.flat + '</span>';
-    }
-
-    // 온도 점수는 섹터 풀 기준이라 위 전종목 수치와 모집단이 다르다. 그 차이를 숨기지 않는다.
-    var scanned = typeof data.quoteCount === 'number' && data.quoteCount > 0 ? data.quoteCount : rr.total;
-    var note = wholeMarket
-      ? '전종목 기준(코스피+코스닥) · 온도 점수는 섹터 풀 ' + scanned + '종목 기준'
-      : '섹터 풀 ' + scanned + '종목 기준(전체 시장 아님)';
-
-    function num(n) { return (n || 0).toLocaleString('ko-KR'); }
-    var flatCell = (wholeMarket && typeof head.flat === 'number') ? head.flat : null;
-    return '<div class="mt-hero-breadth mt-breadth-stats">'
-      + '<span class="mt-breadth-up"><small>상승 종목</small><b>' + num(head.up) + '<em>개</em></b></span>'
-      + '<span class="mt-breadth-down"><small>하락 종목</small><b>' + num(head.down) + '<em>개</em></b></span>'
-      + '<span class="mt-breadth-flat"><small>보합 종목</small><b>' + (flatCell == null ? '-' : num(flatCell) + '<em>개</em>') + '</b></span>'
-      + '</div>'
-      + marketsHtml
-      + '<div class="mt-breadth-note">' + note + '</div>';
-  }
 
   // 사이트 전체가 Groq AI 해설 상자를 "참고의견 + 말풍선 아이콘"으로 통일했다(2026-08-14).
   // 이 말풍선 아이콘으로 통일한다(둘과 완전히 동일한 SVG).
@@ -3661,48 +3107,6 @@
   // ---- ③ 시장 구성 요소: 개인 투자자가 글을 읽지 않아도 "오늘 판단 / 무엇이 점수를
   // 올리고 내렸는지"를 바로 읽도록 양방향 영향도 막대로 압축한다. 상세 기준은 접은 영역에 둔다. ----
 
-  function buildDriverRow(item, direction) {
-    var meta = item.meta;
-    var comp = item.comp;
-    var score = comp && typeof comp.score === 'number' ? comp.score : 0;
-    var raw = formatRaw(meta, comp);
-    var band = comp && comp.band ? comp.band : null;
-    var rawText = raw ? raw.text : (band || '데이터 확인 중');
-    var maxContribution = meta.max / 2;
-    var width = maxContribution ? Math.max(8, Math.min(100, Math.abs(item.c) / maxContribution * 100)) : 8;
-    var sign = direction === 'up' ? '+' : '−';
-    return ''
-      + '<div class="mt-driver-row mt-driver-' + direction + '">'
-      + '<div class="mt-driver-label"><span>' + meta.icon + ' ' + escapeHtml(meta.label) + '</span><small>' + escapeHtml(rawText) + '</small></div>'
-      + '<div class="mt-driver-track"><span class="mt-driver-fill" style="width:' + width.toFixed(0) + '%"></span></div>'
-      + '<b>' + sign + Math.abs(item.c).toFixed(1) + '</b>'
-      + '</div>'
-  }
-
-  function buildDriverGroup(title, direction, items) {
-    var rows = items.length
-      ? items.map(function (item) { return buildDriverRow(item, direction); }).join('')
-      : '<div class="mt-driver-empty">중립에 가까운 항목입니다.</div>';
-    return '<section class="mt-driver-group mt-driver-group-' + direction + '"><h4>' + title + '</h4>' + rows + '</section>';
-  }
-
-  function buildBars(data) {
-    function rows(keys) {
-      return COMPONENT_META.filter(function (meta) { return keys.indexOf(meta.key) !== -1; }).map(function (meta) {
-        var comp = data.components && data.components[meta.key];
-        var raw = formatRaw(meta, comp);
-        return '<li><b>' + meta.icon + ' ' + escapeHtml(meta.label) + '</b><span>'
-          + escapeHtml(raw ? raw.text : (comp && comp.band) || '자료 확인 중') + '</span>'
-          + '<small>데이터: ' + escapeHtml(meta.source) + '</small></li>';
-      }).join('');
-    }
-    return '<div class="mt-card mt-decision-card"><div class="mt-card-title">점수 구성과 자료</div>'
-      + '<p>거래대금 증가만으로 매수 주도라고 판단하지 않습니다. 가격 하락·하락 종목 우세와 겹친 활발한 거래는 매도 우위 가능성으로 읽습니다.</p>'
-      + '<details class="mt-score-method"><summary>계산 기준·데이터 출처 보기</summary>'
-      + '<p>시장 심리 점수(0~100)는 수급과 가격 방향의 평균입니다. 수급은 외국인·기관 순매수 대리지표와 거래대금을 함께 보되, 거래대금은 가격 변화·상승 종목 폭·순매수와 일치할 때만 방향을 보탭니다. 매수·매도 주도 체결 자료는 사용하지 않으므로 실제 매수·매도 주체는 판정하지 않습니다. 위험은 VIX·원/달러·금리·검증된 신용융자로 별도 표시합니다. 과거 색상 칸은 저장된 구성값이 있는 날만 같은 계산식으로 재계산합니다. 0~39 공포, 40~60 보통, 61~100 과열은 운영용 구간이며 예측이나 투자 권유가 아닙니다.</p>'
-      + '<h4>방향 점수</h4><ul>' + rows(['flow', 'tradingValue', 'avgChange', 'riseRatio', 'sectorStrength']) + '</ul>'
-      + '<h4>별도 위험 지표</h4><ul>' + rows(['vix', 'exchange', 'rates', 'creditRisk']) + '</ul></details></div>';
-  }
   // ---- 최근 단기흐름(5/10/20/40일) ----
 
   function historyDays_(data) {
@@ -3711,18 +3115,6 @@
     return (data.recentDays || []).filter(function (item) {
       return item && typeof item.score === 'number' && isFinite(item.score);
     }).map(function (item) { return { date: item.date, score: item.score }; }).slice(-40);
-  }
-  function smoothSegment_(points, index) {
-    var p1 = points[index], p2 = points[index + 1];
-    var p0 = points[index - 1] || p1, p3 = points[index + 2] || p2;
-    var c1x = p1.x + (p2.x - p0.x) / 6;
-    var c1y = p1.y + (p2.y - p0.y) / 6;
-    var c2x = p2.x - (p3.x - p1.x) / 6;
-    var c2y = p2.y - (p3.y - p1.y) / 6;
-    return 'M' + p1.x.toFixed(1) + ',' + p1.y.toFixed(1)
-      + ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' '
-      + c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' '
-      + p2.x.toFixed(1) + ',' + p2.y.toFixed(1);
   }
 
   /* ---- 최근 단기흐름 리본 ----
@@ -3744,9 +3136,6 @@
   // 히트맵 색·범례·계기판·설명 문구가 모두 이 값과 scoreTone_ 하나만 쓴다. 칸에 보이는 정수(반올림)와 색이 어긋나지 않게 반올림한 값으로 판정한다.
   var SCORE_CUT_ = { fear: 30, greed: 70 };
   var ZONE_COLOR_ = { fear: '#4a90d9', neutral: '#8b95a5', greed: '#d65f5f' };
-  function zoneRangeText_() {
-    return '0~' + (SCORE_CUT_.fear - 1) + '점은 공포, ' + SCORE_CUT_.fear + '~' + (SCORE_CUT_.greed - 1) + '점은 보통, ' + SCORE_CUT_.greed + '점부터 과열';
-  }
   function marketMood_(score) {
     return MARKET_MOOD[scoreTone_(score)];
   }
@@ -4204,24 +3593,6 @@
     }
   }
 
-  function buildSparkline(data, compact, selectedPeriod) {
-    var days = historyDays_(data);
-    var frameClass = compact ? 'mt-history-tail' : 'mt-card';
-    var selected = HISTORY_PERIODS.indexOf(selectedPeriod) >= 0 ? selectedPeriod : DEFAULT_HISTORY_PERIOD;
-    var availablePeriods = HISTORY_PERIODS.filter(function (period) { return days.length >= period; });
-    if (availablePeriods.length && availablePeriods.indexOf(selected) < 0) selected = availablePeriods[availablePeriods.length - 1];
-    var buttons = HISTORY_PERIODS.map(function (period) {
-      var unavailable = days.length < period;
-      return '<button type="button" class="mt-flow-period' + (selected === period ? ' active' : '') + '" data-history-period="' + period + '"'
-        + (unavailable ? ' disabled title="데이터 수집 중 (' + days.length + '/' + period + '일)"' : '')
-        + ' aria-label="최근 ' + period + '일 흐름" aria-selected="' + (selected === period ? 'true' : 'false') + '">' + period + '일</button>';
-    }).join('');
-    return '<div class="' + frameClass + '" data-mt-history-panel>'
-      + '<div class="mt-history-tail-head"><div class="mt-card-title">최근 시장 흐름</div><div class="mt-flow-periods" role="tablist" aria-label="단기흐름 기간">' + buttons + '</div></div>'
-      + '<div data-mt-history-content>' + buildSparklineContent(data, selected) + '</div>'
-      + '</div>';
-  }
-
   function wireHistoryPeriods(container, data) {
     var panel = container.querySelector('[data-mt-history-panel]');
     if (!panel) return;
@@ -4551,25 +3922,6 @@
 
   // ---- ⑨ 온도 기준표(카드형) ----
 
-  function buildGuide() {
-    // 2026-07-19: 온도(range)/설명(label)/별점(stars) 3줄이 카드마다 세로로 길어 보인다는
-    // 피드백 - 설명을 1번째 줄, 온도+별점을 한 줄로 묶어 2번째 줄로 통일(3줄->2줄).
-    var cards = GRADE_BANDS.map(function (b, i) {
-      var stars = '★'.repeat(5 - i) + '<span class="mt-guide-stars-empty">' + '★'.repeat(i) + '</span>';
-      return '<div class="mt-guide-card mt-guide-card-' + escapeHtml(b.tone) + '" style="--mt-guide-color:' + b.color + ';border-color:' + b.color + '55">'
-        + '<div class="mt-guide-card-label">' + escapeHtml(b.emoji) + ' ' + escapeHtml(b.label) + '</div>'
-        + '<div class="mt-guide-card-meta">'
-        + '<span class="mt-guide-card-range" style="color:' + b.color + '">' + b.range + '</span>'
-        + '<span class="mt-guide-card-stars" style="color:' + b.color + '">' + stars + '</span>'
-        + '</div>'
-        + '</div>';
-    }).join('');
-    return ''
-      + '<div class="mt-section mt-card">'
-      + '<div class="mt-guide-grid-cards">' + cards + '</div>'
-      + '</div>';
-  }
-
   // "오늘의 증시온도" 박스(9개 지표 바 포함)와는 별개의 아래쪽 박스 - 종목을 살펴보는
   // 3가지 방법(카드 보기: 전종목 카드, 히트맵 보기: 섹터 풀 등락률 히트맵, 시총비례 히트맵:
   // 트리맵)을 탭으로 전환한다. 셋 다 js/sector-dashboard-v4.js·js/marketcap-bubble.js를
@@ -4581,7 +3933,6 @@
   // 서버·브라우저 부담을 일정하게 제한하고, 이전/다음 장으로 넘긴다.
   var KRX_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krx_map.js';
   var WICS_MAP_JS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/site-sector-map.js?v=familiar-v3';
-  var ALL_STOCKS_PAGE_SIZE = 48;
   var krxMapLoadPromise_ = null;
   var wicsMapLoadPromise_ = null;
   // 시장판은 순위별 최대 40종목뿐이다. 전종목 스캔으로 주요 종목을 선별하고,
@@ -4649,37 +4000,6 @@
       document.head.appendChild(script);
     });
     return wicsMapLoadPromise_;
-  }
-
-  function allListedStocks_(krxMap, wicsMap) {
-    // krx_map에는 ETF도 함께 들어 있다. 같은 파일이 제공하는 정확한 ETF 이름 목록으로
-    // 제외하고, ETN은 이름에 명시된 상품만 뺀다. 종목명·현재가·등락률만 보는 이 탭의
-    // 모집단을 KOSPI/KOSDAQ 상장주로 한정하기 위함이다.
-    var etfNames = {};
-    (global.KRX_ETF_NAMES || []).forEach(function (name) { etfNames[name] = true; });
-    var seenCodes = {};
-    var kstDay = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    function hash(value) {
-      var result = 0;
-      for (var i = 0; i < value.length; i += 1) result = ((result * 31) + value.charCodeAt(i)) | 0;
-      return result >>> 0;
-    }
-    return Object.keys(krxMap || {}).map(function (name) {
-      var code = String(krxMap[name] || '').toUpperCase();
-      var classification = (wicsMap || {})[code] || {};
-      // 2026-12-21 사용자 지시: 업종 표시는 대동여지도와 같은 토스식 분류(tossIndustry)로 통일 - 없을 때만 기존 업종.
-      return { name: name, code: code, sector: String((classification.tossIndustry && classification.tossIndustry.sector) || classification.sector || '업종 미확인') };
-    }).filter(function (item) {
-      if (((global.SITE_SECTOR_META || {}).nonEquityCodes || []).indexOf(item.code) >= 0) return false;
-      if (!/^[0-9A-Z]{6}$/.test(item.code) || etfNames[item.name]) return false;
-      if (/(?:^|\s)ETN(?:\s|$)/i.test(item.name) || seenCodes[item.code]) return false;
-      seenCodes[item.code] = true;
-      return true;
-    }).sort(function (a, b) {
-      // 매번 섞이면 페이지·검색을 누를 때 종목 위치가 흔들린다. KST 날짜를 씨앗으로
-      // 고정해 하루 동안은 같은 무작위 배열을 유지하고 다음 거래일에는 새 조합을 보여준다.
-      return hash(a.code + kstDay) - hash(b.code + kstDay);
-    });
   }
 
   function fetchAllStockQuotes_(codes) {
@@ -4757,21 +4077,6 @@
     var timestamp = Number(data.updated_at);
     return { data: { rows: rows, scannedAt: isFinite(timestamp) && timestamp > 0
       ? new Date(timestamp * 1000).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false }) : '' } };
-  }
-
-  // 대용량 스캔 스냅샷이 늦어져도 카드 전체를 오류로 바꾸지 않는다. 정적 상장 목록을
-  // 먼저 업종별로 열고, 보이는 행의 시세만 GAS에서 뒤늦게 채우는 안전망이다.
-  function listedStockGroups_(krxMap, wicsMap) {
-    var grouped = {};
-    allListedStocks_(krxMap, wicsMap).forEach(function (item) {
-      var sector = item.sector || '기타';
-      if (!grouped[sector]) grouped[sector] = [];
-      grouped[sector].push(item);
-    });
-    return Object.keys(grouped).map(function (sector) {
-      var rows = grouped[sector].sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); }).slice(0, 18);
-      return { sector: sector, rows: rows, total: rows.length };
-    }).filter(function (group) { return group.rows.length; }).sort(function (a, b) { return b.rows.length - a.rows.length || a.sector.localeCompare(b.sector, 'ko'); });
   }
 
   // 2026-12-22 사용자 지시: 국내 주요종목은 HTS 관심종목처럼 한 줄에 한 종목씩 세로 표로 본다.
@@ -5174,27 +4479,6 @@
     return Number.isFinite(number) ? number.toLocaleString('ko-KR', { maximumFractionDigits: digits == null ? 0 : digits }) : '-';
   }
 
-  function universeCapText_(cap) {
-    var number = Number(cap);
-    if (!Number.isFinite(number) || number <= 0) return '시가총액 집계 대기';
-    var jo = number / 1000000000000;
-    return jo >= 1 ? '시가총액 ' + jo.toFixed(jo >= 100 ? 0 : 1) + '조' : '시가총액 ' + (number / 100000000).toFixed(0) + '억';
-  }
-
-  function universeHash_(text) {
-    var hash = 2166136261;
-    for (var i = 0; i < text.length; i++) {
-      hash ^= text.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-    return hash >>> 0;
-  }
-
-  function universeRandom_(seed, offset) {
-    var value = Math.sin((seed + offset * 1013) * 12.9898) * 43758.5453;
-    return value - Math.floor(value);
-  }
-
   function universeCapByCode_(payload) {
     var caps = {};
     Object.keys(payload || {}).forEach(function (market) {
@@ -5227,85 +4511,6 @@
     }, []);
   }
 
-  function universeStar_(item) {
-    var rate = Number.isFinite(item.changeRate) ? item.changeRate : 0;
-    var seed = universeHash_(item.code);
-    // 상승·하락은 서로 다른 은하 팔로 배치한다. 같은 종목은 새로고침해도 같은 위치를 유지한다.
-    var right = rate > 0;
-    var x = (right ? 52 : 4) + universeRandom_(seed, 1) * 44;
-    var yCenter = right ? 38 : 62;
-    var y = Math.max(5, Math.min(95, yCenter + (universeRandom_(seed, 2) - 0.5) * 60 - Math.min(Math.abs(rate), 15) * (right ? 0.55 : -0.55)));
-    var capRadius = item.cap ? Math.min(8.8, 1.6 + Math.log10(Math.max(item.cap, 100000000)) * 0.43) : 0;
-    var energyRadius = Number.isFinite(item.tradingValue) && item.tradingValue > 0
-      ? Math.min(3.4, 1.15 + Math.log10(item.tradingValue / 100000000 + 1) * 0.38) : 1.3;
-    var radius = Math.max(capRadius, energyRadius);
-    var intensity = Math.min(Math.abs(rate) / 8, 1);
-    var color = rate > 0 ? '#e0524d' : rate < 0 ? '#2878cc' : '#a7b3c1';
-    var price = universeNumber_(item.price, 0) + '원';
-    var rateText = (rate > 0 ? '+' : '') + universeNumber_(rate, 2) + '%';
-    var label = item.name + ' · ' + price + ' · ' + rateText + ' · ' + universeCapText_(item.cap);
-    return '<g class="mt-universe-star" transform="translate(' + (x * 10).toFixed(1) + ' ' + (y * 6.2).toFixed(1) + ')" style="--uc:' + color + ';--uo:' + (0.48 + intensity * 0.5).toFixed(2) + '" data-universe-code="' + escapeHtml(item.code) + '" data-universe-name="' + escapeHtml(item.name) + '" data-universe-price="' + escapeHtml(price) + '" data-universe-rate="' + escapeHtml(rateText) + '" data-universe-cap="' + escapeHtml(universeCapText_(item.cap)) + '" tabindex="0" role="button" aria-label="' + escapeHtml(label) + '"><circle cx="0" cy="0" r="' + radius.toFixed(2) + '"></circle><text x="0" y="-10">' + escapeHtml(item.name) + '</text></g>';
-  }
-
-  function loadAllStocksUniversePanel_(panel) {
-    if (!panel || panel.__allStockUniverse) return;
-    panel.__allStockUniverse = true;
-    panel.innerHTML = '<div class="mt-hint">' + global.NineUI.spinner() + '전종목 우주를 만드는 중...</div>';
-
-    Promise.all([
-      fetchJson_(INVEST_SIGNAL_URL),
-      fetchJson_(GAS_TICKER_URL + '?bubble=1').catch(function () { return {}; })
-    ]).then(function (results) {
-      var scan = results[0] || {};
-      var rows = universeRows_(scan, universeCapByCode_((results[1] || {}).data || {}));
-      if (!rows.length) throw new Error('empty stock universe');
-      var scannedAt = scan && scan.data && scan.data.scannedAt ? String(scan.data.scannedAt).replace('T', ' ').slice(0, 16) : '최근 장 마감';
-      panel.innerHTML = '<section class="mt-stock-universe-browser">'
-        + '<div class="mt-all-stock-head"><div><strong>전종목 우주</strong><span>한 화면에 ' + rows.length.toLocaleString('ko-KR') + '개 별 · 클릭하면 종목 상세</span></div><span>' + escapeHtml(scannedAt) + ' 기준</span></div>'
-        + '<div class="mt-universe-toolbar"><label><span class="sr-only">별 찾기</span><input type="search" data-universe-search placeholder="종목명 또는 코드로 별 찾기" autocomplete="off"></label><span data-universe-result>전체 별 표시</span></div>'
-        + '<p class="mt-universe-legend"><b>붉은 은하</b>는 상승, <b>푸른 은하</b>는 하락입니다. 별 크기는 시가총액을 우선하고 미집계 종목은 거래대금으로 보정합니다. 별에 마우스를 올리면 이름·현재가·등락률·시가총액을 확인합니다.</p>'
-        + '<div class="mt-stock-universe"><svg viewBox="0 0 1000 620" preserveAspectRatio="none" aria-label="국내 전종목 우주 지도" data-universe-map>' + rows.map(universeStar_).join('') + '</svg><div class="mt-universe-tooltip" data-universe-tooltip hidden></div></div></section>';
-
-      var map = panel.querySelector('[data-universe-map]');
-      var tooltip = panel.querySelector('[data-universe-tooltip]');
-      var input = panel.querySelector('[data-universe-search]');
-      var result = panel.querySelector('[data-universe-result]');
-      function starFrom(target) { return target && target.closest ? target.closest('[data-universe-code]') : null; }
-      function show(star, event) {
-        if (!star) return;
-        tooltip.innerHTML = '<strong>' + escapeHtml(star.getAttribute('data-universe-name')) + '</strong><span>' + escapeHtml(star.getAttribute('data-universe-price')) + ' · <b>' + escapeHtml(star.getAttribute('data-universe-rate')) + '</b></span><small>' + escapeHtml(star.getAttribute('data-universe-cap')) + '</small>';
-        tooltip.hidden = false;
-        var box = panel.querySelector('.mt-stock-universe').getBoundingClientRect();
-        tooltip.style.left = Math.max(8, Math.min(box.width - 170, event.clientX - box.left + 12)) + 'px';
-        tooltip.style.top = Math.max(8, Math.min(box.height - 74, event.clientY - box.top + 12)) + 'px';
-      }
-      map.addEventListener('pointerover', function (event) { show(starFrom(event.target), event); });
-      map.addEventListener('pointermove', function (event) { var star = starFrom(event.target); if (star) show(star, event); });
-      map.addEventListener('pointerout', function (event) { if (!starFrom(event.relatedTarget)) tooltip.hidden = true; });
-      map.addEventListener('click', function (event) {
-        var star = starFrom(event.target);
-        if (star) global.location.href = '/page/stock-search?code=' + encodeURIComponent(star.getAttribute('data-universe-code')) + '&name=' + encodeURIComponent(star.getAttribute('data-universe-name'));
-      });
-      map.addEventListener('keydown', function (event) {
-        var star = starFrom(event.target);
-        if (star && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); star.click(); }
-      });
-      input.addEventListener('input', function () {
-        var query = input.value.trim().toLowerCase();
-        var matches = 0;
-        map.querySelectorAll('[data-universe-code]').forEach(function (star) {
-          var matched = !query || star.getAttribute('data-universe-name').toLowerCase().indexOf(query) !== -1 || star.getAttribute('data-universe-code').toLowerCase().indexOf(query) !== -1;
-          star.classList.toggle('is-universe-match', !!query && matched);
-          star.classList.toggle('is-universe-muted', !!query && !matched);
-          if (matched) matches += 1;
-        });
-        result.textContent = query ? matches.toLocaleString('ko-KR') + '개 별 찾음' : '전체 별 표시';
-      });
-    }).catch(function () {
-      panel.innerHTML = '<div class="mt-error">전종목 우주를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</div>';
-    });
-  }
-
   var VIEW_TABS = [
     { key: 'cards', label: '카드 보기' },
     { key: 'heatmap', label: '히트맵 보기' },
@@ -5315,26 +4520,6 @@
     { key: 'us', label: 'S&P 500 표본 TOP100' },
     { key: 'active', label: '활성 종목' }
   ];
-
-  function buildExploreCard(initialView) {
-    initialView = initialView || 'cards';
-    var toggleHtml = '<div class="mt-view-toggle">' + VIEW_TABS.map(function (t) {
-      return '<button type="button" class="mt-view-btn' + (t.key === initialView ? ' active' : '') + '" data-view="' + t.key + '">' + escapeHtml(t.label) + '</button>';
-    }).join('') + '</div>';
-    return ''
-      + '<div class="mt-card mt-explore-card">'
-      + toggleHtml
-      + '<div class="mt-view-panels">'
-      + '<div class="mt-view-panel" data-view-panel="cards"' + (initialView === 'cards' ? '' : ' hidden') + '></div>'
-      + '<div class="mt-view-panel" data-view-panel="heatmap"' + (initialView === 'heatmap' ? '' : ' hidden') + '></div>'
-      + '<div class="mt-view-panel" data-view-panel="marketcap"' + (initialView === 'marketcap' ? '' : ' hidden') + '></div>'
-      + '<div class="mt-view-panel" data-view-panel="etf"' + (initialView === 'etf' ? '' : ' hidden') + '></div>'
-      + '<div class="mt-view-panel" data-view-panel="kosdaq"' + (initialView === 'kosdaq' ? '' : ' hidden') + '></div>'
-      + '<div class="mt-view-panel" data-view-panel="us"' + (initialView === 'us' ? '' : ' hidden') + '></div>'
-      + '<div class="mt-view-panel" data-view-panel="active"' + (initialView === 'active' ? '' : ' hidden') + '></div>'
-      + '</div>'
-      + '</div>';
-  }
 
   // 섹터 풀(SECTOR_MAP) 전체 종목 코드를 모아 시세를 한 번에 조회 - 카드 보기/히트맵 보기가
   // 공유하는 헬퍼(SD.renderCardsHtml/renderHeatmapHtml 둘 다 이 codes 목록이 필요).
@@ -5779,19 +4964,6 @@
     });
   }
 
-  function renderHeatmapPanelFromConfig_(panel, SD, config) {
-    var sectorMap = config.sectors;
-    var krxMap = global.KRX_MAP || {};
-    var codes = sectorPoolCodes(sectorMap, krxMap);
-    if (!codes.length) throw new Error('empty sector config');
-    return SD.fetchTickerData(codes).then(function (list) {
-      var byCode = {};
-      (list || []).forEach(function (item) { if (item && item.code) byCode[item.code] = item; });
-      var html = SD.renderHeatmapHtml(sectorMap, krxMap, byCode);
-      panel.innerHTML = html ? '<div class="heatmap-grid">' + html + '</div>' : '<div class="mt-error">표시할 시세가 없습니다.</div>';
-    });
-  }
-
   // 카드 편집과 일반 히트맵은 같은 개인 섹터 구성을 사용한다. 이미 열어둔 히트맵도
   // 저장 직후 다음 탭 전환에서 새 구성으로 다시 그리게 한다. 시총비례 히트맵은 시장
   // 전체 고정 종목 풀과 실제 시가총액을 쓰므로 개인 카드 편집 대상이 아니다.
@@ -5844,68 +5016,6 @@
     });
   }
 
-  // 기존 카드 UI에 거래대금·거래량 기준을 통과한 주요 섹터만 표시한다.
-  function loadCardsPanel(panel) {
-    loadAllStocksPanel(panel);
-  }
-
-  function loadHeatmapPanel(panel) {
-    if (panel.__mtLoaded) return;
-    panel.__mtLoaded = true;
-    var SD = global.SectorDashboard;
-    if (SD) {
-      panel.innerHTML = '<div class="mt-hint">' + global.NineUI.spinner() + '히트맵 불러오는 중...</div>';
-      fetchSectorConfig_()
-        .then(function (config) { return renderHeatmapPanelFromConfig_(panel, SD, config); })
-        .catch(function () { panel.innerHTML = '<div class="mt-error">히트맵을 불러오지 못했습니다.</div>'; });
-      return;
-    }
-    var sectorMap = global.SECTOR_MAP;
-    if (!SD || !sectorMap) {
-      panel.innerHTML = '<div class="mt-error">히트맵을 불러오지 못했습니다.</div>';
-      return;
-    }
-    var krxMap = global.KRX_MAP || {};
-    var codes = sectorPoolCodes(sectorMap, krxMap);
-    if (!codes.length) { panel.innerHTML = '<div class="mt-error">히트맵을 불러오지 못했습니다.</div>'; return; }
-
-    panel.innerHTML = '<div class="mt-hint">' + global.NineUI.spinner() + '히트맵 불러오는 중...</div>';
-    SD.fetchTickerData(codes).then(function (list) {
-      var byCode = {};
-      (list || []).forEach(function (item) { if (item && item.code) byCode[item.code] = item; });
-      var html = SD.renderHeatmapHtml(sectorMap, krxMap, byCode);
-      panel.innerHTML = html ? '<div class="heatmap-grid">' + html + '</div>' : '<div class="mt-error">표시할 시세가 없습니다.</div>';
-    }).catch(function () {
-      panel.innerHTML = '<div class="mt-error">히트맵을 불러오지 못했습니다.</div>';
-    });
-  }
-
-  // marketcap-bubble.js가 처음부터 페이지에 로드돼 있어도 #marketcap-bubble이 없으면
-  // 자체 DOMContentLoaded 초기화가 조용히 no-op하므로, 탭이 열려 컨테이너가 생긴 뒤
-  // 여기서 직접 init()을 호출해준다.
-  function loadMarketcapPanel(panel) {
-    if (panel.__mtLoaded) return;
-    panel.__mtLoaded = true;
-    if (!global.MarketcapBubble) {
-      panel.innerHTML = '<div class="mt-error">시총비례 히트맵을 불러오지 못했습니다.</div>';
-      return;
-    }
-    panel.innerHTML = '<div id="marketcap-bubble"></div>';
-    try {
-      global.MarketcapBubble.init();
-    } catch (error) {
-      panel.innerHTML = '<div class="mt-error">시총비례 히트맵을 불러오지 못했습니다.</div>';
-    }
-  }
-
-  // Legacy 'etf' route key retained; rendered content is now KOSPI/KOSDAQ
-  // common-stock top20, NOT KODEX ETF constituent holdings.
-  function loadEtfHeatmapPanel_(panel) {
-    if (!panel) return;
-    panel.__mtLoaded = true;
-    loadUsHeatmapPanel_(panel,'kospi');
-  }
-
   // KIS overseas market-cap ranking establishes the universe and static area.
   // The authenticated shared KIS /ws/quotes relay supplies subsequent tick changes.
   // US ETF actual holdings require explicit redistribution rights and are not inferred.
@@ -5938,42 +5048,6 @@
     }).catch(function(){
       if(panel.isConnected)panel.innerHTML='<div class="mt-error">섹터 히트맵 모듈을 불러오지 못했습니다. 다시 선택해 주세요.</div>';
     });
-  }
-
-  function loadPanel(view, panel) {
-    // 카드·히트맵·시총비례는 내 카테고리 기준이고, 활성 종목은 내 카테고리별로 묶은 뒤 편입 후보를 따로 보여 준다.
-    if (view === 'cards') loadSectorCardsPanel_(panel);
-    else if (view === 'heatmap') loadCategoryPanel_(panel, function (p, config, rows) {
-      var SD = global.SectorDashboard;
-      if (!SD) throw new Error('no dashboard');
-      return renderCategoryHeatmap_(p, SD, config, rows);
-    }, '히트맵');
-    else if (view === 'marketcap') loadCategoryPanel_(panel, function (p, config, rows) { return renderCategoryMarketcap_(p, config, rows); }, '시총비례 히트맵');
-    else if (view === 'etf') loadEtfHeatmapPanel_(panel);
-    else if (view === 'kosdaq') loadUsHeatmapPanel_(panel,'kosdaq');
-    else if (view === 'us') loadUsHeatmapPanel_(panel);
-    else if (view === 'active') loadCardsPanel(panel);
-  }
-
-  function wireViewTabs(container) {
-    var buttons = container.querySelectorAll('.mt-view-btn');
-    var panels = {};
-    container.querySelectorAll('[data-view-panel]').forEach(function (p) {
-      panels[p.getAttribute('data-view-panel')] = p;
-    });
-    buttons.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var view = btn.getAttribute('data-view');
-        buttons.forEach(function (b) { b.classList.toggle('active', b === btn); });
-        if (view !== 'us' && global.NineUsHeatmap) global.NineUsHeatmap.pause();
-        Object.keys(panels).forEach(function (key) { panels[key].hidden = key !== view; });
-        loadPanel(view, panels[view]);
-      });
-    });
-    // 기본 활성 탭(카드 보기)은 클릭 없이도 바로 보여야 하니 최초 1회는 직접 로드해준다.
-    var initial = container.querySelector('.mt-view-btn.active');
-    var initialView = initial ? initial.getAttribute('data-view') : 'cards';
-    if (panels[initialView]) loadPanel(initialView, panels[initialView]);
   }
 
   // 2026-10-04 리서치 브리핑 레이아웃: 숫자를 한 줄로 먼저 보여 주는 요약 스트립. 값은 서버가 이미 내려준 data만 읽고 새로 계산하지 않는다.
@@ -6381,63 +5455,6 @@
         '<p>포착은 오늘 조건을 만족한 후보 수입니다. 신규 추적은 그날 새로 성과 추적에 등록된 종목 수의 직전 기록일 대비 변화이며, 이미 추적 중인 종목은 다시 세지 않습니다.</p>'
         + '<p class="mt-close-note">' + (scanners.previousTrackDate ? '추적 증감은 ' + escapeHtml(scanners.previousTrackDate) + ' 기록 대비입니다.' : '직전 추적 기록이 없어 증감을 계산하지 않습니다.') + '</p>',
         ' · <a class="mt-cx-link" href="/page/pattern-scan">검색기 열기 →</a>');
-  }
-
-  function historyTrendChart_(payload, field, title, unit, baseline, width) {
-    var points = payload.points || [], W = Math.max(240,Math.min(720,width || 720)), H = 208, L = 46, R = 18, T = 18, B = 32;
-    var markets = [['KOSPI', '코스피', 'is-kospi'], ['KOSDAQ', '코스닥', 'is-kosdaq']];
-    var values = [];
-    points.forEach(function (p) { markets.forEach(function (m) { var n = indicatorNumber_((p.markets[m[0]] || {})[field]); if (n != null) values.push(n); }); });
-    if (!values.length) return '<section class="mt-trend-chart"><h3>' + title + '</h3><p class="mt-hint">이 기간에 저장된 자료가 없습니다.</p></section>';
-    var lo = Math.min.apply(null, values), hi = Math.max.apply(null, values);
-    if (baseline != null) { lo = Math.min(lo, baseline); hi = Math.max(hi, baseline); }
-    var pad = Math.max((hi - lo) * .12, field === 'foreignNet' ? 1 : .5); lo -= pad; hi += pad;
-    function x(i) { return points.length < 2 ? (W + L - R) / 2 : L + i * (W - L - R) / (points.length - 1); }
-    function y(v) { return T + (hi - v) * (H - T - B) / (hi - lo); }
-    var grid = [0, .5, 1].map(function (r) { var v = lo + (hi - lo) * r, py = y(v); return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + py + '" y2="' + py + '"></line><text x="' + (L - 7) + '" y="' + (py + 4) + '" text-anchor="end">' + escapeHtml(global.NineUI.number(v, {digits:field === 'foreignNet' ? 0 : 1})) + '</text>'; }).join('');
-    var ticks = points.map(function (p, i) { if (i && i !== points.length - 1 && i % Math.max(1, Math.ceil(points.length / 6))) return ''; return '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + escapeHtml(p.date.slice(5)) + '</text>'; }).join('');
-    var series = markets.map(function (m) {
-      var path = '', active = false, dots = '';
-      points.forEach(function (p, i) {
-        var v = indicatorNumber_((p.markets[m[0]] || {})[field]);
-        if (v == null) { active = false; return; }
-        path += (active ? ' L' : ' M') + x(i).toFixed(2) + ',' + y(v).toFixed(2); active = true;
-        dots += '<circle cx="' + x(i).toFixed(2) + '" cy="' + y(v).toFixed(2) + '" r="3"><title>' + escapeHtml(p.date + ' ' + m[1] + ' ' + global.NineUI.number(v, {digits:2}) + (field === 'indexed' ? ' (기준 100)' : unit)) + '</title></circle>';
-      });
-      return '<g class="' + m[2] + '"><path d="' + path + '"></path>' + dots + '</g>';
-    }).join('');
-    return '<section class="mt-trend-chart"><h3>' + title + ' <small>' + unit + '</small></h3>'
-      + '<div class="mt-trend-legend"><span class="is-kospi">코스피</span><span class="is-kosdaq">코스닥</span></div>'
-      + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escapeHtml(title) + '"><g class="mt-trend-grid">' + grid + ticks + '</g>'
-      + (baseline == null ? '' : '<line class="mt-trend-baseline" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(baseline) + '" y2="' + y(baseline) + '"></line>') + series + '</svg></section>';
-  }
-
-  function renderHistoryTrend_(payload, width) {
-    width = width || 720;
-    var innerWidth = width > 600 ? (width - 14) / 2 : width;
-    function number(v, digits, signed) { var n = indicatorNumber_(v); return n == null ? '미집계' : (signed && n > 0 ? '+' : '') + global.NineUI.number(n, {digits:digits}); }
-    var summaries = [['KOSPI', '코스피'], ['KOSDAQ', '코스닥']].map(function (m) {
-      var s = (payload.summary || {})[m[0]] || {}, n = indicatorNumber_(s.periodChangePct);
-      return '<article class="mt-trend-summary"><h3>' + m[1] + '</h3><strong class="' + (n > 0 ? 'is-positive' : n < 0 ? 'is-negative' : '') + '">' + number(n, 2, true) + (n == null ? '' : '%') + '</strong>'
-        + (indicatorNumber_(s.drawdownFromPeakPct) == null ? '' : '<small class="mt-trend-peak">기간 고점 ' + escapeHtml(s.peakDate || '') + ' 대비 ' + number(s.drawdownFromPeakPct,2,true) + '%</small>')
-        + '<p><span>' + escapeHtml(s.baseDate || '시작 기록 없음') + ' <b>' + number(s.startClose, 2) + '</b></span><span>→</span><span>' + escapeHtml(s.lastDate || '최근 기록 없음') + ' <b>' + number(s.lastClose, 2) + '</b></span></p></article>';
-    }).join('');
-    var brief = ['index','pullback','turn','breadth','flow','flow-turn'].map(function (kind) { var lines = (payload.briefing || []).filter(function (b) { return b.kind === kind; }); if (kind === 'flow-turn') lines = lines.slice(-2); return lines.length ? '<li data-trend-fact="' + kind + '">' + lines.map(function (b) { return escapeHtml(b.text); }).join(' ') + '</li>' : ''; }).join('');
-    var rows = (payload.points || []).map(function (p) {
-      return '<tr><th scope="row">' + escapeHtml(p.date) + '</th>' + ['KOSPI', 'KOSDAQ'].map(function (m) { return '<td>' + number(p.markets[m].dailyChangePct, 2, true) + '</td>'; }).join('')
-        + ['KOSPI', 'KOSDAQ'].map(function (m) { return '<td>' + number(p.markets[m].upRatio, 1) + '</td>'; }).join('')
-        + '<td>' + number(p.markets.KOSPI.foreignNet, 0, true) + '</td><td>' + number(p.markets.KOSDAQ.foreignNet, 0, true) + '</td></tr>';
-    }).join('');
-    var scores = (payload.points || []).filter(function (p) { return indicatorNumber_(p.score) != null; });
-    var scoreText = scores.length > 1 ? '<p class="mt-trend-score">저장 구성값으로 비교한 시장 방향 점수: ' + escapeHtml(scores[0].date.slice(5)) + ' ' + number(scores[0].score, 0) + ' → ' + escapeHtml(scores[scores.length - 1].date.slice(5)) + ' ' + number(scores[scores.length - 1].score, 0) + ' / 100</p>' : '';
-    var baseDates = ['KOSPI', 'KOSDAQ'].map(function (m) { return (payload.summary[m] || {}).baseDate; }).filter(Boolean);
-    var baseNote = baseDates.length && baseDates.every(function (d) { return d === payload.startDate; }) ? '선택일 종가 = 100' : '시장별 첫 저장 종가 = 100 · 기준일은 위 비교에 표시';
-    return '<div class="mt-trend-summary-grid">' + summaries + '</div>'
-      + historyTrendChart_(payload, 'indexed', '선택일부터 최근 확정일까지 지수 흐름', baseNote, 100, width)
-      + '<section class="mt-trend-brief"><h3>기간 브리핑</h3><ul>' + (brief || '<li>변화를 비교할 저장 자료가 부족합니다.</li>') + '</ul>' + scoreText + '</section>'
-      + '<div class="mt-trend-inner-grid">' + historyTrendChart_(payload, 'upRatio', '상승 종목 비율', '%', null, innerWidth) + historyTrendChart_(payload, 'foreignNet', '외국인 일별 순매수', '억원', 0, innerWidth) + '</div>'
-      + '<details class="mt-trend-records"><summary>날짜별 근거 숫자 보기</summary><div class="mt-trend-table-wrap"><table><thead><tr><th>거래일</th><th>코스피 등락%</th><th>코스닥 등락%</th><th>코스피 상승비율%</th><th>코스닥 상승비율%</th><th>코스피 외국인·억원</th><th>코스닥 외국인·억원</th></tr></thead><tbody>' + rows + '</tbody></table></div></details>'
-      + '<p class="mt-history-note">' + escapeHtml(payload.note || '') + ' 그래프의 빈 구간은 자료가 없는 거래일입니다. 당시 브리핑은 아래에 별도로 보존합니다.</p>';
   }
 
   function historyEmptyHtml_(text) {

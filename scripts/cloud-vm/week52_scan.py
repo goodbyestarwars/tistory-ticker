@@ -9,7 +9,6 @@ data/sectors-v3.js 섹터 풀(238종목, 전체 종목이 아님 - gas의 fetchS
 끝난 뒤 실행됨). API 키/네트워크 호출이 전혀 필요 없어져서 실행 시간도 초 단위로 줄어듦.
 systemd timer로 하루 1회 실행 - main.py의 /week52-batch가 결과를 즉시 서빙한다."""
 
-import json
 from snapshot_io import atomic_json
 import os
 import re

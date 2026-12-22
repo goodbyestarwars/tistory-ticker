@@ -9,24 +9,11 @@
 (function (global) {
   'use strict';
 
-  var CUSTOM_CARDS_KEY = 'market_temp_custom_cards_v1';
   var ENHANCEMENT_VERSION = '20261106-chart-visible-edge';
   var STYLE_HREF = 'https://goodbyestarwars.github.io/tistory-ticker/css/dashboard-enhancements.css?v=' + ENHANCEMENT_VERSION;
-  var customCardsReady = false;
   var observer;
 
   function escapeHtml(value) { return global.NineUI.escapeHtml(value); }
-
-  function readCards() {
-    try {
-      var value = JSON.parse(localStorage.getItem(CUSTOM_CARDS_KEY) || '[]');
-      return Array.isArray(value) ? value : [];
-    } catch (err) { return []; }
-  }
-
-  function writeCards(cards) {
-    try { localStorage.setItem(CUSTOM_CARDS_KEY, JSON.stringify(cards)); } catch (err) { /* no-op */ }
-  }
 
   function loadStyle() {
     var existing = document.querySelector('link[data-dashboard-enhancements-style]');
@@ -85,15 +72,6 @@
     }
   }
 
-  function customCardHtml(card) {
-    return '<article class="de-custom-card" data-custom-card-id="' + escapeHtml(card.id) + '" style="--de-card-accent:' + escapeHtml(card.color) + '">' +
-      '<div class="de-custom-card-heading"><span>' + escapeHtml(card.emoji || '📌') + '</span><strong>' + escapeHtml(card.title) + '</strong>' +
-      '<button type="button" class="de-custom-edit" data-custom-action="edit" aria-label="카드 편집">편집</button>' +
-      '<button type="button" class="de-custom-delete" data-custom-action="delete" aria-label="카드 삭제">삭제</button></div>' +
-      '<p>' + escapeHtml(card.body).replace(/\n/g, '<br>') + '</p>' +
-      '</article>';
-  }
-
   function customIconOptions(selected) {
     var choices = [
       ['📌', '핀'], ['📈', '추세'], ['💰', '자금'], ['🛡️', '방어'],
@@ -106,15 +84,6 @@
     }).join('');
   }
 
-  function renderCustomCards(root) {
-    var list = root.querySelector('.de-custom-list');
-    if (!list) return;
-    var cards = readCards();
-    list.innerHTML = cards.length
-      ? cards.map(customCardHtml).join('')
-      : '<div class="de-custom-empty">아직 만든 카드가 없습니다. 관심 포인트를 직접 기록해 보세요.</div>';
-  }
-
   function formHtml(card) {
     card = card || { id: '', title: '', body: '', emoji: '📌', color: '#315b43' };
     return '<div class="de-custom-editor" hidden>' +
@@ -125,67 +94,6 @@
       '<label>색상 <select class="de-custom-color" data-custom-field="color"><option value="#315b43">녹색</option><option value="#1261c4">파랑</option><option value="#d24f45">빨강</option><option value="#e08a3c">주황</option><option value="#7c5cdb">보라</option></select></label></div>' +
       '<div class="de-custom-editor-actions"><button type="button" data-custom-action="cancel">취소</button><button type="button" class="primary" data-custom-action="save">저장</button></div>' +
       '<input type="hidden" data-custom-field="id" value="' + escapeHtml(card.id) + '"></div>';
-  }
-
-  function openCustomEditor(root, card) {
-    var editor = root.querySelector('.de-custom-editor');
-    if (!editor) return;
-    editor.outerHTML = formHtml(card);
-    editor = root.querySelector('.de-custom-editor');
-    editor.hidden = false;
-    var color = editor.querySelector('[data-custom-field="color"]');
-    if (color && card && card.color) color.value = card.color;
-    var title = editor.querySelector('[data-custom-field="title"]');
-    if (title) title.focus();
-  }
-
-  function wireCustomCards(root) {
-    if (root.getAttribute('data-custom-cards-ready') === '1') return;
-    root.setAttribute('data-custom-cards-ready', '1');
-    var viewPanels = root.querySelector('.mt-view-panels');
-    if (!viewPanels) return;
-    var tools = document.createElement('div');
-    tools.className = 'de-custom-card-tools';
-    tools.innerHTML = '<div class="de-custom-card-toolbar"><div><strong>Custom Card</strong><span>내가 만드는 관심 메모</span></div><button type="button" class="de-custom-add" data-custom-action="new">＋ 내 카드 만들기</button></div>' +
-      formHtml(null) + '<div class="de-custom-list"></div>';
-    root.insertBefore(tools, viewPanels);
-    renderCustomCards(tools);
-    tools.addEventListener('click', function (event) {
-      var actionButton = event.target.closest('[data-custom-action]');
-      if (!actionButton) return;
-      var action = actionButton.getAttribute('data-custom-action');
-      var cardNode = actionButton.closest('[data-custom-card-id]');
-      var cards = readCards();
-      if (action === 'new') openCustomEditor(tools, null);
-      if (action === 'cancel') {
-        var editor = tools.querySelector('.de-custom-editor');
-        if (editor) editor.hidden = true;
-      }
-      if (action === 'edit' && cardNode) {
-        var card = cards.filter(function (item) { return item.id === cardNode.getAttribute('data-custom-card-id'); })[0];
-        if (card) openCustomEditor(tools, card);
-      }
-      if (action === 'delete' && cardNode && global.confirm('이 카드를 삭제할까요?')) {
-        writeCards(cards.filter(function (item) { return item.id !== cardNode.getAttribute('data-custom-card-id'); }));
-        renderCustomCards(tools);
-      }
-      if (action === 'save') {
-        var editor = tools.querySelector('.de-custom-editor');
-        var title = editor.querySelector('[data-custom-field="title"]').value.trim();
-        var body = editor.querySelector('[data-custom-field="body"]').value.trim();
-        if (!title || !body) { global.alert('제목과 내용을 입력해 주세요.'); return; }
-        var id = editor.querySelector('[data-custom-field="id"]').value || ('custom-' + Date.now());
-        var next = { id: id, title: title, body: body,
-          emoji: editor.querySelector('[data-custom-field="emoji"]').value.trim() || '📌',
-          color: editor.querySelector('[data-custom-field="color"]').value };
-        var found = false;
-        cards = cards.map(function (item) { if (item.id !== id) return item; found = true; return next; });
-        if (!found) cards.unshift(next);
-        writeCards(cards);
-        editor.hidden = true;
-        renderCustomCards(tools);
-      }
-    });
   }
 
   function addExpandButton(target, title) {
