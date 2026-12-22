@@ -1333,7 +1333,7 @@
   function htsKpiHtml(ac) {
     var t = holdingTotals(ac), pnl = t.buy > 0 ? t.val - t.buy : null, rate = t.buy > 0 ? (t.val / t.buy - 1) * 100 : null;
     var cell = function (label, value, cls) { return '<div><small>' + label + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + value + '</b></div>'; };
-    return '<section class="at-kpi at-kpi-bal">' + cell('총매입', t.buy > 0 ? fmtWon(t.buy) : '—') + cell('총손익', pnl == null ? '—' : signed(pnl), tone(pnl)) + cell('실현손익', '—')
+    return '<section class="at-kpi at-kpi-bal">' + cell('총매입', t.buy > 0 ? fmtWon(t.buy) : '—') + cell('총손익', pnl == null ? '—' : signed(pnl), tone(pnl)) + cell('실현손익', '—', 'is-none')
       + cell('총평가', t.val > 0 ? fmtWon(t.val) : '—') + cell('총수익률', rate == null ? '—' : pct(rate), tone(rate)) + cell('추정자산', '—') + '</section>';
   }
   function htsPanelHtml(c, extra, ac) {
@@ -1367,7 +1367,7 @@
       var pnl = ok ? (h.price - h.avg) * h.qty : null, rate = ok ? (h.price / h.avg - 1) * 100 : null;
       var q = posQuotes.map[h.code], chg = q && q.changeRate != null && isFinite(Number(q.changeRate)) ? Number(q.changeRate) : null;
       var sell = canOrderOn(extra) && capOn('manual-sell-v1') && h.sellable > 0 ? '<button type="button" class="at-mini is-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>매도</button>' : '';
-      return '<tr><td>' + actName(h) + '</td><td class="n">' + fmtPrice(h.avg) + '</td>'
+      return '<tr><td' + (q && q.market === 'KOSDAQ' ? ' class="is-kosdaq"' : '') + '>' + actName(h) + '</td><td class="n">' + fmtPrice(h.avg) + '</td>'
         + '<td class="n ' + (chg == null ? '' : tone(chg)) + '">' + fmtPrice(h.price) + '</td>'
         + '<td class="n ' + (chg == null ? '' : tone(chg)) + '">' + (chg == null ? '-' : pct(chg)) + '</td>'
         + '<td class="n">' + (v == null ? '-' : fmtWon(v)) + '</td>'
@@ -1375,7 +1375,7 @@
         + '<td class="n">' + (h.qty == null ? '-' : fmtWon(h.qty)) + '</td>'
         + '<td class="n">' + (cost == null ? '-' : fmtWon(cost)) + '</td><td>' + sell + '</td></tr>';
     }).join('');
-    return '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목명</th><th class="n">매입가</th><th class="n">현재가</th><th class="n">등락률</th><th class="n">평가금액</th><th class="n">평가손익</th><th class="n">수익률</th><th class="n">보유수량</th><th class="n">매입금액</th><th>주문</th></tr></thead><tbody>'
+    return '<div class="at-table-wrap"><table class="at-table at-pos at-bal"><thead><tr><th>종목명</th><th class="n">매입가</th><th class="n is-hl">현재가</th><th class="n is-hl">등락률</th><th class="n is-hl">평가금액</th><th class="n">평가손익</th><th class="n">수익률</th><th class="n">보유수량</th><th class="n is-hl">매입금액</th><th>주문</th></tr></thead><tbody>'
       + (body || '<tr><td colspan="10" class="at-empty">보유 종목이 없습니다.</td></tr>') + '</tbody></table></div>'
       + (body ? '<p class="at-note">평가손익·수익률은 수수료·세금 제외라 HTS와 조금 다를 수 있습니다. 실현손익·추정자산(—)은 아직 수신하지 않습니다.</p>' : '');
   }
