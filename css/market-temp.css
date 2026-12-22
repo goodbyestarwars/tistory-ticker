@@ -3493,14 +3493,15 @@ html.dark #market-temp :is(.mt-history-metric:not(.is-missing),.mt-history-rank,
 @media (max-width: 900px) { #market-temp .mt-df-visual { grid-template-columns: minmax(0, 1fr); gap: 12px; } #market-temp .mt-df-plot { height: 84px; } }
 
 /* 2026-12-22 국내 주요종목: 왼쪽 업종 목록 + 오른쪽 선택 업종 종목. 좁은 화면은 업종을 가로 칩으로 넘긴다. */
-#market-temp .mt-stock-split { display:grid; grid-template-columns:210px minmax(0,1fr); gap:14px; align-items:start; }
-#market-temp .mt-sector-nav { position:sticky; top:130px; display:flex; flex-direction:column; gap:2px; max-height:calc(100vh - 170px); overflow-y:auto; overscroll-behavior:contain; }
+#market-temp .mt-stock-split { display:grid; grid-template-columns:minmax(0,1fr) 210px; gap:14px; align-items:start; }
+#market-temp .mt-sector-nav { grid-column:2; grid-row:1; position:sticky; top:130px; display:flex; flex-direction:column; gap:2px; max-height:calc(100vh - 170px); overflow-y:auto; overscroll-behavior:contain; }
 #market-temp .mt-sector-pick { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1px 8px; flex:0 0 auto; padding:8px 10px; border:0; border-radius:8px; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
 #market-temp .mt-sector-pick b { grid-column:1 / -1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; font-weight:700; }
 #market-temp .mt-sector-pick small, #market-temp .mt-sector-pick span { color:var(--ui-muted,#64748b); font-size:11.5px; font-variant-numeric:tabular-nums; }
 #market-temp .mt-sector-pick:hover { background:rgba(100,116,139,.1); }
 #market-temp .mt-sector-pick.is-on { background:rgba(100,116,139,.18); box-shadow:inset 0 0 0 1px rgba(100,116,139,.35); }
-#market-temp .mt-stock-split > .mt-all-stock-sector-grid { min-width:0; }
+#market-temp .mt-stock-split > .mt-all-stock-sector-grid { grid-column:1; grid-row:1; min-width:0; }
+#market-temp .mt-stock-split > .mt-sector-nav { order:1; }
 #market-temp .mt-stock-split .mt-all-stock-rows { grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); column-gap:18px; }
 #market-temp .mt-stock-split .mt-all-stock-sector-grid .mt-all-stock-row { justify-content:space-between; }
 #market-temp .mt-stock-split .mt-all-stock-row .sector-row-name { flex:1 1 auto; min-width:0; }
@@ -3509,6 +3510,8 @@ html.dark #market-temp :is(.mt-history-metric:not(.is-missing),.mt-history-rank,
 #market-temp .mt-stock-more { display:block; width:100%; margin:6px 0 10px; padding:7px; border:1px solid var(--ui-rule,#e2e8f0); border-radius:8px; background:transparent; color:var(--ui-muted,#64748b); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
 @media (max-width:720px) {
   #market-temp .mt-stock-split { grid-template-columns:minmax(0,1fr); gap:8px; }
+  #market-temp .mt-stock-split > .mt-sector-nav { grid-column:1; grid-row:1; order:-1; }
+  #market-temp .mt-stock-split > .mt-all-stock-sector-grid { grid-column:1; grid-row:2; }
   #market-temp .mt-sector-nav { position:static; flex-direction:row; max-height:none; overflow-x:auto; overflow-y:hidden; padding-bottom:4px; scrollbar-width:none; }
   #market-temp .mt-sector-pick { display:flex; align-items:baseline; gap:5px; border:1px solid var(--ui-rule,#e2e8f0); border-radius:999px; padding:7px 12px; white-space:nowrap; }
   #market-temp .mt-sector-pick span { display:none; }
