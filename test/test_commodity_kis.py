@@ -55,6 +55,16 @@ class CommodityKisTest(unittest.TestCase):
             quote = commodity_kis.fetch_cme_quote('GOLD')
         self.assertEqual((quote['price'], quote['change'], quote['change_rate']), (3608.5, 12.0, 0.33))
 
+    def test_daily_falls_back_to_yahoo_and_skips_empty_days(self):
+        import foreign_futures
+        payload = {'chart': {'result': [{'meta': {'gmtoffset': -18000}, 'timestamp': [1797818400, 1797904800],
+                   'indicators': {'quote': [{'open': [1.0, None], 'high': [3.0, None], 'low': [0.5, None],
+                                             'close': [2.0, None]}]}}]}}
+        with patch.object(foreign_futures, 'fetch_daily_chart', side_effect=OSError('down')), \
+                patch.object(foreign_futures.us_stocks, '_get_yahoo_json', return_value=payload):
+            rows = foreign_futures.fetch_daily_with_fallback({'key': 'GOLD'})
+        self.assertEqual([(r['date'], r['close']) for r in rows], [('20261220', 2.0)])
+
     def test_cme_quote_requires_cme_exchange(self):
         now = datetime.now(commodity_kis.KST)
         sample = {'proc_date': now.strftime('%Y%m%d'), 'proc_time': now.strftime('%H%M%S'),
