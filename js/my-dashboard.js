@@ -37,7 +37,7 @@
     'crowdstrike': 'CRWD', 'crowdstrike holdings inc': 'CRWD',
     'seagate': 'STX', 'seagate technology holdings plc': 'STX'
   };
-  var state = { selectedCode: null, selectedItem: null, quotes: {}, analyses: {}, requestId: 0, watchlistCollapsed: false };
+  var state = { selectedCode: null, selectedItem: null, quotes: {}, analyses: {}, requestId: 0, watchlistCollapsed: false, sort: null };
   var mount = null;
 
   function escapeHtml(value) { return global.NineUI.escapeHtml(value); }
@@ -485,6 +485,8 @@
       var row = event.target.closest('[data-my-row]');
       var before = null;
       var after = false;
+      // 정렬해서 보는 동안에는 행 위치가 저장 순서와 달라 그룹 이동만 받는다.
+      if (state.sort) row = null;
       if (row && row.getAttribute('data-my-row') !== dragCode) {
         var box = row.getBoundingClientRect();
         after = event.clientY > box.top + box.height / 2;
@@ -511,6 +513,8 @@
       var code = dragCode;
       dragCode = null;
       clearMarks();
+      var moved = itemByCode(code);
+      if (state.sort && moved && (moved.groupId || 'default') === info.groupId) return;
       moveTo(code, info.groupId, info.before);
     });
     document.addEventListener('click', function (event) {
@@ -541,6 +545,66 @@
     if (status.phase === 'error') return escapeHtml(status.message || '관심종목을 불러오지 못했습니다.') + ' <button type="button" data-my-watchlist-retry>다시 불러오기</button>';
     return '저장된 관심종목을 불러오는 중입니다.';
   }
+  // ---- 머리글 정렬 (2026-12-23) ----
+  // 화면에서만 그룹 안 행 순서를 바꾼다(저장 순서·서랍은 그대로). 누를 때마다 큰 값부터 → 작은 값부터 → 원래 순서,
+  // 종목·업종은 가나다순 → 역순 → 원래 순서. 값이 없는 종목은 방향과 상관없이 아래에 둔다.
+  var SORT_COLUMNS = [
+    { key: 'name', label: '종목', text: true, value: function (item) { return displayName(item); } },
+    { key: 'price', label: '현재가', value: function (item, quote) { return number(quoteField(quote, ['price', 'currentPrice', 'stck_prpr']), null); } },
+    { key: 'amount', label: '거래대금', value: function (item, quote) { return tradeAmountOf(quote, item.code); } },
+    { key: 'cap', label: '시가총액', value: function (item, quote) { return isUs(item.code) ? number(quoteField(quote, ['marketCap', 'market_cap']), null) : marketCapWon(quote, item.code); } },
+    { key: 'volume', label: '거래량', value: function (item, quote) { return number(tableVolume(quote), null); } },
+    { key: 'rise', label: '상승률', value: function (item, quote) { return number(quoteField(quote, ['changeRate', 'change_rate', 'change_rate_pct']), null); } },
+    // 하락률은 '많이 내린 순'이 큰 값이 되도록 부호를 뒤집는다.
+    { key: 'fall', label: '하락률', value: function (item, quote) { var rate = number(quoteField(quote, ['changeRate', 'change_rate', 'change_rate_pct']), null); return rate == null ? null : -rate; } },
+    { key: 'turnover', label: '거래대금회전율', value: function (item, quote) { var amount = tradeAmountOf(quote, item.code); var cap = marketCapWon(quote, item.code); return amount == null || !cap ? null : amount / cap; } },
+    { key: 'high', label: '52주 최고가', value: function (item, quote) { return number(quoteField(quote, ['week52High', 'week52_high']), null); } },
+    { key: 'low', label: '52주 최저가', value: function (item, quote) { return number(quoteField(quote, ['week52Low', 'week52_low']), null); } },
+    { key: 'industry', label: '업종', text: true, value: function (item) { var name = industryOf(item.code); return name === '-' ? null : name; } }
+  ];
+  function sortedItems(items) {
+    var sort = state.sort;
+    var column = sort && SORT_COLUMNS.filter(function (c) { return c.key === sort.key; })[0];
+    if (!column) return items.slice();
+    var sign = sort.dir === 'asc' ? 1 : -1;
+    return items.map(function (item, index) {
+      return { item: item, index: index, value: column.value(item, state.quotes[item.code] || {}) };
+    }).sort(function (a, b) {
+      if (a.value == null || b.value == null) return (a.value == null ? 1 : 0) - (b.value == null ? 1 : 0) || a.index - b.index;
+      var diff = column.text ? String(a.value).localeCompare(String(b.value), 'ko') : a.value - b.value;
+      return diff * sign || a.index - b.index;
+    }).map(function (entry) { return entry.item; });
+  }
+  function sortHeadHtml() {
+    return SORT_COLUMNS.map(function (column) {
+      return '<th aria-sort="none"><button type="button" class="my-wl-sort" data-my-sort="' + column.key + '">' + column.label + '</button></th>';
+    }).join('');
+  }
+  // 표를 다시 그리지 않고 행만 옮긴다 - 모바일에서 가로 스크롤 위치가 유지된다.
+  function applySort() {
+    var active = state.sort;
+    mount.querySelectorAll('[data-my-sort]').forEach(function (button) {
+      var on = active && active.key === button.getAttribute('data-my-sort');
+      button.parentNode.setAttribute('aria-sort', on ? (active.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+    });
+    groupedWatchlist(global.Watchlist.getList()).forEach(function (entry) {
+      var body = mount.querySelector('[data-my-group-drop="' + String(entry.group.id).replace(/["\\]/g, '\\$&') + '"]');
+      if (!body) return;
+      var rows = {};
+      body.querySelectorAll('[data-my-row]').forEach(function (row) { rows[row.getAttribute('data-my-row')] = row; });
+      sortedItems(entry.items).forEach(function (item) { if (rows[item.code]) body.appendChild(rows[item.code]); });
+    });
+  }
+  function toggleSort(key) {
+    var column = SORT_COLUMNS.filter(function (c) { return c.key === key; })[0];
+    if (!column) return;
+    var first = column.text ? 'asc' : 'desc';
+    var second = column.text ? 'desc' : 'asc';
+    if (!state.sort || state.sort.key !== key) state.sort = { key: key, dir: first };
+    else if (state.sort.dir === first) state.sort = { key: key, dir: second };
+    else state.sort = null;
+    applySort();
+  }
   function buildWatchlistTable(items) {
     var tableMount = mount.querySelector('[data-my-watchlist-table]');
     var count = mount.querySelector('[data-my-watchlist-count]');
@@ -561,8 +625,9 @@
       var collapsed = !!group.collapsed;
       return '<section class="my-watchlist-group' + (collapsed ? ' is-collapsed' : '') + (entry.items.length ? '' : ' is-empty') + '" data-my-group="' + escapeAttr(group.id) + '">'
         + '<div class="my-watchlist-group-head"><button type="button" class="my-watchlist-group-toggle" data-my-group-toggle="' + escapeAttr(group.id) + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '"><span><strong>' + escapeHtml(group.name || '기본') + '</strong><small>' + entry.items.length + '종목</small></span><i aria-hidden="true"></i></button>' + (group.id === 'default' ? '' : '<button type="button" class="my-wl-group-del" data-my-group-delete="' + escapeAttr(group.id) + '" aria-label="그룹 삭제" title="그룹 삭제"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></g></svg></button>') + '</div>'
-        + '<div class="my-watchlist-group-body"><div class="my-watchlist-scroll"><table class="my-watchlist-table my-wl-board"><thead><tr><th>종목</th><th>현재가</th><th>거래대금</th><th>시가총액</th><th>거래량</th><th>상승률</th><th>하락률</th><th>거래대금회전율</th><th>52주 최고가</th><th>52주 최저가</th><th>업종</th></tr></thead><tbody data-my-group-drop="' + escapeAttr(group.id) + '">' + (entry.items.length ? watchlistRows(entry.items) : '<tr class="my-wl-empty-row"><td colspan="11">이 그룹에 종목이 없습니다. 종목을 끌어다 놓거나 이동 버튼으로 옮기세요.</td></tr>') + '</tbody></table></div></div></section>';
+        + '<div class="my-watchlist-group-body"><div class="my-watchlist-scroll"><table class="my-watchlist-table my-wl-board"><thead><tr>' + sortHeadHtml() + '</tr></thead><tbody data-my-group-drop="' + escapeAttr(group.id) + '">' + (entry.items.length ? watchlistRows(entry.items) : '<tr class="my-wl-empty-row"><td colspan="11">이 그룹에 종목이 없습니다. 종목을 끌어다 놓거나 이동 버튼으로 옮기세요.</td></tr>') + '</tbody></table></div></div></section>';
     }).join('');
+    applySort();
   }
   function updateWatchlistVisibility() {
     var panel = mount && mount.querySelector('.my-watchlist-panel');
@@ -1074,6 +1139,8 @@
       var moveBtn = event.target.closest('[data-my-move]');
       if (moveBtn) { event.stopPropagation(); openMoveMenu(moveBtn); return; }
       closeMoveMenu();
+      var sortBtn = event.target.closest('[data-my-sort]');
+      if (sortBtn) { toggleSort(sortBtn.getAttribute('data-my-sort')); return; }
       var groupAddBtn = event.target.closest('[data-my-group-add]');
       if (groupAddBtn) { openGroupModal(true); return; }
       if (event.target.closest('[data-my-group-close]')) { openGroupModal(false); return; }
