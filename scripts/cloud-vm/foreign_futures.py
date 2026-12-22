@@ -228,6 +228,26 @@ def _yahoo_cme_realtime(sym):
     return parse_yahoo_future(payload)
 
 
+# 마지막으로 값을 준 공급자(화면 출처 표기용). 같은 프로세스의 main.py가 읽는다.
+_last_provider = {}
+
+
+def commodity_source_label(key):
+    """WTI·금의 (출처, 지연) 표기. 아직 수신 전이면 기존 네이버 표기."""
+    return {'KIS': ('KIS 해외선물 시세', None),
+            'Yahoo': ('Yahoo Finance 선물 시세', '약 10분 지연')}.get(
+        _last_provider.get(key), ('Naver 비공식 선물 시세', '미확인'))
+
+
+def _fetch_future(sym):
+    for provider, fetch in (('KIS', _kis_cme_realtime), ('Yahoo', _yahoo_cme_realtime), ('Naver', fetch_realtime)):
+        quote = fetch(sym)
+        if quote:
+            _last_provider[sym['key']] = provider
+            return quote
+    return None
+
+
 def refresh_realtime_all():
     conn = db_schema.get_conn()
     try:
@@ -239,7 +259,7 @@ def refresh_realtime_all():
         symbols = [s for s in SYMBOLS if not (extended and s['category'] == 'index')]
         for sym in symbols:
             try:
-                q = _kis_cme_realtime(sym) or _yahoo_cme_realtime(sym) or fetch_realtime(sym)
+                q = _fetch_future(sym)
             except Exception:
                 logger.exception('realtime fetch failed: %s', sym['key'])
                 continue
