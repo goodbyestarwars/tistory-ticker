@@ -44,6 +44,15 @@ MAREBREAK_RULES = {
     'exit-mr1': dict(version='exit-mr1', stopLossPct=-20, stopBasis='close', protectMa=None, maxHoldDays=250),
 }
 
+# 2026-12-23 사용자 지시(단타/스윙/중장기 검색기 발굴): docs/SCANNER_THREE_STUDY_2026-12-23.md. 모두 다음 날 시가 매수·저가 손절 -8%.
+# exit-sr1 업종 급락 반등(단타): 고가 +20% 익절·최대 3거래일 / exit-st1 급락 전환(스윙): 같은 손절·익절, 최대 10거래일 /
+# exit-fl1 부챗살 주도주(중장기): 익절 없이 매수 뒤 최고가 대비 -20%에 닿으면 매도, 최대 60거래일(연구 비용 0.25%, 추적은 공통 0.7%).
+THREE_RULES = {
+    'exit-sr1': dict(version='exit-sr1', stopLossPct=-8, takeProfitPct=20, protectMa=None, maxHoldDays=3),
+    'exit-st1': dict(version='exit-st1', stopLossPct=-8, takeProfitPct=20, protectMa=None, maxHoldDays=10),
+    'exit-fl1': dict(version='exit-fl1', stopLossPct=-8, trailPct=-20, protectMa=None, maxHoldDays=60),
+}
+
 
 def _ma(closes, k, period):
     if k < period - 1:
@@ -70,6 +79,7 @@ def simulate(bars, i, rule):
     hold = int(rule['maxHoldDays'])
     period = int(rule['protectMa']) if rule.get('protectMa') else None
     take = entry * (1 + rule['takeProfitPct'] / 100.0) if rule.get('takeProfitPct') else None
+    trail, peak = rule.get('trailPct'), entry
     armed = False
     close_stop, pending = rule.get('stopBasis') == 'close', False
     for k in range(i + 1, min(i + 1 + hold, n)):
@@ -82,11 +92,16 @@ def simulate(bars, i, rule):
                 return dict(status='closed', ret=float(b['open']) / entry - 1 - COST, days=days, reason='stopLoss', exitDate=b['date'])
         if not close_stop and float(b['low']) <= stop:
             px = min(float(b['open']), stop)
-            return dict(status='closed', ret=px / entry - 1 - COST, days=days, reason='stopLoss', exitDate=b['date'])
+            return dict(status='closed', ret=px / entry - 1 - COST, days=days, reason='trailStop' if trail and stop > entry * (1 + rule['stopLossPct'] / 100.0) else 'stopLoss',
+                        exitDate=b['date'])
         if take is not None and float(b['high']) >= take:
             # 익절: 고가가 닿으면 max(그날 시가, 익절가)에 판다(갭 상승 반영). 같은 날 손절이 먼저다(보수적).
             px = max(float(b['open']), take)
             return dict(status='closed', ret=px / entry - 1 - COST, days=days, reason='takeProfit', exitDate=b['date'])
+        if trail:
+            # 고가 추적: 그날까지의 최고가 대비 -N% 선을 다음 봉부터 손절선으로 쓴다(같은 봉 안의 순서는 알 수 없다).
+            peak = max(peak, float(b['high']))
+            stop = max(stop, peak * (1 + trail / 100.0))
         # 2026-12-09: 보호 이평이 없는 규칙(exit-sb2)도 아래 종가 손절 판정까지 가도록 continue 대신 블록으로 감쌌다(exit-v1~v3 순서 불변).
         if period is not None:
             if float(b['high']) >= entry * (1 + ARM_PCT):

@@ -8,7 +8,8 @@ const api=ctx.window.PatternScan, menus=api.menuTabs, merge=api.mergeScannerRows
 // 2026-12-02: 역배열 끝 옆배열 돌파·상승장 강한 종목 독립 메뉴 추가로 8개, 눌림·재돌파에서 급락 후 첫 눌림목(gongpasan) 숨김.
 // 2026-12-12: 낙폭과대 반등(oversoldRebound) 단타 관찰 메뉴 추가로 9개.
 // 2026-12-13: 눌림·재돌파 단순형(maRebreak) 추가로 10개(기존 pullbackRebreak는 숨김·보존).
-assert.equal(menus.length,10);assert.deepEqual(JSON.parse(JSON.stringify(menus.map(m=>m.sources.length))),[2,2,4,2,0,0,0,0,0,1]);
+// 2026-12-23: 업종 급락 반등·급락 전환·부챗살 주도주 3종 추가로 13개.
+assert.equal(menus.length,13);assert.deepEqual(JSON.parse(JSON.stringify(menus.map(m=>m.sources.length))),[2,2,4,2,0,0,0,0,0,0,0,0,1]);
 assert.ok(!menus.some(m=>m.key==='openingGap'));assert.ok(source.includes('key===historySource'));assert.ok(source.includes("scannerKey(activeTab)"));
 const keys=['ninepayLive','volumeBreakout','shortTermMaBreakout','angleMomentum','risingLows','doubleBottom','invHeadShoulders','boxRangeLow','pullback','firstPullbackBreakout','gongpasan','longTermQuality'];
 const entries=keys.map(key=>({key,items:[{code:'005930',name:'same',patternDetail:{status:'READY'}}]}));

@@ -17,17 +17,19 @@ import pattern_detect as pd
 
 VERSION = 'shape-selection-v1'
 GROUPS = ('liveFlow', 'trendBreakout', 'bottomFormation', 'pullbackRebreak', 'longTermQuality', 'leaderPullback',
-          'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak')
+          'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader')
 # 2026-11-20 독립 메뉴 leaderPullback(주도주 조용한 눌림)은 추가 키다. 이전 스냅샷에 없으면 빈 목록으로 채워 다른 메뉴를 막지 않는다.
 # 2026-12-02 sideBreakout(역배열 끝 옆배열 장대 돌파)·upMarketLeader(상승장 강한 종목)도 추가 키다.
 # 2026-12-12 oversoldRebound(낙폭과대 반등, 단타 관찰)도 추가 키다.
 # 2026-12-13 maRebreak(눌림·재돌파 단순형, 중장기 관찰)도 추가 키다. 기존 pullbackRebreak는 그대로 계산한다.
-OPTIONAL_GROUPS = ('leaderPullback', 'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak')
+# 2026-12-23 sectorRebound(업종 급락 반등, 단타)·sectorTurn(급락 전환, 스윙)·fanLeader(부챗살 주도주, 중장기)도 추가 키다.
+OPTIONAL_GROUPS = ('leaderPullback', 'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak',
+                   'sectorRebound', 'sectorTurn', 'fanLeader')
 TRACK_PREFIX = 'pattern:shape:'
 BENCHMARKS = ('KOSPI', 'KOSDAQ')
 EDGE_PREFIX = 'pattern:edge:'
 EDGE_KEYS = ('surgeNextDay', 'gapVolumeClose', 'rsHighResidual', 'quietLeaderPullback', 'timeLagAccumulation',
-             'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak')
+             'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader')
 # 2026-11-20 관찰 전용: 주도주 조용한 눌림 중 최근 분기 실적 개선(earn_signal EARN) 종목만 따로 쌓는다(연구 'QLP & EARN').
 EARN_TRACK = 'quietLeaderPullbackEarn'
 
@@ -189,6 +191,29 @@ def eligible(stock, rows, basis):
         return False
 
 
+HISTORY_BARS = 320  # 224일선의 20봉 전 값·최근 250봉 매물대에 필요한 길이. 기존 검색기가 쓰는 224봉 입력은 그대로 둔다.
+
+
+def add_sector_return(table, industry, rows, basis):
+    """업종별 5봉 등락률 합계에 한 종목을 더한다(연구와 같은 범위: 20일 평균 거래대금 5억원·종가 1,000원 이상)."""
+    if not industry or industry == '미분류' or len(rows) < 24 or rows[-1].get('date') != basis:
+        return
+    try:
+        close, before = float(rows[-1]['close']), float(rows[-6]['close'])
+        value = sum(float(r['close']) * float(r['volume']) for r in rows[-20:]) / 20
+    except (KeyError, TypeError, ValueError):
+        return
+    if not (close >= 1000 and before > 0 and value >= 5e8 and float(rows[-1]['volume']) > 0):
+        return
+    item = table.setdefault(industry, [0.0, 0])
+    item[0] += close / before - 1
+    item[1] += 1
+
+
+def sector_returns(table):
+    return {k: dict(ret5Pct=v[0] / v[1] * 100, count=v[1]) for k, v in table.items() if v[1]}
+
+
 def refresh():
     # Independent observation cache; a failure cannot change legacy candidates.
     try:
@@ -227,12 +252,16 @@ def refresh():
     try:
         with tempfile.TemporaryDirectory(prefix='ninepay-shape-') as tmp:
             incoming = Path(tmp) / 'input.jsonl'
+            sector_table = {}
             with incoming.open('w', encoding='utf-8') as stream:
                 for code, in conn.execute('SELECT DISTINCT code FROM daily_prices ORDER BY code'):
                     coverage['universe'] += 1
                     name = names.get(code)
                     stock = dict(code=code, name=name or code, is_etf=(name in etfs), market_cap_eok=caps.get(code))
-                    daily = db_schema.load_daily_prices(conn, code)[-224:]
+                    history = db_schema.load_daily_prices(conn, code)[-HISTORY_BARS:]
+                    daily = history[-224:]
+                    industry = (wics.get(code) or {}).get('industry')
+                    add_sector_return(sector_table, industry, daily, basis)
                     if not name or not eligible(stock, daily, basis):
                         coverage['skipped'] += 1
                         continue
@@ -247,7 +276,7 @@ def refresh():
                                 if isinstance(r.get('foreign_net'), (int, float)) and isinstance(r.get('inst_net'), (int, float))]
                     except Exception:
                         flow = []
-                    stream.write(json.dumps(dict(code=code, name=name, daily=daily, flow=flow, industry=(wics.get(code) or {}).get('industry'), financialScreen=financial, longTermLiquidity=probe['longTermLiquidity']), ensure_ascii=False) + '\n')
+                    stream.write(json.dumps(dict(code=code, name=name, daily=daily, older=history[:-224], flow=flow, industry=industry, financialScreen=financial, longTermLiquidity=probe['longTermLiquidity']), ensure_ascii=False) + '\n')
             if not coverage['eligible']:
                 raise ValueError('No eligible current daily data; preserve prior snapshot')
             try:
@@ -256,7 +285,9 @@ def refresh():
                 benchmarks = {}
             bench_file = Path(tmp) / 'benchmarks.json'
             bench_file.write_text(json.dumps(benchmarks), encoding='utf-8')
-            result = subprocess.run(['node', str(runner), str(incoming), str(bench_file)], capture_output=True,
+            sector_file = Path(tmp) / 'sectors.json'
+            sector_file.write_text(json.dumps(sector_returns(sector_table), ensure_ascii=False), encoding='utf-8')
+            result = subprocess.run(['node', str(runner), str(incoming), str(bench_file), str(sector_file)], capture_output=True,
                                     text=True, encoding='utf-8', timeout=300, check=True)
             worker = json.loads(result.stdout)
             groups = worker['groups']
@@ -279,7 +310,10 @@ def refresh():
                                                                             rules=exit_plan.OVERSOLD_RULES, current='exit-or1'),
                                  # 2026-12-13 눌림·재돌파(단순형) 매도 기준(exit-mr1) 실제 추적.
                                  'maRebreak': exit_plan.track_summary(conn, EDGE_PREFIX + 'maRebreak',
-                                                                      rules=exit_plan.MAREBREAK_RULES, current='exit-mr1')}
+                                                                      rules=exit_plan.MAREBREAK_RULES, current='exit-mr1'),
+                                 # 2026-12-23 3종 검색기 매도 기준 실제 추적(각자 자기 규칙 하나만 집계).
+                                 **{key: exit_plan.track_summary(conn, EDGE_PREFIX + key, rules={rule: exit_plan.THREE_RULES[rule]}, current=rule)
+                                    for key, rule in (('sectorRebound', 'exit-sr1'), ('sectorTurn', 'exit-st1'), ('fanLeader', 'exit-fl1'))}}
             except Exception as error:
                 exit_tracking = {'quietLeaderPullback': dict(version='exit-tracking-v1', status='error', error=type(error).__name__)}
             try:
