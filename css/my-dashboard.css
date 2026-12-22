@@ -250,23 +250,22 @@ html.dark .my-watchlist-icon img { background: var(--dk-inner); }
 #my-dashboard .ff-vp-host .ff-apt-mini {
   position: static;
   justify-self: center;
-  width: min(100%, 154px);
+  width: min(100%, 250px);
   padding: 9px;
   border-radius: 12px;
 }
 #my-dashboard .ff-vp-host .ff-apt-mini-svg {
   display: block;
-  width: 120px;
+  width: 222px;
   max-width: 100%;
   height: auto;
   margin-inline: auto;
 }
 html.dark #my-dashboard .ff-vp-host .ff-apt-mini { background: var(--dk-inner); }
 html.dark #my-dashboard .ff-vp-host .ff-apt-mini-title { color: var(--dk-text); }
-html.dark #my-dashboard .ff-vp-host .ff-mini-cur { stroke: var(--dk-text); }
 html.dark #my-dashboard .ff-vp-host .ff-mini-cur-label { fill: var(--dk-text); }
 @media (max-width: 720px) {
-  #my-dashboard .ff-vp-host .ff-apt-mini-svg { width: 96px; }
+  #my-dashboard .ff-vp-host .ff-apt-mini-svg { width: 222px; }
 }
 .my-chart-shape { background: rgb(255, 254, 252); }
 .my-shape-badge { display: inline-block; margin-bottom: 13px; padding: 8px 12px; border-radius: 999px; background: #eaf2ff; color: #1d4ed8; font-size: 16px; font-weight: 800; }

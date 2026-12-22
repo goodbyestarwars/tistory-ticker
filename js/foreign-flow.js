@@ -5754,38 +5754,94 @@
     };
   }
 
-  // 2026-10-04 사용자 요청("가격대별 거래량 옆에 전체적으로 미니 매물대 모습을, 현재 위치는 가로줄로"): 전체 가격대를 세로 한 장에
-  // 압축해 그린다(가로 막대가 거래량, 위가 높은 가격). 현재가는 가로 점선, 평균단가는 얇은 회색선. 위(저항 후보)는 파랑·아래(지지 후보)는 붉은색.
+  // 2026-10-04 미니 매물대 → 2026-12-23 사용자 선택: 현재가를 수면으로 두고 타이타닉·빙산·잠수부로 그린다.
+  // 거래량 비율을 100명으로 바꾼 추정치다(실제 보유자 수가 아니다). 빙산 폭 = 그 가격대 거래량.
+  function peopleOf_(bins) {
+    var total = bins.reduce(function (sum, b) { return sum + b.volume; }, 0);
+    if (!(total > 0)) return bins.map(function () { return 0; });
+    var raw = bins.map(function (b) { return b.volume / total * 100; });
+    var out = raw.map(Math.floor);
+    var left = 100 - out.reduce(function (sum, n) { return sum + n; }, 0);
+    raw.map(function (v, i) { return [v - out[i], i]; }).sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; })
+      .slice(0, left).forEach(function (pair) { out[pair[1]] += 1; });
+    return out;
+  }
+
   function buildMiniProfileSvg_(profile, currentPrice, avgPrice) {
-    var bins = compactAptProfileBins(profile, 36);
+    var bins = compactAptProfileBins(profile, 12);
     if (!bins.length) return '';
     var lo = Number(bins[0].low), hi = Number(bins[bins.length - 1].high);
-    var cur = Number(currentPrice);
-    if (isFinite(cur)) { lo = Math.min(lo, cur); hi = Math.max(hi, cur); }
+    var cur = Number(currentPrice), hasCur = currentPrice != null && isFinite(cur) && cur > 0;
+    if (hasCur) { lo = Math.min(lo, cur); hi = Math.max(hi, cur); }
     if (!(hi > lo)) return '';
-    var W = 132, H = 300, padT = 8, padB = 8, left = 6, right = 6;
+    var W = 222, H = 430, padT = 48, padB = 34, cx = 166, half = 48;
     var maxVol = bins.reduce(function (m, b) { return Math.max(m, b.volume); }, 0) || 1;
-    function Y(price) { return padT + (1 - (price - lo) / (hi - lo)) * (H - padT - padB); }
-    var rows = '';
-    bins.forEach(function (b) {
-      var yTop = Y(b.high), yBot = Y(b.low);
-      var h = Math.max(1.5, yBot - yTop - 0.8);
-      var w = Math.max(b.volume > 0 ? 1.5 : 0, b.volume / maxVol * (W - left - right));
-      var mid = (Number(b.low) + Number(b.high)) / 2;
-      var cls = !isFinite(cur) ? 'flat' : mid > cur ? 'above' : 'below';
-      rows += '<rect class="ff-mini-bar ' + cls + '" x="' + left + '" y="' + yTop.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5"/>';
-    });
-    var lines = '';
+    function Y(price) { return padT + (hi - price) / (hi - lo) * (H - padT - padB); }
+    function f(n) { return Math.round(n * 10) / 10; }
+    var sea = hasCur ? Y(cur) : H - padB;
+    var people = peopleOf_(bins);
+    // 위(고가)부터: 가격 구간 가운데 높이, 빙산 반폭, 상태(above=물림, on=본전 근처, below=수익)
+    var rows = bins.map(function (b, i) {
+      var low = Number(b.low), high = Number(b.high);
+      var state = !hasCur ? 'below' : cur >= low && cur < high ? 'on' : (low + high) / 2 > cur ? 'above' : 'below';
+      return { low: low, high: high, n: people[i], state: state, y: Y((low + high) / 2), w: 3 + b.volume / maxVol * (half - 3) };
+    }).reverse();
+    function sum(state) { return rows.reduce(function (acc, r) { return acc + (r.state === state ? r.n : 0); }, 0); }
+    var jag = [3, -2, 2, -4, 3, -2, 4, -3, 2, -3, 3, 0];
+    var tip = f(Math.max(padT - 6, Y(hi))), keel = f(Y(lo) + 6);
+    var ice = cx + ',' + tip + ' ' + rows.map(function (r, i) { return f(cx - r.w - jag[i % 12]) + ',' + f(r.y); }).join(' ')
+      + ' ' + cx + ',' + keel + ' ' + rows.map(function (r, i) { return f(cx + r.w + jag[(i + 5) % 12]) + ',' + f(r.y); }).reverse().join(' ');
+    var id = 'ffSea' + Math.round(sea * 10) + '-' + Math.round(maxVol);
+    function person(x, y) {
+      return '<g class="ff-sea-person" transform="translate(' + f(x) + ',' + f(y) + ')"><circle cy="-9" r="2.6"/><path d="M-3 0V-3.5Q-3-6 0-6T3-3.5V0Z"/></g>';
+    }
+    function diver(x, y, k) {
+      return '<g transform="translate(' + f(x) + ',' + f(y) + ') rotate(' + [-8, 6, -3, 9][k % 4] + ') scale(.6)">'
+        + '<rect class="ff-sea-tank" x="-6" y="-7" width="9" height="3.5" rx="1.7"/><path class="ff-sea-suit" d="M-8 0Q-2-5 6-1Q-1 4-8 0Z"/>'
+        + '<circle class="ff-sea-suit" cx="9" cy="-2" r="3.6"/><rect class="ff-sea-mask" x="9.5" y="-4" width="3.6" height="3" rx="1"/>'
+        + '<path class="ff-sea-fin" d="M-8 0L-16-4V3Z"/><g class="ff-sea-bubble"><circle cx="14" cy="-8" r="1.8"/><circle cx="17" cy="-13" r="1.2"/></g></g>';
+    }
     var avg = Number(avgPrice);
-    if (isFinite(avg) && avg >= lo && avg <= hi) {
-      lines += '<line class="ff-mini-avg" x1="0" x2="' + W + '" y1="' + Y(avg).toFixed(1) + '" y2="' + Y(avg).toFixed(1) + '"/>';
+    var avgLine = isFinite(avg) && avg >= lo && avg <= hi
+      ? '<line class="ff-mini-avg" x1="0" x2="' + W + '" y1="' + f(Y(avg)) + '" y2="' + f(Y(avg)) + '"><title>시장 평균단가</title></line>' : '';
+    var out = '<defs><clipPath id="' + id + 'a"><rect width="' + W + '" height="' + f(sea) + '"/></clipPath>'
+      + '<clipPath id="' + id + 'w"><rect y="' + f(sea) + '" width="' + W + '" height="' + f(H - sea) + '"/></clipPath></defs>'
+      + '<rect class="ff-sea-water" y="' + f(sea) + '" width="' + W + '" height="' + f(H - sea) + '"/>'
+      + '<rect class="ff-sea-deep" y="' + f(sea + (H - sea) * .55) + '" width="' + W + '" height="' + f((H - sea) * .45) + '"/>'
+      + avgLine
+      + '<polygon class="ff-sea-ice" points="' + ice + '" clip-path="url(#' + id + 'a)"/>'
+      + '<polygon class="ff-sea-ice is-under" points="' + ice + '" clip-path="url(#' + id + 'w)"/>';
+    var k = 0;
+    rows.forEach(function (r) {
+      var title = '<title>' + Math.round(r.low).toLocaleString('ko-KR') + '~' + Math.round(r.high).toLocaleString('ko-KR') + ' · 100명 중 ' + r.n + '명</title>';
+      out += '<g>' + title + '<text class="ff-sea-price" x="3" y="' + f(r.y + 3.5) + '">' + Math.round(r.low).toLocaleString('ko-KR') + '</text>';
+      if (r.n) {
+        if (r.state === 'above') out += person(cx - r.w - 9, r.y + 5);
+        if (r.state === 'below') {
+          var count = Math.max(1, Math.round(r.n / 5));
+          var start = 56, end = Math.max(start, cx - r.w - 14);
+          var gap = count > 1 ? Math.min(19, (end - start) / (count - 1)) : 0;
+          for (var d = 0; d < count; d++) out += diver(start + d * gap, r.y + 2, k++);
+        }
+        if (r.state !== 'on') out += '<text class="ff-sea-count" x="' + cx + '" y="' + f(r.y + 3.5) + '" text-anchor="middle">' + r.n + '명</text>';
+      }
+      out += '</g>';
+    });
+    var wave = '';
+    for (var w = 0; w < 6; w++) wave += ' q10 -4 20 0 t20 0';
+    out += '<path class="ff-sea-line" d="M0 ' + f(sea) + wave + '"/>';
+    if (hasCur) {
+      var ship = '<path class="ff-sea-hull" d="M0-7H66L60 6H8Z"/><path class="ff-sea-keel" d="M8 6H60L62.5 1.5H4.5Z"/><rect class="ff-sea-deck" x="12" y="-12" width="44" height="5"/>';
+      for (var i = 0; i < 4; i++) ship += '<rect class="ff-sea-funnel" x="' + (17 + i * 10) + '" y="-22" width="5" height="10"/><rect class="ff-sea-hull" x="' + (17 + i * 10) + '" y="-24" width="5" height="2.5"/>';
+      for (var j = 0; j < 8; j++) ship += '<circle class="ff-sea-light" cx="' + (11 + j * 6.6) + '" cy="-2" r="1"/>';
+      var on = sum('on');
+      out += '<g transform="translate(40,' + f(sea) + ')"><g class="ff-sea-ship">' + ship + '</g></g>'
+        + '<text class="ff-mini-cur-label" x="40" y="' + f(Math.max(11, sea - 30)) + '">' + (on ? '' : '현재 ') + Math.round(cur).toLocaleString('ko-KR') + (on ? ' · 승선 ' + on + '명' : '') + '</text>';
     }
-    if (isFinite(cur)) {
-      var cy = Y(cur);
-      lines += '<line class="ff-mini-cur" x1="0" x2="' + W + '" y1="' + cy.toFixed(1) + '" y2="' + cy.toFixed(1) + '"/>'
-        + '<text class="ff-mini-cur-label" x="' + (W - 4) + '" y="' + Math.max(12, cy - 4).toFixed(1) + '" text-anchor="end">현재</text>';
-    }
-    return '<svg class="ff-apt-mini-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="전체 매물대 미니 그래프(가로 점선이 현재가)">' + rows + lines + '</svg>';
+    out += '<text class="ff-sea-sum is-above" x="' + (W - 3) + '" y="11" text-anchor="end">위에 물린 ' + sum('above') + '명</text>'
+      + '<text class="ff-sea-sum" x="' + (W - 3) + '" y="' + (H - 7) + '" text-anchor="end">잠수부: 수익 ' + sum('below') + '명</text>';
+    var label = '100명 중 위에 물린 ' + sum('above') + '명, 본전 근처 ' + sum('on') + '명, 수익 ' + sum('below') + '명';
+    return '<svg class="ff-apt-mini-svg" viewBox="0 0 ' + W + ' ' + H + '" data-avg="' + (isFinite(avg) ? avg : '') + '" role="img" aria-label="전체 매물대 그림: ' + label + '">' + out + '</svg>';
   }
 
   function buildSimpleVolumeProfileHtml(profile, currentPrice, avgPrice, periodLabel, holdingAveragePrice, code) {
@@ -5936,7 +5992,7 @@
       + myPosition
       + '<div class="ff-apt-split"><div class="ff-apt-simple-chart">' + rowHtml + '</div>'
       + '<aside class="ff-apt-mini" aria-label="미니 매물대"><div class="ff-apt-mini-title">전체 매물대</div>' + buildMiniProfileSvg_(profile, currentPrice, avgPrice)
-      + '<div class="ff-apt-mini-note">위 높은 가격 · 가로줄 = 현재가</div></aside></div>'
+      + '<div class="ff-apt-mini-note">최근 거래량을 100명으로 바꾼 추정 · 빙산이 넓을수록 거래가 많음 · 잠수부 1명 ≈ 5명</div></aside></div>'
       + '<div class="ff-apt-simple-legend"><span class="current">현재가</span>' + (showHolding ? '<span class="mine">내 평단</span>' : '') + '<span class="average">시장 평균</span><span class="poc">최대 매물대</span></div>'
       + '</div>'
       + '<div class="ff-apt-simple-note" role="note">' + relationNote + ' 위·아래 수치는 호가창 대기 물량이 아닌 해당 기간의 과거 체결 거래량입니다. 단독 매매 신호가 아닌 참고 지표입니다.</div>';
@@ -6368,6 +6424,12 @@
       entry.price = parsed;
       var simpleCurrent = card.querySelector('[data-apt-simple-current]');
       if (simpleCurrent) simpleCurrent.textContent = global.NineUI.number(parsed, {round:true}) + '원';
+      var mini = card.querySelector('.ff-apt-mini-svg');
+      if (mini) {
+        var avgAttr = mini.getAttribute('data-avg');
+        var next = buildMiniProfileSvg_(activeProfile, parsed, avgAttr ? Number(avgAttr) : null);
+        if (next) mini.outerHTML = next;   // 시세가 바뀌면 배와 수면이 함께 움직인다
+      }
       var map = card.querySelector('[data-price-map-surface]');
       if (!map) return;
       updateCurrentMarker(map, parsed);
