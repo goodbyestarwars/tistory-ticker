@@ -343,6 +343,18 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 #auto-trader .at-kpi.at-kpi-bal div:nth-child(n) { border-top: 0; border-left: 1px solid var(--at-line); }
 #auto-trader .at-kpi.at-kpi-bal div:nth-child(3n + 1) { border-left: 0; }
 #auto-trader .at-kpi.at-kpi-bal div:nth-child(n + 4) { border-top: 1px solid var(--at-line); }
+/* 2026-12-22 HTS 잔고 색: 항목 칸 회색·실현손익 분홍·시세 열 하늘색·줄무늬·코스닥 종목명 자주. 상승 빨강/하락 파랑은 at-up/at-down */
+#auto-trader { --at-hd: #efefef; --at-hl: #d3e3f6; --at-pink: #fde1d8; --at-zebra: #f3f3f3; --at-kosdaq: #8e2456; }
+html.dark #auto-trader { --at-hd: rgba(255, 255, 255, .06); --at-hl: rgba(134, 174, 225, .2); --at-pink: rgba(232, 163, 158, .2); --at-zebra: rgba(255, 255, 255, .03); --at-kosdaq: #d99ac0; }
+#auto-trader .at-kpi.at-kpi-bal { overflow: hidden; }
+#auto-trader .at-kpi.at-kpi-bal div:nth-child(n) { padding: 0; }
+#auto-trader .at-kpi.at-kpi-bal small { padding: 6px 12px; background: var(--at-hd); }
+#auto-trader .at-kpi.at-kpi-bal div:nth-child(3) small { background: var(--at-pink); }
+#auto-trader .at-kpi.at-kpi-bal b { margin: 0; padding: 8px 12px; text-align: right; }
+#auto-trader .at-table.at-bal th { --ui-table-head-surface: var(--at-hd); --np-tint: var(--at-hd); color: var(--at-ink); } /* 전역 표 머리 규칙이 읽는 변수만 바꾼다 */
+#auto-trader .at-table.at-bal th.is-hl { --ui-table-head-surface: var(--at-hl); --np-tint: var(--at-hl); }
+#auto-trader .at-table.at-bal tbody tr:nth-child(even) td { background: var(--at-zebra); }
+#auto-trader .at-table.at-bal td.is-kosdaq b { color: var(--at-kosdaq); }
 #auto-trader .at-hts { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 #auto-trader .at-hts-main, #auto-trader .at-hts-side { min-width: 0; }
 #auto-trader .at-hts-side { padding: 12px 14px; border: 1px solid var(--at-line); border-radius: 12px; background: var(--at-panel); }
