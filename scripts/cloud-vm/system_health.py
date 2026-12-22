@@ -110,6 +110,16 @@ def _verdict_age(last, now, max_age_sec, active, window_start=None):
     return '정상' if age <= max_age_sec else '지연' if age <= max_age_sec * 4 else '멈춤'
 
 
+def global_market_open(now):
+    """해외 선물 대략 거래 창(KST): 월 08:00 ~ 토 05:00, 매일 05~08시 휴장 구간 제외. 미국 휴장일은 따지지 않는다."""
+    day, hour = now.weekday(), now.hour
+    if 5 <= hour < 8 or day == 6:
+        return False
+    if day == 0 and hour < 8:
+        return False
+    return not (day == 5 and hour >= 5)
+
+
 def collection_window(now, window):
     """원천별 실제 수집 창(KST 분). (start, end)에서 start < end면 거래일 낮 창, start > end면 거래일 저녁에
     열려 다음 날 새벽에 닫히는 창(야간선물). 열려 있으면 그 창의 시작 시각, 아니면 None.
@@ -175,6 +185,14 @@ SOURCES = (
     dict(id='future_prices_index', name='코스피·코스닥 지수', kind='장중 수집', cadence='09:00~15:40 · 네이버 30초',
          screens='홈 지수·관심지수 리본', expect=('age', 5 * 60, (9 * 60, 15 * 60 + 40)),
          sql="SELECT MAX(updated_at) FROM future_prices WHERE symbol IN ('KOSPI','KOSDAQ')", args=(), value='time'),
+    # 2026-12-23: 해외 시세가 목록에 없어 WTI 중단을 화면에서 알 수 없었다. 묶음 안에서 가장 오래된 시각으로 판정한다.
+    dict(id='future_prices_global', name='해외선물·원자재 시세', kind='장중 수집', cadence='평일 해외 선물장 · KIS 우선, 실패 시 지연 시세',
+         screens='홈·시장지표 해외선물, WTI·브렌트·금', expect=('global', 60 * 60),
+         sql="SELECT MIN(updated_at) FROM future_prices WHERE symbol IN ('NASDAQ100','SP500','DOW','BRENT','WTI','GOLD')",
+         args=(), value='time'),
+    dict(id='future_prices_macro', name='환율·국채금리·코인', kind='장중 수집', cadence='상시 수집',
+         screens='시장지표', expect=('global', 60 * 60),
+         sql="SELECT MIN(updated_at) FROM future_prices WHERE symbol IN ('USDKRW','US10Y','BTC')", args=(), value='time'),
     dict(id='morning_briefing', name='시장 브리핑(07:00 확정)', kind='일배치', cadence='거래일 07:00 확정, 재시도 15:30까지',
          screens='증시온도 시장 브리핑', expect=('daily', 8 * 60),
          sql="SELECT MAX(target_date) FROM morning_briefing WHERE status='final'", args=(), value='date'),
@@ -225,6 +243,9 @@ def _probe(conn, src, now, kr_active):
         start = collection_window(now, expect[2]) if len(expect) > 2 else None
         active = start is not None if len(expect) > 2 else kr_active
         row['state'] = _verdict_age(last, now, expect[1], active, start)
+    elif expect and expect[0] == 'global':
+        row['maxAgeSec'] = expect[1]
+        row['state'] = _verdict_age(last, now, expect[1], global_market_open(now))
     else:
         row['state'] = '정보' if last else '미확인'
     return row

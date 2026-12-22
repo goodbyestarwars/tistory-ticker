@@ -1892,6 +1892,34 @@ def health_system_cleanup(request: Request):
     return envelope(result)
 
 
+@app.get('/health/system/servers')
+def health_system_servers(request: Request):
+    """서버 3대(Oracle·google-gcp·google-mcp) 디스크·메모리·로그·정리 후보. 관리자 읽기 전용, 삭제 없음."""
+    from fastapi.responses import JSONResponse
+    import server_report
+    _autotrader_admin(request)
+    _check_rate_limit('health_system_servers', request, max_per_window=30)
+    return JSONResponse(envelope(server_report.snapshot()), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
+
+
+@app.post('/health/system/server-report')
+async def health_system_server_report(request: Request, x_server_report_token: str = Header(None)):
+    """Google 서버의 현황 보고 수신. 전용 토큰 파일이 없거나 다르면 거부한다."""
+    import server_report
+    _check_rate_limit('health_system_server_report', request, max_per_window=12)
+    if not server_report.token_ok(x_server_report_token):
+        raise HTTPException(status_code=403, detail='forbidden')
+    body = await request.body()
+    if len(body) > 65536:
+        raise HTTPException(status_code=413, detail='too large')
+    try:
+        payload = json.loads(body)
+        server_report.save(payload.get('name'), payload.get('report'))
+    except (ValueError, AttributeError):
+        raise HTTPException(status_code=400, detail='invalid report')
+    return envelope({'saved': True})
+
+
 @app.get('/lab/hf-reentry')
 def lab_hf_reentry(request: Request):
     """관리자 '시험 데이터'(2026-12-02): KOSPI 외국인 일별 수급으로 헤지펀드 재진입 단계를 날마다 판정한 내역.

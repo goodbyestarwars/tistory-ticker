@@ -1,3 +1,8 @@
+## 2026-12-23 시스템 상태: 서버 3대·누락 항목 추가
+- 사용자 지시: 빠진 것 점검, Oracle·google-gcp·google-mcp의 불필요 파일·로그까지 표시.
+- 변경: `server_report.py`(읽기 전용 수집·보고 수신), `/health/system/servers`·`/server-report`, 예약 작업에 분봉·보도자료·방명록 백업·종목 스토리 추가, 원천에 해외선물·환율/금리/코인 추가.
+- 미완료: 서버별 타이머·보고 토큰 설치(`scripts/tools/server-report/README.md`). 그 전에는 Oracle만 표시.
+
 ## 2026-12-23 선물 일봉: Yahoo 폴백
 - 사용자 지시: 멈춘 금·WTI 일봉도 채움. 같은 원인으로 멈춘 나스닥100·S&P500·다우 일봉도 같이 적용.
 - 변경: `foreign_futures` 네이버 실패·빈 응답이면 Yahoo 연속 선물 2년 일봉 저장.
