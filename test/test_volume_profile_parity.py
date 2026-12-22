@@ -120,7 +120,7 @@ class MyUsesStockAnalysisVolumeProfileTests(unittest.TestCase):
     def test_my_average_and_visible_maximum_match_the_rendered_rows(self):
         flow = _read('js/foreign-flow.js')
         parts = [_function(flow, name) for name in (
-            'compactAptProfileBins', 'buildAptOrderBookRows', 'buildMiniProfileSvg_', 'krxTickSize', 'buildSimpleVolumeProfileHtml')]
+            'compactAptProfileBins', 'buildAptOrderBookRows', 'peopleOf_', 'buildMiniProfileSvg_', 'krxTickSize', 'buildSimpleVolumeProfileHtml')]
         parts.append('''
 function compactChartVolume(value) { return String(value); }
 function escapeAttr(value) { return String(value); }
