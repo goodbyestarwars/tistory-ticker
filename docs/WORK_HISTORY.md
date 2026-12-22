@@ -3,6 +3,12 @@
 - 변경: `foreign_futures`가 KIS → Yahoo 차트(`NQ=F`·`ES=F`·`YM=F`, 약 10분 지연) → 네이버 순으로 시세를 받는다. 등락은 같은 응답의 `chartPreviousClose` 기준(일봉 종가 이어붙이기 금지: 분기 롤오버 단차). 30분을 넘게 오래된 값은 버림. KIS는 `EGW00552` 응답 시 6시간 건너뜀. Yahoo는 저장소가 이미 쓰는 `us_stocks._get_yahoo_json` 재사용.
 - 검증: `test/test_commodity_kis.py`(Yahoo 파싱·오래된 값 거절 신규). 운영·VM에서 Yahoo 응답 200 확인. 비공식 경로라 차단·429 가능 → 실패 시 stale로 표시. 배포: scripts/cloud-vm.
 
+## 2026-12-22 계좌관리 잔고를 HTS 항목대로
+- 목적: 증권사 잔고 화면과 같은 항목·순서로 보기.
+- 변경: js/auto-trader.js 잔고 열(종목명·매입가·현재가·등락률·평가금액·평가손익·수익률·보유수량·매입금액·주문), 요약 6칸(총매입·총손익·실현손익/총평가·총수익률·추정자산), 주문가능은 머리말. 매도가능 열 제거(매도 버튼은 유지). css/auto-trader.css, js/skin-main.js ?v=.
+- 검증: 예시 값 PC·375px 렌더, 관련 JS 테스트. 실계좌 화면 미확인. 실현손익·추정자산은 미수신이라 '—'. 주문·서버 변경 없음.
+- 배포: master 병합 후 Pages 약 10분.
+
 ## 2026-12-22 MY 제목 크기를 다른 메뉴와 통일
 - 목적: MY 관심종목 제목(30px)을 UI_GUIDE 페이지 제목 기준 24px(모바일 22px)로.
 - 변경: css/my-dashboard.css 제목 크기 2곳, js/skin-main.js ?v=my-board8.
