@@ -143,6 +143,7 @@ def worker(root, runtime, codes):
     counts = Counter()
     missing = Counter()
     reasons = Counter()
+    unlisted = []
     allowed = {'ka10001': ('/api/dostk/stkinfo', None),
                'ka10014': ('/api/dostk/shsa', 'shrts_trnsn'),
                'ka10059': ('/api/dostk/stkinfo', 'stk_invsr_orgn')}
@@ -174,6 +175,11 @@ def worker(root, runtime, codes):
             if reason is None:
                 break
             if wait is None:
+                # 재시도해도 종목명이 없는 코드는 일시 오류가 아니라 키움에 정보가 없는 종목이다.
+                # 카드 대상에서만 빼고, 비율이 크면(아래 write) 배포를 막는다.
+                if reason == 'missing_name':
+                    unlisted.append(re.sub(r'[^0-9A-Za-z]', '', str(body.get('stk_cd')))[:6])
+                    raise RuntimeError('unlisted_stock')
                 counts['failed'] += 1
                 reasons[api + ':' + reason] += 1
                 raise RuntimeError('read_request_failed') from None
@@ -191,10 +197,10 @@ def worker(root, runtime, codes):
     def write(manual, auto, index, partial):
         total = len(bss.universe(sys.argv[1:]))
         emit('collection', target=total, completed=counts['ka10059'], failed=counts['failed'],
-             selected=len(auto), notSelected=total - len(auto) - counts['failed'],
+             selected=len(auto), notSelected=total - len(auto) - counts['failed'] - len(unlisted),
              notSelectedReason='selection_threshold_or_missing_data', emptyResponses=dict(missing),
-             retried=counts['retried'], failureReasons=dict(reasons))
-        if counts['failed'] or counts['ka10059'] != total:
+             retried=counts['retried'], failureReasons=dict(reasons), unlisted=unlisted)
+        if counts['failed'] or len(unlisted) > total * 0.02 or counts['ka10059'] + len(unlisted) != total:
             raise RuntimeError('incomplete_collection_preserve_previous')
         original_write(manual, auto, index, partial)
     bss.write_output = write
