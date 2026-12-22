@@ -1,3 +1,8 @@
+## 2026-12-23 금 선물 시세: KIS 마이크로 금 + Yahoo 폴백
+- 배경: 금이 네이버 선물 중단(12-17) 값에 멈춰 '지연' 표시.
+- 변경: `commodity_kis` MGC 근월물(배율 자동 판정), 실패 시 `foreign_futures` Yahoo `GC=F`(약 10분 지연).
+- 검증: test_commodity_kis. 배포: scripts/cloud-vm. 미완료: 금 일봉 차트는 네이버 중단 상태 그대로.
+
 ## 2026-12-23 안 쓰는 이미지·CSS 5개 삭제
 - 목적: 사용자 승인("삭제하기"). 점검에서 참조를 찾지 못한 파일 정리.
 - 삭제: `img/landing-buffett-christmas.png`, `img/landing-christmas-winter.png`, `img/site-qr.svg`, `css/pension-fund.css`, `css/short-pressure.css`(약 5.3MB). 로컬 시험 페이지 2개의 링크와 `important_baseline.json` 항목도 정리.

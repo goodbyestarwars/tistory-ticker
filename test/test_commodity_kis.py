@@ -47,6 +47,14 @@ class CommodityKisTest(unittest.TestCase):
         self.assertAlmostEqual(quote['change'], 2.28)
         self.assertAlmostEqual(quote['change_rate'], 2.79)
 
+    def test_gold_uses_micro_contract_and_finds_scale(self):
+        raw = {'price': 36085.0, 'change': 120.0, 'change_rate': 0.33, 'high': 36200.0, 'low': 35900.0, 'observed_at': 'x'}
+        with patch.object(commodity_kis, 'front_cme_codes', return_value={'GOLD': 'MGCG27'}), \
+                patch.object(commodity_kis, '_cme_denied_until', [float('inf')]), \
+                patch.object(commodity_kis, 'fetch_price', return_value=raw):
+            quote = commodity_kis.fetch_cme_quote('GOLD')
+        self.assertEqual((quote['price'], quote['change'], quote['change_rate']), (3608.5, 12.0, 0.33))
+
     def test_cme_quote_requires_cme_exchange(self):
         now = datetime.now(commodity_kis.KST)
         sample = {'proc_date': now.strftime('%Y%m%d'), 'proc_time': now.strftime('%H%M%S'),
