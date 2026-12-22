@@ -1329,15 +1329,16 @@
     });
     return { n: n, buy: buy, val: val };
   }
+  // 잔고 요약(2026-12-22 사용자 지시: HTS 실시간 잔고 항목·배치). 실현손익·추정자산은 에이전트가 보내지 않아 '—'(0 아님)로 둔다.
   function htsKpiHtml(ac) {
     var t = holdingTotals(ac), pnl = t.buy > 0 ? t.val - t.buy : null, rate = t.buy > 0 ? (t.val / t.buy - 1) * 100 : null;
     var cell = function (label, value, cls) { return '<div><small>' + label + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + value + '</b></div>'; };
-    return '<section class="at-kpi at-kpi-5">' + cell('주문가능', ac.orderable == null ? '—' : fmtWon(ac.orderable) + '원') + cell('보유 종목', t.n + '개')
-      + cell('평가금액', t.val > 0 ? fmtWon(t.val) + '원' : '—') + cell('평가손익', pnl == null ? '—' : signed(pnl) + '원', tone(pnl)) + cell('수익률', rate == null ? '—' : pct(rate), tone(rate)) + '</section>';
+    return '<section class="at-kpi at-kpi-bal">' + cell('총매입', t.buy > 0 ? fmtWon(t.buy) : '—') + cell('총손익', pnl == null ? '—' : signed(pnl), tone(pnl)) + cell('실현손익', '—')
+      + cell('총평가', t.val > 0 ? fmtWon(t.val) : '—') + cell('총수익률', rate == null ? '—' : pct(rate), tone(rate)) + cell('추정자산', '—') + '</section>';
   }
   function htsPanelHtml(c, extra, ac) {
     if (!ac) return pendingPanelHtml('계좌 현황', '증권사 계좌');
-    return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>' + esc(extra ? extra.label : '자동매매') + '</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>'
+    return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>' + esc(extra ? extra.label : '자동매매') + '</h3><span class="at-sub">' + acctAsOf(ac) + ' · 주문가능 ' + (ac.orderable == null ? '—' : fmtWon(ac.orderable) + '원') + '</span></div>'
       + htsKpiHtml(ac) + '<div class="at-hts"><div class="at-hts-main">'
       + '<h4 class="at-hts-h">보유 잔고</h4>' + brokerBalanceHtml(ac, extra)
       + '<h4 class="at-hts-h">미체결</h4>' + pendingTableHtml(ac, extra) + '</div>'
@@ -1358,19 +1359,25 @@
     return ac ? '증권사 조회 ' + esc(String(ac.asOf || '').slice(11, 19) || '-') + (ac.stale ? ' · 오래됨(장 시작 전·중지 중일 수 있음)' : '') : '';
   }
   function brokerBalanceHtml(ac, extra) {
-    var rows = ac.holdings || [], buy = 0, val = 0;
+    var rows = ac.holdings || [];
+    if (rows.length) loadPositionQuotes(rows); // 등락률(당일)은 잔고 응답에 없어 사이트 시세를 쓴다
     var body = rows.map(function (h) {
       var ok = h.qty > 0 && h.avg > 0 && h.price > 0, v = h.qty > 0 && h.price > 0 ? h.qty * h.price : null;
+      var cost = h.qty > 0 && h.avg > 0 ? h.qty * h.avg : null;
       var pnl = ok ? (h.price - h.avg) * h.qty : null, rate = ok ? (h.price / h.avg - 1) * 100 : null;
-      if (ok) { buy += h.avg * h.qty; val += v; }
-      return '<tr><td>' + actName(h) + '</td><td class="n">' + (h.qty == null ? '-' : fmtWon(h.qty)) + '</td><td class="n">' + (h.sellable == null ? '-' : fmtWon(h.sellable)) + '</td>'
-        + '<td class="n">' + fmtPrice(h.avg) + '</td><td class="n">' + fmtPrice(h.price) + '</td><td class="n">' + (v == null ? '-' : fmtWon(v)) + '</td>'
+      var q = posQuotes.map[h.code], chg = q && q.changeRate != null && isFinite(Number(q.changeRate)) ? Number(q.changeRate) : null;
+      var sell = canOrderOn(extra) && capOn('manual-sell-v1') && h.sellable > 0 ? '<button type="button" class="at-mini is-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>매도</button>' : '';
+      return '<tr><td>' + actName(h) + '</td><td class="n">' + fmtPrice(h.avg) + '</td>'
+        + '<td class="n ' + (chg == null ? '' : tone(chg)) + '">' + fmtPrice(h.price) + '</td>'
+        + '<td class="n ' + (chg == null ? '' : tone(chg)) + '">' + (chg == null ? '-' : pct(chg)) + '</td>'
+        + '<td class="n">' + (v == null ? '-' : fmtWon(v)) + '</td>'
         + '<td class="n ' + tone(pnl) + '">' + signed(pnl) + '</td><td class="n ' + tone(rate) + '">' + pct(rate) + '</td>'
-        + '<td>' + (canOrderOn(extra) && capOn('manual-sell-v1') && h.sellable > 0 ? '<button type="button" class="at-mini is-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>매도</button>' : '') + '</td></tr>';
+        + '<td class="n">' + (h.qty == null ? '-' : fmtWon(h.qty)) + '</td>'
+        + '<td class="n">' + (cost == null ? '-' : fmtWon(cost)) + '</td><td>' + sell + '</td></tr>';
     }).join('');
-    return '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목</th><th class="n">보유</th><th class="n">매도가능</th><th class="n">매입가</th><th class="n">현재가</th><th class="n">평가금액</th><th class="n">평가손익</th><th class="n">수익률</th><th>주문</th></tr></thead><tbody>'
-      + (body || '<tr><td colspan="9" class="at-empty">보유 종목이 없습니다.</td></tr>') + '</tbody></table></div>'
-      + (buy > 0 ? '<p class="at-note">합계 평가 ' + fmtWon(val) + '원 · 손익 ' + signed(val - buy) + '원 (' + pct((val / buy - 1) * 100) + ')</p>' : '');
+    return '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목명</th><th class="n">매입가</th><th class="n">현재가</th><th class="n">등락률</th><th class="n">평가금액</th><th class="n">평가손익</th><th class="n">수익률</th><th class="n">보유수량</th><th class="n">매입금액</th><th>주문</th></tr></thead><tbody>'
+      + (body || '<tr><td colspan="10" class="at-empty">보유 종목이 없습니다.</td></tr>') + '</tbody></table></div>'
+      + (body ? '<p class="at-note">평가손익·수익률은 수수료·세금 제외라 HTS와 조금 다를 수 있습니다. 실현손익·추정자산(—)은 아직 수신하지 않습니다.</p>' : '');
   }
   function pendingTableHtml(ac, extra) {
     var rows = ac.pending || [];
@@ -1387,7 +1394,7 @@
   }
   function balancePanelHtml(a, ac, extra) {
     if (ac) {
-      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>보유 잔고</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (buyFormOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : permBarHtml(extra)) + brokerBalanceHtml(ac, extra)
+      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>보유 잔고</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + htsKpiHtml(ac) + (buyFormOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : permBarHtml(extra)) + brokerBalanceHtml(ac, extra)
         + '<p class="at-note">' + (extra ? '이 계좌는 자동매매를 하지 않고 수동 주문만 가능합니다(기본은 읽기 전용). ' : '증권사 기준 잔고입니다(엔진이 이미 조회한 값, 추가 호출 없음). ') + '매입가·현재가는 증권사 응답 그대로입니다.</p></section>';
     }
     var positions = (a && a.positions) || [];

@@ -338,6 +338,11 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 
 /* HTS식 계좌 한눈에(2026-11-29): 왼쪽 잔고·미체결, 오른쪽 권한·주문창. 추가 계좌는 기본 읽기 전용이며 오늘 주문 허용 때만 주문창이 열린다. */
 #auto-trader .at-kpi.at-kpi-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* 2026-12-22 잔고 요약: HTS처럼 3칸 x 2줄, 화면 폭과 무관 */
+#auto-trader .at-kpi.at-kpi-bal { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#auto-trader .at-kpi.at-kpi-bal div:nth-child(n) { border-top: 0; border-left: 1px solid var(--at-line); }
+#auto-trader .at-kpi.at-kpi-bal div:nth-child(3n + 1) { border-left: 0; }
+#auto-trader .at-kpi.at-kpi-bal div:nth-child(n + 4) { border-top: 1px solid var(--at-line); }
 #auto-trader .at-hts { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 #auto-trader .at-hts-main, #auto-trader .at-hts-side { min-width: 0; }
 #auto-trader .at-hts-side { padding: 12px 14px; border: 1px solid var(--at-line); border-radius: 12px; background: var(--at-panel); }
