@@ -1710,15 +1710,50 @@
 
   // 2026-12-21 사용자 지시: 비밀번호 입력 화면을 금고 다이얼형으로. 상태 = '' 대기 / 'denied' 틀림(빨강) / 'ok' 해제(초록).
   var gateState = '';
+  // 2026-12-22 사용자 지시: 금색 원형 금고문. 틀리면 불빛이 빨강, 맞으면 핸들이 돌고 문이 열린 뒤 금고 방 안으로 확대해 들어간다(VAULT_OPEN_MS).
+  var VAULT_OPEN_MS = 2600;
   function vaultSvg() {
-    var spokes = '', i, a, x, y;
-    for (i = 0; i < 6; i++) { a = i * Math.PI / 3; x = (60 + 27 * Math.cos(a)).toFixed(1); y = (60 + 27 * Math.sin(a)).toFixed(1);
-      spokes += '<line x1="60" y1="60" x2="' + x + '" y2="' + y + '"/><circle cx="' + x + '" cy="' + y + '" r="4.2"/>'; }
-    var ticks = '';
-    for (i = 0; i < 36; i++) { a = i * Math.PI / 18; ticks += '<line x1="' + (60 + 41 * Math.cos(a)).toFixed(1) + '" y1="' + (60 + 41 * Math.sin(a)).toFixed(1) + '" x2="' + (60 + (i % 3 ? 43 : 45) * Math.cos(a)).toFixed(1) + '" y2="' + (60 + (i % 3 ? 43 : 45) * Math.sin(a)).toFixed(1) + '"/>'; }
-    return '<svg class="at-vault-svg" viewBox="0 0 120 120" aria-hidden="true"><circle class="v-body" cx="60" cy="60" r="56"/><circle class="v-ring" cx="60" cy="60" r="51"/>'
-      + '<g class="v-dial"><circle class="v-face" cx="60" cy="60" r="38"/><g class="v-ticks">' + ticks + '</g></g><g class="v-spokes">' + spokes + '</g>'
-      + '<circle class="v-hub" cx="60" cy="60" r="11"/><g class="v-lock"><rect x="55" y="59" width="10" height="8" rx="1.6"/><path class="v-shackle" d="M57 59v-3a3 3 0 0 1 6 0v3"/></g></svg>';
+    var i, j, a, x, y;
+    function r1(n) { return n.toFixed(1); }
+    var rivets = '';
+    for (i = 0; i < 16; i++) { a = (i + .5) * Math.PI / 8; rivets += '<circle cx="' + r1(200 + 98 * Math.cos(a)) + '" cy="' + r1(150 + 98 * Math.sin(a)) + '" r="2.6"/>'; }
+    var studs = '';
+    for (i = 0; i < 3; i++) for (j = 0; j < 2; j++) {
+      studs += '<circle cx="' + (190 + j * 9) + '" cy="' + (64 + i * 9) + '" r="2.4"/><circle cx="' + (211 - j * 9) + '" cy="' + (218 + i * 9) + '" r="2.4"/>';
+    }
+    var spokes = '';
+    for (i = 0; i < 6; i++) { a = i * Math.PI / 3; x = r1(200 + 34 * Math.cos(a)); y = r1(150 + 34 * Math.sin(a));
+      spokes += '<line x1="200" y1="150" x2="' + x + '" y2="' + y + '"/>'; }
+    var boxes = '';
+    for (i = 0; i < 9; i++) for (j = 0; j < 6; j++) {
+      x = 128 + i * 16; y = 96 + j * 14;
+      boxes += '<rect x="' + x + '" y="' + y + '" width="14.6" height="12.6" rx="1"/><rect class="k" x="' + (x + 5.5) + '" y="' + (y + 7) + '" width="3.6" height="1.6"/>';
+    }
+    return '<svg class="at-vault-svg" viewBox="0 0 400 300" aria-hidden="true" preserveAspectRatio="xMidYMid slice">'
+      + '<defs><radialGradient id="atv-wall" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#2e210e"/><stop offset=".6" stop-color="#110c06"/><stop offset="1" stop-color="#050302"/></radialGradient>'
+      + '<linearGradient id="atv-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9c7a3e"/><stop offset=".45" stop-color="#4e3919"/><stop offset=".75" stop-color="#6a5025"/><stop offset="1" stop-color="#2a1d0b"/></linearGradient>'
+      + '<linearGradient id="atv-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0"/><stop offset=".5" stop-color="#a87f3a"/><stop offset="1" stop-color="#5a4119"/></linearGradient>'
+      + '<linearGradient id="atv-room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d6cc"/><stop offset=".62" stop-color="#f7f4ea"/><stop offset="1" stop-color="#c9c3b2"/></linearGradient>'
+      + '<clipPath id="atv-hole"><circle cx="200" cy="150" r="102"/></clipPath></defs>'
+      + '<g class="v-camera"><rect class="v-wall" x="-200" y="-150" width="800" height="600" fill="url(#atv-wall)"/>'
+      // 금고 방: 밝은 천장등·보관함 벽·바닥 원근선
+      + '<g class="v-room" clip-path="url(#atv-hole)"><rect x="96" y="46" width="208" height="208" fill="url(#atv-room)"/>'
+      + '<g class="v-lamps"><rect x="168" y="66" width="64" height="7" rx="2"/><rect x="182" y="80" width="36" height="4" rx="2"/></g>'
+      + '<g class="v-boxes">' + boxes + '</g>'
+      + '<g class="v-floor"><path d="M96 254 L128 180 L272 180 L304 254"/><path d="M150 254 L168 180 M200 254 V180 M250 254 L232 180 M112 217 H288"/></g></g>'
+      + '<circle class="v-frame" cx="200" cy="150" r="108" stroke="url(#atv-gold)"/>'
+      // 금고문: 왼쪽 경첩을 축으로 열린다
+      + '<g class="v-door"><circle class="v-plate" cx="200" cy="150" r="106" fill="url(#atv-gold)"/>'
+      + '<path class="v-step" d="M182 96h44v20h26v22h56M308 164h-56v26h-26v20h-44v-32h-22v-56h22z" />'
+      + '<g class="v-rivets">' + rivets + studs + '</g>'
+      + '<g class="v-bolt v-bolt-v"><rect x="195" y="52" width="10" height="196" rx="4" fill="url(#atv-bar)"/><path class="v-glow" d="M200 56V104M200 196V244"/></g>'
+      + '<g class="v-bolt v-bolt-d"><path class="v-rod" d="M118 62 L200 150 L128 244"/><path class="v-glow" d="M124 68 L176 124M168 196 L132 238"/></g>'
+      + '<g class="v-bolt v-bolt-h"><rect x="232" y="145" width="94" height="10" rx="4" fill="url(#atv-bar)"/><path class="v-glow" d="M238 150H318"/></g>'
+      + '<circle class="v-edge v-glow" cx="200" cy="150" r="106" pathLength="100"/>'
+      + '<g class="v-wheel"><circle class="v-wheel-face" cx="200" cy="150" r="40" fill="url(#atv-gold)"/><g class="v-spokes">' + spokes + '</g><circle class="v-rim" cx="200" cy="150" r="34"/>'
+      + '<circle class="v-hub" cx="200" cy="150" r="9" fill="url(#atv-bar)"/><circle class="v-pin" cx="200" cy="150" r="3"/></g></g>'
+      + '<g class="v-side"><rect x="306" y="120" width="94" height="60" fill="url(#atv-gold)"/><path class="v-glow" d="M262 119H400"/></g></g>'
+      + '<rect class="v-alarm" x="0" y="0" width="400" height="300"/><rect class="v-flash" x="0" y="0" width="400" height="300"/></svg>';
   }
   // 2026-12-21 사용자 지시: 20칸 박스. 칸을 다 채울 필요 없이 입력한 값이 비밀번호와 맞으면 된다(실제 입력은 숨은 input 하나가 받는다).
   var PIN_LEN = 20;
@@ -1788,7 +1823,8 @@
       gateBusy = true;
       controlRequest('/autotrader/lock', body).then(function () {
         gateBusy = false; gateState = 'ok'; root.innerHTML = gateHtml();
-        setTimeout(function () { gateState = ''; gateMode = ''; gateMsg = ''; refresh(); }, 750);
+        var still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(function () { gateState = ''; gateMode = ''; gateMsg = ''; refresh(); }, still ? 750 : VAULT_OPEN_MS);
       }).catch(function (e) {
         gateBusy = false; gateState = (e && (e.status === 401 || e.status === 429)) ? 'denied' : '';
         showGate(gateMode, GATE_ERR[e && e.status] || '서버에 요청하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
