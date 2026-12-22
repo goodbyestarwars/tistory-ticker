@@ -131,6 +131,14 @@ def official_item(item):
 
 def get_official_news(market):
     # Per-market memo prevents existing warmers/visitors from multiplying RSS calls.
+    checked, cached = _official_news_cache.get(market, (0, []))
+    if cached and time.time() - checked >= OFFICIAL_NEWS_TTL_SEC:
+        _refresh_in_background('official-' + market, lambda: _load_official_news(market))
+        return [dict(row) for row in cached]
+    return _load_official_news(market)
+
+
+def _load_official_news(market):
     now = time.time()
     with _official_news_lock:
         checked, cached = _official_news_cache.get(market, (0, []))
@@ -805,6 +813,29 @@ def translate_news_titles(items, max_items=10, allow_fetch=True):
     return rows
 
 
+_background_refreshing = set()
+_background_refresh_lock = threading.Lock()
+
+
+def _refresh_in_background(name, refresh):
+    """만료된 캐시는 바로 돌려주고 새 수집은 뒤에서 한 번만 돈다(방문자를 기다리게 하지 않는다)."""
+    with _background_refresh_lock:
+        if name in _background_refreshing:
+            return
+        _background_refreshing.add(name)
+
+    def run():
+        try:
+            refresh()
+        except Exception:
+            logger.exception('%s background refresh failed', name)
+        finally:
+            with _background_refresh_lock:
+                _background_refreshing.discard(name)
+
+    threading.Thread(target=run, name='news-refresh-' + name, daemon=True).start()
+
+
 def get_general_news(alpha_api_key='', finnhub_api_key='', limit=20, ttl_sec=None):
     """Return cached US market and macro news from major RSS/API providers."""
     global _general_news_cache
@@ -819,6 +850,14 @@ def get_general_news(alpha_api_key='', finnhub_api_key='', limit=20, ttl_sec=Non
         # src=cache인데 5.8초였던 원인). 빠진 제목은 백그라운드가 채운다.
         translate_news_titles(cached_items, max_items=min(20, len(cached_items)), allow_fetch=False)
         news_keyword_history.capture('us', cached_items)
+        return list(cached_items[:max(1, int(limit))])
+
+    # 2026-12-22: 만료 뒤 첫 방문자가 수집·번역을 기다리다(25초 이상) 화면의 12초 제한에 걸렸다.
+    # 저장분이 있으면 바로 주고 뒤에서 갱신한다. ttl_sec을 준 호출(워머·갱신 스레드)만 기다린다.
+    if ttl_sec is None and cached_items:
+        _refresh_in_background('general', lambda: get_general_news(
+            alpha_api_key, finnhub_api_key, limit, ttl_sec=ttl))
+        translate_news_titles(cached_items, max_items=min(20, len(cached_items)), allow_fetch=False)
         return list(cached_items[:max(1, int(limit))])
 
     # 2026-08-31: 아래 갱신은 여러 공급자(RSS 2곳 + Finnhub + Alpha)를 다 받을 때까지
@@ -1055,6 +1094,9 @@ def get_sec_filings(limit=30, ttl_sec=None):
     fetched_at, cached_items = _sec_filings_cache
     requested = max(1, int(limit))
     if fetched_at and now - fetched_at < ttl:
+        return list(cached_items[:requested])
+    if ttl_sec is None and cached_items:
+        _refresh_in_background('sec', lambda: get_sec_filings(limit, ttl_sec=ttl))
         return list(cached_items[:requested])
     with SEC_FILINGS_LOCK:
         fetched_at, cached_items = _sec_filings_cache

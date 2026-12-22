@@ -3243,7 +3243,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
 
     var US_GLOBAL_TILES = {
-      WTI: {digits: 2, prefix: '$', note: '선물(CL 연속월물) · '}, USDKRW: {digits: 1, suffix: '원'},
+      WTI: {digits: 2, prefix: '$', note: 'WTI 선물 · '}, USDKRW: {digits: 1, suffix: '원'},
       US10Y: {digits: 2, suffix: '%', pp: true}, VIX: {digits: 2}
     };
 
