@@ -3246,3 +3246,21 @@ html.dark #foreign-flow .ff-disc-row a { color: #8dbbe7; }
 html.dark #foreign-flow .ff-own-summary { color: var(--dk-sub); }
 html.dark #foreign-flow .ff-own-change.is-up { color: #ff7b72; }
 html.dark #foreign-flow .ff-own-change.is-down { color: #79b8ff; }
+
+/* 2026-12-23 투자지표 차트: EPS 막대(왼쪽 원) + PER·PBR 선(오른쪽 배) */
+#foreign-flow .ff-val-chart { display:block; width:100%; height:auto; margin-bottom:8px; }
+#foreign-flow .ff-val-grid { stroke:rgba(100,116,139,.22); stroke-width:1; }
+#foreign-flow .ff-val-axis { fill:#8a93a3; font-size:11.5px; }
+#foreign-flow .ff-val-bar { fill:#66b9ba; }
+#foreign-flow .ff-val-line { fill:none; stroke-width:2.4; }
+#foreign-flow .ff-val-line.is-per { stroke:#00897b; }
+#foreign-flow .ff-val-line.is-pbr { stroke:#f87171; }
+#foreign-flow .ff-val-dot.is-per { fill:#00897b; }
+#foreign-flow .ff-val-dot.is-pbr { fill:#f87171; }
+#foreign-flow .ff-val-legend { display:flex; gap:14px; margin:0 0 6px; font-size:12.5px; }
+#foreign-flow .ff-val-legend span::before { content:''; display:inline-block; width:10px; height:10px; margin-right:5px; border-radius:50%; background:#66b9ba; }
+#foreign-flow .ff-val-legend .is-per::before { background:#00897b; }
+#foreign-flow .ff-val-legend .is-pbr::before { background:#f87171; }
+#foreign-flow .ff-val-table { width:100%; border-collapse:collapse; margin:0 0 8px; font-size:12px; font-variant-numeric:tabular-nums; }
+#foreign-flow .ff-val-table th, #foreign-flow .ff-val-table td { padding:4px 6px; border:0; border-bottom:1px solid var(--ui-border,#e5e5ea); text-align:right; }
+#foreign-flow .ff-val-table tr > th:first-child { text-align:left; }
