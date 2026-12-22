@@ -2238,6 +2238,7 @@ def _market_indicator_snapshot(symbols):
     result = []
     for symbol in sorted(wanted):
         row = brent_view if symbol == 'BRENT' else (latest.get(symbol) or {})
+        commodity = foreign_futures.commodity_source_label(symbol) if symbol in ('WTI', 'GOLD') else None
         result.append({
             'symbol': symbol,
             'name': (latest.get(symbol) or {}).get('name'),
@@ -2245,9 +2246,8 @@ def _market_indicator_snapshot(symbols):
             'change': row.get('change'),
             'change_rate': row.get('change_rate'),
             'updated_at': row.get('updated_at'),
-            'source': {'WTI': 'Naver 비공식 선물 시세', 'GOLD': 'Naver 비공식 선물 시세',
-                       'BRENT': 'KIS 공식 해외선물 시세'}.get(symbol),
-            'source_delay': '미확인' if symbol in ('WTI', 'GOLD', 'BRENT') else None,
+            'source': commodity[0] if commodity else {'BRENT': 'KIS 공식 해외선물 시세'}.get(symbol),
+            'source_delay': commodity[1] if commodity else ('미확인' if symbol == 'BRENT' else None),
             'contract_code': brent_contract if symbol == 'BRENT' else None,
             'stale': row.get('stale', False),
             'market_closed': row.get('market_closed', False),
@@ -3899,8 +3899,9 @@ def _read_futures(request, interval, days, symbols, stored_only):
                 for field in ('oi', 'oi_change', 'ask_price', 'bid_price', 'ask_qty', 'bid_qty'):
                     quote.setdefault(field, None)
                 p = quote
-            commodity_source = {'WTI': 'Naver 비공식 선물 시세', 'GOLD': 'Naver 비공식 선물 시세',
-                                'BRENT': 'KIS 공식 해외선물 시세'}.get(symbol)
+            commodity_source, commodity_delay = (foreign_futures.commodity_source_label(symbol)
+                                                 if symbol in ('WTI', 'GOLD') else
+                                                 ('KIS 공식 해외선물 시세', '미확인') if symbol == 'BRENT' else (None, None))
             contract_code = db_schema.load_future_contract(conn, symbol) if symbol == 'BRENT' else None
             stale = False
             # 2026-12-22: 네이버 선물(CME) 응답이 12-17부터 비어 시세가 5일간 멈췄는데 stale=false로 내려갔다.
@@ -3931,7 +3932,7 @@ def _read_futures(request, interval, days, symbols, stored_only):
                 'source': 'Naver 미국 ETF 시간외 시세 · 거래 장소 미제공' if (symbol in home_session_chart.EQUITY_ETFS or symbol in foreign_futures.EXTRA_EQUITY_ETF_KEYS) else commodity_source,
                 **({'equity_monitor': home_session_chart.equity_monitor_view(conn, symbol)}
                    if symbol in home_session_chart.EQUITY_ETFS else {}),
-                'source_delay': '미확인' if commodity_source else None,
+                'source_delay': commodity_delay,
                 'contract_code': contract_code,
                 'stale': stale,
                 'market_closed': p.get('market_closed', False) if p else False,
