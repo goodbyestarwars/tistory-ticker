@@ -4736,6 +4736,48 @@
     }).filter(function (group) { return group.rows.length; }).sort(function (a, b) { return b.rows.length - a.rows.length || a.sector.localeCompare(b.sector, 'ko'); });
   }
 
+  // 2026-12-22 사용자 지시: 국내 주요종목은 HTS 관심종목처럼 한 줄에 한 종목씩 세로 표로 본다.
+  // 대비는 현재가·등락률로 전일 종가를 되돌려 KRX 호가단위에 맞춘 값이다(등락률이 소수 2자리라 호가단위 반올림이 필요).
+  function changeAmount_(price, rate) {
+    price = Number(price); rate = Number(rate);
+    if (!(price > 0) || !isFinite(rate) || rate <= -100) return null;
+    var prev = price / (1 + rate / 100);
+    var tick = prev < 2000 ? 1 : prev < 5000 ? 5 : prev < 20000 ? 10 : prev < 50000 ? 50 : prev < 200000 ? 100 : prev < 500000 ? 500 : 1000;
+    return price - Math.round(prev / tick) * tick;
+  }
+
+  function stockTableHtml_(groups) {
+    function rowHtml(item) {
+      var rate = item.changeRate == null ? NaN : Number(item.changeRate);
+      var direction = rate > 0 ? 'is-up' : rate < 0 ? 'is-down' : 'is-flat';
+      var diff = changeAmount_(item.price, rate);
+      var arrow = rate > 0 ? '▲' : rate < 0 ? '▼' : '';
+      var amount = Number(item.tradingValue);
+      return '<button type="button" class="mt-hts-row ' + direction + '" data-all-stock-code="' + escapeHtml(item.code) + '" data-all-stock-name="' + escapeHtml(item.name) + '" aria-label="' + escapeHtml(item.name) + ' 실시간 시세 보기">'
+        + '<span class="mt-hts-name" title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + (item.quoteBasis === '스캔' ? '<small>스캔</small>' : '') + '</span>'
+        + '<span class="mt-hts-price">' + (Number(item.price) > 0 ? universeNumber_(item.price) : '-') + '</span>'
+        + '<span class="mt-hts-diff">' + (diff == null ? '-' : arrow + ' ' + universeNumber_(Math.abs(diff))) + '</span>'
+        + '<span class="mt-hts-rate">' + (isFinite(rate) ? Math.abs(rate).toFixed(2) : '-') + '</span>'
+        + '<span class="mt-hts-amount">' + (amount > 0 ? formatFlowAmount_(amount) : '-') + '</span>'
+        + '</button>';
+    }
+    return groups.map(function (group) {
+      var labels = [];
+      var bySub = Object.create(null);
+      group.rows.forEach(function (item) {
+        var label = item.subsector || group.sector;
+        if (!bySub[label]) { bySub[label] = []; labels.push(label); }
+        bySub[label].push(item);
+      });
+      return labels.map(function (label) {
+        var rows = bySub[label];
+        var up = rows.filter(function (item) { return Number(item.changeRate) > 0; }).length;
+        var down = rows.filter(function (item) { return Number(item.changeRate) < 0; }).length;
+        return '<div class="mt-hts-band"><b>' + escapeHtml(label) + '</b><span><em class="is-up">▲' + up + '</em><em class="is-down">▼' + down + '</em></span></div>' + rows.map(rowHtml).join('');
+      }).join('');
+    }).join('');
+  }
+
   // 섹터는 전체 폭으로 세로로 쌓고, 각 섹터 안의 종목은 짧은 한 줄로 비교한다.
   function allStockCardsHtml_(items, byCode, summaries) {
     var groups = {};
@@ -4926,7 +4968,7 @@
       function visibleItems_(groups) {
         return groups.reduce(function (out, group) {
           return out.concat(group.rows.map(function (item) {
-            return { code: item.code, name: item.name, sector: group.sector, subsector: options.readOnly ? item.subsector : '', kind: group.kind, price: item.price, changeRate: item.changeRate, market: item.market, quoteBasis: item.quoteBasis };
+            return { code: item.code, name: item.name, sector: group.sector, subsector: options.readOnly ? item.subsector : '', kind: group.kind, price: item.price, changeRate: item.changeRate, tradingValue: item.tradingValue, market: item.market, quoteBasis: item.quoteBasis };
           }));
         }, []);
       }
@@ -4965,7 +5007,6 @@
           if (options.readOnly) paintSplit(nextGroups);
           wireCards();
         }
-        var SPLIT_PREVIEW = 10; // css .is-clamped의 nth-child(n+11)과 같이 바꾼다
         // 2026-12-22 사용자 지시: 국내 주요종목은 전 업종을 세로로 펼치지 않고 왼쪽에서 업종을 골라 본다. 검색 중에는 맞는 업종을 모두 보인다.
         function paintSplit(groups) {
           var nav = panel.querySelector('[data-sector-nav]');
@@ -4980,25 +5021,10 @@
               + '<b>' + escapeHtml(group.sector) + '</b><small>' + group.rows.length + '종목</small><span>' + formatFlowAmount_(group.total) + '</span></button>';
           }).join('');
           nav.scrollTop = scroll; nav.scrollLeft = scrollX;
-          if (!searching && selected) {
-            var only = groups.filter(function (group) { return group.sector === selected; });
-            var only_ = {};
-            only_[(only[0].kind || '') + '|' + selected] = only[0];
-            grid.innerHTML = allStockCardsHtml_(visibleItems_(only), {}, only_);
-            // 세부 업종마다 거래대금 상위 10종목만 먼저 보이고 나머지는 눌러서 펼친다.
-            Array.prototype.forEach.call(grid.querySelectorAll('.mt-all-stock-rows'), function (list) {
-              var hidden = list.children.length - SPLIT_PREVIEW;
-              if (hidden <= 0) return;
-              list.classList.add('is-clamped');
-              var more = global.document.createElement('button');
-              more.type = 'button';
-              more.className = 'mt-stock-more';
-              more.textContent = hidden + '종목 더 보기';
-              more.addEventListener('click', function () {
-                more.textContent = list.classList.toggle('is-clamped') ? hidden + '종목 더 보기' : '접기';
-              });
-              list.parentNode.insertBefore(more, list.nextSibling);
-            });
+          var shown = searching ? groups : groups.filter(function (group) { return group.sector === selected; });
+          if (shown.length) {
+            grid.innerHTML = '<div class="mt-hts"><div class="mt-hts-head" aria-hidden="true"><span>종목명</span><span>현재가</span><span>대비</span><span>등락률</span><span>거래대금</span></div>'
+              + stockTableHtml_(shown.map(function (group) { return { sector: group.sector, rows: visibleItems_([group]) }; })) + '</div>';
           }
           Array.prototype.forEach.call(nav.querySelectorAll('[data-sector-pick]'), function (button) {
             button.addEventListener('click', function () {
