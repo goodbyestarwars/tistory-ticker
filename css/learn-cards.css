@@ -285,6 +285,10 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig > :is(svg, img) { w
 @media (prefers-color-scheme: light) {
   html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig .fig-soft { fill: var(--learn-box-inset, #fff); }
 }
+/* 어두운 화면에서는 짙은 면(.fig-soft2)이 그림 상자 바탕과 같은 색이라 막대와 상자가 사라졌다. 한 단계 밝게 띄운다(2026-12-23). */
+@media (prefers-color-scheme: dark) {
+  html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig .fig-soft2 { fill: #31415f; }
+}
 /* 2026-12-23 사례 카드: 글자 크기를 표·주석과 맞추고 카드 묶음 아래 여백을 둔다 */
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-cases { margin: 18px 0 28px; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-case { display: flex; flex-direction: column; }

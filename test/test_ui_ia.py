@@ -1842,6 +1842,8 @@ class UiInformationArchitectureTest(unittest.TestCase):
             "econ-behavioral.html": ("제한된 합리성", "프레이밍", "넛지"),
             "econ-thinkers.html": ("애덤 스미스", "케인스", "탈러"),
             "econ-crisis.html": ("뱅크런", "신용경색", "대마불사"),
+            "econ-population.html": ("합계출산율", "노년부양비", "인구 관성"),
+            "econ-trade.html": ("관세", "자중손실", "비교우위"),
         }
         for chapter, terms in chapter_terms.items():
             with self.subTest(chapter=chapter):
