@@ -387,6 +387,8 @@ html.dark #auto-trader .at-gate-field input { background-image: linear-gradient(
 #auto-trader .at-gate-submit { min-height: 52px; border: 0; border-radius: 10px; background: var(--at-ink); color: var(--at-panel); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: opacity .15s ease; }
 #auto-trader .at-gate-submit:hover:not(:disabled) { opacity: .88; }
 #auto-trader .at-gate-submit:disabled { opacity: .45; cursor: default; }
+/* 밝은 배경 버튼(선택한 계좌·잠금 해제)의 글자: 전역 다크 본문색 !important가 배경색과 같아지는 것을 막는다 */
+html.dark body #auto-trader .at-acct-chip.is-on, html.dark body #auto-trader .at-gate-submit { color: var(--at-panel) !important; }
 #auto-trader .at-gate-cancel { min-height: 44px; border: 1px solid var(--at-line); border-radius: 10px; background: transparent; color: var(--at-mute); font: inherit; font-size: 14px; cursor: pointer; }
 #auto-trader .at-gate-foot { margin: 18px 0 0; text-align: center; font-size: 11.5px; color: var(--at-mute); }
 @media (max-width: 600px) { #auto-trader .at-pwgate { margin: 16px auto; padding: 28px 20px 22px; } }
