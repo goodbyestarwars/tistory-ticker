@@ -55,7 +55,10 @@ CME_FRONT = {
     'DOW': ('YM', 'Mini Dow($5)-'),
     # 2026-12-22: WTI는 일반 CL이 HTTP 500이라 1/10 크기 마이크로 WTI(MCL, 가격 동일)를 쓴다(운영 계정 실측).
     'WTI': ('MCL', 'Micro Crude Oil-'),
+    # 2026-12-23: 금도 같은 방식(마이크로 금 MGC, 가격 동일).
+    'GOLD': ('MGC', 'Micro Gold-'),
 }
+_INDEX_KEYS = ('NASDAQ100', 'SP500', 'DOW')
 _cme_master = {'codes': {}, 'checked': 0}
 _cme_denied_until = [0.0]   # 지수선물용. WTI는 거래소 시세 권한이 달라 지수 거절의 영향을 받지 않는다.
 
@@ -96,7 +99,7 @@ def front_cme_codes():
 def fetch_cme_quote(key):
     """CME 지수선물(NASDAQ100·SP500·DOW) KIS 현재가. 못 받으면 None(호출부가 다른 경로를 쓴다)."""
     # 계정이 CME(CBOT 서브거래소) 시세를 신청하지 않으면(EGW00552) 매 주기 같은 거절을 반복하므로 6시간 건너뛴다.
-    if key != 'WTI' and time.time() < _cme_denied_until[0]:
+    if key in _INDEX_KEYS and time.time() < _cme_denied_until[0]:
         return None
     code = front_cme_codes().get(key)
     if not code:
@@ -106,7 +109,7 @@ def fetch_cme_quote(key):
     try:
         quote = fetch_price(code, exchange='CME', why=why)
     except Exception as exc:
-        if 'EGW00552' in str(exc) and key != 'WTI':
+        if 'EGW00552' in str(exc) and key in _INDEX_KEYS:
             _cme_denied_until[0] = time.time() + 6 * 3600
         log.warning('KIS CME quote unavailable: %s code=%s error=%s', key, code, exc)
         return None
@@ -117,6 +120,15 @@ def fetch_cme_quote(key):
         quote = dict(quote, **{k: quote[k] / 100 for k in ('price', 'change', 'high', 'low')})
         if not 10 <= quote['price'] <= 500:
             log.warning('KIS WTI quote rejected: unexpected scale price=%s', quote['price'])
+            return None
+    elif key == 'GOLD':
+        # 배율을 확정할 문서가 없어 온스당 1,000~10,000달러에 들어오는 10의 배수를 고른다(구간이 한 자릿수 폭이라 하나뿐).
+        divisor = 1
+        while quote['price'] / divisor >= 10000:
+            divisor *= 10
+        quote = dict(quote, **{k: quote[k] / divisor for k in ('price', 'change', 'high', 'low')})
+        if quote['price'] < 1000:
+            log.warning('KIS gold quote rejected: unexpected scale price=%s', quote['price'])
             return None
     return quote
 
