@@ -3330,12 +3330,32 @@
     var code = res && res.code;
     if (!mount || !/^[0-9A-Z]{6}$/i.test(code || '')) return;
     var annual = res.fundamentals && res.fundamentals.annual;
-    if (!annual || !annual.years || !annual.years.length || !res.valuation) return;
+    if (!res.valuation) return;
+    var preferred = false;
+    var source = Promise.resolve(res);
+    if (!annual || !annual.years || !annual.years.length) {
+      // 우선주는 따로 공시 재무가 없어 보통주(끝자리 0) 실적을 쓰고 가격만 우선주 것을 쓴다.
+      if (code.slice(5) === '0') return;
+      preferred = true;
+      source = fetchFundamentals(code.slice(0, 5) + '0');
+    }
     mount.innerHTML = '<div class="ff-hint">연도별 지표를 계산하는 중입니다.</div>';
-    global.NineAPI.data('https://goodbyestar.cloud/flow-chart/' + encodeURIComponent(code) + '?history=5y&market=UN', { timeoutMs: 50000 })
-      .then(function (data) {
-        var points = valuationSeries_(res, data && data.daily);
-        mount.innerHTML = points.length > 1 ? buildValuationChart_(points) : '';
+    Promise.all([source, global.NineAPI.data('https://goodbyestar.cloud/flow-chart/' + encodeURIComponent(code) + '?history=5y&market=UN', { timeoutMs: 50000 })])
+      .then(function (results) {
+        var daily = results[1] && results[1].daily;
+        var base = results[0];
+        if (preferred && base && base.valuation) {
+          var last = daily && daily.length ? Number(daily[daily.length - 1].close) : 0;
+          var own = base.valuation;
+          base = { fundamentals: base.fundamentals, valuation: {
+            listed_shares_thousand: own.listed_shares_thousand, eps: own.eps,
+            per: last > 0 && own.eps > 0 ? last / own.eps : null,
+            pbr: last > 0 && own.bps > 0 ? last / own.bps : null
+          } };
+        }
+        var points = valuationSeries_(base, daily);
+        mount.innerHTML = points.length > 1 ? buildValuationChart_(points)
+          + (preferred ? '<div class="ff-hint">우선주는 보통주 실적(EPS·BPS)에 우선주 주가를 적용한 값입니다.</div>' : '') : '';
       })
       .catch(function () { mount.innerHTML = '<div class="ff-hint">가격 이력을 받지 못해 연도별 지표 차트를 표시하지 못했습니다.</div>'; });
   }
