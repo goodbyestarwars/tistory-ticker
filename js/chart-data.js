@@ -202,7 +202,14 @@
     ['1m', '1개월', 30], ['3m', '3개월', 91], ['6m', '6개월', 183],
     ['1y', '1년', 366], ['3y', '3년', 1096], ['5y', '5년', 1830], ['all', '전체', 1830]
   ];
-  function selectedRange(code) { return chartRanges[code] || '1y'; }
+  var defaultRanges = {};
+  var failedExtended = {};
+  function selectedRange(code) { return chartRanges[code] || defaultRanges[code] || '1y'; }
+  // 2026-12-22 사용자 지시: 종목분석 PC 차트는 처음부터 휠로 축소한 것처럼 5년 폭으로 연다. 모바일·미국 종목은 1년 유지.
+  function preferLongRange(code) {
+    if (/^[0-9A-Z]{6}$/i.test(code) && global.innerWidth > 640) defaultRanges[code] = '5y';
+  }
+  function isExtendedRange(choice) { return choice === '3y' || choice === '5y' || choice === 'all'; }
   function rangeDates(bars, code) {
     if (viewportOverrides[code]) return viewportOverrides[code];
     if (!bars || !bars.length) return null;
@@ -249,9 +256,12 @@
       chartRanges[code] = choice;
       if (wrap.dataset.scrollLoading !== '1') delete viewportOverrides[code];
       delete wrap.dataset.scrollLoading;
-      var extended = !isUs && (choice === '3y' || choice === '5y' || choice === 'all');
-      var status = wrap.querySelector('.nine-chart-range-status');
-      if (extended && (!getData() || !getData().extendedHistory)) {
+      delete failedExtended[code];
+      if (!isUs && isExtendedRange(choice) && (!getData() || !getData().extendedHistory)) loadExtended();
+      else onData(getData());
+    };
+    function loadExtended() {
+        var status = wrap.querySelector('.nine-chart-range-status');
         if (loadingRanges[code]) return;
         loadingRanges[code] = true;
         status.textContent = '과거 데이터 불러오는 중…';
@@ -262,17 +272,22 @@
             return data;
           });
         }, { adjust: '5y', noSession: true, force: true }).then(function (data) {
+          // 과거 자료를 못 받았으면 다시 그릴 때 자동 요청을 반복하지 않는다(버튼을 누르면 다시 시도).
+          if (!data || !data.historyAttempted) failedExtended[code] = true;
           if (data && data.daily && data.daily.length) { data.extendedHistory = !!data.historyAttempted; onData(data); }
           var current = parent.querySelector('.nine-chart-range-status');
           if (current) current.textContent = data && data.historyAttempted ? '' : '저장된 데이터만 표시';
         }).catch(function () {
+          failedExtended[code] = true;
           onData(getData());
           var current = parent.querySelector('.nine-chart-range-status');
           if (current) current.textContent = '저장된 데이터만 표시';
         })
           .finally(function () { delete loadingRanges[code]; });
-      } else onData(getData());
-    };
+    }
+    var current = getData();
+    if (!isUs && isExtendedRange(selectedRange(code)) && current && current.daily && current.daily.length
+        && !current.extendedHistory && !failedExtended[code]) loadExtended();
   }
   function loadOnLeftScroll(chart, chartElement, code, getData) {
     if (!chart || !chart.timeScale || !/^[0-9A-Z]{6}$/i.test(code)) return;
@@ -304,7 +319,7 @@
     createCache: createCache, normalizeBars: normalizeBars, fingerprint: fingerprint,
     aggregateBars: aggregateBars, isoWeekKey: isoWeekKey, monthKey: monthKey, barsForTimeframe: barsForTimeframe,
     flowChartKey: flowChartKey, fetchFlowChart: fetchFlowChart, primeFlowChart: primeFlowChart,
-    selectedRange: selectedRange, rangeDates: rangeDates, installRangeButtons: installRangeButtons,
+    selectedRange: selectedRange, preferLongRange: preferLongRange, rangeDates: rangeDates, installRangeButtons: installRangeButtons,
     loadOnLeftScroll: loadOnLeftScroll,
     _flowChartCache: flowChartCache
   };
