@@ -16,7 +16,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -73,6 +73,29 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <p>같은 뉴스에도 두 시장이 다르게 움직인다. "오늘 시장 좋다"는 말도 어느 쪽인지 구분해서 들어야 한다.</p>
 
   </section>
+
+  <section class="learn-sec">
+  <h2 id="x-index">코스피 지수는 무엇을 재는 숫자인가</h2>
+  <p>뉴스의 "코스피가 1% 올랐다"는 말은 코스피에 있는 모든 회사의 값을 더한 금액이 1%쯤 늘었다는 뜻이다. 회사 하나의 전체 값은 <b>시가총액</b>이라 부르고, 주가에 주식 수를 곱해 구한다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">회사(가상)</th><th scope="col">주가</th><th scope="col">주식 수</th><th scope="col">시가총액</th></tr></thead>
+    <tbody>
+      <tr><td>큰빵</td><td>10,000원</td><td>8,000만 주</td><td>8,000억 원</td></tr>
+      <tr><td>작은빵</td><td>50,000원</td><td>400만 주</td><td>2,000억 원</td></tr>
+    </tbody>
+  </table>
+  <p>주가만 보면 작은빵이 다섯 배 비싸지만, 회사 전체 값은 큰빵이 네 배 크다. <b>주가가 비싼 회사와 큰 회사는 다르다.</b></p>
+  <p>이 두 회사만 있는 시장을 생각해 보자. 처음 합계는 1조 원이고, 이날의 지수를 100이라고 정한다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">하루 동안 생긴 일</th><th scope="col">시가총액 합계</th><th scope="col">지수</th></tr></thead>
+    <tbody>
+      <tr><td>큰빵만 10% 올랐다</td><td>8,800억 + 2,000억 = 1조 800억</td><td>108</td></tr>
+      <tr><td>작은빵만 10% 올랐다</td><td>8,000억 + 2,200억 = 1조 200억</td><td>102</td></tr>
+      <tr><td>큰빵 5% 하락, 작은빵 10% 상승</td><td>7,600억 + 2,200억 = 9,800억</td><td>98</td></tr>
+    </tbody>
+  </table>
+  <p>같은 10%라도 큰 회사가 움직일 때 지수가 훨씬 많이 움직인다. 그래서 <b>지수는 올랐는데 내 종목은 내린 날</b>이 생긴다. 큰 회사 몇 곳만 오르고 나머지는 빠진 날이다. 실제 코스피는 1980년 1월 4일을 100으로, 코스닥은 1996년 7월 1일을 1,000으로 놓고 잰다.</p>
+  </section>
   <section class="learn-sec">
   <h2 id="sec-3">하루 거래 시간표 — 이제 저녁 8시까지</h2>
   <p>한국거래소(KRX)와 대체거래소인 넥스트레이드(NXT)는 운영 시간이 다르다. 예를 들어 오후 3시 35분에는 장후 주문을 접수하는 곳이 있어도 아직 그 주문이 체결되는 시간은 아니다. 아래는 일반 거래일의 주요 주식 거래 시간이다.</p>
@@ -116,7 +139,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </table>
 
   <div class="learn-note">
-    <b>애프터마켓이 생겨서 달라진 것</b> 저녁에는 상대 주문이 적어 호가 간격이 넓어지거나 주문이 체결되지 않을 수 있다. KRX 애프터마켓에서 시장가 주문은 쓸 수 없다. 거래 가능한 종목과 주문 유형은 증권사 화면에서 함께 확인한다.
+    <b>애프터마켓이 생겨서 달라진 것</b> 저녁에는 상대 주문이 적어 호가 간격이 넓어지거나 주문이 체결되지 않을 수 있다. KRX 애프터마켓은 2026년 9월 14일에 문을 열었고, 10분마다 한 번씩 체결하던 옛 시간외 단일가를 대신한다. 이곳에서 시장가 주문은 쓸 수 없고 ETF·ETN은 거래하지 않는다. 거래 가능한 종목과 주문 유형은 증권사 화면에서 함께 확인한다.
   </div>
   <p>거래일과 종목에 따라 시간이 달라질 수 있다. <a href="https://regulation.krx.co.kr/contents/RGL/03/03010100/RGL03010100T1.jsp">한국거래소 거래시간</a> · <a href="https://nextrade.co.kr/en/transactionSys/content.do">넥스트레이드 거래시간</a></p>
 
@@ -206,7 +229,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
   <section class="learn-sec">
   <h2 id="sec-6">가격은 정해진 계단으로만 움직인다</h2>
-  <p>주식 가격은 아무 숫자나 될 수 없다. 가격대마다 <b>한 칸의 크기(호가단위)</b>가 정해져 있다. 3만 원짜리 주식은 10원 단위로만 움직여서 30,005원이라는 가격은 아예 없다.</p>
+  <p>주식 가격은 아무 숫자나 될 수 없다. 가격대마다 <b>한 칸의 크기(호가단위)</b>가 정해져 있다. 3만 원짜리 주식은 50원 단위로만 움직여서 30,020원이라는 가격은 아예 없다.</p>
 
   <figure class="learn-fig">
     <svg viewBox="0 0 420 188" role="img" aria-label="가격이 비쌀수록 호가단위가 커지는 계단 그림">
@@ -255,6 +278,20 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </div>
 
   </section>
+
+  <section class="learn-sec">
+  <h2 id="x-cases">경우별로 보기 · 처음 주문하는 날 막히는 다섯 장면</h2>
+  <table class="learn-table">
+    <thead><tr><th scope="col">화면에서 벌어진 일</th><th scope="col">까닭</th><th scope="col">이렇게 하면 된다</th></tr></thead>
+    <tbody>
+      <tr><td>25만 3,200원에 사겠다고 넣었는데 거부됐다</td><td>20만 원대는 500원 단위다</td><td>25만 3,000원이나 25만 3,500원으로 고친다</td></tr>
+      <tr><td>오전 8시 20분에 샀는데 뉴스에 나온 시가와 다르다</td><td>8시대 거래는 NXT 프리마켓이고, 시가는 9시에 KRX에서 정해진다</td><td>어느 시장에서 체결됐는지 체결 내역에서 본다</td></tr>
+      <tr><td>종목이 13% 오르다가 몇 분째 가격이 안 바뀐다</td><td>VI가 걸려 주문을 모으는 중이다</td><td>기다린다. 풀릴 때 가격이 크게 바뀔 수 있어 시장가는 피한다</td></tr>
+      <tr><td>상한가 13,000원에 사겠다고 넣었는데 안 사진다</td><td>팔겠다는 사람이 없고 같은 값에 먼저 줄 선 사람이 많다</td><td>체결은 차례대로다. 못 살 수도 있다고 생각한다</td></tr>
+      <tr><td>지수는 올랐는데 내 종목만 내렸다</td><td>큰 회사 몇 곳이 지수를 끌어올렸다</td><td>오른 종목 수와 내린 종목 수를 함께 본다</td></tr>
+    </tbody>
+  </table>
+  </section>
   <section class="learn-sec">
   <h2 id="sec-7">이 사이트에서 확인하기</h2>
   <ul>
@@ -279,7 +316,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <div><h3>단일가매매: 주문을 모아 한 번에</h3><p>시가·종가 결정 등에서는 주문을 모아 최대한 많은 수량이 체결되는 단일 가격을 탐색한다. 호가 우선순위에는 제도별 예외가 있으므로 <b>접속매매 규칙을 그대로 대입하면 안 된다.</b></p></div>
   </div>
   <figure class="learn-fig">
-    <svg viewBox="0 0 520 188" role="img" aria-label="접속매매는 주문이 들어올 때마다 체결하고 단일가매매는 주문을 모아 하나의 가격으로 체결하는 비교 도식">
+    <svg class="fig-wide" viewBox="0 0 520 188" role="img" aria-label="접속매매는 주문이 들어올 때마다 체결하고 단일가매매는 주문을 모아 하나의 가격으로 체결하는 비교 도식">
       <rect class="fig-soft" x="0" y="12" width="246" height="142" rx="8"/>
       <rect class="fig-soft2" x="274" y="12" width="246" height="142" rx="8"/>
       <text class="fig-ink" x="16" y="37">접속매매</text><text class="fig-ink" x="290" y="37">단일가매매</text>

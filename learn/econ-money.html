@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -129,7 +129,33 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     </tbody>
   </table>
   <p class="in-small">가상 금리. 실제 예금 이자에는 세금이 붙어 받는 돈이 조금 줄어든다.</p>
+  <p>예금도 기간과 이자 붙는 방식에 따라 손에 쥐는 돈이 달라진다. 100만 원을 연 3%로 맡기는 세 경우를 보자. 우리나라는 보통 이자의 15.4%를 세금으로 먼저 뗀다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">경우</th><th scope="col">세금 떼기 전 이자</th><th scope="col">세금 15.4%</th><th scope="col">받는 이자</th></tr></thead>
+    <tbody>
+      <tr><td>1년 맡긴다</td><td>30,000원</td><td>4,620원</td><td>25,380원</td></tr>
+      <tr><td>2년 맡긴다(단리: 원금에만 이자)</td><td>60,000원</td><td>9,240원</td><td>50,760원</td></tr>
+      <tr><td>2년 맡긴다(복리: 이자에도 이자)</td><td>60,900원</td><td>약 9,380원</td><td>약 51,520원</td></tr>
+    </tbody>
+  </table>
+  <p>첫해 이자 3만 원에 다시 3%가 붙어 복리가 900원 더 많다. 2년이면 작아 보이지만 기간이 길어질수록 차이가 커진다. 8장의 70의 법칙에서 이어 본다.</p>
   <p>은행은 맡긴 사람에게 주는 이자보다 빌린 사람에게 받는 이자를 높게 해서, 그 차이로 직원 월급도 주고 돈도 번다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-cases">경우별로 보기 · 금리가 1%p 오르면 다섯 집에 생기는 일</h2>
+  <p>같은 뉴스를 듣고도 누구는 웃고 누구는 한숨을 쉰다. 숫자는 이해를 돕는 가상의 예다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">누구네</th><th scope="col">가진 것과 빚</th><th scope="col">1년에 달라지는 돈</th></tr></thead>
+    <tbody>
+      <tr><td>예금만 있는 할머니</td><td>정기예금 5,000만 원</td><td>만기에 새로 넣으면 이자가 50만 원 는다(세금 떼기 전)</td></tr>
+      <tr><td>집을 산 부부</td><td>변동금리 대출 3억 원</td><td>이자가 약 300만 원, 한 달에 25만 원쯤 는다</td></tr>
+      <tr><td>작년에 고정금리로 빌린 옆집</td><td>고정금리 대출 3억 원</td><td>약속한 기간 동안은 그대로다</td></tr>
+      <tr><td>가게를 넓히려던 사장님</td><td>새로 1억 원을 빌릴 계획</td><td>이자가 100만 원 더 든다. 공사를 미룰 수 있다</td></tr>
+      <tr><td>주식을 외상으로 산 직장인</td><td>신용융자 2,000만 원</td><td>이자가 20만 원 는다. 주가까지 내리면 손실이 겹친다</td></tr>
+    </tbody>
+  </table>
+  <p>금리는 <b>빌린 사람의 돈을 맡긴 사람에게 옮긴다.</b> 내가 어느 쪽인지 알면 금리 뉴스가 내 이야기로 들린다.</p>
   </section>
 
   <section class="learn-sec">
@@ -313,12 +339,12 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <h2 id="sec-7">직접 풀어 보기</h2>
   <details class="in-quiz"><summary>1. 50만 원을 1년 동안 연 4%로 예금하면 이자는 얼마일까? (세금은 빼고)</summary><p>50만 원 × 4% = 2만 원이다.</p></details>
   <details class="in-quiz"><summary>2. 은행이 예금의 20%를 남겨 둔다면 100만 원은 이론상 최대 얼마까지 예금을 만들 수 있을까?</summary><p>100만 원 ÷ 20% = 500만 원이다. 남겨 두는 비율이 클수록 덜 불어난다.</p></details>
-  <details class="in-quiz"><summary>3. 모든 사람이 같은 날 은행에 몰려가 예금을 다 찾으면 어떻게 될까?</summary><p>은행은 일부만 남겨 두고 나머지를 빌려줬으니 그날 다 내줄 수 없다. 이것을 뱅크런이라 한다. 그래서 나라는 예금자보호 제도로 일정 금액까지 돌려받게 해 주고, 한국은행이 급할 때 은행에 돈을 빌려준다.</p></details>
+  <details class="in-quiz"><summary>3. 모든 사람이 같은 날 은행에 몰려가 예금을 다 찾으면 어떻게 될까?</summary><p>은행은 일부만 남겨 두고 나머지를 빌려줬으니 그날 다 내줄 수 없다. 이것을 뱅크런이라 한다. 그래서 나라는 예금자보호 제도로 한 금융회사에서 한 사람당 원금과 이자를 합쳐 1억 원까지 돌려받게 해 주고, 한국은행이 급할 때 은행에 돈을 빌려준다.</p></details>
 
-  <details class="in-quiz"><summary>4. 기본 · 단기금리와 장기금리는 무엇이 결정하며 중앙은행과 국책은행은 어떻게 다를까?</summary><p><b>핵심:</b> 단기는 현재 기준금리와 가까운 정책 전망·수급, 장기는 미래 단기금리의 예상 평균과 기간 프리미엄에 좌우된다. 중앙은행은 통화정책을, 국책은행은 정책금융을 담당한다. 나라의 기준금리를 정하는 기관은 한국은행 금융통화위원회다.</p></details>
-  <details class="in-quiz"><summary>5. 핵심 · 3개월 국채금리가 4.5%, 10년이 3%라면 장단기 금리차는? 왜 침체 신호일까?</summary><p><b>핵심:</b> 3.0 − 4.5 = −1.5%p다. 긴축으로 단기금리가 높아지고 미래 경기·물가 둔화와 금리 인하 기대가 장기금리를 낮출 수 있기 때문이다. 미래 침체를 확정하는 것은 아니다.</p></details>
-  <details class="in-quiz"><summary>6. 심화 · 역전되면 반드시 침체가 올까? 다른 원인 세 가지를 말해 보자.</summary><p><b>핵심:</b> 장기채 발행 감소, 보험사·연기금의 장기채 수요, 외국인 장기채 순매수, 양적완화, 연착륙에 따른 금리 인하 기대 등도 영향을 준다. 경기지표와 기간 프리미엄을 함께 봐야 한다.</p></details>
-  <details class="in-quiz"><summary>7. 응용 · 단기 조달비용이 오르면 은행과 가계·기업에 어떤 영향이 생길까?</summary><p><b>핵심:</b> 고정금리 자산을 보유한 은행은 조달비용 상승으로 순이자마진 압박을 받을 수 있다. 다만 금리 재조정 속도, 예금 구조와 헤지에 따라 다르다. 가계의 변동금리 이자, 기업의 단기 차환비용이 커지고 대출 공급이 줄 수 있다.</p></details>
+  <details class="in-quiz"><summary>4. 기본 · 단기금리와 장기금리는 무엇이 결정하며 중앙은행과 국책은행은 어떻게 다를까?</summary><p>단기는 현재 기준금리와 가까운 정책 전망·수급, 장기는 미래 단기금리의 예상 평균과 기간 프리미엄에 좌우된다. 중앙은행은 통화정책을, 국책은행은 정책금융을 담당한다. 나라의 기준금리를 정하는 기관은 한국은행 금융통화위원회다.</p></details>
+  <details class="in-quiz"><summary>5. 핵심 · 3개월 국채금리가 4.5%, 10년이 3%라면 장단기 금리차는? 왜 침체 신호일까?</summary><p>3.0 − 4.5 = −1.5%p다. 긴축으로 단기금리가 높아지고 미래 경기·물가 둔화와 금리 인하 기대가 장기금리를 낮출 수 있기 때문이다. 미래 침체를 확정하는 것은 아니다.</p></details>
+  <details class="in-quiz"><summary>6. 심화 · 역전되면 반드시 침체가 올까? 다른 원인 세 가지를 말해 보자.</summary><p>장기채 발행 감소, 보험사·연기금의 장기채 수요, 외국인 장기채 순매수, 양적완화, 연착륙에 따른 금리 인하 기대 등도 영향을 준다. 경기지표와 기간 프리미엄을 함께 봐야 한다.</p></details>
+  <details class="in-quiz"><summary>7. 응용 · 단기 조달비용이 오르면 은행과 가계·기업에 어떤 영향이 생길까?</summary><p>고정금리 자산을 보유한 은행은 조달비용 상승으로 순이자마진 압박을 받을 수 있다. 다만 금리 재조정 속도, 예금 구조와 헤지에 따라 다르다. 가계의 변동금리 이자, 기업의 단기 차환비용이 커지고 대출 공급이 줄 수 있다.</p></details>
   </section>
 
   <section class="learn-deep" aria-labelledby="econ-money-deep">

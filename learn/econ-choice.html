@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -49,14 +49,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <p>축구를 골랐다고 하자. 그 대가로 숙제와 게임을 둘 다 못 했다. 그런데 기회비용은 둘을 더한 값이 아니다.
   두 시간으로 어차피 하나밖에 못 했을 테니, <b>놓친 것 가운데 가장 아까운 하나</b>만 센다. 숙제를 못 해서
   일요일 밤에 허겁지겁 해야 한다면, 축구의 기회비용은 "편하게 끝냈을 숙제"다.</p>
-  <p>토요일 오후 한 시간에 두 일을 할 수는 없다. 영화와 농구 중 무엇을 더 하고 싶었는지에 따라 공부를 선택할 때 포기한 가치가 달라진다.</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">공부 다음으로 하고 싶었던 일</th><th scope="col">공부의 기회비용</th></tr></thead>
-    <tbody>
-      <tr><td>친구와 농구</td><td>친구와 농구하며 얻었을 즐거움</td></tr>
-      <tr><td>영화 보기</td><td>영화를 보며 얻었을 즐거움</td></tr>
-    </tbody>
-  </table>
+  
 
   <figure class="learn-fig">
     <svg viewBox="0 0 420 200" role="img" aria-label="토요일 오후 두 시간: 축구를 고르면 숙제와 게임을 놓친다. 기회비용은 놓친 것 중 가장 아까운 숙제 하나다">
@@ -76,6 +69,8 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     </svg>
     <figcaption>기회비용은 놓친 것을 다 더한 값이 아니다. 놓친 것 가운데 가장 값진 하나다.</figcaption>
   </figure>
+
+  <p>가장 아까운 것은 사람마다 다르다. 같은 두 시간에 똑같이 축구를 골라도, 월요일에 시험이 있는 친구에게는 숙제가, 한 주 내내 신작을 기다린 친구에게는 게임이 기회비용이다. 그래서 남의 선택을 두고 "왜 저게 더 이득인데 안 하지?"라고 쉽게 말할 수 없다.</p>
 
   <p>돈을 쓸 때도 똑같다. 용돈 10,000원으로 떡볶이(5,000원)와 만화책(5,000원)을 사면, 지갑에서 나간 돈은
   10,000원이다. 그런데 그 돈으로 친구 생일 선물을 사려던 계획이 있었다면, 진짜로 놓친 것은 <b>그 선물</b>이다.</p>
@@ -211,6 +206,17 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <p>우리가 쓸 수 있는 돈은 한정되어 있다. 이 한도를 <b>예산 제약</b>이라 한다. 용돈이 10,000원이고 떡볶이는 한 접시
   3,000원, 김밥은 한 줄 2,000원이라고 하자. 접시마다 늘어나는 기쁨은 이렇다고 하자(가상 숫자).</p>
   <table class="learn-table">
+    <thead><tr><th scope="col">몇 번째</th><th scope="col">떡볶이 한 접시의 기쁨</th><th scope="col">김밥 한 줄의 기쁨</th></tr></thead>
+    <tbody>
+      <tr><td>첫 번째</td><td>30</td><td>18</td></tr>
+      <tr><td>두 번째</td><td>20</td><td>12</td></tr>
+      <tr><td>세 번째</td><td>10</td><td>6</td></tr>
+      <tr><td>네 번째</td><td>돈이 모자람</td><td>2</td></tr>
+      <tr><td>다섯 번째</td><td>돈이 모자람</td><td>1</td></tr>
+    </tbody>
+  </table>
+  <p>이제 10,000원 안에서 살 수 있는 묶음을 비교해 보자.</p>
+  <table class="learn-table">
     <thead><tr><th>살 수 있는 묶음</th><th>쓰는 돈</th><th>얻는 기쁨 합계</th></tr></thead>
     <tbody>
       <tr><td>떡볶이 3접시</td><td>9,000원</td><td>30 + 20 + 10 = 60</td></tr>
@@ -226,6 +232,62 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <b>개미 관점 · 한 종목에 몰기 전에</b> 같은 논리가 투자에도 이어진다. 한 종목을 계속 늘려도 늘어나는 기대는
     줄어들고 위험은 커진다. 그래서 여러 자산에 나누는 분산을 생각한다. 자세한 이야기는 자산배분 이야기에서 이어 간다.
   </div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-cases">경우별로 보기 · 보이지 않는 비용 네 가지</h2>
+  <p>기회비용은 영수증에 찍히지 않아서 빼먹기 쉽다. 자주 만나는 네 장면에서 직접 세어 보자. 숫자는 모두 가상이다.</p>
+  <div class="learn-cases">
+    <div class="learn-case">
+      <div class="learn-case-head"><span class="learn-case-no">Case 1</span><span class="learn-case-tag">#직장인</span><span class="learn-case-tag">#시간의 값</span></div>
+      <p class="learn-case-who">지하철 1,500원·60분, 택시 12,000원·20분</p>
+      <h4>택시를 탈까, 지하철을 탈까</h4>
+      <p class="learn-case-how"><b>이렇게 센다</b>택시는 10,500원을 더 내고 40분을 아낀다. 그 40분이 나에게 얼마짜리인지 본다</p>
+      <p class="learn-case-q">40분의 값이 10,500원보다 클까?</p>
+      <div class="learn-case-vs">
+        <div>1시간이 12,000원인 사람<strong>8,000원</strong>지하철이 낫다</div>
+        <div class="is-good">1시간이 18,000원인 사람<strong>12,000원</strong>택시가 낫다</div>
+      </div>
+      <p class="learn-case-end">같은 길도 내 시간의 값에 따라 답이 다르다</p>
+    </div>
+    <div class="learn-case">
+      <div class="learn-case-head"><span class="learn-case-no">Case 2</span><span class="learn-case-tag">#자영업자</span><span class="learn-case-tag">#내 가게</span></div>
+      <p class="learn-case-who">자기 건물 1층에서 카페를 하는 사장님</p>
+      <h4>월세를 안 내니 남는 장사일까</h4>
+      <p class="learn-case-how"><b>이렇게 센다</b>장부 이익은 한 달 300만 원. 그런데 가게를 세주면 월세 200만 원, 다른 곳에서 일하면 월급 250만 원을 받을 수 있다</p>
+      <p class="learn-case-q">카페를 해서 정말 남을까?</p>
+      <div class="learn-case-vs">
+        <div>장부에 적힌 이익<strong>+300만 원</strong>월세 0원</div>
+        <div class="is-good">놓친 450만 원을 빼면<strong>−150만 원</strong>경제학이 보는 이익</div>
+      </div>
+      <p class="learn-case-end">내 땅과 내 시간도 공짜가 아니다</p>
+    </div>
+    <div class="learn-case">
+      <div class="learn-case-head"><span class="learn-case-no">Case 3</span><span class="learn-case-tag">#세입자</span><span class="learn-case-tag">#묶인 돈</span></div>
+      <p class="learn-case-who">전세 2억 원 또는 월세 70만 원</p>
+      <h4>전세는 다달이 나가는 돈이 0원일까</h4>
+      <p class="learn-case-how"><b>이렇게 센다</b>전세금 2억 원을 연 3% 예금에 넣었다면 1년에 600만 원, 한 달에 50만 원의 이자를 받는다</p>
+      <p class="learn-case-q">한 달에 실제로 드는 값은?</p>
+      <div class="learn-case-vs">
+        <div>월세<strong>70만 원</strong>보증금은 없다고 가정</div>
+        <div class="is-good">전세<strong>50만 원</strong>받지 못한 이자</div>
+      </div>
+      <p class="learn-case-end">묶어 둔 돈에도 값이 있다</p>
+    </div>
+    <div class="learn-case">
+      <div class="learn-case-head"><span class="learn-case-no">Case 4</span><span class="learn-case-tag">#대학생</span><span class="learn-case-tag">#진학</span></div>
+      <p class="learn-case-who">졸업 뒤 대학원 2년을 고민 중</p>
+      <h4>등록금만 세면 절반만 센 것이다</h4>
+      <p class="learn-case-how"><b>이렇게 센다</b>등록금 2년 2,000만 원에, 그동안 회사에 다녔으면 받았을 월급 2년 치 6,000만 원을 더한다</p>
+      <p class="learn-case-q">대학원 2년의 진짜 비용은?</p>
+      <div class="learn-case-vs">
+        <div>등록금만<strong>2,000만 원</strong>눈에 보이는 비용</div>
+        <div class="is-good">기회비용까지<strong>8,000만 원</strong>포기한 월급 포함</div>
+      </div>
+      <p class="learn-case-end">그만큼 얻는 것이 있는지가 다음 질문이다</p>
+    </div>
+  </div>
+  <p>네 장면의 계산법은 같다. <b>나간 돈 + 그 선택 때문에 놓친 것</b>이다. 세금, 이사 비용, 집값 변화처럼 실제로는 더 따질 것이 있지만 출발점은 늘 이 덧셈이다.</p>
   </section>
 
   <section class="learn-sec">

@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -76,25 +76,72 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <p>"이 수술은 생존율이 90%다"와 "이 수술은 환자 10명 중 1명이 죽는다"는 같은 이야기다. 그런데 앞의 말을 들으면
   수술을 선택하는 사람이 더 많다. 같은 내용을 어떤 틀(프레임)로 보여 주느냐에 따라 선택이 바뀌는 것을
   <b>프레이밍 효과</b>라 한다.</p>
-  <p>게임 시작 전에 같은 확률을 두 말로 들었다고 해 보자. 자신이 어느 말을 들었을 때 참가하고 싶어지는지 고른 뒤, 숫자를 같은 방식으로 다시 적어 보자.</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">들은 말</th><th scope="col">10번 중 성공</th><th scope="col">10번 중 실패</th></tr></thead>
-    <tbody>
-      <tr><td>성공할 확률 80%</td><td>8번꼴</td><td>2번꼴</td></tr>
-      <tr><td>실패할 확률 20%</td><td>8번꼴</td><td>2번꼴</td></tr>
-    </tbody>
-  </table>
+  
   <table class="learn-table">
     <thead><tr><th>같은 말</th><th>끌리는 쪽</th><th>덜 끌리는 쪽</th></tr></thead>
     <tbody>
       <tr><td>카드 수수료</td><td>현금 결제 할인 1,000원</td><td>카드 결제 수수료 1,000원 추가</td></tr>
       <tr><td>고기</td><td>살코기 80%</td><td>지방 20%</td></tr>
-      <tr><td>투자 상품</td><td>1년 뒤 원금이 보장될 확률 90%</td><td>원금을 잃을 확률 10%</td></tr>
+      <tr><td>투자 상품</td><td>1년 뒤 원금을 지킬 확률 90%</td><td>원금을 잃을 확률 10%</td></tr>
     </tbody>
   </table>
   <p>광고, 가격표, 금융 상품 소개서는 프레임을 아주 신경 써서 만든다. 어떤 말이 눈에 먼저 들어오면 "같은 내용을
   반대 말로 바꾸면 어떻게 들릴까"를 물어보자. 투자 설명에서 수익이 먼저 크게 나오고 위험이 작게 쓰여 있다면 더 조심할
   신호다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-loss">잃는 아픔은 얻는 기쁨보다 크다 · 손실회피</h2>
+  <p>동전을 던져 앞면이 나오면 11,000원을 받고, 뒷면이 나오면 10,000원을 낸다. 하겠는가? 계산기는 하라고 한다. 평균을 내면 한 번에 500원을 버는 게임이다(11,000 × ½ − 10,000 × ½). 그런데 많은 사람이 싫다고 한다. 앞면에 얼마를 주면 하겠느냐고 물으면 대개 <b>2만 원 안팎</b>을 부른다.</p>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 220" role="img" aria-label="이익이 늘 때 기쁨은 완만하게 오르고, 같은 크기의 손실에서는 아픔이 훨씬 가파르게 커지는 곡선">
+      <path class="fig-line" d="M20 104 H400 M210 14 V206" />
+      <path class="fig-ink-line" d="M210 104 Q250 66 380 50" />
+      <path class="fig-up-line" d="M210 104 Q182 170 50 196" />
+      <path class="fig-dash" d="M300 104 V60 M120 104 V181" />
+      <text class="fig-sub" x="306" y="124">1만 원 이익</text>
+      <text class="fig-sub" x="62" y="96">1만 원 손실</text>
+      <text class="fig-ink" x="306" y="84" font-size="13">기쁨</text>
+      <text class="fig-up" x="126" y="140" font-size="13">아픔(두 배쯤)</text>
+      <text class="fig-sub" x="216" y="24">마음의 크기</text>
+    </svg>
+    <figcaption>가운데 점이 지금 내 자리다. 오른쪽(이익)보다 왼쪽(손실)의 선이 더 가파르다. 카너먼과 트버스키가 1979년에 내놓은 전망이론의 생김새를 옮겨 그렸다.</figcaption>
+  </figure>
+  <p>1만 원을 잃는 아픔이 1만 원을 얻는 기쁨보다 두 배쯤 크게 느껴진다. 이 버릇을 <b>손실회피</b>라 한다. 생활 곳곳에서 볼 수 있다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">장면</th><th scope="col">손실회피가 하는 일</th><th scope="col">이렇게 바꿔 본다</th></tr></thead>
+    <tbody>
+      <tr><td>컵을 가져오면 300원 할인 / 안 가져오면 300원 추가</td><td>같은 300원인데 "추가"라는 말에 더 많이 컵을 챙긴다</td><td>할인인지 벌금인지 이름을 떼고 금액만 본다</td></tr>
+      <tr><td>무료 체험이 끝나는 날</td><td>없던 서비스인데 끊으면 잃는 느낌이 든다</td><td>오늘 처음 봤다면 돈을 내고 가입할지 묻는다</td></tr>
+      <tr><td>−20%가 된 주식</td><td>팔면 손실이 진짜가 되는 것 같아 못 판다</td><td>지금 이 돈이 현금으로 있다면 다시 살지 묻는다</td></tr>
+      <tr><td>+5%가 된 주식</td><td>얻은 것을 잃을까 봐 서둘러 판다</td><td>사기 전에 적어 둔 이유가 아직 맞는지 본다</td></tr>
+    </tbody>
+  </table>
+  <p>마지막 두 줄을 합치면 오르는 것은 빨리 팔고 떨어지는 것은 오래 드는 습관이 된다. 투자심리 이야기에서 이 버릇을 더 자세히 다룬다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-endow">내 것이 되면 더 비싸진다 · 소유효과 실험</h2>
+  <p>대학 강의실에서 한 반 학생 절반에게 머그컵을 하나씩 주고, 나머지 절반은 컵이 없다. 컵을 받은 학생에게는 "얼마에
+  팔겠느냐"를, 못 받은 학생에게는 "얼마에 사겠느냐"를 묻는다. 컵은 똑같고 무작위로 나눈 것이라 두 집단의 평가가 비슷해야
+  한다. 그런데 결과는 달랐다.</p>
+
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 170" role="img" aria-label="머그컵을 가진 사람이 팔겠다고 부른 값이 사려는 사람이 내겠다는 값보다 약 두 배 높다는 막대그래프">
+      <text class="fig-sub" x="0" y="14">머그컵 한 개의 값(대략의 연구 결과, 달러)</text>
+      <path class="fig-line" d="M40 24 V140 H410" />
+      <rect class="fig-up" x="90" y="40" width="80" height="100" />
+      <text class="fig-ink" x="104" y="34" font-size="12">약 7</text>
+      <rect class="fig-bar" x="230" y="90" width="80" height="50" />
+      <text class="fig-ink" x="244" y="84" font-size="12">약 3</text>
+      <text class="fig-sub" x="92" y="160">가진 사람이 파는 값</text>
+      <text class="fig-sub" x="228" y="160">사려는 사람이 내는 값</text>
+    </svg>
+    <figcaption>1990년 카너먼, 크네치, 탈러의 실험은 팔겠다는 값이 사겠다는 값의 두 배쯤 되는 경향을 보였다. 재현 실험에서 크기는 상황에 따라 달랐다.</figcaption>
+  </figure>
+
+  <p>가진 순간부터 나에게 더 값지게 느껴진 것이다. 투자에서는 산 종목을 쉽게 놓지 못하는 모습으로 나타난다. 내가 산 종목이
+  주는 만족감이 시장이 매기는 값과 다르게 느껴지므로 "오를 때까지 기다리겠다"고 하다가 더 떨어지기도 한다.</p>
   </section>
 
   <section class="learn-sec">
@@ -127,6 +174,23 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
+  <h2 id="x-fair">내 몫이 아니라 공정함도 본다 · 최후통첩 게임</h2>
+  <p>두 사람이 있다. 제안하는 사람이 1만 원을 나눠 받을 몫을 정해 제안한다. 받는 사람이 수락하면 그대로 나눠 갖고,
+  거절하면 <b>둘 다 한 푼도 못 받는다</b>. 단 한 번만 하는 게임이다.</p>
+  <table class="learn-table">
+    <thead><tr><th>제안(받는 사람 몫)</th><th>"합리적인 계산기"가 하는 일</th><th>실제 실험에서 흔한 일</th></tr></thead>
+    <tbody>
+      <tr><td>1,000원</td><td>0보다 크니 수락</td><td>절반 이상 거절하는 경향</td></tr>
+      <tr><td>3,000원</td><td>수락</td><td>거절하는 사람이 꽤 있다</td></tr>
+      <tr><td>5,000원</td><td>수락</td><td>거의 모두 수락</td></tr>
+    </tbody>
+  </table>
+  <p>계산기라면 0보다 큰 돈은 늘 이득이라 모두 받아야 한다. 그러나 사람은 "불공정한 제안을 하는 사람에게 손해를 입히고 싶다"는
+  마음이 있어 손해를 보고도 거절한다. 그래서 제안하는 사람도 이를 알고 절반 가까이를 제안하는 경우가 많다. 사람이 이익만
+  보는 것이 아니라 <b>공정함</b>도 본다는 증거다. 시장과 계약, 가격 인상에 대한 분노에도 이 마음이 작동한다.</p>
+  </section>
+
+  <section class="learn-sec">
   <h2 id="sec-5">살짝 밀어 주면 선택이 달라진다 · 넛지</h2>
   <p>사람의 선택은 설계에 영향을 받는다. 같은 가게에서도 과일을 눈높이에 두면 더 팔리고, 자동으로 가입되는 설계는
   가입을 늘린다. 선택을 막지 않으면서 <b>좋은 방향으로 살짝 밀어 주는</b> 설계를 <b>넛지</b>(팔꿈치로 슬쩍 찌른다는
@@ -152,6 +216,22 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
+  <h2 id="x-nudge">넛지는 어떻게 쓰이나 · 실제 사례</h2>
+  <table class="learn-table">
+    <thead><tr><th>설계</th><th>방법</th><th>결과(연구에서 알려진 것)</th></tr></thead>
+    <tbody>
+      <tr><td>기본값 바꾸기</td><td>직장 연금에 자동으로 가입시키고 원하면 빠지게 한다</td><td>가입률이 크게 올라간다</td></tr>
+      <tr><td>이웃과 비교</td><td>전기 요금 고지서에 "이웃 평균보다 많이 씀"을 표시한다</td><td>사용량이 소폭 줄어든다(수 % 안팎)</td></tr>
+      <tr><td>마찰 줄이기·늘리기</td><td>건강한 음식을 눈높이에, 과자는 높은 칸에 둔다</td><td>선택이 눈높이 쪽으로 쏠린다</td></tr>
+      <tr><td>미리 약속하기</td><td>월급이 오를 때 오른 몫의 일부를 자동으로 저축하게 한다</td><td>저축률이 꾸준히 올라 3%대에서 13%대까지 갔다는 연구가 있다(탈러·베나치)</td></tr>
+      <tr><td>쉬운 말로 알리기</td><td>복잡한 서류를 단순하게 고친다</td><td>세금 신고·보조금 신청 참여가 늘어난다</td></tr>
+    </tbody>
+  </table>
+  <p>좋은 넛지에는 조건이 있다. <b>선택의 자유를 남겨 두고</b>, <b>사람에게 이로운 방향</b>이어야 하며, <b>무엇을 어떻게
+  유도하는지 숨기지 않는다</b>. 그렇지 않고 속이거나 해지를 어렵게 하면 어두운 설계가 된다.</p>
+  </section>
+
+  <section class="learn-sec">
   <h2 id="x-bias">자주 만나는 마음의 습관 열 가지</h2>
   <table class="learn-table">
     <thead><tr><th>이름</th><th>어떤 습관인가</th><th>쉬운 예</th><th>이럴 때 점검</th></tr></thead>
@@ -170,63 +250,6 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </table>
   <p>이 목록을 외우는 것이 목적이 아니다. 중요한 선택 앞에서 <b>"이 중 하나에 내가 걸려 있지 않은가"</b>를 한 번 묻는 것이
   전부다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-endow">내 것이 되면 더 비싸진다 · 소유효과 실험</h2>
-  <p>대학 강의실에서 한 반 학생 절반에게 머그컵을 하나씩 주고, 나머지 절반은 컵이 없다. 컵을 받은 학생에게는 "얼마에
-  팔겠느냐"를, 못 받은 학생에게는 "얼마에 사겠느냐"를 묻는다. 컵은 똑같고 무작위로 나눈 것이라 두 집단의 평가가 비슷해야
-  한다. 그런데 결과는 달랐다.</p>
-
-  <figure class="learn-fig">
-    <svg viewBox="0 0 420 170" role="img" aria-label="머그컵을 가진 사람이 팔겠다고 부른 값이 사려는 사람이 내겠다는 값보다 약 두 배 높다는 막대그래프">
-      <text class="fig-sub" x="0" y="14">머그컵 한 개의 값(대략의 연구 결과, 달러)</text>
-      <path class="fig-line" d="M40 24 V140 H410" />
-      <rect class="fig-up" x="90" y="40" width="80" height="100" />
-      <text class="fig-ink" x="104" y="34" font-size="12">약 7</text>
-      <rect class="fig-bar" x="230" y="90" width="80" height="50" />
-      <text class="fig-ink" x="244" y="84" font-size="12">약 3</text>
-      <text class="fig-sub" x="92" y="160">가진 사람이 파는 값</text>
-      <text class="fig-sub" x="228" y="160">사려는 사람이 내는 값</text>
-    </svg>
-    <figcaption>1990년 카너먼, 크네치, 탈러의 실험은 팔겠다는 값이 사겠다는 값의 두 배쯤 되는 경향을 보였다. 재현 실험에서 크기는 상황에 따라 달랐다.</figcaption>
-  </figure>
-
-  <p>가진 순간부터 나에게 더 값지게 느껴진 것이다. 투자에서는 산 종목을 쉽게 놓지 못하는 모습으로 나타난다. 내가 산 종목이
-  주는 만족감이 시장이 매기는 값과 다르게 느껴지므로 "오를 때까지 기다리겠다"고 하다가 더 떨어지기도 한다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-fair">내 몫이 아니라 공정함도 본다 · 최후통첩 게임</h2>
-  <p>두 사람이 있다. 제안하는 사람이 1만 원을 나눠 받을 몫을 정해 제안한다. 받는 사람이 수락하면 그대로 나눠 갖고,
-  거절하면 <b>둘 다 한 푼도 못 받는다</b>. 단 한 번만 하는 게임이다.</p>
-  <table class="learn-table">
-    <thead><tr><th>제안(받는 사람 몫)</th><th>"합리적인 계산기"가 하는 일</th><th>실제 실험에서 흔한 일</th></tr></thead>
-    <tbody>
-      <tr><td>1,000원</td><td>0보다 크니 수락</td><td>절반 이상 거절하는 경향</td></tr>
-      <tr><td>3,000원</td><td>수락</td><td>거절하는 사람이 꽤 있다</td></tr>
-      <tr><td>5,000원</td><td>수락</td><td>거의 모두 수락</td></tr>
-    </tbody>
-  </table>
-  <p>계산기라면 0보다 큰 돈은 늘 이득이라 모두 받아야 한다. 그러나 사람은 "불공정한 제안을 하는 사람에게 손해를 입히고 싶다"는
-  마음이 있어 손해를 보고도 거절한다. 그래서 제안하는 사람도 이를 알고 절반 가까이를 제안하는 경우가 많다. 사람이 이익만
-  보는 것이 아니라 <b>공정함</b>도 본다는 증거다. 시장과 계약, 가격 인상에 대한 분노에도 이 마음이 작동한다.</p>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-nudge">넛지는 어떻게 쓰이나 · 실제 사례</h2>
-  <table class="learn-table">
-    <thead><tr><th>설계</th><th>방법</th><th>결과(연구에서 알려진 것)</th></tr></thead>
-    <tbody>
-      <tr><td>기본값 바꾸기</td><td>직장 연금에 자동으로 가입시키고 원하면 빠지게 한다</td><td>가입률이 크게 올라간다</td></tr>
-      <tr><td>이웃과 비교</td><td>전기 요금 고지서에 "이웃 평균보다 많이 씀"을 표시한다</td><td>사용량이 소폭 줄어든다(수 % 안팎)</td></tr>
-      <tr><td>마찰 줄이기·늘리기</td><td>건강한 음식을 눈높이에, 과자는 높은 칸에 둔다</td><td>선택이 눈높이 쪽으로 쏠린다</td></tr>
-      <tr><td>미리 약속하기</td><td>월급이 오를 때 오른 몫의 일부를 자동으로 저축하게 한다</td><td>저축률이 꾸준히 올라 3%대에서 13%대까지 갔다는 연구가 있다(탈러·베나치)</td></tr>
-      <tr><td>쉬운 말로 알리기</td><td>복잡한 서류를 단순하게 고친다</td><td>세금 신고·보조금 신청 참여가 늘어난다</td></tr>
-    </tbody>
-  </table>
-  <p>좋은 넛지에는 조건이 있다. <b>선택의 자유를 남겨 두고</b>, <b>사람에게 이로운 방향</b>이어야 하며, <b>무엇을 어떻게
-  유도하는지 숨기지 않는다</b>. 그렇지 않고 속이거나 해지를 어렵게 하면 어두운 설계가 된다.</p>
   </section>
 
   <section class="learn-sec">

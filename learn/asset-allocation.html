@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -60,7 +60,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>주식 60 + 채권 40</td><td>113.2만</td><td>99.8만</td><td>109.6만</td><td>118.0만</td><td>−11.8%</td></tr>
     </tbody>
   </table>
-  <p>"주식이 가장 오른 해가 있었으니 주식만이 이길 것"이라는 기대와 달리, 이 4년에서는 섞은 사람이 주식만 한 사람보다 더 벌었고 가장 나쁜 해의 손실도 절반 이하였다. 물론 이 숫자는 이해를 위해 정한 가상 예시다. 주식이 계속 크게 오르는 기간에는 섞은 쪽이 덜 벌 수 있다. 중요한 것은 수익률 하나가 아니라 <b>"견딜 수 있는 흔들림 안에서 목표를 이루는 경로"</b>다.</p>
+  <p>"주식이 가장 오른 해가 있었으니 주식만이 이길 것"이라는 기대와 달리, 이 4년에서는 섞은 사람이 주식만 한 사람보다 더 벌었고 가장 나쁜 해의 손실도 절반 이하였다. 물론 이 숫자는 이해를 위해 정한 가상 예시다. 주식이 계속 크게 오르는 기간에는 섞은 쪽이 덜 벌 수 있다. 그래도 수익률 하나로 고르지는 않는다. <b>내가 견딜 수 있는 흔들림 안에서 목표에 닿는 길</b>을 고른다.</p>
 
   <figure class="learn-fig">
     <svg viewBox="0 0 420 220" role="img" aria-label="4년 동안 주식만, 채권만, 주식 60 채권 40 섞은 포트폴리오의 100만 원 변화: 주식은 크게 출렁이고 섞은 쪽이 중간 경로로 118만 원에 도착">
@@ -130,6 +130,22 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
+  <h2 id="x-corr">상관관계에 따라 섞는 효과가 달라진다</h2>
+  <p>변동성(연 20%)이 같은 두 자산을 절반씩 섞었을 때, 둘이 얼마나 같이 움직이느냐(상관계수)에 따라 합친 변동성이 달라진다. 계산 결과만 표로 본다.</p>
+  <table class="learn-table">
+    <thead><tr><th>두 자산의 상관계수</th><th>뜻</th><th>절반씩 섞은 포트폴리오 변동성</th></tr></thead>
+    <tbody>
+      <tr><td>+1.0</td><td>완전히 같이 움직임</td><td>20.0% (섞어도 줄지 않음)</td></tr>
+      <tr><td>+0.5</td><td>같이 움직이는 경향이 강함</td><td>17.3%</td></tr>
+      <tr><td>0.0</td><td>서로 무관하게 움직임</td><td>14.1%</td></tr>
+      <tr><td>−0.5</td><td>반대로 움직이는 경향</td><td>10.0%</td></tr>
+      <tr><td>−1.0</td><td>정확히 반대로 움직임</td><td>0.0%</td></tr>
+    </tbody>
+  </table>
+  <p>"종목 수만 늘린다고 분산이 되지는 않는다"는 말이 여기서 나온다. 반도체 종목 10개는 이름이 달라도 같이 움직이므로 상관계수가 높다. 다른 성격의 자산(주식·채권·금·현금)을 섞어야 변동성이 눈에 띄게 줄어든다. 다만 큰 위기 때는 평소 낮던 상관관계가 높아지는 경우가 있어서, 분산이 위기를 완전히 막아 주지는 않는다.</p>
+  </section>
+
+  <section class="learn-sec">
   <h2 id="sec-3">흔들림이 복리를 깎는다</h2>
   <p>평균 수익이 같아도 흔들리는 계좌는 복리로 계산하면 더 적게 불어난다. 위 표를 100만 원에 적용해 보자.</p>
   <table class="learn-table">
@@ -179,6 +195,20 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
+  <h2 id="x-examples">상황별로 달라지는 섞는 비율 · 예시 (투자 조언 아님)</h2>
+  <p>정답 비율은 없다. 같은 사람도 상황에 따라 바뀐다. 아래는 생각을 정리하는 예시일 뿐이며 실제 비율은 본인의 목표·기간·감내 가능한 손실로 정해야 한다.</p>
+  <table class="learn-table">
+    <thead><tr><th>사람(가상)</th><th>상황</th><th>고려할 것</th><th>비율 방향(예)</th></tr></thead>
+    <tbody>
+      <tr><td>사회초년생</td><td>월급이 꾸준하고 20년 이상 쓸 일 없음</td><td>시간이 길고 흔들림을 견딜 수 있다</td><td>주식 비중을 높게 시작할 수 있다</td></tr>
+      <tr><td>내 집 마련 3년 전</td><td>3년 뒤 큰돈이 필요</td><td>기간이 짧아 하락 후 회복할 시간이 부족</td><td>채권·현금 비중을 높인다</td></tr>
+      <tr><td>은퇴 직전</td><td>수입이 곧 끊기고 투자 수익으로 생활</td><td>큰 하락 직후 인출이 겹치면 치명적</td><td>생활비 몇 년치를 안전자산으로 따로 둔다</td></tr>
+      <tr><td>변동성에 잠을 못 자는 사람</td><td>−20%만 되어도 불안</td><td>견디지 못하면 최악의 때 판다</td><td>수익률보다 흔들림이 작은 비율을 택한다</td></tr>
+    </tbody>
+  </table>
+  </section>
+
+  <section class="learn-sec">
   <h2 id="sec-5">대표적인 섞는 방식</h2>
   <table class="learn-table">
     <thead><tr><th>방식</th><th>구성 예(가상)</th><th>성격</th></tr></thead>
@@ -195,21 +225,13 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <section class="learn-sec">
   <h2 id="sec-6">리밸런싱 · 흐트러진 비율을 되돌리는 일</h2>
   <p>주식 60·채권 40으로 시작해도 주식이 크게 오르면 비율이 70·30으로 바뀐다. 계좌는 어느새 처음 정한 것보다 위험해졌다. 이때 오른 쪽을 일부 팔고 내린 쪽을 사서 <b>원래 비율로 되돌리는 것</b>이 리밸런싱이다.</p>
-  <p>가상의 계좌에 주식과 채권이 각각 5만 원씩 있다. 주식만 2만 원 오르면 합계는 12만 원이다. 처음 정한 절반씩으로 돌아가려면 두 칸을 각각 6만 원으로 맞춘다. 세금과 거래비용은 가정에서 뺐다.</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">시점</th><th scope="col">주식</th><th scope="col">채권</th></tr></thead>
-    <tbody>
-      <tr><td>출발</td><td>5만 원</td><td>5만 원</td></tr>
-      <tr><td>주식만 오른 뒤</td><td>7만 원</td><td>5만 원</td></tr>
-      <tr><td>주식 1만 원만큼의 돈을 채권으로 옮긴 뒤</td><td>6만 원</td><td>6만 원</td></tr>
-    </tbody>
-  </table>
+  
   <figure class="learn-fig">
     <svg viewBox="0 0 440 190" role="img" aria-label="주식 60 채권 40으로 시작해 주식이 올라 70 대 30이 된 뒤 일부를 팔아 60 대 40으로 되돌리는 과정">
       <text class="fig-ink" x="10" y="20" font-size="12.5">처음</text>
       <rect class="fig-soft2" x="10" y="28" width="150" height="26" /><rect class="fig-up" x="10" y="28" width="90" height="26" opacity="0.85" /><text class="fig-on-strong" x="18" y="46" font-size="12">주식 60</text><text class="fig-sub" x="108" y="46">채권 40</text>
       <text class="fig-ink" x="10" y="84" font-size="12.5">주식이 오른 뒤</text>
-      <rect class="fig-soft2" x="10" y="92" width="150" height="26" /><rect class="fig-up" x="10" y="92" width="105" height="26" opacity="0.85" /><text class="fig-on-strong" x="18" y="110" font-size="12">주식 70</text><text class="fig-sub" x="122" y="110">채권 30</text>
+      <rect class="fig-soft2" x="10" y="92" width="150" height="26" /><rect class="fig-up" x="10" y="92" width="105" height="26" opacity="0.85" /><text class="fig-on-strong" x="18" y="110" font-size="12">주식 70</text><text class="fig-sub" x="137" y="110" text-anchor="middle" font-size="11">채권 30</text>
       <text class="fig-ink" x="10" y="148" font-size="12.5">리밸런싱 뒤</text>
       <rect class="fig-soft2" x="10" y="156" width="150" height="26" /><rect class="fig-up" x="10" y="156" width="90" height="26" opacity="0.85" /><text class="fig-on-strong" x="18" y="174" font-size="12">주식 60</text><text class="fig-sub" x="108" y="174">채권 40</text>
       <text class="fig-sub" x="200" y="46">목표 비율 60 : 40</text>
@@ -227,42 +249,6 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     </tbody>
   </table>
   <div class="learn-note"><b>팔 때 비용이 든다</b> 리밸런싱을 너무 자주 하면 거래 비용과 세금이 쌓여 이익을 깎는다. 계좌 종류(ISA·연금)에서는 세금 영향이 달라 절세 이야기와 함께 본다.</div>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-7">자주 틀리는 곳</h2>
-  <ul>
-    <li><b>종목 수가 많으면 분산이라고 믿는다</b> 같은 업종 종목 열 개는 사실상 한 종목이다. 서로 다른 날씨에 강한 것이어야 분산이다.</li>
-    <li><b>위기 때는 상관관계가 1에 가까워진다</b> 급락장에서는 평소 따로 놀던 자산이 같이 내리는 일이 있다. 분산이 모든 하락을 막아 주지 않는다. 현금과 단기 안전자산이 마지막 방어선이다.</li>
-    <li><b>최근 오른 자산을 늘린다</b> 최근 1~3년 성적이 좋은 자산에 몰아넣는 것이 추격매수의 계좌 버전이다. 투자심리 이야기를 다시 본다.</li>
-    <li><b>환율 위험을 잊는다</b> 해외 자산은 환율에 따라 원화 수익이 달라진다. 환 헤지를 하는 상품과 하지 않는 상품의 차이를 안다(환율 이야기).</li>
-    <li><b>총비용을 놓친다</b> ETF 총보수·매매 비용·세금이 장기에는 크게 쌓인다.</li>
-  </ul>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-8">이 사이트에서 확인하기</h2>
-  <ul>
-    <li>MY 화면에서 보유 종목의 비중을 보고 한 종목이나 한 업종이 계좌에서 얼마나 차지하는지 확인한다.</li>
-    <li>글로벌 시장지표에서 금·달러·채권 금리·주가지수를 한 화면에서 나란히 본다. 서로 반대로 움직인 날이 있는지 눈으로 확인하면 상관관계 감이 생긴다.</li>
-    <li>홈 미국 모드의 주요 ETF 비교 표에서 1일·1개월·3개월·6개월·YTD 수익률을 나란히 본다.</li>
-  </ul>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-corr">상관관계에 따라 섞는 효과가 달라진다</h2>
-  <p>변동성(연 20%)이 같은 두 자산을 절반씩 섞었을 때, 둘이 얼마나 같이 움직이느냐(상관계수)에 따라 합친 변동성이 달라진다. 계산 결과만 표로 본다.</p>
-  <table class="learn-table">
-    <thead><tr><th>두 자산의 상관계수</th><th>뜻</th><th>절반씩 섞은 포트폴리오 변동성</th></tr></thead>
-    <tbody>
-      <tr><td>+1.0</td><td>완전히 같이 움직임</td><td>20.0% (섞어도 줄지 않음)</td></tr>
-      <tr><td>+0.5</td><td>같이 움직이는 경향이 강함</td><td>17.3%</td></tr>
-      <tr><td>0.0</td><td>서로 무관하게 움직임</td><td>14.1%</td></tr>
-      <tr><td>−0.5</td><td>반대로 움직이는 경향</td><td>10.0%</td></tr>
-      <tr><td>−1.0</td><td>정확히 반대로 움직임</td><td>0.0%</td></tr>
-    </tbody>
-  </table>
-  <p>"종목 수만 늘린다고 분산이 되지는 않는다"는 말이 여기서 나온다. 반도체 종목 10개는 이름이 달라도 같이 움직이므로 상관계수가 높다. 다른 성격의 자산(주식·채권·금·현금)을 섞어야 변동성이 눈에 띄게 줄어든다. 다만 큰 위기 때는 평소 낮던 상관관계가 높아지는 경우가 있어서, 분산이 위기를 완전히 막아 주지는 않는다.</p>
   </section>
 
   <section class="learn-sec">
@@ -310,21 +296,34 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     </svg>
     <figcaption>오른 주식 41만 원어치를 팔아 덜 오른 채권을 산다. 비싸진 것을 덜고 싸진 것을 채우는 일을 규칙으로 하는 셈이다.</figcaption>
   </figure>
-  <p>많이 오른 쪽을 일부 팔고 덜 오른 쪽을 사서 처음 위험 수준으로 돌린다. 감정으로는 "오르는 걸 왜 파나"라는 저항이 크기 때문에 <b>시기(예: 1년에 한 번)나 허용 범위(예: 비중이 5%p 벗어나면)를 미리 정해 두는 것</b>이 핵심이다. 세금·수수료가 들기 때문에 너무 자주 하면 효과가 줄어든다.</p>
+  <p>많이 오른 쪽을 일부 팔고 덜 오른 쪽을 사서 처음 위험 수준으로 돌린다. 감정으로는 "오르는 걸 왜 파나"라는 저항이 크기 때문에 <b>시기(예: 1년에 한 번)나 허용 범위(예: 비중이 5%p 벗어나면)를 미리 정해 둔다</b>. 세금·수수료가 들기 때문에 너무 자주 하면 효과가 줄어든다.</p>
   </section>
 
   <section class="learn-sec">
-  <h2 id="x-examples">상황별로 달라지는 섞는 비율 · 예시 (투자 조언 아님)</h2>
-  <p>정답 비율은 없다. 같은 사람도 상황에 따라 바뀐다. 아래는 생각을 정리하는 예시일 뿐이며 실제 비율은 본인의 목표·기간·감내 가능한 손실로 정해야 한다.</p>
+  <h2 id="x-cases">경우별로 보기 · 주가가 30% 빠진 해, 네 사람의 계좌</h2>
+  <p>모두 1,000만 원으로 시작했다. 그해 주식은 30% 내리고 채권은 5% 올랐다. 이듬해 주식은 40% 오르고 채권은 3% 올랐다.</p>
   <table class="learn-table">
-    <thead><tr><th>사람(가상)</th><th>상황</th><th>고려할 것</th><th>비율 방향(예)</th></tr></thead>
+    <thead><tr><th scope="col">어떻게 나눴나</th><th scope="col">1년 뒤</th><th scope="col">그때 한 일</th><th scope="col">2년 뒤</th></tr></thead>
     <tbody>
-      <tr><td>사회초년생</td><td>월급이 꾸준하고 20년 이상 쓸 일 없음</td><td>시간이 길고 흔들림을 견딜 수 있다</td><td>주식 비중을 높게 시작할 수 있다</td></tr>
-      <tr><td>내 집 마련 3년 전</td><td>3년 뒤 큰돈이 필요</td><td>기간이 짧아 하락 후 회복할 시간이 부족</td><td>채권·현금 비중을 높인다</td></tr>
-      <tr><td>은퇴 직전</td><td>수입이 곧 끊기고 투자 수익으로 생활</td><td>큰 하락 직후 인출이 겹치면 치명적</td><td>생활비 몇 년치를 안전자산으로 따로 둔다</td></tr>
-      <tr><td>변동성에 잠을 못 자는 사람</td><td>−20%만 되어도 불안</td><td>견디지 못하면 최악의 때 판다</td><td>수익률보다 흔들림이 작은 비율을 택한다</td></tr>
+      <tr><td>주식 100</td><td>700만 원</td><td>꾹 참고 들고 있었다</td><td>980만 원</td></tr>
+      <tr><td>주식 100</td><td>700만 원</td><td>무서워 다 팔고 예금(연 3%)에 넣었다</td><td>721만 원</td></tr>
+      <tr><td>주식 60, 채권 40</td><td>840만 원</td><td>그대로 두었다</td><td>1,021만 원</td></tr>
+      <tr><td>주식 60, 채권 40</td><td>840만 원</td><td>처음 비율로 맞췄다. 채권 84만 원어치를 팔아 주식을 샀다</td><td>1,052만 원</td></tr>
     </tbody>
   </table>
+  <p>첫째와 둘째는 같은 종목으로 같은 손실을 봤다. 마지막에 갈린 것은 <b>바닥에서 팔았는지</b>다. 셋째와 넷째는 덜 빠졌기 때문에 겁이 덜 났고, 넷째는 규칙 덕분에 가장 쌀 때 주식을 샀다.</p>
+  <p>물론 주가가 이듬해에도 내렸다면 비율을 맞춘 넷째가 셋째보다 더 잃는다. 규칙은 늘 이기는 방법이 아니라 겁나는 날에도 똑같이 행동하게 해 주는 장치다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-7">자주 틀리는 곳</h2>
+  <ul>
+    <li><b>종목 수가 많으면 분산이라고 믿는다</b> 같은 업종 종목 열 개는 사실상 한 종목이다. 서로 다른 날씨에 강한 것이어야 분산이다.</li>
+    <li><b>위기 때는 상관관계가 1에 가까워진다</b> 급락장에서는 평소 따로 놀던 자산이 같이 내리는 일이 있다. 분산이 모든 하락을 막아 주지 않는다. 현금과 단기 안전자산이 마지막 방어선이다.</li>
+    <li><b>최근 오른 자산을 늘린다</b> 최근 1~3년 성적이 좋은 자산에 몰아넣는 것이 추격매수의 계좌 버전이다. 투자심리 이야기를 다시 본다.</li>
+    <li><b>환율 위험을 잊는다</b> 해외 자산은 환율에 따라 원화 수익이 달라진다. 환 헤지를 하는 상품과 하지 않는 상품의 차이를 안다(환율 이야기).</li>
+    <li><b>총비용을 놓친다</b> ETF 총보수·매매 비용·세금이 장기에는 크게 쌓인다.</li>
+  </ul>
   </section>
 
   <section class="learn-sec">
@@ -339,6 +338,15 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>한 번 정한 비율을 바꿔도 되나?</td><td>목표·기간·소득이 바뀌면 바꾼다. 시장 전망에 따라 자주 바꾸면 규칙이 아니라 시장 예측이 된다.</td></tr>
     </tbody>
   </table>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-8">이 사이트에서 확인하기</h2>
+  <ul>
+    <li>MY 화면에서 보유 종목의 비중을 보고 한 종목이나 한 업종이 계좌에서 얼마나 차지하는지 확인한다.</li>
+    <li>시장지표에서 금·달러·채권 금리·주가지수를 한 화면에서 나란히 본다. 서로 반대로 움직인 날이 있는지 눈으로 확인하면 상관관계 감이 생긴다.</li>
+    <li>홈 미국 모드의 주요 ETF 비교 표에서 1일·1개월·3개월·6개월·YTD 수익률을 나란히 본다.</li>
+  </ul>
   </section>
 
   <section class="learn-sec">

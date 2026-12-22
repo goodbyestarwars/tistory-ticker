@@ -16,7 +16,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -94,7 +94,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <svg viewBox="0 0 420 186" role="img" aria-label="환율 시소: 환율이 오르면 원화 가치가 내려가고, 환율이 내리면 원화 가치가 올라간다">
       <path class="fig-line" d="M210 120 L182 150 L238 150 Z" />
       <path class="fig-ink-line" d="M50 92 L370 128" />
-      <rect class="fig-up" x="24" y="60" width="86" height="32" opacity="0.85" />
+      <rect class="fig-up" x="24" y="60" width="100" height="32" opacity="0.85" />
       <text class="fig-on-strong" x="34" y="81" font-size="12">환율 ↑ 1,400</text>
       <rect class="fig-down" x="312" y="96" width="86" height="32" opacity="0.85" />
       <text class="fig-on-strong" x="322" y="117" font-size="12">원화 값 ↓</text>
@@ -133,19 +133,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>10%</td><td>10,500원 ÷ 1.10</td><td>약 9,545원</td></tr>
     </tbody>
   </table>
-  <figure class="learn-fig">
-    <svg viewBox="0 0 390 82" role="img" aria-label="가상 예시, 금리 5% 10000원, 금리 10% 9545원">
-      <text class="fig-sub" x="0" y="14">단위 원 · 가상 예시</text>
-      <line class="fig-ink-line" x1="105" y1="20" x2="105" y2="79" />
-      <text class="fig-ink" x="0" y="40">금리 5%</text>
-      <rect class="fig-bar" x="105" y="27" width="200" height="17" />
-      <text class="fig-ink" x="315" y="40">10000</text>
-      <text class="fig-ink" x="0" y="69">금리 10%</text>
-      <rect class="fig-bar" x="105" y="56" width="190.9" height="17" />
-      <text class="fig-ink" x="315" y="69">9545</text>
-    </svg>
-    <figcaption>같은 돈을 받더라도 비교 금리가 높을수록 오늘 가치는 작다.</figcaption>
-  </figure>
+  <p>같은 돈을 받더라도 견주는 금리가 높을수록 오늘 가치는 작다.</p>
   <p>금리는 돈을 빌리는 값이자, 안전하게 맡겼을 때 받는 값이다. 예금이 5%를 준다면 굳이 오르내리는 주식에 돈을 둘 이유가 줄어든다. 6장의 수도꼭지 손잡이가 이것이다.</p>
 
   <h3>먼 미래의 이익일수록 금리에 약하다</h3>
@@ -240,6 +228,24 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </table>
 
   </section>
+
+  <section class="learn-sec">
+  <h2 id="x-cases">경우별로 보기 · 같은 뉴스, 다른 회사</h2>
+  <p>비가 오면 우산 가게는 웃고 아이스크림 가게는 운다. 환율과 금리도 그렇다. 아래는 다른 조건이 그대로일 때 <b>먼저 떠올려 볼 방향</b>이다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">회사</th><th scope="col">환율이 오르면(원화 약세)</th><th scope="col">금리가 오르면</th><th scope="col">까닭</th></tr></thead>
+    <tbody>
+      <tr><td>자동차 수출 회사</td><td>대체로 도움</td><td>할부 이자가 올라 부담</td><td>달러로 받아 원화로 바꾼다</td></tr>
+      <tr><td>항공사</td><td>부담</td><td>부담</td><td>기름값과 비행기 빌린 값을 달러로 내고 빚도 많다</td></tr>
+      <tr><td>밀가루·라면 회사</td><td>부담</td><td>영향이 작은 편</td><td>밀을 달러로 사 온다. 값을 바로 못 올린다</td></tr>
+      <tr><td>은행</td><td>영향이 작은 편</td><td>대체로 도움, 너무 오르면 부담</td><td>대출 이자가 먼저 오른다. 못 갚는 사람이 늘면 손실이 난다</td></tr>
+      <tr><td>적자인 바이오 회사</td><td>영향이 작은 편</td><td>크게 부담</td><td>벌 돈이 먼 미래에 있고 연구비를 계속 빌려야 한다</td></tr>
+      <tr><td>건설사</td><td>부담</td><td>크게 부담</td><td>집 살 사람의 대출이 막히고 자재값이 오른다</td></tr>
+      <tr><td>현금이 많은 게임 회사</td><td>해외 매출이 크면 도움</td><td>오히려 이자를 받는다</td><td>빚이 없고 예금이 많다</td></tr>
+    </tbody>
+  </table>
+  <p>같은 업종이라도 환율을 미리 묶어 둔 회사(환헤지)는 다르게 움직인다. 표는 정답이 아니라 사업보고서에서 무엇을 찾아볼지 알려 주는 질문지로 쓴다.</p>
+  </section>
   <section class="learn-sec">
   <h2 id="sec-6">5. 개미를 위한 현실적인 사용법</h2>
   <ol>
@@ -275,7 +281,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <p>1.10 × (1,300 ÷ 1,430) − 1 = <b>0%</b>다. 주식은 원화로 10% 올랐지만 원화 가치가 하락해 달러 기준 수익은 상쇄됐다. 배당·수수료·환헤지 효과를 제외한 가상 계산이다.</p>
   </div>
   <figure class="learn-fig">
-    <svg viewBox="0 0 520 205" role="img" aria-label="원화 주가 상승 10퍼센트와 원화 약세가 달러 기준 수익률을 상쇄하는 도식">
+    <svg class="fig-wide" viewBox="0 0 520 205" role="img" aria-label="원화 주가 상승 10퍼센트와 원화 약세가 달러 기준 수익률을 상쇄하는 도식">
       <text class="fig-ink" x="0" y="22">통화가 달라지면 같은 투자의 성적표도 달라진다</text>
       <rect class="fig-soft" x="0" y="45" width="165" height="112" rx="6"/>
       <rect class="fig-soft2" x="177" y="45" width="165" height="112" rx="6"/>

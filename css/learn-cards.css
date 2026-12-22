@@ -274,6 +274,24 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig > :is(svg, img) { w
 @media (max-width: 560px) {
   html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig > :is(svg, img) { width: 100%; }
 }
+/* 2026-12-23 가로로 넓은 그림(.fig-wide)은 휴대폰에서 글자가 8px 아래로 줄어 읽을 수 없었다. 그림만 옆으로 밀어 보게 한다. */
+@media (max-width: 560px) {
+  html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig:has(> svg.fig-wide) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig > svg.fig-wide { width: 500px; max-width: none; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig > svg.fig-wide ~ figcaption { position: sticky; left: 0; }
+  html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig > svg.fig-wide ~ figcaption::before { content: '그림은 옆으로 밀어 본다. '; }
+}
+/* 그림 상자 바탕(--lsk-panel)과 옅은 면(.fig-soft)의 밝기가 거의 같아 상자가 사라져 보였다. 밝은 화면에서만 흰 면으로 띄운다. */
+@media (prefers-color-scheme: light) {
+  html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig .fig-soft { fill: var(--learn-box-inset, #fff); }
+}
+/* 2026-12-23 사례 카드: 글자 크기를 표·주석과 맞추고 카드 묶음 아래 여백을 둔다 */
+html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-cases { margin: 18px 0 28px; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-case { display: flex; flex-direction: column; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-case h4 { text-wrap: balance; word-break: keep-all; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-case :is(.learn-case-how, .learn-case-how b, .learn-case-q, .learn-case-end) { font-family: var(--read-ui); font-size: var(--read-note); line-height: 1.7; word-break: keep-all; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-case .learn-case-how { padding: 0; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-case .learn-case-q { margin-top: auto; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig text { font-family: var(--read-ui); }
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig figcaption { margin: 6px 0 0; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main details summary { font-family: var(--read-ui); font-size: var(--read-table); line-height: 1.7; }

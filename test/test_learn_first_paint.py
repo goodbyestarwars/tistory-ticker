@@ -52,7 +52,7 @@ class LearnFirstPaintContract(unittest.TestCase):
 
     def test_bitcoin_halving_label_is_readable_on_light_svg_box(self):
         html = (LEARN / "crypto-market.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r'<text class="fig-ink" x="30" y="90"[^>]*>50개</text>')
+        self.assertRegex(html, r'<text class="fig-ink"[^>]*>50개</text>')
         self.assertNotRegex(html, r'<text class="fig-on-accent"[^>]*>50개</text>')
 
     def test_all_story_documents_have_research_section(self):

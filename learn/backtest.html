@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -30,7 +30,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
 <!--DEEPENED-->
   <section class="learn-sec learn-sec--intro">
-  <p>차트 이야기에서 배운 패턴은 "이 모양이 나오면 오르는 경향이 있다"는 주장이다. 주장은 얼마든지 만들 수 있다. 중요한 것은 그 주장이 <b>과거 데이터에서 실제로 돈이 됐는지, 그리고 그 결과를 믿어도 되는지</b>다. 이 두 번째 질문에서 대부분의 성공담이 무너진다.</p>
+  <p>차트 이야기에서 배운 패턴은 "이 모양이 나오면 오르는 경향이 있다"는 주장이다. 주장은 얼마든지 만들 수 있다. 따져 볼 것은 그 주장이 <b>과거 데이터에서 실제로 돈이 됐는지, 그리고 그 결과를 믿어도 되는지</b>다. 이 두 번째 질문에서 대부분의 성공담이 무너진다.</p>
   <p>새 요리법을 만들어 가족에게 한 번 먹였더니 맛있다고 했다고 해서 식당을 차리지는 않는다. 여러 사람에게 여러 번 먹여 보고, 재료 값을 따져 보고, 다른 날씨에도 맛이 같은지 본다. 투자 규칙도 같다. 이 이야기는 규칙을 과거로 시험하는 백테스트와, 시험 결과를 읽을 때 속지 않는 법이다.</p>
   <div class="in-facts">
     <div class="in-fact"><span>좋은 백테스트는</span><strong>비용을 넣는다</strong></div>
@@ -64,7 +64,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <path class="fig-ink-line" d="M96 55 H108 M102 49 L108 55 L102 61" />
       <rect class="fig-soft2" x="112" y="30" width="86" height="50" rx="6" /><text class="fig-ink" x="122" y="52" font-size="12.5">과거 가격</text><text class="fig-sub" x="122" y="68">수정주가 포함</text>
       <path class="fig-ink-line" d="M202 55 H214 M208 49 L214 55 L208 61" />
-      <rect class="fig-soft" x="218" y="30" width="86" height="50" rx="6" /><text class="fig-ink" x="228" y="52" font-size="12.5">가상 거래</text><text class="fig-sub" x="228" y="68">다음 날 시가 체결</text>
+      <rect class="fig-soft" x="218" y="30" width="86" height="50" rx="6" /><text class="fig-ink" x="228" y="52" font-size="12.5">가상 거래</text><text class="fig-sub" x="228" y="68">다음 날 시가</text>
       <path class="fig-ink-line" d="M308 55 H320 M314 49 L320 55 L314 61" />
       <rect class="fig-soft2" x="324" y="30" width="110" height="50" rx="6" /><text class="fig-ink" x="334" y="52" font-size="12.5">성과 계산</text><text class="fig-sub" x="334" y="68">비용·세금 반영</text>
       <text class="fig-sub" x="6" y="112">순서를 건너뛰지 않는다. 규칙을 보고 나서 고치면 이미 그 데이터에 맞춘 것이다</text>
@@ -77,26 +77,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   <section class="learn-sec">
   <h2 id="sec-2">성과 숫자 읽는 법</h2>
-  <p>가상 규칙 두 개를 써서 100으로 시작했고 둘 다 110으로 끝났다. 끝 금액만 보면 같지만, 중간 최고점에서 얼마나 내려갔는지 따로 계산하면 차이가 보인다.</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">가상 규칙</th><th scope="col">시작 → 중간 → 끝</th><th scope="col">최대 낙폭</th></tr></thead>
-    <tbody>
-      <tr><td>규칙 A</td><td>100 → 105 → 110</td><td>0%</td></tr>
-      <tr><td>규칙 B</td><td>100 → 80 → 110</td><td>20%</td></tr>
-    </tbody>
-  </table>
-  <figure class="learn-fig">
-    <svg viewBox="0 0 390 82" role="img" aria-label="가상 예시, 규칙 A 0%, 규칙 B 20%">
-      <text class="fig-sub" x="0" y="14">단위 % · 가상 예시</text>
-      <line class="fig-ink-line" x1="105" y1="20" x2="105" y2="79" />
-      <text class="fig-ink" x="0" y="40">규칙 A</text>
-      <text class="fig-ink" x="315" y="40">0</text>
-      <text class="fig-ink" x="0" y="69">규칙 B</text>
-      <rect class="fig-bar" x="105" y="56" width="200" height="17" />
-      <text class="fig-ink" x="315" y="69">20</text>
-    </svg>
-    <figcaption>두 규칙의 최종 수익률은 같지만, 규칙 B는 중간에 최고점에서 20% 내려갔다.</figcaption>
-  </figure>
+  
   <table class="learn-table">
     <thead><tr><th>숫자</th><th>뜻</th><th>가상 예</th></tr></thead>
     <tbody>
@@ -126,6 +107,31 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <figcaption>내린 만큼이 아니라 더 올라야 원래 자리로 돌아온다. MDD가 깊은 규칙은 실제로 따라 하기 어렵다.</figcaption>
   </figure>
   <div class="learn-note"><b>MDD는 내 심장의 한계다</b> 백테스트에서 MDD -40%라면 실제로는 계좌가 -40% 되는 동안 규칙을 지켜야 한다. 중간에 포기하면 백테스트 결과는 의미가 없다. 내가 견딜 수 있는 낙폭과 비교한다.</div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-numbers">성과 숫자 한 번에 계산해 보기</h2>
+  <p>어떤 규칙의 자산이 3년 동안 이렇게 움직였다고 하자(가상, 시작 100).</p>
+  <table class="learn-table">
+    <thead><tr><th>시점</th><th>자산</th><th>직전 최고점</th><th>고점 대비 하락(드로다운)</th></tr></thead>
+    <tbody>
+      <tr><td>시작</td><td>100</td><td>100</td><td>0%</td></tr>
+      <tr><td>1년 뒤</td><td>130</td><td>130</td><td>0%</td></tr>
+      <tr><td>2년 뒤</td><td>104</td><td>130</td><td><b>−20%</b></td></tr>
+      <tr><td>3년 뒤</td><td>150</td><td>150</td><td>0%</td></tr>
+    </tbody>
+  </table>
+  <table class="learn-table">
+    <thead><tr><th>지표</th><th>계산</th><th>값</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>총수익</td><td>150 ÷ 100 − 1</td><td>+50%</td><td>3년 전체</td></tr>
+      <tr><td>CAGR(연평균 복리)</td><td>(1.5)^(1/3) − 1</td><td>약 +14.5%</td><td>매년 같은 비율로 불었다면 얼마인가</td></tr>
+      <tr><td>MDD(최대 낙폭)</td><td>(104 − 130) ÷ 130</td><td>−20%</td><td>고점에서 가장 크게 내린 폭</td></tr>
+      <tr><td>회복에 필요한 수익률</td><td>130 ÷ 104 − 1</td><td>+25%</td><td>바닥에서 이전 고점까지</td></tr>
+      <tr><td>CAGR ÷ |MDD|(칼마 비율)</td><td>14.5 ÷ 20</td><td>약 0.73</td><td>견딘 고통 대비 수익</td></tr>
+    </tbody>
+  </table>
+  <p>CAGR만 보면 14.5%로 좋아 보이지만 중간에 −20%를 지났다. 그 구간을 견디지 못하고 파는 사람이라면 이 결과를 실제로는 얻지 못한다. 수익 숫자는 반드시 낙폭과 함께 읽는다.</p>
   </section>
 
   <section class="learn-sec">
@@ -177,7 +183,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <h3>④ 많이 시험할수록 우연히 좋은 것이 나온다</h3>
   <p>의미 없는 규칙이라도 100개를 만들어 시험하면 몇 개는 우연으로 좋은 성과를 낸다. 유의수준 5%로 20번 시험하면 하나쯤 우연히 유의해 보일 확률이 이렇다.</p>
   <p class="learn-math">1 - 0.95<sup>20</sup> ≈ 1 - 0.36 = 64%</p>
-  <p>"서른 개를 시험해서 가장 좋은 하나를 골랐다"는 이야기에서 중요한 정보는 <b>서른 개를 시험했다는 사실</b>이다.</p>
+  <p>"서른 개를 시험해서 가장 좋은 하나를 골랐다"는 이야기에서 먼저 들어야 할 말은 <b>서른 개를 시험했다는 사실</b>이다.</p>
 
   <h3>⑤ 좋은 시기만 본 표본</h3>
   <p>상승장 3년만으로 시험한 규칙은 하락장에서 어떻게 될지 모른다. 상승·하락·횡보 시기를 모두 포함하고, 시기별로 나눠 결과를 본다.</p>
@@ -211,55 +217,6 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
-  <h2 id="sec-6">남의 백테스트를 읽을 때 던질 질문 열 가지</h2>
-  <ol class="learn-toc">
-    <li><b>규칙이 한 줄씩 적혀 있나</b> <small>진입·청산·비중·손절이 분명하지 않으면 재현이 안 된다</small></li>
-    <li><b>시험 기간은 얼마이고 하락장이 있나</b> <small>상승장만 있는 기간은 점수를 부풀린다</small></li>
-    <li><b>비용과 세금을 뺐나</b> <small>왕복 비용과 슬리피지를 얼마로 가정했나</small></li>
-    <li><b>체결 시점이 현실적인가</b> <small>신호가 난 날 종가에 이미 샀다고 가정하면 안 된다</small></li>
-    <li><b>거래 횟수는 몇 번인가</b> <small>수십 건 미만이면 우연일 수 있다</small></li>
-    <li><b>상장폐지 종목을 포함했나</b> <small>생존자 편향을 확인한다</small></li>
-    <li><b>몇 가지 규칙을 시험했나</b> <small>많이 시험한 뒤 고른 것인지 알려야 한다</small></li>
-    <li><b>표본 밖 결과가 있나</b> <small>있다면 표본 안 결과와 차이가 얼마인가</small></li>
-    <li><b>벤치마크보다 나았나</b> <small>수익률만이 아니라 MDD와 샤프비율도 같이 비교한다</small></li>
-    <li><b>실제 돈으로 해 본 기록이 있나</b> <small>백테스트와 실제 체결 결과의 차이를 확인한다</small></li>
-  </ol>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="sec-7">이 사이트에서 확인하기</h2>
-  <ul>
-    <li>검색기 화면의 메뉴별 과거 성적 한 줄에서 기간, 비교 대상(같은 기간 아무 종목을 들고 있었을 때와의 차이), 표본 수가 무엇인지 읽는 연습을 한다. 위의 열 가지 질문을 그대로 적용해 본다.</li>
-    <li>차트의 매입가 선과 메모 기능으로 내가 정한 규칙과 실제 매매의 차이를 기록한다. 실제 기록이 가장 믿을 만한 표본 외 데이터다.</li>
-  </ul>
-  </section>
-
-  <section class="learn-sec">
-  <h2 id="x-numbers">성과 숫자 한 번에 계산해 보기</h2>
-  <p>어떤 규칙의 자산이 3년 동안 이렇게 움직였다고 하자(가상, 시작 100).</p>
-  <table class="learn-table">
-    <thead><tr><th>시점</th><th>자산</th><th>직전 최고점</th><th>고점 대비 하락(드로다운)</th></tr></thead>
-    <tbody>
-      <tr><td>시작</td><td>100</td><td>100</td><td>0%</td></tr>
-      <tr><td>1년 뒤</td><td>130</td><td>130</td><td>0%</td></tr>
-      <tr><td>2년 뒤</td><td>104</td><td>130</td><td><b>−20%</b></td></tr>
-      <tr><td>3년 뒤</td><td>150</td><td>150</td><td>0%</td></tr>
-    </tbody>
-  </table>
-  <table class="learn-table">
-    <thead><tr><th>지표</th><th>계산</th><th>값</th><th>뜻</th></tr></thead>
-    <tbody>
-      <tr><td>총수익</td><td>150 ÷ 100 − 1</td><td>+50%</td><td>3년 전체</td></tr>
-      <tr><td>CAGR(연평균 복리)</td><td>(1.5)^(1/3) − 1</td><td>약 +14.5%</td><td>매년 같은 비율로 불었다면 얼마인가</td></tr>
-      <tr><td>MDD(최대 낙폭)</td><td>(104 − 130) ÷ 130</td><td>−20%</td><td>고점에서 가장 크게 내린 폭</td></tr>
-      <tr><td>회복에 필요한 수익률</td><td>130 ÷ 104 − 1</td><td>+25%</td><td>바닥에서 이전 고점까지</td></tr>
-      <tr><td>CAGR ÷ |MDD|(칼마 비율)</td><td>14.5 ÷ 20</td><td>약 0.73</td><td>견딘 고통 대비 수익</td></tr>
-    </tbody>
-  </table>
-  <p>CAGR만 보면 14.5%로 좋아 보이지만 중간에 −20%를 지났다. 그 구간을 견디지 못하고 파는 사람이라면 이 결과를 실제로는 얻지 못한다. 수익 숫자는 반드시 낙폭과 함께 읽는다.</p>
-  </section>
-
-  <section class="learn-sec">
   <h2 id="x-split">같은 규칙을 훈련 구간과 검증 구간에서 본다</h2>
   <p>규칙을 만든 데이터에서 잘 나오는 것은 당연하다. 규칙을 만들 때 쓰지 않은 구간에서도 되는지 봐야 한다. 가상 예시다.</p>
   <table class="learn-table">
@@ -286,19 +243,43 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
-  <h2 id="x-report">좋은 백테스트 보고서에 들어 있어야 할 것</h2>
+  <h2 id="sec-6">남의 백테스트를 읽을 때 던질 질문 열 가지</h2>
+  <ol class="learn-toc">
+    <li><b>규칙이 한 줄씩 적혀 있나</b> <small>진입·청산·비중·손절이 분명하지 않으면 재현이 안 된다</small></li>
+    <li><b>시험 기간은 얼마이고 하락장이 있나</b> <small>상승장만 있는 기간은 점수를 부풀린다</small></li>
+    <li><b>비용과 세금을 뺐나</b> <small>왕복 비용과 슬리피지를 얼마로 가정했나</small></li>
+    <li><b>체결 시점이 현실적인가</b> <small>신호가 난 날 종가에 이미 샀다고 가정하면 안 된다</small></li>
+    <li><b>거래 횟수는 몇 번인가</b> <small>수십 건 미만이면 우연일 수 있다</small></li>
+    <li><b>상장폐지 종목을 포함했나</b> <small>생존자 편향을 확인한다</small></li>
+    <li><b>몇 가지 규칙을 시험했나</b> <small>많이 시험한 뒤 고른 것인지 알려야 한다</small></li>
+    <li><b>표본 밖 결과가 있나</b> <small>규칙을 만들 때 쓰지 않은 기간에서도 통했나. 통했다면 차이가 얼마인가</small></li>
+    <li><b>벤치마크보다 나았나</b> <small>수익률만이 아니라 MDD와 샤프비율도 같이 비교한다</small></li>
+    <li><b>실제 돈으로 해 본 기록이 있나</b> <small>백테스트와 실제 체결 결과의 차이를 확인한다</small></li>
+  </ol>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-cases">경우별로 보기 · 이 자랑, 어디가 이상할까</h2>
+  <p>인터넷에서 볼 만한 다섯 문장이다. 거짓말은 하나도 없다고 하자. 그래도 믿으면 안 되는 까닭이 있다.</p>
   <table class="learn-table">
-    <thead><tr><th>항목</th><th>왜 필요한가</th><th>빠졌을 때 의심할 것</th></tr></thead>
+    <thead><tr><th scope="col">자랑</th><th scope="col">빠진 말</th><th scope="col">물어볼 것</th></tr></thead>
     <tbody>
-      <tr><td>기간과 시장 상황</td><td>상승장만 포함했는지 가려낸다</td><td>유리한 구간만 골랐을 가능성</td></tr>
-      <tr><td>대상 종목의 선정 기준</td><td>살아남은 종목만 고르지 않았는지 확인</td><td>생존자 편향</td></tr>
-      <tr><td>거래 비용·세금·체결 가정</td><td>현실 수익을 가늠한다</td><td>비용 무시로 부풀린 수익</td></tr>
-      <tr><td>시험한 규칙·변수 수</td><td>우연으로 나온 결과인지 가늠한다</td><td>다중검정 문제</td></tr>
-      <tr><td>MDD와 최악 구간</td><td>견딜 수 있는지 판단한다</td><td>수익만 강조한 광고</td></tr>
-      <tr><td>검증 구간 결과</td><td>처음 보는 데이터에서의 성능</td><td>과최적화</td></tr>
-      <tr><td>거래 횟수</td><td>표본이 충분한지 본다</td><td>몇 번의 운에 의존</td></tr>
+      <tr><td>"승률 90%다"</td><td>이길 때 1% 벌고, 질 때 15% 잃는다. 열 번이면 9% 벌고 15% 잃는다</td><td>한 번 질 때 얼마를 잃나</td></tr>
+      <tr><td>"작년에 80% 벌었다"</td><td>작년에 코스피가 70% 올랐다</td><td>같은 기간 지수는 얼마였나</td></tr>
+      <tr><td>"10년 동안 연 25%다"</td><td>지금 살아 있는 종목으로만 계산했다. 상장폐지된 종목은 빠졌다</td><td>사라진 종목도 넣었나</td></tr>
+      <tr><td>"신호가 뜬 날 종가에 샀다"</td><td>종가를 봐야 신호가 뜬다. 그 값에는 살 수 없다</td><td>다음 날 시가로 다시 계산하면</td></tr>
+      <tr><td>"17일선과 43일선이 만나면 산다"</td><td>수백 가지를 돌려 보고 가장 좋은 짝을 골랐다</td><td>16일선과 44일선으로 바꾸면</td></tr>
     </tbody>
   </table>
+  <p>다섯 줄은 모두 다른 속임수지만 확인하는 법은 비슷하다. <b>조금만 바꿔 다시 계산해 달라고 한다.</b> 좋은 규칙은 조금 바꿔도 크게 무너지지 않는다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="sec-7">이 사이트에서 확인하기</h2>
+  <ul>
+    <li>검색기 화면의 메뉴별 과거 성적 한 줄에서 기간, 비교 대상(같은 기간 아무 종목을 들고 있었을 때와의 차이), 표본 수가 무엇인지 읽는 연습을 한다. 위의 열 가지 질문을 그대로 적용해 본다.</li>
+    <li>차트의 매입가 선과 메모 기능으로 내가 정한 규칙과 실제 매매의 차이를 기록한다. 실제 기록이 가장 믿을 만한 표본 외 데이터다.</li>
+  </ul>
   </section>
 
   <section class="learn-sec">
@@ -331,7 +312,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   <section class="learn-sec">
   <h2 id="sec-summary">한 줄 정리</h2>
-  <p>백테스트는 규칙을 과거로 시험하는 일이고, 좋은 결과가 나와도 비용을 빼고 표본 밖에서 한 번만 확인하기 전에는 믿지 않는다. 승률보다 기대값과 MDD를, 수익률보다 같은 기간 벤치마크와의 차이를 본다. 많이 시험할수록 우연히 좋은 규칙이 나오므로 몇 개를 시험했는지가 가장 중요한 정보다.</p>
+  <p>백테스트는 규칙을 과거로 시험하는 일이고, 좋은 결과가 나와도 비용을 빼고 표본 밖에서 한 번만 확인하기 전에는 믿지 않는다. 승률보다 기대값과 MDD를, 수익률보다 같은 기간 벤치마크와의 차이를 본다. 많이 시험할수록 우연히 좋은 규칙이 나오므로 몇 개를 시험했는지부터 묻는다.</p>
   </section>
 
   <section class="learn-sec">

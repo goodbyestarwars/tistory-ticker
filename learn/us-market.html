@@ -17,7 +17,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 @media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
 </style>
 <link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
-<link rel="stylesheet" href="../css/learn-cards.css?v=20261220-align-1" />
+<link rel="stylesheet" href="../css/learn-cards.css?v=20261223-book-1" />
 <script>try{if(localStorage.getItem('lc_mode')!=='scroll')document.documentElement.classList.add('lc-pre')}catch(e){document.documentElement.classList.add('lc-pre')}</script>
 </head>
 <body class="learn-page">
@@ -50,7 +50,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   "미국 장은 우리가 잘 때 열린다"는 말이 그래서 나온다.</p>
   <p>미국 동부 09:30에 시작하는 정규장을 한국에서 본다고 생각해 보자. 미국에서 서머타임을 쓰는지에 따라 한국 시계가 한 시간 달라진다. 아래는 휴장이나 조기 폐장이 없는 날이다.</p>
   <table class="learn-table">
-    <thead><tr><th scope="col">미국 동부 시간</th><th scope="col">한국 서머타임 적용 기간</th><th scope="col">한국 서머타임 미적용 기간</th></tr></thead>
+    <thead><tr><th scope="col">미국 동부 시간</th><th scope="col">한국 시각 · 미국 서머타임 기간</th><th scope="col">한국 시각 · 그 밖의 기간(겨울)</th></tr></thead>
     <tbody>
       <tr><td>개장 09:30</td><td>같은 날 22:30</td><td>같은 날 23:30</td></tr>
       <tr><td>폐장 16:00</td><td>다음 날 05:00</td><td>다음 날 06:00</td></tr>
@@ -88,6 +88,22 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     뜻으로 읽으면 된다.
   </div>
 
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-night">이제 한국 낮에도 미국 주식이 움직인다</h2>
+  <p>나스닥은 한국 시각 2026년 12월 7일부터 하루 23시간 문을 연다. 프리마켓, 정규장, 애프터마켓에 <b>야간 세션</b>이 붙었다. 겨울 기준으로 오전 11시에 시작해 다음 날 오전 10시까지 이어지고, 오전 10시부터 11시까지 한 시간만 쉰다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">한국 시각(겨울)</th><th scope="col">미국 동부 시각</th><th scope="col">이름</th><th scope="col">어떤 시간인가</th></tr></thead>
+    <tbody>
+      <tr><td>11:00~18:00</td><td>21:00~04:00</td><td>야간 세션</td><td>한국의 점심과 오후. 파는 사람과 사는 사람이 가장 적다</td></tr>
+      <tr><td>18:00~23:30</td><td>04:00~09:30</td><td>프리마켓</td><td>실적과 지표 발표가 나오면 먼저 반응한다</td></tr>
+      <tr><td>23:30~06:00</td><td>09:30~16:00</td><td>정규장</td><td>거래 대부분이 여기서 이뤄진다</td></tr>
+      <tr><td>06:00~10:00</td><td>16:00~20:00</td><td>애프터마켓</td><td>장 마감 뒤 실적 발표에 값이 크게 튄다</td></tr>
+    </tbody>
+  </table>
+  <p class="in-small">서머타임 기간에는 한국 시각이 한 시간씩 앞당겨진다. 어느 시간까지 주문을 받는지는 증권사마다 다르다.</p>
+  <p>문이 열려 있다고 다 같은 시장은 아니다. 편의점은 새벽에도 열지만 손님은 거의 없다. 낮 시간의 미국 주식도 호가 사이가 벌어져 있어 시장가로 내면 비싸게 사기 쉽다. <b>정규장이 아닌 시간에는 지정가로, 적은 수량만</b> 다룬다.</p>
   </section>
   <section class="learn-sec">
   <h2 id="sec-2">지수 세 형제 - 다우, S&amp;P500, 나스닥</h2>
@@ -169,7 +185,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </table>
 
   <figure class="learn-fig">
-    <svg viewBox="0 0 520 336" role="img" aria-label="옵션 감마 표의 구성. 가운데 행사가, 왼쪽 파란 막대는 풋 감마, 오른쪽 빨간 막대는 콜 감마, 주황 줄은 감마가 가장 큰 행사가(월), 회색 띠는 현재가 위치">
+    <svg class="fig-wide" viewBox="0 0 520 336" role="img" aria-label="옵션 감마 표의 구성. 가운데 행사가, 왼쪽 파란 막대는 풋 감마, 오른쪽 빨간 막대는 콜 감마, 주황 줄은 감마가 가장 큰 행사가(월), 회색 띠는 현재가 위치">
       <text class="fig-ink" x="0" y="16">옵션 감마 표의 생김새(화면을 단순하게 옮긴 그림)</text>
       <text class="fig-down" x="150" y="44" font-size="13" font-weight="700">풋</text>
       <text class="fig-up" x="350" y="44" font-size="13" font-weight="700">콜</text>
@@ -205,7 +221,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   계산하고, 그 합이 가장 작은 행사가를 고른다. 이름(최대 고통)은 옵션 매수자 쪽에서 붙인 것이다.</p>
 
   <figure class="learn-fig">
-    <svg viewBox="0 0 520 226" role="img" aria-label="맥스 페인 계산 예시. 만기 가격이 180이면 4만, 190이면 1만5천, 200이면 5만 계약·달러를 지급해야 해서 190이 맥스 페인이다">
+    <svg class="fig-wide" viewBox="0 0 520 226" role="img" aria-label="맥스 페인 계산 예시. 만기 가격이 180이면 4만, 190이면 1만5천, 200이면 5만 계약·달러를 지급해야 해서 190이 맥스 페인이다">
       <text class="fig-ink" x="0" y="16">만기 가격별로 옵션 매수자에게 줘야 할 돈(가상 예시)</text>
       <path class="fig-ink-line" d="M40 176 L500 176"/>
       <rect class="fig-soft2" x="70" y="72" width="90" height="104" rx="3"/>
@@ -285,7 +301,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   0을 지나는 자리가 범위 안에 없으면 '-'로 둔다.</p>
 
   <figure class="learn-fig">
-    <svg viewBox="0 0 520 236" role="img" aria-label="양의 감마 구간에서는 시장조성자가 오르면 팔고 내리면 사서 움직임이 줄고, 음의 감마 구간에서는 오르면 사고 내리면 팔아 움직임이 커진다">
+    <svg class="fig-wide" viewBox="0 0 520 236" role="img" aria-label="양의 감마 구간에서는 시장조성자가 오르면 팔고 내리면 사서 움직임이 줄고, 음의 감마 구간에서는 오르면 사고 내리면 팔아 움직임이 커진다">
       <text class="fig-ink" x="0" y="16">감마 플립 위와 아래에서 시장조성자가 하는 일</text>
       <rect class="fig-soft" x="0" y="30" width="250" height="196" rx="8"/>
       <rect class="fig-soft2" x="270" y="30" width="250" height="196" rx="8"/>
@@ -364,7 +380,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   거래대금을 넘어서는 날도 흔해졌다.</p>
 
   <figure class="learn-fig">
-    <svg viewBox="0 0 520 236" role="img" aria-label="미국 상장옵션 연간 거래량. 2019년 약 44억, 2020년 75억, 2021년 99억, 2022년 104억, 2023년 111억, 2024년 122억 계약">
+    <svg class="fig-wide" viewBox="0 0 520 236" role="img" aria-label="미국 상장옵션 연간 거래량. 2019년 약 44억, 2020년 75억, 2021년 99억, 2022년 104억, 2023년 111억, 2024년 122억 계약">
       <text class="fig-ink" x="0" y="16">미국 상장옵션 연간 거래량(억 계약)</text>
       <path class="fig-ink-line" d="M20 196 L510 196"/>
       <rect class="fig-soft2" x="30" y="142" width="54" height="54" rx="3"/>
@@ -535,10 +551,26 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </div>
 
   </section>
+
+  <section class="learn-sec">
+  <h2 id="x-cases">경우별로 보기 · 미국 주식을 처음 사는 다섯 사람</h2>
+  <p>환율은 1달러에 1,400원, 주식은 한 주에 100달러라고 하자. 숫자는 모두 가상이고 수수료는 뺐다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">누구</th><th scope="col">무슨 일이 생겼나</th><th scope="col">계산</th><th scope="col">배울 것</th></tr></thead>
+    <tbody>
+      <tr><td>월급날마다 한 주씩 사는 직장인</td><td>주가는 100달러에서 110달러, 환율은 1,400원에서 1,330원</td><td>140,000원 → 146,300원, +4.5%</td><td>주가가 10% 올라도 환율이 5% 내리면 절반이 사라진다</td></tr>
+      <tr><td>주가가 제자리인 사람</td><td>주가 100달러 그대로, 환율이 1,470원</td><td>140,000원 → 147,000원, +5%</td><td>원화가 약해지면 가만히 있어도 원화로는 번다</td></tr>
+      <tr><td>한 해에 500만 원을 번 사람</td><td>양도소득세를 이듬해 5월에 직접 신고한다</td><td>(500만 − 250만) × 22% = 55만 원</td><td>250만 원까지는 세금이 없다. 증권사가 알아서 떼지 않는다</td></tr>
+      <tr><td>배당 100달러를 받은 사람</td><td>미국에서 15%를 먼저 뗀다</td><td>85달러 입금</td><td>국내 세율보다 낮지 않아 보통 한국에서 더 떼지 않는다</td></tr>
+      <tr><td>실적 발표 날 밤에 산 사람</td><td>발표 뒤 애프터마켓에서 하루 만에 −25%</td><td>100달러 → 75달러</td><td>하루 가격 한도가 없다. 한국 주식의 ±30%를 떠올리면 안 된다</td></tr>
+    </tbody>
+  </table>
+  <p>세금 계산은 절세 이야기에서, 환전 비용은 환율 이야기에서 이어서 본다.</p>
+  </section>
   <section class="learn-sec">
   <h2 id="sec-5">이 사이트에서 확인하기</h2>
   <ul>
-    <li><a href="https://ghlee.tistory.com/page/stock-search">종목 검색</a>에서 티커(예: AAPL)나 회사명(예: 엔비디아)으로 미국 종목을 조회하면 프리장·정규장·애프터마켓 상태(market_state)와 현재가를 같이 보여 준다.</li>
+    <li><a href="https://ghlee.tistory.com/page/stock-search">종목 검색</a>에서 티커(예: AAPL)나 회사명(예: 엔비디아)으로 미국 종목을 조회하면 프리장·정규장·애프터마켓 가운데 어느 시간인지와 현재가를 같이 보여 준다.</li>
     <li>같은 종목 화면 아래쪽 <b>옵션 종합·옵션 감마</b>에서 맥스 페인, 풋/콜 비율, 콜·풋 월, 감마 플립을 볼 수 있다(읽는 법은 위 "옵션 화면 한 칸씩 읽기").</li>
     <li><a href="https://ghlee.tistory.com/page/order-book">호가창</a>에서 미국 종목의 실시간 매수·매도 잔량을 볼 수 있다(다음 장 "차트 이야기"에서 다루는 매물벽·불균형 개념도 그대로 적용된다).</li>
   </ul>
@@ -562,7 +594,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <p>실제 지수는 종목 편입 변경, 분할, 유통주식수, 가격 산정 및 제수 조정이 있어 단순 공식에 추가 처리가 따른다.</p>
   </div>
   <figure class="learn-fig">
-    <svg viewBox="0 0 520 190" role="img" aria-label="시가총액 가중과 동일비중 방식에서 두 종목 상승과 하락이 지수 수익률에 주는 영향 비교">
+    <svg class="fig-wide" viewBox="0 0 520 190" role="img" aria-label="시가총액 가중과 동일비중 방식에서 두 종목 상승과 하락이 지수 수익률에 주는 영향 비교">
       <text class="fig-ink" x="0" y="22">같은 두 종목, 다른 지수의 결론</text>
       <rect class="fig-soft" x="0" y="45" width="245" height="109" rx="7"/>
       <rect class="fig-soft2" x="274" y="45" width="246" height="109" rx="7"/>
