@@ -525,7 +525,7 @@ html.dark .my-watchlist-modal-row input { border-color: var(--dk-line); backgrou
 /* 2026-12-21 그룹 추가·삭제·종목 이동, 제목 서체 */
 #my-dashboard .my-dashboard-head h2 {
   font-family: "Noto Serif KR Site", "Noto Serif KR", serif;
-  font-size: 30px; font-weight: 700; letter-spacing: -.02em;
+  font-size: 24px; font-weight: 700; letter-spacing: -.02em;
 }
 #my-dashboard .my-watchlist-group-head { display: flex; align-items: stretch; background: #f8fafc; }
 #my-dashboard .my-watchlist-group-head .my-watchlist-group-toggle { flex: 1 1 auto; width: auto; min-width: 0; }
@@ -568,7 +568,7 @@ html.dark .my-wl-move-menu { border-color: var(--dk-line); background: var(--dk-
 html.dark .my-wl-move-menu button { color: var(--dk-text); }
 html.dark .my-wl-move-menu button:hover:not(:disabled) { background: var(--dk-inner); }
 @media (max-width: 720px) {
-  #my-dashboard .my-dashboard-head h2 { font-size: 23px; }
+  #my-dashboard .my-dashboard-head h2 { font-size: 22px; }
   #my-dashboard .my-head-actions { gap: 6px; }
   #my-dashboard .my-wl-move { opacity: 1; }
 }
