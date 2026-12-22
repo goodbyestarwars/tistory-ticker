@@ -355,6 +355,7 @@ html.dark #auto-trader { --at-hd: rgba(255, 255, 255, .06); --at-hl: rgba(134, 1
 #auto-trader .at-table.at-bal th.is-hl { --ui-table-head-surface: var(--at-hl); --np-tint: var(--at-hl); }
 #auto-trader .at-table.at-bal tbody tr:nth-child(even) td { background: var(--at-zebra); }
 #auto-trader .at-table.at-bal td.is-kosdaq b { color: var(--at-kosdaq); }
+html.dark body #auto-trader .at-table.at-bal td.is-kosdaq b { color: var(--at-kosdaq) !important; } /* 전역 다크 본문색 !important를 이겨야 함(위 at-up/at-down과 같음) */
 #auto-trader .at-hts { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 #auto-trader .at-hts-main, #auto-trader .at-hts-side { min-width: 0; }
 #auto-trader .at-hts-side { padding: 12px 14px; border: 1px solid var(--at-line); border-radius: 12px; background: var(--at-panel); }

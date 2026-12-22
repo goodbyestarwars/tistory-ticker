@@ -1321,11 +1321,17 @@
         : on ? '<button type="button" class="at-mini" data-acct-revoke="' + esc(extra.label) + '"' + (orderLocked() ? ' disabled' : '') + '>주문 차단</button>'
           : '<button type="button" class="at-mini is-buy" data-acct-grant="' + esc(extra.label) + '"' + (orderLocked() ? ' disabled' : '') + '>주문 허용(오늘만)</button>') + '</div>';
   }
+  // 현재가는 등락률과 같은 사이트 시세를 쓴다. 증권사 잔고 스냅샷 가격은 장 마감 뒤 오래돼 HTS와 어긋난다(2026-12-22 실계좌 확인). 시세 미수신이면 잔고 값.
+  function livePrice(h) {
+    var q = posQuotes.map[h.code];
+    return q && Number(q.price) > 0 ? Number(q.price) : h.price;
+  }
   function holdingTotals(ac) {
     var buy = 0, val = 0, n = 0;
     (ac.holdings || []).forEach(function (h) {
       n += 1;
-      if (h.qty > 0 && h.avg > 0 && h.price > 0) { buy += h.avg * h.qty; val += h.qty * h.price; }
+      var price = livePrice(h);
+      if (h.qty > 0 && h.avg > 0 && price > 0) { buy += h.avg * h.qty; val += h.qty * price; }
     });
     return { n: n, buy: buy, val: val };
   }
@@ -1362,13 +1368,14 @@
     var rows = ac.holdings || [];
     if (rows.length) loadPositionQuotes(rows); // 등락률(당일)은 잔고 응답에 없어 사이트 시세를 쓴다
     var body = rows.map(function (h) {
-      var ok = h.qty > 0 && h.avg > 0 && h.price > 0, v = h.qty > 0 && h.price > 0 ? h.qty * h.price : null;
+      var price = livePrice(h);
+      var ok = h.qty > 0 && h.avg > 0 && price > 0, v = h.qty > 0 && price > 0 ? h.qty * price : null;
       var cost = h.qty > 0 && h.avg > 0 ? h.qty * h.avg : null;
-      var pnl = ok ? (h.price - h.avg) * h.qty : null, rate = ok ? (h.price / h.avg - 1) * 100 : null;
+      var pnl = ok ? (price - h.avg) * h.qty : null, rate = ok ? (price / h.avg - 1) * 100 : null;
       var q = posQuotes.map[h.code], chg = q && q.changeRate != null && isFinite(Number(q.changeRate)) ? Number(q.changeRate) : null;
-      var sell = canOrderOn(extra) && capOn('manual-sell-v1') && h.sellable > 0 ? '<button type="button" class="at-mini is-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>매도</button>' : '';
+      var sell = canOrderOn(extra) && capOn('manual-sell-v1') && h.sellable > 0 ? '<button type="button" class="at-mini is-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (price > 0 ? price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>매도</button>' : '';
       return '<tr><td' + (q && q.market === 'KOSDAQ' ? ' class="is-kosdaq"' : '') + '>' + actName(h) + '</td><td class="n">' + fmtPrice(h.avg) + '</td>'
-        + '<td class="n ' + (chg == null ? '' : tone(chg)) + '">' + fmtPrice(h.price) + '</td>'
+        + '<td class="n ' + (chg == null ? '' : tone(chg)) + '">' + fmtPrice(price) + '</td>'
         + '<td class="n ' + (chg == null ? '' : tone(chg)) + '">' + (chg == null ? '-' : pct(chg)) + '</td>'
         + '<td class="n">' + (v == null ? '-' : fmtWon(v)) + '</td>'
         + '<td class="n ' + tone(pnl) + '">' + signed(pnl) + '</td><td class="n ' + tone(rate) + '">' + pct(rate) + '</td>'
