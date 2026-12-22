@@ -118,7 +118,8 @@
   // 2026-10-23 아이콘 정비: Lucide(ISC, legal/opensource-license.html) 24x24 격자로 통일하고 항목 뜻에 맞췄다.
   // 2026-12-02 사용자 지시("선명하고 확실한 것으로"): 선 1.75→2, 핵심 면을 옅게 채운 두 톤으로 바꿔
   // 작은 크기에서도 모양이 한눈에 구분되게 했다(같은 격자·같은 키·같은 매핑, 경로만 교체).
-  var NAV_FILL = ' fill="currentColor" fill-opacity=".22" stroke="none"';
+  // 2026-12-23 사용자 지시: 선은 그대로 두고 안쪽의 청록 채움은 없앤다(상단 원형 메뉴와 같은 선 아이콘).
+  var NAV_FILL = ' fill="none" stroke="none"';
   var NAV_ICON_PATHS = {
     // 마켓브리핑: 철한 노트(책등 채움)
     briefing: '<path d="M4 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M4 4a2 2 0 0 1 2-2h2v20H6a2 2 0 0 1-2-2Z"' + NAV_FILL + '/><path d="M8 2v20"/><path d="M12 7h4"/><path d="M12 11h4"/><path d="M12 15h2"/>',
@@ -127,7 +128,7 @@
     // 대동여지도: 접힌 지도(가운데 면 채움) + 위치 점
     map: '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3Z"/><path d="M9 3v15l6 3V6Z"' + NAV_FILL + '/><path d="M9 3v15"/><path d="M15 6v15"/>',
     // 증시온도: 온도계(구슬·눈금 채움)
-    temp: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><circle cx="12" cy="17.5" r="2.2" fill="currentColor" stroke="none"/><path d="M12 9v6.5"/><path d="M18 5h2"/><path d="M18 9h2"/><path d="M18 13h2"/>',
+    temp: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><path d="M12 9v8.5"/><path d="M18 5h2"/><path d="M18 9h2"/><path d="M18 13h2"/>',
     // 시장지표: 둥근 계기판(바늘). 2026-12-02 사용자 지적("아이콘 반만 나온다"): 아래가 트인 반원 계기판이
     // 잘린 것처럼 보여 다른 아이콘과 같은 꽉 찬 원 안에 눈금·바늘을 넣었다.
     indicators: '<circle cx="12" cy="12" r="10"' + NAV_FILL + '/><circle cx="12" cy="12" r="10"/><path d="M6.5 12H5"/><path d="M19 12h-1.5"/><path d="M8.1 8.1 7.05 7.05"/><path d="M12 6.5V5"/><path d="m12 13 4.2-4.2"/><circle cx="12" cy="13" r="1.6" fill="currentColor" stroke="none"/><path d="M9 17.5h6"/>',
