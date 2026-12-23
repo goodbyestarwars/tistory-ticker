@@ -7511,7 +7511,7 @@ html.dark {
 
 @layer np {
 /* ── 1. 공통 카드: geometry/surface tokens; chart and report layouts stay independent. ── */
-:where(html body) :where(.sector-card, .mt-card, .mt-section, .home-widget:not(.home-reading > *), .home-realtime-board, .home-economic-news, .home-market-board,
+:where(html body) :where(.sector-card, .mt-card, .mt-section, .home-widget, .home-realtime-board, .home-economic-news, .home-market-board,
   .ff-card, .ff-flow-card, .ff-chart-card, .ff-extra-card, #stock-search .ss-panel-left, #stock-search .ss-panel-right,
   #strategy-search .ss-card, #pattern-scan:not(.st-terminal) .ps-detail, #overnight-market .om-card, .market-discussion,
   .mi-block, .home-mini-card, .home-index-card, .ui-content-block) {
@@ -8725,7 +8725,7 @@ html.dark:not(.font-gothic) body #pattern-scan .ps-tab:hover, html.dark:not(.fon
    각 css 의 html.dark 카드 규칙(--dk-card)이 이기지 못하고 카드가 페이지와 같은 검정으로 남았다.
    같은 layer 안에서 html.dark 로 한 단계 높게 카드·내부 카드·표 머리글·입력·선택 탭 면을 팔레트로 되돌린다. */
 @layer np {
-  html.dark body :where(.sector-card, .mt-card, .mt-section, .home-widget:not(.home-reading > *), .home-realtime-board, .home-economic-news, .home-market-board,
+  html.dark body :where(.sector-card, .mt-card, .mt-section, .home-widget, .home-realtime-board, .home-economic-news, .home-market-board,
     .ff-card, .ff-flow-card, .ff-chart-card, .ff-extra-card, #stock-search .ss-panel-left, #stock-search .ss-panel-right,
     #strategy-search .ss-card, #pattern-scan:not(.st-terminal) .ps-detail, #overnight-market .om-card, .market-discussion,
     .hwr-schedule, .hwr-news-card, .hwr-columns > article, .hwr-outcome-stat, .ss-methodology, .ss-nearmiss, .ps-tab-desc, .ps-track-summary,
