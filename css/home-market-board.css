@@ -1172,3 +1172,27 @@ body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fil
 .home-ticker-text strong { font-size: 15px; font-variant-numeric: tabular-nums; }
 .home-ticker-text em { font-size: 12.5px; font-style: normal; font-variant-numeric: tabular-nums; }
 .home-ticker-item.is-main strong { font-size: 24px; }
+
+/* 2026-12-24 사용자 요청(국내 시장·투자자 동향 재배치): PC 국내 모드는 지수 줄 아래 한 줄 요약으로 올린다. 상승·하락 | 주도·주의 업종 | 투자자 동향. */
+@media (min-width: 1101px) {
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeMarketBoard { grid-column: 1 / -1; grid-row: 2; order: 2; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeRealtimeBoard { grid-row: 3; order: 3; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeEconomicNews { grid-row: 3; order: 4; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .home-market-overview .hmb2-status > .vol-monitor { grid-column: 1 / -1; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .hmb2-verdict > :is(.hmb2-direction, .hmb2-participation, .hmp-note) { display: none; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .hmb2-verdict > .hmb2-market-ratios:not([hidden]) { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .hmb2-market-ratios .hmb2-upbar { height: 10px; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .hkr-rotation { margin: 0; padding: 0; border: 0; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .hkr-rotation .hus-rot-list li:nth-child(n+3) { display: none; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .hmb-investor-bars { height: 78px; margin-top: 4px; gap: 3px; }
+}
+/* 좁은 PC는 업종 이름과 등락률만 남기고(막대·종목 수 제외), 더 좁으면 업종을 상승·하락 아래 줄로 내린다. */
+@media (min-width: 1101px) and (max-width: 1600px) {
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .hkr-rotation :is(.hus-bar, li small, strong small) { display: none; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .hkr-rotation li { display: flex; justify-content: space-between; gap: 6px; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .hmb-investor-mini-fallback { display: none; }
+}
+@media (min-width: 1101px) and (max-width: 1360px) {
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { grid-template-columns: minmax(0, 1fr); gap: 8px 0; }
+}
