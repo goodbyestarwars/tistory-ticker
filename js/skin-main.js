@@ -963,11 +963,17 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'global', label: '글로벌 시장지표', slug: 'overnight-market',
         mountIds: ['overnight-market'],
         globalName: 'OvernightMarket',
-        script: ASSET_BASE + 'js/overnight-market.js?v=20261224-us-etf',
+        script: ASSET_BASE + 'js/overnight-market.js?v=20261224-etf-tab',
         // 2026-09-06 리포트("글로벌 시장지표 CSS 형태가 예전과 달라"): overnight-market.js는
         // 자기 CSS를 안 넣는다 - 원래 티스토리 페이지 본문의 <link>에 기대고 있었다.
         // 그래서 국내 주소에서 글로벌 탭을 열면 스타일 없이 그려졌다. 여기서 넣어준다.
-        styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-us-etf', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
+        styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-etf-tab', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
+      },
+      {
+        key: 'etf', badge: '미국 상장 ETF', label: '미국 ETF', slug: 'us-etf-returns',
+        mountIds: ['us-etf-returns'], globalName: 'UsEtfReturns',
+        script: ASSET_BASE + 'js/us-etf-returns.js?v=20261224-tab',
+        styles: [ASSET_BASE + 'css/us-etf-returns.css?v=20261224-tab']
       },
       {
         key: 'us-macro', badge: '발표 자료', label: '주요 미국 발표', slug: 'us-macro-indicators',
@@ -980,7 +986,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'crypto', badge: '가상자산 시세', label: '가상자산', slug: 'crypto-market',
         mountIds: ['crypto-market'], globalName: 'CryptoMarket',
         script: ASSET_BASE + 'js/crypto-market.js?v=20261218-restore-board',
-        styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-us-etf',
+        styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-etf-tab',
           ASSET_BASE + 'css/crypto-market.css?v=20261025-tab-explainers', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
       {
@@ -1062,7 +1068,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         if (key !== 'us-macro' || (window.OvernightMarket && window.OvernightMarket.cryptoTools)) return archive;
         return Promise.all([archive, new Promise(function (resolve) {
           var script = document.createElement('script');
-          script.src = ASSET_BASE + 'js/overnight-market.js?v=20261224-us-etf';
+          script.src = ASSET_BASE + 'js/overnight-market.js?v=20261224-etf-tab';
           script.onload = script.onerror = resolve; document.head.appendChild(script);
         })]);
       });
@@ -1210,7 +1216,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var panelParams = new URLSearchParams(location.search);
     var panelId = panelParams.get('home-panel');
     // 2026-12-24 ETF 수익률 표는 글로벌 시장지표로 옮겼다. 예전 새 창 주소는 그쪽으로 보낸다.
-    if (panelId === 'etfs') location.replace('/pages/overnight-market');
+    if (panelId === 'etfs') location.replace('/pages/overnight-market?tab=etf');
     var panelDefs = [
       ['market','.home-market-overview','.home-card-heading'],
       ['index1','[data-home-index-slot="primary"]','.home-index-top'],
