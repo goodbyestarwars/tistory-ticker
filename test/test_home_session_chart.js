@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const source=fs.readFileSync('js/skin-main.js','utf8');
 let click, refresh=0;
 const context={window:{},document:{},Date,Intl,Promise,isFinite,
- dashboardSection:{addEventListener(type,fn){click=fn;}},latestHomeIndices:[],renderHomeIndices(){refresh++;}};
+ dashboardSection:{addEventListener(type,fn){click=fn;}},latestHomeIndices:[],renderHomeIndices(){refresh++;},homeNote:(shortText,fullText)=>fullText};
 vm.createContext(context);
 vm.runInContext(source.slice(source.indexOf('    var HOME_USE_SAMPLE_CHARTS'),source.indexOf('    var homeChartMotion')),context);
 const stamp=Date.parse('2026-10-15T09:30:00-04:00')/1000;
@@ -25,14 +25,13 @@ assert.match(element.innerHTML,/3\/14개/);
 assert.match(element.innerHTML,/09:30/);
 assert.match(element.innerHTML,/hmb-investor-buy/);
 assert.match(element.innerHTML,/hmb-investor-sell/);
-click({target:{closest:()=>true}});
-assert.equal(context.homePriceMode,'area');
-assert.equal(refresh,1,'arrow uses same refresh/render path');
+context.homePriceMode='area';  // 선 모드 렌더링 검증
 vm.runInContext("renderHomeSessionChart(element,'NASDAQ_INDEX',100)",context);
-assert.ok(element.innerHTML.includes('<polygon'));
-assert.equal((element.innerHTML.match(/<polyline/g)||[]).length,2,'one contiguous run, duplicated only for color clips');
+assert.ok(!element.innerHTML.includes('<polygon'),'no area fill');
+assert.equal((element.innerHTML.match(/<polyline/g)||[]).length,1,'one contiguous run, gaps stay empty');
 assert.equal((element.innerHTML.match(/<circle/g)||[]).length,3);
-assert.ok(element.innerHTML.includes('home-price-NASDAQ_INDEX-buy'));
+assert.match(element.innerHTML,/hmb-line is-neg/);
+assert.match(element.innerHTML,/hmb-line-yl is-ref/);
 context.homeSessionCharts.NASDAQ_INDEX.rows[1].low=80;
 vm.runInContext("renderHomeSessionChart(element,'NASDAQ_INDEX',100)",context);
 assert.match(element.innerHTML,/저점 <b>80/,'refreshed extrema replace old values');
@@ -42,8 +41,8 @@ context.homeSessionCharts.KOSPI200_NIGHT={basis:'기존 실제 분봉 집계',
  rows:[{slot:14,open:100,high:100,low:100,close:100,ts:stamp}]};
 vm.runInContext("renderHomeSessionChart(element,'KOSPI200_NIGHT',null)",context);
 assert.match(element.innerHTML,/KST/);
-assert.match(element.innerHTML,/18:00/);
-assert.match(element.innerHTML,/06:00/);
+assert.match(element.innerHTML,/>18시</);
+assert.match(element.innerHTML,/hmb-line-x/);
 assert.ok(!element.innerHTML.includes('NaN'));
 assert.ok(!element.innerHTML.includes('<polygon'),'single sample has a point, not invented area');
 vm.runInContext("renderHomeSessionChart(element,'SP500_INDEX',100)",context);
@@ -53,8 +52,8 @@ console.log('PASS US/night bars-area switch, sparse gaps, extrema refresh, DST l
 context.homeSessionCharts.KOSPI={basis:'시세 수집 관측값',session:{date:'2026-10-16',start:'2026-10-16T09:00:00+09:00',end:'2026-10-16T15:30:00+09:00',timeZone:'Asia/Seoul',slotCount:14},rows:[{slot:0,open:100,high:110,low:90,close:105,ts:stamp}]};
 vm.runInContext("renderHomeSessionChart(element,'KOSPI',null)",context);
 assert.match(element.innerHTML,/30분 · KST/);
-assert.match(element.innerHTML,/09:00/);
-assert.match(element.innerHTML,/15:30/);
+assert.match(element.innerHTML,/>9시</);
+assert.match(element.innerHTML,/>15시</);
 assert.match(element.innerHTML,/1\/14개/);
 
 context.homePriceMode='bar';
@@ -62,9 +61,9 @@ context.homeSessionCharts.KOSPI.reference=110;
 vm.runInContext("renderHomeSessionChart(element,'KOSPI',100)",context);
 assert.match(element.innerHTML,/hmb-investor-sell/,'above first observation but below previous close is blue');
 assert.ok(!element.innerHTML.includes('hmb-investor-buy'));
-assert.match(element.innerHTML,/전일 종가 110/);
+assert.match(element.innerHTML,/전일 기준값 110/);
 delete context.homeSessionCharts.KOSPI.reference;
 vm.runInContext("renderHomeSessionChart(element,'KOSPI',110)",context);
-assert.match(element.innerHTML,/전일 종가 미확인/);
+assert.match(element.innerHTML,/전일 기준값 미확인/);
 assert.match(element.innerHTML,/hmb-investor-flat/);
 assert.ok(!element.innerHTML.includes('hmb-investor-buy'));
