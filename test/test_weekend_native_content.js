@@ -23,8 +23,9 @@ function fixture(){
   doc.createComment=name=>Object.assign(new Node(name),{comment:true});
   doc.querySelector=q=>q==='.home-briefing-section'&&briefing.isConnected?briefing:q==='.site-footer-learn'&&stories.isConnected?stories:null;
   doc.getElementById=()=>root;
-  const api=new Function('document',block+';return {syncContent,restoreContent};')(doc);
-  return {doc,feed,widget,footer,root,briefing,stories,b,s,api};
+  const win={matchMedia:()=>({matches:false})};
+  const api=new Function('document','window',block+';return {syncContent,restoreContent};')(doc,win);
+  return {doc,feed,widget,footer,root,briefing,stories,b,s,api,win};
 }
 test('move all original cards and their event identities; no clone or truncation',()=>{
   const f=fixture(),posts=[...f.briefing.children],stories=[...f.stories.children];let clicks=0;posts[0].click=()=>clicks++;
@@ -58,4 +59,11 @@ test('widget manager moving the original is reconciled without losing weekday vi
 test('missing source hides its mount without fabricating replacement content',()=>{
   const f=fixture();f.stories.remove();f.api.syncContent(f.root,true);
   assert.equal(f.s.hidden,true);assert.equal(f.s.children.length,0);assert.equal(f.b.children[0],f.briefing);
+});
+test('wide closed screen keeps stories paired beside the briefing, like weekdays',()=>{
+  const f=fixture(),find=f.doc.querySelector;f.win.matchMedia=()=>({matches:true});
+  f.win.NineHomeBriefing={pair(){f.briefing.appendChild(f.stories);}};
+  f.doc.querySelector=q=>q==='.home-briefing-section > .site-footer-learn'?(f.stories.parentNode===f.briefing?f.stories:null):find(q);
+  f.api.syncContent(f.root,true);
+  assert.equal(f.briefing.parentNode,f.b);assert.equal(f.stories.parentNode,f.briefing);assert.equal(f.s.hidden,true);
 });

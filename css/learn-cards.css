@@ -252,11 +252,8 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(td, th) {
 html.lsk-on body.learn-page .legal-wrap .lsk-main table th { font-weight: 700; color: var(--lsk-strong); background: var(--lsk-panel); }
 /* 공통 표 수식어: 첫 열(날짜·기간)은 글자 중간에서 끊지 않는다 */
 html.lsk-on body.learn-page .legal-wrap .lsk-main table.learn-nowrap td:first-child { white-space: nowrap; }
-/* 2026-12-20 공통 표 양식(블로그 표와 같은 모양): 머리줄은 양 끝이 둥근 띠, 본문 줄은 얇은 구분선 */
+/* 2026-12-20 공통 표 양식(블로그 표와 같은 모양): 머리줄도 본문 줄과 같은 네모 띠(2026-12-24), 본문 줄은 얇은 구분선 */
 html.lsk-on body.learn-page .legal-wrap .lsk-main table { border-collapse: separate; border-spacing: 0; }
-html.lsk-on body.learn-page .legal-wrap .lsk-main table thead tr > :first-child { border-radius: 999px 0 0 999px; }
-html.lsk-on body.learn-page .legal-wrap .lsk-main table thead tr > :last-child { border-radius: 0 999px 999px 0; }
-html.lsk-on body.learn-page .legal-wrap .lsk-main table thead tr > :only-child { border-radius: 999px; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table tbody :is(td, th) { border-bottom: 1px solid var(--lsk-rule); }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table tbody tr:last-child > :is(td, th) { border-bottom: 0; }
 /* 긴 글 열은 왼쪽 정렬(learn-cards.js가 열 단위로 .t-left 표시), 짧은 값 열은 가운데 */

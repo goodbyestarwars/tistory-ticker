@@ -718,14 +718,14 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
     margin: 0 !important;
   }
 
-  html body#tt-body-index #homeWeeklyReport .site-footer-learn {
+  html body#tt-body-index #homeWeeklyReport [data-wd-stories] .site-footer-learn {
     display: grid !important;
     grid-template-columns: minmax(0,1fr) !important; /* 2026-12-10 머리글 한 줄: style.css '경제이야기 머리글' */
     gap: var(--ui-section-gap) !important;
     padding: var(--ui-card-padding) !important;
   }
 
-  html body#tt-body-index #homeWeeklyReport .site-footer-learn .learn-card-area {
+  html body#tt-body-index #homeWeeklyReport [data-wd-stories] .site-footer-learn .learn-card-area {
     min-width: 0;
   }
 
@@ -753,7 +753,7 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
       margin: 0 !important;
     }
 
-    html body#tt-body-index #homeWeeklyReport .site-footer-learn {
+    html body#tt-body-index #homeWeeklyReport [data-wd-stories] .site-footer-learn {
       grid-template-columns: minmax(0,1fr) !important;
       gap: 16px !important;
     }

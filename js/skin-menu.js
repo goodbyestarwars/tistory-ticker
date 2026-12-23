@@ -113,50 +113,20 @@
   // 2026-10-03 사용자 요청(참고 이미지: 호버하면 아래로 둥근 카드가 펼쳐지고 항목마다 둥근 아이콘 타일):
   // PC(721px 이상)에서는 2차 메뉴 줄 대신 1차 메뉴 아래에 하위 메뉴 카드(.nav-dropdown)를 띄운다.
   // 모바일은 예전처럼 2차 메뉴 줄을 쓴다(카드는 CSS로 숨긴다).
-  // 2026-10-23 아이콘 정비: Lucide(ISC, legal/opensource-license.html) 24x24 격자로 통일하고 항목 뜻에 맞췄다.
-  // 2026-12-02 사용자 지시("선명하고 확실한 것으로"): 선 1.75→2, 핵심 면을 옅게 채운 두 톤으로 바꿔
-  // 작은 크기에서도 모양이 한눈에 구분되게 했다(같은 격자·같은 키·같은 매핑, 경로만 교체).
-  // 2026-12-23 사용자 지시: 선은 그대로 두고 안쪽의 청록 채움은 없앤다(상단 원형 메뉴와 같은 선 아이콘).
-  var NAV_FILL = ' fill="none" stroke="none"';
+  // 2026-12-24 사용자 지시("3D 아이콘으로"): Microsoft Fluent Emoji 3D(MIT, legal/fluent-emoji-license.txt)를 96px webp로 줄여
+  // img/menu-3d/<키>.webp에 둔다. 그림이 없는 키만 아래 선 아이콘(Lucide)으로 그린다.
+  var NAV_ICON_IMAGES = ['briefing', 'news', 'map', 'temp', 'indicators', 'stocks', 'analysis', 'pattern', 'strategy', 'independentChart',
+    'averaging', 'nasdaqFx', 'autoTrader', 'tradingTool', 'settings', 'health', 'indexCompare'];
   var NAV_ICON_PATHS = {
-    // 마켓브리핑: 철한 노트(책등 채움)
-    briefing: '<path d="M4 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M4 4a2 2 0 0 1 2-2h2v20H6a2 2 0 0 1-2-2Z"' + NAV_FILL + '/><path d="M8 2v20"/><path d="M12 7h4"/><path d="M12 11h4"/><path d="M12 15h2"/>',
-    // 주요 뉴스: 신문(머리기사 칸 채움)
-    news: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect x="10" y="6" width="8" height="4" rx=".5"' + NAV_FILL + '/><path d="M10 6h8v4h-8z"/><path d="M18 14h-8"/><path d="M15 18h-5"/>',
-    // 대동여지도: 접힌 지도(가운데 면 채움) + 위치 점
-    map: '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3Z"/><path d="M9 3v15l6 3V6Z"' + NAV_FILL + '/><path d="M9 3v15"/><path d="M15 6v15"/>',
-    // 증시온도: 온도계(구슬·눈금 채움)
-    temp: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><path d="M12 9v8.5"/><path d="M18 5h2"/><path d="M18 9h2"/><path d="M18 13h2"/>',
-    // 시장지표: 둥근 계기판(바늘). 2026-12-02 사용자 지적("아이콘 반만 나온다"): 아래가 트인 반원 계기판이
-    // 잘린 것처럼 보여 다른 아이콘과 같은 꽉 찬 원 안에 눈금·바늘을 넣었다.
-    indicators: '<circle cx="12" cy="12" r="10"' + NAV_FILL + '/><circle cx="12" cy="12" r="10"/><path d="M6.5 12H5"/><path d="M19 12h-1.5"/><path d="M8.1 8.1 7.05 7.05"/><path d="M12 6.5V5"/><path d="m12 13 4.2-4.2"/><circle cx="12" cy="13" r="1.6" fill="currentColor" stroke="none"/><path d="M9 17.5h6"/>',
-    // 국내 주요종목: 막대 순위표
-    stocks: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><rect x="7" y="12" width="3" height="6" rx=".5"' + NAV_FILL + '/><rect x="12" y="8" width="3" height="10" rx=".5"' + NAV_FILL + '/><rect x="17" y="4" width="3" height="14" rx=".5"' + NAV_FILL + '/><path d="M7 12h3v6H7z"/><path d="M12 8h3v10h-3z"/><path d="M17 4h3v14h-3z"/>',
-    // 종목분석: 돋보기 + 상승선
-    analysis: '<circle cx="10.5" cy="10.5" r="7.5"' + NAV_FILL + '/><circle cx="10.5" cy="10.5" r="7.5"/><path d="m21 21-5.2-5.2"/><path d="m6.5 12.5 2.5-2.5 1.8 1.8 3.2-3.3"/>',
-    // 검색기: 스캔 틀 + 표적(가운데 채움)
-    pattern: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="4"' + NAV_FILL + '/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
-    // 전략검색: 과녁(중심 채움)
-    strategy: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"' + NAV_FILL + '/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
-    valuation: '<circle cx="12" cy="12" r="10"' + NAV_FILL + '/><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
-    // 독립 차트: 선 아래 면 채움
-    independentChart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 17v-4l3-3 4 4 6-6v9Z"' + NAV_FILL + '/><path d="m7 13 3-3 4 4 6-6"/>',
-    // 물타기 계산기: 계산기(화면 채움)
-    averaging: '<rect width="16" height="20" x="4" y="2" rx="2"/><rect x="7.5" y="5.5" width="9" height="4" rx=".5"' + NAV_FILL + '/><path d="M7.5 5.5h9v4h-9z"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
-    // 미국주식 환율 계산기: 달러 동전 + 교환 화살표
-    nasdaqFx: '<circle cx="8" cy="8" r="6"' + NAV_FILL + '/><circle cx="8" cy="8" r="6"/><path d="M8 5v6"/><path d="M9.8 6.2H7.3a1.1 1.1 0 0 0 0 2.2h1.4a1.1 1.1 0 0 1 0 2.2H6.2"/><path d="M14 18h7"/><path d="m18 15 3 3-3 3"/><path d="M18 6a4 4 0 0 1 3 4"/>',
-    // 계좌관리: 로봇(얼굴 채움)
-    autoTrader: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"' + NAV_FILL + '/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none"/>',
-    // 트레이딩 도구: 터미널 창
-    tradingTool: '<rect x="2" y="4" width="20" height="16" rx="2"' + NAV_FILL + '/><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3"/><path d="M12 15h5"/>',
-    // 화면 설정: 슬라이더(손잡이 채움)
-    settings: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/><circle cx="9" cy="6" r="2.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="7" cy="18" r="2.2" fill="currentColor" stroke="none"/>',
-    // 시스템 상태: 하트비트 모니터
-    health: '<rect x="2" y="3" width="20" height="18" rx="2"' + NAV_FILL + '/><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M6 12h2.5l2-4 3 8 2-4H18"/>',
-    // 지수 비교: 겹친 두 선
-    indexCompare: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 15 4-5 3 3 6-7"/><path d="m7 18 4-2 3 1 6-4"' + ' stroke-dasharray="2 2"/>',
+    valuation: '<circle cx="12" cy="12" r="10" fill="none" stroke="none"/><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
     dot: '<circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>'
   };
+  function navIconHtml(key) {
+    if (NAV_ICON_IMAGES.indexOf(key) >= 0) {
+      return '<img src="https://goodbyestarwars.github.io/tistory-ticker/img/menu-3d/' + key + '.webp" alt="" width="30" height="30" decoding="async">';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + NAV_ICON_PATHS[key] + '</svg>';
+  }
 
 
   // 2026-12-08 사용자 요청("이 메뉴들 아이콘으로 변경, 선택하면 물결 모양으로 파동"): 1차 메뉴를 상단 툴바
@@ -233,8 +203,7 @@
       return '<a class="nav-dd-item' + (active ? ' active' : '') + '" href="' + child.href + '" role="menuitem"'
         + (child.tool ? ' data-invest-tool="' + child.tool + '"' : '')
         + (active ? ' aria-current="page"' : '') + '>'
-        + '<span class="nav-dd-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-        + NAV_ICON_PATHS[navIconKey(child)] + '</svg></span><span class="nav-dd-label">' + child.label + '</span></a>';
+        + '<span class="nav-dd-icon" aria-hidden="true">' + navIconHtml(navIconKey(child)) + '</span><span class="nav-dd-label">' + child.label + '</span></a>';
     }).join('');
     return '<div class="nav-dropdown"><div class="nav-dd-card" role="menu" aria-label="' + item.label + ' 하위 메뉴">'
       + (NAV_PRIMARY_ICON_BY_LABEL[item.label] ? '<div class="nav-dd-title" aria-hidden="true">' + item.label + '</div>' : '') + links + '</div></div>';

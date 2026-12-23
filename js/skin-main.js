@@ -2078,6 +2078,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
     function renderUsIndexBreadth(body) {
       latestHomeParticipation.us = body;
+      renderTickerVolumes();
       if (homeMarketSession().market !== 'us') return;
       renderMarketParticipation();
       // 2026-12-24 사용자 지시: 상승·하락 비율 막대는 뺐다. 집계는 '시장 방향' 판정에만 쓴다(S&P 500·나스닥 종합).
@@ -2159,13 +2160,15 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
 
         }
-        var valid = entry && entry.status === 'ok' && fresh && volume && volume.status === 'ok'
+        // last: 수집이 오래됐어도 형식이 맞는 마지막 값(지수 줄이 기준 시각과 함께 쓴다). volume은 신선할 때만.
+        var last = entry && volume && volume.status === 'ok'
           && volume.basis === 'same-time-5m-volume-sum' && volume.lookbackDays === 10
           && Number.isInteger(volume.eligible) && Number.isInteger(volume.total)
           && volume.total>0 && volume.total === entry.total && volume.eligible>0 && volume.eligible<=volume.total
           && volume.eligible/volume.total>=.95 && number(volume.current) && volume.current>=0 && number(volume.baseline) && volume.baseline>0
           && number(volume.index100) && volume.index100>=0 && Math.abs(volume.index100-volume.current/volume.baseline*100)<.000001;
-        return {label:definition[1],volume:valid ? volume : null,entry:entry, participation:ready ? participation : null,
+        var valid = last && entry.status === 'ok' && fresh;
+        return {label:definition[1],volume:valid ? volume : null,last:last && isFinite(stamp) ? {index100:volume.index100,at:stamp} : null,entry:entry, participation:ready ? participation : null,
           status:entry && (entry.status === 'stale' || !fresh) ? 'stale' : 'unavailable'};
       });
     }
@@ -2178,24 +2181,47 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       return Math.max(20, Math.ceil(deviation / 10) * 10);
     }
 
-    // 2026-12-24 사용자 요청("거래량은 좀 알고 싶은데"): 지수 줄에 최근 10거래일 같은 시각 평균 대비 거래량을 붙인다.
-    // 지금 보고 있는 시장의 지수만(코스피·코스닥 / S&P 500·나스닥·필라델피아 반도체). 값이 없거나 오래되면 줄을 넣지 않는다.
-    function renderTickerVolume(market, models) {
-      var symbols = market === 'us' ? ['SP500_INDEX', 'NASDAQ_INDEX', 'SOX'] : ['KOSPI', 'KOSDAQ'];
-      Array.prototype.forEach.call(dashboardSection.querySelectorAll('[data-ticker-volume]'), function (node) { node.remove(); });
-      symbols.forEach(function (symbol, index) {
-        var model = models[index];
-        var text = dashboardSection.querySelector('[data-ticker-symbol="' + symbol + '"] .home-ticker-text b');
-        if (!text || !model || !model.volume) return;
-        var line = document.createElement('small');
-        line.setAttribute('data-ticker-volume', '');
-        line.title = '최근 10거래일 같은 시각 5분봉 거래량 평균을 100%로 비교';
-        line.textContent = '거래량 평소의 ' + Math.round(model.volume.index100) + '%';
-        text.appendChild(line);
+    // 2026-12-24 사용자 요청("거래량은 꼭 표시"): 지수 줄에 최근 10거래일 같은 시각 평균 대비 거래량을 항상 붙인다.
+    // 장이 끝나거나 수집이 늦어도 지우지 않고 마지막 값에 기준 시각을 적는다. 받은 값은 브라우저에 남겨 다음 방문의 빈칸을 막는다.
+    var TICKER_VOLUME_KEY = 'nine_home_ticker_volume_v1';
+    var TICKER_VOLUME_SYMBOLS = { us: ['SP500_INDEX', 'NASDAQ_INDEX', 'SOX'], domestic: ['KOSPI', 'KOSDAQ'] };
+    var tickerVolumes = (function () {
+      try { return JSON.parse(localStorage.getItem(TICKER_VOLUME_KEY)) || {}; } catch (error) { return {}; }
+    })();
+    function renderTickerVolumes() {
+      Object.keys(TICKER_VOLUME_SYMBOLS).forEach(function (market) {
+        var models = homeParticipationModel(market, latestHomeParticipation[market]);
+        TICKER_VOLUME_SYMBOLS[market].forEach(function (symbol, index) {
+          var model = models[index];
+          if (model.last) tickerVolumes[symbol] = { index100: model.last.index100, at: model.last.at };
+          var saved = tickerVolumes[symbol];
+          var text = dashboardSection.querySelector('[data-ticker-symbol="' + symbol + '"] .home-ticker-text b');
+          var line = text && text.querySelector('[data-ticker-volume]');
+          if (line) line.remove();
+          if (!text || !saved || typeof saved.index100 !== 'number' || !isFinite(saved.index100) || !isFinite(saved.at)) return;
+          var time = new Date(saved.at + 9 * 3600000).toISOString(), today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+          var label = (time.slice(0, 10) === today ? '' : Number(time.slice(5, 7)) + '/' + Number(time.slice(8, 10)) + ' ') + time.slice(11, 16);
+          line = document.createElement('small');
+          line.setAttribute('data-ticker-volume', '');
+          line.title = '최근 10거래일 같은 시각 5분봉 거래량 평균을 100%로 비교 · ' + label + ' 수집';
+          line.textContent = '거래량 평소의 ' + Math.round(saved.index100) + '%';
+          if (!model.volume) {
+            var stampNode = document.createElement('i');
+            stampNode.textContent = ' · ' + label;
+            line.appendChild(stampNode);
+          }
+          text.appendChild(line);
+        });
       });
+      try { localStorage.setItem(TICKER_VOLUME_KEY, JSON.stringify(tickerVolumes)); } catch (error) { /* 저장이 막혀도 표시는 그대로 */ }
     }
-
+    // 지수 줄에는 두 시장 지수가 같이 있으므로 지금 보는 시장이 아닌 쪽 거래량도 받는다(지수 줄은 PC에만 보인다).
+    function loadOtherTickerVolume() {
+      if (!window.matchMedia('(min-width: 1101px)').matches) return;
+      if (homeMarketSession().market === 'us') loadDomesticParticipation(); else loadHomeUsIndexBreadth();
+    }
     function renderMarketParticipation() {
+      renderTickerVolumes();
 
       var target = dashboardSection.querySelector('[data-home-participation]');
 
@@ -2206,7 +2232,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       target.hidden = market === 'us' && !usRegularSessionState().open;
 
       var models = homeParticipationModel(market, (latestHomeParticipation || {})[market]);
-      renderTickerVolume(market, models);
 
       var scale = homeVolumeScale(models);
 
@@ -3253,13 +3278,29 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var HOME_TICKER_NAMES = { KOSPI: '코스피', KOSDAQ: '코스닥', KOSPI200_NIGHT: '코스피200 야간선물', NASDAQ_INDEX: '나스닥',
       SP500_INDEX: 'S&P 500', SOX: '필라델피아 반도체', NASDAQ100: '나스닥 100 선물', USDKRW: '달러 환율', VIX: 'VIX',
       WTI: 'WTI 원유', GOLD: '금', BTC: '비트코인', US10Y: '미국 10년물' };
-    function homeTickerSpark(rows) {
+    // 2026-12-24 사용자 지시 "선으로만, 중심선으로(종가)": 최근 20거래일 종가를 선으로만 그리고 전일 종가를 점선으로 깐다.
+    // 색은 옆 숫자와 같은 전일 대비 방향이다. 일봉의 마지막 값이 시세보다 늦으면 현재가로 맞춘다.
+    function homeTickerSpark(rows, price, change) {
       var values = (rows || []).slice(-20).map(function (row) { return Number(row && row.close); }).filter(function (v) { return isFinite(v) && v > 0; });
       if (values.length < 2) return '';
-      var min = Math.min.apply(null, values), span = Math.max.apply(null, values) - min || 1;
-      var points = values.map(function (v, i) { return (i * 100 / (values.length - 1)).toFixed(1) + ',' + (27 - (v - min) * 24 / span).toFixed(1); }).join(' ');
-      var tone = values[values.length - 1] >= values[0] ? 'home-positive' : 'home-negative';
-      return '<svg class="' + tone + '" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,30 ' + points + ' 100,30"/><polyline points="' + points + '"/></svg>';
+      var base = price != null && change != null ? price - change : null;
+      if (price != null) {
+        // 오늘 봉이 아직 없으면(마지막 봉 = 전일 종가) 뒤에 붙이고, 있으면 그 봉을 현재가로 바꾼다.
+        if (base != null && change && Math.abs(values[values.length - 1] - base) <= Math.abs(base) * 1e-5) values = values.concat(price).slice(-20);
+        else values[values.length - 1] = price;
+      }
+      var all = base == null ? values : values.concat(base);
+      var min = Math.min.apply(null, all), span = Math.max.apply(null, all) - min || 1;
+      var y = function (v) { return (27 - (v - min) * 24 / span).toFixed(1); };
+      var points = values.map(function (v, i) { return (i * 100 / (values.length - 1)).toFixed(1) + ',' + y(v); }).join(' ');
+      return '<svg class="' + homeTone(change) + '" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">'
+        + (base == null ? '' : '<line x1="0" x2="100" y1="' + y(base) + '" y2="' + y(base) + '"/>') + '<polyline points="' + points + '"/></svg>';
+    }
+    // 지수는 자기 차트로, 차트가 없는 항목은 그 값이 있는 시장지표 탭으로 연다(전부 국내 시장지표로 가던 문제 수정).
+    var HOME_TICKER_CHARTS = { KOSPI: 'INDEX:KOSPI', KOSDAQ: 'INDEX:KOSDAQ', NASDAQ_INDEX: 'INDEX:NASDAQ_INDEX', SP500_INDEX: 'INDEX:SP500_INDEX', SOX: 'INDEX:SOX', BTC: 'CRYPTO:BTC' };
+    function homeTickerHref(symbol) {
+      if (HOME_TICKER_CHARTS[symbol]) return '/page/stock-search?code=' + encodeURIComponent(HOME_TICKER_CHARTS[symbol]);
+      return '/pages/kospi-futures?tab=' + (symbol === 'KOSPI200_NIGHT' ? 'domestic' : 'global');
     }
     function renderHomeTicker(bySymbol, market) {
       var grid = dashboardSection.querySelector('.home-widget-grid');
@@ -3276,13 +3317,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var item = bySymbol[symbol] || {};
         var price = homeNum(item.price), change = homeNum(item.change), rate = homeNum(item.change_rate);
         var sign = change > 0 ? '+' : change < 0 ? '−' : '';
-        return '<a class="home-ticker-item' + (index ? '' : ' is-main') + '" href="/pages/kospi-futures" data-ticker-symbol="' + symbol + '" title="최근 20거래일 흐름">'
-          + '<span class="home-ticker-chart">' + homeTickerSpark(item.chart) + '</span>'
+        return '<a class="home-ticker-item' + (index ? '' : ' is-main') + '" href="' + homeTickerHref(symbol) + '" data-ticker-symbol="' + symbol + '" title="최근 20거래일 종가 · 점선은 전일 종가">'
+          + '<span class="home-ticker-chart">' + homeTickerSpark(item.chart, price, change) + '</span>'
           + '<span class="home-ticker-text"><b>' + HOME_TICKER_NAMES[symbol] + '</b>'
           + '<strong>' + (price == null ? '-' : price.toLocaleString('ko-KR', { maximumFractionDigits: 2 })) + '</strong>'
           + '<em class="' + homeTone(change) + '">' + (change == null || rate == null ? '-'
             : sign + Math.abs(change).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + ' (' + Math.abs(rate).toFixed(2) + '%)') + '</em></span></a>';
       }).join('');
+      renderTickerVolumes();
     }
 
     function renderHomeIndices(items) {
@@ -3429,11 +3471,13 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     loadHomeIndices();
     loadHomeSessionCharts();
     loadHomeIndexBreadth();
+    loadOtherTickerVolume();
     setInterval(function () {
       if (document.hidden) return;
       loadHomeIndices();
       loadHomeSessionCharts();
       loadHomeIndexBreadth();
+      loadOtherTickerVolume();
     }, 60 * 1000);
 
 

@@ -14,7 +14,7 @@
   --read-body: #484848;
   --read-sub: #767676;
   --read-strong: #000;
-  --read-panel: #EEF4F1;
+  --read-panel: #FAF8F3; /* 2026-12-24 사용자 지시: 표 머리·상자의 옅은 청록 대신 */
   --read-rule: #e5e5e5;
   --read-gap: 1em;
   --read-line: 1.8;

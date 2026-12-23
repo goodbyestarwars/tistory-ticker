@@ -412,21 +412,24 @@ html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section :is(.he-roun
   html body#tt-body-index section.home-briefing-section.he-section.has-learn .home-briefing-card .post-title { display: block; margin: 0; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; line-height: 1.45; }
   html body#tt-body-index section.home-briefing-section.he-section.has-learn .home-briefing-card > :is(.post-excerpt, .post-footer, .post-tags, .he-rise) { display: none; }
   /* 2026-12-24 사용자 지시: 경제이야기는 화살표로 넘기는 큰 카드(두 줄), 이 블록은 홈 맨 아래. */
-  html body#tt-body-index section.home-briefing-section.he-section.has-learn > nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-auto-columns: calc((100% - 24px) / 3); gap: 12px; }
+  html body#tt-body-index section.home-briefing-section.he-section.has-learn > nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-auto-columns: calc((100% - 36px) / 4); gap: 12px; }
   /* 경제이야기를 옮긴 뒤에도 푸터 두 칸이 화면 폭을 넘지 않게 한다. */
   html body#tt-body-index .site-footer:not(:has(> .site-footer-learn)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 /* 2026-12-24 사용자 지시 "빈 공간이 많다": 두 단 칸도 지수·종목판과 같은 안쪽 여백을 쓰고 제목 줄을 줄인다. */
 @media (min-width: 1101px) {
-  html body#tt-body-index section.home-briefing-section.he-section.has-learn { --card-pad-override: 14px 18px; }
+  html body#tt-body-index section.home-briefing-section.he-section.has-learn { --card-pad-override: 24px 22px; }
   html body#tt-body-index section.home-briefing-section.he-section.has-learn :is(.he-section, .site-footer-learn, .home-section-heading) .he-head,
-  html body#tt-body-index section.home-briefing-section.he-section.has-learn .he-head { align-items: center; margin-bottom: 10px; }
+  html body#tt-body-index section.home-briefing-section.he-section.has-learn .he-head { align-items: flex-start; margin-bottom: 16px; }
+  /* 두 제목의 윗줄을 맞춘다. 카드는 왼쪽 글 목록(8줄) 높이에 맞게 낮춘다. */
+  html body#tt-body-index section.home-briefing-section.he-section.has-learn > nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card { aspect-ratio: 1 / 1.05; padding: 14px 12px; }
+  html body#tt-body-index section.home-briefing-section.he-section.has-learn > nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card .learn-art { width: 58%; }
   html body#tt-body-index section.home-briefing-section.he-section.has-learn .he-head-copy > p { margin-top: 2px; }
   html body#tt-body-index section.home-briefing-section.he-section.has-learn .he-eyebrow { display: none; }
 }
 @media (min-width: 1400px) {
-  html body#tt-body-index section.home-briefing-section.he-section.has-learn > nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-auto-columns: calc((100% - 36px) / 4); }
+  html body#tt-body-index section.home-briefing-section.he-section.has-learn > nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-auto-columns: calc((100% - 48px) / 5); }
 }
 @media (min-width: 1700px) {
-  html body#tt-body-index section.home-briefing-section.he-section.has-learn > nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-auto-columns: calc((100% - 48px) / 5); }
+  html body#tt-body-index section.home-briefing-section.he-section.has-learn > nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid { grid-auto-columns: calc((100% - 60px) / 6); }
 }
