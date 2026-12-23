@@ -14,9 +14,7 @@
   var CONTAINER_SELECTOR = '#sector-dashboard';
   // 2026-08-14 요청: 사이트 곳곳의 Groq AI 요약 상자 제목이 "참고의견"/"종합 요약"/"요약"으로
   // 제각각이라는 지적 - js/kospi-futures.js 등이 이미 쓰는 "참고의견" + 말풍선 아이콘으로 통일.
-  var SD_AI_ICON = '<svg class="sn-ai-badge-icon" width="12" height="12" viewBox="0 0 24 24"'
-    + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
-    + ' aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  var SD_AI_ICON = window.NineUI && window.NineUI.icon ? window.NineUI.icon('chat', 'sn-ai-badge-icon', 12) : '';
   // GAS 배치 조회는 실측 8.6~9.2초: 8초 제한은 정상 응답도 버렸다.
   var FETCH_TIMEOUT_MS = 20000;
   // VM/GAS의 공통 도메인 계약에 맞춰 최대 300개씩 순차 조회한다.

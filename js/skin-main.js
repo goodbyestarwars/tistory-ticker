@@ -1380,8 +1380,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         return '<section class="home-dashboard home-editorial-page" aria-label="오늘의 시장 상황판">'
         + '<div class="home-market-toolbar">'
         + '<div class="home-market-switch" role="tablist" aria-label="메인 시장 전환">'
-        + '<button type="button" data-world-markets-open aria-label="전 세계 증시" aria-haspopup="dialog"><span class="home-market-switch-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></span><span>전 세계 증시</span></button>'
-        + '<button type="button" data-home-market-switch="domestic" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇰🇷</span><span>한국증시</span></button><button type="button" data-home-market-switch="us" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇺🇸</span><span>미국증시</span></button><button type="button" data-home-market-switch="closed" role="tab"><span class="home-market-switch-icon" aria-hidden="true">📅</span><span>휴장</span></button>'
+        + '<button type="button" data-world-markets-open aria-label="전 세계 증시" aria-haspopup="dialog"><span class="home-market-switch-icon" aria-hidden="true">' + window.NineUI.icon('world') + '</span><span>전 세계 증시</span></button>'
+        + '<button type="button" data-home-market-switch="domestic" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇰🇷</span><span>한국증시</span></button><button type="button" data-home-market-switch="us" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇺🇸</span><span>미국증시</span></button><button type="button" data-home-market-switch="closed" role="tab"><span class="home-market-switch-icon" aria-hidden="true">' + window.NineUI.icon('calendar') + '</span><span>휴장</span></button>'
         + '</div><div class="home-switch-countdown" hidden role="timer" aria-live="off"></div></div>'
         + '<section class="home-closed-page" data-home-closed-page aria-label="시장 휴장" hidden>'
         + '<div class="home-closed-lead"><div class="home-closed-kicker"><span>MARKET CLOSED NOTE</span><div class="home-closed-title-row">'
@@ -4075,7 +4075,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     } else {
       briefing = document.createElement('section');
       briefing.className = 'home-briefing-section';
-      briefing.innerHTML = '<div class="home-section-heading"><div><strong><svg class="briefing-title-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <rect width="16" height="20" x="4" y="2" rx="2" /> <path d="M9.5 8h5" /> <path d="M9.5 12H16" /> <path d="M9.5 16H14" /> </svg> 시장 이야기</strong>'
+      briefing.innerHTML = '<div class="home-section-heading"><div><strong>' + window.NineUI.icon('news', 'briefing-title-icon') + ' 시장 이야기</strong>'
         + '<span>투자 판단에 필요한 핵심 해석</span></div></div>'
         + '<div class="home-card-state">최신 시장 이야기를 확인하는 중입니다.</div>'
         + '<a class="home-briefing-more" href="/category/마켓 브리핑"><span>브리핑 아카이브</span><strong>시장 이야기</strong><i aria-hidden="true">→</i></a>';

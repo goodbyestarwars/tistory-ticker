@@ -113,42 +113,20 @@
   // 2026-10-03 사용자 요청(참고 이미지: 호버하면 아래로 둥근 카드가 펼쳐지고 항목마다 둥근 아이콘 타일):
   // PC(721px 이상)에서는 2차 메뉴 줄 대신 1차 메뉴 아래에 하위 메뉴 카드(.nav-dropdown)를 띄운다.
   // 모바일은 예전처럼 2차 메뉴 줄을 쓴다(카드는 CSS로 숨긴다).
-  // 2026-12-24 사용자 지시("3D 아이콘으로"): Microsoft Fluent Emoji 3D(MIT, legal/fluent-emoji-license.txt)를 96px webp로 줄여
-  // img/menu-3d/<키>.webp에 둔다. 그림이 없는 키만 아래 선 아이콘(Lucide)으로 그린다.
-  var NAV_ICON_IMAGES = ['briefing', 'news', 'map', 'temp', 'indicators', 'stocks', 'analysis', 'pattern', 'strategy', 'independentChart',
-    'averaging', 'nasdaqFx', 'autoTrader', 'tradingTool', 'settings', 'health', 'indexCompare'];
-  var NAV_ICON_PATHS = {
-    valuation: '<circle cx="12" cy="12" r="10" fill="none" stroke="none"/><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
-    dot: '<circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>'
-  };
-  function navIconHtml(key) {
-    if (NAV_ICON_IMAGES.indexOf(key) >= 0) {
-      return '<img src="https://goodbyestarwars.github.io/tistory-ticker/img/menu-3d/' + key + '.webp" alt="" width="30" height="30" decoding="async">';
-    }
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + NAV_ICON_PATHS[key] + '</svg>';
-  }
+  // 메뉴 아이콘은 js/skin-shell.js NineUI.icon(UIcons) 한 곳에서 그린다. 메뉴 키와 아이콘 이름이 다른 것만 적는다.
+  var NAV_ICON_NAMES = { stocks: 'ranking', independentChart: 'stocks', nasdaqFx: 'exchange', autoTrader: 'wallet' };
+  function nineIcon(name) { return window.NineUI && window.NineUI.icon ? window.NineUI.icon(name) : ''; }
+  function navIconHtml(key) { return nineIcon(NAV_ICON_NAMES[key] || key); }
 
 
   // 2026-12-08 사용자 요청("이 메뉴들 아이콘으로 변경, 선택하면 물결 모양으로 파동"): 1차 메뉴를 상단 툴바
-  // (알림·글쓰기·설정·로그아웃)와 같은 원형 테두리 라인 아이콘으로 바꾼다. Lucide(ISC) 24x24 격자, 선만 쓴다.
+  // (알림·글쓰기·설정·로그아웃)와 같은 원형 아이콘으로 바꾼다(그림은 2026-12-24부터 공통 NineUI.icon).
   // 글자(.nav-item-label)는 DOM에 그대로 둔다 - 스크린리더·툴팁·모바일 활성 라벨과 home-mobile-tabs.js가 읽는다.
-  var NAV_PRIMARY_ICONS = {
-    home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-    market: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
-    stocks: '<path d="M9 5v4"/><rect width="4" height="6" x="7" y="9" rx="1"/><path d="M9 15v2"/><path d="M17 3v2"/><rect width="4" height="8" x="15" y="5" rx="1"/><path d="M17 13v3"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/>',
-    tools: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-    calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
-    chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
-    my: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-    admin: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'
-  };
   // 1차 메뉴 이름 → 아이콘(NAV_ALL 항목 문구는 테스트·다른 화면이 그대로 찾으므로 손대지 않는다).
   var NAV_PRIMARY_ICON_BY_LABEL = { '홈': 'home', '시장': 'market', '종목': 'stocks', '투자도구': 'tools', '캘린더': 'calendar', '대화방': 'chat', 'MY': 'my', '관리자': 'admin' };
   function primaryIconHtml(item) {
-    var paths = NAV_PRIMARY_ICONS[NAV_PRIMARY_ICON_BY_LABEL[item.label]];
-    if (!paths) return '';
-    return '<span class="nav-primary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
-      + ' stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg></span>';
+    var svg = nineIcon(NAV_PRIMARY_ICON_BY_LABEL[item.label]);
+    return svg ? '<span class="nav-primary-icon" aria-hidden="true">' + svg + '</span>' : '';
   }
   // 원형 아이콘 메뉴 전용 스타일(PC·모바일·다크). skin.html 고정본을 건드리지 않고 여기서 한 번만 붙인다.
   (function loadNavIconCss() {
@@ -212,13 +190,13 @@
   var SEARCH_HTML = ''
     + '<div class="nav-search-wrap">'
     + '<div class="nav-search-input-wrap">'
-    + '<button type="button" class="nav-search-icon" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 5 5"></path></svg></button>'
+    + '<button type="button" class="nav-search-icon" aria-label="검색">' + nineIcon('search') + '</button>'
     + '<input type="text" id="navSearchInput" class="nav-search-input" placeholder="삼성전자 · NVDA 검색"'
     + ' aria-label="전체 종목 검색" autocomplete="off" />'
     + '</div>'
     // 2026-10-03 사용자 요청("검색창을 이렇게 혁신적으로 키워버리자"): 검색창을 누르면 화면 위쪽에 큰 검색 패널이
     // 펼쳐지고(입력 크게, 닫기 버튼, 바로가기 칩) 자동완성·즐겨찾기·최근 검색이 그 안에 나온다. 평소에는 칩·닫기가 숨는다.
-    + '<button type="button" class="nav-search-close" aria-label="검색 닫기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>'
+    + '<button type="button" class="nav-search-close" aria-label="검색 닫기">' + nineIcon('close') + '</button>'
     + '<div class="nav-search-chips" aria-label="주요 지수">'
     + '<a href="/page/stock-search?code=INDEX%3AKOSPI">코스피</a>'
     + '<a href="/page/stock-search?code=INDEX%3AKOSDAQ">코스닥</a>'
