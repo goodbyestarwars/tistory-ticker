@@ -1,0 +1,23 @@
+/* 시장지표 > 미국 ETF 탭 (js/us-etf-returns.js). */
+#us-etf-returns[hidden] { display: none; }
+#us-etf-returns .etf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 12px; }
+#us-etf-returns .etf-title { font: 700 17px/1.4 var(--font-title, serif); }
+#us-etf-returns .etf-meta { font-size: 12px; color: #8993a1; }
+#us-etf-returns .etf-wrap { width: 100%; min-width: 0; overflow-x: auto; }
+#us-etf-returns .etf-table { width: 100%; min-width: 480px; margin-top: 8px; border-collapse: collapse; table-layout: fixed; font-family: var(--font-ui, "Pretendard Variable", Pretendard, sans-serif); }
+#us-etf-returns .etf-table :is(th, td) { padding: 9px 6px; border: 0; border-bottom: 1px solid rgba(var(--np-ink, 26, 26, 26), .09); line-height: 1.35; vertical-align: middle; text-align: right; white-space: nowrap; font-size: 13px; }
+#us-etf-returns .etf-table thead th { font-size: 11px; font-weight: 600; color: #7b8593; }
+#us-etf-returns .etf-table tbody td { font-weight: 600; }
+#us-etf-returns .etf-table :is(th, td):first-child { width: 28%; text-align: left; }
+#us-etf-returns .etf-table .hmb-etf-name { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+#us-etf-returns .etf-table .hmb-etf-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #8993a1; font-weight: 500; }
+#us-etf-returns .etf-table .etf-up { color: var(--num-up); }
+#us-etf-returns .etf-table .etf-down { color: var(--num-down); }
+#us-etf-returns .etf-table .etf-flat { color: #7b8593; }
+html.dark #us-etf-returns .etf-table :is(th, td) { border-bottom-color: var(--dk-line); }
+html.dark #us-etf-returns .etf-table thead th { color: var(--dk-mute); }
+@media (max-width: 720px) {
+  #us-etf-returns .etf-table :is(th, td) { padding: 8px 3px; font-size: 11px; }
+  #us-etf-returns .etf-table .hmb-etf-name { flex-direction: column; align-items: flex-start; gap: 1px; }
+  #us-etf-returns .etf-table .hmb-etf-name span { max-width: 100%; }
+}
