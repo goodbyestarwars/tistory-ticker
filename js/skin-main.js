@@ -1399,7 +1399,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         + '<div class="hmb2-market-ratios" data-domestic-ratios>'
         + '<div class="hmb2-temp" data-domestic-ratio="KOSPI"><dt>코스피</dt><dd>데이터 확인 중</dd></div>'
         + '<div class="hmb2-temp" data-domestic-ratio="KOSDAQ"><dt>코스닥</dt><dd>데이터 확인 중</dd></div></div>'
-        + '<div class="hmb2-market-ratios" data-us-ratios hidden><div data-us-ratio="SP500"><dt>S&amp;P 500</dt><dd>데이터 확인 중</dd></div><div data-us-ratio="NASDAQ"><dt>나스닥 종합</dt><dd>데이터 확인 중</dd></div><div data-us-ratio="SOX"><dt>필라델피아 반도체</dt><dd>데이터 확인 중</dd></div><span class="hmb2-breadth-total" data-us-breadth-meta>지수 구성종목 · 지연시세</span></div>'
         + '<div class="hmp-basis hmp-note" data-participation-basis></div>'
         + '</dl>'
         // 2026-11-04 주도/주의 업종: 시장 방향·상승/하락 바로 아래(미국 모드). /us-sector-rotation(ETF 확정 일봉) 값만 쓴다.
@@ -1509,7 +1508,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-us-summary';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-us-breadth-off';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -1630,8 +1629,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (secondaryMarketStatus) secondaryMarketStatus.hidden = true;
       var domesticRatios = dashboardSection.querySelector('[data-domestic-ratios]');
       if (domesticRatios) domesticRatios.hidden = isUs;
-      var usRatios = dashboardSection.querySelector('[data-us-ratios]');
-      if (usRatios) usRatios.hidden = !isUs || !!(usSession && !usSession.open);
       if (investorTrend) investorTrend.hidden = isUs;
       if (nightFutures) nightFutures.hidden = !isUs;
       // 미국 모드: 선물·업종 패널과 글로벌 지표 패널이 기존 '시장 요약'(핵심 지표) 칸을 대신한다. 국내 모드는 그대로.
@@ -2078,24 +2075,12 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       latestHomeParticipation.us = body;
       if (homeMarketSession().market !== 'us') return;
       renderMarketParticipation();
-      var notes = [];
+      // 2026-12-24 사용자 지시: 상승·하락 비율 막대는 뺐다. 집계는 '시장 방향' 판정에만 쓴다(S&P 500·나스닥 종합).
       var ratios = [];
-      ['SP500', 'NASDAQ', 'SOX'].forEach(function (key) {
+      ['SP500', 'NASDAQ'].forEach(function (key) {
         var entry = body && body.byIndex && body.byIndex[key];
-        var label = key === 'SP500' ? 'S&P 500' : key === 'SOX' ? '필라델피아 반도체' : '나스닥 종합';
-        var row = dashboardSection.querySelector('[data-us-ratio="' + key + '"]');
-        var valid = entry && entry.status !== 'unavailable' && typeof entry.total === 'number' && entry.total > 0;
-        renderHomeBreadthEntry(row, escapeHomeHtml(label), valid ? entry : null, false);
-        if (valid) {
-          if (entry.missing) notes.push(label + ' 결측 ' + entry.missing + '종목');
-          if (entry.status === 'stale') notes.push(label + ' 갱신 지연');
-          // 시장 방향은 S&P 500·나스닥 종합 두 지수 기준이다. 업종 지수(SOX)는 표시만 한다.
-          if (entry.status === 'ok' && key !== 'SOX') ratios.push(entry.up / entry.total);
-          if (row) row.title = 'TradingView 지수 구성종목 · 지연시세 · 수집 ' + (entry.retrievedAt || '확인 중');
-        }
+        if (entry && entry.status === 'ok' && typeof entry.total === 'number' && entry.total > 0) ratios.push(entry.up / entry.total);
       });
-      var meta = dashboardSection.querySelector('[data-us-breadth-meta]');
-      if (meta) meta.textContent = 'TradingView · 지연시세(최대 15분) · 2분 캐시' + (notes.length ? ' · ' + notes.join(' · ') : '');
       if (usRegularSessionState().open) {
         // Two index breadth ratios are averaged; overlapping constituents are not presented as a combined stock count.
         if (ratios.length === 2) {
