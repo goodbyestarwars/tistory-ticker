@@ -1,3 +1,10 @@
+## 2026-12-24 검색기 화면: 종목이 첫 화면에 오게 정리
+
+- 목적: 사용자 "UI 가 조금 마음에 안든다"·시안 확인 뒤 "이대로 적용". 긴 설명과 여러 줄 버튼 때문에 종목이 아래로 밀려 있었다.
+- 변경: `js/scanner-terminal.js`·`css/scanner-terminal.css`(한 줄 메뉴+후보 수, 접는 규칙 요약, 첫 종목 자동 선택, 모바일 카드 차트·버튼, 상자 한 겹), `js/pattern-scan.js`(예상 손절·익절, 차트 6개월로 열기), 공통 `NineUI.krxPrice`·`NineChartData.preferRange` 추가, `style.css` 전역 카드 목록에서 검색기 차트 제외. 호가·차트 기능과 검색 조건·주문은 그대로.
+- 검증: 12/23 실제 스캔 응답으로 PC 1440·모바일 375, 라이트·다크, 후보 0·조회 실패·자동매매 보기 확인. 검색기 테스트와 `qa_scanner_inline_chart.py` 통과. `test_us_chart_ranges.js`는 수정 전부터 실패.
+- 배포: master → Pages. 기록은 [검색기 대장](SCANNER_CHANGELOG.md) SCN-20261224-UI.
+
 ## 2026-12-24 새 검색기 4개 모의 기록 누락 수정
 
 - 목적: 사용자 지시 "모의기록 쌓아". 새 기록기를 만들지 않고 기존 추적(`pattern_tracks` → `exit_plan.track_summary` → 검색기 화면 '실제 추적')을 고쳐 쓴다.

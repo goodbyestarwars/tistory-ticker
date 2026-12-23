@@ -208,11 +208,11 @@
   // 연구 권장 매도(2026-12-09, 시험 2025-07~2026-08 실제 거래, 20일 거래대금 10억 이상, 비용 0.7% 차감). 주문·자동매매에는 연결하지 않는다.
   var RESEARCH_EXIT = {
     // 2026-12-23 사용자 지시: 단타/스윙/중장기 3종(docs/SCANNER_THREE_STUDY_2026-12-23.md). 고가·저가 체결, 비용 0.25%. buysDrop: 급락 다음 날 사는 검색기라 하락장 금지 문구 대신 별도 안내.
-    sectorRebound:{buysDrop:true,horizon:'단타 최대 3일',exit:'다음 날 시가 매수 · 손절 -8%(저가가 닿으면) · 익절 +20%(고가가 닿으면 전량) · 최대 3거래일, 못 팔면 3일째 종가',result:'5년 5,026건 · 거래당 +3.0% · 승률 64% · 6년 모두 플러스(아무 종목 -0.5%) · 고르는 데 쓰지 않은 2026-11-19~12-22 76건 +2.8%'},
-    sectorTurn:{buysDrop:true,horizon:'스윙 최대 10일',exit:'다음 날 시가 매수 · 손절 -8%(저가가 닿으면) · 익절 +20%(고가가 닿으면 전량) · 최대 10거래일, 못 팔면 10일째 종가',result:'5년 2,065건 · 거래당 +3.8% · 승률 54% · 6년 모두 플러스(아무 종목 -0.7%) · 고르는 데 쓰지 않은 2026-11-19~12-22 45건 +13.4%(급락 한 번에 몰린 값)'},
-    fanLeader:{horizon:'중장기 최대 60일',exit:'다음 날 시가 매수 · 손절 -8%(저가가 닿으면) · 익절 없이 최고가에서 -20%면 매도 · 최대 60거래일',result:'5년 657건 · 거래당 +4.7% · 승률 29% · 이길 때 +35%, 질 때 -8% · 6년 모두 플러스(아무 종목 -1.2%) · 2026-11-19~12-22에는 신호가 없어 최근 확인은 아직 못 함'},
+    sectorRebound:{plan:{stop:8,take:20,days:3,avg:3.0,win:64},buysDrop:true,horizon:'단타 최대 3일',exit:'다음 날 시가 매수 · 손절 -8%(저가가 닿으면) · 익절 +20%(고가가 닿으면 전량) · 최대 3거래일, 못 팔면 3일째 종가',result:'5년 5,026건 · 거래당 +3.0% · 승률 64% · 6년 모두 플러스(아무 종목 -0.5%) · 고르는 데 쓰지 않은 2026-11-19~12-22 76건 +2.8%'},
+    sectorTurn:{plan:{stop:8,take:20,days:10,avg:3.8,win:54},buysDrop:true,horizon:'스윙 최대 10일',exit:'다음 날 시가 매수 · 손절 -8%(저가가 닿으면) · 익절 +20%(고가가 닿으면 전량) · 최대 10거래일, 못 팔면 10일째 종가',result:'5년 2,065건 · 거래당 +3.8% · 승률 54% · 6년 모두 플러스(아무 종목 -0.7%) · 고르는 데 쓰지 않은 2026-11-19~12-22 45건 +13.4%(급락 한 번에 몰린 값)'},
+    fanLeader:{plan:{stop:8,trail:20,days:60,avg:4.7,win:29},horizon:'중장기 최대 60일',exit:'다음 날 시가 매수 · 손절 -8%(저가가 닿으면) · 익절 없이 최고가에서 -20%면 매도 · 최대 60거래일',result:'5년 657건 · 거래당 +4.7% · 승률 29% · 이길 때 +35%, 질 때 -8% · 6년 모두 플러스(아무 종목 -1.2%) · 2026-11-19~12-22에는 신호가 없어 최근 확인은 아직 못 함'},
     // 2026-12-12 사용자 승인("띄워"): 낙폭과대 반등. 이 항목만 고가·저가 체결·비용 0.25% 연구(scripts/research/daytrade_one_indicator_search.py)다.
-    oversoldRebound:{horizon:'단타 최대 3일',exit:'다음 날 시가 매수 · 손절 -10%(저가가 닿으면) · 익절 +20%(고가가 닿으면 전량) · 최대 3거래일, 못 팔면 3일째 종가',result:'5년 13,012건 · 거래당 +1.4% · 승률 56% · 학습 2021~24 +1.34% / 시험 2025~26 +1.45% · 6년 모두 플러스 · 2026-09~12 실제 검출(시총 3,000억↑) 1,235건 거래당 +3.1% (고가·저가 체결, 비용 0.25% · 5년 자료는 현재 상장 종목만)'},
+    oversoldRebound:{plan:{stop:10,take:20,days:3,avg:1.4,win:56},horizon:'단타 최대 3일',exit:'다음 날 시가 매수 · 손절 -10%(저가가 닿으면) · 익절 +20%(고가가 닿으면 전량) · 최대 3거래일, 못 팔면 3일째 종가',result:'5년 13,012건 · 거래당 +1.4% · 승률 56% · 학습 2021~24 +1.34% / 시험 2025~26 +1.45% · 6년 모두 플러스 · 2026-09~12 실제 검출(시총 3,000억↑) 1,235건 거래당 +3.1% (고가·저가 체결, 비용 0.25% · 5년 자료는 현재 상장 종목만)'},
     liveFlow:{horizon:'단타 2~3일',exit:'손절 -3% · 익절 없이 최대 3일 · +5% 뒤 고점 종가 -5% 이탈 시 정리',result:'검증 약함: 무작위와 거의 같음(거래당 0~+0.3%)'},
     sideBreakout:{horizon:'단타~스윙 · 최대 20일',exit:'손절 -3%(종가 아래 마감 뒤 다음 날 시가 미회복) · 익절 +15% · 최대 20일',result:'단타 조건(변동성 6.6%↑·5일 +22.5%↑) 통과 신호만 후보 · 시험 128건 · 거래당 +0.9% · 승률 45% · 손익비 1.4 (조건 없이 사면 학습·검증 거래당 -1.3%·-1.4%) · 자동매매도 12-10 이후 매수분부터 같은 규칙'},
     trendBreakout:{horizon:'스윙 1~2주',exit:'신호일 저가 종가 이탈 시 손절 · 익절 없이 최대 10일',result:'시험 291건 · 거래당 +1.6% · 승률 37% · 손익비 2.1'},
@@ -224,7 +224,18 @@
     pullbackRebreak:{horizon:'중장기 3주 이상',exit:'손절 -20% · 익절 없이 최대 250일',result:'시험 90건 · 거래당 +16.9% · 승률 41% · 손익비 3.4 (과거 자료 모의 계산 · 2025년 하반기 이후 신호는 250일이 안 차 2026-11-12 종가로 계산 · 1~2주 보유로는 우위 없음)'}
   };
   function researchExitHtml(key){var r=RESEARCH_EXIT[key];if(!r)return '';
-    return '<p class="ps-state-meaning ps-research-exit"><b>연구 권장 · '+escapeHtml(r.horizon)+'</b> '+escapeHtml(r.exit)+'<br><small>'+escapeHtml(r.result)+(r.buysDrop?' · 급락한 다음 날 사는 검색기라 추가 하락 위험이 큼':' · 하락장(KOSPI 60일선 아래) 단타·스윙 매수 금지')+' · 연구 결과이며 주문 신호 아님</small></p>';}
+    return '<p class="ps-state-meaning ps-research-exit"><b>연구 권장 · '+escapeHtml(r.horizon)+'</b> '+escapeHtml(r.exit)+'<br><small>'+escapeHtml(r.result)+(r.buysDrop?' · 급락한 다음 날 사는 검색기라 추가 하락 위험이 큼':'')+' · 연구 결과이며 주문 신호 아님</small></p>';}
+  // 2026-12-24 화면 개선: 규칙 숫자(plan)로 기준일 종가 기준 예상 손절가·익절가를 만든다. 실제 기준은 다음 날 시가라 화면에는 항상 '예상'으로 적는다.
+  function expectedLevels(price,key){
+    var p=(RESEARCH_EXIT[key || activeTab] || {}).plan;price=Number(price);
+    if(!p || !(price>0) || !global.NineUI || !global.NineUI.krxPrice)return null;
+    return {stopPct:-p.stop,stop:global.NineUI.krxPrice(price*(1-p.stop/100)),takePct:p.take || null,take:p.take?global.NineUI.krxPrice(price*(1+p.take/100)):null,trailPct:p.trail || null};
+  }
+  function expectedLevelsHtml(price){
+    var x=expectedLevels(price);if(!x)return '';
+    return '<div class="ps-levels"><div><small>예상 손절 '+x.stopPct+'%</small><b class="is-down">'+fmt(x.stop)+'</b></div>'
+      +(x.take?'<div><small>예상 익절 +'+x.takePct+'%</small><b class="is-up">'+fmt(x.take)+'</b></div>':'<div><small>익절 없이 보유</small><b>최고가 -'+x.trailPct+'%면 매도</b></div>')+'</div>';
+  }
   // Original descriptors/detectors remain available; only the menu is consolidated.
   var MENU_TABS = [
     {key:'liveFlow',label:'거래량·가격 회복',sources:['ninepayLive','volumeBreakout']},
@@ -329,7 +340,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         date: it.date || '', scannedAt: it.scannedAt || it.sampleAt || it.at || d.scanned_at || '', status: r.publicStatus ? r.publicStatus.key : '',
         keys: (r.members || []).map(function (m) { return m.key; }), members: (r.members || []).map(function (m) { var i = m.item || {}; return { key: m.key, stale: !!i._observationStale, at: i.sampleAt || i.at || i.lastObservedAt || null }; }), support: d.support == null ? null : Number(d.support), resistance: d.resistance == null ? null : Number(d.resistance),
         invalidation: (it.signalReview || {}).invalidationPrice == null ? null : Number((it.signalReview || {}).invalidationPrice),
-        lines: plainLines(it), reasons: (it.reasons || d.reasons || []).slice(0, 6), manual: !!(r.publicStatus && r.publicStatus.key === 'research') };
+        levels: expectedLevels(it.price), lines: plainLines(it), reasons: (it.reasons || d.reasons || []).slice(0, 6), manual: !!(r.publicStatus && r.publicStatus.key === 'research') };
     });
   }
   function terminalLive() {
@@ -545,6 +556,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         list.innerHTML = '<div class="ps-error">' + escapeHtml((err && err.message) || '스캔 결과를 불러오지 못했어요.')
           + '<button type="button" class="ps-retry" id="psRetry">다시 조회</button></div>';
         var retry = list.querySelector('#psRetry');
+        emitTerminal('nine-scanner-list', {});   // 기준일 문구·메뉴도 실패 상태로 다시 그리게 한다.
         if (retry) retry.addEventListener('click', function () {
           retry.disabled = true;
           retry.textContent = '조회 중...';
@@ -1414,10 +1426,10 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         && s.branches.every(function (b) { return b === 'A' || b === 'B'; });
     });
   }
-  function shapeSelection() {
+  function shapeSelection(key) {
     var s=scanData && scanData.shapeSelection;
     return s && s.version==='shape-selection-v1' && s.mode==='observation' && s.orderAuthorized===false &&
-      s.status==='ok' && s.coverage && Number.isFinite(s.coverage.universe) && Number.isFinite(s.coverage.eligible) && s.groups && Array.isArray(s.groups[activeTab]) ? s : null;
+      s.status==='ok' && s.coverage && Number.isFinite(s.coverage.universe) && Number.isFinite(s.coverage.eligible) && s.groups && Array.isArray(s.groups[key || activeTab]) ? s : null;
   }
   // 상대강도(KOSPI·KOSDAQ 두 지수 모두 대비) 필터 안내. 지수 결측이면 걸러내지 않았음을 밝힌다.
   function myWayCopy(selection, key) {
@@ -1781,9 +1793,11 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     // 기준일 종가는 비교 기준으로 남기고, 공통 실시간 조회(patchLivePrices)가 오면 현재가와 기준 대비 %로 바꾼다.
     var basisAttr=r.price!=null && Number(r.price)>0?' data-scan-price="'+escapeHtml(r.price)+'" data-scan-day="'+escapeHtml(day)+'"'
       +' data-sup="'+escapeHtml(d.support==null?'':d.support)+'" data-res="'+escapeHtml(d.resistance==null?'':d.resistance)+'"':'';
-    return '<article class="ps-state-row ps-pick" data-code="'+escapeHtml(r.code)+'"'+basisAttr+'>'
+    var levels=expectedLevelsHtml(it.price),facts=levels && d.promotedEdge?(d.reasons || []).slice(1,-1).join(' · '):'';
+    return '<article class="ps-state-row ps-pick'+(levels?' has-levels':'')+'" data-code="'+escapeHtml(r.code)+'"'+basisAttr+'>'
       +'<div class="ps-pick-head"><div class="ps-state-stock">'+stockIconHtml(r.code)+'<strong>'+escapeHtml(r.name || r.code)+'</strong> <small>'+escapeHtml(r.code)+'</small>'
       +(manual?'<span class="ps-state-badge" title="'+escapeHtml(tags.join(' · ') || '연구 조건')+'">'+(d.restHidden?'관찰 구간 · 매수 안 함':d.industryDuplicate?'같은 업종 중복 · 매수 안 함':'수동 점검 필요')+'</span>':'')+'</div>'+quote+'</div>'
+      +levels+(facts?'<p class="ps-pick-facts">'+escapeHtml(facts)+'</p>':'')
       +'<ul class="ps-pick-lines">'+plainLines(it).map(function(t){return '<li>'+escapeHtml(t)+'</li>';}).join('')+'</ul>'
       +'<div class="ps-pick-foot">'+rangeGaugeHtml(r.price,d.support,d.resistance)
       +'<div class="ps-state-actions"><button type="button" class="ps-state-detail" data-code="'+escapeHtml(r.code)+'" aria-controls="psDetail" aria-expanded="false">차트 보기 →</button></div></div></article>';
@@ -1831,10 +1845,17 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       +'<p class="ps-sc-desc">'+desc+'</p><dl class="ps-sc-grid">'+cells+'</dl>'+(extra || '')
       +'<p class="ps-sc-foot">'+(s.note?escapeHtml(s.note)+' · ':'')+(s.hi?'고점 기준(수수료 미차감)':'수수료 '+(s.cost || '0.7%')+' 차감')+' · 미래 수익 보장 아님</p></section>';
   }
+  var EXIT_TRACK={leaderPullback:{track:'quietLeaderPullback',rule:'exit-v3'},sideBreakout:{track:'revSideBreakout',rule:'exit-sb2'},oversoldRebound:{track:'oversoldRebound',rule:'exit-or1'},maRebreak:{track:'maRebreak',rule:'exit-mr1'},sectorRebound:{track:'sectorRebound',rule:'exit-sr1'},sectorTurn:{track:'sectorTurn',rule:'exit-st1'},fanLeader:{track:'fanLeader',rule:'exit-fl1'}};
+  // 2026-12-24 화면 개선: 검색기 위 한 줄 요약(규칙·5년 성적·실제 추적). 값은 RESEARCH_EXIT.plan과 서버 exitTracking만 쓴다.
+  function ruleSummary() {
+    var r=RESEARCH_EXIT[activeTab] || {},cfg=EXIT_TRACK[activeTab],s=shapeSelection();
+    var t=cfg && s && (s.exitTracking || {})[cfg.track],x=t && t.rules && t.rules[cfg.rule];
+    return {plan:r.plan || null,horizon:r.horizon || '',track:x && x.closed && x.avgPct!=null?{closed:x.closed,avg:Number(x.avgPct)}:null};
+  }
   function leaderInfoHtml(selection) {
     // 2026-11-21 사용자 지시(전부 보기 좋게·빈칸 줄이기): 매도 기준·실제 추적을 별도 평문 줄이 아니라 성적 카드 안의 행·칩으로 합친다. 값·문구 근거는 그대로다.
     // 2026-12-02 역배열 끝 옆배열 돌파도 같은 카드로 매도 기준(exit-sb1)·실제 추적을 보인다.
-    var CFG={leaderPullback:{track:'quietLeaderPullback',rule:'exit-v3'},sideBreakout:{track:'revSideBreakout',rule:'exit-sb2'},oversoldRebound:{track:'oversoldRebound',rule:'exit-or1'},maRebreak:{track:'maRebreak',rule:'exit-mr1'},sectorRebound:{track:'sectorRebound',rule:'exit-sr1'},sectorTurn:{track:'sectorTurn',rule:'exit-st1'},fanLeader:{track:'fanLeader',rule:'exit-fl1'}}[activeTab];
+    var CFG=EXIT_TRACK[activeTab];
     if(!CFG || !selection)return '';
     var plan=null;
     ['groups','research'].forEach(function(b){((selection[b] || {})[activeTab] || []).forEach(function(r){plan=plan || detailFor(r).exitPlan;});});
@@ -1884,13 +1905,27 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     if(found==null && !(activeTab==='leaderPullback' && q.marketRest===true && !q.marketGate))why.unshift('지금 유효한 확정·관찰 후보가 기준일 '+selection.dataDate+' 일봉에 없습니다. 이 검색기는 포착 단계별 집계를 응답에 담지 않아 어느 조건에서 걸러졌는지는 나누어 보여 줄 수 없습니다.');
     return '<div class="ps-state-meaning ps-empty-reason"><b>후보가 없는 이유</b><ul>'+why.map(function(t){return '<li>'+escapeHtml(t)+'</li>';}).join('')+'</ul></div>';
   }
-  function renderSimpleList(container,list,model,selection,known) {
+  // 화면 목록과 메뉴의 후보 수가 같은 기준을 쓰도록 한곳에서 고른다.
+  function simpleRows(model,key) {
     var current=function(r){var it=r.classified[0].member.item;return !it.track && !it._history;};
     // 승격된 주도주 조용한 눌림(promotedEdge)을 맨 위에, 쉬기 구간에 숨긴 연구(restHidden)는 표시하지 않는다.
     var promoted=function(r){return r.members.some(function(m){return detailFor(m.item).promotedEdge;});};
     var yes=model.rows.filter(function(r){return ['confirmed','observation'].indexOf(r.publicStatus.key)>=0;})
       .sort(function(a,b){return (promoted(b)?1:0)-(promoted(a)?1:0);});
-    var manual=model.rows.filter(function(r){return r.publicStatus.key==='research' && current(r) && (activeTab==='leaderPullback' || !detailFor(r.classified[0].member.item).restHidden);});
+    var manual=model.rows.filter(function(r){return r.publicStatus.key==='research' && current(r) && (key==='leaderPullback' || !detailFor(r.classified[0].member.item).restHidden);});
+    return {yes:yes,manual:manual};
+  }
+  function menuCounts() {
+    var out={},any=false;
+    MENU_TABS.forEach(function(t){
+      var s=shapeSelection(t.key);if(!s || scanError)return;
+      var picked=simpleRows(publicModel(mergeScannerRows([{key:'shape:'+t.key,items:shapeSelectionItems(s,t.key)}]),ninepayData,Date.now()),t.key);
+      out[t.key]=picked.yes.length+picked.manual.length;any=true;
+    });
+    return any?out:null;
+  }
+  function renderSimpleList(container,list,model,selection,known) {
+    var picked=simpleRows(model,activeTab),yes=picked.yes,manual=picked.manual;
     // 2026-12-10: 하락장 판단은 매수 당일 장중 KOSPI(최근 20일 평균 등락폭 이상 하락하면 그날 쉼). 60일선은 큰 흐름 참고만.
     var q=selection && selection.quiet || {},trend=q.marketRest===true?' · 큰 흐름 참고: KOSPI 60일선 아래':q.marketRest===false?' · 큰 흐름 참고: KOSPI 60일선 위':'';
     var market=q.marketGate?'<p class="ps-state-meaning"><b>매수 판단</b> · 매수하는 날 장중 KOSPI가 최근 20일 평균 등락폭 이상 빠지면 그날은 쉽니다'+trend+'</p>'
@@ -1898,7 +1933,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       :q.marketRest===false?'<p class="ps-state-meaning"><b>매수 검토 구간</b> · KOSPI 60일선 위</p>':'';
     detailNavItems=yes.concat(manual);
     var total=yes.length+manual.length;
-    list.innerHTML=market+researchExitHtml(activeTab)+scorecardHtml(leaderInfoHtml(selection))+'<h3>매수후보 '+total+'</h3><p class="ps-state-meaning">'+(selection?'기준일 '+escapeHtml(selection.dataDate)+' 일봉':'')+'</p>'
+    list.innerHTML='<div class="ps-scan-info">'+market+researchExitHtml(activeTab)+scorecardHtml(leaderInfoHtml(selection))+'</div><h3>매수후보 '+total+'</h3><p class="ps-state-meaning ps-scan-base">'+(selection?'기준일 '+escapeHtml(selection.dataDate)+' 일봉':'')+'</p>'
       +(total?yes.map(function(r){return simpleRowHtml(r,false,selection && selection.dataDate);}).join('')+manual.map(function(r){return simpleRowHtml(r,true,selection && selection.dataDate);}).join('')
         :'<p class="ps-state-empty">'+(known?'오늘은 매수후보가 없습니다.':'자료를 확인하지 못했습니다.')+'</p>'+emptyReasonHtml(selection,known,model));
     list.querySelectorAll('.ps-state-detail').forEach(function(button){button.addEventListener('click',function(){
@@ -2615,6 +2650,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       renderPatternChart(chartContainer, data.daily, data.pattern, data.detail, item.price);
       loadPatternRangeModule().then(function (api) {
         if (!chartContainer.isConnected || currentDetailItem !== item) return;
+        if (api.preferRange) api.preferRange(String(item.code), '6m');   // 1년이면 봉이 너무 가늘어 포착한 모양이 안 보인다(2026-12-24).
         api.installRangeButtons(chartContainer, item.code, function () { return data; }, function (newData) {
           if (newData && newData.daily && newData.daily.length) {
             data.daily = newData.daily;
@@ -2740,7 +2776,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     if (psRangePromise) return psRangePromise;
     psRangePromise = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/chart-data.js?v=20261222-pc-5y';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/chart-data.js?v=20261224-scan-6m';
       script.onload = function () { global.NineChartData ? resolve(global.NineChartData) : reject(new Error('chart-data')); };
       script.onerror = function () { psRangePromise = null; reject(new Error('chart-data')); };
       document.head.appendChild(script);
@@ -3079,6 +3115,16 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         addPatternOverlay(LWC, chart, candleSeries, daily, pattern, detail);
       }
       addTrackMarkers(LWC, candleSeries, daily, psTrackCtx);
+      var levels = expectedLevels(currentDetailItem && currentDetailItem.price);
+      if (levels) {
+        // 예상 손절선·익절선은 봉과 같은 상승/하락 색을 쓰고, 화면 밖으로 밀리지 않게 축 범위에 함께 넣는다.
+        [[levels.stop, false, '예상 손절'], [levels.take, true, '예상 익절']].forEach(function (x) {
+          if (x[0]) candleSeries.createPriceLine({ price: x[0], color: global.NineUI.chartOhlcFill(x[1]), lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: x[2] });
+        });
+        var guide = chart.addSeries(LWC.LineSeries, { visible: true, lineVisible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+          autoscaleInfoProvider: function () { return { priceRange: { minValue: levels.stop, maxValue: levels.take || levels.stop } }; } });
+        guide.setData([{ time: daily[daily.length - 1].date, value: levels.stop }]);
+      }
 
       if (psIchimokuEnabled) addIchimokuOverlay(daily);
       if (psBollingerEnabled) addPsBollinger(daily);
@@ -3395,7 +3441,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     }, { _sourceKey:snapshot.source.replace(/^pattern:/, '') }));
   }
 
-  global.PatternScan = { scannerGroups:SCANNER_GROUPS, shapeSelectionItems:shapeSelectionItems, scannerShape: scannerShape, shapeOrder: shapeOrder, shapeHtml: shapeHtml, init: init, refresh: function () { var container = rootContainer && rootContainer.isConnected ? rootContainer : document.querySelector(CONTAINER_SELECTOR); if (container) loadScan(container); }, fetchJson: fetchJson, mergeScannerRows: mergeScannerRows, referenceChange: referenceChange, publicStockVisible: publicStockVisible, classifyPublicMember: classifyPublicMember, publicModel: publicModel, menuTabs: MENU_TABS, dashboardSnapshot: dashboardSnapshot, showDashboardResults: showDashboardResults, openDashboardSignal: openDashboardSignal, loadChartCore: loadPatternChartCore, terminal: { rows: terminalRows, live: terminalLive, quote: function (code) { var h = liveQuoteCache[code]; return h ? { data: h.data, at: h.at } : null; }, refreshQuotes: function () { if (rootContainer && rootContainer.isConnected) { Object.keys(liveQuoteCache).forEach(function (k) { liveQuoteCache[k].at = 0; }); patchLivePrices(rootContainer); } }, state: function () { return { tab: activeTab, group: activeGroup, scanData: scanData, scanSettled: scanSettled, scanError: scanError }; } } };
+  global.PatternScan = { scannerGroups:SCANNER_GROUPS, shapeSelectionItems:shapeSelectionItems, scannerShape: scannerShape, shapeOrder: shapeOrder, shapeHtml: shapeHtml, init: init, refresh: function () { var container = rootContainer && rootContainer.isConnected ? rootContainer : document.querySelector(CONTAINER_SELECTOR); if (container) loadScan(container); }, fetchJson: fetchJson, mergeScannerRows: mergeScannerRows, referenceChange: referenceChange, publicStockVisible: publicStockVisible, classifyPublicMember: classifyPublicMember, publicModel: publicModel, menuTabs: MENU_TABS, dashboardSnapshot: dashboardSnapshot, showDashboardResults: showDashboardResults, openDashboardSignal: openDashboardSignal, loadChartCore: loadPatternChartCore, terminal: { counts: menuCounts, rule: ruleSummary, rows: terminalRows, live: terminalLive, quote: function (code) { var h = liveQuoteCache[code]; return h ? { data: h.data, at: h.at } : null; }, refreshQuotes: function () { if (rootContainer && rootContainer.isConnected) { Object.keys(liveQuoteCache).forEach(function (k) { liveQuoteCache[k].at = 0; }); patchLivePrices(rootContainer); } }, state: function () { return { tab: activeTab, group: activeGroup, scanData: scanData, scanSettled: scanSettled, scanError: scanError }; } } };
 
   global.addEventListener && global.addEventListener('tistory-chart-resize',function(){
     var detail=document.getElementById('psDetail');

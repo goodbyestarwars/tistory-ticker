@@ -209,6 +209,10 @@
   function preferLongRange(code) {
     if (/^[0-9A-Z]{6}$/i.test(code) && global.innerWidth > 640) defaultRanges[code] = '5y';
   }
+  // 화면마다 처음 여는 기간이 다를 때 쓴다(검색기는 6개월). 사용자가 고른 기간(chartRanges)이 항상 우선이다.
+  function preferRange(code, choice) {
+    if (RANGE_OPTIONS.some(function (o) { return o[0] === choice; })) defaultRanges[code] = choice;
+  }
   function isExtendedRange(choice) { return choice === '3y' || choice === '5y' || choice === 'all'; }
   function rangeDates(bars, code) {
     if (viewportOverrides[code]) return viewportOverrides[code];
@@ -319,7 +323,7 @@
     createCache: createCache, normalizeBars: normalizeBars, fingerprint: fingerprint,
     aggregateBars: aggregateBars, isoWeekKey: isoWeekKey, monthKey: monthKey, barsForTimeframe: barsForTimeframe,
     flowChartKey: flowChartKey, fetchFlowChart: fetchFlowChart, primeFlowChart: primeFlowChart,
-    selectedRange: selectedRange, preferLongRange: preferLongRange, rangeDates: rangeDates, installRangeButtons: installRangeButtons,
+    selectedRange: selectedRange, preferLongRange: preferLongRange, preferRange: preferRange, rangeDates: rangeDates, installRangeButtons: installRangeButtons,
     loadOnLeftScroll: loadOnLeftScroll,
     _flowChartCache: flowChartCache
   };
