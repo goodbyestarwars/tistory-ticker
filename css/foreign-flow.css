@@ -1255,6 +1255,13 @@ html.dark #foreign-flow .ff-fund-section { border-color: var(--dk-line); backgro
 #foreign-flow .ff-bar-axis { stroke: #ddd; stroke-width: 1; }
 #foreign-flow .ff-bar-val { font-size: 9px; fill: #666; }
 #foreign-flow .ff-bar-label { font-size: 9px; fill: #999; }
+#foreign-flow .ff-quarter-cols .ff-bar-chart { max-height: 140px; }
+/* 2026-12-23 최근 실적: 넓은 화면은 왼쪽 그래프, 오른쪽 표 */
+@media (min-width: 1100px) {
+  #foreign-flow .ff-quarter-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: center; }
+  #foreign-flow .ff-quarter-cols .ff-fund-charts { order: -1; flex-wrap: nowrap; }
+  #foreign-flow .ff-quarter-cols .ff-chart-block { flex: 1 1 0; min-width: 0; }
+}
 
 /* ---- 뉴스·검색 관심도 모멘텀 탭 ---- */
 /* 2026-12-20 사용자: 연한 파랑 박스(AI 느낌)를 빼고 다른 카드 제목처럼 글자·아래 구분선만 둔다. */
