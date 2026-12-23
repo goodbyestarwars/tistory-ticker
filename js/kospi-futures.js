@@ -73,7 +73,7 @@
     { key: 'night', symbol: 'KOSPI200_NIGHT', elId: 'kfChartNight', label: '야간선물 (18:00~06:00)', intervals: ['minute', 'day', 'week'] }
   ];
   var OPTION_FLOW_API = 'https://goodbyestar.cloud/option-flow';
-  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261223-option-compare';
+  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261223-option-peak';
 
   var CHART_EL_BY_KEY = {};
   CHARTS.forEach(function (c) { CHART_EL_BY_KEY[c.key] = c.elId; });
@@ -429,6 +429,18 @@
       + '</div>';
   }
 
+  // 콜·풋 각각 OI가 가장 많은 행사가 한 줄(2026-12-23 사용자 요청). 조회 범위 안에서만 비교하며 지지·저항을 단정하지 않는다.
+  function optionPeakLine(rows) {
+    var parts = [['CALL', '콜', 'call'], ['PUT', '풋', 'put']].map(function (side) {
+      var best = null;
+      rows.forEach(function (row) {
+        if (row.side === side[0] && Number(row.oi) > 0 && (!best || Number(row.oi) > Number(best.oi))) best = row;
+      });
+      return best ? '<span class="' + side[2] + '">' + side[1] + ' 최다 <b>' + fmtOptionNumber(Number(best.strike)) + '</b> <small>OI ' + Math.round(best.oi).toLocaleString('ko-KR') + '</small></span>' : '';
+    }).join('');
+    return parts ? '<p class="kf-option-peak" title="조회한 행사가 범위에서 미결제약정(OI)이 가장 많은 행사가입니다. 매수·매도 방향이나 지지·저항을 뜻한다고 확정할 수 없습니다.">' + parts + '</p>' : '';
+  }
+
   function renderOptionProfile(mount, rows) {
     if (!mount) return;
     var usable = (rows || []).filter(function (row) {
@@ -464,6 +476,7 @@
     }).join('');
     mount.innerHTML = '<div class="kf-option-profile-head"><b title="행사가(미리 정한 지수 수준)마다 거래된 계약 수와 남아 있는 계약 수가 얼마나 모여 있는지 보여주는 분포도입니다.">행사가별 콜·풋 프로파일</b>'
       + '<span><i class="call-dot"></i>콜&nbsp;&nbsp; <i class="put-dot"></i>풋 · 진한 막대 OI / 연한 막대 거래량</span></div>'
+      + optionPeakLine(usable)
       + '<div class="kf-option-profile-labels"><span>콜옵션</span><b title="옵션의 권리를 행사할 때 적용하는 KOSPI200 지수 수준입니다. 옵션 자체의 거래 가격이 아닙니다.">행사가</b><span>풋옵션</span></div>'
       + '<div class="kf-option-profile-scroll">' + body + '</div>';
   }
