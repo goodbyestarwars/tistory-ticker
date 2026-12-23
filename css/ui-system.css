@@ -522,29 +522,30 @@ html.dark {
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
-    .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-bar, .at-pop-side) {
+    .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) {
     padding: 3px !important; gap: 2px !important; border: 3px solid var(--pb-rim) !important; border-radius: 26px !important;
     background: var(--pb-well) padding-box !important; box-shadow: var(--pb-well-in) !important;
   }
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
-    .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-bar, .at-pop-side) > :is(button, a) {
+    .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) > :is(button, a) {
     border: 0 !important; border-radius: 999px !important; background: transparent !important; color: var(--pb-mute) !important; box-shadow: none !important;
     transition: color .15s ease !important;
   }
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
-    .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-bar, .at-pop-side) > :is(button, a):hover { color: var(--pb-ink) !important; }
+    .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) > :is(button, a):hover { color: var(--pb-ink) !important; }
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
-    .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-bar, .at-pop-side) > :is(button, a):is(.active, .is-active, .on, .is-on, [aria-selected="true"], [aria-pressed="true"]) {
+    .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) > :is(button, a):is(.active, .is-active, .on, .is-on, [aria-selected="true"], [aria-pressed="true"]) {
     background: var(--pb-cap) !important; color: var(--pb-ink) !important; font-weight: 700 !important; box-shadow: var(--pb-cap-up) !important;
   }
 
   html body :is(.mn-cloud-periods, .mn-cloud-groups, .st-kind) { width: fit-content !important; max-width: 100% !important; }
+  html body .mtab-chip-row > .mtab-chip { flex: 1 1 auto !important; }
   html body .mn-cloud-groups > button { min-height: 28px !important; padding: 0 12px !important; }
 
   /* 2. 실행 버튼 · 둥근 아이콘 버튼 */
@@ -556,7 +557,7 @@ html.dark {
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
-    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .mtab-chip, .ps-horizon-tab, [data-theme-picker-open],
+    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
     .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .memo-fab, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
     .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close) {
@@ -573,7 +574,7 @@ html.dark {
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
-    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .mtab-chip, .ps-horizon-tab, [data-theme-picker-open],
+    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
     .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .memo-fab, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
     .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close):hover { background: var(--pb-cap-hi) padding-box !important; color: var(--pb-ink) !important; }
@@ -585,7 +586,7 @@ html.dark {
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
-    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .mtab-chip, .ps-horizon-tab, [data-theme-picker-open],
+    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
     .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .memo-fab, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
     .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close):is(:active, .active, .is-active, .on, .is-on, [aria-pressed="true"], [aria-expanded="true"], [aria-current="page"]) {
@@ -602,7 +603,7 @@ html.dark {
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
-    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .mtab-chip, .ps-horizon-tab, [data-theme-picker-open],
+    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .mn-cloud-dates button, .mtm-page-nav button):disabled { opacity: .5 !important; cursor: not-allowed !important; }
 
   html body .global-watchlist-toggle {
