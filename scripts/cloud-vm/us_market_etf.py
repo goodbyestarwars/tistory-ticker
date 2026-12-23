@@ -15,8 +15,9 @@
 - 히스테리시스는 저장 없이 하루 전 데이터로 계산한 상태를 prev_phase로 넘겨서 적용한다.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
+import market_clock
 import sector_rotation as sr
 
 try:
@@ -196,6 +197,14 @@ def compute_rotation(series_by_symbol, now=None):
     }
 
 
+def _follows_previous_session(prev_day, last_day):
+    """prev_day가 last_day의 바로 전 거래일인지. 일봉 공급처에 하루가 비면 '1일'이 이틀치가 된다."""
+    day = date.fromisoformat(last_day[:10]) - timedelta(days=1)
+    while not market_clock.is_us_trading_day(day):
+        day -= timedelta(days=1)
+    return prev_day[:10] >= day.isoformat()
+
+
 def etf_returns(series_by_symbol, now=None):
     """주요 ETF 1일·1주(5거래일)·1개월(21거래일)·3개월(63거래일)·6개월(126거래일)·연초 이후 수익률."""
     rows = []
@@ -218,7 +227,7 @@ def etf_returns(series_by_symbol, now=None):
             return None if v is None else round(v, 2)
         rows.append({
             'symbol': sym, 'name': name, 'close': round(closes[idx], 2), 'date': last_day,
-            'return1d': r(sr.pct_return(closes, idx, 1)), 'return1w': r(sr.pct_return(closes, idx, 5)),
+            'return1d': r(sr.pct_return(closes, idx, 1)) if _follows_previous_session(pts[idx - 1][0], last_day) else None, 'return1w': r(sr.pct_return(closes, idx, 5)),
             'return1m': r(sr.pct_return(closes, idx, 21)),
             'return3m': r(sr.pct_return(closes, idx, 63)),
             'return6m': r(sr.pct_return(closes, idx, 126)), 'returnYtd': r(ytd),

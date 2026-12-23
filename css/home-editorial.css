@@ -39,7 +39,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-fo
 html body:is(#tt-body-index, :not(#tt-body-index)) :is(section.home-briefing-section.he-section, nav.site-footer-learn.site-footer-learn.site-footer-learn) { background: var(--ui-card-surface, #fff); } /* 2026-12-11: 경제이야기 바깥 박스도 흰 면 */
 html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn {
   width: 100%;
-  max-width: var(--home-content-max, 1440px);
+  max-width: var(--home-wide-max, var(--home-content-max, 1440px)); /* 2026-12-24: 홈 PC는 시장 이야기와 같은 폭(style.css --home-wide-max) */
   margin: 0 auto 14px;
   order: 1;
   flex: 0 0 100%;

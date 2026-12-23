@@ -994,7 +994,6 @@ body#tt-body-index [data-home-cleanse-futures-open] :is([data-home-futures-flow]
 /* 미국: 주요 ETF 표 '지금' 열(시간외 관측)만 비운다. 1일 이상 수익률은 확정 종가라 그대로 둔다. */
 body#tt-body-index [data-home-cleanse="us"] [data-etf-now] { color: transparent !important; }
 body#tt-body-index [data-home-cleanse="us"] :is([data-hmb-status], [data-home-investor-trend], [data-home-futures-flow]) .home-cleanse-note,
-body#tt-body-index [data-home-cleanse="domestic"] [data-home-us-etfs] .home-cleanse-note { display: none; }
 /* 2026-12-11: 주간선물 카드는 개장 전·오늘 첫 시세 전까지 전일 값을 회색으로(js/skin-main.js data-home-day-prev). 상태·출처 문구는 그대로 읽히게 둔다. */
 body#tt-body-index [data-home-day-prev] :is([data-home-day-field="price"], .hnc-change, .hnc-range, [data-home-day-chart], [data-futures-price-readout], .home-index-chart) { filter: grayscale(1) !important; opacity: .45 !important; }
 body#tt-body-index [data-home-day-prev] [data-home-day-field="price"] { color: var(--ui-muted, #9ca3af) !important; }
@@ -1018,7 +1017,6 @@ body#tt-body-index [data-home-kr-futures-closed] [data-home-day-futures] :is(.hn
 body#tt-body-index [data-home-us-closed] .home-index-card [data-index-field="price"] { color: var(--ui-muted, #9ca3af) !important; }
 body#tt-body-index [data-home-us-closed] .home-index-card :is([data-index-field="change"], [data-index-field="chart"]),
 body#tt-body-index [data-home-us-closed] [data-hmb-status] > *,
-body#tt-body-index [data-home-us-closed] [data-home-us-etfs] :is(table, .hmb-etf-table, [data-etf-now]) { filter: grayscale(1) !important; opacity: .55 !important; }
 
 /* Per-block window: retain the original live renderer and market context. */
 body#tt-body-index .home-panel-popout { flex:0 0 auto; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border:1px solid var(--ui-rule,#dce2e7); border-radius:6px; color:var(--ui-muted,#667681); font:600 17px/1 var(--font-ui,sans-serif); text-decoration:none; }
@@ -1175,7 +1173,7 @@ body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fil
 
 /* 2026-12-24 사용자 요청(국내 시장·투자자 동향 재배치): PC 국내 모드는 지수 줄 아래 한 줄 요약으로 올린다. 상승·하락 | 주도·주의 업종 | 투자자 동향. */
 @media (min-width: 1101px) {
-  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeMarketBoard { grid-column: 1 / -1; grid-row: 2; order: 2; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeMarketBoard { grid-column: 1 / -1; grid-row: 2; order: 2; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 28px; align-items: stretch; }
   body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeRealtimeBoard { grid-row: 3; order: 3; }
   body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeEconomicNews { grid-row: 3; order: 4; }
   body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }

@@ -231,3 +231,24 @@ html.dark :is(#overnight-market, #crypto-market) .om-zero { color: var(--dk-text
 html.dark :is(#overnight-market, #crypto-market) .om-cat-hint { color: var(--dk-mute) !important; }
 html.dark :is(#overnight-market, #crypto-market) .om-benchmark { color: #e0954a !important; border-top-color: var(--dk-line) !important; }
 html.dark :is(#overnight-market, #crypto-market) .om-benchmark-6m { color: #b78ce0 !important; }
+
+/* 2026-12-24 주요 미국 ETF 수익률 표(홈 대시보드에서 이동). */
+#overnight-market .om-etf[hidden] { display: none; }
+#overnight-market .om-etf-wrap { width: 100%; min-width: 0; overflow-x: auto; }
+#overnight-market .om-etf-table { width: 100%; min-width: 480px; margin-top: 8px; border-collapse: collapse; table-layout: fixed; font-family: var(--font-ui, "Pretendard Variable", Pretendard, sans-serif); }
+#overnight-market .om-etf-table :is(th, td) { padding: 9px 6px; border: 0; border-bottom: 1px solid rgba(var(--np-ink, 26, 26, 26), .09); line-height: 1.35; vertical-align: middle; text-align: right; white-space: nowrap; font-size: 13px; }
+#overnight-market .om-etf-table thead th { font-size: 11px; font-weight: 600; color: #7b8593; }
+#overnight-market .om-etf-table tbody td { font-weight: 600; }
+#overnight-market .om-etf-table :is(th, td):first-child { width: 28%; text-align: left; }
+#overnight-market .om-etf-table .hmb-etf-name { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+#overnight-market .om-etf-table .hmb-etf-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #8993a1; font-weight: 500; }
+#overnight-market .om-etf-table .om-pos { color: var(--num-up); }
+#overnight-market .om-etf-table .om-neg { color: var(--num-down); }
+#overnight-market .om-etf-table .om-zero { color: #7b8593; }
+html.dark #overnight-market .om-etf-table :is(th, td) { border-bottom-color: var(--dk-line); }
+html.dark #overnight-market .om-etf-table thead th { color: var(--dk-mute); }
+@media (max-width: 720px) {
+  #overnight-market .om-etf-table :is(th, td) { padding: 8px 3px; font-size: 11px; }
+  #overnight-market .om-etf-table .hmb-etf-name { flex-direction: column; align-items: flex-start; gap: 1px; }
+  #overnight-market .om-etf-table .hmb-etf-name span { max-width: 100%; }
+}

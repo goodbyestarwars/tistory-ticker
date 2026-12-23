@@ -963,11 +963,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'global', label: '글로벌 시장지표', slug: 'overnight-market',
         mountIds: ['overnight-market'],
         globalName: 'OvernightMarket',
-        script: ASSET_BASE + 'js/overnight-market.js?v=20261123-public-crypto',
+        script: ASSET_BASE + 'js/overnight-market.js?v=20261224-us-etf',
         // 2026-09-06 리포트("글로벌 시장지표 CSS 형태가 예전과 달라"): overnight-market.js는
         // 자기 CSS를 안 넣는다 - 원래 티스토리 페이지 본문의 <link>에 기대고 있었다.
         // 그래서 국내 주소에서 글로벌 탭을 열면 스타일 없이 그려졌다. 여기서 넣어준다.
-        styles: [ASSET_BASE + 'css/overnight-market.css?v=20261110-market-badges', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
+        styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-us-etf', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
       {
         key: 'us-macro', badge: '발표 자료', label: '주요 미국 발표', slug: 'us-macro-indicators',
@@ -980,7 +980,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'crypto', badge: '가상자산 시세', label: '가상자산', slug: 'crypto-market',
         mountIds: ['crypto-market'], globalName: 'CryptoMarket',
         script: ASSET_BASE + 'js/crypto-market.js?v=20261218-restore-board',
-        styles: [ASSET_BASE + 'css/overnight-market.css?v=20261110-market-badges',
+        styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-us-etf',
           ASSET_BASE + 'css/crypto-market.css?v=20261025-tab-explainers', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
       {
@@ -1062,7 +1062,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         if (key !== 'us-macro' || (window.OvernightMarket && window.OvernightMarket.cryptoTools)) return archive;
         return Promise.all([archive, new Promise(function (resolve) {
           var script = document.createElement('script');
-          script.src = ASSET_BASE + 'js/overnight-market.js?v=20261123-public-crypto';
+          script.src = ASSET_BASE + 'js/overnight-market.js?v=20261224-us-etf';
           script.onload = script.onerror = resolve; document.head.appendChild(script);
         })]);
       });
@@ -1209,13 +1209,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // A panel window reuses the signed-in home and its live renderers; never bypass NineAccess.
     var panelParams = new URLSearchParams(location.search);
     var panelId = panelParams.get('home-panel');
+    // 2026-12-24 ETF 수익률 표는 글로벌 시장지표로 옮겼다. 예전 새 창 주소는 그쪽으로 보낸다.
+    if (panelId === 'etfs') location.replace('/pages/overnight-market');
     var panelDefs = [
       ['market','.home-market-overview','.home-card-heading'],
       ['index1','[data-home-index-slot="primary"]','.home-index-top'],
       ['index2','[data-home-index-slot="secondary"]','.home-index-top'],
       ['index3','[data-home-index-slot="tertiary"]','.home-index-top'],
       ['summary','.home-market-summary','.hmb-summary-head'],
-      ['etfs','[data-home-us-etfs]','.hmb-summary-head'],
       ['disclosures','[data-home-disclosure-section]','.home-block-head'],
       ['news','.home-economic-content','.hen-head'],
       ['night','[data-home-night-futures]','.hmb-summary-head'],
@@ -1453,12 +1454,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
             + '<small class="ui-kpi-source" data-global-field="time">확인 중</small></article>';
         }).join('')
         + '</div></div></section>'
-        // 2026-10-05 사용자 요청("미국시장 밑에 S&P ETF 등 주요 ETF 수익률, 칸에 맞춰서 미니멀하게"): 미국 모드에서만.
-        // 공통 머리말 아래 ETF 8개를 1일·1개월·YTD 비교 표로 표시한다. 값은 기존 /us-etf-returns.
-        + '<div class="hmb-etf ui-content-block" data-home-us-etfs hidden><div class="hmb-summary-head"><strong class="ui-section-title">주요 ETF 수익률</strong><span data-home-us-etfs-meta>1일 · 1개월 · 3개월 · 6개월 · 연초 이후</span></div>'
-        + '<div class="hmb-etf-table-wrap"><table class="hmb-etf-table" aria-label="주요 미국 ETF 수익률 비교">'
-        + '<thead><tr><th scope="col">ETF</th><th scope="col" title="직전 미국 종가 대비 미국 시간외(야간·프리·애프터) 관측 등락률. QQQ·SPY·SOXX는 30초, 나머지는 약 2.5분 간격">지금</th><th scope="col">1일</th><th scope="col">1개월</th><th scope="col">3개월</th><th scope="col">6개월</th><th scope="col">YTD</th></tr></thead>'
-        + '<tbody data-home-us-etfs-list></tbody></table></div></div>'
         + '<section class="home-top-disclosures ui-content-block" aria-label="관심종목 주간 공시" data-home-disclosure-section hidden>'
         + '<div class="home-top-disclosures-head home-block-head"><strong class="ui-section-title" data-home-disclosure-field="title">관심종목 주간 공시</strong><span data-home-disclosure-field="meta">최근 7일</span></div>'
         + '<div class="home-disclosure-list" id="homeDisclosureList"><p class="home-card-state">공시를 확인하는 중...</p></div>'
@@ -1514,7 +1509,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-summary-row';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-one-card';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -1554,7 +1549,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (tone) element.classList.add(tone);
     }
 
-    var homeUsEtfsAt = 0;
     var homeShowsUs = false;
     var homeSummarySlot = null;
     var homeMobileMarket = window.matchMedia && window.matchMedia('(max-width: 720px)');
@@ -1591,12 +1585,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (nightFutures.parentNode !== nightParent) nightParent.appendChild(nightFutures);
       if (isUs) {
         summary.setAttribute('data-home-global-panel', '');
-        // 2026-12-08 사용자 요청("글로벌 지수 왼쪽 배치, 주요 ETF 수익률 밑 공간이 빈다"):
-        // 글로벌 지수는 PC·모바일 모두 시장 칸의 주요 ETF 수익률 바로 아래에 둔다. 야간선물 위치는 기존대로.
-        var etfBlock = market.querySelector('[data-home-us-etfs]');
-        if (etfBlock) {
-          if (etfBlock.nextSibling !== summary) market.insertBefore(summary, etfBlock.nextSibling);
-        } else if (summary.nextSibling !== nightFutures) nightParent.insertBefore(summary, nightFutures);
+        if (summary.nextSibling !== nightFutures) nightParent.insertBefore(summary, nightFutures);
       } else {
         summary.removeAttribute('data-home-global-panel');
         if (homeSummarySlot.nextSibling !== summary) homeSummarySlot.parentNode.insertBefore(summary, homeSummarySlot.nextSibling);
@@ -1668,84 +1657,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (verdict) verdict.classList.toggle('has-market-breadth', !isUs || !!(usSession && usSession.open));
       homeShowsUs = isUs;
       renderMarketParticipation();
-      var usEtfs = dashboardSection.querySelector('[data-home-us-etfs]');
-      if (usEtfs) {
-        if (!isUs) usEtfs.hidden = true;
-        else loadHomeUsEtfs(usEtfs);
-      }
-    }
-
-    // 2026-12-09 사용자 결정: 상단 ETF 카드 대신 표 '지금' 열. 같은 /futures 응답의 ETF 현재가를(2026-12-10 DIA·IWM·SCHD·TLT·GLD 추가)
-    // 표의 직전 종가(close)와 비교한다. 관측이 그 종가 이후가 아니거나 30분 넘게 오래되면 '–'(0으로 꾸미지 않음).
-    var homeUsEtfCloses = {};
-    var homeUsEtfLive = null; // 정규장: 서버가 KIS 현재가를 붙여 준다({at, items}).
-    var homeUsEtfTimer = 0;
-    function fillHomeEtfNow() {
-      var cells = document.querySelectorAll('[data-etf-now]');
-      if (!cells || !cells.length) return;
-      Array.prototype.forEach.call(cells, function (cell) {
-        var sym = cell.getAttribute('data-etf-now'), base = homeUsEtfCloses[sym];
-        var live = homeUsEtfLive && Date.now() - homeUsEtfLive.at < 300000 ? homeUsEtfLive.items[sym] : null;
-        if (live) {
-          cell.textContent = window.NineUI.signedPercent(live.rate);
-          cell.className = live.rate > 0 ? 'home-positive' : live.rate < 0 ? 'home-negative' : 'home-neutral';
-          cell.title = '정규장 KIS 현재가 ' + live.price + ' · 전일 종가 대비(지연 가능)';
-          return;
-        }
-        var item = latestFuturesBySymbol && latestFuturesBySymbol[sym];
-        var price = item ? homeNum(item.price) : null, at = item ? Date.parse(item.source_at) : NaN;
-        var ok = base && Number.isFinite(price) && price > 0 && Number.isFinite(at)
-          && at > Date.parse(base.date + 'T20:00:00Z') && Date.now() - at < 1800000;
-        if (!ok) { cell.textContent = '–'; cell.className = 'home-neutral'; cell.removeAttribute('title'); return; }
-        var rate = (price / base.close - 1) * 100;
-        cell.textContent = window.NineUI.signedPercent(Math.round(rate * 100) / 100);
-        cell.className = rate > 0 ? 'home-positive' : rate < 0 ? 'home-negative' : 'home-neutral';
-        cell.title = base.date + ' 종가 ' + base.close + ' 대비 · 현재 ' + price + ' · ' + homeKstTime(item.source_at) + ' 관측';
-      });
-    }
-
-    // 주요 ETF 수익률(미국 모드). 일봉 기준이라 10분 안에는 다시 부르지 않는다. 실패하면 칸을 숨긴 채 둔다.
-    function loadHomeUsEtfs(box) {
-      if (Date.now() - homeUsEtfsAt < (homeUsEtfLive ? 55000 : 600000) && box.getAttribute('data-loaded') === '1') { box.hidden = false; return; }
-      homeUsEtfsAt = Date.now();
-      window.NineHttp.json('https://goodbyestar.cloud/us-etf-returns').then(function (env) {
-        var d = env && env.data ? env.data : env;
-        var items = d && d.items || [];
-        var list = box.querySelector('[data-home-us-etfs-list]');
-        if (!items.length || !list) return;
-        function pct(v) { return window.NineUI.signedPercent(v); }
-        function tone(v) { return v > 0 ? 'home-positive' : v < 0 ? 'home-negative' : 'home-neutral'; }
-        homeUsEtfCloses = {};
-        homeUsEtfLive = null;
-        if (d.live) {
-          homeUsEtfLive = { at: Date.now(), items: {} };
-          items.forEach(function (it) { if (it.now) homeUsEtfLive.items[it.symbol] = it.now; });
-        }
-        // 정규장에는 1분마다 다시 받는다. 화면이 가려져 있으면 건너뛴다.
-        clearTimeout(homeUsEtfTimer);
-        if (d.live) homeUsEtfTimer = setTimeout(function again() {
-          if (document.hidden || box.hidden) { homeUsEtfTimer = setTimeout(again, 60000); return; }
-          loadHomeUsEtfs(box);
-        }, 60000);
-        items.forEach(function (it) { if (it && it.symbol && it.close > 0) homeUsEtfCloses[it.symbol] = { close: Number(it.close), date: it.date }; });
-        list.innerHTML = items.map(function (it) {
-          var title = (it.symbol || '') + ' ' + (it.name || '') + ' · 1주 ' + pct(it.return1w)
-            + ' · 1개월 ' + pct(it.return1m) + ' · 3개월 ' + pct(it.return3m) + ' · 6개월 ' + pct(it.return6m) + ' · 연초 이후 ' + pct(it.returnYtd);
-          return '<tr title="' + escapeHomeHtml(title) + '">'
-            + '<td><span class="hmb-etf-name"><b>' + escapeHomeHtml(it.symbol || '') + '</b><span>' + escapeHomeHtml(it.name || '') + '</span></span></td>'
-            + '<td class="home-neutral" data-etf-now="' + escapeHomeHtml(it.symbol || '') + '">–</td>'
-            + '<td class="' + tone(it.return1d) + '">' + pct(it.return1d) + '</td>'
-            + '<td class="' + tone(it.return1m) + '">' + pct(it.return1m) + '</td>'
-            + '<td class="' + tone(it.return3m) + '">' + pct(it.return3m) + '</td>'
-            + '<td class="' + tone(it.return6m) + '">' + pct(it.return6m) + '</td>'
-            + '<td class="' + tone(it.returnYtd) + '">' + pct(it.returnYtd) + '</td></tr>';
-        }).join('');
-        var meta = box.querySelector('[data-home-us-etfs-meta]');
-        if (meta && d.date) meta.textContent = d.date.slice(5).replace('-', '.') + (d.live ? ' 미국 장중' : ' 미국 종가' + (d.final === false ? '(잠정)' : '')) + ' · 1일 · 1개월 · 3개월 · 6개월 · 연초 이후';
-        box.setAttribute('data-loaded', '1');
-        fillHomeEtfNow();
-        box.hidden = !homeShowsUs; // 응답이 오는 사이 국내 탭으로 바뀌었으면 숨긴 채 둔다
-      }).catch(function () { box.hidden = true; });
     }
 
     function sectorSummary(data) {
@@ -2937,8 +2848,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       ['[data-hmb-status] > .hmb2-verdict', 'status', '상승·하락 비율과 거래량은 개장 후 다시 집계합니다'],
       ['[data-home-investor-trend] .hmb-investor-trend-head', 'investor', '오늘 수급은 09:00 개장 후 집계합니다'],
       ['[data-home-futures-flow] > .hmb-summary-head', 'futures-flow', '오늘 선물 수급은 08:45 개장 후 집계합니다'],
-      ['[data-home-day-futures] .hnc-change', 'day-futures', '전일 종가 · 08:45 개장 대기'],
-      ['[data-home-us-etfs] .hmb-summary-head', 'us-etf', '\'지금\' 열은 야간 거래 시작 후 다시 집계합니다']
+      ['[data-home-day-futures] .hnc-change', 'day-futures', '전일 종가 · 08:45 개장 대기']
     ];
     // 2026-12-23 사용자 지시 "한국장 회색 음영처리한거 잠깐 풀어봐": false 동안 국내 화면의 회색 처리(장 마감·클렌징·전일 값)를 끈다.
     // 되돌릴 때는 true 로 바꾼다. 미국 화면과 야간선물 카드의 회색 처리는 그대로다.
@@ -3437,7 +3347,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       renderHomeNightCard(nightItem);
       latestFuturesBySymbol = bySymbol;
       renderHomeUsPanels();
-      fillHomeEtfNow();
       if (isNightFuturesHoliday()) {
         setField('nightFutures', '휴장', 'home-neutral');
         // 휴장 문구는 값 칸에만 표시한다. 차트 빈 상태까지 "휴장"을
@@ -4203,7 +4112,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 바꿔 첫 화면에서 네트워크 왕복 한 번 이상을 줄인다.
     Promise.all([
       panelWants('market', 'disclosures', 'summary') ? loadHomeScript(HOME_WEEKLY_REPORT_SCRIPT_URL, 'HomeWeeklyReport').catch(function () { return null; }) : Promise.resolve(null),
-      panelWants('market', 'disclosures', 'summary', 'etfs', 'night', 'flow', 'day', 'liquidity', 'index1', 'index2', 'index3') ? loadHomeScript(HOME_WIDGETS_SCRIPT_URL, 'HomeDashboardWidgets').catch(function () { return null; }) : Promise.resolve(null),
+      panelWants('market', 'disclosures', 'summary', 'night', 'flow', 'day', 'liquidity', 'index1', 'index2', 'index3') ? loadHomeScript(HOME_WIDGETS_SCRIPT_URL, 'HomeDashboardWidgets').catch(function () { return null; }) : Promise.resolve(null),
       panelWants('stocks') ? loadHomeScript(HOME_REALTIME_TABLE_SCRIPT_URL, 'HomeRealtimeTable').catch(function () { return null; }) : Promise.resolve(null),
       panelWants('news') ? loadHomeScript(HOME_ECONOMIC_NEWS_SCRIPT_URL, 'HomeEconomicNews').catch(function () { return null; }) : Promise.resolve(null),
       panelWants('market', 'index1', 'index2', 'index3', 'summary') ? loadHomeScript(HOME_CHART_HOVER_SCRIPT_URL, 'HomeChartHover').catch(function () { return null; }) : Promise.resolve(null)

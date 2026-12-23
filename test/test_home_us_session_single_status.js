@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const src = fs.readFileSync('js/skin-main.js', 'utf8');
 const css = fs.readFileSync('css/home-market-board.css', 'utf8');
 const start = src.indexOf('    function applyHomeSummarySession(session) {');
-const end = src.indexOf('    // 주요 ETF 수익률', start);
+const end = src.indexOf('    function sectorSummary(data) {', start);
 assert(start >= 0 && end > start, 'production summary-session function found');
 
 // Evaluate the production function with lightweight DOM fakes; no server calls.
@@ -34,9 +34,9 @@ const dashboardSection = {
   querySelectorAll(selector) { return selector === '.hmb-list dt' ? labels : []; }
 };
 let sessionState = { open: false };
-const apply = new Function('dashboardSection','usRegularSessionState','loadHomeUsEtfs',
+const apply = new Function('dashboardSection','usRegularSessionState',
   'var homeShowsUs = false;\n' + src.slice(start, end) + '\nreturn applyHomeSummarySession;'
-)(dashboardSection, () => sessionState, () => {});
+)(dashboardSection, () => sessionState);
 
 test('US premarket: large market-direction label stays; repeated small market-state line disappears', () => {
   sessionState = {open:false, label:'본장 개장 전'};

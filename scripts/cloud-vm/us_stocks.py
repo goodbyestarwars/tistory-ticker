@@ -882,13 +882,24 @@ def regular_etf_now(symbols):
         if time.time() - _etf_now_slot['at'] < 60:
             return _etf_now_slot['data']
         data = {}
+        seen = _etf_now_slot.setdefault('seen', {})
         for symbol in symbols:
-            try:
-                q = _kis_quote(symbol)
-                if q.get('price') and q.get('change_rate') is not None:
-                    data[symbol] = {'price': q['price'], 'rate': round(q['change_rate'], 2)}
-            except Exception as exc:
-                logger.warning('regular ETF quote unavailable: %s %s', symbol, type(exc).__name__)
+            # KIS 초당 호출 제한(EGW00201)은 다른 조회와 겹치면 난다. 한 번 더 시도하고, 그래도 안 되면 5분 안의 직전 값을 둔다.
+            for attempt in (1, 2):
+                try:
+                    q = _kis_quote(symbol)
+                    if q.get('price') and q.get('change_rate') is not None:
+                        data[symbol] = {'price': q['price'], 'rate': round(q['change_rate'], 2)}
+                        seen[symbol] = (time.time(), data[symbol])
+                    break
+                except Exception as exc:
+                    if attempt == 2:
+                        logger.warning('regular ETF quote unavailable: %s %s', symbol, type(exc).__name__)
+                    else:
+                        time.sleep(0.6)
+            if symbol not in data and symbol in seen and time.time() - seen[symbol][0] < 300:
+                data[symbol] = seen[symbol][1]
+            time.sleep(0.1)
         _etf_now_slot.update(at=time.time(), data=data)
         return data
 

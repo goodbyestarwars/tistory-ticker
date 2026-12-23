@@ -3633,7 +3633,10 @@ def us_etf_returns_endpoint(request: Request):
     payload = _us_etf_payload('returns')
     live = us_stocks.regular_etf_now([it['symbol'] for it in payload.get('items') or []])
     if live is not None:
-        payload = dict(payload, live=True, items=[dict(it, now=live.get(it['symbol'])) for it in payload.get('items') or []])
+        payload = dict(payload, live=True, items=[
+            # 정규장의 1일은 '지금'과 같은 값(KIS 전일 종가 대비)이다. 일봉 공급처의 오늘 행·빠진 날에 기대지 않는다.
+            dict(it, now=live.get(it['symbol']), **({'return1d': live[it['symbol']]['rate']} if it['symbol'] in live else {}))
+            for it in payload.get('items') or []])
     return envelope(payload)
 
 
