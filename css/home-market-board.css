@@ -1214,3 +1214,4 @@ body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fil
 @media (min-width: 1101px) and (max-width: 1360px) {
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { grid-template-columns: minmax(0, 1fr); gap: 8px 0; }
 }
+.home-ticker-text small[data-ticker-volume] { flex: 1 1 100%; color: #8993a1; font-size: 11.5px; font-variant-numeric: tabular-nums; }
