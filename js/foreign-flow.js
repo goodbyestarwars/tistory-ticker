@@ -3437,8 +3437,8 @@
   // items[i].trend가 있으면 그 값('up'/'down')으로 색을 정하고(추세 기준: 증가=빨강/감소=파랑),
   // 없으면 예전처럼 값의 부호로 정한다(부호 기준 색이 맞는 경우, 예: YoY %처럼 이미 증감을
   // 나타내는 값).
-  function svgBarChart(items, colorPos, colorNeg, reserveNeg) {
-    var w = 320, barW = Math.min(48, (w - 20) / items.length - 10);
+  function svgBarChart(items, colorPos, colorNeg, reserveNeg, width) {
+    var w = width || 320, barW = Math.min(48, (w - 20) / items.length - 10);
     var vals = items.map(function (it) { return it.value == null ? 0 : it.value; });
     // 음수(적자) 막대가 있으면 0선을 위로 올려 아래쪽에 막대와 값 라벨 자리를 만든다(연도 라벨을 덮지 않게).
     var posMax = Math.max.apply(null, vals.concat([0])), negMax = Math.max.apply(null, vals.map(function (v) { return -v; }).concat([0]));
@@ -3498,7 +3498,7 @@
       { label: '전년동기', value: prev, trend: null },
       { label: '이번분기', value: current, trend: trend }
     ];
-    return '<div class="ff-chart-block"><div class="ff-chart-title">' + escapeHtml(title) + '</div>' + svgBarChart(items, '#d24f45', '#1261c4') + '</div>';
+    return '<div class="ff-chart-block"><div class="ff-chart-title">' + escapeHtml(title) + '</div>' + svgBarChart(items, '#d24f45', '#1261c4', false, 200) + '</div>';
   }
 
   // 2026-10-20: 재무 기준 분기·공시일·수집 시각·연결/별도 표시. 공시 목록과 어긋나면(pending) 안내한다.
@@ -3539,19 +3539,20 @@
       ['영업이익', fmtWonAmount(q.operating_income), fmtSignedPct(q.operating_income_yoy_pct)],
       ['당기순이익', fmtWonAmount(q.net_income), fmtSignedPct(q.net_income_yoy_pct)]
     ];
-    var tableHtml = buildFundamentalsBasis(q, fundamentalsMeta) + '<div class="ff-quarter-label">' + escapeHtml(q.period_label || q.label || '') + ' (전년 동기 대비 YoY)</div>'
+    var basisHtml = buildFundamentalsBasis(q, fundamentalsMeta);
+    var tableHtml = '<div><div class="ff-quarter-label">' + escapeHtml(q.period_label || q.label || '') + ' (전년 동기 대비 YoY)</div>'
       + '<table class="ff-fund-table"><thead><tr><th>구분</th><th>금액</th><th>YoY</th></tr></thead><tbody>'
       + rows.map(function (r) {
         var cls = r[2] === '-' ? 'ff-flat' : (r[2].indexOf('-') === 0 ? 'ff-sell' : 'ff-buy');
         return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td class="' + cls + '">' + r[2] + '</td></tr>';
-      }).join('') + '</tbody></table>';
+      }).join('') + '</tbody></table></div>';
 
     var chartsHtml = '<div class="ff-fund-charts">'
       + quarterMetricChart('매출액', q.revenue, q.revenue_yoy_pct)
       + quarterMetricChart('영업이익', q.operating_income, q.operating_income_yoy_pct)
       + quarterMetricChart('순이익', q.net_income, q.net_income_yoy_pct)
       + '</div>';
-    return tableHtml + chartsHtml;
+    return basisHtml + '<div class="ff-quarter-cols">' + tableHtml + chartsHtml + '</div>';
   }
 
   // ---- 종합 점수 요약 박스 (수급/공매도/연기금/기술적 점수 + AI 한줄요약) ----
