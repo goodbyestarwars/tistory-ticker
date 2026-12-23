@@ -569,8 +569,9 @@
     var start = Date.parse(date + 'T08:45:00+09:00'), slots = {};
     (Array.isArray(rows) ? rows : []).forEach(function (r) {
       var ts = Number(r && r.ts), elapsed = (ts * 1000 - start) / 60000;
-      if (!isFinite(ts) || ts <= 0 || elapsed < 0 || elapsed > 420) return;
-      var slot = Math.floor(elapsed / 30);
+      if (!isFinite(ts) || ts <= 0 || elapsed < 0 || elapsed > 450) return;
+      // 마감(15:45) 뒤 16:15까지의 관측은 늦게 도착한 최종값이라 마지막 칸(14)에 둔다.
+      var slot = Math.min(14, Math.floor(elapsed / 30));
       if (!slots[slot] || ts > slots[slot].ts) slots[slot] = Object.assign({}, r, {ts:ts,slot:slot});
     });
     var out = Object.keys(slots).map(function (k) { return slots[k]; }).sort(function (a,b) { return a.slot-b.slot; });

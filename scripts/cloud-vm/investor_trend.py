@@ -752,12 +752,16 @@ def get_futures_result(appkey=None, appsecret=None):
         return dict(_naver_flow_cache) if _naver_flow_cache else empty
 
 
+# 2026-12-23: 네이버 선물 값은 약 20분 늦다. 15:45에 끊으면 마감 무렵 거래가 빠지므로 16:15까지 받는다.
+FUTURES_CAPTURE_END_MIN = 16 * 60 + 15
+
+
 def capture_futures_observation(snapshot, now=None):
     """Persist only fresh in-session server observations, never historical reconstruction."""
     import market_clock
     now = (now or datetime.now(KST)).astimezone(KST)
     minute = now.hour * 60 + now.minute
-    if not 525 <= minute <= 945 or not market_clock.is_kr_trading_day(now):
+    if not 525 <= minute <= FUTURES_CAPTURE_END_MIN or not market_clock.is_kr_trading_day(now):
         return False
     if not snapshot.get('available') or snapshot.get('stale'):
         return False
@@ -795,7 +799,7 @@ def poll_futures_observation(appkey=None, appsecret=None, now=None):
     import market_clock
     observed_now = now
     now = (now or datetime.now(KST)).astimezone(KST)
-    if not 525 <= now.hour*60+now.minute <= 945 or not market_clock.is_kr_trading_day(now):
+    if not 525 <= now.hour*60+now.minute <= FUTURES_CAPTURE_END_MIN or not market_clock.is_kr_trading_day(now):
         return False
     return capture_futures_observation(get_futures_result(appkey,appsecret),observed_now)
 

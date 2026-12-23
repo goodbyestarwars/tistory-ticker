@@ -31,3 +31,9 @@ assert(main.includes("flowPlot.setAttribute('data-no-swipe'"));
 assert(!main.includes('data-futures-time') && !main.includes('futuresWheel'));
 assert(css.includes('hff-interval-bar { stroke:none; }'));
 assert(css.includes('touch-action:pan-y'));
+// 마감 뒤 늦게 도착한 최종값은 마지막 칸에 놓이고 직전 칸과 이어진다. 16:15 이후는 버린다.
+{
+  const at = t => Date.parse('2026-11-13T' + t + ':00+09:00') / 1000;
+  const late = shared.futuresRows([{ ts: at('15:41'), foreign: -10 }, { ts: at('16:05'), foreign: -30 }, { ts: at('16:20'), foreign: -99 }], '2026-11-13');
+  if (late.length !== 2 || late[1].slot !== 14 || late[1].foreign !== -30 || late[1].foreignDelta !== -20) throw new Error('late final value: ' + JSON.stringify(late));
+}

@@ -24,7 +24,8 @@ class FuturesObservationHistory(unittest.TestCase):
             def commit(self):conn.commit()
             def close(self):pass
         tree = ast.parse((ROOT/'scripts/cloud-vm/investor_trend.py').read_text(encoding='utf-8'))
-        nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('futures_activity_details','capture_futures_observation','get_futures_history')]
+        nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('futures_activity_details','capture_futures_observation','get_futures_history')
+               or isinstance(n,ast.Assign) and any(getattr(t,'id','')=='FUTURES_CAPTURE_END_MIN' for t in n.targets)]
         self.env=dict(json=json,datetime=datetime,timedelta=timedelta,KST=timezone(timedelta(hours=9)),db_schema=types.SimpleNamespace(get_conn=Proxy))
         exec(compile(ast.Module(body=nodes,type_ignores=[]),'history','exec'),self.env)
         self.clock=patch.dict(sys.modules,{'market_clock':types.SimpleNamespace(is_kr_trading_day=lambda d:d.weekday()<5)})
@@ -40,11 +41,16 @@ class FuturesObservationHistory(unittest.TestCase):
         self.assertEqual(len(self.env['get_futures_history']('contracts')['observations']),1)
         self.assertFalse(capture(dict(data,stale=True),now))
         self.assertFalse(capture(data,now+timedelta(minutes=2)))
-        self.assertFalse(capture(self.snapshot('2026-11-13T16:00:00+09:00'),datetime.fromisoformat('2026-11-13T16:00:00+09:00')))
+        self.assertFalse(capture(self.snapshot('2026-11-13T16:16:00+09:00'),datetime.fromisoformat('2026-11-13T16:16:00+09:00')))
         self.assertFalse(capture(self.snapshot('2026-11-14T09:10:00+09:00'),datetime.fromisoformat('2026-11-14T09:10:00+09:00')))
         self.assertTrue(capture(self.snapshot('2026-11-16T09:10:00+09:00',200),datetime.fromisoformat('2026-11-16T09:10:00+09:00')))
         history=self.env['get_futures_history']('contracts')
         self.assertEqual(history['historyDate'],'2026-11-16');self.assertEqual(history['observations'][0]['foreign'],200)
+
+    def test_late_final_value_is_captured_after_close(self):
+        stamp='2026-11-13T16:10:00+09:00'
+        self.assertTrue(self.env['capture_futures_observation'](self.snapshot(stamp,-700),datetime.fromisoformat(stamp)))
+        self.assertEqual(self.env['get_futures_history']('contracts')['observations'][-1]['foreign'],-700)
 
     def test_gross_counts_persist_and_old_net_rows_stay_missing(self):
         stamp='2026-11-16T09:10:00+09:00'; now=datetime.fromisoformat(stamp)
