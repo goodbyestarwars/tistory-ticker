@@ -630,6 +630,17 @@
 #foreign-flow .ff-grid { stroke: #eee; stroke-width: 1; }
 #foreign-flow .ff-zero { stroke: #bbb; stroke-width: 1; stroke-dasharray: 4 3; }
 #foreign-flow .ff-axis { fill: #999; font-size: 11px; }
+#foreign-flow .ff-rsi-plot { position: relative; }
+#foreign-flow .ff-rsi-y, #foreign-flow .ff-rsi-x { position: absolute; color: #999; font-size: 11px; line-height: 1; white-space: nowrap; }
+#foreign-flow .ff-rsi-y { transform: translateY(-50%); }
+#foreign-flow .ff-rsi-x { bottom: 2%; }
+#foreign-flow .ff-rsi-x.is-middle { transform: translateX(-50%); }
+#foreign-flow .ff-rsi-x.is-end { transform: translateX(-100%); }
+@media (max-width: 640px) {
+  #foreign-flow .ff-rsi-y { font-size: 9px; }
+  #foreign-flow .ff-rsi-y.is-mid { display: none; }
+}
+html.dark #foreign-flow .ff-rsi-y, html.dark #foreign-flow .ff-rsi-x { color: var(--dk-mute); }
 #foreign-flow .ff-line-foreign { fill: none; stroke: #e8590c; stroke-width: 2.4; stroke-linejoin: round; }
 #foreign-flow .ff-line-inst { fill: none; stroke: #5f3dc4; stroke-width: 2.4; stroke-linejoin: round; }
 /* 2026-07-18: 기관(#5f3dc4 보라)과 헷갈린다는 피드백으로 분홍(#e64980) -> 이번엔 사용자가

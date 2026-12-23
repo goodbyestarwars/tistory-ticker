@@ -6865,21 +6865,21 @@
     svg += '<line class="ff-grid ff-rsi-band" x1="' + PAD.l + '" y1="' + y(70).toFixed(1) + '" x2="' + (CHART_W - PAD.r) + '" y2="' + y(70).toFixed(1) + '"/>';
     svg += '<line class="ff-grid ff-rsi-band" x1="' + PAD.l + '" y1="' + y(30).toFixed(1) + '" x2="' + (CHART_W - PAD.r) + '" y2="' + y(30).toFixed(1) + '"/>';
     svg += '<line class="ff-grid ff-rsi-band ff-rsi-mid" x1="' + PAD.l + '" y1="' + y(50).toFixed(1) + '" x2="' + (CHART_W - PAD.r) + '" y2="' + y(50).toFixed(1) + '"/>';
-    svg += '<text class="ff-axis" x="' + (PAD.l - 6) + '" y="' + (y(70) + 4).toFixed(1) + '" text-anchor="end">70</text>';
-    svg += '<text class="ff-axis" x="' + (PAD.l - 6) + '" y="' + (y(50) + 4).toFixed(1) + '" text-anchor="end">50</text>';
-    svg += '<text class="ff-axis" x="' + (PAD.l - 6) + '" y="' + (y(30) + 4).toFixed(1) + '" text-anchor="end">30</text>';
-    svg += rsiAxisLabels(pts, x, RATIO_H - 8);
     svg += buildRsiThresholdFill(pts, x, y, 70, 'above');
     svg += buildRsiThresholdFill(pts, x, y, 30, 'below');
     svg += '<polyline class="ff-line-rsi" points="' + linePts + '"/>';
     svg += '</svg>';
+    // 2026-12-24 사용자 지적: SVG 안 글자는 전체 폭에서 두 배로 커졌다. 눈금·날짜는 HTML로 올려 사이트 글자 크기를 유지한다.
+    var labels = [70, 50, 30].map(function (v) {
+      return '<span class="ff-rsi-y' + (v === 50 ? ' is-mid' : '') + '" style="right:' + (100 - (PAD.l - 6) / CHART_W * 100).toFixed(2) + '%;top:' + (y(v) / RATIO_H * 100).toFixed(2) + '%">' + v + '</span>';
+    }).join('') + rsiDateLabelsHtml(pts, x);
 
     var last = pts[n - 1].v;
     var label = last >= 70 ? '과매수' : last <= 30 ? '과매도' : '중립';
     var cls = last >= 70 ? 'ff-sell' : last <= 30 ? 'ff-buy' : 'ff-flat';
 
     return '<div class="ff-chart-title">RSI(14)</div>'
-      + '<div class="ff-chart ff-chart-rsi">' + svg
+      + '<div class="ff-chart ff-chart-rsi"><div class="ff-rsi-plot">' + svg + labels + '</div>'
       + '<div class="ff-legend"><span class="ff-legend-item"><i class="ff-dot" style="background:#666"></i>RSI(14) <span class="' + cls + '">' + last.toFixed(1) + ' · ' + label + '</span></span>'
       + '<span class="ff-legend-item"><i class="ff-dot" style="background:#d24f45"></i>70 이상(과매수)</span>'
       + '<span class="ff-legend-item"><i class="ff-dot" style="background:#1261c4"></i>30 이하(과매도)</span></div>'
@@ -7615,6 +7615,13 @@
         + shortDateWithYear(pts[i].date) + '</text>';
     });
     return out;
+  }
+
+  function rsiDateLabelsHtml(pts, x) {
+    return [0, Math.floor((pts.length - 1) / 2), pts.length - 1].map(function (i, k) {
+      var anchor = k === 0 ? 'is-start' : (k === 2 ? 'is-end' : 'is-middle');
+      return '<span class="ff-rsi-x ' + anchor + '" style="left:' + (x(i) / CHART_W * 100).toFixed(2) + '%">' + shortDateWithYear(pts[i].date) + '</span>';
+    }).join('');
   }
 
   // ---- 포맷터 ----
