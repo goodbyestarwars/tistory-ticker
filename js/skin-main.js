@@ -1509,7 +1509,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-us-card-off2';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-domestic-off';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -1557,7 +1557,13 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (!selectedPanel) {
         var hidden = [dashboardSection.querySelector('[data-home-futures-pair]'), nightFutures];
         hidden.forEach(function (node) { if (node) node.style.display = 'none'; });
-        if (summary) summary.style.display = isUs ? 'none' : '';
+        // 2026-12-24 사용자 요청: 국내 모드의 '국내 시장·투자자 동향' 카드는 홈에서 뺀다(투자자 수급은 시장지표 > 국내 투자자 수급).
+        // 마크업·데이터 갱신은 그대로 둔다(?home-panel= 직접 화면과 상단 지수 띠 거래량이 같이 쓴다). 모바일 지수 카드는 남긴다.
+        if (summary) summary.style.display = 'none';
+        var boardCard = dashboardSection.querySelector('#homeMarketBoard');
+        var overviewCard = boardCard && boardCard.querySelector('.home-market-overview');
+        if (overviewCard) overviewCard.style.display = isUs ? '' : 'none';
+        if (boardCard) boardCard.classList.toggle('is-card-off', !isUs);
       }
       if (!summary || !nightFutures) return;
       var news = dashboardSection.querySelector('#homeEconomicNews');
