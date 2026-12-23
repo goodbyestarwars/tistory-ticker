@@ -37,7 +37,7 @@ const sync = new Function('window', 'dashboardSection', 'homeFuturesDisplayData'
   v => v > 0 ? 'home-positive' : v < 0 ? 'home-negative' : 'home-neutral',
   t => new Date(t * 1000).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' }));
 sync();
-assert.equal(heading.textContent, '외국인 −12,840 · 기관 +14,557 · 개인 −1,733억원 · 11.30 누적');
+assert.equal(heading.textContent, '11.30 누적 · 억원');   // 2026-12-23: 3주체 값은 아래 상자에만 둔다
 assert(kpis.innerHTML.includes('당일 누적(억원)') && kpis.innerHTML.includes('선택 구간 증감(억원)') && kpis.innerHTML.includes('−900'), kpis.innerHTML);
 payload = Object.assign({}, payload, { stale: true });
 sync();

@@ -89,7 +89,12 @@
 
   // Reuse the same listed-company/industry relevance rule as MainNews;
   // leave the source payload and disclosures unmodified.
+  // 2026-12-23 홈 정리: 회사 이름만 걸린 홍보·사회·연예 기사는 뺀다. 제목에 시세 말이 있으면 남긴다.
+  var OFF_TOPIC = /낚시성|선정적|신체 ?부위|성상품화|\[(인사|부고|동정|포토)\]|사회공헌|봉사활동|기부|성금|후원|캠페인|경품|이벤트 (진행|실시|개최)|신설…|연예|아이돌|프로야구|날씨/;
+  var MARKET_WORD = /주가|코스피|코스닥|증시|급등|급락|상한가|하한가|특징주|공시/;
   function relevantHeadline(item) {
+    var title = String(item && item.title || '');
+    if (OFF_TOPIC.test(title) && !MARKET_WORD.test(title)) return false;
     var matcher = global.NineNewsStocks;
     return !!(matcher && matcher.isMarketRelevant && matcher.isMarketRelevant(item));
   }

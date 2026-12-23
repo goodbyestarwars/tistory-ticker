@@ -1284,11 +1284,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var CALENDAR_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/stock-calendar.js?v=20261204-dot';
     var HOME_WIDGETS_SCRIPT_URL = document.currentScript && document.currentScript.src
       ? document.currentScript.src.replace(/skin-main(?:\.min)?\.js(?:\?.*)?$/, 'home-widgets.js?v=20261210-pc-stretch')
-      : 'https://goodbyestarwars.github.io/tistory-ticker/js/home-widgets.js?v=20261210-pc-stretch';
+      : 'https://goodbyestarwars.github.io/tistory-ticker/js/home-widgets.js?v=20261223-declutter';
     var HOME_CHART_HOVER_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-chart-hover.js?v=20261018-hover';
     var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261130-futures-naver';
-    var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261020-board-metrics';
-    var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261210-fit-list';
+    var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261223-declutter';
+    var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
   var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261213-safe-links';
 
     function isWeekendReportWindow() {
@@ -1416,10 +1416,10 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         + '<div class="hus-rot-col" data-us-rot="leaders"><strong>주도 업종 <small>유입·주도 · 등락률 / 거래대금 강도</small></strong><ul class="hus-rot-list"><li class="ui-kpi-empty">확인 중</li></ul></div>'
         + '<div class="hus-rot-col" data-us-rot="cautions"><strong>주의 업종 <small>둔화·이탈 · 등락률 / 거래대금 강도</small></strong><ul class="hus-rot-list"><li class="ui-kpi-empty">확인 중</li></ul></div>'
         + '<p class="ui-kpi-source" data-us-rot-meta>업종은 섹터 ETF 기반 · 정규장 종가 기준</p></div>'
-        + '<div class="hus-rotation hkr-rotation" data-home-kr-rotation hidden aria-label="국내 주도·주의 업종">'
+        + '<div class="hus-rotation hkr-rotation" data-home-kr-rotation hidden aria-label="국내 주도·주의 업종" title="국내 업종 분류 종목 표본 · 등락률 단순평균 · 지연 가능">'
         + '<div class="hus-rot-col" data-kr-rot="leaders"><strong>주도 업종 <small>종목별 평균 등락률</small></strong><ul class="hus-rot-list"><li class="ui-kpi-empty">확인 중</li></ul></div>'
         + '<div class="hus-rot-col" data-kr-rot="cautions"><strong>주의 업종 <small>종목별 평균 등락률</small></strong><ul class="hus-rot-list"><li class="ui-kpi-empty">확인 중</li></ul></div>'
-        + '<p class="ui-kpi-source">국내 업종 분류 종목 표본 · 등락률 단순평균 · 지연 가능</p></div>'
+        + '</div>'
         // 2026-10-15 시장 변동성 모니터: CB·사이드카·VI를 한 곳에 압축 표시하고 눌러서 상세를 연다(homeCircuitBreakerBadges가 채운다).
         + '<div class="vol-monitor" data-vol-monitor hidden></div>'
         + '</div>'
@@ -1524,7 +1524,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261223-vol-btn';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261223-declutter';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -2330,6 +2330,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
 
 
+    // 2026-12-23 홈 정리: 긴 출처·관측 안내는 짧은 시각만 보이고, 마우스를 올리거나 누르면 전문이 보인다.
+    function homeNote(shortText, fullText) {
+      return '<span class="home-note" tabindex="0" title="' + escapeHomeHtml(fullText) + '">' + escapeHomeHtml(shortText) + ' <i aria-hidden="true">ⓘ</i></span>';
+    }
+
     function renderParticipationBasis(models) {
       return '<details class="hmp-details"><summary>10일 동시간대 5분봉 거래량 평균 100 · 자세히</summary>'
         + models.map(function (model) {
@@ -2477,10 +2482,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         + '<line class="hmb-investor-zero" x1="1" x2="99" y1="' + zero + '" y2="' + zero + '" vector-effect="non-scaling-stroke"/>' + marks + '</svg>' + dot(high, high.high, 'high') + dot(low, low.low, 'low') + '</div>'
         + '<div class="hmb-investor-axis"><span>' + time(Date.parse(meta.start) / 1000) + '</span><span>' + time(Date.parse(meta.end) / 1000) + '</span></div>'
         + '<div class="hmb-investor-extrema"><span>관측 고점 <b>' + amount(high.high) + '</b></span><span>저점 <b>' + amount(low.low) + '</b></span></div>'
-        + '<div class="hmb-investor-asof">' + meta.date + ' · 관측 ' + time(rows[rows.length - 1].ts) + ' · ' + rows.length + '/' + meta.slotCount + '개</div>'
-        + '<div class="hmb-investor-asof">' + result.basis + (hasReference ? ' · ' + (result.referenceBasis === 'previous-stored-close' ? '직전 거래일 저장 종가 ' : '전일 기준값 ') + amount(base) : ' · 첫 관측 시가 기준 ' + amount(base) + ' (전일 기준값 미확인)') + '</div>';
+        + '<div class="hmb-investor-asof">' + homeNote('관측 ' + time(rows[rows.length - 1].ts), meta.date + ' · ' + rows.length + '/' + meta.slotCount + '개 · ' + result.basis + (hasReference ? ' · ' + (result.referenceBasis === 'previous-stored-close' ? '직전 거래일 저장 종가 ' : '전일 기준값 ') + amount(base) : ' · 첫 관측 시가 기준 ' + amount(base) + ' (전일 기준값 미확인)')) + '</div>';
     }
     dashboardSection.addEventListener('click', function (event) {
+      var note = event.target.closest('.home-note');
+      if (note) { note.classList.toggle('is-open'); return; }
       var metricModeButton = event.target.closest('[data-home-metric-mode]');
       if (metricModeButton) {
         var metricMode = metricModeButton.getAttribute('data-home-metric-mode');
@@ -3043,10 +3049,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       homeFill(card, 'data-home-day-field', 'high', item && homeNum(item.high) != null ? homeFmt(homeNum(item.high), 2) : '-', 'home-positive');
       homeFill(card, 'data-home-day-field', 'low', item && homeNum(item.low) != null ? homeFmt(homeNum(item.low), 2) : '-', 'home-negative');
       homeFill(card, 'data-home-day-field', 'previous', waitingToday ? homeFmt(price, 2) : price!=null&&change!=null ? homeFmt(price-change,2) : '미확인', 'home-neutral');
-      homeFill(card, 'data-home-day-field', 'time',
-        (waitingToday ? '전일 종가 · 마지막 체결 ' + sourceStamp + ' · 오늘 첫 시세 대기(네이버 약 20분 지연, 개장 첫 값 09:05쯤)' + (stamp ? ' · 서버 확인 ' + stamp : '')
+      var dayNote = (waitingToday ? '전일 종가 · 마지막 체결 ' + sourceStamp + ' · 오늘 첫 시세 대기(네이버 약 20분 지연, 개장 첫 값 09:05쯤)' + (stamp ? ' · 서버 확인 ' + stamp : '')
           : sourceStamp ? (item.source_status === 'CLOSE' ? '장 마감 시세 · 마지막 체결 ' : '시세 기준 ') + sourceStamp + ' (네이버 지연 시세)' + (stamp ? ' · 서버 저장 ' + stamp : '')
-          : (stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음')) + (waitingToday ? '' : ' · 위 고저가는 당일 전체'), 'home-neutral');
+          : (stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음')) + (waitingToday ? '' : ' · 위 고저가는 당일 전체');
+      homeFill(card, 'data-home-day-field', 'time',
+        (waitingToday ? '전일 종가 · 오늘 첫 시세 대기' : sourceStamp ? (item.source_status === 'CLOSE' ? '장 마감 ' : '시세 ') + sourceStamp + ' (지연)'
+          : stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음') + ' ⓘ', 'home-neutral');
+      var dayTime = card.querySelector('[data-home-day-field="time"]');
+      if (dayTime) { dayTime.title = dayNote; dayTime.classList.add('home-note'); }
       renderHomeSessionChart(card.querySelector('[data-home-day-chart]'), 'KOSPI200_DAY', price != null && change != null ? price - change : null);
       renderHomeFuturesHistory();
     }
@@ -3117,10 +3127,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var heading=card&&card.querySelector('[data-futures-flow-total]'),eok=data.unit==='eok';
       if(heading&&eok){
         // 네이버 현재 누적(장 마감 뒤에는 그날 최종). 관측 이력과 달리 공급자 기준일만 있고 시각은 없다.
-        var snap=data.participants||{},src=String(data.sourceDate||'');
-        heading.textContent=!data.available?'네이버 투자자 동향 미수신':['foreign','institution','individual'].map(function(k){
-          var v=snap[k]?homeNum(snap[k].net):null;return {foreign:'외국인 ',institution:'기관 ',individual:'개인 '}[k]+fmtContract(v);
-        }).join(' · ')+'억원'+(src?' · '+src.slice(5).replace('-','.')+' 누적':'')+(data.stale?' · 지연':'');
+        var src=String(data.sourceDate||'');
+        // 2026-12-23 홈 정리: 3주체 누적액은 아래 상자에 있으므로 머리글에는 기준일만 둔다.
+        heading.textContent=!data.available?'네이버 투자자 동향 미수신':(src?src.slice(5).replace('-','.')+' 누적 · 억원':'당일 누적 · 억원')+(data.sample?' · 샘플':'')+(data.stale?' · 지연':'');
       } else if(heading)heading.textContent=row?'선택 누적 거래량 '+totalFmt(row.activity.totalContracts)+' · 구간 '+totalFmt(row.activityDelta.totalContracts):'전체 거래량 · 관측 대기';
       if(card) {
         card.querySelectorAll('[data-futures-row]').forEach(function(tr){tr.classList.toggle('is-selected',Number(tr.getAttribute('data-futures-row'))===slot);});
@@ -3185,12 +3194,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var data = env && env.data || env || {}, rows = data.participants || {};
         homeFuturesPayload = data;
         renderHomeFuturesHistory();
-        card.querySelector('[data-futures-flow-meta]').textContent = (data.unit === 'eok'
+        var flowNote = (data.unit === 'eok'
             ? 'KOSPI200 선물 · 네이버 공개 투자자 동향(당일 누적 순매수 금액, 억원) · 30분별 마지막 서버 관측'
               + (data.sourceDate ? ' · 공급자 기준일 ' + data.sourceDate : '') + ' · 공급자 시각 미제공(네이버 선물 시세는 약 20분 지연)'
             : 'KOSPI200 선물 전체시장 · 30분별 마지막 서버 관측 · 잠정·잔고 아님 · 원본 기준일/시각 미제공')
           + (data.retrievedAt ? ' · 조회 ' + homeKstTime(data.retrievedAt) : '')
           + (data.stale ? ' · 지연/조회 실패' : '');
+        card.querySelector('[data-futures-flow-meta]').innerHTML = homeNote(
+          (data.retrievedAt ? '조회 ' + homeKstTime(data.retrievedAt) : '조회 시각 미확인') + (data.stale ? ' · 지연/조회 실패' : ''), flowNote);
       }).catch(function () {
         futuresFlowRequestedAt = Date.now() - 240000;
         card.querySelector('[data-futures-flow-meta]').textContent = '조회 실패 · 이전 표시 유지 · 다음 갱신 시 재시도';
@@ -3805,8 +3816,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         }
         return '<div class="hmb-investor-row hmb-investor-mini-row"><div class="hmb-investor-row-top"><strong>' + label + '</strong></div>'
           + shared.miniBars(rows, {date:result.date, market:label, maxAbs:maxAbs})
-          + '<div class="hmb-investor-asof">' + escapeHomeHtml(caption) + '</div>'
-          + '<div class="hmb-investor-asof">당일 누적 · 마지막 관측 · 억원</div></div>';
+          + '<div class="hmb-investor-asof">' + homeNote(rows.length ? '관측 ' + investorTimeText(last.asOf) + (/지연/.test(caption) ? ' · 지연' : '') : caption,
+            caption + ' · 당일 누적 · 마지막 관측 · 억원') + '</div></div>';
       }).join('');
     }
 
