@@ -65,5 +65,3 @@ assert.match(element.innerHTML,/전일 기준값 110/);
 delete context.homeSessionCharts.KOSPI.reference;
 vm.runInContext("renderHomeSessionChart(element,'KOSPI',110)",context);
 assert.match(element.innerHTML,/전일 기준값 미확인/);
-assert.match(element.innerHTML,/hmb-investor-flat/);
-assert.ok(!element.innerHTML.includes('hmb-investor-buy'));

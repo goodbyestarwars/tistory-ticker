@@ -2460,11 +2460,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       for (var s = 0; s < meta.slotCount; s++) if (time(startTs + s * 1800).slice(3) === '00') hours.push(s);
       var every = Math.ceil(hours.length / 6) || 1;
       hours = hours.filter(function (slot, index) { return index % every === 0; });
-      var labels = '';
+      var labels = '', labelYs = [];
       hours.forEach(function (slot) { marks += '<line class="hmb-line-vgrid" x1="' + x(slot) + '" x2="' + x(slot) + '" y1="0" y2="90" vector-effect="non-scaling-stroke"/>'; });
       ticks.forEach(function (tick) {
         marks += '<line class="hmb-line-grid" x1="0" x2="100" y1="' + y(tick) + '" y2="' + y(tick) + '" vector-effect="non-scaling-stroke"/>';
-        if (Math.abs(y(tick) - zero) > 9) labels += '<span class="hmb-line-yl" style="top:' + y(tick) / 90 * 100 + '%">' + amount(tick) + '</span>';
+        // 좁은 카드에서 값이 겹치지 않게 기준값·직전 눈금과 떨어진 것만 적는다.
+        if (Math.abs(y(tick) - zero) < 14 || labelYs.some(function (at) { return Math.abs(at - y(tick)) < 14; })) return;
+        labelYs.push(y(tick));
+        labels += '<span class="hmb-line-yl" style="top:' + y(tick) / 90 * 100 + '%">' + amount(tick) + '</span>';
       });
       labels += '<span class="hmb-line-yl is-ref" style="top:' + zero / 90 * 100 + '%">' + amount(base) + '</span>';
       if (mode === 'area') {
@@ -2479,7 +2482,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var title = '<title>' + time(Date.parse(meta.start) / 1000 + r.slot * 1800) + ' 구간 · ' + amount(r.close) + ' · 관측 ' + time(r.ts) + '</title>';
         marks += mode === 'bar'
           ? '<rect data-price-slot="' + r.slot + '" class="hmb-investor-' + tone + '" x="' + (x(r.slot) - 28 / meta.slotCount) + '" y="' + Math.min(zero, y(r.close)) + '" width="' + 56 / meta.slotCount + '" height="' + Math.max(.6, Math.abs(zero - y(r.close))) + '">' + title + '</rect>'
-          : '<circle class="hmb-line-hit" cx="' + x(r.slot) + '" cy="' + y(r.close) + '" r="1.5">' + title + '</circle>';
+          : '<circle class="hmb-line-hit hmb-investor-' + tone + '" cx="' + x(r.slot) + '" cy="' + y(r.close) + '" r="1.5">' + title + '</circle>';
       });
       var endDot = '<i class="hmb-line-end ' + trend + '" style="left:' + x(lastRow.slot) + '%;top:' + y(lastRow.close) / 90 * 100 + '%"></i>';
       var zoneName = ['KOSPI', 'KOSDAQ', 'KOSPI200_DAY', 'KOSPI200_NIGHT'].indexOf(key) >= 0 ? 'KST' : '뉴욕시간';
