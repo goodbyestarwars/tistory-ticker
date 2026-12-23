@@ -2465,7 +2465,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       ticks.forEach(function (tick) {
         marks += '<line class="hmb-line-grid" x1="0" x2="100" y1="' + y(tick) + '" y2="' + y(tick) + '" vector-effect="non-scaling-stroke"/>';
         // 좁은 카드에서 값이 겹치지 않게 기준값·직전 눈금과 떨어진 것만 적는다.
-        if (Math.abs(y(tick) - zero) < 14 || labelYs.some(function (at) { return Math.abs(at - y(tick)) < 14; })) return;
+        if (Math.abs(y(tick) - zero) < 18 || labelYs.some(function (at) { return Math.abs(at - y(tick)) < 18; })) return;
         labelYs.push(y(tick));
         labels += '<span class="hmb-line-yl" style="top:' + y(tick) / 90 * 100 + '%">' + amount(tick) + '</span>';
       });
