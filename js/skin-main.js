@@ -2925,6 +2925,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       ['[data-home-day-futures] .hnc-change', 'day-futures', '전일 종가 · 08:45 개장 대기'],
       ['[data-home-us-etfs] .hmb-summary-head', 'us-etf', '\'지금\' 열은 야간 거래 시작 후 다시 집계합니다']
     ];
+    // 2026-12-23 사용자 지시 "한국장 회색 음영처리한거 잠깐 풀어봐": false 동안 국내 화면의 회색 처리(장 마감·클렌징·전일 값)를 끈다.
+    // 되돌릴 때는 true 로 바꾼다. 미국 화면과 야간선물 카드의 회색 처리는 그대로다.
+    var HOME_KR_GRAY = false;
     function applyHomeCleansing() {
       var hours = window.MarketHours;
       var now = new Date();
@@ -2937,17 +2940,18 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var krActive = !!krCash && (krCash.open || krCash.phase === 'pre' || krCash.phase === 'preAuction');
       var usActive = !!usState && (usState.open || (usState.phase === 'pre' && hours.us(new Date(now.getTime() + 3600000)).open));
       if ((market === 'domestic' && krActive) || (market === 'us' && usActive)) current = null;
+      if (market === 'domestic' && !HOME_KR_GRAY) current = null;
       if (current) dashboardSection.setAttribute('data-home-cleanse', market);
       else dashboardSection.removeAttribute('data-home-cleanse');
       dashboardSection.toggleAttribute('data-home-cleanse-futures-open', !!(current && current.futuresOpen));
       // 2026-12-12 사용자 지적("한국 증시 끝났는데 회색 처리 안해?"): 정규장 밖(장 마감·주말·휴장)에는 마지막 값을 회색으로 남긴다.
       // 홈 화면만 개장 1시간 전부터 활성화하고 실제 장 상태 및 데이터 수집 계약은 그대로 둔다.
       var krFut = hours && typeof hours.krFutures === 'function' ? hours.krFutures() : null;
-      var krClosed = market === 'domestic' && !current && !!krCash && !krActive;
+      var krClosed = HOME_KR_GRAY && market === 'domestic' && !current && !!krCash && !krActive;
       dashboardSection.toggleAttribute('data-home-kr-closed', krClosed);
       // 미국은 정규장 1시간 전부터 정규장 종료까지 활성화 (ET/DST/조기마감은 MarketHours 기준).
       dashboardSection.toggleAttribute('data-home-us-closed', market === 'us' && !current && !!usState && !usActive);
-      dashboardSection.toggleAttribute('data-home-kr-futures-closed', market === 'domestic' && !current && !!krFut && krFut.phase !== 'regular' && !krActive);
+      dashboardSection.toggleAttribute('data-home-kr-futures-closed', HOME_KR_GRAY && market === 'domestic' && !current && !!krFut && krFut.phase !== 'regular' && !krActive);
       // 배지는 제목 줄(왼쪽)에 둔다. 오른쪽 묶음은 미국 현물/선물 선택이 있어 밀려나면 잘린다.
       var wrap = dashboardSection.querySelector('.home-market-overview .home-card-heading > div:not(.home-cb-wrap)');
       var badge = wrap && wrap.querySelector('[data-home-cleanse-badge]');
@@ -3050,7 +3054,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var waitingToday = !!(open && price != null && item.source_at && !isNaN(Date.parse(item.source_at)) && kstDay(item.source_at) !== kstDay(Date.now()));
       // 2026-12-11 사용자 지시 "주간 선물도 오픈하기 전까지는 회색으로 표시": 개장 전·오늘 첫 시세 전에는 전일 등락·고저가를
       // 비우지 않고 카드 전체를 회색(data-home-day-prev)으로 보여 오늘 값과 구분한다.
-      card.toggleAttribute('data-home-day-prev', !!(waitingToday || (preOpen && price != null)));
+      card.toggleAttribute('data-home-day-prev', HOME_KR_GRAY && !!(waitingToday || (preOpen && price != null)));
       var status = holiday ? '휴장' : price == null ? (failed ? '수신 지연' : '미수신')
         : waitingToday ? '오늘 시세 대기' : open ? (fresh && !item.market_closed ? '거래중' : '시세 지연')
         // 2026-12-11: 거래일 06:00~08:45(야간 종료 뒤 주간 개장 전)는 마감이 아니라 개장 대기다.
