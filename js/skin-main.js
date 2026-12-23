@@ -1231,8 +1231,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     // 2026-12-18 새 창은 선택한 블록만 조회한다. 나머지 12개 블록은 CSS로 가려지기만 했는데도
     // 지수·요약·업종·수급·공시·뉴스 API와 갱신 타이머가 전부 돌아 느렸다. 일반 홈(selectedPanel 없음)은 항상 true.
+    // 2026-12-23 사용자 지시 "한국장 미국장 대시보드 필요없는 블럭 치우자": 홈에서 숨기고 조회도 하지 않는다(새 창 주소는 그대로).
+    // 주간선물 시간별 매매·가격, 증시 수급 추이, 야간선물. 미국 화면의 글로벌 지수는 placeHomeMarketCards에서 숨긴다.
+    var HOME_HIDDEN_PANELS = ['flow', 'day', 'liquidity', 'night'];
     function panelWants() {
-      if (!selectedPanel) return true;
+      if (!selectedPanel) return Array.prototype.some.call(arguments, function (id) { return HOME_HIDDEN_PANELS.indexOf(id) < 0; });
       for (var i = 0; i < arguments.length; i++) if (arguments[i] === selectedPanel[0]) return true;
       return false;
     }
@@ -1557,6 +1560,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var homeMobileMarket = window.matchMedia && window.matchMedia('(max-width: 720px)');
     var homeWideMarket = window.matchMedia && window.matchMedia('(min-width: 1101px)');
     function placeHomeMarketCards(isUs, summary, nightFutures) {
+      if (!selectedPanel) {
+        var hidden = [dashboardSection.querySelector('[data-home-futures-pair]'), nightFutures];
+        hidden.forEach(function (node) { if (node) node.style.display = 'none'; });
+        if (summary) summary.style.display = isUs ? 'none' : '';
+      }
       if (!summary || !nightFutures) return;
       var news = dashboardSection.querySelector('#homeEconomicNews');
       var market = dashboardSection.querySelector('#homeMarketBoard');
