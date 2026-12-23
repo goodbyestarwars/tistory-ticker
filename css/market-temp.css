@@ -357,6 +357,8 @@ html.dark #market-temp .mt-heat-note { color:var(--dk-text); }
 #market-temp .mt-all-stock-head > span { white-space:nowrap; }
 #market-temp .mt-all-stock-toolbar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; margin-bottom:12px; }
 #market-temp .mt-all-stock-toolbar label { flex:0 1 300px; max-width:300px; min-width:0; }
+#market-temp .mt-market-filter { display:flex; gap:4px; }
+#market-temp .mt-market-filter .mt-view-btn { min-height:35px; }
 #market-temp .mt-all-stock-search-label { display:block; margin:0 0 5px; color:#64748b; font-size:11px; font-weight:700; }
 #market-temp .mt-all-stock-toolbar input { width:100%; min-height:35px; box-sizing:border-box; border:1px solid #dbe4ef; border-radius:4px; padding:0 10px; background:#fff; color:#172033; font:inherit; font-size:12px; }
 #market-temp .mt-all-stock-toolbar button { border:1px solid #dbe4ef; border-radius:4px; background:#fff; color:#475569; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }

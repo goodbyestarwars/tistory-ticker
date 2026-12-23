@@ -4316,7 +4316,7 @@
         var scanTime = Date.parse(snapshot.data.scannedAt);
         if (isFinite(scanTime)) scannedAt = new Date(scanTime + 9 * 60 * 60 * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' KST';
       }
-      var state = { query: '' };
+      var state = { query: '', market: panel.__market || '' };
       if (!allGroups.length) {
         renderAllStockRetry_(panel, true, options);
         return;
@@ -4324,12 +4324,19 @@
 
       function filteredGroups() {
         var query = state.query.toLowerCase();
-        if (!query) return allGroups;
-        return allGroups.map(function (group) {
-          return { sector: group.sector, kind: group.kind, total: group.total, scanTotal: group.scanTotal, rows: group.rows.filter(function (item) {
-            return item.name.toLowerCase().indexOf(query) !== -1 || item.code.toLowerCase().indexOf(query) !== -1;
-          }) };
+        var market = state.market;
+        if (!query && !market) return allGroups;
+        var groups = allGroups.map(function (group) {
+          var rows = group.rows.filter(function (item) {
+            return (!market || item.market === market)
+              && (!query || item.name.toLowerCase().indexOf(query) !== -1 || item.code.toLowerCase().indexOf(query) !== -1);
+          });
+          // 시장을 고르면 업종 금액과 순서도 그 시장 종목만으로 다시 계산한다.
+          var total = market ? rows.reduce(function (sum, item) { return sum + (item.tradingValue || 0); }, 0) : group.total;
+          return { sector: group.sector, kind: group.kind, total: total, scanTotal: group.scanTotal, rows: rows };
         }).filter(function (group) { return group.rows.length; });
+        if (market) groups.sort(function (a, b) { return b.total - a.total; });
+        return groups;
       }
 
       function openStock(item) {
@@ -4352,7 +4359,11 @@
         groups.forEach(function (group) { summaries[(group.kind || '') + '|' + group.sector] = group; });
         panel.innerHTML = '<section class="mt-all-stock-browser">'
           + '<div class="mt-all-stock-head"><div><strong>' + (options.readOnly ? '거래 활발종목 · 업종별' : '주요 섹터 카드') + '</strong><span>거래가 활발한 일부 종목을 업종별로 보여줍니다. 전체 상장종목은 포함하지 않습니다.' + (options.readOnly ? ' 투자자가 익숙한 산업으로 묶고 세부 사업을 구분합니다. 잠정 표시는 저장 기업개요 기준이며 재검증 대상입니다.' : '') + '</span></div><span data-all-stock-count>' + total.toLocaleString('ko-KR') + '종목 · ' + escapeHtml(scannedAt) + ' 기준' + (isBoard ? '' : ' · 일일 스캔') + '</span></div>'
-          + '<div class="mt-all-stock-toolbar"><label><span class="mt-all-stock-search-label">종목 검색</span><input type="search" data-all-stock-search placeholder="종목명 또는 코드" value="' + escapeHtml(state.query) + '" autocomplete="off"></label><button type="button" data-all-stock-refresh>목록 새로고침</button>' + (options.readOnly ? '' : '<button type="button" data-theme-picker-open>＋ 테마로 카테고리 추가</button>') + '</div>'
+          + '<div class="mt-all-stock-toolbar"><label><span class="mt-all-stock-search-label">종목 검색</span><input type="search" data-all-stock-search placeholder="종목명 또는 코드" value="' + escapeHtml(state.query) + '" autocomplete="off"></label>'
+          + '<div class="mt-market-filter" role="group" aria-label="시장 구분">' + [['', '전체'], ['KOSPI', '코스피'], ['KOSDAQ', '코스닥']].map(function (spec) {
+            var on = spec[0] === state.market;
+            return '<button type="button" class="mt-view-btn' + (on ? ' active' : '') + '" data-market-pick="' + spec[0] + '" aria-pressed="' + on + '">' + spec[1] + '</button>';
+          }).join('') + '</div><button type="button" data-all-stock-refresh>목록 새로고침</button>' + (options.readOnly ? '' : '<button type="button" data-theme-picker-open>＋ 테마로 카테고리 추가</button>') + '</div>'
           + '<p class="mt-all-stock-legend"><b>' + (isBoard ? '현재가' : '최근 거래일 가격·등락률') + '</b> · <b class="mt-legend-up">▲ 상승</b> · <b class="mt-legend-down">▼ 하락</b><br><b>선정 기준</b> · 종목 거래대금 10억원 이상' + (isBoard ? ' · 거래량 1만 주 이상' : ' · 스캔값은 거래량 미제공') + '<br>등락이 0.5% 미만이면서 거래대금도 50억원 미만인 종목 제외 · 확인된 시총 1,000억원 미만 제외 · ETF·ETN·스팩 제외'
           + (!isBoard ? '<br>스캔: 선별 기준시각의 가격 · 시세: 시장판 조회값' + (selection.quoteCount ? ' (' + escapeHtml(selection.quoteAt) + ' 기준 · ' + selection.quoteCount + '종목)' : '') : '')
           + (selection.addedCount ? '<br>장중 조건을 충족한 ' + selection.addedCount + '종목 추가 · 기존 섹터 금액은 스캔 선별 종목 합계(추가 종목 제외)' : '') + '</p>'
@@ -4368,6 +4379,9 @@
           // 입력칸을 다시 만들면 IME 조합·커서·모바일 키보드가 끊긴다. 결과만 갱신한다.
           if (state.query === input.value) return;
           state.query = input.value;
+          refreshResults();
+        }
+        function refreshResults() {
           var nextGroups = filteredGroups();
           var nextItems = visibleItems_(nextGroups);
           var nextSummaries = {};
@@ -4405,6 +4419,17 @@
             });
           });
         }
+        Array.prototype.forEach.call(panel.querySelectorAll('[data-market-pick]'), function (button) {
+          button.addEventListener('click', function () {
+            state.market = panel.__market = button.getAttribute('data-market-pick');
+            Array.prototype.forEach.call(panel.querySelectorAll('[data-market-pick]'), function (other) {
+              var on = other === button;
+              other.classList.toggle('active', on);
+              other.setAttribute('aria-pressed', on);
+            });
+            refreshResults();
+          });
+        });
         input.addEventListener('compositionstart', function () { composing = true; });
         input.addEventListener('compositionend', function () {
           composing = false;
