@@ -128,12 +128,16 @@
     if (code && state.quoteMap[code]) return state.quoteMap[code];
     var stockName = String(item.stockName || '').trim().toLowerCase();
     if (stockName && state.quoteMap['name:' + stockName]) return state.quoteMap['name:' + stockName];
-    var title = String(item.title || '').toLowerCase();
+    // 종목판 이름은 제목에 독립된 단어로 적힌 경우만 인정한다('State' 속 'te'가 TE 종목으로 잡히던 문제).
+    var mentionAt = global.NineNewsStocks && global.NineNewsStocks.mentionAt;
+    if (!mentionAt) return null;
+    var title = String(item.title || '');
     var found = null;
     Object.keys(state.quoteMap).some(function (key) {
       if (key.indexOf('name:') !== 0) return false;
-      var name = key.slice(5);
-      if (name && title.indexOf(name) !== -1) { found = state.quoteMap[key]; return true; }
+      var name = state.quoteMap[key].name;
+      // 영문 이름은 대소문자까지 같아야 한다(Open·Target 같은 일반 단어 구분).
+      if (name.length > 1 && title.indexOf(name) !== -1 && mentionAt(title, name) >= 0) { found = state.quoteMap[key]; return true; }
       return false;
     });
     return found;
