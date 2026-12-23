@@ -3205,9 +3205,10 @@
     return points;
   }
 
-  // viewBox를 실제 표시 폭에 맞춘다. 고정 640을 width:100%로 늘리면 넓은 화면에서 글자·점이 3배로 커진다.
+  // viewBox를 실제 표시 폭에 맞춘다. 고정 폭을 width:100%로 늘리면 넓은 화면에서 글자·점이 커지고,
+  // 상한을 두면 다른 그래프와 달리 칸의 일부만 쓴다.
   function buildValuationChart_(points, width) {
-    var W = Math.max(280, Math.min(640, Math.round(width) || 640)), H = 190, left = 52, right = 34, top = 10, bottom = 22;
+    var W = Math.max(280, Math.round(width) || 640), H = 190, left = 52, right = 34, top = 10, bottom = 22;
     var plotW = W - left - right, plotH = H - top - bottom;
     var epsMax = Math.max.apply(null, points.map(function (p) { return p.eps; }).concat([1]));
     var epsMin = Math.min.apply(null, points.map(function (p) { return p.eps; }).concat([0]));
@@ -3229,7 +3230,7 @@
         + '<text class="ff-val-axis" x="' + (W - right + 6) + '" y="' + (gy + 4).toFixed(1) + '">' + (ratioMax * g / 4).toFixed(ratioMax < 8 ? 1 : 0) + '배</text>';
     }
     points.forEach(function (p, i) {
-      var barW = Math.min(18, step * 0.32);
+      var barW = Math.min(34, step * 0.32);
       out += '<rect class="ff-val-bar" x="' + (x(i) - barW / 2).toFixed(1) + '" y="' + Math.min(zero, yEps(p.eps)).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.abs(yEps(p.eps) - zero).toFixed(1) + '" rx="2"><title>' + p.label + ' EPS ' + Math.round(p.eps).toLocaleString('ko-KR') + '원</title></rect>'
         + '<text class="ff-val-axis" x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + p.label + '</text>';
     });
@@ -3244,7 +3245,7 @@
       out += '<path class="ff-val-line is-' + key + '" d="' + path + '"/>' + dots;
     });
     function cell(v, suffix, digits) { return v == null || !isFinite(v) ? '-' : v.toLocaleString('ko-KR', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + suffix; }
-    return '<div class="ff-val-box" style="max-width:' + W + 'px"><div class="ff-val-legend"><span class="is-eps">EPS</span><span class="is-per">PER</span><span class="is-pbr">PBR</span></div>'
+    return '<div class="ff-val-box"><div class="ff-val-legend"><span class="is-eps">EPS</span><span class="is-per">PER</span><span class="is-pbr">PBR</span></div>'
       + '<svg class="ff-val-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="연도별 EPS, PER, PBR">' + out + '</svg>'
       + '<table class="ff-val-table"><tr><th></th>' + points.map(function (p) { return '<th>' + p.label + '</th>'; }).join('') + '</tr>'
       + '<tr><th>EPS</th>' + points.map(function (p) { return '<td>' + cell(Math.round(p.eps), '', 0) + '</td>'; }).join('') + '</tr>'
@@ -3282,8 +3283,18 @@
           } };
         }
         var points = valuationSeries_(base, daily);
-        mount.innerHTML = points.length > 1 ? buildValuationChart_(points, mount.clientWidth || window.innerWidth - 64)
-          + (preferred ? '<div class="ff-hint">우선주는 보통주 실적(EPS·BPS)에 우선주 주가를 적용한 값입니다.</div>' : '') : '';
+        var note = preferred ? '<div class="ff-hint">우선주는 보통주 실적(EPS·BPS)에 우선주 주가를 적용한 값입니다.</div>' : '';
+        var drawn = 0;
+        function draw() {
+          var width = mount.clientWidth;
+          if (drawn && (!width || Math.abs(width - drawn) < 2)) return;
+          drawn = width || window.innerWidth - 64;
+          mount.innerHTML = buildValuationChart_(points, drawn) + note;
+        }
+        if (points.length < 2) { mount.innerHTML = ''; return; }
+        draw();
+        // 접힌 탭에서 그려졌거나 창 폭이 바뀌면 칸 폭에 맞춰 다시 그린다.
+        if (global.ResizeObserver) new global.ResizeObserver(draw).observe(mount);
       })
       .catch(function () { mount.innerHTML = '<div class="ff-hint">가격 이력을 받지 못해 연도별 지표 차트를 표시하지 못했습니다.</div>'; });
   }
