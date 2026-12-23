@@ -264,7 +264,7 @@
       + '<div class="mi-sub-cap">현재가, 전일 대비, 등락률과 미결제약정(증감)입니다.</div>'
       + '<div class="kf-panel" id="kfPanel">' + panelCards + '<div class="kf-quote-asof" id="kfQuoteAsof"></div></div></div>'
       + '<div class="mi-sub kf-flow" data-kf-flow><div class="mi-sub-title">투자자별 선물 순매수</div>'
-      + '<div class="mi-sub-cap">KOSPI200 주간선물 당일 누적 순매수입니다. 선 위를 누르면 그 시각의 값과 직전 30분 구간 증감이 보입니다.</div>'
+      + '<div class="mi-sub-cap">KOSPI200 주간선물 당일 누적 순매수입니다. 선 위를 누르면 그 시각의 값과 직전 30분 구간 증감이 보입니다. 자료가 약 20분 늦어 마감 최종값은 16시 무렵 끝점에 반영됩니다.</div>'
       + '<div data-kf-flow-chart><div class="kf-loading">불러오는 중...</div></div>'
       + '<div class="kf-flow-readout" data-kf-flow-readout aria-live="polite"></div>'
       + '<div class="hff-selected-kpis" data-kf-flow-kpis></div></div>'
@@ -286,7 +286,7 @@
   // ---- 투자자별 선물 순매수(2026-12-23) ----
   // 그림과 상자는 홈과 같은 js/investor-flow.js(InvestorFlow)를 쓰고, 데이터도 같은 /futures/investor-flow 다.
   var FLOW_API = 'https://goodbyestar.cloud/futures/investor-flow';
-  var FLOW_SCRIPT = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-kpi';
+  var FLOW_SCRIPT = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
   var flowData = null, flowSlot = null, flowRequestedAt = 0, flowScriptJob = null;
 
   function ensureFlowModule() {
