@@ -152,11 +152,11 @@ async def main():
                     await evaluate('document.querySelector("#psClose").click()')
                     assert not await evaluate('qaErrors')
                     await evaluate('document.querySelector("[data-status=observation]").click()')
-                    await evaluate('var shapes=scan.shapeSelection.groups.liveFlow;shapes.find(r=>r.code==="000660").price=63000;var equal=shapes.find(r=>r.code==="035420");equal.price=70000;NineHttp.clearCache();PatternScan.refresh()')
+                    await evaluate('var shapes=scan.shapeSelection.groups.sectorRebound;shapes.find(r=>r.code==="000660").price=63000;var equal=shapes.find(r=>r.code==="035420");equal.price=70000;NineHttp.clearCache();PatternScan.refresh()')
                     await wait_for('document.querySelector(\'.ps-state-row[data-code="000660"] .ps-reference-change\')?.textContent==="기준 대비 -10.00%"')
                     assert await evaluate('!!document.querySelector(\'.ps-state-row[data-code="000660"] .ps-reference-change.ps-down\')')
                     assert await evaluate('document.querySelector(\'.ps-state-row[data-code="035420"] .ps-reference-change\').textContent')=='기준 대비 0.00%'
-                    await evaluate('scan.shapeSelection.groups.liveFlow.find(r=>r.code==="035420").signalReview.signalPrice=null;NineHttp.clearCache();PatternScan.refresh()')
+                    await evaluate('scan.shapeSelection.groups.sectorRebound.find(r=>r.code==="035420").signalReview.signalPrice=null;NineHttp.clearCache();PatternScan.refresh()')
                     await wait_for('document.querySelector(\'.ps-state-row[data-code="035420"] .ps-reference-change\')?.textContent==="기준 대비 미확인"')
                     results.append(dict(width=width,theme=theme,rowHeight=row_height,resultBox=result_box['actual'],inline=True,tools=True,refresh=True,fullscreen=True,staleResponseGuard=True))
             (OUT/'results.json').write_text(json.dumps(results,indent=2),encoding='utf8')
