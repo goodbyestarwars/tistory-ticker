@@ -718,7 +718,8 @@ body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .hmb2-verdict { fl
 .vol-alert.is-side { border-color: #f5c98a; background: #fff4e5; color: #b45309; }
 .vol-alert.is-vi { flex: 0 0 auto; flex-direction: row; min-height: 0; margin-left: auto; padding: 6px 10px; border-color: var(--hmb-line, #e2e8f0); background: var(--np-paper, #fff); color: var(--hmb-ink, #1a1a1a); white-space: nowrap; }
 .vol-alert:focus-visible, .vol-history-link:focus-visible, .vol-seg-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.vol-history-link { padding: 0; border: 0; background: none; color: var(--hmb-mute, #64748b); font: 500 11px/1.4 var(--font-ui, "Pretendard Variable", "Pretendard", system-ui, sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vol-history-link { box-sizing: border-box; height: 26px; padding: 0 10px; border: 1px solid var(--hmb-line, #dfe3e8); border-radius: 8px; background: none; white-space: nowrap; color: var(--hmb-mute, #64748b); font: 500 11px/1.4 var(--font-ui, "Pretendard Variable", "Pretendard", system-ui, sans-serif); text-decoration: none; cursor: pointer; }
+.vol-history-link:hover, .vol-history-link[aria-expanded="true"] { color: var(--hmb-ink, #1f2937); border-color: currentColor; }
 .vol-history-link[hidden] { display: none; }
 .vol-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: min(440px, calc(100vw - 32px)); max-height: min(60vh, 420px); overflow: auto; padding: 10px 12px; border: 1px solid var(--hmb-line, #e2e8f0); border-radius: 2px; background: #fff; box-shadow: 0 8px 20px rgba(15, 23, 42, .12); font-size: 12px; }
 .vol-panel[hidden] { display: none; }

@@ -304,6 +304,28 @@
   var COLOR_KEY = 'nine-drawing-colors', OLD_COLOR_KEY = 'nine-drawing-color';
   var COLOR_TOOLS = ['line', 'pencil', 'circle', 'box', 'hline'];
   var KIND_TOOL = { lines: 'line', paths: 'pencil', circles: 'circle', boxes: 'box', hlines: 'hline' };
+  // 색 칩 모양은 이 모듈이 직접 넣는다. 예전엔 dashboard-enhancements.css에 있어 그 파일을 안 읽는 화면(선물 등)에서 빈 네모로 보였다.
+  var COLOR_CSS = [
+    ".nine-draw-color { display: inline-flex; align-items: center; gap: 0; padding: 0 4px; }",
+    "html body .nine-draw-color .nine-draw-swatch { flex: 0 0 20px !important; min-width: 20px !important; max-width: 20px !important; width: 20px !important; box-sizing: border-box; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }",
+    ".nine-draw-color .nine-draw-dot { display: block; flex: 0 0 14px; width: 14px; min-width: 14px; height: 14px; min-height: 14px; border-radius: 50%; border: 1px solid rgba(100, 116, 139, .6); box-sizing: border-box; }",
+    ".nine-draw-color .nine-draw-swatch.is-on .nine-draw-dot { outline: 2px solid #2563eb; outline-offset: 1px; }",
+    "html.dark .nine-draw-color .nine-draw-swatch.is-on .nine-draw-dot { outline-color: #f5f5f4; }",
+    "html body .nine-draw-color .nine-draw-color-input { box-sizing: border-box; width: 22px; height: 20px; margin-left: 2px; padding: 0; border: 1px solid rgba(100, 116, 139, .55); border-radius: 4px; background: none; cursor: pointer; }",
+    ".nine-draw-color.is-idle { opacity: .45; }",
+    "html body .nine-draw-color .nine-draw-swatch:disabled, html body .nine-draw-color .nine-draw-color-input:disabled { cursor: not-allowed; }",
+    "html body .nine-tool-colored { position: relative; }",
+    "html body .nine-tool-colored::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 1px; height: 3px; border-radius: 2px; background: var(--nine-tool-color, transparent); pointer-events: none; }"
+  ].join('');
+  function ensureColorStyle() {
+    var doc = global.document;
+    if (!doc || !doc.head || doc.getElementById('nine-draw-color-style')) return;
+    var el = doc.createElement('style');
+    el.id = 'nine-draw-color-style';
+    el.textContent = COLOR_CSS;
+    doc.head.appendChild(el);
+  }
+
   var COLOR_PRESETS = ['#e11d48', '#f97316', '#eab308', '#16a34a', '#2563eb', '#7c3aed', '#111827', '#ffffff'];
   function validColor(v) { return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : ''; }
   function loadToolColors() {
@@ -1062,6 +1084,7 @@
     // 색 선택: 지우기 단추 앞에 색 칩(기본 팔레트 + 직접 고르기)을 한 번만 넣는다. 다시 붙일 때는 기존 칩의 핸들러만 새로 연결한다.
     var colorBox = null;
     if (buttons.clear && buttons.clear.parentNode && opts.colorPicker !== false) {
+      ensureColorStyle();
       var host = buttons.clear.parentNode;
       colorBox = host.querySelector('.nine-draw-color');
       if (!colorBox) {

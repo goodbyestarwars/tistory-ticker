@@ -73,7 +73,7 @@
     { key: 'night', symbol: 'KOSPI200_NIGHT', elId: 'kfChartNight', label: '야간선물 (18:00~06:00)', intervals: ['minute', 'day', 'week'] }
   ];
   var OPTION_FLOW_API = 'https://goodbyestar.cloud/option-flow';
-  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261206-option-intro';
+  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261223-option-compare';
 
   var CHART_EL_BY_KEY = {};
   CHARTS.forEach(function (c) { CHART_EL_BY_KEY[c.key] = c.elId; });
@@ -355,6 +355,26 @@
       + '</div>';
   }
 
+  // 콜·풋 카드 사이(2026-12-23 사용자 요청): 세로선 대신 항목마다 숫자가 더 큰 쪽을 향해 벌어진 부등호를 둔다.
+  // 계약에는 늘 매수자와 매도자가 있어 '어느 쪽이 유리하다'는 뜻은 아니다.
+  function markOptionCompare(container, call, put) {
+    var card = container.querySelector('.kf-opt-card[data-side="PUT"]');
+    if (!card || !call || !put) return;
+    var rows = card.querySelectorAll('.kf-opt-row');
+    [['volume', '거래량'], ['oi', '미결제약정'], ['oi_change', 'OI 증감']].forEach(function (item, i) {
+      var a = call[item[0]], b = put[item[0]];
+      if (!rows[i] || a == null || b == null) return;
+      a = Math.round(a); b = Math.round(b);
+      var el = document.createElement('i');
+      el.className = 'kf-opt-cmp ' + (a > b ? 'is-call' : a < b ? 'is-put' : 'is-same');
+      el.textContent = a > b ? '>' : a < b ? '<' : '=';
+      el.title = item[1] + (a > b ? ': 콜이 더 큼' : a < b ? ': 풋이 더 큼' : ': 같음');
+      el.setAttribute('role', 'img');
+      el.setAttribute('aria-label', el.title);
+      rows[i].appendChild(el);
+    });
+  }
+
   function fetchOptionFlow() {
     return global.NineHttp.json(OPTION_FLOW_API, {timeoutMs:FETCH_TIMEOUT_MS}).then(function (json) { return json.data || {}; });
   }
@@ -371,6 +391,7 @@
         if (!card) return;
         card.querySelector('.kf-opt-body').outerHTML = buildOptCardBody(bySide[s.key], s.key);
       });
+      markOptionCompare(container, bySide.CALL, bySide.PUT);
       renderOptionProfile(container.querySelector('#kfOptionProfile'), bySide.strikes || []);
     }).catch(function () {
       container.querySelectorAll('.kf-opt-card').forEach(function (card) {

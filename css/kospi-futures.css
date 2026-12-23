@@ -429,7 +429,11 @@ html.dark #kospi-futures .kf-option-bar-wrap { background: var(--dk-inner); }
 #kospi-futures .kf-option-intro > :is(.mi-sub-title, .mi-sub-cap) { margin: 0; }
 #kospi-futures .kf-opt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
 #kospi-futures .kf-opt-card { padding: 4px 24px 6px 0; border: 0; border-radius: 0; background: transparent; }
-#kospi-futures .kf-opt-card + .kf-opt-card { padding: 4px 0 6px 24px; border-left: 1px solid #d8d8d8; }
+#kospi-futures .kf-opt-card + .kf-opt-card { padding: 4px 0 6px 24px; }
+#kospi-futures .kf-opt-card .kf-opt-row { position: relative; }
+#kospi-futures .kf-opt-cmp { position: absolute; left: -24px; top: 50%; transform: translate(-50%, -50%); font: 700 18px/1 var(--font-data, sans-serif); color: #94a3b8; }
+#kospi-futures .kf-opt-cmp.is-call { color: #d24f45; }
+#kospi-futures .kf-opt-cmp.is-put { color: #1261c4; }
 #kospi-futures .kf-opt-title { margin-bottom: 10px; font-size: 15px; }
 /* 행사가별 프로파일: 상자 대신 소구역(제목 + 설명 + 표) */
 #kospi-futures .kf-option-profile { margin-top: 0; padding: 30px 0 0; border: 0; border-top: 1px solid var(--mi-rule-soft, #e9ebef); border-radius: 0; background: transparent; }
@@ -438,9 +442,7 @@ html.dark #kospi-futures .kf-option-bar-wrap { background: var(--dk-inner); }
 #kospi-futures .kf-option-profile-head span { display: block; font-size: 12.5px; line-height: 1.6; color: var(--mi-sub, #6b7280); }
 #kospi-futures .kf-opt-desc { margin-top: 22px; font-size: 12px; }
 html.dark #kospi-futures .kf-chart-grid .kf-section + .kf-section,
-html.dark #kospi-futures .kf-opt-card + .kf-opt-card { border-left-color: var(--dk-line); }
 html.dark #kospi-futures .kf-opt-card { background: transparent !important; border-color: transparent !important; }
-html.dark #kospi-futures .kf-opt-card + .kf-opt-card { border-left-color: var(--dk-line) !important; }
 html.dark #kospi-futures .kf-option-profile { border-top-color: var(--dk-line); background: transparent; }
 html.dark #kospi-futures .kf-option-profile-head b,
 html.dark #kospi-futures .kf-chart-grid .kf-section-title { color: var(--dk-text); }
@@ -451,7 +453,8 @@ html.dark #kospi-futures .kf-option-profile-head span { color: var(--dk-sub); }
   #kospi-futures .kf-chart-grid .kf-section + .kf-section { padding: 22px 0 0; border-left: 0; border-top: 1px solid #d8d8d8; }
   #kospi-futures .kf-opt-grid { grid-template-columns: 1fr; }
   #kospi-futures .kf-opt-card { padding: 4px 0 14px; }
-  #kospi-futures .kf-opt-card + .kf-opt-card { padding: 18px 0 4px; border-left: 0; border-top: 1px solid #d8d8d8; }
+  #kospi-futures .kf-opt-card + .kf-opt-card { padding: 18px 0 4px; border-top: 1px solid #d8d8d8; }
+  #kospi-futures .kf-opt-cmp { display: none; }   /* 위아래로 쌓이면 가운데 자리가 없다 */
   #kospi-futures .kf-option-profile { padding-top: 24px; }
   #kospi-futures .kf-chart-grid .kf-section-title { font-size: 16px; }
   #kospi-futures .kf-option-profile-head b { font-size: 16px; }
