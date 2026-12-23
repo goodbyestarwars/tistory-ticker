@@ -1221,3 +1221,10 @@ body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketB
 @media (min-width: 1101px) {
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market .home-widget-grid > #homeMarketBoard { display: none; }
 }
+
+/* 2026-12-24 사용자 요청: PC 국내 모드는 시장 카드를 뺀다(지수는 상단 띠). */
+@media (min-width: 1101px) {
+  body#tt-body-index .home-editorial-page #homeMarketBoard.is-card-off { display: none; }
+  /* 빈 2행으로 읽을거리 칸이 올라오지 않게 종목판·뉴스(3행) 아래에 둔다. */
+  body#tt-body-index .home-editorial-page .home-widget-grid:has(> #homeMarketBoard.is-card-off) > .home-briefing-section { grid-row: 4; }
+}
