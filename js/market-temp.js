@@ -5105,13 +5105,13 @@
     if (!document.querySelector('link[href*="/css/us-market-heatmap.css"]')) {
       var link=document.createElement('link');
       link.rel='stylesheet';
-      link.href=root+'css/us-market-heatmap.css?v=20261218-popout-position';
+      link.href=root+'css/us-market-heatmap.css?v=20261224-fit-text';
       document.head.appendChild(link);
     }
     if(!sectorHeatmapScriptJob_) {
       sectorHeatmapScriptJob_=new Promise(function(resolve,reject){
         var script=document.createElement('script');
-        script.src=root+'js/us-market-heatmap.js?v=20261218-popout-position';
+        script.src=root+'js/us-market-heatmap.js?v=20261224-fit-text';
         script.onload=function() {
           if(global.NineUsHeatmap)resolve();else reject(new Error('sector map module missing'));
         };
