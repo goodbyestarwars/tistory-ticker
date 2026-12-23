@@ -19,8 +19,9 @@ class AutoTraderMenuEndTests(unittest.TestCase):
         group = menu[menu.index("label: '관리자', end: true"):]
         group = group[:group.index(']')]
         for href, label in (("/page/auto-trader", "계좌관리"), ("https://goodbyestar.cloud/kis-tool/", "트레이딩 도구"),
-                            ("#access-settings", "화면 설정"), ("/page/auto-trader?view=system-health", "시스템 상태"), ("/page/auto-trader?view=lab-data", "시험 데이터")):
+                            ("#access-settings", "화면 설정"), ("/page/auto-trader?view=system-health", "시스템 상태")):
             self.assertIn("{ href: '%s', label: '%s' }" % (href, label), group)
+        self.assertNotIn("view=lab-data", menu)  # 2026-12-23 시험 데이터 화면 내림
         self.assertIn("(item.end ? ' nav-item-end' : '')", menu)
         self.assertNotIn("label: '자동매매', end: true", menu)                           # 예전 낱개 끝 항목이 남지 않았다
         gate = read('js/access-gate.js')
