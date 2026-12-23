@@ -1,67 +1,104 @@
 # -*- coding: utf-8 -*-
-"""main.py는 fastapi 의존이라 이 샌드박스에서 import 불가 - 소스 텍스트 계약만 검사한다
-(test_ui_ia.py / test_main_ohlc_minute_cache.py와 동일 패턴)."""
-import pathlib
+"""종목판을 서버가 미리 받아 두는 기능. 2026-11-11 로그인 검사 뒤 내부 호출이 401로 막힌 채
+로그에도 안 남아 12-24에야 발견됐다 - 실제 미들웨어를 통과하는지까지 검사한다."""
+import os
+import sys
 import unittest
+from datetime import datetime, timezone
+from unittest import mock
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'scripts', 'cloud-vm'))
+os.environ.setdefault('API_TOKEN', 'test')
+
+import main  # noqa: E402
+import market_board  # noqa: E402
+import market_clock  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
 
-class MarketBoardWarmerTest(unittest.TestCase):
-    def read(self):
-        return (ROOT / 'scripts' / 'cloud-vm' / 'main.py').read_text(encoding='utf-8')
+def kst(text):
+    return datetime.strptime(text, '%Y-%m-%d %H:%M').replace(tzinfo=market_clock.KST)
 
-    def test_warmer_only_runs_on_recent_real_traffic_and_reuses_endpoint(self):
-        src = self.read()
-        # 루프백으로 기존 엔드포인트 경로를 그대로 태운다(조회/폴백 로직 중복 방지).
-        self.assertIn("http://127.0.0.1:%s/market-board?market=%s&limit=40&fresh=1", src)
-        # 트래픽이 있을 때만(마지막 실제 방문 3분 이내) 데운다.
-        self.assertIn("_MARKET_BOARD_WARM_ACTIVE_WINDOW_SEC = 600", src)
-        self.assertIn(
-            "if time.time() - _market_board_last_real_hit <= _MARKET_BOARD_WARM_ACTIVE_WINDOW_SEC:",
-            src,
-        )
-        # 2026-09-21: 휴장 판정은 시장별로 한다. 예전에는 시장을 안 가리고 한국 달력
-        # 하나만 봐서, 개천절·한글날처럼 한국만 쉬는 날 미국 종목판까지 막혔다.
-        self.assertIn("def _market_board_closed_today(market='domestic'):", src)
-        self.assertIn("if market == 'us':", src)
-        self.assertIn("return datetime.now(us_stocks.NY_TZ).weekday() >= 5", src)
-        # 워머 자신의 루프백 호출은 "실제 방문"으로 세지 않는다.
-        self.assertIn("if ip not in ('127.0.0.1', '::1', 'localhost'):", src)
-        self.assertIn("_note_market_board_real_hit(request)", src)
-        # 시작 시 기동.
-        self.assertIn("_start_market_board_warmer()", src)
-        # 실패해도 온디맨드 경로가 그대로 동작하도록 조용히 삼킨다. 어느 시장에서
-        # 실패했는지는 로그로 구분할 수 있어야 한다.
-        self.assertIn("log.debug('market-board 캐시 워머 갱신 실패(%s)', market, exc_info=True)", src)
 
-    def test_warmer_warms_both_markets_in_parallel(self):
-        """2026-09-12: 예전에는 _economic_news_market()이 고른 한쪽 시장만 데웠다.
-        홈에서 시장 탭을 반대쪽으로 바꾼 방문자는 캐시 미스(실측 7.6~8.4초)를 그대로
-        맞았다. 두 시장을 동시에 데워야 한다 - 순차로 돌리면 두 조회 시간이 더해져
-        주기가 _MARKET_BOARD_TTL을 넘긴다."""
-        src = self.read()
-        # 2026-09-21: 대상은 "열려 있는 시장"으로 좁혔다. 한쪽이 쉰다고 반대쪽까지 안
-        # 데우면 열려 있는 장의 방문자가 캐시 미스를 그대로 맞는다.
-        self.assertIn("open_markets = tuple(m for m in ('domestic', 'us')", src)
-        self.assertIn("if not _market_board_closed_today(m))", src)
-        self.assertIn("futures = {m: pool.submit(warm, m) for m in open_markets}", src)
-        self.assertIn('with ThreadPoolExecutor(max_workers=2) as pool:', src)
-        # 한쪽 시장만 고르던 옛 경로가 워머에 남아 있으면 안 된다.
-        self.assertNotIn('market = _economic_news_market()', src)
+class WarmRequestTest(unittest.TestCase):
+    def test_warm_request_passes_the_login_check(self):
+        sent = {}
 
-    def test_warmer_interval_stays_under_shared_cache_ttl(self):
-        src = self.read()
-        # 워머 주기(20s) < 공유 캐시 TTL(30s) 이어야 일반 요청이 항상 캐시 히트가 된다.
-        self.assertIn("_MARKET_BOARD_WARM_INTERVAL_SEC = 20", src)
-        self.assertIn("_MARKET_BOARD_TTL = 30", src)
-        # 주기는 "조회가 끝난 뒤 20초"가 아니라 "20초마다"여야 한다. 조회에 8초가
-        # 걸리는 상황에서 고정 sleep(20)이면 실제 주기가 28초가 돼 TTL 30초에
-        # 육박한다 - 걸린 시간을 빼고 재운다.
-        self.assertIn(
-            "time.sleep(max(1.0, _MARKET_BOARD_WARM_INTERVAL_SEC - (time.time() - started)))",
-            src,
-        )
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return b''
+
+        def fake_open(request, timeout):
+            sent.update(url=request.full_url, headers=dict(request.header_items()))
+            return Response()
+
+        with mock.patch.dict(os.environ, {'API_TOKEN': 'server-key'}), \
+                mock.patch.object(main.urllib.request, 'urlopen', fake_open), \
+                mock.patch.dict(main._market_board_cache, {('domestic', 40): {'t': main.time.time(), 'data': {'rows': []}}}):
+            main._warm_market_board('domestic')
+            self.assertTrue(sent['url'].startswith('http://127.0.0.1:'))
+            path = sent['url'].split('8080', 1)[-1]
+            client = TestClient(main.app)
+            self.assertEqual(client.get(path, headers=sent['headers']).status_code, 200)
+            self.assertIn(client.get(path).status_code, (401, 503))  # 키 없는 외부 조회는 그대로 막힌다
+
+    def test_loopback_is_not_counted_as_a_visit(self):
+        before = main._market_board_last_real_hit
+        main._note_market_board_real_hit(mock.Mock(client=mock.Mock(host='127.0.0.1')))
+        self.assertEqual(main._market_board_last_real_hit, before)
+
+
+class WarmScheduleTest(unittest.TestCase):
+    def run_tick(self, due, failing, now, live=True, error=None):
+        calls = []
+
+        def warm(market):
+            calls.append(market)
+            if error:
+                raise error
+
+        with mock.patch.object(main, '_warm_market_board', warm), \
+                mock.patch.object(market_board, 'ranking_live', return_value=live):
+            main._market_board_warm_tick(due, failing, now=now)
+        return calls
+
+    def test_open_market_is_refreshed_faster_after_a_visit(self):
+        due, failing = {}, set()
+        with mock.patch.object(main, '_market_board_last_real_hit', 0.0):
+            self.assertEqual(self.run_tick(due, failing, 10000), ['domestic', 'us'])
+            self.assertEqual(self.run_tick(due, failing, 10059), [])
+            self.assertEqual(self.run_tick(due, failing, 10060), ['domestic', 'us'])
+        with mock.patch.object(main, '_market_board_last_real_hit', 10061.0):
+            self.assertEqual(self.run_tick(due, failing, 10080), ['domestic', 'us'])
+
+    def test_closed_market_is_refreshed_rarely_then_at_once_on_open(self):
+        due, failing = {}, set()
+        with mock.patch.object(main, '_market_board_last_real_hit', 10000.0):
+            self.run_tick(due, failing, 10000, live=False)
+            self.assertEqual(self.run_tick(due, failing, 10300, live=False), [])
+            self.assertEqual(self.run_tick(due, failing, 10301, live=True), ['domestic', 'us'])
+
+    def test_failure_is_logged_once_and_retried_later(self):
+        due, failing = {}, set()
+        with self.assertLogs('main', 'WARNING') as logs:
+            self.run_tick(due, failing, 10000, error=RuntimeError('HTTP 401'))
+            self.assertEqual(self.run_tick(due, failing, 10030, error=RuntimeError('HTTP 401')), [])
+            self.assertEqual(self.run_tick(due, failing, 10060, error=RuntimeError('HTTP 401')), ['domestic', 'us'])
+        self.assertEqual(len(logs.output), 2)  # 시장마다 한 번
+        self.run_tick(due, failing, 10120)
+        self.assertEqual(failing, set())
+
+    def test_live_hours_and_ttl(self):
+        self.assertTrue(market_board.ranking_live('domestic', kst('2026-12-24 09:30')))
+        self.assertFalse(market_board.ranking_live('domestic', kst('2026-12-24 07:00')))
+        self.assertFalse(market_board.ranking_live('domestic', kst('2026-12-25 09:30')))
+        self.assertTrue(market_board.ranking_live('us', datetime(2026, 12, 23, 15, 0, tzinfo=timezone.utc)))
+        self.assertFalse(market_board.ranking_live('us', datetime(2026, 12, 24, 3, 0, tzinfo=timezone.utc)))  # 한국 낮
+        # 미리 받는 주기보다 캐시가 오래 살아야 방문자가 기다리지 않는다.
+        self.assertGreater(market_board.WARMED_TTL_OPEN, market_board.WARM_IDLE_SEC)
+        self.assertGreater(market_board.WARMED_TTL_CLOSED, market_board.WARM_CLOSED_SEC)
 
 
 if __name__ == '__main__':

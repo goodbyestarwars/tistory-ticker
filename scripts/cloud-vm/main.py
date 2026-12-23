@@ -399,10 +399,9 @@ _sector_top20_lock = threading.Lock()
 _market_board_inflight = {}  # (market, limit) -> threading.Event
 _market_board_inflight_lock = threading.Lock()
 # KIS 순위 API가 3~4초 걸려서, 30초 캐시가 만료되는 순간의 첫 방문자가 매번 그 지연을
-# 그대로 맞는다. 실제 방문이 최근(10분 이내)일 때만 백그라운드로 캐시를 미리 데워
-# 방문자는 항상 캐시 히트가 되게 한다. 조회/폴백 로직 중복을 피하려고 루프백 HTTP로
+# 그대로 맞는다. 백그라운드로 캐시를 미리 데워 방문자는 항상 캐시 히트가 되게 한다
+# (주기는 market_board.warm_interval - 최근 10분 방문이 있으면 더 자주). 조회/폴백 로직 중복을 피하려고 루프백 HTTP로
 # 기존 엔드포인트 경로를 그대로 태운다(실패해도 온디맨드 경로가 그대로 동작 - 무해).
-_MARKET_BOARD_WARM_INTERVAL_SEC = 20
 _MARKET_BOARD_WARM_ACTIVE_WINDOW_SEC = 600
 _market_board_last_real_hit = 0.0
 _market_board_warmer_started = False
@@ -5173,45 +5172,54 @@ def _save_market_board_close():
     logging.getLogger('main').info('국내 종목판 마감 순위 저장 %s: %s', day, '완료' if saved else '거래 없음')
 
 
-def _market_board_warm_loop():
+def _warm_market_board(market):
+    """기존 엔드포인트를 서버 안에서 불러 캐시를 채운다. 2026-11-11 로그인 검사 뒤로는 서버 키가 있어야 통과한다."""
     port = (os.environ.get('PORT', '') or os.environ.get('APP_PORT', '') or '8080').strip()
+    url = 'http://127.0.0.1:%s/market-board?market=%s&limit=40&fresh=1' % (port, market)
+    req = urllib.request.Request(url, headers={
+        'User-Agent': 'market-board-warmer/1', 'X-API-Key': os.environ.get('API_TOKEN') or ''})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        resp.read()
+
+
+def _market_board_warm_tick(due, failing, now=None):
+    """차례가 된 시장만 하나씩 데운다. 두 시장을 동시에 받으면 KIS 초당 한도(약 20건)를 넘는다."""
     log = logging.getLogger('main')
-
-    def warm(market):
-        url = 'http://127.0.0.1:%s/market-board?market=%s&limit=40&fresh=1' % (port, market)
-        req = urllib.request.Request(url, headers={'User-Agent': 'market-board-warmer/1'})
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            resp.read()
-
-    while True:
-        started = time.time()
+    for market in ('domestic', 'us'):
+        started = time.time() if now is None else now
+        visited = started - _market_board_last_real_hit <= _MARKET_BOARD_WARM_ACTIVE_WINDOW_SEC
+        # 마지막 시작 시각에서 주기를 다시 계산한다 - 방문이 생기거나 장이 열리면 바로 앞당겨진다.
+        last = due.get(market)
+        interval = market_board.WARM_RETRY_SEC if market in failing else market_board.warm_interval(market, visited)
+        if last is not None and started - last < interval:
+            continue
+        due[market] = started
         try:
-            if time.time() - _market_board_last_real_hit <= _MARKET_BOARD_WARM_ACTIVE_WINDOW_SEC:
-                # 2026-09-12: 예전에는 _economic_news_market()이 고른 "그 시간대의 기본
-                # 시장" 한쪽만 데웠다. 그래서 홈에서 시장 탭을 반대쪽으로 바꾼 방문자는
-                # 캐시 미스를 그대로 맞았다(실측: 미스 7.6~8.4초 / 히트 0.36~1.0초).
-                # 국내·미국을 동시에 데운다 - 순차로 돌리면 두 번의 조회 시간이 더해져
-                # 주기가 _MARKET_BOARD_TTL(30초)을 넘겨 캐시에 구멍이 생긴다.
-                # 휴장 판정은 시장별로 한다 - 한쪽이 쉰다고 반대쪽까지 안 데우면
-                # 열려 있는 장의 방문자가 캐시 미스를 그대로 맞는다.
-                open_markets = tuple(m for m in ('domestic', 'us')
-                                     if not _market_board_closed_today(m))
-                with ThreadPoolExecutor(max_workers=2) as pool:
-                    futures = {m: pool.submit(warm, m) for m in open_markets}
-                    for market, future in futures.items():
-                        try:
-                            future.result()
-                        except Exception:
-                            log.debug('market-board 캐시 워머 갱신 실패(%s)', market, exc_info=True)
+            _warm_market_board(market)
+        except Exception as exc:
+            if market not in failing:  # 조용히 멈춰 있던 일이 있어(2026-11-11~12-24) 첫 실패는 경고로 남긴다.
+                log.warning('종목판 미리 받기 실패(%s): %s', market, exc)
+            failing.add(market)
+        else:
+            if market in failing:
+                log.info('종목판 미리 받기 회복(%s)', market)
+            failing.discard(market)
+
+
+def _market_board_warm_loop():
+    log = logging.getLogger('main')
+    due, failing = {}, set()
+    time.sleep(5)  # 서버가 요청을 받기 시작한 뒤 첫 갱신
+    while True:
+        try:
+            _market_board_warm_tick(due, failing)
         except Exception:
-            log.debug('market-board 캐시 워머 루프 오류', exc_info=True)
+            log.warning('종목판 미리 받기 루프 오류', exc_info=True)
         try:
             _save_market_board_close()
         except Exception as exc:
             log.warning('국내 종목판 마감 순위 저장 실패: %s', type(exc).__name__)
-        # 조회에 걸린 시간을 빼고 재운다. 그래야 주기가 조회 시간만큼 늘어나
-        # 캐시 TTL을 넘기는 일이 없다.
-        time.sleep(max(1.0, _MARKET_BOARD_WARM_INTERVAL_SEC - (time.time() - started)))
+        time.sleep(2)
 
 
 def _start_market_board_warmer():
@@ -5220,7 +5228,7 @@ def _start_market_board_warmer():
         return
     _market_board_warmer_started = True
     threading.Thread(target=_market_board_warm_loop, name='market-board-warmer', daemon=True).start()
-    logging.getLogger('main').info('market-board 캐시 워머 시작(트래픽 있을 때만 20초 주기)')
+    logging.getLogger('main').info('market-board 캐시 워머 시작(장중 20~60초, 장외 10분 주기)')
 
 
 def _note_domestic_news_real_hit(request):
@@ -5368,6 +5376,8 @@ def market_board_endpoint(request: Request,
         # 캐시가 받아 주므로 "휴장일엔 안 부른다"는 원래 의도도 그대로다.
         return envelope(_market_board_cache[key]['data'])
     cache_ttl = _MARKET_BOARD_LIVE_TTL if fresh else _MARKET_BOARD_TTL
+    if not fresh and limit == 40:  # 워머가 미리 채우는 키만 더 길게 쓴다.
+        cache_ttl = market_board.warmed_ttl(market)
     cached = _market_board_cache.get(key)
     if cached is not None and now - cached['t'] < cache_ttl:
         return envelope(cached['data'])
