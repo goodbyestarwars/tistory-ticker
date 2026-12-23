@@ -859,6 +859,32 @@ def with_last_close(board, limit):
                 sections={key: rows[:limit] for key, rows in (saved.get('sections') or {}).items()})
 
 
+# 종목판을 서버가 미리 받아 두는 주기(초). 국내 1회 16건·미국 1회 27건 이상의 KIS 호출이라 장이 쉬는 시장은 드물게 받는다.
+WARM_VISITED_SEC = 20   # 장중, 최근 방문 있음
+WARM_IDLE_SEC = 60      # 장중, 방문 없음(처음 여는 사람도 기다리지 않게)
+WARM_CLOSED_SEC = 600   # 순위가 움직이지 않는 시간
+WARM_RETRY_SEC = 60     # 실패 뒤 다시 시도
+WARMED_TTL_OPEN = 90    # 미리 받은 값을 그대로 내보내는 한도(장중)
+WARMED_TTL_CLOSED = 900
+
+
+def ranking_live(market, now=None):
+    """그 시장의 순위가 지금 움직이는가. 미국 야간(24시간) 거래는 거래가 얇아 쉬는 시간으로 본다."""
+    if market == 'us':
+        return market_clock.us_equity_session(now)['phase'] in ('pre', 'regular', 'after')
+    return market_clock.kr_market_active(now)
+
+
+def warm_interval(market, visited, now=None):
+    if not ranking_live(market, now):
+        return WARM_CLOSED_SEC
+    return WARM_VISITED_SEC if visited else WARM_IDLE_SEC
+
+
+def warmed_ttl(market, now=None):
+    return WARMED_TTL_OPEN if ranking_live(market, now) else WARMED_TTL_CLOSED
+
+
 def fetch_sidebar_rank_kis(appkey, appsecret, limit=5):
     """KIS 기반 사이드바 거래량·상승·하락 순위.
 
