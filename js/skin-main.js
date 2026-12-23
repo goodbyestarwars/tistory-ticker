@@ -2185,7 +2185,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       Array.prototype.forEach.call(dashboardSection.querySelectorAll('[data-ticker-volume]'), function (node) { node.remove(); });
       symbols.forEach(function (symbol, index) {
         var model = models[index];
-        var text = dashboardSection.querySelector('[data-ticker-symbol="' + symbol + '"] .home-ticker-text');
+        var text = dashboardSection.querySelector('[data-ticker-symbol="' + symbol + '"] .home-ticker-text b');
         if (!text || !model || !model.volume) return;
         var line = document.createElement('small');
         line.setAttribute('data-ticker-volume', '');
@@ -3259,7 +3259,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var min = Math.min.apply(null, values), span = Math.max.apply(null, values) - min || 1;
       var points = values.map(function (v, i) { return (i * 100 / (values.length - 1)).toFixed(1) + ',' + (27 - (v - min) * 24 / span).toFixed(1); }).join(' ');
       var tone = values[values.length - 1] >= values[0] ? 'home-positive' : 'home-negative';
-      return '<svg class="' + tone + '" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + points + '"/></svg>';
+      return '<svg class="' + tone + '" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,30 ' + points + ' 100,30"/><polyline points="' + points + '"/></svg>';
     }
     function renderHomeTicker(bySymbol, market) {
       var grid = dashboardSection.querySelector('.home-widget-grid');

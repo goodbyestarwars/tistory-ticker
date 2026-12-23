@@ -83,11 +83,10 @@
   var TABLE_COLUMNS = [
     ['stock', '종목'],
     ['price', '현재가'],
+    ['change', '등락률'],   // 2026-12-24 사용자 지시(토스 수준 밀도): 상승률·하락률 두 칸을 한 칸으로
     ['amount', '거래대금'],
-    ['cap', '시가총액'],
     ['volume', '거래량'],
-    ['rising', '상승률'],
-    ['falling', '하락률'],
+    ['cap', '시가총액'],
     ['week52High', '52주 최고가'],
     ['week52Low', '52주 최저가'],
     ['industry', '업종']
@@ -493,7 +492,7 @@
   /* 2026-09-04 요청("몇 % 오르고 내렸는지 표시해줘"): 모바일은 컬럼이 종목/현재가/
      활성 탭 값 3개뿐이라, 거래대금·거래량·시가총액 탭에서는 등락률이 아예 안 보였다
      (상승률·하락률 탭에서만 보였다). 등락률을 현재가 칸 안에 함께 넣어 어느 탭에서든
-     보이게 한다 - 토스·네이버금융도 쓰는 배치다. PC는 상승률·하락률 컬럼이 이미
+     보이게 한다 - 토스·네이버금융도 쓰는 배치다. PC는 등락률 칸이 이미
      보이므로 style.css에서 이 줄을 감춘다(중복 방지).
      렌더와 실시간 갱신(updateRow)이 반드시 같은 결과를 내야 해서 한 함수로 둔다 -
      updateRow가 현재가 셀을 통째로 다시 쓰기 때문이다. */
@@ -525,6 +524,12 @@
     return parsed == null ? '<span class="hrt-muted">-</span>' : parsed.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
   }
 
+  // 등락률 한 칸. 렌더와 실시간 갱신(updateRow)이 같은 함수를 쓴다.
+  function changeCell(rate) {
+    if (rate == null) return '<span class="hrt-muted">-</span>';
+    return rate === 0 ? '<span class="hrt-flat">0.00%</span>' : rateCell(rate, rate > 0);
+  }
+
   function rowHtml(item, rank) {
     var code = item.code || item.symbol;
     var displayName = localizedUsName(item);
@@ -551,8 +556,7 @@
       price: '<td class="hrt-price" data-field="price">' + priceCellInner(item.price, item.currency, rate) + '</td>',
       amount: '<td data-field="amount">' + fmtAmount(item.trade_amount, item.currency) + '</td>',
       volume: '<td data-field="volume">' + fmtCount(item.trade_volume) + '</td>',
-      rising: '<td data-field="rising">' + rateCell(rate, true) + '</td>',
-      falling: '<td data-field="falling">' + rateCell(rate, false) + '</td>',
+      change: '<td data-field="change">' + changeCell(rate) + '</td>',
       cap: '<td data-field="cap">' + fmtMarketCap(marketCap, item.currency) + '</td>',
       week52High: '<td data-field="week52High">' + fmtPrice(item.week52_high, item.currency) + '</td>',
       week52Low: '<td data-field="week52Low">' + fmtPrice(item.week52_low, item.currency) + '</td>',
@@ -978,14 +982,12 @@
       splitFlapCell(priceCell, priceCellInner(price, item && item.currency,
         rate != null ? rate : (item && item.change_rate)));
     }
-    var rising = row.querySelector('[data-field="rising"]');
-    var falling = row.querySelector('[data-field="falling"]');
-    if (rising) splitFlapCell(rising, rateCell(rate, true));
-    if (falling) splitFlapCell(falling, rateCell(rate, false));
+    var change = row.querySelector('[data-field="change"]');
+    if (change && rate != null) splitFlapCell(change, changeCell(rate));
     // 음영은 직전 틱과의 차이가 아니라 현재 전일 대비 등락률의 부호를 따른다.
     if (rate != null && rate !== prevRate) {
       var dir = rate > 0 ? 'up' : rate < 0 ? 'down' : '';
-      [rising, falling, priceCell].forEach(function (cell) {
+      [change, priceCell].forEach(function (cell) {
         var target = cell && cell.querySelector('.hrt-up, .hrt-down, .hrt-price-rate');
         if (!target) return;
         if (target.classList.contains('hrt-price-rate') && global.getComputedStyle(target).display === 'none') return;
