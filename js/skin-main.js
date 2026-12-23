@@ -1396,7 +1396,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         + '<div class="home-overview-grid home-editorial-lead">'
         + '<section class="home-market-board editorial-section hmb2 home-block-column" id="homeMarketBoard">'
         + '<section class="home-market-overview ui-content-block"><div class="home-card-heading home-block-head"><div><strong class="ui-section-title" data-home-market-field="title">국내 시장</strong><span id="hmbUpdated">오늘의 시장판 · 시세 확인 중</span></div>'
-        + '<div class="home-cb-wrap"><button type="button" class="vol-history-link" data-vol-open="all" data-vol-history hidden aria-expanded="false" aria-controls="volPanel">오늘 변동성 이력</button><span class="home-us-source" data-home-us-source hidden role="group" aria-label="미국 시세 기준"><button type="button" class="home-us-seg" data-home-us-source-pick="cash" aria-pressed="true">현물</button><button type="button" class="home-us-seg" data-home-us-source-pick="futures" aria-pressed="false">선물</button></span><span class="home-market-live" data-home-market-field="live">실시간</span></div></div>'
+        + '<div class="home-cb-wrap"><button type="button" class="vol-history-link" data-vol-open="all" data-vol-history hidden aria-expanded="false" aria-controls="volPanel">오늘 변동성 이력</button><span class="home-market-live" data-home-market-field="live">실시간</span></div></div>'
         + '<div class="hmb2-status" data-hmb-status>'
         + '<dl class="hmb-list hmb2-verdict">'
         + '<div class="hmb2-temp"><dt>증시온도</dt><dd data-market-field="temperature">데이터 확인 중</dd></div>'
@@ -1407,11 +1407,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         + '<div class="hmb2-temp" data-domestic-ratio="KOSDAQ"><dt>코스닥</dt><dd>데이터 확인 중</dd></div></div>'
         + '<div class="hmp-basis hmp-note" data-participation-basis></div>'
         + '</dl>'
-        // 2026-11-04 주도/주의 업종: 시장 방향·상승/하락 바로 아래(미국 모드). /us-sector-rotation(ETF 확정 일봉) 값만 쓴다.
-        + '<div class="hus-rotation" data-home-us-rotation hidden>'
-        + '<div class="hus-rot-col" data-us-rot="leaders"><strong>주도 업종 <small>유입·주도 · 등락률 / 거래대금 강도</small></strong><ul class="hus-rot-list"><li class="ui-kpi-empty">확인 중</li></ul></div>'
-        + '<div class="hus-rot-col" data-us-rot="cautions"><strong>주의 업종 <small>둔화·이탈 · 등락률 / 거래대금 강도</small></strong><ul class="hus-rot-list"><li class="ui-kpi-empty">확인 중</li></ul></div>'
-        + '<p class="ui-kpi-source" data-us-rot-meta>업종은 섹터 ETF 기반 · 정규장 종가 기준</p></div>'
         + '<div class="hus-rotation hkr-rotation" data-home-kr-rotation hidden aria-label="국내 주도·주의 업종" title="국내 업종 분류 종목 표본 · 등락률 단순평균 · 지연 가능">'
         + '<div class="hus-rot-col" data-kr-rot="leaders"><strong>주도 업종 <small>종목별 평균 등락률</small></strong><ul class="hus-rot-list"><li class="ui-kpi-empty">확인 중</li></ul></div>'
         + '<div class="hus-rot-col" data-kr-rot="cautions"><strong>주의 업종 <small>종목별 평균 등락률</small></strong><ul class="hus-rot-list"><li class="ui-kpi-empty">확인 중</li></ul></div>'
@@ -1514,7 +1509,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-ticker-volume';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-us-card-off';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -1641,8 +1636,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       dashboardSection.classList.toggle('is-us-market', isUs);
       var soxCard = homeIndexCard('tertiary');
       if (soxCard) soxCard.hidden = !isUs;
-      var rotationBox = dashboardSection.querySelector('[data-home-us-rotation]');
-      if (rotationBox) rotationBox.hidden = !isUs;
       var domesticRotation = dashboardSection.querySelector('[data-home-kr-rotation]');
       if (domesticRotation) domesticRotation.hidden = isUs;
       var globalBlock = dashboardSection.querySelector('[data-home-global]');
@@ -1655,7 +1648,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var coreList = summary && summary.querySelector('.hmb2-core');
       if (coreList) coreList.hidden = isUs;
       if (!isUs) renderHomeDayFutures(homeDayFutureQuote, false);
-      if (isUs) { loadHomeUsRotation(); renderHomeUsPanels(); }
+      if (isUs) renderHomeUsPanels();
       var verdict = dashboardSection.querySelector('.hmb2-verdict');
       if (verdict) verdict.classList.toggle('has-market-breadth', !isUs || !!(usSession && usSession.open));
       homeShowsUs = isUs;
@@ -2801,21 +2794,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var updated = document.getElementById('hmbUpdated');
       if (title) title.textContent = session.title;
       if (live) live.textContent = session.live;
-      var usSourceBox = dashboardSection.querySelector('[data-home-us-source]');
-      if (usSourceBox) {
-        usSourceBox.hidden = session.market !== 'us';
-        var pref = homeUsSourcePref();
-        usSourceBox.querySelectorAll('[data-home-us-source-pick]').forEach(function (button) {
-          button.setAttribute('aria-pressed', button.getAttribute('data-home-us-source-pick') === pref ? 'true' : 'false');
-          if (button.__nineBound) return;
-          button.__nineBound = true;
-          button.addEventListener('click', function () {
-            try { localStorage.setItem('home-us-source', button.getAttribute('data-home-us-source-pick')); } catch (e) { /* 저장 불가면 이번 화면만 */ }
-            if (updated && updated.dataset) updated.dataset.homeSession = '';
-            renderHomeIndices(latestHomeIndices || []);
-          });
-        });
-      }
+      // 2026-12-24 사용자 지시로 '미국 시장' 카드와 현물/선물 선택을 뺐다. 예전에 '선물'을 골라 둔 브라우저가 갇히지 않게 지운다.
+      try { localStorage.removeItem('home-us-source'); } catch (e) { /* 저장소를 못 쓰면 기본값(현물) */ }
       // 2026-12-09 사용자 지적("아직도 나오는데"): 미국 모드에서 정규장 밖(현물 기준 선택)에는 상단 카드 3개를 통째로 숨긴다.
       // 그 시간대 ETF 움직임은 아래 주요 ETF 표의 '지금' 열, 지수선물은 [선물] 선택 또는 글로벌 시장지표에서 본다.
       var indexStrip = dashboardSection.querySelector('.home-index-strip');
@@ -2931,8 +2911,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
 
     var latestFuturesBySymbol = {};
-    var homeUsRotation = null;
-    var homeUsRotationAt = 0;
 
     function homeNum(value) { return value == null || value === '' || !isFinite(Number(value)) ? null : Number(value); }
     function homeTone(change) { return change == null || change === 0 ? 'home-neutral' : change > 0 ? 'home-positive' : 'home-negative'; }
@@ -3213,31 +3191,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var by = latestFuturesBySymbol || {};
       var globalBlock = dashboardSection.querySelector('[data-home-global]');
       if (!globalBlock || !homeShowsUs) return;
-      // 주도/주의 업종: /us-sector-rotation(ETF 확정 일봉). 실시간 업종 분석이 아니다.
-      var rotation = dashboardSection.querySelector('[data-home-us-rotation]');
-      var groups = [['leaders', ['emerging', 'leading'], -1], ['cautions', ['lagging', 'weakening'], 1]].map(function (def) {
-        var rows = homeUsRotation ? def[1].reduce(function (all, k) { return all.concat(homeUsRotation[k] || []); }, []) : [];
-        return {key: def[0], rows: rows.filter(function (r) { return r && r.sector && homeNum(r.rotationScore) != null; })
-          .sort(function (a, b) { return def[2] * (a.rotationScore - b.rotationScore); }).slice(0, 3)};
-      });
-      // 막대 길이는 두 표가 같은 눈금(가장 큰 등락률 = 절반 폭)을 쓰고, 0선 기준으로 상승은 오른쪽·하락은 왼쪽이다.
-      var rotScale = groups.reduce(function (m, g) { return g.rows.reduce(function (n, r) { return Math.max(n, Math.abs(homeNum(r.return1d) || 0)); }, m); }, 0.5);
-      groups.forEach(function (g) {
-        var list = rotation && rotation.querySelector('[data-us-rot="' + g.key + '"] .hus-rot-list');
-        if (!list) return;
-        list.innerHTML = g.rows.length ? g.rows.map(function (r) {
-          var rt = homeNum(r.return1d), tv = homeNum(r.tradingValueRatio);
-          var width = rt == null ? 0 : Math.min(50, Math.abs(rt) / rotScale * 50);
-          return '<li><span class="hus-name">' + escapeHomeHtml(r.sector) + '</span>'
-            + '<span class="hus-bar" role="img" aria-label="' + escapeHomeHtml(r.sector + ' ' + (rt == null ? '등락률 없음' : rt.toFixed(2) + '%')) + '"><i class="' + (rt > 0 ? 'is-up' : 'is-down') + '" style="width:' + width.toFixed(1) + '%"></i></span>'
-            + '<b class="' + homeTone(rt) + '">' + (rt == null ? '-' : (rt > 0 ? '+' : '') + rt.toFixed(2) + '%') + '</b>'
-            + '<small>' + (tv != null ? tv.toFixed(2) + '배' : '-') + '</small></li>';
-        }).join('') : '<li class="ui-kpi-empty">' + (homeUsRotation ? '업종 데이터 없음' : '확인 중') + '</li>';
-      });
-      var rotMeta = rotation && rotation.querySelector('[data-us-rot-meta]');
-      if (rotMeta) rotMeta.textContent = homeUsRotation && homeUsRotation.date
-        ? '섹터 ETF 기반 · ' + homeUsRotation.date.slice(5).replace('-', '.') + ' 정규장 종가' + (homeUsRotation.final === false ? '(잠정)' : '') + ' · 실시간 아님'
-        : '섹터 ETF 기반 · 정규장 종가 기준';
       // 글로벌 지표 4종(WTI·원/달러·미 10년물·VIX).
       globalBlock.querySelectorAll('[data-global-tile]').forEach(function (tile) {
         var key = tile.getAttribute('data-global-tile'), cfg = US_GLOBAL_TILES[key] || {}, item = by[key];
@@ -3252,15 +3205,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
 
     // 미국 업종 로테이션: 일봉 확정값이라 10분에 한 번만 읽는다. 실패하면 마지막 값을 유지한다.
-    function loadHomeUsRotation() {
-      if (Date.now() - homeUsRotationAt < 600000 && homeUsRotation) return;
-      homeUsRotationAt = Date.now();
-      fetchHomeJson('https://goodbyestar.cloud/us-sector-rotation', 12000).then(function (env) {
-        var d = env && env.data ? env.data : env;
-        if (d && d.available !== false) { homeUsRotation = d; renderHomeUsPanels(); }
-      }).catch(function () { /* 이전 값 유지 */ });
-    }
-
     // 미국 정규장 여부는 공통 MarketHours(뉴욕 현지 시간·DST·휴장·조기 마감)를 단일 출처로 사용한다.
     function usThirdIndexState(now) {
       var hours = window.MarketHours;
