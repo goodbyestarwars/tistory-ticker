@@ -39,7 +39,7 @@ try{
 // 3) 화면·서버 키
 const src=fs.readFileSync('js/pattern-scan.js','utf8');
 assert.ok(/\{key:'maRebreak',label:'눌림·재돌파',sources:\[\]\}/.test(src));
-assert.ok(/long: \['fanLeader', 'longTermQuality', 'maRebreak'\]/.test(src),'중장기 메뉴는 단순형');
+assert.ok(src.includes("{key:'maRebreak',label:'눌림·재돌파'") && /long: \['fanLeader'\]/.test(src),'정의는 보존, 메뉴에서는 숨김(2026-12-24)');
 assert.ok(src.includes("maRebreak:{track:'maRebreak',rule:'exit-mr1'}"),'실제 추적 카드');
 const py=fs.readFileSync('scripts/cloud-vm/shape_scan.py','utf8'),ex=fs.readFileSync('scripts/cloud-vm/exit_plan.py','utf8');
 assert.ok(py.includes("rules=exit_plan.MAREBREAK_RULES, current='exit-mr1'"));

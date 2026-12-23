@@ -140,12 +140,21 @@
   function focusAdopted() {
     var host = state.host, keys = adoptedKeys();
     if (!keys.length) return;
+    // 일반 메뉴에서 숨긴 검색기라도 자동매매가 쓰는 것은 이 탭에서 보인다(2026-12-24).
+    keys.forEach(function (k) { var b = host.querySelector('.ps-subnav [data-tab="' + k.key + '"]'); if (b) b.hidden = false; });
     var active = host.querySelector('.ps-subnav [data-tab].active'), want = keys.filter(function (k) { return active && active.getAttribute('data-tab') === k.key; })[0];
     if (want) return;
     var hz = host.querySelector('.ps-horizon [data-horizon="' + keys[0].horizon + '"]');
     if (hz && !hz.classList.contains('active')) hz.click();
     var tab = host.querySelector('.ps-subnav [data-tab="' + keys[0].key + '"]');
     if (tab && !tab.classList.contains('active')) tab.click();
+  }
+  // 자동매매 검색기에서 돌아왔을 때 일반 메뉴에 없는 검색기가 열려 있으면 그 기간의 첫 검색기로 옮긴다.
+  function leaveHiddenTab() {
+    var groups = global.PatternScan && global.PatternScan.scannerGroups, active = state.host.querySelector('.ps-subnav [data-tab].active');
+    if (!groups || !active || Object.keys(groups).some(function (g) { return groups[g].indexOf(active.getAttribute('data-tab')) >= 0; })) return;
+    var hz = state.host.querySelector('.ps-horizon [data-horizon].active');
+    if (hz) hz.click();
   }
   function setView(view, silent) {
     state.view = view === 'auto' ? 'auto' : 'general';
@@ -158,6 +167,7 @@
       global.history.replaceState(null, '', url.pathname + url.search + url.hash);
     }
     if (state.view === 'auto') { autoStyle(); focusAdopted(); }
+    else leaveHiddenTab();
     setMode(state.mode, true);
   }
   function setMode(mode, silent) {
