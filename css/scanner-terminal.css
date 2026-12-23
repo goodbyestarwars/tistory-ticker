@@ -16,8 +16,33 @@
 #pattern-scan.st-terminal .st-head button:focus-visible, #pattern-scan.st-terminal .st-pane-tabs button:focus-visible { outline: 2px solid var(--soft-accent, #075759); outline-offset: 2px; }
 #pattern-scan.st-terminal .st-mode-note { flex: 1 1 320px; margin: 0; font-size: 13px; line-height: 1.5; color: var(--ui-muted, #64748b); }
 
-/* 3열: 목록 30% · 호가 25% · 차트·근거 45% */
-#pattern-scan.st-terminal .st-grid { display: grid; grid-template-columns: 30fr 25fr 45fr; gap: 16px; align-items: start; }
+/* 2026-12-24 사용자 승인 시안: 검색기 한 줄 메뉴와 접는 규칙 요약. 기존 기간 탭·검색기 버튼은 숨기고 메뉴가 대신 누른다. */
+#pattern-scan.st-terminal .ps-control-card { display: none; }
+#pattern-scan.st-terminal .st-menu { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0 0 14px; }
+#pattern-scan.st-terminal .st-menu-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#pattern-scan.st-terminal .st-menu-term { font-size: 13px; color: var(--ui-muted, #64748b); }
+#pattern-scan.st-terminal .st-scan { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--ui-border, #ece8e1); border-radius: 999px; background: transparent; color: var(--ui-text, #273332); font: 600 14px/1 var(--font-body, inherit); white-space: nowrap; cursor: pointer; }
+#pattern-scan.st-terminal .st-scan em { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; flex: none; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--ui-glass-panel, #f4f0e8); font: 700 12px/1 var(--font-body, inherit); font-variant-numeric: tabular-nums; text-align: center; }
+#pattern-scan.st-terminal .st-scan.active { background: var(--soft-accent, #075759); border-color: var(--soft-accent, #075759); color: #fff; font-weight: 800; }
+#pattern-scan.st-terminal .st-scan.active em { background: #fff; color: var(--soft-accent, #075759); }
+#pattern-scan.st-terminal :is(.st-scan, .st-card-actions button):focus-visible, #pattern-scan.st-terminal .st-rule summary:focus-visible { outline: 2px solid var(--soft-accent, #075759); outline-offset: 2px; }
+#pattern-scan.st-terminal .st-rule { margin: 0 0 16px; border-radius: var(--ui-radius-card, 20px); background: var(--ui-panel-surface, #faf8f3); }
+#pattern-scan.st-terminal .st-rule > summary { display: flex; align-items: center; gap: 16px; min-height: 44px; padding: 8px 18px; font-size: 14px; line-height: 1.5; cursor: pointer; list-style: none; }
+#pattern-scan.st-terminal .st-rule > summary::-webkit-details-marker { display: none; }
+#pattern-scan.st-terminal .st-rule-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; min-width: 0; font-variant-numeric: tabular-nums; }
+#pattern-scan.st-terminal .st-rule-main i { font-style: normal; }
+#pattern-scan.st-terminal .st-rule-sub { font-size: 13px; color: var(--ui-muted, #64748b); }
+#pattern-scan.st-terminal .st-rule-more { flex: none; margin-left: auto; font-size: 13px; color: var(--ui-muted, #64748b); }
+#pattern-scan.st-terminal .st-rule-more::after { content: ' ▾'; }
+#pattern-scan.st-terminal .st-rule[open] .st-rule-more::after { content: ' ▴'; }
+#pattern-scan.st-terminal .st-rule-body { padding: 4px 18px 16px; }
+#pattern-scan.st-terminal .st-rule-body .ps-scorecard { padding: 12px 0 0; border: 0; border-top: 1px solid var(--ui-border, #ece8e1); border-radius: 0; background: transparent; }
+#pattern-scan.st-terminal .st-rule-body .st-legend { margin: 12px 0 0; }
+#pattern-scan.st-terminal :is(.st-rule-line, .ps-levels) .is-up { color: var(--num-up, #c8372d); }
+#pattern-scan.st-terminal :is(.st-rule-line, .ps-levels) .is-down { color: var(--num-down, #1261c4); }
+
+/* 3열: 목록 25% · 호가 24% · 차트·근거 51% */
+#pattern-scan.st-terminal .st-grid { display: grid; grid-template-columns: 25fr 24fr 51fr; gap: 16px; align-items: start; }
 #pattern-scan.st-terminal .st-grid[hidden], #pattern-scan.st-terminal .st-head [hidden], #pattern-scan.st-terminal .ps-control-card[hidden] { display: none; }
 #pattern-scan.st-terminal .st-col { min-width: 0; background: var(--ui-surface, #fff); border: 1px solid var(--ui-border, #ece8e1); border-radius: var(--ui-radius-card, 14px); box-shadow: var(--soft-raised, none); padding: 14px; }
 #pattern-scan.st-terminal .st-col-title { margin: 0 0 10px; font: 700 16px/1.3 var(--font-serif, serif); color: var(--ui-text, #273332); }
@@ -36,10 +61,21 @@
 #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { font-weight: 700; color: var(--ui-text, #273332); }
 #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dd { margin: 0; word-break: keep-all; }
 html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color: var(--dk-text); }
+/* 목록 칸: 상자를 겹치지 않게 종목은 구분선으로 나누고 고른 종목만 테두리로 표시한다. */
+#pattern-scan.st-terminal .st-list { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+#pattern-scan.st-terminal .st-list > h3 { margin: 0 0 10px; font: 700 17px/1.3 var(--font-serif, serif); color: var(--ui-text, #273332); }
+#pattern-scan.st-terminal .st-list > .ps-scan-base, #pattern-scan.st-terminal .st-list .ps-scan-info { display: none; }
+#pattern-scan.st-terminal .st-list .ps-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#pattern-scan.st-terminal .st-list .ps-levels > div { min-width: 0; padding: 7px 10px; border-radius: var(--ui-radius-inner, 9px); background: var(--ui-panel-surface, #faf8f3); }
+#pattern-scan.st-terminal .st-list .ps-levels small { display: block; font-size: 12px; line-height: 1.4; color: var(--ui-muted, #64748b); }
+#pattern-scan.st-terminal .st-list .ps-levels b { font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+#pattern-scan.st-terminal .st-list .ps-pick-facts { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ui-muted, #64748b); }
+#pattern-scan.st-terminal .st-list .ps-pick.has-levels :is(.ps-pick-lines, .ps-pick-foot) { display: none; }
+#pattern-scan.st-terminal .st-card-actions { display: none; }
 /* 목록 카드 컴팩트(2026-11-27 사용자 지시: 카드가 너무 커서 계속 스크롤해야 함).
  * 한 카드 = 이름·가격 줄 / 상태 줄 / 모양 한 줄 / 바닥~저항 막대. 나머지 설명은 선택한 카드에서만 펼치고 오른쪽 근거 칸에도 있다.
  * 카드 전체가 눌리므로 '차트·근거 보기' 버튼은 숨기기만 한다(DOM·키보드 선택은 기존 그대로). */
-#pattern-scan.st-terminal .st-list .ps-state-row.ps-pick { gap: 6px; margin: 0 0 8px; padding: 10px 12px; box-shadow: none; cursor: pointer; }
+#pattern-scan.st-terminal .st-list .ps-state-row.ps-pick { gap: 8px; margin: 0 0 8px; padding: 12px; border-color: transparent; border-radius: 14px; box-shadow: none; cursor: pointer; }
 #pattern-scan.st-terminal .st-list .ps-state-row.ps-pick:hover { border-color: var(--soft-accent, #075759); }
 #pattern-scan.st-terminal .st-list .ps-state-row.ps-pick:focus-visible { outline: 2px solid var(--soft-accent, #075759); outline-offset: 2px; }
 #pattern-scan.st-terminal .st-list .ps-state-row.ps-pick.is-selected { box-shadow: var(--soft-inset, none); border-color: var(--soft-accent, #075759); }
@@ -89,7 +125,15 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
 #pattern-scan.st-terminal .st-book { min-width: 0; }
 
 /* 오른쪽: 포착 근거 + 차트 */
-#pattern-scan.st-terminal .st-evidence:empty { display: none; }
+#pattern-scan.st-terminal :is(.st-evidence, .st-stock-head):empty, #pattern-scan.st-terminal .st-right.has-stock > .st-col-title { display: none; }
+#pattern-scan.st-terminal .st-evidence { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ui-border, #ece8e1); }
+#pattern-scan.st-terminal .st-ev-title { margin: 0 0 8px; font: 700 14px/1.4 var(--font-body, inherit); }
+/* 차트를 먼저 보이고 검증 기록·범례·주석은 차트 아래로 내린다(순서만 바꾸고 기능은 그대로). */
+#pattern-scan.st-terminal .st-right #psDetail { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+#pattern-scan.st-terminal .st-right #psDetail:not([hidden]) { display: flex; flex-direction: column; }
+#pattern-scan.st-terminal .st-right #psDetail > * { flex: none; min-width: 0; }
+#pattern-scan.st-terminal .st-right #psDetail > :is(.ps-detail-evidence, .ps-analysis-notes, .ps-pattern-legend, .ps-footnote) { order: 1; }
+#pattern-scan.st-terminal .st-right #psDetail > .ps-detail-head { display: none; }
 #pattern-scan.st-terminal .st-ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
 #pattern-scan.st-terminal .st-ev-head b { font: 700 18px/1.2 var(--font-serif, serif); }
 #pattern-scan.st-terminal .st-ev-head small { color: var(--ui-muted, #64748b); }
@@ -122,6 +166,30 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
   #pattern-scan.st-terminal .st-pane-tabs button { flex: 1; }
   #pattern-scan.st-terminal .st-grid > .st-col { display: none; max-height: none; }
   #pattern-scan.st-terminal .st-grid[data-st-pane="list"] > .st-left, #pattern-scan.st-terminal .st-grid[data-st-pane="book"] > .st-mid, #pattern-scan.st-terminal .st-grid[data-st-pane="chart"] > .st-right { display: block; }
+  #pattern-scan.st-terminal .st-grid[data-st-pane="list"] > .st-pane-tabs { display: none; }
+  #pattern-scan.st-terminal .st-grid > .st-left { padding: 0; border: 0; background: transparent; overflow: visible; }
+  #pattern-scan.st-terminal .st-list .ps-state-row.ps-pick { gap: 10px; margin: 0 0 12px; padding: 14px; border-color: var(--ui-border, #ece8e1); border-radius: var(--ui-radius-card, 20px); }
+  #pattern-scan.st-terminal .st-kind { display: flex; flex: 1 1 100%; }
+  #pattern-scan.st-terminal .st-kind button { flex: 1; min-height: 44px; }
+  #pattern-scan.st-terminal .st-mode-note { flex-basis: 100%; }
+  #pattern-scan.st-terminal .st-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
+  #pattern-scan.st-terminal .st-menu-group { display: contents; }
+  #pattern-scan.st-terminal .st-menu-term { display: none; }
+  #pattern-scan.st-terminal .st-scan { min-width: 0; padding: 0 12px; }
+  #pattern-scan.st-terminal .st-rule > summary { align-items: flex-start; gap: 10px; padding: 10px 14px; }
+  #pattern-scan.st-terminal .st-rule-main { flex: 1 1 100%; }
+  #pattern-scan.st-terminal .st-rule-main i { display: none; }
+  #pattern-scan.st-terminal .st-rule-line { gap: 2px 10px; }
+  #pattern-scan.st-terminal .st-rule-sub { font-size: 12px; }
+  #pattern-scan.st-terminal .st-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #pattern-scan.st-terminal .st-card-actions button { min-height: 44px; border: 1px solid var(--ui-border, #ece8e1); border-radius: 999px; background: transparent; color: var(--ui-text, #273332); font: 600 14px/1 var(--font-body, inherit); cursor: pointer; }
+  #pattern-scan.st-terminal .st-mini { min-height: 112px; }
+  #pattern-scan.st-terminal .st-mini svg { display: block; width: 100%; height: auto; }
+  #pattern-scan.st-terminal .st-mini g.is-up { stroke: var(--chart-ohlc-fill-up, #e88d86); fill: var(--chart-ohlc-fill-up, #e88d86); }
+  #pattern-scan.st-terminal .st-mini g.is-down { stroke: var(--chart-ohlc-fill-down, #79a7de); fill: var(--chart-ohlc-fill-down, #79a7de); }
+  #pattern-scan.st-terminal .st-mini rect { stroke: none; }
+  #pattern-scan.st-terminal .st-mini :is(.st-mini-take, .st-mini-stop) { stroke: var(--num-up, #c8372d); stroke-dasharray: 5 4; }
+  #pattern-scan.st-terminal .st-mini .st-mini-stop { stroke: var(--num-down, #1261c4); }
   #pattern-scan.st-terminal .st-link { margin-left: 0; }
   /* 2026-12-20: 가격 기준 문구(…대비 · NXT 시간외)가 가격 칸 폭을 넓혀 종목명이 "오…"로 잘리고 코드가 두 줄로 꺾였다.
      기준 문구는 가격 칸 폭에 맞춰 줄바꿈만 하고 폭 계산에는 끼지 않는다(contain: inline-size). */
@@ -130,7 +198,18 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
 }
 @media (max-width: 1180px) and (min-width: 861px) { #pattern-scan.st-terminal .st-grid { grid-template-columns: 34fr 28fr 38fr; gap: 12px; } }
 
+/* 페이지 제목 아래 작성일(2026-07-11)은 자료 기준일로 오해돼 숨긴다. 기준일은 .st-mode-note가 표시한다. */
+.post-single:has(#pattern-scan) .post-single-meta { display: none; }
+@media (min-width: 861px) { #pattern-scan.st-terminal .st-right #psDetail > .ps-chart-switcher { display: none; } #pattern-scan.st-terminal .st-mode-note { order: -1; } }
+
 /* 다크 */
+html.dark #pattern-scan.st-terminal .ps-retry { background: var(--dk-inner, #232426); border-color: var(--dk-line, #2f3134); }
+html.dark #pattern-scan.st-terminal .st-scan { border-color: var(--dk-line, #2f3134); }
+html.dark #pattern-scan.st-terminal :is(.st-scan em, .st-list .ps-levels > div) { background: var(--dk-inner, #232426); }
+html.dark #pattern-scan.st-terminal .st-scan.active { background: #f5f5f4; border-color: #f5f5f4; }
+html.dark #pattern-scan.st-terminal .st-scan.active em { background: #111; }
+html.dark #pattern-scan.st-terminal .st-rule { background: var(--ui-panel-surface, #202123); }
+@media (max-width: 860px) { html.dark #pattern-scan.st-terminal .st-grid > .st-left { background: transparent; } }
 html.dark #pattern-scan.st-terminal .st-kind, html.dark #pattern-scan.st-terminal .st-mode, html.dark #pattern-scan.st-terminal .st-pane-tabs, html.dark #pattern-scan.st-terminal .st-metric, html.dark #pattern-scan.st-terminal .st-intraday-notice, html.dark #pattern-scan.st-terminal .st-table thead th { background: var(--dk-inner, #232426); }
 html.dark #pattern-scan.st-terminal .st-col { background: var(--dk-card, #1a1b1d); border-color: var(--dk-line, #2f3134); box-shadow: none; color: var(--dk-text, #f5f5f4); }
 html.dark #pattern-scan.st-terminal .st-head button, html.dark #pattern-scan.st-terminal .st-pane-tabs button, html.dark #pattern-scan.st-terminal .st-mode-note, html.dark #pattern-scan.st-terminal .st-stamp, html.dark #pattern-scan.st-terminal .st-summary, html.dark #pattern-scan.st-terminal .st-ev-note, html.dark #pattern-scan.st-terminal .st-book-empty, html.dark #pattern-scan.st-terminal .st-detail-empty, html.dark #pattern-scan.st-terminal .st-metric dt, html.dark #pattern-scan.st-terminal .st-table thead th { color: var(--dk-mute, #a1a1a0); }

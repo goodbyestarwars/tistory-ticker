@@ -4,6 +4,8 @@
  *   - 일반검색기: 사전 스캔 / 장중 스캔 탭 + 좌 30%(목록) · 중 25%(호가·최근 체결) · 우 45%(차트·포착 근거) 3열.
  *     호가·최근 체결은 js/order-book.js(OrderBook.init/select), 차트·근거는 pattern-scan의 openDetail 결과(chart-core 경로)를 옮겨 둔 것이다.
  *   - 자동매매 검색기: 일반검색기와 같은 화면에서 채택 전략(data/scanner-validation.js adopted)의 기간 탭·검색기만 남긴다(2026-12-09).
+ *   - 2026-12-24 사용자 승인 시안: 기간별 검색기를 후보 수와 함께 한 줄로(.st-menu), 규칙·성적은 접는 한 줄 요약(.st-rule)으로,
+ *     종목이 첫 화면에 오게 한다. 기존 기간 탭·검색기 버튼(.ps-control-card)은 숨기기만 하고 메뉴가 그 버튼을 눌러 같은 경로를 탄다.
  * 이 파일은 읽기 전용 화면이다. 주문·승격·설정 변경 기능은 없고, 데이터 권한은 서버(/pattern-scan·/order-book·/autotrader 관리자 경계)가 판정한다.
  * pattern-scan.js 훅: #pattern-scan[data-terminal] 일 때만 상세를 오른쪽 칸에 두고 nine-scanner-select/list/quotes 이벤트를 낸다.
  */
@@ -14,7 +16,8 @@
   var REFRESH_MS = 30000;
   var QUOTE_FRESH_MS = 120000;
   var LIVE_TABS = { liveFlow: true };       // 장중(실시간) 판정을 지원하는 검색기: 9Pay A/B + 장중 거래량 급증 감시를 가진 '거래량·가격 회복'뿐이다.
-  var state = { host: null, view: 'general', mode: 'pre', autoTab: 'adopted', pane: 'list', selected: null, timer: null, bookReady: null, status: null, statusError: '', statusBusy: false };
+  var state = { host: null, view: 'general', mode: 'pre', autoTab: 'adopted', pane: 'list', selected: null, timer: null, bookReady: null, status: null, statusError: '', statusBusy: false, switching: false, autoOpened: false, wantPane: '', candles: {}, picking: false };
+  var HORIZONS = [['short', '단타'], ['swing', '스윙'], ['long', '중장기']], MINI_BARS = 50, MINI_MAX = 8;
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
@@ -53,6 +56,7 @@
     host.setAttribute('data-terminal', '1');
     host.classList.add('st-terminal');
     var control = host.querySelector('.ps-control-card'), list = host.querySelector('#psList'), detail = host.querySelector('#psDetail');
+    list.classList.remove('ui-content-block');              // 바깥 칸(.st-left)이 이미 카드라 공통 카드를 한 겹만 남긴다.
     var head = document.createElement('div');
     head.className = 'st-head';
     head.innerHTML = '<div class="st-kind" role="tablist" aria-label="검색기 종류">'
@@ -60,17 +64,26 @@
       + '<span class="st-mode-badge" id="stModeBadge"></span>'
       + '<p class="st-mode-note" id="stModeNote" role="status"></p>';
     host.insertBefore(head, host.firstChild);
+    var menu = document.createElement('nav');
+    menu.className = 'st-menu';
+    menu.setAttribute('aria-label', '검색기 선택');
+    var rule = document.createElement('details');
+    rule.className = 'st-rule';
+    rule.innerHTML = '<summary><span class="st-rule-line" id="stRuleLine"></span><span class="st-rule-more" aria-hidden="true">자세히</span></summary>'
+      + '<div class="st-rule-body"><div id="stRuleInfo"></div><details class="st-legend" id="stLegend"><summary>상태 표시의 뜻</summary><dl id="stLegendBody"></dl></details></div>';
+    control.insertAdjacentElement('afterend', menu);
+    menu.insertAdjacentElement('afterend', rule);
 
     var grid = document.createElement('div');
     grid.className = 'st-grid';
     grid.setAttribute('data-st-pane', 'list');
     grid.innerHTML = '<nav class="st-pane-tabs" aria-label="화면 전환"><button type="button" data-st-pane-btn="list" class="active" aria-pressed="true">목록</button><button type="button" data-st-pane-btn="book" aria-pressed="false">호가</button><button type="button" data-st-pane-btn="chart" aria-pressed="false">차트</button></nav>'
-      + '<section class="st-col st-left" aria-label="검색 결과"><div class="st-intraday-notice" id="stNotice" hidden></div><div class="st-summary" id="stSummary"></div><details class="st-legend" id="stLegend"><summary>상태 표시의 뜻</summary><dl id="stLegendBody"></dl></details></section>'
+      + '<section class="st-col st-left" aria-label="검색 결과"><div class="st-intraday-notice" id="stNotice" hidden></div><div class="st-summary" id="stSummary"></div></section>'
       + '<section class="st-col st-mid" aria-label="실시간 호가와 최근 체결"><div class="st-col-title">호가 · 최근 체결</div><div class="st-book-empty" id="stBookEmpty">목록에서 종목을 선택하면 호가창과 최근 체결이 표시됩니다.</div><div id="order-book" class="st-book" hidden></div></section>'
-      + '<section class="st-col st-right" aria-label="차트와 포착 근거"><div class="st-col-title">차트 · 포착 근거</div><div class="st-evidence" id="stEvidence"></div><div class="st-detail-empty" id="stDetailEmpty">종목을 선택하면 일봉 차트와 검색기 포착 근거가 표시됩니다.</div></section>';
-    control.insertAdjacentElement('afterend', grid);
+      + '<section class="st-col st-right" aria-label="차트와 포착 근거"><div class="st-col-title">차트 · 포착 근거</div><div class="st-stock-head" id="stStockHead"></div><div class="st-evidence" id="stEvidence"></div><div class="st-detail-empty" id="stDetailEmpty">종목을 선택하면 일봉 차트와 검색기 포착 근거가 표시됩니다.</div></section>';
+    rule.insertAdjacentElement('afterend', grid);
     grid.querySelector('.st-left').appendChild(list);
-    grid.querySelector('.st-right').appendChild(detail);
+    grid.querySelector('.st-right').insertBefore(detail, grid.querySelector('#stEvidence'));   // 차트가 먼저, 근거는 그 아래
     list.classList.add('st-list');
 
     wire(host);
@@ -95,7 +108,10 @@
     host.__stWired = true;
     host.addEventListener('click', function (event) {
       var viewBtn = event.target.closest('[data-st-view]'), paneBtn = event.target.closest('[data-st-pane-btn]');
+      var scanBtn = event.target.closest('[data-st-scan]'), cardBtn = event.target.closest('[data-st-card]');
       if (viewBtn) setView(viewBtn.getAttribute('data-st-view'));
+      else if (scanBtn) { state.autoOpened = true; openScanner(scanBtn.getAttribute('data-st-scan')); setPane('list'); }
+      else if (cardBtn) choose(cardBtn.closest('.ps-pick'), cardBtn.getAttribute('data-st-card'));
       else if (paneBtn) setPane(paneBtn.getAttribute('data-st-pane-btn'));
       else rowClick(event);
     });
@@ -112,7 +128,7 @@
     if (state.docWired) return;
     state.docWired = true;
     document.addEventListener('nine-scanner-select', function (event) { onSelect(event.detail || {}); });
-    document.addEventListener('nine-scanner-list', function () { annotate(); if (state.view === 'auto') focusAdopted(); });
+    document.addEventListener('nine-scanner-list', function () { if (state.switching) return; annotate(); if (state.view === 'auto') focusAdopted(); });
     document.addEventListener('nine-scanner-quotes', function () { annotate(); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) syncTimer(); });
   }
@@ -122,39 +138,141 @@
     if (!row || event.target.closest('a, .ps-state-detail')) return;       // 버튼은 기존 핸들러가 열고, 행의 다른 곳은 같은 동작으로 잇는다.
     choose(row);
   }
-  function choose(row) {
-    var button = row.querySelector('.ps-state-detail');
+  function choose(row, pane) {
+    var button = row.querySelector('.ps-state-detail'), to = pane || 'chart';
+    var detail = document.getElementById('psDetail');
+    if (detail && !detail.hidden && state.selected === row.getAttribute('data-code')) { if (isNarrow()) setPane(to); return; }   // 이미 연 종목을 다시 누르면 차트가 닫히므로 칸만 옮긴다.
+    state.wantPane = to;
     if (button) button.click(); else row.click();
+  }
+  function isNarrow() { return !!(global.matchMedia && global.matchMedia('(max-width: 860px)').matches); }
+
+  /* ───────── 검색기 메뉴 한 줄 ───────── */
+  function menuGroups() {
+    if (state.view === 'auto') return HORIZONS.map(function (h) { return [h[0], h[1], adoptedKeys().filter(function (k) { return k.horizon === h[0]; }).map(function (k) { return k.key; })]; });
+    var groups = (global.PatternScan && global.PatternScan.scannerGroups) || {};
+    return HORIZONS.map(function (h) { return [h[0], h[1], groups[h[0]] || []]; });
+  }
+  function scannerLabel(key) { return ((global.PatternScan.menuTabs || []).filter(function (t) { return t.key === key; })[0] || {}).label || key; }
+  function renderMenu(tab, counts) {
+    var menu = state.host.querySelector('.st-menu');
+    if (!menu) return;
+    var html = menuGroups().filter(function (g) { return g[2].length; }).map(function (g) {
+      return '<div class="st-menu-group" role="group" aria-label="' + esc(g[1]) + '"><span class="st-menu-term">' + esc(g[1]) + '</span>' + g[2].map(function (key) {
+        var n = counts && counts[key] != null ? counts[key] : null;
+        return '<button type="button" class="st-scan' + (key === tab ? ' active' : '') + '" data-st-scan="' + esc(key) + '" aria-pressed="' + (key === tab) + '"><span>' + esc(scannerLabel(key)) + '</span>'
+          + '<em' + (n == null ? ' title="후보 수 확인 중">–' : ' title="후보 ' + n + '종목">' + n) + '</em></button>';
+      }).join('') + '</div>';
+    }).join('');
+    if (menu.__html === html) return;                       // 같은 내용이면 다시 그리지 않아 키보드 초점을 지킨다.
+    var focused = document.activeElement && menu.contains(document.activeElement) ? document.activeElement.getAttribute('data-st-scan') : null;
+    menu.__html = html;
+    menu.innerHTML = html;
+    if (focused) { var again = menu.querySelector('[data-st-scan="' + focused + '"]'); if (again) again.focus({ preventScroll: true }); }
+  }
+  // 기간 탭 → 검색기 버튼의 기존 클릭 경로를 그대로 쓴다. 중간 단계의 목록 이벤트는 무시하고 마지막에 한 번만 다시 그린다.
+  function openScanner(key) {
+    var host = state.host, group = menuGroups().filter(function (g) { return g[2].indexOf(key) >= 0; })[0];
+    if (!group) return;
+    state.switching = true;
+    try {
+      var hz = host.querySelector('.ps-horizon [data-horizon="' + group[0] + '"]');
+      if (hz && !hz.classList.contains('active')) hz.click();
+      var tab = host.querySelector('.ps-subnav [data-tab="' + key + '"]');
+      if (tab) { tab.hidden = false; if (!tab.classList.contains('active')) tab.click(); }
+    } finally { state.switching = false; }
+    annotate();
+  }
+  // 처음 들어왔을 때 첫 검색기에 후보가 없으면 후보가 있는 검색기를 연다. 주소로 검색기를 지정했거나 직접 고른 뒤에는 바꾸지 않는다.
+  function openFirstWithRows(tab, counts) {
+    if (state.autoOpened || !counts || state.view !== 'general') return false;
+    state.autoOpened = true;
+    if (/scanner=/.test(String(global.location && global.location.hash || '')) || counts[tab] > 0) return false;
+    var keys = menuGroups().reduce(function (out, g) { return out.concat(g[2]); }, []), next = keys.filter(function (k) { return counts[k] > 0; })[0];
+    if (!next) return false;
+    openScanner(next);
+    return true;
+  }
+  function renderRule() {
+    var line = state.host.querySelector('#stRuleLine'), info = state.host.querySelector('#stRuleInfo'), from = state.host.querySelector('#psList .ps-scan-info');
+    if (!line) return;
+    var r = T().rule(), p = r.plan, parts = [];
+    if (p) {
+      parts.push('<span class="st-rule-main"><i>다음 날 시가 매수 · </i><b class="is-down">손절 -' + p.stop + '%</b> · ' + (p.take ? '<b class="is-up">익절 +' + p.take + '%</b>' : '<b>최고가 -' + p.trail + '%면 매도</b>') + ' · <b>최대 ' + p.days + '일</b></span>');
+      parts.push('<span class="st-rule-sub">5년 평균 <b class="' + tone(p.avg) + '">' + fmtPct(p.avg, 1, true) + '</b> · 승률 ' + p.win + '%</span>');
+    } else parts.push('<span class="st-rule-main"><b>' + esc(r.horizon || '매도 기준') + '</b> · 매도 기준과 과거 성적</span>');
+    if (r.track) parts.push('<span class="st-rule-sub">실제 추적 ' + r.track.closed + '건 <b class="' + tone(r.track.avg) + '">' + fmtPct(r.track.avg, 1, true) + '</b></span>');
+    line.innerHTML = parts.join('');
+    if (from) { info.innerHTML = ''; while (from.firstChild) info.appendChild(from.firstChild); from.remove(); }
+  }
+
+  /* ───────── 모바일 카드: 작은 일봉 차트와 호가·차트 버튼 ───────── */
+  function decorateCard(card, row, index) {
+    if (!card.querySelector('.st-card-actions')) card.insertAdjacentHTML('beforeend', '<div class="st-card-actions"><button type="button" data-st-card="book">호가</button><button type="button" data-st-card="chart">차트 크게</button></div>');
+    if (!row || !row.levels || index >= MINI_MAX || !isNarrow() || card.querySelector('.st-mini') || !global.IntersectionObserver) return;
+    var box = document.createElement('div');
+    box.className = 'st-mini';
+    card.querySelector('.ps-pick-head').insertAdjacentElement('afterend', box);
+    var seen = new IntersectionObserver(function (entries) {          // 보이는 카드만 일봉을 받는다(종목당 한 번).
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      seen.disconnect();
+      candles(row.code).then(function (daily) { box.innerHTML = miniCandles(daily, row.levels); }).catch(function () { box.remove(); });
+    });
+    seen.observe(box);
+  }
+  function candles(code) {
+    if (!state.candles[code]) {
+      state.candles[code] = global.PatternScan.fetchJson('https://goodbyestar.cloud/flow-chart/' + encodeURIComponent(code)).then(function (env) {
+        var d = env && env.data ? env.data : env;
+        if (!d || !Array.isArray(d.daily) || d.daily.length < 5) throw new Error('일봉 없음');
+        return d.daily;
+      });
+      state.candles[code].catch(function () { delete state.candles[code]; });
+    }
+    return state.candles[code];
+  }
+  function miniCandles(daily, levels) {
+    var rows = daily.slice(-MINI_BARS).filter(function (d) { return num(d.high) > 0 && num(d.low) > 0; }), W = 320, H = 112;
+    var highs = rows.map(function (d) { return d.high; }).concat(levels.take || []), lows = rows.map(function (d) { return d.low; }).concat(levels.stop);
+    var hi = Math.max.apply(null, highs), lo = Math.min.apply(null, lows), step = W / (rows.length + 2), y = function (p) { return (4 + (hi - p) / (hi - lo || 1) * (H - 8)).toFixed(1); };
+    var line = function (p, cls) { return p ? '<line class="' + cls + '" x1="0" x2="' + W + '" y1="' + y(p) + '" y2="' + y(p) + '"></line>' : ''; };
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 ' + rows.length + '거래일 일봉과 예상 손절·익절 가격">' + rows.map(function (d, i) {
+      var x = i * step + step / 2, top = Math.max(d.open, d.close), bottom = Math.min(d.open, d.close);
+      return '<g class="' + (d.close >= d.open ? 'is-up' : 'is-down') + '"><line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + y(d.high) + '" y2="' + y(d.low) + '"></line>'
+        + '<rect x="' + (x - step * .34).toFixed(1) + '" y="' + y(top) + '" width="' + (step * .68).toFixed(1) + '" height="' + Math.max(1, y(bottom) - y(top)).toFixed(1) + '"></rect></g>';
+    }).join('') + line(levels.take, 'st-mini-take') + line(levels.stop, 'st-mini-stop') + '</svg>';
+  }
+  // PC는 고른 종목이 없으면 첫 종목의 호가·차트를 바로 보여 준다. 탭 전환이 상세를 닫은 뒤에 열도록 한 박자 늦춘다.
+  function openFirstRow() {
+    if (state.pickTimer || isNarrow()) return;
+    state.pickTimer = setTimeout(function () {
+      state.pickTimer = null;
+      var detail = document.getElementById('psDetail'), list = state.host && state.host.querySelector('#psList');
+      if (!detail || !detail.hidden || !list || !document.body.contains(list) || isNarrow()) return;
+      var row = (state.selected && list.querySelector('.ps-pick[data-code="' + state.selected + '"]')) || list.querySelector('.ps-pick[data-code]');
+      if (!row) return;
+      state.picking = true;
+      try { choose(row); } finally { state.picking = false; }
+    }, 0);
   }
 
   /* ───────── 보기 전환 ───────── */
   // 2026-12-09 사용자 지시("다른 검색기랑 같게"): 자동매매 검색기도 일반검색기와 같은 화면(기간 탭 → 검색기 → 목록·호가·차트)을
   // 쓰고, 채택 전략(data/scanner-validation.js adopted)의 기간 탭·검색기 버튼만 남긴다. 별도 설명·성과 카드는 두지 않는다.
   function adoptedKeys() { return strategies().filter(function (s) { return s.adopted; }).map(function (s) { return { key: s.key, horizon: s.horizon }; }); }
-  function autoStyle() {
-    var el = document.getElementById('stAutoFilter'), keys = adoptedKeys();
-    if (!el) { el = document.createElement('style'); el.id = 'stAutoFilter'; document.head.appendChild(el); }
-    var tabs = keys.map(function (k) { return ':not([data-tab="' + k.key + '"])'; }).join(''), hz = keys.map(function (k) { return ':not([data-horizon="' + k.horizon + '"])'; }).join('');
-    el.textContent = '#pattern-scan.st-view-auto .ps-subnav [data-tab]' + tabs + ', #pattern-scan.st-view-auto .ps-horizon [data-horizon]' + hz + ' { display: none; }';
-  }
   function focusAdopted() {
     var host = state.host, keys = adoptedKeys();
     if (!keys.length) return;
-    // 일반 메뉴에서 숨긴 검색기라도 자동매매가 쓰는 것은 이 탭에서 보인다(2026-12-24).
-    keys.forEach(function (k) { var b = host.querySelector('.ps-subnav [data-tab="' + k.key + '"]'); if (b) b.hidden = false; });
     var active = host.querySelector('.ps-subnav [data-tab].active'), want = keys.filter(function (k) { return active && active.getAttribute('data-tab') === k.key; })[0];
     if (want) return;
-    var hz = host.querySelector('.ps-horizon [data-horizon="' + keys[0].horizon + '"]');
-    if (hz && !hz.classList.contains('active')) hz.click();
-    var tab = host.querySelector('.ps-subnav [data-tab="' + keys[0].key + '"]');
-    if (tab && !tab.classList.contains('active')) tab.click();
+    openScanner(keys[0].key);                               // 일반 메뉴에서 숨긴 검색기라도 자동매매가 쓰는 것은 이 탭에서 보인다(2026-12-24).
   }
   // 자동매매 검색기에서 돌아왔을 때 일반 메뉴에 없는 검색기가 열려 있으면 그 기간의 첫 검색기로 옮긴다.
   function leaveHiddenTab() {
     var groups = global.PatternScan && global.PatternScan.scannerGroups, active = state.host.querySelector('.ps-subnav [data-tab].active');
     if (!groups || !active || Object.keys(groups).some(function (g) { return groups[g].indexOf(active.getAttribute('data-tab')) >= 0; })) return;
-    var hz = state.host.querySelector('.ps-horizon [data-horizon].active');
-    if (hz) hz.click();
+    var hz = state.host.querySelector('.ps-horizon [data-horizon].active'), first = hz && groups[hz.getAttribute('data-horizon')];
+    if (first && first.length) openScanner(first[0]);
   }
   function setView(view, silent) {
     state.view = view === 'auto' ? 'auto' : 'general';
@@ -166,17 +284,18 @@
       if (state.view === 'auto') url.searchParams.set('view', 'auto'); else url.searchParams.delete('view');
       global.history.replaceState(null, '', url.pathname + url.search + url.hash);
     }
-    if (state.view === 'auto') { autoStyle(); focusAdopted(); }
+    if (state.view === 'auto') focusAdopted();
     else leaveHiddenTab();
     setMode(state.mode, true);
   }
   function setMode(mode, silent) {
     state.mode = mode === 'intraday' ? 'intraday' : 'pre';
     var badge = state.host.querySelector('#stModeBadge');
+    badge.hidden = state.mode !== 'intraday';
     badge.textContent = state.mode === 'intraday' ? '장중 스캔' : '사전 스캔';
     badge.className = 'st-mode-badge st-mode-badge--' + state.mode;
     syncTimer();
-    if (!silent || state.view === 'general') annotate();
+    annotate();
   }
   function setPane(pane) {
     state.pane = pane;
@@ -187,7 +306,7 @@
   function syncTimer() {
     clearInterval(state.timer);
     state.timer = null;
-    if (state.view !== 'general' || state.mode !== 'intraday') return;
+    if (state.mode !== 'intraday') return;
     state.timer = setInterval(function () { if (!document.hidden && T()) T().refreshQuotes(); }, REFRESH_MS);
     if (T()) T().refreshQuotes();
   }
@@ -215,36 +334,40 @@
     }
     if (broken) return { key: 'broken', label: '가격 이탈', detail: '현재가 ' + price.toLocaleString('ko-KR') + ' < 무효화 가격 ' + level.toLocaleString('ko-KR') + ' (가격 점검, 엔진 재판정 아님)' };
     if (level != null && fresh) return { key: 'hold', label: '가격 유지', detail: '현재가가 무효화 가격 위 (가격 점검, 엔진 재판정 아님)' };
-    return { key: 'wait', label: level != null ? '시세 미수신' : '기준 가격 미확인', detail: '장중 판정을 지원하지 않는 검색기 · 일봉 확정 후보' };
+    return { key: 'wait', noLevel: level == null, label: level != null ? '시세 미수신' : '기준 가격 미확인', detail: '장중 판정을 지원하지 않는 검색기 · 일봉 확정 후보' };
   }
 
   function annotate() {
-    if (!state.host || state.view !== 'general' || !T()) return;
+    if (!state.host || state.switching || !T()) return;
+    var menuCounts = T().counts();
+    if (openFirstWithRows(T().state().tab, menuCounts)) return;
+    renderMenu(T().state().tab, menuCounts);
+    renderRule();
     var st = T().state(), tab = st.tab, rows = T().rows(), live = T().live(), sel = selection();
     var wantMode = LIVE_TABS[tab] ? 'intraday' : 'pre';                    // 사전/장중은 검색기가 정한다: 장중 재판정이 있는 검색기만 장중 스캔, 나머지는 사전(일봉 확정) 스캔.
-    if (wantMode !== state.mode) { setMode(wantMode, true); }
+    if (wantMode !== state.mode) { setMode(wantMode, true); return; }
     var supported = !!LIVE_TABS[tab], intradayUnsupported = state.mode === 'intraday' && !supported;
     var list = state.host.querySelector('#psList'), notice = state.host.querySelector('#stNotice'), summary = state.host.querySelector('#stSummary');
     list.classList.toggle('st-hidden-list', intradayUnsupported);
     var note = state.host.querySelector('#stModeNote');
-    if (state.mode === 'pre') note.textContent = '일봉 확정 스캔(평일 20:10 KST 이후 저장) 후보입니다.' + (sel ? ' 데이터 기준일 ' + sel.dataDate + ' · ' : ' ') + '장중 변화는 가격 점검으로만 표시합니다.';
+    if (state.mode === 'pre') note.textContent = (sel ? shortDate(sel.dataDate) + ' 일봉 기준' : st.scanSettled ? '일봉 기준일 미확인' : '일봉 기준일 확인 중') + ' · 평일 20:10 이후 갱신';
     else if (supported) note.textContent = '실시간 검색: 9Pay A/B 신호와 장중 거래량 급증 감시(30초 갱신). 신호가 없는 사전 후보는 대기로 표시합니다.' + providerNote(live);
     else note.textContent = '이 검색기는 일봉 확정 판정만 지원해 장중 실시간 검색으로 표시하지 않습니다.';
     notice.hidden = !intradayUnsupported;
     if (intradayUnsupported) notice.innerHTML = '<strong>장중 스캔 미지원 검색기</strong><p>기존 엔진에는 이 검색기의 장중 재판정이 없습니다. 후보는 <button type="button" class="st-link" data-st-mode="pre">사전 스캔</button>에서 확인하세요. 일부 종목의 가격 점검만 사전 스캔 목록에 표시됩니다.</p>';
-    var order = { new: 0, met: 1, broken: 2, hold: 3, wait: 4 }, counts = { new: 0, met: 0, broken: 0, hold: 0, wait: 0 }, parent = null, anchor = null;
+    var order = { new: 0, met: 1, broken: 2, hold: 3, wait: 4 }, counts = { new: 0, met: 0, broken: 0, hold: 0, wait: 0 }, parent = null, noLevel = 0;
     var byCode = {};
     rows.forEach(function (r) { byCode[r.code] = r; });
     if (state.selected && !byCode[state.selected]) {       // 검색기·구간을 바꿔 선택 종목이 목록에서 빠지면 오른쪽·가운데 칸도 비운다(남은 종목 정보가 새 목록의 것으로 보이지 않게).
       state.selected = null;
-      state.host.querySelector('#stEvidence').innerHTML = '';
+      state.host.querySelector('#stEvidence').innerHTML = state.host.querySelector('#stStockHead').innerHTML = '';
       state.host.querySelector('#order-book').hidden = true;
       var be = state.host.querySelector('#stBookEmpty');
       be.hidden = false;
       be.textContent = '목록에서 종목을 선택하면 호가창과 최근 체결이 표시됩니다.';
     }
     var cards = Array.prototype.slice.call(list.querySelectorAll('.ps-pick[data-code]'));
-    cards.forEach(function (card) {
+    cards.forEach(function (card, index) {
       var r = byCode[card.getAttribute('data-code')];
       var old = card.querySelector('.st-state');
       if (old) old.remove();
@@ -252,19 +375,21 @@
       var cls = classify(r, tab);
       counts[cls.key] += 1;
       card.setAttribute('data-st-state', cls.key);
+      decorateCard(card, r, index);
       var when = kst(r.scannedAt || r.date);
       var baseDay = (sel && sel.dataDate) || String(r.date || '').slice(0, 10) || '미확인';
       var box = document.createElement('div');
       box.className = 'st-state';
       // 2026-11-27 가독성: 목록 카드는 한 줄 요약(월/일 시:분)으로 줄이고 전체 시각은 title에 둔다.
-      var shortDate = function (s) { return String(s).replace(/\b20\d{2}-(\d{2})-(\d{2})/g, function (m, a, b) { return Number(a) + '/' + Number(b); }).replace(/\s*KST/, ''); };
+      // 2026-12-24: 점검할 기준 가격이 없는 검색기는 '미확인' 칩 대신 아무것도 적지 않는다(포착 시각·기준일은 근거 칸에 있다).
       var fullStamp = '포착 ' + (when || '시각 미확인') + ' · 기준일 ' + baseDay;
-      box.innerHTML = '<span class="st-chip st-chip--' + cls.key + '" title="' + esc(cls.detail) + '">' + esc(cls.label) + '</span>'
+      box.innerHTML = cls.noLevel ? '' : '<span class="st-chip st-chip--' + cls.key + '" title="' + esc(cls.detail) + '">' + esc(cls.label) + '</span>'
         + '<span class="st-stamp" title="' + esc(fullStamp) + '">포착 ' + esc(shortDate(when || '시각 미확인')) + ' · 기준 ' + esc(shortDate(baseDay)) + '</span>';
       var head = card.querySelector('.ps-pick-head');
       var oldBadge = head && head.querySelector('.ps-state-badge');                       // '수동 점검 필요' 등은 상태 줄로 복제해 이름 줄을 짧게 둔다(원본은 CSS로만 숨김).
       if (oldBadge) { var copy = oldBadge.cloneNode(true); copy.classList.add('st-badge-copy'); box.insertBefore(copy, box.children[1] || null); }
-      if (head) head.insertAdjacentElement('afterend', box);
+      if (cls.noLevel) noLevel += 1;
+      if (head && box.firstChild) head.insertAdjacentElement('afterend', box);
       parent = card.parentNode;
     });
     if (state.mode === 'intraday' && supported && parent) {                            // 장중 신규·충족·이탈 순으로 앞에 둔다(안정 정렬).
@@ -275,12 +400,15 @@
     summary.innerHTML = cards.length ? (supported
       ? '장중 신규 <b>' + counts.new + '</b> · 장중 충족 <b>' + counts.met + '</b> · 조건 이탈 <b>' + counts.broken + '</b> · 신호 대기 <b>' + counts.wait + '</b>'
       : '후보 <b>' + cards.length + '</b> · 가격 이탈 <b>' + counts.broken + '</b> · 가격 유지 <b>' + counts.hold + '</b>' + (counts.wait ? ' · 시세·기준 미확인 <b>' + counts.wait + '</b>' : '')) : '';
-    summary.hidden = intradayUnsupported || !cards.length;
+    summary.hidden = intradayUnsupported || !cards.length || noLevel === cards.length;
     var legend = state.host.querySelector('#stLegendBody');
     if (legend) legend.innerHTML = legendHtml(supported);
     if (state.selected) { var sc = list.querySelector('.ps-pick[data-code="' + state.selected + '"]'); list.querySelectorAll('.is-selected').forEach(function (c) { c.classList.remove('is-selected'); c.removeAttribute('aria-current'); }); if (sc) { sc.classList.add('is-selected'); sc.setAttribute('aria-current', 'true'); } }
     list.querySelectorAll('.ps-pick[data-code]').forEach(function (c) { c.tabIndex = 0; });
+    state.host.querySelector('.st-right').classList.toggle('has-stock', !!state.selected);
+    if (cards.length) openFirstRow();
   }
+  function shortDate(s) { return String(s).replace(/\b20\d{2}-(\d{2})-(\d{2})/g, function (m, a, b) { return Number(a) + '/' + Number(b); }).replace(/\s*KST/, ''); }
   // 2026-12-04 사용자 질문("장중 신호 대기·가격 유지·기준 가격 미확인은 뭘 의미?"): 목록 칩의 뜻을 classify()와 같은 기준으로 풀어 쓴다.
   function legendHtml(live) {
     var rows = live ? [
@@ -309,29 +437,31 @@
 
   /* ───────── 종목 선택: 호가·차트·근거를 한 번에 바꾼다(페이지 이동 없음) ───────── */
   function onSelect(detail) {
-    if (!state.host || state.view !== 'general' || !detail.code) return;
+    if (!state.host || !detail.code) return;
     state.selected = String(detail.code);
     var row = T().rows().filter(function (r) { return r.code === state.selected; })[0] || { code: state.selected, name: detail.name || '', members: [], lines: [], reasons: [] };
     renderEvidence(row, detail);
     showBook(row);
     annotate();
-    if (global.matchMedia && global.matchMedia('(max-width: 860px)').matches) setPane('chart');
+    if (isNarrow() && !state.picking) setPane(state.wantPane || 'chart');
+    state.wantPane = '';
   }
   function renderEvidence(row, detail) {
     var cls = classify(row, detail.tab || T().state().tab), sel = selection();
     var level = row.invalidation > 0 ? row.invalidation : row.support;
     var src = (row.keys || []).map(sourceName).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' · ');
     var lines = (row.lines || []).concat(row.reasons || []).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 5);
-    state.host.querySelector('#stEvidence').innerHTML = '<div class="st-ev-head"><b>' + esc(row.name || row.code) + '</b><small>' + esc(row.code) + '</small>'
-      + '<span class="st-chip st-chip--' + cls.key + '">' + esc(cls.label) + '</span>'
-      + '<a class="st-link" href="/page/foreign-flow?code=' + encodeURIComponent(row.code) + '&name=' + encodeURIComponent(row.name || '') + '">종목분석 →</a></div>'
-      + '<dl class="st-ev-grid">'
+    var won = function (v) { return esc(v.toLocaleString('ko-KR')) + '원'; }, x = row.levels;
+    state.host.querySelector('#stStockHead').innerHTML = '<div class="st-ev-head"><b>' + esc(row.name || row.code) + '</b><small>' + esc(row.code) + '</small>'
+      + '<small>일봉</small>' + (cls.noLevel ? '' : '<span class="st-chip st-chip--' + cls.key + '">' + esc(cls.label) + '</span>')
+      + '<a class="st-link" href="/page/foreign-flow?code=' + encodeURIComponent(row.code) + '&name=' + encodeURIComponent(row.name || '') + '">종목분석 →</a></div>';
+    state.host.querySelector('#stEvidence').innerHTML = '<h4 class="st-ev-title">포착 근거</h4><dl class="st-ev-grid">'
       + cell('포착 시각', esc(kst(row.scannedAt || row.date) || '시각 미확인'))
       + cell('데이터 기준일', esc((sel && sel.dataDate) || String(row.date || '').slice(0, 10) || '미확인'))
       + cell('검색기', esc(src || '미확인'))
-      + cell('틀렸다고 볼 가격', level > 0 ? esc(level.toLocaleString('ko-KR')) + '원' : '미확인')
+      + (x ? cell('예상 손절 · 익절', won(x.stop) + ' · ' + (x.take ? won(x.take) : '최고가 -' + x.trailPct + '%')) : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
       + '</dl><ul class="st-ev-lines">' + (lines.length ? lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') : '<li>저장된 선정 이유가 없습니다.</li>') + '</ul>'
-      + '<p class="st-ev-note">' + esc(cls.detail) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
+      + '<p class="st-ev-note">' + (x ? '예상가는 기준일 종가로 계산했습니다. 실제 기준은 다음 날 시가입니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
   }
   function sourceName(key) {
     if (key === 'ninepayLive') return '9Pay 장중 A/B';

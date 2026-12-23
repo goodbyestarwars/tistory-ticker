@@ -4923,8 +4923,10 @@ html.dark .post-single-body .mm-tab.is-active,
 html.dark .post-single-body .mm-invbtn.is-active { color: var(--dk-bg) !important; }
 /* 2026-11-27: 검색기 터미널(scanner-terminal.css는 !important 금지)의 반전 활성 탭과 표 등락색도 일괄 크림색에서 예외로 둔다. */
 html.dark .post-single-body #pattern-scan.st-terminal :is(.st-head, .st-auto-tabs, .st-pane-tabs) button.active { color: #111 !important; }
-html.dark .post-single-body #pattern-scan.st-terminal .st-table .is-up { color: var(--dk-up) !important; }
-html.dark .post-single-body #pattern-scan.st-terminal .st-table .is-down { color: var(--dk-down) !important; }
+html.dark .post-single-body #pattern-scan.st-terminal .st-scan.active > span { color: #111 !important; }
+html.dark .post-single-body #pattern-scan.st-terminal :is(.st-table, .st-rule, .ps-levels) .is-up { color: var(--dk-up) !important; }
+html.dark .post-single-body #pattern-scan.st-terminal :is(.st-table, .st-rule, .ps-levels) .is-down { color: var(--dk-down) !important; }
+html.dark .post-single-body #pattern-scan.st-terminal :is(.st-menu-term, .st-rule-sub, .st-rule-more, .st-mode-note, .ps-levels small, .ps-pick-facts) { color: var(--dk-sub) !important; }
 /* 2026-11-28 코드 리뷰: 아래 화면의 다크 등락색도 위 일괄 크림색에 덮여 흰색으로 보였다(각 파일 규칙은 그대로 두고 예외만 여기 모은다). */
 html.dark .post-single-body #market-temp :is(.sector-chart-bubble.sector-up, .mt-industry-flow-row.is-up .mt-if-rate, .mt-if-move.is-rank-up,
   .mt-sf-row.is-up :is(.mt-sf-rate, .mt-sf-pct), .mt-sf-stock-val .is-up, .mt-money-badge),
@@ -5710,7 +5712,7 @@ html:not(.font-gothic) body #market-temp .mt-strategy-card,
 html:not(.font-gothic) body #overnight-market .om-card,
 html:not(.font-gothic) body #stock-calendar .sc-cal-col,
 html:not(.font-gothic) body #strategy-search .ss-card,
-html:not(.font-gothic) body #pattern-scan .ps-detail,
+html:not(.font-gothic) body #pattern-scan:not(.st-terminal) .ps-detail,
 html:not(.font-gothic) body #stock-search .ss-panel-left,
 html:not(.font-gothic) body #stock-search .ss-panel-right,
 html:not(.font-gothic) body #stock-search .ss-summary,
@@ -7511,7 +7513,7 @@ html.dark {
 /* ── 1. 공통 카드: geometry/surface tokens; chart and report layouts stay independent. ── */
 :where(html body) :where(.sector-card, .mt-card, .mt-section, .home-widget, .home-realtime-board, .home-economic-news, .home-market-board,
   .ff-card, .ff-flow-card, .ff-chart-card, .ff-extra-card, #stock-search .ss-panel-left, #stock-search .ss-panel-right,
-  #strategy-search .ss-card, #pattern-scan .ps-detail, #overnight-market .om-card, .market-discussion,
+  #strategy-search .ss-card, #pattern-scan:not(.st-terminal) .ps-detail, #overnight-market .om-card, .market-discussion,
   .mi-block, .home-mini-card, .home-index-card, .ui-content-block) {
   min-width: 0;
   border: 1px solid var(--ui-border) !important;
@@ -8725,7 +8727,7 @@ html.dark:not(.font-gothic) body #pattern-scan .ps-tab:hover, html.dark:not(.fon
 @layer np {
   html.dark body :where(.sector-card, .mt-card, .mt-section, .home-widget, .home-realtime-board, .home-economic-news, .home-market-board,
     .ff-card, .ff-flow-card, .ff-chart-card, .ff-extra-card, #stock-search .ss-panel-left, #stock-search .ss-panel-right,
-    #strategy-search .ss-card, #pattern-scan .ps-detail, #overnight-market .om-card, .market-discussion,
+    #strategy-search .ss-card, #pattern-scan:not(.st-terminal) .ps-detail, #overnight-market .om-card, .market-discussion,
     .hwr-schedule, .hwr-news-card, .hwr-columns > article, .hwr-outcome-stat, .ss-methodology, .ss-nearmiss, .ps-tab-desc, .ps-track-summary,
     .feed-hero-featured-slot > .post-card, .feed-block-headline, .feed-block-cards > .post-card, .feed-block-duo > .post-card, .feed > .post-card:not(.notice-card)) {
     background-color: var(--ui-card-surface) !important;
