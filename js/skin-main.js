@@ -2458,7 +2458,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       for (var t = Math.ceil(min / step) * step; t <= max + step * 1e-9; t += step) ticks.push(Math.round(t / step) * step);
       var hours = [], startTs = Date.parse(meta.start) / 1000;
       for (var s = 0; s < meta.slotCount; s++) if (time(startTs + s * 1800).slice(3) === '00') hours.push(s);
-      var every = Math.ceil(hours.length / 6) || 1;
+      // 좁은 카드에서는 시각 글자가 겹치지 않게 그림 폭(값 칸 44px 제외)에 맞춰 줄인다.
+      var room = Math.max(2, Math.min(6, Math.floor(((element.clientWidth || 300) - 44) / 32)));
+      var every = Math.ceil(hours.length / room) || 1;
       hours = hours.filter(function (slot, index) { return index % every === 0; });
       var labels = '', labelYs = [];
       hours.forEach(function (slot) { marks += '<line class="hmb-line-vgrid" x1="' + x(slot) + '" x2="' + x(slot) + '" y1="0" y2="90" vector-effect="non-scaling-stroke"/>'; });
