@@ -538,7 +538,11 @@
     // WebSocket은 서버 시간대 기준 패킷일 수 있다. 현재 사용자가 선택한 시장과
     // 다르면 그 패킷으로 화면을 덮어쓰지 않고, 선택 시장 REST 결과를 유지한다.
     var market = data.market === 'us' ? 'us' : 'domestic';
-    if (market !== currentMarket()) return false;
+    if (market !== currentMarket()) {
+      // 처음 열 때부터 서버 시간대와 다른 시장을 골라 둔 경우: 유지할 결과가 없으므로 선택 시장을 직접 받는다.
+      if (!state.items.length) fetchNews();
+      return false;
+    }
     state.market = market;
     state.items = data.items;
     state.flash = Array.isArray(data.flash) ? data.flash : [];
