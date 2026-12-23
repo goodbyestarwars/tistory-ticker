@@ -1136,6 +1136,11 @@ body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fil
 
 /* 2026-12-23 사용자 요청(토스증권 홈 예시, "오른쪽에는 뉴스가 반드시 있어야 해"): PC는 지수 줄 → 종목판(왼쪽)·뉴스(오른쪽) → 시장 상황 순서.
    1100px 이하·모바일은 기존 배치 그대로다. */
+/* 뉴스 줄은 날짜를 제목 위에 한 줄로 두어 제목이 칸 폭을 다 쓴다(PC·모바일 공통). */
+body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-date { display: flex; align-items: baseline; gap: 6px; text-align: left; }
+body#tt-body-index .home-editorial-page #homeEconomicNews .app-news-rail { display: none; }
+body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { grid-template-columns: auto minmax(0, 1fr); }
 .home-ticker { display: none; }
 @media (min-width: 1101px) {
   body#tt-body-index .home-editorial-page .home-widget-grid { grid-template-columns: minmax(0, 1fr) clamp(480px, 43%, 860px); } /* 2026-12-24 사용자 지시: 뉴스 칸을 크게(이전 37%·최대 540px) */
@@ -1146,25 +1151,19 @@ body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fil
   body#tt-body-index .home-editorial-page #homeEconomicNews > .home-economic-content { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
   body#tt-body-index .home-editorial-page .home-widget-grid > #homeMarketBoard { order: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-card-gap); align-items: start; }
   body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-strip { display: none; }
-  /* 종목판이 좁아진 만큼 52주 최고·최저는 빼고, 뉴스는 제목이 읽히게 날짜 선과 사진을 줄인다. */
+  /* 종목판이 좁아진 만큼 52주 최고·최저는 뺀다. */
   body#tt-body-index .home-editorial-page #homeRealtimeBoard :is(th, td):is([data-field="week52High"], [data-field="week52Low"]) { display: none; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="industry"]) :is(th[data-field="industry"], td.hrt-industry) { display: none; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-date { display: flex; align-items: baseline; gap: 6px; text-align: left; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .app-news-rail { display: none; }
-  /* 날짜 선을 숨긴 만큼 속보 줄도 두 칸으로 줄인다(세 칸이면 제목이 한 글자 폭으로 눌린다). */
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { grid-template-columns: auto minmax(0, 1fr); }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap table { min-width: 0; }
   /* 뉴스 글자: 제목 17px, 맨 위 기사 22px. 제목 크기는 style.css 공통 규칙이 --hen-title로 읽는다. */
-  body#tt-body-index .home-editorial-page #homeEconomicNews { --hen-title: 17px; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period:first-child > .hen-row:first-of-type { --hen-title: 22px; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews { --hen-title: 17px; --hen-thumb-w: 128px; --hen-thumb-h: 84px; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period:first-child > .hen-row:first-of-type { --hen-title: 22px; --hen-thumb-w: 196px; --hen-thumb-h: 128px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row { padding-block: 14px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-date strong { font-size: 13px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row :is(.app-news-date small, .app-news-meta b, .app-news-meta small) { font-size: 12px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-quote,
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-quote b { font-size: 13px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row strong { font-size: 16px; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .nine-news-thumb { width: 104px; height: 68px; }
 }
 /* 폭이 좁은 PC는 시가총액·업종까지 빼서 종목판이 옆으로 밀리지 않게 한다. */
 @media (min-width: 1101px) and (max-width: 1360px) {

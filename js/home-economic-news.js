@@ -320,8 +320,10 @@
     var groups = { am: [], pm: [] };
     rows.forEach(function (item) { groups[periodKey(item.pubDate, market)].push(item); });
     var groupLabels = { am: '오전', pm: '오후' };
-    updateNewsList(list, '<div class="app-news-timeline hen-timeline">' + ['am', 'pm'].map(function (period) {
-      if (!groups[period].length) return '';
+    // 가장 최근 기사가 든 묶음부터(rows는 최신순). 오전을 늘 먼저 두면 오후의 최신 기사가 스크롤 아래에 묻힌다.
+    var periods = ['am', 'pm'].filter(function (period) { return groups[period].length; });
+    if (periods[0] !== periodKey(rows[0].pubDate, market)) periods.reverse();
+    updateNewsList(list, '<div class="app-news-timeline hen-timeline">' + periods.map(function (period) {
       return '<div class="hen-period"><h4>' + groupLabels[period] + '</h4>' + groups[period].map(function (item) {
         var stocks = articleStocks(item);
         var quote = stocks.length === 1 ? stocks[0].quote : null;

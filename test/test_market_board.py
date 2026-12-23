@@ -462,6 +462,19 @@ class UsWeeklyRankTests(unittest.TestCase):
         self.assertEqual(result['weeklyRising'][0]['change_rate'], 35.5)             # 당일 -2.0 이 아니라 5일 등락
         self.assertEqual(result['weeklyFalling'][0]['change_rate'], -40.2)
 
+    def test_non_finite_supplier_numbers_become_missing(self):
+        # 2026-12-24: 순위 응답의 nan 하나로 국내 종목판 전체가 500이 됐다.
+        import json
+        for bad in ('nan', 'NaN', 'inf', '-inf', float('nan')):
+            self.assertIsNone(market_board._number(bad))
+            self.assertIsNone(market_board._positive_number(bad))
+        row = market_board._kis_domestic_row({
+            'mksc_shrn_iscd': '005930', 'stck_prpr': '70000', 'prdy_ctrt': 'nan', 'acml_vol': '10',
+            'acml_tr_pbmn': '700000', 'vol_inrt': 'nan', 'vol_tnrt': 'nan', 'stck_avls': 'nan'})
+        json.dumps(row, allow_nan=False)
+        self.assertIsNone(row['volume_growth_rate'])
+        self.assertIsNone(row['turnover_rate'])
+
     def test_rank_requests_never_send_empty_vol_rang(self):
         path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'scripts', 'cloud-vm', 'kis_client.py')
         with open(path, encoding='utf-8') as handle:

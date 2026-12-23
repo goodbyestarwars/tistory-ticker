@@ -322,8 +322,8 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 .at-modal .at-warn-text { color: #C0392B; }
 
 /* 계좌 현황 탭 (2026-11-27) */
-#auto-trader .at-tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--at-line); overflow-x: auto; }
-#auto-trader .at-tab { padding: 9px 16px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-weight: 600; color: var(--at-mute); cursor: pointer; white-space: nowrap; }
+#auto-trader .at-tabs { display: flex; width: fit-content; max-width: 100%; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--at-line); overflow-x: auto; scrollbar-width: none; }
+#auto-trader .at-tab { padding: 6px 14px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-weight: 600; color: var(--at-mute); cursor: pointer; white-space: nowrap; }
 #auto-trader .at-tab.is-on { color: var(--at-text, inherit); border-bottom-color: currentColor; }
 /* 계좌 선택은 알약 버튼 + '계좌' 이름표, 그 아래 화면 메뉴는 밑줄 탭으로 구분(2026-12-01) */
 #auto-trader .at-acct-row { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }

@@ -85,9 +85,11 @@ def _number(value):
     if value in (None, ''):
         return None
     try:
-        return float(str(value).replace(',', '').replace('+', '').strip())
+        parsed = float(str(value).replace(',', '').replace('+', '').strip())
     except (TypeError, ValueError):
         return None
+    # 공급자가 'nan'/'inf'를 보내는 시각이 있다. 그대로 두면 JSON 직렬화가 실패해 종목판 전체가 500이 된다.
+    return parsed if math.isfinite(parsed) else None
 
 
 def _positive_number(value):
