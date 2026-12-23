@@ -600,3 +600,6 @@ html.dark #my-dashboard .my-watchlist-group-head:hover { background: rgba(255, 2
   #my-dashboard .my-watchlist-groups { gap: var(--ui-card-gap, 12px); padding: 0; }
   #my-dashboard .my-watchlist-group-toggle { padding: 12px 14px; }
 }
+
+/* 2026-12-23 css/watchlist.css 의 진입 가림을 이 파일이 도착하면 푼다. */
+.contents_style > #my-dashboard.my-dashboard { visibility: visible; animation: none; }
