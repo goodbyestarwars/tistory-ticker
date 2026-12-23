@@ -120,7 +120,7 @@
     }
     boardJob = new Promise(function (resolve) {
       var script = document.createElement('script');
-      script.src = base + 'js/indicator-board.js?v=20261016-no-gross';
+      script.src = base + 'js/indicator-board.js?v=20261224-tactile';
       script.onload = script.onerror = function () { resolve(); };
       document.head.appendChild(script);
     });
@@ -255,7 +255,7 @@
     return '<div class="cm-status" role="status">업비트 WebSocket 연결 중 · 토큰은 30초 조회 · 추이는 완료 일봉 기준</div>'
       +'<p class="cm-note mi-tab-explainer">코인은 원화, 토큰은 USDT 기준입니다. 국내주식 토큰은 무기한선물 참고 가격으로 실제 주식 시세와 다릅니다. 차트의 평균은 선택한 기간의 종가 평균입니다.</p>'
       +'<div class="cm-board" data-cm-board></div>'
-      +'<section class="cm-news"><div class="cm-news-head"><h3>가상자산 뉴스</h3><button type="button" data-news-refresh>새로고침</button></div><div data-news-status role="status">뉴스 확인 중...</div><div class="app-news-timeline" data-news-list></div></section>';
+      +'<section class="cm-news"><div class="cm-news-head"><h3>가상자산 뉴스</h3><button type="button" class="tc-act tc-push" data-news-refresh>새로고침</button></div><div data-news-status role="status">뉴스 확인 중...</div><div class="app-news-timeline" data-news-list></div></section>';
   }
   function coins() {
     return fetchCoinQuotes().then(function (items) {
