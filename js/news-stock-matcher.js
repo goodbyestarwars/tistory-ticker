@@ -244,5 +244,5 @@
     return financial || (INDUSTRY_TERMS.test(title) && BUSINESS_TERMS.test(title));
   }
 
-  global.NineNewsStocks = { relatedStocks: relatedStocks, loadStockCatalog: loadStockCatalog, loadSectorCatalog:loadSectorCatalog, relatedSectors:relatedSectors, isMarketRelevant:isMarketRelevant, headlineEntities:headlineEntities };
+  global.NineNewsStocks = { mentionAt: mentionAt, relatedStocks: relatedStocks, loadStockCatalog: loadStockCatalog, loadSectorCatalog:loadSectorCatalog, relatedSectors:relatedSectors, isMarketRelevant:isMarketRelevant, headlineEntities:headlineEntities };
 })(window);
