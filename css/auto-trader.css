@@ -436,7 +436,7 @@ html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
 #auto-trader .at-vault-svg .v-pin { fill: var(--glow); }
 #auto-trader .at-vault-svg .v-wheel, #auto-trader .at-vault-svg .v-door { transform-origin: 200px 150px; }
 #auto-trader .at-vault-svg .v-door { transform-origin: 94px 150px; }
-#auto-trader .at-vault-svg .v-camera { transform-origin: 200px 150px; }
+#auto-trader .at-vault-svg .v-camera, #auto-trader .at-vault-svg .v-hole, #auto-trader .at-vault-svg .v-frame { transform-origin: 200px 150px; }
 #auto-trader .at-vault-svg .v-lamps rect { fill: #fff; filter: drop-shadow(0 0 5px #fff); }
 #auto-trader .at-vault-svg .v-boxes rect { fill: #e4e0d3; stroke: #a9a18c; stroke-width: .5; }
 #auto-trader .at-vault-svg .v-boxes rect.k { fill: #9a7a34; stroke: none; }
@@ -448,8 +448,13 @@ html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
 #auto-trader .at-vault.is-ok .v-bolt-d { animation: atBoltD .35s .55s ease-in both; transform-origin: 200px 150px; }
 #auto-trader .at-vault.is-ok .v-bolt-h, #auto-trader .at-vault.is-ok .v-side { animation: atBoltH .35s .55s ease-in both; }
 #auto-trader .at-vault.is-ok .v-door { animation: atDoorOpen .8s .85s cubic-bezier(.45,0,.25,1) both; }
-#auto-trader .at-vault.is-ok .v-camera { animation: atVaultEnter 1s 1.55s cubic-bezier(.55,0,.6,1) both; }
-#auto-trader .at-vault.is-ok .v-flash { animation: atVaultFlash .5s 2.1s ease-in both; }
+/* 2026-12-23 해제 연출은 화면 전체: 문이 왼쪽 빈 공간으로 젖혀지고 둥근 입구가 좌우 끝까지 벌어진 뒤 안으로 들어간다 */
+#auto-trader .at-vault.is-ok .v-hole, #auto-trader .at-vault.is-ok .v-frame { animation: atVaultWiden .9s 1.45s cubic-bezier(.5,0,.3,1) both; }
+#auto-trader .at-vault.is-ok .v-camera { animation: atVaultEnter .8s 2.2s cubic-bezier(.55,0,.6,1) both; }
+#auto-trader .at-vault.is-ok .v-flash { animation: atVaultFlash .45s 2.55s ease-in both; }
+@media (prefers-reduced-motion: no-preference) {
+  #auto-trader .at-vault.is-ok .at-vault-wrap { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9995; margin: 0; border-radius: 0; aspect-ratio: auto; animation: atVaultExpand .5s ease-out both; }
+}
 /* 2026-12-23 사용자 지시: 틀리면 둥근 금고문 전체(틀·판·리벳·막대·핸들)가 빨갛게 */
 #auto-trader .at-vault.is-denied .at-vault-svg .v-frame { stroke: #b31b1b; }
 #auto-trader .at-vault.is-denied .at-vault-svg .v-plate { fill: #9c1414; stroke: #ff6a5c; }
@@ -469,9 +474,15 @@ html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
 @keyframes atVaultSpin { to { transform: rotate(420deg); } }
 @keyframes atBoltV { to { transform: scaleY(.72); } }
 @keyframes atBoltD { to { transform: scale(.8); } }
-@keyframes atBoltH { to { transform: translateX(46px); opacity: .25; } }
-@keyframes atDoorOpen { to { transform: translateX(-26px) scaleX(.2) skewY(-4deg); } }
-@keyframes atVaultEnter { to { transform: scale(2.9); } }
+@keyframes atBoltH { to { transform: translateX(46px); opacity: 0; } }
+@keyframes atDoorOpen { to { transform: translateX(-70px) scaleX(.34) skewY(-4deg); } }
+@keyframes atDoorOpenWide { to { transform: translateX(-150px) scaleX(.42) skewY(-4deg); } }
+@keyframes atDoorOpenNarrow { to { transform: translateX(-26px) scaleX(.2) skewY(-4deg); } }
+@keyframes atVaultExpand { from { transform: scale(.42); border-radius: 28px; } to { transform: none; border-radius: 0; } }
+@keyframes atVaultWiden { to { transform: scale(4.4); } }
+@media (min-aspect-ratio: 8/5) { #auto-trader .at-vault.is-ok .v-door { animation-name: atDoorOpenWide; } }
+@media (orientation: portrait) { #auto-trader .at-vault.is-ok .v-door { animation-name: atDoorOpenNarrow; } }
+@keyframes atVaultEnter { to { transform: scale(1.45); } }
 @keyframes atVaultFlash { to { opacity: .92; } }
 @keyframes atVaultAlarm { 0%, 45% { opacity: .34; } 25%, 65% { opacity: .1; } 100% { opacity: .18; } }
 @keyframes atVaultShake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
