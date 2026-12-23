@@ -1133,3 +1133,5 @@ body#tt-body-index .has-session-chart:not(#_) .hmb-line-yl.is-ref { font-weight:
 body#tt-body-index .has-session-chart:not(#_) .hmb-line-x { position: relative; height: 14px; margin: 3px 44px 0 0; font-size: 10px; color: var(--text-sub, #8a94a3); }
 body#tt-body-index .has-session-chart:not(#_) .hmb-line-x span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 body#tt-body-index .has-session-chart:not(#_) .hmb-line-plot .hmb-investor-zero { stroke: var(--text-sub, #8a94a3); stroke-width: 1; stroke-dasharray: 4 3; opacity: .8; }
+/* 점 위의 호버용 원은 보이지 않아야 한다(면적 색 규칙이 덧칠해 선이 끊겨 보였다). */
+body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fill: transparent; stroke: none; }
