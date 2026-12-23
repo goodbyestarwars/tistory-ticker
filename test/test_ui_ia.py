@@ -3605,7 +3605,7 @@ console.log(JSON.stringify(cases.map(function (iso) {
         self.assertIn("function splitFlapText(oldText, newText)", source)
         self.assertIn("function splitFlapCell(cell, html)", source)
         self.assertIn("if (previousHtml === html) return;", source)
-        self.assertIn("if (rising) splitFlapCell(rising, rateCell(rate, true));", source)
+        self.assertIn("if (change && rate != null) splitFlapCell(change, changeCell(rate));", source)
 
     def test_stock_search_result_row_survives_long_stock_names(self):
         """2026-09-04 사용자 스크린샷: "KODEX SK하이닉스단일종목레버리지"를 검색하면

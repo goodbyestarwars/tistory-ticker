@@ -21,12 +21,12 @@ let visible = true;
 let item = { code: '005930', change_rate: -3, price: 100 };
 const row = { querySelector: () => cell };
 const state = {
-  mount: { querySelector: () => visible ? row : null },
+  mount: { querySelector: () => visible ? row : null, getAttribute: () => null }, liveQuotes: {},
   data: { sections: { market: [item] }, rows: [] }
 };
 const context = {
-  state, cssEscape: value => value, number: value => value == null ? null : Number(value),
-  splitFlapCell() {}, priceCellInner() { return ''; }, rateCell() { return ''; },
+  state, tradingDay: () => "", cssEscape: value => value, number: value => value == null ? null : Number(value),
+  splitFlapCell() {}, priceCellInner() { return ''; }, rateCell() { return ''; }, changeCell() { return ''; },
   global: {
     getComputedStyle: () => ({ display: 'inline' }),
     setTimeout(fn) { const id = ++nextTimer; timers.set(id, fn); return id; },
