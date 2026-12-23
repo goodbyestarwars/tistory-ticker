@@ -137,6 +137,40 @@
       button.addEventListener('click',function(){selectSector(value);});nav.appendChild(button);
     });
   }
+  // 2026-12-24 사용자 지시: 칸이 작을수록 글자를 줄여 보여 주고, 7px로도 안 들어가는 칸만 비운다(마우스를 올리면 설명창).
+  var measureContext=null;
+  function emWidth(text){
+    if(measureContext===null){
+      var canvas=document.createElement('canvas');measureContext=canvas.getContext&&canvas.getContext('2d')||false;
+      if(measureContext)measureContext.font='800 100px "Pretendard Variable",Pretendard,sans-serif';
+    }
+    return measureContext?measureContext.measureText(text).width/100:String(text).length*.95;
+  }
+  function fitTile(label,rate,w,h){
+    var width=w-9,height=h-7,chars=Array.from(String(label)),widths=chars.map(emWidth),rateEm=emWidth(rate);
+    function lineCount(size){
+      var lines=1,used=0;
+      for(var i=0;i<widths.length;i++){
+        var next=widths[i]*size;
+        if(next>width)return Infinity;
+        if(used+next>width){lines++;used=next;}else used+=next;
+      }
+      return lines;
+    }
+    function best(maxLines,withRate){
+      for(var size=18;size>=7;size-=.5){
+        var lines=lineCount(size),rateSize=0;
+        if(lines>maxLines)continue;
+        if(withRate){rateSize=Math.floor(Math.min(12,size*.8,width/rateEm));if(rateSize<7)continue;}
+        if(lines*size*1.12+rateSize*1.2<=height)return {size:size,lines:lines,rate:rateSize};
+      }
+      return null;
+    }
+    var rated=best(2,true);
+    if(rated&&rated.size>=8)return rated;
+    // 두 줄로 안 들어가면 좁고 긴 칸은 여러 줄로라도 이름을 보여 준다.
+    return best(2,false)||best(6,false);
+  }
   function draw(){
     if(!active||!active.panel)return;
     var root=active.panel,chart=root.querySelector('[data-uh-tiles]'),tbody=root.querySelector('[data-uh-rows]');
@@ -183,14 +217,19 @@
         tile.addEventListener('pointerleave',hideTip);
         tile.addEventListener('focus',function(){showTip(row,tile);});
         tile.addEventListener('blur',hideTip);
-        if(cell.w>58&&cell.h>28){
-          var title=document.createElement('strong');title.textContent=active.market==='sp500'?row.symbol:row.name;tile.appendChild(title);
+        var label=active.market==='sp500'?row.symbol:row.name;
+        var fit=fitTile(label,pct(row.change_rate),cell.w,cell.h);
+        if(fit){
+          var title=document.createElement('strong');title.textContent=label;
+          title.style.fontSize=fit.size+'px';
+          if(fit.lines>1)title.className='is-wrap';
+          tile.appendChild(title);
         }
         if(cell.w>75&&cell.h>63&&active.market==='sp500'){
           var name=document.createElement('span');name.className='uh-name';name.textContent=row.name;tile.appendChild(name);
         }
-        if(cell.w>65&&cell.h>62){
-          var rate=document.createElement('b');rate.textContent=pct(row.change_rate);tile.appendChild(rate);
+        if(fit&&fit.rate){
+          var rate=document.createElement('b');rate.textContent=pct(row.change_rate);rate.style.fontSize=fit.rate+'px';tile.appendChild(rate);
         }
         if(cell.w>105&&cell.h>95){
           var cap=document.createElement('small');cap.textContent=currency(active.market,row.cap);tile.appendChild(cap);
