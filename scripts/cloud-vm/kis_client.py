@@ -28,6 +28,22 @@ _APPROVAL_TTL = 12 * 3600  # 접속키 자체 유효기간은 24h - 여유있게
 
 _KST = timezone(timedelta(hours=9))
 
+# 해외 시세·순위 호출 사이 최소 간격(초). 미국 종목판 1회가 27건 이상이라 한꺼번에 보내면 KIS 초당 한도(EGW00201)를 넘는다.
+OVERSEAS_MIN_GAP_SEC = 0.12
+_overseas_lock = threading.Lock()
+_overseas_next = 0.0
+
+
+def _wait_overseas_slot():
+    """차례를 예약하고 그때까지만 기다린다(대기 중에는 잠금을 쥐지 않는다)."""
+    global _overseas_next
+    with _overseas_lock:
+        now = time.monotonic()
+        slot = max(now, _overseas_next)
+        _overseas_next = slot + OVERSEAS_MIN_GAP_SEC
+    if slot > now:
+        time.sleep(slot - now)
+
 # KIS가 "기간이 만료된 token 입니다"로 거절할 때 쓰는 코드. 응답 본문이 예외 메시지에
 # 그대로 실려오므로 문자열로 판별한다.
 _EXPIRED_TOKEN_MARKERS = ('EGW00123',)
@@ -402,6 +418,7 @@ def fetch_overseas_price(token, appkey, appsecret, excd, symb):
             '?AUTH=&EXCD=%s&SYMB=%s' % (excd, symb))
 
     def call(tok):
+        _wait_overseas_slot()
         req = urllib.request.Request(
             BASE_URL + path,
             headers={
@@ -680,6 +697,7 @@ def _get_overseas_rank(token, appkey, appsecret, path, tr_id, params):
     query = urllib.parse.urlencode(params)
 
     def call(tok):
+        _wait_overseas_slot()
         req = urllib.request.Request(
             BASE_URL + path + '?' + query,
             headers={
@@ -1103,7 +1121,7 @@ def fetch_us_volume_surge_rank(token, appkey, appsecret, exchange, limit=20):
     return _fetch_us_rank_rows(
         token, appkey, appsecret, exchange,
         '/uapi/overseas-stock/v1/ranking/volume-surge', 'HHDFS76270000',
-        {'MIXN': '0', 'VOL_RANG': '0', 'AUTH': ''}, limit,
+        {'MINX': '0', 'VOL_RANG': '0', 'AUTH': ''}, limit,
     )
 
 
