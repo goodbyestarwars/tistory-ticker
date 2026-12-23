@@ -7,6 +7,15 @@
 - 검증: 신규 `test/test_order_book_merged.js`와 호가·검색기 관련 Node 27개 통과. 실패 3개(`test_market_volume_unified`, `test_stock_search_compact_layout`, `test_stock_search_orderbook_layout`)는 수정 전에도 같은 실패. 1440·1024·375·320px, 밝은/어두운 화면에서 넘침 없음. 장중 실시간 수신 화면은 미확인.
 - 배포: master → Pages.
 
+## 2026-12-24 홈 미국 모드 '미국 시장' 카드 삭제
+- 제목·주도/주의 업종·현물/선물 선택 제거. 모바일 지수 그래프는 유지.
+
+## 2026-12-24 PC 홈: 시장 이야기·경제이야기를 한 칸 두 단으로
+
+- 목적: 사용자 승인(읽을거리를 한 칸 좌우로).
+- 변경: `js/home-editorial.js`가 1101px 이상에서 두 구역을 `.home-reading` 안에 옮김(좁으면 원위치). `css/home-editorial.css` 시장 이야기 4건 목록·경제이야기 작은 칸. `style.css` 전역 카드 면에서 `.home-reading` 안쪽 제외.
+- 미완료: 모바일 변경 없음.
+
 ## 2026-12-24 홈 지수 줄에 거래량 %
 
 - 목적: 사용자 요청. 최근 10거래일 같은 시각 평균 대비 거래량을 지수 밑에 표시.

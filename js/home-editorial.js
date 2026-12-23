@@ -51,7 +51,38 @@
     if (header) header.insertBefore(chip, header.firstChild);
   }
 
+  // 2026-12-24 사용자 요청: PC(1101px 이상)는 시장 이야기와 경제이야기(푸터 nav)를 한 칸의 좌우 두 단에 둔다.
+  // 노드를 복제하지 않고 옮기며, 좁아지면 경제이야기를 원래 푸터 자리로 돌려놓는다.
+  var wide = global.matchMedia ? global.matchMedia('(min-width: 1101px)') : null;
+  var learnSlot = null;
+  function pairReading() {
+    var story = doc.querySelector('.home-briefing-section');
+    var learn = doc.querySelector('nav.site-footer-learn');
+    if (!wide || !story || !story.parentNode || !learn) return false;
+    var box = story.parentNode.classList.contains('home-reading') ? story.parentNode : null;
+    if (wide.matches && !box) {
+      box = doc.createElement('section');
+      box.className = 'home-reading';
+      box.setAttribute('aria-label', '읽을거리');
+      story.parentNode.insertBefore(box, story);
+      learnSlot = learnSlot || doc.createComment('home-learn-original-slot');
+      learn.parentNode.insertBefore(learnSlot, learn);
+      box.appendChild(story);
+      box.appendChild(learn);
+    } else if (!wide.matches && box) {
+      learnSlot.parentNode.insertBefore(learn, learnSlot.nextSibling);
+      box.parentNode.insertBefore(story, box);
+      box.remove();
+    }
+    return true;
+  }
+  function schedulePair(tries) {
+    global.setTimeout(function () { if (!pairReading() && tries > 0) schedulePair(tries - 1); }, 300);
+  }
+  if (wide && wide.addEventListener) wide.addEventListener('change', pairReading);
+
   function build(cards, target) {
+    schedulePair(20);
     var section = target || doc.createElement('section');
     section.classList.add('home-briefing-section', 'he-section'); // 위젯 그리드가 붙인 클래스는 보존
     section.innerHTML = HEAD + '<div class="home-briefing-grid briefing-carousel-track" tabindex="0" role="region" aria-label="시장 이야기 카드"></div>';

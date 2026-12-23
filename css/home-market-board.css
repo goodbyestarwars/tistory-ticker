@@ -1215,3 +1215,6 @@ body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fil
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { grid-template-columns: minmax(0, 1fr); gap: 8px 0; }
 }
 .home-ticker-text small[data-ticker-volume] { flex: 1 1 100%; color: #8993a1; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+/* 2026-12-24 사용자 지시 "이거 삭제해": 미국 모드의 '미국 시장' 카드(제목·업종 막대)를 없앤다. 모바일은 같은 칸의 지수 그래프를 남긴다. */
+body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview > :is(.home-card-heading, .hmb2-status) { display: none; }
+body#tt-body-index .home-editorial-page.home-dashboard.is-us-market .home-widget-grid > #homeMarketBoard:not(:has(.home-index-strip)) { display: none; }
