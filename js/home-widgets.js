@@ -146,6 +146,72 @@
     economic.style.setProperty('height', Math.ceil(marketRect.height) + 'px', 'important');
   }
 
+  // 2026-12-24 사용자 요청: PC에서 종목판과 뉴스 사이 손잡이를 끌어 좌우 폭을 정한다. 값은 이 브라우저에만 남는다.
+  // 폭은 격자 전체에 대한 뉴스 칸의 비율(%)이라 창 크기가 바뀌어도 비율이 유지되고, 최소 폭은 CSS clamp가 지킨다.
+  var SPLIT_KEY = 'home_news_width_pct_v1', SPLIT_MIN = 20, SPLIT_MAX = 70;
+
+  function mountSplitHandle() {
+    var news = registry['economic-news'], board = registry['realtime-board'];
+    if (!news || !board) return;
+    var handle = document.createElement('div');
+    handle.className = 'home-split-handle';
+    handle.tabIndex = 0;
+    handle.title = '좌우로 끌어 폭 조절 · 두 번 누르면 처음 크기';
+    handle.setAttribute('role', 'separator');
+    handle.setAttribute('aria-orientation', 'vertical');
+    handle.setAttribute('aria-label', '종목판과 뉴스 폭 조절');
+    handle.setAttribute('aria-valuemin', SPLIT_MIN);
+    handle.setAttribute('aria-valuemax', SPLIT_MAX);
+    grid.appendChild(handle);
+
+    function set(pct) {
+      if (pct == null || pct === '' || !isFinite(pct)) {
+        grid.style.removeProperty('--home-news-width');
+        handle.removeAttribute('aria-valuenow');
+        return null;
+      }
+      pct = Math.round(Math.max(SPLIT_MIN, Math.min(SPLIT_MAX, pct)) * 10) / 10;
+      grid.style.setProperty('--home-news-width', pct + '%');
+      handle.setAttribute('aria-valuenow', pct);
+      return pct;
+    }
+    function current() { return news.getBoundingClientRect().width / grid.getBoundingClientRect().width * 100; }
+    function save(pct) {
+      safeStorageSet(SPLIT_KEY, pct == null ? '' : String(pct));
+      global.dispatchEvent(new Event('resize')); // 뉴스 목록 높이 등 폭에 맞춘 계산을 다시 한다.
+    }
+    set(safeStorageGet(SPLIT_KEY));
+
+    var drag = null;
+    handle.addEventListener('pointerdown', function (event) {
+      if (event.button) return;
+      event.preventDefault();
+      drag = { x: event.clientX, from: current(), width: grid.getBoundingClientRect().width, pct: null };
+      try { handle.setPointerCapture(event.pointerId); } catch (error) { /* 지원하지 않으면 그대로 진행 */ }
+      handle.classList.add('is-dragging');
+    });
+    handle.addEventListener('pointermove', function (event) {
+      if (drag) drag.pct = set(drag.from - (event.clientX - drag.x) / drag.width * 100);
+    });
+    function finish() {
+      if (!drag) return;
+      var moved = drag.pct != null;
+      drag = null;
+      handle.classList.remove('is-dragging');
+      if (moved) save(set(current())); // 최소 폭에 걸렸으면 실제 보이는 폭을 저장한다.
+    }
+    handle.addEventListener('pointerup', finish);
+    handle.addEventListener('pointercancel', finish);
+    handle.addEventListener('lostpointercapture', finish);
+    handle.addEventListener('dblclick', function () { save(set(null)); });
+    handle.addEventListener('keydown', function (event) {
+      var step = event.key === 'ArrowLeft' ? 2 : event.key === 'ArrowRight' ? -2 : 0;
+      if (!step) return;
+      event.preventDefault();
+      save(set(current() + step));
+    });
+  }
+
   function applyState(state) {
     state.order.forEach(function (id) {
       if (registry[id]) grid.appendChild(registry[id]);
@@ -720,6 +786,7 @@
     }
     wireDisclosureModal();
     if (!buildRegistry(options)) return;
+    mountSplitHandle();
     options.dashboard.setAttribute('data-widgets-ready', '1');
     global.addEventListener('home-market-change', function () {
       loadDisclosures();

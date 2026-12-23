@@ -477,28 +477,29 @@ html body .nine-chart-capture-actions > .ss-memo-toggle {margin-right:6px;border
    그림자는 2026-12-05 제거 규칙(np.np.flat)의 예외라 같은 레이어에 둔다. 새 버튼은 아래 목록에 클래스만 더한다. 안내: docs/UI_GUIDE.md '공통 버튼'. */
 :root {
   --pb-rim: rgba(0, 0, 0, .07); --pb-cap: #fff; --pb-cap-hi: #f8f8f7; --pb-on: #e9e9e7; --pb-well: #fff; --pb-ink: #222; --pb-mute: #63666b; --pb-key: #1c56b0;
-  --pb-cap-up: 0 1px 4px rgba(0, 0, 0, .2), 0 0 1px rgba(0, 0, 0, .16);
+  --pb-cap-up: inset 0 0 0 1px rgba(0, 0, 0, .15), 0 1px 4px rgba(0, 0, 0, .14);
   --pb-cap-in: 0 1px 2px rgba(0, 0, 0, .05);
 }
 html.dark {
   --pb-rim: rgba(255, 255, 255, .08); --pb-cap: #3a3b3d; --pb-cap-hi: #444547; --pb-on: #161718; --pb-well: #232425; --pb-ink: #f5f5f5; --pb-mute: #b0b3b8; --pb-key: #9cc0f5;
-  --pb-cap-up: 0 1px 4px rgba(0, 0, 0, .5);
+  --pb-cap-up: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 1px 4px rgba(0, 0, 0, .5);
   --pb-cap-in: none;
 }
 @layer np.np.flat {
-  /* 1. 탭·기간 묶음 */
+  /* 1. 탭·기간 묶음: 고른 칸이 홈과 같은 높이라 바깥 테두리와 겹친다(2026-12-24 사용자 지시 "안에 들어 있는 느낌 없애고").
+     가로로 밀리는 묶음(overflow)에서도 겹치도록 홈 테두리는 border 대신 안쪽 그림자로 그린다. */
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
     .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) {
-    padding: 6px 5px !important; gap: 4px !important; border: 1px solid var(--pb-rim) !important; border-radius: 26px !important;
-    background: var(--pb-well) !important; box-shadow: none !important;
+    padding: 0 !important; gap: 4px !important; border: 0 !important; border-radius: 22px !important;
+    background: var(--pb-well) !important; box-shadow: inset 0 0 0 1px var(--pb-rim) !important;
   }
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
     .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) > :is(button, a) {
-    border: 0 !important; border-radius: 999px !important; background: transparent !important; color: var(--pb-mute) !important; box-shadow: none !important;
+    min-width: 40px !important; min-height: 40px !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: var(--pb-mute) !important; box-shadow: none !important;
     transition: color .15s ease !important;
   }
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
@@ -512,11 +513,9 @@ html.dark {
     background: var(--pb-cap) !important; color: var(--pb-ink) !important; font-weight: 700 !important; box-shadow: var(--pb-cap-up) !important;
   }
 
-  /* 칸 자체가 44px로 큰 시장 전환·모바일 탭바는 안쪽 여백을 더하지 않는다. */
-  html body :is(.home-market-switch, .mtab-bar, .at-pop-side) { padding: 3px !important; }
   html body :is(.mn-cloud-periods, .mn-cloud-groups, .st-kind) { width: fit-content !important; max-width: 100% !important; }
   html body .mtab-chip-row > .mtab-chip { flex: 1 1 auto !important; }
-  html body .mn-cloud-groups > button { min-height: 28px !important; padding: 0 12px !important; }
+  html body .mn-cloud-groups > button { padding: 0 12px !important; }
 
   /* 2. 실행 버튼 · 둥근 아이콘 버튼 */
   html body :is(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-btn-c, .ui-btn-soft, .ss-go-btn, .ss-change-stock-btn, .ff-search-btn, .ff-sim-btn, .ob-go-btn,
@@ -590,7 +589,7 @@ html.dark {
     background: var(--pb-well) !important; box-shadow: none !important;
   }
   html body input[type="checkbox"]::before {
-    content: "" !important; position: absolute !important; left: 1px !important; top: 1px !important; width: 16px !important; height: 16px !important; margin: 0 !important; border: 0 !important; border-radius: 50% !important;
+    content: "" !important; position: absolute !important; left: -1px !important; top: -1px !important; width: 20px !important; height: 20px !important; margin: 0 !important; border: 0 !important; border-radius: 50% !important;
     background: var(--pb-cap) !important; box-shadow: var(--pb-cap-up) !important; transform: none !important; transition: transform .18s ease !important;
   }
   /* 켜지면 바탕만 옅은 회색으로 바꿔 꺼짐과 구분한다. */
@@ -606,13 +605,13 @@ html.dark {
     content: ""; box-sizing: border-box; flex: 0 0 44px; width: 44px; height: 24px; border: 1px solid var(--pb-rim); border-radius: 999px; background: var(--pb-well); box-shadow: none !important;
   }
   html body button.hrt-etf-toggle::after {
-    content: ""; position: absolute; left: 4px; top: 50%; width: 20px; height: 20px; margin-top: -10px !important; border-radius: 50%; background: var(--pb-cap); box-shadow: var(--pb-cap-up) !important; transition: transform .18s ease;
+    content: ""; position: absolute; left: 2px; top: 50%; width: 24px; height: 24px; margin-top: -12px !important; border-radius: 50%; background: var(--pb-cap); box-shadow: var(--pb-cap-up) !important; transition: transform .18s ease;
   }
   html body button.hrt-etf-toggle[aria-pressed="true"]::before { background: var(--pb-on); }
   html body button.hrt-etf-toggle[aria-pressed="true"]::after { transform: translateX(20px); }
 
   html body .nav-dark-btn { box-sizing: border-box !important; width: 46px !important; height: 26px !important; border: 1px solid var(--pb-rim) !important; background: var(--pb-well) !important; box-shadow: none !important; }
-  html body .nav-dark-btn .dark-toggle-knob { left: 2px !important; top: 2px !important; width: 20px !important; height: 20px !important; border: 0 !important; border-radius: 50% !important; background: var(--pb-cap) !important; box-shadow: var(--pb-cap-up) !important; filter: none !important; }
+  html body .nav-dark-btn .dark-toggle-knob { left: -1px !important; top: -1px !important; width: 26px !important; height: 26px !important; border: 0 !important; border-radius: 50% !important; background: var(--pb-cap) !important; box-shadow: var(--pb-cap-up) !important; filter: none !important; }
   html.dark body .nav-dark-btn .dark-toggle-knob { transform: translateX(20px) !important; }
 
   @media (prefers-reduced-motion: reduce) {
