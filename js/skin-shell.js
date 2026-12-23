@@ -246,6 +246,13 @@
     var n = Number(value), digits = options.digits == null ? 2 : options.digits;
     return (n > 0 || (n === 0 && options.plusZero) ? '+' : '') + n.toFixed(digits) + '%';
   }
+  // KRX 호가단위(2023-01-25 개편, 코스피·코스닥 공통)에 맞춘 가장 가까운 가격.
+  function krxPrice(value) {
+    var p = Number(value);
+    if (!(p > 0)) return null;
+    var tick = p < 2000 ? 1 : p < 5000 ? 5 : p < 20000 ? 10 : p < 50000 ? 50 : p < 200000 ? 100 : p < 500000 ? 500 : 1000;
+    return Math.round(p / tick) * tick;
+  }
   // Only chart fills use this palette; semantic number/line colors remain unchanged.
   function chartFill(up, ohlc) {
     var down = up === false || up === 'down';
@@ -564,7 +571,7 @@
       + ['up', 'flat', 'down'].map(function (key) { return '<i class="is-' + key + '" style="width:' + (total ? counts[key] / total * 100 : 0) + '%"></i>'; }).join('')
       + '</span></span>';
   }
-  global.NineUI = { categoryBreadth: categoryBreadth, safeUrl: safeUrl, chartOptions: chartOptions, marketSessionLabel: marketSessionLabel, escapeHtml: escape, number: number, signedPercent: percent, spinner: spinner, state: state, sourceNote: sourceNote, chartFill: chartFill, chartOhlcFill: chartOhlcFill, loadStyle: loadStyle, loadKeywordCloud: loadKeywordCloud, loadNewsStocks: loadNewsStocks, persistPrefs: persistPrefs, loadChartLibrary: loadChartLibrary };
+  global.NineUI = { krxPrice: krxPrice, categoryBreadth: categoryBreadth, safeUrl: safeUrl, chartOptions: chartOptions, marketSessionLabel: marketSessionLabel, escapeHtml: escape, number: number, signedPercent: percent, spinner: spinner, state: state, sourceNote: sourceNote, chartFill: chartFill, chartOhlcFill: chartOhlcFill, loadStyle: loadStyle, loadKeywordCloud: loadKeywordCloud, loadNewsStocks: loadNewsStocks, persistPrefs: persistPrefs, loadChartLibrary: loadChartLibrary };
 })(typeof window !== 'undefined' ? window : globalThis);
 /* End NineUI */
 

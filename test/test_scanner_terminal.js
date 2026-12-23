@@ -71,7 +71,7 @@ assert.match(menu, /view=auto/);
 assert.ok(!/!important/.test(css), '새 !important 금지');
 assert.match(css, /html\.dark #pattern-scan\.st-terminal/);
 assert.match(css, /@media \(max-width: 860px\)/);
-assert.match(css, /30fr 25fr 45fr/);
+assert.match(css, /25fr 24fr 51fr/);
 assert.ok(!/skin\.html/.test(js), 'skin.html 수정/의존 금지');
 assert.ok(!/(placeOrder|\/orders?(?![-\w])|buy_stock|sell_stock|method:\s*['"]POST)/i.test(js), '읽기 전용: 주문·쓰기 호출 없음');
 assert.ok(!/�/.test(js + css + read('data/scanner-validation.js')), 'U+FFFD 손상 문자 없음');
@@ -80,5 +80,13 @@ console.log('scanner terminal tests passed');
 // 5) 2026-12-09: 자동매매 검색기는 일반검색기와 같은 화면에서 채택 전략만 남긴다(별도 설명·성과 카드 없음).
 assert.match(js, /st-view-auto/);
 assert.ok(!/id = 'stAuto'|strategyCard|performanceCard/.test(js), '별도 자동매매 카드 화면 없음');
-assert.match(js, /data-tab="' \+ k\.key/);
+assert.match(js, /openScanner\(keys\[0\]\.key\)/);
+// 6) 2026-12-24 목록 먼저 화면: 메뉴는 기존 탭 버튼을 눌러 같은 경로를 타고, 기준 가격이 없는 검색기는 '미확인' 칩을 만들지 않는다.
+assert.match(js, /\.ps-horizon \[data-horizon="' \+ group\[0\]/);
+assert.match(js, /tab\.hidden = false; if \(!tab\.classList\.contains\('active'\)\) tab\.click\(\)/);
+assert.match(js, /if \(state\.switching\) return;/);
+assert.match(js, /scanner=/, '주소로 지정한 검색기는 자동으로 바꾸지 않는다');
+assert.match(css, /\.ps-control-card \{ display: none; \}/);
+assert.strictEqual(load(null, q(120)).classify(row({ invalidation: null, members: [{ key: 'shape:x' }] }), 'sectorRebound').noLevel, true);
+assert.strictEqual(load(null, {}).classify(row({ members: [{ key: 'shape:x' }] }), 'sectorRebound').noLevel, false);
 console.log('scanner terminal auto view tests passed');
