@@ -3326,13 +3326,5 @@ html.dark #foreign-flow .ff-fv-stat span, html.dark #foreign-flow .ff-fv-stat sm
 html.dark #foreign-flow .ff-fv-stat strong { color: var(--dk-text); }
 html.dark #foreign-flow .ff-fv-table .ff-fv-up { color: #ff7b72; }
 html.dark #foreign-flow .ff-fv-table .ff-fv-down { color: #79b8ff; }
-#foreign-flow .ff-fv-calc-title { margin: 14px 0 6px; font-size: 13px; font-weight: 700; }
-#foreign-flow .ff-fv-calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0 0 4px; }
-#foreign-flow .ff-fv-calc label span { display: block; margin-bottom: 3px; color: #64748b; font-size: 11.5px; }
-#foreign-flow .ff-fv-calc input { box-sizing: border-box; width: 100%; padding: 7px 9px; border: 1px solid var(--ui-border, #e5e5ea); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 13px; }
-#foreign-flow .ff-fv-stat strong.ff-fv-up { color: #d92d20; }
-#foreign-flow .ff-fv-stat strong.ff-fv-down { color: #1565c0; }
-html.dark #foreign-flow .ff-fv-calc label span { color: var(--dk-sub); }
-html.dark #foreign-flow .ff-fv-calc input { border-color: var(--dk-line); color: var(--dk-text); color-scheme: dark; }
-html.dark #foreign-flow .ff-fv-stat strong.ff-fv-up { color: #ff7b72; }
-html.dark #foreign-flow .ff-fv-stat strong.ff-fv-down { color: #79b8ff; }
+#foreign-flow .ff-fv-table td small { display: block; color: #64748b; font-size: 11.5px; }
+html.dark #foreign-flow .ff-fv-table td small { color: var(--dk-sub); }
