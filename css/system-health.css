@@ -15,8 +15,6 @@
 #system-health .sh-table-wrap { margin-top: 10px; overflow-x: auto; }
 #system-health .sh-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 #system-health .sh-table th { padding: 7px 8px; text-align: left; font-size: 11px; font-weight: 600; color: var(--ui-muted, #64748b); background: var(--ui-glass-panel, #f4f0e8); white-space: nowrap; }
-#system-health .sh-table th:first-child { border-radius: 999px 0 0 999px; }
-#system-health .sh-table th:last-child { border-radius: 0 999px 999px 0; }
 #system-health .sh-table td { padding: 8px; border-top: 1px solid var(--ui-rule, #eee); vertical-align: top; font-variant-numeric: tabular-nums; }
 #system-health .sh-table tr:first-child td { border-top: 0; }
 #system-health .sh-table td small { display: block; margin-top: 2px; color: var(--ui-muted, #64748b); font-size: 11px; line-height: 1.45; }

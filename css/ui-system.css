@@ -395,9 +395,8 @@ html.dark {
 }
 html.dark .ui-btn-c:hover, html.dark .ui-btn-soft:hover { background: var(--dk-hover); }
 
-/* Shared filled heading bands and native table header ends (2026-11-15).
-   Cell-local clipping preserves collapsed borders, column geometry and sticky
-   header transforms; never clip the table or its scrolling container. */
+/* Shared filled heading bands (2026-11-15).
+   2026-12-24 사용자 지시(공통 규칙): 표는 머리글 줄도 본문 줄과 같은 네모 모양이다. 첫 줄만 양끝을 둥글게 깎지 않는다. */
 @layer np.np {
   html body :is(.ui-heading-band, .ui-section-heading, .home-card-heading, .hen-head, .hrt-head) {
     border-radius: var(--ui-radius-band) !important;
@@ -422,33 +421,6 @@ html.dark .ui-btn-c:hover, html.dark .ui-btn-soft:hover { background: var(--dk-h
   /* Pasted tables sometimes use an all-TH first body row instead of THEAD. */
   html body table :is(thead > tr:first-child, table:not(:has(> thead)) > tbody:first-of-type > tr:first-child:has(> th):not(:has(> td))) > :is(th, td) {
     background: var(--ui-table-head-surface, var(--ui-glass-panel, #f8f7f4)) !important;
-  }
-  html body table :is(thead > tr:first-child, table:not(:has(> thead)) > tbody:first-of-type > tr:first-child:has(> th):not(:has(> td))) > :first-child {
-    border-radius: var(--ui-radius-band) 0 0 var(--ui-radius-band) !important;
-    clip-path: inset(0 round var(--ui-radius-band) 0 0 var(--ui-radius-band)) !important;
-  }
-  html body table :is(thead > tr:first-child, table:not(:has(> thead)) > tbody:first-of-type > tr:first-child:has(> th):not(:has(> td))) > :last-child {
-    border-radius: 0 var(--ui-radius-band) var(--ui-radius-band) 0 !important;
-    clip-path: inset(0 round 0 var(--ui-radius-band) var(--ui-radius-band) 0) !important;
-  }
-  html body table :is(thead > tr:first-child, table:not(:has(> thead)) > tbody:first-of-type > tr:first-child:has(> th):not(:has(> td))) > :only-child {
-    border-radius: var(--ui-radius-band) !important;
-    clip-path: inset(0 round var(--ui-radius-band)) !important;
-  }
-  @media (max-width: 720px) {
-    html body .home-realtime-board[data-hrt-active="tradeAmount"] thead th[data-field="amount"],
-    html body .home-realtime-board[data-hrt-active="tradeVolume"] thead th[data-field="volume"],
-    html body .home-realtime-board[data-hrt-active="volumePower"] thead th[data-field="volumePower"],
-    html body .home-realtime-board[data-hrt-active="volumeGrowth"] thead th[data-field="volumeGrowth"],
-    html body .home-realtime-board[data-hrt-active="turnover"] thead th[data-field="turnover"],
-    html body .home-realtime-board[data-hrt-active="amountTurnover"] thead th[data-field="amountTurnover"],
-    html body .home-realtime-board[data-hrt-active="rising"] thead th[data-field="rising"],
-    html body .home-realtime-board[data-hrt-active="falling"] thead th[data-field="falling"],
-    html body .home-realtime-board[data-hrt-active="marketCap"] thead th[data-field="cap"],
-    html body .home-realtime-board[data-hrt-active="industry"] thead th[data-field="avgChangeRate"] {
-      border-radius: 0 var(--ui-radius-band) var(--ui-radius-band) 0 !important;
-      clip-path: inset(0 round 0 var(--ui-radius-band) var(--ui-radius-band) 0) !important;
-    }
   }
 }
 
@@ -519,7 +491,7 @@ html.dark {
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
     .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) {
-    padding: 3px !important; gap: 2px !important; border: 1px solid var(--pb-rim) !important; border-radius: 26px !important;
+    padding: 6px 5px !important; gap: 4px !important; border: 1px solid var(--pb-rim) !important; border-radius: 26px !important;
     background: var(--pb-well) !important; box-shadow: none !important;
   }
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
@@ -540,6 +512,8 @@ html.dark {
     background: var(--pb-cap) !important; color: var(--pb-ink) !important; font-weight: 700 !important; box-shadow: var(--pb-cap-up) !important;
   }
 
+  /* 칸 자체가 44px로 큰 시장 전환·모바일 탭바는 안쪽 여백을 더하지 않는다. */
+  html body :is(.home-market-switch, .mtab-bar, .at-pop-side) { padding: 3px !important; }
   html body :is(.mn-cloud-periods, .mn-cloud-groups, .st-kind) { width: fit-content !important; max-width: 100% !important; }
   html body .mtab-chip-row > .mtab-chip { flex: 1 1 auto !important; }
   html body .mn-cloud-groups > button { min-height: 28px !important; padding: 0 12px !important; }

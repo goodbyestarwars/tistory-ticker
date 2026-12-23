@@ -6978,7 +6978,7 @@ body#tt-body-index .home-editorial-page .home-economic-news .hen-periods::-webki
 body#tt-body-index .home-editorial-page .home-economic-news .hen-row .app-news-body > strong,
 body#tt-body-index .home-editorial-page .home-economic-news .app-news-event:first-child .app-news-body > strong,
 body#tt-body-index .home-editorial-page .home-economic-news .app-news-event:nth-child(2) .app-news-body > strong {
-  font-size: 14px !important;
+  font-size: var(--hen-title, 16px) !important;
   line-height: 1.45 !important;
 }
 body#tt-body-index .home-editorial-page [data-home-night-futures] {
@@ -6996,7 +6996,7 @@ body#tt-body-index .home-editorial-page [data-home-night-futures] .home-night-fu
   body#tt-body-index .home-editorial-page .home-economic-news .hen-row .app-news-body > strong,
   body#tt-body-index .home-editorial-page .home-economic-news .app-news-event:first-child .app-news-body > strong,
   body#tt-body-index .home-editorial-page .home-economic-news .app-news-event:nth-child(2) .app-news-body > strong {
-    font-size: 13px !important;
+    font-size: var(--hen-title, 16px) !important;
   }
 }
 
@@ -7640,7 +7640,7 @@ html body :where(th, .hrt-head, .ss-summary-reason, .mt-top-note) {
 }
 
 /* ── 4. 제목 : 굵은 위선 + 마루부리 ── */
-html body :where(.home-section-heading, .mt-section-head, .ff-section-head, .dmi-heading) {
+html body :where(.home-section-heading:not(.he-head), .mt-section-head, .ff-section-head, .dmi-heading) {
   position: relative !important;
   padding-top: 10px !important;
 }
@@ -7955,6 +7955,7 @@ html body .hrt-tabs { align-items: center !important; padding: 6px !important; m
     color: var(--soft-accent, rgb(var(--np-ink))) !important;
   }
   html body .sidebar-left .nav-dd-icon svg { width: 24px !important; height: 24px !important; }
+  html body .sidebar-left .nav-dd-icon img { width: 30px !important; height: 30px !important; }
   html body .sidebar-left .nav-dd-label { font: 500 15px/1.2 var(--font-ui) !important; letter-spacing: -0.01em !important; }
   html body .sidebar-left .nav-dd-item.active .nav-dd-label { font-weight: 700 !important; }
   html body .sidebar-left .nav-dd-item.active .nav-dd-icon { border-color: var(--soft-accent, rgb(var(--np-ink))) !important; }
@@ -8812,7 +8813,7 @@ html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
 
 
 /* 시장 이야기 화이트·청록 톤 (2026-12-10 사용자 "security.sktelecom.com처럼 깔끔하게, 색상도"): 라이트 모드만.
-   제목은 명조 대신 고딕 굵게·검정(#141414), 본문 회색(#666), 포인트는 청록(#075759, 사이트 강조색)과 연청록 면(#EEF4F1)만 쓴다. 다크는 기존 --dk-* 유지. */
+   제목은 명조 대신 고딕 굵게·검정(#141414), 본문 회색(#666), 포인트는 청록(#075759, 사이트 강조색)과 크림 면(#FAF8F3, 2026-12-24)만 쓴다. 다크는 기존 --dk-* 유지. */
 
 
 /* 시장 이야기 진행 막대·경제이야기 카드도 같은 화이트·청록 톤 (2026-12-10 사용자 승인). 라이트 전용, 책 구조·배치는 유지. */

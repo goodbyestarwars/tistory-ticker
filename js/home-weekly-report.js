@@ -1084,15 +1084,24 @@
     {key:'briefing', selector:'.home-briefing-section'},
     {key:'stories', selector:'.site-footer-learn'}
   ];
-  function restoreContent() {
-    contentSources.forEach(function (item) {
-      if (!item.node || !item.slot || !item.slot.parentNode) return;
-      if (item.key === 'stories') item.slot.parentNode.removeAttribute('data-weekend-learn-slot');
-      item.slot.parentNode.insertBefore(item.node, item.slot);
-      item.slot.remove(); item.slot = null;
-      item.node.hidden = item.wasHidden;
-      item.node.removeAttribute('data-weekend-content');
-    });
+  function restoreItem(item) {
+    if (!item.node || !item.slot || !item.slot.parentNode) return;
+    if (item.key === 'stories') item.slot.parentNode.removeAttribute('data-weekend-learn-slot');
+    item.slot.parentNode.insertBefore(item.node, item.slot);
+    item.slot.remove(); item.slot = null;
+    item.node.hidden = item.wasHidden;
+    item.node.removeAttribute('data-weekend-content');
+  }
+  function restoreContent() { contentSources.forEach(restoreItem); }
+  // 2026-12-24 사용자 지적("휴장은 반영이 안 되어 있어"): PC는 휴장에서도 장중 홈처럼 시장 이야기 | 경제이야기를 한 칸 두 단으로 둔다.
+  // 짝 맞추기는 js/home-editorial.js가 소유한다. 짝이 되면 경제이야기는 시장 이야기 칸을 따라오므로 따로 옮기지 않는다.
+  function pairedStories() {
+    var briefing = window.NineHomeBriefing;
+    if (!briefing || !briefing.pair) return false;
+    var wide = window.matchMedia('(min-width: 1101px)').matches;
+    if (wide) restoreItem(contentSources[1]);
+    briefing.pair();
+    return wide && !!document.querySelector('.home-briefing-section > .site-footer-learn');
   }
   function syncContent(root, closed) {
     root = root || document.getElementById('homeWeeklyReport');
@@ -1101,9 +1110,11 @@
       closed = !!(dashboard && dashboard.classList.contains('is-market-closed'));
     }
     if (!root || !closed) { restoreContent(); return; }
+    var paired = pairedStories();
     contentSources.forEach(function (item) {
       var mount = root.querySelector('[data-wd-' + item.key + ']');
       if (!mount) return;
+      if (item.key === 'stories' && paired) { mount.hidden = true; return; }
       var node = item.node && item.node.isConnected ? item.node : document.querySelector(item.selector);
       if (!node) { mount.hidden = true; return; }
       item.node = node;
@@ -1121,6 +1132,11 @@
       node.setAttribute('data-weekend-content', item.key);
       mount.hidden = false;
     });
+  }
+
+  if (window.matchMedia) {
+    var readingWide = window.matchMedia('(min-width: 1101px)');
+    if (readingWide.addEventListener) readingWide.addEventListener('change', function () { syncContent(); });
   }
 
   function render(root, payload) {

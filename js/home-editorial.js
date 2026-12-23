@@ -59,6 +59,7 @@
     var story = doc.querySelector('.home-briefing-section');
     var learn = doc.querySelector('nav.site-footer-learn');
     if (!wide || !story || !learn) return false;
+    if (learn.getAttribute('data-weekend-content')) return true; // 휴장 보고서가 따로 담아 둔 동안은 그쪽이 돌려놓은 뒤 다시 부른다
     var paired = learn.parentNode === story;
     if (wide.matches && !paired) {
       learnSlot = learnSlot || doc.createComment('home-learn-original-slot');
@@ -121,6 +122,6 @@
     }).catch(function () {});
   }
 
-  global.NineHomeBriefing = { build: build, initCarousel: initCarousel, editorial: true };
+  global.NineHomeBriefing = { build: build, initCarousel: initCarousel, pair: pairReading, editorial: true };
   try { doc.dispatchEvent(new global.CustomEvent('nine:home-editorial-ready')); } catch (e) {}
 })(typeof window !== 'undefined' ? window : globalThis);
