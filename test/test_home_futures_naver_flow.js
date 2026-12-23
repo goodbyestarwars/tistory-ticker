@@ -54,7 +54,7 @@ assert(!kpis.innerHTML.includes('(억원)'));
 // 계약 상세 표는 네이버 소스에서 숨기고, 출처·단위·지연을 문구로 밝힌다.
 assert(src.includes("if(details)details.hidden=eok;"));
 assert(src.includes("'KOSPI200 선물 · 네이버 공개 투자자 동향(당일 누적 순매수 금액, 억원) · 30분별 마지막 서버 관측'"));
-assert(src.includes("js/investor-flow.js?v=20261224-tactile"));
+assert(src.includes("js/investor-flow.js?v=20261223-futures-final"));
 // 서버: 네이버 소스, KIS 경로는 이름을 바꿔 보존, 단위가 다른 관측은 섞지 않는다.
 const py = fs.readFileSync('scripts/cloud-vm/investor_trend.py', 'utf8');
 assert(py.includes("NAVER_FUTURES_TREND_URL = 'https://m.stock.naver.com/api/index/FUT/trend'") && py.includes('def get_kis_futures_result('));

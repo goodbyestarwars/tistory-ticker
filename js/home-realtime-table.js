@@ -610,7 +610,7 @@
     mount.setAttribute('data-hrt-active', state.active);
     state.rendered = false; // 새 껍데기는 첫 그림을 다시 그려야 한다
     mount.innerHTML = '<div class="hrt-head"><div><strong>실시간 종목판</strong><span data-hrt-session></span></div>'
-      + '<div class="hrt-head-actions"><button type="button" class="hrt-etf-toggle tc-switch" data-hrt-etf-toggle aria-pressed="false">ETF·ETN 제외</button>'
+      + '<div class="hrt-head-actions"><button type="button" class="hrt-etf-toggle" data-hrt-etf-toggle aria-pressed="false">ETF·ETN 제외</button>'
       + '<small data-hrt-updated>시세 확인 중 · <span data-hrt-connection>실시간 연결 중</span></small></div></div>'
       + '<div class="hrt-tabs" role="tablist" aria-label="실시간 종목 정렬">'
       + tabs.map(function (tab) {

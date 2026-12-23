@@ -338,7 +338,7 @@
     return API + (basis ? '?period=' + period + '&date=' + encodeURIComponent(basis) : period === 5 ? '' : '?period=' + period);
   }
   function periodControls() {
-    return !isUs() && host.hasAttribute('data-hsr-periods') ? '<div class="hsr-periods tc-pick tc-lever" role="group" aria-label="로테이션 기준 기간">' + [5,20,40].map(function(n){return '<button type="button" data-hsr-period="'+n+'" aria-pressed="'+(period===n)+'">'+n+'일</button>';}).join('') + '</div>' : '';
+    return !isUs() && host.hasAttribute('data-hsr-periods') ? '<div class="hsr-periods" aria-label="로테이션 기준 기간">' + [5,20,40].map(function(n){return '<button type="button" data-hsr-period="'+n+'" aria-pressed="'+(period===n)+'">'+n+'일</button>';}).join('') + '</div>' : '';
   }
   function load() {
     var url = apiUrl();
