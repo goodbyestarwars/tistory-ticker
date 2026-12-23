@@ -158,7 +158,7 @@
         + '<thead>' + head + '</thead><tbody data-ib-body><tr><td colspan="' + colCount + '" class="ibd-empty">불러오는 중</td></tr></tbody></table></div>'
         + '<section class="ibd-chartsec" aria-live="polite">'
         + '<div class="ibd-charthead"><h3 class="ibd-subtitle" data-ib-title>추이</h3>'
-        + '<div class="ibd-range" role="group" aria-label="추이 기간">'
+        + '<div class="ibd-range tc-pick tc-drop" role="group" aria-label="추이 기간">'
         + ranges.map(function (r) { return '<button type="button" class="ibd-range-btn' + (r.key === range ? ' is-active' : '') + '" data-ib-range="' + esc(r.key) + '" aria-pressed="' + (r.key === range) + '">' + esc(r.label) + '</button>'; }).join('')
         + '</div></div>'
         + '<div class="ibd-chart" data-ib-chart style="height:' + height + 'px"><span class="ibd-empty">지표를 고르면 추이가 나옵니다</span></div>'

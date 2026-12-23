@@ -310,11 +310,17 @@
     return {x:w>=W?(W-w)/2:Math.max(0,Math.min(W-w,numeric(state.viewX)||0)),
       y:h>=H?(H-h)/2:Math.max(0,Math.min(H-h,numeric(state.viewY)||0)),w:w,h:h,zoom:zoom};
   }
+  // 확대 배율을 톱니 다이얼 각도로 보여 준다(2배마다 90도).
+  function turnZoomDial(state,percent) {
+    var dial=state.root.querySelector('[data-mtm-zoom-dial]');
+    if(dial&&dial.style&&percent>0)dial.style.setProperty('--tc-turn',Math.round(Math.log(percent/100)/Math.LN2*90)+'deg');
+  }
   function updateViewport(state) {
     var view=viewport(state),svg=state.root.querySelector('[data-mtm-chart] svg');
     state.zoom=view.zoom;state.viewX=view.x;state.viewY=view.y;
     var output=state.root.querySelector('[data-mtm-zoom-label]');
     if(output)output.textContent=Math.round(view.zoom*100)+'%';
+    turnZoomDial(state,view.zoom*100);
     if(svg){
       svg.setAttribute('viewBox',[view.x,view.y,view.w,view.h].join(' '));
       svg.style.setProperty('--mtm-zoom',String(view.zoom));
@@ -588,7 +594,7 @@
       state.graph=global.MarketMapGraph.create(host,{
         onSelect:function(node){selectGraphNode(state,node);},
         onZoom:function(percent){
-          var out=state.root.querySelector('[data-mtm-zoom-label]');if(out)out.textContent=percent+'%';
+          var out=state.root.querySelector('[data-mtm-zoom-label]');if(out)out.textContent=percent+'%';turnZoomDial(state,percent);
         }
       });
     }
@@ -596,6 +602,7 @@
     state.graph.setSelected(state.selectedCode?'s:'+state.selectedCode:'');
     var label=state.root.querySelector('[data-mtm-zoom-label]');
     if(label)label.textContent=state.graph.snapshot().zoom+'%';
+    turnZoomDial(state,state.graph.snapshot().zoom);
   }
   function syncChartView(state,view,lay,list){
     var root=state.root,graphView=state.view==='graph';
@@ -752,12 +759,12 @@
       +'<h1>길 위에는 신분도 없고 귀천도 없다</h1><p>사업분야별로 회사를 찾고 시장 흐름을 비교하세요.</p></div>'
       +'</header>'
       +'<div class="mt-hot-strip mtm-hot-strip" data-mtm-hot hidden></div>'
-      +'<div class="mtm-toolbar"><div class="mtm-segments" role="group" aria-label="시장 구분">'
+      +'<div class="mtm-toolbar"><div class="mtm-market-knob tc-pick tc-knob" role="group" aria-label="시장 구분">'
       +'<button type="button" data-mtm-market="ALL" aria-pressed="true">전체</button>'
       +'<button type="button" data-mtm-market="KOSPI" aria-pressed="false">KOSPI</button>'
       +'<button type="button" data-mtm-market="KOSDAQ" aria-pressed="false">KOSDAQ</button></div>'
       +'<label class="mtm-search-label"><span>업종·종목 검색</span><input type="search" data-mtm-search placeholder="종목명 / 코드 / 업종" autocomplete="off"></label>'
-      +'<button type="button" class="mtm-refresh" data-mtm-refresh>자료 다시 조회</button></div>'
+      +'<button type="button" class="mtm-refresh tc-act tc-push" data-mtm-refresh>자료 다시 조회</button></div>'
       +'<div class="mtm-category-bar"><label>분류<select data-mtm-mode aria-label="분류 방식"><option value="wics">사이트 공통 세부 섹터</option><option value="business">참고 사업분야·테마</option></select></label>'
       +'<label>분야<select data-mtm-category aria-label="사업분야 또는 공식 업종"></select></label></div><p class="mtm-category-note" data-mtm-category-note></p>'
       +'<div class="mtm-info"><span data-mtm-scope>표본 데이터 확인 중</span><span data-mtm-status>권한 확인 중</span></div>'
@@ -770,7 +777,7 @@
       +'<div class="mtm-chart-actions"><span class="mtm-legend-up">● 오늘 상승</span><span class="mtm-legend-down">● 오늘 하락</span>'
       +'<span class="mtm-legend-group" data-mtm-graph-only>● 분야(색 = 평균 등락률)</span>'
       +'<span class="mtm-zoom-group"><button type="button" data-mtm-zoom="out" aria-label="축소">−</button>'
-      +'<output data-mtm-zoom-label>100%</output><button type="button" data-mtm-zoom="in" aria-label="확대">+</button>'
+      +'<i class="tc-dial" data-mtm-zoom-dial aria-hidden="true"></i><output data-mtm-zoom-label>100%</output><button type="button" data-mtm-zoom="in" aria-label="확대">+</button>'
       +'<button type="button" data-mtm-zoom="reset" aria-label="지도 배율 초기화">초기화</button></span></div></div>'
       +'<p class="mtm-period-guide" data-mtm-scatter-only><strong>비교 기간</strong> 가로 250거래일(약 1년) · 세로 20거래일(약 1개월)<br>'
       +'20거래일 전→기준일, 250거래일 전→기준일의 전체 수익률을 각각 시장과 비교합니다. 예: 종목 +5%, 시장 +2%면 시장보다 3%p 우위입니다. 며칠 연속 우세했는지는 이 지도에서 계산하지 않습니다.</p>'

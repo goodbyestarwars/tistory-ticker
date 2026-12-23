@@ -83,7 +83,7 @@
       + '<tbody data-fx-body><tr><td colspan="6" class="fxr-empty">불러오는 중</td></tr></tbody></table></div>'
       + '<section class="fxr-chartsec" aria-live="polite">'
       + '<div class="fxr-charthead"><h3 class="fxr-subtitle" data-fx-chart-title>환율 추이</h3>'
-      + '<div class="fxr-range" role="group" aria-label="추이 기간">'
+      + '<div class="fxr-range tc-pick tc-pointer" role="group" aria-label="추이 기간">'
       + RANGES.map(function (r) { return '<button type="button" class="fxr-range-btn' + (r[0] === range ? ' is-active' : '') + '" data-fx-range="' + r[0] + '" aria-pressed="' + (r[0] === range) + '">' + r[1] + '</button>'; }).join('')
       + '</div></div>'
       + '<div class="fxr-chart" data-fx-chart><span class="fxr-empty">추이를 불러오는 중</span></div>'

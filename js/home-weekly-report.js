@@ -262,7 +262,7 @@
     if (global.CryptoMarket && global.CryptoMarket.fetchCoinQuotes && global.CryptoMarket.quoteContractVersion >= 1) return Promise.resolve(global.CryptoMarket);
     if (!coinModuleJob) coinModuleJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261123-public-crypto';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261224-tactile';
       script.onload = function () {
         if (global.CryptoMarket && global.CryptoMarket.quoteContractVersion >= 1) resolve(global.CryptoMarket);
         else { coinModuleJob = null; reject(new Error('crypto module contract')); }
@@ -518,7 +518,7 @@
   function mainNewsModule() {
     if(global.MainNews)return Promise.resolve(global.MainNews);
     if(mainNewsReady)return mainNewsReady;
-    mainNewsReady=new Promise(function(resolve,reject){var tag=document.createElement('script');tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261118-entities80-v1';tag.onload=function(){global.MainNews?resolve(global.MainNews):reject(new Error('news'));};tag.onerror=reject;document.head.appendChild(tag);});
+    mainNewsReady=new Promise(function(resolve,reject){var tag=document.createElement('script');tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261224-tactile';tag.onload=function(){global.MainNews?resolve(global.MainNews):reject(new Error('news'));};tag.onerror=reject;document.head.appendChild(tag);});
     return mainNewsReady;
   }
   function renderWeeklyNews(mount) {

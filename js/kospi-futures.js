@@ -286,7 +286,7 @@
   // ---- 투자자별 선물 순매수(2026-12-23) ----
   // 그림과 상자는 홈과 같은 js/investor-flow.js(InvestorFlow)를 쓰고, 데이터도 같은 /futures/investor-flow 다.
   var FLOW_API = 'https://goodbyestar.cloud/futures/investor-flow';
-  var FLOW_SCRIPT = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
+  var FLOW_SCRIPT = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261224-tactile';
   var flowData = null, flowSlot = null, flowRequestedAt = 0, flowScriptJob = null;
 
   function ensureFlowModule() {

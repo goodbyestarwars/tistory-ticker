@@ -287,7 +287,7 @@
     }
     boardJob = new Promise(function (resolve) {
       var script = document.createElement('script');
-      script.src = BOARD_BASE + 'js/indicator-board.js?v=20261016-no-gross';
+      script.src = BOARD_BASE + 'js/indicator-board.js?v=20261224-tactile';
       script.onload = script.onerror = function () { resolve(); };
       document.head.appendChild(script);
     });
@@ -436,7 +436,7 @@
     var next = nextFomc_();
     return '<section class="umi" aria-label="미국 경제 발표">'
       + '<div class="umi-head"><div><p class="umi-intro mi-tab-explainer">CPI를 먼저 보고 물가·고용·경기 지표를 확인합니다. 각 발표는 예상과의 차이, 최근 평균, 5년 흐름을 함께 살핍니다. 시장 영향은 국채금리와 기업 실적을 거쳐 나타날 수 있으며, 높은 물가와 금리 상승은 성장주에 부담이 될 수 있습니다. 금리 하락도 경기 둔화 때문이라면 기업 실적을 함께 확인하세요. 아래 내용은 일반적인 참고이며 해당 발표에 대한 매매 신호가 아닙니다.</p></div>'
-      + '<button type="button" class="umi-refresh" data-umi-refresh>갱신</button></div>'
+      + '<button type="button" class="umi-refresh tc-act tc-push" data-umi-refresh>갱신</button></div>'
       + '<p class="umi-refresh-status" data-umi-refresh-status aria-live="polite"></p>'
       + '<div class="umi-fomc"><b>다음 FOMC 회의 ' + escapeHtml(dateLabel_(next)) + '</b> <span>' + (next ? escapeHtml(next.slice(5).replace('-', '/') + ' 시작 · 연준 공식 일정') : '연준 공식 일정 확인 필요') + '</span></div>'
       + '<div data-umi-board class="umi-board"></div></section>';
