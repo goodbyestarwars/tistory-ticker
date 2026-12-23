@@ -71,5 +71,15 @@ class UsMarketEtfTests(unittest.TestCase):
         self.assertIsNone(row['return6m'])
 
 
+class OneDayGapTest(unittest.TestCase):
+    def test_missing_previous_session_hides_one_day_return(self):
+        def one_day(dates):
+            series = {sym: [{'time': d, 'close': 100 + i} for i, d in enumerate(dates)] for sym, _ in m.MAJOR_ETFS}
+            return m.etf_returns(series)['items'][0]['return1d']
+        self.assertIsNone(one_day(['2026-12-18', '2026-12-21', '2026-12-23']))
+        self.assertEqual(one_day(['2026-12-21', '2026-12-22', '2026-12-23']), 0.99)
+        self.assertEqual(one_day(['2026-12-17', '2026-12-18', '2026-12-21']), 0.99)
+
+
 if __name__ == '__main__':
     unittest.main()
