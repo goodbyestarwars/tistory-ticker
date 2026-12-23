@@ -30,6 +30,9 @@ BENCHMARKS = ('KOSPI', 'KOSDAQ')
 EDGE_PREFIX = 'pattern:edge:'
 EDGE_KEYS = ('surgeNextDay', 'gapVolumeClose', 'rsHighResidual', 'quietLeaderPullback', 'timeLagAccumulation',
              'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader')
+# 2026-12-24 사용자 지시("모의기록 쌓아"): 새 검색기 4개는 신호를 빠짐없이 쌓는다. 화면 목록은 60건에서 잘리고, 추적기는 같은 종목이
+# 추적 중(최대 20일)이면 건너뛰어 3일짜리 매매가 끝난 뒤의 재신호가 빠졌다. 보유 중 재신호는 exit_plan.summarize가 매매로 세지 않는다.
+PAPER_KEYS = ('oversoldRebound', 'sectorRebound', 'sectorTurn', 'fanLeader')
 # 2026-11-20 관찰 전용: 주도주 조용한 눌림 중 최근 분기 실적 개선(earn_signal EARN) 종목만 따로 쌓는다(연구 'QLP & EARN').
 EARN_TRACK = 'quietLeaderPullbackEarn'
 
@@ -72,6 +75,10 @@ def record_tracks(snapshot, conn=None):
         # Research tags (edge-v1) get their own scanner keys so menu statistics stay unchanged.
         for edge in EDGE_KEYS:
             rows, seen = [], set()
+            paper = (snapshot.get('paper') or {}).get(edge) if edge in PAPER_KEYS else None
+            if paper is not None:
+                out[EDGE_PREFIX + edge] = pattern_tracker.record_new(conn, snapshot['dataDate'], EDGE_PREFIX + edge, paper, repeat=True)
+                continue
             for key in GROUPS:
                 # 승격된 연구 태그(promotedEdge)는 공개 groups에 있으므로 함께 읽어 같은 연구 키로 추적한다.
                 for r in (groups.get(key) or []) + (snapshot.get('groups', {}).get(key) or []) + (snapshot.get('research', {}).get(key) or []):
@@ -340,7 +347,7 @@ def refresh():
     daily_scan_cache.update(apply)
     try:
         # Pre-filter candidates go only to the tracker, not to the cached public snapshot.
-        record_tracks(dict(snapshot, observed=observed))
+        record_tracks(dict(snapshot, observed=observed, paper=worker.get('paper')))
     except Exception as error:
         # Tracking is a follow-up record; never lose the published snapshot over it.
         import logging

@@ -154,8 +154,10 @@ def initial_levels(detail):
     return support, resistance
 
 
-def record_new(conn, scan_date, scanner, items):
-    """오늘 포착된 종목을 추적 대상으로 등록한다. 이미 추적 중인 종목은 건드리지 않고(기록 보존), 새로 등록한 건수를 돌려준다."""
+def record_new(conn, scan_date, scanner, items, repeat=False):
+    """오늘 포착된 종목을 추적 대상으로 등록한다. 이미 추적 중인 종목은 건드리지 않고(기록 보존), 새로 등록한 건수를 돌려준다.
+
+    repeat=True면 추적 중인 종목도 신호일마다 한 줄씩 남긴다(모의 매매 기록용). 같은 날 재실행은 UNIQUE로 한 번만 남는다."""
     ensure_schema(conn)
     created = 0
     now = _now_iso()
@@ -166,7 +168,7 @@ def record_new(conn, scan_date, scanner, items):
         open_row = conn.execute(
             'SELECT 1 FROM pattern_tracks WHERE scanner=? AND code=? AND status IN (?,?,?) LIMIT 1',
             (scanner, code) + OPEN_STATUSES).fetchone()
-        if open_row:
+        if open_row and not repeat:
             continue
         close = next((float(item[k]) for k in ('price', 'close', 'basePrice')
                       if isinstance(item.get(k), (int, float)) and item[k] > 0), None)
