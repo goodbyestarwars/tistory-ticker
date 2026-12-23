@@ -1135,3 +1135,39 @@ body#tt-body-index .has-session-chart:not(#_) .hmb-line-x span { position: absol
 body#tt-body-index .has-session-chart:not(#_) .hmb-line-plot .hmb-investor-zero { stroke: var(--text-sub, #8a94a3); stroke-width: 1; stroke-dasharray: 4 3; opacity: .8; }
 /* 점 위의 호버용 원은 보이지 않아야 한다(면적 색 규칙이 덧칠해 선이 끊겨 보였다). */
 body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fill: transparent; stroke: none; }
+
+/* 2026-12-23 사용자 요청(토스증권 홈 예시, "오른쪽에는 뉴스가 반드시 있어야 해"): PC는 지수 줄 → 종목판(왼쪽)·뉴스(오른쪽) → 시장 상황 순서.
+   1100px 이하·모바일은 기존 배치 그대로다. */
+.home-ticker { display: none; }
+@media (min-width: 1101px) {
+  body#tt-body-index .home-editorial-page .home-widget-grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); }
+  body#tt-body-index .home-editorial-page .home-widget-grid > * { grid-column: 1 / -1; order: 5; }
+  body#tt-body-index .home-editorial-page .home-widget-grid > .home-ticker { display: grid; order: 1; grid-template-columns: 1.15fr repeat(3, minmax(0, 1fr)); grid-auto-flow: row; gap: 6px 18px; }
+  body#tt-body-index .home-editorial-page .home-widget-grid > #homeRealtimeBoard { grid-column: 1; grid-row: 2; order: 2; min-width: 0; margin-top: 0; }
+  body#tt-body-index .home-editorial-page .home-widget-grid > #homeEconomicNews { grid-column: 2; grid-row: 2; order: 3; align-self: stretch !important; height: 0; min-height: 100%; overflow: hidden; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews > .home-economic-content { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+  body#tt-body-index .home-editorial-page .home-widget-grid > #homeMarketBoard { order: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-card-gap); align-items: start; }
+  body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-strip { display: none; }
+  /* 종목판이 좁아진 만큼 52주 최고·최저는 빼고, 뉴스는 제목이 읽히게 날짜 선과 사진을 줄인다. */
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard :is(th, td):is([data-field="week52High"], [data-field="week52Low"]) { display: none; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-date { display: flex; align-items: baseline; gap: 6px; text-align: left; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews .app-news-rail { display: none; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap table { min-width: 0; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .nine-news-thumb { width: 72px; height: 52px; }
+}
+/* 폭이 좁은 PC는 시가총액·업종까지 빼서 종목판이 옆으로 밀리지 않게 한다. */
+@media (min-width: 1101px) and (max-width: 1360px) {
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard :is(th:nth-child(10), td.hrt-industry, [data-field="cap"]) { display: none; }
+}
+.home-ticker-item { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 4px 0; color: inherit; text-decoration: none; }
+.home-ticker-item.is-main { grid-row: span 3; flex-direction: column; align-items: stretch; justify-content: space-between; }
+.home-ticker-chart { flex: 0 0 64px; height: 30px; }
+.home-ticker-item.is-main .home-ticker-chart { order: 2; flex: 1 1 auto; min-height: 60px; height: auto; }
+.home-ticker-chart svg { display: block; width: 100%; height: 100%; }
+.home-ticker-chart polyline { fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.home-ticker-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.home-ticker-text b { flex: 1 1 100%; font-size: 12.5px; font-weight: 600; }
+.home-ticker-text strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.home-ticker-text em { font-size: 12.5px; font-style: normal; font-variant-numeric: tabular-nums; }
+.home-ticker-item.is-main strong { font-size: 24px; }
