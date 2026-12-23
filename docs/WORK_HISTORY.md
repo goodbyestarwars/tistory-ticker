@@ -1,3 +1,6 @@
+## 2026-12-23 홈 종목판 원복
+- 사용자 지시. 홈 정리 1번(종목판)만 이전으로 되돌림. 2·3·5·6번 유지.
+
 ## 2026-12-23 외국인 한도 필드 삭제
 
 - 외국인 시각 카드 삭제 후 쓰지 않는 `foreign_limit_ratio`를 `/foreign-flow` 응답에서 제거(`scripts/cloud-vm/kiwoom_market.py`). master → VM 자동 배포.

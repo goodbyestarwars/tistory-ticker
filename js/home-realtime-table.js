@@ -84,11 +84,21 @@
     ['stock', '종목'],
     ['price', '현재가'],
     ['amount', '거래대금'],
+    ['cap', '시가총액'],
     ['volume', '거래량'],
-    ['change', '등락률'],
+    ['rising', '상승률'],
+    ['falling', '하락률'],
+    ['week52High', '52주 최고가'],
+    ['week52Low', '52주 최저가'],
     ['industry', '업종']
   ];
-  // 2026-12-23 사용자 지시(홈 정리): 상승률·하락률은 등락률 한 칸, 52주 최고·최저는 제거, 시가총액은 시가총액 탭에서만.
+  // 2026-09-24 사용자 요청("미국주식도 52주 최고가 최저가 넣을까?") - 예전엔 앞 7개만
+  // 잘라 써서 52주 칼럼이 통째로 빠져 있었다. 업종(국내 전용, 미국은 분류 API가 없어
+  // '미분류'만 찍힘)만 빼고 52주 최고/최저는 넣는다 - 데이터는 `_us_row`
+  // (scripts/cloud-vm/market_board.py, us_stocks.quote()의 week52_high/low를 그대로
+  // 넘김)가 이미 채우고 있었는데 화면에서만 잘리고 있었다. 다만 대량 순위 API
+  // (`_kis_us_row`, KIS 해외주식 순위분석)로 채워진 행은 이 필드가 없을 수 있어 그 경우
+  // '-'로 표시된다(fmtPrice가 null을 '-'로 처리) - 값이 있는 종목만 보인다는 뜻.
   var US_TABLE_COLUMNS = TABLE_COLUMNS.filter(function (col) { return col[0] !== 'industry'; });
   var INDUSTRY_COLUMNS = [
     ['industry', '업종'],
@@ -119,7 +129,6 @@
     // 종목별 마지막 실시간 체결값(code -> {price, rate, day}). 순위 재조회가 덮어쓰지 않게 다시 입힌다.
     liveQuotes: {}
   };
-  var PC_ROWS = 10;   // 2026-12-23 홈 정리: PC는 10행 + 전체 보기 링크
   var COMPACT_STEP = 10;
   var COMPACT_MAX = 50;
   var NAVER_ICON_BASE = 'https://ssl.pstatic.net/imgstock/fn/real/logo/stock/Stock';
@@ -281,11 +290,6 @@
       var columns = columnsForMarket().slice();
       columns.splice(2, 0, metricColumns[state.active]);
       return columns;
-    }
-    if (state.active === 'marketCap') {
-      var capColumns = columnsForMarket().slice();
-      capColumns.splice(2, 0, ['cap', '시가총액']);
-      return capColumns;
     }
     return state.active === 'industry'
       ? INDUSTRY_COLUMNS
@@ -521,10 +525,6 @@
     return parsed == null ? '<span class="hrt-muted">-</span>' : parsed.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
   }
 
-  function changeCell(rate) {
-    return rate > 0 ? rateCell(rate, true) : rate < 0 ? rateCell(rate, false) : signedRate(rate);
-  }
-
   function rowHtml(item, rank) {
     var code = item.code || item.symbol;
     var displayName = localizedUsName(item);
@@ -551,8 +551,11 @@
       price: '<td class="hrt-price" data-field="price">' + priceCellInner(item.price, item.currency, rate) + '</td>',
       amount: '<td data-field="amount">' + fmtAmount(item.trade_amount, item.currency) + '</td>',
       volume: '<td data-field="volume">' + fmtCount(item.trade_volume) + '</td>',
-      change: '<td data-field="change">' + changeCell(rate) + '</td>',
+      rising: '<td data-field="rising">' + rateCell(rate, true) + '</td>',
+      falling: '<td data-field="falling">' + rateCell(rate, false) + '</td>',
       cap: '<td data-field="cap">' + fmtMarketCap(marketCap, item.currency) + '</td>',
+      week52High: '<td data-field="week52High">' + fmtPrice(item.week52_high, item.currency) + '</td>',
+      week52Low: '<td data-field="week52Low">' + fmtPrice(item.week52_low, item.currency) + '</td>',
       industry: '<td class="hrt-industry" title="' + escapeHtml(industry) + '">' + escapeHtml(industry || '-') + '</td>'
     };
     var delayedClass = state.delayedCodes && state.delayedCodes[code] ? ' class="hrt-delayed"' : '';
@@ -705,6 +708,50 @@
     return visibleRows((state.data && state.data.rows) || []);
   }
 
+  var week52Cache = {};
+  var week52Pending = {};
+  function fillVisibleWeek52(rows) {
+    if (state.market !== 'us' || state.active === 'industry' || document.hidden) return;
+    function apply() {
+      if (!state.mount || state.market !== 'us') return;
+      state.mount.querySelectorAll('tr[data-code]').forEach(function (row) {
+        var symbol = row.getAttribute('data-code').replace(/^US:/, '');
+        var cached = week52Cache[symbol];
+        if (!cached) return;
+        [['week52High', 'week52_high'], ['week52Low', 'week52_low']].forEach(function (field) {
+          var cell = row.querySelector('[data-field="' + field[0] + '"]');
+          if (cell && cached[field[1]] != null) cell.textContent = fmtPrice(cached[field[1]], 'USD');
+        });
+      });
+    }
+    var symbols = [];
+    rows.forEach(function (row) {
+      var symbol = row.symbol || String(row.code || '').replace(/^US:/, '');
+      if (!symbol || (row.week52_high != null && row.week52_low != null)) return;
+      var cached = week52Cache[symbol];
+      if ((!cached || Date.now() - cached.at > cached.ttl) && !week52Pending[symbol]) symbols.push(symbol);
+    });
+    apply();
+    if (!symbols.length) return;
+    symbols.forEach(function (symbol) { week52Pending[symbol] = true; });
+    window.NineHttp.json('https://goodbyestar.cloud/us-quotes?symbols=' + encodeURIComponent(symbols.join(',')))
+      .then(function (response) {
+        var items = (response.data || response).items || [];
+        items.forEach(function (item) {
+          week52Cache[item.symbol] = { week52_high: item.week52_high, week52_low: item.week52_low,
+            at: Date.now(), ttl: item.week52_high != null && item.week52_low != null ? 15 * 60 * 1000 : 120000 };
+        });
+        apply();
+      }).catch(function () {})
+      .finally(function () {
+        symbols.forEach(function (symbol) {
+          delete week52Pending[symbol];
+          if (!week52Cache[symbol]) week52Cache[symbol] = { at: Date.now(), ttl: 120000 };
+          else if (Date.now() - week52Cache[symbol].at > week52Cache[symbol].ttl) { week52Cache[symbol].at = Date.now(); week52Cache[symbol].ttl = 120000; }
+        });
+      });
+  }
+
   function renderRows() {
     if (!state.mount) return;
     var body = state.mount.querySelector('[data-hrt-body]');
@@ -713,7 +760,7 @@
     if (state.rendered && compact() && state.mount.getAttribute('data-mtab-idle') === '1') { state.dirty = true; return; }
     state.rendered = true;
     var allRows = rowsForActive().slice(0, state.active === 'volumePower' ? 15 : HOME_ROW_LIMIT);
-    var rows = allRows.slice(0, compact() ? Math.min(state.shown, COMPACT_MAX) : PC_ROWS);
+    var rows = compact() ? allRows.slice(0, Math.min(state.shown, COMPACT_MAX)) : allRows;
     state.dirty = false;
     state.mount.setAttribute('data-hrt-active', state.active);
     body.innerHTML = rows.length
@@ -723,6 +770,7 @@
       : '<tr><td colspan="' + tableColspan() + '" class="hrt-state">' + emptyStateText() + '</td></tr>';
     renderTableHead();
     renderMore(allRows.length, rows.length);
+    fillVisibleWeek52(rows);
     var foot = state.mount.querySelector('[data-hrt-foot]');
     if (foot) foot.textContent = state.active === 'industry'
       ? (state.market === 'us' ? '거래대금 합계 순 · 현재 수집 종목 기준 · 업종은 자체 분류' : '평균등락률 → 상승비율 → 거래대금 순 · 현재 수집 후보 기준')
@@ -740,12 +788,7 @@
   function renderMore(total, shown) {
     var box = state.mount && state.mount.querySelector('[data-hrt-more]');
     if (!box) return;
-    if (!compact()) {
-      box.hidden = total <= shown;
-      box.innerHTML = box.hidden ? '' : '<a href="' + detailHref() + '">전체 종목 보기 →</a>';
-      return;
-    }
-    if (total <= COMPACT_STEP) { box.hidden = true; box.innerHTML = ''; return; }
+    if (!compact() || total <= COMPACT_STEP) { box.hidden = true; box.innerHTML = ''; return; }
     var limit = Math.min(total, COMPACT_MAX);
     box.hidden = false;
     if (shown < limit) {
@@ -935,12 +978,14 @@
       splitFlapCell(priceCell, priceCellInner(price, item && item.currency,
         rate != null ? rate : (item && item.change_rate)));
     }
-    var change = row.querySelector('[data-field="change"]');
-    if (change) splitFlapCell(change, changeCell(rate));
+    var rising = row.querySelector('[data-field="rising"]');
+    var falling = row.querySelector('[data-field="falling"]');
+    if (rising) splitFlapCell(rising, rateCell(rate, true));
+    if (falling) splitFlapCell(falling, rateCell(rate, false));
     // 음영은 직전 틱과의 차이가 아니라 현재 전일 대비 등락률의 부호를 따른다.
     if (rate != null && rate !== prevRate) {
       var dir = rate > 0 ? 'up' : rate < 0 ? 'down' : '';
-      [change, priceCell].forEach(function (cell) {
+      [rising, falling, priceCell].forEach(function (cell) {
         var target = cell && cell.querySelector('.hrt-up, .hrt-down, .hrt-price-rate');
         if (!target) return;
         if (target.classList.contains('hrt-price-rate') && global.getComputedStyle(target).display === 'none') return;

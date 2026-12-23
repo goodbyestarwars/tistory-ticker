@@ -24,7 +24,6 @@ const context = {
   fmtAmount: () => '1억',
   fmtCount: () => '100',
   rateCell: () => '-',
-  signedRate: () => '-',
   fmtMarketCap: () => '-',
   fmtPrice: () => '-'
 };
