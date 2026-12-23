@@ -1,5 +1,7 @@
+import inspect
 import os
 import sys
+import tempfile
 import unittest
 from unittest import mock
 from datetime import datetime
@@ -461,6 +463,35 @@ class UsWeeklyRankTests(unittest.TestCase):
         self.assertEqual([r['symbol'] for r in result['weeklyRising']], ['UP'])       # n_rate 없는 행은 뺀다
         self.assertEqual(result['weeklyRising'][0]['change_rate'], 35.5)             # 당일 -2.0 이 아니라 5일 등락
         self.assertEqual(result['weeklyFalling'][0]['change_rate'], -40.2)
+
+    def test_close_board_is_saved_once_at_night_and_replaces_only_empty_boards(self):
+        def board(volume):
+            rows = [{'code': '%06d' % i, 'trade_volume': volume} for i in range(30)]
+            return {'market': 'domestic', 'rows': rows, 'sections': {'tradeAmount': rows}, 'updated_at': 1}
+
+        def at(text):
+            return datetime.strptime(text, '%Y-%m-%d %H:%M').replace(tzinfo=market_board.market_clock.KST)
+
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(market_board, 'CLOSE_BOARD_FILE', os.path.join(folder, 'close.json')):
+            empty, traded = board(0), board(5)
+            self.assertIs(market_board.with_last_close(empty, 20), empty)  # 저장본이 없으면 그대로
+            self.assertIsNone(market_board.close_board_due(at('2026-12-23 19:59')))
+            self.assertEqual(market_board.close_board_due(at('2026-12-23 20:05')), '2026-12-23')
+            self.assertEqual(market_board.close_board_due(at('2026-12-24 05:00')), '2026-12-23')
+            self.assertIsNone(market_board.close_board_due(at('2026-12-24 06:10')))
+            self.assertIsNone(market_board.close_board_due(at('2026-12-25 21:00')))  # 성탄절
+            self.assertFalse(market_board.save_close_board(empty, '2026-12-23'))
+            self.assertTrue(market_board.save_close_board(traded, '2026-12-23'))
+            self.assertIsNone(market_board.close_board_due(at('2026-12-23 20:30')))
+            shown = market_board.with_last_close(empty, 20)
+            self.assertEqual((shown['basis_date'], len(shown['rows']), len(shown['sections']['tradeAmount'])),
+                             ('2026-12-23', 20, 20))
+            self.assertIs(market_board.with_last_close(traded, 20), traded)  # 거래가 시작되면 오늘 순위
+
+    def test_scanners_never_receive_the_saved_close_board(self):
+        source = inspect.getsource(market_board.fetch_domestic_kis)
+        self.assertNotIn('with_last_close', source)
 
     def test_non_finite_supplier_numbers_become_missing(self):
         # 2026-12-24: 순위 응답의 nan 하나로 국내 종목판 전체가 500이 됐다.

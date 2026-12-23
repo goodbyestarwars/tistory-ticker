@@ -4,12 +4,13 @@
 import logging
 import math
 import json
+import os
 import re
 import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timedelta
 try:
     from zoneinfo import ZoneInfo
 except ImportError:  # pragma: no cover - supported Python versions include zoneinfo
@@ -17,7 +18,9 @@ except ImportError:  # pragma: no cover - supported Python versions include zone
 
 import kiwoom_client
 import kis_client
+import market_clock
 import market_rank
+import snapshot_io
 import us_analysis
 import us_stocks
 import industry_classification
@@ -800,6 +803,60 @@ def fetch_domestic_kis(appkey, appsecret, limit=20, wics_map=None):
         'updated_at': int(time.time()),
         'source': 'KIS 국내 순위(거래금액·거래량·거래증가율·거래회전율·거래대금회전율·등락률·시가총액·체결강도)',
     }
+
+
+# 증권사 순위는 오전 6시쯤 모든 거래량이 0으로 초기화되고 개장 뒤에야 다시 찬다. 그 사이 화면에는
+# 전날 밤(20시 이후 확정값) 저장해 둔 순위를 기준일과 함께 보여준다(2026-12-24 사용자 결정).
+# 화면 응답(main.market_board_endpoint)에서만 쓴다. 검색기는 fetch_domestic_kis를 직접 부르므로 전일 값이 섞이지 않는다.
+CLOSE_BOARD_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'market_board_close_cache.json')
+_CLOSE_SAVE_FROM = 20 * 60 + 5  # 20:05
+_CLOSE_SAVE_UNTIL = 5 * 60 + 30  # 다음 날 05:30(초기화 전)
+
+
+def _has_trades(board):
+    rows = ((board or {}).get('sections') or {}).get('tradeAmount') or (board or {}).get('rows') or []
+    return any((row.get('trade_volume') or 0) > 0 for row in rows)
+
+
+def load_close_board():
+    try:
+        with open(CLOSE_BOARD_FILE, encoding='utf-8') as stream:
+            board = json.load(stream)
+        return board if board.get('basis_date') and _has_trades(board) else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def close_board_due(now=None):
+    """지금 저장해야 할 마감 순위의 거래일('YYYY-MM-DD'). 저장 시간대가 아니거나 이미 저장했으면 None."""
+    now = now or market_clock.kst_now()
+    minute = now.hour * 60 + now.minute
+    if minute < _CLOSE_SAVE_UNTIL:
+        now -= timedelta(days=1)
+    elif minute < _CLOSE_SAVE_FROM:
+        return None
+    if not market_clock.is_kr_trading_day(now):
+        return None
+    day = now.strftime('%Y-%m-%d')
+    return None if (load_close_board() or {}).get('basis_date') == day else day
+
+
+def save_close_board(board, day):
+    if not _has_trades(board):
+        return False
+    snapshot_io.atomic_json(CLOSE_BOARD_FILE, dict(board, basis_date=day))
+    return True
+
+
+def with_last_close(board, limit):
+    """오늘 거래가 아직 없으면 저장해 둔 직전 거래일 순위(basis_date 포함)로 바꾼다. 저장본이 없으면 그대로."""
+    if _has_trades(board):
+        return board
+    saved = load_close_board()
+    if not saved:
+        return board
+    return dict(saved, rows=(saved.get('rows') or [])[:limit],
+                sections={key: rows[:limit] for key, rows in (saved.get('sections') or {}).items()})
 
 
 def fetch_sidebar_rank_kis(appkey, appsecret, limit=5):
