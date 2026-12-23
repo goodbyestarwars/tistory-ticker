@@ -2587,7 +2587,7 @@
   }
   // 시장 한눈에 행 id -> 서버 카드 id
   var AI_GLANCE_ = { 'kospi-volume': 'kospi_volume', 'kosdaq-volume': 'kosdaq_volume', foreign: 'foreign', institution: 'institution', individual: 'individual', credit: 'credit', deposits: 'deposits', fx: 'fx' };
-  // 환율 저울과 같은 톤의 선 일러스트(currentColor, 외부 의존 없음). 아이콘 경로는 Lucide(ISC) fuel·bitcoin 계열.
+  // 환율 저울과 같은 톤의 선 일러스트(currentColor, 외부 의존 없음).
   function medianOf_(arr) { var a = arr.slice().sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : NaN; }
   // 일봉 행 → 그래프용 점 목록(최근 n개). 날짜는 YYYY-MM-DD.
   function seriesPoints_(row, n) {
@@ -2596,20 +2596,11 @@
   }
   // 한눈에 칸과 같은 카드(버튼) + 누르면 바로 아래에 추이 그래프가 펼쳐진다. openId가 이 카드면 펼친 상태로 그린다.
   // card = { id, label, tone, state(word), amount(html-safe text), say, meta, panel: {points, base, format, zeroBase} | {html} }
-  var ART_PATHS_ = {
-    oil: '<line x1="3" x2="15" y1="22" y2="22"/><line x1="4" x2="14" y1="9" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.83a2 2 0 0 0-.59-1.42L18 5"/>',
-    gold: '<path d="M7.5 10h9l-1.2-4H8.7z"/><path d="M2.5 18h9l-1.2-4H3.7z"/><path d="M12.5 18h9l-1.2-4h-6.6z"/>',
-    eth: '<path d="M12 2 5.5 12.2 12 16l6.5-3.8z"/><path d="M5.5 14.2 12 22l6.5-7.8-6.5 3.8z"/>',
-    btc: '<circle cx="12" cy="12" r="10"/><g transform="translate(4.8 4.8) scale(.6)"><path d="M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"/></g>',
-    // 수급·심리·금리: Lucide(ISC) bar-chart-2·activity·percent 계열
-    prog: '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>',
-    putcall: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
-    usdt: '<circle cx="12" cy="12" r="10"/><path d="M8 7.5h8"/><path d="M12 7.5v10"/><ellipse cx="12" cy="11.5" rx="5.5" ry="1.6"/>',
-    rate: '<line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>'
-  };
-  // 24x24 Lucide 계열 선 아이콘(선 1.75). 방향색은 바탕 원에만 쓰고 그림은 겹침 없이 단순하게 둔다.
+  var ART_ICONS_ = { oil: 'fuel', gold: 'coins', eth: 'diamond', btc: 'bitcoin', prog: 'bars', putcall: 'pulse', usdt: 'dollar', rate: 'percent',
+    scale: 'scale', pulse: 'health', scan: 'search' };
+  // 공통 아이콘(NineUI.iconPath, 24칸). 방향색은 바탕 원에만 쓰고 그림은 겹침 없이 단순하게 둔다.
   function commodityIcon_(kind, tone) {
-    return '<svg class="mt-xicon is-' + tone + '" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="mt-art-tint" cx="22" cy="22" r="21"/><g transform="translate(10 10)" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + ART_PATHS_[kind] + '</g></svg>';
+    return '<svg class="mt-xicon is-' + tone + '" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="mt-art-tint" cx="22" cy="22" r="21"/><g transform="translate(11.2 11.2) scale(.9)">' + global.NineUI.iconPath(ART_ICONS_[kind]) + '</g></svg>';
   }
   // 누르면 오른쪽 '최근 시장 흐름' 카드에 이 항목의 추이가 나온다(한눈에 칸과 같은 동작). XMODELS_에 그 카드용 모델을 담아 둔다.
   var XMODELS_ = {};
@@ -3100,9 +3091,7 @@
 
   // 사이트 전체가 Groq AI 해설 상자를 "참고의견 + 말풍선 아이콘"으로 통일했다(2026-08-14).
   // 이 말풍선 아이콘으로 통일한다(둘과 완전히 동일한 SVG).
-  var MT_AI_ICON = '<svg class="mt-ai-icon" width="14" height="14" viewBox="0 0 24 24"'
-    + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
-    + ' aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  var MT_AI_ICON = global.NineUI && global.NineUI.icon ? global.NineUI.icon('chat', 'mt-ai-icon', 14) : '';
 
   // ---- ③ 시장 구성 요소: 개인 투자자가 글을 읽지 않아도 "오늘 판단 / 무엇이 점수를
   // 올리고 내렸는지"를 바로 읽도록 양방향 영향도 막대로 압축한다. 상세 기준은 접은 영역에 둔다. ----
@@ -5257,10 +5246,7 @@
   }
   // 2026-12-05 사용자 지시("시장 한눈에처럼, 무미건조하고 어디에 쓰는지 모르겠다"): 마감 집계 세 카드를 아이콘·방향 배지·색 배경·큰 숫자로 바꾸고
   // 카드마다 '그래서 오늘 무엇을 볼지' 한 줄을 앞에 둔다. 값·판정 기준(gapReading_·strengthReading_)은 그대로이고, 표본 수·읽는 법은 접어 둔다.
-  // 아이콘은 원자재·수급 카드와 같은 commodityIcon_(Lucide ISC 선 아이콘)을 쓴다.
-  ART_PATHS_.scale = '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>';
-  ART_PATHS_.pulse = '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>';
-  ART_PATHS_.scan = '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/>';
+  // 아이콘은 원자재·수급 카드와 같은 commodityIcon_을 쓴다.
   // 괴리 판정 → 오늘 계좌에서 확인할 것 한 줄(매매 지시가 아니라 점검 순서).
   var GAP_ACT_ = {
     '체감 일치': '지수 등락을 계좌 체감으로 그대로 봐도 되는 날입니다.',

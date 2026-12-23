@@ -7,7 +7,7 @@
   var doc = global.document;
   if (!doc || (global.NineHomeBriefing && global.NineHomeBriefing.editorial)) return;
 
-  var TITLE_ICON = '<svg class="briefing-title-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/></svg>';
+  var TITLE_ICON = global.NineUI && global.NineUI.icon ? global.NineUI.icon('news', 'briefing-title-icon') : '';
   // 최신 글 카드 오른쪽 아래 상승선 장식(정보 아님 - aria-hidden).
   var RISE_DECO = '<svg class="he-rise" aria-hidden="true" focusable="false" viewBox="0 0 160 80" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 72 52 38l28 18L154 8"/><path d="M118 8h36v36"/></svg>';
 

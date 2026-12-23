@@ -219,7 +219,7 @@
       }).join('') + '</div>'
       + '<div class="mn-refresh-row">'
       + '<button type="button" class="mn-tab mn-refresh-btn" data-mn-refresh aria-label="주요 뉴스 새로고침">'
-      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span data-mn-refresh-label>갱신</span></button>'
+      + '' + window.NineUI.icon('refresh') + '<span data-mn-refresh-label>갱신</span></button>'
       + '<small class="nt-stamp" data-mn-updated>자동 갱신 대기 중</small></div></div>'
       + '</div>'
       + '<section class="mn-keywords" aria-label="뉴스 핵심 키워드"><h3>뉴스 키워드 흐름</h3>'
