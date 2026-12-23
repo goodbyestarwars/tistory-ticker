@@ -81,5 +81,13 @@
     }};
     carousels.set(section,api);sync();return api;
   }
+  // 실물 선택기(tc-pick): 글자가 아니라 손잡이를 누르면 다음 눈금의 기존 버튼을 대신 누른다(끝이면 처음으로).
+  if(global.document&&global.document.addEventListener)global.document.addEventListener('click',function(event){
+    var pick=event.target;
+    if(!pick||!pick.classList||!pick.classList.contains('tc-pick'))return;
+    var buttons=Array.from(pick.children).filter(function(b){return b.tagName==='BUTTON'&&!b.disabled;});
+    var current=buttons.findIndex(function(b){return b.getAttribute('aria-pressed')==='true';});
+    if(buttons.length>1)buttons[(current+1)%buttons.length].click();
+  });
   global.SiteInteractions={carousel:carousel,isExcluded:isExcluded};
 })(window);

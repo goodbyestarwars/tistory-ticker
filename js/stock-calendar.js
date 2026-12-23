@@ -211,7 +211,7 @@
 
   // 2026-11-09: 발표 완료 지표의 결과는 '주요 미국 발표' 탭의 공통 모듈(UsMacroIndicators)이 소유한다.
   // 같은 30분 캐시를 공유하고, 실패하면 결과 줄 없이 일정만 보여준다.
-  var MACRO_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/us-macro-indicators.js?v=20261109-calendar-results';
+  var MACRO_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/us-macro-indicators.js?v=20261224-tactile';
   var macroLoad = null;
   function loadMacroResults() {
     if (!macroLoad) macroLoad = new Promise(function (resolve) {

@@ -497,3 +497,168 @@ html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {backgrou
 .nine-drawing-confirm button {min-width:64px;padding:7px 16px;border:1px solid var(--ui-rule,#ddd);border-radius:4px;background:var(--ui-surface,#fff);color:inherit;font:inherit;cursor:pointer;}
 .nine-drawing-confirm [data-answer="yes"] {background:var(--chart-fill-up,#FAE8E7);}
 html body .nine-chart-capture-actions > .ss-memo-toggle {margin-right:6px;border:1px solid var(--ui-rule,#ddd);border-radius:3px;padding:4px 10px;}
+
+/* ───── 실물 조작 버튼 묶음 tc-* (2026-12-24 사용자 지시: 오디오 기기 조작부 예시) ─────
+   쓰임: tc-keys 화면 탭 · tc-switch 켜기/끄기 · tc-push 실행(기본=새로고침, tc-green=시작, tc-red=중지) · tc-rocker 잠시 막기
+        tc-lever/tc-knob/tc-pointer/tc-drop 2~4개 중 하나 고르기 · tc-dial 연속 값(--tc-turn).
+   선택 상태는 기존 aria-pressed·aria-selected·:checked만 읽는다(버튼 동작·값은 호출부 소유).
+   2026-12-05 그림자 제거 규칙이 np.np.flat의 !important라, 이 묶음만 같은 레이어에서 예외로 둔다. 안내: docs/UI_GUIDE.md '실물 조작 버튼'. */
+:root {
+  --tc-hi: #fbf9f4; --tc-face: #ece7dc; --tc-lo: #cfc8b8; --tc-rim: #cbc5b8; --tc-gap: #1d1c1a; --tc-ink: #2b2a27; --tc-mute: #6b675e;
+  --tc-lamp: #f0481c; --tc-lamp-lo: #b92f0c; --tc-black-hi: #4a4a4a; --tc-black: #17171a; --tc-drop: 0 5px 7px rgba(0, 0, 0, .22);
+}
+html.dark {
+  --tc-hi: #55524b; --tc-face: #3a3833; --tc-lo: #2a2925; --tc-rim: #5a574f; --tc-gap: #0a0a0a; --tc-ink: #f1eee6; --tc-mute: #b3aea2;
+  --tc-black-hi: #77777a; --tc-black: #2c2c30; --tc-drop: 0 5px 7px rgba(0, 0, 0, .5);
+}
+@layer np.np.flat {
+  /* 1. 이어 붙인 누름 버튼(탭): 고른 칸은 오목한 자리 가운데에 주황 불이 켜진다. */
+  html body .tc-keys.tc-keys {
+    display: inline-flex !important; align-items: stretch !important; gap: 2px !important; width: fit-content !important; max-width: 100% !important;
+    margin: 4px 4px var(--ui-paragraph-gap, 14px) !important; padding: 2px !important; border: 0 !important; border-radius: 9px !important;
+    background: var(--tc-gap) !important; box-shadow: 0 0 0 4px var(--tc-rim), 0 0 0 5px rgba(255, 255, 255, .35) !important; overflow: visible !important;
+  }
+  html body .tc-keys.tc-keys > button {
+    display: flex !important; flex: 0 0 auto !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
+    min-width: 92px !important; min-height: 64px !important; margin: 0 !important; padding: 7px 14px 8px !important; border: 0 !important; border-radius: 6px !important;
+    background: linear-gradient(180deg, var(--tc-hi), var(--tc-face) 45%, var(--tc-lo)) !important; color: var(--tc-mute) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 2px rgba(0, 0, 0, .1) !important;
+    font: 600 13px/1.25 var(--font-ui) !important; white-space: nowrap !important; cursor: pointer !important;
+  }
+  html body .tc-keys.tc-keys > button::before {
+    content: ""; flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, transparent 0 5px, transparent 5.5px), linear-gradient(180deg, var(--tc-lo), var(--tc-hi));
+  }
+  html body .tc-keys.tc-keys > button:hover { color: var(--tc-ink) !important; }
+  html body .tc-keys.tc-keys > button:is(.active, .is-active, [aria-selected="true"], [aria-pressed="true"]) {
+    background: linear-gradient(180deg, var(--tc-lo), var(--tc-face) 40%, var(--tc-hi)) !important; color: var(--tc-ink) !important; font-weight: 700 !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, .2) !important;
+  }
+  html body .tc-keys.tc-keys > button:is(.active, .is-active, [aria-selected="true"], [aria-pressed="true"])::before {
+    background: radial-gradient(circle at 50% 45%, #ff7a4d 0, var(--tc-lamp) 3.5px, var(--tc-lamp-lo) 5px, transparent 5.8px), linear-gradient(180deg, var(--tc-lo), var(--tc-hi));
+  }
+
+  /* 2. 밀기 스위치(0/1): button[aria-pressed] 또는 체크박스 라벨에 붙인다. 위=끔, 아래=켬. */
+  html body button.tc-switch.tc-switch, html body label.tc-switch.tc-switch {
+    display: inline-flex !important; align-items: center !important; gap: 8px !important; min-height: 34px !important; padding: 0 4px !important;
+    border: 0 !important; background: none !important; color: inherit !important; font: 600 12.5px/1.2 var(--font-ui) !important; white-space: nowrap !important; cursor: pointer !important;
+  }
+  html body button.tc-switch.tc-switch::before, html body label.tc-switch.tc-switch > input[type="checkbox"] {
+    content: ""; appearance: none !important; flex: 0 0 24px; width: 24px !important; height: 30px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 5px !important; cursor: pointer;
+    background:
+      linear-gradient(180deg, #8d887c 0 1px, var(--tc-hi) 1px 4px, #a8a294 4px 5px, var(--tc-face) 5px 8px, #77746c 8px) 50% 4px / 22px 9px no-repeat,
+      linear-gradient(var(--tc-gap), var(--tc-gap)) 50% 50% / 7px 26px no-repeat,
+      linear-gradient(var(--tc-rim), var(--tc-rim)) 50% 50% / 11px 30px no-repeat !important;
+    transition: background-position .16s ease !important;
+  }
+  html body button.tc-switch.tc-switch[aria-pressed="true"]::before, html body label.tc-switch.tc-switch > input[type="checkbox"]:checked {
+    background-position: 50% 18px, 50% 50%, 50% 50% !important;
+  }
+  html body label.tc-switch.tc-black.tc-switch > input[type="checkbox"], html body button.tc-switch.tc-black.tc-switch::before {
+    background-image: linear-gradient(180deg, var(--tc-black-hi), var(--tc-black) 55%, #000), linear-gradient(#77746c, #77746c), linear-gradient(var(--tc-rim), var(--tc-rim)) !important;
+    background-size: 13px 13px, 7px 26px, 11px 30px !important; background-position: 50% 2px, 50% 50%, 50% 50% !important;
+  }
+  html body label.tc-switch.tc-black.tc-switch > input[type="checkbox"]:checked, html body button.tc-switch.tc-black.tc-switch[aria-pressed="true"]::before { background-position: 50% 15px, 50% 50%, 50% 50% !important; }
+
+  /* 3. 둥근 누름 버튼. 글자는 버튼 옆에 남긴다. */
+  html body button:is(.tc-push, .tc-rocker).tc-act {
+    display: inline-flex !important; align-items: center !important; gap: 10px !important; width: auto !important; min-width: 0 !important; min-height: 40px !important; padding: 0 6px 0 4px !important;
+    border: 0 !important; border-radius: 10px !important; background: none !important; color: inherit !important; font: 600 13px/1.2 var(--font-ui) !important; white-space: nowrap !important; cursor: pointer !important;
+  }
+  html body button.tc-push.tc-act::before {
+    content: ""; flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 18%, var(--tc-hi), var(--tc-face) 55%, var(--tc-lo));
+    box-shadow: 0 0 0 1.5px var(--tc-gap), 0 0 0 4px var(--tc-rim), var(--tc-drop) !important; transition: transform .1s ease;
+  }
+  html body button.tc-push.tc-green.tc-act::before { background: radial-gradient(circle at 50% 85%, #7fa37f, #3f6b45 45%, #274a2e); }
+  html body button.tc-push.tc-red.tc-act::before { background: radial-gradient(circle at 50% 78%, #ff7048, var(--tc-lamp) 45%, var(--tc-lamp-lo)); }
+  html body button.tc-rocker.tc-act::before {
+    content: ""; flex: 0 0 20px; width: 20px; height: 30px; border-radius: 3px;
+    background: linear-gradient(180deg, #ffa386 0 16%, var(--tc-lamp-lo) 20%, var(--tc-lamp) 60%, #ff6a41);
+    box-shadow: 0 0 0 1.5px var(--tc-gap), 0 0 0 4px var(--tc-rim), var(--tc-drop) !important; transition: transform .1s ease;
+  }
+  html body button.tc-act:not(:disabled):active::before { transform: translateY(1px) scale(.95); }
+  html body button.tc-act:disabled { cursor: not-allowed !important; opacity: .45 !important; }
+  html body button.tc-act:is([aria-busy="true"], .is-loading):disabled { cursor: wait !important; }
+  html body button.tc-push.tc-act > svg { position: relative; flex: 0 0 14px; width: 14px; height: 14px; margin-left: -30px !important; margin-right: 6px !important; stroke: var(--tc-ink); }
+
+  /* 4. 눈금 선택기: 손잡이는 묶음의 ::before가 그리고, 고른 순서(:has)에 맞춰 돌아간다. 손잡이 빈 곳을 누르면 다음 칸(js/site-interactions.js). */
+  html body :is(.tc-lever, .tc-knob, .tc-pointer, .tc-drop).tc-pick {
+    --tc-i: 0; position: relative; display: inline-grid !important; align-content: center !important; width: fit-content !important; margin: 0 !important; padding: 0 !important; gap: 0 !important;
+    border: 0 !important; background: none !important; cursor: pointer;
+  }
+  html body .tc-pick.tc-pick > button {
+    position: relative; min-width: 0 !important; min-height: 24px !important; margin: 0 !important; padding: 0 4px !important; border: 0 !important; border-radius: 4px !important; background: none !important;
+    color: var(--tc-mute) !important; font: 500 12px/1.2 var(--font-ui) !important; text-align: left !important; white-space: nowrap !important; cursor: pointer !important;
+  }
+  html body .tc-pick.tc-pick > button:hover { color: var(--tc-ink) !important; }
+  html body .tc-pick.tc-pick > button[aria-pressed="true"] { color: var(--tc-ink) !important; font-weight: 700 !important; }
+  .tc-pick:has(> :nth-child(2)[aria-pressed="true"]) { --tc-i: 1 !important; }
+  .tc-pick:has(> :nth-child(3)[aria-pressed="true"]) { --tc-i: 2 !important; }
+  .tc-pick:has(> :nth-child(4)[aria-pressed="true"]) { --tc-i: 3 !important; }
+  .tc-pick:has(> :nth-child(4):last-child) { --tc-n: 3; }
+  .tc-pick:has(> :nth-child(3):last-child) { --tc-n: 2; }
+  .tc-pick:has(> :nth-child(2):last-child) { --tc-n: 1; }
+  .tc-pick::before { content: ""; display: block; transition: transform .22s cubic-bezier(.3, 1.3, .5, 1); }
+
+  /* 뾰족한 검은 손잡이 · 흰 물방울 손잡이: 오른쪽 세로 눈금을 가리킨다. */
+  html body :is(.tc-pointer, .tc-drop).tc-pick { padding-left: 96px !important; min-height: 72px !important; }
+  html body :is(.tc-pointer, .tc-drop).tc-pick > button { padding-left: 24px !important; }
+  html body :is(.tc-pointer, .tc-drop).tc-pick > button::before { content: ""; position: absolute; left: 0; top: 50%; width: 18px; height: 1px; background: currentColor; }
+  .tc-pointer::before, .tc-drop::before {
+    position: absolute; left: 6px; top: 50%; width: 80px; height: 34px; margin-top: -17px !important; transform-origin: 26px 50%;
+    transform: rotate(calc((var(--tc-i) - var(--tc-n, 2) / 2) * 19deg));
+    filter: drop-shadow(0 5px 4px rgba(0, 0, 0, .3));
+  }
+  .tc-pointer::before { background: linear-gradient(180deg, var(--tc-black-hi), var(--tc-black) 22% 78%, #000); clip-path: polygon(4% 0, 52% 0, 100% 44%, 100% 56%, 52% 100%, 4% 100%, 0 82%, 0 18%); }
+  .tc-drop::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23d9d9d6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M17 1C31 1 38 12 52 13H75a4 4 0 0 1 0 8H52C38 22 31 33 17 33A16 16 0 0 1 17 1Z' fill='url(%23g)' stroke='%23918e86' stroke-width='.8'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  }
+
+  /* 홈을 따라 내리는 레버(예: 45·33·16). */
+  html body .tc-lever.tc-pick { padding-left: 46px !important; }
+  .tc-lever::before {
+    position: absolute; left: 0; top: calc((var(--tc-i) + .5) * 100% / (var(--tc-n, 2) + 1) - 6px); width: 30px; height: 12px; border-radius: 2px; z-index: 1;
+    background: linear-gradient(180deg, var(--tc-black-hi), var(--tc-black) 45%, #000); filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .3)); transition: top .18s ease;
+  }
+  .tc-lever::after { content: ""; position: absolute; left: 24px; top: 4px; bottom: 4px; width: 9px; border-radius: 2px; background: var(--tc-gap); outline: 2px solid var(--tc-rim); }
+
+  /* 세 자리 회전 손잡이(예: UV·0·IR): 왼쪽 · 위 · 오른쪽. */
+  html body .tc-knob.tc-pick { grid-template-columns: auto 58px auto !important; grid-template-rows: 20px 56px !important; justify-items: center !important; align-items: start !important; column-gap: 2px !important; }
+  html body .tc-knob.tc-pick > button { min-height: 20px !important; padding: 0 2px !important; }
+  html body .tc-knob.tc-pick > button:nth-child(1) { grid-area: 2 / 1; justify-self: end; }
+  html body .tc-knob.tc-pick > button:nth-child(2) { grid-area: 1 / 2; }
+  html body .tc-knob.tc-pick > button:nth-child(3) { grid-area: 2 / 3; justify-self: start; }
+  html body .tc-knob.tc-pick > button[aria-pressed="true"] { color: var(--tc-lamp-lo) !important; }
+  html.dark body .tc-knob.tc-pick > button[aria-pressed="true"] { color: #ff8a63 !important; }
+  .tc-knob::before {
+    grid-area: 2 / 2; width: 46px; height: 46px; margin-top: 4px !important; border-radius: 50%; transform: rotate(calc((var(--tc-i) - 1) * 52deg));
+    background: linear-gradient(var(--tc-lamp-lo), var(--tc-lamp-lo)) 50% 3px / 2px 10px no-repeat, linear-gradient(90deg, transparent 35%, rgba(0, 0, 0, .28) 36%, var(--tc-hi) 40% 56%, rgba(0, 0, 0, .32) 63%, transparent 66%), linear-gradient(90deg, var(--tc-lo), var(--tc-face) 34%, var(--tc-hi) 60%, var(--tc-lo));
+    box-shadow: 0 0 0 1px var(--tc-mute), 0 0 0 4px var(--tc-rim) !important;
+  }
+
+  /* 5. 톱니 다이얼: 연속 값 표시. 호출부가 --tc-turn(각도)을 넣는다. */
+  html body .tc-dial { position: relative; display: inline-block; flex: 0 0 34px; width: 34px; height: 34px; margin-left: 12px !important; border-radius: 50%; background: repeating-conic-gradient(from var(--tc-turn, 0deg), #55565a 0 4deg, #b9babd 4deg 9deg); box-shadow: 0 0 0 3px var(--tc-rim), var(--tc-drop) !important; }
+  .tc-dial::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: linear-gradient(90deg, #a9abae, #e4e5e7); }
+  .tc-dial::after { content: ""; position: absolute; left: -14px; top: 50%; margin-top: -5px !important; border: 5px solid transparent; border-left: 9px solid var(--tc-lamp); border-right: 0; }
+
+  /* 상단 다크 모드 버튼(스킨 마크업 .nav-dark-btn): 가로 밀기 스위치. */
+  html body .nav-dark-btn.nav-dark-btn {
+    border: 0 !important; background: linear-gradient(var(--tc-gap), var(--tc-gap)) 50% 50% / 34px 8px no-repeat, linear-gradient(#cbc5b8, #cbc5b8) 50% 50% / 40px 14px no-repeat !important;
+  }
+  html body .nav-dark-btn.nav-dark-btn .dark-toggle-knob {
+    top: 1px !important; left: 4px !important; width: 13px !important; height: 22px !important; border: 1px solid #77746c !important; border-radius: 3px !important; filter: none !important;
+    background: linear-gradient(90deg, #fbf9f4, #ece7dc 40%, #a8a294 48% 52%, #ece7dc 60%, #cfc8b8) !important;
+  }
+  html.dark body .nav-dark-btn.nav-dark-btn .dark-toggle-knob { transform: translateX(23px) !important; }
+
+  @media (max-width: 720px) {
+    /* 휴대폰: 탭을 옆으로 밀지 않고 3칸씩 두 줄로 모두 보여 준다. */
+    html body .tc-keys.tc-keys { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; width: calc(100% - 8px) !important; }
+    html body .tc-keys.tc-keys > button { min-width: 0 !important; min-height: 58px !important; padding: 6px 4px 7px !important; font-size: 12.5px !important; white-space: normal !important; word-break: keep-all !important; }
+    html body .tc-keys.tc-keys > button:last-child:nth-child(3n + 1) { grid-column: 1 / -1 !important; }
+    html body .tc-keys.tc-keys > button:last-child:nth-child(3n + 2) { grid-column: span 2 !important; }
+    html body .tc-pick.tc-pick > button { min-height: 28px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tc-pick::before, .tc-act::before, .tc-switch::before, .tc-switch > input { transition: none !important; } }
+}
