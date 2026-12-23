@@ -1,3 +1,7 @@
+## 2026-12-23 외국인 한도 필드 삭제
+
+- 외국인 시각 카드 삭제 후 쓰지 않는 `foreign_limit_ratio`를 `/foreign-flow` 응답에서 제거(`scripts/cloud-vm/kiwoom_market.py`). master → VM 자동 배포.
+
 ## 2026-12-23 외국인 시각 카드 삭제
 
 - 사용자 판단(완성도 부족)으로 종목분석 수급 탭의 "외국인 시각 (달러 기준)" 카드(#1816, #1852)를 삭제(`js/foreign-flow.js`, `css/foreign-flow.css`). 서버 `foreign_limit_ratio` 필드는 화면에서 쓰지 않는 채 남김. master → Pages.
