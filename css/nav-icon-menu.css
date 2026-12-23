@@ -64,7 +64,6 @@
   html body #nav-menu-mount.nav-icon-menu .nav-icon-item .nav-primary-icon svg {
     width: 100% !important;
     height: 100% !important;
-    stroke: currentColor !important;
   }
   /* 이름은 DOM에 남기고(스크린리더·home-mobile-tabs.js) 원 안에서는 숨긴다. */
   html body #nav-menu-mount.nav-icon-menu .nav-icon-item .nav-item-label {

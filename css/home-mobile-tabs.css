@@ -99,15 +99,9 @@
     flex: 0 0 auto;
     width: 19px;
     height: 19px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.75;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   /* 현재 탭: 알약을 채워 어느 탭인지 한눈에(라이트=어두운 알약/밝은 글자, 다크=토큰이 뒤집혀 밝은 알약). */
   .mtab-bar-item.is-active { background: var(--ui-ink); color: var(--ui-inner-surface, #fff); font-weight: 700; }
-  .mtab-bar-item.is-active svg { stroke-width: 2.1; }
   .mtab-bar-item:active { transform: scale(.96); }
   .mtab-bar-item:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
   /* 아주 좁은 화면(≤340px)에서도 5칸 라벨이 잘리지 않게 간격과 글자를 줄인다. */

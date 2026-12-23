@@ -74,8 +74,8 @@
         + '<span class="hsr-name">' + (it === hotIt ? '🔥 ' : '') + esc(it.sector.replace(/\//g, '·')) + (it.ticker ? ' <small class="hsr-ticker">' + esc(it.ticker) + '</small>' : '') + '</span>'
         + '<span class="hsr-chg ' + changeCls(it.rankChange5d) + '">' + changeText(it.rankChange5d) + '</span></button>';
     }).join('') : '<div class="hsr-empty"><b>—</b><span>해당 업종 없음</span></div>';
-    var paths = { emerging: 'M5 17 17 5M5 5h12v12', leading: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z', weakening: 'M5 6v6h6M5 12a7 7 0 1 1 2 6', lagging: 'M19 5 7 17M7 5v12h12' };
-    return '<div class="hsr-col ' + col.cls + '" data-hsr-phase="' + col.key + '"><div class="hsr-col-head"><div class="hsr-phase"><span class="hsr-phase-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + paths[col.key] + '"></path></svg></span>' + col.label + '</div>'
+    var icons = { emerging: 'rise', leading: 'star', weakening: 'slow', lagging: 'fall' };
+    return '<div class="hsr-col ' + col.cls + '" data-hsr-phase="' + col.key + '"><div class="hsr-col-head"><div class="hsr-phase"><span class="hsr-phase-icon" aria-hidden="true">' + window.NineUI.icon(icons[col.key]) + '</span>' + col.label + '</div>'
       + '<p>' + col.desc + '</p></div><div class="hsr-list">' + rows + '</div></div>';
   }
 
