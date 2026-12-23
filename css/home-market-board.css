@@ -1199,12 +1199,11 @@ body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fil
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market .home-widget-grid > #homeMarketBoard { grid-column: 1 / -1; grid-row: 2; order: 2; grid-template-columns: minmax(0, 1fr); }
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market .home-widget-grid > #homeRealtimeBoard { grid-row: 3; order: 3; }
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market .home-widget-grid > #homeEconomicNews { grid-row: 3; order: 4; }
-  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 0; align-items: start; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status > .hmb2-verdict.has-market-breadth { display: none; }
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status > .vol-monitor { grid-column: 1 / -1; }
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hmb2-verdict > :is(.hmb2-participation, .hmp-note) { display: none; }
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hmb2-verdict.has-market-breadth > .hmb2-direction { display: none; }
-  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hmb2-verdict > .hmb2-market-ratios:not([hidden]) { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hmb2-market-ratios .hmb2-upbar { height: 10px; }
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hus-rotation:not([hidden]) { margin: 0; padding: 0; border: 0; }
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hus-rotation .hus-rot-list li:nth-child(n+3) { display: none; }
 }
