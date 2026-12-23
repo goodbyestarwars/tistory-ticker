@@ -731,3 +731,26 @@ html.dark #order-book .ob-one-line[data-strength]::before { opacity: .26; }
 #order-book .ob-candle-history { padding:0; list-style:none; }
 #order-book .ob-candle-history li { border-top:1px solid var(--ui-rule,#ddd); padding:7px 0; }
 #order-book .ob-candle-history :is(time,b,span) { display:block; font-size:11px; line-height:1.6; }
+
+/* 합친 보기(OrderBook.init opts.merged, 2026-12-24 검색기): 요약 네 줄 → 호가표 → 체결 → 출처 → 접은 상세. 바깥 칸이 이미 카드라 상자를 더 두르지 않는다. */
+#order-book.ob-merged-view .ob-merged { margin-bottom: 14px; }
+#order-book.ob-merged-view .ob-one-line:not(:empty) { margin: 0 0 6px; }
+#order-book.ob-merged-view .ob-m-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 0; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+#order-book.ob-merged-view .ob-m-row + .ob-m-row { border-top: 1px solid var(--ui-rule, #eee); }
+#order-book.ob-merged-view .ob-m-label { font-size: 12px; color: var(--ui-muted, #64748b); }
+#order-book.ob-merged-view .ob-m-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
+#order-book.ob-merged-view .ob-m-body b { font-weight: 700; }
+#order-book.ob-merged-view .ob-m-body em { font-style: normal; font-weight: 600; }
+#order-book.ob-merged-view .ob-m-body small { flex: 1 1 100%; font-size: 12px; color: var(--ui-muted, #64748b); }
+#order-book.ob-merged-view .ob-m-body .ob-summary-high { color: var(--num-up); }
+#order-book.ob-merged-view .ob-m-body .ob-summary-low { color: var(--num-down); }
+#order-book.ob-merged-view .ob-hud-bar { flex: 1 1 60px; align-self: center; min-width: 40px; }
+#order-book.ob-merged-view .ob-board { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+#order-book.ob-merged-view .ob-book-provenance { margin: 8px 0; }
+#order-book.ob-merged-view .ob-more > summary { display: flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; cursor: pointer; }
+#order-book.ob-merged-view .ob-more > summary::after { content: '▾'; margin-left: 6px; }
+#order-book.ob-merged-view .ob-more[open] > summary::after { content: '▴'; }
+#order-book.ob-merged-view .ob-depth-caption { display: none; }
+#order-book.ob-merged-view .ob-more-block { margin-top: 14px; }
+#order-book.ob-merged-view .ob-more-block p { margin: 6px 0; font-size: 12px; line-height: 1.6; }
+#order-book.ob-merged-view .ob-m-body :is(b, span) { white-space: nowrap; }

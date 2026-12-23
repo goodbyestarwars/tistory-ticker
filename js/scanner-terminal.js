@@ -365,6 +365,7 @@
       state.selected = null;
       state.host.querySelector('#stEvidence').innerHTML = state.host.querySelector('#stStockHead').innerHTML = '';
       state.host.querySelector('#order-book').hidden = true;
+      state.host.querySelector('.st-mid > .st-col-title').textContent = '호가 · 최근 체결';
       var be = state.host.querySelector('#stBookEmpty');
       be.hidden = false;
       be.textContent = '목록에서 종목을 선택하면 호가창과 최근 체결이 표시됩니다.';
@@ -478,13 +479,13 @@
     state.bookReady = new Promise(function (resolve, reject) {
       if (!document.querySelector('link[data-st-order-book]')) {
         var link = document.createElement('link');
-        link.rel = 'stylesheet'; link.href = BASE + 'css/order-book.css'; link.setAttribute('data-st-order-book', '1');
+        link.rel = 'stylesheet'; link.href = BASE + 'css/order-book.css?v=20261224-merged'; link.setAttribute('data-st-order-book', '1');
         document.head.appendChild(link);
       }
-      function mount() { try { global.OrderBook.init('#order-book', { hideSearch: true }); resolve(global.OrderBook); } catch (e) { reject(e); } }
+      function mount() { try { global.OrderBook.init('#order-book', { hideSearch: true, merged: true }); resolve(global.OrderBook); } catch (e) { reject(e); } }
       if (global.OrderBook) return mount();
       var script = document.createElement('script');
-      script.src = BASE + 'js/order-book.js'; script.async = true;
+      script.src = BASE + 'js/order-book.js?v=20261224-merged'; script.async = true;
       script.onload = function () { global.OrderBook ? mount() : reject(new Error('order-book')); };
       script.onerror = function () { reject(new Error('order-book load')); };
       document.head.appendChild(script);
@@ -496,6 +497,7 @@
     var box = state.host.querySelector('#order-book'), empty = state.host.querySelector('#stBookEmpty');
     ensureOrderBook().then(function (book) {
       box.hidden = false; empty.hidden = true;
+      state.host.querySelector('.st-mid > .st-col-title').textContent = (row.name || row.code) + ' 호가 · 체결';   // 호가창 안의 종목 머리글을 대신한다(모바일은 이 칸만 보인다).
       book.select(box, row.code, row.name || row.code);
     }).catch(function () { empty.hidden = false; empty.textContent = '호가창을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; });
   }
