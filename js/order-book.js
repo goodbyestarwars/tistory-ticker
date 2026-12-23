@@ -115,6 +115,8 @@
     summary: null,
     summaryGeneration: 0,
     quoteOnly: false,
+    merged: false,      // 합친 보기(검색기 2026-12-24): 시세·거래량·벽·체결강도를 한 요약으로 묶고 나머지는 접는다.
+    mergedBook: null,
     onSummary: null,    // 상위 종목 요약에 OHLC를 전달하면 위젯의 중복 머리글/요약을 생략한다.
     onBookStatus: null, // 호가 없음/오류 안내도 상위 요약 한 곳에서 표시한다.
     onQuote: null // 2026-08-05: 이 위젯을 임베드하는 상위 페이지(js/stock-search.js)가 자기
@@ -146,6 +148,8 @@
   function init(selector, opts) {
     var container = document.querySelector(selector || CONTAINER_SELECTOR);
     if (!container) return;
+    state.merged = !!(opts && opts.merged);
+    container.classList.toggle('ob-merged-view', state.merged);
     container.innerHTML = buildShell(opts);
     state.onQuote = (opts && opts.onQuote) || null;
     state.quoteOnly = !!(opts && opts.quoteOnly);
@@ -167,20 +171,25 @@
       + '</div>'
       + '<button type="button" id="obGoBtn" class="ob-go-btn">조회</button>'
       + '</div>';
+    var oneLine = '<div id="obOneLine" class="ob-one-line" aria-live="polite"></div>', // 호가 한 줄 요약(2026-12-02 사용자 요청)
+      provenance = '<div id="obBookProvenance" class="ob-book-provenance" role="status">호가 출처·수신 시각 확인 중</div>',
+      breakout = '<div id="obBreakoutNote" class="ob-breakout-note"></div>', toast = '<div id="obToast" class="ob-toast"></div>',
+      board = '<div id="obBoard" class="ob-board"><div class="ob-hint">종목을 검색해서 호가창을 확인해보세요.</div></div><div id="obMilestones" class="ob-milestones"></div>';
+    // 2026-12-24 사용자 지시("중첩되는게 너무 많은데, 합쳐줘"): 같은 값을 한 번만 보인다. 잔량 합계는 호가표 아래, 현재가는 호가표 가운데에만 둔다.
+    if (opts && opts.merged) return searchHtml
+      + '<div class="ob-merged">' + oneLine + '<div id="obMerged"></div>' + breakout + '</div>' + toast + board + provenance
+      + '<details class="ob-more"><summary>누적 잔량 그래프 · 거래량 이력</summary><div id="obDepth" class="ob-depth-box"></div></details>';
     return searchHtml
       + '<div id="obHud" class="ob-hud">'
-      + '<div id="obOneLine" class="ob-one-line" aria-live="polite"></div>' // 호가 한 줄 요약(2026-12-02 사용자 요청)
+      + oneLine
       + '<div class="ob-hud-row"><span class="ob-hud-label ob-ask-text">저항(매도벽)</span><div class="ob-hud-bar"><span id="obResistBar" class="ob-hud-fill ob-hud-fill-ask"></span></div><span id="obResistVal" class="ob-hud-val">-</span></div>'
       + '<div class="ob-hud-row"><span class="ob-hud-label ob-bid-text">지지(매수벽)</span><div class="ob-hud-bar"><span id="obSupportBar" class="ob-hud-fill ob-hud-fill-bid"></span></div><span id="obSupportVal" class="ob-hud-val">-</span></div>'
       + '<div class="ob-hud-row"><span class="ob-hud-label">체결강도</span><div class="ob-hud-bar"><span id="obStrengthBar" class="ob-hud-fill ob-hud-fill-strength"></span></div><span id="obStrengthVal" class="ob-hud-val">-</span></div>'
       + '<div id="obDepth" class="ob-depth-box"></div>' // 호가 사다리의 행별 .ob-depth(잔량 칸)와 이름이 겹치지 않게 분리(2026-11-28)
       + '<div id="obHudNote" class="ob-hud-note">종목을 선택하면 실시간으로 계산됩니다.</div>'
-      + '<div id="obBookProvenance" class="ob-book-provenance" role="status">호가 출처·수신 시각 확인 중</div>'
-      + '<div id="obBreakoutNote" class="ob-breakout-note"></div>'
+      + provenance + breakout
       + '</div>'
-      + '<div id="obToast" class="ob-toast"></div>'
-      + '<div id="obBoard" class="ob-board"><div class="ob-hint">종목을 검색해서 호가창을 확인해보세요.</div></div>'
-      + '<div id="obMilestones" class="ob-milestones"></div>';
+      + toast + board;
   }
 
   // ---- 검색/자동완성 (watchlist.js와 동일 패턴) ----
@@ -350,6 +359,7 @@
       if (state.code !== code || state.summaryGeneration !== summaryGeneration) return;
       state.summary = summary;
       updateSummary(container.querySelector('#obBoard'));
+      renderMerged(container, state.mergedBook, state.lastRealtimeQuote);
     }).catch(function () {
       // 요약 실패 시 로딩 문구를 남기지 않고 결측값으로 표시한다. 종목 전환 후 응답은 무시한다.
       if(state.code===code && state.summaryGeneration===summaryGeneration)updateSummary(container.querySelector('#obBoard'));
@@ -651,6 +661,7 @@
 
   // wallsOverride({ask:{level:true},bid:{...}})가 있으면 그 벽 판정을 쓴다(미국 호가창이 같은 그림을 재사용). 이때는 국내 재그리기 상태를 건드리지 않는다.
   function drawSilhouette(board, asks, bids, wallsOverride) {
+    if (state.merged && board && board.id === 'obBoard') return;   // 막대와 같은 값을 숫자 위에 겹쳐 그리므로 합친 보기에서는 뺀다.
     var table = board && board.querySelector('.ob-table-pairs');
     if (!table) return;
     var lineSvg = silLayer(table, 'ob-sil-under');
@@ -1394,10 +1405,10 @@
     ).join('')+'</section>';
   }
 
-  function candleObservationHtml(summary, today, quote) {
+  // 일봉 거래량 관측(거래량 카드와 합친 보기가 함께 쓴다). 일봉이 없으면 null, 유효 봉이 없으면 {empty:true}.
+  function candleObservations(summary, today, quote) {
     var core=global.NineChartCore, bars=summary && summary.daily;
-    if (!core || !core.supplyTraceBars || !bars || !bars.length)
-      return '<div class="ob-today-card"><b>오늘 거래량 수신 대기</b><p>일봉이 수신되면 거래량과 가격 반응을 표시합니다.</p></div>';
+    if (!core || !core.supplyTraceBars || !bars || !bars.length) return null;
     bars=bars.filter(b=>String(b.date).replace(/-/g,'')<=today);
     if (summary.marketScope==='UN' && quote && quote.source==='KIS WebSocket'
         && quote.trade && quote.trade.market==='H0UNCNT0' && quote.trade.date===today && quote.price>0) {
@@ -1407,7 +1418,7 @@
           volume:quote.volume>=0 && quote.volume!=null ? quote.volume : row.volume});
       });
     }
-    if (!bars.length) return '';
+    if (!bars.length) return {empty:true};
     var hits=core.supplyTraceBars(bars), byIndex={};
     hits.forEach(h=>{byIndex[h.index]=h;});
     var multiples=core.volumeMultiples(bars,20);
@@ -1435,6 +1446,17 @@
     var index=bars.length-1, current=observation(index);
     var isToday=String(current.row.date).replace(/-/g,'')===today;
     var history=bars.slice(Math.max(0,index-20),index).map((r,j)=>observation(Math.max(0,index-20)+j)).filter(h=>h.labels.length).reverse();
+    return {current,isToday,history,candle};
+  }
+
+  function candleObservationHtml(summary, today, quote) {
+    var seen=candleObservations(summary,today,quote);
+    if (!seen) return '<div class="ob-today-card"><b>오늘 거래량 수신 대기</b><p>일봉이 수신되면 거래량과 가격 반응을 표시합니다.</p></div>';
+    if (seen.empty) return '';
+    var current=seen.current,isToday=seen.isToday,history=seen.history,candle=seen.candle;
+    if (state.merged) return !history.length && !current.labels.length ? '' : '<section class="ob-more-block"><b>거래량 관측 이력</b>'
+      +(current.labels.length?'<p>'+escapeHtml(current.criteria)+' · 고저 범위 내 종가 위치 '+current.closePosition+' · 매집 의도 미확인</p>':'')
+      +'<ol class="ob-candle-history">'+history.map(h=>'<li><time>'+escapeHtml(String(h.row.date))+'</time><b>'+escapeHtml(h.labels.join(' · '))+'</b><span>거래량 '+(h.ratio==null?'미산출':fmt(h.ratio)+'배')+' · 종가 위치 '+h.closePosition+'</span></li>').join('')+'</ol></section>';
     if (!current.labels.length) {
       if (!history.length) return '';
       return '<details class="ob-candle-badge"><summary>거래량 관측 이력</summary><ol class="ob-candle-history">'
@@ -1503,7 +1525,7 @@
     var overview=marketDepthHtml(asks,bids);
     var partial=asks.length<10 || bids.length<10;
     var recent=flowWindow(60,Date.now());
-    overview+='<p class="ob-flow-status">'+(partial?'부분 관측 · 매도 '+asks.length+' / 매수 '+bids.length+'단계 · ':'')
+    if (!state.merged || partial || recent) overview+='<p class="ob-flow-status">'+(partial?'부분 관측 · 매도 '+asks.length+' / 매수 '+bids.length+'단계 · ':'')
       +(recent?'최근 60초 수신 '+fmt(recent.qty)+'주':'체결 미수신 · 방향 확인 대기')+'</p>';
     overview+=candleObservationHtml(sm,today,quote);
     overview+=overtimeObservationHtml(Date.now());
@@ -1515,9 +1537,32 @@
     if(preview && preview._obMarkup!==overview){
       var opened=Array.from(preview.querySelectorAll('.ob-candle-badge[open]')).map(el=>el.querySelector('summary').textContent);
       preview.innerHTML=overview;
-      preview.querySelectorAll('.ob-candle-badge').forEach(el=>{el.open=opened.indexOf(el.querySelector('summary').textContent)>=0;});
+      preview.querySelectorAll('.ob-candle-badge').forEach(el=>{el.open=state.merged || opened.indexOf(el.querySelector('summary').textContent)>=0;});
       preview._obMarkup=overview;
     }
+  }
+
+  // 합친 보기: 시세 · 거래량 · 가장 큰 잔량 · 체결강도를 네 줄로. 값은 기존 계산(buildSummaryView·candleObservations·ka10046)만 쓰고 없는 줄은 만들지 않는다.
+  function renderMerged(container, book, quote) {
+    var el = container.querySelector('#obMerged');
+    if (!state.merged || !el) return;
+    state.mergedBook = book || null;
+    var view = buildSummaryView(quote), seen = candleObservations(state.summary, kstDay(Date.now()), quote);
+    var current = seen && seen.current, dm = /(\d{2})-?(\d{2})$/.exec(String(view.date || ''));
+    var day = seen && seen.isToday ? '오늘' : dm ? Number(dm[1]) + '/' + Number(dm[2]) : '최근';
+    var price = function (label, value, cls) { return '<span>' + label + ' <b class="' + (cls || '') + '">' + (value == null ? '-' : fmtQty(value)) + '</b></span>'; };
+    var row = function (label, body, note) { return '<div class="ob-m-row"><span class="ob-m-label">' + label + '</span><div class="ob-m-body">' + body + (note ? '<small>' + note + '</small>' : '') + '</div></div>'; };
+    var html = row(day + ' 시세', price('시', view.open) + price('고', view.high, 'ob-summary-high') + price('저', view.low, 'ob-summary-low'));
+    var ratio = current && current.ratio != null ? '20일 평균의 ' + fmt(current.ratio) + '배' : '', change = view.volumeChangePct == null ? '' : '전일보다 ' + formatVolumeChange(view.volumeChangePct);
+    html += row('거래량', '<b>' + (view.volume == null ? '-' : fmtQty(view.volume) + '주') + '</b>' + (current && current.labels.length ? '<em>' + escapeHtml(current.labels.join(' · ')) + '</em>' : ''),
+      [ratio, change, seen && seen.isToday ? '당일 잠정' : ''].filter(Boolean).join(' · '));
+    var top = function (rows) { return validDepth(rows).reduce(function (best, r) { return !best || Number(r.qty) > Number(best.qty) ? r : best; }, null); };
+    var ask = top(book && book.asks), bid = top(book && book.bids), wall = function (r, side, cls) { return r && Number(r.qty) > 0 ? '<span class="' + cls + '">' + side + ' ' + fmtQty(r.price) + '원 <b>' + fmtQty(r.qty) + '주</b></span>' : ''; };
+    if (ask || bid) html += row('큰 잔량', wall(ask, '매도', 'ob-ask-text') + wall(bid, '매수', 'ob-bid-text'));
+    var power = state.lastRealStrength && Number(state.lastRealStrength.value);
+    if (Number.isFinite(power)) html += row('체결강도', '<div class="ob-hud-bar" role="img" aria-label="체결강도 ' + power.toFixed(1) + '%, 100%가 균형"><span class="ob-hud-fill ob-hud-fill-strength" style="width:' + Math.max(0, Math.min(100, power / 2)) + '%"></span></div><b>' + power.toFixed(1) + '%</b><span>'
+      + (power >= 130 ? '매수 강세' : power >= 100 ? '매수 우위' : power >= 70 ? '매도 우위' : '매도 강세') + '</span>');
+    if (el.__html !== html) { el.__html = html; el.innerHTML = html; }
   }
 
   function renderOneLine(container, book, quote) {
@@ -1532,6 +1577,7 @@
   function renderAbnormalBadges(container, book, quote) {
     renderDepthBox(container, book, quote);
     renderOneLine(container, book, quote);
+    renderMerged(container, book, quote);
     var box = container.querySelector('#obAbnormalBadges');
     if (!box) return;
     var badges = computeAbnormalSignals(book, quote, { krw: container.id !== 'usStocksOrderbook' });
@@ -1654,6 +1700,9 @@
     if (abnormalBox) abnormalBox.innerHTML = '';
     var oneLine = container.querySelector('#obOneLine');
     if (oneLine) oneLine.textContent = '';
+    var merged = container.querySelector('#obMerged');
+    if (merged) { merged.innerHTML = ''; merged.__html = ''; }
+    state.mergedBook = null;
     var meta = container.querySelector('#obBookProvenance');
     if (meta) meta.textContent = '호가 출처·수신 시각 확인 중';
   }
@@ -2006,7 +2055,7 @@
 
     board.hidden=false;board.setAttribute('data-unavailable','false');board.removeAttribute('data-stale');
     if(state.onBookStatus)state.onBookStatus('',state.code);
-    board.innerHTML = (state.onSummary ? '' : headerHtml + summaryHtml)
+    board.innerHTML = (state.onSummary || state.merged ? '' : headerHtml + summaryHtml)
       + '<div class="ob-table ob-table-pairs" aria-label="매도 최대 10호가와 매수 최대 10호가">'
       + '<div class="ob-pair-head"><span class="ob-bid-text">매수 잔량 · 증감</span><span>가격</span><span class="ob-ask-text">매도 잔량 · 증감</span></div>'
       + ladderRows + '</div>'
@@ -2199,6 +2248,7 @@
       empty = context.idle;
     }
     if (context) detail = context.session.label + ' · ' + detail;
+    if (state.merged && context && context.closed) note = '';   // 합친 보기는 맨 위 한 줄이 이미 '장 마감'을 알린다.
     return '<div class="ob-trades">'
       + '<div class="ob-trades-title"><span class="ob-trades-label">최근 체결</span>'
       + '<span class="ob-trades-note" title="' + escapeAttr(detail) + '">' + escapeHtml(note) + '</span></div>'
@@ -2213,7 +2263,7 @@
     var textCls = side === 'ask' ? 'ob-ask-text' : 'ob-bid-text';
     var delta = depthDelta(side, row.price, row.qty);
     var deltaCls = delta == null ? '' : delta > 0 ? ' ob-delta-up' : delta < 0 ? ' ob-delta-down' : '';
-    var deltaText = delta == null ? '—' : delta > 0 ? '+' + fmtQty(delta) : fmtQty(delta);
+    var deltaText = depthDeltaText(delta);
     var depth = '<span class="ob-depth"><span class="ob-qty ' + textCls + '">' + fmtQty(row.qty) + '</span>'
       + '<span class="ob-delta' + deltaCls + '">' + deltaText + '</span>'
       + '<span class="ob-bar-wrap"><span class="' + barCls + '" style="width:' + pct + '%"></span></span></span>';
@@ -2244,8 +2294,14 @@
     state.previousDepth = next;
   }
 
+  // 합친 보기는 변화가 없으면 비운다('259 0'이 한 숫자처럼 읽힌다).
+  function depthDeltaText(delta) {
+    if (state.merged && !delta) return '';
+    return delta == null ? '—' : delta > 0 ? '+' + fmtQty(delta) : fmtQty(delta);
+  }
+
   function setDelta(element, delta) {
-    element.textContent = delta == null ? '—' : delta > 0 ? '+' + fmtQty(delta) : fmtQty(delta);
+    element.textContent = depthDeltaText(delta);
     element.className = 'ob-delta' + (delta > 0 ? ' ob-delta-up' : delta < 0 ? ' ob-delta-down' : '');
   }
 
