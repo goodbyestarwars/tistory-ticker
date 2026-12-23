@@ -52,28 +52,22 @@
   }
 
   // 2026-12-24 사용자 요청: PC(1101px 이상)는 시장 이야기와 경제이야기(푸터 nav)를 한 칸의 좌우 두 단에 둔다.
-  // 노드를 복제하지 않고 옮기며, 좁아지면 경제이야기를 원래 푸터 자리로 돌려놓는다.
+  // 경제이야기를 시장 이야기 칸 안으로 옮긴다(시장 이야기 칸은 홈이 휴장 화면 등으로 다시 옮기므로 함께 따라가야 한다).
   var wide = global.matchMedia ? global.matchMedia('(min-width: 1101px)') : null;
   var learnSlot = null;
   function pairReading() {
     var story = doc.querySelector('.home-briefing-section');
     var learn = doc.querySelector('nav.site-footer-learn');
-    if (!wide || !story || !story.parentNode || !learn) return false;
-    var box = story.parentNode.classList.contains('home-reading') ? story.parentNode : null;
-    if (wide.matches && !box) {
-      box = doc.createElement('section');
-      box.className = 'home-reading';
-      box.setAttribute('aria-label', '읽을거리');
-      story.parentNode.insertBefore(box, story);
+    if (!wide || !story || !learn) return false;
+    var paired = learn.parentNode === story;
+    if (wide.matches && !paired) {
       learnSlot = learnSlot || doc.createComment('home-learn-original-slot');
       learn.parentNode.insertBefore(learnSlot, learn);
-      box.appendChild(story);
-      box.appendChild(learn);
-    } else if (!wide.matches && box) {
+      story.appendChild(learn);
+    } else if (!wide.matches && paired) {
       learnSlot.parentNode.insertBefore(learn, learnSlot.nextSibling);
-      box.parentNode.insertBefore(story, box);
-      box.remove();
     }
+    story.classList.toggle('has-learn', wide.matches);
     return true;
   }
   function schedulePair(tries) {
