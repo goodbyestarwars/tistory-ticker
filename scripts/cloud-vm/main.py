@@ -391,6 +391,7 @@ _MARKET_BOARD_TTL = 30
 # keeping ordinary home summary requests on the 30-second shared cache.
 _MARKET_BOARD_LIVE_TTL = 5
 _market_board_cache = {}
+_market_board_close_tried_at = 0.0
 _us_nasdaq_cap_cache = {'t': 0.0, 'data': None}
 _us_nasdaq_cap_lock = threading.Lock()
 _sector_top20_cache = {}
@@ -5158,6 +5159,20 @@ def _market_board_closed_today(market='domestic'):
         return False
 
 
+def _save_market_board_close():
+    """거래일 밤 20:05 이후 국내 마감 순위를 하루 한 번 저장한다(방문자가 없어도). 실패하면 5분 뒤 다시 시도."""
+    global _market_board_close_tried_at
+    day = market_board.close_board_due()
+    if not day or time.time() - _market_board_close_tried_at < 300:
+        return
+    _market_board_close_tried_at = time.time()
+    board = market_board.fetch_domestic_kis(
+        os.environ.get('KIS_APPKEY', '').strip(), os.environ.get('KIS_APPSECRET', '').strip(),
+        limit=40, wics_map=market_board.load_wics_map())
+    saved = market_board.save_close_board(board, day)
+    logging.getLogger('main').info('국내 종목판 마감 순위 저장 %s: %s', day, '완료' if saved else '거래 없음')
+
+
 def _market_board_warm_loop():
     port = (os.environ.get('PORT', '') or os.environ.get('APP_PORT', '') or '8080').strip()
     log = logging.getLogger('main')
@@ -5190,6 +5205,10 @@ def _market_board_warm_loop():
                             log.debug('market-board 캐시 워머 갱신 실패(%s)', market, exc_info=True)
         except Exception:
             log.debug('market-board 캐시 워머 루프 오류', exc_info=True)
+        try:
+            _save_market_board_close()
+        except Exception as exc:
+            log.warning('국내 종목판 마감 순위 저장 실패: %s', type(exc).__name__)
         # 조회에 걸린 시간을 빼고 재운다. 그래야 주기가 조회 시간만큼 늘어나
         # 캐시 TTL을 넘기는 일이 없다.
         time.sleep(max(1.0, _MARKET_BOARD_WARM_INTERVAL_SEC - (time.time() - started)))
@@ -5461,6 +5480,8 @@ def market_board_endpoint(request: Request,
                     raise _upstream_http_exception('시장 종목판을 불러오지 못했습니다.', fallback_error) from fallback_error
             else:
                 raise _upstream_http_exception('시장 종목판을 불러오지 못했습니다.', exc) from exc
+        if market == 'domestic':
+            data = market_board.with_last_close(data, limit)
         _market_board_cache[key] = {'t': now, 'data': data}
         if market == 'domestic':
             try:

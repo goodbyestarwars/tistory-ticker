@@ -1054,7 +1054,10 @@
       // API가 이전 세션 문구를 캐시하고 있어도 화면은 브라우저의 현재 날짜와
       // 뉴욕 시간대 기준으로 계산한 운영시간을 우선 표시한다.
       if (session) session.textContent = marketLabel(market);
-      if (updated) updated.textContent = (isMarketLive(market) ? '실시간 · ' : '최근 장마감 · ')
+      // 개장 전에는 서버가 직전 거래일 순위를 기준일(basis_date)과 함께 준다. 오늘 순위로 읽히지 않게 날짜를 적는다.
+      var basis = /^\d{4}-(\d{2})-(\d{2})$/.exec(state.data.basis_date || '');
+      if (updated) updated.textContent = basis ? Number(basis[1]) + '/' + Number(basis[2]) + ' 마감 순위'
+        : (isMarketLive(market) ? '실시간 · ' : '최근 장마감 · ')
         + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: true });
       renderRows();
       startRealtime();
