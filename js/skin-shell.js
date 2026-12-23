@@ -1521,7 +1521,7 @@
       if (!(step > 0)) return;
       // 카드 수 ÷ 한 쪽 카드 수(폭 소수점 오차에 흔들리지 않게 반올림)로 전체 쪽수를 센다.
       var cards = track.querySelectorAll('a.learn-card');
-      var cardWidth = cards.length ? cards[0].getBoundingClientRect().width : 0;
+      var cardWidth = cards.length ? cards[0].offsetWidth : 0; // clientWidth와 같은 단위(화면 zoom이 걸려도 쪽수가 맞게)
       // 2026-12-11 모바일 정사각 타일은 한 쪽이 3열×2줄이다: 첫 열에 쌓인 카드 수(줄 수)를 곱한다.
       var rows = 0, firstLeft = cards.length ? cards[0].offsetLeft : 0;
       Array.prototype.forEach.call(cards, function (card) { if (Math.abs(card.offsetLeft - firstLeft) < 2) rows += 1; });
