@@ -496,3 +496,11 @@ html.dark #watchlist .wl-input:focus { background: var(--dk-inner) !important; }
 #watchlist .wl-session.wl-session-tag { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border-radius: 50%; font-size: 9.5px; font-weight: 600; line-height: 1; background: #f1f5f9; color: #94a3b8; cursor: default; }
 #watchlist .wl-session.wl-session-tag[hidden] { display: none; }
 html.dark #watchlist .wl-session.wl-session-tag { background: rgba(148,163,184,.12); color: var(--dk-mute, #94a3b8) !important; }
+
+/* 2026-12-23 MY 화면(/page/watchlist) 진입 때 옛 목록이 먼저 보였다가 바뀌던 문제.
+   본문의 #watchlist 는 MY 화면(js/my-dashboard.js)이 뜨면 숨기므로 처음부터 감춘다.
+   새 화면도 자기 CSS 가 오기 전에는 감춘다. 둘 다 8초 안에 새 화면이 못 뜨면 다시 보인다.
+   전역 드로어의 #watchlist 는 .contents_style 밖이라 영향이 없다. */
+.contents_style > #watchlist { visibility: hidden; height: 0; overflow: hidden; animation: my-source-fallback 0s 8s forwards; }
+.contents_style > #my-dashboard { visibility: hidden; animation: my-source-fallback 0s 8s forwards; }
+@keyframes my-source-fallback { to { visibility: visible; height: auto; overflow: visible; } }
