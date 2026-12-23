@@ -45,7 +45,7 @@ class ChartFlowScanTest(unittest.TestCase):
         self.patches = [patch.object(scan.db_schema,'DB_FILE',str(self.db)),
                         patch.object(daily_scan_cache,'OUTPUT_FILE',str(self.cache)),
                         patch.object(daily_scan_cache,'_LOCK_FILE',str(self.cache)+'.lock'),
-                        patch.object(rescan_patterns,'load_code_name_map',return_value={'000001':'시험기업'})]
+                        patch.object(rescan_patterns,'load_universe_metadata',return_value=({'000001':'시험기업'}, set()))]
         for p in self.patches:p.start()
 
     def tearDown(self):
@@ -70,6 +70,13 @@ class ChartFlowScanTest(unittest.TestCase):
             if key != 'swingScan':self.assertEqual(after[key],self.original[key])
         for key in ('modelVersion','candidates','regimeCounts','eventCounts'):
             self.assertEqual(after['swingScan'][key],self.original['swingScan'][key])
+
+    def test_etf_is_left_out_of_every_group(self):
+        with patch.object(rescan_patterns,'load_universe_metadata',return_value=({'000001':'시험ETF'}, {'시험ETF'})):
+            result=scan.refresh()
+        self.assertEqual(result['coverage']['etfExcluded'],1)
+        self.assertEqual(result['coverage']['universe'],1)
+        self.assertEqual(sum(result['counts'].values()),1)
 
     def test_invalid_data_remains_visible_and_has_no_fake_quote(self):
         c=sqlite3.connect(self.db);c.execute('UPDATE daily_prices SET close=NULL WHERE code=? AND date=?',('000001',self.basis));c.commit();c.close()

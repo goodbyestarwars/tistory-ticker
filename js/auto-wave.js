@@ -1460,7 +1460,18 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  // 2026-12-23 사용자 지시(동원수산): 최근 고점·저점이 올라도 큰 흐름(60·120·224일)이 상승이 아니면 '상승 추세 지속'이 아니라 반등이다.
+  function applyBigTrend(flow, bigLabel) {
+    if (!flow || flow.key !== 'uptrend' || (bigLabel !== '하락 추세' && bigLabel !== '횡보·수렴')) return flow;
+    var out = Object.assign({}, flow), down = bigLabel === '하락 추세';
+    out.key = down ? 'rebound' : 'range_rebound';
+    out.label = down ? '하락 중 반등' : '횡보 중 반등';
+    out.stage = 'forming';
+    out.reasons = ['큰 흐름은 ' + (down ? '하락' : '횡보·수렴') + ' · 최근 고점·저점은 상승, 추세 지속은 아님'];
+    return out;
+  }
+
+  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;
