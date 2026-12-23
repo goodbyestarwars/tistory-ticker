@@ -1524,7 +1524,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261223-declutter';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261223-price-line';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -2409,7 +2409,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 이벤트 연결은 차트별 기존 위임 핸들러가 소유하고, 선택값은 aria-pressed로 표현한다.
     function homeModeSegment(attribute, selected, ariaLabel) {
       return '<div class="hmb-mode-segment" role="group" aria-label="' + ariaLabel + '">'
-        + '<button type="button" ' + attribute + '="area" aria-pressed="' + (selected === 'area') + '">면적</button>'
+        + '<button type="button" ' + attribute + '="area" aria-pressed="' + (selected === 'area') + '">선</button>'
         + '<button type="button" ' + attribute + '="bar" aria-pressed="' + (selected === 'bar') + '">막대</button></div>';
     }
 
@@ -2450,17 +2450,28 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         if (!group || r.slot !== group[group.length - 1].slot + 1) { group = []; groups.push(group); }
         group.push(r);
       });
+      // 2026-12-23 사용자 요청: "오늘 장중 흐름"과 같은 선 그래프(눈금선·오른쪽 값·기준 점선·끝점).
+      var lastRow = rows[rows.length - 1];
+      var trend = lastRow.close > base ? 'is-pos' : lastRow.close < base ? 'is-neg' : 'is-flat';
+      var span = max - min || 1, step = Math.pow(10, Math.floor(Math.log10(span / 3))), err = span / 3 / step, ticks = [];
+      step *= err >= 5 ? 5 : err >= 2 ? 2 : 1;
+      for (var t = Math.ceil(min / step) * step; t <= max + step * 1e-9; t += step) ticks.push(Math.round(t / step) * step);
+      var hours = [], startTs = Date.parse(meta.start) / 1000;
+      for (var s = 0; s < meta.slotCount; s++) if (time(startTs + s * 1800).slice(3) === '00') hours.push(s);
+      var every = Math.ceil(hours.length / 6) || 1;
+      hours = hours.filter(function (slot, index) { return index % every === 0; });
+      var labels = '';
+      hours.forEach(function (slot) { marks += '<line class="hmb-line-vgrid" x1="' + x(slot) + '" x2="' + x(slot) + '" y1="0" y2="90" vector-effect="non-scaling-stroke"/>'; });
+      ticks.forEach(function (tick) {
+        marks += '<line class="hmb-line-grid" x1="0" x2="100" y1="' + y(tick) + '" y2="' + y(tick) + '" vector-effect="non-scaling-stroke"/>';
+        if (Math.abs(y(tick) - zero) > 9) labels += '<span class="hmb-line-yl" style="top:' + y(tick) / 90 * 100 + '%">' + amount(tick) + '</span>';
+      });
+      labels += '<span class="hmb-line-yl is-ref" style="top:' + zero / 90 * 100 + '%">' + amount(base) + '</span>';
       if (mode === 'area') {
-        marks = '<defs><clipPath id="' + id + '-buy"><rect width="100" height="' + zero + '"/></clipPath>'
-          + '<clipPath id="' + id + '-sell"><rect y="' + zero + '" width="100" height="' + (90 - zero) + '"/></clipPath></defs>';
         groups.forEach(function (group) {
           if (group.length < 2) return;
-          var points = group.map(function (r) { return x(r.slot) + ',' + y(r.close); }).join(' ');
-          ['buy', 'sell'].forEach(function (side) {
-            marks += '<g class="hmb-investor-' + side + '" clip-path="url(#' + id + '-' + side + ')"><polygon class="hmb-investor-area" points="'
-              + x(group[0].slot) + ',' + zero + ' ' + points + ' ' + x(group[group.length - 1].slot) + ',' + zero
-              + '"/><polyline class="hmb-investor-line" vector-effect="non-scaling-stroke" points="' + points + '"/></g>';
-          });
+          marks += '<polyline class="hmb-line ' + trend + '" vector-effect="non-scaling-stroke" points="'
+            + group.map(function (r) { return x(r.slot) + ',' + y(r.close); }).join(' ') + '"/>';
         });
       }
       rows.forEach(function (r) {
@@ -2468,9 +2479,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var title = '<title>' + time(Date.parse(meta.start) / 1000 + r.slot * 1800) + ' 구간 · ' + amount(r.close) + ' · 관측 ' + time(r.ts) + '</title>';
         marks += mode === 'bar'
           ? '<rect data-price-slot="' + r.slot + '" class="hmb-investor-' + tone + '" x="' + (x(r.slot) - 28 / meta.slotCount) + '" y="' + Math.min(zero, y(r.close)) + '" width="' + 56 / meta.slotCount + '" height="' + Math.max(.6, Math.abs(zero - y(r.close))) + '">' + title + '</rect>'
-          : '<circle class="hmb-investor-' + tone + '" cx="' + x(r.slot) + '" cy="' + y(r.close) + '" r=".7">' + title + '</circle>';
+          : '<circle class="hmb-line-hit" cx="' + x(r.slot) + '" cy="' + y(r.close) + '" r="1.5">' + title + '</circle>';
       });
-      function dot(r, value, name) { return '<span class="hmb-investor-point is-' + name + '" style="left:' + x(r.slot) + '%;top:' + y(value) / 90 * 100 + '%"></span>'; }
+      var endDot = '<i class="hmb-line-end ' + trend + '" style="left:' + x(lastRow.slot) + '%;top:' + y(lastRow.close) / 90 * 100 + '%"></i>';
       var zoneName = ['KOSPI', 'KOSDAQ', 'KOSPI200_DAY', 'KOSPI200_NIGHT'].indexOf(key) >= 0 ? 'KST' : '뉴욕시간';
       var hoverPoints = rows.map(function (r) {
         var change = hasReference ? homePercentText(Number(r.close), base) : '';
@@ -2478,9 +2489,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           time(Date.parse(meta.start) / 1000 + r.slot * 1800) + ' ' + zoneName + ' 구간 · 지수 ' + amount(r.close)
             + (change ? ' (기준 대비 ' + change + ')' : '') + '\n관측 ' + time(r.ts)];
       });
-      element.innerHTML = controls + '<div class="hmb-investor-spark-wrap" data-hover-points="' + homeHoverAttr(hoverPoints) + '"><svg class="hmb-investor-spark" viewBox="0 0 100 90" preserveAspectRatio="none" role="img" aria-label="30분 가격 추이, 관측 고점 ' + amount(high.high) + ', 저점 ' + amount(low.low) + '">'
-        + '<line class="hmb-investor-zero" x1="1" x2="99" y1="' + zero + '" y2="' + zero + '" vector-effect="non-scaling-stroke"/>' + marks + '</svg>' + dot(high, high.high, 'high') + dot(low, low.low, 'low') + '</div>'
-        + '<div class="hmb-investor-axis"><span>' + time(Date.parse(meta.start) / 1000) + '</span><span>' + time(Date.parse(meta.end) / 1000) + '</span></div>'
+      element.innerHTML = controls + '<div class="hmb-investor-spark-wrap hmb-line-plot" data-hover-points="' + homeHoverAttr(hoverPoints) + '"><svg class="hmb-investor-spark" viewBox="0 0 100 90" preserveAspectRatio="none" role="img" aria-label="30분 가격 추이, 관측 고점 ' + amount(high.high) + ', 저점 ' + amount(low.low) + '">'
+        + '<line class="hmb-investor-zero" x1="1" x2="99" y1="' + zero + '" y2="' + zero + '" vector-effect="non-scaling-stroke"/>' + marks + '</svg>' + endDot + labels + '</div>'
+        + '<div class="hmb-line-x">' + hours.map(function (slot) { return '<span style="left:' + x(slot) + '%">' + Number(time(startTs + slot * 1800).slice(0, 2)) + '시</span>'; }).join('') + '</div>'
         + '<div class="hmb-investor-extrema"><span>관측 고점 <b>' + amount(high.high) + '</b></span><span>저점 <b>' + amount(low.low) + '</b></span></div>'
         + '<div class="hmb-investor-asof">' + homeNote('관측 ' + time(rows[rows.length - 1].ts), meta.date + ' · ' + rows.length + '/' + meta.slotCount + '개 · ' + result.basis + (hasReference ? ' · ' + (result.referenceBasis === 'previous-stored-close' ? '직전 거래일 저장 종가 ' : '전일 기준값 ') + amount(base) : ' · 첫 관측 시가 기준 ' + amount(base) + ' (전일 기준값 미확인)')) + '</div>';
     }
