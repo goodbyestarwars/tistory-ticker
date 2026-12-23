@@ -19,6 +19,11 @@ _pool = ThreadPoolExecutor(max_workers=SLOTS, thread_name_prefix='news-image')
 MAX_HTML = 512 * 1024
 BATCH_MAX = 12
 BATCH_WAIT = 6
+# 목록에 실린 기사 사진 주소를 미리 찾아 둔다. 방문자 조회 몫의 슬롯을 남기려고 4개만 쓴다.
+_prefetch = ThreadPoolExecutor(max_workers=4, thread_name_prefix='news-prefetch')
+_pending = set()
+PREFETCH_MAX = 200
+NO_IMAGE_HOSTS = ('dart.fss.or.kr', 'kind.krx.co.kr', 'sec.gov')
 
 
 def target(url):
@@ -138,6 +143,44 @@ def _fetch(url):
         return {'image': image, 'status': 'ok' if image else 'unavailable'}
     finally:
         _slots.release()
+
+
+def attach(items):
+    """Return the news list with already-known article images filled in.
+    Unknown articles are looked up in the background; this never waits."""
+    out = []
+    for item in items or []:
+        if isinstance(item, dict) and not item.get('image') and not item.get('thumbnail') and item.get('kind') != 'disclosure':
+            url = str(item.get('link') or '')
+            try:
+                host = (urlsplit(url).hostname or '') if url.startswith(('https://', 'http://')) else ''
+            except ValueError:
+                host = ''
+            if host and not host.endswith(NO_IMAGE_HOSTS):
+                hit = _cached(url)
+                if hit is None:
+                    _warm(url)
+                elif hit['image']:
+                    item = dict(item, image=hit['image'])
+        out.append(item)
+    return out
+
+
+def _warm(url):
+    with _lock:
+        if url in _pending or len(_pending) >= PREFETCH_MAX:
+            return
+        _pending.add(url)
+    _prefetch.submit(_warm_one, url)
+
+
+def _warm_one(url):
+    try:
+        if _cached(url) is None and _slots.acquire(timeout=10):
+            _fetch(url)
+    finally:
+        with _lock:
+            _pending.discard(url)
 
 
 def lookup_many(urls):

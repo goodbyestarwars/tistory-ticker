@@ -114,7 +114,9 @@
     var image = new Image();
     image.className = 'nine-news-thumb'; image.alt = '';
     image.width = 104; image.height = 68; image.decoding = 'async'; image.referrerPolicy = 'no-referrer';
-    image.onload = function () { styleReady.then(function (ready) {
+    // 사진이 오기 전에 자리를 먼저 잡아 글자가 밀리지 않게 한다. 실패하면 자리를 없앤다.
+    image.onerror = function () { image.remove(); };
+    styleReady.then(function (ready) {
       if (!ready || !row.isConnected || row.querySelector('.nine-news-thumb')) return;
       var copy = body;
       if (body === row) {
@@ -132,8 +134,8 @@
         if (badge && meta) meta.insertBefore(badge, meta.firstChild);
         row.classList.add('nine-news-main');
       }
-    }); };
-    image.src = source; // Download in parallel with CSS; insert only after both succeed.
+    });
+    image.src = source;
   }
   function load(row, retried) {
     var supplied = safe(row.getAttribute('data-news-image'));

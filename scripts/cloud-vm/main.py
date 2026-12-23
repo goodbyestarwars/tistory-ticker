@@ -2044,7 +2044,9 @@ def _fetch_economic_news_snapshot(market):
         domestic_news.get_disclosures(limit=_DOMESTIC_DART_LIMIT)
         if market == 'domestic' else news_aggregator.get_sec_filings(limit=_DOMESTIC_DART_LIMIT)
     )
-    return {'market': market, 'items': items, 'flash': _build_flash_items(flash_news, disclosures, market),
+    import news_images
+    return {'market': market, 'items': news_images.attach(items),
+            'flash': news_images.attach(_build_flash_items(flash_news, disclosures, market)),
             'newsWindowHours': 24, 'newsTimeZone': news_window.MARKET_ZONES[market]}
 
 
@@ -4397,6 +4399,10 @@ def domestic_news_endpoint(
             domestic_news.get_disclosures(limit=_DOMESTIC_DART_LIMIT, fresh=fresh),
             'domestic',
         )
+    import news_images
+    for key in ('items', 'flash', 'officialItems'):
+        if key in result:
+            result[key] = news_images.attach(result[key])
     return envelope(result)
 
 
@@ -4463,12 +4469,13 @@ def foreign_news_endpoint(request: Request, limit: int = Query(20, ge=1, le=70),
     items.sort(key=news_aggregator._published_timestamp, reverse=True)
     items = items[:limit]
     filings = news_aggregator.get_sec_filings(limit=_DOMESTIC_DART_LIMIT)
+    import news_images
     return envelope({
         'market': 'us',
         'newsWindowHours': hours,
         'newsTimeZone': 'America/New_York',
-        'items': items,
-        'flash': _build_flash_items(items, filings, 'us'),
+        'items': news_images.attach(items),
+        'flash': news_images.attach(_build_flash_items(items, filings, 'us')),
         'source': ' + '.join(sorted({row.get('source') or row.get('provider') for row in items
                                       if row.get('source') or row.get('provider')})),
         'providers': sorted({row.get('source') or row.get('provider') for row in items
