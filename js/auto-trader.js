@@ -1005,12 +1005,12 @@
     });
     return { n: n, buy: buy, val: val };
   }
-  // 잔고 요약(2026-12-22 사용자 지시: HTS 실시간 잔고 항목·배치). 실현손익·추정자산은 에이전트가 보내지 않아 '—'(0 아님)로 둔다.
+  // 잔고 요약(2026-12-22 사용자 지시: HTS 실시간 잔고 항목·배치). 실현손익(당일)·추정자산을 받지 못하면 '—'(0 아님)로 둔다.
   function htsKpiHtml(ac) {
     var t = holdingTotals(ac), pnl = t.buy > 0 ? t.val - t.buy : null, rate = t.buy > 0 ? (t.val / t.buy - 1) * 100 : null;
     var cell = function (label, value, cls) { return '<div><small>' + label + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + value + '</b></div>'; };
-    return '<section class="at-kpi at-kpi-bal">' + cell('총매입', t.buy > 0 ? fmtWon(t.buy) : '—') + cell('총손익', pnl == null ? '—' : signed(pnl), tone(pnl)) + cell('실현손익', '—', 'is-none')
-      + cell('총평가', t.val > 0 ? fmtWon(t.val) : '—') + cell('총수익률', rate == null ? '—' : pct(rate), tone(rate)) + cell('추정자산', '—') + '</section>';
+    return '<section class="at-kpi at-kpi-bal">' + cell('총매입', t.buy > 0 ? fmtWon(t.buy) : '—') + cell('총손익', pnl == null ? '—' : signed(pnl), tone(pnl)) + cell('실현손익', ac.realized == null ? '—' : signed(ac.realized), ac.realized == null ? 'is-none' : tone(ac.realized))
+      + cell('총평가', t.val > 0 ? fmtWon(t.val) : '—') + cell('총수익률', rate == null ? '—' : pct(rate), tone(rate)) + cell('추정자산', ac.estAsset == null ? '—' : fmtWon(ac.estAsset)) + '</section>';
   }
   function htsPanelHtml(c, extra, ac) {
     if (!ac) return pendingPanelHtml('계좌 현황', '증권사 계좌');
@@ -1054,7 +1054,7 @@
     }).join('');
     return '<div class="at-table-wrap"><table class="at-table at-pos at-bal"><thead><tr><th>종목명</th><th class="n">매입가</th><th class="n">현재가</th><th class="n">등락률</th><th class="n">평가금액</th><th class="n">평가손익</th><th class="n">수익률</th><th class="n">보유수량</th><th class="n">매입금액</th><th>주문</th></tr></thead><tbody>'
       + (body || '<tr><td colspan="10" class="at-empty">보유 종목이 없습니다.</td></tr>') + '</tbody></table></div>'
-      + (body ? '<p class="at-note">평가손익·수익률은 수수료·세금 제외라 HTS와 조금 다를 수 있습니다. 실현손익·추정자산(—)은 아직 수신하지 않습니다.</p>' : '');
+      + (body ? '<p class="at-note">평가손익·수익률은 수수료·세금 제외라 HTS와 조금 다를 수 있습니다. 실현손익은 당일 기준이며, —는 아직 수신하지 못한 값입니다.</p>' : '');
   }
   function pendingTableHtml(ac, extra) {
     var rows = ac.pending || [];
