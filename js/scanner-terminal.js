@@ -272,7 +272,10 @@
     var groups = global.PatternScan && global.PatternScan.scannerGroups, active = state.host.querySelector('.ps-subnav [data-tab].active');
     if (!groups || !active || Object.keys(groups).some(function (g) { return groups[g].indexOf(active.getAttribute('data-tab')) >= 0; })) return;
     var hz = state.host.querySelector('.ps-horizon [data-horizon].active'), first = hz && groups[hz.getAttribute('data-horizon')];
-    if (first && first.length) openScanner(first[0]);
+    if (!first || !first.length) return;
+    var counts = T().counts() || {}, withRows = function (k) { return counts[k] > 0; };   // 돌아올 때도 후보가 있는 검색기를 먼저 연다(같은 기간 우선).
+    var all = menuGroups().reduce(function (out, g) { return out.concat(g[2]); }, []);
+    openScanner(first.filter(withRows)[0] || all.filter(withRows)[0] || first[0]);
   }
   function setView(view, silent) {
     state.view = view === 'auto' ? 'auto' : 'general';
