@@ -3,6 +3,7 @@
 
 ## 2026-12-23 시장지표 선물 화면에 투자자별 선물 순매수
 
+- 후속: 베이시스 표 아래라 눈에 띄지 않아 시세 표 바로 아래로 옮김.
 - 목적: 사용자 지시 — 외국인·기관·개인의 당일 누적과 선택 구간 증감을 시장지표 선물지표에도 표시(홈에는 이미 있음).
 - 변경: `js/kospi-futures.js`·`css/kospi-futures.css`에 03 선물지표 안 칸 추가. 요약 상자는 `js/investor-flow.js`의 `futuresKpis`로 옮겨 홈과 공유. 데이터는 기존 `/futures/investor-flow`.
 - 검증: 운영 화면에 주입해 PC 다크·375px 라이트 확인. `test_home_futures_naver_flow.js` 통과(버전 문자열 갱신). 다른 실패 검사는 master에서도 같은 결과(playwright 미설치 등).
