@@ -335,8 +335,8 @@
   function holdBtns(c) {
     var h = c.hold || {}, ok = c.configured && h.supported && !busy;
     var targetPending = c.pending && /^target-/.test(c.pending.action);
-    return '<button type="button" class="at-ctl-btn is-stop tc-act tc-rocker" data-ctl="hold"' + (ok && !h.active && (!c.pending || targetPending) ? '' : ' disabled') + '>오늘 신규 매수 보류</button>'
-      + '<button type="button" class="at-ctl-btn is-go tc-act tc-push" data-ctl="resume"' + (ok && h.active && !c.pending ? '' : ' disabled') + '>보류 해제</button>';
+    return '<button type="button" class="at-ctl-btn is-stop" data-ctl="hold"' + (ok && !h.active && (!c.pending || targetPending) ? '' : ' disabled') + '>오늘 신규 매수 보류</button>'
+      + '<button type="button" class="at-ctl-btn is-go" data-ctl="resume"' + (ok && h.active && !c.pending ? '' : ' disabled') + '>보류 해제</button>';
   }
 
 
@@ -389,8 +389,8 @@
       + '<span class="at-ctl-link' + (c.received ? '' : ' is-bad') + '">VM 연결 ' + esc(link) + '</span></div>'
       + (c.configured ? '' : '<p class="at-banner is-bad">서버에 제어 비밀값이 설정되지 않아 제어할 수 없습니다.</p>')
       + '<p class="at-ctl-status' + (st.bad ? ' is-bad' : st.ok ? ' is-ok' : '') + '">' + esc(st.text) + '</p>'
-      + '<div class="at-ctl-actions"><button type="button" class="at-ctl-btn is-go tc-act tc-push tc-green" data-ctl="start"' + (c.canStart && !busy ? '' : ' disabled') + '>시작</button>'
-      + '<button type="button" class="at-ctl-btn is-stop tc-act tc-push tc-red" data-ctl="stop"' + (c.configured && !busy ? '' : ' disabled') + '>중지</button>'
+      + '<div class="at-ctl-actions"><button type="button" class="at-ctl-btn is-go" data-ctl="start"' + (c.canStart && !busy ? '' : ' disabled') + '>시작</button>'
+      + '<button type="button" class="at-ctl-btn is-stop" data-ctl="stop"' + (c.configured && !busy ? '' : ' disabled') + '>중지</button>'
       + '<span class="at-ctl-last">최근 명령: ' + esc(lastCmd) + (c.pending ? ' · 처리 대기 중' : '') + '</span></div>'
       + marketGateHtml(c)
       + (startHint ? '<p class="at-note">' + esc(startHint) + '</p>' : '')

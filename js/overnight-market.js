@@ -339,7 +339,7 @@
     }
     boardLoadJob = new Promise(function (resolve) {
       var script = document.createElement('script');
-      script.src = BOARD_ASSET_BASE + 'js/indicator-board.js?v=20261224-tactile';
+      script.src = BOARD_ASSET_BASE + 'js/indicator-board.js?v=20261016-no-gross';
       script.onload = script.onerror = function () { resolve(); };
       document.head.appendChild(script);
     });

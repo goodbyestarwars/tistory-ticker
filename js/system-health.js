@@ -67,7 +67,7 @@
     root.innerHTML = ''
       + '<div class="sh-head"><div>'
       + '<p class="sh-sub">데이터 원천과 화면의 동기화, 예약 작업, 서버 가비지를 한곳에서 확인합니다. 관리자 전용 · 읽기 전용(정리 버튼 제외)</p></div>'
-      + '<div class="sh-actions"><span class="sh-asof" data-sh-asof>확인 중</span><button type="button" class="sh-btn tc-act tc-push" data-sh-refresh>새로고침</button></div></div>'
+      + '<div class="sh-actions"><span class="sh-asof" data-sh-asof>확인 중</span><button type="button" class="sh-btn" data-sh-refresh>새로고침</button></div></div>'
       + '<div class="sh-summary" data-sh-summary></div>'
       + '<section class="sh-card"><h3>서버 3대</h3><p class="sh-note">Oracle·Google 자동매매·Google MCP의 디스크, 메모리, 실패한 서비스, 불필요 파일·로그 크기입니다. 1시간마다 보고받으며 여기서는 지우지 않습니다.</p><div data-sh-servers>불러오는 중…</div></section>'
       + '<section class="sh-card"><h3>배포 동기화</h3><p class="sh-note">GitHub master 최신 커밋이 VM 백엔드와 Pages 화면에 반영됐는지 봅니다.</p><div data-sh-deploy>불러오는 중…</div></section>'
