@@ -211,6 +211,7 @@
   ];
   // Complete coverage: observation shapes and data conditions remain separate.
   FLOW_META.push({key:'rebound',label:'하락 중 반등',tone:'up',description:'하락 흐름 안의 단기 회복입니다. 상승 전환 확정과 구분합니다.',line:'M4 8 L28 25 L46 36 L63 30 L82 22',aria:'하락 중 반등 개념 라인'});
+  FLOW_META.push({key:'range_rebound',label:'횡보 중 반등',tone:'up',description:'큰 흐름이 횡보·수렴인 안에서 최근 고점·저점이 오른 구간입니다. 추세 지속과 구분합니다.',line:'M4 24 L16 16 L28 27 L40 18 L52 30 L66 22 L82 12',aria:'횡보 뒤 반등하는 개념 라인'});
   FLOW_META.push({key:'pullback',label:'상승 중 조정',tone:'down',description:'앞선 상승 뒤 조정 중이며 이전 구간 저점은 유지합니다.',line:'M4 36 L26 23 L46 8 L64 16 L82 22',aria:'상승 중 조정 개념 라인'});
   FLOW_META.push({key:'bottoming',label:'하락 후 바닥 형성',tone:'neutral',description:'하락 뒤 저점 부근의 횡보입니다. 바닥 확정을 뜻하지 않습니다.',line:'M4 7 L28 27 L44 35 L57 32 L70 35 L82 32',aria:'하락 후 바닥 형성 개념 라인'});
   FLOW_META.push({key:'topping',label:'상승 후 고점 횡보',tone:'neutral',description:'상승 뒤 고점 부근에서 방향이 약해진 흐름입니다.',line:'M4 36 L28 17 L44 9 L57 12 L70 8 L82 11',aria:'상승 후 고점 횡보 개념 라인'});
@@ -1357,6 +1358,7 @@
       if (!data || !Array.isArray(data.daily)) return data;
       return loadChartCore().then(function (core) { return core.loadModule('autowave'); }).then(function (aw) {
         data.chartFlow = aw.chartFlowOf(data.daily);
+        if (aw.applyBigTrend) data.chartFlow = aw.applyBigTrend(data.chartFlow, swingWaveStructure(data.daily, swingChartRegime(data.daily)).big.label);
         return data;
       }).catch(function () { return data; });
     });

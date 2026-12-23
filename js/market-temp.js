@@ -4095,6 +4095,44 @@
     return Math.max(1, Math.min(4, Math.floor((Number(width) || 0) / HTS_COLUMN_MIN)));
   }
 
+  // 2026-12-23 사용자 요청: 거래대금 머리글을 누르면 그룹 안에서 내림차순↔오름차순. 값이 없는 종목은 항상 뒤.
+  var htsSort_ = 'desc';
+  function htsCompare_(a, b) {
+    a = Number(a) > 0 ? Number(a) : null; b = Number(b) > 0 ? Number(b) : null;
+    if (a === null || b === null) return (a === null) - (b === null);
+    return htsSort_ === 'asc' ? a - b : b - a;
+  }
+  function htsSortLabel_() { return '거래대금 ' + (htsSort_ === 'asc' ? '▲' : '▼'); }
+
+  // 행을 다시 그리지 않고 자리만 바꿔 행에 붙은 클릭 동작을 유지한다. 열을 넘어 이어지는 그룹도 한 그룹으로 본다.
+  function sortHtsRows_(root) {
+    var groups = [], current = null;
+    Array.prototype.forEach.call(root.querySelectorAll('.mt-hts-band, .mt-hts-row'), function (node) {
+      if (node.classList.contains('mt-hts-row')) { if (current) current.rows.push(node); return; }
+      var name = node.querySelector('b').textContent.replace(' (계속)', '');
+      if (!current || current.name !== name) { current = { name: name, rows: [] }; groups.push(current); }
+    });
+    groups.forEach(function (group) {
+      var slots = group.rows.map(function (row) { return row.parentNode.insertBefore(global.document.createTextNode(''), row); });
+      group.rows.slice().sort(function (a, b) { return htsCompare_(a.getAttribute('data-amount'), b.getAttribute('data-amount')); })
+        .forEach(function (row, index) { slots[index].parentNode.replaceChild(row, slots[index]); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-hts-sort]'), function (head) { head.textContent = htsSortLabel_(); });
+  }
+
+  function onHtsSort_(event) {
+    if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
+    var head = event.target && event.target.closest && event.target.closest('[data-hts-sort]');
+    if (!head) return;
+    event.preventDefault();
+    htsSort_ = htsSort_ === 'desc' ? 'asc' : 'desc';
+    sortHtsRows_(head.closest('.mt-hts-columns'));
+  }
+  if (global.document && global.document.addEventListener) {
+    global.document.addEventListener('click', onHtsSort_);
+    global.document.addEventListener('keydown', onHtsSort_);
+  }
+
   function stockTableHtml_(groups, width) {
     function rowHtml(item) {
       var rate = item.changeRate == null ? NaN : Number(item.changeRate);
@@ -4102,7 +4140,7 @@
       var diff = changeAmount_(item.price, rate);
       var arrow = rate > 0 ? '▲' : rate < 0 ? '▼' : '';
       var amount = Number(item.tradingValue);
-      return '<button type="button" class="mt-hts-row ' + direction + '" data-all-stock-code="' + escapeHtml(item.code) + '" data-all-stock-name="' + escapeHtml(item.name) + '" aria-label="' + escapeHtml(item.name) + ' 실시간 시세 보기">'
+      return '<button type="button" class="mt-hts-row ' + direction + '" data-all-stock-code="' + escapeHtml(item.code) + '" data-all-stock-name="' + escapeHtml(item.name) + '" data-amount="' + (amount > 0 ? amount : '') + '" aria-label="' + escapeHtml(item.name) + ' 실시간 시세 보기">'
         + '<span class="mt-hts-name" title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + (item.quoteBasis === '스캔' ? '<small>스캔</small>' : '') + '</span>'
         + '<span class="mt-hts-price">' + (Number(item.price) > 0 ? universeNumber_(item.price) : '-') + '</span>'
         + '<span class="mt-hts-diff">' + (diff == null ? '-' : arrow + ' ' + universeNumber_(Math.abs(diff))) + '</span>'
@@ -4120,7 +4158,7 @@
         bySub[label].push(item);
       });
       labels.forEach(function (label) {
-        var rows = bySub[label];
+        var rows = bySub[label].slice().sort(function (a, b) { return htsCompare_(a.tradingValue, b.tradingValue); });
         var band = { label: label,
           up: rows.filter(function (item) { return Number(item.changeRate) > 0; }).length,
           down: rows.filter(function (item) { return Number(item.changeRate) < 0; }).length };
@@ -4142,7 +4180,7 @@
       if (end < entries.length && end - 1 > start && !entries[end - 1].item) end -= 1;
       var html = entries[start].item ? bandHtml(entries[start].band, true) : '';
       for (var i = start; i < end; i++) html += entries[i].item ? rowHtml(entries[i].item) : bandHtml(entries[i].band, false);
-      columns.push('<div class="mt-hts"><div class="mt-hts-head" aria-hidden="true"><span>종목명</span><span>현재가</span><span>대비</span><span>등락률</span><span>거래대금</span></div>' + html + '</div>');
+      columns.push('<div class="mt-hts"><div class="mt-hts-head"><span>종목명</span><span>현재가</span><span>대비</span><span>등락률</span><span data-hts-sort role="button" tabindex="0" title="거래대금 정렬 바꾸기">' + htsSortLabel_() + '</span></div>' + html + '</div>');
       start = end;
     }
     var track = columns.length > 1 ? 'repeat(' + columns.length + ',minmax(0,1fr))' : 'minmax(0,660px)';

@@ -56,6 +56,7 @@ jobs:
         run: |
           node test/test_chart_flow.js
           node test/test_chart_flow_ui.js
+          node test/test_chart_flow_big_trend.js
           PYTHONPATH=scripts/cloud-vm:test python -m unittest test_chart_flow_scan
       - name: Sector provenance, issuer identity and preserved calculation data
         run: |

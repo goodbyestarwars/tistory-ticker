@@ -27,7 +27,7 @@ assert.equal(scope.flowCounts().upturn,0,'valid empty snapshot is not legacy fal
 scope.scan={flowGroups:{bottoming:[{code:'kg',asOf:'2026-12-16',chartFlow:{version:'chart-flow-v2',key:'bottoming',scanAsOf:'2026-12-16'}}],
   data_stale:[{code:'old',asOf:'2026-12-15',chartFlow:{version:'chart-flow-v2',key:'data_stale',scanAsOf:'2026-12-16'}}]}};
 scope.flowRowCache={};
-assert.equal(scope.FLOW_META.length,18);
+assert.equal(scope.FLOW_META.length,19);
 assert.equal(scope.flowCounts().bottoming,1);assert.equal(scope.flowCounts().data_stale,1);
 assert.equal(scope.flowAnalysisMeta().coverage.assigned,2);assert.equal(scope.flowAnalysisMeta().coverage.current,1);
 assert.equal(scope.flowAnalysisMeta().dataDate,'2026-12-16');

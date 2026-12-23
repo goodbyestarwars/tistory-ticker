@@ -18,7 +18,7 @@ import swing_model
 from market_calendar import is_kr_trading_day
 
 VERSION = 'chart-flow-v2'
-FLOW_KEYS = ('upturn', 'uptrend_resume', 'uptrend', 'compression', 'downturn', 'downtrend',
+FLOW_KEYS = ('upturn', 'uptrend_resume', 'uptrend', 'compression', 'downturn', 'downtrend', 'range_rebound',
              'rebound', 'pullback', 'bottoming', 'topping', 'range', 'mixed', 'up_forming', 'down_forming')
 DATA_KEYS = ('inactive', 'short_history', 'data_stale', 'data_error')
 KEYS = FLOW_KEYS + DATA_KEYS
@@ -37,10 +37,10 @@ def refresh():
         raise ValueError('Daily basis is not the latest completed trading day')
     # Reuse the other web scanners' public static stock dictionary loader.
     import rescan_patterns
-    names = rescan_patterns.load_code_name_map()
+    names, etf_names = rescan_patterns.load_universe_metadata()
     old = original.get('swingScan') or {}
     existing = {r['code']: r for rows in (old.get('flowGroups') or {}).values() for r in rows}
-    coverage = dict(universe=0, current=0, stale=0, invalid=0, unresolved=0, classified=0, dataOnly=0, assigned=0)
+    coverage = dict(etfExcluded=0, universe=0, current=0, stale=0, invalid=0, unresolved=0, classified=0, dataOnly=0, assigned=0)
     groups = {k: [] for k in KEYS}
     # Read-only connection: this observation scan cannot migrate/write the DB.
     conn = sqlite3.connect('file:' + str(Path(db_schema.DB_FILE).resolve()) + '?mode=ro', uri=True)
@@ -50,6 +50,11 @@ def refresh():
             incoming = Path(tmp) / 'daily.jsonl'
             with incoming.open('w', encoding='utf-8') as stream:
                 for code, in conn.execute('SELECT DISTINCT code FROM daily_prices ORDER BY code'):
+                    # 2026-12-23 사용자 지시: ETF·ETN은 차트 흐름 탐색에서 뺀다(금리·채권형이 '상승 추세'로 섞였다).
+                    name = names.get(code, code)
+                    if name in etf_names or ' ETN' in name or name.endswith('ETN') or 'ETN(' in name:
+                        coverage['etfExcluded'] += 1
+                        continue
                     coverage['universe'] += 1
                     stored = db_schema.load_daily_prices(conn, code)
                     daily = stored[-160:]
@@ -74,7 +79,8 @@ def refresh():
                         waves = swing_model.classify_wave_structure(stored)
                         for field, layer in (('bigWave','big'),('midWave','mid'),('smallWave','small')):
                             quotes[code][field] = waves[layer]['label']
-                    stream.write(json.dumps(dict(code=code, daily=daily if valid else [], asOf=basis)) + '\n')
+                    stream.write(json.dumps(dict(code=code, daily=daily if valid else [], asOf=basis,
+                                             big=quotes[code].get('bigWave'))) + '\n')
             if not coverage['universe']:
                 raise ValueError('No stored daily input; preserve snapshot')
             here = Path(__file__).resolve().parent

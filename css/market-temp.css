@@ -3540,3 +3540,5 @@ html.dark #market-temp .mt-hts-band { background:rgba(250,204,21,.2); color:inhe
 #market-temp .mt-money-chips button.mt-money-chip.is-on { box-shadow:inset 0 0 0 2px rgba(100,116,139,.55); }
 #market-temp .mt-money-detail-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; margin:12px 0 8px; font-size:15px; }
 #market-temp .mt-money-detail-head span { color:var(--ui-muted,#64748b); font-size:12px; }
+#market-temp .mt-hts-head > span[data-hts-sort] { cursor:pointer; user-select:none; }
+#market-temp .mt-hts-head > span[data-hts-sort]:hover { background:rgba(34,211,238,.22); }
