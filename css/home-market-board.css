@@ -1175,7 +1175,7 @@ body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fil
 
 /* 2026-12-24 사용자 요청(국내 시장·투자자 동향 재배치): PC 국내 모드는 지수 줄 아래 한 줄 요약으로 올린다. 상승·하락 | 주도·주의 업종 | 투자자 동향. */
 @media (min-width: 1101px) {
-  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeMarketBoard { grid-column: 1 / -1; grid-row: 2; order: 2; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
+  body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeMarketBoard { grid-column: 1 / -1; grid-row: 2; order: 2; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 28px; align-items: stretch; }
   body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeRealtimeBoard { grid-row: 3; order: 3; }
   body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) .home-widget-grid > #homeEconomicNews { grid-row: 3; order: 4; }
   body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
