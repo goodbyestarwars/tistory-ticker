@@ -4620,84 +4620,6 @@
     return (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(2) + (unit || '%');
   }
 
-  // 달러 매입·매도 금액. 손익은 주가 효과(매입 환율 고정)와 환율 효과(매도 시점 환율 차이)로 나누며 합이 손익과 같다.
-  function foreignTradeCalc(buyPrice, buyRate, sellPrice, sellRate, qty) {
-    if (![buyPrice, buyRate, sellPrice, sellRate, qty].every(function (v) { return isFinite(v) && v > 0; })) return null;
-    var buy = buyPrice * qty / buyRate;
-    var sell = sellPrice * qty / sellRate;
-    return { buyUsd: buy, sellUsd: sell, buyKrw: buyPrice * qty, sellKrw: sellPrice * qty, pnlUsd: sell - buy,
-      pct: (sell / buy - 1) * 100, stockUsd: (sellPrice - buyPrice) * qty / buyRate,
-      fxUsd: sellPrice * qty * (1 / sellRate - 1 / buyRate) };
-  }
-
-  function usd(value, signed) {
-    var sign = value < 0 ? '−' : signed && value > 0 ? '+' : '';
-    return sign + '$' + Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  function wireForeignCalc(mount, stats, chartDaily, points) {
-    var form = mount.querySelector('[data-ff-fv-calc]');
-    if (!form) return;
-    var field = function (name) { return form.querySelector('[name="' + name + '"]'); };
-    var out = mount.querySelector('[data-ff-fv-result]');
-    var prices = (chartDaily || []).filter(function (d) { return d && d.date && finiteNumber(d.close) > 0; })
-      .slice().sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
-
-    // 매입일의 종가·환율을 채운다. 자료 범위 밖이면 비워 두고 직접 입력받는다(추정하지 않는다).
-    function fillFromDate() {
-      var date = field('date').value;
-      var close = null;
-      if (date && prices.length && String(prices[0].date).slice(0, 10) <= date) {
-        for (var i = 0; i < prices.length && String(prices[i].date).slice(0, 10) <= date; i++) close = prices[i].close;
-      }
-      var fx = date ? usdRateOn(points, date) : null;
-      field('buyPrice').value = close || '';
-      field('buyRate').value = fx ? fx.rate : '';
-    }
-
-    function render() {
-      var num = function (name) { return parseFloat(field(name).value); };
-      var r = foreignTradeCalc(num('buyPrice'), num('buyRate'), num('sellPrice'), stats.fx.rate, num('qty'));
-      if (!r) { out.innerHTML = '<div class="ff-hint">매입 단가·환율·수량·매도 단가를 모두 입력해 주세요.</div>'; return; }
-      var tone = function (v) { return v > 0 ? 'ff-fv-up' : v < 0 ? 'ff-fv-down' : ''; };
-      var cell = function (label, value, note, cls) {
-        return '<div class="ff-fv-stat"><span>' + label + '</span><strong class="' + (cls || '') + '">' + value + '</strong><small>' + note + '</small></div>';
-      };
-      var won = function (v) { return Math.round(v).toLocaleString('ko-KR') + '원'; };
-      out.innerHTML = '<div class="ff-fv-stats">'
-        + cell('매입 금액', usd(r.buyUsd), won(r.buyKrw))
-        + cell('매도 금액', usd(r.sellUsd), won(r.sellKrw))
-        + cell('달러 손익', usd(r.pnlUsd, true), signedPct(r.pct), tone(r.pnlUsd))
-        + cell('손익 나눠 보기', '주가 ' + usd(r.stockUsd, true), '환율 ' + usd(r.fxUsd, true))
-        + '</div>';
-    }
-
-    form.addEventListener('input', function (e) {
-      if (e.target.name === 'date') fillFromDate();
-      render();
-    });
-    form.addEventListener('submit', function (e) { e.preventDefault(); });
-    fillFromDate();
-    render();
-  }
-
-  function buildForeignCalcHtml(s) {
-    var base = new Date(s.priceDate);
-    base.setMonth(base.getMonth() - 1);
-    function input(label, name, type, value) {
-      return '<label><span>' + label + '</span><input name="' + name + '" type="' + type + '" value="' + escapeHtml(String(value)) + '"'
-        + (type === 'number' ? ' min="0" step="any" inputmode="decimal"' : ' max="' + escapeHtml(s.priceDate) + '"') + '></label>';
-    }
-    return '<div class="ff-fv-calc-title">달러 손익 계산</div>'
-      + '<form class="ff-fv-calc" data-ff-fv-calc>'
-      + input('매입일', 'date', 'date', base.toISOString().slice(0, 10))
-      + input('매입 단가(원)', 'buyPrice', 'number', '')
-      + input('매입 환율(원/달러)', 'buyRate', 'number', '')
-      + input('수량(주)', 'qty', 'number', 100)
-      + input('매도 단가(원)', 'sellPrice', 'number', s.lastClose)
-      + '</form><div data-ff-fv-result></div>';
-  }
-
   function buildForeignViewHtml(s) {
     if (!s) return '<div class="ff-hint">환율이나 가격 자료가 부족해 계산하지 못했습니다.</div>';
     var tone = function (v) { return v > 0 ? 'ff-fv-up' : v < 0 ? 'ff-fv-down' : ''; };
@@ -4725,9 +4647,44 @@
     return '<div class="ff-fv-stats">' + stats + '</div>'
       + (rows ? '<table class="ff-table ff-fv-table"><thead><tr><th>기간</th><th>원화 주가</th><th>원/달러</th><th>달러 환산</th></tr></thead><tbody>'
         + rows + '</tbody></table>' : '')
-      + buildForeignCalcHtml(s)
       + '<div class="ff-footnote">※ 원/달러가 +면 원화 약세(외국인에게 손실 요인)입니다. 환율은 한국수출입은행 일별 매매기준율('
-      + escapeHtml(s.fx.date) + '), 주가는 ' + escapeHtml(s.priceDate) + ' 기준입니다. 매입일을 바꾸면 그날 종가·환율을 채우며 직접 고칠 수 있고, 매도는 최신 환율로 계산합니다. 배당·세금·환전비용은 빼지 않았습니다.</div>';
+      + escapeHtml(s.fx.date) + '), 주가는 ' + escapeHtml(s.priceDate) + ' 기준이며 배당·세금·환전비용은 빼지 않았습니다.</div>';
+  }
+
+  // 외국인 평균 매매가 추정. 거래 체결가는 공개되지 않으므로 순매수일(순매도일)의 종가를 순매매 수량으로 가중 평균한다.
+  // 달러가는 그날 환율로 바꿔 평균한다. 환율이 하루라도 없으면 달러가는 비운다.
+  function foreignAvgPrice(daily, points, days) {
+    if (!daily || daily.length < days) return null;
+    var side = { buy: { q: 0, krw: 0, usd: 0, fx: true }, sell: { q: 0, krw: 0, usd: 0, fx: true } };
+    daily.slice(0, days).forEach(function (d) {
+      var net = d && finiteNumber(d.foreign_net), close = d && finiteNumber(d.close);
+      if (!net || !(close > 0)) return;
+      var t = net > 0 ? side.buy : side.sell, q = Math.abs(net);
+      var fx = usdRateOn(points, String(d.date).slice(0, 10));
+      t.q += q;
+      t.krw += q * close;
+      if (fx) t.usd += q * close / fx.rate; else t.fx = false;
+    });
+    function avg(t) { return t.q ? { krw: t.krw / t.q, usd: t.fx ? t.usd / t.q : null } : null; }
+    return { buy: avg(side.buy), sell: avg(side.sell) };
+  }
+
+  function buildForeignAvgHtml(daily, points, stats) {
+    var usdText = function (v) { return v == null ? '-' : '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var price = function (a) { return a ? '<b>' + Math.round(a.krw).toLocaleString('ko-KR') + '원</b><small>' + usdText(a.usd) + '</small>' : '-'; };
+    var tone = function (v) { return v > 0 ? 'ff-fv-up' : v < 0 ? 'ff-fv-down' : ''; };
+    var rows = [['1개월', 20], ['3개월', 60], ['1년', 240]].map(function (spec) {
+      var a = foreignAvgPrice(daily, points, spec[1]);
+      if (!a) return '';
+      var krw = a.buy ? (stats.lastClose / a.buy.krw - 1) * 100 : null;
+      var usd = a.buy && a.buy.usd ? (stats.usdPrice / a.buy.usd - 1) * 100 : null;
+      return '<tr><td class="ff-td-label">' + spec[0] + '</td><td>' + price(a.buy) + '</td><td>' + price(a.sell) + '</td>'
+        + '<td class="' + tone(krw) + '">' + signedPct(krw) + '</td><td class="' + tone(usd) + '">' + signedPct(usd) + '</td></tr>';
+    }).join('');
+    if (!rows) return '<div class="ff-hint">수급 자료가 부족해 평균 매수가를 추정하지 못했습니다.</div>';
+    return '<table class="ff-table ff-fv-table"><thead><tr><th>기간</th><th>평균 매수가(추정)</th><th>평균 매도가(추정)</th>'
+      + '<th>매수가 대비 현재(원)</th><th>매수가 대비 현재(달러)</th></tr></thead><tbody>' + rows + '</tbody></table>'
+      + '<div class="ff-footnote">※ 외국인의 실제 체결가는 공개되지 않습니다. 순매수(순매도)한 날의 종가를 그 수량으로 가중 평균한 추정치이며, 달러가는 그날 환율을 적용했습니다.</div>';
   }
 
   function loadForeignView(box, data, chartData) {
@@ -4737,7 +4694,14 @@
       if (!document.body.contains(mount)) return;
       var stats = foreignViewStats(data.daily, chartData && chartData.daily, points);
       mount.innerHTML = buildForeignViewHtml(stats);
-      if (stats) wireForeignCalc(mount, stats, chartData && chartData.daily, points);
+      if (!stats) return;
+      mount.insertAdjacentHTML('afterbegin', '<div data-ff-fv-avg><div class="ff-hint">외국인 평균 매수가를 계산하는 중...</div></div>');
+      var avgBox = mount.querySelector('[data-ff-fv-avg]');
+      ForeignFlow.fetchFlow(data.code, data.name, 252).then(function (year) {
+        avgBox.innerHTML = buildForeignAvgHtml(year && year.daily, points, stats);
+      }).catch(function () {
+        avgBox.innerHTML = '<div class="ff-hint">수급 자료를 불러오지 못했습니다.</div>';
+      });
     }).catch(function () {
       if (document.body.contains(mount)) mount.innerHTML = '<div class="ff-hint">환율을 불러오지 못했습니다.</div>';
     });
