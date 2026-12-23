@@ -3767,16 +3767,16 @@
       if (lopsided && lopsided.read.tag === '대형주 쏠림') out.avoid.push(lopsided.name + ' 지수 상승을 내 종목 상승으로 착각하지 않기. 오늘은 대형주 몇 개가 지수를 끌어올렸습니다(보통 종목 ' + signedPct_(lopsided.m.medianChangePct) + ').');
       if (lopsided && lopsided.read.tag === '지수만 하락') out.avoid.push(lopsided.name + ' 지수 하락만 보고 보유 종목을 서둘러 정리하지 않기. 보통 종목은 ' + signedPct_(lopsided.m.medianChangePct) + '로 버텼습니다.');
     }
-    var groups = (overview.scanners || {}).groups || {}, lp = groups.leaderPullback, sb = groups.sideBreakout;
-    var lpN = lp ? indicatorNumber_(lp.candidates) : null, sbN = sb ? indicatorNumber_(sb.candidates) : null;
-    if (lpN != null || sbN != null) {
+    var groups = (overview.scanners || {}).groups || {};
+    var counts = SCAN_MENUS_.map(function (m) { return { name: m[1], n: indicatorNumber_((groups[m[0]] || {}).candidates) }; });
+    if (counts.some(function (c) { return c.n != null; })) {
       out.items.push({
         label: '검색기에 걸린 매수 후보',
-        evidence: '주도주 조용한 눌림(자동매수 1순위) ' + (lpN == null ? '미집계' : lpN + '건') + ' · 역배열 끝 옆배열 돌파(2순위) ' + (sbN == null ? '미집계' : sbN + '건'),
+        evidence: counts.map(function (c) { return c.name + ' ' + (c.n == null ? '미집계' : c.n + '건'); }).join(' · '),
         date: ((overview.scanners || {}).asOf ? shortDate_(overview.scanners.asOf) + ' 일봉 기준' : '일봉 확정 후보'),
-        check: (lpN || 0) + (sbN || 0) > 0
+        check: counts.some(function (c) { return c.n > 0; })
           ? '후보의 차트와 손절 기준을 검색기 화면에서 확인하세요. 후보는 주문 신호가 아닙니다.'
-          : '두 검색기 모두 후보가 없는 날입니다. 조건을 낮춰 억지로 찾기보다 보유 종목 점검에 시간을 쓰는 날입니다.',
+          : '모든 검색기에 후보가 없는 날입니다. 조건을 낮춰 억지로 찾기보다 보유 종목 점검에 시간을 쓰는 날입니다.',
         link: { href: '/page/pattern-scan', text: '검색기에서 후보 보기 →' }
       });
     }
@@ -5344,17 +5344,14 @@
     same: '지수 등락과 보통 종목 체감이 비슷합니다.'
   };
 
+  // 검색기 화면 메뉴(js/pattern-scan.js SCANNER_GROUPS)와 같은 목록. 2026-12-24 새 검색기 4개로 교체.
+  var SCAN_MENUS_ = [['sectorRebound', '업종 급락 반등'], ['oversoldRebound', '낙폭과대 반등'], ['sectorTurn', '급락 전환'], ['fanLeader', '부챗살 주도주']];
   function buildCloseOverview_(overview, historical) {
     overview = overview || {};
     var market = overview.market || {}, markets = market.markets || {};
     var scanners = overview.scanners || {}, groups = scanners.groups || {};
     var exchanges = [['KOSPI', '코스피'], ['KOSDAQ', '코스닥']];
-    var scanMenus = [
-      ['liveFlow', '거래량·가격 회복'], ['trendBreakout', '추세 돌파'],
-      ['bottomFormation', '바닥 형성'], ['pullbackRebreak', '눌림·재돌파'],
-      ['leaderPullback', '주도주 조용한 눌림'], ['sideBreakout', '역배열 끝 옆배열 돌파'],
-      ['longTermQuality', '224일선·구름대 + 재무']  // 2026-12-09 상승장 강한 종목은 전 기간 탈락으로 검색기 메뉴에서 숨김
-    ];
+    var scanMenus = SCAN_MENUS_;
     var num = global.NineUI.number;
 
     function signedText(value, unit, digits) {
@@ -5462,10 +5459,10 @@
     var scanVerdict = '';
     if (known.length) {
       var top = active.slice().sort(function (a, b) { return b.g.candidates - a.g.candidates; })[0];
-      var scanTone = active.length >= 5 ? 'positive' : active.length <= 2 ? 'negative' : 'neutral';
-      var scanTag = !total ? '모두 쉬는 날' : active.length >= 5 ? '포착 활발' : active.length <= 2 ? '포착 적음' : '포착 보통';
-      var ctx = strength && (strength.phase.key === 'weak' || strength.phase.key === 'rebound')
-        ? strength.phase.tag + ' 구간이라 후보가 적은 것이 정상입니다' : '';
+      // 네 개 중 세 개는 급락한 날에만 나오므로, 많이 나온 것을 좋은 신호(빨강)로 칠하지 않는다.
+      var scanTone = 'neutral';
+      var scanTag = !total ? '모두 쉬는 날' : '후보 있음';
+      var ctx = !total ? '급락 반등 검색기는 급락이 없으면 0건이 정상입니다' : '';
       scanVerdict = '<p class="mt-cx-scan-sum">' + closeBadge_(scanTone, scanTag) + '<span>'
         + escapeHtml('오늘 후보 ' + num(total) + '건 · ' + known.length + '개 중 ' + active.length + '개 검색기 포착' + (top ? ' · 최다 ' + top.menu[1] + ' ' + num(top.g.candidates) + '건' : '') + (ctx ? ' · ' + ctx : ''))
         + '</span></p>';

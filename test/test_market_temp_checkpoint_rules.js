@@ -75,11 +75,11 @@ assert.equal(T.strengthReading_({}),null);
 const overview={market:{asOf:'2026-12-03',markets:Object.assign(ma(77,62,35,30),{
   KOSPI:{indexChangePct:1.2,medianChangePct:-0.3,gapPp:1.5,sample:900,up:300,down:550,flat:50,aboveMA:{5:{pct:70,above:630,sample:900}}},
   KOSDAQ:{indexChangePct:0.2,medianChangePct:0.1,gapPp:0.1,sample:1500,up:700,down:700,flat:100,aboveMA:{}}})},
-  scanners:{asOf:'2026-12-03',groups:{leaderPullback:{candidates:0},sideBreakout:{candidates:2}}}};
+  scanners:{asOf:'2026-12-03',groups:{sectorRebound:{candidates:0},oversoldRebound:{candidates:2},leaderPullback:{candidates:9}}}};
 const withSite=f(Object.assign(data(400,2100),{closeOverview:overview}),[...sell,vol(70),fx(8)],macro([20,16],[28800,29700],[10500,11500]));
 assert(withSite.items[0].label.startsWith('오늘 장의 국면: 하락 추세 속 단기 반등'));
 assert(withSite.items[1].label.includes('대형주 쏠림') && withSite.items[1].evidence.includes('보통 종목 −0.30%'));
-assert(withSite.items[2].evidence.includes('주도주 조용한 눌림(자동매수 1순위) 0건') && withSite.items[2].link.href==='/page/pattern-scan');
+assert(withSite.items[2].evidence.includes('업종 급락 반등 0건 · 낙폭과대 반등 2건 · 급락 전환 미집계') && withSite.items[2].link.href==='/page/pattern-scan');
 assert(withSite.items.length===5 && withSite.avoid.length<=4);
 assert(withSite.avoid.some(a=>a.includes('대형주 몇 개가 지수를 끌어올렸')));
 [...withSite.items,...withSite.avoid.map(a=>({label:a}))].forEach(x=>assert(!/(사세요|파세요|매수하세요|매도하세요)/.test(JSON.stringify(x))));
@@ -89,9 +89,9 @@ assert(html.includes('시장별로 엇갈림') && html.includes('내 종목이 �
 assert(html.includes('mt-close-take is-rebound') && html.includes('10종목 중 약 8종목'));
 assert(html.includes('최근 1주 단기 흐름') && html.includes('10종목 중 8종목이 위') && html.includes('단기 반등: 5일선 위 77%'));
 assert(html.includes('630 / 900') && html.includes('<details class="mt-cx-more">'));
-assert(html.includes('오늘 후보 2건') && html.includes('포착 적음') && html.includes('하락 추세 속 단기 반등 구간이라'));
+assert(html.includes('오늘 후보 2건') && html.includes('후보 있음') && !html.includes('주도주 조용한 눌림'));
 assert(html.includes('추적 미집계') && !/사세요|파세요|매수하세요|매도하세요/.test(html));
-const tracked=T.buildCloseOverview_({scanners:{asOf:'2026-12-04',previousTrackDate:'2026-12-03',groups:{liveFlow:{candidates:7,tracked:3,trackDelta:-7},trendBreakout:{candidates:1,tracked:2},bottomFormation:{candidates:0}}}});
+const tracked=T.buildCloseOverview_({scanners:{asOf:'2026-12-04',previousTrackDate:'2026-12-03',groups:{sectorRebound:{candidates:7,tracked:3,trackDelta:-7},sectorTurn:{candidates:1,tracked:2},fanLeader:{candidates:0}}}});
 assert(tracked.includes('신규 추적 ↘ −7') && tracked.includes('신규 추적 ↗ +2') && tracked.includes('신규 추적 없음'));
 // 2026-12-05 오늘 신규 진입(종합): 지수 충격·상승하락 종목·외국인+기관·60일선 위 종목·코스피 60일선을 −2~+2로 합산.
 const mk=(o)=>({all:{aboveMA:{20:{pct:o.p20},60:{pct:o.p60}}},
@@ -114,7 +114,7 @@ const crashFacts=f(Object.assign(data(400,2100),{closeOverview:{market:{asOf:'20
 assert(crashFacts.items[0].label==='오늘 장의 국면: 급락장' && crashFacts.items[0].evidence.includes('하락 종목 81%'));
 assert(crashFacts.avoid.some(a=>a.includes('물타기나 투매')) && !crashFacts.avoid.some(a=>a.includes('합산')));
 assert(!html.includes('오늘 신규 진입') && !html.includes('mt-cx-level')); // intraday flow replaces entry verdict
-assert(html.includes('미집계') && html.includes('진입 판정에 쓰지 않음') && html.includes('#scanner=sideBreakout'));
+assert(html.includes('미집계') && html.includes('진입 판정에 쓰지 않음') && html.includes('#scanner=oversoldRebound'));
 const noData=T.buildCloseOverview_({});
 assert(!noData.includes('오늘 신규 진입'));
 assert(!noData.includes('mt-close-read') && !noData.includes('mt-close-take') && !noData.includes('mt-cx-verdict'));

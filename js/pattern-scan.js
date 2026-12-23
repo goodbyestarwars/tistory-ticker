@@ -192,15 +192,16 @@
   var scanData = null;
   var scanSettled = false, scanError = '', liveSurgeSettled = false, liveSurgeError = '';
   var scanPerformanceData = null;
-  var activeTab = 'liveFlow';
-  var historySource = 'volumeBreakout';
+  var activeTab = 'sectorRebound';
+  var historySource = 'edge:sectorRebound';
   var activeGroup = 'short';
   var publicView = 'all';
   // 2026-12-09 사용자 위임("검색기는 너에게 일임") + 규칙(하락장 금지·단타 2~3일/스윙 1~2주/중장기 3주+·손익비)으로
   // 기간 분류를 연구 결과(docs/SCANNER_ALGO_STUDY_2026-12-09.md)에 맞춰 다시 묶는다. 상승장 강한 종목은 모든 기간에서 탈락해
   // 메뉴에서만 숨긴다(서버 계산·추적 키·MENU_TABS 정의는 보존). 서버 후보·주문 연결은 바꾸지 않는다.
+  // 2026-12-24 사용자 지시("작업 해놓은걸로 교체해줘"): 5년 검증을 통과한 새 검색기 4개만 메뉴에 남긴다. 이전 7개는 메뉴에서만 숨긴다.
   var SCANNER_GROUPS = {
-    short: ['sectorRebound', 'oversoldRebound', 'liveFlow', 'sideBreakout'], swing: ['sectorTurn', 'trendBreakout', 'leaderPullback', 'bottomFormation'], long: ['fanLeader', 'longTermQuality', 'maRebreak']
+    short: ['sectorRebound', 'oversoldRebound'], swing: ['sectorTurn'], long: ['fanLeader']
   };
   // 2026-12-09 전 기간 탈락 연구 태그: 갭·거래량 마감, 급등 다음날, 상승장 강한 종목. 메뉴·태그·연구 목록에서만 숨긴다.
   var HIDDEN_EDGES = {gapVolumeClose:1, surgeNextDay:1, upMarketLeader:1};
@@ -1500,7 +1501,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       }).filter(function(m){return m.confirmation;});
       if(members.length)rows.push({row:row,members:members});
     });
-    var states=groupFor(activeTab).sources.map(scannerDataState), n=ninepayData;
+    var states=groupDataStates(), n=ninepayData;
     var issue=states.indexOf('error')>=0 || activeTab==='liveFlow' && (ninepayError || liveSurgeError || liveSurgeInfo && liveSurgeInfo.error || n && (n.rankError || n.persistenceError || n.queueDropped || n.amountFallback));
     var pending=states.indexOf('loading')>=0;
     var last=activeTab==='liveFlow' ? n && n.lastEventAt : scanData && scanData.scannedAt;
@@ -1585,8 +1586,10 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     }
     return scanData ? 'ready' : scanSettled ? 'error' : 'loading';
   }
+  // 새 검색기는 이전 수치 검색기 자료원(sources)이 없다. 그때는 공통 스캔 자료의 수신 상태로 본다.
+  function groupDataStates() { var s = groupFor(activeTab).sources; return (s.length ? s : ['shape']).map(scannerDataState); }
   function emptyUnifiedHtml() {
-    var states = groupFor(activeTab).sources.map(scannerDataState);
+    var states = groupDataStates();
     if (states.indexOf('loading') >= 0) return global.NineUI.state('loading', '검색 결과를 불러오는 중...', 'ps-hint', {spinner:false});
     if (states.indexOf('error') >= 0) return global.NineUI.state('error', '검색 결과를 확인하지 못했습니다. 잠시 후 다시 조회합니다.', 'ps-hint');
     return '<div class="ps-hint">조건에 맞는 종목이 없다.</div>';
@@ -3392,7 +3395,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     }, { _sourceKey:snapshot.source.replace(/^pattern:/, '') }));
   }
 
-  global.PatternScan = { shapeSelectionItems:shapeSelectionItems, scannerShape: scannerShape, shapeOrder: shapeOrder, shapeHtml: shapeHtml, init: init, refresh: function () { var container = rootContainer && rootContainer.isConnected ? rootContainer : document.querySelector(CONTAINER_SELECTOR); if (container) loadScan(container); }, fetchJson: fetchJson, mergeScannerRows: mergeScannerRows, referenceChange: referenceChange, publicStockVisible: publicStockVisible, classifyPublicMember: classifyPublicMember, publicModel: publicModel, menuTabs: MENU_TABS, dashboardSnapshot: dashboardSnapshot, showDashboardResults: showDashboardResults, openDashboardSignal: openDashboardSignal, loadChartCore: loadPatternChartCore, terminal: { rows: terminalRows, live: terminalLive, quote: function (code) { var h = liveQuoteCache[code]; return h ? { data: h.data, at: h.at } : null; }, refreshQuotes: function () { if (rootContainer && rootContainer.isConnected) { Object.keys(liveQuoteCache).forEach(function (k) { liveQuoteCache[k].at = 0; }); patchLivePrices(rootContainer); } }, state: function () { return { tab: activeTab, group: activeGroup, scanData: scanData, scanSettled: scanSettled, scanError: scanError }; } } };
+  global.PatternScan = { scannerGroups:SCANNER_GROUPS, shapeSelectionItems:shapeSelectionItems, scannerShape: scannerShape, shapeOrder: shapeOrder, shapeHtml: shapeHtml, init: init, refresh: function () { var container = rootContainer && rootContainer.isConnected ? rootContainer : document.querySelector(CONTAINER_SELECTOR); if (container) loadScan(container); }, fetchJson: fetchJson, mergeScannerRows: mergeScannerRows, referenceChange: referenceChange, publicStockVisible: publicStockVisible, classifyPublicMember: classifyPublicMember, publicModel: publicModel, menuTabs: MENU_TABS, dashboardSnapshot: dashboardSnapshot, showDashboardResults: showDashboardResults, openDashboardSignal: openDashboardSignal, loadChartCore: loadPatternChartCore, terminal: { rows: terminalRows, live: terminalLive, quote: function (code) { var h = liveQuoteCache[code]; return h ? { data: h.data, at: h.at } : null; }, refreshQuotes: function () { if (rootContainer && rootContainer.isConnected) { Object.keys(liveQuoteCache).forEach(function (k) { liveQuoteCache[k].at = 0; }); patchLivePrices(rootContainer); } }, state: function () { return { tab: activeTab, group: activeGroup, scanData: scanData, scanSettled: scanSettled, scanError: scanError }; } } };
 
   global.addEventListener && global.addEventListener('tistory-chart-resize',function(){
     var detail=document.getElementById('psDetail');
