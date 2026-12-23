@@ -1165,15 +1165,15 @@ body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { gr
   body#tt-body-index .home-editorial-page #homeRealtimeBoard :is(th, td):is([data-field="week52High"], [data-field="week52Low"]) { display: none; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="industry"]) :is(th[data-field="industry"], td.hrt-industry) { display: none; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap table { min-width: 0; }
-  /* 뉴스 글자: 제목 17px, 맨 위 기사 22px. 제목 크기는 style.css 공통 규칙이 --hen-title로 읽는다. */
-  body#tt-body-index .home-editorial-page #homeEconomicNews { --hen-title: 17px; --hen-thumb-w: 128px; --hen-thumb-h: 84px; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period:first-child > .hen-row:first-of-type { --hen-title: 22px; --hen-thumb-w: 196px; --hen-thumb-h: 128px; }
+  /* 뉴스 글자: 제목 15px, 맨 위 기사 18px. 제목 크기는 style.css 공통 규칙이 --hen-title로 읽는다. */
+  body#tt-body-index .home-editorial-page #homeEconomicNews { --hen-title: 15px; --hen-thumb-w: 120px; --hen-thumb-h: 78px; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period:first-child > .hen-row:first-of-type { --hen-title: 18px; --hen-thumb-w: 176px; --hen-thumb-h: 114px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row { padding-block: 14px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-date strong { font-size: 13px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row :is(.app-news-date small, .app-news-meta b, .app-news-meta small) { font-size: 12px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-quote,
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-quote b { font-size: 13px; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row strong { font-size: 16px; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row strong { font-size: 15px; }
 }
 /* 종목판 칸이 좁으면(좁은 PC이거나 사용자가 줄였을 때) 시가총액, 거래량 순으로 빼서 옆으로 밀리지 않게 한다. */
 @media (min-width: 1101px) {
@@ -1184,8 +1184,8 @@ body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { gr
 }
 /* 뉴스 칸을 좁히면 사진과 첫 기사 제목을 줄여 제목 자리를 남긴다. */
 @container hen (max-width: 480px) {
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period .hen-row.hen-row { --hen-title: 16px; --hen-thumb-w: 96px; --hen-thumb-h: 64px; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period:first-child > .hen-row.hen-row:first-of-type { --hen-title: 18px; --hen-thumb-w: 112px; --hen-thumb-h: 74px; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period .hen-row.hen-row { --hen-title: 14px; --hen-thumb-w: 96px; --hen-thumb-h: 64px; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period:first-child > .hen-row.hen-row:first-of-type { --hen-title: 16px; --hen-thumb-w: 112px; --hen-thumb-h: 74px; }
 }
 @container hrt (max-width: 680px) {
   body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="marketCap"]) [data-field="cap"] { display: none; }
@@ -1286,8 +1286,8 @@ body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketB
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-head { padding-bottom: 6px; border-bottom: 0; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-tabs { margin: 4px 0 14px; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap { margin-top: 0; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap th { padding: 9px 10px; font-size: 12.5px; font-weight: 500; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap td { padding: 9px 10px; font-size: 14px; line-height: 26px; font-variant-numeric: normal; letter-spacing: -.01em; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap th { padding: 11px 10px; font-size: 12.5px; font-weight: 500; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap td { padding: 12px 10px; font-size: 14px; line-height: 26px; font-variant-numeric: normal; letter-spacing: -.01em; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap td.hrt-price { font-size: 14px !important; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap th:first-child { width: 30%; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock { gap: 9px; }
