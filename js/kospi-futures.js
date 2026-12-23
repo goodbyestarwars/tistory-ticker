@@ -73,7 +73,7 @@
     { key: 'night', symbol: 'KOSPI200_NIGHT', elId: 'kfChartNight', label: '야간선물 (18:00~06:00)', intervals: ['minute', 'day', 'week'] }
   ];
   var OPTION_FLOW_API = 'https://goodbyestar.cloud/option-flow';
-  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261223-option-peak';
+  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261223-futures-flow';
 
   var CHART_EL_BY_KEY = {};
   CHARTS.forEach(function (c) { CHART_EL_BY_KEY[c.key] = c.elId; });
@@ -266,6 +266,11 @@
       + '<div class="mi-sub"><div class="mi-sub-title">시장 베이시스</div>'
       + '<div class="mi-sub-cap">주간선물 − KOSPI200 현물입니다. +는 선물이 현물보다 높고 −는 낮다는 뜻이며, 만기가 가까울수록 0에 수렴합니다. 이론가 대비 괴리나 방향 예측이 아닙니다.</div>'
       + '<div class="kf-basis" id="kfBasis"><div class="kf-loading">불러오는 중...</div></div></div>'
+      + '<div class="mi-sub kf-flow" data-kf-flow><div class="mi-sub-title">투자자별 선물 순매수</div>'
+      + '<div class="mi-sub-cap">KOSPI200 주간선물 당일 누적 순매수입니다. 선 위를 누르면 그 시각의 값과 직전 30분 구간 증감이 보입니다.</div>'
+      + '<div data-kf-flow-chart><div class="kf-loading">불러오는 중...</div></div>'
+      + '<div class="kf-flow-readout" data-kf-flow-readout aria-live="polite"></div>'
+      + '<div class="hff-selected-kpis" data-kf-flow-kpis></div></div>'
       + '<div class="mi-sub"><div class="kf-chart-grid">' + sections + '</div></div>'
       + '</div>'
       + '</section>'
@@ -276,6 +281,81 @@
   function buildBlockHead(no, name, extraHtml, buttonHtml) {
     return '<div class="mi-block-head"><div class="mi-block-title" role="heading" aria-level="3"><span class="mi-block-no">' + no
       + '</span><span class="mi-block-name">' + escapeHtml(name) + (extraHtml || '') + '</span></div>' + (buttonHtml || '') + '</div>';
+  }
+
+  // ---- 투자자별 선물 순매수(2026-12-23) ----
+  // 그림과 상자는 홈과 같은 js/investor-flow.js(InvestorFlow)를 쓰고, 데이터도 같은 /futures/investor-flow 다.
+  var FLOW_API = 'https://goodbyestar.cloud/futures/investor-flow';
+  var FLOW_SCRIPT = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-kpi';
+  var flowData = null, flowSlot = null, flowRequestedAt = 0, flowScriptJob = null;
+
+  function ensureFlowModule() {
+    if (global.InvestorFlow && global.InvestorFlow.futuresKpis) return Promise.resolve();
+    if (!flowScriptJob) flowScriptJob = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = FLOW_SCRIPT;
+      script.onload = function () { resolve(); };
+      script.onerror = function () { flowScriptJob = null; reject(new Error('investor-flow')); };
+      document.head.appendChild(script);
+    });
+    return flowScriptJob;
+  }
+
+  function refreshFuturesFlow(container) {
+    if (Date.now() - flowRequestedAt < 300000) return;
+    flowRequestedAt = Date.now();
+    Promise.all([global.NineHttp.json(FLOW_API, { timeoutMs: 15000 }), ensureFlowModule()]).then(function (results) {
+      var env = results[0];
+      flowData = (env && env.data) || env || {};
+      renderFuturesFlow(container);
+    }).catch(function () {
+      flowRequestedAt = 0;
+      var box = container.querySelector('[data-kf-flow-chart]');
+      if (box && !flowData) box.innerHTML = '<div class="kf-error">투자자 수급을 불러오지 못했어요.</div>';
+    });
+  }
+
+  function renderFuturesFlow(container) {
+    var box = container.querySelector('[data-kf-flow-chart]'), shared = global.InvestorFlow;
+    if (!box || !flowData || !shared) return;
+    box.innerHTML = shared.futuresChart(flowData.observations, { date: flowData.historyDate, unit: flowData.unit });
+    selectFuturesSlot(container, flowSlot);
+  }
+
+  // slot 이 없으면(또는 더 이상 없는 시각이면) 마지막 관측을 고른다. 최신을 보던 상태는 새 자료에서도 최신을 따라간다.
+  function selectFuturesSlot(container, slot) {
+    var shared = global.InvestorFlow;
+    if (!shared || !flowData) return;
+    var rows = shared.futuresRows(flowData.observations, flowData.historyDate);
+    var last = rows[rows.length - 1];
+    var row = rows.filter(function (r) { return r.slot === slot; })[0] || last;
+    flowSlot = row && row !== last ? row.slot : null;
+    container.querySelectorAll('[data-kf-flow] [data-futures-slot]').forEach(function (node) {
+      node.classList.toggle('is-selected', !!row && Number(node.getAttribute('data-futures-slot')) === row.slot);
+    });
+    var clock = function (ts) { return new Date(ts * 1000).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' }); };
+    var readout = container.querySelector('[data-kf-flow-readout]');
+    if (readout) readout.textContent = !row ? '관측 이력 대기'
+      : flowData.historyDate + ' · ' + (row.previousTs ? clock(row.previousTs) + ' → ' : '') + clock(row.ts) + ' 관측' + (flowData.stale ? ' · 지연' : '');
+    var kpis = container.querySelector('[data-kf-flow-kpis]');
+    if (kpis) kpis.innerHTML = shared.futuresKpis(row, { unit: flowData.unit });
+  }
+
+  function wireFuturesFlow(container) {
+    function pick(event) {
+      var plot = event.target.closest && event.target.closest('[data-kf-flow] .hff-combined-plot');
+      if (!plot || !flowData || !global.InvestorFlow) return;
+      var box = plot.getBoundingClientRect();
+      if (!box.width) return;
+      var at = Math.max(0, Math.min(14, ((event.clientX - box.left) / box.width * 100 - 4) / 92 * 14));
+      var rows = global.InvestorFlow.futuresRows(flowData.observations, flowData.historyDate);
+      if (!rows.length) return;
+      selectFuturesSlot(container, rows.reduce(function (best, r) { return Math.abs(r.slot - at) < Math.abs(best.slot - at) ? r : best; }, rows[0]).slot);
+    }
+    var section = container.querySelector('[data-kf-flow]');
+    if (!section) return;
+    section.addEventListener('click', pick);
+    section.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') pick(e); });
   }
 
   // ---- 옵션 수급(콜/풋 OI 원자료) ----
@@ -1193,6 +1273,9 @@
     container.innerHTML = buildShell();
     wireIntervalToggles(container);
     wireCollapseToggles(container);
+    wireFuturesFlow(container);
+    flowRequestedAt = 0;
+    refreshFuturesFlow(container);
     updateMarketStatusBadges(container); // 가격 fetch를 기다리지 않고 바로 표시
 
     // 차트 라이브러리(CDN)를 데이터 요청과 동시에 받기 시작한다 - 예전엔 /futures 응답이
@@ -1212,6 +1295,7 @@
       if (document.hidden) return;
       refresh(container);
       refreshOptionFlow(container);
+      refreshFuturesFlow(container);
       updateMarketStatusBadges(container);
     }, REFRESH_INTERVAL_MS);
 

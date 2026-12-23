@@ -1001,7 +1001,7 @@
     }
     flowJob = new Promise(function (resolve) {
       var script = document.createElement('script');
-      script.src = FUND_BOARD_BASE + 'js/investor-flow.js?v=20261120-home-liquidity2';
+      script.src = FUND_BOARD_BASE + 'js/investor-flow.js?v=20261223-futures-kpi';
       script.onload = script.onerror = function () { resolve(); };
       document.head.appendChild(script);
     });

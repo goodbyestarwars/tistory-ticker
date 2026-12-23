@@ -503,3 +503,39 @@ html.dark #kospi-futures .kf-opt-card + .kf-opt-card { border-top-color: var(--d
   #kospi-futures .kf-bs-table { font-size: 12px; }
   #kospi-futures .kf-bs-table th, #kospi-futures .kf-bs-table td { padding: 6px 5px; }
 }
+
+/* 2026-12-23 투자자별 선물 순매수(js/investor-flow.js futuresChart·futuresKpis) */
+.kf-flow .hff-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; font-size: 12px; }
+.kf-flow .hff-legend > span::before { content: ''; display: inline-block; width: 12px; height: 3px; margin: 0 4px 3px 0; }
+.kf-flow .hff-legend small { margin-left: auto; color: var(--mi-sub); }
+/* 다크모드 본문 글자색 일괄 규칙(color !important)은 color만 덮는다. 선은 stroke, 글자는 -webkit-text-fill-color로 색을 준다. */
+.kf-flow .hff-actor-foreign { --kf-actor: var(--num-up, #d24f45); }
+.kf-flow .hff-actor-institution { --kf-actor: var(--num-down, #1261c4); }
+.kf-flow .hff-actor-individual { --kf-actor: #32846a; }
+.kf-flow [class*="hff-actor-"] { -webkit-text-fill-color: var(--kf-actor); }
+.kf-flow .hff-legend > span::before { background: var(--kf-actor); }
+.kf-flow .hff-up { -webkit-text-fill-color: var(--num-up, #d24f45); }
+.kf-flow .hff-down { -webkit-text-fill-color: var(--num-down, #1261c4); }
+.kf-flow .hff-chart-shell { display: grid; grid-template-columns: 56px minmax(0, 1fr); }
+.kf-flow .hff-value-axis { display: grid; padding: 4px 4px 20px 0; color: var(--mi-sub); font-size: 11px; text-align: right; }
+.kf-flow .hff-axis-scale { display: flex; flex-direction: column; justify-content: space-between; }
+.kf-flow .hff-timeline { position: relative; min-width: 0; }
+.kf-flow .hff-combined-plot { display: block; width: 100%; height: 190px; touch-action: pan-y; cursor: crosshair; }
+.kf-flow .hmb-investor-zero { stroke: var(--mi-sub); stroke-width: 1; opacity: .35; }
+.kf-flow .hff-flow-line { fill: none; stroke: var(--kf-actor); stroke-width: 2; }
+.kf-flow .hff-flow-dot { fill: none; stroke: var(--kf-actor); stroke-width: 7; stroke-linecap: round; opacity: 0; }
+.kf-flow .hff-flow-dot.is-selected { opacity: 1; }
+.kf-flow .hmb-investor-axis { grid-column: 2; display: flex; justify-content: space-between; color: var(--mi-sub); font-size: 11px; }
+.kf-flow-readout { margin: 10px 0 8px; font-size: 12.5px; color: var(--mi-sub); }
+.kf-flow .hff-selected-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kf-flow .hff-selected-kpis > div { padding: 12px; border-radius: 8px; background: color-mix(in srgb, currentColor 4%, transparent); }
+.kf-flow .hff-selected-kpis span { font-size: 13px; font-weight: 700; }
+.kf-flow .hff-kpi-metric { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; margin-top: 6px; }
+.kf-flow .hff-kpi-metric small { color: var(--mi-sub); font-size: 11.5px; }
+.kf-flow .hff-kpi-metric strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .kf-flow .hff-selected-kpis { gap: 4px; }
+  .kf-flow .hff-selected-kpis > div { padding: 8px; }
+  .kf-flow .hff-kpi-metric { display: block; }
+  .kf-flow .hff-kpi-metric strong { display: block; font-size: 15px; }
+}
