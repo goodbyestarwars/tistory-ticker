@@ -11,7 +11,7 @@ import us_stocks  # noqa: E402
 
 class RegularEtfNowTest(unittest.TestCase):
     def setUp(self):
-        us_stocks._etf_now_slot.update(at=0.0, data={})
+        us_stocks._etf_now_slot.update(at=0.0, data={}, seen={})
 
     def phase(self, value):
         return mock.patch.object(us_stocks.market_clock, 'us_equity_session', return_value={'phase': value})
@@ -30,7 +30,14 @@ class RegularEtfNowTest(unittest.TestCase):
             first = us_stocks.regular_etf_now(['SPY', 'QQQ'])
             self.assertEqual(us_stocks.regular_etf_now(['SPY', 'QQQ']), first)
         self.assertEqual(first, {'SPY': {'price': 10.0, 'rate': 1.23}})
-        self.assertEqual(kis.call_count, 2)
+        self.assertEqual(kis.call_count, 3)  # QQQ는 한 번 더 시도한다
+
+    def test_failure_keeps_recent_value(self):
+        with self.phase('regular'), mock.patch.object(us_stocks, '_kis_quote', return_value={'price': 5.0, 'change_rate': 1.0}):
+            us_stocks.regular_etf_now(['SPY'])
+        us_stocks._etf_now_slot['at'] = 0.0
+        with self.phase('regular'), mock.patch.object(us_stocks, '_kis_quote', side_effect=us_stocks.UsStockUnavailable('x')):
+            self.assertEqual(us_stocks.regular_etf_now(['SPY']), {'SPY': {'price': 5.0, 'rate': 1.0}})
 
 
 if __name__ == '__main__':
