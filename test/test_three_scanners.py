@@ -2,6 +2,7 @@
 """2026-12-23 3종 검색기: 업종 평균 계산과 매도 기준(고가 익절·저가 손절·최고가 추적) 회귀."""
 import json
 import os
+import sqlite3
 import sys
 import tempfile
 import types
@@ -119,6 +120,42 @@ class Refresh(unittest.TestCase):
         for key, rule in (('sectorRebound', 'exit-sr1'), ('sectorTurn', 'exit-st1'), ('fanLeader', 'exit-fl1')):
             self.assertEqual(list(snap['exitTracking'][key]['rules']), [rule])
         self.assertIsNotNone(S.public_snapshot(snap, basis=basis.isoformat()))
+
+
+class PaperRecords(unittest.TestCase):
+    """2026-12-24 모의 기록: 화면 상한(60건)·추적 중 건너뛰기와 무관하게 신호를 모두 남기고, 매매 집계는 보유 중 재신호를 세지 않는다."""
+    DAYS = ['2026-01-%02d' % d for d in range(1, 11)]
+
+    def setUp(self):
+        self.conn = sqlite3.connect(':memory:')
+        self.addCleanup(self.conn.close)
+        self.conn.execute('CREATE TABLE daily_prices(code,date,open,high,low,close,volume)')
+        self.conn.executemany('INSERT INTO daily_prices VALUES (?,?,?,?,?,?,?)',
+                              [('%06d' % c, d, 100, 101, 99, 100, 1000) for c in range(70) for d in self.DAYS])
+
+    def record(self, day, codes, **extra):
+        rows = [dict(code='%06d' % c, name='x', price=100, patternDetail=dict(promotedEdge=True, edgeSignals=[dict(key='sectorRebound')])) for c in codes]
+        snap = dict(dataDate=day, strategyVersion='chart-first-v2', groups={'sectorRebound': rows[:60]}, **extra)
+        if not extra:
+            snap['paper'] = {'sectorRebound': rows}
+        return S.record_tracks(snap, self.conn)['pattern:edge:sectorRebound']
+
+    def test_all_signals_and_repeat_days(self):
+        self.assertEqual(self.record(self.DAYS[0], range(70)), 70)
+        self.assertEqual(self.record(self.DAYS[0], range(70)), 0)      # 같은 날 재실행
+        self.assertEqual(self.record(self.DAYS[1], range(70)), 70)     # 추적 중 재신호도 기록
+        self.assertEqual(self.record(self.DAYS[4], range(5)), 5)       # 3일 매매가 끝난 뒤 재신호
+        t = E.track_summary(self.conn, 'pattern:edge:sectorRebound', rules={'exit-sr1': E.THREE_RULES['exit-sr1']}, current='exit-sr1')
+        self.assertEqual((t['signals'], t['rules']['exit-sr1']['closed'], t['rules']['exit-sr1']['open']), (145, 75, 0))
+
+    def test_old_worker_output_keeps_previous_path(self):
+        self.assertEqual(self.record(self.DAYS[0], range(70), paper=None), 60)
+        self.assertEqual(self.record(self.DAYS[1], range(70), paper=None), 0)
+
+    def test_other_scanners_still_skip_open_tracks(self):
+        import pattern_tracker as P
+        row = [dict(code='000001', name='x', price=100)]
+        self.assertEqual([P.record_new(self.conn, d, 'pattern:edge:maRebreak', row) for d in self.DAYS[:2]], [1, 0])
 
 
 if __name__ == '__main__':
