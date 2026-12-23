@@ -962,7 +962,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'domestic', label: '국내 시장지표', slug: 'kospi-futures',
         mountIds: ['domestic-market-indicators', 'kospi-futures'],
         globalName: 'KospiFutures',
-        script: ASSET_BASE + 'js/kospi-futures.js?v=20261223-option-peak',
+        script: ASSET_BASE + 'js/kospi-futures.js?v=20261223-futures-flow',
         // kospi-futures.js·domestic-market-indicators.js는 자기 CSS를 스스로 넣는다. 증시자금 표(indicator-board)만 여기서 미리 넣는다.
         styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -1286,7 +1286,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       ? document.currentScript.src.replace(/skin-main(?:\.min)?\.js(?:\?.*)?$/, 'home-widgets.js?v=20261210-pc-stretch')
       : 'https://goodbyestarwars.github.io/tistory-ticker/js/home-widgets.js?v=20261223-declutter';
     var HOME_CHART_HOVER_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-chart-hover.js?v=20261018-hover';
-    var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261130-futures-naver';
+    var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-kpi';
     var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261223-restore';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
   var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261213-safe-links';
@@ -3153,10 +3153,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       }
       if(flowText)flowText.textContent=!rows.length?'관측 이력 대기 · 첫 관측 이전 구간은 비워 둠':!row?data.historyDate+' · 이 구간 수급 관측 없음':data.historyDate+' · '+(row.previousTs?futuresObservationTime(row.previousTs)+' → ':'')+futuresObservationTime(row.ts)+' 서버 관측 · 선택 구간 증감은 직전 관측 대비'+(row.previousTs?'':' · 첫 관측 또는 관측 공백');
       var kpis=card&&card.querySelector('[data-futures-selected-kpis]');
-      if(kpis)kpis.innerHTML=[['foreign','외국인'],['institution','기관'],['individual','개인']].map(function(actor){
-        var cumulative=row?row[actor[0]]:null,delta=row?row[actor[0]+'Delta']:null;
-        return '<div><span class="hff-actor-'+actor[0]+'">'+actor[1]+'</span><div class="hff-kpi-metric"><small>당일 누적'+(eok?'(억원)':'')+'</small><strong class="'+homeTone(cumulative)+'">'+fmtContract(cumulative)+'</strong></div><div class="hff-kpi-metric"><small>선택 구간 증감'+(eok?'(억원)':'')+'</small><strong class="'+homeTone(delta)+'">'+fmtContract(delta)+'</strong></div></div>';
-      }).join('');
+      if(kpis&&shared.futuresKpis)kpis.innerHTML=shared.futuresKpis(row,{unit:data.unit,tone:homeTone});
       if(card){var index=rows.findIndex(function(r){return r.slot===slot;});card.querySelectorAll('[data-futures-step]').forEach(function(b){b.disabled=!rows.length||(Number(b.dataset.futuresStep)<0?index<=0:index>=rows.length-1);});var latest=card.querySelector('[data-futures-latest]');if(latest)latest.disabled=!rows.length||index>=rows.length-1;}
       if(data.sample&&flowText)flowText.textContent='[샘플 데이터 · 실제 매매 아님] '+flowText.textContent.replace(' 관측',' 예시');
       if(priceText)priceText.textContent=!rows.length?'수급 관측 이력 대기 · 가격과 다른 날짜를 연결하지 않음':!same?'가격·수급 날짜 불일치 · 연동 보류':point?data.historyDate+' · '+futuresObservationTime(point.ts)+' 가격 관측 · '+homeFmt(point.close,2):'같은 구간의 가격 관측 없음';

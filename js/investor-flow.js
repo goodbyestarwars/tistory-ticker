@@ -630,6 +630,18 @@
   }
 
 
+  // 2026-12-23: 선물 3주체 요약 상자(당일 누적·선택 구간 증감) - 홈과 시장지표 선물 화면이 함께 쓴다.
+  function futuresKpis(row, options) {
+    var opts = options || {}, eok = opts.unit === 'eok';
+    var tone = opts.tone || function (v) { return v == null || v === 0 ? '' : v > 0 ? 'hff-up' : 'hff-down'; };
+    var fmt = function (v) { return v == null ? '미집계' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('ko-KR', {maximumFractionDigits:0}); };
+    var metric = function (label, v) { return '<div class="hff-kpi-metric"><small>' + label + (eok ? '(억원)' : '') + '</small><strong class="' + tone(v) + '">' + fmt(v) + '</strong></div>'; };
+    return [['foreign','외국인'],['institution','기관'],['individual','개인']].map(function (a) {
+      return '<div><span class="hff-actor-' + a[0] + '">' + a[1] + '</span>' + metric('당일 누적', row ? row[a[0]] : null)
+        + metric('선택 구간 증감', row ? row[a[0] + 'Delta'] : null) + '</div>';
+    }).join('');
+  }
+
   function futuresActivityTable(rows, options) {
     var opts=options||{}, interval=opts.mode==='interval', data=futuresRows(rows,opts.date);
     function num(v){return v==null?'미집계':Number(v).toLocaleString('ko-KR');}
@@ -709,6 +721,7 @@
     miniBars: miniBars,
     futuresChart: futuresChart,
     futuresRows: futuresRows,
+    futuresKpis: futuresKpis,
     futuresActivityTable: futuresActivityTable,
     futuresActivity: futuresActivity,
     intradayRows: intradayRows,
