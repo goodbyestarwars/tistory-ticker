@@ -5983,6 +5983,8 @@ html:not(.font-gothic) body .account-login-dialog {
 
 /* Home width is the shared 1440px reading width plus the 16px main-layout gutters. */
 body#tt-body-index .main-layout { max-width: calc(var(--home-content-max) + 32px); }
+/* 2026-12-24 사용자 지시 "화면을 좀 더 넓게 쓰던가": PC 홈은 지수 줄·종목판·뉴스가 나란히 서도록 화면 폭을 거의 다 쓴다. */
+@media (min-width: 1101px) { html body#tt-body-index .main-layout { max-width: 2200px; } }
 /* 2026-11-13 사용자 지시 '모든 메뉴 좌우 폭 개선': 넓은 화면(1600px 이상)에서는 공통 읽기 폭 토큰을 화면에 맞춰 넓히고
    (양옆 각 80px·최대 1720px) 모든 화면의 공통 본문 틀(.main-layout, 기본 1380px)도 같은 폭을 쓴다.
    더 넓게 쓰는 종목 작업 화면(1880px)·대화방(1600px)의 자체 지정은 그대로 둔다. 1600px 미만은 기존 폭 그대로. */
