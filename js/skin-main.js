@@ -902,7 +902,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = ASSET_BASE + 'css/market-temp.css?v=' + version;
+      link.href = ASSET_BASE + 'css/market-temp.css?v=20261223-amount-sort' + version;
       link.setAttribute('data-market-temp-css', '1');
       document.head.appendChild(link);
     }
@@ -918,7 +918,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     if (document.querySelector('script[data-market-temp-dynamic]')) return;
     var script = document.createElement('script');
-    script.src = ASSET_BASE + 'js/market-temp.js?v=' + version;
+    script.src = ASSET_BASE + 'js/market-temp.js?v=20261223-amount-sort' + version;
     script.defer = true;
     script.setAttribute('data-market-temp-dynamic', '1');
     script.addEventListener('load', function () {
