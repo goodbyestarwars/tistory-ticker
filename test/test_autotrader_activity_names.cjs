@@ -43,6 +43,7 @@ const functions = [
   '  function pct(',
   '  function tone(',
   '  function loadPositionQuotes(',
+  '  function posActionHtml(',
   '  function positionsHtml(',
   '  function loadKrxMap(',
   '  function krxName(',
@@ -95,6 +96,9 @@ for (const n of ['코웨이', '현대모비스', '하이트진로']) {
 assert.ok(named.includes('<small class="at-sub">021240</small>'));
 assert.ok(named.includes('<small class="at-sub">012330</small>'));
 assert.ok(named.includes('<small class="at-sub">000080</small>'));
+
+// 에이전트가 매도 capability를 알리지 않으면 보유 종목 [매도]는 비활성이어야 한다.
+assert.ok(/data-pos-sell[^>]* disabled/.test(named), 'sell button disabled without capability');
 
 ctx.f.downloadActivity('orders');
 assert.ok(ctx.f.csv().lines[0].includes(',021240,코웨이,매수,'), 'CSV order name');
