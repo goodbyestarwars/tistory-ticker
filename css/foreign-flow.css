@@ -855,6 +855,8 @@ html.dark #foreign-flow .ff-fund-section { border-color: var(--dk-line); backgro
   margin-bottom: 8px;
 }
 #foreign-flow .ff-hint { font-size: 13px; color: #999; }
+/* 2026-12-23 설명·출처 문구는 왼쪽 정렬. 가운데 정렬은 로딩·빈 상태에만 쓴다(UI_GUIDE). */
+#foreign-flow .ff-hint.ff-note { margin: 0 0 8px; padding: 0; text-align: left; font-size: 12px; }
 
 /* ---- 과거 시뮬레이션 탭 ---- */
 
@@ -3305,6 +3307,11 @@ html.dark #foreign-flow .ff-val-legend .is-per::before { background:#6fc2bd; }
 #foreign-flow .ff-val-table { width:100%; border-collapse:collapse; margin:0 0 8px; font-size:12px; font-variant-numeric:tabular-nums; }
 #foreign-flow .ff-val-table th, #foreign-flow .ff-val-table td { padding:4px 6px; border:0; border-bottom:1px solid var(--ui-border,#e5e5ea); text-align:right; }
 #foreign-flow .ff-val-table tr > th:first-child { text-align:left; }
+/* 2026-12-23 재무·투자지표 표 확대(좁은 화면은 7열이 넘치지 않게 유지) */
+@media (min-width: 761px) {
+  #foreign-flow :is(.ff-fund-table, .ff-val-table) { font-size: 14px; }
+  #foreign-flow :is(.ff-fund-table, .ff-val-table) :is(th, td) { padding: 9px 8px; }
+}
 
 /* 외국인 시각 카드 (2026-12-23) */
 #foreign-flow .ff-fv-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 4px 0 10px; }

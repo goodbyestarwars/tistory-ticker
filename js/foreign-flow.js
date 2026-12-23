@@ -3253,7 +3253,7 @@
       + '<tr><th>EPS</th>' + points.map(function (p) { return '<td>' + cell(Math.round(p.eps), '', 0) + '</td>'; }).join('') + '</tr>'
       + '<tr><th>PER</th>' + points.map(function (p) { return '<td>' + cell(p.per, '', 1) + '</td>'; }).join('') + '</tr>'
       + '<tr><th>PBR</th>' + points.map(function (p) { return '<td>' + cell(p.pbr, '', 2) + '</td>'; }).join('') + '</tr></table>'
-      + '<div class="ff-hint">연도 값은 연말 종가, 연간 순이익·자기자본, 현재 발행주식수로 계산한 추정치라 증권사 지표와 다를 수 있습니다. ‘현재’는 시세 응답 값입니다.</div>' + (note || '') + '</div></div>';
+      + '<div class="ff-hint ff-note">연도 값은 연말 종가, 연간 순이익·자기자본, 현재 발행주식수로 계산한 추정치라 증권사 지표와 다를 수 있습니다. ‘현재’는 시세 응답 값입니다.</div>' + (note || '') + '</div></div>';
   }
 
   function loadValuationChart_(box, res) {
@@ -3285,7 +3285,7 @@
           } };
         }
         var points = valuationSeries_(base, daily);
-        var note = preferred ? '<div class="ff-hint">우선주는 보통주 실적(EPS·BPS)에 우선주 주가를 적용한 값입니다.</div>' : '';
+        var note = preferred ? '<div class="ff-hint ff-note">우선주는 보통주 실적(EPS·BPS)에 우선주 주가를 적용한 값입니다.</div>' : '';
         var drawn = 0;
         function draw() {
           var width = mount.clientWidth;
@@ -3313,7 +3313,7 @@
     return '<div class="ff-fund-grid">' + rows.map(function (r) {
       return '<div class="ff-fund-cell"><span class="ff-fund-label">' + r[0] + '</span><span class="ff-fund-val">' + r[1] + '</span></div>';
     }).join('') + '</div>'
-      + '<div class="ff-hint">PER·PBR·EPS는 시세 응답 기준(결산 기준일 별도), 공시 BPS는 지배주주 자기자본÷(발행주식 − 자기주식)'
+      + '<div class="ff-hint ff-note">PER·PBR·EPS는 시세 응답 기준(결산 기준일 별도), 공시 BPS는 지배주주 자기자본÷(발행주식 − 자기주식)'
       + (quarter && dartBps == null ? ' — 근거 데이터가 부족해 공시 BPS는 표시하지 않습니다.' : '') + '</div>';
   }
 
@@ -3428,7 +3428,7 @@
     return '<div class="ff-fund-table-wrap"><table class="ff-fund-table"><thead><tr>'
       + '<th>연도</th><th>매출액</th><th>영업이익</th><th>순이익</th><th>영업이익률</th><th>순이익률</th><th>ROE</th><th>ROA</th><th>부채비율</th>'
       + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
-      + '<div class="ff-hint">' + escapeHtml(ytdNote) + '</div>';
+      + '<div class="ff-hint ff-note">' + escapeHtml(ytdNote) + '</div>';
   }
 
   var TREND_NEUTRAL_COLOR = '#9ca3af';
@@ -3530,7 +3530,7 @@
     var warn = '';
     if (disc && disc.status === 'pending') warn = ' <b>더 최신 정기공시가 확인되어 갱신 대기 중입니다.</b>';
     else if (disc && disc.status === 'unverified') warn = ' 최신 공시 여부는 확인하지 못했습니다.';
-    return '<div class="ff-hint ff-fund-basis">' + escapeHtml(parts.join(' · ')) + warn + '</div>';
+    return '<div class="ff-hint ff-note ff-fund-basis">' + escapeHtml(parts.join(' · ')) + warn + '</div>';
   }
 
   function buildQuarterBlock(q, fundamentalsMeta) {

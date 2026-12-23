@@ -35,6 +35,7 @@
 
 - 글꼴은 두 가지다. 제목은 `var(--font-serif)`(Noto Serif KR, 굵기 700), 본문·숫자·버튼은 `var(--font-ui)`(Pretendard Variable). 글꼴 이름을 직접 적지 않는다.
 - 페이지 제목 `--ui-title-size` 24px(모바일 22px), 카드·구역 제목 `--ui-section-size` 17px, 본문 14px, 날짜·보조 문구 12px.
+- 설명·주석·출처 문구는 왼쪽 정렬한다. 가운데 정렬은 로딩·빈 상태 안내에만 쓴다.
 - 숫자 열은 오른쪽 정렬에 `font-variant-numeric: tabular-nums`를 쓴다.
 
 ### 4. 간격·모서리·면
