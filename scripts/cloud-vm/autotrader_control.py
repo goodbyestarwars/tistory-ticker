@@ -514,6 +514,7 @@ def sanitize_account(raw, now):
         return out
     return {'asOf': as_of or None, 'ageSec': age, 'stale': age is None or age > ACCOUNT_STALE_SEC,
             'orderable': _int(raw.get('orderable')),
+            'realized': _int(raw.get('realized')), 'estAsset': _int(raw.get('estAsset')),
             'holdings': rows('holdings', (('code', 's'), ('name', 's'), ('qty', 'i'), ('sellable', 'i'), ('avg', 'i'), ('price', 'i'))),
             'pending': rows('pending', (('code', 's'), ('name', 's'), ('side', 's'), ('qty', 'i'), ('remain', 'i'), ('price', 'i'),
                                         ('status', 's'), ('time', 's')))}
