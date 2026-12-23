@@ -20,6 +20,8 @@ import kiwoom_client
 import kis_client
 
 
+import market_clock
+
 logger = logging.getLogger('us_stocks')
 
 SYMBOL_RE = re.compile(r'^[A-Z][A-Z0-9.\-^=]{0,11}$')
@@ -865,6 +867,30 @@ def _kis_quote(symbol):
         except Exception as exc:
             last_error = exc
     raise UsStockUnavailable('한국투자증권 미국주식 현재가 조회 실패') from last_error
+
+
+# 2026-12-24 사용자 요청: 홈 ETF 표 '지금' 칸을 정규장에도 채운다(네이버가 아니라 KIS). 보는 사람이 있을 때만, 60초에 한 번.
+_etf_now_lock = threading.Lock()
+_etf_now_slot = {'at': 0.0, 'data': {}}
+
+
+def regular_etf_now(symbols):
+    """정규장 중 {심볼: {price, rate}}(전일 종가 대비). 정규장이 아니면 None, 실패한 종목은 뺀다."""
+    if market_clock.us_equity_session()['phase'] != 'regular':
+        return None
+    with _etf_now_lock:
+        if time.time() - _etf_now_slot['at'] < 60:
+            return _etf_now_slot['data']
+        data = {}
+        for symbol in symbols:
+            try:
+                q = _kis_quote(symbol)
+                if q.get('price') and q.get('change_rate') is not None:
+                    data[symbol] = {'price': q['price'], 'rate': round(q['change_rate'], 2)}
+            except Exception as exc:
+                logger.warning('regular ETF quote unavailable: %s %s', symbol, type(exc).__name__)
+        _etf_now_slot.update(at=time.time(), data=data)
+        return data
 
 
 def _with_session_comparison(data, metadata=None):

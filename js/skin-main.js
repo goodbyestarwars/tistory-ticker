@@ -1678,11 +1678,20 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 2026-12-09 사용자 결정: 상단 ETF 카드 대신 표 '지금' 열. 같은 /futures 응답의 ETF 현재가를(2026-12-10 DIA·IWM·SCHD·TLT·GLD 추가)
     // 표의 직전 종가(close)와 비교한다. 관측이 그 종가 이후가 아니거나 30분 넘게 오래되면 '–'(0으로 꾸미지 않음).
     var homeUsEtfCloses = {};
+    var homeUsEtfLive = null; // 정규장: 서버가 KIS 현재가를 붙여 준다({at, items}).
+    var homeUsEtfTimer = 0;
     function fillHomeEtfNow() {
       var cells = document.querySelectorAll('[data-etf-now]');
       if (!cells || !cells.length) return;
       Array.prototype.forEach.call(cells, function (cell) {
         var sym = cell.getAttribute('data-etf-now'), base = homeUsEtfCloses[sym];
+        var live = homeUsEtfLive && Date.now() - homeUsEtfLive.at < 300000 ? homeUsEtfLive.items[sym] : null;
+        if (live) {
+          cell.textContent = window.NineUI.signedPercent(live.rate);
+          cell.className = live.rate > 0 ? 'home-positive' : live.rate < 0 ? 'home-negative' : 'home-neutral';
+          cell.title = '정규장 KIS 현재가 ' + live.price + ' · 전일 종가 대비(지연 가능)';
+          return;
+        }
         var item = latestFuturesBySymbol && latestFuturesBySymbol[sym];
         var price = item ? homeNum(item.price) : null, at = item ? Date.parse(item.source_at) : NaN;
         var ok = base && Number.isFinite(price) && price > 0 && Number.isFinite(at)
@@ -1697,7 +1706,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
     // 주요 ETF 수익률(미국 모드). 일봉 기준이라 10분 안에는 다시 부르지 않는다. 실패하면 칸을 숨긴 채 둔다.
     function loadHomeUsEtfs(box) {
-      if (Date.now() - homeUsEtfsAt < 600000 && box.getAttribute('data-loaded') === '1') { box.hidden = false; return; }
+      if (Date.now() - homeUsEtfsAt < (homeUsEtfLive ? 55000 : 600000) && box.getAttribute('data-loaded') === '1') { box.hidden = false; return; }
       homeUsEtfsAt = Date.now();
       window.NineHttp.json('https://goodbyestar.cloud/us-etf-returns').then(function (env) {
         var d = env && env.data ? env.data : env;
@@ -1707,6 +1716,17 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         function pct(v) { return window.NineUI.signedPercent(v); }
         function tone(v) { return v > 0 ? 'home-positive' : v < 0 ? 'home-negative' : 'home-neutral'; }
         homeUsEtfCloses = {};
+        homeUsEtfLive = null;
+        if (d.live) {
+          homeUsEtfLive = { at: Date.now(), items: {} };
+          items.forEach(function (it) { if (it.now) homeUsEtfLive.items[it.symbol] = it.now; });
+        }
+        // 정규장에는 1분마다 다시 받는다. 화면이 가려져 있으면 건너뛴다.
+        clearTimeout(homeUsEtfTimer);
+        if (d.live) homeUsEtfTimer = setTimeout(function again() {
+          if (document.hidden || box.hidden) { homeUsEtfTimer = setTimeout(again, 60000); return; }
+          loadHomeUsEtfs(box);
+        }, 60000);
         items.forEach(function (it) { if (it && it.symbol && it.close > 0) homeUsEtfCloses[it.symbol] = { close: Number(it.close), date: it.date }; });
         list.innerHTML = items.map(function (it) {
           var title = (it.symbol || '') + ' ' + (it.name || '') + ' · 1주 ' + pct(it.return1w)
@@ -1721,7 +1741,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
             + '<td class="' + tone(it.returnYtd) + '">' + pct(it.returnYtd) + '</td></tr>';
         }).join('');
         var meta = box.querySelector('[data-home-us-etfs-meta]');
-        if (meta && d.date) meta.textContent = d.date.slice(5).replace('-', '.') + ' 미국 종가' + (d.final === false ? '(잠정)' : '') + ' · 1일 · 1개월 · 3개월 · 6개월 · 연초 이후';
+        if (meta && d.date) meta.textContent = d.date.slice(5).replace('-', '.') + (d.live ? ' 미국 장중' : ' 미국 종가' + (d.final === false ? '(잠정)' : '')) + ' · 1일 · 1개월 · 3개월 · 6개월 · 연초 이후';
         box.setAttribute('data-loaded', '1');
         fillHomeEtfNow();
         box.hidden = !homeShowsUs; // 응답이 오는 사이 국내 탭으로 바뀌었으면 숨긴 채 둔다

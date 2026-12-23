@@ -3630,7 +3630,11 @@ def us_sector_rotation_endpoint(request: Request):
 def us_etf_returns_endpoint(request: Request):
     """홈 미국 시장 카드 아래 주요 ETF 수익률(1일·1주·1개월·연초 이후, 2026-10-04). 15분 캐시."""
     _check_rate_limit('us_etf_returns', request, max_per_window=60)
-    return envelope(_us_etf_payload('returns'))
+    payload = _us_etf_payload('returns')
+    live = us_stocks.regular_etf_now([it['symbol'] for it in payload.get('items') or []])
+    if live is not None:
+        payload = dict(payload, live=True, items=[dict(it, now=live.get(it['symbol'])) for it in payload.get('items') or []])
+    return envelope(payload)
 
 
 @app.get('/sector-rotation')
