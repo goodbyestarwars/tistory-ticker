@@ -80,6 +80,7 @@ import public_data
 import binance_flow
 import volume_surge_live
 import gap_shadow
+import volume_dip_shadow
 import volume_accumulation
 import hour_candidates
 import hour_validation
@@ -4896,6 +4897,13 @@ def gap_shadow_endpoint(request: Request):
     """
     _check_rate_limit('gap_shadow', request, max_per_window=30)
     return envelope(gap_shadow.get_payload())
+
+
+@app.get('/volume-dip-shadow')
+def volume_dip_shadow_endpoint(request: Request):
+    """거래량 폭발 뒤 눌림 매수 모의 기록(2026-12-24~)의 규칙·성과·최근 기록. 저장 파일만 읽는다. 주문 없음."""
+    _check_rate_limit('volume_dip_shadow', request, max_per_window=30)
+    return envelope(volume_dip_shadow.get_payload())
 
 
 @app.get('/api/circuit-breaker')

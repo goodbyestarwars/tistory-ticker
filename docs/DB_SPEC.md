@@ -18,6 +18,8 @@
 
 `scripts/cloud-vm/gap_shadow.db`(`gap_shadow.py`, 저장소 제외 `*.db`)의 `gap_shadow_signal`은 `(trading_date, code)`당 첫 신호 1행이다. `volume_surge_live`가 30초마다 받는 KIS 순위 행만 재사용하며(추가 외부 호출 없음) 주문·계좌·토큰은 저장하지 않는다. 기존 `openingGap` 검색기와 추적 통계는 건드리지 않는다.
 
+`volume_dip_shadow.json`(`volume_dip_shadow.py`, 저장소 제외, DB 아님)은 2026-12-24부터 쌓는 거래량 폭발 뒤 눌림 매수 모의 기록이다. `/var/lib/minute_lab` 1분봉만 읽어 `(date, code, group)`당 1행을 남기고, 끝난 행은 바꾸지 않는다. 주문 연결 없음.
+
 `scripts/cloud-vm/support_breakout_shadow.db`(`support_breakout_shadow.py`, 저장소 제외 `*.db`)는 2026-11-26 연구 전용 기록이다. `sbs_day`(날짜별 후보 생성 상태)·`sbs_candidate`(장 시작 전 확정한 지지·거래량·전일 고가 돌파 후보와 판정 근거, 사후 D0~D3 일봉)·`sbs_obs`(`(trading_date, slot, code)`당 5분 관측: 시가·고가·저가·현재가·누적 거래량/대금, armed 종목은 KIS 체결강도·10호가 잔량). 결측은 NULL이며 0으로 채우지 않는다. 주문·계좌·토큰은 저장하지 않고 기존 검색기·`gap_shadow`와 섞지 않는다. 설계·사전 판정 기준은 `docs/SUPPORT_BREAKOUT_SHADOW_2026-11-26.md`.
 
 - 규칙(사전 고정): 시초 관측가=09:00~09:03 첫 관측(누적 거래량>0), 갭 +1~+8%, 시초 범위=09:00~09:05 관측가 고저, 신호=09:05~14:00 첫 폴링에서 현재가>범위 고가·현재가≥시초 관측가·누적 거래량/전일 거래량≥5%, 가상 진입=신호 **다음** 폴링 관측가, 손절 후보=범위 저가, 손절폭>4%이면 `risk_ok=0`.
