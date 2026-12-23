@@ -376,6 +376,36 @@ api_deploy_window_protected() {
   [ "$kst_dow" -le 5 ] && [ "$kst_hm" -ge 800 ] && [ "$kst_hm" -lt 2000 ]
 }
 
+# 2026-12-24: 거래량 폭발 뒤 눌림 매수 모의 기록(주문 없음). kiwoom-minutedaily가 그날 1분봉을 다 받은 뒤에만
+# 하루 한 번 돈다. 저장된 파일만 읽어 외부 호출이 없고, 실패하면 한 시간 뒤 다시 시도한다.
+run_volume_dip_shadow_if_due() {
+  local source="/var/lib/minute_lab/daily_status.json"
+  local marker="$APP_DIR/.volume_dip_shadow_source.sha256"
+  local failed="$APP_DIR/.volume_dip_shadow.failed"
+  local current
+  if [ ! -r "$source" ] || [ ! -f "$APP_DIR/volume_dip_shadow.py" ] || api_deploy_window_protected; then
+    return 0
+  fi
+  current="$(cat "$source" "$APP_DIR/volume_dip_shadow.py" | sha256sum | cut -d' ' -f1)"
+  if [ "$(cat "$marker" 2>/dev/null || echo "")" = "$current" ] \
+      || [ -n "$(find "$failed" -mmin -60 2>/dev/null)" ]; then
+    return 0
+  fi
+  (
+    flock -n 212 || exit 0
+    if nice -n 15 timeout --signal=TERM --kill-after=30s 20m "$PYTHON" "$APP_DIR/volume_dip_shadow.py"; then
+      printf '%s\n' "$current" > "$marker.tmp"
+      mv "$marker.tmp" "$marker"
+      rm -f "$failed"
+    else
+      touch "$failed"
+      echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) 거래량 눌림 모의 기록 실패: 한 시간 뒤 재시도" >&2
+    fi
+  ) 200>&- 212>"$APP_DIR/.volume_dip_shadow.lock" >>"$APP_DIR/volume-dip-shadow.log" 2>&1 &
+  disown
+  return 0
+}
+
 deploy_pending_revision() {
 if [ "$LAST_DEPLOYED" != "$REMOTE" ]; then
   # 직전 배포 SHA를 모르거나(첫 실행·파일 유실) 이 체크아웃에 없는 커밋이면 판단할 수
@@ -449,6 +479,7 @@ run_price_recap_cleanup_once || true
 ensure_volume_breakout_timer || true
 stop_piled_up_scans_once || true
 ensure_scan_timers_current || true
+run_volume_dip_shadow_if_due || true
 
 # 2026-08-03: 주요 엔드포인트 로컬 응답시간을 5분마다 기록(GET /health/latency로 노출) -
 # VM 장애 진단 때 "느려진 것 같다"를 매번 SSH로 curl -w 재던 걸 자동화한 것. 엔드포인트가

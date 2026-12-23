@@ -74,7 +74,7 @@ RESTRICTED_PREFIXES = (
     '/_diag', '/daily-scan-batch', '/invest-signal', '/pattern-scan', '/strategy-scan',
     '/strategy-scan-batch', '/scan-performance', '/scan-performance-public', '/sector-rotation',
     '/pattern-tracks', '/home-session-chart', '/money-picks', '/theme-list', '/theme-stocks',
-    '/theme-flow', '/hour-direction', '/hour-candidates', '/volume-surge-live', '/gap-shadow',
+    '/theme-flow', '/hour-direction', '/hour-candidates', '/volume-surge-live', '/gap-shadow', '/volume-dip-shadow',
     '/market-rank', '/market-participation', '/market-board', '/order-book', '/stock-members',
     '/investor-trend', '/week52-batch', '/news-momentum', '/option-flow', '/industry-flow',
     '/binance-kr-equity', '/market-temp', '/watchlist/disclosures', '/futures',
