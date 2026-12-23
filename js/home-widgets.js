@@ -186,6 +186,12 @@
 
   // ---- 실시간 체결가(WebSocket, js/watchlist.js와 동일 패턴) ----
 
+  // 2026-12-23 홈 정리: 증권사가 거의 매일 내는 파생결합상품 발행 서류 등은 홈 공시에서 뺀다(원문은 종목 화면에 그대로 있다).
+  var ROUTINE_DISCLOSURE = /일괄신고|투자설명서|증권발행실적보고서|효력발생안내|파생결합|주가연계|\b(ELS|DLS|ELB|DLB)\b/;
+  function isRoutineDisclosure(item) {
+    return ROUTINE_DISCLOSURE.test(String(item && item.title || ''));
+  }
+
   function shortDisclosure(title) {
     var rules = [
       { terms: ['잠정실적', '영업(잠정)실적'], label: '잠정실적' },
@@ -675,7 +681,7 @@
     })
       .then(function (payload) {
         var data = payload && payload.data ? payload.data : {};
-        var items = Array.isArray(data.items) ? data.items : [];
+        var items = (Array.isArray(data.items) ? data.items : []).filter(function (item) { return !isRoutineDisclosure(item); });
         var watchlistCount = Number(data.watchlistCount || 0);
         setDisclosureHeader('domestic', '최근 7일 · ' + items.length + '건');
         renderDisclosures(items, watchlistCount

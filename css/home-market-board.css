@@ -1111,3 +1111,8 @@ body#tt-body-index .home-editorial-page .home-market-switch button[data-world-ma
   body#tt-body-index .home-editorial-page .home-market-switch button[data-world-markets-open],
   body#tt-body-index .home-editorial-page .home-market-switch button[data-world-markets-open] svg { transition: none; }
 }
+
+/* 2026-12-23 홈 정리: 접힌 출처·관측 안내 */
+.home-note { cursor: help; }
+.home-note i { font-style: normal; opacity: .7; }
+.home-note.is-open::after { content: attr(title); display: block; margin-top: 2px; white-space: normal; }
