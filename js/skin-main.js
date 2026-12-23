@@ -1514,7 +1514,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261223-price-gap';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-toss-layout';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -3356,6 +3356,46 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       el.title = full;
     }
 
+    // 2026-12-23 사용자 요청(토스증권 홈 화면 예시): PC 첫 줄에 지수·환율·원자재를 한 번에 보인다. 값은 지수 카드와 같은 /futures 응답.
+    var HOME_TICKER = {
+      domestic: ['KOSPI', 'KOSDAQ', 'NASDAQ_INDEX', 'WTI', 'KOSPI200_NIGHT', 'SP500_INDEX', 'GOLD', 'USDKRW', 'SOX', 'BTC'],
+      us: ['NASDAQ_INDEX', 'SP500_INDEX', 'KOSPI', 'US10Y', 'SOX', 'USDKRW', 'WTI', 'NASDAQ100', 'VIX', 'GOLD']
+    };
+    var HOME_TICKER_NAMES = { KOSPI: '코스피', KOSDAQ: '코스닥', KOSPI200_NIGHT: '코스피200 야간선물', NASDAQ_INDEX: '나스닥',
+      SP500_INDEX: 'S&P 500', SOX: '필라델피아 반도체', NASDAQ100: '나스닥 100 선물', USDKRW: '달러 환율', VIX: 'VIX',
+      WTI: 'WTI 원유', GOLD: '금', BTC: '비트코인', US10Y: '미국 10년물' };
+    function homeTickerSpark(rows) {
+      var values = (rows || []).slice(-20).map(function (row) { return Number(row && row.close); }).filter(function (v) { return isFinite(v) && v > 0; });
+      if (values.length < 2) return '';
+      var min = Math.min.apply(null, values), span = Math.max.apply(null, values) - min || 1;
+      var points = values.map(function (v, i) { return (i * 100 / (values.length - 1)).toFixed(1) + ',' + (27 - (v - min) * 24 / span).toFixed(1); }).join(' ');
+      var tone = values[values.length - 1] >= values[0] ? 'home-positive' : 'home-negative';
+      return '<svg class="' + tone + '" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + points + '"/></svg>';
+    }
+    function renderHomeTicker(bySymbol, market) {
+      var grid = dashboardSection.querySelector('.home-widget-grid');
+      if (!grid || selectedPanel) return;
+      var box = grid.querySelector('[data-home-ticker]');
+      if (!box) {
+        box = document.createElement('section');
+        box.className = 'home-ticker ui-content-block';
+        box.setAttribute('data-home-ticker', '');
+        box.setAttribute('aria-label', '주요 지수 · 최근 20거래일 흐름');
+        grid.insertBefore(box, grid.firstChild);
+      }
+      box.innerHTML = HOME_TICKER[market === 'us' ? 'us' : 'domestic'].map(function (symbol, index) {
+        var item = bySymbol[symbol] || {};
+        var price = homeNum(item.price), change = homeNum(item.change), rate = homeNum(item.change_rate);
+        var sign = change > 0 ? '+' : change < 0 ? '−' : '';
+        return '<a class="home-ticker-item' + (index ? '' : ' is-main') + '" href="/pages/kospi-futures" title="최근 20거래일 흐름">'
+          + '<span class="home-ticker-chart">' + homeTickerSpark(item.chart) + '</span>'
+          + '<span class="home-ticker-text"><b>' + HOME_TICKER_NAMES[symbol] + '</b>'
+          + '<strong>' + (price == null ? '-' : price.toLocaleString('ko-KR', { maximumFractionDigits: 2 })) + '</strong>'
+          + '<em class="' + homeTone(change) + '">' + (change == null || rate == null ? '-'
+            : sign + Math.abs(change).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + ' (' + Math.abs(rate).toFixed(2) + '%)') + '</em></span></a>';
+      }).join('');
+    }
+
     function renderHomeIndices(items) {
       var session = homeMarketSession();
       applyHomeMarketSession(session);
@@ -3366,6 +3406,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         if (item.equity_monitor && item.equity_monitor.session_chart) homeSessionCharts[item.symbol] = item.equity_monitor.session_chart;
       });
       latestHomeIndices = items || [];
+      renderHomeTicker(bySymbol, session.market);
       renderMarketParticipation();
       if (session.market === 'domestic') renderDomesticDirection(homeDomesticMarketTemp);
       if (session.market === 'us' && latestUsBoardData) renderUsMarketSummary(latestUsBoardData);
