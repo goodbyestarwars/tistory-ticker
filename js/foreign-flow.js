@@ -3207,8 +3207,10 @@
 
   // viewBox를 실제 표시 폭에 맞춘다. 고정 폭을 width:100%로 늘리면 넓은 화면에서 글자·점이 커지고,
   // 상한을 두면 다른 그래프와 달리 칸의 일부만 쓴다.
-  function buildValuationChart_(points, width) {
-    var W = Math.max(280, Math.round(width) || 640), H = 190, left = 52, right = 34, top = 10, bottom = 22;
+  function buildValuationChart_(points, width, note) {
+    // 넓은 칸은 그래프와 표를 반씩 나란히 둔다.
+    var two = width >= 720;
+    var W = Math.max(280, Math.round(two ? (width - 20) / 2 : width) || 640), H = 190, left = 52, right = 34, top = 10, bottom = 22;
     var plotW = W - left - right, plotH = H - top - bottom;
     var epsMax = Math.max.apply(null, points.map(function (p) { return p.eps; }).concat([1]));
     var epsMin = Math.min.apply(null, points.map(function (p) { return p.eps; }).concat([0]));
@@ -3245,13 +3247,13 @@
       out += '<path class="ff-val-line is-' + key + '" d="' + path + '"/>' + dots;
     });
     function cell(v, suffix, digits) { return v == null || !isFinite(v) ? '-' : v.toLocaleString('ko-KR', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + suffix; }
-    return '<div class="ff-val-box"><div class="ff-val-legend"><span class="is-eps">EPS</span><span class="is-per">PER</span><span class="is-pbr">PBR</span></div>'
-      + '<svg class="ff-val-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="연도별 EPS, PER, PBR">' + out + '</svg>'
-      + '<table class="ff-val-table"><tr><th></th>' + points.map(function (p) { return '<th>' + p.label + '</th>'; }).join('') + '</tr>'
+    return '<div class="ff-val-box' + (two ? ' is-two' : '') + '"><div><div class="ff-val-legend"><span class="is-eps">EPS</span><span class="is-per">PER</span><span class="is-pbr">PBR</span></div>'
+      + '<svg class="ff-val-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="연도별 EPS, PER, PBR">' + out + '</svg></div>'
+      + '<div><table class="ff-val-table"><tr><th></th>' + points.map(function (p) { return '<th>' + p.label + '</th>'; }).join('') + '</tr>'
       + '<tr><th>EPS</th>' + points.map(function (p) { return '<td>' + cell(Math.round(p.eps), '', 0) + '</td>'; }).join('') + '</tr>'
       + '<tr><th>PER</th>' + points.map(function (p) { return '<td>' + cell(p.per, '', 1) + '</td>'; }).join('') + '</tr>'
       + '<tr><th>PBR</th>' + points.map(function (p) { return '<td>' + cell(p.pbr, '', 2) + '</td>'; }).join('') + '</tr></table>'
-      + '<div class="ff-hint">연도 값은 연말 종가, 연간 순이익·자기자본, 현재 발행주식수로 계산한 추정치라 증권사 지표와 다를 수 있습니다. ‘현재’는 시세 응답 값입니다.</div></div>';
+      + '<div class="ff-hint">연도 값은 연말 종가, 연간 순이익·자기자본, 현재 발행주식수로 계산한 추정치라 증권사 지표와 다를 수 있습니다. ‘현재’는 시세 응답 값입니다.</div>' + (note || '') + '</div></div>';
   }
 
   function loadValuationChart_(box, res) {
@@ -3289,7 +3291,7 @@
           var width = mount.clientWidth;
           if (drawn && (!width || Math.abs(width - drawn) < 2)) return;
           drawn = width || window.innerWidth - 64;
-          mount.innerHTML = buildValuationChart_(points, drawn) + note;
+          mount.innerHTML = buildValuationChart_(points, drawn, note);
         }
         if (points.length < 2) { mount.innerHTML = ''; return; }
         draw();
