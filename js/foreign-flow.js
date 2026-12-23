@@ -2223,8 +2223,6 @@
 
     html += '<div class="ff-view" id="ffViewFlow" hidden>';
     html += buildFlowCard(data);
-    html += '<div class="ff-extra-card ff-fv-card"><div class="ff-extra-card-title">🌐 외국인 시각 (달러 기준)</div>'
-      + '<div data-ff-foreign-view><div class="ff-hint">환율을 불러오는 중...</div></div></div>';
     html += '<div class="ff-extra ff-members" data-ff-members hidden></div>';
     html += buildFlowExtraSections(entry, latest && latest.close);
     html += '</div>';
@@ -2242,7 +2240,6 @@
     if (global.NineUI.chartOptions) global.NineUI.chartOptions(box);
     if (!selectedIsEtf) { loadCompanyProfile(box, data.code); loadStockStory(box, data.code, selectedIsEtf ? null : swingViewModel_(data, entry, techScore, fundamentals, chartData), chartData, data.name, { entry: entry, flow: data.flowUnavailable ? null : data }); }
     loadStockMembers_(box, data.code);
-    loadForeignView(box, data, chartData);
     var companyFund = box.querySelector('#ffViewFundamentals');
     if (companyFund) loadFundamentals(companyFund, data.code, data.name);
 
@@ -4552,159 +4549,6 @@
 
   function buildFlowChartsWrap(daily) {
     return '<div id="ffFlowChartsWrap">' + buildFlowChartsInner(daily) + '</div>';
-  }
-
-  // ---- 외국인 시각 카드 (2026-12-23): 외국인은 원화가 아니라 달러로 손익을 본다. 환율을 곱한 달러 환산 수익률,
-  // 유동성(거래대금), 외국인 순매매 강도, 보유율 변화, 지분 한도 소진율(한도 종목만)을 한 카드에 모은다.
-  var usdRatePromise = null;
-
-  function fetchUsdRates() {
-    if (usdRatePromise) return usdRatePromise;
-    usdRatePromise = fetchJson(KIWOOM_VM_URL + '/fx-rates/history?cur=USD&range=1y').then(function (envelope) {
-      var data = envelope && envelope.data ? envelope.data : envelope;
-      var points = (data && data.points || []).filter(function (p) { return p && finiteNumber(p[1]) > 0; });
-      if (!points.length) throw new Error('no usd rate');
-      return points;
-    }).catch(function (err) { usdRatePromise = null; throw err; });
-    return usdRatePromise;
-  }
-
-  // 해당일 또는 그 직전 고시환율. 추이 시작보다 7일 넘게 앞선 날짜는 값 없음(추정하지 않는다).
-  function usdRateOn(points, date) {
-    var found = null;
-    for (var i = 0; i < points.length && points[i][0] <= date; i++) found = points[i];
-    if (!found && (new Date(points[0][0]) - new Date(date)) / 86400000 <= 7) found = points[0];
-    return found ? { date: found[0], rate: Number(found[1]) } : null;
-  }
-
-  function foreignViewStats(flowDaily, chartDaily, points) {
-    var prices = (chartDaily || []).filter(function (d) { return d && d.date && finiteNumber(d.close) > 0; })
-      .slice().sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
-    if (!prices.length) return null;
-    var last = prices[prices.length - 1];
-    var fxNow = usdRateOn(points, String(last.date).slice(0, 10));
-    if (!fxNow) return null;
-    var returns = [['1개월', 20], ['3개월', 60], ['1년', 240]].map(function (spec) {
-      var base = prices[prices.length - 1 - spec[1]];
-      var fxThen = base && usdRateOn(points, String(base.date).slice(0, 10));
-      if (!fxThen) return null;
-      var krw = last.close / base.close - 1;
-      var fx = fxNow.rate / fxThen.rate - 1; // +면 원화 약세
-      return { label: spec[0], krw: krw * 100, fx: fx * 100, usd: ((1 + krw) / (1 + fx) - 1) * 100 };
-    }).filter(Boolean);
-
-    var flows = (flowDaily || []).filter(Boolean); // 최신일이 앞
-    var recent = flows.slice(0, 20).filter(function (d) { return finiteNumber(d.volume) > 0 && finiteNumber(d.close) > 0; });
-    var turnover = null, intensity = null;
-    if (recent.length >= 10) {
-      turnover = recent.reduce(function (sum, d) { return sum + d.volume * d.close; }, 0) / recent.length;
-      var both = recent.filter(function (d) { return finiteNumber(d.foreign_net) != null; });
-      var vol = both.reduce(function (sum, d) { return sum + Number(d.volume); }, 0);
-      if (both.length >= 10 && vol) intensity = both.reduce(function (sum, d) { return sum + Number(d.foreign_net); }, 0) / vol * 100;
-    }
-    function ratioChange(days) {
-      var now = flows[0] && finiteNumber(flows[0].foreign_ratio);
-      var then = flows[days] && finiteNumber(flows[days].foreign_ratio);
-      return now != null && then != null ? now - then : null;
-    }
-    var ratio = flows[0] ? finiteNumber(flows[0].foreign_ratio) : null;
-    var limit = flows[0] ? finiteNumber(flows[0].foreign_limit_ratio) : null;
-    return { priceDate: String(last.date).slice(0, 10), lastClose: last.close, usdPrice: last.close / fxNow.rate, fx: fxNow, returns: returns,
-      turnover: turnover, intensity: intensity, ratio: ratio, ratioChange20: ratioChange(20), ratioChange60: ratioChange(60),
-      // 한도가 없는 종목은 소진율이 보유율과 같다 - 한도 종목(통신·전력·항공 등)만 보여준다.
-      limitUsed: ratio != null && limit != null && limit - ratio > 0.5 ? limit : null };
-  }
-
-  function signedPct(value, unit) {
-    if (value === null || value === undefined || !isFinite(value)) return '-';
-    return (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(2) + (unit || '%');
-  }
-
-  function buildForeignViewHtml(s) {
-    if (!s) return '<div class="ff-hint">환율이나 가격 자료가 부족해 계산하지 못했습니다.</div>';
-    var tone = function (v) { return v > 0 ? 'ff-fv-up' : v < 0 ? 'ff-fv-down' : ''; };
-    var rows = s.returns.map(function (r) {
-      return '<tr><td class="ff-td-label">' + r.label + '</td>'
-        + '<td class="' + tone(r.krw) + '">' + signedPct(r.krw) + '</td>'
-        + '<td class="' + tone(r.fx) + '">' + signedPct(r.fx) + '</td>'
-        + '<td class="' + tone(r.usd) + '"><b>' + signedPct(r.usd) + '</b></td></tr>';
-    }).join('');
-    function stat(label, value, note) {
-      return '<div class="ff-fv-stat"><span>' + label + '</span><strong>' + value + '</strong>' + (note ? '<small>' + note + '</small>' : '') + '</div>';
-    }
-    var stats = stat('달러 환산 주가', '$' + s.usdPrice.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 }),
-      '1달러 ' + s.fx.rate.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '원');
-    if (s.turnover != null) {
-      stats += stat('하루 평균 거래대금(20일)', fmtKrw(s.turnover).replace('+', ''),
-        '약 ' + (s.turnover / s.fx.rate / 1e6).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '백만 달러');
-    }
-    if (s.intensity != null) stats += stat('외국인 순매매 강도(20일)', signedPct(s.intensity), '거래량 대비 순매수 비중');
-    if (s.ratio != null) {
-      stats += stat('외국인 보유율', s.ratio.toFixed(2) + '%',
-        '20일 ' + signedPct(s.ratioChange20, '%p') + ' · 60일 ' + signedPct(s.ratioChange60, '%p'));
-    }
-    if (s.limitUsed != null) stats += stat('지분 한도 소진율', s.limitUsed.toFixed(2) + '%', '외국인 보유 한도가 있는 종목');
-    return '<div class="ff-fv-stats">' + stats + '</div>'
-      + (rows ? '<table class="ff-table ff-fv-table"><thead><tr><th>기간</th><th>원화 주가</th><th>원/달러</th><th>달러 환산</th></tr></thead><tbody>'
-        + rows + '</tbody></table>' : '')
-      + '<div class="ff-footnote">※ 원/달러가 +면 원화 약세(외국인에게 손실 요인)입니다. 환율은 한국수출입은행 일별 매매기준율('
-      + escapeHtml(s.fx.date) + '), 주가는 ' + escapeHtml(s.priceDate) + ' 기준이며 배당·세금·환전비용은 빼지 않았습니다.</div>';
-  }
-
-  // 외국인 평균 매매가 추정. 거래 체결가는 공개되지 않으므로 순매수일(순매도일)의 종가를 순매매 수량으로 가중 평균한다.
-  // 달러가는 그날 환율로 바꿔 평균한다. 환율이 하루라도 없으면 달러가는 비운다.
-  function foreignAvgPrice(daily, points, days) {
-    if (!daily || daily.length < days) return null;
-    var side = { buy: { q: 0, krw: 0, usd: 0, fx: true }, sell: { q: 0, krw: 0, usd: 0, fx: true } };
-    daily.slice(0, days).forEach(function (d) {
-      var net = d && finiteNumber(d.foreign_net), close = d && finiteNumber(d.close);
-      if (!net || !(close > 0)) return;
-      var t = net > 0 ? side.buy : side.sell, q = Math.abs(net);
-      var fx = usdRateOn(points, String(d.date).slice(0, 10));
-      t.q += q;
-      t.krw += q * close;
-      if (fx) t.usd += q * close / fx.rate; else t.fx = false;
-    });
-    function avg(t) { return t.q ? { krw: t.krw / t.q, usd: t.fx ? t.usd / t.q : null } : null; }
-    return { buy: avg(side.buy), sell: avg(side.sell) };
-  }
-
-  function buildForeignAvgHtml(daily, points, stats) {
-    var usdText = function (v) { return v == null ? '-' : '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-    var price = function (a) { return a ? '<b>' + Math.round(a.krw).toLocaleString('ko-KR') + '원</b><small>' + usdText(a.usd) + '</small>' : '-'; };
-    var tone = function (v) { return v > 0 ? 'ff-fv-up' : v < 0 ? 'ff-fv-down' : ''; };
-    var rows = [['1개월', 20], ['3개월', 60], ['1년', 240]].map(function (spec) {
-      var a = foreignAvgPrice(daily, points, spec[1]);
-      if (!a) return '';
-      var krw = a.buy ? (stats.lastClose / a.buy.krw - 1) * 100 : null;
-      var usd = a.buy && a.buy.usd ? (stats.usdPrice / a.buy.usd - 1) * 100 : null;
-      return '<tr><td class="ff-td-label">' + spec[0] + '</td><td>' + price(a.buy) + '</td><td>' + price(a.sell) + '</td>'
-        + '<td class="' + tone(krw) + '">' + signedPct(krw) + '</td><td class="' + tone(usd) + '">' + signedPct(usd) + '</td></tr>';
-    }).join('');
-    if (!rows) return '<div class="ff-hint">수급 자료가 부족해 평균 매수가를 추정하지 못했습니다.</div>';
-    return '<table class="ff-table ff-fv-table"><thead><tr><th>기간</th><th>평균 매수가(추정)</th><th>평균 매도가(추정)</th>'
-      + '<th>매수가 대비 현재(원)</th><th>매수가 대비 현재(달러)</th></tr></thead><tbody>' + rows + '</tbody></table>'
-      + '<div class="ff-footnote">※ 외국인의 실제 체결가는 공개되지 않습니다. 순매수(순매도)한 날의 종가를 그 수량으로 가중 평균한 추정치이며, 달러가는 그날 환율을 적용했습니다.</div>';
-  }
-
-  function loadForeignView(box, data, chartData) {
-    var mount = box.querySelector('[data-ff-foreign-view]');
-    if (!mount) return;
-    fetchUsdRates().then(function (points) {
-      if (!document.body.contains(mount)) return;
-      var stats = foreignViewStats(data.daily, chartData && chartData.daily, points);
-      mount.innerHTML = buildForeignViewHtml(stats);
-      if (!stats) return;
-      mount.insertAdjacentHTML('afterbegin', '<div data-ff-fv-avg><div class="ff-hint">외국인 평균 매수가를 계산하는 중...</div></div>');
-      var avgBox = mount.querySelector('[data-ff-fv-avg]');
-      ForeignFlow.fetchFlow(data.code, data.name, 252).then(function (year) {
-        avgBox.innerHTML = buildForeignAvgHtml(year && year.daily, points, stats);
-      }).catch(function () {
-        avgBox.innerHTML = '<div class="ff-hint">수급 자료를 불러오지 못했습니다.</div>';
-      });
-    }).catch(function () {
-      if (document.body.contains(mount)) mount.innerHTML = '<div class="ff-hint">환율을 불러오지 못했습니다.</div>';
-    });
   }
 
   // ---- 수급(연속매매 배지 + 롤링 표 + 순매매량/보유율 추이) - 하나의 구역 카드로 묶음 ----
