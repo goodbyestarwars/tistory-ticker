@@ -659,7 +659,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.title = document.title.replace(/자동매매/, '시스템 상태');
     var healthMount = document.createElement('div'); healthMount.id = 'system-health'; healthHost.appendChild(healthMount);
     var healthCss = document.createElement('link'); healthCss.rel = 'stylesheet'; healthCss.href = base + 'css/system-health.css?v=20261129-health-3'; document.head.appendChild(healthCss);
-    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261224-tactile'; healthJs.setAttribute('data-auto-trader-page', '1');
+    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261201-health-runwait'; healthJs.setAttribute('data-auto-trader-page', '1');
     healthJs.onerror = function () { healthMount.textContent = '시스템 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     document.body.appendChild(healthJs);
     return;
@@ -675,7 +675,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     host.appendChild(mount);
   }
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = base + 'css/auto-trader.css?v=20261222-balance-head'; document.head.appendChild(css);
-  var script = document.createElement('script'); script.src = base + 'js/auto-trader.js?v=20261224-tactile'; script.setAttribute('data-auto-trader-page', '1');
+  var script = document.createElement('script'); script.src = base + 'js/auto-trader.js?v=20261223-realized'; script.setAttribute('data-auto-trader-page', '1');
   script.onerror = function () { mount.textContent = '자동매매 화면을 불러오지 못했습니다. 새로고침하세요.'; };
   document.body.appendChild(script);
 }());
@@ -851,7 +851,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     if (document.querySelector('script[data-main-news]')) return;
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261224-tactile';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261218-wordcloud-restore';
     script.defer = true;
     script.setAttribute('data-main-news', '1');
     document.body.appendChild(script);
@@ -979,13 +979,13 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'us-macro', badge: '발표 자료', label: '주요 미국 발표', slug: 'us-macro-indicators',
         mountIds: ['us-macro-indicators'],
         globalName: 'UsMacroIndicators',
-        script: ASSET_BASE + 'js/us-macro-indicators.js?v=20261224-tactile',
+        script: ASSET_BASE + 'js/us-macro-indicators.js?v=20261109-calendar-results',
         styles: [ASSET_BASE + 'css/us-macro-indicators.css?v=20261025-tab-explainers', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
       {
         key: 'crypto', badge: '가상자산 시세', label: '가상자산', slug: 'crypto-market',
         mountIds: ['crypto-market'], globalName: 'CryptoMarket',
-        script: ASSET_BASE + 'js/crypto-market.js?v=20261224-tactile',
+        script: ASSET_BASE + 'js/crypto-market.js?v=20261218-restore-board',
         styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-etf-tab',
           ASSET_BASE + 'css/crypto-market.css?v=20261025-tab-explainers', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -994,7 +994,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         // ?tab=fx 로 이 탭을 바로 열 수 있다. 실시간 원/달러는 글로벌 시장지표 탭이 그대로 담당한다.
         key: 'fx', badge: '일별 고시', label: '환율', slug: 'fx-rates',
         mountIds: ['fx-rates'], globalName: 'FxRates',
-        script: ASSET_BASE + 'js/fx-rates.js?v=20261224-tactile',
+        script: ASSET_BASE + 'js/fx-rates.js?v=20261218-world-map',
         styles: [ASSET_BASE + 'css/fx-rates.css?v=20261218-world-map']
       }
     ];
@@ -1132,7 +1132,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       anchor.parentNode.insertBefore(wrap, anchor);
 
       var bar = document.createElement('div');
-      bar.className = 'mi-tabs tc-keys';
+      bar.className = 'mi-tabs';
       bar.setAttribute('data-mi-tabs', '1');
       bar.setAttribute('role', 'tablist');
       wrap.appendChild(bar);
@@ -1283,8 +1283,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       ? document.currentScript.src.replace(/skin-main(?:\.min)?\.js(?:\?.*)?$/, 'home-widgets.js?v=20261210-pc-stretch')
       : 'https://goodbyestarwars.github.io/tistory-ticker/js/home-widgets.js?v=20261223-declutter';
     var HOME_CHART_HOVER_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-chart-hover.js?v=20261018-hover';
-    var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261224-tactile';
-    var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261224-tactile';
+    var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
+    var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261223-restore';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
   var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261213-safe-links';
 

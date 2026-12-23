@@ -838,7 +838,7 @@
     }
     fundBoardJob = new Promise(function (resolve) {
       var script = document.createElement('script');
-      script.src = FUND_BOARD_BASE + 'js/indicator-board.js?v=20261224-tactile';
+      script.src = FUND_BOARD_BASE + 'js/indicator-board.js?v=20261016-no-gross';
       script.onload = script.onerror = function () { resolve(); };
       document.head.appendChild(script);
     });
@@ -1001,7 +1001,7 @@
     }
     flowJob = new Promise(function (resolve) {
       var script = document.createElement('script');
-      script.src = FUND_BOARD_BASE + 'js/investor-flow.js?v=20261224-tactile';
+      script.src = FUND_BOARD_BASE + 'js/investor-flow.js?v=20261223-futures-final';
       script.onload = script.onerror = function () { resolve(); };
       document.head.appendChild(script);
     });
@@ -1014,7 +1014,7 @@
       if (!global.IndicatorBoard || global.IndicatorBoard.createChart) return null;
       return new Promise(function (resolve) {
         var script = document.createElement('script');
-        script.src = FUND_BOARD_BASE + 'js/indicator-board.js?v=20261224-tactile&r=1';
+        script.src = FUND_BOARD_BASE + 'js/indicator-board.js?v=20261016-no-gross&r=1';
         script.onload = script.onerror = function () { resolve(); };
         document.head.appendChild(script);
       });
