@@ -4,7 +4,7 @@
 - 변경: 공통 `js/order-book.js`에 `init` 옵션 `merged`를 추가하고 검색기(`js/scanner-terminal.js`)만 켠다. 시세·거래량·큰 잔량·체결강도를 네 줄로 묶고, 종목 머리글·매도벽/매수벽 막대·설명 문장·거래량 카드·잔량 합계의 반복, 숫자 위를 지나던 꺾은선, 변화 없는 증감 "0"을 뺐다. 누적 잔량 그래프·거래량 이력·시간외 잔량은 접힘 하나에 넣었다.
 - 경계: 옵션을 켜지 않은 종목 검색·미국 주식 화면의 기존 구성은 그대로다. 계산식·호출 주기·출처/조회시각 표시도 그대로이며 미수신 값은 줄을 만들지 않는다.
 - 확인: 등락률은 호가 칸이 정규장 전일 종가(41,150원), 스캔 값이 통합 일봉 전일 종가(40,900원)를 기준으로 해 서로 다를 수 있다(리브스메드 12/23 -25.52% / -25.06%). 이번에는 값을 바꾸지 않았다.
-- 검증: 신규 `test/test_order_book_merged.js`와 호가·검색기 관련 Node 27개 통과. #1894 뒤 깨져 있던 `test_market_volume_unified`는 `renderTickerVolume`까지 확인하도록 고쳤다. 실패 2개(`test_stock_search_compact_layout`, `test_stock_search_orderbook_layout`)는 수정 전에도 같은 실패. 1440·1024·375·320px, 밝은/어두운 화면에서 넘침 없음. 장중 실시간 수신 화면은 미확인.
+- 검증: 신규 `test/test_order_book_merged.js`와 호가·검색기 관련 Node 27개 통과. #1894 뒤 깨져 있던 `test_market_volume_unified`는 `renderTickerVolume`까지 확인하도록 고쳤다. #1896·#1899의 PC 두 단 배치를 몰라 깨진 `test_common_spacing`도 새 배치(`.has-learn`)를 따로 세도록 고쳤다. 실패 2개(`test_stock_search_compact_layout`, `test_stock_search_orderbook_layout`)는 수정 전에도 같은 실패. 1440·1024·375·320px, 밝은/어두운 화면에서 넘침 없음. 장중 실시간 수신 화면은 미확인.
 - 배포: master → Pages.
 
 ## 2026-12-24 홈 미국 모드 '미국 시장' 카드 삭제

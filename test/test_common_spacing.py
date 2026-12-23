@@ -29,6 +29,9 @@ class CommonSpacingTest(unittest.TestCase):
         for match in re.finditer(r'([^{}]+)\{([^{}]*)\}', css):
             if not match[1].strip().endswith('.learn-card-grid'):
                 continue
+            # 2026-12-24 PC 홈의 두 단 배치(.has-learn, 1101px 이상)는 별도 규칙이다. 기본 두 규칙만 센다.
+            if '.has-learn' in match[1]:
+                continue
             grids.append(match[2])
         self.assertEqual(len(grids), 2)
         desktop, mobile = grids
