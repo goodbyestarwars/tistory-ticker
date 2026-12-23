@@ -89,6 +89,8 @@ const RESMOM_TOP=.4;
  const keys=['liveFlow','trendBreakout','bottomFormation','pullbackRebreak','longTermQuality','leaderPullback','sideBreakout','upMarketLeader','oversoldRebound','maRebreak','sectorRebound','sectorTurn','fanLeader'];
  const groups={},observed={},extended={},research={},filteredOut={};
  for(const key of keys){groups[key]=[];observed[key]=[];extended[key]=[];research[key]=[];filteredOut[key]=0;}
+ // 2026-12-24 모의 기록용: 새 검색기 4개의 신호 전부. 화면 목록(groups)은 LIMIT건에서 잘려 급락일 기록이 빠졌다. 화면·캐시에는 싣지 않는다.
+ const paper={oversoldRebound:[],sectorRebound:[],sectorTurn:[],fanLeader:[]};
  let benchmarks=null;
  try{benchmarks=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8')):null;}catch(_){benchmarks=null;}
  if(benchmarks && !Object.keys(benchmarks).length)benchmarks=null;
@@ -199,7 +201,7 @@ const RESMOM_TOP=.4;
        '다음 날 시가 매수 · 손절 -10% · 익절 +20% · 최대 3거래일'];
      row.reasons=detail.reasons;row.interpretation=detail.interpretation;row.edgeRank=0;
      row.score=90+Math.min(9,Math.max(0,-ovr.channelSlopePct*1.5));detail.score=row.score;
-     edgeCounts[key]++;keep(groups[key],row);
+     edgeCounts[key]++;paper[key].push(row);keep(groups[key],row);
    }
    // 2026-12-13 눌림·재돌파(단순형): 정식 중장기 관찰 후보. 60일선 기울기가 큰 순으로 정렬한다.
    const mrb=AW.maRebreakOf(daily).hit;
@@ -222,7 +224,7 @@ const RESMOM_TOP=.4;
        interpretation:EDGE[key].label+' · 관찰 후보(관찰 전용, 주문 신호 아님)'},extra);
      detail.reasons=[EDGE[key].note].concat(reasons,[horizonNote]);
      row.reasons=detail.reasons;row.interpretation=detail.interpretation;row.edgeRank=0;row.score=score;detail.score=score;
-     edgeCounts[key]++;keep(groups[key],row);
+     edgeCounts[key]++;paper[key].push(row);keep(groups[key],row);
    };
    const sec=sectors && stock.industry && stock.industry!=='미분류'?sectors[stock.industry]:null,srb=AW.sectorReboundOf(history,sec).hit;
    if(srb){
@@ -297,7 +299,7 @@ const RESMOM_TOP=.4;
  }
  for(const key of keys)for(const list of [groups[key],observed[key],extended[key],research[key]])list.sort((a,b)=>b.score-a.score || a.code.localeCompare(b.code));
  const status=!benchmarks?'missing':rsMissing&&rsMissing===rsChecked?'missing':rsMissing?'partial':'ok';
- process.stdout.write(JSON.stringify({strategyVersion:'chart-first-v2',groups,observed,extended,research,relativeStrength:{version:'my-way-v1',role:'advisory',status,basis:'KOSPI+KOSDAQ',
+ process.stdout.write(JSON.stringify({strategyVersion:'chart-first-v2',groups,observed,extended,research,paper,relativeStrength:{version:'my-way-v1',role:'advisory',status,basis:'KOSPI+KOSDAQ',
    checked:rsChecked,missing:rsMissing,filteredOut},
    edgeSignals:{version:'edge-v1',counts:edgeCounts,resmomCut:cut,resmomChecked:resmoms.length,
      benchmarks:benchmarks?'ok':'missing',sectors:sectors?Object.keys(sectors).length:null,
