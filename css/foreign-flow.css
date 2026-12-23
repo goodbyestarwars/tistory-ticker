@@ -856,7 +856,8 @@ html.dark #foreign-flow .ff-fund-section { border-color: var(--dk-line); backgro
 }
 #foreign-flow .ff-hint { font-size: 13px; color: #999; }
 /* 2026-12-23 설명·출처 문구는 왼쪽 정렬. 가운데 정렬은 로딩·빈 상태에만 쓴다(UI_GUIDE). */
-#foreign-flow .ff-hint.ff-note { margin: 0 0 8px; padding: 0; text-align: left; font-size: 12px; }
+#foreign-flow .ff-hint.ff-note { margin: 14px 0 8px; padding: 0; text-align: left; font-size: 12px; line-height: 1.6; }
+#foreign-flow .ff-hint.ff-note.ff-fund-basis { margin-top: 0; }
 
 /* ---- 과거 시뮬레이션 탭 ---- */
 
