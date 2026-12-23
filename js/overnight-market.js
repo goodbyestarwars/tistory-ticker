@@ -437,7 +437,8 @@
 
   function buildShell() {
     return '<div class="om-live-status" data-om-connection>REST 확인 중</div>'
-      + '<div class="om-board" data-om-board></div>';
+      + '<div class="om-board" data-om-board></div>'
+      + '<div class="om-category om-etf" data-om-etf hidden></div>';
   }
 
   // ---- 바이낸스 국내주식 토큰(참고 지표) ----
@@ -1053,6 +1054,17 @@
     });
   }
 
+  // 주요 미국 ETF 수익률 표(js/us-etf-returns.js).
+  function mountUsEtfs(container) {
+    var box = container.querySelector('[data-om-etf]');
+    if (!box) return;
+    if (global.UsEtfReturns) { global.UsEtfReturns.mount(box); return; }
+    var script = document.createElement('script');
+    script.src = BOARD_ASSET_BASE + 'js/us-etf-returns.js?v=20261224';
+    script.onload = function () { if (global.UsEtfReturns) global.UsEtfReturns.mount(box); };
+    document.head.appendChild(script);
+  }
+
   function startInit(container) {
     if (board) { board.destroy(); board = null; }
     container.innerHTML = buildShell();
@@ -1064,6 +1076,7 @@
     refresh(container);
     connectIndicatorSocket();
     loadBinance(container, true);
+    mountUsEtfs(container);
     if (binanceTimer) clearInterval(binanceTimer);
     binanceTimer = setInterval(function () { loadBinance(container); }, BINANCE_REFRESH_MS);
 

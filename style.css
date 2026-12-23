@@ -8408,50 +8408,6 @@ body#tt-body-index .home-editorial-page :is(.home-card-heading, .hen-head) stron
 /* 29-b. 속보 영역이 숨겨진 상태에서 뉴스 목록이 왼쪽 지수 띠(위 margin 18px)보다 18px 높게 시작하던 것을 같은 시작선으로 맞춘다 */
 body#tt-body-index .home-editorial-page .home-economic-news .hen-breaking[hidden] + .hen-list { margin-top: 18px; }
 
-/* 30. 미국 모드 주요 ETF 수익률: 8개 카드 대신 종목·1일·1개월·YTD 비교 표. */
-body#tt-body-index .home-editorial-page .hmb-etf[hidden] { display: none; }
-body#tt-body-index .home-editorial-page .hmb-etf-table-wrap { width: 100%; min-width: 0; overflow-x: auto; }
-body#tt-body-index .home-editorial-page .hmb-etf-table {
-  width: 100%; margin: 10px 0 0; border-collapse: collapse; border-spacing: 0;
-  table-layout: fixed; min-width: 480px; font-family: var(--font-ui, "Pretendard Variable", Pretendard, sans-serif);
-  font-variant-numeric: tabular-nums;
-}
-body#tt-body-index .home-editorial-page .hmb-etf-table :is(th, td) {
-  padding: 9px 6px; border: 0; border-bottom: 1px solid rgba(var(--np-ink, 26, 26, 26), .09);
-  line-height: 1.35; vertical-align: middle;
-}
-body#tt-body-index .home-editorial-page .hmb-etf-table thead th {
-  text-align: right; font-size: 11px; font-weight: 600; color: #7b8593;
-}
-body#tt-body-index .home-editorial-page .hmb-etf-table :is(th, td):first-child { width: 28%; text-align: left; }
-body#tt-body-index .home-editorial-page .hmb-etf-table tbody td:not(:first-child) {
-  text-align: right; white-space: nowrap; font-size: 12px; font-weight: 600;
-}
-body#tt-body-index .home-editorial-page .hmb-etf-table tbody tr:last-child td { border-bottom: 0; }
-body#tt-body-index .home-editorial-page .hmb-etf-table .hmb-etf-name {
-  display: flex; align-items: baseline; gap: 7px; min-width: 0; font-size: 12px; line-height: 1.35;
-}
-body#tt-body-index .home-editorial-page .hmb-etf-table .hmb-etf-name b { flex: none; color: #1f2733; font-weight: 700; }
-body#tt-body-index .home-editorial-page .hmb-etf-table .hmb-etf-name span {
-  min-width: 0; color: #8993a1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-body#tt-body-index .home-editorial-page .hmb-etf-table .home-positive { color: var(--num-up); }
-body#tt-body-index .home-editorial-page .hmb-etf-table .home-negative { color: var(--num-down); }
-body#tt-body-index .home-editorial-page .hmb-etf-table .home-neutral { color: #7b8593; }
-html.dark body#tt-body-index .home-editorial-page .hmb-etf-table :is(th, td) { border-bottom-color: var(--dk-line); }
-html.dark body#tt-body-index .home-editorial-page .hmb-etf-table thead th { color: var(--dk-mute); }
-html.dark body#tt-body-index .home-editorial-page .hmb-etf-table .hmb-etf-name b { color: var(--dk-text); }
-html.dark body#tt-body-index .home-editorial-page .hmb-etf-table .hmb-etf-name span { color: var(--dk-mute); }
-html.dark body#tt-body-index .home-editorial-page .hmb-etf-table .home-positive { color: var(--num-up); }
-html.dark body#tt-body-index .home-editorial-page .hmb-etf-table .home-negative { color: var(--num-down); }
-@media (max-width: 720px) {
-  body#tt-body-index .home-editorial-page .hmb-etf-table :is(th, td) { padding: 8px 3px; }
-  body#tt-body-index .home-editorial-page .hmb-etf-table :is(th, td):first-child { width: 28%; }
-  body#tt-body-index .home-editorial-page .hmb-etf-table tbody td:not(:first-child) { font-size: 11px; }
-  body#tt-body-index .home-editorial-page .hmb-etf-table .hmb-etf-name { flex-direction: column; align-items: flex-start; gap: 1px; font-size: 11px; }
-  body#tt-body-index .home-editorial-page .hmb-etf-table .hmb-etf-name span { max-width: 100%; }
-}
-
 /* ── 31. 모바일 가독성 (2026-10-05 사용자 요청: "한글 단어 잘림, 정렬 문제 - 모바일 앱 수준의 가독성")
    1) 한글은 낱말 단위로만 줄을 바꾼다. 지금까지 keep-all은 css/ui-system.css의 위젯 id 목록에만
       걸려 있어서, 목록에 없는 화면(주요 뉴스·홈·마켓브리핑 등)은 티스토리 본문 래퍼의
