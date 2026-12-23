@@ -1194,3 +1194,24 @@ body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fil
 @media (min-width: 1101px) and (max-width: 1360px) {
   body#tt-body-index .home-editorial-page.home-dashboard:not(.is-us-market) #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { grid-template-columns: minmax(0, 1fr); gap: 8px 0; }
 }
+/* 2026-12-24 사용자 지시 "ETF 빼고(시장지표로 이동), 미국증시도 같이": 미국 모드 PC도 지수 줄 아래 한 줄 요약. 상승 비율 3지수 | 주도·주의 업종. */
+@media (min-width: 1101px) {
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market .home-widget-grid > #homeMarketBoard { grid-column: 1 / -1; grid-row: 2; order: 2; grid-template-columns: minmax(0, 1fr); }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market .home-widget-grid > #homeRealtimeBoard { grid-row: 3; order: 3; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market .home-widget-grid > #homeEconomicNews { grid-row: 3; order: 4; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status > .vol-monitor { grid-column: 1 / -1; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hmb2-verdict > :is(.hmb2-participation, .hmp-note) { display: none; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hmb2-verdict.has-market-breadth > .hmb2-direction { display: none; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hmb2-verdict > .hmb2-market-ratios:not([hidden]) { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hmb2-market-ratios .hmb2-upbar { height: 10px; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hus-rotation:not([hidden]) { margin: 0; padding: 0; border: 0; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hus-rotation .hus-rot-list li:nth-child(n+3) { display: none; }
+}
+@media (min-width: 1101px) and (max-width: 1600px) {
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hus-rotation :is(.hus-bar, li small, strong small) { display: none; }
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .hus-rotation li { display: flex; justify-content: space-between; gap: 6px; }
+}
+@media (min-width: 1101px) and (max-width: 1360px) {
+  body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { grid-template-columns: minmax(0, 1fr); gap: 8px 0; }
+}
