@@ -5005,6 +5005,10 @@ html.dark .post-single-body th {
 html.dark .post-single-body tr:nth-child(even) td {
   background: var(--dk-card) !important;
 }
+/* 2026-12-24: 줄 머리(th 뒤에 td가 오는 칸)는 머리글 면색을 쓰지 않는다. 첫 칸만 칠해져 표가 중간에서 끊겨 보였다. */
+html.dark .post-single-body tbody th:has(~ td) {
+  background: var(--dk-card) !important;
+}
 html.dark .post-comments { color: var(--dk-text); }
 html.dark .post-date,
 html.dark .post-meta,
