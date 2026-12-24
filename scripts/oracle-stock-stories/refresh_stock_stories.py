@@ -228,15 +228,21 @@ def run_tests(root, python):
     emit('tests_passed', suites=2, javascriptEntries=int(result.stdout))
 
 
-def health():
-    started = time.monotonic()
-    try:
-        with urllib.request.urlopen('https://goodbyestar.cloud/health', timeout=10) as response:
-            ok = response.status == 200
-    except Exception:
-        ok = False
-    emit('api_health', ok=ok, latencySec=round(time.monotonic() - started, 3))
-    return ok
+def health(attempts=4, wait=20):
+    # master 배포로 API가 몇 초 재시작하는 동안 한 번 실패한 것만으로 한 시간치 수집을 버리지 않는다.
+    for attempt in range(1, attempts + 1):
+        started = time.monotonic()
+        try:
+            with urllib.request.urlopen('https://goodbyestar.cloud/health', timeout=10) as response:
+                ok = response.status == 200
+        except Exception:
+            ok = False
+        emit('api_health', ok=ok, latencySec=round(time.monotonic() - started, 3))
+        if ok:
+            return True
+        if attempt < attempts:
+            time.sleep(wait)
+    return False
 
 
 def save_verified(state, root, base, today):
