@@ -65,6 +65,30 @@ def stock_codes(row):
     return [code for code in str(row.get('stk_cd') or '').split('/') if CODE_RE.match(code)]
 
 
+def items_for(code, names, since, path=DB_FILE):
+    """since(YYYY-MM-DD) 이후 이 종목의 저장 기사(코드 태그 또는 제목에 이름). 링크는 없다.
+
+    저장소가 없거나 못 읽으면 빈 목록 - 호출부는 네이버 결과만으로 계속한다.
+    """
+    if not os.path.exists(path):
+        return []
+    day = since.replace('-', '')
+    named = [name.lower() for name in names if name]
+    where = ' OR '.join(['item_key IN (SELECT item_key FROM news_code WHERE code = ? AND news_date >= ?)']
+                        + ['instr(lower(title), ?) > 0'] * len(named))
+    try:
+        conn = sqlite3.connect(path, timeout=30)
+        try:
+            rows = conn.execute('SELECT news_date, title FROM news WHERE ad = 0 AND news_date >= ? AND (%s)' % where,
+                                [day, code, day] + named).fetchall()
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        LOGGER.warning('저장 뉴스 읽기 실패', exc_info=True)
+        return []
+    return [{'title': title, 'pubDate': '%s-%s-%s' % (d[:4], d[4:6], d[6:]), 'link': ''} for d, title in rows]
+
+
 def fetch_day(token, date, known, max_pages=MAX_PAGES, pages_fn=None):
     """date(YYYYMMDD) 하루를 최신 쪽부터 받는다. (그 날짜 행, 끝까지 이어졌는지)."""
     def reached(payload):
