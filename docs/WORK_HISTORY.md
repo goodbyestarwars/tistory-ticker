@@ -5,6 +5,12 @@
 - 출처: 위키미디어 공용 `File:Tadami-Line-First-Bridge-Winter.jpg`, MaedaAkihiko, CC BY-SA 4.0. 사진 왼쪽 아래 출처 표시는 라이선스 조건이라 지우지 않는다. 이전 드로잉 파일은 남겨 두었다.
 - 검증: 로컬 1440px·375px 표시, 로그인·비회원 창 열고 닫기. `test_access_gate.js`·`test_utf8_asset_guard.js`·`test_google_only_ui.cjs` 통과. `test_access_landing.js`·`test_mobile_account.js`는 변경 전에도 실패(예전 화면 기준). 배포: master → Pages.
 
+## 2026-12-25 시스템 상태에 바뀐 데이터 출처 반영
+
+- 목적(사용자 지시): 원천을 못 받으면 시스템 상태에 보이게, 최근 바뀐 출처를 반영.
+- 변경: `source_health.py`(키움 현재가·KIS 지수/선물의 네이버 예비 전환 기록), `system_health.py`(키움 뉴스 저장 상태, 거래량 눌림 기록, 주기·화면 설명 갱신), 호출부 3곳, `js/system-health.js` 요약 항목.
+- 검증: `test/test_system_health.py`. 배포: master→VM 자동(API 재시작, 12-25 휴장)·Pages.
+
 ## 2026-12-25 시장 이야기 카드 오른쪽 칸 색 구분
 - 라이트는 크림색, 다크는 한 단계 밝은 회색.
 

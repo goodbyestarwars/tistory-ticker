@@ -151,5 +151,35 @@ class SystemHealthTests(unittest.TestCase):
         conn.close()
 
 
+class SourceFallbackTests(unittest.TestCase):
+    """주 원천 실패 → 네이버 예비 전환과 키움 뉴스 저장 상태가 화면 행에 드러나는지."""
+
+    def test_fallback_is_reported(self):
+        source_health = system_health.source_health
+        self.addCleanup(source_health._state.clear)
+        source_health._state.clear()
+        row = lambda: source_health.rows(enabled=lambda module: True)[0]
+        self.assertEqual(row()['state'], '정보')
+        source_health.record('domestic_quotes', False)
+        self.assertEqual(row()['state'], '주의')
+        self.assertIn('네이버', row()['note'])
+        source_health.record('domestic_quotes', True)
+        self.assertEqual(row()['state'], '정상')
+        self.assertEqual(source_health.rows(enabled=lambda module: False)[0]['state'], '의도적 비활성화')
+
+    def test_kiwoom_news_status(self):
+        with tempfile.TemporaryDirectory() as folder:
+            old = system_health.APP_DIR
+            system_health.APP_DIR = folder
+            self.addCleanup(lambda: setattr(system_health, 'APP_DIR', old))
+            now = datetime(2026, 12, 25, 12, 0, tzinfo=KST)
+            self.assertEqual(system_health._kiwoom_news_row(now)['state'], '미확인')
+            path = os.path.join(folder, 'kiwoom_news_status.json')
+            for ok, finished, expected in ((True, '11:45', '정상'), (True, '09:00', '지연'), (False, '11:45', '오류')):
+                with open(path, 'w', encoding='utf-8') as stream:
+                    json.dump({'ok': ok, 'finishedAt': '2026-12-25T%s:00+09:00' % finished}, stream)
+                self.assertEqual(system_health._kiwoom_news_row(now)['state'], expected)
+
+
 if __name__ == '__main__':
     unittest.main()

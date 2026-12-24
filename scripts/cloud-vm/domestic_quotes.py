@@ -11,6 +11,7 @@ import time
 import urllib.parse
 
 import broker_quotes
+import source_health
 import market_temp_data as data
 
 _cache = OrderedDict()
@@ -108,6 +109,7 @@ def fetch_quotes(codes):
                     rows = broker_quotes.fetch_screen(missing, datetime.now(KST))
                 except Exception:
                     logging.getLogger('domestic_quotes').warning('kiwoom quotes failed; using naver', exc_info=True)
+                source_health.record('domestic_quotes', bool(rows))
             if not rows:
                 batches = [missing[i:i + 60] for i in range(0, len(missing), 60)]
                 if len(batches) == 1:

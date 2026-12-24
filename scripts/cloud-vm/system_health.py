@@ -18,6 +18,7 @@ import time
 from datetime import datetime, timedelta
 
 import market_clock
+import source_health
 
 KST = market_clock.KST
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -161,10 +162,10 @@ SOURCES = (
          screens='종목분석 하방 압력·전략검색 국민연금', expect=None,
          sql='SELECT MAX(updated_at) FROM investor_summary', args=(), value='time'),
     dict(id='investor_trend_daily', name='시장 투자자 동향(일별)', kind='장중 수집', cadence='장중 주기 조회, 마감 뒤 확정',
-         screens='홈 투자자 동향·시장지표', expect=('daily', 16 * 60),
+         screens='시장지표 국내 투자자 수급', expect=('daily', 16 * 60),
          sql='SELECT MAX(date) FROM investor_trend_daily', args=(), value='date'),
     dict(id='investor_trend_intraday', name='시장 투자자 동향(장중)', kind='장중 수집', cadence='장중 30분 슬롯',
-         screens='홈 투자자 동향 막대', expect=('daily', 15 * 60 + 40),
+         screens='증시온도 오늘 장중 흐름', expect=('daily', 15 * 60 + 40),
          sql='SELECT MAX(date) FROM investor_trend_intraday', args=(), value='date'),
     dict(id='futures_flow', name='선물 투자자 수급 관측', kind='장중 수집', cadence='08:45~15:45 · 네이버 5분 캐시 갱신 때 저장',
          screens='홈 선물 수급', expect=('age', 20 * 60, (8 * 60 + 45, 15 * 60 + 50)),
@@ -175,14 +176,14 @@ SOURCES = (
     # 2026-12-01: 예전 한 줄(MAX(updated_at) 전 심볼)은 밤에도 갱신되는 환율·코인 때문에 늘 최신으로 보여 판정이 없었다.
     # 화면에서 문제가 된 선물·지수를 심볼별 실제 수집 창으로 나눈다(서버 수신 시각 기준).
     dict(id='future_prices_day', name='코스피200 주간선물 시세', kind='장중 수집',
-         cadence='장중(08:45~16:10)만 1분 · 장 밖 갱신 없음 · 네이버(원본 약 20분 지연, 개장 첫 값 09:05쯤)', screens='홈 주간선물 카드·시장지표 선물 표',
+         cadence='장중(08:45~16:10)만 1분 · 장 밖 갱신 없음 · KIS 실시간, 실패 시 네이버(약 20분 지연)', screens='홈 주간선물 카드·시장지표 선물 표',
          expect=('age', 5 * 60, (9 * 60 + 5, 16 * 60 + 10)),
          sql="SELECT updated_at FROM future_prices WHERE symbol='KOSPI200_DAY'", args=(), value='time'),
     dict(id='future_prices_night', name='코스피200 야간선물 시세', kind='실시간',
          cadence='18:00~익일 06:00 · KIS 실시간 체결(웹소켓)', screens='홈 야간선물 카드·시장지표 선물 표',
          expect=('age', 15 * 60, (18 * 60, 6 * 60)),
          sql="SELECT updated_at FROM future_prices WHERE symbol='KOSPI200_NIGHT'", args=(), value='time'),
-    dict(id='future_prices_index', name='코스피·코스닥 지수', kind='장중 수집', cadence='09:00~15:40 · 네이버 30초',
+    dict(id='future_prices_index', name='코스피·코스닥 지수', kind='장중 수집', cadence='09:00~15:40 · KIS 30초, 실패 시 네이버',
          screens='홈 지수·관심지수 리본', expect=('age', 5 * 60, (9 * 60, 15 * 60 + 40)),
          sql="SELECT MAX(updated_at) FROM future_prices WHERE symbol IN ('KOSPI','KOSDAQ')", args=(), value='time'),
     # 2026-12-23: 해외 시세가 목록에 없어 WTI 중단을 화면에서 알 수 없었다. 묶음 안에서 가장 오래된 시각으로 판정한다.
@@ -208,6 +209,7 @@ CACHE_FILES = (
     ('market_temp_cache.json', '증시온도 캐시', '장중 수집', '증시온도'),
     ('market_cap_cache.json', '시총 캐시', '장중 수집', '국내 주요종목'),
     ('weekly_report_cache.json', '주간 리포트', '주배치', '홈 휴장'),
+    ('volume_dip_shadow.json', '거래량 눌림 모의 기록', '일배치', '연구(주문 없음)'),
 )
 
 
@@ -248,6 +250,30 @@ def _probe(conn, src, now, kr_active):
         row['state'] = _verdict_age(last, now, expect[1], global_market_open(now))
     else:
         row['state'] = '정보' if last else '미확인'
+    return row
+
+
+def _kiwoom_news_row(now):
+    """키움 뉴스 저장기(30분 타이머)의 마지막 회차 결과. 뉴스 모멘텀이 저장 기사를 합산한다."""
+    row = {'id': 'kiwoom_news', 'name': '키움 뉴스 저장', 'kind': '장중 수집', 'cadence': '30분마다(매시 11·41분)',
+           'screens': '뉴스 모멘텀'}
+    try:
+        with open(os.path.join(APP_DIR, 'kiwoom_news_status.json'), encoding='utf-8') as stream:
+            status = json.load(stream)
+        last = _parse_time(status.get('finishedAt'))
+    except (OSError, ValueError, AttributeError):
+        status, last = {}, None
+    if last is None:
+        row.update(state='미확인', note='실행 기록 없음')
+        return row
+    row['lastAt'] = _iso(last)
+    row['ageSec'] = int((now - last).total_seconds())
+    if not status.get('ok'):
+        row.update(state='오류', note='키움 뉴스를 받지 못함')
+    else:
+        row['state'] = _verdict_age(last, now, 75 * 60, True)
+        if status.get('pendingDays'):
+            row['note'] = '지난 날짜 %d일 채우는 중' % status['pendingDays']
     return row
 
 
@@ -303,8 +329,9 @@ def inventory(db_file=None, now=None):
             out['sources'] = [_probe(conn, src, now, kr_active) for src in SOURCES]
         finally:
             conn.close()
+    out['sources'].append(_kiwoom_news_row(now))
     out['caches'] = _cache_rows(now)
-    out['realtime'] = _realtime_rows(now, kr_active)
+    out['realtime'] = _realtime_rows(now, kr_active) + source_health.rows(now)
     counts = {}
     for row in out['sources'] + out['realtime']:
         counts[row.get('state', '미확인')] = counts.get(row.get('state', '미확인'), 0) + 1
