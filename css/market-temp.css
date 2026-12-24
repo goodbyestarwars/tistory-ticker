@@ -3542,3 +3542,10 @@ html.dark #market-temp .mt-hts-band { background:rgba(250,204,21,.2); color:inhe
 #market-temp .mt-money-detail-head span { color:var(--ui-muted,#64748b); font-size:12px; }
 #market-temp .mt-hts-head > span[data-hts-sort] { cursor:pointer; user-select:none; }
 #market-temp .mt-hts-head > span[data-hts-sort]:hover { background:rgba(34,211,238,.22); }
+
+/* 2026-12-24 지수와 체감 증시의 괴리: "오늘 장중 흐름"과 같은 패널(값 머리 + 선 그래프 + 한 줄) */
+#market-temp .mt-gap-panel { gap: 6px; }
+#market-temp .mt-gap-panel .mt-df-plot { height: 120px; }
+#market-temp .mt-gap-panel .mt-df-nodata { height: 134px; }
+#market-temp .mt-gap-panel .mt-df-note b { font-weight: 700; }
+#market-temp .mt-gap-say { margin: 2px 0 0; font-size: 13px; line-height: 1.55; }
