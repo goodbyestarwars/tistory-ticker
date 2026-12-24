@@ -366,3 +366,15 @@ html.dark #stock-calendar .sc-completed-badge--us {
   #stock-calendar .sc-market-btn { flex: 1 1 0; padding: 9px 5px; min-width: 0; }
 }
 
+/* 2026-12-25 사용자 지적 "색감이 너무 이상해": 파란 선·채움을 무채색으로, 일·휴일/토는 사이트 상승·하락 파스텔, 앞뒤 달 날짜는 흐리게, 휴장 안내 띠의 안 보이던 글자 수정. */
+html.dark #stock-calendar { --sc-retro-line: var(--dk-line); --sc-accent-soft: var(--dk-inner); --sc-accent-soft-hover: var(--dk-hover); }
+html.dark #stock-calendar .sc-dot { background: var(--dk-mute) !important; }
+html.dark #stock-calendar .sc-day.sc-selected { outline-color: var(--dk-sub); }
+html.dark #stock-calendar .sc-day.sc-today { background: var(--dk-active); }
+html.dark #stock-calendar .sc-day.sc-today .sc-dot { background: var(--dk-text) !important; }
+html.dark #stock-calendar .sc-day:nth-child(7n+1) .sc-day-number, html.dark #stock-calendar .sc-day.sc-kr-holiday .sc-day-number, html.dark #stock-calendar .sc-dow span:first-child { color: var(--dk-up) !important; }
+html.dark #stock-calendar .sc-day:nth-child(7n) .sc-day-number, html.dark #stock-calendar .sc-dow span:last-child { color: var(--dk-down) !important; }
+html.dark #stock-calendar .sc-day.sc-day-empty, html.dark #stock-calendar .sc-day.sc-day-empty .sc-day-number { color: var(--dk-mute) !important; opacity: .45; }
+html.dark #stock-calendar .sc-day.sc-day-empty .sc-day-number { opacity: 1; }
+html.dark #stock-calendar .sc-holiday-note { background: var(--dk-inner) !important; color: var(--dk-text) !important; }
+html.dark #stock-calendar .sc-holiday-note.is-kr { color: var(--dk-up) !important; }
