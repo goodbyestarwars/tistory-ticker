@@ -767,7 +767,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
      append portfolio/holding analysis without changing other pages. */
   (function loadMyDashboard() {
     if (!/^\/(?:page|pages)\/watchlist\/?$/.test(location.pathname)) return;
-    var cssHref = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/my-dashboard.css?v=20261223-my-flash';
+    var cssHref = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/my-dashboard.css?v=20261225-compact';
     if (!document.querySelector('link[data-my-dashboard-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -893,7 +893,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = ASSET_BASE + 'css/market-temp.css?v=20261225-glance-colors' + version;
+      link.href = ASSET_BASE + 'css/market-temp.css?v=20261225-compact' + version;
       link.setAttribute('data-market-temp-css', '1');
       document.head.appendChild(link);
     }
