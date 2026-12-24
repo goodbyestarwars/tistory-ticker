@@ -3552,3 +3552,8 @@ html.dark #market-temp .mt-hts-band { background:rgba(250,204,21,.2); color:inhe
 #market-temp .mt-gap-panel .mt-df-nodata { height: 134px; }
 #market-temp .mt-gap-panel .mt-df-note b { font-weight: 700; }
 #market-temp .mt-gap-say { margin: 2px 0 0; font-size: 13px; line-height: 1.55; }
+
+/* 2026-12-24 선 그래프 색 = 중심선 위 빨강·아래 파랑. 두 선은 실선·점선으로 구분 */
+#market-temp .mt-df-line.is-dash { stroke-dasharray: 5 3; }
+#market-temp .mt-df-leg i.mt-df-sw { width: 16px; height: 0; border-radius: 0; background: none; border-top: 2px solid var(--text-sub, #8a94a3); }
+#market-temp .mt-df-leg i.mt-df-sw.is-dash { border-top-style: dashed; }

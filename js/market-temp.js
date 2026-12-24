@@ -2349,8 +2349,8 @@
     var label = function (i) { return { x: xs[i], text: list[i].date.slice(5).replace('-', '/') }; };
     var mid = Math.floor((list.length - 1) / 2);
     return miniPlot_([
-      { vals: list.map(function (r) { return r.index; }), xs: xs, color: 'var(--mt-df-frgn, #e8590c)' },
-      { vals: list.map(function (r) { return r.median; }), xs: xs, color: 'var(--mt-df-orgn, #1c7ed6)' }
+      { vals: list.map(function (r) { return r.index; }), xs: xs },
+      { vals: list.map(function (r) { return r.median; }), xs: xs, dash: true }
     ], {
       ref: 0, fmt: function (t) { return (t > 0 ? '+' : '') + t + '%'; },
       grid: mid > 0 ? [xs[mid]] : [], labels: mid > 0 ? [label(0), label(mid), label(list.length - 1)] : [label(0), label(list.length - 1)]
@@ -2370,7 +2370,7 @@
     if (list.length < 2) return '';
     var xs = list.map(function (_, i) { return i / (list.length - 1) * 1000; });
     var label = function (i) { return { x: xs[i], text: list[i].date.slice(5).replace('-', '/') }; };
-    return miniPlot_([{ vals: list.map(function (r) { return r.value; }), xs: xs, color: 'var(--mt-df-orgn, #1c7ed6)' }],
+    return miniPlot_([{ vals: list.map(function (r) { return r.value; }), xs: xs }],
       { lo: 0, hi: 100, ticks: [0, 100], ref: 50, fmt: function (t) { return t + '%'; }, labels: [label(0), label(list.length - 1)] });
   }
   function hydrateGapCharts_(root) {
@@ -2408,6 +2408,7 @@
     for (var t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(Math.round(t / step) * step);
     return out;
   }
+  var miniPlotSeq_ = 0;
   function miniPlot_(series, o) {
     var all = [];
     series.forEach(function (s) { s.vals.forEach(function (v) { if (v !== null) all.push(v); }); });
@@ -2423,15 +2424,22 @@
       labels += '<span class="mt-df-yl" style="top:' + Y(t).toFixed(1) + '%">' + escapeHtml(o.fmt(t)) + '</span>';
     });
     if (o.ref >= lo && o.ref <= hi) svg += '<line class="mt-df-mid" x1="0" x2="1000" y1="' + Y(o.ref).toFixed(1) + '" y2="' + Y(o.ref).toFixed(1) + '"/>';
+    // 2026-12-24 사용자 지시: 선은 중심선(o.ref) 위가 빨강, 아래가 파랑. 두 선은 실선(첫째)·점선(둘째)으로 구분한다.
+    var clip = 'mt-df-clip-' + (++miniPlotSeq_), mid = Math.max(-10, Math.min(110, Y(o.ref)));
+    svg += '<clipPath id="' + clip + '-up"><rect x="-20" y="-10" width="1040" height="' + (mid + 10).toFixed(2) + '"/></clipPath>'
+      + '<clipPath id="' + clip + '-down"><rect x="-20" y="' + mid.toFixed(2) + '" width="1040" height="' + (110 - mid).toFixed(2) + '"/></clipPath>';
     series.forEach(function (s) {
-      var d = '', pen = false, lastPt = null;
+      var d = '', pen = false, lastPt = null, lastVal = null;
       s.vals.forEach(function (v, i) {
         var x = s.xs[i];
         if (v === null || x === null) { pen = false; return; }
-        d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; lastPt = { x: x, y: Y(v) };
+        d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; lastPt = { x: x, y: Y(v) }; lastVal = v;
       });
-      if (d) svg += '<path class="mt-df-line' + (s.cls ? ' ' + s.cls : '') + '" d="' + d + '"' + (s.color ? ' style="stroke:' + s.color + '"' : '') + '/>';
-      if (lastPt) dots += '<i class="mt-df-end' + (s.cls ? ' ' + s.cls : '') + '" style="left:' + (lastPt.x / 10).toFixed(2) + '%;top:' + lastPt.y.toFixed(1) + '%' + (s.color ? ';background:' + s.color : '') + '"></i>';
+      var dash = s.dash ? ' is-dash' : '';
+      if (d) ['up', 'down'].forEach(function (side) {
+        svg += '<path class="mt-df-line is-' + (side === 'up' ? 'pos' : 'neg') + dash + '" clip-path="url(#' + clip + '-' + side + ')" d="' + d + '"/>';
+      });
+      if (lastPt) dots += '<i class="mt-df-end is-' + (lastVal >= o.ref ? 'pos' : 'neg') + '" style="left:' + (lastPt.x / 10).toFixed(2) + '%;top:' + lastPt.y.toFixed(1) + '%"></i>';
     });
     // 기준선(상승 비중 50%·순매수 0)은 점선으로 긋고 오른쪽 눈금에 값을 적는다.
     if (o.ref >= lo && o.ref <= hi) labels += '<span class="mt-df-yl is-ref" style="top:' + Y(o.ref).toFixed(1) + '%">' + escapeHtml(o.fmt(o.ref)) + '</span>';
@@ -2477,17 +2485,16 @@
         var tone = u1 >= 50 ? 'pos' : 'neg';
         panels.push('<div class="mt-df-panel"><div class="mt-df-head"><span>상승 종목 비중</span><b class="mt-val-' + tone + '">' + u1.toFixed(0) + '%</b>'
           + (u0 !== null && rows.length > 1 ? '<small>시작 ' + u0.toFixed(0) + '% → ' + (u1 - u0 >= 0 ? '+' : '') + (u1 - u0).toFixed(0) + '%p</small>' : '') + '</div>'
-          + plot([{ vals: ups, mins: mins, cls: 'is-' + tone }], { lo: 0, hi: 100, ticks: [0, 25, 75, 100], ref: 50, fmt: function (t) { return t + '%'; } }) + '</div>');
+          + plot([{ vals: ups, mins: mins }], { lo: 0, hi: 100, ticks: [0, 25, 75, 100], ref: 50, fmt: function (t) { return t + '%'; } }) + '</div>');
       }
-      var FLOW_COLORS = { foreign: 'var(--mt-df-frgn, #e8590c)', institution: 'var(--mt-df-orgn, #1c7ed6)' /* 2026-12-09 사용자 요청: 기관 선 파란색 */ };
       [['KOSPI', '코스피'], ['KOSDAQ', '코스닥']].forEach(function (mk) {
         var series = [], legend = '', notes = [];
         [['foreign', '외국인'], ['institution', '기관']].forEach(function (ac) {
           var vals = rows.map(function (row) { return flowOf(row, mk[0], ac[0]); }), v = flowOf(last, mk[0], ac[0]);
           var turn = '', prev = null;
           vals.forEach(function (x, i) { if (x === null || x === 0) return; if (prev !== null && prev * x < 0) turn = rows[i].time + ' ' + (x > 0 ? '매수' : '매도') + ' 전환'; prev = x; });
-          series.push({ vals: vals, mins: mins, color: FLOW_COLORS[ac[0]] });
-          legend += '<span class="mt-df-leg"><i style="background:' + FLOW_COLORS[ac[0]] + '"></i>' + ac[1] + ' <b class="mt-val-' + (v > 0 ? 'pos' : v < 0 ? 'neg' : 'flat') + '">' + eok(v) + '</b></span>';
+          series.push({ vals: vals, mins: mins, dash: ac[0] === 'institution' });
+          legend += '<span class="mt-df-leg"><i class="mt-df-sw' + (ac[0] === 'institution' ? ' is-dash' : '') + '"></i>' + ac[1] + ' <b class="mt-val-' + (v > 0 ? 'pos' : v < 0 ? 'neg' : 'flat') + '">' + eok(v) + '</b></span>';
           if (turn) notes.push(ac[1] + ' ' + turn);
         });
         // 현재 값은 마지막 15분 구간의 첫 관측이라 다른 카드의 실시간 값보다 최대 15분 늦을 수 있다. 원본 관측 시각을 함께 적는다(2026-12-08).
@@ -5469,8 +5476,8 @@
       var m = markets[exchange[0]] || {}, read = gapReading_(m), notes = [];
       var idx = indicatorNumber_(m.indexChangePct), med = indicatorNumber_(m.medianChangePct), gap = indicatorNumber_(m.gapPp);
       var toneClass = function (v) { return 'mt-val-' + (v > 0 ? 'pos' : v < 0 ? 'neg' : 'flat'); };
-      var leg = function (color, label, v) {
-        return '<span class="mt-df-leg"><i style="background:' + color + '"></i>' + label + ' '
+      var leg = function (dash, label, v) {
+        return '<span class="mt-df-leg"><i class="mt-df-sw' + (dash ? ' is-dash' : '') + '"></i>' + label + ' '
           + (v == null ? '<b class="mt-val-flat">미집계</b>' : '<b class="' + toneClass(v) + '">' + signedPct_(v) + '</b>') + '</span>';
       };
       if (gap != null) notes.push('<b class="' + toneClass(gap) + '">격차 ' + signedPct_(gap) + 'p</b>' + (read ? ' · ' + escapeHtml(read.tag) : ''));
@@ -5479,7 +5486,7 @@
         notes.push('<span class="mt-val-pos">상승 ' + part(m.up) + '%</span> · <span class="mt-val-neg">하락 ' + part(m.down) + '%</span> · 보합 ' + part(m.flat) + '% · ' + num(m.sample) + '종목');
       }
       return '<div class="mt-df-panel mt-gap-panel"><div class="mt-df-head"><span>' + exchange[1] + '</span>'
-        + leg('var(--mt-df-frgn, #e8590c)', '지수', idx) + leg('var(--mt-df-orgn, #1c7ed6)', '보통 종목', med) + '</div>'
+        + leg(false, '지수', idx) + leg(true, '보통 종목', med) + '</div>'
         + '<div data-mt-gap-chart="' + exchange[0] + '" data-date="' + escapeHtml(market.asOf || '') + '" data-index="' + (idx == null ? '' : idx) + '" data-median="' + (med == null ? '' : med) + '"><div class="mt-df-nodata">지난 마감 기록을 불러오는 중입니다.</div></div>'
         + (notes.length ? '<small class="mt-df-note">' + notes.join(' · ') + '</small>' : '')
         + (read ? '<p class="mt-gap-say mt-close-read is-' + escapeHtml(read.key) + '">' + escapeHtml(read.text) + '</p>' : '')
