@@ -704,7 +704,7 @@
     // 2026-12-17 지수 비교(?tool=index-compare): 같은 페이지 본문에 별도 모듈을 붙이고 시세 화면은 띄우지 않는다.
     if (new URLSearchParams(location.search).get('tool') === 'index-compare') {
       var ic = document.createElement('script');
-      ic.src = CHART_BASE + 'js/index-compare.js?v=20261217f';
+      ic.src = CHART_BASE + 'js/index-compare.js?v=20261224a';
       ic.onload = function () { if (global.IndexCompare) global.IndexCompare.mount(container); };
       document.head.appendChild(ic);
       return;

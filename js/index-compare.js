@@ -260,6 +260,8 @@
   }
 
   var CSS = '.index-compare{padding:4px 0 20px;font-variant-numeric:tabular-nums;--ic-muted:var(--np-muted,#8b93a1);--ic-line:var(--np-border,#eceef2)}'
+    // 다크: 카드·버튼 면과 선을 공통 다크 색으로 둔다(없으면 흰 면에 흰 글자가 된다).
+    + 'html.dark .index-compare{--np-surface:var(--dk-card);--np-border:var(--dk-line);--np-muted:var(--dk-mute)}'
     + '.index-compare header p,.ic-note{margin:0;color:var(--ic-muted);font-size:13px;line-height:1.6}'
     + '.ic-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 14px}.ic-pick{display:flex;flex-wrap:wrap;gap:8px;margin-right:auto}'
     // 지도 앱 칩 형태 버튼(2026-12-17 사용자 지정): 흰 둥근 칩·옅은 그림자·색 아이콘, 선택은 테두리 강조
