@@ -5,6 +5,10 @@ const up={version:'chart-flow-v2',key:'uptrend',label:'상승 추세 지속',sta
 assert.equal(AW.applyBigTrend(up,'하락 추세').key,'rebound');
 assert.equal(AW.applyBigTrend(up,'횡보·수렴').key,'range_rebound');
 assert.equal(AW.applyBigTrend(up,'상승 추세'),up);
+const resume={key:'uptrend_resume',stage:'structure_confirmed'};
+assert.equal(AW.applyBigTrend(resume,'하락 추세').key,'rebound');
+assert.equal(AW.applyBigTrend(resume,'횡보·수렴').key,'range_rebound');
+assert.equal(AW.applyBigTrend(resume,'상승 추세'),resume);
 assert.equal(AW.applyBigTrend(up,'장기 데이터 부족'),up);
 assert.equal(AW.applyBigTrend({key:'downtrend'},'하락 추세').key,'downtrend');
 assert.equal(up.key,'uptrend','input is not mutated');
