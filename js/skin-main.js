@@ -949,7 +949,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'domestic', label: '국내 시장지표', slug: 'kospi-futures',
         mountIds: ['domestic-market-indicators', 'kospi-futures'],
         globalName: 'KospiFutures',
-        script: ASSET_BASE + 'js/kospi-futures.js?v=20261223-futures-final',
+        script: ASSET_BASE + 'js/kospi-futures.js?v=20261224-kis',
         // kospi-futures.js·domestic-market-indicators.js는 자기 CSS를 스스로 넣는다. 증시자금 표(indicator-board)만 여기서 미리 넣는다.
         styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -2990,6 +2990,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var open = !holiday && !!(state && state.phase === 'regular');
       var kstMin = (function () { var p = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date()); var g = function (t) { return +p.filter(function (x) { return x.type === t; })[0].value; }; return g('hour') * 60 + g('minute'); })();
       var preOpen = !holiday && !!(state && state.phase === 'closed') && kstMin >= 360 && kstMin < 525;
+      // 2026-12-24: 선물 시세는 KIS(실시간)로 옮겼다. 저장 시각보다 5분 넘게 늦은 값(예비 공급자)만 '지연'이라 쓴다.
+      var delayed = !!(item && item.source_at && item.updated_at && item.source_status !== 'CLOSE'
+        && Date.parse(item.updated_at) - Date.parse(item.source_at) > 5 * 60000);
       var fresh = !!(item && !item.stale && homeFresh(sourceStamp ? {updated_at: item.source_at} : item, 5));
       // 2026-12-01: 장이 열렸는데 원본 시각이 오늘이 아니면 아직 오늘 첫 시세가 오지 않은 것이다(네이버 약 20분 지연).
       // 어제 종가를 오늘 시세처럼(0.00) 보이지 않게 '전일 종가 · 오늘 시세 대기'로 표시한다.
@@ -3012,11 +3015,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       homeFill(card, 'data-home-day-field', 'high', item && homeNum(item.high) != null ? homeFmt(homeNum(item.high), 2) : '-', 'home-positive');
       homeFill(card, 'data-home-day-field', 'low', item && homeNum(item.low) != null ? homeFmt(homeNum(item.low), 2) : '-', 'home-negative');
       homeFill(card, 'data-home-day-field', 'previous', waitingToday ? homeFmt(price, 2) : price!=null&&change!=null ? homeFmt(price-change,2) : '미확인', 'home-neutral');
-      var dayNote = (waitingToday ? '전일 종가 · 마지막 체결 ' + sourceStamp + ' · 오늘 첫 시세 대기(네이버 약 20분 지연, 개장 첫 값 09:05쯤)' + (stamp ? ' · 서버 확인 ' + stamp : '')
-          : sourceStamp ? (item.source_status === 'CLOSE' ? '장 마감 시세 · 마지막 체결 ' : '시세 기준 ') + sourceStamp + ' (네이버 지연 시세)' + (stamp ? ' · 서버 저장 ' + stamp : '')
+      var dayNote = (waitingToday ? '전일 종가 · 마지막 체결 ' + sourceStamp + ' · 오늘 첫 시세 대기' + (stamp ? ' · 서버 확인 ' + stamp : '')
+          : sourceStamp ? (item.source_status === 'CLOSE' ? '장 마감 시세 · 마지막 체결 ' : '시세 기준 ') + sourceStamp + (delayed ? ' (지연 시세)' : '') + (stamp ? ' · 서버 저장 ' + stamp : '')
           : (stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음')) + (waitingToday ? '' : ' · 위 고저가는 당일 전체');
       homeFill(card, 'data-home-day-field', 'time',
-        (waitingToday ? '전일 종가 · 오늘 첫 시세 대기' : sourceStamp ? (item.source_status === 'CLOSE' ? '장 마감 ' : '시세 ') + sourceStamp + ' (지연)'
+        (waitingToday ? '전일 종가 · 오늘 첫 시세 대기' : sourceStamp ? (item.source_status === 'CLOSE' ? '장 마감 ' : '시세 ') + sourceStamp + (delayed ? ' (지연)' : '')
           : stamp ? '시세 갱신 ' + stamp : '시세 갱신 시각 없음') + ' ⓘ', 'home-neutral');
       var dayTime = card.querySelector('[data-home-day-field="time"]');
       if (dayTime) { dayTime.title = dayNote; dayTime.classList.add('home-note'); }
@@ -3156,7 +3159,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         renderHomeFuturesHistory();
         var flowNote = (data.unit === 'eok'
             ? 'KOSPI200 선물 · 네이버 공개 투자자 동향(당일 누적 순매수 금액, 억원) · 30분별 마지막 서버 관측'
-              + (data.sourceDate ? ' · 공급자 기준일 ' + data.sourceDate : '') + ' · 공급자 시각 미제공(네이버 선물 시세는 약 20분 지연)'
+              + (data.sourceDate ? ' · 공급자 기준일 ' + data.sourceDate : '') + ' · 공급자 시각 미제공'
             : 'KOSPI200 선물 전체시장 · 30분별 마지막 서버 관측 · 잠정·잔고 아님 · 원본 기준일/시각 미제공')
           + (data.retrievedAt ? ' · 조회 ' + homeKstTime(data.retrievedAt) : '')
           + (data.stale ? ' · 지연/조회 실패' : '');

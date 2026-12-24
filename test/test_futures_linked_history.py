@@ -99,7 +99,8 @@ class FuturesObservationHistory(unittest.TestCase):
         class Clock(datetime):
             @classmethod
             def now(cls,*args):return cls(2026,11,13,18,15,tzinfo=timezone(timedelta(hours=9)))
-        env=dict(datetime=Clock,timedelta=timedelta,KST=timezone(timedelta(hours=9)),_get_json=lambda u:urls.append(u) or [])
+        env=dict(datetime=Clock,timedelta=timedelta,KST=timezone(timedelta(hours=9)),_get_json=lambda u:urls.append(u) or [],
+                 kis_index=type('K',(),{'FUTURES_NAME':'FUT','futures_minutes':None}),_from_kis=lambda label,call:None)
         exec(compile(ast.Module(body=[fn],type_ignores=[]),'minute','exec'),env)
         env['fetch_domestic_index_chart_minute']('futures','FUT')
         self.assertIn('endDateTime=20261113181500',urls[0]);self.assertIn('startDateTime=20261110000000',urls[0])
