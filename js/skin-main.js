@@ -973,7 +973,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'etf', badge: '미국 상장 ETF', label: '미국 ETF', slug: 'us-etf-returns',
         mountIds: ['us-etf-returns'], globalName: 'UsEtfReturns',
         script: ASSET_BASE + 'js/us-etf-returns.js?v=20261224-tab',
-        styles: [ASSET_BASE + 'css/us-etf-returns.css?v=20261224-rows']
+        styles: [ASSET_BASE + 'css/us-etf-returns.css?v=20261224-regular']
       },
       {
         key: 'us-macro', badge: '발표 자료', label: '주요 미국 발표', slug: 'us-macro-indicators',
