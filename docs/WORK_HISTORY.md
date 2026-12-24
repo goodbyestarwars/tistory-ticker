@@ -1,3 +1,10 @@
+## 2026-12-24 로그인 전 화면 사진을 다다미선 설경으로 교체
+
+- 목적: 사용자 지시(눈 덮인 철교 사진 2장 제공, "인터넷 검색해서 골라서 적용, 크기 신경쓰고").
+- 변경: `img/landing-tadami-winter.webp`(1728×1152, 527KB)·`-960.webp`(960×640, 163KB) 추가, `js/access-landing.js`에서 화면 폭별로 선택. 3:2라 잘림 없음. 보랏빛만 줄이고 밝기를 조금 올렸다.
+- 출처: 위키미디어 공용 `File:Tadami-Line-First-Bridge-Winter.jpg`, MaedaAkihiko, CC BY-SA 4.0. 사진 왼쪽 아래 출처 표시는 라이선스 조건이라 지우지 않는다. 이전 드로잉 파일은 남겨 두었다.
+- 검증: 로컬 1440px·375px 표시, 로그인·비회원 창 열고 닫기. `test_access_gate.js`·`test_utf8_asset_guard.js`·`test_google_only_ui.cjs` 통과. `test_access_landing.js`·`test_mobile_account.js`는 변경 전에도 실패(예전 화면 기준). 배포: master → Pages.
+
 ## 2026-12-24 오늘 투자자 수급을 증시온도로 통합
 
 - 목적: 사용자 지시("증시온도에 합쳐줘, 장 마감하면 저기로 어차피 오잖아"). 증시온도 "오늘 장중 흐름"과 시장지표 "오늘 순매수"가 같은 원자료(`investor_trend_intraday`)였다.
