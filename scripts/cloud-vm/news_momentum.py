@@ -5,6 +5,7 @@
 news_momentum.db만 사용한다. 사용자 요청 시 외부 API를 호출하지 않고 이 DB만 읽는다.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -28,7 +29,7 @@ KST = timezone(timedelta(hours=9))
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS stock_articles (
-    stock_code TEXT NOT NULL, link TEXT NOT NULL, title TEXT NOT NULL, published TEXT NOT NULL,
+    stock_code TEXT NOT NULL, link TEXT NOT NULL, title TEXT NOT NULL, published TEXT NOT NULL, facts TEXT,
     PRIMARY KEY (stock_code, link));
 CREATE TABLE IF NOT EXISTS news_topics (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -153,6 +154,7 @@ def create_schema(conn):
         'negative_count': 'INTEGER',
     })
     _add_missing_columns(conn, 'news_stock_coverage', {'keyword_cloud_json': 'TEXT'})
+    _add_missing_columns(conn, 'stock_articles', {'facts': 'TEXT'})
     conn.commit()
 
 
@@ -478,6 +480,12 @@ def _has_company(text, aliases):
     return False
 
 
+def _title_key(title):
+    """제목 중복 판정 키. 제목을 지운 뒤에도 키움의 같은 기사와 겹치지 않게 해시로 남긴다."""
+    text = re.sub(r'[^가-힣A-Za-z0-9]', '', title).casefold()
+    return hashlib.sha1(text.encode('utf-8')).hexdigest() if text else ''
+
+
 def relevant_news(stock_code, stock_name, items, today=None):
     """Search hits are candidates, never evidence of company relevance by themselves."""
     today = today or datetime.now(KST).date()
@@ -485,6 +493,13 @@ def relevant_news(stock_code, stock_name, items, today=None):
     aliases = _company_aliases(stock_code, stock_name)
     seen_titles, seen_urls, accepted = set(), set(), []
     for item in items or []:
+        if item.get('facts'):
+            published = item.get('pubDate') or ''
+            key = item['facts']['key']
+            if cutoff <= published <= today.isoformat() and key not in seen_titles:
+                seen_titles.add(key)
+                accepted.append(dict(item, title='', link='', _cloud_date=published))
+            continue
         title = _editorial_text(item.get('title'))
         description = _editorial_text(item.get('description'))
         # A summary-only mention can be a market roundup/list, not a company story.
@@ -499,7 +514,7 @@ def relevant_news(stock_code, stock_name, items, today=None):
             continue
         if not re.match(r'^\d{4}-\d{2}-\d{2}$', published or '') or not cutoff <= published <= today.isoformat():
             continue
-        key = re.sub(r'[^가-힣A-Za-z0-9]', '', title).casefold()
+        key = _title_key(title)
         url = item.get('link') or ''
         if not key or key in seen_titles or (url and url in seen_urls):
             continue
@@ -543,7 +558,8 @@ def build_keyword_cloud(stock_code, stock_name, items, today=None):
         selected = [a for a in articles if a['_cloud_date'] >= cutoff]
         grouped = defaultdict(list)
         for article in selected:
-            for keyword in _headline_keywords(article['title'], stock_code, stock_name):
+            facts = article.get('facts')
+            for keyword in (facts['words'] if facts else _headline_keywords(article['title'], stock_code, stock_name)):
                 grouped[keyword].append(article)
         words = []
         for keyword, matches in grouped.items():
@@ -597,6 +613,21 @@ def _load_keyword_cloud(row, today=None):
 
 
 
+def _keep_facts_only(conn, stock_code, stock_name, before):
+    """before(YYYY-MM-DD)보다 오래된 기사는 제목·링크를 버리고 이슈·키워드·감성만 남긴다."""
+    rows = conn.execute('SELECT link, title FROM stock_articles '
+                        'WHERE stock_code = ? AND published < ? AND facts IS NULL', (stock_code, before)).fetchall()
+    for row in rows:
+        link, title = row[0], row[1]
+        facts = {'key': _title_key(title), 'labels': list(_issue_labels(title, stock_name)),
+                 'words': sorted(_headline_keywords(title, stock_code, stock_name)),
+                 'sentiment': _classify_sentiment(title)}
+        conn.execute("UPDATE stock_articles SET title = '', link = ?, facts = ? "
+                     'WHERE stock_code = ? AND link = ?',
+                     (hashlib.sha1(link.encode('utf-8')).hexdigest(), json.dumps(facts, ensure_ascii=False),
+                      stock_code, link))
+
+
 def merge_articles(conn, stock_code, stock_name, fetched, today):
     """이번에 받은 네이버 기사를 쌓고, 쌓인 30일치 + 키움 저장 기사를 합쳐 돌려준다.
 
@@ -604,17 +635,26 @@ def merge_articles(conn, stock_code, stock_name, fetched, today):
     링크 있는 네이버 기사를 앞에 두어 제목이 겹치면 링크가 남게 한다(relevant_news가 제목으로 중복 제거).
     """
     cutoff = (today - timedelta(days=BACKFILL_DAYS - 1)).isoformat()
-    # 네이버에서 받은 것은 약관에 맞춰 20일만 둔다. 더 오래된 구간은 키움 저장 기사가 채운다.
+    # 네이버 제목·링크는 약관에 맞춰 20일만 둔다. 그 뒤 30일까지는 뽑아낸 사실만 남긴다(2026-12-20 사용자 결정).
     naver_cutoff = (today - timedelta(days=REPRESENTATIVE_URL_RETENTION_DAYS - 1)).isoformat()
     with conn:
         conn.executemany(
-            'INSERT OR REPLACE INTO stock_articles VALUES (?, ?, ?, ?)',
+            'INSERT OR REPLACE INTO stock_articles (stock_code, link, title, published) VALUES (?, ?, ?, ?)',
             [(stock_code, item['link'], item['title'], item['_cloud_date'])
-             for item in relevant_news(stock_code, stock_name, fetched, today) if item.get('link') and item['_cloud_date'] >= naver_cutoff])
-        conn.execute('DELETE FROM stock_articles WHERE stock_code = ? AND published < ?', (stock_code, naver_cutoff))
-    stored = [{'link': row[0], 'title': row[1], 'pubDate': row[2]} for row in conn.execute(
-        'SELECT link, title, published FROM stock_articles WHERE stock_code = ? ORDER BY published DESC',
-        (stock_code,))]
+             for item in relevant_news(stock_code, stock_name, fetched, today)
+             if item.get('link') and item['_cloud_date'] >= naver_cutoff])
+        conn.execute('DELETE FROM stock_articles WHERE stock_code = ? AND published < ?', (stock_code, cutoff))
+        _keep_facts_only(conn, stock_code, stock_name, naver_cutoff)
+    stored = []
+    for link, title, published, facts in conn.execute(
+            'SELECT link, title, published, facts FROM stock_articles WHERE stock_code = ? ORDER BY published DESC',
+            (stock_code,)):
+        stored.append({'link': '' if facts else link, 'title': title, 'pubDate': published,
+                       'facts': json.loads(facts) if facts else None})
+    # 제목을 지운 날짜의 기사는 다시 받아 와도 저장된 사실 쪽만 센다.
+    seen = {item['facts']['key'] for item in stored if item['facts']}
+    if seen:
+        fetched = [item for item in fetched if _title_key(_editorial_text(item.get('title'))) not in seen]
     import kiwoom_news   # 지연 로드: 키움 모듈 없이 이 파일만 읽는 호출부(검사 등)를 위해
     kiwoom = kiwoom_news.items_for(stock_code, _company_aliases(stock_code, stock_name), cutoff)
     return list(fetched) + stored + kiwoom
@@ -625,14 +665,17 @@ def extract_topics(stock_code, stock_name, news_items, today=None):
     today_iso = (today or date.today()).isoformat()
     grouped = defaultdict(dict)
     for item in relevant_news(stock_code, stock_name, news_items, today):
+        facts = item.get('facts')
         title = _clean_title(item.get('title', ''))
-        if not title:
+        if not title and not facts:
             continue
-        article_key = item.get('link') or title
+        article_key = item.get('link') or title or facts['key']
         published = _parse_date(item.get('pubDate') or item.get('datetime'), today_iso)
-        for label in _issue_labels(title, stock_name):
+        sentiment = facts['sentiment'] if facts else _classify_sentiment(title)
+        for label in (facts['labels'] if facts else _issue_labels(title, stock_name)):
             grouped[label][article_key] = {
                 'title': title,
+                'sentiment': sentiment,
                 'date': published,
                 'url': item.get('link') or '',
             }
@@ -650,7 +693,7 @@ def extract_topics(stock_code, stock_name, news_items, today=None):
         })
         for article in articles:
             by_date[article['date']] += 1
-            sentiment_by_date[article['date']][_classify_sentiment(article['title'])] += 1
+            sentiment_by_date[article['date']][article['sentiment']] += 1
         urls = []
         for article in sorted(articles, key=lambda row: row['date'], reverse=True):
             if article['url'] and article['url'] not in urls:
@@ -969,7 +1012,12 @@ def prune_old_details(conn, today=None, retention_days=RETENTION_DAYS,
                     conn.execute('UPDATE news_stock_coverage SET keyword_cloud_json=? WHERE stock_code=?',
                                  (None if cloud.get('expired') else json.dumps(cloud, ensure_ascii=False), coverage_row['stock_code']))
         if conn.execute("SELECT 1 FROM sqlite_master WHERE name='stock_articles'").fetchone():
-            conn.execute('DELETE FROM stock_articles WHERE published<?', (url_cutoff,))
+            conn.execute('DELETE FROM stock_articles WHERE published<?',
+                         ((today_value - timedelta(days=BACKFILL_DAYS - 1)).isoformat(),))
+            for row in conn.execute('SELECT DISTINCT a.stock_code, c.stock_name FROM stock_articles a '
+                                    'LEFT JOIN news_stock_coverage c ON c.stock_code = a.stock_code '
+                                    'WHERE a.facts IS NULL AND a.published<?', (url_cutoff,)).fetchall():
+                _keep_facts_only(conn, row[0], row[1] or '', url_cutoff)
         daily_deleted = conn.execute(
             'DELETE FROM news_topic_daily WHERE date<?', (cutoff,)
         ).rowcount
