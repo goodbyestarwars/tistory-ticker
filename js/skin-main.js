@@ -799,7 +799,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!/^\/(?:page|pages)\/pattern-scan\/?$/.test(location.pathname)) return;
     if (document.querySelector('script[data-scanner-terminal]')) return;
     var base = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-    var v = '?v=20261224-term-bold';
+    var v = '?v=20261225-detect-mark';
     if (!document.querySelector('link[data-scanner-terminal-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';

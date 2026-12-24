@@ -2201,12 +2201,68 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       + '</div>';
   }
 
+  // 2026-12-25 사용자 지시("검색기 차트에 검출 시점을 알려줘"): 검색기가 이 종목을 잡은 날을 봉 아래 화살표로 표시한다.
+  // 이번 검출일(스캔 기준일)과 같은 검색기의 최근 90일 추적 기록에 남은 이전 검출일을 함께 쓴다. 차트에 없는 날짜는 다른 봉에 붙이지 않는다.
+  function detectionMarks(daily, dates) {
+    var index = {};
+    daily.forEach(function (d, i) { index[d.date] = i; });
+    return dates.map(function (d) { return String(d || '').slice(0, 10); })
+      .filter(function (d, i, all) { return index[d] != null && all.indexOf(d) === i; }).sort()
+      .map(function (date) { return { date: date, index: index[date], label: '검출 ' + scanDateLabel(date) }; });
+  }
+  function detectionTracks(key) {
+    var cacheKey = key + '|all', cached = trackedCache[cacheKey];
+    if (cached && cached.promise && Date.now() - cached.at < 120000) return cached.promise;
+    var promise = fetchJson(PATTERN_TRACKS_URL + '?scanner=' + encodeURIComponent(key) + '&view=all&days=90&limit=300').then(function (envelope) {
+      var data = envelope && envelope.data ? envelope.data : envelope;
+      return (data && data.tracks) || [];
+    });
+    trackedCache[cacheKey] = { at: Date.now(), promise: promise };
+    promise.catch(function () { delete trackedCache[cacheKey]; });
+    return promise;
+  }
+  // 봉 아래 화살표와 가격 칸 맨 아래 날짜를 그린다. 차트 라이브러리의 마커 글자는 오른쪽 끝에서 잘리고 손절가 이름표에 가려 직접 그린다.
+  // 날짜가 서로 겹치면 최근 것만 적고 화살표는 모두 남긴다.
+  function addDetectionMarkers(chart, series, daily, item) {
+    if (!item || typeof series.attachPrimitive !== 'function') return;   // 추적 기록에서 연 차트도 item.date가 포착일이라 같은 표시를 쓴다.
+    var marks = detectionMarks(daily, [item.date]), update = null;
+    function draw(target) {
+      target.useMediaCoordinateSpace(function (scope) {
+        var ctx = scope.context, width = scope.mediaSize.width, height = scope.mediaSize.height, dark = document.documentElement.classList.contains('dark'), free = Infinity;
+        ctx.save();
+        ctx.font = '700 11px ' + (getComputedStyle(document.body).fontFamily || 'sans-serif');
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.fillStyle = dark ? '#f1f3f5' : '#111827';
+        marks.slice().reverse().forEach(function (m) {
+          var x = chart.timeScale().timeToCoordinate(m.date), low = series.priceToCoordinate(daily[m.index].low);
+          if (x == null || low == null || x < 0 || x > width) return;
+          ctx.beginPath(); ctx.moveTo(x, low + 4); ctx.lineTo(x - 5, low + 11); ctx.lineTo(x + 5, low + 11); ctx.closePath(); ctx.fill();
+          var half = ctx.measureText(m.label).width / 2, at = Math.min(Math.max(x, half + 4), width - half - 4), y = height - 7;
+          if (at + half + 8 > free) return;
+          free = at - half;
+          ctx.strokeStyle = dark ? 'rgba(241,243,245,.45)' : 'rgba(17,24,39,.35)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(x, Math.min(low + 13, y - 12)); ctx.lineTo(x, y - 12); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = dark ? '#1c1d1f' : '#fff'; ctx.lineWidth = 4; ctx.strokeText(m.label, at, y);
+          ctx.fillText(m.label, at, y);
+        });
+        ctx.restore();
+      });
+    }
+    var views = [{ zOrder: function () { return 'top'; }, renderer: function () { return { draw: draw }; } }];
+    series.attachPrimitive({ attached: function (p) { update = p.requestUpdate; }, detached: function () { update = null; }, updateAllViews: function () {}, paneViews: function () { return views; } });
+    detectionTracks(scannerKey(activeTab)).then(function (tracks) {
+      if (psLwcChart !== chart || !update) return;
+      marks = detectionMarks(daily, [item.date].concat(tracks.filter(function (t) { return String(t.code) === String(item.code); }).map(function (t) { return t.detected_date; })));
+      update();
+    }).catch(function () { /* 이전 기록을 못 받아도 이번 검출일 표시는 남는다. */ });
+  }
+
   function addTrackMarkers(LWC, series, daily, t) {
     if (!t) return;
     var has = {};
     daily.forEach(function (d) { has[d.date] = true; });
     var markers = [];
-    if (has[t.detected_date]) markers.push({ time: t.detected_date, position: 'belowBar', color: '#111827', shape: 'arrowUp', text: '포착' });
     if (t.breakout_date && has[t.breakout_date]) markers.push({ time: t.breakout_date, position: 'aboveBar', color: '#d24f45', shape: 'arrowUp', text: '돌파' });
     if (t.status === 'FAILED' && t.closed_date && has[t.closed_date]) markers.push({ time: t.closed_date, position: 'aboveBar', color: '#1261c4', shape: 'arrowDown', text: '실패' });
     if (t.status === 'BREAKOUT_CONFIRMED' && t.closed_date && has[t.closed_date]) markers.push({ time: t.closed_date, position: 'aboveBar', color: '#d24f45', shape: 'circle', text: '유지' });
@@ -2595,6 +2651,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     html += '<div class="ps-pattern-legend">'
       + '<span><i class="ps-pattern-line ps-pattern-line-shape"></i>패턴 형성 근거</span>'
       + '<span><i class="ps-pattern-line ps-pattern-line-level"></i>넥라인 · 지지/저항</span>'
+      + '<span><b aria-hidden="true">▲</b>검출 · 이 검색기가 종목을 잡은 날(최근 90일)</span>'
       + '</div>';
     html += '<div class="ps-autotrade-bar" data-ps-autotrade hidden></div>';
     html += '<div class="ps-chart" id="psChart" style="height:' + chartHeight + 'px"></div>';
@@ -3115,6 +3172,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         addPatternOverlay(LWC, chart, candleSeries, daily, pattern, detail);
       }
       addTrackMarkers(LWC, candleSeries, daily, psTrackCtx);
+      addDetectionMarkers(chart, candleSeries, daily, currentDetailItem);
       var levels = expectedLevels(currentDetailItem && currentDetailItem.price);
       if (levels) {
         // 예상 손절선·익절선은 봉과 같은 상승/하락 색을 쓰고, 화면 밖으로 밀리지 않게 축 범위에 함께 넣는다.
@@ -3138,7 +3196,12 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       loadPatternRangeModule().then(function (api) {
         if (psLwcChart !== chart) return;
         var dates = api.rangeDates(daily, String(currentDetailItem && currentDetailItem.code || ''));
-        if (dates) chart.timeScale().setVisibleRange(dates);
+        if (dates) {
+          // 마지막 봉과 검출 화살표가 '예상 손절·익절' 이름표에 가리지 않게 오른쪽을 비운다.
+          var from = daily.findIndex(function (d) { return d.date >= dates.from; }), room = levels ? 72 / Math.max(160, container.clientWidth - 72) : 0;
+          if (room && from >= 0 && dates.to >= daily[daily.length - 1].date) chart.timeScale().setVisibleLogicalRange({ from: from, to: daily.length - 1 + (daily.length - from) * room / (1 - room) });
+          else chart.timeScale().setVisibleRange(dates);
+        }
         api.loadOnLeftScroll(chart, container, String(currentDetailItem && currentDetailItem.code || ''),
           function () { return { extendedHistory: !!(container.parentElement && container.parentElement.dataset.extendedHistory) }; });
       }).catch(function () { /* 기존 500봉 뷰 유지 */ });
@@ -3441,7 +3504,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     }, { _sourceKey:snapshot.source.replace(/^pattern:/, '') }));
   }
 
-  global.PatternScan = { scannerGroups:SCANNER_GROUPS, shapeSelectionItems:shapeSelectionItems, scannerShape: scannerShape, shapeOrder: shapeOrder, shapeHtml: shapeHtml, init: init, refresh: function () { var container = rootContainer && rootContainer.isConnected ? rootContainer : document.querySelector(CONTAINER_SELECTOR); if (container) loadScan(container); }, fetchJson: fetchJson, mergeScannerRows: mergeScannerRows, referenceChange: referenceChange, publicStockVisible: publicStockVisible, classifyPublicMember: classifyPublicMember, publicModel: publicModel, menuTabs: MENU_TABS, dashboardSnapshot: dashboardSnapshot, showDashboardResults: showDashboardResults, openDashboardSignal: openDashboardSignal, loadChartCore: loadPatternChartCore, terminal: { counts: menuCounts, rule: ruleSummary, rows: terminalRows, live: terminalLive, quote: function (code) { var h = liveQuoteCache[code]; return h ? { data: h.data, at: h.at } : null; }, refreshQuotes: function () { if (rootContainer && rootContainer.isConnected) { Object.keys(liveQuoteCache).forEach(function (k) { liveQuoteCache[k].at = 0; }); patchLivePrices(rootContainer); } }, state: function () { return { tab: activeTab, group: activeGroup, scanData: scanData, scanSettled: scanSettled, scanError: scanError }; } } };
+  global.PatternScan = { scannerGroups:SCANNER_GROUPS, shapeSelectionItems:shapeSelectionItems, scannerShape: scannerShape, shapeOrder: shapeOrder, shapeHtml: shapeHtml, init: init, refresh: function () { var container = rootContainer && rootContainer.isConnected ? rootContainer : document.querySelector(CONTAINER_SELECTOR); if (container) loadScan(container); }, fetchJson: fetchJson, mergeScannerRows: mergeScannerRows, referenceChange: referenceChange, publicStockVisible: publicStockVisible, classifyPublicMember: classifyPublicMember, publicModel: publicModel, menuTabs: MENU_TABS, dashboardSnapshot: dashboardSnapshot, showDashboardResults: showDashboardResults, openDashboardSignal: openDashboardSignal, loadChartCore: loadPatternChartCore, detectionMarks: detectionMarks, terminal: { counts: menuCounts, rule: ruleSummary, rows: terminalRows, live: terminalLive, quote: function (code) { var h = liveQuoteCache[code]; return h ? { data: h.data, at: h.at } : null; }, refreshQuotes: function () { if (rootContainer && rootContainer.isConnected) { Object.keys(liveQuoteCache).forEach(function (k) { liveQuoteCache[k].at = 0; }); patchLivePrices(rootContainer); } }, state: function () { return { tab: activeTab, group: activeGroup, scanData: scanData, scanSettled: scanSettled, scanError: scanError }; } } };
 
   global.addEventListener && global.addEventListener('tistory-chart-resize',function(){
     var detail=document.getElementById('psDetail');

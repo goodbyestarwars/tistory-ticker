@@ -216,7 +216,7 @@
     var seen = new IntersectionObserver(function (entries) {          // 보이는 카드만 일봉을 받는다(종목당 한 번).
       if (!entries.some(function (e) { return e.isIntersecting; })) return;
       seen.disconnect();
-      candles(row.code).then(function (daily) { box.innerHTML = miniCandles(daily, row.levels); }).catch(function () { box.remove(); });
+      candles(row.code).then(function (daily) { box.innerHTML = miniCandles(daily, row.levels, row.date); }).catch(function () { box.remove(); });
     });
     seen.observe(box);
   }
@@ -231,16 +231,22 @@
     }
     return state.candles[code];
   }
-  function miniCandles(daily, levels) {
+  function miniCandles(daily, levels, date) {
     var rows = daily.slice(-MINI_BARS).filter(function (d) { return num(d.high) > 0 && num(d.low) > 0; }), W = 320, H = 112;
+    var found = global.PatternScan.detectionMarks(rows, [date])[0];     // 검출일 표시: 상세 차트와 같은 함수를 쓴다.
     var highs = rows.map(function (d) { return d.high; }).concat(levels.take || []), lows = rows.map(function (d) { return d.low; }).concat(levels.stop);
     var hi = Math.max.apply(null, highs), lo = Math.min.apply(null, lows), step = W / (rows.length + 2), y = function (p) { return (4 + (hi - p) / (hi - lo || 1) * (H - 8)).toFixed(1); };
     var line = function (p, cls) { return p ? '<line class="' + cls + '" x1="0" x2="' + W + '" y1="' + y(p) + '" y2="' + y(p) + '"></line>' : ''; };
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 ' + rows.length + '거래일 일봉과 예상 손절·익절 가격">' + rows.map(function (d, i) {
+    var mark = '';
+    if (found) {
+      var fx = found.index * step + step / 2, end = fx > W - 36;
+      mark = '<path class="st-mini-found" d="M' + fx.toFixed(1) + ' ' + (H + 2) + 'l-4 6h8z"></path><text class="st-mini-found" x="' + (end ? W - 2 : Math.max(36, fx)).toFixed(1) + '" y="' + (H + 19) + '" text-anchor="' + (end ? 'end' : 'middle') + '">' + esc(found.label) + '</text>';
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + (found ? H + 22 : H) + '" role="img" aria-label="최근 ' + rows.length + '거래일 일봉과 예상 손절·익절 가격' + (found ? ', ' + esc(found.label) : '') + '">' + rows.map(function (d, i) {
       var x = i * step + step / 2, top = Math.max(d.open, d.close), bottom = Math.min(d.open, d.close);
       return '<g class="' + (d.close >= d.open ? 'is-up' : 'is-down') + '"><line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + y(d.high) + '" y2="' + y(d.low) + '"></line>'
         + '<rect x="' + (x - step * .34).toFixed(1) + '" y="' + y(top) + '" width="' + (step * .68).toFixed(1) + '" height="' + Math.max(1, y(bottom) - y(top)).toFixed(1) + '"></rect></g>';
-    }).join('') + line(levels.take, 'st-mini-take') + line(levels.stop, 'st-mini-stop') + '</svg>';
+    }).join('') + line(levels.take, 'st-mini-take') + line(levels.stop, 'st-mini-stop') + mark + '</svg>';
   }
   // PC는 고른 종목이 없으면 첫 종목의 호가·차트를 바로 보여 준다. 탭 전환이 상세를 닫은 뒤에 열도록 한 박자 늦춘다.
   function openFirstRow() {
