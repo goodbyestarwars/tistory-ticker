@@ -791,7 +791,7 @@ class NewsMomentumTest(unittest.TestCase):
         recent = [
             {'title': '삼성전자 AI 반도체 공급 확대', 'link': 'https://n/%d' % index,
              'pubDate': '2026-07-%02d' % (29 - (index % 20))}
-            for index in range(100)
+            for index in range(20)
         ]
         older = [
             {'title': '삼성전자 AI 반도체 신규 수주', 'link': 'https://old/1',
@@ -810,7 +810,7 @@ class NewsMomentumTest(unittest.TestCase):
         self.assertEqual(coverage['requestedStartDate'], '2026-06-30')
         self.assertEqual(coverage['backfillDays'], 30)
         self.assertEqual(coverage['actualEndDate'], '2026-07-29')
-        self.assertEqual(len(items), 100)
+        self.assertEqual(len(items), 20)
 
         news_momentum.save_stock_coverage(
             self.conn, '005930', '삼성전자',

@@ -11,6 +11,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -50,11 +51,10 @@ FULL_TIME_BUDGET_SEC = 20 * 60
 # 다른 프로세스가 CPU/디스크를 나눠 쓸 여유를 준다.
 THROTTLE_SEC = 0.25
 
-# 네이버 검색 API(API HUB) 한도: 일 25,000회 / 월 775,000건(검색 카테고리 통합 관리).
-# 같은 키를 쓰는 다른 소비자는 /naver-news(증시·코스피·코스닥 3개 쿼리, GAS 15분 캐시)로
-# 하루 300회 남짓이라 나머지를 이 배치가 쓴다 - 양쪽 한도에 여유를 두고 잡은 값이다.
+# 네이버 검색 API(API HUB) 한도: 앱당 일 5,000회(2027-01-25부터, 2026-12-25 사용자 지시로 미리 적용).
+# 전체 상한은 naver_news.DAILY_CALL_CAP이 막고, 뉴스 화면·목표가 몫으로 1,100회를 남긴다.
 # 예산은 실행 단위가 아니라 KST 하루/월 단위로 누적 집계한다.
-FULL_NEWS_CALL_BUDGET = 22000
+FULL_NEWS_CALL_BUDGET = 3800
 FULL_NEWS_MONTHLY_BUDGET = 680000
 # DataLab(Search Trend)은 검색 API와 별개 한도라 기존 보수적인 값을 유지한다.
 FULL_DATALAB_CALL_BUDGET = 900
@@ -212,48 +212,49 @@ def select_universe(universe, args):
     return [by_code[code] for code in requested if code in by_code]
 
 
-# 2027-01-25부터 네이버 검색 API: sort=date 제거, display 20, start 181, 하루 5,000회(다른 소비자와 공유).
-NAVER_LIMIT_DATE = date(2027, 1, 25)
-LIMITED_NEWS_CALL_BUDGET = 4000
+# 종목당 관련도순 20건씩, 지난 수집 뒤 새 기사가 한 쪽에 MORE_PAGE_FRESH건 이상일 때만 다음 쪽(최대 3회).
+# 최신순이 없어져도 기사 적은 종목은 첫 쪽에 새 기사가 거의 다 든다(2026-12-25 실측). 많은 종목은 키움이 채운다.
+MAX_PAGES_PER_STOCK = 3
+MORE_PAGE_FRESH = 5
+_PREFERRED_NAME = re.compile(r'우[A-C]?(\([^)]*\))?$')
+
+
+def uses_naver(stock):
+    """ETF·ETN과 우선주는 네이버를 부르지 않고 키움 저장 기사만 쓴다."""
+    if stock.get('is_etf'):
+        return False
+    return stock['code'].endswith('0') or not _PREFERRED_NAME.search(stock['name'])
 
 
 def fetch_news_backfill(stock_name, client_id, client_secret, today,
                         backfill_days=news_momentum.BACKFILL_DAYS, since=None):
-    """최신순 페이지를 최근 backfill_days일 경계까지 읽고 실제 커버리지 상태를 함께 반환한다."""
+    """관련도순으로 새 기사가 많은 동안만 이어 읽고 실제 커버리지 상태를 함께 반환한다."""
     cutoff = (today - timedelta(days=backfill_days - 1)).isoformat()
-    limited = today >= NAVER_LIMIT_DATE
-    display, last_start = (20, 181) if limited else (100, 1000)
-    # 제한 뒤에는 지난번에 받은 날까지만 이어 받는다(그 전 기사는 저장돼 있다).
-    stop_at = max(cutoff, since.isoformat()) if limited and since else cutoff
+    display = naver_news.MAX_DISPLAY
+    # 지난번에 받은 날 이후만 새 기사로 본다(그 전 기사는 저장돼 있다).
+    fresh_from = max(cutoff, since.isoformat()) if since else cutoff
     items_by_url = {}
     calls = 0
-    reached_cutoff = False
-    exhausted = False
-    start = 1
-    while start <= last_start:
+    complete = False
+    for start in range(1, MAX_PAGES_PER_STOCK * display + 1, display):
         page = naver_news.search_news(
             stock_name, client_id, client_secret,
-            display=display, sort='date', start=start, raise_errors=True,
+            display=display, sort='sim', start=start, raise_errors=True,
         )
         calls += 1
         if not page:
-            exhausted = True
+            complete = True
             break
-        page_dates = []
+        fresh = 0
         for item in page:
             published = news_momentum._parse_date(item.get('pubDate'), today.isoformat())
-            page_dates.append(published)
+            fresh += published >= fresh_from
             if published >= cutoff:
                 key = item.get('link') or item.get('title')
                 items_by_url[key] = item
-        # 지난번 받은 날의 기사는 그날 더 나왔을 수 있어, 그보다 앞선 날짜가 보일 때까지 넘긴다.
-        if min(page_dates) < stop_at or (stop_at == cutoff and min(page_dates) <= cutoff):
-            reached_cutoff = True
+        if len(page) < display or fresh < MORE_PAGE_FRESH:
+            complete = True
             break
-        if len(page) < display:
-            exhausted = True
-            break
-        start += display
 
     items = list(items_by_url.values())
     dates = [
@@ -265,7 +266,7 @@ def fetch_news_backfill(stock_name, client_id, client_secret, today,
         'actualStartDate': min(dates) if dates else None,
         'actualEndDate': max(dates) if dates else None,
         'backfillDays': backfill_days,
-        'backfillComplete': reached_cutoff or exhausted,
+        'backfillComplete': complete,
         'newsApiCalls': calls,
     }
 
@@ -299,13 +300,11 @@ def run(args):
             cursor_state.update({'day': today_kst.isoformat(), 'newsCalls': 0, 'datalabCalls': 0})
         if cursor_state['month'] != month_kst:
             cursor_state.update({'month': month_kst, 'monthNewsCalls': 0})
-    # 일 25,000회와 월 775,000건 두 한도를 모두 지켜야 하므로 남은 예산 중 작은 쪽을 쓴다.
+    # 하루와 월 두 예산을 모두 지켜야 하므로 남은 예산 중 작은 쪽을 쓴다.
     news_budget = min(
         max(0, args.news_call_budget - cursor_state['newsCalls']),
         max(0, args.news_monthly_budget - cursor_state['monthNewsCalls']),
     ) if cursor_state else None
-    if cursor_state and today_kst >= NAVER_LIMIT_DATE:
-        news_budget = min(news_budget, max(0, LIMITED_NEWS_CALL_BUDGET - cursor_state['newsCalls']))
     datalab_budget = (
         max(0, args.datalab_call_budget - cursor_state['datalabCalls']) if cursor_state else None
     )
@@ -354,11 +353,19 @@ def run(args):
                     skipped_fresh += 1
                     cursor_state['cursor'] = (cursor_state['cursor'] + 1) % len(full_universe)
                     continue
+            advance = True
             try:
-                items, coverage = fetch_news_backfill(
-                    stock['name'], client_id, client_secret, today,
-                    since=coverage_dates.get(stock['code']),
-                )
+                if uses_naver(stock):
+                    items, coverage = fetch_news_backfill(
+                        stock['name'], client_id, client_secret, today,
+                        since=coverage_dates.get(stock['code']),
+                    )
+                else:
+                    items, coverage = [], {
+                        'requestedStartDate': (today - timedelta(days=news_momentum.BACKFILL_DAYS - 1)).isoformat(),
+                        'actualStartDate': None, 'actualEndDate': None,
+                        'backfillDays': news_momentum.BACKFILL_DAYS, 'backfillComplete': True, 'newsApiCalls': 0,
+                    }
                 news_calls += coverage['newsApiCalls']
                 items = news_momentum.merge_articles(conn, stock['code'], stock['name'], items, today)
                 merged = news_momentum.relevant_news(stock['code'], stock['name'], items, today)
@@ -412,6 +419,11 @@ def run(args):
                     coverage['actualEndDate'] or '-', coverage['backfillDays'],
                     '완료' if coverage['backfillComplete'] else '부분',
                 ))
+            except naver_news.DailyLimitReached:
+                # 서버 전체 하루 상한: 이 종목부터 내일 이어서 받는다.
+                advance = False
+                stop_reason = 'news-budget-exhausted'
+                break
             except Exception as exc:
                 # API 키, 요청 헤더, NAVER 응답 본문은 로그에 남기지 않는다.
                 failures.append('%s(%s): %s' % (
@@ -420,7 +432,7 @@ def run(args):
                 print('[%d/%d] 실패: %s' % (index, len(universe), failures[-1]), file=sys.stderr)
             finally:
                 # 실패한 종목도 커서를 넘긴다 - 한 종목이 계속 실패해도 나머지가 막히지 않는다.
-                if cursor_state is not None:
+                if cursor_state is not None and advance:
                     cursor_state['cursor'] = (cursor_state['cursor'] + 1) % len(full_universe)
                 time.sleep(THROTTLE_SEC)
 
