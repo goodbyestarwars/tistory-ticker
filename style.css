@@ -4998,15 +4998,11 @@ html.dark .post-single-body td {
   border-color: var(--dk-line) !important;
   background: var(--dk-card) !important;
 }
-html.dark .post-single-body th {
+html.dark .post-single-body th:not(tbody th:has(~ td)) {
   background: var(--dk-panel) !important;
   font-weight: 700 !important;
 }
 html.dark .post-single-body tr:nth-child(even) td {
-  background: var(--dk-card) !important;
-}
-/* 2026-12-24: 줄 머리(th 뒤에 td가 오는 칸)는 머리글 면색을 쓰지 않는다. 첫 칸만 칠해져 표가 중간에서 끊겨 보였다. */
-html.dark .post-single-body tbody th:has(~ td) {
   background: var(--dk-card) !important;
 }
 html.dark .post-comments { color: var(--dk-text); }
@@ -7632,7 +7628,8 @@ html body .hen-breaking { border-bottom-width: 0 !important; }
 html body .hen-breaking + * { border-top-width: 0 !important; }
 
 /* ── 3. 면 : 표 머리·요약 띠는 한 톤 짙은 종이색 ── */
-html body :where(th, .hrt-head, .ss-summary-reason, .mt-top-note) {
+/* 2026-12-24: 줄 머리(th 뒤에 td)는 제외 - 첫 칸만 칠해져 표가 중간에서 끊겨 보였다. 고정 열 표(.my-wl-board)는 그대로 칠한다. */
+html body :where(th:not(tbody th:has(~ td)), .my-wl-board tbody th, .hrt-head, .ss-summary-reason, .mt-top-note) {
   background-color: var(--np-tint) !important;
 }
 
@@ -8724,7 +8721,7 @@ html.dark:not(.font-gothic) body #pattern-scan .ps-tab:hover, html.dark:not(.fon
     .feed-hero-featured-slot > .post-card, .feed-block-headline, .feed-block-cards > .post-card, .feed-block-duo > .post-card, .feed > .post-card:not(.notice-card)) {
     background-color: var(--ui-card-surface) !important;
   }
-  html.dark body :where(th, .hrt-head, .ss-summary-reason, .mt-top-note) { background-color: var(--dk-panel) !important; }
+  html.dark body :where(th:not(tbody th:has(~ td)), .my-wl-board tbody th, .hrt-head, .ss-summary-reason, .mt-top-note) { background-color: var(--dk-panel) !important; }
   html.dark body #market-temp :where(.mt-summary-sowhat, .mt-rib-stage, .mt-tomorrow-flow, .mt-market-decision, .mt-briefing-panel, .mt-sf-disclaimer),
   html.dark body :where(.ff-summary, .ff-summary-card, .ff-swing-summary, .ff-opinion-summary-card) { background-color: var(--dk-inner) !important; }
   html.dark body :where(input[type="search"], input[type="text"], input[type="email"], input[type="password"], select, textarea):not(.nav-search-input),
