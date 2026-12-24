@@ -134,7 +134,7 @@
   var FUTURES_SYMBOLS = OPTIONS
     .filter(function (o) { return o.source === 'futures'; })
     .map(function (o) { return o.sourceKey; })
-    .concat(['NASDAQ_INDEX', 'SP500_INDEX', 'QQQ', 'SPY', 'SOXX']).concat(['US10Y'])
+    .concat(['NASDAQ_INDEX', 'SP500_INDEX', 'QQQ', 'SPY', 'SOXX']).concat(['US10Y', 'KOSPI200_DAY'])
     .join(',');
   var DEFAULT_SELECTED = ['kospi', 'kosdaq', 'usdkrw', 'nasdaq', 'sp500', 'vix', 'btc', 'wti'];
 

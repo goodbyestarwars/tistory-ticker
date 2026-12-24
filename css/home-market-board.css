@@ -1268,8 +1268,16 @@ html.dark .home-ticker { --ticker-text: #b0b3b8; --ticker-num: #f5f5f5; }
 @media (min-width: 1101px) and (max-width: 1360px) {
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { grid-template-columns: minmax(0, 1fr); gap: 8px 0; }
 }
-.home-ticker-text small[data-ticker-volume] { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(120, 130, 145, .13); color: var(--ticker-text); font-size: clamp(10.5px, 11.5px * var(--tz), max(11.5px, .75cqi)); font-weight: 500; }
+.home-ticker-text small[data-ticker-volume] { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 230, 0, .7); color: var(--ticker-text); font-size: clamp(10.5px, 11.5px * var(--tz), max(11.5px, .75cqi)); font-weight: 500; }
 .home-ticker-text small[data-ticker-volume] i { font-style: normal; }
+html.dark .home-ticker-text small[data-ticker-volume] { background: rgba(255, 214, 0, .24); }
+/* 2026-12-24 국내 모드: 주간선물 추가, 환율은 원유 위. 코스닥·선물·미국 지수 열은 3칸, 환율 열은 4칸을 같은 높이에 나눠 담는다. */
+@media (min-width: 1101px) {
+  body#tt-body-index .home-editorial-page .home-widget-grid > .home-ticker[data-market="domestic"] { grid-template-rows: repeat(12, auto); grid-auto-flow: column; row-gap: 0; }
+  body#tt-body-index .home-editorial-page .home-ticker[data-market="domestic"] > .home-ticker-item { grid-row: span 4; padding: calc(5px * var(--tz)) 0; }
+  body#tt-body-index .home-editorial-page .home-ticker[data-market="domestic"] > .home-ticker-item.is-main { grid-row: span 12; }
+  body#tt-body-index .home-editorial-page .home-ticker[data-market="domestic"] > :is([data-ticker-symbol="USDKRW"], [data-ticker-symbol="WTI"], [data-ticker-symbol="GOLD"], [data-ticker-symbol="BTC"]) { grid-row: span 3; }
+}
 /* 좁은 PC에서 이름과 거래량이 한 줄에 안 들어가면 거래량을 다음 줄로 내린다. */
 @container (max-width: 1250px) { .home-ticker .home-ticker-text b { white-space: normal; } .home-ticker .home-ticker-text small[data-ticker-volume] { display: inline-block; white-space: nowrap; } }
 /* 좁은 PC는 기준 시각을 말풍선(title)에만 남긴다. */
