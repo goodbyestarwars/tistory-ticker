@@ -996,7 +996,7 @@
     if (!document.querySelector('link[href*="/css/investor-flow.css"]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = FUND_BOARD_BASE + 'css/investor-flow.css?v=20261224-today-dark';
+      link.href = FUND_BOARD_BASE + 'css/investor-flow.css?v=20261224-today-bars';
       document.head.appendChild(link);
     }
     if (global.InvestorFlow) return Promise.resolve();
@@ -1045,7 +1045,7 @@
   }
 
   /* 2026-12-24 사용자 요청: 홈에 있던 '투자자 동향'(오늘 09:00부터의 누적 순매수)을 01 맨 위에 둔다.
-     응답·그림은 홈과 같은 /investor-trend?period=intraday 와 InvestorFlow.miniBars·miniChart를 쓴다. */
+     응답·그림은 홈과 같은 /investor-trend?period=intraday 와 InvestorFlow.miniBars를 쓴다. */
   function renderTodayFlow(root) {
     var host = root.querySelector('.dmi-today-grid');
     if (!host) return;
@@ -1073,8 +1073,7 @@
           var last = rows[rows.length - 1], at = last ? String(last.asOf || '').slice(11, 16) : '';
           var note = !d ? '조회 실패 · 잠시 후 다시 시도합니다' : !last ? '장중 저장 관측값 없음' : d.date + ' · ' + at + ' 관측 · 억원';
           return '<section class="dmi-flow-card dmi-today-card"><div class="dmi-flow-title">' + label + '<small>' + escapeHtml(note) + '</small></div>'
-            + (last ? shared.miniBars(rows, {date: d.date, market: label, maxAbs: maxAbs})
-              + shared.miniChart(d.rows, {period: 'intraday', date: d.date, market: label}) : '')
+            + (last ? shared.miniBars(rows, {date: d.date, market: label, maxAbs: maxAbs}) : '')
             + '</section>';
         }).join('');
       });
