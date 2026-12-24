@@ -43,6 +43,7 @@ from datetime import datetime, timedelta, timezone
 
 import db_schema
 import home_session_chart
+import kis_index
 
 logger = logging.getLogger('domestic_futures')
 
@@ -117,7 +118,21 @@ def _get_json(url):
 
 # ---- 코스피200 주간선물 / 코스피 현물지수 (foreign_futures.py의 fetch_realtime과 응답 구조 동일) ----
 
+def _from_kis(label, call):
+    """KIS가 주 소스. 못 받으면 None을 돌려 네이버 예비 경로로 넘긴다."""
+    if not kis_index.available():
+        return None
+    try:
+        return call() or None
+    except Exception:
+        logger.warning('KIS %s 실패 - 네이버 예비 조회', label, exc_info=True)
+        return None
+
+
 def fetch_index_realtime(code):
+    found = _from_kis('현재가 ' + code, lambda: kis_index.supports(code) and kis_index.realtime(code))
+    if found:
+        return found
     url = 'https://polling.finance.naver.com/api/realtime/domestic/index/%s' % code
     data = _get_json(url)
     datas = data.get('datas') or []
@@ -229,6 +244,9 @@ def _store_quote(conn, symbol, name, quote, now_iso):
 def fetch_domestic_index_chart(category, code, days=250):
     date2 = datetime.now().strftime('%Y%m%d')
     date1 = (datetime.now() - timedelta(days=days)).strftime('%Y%m%d')
+    found = _from_kis('일봉 ' + code, lambda: kis_index.supports(code) and kis_index.daily(code, date1, date2))
+    if found:
+        return found
     url = ('https://api.stock.naver.com/chart/domestic/%s/%s/day?startDateTime=%s&endDateTime=%s'
            % (category, code, date1, date2))
     data = _get_json(url)
@@ -251,6 +269,10 @@ def fetch_domestic_index_chart(category, code, days=250):
 # days=2면 최근 이틀치를 요청하는데, 정규장 하루 분량(약 390개)이 하루치가 아니라 오늘+어제
 # 걸쳐 나오는 경우가 있어 여유를 둔다 - 어차피 upsert라 중복은 문제없다.
 def fetch_domestic_index_chart_minute(category, code, days=3):
+    if code == kis_index.FUTURES_NAME:   # 지수 분봉은 아직 네이버
+        found = _from_kis('분봉 ' + code, kis_index.futures_minutes)
+        if found:
+            return found
     now = datetime.now(KST)
     date2 = now.strftime('%Y%m%d%H%M%S')
     date1 = (now - timedelta(days=days)).replace(hour=0, minute=0, second=0, microsecond=0).strftime('%Y%m%d%H%M%S')
