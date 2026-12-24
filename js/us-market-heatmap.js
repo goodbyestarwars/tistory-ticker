@@ -146,30 +146,14 @@
     }
     return measureContext?measureContext.measureText(text).width/100:String(text).length*.95;
   }
+  // 이름은 한 줄로만 쓴다(줄바꿈 금지). 칸이 작을수록 작게, 7px로도 한 줄에 안 들어가면 비운다.
   function fitTile(label,rate,w,h){
-    var width=w-9,height=h-7,chars=Array.from(String(label)),widths=chars.map(emWidth),rateEm=emWidth(rate);
-    function lineCount(size){
-      var lines=1,used=0;
-      for(var i=0;i<widths.length;i++){
-        var next=widths[i]*size;
-        if(next>width)return Infinity;
-        if(used+next>width){lines++;used=next;}else used+=next;
-      }
-      return lines;
-    }
-    function best(maxLines,withRate){
-      for(var size=18;size>=7;size-=.5){
-        var lines=lineCount(size),rateSize=0;
-        if(lines>maxLines)continue;
-        if(withRate){rateSize=Math.floor(Math.min(12,size*.8,width/rateEm));if(rateSize<7)continue;}
-        if(lines*size*1.12+rateSize*1.2<=height)return {size:size,lines:lines,rate:rateSize};
-      }
-      return null;
-    }
-    var rated=best(2,true);
-    if(rated&&rated.size>=8)return rated;
-    // 두 줄로 안 들어가면 좁고 긴 칸은 여러 줄로라도 이름을 보여 준다.
-    return best(2,false)||best(6,false);
+    var width=w-9,height=h-7,nameEm=emWidth(String(label)),rateEm=emWidth(rate);
+    var cap=Math.max(8,Math.min(18,Math.sqrt(w*h)/9));
+    var size=Math.floor(Math.min(cap,width/nameEm,height/1.12)*2)/2;
+    if(!(size>=7))return null;
+    var rateSize=Math.floor(Math.min(12,size*.85,width/rateEm,(height-size*1.12)/1.2));
+    return {size:size,rate:rateSize>=7?rateSize:0};
   }
   function draw(){
     if(!active||!active.panel)return;
@@ -222,7 +206,6 @@
         if(fit){
           var title=document.createElement('strong');title.textContent=label;
           title.style.fontSize=fit.size+'px';
-          if(fit.lines>1)title.className='is-wrap';
           tile.appendChild(title);
         }
         if(cell.w>75&&cell.h>63&&active.market==='sp500'){
