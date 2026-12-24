@@ -471,7 +471,9 @@ html.dark #kospi-futures .kf-opt-card + .kf-opt-card { border-top-color: var(--d
    예전엔 오른쪽 190px 예약(dashboard-enhancements.js 가 그리기 도구를 옮길 때만 필요)이 이 지면에서는 기간 탭을 짓눌렀다. */
 #kospi-futures .kf-interval-toggle { flex-wrap: wrap; gap: 8px 12px; }
 #kospi-futures .kf-interval-tabs { flex: 0 0 auto; margin: 0; }
-#kospi-futures .kf-draw-buttons { flex: 0 0 auto; margin-left: auto; }
+/* 2026-12-24: 좁은 창에서 도구줄이 칸 밖으로 나가지 않게 줄어들고 다음 줄로 넘긴다. */
+#kospi-futures .kf-draw-buttons { flex: 1 1 280px; min-width: 0; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+#kospi-futures .kf-draw-buttons .nine-draw-color { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
 
 /* 2026-11-21 시장 베이시스(주간선물 - KOSPI200 현물). 색은 공통 의미색 토큰만 쓴다. */
 #kospi-futures .kf-basis { display: grid; gap: 10px; }
