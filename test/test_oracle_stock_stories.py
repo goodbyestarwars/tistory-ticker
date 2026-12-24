@@ -37,6 +37,16 @@ class SafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'manual_changed'):
                 r.validate(root, (manual, []), date(2026, 11, 4))
 
+    def test_health_survives_short_restart_but_not_outage(self):
+        class Ok:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        with patch.object(r.urllib.request, 'urlopen', side_effect=[OSError(), Ok()]):
+            self.assertTrue(r.health(wait=0))
+        with patch.object(r.urllib.request, 'urlopen', side_effect=OSError()):
+            self.assertFalse(r.health(wait=0))
+
     def test_shared_lock_nonblocking_and_process_group_timeout(self):
         import sys
         sys.path.insert(0, str(ROOT / 'scripts/cloud-vm'))
