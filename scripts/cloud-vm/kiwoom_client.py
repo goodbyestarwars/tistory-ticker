@@ -226,9 +226,10 @@ def call_tr(token, api_id, path, body, _retried=False):
     return payload
 
 
-def call_tr_pages(token, api_id, path, body, max_pages=8, sleep=time.sleep, gap_sec=0.3):
+def call_tr_pages(token, api_id, path, body, max_pages=8, sleep=time.sleep, gap_sec=0.3, stop=None):
     """연속조회가 있는 TR을 이어서 받는다(키움 REST 공통 규격: 응답 헤더 cont-yn='Y' + next-key를
-    다음 요청 헤더로 되돌려 보낸다). 헤더가 없으면 첫 페이지만 돌려준다. 페이지별 응답 dict 목록."""
+    다음 요청 헤더로 되돌려 보낸다). 헤더가 없으면 첫 페이지만 돌려준다. 페이지별 응답 dict 목록.
+    stop(payload)가 참이면 그 쪽까지만 받는다."""
     pages = []
     cont_yn, next_key = '', ''
     for _ in range(max(1, int(max_pages))):
@@ -257,6 +258,8 @@ def call_tr_pages(token, api_id, path, body, max_pages=8, sleep=time.sleep, gap_
         if is_token_invalid(payload):
             invalidate_token(token)
         pages.append(payload)
+        if stop is not None and stop(payload):
+            break
         if cont_yn != 'Y' or not next_key:
             break
         sleep(gap_sec)
