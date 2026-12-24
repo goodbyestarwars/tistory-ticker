@@ -4923,7 +4923,6 @@ html.dark .post-single-body .mm-tab.is-active,
 html.dark .post-single-body .mm-invbtn.is-active { color: var(--dk-bg) !important; }
 /* 2026-11-27: 검색기 터미널(scanner-terminal.css는 !important 금지)의 반전 활성 탭과 표 등락색도 일괄 크림색에서 예외로 둔다. */
 html.dark .post-single-body #pattern-scan.st-terminal :is(.st-head, .st-auto-tabs, .st-pane-tabs) button.active { color: #111 !important; }
-html.dark .post-single-body #pattern-scan.st-terminal .st-scan.active > span { color: #111 !important; }
 html.dark .post-single-body #pattern-scan.st-terminal :is(.st-table, .st-rule, .ps-levels) .is-up { color: var(--dk-up) !important; }
 html.dark .post-single-body #pattern-scan.st-terminal :is(.st-table, .st-rule, .ps-levels) .is-down { color: var(--dk-down) !important; }
 html.dark .post-single-body #pattern-scan.st-terminal :is(.st-menu-term, .st-rule-sub, .st-rule-more, .st-mode-note, .ps-levels small, .ps-pick-facts) { color: var(--dk-sub) !important; }
