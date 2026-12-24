@@ -773,13 +773,13 @@ def get_weekly_news(start, end, limit=120):
         def fetch_page(start_index):
             return naver_news.search_news(
                 '코스피 코스닥 증시', client_id, client_secret,
-                display=100, sort='date', start=start_index,
+                display=naver_news.MAX_DISPLAY, sort='date', start=start_index,
             )
 
         # 과거 페이지를 병렬로 조회해 보강 때문에 주간 리포트가 다시
         # 여러 API 타임아웃을 직렬로 기다리지 않도록 한다.
         with ThreadPoolExecutor(max_workers=3) as pool:
-            pages = list(pool.map(fetch_page, (1, 101, 201)))
+            pages = list(pool.map(fetch_page, (1, 81, 161)))
         for raw in pages:
             if not raw:
                 continue
@@ -931,7 +931,7 @@ def get_news(code='', name='', query='', limit=10, item_kind='all', window_hours
     if client_id and client_secret:
         search_query = query or ((name + ' 주식') if name else '증시')
         raw = naver_news.search_news(search_query, client_id, client_secret,
-                                     display=min(max(int(limit or 10) * 2, 10), 100))
+                                     display=min(max(int(limit or 10) * 2, 10), 60))
         fresh.extend(item for item in (normalize_naver(raw_item, code, name) for raw_item in raw) if item)
     fresh.extend(_naver_stock_news_items(code, name))
     fresh.extend(_disclosure_items(code, name))

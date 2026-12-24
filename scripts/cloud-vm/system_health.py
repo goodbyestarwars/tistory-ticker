@@ -277,6 +277,23 @@ def _kiwoom_news_row(now):
     return row
 
 
+def _naver_calls_row(now):
+    """네이버 뉴스 검색 하루 호출 수(모멘텀·뉴스 화면·목표가 합계). 앱 한도는 하루 5,000회."""
+    import naver_news
+    row = {'id': 'naver_news_calls', 'name': '네이버 뉴스 호출', 'kind': '호출량', 'cadence': '하루 5,000회 한도',
+           'screens': '뉴스·목표가·뉴스 모멘텀'}
+    days = dict(naver_news.calls_by_day())
+    if not days:
+        row.update(state='미확인', note='호출 기록 없음')
+        return row
+    today = now.astimezone(naver_news.KST).date()
+    count = days.get(today.isoformat(), 0)
+    row['state'] = '오류' if count >= naver_news.DAILY_CALL_CAP else '정보'
+    row['note'] = '오늘 %s회 · 어제 %s회' % (
+        format(count, ','), format(days.get((today - timedelta(days=1)).isoformat(), 0), ','))
+    return row
+
+
 def _realtime_rows(now, kr_active):
     rows = []
     try:
@@ -330,6 +347,7 @@ def inventory(db_file=None, now=None):
         finally:
             conn.close()
     out['sources'].append(_kiwoom_news_row(now))
+    out['sources'].append(_naver_calls_row(now))
     out['caches'] = _cache_rows(now)
     out['realtime'] = _realtime_rows(now, kr_active) + source_health.rows(now)
     counts = {}

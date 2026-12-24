@@ -817,6 +817,8 @@ def upsert_topics(conn, stock_code, stock_name, topics, today=None, now=None):
     """한 종목의 추출 결과를 한 transaction으로 저장하고 topic 행 목록을 반환한다."""
     today_iso = (today or date.today()).isoformat()
     now_iso = _iso_now(now)
+    # 지난 날짜는 다시 받은 기사가 더 적을 수 있다(네이버 조회 한도). 이미 센 건수보다 줄이지 않는다.
+    settled_before = (date.fromisoformat(today_iso) - timedelta(days=1)).isoformat()
     touched_ids = []
     with conn:
         for topic in topics:
@@ -864,7 +866,8 @@ def upsert_topics(conn, stock_code, stock_name, topics, today=None, now=None):
                 'news_count=excluded.news_count, '
                 'positive_count=excluded.positive_count, '
                 'neutral_count=excluded.neutral_count, '
-                'negative_count=excluded.negative_count',
+                'negative_count=excluded.negative_count '
+                'WHERE news_topic_daily.date>=? OR excluded.news_count>=news_topic_daily.news_count',
                 [
                     (
                         topic_id, stock_code, day, count,
@@ -872,6 +875,7 @@ def upsert_topics(conn, stock_code, stock_name, topics, today=None, now=None):
                         topic.get('daily_sentiment_counts', {}).get(day, {}).get('neutral'),
                         topic.get('daily_sentiment_counts', {}).get(day, {}).get('negative'),
                         now_iso,
+                        settled_before,
                     )
                     for day, count in topic['daily_counts'].items()
                 ],

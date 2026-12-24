@@ -15,20 +15,126 @@ IAM 액세스 키(ncp_iam_* 접두사)와는 다른 별개의 키이니 혼동�
 import html
 import json
 import logging
+import os
+import sqlite3
+import threading
+import time
 import urllib.parse
 import urllib.request
+from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 
 logger = logging.getLogger('naver_news')
 
 API_URL = 'https://naverapihub.apigw.ntruss.com/search/v1/news'
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36'
 
+# 네이버 안내(2027-01-25 16시 적용): 앱당 하루 5,000회·초당 20건, display 최대 20, start 최대 181, sort=date 폐지.
+# 2026-12-25 사용자 지시로 미리 지킨다. 서버의 모든 네이버 뉴스 검색은 search_news 한곳을 지나므로 여기서 센다.
+MAX_DISPLAY = 20
+MAX_START = 181
+DAILY_CALL_CAP = 4900
+MIN_GAP_SEC = 0.11   # 프로세스당 초당 9회. API 서버와 배치가 겹쳐도 초당 20건 아래다.
+DATE_SORT_END = date(2027, 1, 25)
+KST = timezone(timedelta(hours=9))
+USAGE_DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'naver_usage.db')
+_rate_lock = threading.Lock()
+_next_call_at = [0.0]
+
+
+class DailyLimitReached(RuntimeError):
+    """오늘 쓸 수 있는 네이버 호출을 다 썼다."""
+
+
+def _kst_today():
+    return datetime.now(KST).date()
+
+
+def _count_call():
+    """오늘 호출을 하나 센다(여러 프로세스 공용). 상한이면 DailyLimitReached."""
+    try:
+        conn = sqlite3.connect(USAGE_DB, timeout=10)
+        try:
+            with conn:
+                conn.execute('CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, calls INTEGER NOT NULL)')
+                counted = conn.execute(
+                    'INSERT INTO usage VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET calls = calls + 1 WHERE calls < ?',
+                    (_kst_today().isoformat(), DAILY_CALL_CAP)).rowcount
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        # 세지 못해도 뉴스는 받는다. 실제 한도는 네이버가 오류로 알려 준다.
+        logger.warning('naver usage count failed', exc_info=True)
+        return
+    if not counted:
+        raise DailyLimitReached('naver-daily-limit')
+
+
+def calls_by_day(limit=7):
+    """최근 날짜별 호출 수 [(YYYY-MM-DD, 횟수)]. 기록이 없으면 빈 목록."""
+    if not os.path.exists(USAGE_DB):
+        return []
+    try:
+        conn = sqlite3.connect(USAGE_DB, timeout=10)
+        try:
+            return conn.execute('SELECT day, calls FROM usage ORDER BY day DESC LIMIT ?', (limit,)).fetchall()
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return []
+
+
+def _wait_turn():
+    with _rate_lock:
+        now = time.monotonic()
+        at = max(now, _next_call_at[0])
+        _next_call_at[0] = at + MIN_GAP_SEC
+    if at > now:
+        time.sleep(at - now)
+
+
+def _published(item):
+    try:
+        return parsedate_to_datetime(item.get('pubDate') or '').timestamp()
+    except (TypeError, ValueError):
+        return 0.0
+
 
 def search_news(query, client_id, client_secret, display=10, sort='date', start=1,
                 raise_errors=False):
+    """display가 20을 넘으면 20건씩 나눠 부른다(20건 = 1회). 최신순이 없어진 뒤에는 관련도순으로 받아 날짜순으로 놓는다."""
     if not client_id or not client_secret:
         return []
+    latest = sort == 'date'
+    if latest and _kst_today() >= DATE_SORT_END:
+        sort = 'sim'
+    items = []
+    end = start + display
+    while start < end and start <= MAX_START:
+        size = min(MAX_DISPLAY, end - start)
+        try:
+            page = _fetch_page(query, client_id, client_secret, size, sort, start)
+        except Exception as error:
+            if raise_errors:
+                raise
+            # 인증 헤더와 응답 본문은 기록하지 않는다. 검색어만 기존 진단 로그에 남긴다.
+            if isinstance(error, DailyLimitReached):
+                logger.warning('naver daily limit reached: %s', query)
+            else:
+                logger.exception('naver news search failed: %s', query)
+            break
+        items.extend(page)
+        if len(page) < size:
+            break
+        start += size
+    if latest and sort != 'date':
+        items.sort(key=_published, reverse=True)
+    return items
 
+
+def _fetch_page(query, client_id, client_secret, display, sort, start):
+    _count_call()
+    _wait_turn()
     url = API_URL + '?' + urllib.parse.urlencode({
         'query': query,
         'display': display,
@@ -40,15 +146,8 @@ def search_news(query, client_id, client_secret, display=10, sort='date', start=
         'X-NCP-APIGW-API-KEY-ID': client_id,
         'X-NCP-APIGW-API-KEY': client_secret,
     })
-    try:
-        with urllib.request.urlopen(req, timeout=10) as res:
-            data = json.loads(res.read().decode('utf-8'))
-    except Exception:
-        if raise_errors:
-            raise
-        # 인증 헤더와 응답 본문은 기록하지 않는다. 검색어만 기존 진단 로그에 남긴다.
-        logger.exception('naver news search failed: %s', query)
-        return []
+    with urllib.request.urlopen(req, timeout=10) as res:
+        data = json.loads(res.read().decode('utf-8'))
 
     items = []
     for it in data.get('items', []):

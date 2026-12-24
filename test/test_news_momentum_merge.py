@@ -64,19 +64,48 @@ class MergeTest(unittest.TestCase):
         self.assertEqual({'한빛소재 증설', '소재주 강세'}, {row['title'] for row in rows})
         self.assertEqual('2026-12-24', rows[0]['pubDate'])
 
-    def test_after_the_limit_pages_back_only_to_the_last_scan(self):
+    def test_pages_on_only_while_new_articles_keep_coming(self):
         calls = []
 
         def fake(query, cid, secret, display, sort, start, raise_errors):
-            calls.append((display, start))
-            day = 26 - (start - 1) // 20
-            return [naver('t%d' % (start + i), '2027-01-%02d' % day, 'https://a/%d' % (start + i))
+            calls.append((display, sort, start))
+            fresh = {'busy': 20, 'normal': 20 if start == 1 else 4, 'quiet': 1}[query]
+            return [naver('t%d' % (start + i), '2027-01-26' if i < fresh else '2027-01-10', 'https://a/%d' % (start + i))
                     for i in range(20)]
 
         with patch.object(scan.naver_news, 'search_news', side_effect=fake):
-            _, coverage = scan.fetch_news_backfill('x', 'a', 'b', date(2027, 1, 26), since=date(2027, 1, 25))
-        self.assertEqual([(20, 1), (20, 21), (20, 41)], calls)
-        self.assertTrue(coverage['backfillComplete'])
+            for name, pages, complete in (('quiet', 1, True), ('normal', 2, True), ('busy', 3, False)):
+                del calls[:]
+                _, coverage = scan.fetch_news_backfill(name, 'a', 'b', date(2027, 1, 26), since=date(2027, 1, 25))
+                self.assertEqual([(20, 'sim', 1 + 20 * n) for n in range(pages)], calls)
+                self.assertEqual((pages, complete), (coverage['newsApiCalls'], coverage['backfillComplete']))
+
+    def test_etf_and_preferred_stocks_do_not_use_naver(self):
+        def uses(name, code, is_etf=False):
+            return scan.uses_naver({'name': name, 'code': code, 'is_etf': is_etf})
+        self.assertTrue(uses('삼성전자', '005930'))
+        self.assertTrue(uses('연우', '115960'))
+        self.assertFalse(uses('KODEX 200', '069500', True))
+        for name, code in (('삼성전자우', '005935'), ('현대차2우B', '005387'), ('CJ4우(전환)', '00104K')):
+            self.assertFalse(uses(name, code), name)
+
+    def test_settled_day_count_is_not_lowered_by_a_smaller_refetch(self):
+        conn = news_momentum.get_conn(':memory:')
+        news_momentum.create_schema(conn)
+
+        def save(day_counts, today):
+            topic = {'topic_name': '한빛소재 수주', 'label': '수주', 'keywords': ['수주'], 'sentiment': 'neutral',
+                     'daily_counts': day_counts, 'representative_urls': [],
+                     'daily_sentiment_counts': {d: {'positive': n, 'neutral': 0, 'negative': 0}
+                                                for d, n in day_counts.items()}}
+            news_momentum.upsert_topics(conn, '000001', '한빛소재', [topic], today=today)
+            return {r[0]: (r[1], r[2]) for r in conn.execute(
+                'SELECT date, news_count, positive_count FROM news_topic_daily')}
+
+        save({'2027-01-10': 9, '2027-01-20': 5}, date(2027, 1, 20))
+        rows = save({'2027-01-10': 2, '2027-01-20': 7, '2027-01-21': 3}, date(2027, 1, 22))
+        self.assertEqual({'2027-01-10': (9, 9), '2027-01-20': (7, 7), '2027-01-21': (3, 3)}, rows)
+        self.assertEqual((1, 1), save({'2027-01-21': 1}, date(2027, 1, 22))['2027-01-21'])
 
 
 if __name__ == '__main__':
