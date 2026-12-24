@@ -776,7 +776,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-foreign-flow-css]')) {
       var ffLink = document.createElement('link');
       ffLink.rel = 'stylesheet';
-      ffLink.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/foreign-flow.css?v=20261224-line-charts';
+      ffLink.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/foreign-flow.css?v=20261224-split-color';
       ffLink.setAttribute('data-foreign-flow-css', '1');
       document.head.appendChild(ffLink);
     }
@@ -889,7 +889,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = ASSET_BASE + 'css/market-temp.css?v=20261224-ma-lines' + version;
+      link.href = ASSET_BASE + 'css/market-temp.css?v=20261224-split-color' + version;
       link.setAttribute('data-market-temp-css', '1');
       document.head.appendChild(link);
     }
@@ -905,7 +905,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     if (document.querySelector('script[data-market-temp-dynamic]')) return;
     var script = document.createElement('script');
-    script.src = ASSET_BASE + 'js/market-temp.js?v=20261224-ma-lines' + version;
+    script.src = ASSET_BASE + 'js/market-temp.js?v=20261224-split-color' + version;
     script.defer = true;
     script.setAttribute('data-market-temp-dynamic', '1');
     script.addEventListener('load', function () {

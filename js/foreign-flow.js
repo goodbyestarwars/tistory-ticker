@@ -3237,10 +3237,10 @@
     var epsPath = '', epsDots = '';
     points.forEach(function (p, i) {
       epsPath += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yEps(p.eps).toFixed(1);
-      epsDots += '<circle class="ff-val-dot is-eps" cx="' + x(i).toFixed(1) + '" cy="' + yEps(p.eps).toFixed(1) + '" r="3"><title>' + p.label + ' EPS ' + Math.round(p.eps).toLocaleString('ko-KR') + '원</title></circle>';
+      epsDots += '<circle class="ff-val-dot is-eps ' + (p.eps >= 0 ? 'is-up' : 'is-down') + '" cx="' + x(i).toFixed(1) + '" cy="' + yEps(p.eps).toFixed(1) + '" r="3"><title>' + p.label + ' EPS ' + Math.round(p.eps).toLocaleString('ko-KR') + '원</title></circle>';
       out += '<text class="ff-val-axis" x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + p.label + '</text>';
     });
-    out += '<path class="ff-val-line is-eps" d="' + epsPath + '"/>' + epsDots;
+    out += splitLine_('ff-eps-clip-' + (++trendChartSeq_), epsPath, zero, W, H, 'ff-val-line is-eps') + epsDots;
     ['per', 'pbr'].forEach(function (key) {
       var path = '', open = false, dots = '';
       points.forEach(function (p, i) {
@@ -3443,6 +3443,15 @@
   // 없으면 예전처럼 값의 부호로 정한다(부호 기준 색이 맞는 경우, 예: YoY %처럼 이미 증감을
   // 나타내는 값).
   // 2026-12-24 사용자 요청: 막대 그래프를 선 그래프로. 점 색은 직전 값 대비(빨강 증가·파랑 감소), 0선은 점선.
+  // 2026-12-24 사용자 지시: 선은 0선 위가 빨강, 아래가 파랑. 같은 선을 두 번 그리고 0선에서 잘라 칠한다.
+  var trendChartSeq_ = 0;
+  function splitLine_(clip, d, zeroY, width, height, cls) {
+    return '<clipPath id="' + clip + '-up"><rect x="0" y="-10" width="' + width + '" height="' + (zeroY + 10).toFixed(1) + '"/></clipPath>'
+      + '<clipPath id="' + clip + '-down"><rect x="0" y="' + zeroY.toFixed(1) + '" width="' + width + '" height="' + (height - zeroY + 10).toFixed(1) + '"/></clipPath>'
+      + '<path class="' + cls + ' is-up" clip-path="url(#' + clip + '-up)" d="' + d + '"/>'
+      + '<path class="' + cls + ' is-down" clip-path="url(#' + clip + '-down)" d="' + d + '"/>';
+  }
+
   function svgTrendChart(items, colorPos, colorNeg, reserveNeg, width) {
     var w = width || 320;
     var vals = items.map(function (it) { return it.value; }).filter(function (v) { return v != null; });
@@ -3453,13 +3462,11 @@
     var scale = (plotBottom - plotTop) / ((posMax + negMax) || 1);
     var zeroY = plotTop + posMax * scale;
     var step = (w - 20) / items.length;
-    var path = '', open = false, marks = '';
+    var path = '', open = false, marks = '', clip = 'ff-trend-clip-' + (++trendChartSeq_);
     items.forEach(function (it, i) {
       var x = 10 + step * (i + 0.5), v = it.value;
       var y = v == null ? zeroY : zeroY - v * scale;
-      var color = it.trend === 'up' ? colorPos : it.trend === 'down' ? colorNeg
-        : it.trend === null ? TREND_NEUTRAL_COLOR
-        : (v >= 0 ? colorPos : colorNeg);
+      var color = v >= 0 ? colorPos : colorNeg;
       var label = v == null ? '-' : (Math.abs(v) >= 1e12 ? (v / 1e12).toFixed(1) + '조' : (v / 1e8).toFixed(0) + '억');
       if (v == null) open = false;
       else {
@@ -3470,7 +3477,7 @@
         + '<text x="' + x.toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle" class="ff-bar-label">' + escapeHtml(it.label) + '</text>';
     });
     return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="ff-bar-chart"><line x1="0" y1="' + zeroY + '" x2="' + w + '" y2="' + zeroY + '" class="ff-bar-axis" stroke-dasharray="4 3"></line>'
-      + '<path class="ff-trend-line" d="' + path + '"></path>' + marks + '</svg>';
+      + splitLine_(clip, path, zeroY, w, h, 'ff-trend-line') + marks + '</svg>';
   }
 
   function buildAnnualCharts(annual) {
