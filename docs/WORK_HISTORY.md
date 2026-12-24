@@ -5,6 +5,9 @@
 - 출처: 위키미디어 공용 `File:Tadami-Line-First-Bridge-Winter.jpg`, MaedaAkihiko, CC BY-SA 4.0. 사진 왼쪽 아래 출처 표시는 라이선스 조건이라 지우지 않는다. 이전 드로잉 파일은 남겨 두었다.
 - 검증: 로컬 1440px·375px 표시, 로그인·비회원 창 열고 닫기. `test_access_gate.js`·`test_utf8_asset_guard.js`·`test_google_only_ui.cjs` 통과. `test_access_landing.js`·`test_mobile_account.js`는 변경 전에도 실패(예전 화면 기준). 배포: master → Pages.
 
+## 2026-12-25 시장 이야기 목록 다크모드 색
+- 남색 카드를 무채색 카드색으로, 본문·날짜 글자를 밝게. 운영 화면에 수정한 CSS를 적용해 확인.
+
 ## 2026-12-24 관심종목 다크모드 하락률 푸른 음영
 - 하락 종목 음영이 배경색과 같아 보이지 않던 것을 상승과 같은 농도의 푸른색으로.
 
