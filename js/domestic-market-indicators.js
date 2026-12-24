@@ -997,7 +997,7 @@
     if (!document.querySelector('link[href*="/css/investor-flow.css"]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = FUND_BOARD_BASE + 'css/investor-flow.css?v=20261224-today-bars';
+      link.href = FUND_BOARD_BASE + 'css/investor-flow.css?v=20261224-merge';
       document.head.appendChild(link);
     }
     if (global.InvestorFlow) return Promise.resolve();
@@ -1045,44 +1045,6 @@
     });
   }
 
-  /* 2026-12-24 사용자 요청: 홈에 있던 '투자자 동향'(오늘 09:00부터의 누적 순매수)을 01 맨 위에 둔다.
-     응답·그림은 홈과 같은 /investor-trend?period=intraday 와 InvestorFlow.miniBars를 쓴다. */
-  function renderTodayFlow(root) {
-    var host = root.querySelector('.dmi-today-grid');
-    if (!host) return;
-    var markets = ['kospi', 'kosdaq'];
-    ensureInvestorFlow().then(function () {
-      var shared = global.InvestorFlow;
-      if (!shared || typeof shared.miniBars !== 'function') throw new Error('no module');
-      return Promise.all(markets.map(function (market) {
-        return global.NineHttp.json('https://goodbyestar.cloud/investor-trend?period=intraday&market=' + market, {fetchOptions:{cache:'no-store'}})
-          .then(function (payload) {
-            var d = payload && payload.success && payload.data;
-            return d && d.market === market && Array.isArray(d.rows) ? d : null;
-          }).catch(function () { return null; });
-      })).then(function (results) {
-        var sets = results.map(function (d) { return d ? shared.intradayRows(d.rows, d.date) : []; });
-        var maxAbs = 1;
-        sets.forEach(function (rows) {
-          var last = rows[rows.length - 1];
-          if (last) ['frgn', 'orgn', 'ind'].forEach(function (key) {
-            if (last[key] != null && last[key] !== '' && isFinite(Number(last[key]))) maxAbs = Math.max(maxAbs, Math.abs(Number(last[key])));
-          });
-        });
-        host.innerHTML = markets.map(function (market, i) {
-          var d = results[i], rows = sets[i], label = market.toUpperCase();
-          var last = rows[rows.length - 1], at = last ? String(last.asOf || '').slice(11, 16) : '';
-          var note = !d ? '조회 실패 · 잠시 후 다시 시도합니다' : !last ? '장중 저장 관측값 없음' : d.date + ' · ' + at + ' 관측 · 억원';
-          return '<section class="dmi-flow-card dmi-today-card"><div class="dmi-flow-title">' + label + '<small>' + escapeHtml(note) + '</small></div>'
-            + (last ? shared.miniBars(rows, {date: d.date, market: label, maxAbs: maxAbs}) : '')
-            + '</section>';
-        }).join('');
-      });
-    }).catch(function () {
-      host.textContent = '오늘 투자자 매매동향을 불러오지 못했습니다.';
-    });
-  }
-
   function initInvestor() {
     var root = document.getElementById('domestic-investor-flow');
     if (!root || root.getAttribute('data-dmi-ready') === '1') return;
@@ -1092,19 +1054,14 @@
       + '<section class="mi-block mi-block--first dmi-block dmi-investor-section">'
       + '<div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">01</span><span class="mi-block-name">투자자별 매매동향</span></h3></div>'
       + '<div class="mi-block-desc mi-tab-explainer">개인·외국인·기관의 순매수(억원)를 표와 그래프로 봅니다. 양수는 순매수, 음수는 순매도이며 거래일만 표시합니다.</div>'
-      + '<div class="mi-sub"><div class="mi-sub-title">오늘 순매수</div>'
-      + '<div class="mi-sub-cap">09:00부터 쌓인 누적 순매수입니다. 장중 값은 잠정치이며 30분 간격으로 저장합니다.</div>'
-      + '<div class="dmi-flow-grid-today dmi-today-grid"><div class="dmi-flow-card">불러오는 중...</div></div></div>'
       + '<div class="mi-sub"><div class="mi-sub-title">최근 10거래일 순매수</div>'
-      + '<div class="mi-sub-cap">KOSPI·KOSDAQ 각각 개인·외국인·기관의 일별 순매수(억원)입니다.</div>'
+      + '<div class="mi-sub-cap">KOSPI·KOSDAQ 각각 개인·외국인·기관의 일별 순매수(억원)입니다. 오늘 장중 흐름은 <a href="/page/market-temp">증시온도</a>에서 봅니다.</div>'
       + '<div class="dmi-flow-grid"><div class="dmi-flow-card">데이터 준비 중</div><div class="dmi-flow-card">데이터 준비 중</div></div></div>'
       + '<div class="mi-sub dmi-invflow-host"><div class="dmi-invflow-loading">불러오는 중...</div></div></section>'
       + '<section class="mi-block dmi-block dmi-investor-rank"><div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">02</span><span class="mi-block-name">종목별 순매수·순매도 상위</span></h3></div>'
       + '<div class="mi-block-desc">장중 가집계 · 순매수 수량(주). 입력 시각에 따라 잠정치가 달라질 수 있습니다.</div>'
       + '<div class="dmi-rank-grid">공식 순위 확인 중...</div>'
       + '<div class="mi-sub-cap">개인 종목 순위: 공식 응답 필드 미검증으로 미제공</div></section></div>';
-    renderTodayFlow(root);
-    setInterval(function () { if (!document.hidden && root.offsetParent) renderTodayFlow(root); }, 5 * 60 * 1000);
     fetchJson().then(function (data) {
       renderInvestor(root, data.investor || {});
       renderInvestorFlow(root, data.funds || {});

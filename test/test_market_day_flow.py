@@ -32,11 +32,12 @@ class DayFlowTests(unittest.TestCase):
    self.assertIsNone(out['rows'][0]['breadth'])
  def test_only_fresh_same_day_investor_observation(self):
   with sqlite3.connect(':memory:') as c:
-   c.execute('CREATE TABLE investor_trend_intraday(market TEXT,date TEXT,frgn_amt REAL,orgn_amt REAL,updated_at TEXT)')
-   c.execute("INSERT INTO investor_trend_intraday VALUES ('KOSPI','20261207',100,-20,'2026-12-07T10:58:00+09:00')")
-   c.execute("INSERT INTO investor_trend_intraday VALUES ('KOSDAQ','20261207',999,999,'2026-12-07T09:00:00+09:00')")
+   c.execute('CREATE TABLE investor_trend_intraday(market TEXT,date TEXT,ind_amt REAL,frgn_amt REAL,orgn_amt REAL,updated_at TEXT)')
+   c.execute("INSERT INTO investor_trend_intraday VALUES ('KOSPI','20261207',-80,100,-20,'2026-12-07T10:58:00+09:00')")
+   c.execute("INSERT INTO investor_trend_intraday VALUES ('KOSDAQ','20261207',999,999,999,'2026-12-07T09:00:00+09:00')")
    out=flow.update(c,{},datetime(2026,12,7,11,tzinfo=KST),True)
    self.assertEqual(out['rows'][0]['investors']['KOSPI']['foreign'],100)
+   self.assertEqual(out['rows'][0]['investors']['KOSPI']['individual'],-80)
    self.assertNotIn('KOSDAQ',out['rows'][0]['investors'])
  def test_requested_shared_sectors_and_official_fields(self):
   m=industry.load_map()

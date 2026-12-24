@@ -15,7 +15,7 @@ def update(conn, result, now, trading_day):
         payload={'breadth':result.get('marketBreadth') if result.get('marketBreadthLive') else None,'investors':{}}
         for market in ('KOSPI','KOSDAQ'):
             try:
-                row=conn.execute('SELECT frgn_amt,orgn_amt,updated_at FROM investor_trend_intraday WHERE market=? AND date=? ORDER BY updated_at DESC LIMIT 1',
+                row=conn.execute('SELECT frgn_amt,orgn_amt,updated_at,ind_amt FROM investor_trend_intraday WHERE market=? AND date=? ORDER BY updated_at DESC LIMIT 1',
                                  (market,now.strftime('%Y%m%d'))).fetchone()
             except sqlite3.OperationalError:row=None
             if row:
@@ -24,7 +24,7 @@ def update(conn, result, now, trading_day):
                     stamp=datetime.fromisoformat(row[2])
                     age=(now-stamp).total_seconds()
                 except (ValueError,TypeError):age=999999
-                if 0<=age<=15*60:payload['investors'][market]={'foreign':row[0],'institution':row[1],'observedAt':row[2]}
+                if 0<=age<=15*60:payload['investors'][market]={'foreign':row[0],'institution':row[1],'individual':row[3],'observedAt':row[2]}
         conn.execute('INSERT OR IGNORE INTO market_day_flow VALUES (?,?,?,?)',(date,slot,now.isoformat(),json.dumps(payload,ensure_ascii=False)))
         conn.execute('DELETE FROM market_day_flow WHERE date<?',((now-timedelta(days=90)).strftime('%Y-%m-%d'),))
         conn.commit()
