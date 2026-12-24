@@ -89,6 +89,23 @@ def items_for(code, names, since, path=DB_FILE):
     return [{'title': title, 'pubDate': '%s-%s-%s' % (d[:4], d[4:6], d[6:]), 'link': ''} for d, title in rows]
 
 
+def counts_by_code(start, end, path=DB_FILE):
+    """start~end(YYYY-MM-DD, 양끝 포함)에 종목별로 태그된 저장 기사 수. 못 읽으면 빈 사전."""
+    if not os.path.exists(path):
+        return {}
+    try:
+        conn = sqlite3.connect(path, timeout=30)
+        try:
+            return dict(conn.execute(
+                'SELECT code, COUNT(*) FROM news_code WHERE news_date BETWEEN ? AND ? GROUP BY code',
+                (start.replace('-', ''), end.replace('-', ''))))
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        LOGGER.warning('저장 뉴스 읽기 실패', exc_info=True)
+        return {}
+
+
 def fetch_day(token, date, known, max_pages=MAX_PAGES, pages_fn=None):
     """date(YYYYMMDD) 하루를 최신 쪽부터 받는다. (그 날짜 행, 끝까지 이어졌는지)."""
     def reached(payload):
