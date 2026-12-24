@@ -1462,12 +1462,13 @@ function setupShapesOf(bars){
 
   // 2026-12-23 사용자 지시(동원수산): 최근 고점·저점이 올라도 큰 흐름(60·120·224일)이 상승이 아니면 '상승 추세 지속'이 아니라 반등이다.
   function applyBigTrend(flow, bigLabel) {
-    if (!flow || flow.key !== 'uptrend' || (bigLabel !== '하락 추세' && bigLabel !== '횡보·수렴')) return flow;
+    // 2026-12-24 사용자 승인: '상승 추세 재개'에도 같은 규칙(20종목 중 큰 흐름이 상승인 것은 3종목이었다).
+    if (!flow || (flow.key !== 'uptrend' && flow.key !== 'uptrend_resume') || (bigLabel !== '하락 추세' && bigLabel !== '횡보·수렴')) return flow;
     var out = Object.assign({}, flow), down = bigLabel === '하락 추세';
     out.key = down ? 'rebound' : 'range_rebound';
     out.label = down ? '하락 중 반등' : '횡보 중 반등';
     out.stage = 'forming';
-    out.reasons = ['큰 흐름은 ' + (down ? '하락' : '횡보·수렴') + ' · 최근 고점·저점은 상승, 추세 지속은 아님'];
+    out.reasons = ['큰 흐름은 ' + (down ? '하락' : '횡보·수렴') + ' · 최근 고점·저점은 상승, 추세 지속·재개는 아님'];
     return out;
   }
 

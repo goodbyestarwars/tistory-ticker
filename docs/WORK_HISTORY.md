@@ -4,6 +4,10 @@
 - 변경: 시장지표 01에서 "오늘 순매수"(`js/domestic-market-indicators.js`, `css/investor-flow.css`) 제거, 증시온도 안내 링크 추가. 증시온도는 개인을 점선(점)으로 추가(`js/market-temp.js`, `css/market-temp.css`). 서버 15분 기록에 `individual` 저장(`scripts/cloud-vm/market_day_flow.py`). 홈의 투자자 동향 코드와 `/investor-trend` API는 그대로다.
 - 개인은 서버 배포 뒤 첫 거래일부터 쌓인다. 이전 날짜는 추정해 채우지 않고 개인 선·표 칸을 만들지 않는다.
 
+## 2026-12-24 상승 추세 재개: 큰 흐름이 상승일 때만
+
+- 변경: `js/auto-wave.js` `applyBigTrend`. 검증: `node test/test_chart_flow_big_trend.js`. 배포: Pages, VM 20:00 이후 재분류.
+
 ## 2026-12-24 차트 흐름 카드를 상승·보합·하락·기타로 묶음
 
 - 변경: `js/foreign-flow.js` `FLOW_GROUPS`(표시 묶음만, 분류 판정 불변), `css/foreign-flow.css`.
