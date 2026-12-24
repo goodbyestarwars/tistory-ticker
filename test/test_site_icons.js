@@ -23,5 +23,5 @@ const art = vm.runInNewContext('(' + fs.readFileSync('js/market-temp.js', 'utf8'
 Object.values(art).forEach(name => used.add(name));
 ['home', 'market', 'stocks', 'more', 'chat', 'calendar', 'briefing', 'rise', 'star', 'slow', 'fall'].forEach(name => used.add(name));
 assert.deepEqual([...used].filter(name => !known.has(name)), []);
-assert.match(shell, /https:\/\/www\.flaticon\.com\/uicons"[^>]*>Uicons by Flaticon</);
+assert.match(fs.readFileSync('legal/opensource-license.html', 'utf8'), /Uicons by <a href=\"https:\/\/www\.flaticon\.com\/uicons\"/);
 console.log('PASS site icons', used.size);
