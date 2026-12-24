@@ -996,7 +996,7 @@
     if (!document.querySelector('link[href*="/css/investor-flow.css"]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = FUND_BOARD_BASE + 'css/investor-flow.css?v=20261224-today';
+      link.href = FUND_BOARD_BASE + 'css/investor-flow.css?v=20261224-today-dark';
       document.head.appendChild(link);
     }
     if (global.InvestorFlow) return Promise.resolve();
