@@ -17,6 +17,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 
 import daily_scan
+import kiwoom_news
 import naver_news
 import news_momentum
 
@@ -212,10 +213,10 @@ def select_universe(universe, args):
     return [by_code[code] for code in requested if code in by_code]
 
 
-# 종목당 관련도순 20건씩, 지난 수집 뒤 새 기사가 한 쪽에 MORE_PAGE_FRESH건 이상일 때만 다음 쪽(최대 3회).
-# 최신순이 없어져도 기사 적은 종목은 첫 쪽에 새 기사가 거의 다 든다(2026-12-25 실측). 많은 종목은 키움이 채운다.
+# 네이버는 키움이 못 보는 소식을 채운다(2026-12-25 사용자 결정). 종목당 관련도순 20건은 매일 보고,
+# 키움·저장 기사에 없는 소식이 한 쪽에 MORE_PAGE_UNSEEN건 이상일 때만 다음 쪽(최대 3회)을 받는다.
 MAX_PAGES_PER_STOCK = 3
-MORE_PAGE_FRESH = 5
+MORE_PAGE_UNSEEN = 3
 _PREFERRED_NAME = re.compile(r'우[A-C]?(\([^)]*\))?$')
 
 
@@ -227,16 +228,15 @@ def uses_naver(stock):
 
 
 def fetch_news_backfill(stock_name, client_id, client_secret, today,
-                        backfill_days=news_momentum.BACKFILL_DAYS, since=None):
-    """관련도순으로 새 기사가 많은 동안만 이어 읽고 실제 커버리지 상태를 함께 반환한다."""
+                        backfill_days=news_momentum.BACKFILL_DAYS, count_unseen=len,
+                        max_pages=MAX_PAGES_PER_STOCK):
+    """관련도순으로 아직 없는 소식이 많은 동안만 이어 읽고 실제 커버리지 상태를 함께 반환한다."""
     cutoff = (today - timedelta(days=backfill_days - 1)).isoformat()
     display = naver_news.MAX_DISPLAY
-    # 지난번에 받은 날 이후만 새 기사로 본다(그 전 기사는 저장돼 있다).
-    fresh_from = max(cutoff, since.isoformat()) if since else cutoff
     items_by_url = {}
     calls = 0
     complete = False
-    for start in range(1, MAX_PAGES_PER_STOCK * display + 1, display):
+    for start in range(1, max_pages * display + 1, display):
         page = naver_news.search_news(
             stock_name, client_id, client_secret,
             display=display, sort='sim', start=start, raise_errors=True,
@@ -245,14 +245,14 @@ def fetch_news_backfill(stock_name, client_id, client_secret, today,
         if not page:
             complete = True
             break
-        fresh = 0
+        recent = []
         for item in page:
             published = news_momentum._parse_date(item.get('pubDate'), today.isoformat())
-            fresh += published >= fresh_from
             if published >= cutoff:
                 key = item.get('link') or item.get('title')
                 items_by_url[key] = item
-        if len(page) < display or fresh < MORE_PAGE_FRESH:
+                recent.append(item)
+        if len(page) < display or count_unseen(recent) < MORE_PAGE_UNSEEN:
             complete = True
             break
 
@@ -269,6 +269,13 @@ def fetch_news_backfill(stock_name, client_id, client_secret, today,
         'backfillComplete': complete,
         'newsApiCalls': calls,
     }
+
+
+def kiwoom_gap_first(universe, today):
+    """키움 기사가 적은 종목부터, 네이버를 안 쓰는 종목은 맨 뒤. 어제까지만 세어 하루 동안 순서가 같다."""
+    counts = kiwoom_news.counts_by_code(
+        (today - timedelta(days=news_momentum.BACKFILL_DAYS)).isoformat(), (today - timedelta(days=1)).isoformat())
+    return sorted(universe, key=lambda stock: (not uses_naver(stock), counts.get(stock['code'], 0)))
 
 
 def rotate_from_cursor(universe, cursor):
@@ -332,11 +339,16 @@ def run(args):
             universe = full_universe
             coverage_dates = {}
         else:
+            full_universe = kiwoom_gap_first(full_universe, today)
             universe = rotate_from_cursor(full_universe, cursor_state['cursor'])
             coverage_dates = news_momentum.load_coverage_dates(conn, require_cloud=True)
-            if news_budget <= 0:
-                stop_reason = 'news-budget-exhausted'
-                universe = []
+
+        def is_fresh(stock):
+            last_scanned = coverage_dates.get(stock['code'])
+            return last_scanned is not None and (today_kst - last_scanned).days < args.refresh_interval_days
+
+        # 아직 안 본 종목의 첫 쪽 몫. 추가 쪽은 이 몫을 떼고 남은 호출로만 받는다.
+        first_pages_left = sum(uses_naver(stock) and not is_fresh(stock) for stock in universe)
 
         for index, stock in enumerate(universe, 1):
             if cursor_state is not None:
@@ -344,21 +356,26 @@ def run(args):
                 if time.monotonic() - started >= args.time_budget_sec:
                     stop_reason = 'time-budget-exhausted'
                     break
-                if news_calls >= news_budget:
+                # 네이버를 안 쓰는 종목은 호출을 다 쓴 뒤에도 키움 기사로 계산한다.
+                if news_calls >= news_budget and uses_naver(stock):
                     stop_reason = 'news-budget-exhausted'
                     break
-                last_scanned = coverage_dates.get(stock['code'])
-                if (last_scanned is not None
-                        and (today_kst - last_scanned).days < args.refresh_interval_days):
+                if is_fresh(stock):
                     skipped_fresh += 1
                     cursor_state['cursor'] = (cursor_state['cursor'] + 1) % len(full_universe)
                     continue
             advance = True
             try:
+                kiwoom = news_momentum.kiwoom_articles(stock['code'], stock['name'], today)
                 if uses_naver(stock):
+                    first_pages_left -= 1
+                    spare = MAX_PAGES_PER_STOCK if news_budget is None else (
+                        news_budget - news_calls - 1 - first_pages_left)
                     items, coverage = fetch_news_backfill(
                         stock['name'], client_id, client_secret, today,
-                        since=coverage_dates.get(stock['code']),
+                        count_unseen=news_momentum.unseen_counter(
+                            conn, stock['code'], stock['name'], kiwoom, today),
+                        max_pages=1 + min(max(spare, 0), MAX_PAGES_PER_STOCK - 1),
                     )
                 else:
                     items, coverage = [], {
@@ -367,7 +384,8 @@ def run(args):
                         'backfillDays': news_momentum.BACKFILL_DAYS, 'backfillComplete': True, 'newsApiCalls': 0,
                     }
                 news_calls += coverage['newsApiCalls']
-                items = news_momentum.merge_articles(conn, stock['code'], stock['name'], items, today)
+                items = news_momentum.merge_articles(
+                    conn, stock['code'], stock['name'], items, today, kiwoom)
                 merged = news_momentum.relevant_news(stock['code'], stock['name'], items, today)
                 days = [item['_cloud_date'] for item in merged]
                 if days:
@@ -445,6 +463,8 @@ def run(args):
         cursor_state['monthNewsCalls'] += news_calls
         cursor_state['datalabCalls'] += datalab_calls
         if stop_reason == 'universe-complete':
+            # 다 돌았으면 내일은 키움이 약한 종목부터. 다 못 돈 날은 커서를 두어 남은 종목부터 잇는다.
+            cursor_state['cursor'] = 0
             cursor_state['lastPassCompletedAt'] = datetime.now(timezone.utc).isoformat()
         save_cursor(cursor_state)
 

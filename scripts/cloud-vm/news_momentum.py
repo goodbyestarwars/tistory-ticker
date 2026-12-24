@@ -628,7 +628,38 @@ def _keep_facts_only(conn, stock_code, stock_name, before):
                       stock_code, link))
 
 
-def merge_articles(conn, stock_code, stock_name, fetched, today):
+def _same_story(left, right):
+    """제목 핵심 단어가 2개 이상, 짧은 쪽의 40% 이상 겹치면 같은 소식으로 본다."""
+    shared = len(left & right)
+    return shared >= 2 and shared / min(len(left), len(right)) >= 0.4
+
+
+def kiwoom_articles(stock_code, stock_name, today):
+    import kiwoom_news   # 지연 로드: 키움 모듈 없이 이 파일만 읽는 호출부(검사 등)를 위해
+    cutoff = (today - timedelta(days=BACKFILL_DAYS - 1)).isoformat()
+    return kiwoom_news.items_for(stock_code, _company_aliases(stock_code, stock_name), cutoff)
+
+
+def unseen_counter(conn, stock_code, stock_name, kiwoom, today):
+    """네이버 한 쪽에서 아직 없는 소식 수를 세는 함수. 키움·저장 기사와 앞쪽에서 이미 센 소식은 뺀다."""
+    titles = [item['title'] for item in kiwoom] + [row[0] for row in conn.execute(
+        'SELECT title FROM stock_articles WHERE stock_code = ? AND facts IS NULL', (stock_code,))]
+    known = [set(_core_tokens(title, stock_name)) for title in titles]
+    # 제목을 지운 오래된 기사는 견줄 수 없어 세지 않는다.
+    oldest = (today - timedelta(days=REPRESENTATIVE_URL_RETENTION_DAYS - 1)).isoformat()
+
+    def count(page):
+        unseen = 0
+        for item in relevant_news(stock_code, stock_name, page, today):
+            words = set(_core_tokens(item['title'], stock_name))
+            if item['_cloud_date'] >= oldest and words and not any(_same_story(words, other) for other in known):
+                known.append(words)
+                unseen += 1
+        return unseen
+    return count
+
+
+def merge_articles(conn, stock_code, stock_name, fetched, today, kiwoom=None):
     """이번에 받은 네이버 기사를 쌓고, 쌓인 30일치 + 키움 저장 기사를 합쳐 돌려준다.
 
     2026-12-24: 2027-01-25부터 네이버는 검색 1회 20건·하루 5,000회라 매번 30일치를 다시 받을 수 없다.
@@ -655,8 +686,8 @@ def merge_articles(conn, stock_code, stock_name, fetched, today):
     seen = {item['facts']['key'] for item in stored if item['facts']}
     if seen:
         fetched = [item for item in fetched if _title_key(_editorial_text(item.get('title'))) not in seen]
-    import kiwoom_news   # 지연 로드: 키움 모듈 없이 이 파일만 읽는 호출부(검사 등)를 위해
-    kiwoom = kiwoom_news.items_for(stock_code, _company_aliases(stock_code, stock_name), cutoff)
+    if kiwoom is None:
+        kiwoom = kiwoom_articles(stock_code, stock_name, today)
     return list(fetched) + stored + kiwoom
 
 

@@ -64,21 +64,73 @@ class MergeTest(unittest.TestCase):
         self.assertEqual({'한빛소재 증설', '소재주 강세'}, {row['title'] for row in rows})
         self.assertEqual('2026-12-24', rows[0]['pubDate'])
 
-    def test_pages_on_only_while_new_articles_keep_coming(self):
+    def test_pages_on_only_while_unseen_stories_keep_coming(self):
         calls = []
 
         def fake(query, cid, secret, display, sort, start, raise_errors):
             calls.append((display, sort, start))
-            fresh = {'busy': 20, 'normal': 20 if start == 1 else 4, 'quiet': 1}[query]
-            return [naver('t%d' % (start + i), '2027-01-26' if i < fresh else '2027-01-10', 'https://a/%d' % (start + i))
-                    for i in range(20)]
+            return [naver('%s %d' % (query, start + i), '2027-01-26', 'https://a/%d' % (start + i)) for i in range(20)]
 
         with patch.object(scan.naver_news, 'search_news', side_effect=fake):
-            for name, pages, complete in (('quiet', 1, True), ('normal', 2, True), ('busy', 3, False)):
+            for unseen, limit, pages, complete in (
+                    ([2], 3, 1, True), ([20, 2], 3, 2, True), ([20, 20, 20], 3, 3, False), ([20], 1, 1, False)):
                 del calls[:]
-                _, coverage = scan.fetch_news_backfill(name, 'a', 'b', date(2027, 1, 26), since=date(2027, 1, 25))
+                _, coverage = scan.fetch_news_backfill('x', 'a', 'b', date(2027, 1, 26), max_pages=limit,
+                                                       count_unseen=lambda page, left=iter(unseen): next(left))
                 self.assertEqual([(20, 'sim', 1 + 20 * n) for n in range(pages)], calls)
                 self.assertEqual((pages, complete), (coverage['newsApiCalls'], coverage['backfillComplete']))
+
+    def test_unseen_counts_only_stories_missing_from_kiwoom_and_storage(self):
+        conn = news_momentum.get_conn(':memory:')
+        news_momentum.create_schema(conn)
+        today = date(2027, 1, 26)
+        news_momentum.merge_articles(conn, '000001', '한빛소재', [
+            naver('한빛소재 베트남 공장 착공식 개최', '2027-01-25', 'https://a/1')], today, [])
+        count = news_momentum.unseen_counter(conn, '000001', '한빛소재', [
+            naver('한빛소재, 현대차에 배터리 부품 공급', '2027-01-25', '')], today)
+        page = [naver('한빛소재 현대차 배터리 부품 납품 시작', '2027-01-26', 'https://a/2'),   # 키움에 있음
+                naver('한빛소재 베트남 공장 착공식', '2027-01-26', 'https://a/3'),             # 저장돼 있음
+                naver('한빛소재 특허 소송 항소심 승소', '2027-01-26', 'https://a/4'),
+                naver('특허 소송 승소한 한빛소재', '2027-01-26', 'https://a/5'),               # 앞 기사와 같은 소식
+                naver('한빛소재 대표이사 교체', '2027-01-02', 'https://a/6'),                  # 제목 보관 기간 밖
+                naver('증시 마감 시황 정리', '2027-01-26', 'https://a/7')]                    # 종목 기사 아님
+        self.assertEqual(1, count(page))
+        self.assertEqual(0, count(page))
+
+    def test_kiwoom_weak_stocks_go_first_and_extra_pages_never_eat_first_pages(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'k.db')
+            conn = kiwoom_news.connect(path)
+            with conn:
+                conn.executemany('INSERT INTO news_code VALUES (?, ?, ?)',
+                                 [('a%d' % n, '000010', '20270125') for n in range(5)]
+                                 + [('b', '000020', '20270125'), ('c', '000030', '20270126')])
+            conn.close()
+            universe = [{'code': '000050', 'name': 'KODEX', 'is_etf': True}] + [
+                {'code': code, 'name': '한빛%s' % code} for code in ('000010', '000020', '000030')]
+            counts = kiwoom_news.counts_by_code
+            state, seen = {}, []
+
+            def fake(query, *args, start, **kwargs):
+                seen.append((query[-2:], start))
+                return [naver('%s 소식%s 내용%s' % (query, chr(0xac00 + 40 * start + i), chr(0xb098 + 40 * start + i)),
+                              '2027-01-26', 'https://a/%s/%d' % (query, start + i)) for i in range(20)]
+
+            args = scan.parse_args(['--full', '--skip-datalab', '--news-call-budget', '6',
+                                    '--db', os.path.join(folder, 'm.db')])
+            with patch.object(scan, 'CURSOR_FILE', os.path.join(folder, 'c.json')), \
+                    patch.object(scan, 'load_dotenv'), patch.object(scan.time, 'sleep'), \
+                    patch.object(scan, 'kst_today', return_value=date(2027, 1, 26)), \
+                    patch.object(scan.daily_scan, 'load_full_universe', return_value=universe), \
+                    patch.object(scan.naver_news, 'search_news', side_effect=fake), \
+                    patch.object(scan, 'write_batch_status', side_effect=lambda s, **f: state.update(f)), \
+                    patch.object(kiwoom_news, 'items_for', return_value=[]), \
+                    patch.object(kiwoom_news, 'counts_by_code', side_effect=lambda a, b: counts(a, b, path)), \
+                    patch.dict(os.environ, {'NAVER_APIHUB_CLIENT_ID': 'a', 'NAVER_APIHUB_CLIENT_SECRET': 'b'}):
+                self.assertEqual(0, scan.run(args))
+        # 키움 0건(오늘 기사는 순서에 안 셈) → 1건 → 5건. 예산 6회 중 3회는 첫 쪽 몫이다.
+        self.assertEqual([('30', 1), ('30', 21), ('30', 41), ('20', 1), ('20', 21), ('10', 1)], seen)
+        self.assertEqual(('universe-complete', 4, 0), (state['stopReason'], state['processed'], state['nextCursor']))
 
     def test_etf_and_preferred_stocks_do_not_use_naver(self):
         def uses(name, code, is_etf=False):
