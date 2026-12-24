@@ -2069,6 +2069,10 @@ def _build_flash_items(news_items, disclosures, market='domestic'):
         text = title.lower()
         if not title:
             continue
+        # '코스피, 美 PCE 부담에도 상승 출발' 같은 국내 시황은 지표 발표가 아니다. 지표 속보로 올리지 않는다.
+        subject = (text.split(']', 1)[-1] if text.startswith('[') else text).lstrip(' "\'“‘')
+        if market == 'domestic' and subject.startswith(('코스피', '코스닥')):
+            continue
         macro = next(((label, weight) for label, terms, weight in _FLASH_MACRO_RULES if any(term in text for term in terms)), None)
         if macro:
             candidates.append(dict(item, flashType=macro[0], importance=macro[1]))

@@ -78,7 +78,7 @@ class NewsImagesTest(unittest.TestCase):
         return response
 
     def test_reading_stops_once_head_metadata_is_found(self):
-        r = self._serve([b'<html><head><meta property="og:image" content="/p.jpg">', b'<body>' + b'x' * 16000, b'more body'])
+        r = self._serve([b'<html><head><meta property="og:title" content="t"><meta property="og:image" content="/p.jpg">', b'<body>' + b'x' * 16000, b'more body'])
         self.assertEqual(n._read('http://article.example/a'), 'http://article.example/p.jpg')
         self.assertEqual(r.read1.call_count, 1)
         self.assertEqual(n.http.client.HTTPConnection.return_value.request.call_args.kwargs['headers']['Host'], 'article.example')

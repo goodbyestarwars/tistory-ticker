@@ -1140,7 +1140,9 @@ body#tt-body-index .has-session-chart:not(#_) circle.hmb-line-hit:not(#__) { fil
 body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
 body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-date { display: flex; align-items: baseline; gap: 6px; text-align: left; }
 body#tt-body-index .home-editorial-page #homeEconomicNews .app-news-rail { display: none; }
-body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { grid-template-columns: auto minmax(0, 1fr); }
+/* 속보 줄도 아래 기사 줄과 같은 모양. 5초마다 바뀌어도 목록이 흔들리지 않게 높이를 고정한다. */
+body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-list { height: 116px; max-height: 116px; }
+body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { --hen-thumb-w: 96px; --hen-thumb-h: 64px; padding-block: 10px; }
 .home-ticker, .home-split-handle { display: none; }
 @media (min-width: 1101px) {
   body#tt-body-index .home-editorial-page .home-widget-grid { grid-template-columns: minmax(0, 1fr) clamp(480px, 43%, 860px); } /* 2026-12-24 사용자 지시: 뉴스 칸을 크게(이전 37%·최대 540px) */
@@ -1173,7 +1175,6 @@ body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { gr
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row :is(.app-news-date small, .app-news-meta b, .app-news-meta small) { font-size: 12px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-quote,
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-quote b { font-size: 13px; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row strong { font-size: 15px; }
 }
 /* 종목판 칸이 좁으면(좁은 PC이거나 사용자가 줄였을 때) 시가총액, 거래량 순으로 빼서 옆으로 밀리지 않게 한다. */
 @media (min-width: 1101px) {

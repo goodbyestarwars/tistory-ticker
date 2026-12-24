@@ -189,14 +189,6 @@
     });
   }
 
-  function flashTimeLabel(value) {
-    var text = String(value || '').trim();
-    if (/^\d{8}$/.test(text)) return text.slice(4, 6) + '/' + text.slice(6, 8);
-    var parsed = parseDate(value);
-    if (isNaN(parsed.getTime())) return '--:--';
-    return parsed.toLocaleTimeString('ko-KR', { timeZone: currentMarket() === 'us' ? 'America/New_York' : 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
-  }
-
   function stopFlashTicker() {
     if (state.flashTimer) clearInterval(state.flashTimer);
     state.flashTimer = null;
@@ -226,17 +218,27 @@
     list._henMarkup = html;
   }
 
+  // 속보 줄과 일반 줄은 같은 모양이다(2026-12-24 사용자 지적: 첫 줄만 글꼴·날짜·분류 자리가 달랐다).
+  function newsRow(item, market, type, className, stocks) {
+    // 국내 화면 속보에는 해외 기사도 섞인다. 원제목에 한글이 없으면 미국으로 표시한다.
+    var nation = market === 'us' || !/[가-힣]/.test(String(item.title || '')) ? '미국' : '한국';
+    // 공시는 날짜만(YYYYMMDD) 온다. 없는 시각을 만들지 않는다.
+    var day = /^\d{4}(\d{2})(\d{2})$/.exec(String(item.pubDate || '').trim());
+    return '<a data-news-image="' + escapeHtml(item.image || item.thumbnail || '') + '" class="app-news-event hen-row ' + className + '" href="' + escapeHtml(safeHref(item.link) || '#') + '" target="_blank" rel="noopener">'
+      + '<div class="app-news-date"><strong>' + escapeHtml(day ? day[1] + '/' + day[2] : dateLabel(item.pubDate, market)) + '</strong><small>' + escapeHtml(day ? '' : timeLabel(item.pubDate, market)) + '</small></div>'
+      + '<div class="app-news-rail"><i></i></div>'
+      + '<div class="app-news-body"><div class="app-news-meta"><b class="app-news-market app-news-market--' + nation + '">' + nation + '</b><b class="app-news-type app-news-type--' + escapeHtml(type) + '">' + escapeHtml(type) + '</b><small>' + escapeHtml(item.source || item.publisher || '') + '</small></div>'
+      + '<strong>' + escapeHtml(item.title_ko || item.title || '') + '</strong>'
+      + stockFooter(stocks || [])
+      + '</div></a>';
+  }
+
   function renderFlashRow(item) {
     var list = state.mount && state.mount.querySelector('[data-hen-breaking-list]');
     if (!list || !item) return;
     var label = item.flashType || (item.kind === 'disclosure' ? '공시' : '속보');
-    var href = safeHref(item.link) || '#';
     updateNewsList(list, '<div class="app-news-timeline hen-breaking-timeline" aria-live="polite">'
-      + '<a data-news-image="' + escapeHtml(item.image || item.thumbnail || '') + '" class="app-news-event hen-breaking-row hen-breaking-row--active" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">'
-      + '<div class="app-news-date"><strong>' + escapeHtml(dateLabel(item.pubDate, currentMarket())) + '</strong><small>' + escapeHtml(flashTimeLabel(item.pubDate)) + '</small></div>'
-      + '<div class="app-news-rail"><i class="is-latest"></i></div>'
-      + '<div class="app-news-body"><div class="app-news-meta"><b class="app-news-type app-news-type--' + (label === '공시' ? '공시' : '뉴스') + '">' + escapeHtml(label) + '</b></div><strong>' + escapeHtml(item.title_ko || item.title) + '</strong></div>'
-      + '</a></div>');
+      + newsRow(item, currentMarket(), label, 'hen-breaking-row hen-breaking-row--active') + '</div>');
   }
 
   function startFlashTicker() {
@@ -332,14 +334,7 @@
         var stocks = articleStocks(item);
         var quote = stocks.length === 1 ? stocks[0].quote : null;
         var tone = quote && quote.rate > 0 ? 'is-up' : quote && quote.rate < 0 ? 'is-down' : '';
-        var type = kindLabel(item);
-        return '<a data-news-image="' + escapeHtml(item.image || item.thumbnail || '') + '" class="app-news-event hen-row hen-regular ' + tone + '" href="' + escapeHtml(safeHref(item.link) || '#') + '" target="_blank" rel="noopener">'
-          + '<div class="app-news-date"><strong>' + escapeHtml(dateLabel(item.pubDate, market)) + '</strong><small>' + escapeHtml(timeLabel(item.pubDate, market)) + '</small></div>'
-          + '<div class="app-news-rail"><i></i></div>'
-          + '<div class="app-news-body"><div class="app-news-meta"><b class="app-news-market app-news-market--' + (market === 'us' ? '미국' : '한국') + '">' + (market === 'us' ? '미국' : '한국') + '</b><b class="app-news-type app-news-type--' + escapeHtml(type) + '">' + escapeHtml(type) + '</b><small>' + escapeHtml(item.source || item.publisher || '') + '</small></div>'
-          + '<strong>' + escapeHtml(item.title_ko || item.title || '') + '</strong>'
-          + stockFooter(stocks)
-          + '</div></a>';
+        return newsRow(item, market, kindLabel(item), 'hen-regular ' + tone, stocks);
       }).join('') + '</div>';
     }).join('') + '</div>'
       + (compact() && available > COMPACT_STEP
@@ -642,7 +637,7 @@
       if (state.socket !== socket || generation !== state.socketGeneration) return;
       state.socket = null;
       state.socketOpened = false;
-      if (!state.mount.querySelector('.hen-row')) fetchNews();
+      if (!state.mount.querySelector('.hen-list .hen-row')) fetchNews();
       scheduleNewsSocketReconnect();
     };
   }

@@ -5,6 +5,7 @@ import codecs
 from html.parser import HTMLParser
 import http.client
 import ipaddress
+import re
 import socket
 import ssl
 import threading
@@ -12,6 +13,7 @@ import time
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 _cache = OrderedDict()
+_titles = OrderedDict()  # 기사 주소 -> og:title. 네이버가 잘라 준 제목을 되살리는 데만 쓴다.
 _lock = threading.Lock()
 SLOTS = 12
 _slots = threading.BoundedSemaphore(SLOTS)
@@ -41,8 +43,8 @@ def target(url):
 class Metadata(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.og = self.twitter = ''
-        self.done = False  # og:image and twitter:image live in <head>.
+        self.og = self.twitter = self.title = ''
+        self.done = False  # og:image, twitter:image and og:title live in <head>.
 
     def handle_starttag(self, tag, attrs):
         if tag == 'body':
@@ -53,6 +55,8 @@ class Metadata(HTMLParser):
         name = (a.get('property') or a.get('name') or '').lower()
         if name == 'og:image' and not self.og:
             self.og = a.get('content', '')
+        elif name == 'og:title' and not self.title:
+            self.title = a.get('content') or ''
         elif name in ('twitter:image', 'twitter:image:src') and not self.twitter:
             self.twitter = a.get('content', '')
 
@@ -61,7 +65,32 @@ class Metadata(HTMLParser):
             self.done = True
 
 
+def _remember_title(url, title):
+    title = ' '.join(str(title or '').split())
+    if title and '\ufffd' not in title:
+        with _lock:
+            _titles[url] = title[:200]
+            _titles.move_to_end(url)
+            while len(_titles) > 2048:
+                _titles.popitem(last=False)
+
+
+def full_title(title, url):
+    """'...'로 잘린 제목을 기사 원문 제목으로 되돌린다. 앞부분이 같을 때만 바꾼다."""
+    cut = re.sub(r'(\.{3}|…)\s*$', '', str(title or ''))
+    found = _titles.get(url)
+    if not found or cut == title:
+        return title
+    key = lambda text: re.sub(r'[\W_]+', '', text).lower()
+    head = key(cut)
+    if len(head) < 8 or not key(found).startswith(head):
+        return title
+    short = re.sub(r'\s+[|\-]\s+[^|\-]{1,20}$', '', found)  # 끝의 매체명
+    return short if key(short).startswith(head) else found
+
+
 def _read(url):
+    article = url
     deadline = time.monotonic() + 8
     for _ in range(4):
         p, ip = target(url)
@@ -86,10 +115,10 @@ def _read(url):
                 continue
             if response.status != 200 or 'html' not in (response.getheader('Content-Type') or '').lower():
                 return ''
-            # Stop at the first og:image or the end of <head>: article bodies are not needed.
+            # Stop once og:image and og:title are both read, or at the end of <head>: article bodies are not needed.
             parser, size = Metadata(), 0
             decoder = codecs.getincrementaldecoder('utf-8')(errors='replace')
-            while size < MAX_HTML and not parser.og and not parser.done:
+            while size < MAX_HTML and not (parser.og and parser.title) and not parser.done:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     raise TimeoutError()
@@ -99,6 +128,7 @@ def _read(url):
                     break
                 size += len(chunk)
                 parser.feed(decoder.decode(chunk))
+            _remember_title(article, parser.title)
             image = urljoin(url, parser.og or parser.twitter) if parser.og or parser.twitter else ''
             if image:
                 target(image)  # Never point a visitor's browser at a private host.
@@ -160,8 +190,12 @@ def attach(items):
                 hit = _cached(url)
                 if hit is None:
                     _warm(url)
-                elif hit['image']:
-                    item = dict(item, image=hit['image'])
+                else:
+                    if hit['image']:
+                        item = dict(item, image=hit['image'])
+                    title = full_title(item.get('title'), url)
+                    if title != item.get('title'):
+                        item = dict(item, title=title)
         out.append(item)
     return out
 
