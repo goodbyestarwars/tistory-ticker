@@ -3118,6 +3118,9 @@ html.dark #market-temp .mt-close-overview { --pulse-ink: var(--dk-text); --pulse
 #market-temp .mt-cx-meter i { display: block; height: 100%; border-radius: inherit; background: var(--pulse-sub, #9aa5b5); }
 #market-temp .mt-cx-meter i.is-positive { background: var(--num-up, #d35159); }
 #market-temp .mt-cx-meter i.is-negative { background: var(--num-down, #2566d4); }
+#market-temp .mt-close-grid--strength > .mt-cx-tile.is-positive, #market-temp .mt-close-grid--strength > .mt-cx-tile.is-negative, #market-temp .mt-close-grid--strength > .mt-cx-tile { background: transparent; }
+#market-temp .mt-cx-trend .mt-df-plot { height: 56px; margin-right: 34px; }
+#market-temp .mt-cx-trend .mt-df-x { margin-right: 34px; }
 
 /* 검색기 타일: 0건은 흐리게, 신규 추적 증감은 작은 배지 */
 #market-temp .mt-cx-scan .mt-cx-name { font-weight: 600; }

@@ -2356,9 +2356,26 @@
       grid: mid > 0 ? [xs[mid]] : [], labels: mid > 0 ? [label(0), label(mid), label(list.length - 1)] : [label(0), label(list.length - 1)]
     });
   }
+  // 시장 체력: 이동평균선 위 종목 비율의 최근 20거래일 선(50% 점선). 기록이 2일 미만이면 비워 둔다.
+  function maSeries_(payload, days, asOf, today) {
+    var byDate = {};
+    ((payload && payload.points) || []).forEach(function (point) {
+      var v = point && point.aboveMA ? indicatorNumber_(point.aboveMA[days]) : null;
+      if (v != null && point.date <= asOf) byDate[point.date] = v;
+    });
+    if (today != null) byDate[asOf] = today;
+    return Object.keys(byDate).sort().slice(-20).map(function (date) { return { date: date, value: byDate[date] }; });
+  }
+  function maChartHtml_(list) {
+    if (list.length < 2) return '';
+    var xs = list.map(function (_, i) { return i / (list.length - 1) * 1000; });
+    var label = function (i) { return { x: xs[i], text: list[i].date.slice(5).replace('-', '/') }; };
+    return miniPlot_([{ vals: list.map(function (r) { return r.value; }), xs: xs, color: 'var(--mt-df-orgn, #1c7ed6)' }],
+      { lo: 0, hi: 100, ticks: [0, 100], ref: 50, fmt: function (t) { return t + '%'; }, labels: [label(0), label(list.length - 1)] });
+  }
   function hydrateGapCharts_(root) {
     if (!root || !root.querySelectorAll || !global.NineAPI) return;
-    [].forEach.call(root.querySelectorAll('[data-mt-gap-chart]:not([data-done])'), function (slot) {
+    [].forEach.call(root.querySelectorAll('[data-mt-gap-chart]:not([data-done]), [data-mt-ma-chart]:not([data-done])'), function (slot) {
       var asOf = slot.getAttribute('data-date') || '';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf)) return;
       slot.setAttribute('data-done', '1');
@@ -2367,12 +2384,18 @@
         private: true, timeoutMs: FETCH_TIMEOUT_MS, fetchOptions: { credentials: 'include', cache: 'no-store' }
       }));
       var number = function (name) { var v = slot.getAttribute(name); return v === null || v === '' ? null : Number(v); };
+      var maDays = slot.getAttribute('data-mt-ma-chart');
       job.then(function (payload) {
+        if (maDays) {
+          var chart = maChartHtml_(maSeries_(payload, maDays, asOf, number('data-value')));
+          if (chart) slot.innerHTML = chart; // 기록이 없으면 현재 값 막대를 남긴다
+          return;
+        }
         slot.innerHTML = gapChartHtml_(gapSeries_(payload, slot.getAttribute('data-mt-gap-chart'), asOf, { index: number('data-index'), median: number('data-median') }));
       }).catch(function () {
         delete GAP_TREND_CACHE_[asOf];
         slot.removeAttribute('data-done');
-        slot.innerHTML = '<div class="mt-df-nodata">지난 마감 기록을 불러오지 못했습니다.</div>';
+        if (!maDays) slot.innerHTML = '<div class="mt-df-nodata">지난 마감 기록을 불러오지 못했습니다.</div>';
       });
     });
   }
@@ -5497,7 +5520,7 @@
         + (band ? closeBadge_(tone, band.label) : '') + '</div>'
         + '<div class="mt-cx-big">' + (p == null ? '<b class="mt-cx-v is-miss">미집계</b>' : '<b class="mt-cx-v is-main is-' + tone + '">' + p.toFixed(1) + '<small>%</small></b>'
           + '<span class="mt-cx-hint">10종목 중 ' + tenths_(p) + '종목이 위</span>') + '</div>'
-        + (p == null ? '' : '<div class="mt-cx-meter" aria-hidden="true"><i class="is-' + tone + '" style="width:' + Math.max(0, Math.min(100, p)).toFixed(0) + '%"></i></div>')
+        + (p == null ? '' : '<div class="mt-cx-trend" data-mt-ma-chart="' + days + '" data-date="' + escapeHtml(market.asOf || '') + '" data-value="' + p + '"><div class="mt-cx-meter" aria-hidden="true"><i class="is-' + tone + '" style="width:' + Math.max(0, Math.min(100, p)).toFixed(0) + '%"></i></div></div>')
         + '<small class="mt-cx-sub">' + escapeHtml(byMarket) + '</small></div>';
     });
     var sampleRows = [5, 20, 60, 224].map(function (days) {

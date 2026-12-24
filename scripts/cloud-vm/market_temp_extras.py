@@ -413,6 +413,8 @@ def trend_overview(conn, start, end, index_snapshots=None):
         overview = (archived.get(day) or {}).get('market') or {}
         markets = overview.get('markets') if overview.get('asOf') == day else {}
         point = {'date': day, 'score': capture.get('score'), 'markets': {}}
+        above = ((markets or {}).get('all') or {}).get('aboveMA') or {}
+        point['aboveMA'] = {str(window): (above.get(str(window)) or above.get(window) or {}).get('pct') for window in WINDOWS}
         for market in MARKETS:
             close = confirmed[market].get(day)
             prior = confirmed[market].get(_previous_session(date.fromisoformat(day)).isoformat())

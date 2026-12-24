@@ -1381,15 +1381,14 @@ html.dark #foreign-flow .ff-fund-section { border-color: var(--dk-line); backgro
 #foreign-flow .ff-momentum-change.status-persistent { color: #147a5b; background: rgba(29, 158, 117, .1); }
 #foreign-flow .ff-momentum-change.status-unknown { color: #667085; }
 #foreign-flow .ff-momentum-trend {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
+  position: relative;
   height: 48px;
-  margin: 12px 0 8px;
-  padding: 0 3px;
+  margin: 12px 3px 8px;
   border-bottom: 1px solid #e5e7eb;
 }
-#foreign-flow .ff-momentum-trend i { flex: 1; min-width: 3px; max-width: 24px; border-radius: 2px 2px 0 0; background: #378add; }
+#foreign-flow .ff-momentum-trend svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#foreign-flow .ff-momentum-trend polyline { fill: none; stroke: #1c7ed6; stroke-width: 1.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#foreign-flow .ff-momentum-trend i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #1c7ed6; transform: translate(-50%, -50%); }
 #foreign-flow .ff-momentum-no-trend { margin: 11px 0 7px; font-size: 11.5px; color: #9ca3af; }
 #foreign-flow .ff-momentum-keywords { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
 #foreign-flow .ff-momentum-keywords span { padding: 4px 7px; border-radius: 999px; background: #f3f4f6; color: #5e6877; font-size: 10.5px; }
@@ -3301,18 +3300,19 @@ html.dark #foreign-flow .ff-own-change.is-down { color: #79b8ff; }
 #foreign-flow .ff-val-chart { display:block; width:100%; height:auto; margin-bottom:8px; }
 #foreign-flow .ff-val-grid { stroke:var(--soft-line,#ece8e1); stroke-width:1; }
 #foreign-flow .ff-val-axis { fill:#8b928f; font-size:11px; }
-#foreign-flow .ff-val-bar { fill:#b9d3d0; }
+#foreign-flow .ff-trend-line { fill:none; stroke:#1c7ed6; stroke-width:1.8; stroke-linejoin:round; }
+#foreign-flow .ff-val-line.is-eps { stroke:#1c7ed6; }
+#foreign-flow .ff-val-dot.is-eps { fill:#1c7ed6; }
 #foreign-flow .ff-val-line { fill:none; stroke-width:1.6; }
 #foreign-flow .ff-val-line.is-per { stroke:var(--soft-accent,#075759); }
 #foreign-flow .ff-val-line.is-pbr { stroke:#c58b6b; }
 #foreign-flow .ff-val-dot.is-per { fill:var(--soft-accent,#075759); }
 #foreign-flow .ff-val-dot.is-pbr { fill:#c58b6b; }
 #foreign-flow .ff-val-legend { display:flex; gap:12px; margin:0 0 4px; font-size:11.5px; color:#8b928f; }
-#foreign-flow .ff-val-legend span::before { content:''; display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%; background:#b9d3d0; }
+#foreign-flow .ff-val-legend span::before { content:''; display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%; background:#1c7ed6; }
 #foreign-flow .ff-val-legend .is-per::before { background:var(--soft-accent,#075759); }
 #foreign-flow .ff-val-legend .is-pbr::before { background:#c58b6b; }
 html.dark #foreign-flow .ff-val-grid { stroke:var(--dk-line); }
-html.dark #foreign-flow .ff-val-bar, html.dark #foreign-flow .ff-val-legend span:first-child::before { fill:#3f6b69; background:#3f6b69; }
 html.dark #foreign-flow .ff-val-line.is-per { stroke:#6fc2bd; }
 html.dark #foreign-flow .ff-val-dot.is-per { fill:#6fc2bd; }
 html.dark #foreign-flow .ff-val-legend .is-per::before { background:#6fc2bd; }

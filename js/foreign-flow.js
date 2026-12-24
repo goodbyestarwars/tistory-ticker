@@ -2646,10 +2646,14 @@
     var points = (daily || []).filter(function (row) { return row.search_interest != null; }).slice(-14);
     if (!points.length) return '<div class="ff-momentum-no-trend">검색 관심도 데이터 부족</div>';
     var max = Math.max.apply(null, points.map(function (row) { return Number(row.search_interest) || 0; })) || 1;
+    var xy = points.map(function (row, i) {
+      return { x: points.length > 1 ? i / (points.length - 1) * 100 : 50, y: 44 - (Number(row.search_interest) || 0) / max * 40, row: row };
+    });
     return '<div class="ff-momentum-trend" aria-label="최근 검색 관심도">'
-      + points.map(function (row) {
-        var height = Math.max(4, Math.round((Number(row.search_interest) || 0) / max * 42));
-        return '<i style="height:' + height + 'px" title="' + escapeAttr(row.date + ' · ' + Number(row.search_interest).toFixed(1)) + '"></i>';
+      + '<svg viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><polyline points="'
+      + xy.map(function (p) { return p.x.toFixed(2) + ',' + p.y.toFixed(2); }).join(' ') + '"/></svg>'
+      + xy.map(function (p) {
+        return '<i style="left:' + p.x.toFixed(2) + '%;top:' + p.y.toFixed(1) + 'px" title="' + escapeAttr(p.row.date + ' · ' + Number(p.row.search_interest).toFixed(1)) + '"></i>';
       }).join('')
       + '</div>';
   }
@@ -3230,11 +3234,13 @@
         + '<text class="ff-val-axis" x="' + (left - 6) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end">' + Math.round(epsMax * 1.1 * g / 4).toLocaleString('ko-KR') + '원</text>'
         + '<text class="ff-val-axis" x="' + (W - right + 6) + '" y="' + (gy + 4).toFixed(1) + '">' + (ratioMax * g / 4).toFixed(ratioMax < 8 ? 1 : 0) + '배</text>';
     }
+    var epsPath = '', epsDots = '';
     points.forEach(function (p, i) {
-      var barW = Math.min(34, step * 0.32);
-      out += '<rect class="ff-val-bar" x="' + (x(i) - barW / 2).toFixed(1) + '" y="' + Math.min(zero, yEps(p.eps)).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.abs(yEps(p.eps) - zero).toFixed(1) + '" rx="2"><title>' + p.label + ' EPS ' + Math.round(p.eps).toLocaleString('ko-KR') + '원</title></rect>'
-        + '<text class="ff-val-axis" x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + p.label + '</text>';
+      epsPath += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yEps(p.eps).toFixed(1);
+      epsDots += '<circle class="ff-val-dot is-eps" cx="' + x(i).toFixed(1) + '" cy="' + yEps(p.eps).toFixed(1) + '" r="3"><title>' + p.label + ' EPS ' + Math.round(p.eps).toLocaleString('ko-KR') + '원</title></circle>';
+      out += '<text class="ff-val-axis" x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + p.label + '</text>';
     });
+    out += '<path class="ff-val-line is-eps" d="' + epsPath + '"/>' + epsDots;
     ['per', 'pbr'].forEach(function (key) {
       var path = '', open = false, dots = '';
       points.forEach(function (p, i) {
@@ -3436,31 +3442,35 @@
   // items[i].trend가 있으면 그 값('up'/'down')으로 색을 정하고(추세 기준: 증가=빨강/감소=파랑),
   // 없으면 예전처럼 값의 부호로 정한다(부호 기준 색이 맞는 경우, 예: YoY %처럼 이미 증감을
   // 나타내는 값).
-  function svgBarChart(items, colorPos, colorNeg, reserveNeg, width) {
-    var w = width || 320, barW = Math.min(48, (w - 20) / items.length - 10);
-    var vals = items.map(function (it) { return it.value == null ? 0 : it.value; });
-    // 음수(적자) 막대가 있으면 0선을 위로 올려 아래쪽에 막대와 값 라벨 자리를 만든다(연도 라벨을 덮지 않게).
+  // 2026-12-24 사용자 요청: 막대 그래프를 선 그래프로. 점 색은 직전 값 대비(빨강 증가·파랑 감소), 0선은 점선.
+  function svgTrendChart(items, colorPos, colorNeg, reserveNeg, width) {
+    var w = width || 320;
+    var vals = items.map(function (it) { return it.value; }).filter(function (v) { return v != null; });
     var posMax = Math.max.apply(null, vals.concat([0])), negMax = Math.max.apply(null, vals.map(function (v) { return -v; }).concat([0]));
     var hasNeg = negMax > 0 || !!reserveNeg; // reserveNeg: 나란한 차트끼리 높이를 맞춘다
     var h = hasNeg ? 130 : 90;
-    var plotTop = 14, plotBottom = h - 22 - (hasNeg ? 16 : 0);
-    var span = (posMax + negMax) || 1;
-    var scale = (plotBottom - plotTop) / span;
+    var plotTop = 16, plotBottom = h - 22 - (hasNeg ? 16 : 0);
+    var scale = (plotBottom - plotTop) / ((posMax + negMax) || 1);
     var zeroY = plotTop + posMax * scale;
-    var bars = items.map(function (it, i) {
-      var x = 10 + i * (w - 20) / items.length + ((w - 20) / items.length - barW) / 2;
-      var v = it.value == null ? 0 : it.value;
-      var barH = Math.abs(v) * scale;
-      var y = v >= 0 ? zeroY - barH : zeroY;
+    var step = (w - 20) / items.length;
+    var path = '', open = false, marks = '';
+    items.forEach(function (it, i) {
+      var x = 10 + step * (i + 0.5), v = it.value;
+      var y = v == null ? zeroY : zeroY - v * scale;
       var color = it.trend === 'up' ? colorPos : it.trend === 'down' ? colorNeg
         : it.trend === null ? TREND_NEUTRAL_COLOR
         : (v >= 0 ? colorPos : colorNeg);
-      var label = it.value == null ? '-' : (Math.abs(v) >= 1e12 ? (v / 1e12).toFixed(1) + '조' : (v / 1e8).toFixed(0) + '억');
-      return '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + Math.max(barH, 1) + '" fill="' + color + '" rx="2"></rect>'
-        + '<text x="' + (x + barW / 2) + '" y="' + (v >= 0 ? y - 4 : zeroY + barH + 12) + '" text-anchor="middle" class="ff-bar-val">' + label + '</text>'
-        + '<text x="' + (x + barW / 2) + '" y="' + (h - 6) + '" text-anchor="middle" class="ff-bar-label">' + escapeHtml(it.label) + '</text>';
-    }).join('');
-    return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="ff-bar-chart"><line x1="0" y1="' + zeroY + '" x2="' + w + '" y2="' + zeroY + '" class="ff-bar-axis"></line>' + bars + '</svg>';
+      var label = v == null ? '-' : (Math.abs(v) >= 1e12 ? (v / 1e12).toFixed(1) + '조' : (v / 1e8).toFixed(0) + '억');
+      if (v == null) open = false;
+      else {
+        path += (open ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); open = true;
+        marks += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="' + color + '"></circle>';
+      }
+      marks += '<text x="' + x.toFixed(1) + '" y="' + (v != null && v < 0 ? y + 13 : y - 7).toFixed(1) + '" text-anchor="middle" class="ff-bar-val">' + label + '</text>'
+        + '<text x="' + x.toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle" class="ff-bar-label">' + escapeHtml(it.label) + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="ff-bar-chart"><line x1="0" y1="' + zeroY + '" x2="' + w + '" y2="' + zeroY + '" class="ff-bar-axis" stroke-dasharray="4 3"></line>'
+      + '<path class="ff-trend-line" d="' + path + '"></path>' + marks + '</svg>';
   }
 
   function buildAnnualCharts(annual) {
@@ -3477,9 +3487,9 @@
     }
     var anyNeg = ['revenue', 'operating_income', 'net_income'].some(function (f) { return years.some(function (y) { return y[f] < 0; }); });
     return '<div class="ff-fund-charts">'
-      + '<div class="ff-chart-block"><div class="ff-chart-title">매출액 추이</div>' + svgBarChart(series('revenue'), '#d24f45', '#1261c4', anyNeg) + '</div>'
-      + '<div class="ff-chart-block"><div class="ff-chart-title">영업이익 추이</div>' + svgBarChart(series('operating_income'), '#d24f45', '#1261c4', anyNeg) + '</div>'
-      + '<div class="ff-chart-block"><div class="ff-chart-title">순이익 추이</div>' + svgBarChart(series('net_income'), '#d24f45', '#1261c4', anyNeg) + '</div>'
+      + '<div class="ff-chart-block"><div class="ff-chart-title">매출액 추이</div>' + svgTrendChart(series('revenue'), '#d24f45', '#1261c4', anyNeg) + '</div>'
+      + '<div class="ff-chart-block"><div class="ff-chart-title">영업이익 추이</div>' + svgTrendChart(series('operating_income'), '#d24f45', '#1261c4', anyNeg) + '</div>'
+      + '<div class="ff-chart-block"><div class="ff-chart-title">순이익 추이</div>' + svgTrendChart(series('net_income'), '#d24f45', '#1261c4', anyNeg) + '</div>'
       + '</div>';
   }
 
@@ -3497,7 +3507,7 @@
       { label: '전년동기', value: prev, trend: null },
       { label: '이번분기', value: current, trend: trend }
     ];
-    return '<div class="ff-chart-block"><div class="ff-chart-title">' + escapeHtml(title) + '</div>' + svgBarChart(items, '#d24f45', '#1261c4', false, 200) + '</div>';
+    return '<div class="ff-chart-block"><div class="ff-chart-title">' + escapeHtml(title) + '</div>' + svgTrendChart(items, '#d24f45', '#1261c4', false, 200) + '</div>';
   }
 
   // 2026-10-20: 재무 기준 분기·공시일·수집 시각·연결/별도 표시. 공시 목록과 어긋나면(pending) 안내한다.
