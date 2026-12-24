@@ -1443,8 +1443,6 @@
         '<a href="mailto:goodbyestarwars@gmail.com">문의하기</a>' +
         '<a href="https://goodbyestarwars.github.io/tistory-ticker/release-notes.html">릴리스 노트</a>' +
         '<a class="site-footer-guide" href="https://goodbyestarwars.github.io/tistory-ticker/legal/guide.html">사이트 이용방법</a>' +
-        // 아이콘 무료 사용 조건: 보이는 곳에 출처 링크를 둔다.
-        '<a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">Uicons by Flaticon</a>' +
         // 2026-09-06 요청: 문의하기 옆 PC 화면 모드 전환(아래 wireViewMode 참고).
         '<button type="button" class="site-footer-viewmode" data-view-mode-toggle' +
         ' aria-pressed="false">PC 화면</button>' +
