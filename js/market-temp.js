@@ -2435,7 +2435,7 @@
         if (v === null || x === null) { pen = false; return; }
         d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; lastPt = { x: x, y: Y(v) }; lastVal = v;
       });
-      var dash = s.dash ? ' is-dash' : '';
+      var dash = s.dash === 'dot' ? ' is-dot' : s.dash ? ' is-dash' : '';
       if (d) ['up', 'down'].forEach(function (side) {
         svg += '<path class="mt-df-line is-' + (side === 'up' ? 'pos' : 'neg') + dash + '" clip-path="url(#' + clip + '-' + side + ')" d="' + d + '"/>';
       });
@@ -2456,7 +2456,12 @@
     var eok = function (v) { return typeof v === 'number' && isFinite(v) ? (v > 0 ? '+' : '') + Math.round(v).toLocaleString('ko-KR') + '억' : '–'; };
     var upPct = function (row) { var t = row && row.breadth && row.breadth.total; return t && t.total > 0 ? t.up / t.total * 100 : null; };
     var flowOf = function (row, market, key) { var v = row && row.investors && row.investors[market] && row.investors[market][key]; return typeof v === 'number' && isFinite(v) ? v : null; };
-    var actors = [['KOSPI', 'foreign', '코스피 외국인'], ['KOSPI', 'institution', '코스피 기관'], ['KOSDAQ', 'foreign', '코스닥 외국인'], ['KOSDAQ', 'institution', '코스닥 기관']];
+    // 2026-12-24 사용자 지시: 시장지표의 '오늘 순매수'를 여기로 합치고 개인을 더한다. 개인을 저장하기 전 날짜는 개인 칸을 만들지 않는다.
+    var kinds = [['foreign', '외국인', false], ['institution', '기관', 'dash'], ['individual', '개인', 'dot']].filter(function (k) {
+      return k[0] !== 'individual' || rows.some(function (row) { return flowOf(row, 'KOSPI', k[0]) !== null || flowOf(row, 'KOSDAQ', k[0]) !== null; });
+    });
+    var actors = [];
+    [['KOSPI', '코스피 '], ['KOSDAQ', '코스닥 ']].forEach(function (m) { kinds.forEach(function (k) { actors.push([m[0], k[0], m[1] + k[1]]); }); });
     // 2026-12-08 사용자 지시("공간낭비가 너무 심하다", 고객예탁금·신용잔고 흐름 그래프처럼): 큰 선 1개 + 카드 4장 대신
     // 축 눈금·격자·기준선이 있는 작은 차트 3장(상승 종목 비중 · 코스피 수급 · 코스닥 수급)을 한 줄에 둔다. 모바일은 위아래로 쌓는다.
     // 시장지표의 IndicatorBoard.createChart는 DOM에 붙인 뒤 그리는 부품이고 이 페이지에 로드되지 않으며, renderDayFlow_는 보관 화면도 쓰는
@@ -2489,12 +2494,12 @@
       }
       [['KOSPI', '코스피'], ['KOSDAQ', '코스닥']].forEach(function (mk) {
         var series = [], legend = '', notes = [];
-        [['foreign', '외국인'], ['institution', '기관']].forEach(function (ac) {
+        kinds.forEach(function (ac) {
           var vals = rows.map(function (row) { return flowOf(row, mk[0], ac[0]); }), v = flowOf(last, mk[0], ac[0]);
           var turn = '', prev = null;
           vals.forEach(function (x, i) { if (x === null || x === 0) return; if (prev !== null && prev * x < 0) turn = rows[i].time + ' ' + (x > 0 ? '매수' : '매도') + ' 전환'; prev = x; });
-          series.push({ vals: vals, mins: mins, dash: ac[0] === 'institution' });
-          legend += '<span class="mt-df-leg"><i class="mt-df-sw' + (ac[0] === 'institution' ? ' is-dash' : '') + '"></i>' + ac[1] + ' <b class="mt-val-' + (v > 0 ? 'pos' : v < 0 ? 'neg' : 'flat') + '">' + eok(v) + '</b></span>';
+          series.push({ vals: vals, mins: mins, dash: ac[2] });
+          legend += '<span class="mt-df-leg"><i class="mt-df-sw' + (ac[2] ? ' is-' + ac[2] : '') + '"></i>' + ac[1] + ' <b class="mt-val-' + (v > 0 ? 'pos' : v < 0 ? 'neg' : 'flat') + '">' + eok(v) + '</b></span>';
           if (turn) notes.push(ac[1] + ' ' + turn);
         });
         // 현재 값은 마지막 15분 구간의 첫 관측이라 다른 카드의 실시간 값보다 최대 15분 늦을 수 있다. 원본 관측 시각을 함께 적는다(2026-12-08).
@@ -2513,7 +2518,7 @@
         return '<tr><td>' + escapeHtml(row.time) + '</td><td>' + (u === null ? '–' : u.toFixed(0) + '%') + '</td>'
           + actors.map(function (a) { var v = flowOf(row, a[0], a[1]); return '<td class="' + (v > 0 ? 'mt-val-pos' : v < 0 ? 'mt-val-neg' : '') + '">' + eok(v) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div></details>' : '';
-    return '<section class="mt-card mt-day-flow"><header><div><h3>오늘 장중 흐름</h3><p>장 시작부터 지금까지 시장 폭·외국인·기관 누적 수급 변화입니다.</p></div><small>'
+    return '<section class="mt-card mt-day-flow"><header><div><h3>오늘 장중 흐름</h3><p>장 시작부터 지금까지 상승 종목 비중과 외국인·기관·개인의 누적 순매수입니다. 마감 뒤 일별 값은 시장지표의 투자자별 매매동향에 쌓입니다.</p></div><small>'
       + escapeHtml(payload && payload.date || '') + '</small></header>'
       + (rows.length ? summary + table : '<p class="mt-day-flow-empty">' + (payload && payload.error ? '장중 기록을 저장하지 못했습니다. 다음 갱신 때 다시 확인합니다.' : '아직 저장된 장중 기록이 없습니다. 거래일 관측부터 15분 단위로 쌓이며 지나간 시점은 추정하지 않습니다.') + '</p>')
       + '<footer>15분 구간의 첫 관측값입니다. 수급 원자료가 15분 이상 오래되면 미확인(–)으로 처리합니다. 매수·매도 신호가 아닙니다.</footer></section>';

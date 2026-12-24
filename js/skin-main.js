@@ -889,7 +889,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = ASSET_BASE + 'css/market-temp.css?v=20261224-split-color' + version;
+      link.href = ASSET_BASE + 'css/market-temp.css?v=20261224-flow-merge' + version;
       link.setAttribute('data-market-temp-css', '1');
       document.head.appendChild(link);
     }
@@ -905,7 +905,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     if (document.querySelector('script[data-market-temp-dynamic]')) return;
     var script = document.createElement('script');
-    script.src = ASSET_BASE + 'js/market-temp.js?v=20261224-split-color' + version;
+    script.src = ASSET_BASE + 'js/market-temp.js?v=20261224-flow-merge' + version;
     script.defer = true;
     script.setAttribute('data-market-temp-dynamic', '1');
     script.addEventListener('load', function () {
@@ -956,7 +956,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       {
         key: 'investor', badge: '수급 집계', label: '국내 투자자 수급', slug: 'domestic-market-indicators',
         mountIds: ['domestic-investor-flow'], globalName: 'DomesticMarketIndicators', method: 'initInvestor',
-        script: ASSET_BASE + 'js/domestic-market-indicators.js?v=20261224-toolbar-wrap',
+        script: ASSET_BASE + 'js/domestic-market-indicators.js?v=20261224-flow-merge',
         styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
       {
