@@ -82,6 +82,7 @@
   // 접어두면 다음에 들어와도 접힌 채로 시작). 기본은 둘 다 펼침.
   function collapseKey(chartKey) { return 'kf_collapsed_' + chartKey + '_v1'; }
   function loadCollapsed(chartKey) {
+    if (chartKey === 'day' || chartKey === 'night') return false;
     try { return localStorage.getItem(collapseKey(chartKey)) === '1'; } catch (err) { return false; }
   }
   function saveCollapsed(chartKey, collapsed) {
@@ -241,11 +242,10 @@
         + '<button type="button" class="kf-draw-toggle kf-pencil-toggle" aria-pressed="false" title="누른 채로 움직여 자유롭게 그립니다.">연필</button>'
         + '<button type="button" class="kf-draw-clear" title="그린 도형을 모두 지웁니다.">지우기</button></div>'
         + '</div>';
-      var collapsed = loadCollapsed(c.key);
-      return '<div class="kf-section' + (collapsed ? ' kf-collapsed' : '') + '" data-section-key="' + c.key + '">'
+      // 2026-12-24 사용자 요청: 차트별 숨기기 버튼 제거(예전에 접어 둔 저장값도 쓰지 않는다).
+      return '<div class="kf-section" data-section-key="' + c.key + '">'
         + '<div class="kf-section-head">'
         + '<div class="kf-section-title">' + escapeHtml(c.label) + '</div>'
-        + '<button type="button" class="kf-collapse-btn" data-chart-key="' + c.key + '" aria-label="' + (collapsed ? '펼치기' : '숨기기') + '">' + (collapsed ? '펼치기' : '숨기기') + '</button>'
         + '</div>'
         + '<div class="kf-section-body">'
         + toggleHtml
@@ -263,6 +263,7 @@
       + '<div class="mi-sub"><div class="mi-sub-title">주간·야간 선물 시세</div>'
       + '<div class="mi-sub-cap">현재가, 전일 대비, 등락률과 미결제약정(증감)입니다.</div>'
       + '<div class="kf-panel" id="kfPanel">' + panelCards + '<div class="kf-quote-asof" id="kfQuoteAsof"></div></div></div>'
+      + '<div class="mi-sub"><div class="kf-chart-grid">' + sections + '</div></div>'
       + '<div class="mi-sub kf-flow" data-kf-flow><div class="mi-sub-title">투자자별 선물 순매수</div>'
       + '<div class="mi-sub-cap">KOSPI200 주간선물 당일 누적 순매수입니다. 선 위를 누르면 그 시각의 값과 직전 30분 구간 증감이 보입니다. 자료가 약 20분 늦어 마감 최종값은 16시 무렵 끝점에 반영됩니다.</div>'
       + '<div data-kf-flow-chart><div class="kf-loading">불러오는 중...</div></div>'
@@ -271,7 +272,6 @@
       + '<div class="mi-sub"><div class="mi-sub-title">시장 베이시스</div>'
       + '<div class="mi-sub-cap">주간선물 − KOSPI200 현물입니다. +는 선물이 현물보다 높고 −는 낮다는 뜻이며, 만기가 가까울수록 0에 수렴합니다. 이론가 대비 괴리나 방향 예측이 아닙니다.</div>'
       + '<div class="kf-basis" id="kfBasis"><div class="kf-loading">불러오는 중...</div></div></div>'
-      + '<div class="mi-sub"><div class="kf-chart-grid">' + sections + '</div></div>'
       + '</div>'
       + '</section>'
       + buildOptionSection();
