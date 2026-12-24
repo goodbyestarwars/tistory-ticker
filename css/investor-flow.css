@@ -71,3 +71,19 @@ html.dark .ifl .ibd-axis { fill: var(--ibd-sub); }
 
 /* 시장지표의 기간·선택 버튼은 style.css 공통 탭 규칙을 사용한다. */
 .ifl .ifl-seg { gap: 6px; flex-wrap: wrap; }
+
+/* 2026-12-24 01 오늘 순매수: 홈 투자자 동향의 막대·30분 선 그래프를 시장지표에서 쓴다. */
+.dmi-today-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 768px) { .dmi-today-grid { grid-template-columns: minmax(0, 1fr); } }
+.dmi-today-card { min-width: 0; padding: 14px 16px; }
+.dmi-today-card .dmi-flow-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.dmi-today-card .dmi-flow-title small { font-size: 12px; font-weight: 500; color: var(--text-sub, #6b7684); }
+.dmi-today-card .hmb-investor-bars { display: grid; grid-template-rows: repeat(3, 30px); gap: 6px; margin: 10px 0 14px; }
+.dmi-today-card .hmb-investor-bar-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; font-size: 13px; }
+.dmi-today-card .hmb-investor-bar-name { color: var(--text-sub, #6b7684); white-space: nowrap; }
+.dmi-today-card .hmb-investor-bar-track { position: relative; min-width: 0; height: 100%; border-radius: 6px; isolation: isolate; }
+.dmi-today-card .hmb-investor-bar-track > i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--investor-fill); z-index: -1; }
+.dmi-today-card .hmb-investor-bar-value { display: flex; align-items: center; gap: 5px; height: 100%; padding: 0 9px; color: var(--investor-color); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dmi-today-card .hmb-investor-bar-value small { color: var(--text-sub, #6b7684); font-size: 10px; }
+.dmi-today-card .hmb-investor-mini-dates { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-sub, #6b7684); }
+.dmi-today-card .hmb-investor-spark { display: block; width: 100%; height: 110px; }
