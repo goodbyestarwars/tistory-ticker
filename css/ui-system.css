@@ -582,8 +582,9 @@ html.dark {
   html body .at-pop-side > .at-pop-tab.is-buy.is-on { color: var(--num-up) !important; }
   html body .at-pop-side > .at-pop-tab.is-sell.is-on { color: var(--num-down) !important; }
 
-  /* 3. 켜기/끄기 스위치: 체크박스 · ETF 포함 · 상단 다크 모드 */
-  html body input[type="checkbox"] {
+  /* 3. 켜기/끄기 스위치: 체크박스 · ETF 포함 · 상단 다크 모드
+     지수 비교 버튼(.ic-pick)은 체크박스를 숨기고 버튼 전체가 눌리므로 뺀다. 넣으면 투명한 36px 자리가 버튼 앞에 남는다(2026-12-24). */
+  html body input[type="checkbox"]:not(:where(.ic-pick *)) {
     appearance: none !important; position: relative !important; display: inline-block !important; flex: 0 0 36px !important; width: 36px !important; min-width: 36px !important; height: 20px !important; min-height: 0 !important;
     margin: 0 !important; padding: 0 !important; border: 1px solid var(--pb-rim) !important; border-radius: 999px !important; vertical-align: middle !important; cursor: pointer !important;
     background: var(--pb-well) !important; box-shadow: none !important;
