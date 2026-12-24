@@ -3507,6 +3507,22 @@ html.dark #market-temp :is(.mt-history-metric:not(.is-missing),.mt-history-rank,
 #market-temp .mt-sector-pick.is-on { background:rgba(100,116,139,.18); box-shadow:inset 0 0 0 1px rgba(100,116,139,.35); }
 #market-temp .mt-stock-split > .mt-all-stock-sector-grid { grid-column:1; grid-row:1; min-width:0; }
 #market-temp .mt-stock-split > .mt-sector-nav { order:1; }
+/* 2026-12-25 사용자 요청: 업종 목록도 왼쪽 메인 표(.mt-hts)처럼 - 각진 테두리, 행·칸 구분선, 한 줄, 선택 행은 노란 띠. 좁은 화면의 칩은 그대로. */
+@media (min-width:721px) {
+  #market-temp .mt-stock-split { grid-template-columns:minmax(0,1fr) 260px; }
+  #market-temp .mt-sector-nav { gap:0; border:1px solid var(--ui-rule,#e2e8f0); font-variant-numeric:tabular-nums; }
+  #market-temp .mt-sector-nav .mt-sector-pick { grid-template-columns:minmax(0,1fr) 54px 60px; align-items:stretch; gap:0; margin:0; padding:0; border:0; border-bottom:1px solid var(--ui-rule,#e2e8f0); border-radius:0; box-shadow:none; }
+  #market-temp .mt-sector-nav .mt-sector-pick:nth-child(even) { background:rgba(100,116,139,.07); }
+  #market-temp .mt-sector-nav .mt-sector-pick:last-child { border-bottom:0; }
+  #market-temp .mt-sector-nav .mt-sector-pick > * { grid-column:auto; padding:4px 6px; border-right:1px solid var(--ui-rule,#e2e8f0); line-height:1.45; text-align:right; white-space:nowrap; font-size:12px; }
+  #market-temp .mt-sector-nav .mt-sector-pick > b { text-align:left; font-size:13px; }
+  #market-temp .mt-sector-nav .mt-sector-pick > span { border-right:0; }
+  #market-temp .mt-sector-nav .mt-sector-pick:hover { background:rgba(34,211,238,.22); }
+  #market-temp .mt-sector-nav .mt-sector-pick.is-on { background:#fff36b; color:#111; }
+  #market-temp .mt-sector-nav .mt-sector-pick.is-on > * { color:#111; }
+  html.dark #market-temp .mt-sector-nav .mt-sector-pick.is-on { background:rgba(250,204,21,.2); color:inherit; }
+  html.dark #market-temp .mt-sector-nav .mt-sector-pick.is-on > * { color:inherit; }
+}
 /* HTS 관심종목형 세로 표: 종목명·현재가·대비·등락률·거래대금, 세부 업종은 노란 띠 */
 #market-temp .mt-hts-columns { display:grid; gap:10px; align-items:start; }
 #market-temp .mt-hts { min-width:0; border:1px solid var(--ui-rule,#e2e8f0); font-size:13px; font-variant-numeric:tabular-nums; }
