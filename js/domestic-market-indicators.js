@@ -623,12 +623,13 @@
           priceScaleId: 'dmi-vol', lastValueVisible: true, priceLineVisible: false,
           priceLineColor: volumeAxisColor(points)
         });
-        volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
+        volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
         volSeries.setData(volRows);
         if (getComputedStyle(element).position === 'static') element.style.position = 'relative';
         var tip = document.createElement('div');
         tip.className = 'dmi-vol-label';
-        tip.style.cssText = 'position:absolute;left:8px;bottom:4px;z-index:3;font-size:11px;opacity:.8;pointer-events:none';
+        // 2026-12-24: 아래쪽은 월·시각 축과 겹친다. 캔들(위 75%)과 거래량(아래 20%) 사이에 둔다(28px = 시간축).
+        tip.style.cssText = 'position:absolute;left:8px;top:calc((100% - 28px) * 0.75);line-height:1.2;z-index:3;font-size:11px;opacity:.8;pointer-events:none';
         element.appendChild(tip);
         var lastVol = volRows[volRows.length - 1];
         tip.textContent = '거래량 ' + formatVolume(lastVol.value);
