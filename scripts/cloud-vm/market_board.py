@@ -16,6 +16,7 @@ try:
 except ImportError:  # pragma: no cover - supported Python versions include zoneinfo
     ZoneInfo = None
 
+import broker_quotes
 import kiwoom_client
 import kis_client
 import market_clock
@@ -593,6 +594,22 @@ def _kis_domestic_row(row):
     }
 
 
+def _fill_market_cap(rows):
+    """시가총액은 KIS 시가총액 순위에 든 종목만 와서, 나머지는 키움 상장주식수로 채운다."""
+    missing = [row['code'] for row in rows if row.get('code') and not row.get('market_cap')]
+    if not missing or not broker_quotes.available():
+        return rows
+    try:
+        caps = broker_quotes.fetch_market_caps(missing)
+    except Exception:
+        logging.getLogger(__name__).warning('market cap fill failed', exc_info=True)
+        return rows
+    for row in rows:
+        if not row.get('market_cap') and caps.get(row.get('code')):
+            row['market_cap'] = caps[row['code']]
+    return rows
+
+
 def fetch_domestic_kis(appkey, appsecret, limit=20, wics_map=None):
     """KIS 기반 국내 실시간 종목판.
 
@@ -714,6 +731,7 @@ def fetch_domestic_kis(appkey, appsecret, limit=20, wics_map=None):
             kis_token, appkey, appsecret, list(merged.values()), quote_codes,
         )
     rows_with_week52 = _fill_week52_from_daily_db(rows_with_week52)
+    rows_with_week52 = _fill_market_cap(rows_with_week52)
     merged = {row['code']: row for row in rows_with_week52 if row.get('code')}
     sections = _sections(list(merged.values()))
     sections['volumePower'] = []

@@ -94,6 +94,17 @@ def fetch_basic(codes):
     return [row for row in (base_row(raw) for raw in _raw(list(codes))) if row]
 
 
+def fetch_market_caps(codes):
+    """{코드: 시가총액(억원)} - 현재가 × 상장주식수(stkcnt, 천주). 값이 없는 종목은 넣지 않는다."""
+    caps = {}
+    for raw in _raw(list(codes)):
+        row = base_row(raw)
+        shares = _number(raw.get('stkcnt'))
+        if row and shares and shares > 0:
+            caps[row['code']] = round(row['price'] * shares / 100000)
+    return caps
+
+
 def listing():
     """{코드: (시장, NXT 대상)} - 하루 한 번 받는다. 실패하면 직전 값을 그대로 쓴다."""
     today = datetime.now(KST).strftime('%Y%m%d')
