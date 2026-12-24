@@ -1662,6 +1662,12 @@ html.dark .ff-related-rate.ff-flat { color: var(--dk-sub) !important; }
 #foreign-flow .ff-flow-group-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 9px; padding-bottom: 7px; border-bottom: 2px solid #8b95a1; font-size: 15px; }
 #foreign-flow .ff-flow-group-head strong { color: #1e293b; }
 #foreign-flow .ff-flow-group-head b { color: #64748b; font-size: 12.5px; }
+#foreign-flow .ff-flow-group-head span { margin-left: auto; color: #64748b; font-size: 11px; font-weight: 400; }
+#foreign-flow .ff-flat-split { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+#foreign-flow .ff-flat-split button { padding: 6px 11px; border: 1px solid #dbe3ec; border-radius: 999px; background: transparent; color: #64748b; font-family: inherit; font-size: 12px; cursor: pointer; }
+#foreign-flow .ff-flat-split button.active { border-color: #1261c4; color: #1261c4; font-weight: 700; }
+html.dark #foreign-flow .ff-flat-split button { border-color: var(--dk-line); color: #9ca3af; }
+html.dark #foreign-flow .ff-flat-split button.active { border-color: var(--dk-text); color: var(--dk-text); }
 #foreign-flow .is-up > .ff-flow-group-head { border-bottom-color: var(--num-up); }
 #foreign-flow .is-down > .ff-flow-group-head { border-bottom-color: var(--num-down); }
 #foreign-flow summary.ff-flow-group-head { cursor: pointer; border-bottom: 1px solid #dbe3ec; font-size: 13px; }
