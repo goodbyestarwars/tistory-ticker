@@ -384,6 +384,7 @@ html.dark body .nt-stamp { color: var(--dk-sub) !important; }
 html.dark {
   --num-up: var(--dk-up); --num-down: var(--dk-down);
   --ui-ink: var(--dk-text);
+  --ui-hover: var(--dk-inner);   /* 선택 버튼 바탕. 없으면 밝은 대체색 위에 밝은 글씨가 된다(2026-12-25) */
   --ui-muted: var(--dk-sub);
   --ui-rule: var(--dk-line);
   --ui-surface: var(--dk-card);
