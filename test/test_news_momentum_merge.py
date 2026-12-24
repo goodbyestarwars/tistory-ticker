@@ -32,6 +32,23 @@ class MergeTest(unittest.TestCase):
         news_momentum.prune_old_details(conn, today=today + timedelta(days=30))
         self.assertEqual(0, conn.execute('SELECT COUNT(*) FROM stock_articles').fetchone()[0])
 
+    def test_old_articles_keep_facts_without_title_or_link(self):
+        conn = news_momentum.get_conn(':memory:')
+        news_momentum.create_schema(conn)
+        today = date(2027, 1, 1)
+        items = [naver('한빛소재 대규모 수주 계약', '2027-01-01', 'https://a/1'),
+                 naver('한빛소재 수주 공급계약 체결', '2027-01-01', 'https://a/2')]
+        later = today + timedelta(days=22)
+        with patch.object(kiwoom_news, 'items_for', return_value=[naver(items[0]['title'], '2027-01-01', '')]):
+            before = news_momentum.extract_topics('000001', '한빛소재', news_momentum.merge_articles(
+                conn, '000001', '한빛소재', items, today), today=today)
+            merged = news_momentum.merge_articles(conn, '000001', '한빛소재', [], later)
+        after = news_momentum.extract_topics('000001', '한빛소재', merged, today=later)
+        self.assertEqual(['', ''], [r[0] for r in conn.execute('SELECT title FROM stock_articles')])
+        self.assertFalse([r for r in conn.execute('SELECT link FROM stock_articles') if r[0].startswith('http')])
+        self.assertTrue(before)
+        self.assertEqual([t['daily_counts'] for t in before], [t['daily_counts'] for t in after])
+
     def test_kiwoom_items_match_by_code_or_name(self):
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, 'k.db')
