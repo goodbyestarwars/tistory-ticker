@@ -93,8 +93,9 @@ def validate(root, previous, today):
         raise ValueError('manual_changed')
     if len(index) != len(set(index)) or any(not re.fullmatch('[0-9A-Za-z]{6}', c) for c in index):
         raise ValueError('invalid_index')
-    if len(index) < len(old_index) * .85:
-        raise ValueError('count_drop_over_15_percent')
+    # 급증형 카드는 상위 제한이 없어 선정 수가 시장에 따라 크게 움직인다. 반 토막일 때만 막는다(수집 누락은 worker가 따로 막는다).
+    if len(index) < len(old_index) * .5:
+        raise ValueError('count_drop_over_half')
     files = {p.stem for p in (root / DATA[1]).glob('*.js')}
     if files != set(index):
         raise ValueError('index_files_mismatch')

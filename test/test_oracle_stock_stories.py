@@ -30,7 +30,7 @@ class SafetyTests(unittest.TestCase):
                 (root / 'data/stock-stories.js').write_text('window.STOCK_STORIES=' + json.dumps(data) + ';\nwindow.STOCK_STORY_INDEX=' + json.dumps(index) + ';\n')
             write(['005380'])
             with self.assertRaisesRegex(ValueError, 'count_drop'):
-                r.validate(root, (manual, ['005380', '333333']), date(2026, 11, 4))
+                r.validate(root, (manual, ['005380', '333333', '444444']), date(2026, 11, 4))
             with self.assertRaisesRegex(ValueError, 'index_files'):
                 r.validate(root, (manual, ['005380']), date(2026, 11, 4))
             write([], {})
