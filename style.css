@@ -6891,8 +6891,7 @@ body#tt-body-index .home-editorial-page .home-top-disclosures .home-disclosure-r
 
 body#tt-body-index .home-editorial-page .home-card-heading strong,
 body#tt-body-index .home-editorial-page .hen-head strong,
-body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head strong,
-body#tt-body-index .home-editorial-page .home-section-heading strong {
+body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head strong {
   font-size: 28px !important;
 }
 /* 제목 옆 정보 영역을 flex:1 규칙에서 분리한다. VI 이력·현재 세션은 카드 오른쪽 끝에
@@ -6921,8 +6920,7 @@ body#tt-body-index .home-editorial-page .home-realtime-board .hrt-foot {
   }
   body#tt-body-index .home-editorial-page .home-card-heading strong,
   body#tt-body-index .home-editorial-page .hen-head strong,
-  body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head strong,
-  body#tt-body-index .home-editorial-page .home-section-heading strong {
+  body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head strong {
     font-size: 21px !important;
   }
 }
@@ -8577,7 +8575,6 @@ html.dark .nine-candle-style {
   html body#tt-body-index .home-editorial-page.home-editorial-page #homeMarketBoard.hmb2 > .home-card-heading strong { font-size: var(--ui-section-size) !important; line-height: 1.4 !important; }
   html body#tt-body-index .home-editorial-page.home-editorial-page .hen-head strong,
   html body#tt-body-index .home-editorial-page.home-editorial-page .home-realtime-board .hrt-head strong { font-size: var(--ui-section-size) !important; line-height: 1.4 !important; }
-  html body#tt-body-index .home-editorial-page.home-editorial-page .home-section-heading strong { font-size: 22px !important; line-height: 1.25 !important; }
   
   
   
@@ -8658,7 +8655,6 @@ html.dark .nine-candle-style {
   @layer np { @layer np {
     /* 마켓브리핑(모바일): 카드 폭 calc(100vw - 72px) → 90% */
     
-    html body#tt-body-index .home-editorial-page.home-editorial-page .home-section-heading strong { font-size: var(--ui-title-size) !important; }
     
     
     

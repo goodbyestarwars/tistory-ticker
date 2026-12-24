@@ -14,7 +14,7 @@
   --he-new-bg: #C7F36B;
   --he-new-fg: #10301F;
   --he-card-radius: 20px;
-  --he-title-size: 28px; /* 홈 섹션 제목 토큰(style.css .home-section-heading strong 28px/640px 이하 21px)과 같은 값 */
+  --he-title-size: var(--ui-section-size, 17px); /* 2026-12-24 사용자 지시: 종목판·뉴스 칸 제목과 같은 크기(이전 28px, 모바일 21px) */
 }
 html.dark {
   --he-ink: var(--dk-text);
@@ -80,11 +80,11 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-head-c
   letter-spacing: -.01em;
   color: var(--he-ink);
 }
-html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-head-copy svg { width: 24px; height: 24px; flex: none; }
+html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer-learn) .he-head-copy svg { width: 20px; height: 20px; flex: none; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-copy > p,
 html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-head-copy > p {
   margin: 6px 0 0;
-  font: 400 14px/1.6 var(--font-ui);
+  font: 400 13px/1.6 var(--font-ui);
   color: var(--he-sub);
   white-space: nowrap;
   overflow: hidden;
@@ -379,9 +379,6 @@ html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section :is(.he-roun
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-head-actions { flex-wrap: wrap; max-width: 100%; }
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card { min-height: 248px; padding: 18px 20px; }
   html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-title { font-size: 18px; }
-}
-@media (max-width: 640px) {
-  :root { --he-title-size: 21px; }
 }
 /* 2026-12-11 사용자 확정(모바일): 같은 파스텔 카드를 한 쪽 2열×2줄로. 비율(194:235)은 그대로, 폭만 화면에 맞춘다.
    쪽수는 skin-shell initMobileStoryCarousel이 줄 수까지 센다. */
