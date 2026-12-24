@@ -1597,6 +1597,7 @@
         replaceMarketNode_(container.querySelector('.mt-breadth-visual'), buildBreadthVisual_(frontPageStory_(data)));
         page.indicators.setSnapshot(data);
       }
+      hydrateGapCharts_(container.querySelector('[data-mt-close-overview]'));
       replaceMarketNode_(container.querySelector('.mt-day-flow'), renderDayFlow_(data.dayFlow));
       paintStatus();
     }
@@ -2327,6 +2328,96 @@
       + '</article>';
   }
 
+  // 2026-12-24 사용자 요청("오늘 장중 흐름"처럼): 지수와 보통 종목의 최근 20거래일 하루 등락을 두 선으로 겹쳐 그린다.
+  // 값은 저장된 마감 집계(/market-temp/trend)만 쓰고, 없는 날은 건너뛴다. 기준일 값은 화면의 마감 집계와 같은 것을 쓴다.
+  var GAP_TREND_URL_ = 'https://goodbyestar.cloud/market-temp/trend';
+  var GAP_TREND_CACHE_ = {};
+  function gapSeries_(payload, market, asOf, today) {
+    var byDate = {};
+    ((payload && payload.points) || []).forEach(function (point) {
+      var m = point && point.markets && point.markets[market];
+      if (!m || point.date > asOf) return;
+      var idx = indicatorNumber_(m.dailyChangePct), med = indicatorNumber_(m.medianChangePct);
+      if (idx != null && med != null) byDate[point.date] = { date: point.date, index: idx, median: med };
+    });
+    if (today && today.index != null && today.median != null) byDate[asOf] = { date: asOf, index: today.index, median: today.median };
+    return Object.keys(byDate).sort().slice(-20).map(function (date) { return byDate[date]; });
+  }
+  function gapChartHtml_(list) {
+    if (list.length < 2) return '<div class="mt-df-nodata">지난 마감 기록이 아직 부족합니다.</div>';
+    var xs = list.map(function (_, i) { return i / (list.length - 1) * 1000; });
+    var label = function (i) { return { x: xs[i], text: list[i].date.slice(5).replace('-', '/') }; };
+    var mid = Math.floor((list.length - 1) / 2);
+    return miniPlot_([
+      { vals: list.map(function (r) { return r.index; }), xs: xs, color: 'var(--mt-df-frgn, #e8590c)' },
+      { vals: list.map(function (r) { return r.median; }), xs: xs, color: 'var(--mt-df-orgn, #1c7ed6)' }
+    ], {
+      ref: 0, fmt: function (t) { return (t > 0 ? '+' : '') + t + '%'; },
+      grid: mid > 0 ? [xs[mid]] : [], labels: mid > 0 ? [label(0), label(mid), label(list.length - 1)] : [label(0), label(list.length - 1)]
+    });
+  }
+  function hydrateGapCharts_(root) {
+    if (!root || !root.querySelectorAll || !global.NineAPI) return;
+    [].forEach.call(root.querySelectorAll('[data-mt-gap-chart]:not([data-done])'), function (slot) {
+      var asOf = slot.getAttribute('data-date') || '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf)) return;
+      slot.setAttribute('data-done', '1');
+      var start = new Date(Date.parse(asOf + 'T00:00:00Z') - 45 * 86400000).toISOString().slice(0, 10);
+      var job = GAP_TREND_CACHE_[asOf] || (GAP_TREND_CACHE_[asOf] = global.NineAPI.data(GAP_TREND_URL_ + '?start=' + start + '&end=' + asOf, {
+        private: true, timeoutMs: FETCH_TIMEOUT_MS, fetchOptions: { credentials: 'include', cache: 'no-store' }
+      }));
+      var number = function (name) { var v = slot.getAttribute(name); return v === null || v === '' ? null : Number(v); };
+      job.then(function (payload) {
+        slot.innerHTML = gapChartHtml_(gapSeries_(payload, slot.getAttribute('data-mt-gap-chart'), asOf, { index: number('data-index'), median: number('data-median') }));
+      }).catch(function () {
+        delete GAP_TREND_CACHE_[asOf];
+        slot.removeAttribute('data-done');
+        slot.innerHTML = '<div class="mt-df-nodata">지난 마감 기록을 불러오지 못했습니다.</div>';
+      });
+    });
+  }
+
+  // 작은 선 그래프(눈금·격자·점선 기준선·오른쪽 값·끝점). 장중 흐름과 지수·보통 종목 괴리 카드가 함께 쓴다.
+  // series: [{ vals, xs(0~1000), cls, color }], o: { lo, hi, ref, ticks, fmt, grid(x 목록), labels([{x,text}]) }
+  function ticksOf_(lo, hi, count) {
+    var span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / count))), err = span / count / step, out = [];
+    step *= err >= 5 ? 5 : err >= 2 ? 2 : 1;
+    for (var t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(Math.round(t / step) * step);
+    return out;
+  }
+  function miniPlot_(series, o) {
+    var all = [];
+    series.forEach(function (s) { s.vals.forEach(function (v) { if (v !== null) all.push(v); }); });
+    if (!all.length) return '<div class="mt-df-nodata">기록 없음</div>';
+    var lo = o.lo != null ? o.lo : Math.min.apply(null, all.concat([o.ref])), hi = o.hi != null ? o.hi : Math.max.apply(null, all.concat([o.ref]));
+    if (o.lo == null) { var pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; lo -= pad; hi += pad; }
+    var Y = function (v) { return 4 + 92 * (1 - (v - lo) / (hi - lo)); };
+    var svg = '', labels = '', dots = '';
+    (o.grid || []).forEach(function (x) { svg += '<line class="mt-df-vgrid" x1="' + x + '" x2="' + x + '" y1="0" y2="100"/>'; });
+    (o.ticks || ticksOf_(lo, hi, 3)).forEach(function (t) {
+      if (t < lo || t > hi || t === o.ref) return;
+      svg += '<line class="mt-df-grid" x1="0" x2="1000" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '"/>';
+      labels += '<span class="mt-df-yl" style="top:' + Y(t).toFixed(1) + '%">' + escapeHtml(o.fmt(t)) + '</span>';
+    });
+    if (o.ref >= lo && o.ref <= hi) svg += '<line class="mt-df-mid" x1="0" x2="1000" y1="' + Y(o.ref).toFixed(1) + '" y2="' + Y(o.ref).toFixed(1) + '"/>';
+    series.forEach(function (s) {
+      var d = '', pen = false, lastPt = null;
+      s.vals.forEach(function (v, i) {
+        var x = s.xs[i];
+        if (v === null || x === null) { pen = false; return; }
+        d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; lastPt = { x: x, y: Y(v) };
+      });
+      if (d) svg += '<path class="mt-df-line' + (s.cls ? ' ' + s.cls : '') + '" d="' + d + '"' + (s.color ? ' style="stroke:' + s.color + '"' : '') + '/>';
+      if (lastPt) dots += '<i class="mt-df-end' + (s.cls ? ' ' + s.cls : '') + '" style="left:' + (lastPt.x / 10).toFixed(2) + '%;top:' + lastPt.y.toFixed(1) + '%' + (s.color ? ';background:' + s.color : '') + '"></i>';
+    });
+    // 기준선(상승 비중 50%·순매수 0)은 점선으로 긋고 오른쪽 눈금에 값을 적는다.
+    if (o.ref >= lo && o.ref <= hi) labels += '<span class="mt-df-yl is-ref" style="top:' + Y(o.ref).toFixed(1) + '%">' + escapeHtml(o.fmt(o.ref)) + '</span>';
+    return '<div class="mt-df-plot"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>' + dots + labels + '</div>'
+      + '<div class="mt-df-x">' + (o.labels || []).map(function (l) {
+        return '<span style="left:' + (l.x / 10).toFixed(2) + '%">' + escapeHtml(l.text) + '</span>';
+      }).join('') + '</div>';
+  }
+
   // 2026-12-07 사용자 지시: 15분 로그를 다 읽을 사람은 없다. 처음→지금 변화 요약 한 줄 + 숫자 표(접힘)로 보여준다.
   // 원자료(15분 구간 첫 관측)·미확인 처리 규칙은 그대로이고, 표현만 바꾼다.
   function renderDayFlow_(payload) {
@@ -2343,43 +2434,15 @@
     var T0 = 540, T1 = 930;
     var minOf = function (t) { var mm = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return mm ? +mm[1] * 60 + +mm[2] : null; };
     var axisEok = function (v) { var a = Math.abs(v); if (!v) return '0'; return (v < 0 ? '-' : '') + (a >= 10000 ? String(+(a / 10000).toFixed(a >= 100000 ? 0 : 1)) + '조' : Math.round(a).toLocaleString('ko-KR') + '억'); };
-    var ticksOf = function (lo, hi, count) {
-      var span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / count))), err = span / count / step, out = [];
-      step *= err >= 5 ? 5 : err >= 2 ? 2 : 1;
-      for (var t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(Math.round(t / step) * step);
-      return out;
+    var xOfMin = function (min) { return (min - T0) / (T1 - T0) * 1000; };
+    var timeAxis = {
+      grid: [600, 660, 720, 780, 840, 900].map(xOfMin),
+      labels: [540, 600, 660, 720, 780, 840, 900].map(function (min) { return { x: xOfMin(min), text: (min / 60 | 0) + '시' }; })
     };
     var plot = function (series, o) {
-      var all = [];
-      series.forEach(function (s) { s.vals.forEach(function (v) { if (v !== null) all.push(v); }); });
-      if (!all.length) return '<div class="mt-df-nodata">기록 없음</div>';
-      var lo = o.lo != null ? o.lo : Math.min.apply(null, all.concat([o.ref])), hi = o.hi != null ? o.hi : Math.max.apply(null, all.concat([o.ref]));
-      if (o.lo == null) { var pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; lo -= pad; hi += pad; }
-      var X = function (min) { return (min - T0) / (T1 - T0) * 1000; }, Y = function (v) { return 4 + 92 * (1 - (v - lo) / (hi - lo)); };
-      var svg = '', labels = '', dots = '';
-      [600, 660, 720, 780, 840, 900].forEach(function (min) { svg += '<line class="mt-df-vgrid" x1="' + X(min) + '" x2="' + X(min) + '" y1="0" y2="100"/>'; });
-      (o.ticks || ticksOf(lo, hi, 3)).forEach(function (t) {
-        if (t < lo || t > hi || t === o.ref) return;
-        svg += '<line class="mt-df-grid" x1="0" x2="1000" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '"/>';
-        labels += '<span class="mt-df-yl" style="top:' + Y(t).toFixed(1) + '%">' + escapeHtml(o.fmt(t)) + '</span>';
-      });
-      if (o.ref >= lo && o.ref <= hi) svg += '<line class="mt-df-mid" x1="0" x2="1000" y1="' + Y(o.ref).toFixed(1) + '" y2="' + Y(o.ref).toFixed(1) + '"/>';
-      series.forEach(function (s) {
-        var d = '', pen = false, lastPt = null;
-        s.vals.forEach(function (v, i) {
-          var m = s.mins[i];
-          if (v === null || m === null) { pen = false; return; }
-          d += (pen ? 'L' : 'M') + X(m).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; lastPt = { x: X(m), y: Y(v) };
-        });
-        if (d) svg += '<path class="mt-df-line' + (s.cls ? ' ' + s.cls : '') + '" d="' + d + '"' + (s.color ? ' style="stroke:' + s.color + '"' : '') + '/>';
-        if (lastPt) dots += '<i class="mt-df-end' + (s.cls ? ' ' + s.cls : '') + '" style="left:' + (lastPt.x / 10).toFixed(2) + '%;top:' + lastPt.y.toFixed(1) + '%' + (s.color ? ';background:' + s.color : '') + '"></i>';
-      });
-      // 기준선(상승 비중 50%·순매수 0)은 점선으로 긋고 오른쪽 눈금에 값을 적는다.
-      if (o.ref >= lo && o.ref <= hi) labels += '<span class="mt-df-yl is-ref" style="top:' + Y(o.ref).toFixed(1) + '%">' + escapeHtml(o.fmt(o.ref)) + '</span>';
-      return '<div class="mt-df-plot"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>' + dots + labels + '</div>'
-        + '<div class="mt-df-x">' + [540, 600, 660, 720, 780, 840, 900].map(function (min) {
-          return '<span style="left:' + (X(min) / 10).toFixed(2) + '%">' + (min / 60 | 0) + '시</span>';
-        }).join('') + '</div>';
+      o.grid = timeAxis.grid; o.labels = timeAxis.labels;
+      series.forEach(function (s) { s.xs = s.mins.map(function (m) { return m === null ? null : xOfMin(m); }); });
+      return miniPlot_(series, o);
     };
     var summary = '';
     if (rows.length) {
@@ -5378,24 +5441,25 @@
         + lines.filter(Boolean).map(function (t) { return '<p>' + escapeHtml(t) + '</p>'; }).join('') + '</div>';
     }
 
-    // 1) 지수와 체감 증시의 괴리: 시장별 카드. 배지 = 괴리 판정(보통 종목 방향 색), 큰 숫자 = 지수, 아래 상승·하락·보합 막대.
+    // 1) 지수와 체감 증시의 괴리: "오늘 장중 흐름"과 같은 패널(머리 = 지수·보통 종목 값, 가운데 최근 20거래일 선, 아래 한 줄).
     var gapTiles = exchanges.map(function (exchange) {
-      var m = markets[exchange[0]] || {}, read = gapReading_(m), tone = toneOf(m.medianChangePct);
-      var bar = '';
+      var m = markets[exchange[0]] || {}, read = gapReading_(m), notes = [];
+      var idx = indicatorNumber_(m.indexChangePct), med = indicatorNumber_(m.medianChangePct), gap = indicatorNumber_(m.gapPp);
+      var toneClass = function (v) { return 'mt-val-' + (v > 0 ? 'pos' : v < 0 ? 'neg' : 'flat'); };
+      var leg = function (color, label, v) {
+        return '<span class="mt-df-leg"><i style="background:' + color + '"></i>' + label + ' '
+          + (v == null ? '<b class="mt-val-flat">미집계</b>' : '<b class="' + toneClass(v) + '">' + signedPct_(v) + '</b>') + '</span>';
+      };
+      if (gap != null) notes.push('<b class="' + toneClass(gap) + '">격차 ' + signedPct_(gap) + 'p</b>' + (read ? ' · ' + escapeHtml(read.tag) : ''));
       if (m.sample) {
-        var part = function (n) { return 100 * (Number(n) || 0) / m.sample; };
-        var up = part(m.up), down = part(m.down), flat = part(m.flat);
-        bar = '<div class="mt-cx-breadth" role="img" aria-label="상승 ' + up.toFixed(1) + '%, 하락 ' + down.toFixed(1) + '%, 보합 ' + flat.toFixed(1) + '% (' + num(m.sample) + '종목)">'
-          + '<span class="is-up" style="width:' + up.toFixed(1) + '%"></span><span class="is-flat" style="width:' + flat.toFixed(1) + '%"></span><span class="is-down" style="width:' + down.toFixed(1) + '%"></span></div>'
-          + '<small class="mt-cx-sub"><span class="is-positive">상승 ' + up.toFixed(0) + '%</span> · <span class="is-negative">하락 ' + down.toFixed(0) + '%</span> · 보합 ' + flat.toFixed(0) + '% · ' + num(m.sample) + '종목</small>';
+        var part = function (n) { return (100 * (Number(n) || 0) / m.sample).toFixed(0); };
+        notes.push('<span class="mt-val-pos">상승 ' + part(m.up) + '%</span> · <span class="mt-val-neg">하락 ' + part(m.down) + '%</span> · 보합 ' + part(m.flat) + '% · ' + num(m.sample) + '종목');
       }
-      return '<div class="mt-cx-tile is-' + tone + '"><div class="mt-cx-head">' + commodityIcon_('scale', tone) + '<span class="mt-cx-name">' + exchange[1] + '</span>'
-        + (read ? closeBadge_(tone, read.tag) : '') + '</div>'
-        + '<div class="mt-cx-nums"><span><em>지수</em>' + val(m.indexChangePct, '%', 2, 'is-main') + '</span>'
-        + '<span><em>보통 종목</em>' + val(m.medianChangePct, '%', 2, 'is-main') + '</span>'
-        + '<span><em>격차</em>' + val(m.gapPp, '%p', 2) + '</span></div>'
-        + bar
-        + (read ? '<p class="mt-cx-say mt-close-read is-' + escapeHtml(read.key) + '">' + escapeHtml(read.text) + '</p>' : '')
+      return '<div class="mt-df-panel mt-gap-panel"><div class="mt-df-head"><span>' + exchange[1] + '</span>'
+        + leg('var(--mt-df-frgn, #e8590c)', '지수', idx) + leg('var(--mt-df-orgn, #1c7ed6)', '보통 종목', med) + '</div>'
+        + '<div data-mt-gap-chart="' + exchange[0] + '" data-date="' + escapeHtml(market.asOf || '') + '" data-index="' + (idx == null ? '' : idx) + '" data-median="' + (med == null ? '' : med) + '"><div class="mt-df-nodata">지난 마감 기록을 불러오는 중입니다.</div></div>'
+        + (notes.length ? '<small class="mt-df-note">' + notes.join(' · ') + '</small>' : '')
+        + (read ? '<p class="mt-gap-say mt-close-read is-' + escapeHtml(read.key) + '">' + escapeHtml(read.text) + '</p>' : '')
         + '</div>';
     });
 
@@ -5582,6 +5646,7 @@
         if (!payload || payload.asOf !== date) throw new Error('선택일 응답 불일치');
         status.textContent = date + ' 이력';
         cards.innerHTML = renderHistorySections_(payload);
+        hydrateGapCharts_(cards);
         if (cards.querySelector) mountRotation_(cards);
       }).catch(function () { if (id === requestId && dialog.open) status.textContent = '선택한 날짜의 이력을 가져오지 못했습니다. 마감된 날짜를 선택해 다시 조회해 주세요.'; });
       var briefJob = brief ? global.NineAPI.data(BRIEFING_URL_ + '?date=' + encodeURIComponent(date), {timeoutMs:FETCH_TIMEOUT_MS,fetchOptions:{cache:'no-store'}}).then(function (payload) {
