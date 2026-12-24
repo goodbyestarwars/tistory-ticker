@@ -23,6 +23,8 @@
 #pattern-scan.st-terminal .st-menu-term { font-size: 14px; font-weight: 800; color: var(--ui-text, #191f28); }
 #pattern-scan.st-terminal .st-scan { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--ui-border, #ece8e1); border-radius: 999px; background: transparent; color: var(--ui-text, #273332); font: 600 14px/1 var(--font-body, inherit); white-space: nowrap; cursor: pointer; }
 #pattern-scan.st-terminal .st-scan em { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; flex: none; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--ui-glass-panel, #f4f0e8); font: 700 12px/1 var(--font-body, inherit); font-variant-numeric: tabular-nums; text-align: center; }
+#pattern-scan.st-terminal .st-scan em.is-watch { font-weight: 600; white-space: nowrap; }
+#pattern-scan.st-terminal .st-list > .ps-buy-gate { margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: var(--ui-text, #273332); word-break: keep-all; }
 #pattern-scan.st-terminal .st-scan.active { background: var(--soft-accent, #075759); border-color: var(--soft-accent, #075759); color: #fff; font-weight: 800; }
 #pattern-scan.st-terminal .st-scan.active em { background: #fff; color: var(--soft-accent, #075759); }
 #pattern-scan.st-terminal :is(.st-scan, .st-card-actions button):focus-visible, #pattern-scan.st-terminal .st-rule summary:focus-visible { outline: 2px solid var(--soft-accent, #075759); outline-offset: 2px; }

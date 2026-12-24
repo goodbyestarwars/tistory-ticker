@@ -161,7 +161,7 @@
       return '<div class="st-menu-group" role="group" aria-label="' + esc(g[1]) + '"><span class="st-menu-term">' + esc(g[1]) + '</span>' + g[2].map(function (key) {
         var n = counts && counts[key] != null ? counts[key] : null;
         return '<button type="button" class="st-scan' + (key === tab ? ' active' : '') + '" data-st-scan="' + esc(key) + '" aria-pressed="' + (key === tab) + '"><span>' + esc(scannerLabel(key)) + '</span>'
-          + '<em' + (n == null ? ' title="후보 수 확인 중">–' : ' title="후보 ' + n + '종목">' + n) + '</em></button>';
+          + '<em' + (n == null ? ' title="후보 수 확인 중">–' : n && watchOnly(key) ? ' class="is-watch" title="관찰만 ' + n + '종목 · 오늘 매수후보 아님">관찰 ' + n : ' title="후보 ' + n + '종목">' + n) + '</em></button>';
       }).join('') + '</div>';
     }).join('');
     if (menu.__html === html) return;                       // 같은 내용이면 다시 그리지 않아 키보드 초점을 지킨다.
@@ -183,13 +183,19 @@
     } finally { state.switching = false; }
     annotate();
   }
+  function watchOnly(key) { var f = T().watchOnly; return !!f && f(key); }            // 이전 pattern-scan.js가 캐시에 남아 있어도 멈추지 않는다.
+  // 매수후보가 있는 검색기를 먼저, 없으면 관찰만 있는 검색기를 고른다.
+  function firstWithRows(keys, counts) {
+    var rows = keys.filter(function (k) { return counts[k] > 0; });
+    return rows.filter(function (k) { return !watchOnly(k); })[0] || rows[0];
+  }
   // 처음 들어왔을 때 첫 검색기에 후보가 없으면 후보가 있는 검색기를 연다. 주소로 검색기를 지정했거나 직접 고른 뒤에는 바꾸지 않는다.
   function openFirstWithRows(tab, counts) {
     if (state.autoOpened || !counts || state.view !== 'general') return false;
     state.autoOpened = true;
-    if (/scanner=/.test(String(global.location && global.location.hash || '')) || counts[tab] > 0) return false;
-    var keys = menuGroups().reduce(function (out, g) { return out.concat(g[2]); }, []), next = keys.filter(function (k) { return counts[k] > 0; })[0];
-    if (!next) return false;
+    if (/scanner=/.test(String(global.location && global.location.hash || '')) || (counts[tab] > 0 && !watchOnly(tab))) return false;
+    var keys = menuGroups().reduce(function (out, g) { return out.concat(g[2]); }, []), next = firstWithRows(keys, counts);
+    if (!next || next === tab) return false;
     openScanner(next);
     return true;
   }
@@ -199,9 +205,9 @@
     var r = T().rule(), p = r.plan, parts = [];
     if (p) {
       parts.push('<span class="st-rule-main"><i>다음 날 시가 매수 · </i><b class="is-down">손절 -' + p.stop + '%</b> · ' + (p.take ? '<b class="is-up">익절 +' + p.take + '%</b>' : '<b>최고가 -' + p.trail + '%면 매도</b>') + ' · <b>최대 ' + p.days + '일</b></span>');
-      parts.push('<span class="st-rule-sub">5년 평균 <b class="' + tone(p.avg) + '">' + fmtPct(p.avg, 1, true) + '</b> · 승률 ' + p.win + '%</span>');
+      parts.push('<span class="st-rule-sub">' + esc(p.basis || '5년 평균') + ' <b class="' + tone(p.avg) + '">' + fmtPct(p.avg, 1, true) + '</b> · 승률 ' + p.win + '%</span>');
     } else parts.push('<span class="st-rule-main"><b>' + esc(r.horizon || '매도 기준') + '</b> · 매도 기준과 과거 성적</span>');
-    if (r.track) parts.push('<span class="st-rule-sub">실제 추적 ' + r.track.closed + '건 <b class="' + tone(r.track.avg) + '">' + fmtPct(r.track.avg, 1, true) + '</b></span>');
+    if (r.track) parts.push('<span class="st-rule-sub">실제 추적' + (r.gate ? '(모든 날) ' : ' ') + r.track.closed + '건 <b class="' + tone(r.track.avg) + '">' + fmtPct(r.track.avg, 1, true) + '</b></span>');
     line.innerHTML = parts.join('');
     if (from) { info.innerHTML = ''; while (from.firstChild) info.appendChild(from.firstChild); from.remove(); }
   }
@@ -280,9 +286,9 @@
     if (!groups || !active || Object.keys(groups).some(function (g) { return groups[g].indexOf(active.getAttribute('data-tab')) >= 0; })) return;
     var hz = state.host.querySelector('.ps-horizon [data-horizon].active'), first = hz && groups[hz.getAttribute('data-horizon')];
     if (!first || !first.length) return;
-    var counts = T().counts() || {}, withRows = function (k) { return counts[k] > 0; };   // 돌아올 때도 후보가 있는 검색기를 먼저 연다(같은 기간 우선).
+    var counts = T().counts() || {};   // 돌아올 때도 후보가 있는 검색기를 먼저 연다(같은 기간 우선).
     var all = menuGroups().reduce(function (out, g) { return out.concat(g[2]); }, []);
-    openScanner(first.filter(withRows)[0] || all.filter(withRows)[0] || first[0]);
+    openScanner(firstWithRows(first, counts) || firstWithRows(all, counts) || first[0]);
   }
   function setView(view, silent) {
     state.view = view === 'auto' ? 'auto' : 'general';
@@ -462,7 +468,7 @@
     var level = row.invalidation > 0 ? row.invalidation : row.support;
     var src = (row.keys || []).map(sourceName).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' · ');
     var lines = (row.lines || []).concat(row.reasons || []).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 5);
-    var won = function (v) { return esc(v.toLocaleString('ko-KR')) + '원'; }, x = row.levels;
+    var won = function (v) { return esc(v.toLocaleString('ko-KR')) + '원'; }, x = row.levels, gate = T().rule().gate;
     state.host.querySelector('#stStockHead').innerHTML = '<div class="st-ev-head"><b>' + esc(row.name || row.code) + '</b><small>' + esc(row.code) + '</small>'
       + '<small>일봉</small>' + (cls.noLevel ? '' : '<span class="st-chip st-chip--' + cls.key + '">' + esc(cls.label) + '</span>')
       + '<a class="st-link" href="/page/foreign-flow?code=' + encodeURIComponent(row.code) + '&name=' + encodeURIComponent(row.name || '') + '">종목분석 →</a></div>';
@@ -470,6 +476,7 @@
       + cell('포착 시각', esc(kst(row.scannedAt || row.date) || '시각 미확인'))
       + cell('데이터 기준일', esc((sel && sel.dataDate) || String(row.date || '').slice(0, 10) || '미확인'))
       + cell('검색기', esc(src || '미확인'))
+      + (gate ? cell('오늘 판정', (gate.open ? '매수후보' : '관찰만') + ' · ' + (gate.count == null ? '종목 수 미확인' : gate.count + '종목') + ' / 기준 ' + gate.min + '종목') : '')
       + (x ? cell('예상 손절 · 익절', won(x.stop) + ' · ' + (x.take ? won(x.take) : '최고가 -' + x.trailPct + '%')) : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
       + '</dl><ul class="st-ev-lines">' + (lines.length ? lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') : '<li>저장된 선정 이유가 없습니다.</li>') + '</ul>'
       + '<p class="st-ev-note">' + (x ? '예상가는 기준일 종가로 계산했습니다. 실제 기준은 다음 날 시가입니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
