@@ -766,10 +766,15 @@
   function applySavedRange(chart, chartKey, interval, points) {
     var saved = loadSavedRange(chartKey, interval);
     if (saved && timeLte(saved.from, points[points.length - 1].time) && timeLte(points[0].time, saved.to)) {
-      try {
-        chart.timeScale().setVisibleRange({ from: saved.from, to: saved.to });
-        return;
-      } catch (err) { /* 아래 폴백으로 진행 */ }
+      // 2026-12-25 사용자 요청: 저장한 것은 확대 정도(보이던 봉 수)만 쓰고 오른쪽 끝은 항상 최신 봉.
+      // 날짜 구간을 그대로 되살리면 며칠·몇 달 전 구간에서 차트가 멈춰 보였다.
+      var bars = points.filter(function (p) { return timeLte(saved.from, p.time) && timeLte(p.time, saved.to); }).length;
+      if (bars > 1) {
+        try {
+          chart.timeScale().setVisibleLogicalRange({ from: points.length - bars - 0.5, to: points.length - 0.5 });
+          return;
+        } catch (err) { /* 아래 폴백으로 진행 */ }
+      }
     }
     if (interval === 'minute') {
       // KST_OFFSET_SEC 보정으로 point.time은 "KST 벽시계 값을 UTC인 척" 넣어둔 것이라,
