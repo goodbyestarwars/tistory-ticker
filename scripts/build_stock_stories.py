@@ -38,6 +38,7 @@ STORIES_DIR = os.path.join(REPO_ROOT, 'data', 'stories')
 PROFILES_FILE = os.path.join(REPO_ROOT, 'data', 'company-profiles.js')
 LOOKBACK_DAYS = 45          # 20거래일 확보용
 WINDOW = 20                 # 거래일
+MAX_AGE_DAYS = 10           # 자료 기준일이 이보다 오래된 종목(거래정지 등)은 카드를 만들지 않는다(배포 검사와 같은 값)
 RECENT = 5
 
 # 카드를 만들 기준(바꾸면 카드 수가 크게 달라진다)
@@ -316,6 +317,11 @@ def build_entry(code, basic, short_rows, invsr_rows, today, th=TH0):
     return {'name': b['name'], 'asOf': d, 'written': today, 'auto': True, 'cards': cards}
 
 
+def is_fresh(entry, today):
+    age = datetime.strptime(today, '%Y-%m-%d') - datetime.strptime(entry['asOf'], '%Y-%m-%d')
+    return 0 <= age.days <= MAX_AGE_DAYS
+
+
 def load_existing():
     """메인 파일의 수기 항목과 분할 색인을 읽는다."""
     try:
@@ -410,7 +416,7 @@ def main():
     auto = {}
     for code, basic, short, invsr in raws:
         entry = build_entry(code, basic, short, invsr, today, th)
-        if entry:
+        if entry and is_fresh(entry, today):
             auto[code] = entry
     kinds = {}
     for v in auto.values():

@@ -67,12 +67,12 @@ assert(appended.length===0);
  api.loadStockStory(box4,'068270',vm0,{daily},'셀트리온');
  await new Promise(setImmediate);
  assert.equal(m4.hidden,false);
- assert(m4.innerHTML.includes('종목 분석 : 셀트리온'));
+ assert(m4.innerHTML.includes('셀트리온 스토리 카드'));
  assert(m4.innerHTML.includes('ff-wide--chart'));
  assert(!m4.innerHTML.includes('ff-wide--verdict'));
  assert(!m4.innerHTML.includes('ff-wide--story'));
  assert(!m4.innerHTML.includes('data-wide-next'));
- assert(m4.innerHTML.includes('일봉 차트 · 조회 데이터 기준'));
+ assert(m4.innerHTML.includes('차트로 보면'));
  assert.equal(m4s.cls,'is-in-story');
 })().catch(e=>{console.error(e);process.exitCode=1;});
 '''

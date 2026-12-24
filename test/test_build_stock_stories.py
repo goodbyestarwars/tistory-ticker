@@ -61,6 +61,11 @@ class BuildTests(unittest.TestCase):
         e = self.entry(dict(BASIC, bus_pro='-1', pbr='2'), short=rows)
         self.assertTrue(e['cards'][0]['title'].startswith('공매도 비중이 4.5배로 뛰었다'))
 
+    def test_stale_data_is_not_published(self):
+        self.assertTrue(bss.is_fresh({'asOf': '2026-12-24'}, '2026-12-25'))
+        self.assertTrue(bss.is_fresh({'asOf': '2026-12-15'}, '2026-12-25'))
+        self.assertFalse(bss.is_fresh({'asOf': '2026-12-14'}, '2026-12-25'))
+
     def test_merge_keeps_manual_and_replaces_old_auto(self):
         existing = {'042660': {'name': '한화오션', 'cards': []}, '111111': {'auto': True, 'cards': []}}
         out = bss.merge(existing, {'222222': {'auto': True}, '042660': {'auto': True}})

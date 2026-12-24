@@ -21,7 +21,7 @@ KST = ZoneInfo('Asia/Seoul')
 ANCHOR = date(2026, 11, 8)
 DATA = ['data/stock-stories.js', 'data/stories']
 INPUTS = DATA + ['data/company-profiles.js', 'scripts/build_stock_stories.py',
-    'scripts/fetch_investor_flow.py', 'js/foreign-flow.js',
+    'scripts/fetch_investor_flow.py', 'js/foreign-flow.js', 'js/chart-core.js',
     'test/test_build_stock_stories.py', 'test/test_stock_stories.py',
     'scripts/cloud-vm/scheduled_job.py', 'scripts/cloud-vm/snapshot_io.py',
     'scripts/cloud-vm/market_clock.py', 'scripts/cloud-vm/market_calendar.py']
@@ -441,9 +441,11 @@ def main():
             if args.smoke:
                 emit('smoke_passed')
                 return
+            # 검사에서 막혀도 한 시간치 수집을 버리지 않게 먼저 보관한다. --resume-verified도 아래 검사를 다시 거친다.
+            if not args.resume_verified:
+                save_verified(args.state, root, base, today)
             _, index = validate(root, before, today)
             run_tests(root, python)
-            save_verified(args.state, root, base, today)
             if not health():
                 raise RuntimeError('api_unhealthy_before_publish')
             sha = publish(args.repo, root, args.runtime, base)
