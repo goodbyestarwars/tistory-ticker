@@ -473,7 +473,7 @@ html.dark #watchlist .wl-name { color: var(--dk-text) !important; }
 html.dark #watchlist .wl-price { color: var(--dk-text) !important; }
 html.dark #watchlist .wl-change { color: var(--dk-mute) !important; background: var(--dk-hover) !important; }
 html.dark #watchlist .wl-change.wl-up { color: var(--dk-up) !important; background: rgba(var(--dk-up-rgb),.16) !important; }
-html.dark #watchlist .wl-change.wl-down { color: var(--dk-down) !important; background: var(--dk-card) !important; }
+html.dark #watchlist .wl-change.wl-down { color: var(--dk-down) !important; background: rgba(var(--dk-down-rgb),.16) !important; }
 html.dark #watchlist .wl-session { color: var(--dk-mute) !important; }
 
 
