@@ -223,6 +223,14 @@
   FLOW_META.push({key:'short_history',label:'짧은 이력',tone:'neutral',description:'80봉 미만입니다. 확보한 일봉 수와 최근 모양을 표시합니다.',line:'M48 30 L62 24 L72 28 L82 20',aria:'짧은 이력 개념 라인'});
   FLOW_META.push({key:'data_stale',label:'데이터 지연',tone:'neutral',description:'스캔 기준일과 마지막 저장 일봉 날짜가 다릅니다.',line:'M4 23 L48 23',aria:'데이터 지연 개념 라인'});
   FLOW_META.push({key:'data_error',label:'데이터 확인 필요',tone:'neutral',description:'일봉 결측·날짜·가격 오류를 별도 표시합니다.',line:'M4 23 L24 23 M56 23 L82 23',aria:'데이터 확인 필요 개념 라인'});
+  // 2026-12-24 사용자 요청: 카드를 큰 방향별로 묶는다. 선 색(최근 움직임)이 아니라 흐름의 방향 기준이라
+  // '하락 중 반등'은 하락, '상승 중 조정'은 상승이다. 분류 판정은 바꾸지 않는다.
+  var FLOW_GROUPS = [
+    { key: 'up', label: '상승', flows: ['upturn', 'uptrend_resume', 'uptrend', 'up_forming', 'pullback'] },
+    { key: 'flat', label: '보합', flows: ['range', 'compression', 'bottoming', 'topping', 'range_rebound', 'mixed'] },
+    { key: 'down', label: '하락', flows: ['rebound', 'downtrend', 'down_forming', 'downturn'] },
+    { key: 'etc', label: '기타 (거래 부족·짧은 이력·자료 상태)', flows: ['inactive', 'short_history', 'data_stale', 'data_error'] }
+  ];
   var FLOW_SORT_META = [
     { key: 'signal', label: '신호 최신순' },
     { key: 'tradingValue', label: '거래대금순' },
@@ -473,14 +481,23 @@
         + (coverage_ && coverage_.assigned != null ? '저장 ' + coverage_.universe + '종목 전부 표시 · 최신 ' + coverage_.current + ' · 지연 ' + coverage_.stale + '. ' : '')
         + '흐름 형성·반등·조정과 구조 확인을 구분합니다. 상세 차트는 통합시장·조회 시점에 따라 다를 수 있습니다.'
       : '차트 모양 분류 업데이트 대기 중입니다.';
-    var cards = FLOW_META.map(function (meta) {
+    function card(key) {
+      var meta = flowMeta(key);
       var count = counts[meta.key];
       return '<button type="button" class="ff-flow-card tone-' + meta.tone + (activeFlowKey === meta.key ? ' active' : '') + '" data-flow="' + meta.key + '">'
         + '<span class="ff-flow-card-copy"><strong>' + escapeHtml(meta.label) + '</strong><b>' + count.toLocaleString('ko-KR') + '종목</b><small>' + escapeHtml(meta.description) + '</small></span>'
         + flowSvg(meta) + '</button>';
+    }
+    var groups = FLOW_GROUPS.map(function (group) {
+      var total = group.flows.reduce(function (sum, key) { return sum + (counts[key] || 0); }, 0);
+      var title = '<strong>' + group.label + '</strong><b>' + total.toLocaleString('ko-KR') + '종목</b>';
+      var body = '<div class="ff-flow-grid">' + group.flows.map(card).join('') + '</div>';
+      if (group.key !== 'etc') return '<div class="ff-flow-group is-' + group.key + '"><h3 class="ff-flow-group-head">' + title + '</h3>' + body + '</div>';
+      // 기타는 접어 둔다. 그 안의 카드를 고른 상태면 다시 그려도 열려 있어야 한다.
+      return '<details class="ff-flow-group is-etc"' + (group.flows.indexOf(activeFlowKey) >= 0 ? ' open' : '') + '><summary class="ff-flow-group-head">' + title + '</summary>' + body + '</details>';
     }).join('');
     var detail = activeFlowKey ? renderFlowList(activeFlowKey, null) : '<div class="ff-flow-empty">흐름을 선택하면 해당 상태의 종목과 장기·중기·단기 국면을 확인할 수 있습니다.</div>';
-    return '<section class="ff-flow-overview"><div class="ff-section-head"><div><h2>차트 흐름별 탐색</h2><p>' + escapeHtml(basisNote) + '</p></div></div><div class="ff-flow-grid">' + cards + '</div></section>' + detail;
+    return '<section class="ff-flow-overview"><div class="ff-section-head"><div><h2>차트 흐름별 탐색</h2><p>' + escapeHtml(basisNote) + '</p></div></div><div class="ff-flow-groups">' + groups + '</div></section>' + detail;
   }
 
   function renderIndustryView() {
