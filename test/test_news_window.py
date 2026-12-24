@@ -68,6 +68,10 @@ class NewsDeliveryTests(unittest.TestCase):
             data=self.ctx[endpoint](object())
             self.assertEqual(len(data['items']),1)
             self.assertEqual(data['newsWindowHours'],24)
+    def test_kospi_story_mentioning_indicator_is_not_macro_flash(self):
+        now=datetime.now(timezone.utc).isoformat()
+        rows=[{'title':t,'link':str(i),'pubDate':now} for i,t in enumerate(['“코스피, 美 CPI 부담에도 상승 출발”','[개장시황] 코스닥 CPI 앞두고 강세','미국 CPI 예상 상회'])]
+        self.assertEqual([r['title'] for r in self.ctx['_build_flash_items'](rows,[],'domestic')],['미국 CPI 예상 상회'])
     def test_crypto_news_gets_korean_titles_without_blocking(self):
         data=self.ctx['crypto_news_endpoint'](object())
         self.assertEqual(data['items'][0]['title_ko'],'번역')

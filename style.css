@@ -5460,7 +5460,6 @@ html.dark .hrt-stock small, html.dark .hrt-rank, html.dark .hen-head span, html.
 .hen-breaking-row { display: grid; grid-template-columns: 43px 54px minmax(0, 1fr); align-items: center; gap: 7px; min-height: 31px; padding: 0 11px; border-bottom: 1px solid #ffebe7; color: inherit; text-decoration: none; }
 .hen-breaking-row:last-child { border-bottom: 0; }
 .hen-breaking-row time { color: #df6554; font-size: 10px; font-variant-numeric: tabular-nums; }
-.hen-breaking-row strong { min-width: 0; overflow: hidden; color: #2a3138; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .hen-breaking-badge { justify-self: start; padding: 2px 5px; border-radius: 4px; background: #ffe4de; color: #d94e3e; font-size: 9px; font-weight: 700; white-space: nowrap; }
 .hen-breaking-badge--cpi, .hen-breaking-badge--fomc, .hen-breaking-badge--미국 { background: #ffe0da; color: #c4382c; }
 .hen-breaking-badge--지수 { background: #e9f1ff; color: #2864b7; }
@@ -5528,7 +5527,6 @@ html.dark .hen-breaking { border-color: rgba(255,216,207,.3); background: rgba(1
 html.dark .hen-breaking-head { border-color: rgba(255,233,227,.15); }
 html.dark .hen-breaking-head span, html.dark .hen-breaking-empty { color: rgba(255,216,207,.72); }
 html.dark .hen-breaking-row { border-color: rgba(255,233,227,.12); }
-html.dark .hen-breaking-row strong { color: var(--dk-text); }
 html.dark .hen-row { border-color: var(--dk-line); }
 html.dark .hen-rail::before { background: var(--dk-active); }
 html.dark .hen-rail i { border-color: #1c2430; }
@@ -6440,9 +6438,6 @@ body#tt-body-index .home-editorial-page .hen-breaking-row {
 }
 body#tt-body-index .home-editorial-page .hen-breaking-row:last-child {
   border-bottom: 0;
-}
-body#tt-body-index .home-editorial-page .hen-breaking-row strong {
-  color: var(--text-strong);
 }
 body#tt-body-index .home-editorial-page .hen-list {
   margin-top: 0;
