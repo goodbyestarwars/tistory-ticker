@@ -378,6 +378,8 @@ html.dark #watchlist.is-reordering .wl-group-empty {
 #watchlist .wl-quote { display: grid; grid-template-columns: auto auto; grid-template-areas: "price price" "session change"; justify-content: end; align-items: center; justify-items: end; column-gap: 6px; row-gap: 0; }
 #watchlist .wl-quote .wl-price { grid-area: price; }
 #watchlist .wl-quote .wl-change { grid-area: change; }
+/* 2026-12-24 사용자 요청: 등락률 음영을 글자에 붙지 않게 넓힌다. */
+#watchlist .wl-quote .wl-change { box-sizing: border-box; min-width: 66px; padding: 2px 8px; border-radius: 6px; text-align: right; }
 #watchlist .wl-quote .wl-session { grid-area: session; }
 
 /* 수급(외국인·기관 5일 방향) + 차트 이동 (2026-07-27, "9Pay 증권" MY 메뉴 개편) */
