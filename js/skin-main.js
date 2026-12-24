@@ -31,6 +31,10 @@ document.documentElement.classList.add('skin-ready');
 (function () {
   var btn = document.getElementById('darkModeBtn');
   if (!btn) return;
+  // 2026-12-24 유리 토글의 해·달 아이콘(skin.html은 고정본이라 여기서 넣는다, 모양은 css/ui-system.css)
+  btn.insertAdjacentHTML('beforeend',
+    '<span class="ndt-ic ndt-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="ndt-core" cx="12" cy="12" r="4.4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg></span>'
+    + '<span class="ndt-ic ndt-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.6A8.6 8.6 0 0 1 9.4 4a8.6 8.6 0 1 0 10.6 10.6z"/></svg></span>');
   btn.addEventListener('click', function () {
     var on = document.documentElement.classList.toggle('dark');
     try { localStorage.setItem('bolt-dark', on ? '1' : '0'); } catch (e) {}
