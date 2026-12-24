@@ -893,7 +893,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = ASSET_BASE + 'css/market-temp.css?v=20261225-band' + version;
+      link.href = ASSET_BASE + 'css/market-temp.css?v=20261225-fx-pan-band' + version;
       link.setAttribute('data-market-temp-css', '1');
       document.head.appendChild(link);
     }
