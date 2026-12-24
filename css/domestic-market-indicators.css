@@ -522,8 +522,11 @@ html.dark .dmi-invflow-loading, html.dark .dmi-invflow-fail { color: var(--dk-su
 /* 2026-10-12 차트 위 컨트롤(기간 탭 + 그리기 도구): 사이트 버튼 규격(style.css 의 .ui-btn 계열, 좌우 16px)을 따르므로 크기는 건드리지 않고,
    합쳐서 패널 폭(약 360px)을 넘으면 그리기 도구가 다음 줄 오른쪽으로 내려가게만 한다. 예전엔 .dmi-tabs 에 오른쪽 190px 를 예약해(그리기 도구를
    dashboard-enhancements.js 가 옮겨 놓을 때만 필요) 이 지면(/pages/kospi-futures)에서는 기간 탭이 그리기 버튼 뒤로 겹쳐 보이지 않았다. */
-#domestic-market-indicators .dmi-interval-tabs,
-#domestic-market-indicators .dmi-draw-buttons { flex: 0 0 auto; }
+#domestic-market-indicators .dmi-interval-tabs { flex: 0 0 auto; }
+/* 2026-12-24: 도구줄은 칸 폭에 맞춰 줄어들고 다음 줄로 넘긴다(옆 차트로 넘치던 것). */
+#domestic-market-indicators .dmi-tabs { flex-wrap: wrap; }
+#domestic-market-indicators .dmi-draw-buttons { flex: 1 1 280px; min-width: 0; justify-content: flex-end; }
+#domestic-market-indicators .dmi-draw-buttons .nine-draw-color { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
 #domestic-market-indicators .dmi-spot-section .dmi-panel,
 #domestic-market-indicators .dmi-spot-section .dmi-panel + .dmi-panel { padding-bottom: 0; }
 
