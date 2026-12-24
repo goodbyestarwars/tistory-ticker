@@ -53,6 +53,6 @@ for (const [key, rising] of [['trendBreakout', trendBars], ['liveFlow', flowBars
   assert.equal(evidence[0].points.at(-1).date, rising.at(-1).date);
 }
 assert.doesNotMatch(src, /data-ps-draw|data-ps-memo|loadModule\('drawing'\)/);
-for (const selector of ['data-ps-ma','psIchimokuToggle','psBollingerToggle','psSupportResistanceToggle','data-ps-volume']) {
+for (const selector of ['data-ps-ma','psIchimokuToggle','psBollingerToggle','data-ps-volume']) {
   assert.ok(src.includes(selector), selector);
 }

@@ -2668,13 +2668,12 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     html += buildMovingAverageLegend(data.daily);
     html += '<label class="ps-ichimoku-toggle"><input type="checkbox" id="psIchimokuToggle"' + (psIchimokuEnabled ? ' checked' : '') + ' /> 일목균형표(구름) 표시</label>';
     html += '<label class="ps-ichimoku-toggle"><input type="checkbox" id="psBollingerToggle"' + (psBollingerEnabled ? ' checked' : '') + ' /> 볼린저 밴드</label>';
-    html += '<label class="ps-ichimoku-toggle"><input type="checkbox" id="psSupportResistanceToggle"' + (psSrEnabled ? ' checked' : '') + ' /> 지지·저항 표시</label>';
     var volumeKnown=hasPsVolume(data.daily);
     html += '<label><input type="checkbox" data-ps-volume'+(psVolumeEnabled && volumeKnown?' checked':'')+(volumeKnown?'':' disabled')+'> 거래량'+(volumeKnown?'':' (자료 미확인)')+'</label></div>';
     html += buildIchimokuLegend();
     html += '<div class="ps-pattern-legend">'
       + '<span><i class="ps-pattern-line ps-pattern-line-shape"></i>패턴 형성 근거</span>'
-      + '<span><i class="ps-pattern-line ps-pattern-line-level"></i>넥라인 · 지지/저항</span>'
+      + '<span><i class="ps-pattern-line ps-pattern-line-level"></i>패턴 기준선</span>'
       + '<span><b aria-hidden="true">▲</b>검출 · 이 검색기가 종목을 잡은 날(최근 90일)</span>'
       + '</div>';
     html += '<div class="ps-autotrade-bar" data-ps-autotrade hidden></div>';
@@ -2694,17 +2693,6 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     var closeBtn = box.querySelector('#psClose');
     if (closeBtn) closeBtn.addEventListener('click', function () { closeDetail(rootContainer); });
 
-    var srToggle = box.querySelector('#psSupportResistanceToggle');
-    if (srToggle) {
-      srToggle.addEventListener('change', function () {
-        psSrEnabled = srToggle.checked;
-        if (!psSrEnabled) {
-          if (psSrCleanup) { psSrCleanup(); psSrCleanup = null; }
-        } else if (psSrCtx && psLwcChart === psSrCtx.chart) {
-          setupPsSupportResistance(psSrCtx.container, psSrCtx.chart, psSrCtx.series, psSrCtx.daily, psSrCtx.referencePrice);
-        }
-      });
-    }
     var ichiToggle = box.querySelector('#psIchimokuToggle');
     var bollingerToggle = box.querySelector('#psBollingerToggle');
     if (bollingerToggle) bollingerToggle.addEventListener('change', function () {
@@ -2882,42 +2870,12 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     return psCorePromise;
   }
 
-  // 지지·저항(공용 모듈 js/chart-sr.js): 실시간 검색·종목분석 차트와 같은 계산·그림(2026-10-04 사용자 지적:
-  // 차트검색에는 지지/저항이 적용돼 있지 않았다). 지지=붉은색, 저항=파란색.
-  var psSrPromise = null;
-  var psSrEnabled = false;
-  var psSrCtx = null;
-  var psSrCleanup = null;
-  function loadPsSrModule() {
-    if (window.NineChartSR) return Promise.resolve(window.NineChartSR);
-    if (psSrPromise) return psSrPromise;
-    psSrPromise = new Promise(function (resolve, reject) {
-      var sc = document.createElement('script');
-      sc.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/chart-sr.js?v=20261013-rounded-labels1';
-      sc.onload = function () { resolve(window.NineChartSR); };
-      sc.onerror = function () { psSrPromise = null; reject(new Error('chart-sr load failed')); };
-      document.head.appendChild(sc);
-    });
-    return psSrPromise;
-  }
-  function setupPsSupportResistance(container, chart, series, daily, referencePrice) {
-    psSrCtx = { container: container, chart: chart, series: series, daily: daily, referencePrice: referencePrice };
-    if (!psSrEnabled) return;
-    loadPsSrModule().then(function (api) {
-      if (!document.body.contains(container) || psLwcChart !== chart || !psSrEnabled || psSrCleanup) return;
-      var result = api.levels(daily, referencePrice);
-      if (!result.support.length && !result.resistance.length) return;
-      psSrCleanup = api.install(container, chart, series, result, function (p) { return psChartPriceFormatter(p); }, { isUs: false });
-    }).catch(function () { /* 지지·저항을 못 받아도 차트는 그대로 */ });
-  }
-
   function destroyPsChart() {
     psChartGeneration++;
     clearPsVolume();psMaSeries={};
     if (psChartRegistryOff) { psChartRegistryOff(); psChartRegistryOff = null; }
     if (psCandleStyleOff) { psCandleStyleOff(); psCandleStyleOff = null; }
     if (psPanCleanup) { psPanCleanup(); psPanCleanup = null; }
-    if (psSrCleanup) { psSrCleanup(); psSrCleanup = null; }
     if (psLwcThemeObserver) { psLwcThemeObserver.disconnect(); psLwcThemeObserver = null; }
     if (psLwcChart) {
       try { psLwcChart.remove(); } catch (e) { /* 이미 제거된 DOM이면 무시 */ }
@@ -3199,9 +3157,9 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       addDetectionMarkers(chart, candleSeries, daily, currentDetailItem);
       var levels = expectedLevels(currentDetailItem && currentDetailItem.price);
       if (levels) {
-        // 예상 손절선·익절선은 봉과 같은 상승/하락 색을 쓰고, 화면 밖으로 밀리지 않게 축 범위에 함께 넣는다.
-        [[levels.stop, false, '예상 손절'], [levels.take, true, '예상 익절']].forEach(function (x) {
-          if (x[0]) candleSeries.createPriceLine({ price: x[0], color: global.NineUI.chartOhlcFill(x[1]), lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: x[2] });
+        // 예상 손절선·익절선은 봉보다 조금 진한 상승/하락 색을 쓰고(2026-12-25 사용자 지시), 화면 밖으로 밀리지 않게 축 범위에 함께 넣는다.
+        [[levels.stop, '#4f86cf', '예상 손절'], [levels.take, '#d96a62', '예상 익절']].forEach(function (x) {
+          if (x[0]) candleSeries.createPriceLine({ price: x[0], color: x[1], lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: x[2] });
         });
         var guide = chart.addSeries(LWC.LineSeries, { visible: true, lineVisible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
           autoscaleInfoProvider: function () { return { priceRange: { minValue: levels.stop, maxValue: levels.take || levels.stop } }; } });
@@ -3232,7 +3190,6 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
 
       setPsVolume(daily);
       enablePsIndicators(container);
-      setupPsSupportResistance(container, chart, candleSeries, daily, currentPrice);
 
       psLwcThemeObserver = new MutationObserver(function () {
         chart.applyOptions(psThemeOptions());

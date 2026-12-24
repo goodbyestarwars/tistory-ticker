@@ -114,7 +114,7 @@ async def main():
                     assert await evaluate('qaChart.panes().length')==1
                     await evaluate('document.querySelector("[data-ps-volume]").click()')
                     assert await evaluate('qaChart.panes().length')==2
-                    for selector in ('#psIchimokuToggle','#psBollingerToggle','#psSupportResistanceToggle'):
+                    for selector in ('#psIchimokuToggle','#psBollingerToggle'):
                         await evaluate('document.querySelector('+json.dumps(selector)+').click()')
                     await evaluate('qaSavedChart=qaChart;NineHttp.clearCache();PatternScan.refresh()')
                     await asyncio.sleep(.3)
