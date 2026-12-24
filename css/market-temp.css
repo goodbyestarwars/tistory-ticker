@@ -2076,7 +2076,7 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
   html body #market-temp .mt-front-lead { font-size: 13px !important; }
   html body #market-temp .mt-front-headline { line-height: 1.4 !important; margin-top: 10px !important; }
   html body #market-temp .mt-indicator-chip { display: flex; justify-content: space-between; align-items: center !important; gap: 8px !important; min-width: 0; min-height: 58px; padding: 10px 11px !important; margin: 0 !important; border: 1px solid transparent !important; border-radius: 9px !important; background: var(--pulse-soft) !important; text-align: left; cursor: pointer; font-family: inherit; }
-  html body #market-temp .mt-indicator-chip.is-selected { border-color: color-mix(in srgb, var(--pulse-blue) 42%, transparent) !important; background: color-mix(in srgb, var(--pulse-blue) 8%, var(--pulse-surface)) !important; }
+  html body #market-temp .mt-indicator-chip.is-selected { border-color: color-mix(in srgb, var(--pulse-ink) 28%, transparent) !important; background: color-mix(in srgb, var(--pulse-ink, #202b3b) 9%, var(--pulse-surface, #fff)) !important; }
   html body #market-temp .mt-indicator-chip:hover { border-color: var(--pulse-blue) !important; }
   html body #market-temp .mt-indicator-chip:focus-visible { outline: 2px solid var(--pulse-blue); outline-offset: 2px; }
   html body #market-temp :is(.mt-indicator-reading, .mt-raw-current).is-positive b { color: var(--num-up) !important; }
@@ -2128,15 +2128,14 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
   html body #market-temp .mt-fx-balance { display: block; max-width: 320px; margin: 1px auto 0 !important; }
   html body #market-temp .mt-fx-balance svg { display: block; width: 100%; height: 90px; overflow: visible; }
   html body #market-temp :is(.mt-fx-beam, .mt-fx-stand) { fill: none !important; stroke: var(--pulse-sub) !important; stroke-width: 3px; stroke-linecap: round; }
-  html body #market-temp .mt-fx-pan { color: var(--num-down) !important; }
-  html body #market-temp .mt-fx-pan.is-heavy { color: var(--num-up) !important; }
-  html body #market-temp .mt-fx-pan path { fill: none !important; stroke: var(--pulse-blue) !important; stroke-width: 1.5px; }
-  html body #market-temp .mt-fx-pan .mt-fx-bowl { fill: var(--pulse-blue) !important; stroke: none !important; opacity: .22; }
-  html body #market-temp .mt-fx-pan.is-heavy path { stroke: var(--pulse-red) !important; }
-  html body #market-temp .mt-fx-pan.is-heavy .mt-fx-bowl { fill: var(--pulse-red) !important; stroke: none !important; }
+  /* 저울 색은 글자 색과 같다(2026-12-25 사용자 요청): 원화 강세(환율 하락)=파랑, 달러 강세(상승)=빨강, 가벼운 쪽은 회색. */
+  html body #market-temp .mt-fx-pan { color: var(--pulse-sub) !important; }
+  html body #market-temp [data-fx-stronger="krw"] .mt-fx-pan.is-heavy { color: var(--num-down) !important; }
+  html body #market-temp [data-fx-stronger="usd"] .mt-fx-pan.is-heavy { color: var(--num-up) !important; }
+  html body #market-temp .mt-fx-pan path { fill: none !important; stroke: currentColor !important; stroke-width: 1.5px; }
+  html body #market-temp .mt-fx-pan .mt-fx-bowl { fill: currentColor !important; stroke: none !important; opacity: .22; }
   html body #market-temp .mt-fx-pan.is-heavy .mt-fx-bowl { opacity: .65; }
-  html body #market-temp .mt-fx-pan text { fill: var(--pulse-blue) !important; font-size: 14px; font-weight: 600; text-anchor: middle; }
-  html body #market-temp .mt-fx-pan.is-heavy text { fill: var(--pulse-red) !important; }
+  html body #market-temp .mt-fx-pan text { fill: currentColor !important; font-size: 14px; font-weight: 600; text-anchor: middle; }
   html body #market-temp [data-fx-stronger="unavailable"] .mt-fx-pan,
   html body #market-temp [data-fx-stronger="balanced"] .mt-fx-pan { color: var(--pulse-sub) !important; }
   html body #market-temp :is([data-fx-stronger="unavailable"], [data-fx-stronger="balanced"]) .mt-fx-pan path { stroke: var(--pulse-sub) !important; }
@@ -2483,10 +2482,8 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
   }
 
   html body #market-temp .mt-xcard.mt-xcard { display: flex !important; flex-direction: column; align-items: stretch !important; justify-content: flex-start !important; gap: 0 !important; width: 100%; height: 100%; min-height: 0; padding: 14px 15px 12px !important; border: 1px solid var(--pulse-line, #e7edf5) !important; border-radius: 12px !important; background: var(--pulse-soft, #f5f8fd) !important; text-align: left; cursor: pointer; font-family: var(--font-ui, 'Pretendard Variable', 'Pretendard', 'Malgun Gothic', sans-serif); letter-spacing: 0; word-break: keep-all; }
-  html body #market-temp .mt-xcard.mt-xcard.is-positive { background: color-mix(in srgb, var(--num-up, #d35159) 5%, var(--pulse-surface, #fff)) !important; border-color: color-mix(in srgb, var(--num-up, #d35159) 18%, var(--pulse-line, #e7edf5)) !important; }
-  html body #market-temp .mt-xcard.mt-xcard.is-negative { background: color-mix(in srgb, var(--num-down, #2566d4) 5%, var(--pulse-surface, #fff)) !important; border-color: color-mix(in srgb, var(--num-down, #2566d4) 18%, var(--pulse-line, #e7edf5)) !important; }
   html body #market-temp .mt-xcard.mt-xcard:hover { border-color: var(--pulse-blue, #2566d4) !important; }
-  html body #market-temp .mt-xcard.mt-xcard.is-selected { border-color: var(--pulse-blue, #2566d4) !important; box-shadow: 0 0 0 1px var(--pulse-blue, #2566d4); }
+  html body #market-temp .mt-xcard.mt-xcard.is-selected { border-color: var(--pulse-sub, #8b95a1) !important; box-shadow: 0 0 0 1px var(--pulse-sub, #8b95a1); }
 
   /* 1) 이름 + 상태 */
   html body #market-temp .mt-xhead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
@@ -2746,11 +2743,7 @@ html.dark #market-temp .sector-row:hover { background: var(--dk-hover); }
 /* 2026-10-24 같은 줄 카드는 높이를 맞추고, 상승=붉은 음영·하락=푸른 음영을 분명히, 카드 테두리는 모두 없앤다(선택·hover 포함, 선택은 배경색으로 구분) */
 @layer np.np {
   html body #market-temp .mt-xcard.mt-xcard.mt-xcard, html body #market-temp .mt-indicator-chip.mt-indicator-chip { border-color: transparent !important; box-shadow: none !important; }
-  html body #market-temp .mt-xcard.mt-xcard.mt-xcard.is-positive { background: color-mix(in srgb, var(--pulse-red, #d35159) 5%, var(--pulse-surface, #fff)) !important; }
-  html body #market-temp .mt-xcard.mt-xcard.mt-xcard.is-negative { background: color-mix(in srgb, var(--pulse-blue, #2566d4) 5%, var(--pulse-surface, #fff)) !important; }
-  html body #market-temp .mt-xcard.mt-xcard.mt-xcard.is-selected { background: color-mix(in srgb, var(--pulse-blue, #2566d4) 8%, var(--pulse-surface, #fff)) !important; }
-  html body #market-temp .mt-xcard.mt-xcard.mt-xcard.is-positive.is-selected { background: color-mix(in srgb, var(--pulse-red, #d35159) 9%, var(--pulse-surface, #fff)) !important; }
-  html body #market-temp .mt-xcard.mt-xcard.mt-xcard.is-negative.is-selected { background: color-mix(in srgb, var(--pulse-blue, #2566d4) 9%, var(--pulse-surface, #fff)) !important; }
+  html body #market-temp .mt-xcard.mt-xcard.mt-xcard.is-selected { background: color-mix(in srgb, var(--pulse-ink, #202b3b) 9%, var(--pulse-surface, #fff)) !important; }
   html body #market-temp .mt-xstate.is-positive { color: var(--pulse-red, #d35159); }
   html body #market-temp .mt-xstate.is-negative { color: var(--pulse-blue, #2566d4); }
 }
