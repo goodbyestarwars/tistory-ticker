@@ -11,7 +11,8 @@
 /* 2026-12-24 글로벌 시장지표 표(ibd-table)와 같은 크기 */
 #us-etf-returns .etf-table :is(th, td):first-child { width: 28%; text-align: left; }
 #us-etf-returns .etf-table .hmb-etf-name { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
-#us-etf-returns .etf-table .hmb-etf-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #8993a1; font-weight: 500; }
+#us-etf-returns .etf-table .hmb-etf-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #8993a1; font-weight: 400; }
+#us-etf-returns .etf-table .hmb-etf-name b { font-weight: 400; }
 #us-etf-returns .etf-table .etf-up { color: var(--num-up); }
 #us-etf-returns .etf-table .etf-down { color: var(--num-down); }
 #us-etf-returns .etf-table .etf-flat { color: #7b8593; }
