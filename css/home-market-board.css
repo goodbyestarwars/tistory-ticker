@@ -695,7 +695,7 @@ body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-card[h
   body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-price-row { justify-content: flex-start !important; }
   /* 왼쪽 위젯 높이가 바뀌어도 경제뉴스 카드 안의 목록이 남는 높이를 채우도록만 맞춘다(뉴스 항목 디자인·데이터는 그대로). */
   body#tt-body-index .home-editorial-page #homeEconomicNews { display: flex !important; flex-direction: column !important; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-list { flex: 1 1 auto !important; min-height: 0 !important; max-height: none !important; height: auto !important; overflow-y: auto !important; }
+  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-list { flex: 1 1 auto !important; min-height: 0 !important; max-height: var(--hen-list-max, none) !important; height: auto !important; overflow-y: auto !important; }
 }
 
 body#tt-body-index .home-editorial-page :is(#homeMarketBoard.hmb2, [data-home-global-panel], #homeMarketAux, .home-futures-pair) .home-index-chart:not(.home-night-futures-chart) { height: 56px; }
@@ -1144,6 +1144,11 @@ body#tt-body-index .home-editorial-page #homeEconomicNews .app-news-rail { displ
 body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-list { height: 116px; max-height: 116px; }
 body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { --hen-thumb-w: 96px; --hen-thumb-h: 64px; padding-block: 10px; }
 .home-ticker, .home-split-handle { display: none; }
+/* 좁은 창(1100px 이하)은 지수 카드 옆에 두면 그 높이에 눌려 속보 한 줄만 남으므로 뉴스를 아래 줄 전체 폭에 두고 목록은 스크롤한다. */
+@media (max-width: 1100px) {
+  body#tt-body-index:not(.m-tabs, .home-panel-window) .home-editorial-page .home-widget-grid > :is(#homeMarketBoard, #homeEconomicNews) { grid-column: 1 / -1; }
+  body#tt-body-index:not(.m-tabs, .home-panel-window) .home-editorial-page #homeEconomicNews { --hen-list-max: 420px; }
+}
 @media (min-width: 1101px) {
   body#tt-body-index .home-editorial-page .home-widget-grid { grid-template-columns: minmax(0, 1fr) clamp(480px, 43%, 860px); } /* 2026-12-24 사용자 지시: 뉴스 칸을 크게(이전 37%·최대 540px) */
   /* 사용자가 손잡이(js/home-widgets.js)로 정한 폭. 뉴스 360px·종목판 460px보다 좁아지지 않는다. */
@@ -1167,9 +1172,8 @@ body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { --
   body#tt-body-index .home-editorial-page #homeRealtimeBoard :is(th, td):is([data-field="week52High"], [data-field="week52Low"]) { display: none; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="industry"]) :is(th[data-field="industry"], td.hrt-industry) { display: none; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap table { min-width: 0; }
-  /* 뉴스 글자: 제목 15px, 맨 위 기사 18px. 제목 크기는 style.css 공통 규칙이 --hen-title로 읽는다. */
+  /* 뉴스 글자: 제목은 모든 기사가 15px. 제목 크기는 style.css 공통 규칙이 --hen-title로 읽는다. */
   body#tt-body-index .home-editorial-page #homeEconomicNews { --hen-title: 15px; --hen-thumb-w: 120px; --hen-thumb-h: 78px; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period:first-child > .hen-row:first-of-type { --hen-title: 18px; --hen-thumb-w: 176px; --hen-thumb-h: 114px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row { padding-block: 14px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-date strong { font-size: 13px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row :is(.app-news-date small, .app-news-meta b, .app-news-meta small) { font-size: 12px; }
@@ -1183,10 +1187,9 @@ body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { --
 @media (min-width: 1101px) {
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-list { container: hen / inline-size; }
 }
-/* 뉴스 칸을 좁히면 사진과 첫 기사 제목을 줄여 제목 자리를 남긴다. */
+/* 뉴스 칸을 좁히면 사진과 제목을 줄여 제목 자리를 남긴다. */
 @container hen (max-width: 480px) {
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period .hen-row.hen-row { --hen-title: 14px; --hen-thumb-w: 96px; --hen-thumb-h: 64px; }
-  body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period:first-child > .hen-row.hen-row:first-of-type { --hen-title: 16px; --hen-thumb-w: 112px; --hen-thumb-h: 74px; }
 }
 @container hrt (max-width: 680px) {
   body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="marketCap"]) [data-field="cap"] { display: none; }
