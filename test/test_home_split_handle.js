@@ -37,4 +37,22 @@ handle.events.pointerdown(at(0)); handle.events.pointerup(at(0));
 assert.equal(resized, 3, '누르기만 하면 저장하지 않는다');
 handle.events.dblclick();
 assert.equal(width(), undefined, '두 번 누르면 기본 폭'); assert.equal(store.home_news_width_pct_v1, '');
+
+// 지수 창 높이 손잡이: 같은 부품으로 아래로 끌면 커지고, 한계·저장·초기화가 같다.
+const ticker = { getBoundingClientRect: () => ({ height: 250 * (Number(grid.props['--home-ticker-size']) || 1) }) };
+grid.querySelector = selector => selector === '[data-home-ticker]' ? ticker : null;
+vm.runInNewContext(block + ';mountTickerHandle();', scope);
+const size = () => grid.props['--home-ticker-size'];
+const down = y => ({ button: 0, clientX: 0, clientY: y, pointerId: 1, preventDefault() {} });
+assert.equal(size(), undefined, '저장값이 없으면 처음 크기');
+handle.events.pointerdown(down(100)); handle.events.pointermove(down(200));
+assert.equal(size(), '1.4', '100px 끌면 높이도 100px 커진다');
+handle.events.pointermove(down(225)); assert.equal(size(), '1.5', '끄는 동안에도 처음 높이 기준이다');
+handle.events.pointerup(down(225)); assert.equal(store.home_ticker_size_pct_v1, '150');
+handle.events.pointerdown(down(0)); handle.events.pointermove(down(9000)); handle.events.pointerup(down(9000));
+assert.equal(size(), '2.2', '최대 크기');
+handle.events.keydown({ key: 'ArrowUp', preventDefault() {} }); assert.equal(size(), '2.15');
+handle.events.dblclick(); assert.equal(size(), undefined, '두 번 누르면 처음 크기');
+store.home_ticker_size_pct_v1 = '130'; vm.runInNewContext(block + ';mountTickerHandle();', scope);
+assert.equal(size(), '1.3', '저장한 크기로 시작한다');
 console.log('PASS home split handle');

@@ -146,69 +146,110 @@
     economic.style.setProperty('height', Math.ceil(marketRect.height) + 'px', 'important');
   }
 
-  // 2026-12-24 사용자 요청: PC에서 종목판과 뉴스 사이 손잡이를 끌어 좌우 폭을 정한다. 값은 이 브라우저에만 남는다.
-  // 폭은 격자 전체에 대한 뉴스 칸의 비율(%)이라 창 크기가 바뀌어도 비율이 유지되고, 최소 폭은 CSS clamp가 지킨다.
+  // 2026-12-24 사용자 요청: PC에서 손잡이를 끌어 크기를 정한다. 값은 이 브라우저에만 남는다.
+  // 종목판·뉴스는 격자 전체에 대한 뉴스 칸 비율(%), 지수 창은 처음 크기에 대한 비율(%)이라 창 크기가 바뀌어도 비율이 유지된다.
   var SPLIT_KEY = 'home_news_width_pct_v1', SPLIT_MIN = 20, SPLIT_MAX = 70;
+  var TICKER_KEY = 'home_ticker_size_pct_v1', TICKER_MIN = 80, TICKER_MAX = 220;
 
-  function mountSplitHandle() {
-    var news = registry['economic-news'], board = registry['realtime-board'];
-    if (!news || !board) return;
+  // options: className, title, label, orientation, key, min, max, step, less·more(방향키),
+  //   apply(비율 또는 null) - 화면에 적용, current() - 지금 비율, drag() - 끌기 시작 때 부르고 (dx, dy) → 비율 함수를 돌려준다.
+  function mountSizeHandle(options) {
     var handle = document.createElement('div');
-    handle.className = 'home-split-handle';
+    handle.className = options.className;
     handle.tabIndex = 0;
-    handle.title = '좌우로 끌어 폭 조절 · 두 번 누르면 처음 크기';
+    handle.title = options.title;
     handle.setAttribute('role', 'separator');
-    handle.setAttribute('aria-orientation', 'vertical');
-    handle.setAttribute('aria-label', '종목판과 뉴스 폭 조절');
-    handle.setAttribute('aria-valuemin', SPLIT_MIN);
-    handle.setAttribute('aria-valuemax', SPLIT_MAX);
+    handle.setAttribute('aria-orientation', options.orientation);
+    handle.setAttribute('aria-label', options.label);
+    handle.setAttribute('aria-valuemin', options.min);
+    handle.setAttribute('aria-valuemax', options.max);
     grid.appendChild(handle);
 
     function set(pct) {
       if (pct == null || pct === '' || !isFinite(pct)) {
-        grid.style.removeProperty('--home-news-width');
+        options.apply(null);
         handle.removeAttribute('aria-valuenow');
         return null;
       }
-      pct = Math.round(Math.max(SPLIT_MIN, Math.min(SPLIT_MAX, pct)) * 10) / 10;
-      grid.style.setProperty('--home-news-width', pct + '%');
+      pct = Math.round(Math.max(options.min, Math.min(options.max, pct)) * 10) / 10;
+      options.apply(pct);
       handle.setAttribute('aria-valuenow', pct);
       return pct;
     }
-    function current() { return news.getBoundingClientRect().width / grid.getBoundingClientRect().width * 100; }
     function save(pct) {
-      safeStorageSet(SPLIT_KEY, pct == null ? '' : String(pct));
-      global.dispatchEvent(new Event('resize')); // 뉴스 목록 높이 등 폭에 맞춘 계산을 다시 한다.
+      safeStorageSet(options.key, pct == null ? '' : String(pct));
+      global.dispatchEvent(new Event('resize')); // 뉴스 목록 높이 등 크기에 맞춘 계산을 다시 한다.
     }
-    set(safeStorageGet(SPLIT_KEY));
+    set(safeStorageGet(options.key));
 
     var drag = null;
     handle.addEventListener('pointerdown', function (event) {
       if (event.button) return;
       event.preventDefault();
-      drag = { x: event.clientX, from: current(), width: grid.getBoundingClientRect().width, pct: null };
+      drag = { x: event.clientX, y: event.clientY, at: options.drag(), pct: null };
       try { handle.setPointerCapture(event.pointerId); } catch (error) { /* 지원하지 않으면 그대로 진행 */ }
       handle.classList.add('is-dragging');
     });
     handle.addEventListener('pointermove', function (event) {
-      if (drag) drag.pct = set(drag.from - (event.clientX - drag.x) / drag.width * 100);
+      if (drag) drag.pct = set(drag.at(event.clientX - drag.x, event.clientY - drag.y));
     });
     function finish() {
       if (!drag) return;
       var moved = drag.pct != null;
       drag = null;
       handle.classList.remove('is-dragging');
-      if (moved) save(set(current())); // 최소 폭에 걸렸으면 실제 보이는 폭을 저장한다.
+      if (moved) save(set(options.current())); // 최소 폭에 걸렸으면 실제 보이는 크기를 저장한다.
     }
     handle.addEventListener('pointerup', finish);
     handle.addEventListener('pointercancel', finish);
     handle.addEventListener('lostpointercapture', finish);
     handle.addEventListener('dblclick', function () { save(set(null)); });
     handle.addEventListener('keydown', function (event) {
-      var step = event.key === 'ArrowLeft' ? 2 : event.key === 'ArrowRight' ? -2 : 0;
+      var step = event.key === options.more ? options.step : event.key === options.less ? -options.step : 0;
       if (!step) return;
       event.preventDefault();
-      save(set(current() + step));
+      save(set(options.current() + step));
+    });
+  }
+
+  function mountSplitHandle() {
+    var news = registry['economic-news'], board = registry['realtime-board'];
+    if (!news || !board) return;
+    function current() { return news.getBoundingClientRect().width / grid.getBoundingClientRect().width * 100; }
+    mountSizeHandle({
+      className: 'home-split-handle', orientation: 'vertical', label: '종목판과 뉴스 폭 조절',
+      title: '좌우로 끌어 폭 조절 · 두 번 누르면 처음 크기',
+      key: SPLIT_KEY, min: SPLIT_MIN, max: SPLIT_MAX, step: 2, more: 'ArrowLeft', less: 'ArrowRight',
+      apply: function (pct) {
+        if (pct == null) grid.style.removeProperty('--home-news-width');
+        else grid.style.setProperty('--home-news-width', pct + '%');
+      },
+      current: current,
+      drag: function () {
+        var from = current(), width = grid.getBoundingClientRect().width;
+        return function (dx) { return from - dx / width * 100; };
+      }
+    });
+  }
+
+  // 지수 창은 높이를 끌면 그래프·글자·여백이 같은 비율로 커진다(js/skin-main.js가 나중에 그려도 격자의 변수라 그대로 적용된다).
+  function mountTickerHandle() {
+    var size = 100;
+    mountSizeHandle({
+      className: 'home-ticker-handle', orientation: 'horizontal', label: '지수 창 크기 조절',
+      title: '위아래로 끌어 크기 조절 · 두 번 누르면 처음 크기',
+      key: TICKER_KEY, min: TICKER_MIN, max: TICKER_MAX, step: 5, more: 'ArrowDown', less: 'ArrowUp',
+      apply: function (pct) {
+        size = pct == null ? 100 : pct;
+        if (pct == null) grid.style.removeProperty('--home-ticker-size');
+        else grid.style.setProperty('--home-ticker-size', String(pct / 100));
+      },
+      current: function () { return size; },
+      drag: function () {
+        var ticker = grid.querySelector('[data-home-ticker]');
+        var from = size, height = ticker && ticker.getBoundingClientRect().height;
+        return function (dx, dy) { return height ? from * (height + dy) / height : from; };
+      }
     });
   }
 
@@ -787,6 +828,7 @@
     wireDisclosureModal();
     if (!buildRegistry(options)) return;
     mountSplitHandle();
+    mountTickerHandle();
     options.dashboard.setAttribute('data-widgets-ready', '1');
     global.addEventListener('home-market-change', function () {
       loadDisclosures();
