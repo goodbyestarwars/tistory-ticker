@@ -258,6 +258,11 @@
       if (!button) return;
       var choice = button.getAttribute('data-range');
       chartRanges[code] = choice;
+      wrap.querySelectorAll('[data-range]').forEach(function (b) {     // 버튼을 다시 만들지 않는 화면(검색기)도 고른 기간이 바로 켜진다.
+        var on = b === button;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
       if (wrap.dataset.scrollLoading !== '1') delete viewportOverrides[code];
       delete wrap.dataset.scrollLoading;
       delete failedExtended[code];
