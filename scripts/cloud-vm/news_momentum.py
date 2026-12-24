@@ -14,7 +14,6 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
-
 DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'news_momentum.db')
 DATALAB_URL = 'https://naverapihub.apigw.ntruss.com/search-trend/v1/search'
 # 네이버 검색 API 약관(서버 보관 이력 조회 목적 최대 21일, 보도 기준) 대응으로 기사 파생 집계는
@@ -28,6 +27,9 @@ REPRESENTATIVE_URL_RETENTION_DAYS = 20
 KST = timezone(timedelta(hours=9))
 
 SCHEMA = '''
+CREATE TABLE IF NOT EXISTS stock_articles (
+    stock_code TEXT NOT NULL, link TEXT NOT NULL, title TEXT NOT NULL, published TEXT NOT NULL,
+    PRIMARY KEY (stock_code, link));
 CREATE TABLE IF NOT EXISTS news_topics (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     stock_code TEXT NOT NULL,
@@ -595,6 +597,29 @@ def _load_keyword_cloud(row, today=None):
 
 
 
+def merge_articles(conn, stock_code, stock_name, fetched, today):
+    """이번에 받은 네이버 기사를 쌓고, 쌓인 30일치 + 키움 저장 기사를 합쳐 돌려준다.
+
+    2026-12-24: 2027-01-25부터 네이버는 검색 1회 20건·하루 5,000회라 매번 30일치를 다시 받을 수 없다.
+    링크 있는 네이버 기사를 앞에 두어 제목이 겹치면 링크가 남게 한다(relevant_news가 제목으로 중복 제거).
+    """
+    cutoff = (today - timedelta(days=BACKFILL_DAYS - 1)).isoformat()
+    # 네이버에서 받은 것은 약관에 맞춰 20일만 둔다. 더 오래된 구간은 키움 저장 기사가 채운다.
+    naver_cutoff = (today - timedelta(days=REPRESENTATIVE_URL_RETENTION_DAYS - 1)).isoformat()
+    with conn:
+        conn.executemany(
+            'INSERT OR REPLACE INTO stock_articles VALUES (?, ?, ?, ?)',
+            [(stock_code, item['link'], item['title'], item['_cloud_date'])
+             for item in relevant_news(stock_code, stock_name, fetched, today) if item.get('link') and item['_cloud_date'] >= naver_cutoff])
+        conn.execute('DELETE FROM stock_articles WHERE stock_code = ? AND published < ?', (stock_code, naver_cutoff))
+    stored = [{'link': row[0], 'title': row[1], 'pubDate': row[2]} for row in conn.execute(
+        'SELECT link, title, published FROM stock_articles WHERE stock_code = ? ORDER BY published DESC',
+        (stock_code,))]
+    import kiwoom_news   # 지연 로드: 키움 모듈 없이 이 파일만 읽는 호출부(검사 등)를 위해
+    kiwoom = kiwoom_news.items_for(stock_code, _company_aliases(stock_code, stock_name), cutoff)
+    return list(fetched) + stored + kiwoom
+
+
 def extract_topics(stock_code, stock_name, news_items, today=None):
     """서로 다른 기사 2건 이상에서 반복된 복합 이슈만 반환한다."""
     today_iso = (today or date.today()).isoformat()
@@ -943,6 +968,8 @@ def prune_old_details(conn, today=None, retention_days=RETENTION_DAYS,
                 if cloud:
                     conn.execute('UPDATE news_stock_coverage SET keyword_cloud_json=? WHERE stock_code=?',
                                  (None if cloud.get('expired') else json.dumps(cloud, ensure_ascii=False), coverage_row['stock_code']))
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE name='stock_articles'").fetchone():
+            conn.execute('DELETE FROM stock_articles WHERE published<?', (url_cutoff,))
         daily_deleted = conn.execute(
             'DELETE FROM news_topic_daily WHERE date<?', (cutoff,)
         ).rowcount

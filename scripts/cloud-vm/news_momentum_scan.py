@@ -13,7 +13,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import daily_scan
 import naver_news
@@ -212,19 +212,28 @@ def select_universe(universe, args):
     return [by_code[code] for code in requested if code in by_code]
 
 
+# 2027-01-25부터 네이버 검색 API: sort=date 제거, display 20, start 181, 하루 5,000회(다른 소비자와 공유).
+NAVER_LIMIT_DATE = date(2027, 1, 25)
+LIMITED_NEWS_CALL_BUDGET = 4000
+
+
 def fetch_news_backfill(stock_name, client_id, client_secret, today,
-                        backfill_days=news_momentum.BACKFILL_DAYS):
+                        backfill_days=news_momentum.BACKFILL_DAYS, since=None):
     """최신순 페이지를 최근 backfill_days일 경계까지 읽고 실제 커버리지 상태를 함께 반환한다."""
     cutoff = (today - timedelta(days=backfill_days - 1)).isoformat()
+    limited = today >= NAVER_LIMIT_DATE
+    display, last_start = (20, 181) if limited else (100, 1000)
+    # 제한 뒤에는 지난번에 받은 날까지만 이어 받는다(그 전 기사는 저장돼 있다).
+    stop_at = max(cutoff, since.isoformat()) if limited and since else cutoff
     items_by_url = {}
     calls = 0
     reached_cutoff = False
     exhausted = False
     start = 1
-    while start <= 1000:
+    while start <= last_start:
         page = naver_news.search_news(
             stock_name, client_id, client_secret,
-            display=100, sort='date', start=start, raise_errors=True,
+            display=display, sort='date', start=start, raise_errors=True,
         )
         calls += 1
         if not page:
@@ -237,13 +246,14 @@ def fetch_news_backfill(stock_name, client_id, client_secret, today,
             if published >= cutoff:
                 key = item.get('link') or item.get('title')
                 items_by_url[key] = item
-        if min(page_dates) <= cutoff:
+        # 지난번 받은 날의 기사는 그날 더 나왔을 수 있어, 그보다 앞선 날짜가 보일 때까지 넘긴다.
+        if min(page_dates) < stop_at or (stop_at == cutoff and min(page_dates) <= cutoff):
             reached_cutoff = True
             break
-        if len(page) < 100:
+        if len(page) < display:
             exhausted = True
             break
-        start += 100
+        start += display
 
     items = list(items_by_url.values())
     dates = [
@@ -294,6 +304,8 @@ def run(args):
         max(0, args.news_call_budget - cursor_state['newsCalls']),
         max(0, args.news_monthly_budget - cursor_state['monthNewsCalls']),
     ) if cursor_state else None
+    if cursor_state and today_kst >= NAVER_LIMIT_DATE:
+        news_budget = min(news_budget, max(0, LIMITED_NEWS_CALL_BUDGET - cursor_state['newsCalls']))
     datalab_budget = (
         max(0, args.datalab_call_budget - cursor_state['datalabCalls']) if cursor_state else None
     )
@@ -344,9 +356,15 @@ def run(args):
                     continue
             try:
                 items, coverage = fetch_news_backfill(
-                    stock['name'], client_id, client_secret, today
+                    stock['name'], client_id, client_secret, today,
+                    since=coverage_dates.get(stock['code']),
                 )
                 news_calls += coverage['newsApiCalls']
+                items = news_momentum.merge_articles(conn, stock['code'], stock['name'], items, today)
+                merged = news_momentum.relevant_news(stock['code'], stock['name'], items, today)
+                days = [item['_cloud_date'] for item in merged]
+                if days:
+                    coverage.update(actualStartDate=min(days), actualEndDate=max(days))
                 topics = news_momentum.extract_topics(
                     stock['code'], stock['name'], items, today=today
                 )
@@ -364,7 +382,7 @@ def run(args):
                     coverage['actualStartDate'],
                     coverage['actualEndDate'],
                     coverage['backfillComplete'],
-                    len(items),
+                    len(merged),
                     coverage['newsApiCalls'],
                     coverage['backfillDays'],
                 )
