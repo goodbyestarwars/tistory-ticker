@@ -5,6 +5,9 @@
 - 출처: 위키미디어 공용 `File:Tadami-Line-First-Bridge-Winter.jpg`, MaedaAkihiko, CC BY-SA 4.0. 사진 왼쪽 아래 출처 표시는 라이선스 조건이라 지우지 않는다. 이전 드로잉 파일은 남겨 두었다.
 - 검증: 로컬 1440px·375px 표시, 로그인·비회원 창 열고 닫기. `test_access_gate.js`·`test_utf8_asset_guard.js`·`test_google_only_ui.cjs` 통과. `test_access_landing.js`·`test_mobile_account.js`는 변경 전에도 실패(예전 화면 기준). 배포: master → Pages.
 
+## 2026-12-25 시장 이야기 카드 오른쪽 칸 색 구분
+- 라이트는 크림색, 다크는 한 단계 밝은 회색.
+
 ## 2026-12-25 선물 차트: 저장 확대 구간이 있어도 최신 봉까지 표시
 
 - 원인: 저장한 날짜 구간을 그대로 복원해 최신 봉이 화면 밖. 변경: `applySavedRange`는 봉 수만 유지하고 끝은 최신. 배포: Pages.

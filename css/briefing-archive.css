@@ -151,7 +151,7 @@ html.dark #briefing-search-app .ba-controls :is(input, select) { color: var(--dk
   #briefing-search-app .ba-title { font: 700 20px/1.45 var(--font-serif) !important; letter-spacing: -.02em !important; color: #141414 !important; word-break: keep-all; }
   #briefing-search-app .ba-card:hover .ba-title { color: var(--accent-dark, #075759) !important; }
   #briefing-search-app .ba-excerpt { font: 400 14.5px/1.7 var(--font-ui) !important; color: #666 !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  #briefing-search-app .ba-note { display: flex !important; flex-direction: column !important; gap: 14px !important; margin: 0 !important; padding: 26px 28px !important; border: 0 !important; border-left: 1px solid #f0f0f0 !important; background: #fafafa !important; }
+  #briefing-search-app .ba-note { display: flex !important; flex-direction: column !important; gap: 14px !important; margin: 0 !important; padding: 26px 28px !important; border: 0 !important; border-left: 1px solid #e9dfca !important; background: #f4eee1 !important; }
   #briefing-search-app .ba-note-line { font: 600 17px/1.5 var(--font-ui) !important; color: #141414 !important; }
   #briefing-search-app .ba-note-k { display: block; font: 500 13.5px/1.4 var(--font-ui) !important; color: #767676 !important; margin-bottom: 3px; }
   #briefing-search-app .ba-tags { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
@@ -177,7 +177,8 @@ html.dark #briefing-search-app .ba-controls :is(input, select) { color: var(--dk
   /* 2026-12-25 사용자 지적: 남색 카드를 사이트 무채색 면으로, 흐리던 본문·날짜는 다크 보조 글자색으로. */
   html.dark #briefing-search-app .ba-excerpt { color: var(--dk-sub, #c4c5c7) !important; }
   html.dark #briefing-search-app :is(.ba-card time, .ba-note-k, .ba-tag-kind) { color: var(--dk-mute, #9c9ea2) !important; }
-  html.dark #briefing-search-app .ba-note { background: transparent !important; border-left-color: var(--dk-line, #2a3750) !important; }
+  html.dark #briefing-search-app .ba-note { background: var(--dk-inner, #242527) !important; border-left-color: var(--dk-line, #2f3134) !important; }
+  @media (max-width: 760px) { html.dark #briefing-search-app .ba-note { background: transparent !important; } }
   html.dark #briefing-search-app :is(.ba-title, .ba-month-name, .ba-note-line) { color: var(--dk-text, #e8eef7) !important; }
   html.dark #briefing-search-app :is(.ba-tag, .ba-stock) { background: transparent !important; border-color: var(--dk-line, #2a3750) !important; color: var(--dk-text, #e8eef7) !important; }
 }
