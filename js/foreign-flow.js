@@ -240,6 +240,10 @@
   var SIGNAL_PAGE_SIZE = 24;
   var signalData = null;
   var activeFlowKey = null;
+  var flatFilter = 'all';   // 보합 목록: all | down(큰 흐름이 하락인 '하락 뒤 횡보') | other
+  var FLAT_FILTERS = [{ key: 'all', label: '전체' }, { key: 'down', label: '하락 뒤 횡보' }, { key: 'other', label: '그 외 보합' }];
+  function isFlatFlow(key) { return FLOW_GROUPS.some(function (g) { return g.key === 'flat' && g.flows.indexOf(key) >= 0; }); }
+  function matchesFlat(row, filter) { return filter === 'all' || (row.bigWave === '하락 추세') === (filter === 'down'); }
   var activeIndustry = null;
   var flowView = 'flow';
   var flowSortKey = 'signal';
@@ -491,6 +495,11 @@
     var groups = FLOW_GROUPS.map(function (group) {
       var total = group.flows.reduce(function (sum, key) { return sum + (counts[key] || 0); }, 0);
       var title = '<strong>' + group.label + '</strong><b>' + total.toLocaleString('ko-KR') + '종목</b>';
+      if (group.key === 'flat') {
+        var rows = group.flows.reduce(function (all, key) { return all.concat(flowRows(key)); }, []);
+        var down = rows.filter(function (row) { return matchesFlat(row, 'down'); }).length;
+        title += '<span>하락 뒤 횡보 ' + down.toLocaleString('ko-KR') + ' · 그 외 ' + (rows.length - down).toLocaleString('ko-KR') + '</span>';
+      }
       var body = '<div class="ff-flow-grid">' + group.flows.map(card).join('') + '</div>';
       if (group.key !== 'etc') return '<div class="ff-flow-group is-' + group.key + '"><h3 class="ff-flow-group-head">' + title + '</h3>' + body + '</div>';
       // 기타는 접어 둔다. 그 안의 카드를 고른 상태면 다시 그려도 열려 있어야 한다.
@@ -531,10 +540,17 @@
 
   function renderFlowList(key, filteredRows) {
     var meta = flowMeta(key);
-    var rows = sortFlowRows(filteredRows || flowRows(key));
+    var all = filteredRows || flowRows(key);
+    var split = !filteredRows && isFlatFlow(key);
+    var rows = sortFlowRows(split ? all.filter(function (row) { return matchesFlat(row, flatFilter); }) : all);
+    var chips = split ? '<div class="ff-flat-split">' + FLAT_FILTERS.map(function (f) {
+      var n = all.filter(function (row) { return matchesFlat(row, f.key); }).length;
+      return '<button type="button" data-flat-filter="' + f.key + '"' + (flatFilter === f.key ? ' class="active"' : '') + '>' + f.label + ' ' + n.toLocaleString('ko-KR') + '</button>';
+    }).join('') + '</div>' : '';
     var shown = rows.slice(0, flowVisibleCount);
     var head = '<div class="ff-flow-list-head"><div><h3>' + escapeHtml(meta.label) + ' · ' + rows.length.toLocaleString('ko-KR') + '종목</h3><p>' + escapeHtml(meta.description) + '</p></div><label>정렬<select class="ff-explore-sort">' + FLOW_SORT_META.map(function (item) { return '<option value="' + item.key + '"' + (flowSortKey === item.key ? ' selected' : '') + '>' + item.label + '</option>'; }).join('') + '</select></label></div>';
-    if (!rows.length) return head + '<div class="ff-flow-empty">현재 엔진에서 이 흐름으로 분류된 종목이 없습니다.</div>';
+    head += chips;
+    if (!rows.length) return '<section class="ff-flow-results">' + head + '<div class="ff-flow-empty">현재 엔진에서 이 흐름으로 분류된 종목이 없습니다.</div></section>';
     var tableHead = '<div class="ff-flow-table-head"><span>종목</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div>';
     var body = shown.map(flowRowHtml).join('');
     var more = rows.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + rows.length + '</span></button>' : '';
@@ -887,6 +903,14 @@
       if (flowCard) {
         activeFlowKey = activeFlowKey === flowCard.getAttribute('data-flow') ? null : flowCard.getAttribute('data-flow');
         activeIndustry = null;
+        flatFilter = 'all';
+        flowVisibleCount = SIGNAL_PAGE_SIZE;
+        renderExplore(container);
+        return;
+      }
+      var flatButton = e.target.closest ? e.target.closest('[data-flat-filter]') : null;
+      if (flatButton) {
+        flatFilter = flatButton.getAttribute('data-flat-filter');
         flowVisibleCount = SIGNAL_PAGE_SIZE;
         renderExplore(container);
         return;
