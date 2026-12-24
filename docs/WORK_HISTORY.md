@@ -4,6 +4,11 @@
 - 변경: 시장지표 01에서 "오늘 순매수"(`js/domestic-market-indicators.js`, `css/investor-flow.css`) 제거, 증시온도 안내 링크 추가. 증시온도는 개인을 점선(점)으로 추가(`js/market-temp.js`, `css/market-temp.css`). 서버 15분 기록에 `individual` 저장(`scripts/cloud-vm/market_day_flow.py`). 홈의 투자자 동향 코드와 `/investor-trend` API는 그대로다.
 - 개인은 서버 배포 뒤 첫 거래일부터 쌓인다. 이전 날짜는 추정해 채우지 않고 개인 선·표 칸을 만들지 않는다.
 
+## 2026-12-24 차트 흐름 카드를 상승·보합·하락·기타로 묶음
+
+- 변경: `js/foreign-flow.js` `FLOW_GROUPS`(표시 묶음만, 분류 판정 불변), `css/foreign-flow.css`.
+- 점검(12-23 자료, 항목별 표본 6개·수익률 중앙값): 모양은 대체로 설명과 맞음. 남음: `uptrend_resume` 20종목 중 큰 흐름이 상승인 것은 3종목(설명과 불일치), `range` 514종목 중 285종목은 큰 흐름이 하락. 판정 변경은 사용자 확인 후.
+
 ## 2026-12-24 지수 비교 버튼 앞 빈 공간 제거
 
 - 목적: 사용자 지적(모바일 캡처, "나스닥 등 앞에 공간이"). 공통 체크박스 스위치 규칙이 숨긴 체크박스까지 36px 자리로 만들어 PC·모바일 모두 버튼 앞이 비었다.

@@ -1656,7 +1656,21 @@ html.dark .ff-related-rate.ff-flat { color: var(--dk-sub) !important; }
 #foreign-flow .ff-section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
 #foreign-flow .ff-section-head h2 { margin: 0; color: #1e293b; font-size: 16px; }
 #foreign-flow .ff-section-head p { margin: 4px 0 0; color: #64748b; font-size: 12px; }
-#foreign-flow .ff-flow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+#foreign-flow .ff-flow-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+#foreign-flow .ff-flow-group { min-width: 0; }
+#foreign-flow .ff-flow-group.is-etc { grid-column: 1 / -1; }
+#foreign-flow .ff-flow-group-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 9px; padding-bottom: 7px; border-bottom: 2px solid #8b95a1; font-size: 15px; }
+#foreign-flow .ff-flow-group-head strong { color: #1e293b; }
+#foreign-flow .ff-flow-group-head b { color: #64748b; font-size: 12.5px; }
+#foreign-flow .is-up > .ff-flow-group-head { border-bottom-color: var(--num-up); }
+#foreign-flow .is-down > .ff-flow-group-head { border-bottom-color: var(--num-down); }
+#foreign-flow summary.ff-flow-group-head { cursor: pointer; border-bottom: 1px solid #dbe3ec; font-size: 13px; }
+html.dark #foreign-flow .ff-flow-group-head strong { color: #e5e7eb; }
+html.dark #foreign-flow .ff-flow-group-head b { color: #9ca3af; }
+html.dark #foreign-flow .is-up > .ff-flow-group-head { border-bottom-color: var(--dk-up); }
+html.dark #foreign-flow .is-down > .ff-flow-group-head { border-bottom-color: var(--dk-down); }
+#foreign-flow .ff-flow-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+#foreign-flow .is-etc .ff-flow-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #foreign-flow .ff-flow-card,
 #foreign-flow .ff-industry-card {
   font-family: inherit;
@@ -1765,7 +1779,9 @@ html.dark #foreign-flow .ff-flow-card .ff-flow-line path {
 }
 
 @media (max-width: 760px) {
-  #foreign-flow .ff-flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #foreign-flow .ff-flow-groups { grid-template-columns: minmax(0, 1fr); }
+  #foreign-flow .ff-flow-grid,
+  #foreign-flow .is-etc .ff-flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #foreign-flow .ff-industry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #foreign-flow .ff-flow-line { flex-basis: 64px; width: 64px; }
   #foreign-flow .ff-flow-table-head { display: none; }
