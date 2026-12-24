@@ -4,6 +4,10 @@
 - 변경: `css/home-editorial.css`(제목 17px, 아이콘 20px, 설명 13px), `style.css`(제목을 28·21·22px로 못 박던 규칙에서 제외), `js/skin-shell.js`(CSS 버전), `docs/UI_GUIDE.md`.
 - 검증: 운영 화면에 로컬 CSS를 넣어 1900px·375px 확인, 관련 시험 결과 변경 전후 동일. 배포: master → Pages.
 
+## 2026-12-24 미국 ETF 수익률 표 크기 확대
+
+- 사용자 요청: 글로벌 시장지표 표 크기에 맞춤(줄 41px, 글씨 14~15px). 모바일 글씨는 그대로. `css/us-etf-returns.css`, master→Pages.
+
 ## 2026-12-24 푸터의 Uicons 표기 삭제
 
 - 사용자 지시로 `js/skin-shell.js` 푸터의 `Uicons by Flaticon` 링크를 삭제. 출처 표기는 `legal/opensource-license.html`에 유지.
