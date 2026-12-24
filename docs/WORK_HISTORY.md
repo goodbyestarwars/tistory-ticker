@@ -7,6 +7,12 @@
 ## 2026-12-24 다크모드 표 첫 칸만 칠해지던 것 수정
 - 전역 규칙이 본문 표의 모든 `th`에 머리글 면색을 칠해 줄 머리 칸이 끊겨 보임(국내 주요 지수·투자자 표 등). 줄 머리는 데이터 칸과 같은 면색으로.
 
+## 2026-12-24 국내 투자자 수급에 "오늘 순매수" 추가
+
+- 목적(사용자 요청): 홈에서 뺀 투자자 동향(당일 누적 순매수)을 시장지표 > 국내 투자자 수급에서 보이게 함.
+- 변경: `js/domestic-market-indicators.js` 01 맨 위에 KOSPI·KOSDAQ 막대·30분 선 그래프(기존 `/investor-trend?period=intraday`, `InvestorFlow.miniBars·miniChart` 재사용, 5분마다 갱신), `css/investor-flow.css`, 로더 버전.
+- 검증: 견본 데이터로 PC·모바일 확인, utf8 검사. 배포: master→Pages.
+
 ## 2026-12-24 미국 ETF 수익률 표 크기 확대
 
 - 사용자 요청: 글로벌 시장지표 표 크기에 맞춤(줄 41px, 글씨 14~15px). 모바일 글씨는 그대로. `css/us-etf-returns.css`, master→Pages.
