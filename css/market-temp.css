@@ -3535,6 +3535,7 @@ html.dark #market-temp .mt-hts-row.is-down .mt-hts-price, html.dark #market-temp
 /* 2026-12-25 사용자 요청: 다크모드에서도 업종 띠·선택 업종은 진한 노란색. 전역 글자색 !important 때문에 같은 레이어에서 덮는다. */
 html.dark #market-temp .mt-hts-band { background:#fff36b; color:#111; }
 @layer np.np {
+  html.dark body #market-temp .mt-hts .mt-hts-band { background:#fff36b !important; }
   html.dark body #market-temp .mt-hts .mt-hts-band > b { color:#111 !important; }
   html.dark body #market-temp .mt-hts .mt-hts-band em.is-up { color:#d92b1c !important; }
   html.dark body #market-temp .mt-hts .mt-hts-band em.is-down { color:#1459c7 !important; }
