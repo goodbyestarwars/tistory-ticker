@@ -991,14 +991,16 @@
   var balanceInstance = null;
 
   function ensureInvestorFlow() {
-    if (global.InvestorFlow) return Promise.resolve();
-    if (flowJob) return flowJob;
+    // 스타일은 스크립트 유무와 따로 확인한다. 다른 화면 코드가 investor-flow.js만 먼저 불러오면
+    // 아래에서 바로 돌아가 이 화면이 스타일 없이 그려졌다(2026-12-24).
     if (!document.querySelector('link[href*="/css/investor-flow.css"]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = FUND_BOARD_BASE + 'css/investor-flow.css?v=20261016-no-gross';
       document.head.appendChild(link);
     }
+    if (global.InvestorFlow) return Promise.resolve();
+    if (flowJob) return flowJob;
     flowJob = new Promise(function (resolve) {
       var script = document.createElement('script');
       script.src = FUND_BOARD_BASE + 'js/investor-flow.js?v=20261223-futures-final';
