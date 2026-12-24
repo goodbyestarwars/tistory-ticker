@@ -1509,7 +1509,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.rel = 'stylesheet';
       document.head.appendChild(hmbCss);
     }
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-ticker-size';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261224-ticker-day';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -3272,10 +3272,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
     // 2026-12-23 사용자 요청(토스증권 홈 화면 예시): PC 첫 줄에 지수·환율·원자재를 한 번에 보인다. 값은 지수 카드와 같은 /futures 응답.
     var HOME_TICKER = {
-      domestic: ['KOSPI', 'KOSDAQ', 'NASDAQ_INDEX', 'WTI', 'KOSPI200_NIGHT', 'SP500_INDEX', 'GOLD', 'USDKRW', 'SOX', 'BTC'],
+      // 국내는 세로 열 순서(CSS grid-auto-flow: column): 코스피 | 코스닥·선물 | 미국 지수 | 환율·원자재·코인.
+      domestic: ['KOSPI', 'KOSDAQ', 'KOSPI200_DAY', 'KOSPI200_NIGHT', 'NASDAQ_INDEX', 'SP500_INDEX', 'SOX', 'USDKRW', 'WTI', 'GOLD', 'BTC'],
       us: ['NASDAQ_INDEX', 'SP500_INDEX', 'KOSPI', 'US10Y', 'SOX', 'USDKRW', 'WTI', 'NASDAQ100', 'VIX', 'GOLD']
     };
-    var HOME_TICKER_NAMES = { KOSPI: '코스피', KOSDAQ: '코스닥', KOSPI200_NIGHT: '코스피200 야간선물', NASDAQ_INDEX: '나스닥',
+    var HOME_TICKER_NAMES = { KOSPI: '코스피', KOSDAQ: '코스닥', KOSPI200_DAY: '코스피200 주간선물', KOSPI200_NIGHT: '코스피200 야간선물', NASDAQ_INDEX: '나스닥',
       SP500_INDEX: 'S&P 500', SOX: '필라델피아 반도체', NASDAQ100: '나스닥 100 선물', USDKRW: '달러 환율', VIX: 'VIX',
       WTI: 'WTI 원유', GOLD: '금', BTC: '비트코인', US10Y: '미국 10년물' };
     // 2026-12-24 사용자 지시 "선으로만, 중심선으로(종가)": 최근 20거래일 종가를 선으로만 그리고 전일 종가를 점선으로 깐다.
@@ -3300,7 +3301,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var HOME_TICKER_CHARTS = { KOSPI: 'INDEX:KOSPI', KOSDAQ: 'INDEX:KOSDAQ', NASDAQ_INDEX: 'INDEX:NASDAQ_INDEX', SP500_INDEX: 'INDEX:SP500_INDEX', SOX: 'INDEX:SOX', BTC: 'CRYPTO:BTC' };
     function homeTickerHref(symbol) {
       if (HOME_TICKER_CHARTS[symbol]) return '/page/stock-search?code=' + encodeURIComponent(HOME_TICKER_CHARTS[symbol]);
-      return '/pages/kospi-futures?tab=' + (symbol === 'KOSPI200_NIGHT' ? 'domestic' : 'global');
+      return '/pages/kospi-futures?tab=' + (symbol.indexOf('KOSPI200_') === 0 ? 'domestic' : 'global');
     }
     function renderHomeTicker(bySymbol, market) {
       var grid = dashboardSection.querySelector('.home-widget-grid');
@@ -3313,6 +3314,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         box.setAttribute('aria-label', '주요 지수 · 최근 20거래일 흐름');
         grid.insertBefore(box, grid.firstChild);
       }
+      box.setAttribute('data-market', market === 'us' ? 'us' : 'domestic');
       box.innerHTML = HOME_TICKER[market === 'us' ? 'us' : 'domestic'].map(function (symbol, index) {
         var item = bySymbol[symbol] || {};
         var price = homeNum(item.price), change = homeNum(item.change), rate = homeNum(item.change_rate);
@@ -3456,7 +3458,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (session.closed || !wantsIndices) return;
       var request = window.QuickIndices && typeof window.QuickIndices.fetchFutures === 'function'
         ? window.QuickIndices.fetchFutures()
-        : fetchHomeJson('https://goodbyestar.cloud/futures?symbols=KOSPI%2CKOSDAQ%2CNASDAQ_INDEX%2CSP500_INDEX%2CNASDAQ100%2CSP500%2CDOW%2CKOSPI200_NIGHT%2CVIX%2CWTI%2CGOLD%2CUSDKRW%2CUS10Y%2CBTC%2CSOX%2CQQQ%2CSPY%2CSOXX%2CDIA%2CIWM%2CSCHD%2CTLT%2CGLD&stored_only=true', 12000)
+        : fetchHomeJson('https://goodbyestar.cloud/futures?symbols=KOSPI%2CKOSDAQ%2CNASDAQ_INDEX%2CSP500_INDEX%2CNASDAQ100%2CSP500%2CDOW%2CKOSPI200_DAY%2CKOSPI200_NIGHT%2CVIX%2CWTI%2CGOLD%2CUSDKRW%2CUS10Y%2CBTC%2CSOX%2CQQQ%2CSPY%2CSOXX%2CDIA%2CIWM%2CSCHD%2CTLT%2CGLD&stored_only=true', 12000)
           .then(function (data) { return data && data.data ? data.data : []; });
       request.then(renderHomeIndices).catch(function () {
         ['primary', 'secondary'].forEach(function (slot) {
