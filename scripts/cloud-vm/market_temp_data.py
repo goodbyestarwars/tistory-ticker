@@ -82,7 +82,16 @@ def _parse_naver_batch(body):
 
 
 def fetch_quotes(codes):
-    """전종목 현재가/등락률/거래량. 실패한 배치는 건너뛰고 나머지는 유지한다."""
+    """전종목 현재가/등락률/거래량. 키움이 주 소스이고, 실패하면 네이버를 예비로 쓴다
+    (네이버는 실패한 배치를 건너뛰고 나머지는 유지한다)."""
+    import broker_quotes
+    if broker_quotes.available():
+        try:
+            rows = broker_quotes.fetch_basic(codes)
+            if rows:
+                return rows
+        except Exception:
+            LOGGER.warning('kiwoom quotes failed; using naver', exc_info=True)
     batches = [codes[i:i + NAVER_BATCH_SIZE] for i in range(0, len(codes), NAVER_BATCH_SIZE)]
     out = []
 

@@ -11,6 +11,18 @@
 - 변경: `js/skin-main.js`(국내 지수 줄 11칸·열 순서, /futures 요청에 KOSPI200_DAY), `css/home-market-board.css`(국내 열 배치·음영), `js/quick-indices.js`(공통 요청 심볼). 미국 모드 배치는 그대로.
 - 검증: 로컬 견본, utf8 검사. 배포: master→Pages.
 
+## 2026-12-24 지수·보통 종목 괴리 카드를 "오늘 장중 흐름" 모양으로
+- 분홍 타일 → 값 머리 + 최근 20거래일 지수·보통 종목 선 그래프 + 한 줄(격차·상승/하락·설명). 값은 저장 마감 집계(`/market-temp/trend`)만 사용.
+- 작은 선 그래프를 `miniPlot_` 공통 함수로 올려 장중 흐름과 함께 사용.
+- 검증: 운영 DB 실값으로 PC 1180(라이트·다크)·390 렌더링, market-temp node 테스트. Playwright JS 테스트는 로컬에 모듈이 없어 CI로 확인.
+
+## 2026-12-24 국내 현재가를 네이버에서 키움으로
+
+- 목적: 네이버 의존 줄이기 1단계(사용자 지시).
+- 변경: `broker_quotes.py`(키움 ka10095 100종목, NXT `_NX`, ka10099 시장 구분, ka10001 250일 최고·최저를 뒤에서 채움). `domestic_quotes`·`market_temp_data.fetch_quotes`가 사용, 실패 시 네이버 예비. `QUOTE_SOURCE=naver`로 되돌림.
+- 검증: `test_broker_quotes.py`·`test_domestic_quotes.py`, 장중 서버에서 전 종목 대조(3,983종목 모두 조회, 0.3% 이내 3,949). NXT 장외 값은 배포 뒤 확인 필요.
+- 남음: `/gas`(구 GAS 코드)의 네이버 시세, `support_breakout_shadow`, 지수·선물·환율·해외.
+
 ## 2026-12-24 키움 뉴스 저장(1단계)
 
 - 목적: 네이버 검색 API 축소(2027-01-25, 최신순 폐지·일 5,000건)에 대비해 뉴스 전체를 키움 `ka07020`으로 쌓아 종목코드로 셀 수 있게 한다.

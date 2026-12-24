@@ -1,4 +1,4 @@
-"""검색·호가의 네이버 시세를 GAS 경유 없이 조회한다. 타이머 없이 요청 시에만 실행."""
+"""검색·호가·목록의 현재가. 키움(broker_quotes)이 주 소스, 실패 시 네이버. 타이머 없이 요청 시에만 실행."""
 from concurrent.futures import ThreadPoolExecutor
 from collections import OrderedDict
 from contextlib import contextmanager
@@ -6,9 +6,11 @@ from datetime import datetime, timedelta, timezone
 import math
 import re
 import threading
+import logging
 import time
 import urllib.parse
 
+import broker_quotes
 import market_temp_data as data
 
 _cache = OrderedDict()
@@ -100,12 +102,19 @@ def fetch_quotes(codes):
             def load_batch(batch):
                 url = data.NAVER_POLLING_URL + urllib.parse.quote(','.join(batch), safe=',')
                 return parse(data._get_json(url, timeout=6, encoding='euc-kr'), datetime.now(KST))
-            batches = [missing[i:i + 60] for i in range(0, len(missing), 60)]
-            if len(batches) == 1:
-                rows = load_batch(batches[0])
-            else:
-                with ThreadPoolExecutor(max_workers=4) as pool:
-                    rows = [row for batch in pool.map(load_batch, batches) for row in batch]
+            rows = []
+            if broker_quotes.available():
+                try:
+                    rows = broker_quotes.fetch_screen(missing, datetime.now(KST))
+                except Exception:
+                    logging.getLogger('domestic_quotes').warning('kiwoom quotes failed; using naver', exc_info=True)
+            if not rows:
+                batches = [missing[i:i + 60] for i in range(0, len(missing), 60)]
+                if len(batches) == 1:
+                    rows = load_batch(batches[0])
+                else:
+                    with ThreadPoolExecutor(max_workers=4) as pool:
+                        rows = [row for batch in pool.map(load_batch, batches) for row in batch]
             if not rows:
                 raise RuntimeError('현재가 공급자 응답이 비어 있습니다.')
             requested = set(missing)
