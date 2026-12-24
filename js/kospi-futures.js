@@ -1144,8 +1144,8 @@
       var src = kstStamp(day.source_at), saved = kstStamp(day.updated_at);
       var lag = src && saved ? Math.round((new Date(day.updated_at).getTime() - new Date(day.source_at).getTime()) / 60000) : null;
       var closed = day.source_status === 'CLOSE';
-      parts.push('주간선물: ' + (src ? (closed ? '네이버 장 마감 시세 · 마지막 체결 ' + src
-          : '네이버 시세 ' + src + ' 기준' + (lag != null && lag > 1 ? '(수신 때 약 ' + lag + '분 늦은 시세)' : '')) : '공급자 시각 미제공')
+      parts.push('주간선물: ' + (src ? (closed ? '장 마감 시세 · 마지막 체결 ' + src
+          : '시세 ' + src + ' 기준' + (lag != null && lag > 1 ? '(수신 때 약 ' + lag + '분 늦은 시세)' : '')) : '공급자 시각 미제공')
         + (saved ? ' · 서버 저장 ' + saved : ''));
     }
     if (night) {

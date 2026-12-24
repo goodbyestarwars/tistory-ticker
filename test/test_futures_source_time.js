@@ -43,10 +43,10 @@ assert.deepEqual(Array.from(api.basisClosedRows(rows, at1600, { price: 808 }), r
 
 // 표 아래 기준 시각: 날짜·시각과 공급자/서버 시각을 구분해 쓴다.
 let text = api.quoteAsOfText({ KOSPI200_DAY: fut, KOSPI200_NIGHT: { updated_at: '2026-11-27T20:59:00Z' } });
-assert.ok(text.includes('네이버 시세 11.30 15:30 KST 기준') && text.includes('약 20분 늦은 시세') && text.includes('서버 저장 11.30 15:50 KST'), text);
+assert.ok(text.includes('주간선물: 시세 11.30 15:30 KST 기준') && text.includes('약 20분 늦은 시세') && text.includes('서버 저장 11.30 15:50 KST'), text);
 assert.ok(text.includes('야간선물: KIS 마지막 수신 11.28 05:59 KST'), text);
 text = api.quoteAsOfText({ KOSPI200_DAY: closed });
-assert.ok(text.includes('네이버 장 마감 시세 · 마지막 체결 11.30 15:34 KST') && !text.includes('늦은 시세'), text);
+assert.ok(text.includes('장 마감 시세 · 마지막 체결 11.30 15:34 KST') && !text.includes('늦은 시세'), text);
 assert.ok(api.quoteAsOfText({ KOSPI200_DAY: { updated_at: '2026-11-30T06:50:56Z' } }).includes('공급자 시각 미제공'));
 
 // 홈 대시보드 주간선물 카드: 공급자 시각으로 신선도를 판정하고 문구에 표시한다.
@@ -56,8 +56,8 @@ const he = main.indexOf('    function renderHomeMetricCharts(bySymbol) {', hs);
 assert.ok(hs > 0 && he > hs);
 const shown = {}, freshSeen = [];
 const render = new Function('dashboardSection', 'window', 'homeNum', 'homeKstTime', 'homeFresh', 'homeFill', 'homeFmt', 'homeTone',
-  'renderHomeSessionChart', 'renderHomeFuturesHistory', main.slice(hs, he) + '\nreturn renderHomeDayFutures;')(
-  { querySelector() { return { closest() { return null; }, querySelector() { return null; } }; } },
+  'renderHomeSessionChart', 'renderHomeFuturesHistory', 'HOME_KR_GRAY', main.slice(hs, he) + '\nreturn renderHomeDayFutures;')(
+  { querySelector() { return { closest() { return null; }, querySelector() { return null; }, toggleAttribute() {} }; } },
   { MarketHours: { krFutures() { return { phase: 'regular' }; }, isKrHoliday() { return false; } } },
   v => v == null || !isFinite(Number(v)) ? null : Number(v),
   v => { const d = new Date(Date.parse(v) + 9 * 3600000); return String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + String(d.getUTCDate()).padStart(2, '0') + ' ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' KST'; },
@@ -65,15 +65,15 @@ const render = new Function('dashboardSection', 'window', 'homeNum', 'homeKstTim
   (root, attr, key, value) => { shown[key] = value; },
   (v, d) => Number(v).toFixed(d == null ? 2 : d),
   () => 'home-neutral',
-  () => {}, () => {});
+  () => {}, () => {}, true);
 const realNow = Date.now;
 Date.now = () => Date.parse('2026-11-30T06:51:00Z'); // 같은 날 15:51 KST 화면
 render(Object.assign({ change: 51.05, change_rate: 6.74, high: 809.25, low: 768.45 }, fut), false);
 assert.equal(freshSeen.pop(), fut.source_at, '신선도는 공급자 시각 기준');
 assert.equal(shown.status, '시세 지연');
-assert.ok(shown.time.startsWith('시세 기준 11.30 15:30 KST (네이버 지연 시세) · 서버 저장 11.30 15:50 KST · 위 고저가는 당일 전체'), shown.time);
+assert.ok(shown.time.startsWith('시세 11.30 15:30 KST (지연)'), shown.time);
 render(Object.assign({ change: 51.05, change_rate: 6.74, high: 809.25, low: 768.45 }, closed), false);
-assert.ok(shown.time.startsWith('장 마감 시세 · 마지막 체결 11.30 15:34 KST'), shown.time);
+assert.ok(shown.time.startsWith('장 마감 11.30 15:34 KST'), shown.time);
 render({ price: 808.2, change: 51.05, change_rate: 6.74, updated_at: '2026-11-30T06:50:56Z' }, false);
 assert.equal(freshSeen.pop(), '2026-11-30T06:50:56Z', '공급자 시각이 없으면 기존 서버 시각');
 assert.ok(shown.time.startsWith('시세 갱신 11.30 15:50 KST'), shown.time);
@@ -83,15 +83,15 @@ Date.now = () => Date.parse('2026-12-01T00:04:00Z');
 render({ price: 808.2, change: 0, change_rate: 0, high: 809.25, low: 768.45, updated_at: '2026-11-30T22:59:00Z',
   source_at: '2026-11-30T06:34:59Z', source_status: 'CLOSE' }, false);
 assert.equal(shown.status, '오늘 시세 대기');
-assert.equal(shown.change, '-');
-assert.equal(shown.high, '-');
+assert.equal(shown.change, '0.00 (0.00%)'); // 2026-12-11부터 비우지 않고 카드를 회색으로 구분
+assert.equal(shown.high, '809.25');
 assert.equal(shown.previous, '808.20');
-assert.ok(shown.time.startsWith('전일 종가 · 마지막 체결 11.30 15:34 KST · 오늘 첫 시세 대기'), shown.time);
+assert.ok(shown.time.startsWith('전일 종가 · 오늘 첫 시세 대기'), shown.time);
 // 오늘 시세가 들어오면 다시 일반 표시.
 render({ price: 826.9, change: 18.7, change_rate: 2.31, high: 827, low: 818, updated_at: '2026-12-01T00:06:00Z',
   source_at: '2026-11-30T23:45:45Z', source_status: 'OPEN' }, false);
 assert.notEqual(shown.status, '오늘 시세 대기');
-assert.ok(shown.time.startsWith('시세 기준 12.01 08:45 KST'), shown.time);
+assert.ok(shown.time.startsWith('시세 12.01 08:45 KST (지연)'), shown.time);
 Date.now = realNow;
 
 // 서버 계약: 공급자 시각·상태를 저장하고 /futures에 그대로 싣는다.
@@ -99,5 +99,5 @@ const py = fs.readFileSync('scripts/cloud-vm/domestic_futures.py', 'utf8');
 assert.ok(py.includes("source_at=source_time(quote), source_status=quote.get('market_status')"));
 const server = fs.readFileSync('scripts/cloud-vm/main.py', 'utf8');
 assert.ok(server.includes("'source_at': p.get('source_at') if p else None") && server.includes("'source_status': p.get('source_status') if p else None"));
-assert.ok(main.includes('js/kospi-futures.js?v=20261201-futures-1min'));
+assert.ok(main.includes('js/kospi-futures.js?v=20261224-kis'));
 console.log('test_futures_source_time ok');
