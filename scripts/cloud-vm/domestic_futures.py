@@ -44,6 +44,7 @@ from datetime import datetime, timedelta, timezone
 import db_schema
 import home_session_chart
 import kis_index
+import source_health
 
 logger = logging.getLogger('domestic_futures')
 
@@ -123,10 +124,14 @@ def _from_kis(label, call):
     if not kis_index.available():
         return None
     try:
-        return call() or None
+        result = call()
     except Exception:
+        source_health.record('index_futures', False)
         logger.warning('KIS %s 실패 - 네이버 예비 조회', label, exc_info=True)
         return None
+    if result is not False:   # False는 KIS가 다루지 않는 코드라 실패가 아니다.
+        source_health.record('index_futures', bool(result))
+    return result or None
 
 
 def fetch_index_realtime(code):
