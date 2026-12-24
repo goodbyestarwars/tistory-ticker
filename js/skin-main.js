@@ -799,7 +799,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!/^\/(?:page|pages)\/pattern-scan\/?$/.test(location.pathname)) return;
     if (document.querySelector('script[data-scanner-terminal]')) return;
     var base = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-    var v = '?v=20261225-detect-days';
+    var v = '?v=20261225-buy-day';
     if (!document.querySelector('link[data-scanner-terminal-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -909,7 +909,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     if (document.querySelector('script[data-market-temp-dynamic]')) return;
     var script = document.createElement('script');
-    script.src = ASSET_BASE + 'js/market-temp.js?v=20261224-flow-merge' + version;
+    script.src = ASSET_BASE + 'js/market-temp.js?v=20261225-buy-day' + version;
     script.defer = true;
     script.setAttribute('data-market-temp-dynamic', '1');
     script.addEventListener('load', function () {

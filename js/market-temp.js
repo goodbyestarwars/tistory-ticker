@@ -3855,14 +3855,15 @@
       if (lopsided && lopsided.read.tag === '지수만 하락') out.avoid.push(lopsided.name + ' 지수 하락만 보고 보유 종목을 서둘러 정리하지 않기. 보통 종목은 ' + signedPct_(lopsided.m.medianChangePct) + '로 버텼습니다.');
     }
     var groups = (overview.scanners || {}).groups || {};
-    var counts = SCAN_MENUS_.map(function (m) { return { name: m[1], n: indicatorNumber_((groups[m[0]] || {}).candidates) }; });
+    var counts = SCAN_MENUS_.map(function (m) { var n = indicatorNumber_((groups[m[0]] || {}).candidates); return { name: m[1], n: n, watch: scanWatchOnly_(m[0], n) }; });
     if (counts.some(function (c) { return c.n != null; })) {
       out.items.push({
         label: '검색기에 걸린 매수 후보',
-        evidence: counts.map(function (c) { return c.name + ' ' + (c.n == null ? '미집계' : c.n + '건'); }).join(' · '),
+        evidence: counts.map(function (c) { return c.name + ' ' + (c.n == null ? '미집계' : c.n + '건' + (c.watch ? '(관찰만)' : '')); }).join(' · '),
         date: ((overview.scanners || {}).asOf ? shortDate_(overview.scanners.asOf) + ' 일봉 기준' : '일봉 확정 후보'),
-        check: counts.some(function (c) { return c.n > 0; })
+        check: counts.some(function (c) { return c.n > 0 && !c.watch; })
           ? '후보의 차트와 손절 기준을 검색기 화면에서 확인하세요. 후보는 주문 신호가 아닙니다.'
+          : counts.some(function (c) { return c.watch; }) ? '매수후보로 볼 종목이 없는 날입니다. 낙폭과대 반등은 41종목 이상 걸린 급락일에만 매수후보로 보고, 그보다 적은 날은 관찰만 합니다.'
           : '모든 검색기에 후보가 없는 날입니다. 조건을 낮춰 억지로 찾기보다 보유 종목 점검에 시간을 쓰는 날입니다.',
         link: { href: '/page/pattern-scan', text: '검색기에서 후보 보기 →' }
       });
@@ -5443,6 +5444,9 @@
   };
 
   // 검색기 화면 메뉴(js/pattern-scan.js SCANNER_GROUPS)와 같은 목록. 2026-12-24 새 검색기 4개로 교체.
+  // 이 수 이상 걸린 날만 매수후보, 적으면 관찰만(js/pattern-scan.js RESEARCH_EXIT.buyMin과 같은 값. test_oversold_buy_day.js가 대조).
+  var SCAN_BUY_MIN_ = { oversoldRebound: 41 };
+  function scanWatchOnly_(key, count) { return !!SCAN_BUY_MIN_[key] && count > 0 && count < SCAN_BUY_MIN_[key]; }
   var SCAN_MENUS_ = [['sectorRebound', '업종 급락 반등'], ['oversoldRebound', '낙폭과대 반등'], ['sectorTurn', '급락 전환'], ['fanLeader', '부챗살 주도주']];
   function buildCloseOverview_(overview, historical) {
     overview = overview || {};
@@ -5553,24 +5557,25 @@
     }
     var counted = scanMenus.map(function (menu) { return { menu: menu, g: groups[menu[0]] || {} }; });
     var known = counted.filter(function (x) { return indicatorNumber_(x.g.candidates) != null; });
-    var total = known.reduce(function (s, x) { return s + Number(x.g.candidates); }, 0);
-    var active = known.filter(function (x) { return Number(x.g.candidates) > 0; });
+    var isWatch = function (x) { return scanWatchOnly_(x.menu[0], Number(x.g.candidates)); }, watching = known.filter(isWatch);
+    var active = known.filter(function (x) { return Number(x.g.candidates) > 0 && !isWatch(x); });
+    var total = active.reduce(function (s, x) { return s + Number(x.g.candidates); }, 0);
     var scanVerdict = '';
     if (known.length) {
       var top = active.slice().sort(function (a, b) { return b.g.candidates - a.g.candidates; })[0];
       // 네 개 중 세 개는 급락한 날에만 나오므로, 많이 나온 것을 좋은 신호(빨강)로 칠하지 않는다.
       var scanTone = 'neutral';
-      var scanTag = !total ? '모두 쉬는 날' : '후보 있음';
-      var ctx = !total ? '급락 반등 검색기는 급락이 없으면 0건이 정상입니다' : '';
+      var scanTag = total ? '후보 있음' : watching.length ? '매수후보 없음' : '모두 쉬는 날';
+      var ctx = watching.length ? watching.map(function (x) { return x.menu[1] + ' ' + num(x.g.candidates) + '건은 관찰만(' + SCAN_BUY_MIN_[x.menu[0]] + '건 이상이어야 매수후보)'; }).join(' · ') : !total ? '급락 반등 검색기는 급락이 없으면 0건이 정상입니다' : '';
       scanVerdict = '<p class="mt-cx-scan-sum">' + closeBadge_(scanTone, scanTag) + '<span>'
         + escapeHtml('오늘 후보 ' + num(total) + '건 · ' + known.length + '개 중 ' + active.length + '개 검색기 포착' + (top ? ' · 최다 ' + top.menu[1] + ' ' + num(top.g.candidates) + '건' : '') + (ctx ? ' · ' + ctx : ''))
         + '</span></p>';
     }
     var scanTiles = counted.map(function (x) {
       var c = indicatorNumber_(x.g.candidates), t = indicatorNumber_(x.g.tracked);
-      return '<a class="mt-cx-tile mt-cx-scan' + (c ? ' is-hit' : ' is-zero') + '" href="/page/pattern-scan#scanner=' + x.menu[0] + '" title="' + x.menu[1] + ' 검색기 열기">'
+      return '<a class="mt-cx-tile mt-cx-scan' + (c && !isWatch(x) ? ' is-hit' : ' is-zero') + '" href="/page/pattern-scan#scanner=' + x.menu[0] + '" title="' + x.menu[1] + ' 검색기 열기">'
         + '<span class="mt-cx-name">' + x.menu[1] + '</span>'
-        + '<b class="mt-cx-v is-main">' + (c == null ? '미집계' : num(c) + '<small>건</small>') + '</b>'
+        + '<b class="mt-cx-v is-main">' + (c == null ? '미집계' : num(c) + '<small>건' + (isWatch(x) ? ' 관찰만' : '') + '</small>') + '</b>'
         + (historical ? '<small class="mt-cx-sub">신규 추적 ' + (t == null ? '0' : num(t)) + '건</small>' : '')
         + trackBadge(x.g) + '</a>';
     });

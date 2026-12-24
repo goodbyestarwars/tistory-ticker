@@ -79,7 +79,7 @@ const overview={market:{asOf:'2026-12-03',markets:Object.assign(ma(77,62,35,30),
 const withSite=f(Object.assign(data(400,2100),{closeOverview:overview}),[...sell,vol(70),fx(8)],macro([20,16],[28800,29700],[10500,11500]));
 assert(withSite.items[0].label.startsWith('오늘 장의 국면: 하락 추세 속 단기 반등'));
 assert(withSite.items[1].label.includes('대형주 쏠림') && withSite.items[1].evidence.includes('보통 종목 −0.30%'));
-assert(withSite.items[2].evidence.includes('업종 급락 반등 0건 · 낙폭과대 반등 2건 · 급락 전환 미집계') && withSite.items[2].link.href==='/page/pattern-scan');
+assert(withSite.items[2].evidence.includes('업종 급락 반등 0건 · 낙폭과대 반등 2건(관찰만) · 급락 전환 미집계') && withSite.items[2].check.includes('매수후보로 볼 종목이 없는 날') && withSite.items[2].link.href==='/page/pattern-scan');
 assert(withSite.items.length===5 && withSite.avoid.length<=4);
 assert(withSite.avoid.some(a=>a.includes('대형주 몇 개가 지수를 끌어올렸')));
 [...withSite.items,...withSite.avoid.map(a=>({label:a}))].forEach(x=>assert(!/(사세요|파세요|매수하세요|매도하세요)/.test(JSON.stringify(x))));
@@ -89,7 +89,10 @@ assert(html.includes('시장별로 엇갈림') && html.includes('내 종목이 �
 assert(html.includes('mt-close-take is-rebound') && html.includes('10종목 중 약 8종목'));
 assert(html.includes('최근 1주 단기 흐름') && html.includes('10종목 중 8종목이 위') && html.includes('단기 반등: 5일선 위 77%'));
 assert(html.includes('630 / 900') && html.includes('<details class="mt-cx-more">'));
-assert(html.includes('오늘 후보 2건') && html.includes('후보 있음') && !html.includes('주도주 조용한 눌림'));
+// 2026-12-25 낙폭과대 반등은 41종목 이상 걸린 날만 매수후보로 센다.
+assert(html.includes('오늘 후보 0건') && html.includes('매수후보 없음') && html.includes('낙폭과대 반등 2건은 관찰만(41건 이상이어야 매수후보)') && !html.includes('주도주 조용한 눌림'));
+const crowded=T.buildCloseOverview_({scanners:{asOf:'2026-12-04',groups:{sectorRebound:{candidates:3},oversoldRebound:{candidates:60}}}});
+assert(crowded.includes('오늘 후보 63건') && crowded.includes('후보 있음') && !crowded.includes('관찰만'));
 assert(html.includes('추적 미집계') && !/사세요|파세요|매수하세요|매도하세요/.test(html));
 const tracked=T.buildCloseOverview_({scanners:{asOf:'2026-12-04',previousTrackDate:'2026-12-03',groups:{sectorRebound:{candidates:7,tracked:3,trackDelta:-7},sectorTurn:{candidates:1,tracked:2},fanLeader:{candidates:0}}}});
 assert(tracked.includes('신규 추적 ↘ −7') && tracked.includes('신규 추적 ↗ +2') && tracked.includes('신규 추적 없음'));
