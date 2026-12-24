@@ -5,6 +5,11 @@
 - 출처: 위키미디어 공용 `File:Tadami-Line-First-Bridge-Winter.jpg`, MaedaAkihiko, CC BY-SA 4.0. 사진 왼쪽 아래 출처 표시는 라이선스 조건이라 지우지 않는다. 이전 드로잉 파일은 남겨 두었다.
 - 검증: 로컬 1440px·375px 표시, 로그인·비회원 창 열고 닫기. `test_access_gate.js`·`test_utf8_asset_guard.js`·`test_google_only_ui.cjs` 통과. `test_access_landing.js`·`test_mobile_account.js`는 변경 전에도 실패(예전 화면 기준). 배포: master → Pages.
 
+## 2026-12-24 차트 흐름 보합: 하락 뒤 횡보 나눠 보기
+
+- 변경: 보합 항목 목록에 전체/하락 뒤 횡보(큰 흐름 하락)/그 외 걸러 보기, 보합 제목에 두 합계. 분류 판정 불변.
+- 검증: JS 구문, 운영 페이지에서 확인. 배포: Pages.
+
 ## 2026-12-24 관심종목 등락률 음영 넓힘
 - 최소 폭 66px·좌우 8px·모서리 6px. 운영 화면에 같은 규칙을 적용해 확인.
 
