@@ -3513,8 +3513,6 @@ html.dark #market-temp :is(.mt-history-metric:not(.is-missing),.mt-history-rank,
   #market-temp .mt-sector-nav .mt-sector-pick:hover { background:rgba(34,211,238,.22); }
   #market-temp .mt-sector-nav .mt-sector-pick.is-on { background:#fff36b; color:#111; }
   #market-temp .mt-sector-nav .mt-sector-pick.is-on > * { color:#111; }
-  html.dark #market-temp .mt-sector-nav .mt-sector-pick.is-on { background:rgba(250,204,21,.2); color:inherit; }
-  html.dark #market-temp .mt-sector-nav .mt-sector-pick.is-on > * { color:inherit; }
 }
 /* HTS 관심종목형 세로 표: 종목명·현재가·대비·등락률·거래대금, 세부 업종은 노란 띠 */
 #market-temp .mt-hts-columns { display:grid; gap:10px; align-items:start; }
@@ -3534,7 +3532,15 @@ html.dark #market-temp .mt-hts-row.is-up .mt-hts-price, html.dark #market-temp .
 html.dark #market-temp .mt-hts-row.is-down .mt-hts-price, html.dark #market-temp .mt-hts-row.is-down .mt-hts-diff, html.dark #market-temp .mt-hts-row.is-down .mt-hts-rate, html.dark #market-temp .mt-hts-band .is-down { color:#8ab4f8; }
 #market-temp .mt-hts-band { display:flex; justify-content:space-between; gap:8px; padding:4px 8px; border-top:1px solid var(--ui-rule,#e2e8f0); background:#fff36b; color:#111; font-size:12.5px; }
 #market-temp .mt-hts-band em { margin-left:8px; font-style:normal; font-weight:700; }
-html.dark #market-temp .mt-hts-band { background:rgba(250,204,21,.2); color:inherit; }
+/* 2026-12-25 사용자 요청: 다크모드에서도 업종 띠·선택 업종은 진한 노란색. 전역 글자색 !important 때문에 같은 레이어에서 덮는다. */
+html.dark #market-temp .mt-hts-band { background:#fff36b; color:#111; }
+@layer np.np {
+  html.dark body #market-temp .mt-hts .mt-hts-band > b { color:#111 !important; }
+  html.dark body #market-temp .mt-hts .mt-hts-band em.is-up { color:#d92b1c !important; }
+  html.dark body #market-temp .mt-hts .mt-hts-band em.is-down { color:#1459c7 !important; }
+  html.dark body #market-temp .mt-sector-nav .mt-sector-pick.is-on,
+  html.dark body #market-temp .mt-sector-nav .mt-sector-pick.is-on > * { color:#111 !important; -webkit-text-fill-color:#111 !important; }
+}
 @media (max-width:720px) {
   #market-temp .mt-stock-split { grid-template-columns:minmax(0,1fr); gap:8px; }
   #market-temp .mt-stock-split > .mt-sector-nav { grid-column:1; grid-row:1; order:-1; }
