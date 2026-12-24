@@ -4,6 +4,9 @@
 - 변경: `css/home-editorial.css`(제목 17px, 아이콘 20px, 설명 13px), `style.css`(제목을 28·21·22px로 못 박던 규칙에서 제외), `js/skin-shell.js`(CSS 버전), `docs/UI_GUIDE.md`.
 - 검증: 운영 화면에 로컬 CSS를 넣어 1900px·375px 확인, 관련 시험 결과 변경 전후 동일. 배포: master → Pages.
 
+## 2026-12-24 다크모드 표 첫 칸만 칠해지던 것 수정
+- 전역 규칙이 본문 표의 모든 `th`에 머리글 면색을 칠해 줄 머리 칸이 끊겨 보임(국내 주요 지수·투자자 표 등). 줄 머리는 데이터 칸과 같은 면색으로.
+
 ## 2026-12-24 푸터의 Uicons 표기 삭제
 
 - 사용자 지시로 `js/skin-shell.js` 푸터의 `Uicons by Flaticon` 링크를 삭제. 출처 표기는 `legal/opensource-license.html`에 유지.
