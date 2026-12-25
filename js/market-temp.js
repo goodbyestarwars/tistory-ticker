@@ -1121,7 +1121,7 @@
       + '<button type="button" class="mt-sf-row ' + tone + '" data-sf-index="' + index + '" aria-expanded="false">'
       + '<i class="mt-sf-rank">' + rank + '</i>'
       // 2026-12-10 사용자 지시: HOT 섹터는 위 HOT 줄·업종 로테이션과 같은 불(🔥) 표시로 이어 보이게 한다.
-      + '<b>' + (isHot ? '<span class="mt-sf-hot" title="오늘 HOT 섹터" aria-label="오늘 HOT">🔥' + (stockHot ? ' 업종 내 HOT 종목' : '') + '</span> ' : '') + escapeHtml(row.industry || '-') + rankChangeHtml_(row) + '</b>'
+      + '<b>' + (isHot ? '<span class="mt-sf-hot" title="' + dayWord_() + ' HOT 섹터" aria-label="' + dayWord_() + ' HOT">🔥' + (stockHot ? ' 업종 내 HOT 종목' : '') + '</span> ' : '') + escapeHtml(row.industry || '-') + rankChangeHtml_(row) + '</b>'
       + '<span class="mt-sf-meta">'
       + '<span class="mt-sf-mult">' + escapeHtml((byVolume ? Number(row.volume).toLocaleString('ko-KR') + '주' : sectorFlowAmountText_(row)) || '-') + '</span>'
       + '<span class="mt-sf-rate">' + (isFinite(rate) ? (rate > 0 ? '+' : '') + rate.toFixed(2) + '%' : '-') + '</span>'
@@ -1291,10 +1291,10 @@
     if (hotIndex >= SECTOR_FLOW_TOP) basis += ' 상위 10개 밖의 HOT은 ' + metric + ' 순위로 마지막에 표시합니다.';
     var sfDate = mount.getAttribute('data-sf-date'), rankBasis = rows && rows[0] && rows[0].rank_basis || '';
     mount.innerHTML = '<div class="mt-section mt-card mt-sf-card">'
-      + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">오늘 ' + metric + ' 상위 섹터</div>'
+      + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">' + dayWord_() + ' ' + metric + ' 상위 섹터</div>'
       + (sfDate ? '<span class="mt-cp-date">' + escapeHtml(sfDate) + '</span>' : '') + '</div>'
       + '<p class="mt-cp-sub">거래대금 순위와 평균 등락률을 함께 봅니다. 거래대금만으로 매수 주도 여부는 알 수 없습니다.' + (rankBasis ? ' 순위 옆 ▲▼는 직전 저장 거래일(' + escapeHtml(rankBasis) + ') 대비 변화입니다.' : '') + '</p>'
-      + '<div class="mt-sf-visual-head"><span>오늘 ' + metric + ' 상위 섹터</span><small>막대 = 1위 대비 ' + metric + ' · 빨강 상승 · 파랑 하락</small></div>'
+      + '<div class="mt-sf-visual-head"><span>' + dayWord_() + ' ' + metric + ' 상위 섹터</span><small>막대 = 1위 대비 ' + metric + ' · 빨강 상승 · 파랑 하락</small></div>'
       + '<div class="mt-sf-thead" aria-hidden="true"><span>순위</span><span>섹터명</span><span class="mt-sf-th-meta"><span>' + metric + '</span><span>등락률(평균)</span></span><span>' + metric + ' 비율</span><span>대표 종목 (등락률)</span></div>'
       + '<div class="mt-sf-grid">'
       + shown.map(function (row, i) {
@@ -3826,7 +3826,7 @@
       var weak = strength.phase.key === 'weak' || strength.phase.key === 'rebound';
       var shockDay = strength.phase.key === 'crash' || strength.phase.key === 'surge', sh = dayShock_(markets);
       out.items.push({
-        label: '오늘 장의 국면: ' + strength.phase.tag,
+        label: dayWord_() + ' 장의 국면: ' + strength.phase.tag,
         evidence: shockDay
           ? gaps.map(function (g) { return g.name + ' ' + signedPct_(g.m.indexChangePct); }).join(' · ') + ' · 상승 종목 ' + sh.upShare.toFixed(0) + '% · 하락 종목 ' + sh.downShare.toFixed(0) + '%'
           : '이동평균선 위 종목 비율 · 5일 ' + p(strength.p5) + ' · 20일 ' + p(strength.p20) + ' · 60일 ' + p(strength.p60) + ' · 224일 ' + p(strength.p224),
@@ -3864,7 +3864,7 @@
         date: '종목 중앙값 = 가운데 순위 종목의 등락',
         check: lead.read.text
       });
-      if (lopsided && lopsided.read.tag === '대형주 쏠림') out.avoid.push(lopsided.name + ' 지수 상승을 내 종목 상승으로 착각하지 않기. 오늘은 대형주 몇 개가 지수를 끌어올렸습니다(보통 종목 ' + signedPct_(lopsided.m.medianChangePct) + ').');
+      if (lopsided && lopsided.read.tag === '대형주 쏠림') out.avoid.push(lopsided.name + ' 지수 상승을 내 종목 상승으로 착각하지 않기. ' + (dayWord_() === '오늘' ? '오늘은' : dayWord_() + '에는') + ' 대형주 몇 개가 지수를 끌어올렸습니다(보통 종목 ' + signedPct_(lopsided.m.medianChangePct) + ').');
       if (lopsided && lopsided.read.tag === '지수만 하락') out.avoid.push(lopsided.name + ' 지수 하락만 보고 보유 종목을 서둘러 정리하지 않기. 보통 종목은 ' + signedPct_(lopsided.m.medianChangePct) + '로 버텼습니다.');
     }
     var groups = (overview.scanners || {}).groups || {};
