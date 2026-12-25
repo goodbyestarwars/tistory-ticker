@@ -8,7 +8,7 @@ function grab(marker) {
   return src.slice(i, j + 1);
 }
 const sb = {};
-vm.runInNewContext([src.match(/ {2}var BRACKET_LABEL = .*\n/)[0], 'var GRANT = true;',
+vm.runInNewContext([src.match(/ {2}var BRACKET_LABEL = .*/)[0], 'var GRANT = true;',
   'function esc(v) { return String(v); } function pct(v) { return v.toFixed(2) + "%"; } function fmtPrice(v) { return String(v); } function fmtWon(v) { return String(v); }',
   'function actName(b) { return b.code; } function orderLocked() { return false; } function canOrderOn(e) { return !e || GRANT; }',
   grab('  function bracketRows'), grab('  function bracketTableHtml'), grab('  function bracketError'),
