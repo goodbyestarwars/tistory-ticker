@@ -87,8 +87,7 @@ jobs:
           node test/test_binance_shared_quotes.js
           node test/test_weekend_calendar_rest.js
           node test/test_closed_countdown.js
-          node test/test_weekend_binance.js
-          node test/test_weekend_commodities.js
+          node test/test_home_crypto_tab.js
           node test/test_weekend_native_content.js
           node test/test_early_bootstrap.js
           node test/test_home_first_paint.js
