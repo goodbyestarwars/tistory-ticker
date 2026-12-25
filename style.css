@@ -7625,7 +7625,7 @@ html body :where(.home-section-heading:not(.briefing-intro), .mt-section-head, .
 /* ── 5. 버튼 : 검은 면 + 흰 글씨, 모서리 0 ── */
 html body :where(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-btn-c, .ui-btn-soft,
   .ss-go-btn, .ss-change-stock-btn, .ss-fav-btn, .ff-search-btn, .ff-sim-btn, .ff-sim-btn-play, .ob-go-btn, .pf-search-btn,
-  .sn-search-btn, .sp-search-btn, .kf-retry-btn, .mn-refresh-btn, .memo-add-btn, .memo-login-btn, .wl-add-btn, .wl-login-btn,
+  .sn-search-btn, .sp-search-btn, .kf-retry-btn, .mn-refresh-btn, .wl-add-btn, .wl-login-btn,
   .qi-add-btn, .btn-share:not(.home-briefing-card *), .btn-read:not(.home-briefing-card *), .hrt-etf-toggle, .de-expand-button, .home-reset-button, .home-settings-button,
   .page-btn, .us-stocks-fav-btn, .ss-analysis-link, .my-watchlist-add, .my-watchlist-show, .discussion-write-actions input:not(:where(.discussion-classic *)), .discussion-write-actions button:not(:where(.discussion-classic *)), .discussion-current button:not(:where(.discussion-classic *)),
   .dmi-spot-collapse, .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .dmi-draw-clear, .kf-draw-clear, .sc-nav,
@@ -7720,7 +7720,7 @@ html body #stock-search :where(.ss-draw-toggle, .ss-circle-toggle, .ss-box-toggl
   font-weight: 700 !important;
   box-shadow: inset 0 0 0 2px rgba(var(--np-ink), .3) !important;
 }
-html body :where(.discussion-stock-btn:not(:where(.discussion-classic *)), .mt-top-chip, .mt-money-chip, .ssp-chip, .tag-pill, .mt-pill, .is-chip, .ps-track-chip, .memo-context-chip) {
+html body :where(.discussion-stock-btn:not(:where(.discussion-classic *)), .mt-top-chip, .mt-money-chip, .ssp-chip, .tag-pill, .mt-pill, .is-chip, .ps-track-chip) {
   border-radius: 8px !important;
   min-height: 28px !important;
   border: 1px solid rgba(var(--np-ink), .14) !important;
@@ -8577,7 +8577,6 @@ html.dark .nine-candle-style {
   html body .home-widget-menu-button::after { content: ''; position: absolute; inset: -4px; }
   html body .hmb-price-controls .ui-btn::after,
   html body .hmb-investor-controls .ui-btn::after { content: ''; position: absolute; inset: -6px; }
-  html body .memo-fab::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; }
   /* Mobile keeps the same card hierarchy with compact spacing. */
   html body :where(.home-realtime-board, .home-economic-news,
     #stock-search .ss-overview, #stock-search .ss-panel-left, #stock-search .ss-panel-right, #stock-search .ss-summary,
@@ -8600,7 +8599,6 @@ html.dark .nine-candle-style {
   /* 페이지 제목(티스토리 본문 제목) */
   html body .post-single-title { font-size: 22px !important; line-height: 1.3 !important; }
   /* 오른쪽 아래 메모 플로팅 버튼 */
-  html body .memo-fab.memo-fab { width: 38px !important; height: 38px !important; }
 }}}
 
 /* 차트 기간 버튼(1개월·3개월…전체)을 일봉·주봉(.ss-tf-btn)과 똑같은 크기·모양으로(2026-10-22 사용자 요청, PC·모바일 공통):
