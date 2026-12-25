@@ -25,7 +25,7 @@ function boot(path, search, policyFn, session, local, hash) {
 }
 const policy = (admin, off = [], authed = admin) => () => Promise.resolve({ ok: true, json: () => Promise.resolve({ data: {
   isAdmin: admin, authenticated: authed,
-  screens: Object.fromEntries(['guestbook','calendar','briefing','news','indicators','indicators-crypto','home','stories','analysis','stock-search','chart','watchlist','memo','market-map','stocks','scanner','strategy','tools','my','market-temp','autotrader','kis'].map(k => {
+  screens: Object.fromEntries(['guestbook','calendar','briefing','news','indicators','indicators-crypto','home','stories','analysis','stock-search','chart','watchlist','market-map','stocks','scanner','strategy','tools','my','market-temp','autotrader','kis'].map(k => {
     const pub = ['guestbook','calendar','briefing','news','indicators-crypto'].includes(k); const en = !off.includes(k);
     return [k, { public: pub, enabled: en, allowed: en && (pub || (k === 'indicators' && authed) || admin) }]; })) } }) });
 const fail = () => Promise.reject(new TypeError('network'));

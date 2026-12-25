@@ -37,7 +37,6 @@ SCREENS = {
     'chart': ('독립 차트', 'member'),
     'my': ('MY', 'member'),
     'watchlist': ('관심종목', 'member'),
-    'memo': ('메모', 'member'),
     'market-temp': ('증시온도', 'member'),
     'market-map': ('마켓 대동여지도', 'public'),
     'autotrader': ('자동매매', 'admin'),
@@ -56,7 +55,7 @@ ROLE_PERMISSIONS = {
 # 화면 설정과 원천 데이터/명령 권한은 독립. 운영 화면은 관리자 상한 유지.
 SENSITIVE_SCREENS = frozenset({'autotrader', 'kis'})
 SPLIT_FROM = {'analysis':'stocks', 'stock-search':'stocks', 'chart':'tools',
-              'watchlist':'my', 'memo':'my', 'market-map':'market-temp'}
+              'watchlist':'my', 'market-map':'market-temp'}
 
 def editable_roles(key):
     return ('admin',) if key in SENSITIVE_SCREENS else ('guest', 'member', 'admin')
