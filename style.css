@@ -8625,6 +8625,14 @@ html.dark .nine-candle-style {
   } }
 }
 
+/* 2026-12-26: 1100px 이하 홈은 경제이야기 카드가 검은 푸터 안에 남는다. 이때는 푸터 바탕을 페이지색으로 두고,
+   카드 아래 약관 링크 줄부터 푸터 끝까지만 ::before로 검정을 칠한다(넘치는 부분은 푸터가 자른다). */
+@layer np { @layer np {
+  html body#tt-body-index .site-footer:has(> .site-footer-learn):has(.site-footer-company) { background: var(--page-bg) !important; border-top: 0 !important; isolation: isolate; overflow: clip; }
+  html body#tt-body-index .site-footer:has(> .site-footer-learn):has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) { position: relative; }
+  html body#tt-body-index .site-footer:has(> .site-footer-learn):has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn)::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vmax -100vmax; background: #000; }
+} }
+
 /* 2026-10-23 사용자 요청: 홈 "마켓브리핑"과 "이야기 시리즈" 두 섹션을 전체적으로 약 10% 줄임(제목·카드·여백·글자 함께, 가로세로 비율 유지).
    실측(1440px) 브리핑 카드 380x460/패딩30/제목26px/섹션제목40px, 이야기 카드 309.6x260/패딩24/제목23px/섹션제목40px.
    기존 규칙이 @layer np 및 unlayered의 !important라 np 하위 레이어에서 같은 선택자로 덮는다. 작은 글씨(12px 이하)는 가독성 때문에 11~12px 아래로 내리지 않는다.
