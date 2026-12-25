@@ -554,6 +554,10 @@
       .catch(function () { return cached ? cached.rows : []; });
   }
 
+  // 24시간 합계(거래량·USDT 거래대금). 빠진 값은 0이 아니라 null로 둔다.
+  function dayTotal(value) {
+    return value == null || value === '' || !isFinite(Number(value)) ? null : Number(value);
+  }
   function binanceSymbolItem(pair, quotesOnly) {
     var symbol = pair[0];
     var q = encodeURIComponent(symbol);
@@ -583,6 +587,8 @@
         markPrice: res[1] ? Number(res[1].markPrice) : null,
         fundingRate: res[1] ? Number(res[1].lastFundingRate) : null,
         quoteAsset: 'USDT',
+        volume: dayTotal(ticker.volume),
+        tradeValue: dayTotal(ticker.quoteVolume),
         tradeTime: tradeVerified ? tradeTime : null,
         receivedAt: new Date(now).toISOString(),
         statsWindowEndAt: Number(ticker.closeTime) || null,
