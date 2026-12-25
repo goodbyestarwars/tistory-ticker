@@ -223,7 +223,8 @@ def _fetch(api_key, start_date, end_date):
     total_pages = max(1, total_pages)
     range_key = (start_date, end_date)
     with _dart_page_lock:
-        state = _dart_page_states.setdefault(range_key, {'next': 2, 'rows': {}})
+        # 나머지 페이지를 받는 중이거나 받다 실패해도 calendar_health가 이 상태를 읽는다. 아는 값을 처음부터 채운다.
+        state = _dart_page_states.setdefault(range_key, {'next': 2, 'rows': {}, 'partial': total_pages > 1, 'totalPages': total_pages})
         next_page = state['next'] if state['next'] <= total_pages else 2
     last_page = min(total_pages, next_page + DART_LIST_MAX_PAGES - 2)
     if total_pages > 1 and next_page <= last_page:
