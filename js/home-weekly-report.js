@@ -7,7 +7,7 @@
   'use strict';
 
   var API_URL = 'https://goodbyestar.cloud/weekly-report';
-  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261226-coin-strip';
+  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261226-coin-pick';
   var LOCAL_CACHE_KEY = 'tistoryTicker:weeklyReport:v5';
   var ANALYSIS_URL = 'https://goodbyestar.cloud/weekly-analysis';
   var ANALYSIS_CACHE_KEY = 'tistoryTicker:weeklyAnalysis:v1';
@@ -250,7 +250,7 @@
     if (global.CryptoMarket && global.CryptoMarket.fetchKrwMarket) return Promise.resolve(global.CryptoMarket);
     if (!coinModuleJob) coinModuleJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261226-coin-strip';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261226-coin-pick';
       script.onload = function () {
         if (global.CryptoMarket && global.CryptoMarket.fetchKrwMarket) resolve(global.CryptoMarket);
         else { coinModuleJob = null; reject(new Error('crypto module contract')); }
@@ -280,24 +280,24 @@
     if (num(value) == null) return '미제공';
     return value >= 1e12 ? global.NineUI.number(value / 1e12, {digits:1}) + '조' : value >= 1e8 ? global.NineUI.number(value / 1e8, {digits:0}) + '억' : '1억 미만';
   }
-  function coinBoardRows(rows, sort) {
+  function coinBoardRows(rows, sort, limit) {
     var list = rows.slice();
     if (sort !== 'value') list = list.filter(function (row) {
       return row.tradeValue >= COIN_MIN_TRADE && num(row.changeRate) != null && (sort === 'up' ? row.changeRate > 0 : row.changeRate < 0);
     });
     return list.sort(function (a, b) {
       return sort === 'up' ? b.changeRate - a.changeRate : sort === 'down' ? a.changeRate - b.changeRate : (b.tradeValue || 0) - (a.tradeValue || 0);
-    }).slice(0, COIN_ROWS);
+    }).slice(0, limit || COIN_ROWS);
   }
   function coinBoardMarkup(board) {
     var rows = coinBoardRows(board.rows, board.sort);
     var head = '<span class="wd-cb-head" aria-hidden="true"><span>코인</span><span>현재가(원)</span><span>등락률</span><span>거래대금</span></span>';
-    return '<section class="wd-panel wd-coin-board"><header class="wd-cb-top"><h3 class="ui-section-title">가상자산</h3>'
+    return '<section class="wd-coin-board"><header class="wd-cb-top"><h3 class="ui-section-title">가상자산</h3>'
       + '<small role="status">빗썸' + (board.at ? ' · ' + escapeHtml(kstTime(board.at)) + (board.failed ? ' · 갱신 지연' : '') : '') + '</small>'
       + '<div class="wd-cb-sort" role="group" aria-label="정렬">' + COIN_SORTS.map(function (item) {
         return '<button type="button" data-coin-sort="' + item[0] + '" aria-pressed="' + (item[0] === board.sort) + '">' + item[1] + '</button>';
       }).join('') + '</div></header>'
-      + (rows.length ? '<div class="wd-cb-heads">' + head + head + '</div><ol class="wd-cb-list" style="--cb-rows:' + Math.ceil(rows.length / 2) + '">' + rows.map(function (row) {
+      + (rows.length ? '<div class="wd-cb-heads">' + head + '</div><ol class="wd-cb-list">' + rows.map(function (row) {
         return '<li class="wd-cb-row' + (row.symbol === board.coin ? ' is-on' : '') + '" data-coin="' + escapeHtml(row.symbol) + '"><button type="button" class="wd-cb-name" aria-pressed="' + (row.symbol === board.coin) + '" aria-label="' + escapeHtml(row.name) + ' 차트 보기"><strong>' + escapeHtml(row.name) + '</strong>' + (row.name === row.symbol ? '' : '<small>' + escapeHtml(row.symbol) + '</small>') + '</button>'
           + '<b class="wd-cb-price">' + coinPrice(row.price) + '</b><b class="wd-cb-rate ' + signClass(row.changeRate) + '">' + (num(row.changeRate) == null ? '미제공' : signed(row.changeRate)) + '</b>'
           + '<span class="wd-cb-value">' + coinTradeValue(row.tradeValue) + '</span></li>';
@@ -309,9 +309,9 @@
   var tokenBoard = {pairs:[], quotes:{}, live:{}, at:null, failed:false, pending:true};
   function tokenBoardMarkup(board) {
     var head = '<span class="wd-cb-head" aria-hidden="true"><span>종목</span><span>현재가(USDT)</span><span>등락률</span><span>체결</span></span>';
-    return '<section class="wd-panel wd-coin-board wd-token-board"><header class="wd-cb-top"><h3 class="ui-section-title">한국 종목 선물</h3><small role="status">바이낸스'
+    return '<section class="wd-coin-board wd-token-board"><header class="wd-cb-top"><h3 class="ui-section-title">한국 종목 선물</h3><small role="status">바이낸스'
       + (board.at ? ' · ' + escapeHtml(kstTime(board.at)) + (board.failed ? ' · 갱신 지연' : '') : '') + '</small></header>'
-      + (board.pairs.length ? '<div class="wd-cb-heads">' + head + head + '</div><ol class="wd-cb-list" style="--cb-rows:' + Math.ceil(board.pairs.length / 2) + '">' + board.pairs.map(function (pair) {
+      + (board.pairs.length ? '<div class="wd-cb-heads">' + head + '</div><ol class="wd-cb-list">' + board.pairs.map(function (pair) {
         var row = board.quotes[pair[0]], rate = row && num(row.changeRate), traded = row && Number(row.tradeTime);
         return '<li class="wd-cb-row" data-token="' + escapeHtml(pair[0]) + '"><span class="wd-cb-name"><strong>' + escapeHtml(pair[1]) + '</strong></span>'
           + '<b class="wd-cb-price">' + (row ? global.NineUI.number(row.price, {digits:2}) : '미수신') + '</b><b class="wd-cb-rate ' + signClass(rate) + '">' + (rate == null ? '-' : signed(rate)) + '</b>'
@@ -339,8 +339,52 @@
   }
   // 주요 코인 줄(2026-12-26): 미국 탭 지수 줄과 같은 모양에 코인을 넣는다. 시세는 시세판과 같은 응답, 선은 빗썸 최근 20일 종가(한 시간에 한 번)다.
   // 비회원 홈에서도 써야 해서 대시보드 안에만 있는 skin-main.js homeTickerSpark를 부르지 못하고 같은 모양으로 그린다.
-  var STRIP_COINS = [['BTC','비트코인'],['ETH','이더리움'],['XRP','엑스알피'],['SOL','솔라나'],['USDT','테더'],['DOGE','도지코인'],['ADA','에이다'],['TRX','트론'],['LINK','체인링크'],['XLM','스텔라루멘']];
-  var coinCloses = {}, coinClosesAt = {};
+  // 구성(사용자 승인 2026-12-26): 고정 5개 + 빗썸 최근 30일 거래대금 중앙값이 큰 5개. 하루(KST) 한 번 다시 뽑는다.
+  // 후보는 24시간 거래대금 상위 30개. 상장 30일이 안 된 코인과 달러 연동 코인은 뺀다. 한 건이라도 못 받으면 이전 구성을 유지한다.
+  var FIXED_COINS = [['BTC','비트코인'],['ETH','이더리움'],['USDT','테더'],['DOGE','도지코인'],['TRUMP','오피셜트럼프']];
+  var COIN_PICK_KEY = 'home_coin_picks_v1', COIN_PICKS = 5, COIN_CANDIDATES = 30;
+  var coinPicks = {day:'', list:[['XRP','엑스알피'],['WLD','월드코인'],['SOL','솔라나'],['ENA','에테나'],['O','오원익스체인지']]};
+  try {
+    var savedPicks = JSON.parse(localStorage.getItem(COIN_PICK_KEY) || 'null');
+    if (savedPicks && Array.isArray(savedPicks.list) && savedPicks.list.length === COIN_PICKS) coinPicks = savedPicks;
+  } catch (error) { /* 저장소 차단: 기본 구성 */ }
+  var coinHistory = {}, coinHistoryAt = {}, coinPickTriedAt = 0;
+  function kstDay() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
+  function stripCoins() { return FIXED_COINS.concat(coinPicks.list); }
+  function median(values) { var list = values.slice().sort(function (a, b) { return a - b; }), mid = list.length >> 1; return list.length % 2 ? list[mid] : (list[mid - 1] + list[mid]) / 2; }
+  function mean(values) { return values.reduce(function (sum, value) { return sum + value; }, 0) / values.length; }
+  function fetchCoinHistory(symbol) {
+    if (coinHistory[symbol] && Date.now() - coinHistoryAt[symbol] < 3600000) return Promise.resolve(coinHistory[symbol]);
+    return fetchJsonTimeout('https://api.bithumb.com/v1/candles/days?market=KRW-' + encodeURIComponent(symbol) + '&count=31', 8000).then(function (rows) {
+      if (!Array.isArray(rows)) throw new Error('coin candles');
+      var today = kstDay();
+      rows = rows.filter(function (row) { return row && Number(row.trade_price) > 0; });
+      var done = rows.filter(function (row) { return String(row.candle_date_time_kst).slice(0, 10) < today; });   // 오늘 봉은 아직 하루치가 아니다
+      coinHistoryAt[symbol] = Date.now();
+      return coinHistory[symbol] = {
+        closes: rows.slice(0, 20).map(function (row) { return Number(row.trade_price); }).reverse(),
+        value30: done.length >= 30 ? median(done.slice(0, 30).map(function (row) { return Number(row.candle_acc_trade_price) || 0; })) : null,
+        volume9: done.length >= 9 ? mean(done.slice(0, 9).map(function (row) { return Number(row.candle_acc_trade_volume) || 0; })) : null
+      };
+    });
+  }
+  function refreshCoinPicks(rows) {
+    if (coinPicks.day === kstDay() || !rows.length || Date.now() - coinPickTriedAt < 300000) return Promise.resolve();
+    coinPickTriedAt = Date.now();
+    var fixed = FIXED_COINS.map(function (coin) { return coin[0]; });
+    var pool = coinBoardRows(rows, 'value', COIN_CANDIDATES).filter(function (row) { return fixed.indexOf(row.symbol) < 0 && !/USD/.test(row.symbol); });
+    return Promise.all(pool.map(function (row) { return fetchCoinHistory(row.symbol); })).then(function (histories) {
+      var list = pool.map(function (row, i) { return {coin:[row.symbol, row.name.replace(/\[.*?\]/g, '')], value:histories[i].value30}; })
+        .filter(function (item) { return item.value > 0; }).sort(function (a, b) { return b.value - a.value; }).slice(0, COIN_PICKS).map(function (item) { return item.coin; });
+      if (list.length < COIN_PICKS) return;
+      coinPicks = {day: kstDay(), list: list};
+      try { localStorage.setItem(COIN_PICK_KEY, JSON.stringify(coinPicks)); } catch (error) { /* 저장이 막혀도 이번 화면에는 쓴다 */ }
+    }).catch(function () { /* 이전 구성 유지, 5분 뒤 다시 */ });
+  }
+  function coinVolumeBadge(row, history) {
+    if (!row || !(num(row.volume) > 0) || !history || !(history.volume9 > 0)) return '';
+    return '<small class="wd-cs-volume" title="최근 24시간 거래량을 앞선 9일 하루 평균 100%로 비교">거래량 평소의 ' + Math.round(row.volume / history.volume9 * 100) + '%</small>';
+  }
   function coinSpark(closes, price, rate) {
     var values = (closes || []).slice();
     if (values.length < 2) return '';
@@ -353,34 +397,31 @@
       + '<polyline points="' + values.map(function (value, i) { return (i * 100 / (values.length - 1)).toFixed(1) + ',' + y(value); }).join(' ') + '"/></svg>';
   }
   function coinStripMarkup(rows) {
-    return STRIP_COINS.map(function (coin, index) {
+    return stripCoins().map(function (coin, index) {
+      var history = coinHistory[coin[0]];
       var row = rows.filter(function (item) { return item.symbol === coin[0]; })[0], price = row ? row.price : null, rate = row ? num(row.changeRate) : null;
       var change = row ? num(row.change) : null;
       if (change == null && rate != null && rate > -100) change = price - price / (1 + rate / 100);
       var digits = price >= 1000 ? 0 : price >= 100 ? 1 : price >= 1 ? 2 : 4;
-      return '<button type="button" class="wd-cs-item' + (index ? '' : ' is-main') + '" data-coin="' + coin[0] + '" aria-label="' + coin[1] + ' 차트 보기" title="최근 20일 종가 · 점선은 오전 0시 가격">'
-        + '<span class="wd-cs-chart">' + coinSpark(coinCloses[coin[0]], price, rate) + '</span><span class="wd-cs-text"><b>' + coin[1] + '</b><strong>' + (price == null ? '-' : coinPrice(price)) + '</strong>'
+      return '<button type="button" class="wd-cs-item' + (index ? '' : ' is-main') + '" data-coin="' + escapeHtml(coin[0]) + '" aria-label="' + escapeHtml(coin[1]) + ' 차트 보기" title="최근 20일 종가 · 점선은 오전 0시 가격">'
+        + '<span class="wd-cs-chart">' + coinSpark(history && history.closes, price, rate) + '</span><span class="wd-cs-text"><b>' + escapeHtml(coin[1]) + coinVolumeBadge(row, history) + '</b><strong>' + (price == null ? '-' : coinPrice(price)) + '</strong>'
         + '<em class="' + signClass(rate) + '">' + (change == null ? '-' : (change > 0 ? '+' : change < 0 ? '−' : '') + (change ? global.NineUI.number(Math.abs(change), {digits:digits}) : '0') + (rate == null ? '' : ' (' + Math.abs(rate).toFixed(2) + '%)')) + '</em></span></button>';
     }).join('');
   }
   function paintCoinStrip(mount) {
     var host = mount.querySelector('[data-coin-strip]');
     if (!host) return;
+    // 한국·미국 탭 지수 창에서 손잡이로 정한 크기(js/home-widgets.js)를 같이 따른다.
+    try { var pct = Number(localStorage.getItem('home_ticker_size_pct_v1')); if (pct >= 80 && pct <= 220 && host.style) host.style.setProperty('--tz', pct / 100); } catch (error) { /* 기본 크기 */ }
     var active = document.activeElement, coin = active && host.contains(active) && active.getAttribute('data-coin');
     host.innerHTML = coinStripMarkup(coinBoard.rows);
     var next = coin && host.querySelector('[data-coin="' + coin + '"]');
     if (next) next.focus({preventScroll:true});
   }
-  function loadCoinCloses(mount) {
-    var due = STRIP_COINS.filter(function (coin) { return !coinClosesAt[coin[0]] || Date.now() - coinClosesAt[coin[0]] > 3600000; });
-    if (!due.length) return Promise.resolve();
-    return Promise.all(due.map(function (coin) {
-      coinClosesAt[coin[0]] = Date.now();
-      return fetchJsonTimeout('https://api.bithumb.com/v1/candles/days?market=KRW-' + coin[0] + '&count=20').then(function (rows) {
-        var closes = rows.map(function (row) { return Number(row.trade_price); }).filter(function (value) { return value > 0; }).reverse();
-        if (closes.length > 1) coinCloses[coin[0]] = closes;
-      }).catch(function () { coinClosesAt[coin[0]] = 0; });
-    })).then(function () { if (document.body.contains(mount)) paintCoinStrip(mount); });
+  function loadCoinStrip(mount) {
+    return refreshCoinPicks(coinBoard.rows).then(function () {
+      return Promise.all(stripCoins().map(function (coin) { return fetchCoinHistory(coin[0]).catch(function () { return null; }); }));
+    }).then(function () { if (document.body.contains(mount)) paintCoinStrip(mount); });
   }
   function paintCoinBoard(mount) {
     paintCoinStrip(mount);
@@ -390,7 +431,10 @@
     // 30초 갱신이 정렬·코인 버튼의 키보드 초점을 빼앗지 않게 한다.
     var active = document.activeElement, sort = active && list.contains(active) && active.getAttribute('data-coin-sort');
     var row = active && list.contains(active) && active.closest('[data-coin]'), coin = row && row.getAttribute('data-coin');
+    var scroller = list.querySelector('.wd-cb-list'), top = scroller && list.__coinSort === coinBoard.sort ? scroller.scrollTop : 0;
     list.innerHTML = coinBoardMarkup(coinBoard);
+    list.__coinSort = coinBoard.sort;
+    if (top && (scroller = list.querySelector('.wd-cb-list'))) scroller.scrollTop = top;
     mount.hidden = false;
     var next = sort ? list.querySelector('[data-coin-sort="' + sort + '"]') : coin ? list.querySelector('[data-coin="' + coin + '"] button') : null;
     if (next) next.focus({preventScroll:true});
@@ -443,14 +487,13 @@
         if (chart) chart.scrollIntoView({block: 'start', inline: 'nearest', behavior: 'smooth'});
       });
       mount.innerHTML = '<section class="wd-panel wd-coin-strip" data-coin-strip aria-label="주요 코인 · 최근 20일 흐름"></section>'
-        + '<section class="wd-panel wd-coin-chart nine-crypto-scope" data-coin-chart aria-label="코인 차트" hidden></section><div data-token-list></div><div data-coin-list></div>';
+        + '<section class="wd-panel wd-coin-chart nine-crypto-scope" data-coin-chart aria-label="코인 차트" hidden></section><section class="wd-panel wd-market-pair"><div data-token-list></div><div data-coin-list></div></section>';
       paintCoinBoard(mount);
     }
-    loadCoinCloses(mount);
     loadTokenBoard(mount);
     return coinModule().then(function (module) { return module.fetchKrwMarket(); }).then(function (market) {
       coinBoard.rows = market.rows; coinBoard.at = market.at; coinBoard.failed = false;
-    }).catch(function () { coinBoard.failed = true; }).then(function () { paintCoinBoard(mount); });
+    }).catch(function () { coinBoard.failed = true; }).then(function () { paintCoinBoard(mount); loadCoinStrip(mount); });
   }
 
   var newsCarousel = null;
