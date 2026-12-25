@@ -1571,6 +1571,7 @@
       low: data && (data.low != null ? data.low : data.day_low),
       volume: data && (data.volume != null ? data.volume : data.acc_trde_qty),
       marketCap: data && (data.market_cap != null ? data.market_cap : data.marketCap),
+      industry: data && data.industry,
       week52High: data && (data.week52_high != null ? data.week52_high : data.week52High),
       week52Low: data && (data.week52_low != null ? data.week52_low : data.week52Low),
       open: data && (data.open != null ? data.open : data.open_price),

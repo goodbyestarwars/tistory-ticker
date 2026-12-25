@@ -5,6 +5,13 @@
 - 검증: 실제 카드 함수로 만든 견본 8장에서 두 선의 높이가 각각 한 값(1536·375px), 관련 시험 수정 전후 비교.
 - 배포: master → Pages.
 
+## 2026-12-26 KST — MY 미국 종목 시가총액 오류 수정, 회전율·업종 표시(사용자 지적)
+- 원인: `us_stocks.py`가 KIS 현재가상세의 `mcap`(자본금)을 시가총액 `tomv`보다 먼저 읽었다(엔비디아 $24,000,000). 화면은 미국 시총을 믿지 못해 회전율을 비웠고 업종은 항상 '-'였다.
+- 서버: 시총은 `tomv`만 쓰고 상장주수×현재가와 2% 안에서 맞을 때만 내보낸다. 업종은 `e_icod`. 프리·애프터장(Yahoo 시세)은 KIS 상장주수·업종을 종목당 6시간 기억해 채운다.
+- 화면: 미국 시총을 $T/$B로 표기, 회전율 계산, 업종은 홈 종목판 분류(`HomeRealtimeTable.usSectorFor`) 우선·없으면 서버 업종.
+- 검증: `test_us_stocks.py` 시험 추가, JS·Python 관련 시험 수정 전후 비교.
+- 배포: master → Pages·VM.
+
 ## 2026-12-26 KST — 떠 있는 메모 위젯(연필 버튼) 제거(사용자 지시)
 - 삭제: `js/memo-widget.js`, `css/memo-widget.css`, `skin-main.js` 로더, 관련 CSS, 화면 권한의 `메모` 항목(`access_policy.py`·`access-gate.js`). 저장된 정책의 옛 `memo` 값은 읽을 때 무시된다.
 - 유지: 차트 메모(핀, `js/chart-memo.js`)와 `/memo` API. 둘은 `user_memos` 표를 함께 썼다.
