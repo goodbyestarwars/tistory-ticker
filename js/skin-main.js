@@ -442,7 +442,7 @@ function loadMobileTabs() {
   if (!window.matchMedia || !window.matchMedia('(max-width: 720px)').matches) return;
   if (document.querySelector('script[data-mobile-tabs]')) return;
   var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-  var version = '20261226-ticker-kr';
+  var version = '20261226-coin-strip';
   var link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = ASSET_BASE + 'css/home-mobile-tabs.css?v=' + version;
@@ -989,7 +989,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       {
         key: 'crypto', badge: '가상자산 시세', label: '가상자산', slug: 'crypto-market',
         mountIds: ['crypto-market'], globalName: 'CryptoMarket',
-        script: ASSET_BASE + 'js/crypto-market.js?v=20261226-ticker-kr',
+        script: ASSET_BASE + 'js/crypto-market.js?v=20261226-coin-strip',
         styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-etf-tab',
           ASSET_BASE + 'css/crypto-market.css?v=20261025-tab-explainers', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -1290,7 +1290,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
     var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261223-restore';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
-  var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261226-ticker-kr';
+  var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261226-coin-strip';
 
     function isWeekendReportWindow() {
       // 주말 리포트도 홈 자동 시장 선택과 같은 MarketHours 휴장 창을 따른다.
@@ -2194,13 +2194,10 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           var model = models[index];
           if (model.last) tickerVolumes[symbol] = { index100: model.last.index100, at: model.last.at, day: model.last.day, short: model.last.short };
           var saved = tickerVolumes[symbol];
-          // coinBox: 가상자산 탭의 지수 줄(대시보드 밖에 있다)
-          [dashboardSection, renderTickerVolumes.coinBox].forEach(function (root) {
-          var text = root && root.querySelector('[data-ticker-symbol="' + symbol + '"] .home-ticker-text b');
-          if (!text) return;
-          var line = text.querySelector('[data-ticker-volume]');
+          var text = dashboardSection.querySelector('[data-ticker-symbol="' + symbol + '"] .home-ticker-text b');
+          var line = text && text.querySelector('[data-ticker-volume]');
           if (line) line.remove();
-          if (!saved || typeof saved.index100 !== 'number' || !isFinite(saved.index100) || !isFinite(saved.at)) return;
+          if (!text || !saved || typeof saved.index100 !== 'number' || !isFinite(saved.index100) || !isFinite(saved.at)) return;
           var time = new Date(saved.at + 9 * 3600000).toISOString(), today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
           var label = (time.slice(0, 10) === today ? '' : Number(time.slice(5, 7)) + '/' + Number(time.slice(8, 10)) + ' ') + time.slice(11, 16);
           if (saved.day) label = Number(saved.day.slice(5, 7)) + '/' + Number(saved.day.slice(8, 10)) + (saved.short ? ' 단축' : '');
@@ -2215,7 +2212,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
             line.appendChild(stampNode);
           }
           text.appendChild(line);
-          });
         });
       });
       try { localStorage.setItem(TICKER_VOLUME_KEY, JSON.stringify(tickerVolumes)); } catch (error) { /* 저장이 막혀도 표시는 그대로 */ }
@@ -3311,28 +3307,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (HOME_TICKER_CHARTS[symbol]) return '/page/stock-search?code=' + encodeURIComponent(HOME_TICKER_CHARTS[symbol]);
       return '/pages/kospi-futures?tab=' + (symbol.indexOf('KOSPI200_') === 0 ? 'domestic' : 'global');
     }
-    // lastClose: 시세가 비면(CME 휴장 등) 마지막 일봉 종가를 날짜와 함께 보인다. 가상자산 탭만 쓴다.
-    function homeTickerMarkup(bySymbol, market, lastClose) {
-      return HOME_TICKER[market].map(function (symbol, index) {
-        var item = bySymbol[symbol] || {};
-        var price = homeNum(item.price), change = homeNum(item.change), rate = homeNum(item.change_rate), closeDay = '';
-        if (price == null && lastClose) {
-          var closes = (item.chart || []).filter(function (row) { return homeNum(row && row.close) > 0; }).slice(-2);
-          var last = closes[closes.length - 1], digits = last ? String(last.date || '').replace(/\D/g, '') : '';
-          if (closes.length === 2 && digits.length >= 8) {
-            price = homeNum(last.close); change = price - homeNum(closes[0].close); rate = change / homeNum(closes[0].close) * 100;
-            closeDay = Number(digits.slice(4, 6)) + '/' + Number(digits.slice(6, 8)) + ' 종가';
-          }
-        }
-        var sign = change > 0 ? '+' : change < 0 ? '−' : '';
-        return '<a class="home-ticker-item' + (index ? '' : ' is-main') + '" href="' + homeTickerHref(symbol) + '" data-ticker-symbol="' + symbol + '" title="최근 20거래일 종가 · 점선은 전일 종가">'
-          + '<span class="home-ticker-chart">' + homeTickerSpark(item.chart, price, change) + '</span>'
-          + '<span class="home-ticker-text"><b>' + HOME_TICKER_NAMES[symbol] + (closeDay ? '<small class="home-ticker-close">' + closeDay + '</small>' : '') + '</b>'
-          + '<strong>' + (price == null ? '-' : price.toLocaleString('ko-KR', { maximumFractionDigits: 2 })) + '</strong>'
-          + '<em class="' + homeTone(change) + '">' + (change == null || rate == null ? '-'
-            : sign + Math.abs(change).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + ' (' + Math.abs(rate).toFixed(2) + '%)') + '</em></span></a>';
-      }).join('');
-    }
     function renderHomeTicker(bySymbol, market) {
       var grid = dashboardSection.querySelector('.home-widget-grid');
       if (!grid || selectedPanel) return;
@@ -3345,25 +3319,19 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         grid.insertBefore(box, grid.firstChild);
       }
       box.setAttribute('data-market', market === 'us' ? 'us' : 'domestic');
-      box.innerHTML = homeTickerMarkup(bySymbol, market === 'us' ? 'us' : 'domestic');
+      box.innerHTML = HOME_TICKER[market === 'us' ? 'us' : 'domestic'].map(function (symbol, index) {
+        var item = bySymbol[symbol] || {};
+        var price = homeNum(item.price), change = homeNum(item.change), rate = homeNum(item.change_rate);
+        var sign = change > 0 ? '+' : change < 0 ? '−' : '';
+        return '<a class="home-ticker-item' + (index ? '' : ' is-main') + '" href="' + homeTickerHref(symbol) + '" data-ticker-symbol="' + symbol + '" title="최근 20거래일 종가 · 점선은 전일 종가">'
+          + '<span class="home-ticker-chart">' + homeTickerSpark(item.chart, price, change) + '</span>'
+          + '<span class="home-ticker-text"><b>' + HOME_TICKER_NAMES[symbol] + '</b>'
+          + '<strong>' + (price == null ? '-' : price.toLocaleString('ko-KR', { maximumFractionDigits: 2 })) + '</strong>'
+          + '<em class="' + homeTone(change) + '">' + (change == null || rate == null ? '-'
+            : sign + Math.abs(change).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + ' (' + Math.abs(rate).toFixed(2) + '%)') + '</em></span></a>';
+      }).join('');
       renderTickerVolumes();
     }
-    // 가상자산 탭의 지수 줄(2026-12-26 사용자 지시: 코인 차트 자리를 미국 탭과 같은 지수 줄로). 같은 /futures 응답·그리기를 쓰고 1분에 한 번만 받는다.
-    var coinTickerAt = 0;
-    window.HomeIndexTicker = { fill: function (box) {
-      if (!box || (box.innerHTML && Date.now() - coinTickerAt < 55000)) return Promise.resolve();
-      coinTickerAt = Date.now(); renderTickerVolumes.coinBox = box;
-      return fetchHomeIndexItems().then(function (items) {
-        var bySymbol = {};
-        (items || []).forEach(function (item) { if (item && item.symbol) bySymbol[item.symbol] = item; });
-        if (!Object.keys(bySymbol).length) throw new Error('index ticker empty');
-        box.innerHTML = homeTickerMarkup(bySymbol, 'us', true);
-        renderTickerVolumes();
-      }).catch(function () {
-        coinTickerAt = 0;
-        if (!box.innerHTML) box.innerHTML = '<p class="wd-empty">지수를 불러오지 못했습니다. 30초 뒤 다시 시도합니다.</p>';
-      });
-    } };
 
     function renderHomeIndices(items) {
       var session = homeMarketSession();
@@ -3485,12 +3453,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           renderHomeDayFutures(homeDayFutureQuote, false); })
         .catch(function () { /* 이력 로딩 실패 시 기존 최근 자료로 시세 화면을 유지한다. */ });
     }
-    function fetchHomeIndexItems() {
-      return window.QuickIndices && typeof window.QuickIndices.fetchFutures === 'function'
-        ? window.QuickIndices.fetchFutures()
-        : fetchHomeJson('https://goodbyestar.cloud/futures?symbols=KOSPI%2CKOSDAQ%2CNASDAQ_INDEX%2CSP500_INDEX%2CNASDAQ100%2CSP500%2CDOW%2CKOSPI200_DAY%2CKOSPI200_NIGHT%2CVIX%2CWTI%2CGOLD%2CUSDKRW%2CUS10Y%2CBTC%2CSOX%2CQQQ%2CSPY%2CSOXX%2CDIA%2CIWM%2CSCHD%2CTLT%2CGLD&stored_only=true', 12000)
-          .then(function (data) { return data && data.data ? data.data : []; });
-    }
     function loadHomeIndices() {
       var session = homeMarketSession();
       var wantsIndices = panelWants('market', 'index1', 'index2', 'index3');
@@ -3498,7 +3460,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       applyHomeMarketSession(session);
       if (session.market === 'domestic' && panelWants('day')) loadHomeDayFutures();
       if (session.closed || !wantsIndices) return;
-      fetchHomeIndexItems().then(renderHomeIndices).catch(function () {
+      var request = window.QuickIndices && typeof window.QuickIndices.fetchFutures === 'function'
+        ? window.QuickIndices.fetchFutures()
+        : fetchHomeJson('https://goodbyestar.cloud/futures?symbols=KOSPI%2CKOSDAQ%2CNASDAQ_INDEX%2CSP500_INDEX%2CNASDAQ100%2CSP500%2CDOW%2CKOSPI200_DAY%2CKOSPI200_NIGHT%2CVIX%2CWTI%2CGOLD%2CUSDKRW%2CUS10Y%2CBTC%2CSOX%2CQQQ%2CSPY%2CSOXX%2CDIA%2CIWM%2CSCHD%2CTLT%2CGLD&stored_only=true', 12000)
+          .then(function (data) { return data && data.data ? data.data : []; });
+      request.then(renderHomeIndices).catch(function () {
         ['primary', 'secondary'].forEach(function (slot) {
           var card = homeIndexCard(slot);
           if (!card) return;

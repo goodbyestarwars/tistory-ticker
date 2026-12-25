@@ -3,11 +3,11 @@ require('./helpers/common_runtime');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve();};
 const EXPORT=/global\.HomeWeeklyReport = \{ init: init, syncContent: syncContent[^}]*\};/;
-function fixture(market,ticker){
+function fixture(market){
   const intervals=[],mount={innerHTML:'',addEventListener:(name,fn)=>{mount[name]=fn;},contains:()=>false,querySelector:()=>null};
   const root={hidden:false,classList:{add(){}},innerHTML:'',querySelector:s=>s==='[data-hwr-live]'?mount:null};
   const document={hidden:false,body:{contains:()=>true},querySelector:()=>null,addEventListener(){},removeEventListener(){}};
-  const state={market,calls:0},window={CryptoMarket:{fetchKrwMarket:()=>{state.calls++;return state.market();},fetchTokenQuotes:()=>state.tokens?state.tokens():new Promise(()=>{})},HomeIndexTicker:ticker};
+  const state={market,calls:0},window={CryptoMarket:{fetchKrwMarket:()=>{state.calls++;return state.market();},fetchTokenQuotes:()=>state.tokens?state.tokens():new Promise(()=>{})},NineHttp:{json:async url=>{assert.match(url,/api\.bithumb\.com\/v1\/candles\/days\?market=KRW-\w+&count=20$/);return [{trade_price:66800000},{trade_price:66000000},{trade_price:65000000}];}}};
   const context={window,document,URL,AbortController,setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{intervals.push(fn);return 1;},clearInterval(){},fetch:()=>{throw Error('unexpected request');}};
   vm.runInNewContext(fs.readFileSync('js/home-weekly-report.js','utf8').replace(EXPORT,'global.HomeWeeklyReport = {live:loadWeekendLive,render:render,rows:coinBoardRows};'),context);
   return {api:window.HomeWeeklyReport,mount,root,document,intervals,state};
@@ -68,9 +68,9 @@ test('switch label is 가상자산 while the stored selection value stays closed
   const main=fs.readFileSync('js/skin-main.js','utf8');
   assert.match(main,/data-home-market-switch="closed"[^\n]*?<span>가상자산<\/span><\/button>/);assert.doesNotMatch(main,/<span>휴장<\/span>/);
 });
-function board(tokens,ticker){
-  const slots={};['[data-coin-ticker]','[data-token-list]','[data-coin-list]','[data-coin-chart]'].forEach(k=>{slots[k]={innerHTML:'',hidden:k==='[data-coin-chart]',contains:()=>false,querySelector:()=>null};});
-  const f=fixture(async()=>({rows:ROWS,at:0}),ticker);f.mount.querySelector=s=>slots[s]||null;f.state.tokens=tokens;return Object.assign(f,{slots});
+function board(tokens){
+  const slots={};['[data-coin-strip]','[data-token-list]','[data-coin-list]','[data-coin-chart]'].forEach(k=>{slots[k]={innerHTML:'',hidden:k==='[data-coin-chart]',contains:()=>false,querySelector:()=>null};});
+  const f=fixture(async()=>({rows:ROWS,at:0}));f.mount.querySelector=s=>slots[s]||null;f.state.tokens=tokens;return Object.assign(f,{slots});
 }
 test('Korean stocks on Binance show USDT prices, keep the last value as 지연 and never wait for or block coins',async()=>{
   const pairs=[['SAMSUNGUSDT','삼성전자'],['NAVERUSDT','NAVER'],['KODEX200USDT','KODEX 200']];
@@ -82,11 +82,13 @@ test('Korean stocks on Binance show USDT prices, keep the last value as 지연 a
   f.state.tokens=async()=>{throw Error('451');};await f.api.live(f.root);await flush();html=f.slots['[data-token-list]'].innerHTML;
   assert.match(html,/165\.5/);assert.match(html,/지연</);assert.match(html,/갱신 지연/);assert.match(f.slots['[data-coin-list]'].innerHTML,/66,845,000/);
 });
-test('index strip replaces the default coin chart; the chart stays closed until a coin is pressed',async()=>{
-  const filled=[],f=board(async()=>({symbols:[],items:[]}),{fill:box=>{filled.push(box);}});await f.api.live(f.root);await flush();
-  assert.match(f.mount.innerHTML,/data-coin-ticker[\s\S]*data-token-list[\s\S]*data-coin-chart[^>]*hidden[\s\S]*data-coin-list/);
-  assert.equal(filled[0],f.slots['[data-coin-ticker]']);assert.equal(f.slots['[data-coin-chart]'].hidden,true);
-  const main=fs.readFileSync('js/skin-main.js','utf8');assert.match(main,/window\.HomeIndexTicker = \{ fill:/);assert.match(main,/homeTickerMarkup\(bySymbol, 'us', true\)/);
+test('top strip holds coins only, works for guests, and the big chart opens on press',async()=>{
+  const f=board(async()=>({symbols:[],items:[]}));await f.api.live(f.root);await flush();const strip=f.slots['[data-coin-strip]'].innerHTML;
+  assert.match(f.mount.innerHTML,/data-coin-strip[\s\S]*data-coin-chart[^>]*hidden[\s\S]*data-token-list[\s\S]*data-coin-list/);
+  assert.equal((strip.match(/class="wd-cs-item/g)||[]).length,10);assert.match(strip,/비트코인<\/b><strong>66,845,000<\/strong><em class="is-up">\+681,484 \(1\.03%\)/);
+  assert.match(strip,/이더리움<\/b><strong>-<\/strong><em class="[^"]*">-</);assert.doesNotMatch(strip,/나스닥|코스피|S&P/);
+  assert.match(strip,/<polyline/);assert.equal(f.slots['[data-coin-chart]'].hidden,true);
+  assert.doesNotMatch(fs.readFileSync('js/skin-main.js','utf8'),/HomeIndexTicker/);
 });
 test('footer notice keeps the disclaimer without the terms link',()=>{
   const notice=fs.readFileSync('js/skin-shell.js','utf8').match(/site-footer-notice" role="note">[\s\S]*?<\/p>/)[0];

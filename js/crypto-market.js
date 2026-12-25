@@ -78,7 +78,7 @@
           part.forEach(function (row) {
             if (!row || !/^KRW-/.test(row.market) || !(Number(row.trade_price) > 0)) return;
             var symbol = row.market.slice(4), rate = finite(row.signed_change_rate);
-            rows.push({symbol:symbol, name:names[row.market] || symbol, price:Number(row.trade_price), changeRate:rate == null ? null : rate * 100, tradeValue:finite(row.acc_trade_price_24h)});
+            rows.push({symbol:symbol, name:names[row.market] || symbol, price:Number(row.trade_price), changeRate:rate == null ? null : rate * 100, change:finite(row.signed_change_price), tradeValue:finite(row.acc_trade_price_24h)});
           });
         });
         if (!rows.length) throw new Error('Bithumb ticker empty');
