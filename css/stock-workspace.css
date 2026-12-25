@@ -147,7 +147,7 @@ html.dark #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--dk
   white-space: nowrap;
   cursor: pointer;
 }
-#stock-search.ss-workspace .ssw-tabs button[aria-selected="true"] { border-bottom-color: var(--ui-ink); color: var(--ui-ink); font-weight: 700; }
+#stock-search.ss-workspace .ssw-tabs button[aria-selected="true"] { color: var(--ui-ink); font-weight: 700; }
 #stock-search.ss-workspace .ssw-info-close { display: none; width: 44px; height: 44px; border: 0; background: none; color: var(--ui-muted); font-size: 22px; line-height: 1; cursor: pointer; }
 #stock-search.ss-workspace .ssw-pane { padding: 14px 16px 16px; font-size: 14px; line-height: 1.6; }
 #stock-search.ss-workspace .ssw-pane[hidden] { display: none; }
@@ -230,7 +230,7 @@ html.dark #stock-search.ss-workspace :is(.ssw-drawer-btn, .ssw-info-toggle) { bo
 html.dark #stock-search.ss-workspace :is(.ssw-drawer-btn:hover, .ssw-drawer-btn[aria-expanded="true"], .ssw-drawer li button:hover) { background: var(--dk-inner); }
 html.dark #stock-search.ss-workspace :is(.ssw-drawer, .ssw-info, .ss-summary) { border-color: var(--dk-line); background: var(--dk-card); color: var(--dk-text); }
 html.dark #stock-search.ss-workspace :is(.ssw-drawer li button, .ssw-tabs button[aria-selected="true"], .ssw-head-market, .ssw-error) { color: var(--dk-text); }
-html.dark #stock-search.ss-workspace .ssw-tabs button[aria-selected="true"] { border-bottom-color: var(--dk-text); }
+html.dark #stock-search.ss-workspace .ssw-tabs button[aria-selected="true"] { color: var(--dk-text); }
 html.dark #stock-search.ss-workspace :is(.ssw-tabs button, .ssw-drawer h4, .ssw-drawer li small, .ssw-head-meta, .ssw-state, .ssw-note, .ssw-facts dt, .ssw-table thead th, .ssw-table caption, .ssw-info-close) { color: var(--dk-mute); }
 html.dark #stock-search.ss-workspace :is(.ssw-info-head, .ssw-facts > div, .ssw-table th, .ssw-table td, .ssw-head-market) { border-color: var(--dk-line); }
 html.dark #stock-search.ss-workspace :is(.ssw-drawer-btn, .ssw-info-toggle, .ssw-info-close, .ssw-tabs button, .ssw-mtabs button, .ssw-drawer button):focus-visible { outline-color: var(--dk-text); }

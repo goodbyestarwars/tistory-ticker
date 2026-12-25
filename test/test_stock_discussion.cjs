@@ -63,7 +63,8 @@ async function verify() {
       await page.addStyleTag({ path: path.join(__dirname, '../css/stock-discussion.css') });
       await page.evaluate(() => {
         window.NineUI = { escapeHtml: value => String(value).replaceAll('<', '&lt;') };
-        window.NineHttp = { json: () => Promise.resolve({ data: { content: null } }) };
+        window.NineHttp = { json: url => Promise.resolve({ data: /discussion-identity/.test(url) ? { name: '이전 사용자', password: 'abCD12_-' } : { content: null } }) };
+        window.NineAccess = { ready: Promise.resolve(), isAdmin: () => false, policy: () => ({ authenticated: !window.loggedOut }) };
       });
       await page.addScriptTag({ path: path.join(__dirname, '../js/stock-search-panel.js') });
       await page.addScriptTag({ path: path.join(__dirname, '../js/stock-discussion.js') });
@@ -74,19 +75,27 @@ async function verify() {
     const log = terminal.locator('ol');
     assert.deepEqual(pageErrors, []);
     assert.equal(await terminal.locator('.discussion-terminal-status').count(), 0);
-    assert.equal(await log.locator('li').count(), 3);
-    assert.doesNotMatch(await log.innerText(), /예전 미등록 방 글|영문 포함 상장 코드/);
-    assert.match(await log.locator('li').first().innerText(), /블로그 주인 공개 글/);
-    assert.match(await log.locator('li').nth(1).innerText(), /이전 글/);
-    assert.match(await log.locator('li').last().innerText(), /일반방 글/);
+    assert.equal(await log.locator('li').count(), 6); // 일반방은 전체 글
+    assert.match(await log.innerText(), /\[삼성전자\]/);
+    assert.match(await log.innerText(), /블로그 주인 공개 글/);
     assert.doesNotMatch(await log.innerText(), /주인 비밀 본문/);
     assert.match(await log.innerText(), /일반방 글/);
-    assert.doesNotMatch(await log.innerText(), /첫줄/);
+    assert.match(await log.innerText(), /첫줄/);
+    assert.equal(await page.locator('[data-discussion-clear]').count(), 0);
+    // 이름·비밀번호 칸은 숨기고 로그인 계정 값으로 채운다. 삭제 버튼은 본인 글에만 있다.
+    await page.locator('.discussion-composer').waitFor();
+    assert.equal(await page.locator('.discussion-guest-fields').isVisible(), false);
+    assert.equal(await page.locator('.discussion-guest-fields input[name=name]').inputValue(), '이전 사용자');
+    assert.equal(await log.getByRole('button', { name: '삭제' }).count(), 1);
+    assert.match(await log.locator('li', { has: page.getByRole('button', { name: '삭제' }) }).innerText(), /이전 글/);
+    await page.evaluate(() => { window.loggedOut = true; window.dispatchEvent(new CustomEvent('nineaccess:change')); });
+    assert.equal(await page.locator('.discussion-composer').isVisible(), false);
+    assert.match(await page.locator('.discussion-login-notice').innerText(), /로그인하면 글을 쓸 수 있습니다/);
+    assert.equal(await page.locator('.discussion-guest-fields input[type=password]').inputValue(), '');
+    assert.equal(await log.getByRole('button', { name: '삭제' }).count(), 0);
+    await page.evaluate(() => { window.loggedOut = false; window.dispatchEvent(new CustomEvent('nineaccess:change')); });
+    await page.locator('.discussion-composer').waitFor();
     await page.getByRole('textbox', { name: '메시지' }).fill('일반방 테스트');
-    await page.getByRole('button', { name: '보내기' }).click();
-    assert.equal(await page.getByRole('textbox', { name: '이름' }).evaluate(el => el.validity.valid), false);
-    await page.getByRole('textbox', { name: '이름' }).fill('방문자');
-    await page.getByLabel('비밀번호').fill('test1234');
     await page.getByRole('button', { name: '보내기' }).click();
     assert.equal(await page.getByRole('textbox', { name: '메시지' }).inputValue(), '일반방 테스트');
     await page.getByRole('button', { name: '삼성전자' }).click();
@@ -101,10 +110,10 @@ async function verify() {
     }
     assert.equal(await terminal.locator('.discussion-terminal-poem h2').count(), 0);
     assert.doesNotMatch(await terminal.locator('.discussion-terminal-welcome').innerText(), /회원ID|천리안 가입/);
-    assert.equal(await terminal.locator('.discussion-terminal-etiquette').textContent(), '대화실 이용시 건전한 언어를 사용합시다.');
+    assert.equal(await terminal.locator('.discussion-terminal-etiquette').textContent(), '대화실 이용 시 건전한 언어를 사용합시다.');
     assert.equal(await terminal.locator('.discussion-terminal-welcome').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 128)');
     assert.equal(await terminal.locator('.discussion-terminal-rose').getAttribute('aria-hidden'), 'true');
-    assert.equal(await terminal.locator('.discussion-terminal-modem').textContent(), '56K 로 가느라 좀 느립니다.');
+    assert.equal(await terminal.locator('.discussion-terminal-modem').textContent(), '56K로 가느라 좀 느립니다.');
     assert.equal(await terminal.locator('.discussion-write-note').count(), 0);
     assert.equal(await terminal.locator('.discussion-composer-prompt').textContent(), '> 메시지 입력');
     const message = terminal.locator('.discussion-composer').getByRole('textbox', { name: '메시지' });
@@ -165,7 +174,6 @@ async function verify() {
       await open('?stock=' + invalid);
       await page.waitForURL(url => !url.searchParams.has('stock'));
       assert.equal(await room.innerText(), '일반방');
-      assert.doesNotMatch(await log.innerText(), /예전 미등록 방 글/);
     }
     await open('?view=native');
     assert.equal(await terminal.count(), 1);
@@ -176,11 +184,6 @@ async function verify() {
     await open();
     assert.match(page.url(), /stock=005930/);
     assert.match(await log.innerText(), /첫줄/);
-    assert.equal(await page.getByRole('textbox', { name: '이름' }).inputValue(), '방문자');
-    assert.equal(await page.getByLabel('비밀번호').inputValue(), 'test1234');
-    await page.getByLabel('비밀번호').fill('');
-    await open();
-    assert.equal(await page.getByLabel('비밀번호').inputValue(), '');
   } finally {
     await browser.close();
   }
