@@ -19,7 +19,7 @@ const ROWS=[{symbol:'BTC',name:'비트코인',price:66845000,changeRate:1.03,tra
   {symbol:'NEW',name:'신규',price:10,changeRate:null,tradeValue:null}];
 test('tab holds only the coin board, the two story series and weekly news',()=>{
   const f=fixture(async()=>({rows:ROWS,at:0}));f.api.render(f.root);const html=f.root.innerHTML,at=s=>html.indexOf(s);
-  assert.ok(at('data-hwr-live')>=0&&at('data-hwr-live')<at('data-wd-briefing')&&at('data-wd-briefing')<at('data-wd-stories')&&at('data-wd-stories')<at('data-hwr-themes'));
+  assert.ok(at('data-hwr-live')>=0&&at('data-hwr-live')<at('data-hwr-themes')&&at('data-hwr-themes')<at('data-wd-briefing')&&at('data-wd-briefing')<at('data-wd-stories'));
   assert.doesNotMatch(html,/wd-header|data-hwr-analysis|wd-index|commodit|data-hwr-schedule|바이낸스/);
 });
 test('sorts by trade value, risers and fallers; thin coins never lead the risers',()=>{

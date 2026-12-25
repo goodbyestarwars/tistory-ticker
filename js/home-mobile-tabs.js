@@ -31,9 +31,9 @@
   // 가상자산 탭 그룹(#homeWeeklyReport). 2026-12-25 사용자 지시로 시세판·이야기·뉴스만 남겼다.
   var CLOSED_GROUPS = [
     { key: 'c-coin', label: '가상자산', sel: '.wd-live-panel' },
+    { key: 'c-news', label: '뉴스', sel: '.wd-news-section' },
     // 시장 이야기·경제이야기를 원래 .wd-reading 한 상자에 순서대로 담는다. 둘 다 비면 탭을 숨긴다.
-    { key: 'c-brief', label: '이야기', sel: '.wd-reading', any: ['[data-wd-briefing]', '[data-wd-stories]'] },
-    { key: 'c-news', label: '뉴스', sel: '.wd-news-section' }
+    { key: 'c-brief', label: '이야기', sel: '.wd-reading', any: ['[data-wd-briefing]', '[data-wd-stories]'] }
   ];
   var MODES = {
     // 예전 주소(#tab=story, #tab=c-story)는 묶인 '이야기' 쪽으로 연다.

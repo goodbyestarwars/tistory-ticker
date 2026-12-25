@@ -1,6 +1,6 @@
 /**
  * 홈 '가상자산' 탭(내부 값은 기존 'closed' 그대로). 주말·휴장일에는 MarketHours가 이 탭을 먼저 연다.
- * 2026-12-25 사용자 지시: 코인 차트 · 빗썸 원화 시세판 · 시장 이야기 · 경제이야기 · 이번 주 주요뉴스만 보인다.
+ * 2026-12-25 사용자 지시: 코인 차트 · 빗썸 원화 시세판 · 이번 주 주요뉴스 · 시장 이야기 · 경제이야기만 보인다(뉴스를 이야기보다 먼저: 2026-12-26).
  */
 (function (global) {
   'use strict';
@@ -981,8 +981,8 @@
     restoreContent();
     root.classList.add('weekend-dashboard');
     root.innerHTML = '<div class="wd-live-panel" data-hwr-live></div>'
-      + '<div class="wd-reading" aria-label="시장 이야기와 이야기 시리즈"><section class="wd-panel" data-wd-briefing hidden></section><section class="wd-panel" data-wd-stories hidden></section></div>'
-      + '<section class="wd-news-section" data-hwr-themes>' + newsPanelHeading('') + '<p class="wd-empty">뉴스 확인 중</p></section>';
+      + '<section class="wd-news-section" data-hwr-themes>' + newsPanelHeading('') + '<p class="wd-empty">뉴스 확인 중</p></section>'
+      + '<div class="wd-reading" aria-label="시장 이야기와 이야기 시리즈"><section class="wd-panel" data-wd-briefing hidden></section><section class="wd-panel" data-wd-stories hidden></section></div>';
     loadWeekendLive(root);
     loadWeekendThemes(root);
     syncContent(root);
