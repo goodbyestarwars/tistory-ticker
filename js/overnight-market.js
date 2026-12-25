@@ -460,6 +460,10 @@
     ['HANMIUSDT', '한미반도체'], ['LGELECTRONICSUSDT', 'LG전자'],
     ['NAVERUSDT', 'NAVER'], ['KODEX200USDT', 'KODEX 200']
   ];
+  // 한국 증시와 바로 이어지는 해외 상장 상품(사용자 지시 2026-12-26). 홈·가상자산 화면 목록 끝에 붙는다.
+  var BINANCE_OVERSEAS_KR = [
+    ['EWYUSDT', 'EWY', '한국 대형주 ETF'], ['SKHYUSDT', 'SKHY', 'SK하이닉스 미국주'], ['KORUUSDT', 'KORU', '한국 증시 3배 ETF']
+  ];
   var BINANCE_KLINES_TTL_MS = 30 * 60 * 1000;
   var binanceKlinesCache = {};
 
@@ -593,12 +597,17 @@
     var memo = {at:Date.now(), pending:true};
     memo.promise = binanceGet(BINANCE_FAPI + '/exchangeInfo').then(function (info) {
       if (!info || !Array.isArray(info.symbols)) throw new Error('Binance listings payload');
-      var trading = {};
+      var trading = {}, known = {}, fresh = [];
+      BINANCE_SYMBOLS.forEach(function (pair) { known[pair[0]] = true; });
       info.symbols.forEach(function (row) {
         if (row.status === 'TRADING' && row.quoteAsset === 'USDT'
-          && /^(TRADIFI_)?PERPETUAL$/.test(row.contractType)) trading[row.symbol] = true;
+          && /^(TRADIFI_)?PERPETUAL$/.test(row.contractType)) {
+          trading[row.symbol] = true;
+          // 바이낸스가 한국 주식으로 분류한 새 상품은 한글 이름을 등록하기 전에도 영문 이름으로 바로 보인다.
+          if (row.underlyingType === 'KR_EQUITY' && !known[row.symbol]) fresh.push([row.symbol, row.symbol.replace(/USDT$/, '')]);
+        }
       });
-      return BINANCE_SYMBOLS.filter(function (pair) { return trading[pair[0]]; });
+      return BINANCE_SYMBOLS.concat(fresh, BINANCE_OVERSEAS_KR).filter(function (pair) { return trading[pair[0]]; });
     }).catch(function (error) { if (binanceListingsMemo === memo) binanceListingsMemo = null; throw error; })
       .finally(function () { memo.pending = false; });
     binanceListingsMemo = memo;

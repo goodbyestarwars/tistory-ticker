@@ -665,6 +665,7 @@
     function displayPrice(value) {
       var number = Number(value);
       if (!Number.isFinite(number)) return formatPrice(value);
+      if (options.exactPrice) return formatPrice(number);   // 가상자산: 국내 호가 단위로 맞추지 않는다
       var rounded = options.isUs ? Math.round(number * 100) / 100 : Math.round(number / krxTickSize(number)) * krxTickSize(number);
       return formatPrice(rounded);
     }

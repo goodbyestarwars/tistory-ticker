@@ -142,7 +142,7 @@
     helperJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
       var timeout = setTimeout(function () { reject(new Error('crypto helper timeout')); },10000);
-      script.src = base + 'js/overnight-market.js?v=20261123-public-crypto';
+      script.src = base + 'js/overnight-market.js?v=20261226-coin-stock';
       script.onload = function () { clearTimeout(timeout); global.OvernightMarket && global.OvernightMarket.cryptoTools && global.OvernightMarket.cryptoTools.quoteContractVersion >= 1 ? resolve(global.OvernightMarket) : reject(new Error('crypto helper missing')); };
       script.onerror = function () { clearTimeout(timeout); reject(new Error('crypto helper load')); }; document.head.appendChild(script);
     }).catch(function (error) { helperJob = null; throw error; });
@@ -253,7 +253,7 @@
 
   function tokenRow(pair) {
     var symbol = pair[0], item = tokenItems[symbol], stats = history[symbol] && history[symbol].stats;
-    var row = { id: symbol, group: 'token', name: pair[1], code: symbol.replace(/USDT$/, ''), loading: false, series: [], seriesPending: !history[symbol],
+    var row = { id: symbol, group: 'token', name: pair[1] + (pair[2] ? ' ' + pair[2] : ''), code: symbol.replace(/USDT$/, ''), loading: false, series: [], seriesPending: !history[symbol],
       fmt: function (v) { return fmtNum(v, 2) + ' USDT'; }, axisFmt: function (v) { return fmtNum(v, 2); },
       title: pair[1] + ' 토큰 추이 (USDT)',
       note: '<div class="ibd-ln">국내 주식 이름을 붙인 바이낸스 무기한선물 토큰의 참고 가격입니다. 실제 주식 시세·수급과 다르며 원화로 환산하지 않았습니다.</div>' };

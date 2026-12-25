@@ -227,7 +227,8 @@
   function installRangeButtons(chartElement, code, getData, onData) {
     var parent = chartElement && chartElement.parentElement;
     var isUs = /^US:[A-Z0-9.\-]+$/i.test(code);
-    if (!parent || (!/^[0-9A-Z]{6}$/i.test(code) && !isUs)) return;
+    var isCrypto = /^CRYPTO:[A-Z0-9]+$/i.test(code);   // 처음부터 5년 일봉을 받으므로 추가 조회 없이 기간 버튼을 모두 쓴다
+    if (!parent || (!/^[0-9A-Z]{6}$/i.test(code) && !isUs && !isCrypto)) return;
     var wrap = parent.querySelector('.nine-chart-ranges');
     if (!wrap) {
       wrap = document.createElement('div');
@@ -266,7 +267,7 @@
       if (wrap.dataset.scrollLoading !== '1') delete viewportOverrides[code];
       delete wrap.dataset.scrollLoading;
       delete failedExtended[code];
-      if (!isUs && isExtendedRange(choice) && (!getData() || !getData().extendedHistory)) loadExtended();
+      if (!isUs && !isCrypto && isExtendedRange(choice) && (!getData() || !getData().extendedHistory)) loadExtended();
       else onData(getData());
     };
     function loadExtended() {
@@ -295,7 +296,7 @@
           .finally(function () { delete loadingRanges[code]; });
     }
     var current = getData();
-    if (!isUs && isExtendedRange(selectedRange(code)) && current && current.daily && current.daily.length
+    if (!isUs && !isCrypto && isExtendedRange(selectedRange(code)) && current && current.daily && current.daily.length
         && !current.extendedHistory && !failedExtended[code]) loadExtended();
   }
   function loadOnLeftScroll(chart, chartElement, code, getData) {

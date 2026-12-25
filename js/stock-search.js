@@ -44,7 +44,7 @@
     var m = src && src.match(/^(.*\/)js\/stock-search\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261208-live-trend';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261226-coin-stock';
   var CHART_OPTIONAL = ['drawing', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
   var CONTAINER_SELECTOR = '#stock-search';
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
@@ -55,7 +55,11 @@
   var US_API_BASE = 'https://goodbyestar.cloud';
   var CRYPTO_NAMES = { BTC:'비트코인', ETH:'이더리움', USDT:'테더' };
   var cryptoModuleJob = null;
+  function isCryptoCode(code) { return /^CRYPTO:/i.test(String(code || '')); }
   function cryptoSymbolOf(query) {
+    // 홈 가상자산 탭은 빗썸 원화 코인 전부를 CRYPTO:심볼 주소로 연다. 이름 검색은 아래 세 코인만 한다.
+    var direct=/^CRYPTO:([A-Z0-9]{1,15})$/i.exec(String(query||'').trim());
+    if(direct)return direct[1].toUpperCase();
     var q=String(query||'').trim().toLowerCase().replace(/^crypto:/,'').replace(/^krw-/,'');
     for(var symbol in CRYPTO_NAMES) {
       if(symbol.toLowerCase()===q||CRYPTO_NAMES[symbol]===q||(q.length>=2&&CRYPTO_NAMES[symbol].indexOf(q)===0))return symbol;
@@ -79,8 +83,8 @@
     if(cryptoModuleJob)return cryptoModuleJob;
     cryptoModuleJob=new Promise(function(resolve,reject){
       var css=document.createElement('link');
-      css.rel='stylesheet';css.href=CHART_BASE+'css/crypto-chart.css?v=20261225-coin-chart';document.head.appendChild(css);
-      var script=document.createElement('script');script.src=CHART_BASE+'js/crypto-chart.js?v=20261225-coin-chart';
+      css.rel='stylesheet';css.href=CHART_BASE+'css/crypto-chart.css?v=20261226-coin-stock';document.head.appendChild(css);
+      var script=document.createElement('script');script.src=CHART_BASE+'js/crypto-chart.js?v=20261226-coin-stock';
       script.onload=function(){global.NineCryptoChart?resolve(global.NineCryptoChart):reject(new Error('crypto module missing'));};
       script.onerror=function(){reject(new Error('crypto module load failed'));};
       document.head.appendChild(script);
@@ -88,16 +92,17 @@
     return cryptoModuleJob;
   }
   function openCrypto(container,symbol) {
-    if(!CRYPTO_NAMES[symbol])return;
+    var name=CRYPTO_NAMES[symbol]||'';
+    try{var params=new URLSearchParams(location.search);if(!name&&String(params.get('code')||'').toUpperCase()==='CRYPTO:'+symbol)name=(params.get('name')||'').trim();}catch(error){}
     hideIndex(container);setMarketMode(container,false);
     var detail=container.querySelector('#ssDetail'),results=container.querySelector('#ssResults'),us=container.querySelector('#ssUsModule');
     if(detail)detail.hidden=true;if(results)results.innerHTML='';if(us)us.hidden=true;
     var host=container.querySelector('#ssCryptoModule');if(!host)return;
     host.hidden=false;host.textContent='가상자산 차트를 불러오는 중…';
-    state.selectedCode='CRYPTO:'+symbol;state.selectedName=CRYPTO_NAMES[symbol];
+    state.selectedCode='CRYPTO:'+symbol;state.selectedName=name||symbol;
     var seq=++stockSearchRequestId;
-    try{var url=new URL(location.href);url.searchParams.set('code','CRYPTO:'+symbol);url.searchParams.delete('market');history.replaceState(null,'',url.pathname+url.search+url.hash);}catch(error){}
-    chartReady().then(loadCryptoModule).then(function(adapter){if(seq===stockSearchRequestId)adapter.mount(host,symbol);})
+    try{var url=new URL(location.href);url.searchParams.set('code','CRYPTO:'+symbol);url.searchParams.delete('market');if(name)url.searchParams.set('name',name);else url.searchParams.delete('name');history.replaceState(null,'',url.pathname+url.search+url.hash);}catch(error){}
+    chartReady().then(loadCryptoModule).then(function(adapter){if(seq===stockSearchRequestId)return adapter.mount(host,symbol,{name:name});})
       .catch(function(){if(seq===stockSearchRequestId)host.textContent='가상자산 차트 모듈을 불러오지 못했습니다.';});
   }
   var LOCAL_US_SYMBOLS = [
@@ -2246,15 +2251,17 @@
     var price = Number(quote && quote.price);
     var last = lwcLiveBars.length ? lwcLiveBars[lwcLiveBars.length - 1] : null;
     if (!last || !Number.isFinite(price) || !(price > 0)) return;
+    if (isCryptoCode(code)) state.liveQuotes[code] = { price: price, changeRate: quote.changeRate };
     if (/^US:/i.test(String(code))) { if (lwcLiveTimeframe !== 'minute') return; }
     if (lwcLiveTimeframe === 'minute') {
       if (!/^US:/i.test(String(code))) {
         var scopeMinutes = Number(state.minuteScope) || 1;
         var nowSec = Math.floor(Date.now() / 1000) + 9 * 3600;   // 분봉 시각은 한국 시계를 UTC처럼 담는다(minuteRowsToBars)
         var secOfDay = nowSec % 86400;
-        if (Math.floor(last.date / 86400) !== Math.floor(nowSec / 86400) || secOfDay < 9 * 3600 || secOfDay >= 15 * 3600 + 20 * 60) return;
+        // 가상자산은 장 시간이 없어 하루 내내 새 봉을 만든다.
+        if (!isCryptoCode(code) && (Math.floor(last.date / 86400) !== Math.floor(nowSec / 86400) || secOfDay < 9 * 3600 || secOfDay >= 15 * 3600 + 20 * 60)) return;
         var bucket = Math.floor(nowSec / (60 * scopeMinutes)) * 60 * scopeMinutes;
-        if (bucket > last.date && Math.floor(last.date / 86400) === Math.floor(nowSec / 86400) && secOfDay >= 9 * 3600 && secOfDay <= 15 * 3600 + 20 * 60) {
+        if (bucket > last.date) {
           last = { date: bucket, open: price, high: price, low: price, close: price, volume: 0 };
           lwcLiveBars.push(last);
         }
@@ -2866,7 +2873,7 @@
       + '<label title="가격대별로 거래량이 많이 쌓인 구간을 차트 옆 막대로 보여 줍니다. 매물이 많이 걸린 가격대를 찾을 때 씁니다."><input type="checkbox" data-chart-vp-toggle /> 매물대 표시</label>'
       + '</div></div>'
       + '<div id="ssChart" class="ss-chart"><div class="ss-hint"><svg class="ss-spinner" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline pathLength="100" points="0,20 24,20 30,6 36,34 42,20 50,20 55,2 60,38 65,20 120,20"/></svg>차트를 불러오는 중...</div></div>'
-      + '<div class="ss-chart-legend">미국 일봉은 제공된 약 2년 자료 범위에서 기간을 선택합니다. 전체 = 수신한 자료 전체.</div>';
+      + '<div class="ss-chart-legend">' + (options.legend ? global.NineUI.escapeHtml(options.legend) : '미국 일봉은 제공된 약 2년 자료 범위에서 기간을 선택합니다. 전체 = 수신한 자료 전체.') + '</div>';
     if (global.NineUI.chartOptions) global.NineUI.chartOptions(container);
 
     // 첫 화면은 일봉만 보인다. 이전에는 보이지 않는 분봉까지 동시에 조회해서
@@ -2939,7 +2946,7 @@
     var requestId = (state.minuteRequestId || 0) + 1;
     state.minuteRequestId = requestId;
     if (!background) chartEl.innerHTML = '<div class="ss-hint">분봉을 불러오는 중...</div>';
-    var loader = typeof state.externalMinuteLoader === 'function' && /^US:/i.test(String(code))
+    var loader = typeof state.externalMinuteLoader === 'function' && /^(US|CRYPTO):/i.test(String(code))
       ? state.externalMinuteLoader(scope)
       : fetchJson(VM_OHLC_MINUTE_URL + encodeURIComponent(code) + '?tic_scope=' + encodeURIComponent(scope));
     Promise.resolve(loader)
@@ -2986,7 +2993,12 @@
     });
   }
 
-  function chartPriceText(value, isUsChart) { return global.NineChartCore.priceText(value, isUsChart); }
+  function chartPriceText(value, isUsChart) {
+    // 1원 미만 코인도 있어 가상자산은 가격 크기에 맞춘 소수 자릿수로 쓴다.
+    if (!isUsChart && isCryptoCode(state.selectedCode) && Number.isFinite(Number(value))) return Number(value).toLocaleString('ko-KR', { maximumFractionDigits: cryptoDigits(value) });
+    return global.NineChartCore.priceText(value, isUsChart);
+  }
+  function cryptoDigits(value) { return global.NineCryptoChart ? global.NineCryptoChart.digitsOf(Number(value)) : 2; }
 
   function stockSrLegendHtml(result, isUsChart) {
     var srPart = function (list, cls) {
@@ -3172,14 +3184,18 @@
   var VP_MAX_WIDTH_RATIO = 0.50;   // 가장 긴 막대가 차트 폭에서 차지하는 비율(왼쪽에서 오른쪽으로 뻗는다)
   var VP_MAX_BINS = 300;           // 아주 긴 기간을 한 번에 볼 때 막대가 너무 가늘어지지 않게 하는 상한
 
-  function vpRound(v) { return Math.round(v * 1e6) / 1e6; }
+  function vpRound(v) { return Number(Number(v).toPrecision(12)); }
 
   // 2026-10-22 사용자 요청("토스처럼 왼쪽에 500원 단위로"): 구간 크기를 확대·축소가 아니라 가격대로 고정한다.
   // 현재가의 약 0.3%에 가장 가까운 '깔끔한' 값(국내 1·5·10·50·100·500·1,000·5,000·10,000원, 미국 0.01~10달러)을 고르므로
   // 18만원대 종목은 500원, 7만원대는 100원, 5천원대는 10원 단위가 된다. 기간이 너무 길어 구간이 300개를 넘으면 정수배로 키운다.
   var VP_STEPS_KR = [1, 5, 10, 50, 100, 500, 1000, 5000, 10000];
   var VP_STEPS_US = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10];
-  function vpFixedStep(price, isUs) {
+  function vpFixedStep(price, isUs, isCoin) {
+    if (isCoin && price > 0) {   // 코인은 가격 범위가 넓어 1·2·5 자릿수 단위에서 고른다
+      var goal = price * 0.003, unit = Math.pow(10, Math.floor(Math.log10(goal)));
+      return unit * (goal / unit < 1.5 ? 1 : goal / unit < 3.5 ? 2 : goal / unit < 7.5 ? 5 : 10);
+    }
     var table = isUs ? VP_STEPS_US : VP_STEPS_KR;
     var target = Math.max(price, table[0]) * 0.003;
     var best = table[0], bestGap = Infinity;
@@ -3190,13 +3206,13 @@
     return best;
   }
 
-  function computeVolumeProfile(bars, binCount, isUs, displayBins) {
+  function computeVolumeProfile(bars, binCount, isUs, displayBins, isCoin) {
     if (!bars || bars.length < 2) return null;
     var lo = Infinity, hi = -Infinity;
     bars.forEach(function (d) { if (d.low < lo) lo = d.low; if (d.high > hi) hi = d.high; });
     if (!(hi > lo)) return null;
     var lastClose = Number(bars[bars.length - 1].close);
-    var step = vpFixedStep(lastClose > 0 ? lastClose : hi, isUs);
+    var step = vpFixedStep(lastClose > 0 ? lastClose : hi, isUs, isCoin);
     // 차트 오버레이는 약 12개의 넓은 가격 구간으로 표시한다. 기본 계산의 가격 단위는 유지한다.
     var limit = displayBins > 1 ? displayBins - 1 : VP_MAX_BINS;
     var ratio = (hi - lo) / step / limit;
@@ -3290,7 +3306,7 @@
       }).join('') + '</ul></details>' : '';
     // 2026-10-22 사용자 요청(설명이 길다): 머리글은 짧게(긴 설명은 마우스를 올리면 툴팁), 상태 문장은 첫 문장만(전체는 툴팁),
     // 호가형 항목 4개는 한 줄에, 안내 문구는 한 줄로 줄인다. 패널 높이는 고정이라 내용이 바뀌어도 차트가 들썩이지 않는다.
-    var stepText = info.step != null ? Number(info.step).toLocaleString('ko-KR') + (info.isUs ? '달러' : '원') : '';
+    var stepText = info.step != null ? Number(info.step).toLocaleString('ko-KR', { maximumFractionDigits: 8 }) + (info.isUs ? '달러' : '원') : '';
     var headTip = '화면에 보이는 ' + info.barCount + '개 ' + info.unit + ' 기준 · 가격 구간 ' + stepText + ' 단위 · 확대·축소하면 기간이 바뀝니다 · 고가~저가에 거래량을 나눈 추정치이며 체결가 기준이 아닙니다.';
     var stateText = analysis.state ? String(analysis.state.text || '') : '';
     var firstSentence = (stateText.match(/^.*?(?:입니다|습니다|있습니다)\./) || [stateText])[0];
@@ -3373,7 +3389,7 @@
         var key = from + '|' + to;   // 구간 크기는 가격대로 고정이라 화면 높이·확대에는 다시 계산하지 않는다
         if (key !== this._key) {
           this._key = key;
-          this._profile = computeVolumeProfile(win, 0, isUs, 12);
+          this._profile = computeVolumeProfile(win, 0, isUs, 12, /^CRYPTO:/i.test(String(code || '')));
           this._analysis = this._profile ? this._analyze(win, this._profile, from, to) : null;
           if (!this._profile) renderVpPanel(this._panel, null);
           publishVolumeProfile(code, this._profile);
@@ -3512,7 +3528,9 @@
       });
 
       var isUsChart = /^US:/i.test(String(state.selectedCode || ''));
+      var isCryptoChart = isCryptoCode(state.selectedCode);
       var priceMinMove = isUsChart ? 0.01 : 1;
+      if (isCryptoChart && bars.length) priceMinMove = Number(Math.pow(10, -cryptoDigits(bars[bars.length - 1].close)).toFixed(8));
       var minuteProfile = null;
       var candleSeries = core.addCandles(chart, LWC, bars, {
         type: 'custom',
@@ -3560,7 +3578,7 @@
         });
       }
       var markHolder = supplyMarkerHolder = { chart: chart, container: container, supplyEnabled: false, supplyMode:state.supplyMode, studyOrder:state.studyOrder, timeframe:timeframe };
-      if (state.accumulationEnabled && timeframe === 'day' && !isUsChart) {
+      if (state.accumulationEnabled && timeframe === 'day' && !isUsChart && !isCryptoChart) {
         core.setSupplyTraceMarkers(LWC, candleSeries, bars, true, markHolder);
       } else if (state.accumulationEnabled) {
         priceLegendHtml.push('<span style="color:' + core.SUPPLY_TRACES.color + '">거래량·가격 흔적은 국내 일봉에서만 표시됩니다</span>');
@@ -3621,7 +3639,7 @@
         priceLegendHtml.push('<span data-study="buyzone" class="ss-buyzone-label">' + (global.NineChartSR ? stockBuyZoneLegendHtml(srResult, isUsChart) : '매수 박스 <b>모듈 로드 실패</b>') + '</span>');
       }
 
-      if (priceLegendHtml.length || (state.accumulationEnabled && timeframe === 'day' && !isUsChart)) {
+      if (priceLegendHtml.length || (state.accumulationEnabled && timeframe === 'day' && !isUsChart && !isCryptoChart)) {
         var priceLegend = document.createElement('div');
         priceLegend.className = 'ss-price-study-label';
         priceLegend.innerHTML = priceLegendHtml.join('');
@@ -3752,7 +3770,7 @@
       else if (timeframe === 'minute' && bars.length > 120) chart.timeScale().setVisibleLogicalRange({ from: bars.length - 120, to: bars.length + 2 });
       else chart.timeScale().fitContent();
       if (savedPrice && chart.priceScale('right').setVisibleRange) chart.priceScale('right').setVisibleRange(savedPrice);
-      if (timeframe !== 'minute' && global.NineChartData && (/^[0-9A-Z]{6}$/i.test(String(state.selectedCode || '')) || isUsChart)) {
+      if (timeframe !== 'minute' && global.NineChartData && (/^[0-9A-Z]{6}$/i.test(String(state.selectedCode || '')) || isUsChart || isCryptoChart)) {
         var visibleDates = global.NineChartData.rangeDates(bars, state.selectedCode);
         if (visibleDates) chart.timeScale().setVisibleRange(visibleDates);
         if (visibleDates && !savedRange) keepDailyBarsReadable(chart, container, bars, visibleDates, timeframe);
@@ -3784,7 +3802,7 @@
       lwcPaneLabelsCleanup = installPaneLabelSync(container, panes, sizes);
       lwcCloudCleanup = installIchimokuCloudCanvas(container, chart, candleSeries, cloudPoints);
       lwcVolumePane = volumePane;
-      lwcSrCleanup = global.NineChartSR ? global.NineChartSR.install(container, chart, candleSeries, srResult, function (p) { return chartPriceText(p, isUsChart); }, { isUs: isUsChart }) : null;
+      lwcSrCleanup = global.NineChartSR ? global.NineChartSR.install(container, chart, candleSeries, srResult, function (p) { return chartPriceText(p, isUsChart); }, { isUs: isUsChart, exactPrice: isCryptoCode(state.selectedCode) }) : null;
       lwcRsiZonesCleanup = installRsiZoneCanvas(container, chart, rsiSeries, panes, bars, rsiValues);
       // RSI 다이버전스: 자동 파동이 확정한 고점·저점끼리 가격과 RSI의 방향이 엇갈린 구간(분봉 제외)
       if (state.rsiEnabled && state.rsiDivergenceEnabled && timeframe !== 'minute' && global.NineChartDivergence && global.NineChartWave && global.AutoWave) {
@@ -3852,7 +3870,7 @@
         if ((state.supportResistanceEnabled || state.buyZoneEnabled) && global.NineChartSR) {
           srResult = stockSrResult(bars, null, timeframe);
           if (lwcSrCleanup) lwcSrCleanup();
-          lwcSrCleanup = global.NineChartSR.install(container, chart, candleSeries, srResult, function (p) { return chartPriceText(p, isUsChart); }, { isUs: isUsChart });
+          lwcSrCleanup = global.NineChartSR.install(container, chart, candleSeries, srResult, function (p) { return chartPriceText(p, isUsChart); }, { isUs: isUsChart, exactPrice: isCryptoCode(state.selectedCode) });
         }
         if (range) scale.setVisibleLogicalRange({ from: range.from + shift, to: range.to + shift });
       };
@@ -3894,7 +3912,7 @@
     var container = document.querySelector('#stock-search-original') || document.querySelector('#stock-search');
     if (!container) return null;
     var needle = String(query || '').trim().toLowerCase();
-    if (!needle) return null;
+    if (!needle || isCryptoCode(state.selectedCode)) return null;   // 코인 전체화면에서 다른 종목을 그 자리에 섞어 그리지 않는다
     if (/^US:/i.test(String(state.selectedCode || ''))) {
       var symbol = String(query || '').trim().replace(/^US:/i, '').toUpperCase();
       var usMatch = LOCAL_US_SYMBOLS.filter(function (row) {
