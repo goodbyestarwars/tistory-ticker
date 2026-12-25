@@ -527,7 +527,7 @@ html.dark {
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
-    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
+    .sector-detail-back, .st-scan, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
     .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .memo-fab, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
     .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close) {
@@ -544,7 +544,7 @@ html.dark {
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
-    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
+    .sector-detail-back, .st-scan, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
     .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .memo-fab, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
     .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close):hover { background: var(--pb-cap-hi) !important; color: var(--pb-ink) !important; }
@@ -556,7 +556,7 @@ html.dark {
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
-    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
+    .sector-detail-back, .st-scan, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
     .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .memo-fab, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
     .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close):is(:active, .active, .is-active, .on, .is-on, [aria-pressed="true"], [aria-expanded="true"], [aria-current="page"]) {
@@ -573,7 +573,7 @@ html.dark {
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
-    .sector-detail-back, .st-scan, .site-footer-viewmode, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
+    .sector-detail-back, .st-scan, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .mn-cloud-dates button, .mtm-page-nav button):disabled { opacity: .5 !important; cursor: not-allowed !important; }
 
   html body .global-watchlist-toggle {
