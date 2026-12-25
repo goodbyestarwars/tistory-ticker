@@ -18,7 +18,7 @@
   if (global.NineGuestHome) return;
   var doc = global.document;
   var CATEGORY = '마켓 브리핑';
-  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/guest-home.css?v=20261112-paper-v1';
+  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/guest-home.css?v=20261226-news-lines';
   var mounted = false;
 
   function injectCss() {
@@ -76,7 +76,7 @@
     if (global.HomeWeeklyReport) { global.HomeWeeklyReport.ensureStyle(); return Promise.resolve(); }
     return new Promise(function (resolve,reject) {
       var tag=doc.createElement('script');
-      tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/home-weekly-report.js?v=20261226-btc-plain';
+      tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/home-weekly-report.js?v=20261226-news-lines';
       tag.onload=function () { if (!global.HomeWeeklyReport) { reject(new Error('news-cards')); return; } global.HomeWeeklyReport.ensureStyle(); resolve(); };
       tag.onerror=reject; doc.head.appendChild(tag);
     });
