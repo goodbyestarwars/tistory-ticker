@@ -70,5 +70,13 @@ const flush = () => new Promise(r => setImmediate(r));
   const nullTemp = boot('2026-12-08T06:07:30Z', () => Promise.resolve({ current: { temperature_2m: null, weather_code: 0, is_day: 1 } }));
   await flush(); await flush();
   assert.equal(nullTemp.parts['.hdc-temp'].textContent, '–', 'null temperature is not 0°');
+  // 툴바 배경 효과는 날짜와 무관하게 실제 날씨만 따른다(눈·비·뇌우, 그 외는 표시 없음).
+  for (const [code, sky] of [[73, 'snow'], [61, 'rain'], [95, 'storm'], [0, undefined], [3, undefined]]) {
+    const bar = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; } };
+    const w = boot('2026-12-24T06:07:30Z', () => Promise.resolve({ current: { temperature_2m: -1, weather_code: code, is_day: 1 } }));
+    w.parts['.hdc-weather'].closest = () => bar;
+    await flush(); await flush();
+    assert.equal(bar.attrs['data-sky'], sky, `weather code ${code}`);
+  }
   console.log('PASS: KST clock, weather render, TTL refetch, missing/failed weather as dash');
 })().catch(e => { console.error(e); process.exit(1); });

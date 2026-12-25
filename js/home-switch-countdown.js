@@ -129,12 +129,10 @@
       }
 
       // 2026-12-20 사용자 지시: 툴바 뒤 효과는 실제 날씨를 따른다. 눈=눈, 비=비, 뇌우=번개 치는 비, 그 외(맑음·구름·안개·낮밤)와 미수신은 표시 없음.
-      // 크리스마스(12/25)까지는 날씨와 무관하게 눈 유지, 12/26 00:00 KST부터 날씨 연동.
       function setSky(kind) {
         var bar = weatherEl && weatherEl.closest ? weatherEl.closest('.home-market-toolbar') : null;
         if (!bar) return;
-        var sky = Date.now() < Date.UTC(2026, 11, 25, 15, 0, 0) ? 'snow'
-          : (kind === 'snow' || kind === 'rain' || kind === 'storm' ? kind : '');
+        var sky = kind === 'snow' || kind === 'rain' || kind === 'storm' ? kind : '';
         if (sky) bar.setAttribute('data-sky', sky); else bar.removeAttribute('data-sky');
       }
 
