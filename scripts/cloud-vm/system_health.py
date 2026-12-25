@@ -209,6 +209,7 @@ CACHE_FILES = (
     ('market_temp_cache.json', '증시온도 캐시', '장중 수집', '증시온도'),
     ('market_cap_cache.json', '시총 캐시', '장중 수집', '국내 주요종목'),
     ('weekly_report_cache.json', '주간 리포트', '주배치', '홈 휴장'),
+    ('weekly_analysis_cache.json', '주간 분석', '주배치', '홈 휴장'),
     ('volume_dip_shadow.json', '거래량 눌림 모의 기록', '일배치', '연구(주문 없음)'),
 )
 

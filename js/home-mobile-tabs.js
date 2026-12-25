@@ -28,9 +28,10 @@
     { key: 'news', label: '공시·뉴스', sel: '#homeEconomicNews' },
     { key: 'brief', label: '이야기', pack: ['.home-briefing-section', '#homeStorySeries'] }
   ];
-  // 휴장 그룹(#homeWeeklyReport). 원래 부모를 바꾸지 않고, 둘 이상을 한 쪽으로 묶는 휴장 머리말+지수만 래퍼(.mtab-pack)에 담는다.
+  // 휴장 그룹(#homeWeeklyReport). 원래 부모를 바꾸지 않고, 둘 이상을 한 쪽으로 묶는 휴장 머리말+주간 분석만 래퍼(.mtab-pack)에 담는다.
   var CLOSED_GROUPS = [
-    { key: 'c-rest', label: '휴장', pack: ['.wd-header', '.wd-index-section'] },
+    { key: 'c-rest', label: '분석', pack: ['.wd-header', '.wd-analysis'] },
+    { key: 'c-idx', label: '지수', sel: '.wd-index-section' },
     { key: 'c-oil', label: '원자재', sel: '.wd-commodities' },
     { key: 'c-cal', label: '일정', sel: '.wd-calendar' },
     { key: 'c-coin', label: '가상자산', sel: '.wd-live-panel' },
@@ -41,7 +42,7 @@
   var MODES = {
     // 예전 주소(#tab=story, #tab=c-story)는 묶인 '이야기' 쪽으로 연다.
     open: { groups: OPEN_GROUPS, label: '홈 섹션', hashRe: /tab=(market|stocks|news|brief|story)\b/, alias: { story: 'brief' } },
-    closed: { groups: CLOSED_GROUPS, label: '휴장 섹션', hashRe: /tab=(c-rest|c-oil|c-cal|c-coin|c-news|c-brief|c-story)\b/, alias: { 'c-story': 'c-brief' } }
+    closed: { groups: CLOSED_GROUPS, label: '휴장 섹션', hashRe: /tab=(c-rest|c-idx|c-oil|c-cal|c-coin|c-news|c-brief|c-story)\b/, alias: { 'c-story': 'c-brief' } }
   };
 
   // 자체 가로 제스처가 있는 요소. 'drag'는 JS가 직접 끄는 요소(차트), 빈 값은 가로 스크롤러.

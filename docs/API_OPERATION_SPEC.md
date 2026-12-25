@@ -168,6 +168,7 @@ GAS 펀더멘털(기본정보+재무 합성), 확정 수급(KIS UN)과 GAS 수�
 | `/foreign-news?limit=30` | 없음 | 미국 공급자/5분 | 미국·글로벌 일반뉴스 |
 | `/news-momentum/{code}` | 없음 | `news_momentum.db` | 외부 API 없는 종목 이슈 집계 |
 | `/weekly-report?fresh=false` | 없음 | 주간 스냅샷 + 15분 메모리 | 지난 주 시장·뉴스·후보·실적 일정 |
+| `/weekly-analysis` | 없음 | 거래일 단위 파일 저장본(미완성은 10분 메모리) | 휴장 화면 주간 분석: 질문·답·근거 문장(2026-12-25) |
 | `/weekend-us-themes` | 없음 | 30분 메모리 | 주말 미국 뉴스 제목 기반 관심 테마·관련 종목(2026-10-04) |
 
 2026-10-24 주간 리포트의 지수·환율 읽기는 futures의 기존 기본 모드 `stored_only=False`와

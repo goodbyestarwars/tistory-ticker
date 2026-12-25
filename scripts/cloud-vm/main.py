@@ -106,6 +106,8 @@ import us_analysis
 import us_etf_holdings
 import alpaca_options
 import us_stocks
+import broker_quotes
+import weekly_analysis
 import weekly_report
 import watchlist
 from google_auth import BrowserLoginBridge, GoogleAuthError, GoogleAuthService
@@ -4226,6 +4228,15 @@ def weekly_report_endpoint(request: Request, fresh: bool = Query(False)):
     _weekly_report_cache[cache_key] = {'t': time.time(), 'data': data}
     _save_weekly_report_snapshot(cache_key, data)
     return envelope(_attach_weekly_news_translations(data))
+
+
+@app.get('/weekly-analysis')
+def weekly_analysis_endpoint(request: Request):
+    """휴장 화면의 주간 분석("지수가 올라서 뭐?"). 저장된 일봉·수급·지수로 계산하며 AI를 부르지 않는다(2026-12-25)."""
+    _check_rate_limit('weekly_analysis', request, max_per_window=20)
+    start, end = weekly_report.completed_week()
+    return envelope(weekly_analysis.current(
+        start, end, weekly_report.last_trading_day(end), market_clock.last_us_session(), broker_quotes.fetch_market_caps))
 
 
 _WEEKEND_US_THEMES_TTL = 30 * 60
