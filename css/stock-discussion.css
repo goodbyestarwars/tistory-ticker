@@ -90,7 +90,7 @@ html.dark .discussion-stock-suggest .code { color: var(--dk-mute); }
 html.dark .discussion-stock-suggest-favorite { color: var(--dk-mute); }
 html.dark .discussion-stock-suggest-favorite:hover, html.dark .discussion-stock-suggest-favorite.is-active { color: var(--dk-text); }
 html.dark .discussion-stock-btn, html.dark .discussion-current button { background: var(--dk-inner); border-color: var(--dk-line); color: var(--dk-sub); }
-html.dark .discussion-stock-btn.is-active { background: var(--dk-text); border-color: var(--dk-text); color: var(--dk-bg) !important; }
+html.dark .discussion-stock-btn.is-active { background: var(--dk-text); border-color: var(--dk-text); color: var(--dk-bg); }
 html.dark .discussion-current { color: var(--dk-mute); }
 html.dark .discussion-current strong { color: var(--dk-text); }
 html.dark .discussion-native-guestbook { background: var(--dk-card); border-color: var(--dk-line); }
@@ -129,14 +129,14 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
 .discussion-terminal {
   min-width: 0;
   background: var(--discussion-terminal-bg);
-  color: #fff;
-  border: 2px solid #6feaff;
+  color: var(--discussion-terminal-ink);
+  border: 1px solid var(--discussion-terminal-line);
   font: 1rem/1.55 Consolas, 'D2Coding', 'Malgun Gothic', monospace;
 }
 .discussion-terminal-welcome {
   container-type: inline-size;
   background: var(--discussion-terminal-bg);
-  color: #e1edff;
+  color: var(--discussion-terminal-ink);
   padding-block-start: clamp(1.5rem, 6vw, 3rem);
   font: 400 clamp(.8rem, 2.5vw, 1rem)/1.55 var(--discussion-terminal-font);
   letter-spacing: .035em;
@@ -194,9 +194,13 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
   justify-content: space-between;
   gap: .4em;
   padding: .45em .75em;
-  background: #005291;
-  color: #fff;
+  border-top: 1px solid var(--discussion-terminal-line);
+  color: var(--discussion-terminal-ink);
 }
+.discussion-terminal .discussion-terminal-delete { min-height: 0; padding: 0 .5em; font-size: .8em; align-self: flex-start; }
+.discussion-terminal-room { color: var(--discussion-terminal-accent); }
+.discussion-login-notice { display: flex; align-items: center; gap: .75em; }
+.market-discussion .discussion-native-guestbook.is-locked :is(.discussion-composer, .discussion-composer-prompt, .discussion-write-actions) { display: none; }
 .discussion-terminal-banner {
   display: flex;
   flex-wrap: wrap;
@@ -204,9 +208,9 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
   gap: .15em .55em;
   min-width: 0;
 }
-.discussion-terminal .discussion-terminal-bar strong { color: #fff; }
+.discussion-terminal .discussion-terminal-bar strong { color: var(--discussion-terminal-ink); }
 .discussion-terminal .discussion-terminal-modem {
-  color: #c9e9ff;
+  color: var(--discussion-input-placeholder);
   font-size: .8em;
 }
 .discussion-terminal-log {
@@ -225,8 +229,8 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
   padding-block: .25em;
   overflow-wrap: anywhere;
 }
-.discussion-terminal-date { color: #a4f5ff; }
-.discussion-terminal-name { color: #fff47f; font-weight: 700; }
+.discussion-terminal-date { color: var(--discussion-terminal-date, #a4f5ff); }
+.discussion-terminal-name { color: var(--discussion-terminal-accent); font-weight: 700; }
 .discussion-terminal-body { flex: 1 1 15rem; min-width: 0; white-space: pre-wrap; }
 .discussion-classic :focus-visible:not(:where(.discussion-composer-input textarea)) { outline: 2px solid currentColor; outline-offset: -3px; }
 @media (min-width: 721px) {
@@ -244,17 +248,31 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
 }
 
 .market-discussion.discussion-classic {
+  --ui-card-surface: transparent; /* 터미널 뒤에 깔리던 공통 카드 면을 없앤다 */
+  --ui-glass-sheen: none;
   --discussion-terminal-bg: #000080;
   --discussion-terminal-ink: #fff;
   --discussion-terminal-line: #6feaff;
   --discussion-terminal-accent: #fff47f;
   --discussion-terminal-font: Consolas, 'D2Coding', 'Malgun Gothic', monospace;
-  --discussion-input-bg: #0b175d;
+  --discussion-input-bg: transparent;
   --discussion-input-line: #6feaff;
   --discussion-input-text: #fff;
   --discussion-input-placeholder: #bfd6ff;
   --discussion-input-radius: 0;
 }
+/* 다크 모드는 Windows CMD(DOS) 기본 색: 검정 바탕에 회색 글자. 구분은 테두리로만 한다. */
+html.dark .market-discussion.discussion-classic {
+  --discussion-terminal-bg: #0c0c0c;
+  --discussion-terminal-ink: #ccc;
+  --discussion-terminal-line: #767676;
+  --discussion-terminal-accent: #f2f2f2;
+  --discussion-terminal-date: #ccc;
+  --discussion-input-line: #767676;
+  --discussion-input-text: #ccc;
+  --discussion-input-placeholder: #9a9a9a;
+}
+html.dark .market-discussion .discussion-recent-heading { color: var(--discussion-input-placeholder); }
 .market-discussion.discussion-classic .discussion-stockbar,
 .market-discussion.discussion-classic .discussion-current,
 .market-discussion.discussion-classic .discussion-native-guestbook {
@@ -295,7 +313,8 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
 .market-discussion.discussion-classic input::placeholder { color: var(--discussion-input-placeholder); }
 .market-discussion.discussion-classic .discussion-stockbar input::placeholder { color: var(--discussion-input-placeholder); }
 .market-discussion.discussion-classic .discussion-stock-suggest-select { color: var(--discussion-input-text); }
-.market-discussion.discussion-classic .discussion-stock-suggest-select:is(:hover, :focus) { background: #25458d; }
+.market-discussion.discussion-classic .discussion-stock-suggest { background: var(--discussion-terminal-bg); } /* 글 위에 뜨는 목록이라 바탕을 막는다 */
+.market-discussion.discussion-classic .discussion-stock-suggest-select:is(:hover, :focus) { background: transparent; color: var(--discussion-terminal-accent); outline: 1px solid currentColor; }
 .market-discussion.discussion-classic .discussion-stock-suggest .code { color: var(--discussion-input-placeholder); }
 .market-discussion.discussion-classic .discussion-stock-btn,
 .market-discussion.discussion-classic .discussion-current button,
@@ -311,9 +330,9 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
 }
 .market-discussion.discussion-classic .discussion-stock-btn.is-active,
 .market-discussion.discussion-classic .discussion-write-actions input[type=submit]:is(:hover, :focus-visible) {
-  background: var(--discussion-terminal-accent);
+  background: transparent;
   border-color: var(--discussion-terminal-accent);
-  color: var(--discussion-input-bg);
+  color: var(--discussion-terminal-accent);
   transform: none;
 }
 .market-discussion.discussion-classic .discussion-write-actions { justify-content: flex-end; }
@@ -406,7 +425,7 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
 }
 
 /* Admin-only editor uses the shared site surface and typography. */
-.discussion-terminal .discussion-intro-edit { display:block; margin:12px 12px 0 auto; background:var(--discussion-terminal-accent,#fff47f); color:var(--discussion-terminal-bg,#000080); border:1px solid var(--discussion-terminal-accent,#fff47f); padding:6px 12px; font:inherit; cursor:pointer; }
+.discussion-terminal .discussion-intro-edit { display:block; margin:12px 12px 0 auto; background:transparent; color:var(--discussion-terminal-accent,#fff47f); border:1px solid var(--discussion-terminal-accent,#fff47f); padding:6px 12px; font:inherit; cursor:pointer; }
 .discussion-intro-edit[hidden] { display:none !important; }
 .discussion-terminal .discussion-backup { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin:8px 12px 0; font-size:12px; }
 .discussion-terminal .discussion-backup[hidden] { display:none; }
@@ -433,16 +452,14 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
 
 /* Recently discussed rooms and authenticated live quote are part of the existing terminal. */
 .market-discussion .discussion-recent-heading { display:inline-flex; align-items:center; align-self:center; font:600 12px/1.4 var(--font-ui, Pretendard, sans-serif); color:#73869b; padding:0 4px; white-space:nowrap; }
-.market-discussion .discussion-current-quote { display:inline-flex; align-items:center; padding:5px 10px; border-radius:8px; background:rgba(100,116,139,.1); color:inherit; font:600 12px/1.4 var(--font-ui, Pretendard, sans-serif); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.market-discussion .discussion-current-quote { display:inline-flex; align-items:center; padding:5px 10px; border:1px solid var(--discussion-terminal-line); color:inherit; font:600 12px/1.4 var(--font-ui, Pretendard, sans-serif); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .market-discussion .discussion-current-quote.is-up { color:var(--num-up, #c53030); }
 .market-discussion .discussion-current-quote.is-down { color:var(--num-down, #2563eb); }
-html.dark .market-discussion .discussion-recent-heading { color:var(--dk-sub); }
 @media(max-width:720px){ .market-discussion .discussion-recent-heading { flex-basis:100%; padding-top:5px; } .market-discussion .discussion-current-quote { white-space:normal; } }
 
 /* 새 창(팝업) 모드: 대화방만 창 전체에 꽉 채운다. 사이트 머리·메뉴·푸터와 떠 있는 관심종목/메모 손잡이는 숨긴다. */
 .discussion-terminal-welcome { position: relative; }
-.discussion-popout { position: absolute; top: 8px; right: 8px; z-index: 2; padding: .3em .7em; border: 0; background: transparent; color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
-.discussion-popout:hover { text-decoration: underline; }
+.discussion-popout { position: absolute; top: 8px; right: 8px; z-index: 2; padding: .3em .7em; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
 /* 2026-12-20: 모바일(위 여백 1rem)에서 [ 새 창 ]이 소개 글 첫 줄 위에 겹쳤다 → 버튼 높이만큼 위 여백을 둔다. 새 창 모드(버튼 없음)는 그대로. */
 @media (max-width: 720px) {
   html:not(.discussion-popup) .discussion-terminal-welcome { padding-block-start: 3rem; }

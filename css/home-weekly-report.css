@@ -282,7 +282,6 @@ html.dark .weekend-dashboard .wd-quote-table { --wd-q-rule: var(--dk-line); --wd
 .weekend-dashboard .wd-cb-name { display: inline-flex; align-items: baseline; gap: 5px; color: var(--wd-text); text-decoration: none; }
 .weekend-dashboard .wd-cb-name strong { font-weight: 500; }
 .weekend-dashboard .wd-cb-name small { color: var(--wd-sub); font-size: 12px; }
-.weekend-dashboard a.wd-cb-name:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .weekend-dashboard .wd-cb-price { font-weight: 400; }
 .weekend-dashboard .wd-cb-rate { display: none; }
 .weekend-dashboard .wd-cb-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 12px; }

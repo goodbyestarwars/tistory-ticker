@@ -15,13 +15,17 @@ from test_discussion_intro import CONTENT
 class Auth:
     configured = True
     SESSION_COOKIE = 'session'
+    session_secret = 'test-secret'
+    def browser_cookie(self, cookies):
+        return cookies.get('session')
     def read_session(self, token):
-        return {'email':'admin@example.com', 'provider':'google' if token != 'naver' else 'naver', 'token':token} if token else None
+        return {'sub':'sub-'+token, 'email':'admin@example.com', 'provider':'google' if token != 'naver' else 'naver', 'token':token} if token else None
     def is_admin(self, session):
         return session.get('token') == 'admin' and session.get('provider') == 'google'
 
 
 class Routes(unittest.TestCase):
+    maxDiff = None
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.patch = patch.object(discussion_intro,'STATE_PATH',self.temp.name+'/intro.json')
@@ -33,7 +37,7 @@ class Routes(unittest.TestCase):
                      envelope=lambda d:dict(success=True,data=d))
         tree=ast.parse((Path(__file__).resolve().parents[1] / 'scripts/cloud-vm/main.py').read_text(encoding='utf-8'))
         tree.body=[n for n in tree.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name in
-                   ('_autotrader_admin','discussion_intro_get','discussion_intro_put')]
+                   ('require_google_user','_site_admin','discussion_identity_get','_autotrader_admin','discussion_intro_get','discussion_intro_put')]
         exec(compile(tree,'main.py','exec'),scope)
         self.client = TestClient(app)
     def tearDown(self):
@@ -49,6 +53,18 @@ class Routes(unittest.TestCase):
         self.assertEqual(self.client.put('/discussion-intro',json={'content':CONTENT,'revision':0},headers=headers).status_code,200)
         self.assertEqual(self.client.put('/discussion-intro',json={'content':CONTENT,'revision':0},headers=headers).status_code,409)
         self.assertNotIn('admin@example.com',self.client.get('/discussion-intro').text)
+    def test_identity_is_private_stable_and_per_account(self):
+        def get(token):
+            return self.client.get('/discussion-identity',headers={'cookie':'session='+token} if token else {})
+        self.assertEqual(get('').status_code,401)
+        one,again,two,admin=get('member'),get('member'),get('other'),get('admin')
+        self.assertEqual(one.json(),again.json())
+        self.assertEqual(one.headers['cache-control'],'no-store')
+        self.assertNotEqual(one.json()['data'],two.json()['data'])
+        self.assertRegex(one.json()['data']['name'],r'^회원-[0-9a-f]{6}$')
+        self.assertEqual(admin.json()['data']['name'],'gOOdbyestar')
+        self.assertEqual(len(one.json()['data']['password']),8)
+        self.assertNotIn('example.com',one.text)
     def test_origin_size_json_and_shape(self):
         for origin in ('','https://evil.example'):
             self.assertEqual(self.client.put('/discussion-intro',json={'content':CONTENT,'revision':0},
