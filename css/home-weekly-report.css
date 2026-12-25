@@ -250,7 +250,7 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
 /* 주요 코인 줄(2026-12-26): 배치·글자 크기·거래량 배지는 한국·미국 탭 지수 줄(css/home-market-board.css .home-ticker)과 같게 유지한다. --tz는 그 줄의 크기 배율. 비회원 홈에는 그 파일이 없어 따로 둔다. */
 .weekend-dashboard .wd-coin-strip { --tz: 1; display: grid; grid-template-columns: 1.05fr repeat(3,minmax(0,1fr)); gap: calc(24px * var(--tz)) 28px; margin-bottom: var(--ui-section-gap); }
 .weekend-dashboard .wd-cs-item { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 0; padding: 3px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.weekend-dashboard .wd-cs-item.is-main { grid-row: span 3; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 4px; }
+.weekend-dashboard .wd-cs-item.is-main { grid-row: span 3; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 4px; cursor: default; }
 .weekend-dashboard .wd-cs-chart { flex: 0 0 min(calc(88px * var(--tz)),max(88px,7.5cqi)); height: calc(46px * var(--tz)); }
 .weekend-dashboard .is-main .wd-cs-chart { position: relative; order: 2; flex: 1 1 0; min-height: 60px; height: auto; }
 .weekend-dashboard .wd-cs-chart svg { display: block; width: 100%; height: 100%; }
@@ -264,7 +264,7 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
 .weekend-dashboard .is-main .wd-cs-text strong { font-size: clamp(18px,22px * var(--tz),max(22px,2.1cqi)); }
 .weekend-dashboard .wd-cs-volume { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(255,230,0,.7); color: #55595f; font-size: clamp(10.5px,11.5px * var(--tz),max(11.5px,.75cqi)); font-weight: 500; white-space: nowrap; }
 html.dark .weekend-dashboard .wd-cs-volume { background: rgba(255,214,0,.24); color: #b0b3b8; }
-.weekend-dashboard .wd-cs-item:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.weekend-dashboard button.wd-cs-item:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .weekend-dashboard .wd-cb-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .weekend-dashboard .wd-cb-row[data-coin]:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .weekend-dashboard .wd-cb-name strong { overflow: hidden; color: var(--wd-text); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
