@@ -2,7 +2,7 @@
  * 비회원 전용 홈 (2026-11-12, 2026-11-11 회원 화면과 같은 컴포넌트로 통일).
  *
  * 관리자가 아닌 입장(비회원 입장·로그인했지만 관리자 아닌 계정)의 `/`는 전체 대시보드 대신
- * 가상자산·바이낸스 선물 카드, 이번 주 주요뉴스, 마켓브리핑과 이야기 시리즈를 보여 준다.
+ * 가상자산 카드, 이번 주 주요뉴스, 마켓브리핑과 이야기 시리즈를 보여 준다.
  * NineAccess.run은 전체 대시보드를 시작하지 않으며, 이 페이지는 공개 시세 카드만 요청한다.
  *
  * 재사용(복제 금지) - 모양·글꼴·넘김 화살표는 회원 대시보드와 같은 컴포넌트가 그린다:
@@ -76,7 +76,7 @@
     if (global.HomeWeeklyReport) { global.HomeWeeklyReport.ensureStyle(); return Promise.resolve(); }
     return new Promise(function (resolve,reject) {
       var tag=doc.createElement('script');
-      tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/home-weekly-report.js?v=20261225-banner-art';
+      tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/home-weekly-report.js?v=20261225-crypto-tab';
       tag.onload=function () { if (!global.HomeWeeklyReport) { reject(new Error('news-cards')); return; } global.HomeWeeklyReport.ensureStyle(); resolve(); };
       tag.onerror=reject; doc.head.appendChild(tag);
     });
@@ -117,7 +117,7 @@
     page.setAttribute('aria-label', '비회원 홈');
     // 뉴스는 그리드 밖(위)에 둔다: 모바일 브리핑/이야기 스와이프(.home-widget-grid 직속 섹션 전환)에 끼어들지 않는다.
     var showCrypto = global.NineAccess && global.NineAccess.allowsScreen('indicators-crypto');
-    page.innerHTML = (showCrypto ? '<section class="home-weekly-report weekend-dashboard home-widget home-widget--full" aria-label="가상자산·바이낸스 선물"><div class="wd-live-panel" data-hwr-live><p class="home-card-state">가상자산·바이낸스 선물 시세 확인 중</p></div></section>' : '')
+    page.innerHTML = (showCrypto ? '<section class="home-weekly-report weekend-dashboard home-widget home-widget--full" aria-label="가상자산"><div class="wd-live-panel" data-hwr-live><p class="home-card-state">가상자산 시세 확인 중</p></div></section>' : '')
       + newsShellHtml() + '<div class="home-widget-grid"><div class="home-card-state">시장 이야기를 불러오는 중입니다.</div></div>';
     feed.appendChild(page);
     var news = page.querySelector('[data-guest-news]');

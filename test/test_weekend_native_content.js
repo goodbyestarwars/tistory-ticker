@@ -3,7 +3,7 @@ require('./helpers/common_runtime');
 
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const js=fs.readFileSync('js/home-weekly-report.js','utf8');
-const block=js.slice(js.indexOf('  var contentSources ='),js.indexOf('  function render(root, payload)'));
+const block=js.slice(js.indexOf('  var contentSources ='),js.indexOf('  function render(root)'));
 class Node {
   constructor(name){this.name=name;this.children=[];this.parentNode=null;this.hidden=false;this.attributes={};}
   get isConnected(){return this.name==='document'||!!this.parentNode?.isConnected;}
@@ -44,7 +44,7 @@ test('repeated sync and a cached/fresh rerender preserve originals and exact wee
   assert.equal(f.widget.children.length,1);assert.equal(f.footer.children.length,1);
   assert.equal(f.briefing.attributes['data-weekend-content'],undefined);
   assert.equal(f.footer.attributes['data-weekend-learn-slot'],undefined);
-  const start=js.indexOf('  function render(root, payload)');
+  const start=js.indexOf('  function render(root)');
   const render=js.slice(start,js.indexOf('  // 2026-08-30:',start));
   assert(render.indexOf('restoreContent();')<render.indexOf('root.innerHTML'));
   assert.doesNotMatch(render,/contentShelf|cloneNode|\.slice\(0, 3\)/);

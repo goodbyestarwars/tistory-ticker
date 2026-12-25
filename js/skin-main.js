@@ -442,7 +442,7 @@ function loadMobileTabs() {
   if (!window.matchMedia || !window.matchMedia('(max-width: 720px)').matches) return;
   if (document.querySelector('script[data-mobile-tabs]')) return;
   var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-  var version = '20261225-banner-art';
+  var version = '20261225-crypto-tab';
   var link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = ASSET_BASE + 'css/home-mobile-tabs.css?v=' + version;
@@ -989,7 +989,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       {
         key: 'crypto', badge: '가상자산 시세', label: '가상자산', slug: 'crypto-market',
         mountIds: ['crypto-market'], globalName: 'CryptoMarket',
-        script: ASSET_BASE + 'js/crypto-market.js?v=20261218-restore-board',
+        script: ASSET_BASE + 'js/crypto-market.js?v=20261225-crypto-tab',
         styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-etf-tab',
           ASSET_BASE + 'css/crypto-market.css?v=20261025-tab-explainers', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -1290,7 +1290,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
     var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261223-restore';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
-  var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261225-banner-art';
+  var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261225-crypto-tab';
 
     function isWeekendReportWindow() {
       // 주말 리포트도 홈 자동 시장 선택과 같은 MarketHours 휴장 창을 따른다.
@@ -1385,17 +1385,10 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         + '<div class="home-market-toolbar">'
         + '<div class="home-market-switch" role="tablist" aria-label="메인 시장 전환">'
         + '<button type="button" data-world-markets-open aria-label="전 세계 증시" aria-haspopup="dialog"><span class="home-market-switch-icon" aria-hidden="true">' + window.NineUI.icon('world') + '</span><span>전 세계 증시</span></button>'
-        + '<button type="button" data-home-market-switch="domestic" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇰🇷</span><span>한국증시</span></button><button type="button" data-home-market-switch="us" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇺🇸</span><span>미국증시</span></button><button type="button" data-home-market-switch="closed" role="tab"><span class="home-market-switch-icon" aria-hidden="true">' + window.NineUI.icon('calendar') + '</span><span>휴장</span></button>'
+        + '<button type="button" data-home-market-switch="domestic" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇰🇷</span><span>한국증시</span></button><button type="button" data-home-market-switch="us" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇺🇸</span><span>미국증시</span></button><button type="button" data-home-market-switch="closed" role="tab"><span class="home-market-switch-icon" aria-hidden="true">' + window.NineUI.icon('bitcoin') + '</span><span>가상자산</span></button>'
         + '</div><div class="home-switch-countdown" hidden role="timer" aria-live="off"></div></div>'
-        + '<section class="home-closed-page" data-home-closed-page aria-label="시장 휴장" hidden>'
-        + '<div class="home-closed-lead"><div class="home-closed-kicker"><span>MARKET CLOSED NOTE</span><div class="home-closed-title-row">'
-        + '<svg class="home-closed-lock" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-        + '<path d="M28 68 V45a22 22 0 0 1 44 0v23" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>'
-        + '<rect x="14" y="64" width="72" height="60" rx="15" fill="none" stroke="currentColor" stroke-width="6"/>'
-        + '<path d="M45 90a6 6 0 1 1 10 4l3 13h-16l3-13a6 6 0 0 1 0-4z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>'
-        + '<path d="M61 83a7 7 0 0 1-10 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
-        + '</svg>'
-        + '<h1>Markets Closed</h1></div><p>주말·한국 공휴일에는 국내 증시가 쉽니다. 미국 증시는 현지 거래일에 운영됩니다.</p></div><a class="home-closed-status" href="/page/stock-calendar" aria-label="캘린더"><strong>다음 거래일을 준비하는 시간입니다.</strong><span>다음 거래일부터 시장 데이터가 업데이트됩니다.</span><small>관심종목 일정과 이전 시장 화면은 위 탭에서 확인할 수 있습니다.</small><span class="home-closed-link">캘린더 →</span></a></div>'
+        // 2026-12-25: 옛 'Markets Closed' 안내 문구를 뺐다. js/home-widgets.js가 위치 기준으로 쓰는 빈 자리만 남긴다.
+        + '<section class="home-closed-page" data-home-closed-page hidden>'
         + '</section>'
         + '<div class="home-overview-grid home-editorial-lead">'
         + '<section class="home-market-board editorial-section hmb2 home-block-column" id="homeMarketBoard">'
@@ -2768,9 +2761,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       if (selected === 'closed') return {
         closed: true,
         market: 'closed',
-        title: '휴장',
-        live: '주말 · 공휴일',
-        subtitle: '시장 휴장 안내',
+        title: '가상자산',
+        live: '24시간 거래',
+        subtitle: '업비트 원화 시세',
         keys: [],
         labels: []
       };
@@ -2813,7 +2806,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       var widgetGrid = dashboardSection.querySelector('.home-widget-grid');
       var realtimeBoard = dashboardSection.querySelector('.home-realtime-board');
       dashboardSection.classList.toggle('is-market-closed', isClosed);
-      if (closedPage) closedPage.hidden = !isClosed;
+      if (closedPage) closedPage.hidden = true;
       // CSS 선택자가 스킨의 body id에 의존하지 않도록 DOM 자체에서도 숨긴다.
       // Tistory 스킨·WebView별 body id 차이로 휴장 지면 아래에 이전 시장 화면이
       // 남는 것을 방지한다.

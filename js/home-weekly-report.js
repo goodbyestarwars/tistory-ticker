@@ -1,12 +1,12 @@
 /**
- * Weekend-only weekly market recap. The live dashboard remains a weekday view;
- * MarketHours and the explicit closed tab control this compact view.
+ * 홈 '가상자산' 탭(내부 값은 기존 'closed' 그대로). 주말·휴장일에는 MarketHours가 이 탭을 먼저 연다.
+ * 2026-12-25 사용자 지시: 업비트 원화 시세판 · 시장 이야기 · 경제이야기 · 이번 주 주요뉴스만 보인다.
  */
 (function (global) {
   'use strict';
 
   var API_URL = 'https://goodbyestar.cloud/weekly-report';
-  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261225-banner-art';
+  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261225-crypto-tab';
   var LOCAL_CACHE_KEY = 'tistoryTicker:weeklyReport:v5';
   var ANALYSIS_URL = 'https://goodbyestar.cloud/weekly-analysis';
   var ANALYSIS_CACHE_KEY = 'tistoryTicker:weeklyAnalysis:v1';
@@ -109,23 +109,8 @@
       dot: '<span class="hwr-glow-dot ' + escapeHtml(className || '') + '" style="left:' + last[0].toFixed(1) + '%;top:' + (last[1] / viewH * 100).toFixed(1) + '%" aria-hidden="true"></span>'
     };
   }
-  function sparkline(points, className) {
-    if (!points || points.length < 2) return '<span class="hwr-no-chart">추이 데이터 없음</span>';
-    var values = points.map(function (point) { return num(point.close); }).filter(function (value) { return value != null; });
-    if (values.length < 2) return '<span class="hwr-no-chart">추이 데이터 없음</span>';
-    var min = Math.min.apply(null, values), max = Math.max.apply(null, values), range = max - min || 1;
-    var poly = values.map(function (value, index) {
-      var x = 2 + index * 96 / Math.max(1, values.length - 1);
-      var y = 30 - (value - min) / range * 26;
-      return x.toFixed(1) + ',' + y.toFixed(1);
-    }).join(' ');
-    var glow = glowParts(poly, 32, className);
-    return '<svg class="wd-spark ' + escapeHtml(className || '') + '" viewBox="0 0 100 32" width="100%" height="38" preserveAspectRatio="none" aria-hidden="true">'
-      + glow.svg
-      + '<polyline points="' + poly + '" fill="none" stroke="' + strokeAttr(className, '#2563eb') + '" stroke-width="1.8" vector-effect="non-scaling-stroke"></polyline></svg>' + glow.dot;
-  }
   // 2026-10-18 사용자 요청: 휴장 리포트의 지수 미니 차트에도 장중 대시보드처럼 마우스를 올리면 날짜·종가·전일 대비를 보여 준다.
-  // 좌표는 sparkline()과 같은 식이며(viewBox 100x32), js/home-chart-hover.js(skin-main이 로드)가 data-hover-points 를 읽는다.
+  // 좌표는 viewBox 100x32 기준이며, js/home-chart-hover.js(skin-main이 로드)가 data-hover-points 를 읽는다.
   function indexHoverAttr(item) {
     var rows = (item && item.series || []).map(function (point) { return { date: point.date, close: num(point.close) }; })
       .filter(function (row) { return row.close != null; });
@@ -258,29 +243,21 @@
   function fetchJsonTimeout(url, ms) {
     return global.NineHttp.json(url, { timeoutMs: ms || 6000 });
   }
-  var lastLiveQuotes = {}, themesMemo, coinModuleJob;
+  var coinModuleJob;
   var LIVE_REFRESH_MS = 30000, liveTimer, liveCtx;
   function coinModule() {
-    if (global.CryptoMarket && global.CryptoMarket.fetchCoinQuotes && global.CryptoMarket.quoteContractVersion >= 1) return Promise.resolve(global.CryptoMarket);
+    if (global.CryptoMarket && global.CryptoMarket.fetchKrwMarket) return Promise.resolve(global.CryptoMarket);
     if (!coinModuleJob) coinModuleJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261123-public-crypto';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261225-crypto-tab';
       script.onload = function () {
-        if (global.CryptoMarket && global.CryptoMarket.quoteContractVersion >= 1) resolve(global.CryptoMarket);
+        if (global.CryptoMarket && global.CryptoMarket.fetchKrwMarket) resolve(global.CryptoMarket);
         else { coinModuleJob = null; reject(new Error('crypto module contract')); }
       };
       script.onerror = function () { coinModuleJob = null; reject(new Error('crypto module')); };
       document.head.appendChild(script);
     });
     return coinModuleJob;
-  }
-  function coinIcon(symbol) {
-    var paths = {
-      BTC: '<path d="M10 6v12m4-12v2m0 8v2M8 8h6a2 2 0 0 1 0 4H9m5 0a2 2 0 0 1 0 4H8"/>',
-      ETH: '<path d="m12 4-5 8 5 3 5-3-5-8Zm-5 10 5 6 5-6m-5-10v11"/>',
-      USDT: '<path d="M7 7h10m-5 0v12M6 11c0 3 12 3 12 0m-12 0c0-2 12-2 12 0"/>'
-    };
-    return '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/>' + (paths[symbol] || '') + '</svg>';
   }
   function stopWeekendLive() {
     if (liveTimer) clearInterval(liveTimer);
@@ -290,153 +267,53 @@
   function onLiveVisibility() {
     if (!document.hidden && liveCtx && !liveCtx.root.hidden) loadWeekendLive(liveCtx.root);
   }
-  var lastTokenQuotes = {}, tokenState = {pairs:[],current:{},pending:true,failed:false,checkedAt:null};
-  function weekendTokenRows() {
-    if (!tokenState.pairs.length) return global.NineUI.state(tokenState.pending ? 'loading' : 'error', tokenState.pending ? '상장 종목과 시세 확인 중' : tokenState.failed ? '바이낸스 시세 조회 실패 · 다시 시도합니다.' : '현재 거래 가능한 종목이 없습니다.', 'wd-empty');
-    return '<ul class="wd-token-list">' + tokenState.pairs.map(function (pair) {
-      var row = lastTokenQuotes[pair[0]], rate = row && num(row.changeRate);
-      var delayed = !tokenState.current[pair[0]];
-      return '<li class="wd-token" data-token-symbol="' + escapeHtml(pair[0]) + '"><span class="wd-token-name"><strong>' + escapeHtml(pair[1]) + '</strong><small>' + escapeHtml(pair[0]) + '</small></span>'
-        + '<span class="wd-token-quote"><b>' + (row ? global.NineUI.number(row.price,{digits:row.price < 1 ? 4 : 2}) + ' <small>USDT</small>' : '미수신') + '</b>'
-        + '<em class="' + signClass(rate) + '">' + (rate == null ? '등락 미제공' : directionIcon(rate) + ' ' + signed(rate)) + '</em></span>'
-        + (delayed ? '<small class="wd-token-status">갱신 지연' + (row && row.retrievedAt ? ' · 마지막 조회 ' + escapeHtml(kstTime(Date.parse(row.retrievedAt))) : '') + '</small>' : '') + '</li>';
-    }).join('') + '</ul>';
+  // 가상자산 시세판(2026-12-25): 업비트 원화 마켓 전체를 한 번에 받아 거래대금·상승·하락 순으로 보여 준다.
+  // 받지 못하면 마지막으로 받은 시세를 남기고 '갱신 지연'을 표시한다. 0이나 보합으로 바꾸지 않는다.
+  var COIN_ROWS = 20, COIN_MIN_TRADE = 1000000000;
+  var COIN_SORTS = [['value','거래대금'],['up','상승'],['down','하락']];
+  var coinBoard = {rows:[], at:null, failed:false, sort:'value'};
+  function coinPrice(value) {
+    return global.NineUI.number(value, {digits: value >= 1000 ? 0 : value >= 100 ? 1 : value >= 1 ? 2 : 4});
   }
-  var COMMODITY_URL = 'https://goodbyestar.cloud/futures?interval=day&days=30&symbols=WTI,BRENT,GOLD,US2Y,US10Y,US30Y&stored_only=true';
-  var COMMODITIES = [
-    {symbol:'WTI', name:'WTI 원유', unit:'달러 / 배럴', source:'네이버 비공식 선물'},
-    {symbol:'BRENT', name:'브렌트유', unit:'달러 / 배럴', source:'ICE 선물'},
-    {symbol:'GOLD', name:'금 선물', unit:'달러 / 트로이온스', source:'네이버 비공식 선물'}
-  ];
-  var TREASURIES = [{symbol:'US2Y',name:'2년물'}, {symbol:'US10Y',name:'10년물'}, {symbol:'US30Y',name:'30년물'}];
-  var commodityMemo, lastCommodityQuotes = {}, lastTreasuryQuotes = {};
-  var lastOfficialFx = null, officialFxDelayed = false;
-  // 2026-11-21 사용자 지시: 업비트 테더(USDT) 원화가와 원/달러 고시환율이 나란히 보이는데 약 3% 차이가
-  // 설명 없이 오류처럼 보임 -> 테더 행에 '환율 대비 ±x.xx% (고시일·고시값 기준)'을 함께 표시한다.
-  // 계산: USDT 원화가 / 고시 매매기준율 - 1. 둘 중 하나라도 없으면 빈 자리만 두고 0·이전 값으로 대체하지 않는다.
-  // 환율은 은행 고시(주말엔 금요일 값 고정), 테더는 실시간이라 고시일을 라벨에 같이 적는다.
-  function usdtPremiumMarkup() {
-    var quote = lastLiveQuotes.USDT, fx = lastOfficialFx;
-    var price = quote && num(quote.price), rate = fx && num(fx.price);
-    if (!(price > 0) || !(rate > 0)) return '<small class="wd-premium" data-usdt-premium hidden></small>';
-    var gap = (price / rate - 1) * 100;
-    if (Math.abs(gap) < .005) gap = 0;
-    return '<small class="wd-premium" data-usdt-premium title="테더 원화가 ÷ 원/달러 고시환율 − 1"><span>' + (gap > 0 ? '▲ ' : gap < 0 ? '▼ ' : '') + '환율 대비 ' + signed(gap, 2) + '</span>'
-      + ' <span class="wd-premium-basis">(' + escapeHtml(fx.date.slice(5).replace('-','.')) + ' 고시 ' + global.NineUI.number(rate,{digits:2}) + '원 기준)</span></small>';
+  function coinTradeValue(value) {
+    if (num(value) == null) return '미제공';
+    return value >= 1e12 ? global.NineUI.number(value / 1e12, {digits:1}) + '조' : value >= 1e8 ? global.NineUI.number(value / 1e8, {digits:0}) + '억' : '1억 미만';
   }
-  function refreshUsdtPremium(root) {
-    var el = root.querySelector('[data-usdt-premium]');
-    if (el && document.body.contains(el)) el.outerHTML = usdtPremiumMarkup();
-  }
-  function officialFxMarkup() {
-    var row = lastOfficialFx, change = row && row.change;
-    return '<dt title="1 USD당 원화 매매기준율">원/달러 · 고시</dt><dd>' + (row ? global.NineUI.number(row.price,{digits:2}) + '<small>원</small>' : '미수신') + '</dd>'
-      + '<b class="' + signClass(change) + '">' + (change == null ? '변화 미제공' : directionIcon(change) + ' ' + (change > 0 ? '+' : '') + global.NineUI.number(change,{digits:2}) + '원') + '</b>'
-      + '<small>' + (row ? row.date.replace(/-/g,'.') + ' 고시' : '고시일 미제공') + (officialFxDelayed ? ' · 갱신 지연' : '') + '</small>';
-  }
-  function loadOfficialFx(root) {
-    if (!root.querySelector('[data-hwr-fx]')) return;
-    global.NineHttp.json('https://goodbyestar.cloud/fx-rates', {timeoutMs:FETCH_TIMEOUT_MS,ttlMs:300000}).then(function (payload) {
-      var data = payload && !payload.error && payload.success !== false && payload.data;
-      var usd = data && Array.isArray(data.currencies) && data.currencies.filter(function (row) { return row && row.code === 'USD' && row.curUnit === 'USD' && row.unit === 1; })[0];
-      var day = data && String(data.baseDate || ''), date = new Date(day + 'T00:00:00Z');
-      if (!data || data.official !== true || data.realtime !== false || !usd || !(num(usd.dealBasR) > 0)
-        || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !isFinite(date.getTime()) || date.toISOString().slice(0,10) !== day
-        || lastOfficialFx && day < lastOfficialFx.date) throw new Error('official USD/KRW contract');
-      var prev = num(usd.prev);
-      lastOfficialFx = {price:num(usd.dealBasR),date:day,change:prev > 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(data.prevDate || '')) && data.prevDate < day ? num(usd.dealBasR) - prev : null};
-      officialFxDelayed = data.state !== 'ok' || !!data.pendingToday;
-    }).catch(function () { officialFxDelayed = true; }).then(function () {
-      var mount = root.querySelector('[data-hwr-fx]');
-      if (mount && document.body.contains(mount)) mount.innerHTML = officialFxMarkup();
-      refreshUsdtPremium(root);
+  function coinBoardRows(rows, sort) {
+    var list = rows.slice();
+    if (sort !== 'value') list = list.filter(function (row) {
+      return row.tradeValue >= COIN_MIN_TRADE && num(row.changeRate) != null && (sort === 'up' ? row.changeRate > 0 : row.changeRate < 0);
     });
+    return list.sort(function (a, b) {
+      return sort === 'up' ? b.changeRate - a.changeRate : sort === 'down' ? a.changeRate - b.changeRate : (b.tradeValue || 0) - (a.tradeValue || 0);
+    }).slice(0, COIN_ROWS);
   }
-  function treasurySnapshot(row) {
-    if (!row || !Array.isArray(row.chart) || num(row.price) == null) return null;
-    var byDate = {};
-    row.chart.forEach(function (bar) {
-      if (!bar || num(bar.close) == null) return;
-      var day = String(bar.date || '').replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3').slice(0,10);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
-      var date = new Date(day + 'T00:00:00Z');
-      if (!isFinite(date.getTime()) || date.toISOString().slice(0,10) !== day) return;
-      byDate[day] = num(bar.close);
-    });
-    var days = Object.keys(byDate).sort(), day = days[days.length - 1];
-    if (!day || Math.abs(byDate[day] - num(row.price)) > .000001) return null;
-    return {price:byDate[day], date:day, change:days.length > 1 ? byDate[day] - byDate[days[days.length - 2]] : null};
+  function coinBoardMarkup(board) {
+    var rows = coinBoardRows(board.rows, board.sort);
+    var head = '<span class="wd-cb-head" aria-hidden="true"><span>코인</span><span>현재가(원)</span><span>등락률</span><span>거래대금</span></span>';
+    return '<section class="wd-panel wd-coin-board"><header class="wd-cb-top"><h3 class="ui-section-title">가상자산</h3>'
+      + '<small role="status">업비트' + (board.at ? ' · ' + escapeHtml(kstTime(board.at)) + (board.failed ? ' · 갱신 지연' : '') : '') + '</small>'
+      + '<div class="wd-cb-sort" role="group" aria-label="정렬">' + COIN_SORTS.map(function (item) {
+        return '<button type="button" data-coin-sort="' + item[0] + '" aria-pressed="' + (item[0] === board.sort) + '">' + item[1] + '</button>';
+      }).join('') + '</div></header>'
+      + (rows.length ? '<div class="wd-cb-heads">' + head + head + '</div><ol class="wd-cb-list" style="--cb-rows:' + Math.ceil(rows.length / 2) + '">' + rows.map(function (row) {
+        return '<li class="wd-cb-row"><span class="wd-cb-name"><strong>' + escapeHtml(row.name) + '</strong>' + (row.name === row.symbol ? '' : '<small>' + escapeHtml(row.symbol) + '</small>') + '</span>'
+          + '<b class="wd-cb-price">' + coinPrice(row.price) + '</b><b class="wd-cb-rate ' + signClass(row.changeRate) + '">' + (num(row.changeRate) == null ? '미제공' : signed(row.changeRate)) + '</b>'
+          + '<span class="wd-cb-value">' + coinTradeValue(row.tradeValue) + '</span></li>';
+      }).join('') + '</ol>' : '<p class="wd-empty">' + (board.rows.length ? '해당하는 코인이 없습니다.' : board.failed ? '시세를 불러오지 못했습니다. 30초 뒤 다시 시도합니다.' : '시세를 불러오는 중입니다.') + '</p>')
+      + '<footer class="wd-cb-foot"><small>등락률은 오전 9시 대비 · 거래대금은 24시간' + (board.sort === 'value' ? '' : ' · 거래대금 10억원 이상') + '</small><a href="/pages/kospi-futures?tab=crypto">차트 보기 →</a></footer></section>';
   }
-  function treasurySummary(current, failed) {
-    return '<section class="wd-rates" aria-label="미국 국채금리와 원달러 고시환율"><header><h4 class="ui-section-title">미국 국채금리·환율</h4><small>FRED · 수출입은행</small></header><dl class="wd-rate-grid">'
-      + TREASURIES.map(function (spec) {
-        var latest = current[spec.symbol], row = lastTreasuryQuotes[spec.symbol];
-        var delayed = failed || !latest || latest.stale || !treasurySnapshot(latest);
-        var change = row && row.change;
-        return '<div data-rate-symbol="' + spec.symbol + '"><dt>' + spec.name + '</dt><dd>' + (row ? global.NineUI.number(row.price,{digits:2}) + '<small>%</small>' : '미수신') + '</dd>'
-          + '<b class="' + signClass(change) + '">' + (change == null ? '변화 미제공' : directionIcon(change) + ' ' + (change > 0 ? '+' : '') + global.NineUI.number(change,{digits:2}) + '%p') + '</b>'
-          + '<small>' + (row ? row.date.replace(/-/g,'.') + ' 관측' : '관측일 미제공') + (delayed ? ' · 갱신 지연' : '') + '</small></div>';
-      }).join('') + '<div data-hwr-fx aria-label="1 USD당 원화 일별 고시환율">' + officialFxMarkup() + '</div></dl><p class="wd-note">직전 관측/고시일 대비 · 연준 기준금리와 다른 국채 수익률입니다.</p></section>';
-  }
-  function commodityTime(value) {
-    var date = new Date(value);
-    if (!value || isNaN(date.getTime())) return '기준 시각 미제공';
-    return date.toLocaleDateString('en-GB', {timeZone:'Asia/Seoul', month:'2-digit', day:'2-digit'}).split('/').reverse().join('.')
-      + ' ' + date.toLocaleTimeString('en-GB', {timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', hour12:false}) + ' KST';
-  }
-  function commodityCards(rows, failed) {
-    var current = {};
-    rows.forEach(function (row) {
-      if (!row) return;
-      if (TREASURIES.some(function (spec) { return spec.symbol === row.symbol; })) {
-        current[row.symbol] = row;
-        var snapshot = treasurySnapshot(row);
-        if (snapshot && !row.stale) lastTreasuryQuotes[row.symbol] = snapshot;
-        return;
-      }
-      if (!COMMODITIES.some(function (spec) { return spec.symbol === row.symbol; })) return;
-      current[row.symbol] = row;
-      if (num(row.price) > 0 && !row.stale) lastCommodityQuotes[row.symbol] = row;
-    });
-    return '<div class="wd-commodity-cards">' + COMMODITIES.map(function (spec) {
-      var latest = current[spec.symbol], row = lastCommodityQuotes[spec.symbol];
-      var delayed = failed || !latest || latest.stale || !(num(latest.price) > 0);
-      var rate = row && num(row.change_rate), price = row && num(row.price);
-      var series = row && Array.isArray(row.chart) ? row.chart.filter(function (bar) { return bar && num(bar.close) > 0; }).slice(-5) : [];
-      var state = delayed ? '갱신 지연' : row.market_closed ? '휴장 · 마지막 시세' : '최근 저장 시세';
-      return '<article class="wd-commodity" data-commodity="' + spec.symbol + '">'
-        + '<div class="wd-commodity-label"><strong>' + spec.name + '</strong><small>' + spec.symbol + '</small></div>'
-        + '<span class="wd-commodity-value">' + (price > 0 ? '$' + global.NineUI.number(price, {digits:2}) : '미수신') + '</span>'
-        + '<span class="wd-commodity-unit">' + spec.unit + '</span>'
-        + '<b class="wd-commodity-change ' + signClass(rate) + '">' + (rate == null ? '등락 미제공' : directionIcon(rate) + ' ' + signed(rate)) + '<small>전일 대비</small></b>'
-        + '<div class="wd-commodity-chart">' + sparkline(series, signClass(rate)) + '<small>최근 ' + series.length + '개 일봉</small></div>'
-        + '<div class="wd-commodity-meta"><span>' + state + '</span><time>' + escapeHtml(commodityTime(row && row.updated_at)) + '</time>'
-        + '<small>' + spec.source + (row && row.contract_code ? ' · ' + escapeHtml(row.contract_code) : '') + '</small></div></article>';
-    }).join('') + '</div><p class="wd-note">선물 가격 · 공급 시세 지연 여부 미확인. 등락률은 전일 대비이며 쉬는 동안의 수익률이 아닙니다.</p>'
-      + '<a class="wd-more" href="/pages/kospi-futures">원자재 시세 자세히 →</a>' + treasurySummary(current, failed);
-  }
-  function loadWeekendCommodities(root) {
-    var mount = root.querySelector('[data-hwr-commodities]');
-    if (!mount) return;
-    if (!commodityMemo || (!commodityMemo.pending && Date.now() - commodityMemo.at >= 60000)) {
-      var memo = {at:Date.now(), pending:true};
-      memo.promise = fetchJsonTimeout(COMMODITY_URL, FETCH_TIMEOUT_MS).then(function (payload) {
-        if (!payload || !Array.isArray(payload.data)) throw new Error('commodity payload');
-        return payload.data;
-      }).catch(function (error) { if (commodityMemo === memo) commodityMemo = null; throw error; })
-        .finally(function () { memo.pending = false; });
-      commodityMemo = memo;
-    }
-    function paint(rows, failed) {
-      if (!document.body.contains(mount)) return;
-      mount.innerHTML = panelHeading('원유·금', '쉬는 동안 확인할 주요 원자재 · USD') + commodityCards(rows, failed);
-      loadOfficialFx(root);
-    }
-    commodityMemo.promise.then(function (rows) { paint(rows, false); }, function () { paint([], true); });
+  function paintCoinBoard(mount) {
+    if (!document.body.contains(mount)) return;
+    // 30초 갱신이 정렬 버튼의 키보드 초점을 빼앗지 않게 한다.
+    var active = document.activeElement, focused = active && mount.contains(active) && active.getAttribute('data-coin-sort');
+    mount.innerHTML = coinBoardMarkup(coinBoard);
+    mount.hidden = false;
+    if (focused) { var next = mount.querySelector('[data-coin-sort="' + focused + '"]'); if (next) next.focus(); }
   }
   function loadWeekendLive(root) {
     var mount = root.querySelector('[data-hwr-live]');
-    if (!mount) return;
+    if (!mount) return Promise.resolve();
     if (!liveTimer) {
       liveTimer = setInterval(function () {
         if (!liveCtx || !document.body.contains(liveCtx.root)) { stopWeekendLive(); return; }
@@ -445,46 +322,19 @@
       document.addEventListener('visibilitychange', onLiveVisibility);
     }
     liveCtx = {root: root};
-    loadWeekendCommodities(root);
-    var currentCoins = {};
-    function paint(pairs) {
-      if (!document.body.contains(mount)) return;
-      var rows = pairs.map(function (pair) {
-        var row = lastLiveQuotes[pair[0]], fresh = currentCoins[pair[0]], rate = row && row.change_rate;
-        return '<li class="wd-coin"><span class="wd-coin-icon">' + coinIcon(pair[0]) + '</span><span><strong>' + escapeHtml(pair[1]) + '</strong><small>' + pair[0] + '</small></span><b class="' + signClass(rate) + '">' + (rate == null ? '미제공' : directionIcon(rate) + ' ' + signed(rate)) + '</b><span class="wd-price"><b>' + (row ? formatPrice(row.price) + '원' : '시세 미수신') + '</b><small>' + (row ? (!fresh || row.stale ? '갱신 지연 · 마지막 가격 ' : '') + (row.updated_at ? kstTime(Date.parse(row.updated_at)) : '기준 시각 미제공') : '') + '</small></span>' + (pair[0] === 'USDT' ? usdtPremiumMarkup() : '') + '</li>';
-      }).join('');
-      mount.innerHTML = '<div class="wd-live-split"><section class="wd-panel wd-live-group">' + panelHeading('24시간 가상자산', '업비트 · 원화 · 30초마다 조회')
-        + '<ul class="wd-list">' + rows + '</ul><a class="wd-more" href="/pages/kospi-futures?tab=crypto">가상자산 자세히 →</a></section>'
-        + '<section class="wd-panel wd-live-group">' + panelHeading('바이낸스 주식·ETF 선물', 'USDT · 24시간 등락률 · 30초마다 조회')
-        + weekendTokenRows() + '<p class="wd-note" role="status">' + (tokenState.checkedAt ? (tokenState.failed ? '갱신 지연 · 마지막 조회 ' : '조회 ') + escapeHtml(kstTime(Date.parse(tokenState.checkedAt))) + ' · ' : '')
-        + '국내 현물과 다른 무기한선물 참고 시세입니다.</p></section></div>';
-      mount.hidden = false;
-    }
-    coinModule().then(function (module) {
-      module.fetchCoinQuotes().then(function (rows) {
-        rows.forEach(function (row) { if (row && num(row.price) > 0) { currentCoins[row.symbol] = row; lastLiveQuotes[row.symbol] = row; } });
-        paint(module.coins);
-      }, function () { paint(module.coins); });
-      // A slow/restricted Binance request must not delay the independent Upbit rows.
-      Promise.resolve().then(function () { return module.fetchTokenQuotes(); }).then(function (payload) {
-        if (!payload || !Array.isArray(payload.symbols) || !Array.isArray(payload.items)) throw new Error('token quote payload');
-        tokenState.pairs = payload.symbols;
-        tokenState.current = {};
-        payload.items.forEach(function (row) {
-          if (row && row.quoteAsset === 'USDT' && num(row.price) > 0 && tokenState.pairs.some(function (pair) { return pair[0] === row.symbol; })) {
-            tokenState.current[row.symbol] = row;
-            lastTokenQuotes[row.symbol] = Object.assign({},row,{retrievedAt:payload.updatedAt});
-          }
-        });
-        var hasQuotes = Object.keys(tokenState.current).length > 0;
-        tokenState.pending = false; tokenState.failed = tokenState.pairs.length > 0 && !hasQuotes;
-        if (hasQuotes) tokenState.checkedAt = payload.updatedAt;
-        paint(module.coins);
-      }).catch(function () {
-        tokenState.pending = false; tokenState.failed = true; tokenState.current = {};
-        paint(module.coins);
+    if (!mount.__coinSort) {
+      mount.__coinSort = true;
+      mount.addEventListener('click', function (event) {
+        var button = event.target.closest && event.target.closest('[data-coin-sort]');
+        if (!button) return;
+        coinBoard.sort = button.getAttribute('data-coin-sort');
+        paintCoinBoard(mount);
       });
-    }).catch(function () { paint([['BTC','비트코인'],['ETH','이더리움'],['USDT','테더']]); });
+      paintCoinBoard(mount);
+    }
+    return coinModule().then(function (module) { return module.fetchKrwMarket(); }).then(function (market) {
+      coinBoard.rows = market.rows; coinBoard.at = market.at; coinBoard.failed = false;
+    }).catch(function () { coinBoard.failed = true; }).then(function () { paintCoinBoard(mount); });
   }
 
   var newsCarousel = null;
@@ -540,14 +390,14 @@
         var dates=function(ms){return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'}).format(new Date(ms));};
         mount.__weekNewsItems=data.items;
         var cards=data.items.map(function(item){return newsCardHtml({name:'',krSectors:global.NineNewsStocks&&global.NineNewsStocks.relatedSectors?global.NineNewsStocks.relatedSectors(item):(Array.isArray(item.krSectors)?item.krSectors:[]),krStocks:global.NineNewsStocks?global.NineNewsStocks.relatedStocks(item):[],headlines:[Object.assign({},item,{source:M.sourceLabel(item)})]},{mentionedOnly:true,domestic:item._market==='domestic'});}).join('');
-        mount.innerHTML='<p class="wd-note" data-week-news-count="'+data.items.length+'">'+dates(data.window.start)+' 월 ~ '+dates(data.window.end-1)+' 일 · 한국시간 · 수집 '+data.items.length+'건 · 한국 '+data.items.filter(function(item){return item._market==='domestic';}).length+' / 미국 '+data.items.filter(function(item){return item._market==='us';}).length+' · 시장별 최대 50건 · 중복 제거·최신순'+(data.failed.length?' · 일부 시장 조회 실패':'')+'</p>'+(cards?'<div class="wd-news-shelf"><div class="wd-news-track" tabindex="0" role="region" aria-label="이번 주 주요뉴스 카드">'+cards+'</div><div class="wd-news-controls"><button type="button" data-wd-news-prev aria-label="이전 뉴스">‹</button><button type="button" data-wd-news-next aria-label="다음 뉴스">›</button></div></div>':'<p class="wd-empty">이번 주 수집된 뉴스가 없습니다.</p>');
+        mount.innerHTML='<p class="wd-note" data-week-news-count="'+data.items.length+'">'+dates(data.window.start)+' 월 ~ '+dates(data.window.end-1)+' 일 · '+data.items.length+'건'+(data.failed.length?' · 일부 시장 조회 실패':'')+'</p>'+(cards?'<div class="wd-news-shelf"><div class="wd-news-track" tabindex="0" role="region" aria-label="이번 주 주요뉴스 카드">'+cards+'</div><div class="wd-news-controls"><button type="button" data-wd-news-prev aria-label="이전 뉴스">‹</button><button type="button" data-wd-news-next aria-label="다음 뉴스">›</button></div></div>':'<p class="wd-empty">이번 주 수집된 뉴스가 없습니다.</p>');
         return (global.SiteInteractionsReady||Promise.resolve(global.SiteInteractions)).then(function(module){if(module)module.carousel(mount,{track:'.wd-news-track',card:'.wd-news-card',previous:'[data-wd-news-prev]',next:'[data-wd-news-next]'});return data;});
       });
     }).catch(function(){mount.innerHTML='<p class="wd-empty">뉴스를 불러오지 못했습니다. 잠시 뒤 다시 확인해 주세요.</p>';});
   }
   function loadWeekendThemes(root) {
     var mount=root.querySelector('[data-hwr-themes]');if(!mount)return;
-    mount.innerHTML=newsPanelHeading('이번 주 월요일~일요일 · 국내·미국 동일 기사 목록')+'<div data-weekly-news-shared></div>';
+    mount.innerHTML=newsPanelHeading('')+'<div data-weekly-news-shared></div>';
     renderWeeklyNews(mount.querySelector('[data-weekly-news-shared]'));
   }
   function isBullishWeek(indices) {
@@ -926,7 +776,7 @@
   function kstTime(ms) {
     return new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour12: false }) + ' KST';
   }
-  function panelHeading(title, sub, tail) { return '<header class="wd-panel-head"><h3' + (['원유·금','이번 주 주요 일정','다음 주 주요 일정','24시간 가상자산','바이낸스 주식·ETF 선물'].indexOf(title) !== -1 ? ' class="ui-section-title"' : '') + '>' + title + '</h3><small>' + escapeHtml(sub || '') + '</small>' + (tail || '') + '</header>'; }
+  function panelHeading(title, sub, tail) { return '<header class="wd-panel-head"><h3' + (['이번 주 주요 일정','다음 주 주요 일정'].indexOf(title) !== -1 ? ' class="ui-section-title"' : '') + '>' + title + '</h3><small>' + escapeHtml(sub || '') + '</small>' + (tail || '') + '</header>'; }
   function newsPanelHeading(sub, tail) {
     var icon = global.NineUI.icon('news', 'wd-news-title-icon');
     return panelHeading(icon + ' 이번 주 주요뉴스', sub, tail);
@@ -956,58 +806,6 @@
   function sleepArtMarkup() {
     return '<img class="wd-sleep-art" src="' + SLEEP_ART + '" alt="" width="720" height="620" decoding="async" onerror="this.hidden=true">';
   }
-  var INDEX_SPECS = [['KOSPI','KOSPI'],['KOSDAQ','KOSDAQ'],['NASDAQ_INDEX','나스닥 종합'],['SP500_INDEX','S&P 500'],['DOW_INDEX','다우존스'],['SOX','필라델피아 반도체']];
-  function directionIcon(rate) {
-    var path = rate > 0 ? 'm6 15 6-6 6 6M12 9v11' : rate < 0 ? 'm6 9 6 6 6-6M12 4v11' : 'M5 12h14';
-    return '<svg class="wd-direction" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
-  }
-  function indexCard(item) {
-    var series = (item.series || []).filter(function (p) { return p.close != null && isFinite(Number(p.close)); });
-    var date = series.length ? series[series.length - 1].date : '';
-    return '<div class="wd-index-value" data-index-symbol="' + escapeHtml(item.symbol) + '"><dt><a href="/pages/kospi-futures">' + escapeHtml(item.name) + '</a></dt><dd>' + (item.end == null ? '미수신' : formatMarketValue(item)) + '</dd><b class="' + signClass(item.changeRate) + '">' + (item.changeRate == null ? '등락 미제공' : directionIcon(item.changeRate) + ' ' + signed(item.changeRate)) + '<small> ' + (item.changeAbs == null ? '포인트 미제공' : (item.changeAbs > 0 ? '+' : '') + Number(item.changeAbs).toFixed(2) + 'pt') + '</small></b><small>' + escapeHtml(date ? dateLabel(series[0].date) + '–' + dateLabel(date) : '기준일 미제공') + ' · 주간</small></div>';
-  }
-  var extraIndicesMemo;
-  function storedWeeklyIndex(row, week) {
-    var rows = (row.chart || []).map(function (p) {
-      return {date:String(p.date || '').replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3').slice(0,10), close:p.close};
-    }).filter(function (p) { return /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.close != null && isFinite(Number(p.close)) && p.date <= week.end; })
-      .map(function (p) { return {date:p.date, close:Number(p.close)}; }).sort(function (a,b) { return a.date.localeCompare(b.date); });
-    var series = rows.filter(function (p) { return p.date >= week.start; });
-    if (series.length < 2) series = rows.slice(-5);
-    if (!series.length) return {symbol:row.symbol,name:row.name};
-    var prior = rows.filter(function (p) { return p.date < week.start; });
-    var base = series[0].close;
-    if (series[0].date >= week.start && prior.length) base = prior[prior.length-1].close;
-    var end = series[series.length-1].close;
-    return {symbol:row.symbol, name:row.name, end:end, base:base, changeAbs:end-base, changeRate:base ? (end/base-1)*100 : null, series:series};
-  }
-  function loadExtraIndices(root, data) {
-    if (!data.week || !data.week.start || !data.week.end) return;
-    // The weekly API shares the main indicators' stored futures rows. Only old
-    // local reports or incomplete snapshots need this compatibility fallback.
-    var missing = ['DOW_INDEX','SOX'].filter(function (symbol) {
-      return !(data.indices || []).some(function (row) { return row && row.symbol === symbol && num(row.end) != null; });
-    });
-    if (!missing.length) return;
-    if (!extraIndicesMemo || Date.now()-extraIndicesMemo.t > 300000) {
-      extraIndicesMemo = {t:Date.now(),promise:fetchJsonTimeout('https://goodbyestar.cloud/futures?interval=day&days=30&symbols=DOW_INDEX,SOX',8000)};
-      extraIndicesMemo.promise.catch(function () { extraIndicesMemo = null; });
-    }
-    extraIndicesMemo.promise.then(function (payload) {
-      if (!document.body.contains(root)) return;
-      (payload.data || []).forEach(function (row) {
-        if (missing.indexOf(row.symbol) < 0) return;
-        var card = root.querySelector('[data-index-symbol="' + row.symbol + '"]');
-        if (card) {
-          var summary = storedWeeklyIndex(row,data.week);
-          if (num(summary.end) == null) return;
-          summary.name = INDEX_SPECS.filter(function (spec) { return spec[0] === row.symbol; })[0][1];
-          card.outerHTML = indexCard(summary);
-        }
-      });
-    }).catch(function () { /* The explicit unavailable cards remain. */ });
-  }
-
   // Own the two original sections while closed. Comments retain their weekday
   // slots; moving nodes preserves every card, image, link and event listener.
   var contentSources = [
@@ -1144,28 +942,15 @@
     });
   }
 
-  function render(root, payload) {
-    var data = payload && payload.data ? payload.data : payload || {}, indices = data.indices || [];
+  function render(root) {
     if (newsCarousel) { newsCarousel.destroy(); newsCarousel = null; }
     restoreContent();
     root.classList.add('weekend-dashboard');
-    var indexCards = INDEX_SPECS.map(function (spec) {
-      return indexCard(indices.filter(function (row) { return row && row.symbol === spec[0]; })[0] || {symbol: spec[0], name: spec[1]});
-    }).join('');
-    var indexTitleIcon = global.NineUI.icon('market', 'wd-index-title-icon');
-    root.innerHTML = '<header class="wd-header"><div class="wd-header-copy"><span class="wd-badge">MARKET CLOSED</span><h2>시장도 잠시 쉬어가요</h2><p>' + (restReasonText(new Date()) ? '<b>' + escapeHtml(restReasonText(new Date())) + '</b><br>' : '') + '한 주를 돌아보고, 다음 거래를 준비하세요.</p></div>' + sleepArtMarkup() + '<dl><div><dt>이번 주 마감</dt><dd>' + escapeHtml(bannerDate(data.week && (data.week.lastTradingDay || data.week.end))) + '</dd></div><div><dt>다음 거래 시작일</dt><dd>' + escapeHtml(nextTradingDay()) + '</dd></div></dl></header>'
-      + '<section class="wd-analysis" data-hwr-analysis aria-label="주간 분석">' + analysisNotice('이번 주 분석을 준비하고 있습니다.') + '</section>'
-      + '<section class="wd-index-section"><div class="wd-section-head"><h3>' + indexTitleIcon + ' 주요 지수</h3><a href="/pages/kospi-futures">전체 지수 보기 →</a></div><dl class="wd-rate-grid wd-indices-values" aria-label="주요 지수 · 직전 주 종가 대비">' + indexCards + '</dl></section>'
-      + '<div class="wd-grid wd-market-overview"><section class="wd-panel wd-commodities" data-hwr-commodities>' + panelHeading('원유·금', '쉬는 동안 확인할 주요 원자재 · USD') + '<p class="wd-empty">시세 확인 중</p></section>'
-      + '<section class="wd-panel wd-calendar" data-hwr-schedule><div class="hwr-card-title">' + panelHeading(scheduleWindow(new Date()).title, '월~토 · 날짜·시각 KST · 미국 실적은 현지 발표일 병기') + '<span>캘린더 연결 중</span></div>' + scheduleList(data.schedule) + '<p class="wd-note">국내 공시·미국 S&amp;P 100 실적·미국 주요 경제지표·등록 캘린더의 확인된 일정입니다. 미발표·미수집 일정은 포함되지 않습니다.</p><a class="wd-more" href="/page/stock-calendar">전체 캘린더 →</a></section>'
-      + '<div class="wd-live-panel" data-hwr-live><p class="wd-empty">가상자산·바이낸스 선물 시세 확인 중</p></div></div>'
-      + '<section class="wd-news-section" data-hwr-themes>' + newsPanelHeading('뉴스로 살펴보는 테마와 주요 종목') + '<p class="wd-empty">뉴스 확인 중</p></section>'
-      + '<div class="wd-reading" aria-label="시장 이야기와 이야기 시리즈"><section class="wd-panel" data-wd-briefing hidden></section><section class="wd-panel" data-wd-stories hidden></section></div>';
-    loadAnalysis(root, data.week);
-    loadNextWeekCalendar(root, data.week && data.week.end);
-    loadWeekendLive(root, data.week && data.week.end);
+    root.innerHTML = '<div class="wd-live-panel" data-hwr-live></div>'
+      + '<div class="wd-reading" aria-label="시장 이야기와 이야기 시리즈"><section class="wd-panel" data-wd-briefing hidden></section><section class="wd-panel" data-wd-stories hidden></section></div>'
+      + '<section class="wd-news-section" data-hwr-themes>' + newsPanelHeading('') + '<p class="wd-empty">뉴스 확인 중</p></section>';
+    loadWeekendLive(root);
     loadWeekendThemes(root);
-    loadExtraIndices(root, data);
     syncContent(root);
     setTimeout(function () { if (document.body.contains(root)) syncContent(root); }, 1500);
   }
@@ -1240,29 +1025,9 @@
     ensureStyle();
     var root = document.createElement('section');
     root.id = 'homeWeeklyReport'; root.className = 'home-weekly-report';
-    root.innerHTML = '<div class="hwr-loading"><strong>주간 리포트를 준비하는 중입니다.</strong><span>지수·뉴스·일정을 묶고 있습니다.</span></div>';
     if (dashboard) dashboard.insertAdjacentElement('afterend', root);
     else feed.insertBefore(root, feed.firstChild);
-    var cached = readLocalReport();
-    if (cached) {
-      root.setAttribute('data-hwr-refreshing', 'true');
-      whenStyleReady(function () { render(root, cached); });
-    }
-    fetchReport().then(function (payload) {
-      writeLocalReport(payload);
-      whenStyleReady(function () {
-        render(root, payload);
-        root.removeAttribute('data-hwr-refreshing');
-      });
-    }).catch(function () {
-      // A previous successful report is more useful than leaving the page in a
-      // spinner state when the VM/browser connection is temporarily stalled.
-      if (cached) {
-        root.removeAttribute('data-hwr-refreshing');
-        return;
-      }
-      root.innerHTML = '<div class="hwr-loading"><strong>주간 리포트를 잠시 불러오지 못했습니다.</strong><span>8초 후 기존 화면을 표시합니다.</span></div>';
-    });
+    whenStyleReady(function () { render(root); });
     return root;
   }
   global.HomeWeeklyReport = { init: init, syncContent: syncContent, newsCardHtml: newsCardHtml, ensureStyle: ensureStyle, renderWeeklyNews:renderWeeklyNews, renderLiveMarkets:loadWeekendLive };

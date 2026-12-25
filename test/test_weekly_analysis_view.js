@@ -27,13 +27,6 @@ function fixture(answer, saved) {
 }
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 
-test('analysis comes before the number sections and nothing below is removed', () => {
-  const f = fixture(async () => ({data:DATA}));
-  f.api.render(f.root, {data:{week:WEEK, indices:[]}});
-  const html = f.root.innerHTML, at = s => html.indexOf(s);
-  assert.ok(at('data-hwr-analysis') > at('wd-header') && at('data-hwr-analysis') < at('wd-index-section'));
-  ['wd-index-section', 'data-hwr-commodities', 'data-hwr-schedule', 'data-hwr-live', 'data-hwr-themes', 'data-wd-briefing', 'data-wd-stories'].forEach(s => assert.ok(at(s) > 0, s));
-});
 test('question, answer, evidence and meaning are drawn, escaped and paired two by two', async () => {
   const f = fixture(async () => ({data:DATA}));
   f.api.load(f.root, WEEK); await flush();
