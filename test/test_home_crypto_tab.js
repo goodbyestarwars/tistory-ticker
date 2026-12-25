@@ -3,11 +3,11 @@ require('./helpers/common_runtime');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve();};
 const EXPORT=/global\.HomeWeeklyReport = \{ init: init, syncContent: syncContent[^}]*\};/;
-function fixture(market){
+function fixture(market,ticker){
   const intervals=[],mount={innerHTML:'',addEventListener:(name,fn)=>{mount[name]=fn;},contains:()=>false,querySelector:()=>null};
   const root={hidden:false,classList:{add(){}},innerHTML:'',querySelector:s=>s==='[data-hwr-live]'?mount:null};
   const document={hidden:false,body:{contains:()=>true},querySelector:()=>null,addEventListener(){},removeEventListener(){}};
-  const state={market,calls:0},window={CryptoMarket:{fetchKrwMarket:()=>{state.calls++;return state.market();}}};
+  const state={market,calls:0},window={CryptoMarket:{fetchKrwMarket:()=>{state.calls++;return state.market();},fetchTokenQuotes:()=>state.tokens?state.tokens():new Promise(()=>{})},HomeIndexTicker:ticker};
   const context={window,document,URL,AbortController,setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{intervals.push(fn);return 1;},clearInterval(){},fetch:()=>{throw Error('unexpected request');}};
   vm.runInNewContext(fs.readFileSync('js/home-weekly-report.js','utf8').replace(EXPORT,'global.HomeWeeklyReport = {live:loadWeekendLive,render:render,rows:coinBoardRows};'),context);
   return {api:window.HomeWeeklyReport,mount,root,document,intervals,state};
@@ -67,4 +67,28 @@ test('coin rows open the shared chart and names are escaped',()=>{
 test('switch label is 가상자산 while the stored selection value stays closed',()=>{
   const main=fs.readFileSync('js/skin-main.js','utf8');
   assert.match(main,/data-home-market-switch="closed"[^\n]*?<span>가상자산<\/span><\/button>/);assert.doesNotMatch(main,/<span>휴장<\/span>/);
+});
+function board(tokens,ticker){
+  const slots={};['[data-coin-ticker]','[data-token-list]','[data-coin-list]','[data-coin-chart]'].forEach(k=>{slots[k]={innerHTML:'',hidden:k==='[data-coin-chart]',contains:()=>false,querySelector:()=>null};});
+  const f=fixture(async()=>({rows:ROWS,at:0}),ticker);f.mount.querySelector=s=>slots[s]||null;f.state.tokens=tokens;return Object.assign(f,{slots});
+}
+test('Korean stocks on Binance show USDT prices, keep the last value as 지연 and never wait for or block coins',async()=>{
+  const pairs=[['SAMSUNGUSDT','삼성전자'],['NAVERUSDT','NAVER'],['KODEX200USDT','KODEX 200']];
+  const item=(symbol,price,rate)=>({symbol,price,changeRate:rate,quoteAsset:'USDT',tradeTime:Date.parse('2026-12-25T15:40:00Z')});
+  const f=board(async()=>({symbols:pairs,items:[item('SAMSUNGUSDT',165.5,1.2),item('NAVERUSDT',180,null)],updatedAt:'2026-12-25T15:41:00Z'}));
+  await f.api.live(f.root);await flush();let html=f.slots['[data-token-list]'].innerHTML;
+  assert.match(html,/삼성전자/);assert.match(html,/165\.5/);assert.match(html,/00:40</);assert.match(html,/00:41:00 KST/);assert.match(html,/KODEX 200[\s\S]*?미수신/);
+  assert.match(html,/실제 주가가 아닌 무기한 선물 가격/);assert.doesNotMatch(html,/원화|data-coin=/);
+  f.state.tokens=async()=>{throw Error('451');};await f.api.live(f.root);await flush();html=f.slots['[data-token-list]'].innerHTML;
+  assert.match(html,/165\.5/);assert.match(html,/지연</);assert.match(html,/갱신 지연/);assert.match(f.slots['[data-coin-list]'].innerHTML,/66,845,000/);
+});
+test('index strip replaces the default coin chart; the chart stays closed until a coin is pressed',async()=>{
+  const filled=[],f=board(async()=>({symbols:[],items:[]}),{fill:box=>{filled.push(box);}});await f.api.live(f.root);await flush();
+  assert.match(f.mount.innerHTML,/data-coin-ticker[\s\S]*data-token-list[\s\S]*data-coin-chart[^>]*hidden[\s\S]*data-coin-list/);
+  assert.equal(filled[0],f.slots['[data-coin-ticker]']);assert.equal(f.slots['[data-coin-chart]'].hidden,true);
+  const main=fs.readFileSync('js/skin-main.js','utf8');assert.match(main,/window\.HomeIndexTicker = \{ fill:/);assert.match(main,/homeTickerMarkup\(bySymbol, 'us', true\)/);
+});
+test('footer notice keeps the disclaimer without the terms link',()=>{
+  const notice=fs.readFileSync('js/skin-shell.js','utf8').match(/site-footer-notice" role="note">[\s\S]*?<\/p>/)[0];
+  assert.match(notice,/투자 권유나 투자 자문이 아닙니다/);assert.doesNotMatch(notice,/이용약관|<a /);
 });
