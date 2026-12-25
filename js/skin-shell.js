@@ -1281,7 +1281,12 @@
       && k.minutes >= domesticStart && k.minutes < HOME_US_SWITCH_KST_MINUTES;
     // 한국 공휴일에는 국내 화면 대신 휴장 지면을 보여준다. 미국 세션은 별도로 유지한다.
     if (domesticWindow && isKrHoliday(date)) return (date || new Date()).getTime() >= Date.parse('2026-12-07T02:00:00Z') && us(date).trading ? 'us' : 'closed';
-    return domesticWindow ? 'domestic' : 'us';
+    if (domesticWindow) return 'domestic';
+    // 한국과 미국이 모두 쉬는 날의 밤(21:00~다음 날 아침)에는 가상자산 탭을 유지한다(2026-12-26 사용자 지정, 예: 성탄절·1월 1일).
+    // 자정이 지나면 밤이 시작된 전날을 기준으로 본다. 미국만 쉬는 날은 기존대로 미국 화면이다.
+    var now = date || new Date();
+    var nightStart = k.minutes >= HOME_US_SWITCH_KST_MINUTES ? now : new Date(now.getTime() - 86400000);
+    return us(now).holiday && !isKrTradingDay(nightStart) ? 'closed' : 'us';
   }
 
   /* 국내 시세가 어느 시간대·거래소의 값인지 화면 문구로 돌려준다(2026-11-04).
