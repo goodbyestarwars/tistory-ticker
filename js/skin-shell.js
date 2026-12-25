@@ -163,7 +163,7 @@
   if (global.NineAccess || global.document.getElementById('nine-access-gate-js')) return;
   var tag = global.document.createElement('script');
   tag.id = 'nine-access-gate-js';
-  tag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-gate.js?v=20261225-coin-chart';
+  tag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-gate.js?v=20261226-ticker-kr';
   global.document.head.appendChild(tag);
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1551,7 +1551,7 @@
         '<img class="footer-falcon-logo" src="https://goodbyestarwars.github.io/tistory-ticker/img/falcon-logo-source.webp" alt="송골매 로고" width="80" height="80" loading="lazy">' +
         '<div class="footer-company-copy"><strong>(주)팔콘 컴퍼니</strong><small><b>© 2026 팔콘 Co., Ltd.</b></small>' +
         '<p class="site-footer-notice" role="note">본 사이트의 시세·수급·검색기 후보는 참고용 정보이며 투자 권유나 투자 자문이 아닙니다. '
-        + '투자 판단과 그 결과의 책임은 이용자 본인에게 있습니다. <a href="' + (typeof NineAsset !== 'undefined' ? NineAsset.base : 'https://goodbyestarwars.github.io/tistory-ticker/') + 'legal/terms.html">이용약관</a></p>' + '</div>' +
+        + '투자 판단과 그 결과의 책임은 이용자 본인에게 있습니다.</p></div>' +
       '</section>'
   };
 

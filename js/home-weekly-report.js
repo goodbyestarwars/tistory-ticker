@@ -1,12 +1,13 @@
 /**
  * 홈 '가상자산' 탭(내부 값은 기존 'closed' 그대로). 주말·휴장일에는 MarketHours가 이 탭을 먼저 연다.
- * 2026-12-25 사용자 지시: 코인 차트 · 빗썸 원화 시세판 · 이번 주 주요뉴스 · 시장 이야기 · 경제이야기만 보인다(뉴스를 이야기보다 먼저: 2026-12-26).
+ * 2026-12-25 사용자 지시: 빗썸 원화 시세판 · 이번 주 주요뉴스 · 시장 이야기 · 경제이야기만 보인다(뉴스를 이야기보다 먼저: 2026-12-26).
+ * 2026-12-26 사용자 지시: 맨 위 코인 차트를 지수 줄로 바꾸고(차트는 코인을 누르면 열림) 바이낸스 한국 종목을 다시 넣었다.
  */
 (function (global) {
   'use strict';
 
   var API_URL = 'https://goodbyestar.cloud/weekly-report';
-  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261225-coin-chart';
+  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261226-ticker-kr';
   var LOCAL_CACHE_KEY = 'tistoryTicker:weeklyReport:v5';
   var ANALYSIS_URL = 'https://goodbyestar.cloud/weekly-analysis';
   var ANALYSIS_CACHE_KEY = 'tistoryTicker:weeklyAnalysis:v1';
@@ -271,7 +272,7 @@
   // 받지 못하면 마지막으로 받은 시세를 남기고 '갱신 지연'을 표시한다. 0이나 보합으로 바꾸지 않는다.
   var COIN_ROWS = 20, COIN_MIN_TRADE = 1000000000;
   var COIN_SORTS = [['value','거래대금'],['up','상승'],['down','하락']];
-  var coinBoard = {rows:[], at:null, failed:false, sort:'value', coin:'BTC'};
+  var coinBoard = {rows:[], at:null, failed:false, sort:'value', coin:null};
   function coinPrice(value) {
     return global.NineUI.number(value, {digits: value >= 1000 ? 0 : value >= 100 ? 1 : value >= 1 ? 2 : 4});
   }
@@ -301,7 +302,40 @@
           + '<b class="wd-cb-price">' + coinPrice(row.price) + '</b><b class="wd-cb-rate ' + signClass(row.changeRate) + '">' + (num(row.changeRate) == null ? '미제공' : signed(row.changeRate)) + '</b>'
           + '<span class="wd-cb-value">' + coinTradeValue(row.tradeValue) + '</span></li>';
       }).join('') + '</ol>' : '<p class="wd-empty">' + (board.rows.length ? '해당하는 코인이 없습니다.' : board.failed ? '시세를 불러오지 못했습니다. 30초 뒤 다시 시도합니다.' : '시세를 불러오는 중입니다.') + '</p>')
-      + '<footer class="wd-cb-foot"><small>등락률은 오전 0시 대비 · 거래대금은 24시간' + (board.sort === 'value' ? '' : ' · 거래대금 10억원 이상') + '</small></footer></section>';
+      + '<footer class="wd-cb-foot"><small>' + (board.sort === 'value' ? '24시간 거래대금이 많은 순 ' + COIN_ROWS + '개' : (board.sort === 'up' ? '상승률' : '하락률') + '이 큰 순 · 24시간 거래대금 10억원 이상') + ' · 등락률은 오전 0시 대비' + '</small></footer></section>';
+  }
+  // 바이낸스 한국 종목(2026-12-26 복원). 종목·시세는 CryptoMarket.fetchTokenQuotes의 상장 확인 목록을 쓰고, 원화로 환산하지 않는다.
+  // 받지 못한 종목은 마지막 값을 남기고 '지연'으로 표시한다.
+  var tokenBoard = {pairs:[], quotes:{}, live:{}, at:null, failed:false, pending:true};
+  function tokenBoardMarkup(board) {
+    var head = '<span class="wd-cb-head" aria-hidden="true"><span>종목</span><span>현재가(USDT)</span><span>등락률</span><span>체결</span></span>';
+    return '<section class="wd-panel wd-coin-board wd-token-board"><header class="wd-cb-top"><h3 class="ui-section-title">한국 종목 선물</h3><small role="status">바이낸스'
+      + (board.at ? ' · ' + escapeHtml(kstTime(board.at)) + (board.failed ? ' · 갱신 지연' : '') : '') + '</small></header>'
+      + (board.pairs.length ? '<div class="wd-cb-heads">' + head + head + '</div><ol class="wd-cb-list" style="--cb-rows:' + Math.ceil(board.pairs.length / 2) + '">' + board.pairs.map(function (pair) {
+        var row = board.quotes[pair[0]], rate = row && num(row.changeRate), traded = row && Number(row.tradeTime);
+        return '<li class="wd-cb-row" data-token="' + escapeHtml(pair[0]) + '"><span class="wd-cb-name"><strong>' + escapeHtml(pair[1]) + '</strong></span>'
+          + '<b class="wd-cb-price">' + (row ? global.NineUI.number(row.price, {digits:2}) : '미수신') + '</b><b class="wd-cb-rate ' + signClass(rate) + '">' + (rate == null ? '-' : signed(rate)) + '</b>'
+          + '<span class="wd-cb-value">' + (!row ? '-' : !board.live[pair[0]] ? '지연' : traded > 0 ? new Date(traded + 9 * 3600000).toISOString().slice(11, 16) : '-') + '</span></li>';
+      }).join('') + '</ol>' : '<p class="wd-empty">' + (board.pending ? '시세를 불러오는 중입니다.' : board.failed ? '바이낸스 시세를 불러오지 못했습니다. 30초 뒤 다시 시도합니다.' : '지금 거래되는 한국 종목이 없습니다.') + '</p>')
+      + '<footer class="wd-cb-foot"><small>실제 주가가 아닌 무기한 선물 가격 · 등락률은 24시간</small></footer></section>';
+  }
+  function loadTokenBoard(mount) {
+    var host = mount.querySelector('[data-token-list]');
+    if (!host) return Promise.resolve();
+    if (!host.innerHTML) host.innerHTML = tokenBoardMarkup(tokenBoard);
+    return coinModule().then(function (module) { return module.fetchTokenQuotes(); }).then(function (payload) {
+      var live = {};
+      tokenBoard.pairs = payload.symbols || [];
+      (payload.items || []).forEach(function (row) {
+        if (row && row.quoteAsset === 'USDT' && num(row.price) > 0) { tokenBoard.quotes[row.symbol] = row; live[row.symbol] = true; }
+      });
+      tokenBoard.live = live;
+      tokenBoard.failed = tokenBoard.pairs.length > 0 && !Object.keys(live).length;
+      if (!tokenBoard.failed) tokenBoard.at = Date.parse(payload.updatedAt) || Date.now();
+    }).catch(function () { tokenBoard.failed = true; tokenBoard.live = {}; }).then(function () {
+      tokenBoard.pending = false;
+      if (document.body.contains(host)) host.innerHTML = tokenBoardMarkup(tokenBoard);
+    });
   }
   function paintCoinBoard(mount) {
     if (!document.body.contains(mount)) return;
@@ -329,11 +363,11 @@
     });
     return coinChartJob;
   }
-  // 코인 차트: 차트검색의 코인 차트(js/crypto-chart.js)를 그대로 쓴다. 처음에는 비트코인, 시세표에서 누른 코인으로 바뀐다.
+  // 코인 차트: 차트검색의 코인 차트(js/crypto-chart.js)를 그대로 쓴다. 시세표에서 코인을 누르면 시세표 위에 열린다.
   function openCoinChart(mount, symbol) {
     var host = mount.querySelector('[data-coin-chart]');
     if (!host) return Promise.resolve();
-    coinBoard.coin = symbol;
+    coinBoard.coin = symbol; host.hidden = false;
     var row = coinBoard.rows.filter(function (item) { return item.symbol === symbol; })[0];
     return coinChartModule().then(function (chart) {
       if (coinBoard.coin === symbol && document.body.contains(host)) chart.mount(host, symbol, {name: row && row.name || (symbol === 'BTC' ? '비트코인' : symbol), source: 'bithumb', period: 'day'});
@@ -360,12 +394,16 @@
         openCoinChart(mount, row.getAttribute('data-coin'));
         paintCoinBoard(mount);
         var chart = mount.querySelector('[data-coin-chart]');
-        if (chart && chart.getBoundingClientRect().top < 60) chart.scrollIntoView({block: 'start', inline: 'nearest', behavior: 'smooth'});
+        if (chart) chart.scrollIntoView({block: 'start', inline: 'nearest', behavior: 'smooth'});
       });
-      mount.innerHTML = '<section class="wd-panel wd-coin-chart nine-crypto-scope" data-coin-chart aria-label="코인 차트"></section><div data-coin-list></div>';
+      mount.innerHTML = (global.HomeIndexTicker ? '<section class="wd-panel home-ticker" data-coin-ticker data-market="us" aria-label="주요 지수 · 최근 20거래일 흐름"></section>' : '')
+        + '<div data-token-list></div><section class="wd-panel wd-coin-chart nine-crypto-scope" data-coin-chart aria-label="코인 차트" hidden></section><div data-coin-list></div>';
       paintCoinBoard(mount);
-      openCoinChart(mount, coinBoard.coin);
+      // 비회원은 지수 자료를 볼 수 없어 지수 줄이 없다. 그때는 비트코인 차트를 둔다.
+      if (!global.HomeIndexTicker) openCoinChart(mount, 'BTC');
     }
+    if (global.HomeIndexTicker) global.HomeIndexTicker.fill(mount.querySelector('[data-coin-ticker]'));
+    loadTokenBoard(mount);
     return coinModule().then(function (module) { return module.fetchKrwMarket(); }).then(function (market) {
       coinBoard.rows = market.rows; coinBoard.at = market.at; coinBoard.failed = false;
     }).catch(function () { coinBoard.failed = true; }).then(function () { paintCoinBoard(mount); });
