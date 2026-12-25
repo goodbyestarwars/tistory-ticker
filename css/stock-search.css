@@ -854,7 +854,8 @@ html.dark #stock-search .ss-wave-btn.active { border-color: var(--dk-text); back
 .ss-index-heading span, .ss-index-note { color: #66717d; font-size: 13px; }
 .ss-index-quote { font-size: 28px; font-weight: 700; margin: 10px 0; }
 .ss-index-quote small { font-size: 16px; }
-.ss-index-chart { position: relative; min-height: 440px; margin-top: 16px; }
+/* 높이를 고정한다. 최소 높이만 두면 전체화면 등에서 커진 차트가 이 상자를 떠받쳐 닫아도 줄지 않는다(2026-12-26). */
+.ss-index-chart { position: relative; height: 440px; margin-top: 16px; }
 
 .ss-index-result { display: block; width: 100%; text-align: left; padding: 12px 16px; border: 1px solid #dce2e8; background: transparent; cursor: pointer; }
 .ss-index-result:hover { background: rgba(127, 140, 155, .1); }
