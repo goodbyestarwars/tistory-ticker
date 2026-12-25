@@ -55,6 +55,15 @@
   // 빗썸에 없는 코인은 심볼을 그대로 쓴다. 이름이 실패해도 시세는 보인다.
   var NAMES_KEY = 'tistoryTicker:coinNames:v1', NAMES_TTL = 86400000;
   var krwMarketMemo, coinNamesMemo;
+  // 새로고침·여러 탭이 10초 안에 다시 부르면 업비트가 429로 막는다. 마지막 시세를 브라우저에 두고 25초 안이면 그대로 쓴다.
+  // 조회가 실패하면 10분 안의 보관값을 error.saved로 넘기고, 화면이 그 시각과 '갱신 지연'을 표시한다.
+  var MARKET_KEY = 'tistoryTicker:krwMarket:v1', MARKET_FRESH = 25000, MARKET_KEEP = 600000;
+  function savedKrwMarket(maxAge) {
+    try {
+      var saved = JSON.parse(localStorage.getItem(MARKET_KEY) || 'null'), age = saved ? Date.now() - saved.at : -1;
+      return saved && Array.isArray(saved.rows) && saved.rows.length && age >= 0 && age < maxAge ? saved : null;
+    } catch (error) { return null; }
+  }
   function coinNames() {
     if (coinNamesMemo) return coinNamesMemo;
     var saved = null;
@@ -70,7 +79,9 @@
     return coinNamesMemo;
   }
   function fetchKrwMarket() {
-    if (krwMarketMemo && (krwMarketMemo.pending || Date.now() - krwMarketMemo.at < 25000)) return krwMarketMemo.promise;
+    if (krwMarketMemo && (krwMarketMemo.pending || Date.now() - krwMarketMemo.at < MARKET_FRESH)) return krwMarketMemo.promise;
+    var recent = savedKrwMarket(MARKET_FRESH);
+    if (recent) return Promise.resolve(recent);
     var memo = { at: Date.now(), pending: true };
     memo.promise = Promise.all([global.NineHttp.json('https://api.upbit.com/v1/ticker/all?quote_currencies=KRW', {timeoutMs:8000}), coinNames()])
       .then(function (out) {
@@ -81,8 +92,15 @@
           return {symbol:symbol, name:out[1][symbol] || symbol, price:Number(row.trade_price), changeRate:rate == null ? null : rate * 100, tradeValue:finite(row.acc_trade_price_24h)};
         });
         if (!rows.length) throw new Error('Upbit market empty');
-        return {rows:rows, at:Date.now()};
-      }).catch(function (error) { if (krwMarketMemo === memo) krwMarketMemo = null; throw error; })
+        var market = {rows:rows, at:Date.now()};
+        try { localStorage.setItem(MARKET_KEY, JSON.stringify(market)); } catch (error) { /* 저장이 막혀도 시세는 보인다. */ }
+        return market;
+      }).catch(function (error) {
+        if (krwMarketMemo === memo) krwMarketMemo = null;
+        var failure = error instanceof Error ? error : new Error('Upbit market');
+        failure.saved = savedKrwMarket(MARKET_KEEP);
+        throw failure;
+      })
       .finally(function () { memo.pending = false; });
     krwMarketMemo = memo;
     return memo.promise;

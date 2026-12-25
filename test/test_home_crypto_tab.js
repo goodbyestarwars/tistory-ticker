@@ -49,9 +49,19 @@ test('market module makes one Upbit call, takes only names from Bithumb and shar
   let M=load();const [a]=await Promise.all([M.fetchKrwMarket(),M.fetchKrwMarket()]);
   assert.equal(urls.filter(u=>/upbit/.test(u)).length,1);assert.equal(urls.length,2);
   assert.deepEqual(Array.from(a.rows,r=>[r.symbol,r.name,r.changeRate,r.tradeValue]),[['BTC','비트코인',1,5e9],['UP2','UP2',null,null]]);
+  // 새로고침(모듈 재실행): 25초 안이면 보관값, 그 뒤 실패하면 보관값을 시각과 함께 넘긴다.
+  M=load();const n=urls.length,again=await M.fetchKrwMarket();assert.equal(urls.length,n);assert.equal(again.at,a.at);assert.equal(again.rows.length,2);
+  const old=JSON.parse(store.get('tistoryTicker:krwMarket:v1'));old.at-=60000;store.set('tistoryTicker:krwMarket:v1',JSON.stringify(old));
+  const ok=window.NineHttp.json;window.NineHttp.json=async url=>{if(/upbit/.test(url))throw Error('429');return ok(url);};
+  M=load();await assert.rejects(M.fetchKrwMarket(),e=>e.saved.at===old.at);
+  old.at-=600000;store.set('tistoryTicker:krwMarket:v1',JSON.stringify(old));M=load();await assert.rejects(M.fetchKrwMarket(),e=>e.saved===null);window.NineHttp.json=ok;
   store.clear();namesFail=true;M=load();const b=await M.fetchKrwMarket();assert.equal(b.rows[0].name,'BTC');
 });
 test('switch label is 가상자산 while the stored selection value stays closed',()=>{
   const main=fs.readFileSync('js/skin-main.js','utf8');
   assert.match(main,/data-home-market-switch="closed"[^\n]*?<span>가상자산<\/span><\/button>/);assert.doesNotMatch(main,/<span>휴장<\/span>/);
+});
+test('a failed first load falls back to the saved prices with their own time',async()=>{
+  const f=fixture(async()=>{throw Object.assign(Error('429'),{saved:{rows:ROWS,at:Date.parse('2026-12-25T08:00:00Z')}});});await f.api.live(f.root);await flush();
+  assert.match(f.mount.innerHTML,/66,845,000/);assert.match(f.mount.innerHTML,/17:00:00 KST · 갱신 지연/);
 });

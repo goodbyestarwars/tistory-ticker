@@ -76,7 +76,7 @@
     if (global.HomeWeeklyReport) { global.HomeWeeklyReport.ensureStyle(); return Promise.resolve(); }
     return new Promise(function (resolve,reject) {
       var tag=doc.createElement('script');
-      tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/home-weekly-report.js?v=20261225-crypto-tab';
+      tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/home-weekly-report.js?v=20261225-crypto-tab2';
       tag.onload=function () { if (!global.HomeWeeklyReport) { reject(new Error('news-cards')); return; } global.HomeWeeklyReport.ensureStyle(); resolve(); };
       tag.onerror=reject; doc.head.appendChild(tag);
     });

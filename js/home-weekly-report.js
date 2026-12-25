@@ -6,7 +6,7 @@
   'use strict';
 
   var API_URL = 'https://goodbyestar.cloud/weekly-report';
-  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261225-crypto-tab';
+  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261225-crypto-tab2';
   var LOCAL_CACHE_KEY = 'tistoryTicker:weeklyReport:v5';
   var ANALYSIS_URL = 'https://goodbyestar.cloud/weekly-analysis';
   var ANALYSIS_CACHE_KEY = 'tistoryTicker:weeklyAnalysis:v1';
@@ -249,7 +249,7 @@
     if (global.CryptoMarket && global.CryptoMarket.fetchKrwMarket) return Promise.resolve(global.CryptoMarket);
     if (!coinModuleJob) coinModuleJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261225-crypto-tab';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261225-crypto-tab2';
       script.onload = function () {
         if (global.CryptoMarket && global.CryptoMarket.fetchKrwMarket) resolve(global.CryptoMarket);
         else { coinModuleJob = null; reject(new Error('crypto module contract')); }
@@ -334,7 +334,10 @@
     }
     return coinModule().then(function (module) { return module.fetchKrwMarket(); }).then(function (market) {
       coinBoard.rows = market.rows; coinBoard.at = market.at; coinBoard.failed = false;
-    }).catch(function () { coinBoard.failed = true; }).then(function () { paintCoinBoard(mount); });
+    }).catch(function (error) {
+      coinBoard.failed = true;
+      if (error && error.saved && !(coinBoard.at >= error.saved.at)) { coinBoard.rows = error.saved.rows; coinBoard.at = error.saved.at; }
+    }).then(function () { paintCoinBoard(mount); });
   }
 
   var newsCarousel = null;
