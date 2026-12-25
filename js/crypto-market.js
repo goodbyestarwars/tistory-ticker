@@ -50,6 +50,43 @@
     coinQuoteMemo = memo;
     return memo.promise;
   }
+  // 업비트 원화 마켓 전체 시세(2026-12-25, 홈 가상자산 탭). 브라우저에서 업비트 시세 REST는 약 10초에 한 번만 허용되므로
+  // 전체를 한 번에 받는다. 같은 순간 업비트 종목명 주소까지 부르면 429가 나서, 한글명만 빗썸 공개 목록에서 받아 하루 보관한다(시세·등락·거래대금은 모두 업비트).
+  // 빗썸에 없는 코인은 심볼을 그대로 쓴다. 이름이 실패해도 시세는 보인다.
+  var NAMES_KEY = 'tistoryTicker:coinNames:v1', NAMES_TTL = 86400000;
+  var krwMarketMemo, coinNamesMemo;
+  function coinNames() {
+    if (coinNamesMemo) return coinNamesMemo;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(NAMES_KEY) || 'null'); } catch (error) { saved = null; }
+    if (saved && saved.names && Date.now() - saved.at < NAMES_TTL) return (coinNamesMemo = Promise.resolve(saved.names));
+    coinNamesMemo = global.NineHttp.json('https://api.bithumb.com/v1/market/all', {timeoutMs:5000}).then(function (rows) {
+      if (!Array.isArray(rows)) throw new Error('coin names payload');
+      var names = {};
+      rows.forEach(function (row) { if (row && row.market && row.korean_name) names[String(row.market).split('-')[1]] = row.korean_name; });
+      try { localStorage.setItem(NAMES_KEY, JSON.stringify({at:Date.now(), names:names})); } catch (error) { /* 저장이 막혀도 시세는 보인다. */ }
+      return names;
+    }).catch(function () { coinNamesMemo = null; return saved && saved.names || {}; });
+    return coinNamesMemo;
+  }
+  function fetchKrwMarket() {
+    if (krwMarketMemo && (krwMarketMemo.pending || Date.now() - krwMarketMemo.at < 25000)) return krwMarketMemo.promise;
+    var memo = { at: Date.now(), pending: true };
+    memo.promise = Promise.all([global.NineHttp.json('https://api.upbit.com/v1/ticker/all?quote_currencies=KRW', {timeoutMs:8000}), coinNames()])
+      .then(function (out) {
+        if (!Array.isArray(out[0])) throw new Error('Upbit market payload');
+        var finite = function (value) { return value == null || !isFinite(Number(value)) ? null : Number(value); };
+        var rows = out[0].filter(function (row) { return row && /^KRW-/.test(row.market) && Number(row.trade_price) > 0; }).map(function (row) {
+          var symbol = row.market.slice(4), rate = finite(row.signed_change_rate);
+          return {symbol:symbol, name:out[1][symbol] || symbol, price:Number(row.trade_price), changeRate:rate == null ? null : rate * 100, tradeValue:finite(row.acc_trade_price_24h)};
+        });
+        if (!rows.length) throw new Error('Upbit market empty');
+        return {rows:rows, at:Date.now()};
+      }).catch(function (error) { if (krwMarketMemo === memo) krwMarketMemo = null; throw error; })
+      .finally(function () { memo.pending = false; });
+    krwMarketMemo = memo;
+    return memo.promise;
+  }
   var COIN_DIGITS = { BTC: 0, ETH: 0, USDT: 2 };
   function overlayLiveCoins() {
     var live = global.NineCryptoLive;
@@ -330,6 +367,6 @@
       if(!timer)timer=setInterval(refresh,30000);
     }).catch(function(){busy=false;root.textContent='가상자산 화면을 불러오지 못했습니다.';});
   }
-  global.CryptoMarket={quoteContractVersion:1,init:init,dailyStats:dailyStats,fetchCoinQuotes:fetchCoinQuotes,fetchTokenQuotes:fetchTokenQuotes,coins:COINS};
+  global.CryptoMarket={quoteContractVersion:1,init:init,dailyStats:dailyStats,fetchCoinQuotes:fetchCoinQuotes,fetchKrwMarket:fetchKrwMarket,fetchTokenQuotes:fetchTokenQuotes,coins:COINS};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })(window);
