@@ -4085,7 +4085,9 @@ def weekly_report_endpoint(request: Request, fresh: bool = Query(False)):
     _check_rate_limit('weekly_report', request, max_per_window=10)
     start, end = weekly_report.completed_week()
     news_start, news_end = weekly_report.news_window(start, end)
-    cache_key = end.isoformat()
+    # 미국장이 열려 있을 때 만든 저장본이 주말 내내 남지 않게, 마감이 확인된 미국 거래일까지 키에 넣는다(2026-12-25).
+    # 예전에는 토요일 03:11 방문이 만든 장중 값(나스닥 24,777)이 최종 종가(24,888) 대신 월요일까지 나갔다.
+    cache_key = '%s/%s' % (end.isoformat(), min(end, market_clock.last_us_session()).isoformat())
     cached = _weekly_report_cache.get(cache_key)
     now = time.time()
     if cached and not fresh and now - cached['t'] < _WEEKLY_REPORT_TTL:
@@ -4600,7 +4602,7 @@ def morning_briefing_endpoint(request: Request, date: str = Query('', pattern=r'
     _check_rate_limit('morning_briefing', request, max_per_window=60)
     conn = db_schema.get_conn()
     try:
-        data = morning_briefing.current_view(conn, market_clock.kst_now(), date or None)
+        data = morning_briefing.current_view(conn, market_clock.kst_now(), date or None, preview=True)
     finally:
         conn.close()
     final = bool(data['briefing'] and data['briefing']['status'] == 'final')

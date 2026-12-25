@@ -11,6 +11,7 @@ from email.utils import parsedate_to_datetime
 from math import log1p
 import re
 
+import market_clock
 import swing_model
 
 
@@ -21,8 +22,8 @@ def completed_week(now=None):
         now = now.replace(tzinfo=timezone.utc)
     kst = now.astimezone(timezone(timedelta(hours=9))).date()
     # Monday-Friday resolve to the previous Friday; Saturday/Sunday resolve to
-    # the Friday that just ended.
-    if kst.weekday() >= 5:
+    # the Friday that just ended. 연휴로 이번 주 국내 거래가 먼저 끝난 평일(예: 금요일 성탄절)도 이번 주를 쓴다(2026-12-25).
+    if market_clock.kr_week_done(kst):
         end = kst - timedelta(days=kst.weekday() - 4)
     else:
         end = kst - timedelta(days=kst.weekday() + 3)
@@ -30,8 +31,16 @@ def completed_week(now=None):
 
 
 def news_window(start, end):
-    """Return the date envelope for the Saturday 06:00 to Monday 06:00 KST news window."""
-    return end + timedelta(days=1), end + timedelta(days=3)
+    """Return the date envelope for the Saturday 06:00 to Monday 06:00 KST news window.
+
+    금요일이 휴장이면 마지막 거래일 다음 날부터 본다(평일 휴장일에 빈 기간이 되지 않게).
+    """
+    return max(start, last_trading_day(end) + timedelta(days=1)), end + timedelta(days=3)
+
+
+def last_trading_day(end):
+    """end(금요일) 이전, 그날을 포함한 마지막 국내 거래일."""
+    return market_clock.prev_kr_trading_day(end + timedelta(days=1))
 
 
 def _date_value(value):
@@ -790,9 +799,11 @@ def build_report(start, end, futures_rows=None, domestic_news_items=None,
     # 시장 지수·종목 요약은 월~금 기준으로 유지하고, 휴장 화면 뉴스만
     # 토요일 06시~월요일 06시 KST 구간으로 별도 제한한다.
     news_start, news_end = news_window(start, end)
-    news_basis = '%s(토) 06:00~%s(월) 06:00 KST 발행 뉴스 · 조회수 미제공' % (news_start.isoformat(), news_end.isoformat())
+    news_basis = '%s(%s) 06:00~%s(월) 06:00 KST 발행 뉴스 · 조회수 미제공' % (
+        news_start.isoformat(), '월화수목금토일'[news_start.weekday()], news_end.isoformat())
     return {
-        'week': {'start': start.isoformat(), 'end': end.isoformat(), 'label': '%s ~ %s' % (start.isoformat(), end.isoformat())},
+        'week': {'start': start.isoformat(), 'end': end.isoformat(), 'label': '%s ~ %s' % (start.isoformat(), end.isoformat()),
+                 'lastTradingDay': last_trading_day(end).isoformat()},
         'indices': index_summary(futures_rows, start, end),
         'fx': fx_analysis(next((row for row in futures_rows or [] if row.get('symbol') == 'USDKRW'), None)),
         'gold': gold_analysis(next((row for row in futures_rows or [] if row.get('symbol') == 'GOLD'), None)),

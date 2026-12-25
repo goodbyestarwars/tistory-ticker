@@ -988,8 +988,10 @@
   function describeEvent(ev) {
     var meta = parseEvent(ev && ev.title);
     var source = String(ev && (ev.source || ev.provider) || '').toLowerCase();
+    // 휴장·조기 마감은 경제지표가 아니라 거래소 일정이다(2026-12-25).
+    var closure = meta.isStock ? '' : /휴장/.test(meta.text) ? '휴장' : /조기\s*(마감|폐장)/.test(meta.text) ? '단축' : '';
     if (source === 'econ' || meta.isForeign) {
-      return { kind: '지표', text: meta.text, important: Number(ev && ev.importance) >= 3 || meta.tag === '주요' };
+      return { kind: closure || '지표', text: meta.text, important: Number(ev && ev.importance) >= 3 || meta.tag === '주요' };
     }
     if (meta.isStock) {
       var us = isUsStockEvent(ev, meta);
@@ -1001,7 +1003,7 @@
       }
       return { kind: us ? '미국' : '한국', text: name + ' ' + text, important: false };
     }
-    return { kind: '일정', text: meta.text, important: meta.tag === '주요' };
+    return { kind: closure || '일정', text: meta.text, important: meta.tag === '주요' };
   }
 
   var StockCalendar = { matchesQuery: matchesQuery, eventKey: calendarEventKey, fetchEvents: fetchEvents, describe: describeEvent, init: init };

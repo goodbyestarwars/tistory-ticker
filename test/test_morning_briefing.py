@@ -376,6 +376,28 @@ class ViewTests(unittest.TestCase):
         self.assertEqual(wk['session']['phase'], 'holiday')
         self.assertEqual(wk['next']['targetDate'], '2026-10-26')
 
+    def test_holiday_preview_uses_newer_us_close_without_saving(self):
+        seed(self.conn, us_date='20261223', prev='20261222', day_date='20261223', fx_date='20261223', fx_prev='20261222')
+        mb.run_due(self.conn, kst(2026, 12, 24, 7, 0))
+        for sym in ('SP500_INDEX', 'NASDAQ_INDEX', 'DOW_INDEX', 'SOX', 'VIX'):
+            put(self.conn, sym, [('20261224', 101.0)])
+        put(self.conn, 'USDKRW', [('20261224', 101.0)])
+        put(self.conn, 'KOSPI200_DAY', [('20261224', 100.0)]); put(self.conn, 'KOSPI200_NIGHT', [('20261224', 101.0)])
+        day = kst(2026, 12, 25, 9, 0)
+        self.assertEqual(mb.current_view(self.conn, day)['briefing']['targetDate'], '2026-12-24')          # 다른 소비자는 확정본만
+        view = mb.current_view(self.conn, day, preview=True)['briefing']
+        self.assertEqual((view['status'], view['targetDate'], view['snapshot']['usSessionDate']), ('preview', '2026-12-28', '20261224'))
+        self.assertIsNone(mb.get_row(self.conn, '2026-12-28'))
+        early = mb.current_view(self.conn, kst(2026, 12, 25, 6, 30), preview=True)['briefing']              # 마감 확인 전
+        self.assertEqual(early['status'], 'final')
+        self.assertEqual(mb.current_view(self.conn, day, '2026-12-24', preview=True)['briefing']['status'], 'final')
+
+    def test_holiday_without_new_us_close_keeps_last_final(self):
+        seed(self.conn)
+        mb.run_due(self.conn, kst(2026, 10, 23, 7, 0))
+        view = mb.current_view(self.conn, kst(2026, 10, 24, 12, 0), preview=True)['briefing']
+        self.assertEqual((view['status'], view['targetDate']), ('final', '2026-10-23'))
+
     def test_unconfirmed_today_reports_pending_then_failed_never_old_numbers(self):
         seed(self.conn)
         mb.run_due(self.conn, kst(2026, 10, 22, 7, 0))                    # 어제 확정(과거 행)

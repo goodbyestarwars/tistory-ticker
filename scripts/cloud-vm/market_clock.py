@@ -169,6 +169,38 @@ def prev_kr_trading_day(day):
     return d
 
 
+def kr_week_done(day):
+    """이번 주(월~금)에 남은 국내 거래일이 없는가. 주말과, 연휴로 한 주가 먼저 끝난 평일을 함께 본다(2026-12-25)."""
+    return not any(is_kr_trading_day(datetime(d.year, d.month, d.day, tzinfo=KST))
+                   for d in (day + timedelta(days=i) for i in range(max(0, 5 - day.weekday()))))
+
+
+# 미국 조기 마감일(정규장 13:00 ET 종료). js/skin-shell.js US_EARLY_CLOSE_2026과 같은 표다.
+US_EARLY_CLOSE = ('2026-11-27', '2026-12-24', '2027-11-26')
+
+
+def last_us_session(moment=None, settle_minutes=90):
+    """정규장이 끝나고 settle_minutes가 지나 종가 자료가 자리잡은 가장 최근 미국 거래일(현지 date)."""
+    from zoneinfo import ZoneInfo
+    local = (moment or datetime.now(timezone.utc)).astimezone(ZoneInfo('America/New_York'))
+    day = local.date()
+    close = 780 if day.isoformat() in US_EARLY_CLOSE else 960
+    if local.hour * 60 + local.minute < close + settle_minutes:
+        day -= timedelta(days=1)
+    while not is_us_trading_day(day):
+        day -= timedelta(days=1)
+    return day
+
+
+def last_kr_session(now_kst=None, settle_minutes=20):
+    """정규장이 끝나고 settle_minutes가 지난 가장 최근 국내 거래일(date)."""
+    now_kst = now_kst or kst_now()
+    day = now_kst.date()
+    if is_kr_trading_day(now_kst) and now_kst.hour * 60 + now_kst.minute >= kr_session_minutes(day)[1] + settle_minutes:
+        return day
+    return prev_kr_trading_day(day)
+
+
 def is_us_trading_day(day):
     """미국 현지 날짜 기준. 표에 없는 해는 주말만 걸러진다(보수적으로 거래일)."""
     return day.weekday() < 5 and day.strftime('%Y-%m-%d') not in US_HOLIDAYS_2026
@@ -191,7 +223,7 @@ def us_equity_session(moment=None):
         if is_us_trading_day(trade_day):
             phase = 'night'
     elif is_us_trading_day(day):
-        early = day.isoformat() in ('2026-11-27', '2026-12-24', '2027-11-26')
+        early = day.isoformat() in US_EARLY_CLOSE
         close, after_end = (780, 1020) if early else (960, 1200)
         if expanded and 235 <= minute < 240:
             phase = 'handoff'
@@ -205,8 +237,7 @@ def us_equity_session(moment=None):
             phase = 'after'
         elif expanded and 1200 <= minute < 1260 and is_us_trading_day(day + timedelta(days=1)):
             phase = 'maintenance'
-    starts = {'night': 1260, 'pre': 240, 'regular': 570, 'after': 780 if day.isoformat() in
-              ('2026-11-27', '2026-12-24', '2027-11-26') else 960}
+    starts = {'night': 1260, 'pre': 240, 'regular': 570, 'after': 780 if day.isoformat() in US_EARLY_CLOSE else 960}
     start = local.replace(hour=starts.get(phase, 0) // 60, minute=starts.get(phase, 0) % 60,
                           second=0, microsecond=0)
     if phase == 'night' and minute < 240:

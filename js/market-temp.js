@@ -1238,7 +1238,7 @@
       var intraday = clock && clock >= '09:00' && clock < '15:30';
       parts.unshift('평소(5일 평균) 대비 ' + Number(row.flow_multiple).toFixed(1) + '배' + (intraday ? '(' + clock + ' 장중 누적)' : ''));
     }
-    var headline = (row.__byMultiple ? '' : '오늘 거래대금 상위 섹터 ' + (row.__hotRank || 1) + '위 · ') + parts.join(' · ')
+    var headline = (row.__byMultiple ? '' : dayWord_() + ' 거래대금 상위 섹터 ' + (row.__hotRank || 1) + '위 · ') + parts.join(' · ')
       + (lead && isFinite(leadRate) ? ' · ' + lead.name + ' ' + (leadRate > 0 ? '+' : '') + leadRate.toFixed(1) + '% 선두' : '');
     if (row.__byMultiple && row.__hotRank > 0) headline += ' · 거래대금 ' + row.__hotRank + '위';
     var themeLabel = row.hot_stock ? '오늘 <b class="mt-hot-hot">HOT</b> 종목' : rate !== null && rate > 0 ? '오늘 <b class="mt-hot-hot">HOT</b> 섹터' : row.__byMultiple ? '오늘 거래 급증 섹터' : '오늘 거래 집중 섹터';
@@ -1383,7 +1383,7 @@
       + '</div><div class="mt-stocks-view-panels">'
       + '<div data-stocks-panel="list" id="mt-stocks-panel-list" role="tabpanel" aria-labelledby="mt-stocks-tab-list">'
       + '<section class="mt-section-block">'
-      + '<div class="mt-section-head"><h2>오늘 거래대금 상위 섹터</h2>'
+      + '<div class="mt-section-head"><h2>' + dayWord_() + ' 거래대금 상위 섹터</h2>'
       + '<p>거래대금 순위와 아래 업종별 종목 목록을 함께 살펴보세요.</p></div>'
       + '<div data-money-strip><div class="mt-hint">거래대금 상위 섹터를 불러오는 중입니다.</div></div>'
       + '</section><section class="mt-section-block"><div class="mt-section-head"><h2>업종별 주요종목</h2>'
@@ -2518,7 +2518,9 @@
         return '<tr><td>' + escapeHtml(row.time) + '</td><td>' + (u === null ? '–' : u.toFixed(0) + '%') + '</td>'
           + actors.map(function (a) { var v = flowOf(row, a[0], a[1]); return '<td class="' + (v > 0 ? 'mt-val-pos' : v < 0 ? 'mt-val-neg' : '') + '">' + eok(v) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div></details>' : '';
-    return '<section class="mt-card mt-day-flow"><header><div><h3>오늘 장중 흐름</h3><p>장 시작부터 지금까지 상승 종목 비중과 외국인·기관·개인의 누적 순매수입니다. 마감 뒤 일별 값은 시장지표의 투자자별 매매동향에 쌓입니다.</p></div><small>'
+    // 휴장일에는 서버가 마지막 거래일 기록을 그 날짜로 준다.
+    var past = payload && payload.date && payload.date < aiToday_() ? ymdLabel_(payload.date.replace(/-/g, '')) : '';
+    return '<section class="mt-card mt-day-flow"><header><div><h3>' + (past || '오늘') + ' 장중 흐름</h3><p>장 시작부터 ' + (past ? '마감' : '지금') + '까지 상승 종목 비중과 외국인·기관·개인의 누적 순매수입니다. 마감 뒤 일별 값은 시장지표의 투자자별 매매동향에 쌓입니다.</p></div><small>'
       + escapeHtml(payload && payload.date || '') + '</small></header>'
       + (rows.length ? summary + table : '<p class="mt-day-flow-empty">' + (payload && payload.error ? '장중 기록을 저장하지 못했습니다. 다음 갱신 때 다시 확인합니다.' : '아직 저장된 장중 기록이 없습니다. 거래일 관측부터 15분 단위로 쌓이며 지나간 시점은 추정하지 않습니다.') + '</p>')
       + '<footer>15분 구간의 첫 관측값입니다. 수급 원자료가 15분 이상 오래되면 미확인(–)으로 처리합니다. 매수·매도 신호가 아닙니다.</footer></section>';
@@ -2667,6 +2669,12 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(c.tradeDate || ''));
     if (!m || !today || c.tradeDate >= today) return '';
     return ' · ' + (+m[2]) + '.' + (+m[3]) + ' 기준';
+  }
+  // 휴장일에는 '오늘' 대신 실제 자료의 거래일('12/24')을 쓴다(2026-12-25).
+  function dayWord_() {
+    var hours = global.MarketHours;
+    if (!hours || !hours.isKrTradingDay || !hours.lastKrSessionDate || hours.isKrTradingDay(new Date())) return '오늘';
+    return ymdLabel_(hours.lastKrSessionDate().replace(/-/g, '')) || '오늘';
   }
   function aiToday_() { return kstClock_(Date.now()).date; }
   function aiSayInner_(slot) {
@@ -3322,6 +3330,9 @@
       }
       return parts.join(' · ');
     }
+    if (b.status === 'preview') {
+      return '미국 ' + ymdLabel_(b.snapshot.usSessionDate) + ' 마감 기준 미리보기 · ' + b.targetLabel + ' 07:00 확정 예정';
+    }
     if (b.status === 'pending') {
       return '미확정 · ' + stampHm_(b.scheduledAt) + ' 확정 예정' + (b.nextRetryAt ? ' · ' + stampHm_(b.nextRetryAt) + ' 다시 확인' : '');
     }
@@ -3391,7 +3402,8 @@
       + '<span class="mt-tm-ol-sep" aria-hidden="true">|</span><span><i>미국</i> ' + briefUs + '</span>'
       + '<span class="mt-tm-ol-sep" aria-hidden="true">|</span><span><i>한국</i> ' + briefKr + '</span>'
       + '<span class="mt-tm-ol-sep" aria-hidden="true">|</span><span title="' + escapeHtml(proofTitle) + '"><i>근거</i> ' + bucket.n + '일 중 ' + escapeHtml(bucket.gap) + '</span>'
-      + '</div>' + aiSayHtml_('brief_summary', 'mt-ai-line mt-ai-summary')
+      // 미리보기에는 지난 확정본을 보고 쓴 코멘트를 붙이지 않는다.
+      + '</div>' + (b.status === 'preview' ? '' : aiSayHtml_('brief_summary', 'mt-ai-line mt-ai-summary'))
       + '<ul class="mt-tm-why">' + items + nightItem + '</ul>'
       + '<p class="mt-tm-meta">미국 정규장 종가 ' + usDates + ' · VIX·환율은 일봉 기준 · 오르면 부담(VIX는 위험회피, 환율은 원화 약세) · 반도체는 코스피 비중이 커서 반영' + escapeHtml(holidayNote) + '</p>';
   }
@@ -3419,8 +3431,9 @@
       return { title: '새벽 미국 장 브리핑 · ' + (next ? next.targetLabel : ''), meta: '06:00 초기화 · 07:00 확정 대기',
         body: briefingCleansedHtml_(), final: false };
     }
-    var body = b && b.status === 'final' && b.snapshot ? briefingFinalHtml_(b, payload, opts) : briefingUnconfirmedHtml_(payload);
-    return { title: briefingTitle_(payload), meta: briefingMeta_(payload), body: body, final: !!(b && b.status === 'final') };
+    var ready = !!(b && b.snapshot && (b.status === 'final' || b.status === 'preview'));
+    var body = ready ? briefingFinalHtml_(b, payload, opts) : briefingUnconfirmedHtml_(payload);
+    return { title: briefingTitle_(payload), meta: briefingMeta_(payload), body: body, final: ready };
   }
 
   function buildTomorrowCard_() {
@@ -3951,9 +3964,9 @@
     var facts = checkpointFacts_(data, models, macro, domestic), dateText = checkpointDate_(data);
     if (ctx && ctx.time) dateText = ctx.time + ' 기준' + (dateText && /직전 거래일/.test(dateText) ? ' · 직전 거래일 자료' : '');
     return '<div class="mt-strategy-panel mt-ant-guide mt-checkpoint-facts" id="mt-ant-guide">'
-      + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">오늘 투자 체크포인트</div><small class="mt-cp-refresh-note">시장 자료에 따라 5분마다 재평가 · 실시간 체결 신호 아님</small>'
+      + '<div class="mt-cp-head"><div class="mt-strategy-panel-title">' + dayWord_() + ' 투자 체크포인트</div><small class="mt-cp-refresh-note">시장 자료에 따라 5분마다 재평가 · 실시간 체결 신호 아님</small>'
       + (dateText ? '<span class="mt-cp-date">' + escapeHtml(dateText) + '</span>' : '') + '</div>'
-      + '<p class="mt-cp-sub">오늘 시장 흐름을 요약하고 현재 온도에 맞는 참고용 대응 방향을 함께 보여줍니다.</p>'
+      + '<p class="mt-cp-sub">' + dayWord_() + ' 시장 흐름을 요약하고 현재 온도에 맞는 참고용 대응 방향을 함께 보여줍니다.</p>'
       + checkpointContextHtml_(ctx)
       + '<div class="mt-cp-body"><div class="mt-strategy-message mt-cp-call is-' + facts.tone + '">'
       + '<div class="mt-strategy-action">' + sentenceHtml_(facts.title) + '</div><p class="mt-ant-mood">' + sentenceHtml_(facts.mood) + '</p>'
@@ -5646,7 +5659,7 @@
     }
     var ranks=(data.sectorRanks || []).map(function(row){return '<li class="mt-history-rank"><span class="mt-history-rank-number">'+Number(row.rank)+'</span><strong>'+escapeHtml(row.industry)+'</strong><small>기록 순위</small></li>';}).join('');
     var flow=payload.dayFlow;
-    var dayFlow=flow && (flow.rows || []).length ? renderDayFlow_(flow).replace('오늘 장중 흐름','당일 장중 흐름')
+    var dayFlow=flow && (flow.rows || []).length ? renderDayFlow_(flow).replace(/<h3>[^<]* 장중 흐름/,'<h3>당일 장중 흐름')
       : '<section class="mt-card mt-history-card mt-day-flow">'+heading('당일 장중 흐름','prog')+historyEmptyHtml_('선택일의 15분 관측 기록이 없습니다. 빈 시간대는 추정하지 않습니다.')+'</section>';
     return '<section class="mt-card mt-history-card">'+heading('당일 거래대금 상위 섹터','prog')
       +(ranks?'<ol class="mt-history-ranks">'+ranks+'</ol>':historyEmptyHtml_('선택일에 저장된 업종 순위가 없습니다.'))

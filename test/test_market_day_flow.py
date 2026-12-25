@@ -26,6 +26,12 @@ class DayFlowTests(unittest.TestCase):
   with sqlite3.connect(':memory:') as c:
    self.assertEqual(flow.update(c,{},datetime(2026,12,5,11,tzinfo=KST),False)['rows'],[])
    self.assertEqual(flow.update(c,{},datetime(2026,12,7,16,tzinfo=KST),True)['rows'],[])
+ def test_holiday_shows_last_stored_session_with_its_date(self):
+  with sqlite3.connect(':memory:') as c:
+   flow.update(c,{'marketBreadthLive':True,'marketBreadth':{'total':{'up':1}}},datetime(2026,12,24,11,tzinfo=KST),True)
+   out=flow.update(c,{},datetime(2026,12,25,9,tzinfo=KST),False)
+   self.assertEqual((out['date'],len(out['rows'])),('2026-12-24',1))
+   self.assertEqual(flow.update(c,{},datetime(2026,12,28,8,tzinfo=KST),True)['rows'],[])
  def test_stale_breadth_is_not_recorded_as_live(self):
   with sqlite3.connect(':memory:') as c:
    out=flow.update(c,{'marketBreadthLive':False,'marketBreadth':{'total':{'up':99}}},datetime(2026,12,7,11,tzinfo=KST),True)

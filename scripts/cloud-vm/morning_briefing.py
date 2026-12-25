@@ -426,8 +426,21 @@ def _placeholder(target, status, now_kst, error=None):
             'lastAttemptAt': None, 'nextRetryAt': None, 'lastError': error, 'snapshot': None}
 
 
-def current_view(conn, now_kst, date_str=None):
-    """GET /morning-briefing 본문. DB 읽기만 한다(계산·외부 호출 없음).
+def _holiday_preview(conn, now_kst, next_day, previous):
+    """휴장일 07:00 뒤, 저장된 브리핑보다 새 미국 마감이 있으면 그 값으로 만든 미리보기. 저장하지 않는다(2026-12-25).
+
+    확정은 다음 거래일 07:00 실행이 그대로 맡는다. 자료가 덜 들어왔으면 None을 돌려 이전 확정본을 보인다.
+    """
+    result = compute(conn, now_kst.date(), now_kst, night_grace=False)
+    snap = result.get('snapshot') if result.get('ok') else None
+    before = ((previous or {}).get('snapshot') or {}).get('usSessionDate') or ''
+    if not snap or str(snap['usSessionDate']) <= str(before):
+        return None
+    return dict(_placeholder(next_day, 'preview', now_kst), snapshot=snap)
+
+
+def current_view(conn, now_kst, date_str=None, preview=False):
+    """GET /morning-briefing 본문. DB 읽기만 한다(저장·외부 호출 없음).
 
     기본 선택: 오늘이 거래일이고 07:00이 지났으면 오늘 행(확정 전이면 pending/failed 상태 그대로),
     그 외(휴장일·07:00 전)에는 가장 최근에 확정된 이전 거래일 행. date를 주면 그 날짜 행.
@@ -459,6 +472,11 @@ def current_view(conn, now_kst, date_str=None):
                          'ORDER BY target_date DESC LIMIT 1', (today.strftime('%Y-%m-%d'),)).fetchone()
         if r:
             chosen = _row_view(get_row(conn, r[0]), now_kst)
+        if preview and not trading and minutes >= RUN_MINUTE:
+            try:
+                chosen = _holiday_preview(conn, now_kst, next_day, chosen) or chosen
+            except Exception:   # noqa: BLE001 - 미리보기가 실패해도 확정된 브리핑은 그대로 보인다
+                logging.getLogger('morning_briefing').exception('휴장일 브리핑 미리보기 실패')
     open_min, close_min = phase['openMin'], phase['closeMin']
     return {
         'serverTime': _stamp(now_kst),
