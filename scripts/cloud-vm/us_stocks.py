@@ -47,6 +47,8 @@ _cache_lock = threading.Lock()
 _search_cache = {}
 _quote_cache = {}
 _regular_close_cache = {}
+_listing_cache = {}
+_listing_fail_cache = {}
 _chart_cache = {}
 _symbol_cache = {'saved_at': 0, 'rows': [], 'loading': False}
 _symbol_cache_lock = threading.Lock()
@@ -442,8 +444,10 @@ def _normalize_quote(row, symbol, provider, exchange):
     open_price = _number(_first(
         row, 'ovrs_oprc', 'open_pric', 'open', 'open_price', 'openPrice',
     ))
+    # KIS 현재가상세의 시가총액은 'tomv'(USD)다. 같은 응답의 'mcap'은 자본금이라 읽지 않는다
+    # (2026-12-26: 엔비디아 시총이 $24,000,000로 표시되던 원인).
     market_cap = _number(_first(
-        row, 'market_cap', 'marketCap', 'mcap', 'tomv', 'total_market_value',
+        row, 'market_cap', 'marketCap', 'tomv', 'total_market_value',
     ))
     # 'h52p'/'l52p'는 KIS 해외주식 현재가상세(HHDFS76200200)의 52주 최고/최저 필드다.
     # 'week52_high/low'는 Yahoo 폴백(_yahoo_quote)이 넘기는 이름이다. 빠져 있어 프리·애프터장
@@ -477,6 +481,7 @@ def _normalize_quote(row, symbol, provider, exchange):
         'week52_high': abs(week52_high) if week52_high is not None else None,
         'week52_low': abs(week52_low) if week52_low is not None else None,
         'shares_outstanding': abs(shares) if shares is not None else None,
+        'industry': str(_first(row, 'e_icod', 'industry') or '').strip() or None,
         'market_state': _market_state(),
         # 2026-09-17: 조회 시각(updated_at)만으로는 "언제 기준 시세인지"를 알 수 없었다.
         # 시세가 속한 장의 날짜를 같이 준다(_session_date 주석 참고 - 공휴일 미반영).
@@ -846,6 +851,46 @@ def _get_yahoo_json(url):
         return json.loads(response.read().decode('utf-8'))
 
 
+LISTING_TTL_SEC = 6 * 3600
+LISTING_FAIL_TTL_SEC = 10 * 60
+
+
+def _remember_listing(data):
+    """KIS 응답의 상장주수·업종을 기억한다. 상장주수는 시총/현재가와 맞을 때만 믿는다."""
+    shares, cap, price = data.get('shares_outstanding'), data.get('market_cap'), data.get('price')
+    valid = bool(shares and cap and price and 0.98 <= cap / (shares * price) <= 1.02)
+    if not valid:
+        data['market_cap'] = None
+    if valid or data.get('industry'):
+        _cache_put(_listing_cache, data['symbol'], {
+            'shares': shares if valid else None, 'industry': data.get('industry')})
+
+
+def _with_listing(data):
+    """시총·업종이 없는 시세(프리·애프터장 Yahoo 등)를 KIS 상장주수·업종으로 채운다."""
+    if data.get('market_cap') and data.get('industry'):
+        return data
+    symbol = data['symbol']
+    listing = _cache_get(_listing_cache, symbol, LISTING_TTL_SEC)
+    if (listing is None and data.get('provider') != 'kis' and _has_kis()
+            and _cache_get(_listing_fail_cache, symbol, LISTING_FAIL_TTL_SEC) is None):
+        try:
+            _kis_quote(symbol)
+        except Exception as exc:
+            logger.info('US listing lookup failed for %s: %s', symbol, type(exc).__name__)
+        listing = _cache_get(_listing_cache, symbol, LISTING_TTL_SEC)
+        if listing is None:
+            _cache_put(_listing_fail_cache, symbol, True)
+    if not listing:
+        return data
+    data = dict(data)
+    if not data.get('market_cap') and listing['shares']:
+        data['market_cap'] = listing['shares'] * data['price']
+        data['shares_outstanding'] = listing['shares']
+    data['industry'] = data.get('industry') or listing['industry']
+    return data
+
+
 def _kis_quote(symbol):
     if not _has_kis():
         raise UsStockUnavailable('한국투자증권 인증정보가 없습니다.')
@@ -863,7 +908,9 @@ def _kis_quote(symbol):
                 # 미국 실시간 WebSocket 등록키(DNAS/DNYS/DAMS)를 한 종목당 하나만
                 # 만들 수 있도록 REST에서 확인한 거래소를 같은 프로세스에 기억한다.
                 _symbol_exchange[symbol] = exchange
-                return _normalize_quote(row, symbol, '한국투자증권 Open API', exchange)
+                data = _normalize_quote(row, symbol, '한국투자증권 Open API', exchange)
+                _remember_listing(data)
+                return data
         except Exception as exc:
             last_error = exc
     raise UsStockUnavailable('한국투자증권 미국주식 현재가 조회 실패') from last_error
@@ -963,6 +1010,7 @@ def quote(symbol):
         try:
             data = _yahoo_quote(symbol)
             if data.get('market_state') in ('pre', 'post'):
+                data = _with_listing(data)
                 _cache_put(_quote_cache, symbol, data)
                 return data
         except Exception as exc:
@@ -975,14 +1023,14 @@ def quote(symbol):
             data = fetcher(symbol)
             if extended:
                 data['extended_unverified'] = True
-            data = _with_session_comparison(data)
+            data = _with_listing(_with_session_comparison(data))
             _cache_put(_quote_cache, symbol, data)
             return data
         except Exception as exc:
             errors.append(str(exc))
             logger.warning('%s quote failed for %s: %s', getattr(fetcher, '__name__', 'broker'), symbol, exc)
     try:
-        data = _with_session_comparison(_yahoo_quote(symbol))
+        data = _with_listing(_with_session_comparison(_yahoo_quote(symbol)))
         _cache_put(_quote_cache, symbol, data)
         return data
     except Exception as exc:
