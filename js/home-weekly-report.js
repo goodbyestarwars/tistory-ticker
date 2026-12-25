@@ -7,7 +7,7 @@
   'use strict';
 
   var API_URL = 'https://goodbyestar.cloud/weekly-report';
-  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261226-pair-height';
+  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261226-coin-grid';
   var LOCAL_CACHE_KEY = 'tistoryTicker:weeklyReport:v5';
   var ANALYSIS_URL = 'https://goodbyestar.cloud/weekly-analysis';
   var ANALYSIS_CACHE_KEY = 'tistoryTicker:weeklyAnalysis:v1';
@@ -250,7 +250,7 @@
     if (global.CryptoMarket && global.CryptoMarket.fetchKrwMarket) return Promise.resolve(global.CryptoMarket);
     if (!coinModuleJob) coinModuleJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261226-coin-stock';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261226-coin-grid';
       script.onload = function () {
         if (global.CryptoMarket && global.CryptoMarket.fetchKrwMarket) resolve(global.CryptoMarket);
         else { coinModuleJob = null; reject(new Error('crypto module contract')); }
@@ -272,7 +272,7 @@
   // 받지 못하면 마지막으로 받은 시세를 남기고 '갱신 지연'을 표시한다. 0이나 보합으로 바꾸지 않는다.
   var COIN_ROWS = 20, COIN_MIN_TRADE = 1000000000;
   var COIN_SORTS = [['value','거래대금'],['up','상승'],['down','하락']];
-  var coinBoard = {rows:[], at:null, failed:false, sort:'value'};
+  var coinBoard = {rows:[], at:null, failed:false, sort:'value', grid:null};   // sort: 어떤 20개를 보일지, grid: 보이는 행의 머리글 정렬
   function coinPrice(value) {
     return global.NineUI.number(value, {digits: value >= 1000 ? 0 : value >= 100 ? 1 : value >= 1 ? 2 : 4});
   }
@@ -294,36 +294,122 @@
     if (global.NineAccess && !global.NineAccess.menuAllowsHref('/page/stock-search')) return '';
     return escapeHtml('/page/stock-search?code=' + encodeURIComponent('CRYPTO:' + symbol) + '&name=' + encodeURIComponent(name));
   }
+  // 두 시세판의 표(2026-12-26 사용자 지시 "표는 이게 딱이네"): MY 관심종목 표와 같은 형식. 모양은 css/home-weekly-report.css .wd-quote-table.
+  // 열 = [키, 이름, 칸 내용(row), 정렬 값(row), 글자 열인지]. 머리글을 누르면 보이는 행 안에서 큰 값 → 작은 값 → 원래 순서로 바뀐다.
+  function quantity(value) {
+    var n = num(value);
+    if (n == null) return '-';
+    var unit = n >= 1e12 ? [1e12,'조'] : n >= 1e8 ? [1e8,'억'] : n >= 1e4 ? [1e4,'만'] : [1,''];
+    return global.NineUI.number(n / unit[0], {digits: n / unit[0] < 100 ? 1 : 0}) + unit[1];
+  }
+  function rateCell(rate, positive) {
+    var n = num(rate);
+    if (n == null) return '미제공';
+    return (positive ? n > 0 : n < 0) ? '<span class="' + signClass(n) + '">' + (positive ? '▲' : '▼') + Math.abs(n).toFixed(2) + '%</span>' : '-';
+  }
+  function rateColumns(rateOf) {
+    return [['rising','상승률',function (row) { return rateCell(rateOf(row), true); },rateOf],
+      ['falling','하락률',function (row) { return rateCell(rateOf(row), false); },function (row) { var rate = num(rateOf(row)); return rate == null ? null : -rate; }]];
+  }
+  function gridRows(rows, columns, sort) {
+    var column = sort && columns.filter(function (item) { return item[0] === sort.key; })[0];
+    if (!column) return rows;
+    var sign = sort.dir === 'ascending' ? 1 : -1;
+    return rows.map(function (row, index) {
+      var value = column[3](row);
+      return {row:row, index:index, value:column[4] ? value : num(value)};
+    }).sort(function (a, b) {
+      if (a.value == null || b.value == null) return (a.value == null ? 1 : 0) - (b.value == null ? 1 : 0) || a.index - b.index;
+      return (column[4] ? String(a.value).localeCompare(String(b.value), 'ko') : a.value - b.value) * sign || a.index - b.index;
+    }).map(function (entry) { return entry.row; });
+  }
+  function nextGridSort(sort, key) {
+    var first = key === 'name' ? 'ascending' : 'descending', second = key === 'name' ? 'descending' : 'ascending';
+    if (!sort || sort.key !== key) return {key:key, dir:first};
+    return sort.dir === first ? {key:key, dir:second} : null;
+  }
+  function gridMarkup(label, columns, rows, sort, rowAttr) {
+    return '<div class="wd-cb-list wd-quote-table" data-grid-scroll><table aria-label="' + label + '"><thead><tr>' + columns.map(function (column) {
+      return '<th data-field="' + column[0] + '" aria-sort="' + (sort && sort.key === column[0] ? sort.dir : 'none') + '"><button type="button" class="wd-grid-sort" data-grid-sort="' + column[0] + '">' + column[1] + '</button></th>';
+    }).join('') + '</tr></thead><tbody>' + gridRows(rows, columns, sort).map(function (row) {
+      return '<tr ' + rowAttr(row) + '>' + columns.map(function (column) {
+        return '<td data-field="' + column[0] + '">' + column[2](row) + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+  }
+  // 현재가 칸. 좁은 화면은 상승률·하락률 칸이 없어 등락률을 가격 아래에 붙인다(넓은 화면에서는 감춘다).
+  function priceCell(text, rate) {
+    return '<b class="wd-cb-price ' + signClass(rate) + '">' + text + '</b><small class="wd-cb-rate ' + signClass(rate) + '">' + (num(rate) == null ? '-' : signed(rate)) + '</small>';
+  }
+  // 시세판을 다시 그려도 스크롤 위치와 키보드 초점을 지킨다.
+  function repaintGrid(host, html, keepTop) {
+    var old = host.querySelector('[data-grid-scroll]'), left = old ? old.scrollLeft : 0, top = old && keepTop ? old.scrollTop : 0;
+    var active = document.activeElement, inside = active && host.contains(active);
+    var sort = inside && active.getAttribute('data-grid-sort');
+    host.innerHTML = html;
+    var next = host.querySelector('[data-grid-scroll]');
+    if (next && left) next.scrollLeft = left;
+    if (next && top) next.scrollTop = top;
+    var button = sort && host.querySelector('[data-grid-sort="' + sort + '"]');
+    if (button) button.focus({preventScroll:true});
+  }
+  var COIN_COLUMNS = [
+    ['name','코인',function (row) {
+      var href = coinHref(row.symbol, row.name), tag = href ? 'a' : 'span';
+      return '<' + tag + ' class="wd-cb-name"' + (href ? ' href="' + href + '" aria-label="' + escapeHtml(row.name) + ' 차트 보기"' : '') + '><strong class="' + signClass(row.changeRate) + '">' + escapeHtml(row.name) + '</strong>' + (row.name === row.symbol ? '' : '<small>' + escapeHtml(row.symbol) + '</small>') + '</' + tag + '>';
+    },function (row) { return row.name; },true],
+    ['price','현재가',function (row) { return priceCell(coinPrice(row.price) + '원', row.changeRate); },function (row) { return row.price; }],
+    ['value','거래대금',function (row) { return coinTradeValue(row.tradeValue); },function (row) { return row.tradeValue; }],
+    ['volume','거래량',function (row) { return quantity(row.volume); },function (row) { return row.volume; }]
+  ].concat(rateColumns(function (row) { return row.changeRate; }), [
+    ['week52High','52주 최고가',function (row) { return num(row.week52High) > 0 ? coinPrice(row.week52High) + '원' : '-'; },function (row) { return row.week52High; }],
+    ['week52Low','52주 최저가',function (row) { return num(row.week52Low) > 0 ? coinPrice(row.week52Low) + '원' : '-'; },function (row) { return row.week52Low; }]
+  ]);
   function coinBoardMarkup(board) {
     var rows = coinBoardRows(board.rows, board.sort);
-    var head = '<span class="wd-cb-head" aria-hidden="true"><span>코인</span><span>현재가(원)</span><span>등락률</span><span>거래대금</span></span>';
     return '<section class="wd-coin-board"><header class="wd-cb-top"><h3 class="ui-section-title">가상자산</h3>'
       + '<small role="status">빗썸' + (board.at ? ' · ' + escapeHtml(kstTime(board.at)) + (board.failed ? ' · 갱신 지연' : '') : '') + '</small>'
-      + '<div class="wd-cb-sort" role="group" aria-label="정렬">' + COIN_SORTS.map(function (item) {
+      + '<div class="wd-cb-sort" role="group" aria-label="순위 기준">' + COIN_SORTS.map(function (item) {
         return '<button type="button" data-coin-sort="' + item[0] + '" aria-pressed="' + (item[0] === board.sort) + '">' + item[1] + '</button>';
       }).join('') + '</div></header>'
-      + (rows.length ? '<div class="wd-cb-heads">' + head + '</div><ol class="wd-cb-list">' + rows.map(function (row) {
-        var href = coinHref(row.symbol, row.name), tag = href ? 'a' : 'span';
-        return '<li class="wd-cb-row" data-coin="' + escapeHtml(row.symbol) + '"><' + tag + ' class="wd-cb-name"' + (href ? ' href="' + href + '" aria-label="' + escapeHtml(row.name) + ' 차트 보기"' : '') + '><strong>' + escapeHtml(row.name) + '</strong>' + (row.name === row.symbol ? '' : '<small>' + escapeHtml(row.symbol) + '</small>') + '</' + tag + '>'
-          + '<b class="wd-cb-price">' + coinPrice(row.price) + '</b><b class="wd-cb-rate ' + signClass(row.changeRate) + '">' + (num(row.changeRate) == null ? '미제공' : signed(row.changeRate)) + '</b>'
-          + '<span class="wd-cb-value">' + coinTradeValue(row.tradeValue) + '</span></li>';
-      }).join('') + '</ol>' : '<p class="wd-empty">' + (board.rows.length ? '해당하는 코인이 없습니다.' : board.failed ? '시세를 불러오지 못했습니다. 30초 뒤 다시 시도합니다.' : '시세를 불러오는 중입니다.') + '</p>')
+      + (rows.length ? gridMarkup('가상자산 시세', COIN_COLUMNS, rows, board.grid, function (row) { return 'data-coin="' + escapeHtml(row.symbol) + '"'; })
+        : '<p class="wd-empty">' + (board.rows.length ? '해당하는 코인이 없습니다.' : board.failed ? '시세를 불러오지 못했습니다. 30초 뒤 다시 시도합니다.' : '시세를 불러오는 중입니다.') + '</p>')
       + '<footer class="wd-cb-foot"><small>' + (board.sort === 'value' ? '24시간 거래대금이 많은 순 ' + COIN_ROWS + '개' : (board.sort === 'up' ? '상승률' : '하락률') + '이 큰 순 · 24시간 거래대금 10억원 이상') + ' · 등락률은 오전 0시 대비' + '</small></footer></section>';
   }
   // 바이낸스 한국 종목(2026-12-26 복원). 종목·시세는 CryptoMarket.fetchTokenQuotes의 상장 확인 목록을 쓰고, 원화로 환산하지 않는다.
   // 받지 못한 종목은 마지막 값을 남기고 '지연'으로 표시한다.
-  var tokenBoard = {pairs:[], quotes:{}, live:{}, at:null, failed:false, pending:true};
+  var tokenBoard = {pairs:[], quotes:{}, live:{}, at:null, failed:false, pending:true, grid:null};
+  function dollars(value) {
+    var n = num(value);
+    if (n == null) return '-';
+    return n >= 1e9 ? '$' + (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M' : '$' + global.NineUI.number(n, {digits:0});
+  }
+  // 행 = {pair:[심볼, 이름, 설명], quote:시세 또는 null, live:이번에 받은 값인지}
+  function tokenField(key) { return function (row) { return row.quote && row.quote[key]; }; }
+  var TOKEN_COLUMNS = [
+    ['name','종목',function (row) {
+      return '<span class="wd-cb-name"><strong class="' + signClass(tokenField('changeRate')(row)) + '">' + escapeHtml(row.pair[1]) + '</strong>' + (row.pair[2] ? '<small>' + escapeHtml(row.pair[2]) + '</small>' : '') + '</span>';
+    },function (row) { return row.pair[1]; },true],
+    ['price','현재가(USDT)',function (row) { return row.quote ? priceCell(global.NineUI.number(row.quote.price, {digits:2}), row.quote.changeRate) : '미수신'; },tokenField('price')],
+    ['value','거래대금',function (row) { return dollars(tokenField('tradeValue')(row)); },tokenField('tradeValue')],
+    ['volume','거래량',function (row) { return quantity(tokenField('volume')(row)); },tokenField('volume')]
+  ].concat(rateColumns(tokenField('changeRate')).map(function (column) {
+    var cell = column[2];
+    column[2] = function (row) { return row.quote && num(row.quote.changeRate) != null ? cell(row) : '-'; };
+    return column;
+  }), [
+    ['traded','체결',function (row) {
+      var traded = row.quote && Number(row.quote.tradeTime);
+      return !row.quote ? '-' : !row.live ? '지연' : traded > 0 ? new Date(traded + 9 * 3600000).toISOString().slice(11, 16) : '-';
+    },tokenField('tradeTime')]
+  ]);
   function tokenBoardMarkup(board) {
-    var head = '<span class="wd-cb-head" aria-hidden="true"><span>종목</span><span>현재가(USDT)</span><span>등락률</span><span>체결</span></span>';
+    var rows = board.pairs.map(function (pair) { return {pair:pair, quote:board.quotes[pair[0]] || null, live:!!board.live[pair[0]]}; });
     return '<section class="wd-coin-board wd-token-board"><header class="wd-cb-top"><h3 class="ui-section-title">한국 종목 선물</h3><small role="status">바이낸스'
       + (board.at ? ' · ' + escapeHtml(kstTime(board.at)) + (board.failed ? ' · 갱신 지연' : '') : '') + '</small></header>'
-      + (board.pairs.length ? '<div class="wd-cb-heads">' + head + '</div><ol class="wd-cb-list">' + board.pairs.map(function (pair) {
-        var row = board.quotes[pair[0]], rate = row && num(row.changeRate), traded = row && Number(row.tradeTime);
-        return '<li class="wd-cb-row" data-token="' + escapeHtml(pair[0]) + '"><span class="wd-cb-name"><strong>' + escapeHtml(pair[1]) + '</strong>' + (pair[2] ? '<small>' + escapeHtml(pair[2]) + '</small>' : '') + '</span>'
-          + '<b class="wd-cb-price">' + (row ? global.NineUI.number(row.price, {digits:2}) : '미수신') + '</b><b class="wd-cb-rate ' + signClass(rate) + '">' + (rate == null ? '-' : signed(rate)) + '</b>'
-          + '<span class="wd-cb-value">' + (!row ? '-' : !board.live[pair[0]] ? '지연' : traded > 0 ? new Date(traded + 9 * 3600000).toISOString().slice(11, 16) : '-') + '</span></li>';
-      }).join('') + '</ol>' : '<p class="wd-empty">' + (board.pending ? '시세를 불러오는 중입니다.' : board.failed ? '바이낸스 시세를 불러오지 못했습니다. 30초 뒤 다시 시도합니다.' : '지금 거래되는 한국 종목이 없습니다.') + '</p>')
-      + '<footer class="wd-cb-foot"><small>실제 주가가 아닌 무기한 선물 가격 · 등락률은 24시간</small></footer></section>';
+      + (rows.length ? gridMarkup('한국 종목 선물 시세', TOKEN_COLUMNS, rows, board.grid, function (row) { return 'data-token="' + escapeHtml(row.pair[0]) + '"'; })
+        : '<p class="wd-empty">' + (board.pending ? '시세를 불러오는 중입니다.' : board.failed ? '바이낸스 시세를 불러오지 못했습니다. 30초 뒤 다시 시도합니다.' : '지금 거래되는 한국 종목이 없습니다.') + '</p>')
+      + '<footer class="wd-cb-foot"><small>실제 주가가 아닌 무기한 선물 가격 · 거래대금·거래량·등락률은 24시간</small></footer></section>';
   }
   function loadTokenBoard(mount) {
     var host = mount.querySelector('[data-token-list]');
@@ -340,7 +426,7 @@
       if (!tokenBoard.failed) tokenBoard.at = Date.parse(payload.updatedAt) || Date.now();
     }).catch(function () { tokenBoard.failed = true; tokenBoard.live = {}; }).then(function () {
       tokenBoard.pending = false;
-      if (document.body.contains(host)) host.innerHTML = tokenBoardMarkup(tokenBoard);
+      if (document.body.contains(host)) repaintGrid(host, tokenBoardMarkup(tokenBoard), true);
     });
   }
   // 주요 코인 줄(2026-12-26): 미국 탭 지수 줄과 같은 모양에 코인을 넣는다. 시세는 시세판과 같은 응답, 선은 빗썸 최근 20일 종가(한 시간에 한 번)다.
@@ -438,10 +524,8 @@
     // 30초 갱신이 정렬 버튼·코인 링크의 키보드 초점을 빼앗지 않게 한다.
     var active = document.activeElement, sort = active && list.contains(active) && active.getAttribute('data-coin-sort');
     var row = active && list.contains(active) && active.closest('[data-coin]'), coin = row && row.getAttribute('data-coin');
-    var scroller = list.querySelector('.wd-cb-list'), top = scroller && list.__coinSort === coinBoard.sort ? scroller.scrollTop : 0;
-    list.innerHTML = coinBoardMarkup(coinBoard);
+    repaintGrid(list, coinBoardMarkup(coinBoard), list.__coinSort === coinBoard.sort);
     list.__coinSort = coinBoard.sort;
-    if (top && (scroller = list.querySelector('.wd-cb-list'))) scroller.scrollTop = top;
     mount.hidden = false;
     var next = sort ? list.querySelector('[data-coin-sort="' + sort + '"]') : coin ? list.querySelector('[data-coin="' + coin + '"] a') : null;
     if (next) next.focus({preventScroll:true});
@@ -461,7 +545,12 @@
       mount.__coinSort = true;
       mount.addEventListener('click', function (event) {
         var button = event.target.closest && event.target.closest('[data-coin-sort]');
-        if (button) { coinBoard.sort = button.getAttribute('data-coin-sort'); paintCoinBoard(mount); return; }
+        if (button) { coinBoard.sort = button.getAttribute('data-coin-sort'); coinBoard.grid = null; paintCoinBoard(mount); return; }
+        var head = event.target.closest && event.target.closest('[data-grid-sort]');
+        if (!head) return;
+        var tokens = head.closest('[data-token-list]'), key = head.getAttribute('data-grid-sort');
+        if (tokens) { tokenBoard.grid = nextGridSort(tokenBoard.grid, key); repaintGrid(tokens, tokenBoardMarkup(tokenBoard), true); }
+        else { coinBoard.grid = nextGridSort(coinBoard.grid, key); paintCoinBoard(mount); }
       });
       mount.innerHTML = '<section class="wd-panel wd-coin-strip" data-coin-strip aria-label="주요 코인 · 최근 20일 흐름"></section>'
         + '<section class="wd-panel wd-market-pair"><div data-token-list></div><div data-coin-list></div></section>';

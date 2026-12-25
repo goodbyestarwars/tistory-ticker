@@ -63,7 +63,7 @@ test('coins open in the stock chart page; visitors without that page get no link
   assert.match(f.mount.innerHTML,/<a class="wd-cb-name" href="\/page\/stock-search\?code=CRYPTO%3ABTC&#?\w+;name=%EB%B9%84/);
   assert.match(f.mount.innerHTML,/code=CRYPTO%3AUP2[^"]*%3CUP2%3E"/);assert.doesNotMatch(f.mount.innerHTML,/data-coin-chart/);
   const g=fixture(async()=>({rows:ROWS,at:0}));g.window.NineAccess={menuAllowsHref:()=>false};await g.api.live(g.root);await flush();
-  assert.match(g.mount.innerHTML,/<span class="wd-cb-name"><strong>비트코인/);assert.doesNotMatch(g.mount.innerHTML,/stock-search/);
+  assert.match(g.mount.innerHTML,/<span class="wd-cb-name"><strong class="is-up">비트코인/);assert.doesNotMatch(g.mount.innerHTML,/stock-search/);
 });
 function chartFixture(json){
   const nodes={},host={hidden:true,innerHTML:'',querySelector:s=>nodes[s]=nodes[s]||{textContent:''}},urls=[],mounted=[],quotes=[];
@@ -127,4 +127,21 @@ test('strip keeps five fixed coins and picks five by 30-day median trade value o
 test('footer notice keeps the disclaimer without the terms link',()=>{
   const notice=fs.readFileSync('js/skin-shell.js','utf8').match(/site-footer-notice" role="note">[\s\S]*?<\/p>/)[0];
   assert.match(notice,/투자 권유나 투자 자문이 아닙니다/);assert.doesNotMatch(notice,/이용약관|<a /);
+});
+test('both quote tables share the MY table columns, header sort and missing-value rules',async()=>{
+  const rows=[{symbol:'AA',name:'가',price:100,changeRate:2,tradeValue:3e10,volume:12340,week52High:200,week52Low:50},
+    {symbol:'BB',name:'나',price:300,changeRate:-1,tradeValue:2e10,volume:null},{symbol:'CC',name:'다',price:200,changeRate:null,tradeValue:1e10,volume:5}];
+  const f=board(async()=>({symbols:[['SAMSUNGUSDT','삼성전자'],['NAVERUSDT','NAVER']],updatedAt:'2026-12-25T15:41:00Z',
+    items:[{symbol:'SAMSUNGUSDT',price:138,changeRate:-.5,quoteAsset:'USDT',volume:265133,tradeValue:36638075}]}),rows);
+  await f.api.live(f.root);await flush();const coins=()=>f.slots['[data-coin-list]'].innerHTML,tokens=()=>f.slots['[data-token-list]'].innerHTML;
+  const heads=h=>Array.from(h.matchAll(/<th data-field="(\w+)"/g),m=>m[1]).join(),order=()=>Array.from(coins().matchAll(/<tr data-coin="(\w+)"/g),m=>m[1]).join('');
+  assert.equal(heads(coins()),'name,price,value,volume,rising,falling,week52High,week52Low');assert.equal(heads(tokens()),'name,price,value,volume,rising,falling,traded');
+  assert.match(coins(),/1\.2만/);assert.match(coins(),/▲2\.00%/);assert.match(coins(),/▼1\.00%/);assert.match(coins(),/data-coin="CC"[\s\S]*?미제공/);
+  assert.match(coins(),/data-coin="BB"[\s\S]*?data-field="volume">-</);assert.match(tokens(),/\$36\.6M/);assert.match(tokens(),/26\.5만/);
+  assert.match(tokens(),/data-token="NAVERUSDT"[\s\S]*?미수신[\s\S]*?data-field="rising">-</);
+  const press=(key,inTokens)=>f.mount.click({target:{closest:s=>s==='[data-grid-sort]'?{getAttribute:()=>key,closest:()=>inTokens?f.slots['[data-token-list]']:null}:null}});
+  assert.equal(order(),'AABBCC');press('price');assert.equal(order(),'BBCCAA');assert.match(coins(),/data-field="price" aria-sort="descending"/);
+  press('price');assert.equal(order(),'AACCBB');press('price');assert.equal(order(),'AABBCC');
+  press('falling');assert.equal(order(),'BBAACC','등락률이 없는 코인은 맨 뒤');press('volume');assert.equal(order(),'AACCBB');
+  press('price',true);assert.match(tokens(),/data-field="price" aria-sort="descending"/);assert.match(coins(),/data-field="volume" aria-sort="descending"/);
 });

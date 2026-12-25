@@ -78,7 +78,7 @@
           part.forEach(function (row) {
             if (!row || !/^KRW-/.test(row.market) || !(Number(row.trade_price) > 0)) return;
             var symbol = row.market.slice(4), rate = finite(row.signed_change_rate);
-            rows.push({symbol:symbol, name:names[row.market] || symbol, price:Number(row.trade_price), changeRate:rate == null ? null : rate * 100, change:finite(row.signed_change_price), tradeValue:finite(row.acc_trade_price_24h), volume:finite(row.acc_trade_volume_24h)});
+            rows.push({symbol:symbol, name:names[row.market] || symbol, price:Number(row.trade_price), changeRate:rate == null ? null : rate * 100, change:finite(row.signed_change_price), tradeValue:finite(row.acc_trade_price_24h), volume:finite(row.acc_trade_volume_24h), week52High:finite(row.highest_52_week_price), week52Low:finite(row.lowest_52_week_price)});
           });
         });
         if (!rows.length) throw new Error('Bithumb ticker empty');
@@ -142,7 +142,7 @@
     helperJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
       var timeout = setTimeout(function () { reject(new Error('crypto helper timeout')); },10000);
-      script.src = base + 'js/overnight-market.js?v=20261226-coin-stock';
+      script.src = base + 'js/overnight-market.js?v=20261226-coin-grid';
       script.onload = function () { clearTimeout(timeout); global.OvernightMarket && global.OvernightMarket.cryptoTools && global.OvernightMarket.cryptoTools.quoteContractVersion >= 1 ? resolve(global.OvernightMarket) : reject(new Error('crypto helper missing')); };
       script.onerror = function () { clearTimeout(timeout); reject(new Error('crypto helper load')); }; document.head.appendChild(script);
     }).catch(function (error) { helperJob = null; throw error; });
