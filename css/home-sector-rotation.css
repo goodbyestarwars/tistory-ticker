@@ -98,15 +98,15 @@ html body .home-sector-rotation .hsr-name { font-size: 13px; }
 .hsr-name .hsr-ticker { margin-left: 4px; font-size: 11px; font-weight: 500; color: var(--text-sub, #8a94a3); letter-spacing: 0; }
 
 /* 2026-12-05 증시온도 전용 4분면 지도(data-hsr-chart="1") */
-/* 2026-12-26 사용자 지적("너무 좌우가 길어서 이상하다"): 지도 폭을 800px로 묶어 약 10:7로 두고, 목록이 남는 폭과 지도 높이를 채운다. */
-.hsr-layout { display: grid; grid-template-columns: minmax(0, 800px) minmax(min(440px, 46%), 1fr); gap: 24px; align-items: start; }
+/* 2026-12-26 사용자 지적("너무 좌우가 길어서 이상하다"): 지도와 목록을 6:4로 나누고, 지도 높이를 폭에 맞춰 키운다. 목록 줄은 지도 높이에 맞춰 늘어난다. */
+.hsr-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+@media (max-width: 1000px) { .hsr-layout { grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); } }  /* 태블릿: 업종 이름이 잘리지 않게 */
 .hsr-visual { min-width: 0; }
 .hsr-layout > .hsr-grid { margin-top:var(--hsr-plot-offset, 42px); min-height:var(--hsr-plot-height, 0); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hsr-layout .hsr-col { padding: 12px; border: 0; border-radius: var(--ui-radius-inner, 12px); background: var(--ui-glass-panel, #f6f7f8); }
 .hsr-layout .hsr-col-head { min-height: 58px; }
 .hsr-layout .hsr-list { min-height: 96px; }
-.hsr-layout .hsr-item { height: 32px; gap: 6px; }
-@media (min-width: 1300px) { .hsr-layout .hsr-item { height: 36px; } }  /* 다섯 줄이 지도 높이와 맞는다 */
+.hsr-layout .hsr-item { height: clamp(32px, calc(((var(--hsr-plot-height, 0px) - 12px) / 2 - 82px) / 5), 56px); gap: 6px; }
 .hsr-layout .hsr-empty { height: 96px; }
 .hsr-map { margin: 0; }
 .hsr-map-empty { padding: 30px 8px; color: var(--text-sub); font-size: 13px; }
@@ -124,7 +124,7 @@ html body .home-sector-rotation .hsr-name { font-size: 13px; }
   .hsr-layout .hsr-chg { min-width: 22px; font-size: 12px; }
 }
 html.dark .hsr-layout .hsr-col { background: var(--dk-hover); }
-.hsr-map svg { display: block; width: 100%; max-width: 960px; height: auto; margin-inline: auto; font-size: 11.5px; }
+.hsr-map svg { display: block; width: 100%; max-width: 1300px; height: auto; margin-inline: auto; font-size: 11.5px; }
 .hsr-q { fill:var(--text-sub, #69747c); opacity:.055; }
 .hsr-q.is-lead { fill:var(--chart-fill-up, #FAE8E7); opacity:.8; }
 .hsr-q.is-lag { fill:var(--chart-fill-down, #E4EDF8); opacity:.8; }
@@ -154,7 +154,7 @@ html.dark .hsr-pt.is-hot text { fill:#ffa94d; }
 .hsr-map-note { margin: 18px 0 0; font-size: 11px; line-height:1.65; color:var(--text-sub); }
 
 /* SVG-only viewport; the phase tiles stay at their original size. */
-.hsr-chart-frame { width:100%; max-width:960px; margin-inline:auto; }
+.hsr-chart-frame { width:100%; max-width:1300px; margin-inline:auto; }
 .hsr-map-controls { box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 12px; width:100%; margin-bottom:12px; }
 .hsr-map-controls > span { color:var(--text-sub); font-size:11px; line-height:1.45; }
 .hsr-map-actions { display:flex; align-items:center; justify-content:flex-end; gap:6px; }

@@ -1,4 +1,7 @@
 """Public discussion copy; Google-admin writes are guarded by main.py."""
+import base64
+import hashlib
+import hmac
 import json
 import os
 import threading
@@ -9,6 +12,23 @@ import snapshot_io
 STATE_PATH = os.environ.get('DISCUSSION_INTRO_PATH') or os.path.join(os.path.dirname(__file__), 'discussion_intro_state.json')
 _lock = threading.Lock()
 LIMITS = {'title': 100, 'body': 4000, 'art': 2000, 'etiquette': 200}
+
+
+ADMIN_NAME = 'gOOdbyestar'
+
+
+def identity(sub, is_admin, secret):
+    """대화방 글쓴이 이름과 티스토리 비회원 확인번호(8자). 계정마다 항상 같다.
+
+    이름은 방명록에 공개되므로 Google 이름·이메일을 쓰지 않는다. 확인번호는 본인에게만 응답한다.
+    """
+    if not sub or not secret:
+        raise ValueError('identity unavailable')
+    digest = hmac.new(secret.encode('utf-8'), ('discussion-identity:v1:%s' % sub).encode('utf-8'), hashlib.sha256).digest()
+    return {
+        'name': ADMIN_NAME if is_admin else '회원-' + digest[:3].hex(),
+        'password': base64.urlsafe_b64encode(digest[3:9]).decode('ascii'),
+    }
 
 
 class Conflict(ValueError):

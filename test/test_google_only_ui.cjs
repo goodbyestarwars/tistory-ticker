@@ -22,10 +22,10 @@ for(const width of [1280,390,320]){
 await p.setViewportSize({width,height:844});
 for(const admin of [false,true,false]){
 await p.evaluate(admin=>{window.NineAccess.isAdmin=()=>admin;if(window.T?.config)window.T.config.ROLE=admin?'guest':'owner';window.dispatchEvent(new CustomEvent('nineaccess:change'));},admin);
-const v=await p.evaluate(()=>{const edit=document.querySelector('.discussion-intro-edit'),all=[...document.querySelectorAll('.discussion-terminal-bar button')].find(e=>e.textContent.includes('방 글 보기'));return {edit:!edit.hidden,all:getComputedStyle(all.parentElement).display!=='none'};});
-assert.equal(v.edit,admin);assert.equal(v.all,admin);
+const v=await p.evaluate(()=>{const edit=document.querySelector('.discussion-intro-edit'),general=document.querySelector('.discussion-terminal-bar [data-discussion-stock="all"]');return {edit:!edit.hidden,general:getComputedStyle(general.parentElement).display!=='none'};});
+assert.equal(v.edit,admin);assert.equal(v.general,true);
 }
 }
-await b.close();console.log('Google-only landing/shared chooser; Tistory-native option preserved; Google role controls edit/all rooms at 1280/390/320; revocation hides controls');
+await b.close();console.log('Google-only landing/shared chooser; Tistory-native option preserved; Google role controls edit, general room is public at 1280/390/320; revocation hides controls');
 })().catch(e=>{console.error(e);process.exit(1)});
 

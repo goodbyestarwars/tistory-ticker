@@ -875,7 +875,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-market-temp-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = ASSET_BASE + 'css/market-temp.css?v=20261225-fx-pan-band' + version;
+      link.href = ASSET_BASE + 'css/market-temp.css?v=20261226-hts-tone' + version;
       link.setAttribute('data-market-temp-css', '1');
       document.head.appendChild(link);
     }
@@ -891,7 +891,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     if (document.querySelector('script[data-market-temp-dynamic]')) return;
     var script = document.createElement('script');
-    script.src = ASSET_BASE + 'js/market-temp.js?v=20261226-rotation' + version;
+    script.src = ASSET_BASE + 'js/market-temp.js?v=20261226-hts-tone' + version;
     script.defer = true;
     script.setAttribute('data-market-temp-dynamic', '1');
     script.addEventListener('load', function () {
@@ -949,7 +949,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'global', label: '글로벌 시장지표', slug: 'overnight-market',
         mountIds: ['overnight-market'],
         globalName: 'OvernightMarket',
-        script: ASSET_BASE + 'js/overnight-market.js?v=20261226-coin-stock',
+        script: ASSET_BASE + 'js/overnight-market.js?v=20261226-coin-grid',
         // 2026-09-06 리포트("글로벌 시장지표 CSS 형태가 예전과 달라"): overnight-market.js는
         // 자기 CSS를 안 넣는다 - 원래 티스토리 페이지 본문의 <link>에 기대고 있었다.
         // 그래서 국내 주소에서 글로벌 탭을 열면 스타일 없이 그려졌다. 여기서 넣어준다.
@@ -971,7 +971,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       {
         key: 'crypto', badge: '가상자산 시세', label: '가상자산', slug: 'crypto-market',
         mountIds: ['crypto-market'], globalName: 'CryptoMarket',
-        script: ASSET_BASE + 'js/crypto-market.js?v=20261226-coin-stock',
+        script: ASSET_BASE + 'js/crypto-market.js?v=20261226-coin-grid',
         styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-etf-tab',
           ASSET_BASE + 'css/crypto-market.css?v=20261025-tab-explainers', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -1054,7 +1054,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         if (key !== 'us-macro' || (window.OvernightMarket && window.OvernightMarket.cryptoTools)) return archive;
         return Promise.all([archive, new Promise(function (resolve) {
           var script = document.createElement('script');
-          script.src = ASSET_BASE + 'js/overnight-market.js?v=20261226-coin-stock';
+          script.src = ASSET_BASE + 'js/overnight-market.js?v=20261226-coin-grid';
           script.onload = script.onerror = resolve; document.head.appendChild(script);
         })]);
       });
@@ -1272,7 +1272,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
     var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261226-board-grid';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
-  var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261226-pair-height';
+  var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261226-coin-grid';
 
     function isWeekendReportWindow() {
       // 주말 리포트도 홈 자동 시장 선택과 같은 MarketHours 휴장 창을 따른다.

@@ -4009,7 +4009,7 @@
     }
     if (global.HomeSectorRotation && (!host.hasAttribute('data-hsr-date') || typeof global.HomeSectorRotation.create === 'function')) { mount(); return; }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261226-square';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-sector-rotation.js?v=20261226-six-four';
     script.onload = mount;
     document.head.appendChild(script);
   }
@@ -4553,7 +4553,8 @@
           var selected = names.indexOf(panel.__sector) !== -1 ? panel.__sector : names[0];
           var searching = !!state.query;
           var scroll = nav.scrollTop, scrollX = nav.scrollLeft;
-          nav.innerHTML = groups.map(function (group) {
+          // 넓은 화면에서만 보이는 머리글(좁은 화면은 업종 칩이라 감춘다).
+          nav.innerHTML = (groups.length ? '<div class="mt-sector-head" aria-hidden="true"><span>업종</span><span>종목수</span><span>거래대금</span></div>' : '') + groups.map(function (group) {
             var on = !searching && group.sector === selected;
             return '<button type="button" class="mt-sector-pick' + (on ? ' is-on' : '') + '" data-sector-pick="' + escapeHtml(group.sector) + '" aria-pressed="' + on + '">'
               + '<b>' + escapeHtml(group.sector) + '</b><small>' + group.rows.length + '종목</small><span>' + formatFlowAmount_(group.total) + '</span></button>';
