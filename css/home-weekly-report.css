@@ -240,7 +240,11 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
 .weekend-dashboard .wd-cb-head { padding: 6px 0; color: var(--wd-sub); font-size: 12px; }
 .weekend-dashboard .wd-cb-head > span:not(:first-child) { text-align: right; }
 .weekend-dashboard .wd-cb-row { min-height: 44px; font-size: 14px; }
-.weekend-dashboard .wd-cb-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.weekend-dashboard .wd-coin-chart { margin-bottom: var(--ui-section-gap); scroll-margin-top: 76px; }
+.weekend-dashboard .wd-cb-row { cursor: pointer; }
+.weekend-dashboard .wd-cb-row.is-on { background: var(--wd-inner); }
+.weekend-dashboard .wd-cb-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.weekend-dashboard .wd-cb-row:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .weekend-dashboard .wd-cb-name strong { overflow: hidden; color: var(--wd-text); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .weekend-dashboard .wd-cb-name small { flex: none; font-size: 11px; }
 .weekend-dashboard :is(.wd-cb-price,.wd-cb-rate,.wd-cb-value) { text-align: right; white-space: nowrap; }
@@ -248,7 +252,6 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
 .weekend-dashboard .wd-cb-rate { font-weight: 600; }
 .weekend-dashboard .wd-cb-value { color: var(--wd-sub); font-size: 13px; }
 .weekend-dashboard .wd-cb-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 12px; }
-.weekend-dashboard .wd-cb-foot a { display: inline-flex; align-items: center; min-height: 36px; font-weight: 600; }
 @container wd-coins (max-width:820px) {
   .weekend-dashboard .wd-cb-heads { grid-template-columns: minmax(0,1fr); }
   .weekend-dashboard .wd-cb-heads > :nth-child(2) { display: none; }

@@ -50,57 +50,41 @@
     coinQuoteMemo = memo;
     return memo.promise;
   }
-  // 업비트 원화 마켓 전체 시세(2026-12-25, 홈 가상자산 탭). 브라우저에서 업비트 시세 REST는 약 10초에 한 번만 허용되므로
-  // 전체를 한 번에 받는다. 같은 순간 업비트 종목명 주소까지 부르면 429가 나서, 한글명만 빗썸 공개 목록에서 받아 하루 보관한다(시세·등락·거래대금은 모두 업비트).
-  // 빗썸에 없는 코인은 심볼을 그대로 쓴다. 이름이 실패해도 시세는 보인다.
-  var NAMES_KEY = 'tistoryTicker:coinNames:v1', NAMES_TTL = 86400000;
-  var krwMarketMemo, coinNamesMemo;
-  // 새로고침·여러 탭이 10초 안에 다시 부르면 업비트가 429로 막는다. 마지막 시세를 브라우저에 두고 25초 안이면 그대로 쓴다.
-  // 조회가 실패하면 10분 안의 보관값을 error.saved로 넘기고, 화면이 그 시각과 '갱신 지연'을 표시한다.
-  var MARKET_KEY = 'tistoryTicker:krwMarket:v1', MARKET_FRESH = 25000, MARKET_KEEP = 600000;
-  function savedKrwMarket(maxAge) {
-    try {
-      var saved = JSON.parse(localStorage.getItem(MARKET_KEY) || 'null'), age = saved ? Date.now() - saved.at : -1;
-      return saved && Array.isArray(saved.rows) && saved.rows.length && age >= 0 && age < maxAge ? saved : null;
-    } catch (error) { return null; }
-  }
-  function coinNames() {
-    if (coinNamesMemo) return coinNamesMemo;
-    var saved = null;
-    try { saved = JSON.parse(localStorage.getItem(NAMES_KEY) || 'null'); } catch (error) { saved = null; }
-    if (saved && saved.names && Date.now() - saved.at < NAMES_TTL) return (coinNamesMemo = Promise.resolve(saved.names));
-    coinNamesMemo = global.NineHttp.json('https://api.bithumb.com/v1/market/all', {timeoutMs:5000}).then(function (rows) {
-      if (!Array.isArray(rows)) throw new Error('coin names payload');
-      var names = {};
-      rows.forEach(function (row) { if (row && row.market && row.korean_name) names[String(row.market).split('-')[1]] = row.korean_name; });
-      try { localStorage.setItem(NAMES_KEY, JSON.stringify({at:Date.now(), names:names})); } catch (error) { /* 저장이 막혀도 시세는 보인다. */ }
-      return names;
-    }).catch(function () { coinNamesMemo = null; return saved && saved.names || {}; });
-    return coinNamesMemo;
+  // 빗썸 원화 마켓 전체 시세(2026-12-25, 홈 가상자산 탭). 업비트는 브라우저 조회가 약 10초에 한 번이라 코인을 눌러
+  // 차트를 여는 화면에 맞지 않는다. 빗썸은 종목 목록을 받은 뒤 100개씩 나눠 부른다(주소가 길면 414).
+  // 한 묶음이라도 실패하면 전체를 실패로 보고 화면이 마지막 시세를 유지한다. 순위가 조용히 빠지는 것을 막는다.
+  var krwMarketMemo, krwListMemo;
+  function krwList() {
+    if (!krwListMemo) krwListMemo = global.NineHttp.json('https://api.bithumb.com/v1/market/all', {timeoutMs:6000}).then(function (rows) {
+      if (!Array.isArray(rows)) throw new Error('Bithumb market list');
+      var list = rows.filter(function (row) { return row && /^KRW-/.test(row.market); });
+      if (!list.length) throw new Error('Bithumb market list empty');
+      return list;
+    });
+    return krwListMemo;
   }
   function fetchKrwMarket() {
-    if (krwMarketMemo && (krwMarketMemo.pending || Date.now() - krwMarketMemo.at < MARKET_FRESH)) return krwMarketMemo.promise;
-    var recent = savedKrwMarket(MARKET_FRESH);
-    if (recent) return Promise.resolve(recent);
+    if (krwMarketMemo && (krwMarketMemo.pending || Date.now() - krwMarketMemo.at < 25000)) return krwMarketMemo.promise;
     var memo = { at: Date.now(), pending: true };
-    memo.promise = Promise.all([global.NineHttp.json('https://api.upbit.com/v1/ticker/all?quote_currencies=KRW', {timeoutMs:8000}), coinNames()])
-      .then(function (out) {
-        if (!Array.isArray(out[0])) throw new Error('Upbit market payload');
+    memo.promise = krwList().then(function (list) {
+      var names = {}, jobs = [];
+      list.forEach(function (row) { names[row.market] = row.korean_name; });
+      for (var i = 0; i < list.length; i += 100) jobs.push(global.NineHttp.json('https://api.bithumb.com/v1/ticker?markets=' + list.slice(i, i + 100).map(function (row) { return encodeURIComponent(row.market); }).join(','), {timeoutMs:8000}));
+      return Promise.all(jobs).then(function (parts) {
         var finite = function (value) { return value == null || !isFinite(Number(value)) ? null : Number(value); };
-        var rows = out[0].filter(function (row) { return row && /^KRW-/.test(row.market) && Number(row.trade_price) > 0; }).map(function (row) {
-          var symbol = row.market.slice(4), rate = finite(row.signed_change_rate);
-          return {symbol:symbol, name:out[1][symbol] || symbol, price:Number(row.trade_price), changeRate:rate == null ? null : rate * 100, tradeValue:finite(row.acc_trade_price_24h)};
+        var rows = [];
+        parts.forEach(function (part) {
+          if (!Array.isArray(part)) throw new Error('Bithumb ticker payload');
+          part.forEach(function (row) {
+            if (!row || !/^KRW-/.test(row.market) || !(Number(row.trade_price) > 0)) return;
+            var symbol = row.market.slice(4), rate = finite(row.signed_change_rate);
+            rows.push({symbol:symbol, name:names[row.market] || symbol, price:Number(row.trade_price), changeRate:rate == null ? null : rate * 100, tradeValue:finite(row.acc_trade_price_24h)});
+          });
         });
-        if (!rows.length) throw new Error('Upbit market empty');
-        var market = {rows:rows, at:Date.now()};
-        try { localStorage.setItem(MARKET_KEY, JSON.stringify(market)); } catch (error) { /* 저장이 막혀도 시세는 보인다. */ }
-        return market;
-      }).catch(function (error) {
-        if (krwMarketMemo === memo) krwMarketMemo = null;
-        var failure = error instanceof Error ? error : new Error('Upbit market');
-        failure.saved = savedKrwMarket(MARKET_KEEP);
-        throw failure;
-      })
+        if (!rows.length) throw new Error('Bithumb ticker empty');
+        return {rows:rows, at:Date.now()};
+      });
+    }).catch(function (error) { krwListMemo = null; if (krwMarketMemo === memo) krwMarketMemo = null; throw error; })
       .finally(function () { memo.pending = false; });
     krwMarketMemo = memo;
     return memo.promise;

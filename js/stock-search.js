@@ -79,8 +79,8 @@
     if(cryptoModuleJob)return cryptoModuleJob;
     cryptoModuleJob=new Promise(function(resolve,reject){
       var css=document.createElement('link');
-      css.rel='stylesheet';css.href=CHART_BASE+'css/crypto-chart.css?v=20261115-crypto';document.head.appendChild(css);
-      var script=document.createElement('script');script.src=CHART_BASE+'js/crypto-chart.js?v=20261115-crypto';
+      css.rel='stylesheet';css.href=CHART_BASE+'css/crypto-chart.css?v=20261225-coin-chart';document.head.appendChild(css);
+      var script=document.createElement('script');script.src=CHART_BASE+'js/crypto-chart.js?v=20261225-coin-chart';
       script.onload=function(){global.NineCryptoChart?resolve(global.NineCryptoChart):reject(new Error('crypto module missing'));};
       script.onerror=function(){reject(new Error('crypto module load failed'));};
       document.head.appendChild(script);
