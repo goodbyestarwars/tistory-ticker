@@ -19,14 +19,15 @@ const target = {
 const cell = { querySelector: () => target };
 let visible = true;
 let item = { code: '005930', change_rate: -3, price: 100 };
-const row = { querySelector: () => cell };
+const rowClasses = new Set();
+const row = { querySelector: () => cell, classList: { add: name => rowClasses.add(name), remove: (...names) => names.forEach(name => rowClasses.delete(name)) } };
 const state = {
   mount: { querySelector: () => visible ? row : null, getAttribute: () => null }, liveQuotes: {},
   data: { sections: { market: [item] }, rows: [] }
 };
 const context = {
   state, tradingDay: () => "", cssEscape: value => value, number: value => value == null ? null : Number(value),
-  splitFlapCell() {}, priceCellInner() { return ''; }, rateCell() { return ''; }, changeCell() { return ''; },
+  splitFlapCell() {}, priceCellInner() { return ''; }, rateCell() { return ''; }, rowTone: rate => rate > 0 ? 'hrt-row-up' : rate < 0 ? 'hrt-row-down' : '',
   global: {
     getComputedStyle: () => ({ display: 'inline' }),
     setTimeout(fn) { const id = ++nextTimer; timers.set(id, fn); return id; },
@@ -39,6 +40,7 @@ function tick(rate) {
   context.updateRow('005930', { price: 100, changeRate: rate });
   assert.equal(classSet.has('hrt-pill-up'), rate > 0);
   assert.equal(classSet.has('hrt-pill-down'), rate < 0);
+  assert.deepEqual([...rowClasses], rate > 0 ? ['hrt-row-up'] : rate < 0 ? ['hrt-row-down'] : [], '종목명·현재가 색은 등락률 부호를 따른다');
 }
 for (const rate of [-2, -5, 3, 2, 5, -1, 1, -1, 0]) tick(rate);
 item.change_rate = null;

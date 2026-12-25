@@ -80,25 +80,21 @@
     'Aerospace & Defense': '우주항공·방산', 'Telecommunication': '통신', 'Communications': '통신',
     'Machinery': '산업재', 'Road & Rail': '산업재', 'Industrial Conglomerates': '산업재'
   };
+  // 2026-12-26 사용자 지시: MY 관심종목 표(js/my-dashboard.js SORT_COLUMNS)와 같은 열·순서. 국내·미국이 같은 열을 쓴다.
+  // 52주 값이 없는 미국 순위 행은 fillVisibleWeek52가 채우고, 못 채우면 '-'다.
   var TABLE_COLUMNS = [
     ['stock', '종목'],
     ['price', '현재가'],
-    ['change', '등락률'],   // 2026-12-24 사용자 지시(토스 수준 밀도): 상승률·하락률 두 칸을 한 칸으로
     ['amount', '거래대금'],
-    ['volume', '거래량'],
     ['cap', '시가총액'],
+    ['volume', '거래량'],
+    ['rising', '상승률'],
+    ['falling', '하락률'],
+    ['amountTurnover', '거래대금회전율'],
     ['week52High', '52주 최고가'],
     ['week52Low', '52주 최저가'],
     ['industry', '업종']
   ];
-  // 2026-09-24 사용자 요청("미국주식도 52주 최고가 최저가 넣을까?") - 예전엔 앞 7개만
-  // 잘라 써서 52주 칼럼이 통째로 빠져 있었다. 업종(국내 전용, 미국은 분류 API가 없어
-  // '미분류'만 찍힘)만 빼고 52주 최고/최저는 넣는다 - 데이터는 `_us_row`
-  // (scripts/cloud-vm/market_board.py, us_stocks.quote()의 week52_high/low를 그대로
-  // 넘김)가 이미 채우고 있었는데 화면에서만 잘리고 있었다. 다만 대량 순위 API
-  // (`_kis_us_row`, KIS 해외주식 순위분석)로 채워진 행은 이 필드가 없을 수 있어 그 경우
-  // '-'로 표시된다(fmtPrice가 null을 '-'로 처리) - 값이 있는 종목만 보인다는 뜻.
-  var US_TABLE_COLUMNS = TABLE_COLUMNS.filter(function (col) { return col[0] !== 'industry'; });
   var INDUSTRY_COLUMNS = [
     ['industry', '업종'],
     ['avgChangeRate', '평균등락률'],
@@ -121,6 +117,7 @@
     realtimeGeneration: 0,
     realtimeCodes: [],
     includeEtf: false,
+    sort: null,   // 머리글 정렬 {field, dir}. 순위 탭·시장을 바꾸면 푼다
     // 모바일 탭 모드(body.m-tabs) 전용: 처음 10행, 더보기로 10행씩. 접힌 행은 DOM에 두지 않는다.
     shown: 10,
     dirty: false,
@@ -275,18 +272,19 @@
   }
 
   function columnsForMarket() {
-    return state.market === 'us' ? US_TABLE_COLUMNS : TABLE_COLUMNS;
+    return TABLE_COLUMNS;
   }
 
   function columnsForActive() {
     var metricColumns = {
-      volumeGrowth: ['volumeGrowth', '거래증가율(%)'],
-      turnover: ['turnover', '거래회전율(%)'],
-      amountTurnover: ['amountTurnover', '거래대금회전율(%)'],
-      volumePower: ['volumePower', '체결강도(%)']
+      volumeGrowth: ['volumeGrowth', '거래증가율'],
+      turnover: ['turnover', '거래회전율'],
+      amountTurnover: ['amountTurnover', '거래대금회전율'],
+      volumePower: ['volumePower', '체결강도']
     };
     if (state.market === 'domestic' && metricColumns[state.active]) {
-      var columns = columnsForMarket().slice();
+      // 순위 기준 값은 현재가 바로 옆에 둔다(이미 있는 열이면 옮긴다).
+      var columns = columnsForMarket().filter(function (column) { return column[0] !== state.active; });
       columns.splice(2, 0, metricColumns[state.active]);
       return columns;
     }
@@ -457,7 +455,7 @@
   }
 
   function fmtPrice(value, currency) {
-    var parsed = number(value);
+    var parsed = value == null || value === '' ? null : number(value);   // 미수신을 0원으로 보이지 않게
     if (parsed == null) return '-';
     return currency === 'USD'
       ? '$' + parsed.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -476,6 +474,7 @@
     var parsed = number(value);
     if (parsed == null) return '-';
     if (currency === 'USD') {
+      if (parsed >= 1000000000000) return '$' + (parsed / 1000000000000).toFixed(2) + 'T';
       if (parsed >= 1000000000) return '$' + (parsed / 1000000000).toFixed(1).replace(/\.0$/, '') + 'B';
       if (parsed >= 1000000) return '$' + (parsed / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
       return '$' + Math.round(parsed).toLocaleString('en-US');
@@ -537,30 +536,47 @@
     return parsed == null ? '<span class="hrt-muted">-</span>' : parsed.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
   }
 
-  // 등락률 한 칸. 렌더와 실시간 갱신(updateRow)이 같은 함수를 쓴다.
-  function changeCell(rate) {
-    if (rate == null) return '<span class="hrt-muted">-</span>';
-    return rate === 0 ? '<span class="hrt-flat">0.00%</span>' : rateCell(rate, rate > 0);
+  // 거래대금회전율(%): 순위 응답 값이 없으면 거래대금 / 시가총액으로 계산한다(MY 표와 같은 산식). 시가총액 단위는 국내 억원, 미국 백만 달러.
+  function amountTurnoverOf(item) {
+    var given = item.amount_turnover_rate == null || item.amount_turnover_rate === '' ? null : number(item.amount_turnover_rate);
+    if (given != null) return given;
+    var amount = item.trade_amount == null ? null : number(item.trade_amount);
+    var cap = marketCapOf(item);
+    return amount == null || !(cap > 0) ? null : amount / (cap * (item.currency === 'USD' ? 1e6 : 1e8)) * 100;
+  }
+
+  function marketCapOf(item) {
+    var value = item.market_cap != null ? item.market_cap : item.marketCap != null ? item.marketCap : item.market_cap_eok;
+    return value == null ? null : number(value);
+  }
+
+  // 종목명·현재가 글자색을 정하는 행 클래스. 렌더와 실시간 갱신(updateRow)이 같이 쓴다.
+  function rowTone(rate) {
+    return rate > 0 ? 'hrt-row-up' : rate < 0 ? 'hrt-row-down' : '';
+  }
+
+  function industryLabel(item) {
+    var code = item.code || item.symbol;
+    if (state.market === 'us') return usSectorFor(item);
+    var industry = industryFor(item);
+    if ((!industry || industry === '미분류') && global.KRICS_MAP && global.KRICS_MAP[code]) {
+      industry = (global.KRICS_MAP[code].tossIndustry && global.KRICS_MAP[code].tossIndustry.industry) || global.KRICS_MAP[code].industry || global.KRICS_MAP[code].sector || '';
+    }
+    return industry;
   }
 
   function rowHtml(item, rank) {
     var code = item.code || item.symbol;
     var displayName = localizedUsName(item);
     var rate = number(item.change_rate);
-    var tone = rate > 0 ? 'hrt-up' : rate < 0 ? 'hrt-down' : 'hrt-flat';
-    var industry = industryFor(item);
-    var marketCap = item.market_cap != null ? item.market_cap
-      : item.marketCap != null ? item.marketCap : item.market_cap_eok;
-    if ((!industry || industry === '미분류') && global.KRICS_MAP && global.KRICS_MAP[code]) {
-      industry = (global.KRICS_MAP[code].tossIndustry && global.KRICS_MAP[code].tossIndustry.industry) || global.KRICS_MAP[code].industry || global.KRICS_MAP[code].sector || '';
-    }
+    var industry = industryLabel(item);
     var strength = item.execution_strength == null || item.execution_strength === '' ? null : number(item.execution_strength);
     if (strength != null && strength >= 999.99) strength = null;   // 999.99%는 상한 표시값(무의미)이라 감춘다
     var strengthTone = strength > 100 ? 'hrt-up' : strength != null && strength < 100 ? 'hrt-down' : 'hrt-flat';
     var cells = {
       volumeGrowth: '<td data-field="volumeGrowth">' + metricPct(item.volume_growth_rate) + '</td>',
       turnover: '<td data-field="turnover">' + metricPct(item.turnover_rate) + '</td>',
-      amountTurnover: '<td data-field="amountTurnover">' + metricPct(item.amount_turnover_rate) + '</td>',
+      amountTurnover: '<td data-field="amountTurnover">' + metricPct(amountTurnoverOf(item)) + '</td>',
       volumePower: '<td data-field="volumePower" class="' + strengthTone + '">'
         + (strength == null ? '-' : strength.toFixed(2) + '%') + '</td>',
       stock: '<td class="hrt-stock"><span class="hrt-rank">' + rank + '</span>' + stockIconHtml(item) + '<a href="/page/stock-search?code=' + encodeURIComponent(code)
@@ -569,14 +585,15 @@
       price: '<td class="hrt-price" data-field="price">' + priceCellInner(item.price, item.currency, rate) + '</td>',
       amount: '<td data-field="amount">' + fmtAmount(item.trade_amount, item.currency) + '</td>',
       volume: '<td data-field="volume">' + fmtCount(item.trade_volume) + '</td>',
-      change: '<td data-field="change">' + changeCell(rate) + '</td>',
-      cap: '<td data-field="cap">' + fmtMarketCap(marketCap, item.currency) + '</td>',
+      rising: '<td data-field="rising">' + rateCell(rate, true) + '</td>',
+      falling: '<td data-field="falling">' + rateCell(rate, false) + '</td>',
+      cap: '<td data-field="cap">' + fmtMarketCap(marketCapOf(item), item.currency) + '</td>',
       week52High: '<td data-field="week52High">' + fmtPrice(item.week52_high, item.currency) + '</td>',
       week52Low: '<td data-field="week52Low">' + fmtPrice(item.week52_low, item.currency) + '</td>',
       industry: '<td class="hrt-industry" title="' + escapeHtml(industry) + '">' + escapeHtml(industry || '-') + '</td>'
     };
-    var delayedClass = state.delayedCodes && state.delayedCodes[code] ? ' class="hrt-delayed"' : '';
-    return '<tr data-code="' + escapeHtml(code) + '"' + delayedClass + '>' + columnsForActive().map(function (column) {
+    var rowClass = [rowTone(rate), state.delayedCodes && state.delayedCodes[code] ? 'hrt-delayed' : ''].filter(Boolean).join(' ');
+    return '<tr data-code="' + escapeHtml(code) + '"' + (rowClass ? ' class="' + rowClass + '"' : '') + '>' + columnsForActive().map(function (column) {
       return cells[column[0]];
     }).join('') + '</tr>';
   }
@@ -598,12 +615,74 @@
     }).join('') + '</tr>';
   }
 
+  // ---- 머리글 정렬 ----
+  // MY 관심종목 표와 같은 순서: 큰 값부터 → 작은 값부터 → 원래 순위(종목·업종은 가나다순부터). 값이 없는 종목은 늘 아래.
+  // 화면에 나온 순위 안에서만 줄을 바꾸고, 순위 번호는 원래 순위를 그대로 보여 준다.
+  var SORT_TEXT = { stock: true, industry: true };
+  function sortValue(item, field) {
+    var cached = week52Cache[item.symbol || String(item.code || '').replace(/^US:/, '')] || {};
+    var rate = item.change_rate == null ? null : number(item.change_rate);
+    var values = {
+      stock: function () { return localizedUsName(item); },
+      industry: function () { return industryLabel(item) || null; },
+      price: function () { return item.price; },
+      amount: function () { return item.trade_amount; },
+      cap: function () { return marketCapOf(item) || null; },
+      volume: function () { return item.trade_volume; },
+      rising: function () { return rate; },
+      falling: function () { return rate == null ? null : -rate; },   // 많이 내린 종목이 먼저
+      amountTurnover: function () { return amountTurnoverOf(item); },
+      week52High: function () { return item.week52_high != null ? item.week52_high : cached.week52_high; },
+      week52Low: function () { return item.week52_low != null ? item.week52_low : cached.week52_low; },
+      volumeGrowth: function () { return item.volume_growth_rate; },
+      turnover: function () { return item.turnover_rate; },
+      volumePower: function () { return Number(item.execution_strength) >= 999.99 ? null : item.execution_strength; }   // 상한 표시값은 화면에서도 '-'
+    };
+    var value = values[field] ? values[field]() : null;
+    if (value == null || value === '') return null;
+    return SORT_TEXT[field] ? String(value) : number(value);
+  }
+
+  function sortedRows(rows) {
+    var sort = state.active === 'industry' ? null : state.sort;
+    var entries = rows.map(function (item, index) {
+      return { item: item, rank: index + 1, value: sort ? sortValue(item, sort.field) : null };
+    });
+    if (!sort) return entries;
+    var sign = sort.dir === 'ascending' ? 1 : -1;
+    return entries.sort(function (a, b) {
+      if (a.value == null || b.value == null) return (a.value == null ? 1 : 0) - (b.value == null ? 1 : 0) || a.rank - b.rank;
+      return (SORT_TEXT[sort.field] ? a.value.localeCompare(b.value, 'ko') : a.value - b.value) * sign || a.rank - b.rank;
+    });
+  }
+
+  function toggleSort(field) {
+    var first = SORT_TEXT[field] ? 'ascending' : 'descending';
+    var second = SORT_TEXT[field] ? 'descending' : 'ascending';
+    if (!state.sort || state.sort.field !== field) state.sort = { field: field, dir: first };
+    else state.sort = state.sort.dir === first ? { field: field, dir: second } : null;
+    renderRows();
+  }
+
+  function headHtml() {
+    return columnsForActive().map(function (column) {
+      if (state.active === 'industry') return '<th data-field="' + escapeHtml(column[0]) + '">' + column[1] + '</th>';
+      var dir = state.sort && state.sort.field === column[0] ? state.sort.dir : 'none';
+      return '<th data-field="' + escapeHtml(column[0]) + '" aria-sort="' + dir + '"><button type="button" class="hrt-sort" data-hrt-sort="' + column[0] + '">' + column[1] + '</button></th>';
+    }).join('');
+  }
+
   function renderTableHead() {
     var head = state.mount && state.mount.querySelector('.hrt-table-wrap thead tr');
     if (!head) return;
-    head.innerHTML = columnsForActive().map(function (column) {
-      return '<th data-field="' + escapeHtml(column[0]) + '">' + column[1] + '</th>';
-    }).join('');
+    // 같은 머리글이면 다시 쓰지 않는다(30초 갱신 때 정렬 버튼의 키보드 초점 유지).
+    var html = headHtml();
+    if (head._hrtHead === html) return;
+    var focused = document.activeElement && head.contains(document.activeElement) ? document.activeElement.getAttribute('data-hrt-sort') : null;
+    head.innerHTML = html;
+    head._hrtHead = html;
+    var button = focused && head.querySelector('[data-hrt-sort="' + focused + '"]');
+    if (button) button.focus({ preventScroll: true });
   }
 
   function emptyStateText() {
@@ -633,9 +712,7 @@
       + tabs.map(function (tab) {
         return '<button type="button" role="tab" data-hrt-tab="' + tab[0] + '" aria-selected="' + (tab[0] === state.active) + '">' + tab[1] + '</button>';
       }).join('') + '</div>'
-      + '<div class="hrt-table-wrap"><table><thead><tr>' + columns.map(function (column) {
-        return '<th data-field="' + escapeHtml(column[0]) + '">' + column[1] + '</th>';
-      }).join('') + '</tr></thead>'
+      + '<div class="hrt-table-wrap"><table><thead><tr>' + headHtml() + '</tr></thead>'
       + '<tbody data-hrt-body><tr><td colspan="' + colspan + '" class="hrt-state">' + global.NineUI.spinner() + '실시간 종목을 불러오는 중입니다.</td></tr></tbody></table></div>'
       + '<div class="hrt-more" data-hrt-more hidden></div>'
       + '<div class="hrt-foot"><span data-hrt-foot>체결 발생 행만 갱신</span></div>';
@@ -777,12 +854,14 @@
     if (state.rendered && compact() && state.mount.getAttribute('data-mtab-idle') === '1') { state.dirty = true; return; }
     state.rendered = true;
     var allRows = rowsForActive().slice(0, state.active === 'volumePower' ? 15 : HOME_ROW_LIMIT);
-    var rows = compact() ? allRows.slice(0, Math.min(state.shown, COMPACT_MAX)) : allRows;
+    var entries = sortedRows(allRows);
+    if (compact()) entries = entries.slice(0, Math.min(state.shown, COMPACT_MAX));
+    var rows = entries.map(function (entry) { return entry.item; });
     state.dirty = false;
     state.mount.setAttribute('data-hrt-active', state.active);
     body.innerHTML = rows.length
-      ? rows.map(function (item, index) {
-        return state.active === 'industry' ? industryRowHtml(item, index + 1) : rowHtml(item, index + 1);
+      ? entries.map(function (entry) {
+        return state.active === 'industry' ? industryRowHtml(entry.item, entry.rank) : rowHtml(entry.item, entry.rank);
       }).join('')
       : '<tr><td colspan="' + tableColspan() + '" class="hrt-state">' + emptyStateText() + '</td></tr>';
     renderTableHead();
@@ -995,12 +1074,18 @@
       splitFlapCell(priceCell, priceCellInner(price, item && item.currency,
         rate != null ? rate : (item && item.change_rate)));
     }
-    var change = row.querySelector('[data-field="change"]');
-    if (change && rate != null) splitFlapCell(change, changeCell(rate));
+    var rising = row.querySelector('[data-field="rising"]');
+    var falling = row.querySelector('[data-field="falling"]');
+    if (rate != null) {
+      if (rising) splitFlapCell(rising, rateCell(rate, true));
+      if (falling) splitFlapCell(falling, rateCell(rate, false));
+      row.classList.remove('hrt-row-up', 'hrt-row-down');
+      if (rowTone(rate)) row.classList.add(rowTone(rate));
+    }
     // 음영은 직전 틱과의 차이가 아니라 현재 전일 대비 등락률의 부호를 따른다.
     if (rate != null && rate !== prevRate) {
       var dir = rate > 0 ? 'up' : rate < 0 ? 'down' : '';
-      [change, priceCell].forEach(function (cell) {
+      [rising, falling, priceCell].forEach(function (cell) {
         var target = cell && cell.querySelector('.hrt-up, .hrt-down, .hrt-price-rate');
         if (!target) return;
         if (target.classList.contains('hrt-price-rate') && global.getComputedStyle(target).display === 'none') return;
@@ -1053,6 +1138,7 @@
     if (market !== state.market) {
       state.market = market;
       state.active = 'tradeAmount';
+      state.sort = null;
       state.shown = COMPACT_STEP;
       state.liveQuotes = {};
       stopRealtime();
@@ -1160,9 +1246,12 @@
         renderRows();
         return;
       }
+      var sortButton = event.target.closest ? event.target.closest('[data-hrt-sort]') : null;
+      if (sortButton) { toggleSort(sortButton.getAttribute('data-hrt-sort')); return; }
       var tab = event.target.closest ? event.target.closest('[data-hrt-tab]') : null;
       if (!tab) return;
       state.active = tab.getAttribute('data-hrt-tab') || 'tradeAmount';
+      state.sort = null;
       state.shown = COMPACT_STEP;
       renderRows();
     });

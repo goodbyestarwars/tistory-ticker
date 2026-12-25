@@ -6541,10 +6541,7 @@ html.dark body#tt-body-index .home-editorial-page .hen-head strong,
 html.dark body#tt-body-index .home-editorial-page .home-index-price-row strong,
 html.dark body#tt-body-index .home-editorial-page .hmb-list dd,
 html.dark body#tt-body-index .home-editorial-page .app-news-body > strong,
-html.dark body#tt-body-index .home-editorial-page .app-news-body > b,
-html.dark body#tt-body-index .home-editorial-page .hrt-stock a,
-html.dark body#tt-body-index .home-editorial-page .hrt-stock strong,
-html.dark body#tt-body-index .home-editorial-page .hrt-price {
+html.dark body#tt-body-index .home-editorial-page .app-news-body > b {
   color: var(--dk-text) !important;
 }
 html.dark body#tt-body-index .home-editorial-page .home-realtime-board .hrt-tabs button.active {
@@ -8190,8 +8187,7 @@ html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer
  html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) :is(a,button) { padding-right:16px!important; }
  html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) a::after { margin-left:16px!important; }
 }
-/* 종목 이름/인라인 표시만 톤을 낮춘다. 가격·등락 수치는 기존 의미색 유지. */
-html:not(.dark) body#tt-body-index .home-editorial-page .hrt-stock :is(a,strong) { color:#536174!important; }
+/* 인라인 종목 표시만 톤을 낮춘다. 가격·등락 수치는 기존 의미색 유지. */
 html:not(.dark) body .ticker-badge.ticker-up { color:#b45e58!important; }
 html:not(.dark) body .ticker-badge.ticker-down { color:#467ba5!important; }
 html:not(.dark) body .ticker-badge.ticker-flat { color:#717985!important; }

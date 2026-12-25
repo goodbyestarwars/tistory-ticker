@@ -1174,10 +1174,6 @@ body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { --
   body#tt-body-index .home-editorial-page #homeEconomicNews > .home-economic-content { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
   body#tt-body-index .home-editorial-page .home-widget-grid > #homeMarketBoard { order: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-card-gap); align-items: start; }
   body#tt-body-index .home-editorial-page #homeMarketBoard.hmb2 .home-index-strip { display: none; }
-  /* 종목판이 좁아진 만큼 52주 최고·최저는 뺀다. */
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard :is(th, td):is([data-field="week52High"], [data-field="week52Low"]) { display: none; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="industry"]) :is(th[data-field="industry"], td.hrt-industry) { display: none; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap table { min-width: 0; }
   /* 뉴스 글자: 제목은 모든 기사가 15px. 제목 크기는 style.css 공통 규칙이 --hen-title로 읽는다. */
   body#tt-body-index .home-editorial-page #homeEconomicNews { --hen-title: 15px; --hen-thumb-w: 120px; --hen-thumb-h: 78px; }
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row { padding-block: 14px; }
@@ -1186,23 +1182,12 @@ body#tt-body-index .home-editorial-page #homeEconomicNews .hen-breaking-row { --
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-quote,
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-row .app-news-quote b { font-size: 13px; }
 }
-/* 종목판 칸이 좁으면(좁은 PC이거나 사용자가 줄였을 때) 시가총액, 거래량 순으로 빼서 옆으로 밀리지 않게 한다. */
-@media (min-width: 1101px) {
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap { container: hrt / inline-size; }
-}
 @media (min-width: 1101px) {
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-list { container: hen / inline-size; }
 }
 /* 뉴스 칸을 좁히면 사진과 제목을 줄여 제목 자리를 남긴다. */
 @container hen (max-width: 480px) {
   body#tt-body-index .home-editorial-page #homeEconomicNews .hen-period .hen-row.hen-row { --hen-title: 14px; --hen-thumb-w: 96px; --hen-thumb-h: 64px; }
-}
-@container hrt (max-width: 680px) {
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="marketCap"]) [data-field="cap"] { display: none; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock small { display: none; }
-}
-@container hrt (max-width: 560px) {
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="tradeVolume"]) [data-field="volume"] { display: none; }
 }
 .home-ticker-item { display: flex; align-items: center; gap: 12px; min-width: 0; padding: calc(3px * var(--tz)) 0; color: inherit; text-decoration: none; }
 .home-ticker-item.is-main { grid-row: span 3; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 4px; }
@@ -1297,7 +1282,7 @@ body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketB
 }
 
 /* 2026-12-24 사용자 지시 "빈 공간이 많다, 토스 수준으로": PC 홈은 안쪽 여백과 줄 높이를 줄이고 글자는 키운다.
-   종목판은 종목·현재가·등락률·거래대금·거래량·시가총액 여섯 칸이고, 종목 코드는 이름 옆에 붙여 한 줄로 만든다. */
+   종목판 표는 아래 'MY 관심종목 표와 같은 형식' 블록이 소유한다. */
 @media (min-width: 1101px) {
   html body#tt-body-index .home-editorial-page.home-dashboard :is(#homeRealtimeBoard, #homeEconomicNews) { --card-pad-override: 14px 18px; }
   html body#tt-body-index .home-editorial-page.home-dashboard .home-ticker { --card-pad-override: calc(26px * var(--tz)) 24px; }
@@ -1307,15 +1292,46 @@ body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketB
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-head { padding-bottom: 6px; border-bottom: 0; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-tabs { margin: 4px 0 14px; }
   body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap { margin-top: 0; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap th { padding: 11px 10px; font-size: 12.5px; font-weight: 500; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap td { padding: 12px 10px; font-size: 14px; line-height: 26px; font-variant-numeric: normal; letter-spacing: -.01em; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap td.hrt-price { font-size: 14px !important; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap th:first-child { width: 30%; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock { gap: 9px; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock a { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock strong { min-width: 0; color: rgb(var(--np-ink)); font-size: 14.5px; font-weight: 600; line-height: 26px; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock small { flex: 0 0 auto; margin: 0; font-size: 12px; line-height: 26px; }
-  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-rank { width: 20px; font-size: 13px; }
+}
+
+/* 2026-12-26 사용자 지시: 실시간 종목판(국내·미국)을 MY 관심종목 표(css/my-dashboard.css .my-wl-board)와 같은 형식으로.
+   칸 구분선·줄무늬·가운데 머리글·종목명과 현재가 등락 색. 칸이 다 안 들어가면 옆으로 밀고 종목 칸은 왼쪽에 붙어 있다.
+   칸 선은 ui-system.css 공통 표 규칙의 --ui-table-cell-border로 켠다. */
+#homeRealtimeBoard .hrt-table-wrap { --ui-table-cell-border: 1px; --hrt-rule: var(--ui-rule, #e2e8f0); --hrt-row: var(--ui-card-surface, #fff); --hrt-even: #f7f8f9; --hrt-hover: #e2f8fb; }
+html.dark #homeRealtimeBoard .hrt-table-wrap { --hrt-rule: var(--dk-line); --hrt-row: var(--dk-card); --hrt-even: #1f2022; --hrt-hover: #1d3438; }
+body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap :is(th, td) { border: 1px solid var(--hrt-rule); }
+body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap th { text-align: center; }
+body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap tbody tr { background: var(--hrt-row); }
+body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap tbody tr:nth-child(even) { background: var(--hrt-even); }
+body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap tbody tr:hover { background: var(--hrt-hover); }
+html.dark body#tt-body-index .home-editorial-page #homeRealtimeBoard :is(.hrt-stock strong, .hrt-price) { color: var(--dk-text); }
+body#tt-body-index .home-editorial-page #homeRealtimeBoard tr.hrt-row-up :is(.hrt-stock strong, .hrt-price) { color: var(--num-up); }
+body#tt-body-index .home-editorial-page #homeRealtimeBoard tr.hrt-row-down :is(.hrt-stock strong, .hrt-price) { color: var(--num-down); }
+body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-sort { display: inline; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; white-space: nowrap; cursor: pointer; }
+.hrt-sort::after { content: '↕'; margin-left: 3px; opacity: .35; }
+th[aria-sort="descending"] > .hrt-sort::after { content: '▼'; opacity: 1; }
+th[aria-sort="ascending"] > .hrt-sort::after { content: '▲'; opacity: 1; }
+@media (max-width: 720px) {
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock-logo { margin-right: 5px; }
+}
+@media (min-width: 721px) {
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap table { min-width: 100%; font-variant-numeric: tabular-nums; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="industry"]) .hrt-table-wrap table { width: max-content; table-layout: auto; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap th { padding: 10px 8px; font-size: 13px; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap td { padding: 10px; font-size: 15px; line-height: 1.45; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap td.hrt-price { font-size: 15px !important; font-weight: 400; }
+  /* 칸은 table-cell로 둔다(flex면 줄무늬·칸 선이 칸 높이를 못 채운다). */
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard td.hrt-stock { display: table-cell; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard td.hrt-stock > * { vertical-align: middle; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="industry"]) .hrt-table-wrap th { width: auto; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="industry"]) :is(th[data-field="stock"], td.hrt-stock) { position: sticky; left: 0; z-index: 1; min-width: 230px; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard:not([data-hrt-active="industry"]) td.hrt-stock { background: inherit; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock a { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock strong { min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.45; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock small { flex: 0 0 auto; margin: 0; font-size: 12px; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-stock-logo { width: 24px; height: 24px; margin: 0 8px 0 6px; border-radius: 50%; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-rank { display: inline-block; width: 20px; font-size: 13px; }
+  body#tt-body-index .home-editorial-page #homeRealtimeBoard[data-hrt-active="industry"] .hrt-stock :is(strong, small) { display: inline-block; margin-left: 6px; }
 }
 
 /* 2026-12-24 사용자 지시: 지수 창 윗선에 쌓인 눈(::before)과 눈사람들(::after). 장식만(클릭 불가), 1101px 이상에서 지수 창이 보이고 날씨가 눈일 때(툴바 data-sky="snow")만 나온다.

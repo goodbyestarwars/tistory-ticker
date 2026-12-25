@@ -407,7 +407,7 @@ html.dark .ui-btn-c:hover, html.dark .ui-btn-soft:hover { background: var(--dk-h
   html body table > :is(thead, tbody, tfoot),
   html body table > :is(thead, tbody, tfoot) > tr,
   html body table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
-    border-width: 0 !important;
+    border-width: var(--ui-table-cell-border, 0) !important; /* 칸마다 선이 필요한 표는 감싸는 상자에 이 값을 준다(홈 종목판) */
     border-image: none !important;
     border-radius: 0 !important;
   }
