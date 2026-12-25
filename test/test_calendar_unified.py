@@ -185,6 +185,22 @@ class UnifiedCalendarTests(unittest.TestCase):
         self.assertEqual(len(calendar.read_month(2026,10)),1)
         self.assertTrue(calendar._load_persistent_events())
 
+    def test_health_is_readable_while_and_after_dart_paging_fails(self):
+        # 2026-12-25: 재시작 직후 첫 다중 페이지 수신 중에 읽으면 KeyError('totalPages')로 500이 났다.
+        seen = []
+        def page(_key, _start, _end, number):
+            if number == 1:
+                return {'list': [], 'total_page': '3'}
+            seen.append(calendar.calendar_health(2026,10)['disclosurePagination'])
+            raise OSError('offline')
+        with patch.object(calendar,'_dart_page_states',calendar.OrderedDict()),patch.object(calendar,'_fetch_page',side_effect=page):
+            with self.assertRaises(OSError):
+                calendar._fetch('fixture','20261001','20261031')
+            seen.append(calendar.calendar_health(2026,10)['disclosurePagination'])
+        self.assertGreaterEqual(len(seen),2)
+        for rows in seen:
+            self.assertEqual(rows,[{'from':'20261001','to':'20261031','nextPage':2,'totalPages':3,'partial':True}])
+
     def test_api_reads_do_not_fetch_external_sources(self):
         with patch.object(calendar,'_fetch_month_sources',side_effect=AssertionError('network')):
             calendar.read_month(2026,10)
