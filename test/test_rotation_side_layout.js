@@ -10,7 +10,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await p.addStyleTag({content:fs.readFileSync('css/home-sector-rotation.css','utf8')});
   await p.route('**/css/home-sector-rotation.css*',r=>r.abort());
   await p.evaluate(()=>{
-   window.NineUI={escapeHtml:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),signedPercent:(v,o)=>v==null?'-':(v>0?'+':'')+Number(v).toFixed(o.digits)+'%'};
+   window.NineUI={icon:()=>'<svg viewBox="0 0 24 24"></svg>',escapeHtml:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),signedPercent:(v,o)=>v==null?'-':(v>0?'+':'')+Number(v).toFixed(o.digits)+'%'};
    const phases=['EMERGING','LEADING','WEAKENING','LAGGING'];
    const payload={available:true,date:'2026-12-04',final:true,neutral:[]};
    phases.forEach((phase,n)=>payload[phase.toLowerCase()]=['2차전지','반도체','자동차부품'].map((s,i)=>({sector:s+' '+n,phase,rank:n*3+i+1,rankChange5d:n-1,rs20:(n%2?1:-1)*(i+1),rs5:(n<2?1:-1)*(i+1),breadthUpRatio:.5,breadthAboveMA20:.5,tradingValueRatio:1.2})));
@@ -32,11 +32,11 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   assert(Math.abs(actionsBox.x+actionsBox.width-plotBox.x-plotBox.width)<1,'controls align with plot right edge');
   assert(noteBox.y>=plotBox.y+plotBox.height+17,'caption has breathing room below plot');
   assert(plotBox.height>=(width>760?379:299),'matrix enlarged');
-  const colors=await p.locator('.hsr-pt').evaluateAll(nodes=>nodes.map(n=>({q:n.classList.contains('is-quadrant-up')?'up':n.classList.contains('is-quadrant-down')?'down':'neutral',fill:getComputedStyle(n.querySelector('circle')).fill})));
-  assert(colors.some(p=>p.q==='up')&&colors.some(p=>p.q==='down')&&colors.some(p=>p.q==='neutral'));
-  assert.equal(new Set(colors.filter(p=>p.q==='neutral').map(p=>p.fill)).size,1,'other quadrants share gray');
-  assert(colors.find(p=>p.q==='up').fill!==colors.find(p=>p.q==='down').fill);
-  assert(colors.find(p=>p.q==='up').fill!==colors.find(p=>p.q==='neutral').fill);
+  if(width>760)assert(plotBox.width/plotBox.height<1.6,'matrix is not stretched sideways');
+  // 점 색은 2026-12-09부터 사분면이 아니라 오른쪽 목록과 같은 단계(phase)를 따른다.
+  const colors=await p.locator('.hsr-pt').evaluateAll(nodes=>nodes.map(n=>['is-emerging','is-leading','is-weakening','is-lagging'].find(c=>n.classList.contains(c))+' '+getComputedStyle(n.querySelector('circle')).fill));
+  assert.equal(new Set(colors).size,4,'one color per phase');
+  assert.equal(new Set(colors.map(c=>c.slice(c.indexOf(' ')))).size,4,'phases use different colors');
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await p.locator('.hsr-item').first().click();assert(await p.locator('[data-hsr-detail]').isVisible());
   await p.locator('.hsr-close').click();assert(await p.locator('[data-hsr-detail]').isHidden());
