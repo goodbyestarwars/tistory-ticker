@@ -469,7 +469,6 @@ html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {backgrou
 .nine-drawing-confirm > div {display:flex;justify-content:flex-end;gap:8px;}
 .nine-drawing-confirm button {min-width:64px;padding:7px 16px;border:1px solid var(--ui-rule,#ddd);border-radius:4px;background:var(--ui-surface,#fff);color:inherit;font:inherit;cursor:pointer;}
 .nine-drawing-confirm [data-answer="yes"] {background:var(--chart-fill-up,#FAE8E7);}
-html body .nine-chart-capture-actions > .ss-memo-toggle {margin-right:6px;border:1px solid var(--ui-rule,#ddd);border-radius:3px;padding:4px 10px;}
 
 
 /* ───── 사이트 공통 버튼 = 흰색 알약 + 떠 있는 덮개 ───── 2026-12-24 사용자 지시("모든 버튼을 첨부파일로" → "흰색으로, 테두리는 안 보일 정도로 얇게").
@@ -523,7 +522,7 @@ html.dark {
     .pf-search-btn, .sn-search-btn, .sp-search-btn, .sc-search-submit, .kf-retry-btn, .ps-retry, .sr-retry, .itw-retry, .wl-retry-btn, .mn-refresh-btn, .umi-refresh,
     .mtm-refresh, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
     .home-reset-button, .home-settings-button, .page-btn, .ss-analysis-link, .my-watchlist-add, .my-watchlist-show, .my-wl-add-btn, .my-save-holding, .dmi-spot-collapse,
-    .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-memo-toggle, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
+    .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
@@ -540,7 +539,7 @@ html.dark {
     .pf-search-btn, .sn-search-btn, .sp-search-btn, .sc-search-submit, .kf-retry-btn, .ps-retry, .sr-retry, .itw-retry, .wl-retry-btn, .mn-refresh-btn, .umi-refresh,
     .mtm-refresh, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
     .home-reset-button, .home-settings-button, .page-btn, .ss-analysis-link, .my-watchlist-add, .my-watchlist-show, .my-wl-add-btn, .my-save-holding, .dmi-spot-collapse,
-    .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-memo-toggle, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
+    .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
@@ -552,7 +551,7 @@ html.dark {
     .pf-search-btn, .sn-search-btn, .sp-search-btn, .sc-search-submit, .kf-retry-btn, .ps-retry, .sr-retry, .itw-retry, .wl-retry-btn, .mn-refresh-btn, .umi-refresh,
     .mtm-refresh, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
     .home-reset-button, .home-settings-button, .page-btn, .ss-analysis-link, .my-watchlist-add, .my-watchlist-show, .my-wl-add-btn, .my-save-holding, .dmi-spot-collapse,
-    .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-memo-toggle, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
+    .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
@@ -569,7 +568,7 @@ html.dark {
     .pf-search-btn, .sn-search-btn, .sp-search-btn, .sc-search-submit, .kf-retry-btn, .ps-retry, .sr-retry, .itw-retry, .wl-retry-btn, .mn-refresh-btn, .umi-refresh,
     .mtm-refresh, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
     .home-reset-button, .home-settings-button, .page-btn, .ss-analysis-link, .my-watchlist-add, .my-watchlist-show, .my-wl-add-btn, .my-save-holding, .dmi-spot-collapse,
-    .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-memo-toggle, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
+    .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
     .nine-ma-reset, .mt-sector-editor-add-stock-button, .mt-sector-editor-toggle, .at-ctl-btn, .at-mini, .at-gate-submit, .at-gate-cancel, .at-lock-btn, .at-acct-chip,
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,

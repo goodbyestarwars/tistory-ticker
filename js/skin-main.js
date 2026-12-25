@@ -768,7 +768,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       document.body.appendChild(sectorScript);
     }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/my-dashboard.js?v=20261226-us-cap';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/my-dashboard.js?v=20261226-tone';
     script.async = false;
     script.setAttribute('data-my-dashboard', '1');
     document.body.appendChild(script);

@@ -15,7 +15,7 @@
 ## 서버 분류
 - **제한(관리자 전용)**: 종목 단위 시세·분석·수급·검색기·종목판 계열(`RESTRICTED_PREFIXES`). 비로그인 401, 일반 회원 403, 인증 미설정 503, 본문에 데이터 없음. `/ws/quotes`는 관리자만.
 - **공개 유지**: 시장지표·캘린더·브리핑·뉴스·환율·선물·`/ws/market-indicators`·`/ws/economic-news`·`/health`·인증.
-- 이미 사용자 인증인 `/watchlist`·`/memo`·`/chart-drawings` 등은 그대로(저장 구조 불변). 자동매매는 기존 관리자 경로 그대로.
+- 이미 사용자 인증인 `/watchlist`·`/chart-drawings` 등은 그대로(저장 구조 불변). 자동매매는 기존 관리자 경로 그대로.
 - **미확정(운영자 판단)**: 시장지표 화면의 `/futures`·`/domestic-market-indicators`·`/fx-rates`·`/kofia-market`은 KIS/키움/네이버 등 공급자 약관상 공개 가능 여부를 확인하지 않았다. 지금은 공개 화면 데이터로 유지한다. 비공개로 돌릴 항목은 `RESTRICTED_PREFIXES`에 추가(사이트 화면은 해당 지표가 비게 됨).
 - GAS 프록시·GitHub Pages 정적 데이터(`data/*.js`)는 이 게이트 밖이다. 제한 대상 시세가 정적 파일에 있는지는 별도 점검 항목.
 

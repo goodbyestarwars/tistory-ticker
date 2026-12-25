@@ -7,7 +7,7 @@
  *
  * 화면 전용 기능(RSI 패널·수급 패널·매물대 막대·범례 배치 등)은 각 화면에 그대로 두고, 이 엔진의 부품을 호출해 붙인다.
  * 보조 모듈 목록: chart-data(데이터·캐시) / chart-drawing(수동 드로잉·오버레이 층) / chart-wave-overlay(자동 파동)
- *                / chart-sr(지지·저항) / chart-memo(메모).
+ *                / chart-sr(지지·저항).
  */
 (function (global) {
   'use strict';
@@ -45,7 +45,6 @@
     wave: { file: 'js/chart-wave-overlay.js', global: 'NineChartWave', v: '20261105-shape-selection', needs: ['data', 'autowave'] },
     divergence: { file: 'js/chart-divergence.js', global: 'NineChartDivergence', v: '20261022-div1', needs: ['wave'] },
     autowave: { file: 'js/auto-wave.js', global: 'AutoWave', v: '20261224-resume-trend' },
-    memo: { file: 'js/chart-memo.js', global: 'NineChartMemo', v: '' },
     sr: { file: 'js/chart-sr.js', global: 'NineChartSR', v: '20261226-coin-stock' },
     vp: { file: 'js/volume-profile-analysis.js', global: 'NineVolumeProfile', v: '20261019-vp1' }
   };
@@ -2345,7 +2344,7 @@
 
   // Lightweight Charts 원본 + 외부 캔버스(자동 파동/수동 그리기) 합성. 화면·지표 설정 변경 없음.
   var CAPTURE_LAYERS='.ss-drawing-layer,.ff-drawing-layer,.nc-drawing-layer,.ss-ichimoku-cloud,.ss-rsi-zones,.ss-sr-zones';
-  var CAPTURE_LABELS='.ss-price-study-label,.ss-volume-study-label,.ss-lwc-pane-labels,.ff-volume-study-label,.ff-lwc-pane-labels,.nine-trace-legend,.ss-memo-pin';
+  var CAPTURE_LABELS='.ss-price-study-label,.ss-volume-study-label,.ss-lwc-pane-labels,.ff-volume-study-label,.ff-lwc-pane-labels,.nine-trace-legend';
   var CAPTURE_TF={day:'일봉',week:'주봉',month:'월봉',minute:'분봉'};
   function captureClock(now){
     var parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now||new Date());
@@ -2454,9 +2453,7 @@
       if(!purchase){purchase=document.createElement('button');purchase.type='button';purchase.textContent='매입가';
         purchase.className='nine-chart-purchase-btn';purchase.setAttribute('data-chart-purchase','');purchase.setAttribute('aria-pressed','false');
         purchase.title='누르면 매입가 입력창이 뜹니다(분할매수 최대 5개, 빨간 점선). 줄의 금액을 누르면 수정·삭제';save.parentNode.insertBefore(purchase,save);}
-      var memo=root.querySelector('.ss-memo-toggle');
-      if(memo)save.parentNode.insertBefore(memo,purchase);
-      purchase.onclick=function(){if(memo&&memo.getAttribute('aria-pressed')==='true')memo.click();var o=getOptions(),layer=o&&o.container&&o.container.querySelector('.ss-drawing-layer,.ff-drawing-layer,.nc-drawing-layer');
+      purchase.onclick=function(){var o=getOptions(),layer=o&&o.container&&o.container.querySelector('.ss-drawing-layer,.ff-drawing-layer,.nc-drawing-layer');
         if(layer&&typeof layer.ncTogglePurchaseLine==='function')layer.ncTogglePurchaseLine();};
     });
     root.querySelectorAll('[data-chart-capture]').forEach(function(button){

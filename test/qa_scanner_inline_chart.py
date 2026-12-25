@@ -19,7 +19,7 @@ async def main():
         library.write_bytes(urllib.request.urlopen('https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js', timeout=30).read())
     shell = (REPO/'js/skin-shell.js').read_text(encoding='utf8')
     common = '\n'.join('/* '+name+':'+shell.split('/* '+name+':')[1].split('/* End '+name+' */')[0] for name in ('NineHttp','NineUI','NineAPI'))
-    modules = '\n'.join((REPO/'js'/name).read_text(encoding='utf8') for name in ['chart-core.js','chart-data.js','chart-drawing.js','chart-memo.js','chart-sr.js'])
+    modules = '\n'.join((REPO/'js'/name).read_text(encoding='utf8') for name in ['chart-core.js','chart-data.js','chart-drawing.js','chart-sr.js'])
     setup = '''window.qaCharts=[];window.qaMaSeries=[];
       var originalRegister=NineChartCore.registerChart;
       NineChartCore.registerChart=function(el,chart,opts){qaChart=chart;qaCharts.push(chart);return originalRegister(el,chart,opts);};
