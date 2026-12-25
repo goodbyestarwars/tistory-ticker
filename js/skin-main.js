@@ -442,7 +442,7 @@ function loadMobileTabs() {
   if (!window.matchMedia || !window.matchMedia('(max-width: 720px)').matches) return;
   if (document.querySelector('script[data-mobile-tabs]')) return;
   var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-  var version = '20261225-crypto-tab2';
+  var version = '20261225-coin-chart';
   var link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = ASSET_BASE + 'css/home-mobile-tabs.css?v=' + version;
@@ -989,7 +989,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       {
         key: 'crypto', badge: '가상자산 시세', label: '가상자산', slug: 'crypto-market',
         mountIds: ['crypto-market'], globalName: 'CryptoMarket',
-        script: ASSET_BASE + 'js/crypto-market.js?v=20261225-crypto-tab2',
+        script: ASSET_BASE + 'js/crypto-market.js?v=20261225-coin-chart',
         styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-etf-tab',
           ASSET_BASE + 'css/crypto-market.css?v=20261025-tab-explainers', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -1290,7 +1290,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
     var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261223-restore';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
-  var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261225-crypto-tab2';
+  var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261225-coin-chart';
 
     function isWeekendReportWindow() {
       // 주말 리포트도 홈 자동 시장 선택과 같은 MarketHours 휴장 창을 따른다.

@@ -38,30 +38,33 @@ test('failure keeps the last prices and says so; missing change is not drawn as 
 test('first failure shows an error instead of an empty table',async()=>{
   const f=fixture(async()=>{throw Error('offline');});await f.api.live(f.root);await flush();assert.match(f.mount.innerHTML,/불러오지 못했습니다/);
 });
-test('market module makes one Upbit call, takes only names from Bithumb and shares pending requests',async()=>{
-  const urls=[],window={},store=new Map();let namesFail=false;
-  const context={window,document:{hidden:false,addEventListener(){},getElementById:()=>null,querySelector:()=>null},URL,AbortController,setTimeout,clearTimeout,setInterval(){},clearInterval(){},Date,
-    localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)}};
-  context.window.NineHttp={json:async url=>{urls.push(url);
-    if(/bithumb/.test(url)){if(namesFail)throw Error('x');return [{market:'KRW-BTC',korean_name:'비트코인'}];}
-    return [{market:'KRW-BTC',trade_price:100,signed_change_rate:.01,acc_trade_price_24h:5e9},{market:'KRW-UP2',trade_price:7,signed_change_rate:null},{market:'KRW-BAD',trade_price:0},{market:'BTC-ETH',trade_price:1}];}};
-  const load=()=>{vm.runInNewContext(fs.readFileSync('js/crypto-market.js','utf8'),context);return window.CryptoMarket;};
-  let M=load();const [a]=await Promise.all([M.fetchKrwMarket(),M.fetchKrwMarket()]);
-  assert.equal(urls.filter(u=>/upbit/.test(u)).length,1);assert.equal(urls.length,2);
-  assert.deepEqual(Array.from(a.rows,r=>[r.symbol,r.name,r.changeRate,r.tradeValue]),[['BTC','비트코인',1,5e9],['UP2','UP2',null,null]]);
-  // 새로고침(모듈 재실행): 25초 안이면 보관값, 그 뒤 실패하면 보관값을 시각과 함께 넘긴다.
-  M=load();const n=urls.length,again=await M.fetchKrwMarket();assert.equal(urls.length,n);assert.equal(again.at,a.at);assert.equal(again.rows.length,2);
-  const old=JSON.parse(store.get('tistoryTicker:krwMarket:v1'));old.at-=60000;store.set('tistoryTicker:krwMarket:v1',JSON.stringify(old));
-  const ok=window.NineHttp.json;window.NineHttp.json=async url=>{if(/upbit/.test(url))throw Error('429');return ok(url);};
-  M=load();await assert.rejects(M.fetchKrwMarket(),e=>e.saved.at===old.at);
-  old.at-=600000;store.set('tistoryTicker:krwMarket:v1',JSON.stringify(old));M=load();await assert.rejects(M.fetchKrwMarket(),e=>e.saved===null);window.NineHttp.json=ok;
-  store.clear();namesFail=true;M=load();const b=await M.fetchKrwMarket();assert.equal(b.rows[0].name,'BTC');
+test('market module reads every Bithumb KRW coin in batches, shares requests and fails whole',async()=>{
+  const urls=[],window={};let broken=false,now=1e12;class Clock extends Date{static now(){return now;}}
+  const context={window,document:{hidden:false,addEventListener(){},getElementById:()=>null,querySelector:()=>null},setTimeout,clearTimeout,setInterval(){},clearInterval(){},Date:Clock};
+  const list=Array.from({length:230},(_,i)=>({market:'KRW-C'+i,korean_name:'코인'+i})).concat({market:'BTC-ETH',korean_name:'x'});
+  window.NineHttp={json:async url=>{urls.push(url);if(/market\/all/.test(url))return list;
+    const m=url.split('markets=')[1].split(',');if(broken&&m.length===30)throw Error('500');
+    return m.map(x=>({market:x,trade_price:x==='KRW-C1'?0:5,signed_change_rate:x==='KRW-C2'?null:.01,acc_trade_price_24h:5e9}));}};
+  vm.runInNewContext(fs.readFileSync('js/crypto-market.js','utf8'),context);const M=window.CryptoMarket;
+  const [a]=await Promise.all([M.fetchKrwMarket(),M.fetchKrwMarket()]);
+  assert.equal(urls.length,4);assert.ok(urls.every(u=>/api\.bithumb\.com/.test(u)));assert.equal(a.rows.length,229);
+  assert.deepEqual([a.rows[0].symbol,a.rows[0].name,a.rows[0].changeRate,a.rows[1].changeRate],['C0','코인0',1,null]);
+  await M.fetchKrwMarket();assert.equal(urls.length,4);
+  now+=30000;broken=true;await assert.rejects(M.fetchKrwMarket());
+  broken=false;assert.equal((await M.fetchKrwMarket()).rows.length,229);
+});
+test('coin rows open the shared chart and names are escaped',()=>{
+  const src=fs.readFileSync('js/home-weekly-report.js','utf8'),chart=fs.readFileSync('js/crypto-chart.js','utf8');
+  assert.match(src,/chart\.mount\(host, symbol, \{name:[^\n]*source: 'bithumb'/);
+  const window={NineAsset:{base:''}};let opened=null;
+  const host={hidden:true,innerHTML:'',querySelector:()=>null,querySelectorAll:()=>[]};
+  window.NineHttp={json:url=>{opened=opened||url;return new Promise(()=>{});}};
+  vm.runInNewContext(chart,{window,document:{},setInterval(){},clearInterval(){},setTimeout(){},fetch:()=>{throw Error('no upbit');}});
+  window.NineCryptoChart.mount(host,'UP2',{name:'<b>업</b>',source:'bithumb',period:'day'});
+  assert.equal(opened,'https://api.bithumb.com/v1/candles/days?market=KRW-UP2&count=200');assert.doesNotMatch(host.innerHTML,/<b>업/);
+  host.innerHTML='';window.NineCryptoChart.mount(host,'UP2');assert.equal(host.innerHTML,'','차트검색 기본 경로는 등록된 코인만');
 });
 test('switch label is 가상자산 while the stored selection value stays closed',()=>{
   const main=fs.readFileSync('js/skin-main.js','utf8');
   assert.match(main,/data-home-market-switch="closed"[^\n]*?<span>가상자산<\/span><\/button>/);assert.doesNotMatch(main,/<span>휴장<\/span>/);
-});
-test('a failed first load falls back to the saved prices with their own time',async()=>{
-  const f=fixture(async()=>{throw Object.assign(Error('429'),{saved:{rows:ROWS,at:Date.parse('2026-12-25T08:00:00Z')}});});await f.api.live(f.root);await flush();
-  assert.match(f.mount.innerHTML,/66,845,000/);assert.match(f.mount.innerHTML,/17:00:00 KST · 갱신 지연/);
 });
