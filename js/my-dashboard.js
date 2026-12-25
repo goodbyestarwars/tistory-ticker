@@ -307,6 +307,7 @@
     var n = number(value, null);
     if (n == null || n <= 0) return '-';
     if (isUs(code)) {
+      if (n >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
       if (n >= 1e9) return '$' + (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
       if (n >= 1e6) return '$' + (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
       return '$' + Math.round(n).toLocaleString('en-US');
@@ -322,21 +323,15 @@
     if (Math.abs(n) >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + '만';
     return formatNumber(n, 0);
   }
-  // 국내 시가총액은 원 단위(marketCap) 또는 억 단위(market_cap_eok·mac)로 온다. 미국은 공급자 단위 미검증이라 받은 값 그대로 표기한다.
-  function marketCapWon(quote, code) {
-    if (isUs(code)) return null;
+  // 시가총액: 국내는 원 단위(marketCap) 또는 억 단위(market_cap_eok·mac), 미국은 서버가 상장주수로 검증한 USD(marketCap).
+  function marketCapOf(quote, code) {
     var won = number(quoteField(quote, ['marketCap', 'market_cap']), null);
     if (won != null) return won;
     var eok = number(quoteField(quote, ['market_cap_eok', 'mac']), null);
     return eok == null ? null : eok * 1e8;
   }
   function tableMarketCap(quote, code) {
-    if (isUs(code)) {
-      var raw = number(quoteField(quote, ['marketCap', 'market_cap']), null);
-      return raw == null ? '-' : '$' + formatNumber(raw, 0);
-    }
-    var won = marketCapWon(quote, code);
-    return won == null ? '-' : formatAmount(won, code);
+    return formatAmount(marketCapOf(quote, code), code);
   }
   // 거래대금: 국내는 공급자 누적 거래대금(원), 미국은 가격×거래량(종목판 미국 행과 같은 산식).
   function tradeAmountOf(quote, code) {
@@ -347,15 +342,20 @@
     var volume = number(tableVolume(quote), null);
     return price == null || volume == null ? null : price * volume;
   }
-  // 거래대금회전율(%) = 거래대금 / 시가총액 × 100. 국내만 계산한다(미국 시총 단위 미검증).
+  // 거래대금회전율(%) = 거래대금 / 시가총액 × 100. 국내·미국 모두 같은 통화끼리 나눈다.
   function amountTurnoverText(quote, code) {
     var amount = tradeAmountOf(quote, code);
-    var cap = marketCapWon(quote, code);
+    var cap = marketCapOf(quote, code);
     if (amount == null || !cap) return '-';
     return (amount / cap * 100).toFixed(2) + '%';
   }
-  function industryOf(code) {
-    if (isUs(code)) return '-';
+  function industryOf(code, quote) {
+    if (isUs(code)) {
+      // 홈 종목판과 같은 분류를 먼저 쓰고, 없으면 서버가 준 업종을 쓴다.
+      var given = (quote && quote.industry) || '';
+      var board = global.HomeRealtimeTable;
+      return (board && board.usSectorFor ? board.usSectorFor({ code: code, industry: given }) : given) || '-';
+    }
     var info = global.KRICS_MAP && global.KRICS_MAP[code];
     // 2026-12-21 사용자 지시: 업종 표시는 대동여지도와 같은 토스식 분류(tossIndustry)로 통일 - 없을 때만 기존 업종.
     return info && ((info.tossIndustry && info.tossIndustry.industry) || info.industry || info.sector) || '-';
@@ -371,7 +371,7 @@
     var code = item.code;
     var changeRate = quoteField(quote, ['changeRate', 'change_rate', 'change_rate_pct']);
     var rate = number(changeRate, null);
-    var industry = industryOf(code);
+    var industry = industryOf(code, quote);
     return [
       '<td>' + formatPrice(quoteField(quote, ['price', 'currentPrice', 'stck_prpr']), code) + '</td>',
       '<td>' + formatAmount(tradeAmountOf(quote, code), code) + '</td>',
@@ -552,15 +552,15 @@
     { key: 'name', label: '종목', text: true, value: function (item) { return displayName(item); } },
     { key: 'price', label: '현재가', value: function (item, quote) { return number(quoteField(quote, ['price', 'currentPrice', 'stck_prpr']), null); } },
     { key: 'amount', label: '거래대금', value: function (item, quote) { return tradeAmountOf(quote, item.code); } },
-    { key: 'cap', label: '시가총액', value: function (item, quote) { return isUs(item.code) ? number(quoteField(quote, ['marketCap', 'market_cap']), null) : marketCapWon(quote, item.code); } },
+    { key: 'cap', label: '시가총액', value: function (item, quote) { return marketCapOf(quote, item.code); } },
     { key: 'volume', label: '거래량', value: function (item, quote) { return number(tableVolume(quote), null); } },
     { key: 'rise', label: '상승률', value: function (item, quote) { return number(quoteField(quote, ['changeRate', 'change_rate', 'change_rate_pct']), null); } },
     // 하락률은 '많이 내린 순'이 큰 값이 되도록 부호를 뒤집는다.
     { key: 'fall', label: '하락률', value: function (item, quote) { var rate = number(quoteField(quote, ['changeRate', 'change_rate', 'change_rate_pct']), null); return rate == null ? null : -rate; } },
-    { key: 'turnover', label: '거래대금회전율', value: function (item, quote) { var amount = tradeAmountOf(quote, item.code); var cap = marketCapWon(quote, item.code); return amount == null || !cap ? null : amount / cap; } },
+    { key: 'turnover', label: '거래대금회전율', value: function (item, quote) { var amount = tradeAmountOf(quote, item.code); var cap = marketCapOf(quote, item.code); return amount == null || !cap ? null : amount / cap; } },
     { key: 'high', label: '52주 최고가', value: function (item, quote) { return number(quoteField(quote, ['week52High', 'week52_high']), null); } },
     { key: 'low', label: '52주 최저가', value: function (item, quote) { return number(quoteField(quote, ['week52Low', 'week52_low']), null); } },
-    { key: 'industry', label: '업종', text: true, value: function (item) { var name = industryOf(item.code); return name === '-' ? null : name; } }
+    { key: 'industry', label: '업종', text: true, value: function (item, quote) { var name = industryOf(item.code, quote); return name === '-' ? null : name; } }
   ];
   function sortedItems(items) {
     var sort = state.sort;

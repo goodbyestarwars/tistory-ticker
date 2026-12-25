@@ -103,16 +103,38 @@ class UsStockTests(unittest.TestCase):
             'ovrs_item_name': 'Apple Inc.', 'ovrs_prpr': '201.5000',
             'prdy_vrss': '-1.50', 'prdy_ctrt': '-0.74',
             'ovrs_hgpr': '203.2500', 'ovrs_lwpr': '198.7500',
-            'ovrs_oprc': '199.0000', 'mcap': '3210000000000', 'ovrs_vol': '123456',
+            'ovrs_oprc': '199.0000', 'mcap': '104815000000', 'tomv': '3210000000000', 'e_icod': '하드웨어', 'ovrs_vol': '123456',
         }, 'AAPL', '한국투자증권 Open API', 'NAS')
         self.assertEqual(data['price'], 201.5)
         self.assertEqual(data['day_high'], 203.25)
         self.assertEqual(data['day_low'], 198.75)
         self.assertEqual(data['open'], 199.0)
-        self.assertEqual(data['market_cap'], 3210000000000.0)
+        self.assertEqual(data['market_cap'], 3210000000000.0)  # mcap은 자본금
+        self.assertEqual(data['industry'], '하드웨어')
         self.assertEqual(data['volume'], 123456.0)
         self.assertEqual(data['change'], -1.5)
         self.assertEqual(data['change_rate'], -0.74)
+
+    def test_extended_quote_gets_cap_and_industry_from_kis_listing(self):
+        us_stocks._listing_cache.clear()
+        us_stocks._listing_fail_cache.clear()
+        row = {'last': '100', 'base': '99', 'tomv': '100000', 'shar': '1000', 'mcap': '5', 'e_icod': '반도체'}
+        yahoo = {'symbol': 'NVDA', 'price': 110.0, 'provider': 'yahoo', 'market_cap': None, 'industry': None}
+        with mock.patch.object(us_stocks, '_has_kis', return_value=True), \
+                mock.patch.dict(us_stocks.os.environ, {'KIS_APPKEY': 'test', 'KIS_APPSECRET': 'test'}), \
+                mock.patch.object(us_stocks.kis_client, 'get_token', return_value='t'), \
+                mock.patch.object(us_stocks.kis_client, 'fetch_overseas_price', return_value=row) as fetch:
+            data = us_stocks._with_listing(yahoo)
+            us_stocks._with_listing(yahoo)
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual(data['market_cap'], 110000.0)
+        self.assertEqual(data['industry'], '반도체')
+
+    def test_cap_that_disagrees_with_shares_is_dropped(self):
+        us_stocks._listing_cache.clear()
+        data = {'symbol': 'BAD', 'price': 10.0, 'market_cap': 5.0, 'shares_outstanding': 1000.0, 'industry': None}
+        us_stocks._remember_listing(data)
+        self.assertIsNone(data['market_cap'])
 
     def test_yahoo_fallback_keeps_week52_fields(self):
         data = us_stocks._normalize_quote({

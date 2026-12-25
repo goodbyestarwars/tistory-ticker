@@ -785,9 +785,16 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       document.head.appendChild(ffLink);
     }
     if (document.querySelector('script[data-my-dashboard]')) return;
+    // 미국 종목 업종 칸이 홈 종목판의 분류(usSectorFor)를 쓴다. init을 부르지 않으면 화면에는 아무것도 그리지 않는다.
+    if (!window.HomeRealtimeTable) {
+      var sectorScript = document.createElement('script');
+      sectorScript.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-realtime-table.js?v=20261226-us-sector';
+      sectorScript.async = false;
+      document.body.appendChild(sectorScript);
+    }
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/my-dashboard.js?v=20261223-my-sort';
-    script.defer = true;
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/my-dashboard.js?v=20261226-us-cap';
+    script.async = false;
     script.setAttribute('data-my-dashboard', '1');
     document.body.appendChild(script);
   })();
@@ -1288,7 +1295,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       : 'https://goodbyestarwars.github.io/tistory-ticker/js/home-widgets.js?v=20261224-ticker-size';
     var HOME_CHART_HOVER_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-chart-hover.js?v=20261018-hover';
     var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
-    var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261223-restore';
+    var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261226-us-sector';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
   var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261226-news-tags';
 
