@@ -741,6 +741,9 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
 /* 2026-11-09: '주요 뉴스 전체' 링크를 제목 아래 기간 줄(small)과 같은 줄 오른쪽 끝에 맞춤. */
 .weekend-dashboard .wd-news-section > .wd-panel-head { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
 .weekend-dashboard .wd-news-section > .wd-panel-head > h3 { grid-column: 1 / -1; }
+/* 제목 바로 아래 기간 줄을 붙여 한 묶음으로 읽히게 한다(2026-12-26). */
+.weekend-dashboard .wd-news-section > .wd-panel-head { margin-bottom: 0; }
+.weekend-dashboard .wd-news-section [data-week-news-count] { margin-top: 2px; }
 .weekend-dashboard .wd-news-track { box-sizing: border-box; display: flex; width: 100%; max-width: 100%; min-width: 0; gap: var(--ui-section-gap); overflow-x: auto; padding: 12px 4px 24px; scroll-snap-type: x proximity; scroll-padding-inline: 4px; scrollbar-width: none; cursor: grab; touch-action: pan-x pan-y; }
 .weekend-dashboard .wd-news-track::-webkit-scrollbar { display: none; }
 .weekend-dashboard .wd-news-track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
