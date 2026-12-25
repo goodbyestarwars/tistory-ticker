@@ -455,7 +455,6 @@ html.discussion-popup .m-tabbar,
 html.discussion-popup .global-watchlist-toggle,
 html.discussion-popup .global-watchlist-drawer,
 html.discussion-popup .wl-toggle,
-html.discussion-popup .memo-fab { display: none !important; }
 html.discussion-popup, html.discussion-popup body { margin: 0; padding: 0; overflow: hidden; }
 html.discussion-popup [data-market-discussion] { position: fixed; inset: 0; z-index: 2147483000; margin: 0; padding: 0; max-width: none; overflow: auto; background: var(--discussion-terminal-bg, #000080); }
 html.discussion-popup [data-market-discussion] .discussion-terminal { margin: 0; max-width: none; width: 100%; min-height: 100%; box-sizing: border-box; }

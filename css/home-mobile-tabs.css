@@ -114,7 +114,6 @@
   /* 기존 떠 있는 요소는 탭바 위로 올린다. 맨 위로 버튼은 모바일에서 숨김 유지(style.css 주석 참고) -
      다시 켜지더라도 탭바와 겹치지 않게 위치만 맞춘다. 메모 버튼은 사용자가 끌어 둔 위치(inline)를 존중한다. */
   body.m-tabs .scroll-top-btn { bottom: calc(var(--mobile-tabbar-h) + 12px); z-index: 290; }
-  body.m-tabs .memo-fab { bottom: calc(var(--mobile-tabbar-h) + 14px); }
   body.m-tabs .sidebar-right { bottom: calc(var(--mobile-tabbar-h) + 12px); }
 
   /* ── 더보기 서랍 ── */

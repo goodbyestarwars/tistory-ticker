@@ -108,7 +108,7 @@
   var readyResolve;
   var ready = new Promise(function (resolve) { readyResolve = resolve; });
 
-  var SCREEN_KEYS = ['guestbook', 'calendar', 'briefing', 'news', 'stories', 'analysis', 'stock-search', 'chart', 'watchlist', 'memo', 'market-map', 'indicators', 'indicators-crypto', 'home', 'stocks', 'scanner', 'strategy', 'tools', 'my', 'market-temp', 'autotrader', 'kis'];
+  var SCREEN_KEYS = ['guestbook', 'calendar', 'briefing', 'news', 'stories', 'analysis', 'stock-search', 'chart', 'watchlist', 'market-map', 'indicators', 'indicators-crypto', 'home', 'stocks', 'scanner', 'strategy', 'tools', 'my', 'market-temp', 'autotrader', 'kis'];
   function legacyPolicy() {
     return global.fetch(API + '/auth/google/me', { credentials: 'include', cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('me ' + r.status); return r.json(); })
@@ -245,15 +245,15 @@
     // 관심종목 서랍은 관리자 전용이다. 저장된 '열림' 상태가 본문 오른쪽 378px 여백만 남기지 않게 비관리자는 해제한다.
     if (!allowsScreen('my')) root.classList.remove('wl-open');
     root.classList.toggle('access-admin', isAdmin());
-    ['stock-search','watchlist','memo','stories','news','briefing'].forEach(function (key) { root.classList.toggle('access-hide-' + key, !allowsScreen(key)); });
+    ['stock-search','watchlist','stories','news','briefing'].forEach(function (key) { root.classList.toggle('access-hide-' + key, !allowsScreen(key)); });
   }
 
   var STYLE =
     // 판정 전 보호 화면 깜빡임 방지(본문 숨김). 6초 안에 판정이 끝나지 않으면 fail-closed 이동한다.
     'html.access-pending body{visibility:hidden}' +
-    // 비로그인·일반 회원: 종목 검색·관심종목 서랍·메모 진입점 숨김(기능 자체도 초기화하지 않는다).
+    // 비로그인·일반 회원: 종목 검색·관심종목 서랍 진입점 숨김(기능 자체도 초기화하지 않는다).
     'html.access-hide-stock-search .nav-search-wrap,html.access-hide-stock-search #navSearchMount,html.access-hide-stock-search .nav-search-backdrop,html.access-hide-stock-search .mobile-search-overlay,' +
-    'html.access-hide-watchlist .global-watchlist-drawer,html.access-hide-watchlist .wl-toggle,html.access-hide-memo .memo-fab,html.access-hide-memo [data-memo-widget-root],' +
+    'html.access-hide-watchlist .global-watchlist-drawer,html.access-hide-watchlist .wl-toggle,' +
     'html.access-hide-stories .site-footer-learn,html.access-hide-stories #homeStorySeries,html.access-hide-stories [data-wd-stories],html.access-hide-news .guest-news,html.access-hide-news .wd-news-section,html.access-hide-briefing .home-briefing-section,' +
     'html:not(.access-admin) .nav-write-btn{display:none!important}';
   function injectStyle() {

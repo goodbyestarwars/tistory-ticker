@@ -521,7 +521,7 @@ html.dark {
   /* 2. 실행 버튼 · 둥근 아이콘 버튼 */
   html body :is(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-btn-c, .ui-btn-soft, .ss-go-btn, .ss-change-stock-btn, .ff-search-btn, .ff-sim-btn, .ob-go-btn,
     .pf-search-btn, .sn-search-btn, .sp-search-btn, .sc-search-submit, .kf-retry-btn, .ps-retry, .sr-retry, .itw-retry, .wl-retry-btn, .mn-refresh-btn, .umi-refresh,
-    .mtm-refresh, .memo-add-btn, .memo-login-btn, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
+    .mtm-refresh, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
     .home-reset-button, .home-settings-button, .page-btn, .ss-analysis-link, .my-watchlist-add, .my-watchlist-show, .my-wl-add-btn, .my-save-holding, .dmi-spot-collapse,
     .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-memo-toggle, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
@@ -529,16 +529,16 @@ html.dark {
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
     .sector-detail-back, .st-scan, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
-    .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .memo-fab, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
+    .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
     .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close) {
     border: 1px solid var(--pb-rim) !important; border-radius: 999px !important; background: var(--pb-cap) !important; color: var(--pb-ink) !important;
     box-shadow: var(--pb-cap-in) !important; filter: none !important;
   }
-  html body :is(.nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .memo-fab, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
+  html body :is(.nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
     .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close) svg { stroke: var(--pb-ink) !important; }
   html body :is(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-btn-c, .ui-btn-soft, .ss-go-btn, .ss-change-stock-btn, .ff-search-btn, .ff-sim-btn, .ob-go-btn,
     .pf-search-btn, .sn-search-btn, .sp-search-btn, .sc-search-submit, .kf-retry-btn, .ps-retry, .sr-retry, .itw-retry, .wl-retry-btn, .mn-refresh-btn, .umi-refresh,
-    .mtm-refresh, .memo-add-btn, .memo-login-btn, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
+    .mtm-refresh, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
     .home-reset-button, .home-settings-button, .page-btn, .ss-analysis-link, .my-watchlist-add, .my-watchlist-show, .my-wl-add-btn, .my-save-holding, .dmi-spot-collapse,
     .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-memo-toggle, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
@@ -546,11 +546,11 @@ html.dark {
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
     .sector-detail-back, .st-scan, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
-    .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .memo-fab, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
+    .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
     .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close):hover { background: var(--pb-cap-hi) !important; color: var(--pb-ink) !important; }
   html body :is(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-btn-c, .ui-btn-soft, .ss-go-btn, .ss-change-stock-btn, .ff-search-btn, .ff-sim-btn, .ob-go-btn,
     .pf-search-btn, .sn-search-btn, .sp-search-btn, .sc-search-submit, .kf-retry-btn, .ps-retry, .sr-retry, .itw-retry, .wl-retry-btn, .mn-refresh-btn, .umi-refresh,
-    .mtm-refresh, .memo-add-btn, .memo-login-btn, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
+    .mtm-refresh, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
     .home-reset-button, .home-settings-button, .page-btn, .ss-analysis-link, .my-watchlist-add, .my-watchlist-show, .my-wl-add-btn, .my-save-holding, .dmi-spot-collapse,
     .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-memo-toggle, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,
@@ -558,7 +558,7 @@ html.dark {
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn, .dcf-text-btn,
     .sector-detail-back, .st-scan, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
-    .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .memo-fab, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
+    .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
     .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close):is(:active, .active, .is-active, .on, .is-on, [aria-pressed="true"], [aria-expanded="true"], [aria-current="page"]) {
     background: var(--pb-on) !important; box-shadow: none !important;
   }
@@ -567,7 +567,7 @@ html.dark {
   html body :is(.at-mini.is-sell, .ss-order-link.is-sell) { color: var(--num-down) !important; }
   html body :is(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-btn-c, .ui-btn-soft, .ss-go-btn, .ss-change-stock-btn, .ff-search-btn, .ff-sim-btn, .ob-go-btn,
     .pf-search-btn, .sn-search-btn, .sp-search-btn, .sc-search-submit, .kf-retry-btn, .ps-retry, .sr-retry, .itw-retry, .wl-retry-btn, .mn-refresh-btn, .umi-refresh,
-    .mtm-refresh, .memo-add-btn, .memo-login-btn, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
+    .mtm-refresh, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
     .home-reset-button, .home-settings-button, .page-btn, .ss-analysis-link, .my-watchlist-add, .my-watchlist-show, .my-wl-add-btn, .my-save-holding, .dmi-spot-collapse,
     .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .ss-memo-toggle, .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle,
     .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .kf-draw-clear, .dmi-draw-toggle, .dmi-draw-clear, .nine-chart-options-trigger, .nine-ma-add,

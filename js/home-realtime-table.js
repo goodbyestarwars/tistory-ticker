@@ -1211,5 +1211,5 @@
 
   global.HomeRealtimeTableIconFallback = stockIconFallback;
   global.HomeMarketBoard = { fetch: fetchSharedMarketBoard };
-  global.HomeRealtimeTable = { init: init };
+  global.HomeRealtimeTable = { init: init, usSectorFor: usSectorFor };  // usSectorFor: MY 관심종목 업종 칸도 같은 분류를 쓴다.
 })(window);
