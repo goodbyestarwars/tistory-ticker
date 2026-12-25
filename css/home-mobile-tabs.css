@@ -274,8 +274,8 @@
 
   /* 가상자산 탭: 각 패널이 한 쪽씩 된다. 순서는 CSS order. */
   body.m-tabs .weekend-dashboard.mtab-swipe [data-mtab-group="c-coin"] { order: 1; }
-  body.m-tabs .weekend-dashboard.mtab-swipe [data-mtab-group="c-brief"] { order: 2; } /* .wd-reading: 시장 이야기 → 경제이야기 */
-  body.m-tabs .weekend-dashboard.mtab-swipe [data-mtab-group="c-news"] { order: 3; }
+  body.m-tabs .weekend-dashboard.mtab-swipe [data-mtab-group="c-news"] { order: 2; }
+  body.m-tabs .weekend-dashboard.mtab-swipe [data-mtab-group="c-brief"] { order: 3; } /* .wd-reading: 시장 이야기 → 경제이야기 */
 
   /* 비활성 섹션은 레이아웃에서 뺀다: 활성·바로 옆 섹션만 그리고, 나머지는 내용을 그리지 않는다(크기는 마지막 값 유지).
      그리드 높이는 JS가 활성 섹션 높이(ResizeObserver)로 고정하므로 짧은 섹션 아래에 빈 공간이 남지 않는다. */
