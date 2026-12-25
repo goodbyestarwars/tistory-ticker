@@ -926,7 +926,8 @@
     } catch (e) { /* 구형 브라우저 */ }
     return null;
   })();
-  var orderDraft = { price: '', qty: '' }, orderFocused = false;
+  var ORDER_FIELDS = ['symbol', 'price', 'qty', 'stop', 'take'];
+  var orderDraft = { symbol: '', price: '', qty: '', stop: '', take: '' }, orderFocused = false;
   if (orderMode) { try { document.documentElement.classList.add('at-order-popup'); document.title = (orderMode.name || orderMode.code) + ' 주문'; } catch (e) { /* */ } }
   function orderPopupHtml(c) {
     var extra = selectedExtra(c), ac = extra || c.account, d = orderMode, buy = d.side === 'buy';
@@ -968,12 +969,6 @@
     if (!form) return;
     form.elements.symbol.value = orderMode.code;
     form.elements.symbol.readOnly = true;
-    ['price', 'qty'].forEach(function (k) {
-      var el = form.elements[k];
-      el.value = orderDraft[k];
-      el.addEventListener('input', function () { orderDraft[k] = el.value; });
-      if (el.value) el.dispatchEvent(new Event('input'));
-    });
     if (!orderFocused) { orderFocused = true; form.elements.price.focus(); }
   }
   // 추가 계좌(2026-11-29): 에이전트가 올린 조회 전용 계좌. 선택하면 잔고·예수금·미체결만 보이고 주문·취소 버튼, 체결내역·자동매매 탭은 자동매매 계좌에서만 쓴다.
@@ -1017,7 +1012,7 @@
     return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>' + esc(extra ? extra.label : '자동매매') + '</h3><span class="at-sub">' + acctAsOf(ac) + ' · 주문가능 ' + (ac.orderable == null ? '—' : fmtWon(ac.orderable) + '원') + '</span></div>'
       + htsKpiHtml(ac) + '<div class="at-hts"><div class="at-hts-main">'
       + '<h4 class="at-hts-h">보유 잔고</h4>' + brokerBalanceHtml(ac, extra)
-      + '<h4 class="at-hts-h">미체결</h4>' + pendingTableHtml(ac, extra) + '</div>'
+      + '<h4 class="at-hts-h">미체결</h4>' + pendingTableHtml(ac, extra) + bracketTableHtml(c, extra) + '</div>'
       + '<aside class="at-hts-side">' + permBarHtml(extra) + '<h4 class="at-hts-h">주문</h4>'
       + (buyFormOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : '<p class="at-note">읽기 전용 계좌입니다. 주문하려면 위의 [주문 허용(오늘만)]을 누르세요.</p>')
       + '</aside></div></section>';
@@ -1057,12 +1052,75 @@
       + (body ? '<p class="at-note">평가손익·수익률은 수수료·세금 제외라 HTS와 조금 다를 수 있습니다. 실현손익은 당일 기준이며, —는 아직 수신하지 못한 값입니다.</p>' : '');
   }
   function pendingTableHtml(ac, extra) {
-    var rows = ac.pending || [];
+    var rows = ac.pending || [], reserved = bracketRows(lastControl, extra).filter(function (b) { return BRACKET_OPEN.indexOf(b.state) >= 0; }).map(function (b) { return b.code; });
+    var bracketBtn = function (o) {
+      if (!capOn('bracket-v1') || !/매수/.test(o.side || '') || reserved.indexOf(o.code) >= 0) return '';
+      return '<button type="button" class="at-mini" data-bracket-edit data-code="' + esc(o.code) + '" data-name="' + esc(o.name || '') + '" data-entry="' + (o.price > 0 ? o.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>손절·익절</button> ';
+    };
     if (!rows.length) return '<p class="at-empty">미체결 주문이 없습니다.</p>';
     return '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목</th><th>구분</th><th class="n">주문가</th><th class="n">주문수량</th><th class="n">미체결</th><th>상태</th><th>시각</th><th>주문</th></tr></thead><tbody>'
       + rows.map(function (o) {
-        return '<tr><td>' + actName(o) + '</td><td>' + esc(o.side || '-') + '</td><td class="n">' + fmtPrice(o.price) + '</td><td class="n">' + (o.qty == null ? '-' : fmtWon(o.qty)) + '</td><td class="n">' + (o.remain == null ? '-' : fmtWon(o.remain)) + '</td><td>' + esc(o.status || '-') + '</td><td>' + esc(o.time || '-') + '</td><td>' + (canOrderOn(extra) && capOn('manual-cancel-v1') ? '<button type="button" class="at-mini" data-order-cancel data-code="' + esc(o.code) + '" data-name="' + esc(o.name || '') + '"' + (orderLocked() ? ' disabled' : '') + '>취소</button>' : '') + '</td></tr>';
+        return '<tr><td>' + actName(o) + '</td><td>' + esc(o.side || '-') + '</td><td class="n">' + fmtPrice(o.price) + '</td><td class="n">' + (o.qty == null ? '-' : fmtWon(o.qty)) + '</td><td class="n">' + (o.remain == null ? '-' : fmtWon(o.remain)) + '</td><td>' + esc(o.status || '-') + '</td><td>' + esc(o.time || '-') + '</td><td>' + bracketBtn(o) + (canOrderOn(extra) && capOn('manual-cancel-v1') ? '<button type="button" class="at-mini" data-order-cancel data-code="' + esc(o.code) + '" data-name="' + esc(o.name || '') + '"' + (orderLocked() ? ' disabled' : '') + '>취소</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
+  }
+  // ---- 손절·익절 예약(2026-12-26): 지정가 매수와 함께 받아 두고, 에이전트가 그 주문의 체결을 확인하면 감시를 시작한다. ----
+  var BRACKET_OPEN = ['ARMING', 'WAIT', 'ACTIVE', 'SENDING', 'SENT'];
+  var BRACKET_LABEL = { ARMING: '처리 중', WAIT: '체결 대기', ACTIVE: '감시 중', SENDING: '처리 중', SENT: '매도 주문 접수', DONE: '종료', CANCELED: '해제', HALT: '중지 · 확인 필요' };
+  function bracketRows(c, extra) {
+    var label = extra ? extra.label : '';
+    return ((c && c.brackets) || []).filter(function (b) { return (b.acct || '') === label; });
+  }
+  function bracketTableHtml(c, extra) {
+    var rows = bracketRows(c, extra);
+    if (!rows.length) return '';
+    var gap = function (v, base) { return v > 0 && base > 0 ? ' <small class="at-mute">' + pct((v / base - 1) * 100) + '</small>' : ''; };
+    var off = extra && !canOrderOn(extra);
+    return '<h4 class="at-hts-h">손절·익절 예약</h4>'
+      + (off ? '<p class="at-warn-text">오늘 주문 허용이 꺼져 있어 손절·익절 매도가 나가지 않습니다. 위의 [주문 허용(오늘만)]을 켜 주세요.</p>' : '')
+      + '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목</th><th class="n">매수가</th><th class="n">체결/주문</th><th class="n">손절가</th><th class="n">익절가</th><th>상태</th><th>설정</th></tr></thead><tbody>'
+      + rows.map(function (b) {
+        var attrs = ' data-code="' + esc(b.code) + '"' + (orderLocked() ? ' disabled' : ''), edit = b.state === 'WAIT' || b.state === 'ACTIVE';
+        return '<tr><td>' + actName(b) + '</td><td class="n">' + fmtPrice(b.price) + '</td><td class="n">' + fmtWon(b.filled || 0) + '/' + fmtWon(b.qty) + '</td>'
+          + '<td class="n at-down">' + (b.stop > 0 ? fmtPrice(b.stop) + gap(b.stop, b.price) : '-') + '</td><td class="n at-up">' + (b.take > 0 ? fmtPrice(b.take) + gap(b.take, b.price) : '-') + '</td>'
+          + '<td><b class="at-br-state is-' + esc(String(b.state).toLowerCase()) + '">' + esc(BRACKET_LABEL[b.state] || b.state) + '</b>' + (b.note ? '<small class="at-sub">' + esc(b.note) + '</small>' : '') + '</td><td>'
+          + (edit ? '<button type="button" class="at-mini" data-bracket-edit data-state="' + b.state + '" data-entry="' + (b.price || 0) + '" data-stop="' + (b.stop || '') + '" data-take="' + (b.take || '') + '"' + attrs + '>변경</button> ' : '')
+          + (edit || b.state === 'HALT' ? '<button type="button" class="at-mini" data-bracket-clear' + attrs + '>해제</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  // 0 = 쓰지 않음. entry가 있으면(체결 전) 매수가와도 비교한다. 문제가 있으면 안내 문구, 없으면 ''.
+  function bracketError(stop, take, entry) {
+    if (![stop, take].every(function (v) { return Number.isInteger(v) && v >= 0 && v <= 10000000; })) return '손절가와 익절가는 1원 단위 숫자로 입력하세요.';
+    if (stop && take && stop >= take) return '손절가는 익절가보다 낮아야 합니다.';
+    if (entry && stop && stop >= entry) return '손절가는 매수가보다 낮아야 합니다.';
+    if (entry && take && take <= entry) return '익절가는 매수가보다 높아야 합니다.';
+    return '';
+  }
+  function openBracketModal(d) {
+    var back = document.createElement('div'), name = (krxName(d.code) || d.name || d.code), waiting = d.state !== 'ACTIVE', entry = Number(d.entry) || 0;
+    back.className = 'at-modal-back';
+    back.innerHTML = '<form class="at-modal at-bracket-modal" role="dialog" aria-modal="true" aria-label="손절·익절 설정"><h3>손절·익절 설정</h3>'
+      + '<p><b>' + esc(name) + '</b> <code>' + esc(d.code) + '</code>' + (entry ? ' · 매수가 ' + fmtPrice(entry) + '원' : '') + '</p>'
+      + '<label>손절가(원) <input name="stop" type="number" min="1" max="10000000" step="1" value="' + esc(d.stop || '') + '"></label>'
+      + '<label>익절가(원) <input name="take" type="number" min="1" max="10000000" step="1" value="' + esc(d.take || '') + '"></label>'
+      + '<p class="at-warn-text" role="alert" data-br-error></p>'
+      + '<p class="at-note">' + (waiting ? '매수가 체결되면 감시를 시작합니다. ' : '') + '가격에 닿으면 시장가로 매도합니다. 한쪽만 입력해도 됩니다.</p>'
+      + '<div class="at-modal-act"><button type="button" class="at-mini" data-modal-cancel>취소</button><button type="submit" class="at-ctl-btn">저장</button></div></form>';
+    document.body.appendChild(back);
+    var form = back.querySelector('form');
+    function close() { document.removeEventListener('keydown', onKey); if (back.parentNode) back.parentNode.removeChild(back); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    back.addEventListener('click', function (e) { if (e.target === back) close(); });
+    back.querySelector('[data-modal-cancel]').addEventListener('click', close);
+    form.elements.stop.focus();
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var stop = Number(form.elements.stop.value) || 0, take = Number(form.elements.take.value) || 0;
+      var error = !stop && !take ? '손절가나 익절가를 입력하세요.' : bracketError(stop, take, waiting ? entry : 0);
+      if (error || busy) { back.querySelector('[data-br-error]').textContent = error || '이전 요청을 처리하고 있습니다.'; return; }
+      close();
+      sendAcctCommand(withAcct({ action: 'bracket', code: d.code, stopPrice: stop, takePrice: take }));
+    });
   }
   function fillsPanelHtml(c) {
     var a = c.activity || {}, rows = (a.orders || []).filter(function (o) { return o.status === 'FILLED'; });
@@ -1112,7 +1170,7 @@
     }
     if (acctTab === 'pending') {
       if (!ac) return pendingPanelHtml('미체결', '미체결 주문');
-      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>미체결</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (canOrderOn(extra) ? orderStatusHtml(lastControl) : permBarHtml(extra)) + pendingTableHtml(ac, extra) + '</section>';
+      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>미체결</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (canOrderOn(extra) ? orderStatusHtml(lastControl) : permBarHtml(extra)) + pendingTableHtml(ac, extra) + bracketTableHtml(c, extra) + '</section>';
     }
     if (acctTab === 'fills') return fillsPanelHtml(c);
     return controlHtml(c) + activityHtml(c.activity) + targetBuyHtml(c);
@@ -1123,21 +1181,24 @@
   function orderLocked() { return busy || !!(lastControl && lastControl.pending); }
   function orderStatusHtml(c) {
     var lc = c && c.lastCommand;
-    if (!lc || ['buy', 'sell', 'cancel', 'account-grant', 'account-revoke'].indexOf(lc.action) < 0) return '';
-    var names = { buy: '지정가 매수', sell: '매도', cancel: '미체결 취소', 'account-grant': '주문 허용', 'account-revoke': '주문 차단' }, res = { ACCEPTED: '접수(봇 처리 대기)', DONE: '완료', FAILED: '실패', EXPIRED: '미처리' };
+    if (!lc || ['buy', 'sell', 'cancel', 'bracket', 'account-grant', 'account-revoke'].indexOf(lc.action) < 0) return '';
+    var names = { buy: '지정가 매수', sell: '매도', cancel: '미체결 취소', bracket: '손절·익절 설정', 'account-grant': '주문 허용', 'account-revoke': '주문 차단' }, res = { ACCEPTED: '접수(봇 처리 대기)', DONE: '완료', FAILED: '실패', EXPIRED: '미처리' };
     return '<p class="at-note">최근 주문 요청: ' + (lc.acct ? esc(lc.acct) + ' ' : '') + esc(names[lc.action]) + (lc.code ? ' ' + esc(lc.code) : '') + ' · ' + esc(res[lc.result] || lc.result || '-')
       + (lc.reason ? ' · ' + esc(lc.reason) : '') + '</p>';
   }
   function orderFormHtml(ac, extra) {
     if (!capOn('manual-buy-v1')) return '<p class="at-note">웹 지정가 매수는 에이전트에서 아직 켜지지 않았습니다(관리자 설정 후 사용).</p>';
-    var dis = orderLocked() ? ' disabled' : '';
-    return '<form class="at-dl at-order-form" data-order-form><label>종목명·코드 <input name="symbol" list="at-order-symbols" autocomplete="off" placeholder="예: 삼성전자 또는 005930" required></label>'
+    var dis = orderLocked() ? ' disabled' : '', brOff = capOn('bracket-v1') ? '' : ' disabled';
+    return '<form class="at-dl at-order-form" data-order-form><label class="is-wide">종목명·코드 <input name="symbol" list="at-order-symbols" autocomplete="off" placeholder="예: 삼성전자 또는 005930" required></label>'
       + '<datalist id="at-order-symbols"></datalist>'
       + '<label>매수가(원) <input name="price" type="number" min="1" max="10000000" step="1" required></label>'
       + '<label>수량(주) <input name="qty" type="number" min="1" max="100000" step="1" required></label>'
-      + '<button class="at-mini is-buy" type="submit"' + dis + '>지정가 매수</button>'
-      + '<output class="at-target-calc" data-order-calc aria-live="polite">주문가능 ' + (ac && ac.orderable != null ? fmtWon(ac.orderable) + '원' : '확인 안 됨') + '</output></form>'
+      + '<label>손절가(원) <input name="stop" type="number" min="1" max="10000000" step="1" placeholder="선택"' + brOff + '><small class="at-br-hint at-down" data-br-hint="stop"></small></label>'
+      + '<label>익절가(원) <input name="take" type="number" min="1" max="10000000" step="1" placeholder="선택"' + brOff + '><small class="at-br-hint at-up" data-br-hint="take"></small></label>'
+      + '<output class="at-target-calc" data-order-calc aria-live="polite">주문가능 ' + (ac && ac.orderable != null ? fmtWon(ac.orderable) + '원' : '확인 안 됨') + '</output>'
+      + '<button class="at-mini is-buy" type="submit"' + dis + '>지정가 매수</button></form>'
       + (extra ? '<p class="at-note"><b>' + esc(extra.label) + '</b> 계좌로 주문합니다.</p>' : '')
+      + '<p class="at-note">' + (brOff ? '손절·익절 예약은 자동매매 서버에 반영된 뒤 사용할 수 있습니다.' : '손절·익절은 매수가 체결된 뒤부터 체결된 수량만 감시하고, 가격에 닿으면 시장가로 한 번 매도합니다. 평일 09:00~15:00에만 매도하며' + (extra ? ' 다음 날부터는 그날 [주문 허용]을 켜야 합니다.' : ' 팔릴 때까지 다음 날에도 이어집니다.')) + '</p>'
       + '<p class="at-note">주문가능금액 이내의 지정가 매수만 가능하며 수동 주문은 평일 09:00~15:00에 접수됩니다. 자동매매 시간 규칙(14:00)과 별개입니다.</p>';
   }
   function openOrderModal(spec) {
@@ -1162,7 +1223,7 @@
       if (ok.disabled || busy) return;
       close();
       busy = true; lastError = ''; renderControl(lastControl);
-      ensureGranted(spec.body.acct).then(function () { return controlRequest('/autotrader/command', spec.body); }).catch(function (e) {
+      ensureGranted(spec.body.acct).then(function () { return controlRequest('/autotrader/command', spec.body); }).then(function () { if (spec.onSent) spec.onSent(); }).catch(function (e) {
         lastError = e && e.message === 'grant-timeout' ? '주문 허용이 아직 반영되지 않았습니다. 잠시 뒤 다시 매수하세요.'
           : e && e.status === 409 ? '서버가 주문을 거부했습니다(시간·주문가능금액·상태 확인).' : '요청을 보내지 못했습니다.';
         global.alert(lastError);
@@ -1226,8 +1287,23 @@
           warn: '이미 체결된 수량은 취소되지 않습니다.', okText: '미체결 전부 취소', body: withAcct({ action: 'cancel', code: b.dataset.code }) });
       });
     });
+    root.querySelectorAll('[data-bracket-edit]').forEach(function (b) {
+      b.addEventListener('click', function () { openBracketModal(b.dataset); });
+    });
+    root.querySelectorAll('[data-bracket-clear]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (global.confirm((krxName(b.dataset.code) || b.dataset.code) + ' 손절·익절 예약을 해제할까요?\n보유 종목과 미체결 주문은 그대로 남습니다.')) sendAcctCommand(withAcct({ action: 'bracket', code: b.dataset.code, stopPrice: 0, takePrice: 0 }));
+      });
+    });
     var form = root.querySelector('[data-order-form]');
     if (form) {
+      // 자동 새로고침이 화면을 다시 그려도 입력하던 값을 남긴다(주문 창의 종목은 고정값).
+      ORDER_FIELDS.forEach(function (k) {
+        if (orderMode && k === 'symbol') return;
+        var el = form.elements[k];
+        el.value = orderDraft[k];
+        el.addEventListener('input', function () { orderDraft[k] = el.value; });
+      });
       bindTargetSymbolSearch(form);
       loadKrxMap();
       var calc = form.querySelector('[data-order-calc]'), ac = selectedExtra(lastControl) || (lastControl && lastControl.account);
@@ -1236,17 +1312,36 @@
         calc.textContent = p > 0 && q > 0 ? '주문금액 ' + fmtWon(p * q) + '원' + (ac && ac.orderable != null ? ' / 주문가능 ' + fmtWon(ac.orderable) + '원' + (p * q > ac.orderable ? ' (초과)' : '') : '')
           : '주문가능 ' + (ac && ac.orderable != null ? fmtWon(ac.orderable) + '원' : '확인 안 됨');
       };
-      form.elements.price.addEventListener('input', upd); form.elements.qty.addEventListener('input', upd);
+      var hint = function () {
+        var p = Number(form.elements.price.value);
+        ['stop', 'take'].forEach(function (k) {
+          var v = Number(form.elements[k].value), bad = p > 0 && v > 0 && (k === 'stop' ? v >= p : v <= p);
+          form.querySelector('[data-br-hint="' + k + '"]').textContent = p > 0 && v > 0 ? '매수가 대비 ' + pct((v / p - 1) * 100) + (bad ? ' · 값 확인' : '') : '';
+        });
+      };
+      ['price', 'qty', 'stop', 'take'].forEach(function (k) { form.elements[k].addEventListener('input', function () { upd(); hint(); }); });
+      upd(); hint();
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var stock = resolveTargetSymbol(form.elements.symbol.value), p = Number(form.elements.price.value), q = Number(form.elements.qty.value);
         if (!stock) { form.elements.symbol.setCustomValidity('검색 결과에서 종목을 선택하거나 정확한 종목명·코드를 입력하세요.'); form.elements.symbol.reportValidity(); return; }
         if (!(p >= 1 && q >= 1 && Number.isInteger(p) && Number.isInteger(q))) return;
         if (ac && ac.orderable != null && p * q > ac.orderable) { global.alert('주문가능금액(' + fmtWon(ac.orderable) + '원)을 초과합니다.'); return; }
-        openOrderModal({ title: acctTag() + '실계좌 지정가 매수 확인', code: stock.code, name: stock.name,
-          lines: fmtPrice(p) + '원 × ' + fmtWon(q) + '주 = <b>' + fmtWon(p * q) + '원</b> (지정가)',
+        var stop = Number(form.elements.stop.value) || 0, take = Number(form.elements.take.value) || 0, brError = stop || take ? bracketError(stop, take, p) : '';
+        if (brError) { global.alert(brError); return; }
+        var body = { action: 'buy', code: stock.code, price: p, qty: q };
+        if (stop || take) { body.stopPrice = stop; body.takePrice = take; }
+        var ask = function (now) {
+          openOrderModal({ title: acctTag() + '실계좌 지정가 매수 확인', code: stock.code, name: stock.name,
+          lines: fmtPrice(p) + '원 × ' + fmtWon(q) + '주 = <b>' + fmtWon(p * q) + '원</b> (지정가)'
+            + (stop || take ? '<br>체결되면 ' + [stop ? '손절 <b>' + fmtPrice(stop) + '원</b>' : '', take ? '익절 <b>' + fmtPrice(take) + '원</b>' : ''].filter(Boolean).join(' · ') + ' 감시' : '')
+            + (stop && now > 0 && now <= stop ? '<br><b class="at-down">현재가 ' + fmtPrice(now) + '원이 이미 손절가 이하입니다. 체결되면 바로 손절 매도됩니다.</b>' : ''),
+          onSent: function () { ORDER_FIELDS.forEach(function (k) { orderDraft[k] = ''; }); },
           warn: '실계좌로 지정가 매수 주문을 보냅니다. 체결 여부는 미체결·잔고 탭에서 확인하세요. 인버스·레버리지·현금성 ETF는 거부됩니다.', okText: '지정가 매수 실행',
-          body: withAcct({ action: 'buy', code: stock.code, price: p, qty: q }) });
+          body: withAcct(body) });
+        };
+        if (!stop || !global.NineAPI || !global.NineAPI.domesticQuotes) return ask(0);
+        global.NineAPI.domesticQuotes([stock.code]).then(function (rows) { return Number(rows && rows[0] && rows[0].price) || 0; }, function () { return 0; }).then(ask);
       });
     }
   }

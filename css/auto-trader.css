@@ -355,7 +355,10 @@ html.dark #auto-trader { --at-hd: rgba(255, 255, 255, .06); --at-th: rgba(255, 2
 #auto-trader .at-table.at-bal tbody tr:nth-child(even) td { background: var(--at-zebra); }
 #auto-trader .at-table.at-bal td.is-kosdaq b { color: var(--at-kosdaq); }
 html.dark body #auto-trader .at-table.at-bal td.is-kosdaq b { color: var(--at-kosdaq) !important; } /* 전역 다크 본문색 !important를 이겨야 함(위 at-up/at-down과 같음) */
-#auto-trader .at-hts { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+/* 2026-12-26 사용자 지시: 잔고 폭을 줄이고 주문 칸(손절·익절 포함)을 넓힌다 */
+#auto-trader .at-hts { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 30%, 520px); gap: 16px; align-items: start; }
+#auto-trader .at-hts-main .at-table { font-size: 12.5px; }
+#auto-trader .at-hts-main .at-table th, #auto-trader .at-hts-main .at-table td { padding: 7px 6px; }
 #auto-trader .at-hts-main, #auto-trader .at-hts-side { min-width: 0; }
 #auto-trader .at-hts-side { padding: 12px 14px; border: 1px solid var(--at-line); border-radius: 12px; background: var(--at-panel); }
 #auto-trader .at-hts-h { margin: 14px 0 6px; font-size: 13px; font-weight: 700; }
@@ -363,7 +366,16 @@ html.dark body #auto-trader .at-table.at-bal td.is-kosdaq b { color: var(--at-ko
 #auto-trader .at-perm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--at-line); border-radius: 8px; font-size: 12.5px; }
 #auto-trader .at-perm.is-on { border-color: var(--np-ink, currentColor); }
 #auto-trader .at-perm-state { font-weight: 700; }
-#auto-trader .at-hts-side .at-order-form { grid-template-columns: minmax(0, 1fr); }
+#auto-trader .at-hts-side .at-order-form, #auto-trader .at-order-pop .at-order-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; margin-top: 8px; }
+#auto-trader .at-hts-side .at-order-form label, #auto-trader .at-order-pop .at-order-form label { display: grid; gap: 5px; min-width: 0; }
+#auto-trader .at-hts-side .at-order-form input[name], #auto-trader .at-order-pop .at-order-form input[name] { width: 100%; min-width: 0; }
+#auto-trader .at-order-form .is-wide, #auto-trader .at-hts-side .at-order-form output, #auto-trader .at-hts-side .at-order-form button, #auto-trader .at-order-pop .at-order-form output, #auto-trader .at-order-pop .at-order-form button { grid-column: 1 / -1; }
+#auto-trader .at-hts-side .at-order-form button, #auto-trader .at-order-pop .at-order-form button { height: 40px; }
+#auto-trader .at-order-form input:disabled { opacity: .5; }
+#auto-trader .at-br-hint { min-height: 16px; font-size: 11.5px; white-space: normal; }
+#auto-trader .at-br-state.is-active { color: var(--at-ink); }
+#auto-trader .at-br-state.is-halt { color: #B5483F; }
+.at-bracket-modal label { display: grid; gap: 5px; margin: 10px 0; }
 @media (max-width: 900px) {
   #auto-trader .at-hts { grid-template-columns: minmax(0, 1fr); }
   #auto-trader .at-hts-side { order: -1; }
@@ -416,7 +428,6 @@ html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
 /* 2026-12-21 매도 탭 보유 정보(보유·매도가능·현재가·매입가·손익률·묶임)는 3칸씩 두 줄로 쌓는다 */
 #auto-trader .at-order-pop .at-kpi.at-kpi-3 div:nth-child(3n+1) { border-left: 0; }
 #auto-trader .at-order-pop .at-kpi.at-kpi-3 div:nth-child(n+4) { border-top: 1px solid var(--at-line); }
-#auto-trader .at-order-pop .at-order-form { grid-template-columns: 1fr; }
 #auto-trader .at-pop-sell { width: 100%; margin: 12px 0 4px; }
 /* 2026-12-22 금색 금고문 잠금 화면: 대기=금빛, 틀림=빨간 불빛(흔들림), 해제=핸들 회전 → 문 열림 → 금고 방으로 확대 */
 #auto-trader .at-vault { --v: #a87f3a; --glow: #ffcf73; }

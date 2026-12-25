@@ -490,6 +490,53 @@ class ExtraAccountOrderTests(WebOrderQueueTests):
         self.assertEqual([(r['label'], r['granted']) for r in rows], [('ISA', True)])
 
 
+class BracketTests(WebOrderQueueTests):
+    """손절·익절 예약(2026-12-26): 지원하지 않는 에이전트로는 매수까지 통째로 거부한다."""
+    CAPS = ('manual-buy-v1', 'manual-cancel-v1', 'manual-sell-v1', 'extra-account-orders-v1', 'bracket-v1')
+    BUY = {'code': '005930', 'price': 1000, 'qty': 1, 'stopPrice': 950, 'takePrice': 1100}
+
+    def test_buy_carries_prices_to_the_agent(self):
+        now = MON.replace(hour=10)
+        self.seed_(now, caps=self.CAPS)
+        ac.queue_command('buy', 'admin', now, params=self.BUY)
+        out = ac.agent_sync({'snapshot': good(now)}, now)['command']
+        self.assertEqual((out['stopPrice'], out['takePrice'], out['qty']), (950, 1100, 1))
+
+    def test_refused_when_agent_lacks_capability_or_prices_are_wrong(self):
+        now = MON.replace(hour=10)
+        self.seed_(now)
+        with self.assertRaises(ac.ControlError):
+            ac.queue_command('buy', 'admin', now, params=self.BUY)
+        self.seed_(now, caps=self.CAPS)
+        for bad in ({'stopPrice': 1000}, {'takePrice': 1000}, {'stopPrice': '950'}, {'stopPrice': True}, {'takePrice': -1}):
+            with self.assertRaises(ac.ControlError):
+                ac.queue_command('buy', 'admin', now, params=dict(self.BUY, **bad))
+        self.assertIsNone(ac._load().get('pending'))
+
+    def test_edit_needs_open_order_or_existing_bracket_and_works_after_hours(self):
+        now = MON
+        self.seed_(now, caps=self.CAPS)
+        with self.assertRaises(ac.ControlError):
+            ac.queue_command('bracket', 'admin', now, params={'code': '005930', 'stopPrice': 1})
+        ac.queue_command('bracket', 'admin', now, params={'code': '000660', 'stopPrice': 90})      # 미체결 주문
+        self.seed_(now, caps=self.CAPS)
+        state = ac._load()
+        state['snapshot']['brackets'] = [{'acct': '', 'code': '005930', 'state': 'ACTIVE', 'stop': 1, 'ord_no': '77'}, {'code': 'x'}]
+        ac._save(state)
+        shown = ac.public_status(now)['brackets']
+        self.assertEqual((len(shown), 'ord_no' in shown[0]), (1, False))
+        with self.assertRaises(ac.ControlError):        # 다른 계좌의 예약은 건드리지 못한다
+            ac.queue_command('bracket', 'admin', now, params={'acct': 'ISA', 'code': '005930'})
+        ac.queue_command('bracket', 'admin', now, params={'code': '005930'})                       # 해제
+
+    def test_extra_account_buy_with_bracket(self):
+        now = MON.replace(hour=10)
+        row = dict(self.acct(now), label='ISA', granted=True)
+        ac._save({'snapshot': good(now, capabilities=list(self.CAPS), accounts=[row]), 'activity': {}})
+        ac.queue_command('buy', 'admin', now, params=dict(self.BUY, acct='ISA'))
+        self.assertEqual((ac._load()['pending']['acct'], ac._load()['pending']['stopPrice']), ('ISA', 950))
+
+
 class AgentSyncBodyLimitTests(unittest.TestCase):
     """2026-11-29: 30분마다 과거 후보(20일)를 싣는 에이전트 요청이 약 290KB라 256KiB 상한에 걸려 11-25부터 매번 413이었다."""
 
