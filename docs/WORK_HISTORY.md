@@ -1,3 +1,10 @@
+## 2026-12-26 KST — 주요뉴스 카드 구분선 높이 통일(사용자 지적)
+- 원인: 위 선은 제목 길이를, 아래 선은 칩 유무·줄 수를 따라가 카드마다 높이가 달랐다.
+- 변경: 카드 트랙을 격자로 바꾸고 본문·관련 분야·언급 종목 세 칸의 높이를 모든 카드가 공유한다(subgrid). 제목과 발췌 사이 선은 없앴다. 로그인 전 화면도 같은 카드라 함께 적용.
+- 파일: `js/home-weekly-report.js`, `css/home-weekly-report.css`, `css/guest-home.css`, 캐시 버전(`skin-main.js`·`guest-home.js`·`access-gate.js`).
+- 검증: 실제 카드 함수로 만든 견본 8장에서 두 선의 높이가 각각 한 값(1536·375px), 관련 시험 수정 전후 비교.
+- 배포: master → Pages.
+
 ## 2026-12-26 KST — 떠 있는 메모 위젯(연필 버튼) 제거(사용자 지시)
 - 삭제: `js/memo-widget.js`, `css/memo-widget.css`, `skin-main.js` 로더, 관련 CSS, 화면 권한의 `메모` 항목(`access_policy.py`·`access-gate.js`). 저장된 정책의 옛 `memo` 값은 읽을 때 무시된다.
 - 유지: 차트 메모(핀, `js/chart-memo.js`)와 `/memo` API. 둘은 `user_memos` 표를 함께 썼다.

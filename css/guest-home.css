@@ -53,8 +53,7 @@ html.dark .guest-news-more { color: var(--dk-text); }
 /* Shared weekend news cards: white rounded shelf, preserving the 24-hour guest feed. */
 @layer np.np {
   html body#tt-body-index .home-editorial-page .guest-news.home-widget { border-radius:18px!important; box-shadow:none!important; }
-  html body#tt-body-index .guest-news .wd-news-track { gap:var(--ui-section-gap); }
-  html body#tt-body-index .guest-news .wd-news-card { flex:0 0 320px; min-width:0; min-height:420px; }
+  html body#tt-body-index .guest-news .wd-news-track { gap:0 var(--ui-section-gap); }
+  html body#tt-body-index .guest-news .wd-news-card { min-width:0; min-height:420px; }
   html body#tt-body-index .guest-news .wd-news-topics:has(.wd-tags:empty) { display:none; }
-  @media(max-width:767px) { html body#tt-body-index .guest-news .wd-news-card { flex-basis:min(320px,calc(100vw - 76px)); min-width:0; } }
 }
