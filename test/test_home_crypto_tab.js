@@ -92,7 +92,8 @@ test('top strip holds coins only, works for guests, and the big chart opens on p
   assert.match(f.mount.innerHTML,/data-coin-strip[\s\S]*data-coin-chart[^>]*hidden[\s\S]*wd-market-pair"><div data-token-list><\/div><div data-coin-list><\/div><\/section>/);
   assert.equal((strip.match(/class="wd-cs-item/g)||[]).length,10);assert.match(strip,/비트코인<\/b><strong>66,845,000<\/strong><em class="is-up">\+681,484 \(1\.03%\)/);
   assert.match(strip,/이더리움<\/b><strong>-<\/strong><em class="[^"]*">-</);assert.doesNotMatch(strip,/나스닥|코스피|S&P/);
-  assert.match(strip,/<polyline/);assert.equal(f.slots['[data-coin-chart]'].hidden,true);
+  assert.match(strip,/<polyline/);
+  assert.match(strip,/^<div class="wd-cs-item is-main"[\s\S]*?비트코인[\s\S]*?<\/div><button/);assert.doesNotMatch(strip,/data-coin="BTC"/);assert.equal(f.slots['[data-coin-chart]'].hidden,true);
   assert.doesNotMatch(fs.readFileSync('js/skin-main.js','utf8'),/HomeIndexTicker/);
 });
 test('strip keeps five fixed coins and picks five by 30-day median trade value once a day',async()=>{
@@ -101,7 +102,7 @@ test('strip keeps five fixed coins and picks five by 30-day median trade value o
   const f=board(async()=>({symbols:[],items:[]}),rows,store);await f.api.live(f.root);await flush();
   const order=h=>Array.from(h.matchAll(/data-coin="(\w+)"/g),m=>m[1]).join();const strip=f.slots['[data-coin-strip]'].innerHTML;
   // 며칠 급등(FFF), 상장 30일 미만(NEW1), 달러 연동(USD1)은 뽑히지 않는다.
-  assert.equal(order(strip),'BTC,ETH,USDT,DOGE,TRUMP,AAA,BBB,CCC,DDD,EEE');assert.doesNotMatch(strip,/\[x\]/);
+  assert.equal(order(strip),'ETH,USDT,DOGE,TRUMP,AAA,BBB,CCC,DDD,EEE');assert.doesNotMatch(strip,/\[x\]/);
   assert.match(strip,/비트코인<small class="wd-cs-volume"[^>]*>거래량 평소의 120%<\/small>/);assert.doesNotMatch(strip,/이더리움<small/);
   const again=board(async()=>({symbols:[],items:[]}),rows,store);await again.api.live(again.root);await flush();
   assert.equal(order(again.slots['[data-coin-strip]'].innerHTML),order(strip));assert.equal(again.state.candles.length,10,'같은 날 다시 열면 후보를 다시 조회하지 않는다');

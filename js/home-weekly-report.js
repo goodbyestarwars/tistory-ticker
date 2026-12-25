@@ -7,7 +7,7 @@
   'use strict';
 
   var API_URL = 'https://goodbyestar.cloud/weekly-report';
-  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261226-news-tags';
+  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261226-btc-plain';
   var LOCAL_CACHE_KEY = 'tistoryTicker:weeklyReport:v5';
   var ANALYSIS_URL = 'https://goodbyestar.cloud/weekly-analysis';
   var ANALYSIS_CACHE_KEY = 'tistoryTicker:weeklyAnalysis:v1';
@@ -403,9 +403,10 @@
       var change = row ? num(row.change) : null;
       if (change == null && rate != null && rate > -100) change = price - price / (1 + rate / 100);
       var digits = price >= 1000 ? 0 : price >= 100 ? 1 : price >= 1 ? 2 : 4;
-      return '<button type="button" class="wd-cs-item' + (index ? '' : ' is-main') + '" data-coin="' + escapeHtml(coin[0]) + '" aria-label="' + escapeHtml(coin[1]) + ' 차트 보기" title="최근 20일 종가 · 점선은 오전 0시 가격">'
+      // 맨 앞 큰 칸(비트코인)은 이미 차트가 커서 누르는 동작을 두지 않는다(사용자 지시 2026-12-26). 큰 차트는 아래 표의 비트코인 행에서 연다.
+      return (index ? '<button type="button" class="wd-cs-item" data-coin="' + escapeHtml(coin[0]) + '" aria-label="' + escapeHtml(coin[1]) + ' 차트 보기"' : '<div class="wd-cs-item is-main"') + ' title="최근 20일 종가 · 점선은 오전 0시 가격">'
         + '<span class="wd-cs-chart">' + coinSpark(history && history.closes, price, rate) + '</span><span class="wd-cs-text"><b>' + escapeHtml(coin[1]) + coinVolumeBadge(row, history) + '</b><strong>' + (price == null ? '-' : coinPrice(price)) + '</strong>'
-        + '<em class="' + signClass(rate) + '">' + (change == null ? '-' : (change > 0 ? '+' : change < 0 ? '−' : '') + (change ? global.NineUI.number(Math.abs(change), {digits:digits}) : '0') + (rate == null ? '' : ' (' + Math.abs(rate).toFixed(2) + '%)')) + '</em></span></button>';
+        + '<em class="' + signClass(rate) + '">' + (change == null ? '-' : (change > 0 ? '+' : change < 0 ? '−' : '') + (change ? global.NineUI.number(Math.abs(change), {digits:digits}) : '0') + (rate == null ? '' : ' (' + Math.abs(rate).toFixed(2) + '%)')) + '</em></span>' + (index ? '</button>' : '</div>');
     }).join('');
   }
   function paintCoinStrip(mount) {
