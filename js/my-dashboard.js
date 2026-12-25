@@ -365,6 +365,11 @@
     if (n == null || (positive ? n <= 0 : n >= 0)) return '-';
     return (positive ? '▲' : '▼') + Math.abs(n).toFixed(2) + '%';
   }
+  // 종목명·현재가 글자색(2026-12-26): 상승 빨강, 하락 파랑, 보합·미수신은 기본색.
+  function quoteTone(quote) {
+    var rate = number(quoteField(quote, ['changeRate', 'change_rate', 'change_rate_pct']), null);
+    return rate > 0 ? 'is-up' : rate < 0 ? 'is-down' : '';
+  }
   // 종목판 열 순서: 현재가·거래대금·시가총액·거래량·상승률·하락률·거래대금회전율·52주 최고/최저·업종.
   // 렌더와 실시간 갱신(applyWatchlistQuote)이 같은 결과를 내도록 한 함수에서 만든다.
   function boardCells(item, quote) {
@@ -373,7 +378,7 @@
     var rate = number(changeRate, null);
     var industry = industryOf(code, quote);
     return [
-      '<td>' + formatPrice(quoteField(quote, ['price', 'currentPrice', 'stck_prpr']), code) + '</td>',
+      '<td class="' + quoteTone(quote) + '">' + formatPrice(quoteField(quote, ['price', 'currentPrice', 'stck_prpr']), code) + '</td>',
       '<td>' + formatAmount(tradeAmountOf(quote, code), code) + '</td>',
       '<td>' + escapeHtml(tableMarketCap(quote, code)) + '</td>',
       '<td>' + formatCount(tableVolume(quote)) + '</td>',
@@ -389,7 +394,7 @@
     return items.map(function (item) {
       var name = displayName(item);
       var quote = state.quotes[item.code] || {};
-      return '<tr class="my-watchlist-row' + (state.selectedCode === item.code ? ' is-selected' : '') + '" data-my-row="' + escapeAttr(item.code) + '" tabindex="0" role="button" draggable="true"><th><span class="my-watchlist-name">' + stockIconHtml(item) + '<span><strong>' + escapeHtml(name) + '</strong><small>' + escapeHtml(item.code) + '</small></span><button type="button" class="my-wl-move" data-my-move="' + escapeAttr(item.code) + '" aria-label="그룹 이동" title="그룹 이동"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4 3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></g></svg></button></span></th>' + boardCells(item, quote).join('') + '</tr>';
+      return '<tr class="my-watchlist-row' + (state.selectedCode === item.code ? ' is-selected' : '') + '" data-my-row="' + escapeAttr(item.code) + '" tabindex="0" role="button" draggable="true"><th><span class="my-watchlist-name">' + stockIconHtml(item) + '<span><strong class="' + quoteTone(quote) + '">' + escapeHtml(name) + '</strong><small>' + escapeHtml(item.code) + '</small></span><button type="button" class="my-wl-move" data-my-move="' + escapeAttr(item.code) + '" aria-label="그룹 이동" title="그룹 이동"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4 3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></g></svg></button></span></th>' + boardCells(item, quote).join('') + '</tr>';
     }).join('');
   }
   // ---- 그룹 추가·삭제·종목 이동 (2026-12-21) ----
@@ -643,6 +648,8 @@
     if (!row) return;
     var item = global.Watchlist.getList().filter(function (candidate) { return candidate.code === code; })[0];
     if (!item) return;
+    var nameEl = row.querySelector('.my-watchlist-name strong');
+    if (nameEl) nameEl.className = quoteTone(state.quotes[code]);
     var cells = row.querySelectorAll('td');
     var next = boardCells(item, state.quotes[code]);
     if (cells.length !== next.length) return;
