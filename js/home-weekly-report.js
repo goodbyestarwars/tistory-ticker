@@ -1219,8 +1219,10 @@
       }
       try { localStorage.setItem(ANALYSIS_CACHE_KEY, JSON.stringify(data)); } catch (error) { /* 저장이 막혀도 화면은 그린다. */ }
       mount.innerHTML = analysisMarkup(data);
-    }).catch(function () {
+    }).catch(function (error) {
       analysisMemo = null;
+      // 화면(Pages)이 서버보다 먼저 반영된 동안에는 주소가 없다(404). 오류 안내 대신 칸을 숨기고 기존 숫자 화면으로 둔다.
+      if (!usable && error && Number(error.status) === 404) { mount.hidden = true; return; }
       if (!usable) mount.innerHTML = analysisNotice('주간 분석을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.');
     });
   }
@@ -1234,7 +1236,7 @@
       return indexCard(indices.filter(function (row) { return row && row.symbol === spec[0]; })[0] || {symbol: spec[0], name: spec[1]});
     }).join('');
     var indexTitleIcon = global.NineUI.icon('market', 'wd-index-title-icon');
-    root.innerHTML = '<header class="wd-header" hidden><div class="wd-header-copy"><span class="wd-badge">MARKET CLOSED</span><h2>시장도 잠시 쉬어가요</h2><p>' + (restReasonText(new Date()) ? '<b>' + escapeHtml(restReasonText(new Date())) + '</b><br>' : '') + '이번 주가 무슨 뜻이었는지 풀어봤습니다.</p></div>' + sleepArtMarkup() + countdownMarkup() + '<dl><div><dt>이번 주 마감</dt><dd>' + escapeHtml(bannerDate(data.week && (data.week.lastTradingDay || data.week.end))) + '</dd></div><div><dt>다음 거래 시작일</dt><dd data-wd-next-trading>' + escapeHtml(nextTradingDay()) + '</dd></div></dl></header>'
+    root.innerHTML = '<header class="wd-header" hidden><div class="wd-header-copy"><span class="wd-badge">MARKET CLOSED</span><h2>시장도 잠시 쉬어가요</h2><p>' + (restReasonText(new Date()) ? '<b>' + escapeHtml(restReasonText(new Date())) + '</b><br>' : '') + '한 주를 돌아보고, 다음 거래를 준비하세요.</p></div>' + sleepArtMarkup() + countdownMarkup() + '<dl><div><dt>이번 주 마감</dt><dd>' + escapeHtml(bannerDate(data.week && (data.week.lastTradingDay || data.week.end))) + '</dd></div><div><dt>다음 거래 시작일</dt><dd data-wd-next-trading>' + escapeHtml(nextTradingDay()) + '</dd></div></dl></header>'
       + '<section class="wd-analysis" data-hwr-analysis aria-label="주간 분석">' + analysisNotice('이번 주 분석을 준비하고 있습니다.') + '</section>'
       + '<section class="wd-index-section"><div class="wd-section-head"><h3>' + indexTitleIcon + ' 주요 지수</h3><a href="/pages/kospi-futures">전체 지수 보기 →</a></div><dl class="wd-rate-grid wd-indices-values" aria-label="주요 지수 · 직전 주 종가 대비">' + indexCards + '</dl></section>'
       + '<div class="wd-grid wd-market-overview"><section class="wd-panel wd-commodities" data-hwr-commodities>' + panelHeading('원유·금', '쉬는 동안 확인할 주요 원자재 · USD') + '<p class="wd-empty">시세 확인 중</p></section>'

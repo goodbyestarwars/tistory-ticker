@@ -52,6 +52,9 @@ test('pending and failed answers say so instead of looking complete', async () =
   const failed = fixture(async () => { throw new Error('offline'); });
   failed.api.load(failed.root, WEEK); await flush();
   assert.match(failed.mount.innerHTML, /불러오지 못했습니다/);
+  const early = fixture(async () => { throw Object.assign(new Error('HTTP 404'), {status:404}); });
+  early.api.load(early.root, WEEK); await flush();
+  assert.equal(early.mount.hidden, true); // 서버 반영 전에는 오류 안내 대신 숨긴다
 });
 test('a saved analysis is reused only for the same week', async () => {
   const offline = async () => { throw new Error('offline'); };
