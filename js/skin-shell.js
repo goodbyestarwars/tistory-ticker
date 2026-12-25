@@ -163,7 +163,7 @@
   if (global.NineAccess || global.document.getElementById('nine-access-gate-js')) return;
   var tag = global.document.createElement('script');
   tag.id = 'nine-access-gate-js';
-  tag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-gate.js?v=20261226-coin-pick';
+  tag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-gate.js?v=20261226-news-tags';
   global.document.head.appendChild(tag);
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -327,7 +327,7 @@
     if (newsStockLoad) return newsStockLoad;
     var scriptJob = global.NineNewsStocks ? Promise.resolve(global.NineNewsStocks) : new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/news-stock-matcher.js?v=20261118-entities80-v1';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/news-stock-matcher.js?v=20261226-news-tags';
       script.onload = function () { global.NineNewsStocks ? resolve(global.NineNewsStocks) : reject(new Error('News stock matcher unavailable')); };
       script.onerror = function () { script.remove(); reject(new Error('News stock matcher load failed')); };
       document.head.appendChild(script);
