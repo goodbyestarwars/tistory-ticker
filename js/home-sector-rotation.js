@@ -10,7 +10,7 @@
   // SPY 대비로 분류한 /us-sector-rotation을 읽는다. 응답 모양은 국내판과 같다.
   var US_API = 'https://goodbyestar.cloud/us-sector-rotation';
   var US_HELP = 'S&P500 섹터 ETF 11개(XLK·XLF 등)를 SPY 대비 상대강도, 최근 5일 순위 변화, 거래대금 강도, ETF가 자기 20일 평균 위에 있는지로 유입 · 주도 · 둔화 · 이탈 단계로 구분합니다. 미국 일봉 종가 기준입니다.';
-  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261226-square';
+  var CSS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-sector-rotation.css?v=20261226-six-four';
   var COLUMNS = [
     { key: 'emerging', label: '유입', desc: '새롭게 강해지는 업종', cls: 'is-emerging' },
     { key: 'leading', label: '주도', desc: '시장을 이끄는 업종', cls: 'is-leading' },
@@ -94,7 +94,7 @@
     });
     if (pts.length < 3) return '';
     // 화면 폭 그대로의 좌표계를 써서 모바일에서도 글자가 줄어들지 않게 한다.
-    var W = Math.max(240, Math.min(960, width || (host && host.clientWidth) || 760)), H = W < 420 ? 300 : Math.round(Math.max(380, Math.min(560, W * .7))), P = 18, PY = 26;
+    var W = Math.max(240, Math.min(1300, width || (host && host.clientWidth) || 760)), H = W < 420 ? 300 : Math.round(Math.max(380, Math.min(720, W * .68))), P = 18, PY = 26;
     var mx = Math.max.apply(null, pts.map(function (p) { return Math.abs(p.x); })) || 1;
     var my = Math.max.apply(null, pts.map(function (p) { return Math.abs(p.y); })) || 1;
     function sx(v) { return P + (v / mx + 1) / 2 * (W - 2 * P); }
