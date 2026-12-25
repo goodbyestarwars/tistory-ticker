@@ -608,21 +608,27 @@ html.dark #my-dashboard .my-watchlist-group-head:hover { background: rgba(255, 2
 html.dark #my-dashboard { --wl-rule: var(--dk-line); --wl-head: var(--dk-inner); --wl-even: #1f2022; --wl-hover: #1d3438; }
 #my-dashboard .my-watchlist-table.my-wl-board { border-collapse: collapse; border: 1px solid var(--wl-rule); font-variant-numeric: tabular-nums; }
 #my-dashboard .my-watchlist-table.my-wl-board th,
-#my-dashboard .my-watchlist-table.my-wl-board td { height: auto; padding: 4px 6px; font-size: 13px; line-height: 1.45; white-space: nowrap; }
-#my-dashboard .my-watchlist-table.my-wl-board thead th { padding: 5px 8px; background: var(--wl-head); text-align: center; font-size: 12px; }
+#my-dashboard .my-watchlist-table.my-wl-board td { height: auto; padding: 10px 10px; font-size: 15px; line-height: 1.45; white-space: nowrap; }
+#my-dashboard .my-watchlist-table.my-wl-board thead th { padding: 10px 8px; background: var(--wl-head); text-align: center; font-size: 13px; }
 #my-dashboard .my-watchlist-table.my-wl-board tbody tr:nth-child(even) { background: var(--wl-even); }
 #my-dashboard .my-watchlist-table.my-wl-board tbody tr:hover,
 #my-dashboard .my-watchlist-table.my-wl-board tbody tr.is-selected { background: var(--wl-hover); }
-#my-dashboard .my-watchlist-table.my-wl-board th:first-child { width: 1%; min-width: 200px; }
-#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name { display: flex; align-items: center; gap: 6px; }
+#my-dashboard .my-watchlist-table.my-wl-board th:first-child { width: 1%; min-width: 230px; }
+#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name { display: flex; align-items: center; gap: 8px; }
 #my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name > span:not(.my-watchlist-icon) { display: flex; flex: 1 1 auto; align-items: baseline; gap: 4px; min-width: 0; }
-#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name strong { font-size: 13px; }
-#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name small { margin: 0; font-size: 10px; }
-#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-icon { flex: 0 0 18px; width: 18px; height: 18px; font-size: 8px; }
-#my-dashboard .my-watchlist-table.my-wl-board .my-wl-move { flex: 0 0 auto; width: 20px; height: 20px; padding: 2px; }
+#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name strong { font-size: 15px; }
+#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name small { margin: 0; font-size: 12px; }
+#my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-icon { flex: 0 0 24px; width: 24px; height: 24px; font-size: 9px; }
+#my-dashboard .my-watchlist-table.my-wl-board .my-wl-move { flex: 0 0 auto; width: 24px; height: 24px; padding: 3px; }
+/* 2026-12-26 "칸 크기 좀 키워줘": 위 값들을 키우고, 한 번에 보이는 줄 수가 줄지 않게 스크롤 높이도 늘린다. */
+#my-dashboard .my-watchlist-scroll { max-height: 800px; }
 #my-dashboard .my-watchlist-table.my-wl-board .my-wl-empty-row td { padding: 8px 12px; text-align: center; white-space: normal; }
 @media (max-width: 760px) {
+  #my-dashboard .my-watchlist-scroll { max-height: 560px; }
   #my-dashboard .my-watchlist-table.my-wl-board th:first-child { min-width: 170px; }
+  #my-dashboard .my-watchlist-table.my-wl-board th,
+  #my-dashboard .my-watchlist-table.my-wl-board td { padding: 9px 8px; font-size: 14px; }
+  #my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name strong { font-size: 14px; }
   #my-dashboard .my-watchlist-table.my-wl-board .my-watchlist-name small { display: none; }
 }
 /* 전역 flat 규칙(@layer np.np.flat)이 표 선을 지우므로 같은 상위 레이어에서 되살린다. */
