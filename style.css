@@ -8194,12 +8194,16 @@ html.search-open body .nav-search-suggest {
 
 
 
-html body#tt-body-index .site-footer:is(:has(.site-footer-learn a.learn-card), [data-weekend-learn-slot]):has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) { flex:0 0 100%!important; width:100%!important; justify-content:flex-start!important; padding:24px 0!important; margin:32px 0 0!important; border-top:1px solid rgba(var(--np-ink),.14)!important; }
-html body .site-footer:has(.site-footer-company) { background:var(--page-bg)!important; }
+html body#tt-body-index .site-footer:is(:has(.site-footer-learn a.learn-card), [data-weekend-learn-slot]):has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) { flex:0 0 100%!important; width:100%!important; justify-content:flex-start!important; padding:24px 0!important; margin:0!important; border-top:0!important; }
+/* 2026-12-25 사용자 지시: 푸터는 라이트·다크 모두 검정 바탕 + 흰 글자. 아래 규칙들의 글자·구분선은 --np-ink를 따르므로 여기서 흰색으로 바꾼다
+   (이야기 카드 .site-footer-learn은 자기 카드 면을 쓰므로 제외). */
+html body .site-footer:has(.site-footer-company) { background:#000!important; }
+html body .site-footer > :is(nav.site-footer-links:not(.site-footer-learn), .site-footer-company) { --np-ink:255, 255, 255; }
+html body .site-footer-company :is(.site-footer-notice, small b) { color:rgba(var(--np-ink),.65)!important; }
 html body .site-footer:has(.site-footer-company) > .copyright { display:none!important; }
 html body#tt-body-index .site-footer:is(:has(.site-footer-learn a.learn-card), [data-weekend-learn-slot]):has(.site-footer-company) > .copyright { display:none!important; }
 html body .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) a { white-space:nowrap; }
-html body#tt-body-index .site-footer:has(.site-footer-company) > .site-footer-company { order:4!important; flex:0 0 100%; display:flex; align-items:center; gap:28px; width:100%; padding:32px 0 40px!important; margin-top:12px!important; background:var(--page-bg)!important; border-top:1px solid rgba(var(--np-ink),.14); text-align:left; box-sizing:border-box; }
+html body#tt-body-index .site-footer:has(.site-footer-company) > .site-footer-company { order:4!important; flex:0 0 100%; display:flex; align-items:center; gap:28px; width:100%; padding:32px 0 40px!important; margin-top:12px!important; background:transparent!important; border-top:1px solid rgba(var(--np-ink),.2); text-align:left; box-sizing:border-box; }
 html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) { display:flex!important; flex-wrap:wrap!important; align-items:center!important; gap:20px 0!important; }
 html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) :is(a,button) { font:700 16px/1.6 var(--font-ui)!important; color:rgb(var(--np-ink))!important; text-decoration:none!important; padding-right:24px!important; }
 html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) a::after { margin-left:24px!important; background:rgba(var(--np-ink),.2)!important; }
@@ -8224,7 +8228,7 @@ html:not(.dark) body .ticker-badge.ticker-flat { color:#717985!important; }
   
   
   
-  html body#tt-body-index .site-footer:is(:has(.site-footer-learn a.learn-card), [data-weekend-learn-slot]):has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:0 16px!important; margin-top:20px!important; padding:18px 0!important; align-items:center!important; }
+  html body#tt-body-index .site-footer:is(:has(.site-footer-learn a.learn-card), [data-weekend-learn-slot]):has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:0 16px!important; margin-top:0!important; padding:18px 0!important; align-items:center!important; }
   html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) :is(a,button) { display:flex!important; align-items:center; min-height:42px; padding:0!important; font-size:13px!important; justify-content:center; text-align:center; white-space:nowrap; }
   html body#tt-body-index .site-footer:has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) a::after { display:none!important; }
   html body#tt-body-index .site-footer:has(.site-footer-company) > .site-footer-company { gap:16px!important; margin-top:0!important; padding:24px 0 28px!important; align-items:flex-start!important; }
@@ -8233,6 +8237,8 @@ html:not(.dark) body .ticker-badge.ticker-flat { color:#717985!important; }
   html body .site-footer-company .footer-company-copy strong { font-size:14px!important; }
 }
 
+/* PC 두 칸 배치에서는 회사 칸에만 반쪽 선이 남으므로 뺀다. */
+@media(min-width:1101px) { html body#tt-body-index .site-footer:has(.site-footer-company) > .site-footer-company { border-top:0!important; } }
 html body .footer-falcon-logo { display:block; width:80px; height:80px; object-fit:contain; border-radius:0; flex:none; }
 html body .footer-company-copy { min-width:0; font:400 14px/1.8 var(--font-ui)!important; color:rgba(var(--np-ink),.65)!important; }
 html body .footer-company-copy strong { display:block; font:600 16px/1.8 var(--font-ui)!important; color:rgb(var(--np-ink))!important; }
