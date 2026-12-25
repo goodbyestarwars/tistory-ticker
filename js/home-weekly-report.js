@@ -6,8 +6,10 @@
   'use strict';
 
   var API_URL = 'https://goodbyestar.cloud/weekly-report';
-  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261210-news-summary';
+  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261225-weekly-analysis';
   var LOCAL_CACHE_KEY = 'tistoryTicker:weeklyReport:v5';
+  var ANALYSIS_URL = 'https://goodbyestar.cloud/weekly-analysis';
+  var ANALYSIS_CACHE_KEY = 'tistoryTicker:weeklyAnalysis:v1';
   var GOLD_FALLBACK_URL = 'https://goodbyestar.cloud/futures?interval=day&days=365&symbols=GOLD';
   var FETCH_TIMEOUT_MS = 8000;
   var STYLE_TIMEOUT_MS = 2000;
@@ -1150,6 +1152,81 @@
     if (readingWide.addEventListener) readingWide.addEventListener('change', function () { syncContent(); });
   }
 
+  /* ───────── 주간 분석(2026-12-25): 숫자를 늘어놓지 않고 "그래서 무슨 뜻인가"에 답한다. 문장과 판단은 /weekly-analysis가 소유하고 여기서는 그리기만 한다. ───────── */
+  function toneClass(tone) { return tone === 'up' ? 'is-up' : tone === 'down' ? 'is-down' : 'is-flat'; }
+  function analysisFacts(facts) {
+    if (!facts || !facts.length) return '';
+    return '<dl class="wa-facts" data-count="' + facts.length + '">' + facts.map(function (f) {
+      return '<div><dt>' + escapeHtml(f.label) + '</dt><dd class="' + toneClass(f.tone) + '">' + escapeHtml(f.value) + '</dd></div>';
+    }).join('') + '</dl>';
+  }
+  function analysisBars(bars) {
+    if (!bars || !bars.length) return '';
+    var max = Math.max.apply(null, bars.map(function (b) { return Math.abs(b.value); })) || 1;
+    return '<ul class="wa-bars" aria-label="업종별 주간 등락률">' + bars.map(function (b) {
+      return '<li><span>' + escapeHtml(b.name) + '</span><i aria-hidden="true"><em class="' + (b.value < 0 ? 'is-down' : 'is-up') + '" style="width:' + Math.max(2, Math.abs(b.value) / max * 100).toFixed(1) + '%"></em></i><b class="' + signClass(b.value) + '">' + signed(b.value, 1) + '</b></li>';
+    }).join('') + '</ul>';
+  }
+  function analysisRecord(record) {
+    if (!record) return '';
+    var row = function (label, rate, own) { return '<div><span>' + label + '</span><i aria-hidden="true"><em' + (own ? ' class="is-own"' : '') + ' style="width:' + rate + '%"></em></i><b>' + rate + '%</b></div>'; };
+    return '<div class="wa-record"><strong>다음 주에 코스피가 오른 비율</strong>' + row('비슷한 주', num(record.rate) || 0, true) + row('평소', num(record.base) || 0) + '<p>' + escapeHtml(record.text) + '</p></div>';
+  }
+  function analysisCard(card, wide) {
+    var bars = analysisBars(card.bars);
+    return '<article class="wd-panel wa-card' + (wide || bars ? ' is-wide' : '') + '" data-wa-card="' + escapeHtml(card.key) + '"><span class="wa-label">' + escapeHtml(card.label) + '</span><h4>' + escapeHtml(card.question) + '</h4><p class="wa-answer">' + escapeHtml(card.answer) + '</p>'
+      + '<div class="wa-body">' + (card.facts && card.facts.length || card.note ? '<div>' + analysisFacts(card.facts) + (card.note ? '<p class="wa-note">' + escapeHtml(card.note) + '</p>' : '') + '</div>' : '') + bars + '</div>'
+      + (card.meaning ? '<p class="wa-meaning"><b>그래서</b>' + escapeHtml(card.meaning) + '</p>' : '') + analysisRecord(card.record) + '</article>';
+  }
+  function analysisMarkup(data) {
+    var week = data.week || {}, narrow = 0;
+    var cards = (data.cards || []).map(function (card, i, all) {
+      // 두 칸씩 채운다. 짝이 없는 카드는 한 줄을 다 쓴다.
+      var alone = !(card.bars && card.bars.length) && narrow % 2 === 0 && (!all[i + 1] || !!(all[i + 1].bars && all[i + 1].bars.length));
+      narrow = card.bars && card.bars.length || alone ? 0 : narrow + 1;
+      return analysisCard(card, alone);
+    }).join('');
+    return '<header class="wd-panel wa-lead"><span class="wa-label">' + escapeHtml(dateLabel(week.start) + '–' + dateLabel(week.lastTradingDay)) + ' 주간 분석</span><h3 class="ui-section-title">' + escapeHtml(data.title) + '</h3><ul>' + (data.lead || []).map(function (line) { return '<li>' + escapeHtml(line) + '</li>'; }).join('') + '</ul></header>'
+      + '<div class="wa-grid">' + cards + '</div>'
+      + (data.quiet && data.quiet.length ? '<section class="wd-panel wa-quiet"><h4 class="ui-section-title">이번 주에는 덜 중요했던 것</h4><ul>' + data.quiet.map(function (q) {
+        return '<li><b>' + escapeHtml(q.name) + '</b> ' + escapeHtml(q.value) + ' <span>' + escapeHtml(q.reason) + '. 평소 한 주 폭은 ' + escapeHtml(q.usual) + '입니다' + (q.date && q.date < week.lastTradingDay ? '(' + escapeHtml(dateLabel(q.date)) + '까지)' : '') + '.</span></li>';
+      }).join('') + '</ul></section>' : '')
+      + (data.watch && data.watch.length ? '<section class="wd-panel wa-watch"><h4 class="ui-section-title">' + escapeHtml(dateLabel(week.next)) + '에 시작하는 주, 이것만 보세요</h4><ol>' + data.watch.map(function (w) {
+        return '<li><b>' + escapeHtml(w.title) + '</b><p>' + escapeHtml(w.text) + '</p></li>';
+      }).join('') + '</ol></section>' : '')
+      + '<p class="wa-basis">국내 ' + escapeHtml(dateLabel(data.asOf && data.asOf.domestic)) + ' · 미국 ' + escapeHtml(dateLabel(data.asOf && data.asOf.us)) + ' 종가 기준. ' + escapeHtml(data.basis) + '</p>';
+  }
+  function analysisNotice(text) { return '<div class="wd-panel wa-lead"><span class="wa-label">주간 분석</span><p class="wd-empty">' + text + '</p></div>'; }
+  var analysisMemo = null;
+  function loadAnalysis(root, week) {
+    var mount = root.querySelector('[data-hwr-analysis]');
+    if (!mount) return;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(ANALYSIS_CACHE_KEY) || 'null'); } catch (error) { saved = null; }
+    // 지난주 분석을 이번 주 것처럼 보이지 않게, 같은 주에 저장한 것만 먼저 그린다.
+    var usable = saved && saved.week && week && saved.week.end === week.end;
+    if (usable) mount.innerHTML = analysisMarkup(saved);
+    if (!analysisMemo || Date.now() - analysisMemo.t > 300000) {
+      analysisMemo = {t:Date.now(), promise:global.NineHttp.json(ANALYSIS_URL, {timeoutMs:25000, fetchOptions:{cache:'no-store'}})};
+    }
+    var request = analysisMemo.promise;
+    request.then(function (payload) {
+      var data = payload && payload.data;
+      if (!data || data.status !== 'ok') {
+        analysisMemo = null;
+        if (!usable && mount.isConnected !== false) mount.innerHTML = analysisNotice(data && data.status === 'pending' ? '마지막 거래일 자료를 모으는 중입니다. 다 모이면 분석을 보여드립니다.' : '주간 분석을 만들지 못했습니다. 아래 숫자는 그대로 볼 수 있습니다.');
+        return;
+      }
+      try { localStorage.setItem(ANALYSIS_CACHE_KEY, JSON.stringify(data)); } catch (error) { /* 저장이 막혀도 화면은 그린다. */ }
+      mount.innerHTML = analysisMarkup(data);
+    }).catch(function (error) {
+      analysisMemo = null;
+      // 화면(Pages)이 서버보다 먼저 반영된 동안에는 주소가 없다(404). 오류 안내 대신 칸을 숨기고 기존 숫자 화면으로 둔다.
+      if (!usable && error && Number(error.status) === 404) { mount.hidden = true; return; }
+      if (!usable) mount.innerHTML = analysisNotice('주간 분석을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.');
+    });
+  }
+
   function render(root, payload) {
     var data = payload && payload.data ? payload.data : payload || {}, indices = data.indices || [];
     if (newsCarousel) { newsCarousel.destroy(); newsCarousel = null; }
@@ -1160,12 +1237,14 @@
     }).join('');
     var indexTitleIcon = global.NineUI.icon('market', 'wd-index-title-icon');
     root.innerHTML = '<header class="wd-header" hidden><div class="wd-header-copy"><span class="wd-badge">MARKET CLOSED</span><h2>시장도 잠시 쉬어가요</h2><p>' + (restReasonText(new Date()) ? '<b>' + escapeHtml(restReasonText(new Date())) + '</b><br>' : '') + '한 주를 돌아보고, 다음 거래를 준비하세요.</p></div>' + sleepArtMarkup() + countdownMarkup() + '<dl><div><dt>이번 주 마감</dt><dd>' + escapeHtml(bannerDate(data.week && (data.week.lastTradingDay || data.week.end))) + '</dd></div><div><dt>다음 거래 시작일</dt><dd data-wd-next-trading>' + escapeHtml(nextTradingDay()) + '</dd></div></dl></header>'
+      + '<section class="wd-analysis" data-hwr-analysis aria-label="주간 분석">' + analysisNotice('이번 주 분석을 준비하고 있습니다.') + '</section>'
       + '<section class="wd-index-section"><div class="wd-section-head"><h3>' + indexTitleIcon + ' 주요 지수</h3><a href="/pages/kospi-futures">전체 지수 보기 →</a></div><dl class="wd-rate-grid wd-indices-values" aria-label="주요 지수 · 직전 주 종가 대비">' + indexCards + '</dl></section>'
       + '<div class="wd-grid wd-market-overview"><section class="wd-panel wd-commodities" data-hwr-commodities>' + panelHeading('원유·금', '쉬는 동안 확인할 주요 원자재 · USD') + '<p class="wd-empty">시세 확인 중</p></section>'
       + '<section class="wd-panel wd-calendar" data-hwr-schedule><div class="hwr-card-title">' + panelHeading(scheduleWindow(new Date()).title, '월~토 · 날짜·시각 KST · 미국 실적은 현지 발표일 병기') + '<span>캘린더 연결 중</span></div>' + scheduleList(data.schedule) + '<p class="wd-note">국내 공시·미국 S&amp;P 100 실적·미국 주요 경제지표·등록 캘린더의 확인된 일정입니다. 미발표·미수집 일정은 포함되지 않습니다.</p><a class="wd-more" href="/page/stock-calendar">전체 캘린더 →</a></section>'
       + '<div class="wd-live-panel" data-hwr-live><p class="wd-empty">가상자산·바이낸스 선물 시세 확인 중</p></div></div>'
       + '<section class="wd-news-section" data-hwr-themes>' + newsPanelHeading('뉴스로 살펴보는 테마와 주요 종목') + '<p class="wd-empty">뉴스 확인 중</p></section>'
       + '<div class="wd-reading" aria-label="시장 이야기와 이야기 시리즈"><section class="wd-panel" data-wd-briefing hidden></section><section class="wd-panel" data-wd-stories hidden></section></div>';
+    loadAnalysis(root, data.week);
     loadNextWeekCalendar(root, data.week && data.week.end);
     loadWeekendLive(root, data.week && data.week.end);
     loadWeekendThemes(root);

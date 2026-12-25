@@ -1194,3 +1194,54 @@ html.dark .weekend-dashboard .wd-flip-clock {
   @media(max-width:1000px) { html body #homeWeeklyReport .wd-indices-values { grid-template-columns:repeat(3,minmax(0,1fr))!important; } }
   @media(max-width:767px) { html body #homeWeeklyReport .wd-indices-values { grid-template-columns:repeat(2,minmax(0,1fr))!important; } }
 }
+
+/* ==========================================================================
+   주간 분석(2026-12-25): 질문 → 답 → 근거 → 그래서. 색은 상승·하락 숫자에만 쓴다.
+   ========================================================================== */
+.weekend-dashboard .wd-analysis { display: grid; gap: var(--ui-section-gap); min-width: 0; }
+.weekend-dashboard .wa-label { display: block; color: var(--wd-sub); font-size: 12px; font-weight: 600; }
+/* 제목 글꼴·굵기는 공통 .ui-section-title이 정한다. 이번 주 결론만 페이지 제목 크기로 쓴다. */
+.weekend-dashboard .wa-lead { --ui-section-size: var(--ui-title-size,24px); }
+html body #homeWeeklyReport .wa-lead h3 { margin: 6px 0 14px; color: var(--wd-text); word-break: keep-all; }
+.weekend-dashboard .wd-analysis :is(ul,ol) { margin: 0; padding: 0; list-style: none; }
+.weekend-dashboard .wa-lead li { padding: 8px 0; border-top: 1px solid var(--wd-line); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.weekend-dashboard .wa-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--ui-section-gap); }
+.weekend-dashboard .wa-card { display: flex; flex-direction: column; gap: 12px; }
+.weekend-dashboard .wa-card.is-wide { grid-column: 1 / -1; }
+html body #homeWeeklyReport .wa-card h4 { margin: -6px 0 0; color: var(--wd-sub); font: 600 15px/1.5 var(--font-ui); word-break: keep-all; }
+html body #homeWeeklyReport :is(.wa-quiet,.wa-watch) h4 { margin: 0 0 var(--ui-paragraph-gap); color: var(--wd-text); }
+.weekend-dashboard .wd-analysis p { margin: 0; word-break: keep-all; overflow-wrap: anywhere; }
+html body #homeWeeklyReport .wa-answer { color: var(--wd-text); font: 700 var(--ui-section-size,17px)/1.55 var(--font-ui); }
+.weekend-dashboard .wa-body { display: grid; gap: 14px; }
+.weekend-dashboard .wa-card.is-wide .wa-body:has(.wa-facts):has(.wa-bars) { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 32px; align-items: start; }
+.weekend-dashboard .wa-facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(104px,1fr)); gap: 12px 16px; margin: 0; }
+.weekend-dashboard .wa-facts dt { color: var(--wd-sub); font-size: 12px; }
+.weekend-dashboard .wa-facts dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; white-space: nowrap; }
+.weekend-dashboard .wa-note { padding-top: 10px; color: var(--wd-sub); font-size: 12px; }
+.weekend-dashboard .wa-bars li { display: grid; grid-template-columns: minmax(0,9em) minmax(0,1fr) 4.2em; gap: 10px; align-items: center; padding: 4px 0; font-size: 13px; }
+.weekend-dashboard .wa-bars b { text-align: right; font-weight: 600; }
+.weekend-dashboard .wd-analysis i { display: block; height: 8px; border-radius: 999px; background: var(--ui-panel-surface); overflow: hidden; }
+.weekend-dashboard .wd-analysis i > em { display: block; height: 100%; border-radius: inherit; background: var(--wd-line); }
+.weekend-dashboard .wa-bars em.is-up { background: var(--chart-ohlc-fill-up); }
+.weekend-dashboard .wa-bars em.is-down { background: var(--chart-ohlc-fill-down); }
+.weekend-dashboard .wa-meaning { padding-top: 12px; border-top: 1px solid var(--wd-line); font-size: 14px; line-height: 1.65; }
+.weekend-dashboard .wa-meaning > b { margin-right: 8px; }
+.weekend-dashboard .wa-record { display: grid; gap: 5px; margin-top: auto; padding: 12px 14px; border: 1px solid var(--wd-line); border-radius: var(--ui-radius-inner); font-size: 12px; }
+.weekend-dashboard .wa-record > div { display: grid; grid-template-columns: 5em minmax(0,1fr) 3em; gap: 10px; align-items: center; }
+.weekend-dashboard .wa-record > div > b { text-align: right; }
+.weekend-dashboard .wa-record em.is-own { background: var(--wd-sub); }
+.weekend-dashboard .wa-record p { color: var(--wd-sub); line-height: 1.6; }
+.weekend-dashboard .wa-quiet li { padding: 5px 0; font-size: 13px; }
+.weekend-dashboard .wa-quiet span { color: var(--wd-sub); }
+.weekend-dashboard .wa-watch ol { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 32px; }
+.weekend-dashboard .wa-watch li { padding-top: 12px; border-top: 1px solid var(--wd-line); }
+.weekend-dashboard .wa-watch li b { font-size: 15px; }
+.weekend-dashboard .wa-watch li p { margin-top: 4px; font-size: 13px; line-height: 1.6; }
+.weekend-dashboard .wa-basis { color: var(--wd-sub); font-size: 12px; }
+.weekend-dashboard .wd-analysis .is-up { color: var(--num-up); }
+.weekend-dashboard .wd-analysis .is-down { color: var(--num-down); }
+@media (max-width: 767px) {
+  .weekend-dashboard :is(.wa-grid,.wa-watch ol) { grid-template-columns: minmax(0,1fr); }
+  .weekend-dashboard .wa-facts:is([data-count="3"],[data-count="6"]) { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 8px; }
+  .weekend-dashboard .wa-card.is-wide .wa-body:has(.wa-facts):has(.wa-bars) { grid-template-columns: minmax(0,1fr); gap: 14px; }
+}

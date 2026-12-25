@@ -15,7 +15,7 @@ MAIN = os.path.join(os.path.dirname(__file__), '..', 'scripts', 'cloud-vm', 'mai
 PUBLIC_PATHS = ['/health', '/auth/google/me', '/access-policy', '/fx-rates',
                 '/fx-rates/history', '/domestic-market-indicators', '/domestic-market-indicators/chart',
                 '/kofia-market', '/earnings-calendar', '/morning-briefing', '/ai-comments', '/crypto-news',
-                '/foreign-news', '/domestic-news', '/naver-news', '/weekly-report', '/weekend-us-themes',
+                '/foreign-news', '/domestic-news', '/naver-news', '/weekly-report', '/weekly-analysis', '/weekend-us-themes',
                 '/domestic-disclosures']
 RESTRICTED_PATHS = ['/quote', '/us-search', '/ohlc/005930', '/investor-flow/005930', '/pattern-scan',
                     '/market-board', '/order-book/005930', '/investor-trend/history', '/market-temp',
