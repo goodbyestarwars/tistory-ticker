@@ -3,7 +3,7 @@ require('./helpers/common_runtime');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve();};
 function marketFixture(){
-  let now=0, listed=true, malformed=false;
+  let now=0, listed=true, malformed=false, extra=[];
   const calls=[];
   const window={},document={readyState:'loading',addEventListener(){},documentElement:{classList:{contains:()=>false}}};
   const context={window,document,URL,AbortController,setTimeout,clearTimeout,Date:class extends Date{static now(){return now;}},
@@ -15,7 +15,7 @@ function marketFixture(){
         {symbol:'KODEX200USDT',status:'TRADING',quoteAsset:'USDT',contractType:'PERPETUAL'},
         {symbol:'SKHYNIXUSDT',status:'SETTLING',quoteAsset:'USDT',contractType:'TRADIFI_PERPETUAL'},
         {symbol:'NAVERUSDT',status:'TRADING',quoteAsset:'USDC',contractType:'TRADIFI_PERPETUAL'},
-        {symbol:'OTHERUSDT',status:'TRADING',quoteAsset:'USDT',contractType:'PERPETUAL'}]};
+        {symbol:'OTHERUSDT',status:'TRADING',quoteAsset:'USDT',contractType:'PERPETUAL'}].concat(extra)};
       else if(url.includes('/klines'))data=[[1,0,0,0,100],[2,0,0,0,101]];
       else if(url.includes('/premiumIndex'))data={markPrice:'164',lastFundingRate:'.0001'};
       else if(url.includes('/ticker/price'))data={symbol,price:'164.125',time:100};
@@ -23,7 +23,7 @@ function marketFixture(){
       return{ok:true,json:async()=>data};
     }};
   vm.runInNewContext(fs.readFileSync('js/overnight-market.js','utf8'),context);
-  return {api:window.OvernightMarket.cryptoTools,calls,time:n=>{now=n;},delist:()=>{listed=false;},malformed:b=>{malformed=b;}};
+  return {api:window.OvernightMarket.cryptoTools,calls,time:n=>{now=n;},delist:()=>{listed=false;},malformed:b=>{malformed=b;},extra:rows=>{extra=rows;}};
 }
 test('compact shared client validates listings/units, dedupes and fetches only current quotes',async()=>{
   const f=marketFixture(),a=f.api.fetchTokens({quotesOnly:true}),b=f.api.fetchTokens({quotesOnly:true});
@@ -38,6 +38,13 @@ test('compact shared client validates listings/units, dedupes and fetches only c
   assert.equal(f.calls.filter(u=>u.endsWith('/exchangeInfo')).length,1);
   f.time(3600000);f.delist();const changed=await f.api.fetchTokens({quotesOnly:true});
   assert.deepEqual(Array.from(changed.symbols,p=>p[0]),['KODEX200USDT']);
+});
+test('new Korean listings appear by themselves; the three overseas products come last',async()=>{
+  const f=marketFixture(),row=(symbol,underlyingType)=>({symbol,underlyingType,status:'TRADING',quoteAsset:'USDT',contractType:'TRADIFI_PERPETUAL'});
+  f.extra([row('KORUUSDT','EQUITY'),row('EWYUSDT','EQUITY'),row('KAKAOUSDT','KR_EQUITY'),row('SAMSUNGUSDT','KR_EQUITY'),row('TSLAUSDT','EQUITY')]);
+  const {symbols}=await f.api.fetchTokens({quotesOnly:true});
+  assert.deepEqual(Array.from(symbols,p=>p[0]),['SAMSUNGUSDT','KODEX200USDT','KAKAOUSDT','EWYUSDT','KORUUSDT']);
+  assert.equal(symbols[2][1],'KAKAO');assert.match(symbols[4][2],/3배/);
 });
 test('failed listing validation recovers without assuming that an old symbol is still trading',async()=>{
   const f=marketFixture();f.malformed(true);await assert.rejects(f.api.fetchTokens({quotesOnly:true}),/listings/);

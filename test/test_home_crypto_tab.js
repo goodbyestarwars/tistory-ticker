@@ -15,7 +15,7 @@ function fixture(market,store={}){
   const state={market,calls:0,candles:[],store},window={CryptoMarket:{fetchKrwMarket:()=>{state.calls++;return state.market();},fetchTokenQuotes:()=>state.tokens?state.tokens():new Promise(()=>{})},NineHttp:{json:async url=>{const m=url.match(/api\.bithumb\.com\/v1\/candles\/days\?market=KRW-(\w+)&count=31$/);assert.ok(m,url);state.candles.push(m[1]);return candles(m[1]);}}};
   const context={window,document,localStorage:{getItem:k=>store[k]===undefined?null:store[k],setItem:(k,v)=>{store[k]=String(v);}},URL,AbortController,setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{intervals.push(fn);return 1;},clearInterval(){},fetch:()=>{throw Error('unexpected request');}};
   vm.runInNewContext(fs.readFileSync('js/home-weekly-report.js','utf8').replace(EXPORT,'global.HomeWeeklyReport = {live:loadWeekendLive,render:render,rows:coinBoardRows};'),context);
-  return {api:window.HomeWeeklyReport,mount,root,document,intervals,state};
+  return {window,api:window.HomeWeeklyReport,mount,root,document,intervals,state};
 }
 const ROWS=[{symbol:'BTC',name:'비트코인',price:66845000,changeRate:1.03,tradeValue:167500000000},
   {symbol:'XCN',name:'오닉스코인',price:5.76,changeRate:-12.33,tradeValue:95100000000},
@@ -58,23 +58,40 @@ test('market module reads every Bithumb KRW coin in batches, shares requests and
   now+=30000;broken=true;await assert.rejects(M.fetchKrwMarket());
   broken=false;assert.equal((await M.fetchKrwMarket()).rows.length,229);
 });
-test('coin rows open the shared chart and names are escaped',()=>{
-  const src=fs.readFileSync('js/home-weekly-report.js','utf8'),chart=fs.readFileSync('js/crypto-chart.js','utf8');
-  assert.match(src,/chart\.mount\(host, symbol, \{name:[^\n]*source: 'bithumb'/);
-  const window={NineAsset:{base:''}};let opened=null;
-  const host={hidden:true,innerHTML:'',querySelector:()=>null,querySelectorAll:()=>[]};
-  window.NineHttp={json:url=>{opened=opened||url;return new Promise(()=>{});}};
-  vm.runInNewContext(chart,{window,document:{},setInterval(){},clearInterval(){},setTimeout(){},fetch:()=>{throw Error('no upbit');}});
-  window.NineCryptoChart.mount(host,'UP2',{name:'<b>업</b>',source:'bithumb',period:'day'});
-  assert.equal(opened,'https://api.bithumb.com/v1/candles/days?market=KRW-UP2&count=200');assert.doesNotMatch(host.innerHTML,/<b>업/);
-  host.innerHTML='';window.NineCryptoChart.mount(host,'UP2');assert.equal(host.innerHTML,'','차트검색 기본 경로는 등록된 코인만');
+test('coins open in the stock chart page; visitors without that page get no link',async()=>{
+  const f=fixture(async()=>({rows:ROWS,at:0}));await f.api.live(f.root);await flush();
+  assert.match(f.mount.innerHTML,/<a class="wd-cb-name" href="\/page\/stock-search\?code=CRYPTO%3ABTC&#?\w+;name=%EB%B9%84/);
+  assert.match(f.mount.innerHTML,/code=CRYPTO%3AUP2[^"]*%3CUP2%3E"/);assert.doesNotMatch(f.mount.innerHTML,/data-coin-chart/);
+  const g=fixture(async()=>({rows:ROWS,at:0}));g.window.NineAccess={menuAllowsHref:()=>false};await g.api.live(g.root);await flush();
+  assert.match(g.mount.innerHTML,/<span class="wd-cb-name"><strong>비트코인/);assert.doesNotMatch(g.mount.innerHTML,/stock-search/);
+});
+function chartFixture(json){
+  const nodes={},host={hidden:true,innerHTML:'',querySelector:s=>nodes[s]=nodes[s]||{textContent:''}},urls=[],mounted=[],quotes=[];
+  const window={StockSearchChart:{mount:o=>{mounted.push(o);return Promise.resolve();},updateQuote:(c,q)=>quotes.push([c,q])}};
+  window.NineHttp={json:async url=>{urls.push(url);return json(url);}};
+  vm.runInNewContext(fs.readFileSync('js/crypto-chart.js','utf8'),{window,document:{hidden:false,body:{contains:()=>true}},setInterval:()=>1,clearInterval(){}});
+  return {api:window.NineCryptoChart,host,nodes,urls,mounted,quotes};
+}
+const bar=(kst,price)=>({candle_date_time_kst:kst,opening_price:price,high_price:price,low_price:price,trade_price:price,candle_acc_trade_volume:2});
+test('coin chart hands Bithumb candles to the shared stock chart and never leaves a hole',async()=>{
+  let bad=false;const f=chartFixture(url=>{
+    if(/ticker/.test(url))return [{trade_price:0.0123,signed_change_rate:-.05}];
+    const to=(url.match(/&to=([^&]*)/)||[])[1];if(!to)return [bar('2026-12-26T00:00:00',3),bar('2026-12-25T00:00:00',2)];
+    f.n=(f.n||0)+1;if(bad&&f.n===2)throw Error('500');return [bar('2026-12-25T00:00:00',9),bar('2020-01-'+String(20-f.n).padStart(2,'0')+'T00:00:00',1)];});
+  await f.api.mount(f.host,'UP2',{name:'<b>업</b>'});await flush();
+  assert.doesNotMatch(f.host.innerHTML,/<b>업/);assert.equal(f.mounted[0].key,'CRYPTO:UP2');assert.ok(f.urls.every(u=>/^https:\/\/api\.bithumb\.com\/v1\//.test(u)));
+  assert.deepEqual([f.quotes[0][0],f.quotes[0][1].price,f.quotes[0][1].changeRate],['CRYPTO:UP2',.0123,-5]);assert.equal(f.nodes['[data-crypto-price]'].textContent,'0.0123원');
+  const all=await f.mounted[0].load('daily');assert.equal(all.length,11);assert.equal(all[10].date,'2026-12-26');assert.equal(all[0].date,'2020-01-11');
+  bad=true;f.n=0;assert.equal((await f.mounted[0].load('daily')).length,3,'실패한 쪽 앞까지만 쓴다');
+  const minute=await f.mounted[0].load('minute','5');assert.equal(minute.at(-1).date,Date.parse('2026-12-26T00:00:00Z')/1000);assert.match(f.urls.at(-1),/minutes\/5\?market=KRW-UP2&count=200&to=/);
+  const before=f.urls.length;await f.api.mount(f.host,'../x');assert.equal(f.urls.length,before);
 });
 test('switch label is 가상자산 while the stored selection value stays closed',()=>{
   const main=fs.readFileSync('js/skin-main.js','utf8');
   assert.match(main,/data-home-market-switch="closed"[^\n]*?<span>가상자산<\/span><\/button>/);assert.doesNotMatch(main,/<span>휴장<\/span>/);
 });
 function board(tokens,rows=ROWS,store){
-  const slots={};['[data-coin-strip]','[data-token-list]','[data-coin-list]','[data-coin-chart]'].forEach(k=>{slots[k]={innerHTML:'',hidden:k==='[data-coin-chart]',contains:()=>false,querySelector:()=>null};});
+  const slots={};['[data-coin-strip]','[data-token-list]','[data-coin-list]'].forEach(k=>{slots[k]={innerHTML:'',hidden:false,contains:()=>false,querySelector:()=>null};});
   const f=fixture(async()=>({rows,at:0}),store);f.mount.querySelector=s=>slots[s]||null;f.state.tokens=tokens;return Object.assign(f,{slots});
 }
 test('Korean stocks on Binance show USDT prices, keep the last value as 지연 and never wait for or block coins',async()=>{
@@ -87,13 +104,13 @@ test('Korean stocks on Binance show USDT prices, keep the last value as 지연 a
   f.state.tokens=async()=>{throw Error('451');};await f.api.live(f.root);await flush();html=f.slots['[data-token-list]'].innerHTML;
   assert.match(html,/165\.5/);assert.match(html,/지연</);assert.match(html,/갱신 지연/);assert.match(f.slots['[data-coin-list]'].innerHTML,/66,845,000/);
 });
-test('top strip holds coins only, works for guests, and the big chart opens on press',async()=>{
+test('top strip holds coins only, and the big bitcoin cell has no link',async()=>{
   const f=board(async()=>({symbols:[],items:[]}));await f.api.live(f.root);await flush();const strip=f.slots['[data-coin-strip]'].innerHTML;
-  assert.match(f.mount.innerHTML,/data-coin-strip[\s\S]*data-coin-chart[^>]*hidden[\s\S]*wd-market-pair"><div data-token-list><\/div><div data-coin-list><\/div><\/section>/);
+  assert.match(f.mount.innerHTML,/data-coin-strip[^>]*><\/section><section class=\"wd-panel wd-market-pair"><div data-token-list><\/div><div data-coin-list><\/div><\/section>/);
   assert.equal((strip.match(/class="wd-cs-item/g)||[]).length,10);assert.match(strip,/비트코인<\/b><strong>66,845,000<\/strong><em class="is-up">\+681,484 \(1\.03%\)/);
   assert.match(strip,/이더리움<\/b><strong>-<\/strong><em class="[^"]*">-</);assert.doesNotMatch(strip,/나스닥|코스피|S&P/);
   assert.match(strip,/<polyline/);
-  assert.match(strip,/^<div class="wd-cs-item is-main"[\s\S]*?비트코인[\s\S]*?<\/div><button/);assert.doesNotMatch(strip,/data-coin="BTC"/);assert.equal(f.slots['[data-coin-chart]'].hidden,true);
+  assert.match(strip,/^<div class="wd-cs-item is-main"[\s\S]*?비트코인[\s\S]*?<\/div><a /);assert.doesNotMatch(strip,/data-coin="BTC"/);
   assert.doesNotMatch(fs.readFileSync('js/skin-main.js','utf8'),/HomeIndexTicker/);
 });
 test('strip keeps five fixed coins and picks five by 30-day median trade value once a day',async()=>{

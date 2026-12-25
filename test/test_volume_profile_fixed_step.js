@@ -14,6 +14,8 @@ const api = new Function(src.slice(from, to).replace(/^\s*function publishVolume
 assert.equal(api.vpFixedStep(179300, false), 500, '18만원대는 500원');
 assert.equal(api.vpFixedStep(72000, false), 100);
 assert.equal(api.vpFixedStep(5200, false), 10);
+assert.equal(api.vpFixedStep(100000000, false, true), 200000, '코인은 1·2·5 단위');
+assert(Math.abs(api.vpFixedStep(0.0123, false, true) - 0.00005) < 1e-12);
 assert.equal(api.vpFixedStep(1500, false), 5);
 assert.equal(api.vpFixedStep(650000, false), 1000);
 assert.equal(api.vpFixedStep(180, true), 0.5, '미국 180달러는 0.5달러');
