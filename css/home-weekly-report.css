@@ -227,7 +227,7 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
    06. 가상자산 · 가격 · 보조 안내
    ========================================================================== */
 
-/* 업비트 원화 시세판(2026-12-25). 넓으면 두 단, 좁으면 한 단. 순서는 위에서 아래로 읽는다. */
+/* 빗썸 원화 시세판(2026-12-25). 넓으면 두 단, 좁으면 한 단. 순서는 위에서 아래로 읽는다. */
 .weekend-dashboard .wd-live-panel { container: wd-coins / inline-size; }
 .weekend-dashboard .wd-cb-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 10px; }
 .weekend-dashboard .wd-cb-top small { font-size: 12px; }

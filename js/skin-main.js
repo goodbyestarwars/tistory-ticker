@@ -2763,7 +2763,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         market: 'closed',
         title: '가상자산',
         live: '24시간 거래',
-        subtitle: '업비트 원화 시세',
+        subtitle: '빗썸 원화 시세',
         keys: [],
         labels: []
       };
