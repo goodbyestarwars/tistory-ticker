@@ -19,7 +19,7 @@ class StockChartToolbarTest(unittest.TestCase):
         self.assertEqual(3, js.count('class="ss-drawing-tools"'))
         stock = js[js.index("+ '<div class=\"ss-chart-tabs\">'"):]
         labels = ('>일봉</button>', '>주봉</button>', '>월봉</button>', '>분봉</button>',
-                  '>메모</button>', '>직선</button>', '>동그라미</button>', '>박스</button>',
+                  '>직선</button>', '>동그라미</button>', '>박스</button>',
                   '>가로선</button>', '>측정</button>', '>연필</button>', '>지우기</button>')
         positions = [stock.index(label) for label in labels]
         self.assertEqual(sorted(positions), positions)

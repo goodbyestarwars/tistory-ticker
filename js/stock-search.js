@@ -45,7 +45,7 @@
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
   var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261208-live-trend';
-  var CHART_OPTIONAL = ['drawing', 'memo', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
+  var CHART_OPTIONAL = ['drawing', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
   var CONTAINER_SELECTOR = '#stock-search';
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
   var MAX_RESULTS = 30;
@@ -238,7 +238,6 @@
   var lwcCloudCleanup = null;
   var lwcSrCleanup = null;
   var lwcVolumePane = null;
-  var memoCtl = null;
   var lwcRsiZonesCleanup = null;
   var lwcPaneLabelsCleanup = null;
   var lwcDivergenceCleanup = null;
@@ -893,7 +892,6 @@
       + '<div class="ss-minute-scope-wrap" data-minute-scope-wrap hidden>' + minuteScopeControlHtml() + '</div>'
       + '<div class="ss-drawing-tools">'
       + '<div class="nine-chart-drawing-segment" role="group" aria-label="그리기 도구">'
-      + '<button type="button" class="ss-memo-toggle" aria-pressed="false" title="차트의 봉을 눌러 메모를 남깁니다(일·주·월봉)">메모</button>'
       + '<button type="button" class="ss-draw-toggle" aria-pressed="false">직선</button>'
       + '<button type="button" class="ss-circle-toggle" aria-pressed="false">동그라미</button>'
       + '<button type="button" class="ss-box-toggle" aria-pressed="false">박스</button>'
@@ -2441,19 +2439,6 @@
         if (lwcVolumePane && typeof lwcVolumePane.setMultiples === 'function') lwcVolumePane.setMultiples(state.volumeMultipleEnabled);
       };
     }
-    var memoButton = container.querySelector('.ss-memo-toggle');
-    if (memoButton && memoButton.getAttribute('data-memo-wired') !== '1') {
-      memoButton.setAttribute('data-memo-wired', '1');
-      memoButton.onclick = function () {
-        if (state.timeframe === 'minute') { memoButton.title = '분봉에서는 일·주·월봉에서 메모해 주세요.'; return; }
-        if (!memoCtl) return;
-        var on = !memoCtl.isMode();
-        if (on && drawingCtl) drawingCtl.setMode(null);
-        memoCtl.setMode(on);
-        memoButton.classList.toggle('is-active', on);
-        memoButton.setAttribute('aria-pressed', on ? 'true' : 'false');
-      };
-    }
     // 그리기 도구 단추는 차트를 그릴 때마다 chart-drawing 이 새 컨트롤러에 연결한다.
   }
 
@@ -2856,7 +2841,6 @@
       + '<div class="ss-minute-scope-wrap" data-minute-scope-wrap hidden>' + minuteScopeControlHtml() + '</div>'
       + '<div class="ss-drawing-tools">'
       + '<div class="nine-chart-drawing-segment" role="group" aria-label="그리기 도구">'
-      + '<button type="button" class="ss-memo-toggle" aria-pressed="false" title="차트의 봉을 눌러 메모를 남깁니다(일·주·월봉)">메모</button>'
       + '<button type="button" class="ss-draw-toggle" aria-pressed="false">직선</button>'
       + '<button type="button" class="ss-circle-toggle" aria-pressed="false">동그라미</button>'
       + '<button type="button" class="ss-box-toggle" aria-pressed="false">박스</button>'
@@ -3479,7 +3463,6 @@
     stockChartMeasuredHeight = 0;
     if (lwcCloudCleanup) { lwcCloudCleanup(); lwcCloudCleanup = null; }
     if (lwcSrCleanup) { lwcSrCleanup(); lwcSrCleanup = null; }
-    if (memoCtl) { memoCtl.dispose(); memoCtl = null; }
     if (lwcRsiZonesCleanup) { lwcRsiZonesCleanup(); lwcRsiZonesCleanup = null; }
     if (lwcPaneLabelsCleanup) { lwcPaneLabelsCleanup(); lwcPaneLabelsCleanup = null; }
     if (lwcDivergenceCleanup) { lwcDivergenceCleanup(); lwcDivergenceCleanup = null; }
@@ -3800,12 +3783,6 @@
       positionLwcPaneLabels(container, panes, sizes.mainHeight, sizes.subHeight);
       lwcPaneLabelsCleanup = installPaneLabelSync(container, panes, sizes);
       lwcCloudCleanup = installIchimokuCloudCanvas(container, chart, candleSeries, cloudPoints);
-      memoCtl = timeframe === 'minute' || !global.NineChartMemo ? null : global.NineChartMemo.install({
-        container: container, chart: chart, series: candleSeries, bars: bars, timeframe: timeframe,
-        code: state.selectedCode, name: state.selectedName,
-        formatPrice: function (p) { return chartPriceText(p, isUsChart); },
-        isDrawing: function () { return !!(drawingCtl && drawingCtl.mode()); }
-      });
       lwcVolumePane = volumePane;
       lwcSrCleanup = global.NineChartSR ? global.NineChartSR.install(container, chart, candleSeries, srResult, function (p) { return chartPriceText(p, isUsChart); }, { isUs: isUsChart }) : null;
       lwcRsiZonesCleanup = installRsiZoneCanvas(container, chart, rsiSeries, panes, bars, rsiValues);

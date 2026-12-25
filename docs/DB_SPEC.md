@@ -440,22 +440,6 @@ KIS `FHPTJ04160001`이 00:00~15:40(KST)에 TR 자체가 막히는 정책 때문�
 `market_temp_data.industry_rank_baseline()`이 화면 값이 가리키는 거래일의 **직전 거래일**
 순위를 돌려준다.
 
-### 2.20 `user_memos` — 사용자별 차트 메모(핀)
-
-2026-12-26: 떠 있는 메모 위젯(연필 버튼)은 제거했다. 이 표는 차트 메모(`js/chart-memo.js`)가 계속 쓴다.
-
-| 컬럼 | 타입 | 제약 | 설명 |
-|---|---|---|---|
-| user_id | INTEGER | PK, FK | `app_users.id`, 삭제 CASCADE |
-| memos_json | TEXT | NOT NULL | 메모 배열(JSON) - 각 항목 `{id, code, name, body, createdAt, updatedAt}`, `code`가 없으면 자유 메모 |
-| revision | INTEGER | NOT NULL | 충돌 감지 버전 |
-| updated_at | TEXT | NOT NULL | 저장 시각 |
-
-`watchlist_configs`와 같은 패턴(사용자당 1행, 전체 배열을 통째로 교체) - 2026-09-23
-메모 기능 신설(사용자 요청: "DB는 직접 쓰지말고, 티스토리꺼 쓰고" -> 새 저장소를 새로
-만들지 말고 이미 있는 Google 로그인·watchlist_configs 패턴을 재사용하라는 뜻으로 확인).
-`/memo`의 GET/PUT이 Google 로그인 사용자별로 읽고 저장한다.
-
 ### 2.23 `sector_rotation_daily` — 업종 로테이션 일별 스냅샷(2026-10-04)
 
 PK `(date, sector)`. 업종(운영 `sector_cards` 설정의 테마, "코스피 3대장" 제외)별 1/5/20일 수익률(구성종목 median), 시장 대비 상대수익(`rs5`·`rs20`), 순위(`rank5d`=화면 순위, `rank20d`), 5일 전 순위·변화, 퍼센타일, Breadth(상승 비율·20MA 위 비율), 거래대금 강도(5일/20일 평균 비), 점수, `phase`(EMERGING/LEADING/WEAKENING/LAGGING/NEUTRAL), `final`(1=확정). `daily_prices` 일봉 확정값만으로 계산하며 확정 스냅샷은 덮어쓰지 않는다. 히스테리시스는 직전 스냅샷의 phase를 읽는다. `sector_rotation.py`가 `/sector-rotation` 호출 시 생성(5분 캐시, 하루 1행 세트).
@@ -496,7 +480,6 @@ PK `(date, sector)`. 업종(운영 `sector_cards` 설정의 테마, "코스피 3
 
 경로: `scripts/cloud-vm/news_momentum.db` (VM 로컬) · 스키마 정의: `news_momentum.py:23-96` · 연결: `get_conn()` — `timeout=5`, `row_factory=sqlite3.Row`, `PRAGMA journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`, `busy_timeout=5000`, `temp_store=MEMORY`.
 
-- 2026-10-03: 차트 메모는 같은 배열에 `date`(YYYY-MM-DD)·`price` 선택 필드가 붙은 항목으로 저장한다. 종목당 30개까지.
 
 ### ERD
 

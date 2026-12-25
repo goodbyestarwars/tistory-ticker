@@ -149,8 +149,8 @@ assert.strictEqual(Core.chartOptions(LWC, 'search', { timeframe: 'day' }).timeSc
   globalThis.LightweightCharts = LWC;
   assert.strictEqual(await Core.loadLibrary(), LWC, '이미 있으면 바로 돌려준다');
   scripts = [];
-  globalThis.NineChartMemo = { ok: 1 };
-  assert.strictEqual(await Core.loadModule('memo'), globalThis.NineChartMemo, '이미 있는 모듈은 다시 받지 않는다');
+  globalThis.NineChartSR = { ok: 1 };
+  assert.strictEqual(await Core.loadModule('sr'), globalThis.NineChartSR, '이미 있는 모듈은 다시 받지 않는다');
   assert.strictEqual(scripts.length, 0);
   const wave1 = Core.loadModule('wave'), wave2 = Core.loadModule('wave');
   assert.strictEqual(wave1, wave2, '같은 모듈은 같은 약속');

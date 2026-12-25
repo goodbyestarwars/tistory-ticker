@@ -531,7 +531,7 @@ html.dark #stock-search.ss-workspace #order-book :is(#obBookProvenance, #obBreak
 #stock-search.ss-workspace #order-book #obBreakoutNote { order: 3; }
 #stock-search.ss-workspace #order-book > #obMilestones { order: 4; }
 
-/* 차트 도구: 1줄 [봉 주기·색연필][기간] …… [보조지표] / 2줄 [그리기 도구] …… [독립 차트·메모·매입가·저장·복사]
+/* 차트 도구: 1줄 [봉 주기·색연필][기간] …… [보조지표] / 2줄 [그리기 도구] …… [독립 차트·매입가·저장·복사]
    .ss-chart-tabs의 flex 표시는 style.css @layer np !important라 그대로 두고 순서·폭만 바꾼다. 보조지표는 1줄 오른쪽 끝에 겹쳐 둔다.
    기존 도구 줄 규칙이 css/stock-search.css의 @layer np { @layer np } 안 !important라 같은 층에서 더 구체적인 선택자로 덮는다. */
 @layer np { @layer np {
