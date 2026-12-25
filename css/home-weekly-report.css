@@ -855,10 +855,10 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
 }
 
 /* ==========================================================================
-   15. 휴장 배너 · 플립 카운트다운 후속 보정 (기존 순서 유지)
+   15. 휴장 배너 (2026-12-25 사용자 지시로 카운트다운 시계 제거, 그림만 유지)
    ========================================================================== */
 
-/* Black closed-market banner: copy left, live countdown right, metadata below. */
+/* 휴장 배너: 왼쪽 문구·날짜, 오른쪽 그림. */
 .weekend-dashboard .wd-header {
   position: relative;
   overflow: hidden;
@@ -866,7 +866,7 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
   /* --closed-card-pad가 가리키는 --ui-card-padding-lg가 미정의라 안쪽 여백이 0이었다. 명시 값으로 고정. */
   padding: 18px 28px;
   display: grid;
-  grid-template-columns: minmax(0,1fr) auto auto;
+  grid-template-columns: minmax(0,1fr) auto;
   column-gap: 36px;
   row-gap: 12px;
   align-items: center;
@@ -899,7 +899,7 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
   align-self: center;
   justify-self: center;
   display: block;
-  height: 156px;
+  height: 176px;
   width: auto;
   max-width: 100%;
   margin: -15px 0;
@@ -914,150 +914,6 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
   .weekend-dashboard .wd-sleep-art { height: 110px; }
 }
 
-.weekend-dashboard .wd-countdown {
-  grid-column: 3;
-  grid-row: 1 / 3;
-  margin: 0;
-  text-align: center;
-}
-
-/* 2026-12-20 사용자 지시: 개장 시각 문구는 화면에서 숨긴다(JS가 값은 계속 채운다). */
-.weekend-dashboard [data-wd-open] { display: none; }
-
-.weekend-dashboard .wd-countdown-label {
-  display: block;
-  font-size: 11px;
-  color: var(--wd-banner-sub);
-}
-
-.weekend-dashboard .wd-flip-clock {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin: 12px 0;
-}
-
-.weekend-dashboard .wd-flip-unit {
-  position: relative;
-  min-width: 0;
-  text-align: center;
-}
-
-/* 2026-12-19 사용자 지시(실사 닉시관 사진 참고): 어두운 받침대 위에 긴 유리관, 철망 속에서 빛나는 주황 숫자.
-   라이트/다크는 받침대 톤·번짐 세기를 따로 잡는다. 마크업·JS는 그대로. */
-.weekend-dashboard .wd-flip-clock {
-  --nx-stage: linear-gradient(180deg, #4a3d30 0%, #2a2018 55%, #1a130d 100%);
-  --nx-stage-line: #6a5a48;
-  --nx-stage-shadow: 0 10px 18px -10px rgba(70,40,10,.55), inset 0 1px 0 rgba(255,235,200,.18);
-  --nx-window: radial-gradient(ellipse at 50% 50%, #5a3216 0%, #2f1a0c 60%, #160a04 100%);
-  --nx-mesh: rgba(255,175,95,.13);
-  --nx-digit: #ffc47e;
-  --nx-glow-a: rgba(255,140,40,.95);
-  --nx-glow-b: rgba(255,95,10,.8);
-  --nx-pool: rgba(255,130,40,.28);
-  --nx-label: #d8b074;
-  --nx-dot: #ff9a3a;
-  --nx-ring: linear-gradient(180deg, #cfc6b6, #6f665a);
-  --nx-tube: rgba(30,20,12,.35);
-  --nx-win-fill: #2a160a;
-  --nx-ghost: rgba(255,130,40,.12);
-  --nx-wire: #ffa23c;
-  --nx-hot: #fff0cf;
-  --nx-glass-hi: rgba(255,222,170,.92);
-  --nx-glass-lo: rgba(255,132,36,.9);
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  margin: 6px auto;
-  padding: 10px 16px 14px;
-  box-sizing: border-box;
-  border: 1px solid var(--nx-stage-line);
-  border-radius: 12px;
-  background: var(--nx-stage);
-  box-shadow: var(--nx-stage-shadow);
-}
-html.dark .weekend-dashboard .wd-flip-clock {
-  --nx-stage: linear-gradient(180deg, #14100d 0%, #0b0907 55%, #050403 100%);
-  --nx-stage-line: #2c241d;
-  --nx-stage-shadow: 0 12px 24px -10px rgba(255,110,30,.35), inset 0 1px 0 rgba(255,200,140,.1);
-  --nx-window: radial-gradient(ellipse at 50% 50%, #3a1c09 0%, #1b0d05 60%, #0a0502 100%);
-  --nx-mesh: rgba(255,150,70,.1);
-  --nx-digit: #ffb066;
-  --nx-glow-a: rgba(255,115,20,1);
-  --nx-glow-b: rgba(255,80,0,.9);
-  --nx-pool: rgba(255,110,25,.38);
-  --nx-label: #c9965a;
-  --nx-dot: #ff8c2e;
-  --nx-ring: linear-gradient(180deg, #8d867a, #2e2a25);
-  --nx-tube: rgba(10,6,3,.5);
-  --nx-win-fill: #170b04;
-  --nx-ghost: rgba(255,110,25,.13);
-  --nx-wire: #ff8f2a;
-  --nx-hot: #ffe2b8;
-  --nx-glass-hi: rgba(255,196,130,.9);
-  --nx-glass-lo: rgba(255,98,14,.92);
-}
-
-.weekend-dashboard .wd-flip-pair {
-  position: relative;
-  display: flex;
-  gap: 4px;
-}
-
-/* 한 자리 = 유리관 SVG(js nixieTube). 글자 자체는 접근성/비교용으로 숨긴다. */
-.weekend-dashboard .wd-flip-digit {
-  position: relative;
-  display: block;
-  width: clamp(33px,3.1vw,42px);
-  aspect-ratio: 60 / 130;
-  font-size: 0;
-  color: transparent;
-  -webkit-box-reflect: below 0 linear-gradient(to bottom, transparent 88%, rgba(255,255,255,.2));
-}
-.weekend-dashboard .wd-flip-digit .nx { display: block; width: 100%; height: 100%; overflow: visible; }
-.weekend-dashboard .nx-glass { fill: var(--nx-tube); stroke: rgba(255,255,255,.4); stroke-width: .8; }
-.weekend-dashboard .nx-win { fill: var(--nx-win-fill); stroke: rgba(205,160,110,.45); stroke-width: .6; }
-.weekend-dashboard .nx-ghost path, .weekend-dashboard .nx-on path, .weekend-dashboard .nx-core path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.weekend-dashboard .nx-ghost path { stroke: var(--nx-ghost); stroke-width: 1.1; }
-.weekend-dashboard .nx-on path { stroke: var(--nx-wire); stroke-width: 3.4; filter: drop-shadow(0 0 1.5px #fff1d6) drop-shadow(0 0 3px var(--nx-glow-a)) drop-shadow(0 0 7px var(--nx-glow-a)) drop-shadow(0 0 14px var(--nx-glow-b)) drop-shadow(0 0 24px var(--nx-glow-b)); }
-.weekend-dashboard .nx-core path { stroke: var(--nx-hot); stroke-width: 1.5; filter: drop-shadow(0 0 1px #fff); }
-.weekend-dashboard .wd-flip-digit .nx { filter: drop-shadow(0 0 7px var(--nx-pool)); }
-/* 2026-12-20 사용자 지시("숫자에 불나는 효과"): 숫자 뒤에서 불꽃처럼 일렁이는 층 + 전선 전체가 불빛처럼 깜빡임. */
-.weekend-dashboard .nx-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: nx-lick .55s ease-in-out infinite alternate; }
-.weekend-dashboard .nx-flame path { fill: none; stroke: #ff6a10; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: 1; filter: drop-shadow(0 0 4px #ff5a00) drop-shadow(0 0 10px #ff3d00); }
-.weekend-dashboard .nx-flame--out path { stroke: #ff3d00; stroke-width: 15; opacity: .5; }
-.weekend-dashboard .nx-fl { animation: nx-flicker 2.4s linear infinite; }
-.weekend-dashboard .wd-flip-pair .wd-flip-digit:nth-child(2) .nx-fl { animation-duration: 2.9s; animation-delay: -.7s; }
-.weekend-dashboard .wd-flip-pair .wd-flip-digit:nth-child(2) .nx-flame { animation-duration: .7s; animation-delay: -.4s; }
-.weekend-dashboard .wd-flip-unit:nth-child(2n) .nx-fl { animation-delay: -1.3s; }
-.weekend-dashboard .wd-flip-unit:nth-child(3n) .nx-flame { animation-delay: -.8s; }
-@keyframes nx-lick { from { transform: scale(1, 1) translateY(0); } to { transform: scale(1.1, 1.28) translateY(-2.4px); } }
-@keyframes nx-flicker {
-  0%, 100% { opacity: 1; } 7% { opacity: .82; } 13% { opacity: 1; } 29% { opacity: .9; }
-  46% { opacity: 1; } 61% { opacity: .8; } 70% { opacity: .97; } 86% { opacity: .88; }
-}
-@media (prefers-reduced-motion: reduce) { .weekend-dashboard .nx-flame, .weekend-dashboard .nx-fl { animation: none; } }
-
-.weekend-dashboard .wd-flip-pair::after {
-  content: "";
-  position: absolute;
-  left: -8px;
-  right: -8px;
-  bottom: -6px;
-  height: 14px;
-  background: radial-gradient(ellipse at 50% 50%, var(--nx-pool), transparent 70%);
-  pointer-events: none;
-}
-
-.weekend-dashboard .wd-flip-digit.is-changing {
-  animation: wd-nixie .22s ease-out;
-}
-
-@keyframes wd-nixie {
-  0% { opacity: .78; }
-  100% { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) { .weekend-dashboard .wd-flip-digit.is-changing { animation: none; } }
 @media (max-width: 767px) {
   .weekend-dashboard .wd-header {
     min-height: 0;
@@ -1078,37 +934,6 @@ html.dark .weekend-dashboard .wd-flip-clock {
     width: min(100%, 220px);
     margin: 0;
   }
-
-  .weekend-dashboard .wd-countdown {
-    grid-column: 1;
-    grid-row: 2;
-    text-align: left;
-  }
-
-  .weekend-dashboard .wd-flip-clock {
-    justify-content: flex-start;
-    margin-left: 0;
-    padding: 14px 14px 10px;
-  }
-
-  .weekend-dashboard .wd-flip-clock {
-    gap: clamp(8px,3vw,18px);
-  }
-
-  .weekend-dashboard .wd-flip-digit {
-    width: clamp(28px,7.6vw,34px);
-  }
-
-}
-
-.weekend-dashboard .wd-flip-unit + .wd-flip-unit::before {
-  content: ":";
-  position: absolute;
-  left: -13px;
-  top: 28px;
-  color: var(--nx-dot);
-  text-shadow: 0 0 6px var(--nx-glow-a);
-  font-size: 23px;
 }
 
 .weekend-dashboard .wd-calendar .hwr-card-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; text-align: left; }
