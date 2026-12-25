@@ -227,7 +227,7 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
    06. 가상자산 · 가격 · 보조 안내
    ========================================================================== */
 
-/* 빗썸 원화 시세판(2026-12-25). 한 상자 안에서 왼쪽은 바이낸스 한국 종목, 오른쪽은 코인이다(2026-12-26). 코인은 8줄만 보이고 나머지는 스크롤한다. */
+/* 빗썸 원화 시세판(2026-12-25). 한 상자 안에서 왼쪽은 바이낸스 한국 종목, 오른쪽은 코인이다(2026-12-26). 코인 목록은 왼쪽 표와 같은 높이까지 채우고(최소 8줄) 나머지는 스크롤한다. */
 .weekend-dashboard .wd-market-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 64px; background-image: linear-gradient(var(--wd-line),var(--wd-line)); background-position: center; background-size: 1px calc(100% - 48px); background-repeat: no-repeat; }
 .weekend-dashboard .wd-market-pair .wd-cb-top { min-height: 36px; }
 .weekend-dashboard .wd-live-panel { container: wd-coins / inline-size; }
@@ -237,7 +237,9 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
 .weekend-dashboard .wd-cb-sort button { min-height: 36px; padding: 0 12px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--wd-sub); font: 600 13px/1 "Pretendard Variable",Pretendard,sans-serif; cursor: pointer; }
 .weekend-dashboard .wd-cb-sort button[aria-pressed="true"] { border-color: var(--wd-line); background: var(--wd-inner); color: var(--wd-text); }
 .weekend-dashboard .wd-cb-list { margin: 0; padding: 0; list-style: none; }
-.weekend-dashboard [data-coin-list] .wd-cb-list { max-height: 352px; overflow-y: auto; scrollbar-width: thin; }
+.weekend-dashboard :is([data-coin-list],[data-coin-list] > .wd-coin-board) { display: flex; flex-direction: column; min-width: 0; }
+.weekend-dashboard [data-coin-list] > .wd-coin-board { flex: 1 1 auto; }
+.weekend-dashboard [data-coin-list] .wd-cb-list { flex: 1 1 0; min-height: 352px; overflow-y: auto; scrollbar-width: thin; }
 .weekend-dashboard [data-coin-list] :is(.wd-cb-heads,.wd-cb-list) { scrollbar-width: thin; scrollbar-gutter: stable; }
 .weekend-dashboard [data-coin-list] .wd-cb-heads { overflow: hidden; }
 .weekend-dashboard :is(.wd-cb-head,.wd-cb-row) { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) 72px 72px; align-items: center; gap: 10px; border-bottom: 1px solid var(--wd-line); }
@@ -247,7 +249,7 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
 .weekend-dashboard .wd-cb-row[data-coin] { position: relative; }
 .weekend-dashboard a.wd-cb-name::after { content: ''; position: absolute; inset: 0; }
 /* 주요 코인 줄(2026-12-26): 배치·글자 크기·거래량 배지는 한국·미국 탭 지수 줄(css/home-market-board.css .home-ticker)과 같게 유지한다. --tz는 그 줄의 크기 배율. 비회원 홈에는 그 파일이 없어 따로 둔다. */
-.weekend-dashboard .wd-coin-strip { --tz: 1; display: grid; grid-template-columns: 1.05fr repeat(3,minmax(0,1fr)); gap: calc(24px * var(--tz)) 28px; margin-bottom: var(--ui-section-gap); }
+.weekend-dashboard .wd-coin-strip { --tz: 1; display: grid; grid-template-columns: minmax(24%,1fr) repeat(3,minmax(0,calc(390px * var(--tz)))); gap: calc(24px * var(--tz)) clamp(24px,2.2vw,56px); margin-bottom: var(--ui-section-gap); }
 .weekend-dashboard .wd-cs-item { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 0; padding: 3px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; }
 .weekend-dashboard .wd-cs-item.is-main { grid-row: span 3; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 4px; }
 .weekend-dashboard .wd-cs-chart { flex: 0 0 min(calc(88px * var(--tz)),max(88px,7.5cqi)); height: calc(46px * var(--tz)); }
@@ -280,7 +282,7 @@ html.dark .weekend-dashboard .wd-cs-volume { background: rgba(255,214,0,.24); co
   .weekend-dashboard .wd-cs-item:not(.is-main) .wd-cs-chart { flex-basis: 48px; height: 34px; }
   .weekend-dashboard .wd-cs-text { row-gap: 1px; }
   .weekend-dashboard .wd-market-pair { grid-template-columns: minmax(0,1fr); background-image: none; }
-  .weekend-dashboard [data-coin-list] .wd-cb-list { max-height: none; }
+  .weekend-dashboard [data-coin-list] .wd-cb-list { flex: none; }
   .weekend-dashboard [data-coin-list] :is(.wd-cb-heads,.wd-cb-list) { scrollbar-gutter: auto; }
   .weekend-dashboard .wd-cs-item:not(.is-main) .wd-cs-volume { margin-left: 0; }
 }
