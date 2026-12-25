@@ -9,6 +9,11 @@
   :root, :root *, ::before, ::after, ::backdrop {
     box-shadow: none !important;
   }
+  /* 2026-12-26 사용자 지시: 사이트 어디에도 글자 밑줄을 쓰지 않는다(마우스 올림·글 본문 인라인 포함).
+     꺼진 범례의 취소선(.is-off)만 남긴다. */
+  :root, :root *:not(.is-off), ::before, ::after {
+    text-decoration-line: none !important;
+  }
   :root :focus-visible:not(.nav-search-input, .at-gate-input) {
     outline: 2px solid var(--ui-focus, currentColor) !important;
     outline-offset: 3px !important;
@@ -5374,7 +5379,7 @@ html.dark .sidebar-left .nav-secondary-separator { color: var(--dk-mute); }
 .hrt-head span, .hrt-head small { color: #6b7684; font-size: 12px; }
 .hrt-tabs { display: flex; margin: 17px 0 0; border-bottom: 1px solid #e8ecef; overflow-x: auto; }
 .hrt-tabs button { flex: 0 0 auto; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #8d98a5; font: inherit; cursor: pointer; }
-.hrt-tabs button.active { border-bottom-color: #263dce; color: #263dce; font-weight: 700; }
+.hrt-tabs button.active { color: #263dce; font-weight: 700; }
 .hrt-table-wrap { overflow-x: auto; }
 .hrt-table-wrap table { width: 100%;  border-collapse: collapse; table-layout: fixed; }
 .hrt-table-wrap th, .hrt-table-wrap td { border-bottom: 1px solid #edf0f2; text-align: right; white-space: nowrap; }
@@ -8039,7 +8044,7 @@ html.search-open body .nav-search-wrap {
   box-sizing: border-box !important;
   padding: 30px 40px 26px !important;
   background: var(--ui-glass-sheen), linear-gradient(var(--ui-glass-panel), var(--ui-glass-panel)) !important;
-  border: 2px solid #0f766e !important;  /* 2026-12-18 사용자 지시: 파란 테두리 → 청녹색 */
+  border: 2px solid rgb(var(--np-ink)) !important;  /* 2026-12-26 사용자 지시: 청록색 → 검은색(다크는 밝은 회백색) */
   border-radius: 28px !important;
   box-shadow: var(--ui-glass-floating-shadow) !important;
 }

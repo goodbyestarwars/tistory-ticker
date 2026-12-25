@@ -1321,6 +1321,16 @@ def discussion_intro_get(request: Request):
         raise HTTPException(status_code=503, detail='인트로를 읽을 수 없습니다.') from None
 
 
+@app.get('/discussion-identity')
+def discussion_identity_get(request: Request):
+    """대화방 글쓰기·본인 글 삭제용 계정별 이름과 확인번호. 로그인한 본인 것만 준다."""
+    from fastapi.responses import JSONResponse
+    session = require_google_user(request)
+    _check_rate_limit('discussion_identity', request, max_per_window=60)
+    data = discussion_intro.identity(session['sub'], _site_admin(session), GOOGLE_AUTH.session_secret)
+    return JSONResponse(envelope(data), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
+
+
 @app.put('/discussion-intro')
 async def discussion_intro_put(request: Request):
     session = _autotrader_admin(request, write=True)
