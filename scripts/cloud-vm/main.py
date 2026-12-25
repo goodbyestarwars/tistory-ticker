@@ -71,7 +71,6 @@ import kiwoom_client
 import kiwoom_market
 import market_rank
 import market_board
-import memo
 import chart_drawings
 import option_flow
 import option_window
@@ -1503,50 +1502,6 @@ async def update_watchlist(request: Request):
     finally:
         conn.close()
     log_setup.event('watchlist_save', log_setup.user_ref(session.get('sub'), GOOGLE_AUTH.session_secret))
-    return envelope(saved)
-
-
-@app.get('/memo')
-def memo_endpoint(request: Request):
-    session = require_google_user(request)
-    now = datetime.now(timezone.utc).isoformat()
-    conn = db_schema.get_conn()
-    try:
-        user_id = db_schema.upsert_google_user(conn, session, now)
-        config = db_schema.load_user_memos(conn, user_id)
-        if config is None:
-            config = {'items': [], 'revision': 0, 'updatedAt': None}
-        return envelope(config)
-    finally:
-        conn.close()
-
-
-@app.put('/memo')
-async def update_memo(request: Request):
-    session = require_google_user(request)
-    _check_rate_limit('memo_put', request, max_per_window=60)
-    body = await _json_object(request, 2 * 1024 * 1024)
-    try:
-        items = memo.normalize_items(body.get('items', []))
-    except memo.MemoConfigError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-    now = datetime.now(timezone.utc).isoformat()
-    conn = db_schema.get_conn()
-    try:
-        user_id = db_schema.upsert_google_user(conn, session, now)
-        try:
-            saved = db_schema.save_user_memos(
-                conn, user_id, items, now, expected_revision=body.get('revision'),
-            )
-        except (TypeError, ValueError) as exc:
-            raise HTTPException(status_code=400, detail='revision must be an integer') from exc
-        except RuntimeError as exc:
-            if str(exc) == 'MEMO_REVISION_CONFLICT':
-                raise HTTPException(status_code=409, detail='memo changed; reload and try again') from exc
-            raise
-    finally:
-        conn.close()
     return envelope(saved)
 
 

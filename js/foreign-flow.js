@@ -127,7 +127,7 @@
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
   var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261208-live-trend';
-  var CHART_OPTIONAL = ['drawing', 'sr', 'memo'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다)
+  var CHART_OPTIONAL = ['drawing', 'sr'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다)
   // 매물대 분석 공통 계산(js/volume-profile-analysis.js, 차트검색과 같은 파일). 못 받으면 분석 패널만 빠진다.
   var VP_ANALYSIS_URL = CHART_BASE + 'js/volume-profile-analysis.js?v=20261019-vp1';
   // 트레이더 보드의 현재 추세는 차트 화면 '오늘 흐름'과 같은 js/candle-flow.js trendOf 를 쓴다(같은 판정을 두 번 만들지 않음).
@@ -6993,39 +6993,12 @@
     return loads.core;
   }
 
-  // 라이브러리(LightweightCharts) + 데이터 모듈은 필수, 그리기·지지저항·메모는 선택(못 받아도 차트는 그려진다).
+  // 라이브러리(LightweightCharts) + 데이터 모듈은 필수, 그리기·지지저항은 선택(못 받아도 차트는 그려진다).
   function chartReady() {
     return loadChartCore().then(function (core) {
       var optional = CHART_OPTIONAL.map(function (name) { return core.loadModule(name).catch(function () { return null; }); });
       return core.ready(['data']).then(function (parts) { return Promise.all(optional).then(function () { return parts[0]; }); });
     });
-  }
-
-  var flowMemo = null;
-  function setupFlowMemo(container, chart, series, daily, code) {
-    var button = container.parentElement.querySelector('[data-ff-memo]');
-    if (!button || !global.NineChartMemo) return;
-    var name = '';
-    var head = document.querySelector('#foreign-flow .ff-header'); if (head) name = Array.prototype.filter.call(head.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join('');
-    flowMemo = global.NineChartMemo.install({
-      container: container, chart: chart, series: series, bars: daily, code: code, name: name.trim() || code,
-      formatPrice: function (p) { return Number(p).toLocaleString() + '원'; },
-      isDrawing: function () { return !!(drawingCtl && drawingCtl.mode()); }
-    });
-    button.disabled = false;
-    button.onclick = function () {
-      var on = !flowMemo.isMode();
-      if (on && drawingCtl) drawingCtl.setMode(null);
-      flowMemo.setMode(on);
-      button.classList.toggle('is-active', on);
-      button.setAttribute('aria-pressed', String(on));
-    };
-  }
-
-  function destroyFlowMemo() {
-    if (flowMemo) { flowMemo.dispose(); flowMemo = null; }
-    var b = document.querySelector('[data-ff-memo]');
-    if (b) { b.onclick = null; b.disabled = true; b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); }
   }
 
   // 지지·저항(공용 모듈 js/chart-sr.js): 실시간 검색 차트와 같은 계산·그림으로 맞춘다(2026-10-03 사용자 지적:
@@ -7060,7 +7033,6 @@
     flowMarkerHolder = null; flowMarkerCtx = null;
     flowRenderId++;
     if (flowSrCleanup) { flowSrCleanup(); flowSrCleanup = null; }
-    destroyFlowMemo();
     destroyFlowOverlays();
     if (lwcScope) { lwcScope.dispose(); lwcScope = null; }
     if (lwcChart) {
@@ -7234,7 +7206,6 @@
         function () { return chartData; });
 
       setupFlowOverlays(container, chart, candleSeries, daily, code, fontFamily);
-      setupFlowMemo(container, chart, candleSeries, daily, code);
       core.wireChartCaptureButtons(container.parentElement, function () {
         var heading = document.querySelector('#foreign-flow .ff-header');
         return { chart: lwcChart, container: lwcChartContainer, code: code,
