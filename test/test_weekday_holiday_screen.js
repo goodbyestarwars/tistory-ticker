@@ -57,3 +57,11 @@ test('증시온도: 휴장일에는 자료의 거래일을 쓰고, 브리핑 미
   const word=now=>vm.runInNewContext(fn('js/market-temp.js','ymdLabel_')+fn('js/market-temp.js','dayWord_')+';dayWord_()',{Date:fixed(now),global:{MarketHours:{isKrTradingDay:hours.isKrTradingDay,lastKrSessionDate:()=>hours.lastKrSessionDate(at(now))}}});
   assert.equal(word('2026-12-25T09:00:00+09:00'),'12/24');assert.equal(word('2026-12-28T09:00:00+09:00'),'오늘');
 });
+test('한국·미국이 모두 쉬는 밤에는 가상자산(closed)을 유지하고 나머지 전환은 그대로다',()=>{
+  for(const [now,market] of [
+    ['2026-12-25T06:30:00+09:00','us'],['2026-12-25T09:00:00+09:00','closed'],['2026-12-25T20:59:00+09:00','closed'],['2026-12-25T21:00:00+09:00','closed'],
+    ['2026-12-26T00:30:00+09:00','closed'],['2026-12-26T09:59:00+09:00','closed'],['2026-12-26T12:00:00+09:00','closed'],
+    ['2027-01-01T22:00:00+09:00','closed'],['2026-12-31T22:00:00+09:00','us'],           // 12/31은 한국만 휴장
+    ['2027-01-18T22:00:00+09:00','us'],['2027-01-19T06:00:00+09:00','us'],               // 마틴 루서 킹의 날: 미국만 휴장
+    ['2026-12-28T10:00:00+09:00','domestic'],['2026-12-28T21:00:00+09:00','us']])assert.equal(hours.homeMarket(at(now)),market,now);
+});
