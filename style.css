@@ -388,6 +388,8 @@ a { text-decoration: none; color: inherit; }
 .nav-icon-btn svg { stroke: #555; }
 html.dark .nav-icon-btn { background: var(--dk-inner); }
 html.dark .nav-icon-btn svg { stroke: var(--dk-text); }
+/* 2026-12-26 사용자 지시: 종 모양 대화방 아이콘은 메뉴의 '대화방'과 겹쳐 뺀다(운영 스킨 HTML은 고정본이라 여기서 숨긴다). */
+.nav-icons > .nav-icon-btn[href*="guestbook"] { display: none; }
 
 /* ============ MAIN LAYOUT ============ */
 .page-wrap {

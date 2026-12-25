@@ -1965,7 +1965,7 @@
 
   // 상단 버튼 그림은 skin.html 고정본에 선 그림으로 박혀 있어 공통 아이콘으로 바꿔 끼운다.
   function applyHeaderIcons() {
-    [['.nav-icon-btn[href*="guestbook"]', 'bell'], ['.nav-search-btn', 'search'], ['.nav-write-btn', 'write'],
+    [['.nav-search-btn', 'search'], ['.nav-write-btn', 'write'],
       ['.nav-manage-btn', 'settings'], ['.nav-logout-btn', 'logout']].forEach(function (pair) {
       document.querySelectorAll('.nav-icons ' + pair[0] + ' > svg').forEach(function (old) {
         old.outerHTML = window.NineUI.icon(pair[1], '', 17);

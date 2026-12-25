@@ -1,3 +1,8 @@
+## 2026-12-26 KST — 상단 종 모양 대화방 아이콘 제거(사용자 승인)
+- 메뉴의 '대화방'과 같은 곳으로 가는 중복 링크이고 알림처럼 보여 뺐다. 메뉴·모바일 하단 탭의 대화방은 그대로다.
+- 파일: `style.css`(숨김), `js/skin-shell.js`(아이콘 교체 목록에서 제외), `skin.html`(참고용).
+- 검증: 운영 화면에 규칙을 적용해 PC·모바일 확인, 관련 시험 수정 전후 비교. 배포: master → Pages.
+
 ## 2026-12-26 KST — 차트 메모와 메모 DB 표 제거(사용자 승인 "둘 다 삭제")
 - 삭제: `js/chart-memo.js`, `css/chart-memo.css`, 종목 차트의 `메모` 버튼과 연결 코드(`stock-search.js`·`foreign-flow.js`·`chart-core.js`), 관련 CSS·시험.
 - 서버: `/memo` GET·PUT, `memo.py`, `db_schema.py`의 `user_memos` 정의·읽기·쓰기 삭제. 운영 표는 새 코드 배포 뒤 삭제한다.
