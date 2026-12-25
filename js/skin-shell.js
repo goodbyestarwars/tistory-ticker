@@ -1166,6 +1166,50 @@
     return false;
   }
 
+  function dashKey(date) { return new Date(date.getTime() + KST_OFFSET_MS).toISOString().slice(0, 10); }
+
+  // 이번 주(월~금)에 남은 국내 거래일이 없는가. 주말과, 연휴로 한 주가 먼저 끝난 평일을 함께 본다(2026-12-25).
+  // VM weekly_report.completed_week()의 market_clock.kr_week_done과 같은 규칙이다.
+  function krWeekDone(date) {
+    var now = date || new Date(), k = kst(now);
+    for (var day = k.day; day >= 1 && day <= 5; day++) {
+      if (isKrTradingDay(new Date(now.getTime() + (day - k.day) * 86400000))) return false;
+    }
+    return true;
+  }
+
+  // 정규장이 끝난 가장 최근 거래일('YYYY-MM-DD'). 국내는 KST, 미국은 뉴욕 날짜. "언제 마감 값인가"를 적을 때 쓴다.
+  function lastKrSessionDate(date) {
+    var now = date || new Date(), at = new Date(now.getTime());
+    if (kst(now).minutes < M(15, 30)) at = new Date(at.getTime() - 86400000);
+    for (var i = 0; i < 14; i++) {
+      if (isKrTradingDay(at)) return dashKey(at);
+      at = new Date(at.getTime() - 86400000);
+    }
+    return '';
+  }
+  function lastUsSessionDate(date) {
+    var clock;
+    try { clock = nyClock(date); } catch (error) { return ''; }
+    var at = new Date(clock.dateKey + 'T12:00:00Z');
+    if (clock.minutes < (US_EARLY_CLOSE_2026[clock.dateKey] ? M(13) : M(16))) at.setUTCDate(at.getUTCDate() - 1);
+    for (var i = 0; i < 14; i++) {
+      var key = at.toISOString().slice(0, 10), day = at.getUTCDay();
+      if (day !== 0 && day !== 6 && !US_HOLIDAYS_2026[key]) return key;
+      at.setUTCDate(at.getUTCDate() - 1);
+    }
+    return '';
+  }
+
+  // 지금 미국장이 쉬는 이유('성탄절', '주말'). 거래 중이거나 평일 장외면 빈 문자열.
+  function usRestReason(date) {
+    var now = date || new Date();
+    if (us(now).trading) return '';
+    var clock;
+    try { clock = nyClock(now); } catch (error) { return ''; }
+    return usHolidayName(clock.dateKey) || usHolidayName(dashKey(now)) || (isWeekendClosed(now) ? '주말' : '');
+  }
+
   // Rest banners include both markets' extended sessions, not just the KRX close.
   // Keep homeMarket's existing automatic tab selection independent of this display contract.
   function restOverview(date) {
@@ -1304,6 +1348,10 @@
     weekendStartKstMinutes: weekendStartKstMinutes,
     isWeekendClosed: isWeekendClosed,
     restOverview: restOverview,
+    krWeekDone: krWeekDone,
+    lastKrSessionDate: lastKrSessionDate,
+    lastUsSessionDate: lastUsSessionDate,
+    usRestReason: usRestReason,
     cleansing: cleansing,
     homeMarket: homeMarket
   };

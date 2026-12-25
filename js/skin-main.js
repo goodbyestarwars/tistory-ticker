@@ -2165,14 +2165,16 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
         }
         // last: 수집이 오래됐어도 형식이 맞는 마지막 값(지수 줄이 기준 시각과 함께 쓴다). volume은 신선할 때만.
+        // 장이 끝난 뒤에는 서버가 5분봉 대신 그날 하루 거래량(앞선 9거래일 평균 대비)을 거래일과 함께 준다(2026-12-25).
+        var wholeDay = !!volume && volume.basis === 'session-total' && volume.lookbackDays === 9 && /^\d{4}-\d{2}-\d{2}$/.test(volume.tradeDate || '');
         var last = entry && volume && volume.status === 'ok'
-          && volume.basis === 'same-time-5m-volume-sum' && volume.lookbackDays === 10
+          && (wholeDay || (volume.basis === 'same-time-5m-volume-sum' && volume.lookbackDays === 10))
           && Number.isInteger(volume.eligible) && Number.isInteger(volume.total)
           && volume.total>0 && volume.total === entry.total && volume.eligible>0 && volume.eligible<=volume.total
           && volume.eligible/volume.total>=.95 && number(volume.current) && volume.current>=0 && number(volume.baseline) && volume.baseline>0
           && number(volume.index100) && volume.index100>=0 && Math.abs(volume.index100-volume.current/volume.baseline*100)<.000001;
-        var valid = last && entry.status === 'ok' && fresh;
-        return {label:definition[1],volume:valid ? volume : null,last:last && isFinite(stamp) ? {index100:volume.index100,at:stamp} : null,entry:entry, participation:ready ? participation : null,
+        var valid = last && !wholeDay && entry.status === 'ok' && fresh;
+        return {label:definition[1],volume:valid ? volume : null,last:last && isFinite(stamp) ? {index100:volume.index100,at:stamp,day:wholeDay ? volume.tradeDate : '',short:wholeDay && volume.shortSession === true} : null,entry:entry, participation:ready ? participation : null,
           status:entry && (entry.status === 'stale' || !fresh) ? 'stale' : 'unavailable'};
       });
     }
@@ -2197,7 +2199,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var models = homeParticipationModel(market, latestHomeParticipation[market]);
         TICKER_VOLUME_SYMBOLS[market].forEach(function (symbol, index) {
           var model = models[index];
-          if (model.last) tickerVolumes[symbol] = { index100: model.last.index100, at: model.last.at };
+          if (model.last) tickerVolumes[symbol] = { index100: model.last.index100, at: model.last.at, day: model.last.day, short: model.last.short };
           var saved = tickerVolumes[symbol];
           var text = dashboardSection.querySelector('[data-ticker-symbol="' + symbol + '"] .home-ticker-text b');
           var line = text && text.querySelector('[data-ticker-volume]');
@@ -2205,9 +2207,11 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           if (!text || !saved || typeof saved.index100 !== 'number' || !isFinite(saved.index100) || !isFinite(saved.at)) return;
           var time = new Date(saved.at + 9 * 3600000).toISOString(), today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
           var label = (time.slice(0, 10) === today ? '' : Number(time.slice(5, 7)) + '/' + Number(time.slice(8, 10)) + ' ') + time.slice(11, 16);
+          if (saved.day) label = Number(saved.day.slice(5, 7)) + '/' + Number(saved.day.slice(8, 10)) + (saved.short ? ' 단축' : '');
           line = document.createElement('small');
           line.setAttribute('data-ticker-volume', '');
-          line.title = '최근 10거래일 같은 시각 5분봉 거래량 평균을 100%로 비교 · ' + label + ' 수집';
+          line.title = saved.day ? label + (saved.short ? ' 거래' : '') + ' 하루 거래량을 앞선 9거래일 평균 100%로 비교'
+            : '최근 10거래일 같은 시각 5분봉 거래량 평균을 100%로 비교 · ' + label + ' 수집';
           line.textContent = '거래량 평소의 ' + Math.round(saved.index100) + '%';
           if (!model.volume) {
             var stampNode = document.createElement('i');

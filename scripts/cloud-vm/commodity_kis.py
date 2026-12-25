@@ -202,6 +202,19 @@ def fetch_price(code, exchange='ICE', why=None):
 
 
 
+# ICE 브렌트 전일 휴장(현지 날짜). 전날 장이 일찍 끝나고 당일은 열리지 않는다. 그 사이 마지막 시세는 '지연'이 아니라 '휴장'이다(2026-12-25).
+ICE_BRENT_HOLIDAYS = ('2026-12-25', '2027-01-01', '2027-03-26')
+
+
+def _ice_holiday(now_utc):
+    """전날 18:00 UTC(조기 마감) ~ 당일 23:00 UTC. 금요일 휴장이면 이어서 주말 휴장으로 넘어간다."""
+    for text in ICE_BRENT_HOLIDAYS:
+        day = datetime.strptime(text, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+        if day - timedelta(hours=6) <= now_utc < day + timedelta(hours=23):
+            return True
+    return False
+
+
 def public_brent_snapshot(quote, chart=None, now=None, weekend_closed=None):
     """Show a verified last quote/settlement during the futures weekend, never as live.
 
@@ -244,6 +257,9 @@ def public_brent_snapshot(quote, chart=None, now=None, weekend_closed=None):
     age = (now - stamp).total_seconds() if stamp else None
     valid_quote = bool(quote and positive(quote.get('price')) and age is not None
                        and -300 <= age <= 96 * 3600)
+    # 휴장 전날 마감 직전까지 들어온 값은 실시간으로 두고, 20분 넘게 멈춘 뒤에만 휴장으로 본다.
+    if _ice_holiday(now) and not (valid_quote and age <= 20 * 60):
+        weekend_closed = True
 
     if valid_quote and age <= 20 * 60 and not weekend_closed:
         out.update({k: quote.get(k) for k in fields})

@@ -374,13 +374,18 @@ def refresh_history_all():
 def _poll_loop():
     import market_clock
     last_history_refresh = 0
+    settled_session = None
     while True:
         try:
             refresh_realtime_all()
         except Exception:
             logger.exception('refresh_realtime_all failed')
         now = time.time()
-        if now - last_history_refresh > _HISTORY_REFRESH_INTERVAL:
+        # 6시간 주기만으로는 미국 장중에 받은 일봉이 마감 뒤에도 남는다. 마감 30분 뒤 한 번 더 받아 07:00 브리핑·주간 지수가
+        # 최종 종가를 쓰게 한다(2026-12-25).
+        session = market_clock.last_us_session(settle_minutes=30)
+        if now - last_history_refresh > _HISTORY_REFRESH_INTERVAL or session != settled_session:
+            settled_session = session
             try:
                 refresh_history_all()
             except Exception:

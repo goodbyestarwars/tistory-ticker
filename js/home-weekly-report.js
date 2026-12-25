@@ -410,7 +410,7 @@
         + '<div class="wd-commodity-chart">' + sparkline(series, signClass(rate)) + '<small>최근 ' + series.length + '개 일봉</small></div>'
         + '<div class="wd-commodity-meta"><span>' + state + '</span><time>' + escapeHtml(commodityTime(row && row.updated_at)) + '</time>'
         + '<small>' + spec.source + (row && row.contract_code ? ' · ' + escapeHtml(row.contract_code) : '') + '</small></div></article>';
-    }).join('') + '</div><p class="wd-note">선물 가격 · 공급 시세 지연 여부 미확인. 등락률은 전일 대비이며 주말 수익률이 아닙니다.</p>'
+    }).join('') + '</div><p class="wd-note">선물 가격 · 공급 시세 지연 여부 미확인. 등락률은 전일 대비이며 쉬는 동안의 수익률이 아닙니다.</p>'
       + '<a class="wd-more" href="/pages/kospi-futures">원자재 시세 자세히 →</a>' + treasurySummary(current, failed);
   }
   function loadWeekendCommodities(root) {
@@ -427,7 +427,7 @@
     }
     function paint(rows, failed) {
       if (!document.body.contains(mount)) return;
-      mount.innerHTML = panelHeading('원유·금', '주말에 확인할 주요 원자재 · USD') + commodityCards(rows, failed);
+      mount.innerHTML = panelHeading('원유·금', '쉬는 동안 확인할 주요 원자재 · USD') + commodityCards(rows, failed);
       loadOfficialFx(root);
     }
     commodityMemo.promise.then(function (rows) { paint(rows, false); }, function () { paint([], true); });
@@ -854,10 +854,13 @@
   function scheduleWindow(date) {
     var day = new Date(date.getTime() + 9 * 3600000);
     var weekday = day.getUTCDay();
-    var offset = weekday === 0 ? 1 : weekday === 6 ? 2 : 1 - weekday;
+    // 이번 주 국내 거래가 끝났으면(주말, 연휴로 먼저 끝난 평일) 지난 일정 대신 다음 주를 보인다.
+    var hours = window.MarketHours;
+    var ahead = weekday === 0 || weekday === 6 || !!(hours && hours.krWeekDone && hours.krWeekDone(date));
+    var offset = weekday === 0 ? 1 : (ahead ? 8 : 1) - weekday;
     var start = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() + offset));
     var end = new Date(start.getTime() + 5 * 86400000);
-    return {start:start, end:end, startIso:start.toISOString().slice(0,10), endIso:end.toISOString().slice(0,10), title:weekday === 0 || weekday === 6 ? '다음 주 주요 일정' : '이번 주 주요 일정'};
+    return {start:start, end:end, startIso:start.toISOString().slice(0,10), endIso:end.toISOString().slice(0,10), title:ahead ? '다음 주 주요 일정' : '이번 주 주요 일정'};
   }
   function calendarRow(event) {
     var day = calendarDay(event);
@@ -932,6 +935,16 @@
     if (!date || !isFinite(date.getTime())) return '미확인';
     return date.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' });
   }
+  // 평일 휴장이면 쉬는 이유를 먼저 적는다("성탄절 · 한국·미국 휴장"). 주말은 기존 문구 그대로.
+  function restReasonText(date) {
+    var hours = global.MarketHours;
+    if (!hours || !hours.krHolidayInfo || !hours.usRestReason || /^[06]$/.test(new Date(date.getTime() + 9 * 3600000).getUTCDay())) return '';
+    var key = new Date(date.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+    var info = hours.krHolidayInfo(key), kr = info && info.marketClosed ? info.name : '', us = hours.usRestReason(date);
+    if (us === '주말') us = '';
+    if (kr && us) return (kr === us ? kr : kr + '·' + us) + ' · 한국·미국 휴장';
+    return kr ? kr + ' · 한국 휴장' : us ? us + ' · 미국 휴장' : '';
+  }
   function nextTradingDay() {
     var state = global.MarketHours && global.MarketHours.restOverview && global.MarketHours.restOverview(new Date());
     return state && state.next ? bannerDate(state.next) : '캘린더에서 확인';
@@ -990,23 +1003,21 @@
         var now = Date.now();
         var hours = global.MarketHours;
         var state = hours && hours.restOverview && hours.restOverview(new Date(now));
-        var weekend = hours && hours.isWeekendClosed && hours.isWeekendClosed(new Date(now));
-        var showClock = !!(weekend && state && state.closed);
+        var showClock = !!(state && state.closed);
         var banner = root.querySelector('.wd-header');
         if (banner) banner.hidden = false;
         var clock = root.querySelector('.wd-flip-clock');
         var clockLabel = root.querySelector('.wd-countdown-label');
         if (clock) clock.hidden = !showClock;
         if (clockLabel) clockLabel.textContent = showClock ? '다음 국내·미국 거래 시작까지'
-          : '주말 미국장 종료 후 카운트다운이 시작됩니다.';
+          : '한국·미국 장이 모두 쉬면 카운트다운이 시작됩니다.';
         if (!showClock) {
           var openingNote = root.querySelector('[data-wd-open]');
           if (openingNote) openingNote.textContent = '';
           countdownTimer = setTimeout(tick, 30000);
           return;
         }
-        // Weekend starts after the US Friday after-market closes, using the
-        // shared DST-aware calendar. Count to its next confirmed market opening.
+        // 주말과 평일 휴장일 모두: 두 시장의 거래가 끝난 때부터 다음에 열리는 시장까지 센다(MarketHours.restOverview).
         var open = state.next;
         if (!clock) return;
         var total = open ? Math.max(0, Math.ceil((open.getTime() - now) / 1000)) : null;
@@ -1148,9 +1159,9 @@
       return indexCard(indices.filter(function (row) { return row && row.symbol === spec[0]; })[0] || {symbol: spec[0], name: spec[1]});
     }).join('');
     var indexTitleIcon = global.NineUI.icon('market', 'wd-index-title-icon');
-    root.innerHTML = '<header class="wd-header" hidden><div class="wd-header-copy"><span class="wd-badge">MARKET CLOSED</span><h2>시장도 잠시 쉬어가요</h2><p>한 주를 돌아보고, 다음 거래를 준비하세요.</p></div>' + sleepArtMarkup() + countdownMarkup() + '<dl><div><dt>이번 주 마감</dt><dd>' + escapeHtml(bannerDate(data.week && data.week.end)) + '</dd></div><div><dt>다음 거래 시작일</dt><dd data-wd-next-trading>' + escapeHtml(nextTradingDay()) + '</dd></div></dl></header>'
+    root.innerHTML = '<header class="wd-header" hidden><div class="wd-header-copy"><span class="wd-badge">MARKET CLOSED</span><h2>시장도 잠시 쉬어가요</h2><p>' + (restReasonText(new Date()) ? '<b>' + escapeHtml(restReasonText(new Date())) + '</b><br>' : '') + '한 주를 돌아보고, 다음 거래를 준비하세요.</p></div>' + sleepArtMarkup() + countdownMarkup() + '<dl><div><dt>이번 주 마감</dt><dd>' + escapeHtml(bannerDate(data.week && (data.week.lastTradingDay || data.week.end))) + '</dd></div><div><dt>다음 거래 시작일</dt><dd data-wd-next-trading>' + escapeHtml(nextTradingDay()) + '</dd></div></dl></header>'
       + '<section class="wd-index-section"><div class="wd-section-head"><h3>' + indexTitleIcon + ' 주요 지수</h3><a href="/pages/kospi-futures">전체 지수 보기 →</a></div><dl class="wd-rate-grid wd-indices-values" aria-label="주요 지수 · 직전 주 종가 대비">' + indexCards + '</dl></section>'
-      + '<div class="wd-grid wd-market-overview"><section class="wd-panel wd-commodities" data-hwr-commodities>' + panelHeading('원유·금', '주말에 확인할 주요 원자재 · USD') + '<p class="wd-empty">시세 확인 중</p></section>'
+      + '<div class="wd-grid wd-market-overview"><section class="wd-panel wd-commodities" data-hwr-commodities>' + panelHeading('원유·금', '쉬는 동안 확인할 주요 원자재 · USD') + '<p class="wd-empty">시세 확인 중</p></section>'
       + '<section class="wd-panel wd-calendar" data-hwr-schedule><div class="hwr-card-title">' + panelHeading(scheduleWindow(new Date()).title, '월~토 · 날짜·시각 KST · 미국 실적은 현지 발표일 병기') + '<span>캘린더 연결 중</span></div>' + scheduleList(data.schedule) + '<p class="wd-note">국내 공시·미국 S&amp;P 100 실적·미국 주요 경제지표·등록 캘린더의 확인된 일정입니다. 미발표·미수집 일정은 포함되지 않습니다.</p><a class="wd-more" href="/page/stock-calendar">전체 캘린더 →</a></section>'
       + '<div class="wd-live-panel" data-hwr-live><p class="wd-empty">가상자산·바이낸스 선물 시세 확인 중</p></div></div>'
       + '<section class="wd-news-section" data-hwr-themes>' + newsPanelHeading('뉴스로 살펴보는 테마와 주요 종목') + '<p class="wd-empty">뉴스 확인 중</p></section>'

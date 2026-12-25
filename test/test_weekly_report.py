@@ -39,6 +39,27 @@ class WeeklyReportTests(unittest.TestCase):
         start, end = weekly_report.completed_week(datetime(2026, 8, 19, tzinfo=timezone.utc))
         self.assertEqual((start.isoformat(), end.isoformat()), ('2026-08-10', '2026-08-14'))
 
+    def test_completed_week_uses_this_week_when_korea_is_done(self):
+        def week(text):
+            return tuple(d.isoformat() for d in weekly_report.completed_week(datetime.fromisoformat(text)))
+        self.assertEqual(week('2026-12-24T15:00:00+09:00'), ('2026-12-14', '2026-12-18'))   # 아직 거래일
+        self.assertEqual(week('2026-12-25T09:00:00+09:00'), ('2026-12-21', '2026-12-25'))   # 금요일 성탄절
+        self.assertEqual(week('2026-12-27T09:00:00+09:00'), ('2026-12-21', '2026-12-25'))
+        self.assertEqual(week('2026-12-31T09:00:00+09:00'), ('2026-12-28', '2027-01-01'))   # 연말 휴장 목요일
+        end = datetime(2026, 12, 25).date()
+        self.assertEqual(weekly_report.last_trading_day(end).isoformat(), '2026-12-24')
+        self.assertEqual([d.isoformat() for d in weekly_report.news_window(datetime(2026, 12, 21).date(), end)], ['2026-12-25', '2026-12-28'])
+        self.assertEqual(weekly_report.build_report(datetime(2026, 12, 21).date(), end)['week']['lastTradingDay'], '2026-12-24')
+
+    def test_last_us_session_waits_for_settled_close(self):
+        import market_clock
+        def day(text):
+            return market_clock.last_us_session(datetime.fromisoformat(text)).isoformat()
+        self.assertEqual(day('2026-12-19T03:11:00+09:00'), '2026-12-17')   # 미국 금요일 장중
+        self.assertEqual(day('2026-12-19T07:29:00+09:00'), '2026-12-17')
+        self.assertEqual(day('2026-12-19T07:30:00+09:00'), '2026-12-18')
+        self.assertEqual(day('2026-12-26T12:00:00+09:00'), '2026-12-24')
+
     def test_news_window_is_saturday_to_monday(self):
         start, end = weekly_report.news_window(datetime(2026, 8, 10).date(), datetime(2026, 8, 14).date())
         self.assertEqual((start.isoformat(), end.isoformat()), ('2026-08-15', '2026-08-17'))

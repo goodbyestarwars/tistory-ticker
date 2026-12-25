@@ -28,6 +28,10 @@ def update(conn, result, now, trading_day):
         conn.execute('INSERT OR IGNORE INTO market_day_flow VALUES (?,?,?,?)',(date,slot,now.isoformat(),json.dumps(payload,ensure_ascii=False)))
         conn.execute('DELETE FROM market_day_flow WHERE date<?',((now-timedelta(days=90)).strftime('%Y-%m-%d'),))
         conn.commit()
+    if not trading_day:
+        # 휴장일에는 빈 상자 대신 저장된 마지막 거래일 흐름을 그 날짜와 함께 준다(2026-12-25).
+        last=conn.execute('SELECT MAX(date) FROM market_day_flow WHERE date<?',(date,)).fetchone()[0]
+        date=last or date
     return read(conn,date)
 
 def read(conn,date):

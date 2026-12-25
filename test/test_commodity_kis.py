@@ -125,6 +125,18 @@ class CommodityKisTest(unittest.TestCase):
         self.assertEqual(commodity_kis.public_brent_snapshot(
             fresh, now=now, weekend_closed=True)['quote_status'], 'closed')
 
+    def test_exchange_holiday_shows_last_quote_as_closed(self):
+        def at(text):
+            return datetime.fromisoformat(text)
+        quote = {'price': 87.97, 'change': -.29, 'change_rate': -.33, 'high': 88.5, 'low': 87.4, 'updated_at': '2026-12-24T19:00:00+00:00'}
+        live = commodity_kis.public_brent_snapshot(quote, now=at('2026-12-24T19:10:00+00:00'))
+        self.assertEqual(live['quote_status'], 'live')
+        for now in ('2026-12-25T00:00:00+00:00', '2026-12-25T22:59:00+00:00', '2026-12-26T03:00:00+00:00'):
+            closed = commodity_kis.public_brent_snapshot(quote, now=at(now))
+            self.assertEqual((closed['price'], closed['quote_status'], closed['market_closed']), (87.97, 'closed', True), now)
+        quote['updated_at'] = '2026-12-22T19:00:00+00:00'
+        self.assertIsNone(commodity_kis.public_brent_snapshot(quote, now=at('2026-12-23T03:00:00+00:00'))['price'])   # 평일 지연은 그대로
+
     def test_only_closed_market_can_reuse_old_quote(self):
         from datetime import timezone
         now = datetime(2026, 10, 24, 11, 30, tzinfo=timezone.utc)

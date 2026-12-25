@@ -306,6 +306,8 @@
 
   function usSessionLabel() {
     var hours = global.MarketHours;
+    var reason = hours && typeof hours.usRestReason === 'function' ? hours.usRestReason() : '';
+    if (reason) return '미국시장 · 휴장(' + reason + ')';
     // 서머타임이면 22:30~05:00, 표준시면 23:30~06:00. 판정은 MarketHours가 한다.
     return '미국시장 · 정규장 ' + (hours ? hours.us().kst.regular : '22:30~05:00');
   }
@@ -325,6 +327,17 @@
     var session = krSession();
     // NXT(08:00~20:00)나 KRX 정규장·애프터마켓 중 하나라도 열려 있으면 체결이 온다.
     return session ? !!(session.open || session.nxtOpen) : !isWeekendInKst();
+  }
+
+  // 순위 기준: 거래 중이면 받은 시각, 장이 끝났으면 어느 거래일 마감 값인지(받은 시각을 마감 시각처럼 적지 않는다, 2026-12-25).
+  function updatedLabel(market) {
+    var hours = global.MarketHours;
+    var clock = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: true });
+    if (isMarketLive(market)) return '실시간 · ' + clock;
+    if (market === 'us' && hours && /^(pre|after)$/.test(hours.us().phase)) return hours.us().label + ' · ' + clock;
+    var find = hours && hours[market === 'us' ? 'lastUsSessionDate' : 'lastKrSessionDate'];
+    var day = /^\d{4}-(\d{2})-(\d{2})$/.exec(typeof find === 'function' ? find() : '');
+    return day ? Number(day[1]) + '/' + Number(day[2]) + ' 마감 순위' : '최근 장마감 · ' + clock;
   }
 
   function marketLabel(market) {
@@ -1057,8 +1070,7 @@
       // 개장 전에는 서버가 직전 거래일 순위를 기준일(basis_date)과 함께 준다. 오늘 순위로 읽히지 않게 날짜를 적는다.
       var basis = /^\d{4}-(\d{2})-(\d{2})$/.exec(state.data.basis_date || '');
       if (updated) updated.textContent = basis ? Number(basis[1]) + '/' + Number(basis[2]) + ' 마감 순위'
-        : (isMarketLive(market) ? '실시간 · ' : '최근 장마감 · ')
-        + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: true });
+        : updatedLabel(market);
       renderRows();
       startRealtime();
     }).catch(function () {

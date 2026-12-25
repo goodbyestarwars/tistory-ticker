@@ -673,7 +673,8 @@ html.dark .weekend-dashboard :is(.wd-index,.wd-theme summary):hover {
    11. 휴장 안내 · 원본 읽기 영역
    ========================================================================== */
 
-.home-dashboard.is-market-closed:has(+ .weekend-dashboard) .home-closed-page {
+/* 모바일은 둘 사이에 탭 막대가 끼므로 바로 다음(+)이 아니라 뒤따르는(~) 휴장 지면을 본다. */
+.home-dashboard.is-market-closed:has(~ .weekend-dashboard) .home-closed-page {
   display: none !important;
 }
 

@@ -123,3 +123,49 @@ def test_domestic_turnover_uses_shared_cache_and_preserves_volume_contracts():
         assert stale['byIndex']['KOSPI']['turnoverIndex']['status']=='stale'
         assert result['byIndex']['KOSPI']['turnoverIndex']['status']=='ok'
     m._caches['domestic'].update(at=0,attempt=0,data=None)
+
+
+def _ts(text):
+    from datetime import datetime
+    return datetime.fromisoformat(text).timestamp()
+
+
+def _day_payload():
+    data = payload([1, -1])
+    data['data'][0]['d'] += [3.0, 50, 100, 190]   # 앞선 9일 평균 (1900-100)/9 = 200
+    data['data'][1]['d'] += [0.1, 5, 300, 300]    # 앞선 9일 평균 300
+    return data
+
+
+@pytest.mark.parametrize('now,market,day', [
+    ('2026-12-25T09:00:00+09:00', 'us', '2026-12-24'),        # 성탄절: 전날 조기 마감 거래일
+    ('2026-12-25T09:00:00+09:00', 'domestic', '2026-12-24'),
+    ('2026-12-24T13:10:00-05:00', 'us', None),                 # 조기 마감 직후(공급자 지연)
+    ('2026-12-24T13:20:00-05:00', 'us', '2026-12-24'),
+    ('2026-12-28T09:30:00-05:00', 'us', None),                 # 정규장
+    ('2026-12-28T09:29:00-05:00', 'us', '2026-12-24'),
+    ('2026-12-28T10:00:00+09:00', 'domestic', None),
+    ('2026-12-28T15:49:00+09:00', 'domestic', None),
+    ('2026-12-28T15:50:00+09:00', 'domestic', '2026-12-28'),
+])
+def test_closed_session_day(now, market, day):
+    found = m.closed_session(_ts(now), market)
+    assert (found.isoformat() if found else None) == day
+
+
+def test_closed_market_uses_whole_day_volume_and_keeps_it_until_next_open():
+    first = m.parse_breadth(_day_payload())
+    assert first['sessionVolume']['index100'] == pytest.approx(400 / 500 * 100)
+    changed = _day_payload(); changed['data'][0]['d'][4] = 999
+    for cache in m._caches.values(): cache.update(at=0, attempt=0, data=None)
+    closed = _ts('2026-12-25T09:00:00+09:00')
+    with patch.object(m, '_fetch', side_effect=lambda *a: m.parse_breadth(_day_payload())):
+        volume = m.get_breadth(closed)['byIndex']['SP500']
+    assert volume['volumeIndex']['basis'] == 'session-total' and volume['volumeIndex']['tradeDate'] == '2026-12-24'
+    assert volume['volumeIndex']['shortSession'] is True and 'sessionVolume' not in volume
+    with patch.object(m, '_fetch', side_effect=lambda *a: m.parse_breadth(changed)):
+        again = m.get_breadth(closed + 4000)['byIndex']['SP500']['volumeIndex']
+        live = m.get_breadth(_ts('2026-12-28T11:00:00-05:00'))['byIndex']['SP500']['volumeIndex']
+    assert again['index100'] == volume['volumeIndex']['index100']
+    assert live['basis'] == 'same-time-5m-volume-sum'
+    for cache in m._caches.values(): cache.update(at=0, attempt=0, data=None)
