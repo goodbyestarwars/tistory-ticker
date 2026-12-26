@@ -57,8 +57,8 @@
   var cryptoModuleJob = null;
   function isCryptoCode(code) { return /^CRYPTO:/i.test(String(code || '')); }
   function cryptoSymbolOf(query) {
-    // 홈 가상자산 탭은 빗썸 원화 코인 전부를 CRYPTO:심볼 주소로 연다. 이름 검색은 아래 세 코인만 한다.
-    var direct=/^CRYPTO:([A-Z0-9]{1,15})$/i.exec(String(query||'').trim());
+    // 홈 가상자산 탭은 빗썸 원화 코인 전부와 한국 종목 선물(바이낸스 …USDT)을 CRYPTO:심볼 주소로 연다. 이름 검색은 아래 세 코인만 한다.
+    var direct=/^CRYPTO:([A-Z0-9]{1,20})$/i.exec(String(query||'').trim());
     if(direct)return direct[1].toUpperCase();
     var q=String(query||'').trim().toLowerCase().replace(/^crypto:/,'').replace(/^krw-/,'');
     for(var symbol in CRYPTO_NAMES) {
@@ -84,7 +84,7 @@
     cryptoModuleJob=new Promise(function(resolve,reject){
       var css=document.createElement('link');
       css.rel='stylesheet';css.href=CHART_BASE+'css/crypto-chart.css?v=20261226-coin-stock';document.head.appendChild(css);
-      var script=document.createElement('script');script.src=CHART_BASE+'js/crypto-chart.js?v=20261226-coin-stock';
+      var script=document.createElement('script');script.src=CHART_BASE+'js/crypto-chart.js?v=20261227-kr-futures';
       script.onload=function(){global.NineCryptoChart?resolve(global.NineCryptoChart):reject(new Error('crypto module missing'));};
       script.onerror=function(){reject(new Error('crypto module load failed'));};
       document.head.appendChild(script);
@@ -98,12 +98,12 @@
     var detail=container.querySelector('#ssDetail'),results=container.querySelector('#ssResults'),us=container.querySelector('#ssUsModule');
     if(detail)detail.hidden=true;if(results)results.innerHTML='';if(us)us.hidden=true;
     var host=container.querySelector('#ssCryptoModule');if(!host)return;
-    host.hidden=false;host.textContent='가상자산 차트를 불러오는 중…';
+    host.hidden=false;host.textContent='차트를 불러오는 중…';
     state.selectedCode='CRYPTO:'+symbol;state.selectedName=name||symbol;
     var seq=++stockSearchRequestId;
     try{var url=new URL(location.href);url.searchParams.set('code','CRYPTO:'+symbol);url.searchParams.delete('market');if(name)url.searchParams.set('name',name);else url.searchParams.delete('name');history.replaceState(null,'',url.pathname+url.search+url.hash);}catch(error){}
     chartReady().then(loadCryptoModule).then(function(adapter){if(seq===stockSearchRequestId)return adapter.mount(host,symbol,{name:name});})
-      .catch(function(){if(seq===stockSearchRequestId)host.textContent='가상자산 차트 모듈을 불러오지 못했습니다.';});
+      .catch(function(){if(seq===stockSearchRequestId)host.textContent='차트를 불러오지 못했습니다.';});
   }
   var LOCAL_US_SYMBOLS = [
     { symbol: 'AAPL', name: '애플', aliases: '애플 apple apple inc' },
@@ -2266,7 +2266,7 @@
           lwcLiveBars.push(last);
         }
       }
-    } else if (last.date !== kstToday() || (state.chartCache[code] && state.chartCache[code].data
+    } else if (last.date !== (isCryptoCode(code) && global.NineCryptoChart ? global.NineCryptoChart.today() : kstToday()) || (state.chartCache[code] && state.chartCache[code].data
         && state.chartCache[code].data.integratedUnavailable)) {
       return;
     }
@@ -3306,7 +3306,7 @@
       }).join('') + '</ul></details>' : '';
     // 2026-10-22 사용자 요청(설명이 길다): 머리글은 짧게(긴 설명은 마우스를 올리면 툴팁), 상태 문장은 첫 문장만(전체는 툴팁),
     // 호가형 항목 4개는 한 줄에, 안내 문구는 한 줄로 줄인다. 패널 높이는 고정이라 내용이 바뀌어도 차트가 들썩이지 않는다.
-    var stepText = info.step != null ? Number(info.step).toLocaleString('ko-KR', { maximumFractionDigits: 8 }) + (info.isUs ? '달러' : '원') : '';
+    var stepText = info.step != null ? Number(info.step).toLocaleString('ko-KR', { maximumFractionDigits: 8 }) + (info.isUs ? '달러' : isCryptoCode(state.selectedCode) && global.NineCryptoChart ? global.NineCryptoChart.unit() : '원') : '';
     var headTip = '화면에 보이는 ' + info.barCount + '개 ' + info.unit + ' 기준 · 가격 구간 ' + stepText + ' 단위 · 확대·축소하면 기간이 바뀝니다 · 고가~저가에 거래량을 나눈 추정치이며 체결가 기준이 아닙니다.';
     var stateText = analysis.state ? String(analysis.state.text || '') : '';
     var firstSentence = (stateText.match(/^.*?(?:입니다|습니다|있습니다)\./) || [stateText])[0];

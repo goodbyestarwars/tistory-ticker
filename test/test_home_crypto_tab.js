@@ -86,6 +86,26 @@ test('coin chart hands Bithumb candles to the shared stock chart and never leave
   const minute=await f.mounted[0].load('minute','5');assert.equal(minute.at(-1).date,Date.parse('2026-12-26T00:00:00Z')/1000);assert.match(f.urls.at(-1),/minutes\/5\?market=KRW-UP2&count=200&to=/);
   const before=f.urls.length;await f.api.mount(f.host,'../x');assert.equal(f.urls.length,before);
 });
+test('Korean futures open Binance USDT candles in the same stock chart and roll at UTC midnight',async()=>{
+  const at=Date.parse('2026-12-25T00:00:00Z'),k=(t,p)=>[t,p,p,p,p,'2',t+1];
+  const f=chartFixture(url=>/ticker/.test(url)?{lastPrice:'6.478',priceChangePercent:'-0.5'}:/interval=1d/.test(url)?[k(at,'6.4'),k(at+864e5,'6.5')]:[k(at,'6.4'),k(at+3e5,'0')]);
+  await f.api.mount(f.host,'KORUUSDT',{name:'KORU'});await flush();
+  assert.ok(f.urls.every(u=>/^https:\/\/fapi\.binance\.com\/fapi\/v1\//.test(u)));assert.equal(f.mounted[0].key,'CRYPTO:KORUUSDT');
+  assert.match(f.host.innerHTML,/바이낸스 무기한 선물/);assert.match(f.mounted[0].legend,/실제 주가가 아닌/);
+  assert.equal(f.nodes['[data-crypto-price]'].textContent,'6.478 USDT');assert.equal(f.nodes['[data-crypto-change]'].textContent,'-0.50% (24시간)');
+  assert.deepEqual(Array.from(await f.mounted[0].load('daily'),b=>b.date),['2026-12-25','2026-12-26']);
+  const m=await f.mounted[0].load('minute','60');assert.equal(m.length,1);assert.equal(m[0].date,(at+9*36e5)/1000);assert.match(f.urls.at(-1),/interval=1h&/);
+  assert.equal(f.api.today(),new Date().toISOString().slice(0,10));assert.equal(f.api.digitsOf(870.08),2);
+  await f.api.mount(f.host,'LGELECTRONICSUSDT',{name:'LG전자'});assert.equal(f.mounted.length,2);
+  await f.api.mount(f.host,'USDT',{name:'테더'});assert.match(f.host.innerHTML,/빗썸 원화/);assert.equal(f.api.unit(),'원');
+});
+test('KORU bars before its 20:1 split are adjusted, later bars and other symbols are not',async()=>{
+  const d=s=>Date.parse(s+'T00:00:00Z'),k=(s,p)=>[d(s),p,p,p,p,'10',0];
+  const f=chartFixture(url=>/ticker/.test(url)?{lastPrice:'6'}:[k('2026-07-14','500'),k('2026-07-15','400'),k('2026-07-16','21')]);
+  await f.api.mount(f.host,'KORUUSDT',{name:'KORU'});const a=await f.mounted[0].load('daily');
+  assert.deepEqual([a[0].close,a[0].volume,a[2].close,a[2].volume],[25,200,21,10]);assert.ok(a[1].high<30&&a[1].low>15);
+  await f.api.mount(f.host,'EWYUSDT',{name:'EWY'});assert.equal((await f.mounted[1].load('daily'))[0].close,500);
+});
 test('switch label is 가상자산 while the stored selection value stays closed',()=>{
   const main=fs.readFileSync('js/skin-main.js','utf8');
   assert.match(main,/data-home-market-switch="closed"[^\n]*?<span>가상자산<\/span><\/button>/);assert.doesNotMatch(main,/<span>휴장<\/span>/);
@@ -100,6 +120,7 @@ test('Korean stocks on Binance show USDT prices, keep the last value as 지연 a
   const f=board(async()=>({symbols:pairs,items:[item('SAMSUNGUSDT',165.5,1.2),item('NAVERUSDT',180,null)],updatedAt:'2026-12-25T15:41:00Z'}));
   await f.api.live(f.root);await flush();let html=f.slots['[data-token-list]'].innerHTML;
   assert.match(html,/삼성전자/);assert.match(html,/165\.5/);assert.match(html,/00:40</);assert.match(html,/00:41:00 KST/);assert.match(html,/KODEX 200[\s\S]*?미수신/);
+  assert.match(html,/<a class="wd-cb-name" href="\/page\/stock-search\?code=CRYPTO%3ASAMSUNGUSDT&/);
   assert.match(html,/실제 주가가 아닌 무기한 선물 가격/);assert.doesNotMatch(html,/원화|data-coin=/);
   f.state.tokens=async()=>{throw Error('451');};await f.api.live(f.root);await flush();html=f.slots['[data-token-list]'].innerHTML;
   assert.match(html,/165\.5/);assert.match(html,/지연</);assert.match(html,/갱신 지연/);assert.match(f.slots['[data-coin-list]'].innerHTML,/66,845,000/);
