@@ -609,29 +609,33 @@
     window.addEventListener('nineaccess:ready', sync);
   }
 
-  // 토론방 글꼴 선택(보는 사람별). 고르기 전에는 기존 화면(인사말 둥근모꼴, 나머지 Pretendard) 그대로.
-  function setupFontChoice(toolbar) {
-    var key = 'nine:discussion-font';
-    var box = addText(toolbar, 'div', 'discussion-font-choice', '');
-    box.setAttribute('role', 'group');
-    box.setAttribute('aria-label', '토론방 글꼴');
-    addText(box, 'span', '', '글꼴');
-    var choices = [['dung', '둥근모꼴'], ['sans', 'Pretendard']].map(function (item) {
-      var button = addText(box, 'button', '', item[1]);
-      button.type = 'button';
-      button.addEventListener('click', function () {
-        apply(item[0]);
-        try { localStorage.setItem(key, item[0]); } catch (e) { /* 저장 불가: 이번 화면에만 적용 */ }
+  // 토론방 글꼴 선택(보는 사람별). 위(인사말)와 아래(채팅)를 따로 고르고, 기본은 위 둥근모꼴 · 아래 Pretendard.
+  function setupFontChoice(welcome) {
+    var box = addText(welcome, 'div', 'discussion-font-choice', '');
+    welcome.insertBefore(box, welcome.firstChild);
+    [['top', '위', 'dung'], ['bottom', '아래', 'sans']].forEach(function (area) {
+      var key = 'nine:discussion-font-' + area[0];
+      var row = addText(box, 'div', '', '');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', area[1] + ' 글꼴');
+      addText(row, 'span', '', area[1]);
+      var choices = [['dung', '둥근모꼴'], ['sans', 'Pretendard']].map(function (item) {
+        var button = addText(row, 'button', '', item[1]);
+        button.type = 'button';
+        button.addEventListener('click', function () {
+          apply(item[0]);
+          try { localStorage.setItem(key, item[0]); } catch (e) { /* 저장 불가: 이번 화면에만 적용 */ }
+        });
+        return { value: item[0], button: button };
       });
-      return { value: item[0], button: button };
+      function apply(value) {
+        root.setAttribute('data-' + area[0] + '-font', value);
+        choices.forEach(function (choice) { choice.button.setAttribute('aria-pressed', String(choice.value === value)); });
+      }
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) { /* 기본값 사용 */ }
+      apply(saved === 'dung' || saved === 'sans' ? saved : area[2]);
     });
-    function apply(value) {
-      if (value === 'dung' || value === 'sans') root.setAttribute('data-room-font', value);
-      choices.forEach(function (choice) { choice.button.setAttribute('aria-pressed', String(choice.value === value)); });
-    }
-    var saved = null;
-    try { saved = localStorage.getItem(key); } catch (e) { /* 기본 화면 유지 */ }
-    apply(saved);
   }
 
   function setupClassic() {
@@ -658,11 +662,11 @@
     var etiquette = addText(welcome, 'p', 'discussion-terminal-etiquette', '대화실 이용 시 건전한 언어를 사용합시다.');
     setupIntroEditor(welcome, poem, rose, etiquette);
     setupBackupControl(welcome, etiquette);
+    setupFontChoice(welcome);
     var toolbar = addText(panel, 'div', 'discussion-terminal-bar', '');
     var banner = addText(toolbar, 'div', 'discussion-terminal-banner', '');
     addText(banner, 'strong', '', '9PAY PC통신  ▸  종목 채팅');
     addText(banner, 'small', 'discussion-terminal-modem', '56K로 가느라 좀 느립니다.');
-    setupFontChoice(toolbar);
     var refresh = addText(toolbar, 'button', '', '[ 새로고침 ]');
     refresh.type = 'button';
     refresh.addEventListener('click', function () {

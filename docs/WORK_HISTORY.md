@@ -1,4 +1,5 @@
 ## 2026-12-26 (KST) · 토론방 글꼴 선택
+- 후속: 버튼을 왼쪽 상단으로 옮기고 위·아래를 따로 선택(기본 위 둥근모꼴·아래 Pretendard).
 - 목적: 보는 사람이 둥근모꼴과 Pretendard 중에 고를 수 있게 함(사용자 지시).
 - 변경: `js/stock-discussion.js` 선택 버튼(`nine:discussion-font` 저장), `css/stock-discussion.css`, `style.css` 예외 규칙, UI_GUIDE.
 - 검증: 기본·둥근모꼴·Pretendard 세 상태의 계산 글꼴 확인. 배포: master → Pages.
