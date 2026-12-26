@@ -839,7 +839,7 @@ def _same_headline_key(item):
     """같은 매체가 같은 제목으로 기사 번호만 달리 낸 중복(예: 연합뉴스 PYH 시리즈)을 묶는 키.
 
     링크가 다르면 _item_key는 서로 다른 기사로 본다. 공시(kind=disclosure)는 별도 규칙이 있어 제외하고,
-    매체(source/provider)가 같을 때만 묶어 서로 다른 매체의 같은 제목(시차 전재)은 건드리지 않는다.
+    매체(source/provider)가 같을 때만 묶는다. 서로 다른 매체의 같은 기사는 _collapse_headlines가 묶는다.
     """
     if item.get('kind') == 'disclosure':
         return None
@@ -851,6 +851,9 @@ def _same_headline_key(item):
 # 네이버 증권 종목뉴스는 언론사 이름('매일경제')과 네이버 주소로, 뉴스 검색은 원문 도메인('mk.co.kr')으로 같은 기사를 준다.
 # 네이버 증권 시각은 분 단위라 초가 잘리고, 두 경로의 등록 시각이 몇 분 어긋날 수 있다.
 SAME_ARTICLE_WINDOW_SEC = 10 * 60
+# 다른 언론사가 같은 제목으로 낸 전재·보도자료는 몇 시간 뒤에도 올라온다. '이 시각 헤드라인'처럼 날마다 반복되는 제목은 넘어선다.
+SAME_STORY_WINDOW_SEC = 12 * 60 * 60
+SAME_STORY_TITLE_MIN = 12
 
 
 def _is_naver_hosted(item):
@@ -880,11 +883,32 @@ def _same_title(left, right):
             or right_cut and len(right_text) >= 12 and left_text.startswith(right_text))
 
 
-def _collapse_headlines(items):
-    """같은 기사가 두 번 나오지 않게 묶는다. 서로 다른 언론사의 같은 제목(전재)은 그대로 둔다. 순서는 유지한다.
+def _text_overlap(left, right):
+    """두 본문 발췌가 겹치는 정도(0~1). 어느 한쪽이 비면 0."""
+    def grams(item):
+        text = _TITLE_NOISE_RE.sub('', _strip(item.get('description')).lower())
+        return {text[index:index + 3] for index in range(len(text) - 2)}
+    a, b = grams(left), grams(right)
+    return len(a & b) / min(len(a), len(b)) if a and b else 0
 
-    1) 같은 출처 표기 + 같은 제목. 2) 한쪽이 네이버 주소, 다른 쪽이 원문 도메인이고 제목이 같으며(잘린 제목 포함)
-    발행 시각이 거의 같은 짝(2026-12-26 "뉴스가 2개씩 뜬다": 매일경제 / mk.co.kr).
+
+def _same_story(left, right, shapes, gap_sec):
+    """제목이 같은 두 기사가 같은 기사인지. 발췌는 검색어 주변 문장이라 같은 기사도 서로 다를 수 있어,
+    발췌가 다르다는 이유로는 나누지 않는다. '마감 시황' 같은 짧은 제목만 발췌까지 겹쳐야 묶는다."""
+    if not _same_title(*shapes):
+        return False
+    if gap_sec <= SAME_ARTICLE_WINDOW_SEC and _is_naver_hosted(left) != _is_naver_hosted(right):
+        return True
+    if gap_sec > SAME_STORY_WINDOW_SEC:
+        return False
+    return (min(len(text) for text, _cut in shapes) >= SAME_STORY_TITLE_MIN
+            or _text_overlap(left, right) >= 0.5)
+
+
+def _collapse_headlines(items):
+    """같은 기사는 언론사가 달라도 한 건만 남긴다(2026-12-26 사용자 지시). 순서는 유지한다.
+
+    종목에 직접 연결된 기사를 우선하고, 같으면 가장 먼저 나온 기사를 남긴다. 제목은 덜 잘린 쪽을 쓴다.
     """
     by_headline = {}
     for index, item in enumerate(items):
@@ -894,21 +918,25 @@ def _collapse_headlines(items):
     news = [index for index, row in enumerate(rows) if row.get('kind') != 'disclosure' and _same_headline_key(row)]
     shapes = {index: _title_shape(rows[index]) for index in news}
     stamps = {index: _parse_pub_date(rows[index].get('pubDate')) for index in news}
-    originals = {index for index in news if not _is_naver_hosted(rows[index])}
+    groups = []
+    for index in sorted(news, key=lambda index: stamps[index]):
+        for group in groups:
+            first = group[0]
+            if _same_story(rows[first], rows[index], (shapes[first], shapes[index]),
+                           (stamps[index] - stamps[first]).total_seconds()):
+                group.append(index)
+                break
+        else:
+            groups.append([index])
     dropped = set()
-    for hosted in (index for index in news if _is_naver_hosted(rows[index])):
-        gaps = [(abs((stamps[index] - stamps[hosted]).total_seconds()), index)
-                for index in originals if _same_title(shapes[index], shapes[hosted])]
-        if not gaps or min(gaps)[0] > SAME_ARTICLE_WINDOW_SEC:
+    for group in groups:
+        if len(group) < 2:
             continue
-        original = min(gaps)[1]
-        originals.discard(original)
-        best = _better_headline(rows[original], rows[hosted])
-        if shapes[original][1] or shapes[hosted][1]:   # 덜 잘린 제목을 남긴다
-            fuller = max((original, hosted), key=lambda index: (not shapes[index][1], len(shapes[index][0])))
-            best = dict(best, title=rows[fuller]['title'])
-        rows[original] = best
-        dropped.add(hosted)
+        best = next((index for index in group if rows[index].get('relevance') == 'direct'), group[0])
+        if shapes[best][1]:
+            fuller = max(group, key=lambda index: (not shapes[index][1], len(shapes[index][0])))
+            rows[best] = dict(rows[best], title=rows[fuller]['title'])
+        dropped.update(index for index in group if index != best)
     return [row for index, row in enumerate(rows) if index not in dropped]
 
 
