@@ -1701,6 +1701,32 @@ html.dark #foreign-flow .is-down > .ff-flow-group-head { border-bottom-color: va
 #foreign-flow .ff-flow-card-copy b { color: #0c447c; font-size: 13px; }
 #foreign-flow .ff-flow-card-copy small { color: #64748b; font-size: 11px; line-height: 1.45; }
 #foreign-flow .ff-flow-line { flex: 0 0 86px; width: 86px; height: 44px; }
+#foreign-flow .ff-flow-line.ff-hl { flex-basis: 113px; width: 113px; height: 58px; }
+/* 고점은 고점끼리(빨강), 저점은 저점끼리(파랑) 잇고 실제 오르내림은 회색 가는 선으로 깐다. */
+#foreign-flow .ff-hl path { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#foreign-flow .ff-hl .is-price { stroke: #a8b0ba; stroke-width: 1.1; }
+#foreign-flow .ff-hl path.is-high { stroke: var(--num-up); }
+#foreign-flow .ff-hl path.is-low { stroke: var(--num-down); }
+#foreign-flow .ff-hl circle.is-high { fill: var(--num-up); }
+#foreign-flow .ff-hl circle.is-low { fill: var(--num-down); }
+#foreign-flow .ff-hl-key { display: inline-block; width: 14px; height: 2px; margin: 0 3px 0 6px; vertical-align: middle; background: var(--num-up); }
+#foreign-flow .ff-hl-key.is-low { background: var(--num-down); }
+#foreign-flow .ff-flow-swing { color: #94a3b8; font-size: 11px; }
+#foreign-flow .ff-flow-swing svg { display: block; width: 100%; max-width: 125px; height: 56px; }
+#foreign-flow .ff-junk { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 46%; }
+#foreign-flow .ff-junk button { padding: 7px 14px; border: 1px solid #dbe3ec; border-radius: 999px; background: transparent; color: #475569; font-family: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
+#foreign-flow .ff-junk button[aria-pressed="true"] { border-color: #1261c4; background: #1261c4; color: #fff; font-weight: 700; }
+#foreign-flow .ff-junk small { color: #64748b; font-size: 11px; line-height: 1.45; text-align: right; }
+html.dark #foreign-flow .ff-hl .is-price { stroke: #6b7280; }
+html.dark #foreign-flow .ff-hl path.is-high { stroke: var(--dk-up); }
+html.dark #foreign-flow .ff-hl path.is-low { stroke: var(--dk-down); }
+html.dark #foreign-flow .ff-hl circle.is-high { fill: var(--dk-up); }
+html.dark #foreign-flow .ff-hl circle.is-low { fill: var(--dk-down); }
+html.dark #foreign-flow .ff-hl-key { background: var(--dk-up); }
+html.dark #foreign-flow .ff-hl-key.is-low { background: var(--dk-down); }
+html.dark #foreign-flow .ff-junk button { border-color: var(--dk-line); color: #cbd5e1; }
+html.dark #foreign-flow .ff-junk button[aria-pressed="true"] { border-color: var(--dk-text); background: var(--dk-text); color: #111827; }
+html.dark #foreign-flow .ff-junk small { color: #9ca3af; }
 #foreign-flow .ff-flow-line.up { color: var(--num-up); }
 #foreign-flow .ff-flow-line.down { color: var(--num-down); }
 #foreign-flow .ff-flow-line.neutral { color: #8b95a1; }
@@ -1712,7 +1738,7 @@ html.dark #foreign-flow .is-down > .ff-flow-group-head { border-bottom-color: va
 #foreign-flow .ff-flow-list-head label { display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 11.5px; white-space: nowrap; }
 #foreign-flow .ff-explore-sort { font-family: inherit; padding: 6px 8px; border: 1px solid #dbe3ec; border-radius: 6px; background: rgb(255, 254, 252); color: #334155; font-size: 11.5px; }
 #foreign-flow .ff-flow-table-head,
-#foreign-flow .ff-flow-row { display: grid; grid-template-columns: minmax(150px, 1.35fr) minmax(180px, 1.7fr) minmax(100px, .9fr) minmax(130px, 1.15fr) minmax(110px, 1fr); gap: 12px; align-items: center; }
+#foreign-flow .ff-flow-row { display: grid; grid-template-columns: minmax(150px, 1.35fr) minmax(96px, .8fr) minmax(180px, 1.7fr) minmax(100px, .9fr) minmax(130px, 1.15fr) minmax(110px, 1fr); gap: 12px; align-items: center; }
 #foreign-flow .ff-flow-table-head { padding: 8px 12px; border-top: 1px solid #dbe3ec; border-bottom: 1px solid #dbe3ec; color: #94a3b8; font-size: 10.5px; }
 #foreign-flow .ff-flow-rows { border-bottom: 1px solid #dbe3ec; }
 #foreign-flow .ff-flow-row { width: 100%; padding: 11px 12px; border: 0; border-bottom: 1px solid #eef2f6; background: transparent; font-family: inherit; text-align: left; cursor: pointer; }
@@ -1772,6 +1798,8 @@ html.dark #foreign-flow .ff-flow-card:hover,
 html.dark #foreign-flow .ff-flow-card.active,
 html.dark #foreign-flow .ff-industry-card:hover,
 html.dark #foreign-flow .ff-industry-card.active,
+html.dark #foreign-flow .ff-flow-signal b,
+html.dark #foreign-flow .ff-flow-volume b { color: var(--dk-text); }
 html.dark #foreign-flow .ff-flow-row:hover { background: var(--dk-hover); }
 html.dark #foreign-flow .ff-flow-empty { border-color: var(--dk-line); color: var(--dk-sub); }
 html.dark #foreign-flow .ff-flow-row { border-color: var(--dk-line); }
@@ -1791,6 +1819,9 @@ html.dark #foreign-flow .ff-flow-card .ff-flow-line path {
   #foreign-flow .ff-industry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #foreign-flow .ff-flow-line { flex-basis: 64px; width: 64px; }
   #foreign-flow .ff-flow-table-head { display: none; }
+  #foreign-flow .ff-section-head:has(.ff-junk) { flex-direction: column; align-items: stretch; gap: 8px; }
+  #foreign-flow .ff-junk { align-items: flex-start; max-width: none; }
+  #foreign-flow .ff-junk small { text-align: left; }
   #foreign-flow .ff-flow-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; padding: 12px 10px; }
   #foreign-flow .ff-flow-stock { grid-column: 1 / -1; }
   #foreign-flow .ff-flow-signal,

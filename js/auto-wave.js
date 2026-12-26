@@ -1357,6 +1357,23 @@ function setupShapesOf(bars){
     return out;
   }
 
+  // 목록의 작은 그림용: 최근 80봉의 고점·저점을 '봉 위치,0~100 높이,종류(1 고점|0 저점|2 현재가)' 묶음 글자로 줄인다.
+  // 확정 극점만 쓰고 마지막 점은 현재 종가다. 같은 종류가 이어지면 더 높은 고점·더 낮은 저점만 남긴다. 분류에는 쓰지 않는다.
+  function flowSwingsOf(analysis, bars) {
+    var n=bars.length,from=Math.max(0,n-80),pts=[];
+    analysis.levels.minor.filter(function(w){return !w.isBox && w.confirmed && w.end>=from;}).forEach(function(w){
+      var kind=w.kind==='up'?1:0,prev=pts[pts.length-1];
+      if(prev && prev[2]===kind){if(kind?w.endPrice>prev[1]:w.endPrice<prev[1])pts[pts.length-1]=[w.end-from,w.endPrice,kind];return;}
+      pts.push([w.end-from,w.endPrice,kind]);
+    });
+    if(!pts.length)return null;
+    if(pts[pts.length-1][0]<n-1-from)pts.push([n-1-from,bars[n-1].close,2]);
+    if(pts.length<3)return null;
+    var ps=pts.map(function(q){return q[1];}),lo=Math.min.apply(null,ps),hi=Math.max.apply(null,ps);
+    if(!(hi>lo))return null;
+    return pts.map(function(q){return [q[0],Math.round((q[1]-lo)/(hi-lo)*100),q[2]].join(',');}).join(' ');
+  }
+
   // Observation-only exploration. Reuses the chart's ATR pivots and robust
   // shape fit; never used by selectShapesOf or the legacy swing/order gates.
   function chartFlowOf(input, options) {
@@ -1389,6 +1406,7 @@ function setupShapesOf(bars){
     var atr=atrSeries(bars,14)[n-1],tol=Math.max(atr*.35,bars[n-1].close*.003);
     var recent=shapeOf(bars.slice(-20)),context=shapeOf(bars.slice(-60)),prior=shapeOf(bars.slice(-100,-20));
     var a=analyze(bars),pivots=[];
+    if(options && options.swings)out.swings=flowSwingsOf(a,bars);
     a.levels.minor.filter(function(w){return !w.isBox && w.confirmed;}).forEach(function(w){
       pivots.push({i:w.end,p:w.endPrice,kind:w.kind==='up'?'high':'low',known:w.confirmedIndex});
     });
