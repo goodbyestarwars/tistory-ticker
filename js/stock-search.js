@@ -2764,7 +2764,8 @@
   function compactTradingValue(value, isUsChart) {
     var n = Number(value);
     if (!Number.isFinite(n) || n <= 0) return '-';
-    if (isUsChart) return '$' + compactVolume(n);
+    // 한국 종목 선물(CRYPTO:…USDT)은 달러 연동 USDT라 홈 표와 같이 $로 쓴다.
+    if (isUsChart || /^CRYPTO:[A-Z0-9]+USDT$/i.test(String(state.selectedCode || ''))) return '$' + compactVolume(n);
     if (n >= 100000000) return (n / 100000000).toFixed(1) + '억';
     if (n >= 10000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만';
     return global.NineUI.number(n, {round:true}) + '원';
