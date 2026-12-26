@@ -1,3 +1,7 @@
+## 2026-12-26 KST — 시장 이야기 글 배경 `#FEFDFA` 확정(사용자 확인)
+- 사용자가 보낸 현재 화면이 기준. `css/briefing-post.css`의 흰색 지정을 `--page-bg`로, SKT 설명서의 배경 항목을 같은 값으로 맞췄다.
+- 검증: 보낸 화면의 배경색 실측 `#FEFDFA`, UTF-8 검사. 배포: master → Pages.
+
 ## 2026-12-26 KST — 글꼴 2종 통일, 표 숫자 고정폭(사용자 확정)
 - 남아 있던 Arial·MaruBuri·Noto Sans KR·system-ui·Georgia 지정을 `--font-serif`(제목)·`--font-ui`(그 외)로 바꿨다. 토론방 Consolas는 폭 맞춤용으로 유지.
 - 표 `th/td`와 홈 지수 줄에 `tabular-nums`를 적용하고 `docs/UI_GUIDE.md` 3번에 기준·예외를 적었다.
