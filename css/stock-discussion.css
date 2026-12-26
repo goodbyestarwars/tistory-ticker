@@ -121,7 +121,7 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
   font-display: swap;
 }
 .market-discussion { --discussion-greeting-font: "DungGeunMo", var(--font-ui); }
-.discussion-terminal-rose span.is-shade { transform: scaleX(2); } /* 둥근모꼴의 ▓는 반 칸 폭 */
+.discussion-terminal-rose.has-dung span.is-shade { transform: scaleX(2); } /* 둥근모꼴의 ▓는 반 칸 폭 */
 /* 클래식 PC통신 화면의 팔레트는 방명록 안에 한정한다. */
 .market-discussion [hidden] { display: none; }
 .discussion-terminal button {

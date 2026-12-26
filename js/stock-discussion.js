@@ -462,6 +462,20 @@
     });
   }
 
+  // 둥근모꼴을 실제로 받은 경우에만 ▓ 폭 보정(has-dung)을 켠다. 다른 글꼴에서는 2배로 늘리면 겹친다.
+  function watchArtFont(pre) {
+    var fonts = document.fonts;
+    if (!fonts || !fonts.addEventListener) return;
+    function mark() {
+      fonts.forEach(function (face) {
+        if (face.status === 'loaded' && face.family.replace(/["']/g, '') === 'DungGeunMo') pre.classList.add('has-dung');
+      });
+    }
+    mark();
+    fonts.ready.then(mark);
+    fonts.addEventListener('loadingdone', mark);
+  }
+
   // Public text is rendered with textContent; writes always require server Google-admin verification.
   function setupIntroEditor(welcome, poem, rose, etiquette) {
     var endpoint = 'https://goodbyestar.cloud/discussion-intro';
@@ -611,6 +625,7 @@
     var screen = addText(welcome, 'div', 'discussion-terminal-screen', '');
     var rose = addText(screen, 'pre', 'discussion-terminal-rose', '');
     drawArt(rose, intro.art.join('\n'));
+    watchArtFont(rose);
     rose.setAttribute('aria-hidden', 'true');
     var poem = addText(screen, 'div', 'discussion-terminal-poem', '');
     /* 제목은 쓰지 않는다(2026-11-21 사용자 지시). 저장된 과거 제목이 있어도 표시하지 않는다. */
