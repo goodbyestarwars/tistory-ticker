@@ -25,7 +25,8 @@ LOGGER = logging.getLogger('broker_quotes')
 _gap_lock = threading.Lock()
 _last_call = [0.0]
 _listing_lock = threading.Lock()
-_listing = {'day': '', 'rows': {}}
+_listing = {'day': '', 'rows': {}, 'stocks': set()}
+STOCK_MARKET_CODES = {'0', '2', '4', '6', '10'}   # ka10099 marketCode: 거래소·인프라·뮤추얼펀드·리츠·코스닥(ETF·ETN 제외)
 _range_lock = threading.Lock()
 _ranges = {}          # 코드 → (받은 날짜, 최고, 최저)
 _range_queue = {}     # 코드 → 요청 날짜
@@ -112,18 +113,26 @@ def listing():
         if _listing['day'] == today:
             return _listing['rows']
         try:
-            rows = {}
+            rows, stocks = {}, set()
             for market_type, market in (('0', 'KOSPI'), ('10', 'KOSDAQ')):
                 _wait()
                 for page in kiwoom_client.call_tr_pages(_token(), 'ka10099', PATH, {'mrkt_tp': market_type},
                                                         max_pages=10, gap_sec=1.0):
                     for item in page.get('list') or []:
                         rows[str(item.get('code'))] = (market, item.get('nxtEnable') == 'Y')
+                        if str(item.get('marketCode')) in STOCK_MARKET_CODES:
+                            stocks.add(str(item.get('code')))
             if rows:
-                _listing.update(day=today, rows=rows)
+                _listing.update(day=today, rows=rows, stocks=stocks)
         except Exception:
             LOGGER.warning('ka10099 listing failed', exc_info=True)
         return _listing['rows']
+
+
+def listed_stocks():
+    """ETF·ETN을 뺀 상장 종목 코드. listing()과 같은 하루 한 번 자료다."""
+    listing()
+    return _listing['stocks']
 
 
 def _fill_ranges():
@@ -188,12 +197,12 @@ def apply_extended(row, raw, now):
                    day[:4], day[4:6], day[6:], clock[:2], clock[2:4], clock[4:]))
 
 
-def fetch_screen(codes, now):
-    """화면용 시세(domestic_quotes.parse와 같은 모양)."""
+def fetch_screen(codes, now, ranges=True):
+    """화면용 시세(domestic_quotes.parse와 같은 모양). ranges=False면 종목당 한 번씩 부르는 52주 값을 뺀다."""
     codes = list(codes)
     raws = _raw(codes)
     info = listing()
-    ranges = week52([str(raw.get('stk_cd')) for raw in raws if raw.get('stk_cd')], now)
+    ranges = week52([str(raw.get('stk_cd')) for raw in raws if raw.get('stk_cd')], now) if ranges else {}
     regular = now.weekday() < 5 and 900 <= now.hour * 100 + now.minute < 1530
     rows = []
     for raw in raws:

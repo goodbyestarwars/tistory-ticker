@@ -4,6 +4,11 @@
 - 추가: 키움 뉴스 직후 매수 10,091건(23거래일)도 당일 -0.10~-0.22%로 미채택. `scripts/research/news_daytrade_check.py`.
 - 변경: `docs/CONDITION_STAGE2_STUDY_2026-12-27.md`, `scripts/research/condition_stage2_*.py`. 검색기·조건식·주문·화면 변경 없음. 배포 대상 없음.
 
+## 2026-12-27 KST — 대동여지도 종목 시세 표시 속도(사용자 지시)
+- 원인: 화면이 전종목 시세를 300종목씩 10번 차례로 물어(회당 약 2초) 전부 표시까지 22.5초가 걸렸다. 지도에 안 쓰는 52주 고저가도 종목마다 따로 조회했다.
+- 변경: `scripts/cloud-vm/market_atlas_quotes.py`·`/market-atlas-quotes` 신설(전종목 묶음 공유, 오래되면 뒤에서 갱신, 거래일 08시 이후 전일 값 폐기), `broker_quotes.py`에 ETF·ETN 제외 목록과 52주 생략 선택 추가. `js/market-map.js`는 묶음을 쓰고 실패하면 기존 조회로 돌아간다.
+- 검증: 서버 실측 2,775종목 최초 9.8초(첫 묶음 1.8초)·이후 즉시, 압축 48KB. 새 시험 2개(서버·화면)와 지도 관련 시험. `test_market_map`·`test_krics_map_ui`·`test_atlas_hot_touch`는 수정 전 master에서도 같은 실패. 배포: master → Pages·VM.
+
 ## 2026-12-27 KST — 작업 이력 정리: 최근 50건만 남김(사용자 승인)
 - 변경: 이 문서의 최근 50건을 넘는 218건을 원문 그대로 `docs/history/WORK_HISTORY_2026-12-21_2026-12-26_rollover.md`으로 옮기고 보관 색인·문서 목록에 추가했다. 삭제한 기록은 없다.
 - 검증: 옮긴 항목 수와 본문을 이전 문서와 대조해 일치(문서 링크 5개는 폴더에 맞게 경로만 조정), UTF-8 손상 문자 없음. 코드·운영 동작 변경 없음.
