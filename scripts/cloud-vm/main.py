@@ -4120,7 +4120,7 @@ def weekly_report_endpoint(request: Request, fresh: bool = Query(False)):
         try:
             archived = domestic_news.get_weekly_news(news_start, news_end, limit=120)
             fresh = (domestic_news.get_news(limit=50, item_kind='news') or {}).get('items') or []
-            return archived + fresh
+            return domestic_news._collapse_headlines(archived + fresh)
         except Exception as exc:
             logging.getLogger('main').warning('weekly report domestic news failed: %s', type(exc).__name__)
             return []
