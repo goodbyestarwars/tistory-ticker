@@ -1,6 +1,6 @@
 /* 관리자 시스템 상태(js/system-health.js). 공통 UI 토큰(ui-system.css)과 다크 --dk-* 토큰만 쓴다. */
-#system-health { display: grid; gap: var(--ui-card-gap, 16px); font-family: var(--font-ui); color: var(--ui-ink, #273332); }
-#system-health .sh-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+#system-health { --sh-bar: #A8761F; display: grid; gap: var(--ui-card-gap, 16px); min-width: 0; font-family: var(--font-ui); color: var(--ui-ink, #273332); }
+#system-health .sh-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 #system-health .sh-sub, #system-health .sh-note, #system-health .sh-asof { margin: 4px 0 0; color: var(--ui-muted, #64748b); font-size: 12px; line-height: 1.6; }
 #system-health .sh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 #system-health .sh-btn { min-height: 32px; padding: 0 12px; border: 1px solid var(--ui-rule, #e5e7eb); border-radius: 999px; background: var(--ui-surface, #fff); color: inherit; font: 600 12px/1 var(--font-ui, Pretendard, sans-serif); cursor: pointer; }
@@ -10,7 +10,18 @@
 #system-health .sh-summary { display: flex; flex-wrap: wrap; gap: 6px; }
 #system-health .sh-chip { display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: var(--ui-glass-panel, #f4f0e8); }
 #system-health .sh-card { padding: var(--ui-card-padding, 16px); border: 1px solid var(--ui-rule, #e5e7eb); border-radius: var(--ui-radius-card, 16px); background: var(--ui-card-surface, #fff); min-width: 0; }
-#system-health .sh-card h3 { margin: 0; font-size: 15px; font-weight: 700; }
+#system-health .sh-card h3 { margin: 0; font-size: var(--ui-section-size, 17px); font-weight: 700; }
+#system-health .sh-card h3:focus { outline: none; }
+#system-health [data-sh-sec] { scroll-margin-top: 96px; }
+#system-health .sh-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+#system-health .sh-panel { display: grid; gap: var(--ui-section-gap, 20px); min-width: 0; }
+#system-health .sh-panel[hidden] { display: none; }
+#system-health .sh-files { margin: 10px 0 0; padding: 0; list-style: none; }
+#system-health .sh-files li { display: grid; grid-template-columns: minmax(0, 15em) minmax(36px, 1fr) 5em; gap: 12px; align-items: center; margin: 0; padding: 7px 0; border-top: 1px solid var(--ui-rule, #eee); font-size: 13px; }
+#system-health .sh-files small { display: block; color: var(--ui-muted, #64748b); font-size: 11px; line-height: 1.4; }
+#system-health .sh-files i { height: 8px; border-radius: 4px; background: var(--ui-glass-panel, #f4f0e8); }
+#system-health .sh-files em { display: block; height: 100%; border-radius: 4px; background: var(--sh-bar); }
+#system-health .sh-files b { text-align: right; font-variant-numeric: tabular-nums; }
 #system-health .sh-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 #system-health .sh-table-wrap { margin-top: 10px; overflow-x: auto; }
 #system-health .sh-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -33,7 +44,9 @@
 #system-health .sh-empty { margin: 10px 0 0; color: var(--ui-muted, #64748b); font-size: 13px; }
 #system-health .sh-error { margin: 10px 0 0; color: var(--num-up, #d24f45); font-size: 13px; }
 
-html.dark #system-health { color: var(--dk-text); }
+html.dark #system-health { --sh-bar: #D9A94E; color: var(--dk-text); }
+html.dark #system-health .sh-files li { border-top-color: var(--dk-line); }
+html.dark #system-health .sh-files i { background: var(--dk-inner); }
 html.dark #system-health .sh-card { background: var(--dk-card); border-color: var(--dk-line); }
 html.dark #system-health .sh-btn { background: var(--dk-inner); border-color: var(--dk-line); color: var(--dk-text) !important; }
 html.dark #system-health .sh-btn-danger { border-color: var(--dk-up); color: var(--dk-up) !important; }
@@ -47,6 +60,9 @@ html.dark #system-health .sh-bad { background: rgba(var(--dk-up-rgb), .16); colo
 html.dark #system-health .sh-confirm { background: rgba(var(--dk-up-rgb), .14); }
 html.dark #system-health .sh-error { color: var(--dk-up) !important; }
 @media (max-width: 720px) {
+  #system-health .sh-files li { grid-template-columns: minmax(0, 9.5em) minmax(36px, 1fr) 4.8em; }
+  #system-health .sh-files small { overflow-wrap: anywhere; }
+  #system-health .sh-head > .sh-actions { flex: 1 1 100%; justify-content: space-between; }
   #system-health .sh-table { font-size: 12px; }
   #system-health .sh-table th, #system-health .sh-table td { padding: 6px; }
 }

@@ -7583,7 +7583,7 @@ html body :is(.sector-card-title, .mt-section-title, .dmi-subheading h3,
   .kf-section-title, .ibd-subtitle, .home-card-heading strong:where(:not(.ui-section-title)), .hrt-head strong,
   .home-section-heading:not(.he-head) strong, .wl-title,
   .om-title, .mi-title, .hen-head strong, .mi-block-title, .mi-sub-title,
-  #auto-trader h2, #auto-trader .at-brand, #system-map h3) {
+  #auto-trader h2, #auto-trader .at-brand, #system-map h3, #system-health h3) {
   font-family: var(--font-serif) !important;
   font-weight: 700 !important;
   font-size: var(--ui-section-size) !important;

@@ -1,17 +1,16 @@
 /**
- * 관리자 구성도(2026-12-26 사용자 요청): /page/auto-trader?view=system-map
+ * 관리자 시스템 상태의 '구성도' 탭(2026-12-26 사용자 요청, 같은 날 시스템 상태와 통합).
  * - 외부 API · Oracle · Google VM · 티스토리 · GitHub · DB 연결을 입체 블록과 흐르는 점으로 그린다.
- * - 흐름을 고르면 단계별로 따라가고, 블록을 누르면 역할과 현재 상태를 보인다.
- * - 상태는 기존 관리자 API(/health/system, /servers, /garbage)와 /health/realtime 만 읽는다. 새 수집·주문·설정 변경은 없다.
+ * - 흐름을 고르면 단계별로 따라가고, 블록을 누르면 역할·현재 상태와 상세 표로 가는 버튼을 보인다.
+ * - 조회는 하지 않는다. js/system-health.js(먼저 로드)가 읽은 값을 update()로 받아 그린다.
  * - 상태 신호가 없는 곳은 '확인 안 함'으로 두고 정상으로 꾸미지 않는다.
- * 공통 조회·시각·크기 표기는 js/system-health.js 의 SystemHealth.util 을 쓴다(먼저 로드).
  */
 (function (global) {
   'use strict';
 
   var U = global.SystemHealth && global.SystemHealth.util;
   var A = 0.866, B = 0.5; // 등각 투영 축
-  var REFRESH_MS = 60 * 1000, PLAY_MS = 4500;
+  var PLAY_MS = 4500;
 
   // kind: api 외부 API, oracle, google, front, dev, ext(그 밖의 상대)
   var NODES = {
@@ -120,7 +119,7 @@
     plates: [{ c: [186, 352], u: 82, v: 82, name: 'Oracle 서버', at: [70, 268], kind: 'oracle' }, { c: [238, 722], w: 172, h: 92, name: 'Google VM', at: [312, 660], kind: 'google' },
       { c: [186, 880], w: 84, h: 92, name: 'Google MCP', at: [186, 820], kind: 'google' }] };
 
-  var state = { flow: 'all', step: 0, playing: false, node: null, live: {}, layout: null, timer: null, seq: 0 };
+  var state = { flow: 'all', step: 0, playing: false, node: null, live: {}, layout: null, timer: null, root: null, res: null, shown: false, onDetail: null };
   var RANK = { bad: 5, warn: 4, ok: 3, info: 2, unknown: 1 };
 
   function esc(v) { return U.esc(v); }
@@ -307,12 +306,14 @@
   }
 
   function badge(name) { return '<span class="sm-badge sm-s-' + cls(name) + '"' + U.tip(name) + '>' + esc(name) + '</span>'; }
+  // 블록의 '상세 보기'가 여는 시스템 상태의 표(js/system-health.js data-sh-sec). 읽는 상태가 없는 블록은 두지 않는다.
+  var DETAIL = { kis: 'live', kiwoom: 'live', hub: 'live', naver: 'sources', gov: 'sources', world: 'sources', api: 'servers', runner: 'servers', mcp: 'servers', db: 'storage', jobs: 'jobs', github: 'deploy', pages: 'deploy' };
   function renderNode(root) {
     var box = root.querySelector('[data-sm-node]'), id = state.node;
     if (!id) { box.hidden = true; return; }
     var n = NODES[id], live = state.live[id] || { state: '미확인', rows: [] };
     box.hidden = false;
-    box.innerHTML = '<div class="sm-node-head"><h3>' + esc(n.name) + '</h3>' + badge(live.state) + '<button type="button" class="sm-btn" data-close>닫기</button></div>'
+    box.innerHTML = '<div class="sm-node-head"><h3>' + esc(n.name) + '</h3>' + badge(live.state) + '<div class="sm-node-btns">' + (DETAIL[id] ? '<button type="button" class="sm-btn sm-btn-main" data-detail="' + DETAIL[id] + '">상세 보기</button>' : '') + '<button type="button" class="sm-btn" data-close>닫기</button></div></div>'
       + '<p>' + esc(n.role) + '</p>' + (n.back ? '<p class="sm-muted">' + esc(n.back) + '</p>' : '')
       + (live.rows.length ? '<ul>' + live.rows.map(function (r) { return '<li><b>' + esc(r.name) + '</b><span>' + esc(r.text) + '</span>' + badge(r.state) + '</li>'; }).join('') + '</ul>'
         : '<p class="sm-muted">' + (live.state === '확인 안 함' ? '이 화면에서는 상태를 읽지 않습니다. 연결 구조만 보여 줍니다.' : '상태를 아직 받지 못했습니다.') + '</p>');
@@ -327,55 +328,28 @@
       }).join('') + '</ul></div>';
     }).join('');
   }
-  function renderTables(root, res) {
-    var apis = Object.keys(NODES).filter(function (id) { return NODES[id].kind === 'api'; });
-    root.querySelector('[data-sm-api]').innerHTML = '<ul class="sm-list">' + apis.map(function (id) {
-      var n = NODES[id], l = state.live[id] || {};
-      return '<li><button type="button" data-pick="' + id + '"><span class="sm-list-main"><b>' + esc(n.name) + '</b><small>' + esc(n.role) + '</small></span><span class="sm-list-side">' + badge(l.state || '미확인') + (l.metric ? '<small>' + esc(l.metric) + '</small>' : '') + '</span></button></li>';
-    }).join('') + '</ul>';
-    var files = ((res.garbage && res.garbage.storage && res.garbage.storage.dbFiles) || []).filter(function (f) { return /\.db$/.test(f.name); }).sort(function (a, b) { return b.sizeBytes - a.sizeBytes; });
-    var max = files.length ? files[0].sizeBytes : 1;
-    root.querySelector('[data-sm-db]').innerHTML = files.length ? '<ul class="sm-files">' + files.map(function (f) {
-      return '<li><span>' + esc(DB_NAMES[f.name] || f.name) + (DB_NAMES[f.name] ? '<small>' + esc(f.name) + '</small>' : '') + '</span><i><em style="width:' + Math.max(1, 100 * f.sizeBytes / max).toFixed(1) + '%"></em></i><b>' + U.bytes(f.sizeBytes) + '</b></li>';
-    }).join('') + '</ul>' : '<p class="sm-muted">' + (res.done ? 'DB 크기를 받지 못했습니다.' : '불러오는 중…') + '</p>';
+  function renderApis(root) {
+    root.querySelector('[data-sm-api]').innerHTML = Object.keys(NODES).filter(function (id) { return NODES[id].kind === 'api'; }).map(function (id) {
+      var l = state.live[id] || {};
+      return '<button type="button" data-pick="' + id + '"><b>' + esc(NODES[id].name) + '</b>' + badge(l.state || '미확인') + '<small>' + esc(l.metric || '') + '</small></button>';
+    }).join('');
   }
-  var DB_NAMES = { 'ohlc_snapshot.db': '일봉·수급·검색 결과', 'ohlc_chart_un.db': '긴 차트 일봉', 'minute_bars.db': '분봉 보관', 'news_momentum.db': '뉴스 모멘텀', 'domestic_news.db': '국내 뉴스·공시',
-    'us_news_cache.db': '미국 뉴스', 'us_analysis_cache.db': '미국 종목 분석', 'kiwoom_news.db': '키움 뉴스', 'press_rss.db': '보도자료', 'fx_koreaexim.db': '고시환율', 'binance_quotes.db': '바이낸스 시세',
-    'news_keyword_history.db': '뉴스 키워드', 'gap_shadow.db': '갭상승 기록', 'volume_surge_history.db': '거래량 신호', 'hour_validation.db': '1시간 방향 검증', 'naver_usage.db': '네이버 호출 수', 'alpaca_nvda_options.db': '미국 옵션 관측', 'support_breakout_shadow.db': '지지 돌파 기록' };
 
   function apply(root, res) {
     state.live = buildLive(res);
-    draw(root); renderNode(root); renderLinks(root); renderTables(root, res);
+    draw(root); renderNode(root); renderLinks(root); renderApis(root);
     var c = { ok: 0, warn: 0, bad: 0 };
     Object.keys(NODES).forEach(function (id) { var k = cls(state.live[id].state); if (k in c) c[k]++; });
     root.querySelector('[data-sm-sum]').innerHTML = [['ok', '정상'], ['warn', '지연·주의'], ['bad', '멈춤·오류']].map(function (x) { return '<span><i class="sm-key sm-s-' + x[0] + '"></i>' + x[1] + ' <b>' + c[x[0]] + '</b></span>'; }).join('')
       + '<span><i class="sm-key sm-s-unknown"></i>대기·확인 안 함 <b>' + (Object.keys(NODES).length - c.ok - c.warn - c.bad) + '</b></span>';
   }
-  function load(root, force) {
-    var seq = ++state.seq, asof = root.querySelector('[data-sm-asof]'), res = state.res = state.res || {};
-    // 첫 조회는 받는 대로 그리고, 이후 새로고침은 다 받은 뒤 한 번만 그려 움직임이 끊기지 않게 한다.
-    var again = !!res.done, put = function (key, value) { if (seq !== state.seq || !root.isConnected) return; res[key] = value; if (!again || key === 'done') apply(root, res); };
-    asof.textContent = '확인 중…';
-    var soft = function (path, key, ms) { return U.vm(path, { timeoutMs: ms }).then(function (v) { put(key, v); }, function () { put(key, null); }); };
-    var system = U.vm('/health/system').then(function (d) {
-      res.systemError = ''; put('system', d); asof.textContent = '서버 기준 ' + U.kst(d.asOf);
-      return U.loadGithub(force, (d.deploy || {}).deployedCommit).then(function (g) { put('deploy', U.deployStates(d, g)); }, function () { put('deploy', null); });
-    }, function (e) {
-      res.systemError = e && e.status === 403 ? '관리자 Google 로그인이 필요합니다.' : '서버 상태를 불러오지 못했습니다.';
-      put('system', null); asof.textContent = res.systemError;
-    });
-    return Promise.all([system, soft('/health/realtime', 'realtime', 15000), soft('/health/system/servers', 'servers', 90000), soft('/health/system/garbage', 'garbage', 60000)]).then(function () { put('done', true); });
-  }
-
   function shell(root) {
-    root.innerHTML = '<div class="sm-head"><p class="sm-muted">외부 API부터 서버, DB, 화면까지 데이터가 오가는 길입니다. 상태는 1분마다 새로 읽습니다.</p>'
-      + '<div class="sm-head-side"><span class="sm-muted" data-sm-asof role="status"></span><button type="button" class="sm-btn" data-refresh>새로고침</button></div></div>'
-      + '<section class="sm-card"><div class="sm-flows" role="group" aria-label="흐름 선택">' + FLOWS.map(function (f) { return '<button type="button" class="ui-btn-tab" data-flow="' + f.id + '">' + f.name + '</button>'; }).join('') + '</div>'
+    root.innerHTML = '<section class="sm-card"><div class="sm-flows" role="group" aria-label="흐름 선택">' + FLOWS.map(function (f) { return '<button type="button" class="ui-btn-tab" data-flow="' + f.id + '">' + f.name + '</button>'; }).join('') + '</div>'
       + '<div class="sm-step" data-sm-step></div><div class="sm-stage" data-sm-stage></div>'
       + '<div class="sm-legend"><div>' + Object.keys(TYPES).map(function (k) { return '<span><i class="sm-key sm-key-type sm-t-' + k + '"></i>' + TYPES[k] + '</span>'; }).join('') + '</div><div data-sm-sum></div></div></section>'
       + '<section class="sm-card sm-node-card" data-sm-node hidden></section>'
-      + '<section class="sm-card"><h3>통신 현황</h3><p class="sm-muted">어디서 어디로, 어떤 방식으로, 언제 오가는지입니다. 멈춘 곳은 선이 끊기고 점이 서 있습니다.</p><div class="sm-link-groups" data-sm-links></div></section>'
-      + '<div class="sm-two"><section class="sm-card"><h3>외부 API 현황</h3><div data-sm-api></div></section><section class="sm-card"><h3>Oracle DB 크기</h3><div data-sm-db></div></section></div>';
+      + '<section class="sm-card"><h3>외부 API</h3><div class="sm-apis" data-sm-api></div></section>'
+      + '<section class="sm-card"><h3>통신 현황</h3><p class="sm-muted">어디서 어디로, 어떤 방식으로, 언제 오가는지입니다. 멈춘 곳은 선이 끊기고 점이 서 있습니다.</p><div class="sm-link-groups" data-sm-links></div></section>';
   }
   function pick(root, id, scroll) {
     state.node = state.node === id && !scroll ? null : id;
@@ -396,7 +370,7 @@
       else if (b.hasAttribute('data-play')) { play(root, !state.playing); renderFlow(root); }
       else if (b.hasAttribute('data-pick')) pick(root, b.getAttribute('data-pick'), true);
       else if (b.hasAttribute('data-close')) pick(root, state.node);
-      else if (b.hasAttribute('data-refresh')) load(root, true);
+      else if (b.hasAttribute('data-detail')) { if (state.onDetail) state.onDetail(b.getAttribute('data-detail')); }
     });
     root.addEventListener('keydown', function (event) {
       var node = event.target.closest && event.target.closest('[data-node]');
@@ -404,20 +378,24 @@
     });
     var tall = null;
     global.addEventListener('resize', function () {
+      if (!state.shown) return;
       var now = root.querySelector('[data-sm-stage]').clientWidth < 760;
       if (tall !== null && now !== tall) draw(root);
       tall = now;
     });
   }
-  function init(root) {
-    if (!root || root.getAttribute('data-sm-ready')) return;
-    if (!U) { root.textContent = '구성도 화면을 불러오지 못했습니다. 새로고침하세요.'; return; }
-    root.setAttribute('data-sm-ready', '1');
-    shell(root); wire(root); renderFlow(root); apply(root, {}); load(root, false);
-    var timer = setInterval(function () { if (!root.isConnected) { clearInterval(timer); return; } if (!document.hidden) load(root, false); }, REFRESH_MS);
+  function init(root, opts) {
+    state.root = root; state.onDetail = opts && opts.onDetail;
+    shell(root); wire(root); renderFlow(root);
   }
+  // 다른 탭을 보는 동안에는 그리지 않고, 돌아올 때 최신 값으로 한 번 그린다.
+  function visible(on) {
+    state.shown = on;
+    if (!on && state.playing) { play(state.root, false); renderFlow(state.root); }
+    if (on && state.res) apply(state.root, state.res);
+  }
+  function update(res) { state.res = res; if (state.shown) apply(state.root, res); }
 
-  global.SystemMap = { init: init, _model: { NODES: NODES, EDGES: EDGES, FLOWS: FLOWS, WIDE: WIDE, TALL: TALL, buildLive: buildLive } };
-  var mount = global.document && document.getElementById('system-map');
-  if (mount) init(mount);
+  global.SystemMap = { init: init, visible: visible, update: update, _model: { NODES: NODES, EDGES: EDGES, FLOWS: FLOWS, WIDE: WIDE, TALL: TALL, DETAIL: DETAIL, buildLive: buildLive } };
+  if (global.SystemHealth && global.SystemHealth.attachMap) global.SystemHealth.attachMap(global.SystemMap);
 })(window);

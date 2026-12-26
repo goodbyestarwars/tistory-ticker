@@ -1,9 +1,9 @@
 <!doctype html>
 <!-- 관리자 구성도 로컬 미리보기(가짜 응답). 저장소를 정적 서버로 띄워 /test/system-map.html 로 연다. ?dark=1 다크, ?bad=1 장애, ?fail=1 응답 실패 -->
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>구성도 미리보기</title>
-<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../css/ui-system.css"><link rel="stylesheet" href="../css/soft-ui.css"><link rel="stylesheet" href="../css/system-map.css">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../css/ui-system.css"><link rel="stylesheet" href="../css/soft-ui.css"><link rel="stylesheet" href="../css/system-health.css"><link rel="stylesheet" href="../css/system-map.css">
 <style>body{margin:0;background:var(--page-bg)}main{max-width:1380px;margin:0 auto;padding:16px}</style></head>
-<body><main><div id="system-map"></div></main>
+<body><main><div id="system-health"></div></main>
 <script>
 var q = new URLSearchParams(location.search), bad = q.get('bad') === '1', now = new Date().toISOString();
 if (q.get('dark') === '1') document.documentElement.classList.add('dark');
@@ -22,7 +22,8 @@ var data = {
   '/health/system/servers': { servers: [server('9pay', 'Oracle 사이트 백엔드', '정상'), server('google-gcp', 'Google 자동매매', '정상'), server('google-mcp', 'Google 개인 MCP', '주의', ['재부팅 필요'])] },
   '/health/system/garbage': { storage: { dbFiles: [['ohlc_snapshot.db', 2.1e9], ['ohlc_chart_un.db', 8.4e8], ['minute_bars.db', 3.9e9], ['news_momentum.db', 6e7], ['domestic_news.db', 2.4e7], ['support_breakout_shadow.db', 1.2e6], ['new_module.db', 5e5]].map(function (f) { return { name: f[0], sizeBytes: f[1] }; }) } }
 };
-window.NineAPI = { vmUrl: 'https://goodbyestar.cloud', data: function (url) { return q.get('fail') === '1' ? Promise.reject(Object.assign(new Error('HTTP 403'), { status: 403 })) : Promise.resolve(data[url.replace('https://goodbyestar.cloud', '')]); } };
+window.calls = [];
+window.NineAPI = { vmUrl: 'https://goodbyestar.cloud', data: function (url) { window.calls.push(url.replace('https://goodbyestar.cloud', '')); return q.get('fail') === '1' ? Promise.reject(Object.assign(new Error('HTTP 403'), { status: 403 })) : Promise.resolve(data[url.replace('https://goodbyestar.cloud', '')]); } };
 window.fetch = function (url) {
   var body = /commits\/master|commits\/c6f/.test(url) ? { sha: sha, commit: { committer: { date: now } } } : [{ sha: sha, commit: { committer: { date: now } } }];
   return Promise.resolve({ ok: true, headers: { get: function () { return new Date(Date.now() + 1000).toUTCString(); } }, json: function () { return Promise.resolve(body); } });

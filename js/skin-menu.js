@@ -72,10 +72,8 @@
       { href: '/page/auto-trader', label: '계좌관리' },
       { href: 'https://goodbyestar.cloud/kis-tool/', label: '트레이딩 도구' },
       { href: '#access-settings', label: '화면 설정' },
-      // 데이터 원천 동기화·예약 작업·서버 가비지 점검(js/system-health.js). 같은 관리자 페이지의 view로 연다.
-      { href: '/page/auto-trader?view=system-health', label: '시스템 상태' },
-      // 외부 API·서버·DB·화면 연결을 움직이는 그림으로 본다(js/system-map.js).
-      { href: '/page/auto-trader?view=system-map', label: '구성도' }
+      // 구성도·상세 표·저장소 정리를 탭으로 묶은 한 화면(js/system-health.js, js/system-map.js). 메뉴로 들어오면 구성도부터 연다.
+      { href: '/page/auto-trader?view=system-map', label: '시스템 상태' }
     ]
   });
 
@@ -156,8 +154,7 @@
 
   function navIconKey(item) {
     var href = String(item.href || '');
-    if (href.indexOf('view=system-health') !== -1) return 'health';
-    if (href.indexOf('view=system-map') !== -1) return 'map';
+    if (href.indexOf('view=system-map') !== -1) return 'health';
     if (href.indexOf('auto-trader') !== -1) return 'autoTrader';
     if (href.indexOf('kis-tool') !== -1) return 'tradingTool';
     if (href === '#access-settings') return 'settings';
@@ -258,8 +255,7 @@
     var query = new URLSearchParams(location.search);
     if (parts[1] === 'tab=crypto') return (query.get('tab') || '').toLowerCase() === 'crypto';
     if (!parts[1]) return query.get('view') !== 'stocks' && query.get('view') !== 'map' && query.get('view') !== 'auto' && query.get('view') !== 'system-health' && query.get('view') !== 'system-map';
-    if (parts[1].indexOf('view=system-health') === 0) return query.get('view') === 'system-health';
-    if (parts[1].indexOf('view=system-map') === 0) return query.get('view') === 'system-map';
+    if (parts[1].indexOf('view=system-map') === 0) return query.get('view') === 'system-map' || query.get('view') === 'system-health';
     if (parts[1].indexOf('view=auto') === 0) return query.get('view') === 'auto';
     if (parts[1].indexOf('tool=independent-chart') === 0) return query.get('tool') === 'independent-chart';
     if (parts[1].indexOf('tool=index-compare') === 0) return query.get('tool') === 'index-compare';

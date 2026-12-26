@@ -6,7 +6,7 @@ win.window = win;
 const ctx = vm.createContext(Object.assign(win, { console, URL, Date, Intl, isFinite, setInterval, clearInterval }));
 vm.runInContext(read('js/system-health.js'), ctx);
 vm.runInContext(read('js/system-map.js'), ctx);
-const { NODES, EDGES, FLOWS, WIDE, TALL, buildLive } = win.SystemMap._model;
+const { NODES, EDGES, FLOWS, WIDE, TALL, DETAIL, buildLive } = win.SystemMap._model;
 
 for (const L of [WIDE, TALL]) {
   assert.deepStrictEqual(Object.keys(L.pos).sort().join(), Object.keys(NODES).sort().join(), '두 배치에 모든 블록이 있어야 한다');
@@ -18,6 +18,10 @@ for (const [id, e] of Object.entries(EDGES)) {
   assert(!/\d{1,3}(\.\d{1,3}){3}|:\d{2,5}\b/.test(e.how + e.when), id + ' 공개 파일에 주소·포트를 적지 않는다');
 }
 for (const f of FLOWS) for (const s of f.steps || []) for (const id of s.e) assert(EDGES[id], f.id + ' 단계의 없는 연결: ' + id);
+
+const health = read('js/system-health.js');
+for (const [id, sec] of Object.entries(DETAIL)) assert(NODES[id] && (health.includes("card('" + sec + "'") || health.includes('data-sh-sec="' + sec + '"')), id + " 상세 보기가 여는 표가 없다: " + sec);
+assert(!/fetch\(|NineAPI|\/health\//.test(read('js/system-map.js')), '구성도는 조회하지 않는다(시스템 상태가 한 번만 읽는다)');
 
 const empty = buildLive({});
 for (const id of Object.keys(NODES)) assert(['미확인', '확인 안 함'].includes(empty[id].state), id + ' 응답 전에는 정상으로 보이면 안 된다: ' + empty[id].state);
