@@ -1055,7 +1055,7 @@
       + '<div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">01</span><span class="mi-block-name">투자자별 매매동향</span></h3></div>'
       + '<div class="mi-block-desc mi-tab-explainer">개인·외국인·기관의 순매수(억원)를 표와 그래프로 봅니다. 양수는 순매수, 음수는 순매도이며 거래일만 표시합니다.</div>'
       + '<div class="mi-sub"><div class="mi-sub-title">최근 10거래일 순매수</div>'
-      + '<div class="mi-sub-cap">KOSPI·KOSDAQ 각각 개인·외국인·기관의 일별 순매수(억원)입니다. 오늘 장중 흐름은 <a href="/page/market-temp">증시온도</a>에서 봅니다.</div>'
+      + '<div class="mi-sub-cap">KOSPI·KOSDAQ 각각 개인·외국인·기관의 일별 순매수(억원)입니다. 오늘 장중 흐름은 <a href="/page/market?view=temp">증시온도</a>에서 봅니다.</div>'
       + '<div class="dmi-flow-grid"><div class="dmi-flow-card">데이터 준비 중</div><div class="dmi-flow-card">데이터 준비 중</div></div></div>'
       + '<div class="mi-sub dmi-invflow-host"><div class="dmi-invflow-loading">불러오는 중...</div></div></section>'
       + '<section class="mi-block dmi-block dmi-investor-rank"><div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">02</span><span class="mi-block-name">종목별 순매수·순매도 상위</span></h3></div>'

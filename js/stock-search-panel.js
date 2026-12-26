@@ -541,7 +541,7 @@
   // "조회"이므로 종목 화면(/page/stock-search, /page/foreign-flow)에 code가 있으면 그때 기록한다.
   var RECENT_VIEW_LIMIT = 5;
   function recordPageView() {
-    var path = String(global.location.pathname || '').replace(/\/$/, '');
+    var path = String((global.NineRoute ? global.NineRoute.path() : global.location.pathname) || '').replace(/\/$/, '');
     if (path !== TARGET_PAGE && path !== '/page/foreign-flow') return;
     var params;
     try { params = new URLSearchParams(global.location.search); } catch (e) { return; }

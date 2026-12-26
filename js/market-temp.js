@@ -247,6 +247,7 @@
   // ?view=stocks의 국내 주요종목 화면에서 별도로 렌더링한다. 기존 호출부의
   // opts.gaugeOnly 인자는 하위 호환을 위해 계속 받을 수 있지만 현재는 동일한 온도 화면을 사용한다.
   function isStocksView() {
+    if (global.NineRoute && global.NineRoute.query) return global.NineRoute.query().get('view') === 'stocks'; // 대분류 주소(/page/stock?view=top) 포함
     return /(?:^|&)view=stocks(?:&|$)/.test(String(global.location && global.location.search || '').replace(/^\?/, ''));
   }
 
@@ -726,7 +727,7 @@
     }).join('');
     mount.innerHTML = '<div class="mt-section mt-card mt-money-card">'
       + '<div class="mt-money-head"><strong>업종 거래대금 TOP10</strong>'
-      + '<a href="/page/market-temp?view=map">시장 지도 보기 →</a></div>'
+      + '<a href="/page/market?view=map">시장 지도 보기 →</a></div>'
       + (chips ? '<div class="mt-money-chips">' + chips + '</div>'
         : '<div class="mt-hint">거래대금 상위 섹터를 불러오지 못했습니다.</div>')
       + '<p class="mt-top-note">대동여지도와 같은 공통 업종 기준입니다. 기존 수집 표본의 거래대금 추정 순위이며 전종목 합계·실제 순매수액은 아닙니다. 업종을 누르면 아래에 종목이 나옵니다.</p>'
@@ -5296,7 +5297,7 @@
   // 이 페이지 맨 아래에는 그리로 가는 안내만 둔다.
   function buildIndexFlow_() {
     return '<section class="mt-section-block mt-index-flow">'
-      + '<div class="mt-section-head"><h2>대표 지수 흐름</h2><p>코스피·코스닥의 현재 지수와 일봉 흐름은 <a href="/pages/kospi-futures">시장지표</a>에서 확인합니다.</p></div>'
+      + '<div class="mt-section-head"><h2>대표 지수 흐름</h2><p>코스피·코스닥의 현재 지수와 일봉 흐름은 <a href="/page/market?view=index">시장지표</a>에서 확인합니다.</p></div>'
       + '</section>';
   }
 

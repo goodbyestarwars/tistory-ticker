@@ -1526,7 +1526,7 @@
   }
 
   function isClosedOnStockSearchPage() {
-    if (!/^\/(?:page|pages)\/stock-search\/?$/.test(location.pathname)) return false;
+    if (!/^\/(?:page|pages)\/stock-search\/?$/.test(global.NineRoute ? global.NineRoute.path() : location.pathname)) return false;
     var drawer = document.querySelector('.global-watchlist-drawer');
     return !!drawer && !drawer.classList.contains('is-open');
   }

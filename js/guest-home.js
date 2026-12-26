@@ -87,7 +87,7 @@
       // 머리말은 공통 briefing-intro, 뉴스 CTA는 브리핑 아카이브 카드와 구분되는 텍스트 링크다.
       '<div class="home-section-heading briefing-intro"><div><span class="learn-eyebrow">시간 순으로 읽는 시장</span>' +
       '<strong>이번 주 주요뉴스</strong></div>' +
-      '<a class="guest-news-more" href="/pages/main-news">' + window.NineUI.icon('expand', 'guest-news-more-icon') + '<span>전체 뉴스 보기</span></a></div>' +
+      '<a class="guest-news-more" href="/page/market?view=news">' + window.NineUI.icon('expand', 'guest-news-more-icon') + '<span>전체 뉴스 보기</span></a></div>' +
       '<div class="guest-news-body" data-guest-news><div class="home-card-state">뉴스를 불러오는 중입니다.</div></div></section>';
   }
 

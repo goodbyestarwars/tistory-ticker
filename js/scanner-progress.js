@@ -40,7 +40,7 @@
   global.ScannerProgress = { model: model };
   if (!global.document) return;
   var document = global.document;
-  var strategy = /strategy-search/.test(global.location.pathname);
+  var strategy = /strategy-search/.test(global.NineRoute ? global.NineRoute.path() : global.location.pathname);
   var selector = strategy ? '#strategy-search' : '#pattern-scan';
   var selfUrl = document.currentScript && document.currentScript.src;
   var strip, pending = false, attempts = 0, previousCompletion, publicSummary;

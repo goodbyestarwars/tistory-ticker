@@ -87,7 +87,8 @@
     list.classList.add('st-list');
 
     wire(host);
-    var view = new URLSearchParams(location.search).get('view') === 'auto' || hashAdopted() ? 'auto' : 'general';
+    var route = global.NineRoute && global.NineRoute.query ? global.NineRoute.query() : new URLSearchParams(location.search);
+    var view = route.get('view') === 'auto' || hashAdopted() ? 'auto' : 'general';
     setView(view, true);
     new MutationObserver(syncDetailEmpty).observe(detail, { attributes: true, attributeFilter: ['hidden'] });
     syncDetailEmpty();
@@ -303,7 +304,11 @@
     var host = state.host;
     host.classList.toggle('st-view-auto', state.view === 'auto');
     host.querySelectorAll('[data-st-view]').forEach(function (b) { var on = b.getAttribute('data-st-view') === state.view; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
-    if (!silent && global.history && global.history.replaceState) {
+    if (!silent && global.NineRoute && global.NineRoute.writeQuery) {
+      var q = global.NineRoute.query();
+      if (state.view === 'auto') q.set('view', 'auto'); else q.delete('view');
+      global.NineRoute.writeQuery(q);
+    } else if (!silent && global.history && global.history.replaceState) {
       var url = new URL(location.href);
       if (state.view === 'auto') url.searchParams.set('view', 'auto'); else url.searchParams.delete('view');
       global.history.replaceState(null, '', url.pathname + url.search + url.hash);

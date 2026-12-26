@@ -1,3 +1,15 @@
+## 2026-12-27 메뉴 대분류 주소 3단계: 종목·투자도구·관리자 새 주소 연결
+- 목적: 남은 메뉴를 `/page/stock`(top·analysis·scanner·strategy·compare·quote), `/page/tools`(chart), `/page/admin`(account·system)으로 모은다. 메뉴·옛 주소 전환은 캐시 만료 뒤 4단계에서 켠다.
+- 변경: `NineRoute`(js/skin-shell.js)에 화면별 기존 매개변수 변환 `query()`와 주소 기록 `writeQuery()` 추가. 화면 모듈은 이 값으로 view·tool을 읽는다. 본문이 빈 새 페이지에는 `js/skin-main.js` mountGroupScreen이 옛 본문과 같은 파일을 같은 순서로 붙인다. 검색기 자동매매 보기는 `menu=auto`, 시스템 상태 탭은 `tab=detail|clean`.
+- 권한: `access-gate.js`가 같은 대응표로 판정(기존 화면과 동일 키). 대응표가 없는 옛 캐시에서는 닫아 둔다.
+- 검증: `test_group_route.js` 확장(권한·매개변수·탭 기록·비로그인 차단), access_gate·scanner 등 8개 시험 통과, `test_ui_ia.py` 신규 실패 없음, 로컬에서 새 주소 화면 표시 확인. 배포: master→Pages. 주문·서버 코드 변경 없음.
+
+## 2026-12-27 메뉴 대분류 주소 2단계: 시장 메뉴를 새 주소로 전환
+- 목적: 1단계에 이어 시장 메뉴(증시온도·주요 뉴스·대동여지도·시장지표)와 화면 안 링크를 `/page/market?view=…`로 통일.
+- 변경: `js/skin-menu.js`·`js/home-mobile-tabs.js`·화면 안 링크 9곳. `NineRoute.modern`이 옛 주소(market-temp·main-news·kospi-futures·overnight-market)로 들어오면 새로고침 없이 주소만 바꾼다(tab·section·로그인 복귀 # 값 보존). 옛 티스토리 페이지는 삭제하면 안 됨(북마크·보낸 링크의 입구).
+- 남음: 종목(국내 주요종목 포함)·투자도구·관리자. `/page/market-temp?view=stocks`는 종목을 옮길 때까지 그대로.
+- 검증: `test_group_route.js`(옛→새 주소 권한 동일 포함)·`test_access_gate.js` 통과, UI 시험은 기존 실패 40건 중 1건 해소·신규 실패 없음, PC·모바일 메뉴 활성 표시 확인. 배포: master→Pages.
+
 ## 2026-12-27 메뉴 대분류 주소 1단계: /page/market 연결
 - 목적: 사용자 "?로 구별할 거면 대분류를 만들어서" → "대분류로 정리". 시장·종목·투자도구·관리자 페이지는 사용자가 티스토리에 생성. 시장부터 하나씩 옮긴다.
 - 변경: `js/skin-shell.js` `NineRoute`(대분류 주소 ↔ 기존 화면 단일 대응표, `view=temp·map·news·index`). `js/access-gate.js`·`js/home-mobile-tabs.js`·`js/kospi-futures.js`·`js/skin-main.js`가 이 표로 화면·권한을 판정. 본문이 빈 페이지에서도 증시온도 부속 파일·시장지표 자리를 스스로 만든다. 옛 주소·메뉴는 그대로.

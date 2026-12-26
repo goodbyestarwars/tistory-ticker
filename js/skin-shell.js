@@ -35,31 +35,106 @@
 (function (global) {
   'use strict';
   if (global.NineRoute) return;
+  // path=기존 화면 주소, query=그 화면이 읽는 기존 매개변수
   var GROUPS = {
-    market: { base: 'temp', views: { temp: '/page/market-temp', map: '/page/market-temp', news: '/pages/main-news', index: '/pages/kospi-futures' },
-      titles: { temp: '증시온도', map: '대동여지도', news: '주요 뉴스', index: '시장지표' } }
+    market: { base: 'temp', views: {
+      temp: { path: '/page/market-temp', title: '증시온도' },
+      map: { path: '/page/market-temp', query: { view: 'map' }, title: '대동여지도' },
+      news: { path: '/pages/main-news', title: '주요 뉴스' },
+      index: { path: '/pages/kospi-futures', title: '시장지표' } } },
+    stock: { base: 'top', views: {
+      top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '국내 주요종목' },
+      analysis: { path: '/page/foreign-flow', title: '종목분석' },
+      scanner: { path: '/page/pattern-scan', title: '검색기' },
+      strategy: { path: '/page/strategy-search', title: '전략검색' },
+      compare: { path: '/page/stock-search', query: { tool: 'index-compare' }, title: '지수 비교' },
+      quote: { path: '/page/stock-search', title: '실시간 시세' } } },
+    tools: { base: 'chart', views: {
+      chart: { path: '/page/stock-search', query: { tool: 'independent-chart' }, title: '독립 차트' } } },
+    admin: { base: 'account', views: {
+      account: { path: '/page/auto-trader', title: '계좌관리' },
+      system: { path: '/page/auto-trader', query: { view: 'system-map' }, title: '시스템 상태' } } }
   };
+  // 메뉴와 옛 주소를 새 주소로 바꾼 대분류. 새 주소 연결이 먼저 배포된 뒤에 켠다(캐시에 남은 옛 파일과 섞이면 빈 화면이 된다).
+  var SWITCHED = { market: true };
   function clean(path) {
     var p;
     try { p = decodeURIComponent(path || '/'); } catch (e) { p = path || '/'; }
     return p.length > 1 && p.charAt(p.length - 1) === '/' ? p.slice(0, -1) : p || '/';
   }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
-  // 대분류 주소면 { group, view }, 아니면 null. 모르는 view는 그 대분류의 첫 화면으로 본다.
+  // 대분류 주소면 그 화면 정보, 아니면 null. 모르는 view는 그 대분류의 첫 화면으로 본다.
   function find(path, search) {
     var m = /^\/pages?\/([a-z]+)$/.exec(clean(path));
     if (!m || !has(GROUPS, m[1])) return null;
     var group = GROUPS[m[1]], view = new URLSearchParams(search || '').get('view') || '';
-    return { group: group, view: has(group.views, view) ? view : group.base };
+    view = has(group.views, view) ? view : group.base;
+    return { group: m[1], view: view, screen: group.views[view] };
   }
   function resolve(path, search) {
     var hit = find(path, search);
-    return hit ? hit.group.views[hit.view] : clean(path);
+    return hit ? hit.screen.path : clean(path);
   }
+  // 화면이 읽는 기존 매개변수(view=stocks, tool=independent-chart 등). 대분류 주소가 아니면 받은 그대로다.
+  function query(path, search) {
+    var hit = find(path, search), q = new URLSearchParams(search || '');
+    if (!hit) return q;
+    q.delete('view'); q.delete('tool');
+    Object.keys(hit.screen.query || {}).forEach(function (k) { q.set(k, hit.screen.query[k]); });
+    if (hit.view === 'scanner' && q.get('menu') === 'auto') { q.delete('menu'); q.set('view', 'auto'); }
+    if (hit.view === 'system' && (q.get('tab') === 'detail' || q.get('tab') === 'clean')) {
+      q.set('view', 'system-health');
+      if (q.get('tab') === 'detail') q.delete('tab');
+    }
+    return q;
+  }
+  // 옛 화면 주소 → 대분류 주소. 대응 화면이 없으면 ''. 나머지 매개변수(code·tab·section 등)는 그대로 둔다.
+  function toGroup(path, search) {
+    var p = clean(path).replace(/^\/pages\//, '/page/'), q = new URLSearchParams(search || ''), old = q.get('view') || '', group = 'market', view = '';
+    if (p === '/page/market-temp') { if (old === 'stocks') { group = 'stock'; view = 'top'; } else view = old === 'map' ? 'map' : 'temp'; }
+    else if (p === '/page/main-news') view = 'news';
+    else if (p === '/page/kospi-futures' || p === '/page/overnight-market') {
+      view = 'index';
+      if (p === '/page/overnight-market' && !q.get('tab')) q.set('tab', 'global');
+    } else if (p === '/page/foreign-flow') { group = 'stock'; view = 'analysis'; }
+    else if (p === '/page/pattern-scan') { group = 'stock'; view = 'scanner'; if (old === 'auto') q.set('menu', 'auto'); }
+    else if (p === '/page/strategy-search') { group = 'stock'; view = 'strategy'; }
+    else if (p === '/page/stock-search') {
+      if (q.get('tool') === 'independent-chart') { group = 'tools'; view = 'chart'; }
+      else { group = 'stock'; view = q.get('tool') === 'index-compare' ? 'compare' : 'quote'; }
+      q.delete('tool');
+    } else if (p === '/page/auto-trader') {
+      group = 'admin';
+      if (!old) view = 'account';
+      else if (old === 'system-map') { view = 'system'; q.delete('tab'); }
+      else if (old === 'system-health') { view = 'system'; if (q.get('tab') !== 'clean') q.set('tab', 'detail'); }
+    }
+    if (!view) return null;
+    q.delete('view');
+    var rest = q.toString();
+    return { group: group, url: '/page/' + group + '?view=' + view + (rest ? '&' + rest : '') };
+  }
+  function modern(path, search) {
+    var hit = toGroup(path, search);
+    return hit && SWITCHED[hit.group] ? hit.url : '';
+  }
+  // 화면 안에서 보기(탭)를 바꿀 때 주소에 남긴다. 화면은 기존 매개변수로 넘기고, 대분류 주소에서는 새 형식으로 바꿔 쓴다.
+  function writeQuery(q) {
+    var loc = global.location, search = '?' + q.toString(), hit = find(loc.pathname, loc.search) ? toGroup(resolve(loc.pathname, loc.search), search) : null;
+    global.history.replaceState(global.history.state, '', (hit ? hit.url : loc.pathname + (search === '?' ? '' : search)) + (loc.hash || ''));
+  }
+  // 즐겨찾기·이미 보낸 링크로 옛 주소에 들어오면 다시 불러오지 않고 주소 표시만 새 주소로 바꾼다(로그인 복귀용 #값 보존).
+  try {
+    var next = modern(global.location.pathname, global.location.search);
+    if (next) global.history.replaceState(global.history.state, '', next + (global.location.hash || ''));
+  } catch (e) { /* 옛 주소 그대로도 화면은 열린다 */ }
   global.NineRoute = {
     resolve: resolve,
+    query: function (path, search) { return arguments.length ? query(path, search) : query(global.location.pathname, global.location.search); },
+    modern: modern,
+    writeQuery: writeQuery,
     path: function () { return resolve(global.location.pathname, global.location.search); },
-    title: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.group.titles[hit.view] : ''; }
+    title: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.screen.title : ''; }
   };
 })(typeof window !== 'undefined' ? window : this);
 /* NineHttp: shared transport in the existing synchronous common entry point.
@@ -196,7 +271,7 @@
   if (global.NineAccess || global.document.getElementById('nine-access-gate-js')) return;
   var tag = global.document.createElement('script');
   tag.id = 'nine-access-gate-js';
-  tag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-gate.js?v=20261227-group-url';
+  tag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-gate.js?v=20261227-group-url2';
   global.document.head.appendChild(tag);
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2021,7 +2096,7 @@
 
 /* Scanner status is shared across the two scanner pages and survives result rerenders. */
 (function () {
-  if (!/\/(?:page|pages)\/(?:pattern-scan|strategy-search)\/?$/.test(location.pathname)) return;
+  if (!/\/(?:page|pages)\/(?:pattern-scan|strategy-search)\/?$/.test(window.NineRoute ? window.NineRoute.path() : location.pathname)) return;
   var source = document.currentScript && document.currentScript.src;
   if (!source || document.querySelector('[data-scanner-progress]')) return;
   window.NineUI.loadStyle(new URL('../css/scanner-progress.css', source).href).then(function () {

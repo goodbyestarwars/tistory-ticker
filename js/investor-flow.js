@@ -712,7 +712,7 @@
     return '<div class="hlq-balances">' + balance('고객예탁금', '주식 살 대기자금', dep, depPts) + balance('신용잔고', '빚내서 산 금액', crd, crdPts) + '</div>'
       + (sentence ? '<p class="hlq-sentence">' + esc(sentence) + '</p>' : '')
       + '<small class="ui-kpi-source">' + esc(dateLabel) + ' · 점선은 20거래일 평균 · '
-      + '<a href="' + esc(opts.detailUrl || '/pages/kospi-futures?tab=domestic&section=funds') + '">자세히</a></small>';
+      + '<a href="' + esc(opts.detailUrl || '/page/market?view=index&tab=domestic&section=funds') + '">자세히</a></small>';
   }
 
   global.InvestorFlow = {

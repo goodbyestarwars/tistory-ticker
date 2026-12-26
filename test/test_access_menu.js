@@ -43,7 +43,7 @@ function policy(admin, authenticated = admin, off = []) {
         for (const forbidden of ['증시온도', '종목분석', '검색기', '전략검색', '독립 차트', 'MY', '자동매매', 'KIS', '트레이딩', '화면 설정', '물타기', '관리자', '시스템 상태']) {
           assert.ok(!text.includes(forbidden), `${name}/${width} must hide ${forbidden}: ${text}`);
         }
-        const indicatorHref = authenticated && mode !== 'fail' ? '/pages/kospi-futures' : '/pages/kospi-futures?tab=crypto';
+        const indicatorHref = authenticated && mode !== 'fail' ? '/page/market?view=index' : '/page/market?view=index&tab=crypto';
         assert.ok(await page.locator('#nav-menu-mount a[href="' + indicatorHref + '"]').count(), `${name}/${width} 시장지표 target`);
         assert.ok(!text.includes('이야기 시리즈'), `${name}/${width} story series is dashboard content, not a menu: ${text}`);
         for (const must of ['홈', '시장', '주요 뉴스', '시장 이야기', '캘린더', '대화방']) assert.ok(text.includes(must), `${name}/${width} must show ${must}: ${text}`);
@@ -79,7 +79,7 @@ function policy(admin, authenticated = admin, off = []) {
     if (admin) assert.deepEqual(labels, ['홈', '시장', '종목', '더보기']);
     else {
       assert.deepEqual(labels, ['홈', '시장', '캘린더', '대화방', '더보기']);
-      assert.equal(await page.locator('#mtabBar [data-mtab="market"]').getAttribute('href'), '/pages/kospi-futures?tab=crypto');
+      assert.equal(await page.locator('#mtabBar [data-mtab="market"]').getAttribute('href'), '/page/market?view=index&tab=crypto');
     }
     console.log('PASS mobile tabbar', name, labels.join('/'));
     await page.close();
