@@ -9,7 +9,7 @@ const api=ctx.window.PatternScan, menus=api.menuTabs, merge=api.mergeScannerRows
 // 2026-12-12: 낙폭과대 반등(oversoldRebound) 단타 관찰 메뉴 추가로 9개.
 // 2026-12-13: 눌림·재돌파 단순형(maRebreak) 추가로 10개(기존 pullbackRebreak는 숨김·보존).
 // 2026-12-23: 업종 급락 반등·급락 전환·부챗살 주도주 3종 추가로 13개.
-assert.equal(menus.length,13);assert.deepEqual(JSON.parse(JSON.stringify(menus.map(m=>m.sources.length))),[2,2,4,2,0,0,0,0,0,0,0,0,1]);
+assert.equal(menus.length,14);assert.deepEqual(JSON.parse(JSON.stringify(menus.map(m=>m.sources.length))),[2,2,4,2,0,0,0,0,0,0,0,0,0,1]);
 assert.ok(!menus.some(m=>m.key==='openingGap'));assert.ok(source.includes('key===historySource'));assert.ok(source.includes("scannerKey(activeTab)"));
 const keys=['ninepayLive','volumeBreakout','shortTermMaBreakout','angleMomentum','risingLows','doubleBottom','invHeadShoulders','boxRangeLow','pullback','firstPullbackBreakout','gongpasan','longTermQuality'];
 const entries=keys.map(key=>({key,items:[{code:'005930',name:'same',patternDetail:{status:'READY'}}]}));
@@ -22,7 +22,7 @@ const realtime=merge([{key:'ninepayLive',items:[{code:'005930',price:100,at:Date
 assert.deepEqual(JSON.parse(JSON.stringify(api.scannerGroups)),{short:['sectorRebound','oversoldRebound'],swing:['sectorTurn'],long:[]});
 const shown=Object.values(api.scannerGroups).flat(),label=k=>menus.find(m=>m.key===k).label;
 const mt=fs.readFileSync('js/market-temp.js','utf8'),scanMenus=vm.runInNewContext(/var SCAN_MENUS_ = (\[\[.*?\]\]);/.exec(mt)[1]);
-assert.deepEqual(JSON.parse(JSON.stringify(scanMenus)),shown.concat('fanLeader').map(k=>[k,label(k)]),'포착 현황은 자동매매 탭의 부챗살까지');
+assert.deepEqual(JSON.parse(JSON.stringify(scanMenus)),shown.concat('fanLeader','bottomTurn').map(k=>[k,label(k)]),'포착 현황은 자동매매 탭의 부챗살·바닥 반전까지');
 assert.ok(/key: 'fanLeader'[^\n]*adopted: true/.test(fs.readFileSync('data/scanner-validation.js','utf8')),'부챗살은 자동매매 검색기 탭(2026-12-26)');
 assert.ok(shown.includes(/var activeTab = '(\w+)'/.exec(source)[1]),'첫 화면은 메뉴에 있는 검색기');
 const term=fs.readFileSync('js/scanner-terminal.js','utf8');assert.ok(/b\.hidden = false/.test(term) && /else leaveHiddenTab\(\)/.test(term),'자동매매 탭은 숨긴 채택 검색기를 연다');

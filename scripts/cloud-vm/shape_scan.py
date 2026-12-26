@@ -17,22 +17,23 @@ import pattern_detect as pd
 
 VERSION = 'shape-selection-v1'
 GROUPS = ('liveFlow', 'trendBreakout', 'bottomFormation', 'pullbackRebreak', 'longTermQuality', 'leaderPullback',
-          'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader')
+          'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn')
 # 2026-11-20 독립 메뉴 leaderPullback(주도주 조용한 눌림)은 추가 키다. 이전 스냅샷에 없으면 빈 목록으로 채워 다른 메뉴를 막지 않는다.
 # 2026-12-02 sideBreakout(역배열 끝 옆배열 장대 돌파)·upMarketLeader(상승장 강한 종목)도 추가 키다.
 # 2026-12-12 oversoldRebound(낙폭과대 반등, 단타 관찰)도 추가 키다.
 # 2026-12-13 maRebreak(눌림·재돌파 단순형, 중장기 관찰)도 추가 키다. 기존 pullbackRebreak는 그대로 계산한다.
 # 2026-12-23 sectorRebound(업종 급락 반등, 단타)·sectorTurn(급락 전환, 스윙)·fanLeader(부챗살 주도주, 중장기)도 추가 키다.
+# 2026-12-26 bottomTurn(바닥 반전, 스윙, 자동매매 탭)도 추가 키다.
 OPTIONAL_GROUPS = ('leaderPullback', 'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak',
-                   'sectorRebound', 'sectorTurn', 'fanLeader')
+                   'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn')
 TRACK_PREFIX = 'pattern:shape:'
 BENCHMARKS = ('KOSPI', 'KOSDAQ')
 EDGE_PREFIX = 'pattern:edge:'
 EDGE_KEYS = ('surgeNextDay', 'gapVolumeClose', 'rsHighResidual', 'quietLeaderPullback', 'timeLagAccumulation',
-             'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader')
+             'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn')
 # 2026-12-24 사용자 지시("모의기록 쌓아"): 새 검색기 4개는 신호를 빠짐없이 쌓는다. 화면 목록은 60건에서 잘리고, 추적기는 같은 종목이
 # 추적 중(최대 20일)이면 건너뛰어 3일짜리 매매가 끝난 뒤의 재신호가 빠졌다. 보유 중 재신호는 exit_plan.summarize가 매매로 세지 않는다.
-PAPER_KEYS = ('oversoldRebound', 'sectorRebound', 'sectorTurn', 'fanLeader')
+PAPER_KEYS = ('oversoldRebound', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn')
 # 2026-11-20 관찰 전용: 주도주 조용한 눌림 중 최근 분기 실적 개선(earn_signal EARN) 종목만 따로 쌓는다(연구 'QLP & EARN').
 EARN_TRACK = 'quietLeaderPullbackEarn'
 
@@ -318,6 +319,9 @@ def refresh():
                                  # 2026-12-13 눌림·재돌파(단순형) 매도 기준(exit-mr1) 실제 추적.
                                  'maRebreak': exit_plan.track_summary(conn, EDGE_PREFIX + 'maRebreak',
                                                                       rules=exit_plan.MAREBREAK_RULES, current='exit-mr1'),
+                                 # 2026-12-26 바닥 반전 매도 기준(exit-bt1) 실제 추적.
+                                 'bottomTurn': exit_plan.track_summary(conn, EDGE_PREFIX + 'bottomTurn',
+                                                                       rules=exit_plan.BOTTOM_RULES, current='exit-bt1'),
                                  # 2026-12-23 3종 검색기 매도 기준 실제 추적(각자 자기 규칙 하나만 집계).
                                  **{key: exit_plan.track_summary(conn, EDGE_PREFIX + key, rules={rule: exit_plan.THREE_RULES[rule]}, current=rule)
                                     for key, rule in (('sectorRebound', 'exit-sr1'), ('sectorTurn', 'exit-st1'), ('fanLeader', 'exit-fl1'))}}
