@@ -121,8 +121,8 @@
     function item(key,label,href,icon){return '<a class="mtab-bar-item" data-mtab="'+key+'" href="'+href+'">'+svg(icon)+'<span>'+label+'</span></a>';}
     var html=item('home','홈','/','home');
     var market=!allowed('indicators') && allowed('indicators-crypto')
-      ? ['indicators-crypto','/pages/kospi-futures?tab=crypto']
-      : first([['market-temp','/page/market-temp'],['market-map','/page/market-temp?view=map'],['indicators','/pages/kospi-futures'],['briefing','/category/마켓 브리핑'],['news','/pages/main-news']]);
+      ? ['indicators-crypto','/page/market?view=index&tab=crypto']
+      : first([['market-temp','/page/market?view=temp'],['market-map','/page/market?view=map'],['indicators','/page/market?view=index'],['briefing','/category/마켓 브리핑'],['news','/page/market?view=news']]);
     if(market)html+=item('market','시장',market[1],'market');
     if(limitedViewer()){
       if(allowed('calendar'))html+=item('calendar','캘린더','/page/stock-calendar','calendar');

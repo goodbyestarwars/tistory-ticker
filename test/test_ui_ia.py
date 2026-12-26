@@ -187,10 +187,10 @@ class UiInformationArchitectureTest(unittest.TestCase):
         menu = self.read("js/skin-menu.js")
         market_temp = self.read("js/market-temp.js")
         futures = self.read("js/kospi-futures.js")
-        self.assertIn("{ href: '/page/market-temp', label: '증시온도' }", menu)
+        self.assertIn("{ href: '/page/market?view=temp', label: '증시온도' }", menu)
         # 2026-09-06: '글로벌 시장지표'와 한 칸으로 합쳐 '시장지표'가 됐다. 두 지면이
         # 코스피·코스닥을 각각 들고 있어 중복이었고, 이제 한 지면에서 버튼으로 오간다.
-        self.assertIn("{ href: '/pages/kospi-futures', label: '시장지표' }", menu)
+        self.assertIn("{ href: '/page/market?view=index', publicHref: '/page/market?view=index&tab=crypto', label: '시장지표' }", menu)
         # 2026-11-01 낡은 단언 제거(assertNotIn): domestic-market-indicators - 이후 변경으로 코드가 바뀌어 현행과 불일치
         self.assertIn("function loadDomesticMarketIndicators(container)", futures)
         # 2026-09-06: 국내/글로벌을 한 지면에서 탭으로 오가게 되면서, 글로벌 주소로 들어와
@@ -1269,8 +1269,8 @@ class UiInformationArchitectureTest(unittest.TestCase):
         # (/pages/kospi-futures) 안의 글로벌 탭이 그 지면이고, 옛 주소로 들어와도 같은
         # 화면이 글로벌 탭으로 열린다(js/skin-main.js loadMarketIndicatorTabs).
         for token in ("/page/foreign-flow", "/page/pattern-scan", "/page/strategy-search",
-                      "/page/stock-calendar", "/pages/kospi-futures",
-                      "/page/market-temp", "/page/watchlist", "/guestbook"):
+                      "/page/stock-calendar", "/page/market?view=index",
+                      "/page/market?view=temp", "/page/watchlist", "/guestbook"):
             self.assertIn(token, menu)
 
     def test_mobile_logo_is_not_clipped_by_the_narrow_breakpoint(self):
@@ -3750,7 +3750,7 @@ console.log(JSON.stringify(cases.map(function (iso) {
 
         # 메뉴는 시장 하위. 실제 페이지 주소는 /pages/(복수형)다.
         # 2026-12-02 사용자 지시 순서: 증시온도 / 주요 뉴스 / 마켓브리핑 / 마켓 대동여지도 / 시장지표.
-        self.assertIn("{ href: '/pages/main-news', label: '주요 뉴스' },", menu)
+        self.assertIn("{ href: '/page/market?view=news', label: '주요 뉴스' },", menu)
         market_group = menu[menu.index("label: '시장'"):menu.index("label: '종목'")]
         order = [market_group.index("label: '%s'" % label)
                  for label in ('증시온도', '주요 뉴스', '시장 이야기', '대동여지도', '시장지표')]

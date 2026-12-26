@@ -56,8 +56,28 @@
     var hit = find(path, search);
     return hit ? hit.group.views[hit.view] : clean(path);
   }
+  // 옛 화면 주소 → 대분류 주소. 옮기지 않은 화면은 ''. 나머지 매개변수(tab·section 등)는 그대로 둔다.
+  function modern(path, search) {
+    var p = clean(path).replace(/^\/pages\//, '/page/'), q = new URLSearchParams(search || ''), view = '';
+    if (p === '/page/market-temp') view = q.get('view') === 'stocks' ? '' : q.get('view') === 'map' ? 'map' : 'temp';
+    else if (p === '/page/main-news') view = 'news';
+    else if (p === '/page/kospi-futures' || p === '/page/overnight-market') {
+      view = 'index';
+      if (p === '/page/overnight-market' && !q.get('tab')) q.set('tab', 'global');
+    }
+    if (!view) return '';
+    q.delete('view');
+    var rest = q.toString();
+    return '/page/market?view=' + view + (rest ? '&' + rest : '');
+  }
+  // 즐겨찾기·이미 보낸 링크로 옛 주소에 들어오면 다시 불러오지 않고 주소 표시만 새 주소로 바꾼다(로그인 복귀용 #값 보존).
+  try {
+    var next = modern(global.location.pathname, global.location.search);
+    if (next) global.history.replaceState(global.history.state, '', next + (global.location.hash || ''));
+  } catch (e) { /* 옛 주소 그대로도 화면은 열린다 */ }
   global.NineRoute = {
     resolve: resolve,
+    modern: modern,
     path: function () { return resolve(global.location.pathname, global.location.search); },
     title: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.group.titles[hit.view] : ''; }
   };

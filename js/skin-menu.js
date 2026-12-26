@@ -11,18 +11,17 @@
       label: '시장',
       children: [
         // 2026-12-02 사용자 지시 순서: 증시온도 / 주요 뉴스 / 마켓브리핑 / 마켓 대동여지도 / 시장지표.
-        { href: '/page/market-temp', label: '증시온도' },
-        // 주요 뉴스 실제 페이지는 /pages/(복수형)로 만들어져 있다. 티스토리는 둘 다 쓰이고 있고
-        // (마켓·종목 메뉴에 /page/와 /pages/가 섞여 있다), skin-main.js의 로더는 두 형태를
-        // 모두 잡지만 메뉴 링크는 하나뿐이라 실제 주소를 써야 404가 안 난다.
-        { href: '/pages/main-news', label: '주요 뉴스' },
+        { href: '/page/market?view=temp', label: '증시온도' },
+        // 2026-12-27 사용자 지시("대분류로 정리"): 시장 화면은 모두 /page/market?view=… 한 주소로 연다.
+        // 옛 주소와의 대응표는 js/skin-shell.js NineRoute 한 곳에 있다.
+        { href: '/page/market?view=news', label: '주요 뉴스' },
         { href: '/category/마켓 브리핑', label: '시장 이야기' },  // 2026-12-10 사용자 지시: 표시명 '마켓브리핑' → '시장 이야기'(티스토리 카테고리·주소는 그대로)
         // 2026-11-21 사용자 지시: 마켓 대동여지도를 종목에서 시장 메뉴로 옮김(URL·접근 정책 불변).
-        { href: '/page/market-temp?view=map', label: '대동여지도' },  // 2026-12-10 사용자 지시: '마켓 대동여지도' → '대동여지도'
+        { href: '/page/market?view=map', label: '대동여지도' },  // 2026-12-10 사용자 지시: '마켓 대동여지도' → '대동여지도'
         // 2026-09-06: '글로벌 시장지표'·'국내시장지표' 두 칸을 한 칸으로 합쳤다. 두 지면이
         // 코스피·코스닥을 각각 들고 있어 중복이었고, 이제 한 지면에서 버튼으로 오간다
         // (js/skin-main.js loadMarketIndicatorTabs). 옛 주소도 그대로 열린다.
-        { href: '/pages/kospi-futures', publicHref: '/pages/kospi-futures?tab=crypto', label: '시장지표' }
+        { href: '/page/market?view=index', publicHref: '/page/market?view=index&tab=crypto', label: '시장지표' }
       ]
     },
     // 2026-09-04: '종목검색'(차트검색·전략검색 2개)을 '종목'으로 합치고, 1차 메뉴를
@@ -79,7 +78,7 @@
 
   /* 2026-11-11 화면 접근 정책: 보이는 메뉴는 NineAccess(서버 정책)로 거른다. 판정 전·장애 시에는 공개 4개만.
      NineAccess가 아직 로드되지 않았을 때도 같은 4개 주소만 허용한다(fail-closed). */
-  var PUBLIC_HREFS = ['/', '/guestbook', '/page/stock-calendar', '/category/마켓 브리핑', '/pages/main-news'];
+  var PUBLIC_HREFS = ['/', '/guestbook', '/page/stock-calendar', '/category/마켓 브리핑', '/page/market?view=news'];
   function menuAllows(href) {
     if (window.NineAccess) return (window.NineAccess.menuAllowsHref || window.NineAccess.allowsHref)(href); // 캐시된 옛 게이트와 섞여도 동작
     return PUBLIC_HREFS.indexOf(href) >= 0;
@@ -158,11 +157,11 @@
     if (href.indexOf('auto-trader') !== -1) return 'autoTrader';
     if (href.indexOf('kis-tool') !== -1) return 'tradingTool';
     if (href === '#access-settings') return 'settings';
-    if (href.indexOf('main-news') !== -1) return 'news';
+    if (href.indexOf('view=news') !== -1) return 'news';
     if (href.indexOf('view=stocks') !== -1) return 'stocks';
     if (href.indexOf('view=map') !== -1) return 'map';
-    if (href.indexOf('market-temp') !== -1) return 'temp';
-    if (href.indexOf('kospi-futures') !== -1) return 'indicators';
+    if (href.indexOf('view=temp') !== -1) return 'temp';
+    if (href.indexOf('view=index') !== -1) return 'indicators';
     if (href.indexOf('foreign-flow') !== -1) return 'analysis';
     if (href.indexOf('/dcf') !== -1) return 'valuation';
     if (item.tool === 'averaging') return 'averaging';
@@ -253,6 +252,7 @@
     var parts = item.href.split('?');
     if (currentPath() !== parts[0]) return false;
     var query = new URLSearchParams(location.search);
+    if (parts[0] === '/page/market') return (query.get('view') || 'temp') === new URLSearchParams(parts[1]).get('view');
     if (parts[1] === 'tab=crypto') return (query.get('tab') || '').toLowerCase() === 'crypto';
     if (!parts[1]) return query.get('view') !== 'stocks' && query.get('view') !== 'map' && query.get('view') !== 'auto' && query.get('view') !== 'system-health' && query.get('view') !== 'system-map';
     if (parts[1].indexOf('view=system-map') === 0) return query.get('view') === 'system-map' || query.get('view') === 'system-health';

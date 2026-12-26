@@ -442,7 +442,7 @@ function loadMobileTabs() {
   if (!window.matchMedia || !window.matchMedia('(max-width: 720px)').matches) return;
   if (document.querySelector('script[data-mobile-tabs]')) return;
   var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-  var version = '20261227-group-url';
+  var version = '20261227-group-url2';
   var link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = ASSET_BASE + 'css/home-mobile-tabs.css?v=' + version;
@@ -1242,7 +1242,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var panelParams = new URLSearchParams(location.search);
     var panelId = panelParams.get('home-panel');
     // 2026-12-24 ETF 수익률 표는 글로벌 시장지표로 옮겼다. 예전 새 창 주소는 그쪽으로 보낸다.
-    if (panelId === 'etfs') location.replace('/pages/overnight-market?tab=etf');
+    if (panelId === 'etfs') location.replace('/page/market?view=index&tab=etf');
     var panelDefs = [
       ['market','.home-market-overview','.home-card-heading'],
       ['index1','[data-home-index-slot="primary"]','.home-index-top'],
@@ -3331,7 +3331,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var HOME_TICKER_CHARTS = { KOSPI: 'INDEX:KOSPI', KOSDAQ: 'INDEX:KOSDAQ', NASDAQ_INDEX: 'INDEX:NASDAQ_INDEX', SP500_INDEX: 'INDEX:SP500_INDEX', SOX: 'INDEX:SOX', BTC: 'CRYPTO:BTC' };
     function homeTickerHref(symbol) {
       if (HOME_TICKER_CHARTS[symbol]) return '/page/stock-search?code=' + encodeURIComponent(HOME_TICKER_CHARTS[symbol]);
-      return '/pages/kospi-futures?tab=' + (symbol.indexOf('KOSPI200_') === 0 ? 'domestic' : 'global');
+      return '/page/market?view=index&tab=' + (symbol.indexOf('KOSPI200_') === 0 ? 'domestic' : 'global');
     }
     function renderHomeTicker(bySymbol, market) {
       var grid = dashboardSection.querySelector('.home-widget-grid');

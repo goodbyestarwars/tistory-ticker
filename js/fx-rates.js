@@ -74,7 +74,7 @@
       + '<p class="fxr-meta" data-fx-meta>데이터를 불러오는 중입니다.</p>'
       + '<p class="fxr-state" data-fx-state role="status" hidden></p>'
       + '<p class="fxr-note mi-tab-explainer">한국수출입은행의 일별 고시환율입니다. 영업일 오전 11시 이후 공개되므로 장중 실시간 환율과 다르며, 주말·공휴일에는 직전 고시일 값을 표시합니다. JPY·IDR은 100단위 기준이고 TTB·TTS는 은행 송금 적용 환율입니다. 실시간 원/달러는 글로벌 시장지표에서 확인하세요.</p>'
-      + '<section class="fxr-world-section"><div class="nine-heat-head"><h3 class="fxr-subtitle">세계 환율 지도</h3><a href="/pages/kospi-futures?tab=fx" target="_blank" rel="noopener" aria-label="환율 새 창으로 열기">↗</a></div><div class="fxr-region" role="group" aria-label="지도 지역" data-fx-regions>'
+      + '<section class="fxr-world-section"><div class="nine-heat-head"><h3 class="fxr-subtitle">세계 환율 지도</h3><a href="/page/market?view=index&amp;tab=fx" target="_blank" rel="noopener" aria-label="환율 새 창으로 열기">↗</a></div><div class="fxr-region" role="group" aria-label="지도 지역" data-fx-regions>'
       + MAP_REGIONS.map(function (r) { return '<button type="button" class="fxr-range-btn fxr-region-btn' + (r[0] === mapRegion ? ' is-active' : '') + '" data-fx-region="' + r[0] + '" aria-pressed="' + (r[0] === mapRegion) + '">' + r[1] + '</button>'; }).join('')
       + '</div><p class="fxr-hint">원화 매매기준율 · 전일 고시 대비 · 빨강 상승, 파랑 하락, 회색 미집계. 통화를 선택하면 아래 추이가 바뀝니다.</p><div class="fxr-world-scroll" data-fx-map>지도를 불러오는 중입니다.</div></section>'
       + '<div class="fxr-tablewrap"><table class="fxr-table" data-fx-table><caption class="fxr-sr">매매기준율·전일 대비·송금환율 표</caption>'

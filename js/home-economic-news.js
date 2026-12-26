@@ -340,7 +340,7 @@
       + (compact() && available > COMPACT_STEP
         ? '<div class="hen-more">' + (rows.length < available
           ? '<button type="button" data-hen-more-btn>더보기 <small>' + rows.length + '/' + available + '</small></button>'
-          : '<a href="/pages/main-news">전체 뉴스 보기 →</a>') + '</div>'
+          : '<a href="/page/market?view=news">전체 뉴스 보기 →</a>') + '</div>'
         : ''));
     if (updated) updated.textContent = (window.NineTime && window.NineTime.updated(new Date())) || '';
     fitDesktopRows();
