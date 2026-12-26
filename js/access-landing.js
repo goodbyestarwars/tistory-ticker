@@ -86,7 +86,7 @@
   CSS += "#nineLanding .nl-card{background:#fff;border:1px solid #cfcfcf;color:#111;box-shadow:0 18px 50px rgba(0,0,0,.18)}#nineLanding .nl-card h2{color:#111}#nineLanding .nl-card p,#nineLanding .nl-card .nl-note,#nineLanding .nl-card ul.nl-points{color:#555}#nineLanding .nl-card .nl-quote{background:#f5f5f5;color:#333}#nineLanding .nl-x{background:#fff;color:#111;border-color:#cfcfcf}#nineLanding .nl-x:hover{background:#f3f3f3}#nineLanding .nl-card .nl-btn.ghost{background:#fff;border-color:#cfcfcf;color:#111}#nineLanding .nl-card .nl-btn.ghost:hover{background:#f3f3f3}";
 
   /* 2026-12-24: 실사 사진이라 드로잉용 multiply를 끄고, 출처 표시는 사진 왼쪽 아래에 작게 둔다. */
-  CSS += "#nineLanding .nl-visual{background:#dfe5ec}#nineLanding .nl-sketch{mix-blend-mode:normal}#nineLanding .nl-photo-credit{left:10px;right:auto;bottom:10px;z-index:4;padding:3px 8px;border-radius:6px;background:rgba(17,24,32,.62);color:#fff;font-size:10px}#nineLanding .nl-photo-credit a{color:#fff;text-decoration:none}#nineLanding .nl-photo-credit a:hover{text-decoration:none}";
+  CSS += "#nineLanding .nl-visual{background:#141a2b}#nineLanding .nl-sketch{mix-blend-mode:normal}#nineLanding .nl-photo-credit{left:10px;right:auto;bottom:10px;z-index:4;padding:3px 8px;border-radius:6px;background:rgba(17,24,32,.62);color:#fff;font-size:10px}#nineLanding .nl-photo-credit a{color:#fff;text-decoration:none}#nineLanding .nl-photo-credit a:hover{text-decoration:none}";
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }
@@ -151,20 +151,19 @@
     }
   }
 
-  /* 다다미선 제1다다미가와 교량 설경 사진(2026-12-24 교체). 위키미디어 공용 CC BY-SA 4.0이라 작가·라이선스 표시(.nl-photo-credit)를 지우면 안 된다. */
-  var PHOTO_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/landing-tadami-winter';
+  /* 달밤 메밀밭의 검(2026-12-26 사용자 선택). 직접 생성한 그림이라 출처 표시가 필요 없다. */
+  var PHOTO_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/landing-moon-sword';
   var PHOTO = PHOTO_BASE + '.webp';
-  var PHOTO_SET = PHOTO_BASE + '-960.webp 960w, ' + PHOTO + ' 1728w';
+  var PHOTO_SET = PHOTO_BASE + '-960.webp 960w, ' + PHOTO + ' 1536w';
 
   function build(naverConfigured) {
     root.innerHTML = '<div class="nl-layout"><div class="nl-login-panel"><p class="nl-christmas-greeting">GOD BLESS YOU</p>' +
-      '<p class="nl-sub" style="font-family:var(--font-serif,&quot;Noto Serif KR Site&quot;,serif) !important">오늘도, 나만의 투자 원칙으로.</p>' +
+      '<p class="nl-sub" style="font-family:var(--font-serif,&quot;Noto Serif KR Site&quot;,serif) !important">너의 삶은<br>너의 선택만이 정답이다.</p>' +
       '<p class="nl-note" data-nl-error role="status" hidden></p>' +
       '<div class="nl-actions"><button type="button" class="nl-btn primary" data-nl-login="1">로그인</button>' +
       '<button type="button" class="nl-btn ghost" data-nl-guest="1">비회원으로 둘러보기</button></div></div>' +
-      '<figure class="nl-visual" aria-label="겨울 풍경">' +
-      '<img class="nl-sketch" style="width:100% !important;height:100% !important;object-fit:cover !important;object-position:50% 50% !important" sizes="(max-width:720px) 100vw, min(63vw, 860px)" srcset="' + PHOTO_SET + '" src="' + PHOTO + '" alt="눈 덮인 숲과 강 위 철교를 건너는 초록색 열차" decoding="async" fetchpriority="high">' +
-      '<figcaption class="nl-photo-credit">사진 <a href="https://commons.wikimedia.org/wiki/File:Tadami-Line-First-Bridge-Winter.jpg" target="_blank" rel="noopener">MaedaAkihiko</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener">CC BY-SA 4.0</a> (크기·색 조정)</figcaption>' +
+      '<figure class="nl-visual" aria-label="달밤 풍경">' +
+      '<img class="nl-sketch" style="width:100% !important;height:100% !important;object-fit:cover !important;object-position:50% 50% !important" sizes="(max-width:720px) 100vw, min(63vw, 860px)" srcset="' + PHOTO_SET + '" src="' + PHOTO + '" alt="보름달 아래 메밀밭 언덕에 꽂힌 검" decoding="async" fetchpriority="high">' +
       '</figure></div>' + snowfall() +
       '<div class="nl-modal" hidden><section class="nl-card" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="nlLoginTitle">' +
       '<button type="button" class="nl-x" data-nl-back="1" aria-label="닫기">×</button>' +
