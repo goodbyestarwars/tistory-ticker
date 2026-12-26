@@ -68,6 +68,18 @@
 | 외부 글자·링크 | `NineUI.escapeHtml`, `NineUI.safeUrl` |
 | 긴 글 읽기 화면 | `css/briefing-post.css`의 `--read-*` |
 
+### 5-1. 기준 화면 (2026-12-26 사용자 지정)
+
+새 지수 표·그래프·글은 아래 화면을 기준으로 맞춘다. **정렬과 여백은 현재 수준을 유지**하고, 요청 없이 바꾸지 않는다.
+
+| 대상 | 기준 화면 | 원본 |
+|---|---|---|
+| 지수 관련 표 | 홈 실시간 종목판: 칸 구분선·줄무늬, 머리글 가운데, 숫자·업종 오른쪽, 종목명 왼쪽 고정, 상승 빨강·하락 파랑 | `js/home-realtime-table.js`, `css/home-market-board.css`의 `#homeRealtimeBoard .hrt-table-wrap` |
+| 지수 관련 그래프 | 홈 지수 줄: 작은 선그래프(최근 20거래일 종가)+전일 종가 점선, 오른쪽에 이름·값·등락, 거래량 노란 표시 | `js/skin-main.js`의 `homeTickerSpark`, `css/home-market-board.css`의 `.home-ticker*` |
+| 시장 이야기 글 | SKT형 스크롤 읽기. 티스토리 자동 글쓰기로 작성 | `.claude/skills/skt-scroll-reading`, `.claude/skills/tistory-post-html`, `css/briefing-post.css` |
+
+- 글꼴은 Pretendard와 Noto Serif KR 두 가지만 쓴다(3번의 토큰 사용).
+
 ### 6. 상태와 문구
 
 - 불러오는 중·자료 없음·오류·지연을 서로 다르게 보여준다. 자료가 없을 때 0으로 표시하지 않는다.

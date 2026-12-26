@@ -10,7 +10,8 @@ const RULES = [
   { id: 'color', msg: '색을 직접 적지 말고 토큰(var(--...))을 쓰세요',
     test: (v) => /(#[0-9a-fA-F]{3,8}\b|\b(rgb|rgba|hsl|hsla)\()/.test(v.replace(/var\([^()]*\)/g, '').replace(/url\([^)]*\)/g, '')) },
   { id: 'font', msg: '글꼴 이름 대신 var(--font-ui) 또는 var(--font-serif)를 쓰세요',
-    test: (v, p) => p === 'font-family' && !/^\s*(var\(|inherit|initial|unset)/.test(v) },
+    test: (v, p) => (p === 'font-family' && !/^\s*(var\(|inherit|initial|unset)/.test(v))
+      || (p === 'font' && !/var\(|^\s*(inherit|initial|unset)\b/.test(v)) },
   { id: 'shadow', msg: '그림자는 쓰지 않습니다 (면 색 + 1px 테두리, 포커스는 outline)',
     test: (v, p) => /^(-webkit-)?box-shadow$/.test(p) && !/^\s*(none|inherit|initial|unset)\b/.test(v) },
   { id: 'important', msg: '!important는 전역 디자인 규칙에만 허용됩니다',

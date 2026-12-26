@@ -5,6 +5,12 @@
 - 검증: 로컬 미리보기(예시 종목)로 PC·모바일·다크 확인, 전체 JS·UI 시험 전후 비교.
 - 배포: master → Pages.
 
+## 2026-12-26 KST — CSS 기준 화면 지정(사용자 지시)
+- `docs/UI_GUIDE.md` 5-1에 지수 표(홈 실시간 종목판)·지수 그래프(홈 지수 줄)·시장 이야기 글(SKT형) 기준과 글꼴 2종 제한을 기록했다. `css-reviewer`가 이를 비교한다.
+- 자동 검사에 `font:` 축약형의 직접 글꼴 이름을 추가했다.
+- 검증: `test/test_css_style_check.js` 통과. 색·`!important` 기준은 기존과 같음.
+- 배포: 문서·개발 도구만, 화면 변경 없음.
+
 ## 2026-12-26 KST — CSS 스타일 자동 검사와 검토 에이전트(사용자 지시: CSS 스타일 확인을 맡기기)
 - `scripts/check_css_style.js`가 새로 추가한 CSS 줄의 직접 색·글꼴 이름·그림자·`!important`·왼쪽 색 띠를 잡는다. `.claude/settings.json` hook이 파일 수정 직후 실행한다.
 - `.claude/agents/css-reviewer.md`가 공통 부품·토큰·다크·모바일을 검토한다.
