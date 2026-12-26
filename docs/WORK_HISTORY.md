@@ -5,6 +5,10 @@
 - 검증: `test/test_autotrader_control.py`에 2027년 거래일 접수·휴장일과 2028년 거부·시간·자동 매수 차단 시험 추가.
 - 배포: 사용자 병합 승인(2026-12-26). master → Oracle VM 자동 배포.
 
+## 2026-12-26 KST — 기준 지수 표·지수 줄의 색을 공통 변수로(화면 변화 없음)
+- `--table-even`·`--table-hover`·`--volume-badge-bg`를 `style.css`에 두고 `css/home-market-board.css`가 쓴다. 라이트·다크 값은 이전과 같다.
+- 검증: 라이트·다크 계산색 전후 비교, CSS 검사, UTF-8 검사. 배포: master → Pages.
+
 ## 2026-12-26 KST — 시장 이야기 글 배경 `#FEFDFA` 확정(사용자 확인)
 - 사용자가 보낸 현재 화면이 기준. `css/briefing-post.css`의 흰색 지정을 `--page-bg`로, SKT 설명서의 배경 항목을 같은 값으로 맞췄다.
 - 검증: 보낸 화면의 배경색 실측 `#FEFDFA`, UTF-8 검사. 배포: master → Pages.

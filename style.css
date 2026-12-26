@@ -175,6 +175,8 @@ html.dark :is(#stock-search .ss-spinner, #order-book .ob-spinner, #foreign-flow 
   /* 2026-11-13 속도: 정적 "Pretendard"(스킨 static/pretendard.css)를 대체 글꼴에서 뺀다. 가변 서브셋에 없는 글자(예: ä) 하나로 748KB 정적 글꼴 전체를 받던 문제. */
   --font-ui: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-data: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --table-even: #f7f8f9; --table-hover: #e2f8fb; /* 기준 지수 표의 줄무늬·올림 색(2026-12-26) */
+  --volume-badge-bg: rgba(255, 230, 0, .7); /* 거래량 노란 표시 */
   --page-bg: #FEFDFA; /* 2026-10-04 최종: 페이지 바탕만 거의 흰색(254,253,250). 카드·상자는 --surface/흰색 계열 */
   --surface: #fff;
   --text-main: #4b5563; /* 2026-10-23 본문 회색(흰 바탕 7.6:1). 굵은 글자는 --text-strong */
@@ -4859,6 +4861,8 @@ html.dark body { background: var(--dk-bg); color: var(--dk-text); }
    bg 페이지 배경 / card 주요 카드 / inner 카드 안의 카드·입력 / panel 표 머리글·상세·상태 패널
    line 테두리 / text·sub·mute 글자 3단계 / hover·active 상호작용 / up·down·flat 등락(상승 빨강·하락 파랑) */
 html.dark {
+  --table-even: #1f2022; --table-hover: #1d3438;
+  --volume-badge-bg: rgba(255, 214, 0, .24);
   --dk-bg: #1a1a1a;
   --dk-card: #202731;
   --dk-inner: #283340;
