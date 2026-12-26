@@ -254,6 +254,6 @@ class FrontendVmFirstWiringTests(unittest.TestCase):
         # 3,000종목대를 렌더할 때마다 다시 정규화하던 것을 응답이 바뀔 때만 하도록 바꿨다.
         source = self.read('js/foreign-flow.js')
         self.assertIn('var flowRowCache = {};', source)
-        self.assertIn('if (flowRowCache[key]) return flowRowCache[key];', source)
+        self.assertIn('if (flowRowCache[key]) return keepRows(flowRowCache[key]);', source)
         # 새 응답이 오면 반드시 비워야 한다 - 안 비우면 어제 스캔이 계속 보인다.
         self.assertIn('flowRowCache = {};', source.split('signalData = data;')[1][:200])
