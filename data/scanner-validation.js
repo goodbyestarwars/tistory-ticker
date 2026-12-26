@@ -46,6 +46,21 @@ window.SCANNER_VALIDATION = {
       real: { note: '실계좌 미연결(모의만). 연결은 별도 승인.' }
     },
     {
+      // 2026-12-26 사용자 승인: 급락한 날에도 사는 예외 스윙. 실계좌 주문은 아직 연결하지 않았다.
+      key: 'bottomTurn', label: '바닥 반전', horizon: 'swing', adopted: true, monitorKey: 'pattern:edge:bottomTurn',
+      adoptedText: '매일 밤 매수후보 제공 · 실계좌 미연결',
+      buy: 'CCI(20) -200 이하, 60일선보다 30% 이상 아래, 앞 저점보다 낮은데 MACD는 덜 내려간 종목. 밤 신호를 다음 거래일 시가에 매수, 60일선에서 먼 순서로 최대 10종목. 급락한 날에도 삽니다.',
+      sell: '손절 -20%(저가가 닿으면) · 익절 +20%(고가가 닿으면) · 최대 10거래일(exit-bt1).',
+      backtest: {
+        exitRule: 'exit-bt1 (손절 -20% · 익절 +20% · 최대 10거래일)', cost: '왕복 0.35%',
+        source: 'docs/BOTTOM_INDICATOR_STUDY_2026-12-26.md 운영 기준 재계산(scripts/research/bottom_turn_eval.py)',
+        rows: [{ period: '2021-10~2026-11', n: 91, avg: 11.0, pf: null, win: 77, mdd: null }],
+        note: '10칸 계좌 1.65배, 낙폭 -10%. 91건 중 39건이 2026년 7월 급락에 몰렸고 빼면 거래당 +7.8%. 현재 상장 종목만 있는 자료다.'
+      },
+      intraday: null,
+      real: { note: '실계좌 미연결. 연결은 별도 승인.' }
+    },
+    {
       key: 'liveFlow', label: '거래량·가격 회복', horizon: 'short', adopted: false, monitorKey: 'pattern:shape-v2:liveFlow',
       buy: '일봉 모양(눌림 뒤 회복) 후보 + 장중 9Pay A/B 신호(첫 1% 눌림 뒤 재돌파·갭 후 시가 지지, 전일 거래량 70% 이상 유입)와 장중 거래량 급증 감시.',
       sell: '실계좌 9Pay 경로 기준: -5% 즉시·-3% 손절, +3% 뒤 고점 대비 -2.5% 추적, 14:00 규칙. 현재 9Pay 신규 매수는 중지(NINEPAY_ENTRIES=False, 2026-11-20 문서).',

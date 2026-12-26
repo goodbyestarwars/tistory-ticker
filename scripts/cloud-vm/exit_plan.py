@@ -53,6 +53,12 @@ THREE_RULES = {
     'exit-fl1': dict(version='exit-fl1', stopLossPct=-8, trailPct=-20, protectMa=None, maxHoldDays=60),
 }
 
+# 2026-12-26 사용자 승인("ㅇㅇ"): 바닥 반전(스윙, 자동매매 탭) 전용 exit-bt1. 다음 날 시가 매수 · 저가 -20% 손절 · 고가 +20% 익절 · 최대 10거래일.
+# 바닥에서는 손절을 좁게 두면 나빠진다. 근거 docs/BOTTOM_INDICATOR_STUDY_2026-12-26.md '운영 기준 재계산'(연구 비용 0.35%, 추적은 공통 0.7%).
+BOTTOM_RULES = {
+    'exit-bt1': dict(version='exit-bt1', stopLossPct=-20, takeProfitPct=20, protectMa=None, maxHoldDays=10),
+}
+
 
 def _ma(closes, k, period):
     if k < period - 1:

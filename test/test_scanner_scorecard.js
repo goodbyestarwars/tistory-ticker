@@ -38,7 +38,7 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
   }
   // 손절·익절 가격은 실제 산 가격에 따라 달라지므로 사기 전 화면에 원 단위로 적지 않는다(2026-12-26 사용자 지시).
   for(const f of ['js/pattern-scan.js','js/scanner-terminal.js'])assert.ok(!/예상 손절|예상 익절|예상가|expectedLevels/.test(fs.readFileSync(f,'utf8')),f+' 예상 가격 없음');
-  for(const t of ['sectorRebound','sectorTurn','fanLeader','oversoldRebound']){
+  for(const t of ['sectorRebound','sectorTurn','fanLeader','oversoldRebound','bottomTurn']){
     const r=run(t,null,'return {s:ruleSummary(),x:RESEARCH_EXIT[activeTab]};'),p=r.s.plan;
     assert.ok(r.x.exit.includes('손절 -'+p.stop+'%')&&r.x.exit.includes('최대 '+p.days+'거래일')&&r.x.exit.includes(p.take?'익절 +'+p.take+'%':'최고가에서 -'+p.trail+'%'),t+' 규칙');
     assert.ok(r.x.result.includes('거래당 +'+p.avg.toFixed(1)+'%')&&r.x.result.includes('승률 '+p.win+'%'),t+' 성적');
