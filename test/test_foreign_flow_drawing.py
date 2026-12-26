@@ -85,7 +85,7 @@ class ForeignFlowDrawingTest(unittest.TestCase):
         cls.result = json.loads(result.stdout)
 
     def test_toolbar_has_all_four_tools(self):
-        for tool in ['직선', '동그라미', '연필', '지우기']:
+        for tool in ['직선', '동그라미', '형광펜', '지우기']:
             self.assertIn(tool, self.result['card'])
 
     def test_left_to_right_line_circle_and_pencil_are_saved(self):
