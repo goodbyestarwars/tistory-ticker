@@ -86,6 +86,9 @@
   /* 2026-12-24: 실사 사진이라 드로잉용 multiply를 끄고, 출처 표시는 사진 왼쪽 아래에 작게 둔다. */
   CSS += "#nineLanding .nl-visual{background:#141a2b}#nineLanding .nl-sketch{mix-blend-mode:normal}#nineLanding .nl-photo-credit{left:10px;right:auto;bottom:10px;z-index:4;padding:3px 8px;border-radius:6px;background:rgba(17,24,32,.62);color:#fff;font-size:10px}#nineLanding .nl-photo-credit a{color:#fff;text-decoration:none}#nineLanding .nl-photo-credit a:hover{text-decoration:none}";
 
+  /* 2026-12-26: 바깥 배경과 로그인 칸을 그림 속 밤하늘 색으로 잇는다. 로그인·비회원 안내 창은 흰색 그대로. */
+  CSS += "#nineLanding.nl{background:linear-gradient(180deg,#121830 0%,#1b2140 55%,#2a2541 84%,#35293c 100%)}#nineLanding .nl-layout,#nineLanding .nl-login-panel{background:#171c33}#nineLanding .nl-layout{border-color:rgba(226,190,130,.28);box-shadow:0 24px 70px rgba(4,6,18,.5)}#nineLanding .nl-login-panel{border-color:rgba(226,190,130,.2)}#nineLanding .nl-login-panel .nl-christmas-greeting{color:#d9b877}html body #nineLanding .nl-login-panel .nl-sub{color:#f6ecd8}#nineLanding .nl-login-panel .nl-note{color:#ffb4a8}#nineLanding .nl-actions .nl-btn:focus-visible{outline-color:#f0cf8e}";
+
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }
   function seen() { try { return global.sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return false; } }
