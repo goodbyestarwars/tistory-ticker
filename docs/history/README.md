@@ -133,3 +133,4 @@
 - [WORK_HISTORY_2026-12-17_story_layout_rollover.md](WORK_HISTORY_2026-12-17_story_layout_rollover.md)
 - [WORK_HISTORY_2026-12-17_world_rollover.md](WORK_HISTORY_2026-12-17_world_rollover.md)
 - [WORK_HISTORY_2026-12-18_world_popup_rollover.md](WORK_HISTORY_2026-12-18_world_popup_rollover.md)
+- [WORK_HISTORY_2026-12-21_2026-12-26_rollover.md](WORK_HISTORY_2026-12-21_2026-12-26_rollover.md)
