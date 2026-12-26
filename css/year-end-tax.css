@@ -1,0 +1,92 @@
+/* learn/year-end-tax.html 전용. 색·글꼴·상자는 css/legal.css의 --learn-* 값을 그대로 쓴다. */
+body.learn-page .legal-wrap.yt-page { max-width: 1080px; }
+body.learn-page .yt-page :is(input, select, button) { font: inherit; color: inherit; }
+body.learn-page .yt-page .yt-privacy { margin-bottom: 0; color: var(--learn-sub); font-size: 14px; }
+.yt-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; margin-bottom: 24px; }
+.yt-side { position: sticky; top: 16px; }
+.yt-form { display: grid; gap: 12px; }
+body.learn-page .yt-page :is(.yt-step, .yt-result) { border: 1px solid var(--learn-line); border-radius: 18px; background: var(--learn-surface); }
+.yt-step > summary { display: flex; align-items: center; gap: 14px; padding: 16px 20px; cursor: pointer; list-style: none; }
+.yt-step > summary::-webkit-details-marker { display: none; }
+.yt-step > summary::after { content: '+'; margin-left: auto; font-size: 20px; color: var(--learn-sub); }
+.yt-step[open] > summary::after { content: '−'; }
+.yt-step > summary > span { font-weight: 700; font-size: 17px; color: var(--learn-navy); }
+.yt-step > summary small { display: block; font-weight: 400; font-size: 13px; color: var(--learn-sub); }
+body.learn-page .legal-wrap .yt-no { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--learn-head); text-align: center; line-height: 28px; font-size: 14px; }
+.yt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; padding: 4px 20px 22px; }
+.yt-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 14.5px; line-height: 1.45; }
+.yt-field small, .yt-check small { display: block; font-size: 12.5px; line-height: 1.5; color: var(--learn-sub); }
+.yt-in { display: flex; align-items: center; border: 1px solid var(--learn-box-border); border-radius: 10px; background: var(--learn-panel); }
+.yt-in:focus-within { outline: 2px solid var(--learn-navy); outline-offset: 1px; }
+.yt-in :is(input, select) { flex: 1; width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; border: 0; outline: 0; background: transparent; font-size: 16px; }
+.yt-in input { text-align: right; font-variant-numeric: tabular-nums; }
+.yt-in input::placeholder { color: var(--learn-sub); opacity: .55; }
+.yt-in option { color: #1d1d1f; background: #fff; }
+.yt-in i { flex: none; padding-right: 12px; font-style: normal; font-size: 13px; color: var(--learn-sub); }
+.yt-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; cursor: pointer; }
+.yt-page input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--learn-navy); }
+.yt-page input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--learn-navy); }
+
+.yt-result { padding: 22px 22px 18px; }
+body.learn-page .yt-page .yt-result p { margin: 0; }
+body.learn-page .yt-page .yt-empty { color: var(--learn-sub); }
+.yt-label { font-size: 14px; color: var(--learn-sub); }
+body.learn-page .yt-page .yt-result .yt-big { margin: 2px 0 14px; font-size: 27px; font-weight: 700; line-height: 1.35; }
+.yt-big.is-back { color: var(--learn-navy); }
+.yt-big.is-pay { color: var(--learn-up); }
+.yt-lines { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; margin: 0 0 14px; font-size: 14px; }
+.yt-lines dt { color: var(--learn-sub); }
+.yt-lines dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.yt-meter { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12.5px; color: var(--learn-sub); }
+.yt-meter i { height: 10px; border-radius: 5px; background: var(--learn-head); overflow: hidden; }
+.yt-meter b { display: block; height: 100%; background: var(--learn-box-border); }
+.yt-meter b.is-due { background: var(--learn-navy); }
+body.learn-page .yt-page .yt-result .yt-note { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--learn-sub); }
+
+.yt-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.yt-card { padding: 18px 20px; border: 1px solid var(--learn-line); border-radius: 16px; background: var(--learn-surface); }
+.yt-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--learn-head); font-size: 12.5px; color: var(--learn-sub); }
+.yt-card.is-gain .yt-badge { background: var(--learn-navy); color: #fff; }
+.yt-card.is-cost .yt-badge { color: var(--learn-up); }
+body.learn-page .yt-page .yt-card h3 { margin: 10px 0 6px; font-size: 16.5px; }
+body.learn-page .yt-page .yt-card p { margin: 0; font-size: 14px; line-height: 1.7; }
+body.learn-page .yt-page p.yt-lead { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--learn-ink); }
+.yt-try { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+.yt-try output { font-weight: 700; color: var(--learn-navy); }
+.yt-try-out { grid-column: 1 / -1; padding: 16px 20px; border-radius: 14px; background: var(--learn-head); }
+body.learn-page .yt-page .yt-try-out p { margin: 0; }
+
+body.learn-page .legal-wrap .yt-list { margin: 0; padding: 0; list-style: none; }
+.yt-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--learn-line); }
+.yt-list li:first-child { border-top: 0; }
+.yt-list label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.45; }
+body.learn-page .legal-wrap .yt-list label b { font-weight: 700; }
+.yt-gain { font-size: 14px; text-align: right; color: var(--learn-sub); }
+.yt-gain.is-on { color: var(--learn-navy); }
+body.learn-page .yt-page .yt-list p { margin: 0; padding-left: 30px; font-size: 13.5px; line-height: 1.6; color: var(--learn-sub); }
+.yt-go { justify-self: end; min-height: 32px; padding: 4px 12px; border: 1px solid var(--learn-box-border); border-radius: 999px; background: none; font-size: 13px; cursor: pointer; }
+.yt-list li.is-done { opacity: .55; }
+
+.yt-ref { border-top: 1px solid var(--learn-line); }
+.yt-ref > summary { padding: 14px 4px; font-weight: 700; color: var(--learn-navy); cursor: pointer; }
+.yt-ref-body { padding: 0 0 18px; overflow-x: auto; }
+.yt-bar { display: none; }
+
+@media (max-width: 860px) {
+  .yt-layout { grid-template-columns: minmax(0, 1fr); }
+  .yt-side { position: static; }
+  .yt-bar:not([hidden]) { position: fixed; z-index: 20; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 16px; background: #1b2f5e; color: #fff; font-family: var(--font-serif); font-size: 15px; box-shadow: 0 8px 24px rgba(20, 33, 61, .28); }
+  .yt-bar a { flex: none; color: #fff; }
+  body.learn-page:has(.yt-bar:not([hidden])) { padding-bottom: 96px; }
+}
+@media (max-width: 640px) {
+  .yt-grid, .yt-cards, .yt-try { grid-template-columns: minmax(0, 1fr); }
+  .yt-list li { grid-template-columns: minmax(0, 1fr); }
+  .yt-gain { text-align: left; padding-left: 30px; }
+  .yt-go { justify-self: start; margin-left: 30px; }
+}
+@media (prefers-color-scheme: dark) {
+  body.learn-page .legal-wrap.yt-page { --learn-navy: #9acfff; }
+  .yt-card.is-gain .yt-badge { color: #0f1420; }
+}
+@media (prefers-reduced-motion: no-preference) { .yt-meter b { transition: width .2s; } }
