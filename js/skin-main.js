@@ -1370,12 +1370,16 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       });
     }
 
+    // 시장 전환 탭의 국기: 이모지는 기기마다 색·모양이 달라(윈도우는 글자) 검정·흰색 그림으로 고정한다(2026-12-27 사용자 지시).
+    var FLAG_KR = '<svg class="home-flag" viewBox="-32 -22 64 44" aria-hidden="true" focusable="false"><path fill="#fff" d="M-32-22h64v44h-64z"/><g fill="none" stroke="#111" stroke-width="2.6"><g transform="rotate(-56.31)"><path d="M-6-26H6M-6-22H6M-6-18H6M-6 18H6M-6 22H6M-6 26H6"/><path stroke="#fff" d="M0 16v12"/></g><g transform="rotate(-123.69)"><path d="M-6-26H6M-6-22H6M-6-18H6M-6 18H6M-6 22H6M-6 26H6"/><path stroke="#fff" d="M0-24v4M0 16v4M0 24v4"/></g></g><g transform="rotate(-56.31)"><circle r="12" fill="#111"/><path fill="#fff" d="M0-10.6A5.3 5.3 0 0 0 0 0A5.3 5.3 0 0 1 0 10.6A10.6 10.6 0 0 1 0-10.6Z"/></g><path fill="none" stroke="#111" stroke-width="2.6" d="M-30.7-20.7h61.4v41.4h-61.4z"/></svg>';
+    var FLAG_US = '<svg class="home-flag" viewBox="0 0 64 45" aria-hidden="true" focusable="false"><path fill="#fff" d="M0 0h64v45H0z"/><path fill="#111" d="M0 0h64v5H0zM0 10h64v5H0zM0 20h64v5H0zM0 30h64v5H0zM0 40h64v5H0z"/><path fill="#fff" d="M0 0h30v25H0z"/><path fill="#111" d="M0 0h28v25H0z"/><g fill="#fff"><circle cx="5.5" cy="5.5" r="1.9"/><circle cx="14" cy="5.5" r="1.9"/><circle cx="22.5" cy="5.5" r="1.9"/><circle cx="9.75" cy="12.5" r="1.9"/><circle cx="18.25" cy="12.5" r="1.9"/><circle cx="5.5" cy="19.5" r="1.9"/><circle cx="14" cy="19.5" r="1.9"/><circle cx="22.5" cy="19.5" r="1.9"/></g><path fill="none" stroke="#111" stroke-width="2.6" d="M1.3 1.3h61.4v42.4H1.3z"/></svg>';
+
     function dashboardHtml() {
         return '<section class="home-dashboard home-editorial-page" aria-label="오늘의 시장 상황판">'
         + '<div class="home-market-toolbar">'
         + '<div class="home-market-switch" role="tablist" aria-label="메인 시장 전환">'
         + '<button type="button" data-world-markets-open aria-label="전 세계 증시" aria-haspopup="dialog"><span class="home-market-switch-icon" aria-hidden="true">' + window.NineUI.icon('world') + '</span><span>전 세계 증시</span></button>'
-        + '<button type="button" data-home-market-switch="domestic" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇰🇷</span><span>한국증시</span></button><button type="button" data-home-market-switch="us" role="tab"><span class="home-market-switch-icon" aria-hidden="true">🇺🇸</span><span>미국증시</span></button><button type="button" data-home-market-switch="closed" role="tab"><span class="home-market-switch-icon" aria-hidden="true">' + window.NineUI.icon('bitcoin') + '</span><span>가상자산</span></button>'
+        + '<button type="button" data-home-market-switch="domestic" role="tab"><span class="home-market-switch-icon" aria-hidden="true">' + FLAG_KR + '</span><span>한국증시</span></button><button type="button" data-home-market-switch="us" role="tab"><span class="home-market-switch-icon" aria-hidden="true">' + FLAG_US + '</span><span>미국증시</span></button><button type="button" data-home-market-switch="closed" role="tab"><span class="home-market-switch-icon" aria-hidden="true">' + window.NineUI.icon('bitcoin') + '</span><span>가상자산</span></button>'
         + '</div><div class="home-switch-countdown" hidden role="timer" aria-live="off"></div></div>'
         // 2026-12-25: 옛 'Markets Closed' 안내 문구를 뺐다. js/home-widgets.js가 위치 기준으로 쓰는 빈 자리만 남긴다.
         + '<section class="home-closed-page" data-home-closed-page hidden>'
