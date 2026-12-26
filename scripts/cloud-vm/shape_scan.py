@@ -352,6 +352,18 @@ def refresh():
         # Tracking is a follow-up record; never lose the published snapshot over it.
         import logging
         logging.getLogger('shape_scan').warning('shape track record failed: %s', type(error).__name__)
+    else:
+        try:
+            # 2026-12-26 검색기별 모의 계좌(주문 없음): 신호가 저장된 뒤에만 진행한다. 실패해도 검색 결과에는 영향이 없다.
+            import paper_account
+            paper_conn = db_schema.get_conn()
+            try:
+                paper_account.refresh(paper_conn, basis)
+            finally:
+                paper_conn.close()
+        except Exception as error:
+            import logging
+            logging.getLogger('shape_scan').warning('paper account failed: %s', type(error).__name__)
     return snapshot
 
 

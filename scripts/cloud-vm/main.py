@@ -80,6 +80,7 @@ import binance_flow
 import volume_surge_live
 import gap_shadow
 import volume_dip_shadow
+import paper_account
 import volume_accumulation
 import hour_candidates
 import hour_validation
@@ -4893,6 +4894,13 @@ def volume_dip_shadow_endpoint(request: Request):
     """거래량 폭발 뒤 눌림 매수 모의 기록(2026-12-24~)의 규칙·성과·최근 기록. 저장 파일만 읽는다. 주문 없음."""
     _check_rate_limit('volume_dip_shadow', request, max_per_window=30)
     return envelope(volume_dip_shadow.get_payload())
+
+
+@app.get('/paper-account')
+def paper_account_endpoint(request: Request):
+    """검색기별 모의 계좌(2026-12-26~)의 보유·매매·평가. 저장 파일만 읽는다. 실주문 없음."""
+    _check_rate_limit('paper_account', request, max_per_window=30)
+    return envelope(paper_account.get_payload())
 
 
 @app.get('/api/circuit-breaker')
