@@ -442,8 +442,7 @@ class NaverStockNewsTests(unittest.TestCase):
         ]
         out = domestic_news._merge(items, 25)
         self.assertEqual([(i['source'], i['title'].strip()) for i in out],
-                         [('yna.co.kr', '쿠팡Inc, 3개분기 연속 적자'), ('mk.co.kr', '쿠팡Inc, 3개분기 연속 적자'), ('yna.co.kr', '다른 제목')])
-        self.assertEqual(out[0]['pubDate'], '2026-11-04T12:21:00+09:00')
+                         [('mk.co.kr', '쿠팡Inc, 3개분기 연속 적자'), ('yna.co.kr', '다른 제목')])   # 언론사가 달라도 한 건
 
     def test_same_article_from_naver_finance_and_search_is_shown_once(self):
         def row(title, link, source, pub, relevance='market', **extra):
@@ -455,9 +454,9 @@ class NaverStockNewsTests(unittest.TestCase):
         syndicated = row(title, 'https://www.ytn.co.kr/1', 'ytn.co.kr', 'Sat, 26 Dec 2026 13:50:00 +0900')
         for order in ([search, finance, syndicated], [syndicated, finance, search]):
             out = domestic_news._merge(order, 25)
-            self.assertEqual([i['source'] for i in out], ['ytn.co.kr', '매일경제'])   # 다른 언론사의 전재는 남긴다
-            self.assertEqual(out[1]['stockName'], '삼성전자')
-        later = dict(finance, pubDate='2026-12-26T18:00:00+09:00')
+            self.assertEqual([i['source'] for i in out], ['매일경제'])
+            self.assertEqual(out[0]['stockName'], '삼성전자')
+        later = dict(finance, pubDate='2026-12-27T18:00:00+09:00')
         self.assertEqual(len(domestic_news._merge([search, later], 25)), 2)
         self.assertEqual(len(domestic_news._merge([finance], 25)), 1)
 
@@ -475,7 +474,20 @@ class NaverStockNewsTests(unittest.TestCase):
         self.assertEqual([i['title'] for i in domestic_news._merge(pair(shorter, cut), 25)], [cut])   # 둘 다 잘린 경우
         self.assertEqual(len(domestic_news._merge(pair(full, '삼성전자...'), 25)), 2)                   # 앞부분이 너무 짧음
         self.assertEqual(len(domestic_news._merge(pair(full, '삼성전자 절반밖에 못 버는데 시총은 ‘맞짱’'), 25)), 2)   # 잘린 표시 없음
-        self.assertEqual(len(domestic_news._merge(pair(full, cut, '2026-12-26T18:00:00+09:00'), 25)), 2)
+        self.assertEqual(len(domestic_news._merge(pair(full, cut, '2026-12-27T18:00:00+09:00'), 25)), 2)
+
+    def test_same_story_from_different_press_is_shown_once(self):
+        def row(source, hour, title='뉴욕증시, 기술주 강세에 나흘 연속 상승…S&P 0.7%↑', day=26, **extra):
+            return dict({'title': title, 'link': 'https://%s/%s/%s' % (source, day, hour), 'source': source, 'kind': 'news',
+                         'pubDate': '2026-12-%02dT%02d:00:00+09:00' % (day, hour), 'relevance': 'market'}, **extra)
+        names = lambda rows: [i['source'] for i in domestic_news._merge(rows, 25)]
+        self.assertEqual(names([row('getnews.co.kr', 9), row('yna.co.kr', 7), row('sbs.co.kr', 8)]), ['yna.co.kr'])   # 먼저 나온 기사
+        self.assertEqual(names([row('yna.co.kr', 7), row('sbs.co.kr', 8, relevance='direct')]), ['sbs.co.kr'])         # 종목 연결 우선
+        self.assertEqual(len(names([row('yna.co.kr', 7, day=25), row('sbs.co.kr', 7)])), 2)                           # 다음 날 반복 제목
+        self.assertEqual(len(names([row('a.kr', 7, '코스피 마감', description='외국인 순매수로 상승 마감했다'),
+                                    row('b.kr', 8, '코스피 마감', description='환율 급등에 기관이 팔았다')])), 2)          # 짧은 제목
+        same = '코스피가 외국인 순매수에 힘입어 상승 마감했다'
+        self.assertEqual(len(names([row('a.kr', 7, '코스피 마감', description=same), row('b.kr', 8, '코스피 마감', description=same)])), 1)
 
     def test_merge_prefers_direct_relevance_for_same_outlet_same_headline(self):
         a = {'title': 'A사 실적', 'link': 'https://x.kr/1', 'source': 'x.kr', 'pubDate': '2026-11-04T12:00:00+09:00', 'kind': 'news', 'relevance': 'direct'}
