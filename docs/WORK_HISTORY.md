@@ -5,6 +5,11 @@
 - 검증: `test/test_autotrader_control.py`에 2027년 거래일 접수·휴장일과 2028년 거부·시간·자동 매수 차단 시험 추가.
 - 배포: 사용자 병합 승인(2026-12-26). master → Oracle VM 자동 배포.
 
+## 2026-12-26 KST — 토론방 접속 인사말만 둥근모꼴(사용자 확정)
+- 글자 그림·시·안내 문구에 둥근모꼴(jsDelivr `@noonnu/dung-geun-mo@0.1.0`, 패키지 표기 MIT). 대화 목록·입력 칸은 Pretendard.
+- `style.css` 전역 글꼴 규칙이 모든 요소를 Pretendard로 강제하므로 같은 위치에 예외를 뒀다.
+- 검증: style.css를 함께 읽은 계산 글꼴 확인, UTF-8 검사. 배포: master → Pages.
+
 ## 2026-12-26 KST — 종목토론방 글꼴도 Pretendard(사용자 선택)
 - 터미널·편집 칸의 Consolas를 `--font-ui`로 바꿨다. 글자 그림은 글자마다 칸을 줘 모양을 유지한다(`drawArt`).
 - 검증: 저장소 CSS·기본 인사말로 만든 견본 화면 확인, JS 구문·UTF-8·CSS 검사. 배포: master → Pages.

@@ -2250,6 +2250,10 @@ html.dark .home-hidden-widgets button:hover { background: var(--dk-hover) !impor
   html body :not(.nav-logo, .nav-logo *) {
     font-family: var(--font-ui) !important;
   }
+/* 2026-12-26 사용자 확정 예외: 종목토론방 접속 인사말만 둥근모꼴. */
+html:not(.font-gothic) body :is(.discussion-terminal-screen, .discussion-terminal-screen *, .discussion-terminal-etiquette) {
+  font-family: var(--discussion-greeting-font, var(--font-ui)) !important;
+}
   /* Market briefing masthead uses the brand serif for its label and title. */
   html body .feed:has(> .briefing-search) > .category-masthead > div > :is(p, h1) {
     font-family: var(--font-serif) !important;

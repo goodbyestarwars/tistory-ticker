@@ -114,6 +114,14 @@ html.dark .discussion-item-head .control a { color: var(--dk-mute); }
 html.dark .discussion-item-body { color: var(--dk-sub); }
 html.dark .discussion-replies { border-left-color: var(--dk-line); }
 
+/* 2026-12-26 사용자 확정: 접속 인사말(글자 그림·시·안내)만 둥근모꼴. 적용 규칙은 style.css의 전역 글꼴 규칙 옆에 있다. */
+@font-face {
+  font-family: "DungGeunMo";
+  src: url("https://cdn.jsdelivr.net/npm/@noonnu/dung-geun-mo@0.1.0/fonts/dunggeunmo-normal.woff") format("woff");
+  font-display: swap;
+}
+.market-discussion { --discussion-greeting-font: "DungGeunMo", var(--font-ui); }
+.discussion-terminal-rose span.is-shade { transform: scaleX(2); } /* 둥근모꼴의 ▓는 반 칸 폭 */
 /* 클래식 PC통신 화면의 팔레트는 방명록 안에 한정한다. */
 .market-discussion [hidden] { display: none; }
 .discussion-terminal button {

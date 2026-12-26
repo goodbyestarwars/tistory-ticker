@@ -368,6 +368,7 @@
       Array.from(row).forEach(function (ch) {
         var cell = document.createElement('span');
         if (/[\u0020-\u007e\u20a9]/.test(ch)) cell.className = 'is-half';
+        if (ch === '\u2593') cell.className = 'is-shade';
         cell.textContent = ch;
         pre.appendChild(cell);
       });
