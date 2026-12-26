@@ -89,6 +89,9 @@
   /* 2026-12-26: 바깥 배경과 로그인 칸을 그림 속 밤하늘 색으로 잇는다. 로그인·비회원 안내 창은 흰색 그대로. */
   CSS += "#nineLanding.nl{background:linear-gradient(180deg,#121830 0%,#1b2140 55%,#2a2541 84%,#35293c 100%)}#nineLanding .nl-layout,#nineLanding .nl-login-panel{background:#171c33}#nineLanding .nl-layout{border-color:rgba(226,190,130,.28);box-shadow:0 24px 70px rgba(4,6,18,.5)}#nineLanding .nl-login-panel{border-color:rgba(226,190,130,.2)}#nineLanding .nl-login-panel .nl-christmas-greeting{color:#d9b877}html body #nineLanding .nl-login-panel .nl-sub{color:#f6ecd8}#nineLanding .nl-login-panel .nl-note{color:#ffb4a8}#nineLanding .nl-actions .nl-btn:focus-visible{outline-color:#f0cf8e}";
 
+  /* 2026-12-26: 바깥 배경에 구름 낀 밤하늘을 깔고 아주 천천히 흐르게 한다. 로그인 칸은 비쳐 보이는 유리처럼. 그림이 늦으면 위 남색이 먼저 보인다. */
+  CSS += "#nineLanding .nl-sky{position:fixed;inset:-5%;z-index:0;pointer-events:none;background-size:cover;background-position:50% 40%;animation:nlDrift 70s ease-in-out infinite alternate;will-change:transform}@keyframes nlDrift{0%{transform:translate3d(-2.2%,0,0) scale(1.02)}100%{transform:translate3d(2.2%,-1.2%,0) scale(1.08)}}#nineLanding .nl-layout{position:relative;z-index:1;background:transparent;box-shadow:0 26px 80px rgba(3,5,16,.62),0 0 90px rgba(226,178,98,.10)}#nineLanding .nl-login-panel{background:linear-gradient(160deg,rgba(30,36,66,.62),rgba(14,18,38,.80));backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}@media(max-width:720px){#nineLanding .nl-sky{background-position:90% 40%}}@media (prefers-reduced-motion:reduce){#nineLanding .nl-sky{animation:none}}";
+
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }
   function seen() { try { return global.sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return false; } }
@@ -154,11 +157,12 @@
 
   /* 달밤 메밀밭의 검(2026-12-26 사용자 선택). 직접 생성한 그림이라 출처 표시가 필요 없다. */
   var PHOTO_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/landing-moon-sword';
+  var SKY = PHOTO_BASE.replace('landing-moon-sword', 'landing-night-sky.webp');
   var PHOTO = PHOTO_BASE + '.webp';
   var PHOTO_SET = PHOTO_BASE + '-960.webp 960w, ' + PHOTO + ' 1536w';
 
   function build(naverConfigured) {
-    root.innerHTML = '<div class="nl-layout"><div class="nl-login-panel"><p class="nl-christmas-greeting">GOD BLESS YOU</p>' +
+    root.innerHTML = '<div class="nl-sky" aria-hidden="true" style="background-image:url(' + SKY + ')"></div><div class="nl-layout"><div class="nl-login-panel"><p class="nl-christmas-greeting">GOD BLESS YOU</p>' +
       '<p class="nl-sub" style="font-family:var(--font-serif,&quot;Noto Serif KR Site&quot;,serif) !important">너의 삶은<br>너의 선택만이 정답이다.</p>' +
       '<p class="nl-note" data-nl-error role="status" hidden></p>' +
       '<div class="nl-actions"><button type="button" class="nl-btn primary" data-nl-login="1">로그인</button>' +
