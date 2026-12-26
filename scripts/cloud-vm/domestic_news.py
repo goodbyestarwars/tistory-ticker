@@ -865,36 +865,51 @@ def _better_headline(left, right):
     return right if rank(right) > rank(left) else left
 
 
-def _collapse_headlines(items):
-    """같은 기사가 두 번 나오지 않게 묶는다. 서로 다른 언론사의 같은 제목(전재)은 그대로 둔다.
+def _title_shape(item):
+    """(비교용 제목, 잘린 제목인지). 네이버는 긴 제목을 '...'로 잘라 주며 두 경로의 자르는 길이가 다르다."""
+    title = _strip(item.get('title'))
+    return _TITLE_NOISE_RE.sub('', title.lower()), title.endswith(('...', '…'))
 
-    1) 같은 출처 표기 + 같은 제목. 2) 한쪽이 네이버 주소, 다른 쪽이 원문 도메인이고 제목이 같으며 발행 시각이
-    거의 같은 짝(2026-12-26 "뉴스가 2개씩 뜬다": 매일경제 / mk.co.kr).
+
+def _same_title(left, right):
+    (left_text, left_cut), (right_text, right_cut) = left, right
+    if left_text == right_text:
+        return True
+    # 잘린 쪽이 다른 쪽의 앞부분이면 같은 제목이다. 너무 짧은 앞부분은 판단하지 않는다.
+    return (left_cut and len(left_text) >= 12 and right_text.startswith(left_text)
+            or right_cut and len(right_text) >= 12 and left_text.startswith(right_text))
+
+
+def _collapse_headlines(items):
+    """같은 기사가 두 번 나오지 않게 묶는다. 서로 다른 언론사의 같은 제목(전재)은 그대로 둔다. 순서는 유지한다.
+
+    1) 같은 출처 표기 + 같은 제목. 2) 한쪽이 네이버 주소, 다른 쪽이 원문 도메인이고 제목이 같으며(잘린 제목 포함)
+    발행 시각이 거의 같은 짝(2026-12-26 "뉴스가 2개씩 뜬다": 매일경제 / mk.co.kr).
     """
     by_headline = {}
     for index, item in enumerate(items):
         key = _same_headline_key(item) or ('id', index)
         by_headline[key] = _better_headline(by_headline[key], item) if key in by_headline else item
-    result = []
-    by_title = {}
-    for key, item in by_headline.items():
-        if key[0] == 'id':
-            result.append(item)
-        else:
-            by_title.setdefault(key[1], []).append(item)
-    for rows in by_title.values():
-        originals = [row for row in rows if not _is_naver_hosted(row)]
-        for hosted in (row for row in rows if _is_naver_hosted(row)):
-            stamp = _parse_pub_date(hosted.get('pubDate'))
-            gaps = [(abs((_parse_pub_date(row.get('pubDate')) - stamp).total_seconds()), index)
-                    for index, row in enumerate(originals) if not _is_naver_hosted(row)]
-            if gaps and min(gaps)[0] <= SAME_ARTICLE_WINDOW_SEC:
-                index = min(gaps)[1]
-                originals[index] = _better_headline(originals[index], hosted)
-            else:
-                originals.append(hosted)
-        result.extend(originals)
-    return result
+    rows = list(by_headline.values())
+    news = [index for index, row in enumerate(rows) if row.get('kind') != 'disclosure' and _same_headline_key(row)]
+    shapes = {index: _title_shape(rows[index]) for index in news}
+    stamps = {index: _parse_pub_date(rows[index].get('pubDate')) for index in news}
+    originals = {index for index in news if not _is_naver_hosted(rows[index])}
+    dropped = set()
+    for hosted in (index for index in news if _is_naver_hosted(rows[index])):
+        gaps = [(abs((stamps[index] - stamps[hosted]).total_seconds()), index)
+                for index in originals if _same_title(shapes[index], shapes[hosted])]
+        if not gaps or min(gaps)[0] > SAME_ARTICLE_WINDOW_SEC:
+            continue
+        original = min(gaps)[1]
+        originals.discard(original)
+        best = _better_headline(rows[original], rows[hosted])
+        if shapes[original][1] or shapes[hosted][1]:   # 덜 잘린 제목을 남긴다
+            fuller = max((original, hosted), key=lambda index: (not shapes[index][1], len(shapes[index][0])))
+            best = dict(best, title=rows[fuller]['title'])
+        rows[original] = best
+        dropped.add(hosted)
+    return [row for index, row in enumerate(rows) if index not in dropped]
 
 
 def _merge(items, limit, code='', item_kind='all'):
