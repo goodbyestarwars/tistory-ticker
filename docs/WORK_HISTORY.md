@@ -7,7 +7,8 @@
 - 목적: 사용자 "연결 코드 만들기". 매수·매도 코드는 autotrader-private `feature/bottom-turn-entries`, 여기는 화면 문구와 판단 로그 허용 목록.
 - 변경: `js/auto-trader.js`, `scripts/cloud-vm/autotrader_control.py`, `scripts/research/bottom_turn_live_gap.py`, `quant-autotrade/docs/TRADING_RULES.md`, 연구 문서.
 - 수치: 엔진 방식(추격 금지·만기 다음 날 매도)으로 바꿔도 10칸 계좌 1.61배로 연구값 1.65배와 비슷하다.
-- 미완료: 두 PR 병합, 실계좌 켜기, 실행기 시작은 각각 승인 대기. 검색기 판정식은 바꾸지 않았다.
+- 배포: 사용자 "병합하기". 2026-12-26 22:27 KST autotrader-private PR #37(93dd33f) 병합·봇 재시작, 스위치 꺼짐 확인. 사이트 PR #2038(6f7798d9d) 병합, Pages·서버 파일 반영 확인.
+- 미완료: 실계좌 켜기와 실행기 시작은 각각 승인 대기. 검색기 판정식은 바꾸지 않았다.
 
 ## 2026-12-26 KST — 구성도와 시스템 상태를 한 화면으로 통합(사용자 승인)
 - 이유: 두 화면이 같은 상태 API 3개를 따로 읽고 서버·배포·작업·DB 크기를 겹쳐 보였다.
