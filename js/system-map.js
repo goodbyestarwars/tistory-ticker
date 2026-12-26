@@ -3,7 +3,7 @@
  * - 외부 API · Oracle · Google VM · 티스토리 · GitHub · DB 연결을 입체 블록과 흐르는 점으로 그린다.
  * - 흐름을 고르면 단계별로 따라가고, 블록을 누르면 역할·현재 상태와 상세 표로 가는 버튼을 보인다.
  * - 조회는 하지 않는다. js/system-health.js(먼저 로드)가 읽은 값을 update()로 받아 그린다.
- * - 상태 신호가 없는 곳은 '확인 안 함'으로 두고 정상으로 꾸미지 않는다.
+ * - 상태를 점검하지 않는 곳('확인 안 함')은 불을 켜지 않는다. 회색 불은 대기(쉬는 중)만, 빈 동그라미는 받지 못한 상태(미확인)다.
  */
 (function (global) {
   'use strict';
@@ -120,10 +120,10 @@
       { c: [186, 880], w: 84, h: 92, name: 'Google MCP', at: [186, 820], kind: 'google' }] };
 
   var state = { flow: 'all', step: 0, playing: false, node: null, live: {}, layout: null, timer: null, root: null, res: null, shown: false, onDetail: null };
-  var RANK = { bad: 5, warn: 4, ok: 3, info: 2, unknown: 1 };
+  var RANK = { bad: 5, warn: 4, ok: 3, info: 2, unknown: 1, none: 0 };
 
   function esc(v) { return U.esc(v); }
-  function cls(name) { return name === '확인 안 함' ? 'unknown' : (U.stateClass[name] || 'unknown'); }
+  function cls(name) { return name === '확인 안 함' ? 'none' : (U.stateClass[name] || 'unknown'); }
   function worst(names) {
     return names.filter(Boolean).reduce(function (a, b) { return !a || RANK[cls(b)] > RANK[cls(a)] ? b : a; }, '') || '미확인';
   }
@@ -172,7 +172,7 @@
     var info = state.live[id] || {};
     return '<g class="sm-node sm-k-' + n.kind + '" data-node="' + id + '" tabindex="0" role="button" aria-label="' + esc(n.name) + ' 상태 보기">'
       + '<rect class="sm-hit" x="' + (x - w - 8) + '" y="' + (y - h - d - 8) + '" width="' + (w * 2 + 16) + '" height="' + (h + d * 2 + L.font * 2.6 + 14) + '" rx="10"/>'
-      + out + '<circle class="sm-dot sm-s-' + cls(info.state) + '" cx="' + (x + w * 0.78) + '" cy="' + (y - h - d * 0.62) + '" r="' + Math.max(4.5, s * 0.13) + '"/>'
+      + out + (cls(info.state) === 'none' ? '' : '<circle class="sm-dot sm-s-' + cls(info.state) + '" cx="' + (x + w * 0.78) + '" cy="' + (y - h - d * 0.62) + '" r="' + Math.max(4.5, s * 0.13) + '"/>')
       + '<text class="sm-name" x="' + x + '" y="' + ly + '" text-anchor="middle">' + esc(n.name) + '</text>'
       + '<text class="sm-metric" x="' + x + '" y="' + (ly + L.font + 2) + '" text-anchor="middle">' + esc(info.metric || '') + '</text></g>';
   }
@@ -324,7 +324,7 @@
       return '<div class="sm-t-' + type + '"><h4><i class="sm-key sm-key-type"></i>' + TYPES[type] + '</h4><ul class="sm-links">' + ids.map(function (id, i) {
         var e = EDGES[id], st = (state.live[e.state] || {}).state || '미확인', stop = broken(id);
         return '<li class="' + (stop ? 'is-broken' : '') + (e.both ? ' is-both' : '') + '" style="--sm-delay:' + (-0.37 * i).toFixed(2) + 's"><div class="sm-lane"><b>' + esc(NODES[e.from].name) + '</b><i aria-hidden="true"><em></em></i><b>' + esc(NODES[e.to].name) + '</b></div>'
-          + '<small>' + esc(e.how) + ' · ' + esc(e.when) + '</small>' + badge(st) + '</li>';
+          + '<small>' + esc(e.how) + ' · ' + esc(e.when) + '</small>' + (cls(st) === 'none' ? '' : badge(st)) + '</li>';
       }).join('') + '</ul></div>';
     }).join('');
   }
@@ -338,10 +338,10 @@
   function apply(root, res) {
     state.live = buildLive(res);
     draw(root); renderNode(root); renderLinks(root); renderApis(root);
-    var c = { ok: 0, warn: 0, bad: 0 };
-    Object.keys(NODES).forEach(function (id) { var k = cls(state.live[id].state); if (k in c) c[k]++; });
-    root.querySelector('[data-sm-sum]').innerHTML = [['ok', '정상'], ['warn', '지연·주의'], ['bad', '멈춤·오류']].map(function (x) { return '<span><i class="sm-key sm-s-' + x[0] + '"></i>' + x[1] + ' <b>' + c[x[0]] + '</b></span>'; }).join('')
-      + '<span><i class="sm-key sm-s-unknown"></i>대기·확인 안 함 <b>' + (Object.keys(NODES).length - c.ok - c.warn - c.bad) + '</b></span>';
+    var c = { ok: 0, warn: 0, bad: 0, info: 0, unknown: 0, none: 0 };
+    Object.keys(NODES).forEach(function (id) { var k = cls(state.live[id].state); c[k]++; });
+    root.querySelector('[data-sm-sum]').innerHTML = [['ok', '정상'], ['warn', '지연·주의'], ['bad', '멈춤·오류'], ['info', '대기']].concat(c.unknown ? [['unknown', '미확인']] : []).map(function (x) { return '<span><i class="sm-key sm-s-' + x[0] + '"></i>' + x[1] + ' <b>' + c[x[0]] + '</b></span>'; }).join('')
+      + '<span title="연결 구조만 보여 주는 곳입니다. 고장이라는 뜻이 아닙니다.">불 없음 = 점검하지 않는 곳 <b>' + c.none + '</b></span>';
   }
   function shell(root) {
     root.innerHTML = '<section class="sm-card"><div class="sm-flows" role="group" aria-label="흐름 선택">' + FLOWS.map(function (f) { return '<button type="button" class="ui-btn-tab" data-flow="' + f.id + '">' + f.name + '</button>'; }).join('') + '</div>'

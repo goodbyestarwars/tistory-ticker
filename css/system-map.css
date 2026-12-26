@@ -80,7 +80,8 @@ html.dark #system-map {
 #system-map .sm-dot.sm-s-ok { fill: var(--sm-ok); }
 #system-map .sm-dot.sm-s-warn { fill: var(--sm-warn); }
 #system-map .sm-dot.sm-s-bad { fill: var(--sm-bad); animation: sm-blink 1s steps(2, jump-none) infinite; }
-#system-map .sm-dot:is(.sm-s-info, .sm-s-unknown) { fill: var(--sm-off); }
+#system-map .sm-dot.sm-s-info { fill: var(--sm-off); }
+#system-map .sm-dot.sm-s-unknown { fill: var(--sm-halo); stroke: var(--sm-off); }
 @keyframes sm-blink { from { opacity: 1; } to { opacity: .3; } }
 
 #system-map .sm-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ui-border); color: var(--text-sub); font-size: 12px; }
@@ -91,6 +92,7 @@ html.dark #system-map {
 #system-map .sm-key.sm-s-ok { background: var(--sm-ok); }
 #system-map .sm-key.sm-s-warn { background: var(--sm-warn); }
 #system-map .sm-key.sm-s-bad { background: var(--sm-bad); }
+#system-map .sm-key.sm-s-unknown { background: none; box-shadow: inset 0 0 0 2px var(--sm-off); }
 #system-map .sm-key-type { border-radius: 1px; background: var(--sm-c); transform: rotate(45deg) scale(.85); }
 
 #system-map .sm-badge { flex: none; justify-self: end; padding: 2px 8px; border-radius: 999px; background: var(--ui-panel-surface); color: var(--text-sub); font-size: 11px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
