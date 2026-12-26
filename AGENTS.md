@@ -10,3 +10,9 @@ ChatGPT, Codex 및 기타 코딩 에이전트는 작업을 시작하기 전에 �
 반복 작업 절차는 `.claude/skills/*/SKILL.md`를 찾아 따른다(예: "SKT 스타일로" → `skt-scroll-reading`).
 
 `AGENTS.md`에는 규칙을 중복 작성하지 않는다.
+
+## Claude Code 설정 매핑 (새 파일을 만들지 않고 그대로 쓴다)
+
+- 화면 파일(CSS·JS·HTML)을 고치면 커밋 전에 `node scripts/check_css_style.js`를 실행한다(Claude Code의 `.claude/settings.json` hook과 같은 검사).
+- CSS·화면 수정을 push하기 전 검토는 `.claude/agents/css-reviewer.md`의 지시를 따른다.
+- 경로별 규칙은 `.claude/rules/*.md`를 확인한다.

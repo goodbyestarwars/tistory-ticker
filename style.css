@@ -2255,14 +2255,10 @@ html body :is(a, a *, button, u, ins),
 html body a:is(:hover, :focus, :active, :visited) {
   text-decoration-line: none !important;
 }
-/* 2026-12-26 사용자 확정 예외: 종목토론방 접속 인사말은 둥근모꼴. 글꼴 선택으로 위·아래 영역을 따로 바꾼다. */
-html body .market-discussion[data-top-font="dung"] .discussion-terminal-welcome :not(.discussion-font-choice, .discussion-font-choice *),
-html body .market-discussion[data-bottom-font="dung"] .discussion-terminal > :not(.discussion-terminal-welcome),
-html body .market-discussion[data-bottom-font="dung"] .discussion-terminal > :not(.discussion-terminal-welcome) * {
+/* 2026-12-26 사용자 지시 예외: 대화방은 고른 글꼴 하나를 위아래 전체에 쓴다. Pretendard를 고르면 위 전역 규칙 그대로다. */
+html body .market-discussion[data-discussion-font="dung"],
+html body .market-discussion[data-discussion-font="dung"] * {
   font-family: var(--discussion-dung-font, var(--font-ui)) !important;
-}
-html:not(.font-gothic) body :is(.discussion-terminal-screen, .discussion-terminal-screen *, .discussion-terminal-etiquette) {
-  font-family: var(--discussion-greeting-font, var(--font-ui)) !important;
 }
   /* Market briefing masthead uses the brand serif for its label and title. */
   html body .feed:has(> .briefing-search) > .category-masthead > div > :is(p, h1) {

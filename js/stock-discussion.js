@@ -609,33 +609,28 @@
     window.addEventListener('nineaccess:ready', sync);
   }
 
-  // 토론방 글꼴 선택(보는 사람별). 위(인사말)와 아래(채팅)를 따로 고르고, 기본은 위 둥근모꼴 · 아래 Pretendard.
+  // 토론방 글꼴 선택(보는 사람별). 하나를 고르면 인사말부터 입력 칸까지 모두 바뀌고, 기본은 둥근모꼴이다.
   function setupFontChoice(welcome) {
+    var key = 'nine:discussion-font', saved = null;
     var box = addText(welcome, 'div', 'discussion-font-choice', '');
     welcome.insertBefore(box, welcome.firstChild);
-    [['top', '위', 'dung'], ['bottom', '아래', 'sans']].forEach(function (area) {
-      var key = 'nine:discussion-font-' + area[0];
-      var row = addText(box, 'div', '', '');
-      row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', area[1] + ' 글꼴');
-      addText(row, 'span', '', area[1]);
-      var choices = [['dung', '둥근모꼴'], ['sans', 'Pretendard']].map(function (item) {
-        var button = addText(row, 'button', '', item[1]);
-        button.type = 'button';
-        button.addEventListener('click', function () {
-          apply(item[0]);
-          try { localStorage.setItem(key, item[0]); } catch (e) { /* 저장 불가: 이번 화면에만 적용 */ }
-        });
-        return { value: item[0], button: button };
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', '글꼴');
+    var choices = [['dung', '둥근모꼴'], ['sans', 'Pretendard']].map(function (item) {
+      var button = addText(box, 'button', '', item[1]);
+      button.type = 'button';
+      button.addEventListener('click', function () {
+        apply(item[0]);
+        try { localStorage.setItem(key, item[0]); } catch (e) { /* 저장 불가: 이번 화면에만 적용 */ }
       });
-      function apply(value) {
-        root.setAttribute('data-' + area[0] + '-font', value);
-        choices.forEach(function (choice) { choice.button.setAttribute('aria-pressed', String(choice.value === value)); });
-      }
-      var saved = null;
-      try { saved = localStorage.getItem(key); } catch (e) { /* 기본값 사용 */ }
-      apply(saved === 'dung' || saved === 'sans' ? saved : area[2]);
+      return { value: item[0], button: button };
     });
+    function apply(value) {
+      root.setAttribute('data-discussion-font', value);
+      choices.forEach(function (choice) { choice.button.setAttribute('aria-pressed', String(choice.value === value)); });
+    }
+    try { saved = localStorage.getItem(key); } catch (e) { /* 기본값 사용 */ }
+    apply(saved === 'sans' ? 'sans' : 'dung');
   }
 
   function setupClassic() {

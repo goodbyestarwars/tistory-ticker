@@ -16,7 +16,7 @@ window.SCANNER_VALIDATION = {
     {
       key: 'leaderPullback', label: '주도주 조용한 눌림', horizon: 'swing', adopted: true, monitorKey: 'pattern:edge:quietLeaderPullback',
       buy: '거래대금 상위 15% 대형 주도주가 120봉 상승 뒤 눌림/반등 중이고 조용함이 그날 상위 30%. KOSPI 종가가 60일선 위일 때만 매수후보, 같은 WICS 업종은 가장 조용한 1종목. 실계좌 칸은 전 거래일 확정 후보를 다음 거래일 지정가로 매수(기준가 +2% 이상이면 추격 안 함).',
-      sell: '종가 -10% 아래 마감 뒤 다음 거래일 시가가 손절선 아래면 시가 매도(장중 터치만으로는 팔지 않음) · +10% 도달 뒤 종가가 60일선 아래면 다음 거래일 시가 매도 · 최대 250거래일(exit-v3, 2026-12-09).',
+      sell: '종가가 -3% 아래로 마감하고 다음 거래일 시가도 손절선 아래면 매도(장중 터치만으로는 팔지 않음) · +30% 익절 · +8% 오른 뒤에는 최고 종가에서 -8% · 최대 10거래일(exit-sw1, 2026-12-10 이후 매수분). 아래 성적은 이전 매도 기준(exit-v3) 값이고 지금 기준은 5년 1,686건 거래당 -0.01%.',
       backtest: {
         exitRule: 'exit-v3 (종가 -10% + 다음 시가 회복 확인 손절 · +10% 뒤 60일선 이탈 · 최대 250거래일)', cost: '왕복 0.7%',
         source: 'docs/RALLY_ANATOMY_STUDY_2026-11-19.md 8단계(scripts/research/stop_close_study.py CLOSE_R)',
