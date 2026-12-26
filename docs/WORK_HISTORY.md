@@ -1,3 +1,8 @@
+## 2026-12-26 KST — 로그인 창 그림·문구 변경(사용자 선택)
+- 변경: `js/access-landing.js` 그림을 달밤 메밀밭의 검(`img/landing-moon-sword*.webp`)으로, 문구를 "너의 삶은 너의 선택만이 정답이다."로 교체. 이전 사진의 출처 표시는 사진과 함께 내렸고 사진 파일은 보존.
+- 이유: 보내 준 드라마 장면은 저작권 때문에 쓰지 않고 같은 분위기로 새로 생성(Figma AI). 후보 2장 중 사용자가 선택.
+- 유지: GOD BLESS YOU, 눈, 로그인·비회원 입장 동작.
+- 검증: PC 1440·휴대폰 390 화면, 관련 JS 시험 수정 전후 비교. 배포: master → Pages.
 ## 2026-12-26 KST — 바닥 반전 자동매매 연결 준비(표시 문구, 기본 꺼짐)
 - 목적: 사용자 "연결 코드 만들기". 매수·매도 코드는 autotrader-private `feature/bottom-turn-entries`, 여기는 화면 문구와 판단 로그 허용 목록.
 - 변경: `js/auto-trader.js`, `scripts/cloud-vm/autotrader_control.py`, `scripts/research/bottom_turn_live_gap.py`, `quant-autotrade/docs/TRADING_RULES.md`, 연구 문서.
