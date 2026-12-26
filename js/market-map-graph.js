@@ -1,7 +1,8 @@
 /* 9Pay Market Atlas 관계도(옵시디언 그래프 뷰 형태) 렌더러.
    market-map.js가 만든 분야(group)·종목(stock) 노드와 소속 연결만 그린다.
    시세·분류·권한 판단은 하지 않으며, 값이 없는 종목은 임의 색·크기를 만들지 않는다.
-   캔버스 한 장 + 자체 힘 시뮬레이션(외부 라이브러리 없음). 상태가 정지하면 프레임을 멈춘다. */
+   캔버스 한 장 + 자체 힘 시뮬레이션(외부 라이브러리 없음). 상태가 정지하면 프레임을 멈춘다.
+   opts.solar=true면 같은 자료·입력 처리로 태양계 모양을 그린다(기본 보기). */
 (function (global) {
   'use strict';
 
@@ -39,10 +40,11 @@
 
   function create(host, opts) {
     opts = opts || {};
+    var solar = !!opts.solar;
     var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
     cv.className = 'mtm-graph-canvas';
     cv.setAttribute('role', 'img');
-    cv.setAttribute('aria-label', opts.label || '분야와 종목의 소속 관계도. 같은 내용을 오른쪽 목록에서 확인할 수 있습니다.');
+    cv.setAttribute('aria-label', opts.label || (solar ? '분야와 종목의 태양계 지도.' : '분야와 종목의 소속 관계도.') + ' 같은 내용을 오른쪽 목록에서 확인할 수 있습니다.');
     var tip = document.createElement('div');
     tip.className = 'mtm-graph-tip';
     tip.hidden = true;
@@ -52,6 +54,7 @@
     var W = 0, H = 0, DPR = Math.max(1, global.devicePixelRatio || 1);
     var nodes = [], links = [], byId = Object.create(null), idsSig = '', dataSig = '';
     var view = { x: 0, y: 0, k: 1 }, fitK = 1, needFit = true, userMoved = false;
+    var solarScope = '';
     var alpha = 0, hoverNode = null, selId = '', dirty = true, raf = 0, destroyed = false;
     var down = null, dragNode = null, pointers = new Map(), pinch = null;
     var P = { center: .02, repel: 120, link: .18, dist: 52 };
@@ -70,8 +73,9 @@
       var next = data && data.nodes || [], nl = data && data.links || [];
       var ids = next.map(function (n) { return n.id; }).sort().join('|');
       var sig = next.map(function (n) { return n.id + ':' + n.rate + ':' + n.cap + ':' + n.count + ':' + (n.focus ? 1 : 0); }).join('|');
+      if (solar) { sig += JSON.stringify(data && data.center || {}); center = Object.assign({ r: center.r }, data && data.center); }
       if (sig === dataSig && nl.length === links.length) return;
-      var sameShape = ids === idsSig;
+      var sameShape = ids === idsSig, scope = solar ? (center.detail ? 'd:' : 'g:') + center.name : '';
       dataSig = sig;
       var old = byId;
       byId = Object.create(null);
@@ -84,6 +88,7 @@
         if (prev && sameShape) { o.x = prev.x; o.y = prev.y; }
         else if (prev) { o.x = prev.x; o.y = prev.y; o.seeded = true; }
         else o.seeded = false;
+        if (prev && solar && scope === solarScope) { o.orbit = prev.orbit; o.angle = prev.angle; }
         if (o.kind === 'group') o.r = 7 + Math.sqrt(Math.max(1, o.count)) * 2.4 + (o.focus ? 3 : 0);
         else o.r = o.cap > 0 ? 3 + Math.sqrt(o.cap / maxCap) * 8 : 3;
         byId[o.id] = o;
@@ -102,7 +107,10 @@
       if (!hoverNode) tip.hidden = true;
       // 같은 소속 수(다중 소속 종목)는 점 테두리로 구분한다.
       nodes.forEach(function (n) { n.bridge = n.kind === 'stock' && n.adj.length > 1; });
-      if (!sameShape) {
+      if (solar) {
+        if (scope !== solarScope) { planets = []; solarScope = scope; fit(); }
+        idsSig = ids; solarLayout();
+      } else if (!sameShape) {
         seed();
         idsSig = ids;
         var warm = nodes.length > 400 ? 120 : 230;
@@ -192,6 +200,7 @@
     // (하위 섹터 선택 뒤 점 묶음이 원점으로 흘러가며 화면 밖으로 빠지는 문제 방지) 확대율 표시는 100%로 유지된다.
     function fitView() {
       if (!W || !H || !nodes.length) return false;
+      if (solar) { view.x = view.y = 0; view.k = fitK = 1; needFit = false; userMoved = false; cv.classList.remove('is-zoomed'); return true; }
       var minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
       nodes.forEach(function (n) {
         minx = Math.min(minx, n.x - n.r); maxx = Math.max(maxx, n.x + n.r);
@@ -209,6 +218,7 @@
     function pick(px, py) {
       var p = toWorld(px, py), best = null, bd = 1e9;
       for (var i = nodes.length - 1; i >= 0; i--) {
+        if (nodes[i].hide) continue;
         var n = nodes[i], dx = n.x - p.x, dy = n.y - p.y, d = Math.sqrt(dx * dx + dy * dy), rr = n.r + 4 / view.k;
         if (d < rr && d < bd) { best = n; bd = d; }
       }
@@ -222,6 +232,7 @@
       view.x = ax - (ax - view.x) * (k / view.k);
       view.y = ay - (ay - view.y) * (k / view.k);
       view.k = k; userMoved = true;
+      if (solar) cv.classList.toggle('is-zoomed', k > 1.01);
       reportZoom(); wake();
     }
 
@@ -276,15 +287,188 @@
       });
       ctx.globalAlpha = 1;
     }
-    function frame() {
+    function frame(now) {
       raf = 0;
       if (destroyed) return;
+      if (solar) { solarFrame(now || 0); return; }
       var active = alpha > .0045 || down;
       if (active) { tick(); if (alpha > .05) tick(); if (!userMoved && !down) fitView(); }
       draw();
       dirty = false;
       if (active || dirty) raf = global.requestAnimationFrame(frame);
       else if (alpha <= .0045) alpha = 0;
+    }
+
+    /* ───────── 태양계 보기(2026-12-26) ─────────
+       가운데 태양=지금 보는 범위, 행성=분야(전체) 또는 종목(분야 안). 가까운 궤도일수록 오늘 등락률이 높고 크기는 시가총액이다.
+       확대·이동·선택·말풍선은 관계도와 같은 입력 처리를 쓴다. */
+    var ORBITS = [3, 4, 5, 5, 6, 7], PHASE = [.5, 1.25, .2, 1.12, .45, .33], TAU = Math.PI * 2;
+    var spin = 0, lastAt = 0, visible = true, center = {}, planets = [], belt = [], stars = [], moving = false;
+    var still = !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function rate2(v) { return v === null || !isFinite(v) ? '시세 없음' : Math.abs(v) < .005 ? '0.00%' : (v > 0 ? '+' : '') + v.toFixed(2) + '%'; }
+    function solarRgb(rate, max) {
+      if (rate === null || !isFinite(rate)) return [130, 138, 150];
+      var t = Math.pow(Math.min(1, Math.abs(rate) / max), .6), to = rate > 0 ? [255, 78, 68] : [64, 140, 255];
+      return [158, 166, 180].map(function (v, i) { return lerp(v, to[i], t); });
+    }
+    function rgba(c, a) { return 'rgba(' + c.join(',') + ',' + a + ')'; }
+    function shade(c, k) { return c.map(function (v) { return Math.max(0, Math.min(255, Math.round(v * k))); }); }
+    function solarLayout() {
+      var groups = nodes.filter(function (n) { return n.kind === 'group'; }), stocks = nodes.filter(function (n) { return n.kind === 'stock'; });
+      var pool = center.detail ? stocks : groups, limit = center.detail ? 24 : 30, first = !planets.length;
+      nodes.forEach(function (n) {
+        n.hide = true;
+        n.weight = n.kind === 'group' ? n.adj.reduce(function (sum, s) { return sum + (s.cap || 0); }, 0) : n.cap || 0;
+      });
+      pool = pool.slice().sort(function (a, b) { return b.weight - a.weight; });
+      belt = pool.slice(limit);
+      planets = pool.slice(0, limit).sort(function (a, b) {
+        var ra = a.rate === null ? -Infinity : a.rate, rb = b.rate === null ? -Infinity : b.rate;
+        return rb > ra ? 1 : rb < ra ? -1 : 0;
+      });
+      var max = planets.reduce(function (m, n) { return Math.max(m, n.weight); }, 1), i = 0;
+      ORBITS.forEach(function (count, orbit) {
+        for (var k = 0; k < count && i < planets.length; k++, i++) {
+          var n = planets[i];
+          n.hide = false; n.size = (center.detail ? 9 : 10) + Math.pow(n.weight / max, .4) * (center.detail ? 30 : 34);
+          n.toOrbit = orbit; n.toAngle = k / count * TAU + PHASE[orbit];
+          if (first || n.orbit === undefined) { n.orbit = n.toOrbit; n.angle = n.toAngle; }
+        }
+      });
+      belt.forEach(function (n) { n.hide = false; });
+      // 분야 하나만 볼 때는 그 분야 점이 태양이다.
+      center.node = center.detail && groups.length === 1 ? groups[0] : null;
+      if (center.node) center.node.hide = false;
+      placeSolar(0);
+    }
+    function orbitRadius(o) {
+      var edge = W < 700 ? .17 : .135, k = Math.pow(o / 5, .95);
+      return { x: W * (edge + k * (.455 - edge)), y: H * (.17 + k * .25) };
+    }
+    function placeSolar(ease) {
+      var m = W < 700 ? .52 : Math.min(1.1, W / 1250);
+      moving = false;
+      planets.forEach(function (n) {
+        var d = n.toOrbit - n.orbit, turn = (n.toAngle - n.angle) % TAU;
+        if (turn > Math.PI) turn -= TAU; else if (turn < -Math.PI) turn += TAU;
+        if (Math.abs(d) + Math.abs(turn) < .004 || !ease || still) { n.orbit = n.toOrbit; n.angle = n.toAngle; }
+        else { n.orbit += d * ease; n.angle += turn * ease; moving = true; }
+        var r = orbitRadius(n.orbit), a = n.angle + spin * .1;
+        n.x = Math.cos(a) * r.x; n.y = Math.sin(a) * r.y; n.z = Math.sin(a);
+        n.r = n.size * m * (1 + n.z * .14);
+      });
+      var edge = orbitRadius(5);
+      belt.forEach(function (n, i) {
+        var k = 1.045 + (i * 13 % 17) / 17 * .075, a = i * 2.39996 + spin * .1;
+        n.x = Math.cos(a) * edge.x * k; n.y = Math.sin(a) * edge.y * k; n.r = 1.8;
+      });
+      center.r = Math.min(W * (W < 700 ? .075 : .052), H * .085);
+      if (center.node) { center.node.x = center.node.y = 0; center.node.r = center.r; }
+    }
+    function makeStars() {
+      var q = 7;
+      function rnd() { q = q * 16807 % 2147483647; return q / 2147483647; }
+      stars = [];
+      for (var i = 0, n = Math.round(W * H / 2600); i < n; i++) stars.push([rnd() * W, rnd() * H, rnd() < .06 ? 3 : 1 + rnd(), .15 + rnd() * .6]);
+    }
+    function sphere(n, max) {
+      var c = solarRgb(n.rate, max), d = Math.sqrt(n.x * n.x + n.y * n.y) || 1, r = n.r;
+      var lx = n.x - n.x / d * r * .5, ly = n.y - n.y / d * r * .5 - r * .1;
+      var g = ctx.createRadialGradient(n.x, n.y, r * .8, n.x, n.y, r * 1.7);
+      g.addColorStop(0, n.focus ? 'rgba(255,196,92,.6)' : rgba(c, .28)); g.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, r * 1.7, 0, 7); ctx.fill();
+      g = ctx.createRadialGradient(lx, ly, r * .05, lx, ly, r * 1.65);
+      g.addColorStop(0, rgba(shade(c, 1.45), 1)); g.addColorStop(.4, rgba(c, 1)); g.addColorStop(1, rgba(shade(c, .22), 1));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill();
+    }
+    // 행성 둘레의 작은 점 = 소속 종목. 뒤쪽 반은 행성보다 먼저, 앞쪽 반은 나중에 그린다.
+    function dust(n, front) {
+      var small = W < 700 ? .55 : 1, count = n.adj.length;
+      for (var i = 0; i < count; i++) {
+        var a = i * 2.39996 + spin * (.5 + .3 * (i % 3)), y = Math.sin(a);
+        if (y > 0 !== front) continue;
+        var far = n.r * 1.45 + (4 + (i * 7 % 11) / 10 * (5 + Math.sqrt(count) * 1.05)) * small, s = (i < 6 ? 3.4 : 1.9) * (small < 1 ? .7 : 1);
+        ctx.fillStyle = rgba(solarRgb(n.adj[i].rate, 5), i < 6 ? .95 : .6);
+        ctx.fillRect(n.x + Math.cos(a) * far - s / 2, n.y + y * far * .42 - s / 2, s, s);
+      }
+    }
+    function planet(n) {
+      var inv = 1 / view.k;
+      if (n.kind === 'group') dust(n, false);
+      sphere(n, center.detail ? 5 : 1.3);
+      if (n.kind === 'group') dust(n, true);
+      if (n === hoverNode || n.id === selId) {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6 * inv;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4 * inv, 0, 7); ctx.stroke();
+      }
+    }
+    function drawSolar() {
+      var g, i, r, k = view.k, small = W < 700;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .62);
+      g.addColorStop(0, '#1b1d33'); g.addColorStop(.45, '#0d1122'); g.addColorStop(1, '#070a14');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      stars.forEach(function (s) { ctx.fillStyle = 'rgba(215,225,255,' + s[3] + ')'; ctx.fillRect(s[0], s[1], s[2] * .8, s[2] * .8); });
+      ctx.translate(W / 2 + view.x, H / 2 + view.y); ctx.scale(k, k);
+      for (i = 0; i < 6; i++) {
+        if (!planets.some(function (n) { return n.toOrbit === i; })) continue;
+        r = orbitRadius(i);
+        ctx.strokeStyle = hoverNode && hoverNode.toOrbit === i && !hoverNode.hide ? 'rgba(190,205,255,.55)' : 'rgba(150,170,225,.2)';
+        ctx.lineWidth = 1 / k; ctx.beginPath(); ctx.ellipse(0, 0, r.x, r.y, 0, 0, 7); ctx.stroke();
+      }
+      belt.forEach(function (n) {
+        ctx.fillStyle = rgba(solarRgb(n.rate, center.detail ? 5 : 1.3), n === hoverNode ? 1 : .75);
+        ctx.beginPath(); ctx.arc(n.x, n.y, n === hoverNode ? 4 : n.r, 0, 7); ctx.fill();
+      });
+      var order = planets.slice().sort(function (a, b) { return a.z - b.z; }), sr = center.r;
+      order.forEach(function (n) { if (n.z < 0) planet(n); });
+      g = ctx.createRadialGradient(0, 0, sr * .6, 0, 0, sr * 2.6);
+      g.addColorStop(0, 'rgba(255,190,90,.6)'); g.addColorStop(.4, 'rgba(255,150,60,.16)'); g.addColorStop(1, 'rgba(255,140,50,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, sr * 2.6, 0, 7); ctx.fill();
+      g = ctx.createRadialGradient(-sr * .2, -sr * .2, 0, 0, 0, sr);
+      g.addColorStop(0, '#fff6d8'); g.addColorStop(.55, '#ffd278'); g.addColorStop(1, '#f79a3c');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, sr, 0, 7); ctx.fill();
+      order.forEach(function (n) { if (n.z >= 0) planet(n); });
+
+      // 글자는 확대해도 같은 크기로 두고, 겹치면 큰 행성 이름을 남긴다(확대하면 숨은 이름이 나온다).
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      var ox = W / 2 + view.x, oy = H / 2 + view.y, name = center.name || '', fs = small ? 12 : 16, wide = sr * k * 1.75;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2505';
+      for (ctx.font = '700 ' + fs + 'px ' + FONT; fs > 9 && ctx.measureText(name).width > wide; ctx.font = '700 ' + fs + 'px ' + FONT) fs--;
+      ctx.fillText(name, ox, oy - (sr * k > 34 ? 8 : 0));
+      if (sr * k > 34) { ctx.font = '600 12px ' + FONT; ctx.fillText(center.note || '', ox, oy + 12); }
+      var boxes = [[ox - sr * k, oy - sr * k, ox + sr * k, oy + sr * k]], size = small ? 11 : 13;
+      planets.forEach(function (n) { r = n.r * k * .8; boxes.push([ox + n.x * k - r, oy + n.y * k - r, ox + n.x * k + r, oy + n.y * k + r]); });
+      ctx.textBaseline = 'top'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,11,22,.85)'; ctx.lineWidth = 3.5;
+      planets.slice().sort(function (a, b) { return (b === hoverNode) - (a === hoverNode) || b.weight - a.weight; }).forEach(function (n) {
+        var x = ox + n.x * k, y = oy + n.y * k, rate = rate2(n.rate), h = size * 2.35, half, tops, j, top;
+        ctx.font = '600 ' + (size - 1) + 'px ' + FONT; half = ctx.measureText(rate).width;
+        ctx.font = '700 ' + size + 'px ' + FONT; half = Math.max(half, ctx.measureText(n.name).width) / 2 + 3;
+        tops = [y + n.r * k + 6, y - n.r * k - 6 - h];
+        for (j = 0; j < 2; j++) {
+          top = tops[j];
+          if (n !== hoverNode && (x - half < 4 || x + half > W - 4 || top < 4 || top + h > H - 4 ||
+            boxes.some(function (b) { return b[0] < x + half && b[2] > x - half && b[1] < top + h && b[3] > top; }))) continue;
+          boxes.push([x - half, top, x + half, top + h]);
+          ctx.strokeText(n.name, x, top); ctx.fillStyle = '#f3f5fb'; ctx.fillText(n.name, x, top);
+          ctx.font = '600 ' + (size - 1) + 'px ' + FONT;
+          ctx.strokeText(rate, x, top + size * 1.25);
+          ctx.fillStyle = n.rate >= .005 ? '#ff8f87' : n.rate <= -.005 ? '#86b6ff' : '#c3c9d4';
+          ctx.fillText(rate, x, top + size * 1.25);
+          break;
+        }
+      });
+    }
+    // 초당 약 30번만 그리고, 화면 밖·숨김·동작 줄이기 설정에서는 멈춘다. 행성을 가리키는 동안은 자전·공전을 세운다.
+    function solarFrame(now) {
+      if (!cv.isConnected || !visible) { lastAt = 0; return; }
+      var gap = lastAt ? now - lastAt : 33;
+      if (gap >= 30 || dirty) {
+        if (!still && !hoverNode && !down && !pinch) spin += Math.min(60, gap) / 1000 * .35;
+        lastAt = now; dirty = false;
+        placeSolar(.12); drawSolar();
+      }
+      if (!still || moving) raf = global.requestAnimationFrame(frame);
     }
 
     /* ───────── 입력 ───────── */
@@ -299,7 +483,7 @@
     }
     function localXY(e) {
       var r = cv.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
+      return { x: (e.clientX - r.left) * (W / r.width || 1), y: (e.clientY - r.top) * (H / r.height || 1) };
     }
     cv.addEventListener('pointerdown', function (e) {
       var p = localXY(e);
@@ -314,7 +498,7 @@
       }
       var n = pick(p.x, p.y);
       down = { x: p.x, y: p.y, vx: view.x, vy: view.y, n: n, moved: false };
-      if (n && e.pointerType !== 'touch') { dragNode = n; var w = toWorld(p.x, p.y); n.fx = w.x; n.fy = w.y; reheat(.35); }
+      if (n && !solar && e.pointerType !== 'touch') { dragNode = n; var w = toWorld(p.x, p.y); n.fx = w.x; n.fy = w.y; reheat(.35); }
       else cv.classList.add('is-drag');
       tip.hidden = true;
     });
@@ -366,17 +550,24 @@
     /* ───────── 크기 ───────── */
     function resize() {
       var r = host.getBoundingClientRect();
-      var w = Math.round(r.width), h = Math.round(r.height);
+      // 페이지 축소(zoom)와 무관한 안쪽 크기를 쓴다. 화면 좌표로 재면 캔버스가 창보다 작아진다.
+      var w = host.clientWidth || Math.round(r.width), h = host.clientHeight || Math.round(r.height);
       if (!w || !h || (w === W && h === H)) return;
       W = w; H = h;
       cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      if (solar) { makeStars(); placeSolar(0); }
       if (needFit || !userMoved) fit();
       wake();
     }
     var ro = null;
     if (global.ResizeObserver) { ro = new global.ResizeObserver(resize); ro.observe(host); }
     else global.addEventListener('resize', resize);
+    var io = null;
+    if (solar && global.IntersectionObserver) {
+      io = new global.IntersectionObserver(function (list) { visible = list[list.length - 1].isIntersecting; if (visible) wake(); });
+      io.observe(host);
+    }
     resize();
 
     return {
@@ -398,6 +589,7 @@
       destroy: function () {
         destroyed = true;
         if (raf) global.cancelAnimationFrame(raf);
+        if (io) io.disconnect();
         if (ro) ro.disconnect(); else global.removeEventListener('resize', resize);
         if (cv.parentNode) cv.parentNode.removeChild(cv);
         if (tip.parentNode) tip.parentNode.removeChild(tip);
