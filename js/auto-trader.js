@@ -915,7 +915,7 @@
   }
 
   // 계좌 현황 탭(2026-11-27). 잔고는 기존 장부 보유 종목+사이트 시세를 재사용하고, 서버가 아직 받지 않는 자료(예수금·미체결·체결내역)는 0이 아니라 '준비 중'으로 표시한다. 주문 기능은 없다.
-  var ACCT_TABS = [['hts', '현황'], ['balance', '잔고'], ['deposit', '예수금'], ['pending', '미체결'], ['fills', '체결내역'], ['auto', '자동매매']];
+  var ACCT_TABS = [['hts', '현황'], ['balance', '잔고'], ['deposit', '예수금'], ['pending', '미체결'], ['fills', '체결내역'], ['auto', '자동매매'], ['paper', '모의']];
   var acctTab = 'hts';
   // 2026-12-20 차트 화면 [매수]/[매도] 주문 창: ?order=buy|sell&code=…로 열리면(작은 새 창) 계좌 고르기와 그 종목의 매수/매도만 보이는 간결 화면을 그린다.
   // 새 주문 경로가 아니다. 기존 지정가 매수 폼·매도 확인창(종목코드 입력)·주문 허용(추가 계좌)·서버·에이전트 검증을 그대로 쓴다.
@@ -1151,6 +1151,56 @@
       return '<button type="button" role="tab" class="at-acct-chip' + (acctSel === n ? ' is-on' : '') + '" aria-selected="' + (acctSel === n) + '" data-acct-sel="' + esc(n) + '">' + esc(n || '자동매매') + '</button>';
     }).join('') + '</div></div>';
   }
+  // ---- 검색기별 모의 계좌(2026-12-26). /paper-account 저장 결과를 읽기만 한다. 실주문·에이전트 명령과 연결하지 않는다. ----
+  var paperData = null, paperError = '', paperAt = 0;
+  var PAPER_REASON = { stopLoss: '손절', trailStop: '최고가 대비 하락', takeProfit: '익절', maxHold: '보유 기간 만료', protect: '이평선 이탈', excluded: '가격 단위 변경(집계 제외)' };
+  function loadPaper() {
+    if (Date.now() - paperAt < 300000) return;
+    paperAt = Date.now();
+    controlRequest('/paper-account').then(function (v) { paperData = v; paperError = ''; }, function () { paperError = '모의 계좌를 읽지 못했습니다(미수신).'; paperAt = Date.now() - 240000; })
+      .then(function () { if (acctTab === 'paper' && lastControl && !gateMode) renderControl(lastControl); });
+  }
+  function paperRuleText(rule) {
+    var out = ['손절 ' + rule.stopLossPct + '%'];
+    if (rule.takeProfitPct) out.push('익절 +' + rule.takeProfitPct + '%');
+    if (rule.trailPct) out.push('최고가에서 ' + rule.trailPct + '%면 매도');
+    return out.concat('최대 ' + rule.maxHoldDays + '거래일').join(' · ');
+  }
+  function paperTable(head, rows, empty) {
+    if (!rows.length) return '<p class="at-empty">' + empty + '</p>';
+    return '<div class="at-table-wrap"><table class="at-table at-wide"><thead><tr>' + head.map(function (h, i) { return '<th' + (i ? ' class="n"' : '') + '>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+  }
+  function paperName(p) { return '<td><b>' + esc(p.name || krxName(p.code) || p.code) + '</b><small class="at-sub">' + esc(p.code) + '</small></td>'; }
+  function paperPanelHtml(d, error) {
+    if (!d) return '<section class="at-card at-act"><p class="at-empty">' + esc(error || '불러오는 중입니다.') + '</p></section>';
+    var keys = Object.keys(d.accounts || {});
+    if (d.status !== 'ok' || !keys.length) return '<section class="at-card at-act"><p class="at-empty">아직 기록이 없습니다. 거래일 밤 검색이 끝나면 만들어집니다.</p></section>';
+    return keys.map(function (key) {
+      var a = d.accounts[key], s = a.summary, st = a.state, r = a.research;
+      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>' + esc(a.label) + ' 모의 계좌</h3><span class="at-sub">' + esc(d.dataDate) + ' 기준 · 실주문 없음</span></div>'
+        + (error ? '<p class="at-note">' + esc(error) + '</p>' : '')
+        + '<section class="at-kpi at-pos-kpi"><div><small>평가금액</small><b>' + fmtWon(s.value) + '원</b></div>'
+        + '<div><small>수익률</small><b class="' + tone(s.returnPct) + '">' + pct(s.returnPct) + '</b></div>'
+        + '<div><small>보유</small><b>' + s.open + ' / ' + a.slots + '종목</b></div>'
+        + '<div><small>끝난 매매</small><b>' + s.closed + '건' + (s.closed ? ' · 승률 ' + s.winPct + '%' : '') + '</b></div></section>'
+        + '<p class="at-note">매도 규칙: ' + esc(paperRuleText(a.rule)) + '. 시작금 ' + fmtWon(st.capital) + '원, ' + esc(st.startDate) + '부터, 비용 ' + a.costPct.toFixed(1) + '% 반영.'
+        + (s.closed ? ' 한 번 평균 ' + pct(s.avgPct) + ', 최대 낙폭 ' + pct(s.maxDrawdownPct) + ', 연속 손절 최대 ' + s.maxLossStreak + '번.' : '') + '</p>'
+        + '<div class="at-hd at-subhead"><h3>다음 거래일 시가 매수</h3></div>'
+        + paperTable(['종목', '신호일'], (a.nextBuys || []).map(function (p) { return '<tr>' + paperName(p) + '<td class="n">' + esc(p.date) + '</td></tr>'; }), '새 신호가 없습니다.')
+        + '<div class="at-hd at-subhead"><h3>보유 종목</h3></div>'
+        + paperTable(['종목', '매수일', '수량', '매수가', '종가', '매도선', '수익률'], st.positions.map(function (p) {
+          return '<tr>' + paperName(p) + '<td class="n">' + esc(p.entryDate) + '</td><td class="n">' + fmtWon(p.qty) + '</td><td class="n">' + fmtPrice(p.entryPrice) + '</td><td class="n">' + fmtPrice(p.lastPrice)
+            + '</td><td class="n">' + fmtPrice(p.sellLine) + '</td><td class="n ' + tone(p.ret) + '">' + pct(p.ret * 100) + (p.note ? '<small class="at-sub">' + esc(p.note) + '</small>' : '') + '</td></tr>';
+        }), '보유 종목이 없습니다.')
+        + '<div class="at-hd at-subhead"><h3>끝난 매매</h3></div>'
+        + paperTable(['종목', '매수일', '매도일', '매수가', '매도가', '이유', '수익률', '손익'], st.trades.map(function (t) {
+          return '<tr>' + paperName(t) + '<td class="n">' + esc(t.entryDate) + '</td><td class="n">' + esc(t.exitDate) + '</td><td class="n">' + fmtPrice(t.entryPrice) + '</td><td class="n">' + fmtPrice(t.exitPrice)
+            + '</td><td class="n">' + esc(PAPER_REASON[t.reason] || t.reason) + '</td><td class="n ' + tone(t.netPct) + '">' + pct(t.netPct) + '</td><td class="n ' + tone(t.pnl) + '">' + signed(t.pnl) + '</td></tr>';
+        }), '아직 끝난 매매가 없습니다.')
+        + (r ? '<p class="at-note">과거 자료(' + esc(r.period) + ', ' + r.slots + '종목, 비용 ' + r.costPct + '%): ' + r.trades + '건, 한 번 평균 ' + pct(r.avgPct) + ', 승률 ' + r.winPct + '%, 최대 낙폭 ' + r.maxDrawdownPct + '%, 연속 손절 최대 ' + r.maxLossStreak + '번. ' + esc(r.note) + '이라 실제는 더 낮을 수 있고, 위 모의 기록과 합치지 않습니다.</p>' : '')
+        + '</section>';
+    }).join('');
+  }
   function acctTabsHtml(c) {
     var tabs = selectedExtra(c) ? ACCT_TABS.slice(0, 4) : ACCT_TABS;
     return acctPickerHtml(c) + '<div class="at-tabs" role="tablist">' + tabs.map(function (t) {
@@ -1159,7 +1209,8 @@
   }
   function acctBodyHtml(c) {
     var extra = selectedExtra(c), ac = extra || c.account;
-    if (acctTab === 'fills' || acctTab === 'auto') { if (extra) acctTab = 'hts'; }
+    if (acctTab === 'fills' || acctTab === 'auto' || acctTab === 'paper') { if (extra) acctTab = 'hts'; }
+    if (acctTab === 'paper') { loadPaper(); return paperPanelHtml(paperData, paperError); }
     if (acctTab === 'hts') return htsPanelHtml(c, extra, ac);
     if (acctTab === 'balance') return balancePanelHtml(c.activity, ac, extra);
     if (acctTab === 'deposit') {
