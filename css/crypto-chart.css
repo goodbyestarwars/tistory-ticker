@@ -2,7 +2,7 @@
 #stock-search .ss-crypto-module { margin:14px 0 28px; min-width:0; padding:20px; border:1px solid var(--ui-border,#dce4ee); border-radius:18px; background:var(--ui-card,#fff); }
 #stock-search .ss-crypto-module[hidden] { display:none !important; }
 #stock-search .nine-crypto-header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-#stock-search .nine-crypto-header h3 { font:700 22px/1.3 var(--font-title,"Noto Sans KR",sans-serif); margin:0; }
+#stock-search .nine-crypto-header h3 { font:700 22px/1.3 var(--font-title,sans-serif); margin:0; }
 #stock-search .nine-crypto-header h3 small { display:inline-block; color:#77869a; font:500 13px/1.5 var(--font-ui,Pretendard,sans-serif); }
 #stock-search .nine-crypto-header p { margin:5px 0 0; font:400 13px/1.5 var(--font-ui,Pretendard,sans-serif); color:#77869a; }
 #stock-search .nine-crypto-quote { display:flex; flex-direction:column; align-items:flex-end; gap:4px; font-variant-numeric:tabular-nums; }

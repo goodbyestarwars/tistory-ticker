@@ -374,7 +374,7 @@ html.dark body #auto-trader .at-table.at-bal td.is-kosdaq b { color: var(--at-ko
 #auto-trader .at-order-form input:disabled { opacity: .5; }
 #auto-trader .at-br-hint { min-height: 16px; font-size: 11.5px; white-space: normal; }
 #auto-trader .at-br-state.is-active { color: var(--at-ink); }
-#auto-trader .at-br-state.is-halt { color: #B5483F; }
+#auto-trader .at-br-state.is-halt { color: var(--at-warn); }
 .at-modal.at-bracket-modal label { display: grid; gap: 5px; font-size: 13px; }
 .at-modal.at-bracket-modal input[type=number] { box-sizing: border-box; width: 100%; }
 /* 확인창은 #auto-trader 밖(body)에 붙어 다크 변수를 받지 못한다 */

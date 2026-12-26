@@ -4361,7 +4361,7 @@ body.account-login-open { overflow: hidden; }
 .account-login-option:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(31, 41, 55, .09); }
 .account-login-tistory:hover { border-color: #e6c77b; background: #fffdf7; }
 .account-login-google:hover { border-color: #9fc0f8; background: #f8fbff; }
-.account-login-option-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-family: Arial, sans-serif; font-size: 20px; font-weight: 800; }
+.account-login-option-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-family: var(--font-ui); font-size: 20px; font-weight: 800; }
 .account-login-kakao-icon { background: #fee500; color: #191919; font-size: 13px; }
 .account-login-google-icon { border: 1px solid #d6e2f2; background: rgb(255, 254, 252); color: #4285f4; box-shadow: 0 3px 10px rgba(66, 133, 244, .12); }
 .account-login-naver[hidden] { display: none; }
@@ -5382,6 +5382,8 @@ html.dark .sidebar-left .nav-secondary-separator { color: var(--dk-mute); }
 .hrt-tabs button.active { color: #263dce; font-weight: 700; }
 .hrt-table-wrap { overflow-x: auto; }
 .hrt-table-wrap table { width: 100%;  border-collapse: collapse; table-layout: fixed; }
+/* 2026-12-26 사용자 지정: 표의 숫자는 Pretendard + 고정폭 숫자. 자릿수가 세로로 맞는다. */
+table th, table td { font-variant-numeric: tabular-nums; }
 .hrt-table-wrap th, .hrt-table-wrap td { border-bottom: 1px solid #edf0f2; text-align: right; white-space: nowrap; }
 .hrt-table-wrap th { color: #8a94a1; font-weight: 600; }
 .hrt-table-wrap th:first-child, .hrt-table-wrap td:first-child { text-align: left; }
@@ -6099,7 +6101,7 @@ body#tt-body-index .home-editorial-page .home-closed-kicker > span {
   display: block;
   margin-bottom: 13px;
   color: #64748b;
-  font: 800 11px/1.2 Arial, sans-serif;
+  font: 800 11px/1.2 var(--font-ui);
   letter-spacing: .14em;
 }
 /* 2026-08-22 요청: "Markets Closed" 앞에 자물쇠 아이콘("웅장하게"). 2026-08-22(4차):
@@ -6125,7 +6127,7 @@ body#tt-body-index .home-editorial-page .home-closed-lock.is-bear { color: #1261
 body#tt-body-index .home-editorial-page .home-closed-kicker h1 {
   margin: 0;
   color: #1f2937;
-  font: 650 clamp(36px, 4.5vw, 54px)/1.02 "Arial", "Helvetica Neue", sans-serif;
+  font: 650 clamp(36px, 4.5vw, 54px)/1.02 var(--font-serif);
   letter-spacing: -.045em;
 }
 body#tt-body-index .home-editorial-page .home-closed-kicker p {
