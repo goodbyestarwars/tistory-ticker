@@ -53,6 +53,7 @@
     LEADER_NO_ENTRY: '주도주 칸 진입 없음',
     SIDE_STOP_10: '옆배열 돌파 손절 주문 전송', SIDE_TAKE_15: '옆배열 돌파 익절 주문 전송', SIDE_MAX_HOLD: '옆배열 돌파 기간 만료 매도 전송',
     SIDE_NO_ENTRY: '옆배열 돌파 칸 진입 없음',
+    BOTTOM_STOP_20: '바닥 반전 손절 주문 전송', BOTTOM_TAKE_20: '바닥 반전 익절 주문 전송', BOTTOM_MAX_HOLD: '바닥 반전 기간 만료 매도 전송',
     SWING_STOP_10: '스윙 손절 주문 전송', SWING_MA60: '스윙 매도 주문 전송', SWING_MAX_HOLD: '스윙 기간 만료 매도 전송',
     PRICE_UNAVAILABLE: '현재가 확인 불가', CLOSED_OR_STOPPED: '장 시간 밖 또는 정지',
     EXCLUSION_UNCONFIRMED: '제외 목록 확인 실패 - 주문 중지' };
@@ -440,9 +441,10 @@
     LEADER_ENTRY: '주도주 조용한 눌림 진입', LEADER_STOP_10: '주도주 칸 손절(-10%)', LEADER_MA60: '주도주 칸 매도(60일선 이탈)', LEADER_MAX_HOLD: '주도주 칸 매도(최대 250거래일)',
     LEADER_SW_STOP_3: '주도주 칸 손절(-3%)', LEADER_SW_TRAIL: '주도주 칸 매도(+8% 뒤 고점 -8%)', LEADER_SW_TAKE_30: '주도주 칸 익절(+30%)', LEADER_SW_MAX_HOLD: '주도주 칸 매도(최대 10거래일)',
     SWING_STOP_10: '스윙 손절(-10%)', SWING_MA60: '스윙 매도(60일선 이탈)', SWING_MAX_HOLD: '스윙 매도(최대 250거래일)',
-    SIDE_ENTRY: '역배열 끝 옆배열 돌파 진입', SIDE_STOP_10: '옆배열 돌파 손절(-10%)', SIDE_TAKE_15: '옆배열 돌파 익절(+15%)', SIDE_MAX_HOLD: '옆배열 돌파 매도(최대 40거래일)' };
+    SIDE_ENTRY: '역배열 끝 옆배열 돌파 진입', SIDE_STOP_10: '옆배열 돌파 손절(-10%)', SIDE_TAKE_15: '옆배열 돌파 익절(+15%)', SIDE_MAX_HOLD: '옆배열 돌파 매도(최대 40거래일)',
+    BOTTOM_ENTRY: '바닥 반전 진입', BOTTOM_STOP_20: '바닥 반전 손절(-20%)', BOTTOM_TAKE_20: '바닥 반전 익절(+20%)', BOTTOM_MAX_HOLD: '바닥 반전 매도(최대 10거래일)' };
   var ACT_STATE = { ACK: '접수됨 · 체결 확인 전', FILLED: '체결', UNKNOWN: '확인 필요', SENT: '전송됨' };
-  var SCANNER_LABEL = { pullback: '눌림목', maCloudBreakout: '구름대 돌파', doubleBottom: '쌍바닥', invHeadShoulders: '역헤드앤숄더', quietLeaderPullback: '주도주 조용한 눌림', revSideBreakout: '역배열 끝 옆배열 돌파' };
+  var SCANNER_LABEL = { pullback: '눌림목', maCloudBreakout: '구름대 돌파', doubleBottom: '쌍바닥', invHeadShoulders: '역헤드앤숄더', quietLeaderPullback: '주도주 조용한 눌림', revSideBreakout: '역배열 끝 옆배열 돌파', bottomTurn: '바닥 반전' };
   var ORDERS_FIRST = 30;
   var reviewDay = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
   var orderDay = reviewDay;
@@ -639,6 +641,9 @@
       else if (o.reason === 'SIDE_STOP_10') add('역배열 끝 옆배열 돌파 칸: 매입가 대비 -10% 이하 손절');
       else if (o.reason === 'SIDE_TAKE_15') add('역배열 끝 옆배열 돌파 칸: 매입가 대비 +15% 이상 익절');
       else if (o.reason === 'SIDE_MAX_HOLD') add('역배열 끝 옆배열 돌파 칸: 최대 보유 40거래일 도달');
+      else if (o.reason === 'BOTTOM_STOP_20') add('바닥 반전: 매입가 대비 -20% 이하 손절');
+      else if (o.reason === 'BOTTOM_TAKE_20') add('바닥 반전: 매입가 대비 +20% 이상 익절');
+      else if (o.reason === 'BOTTOM_MAX_HOLD') add('바닥 반전: 최대 보유 10거래일 도달');
       else if (o.reason === 'SWING_STOP_10') add('스윙: 매입가 대비 -10% 이하 손절');
       else if (o.reason === 'SWING_MA60') add('스윙: +10% 도달 뒤 확정 종가가 60일선 아래로 내려가 매도');
       else if (o.reason === 'SWING_MAX_HOLD') add('스윙: 최대 보유 250거래일 도달');

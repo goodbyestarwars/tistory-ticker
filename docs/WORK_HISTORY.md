@@ -3,6 +3,11 @@
 - 이유: 보내 준 드라마 장면은 저작권 때문에 쓰지 않고 같은 분위기로 새로 생성(Figma AI). 후보 2장 중 사용자가 선택.
 - 유지: GOD BLESS YOU, 눈, 로그인·비회원 입장 동작.
 - 검증: PC 1440·휴대폰 390 화면, 관련 JS 시험 수정 전후 비교. 배포: master → Pages.
+## 2026-12-26 KST — 바닥 반전 자동매매 연결 준비(표시 문구, 기본 꺼짐)
+- 목적: 사용자 "연결 코드 만들기". 매수·매도 코드는 autotrader-private `feature/bottom-turn-entries`, 여기는 화면 문구와 판단 로그 허용 목록.
+- 변경: `js/auto-trader.js`, `scripts/cloud-vm/autotrader_control.py`, `scripts/research/bottom_turn_live_gap.py`, `quant-autotrade/docs/TRADING_RULES.md`, 연구 문서.
+- 수치: 엔진 방식(추격 금지·만기 다음 날 매도)으로 바꿔도 10칸 계좌 1.61배로 연구값 1.65배와 비슷하다.
+- 미완료: 두 PR 병합, 실계좌 켜기, 실행기 시작은 각각 승인 대기. 검색기 판정식은 바꾸지 않았다.
 
 ## 2026-12-26 KST — 구성도와 시스템 상태를 한 화면으로 통합(사용자 승인)
 - 이유: 두 화면이 같은 상태 API 3개를 따로 읽고 서버·배포·작업·DB 크기를 겹쳐 보였다.
