@@ -5,6 +5,10 @@
 - 검증: `test/test_autotrader_control.py`에 2027년 거래일 접수·휴장일과 2028년 거부·시간·자동 매수 차단 시험 추가.
 - 배포: 사용자 병합 승인(2026-12-26). master → Oracle VM 자동 배포.
 
+## 2026-12-26 KST — 종목토론방 글꼴도 Pretendard(사용자 선택)
+- 터미널·편집 칸의 Consolas를 `--font-ui`로 바꿨다. 글자 그림은 글자마다 칸을 줘 모양을 유지한다(`drawArt`).
+- 검증: 저장소 CSS·기본 인사말로 만든 견본 화면 확인, JS 구문·UTF-8·CSS 검사. 배포: master → Pages.
+
 ## 2026-12-26 KST — 기준 지수 표·지수 줄의 색을 공통 변수로(화면 변화 없음)
 - `--table-even`·`--table-hover`·`--volume-badge-bg`를 `style.css`에 두고 `css/home-market-board.css`가 쓴다. 라이트·다크 값은 이전과 같다.
 - 검증: 라이트·다크 계산색 전후 비교, CSS 검사, UTF-8 검사. 배포: master → Pages.

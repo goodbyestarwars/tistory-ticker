@@ -131,7 +131,7 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
   background: var(--discussion-terminal-bg);
   color: var(--discussion-terminal-ink);
   border: 1px solid var(--discussion-terminal-line);
-  font: 1rem/1.55 Consolas, 'D2Coding', 'Malgun Gothic', monospace;
+  font: 1rem/1.55 var(--font-ui);
 }
 .discussion-terminal-welcome {
   container-type: inline-size;
@@ -160,6 +160,9 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
   letter-spacing: 0;
   white-space: pre;
 }
+/* 글자 그림은 폭이 고르지 않은 글꼴에서도 모양이 유지되도록 글자마다 칸을 준다. */
+.discussion-terminal-rose span { display: inline-block; width: 1em; text-align: center; }
+.discussion-terminal-rose span.is-half { width: .5em; }
 .discussion-terminal-poem h2 {
   margin: 0 0 .75em;
   color: inherit;
@@ -254,7 +257,7 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
   --discussion-terminal-ink: #fff;
   --discussion-terminal-line: #6feaff;
   --discussion-terminal-accent: #fff47f;
-  --discussion-terminal-font: Consolas, 'D2Coding', 'Malgun Gothic', monospace;
+  --discussion-terminal-font: var(--font-ui);
   --discussion-input-bg: transparent;
   --discussion-input-line: #6feaff;
   --discussion-input-text: #fff;
@@ -438,7 +441,7 @@ html.dark .market-discussion .discussion-recent-heading { color: var(--discussio
 .discussion-intro-dialog label { display:block; margin:14px 0; font-size:13px; }
 .discussion-intro-dialog input,.discussion-intro-dialog textarea { display:block; box-sizing:border-box; width:100%; margin-top:6px; padding:9px; background:var(--ui-inner-surface,#f7f8fa); color:inherit; border:1px solid var(--ui-border,#dce2e9); border-radius:6px; font:inherit; font-size:16px; }
 .discussion-intro-dialog textarea { resize:vertical; white-space:pre-wrap; }
-.discussion-intro-dialog textarea[name=art] { font-family:Consolas,monospace; }
+.discussion-intro-dialog textarea[name=art] { font-family:var(--font-ui); }
 .discussion-intro-actions { display:flex; justify-content:flex-end; gap:10px; }
 .discussion-intro-actions button { min-height:40px; padding:8px 18px; border:1px solid var(--ui-border,#dce2e9); border-radius:6px; background:var(--ui-inner-surface,#f7f8fa); color:inherit; font:inherit; cursor:pointer; }
 .discussion-intro-actions button:disabled { opacity:.5; cursor:wait; }
