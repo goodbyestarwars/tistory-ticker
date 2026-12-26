@@ -1,7 +1,7 @@
 /* US KIS-cap ranking heatmap, broker WebSocket tick colors; shared site palettes. */
 #market-temp .uh-panel { min-width:0; color:inherit; font-family:var(--font-ui,"Pretendard Variable",Pretendard,sans-serif); }
 #market-temp .uh-head { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:8px 18px; margin:12px 0; }
-#market-temp .uh-head h3 { margin:0 0 5px; color:inherit; font:700 19px/1.35 var(--font-title,"Noto Sans KR",sans-serif); letter-spacing:-.02em; }
+#market-temp .uh-head h3 { margin:0 0 5px; color:inherit; font:700 19px/1.35 var(--font-title,sans-serif); letter-spacing:-.02em; }
 #market-temp .uh-head p { margin:0; color:#64748b; font-size:12px; line-height:1.55; }
 #market-temp .uh-status { max-width:100%; font-size:11px; line-height:1.55; color:#587083; background:rgba(100,116,139,.08); border-radius:8px; padding:6px 9px; }
 #market-temp .uh-filters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:13px 0 8px; }

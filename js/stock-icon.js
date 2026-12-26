@@ -57,7 +57,7 @@
     var initials = code.slice(0, 2);
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
       + '<rect width="48" height="48" rx="12" fill="#eef1f4"/>'
-      + '<text x="24" y="29" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#657184">'
+      + '<text x="24" y="29" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="14" fill="#657184">'
       + initials + '</text></svg>';
     setStage(image, 'generated');
     image.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
