@@ -114,14 +114,14 @@ html.dark .discussion-item-head .control a { color: var(--dk-mute); }
 html.dark .discussion-item-body { color: var(--dk-sub); }
 html.dark .discussion-replies { border-left-color: var(--dk-line); }
 
-/* 2026-12-26 사용자 확정: 접속 인사말(글자 그림·시·안내)만 둥근모꼴. 적용 규칙은 style.css의 전역 글꼴 규칙 옆에 있다. */
+/* 2026-12-26 사용자 지시: 대화방은 위아래 모두 한 글꼴(기본 둥근모꼴). 적용 규칙은 style.css의 전역 글꼴 규칙 옆에 있다. */
 @font-face {
   font-family: "DungGeunMo";
   src: url("https://cdn.jsdelivr.net/npm/@noonnu/dung-geun-mo@0.1.0/fonts/dunggeunmo-normal.woff") format("woff");
   font-display: swap;
 }
-.market-discussion { --discussion-dung-font: "DungGeunMo", var(--font-ui); --discussion-greeting-font: var(--discussion-dung-font); }
-.market-discussion:not([data-top-font="sans"]) .discussion-terminal-rose.has-dung span.is-shade { transform: scaleX(2); } /* 둥근모꼴의 ▓는 반 칸 폭 */
+.market-discussion { --discussion-dung-font: "DungGeunMo", var(--font-ui); }
+.market-discussion:not([data-discussion-font="sans"]) .discussion-terminal-rose.has-dung span.is-shade { transform: scaleX(2); } /* 둥근모꼴의 ▓는 반 칸 폭 */
 /* 클래식 PC통신 화면의 팔레트는 방명록 안에 한정한다. */
 .market-discussion [hidden] { display: none; }
 .discussion-terminal button {
@@ -208,10 +208,7 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
   border-top: 1px solid var(--discussion-terminal-line);
   color: var(--discussion-terminal-ink);
 }
-.market-discussion[data-top-font="sans"] { --discussion-greeting-font: var(--font-ui); }
-.discussion-font-choice { position: absolute; top: 8px; left: 8px; z-index: 2; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
-.discussion-font-choice > div { display: flex; align-items: center; gap: 4px; }
-.discussion-font-choice span { min-width: 2.5em; color: var(--discussion-input-placeholder); }
+.discussion-font-choice { position: absolute; top: 8px; left: 8px; z-index: 2; display: flex; gap: 4px; font-size: 12px; }
 .discussion-terminal .discussion-font-choice button { min-height: 0; padding: 2px 8px; }
 .discussion-terminal .discussion-font-choice button[aria-pressed="true"] { background: var(--discussion-terminal-accent); border-color: var(--discussion-terminal-accent); color: var(--discussion-terminal-bg); }
 .discussion-terminal .discussion-terminal-delete { min-height: 0; padding: 0 .5em; font-size: .8em; align-self: flex-start; }
