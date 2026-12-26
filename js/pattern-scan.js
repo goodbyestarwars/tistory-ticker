@@ -240,8 +240,21 @@
   }
   function researchExitHtml(key){var r=RESEARCH_EXIT[key];if(!r)return '';
     return '<p class="ps-state-meaning ps-research-exit"><b>연구 권장 · '+escapeHtml(r.horizon)+'</b> '+escapeHtml(r.exit)+'<br><small>'+escapeHtml(r.result)+(r.buysDrop?' · 급락한 다음 날 사는 검색기라 추가 하락 위험이 큼':'')+' · 연구 결과이며 주문 신호 아님</small></p>';}
-  // 2026-12-26 사용자 지시: 손절·익절 가격은 실제 산 가격에 따라 달라지므로 사기 전 화면에 원 단위로 적지 않는다. 비율 규칙(plan)만 규칙 줄에 보여 준다.
+  // 2026-12-24 화면 개선: 규칙 숫자(plan)로 기준일 종가 기준 예상 손절가·익절가를 만든다. 실제 기준은 다음 날 시가라 화면에는 항상 '예상'으로 적는다.
+  // 2026-12-26 사용자 지시: 직접 사고파는 일반검색기에만 가격을 적는다. 자동매매 검색기는 산 가격으로 봇이 계산하므로 비율 규칙만 보여 준다.
   function hasExitPlan(key){return !!(RESEARCH_EXIT[key || activeTab] || {}).plan;}
+  function isGeneralScanner(key){return Object.keys(SCANNER_GROUPS).some(function(g){return SCANNER_GROUPS[g].indexOf(key)>=0;});}
+  function expectedLevels(price,key){
+    if(!isGeneralScanner(key || activeTab))return null;
+    var p=(RESEARCH_EXIT[key || activeTab] || {}).plan;price=Number(price);
+    if(!p || !(price>0) || !global.NineUI || !global.NineUI.krxPrice)return null;
+    return {stopPct:-p.stop,stop:global.NineUI.krxPrice(price*(1-p.stop/100)),takePct:p.take || null,take:p.take?global.NineUI.krxPrice(price*(1+p.take/100)):null,trailPct:p.trail || null,closeStop:!!p.closeStop,after:p.after || ''};
+  }
+  function expectedLevelsHtml(price){
+    var x=expectedLevels(price);if(!x)return '';
+    return '<div class="ps-levels"><div><small>예상 손절 '+x.stopPct+'%'+(x.closeStop?'(종가)':'')+'</small><b class="is-down">'+fmt(x.stop)+'</b></div>'
+      +(x.take?'<div><small>예상 익절 +'+x.takePct+'%</small><b class="is-up">'+fmt(x.take)+'</b></div>':'<div><small>익절 없이 보유</small><b>최고가 -'+x.trailPct+'%면 매도</b></div>')+'</div>';
+  }
   // Original descriptors/detectors remain available; only the menu is consolidated.
   var MENU_TABS = [
     {key:'liveFlow',label:'거래량·가격 회복',sources:['ninepayLive','volumeBreakout']},
@@ -348,7 +361,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         date: it.date || '', scannedAt: it.scannedAt || it.sampleAt || it.at || d.scanned_at || '', status: r.publicStatus ? r.publicStatus.key : '',
         keys: (r.members || []).map(function (m) { return m.key; }), members: (r.members || []).map(function (m) { var i = m.item || {}; return { key: m.key, stale: !!i._observationStale, at: i.sampleAt || i.at || i.lastObservedAt || null }; }), support: d.support == null ? null : Number(d.support), resistance: d.resistance == null ? null : Number(d.resistance),
         invalidation: (it.signalReview || {}).invalidationPrice == null ? null : Number((it.signalReview || {}).invalidationPrice),
-        hasPlan: hasExitPlan(), lines: plainLines(it), reasons: (it.reasons || d.reasons || []).slice(0, 6), manual: !!(r.publicStatus && r.publicStatus.key === 'research') };
+        hasPlan: hasExitPlan(), levels: expectedLevels(it.price), lines: plainLines(it), reasons: (it.reasons || d.reasons || []).slice(0, 6), manual: !!(r.publicStatus && r.publicStatus.key === 'research') };
     });
   }
   function terminalLive() {
@@ -1802,11 +1815,11 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     // 기준일 종가는 비교 기준으로 남기고, 공통 실시간 조회(patchLivePrices)가 오면 현재가와 기준 대비 %로 바꾼다.
     var basisAttr=r.price!=null && Number(r.price)>0?' data-scan-price="'+escapeHtml(r.price)+'" data-scan-day="'+escapeHtml(day)+'"'
       +' data-sup="'+escapeHtml(d.support==null?'':d.support)+'" data-res="'+escapeHtml(d.resistance==null?'':d.resistance)+'"':'';
-    var planned=hasExitPlan(),facts=planned && d.promotedEdge?(d.reasons || []).slice(1,-1).join(' · '):'';
+    var levels=expectedLevelsHtml(it.price),planned=hasExitPlan(),facts=planned && d.promotedEdge?(d.reasons || []).slice(1,-1).join(' · '):'';
     return '<article class="ps-state-row ps-pick'+(planned?' has-plan':'')+'" data-code="'+escapeHtml(r.code)+'"'+basisAttr+'>'
       +'<div class="ps-pick-head"><div class="ps-state-stock">'+stockIconHtml(r.code)+'<strong>'+escapeHtml(r.name || r.code)+'</strong> <small>'+escapeHtml(r.code)+'</small>'
       +(manual?'<span class="ps-state-badge" title="'+escapeHtml(tags.join(' · ') || '연구 조건')+'">'+(d.restHidden?'관찰 구간 · 매수 안 함':d.industryDuplicate?'같은 업종 중복 · 매수 안 함':'수동 점검 필요')+'</span>':'')+'</div>'+quote+'</div>'
-      +(facts?'<p class="ps-pick-facts">'+escapeHtml(facts)+'</p>':'')
+      +levels+(facts?'<p class="ps-pick-facts">'+escapeHtml(facts)+'</p>':'')
       +'<ul class="ps-pick-lines">'+plainLines(it).map(function(t){return '<li>'+escapeHtml(t)+'</li>';}).join('')+'</ul>'
       +'<div class="ps-pick-foot">'+rangeGaugeHtml(r.price,d.support,d.resistance)
       +'<div class="ps-state-actions"><button type="button" class="ps-state-detail" data-code="'+escapeHtml(r.code)+'" aria-controls="psDetail" aria-expanded="false">차트 보기 →</button></div></div></article>';
@@ -3164,6 +3177,17 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       }
       addTrackMarkers(LWC, candleSeries, daily, psTrackCtx);
       addDetectionMarkers(chart, candleSeries, daily, currentDetailItem);
+      var levels = expectedLevels(currentDetailItem && currentDetailItem.price);
+      if (levels) {
+        // 예상 손절선·익절선은 봉보다 조금 진한 상승/하락 색을 쓰고(2026-12-25 사용자 지시), 화면 밖으로 밀리지 않게 축 범위에 함께 넣는다.
+        [[levels.stop, '#4f86cf', '예상 손절'], [levels.take, '#d96a62', '예상 익절']].forEach(function (x) {
+          if (x[0]) candleSeries.createPriceLine({ price: x[0], color: x[1], lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: x[2] });
+        });
+        var guide = chart.addSeries(LWC.LineSeries, { visible: true, lineVisible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+          autoscaleInfoProvider: function () { return { priceRange: { minValue: levels.stop, maxValue: levels.take || levels.stop } }; } });
+        guide.setData([{ time: daily[daily.length - 1].date, value: levels.stop }]);
+      }
+
       if (psIchimokuEnabled) addIchimokuOverlay(daily);
       if (psBollingerEnabled) addPsBollinger(daily);
 
@@ -3177,7 +3201,10 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         if (psLwcChart !== chart) return;
         var dates = api.rangeDates(daily, String(currentDetailItem && currentDetailItem.code || ''));
         if (dates) {
-          chart.timeScale().setVisibleRange(dates);
+          // 마지막 봉과 검출 화살표가 '예상 손절·익절' 이름표에 가리지 않게 오른쪽을 비운다.
+          var from = daily.findIndex(function (d) { return d.date >= dates.from; }), room = levels ? 72 / Math.max(160, container.clientWidth - 72) : 0;
+          if (room && from >= 0 && dates.to >= daily[daily.length - 1].date) chart.timeScale().setVisibleLogicalRange({ from: from, to: daily.length - 1 + (daily.length - from) * room / (1 - room) });
+          else chart.timeScale().setVisibleRange(dates);
         }
         api.loadOnLeftScroll(chart, container, String(currentDetailItem && currentDetailItem.code || ''),
           function () { return { extendedHistory: !!(container.parentElement && container.parentElement.dataset.extendedHistory) }; });
