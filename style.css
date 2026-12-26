@@ -8612,7 +8612,7 @@ html.dark .nine-candle-style {
   }
   html body :where(.home-sector-rotation .hsr-item) { box-shadow: none !important; }
   /* 일정 목록 행: 상자 대신 행 사이 가로줄 */
-  html body :where(#stock-calendar .sc-ev-item) {
+  html body :where(#stock-calendar .sc-ev-item:not(.sc-completed-card .sc-ev-item)) {
     border-style: solid !important; border-width: 0 0 1px 0 !important; border-color: rgba(var(--np-ink), .12) !important;
     border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
   }
