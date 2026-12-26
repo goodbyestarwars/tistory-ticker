@@ -36,8 +36,14 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
     assert.ok(shown.length>=5);
     for(const t of shown){const x=run(t,null,'return ruleSummary().plan;');assert.ok(x&&x.stop>0&&(x.take||x.trail),t+' 손절·익절 비율');}
   }
-  // 손절·익절 가격은 실제 산 가격에 따라 달라지므로 사기 전 화면에 원 단위로 적지 않는다(2026-12-26 사용자 지시).
-  for(const f of ['js/pattern-scan.js','js/scanner-terminal.js'])assert.ok(!/예상 손절|예상 익절|예상가|expectedLevels/.test(fs.readFileSync(f,'utf8')),f+' 예상 가격 없음');
+  // 2026-12-26 사용자 지시: 직접 사고파는 일반검색기는 예상 손절·익절 가격을 보이고, 자동매매 검색기는 비율만 보인다.
+  {
+    const g=/var SCANNER_GROUPS = \{[\s\S]*?\n  \};/.exec(src)[0],lv=(t,p)=>run(t,null,g+grab('isGeneralScanner')+grab('expectedLevels')+'return expectedLevels('+p+',activeTab);');
+    assert.deepEqual([lv('oversoldRebound',30650).stop,lv('oversoldRebound',30650).take],[27600,36800]);
+    for(const t of ['sectorRebound','sectorTurn'])assert.deepEqual([lv(t,100000).stop,lv(t,100000).take],[92000,120000],t);
+    for(const t of ['fanLeader','leaderPullback','bottomTurn'])assert.equal(lv(t,100000),null,t+' 가격 표시 없음');
+    assert.equal(lv('oversoldRebound','null'),null,'가격이 없으면 지어내지 않는다');
+  }
   for(const t of ['sectorRebound','sectorTurn','fanLeader','oversoldRebound','bottomTurn']){
     const r=run(t,null,'return {s:ruleSummary(),x:RESEARCH_EXIT[activeTab]};'),p=r.s.plan;
     assert.ok(r.x.exit.includes('손절 -'+p.stop+'%')&&r.x.exit.includes('최대 '+p.days+'거래일')&&r.x.exit.includes(p.take?'익절 +'+p.take+'%':'최고가에서 -'+p.trail+'%'),t+' 규칙');

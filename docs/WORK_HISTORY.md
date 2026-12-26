@@ -1,3 +1,8 @@
+## 2026-12-26 KST — 일반검색기에 손절·익절 기준 다시 표시(사용자 지시)
+- 이유: 사용자 "일반검색은 손절/익절 기준이 있지 ? 그건 표시해". 직접 사는 검색기는 손절가·익절가를 직접 넣어야 해 기준이 필요하다.
+- 변경: 업종 급락 반등·낙폭과대 반등·급락 전환의 목록, 차트, 모바일 작은 차트, 근거 칸에 비율과 예상 가격을 되살렸다. 자동매매 검색기(주도주 조용한 눌림·부챗살)는 PR #2034대로 비율 규칙만 보인다.
+- 검증: 일반 3개는 가격이 나오고 자동매매 2개는 나오지 않는 시험(`test/test_scanner_scorecard.js`), 견본 자료로 PC·모바일 화면. 검출식·추적·주문은 바꾸지 않았다.
+
 ## 2026-12-26 KST — 바닥 반전 검색기 신규(자동매매 검색기 탭, 스윙)
 - 목적: 사용자 승인. 바닥 지표 전수 비교에서 남은 조합을 실제로 쓸 검색기로 만든다.
 - 변경: `js/auto-wave.js`(bottomTurnOf), `scripts/cloud-vm/{shape_scan.js,shape_scan.py,exit_plan.py}`, `js/pattern-scan.js`, `js/market-temp.js`, `data/scanner-validation.js`, `scripts/research/bottom_turn_{signals.js,eval.py,parity.py}`, 관련 시험.

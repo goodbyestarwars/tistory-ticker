@@ -4944,9 +4944,9 @@ html.dark .post-single-body .mm-tab.is-active,
 html.dark .post-single-body .mm-invbtn.is-active { color: var(--dk-bg) !important; }
 /* 2026-11-27: 검색기 터미널(scanner-terminal.css는 !important 금지)의 반전 활성 탭과 표 등락색도 일괄 크림색에서 예외로 둔다. */
 html.dark .post-single-body #pattern-scan.st-terminal :is(.st-head, .st-auto-tabs, .st-pane-tabs) button.active { color: #111 !important; }
-html.dark .post-single-body #pattern-scan.st-terminal :is(.st-table, .st-rule) .is-up { color: var(--dk-up) !important; }
-html.dark .post-single-body #pattern-scan.st-terminal :is(.st-table, .st-rule) .is-down { color: var(--dk-down) !important; }
-html.dark .post-single-body #pattern-scan.st-terminal :is(.st-menu-term, .st-rule-sub, .st-rule-more, .st-mode-note, .ps-pick-facts) { color: var(--dk-sub) !important; }
+html.dark .post-single-body #pattern-scan.st-terminal :is(.st-table, .st-rule, .ps-levels) .is-up { color: var(--dk-up) !important; }
+html.dark .post-single-body #pattern-scan.st-terminal :is(.st-table, .st-rule, .ps-levels) .is-down { color: var(--dk-down) !important; }
+html.dark .post-single-body #pattern-scan.st-terminal :is(.st-menu-term, .st-rule-sub, .st-rule-more, .st-mode-note, .ps-levels small, .ps-pick-facts) { color: var(--dk-sub) !important; }
 /* 2026-11-28 코드 리뷰: 아래 화면의 다크 등락색도 위 일괄 크림색에 덮여 흰색으로 보였다(각 파일 규칙은 그대로 두고 예외만 여기 모은다). */
 html.dark .post-single-body #market-temp :is(.sector-chart-bubble.sector-up, .mt-industry-flow-row.is-up .mt-if-rate, .mt-if-move.is-rank-up,
   .mt-sf-row.is-up :is(.mt-sf-rate, .mt-sf-pct), .mt-sf-stock-val .is-up, .mt-money-badge),
