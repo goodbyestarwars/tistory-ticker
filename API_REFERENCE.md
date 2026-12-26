@@ -343,6 +343,12 @@ KIS `FHPTJ04400000` 장중 가집계의 외국인·기관 종목별 순매수·�
 
 반환 `data={basis:'confirmed_daily_close',method:'stock_return_minus_benchmark_return_pp',windows:{'1m':20,'1y':250},benchmarks:{KOSPI:{status,asOf,base1m,base1y,index1m,index1y},KOSDAQ:{...}},prices:{'005930':{'YYYY-MM-DD':close,...}}}`. `benchmarks`는 시장의 날짜와 기간 수익률(%), `prices`는 해당 시장들이 쓰는 기준 거래일의 실제 종가다. 브라우저는 시세 API가 확인한 `market`으로 시장 지수를 선택해 `(종목 해당기간 수익률−지수 해당기간 수익률)`(%p)을 계산한다. 종목의 asOf·기준일 종가, 지수 확정치 중 하나라도 없으면 RS는 null이고, 해당 점은 배치하지 않는다. **현재가/장중 등락과 확정 일봉 기준의 RS 기준일은 다를 수 있다.** 데이터 누락·지연은 추정으로 채우지 않는다.
 
+### `GET /market-atlas-quotes` (공개, IP당 분당 40회)
+
+대동여지도 전종목(ETF·ETN 제외) 시세 묶음. `data={fields:[code,price,changeRate,marketCap,volume,market,time],rows:[[...]],asOf,complete,failed,refreshing}`.
+가진 묶음을 즉시 반환하고, 거래일 08~20시 20초·그 밖 30분이 지났으면 키움 `ka10095`로 뒤에서 한 번만 새로 받는다(타이머 없음). `refreshing=true`면 화면이 다시 묻는다.
+거래일 08시가 지나면 전 거래일 묶음은 버린다. 못 받은 종목은 `failed`로 세며, 이전 값이 있으면 행의 `time`이 그 값의 조회 시각이다. 받은 것이 없으면 503이고 화면은 기존 `/domestic-quotes?scope=market-atlas`로 돌아간다.
+
 ### `GET /sector-quotes?codes=005930,000660`
 
 카테고리 모니터링 공개 시세. 최대 300개 6자리 코드·중복 제거·IP 분당20회.

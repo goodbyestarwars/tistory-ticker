@@ -90,6 +90,7 @@ import kiwoom_ws_hub
 import kiwoom_9pay_live
 import load_probe
 import market_clock
+import market_atlas_quotes
 import market_atlas_rs
 import index_daily_history
 import realtime_quotes
@@ -2397,6 +2398,16 @@ def market_atlas_rs_endpoint(request: Request, codes: str = Query(..., min_lengt
         return envelope(market_atlas_rs.read_snapshot(conn, normalized, snapshots))
     finally:
         conn.close()
+
+
+@app.get('/market-atlas-quotes')
+def market_atlas_quotes_endpoint(request: Request):
+    """대동여지도 전종목 시세 묶음(공개). 가진 값을 바로 주고 오래됐으면 뒤에서 새로 받는다."""
+    _check_rate_limit('market_atlas_snapshot', request, max_per_window=40)
+    try:
+        return envelope(market_atlas_quotes.snapshot())
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @app.get('/domestic-quotes')

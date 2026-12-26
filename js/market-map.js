@@ -615,13 +615,18 @@
     if(graphView){updateGraph(state);loadRestQuotes(state);return;}
     chart.innerHTML=svgMarkup(state,lay,list);
   }
+  function quotedCount(state){
+    var seen=Object.assign({},state.extraQuotes);
+    state.quotes.forEach(function(q){if(q&&q.code)seen[q.code]=q;});
+    return state.candidates.filter(function(row){return seen[row.code];}).length;
+  }
   function draw(state) {
     var root=state.root,view=summary(state),graphView=state.view==='graph',
       lay=graphView?{points:[],missing:[]}:layout(view.nodes);
     var headline=state.search.trim()?'검색 결과':state.category||state.industry||state.sector||(state.mode==='business'?'사업분야 전체':'전체 산업');
     root.querySelector('[data-mtm-headline]').textContent=hotPrefix(state,headline)+headline;
     var overview=!state.sector&&!state.industry&&!state.category&&!state.search.trim();
-    root.querySelector('[data-mtm-scope]').textContent=(state.catalogUnavailable?'상장 사전 조회 실패 · 현재 분류 ':'분류·상장 사전 ')+state.candidates.length+'종목 · 현재 시세 '+state.quotes.length+'종목 · 지도 '+view.valid.length+'개'+(overview?(graphView?' · 지도는 분류된 전체 종목 표시 · 시세 확인 '+(Object.keys(state.extraQuotes||{}).length+state.quotes.length)+'종목':' · 전체 개요는 업종별 표본'):' · 선택 범위 '+view.rows.length+'종목');
+    root.querySelector('[data-mtm-scope]').textContent=(state.catalogUnavailable?'상장 사전 조회 실패 · 현재 분류 ':'분류·상장 사전 ')+state.candidates.length+'종목 · 현재 시세 '+state.quotes.length+'종목 · 지도 '+view.valid.length+'개'+(overview?(graphView?' · 지도는 분류된 전체 종목 표시 · 시세 확인 '+quotedCount(state)+'종목':' · 전체 개요는 업종별 표본'):' · 선택 범위 '+view.rows.length+'종목');
     root.querySelector('[data-mtm-category]').innerHTML=categoryOptions(state);
     root.querySelector('[data-mtm-category-note]').textContent=state.mode==='business'
       ? '사업분야는 기존 섹터 목록과 기업개요의 명시적 핵심어에 따른 참고 분류입니다. 여러 분야에 속할 수 있으며, 미분류는 공식 업종으로 남깁니다. '+(graphView?'지도 전체 개요는 분류된 모든 종목을 표시하고 시세는 순차 조회합니다.':'전체 개요는 표본이며 분야 선택·검색은 전체 분류 종목을 대상으로 조회합니다.')
@@ -632,7 +637,7 @@
     root.querySelector('[data-mtm-page-label]').textContent=(graphView?'오른쪽 목록 ':'')+(page+1)+' / '+pages+'쪽 · '+(companies?'쪽당 최대 '+PAGE_SIZE+'종목':view.groupCount+'개 분야를 '+GROUP_PAGE_SIZE+'개씩 표시');
     root.querySelector('[data-mtm-page="prev"]').disabled=!page;
     root.querySelector('[data-mtm-page="next"]').disabled=page+1>=pages;
-    root.querySelector('[data-mtm-status]').textContent=state.taxonomyLoading?'사업분류·상장 사전 준비 중…':state.loading?'시세·일봉 확인 중…':state.restLoading?'전체 종목 시세 확인 중… '+state.restLoading:
+    root.querySelector('[data-mtm-status]').textContent=state.taxonomyLoading?'사업분류·상장 사전 준비 중…':state.loading?'시세·일봉 확인 중…':state.snapshot==='loading'?'전체 종목 시세 새로 받는 중… '+(state.snapshotAt?'지금 표시 '+state.snapshotAt+' KST':''):state.restLoading?'전체 종목 시세 확인 중… '+state.restLoading:
       state.error||('시세 조회 '+(state.checkedAt||'미확인')+' KST · 과거 비교 기준일: 코스피 '
       + (state.rs&&state.rs.benchmarks&&state.rs.benchmarks.KOSPI&&state.rs.benchmarks.KOSPI.asOf||'미확인')
       + ', 코스닥 '+(state.rs&&state.rs.benchmarks&&state.rs.benchmarks.KOSDAQ&&state.rs.benchmarks.KOSDAQ.asOf||'미확인')
@@ -689,9 +694,56 @@
       return '<option value="'+esc(key)+'"'+(key===chosen?' selected':'')+'>'+(active?'🔥 ':'')+esc(label)+' · '+groups[key]+'종목'+(active?' (오늘 HOT)':'')+'</option>';
     }).join('');
   }
-  // 관계도 전체 개요: 표본(첫 조회) 밖 종목의 시세를 기존 공통 API 300종목 단위로 순차 조회한다(RS는 표본만).
+  // 2026-12-27 사용자 지시("종목표시 속도가 너무 느려"): 전종목 시세를 서버 묶음 하나로 받는다.
+  // 묶음이 오래됐거나 채워지는 중이면 받은 만큼 먼저 그리고 다시 묻는다. 실패하면 기존 300종목 단위 조회로 돌아간다.
+  function applySnapshot(state,body){
+    var at={},extra=Object.assign({},state.extraQuotes);
+    body.fields.forEach(function(name,i){at[name]=i;});
+    body.rows.forEach(function(row){
+      var quote={};body.fields.forEach(function(name){quote[name]=row[at[name]];});
+      extra[quote.code]=quote;
+    });
+    state.extraQuotes=extra;
+    state.snapshotAt=body.asOf?String(body.asOf).slice(11,19):'';
+    state.quotes=state.quotes.map(function(q){return extra[q.code]||q;});
+    if(state.quotes.length)state.checkedAt=state.snapshotAt;
+  }
+  function loadSnapshot(state){
+    var api=global.NineAPI,tries=0,token=state.snapshotToken=(state.snapshotToken||0)+1;
+    if(!api||!api.data){state.snapshot='failed';return;}
+    state.snapshot='loading';
+    state.snapshotReady=new Promise(function(resolve){
+      function ask(){
+        return api.data(api.vmUrl+'/market-atlas-quotes',{timeoutMs:8000,fetchOptions:{cache:'no-store'}}).then(function(body){
+          if(token!==state.snapshotToken||!state.root.isConnected)return resolve(false);
+          if(!body||!Array.isArray(body.rows)||!Array.isArray(body.fields)||body.fields.indexOf('code')<0)throw Error('snapshot response invalid');
+          if(body.rows.length)applySnapshot(state,body);
+          tries+=1;
+          var again=body.refreshing&&tries<20;
+          state.snapshot=again?'loading':body.rows.length?'ready':'failed';
+          if(body.rows.length||!again)resolve(state.snapshot!=='failed');
+          if(again)global.setTimeout(ask,body.complete?2500:1000);
+          if(!state.taxonomyLoading)draw(state);
+        }).catch(function(){
+          if(token!==state.snapshotToken)return resolve(false);
+          // 한 번이라도 받았으면 그 값과 조회 시각을 유지한다.
+          state.snapshot=state.snapshotAt?'ready':'failed';resolve(!!state.snapshotAt);
+          if(!state.taxonomyLoading)draw(state);
+        });
+      }
+      ask();
+    });
+  }
+  function scopeQuotes(state,codes){
+    return (state.snapshotReady||Promise.resolve(false)).then(function(ok){
+      if(ok)return codes.map(function(code){return state.extraQuotes[code];}).filter(Boolean);
+      return global.NineAPI.domesticQuotes(codes,{scope:'market-atlas',fallback:false});
+    });
+  }
+  // (예비 경로) 관계도 전체 개요: 표본(첫 조회) 밖 종목의 시세를 기존 공통 API 300종목 단위로 순차 조회한다(RS는 표본만).
   function loadRestQuotes(state){
     var api=global.NineAPI;
+    if(state.snapshot==='loading'||state.snapshot==='ready')return;
     if(state.view!=='graph'||state.taxonomyLoading||state.loading||state.restRunning||state.restDone)return;
     if(state.sector||state.industry||state.category||state.search.trim())return;
     if(!api||!api.domesticQuotes)return;
@@ -717,7 +769,7 @@
     })();
   }
   function load(state,force) {
-    if(force){state.restToken=(state.restToken||0)+1;state.restRunning=false;state.restDone=false;state.restLoading='';state.extraQuotes={};state.restFailed=0;}
+    if(force){state.restToken=(state.restToken||0)+1;state.restRunning=false;state.restDone=false;state.restLoading='';state.restFailed=0;if(state.snapshot==='failed')state.extraQuotes={};loadSnapshot(state);}
     if(!state.root.isConnected)return;
     if(state.taxonomyLoading)return;
     if(state.loading){state.reload=true;return;}
@@ -728,14 +780,14 @@
     var codes=scopeCandidates(state).map(function(s){return s.code;}),signature=codes.join(',');
     state.cache=state.cache||new Map();
     if(!force&&state.cache.has(signature)){
-      var cached=state.cache.get(signature);state.quotes=cached.quotes;state.rs=cached.rs;state.checkedAt=cached.checkedAt;state.error=cached.error;draw(state);return;
+      var cached=state.cache.get(signature),newer=state.snapshotAt?state.extraQuotes:{};state.quotes=cached.quotes.map(function(q){return newer[q.code]||q;});state.rs=cached.rs;state.checkedAt=state.snapshotAt||cached.checkedAt;state.error=cached.error;draw(state);return;
     }
     if(!codes.length){state.quotes=[];state.rs=null;draw(state);return;}
     state.loading=true;state.error='';draw(state);
     var snapshot={quotes:[],rs:null,error:'',checkedAt:''};
-    api.domesticQuotes(codes,{scope:'market-atlas',fallback:false}).then(function(quotes){
+    scopeQuotes(state,codes).then(function(quotes){
       snapshot.quotes=Array.isArray(quotes)?quotes:[];
-      snapshot.checkedAt=new Date().toLocaleTimeString('ko-KR',{hour12:false,timeZone:'Asia/Seoul'});
+      snapshot.checkedAt=state.snapshotAt||new Date().toLocaleTimeString('ko-KR',{hour12:false,timeZone:'Asia/Seoul'});
       var supported=codes.filter(function(code){return /^[0-9]{6}$/.test(code);});
       if(!supported.length)return;
       return api.data(api.vmUrl+'/market-atlas-rs?codes='+supported.join(','),{private:true,timeoutMs:15000,fetchOptions:{credentials:'include',cache:'no-store'}})
@@ -862,6 +914,7 @@
     dialog.addEventListener('click',function(e){var r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();});
     dialog.addEventListener('close',function(){var code=state.selectedCode;state.selectedCode='';draw(state);var back=container.querySelector('[data-mtm-list-node="'+code+'"]');if(back)back.focus();});
     draw(state);
+    loadSnapshot(state);
     loadHot(state,wics);
     Promise.all([assetOr(ensureBusinessCategories(),{}),assetOr(loadCompanyDescriptions(state),null),assetOr(ensureListingCatalog(),{map:{},etfs:[],unavailable:true})]).then(function(values){
       if(state.profileStatus==='loading')state.profileStatus='error';
