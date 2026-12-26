@@ -5457,7 +5457,7 @@
     same: '지수 등락과 보통 종목 체감이 비슷합니다.'
   };
 
-  // 검색기 화면 메뉴(js/pattern-scan.js SCANNER_GROUPS)와 같은 목록. 2026-12-24 새 검색기 4개로 교체.
+  // 검색기 화면 메뉴(js/pattern-scan.js SCANNER_GROUPS)+ 자동매매 탭의 부챗살 주도주. 2026-12-24 새 검색기 4개로 교체.
   // 이 수 이상 걸린 날만 매수후보, 적으면 관찰만(js/pattern-scan.js RESEARCH_EXIT.buyMin과 같은 값. test_oversold_buy_day.js가 대조).
   var SCAN_BUY_MIN_ = { oversoldRebound: 41 };
   function scanWatchOnly_(key, count) { return !!SCAN_BUY_MIN_[key] && count > 0 && count < SCAN_BUY_MIN_[key]; }

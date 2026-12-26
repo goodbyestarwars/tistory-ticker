@@ -87,7 +87,7 @@
     list.classList.add('st-list');
 
     wire(host);
-    var view = new URLSearchParams(location.search).get('view') === 'auto' ? 'auto' : 'general';
+    var view = new URLSearchParams(location.search).get('view') === 'auto' || hashAdopted() ? 'auto' : 'general';
     setView(view, true);
     new MutationObserver(syncDetailEmpty).observe(detail, { attributes: true, attributeFilter: ['hidden'] });
     syncDetailEmpty();
@@ -273,22 +273,29 @@
   // 2026-12-09 사용자 지시("다른 검색기랑 같게"): 자동매매 검색기도 일반검색기와 같은 화면(기간 탭 → 검색기 → 목록·호가·차트)을
   // 쓰고, 채택 전략(data/scanner-validation.js adopted)의 기간 탭·검색기 버튼만 남긴다. 별도 설명·성과 카드는 두지 않는다.
   function adoptedKeys() { return strategies().filter(function (s) { return s.adopted; }).map(function (s) { return { key: s.key, horizon: s.horizon }; }); }
+  // 주소(#scanner=)가 자동매매 탭에만 있는 검색기를 가리키면 그 탭에서 연다(일반 메뉴에서 옮긴 뒤에도 기존 바로가기 유지).
+  function hashAdopted() {
+    var m = /(?:^#|&)scanner=([A-Za-z]+)/.exec(String(global.location && global.location.hash || ''));
+    var groups = (global.PatternScan && global.PatternScan.scannerGroups) || {};
+    if (!m || Object.keys(groups).some(function (g) { return groups[g].indexOf(m[1]) >= 0; })) return null;
+    return adoptedKeys().some(function (k) { return k.key === m[1]; }) ? m[1] : null;
+  }
   function focusAdopted() {
     var host = state.host, keys = adoptedKeys();
     if (!keys.length) return;
     var active = host.querySelector('.ps-subnav [data-tab].active'), want = keys.filter(function (k) { return active && active.getAttribute('data-tab') === k.key; })[0];
     if (want) return;
-    openScanner(keys[0].key);                               // 일반 메뉴에서 숨긴 검색기라도 자동매매가 쓰는 것은 이 탭에서 보인다(2026-12-24).
+    openScanner(hashAdopted() || keys[0].key);                               // 일반 메뉴에서 숨긴 검색기라도 자동매매가 쓰는 것은 이 탭에서 보인다(2026-12-24).
   }
   // 자동매매 검색기에서 돌아왔을 때 일반 메뉴에 없는 검색기가 열려 있으면 그 기간의 첫 검색기로 옮긴다.
   function leaveHiddenTab() {
     var groups = global.PatternScan && global.PatternScan.scannerGroups, active = state.host.querySelector('.ps-subnav [data-tab].active');
     if (!groups || !active || Object.keys(groups).some(function (g) { return groups[g].indexOf(active.getAttribute('data-tab')) >= 0; })) return;
     var hz = state.host.querySelector('.ps-horizon [data-horizon].active'), first = hz && groups[hz.getAttribute('data-horizon')];
-    if (!first || !first.length) return;
+    first = first || [];                                    // 일반 메뉴가 빈 기간(중장기)에서 돌아오면 전체에서 고른다.
     var counts = T().counts() || {};   // 돌아올 때도 후보가 있는 검색기를 먼저 연다(같은 기간 우선).
     var all = menuGroups().reduce(function (out, g) { return out.concat(g[2]); }, []);
-    openScanner(firstWithRows(first, counts) || firstWithRows(all, counts) || first[0]);
+    openScanner(firstWithRows(first, counts) || firstWithRows(all, counts) || first[0] || all[0]);
   }
   function setView(view, silent) {
     state.view = view === 'auto' ? 'auto' : 'general';
@@ -528,7 +535,7 @@
   function meets(rule, req) { return !!rule && num(rule.closed) >= req.minClosed && num(rule.pf) >= req.minPf && num(rule.avgPct) >= req.minAvgPct; }
   function promotion(strategy) {
     var req = global.SCANNER_VALIDATION.promotionRule, mon = monitorOf(strategy);
-    if (strategy.adopted) return { key: 'adopted', text: '채택됨 · 5년 검증(검증·시험 PF 3.49 / 3.27)과 60일선 매도 규칙을 통과해 사용자 승인으로 채택', basis: '실계좌 주문은 자동매매 화면의 주문 스위치가 따로 결정합니다.' };
+    if (strategy.adopted) return { key: 'adopted', text: strategy.adoptedText || '채택됨 · 5년 검증(검증·시험 PF 3.49 / 3.27)과 60일선 매도 규칙을 통과해 사용자 승인으로 채택', basis: '실계좌 주문은 자동매매 화면의 주문 스위치가 따로 결정합니다.' };
     if (!mon) return { key: 'hold', text: '판단 보류 · 일봉 모의 추적 기록을 수신하지 못함(미집계)', basis: '승격 요건: 끝난 매매 ' + req.minClosed + '건 이상 · PF ' + req.minPf + ' 이상 · 1건 평균 +' + req.minAvgPct + '% 이상(' + req.rule + ', 전체 또는 KOSPI 60일선 위).' };
     var ok = meets(mon.all, req) || meets(mon.kospi, req);
     var best = mon.all;
