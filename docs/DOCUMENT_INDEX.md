@@ -280,6 +280,7 @@
 - [docs/history/WORK_HISTORY_2026-12-17_story_layout_rollover.md](../docs/history/WORK_HISTORY_2026-12-17_story_layout_rollover.md) — 2026-12-17 이야기 디자인 작업 이력 이관
 - [docs/history/WORK_HISTORY_2026-12-17_world_rollover.md](../docs/history/WORK_HISTORY_2026-12-17_world_rollover.md) — 이전 작업 이력
 - [docs/history/WORK_HISTORY_2026-12-18_world_popup_rollover.md](../docs/history/WORK_HISTORY_2026-12-18_world_popup_rollover.md) — WORK_HISTORY_2026-12-18_world_popup_rollover.md
+- [docs/history/WORK_HISTORY_2026-12-21_2026-12-26_rollover.md](../docs/history/WORK_HISTORY_2026-12-21_2026-12-26_rollover.md) — 9Pay 작업이력 보관 (2026-12-21 ~ 2026-12-26)
 - [docs/history/WORK_HISTORY_ARCHIVE_2026-10-06_MANUAL_HOUR.md](../docs/history/WORK_HISTORY_ARCHIVE_2026-10-06_MANUAL_HOUR.md) — 작업이력 아카이브 (2026-10-06 오전 수동 필터 추가 시 이관)
 - [docs/history/WORK_HISTORY_ARCHIVE_2026-10-07_BLANK_DRAWING.md](../docs/history/WORK_HISTORY_ARCHIVE_2026-10-07_BLANK_DRAWING.md) — 이관 작업이력
 - [docs/history/WORK_HISTORY_ARCHIVE_2026-10-07_CARD_LINK.md](../docs/history/WORK_HISTORY_ARCHIVE_2026-10-07_CARD_LINK.md) — 이관 작업이력
