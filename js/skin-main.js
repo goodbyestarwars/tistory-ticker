@@ -626,12 +626,13 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 /* 자동매매(소유자 전용) 화면: Tistory에 /page/auto-trader 페이지를 만들면 이 로더가 화면을 붙인다(DCF와 같은 방식).
    관리자 인증 후 기존 서버의 비식별 자동매매 상태만 조회한다. 실주문 명령은 제공하지 않는다. */
 (function loadAutoTraderPage() {
-  if (!/^\/(?:page|pages)\/auto-trader\/?$/.test(location.pathname)) return;
+  var route = window.NineRoute; // 대분류 주소(/page/admin?view=…)도 같은 화면으로 읽는다
+  if (!/^\/(?:page|pages)\/auto-trader\/?$/.test(route ? route.path() : location.pathname)) return;
   if (document.querySelector('script[data-auto-trader-page]')) return;
   var base = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
   // 2026-11-28 관리자 '시스템 상태'는 같은 관리자 페이지에 ?view=로 붙인다(새 티스토리 페이지 불필요).
   // 2026-12-26 구성도와 통합: system-map은 구성도 탭, system-health는 상세 표 탭으로 열린다. 구성도 파일이 실패해도 나머지 탭은 열린다.
-  if (/^system-(health|map)$/.test(new URLSearchParams(location.search).get('view') || '')) {
+  if (/^system-(health|map)$/.test((route && route.query ? route.query() : new URLSearchParams(location.search)).get('view') || '')) {
     var healthHost = document.querySelector('.contents_style') || document.querySelector('.post-single-body') || document.querySelector('.entry-content');
     if (!healthHost) return;
     // 2026-11-29 사용자 요청: 이 보기의 페이지 제목은 '자동매매'가 아니라 '시스템 상태'로 표시한다(티스토리 페이지 이름은 그대로).
@@ -740,6 +741,36 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = window.NineRoute.title(); });
   }
 
+  /* 대분류 페이지(/page/stock·/page/tools)는 티스토리 본문이 비어 있다. 옛 페이지 본문이 직접 불러오던 자리와 파일을 같은 순서로 붙인다.
+     옛 페이지에는 이미 자리(#id)가 있으므로 아무것도 하지 않는다. 증시온도·주요종목·뉴스·시장지표는 아래 전용 로더가 맡는다. */
+  (function mountGroupScreen() {
+    var SCREENS = {
+      'foreign-flow': { css: ['css/foreign-flow.css'], js: ['data/krx_map.js', 'data/sectors-v3.js', 'data/wics-map.js', 'js/foreign-flow.js'] },
+      'stock-search': { css: ['css/order-book.css', 'css/stock-search.css'], js: ['data/krx_map.js', 'data/sectors-v3.js', 'js/order-book.js', 'js/stock-search.js'] },
+      'pattern-scan': { css: ['css/pattern-scan.css'], js: ['js/pattern-scan.js'] },
+      'strategy-search': { css: ['css/strategy-search.css'], js: ['js/strategy-search.js'] }
+    };
+    var found = /^\/pages?\/(foreign-flow|stock-search|pattern-scan|strategy-search)$/.exec(routePath());
+    if (!found || !window.NineRoute || !window.NineRoute.title || !window.NineRoute.title() || document.getElementById(found[1])) return;
+    var base = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
+    var host = document.querySelector('.contents_style') || document.querySelector('.post-single-body') || document.querySelector('.entry-content') || document.body;
+    var mount = document.createElement('div');
+    mount.id = found[1];
+    host.appendChild(mount);
+    SCREENS[found[1]].css.forEach(function (file) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = base + file;
+      document.head.appendChild(link);
+    });
+    SCREENS[found[1]].js.forEach(function (file) {
+      var script = document.createElement('script');
+      script.src = base + file;
+      script.async = false;
+      document.body.appendChild(script);
+    });
+  })();
+
   /* 시세·증시온도 페이지의 공통 시각 개선은 페이지별 위젯이 비동기로 DOM을
      만든 뒤에도 연결되어야 하므로 별도 모듈로 지연 로드한다. */
   (function loadDashboardEnhancements() {
@@ -794,7 +825,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
      자동매매 검색기 보기를 얹는다. 페이지 본문이 pattern-scan.js 를 불러오는 구조는 그대로 두고,
      검증 자료(data/scanner-validation.js)·CSS·터미널 JS 만 여기서 지연 로드한다. */
   (function loadScannerTerminal() {
-    if (!/^\/(?:page|pages)\/pattern-scan\/?$/.test(location.pathname)) return;
+    if (!/^\/(?:page|pages)\/pattern-scan\/?$/.test(routePath())) return;
     if (document.querySelector('script[data-scanner-terminal]')) return;
     var base = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
     var v = '?v=20261226-general-exit';

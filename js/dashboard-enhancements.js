@@ -160,7 +160,7 @@
     }
     // 새 창(popup=1) 독립 차트는 열리자마자 화면 가득 차트로 띄운다.
     if (target.id === 'ssChart' && /[?&]popup=1(&|$)/.test(global.location.search)
-        && /[?&]tool=independent-chart(&|$)/.test(global.location.search)) {
+        && (global.NineRoute && global.NineRoute.query ? global.NineRoute.query() : new URLSearchParams(global.location.search)).get('tool') === 'independent-chart') {
       global.setTimeout(function () {
         if (document.querySelector('.de-chart-overlay')) return;
         button.click();

@@ -247,6 +247,7 @@
   // ?view=stocks의 국내 주요종목 화면에서 별도로 렌더링한다. 기존 호출부의
   // opts.gaugeOnly 인자는 하위 호환을 위해 계속 받을 수 있지만 현재는 동일한 온도 화면을 사용한다.
   function isStocksView() {
+    if (global.NineRoute && global.NineRoute.query) return global.NineRoute.query().get('view') === 'stocks'; // 대분류 주소(/page/stock?view=top) 포함
     return /(?:^|&)view=stocks(?:&|$)/.test(String(global.location && global.location.search || '').replace(/^\?/, ''));
   }
 

@@ -87,8 +87,9 @@
     var p;
     try { p = decodeURIComponent(location.pathname); } catch (e) { p = location.pathname; }
     if (p.length > 1 && p.charAt(p.length - 1) === '/') p = p.slice(0, -1);
+    var query = global.NineRoute && global.NineRoute.query ? global.NineRoute.query() : new URLSearchParams(location.search);
     if (global.NineRoute) p = global.NineRoute.resolve(p, location.search);
-    return { path: p || '/', query: new URLSearchParams(location.search) };
+    return { path: p || '/', query: query };
   }
   function currentTab() {
     var info = pathInfo();

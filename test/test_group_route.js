@@ -41,6 +41,29 @@ function boot(pathname, search, withRoute) {
     assert.strictEqual(s(u.pathname, u.search), s(p, q), p + q);
   });
   [['/page/market-temp', '?view=stocks&heatmap=us'], ['/page/market', '?view=map'], ['/page/stock-search', ''], ['/', '']].forEach(([p, q]) => assert.strictEqual(mod(p, q), ''));
+  // 종목·투자도구·관리자(3단계): 새 주소 → 기존 화면·권한·매개변수
+  const query = win.NineRoute.query;
+  [['/page/stock', '', '/page/market-temp', 'view=stocks', 'stocks'], ['/page/stock', '?view=top&heatmap=us', '/page/market-temp', 'heatmap=us&view=stocks', 'stocks'],
+    ['/page/stock', '?view=analysis&code=005930', '/page/foreign-flow', 'code=005930', 'analysis'], ['/page/stock', '?view=scanner', '/page/pattern-scan', '', 'scanner'],
+    ['/page/stock', '?view=scanner&menu=auto', '/page/pattern-scan', 'view=auto', 'scanner'], ['/page/stock', '?view=strategy', '/page/strategy-search', '', 'strategy'],
+    ['/page/stock', '?view=compare', '/page/stock-search', 'tool=index-compare', 'stock-search'], ['/page/stock', '?view=quote&code=US:AAPL', '/page/stock-search', 'code=US%3AAAPL', 'stock-search'],
+    ['/page/stock', '?view=quote&tool=independent-chart', '/page/stock-search', '', 'stock-search'],
+    ['/page/tools', '?view=chart&popup=1&code=005930', '/page/stock-search', 'popup=1&code=005930&tool=independent-chart', 'chart'],
+    ['/page/admin', '', '/page/auto-trader', '', 'autotrader'], ['/page/admin', '?view=system', '/page/auto-trader', 'view=system-map', '@admin'],
+    ['/page/admin', '?view=system&tab=detail', '/page/auto-trader', 'view=system-health', '@admin'], ['/page/admin', '?view=system&tab=clean', '/page/auto-trader', 'tab=clean&view=system-health', '@admin']]
+    .forEach(([p, q, target, want, key]) => { assert.strictEqual(r(p, q), target, p + q); assert.strictEqual(query(p, q).toString(), want, p + q); assert.strictEqual(s(p, q), key, p + q); });
+  assert.strictEqual(query('/page/stock-search', '?tool=index-compare').toString(), 'tool=index-compare');
+  ['/page/stock?view=analysis', '/page/stock?view=scanner', '/page/tools', '/page/admin', '/page/admin?view=system'].forEach((h) => assert(!win.NineAccess.allowsHref(h), h));
+  // 화면 안 탭 전환: 새 주소에서는 새 형식으로, 옛 주소에서는 옛 형식으로 남긴다
+  const put = (p, q, set) => { const t = boot(p, q, true); const u = t.win.NineRoute.query(); set(u); t.win.NineRoute.writeQuery(u); return t.win.shown; };
+  assert.strictEqual(put('/page/stock', '?view=scanner', (u) => u.set('view', 'auto')), '/page/stock?view=scanner&menu=auto');
+  assert.strictEqual(put('/page/stock', '?view=scanner&menu=auto', (u) => u.delete('view')), '/page/stock?view=scanner');
+  assert.strictEqual(put('/page/admin', '?view=system', (u) => { u.set('view', 'system-health'); u.set('tab', 'clean'); }), '/page/admin?view=system&tab=clean');
+  assert.strictEqual(put('/page/admin', '?view=system&tab=detail', (u) => u.set('view', 'system-map')), '/page/admin?view=system');
+  for (const p of ['/page/stock', '/page/tools', '/page/admin']) {
+    let g = boot(p, '', true); await new Promise((ok) => setTimeout(ok, 30)); assert.deepStrictEqual(g.moved, ['/guestbook'], p);
+    g = boot(p, '', false); await new Promise((ok) => setTimeout(ok, 30)); assert.deepStrictEqual(g.moved, ['/guestbook'], p + ' 대응표 없음');
+  }
   assert(win.NineAccess.allowsHref('/page/market?view=news') && win.NineAccess.allowsHref('/page/market?view=index&tab=crypto'));
   assert(!win.NineAccess.allowsHref('/page/market?view=temp') && !win.NineAccess.allowsHref('/page/market?view=index'));
   // 서버 판정 실패·비로그인: 회원 화면은 대화방으로, 공개 화면은 그대로

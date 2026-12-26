@@ -707,7 +707,7 @@
     var container = document.querySelector(CONTAINER_SELECTOR);
     if (!container) return;
     // 2026-12-17 지수 비교(?tool=index-compare): 같은 페이지 본문에 별도 모듈을 붙이고 시세 화면은 띄우지 않는다.
-    if (new URLSearchParams(location.search).get('tool') === 'index-compare') {
+    if (routeQuery().get('tool') === 'index-compare') {
       var ic = document.createElement('script');
       ic.src = CHART_BASE + 'js/index-compare.js?v=20261224a';
       ic.onload = function () { if (global.IndexCompare) global.IndexCompare.mount(container); };
@@ -757,8 +757,13 @@
     return params.get('market') === 'us' || /^US:/i.test(params.get('code') || '');
   }
 
+  // 메뉴 대분류 주소(/page/stock·/page/tools)도 기존 매개변수로 바꿔 읽는다(js/skin-shell.js NineRoute).
+  function routeQuery() {
+    return global.NineRoute && global.NineRoute.query ? global.NineRoute.query() : new URLSearchParams(location.search);
+  }
+
   function isIndependentChartMode() {
-    return new URLSearchParams(location.search).get('tool') === 'independent-chart';
+    return routeQuery().get('tool') === 'independent-chart';
   }
 
   // Keep the domestic and US views mutually exclusive. Both modules share this

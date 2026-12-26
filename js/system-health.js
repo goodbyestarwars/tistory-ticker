@@ -107,7 +107,7 @@
 
   // 주소: 구성도 view=system-map, 상세 표 view=system-health, 저장소·정리 view=system-health&tab=clean. 새로고침해도 보던 탭이 열린다.
   function tabFromUrl() {
-    var q = new URLSearchParams(global.location.search);
+    var q = global.NineRoute && global.NineRoute.query ? global.NineRoute.query() : new URLSearchParams(global.location.search);
     return q.get('tab') === 'clean' ? 'clean' : q.get('view') === 'system-health' ? 'detail' : 'map';
   }
   function showTab(root, id, keepUrl) {
@@ -117,7 +117,12 @@
       b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
     });
     root.querySelectorAll('[data-sh-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-sh-panel') !== id; });
-    if (!keepUrl) {
+    if (!keepUrl && global.NineRoute && global.NineRoute.writeQuery) {
+      var q = global.NineRoute.query();
+      q.set('view', id === 'map' ? 'system-map' : 'system-health');
+      if (id === 'clean') q.set('tab', 'clean'); else q.delete('tab');
+      try { global.NineRoute.writeQuery(q); } catch (e) { /* 미리보기 등 주소를 못 바꾸는 곳 */ }
+    } else if (!keepUrl) {
       var url = new URL(global.location.href);
       url.searchParams.set('view', id === 'map' ? 'system-map' : 'system-health');
       if (id === 'clean') url.searchParams.set('tab', 'clean'); else url.searchParams.delete('tab');

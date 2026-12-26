@@ -35,8 +35,12 @@
     var p = norm(path);
     var q = new URLSearchParams(search || '');
     // 메뉴 대분류 주소(/page/market?view=…)는 공통 대응표로 기존 화면 주소로 바꿔 판정한다. 대응표가 없으면(옛 skin-shell 캐시) 회원 화면으로 닫아 둔다.
-    if (global.NineRoute) p = global.NineRoute.resolve(p, search);
-    else if (/^\/pages?\/market$/.test(p)) return 'market-temp';
+    if (global.NineRoute) {
+      if (global.NineRoute.query) q = global.NineRoute.query(p, search);
+      p = global.NineRoute.resolve(p, search);
+    }
+    if (/^\/pages?\/(?:market|stock|tools)$/.test(p)) return 'market-temp';
+    if (/^\/pages?\/admin$/.test(p)) return '@admin';
     if (p === '/') return 'home';
     if (/^\/guestbook(?:\/|$)/.test(p)) return 'guestbook';
     if (/^\/pages?\/stock-calendar$/.test(p)) return 'calendar';
