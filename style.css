@@ -7647,7 +7647,7 @@ html body :where(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-b
   .ss-go-btn, .ss-change-stock-btn, .ss-fav-btn, .ff-search-btn, .ff-sim-btn, .ff-sim-btn-play, .ob-go-btn, .pf-search-btn,
   .sn-search-btn, .sp-search-btn, .kf-retry-btn, .mn-refresh-btn, .wl-add-btn, .wl-login-btn,
   .qi-add-btn, .btn-share:not(.home-briefing-card *), .btn-read:not(.home-briefing-card *), .hrt-etf-toggle, .de-expand-button, .home-reset-button, .home-settings-button,
-  .page-btn, .us-stocks-fav-btn, .ss-analysis-link, .my-watchlist-add, .my-watchlist-show, .discussion-write-actions input:not(:where(.discussion-classic *)), .discussion-write-actions button:not(:where(.discussion-classic *)), .discussion-current button:not(:where(.discussion-classic *)),
+  .page-btn, .us-stocks-fav-btn, .my-watchlist-add, .my-watchlist-show, .discussion-write-actions input:not(:where(.discussion-classic *)), .discussion-write-actions button:not(:where(.discussion-classic *)), .discussion-current button:not(:where(.discussion-classic *)),
   .dmi-spot-collapse, .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .dmi-draw-clear, .kf-draw-clear, .sc-nav,
   .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle, .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .dmi-draw-toggle, .mt-sector-editor-add-stock-button, [data-theme-picker-open], [data-sector-editor-open],
   [data-all-stock-refresh], .mt-adopt-controls button, .mt-theme-picker-head button) {
