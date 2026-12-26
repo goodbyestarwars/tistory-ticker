@@ -40,8 +40,8 @@
 #pattern-scan.st-terminal .st-rule-body { padding: 4px 18px 16px; }
 #pattern-scan.st-terminal .st-rule-body .ps-scorecard { padding: 12px 0 0; border: 0; border-top: 1px solid var(--ui-border, #ece8e1); border-radius: 0; background: transparent; }
 #pattern-scan.st-terminal .st-rule-body .st-legend { margin: 12px 0 0; }
-#pattern-scan.st-terminal :is(.st-rule-line, .ps-levels) .is-up { color: var(--num-up, #c8372d); }
-#pattern-scan.st-terminal :is(.st-rule-line, .ps-levels) .is-down { color: var(--num-down, #1261c4); }
+#pattern-scan.st-terminal .st-rule-line .is-up { color: var(--num-up, #c8372d); }
+#pattern-scan.st-terminal .st-rule-line .is-down { color: var(--num-down, #1261c4); }
 
 /* 3열: 목록 25% · 호가 24% · 차트·근거 51% */
 #pattern-scan.st-terminal .st-grid { display: grid; grid-template-columns: 25fr 24fr 51fr; gap: 16px; align-items: start; }
@@ -67,12 +67,8 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
 #pattern-scan.st-terminal .st-list { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 #pattern-scan.st-terminal .st-list > h3 { margin: 0 0 10px; font: 700 17px/1.3 var(--font-serif, serif); color: var(--ui-text, #273332); }
 #pattern-scan.st-terminal .st-list > .ps-scan-base, #pattern-scan.st-terminal .st-list .ps-scan-info { display: none; }
-#pattern-scan.st-terminal .st-list .ps-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#pattern-scan.st-terminal .st-list .ps-levels > div { min-width: 0; padding: 7px 10px; border-radius: var(--ui-radius-inner, 9px); background: var(--ui-panel-surface, #faf8f3); }
-#pattern-scan.st-terminal .st-list .ps-levels small { display: block; font-size: 12px; line-height: 1.4; color: var(--ui-muted, #64748b); }
-#pattern-scan.st-terminal .st-list .ps-levels b { font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 #pattern-scan.st-terminal .st-list .ps-pick-facts { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ui-muted, #64748b); }
-#pattern-scan.st-terminal .st-list .ps-pick.has-levels :is(.ps-pick-lines, .ps-pick-foot) { display: none; }
+#pattern-scan.st-terminal .st-list .ps-pick.has-plan :is(.ps-pick-lines, .ps-pick-foot) { display: none; }
 #pattern-scan.st-terminal .st-order-link { float: right; display: inline-flex; align-items: center; min-height: 32px; padding: 4px 14px; font: 700 13px/1.2 var(--font-body, inherit); text-decoration: none; }
 #pattern-scan.st-terminal.st-view-auto .st-order-link, html:not(.access-admin) #pattern-scan.st-terminal .st-order-link { display: none; }
 #pattern-scan.st-terminal .st-card-actions { display: none; }
@@ -192,8 +188,6 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
   #pattern-scan.st-terminal .st-mini g.is-up { stroke: var(--chart-ohlc-fill-up, #e88d86); fill: var(--chart-ohlc-fill-up, #e88d86); }
   #pattern-scan.st-terminal .st-mini g.is-down { stroke: var(--chart-ohlc-fill-down, #79a7de); fill: var(--chart-ohlc-fill-down, #79a7de); }
   #pattern-scan.st-terminal .st-mini rect { stroke: none; }
-  #pattern-scan.st-terminal .st-mini :is(.st-mini-take, .st-mini-stop) { stroke: var(--num-up, #c8372d); stroke-dasharray: 5 4; }
-  #pattern-scan.st-terminal .st-mini .st-mini-stop { stroke: var(--num-down, #1261c4); }
   #pattern-scan.st-terminal .st-mini .st-mini-found { fill: currentColor; font-size: 11px; font-weight: 700; }
   #pattern-scan.st-terminal .st-link { margin-left: 0; }
   /* 2026-12-20: 가격 기준 문구(…대비 · NXT 시간외)가 가격 칸 폭을 넓혀 종목명이 "오…"로 잘리고 코드가 두 줄로 꺾였다.
@@ -216,7 +210,7 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
 /* 다크 */
 html.dark #pattern-scan.st-terminal .ps-retry { background: var(--dk-inner, #232426); border-color: var(--dk-line, #2f3134); }
 html.dark #pattern-scan.st-terminal .st-scan { border-color: var(--dk-line, #2f3134); }
-html.dark #pattern-scan.st-terminal :is(.st-scan em, .st-list .ps-levels > div) { background: var(--dk-inner, #232426); }
+html.dark #pattern-scan.st-terminal .st-scan em { background: var(--dk-inner, #232426); }
 html.dark #pattern-scan.st-terminal .st-scan.active { background: #f5f5f4; border-color: #f5f5f4; }
 html.dark #pattern-scan.st-terminal .st-scan.active em { background: #111; }
 html.dark #pattern-scan.st-terminal .st-rule { background: var(--ui-panel-surface, #202123); }
