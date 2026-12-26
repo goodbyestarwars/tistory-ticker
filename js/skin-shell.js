@@ -29,6 +29,39 @@
   } catch (e) { /* 운영 기본값 유지 */ }
   global.NineAsset = { base: base, url: function (path) { return base + String(path || '').replace(/^\/+/, ''); } };
 })(typeof window !== 'undefined' ? window : this);
+/* NineRoute(2026-12-27 사용자 지시 "대분류로 정리"): 메뉴 대분류 주소(/page/market?view=…)와 기존 화면 주소의 단일 대응표.
+ * 화면 모듈은 location.pathname 대신 NineRoute.path()로 자기 화면인지 판단한다. 대분류 주소가 아니면 받은 주소를 그대로 돌려준다.
+ * 접근 권한(access-gate.js)·메뉴 활성 표시(skin-menu.js)·모바일 탭도 이 표를 함께 쓴다. */
+(function (global) {
+  'use strict';
+  if (global.NineRoute) return;
+  var GROUPS = {
+    market: { base: 'temp', views: { temp: '/page/market-temp', map: '/page/market-temp', news: '/pages/main-news', index: '/pages/kospi-futures' },
+      titles: { temp: '증시온도', map: '대동여지도', news: '주요 뉴스', index: '시장지표' } }
+  };
+  function clean(path) {
+    var p;
+    try { p = decodeURIComponent(path || '/'); } catch (e) { p = path || '/'; }
+    return p.length > 1 && p.charAt(p.length - 1) === '/' ? p.slice(0, -1) : p || '/';
+  }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  // 대분류 주소면 { group, view }, 아니면 null. 모르는 view는 그 대분류의 첫 화면으로 본다.
+  function find(path, search) {
+    var m = /^\/pages?\/([a-z]+)$/.exec(clean(path));
+    if (!m || !has(GROUPS, m[1])) return null;
+    var group = GROUPS[m[1]], view = new URLSearchParams(search || '').get('view') || '';
+    return { group: group, view: has(group.views, view) ? view : group.base };
+  }
+  function resolve(path, search) {
+    var hit = find(path, search);
+    return hit ? hit.group.views[hit.view] : clean(path);
+  }
+  global.NineRoute = {
+    resolve: resolve,
+    path: function () { return resolve(global.location.pathname, global.location.search); },
+    title: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.group.titles[hit.view] : ''; }
+  };
+})(typeof window !== 'undefined' ? window : this);
 /* NineHttp: shared transport in the existing synchronous common entry point.
  * Consumers keep response envelopes, units and domain fallback decisions.
  * No new script tag or race with Tistory page modules is introduced.
@@ -163,7 +196,7 @@
   if (global.NineAccess || global.document.getElementById('nine-access-gate-js')) return;
   var tag = global.document.createElement('script');
   tag.id = 'nine-access-gate-js';
-  tag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-gate.js?v=20261226-coin-grid';
+  tag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-gate.js?v=20261227-group-url';
   global.document.head.appendChild(tag);
 })(typeof window !== 'undefined' ? window : globalThis);
 
