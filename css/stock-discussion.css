@@ -497,3 +497,20 @@ html.discussion-popup [data-market-discussion] { position: fixed; inset: 0; z-in
 html.discussion-popup [data-market-discussion] .discussion-terminal { margin: 0; max-width: none; width: 100%; min-height: 100%; box-sizing: border-box; }
 /* 왼쪽 상단 글꼴 선택 두 줄이 인사말과 겹치지 않게 */
 html .discussion-terminal .discussion-terminal-welcome { padding-block-start: 5rem; }
+
+/* 2026-12-27 사용자 지시("모바일에선 정렬이 왜이래"): 휴대폰은 한 단으로 놓고 왼쪽 시작선을 모두 맞춘다. */
+.discussion-terminal .discussion-backup .discussion-intro-edit { margin: 0; font-size: inherit; }
+@media (max-width: 720px) {
+  .discussion-terminal .discussion-terminal-screen { grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: .85rem; padding-inline: .75rem; }
+  html:not(.discussion-popup) .discussion-terminal .discussion-terminal-welcome { padding-block-start: 4.25rem; }
+  .discussion-terminal :is(.discussion-font-choice button, .discussion-popout) { min-height: 36px; }
+  .discussion-font-choice, .discussion-popout { inset-block-start: .75rem; }
+  .discussion-font-choice { inset-inline-start: .75rem; }
+  .discussion-popout { inset-inline-end: .75rem; }
+  .discussion-terminal .discussion-backup { flex-wrap: wrap; justify-content: flex-start; margin: .85rem .75rem 0; }
+  .discussion-terminal .discussion-backup-status { flex-basis: 100%; }
+  .discussion-terminal-bar { flex-wrap: nowrap; }
+  .discussion-terminal-bar > button { flex: none; font-size: 14px; white-space: nowrap; }
+  .market-discussion .discussion-recent-heading { order: 1; padding: 0; }
+  .market-discussion .discussion-stockbar .discussion-stock-btn { order: 2; }
+}

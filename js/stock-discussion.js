@@ -571,6 +571,8 @@
     var button = addText(box, 'button', 'discussion-backup-run', '방명록 백업');
     var note = addText(box, 'span', 'discussion-backup-status', '');
     welcome.insertBefore(box, etiquette);
+    var edit = welcome.querySelector('.discussion-intro-edit');
+    if (edit) box.insertBefore(edit, button); /* 관리자 버튼은 한 줄에 모은다 */
     button.type = 'button'; box.hidden = true; note.setAttribute('role', 'status');
     var busy = false, loaded = false;
     function admin() { return !!(window.NineAccess && window.NineAccess.isAdmin()); }
@@ -691,14 +693,6 @@
     var log = addText(panel, 'ol', 'discussion-terminal-log', '');
     log.setAttribute('aria-label', '공개 채팅 목록, 오래된 글부터');
     log.tabIndex = 0;
-    var adminBar = addText(panel, 'div', 'discussion-terminal-bar', '');
-    log.before(adminBar);
-    /* 전체 글이 보이는 일반방으로 돌아가는 버튼. 선택 상태는 종목 버튼과 같이 applyFilter가 맞춘다. */
-    var general = addText(adminBar, 'button', 'discussion-stock-btn', '일반방');
-    general.type = 'button';
-    general.setAttribute('data-discussion-stock', 'all');
-    general.addEventListener('click', function () { chooseRoom(''); });
-    buttons.push(general);
     form.querySelector('.discussion-write-note')?.remove();
     var textarea = form.querySelector('textarea');
     if (textarea) {
