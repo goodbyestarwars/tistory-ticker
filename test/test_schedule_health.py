@@ -78,6 +78,30 @@ class ScheduleHealthTests(unittest.TestCase):
         self.assertEqual((jobs['etfstrategyscan']['runSec'], jobs['etfstrategyscan']['waitSec'], jobs['etfstrategyscan']['elapsedSec']), (3, 4498, 4501))
         self.assertEqual(jobs['batch']['state'], '지연')
 
+    def test_holiday_skip_keeps_previous_start_but_is_not_slow(self):
+        # 운영 2026-12-26(토): 12-24 실행의 startedAt이 남은 채 휴장으로 건너뛰어 48시간 실행 '지연'으로 보였다.
+        def units(result):
+            return {
+                'kiwoom-dailyscan.service': {'Result': result, 'ExecMainStartTimestamp': 'Sat 2026-12-26 20:10:08 KST',
+                                             'ExecMainExitTimestamp': 'Sat 2026-12-26 20:10:08 KST'},
+                'kiwoom-dailyscan.timer': {'ActiveState': 'active', 'NextElapseUSecRealtime': 'Sun 2026-12-27 20:10:00 KST'},
+            }
+        now = datetime(2026, 12, 27, 2, 0, tzinfo=timezone(timedelta(hours=9)))
+
+        def job(state, result='success', at=now):
+            row = {'state': state, 'startedAt': '2026-12-24T20:10:14+09:00', 'finishedAt': '2026-12-26T20:10:08+09:00', 'waitSec': 30000.0}
+            with tempfile.TemporaryDirectory() as directory:
+                with open(os.path.join(directory, 'scheduled_jobs.json'), 'w', encoding='utf-8') as stream:
+                    json.dump({'dailyscan': row}, stream)
+                data = schedule_health.collect(directory, at, units(result))
+            return {item['id']: item for item in data['jobs']}['dailyscan']
+
+        for state in ('holiday', 'outside_window'):
+            self.assertEqual((job(state)['state'], job(state)['runSec'], job(state)['waitSec']), ('정상', None, None))
+        self.assertEqual(job('success')['state'], '지연')  # 실제로 오래 돈 실행은 그대로 지연
+        self.assertEqual(job('holiday', 'exit-code')['state'], '오류')
+        self.assertEqual(job('holiday', at=now + timedelta(days=2))['state'], '멈춤')
+
 
 if __name__ == '__main__':
     unittest.main()

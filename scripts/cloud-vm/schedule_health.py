@@ -97,14 +97,17 @@ def collect(app_dir=None, now=None, units=None):
         # 2026-12-01: systemd 시작~종료(elapsed)에는 스캔 직렬 잠금 대기가 들어 있다. 운영에서 ETF·각도·공파산이
         # 실제 3~41초 실행인데 65~110분 대기 때문에 '지연'으로 보였다. 느림은 작업 기록의 실제 실행 시간으로,
         # 대기는 계약 maxWait 초과일 때만 지연으로 본다.
+        # 2026-12-27: 휴장·시간 밖으로 건너뛴 기록은 finishedAt만 새로 쓰고 startedAt·waitSec는 직전 거래일 값이 남는다.
+        # 그 둘을 빼면 이틀짜리 실행이 되어 주말마다 '지연'으로 보였으므로 실행·대기 시간을 계산하지 않는다.
+        skipped = execution.get('state') in ('holiday', 'outside_window')
         run_sec = None
         try:
-            if execution.get('startedAt') and execution.get('finishedAt'):
+            if not skipped and execution.get('startedAt') and execution.get('finishedAt'):
                 run_sec = max(0, int((datetime.fromisoformat(execution['finishedAt'])
                                       - datetime.fromisoformat(execution['startedAt'])).total_seconds()))
         except (TypeError, ValueError):
             run_sec = None
-        wait_sec = execution.get('waitSec') if isinstance(execution.get('waitSec'), (int, float)) else None
+        wait_sec = execution.get('waitSec') if not skipped and isinstance(execution.get('waitSec'), (int, float)) else None
         slow_basis = run_sec if run_sec is not None else duration
         if state == '정상' and slow_basis is not None and slow_basis > _SLOW_SEC.get(key, 10**9):
             state = '지연'
