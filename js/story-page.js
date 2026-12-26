@@ -1,0 +1,71 @@
+/* 이야기 대분류 화면(/page/story?view=<learn 파일 이름>) - 2026-12-27 사용자 지시 "이야기 화면도 우리 사이트 주소와 메뉴 안으로".
+ * 본문은 learn/*.html 원본을 그대로 상단 메뉴 아래에 띄운다. 이야기 전용 스타일(css/legal.css)이 h1·p·a 같은 태그에 직접 걸려 있어
+ * 같은 문서에 섞으면 사이트 메뉴와 서로 깨지므로 iframe으로 나눈다. 창 안쪽 처리(주소 알림·링크·다크)는 js/learn-search.js 끝에 있다. */
+(function (global) {
+  'use strict';
+  var doc = global.document, root = doc.documentElement;
+  if (!/^\/pages?\/story\/?$/.test(global.location.pathname) || doc.getElementById('nineStoryFrame')) return;
+  var BASE = ((global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'learn/';
+  var FIRST = 'index', ready = false;
+
+  function currentView() {
+    var view = new URLSearchParams(global.location.search).get('view') || FIRST;
+    return /^[a-z0-9-]{1,40}$/.test(view) ? view : FIRST;
+  }
+  function theme() { return root.classList.contains('dark') ? 'dark' : 'light'; }
+
+  var style = doc.createElement('style');
+  style.textContent = 'html.nine-story-open,html.nine-story-open body{overflow:hidden!important}'
+    + 'html.nine-story-open .page-wrap{visibility:hidden}'
+    + '#nineStoryFrame{position:fixed;left:0;right:0;width:100%;border:0;z-index:5;background:#fff}'
+    + 'html.dark #nineStoryFrame{background:#0f1420}';
+  doc.head.appendChild(style);
+  root.classList.add('nine-story-open');
+
+  var frame = doc.createElement('iframe');
+  frame.id = 'nineStoryFrame';
+  frame.title = '이야기';
+  frame.name = 'nine-story:' + theme(); // 창 안에서 다른 이야기로 옮겨 가도 남는 표식
+  frame.src = BASE + currentView() + '.html' + (global.location.hash || '');
+
+  // 상단 메뉴 높이는 화면 폭과 2차 메뉴 줄에 따라, 하단 탭바는 모바일에서만 달라진다.
+  function place() {
+    global.scrollTo(0, 0);
+    var wrap = doc.querySelector('.page-wrap'), bar = doc.getElementById('mtabBar');
+    var top = wrap ? wrap.getBoundingClientRect().top + (parseFloat(global.getComputedStyle(wrap).paddingTop) || 0) : 0;
+    var bottom = bar && bar.offsetHeight ? bar.offsetHeight + (parseFloat(global.getComputedStyle(bar).bottom) || 0) : 0;
+    top = Math.max(0, Math.round(top));
+    frame.style.top = top + 'px';
+    frame.style.height = Math.max(200, global.innerHeight - top - Math.round(bottom)) + 'px';
+  }
+  function sendTheme() { if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'nine-story-theme', theme: theme() }, '*'); }
+
+  global.addEventListener('message', function (event) {
+    var data = event.data;
+    if (event.source !== frame.contentWindow || !data || data.type !== 'nine-story') return;
+    if (!/^[a-z0-9-]{1,40}$/.test(String(data.view || ''))) return;
+    ready = true;
+    var hash = typeof data.hash === 'string' && data.hash.charAt(0) === '#' ? data.hash : '';
+    var next = '/page/story?view=' + data.view + hash;
+    if (global.location.pathname + global.location.search + global.location.hash !== next) global.history.replaceState(global.history.state, '', next);
+    if (data.title) doc.title = String(data.title).slice(0, 80);
+    sendTheme();
+    global.dispatchEvent(new Event('nineroute:change')); // 상단 메뉴의 현재 항목 표시(js/skin-menu.js)
+  });
+  frame.addEventListener('load', function () {
+    place();
+    if (ready) return;
+    // 없는 이야기 주소면 첫 이야기로 보낸다.
+    setTimeout(function () {
+      if (ready || !global.fetch) return;
+      global.fetch(BASE + currentView() + '.html', { method: 'HEAD' }).then(function (res) {
+        if (res.status === 404 && currentView() !== FIRST) frame.src = BASE + FIRST + '.html';
+      }).catch(function () {});
+    }, 1500);
+  });
+  global.addEventListener('resize', place);
+  new MutationObserver(function () { place(); sendTheme(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(place).observe(doc.body, { childList: true });
+  doc.body.appendChild(frame);
+  place();
+})(window);

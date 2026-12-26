@@ -847,6 +847,15 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.body.appendChild(script);
   })();
 
+  /* 이야기 대분류(/page/story?view=…): learn/ 원본을 상단 메뉴 아래에 띄운다. */
+  (function loadStoryPage() {
+    if (!/^\/pages?\/story\/?$/.test(location.pathname) || document.querySelector('script[data-story-page]')) return;
+    var script = document.createElement('script');
+    script.src = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/story-page.js';
+    script.setAttribute('data-story-page', '1');
+    document.body.appendChild(script);
+  })();
+
   /* 주요 뉴스(/pages/main-news): 한국·미국 뉴스를 한 줄기로 보여주는 전용 지면.
      티스토리 페이지 본문에 아무것도 없어도 되도록 mount까지 여기서 만든다 - 사용자는
      주소만 맞춰 빈 페이지를 하나 만들면 되고, 본문 HTML을 관리할 필요가 없다
