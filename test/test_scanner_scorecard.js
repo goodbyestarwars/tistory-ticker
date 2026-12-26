@@ -8,14 +8,14 @@ for(const t of ['liveFlow','trendBreakout','bottomFormation','pullbackRebreak','
   assert.ok(/과거 5년 성적/.test(make(t)) && /미래 수익 보장 아님/.test(make(t)),t);
 {const h=make('trendBreakout');assert.ok(h.includes('+0.1%p')&&h.includes('-0.2%p')&&h.includes('+0.8%p'));}
 assert.ok(make('pullbackRebreak').includes('우위 없음'));
-assert.ok(make('leaderPullback').includes('+11.3%')&&make('leaderPullback').includes('2024~2025.6') && make('leaderPullback').includes('검증 통과'));
+assert.ok(make('leaderPullback').includes('+11.3%')&&make('leaderPullback').includes('2024~2025.6') && make('leaderPullback').includes('이전 매도 기준')&&!make('leaderPullback').includes('검증 통과'));
 assert.ok(make('longTermQuality').includes('재무 조건 제외 근사'));
 assert.equal(make('unknown'),'');
 assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+scorecardHtml\(leaderInfoHtml\(selection\)\)\+'<\/div>/.test(src),'설명 묶음(터미널이 자세히 안으로 옮긴다)');
 { // 주도주 눌림: 매도 기준·실제 추적이 같은 카드 안 행(칩)으로 들어간다
-  const mk=sel=>new Function('var escapeHtml=s=>String(s);var activeTab="leaderPullback";function detailFor(){return {};}'+card+track+grab('leaderInfoHtml')+grab('scorecardHtml')+'return scorecardHtml(leaderInfoHtml('+JSON.stringify(sel)+'));')();
+  const mk=sel=>new Function('var escapeHtml=s=>String(s);var activeTab="leaderPullback";function detailFor(){return {};}'+src.slice(src.indexOf('var RESEARCH_EXIT = '),src.indexOf('function buyGate('))+card+track+grab('leaderInfoHtml')+grab('scorecardHtml')+'return scorecardHtml(leaderInfoHtml('+JSON.stringify(sel)+'));')();
   const h=mk({exitTracking:{quietLeaderPullback:{since:'2026-11-13',signals:2,rules:{'exit-v3':{closed:0,open:2,openAvgPct:1.52}}}}});
-  assert.ok(h.includes('ps-sc-rows')&&h.includes('매도 기준')&&h.includes('최대 250거래일')&&h.includes('종가 -10%'),'매도 기준 칩(exit-v3 종가 손절)');
+  assert.ok(h.includes('ps-sc-rows')&&h.includes('매도 기준')&&h.includes('손절 -3%')&&h.includes('익절 +30%')&&h.includes('최대 10거래일')&&!h.includes('<span class="ps-sc-chip">최대 250거래일')&&h.includes('이전 매도 기준으로 집계'),'매도 기준 칩은 자동매매 규칙(exit-sw1)');
   assert.ok(h.includes('실제 추적')&&h.includes('2026-11-13부터')&&h.includes('끝난 매매 없음')&&h.includes('+1.52%'),'실제 추적 행');
   assert.equal((h.match(/<section class="ps-scorecard"/g)||[]).length,1,'카드는 하나');
 }
@@ -32,6 +32,16 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
   assert.equal(or.stop,27600);assert.equal(or.take,36800);
   const fan=run('fanLeader',null,'return expectedLevels(100000,activeTab);');
   assert.equal(fan.stop,92000);assert.equal(fan.take,null);assert.equal(fan.trailPct,20);
+  const quiet=run('leaderPullback',null,'return expectedLevels(427000,activeTab);');
+  assert.deepEqual([quiet.stop,quiet.take,quiet.closeStop],[krxPrice(427000*.97),krxPrice(427000*1.3),true],'주도주 조용한 눌림도 차트에 손절·익절 가격이 나온다');
+  // 메뉴에 보이는 검색기는 하나도 빠짐없이 손절 가격과 익절(또는 최고가 대비) 기준이 있어야 한다.
+  {
+    const groups=new Function(/var SCANNER_GROUPS = \{[\s\S]*?\n  \};/.exec(src)[0]+'return SCANNER_GROUPS;')();
+    const w={};new Function('window',fs.readFileSync('data/scanner-validation.js','utf8'))(w);
+    const shown=Object.values(groups).flat().concat(w.SCANNER_VALIDATION.strategies.filter(s=>s.adopted).map(s=>s.key));
+    assert.ok(shown.length>=5);
+    for(const t of shown){const x=run(t,null,'return expectedLevels(100000,activeTab);');assert.ok(x&&x.stop>0&&(x.take||x.trailPct),t+' 손절·익절 표시');}
+  }
   assert.equal(run('oversoldRebound',null,'return expectedLevels(null,activeTab);'),null,'가격이 없으면 지어내지 않는다');
   for(const t of ['sectorRebound','sectorTurn','fanLeader','oversoldRebound']){
     const r=run(t,null,'return {s:ruleSummary(),x:RESEARCH_EXIT[activeTab]};'),p=r.s.plan;

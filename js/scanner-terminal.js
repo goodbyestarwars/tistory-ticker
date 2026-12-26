@@ -204,10 +204,10 @@
     if (!line) return;
     var r = T().rule(), p = r.plan, parts = [];
     if (p) {
-      parts.push('<span class="st-rule-main"><i>다음 날 시가 매수 · </i><b class="is-down">손절 -' + p.stop + '%</b> · ' + (p.take ? '<b class="is-up">익절 +' + p.take + '%</b>' : '<b>최고가 -' + p.trail + '%면 매도</b>') + ' · <b>최대 ' + p.days + '일</b></span>');
+      parts.push('<span class="st-rule-main"><i>다음 날 시가 매수 · </i><b class="is-down">손절 -' + p.stop + '%' + (p.closeStop ? '(종가)' : '') + '</b> · ' + (p.take ? '<b class="is-up">익절 +' + p.take + '%</b>' : '<b>최고가 -' + p.trail + '%면 매도</b>') + (p.after ? ' · ' + esc(p.after) : '') + ' · <b>최대 ' + p.days + '일</b></span>');
       parts.push('<span class="st-rule-sub">' + esc(p.basis || '5년 평균') + ' <b class="' + tone(p.avg) + '">' + fmtPct(p.avg, 1, true) + '</b> · 승률 ' + p.win + '%</span>');
     } else parts.push('<span class="st-rule-main"><b>' + esc(r.horizon || '매도 기준') + '</b> · 매도 기준과 과거 성적</span>');
-    if (r.track) parts.push('<span class="st-rule-sub">실제 추적' + (r.gate ? '(모든 날) ' : ' ') + r.track.closed + '건 <b class="' + tone(r.track.avg) + '">' + fmtPct(r.track.avg, 1, true) + '</b></span>');
+    if (r.track) parts.push('<span class="st-rule-sub">실제 추적' + (r.gate ? '(모든 날) ' : r.track.old ? '(이전 매도 기준) ' : ' ') + r.track.closed + '건 <b class="' + tone(r.track.avg) + '">' + fmtPct(r.track.avg, 1, true) + '</b></span>');
     line.innerHTML = parts.join('');
     if (from) { info.innerHTML = ''; while (from.firstChild) info.appendChild(from.firstChild); from.remove(); }
   }
@@ -484,7 +484,7 @@
       + cell('데이터 기준일', esc((sel && sel.dataDate) || String(row.date || '').slice(0, 10) || '미확인'))
       + cell('검색기', esc(src || '미확인'))
       + (gate ? cell('오늘 판정', (gate.open ? '매수후보' : '관찰만') + ' · ' + (gate.count == null ? '종목 수 미확인' : gate.count + '종목') + ' / 기준 ' + gate.min + '종목') : '')
-      + (x ? cell('예상 손절 · 익절', won(x.stop) + ' · ' + (x.take ? won(x.take) : '최고가 -' + x.trailPct + '%')) : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
+      + (x ? cell('예상 손절 · 익절', won(x.stop) + ' · ' + (x.take ? won(x.take) : '최고가 -' + x.trailPct + '%') + (x.after ? '<br>' + esc(x.after) : '')) : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
       + '</dl><ul class="st-ev-lines">' + (lines.length ? lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') : '<li>저장된 선정 이유가 없습니다.</li>') + '</ul>'
       + '<p class="st-ev-note">' + (x ? '예상가는 기준일 종가로 계산했습니다. 실제 기준은 다음 날 시가입니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
   }
