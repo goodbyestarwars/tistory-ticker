@@ -2250,7 +2250,10 @@ html.dark .home-hidden-widgets button:hover { background: var(--dk-hover) !impor
   html body :not(.nav-logo, .nav-logo *) {
     font-family: var(--font-ui) !important;
   }
-/* 2026-12-26 사용자 확정 예외: 종목토론방 접속 인사말만 둥근모꼴. */
+/* 2026-12-26 사용자 확정 예외: 종목토론방 접속 인사말은 둥근모꼴, 글꼴 선택에서 둥근모꼴을 고르면 토론방 전체. */
+html body .market-discussion[data-room-font="dung"] * {
+  font-family: var(--discussion-greeting-font, var(--font-ui)) !important;
+}
 html:not(.font-gothic) body :is(.discussion-terminal-screen, .discussion-terminal-screen *, .discussion-terminal-etiquette) {
   font-family: var(--discussion-greeting-font, var(--font-ui)) !important;
 }

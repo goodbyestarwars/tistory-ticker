@@ -121,7 +121,7 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
   font-display: swap;
 }
 .market-discussion { --discussion-greeting-font: "DungGeunMo", var(--font-ui); }
-.discussion-terminal-rose.has-dung span.is-shade { transform: scaleX(2); } /* 둥근모꼴의 ▓는 반 칸 폭 */
+.market-discussion:not([data-room-font="sans"]) .discussion-terminal-rose.has-dung span.is-shade { transform: scaleX(2); } /* 둥근모꼴의 ▓는 반 칸 폭 */
 /* 클래식 PC통신 화면의 팔레트는 방명록 안에 한정한다. */
 .market-discussion [hidden] { display: none; }
 .discussion-terminal button {
@@ -208,6 +208,10 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
   border-top: 1px solid var(--discussion-terminal-line);
   color: var(--discussion-terminal-ink);
 }
+.market-discussion[data-room-font="sans"] { --discussion-greeting-font: var(--font-ui); }
+.discussion-font-choice { display: flex; align-items: center; gap: .15em; margin-inline-start: auto; font-size: .85em; }
+.discussion-font-choice span { color: var(--discussion-input-placeholder); }
+.discussion-terminal .discussion-font-choice button[aria-pressed="true"] { color: var(--discussion-terminal-accent); text-decoration: underline; }
 .discussion-terminal .discussion-terminal-delete { min-height: 0; padding: 0 .5em; font-size: .8em; align-self: flex-start; }
 .discussion-terminal-room { color: var(--discussion-terminal-accent); }
 .discussion-login-notice { display: flex; align-items: center; gap: .75em; }

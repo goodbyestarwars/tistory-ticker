@@ -1,3 +1,8 @@
+## 2026-12-26 (KST) · 토론방 글꼴 선택
+- 목적: 보는 사람이 둥근모꼴과 Pretendard 중에 고를 수 있게 함(사용자 지시).
+- 변경: `js/stock-discussion.js` 선택 버튼(`nine:discussion-font` 저장), `css/stock-discussion.css`, `style.css` 예외 규칙, UI_GUIDE.
+- 검증: 기본·둥근모꼴·Pretendard 세 상태의 계산 글꼴 확인. 배포: master → Pages.
+
 ## 2026-12-26 (KST) · 토론방 ▓ 폭 보정 조건 수정
 - 목적: 둥근모꼴을 못 받았을 때 ▓가 2배로 늘어 겹치는 문제 방지(코드 점검에서 발견).
 - 변경: `js/stock-discussion.js`가 글꼴 로드를 확인한 뒤 `has-dung`을 붙이고, `css/stock-discussion.css`는 그때만 확대.
