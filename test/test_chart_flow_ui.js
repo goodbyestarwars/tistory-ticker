@@ -37,3 +37,17 @@ const fallback=scope.buildUnavailableFlowData({daily:[{date:'2026-12-15',close:1
 assert.ok(Math.abs(fallback.daily[0].change_pct-10)<1e-9,'chart-only fallback includes computed last-day change');
 assert.equal(fallback.daily[1].change_pct,null,'unknown previous-day change is not zero');
 assert.equal(fallback.daily[0].foreign_net,null,'missing flow is never fabricated');
+// 2026-12-27 잡주 제거: 표시만 거르고, 시총을 모르는 종목은 거래대금으로만 판단한다.
+const big={name:'정상기업',code:'000010',price:5000,volume:1e6,volumeAvg20:1e6,marketCapEok:2000};
+const junk=change=>scope.isJunk({...big,...change});
+assert.equal(junk({}),false);assert.equal(junk({marketCapEok:null}),false,'unknown cap is not invented');
+assert.equal(junk({name:'미래에셋대우',code:'006800'}),false,'common stock ending in 우');
+for(const bad of [{marketCapEok:999},{volumeAvg20:1000},{price:999,volumeAvg20:1e8},{volume:0},{price:null},{name:'삼성전자우',code:'005935'},{name:'교보스팩16호'}])assert.equal(junk(bad),true,JSON.stringify(bad));
+assert.equal(scope.keepRows([big,{...big,price:10}]).length,2,'default keeps every stock');
+const AW=require('../js/auto-wave.js'),bars=Array.from({length:160},(_,i)=>{const c=100+i*.3+12*Math.sin(i/6);return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:c,high:c+1,low:c-1,close:c,volume:1000};});
+const plain=AW.chartFlowOf(bars),withSwings=AW.chartFlowOf(bars,{swings:true}),{swings,...rest}=withSwings;
+assert.deepEqual(rest,plain,'swing picture never changes the classification');
+const pts=swings.split(' ').map(p=>p.split(',').map(Number));
+assert.ok(pts.length>=3 && pts.at(-1)[2]===2 && pts.every(p=>p[0]>=0&&p[0]<80&&p[1]>=0&&p[1]<=100));
+for(let i=1;i<pts.length-1;i++)assert.notEqual(pts[i][2],pts[i-1][2],'highs and lows alternate');
+console.log('junk filter and high/low line checks passed');

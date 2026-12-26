@@ -202,23 +202,23 @@
   // 공통 auto-wave.chartFlowOf로 계산된 조회 전용 모양 분류.
   // 기존 스윙 후보·주문 판정과 분리된 서버 흐름·자료 상태 그룹을 표시한다.
   var FLOW_META = [
-    { key: 'upturn', label: '상방 변곡 감지', tone: 'up', description: '하락·횡보 뒤 상승 전환 초기 구조를 탐색합니다.', line: 'M4 36 C18 35 24 30 34 31 S48 26 58 27 S71 16 82 12', aria: '하락 뒤 반등하는 개념 라인' },
-    { key: 'uptrend_resume', label: '상승 추세 재개', tone: 'up', description: '상승 흐름의 눌림 뒤 다시 방향을 회복한 구조입니다.', line: 'M4 30 C17 27 23 18 35 22 S48 30 57 19 S70 10 82 8', aria: '눌림 뒤 상승을 재개하는 개념 라인' },
-    { key: 'uptrend', label: '상승 추세 지속', tone: 'up', description: '고점과 저점이 함께 높아지는 상승 흐름입니다.', line: 'M4 32 L18 27 L29 29 L42 20 L54 23 L67 13 L82 7', aria: '고점과 저점이 함께 높아지는 개념 라인' },
-    { key: 'compression', label: '수렴·압축', tone: 'neutral', description: '변동 폭이 줄어들며 방향을 기다리는 구조입니다.', line: 'M4 10 L20 15 L35 18 L50 22 L65 24 L82 26 M4 38 L20 33 L35 30 L50 28 L65 27 L82 26', aria: '변동 폭이 줄어드는 개념 라인' },
-    { key: 'downturn', label: '하방 변곡 감지', tone: 'down', description: '상승·횡보 뒤 하락 전환이 감지된 구조입니다.', line: 'M4 10 C18 11 25 18 35 16 S49 20 58 25 S71 31 82 36', aria: '상승 뒤 하락 전환하는 개념 라인' },
-    { key: 'downtrend', label: '하락 추세 지속', tone: 'down', description: '고점과 저점이 함께 낮아지는 하락 흐름입니다.', line: 'M4 8 L18 13 L29 11 L42 21 L54 18 L67 29 L82 36', aria: '고점과 저점이 함께 낮아지는 개념 라인' }
+    { key: 'upturn', label: '상방 변곡 감지', tone: 'up', description: '하락·횡보 뒤 상승 전환 초기 구조를 탐색합니다.', line: '4,6,1 16,26,0 26,16,1 40,35,0 52,24,1 64,33,0 82,9,2', aria: '하락 뒤 반등하는 개념 라인' },
+    { key: 'uptrend_resume', label: '상승 추세 재개', tone: 'up', description: '상승 흐름의 눌림 뒤 다시 방향을 회복한 구조입니다.', line: '4,38,0 18,20,1 30,30,0 44,11,1 62,25,0 82,5,2', aria: '눌림 뒤 상승을 재개하는 개념 라인' },
+    { key: 'uptrend', label: '상승 추세 지속', tone: 'up', description: '고점과 저점이 함께 높아지는 상승 흐름입니다.', line: '4,39,0 17,25,1 28,32,0 42,16,1 53,24,0 68,7,1 82,13,2', aria: '고점과 저점이 함께 높아지는 개념 라인' },
+    { key: 'compression', label: '수렴·압축', tone: 'neutral', description: '변동 폭이 줄어들며 방향을 기다리는 구조입니다.', line: '4,5,1 18,39,0 32,11,1 45,33,0 58,16,1 69,28,0 82,22,2', aria: '변동 폭이 줄어드는 개념 라인' },
+    { key: 'downturn', label: '하방 변곡 감지', tone: 'down', description: '상승·횡보 뒤 하락 전환이 감지된 구조입니다.', line: '4,34,0 18,12,1 30,21,0 44,8,1 56,21,0 66,12,1 82,37,2', aria: '상승 뒤 하락 전환하는 개념 라인' },
+    { key: 'downtrend', label: '하락 추세 지속', tone: 'down', description: '고점과 저점이 함께 낮아지는 하락 흐름입니다.', line: '4,5,1 18,20,0 29,12,1 44,29,0 55,20,1 70,38,0 82,31,2', aria: '고점과 저점이 함께 낮아지는 개념 라인' }
   ];
   // Complete coverage: observation shapes and data conditions remain separate.
-  FLOW_META.push({key:'rebound',label:'하락 중 반등',tone:'up',description:'하락 흐름 안의 단기 회복입니다. 상승 전환 확정과 구분합니다.',line:'M4 8 L28 25 L46 36 L63 30 L82 22',aria:'하락 중 반등 개념 라인'});
-  FLOW_META.push({key:'range_rebound',label:'횡보 중 반등',tone:'up',description:'큰 흐름이 횡보·수렴인 안에서 최근 고점·저점이 오른 구간입니다. 추세 지속과 구분합니다.',line:'M4 24 L16 16 L28 27 L40 18 L52 30 L66 22 L82 12',aria:'횡보 뒤 반등하는 개념 라인'});
-  FLOW_META.push({key:'pullback',label:'상승 중 조정',tone:'down',description:'앞선 상승 뒤 조정 중이며 이전 구간 저점은 유지합니다.',line:'M4 36 L26 23 L46 8 L64 16 L82 22',aria:'상승 중 조정 개념 라인'});
-  FLOW_META.push({key:'bottoming',label:'하락 후 바닥 형성',tone:'neutral',description:'하락 뒤 저점 부근의 횡보입니다. 바닥 확정을 뜻하지 않습니다.',line:'M4 7 L28 27 L44 35 L57 32 L70 35 L82 32',aria:'하락 후 바닥 형성 개념 라인'});
-  FLOW_META.push({key:'topping',label:'상승 후 고점 횡보',tone:'neutral',description:'상승 뒤 고점 부근에서 방향이 약해진 흐름입니다.',line:'M4 36 L28 17 L44 9 L57 12 L70 8 L82 11',aria:'상승 후 고점 횡보 개념 라인'});
-  FLOW_META.push({key:'range',label:'일반 횡보',tone:'neutral',description:'뚜렷한 방향보다 범위 안 왕복 등락이 우세합니다.',line:'M4 25 L18 15 L32 29 L47 16 L63 27 L82 18',aria:'일반 횡보 개념 라인'});
-  FLOW_META.push({key:'up_forming',label:'상승 흐름 형성 중',tone:'up',description:'상승 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.',line:'M4 34 L23 29 L40 32 L60 22 L82 13',aria:'상승 흐름 형성 중 개념 라인'});
-  FLOW_META.push({key:'down_forming',label:'하락 흐름 형성 중',tone:'down',description:'하락 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.',line:'M4 10 L23 15 L40 12 L60 22 L82 31',aria:'하락 흐름 형성 중 개념 라인'});
-  FLOW_META.push({key:'mixed',label:'방향 혼조',tone:'neutral',description:'기간별 방향이 엇갈리거나 고점·저점이 양방향으로 확장됩니다.',line:'M4 23 L20 12 L36 32 L53 7 L67 37 L82 20',aria:'방향 혼조 개념 라인'});
+  FLOW_META.push({key:'rebound',label:'하락 중 반등',tone:'up',description:'하락 흐름 안의 단기 회복입니다. 상승 전환 확정과 구분합니다.',line:'4,5,1 18,24,0 28,15,1 46,38,0 56,27,1 64,32,0 82,19,2',aria:'하락 중 반등 개념 라인'});
+  FLOW_META.push({key:'range_rebound',label:'횡보 중 반등',tone:'up',description:'큰 흐름이 횡보·수렴인 안에서 최근 고점·저점이 오른 구간입니다. 추세 지속과 구분합니다.',line:'4,14,1 18,32,0 32,15,1 46,33,0 58,20,1 67,27,0 82,10,2',aria:'횡보 뒤 반등하는 개념 라인'});
+  FLOW_META.push({key:'pullback',label:'상승 중 조정',tone:'down',description:'앞선 상승 뒤 조정 중이며 이전 구간 저점은 유지합니다.',line:'4,39,0 17,25,1 28,32,0 48,6,1 60,17,0 68,12,1 82,23,2',aria:'상승 중 조정 개념 라인'});
+  FLOW_META.push({key:'bottoming',label:'하락 후 바닥 형성',tone:'neutral',description:'하락 뒤 저점 부근의 횡보입니다. 바닥 확정을 뜻하지 않습니다.',line:'4,5,1 18,23,0 27,16,1 42,37,0 52,28,1 62,37,0 72,29,1 82,33,2',aria:'하락 후 바닥 형성 개념 라인'});
+  FLOW_META.push({key:'topping',label:'상승 후 고점 횡보',tone:'neutral',description:'상승 뒤 고점 부근에서 방향이 약해진 흐름입니다.',line:'4,39,0 18,21,1 27,28,0 42,8,1 52,16,0 62,7,1 72,16,0 82,11,2',aria:'상승 후 고점 횡보 개념 라인'});
+  FLOW_META.push({key:'range',label:'일반 횡보',tone:'neutral',description:'뚜렷한 방향보다 범위 안 왕복 등락이 우세합니다.',line:'4,12,1 18,32,0 32,12,1 46,32,0 60,12,1 72,32,0 82,22,2',aria:'일반 횡보 개념 라인'});
+  FLOW_META.push({key:'up_forming',label:'상승 흐름 형성 중',tone:'up',description:'상승 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.',line:'4,34,0 22,24,1 36,33,0 58,15,1 70,23,0 82,14,2',aria:'상승 흐름 형성 중 개념 라인'});
+  FLOW_META.push({key:'down_forming',label:'하락 흐름 형성 중',tone:'down',description:'하락 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.',line:'4,11,1 22,21,0 36,11,1 58,30,0 70,22,1 82,31,2',aria:'하락 흐름 형성 중 개념 라인'});
+  FLOW_META.push({key:'mixed',label:'방향 혼조',tone:'neutral',description:'기간별 방향이 엇갈리거나 고점·저점이 양방향으로 확장됩니다.',line:'4,18,1 18,27,0 32,12,1 48,34,0 64,5,1 76,40,0 82,24,2',aria:'방향 혼조 개념 라인'});
   FLOW_META.push({key:'inactive',label:'거래·가격 움직임 부족',tone:'neutral',description:'최근 거래·가격 움직임이 부족합니다. 거래정지를 단정하지 않습니다.',line:'M4 23 L82 23',aria:'거래·가격 움직임 부족 개념 라인'});
   FLOW_META.push({key:'short_history',label:'짧은 이력',tone:'neutral',description:'80봉 미만입니다. 확보한 일봉 수와 최근 모양을 표시합니다.',line:'M48 30 L62 24 L72 28 L82 20',aria:'짧은 이력 개념 라인'});
   FLOW_META.push({key:'data_stale',label:'데이터 지연',tone:'neutral',description:'스캔 기준일과 마지막 저장 일봉 날짜가 다릅니다.',line:'M4 23 L48 23',aria:'데이터 지연 개념 라인'});
@@ -231,6 +231,18 @@
     { key: 'down', label: '하락', flows: ['rebound', 'downtrend', 'down_forming', 'downturn'] },
     { key: 'etc', label: '기타 (거래 부족·짧은 이력·자료 상태)', flows: ['inactive', 'short_history', 'data_stale', 'data_error'] }
   ];
+  // '잡주 제거'(2026-12-27 사용자 지시). 기준은 시장지도의 기존 최소 조건(시총 1,000억·거래대금 10억)과
+  // 검색기 공통 제외(동전주·스팩·우선주·거래 없음)를 따른다. 표시만 거르고 분류·저장 자료는 그대로다.
+  var JUNK_MIN_CAP_EOK = 1000, JUNK_MIN_VALUE = 1000000000, JUNK_MIN_PRICE = 1000;
+  var JUNK_RULE = '시총 1,000억원 미만 · 20일 평균 거래대금 10억원 미만 · 1,000원 미만 · 우선주 · 스팩 · 거래 없는 종목';
+  var hideJunk = false;
+  function isJunk(row) {
+    if (!(row.price >= JUNK_MIN_PRICE) || !(row.volume > 0)) return true;
+    if (!(row.price * row.volumeAvg20 >= JUNK_MIN_VALUE)) return true;
+    if (row.marketCapEok != null && row.marketCapEok < JUNK_MIN_CAP_EOK) return true;   // 시총을 모르면 거래대금으로만 판단
+    return /스팩|SPAC|기업인수목적/i.test(row.name) || /\d?우[A-Z]?(?:\(전환\))?$/.test(row.name) && !/0$/.test(row.code);
+  }
+  function keepRows(rows) { return hideJunk ? rows.filter(function (row) { return !isJunk(row); }) : rows; }
   var FLOW_SORT_META = [
     { key: 'signal', label: '신호 최신순' },
     { key: 'tradingValue', label: '거래대금순' },
@@ -256,6 +268,7 @@
   function init() {
     var container = document.querySelector(CONTAINER_SELECTOR);
     if (!container) return;
+    try { hideJunk = localStorage.getItem('ff-hide-junk') === '1'; } catch (error) { /* 기본은 전체 표시 */ }
     container.innerHTML = buildShell();
     chartReady().catch(function () { /* 차트 탭을 열 때 다시 시도하고 오류를 보여 준다 */ });   // 라이브러리·모듈을 검색·수급 조회와 겹쳐 미리 받는다
     wireEvents(container);
@@ -378,6 +391,8 @@
       tradingValue: finiteNumber(row.tradingValue),
       volume: finiteNumber(row.volume),
       volumeAvg20: finiteNumber(row.volumeAvg20),
+      marketCapEok: finiteNumber(row.marketCapEok),
+      swings: row.chartFlow && row.chartFlow.swings ? parseSwings(row.chartFlow.swings) : null,
       bigWave: row.bigWave || waves.big && waves.big.label || '데이터 부족',
       midWave: row.midWave || waves.mid && waves.mid.label || '데이터 부족',
       smallWave: row.smallWave || waves.small && waves.small.label || '데이터 부족',
@@ -417,18 +432,18 @@
   }
 
   function flowRows(key) {
-    if (flowRowCache[key]) return flowRowCache[key];
+    if (flowRowCache[key]) return keepRows(flowRowCache[key]);
     var scan = swingScanData();
     var groups = flowAnalysisMeta() ? scan.flowGroups || {} : {};
     var raw = groups[key];
     if (Array.isArray(raw)) {
       flowRowCache[key] = raw.filter(function (row) { return flowKeyFromRecord(row) === key; }).map(function (row) { return normalizeFlowRow(row); }).filter(function (row) { return row.code; });
-      return flowRowCache[key];
+      return keepRows(flowRowCache[key]);
     }
     // 이전 캐시를 읽는 동안에는 새 그룹이 없을 수 있다. 그때도 임의의 상태/건수를
     // 만들지 않고, 이미 저장된 swingCandidates만 해당 흐름에 한해 보여준다.
-    return (scan.candidates || []).filter(function (row) { return flowKeyFromRecord(row) === key; })
-      .map(function (row) { return normalizeFlowRow(row); }).filter(function (row) { return row.code; });
+    return keepRows((scan.candidates || []).filter(function (row) { return flowKeyFromRecord(row) === key; })
+      .map(function (row) { return normalizeFlowRow(row); }).filter(function (row) { return row.code; }));
   }
 
   function allFlowRows() {
@@ -448,15 +463,46 @@
       var raw = groups[meta.key];
       // 코드 없는 행은 목록에서도 빠지므로 건수도 같은 기준으로 센다. 객체를 만들지
       // 않고 한 번만 훑는다.
-      counts[meta.key] = Array.isArray(raw)
+      counts[meta.key] = Array.isArray(raw) && !hideJunk
         ? raw.filter(function (row) { return row && row.code && flowKeyFromRecord(row) === meta.key; }).length
         : flowRows(meta.key).length;
     });
     return counts;
   }
 
+  function parseSwings(text) { return String(text).split(' ').map(function (p) { return p.split(',').map(Number); }); }
+
+  // 고점은 고점끼리, 저점은 저점끼리 잇는다. points: [x, y(아래로 증가), 1 고점|0 저점|2 현재가]
+  function highLowSvg(points, cls, label) {
+    function d(list) { return list.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ' ' + p[1]; }).join(' '); }
+    function side(kind, name) {
+      var list = points.filter(function (p) { return p[2] === kind; });
+      return (list.length > 1 ? '<path class="' + name + '" d="' + d(list) + '"/>' : '')
+        + list.map(function (p) { return '<circle class="' + name + '" cx="' + p[0] + '" cy="' + p[1] + '" r="1.7"/>'; }).join('');
+    }
+    return '<svg class="' + cls + '" viewBox="0 0 86 44" role="img" aria-label="' + escapeAttr(label) + '"><path class="is-price" d="' + d(points) + '"/>' + side(1, 'is-high') + side(0, 'is-low') + '</svg>';
+  }
+
   function flowSvg(meta) {
-    return '<svg class="ff-flow-line ' + meta.tone + '" viewBox="0 0 86 44" role="img" aria-label="' + escapeAttr(meta.aria) + '"><path d="' + meta.line + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+    // 자료 상태 카드는 고점·저점이 없어 기존 선 그대로 둔다.
+    if (/^M/.test(meta.line)) return '<svg class="ff-flow-line ' + meta.tone + '" viewBox="0 0 86 44" role="img" aria-label="' + escapeAttr(meta.aria) + '"><path d="' + meta.line + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+    return highLowSvg(parseSwings(meta.line), 'ff-flow-line ff-hl', meta.aria);
+  }
+
+  function rowSwingHtml(row) {
+    if (!row.swings) return '<span class="ff-flow-swing">-</span>';
+    var span = Math.max(1, row.swings[row.swings.length - 1][0] - row.swings[0][0]), from = row.swings[0][0];
+    var pts = row.swings.map(function (p) { return [+(4 + (p[0] - from) / span * 78).toFixed(1), +(40 - p[1] * .36).toFixed(1), p[2]]; });
+    return '<span class="ff-flow-swing">' + highLowSvg(pts, 'ff-hl', row.name + ' 최근 80일 고점·저점 연결') + '</span>';
+  }
+
+  function junkToggle() {
+    var hidden = 0;
+    if (hideJunk) {
+      Object.keys(flowRowCache).forEach(function (key) { hidden += flowRowCache[key].filter(isJunk).length; });
+    }
+    return '<div class="ff-junk"><button type="button" data-junk-toggle aria-pressed="' + hideJunk + '" title="' + escapeAttr(JUNK_RULE) + '">잡주 제거</button>'
+      + (hideJunk ? '<small>' + hidden.toLocaleString('ko-KR') + '종목 숨김 · ' + escapeHtml(JUNK_RULE) + '</small>' : '') + '</div>';
   }
 
   function renderExplore(container) {
@@ -469,7 +515,7 @@
       var when = flowMeta_ && flowMeta_.scannedAt || signalData.scannedAt || signalData.generatedAt;
       metaBox.innerHTML = '<div class="ff-explore-meta-copy"><strong>차트 흐름·추세 국면으로 후보를 좁혀보세요.</strong><span>'
         + (when ? escapeHtml((window.NineTime && window.NineTime.updated(when)) || ('스캔 기준 ' + when)) + ' · ' : '') + '분석 대상 ' + Number(scanned).toLocaleString('ko-KR') + '종목</span></div>'
-        + '<small>라인은 흐름 형태 예시이며 실제 종목 차트가 아닙니다.</small>';
+        + '<small>카드 그림은 형태 예시이고, 종목 목록의 그림은 실제 최근 80일입니다. <i class="ff-hl-key is-high"></i>고점끼리 <i class="ff-hl-key is-low"></i>저점끼리 이은 선</small>';
     }
     var content = container.querySelector('#ffSigList');
     if (!content) return;
@@ -482,7 +528,7 @@
     var coverage_ = meta && meta.coverage;
     var basisNote = meta
       ? 'KRX 수정주가 일봉 · ' + meta.dataDate + ' 기준 · '
-        + (coverage_ && coverage_.assigned != null ? '저장 ' + coverage_.universe + '종목 전부 표시 · 최신 ' + coverage_.current + ' · 지연 ' + coverage_.stale + '. ' : '')
+        + (coverage_ && coverage_.assigned != null ? '저장 ' + coverage_.universe + (hideJunk ? '종목 중 잡주 제외 · 최신 ' : '종목 전부 표시 · 최신 ') + coverage_.current + ' · 지연 ' + coverage_.stale + '. ' : '')
         + '흐름 형성·반등·조정과 구조 확인을 구분합니다. 상세 차트는 통합시장·조회 시점에 따라 다를 수 있습니다.'
       : '차트 모양 분류 업데이트 대기 중입니다.';
     function card(key) {
@@ -506,7 +552,7 @@
       return '<details class="ff-flow-group is-etc"' + (group.flows.indexOf(activeFlowKey) >= 0 ? ' open' : '') + '><summary class="ff-flow-group-head">' + title + '</summary>' + body + '</details>';
     }).join('');
     var detail = activeFlowKey ? renderFlowList(activeFlowKey, null) : '<div class="ff-flow-empty">흐름을 선택하면 해당 상태의 종목과 장기·중기·단기 국면을 확인할 수 있습니다.</div>';
-    return '<section class="ff-flow-overview"><div class="ff-section-head"><div><h2>차트 흐름별 탐색</h2><p>' + escapeHtml(basisNote) + '</p></div></div><div class="ff-flow-groups">' + groups + '</div></section>' + detail;
+    return '<section class="ff-flow-overview"><div class="ff-section-head"><div><h2>차트 흐름별 탐색</h2><p>' + escapeHtml(basisNote) + '</p></div>' + junkToggle() + '</div><div class="ff-flow-groups">' + groups + '</div></section>' + detail;
   }
 
   function renderIndustryView() {
@@ -526,7 +572,7 @@
       return '<button type="button" class="ff-industry-card' + (activeIndustry === industry ? ' active' : '') + '" data-industry="' + escapeAttr(industry) + '"><strong>' + escapeHtml(industry) + '</strong><b>' + item.total + '종목</b><small>' + escapeHtml(summary || '흐름 데이터 없음') + '</small></button>';
     }).join('');
     var detail = activeIndustry ? renderIndustryRows(rows.filter(function (row) { return row.industry === activeIndustry; })) : '<div class="ff-flow-empty">업종을 선택하면 같은 분석 결과를 업종별로 교차 확인할 수 있습니다.</div>';
-    return '<section class="ff-industry-view"><div class="ff-section-head"><div><h2>업종별 보기</h2><p>같은 차트 흐름 분석을 업종 관점으로 확인합니다.</p></div></div><div class="ff-industry-grid">' + cards + '</div></section>' + detail;
+    return '<section class="ff-industry-view"><div class="ff-section-head"><div><h2>업종별 보기</h2><p>같은 차트 흐름 분석을 업종 관점으로 확인합니다.</p></div>' + junkToggle() + '</div><div class="ff-industry-grid">' + cards + '</div></section>' + detail;
   }
 
   function sortFlowRows(rows) {
@@ -551,7 +597,7 @@
     var head = '<div class="ff-flow-list-head"><div><h3>' + escapeHtml(meta.label) + ' · ' + rows.length.toLocaleString('ko-KR') + '종목</h3><p>' + escapeHtml(meta.description) + '</p></div><label>정렬<select class="ff-explore-sort">' + FLOW_SORT_META.map(function (item) { return '<option value="' + item.key + '"' + (flowSortKey === item.key ? ' selected' : '') + '>' + item.label + '</option>'; }).join('') + '</select></label></div>';
     head += chips;
     if (!rows.length) return '<section class="ff-flow-results">' + head + '<div class="ff-flow-empty">현재 엔진에서 이 흐름으로 분류된 종목이 없습니다.</div></section>';
-    var tableHead = '<div class="ff-flow-table-head"><span>종목</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div>';
+    var tableHead = '<div class="ff-flow-table-head"><span>종목</span><span>고점·저점</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div>';
     var body = shown.map(flowRowHtml).join('');
     var more = rows.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + rows.length + '</span></button>' : '';
     return '<section class="ff-flow-results">' + head + tableHead + '<div class="ff-flow-rows">' + body + '</div>' + more + '</section>';
@@ -563,7 +609,7 @@
     var shown = sorted.slice(0, flowVisibleCount);
     var head = '<div class="ff-flow-list-head"><div><h3>선택 업종 · ' + rows.length.toLocaleString('ko-KR') + '종목</h3><p>차트 흐름별 결과를 업종 안에서 교차 확인합니다.</p></div><label>정렬<select class="ff-explore-sort">' + FLOW_SORT_META.map(function (item) { return '<option value="' + item.key + '"' + (flowSortKey === item.key ? ' selected' : '') + '>' + item.label + '</option>'; }).join('') + '</select></label></div>';
     if (!rows.length) return head + '<div class="ff-flow-empty">선택한 업종에 표시할 데이터가 없습니다.</div>';
-    return '<section class="ff-flow-results"><div class="ff-flow-industry-note">' + escapeHtml(flowKey ? flowMeta(flowKey).label : '차트 흐름별 결과') + '</div><div class="ff-flow-table-head"><span>종목</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div><div class="ff-flow-rows">' + shown.map(flowRowHtml).join('') + '</div>' + (sorted.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + sorted.length + '</span></button>' : '') + '</section>';
+    return '<section class="ff-flow-results"><div class="ff-flow-industry-note">' + escapeHtml(flowKey ? flowMeta(flowKey).label : '차트 흐름별 결과') + '</div><div class="ff-flow-table-head"><span>종목</span><span>고점·저점</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div><div class="ff-flow-rows">' + shown.map(flowRowHtml).join('') + '</div>' + (sorted.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + sorted.length + '</span></button>' : '') + '</section>';
   }
 
   function formatCompact(value) {
@@ -580,6 +626,7 @@
     var price = row.price == null ? '-' : Math.round(row.price).toLocaleString('ko-KR') + '원';
     return '<button type="button" class="ff-flow-row" data-flow-code="' + escapeAttr(row.code) + '" data-flow-name="' + escapeAttr(row.name) + '">'
       + '<span class="ff-flow-stock">' + stockIconHtml(row.code, 'ff-flow-icon') + '<strong>' + escapeHtml(row.name) + '</strong><small>' + escapeHtml(row.code) + '</small><em>' + escapeHtml(row.industry) + '</em><i class="ff-flow-quote">' + escapeHtml(price) + ' · <span class="' + signClass(row.changeRate) + '">' + escapeHtml(fmtSignedPct(row.changeRate)) + '</span></i></span>'
+      + rowSwingHtml(row)
       + '<span class="ff-flow-signal"><b>' + escapeHtml(row.bigWave) + ' · ' + escapeHtml(row.midWave) + '</b><small>' + escapeHtml(row.smallWave) + ' · ' + escapeHtml(row.signal) + '</small></span>'
       + '<span class="ff-flow-location">' + escapeHtml(row.currentLocation) + '</span>'
       + '<span class="ff-flow-volume"><b>' + formatCompact(row.tradingValue) + '</b><small>' + formatCompact(row.volume) + volumeNote + '</small></span>'
@@ -905,6 +952,13 @@
         activeIndustry = null;
         flatFilter = 'all';
         flowVisibleCount = SIGNAL_PAGE_SIZE;
+        renderExplore(container);
+        return;
+      }
+      if (e.target.closest && e.target.closest('[data-junk-toggle]')) {
+        hideJunk = !hideJunk;
+        flowVisibleCount = SIGNAL_PAGE_SIZE;
+        try { localStorage.setItem('ff-hide-junk', hideJunk ? '1' : '0'); } catch (error) { /* 저장 못 해도 이번 화면에는 적용된다 */ }
         renderExplore(container);
         return;
       }

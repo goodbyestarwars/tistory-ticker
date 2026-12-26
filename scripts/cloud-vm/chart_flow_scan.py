@@ -38,6 +38,8 @@ def refresh():
     # Reuse the other web scanners' public static stock dictionary loader.
     import rescan_patterns
     names, etf_names = rescan_patterns.load_universe_metadata()
+    # 화면의 '잡주 제거' 판정용 시가총액(억원). 모르는 종목은 None으로 두고 지어내지 않는다.
+    caps = rescan_patterns.load_market_cap_cache()
     old = original.get('swingScan') or {}
     existing = {r['code']: r for rows in (old.get('flowGroups') or {}).values() for r in rows}
     coverage = dict(etfExcluded=0, universe=0, current=0, stale=0, invalid=0, unresolved=0, classified=0, dataOnly=0, assigned=0)
@@ -68,6 +70,7 @@ def refresh():
                     last = daily[-1] if valid else {}
                     previous = daily[-2]['close'] if valid and len(daily) > 1 else None
                     quotes[code] = dict(existing.get(code) or {}, code=code, name=names.get(code, code),
+                                        marketCapEok=caps.get(code),
                                         price=last.get('close'), volume=last.get('volume'), asOf=last.get('date'),
                                         tradingValue=last['close'] * last['volume'] if valid else None,
                                         changeRate=(last['close'] / previous - 1) * 100 if previous else None,
