@@ -2,7 +2,7 @@
  * 차트 오버레이 층 + 수동 드로잉 공통 모듈(2026-10-14) - 차트검색·실시간 시세(stock-search.js)와 종목분석(foreign-flow.js)이 같이 쓴다.
  *
  * 한 화면의 차트마다 캔버스 층 하나를 만들고, 그 위에 (1) 다른 모듈이 등록한 아래층(자동 파동 등, addLayer)과
- * (2) 사용자가 그린 도형(직선·동그라미·박스·가로선·연필)을 같은 좌표 변환·같은 다시 그리기 일정으로 그린다.
+ * (2) 사용자가 그린 도형(직선·동그라미·박스·가로선·형광펜)을 같은 좌표 변환·같은 다시 그리기 일정으로 그린다.
  * 화면 차이는 옵션으로 둔다: 캔버스 범위(전체/가격 패널), 좌표 방식(logical 앵커/시간·가격), 저장 키·종류, 계정 저장 여부, 색.
  *
  *   var ctl = NineChartDrawing.attach({ core, container, chart, series, bars, key, timeframe, className, bounds, point, tools, buttons, store, style, sync });
@@ -226,8 +226,11 @@
     hit=scan('measures',function(m){
       var ma=coord(m.start),mb=coord(m.end),lb=m._label;
       if(lb&&x>=lb.x1&&x<=lb.x2&&y>=lb.y1&&y<=lb.y2)return true;
-      return !!(ma&&mb&&(segmentDistance(x,y,ma,{x:mb.x,y:ma.y})<=tol ||
-        segmentDistance(x,y,{x:mb.x,y:ma.y},mb)<=tol));
+      if(!ma||!mb)return false;
+      var cx=(ma.x+mb.x)/2,cy=(ma.y+mb.y)/2;
+      return Math.min(segmentDistance(x,y,ma,{x:mb.x,y:ma.y}),segmentDistance(x,y,{x:mb.x,y:ma.y},mb),
+        segmentDistance(x,y,mb,{x:ma.x,y:mb.y}),segmentDistance(x,y,{x:ma.x,y:mb.y},ma),
+        segmentDistance(x,y,{x:cx,y:ma.y},{x:cx,y:mb.y}),segmentDistance(x,y,{x:ma.x,y:cy},{x:mb.x,y:cy}))<=tol;
     });if(hit)return hit;
     hit=scan('hlines',horizontal);if(hit)return hit;
     hit=scan('boxes',function(box){
@@ -259,8 +262,8 @@
     box: '끌어서 박스를 그립니다(구조·파동 구간 표시용).',
     line: '왼쪽 시작점에서 오른쪽 끝점까지 끌면 직선이 완성됩니다.',
     circle: '왼쪽 위에서 오른쪽 아래로 끌면 동그라미가 완성됩니다.',
-    pencil: '누른 채로 움직여 자유롭게 그립니다.',
-    measure: '고점에서 저점(또는 저점에서 고점)까지 끌면 가격 변화율(%)·가격 차이·봉 수·봉당 평균 변화율을 보여 줍니다. 여러 구간을 이어서 잴 수 있고 번호로 구분됩니다. 봉의 고가·저가 가까이에서 시작·끝내면 그 값에 붙습니다. 측정을 오른쪽 클릭하면 그 측정만, 지우기를 누르면 모두 사라집니다.'
+    pencil: '누른 채로 움직여 형광펜처럼 굵고 비치게 칠합니다.',
+    measure: '자: 두 지점을 끌면 가격 차이·변화율(%)·봉 수·기간·거래량을 재어 줍니다. 봉의 고가·저가 가까이에서 시작·끝내면 그 값에 붙습니다. 여러 구간을 이어서 잴 수 있고 번호로 구분됩니다. 자를 오른쪽 클릭하면 그 자만, 지우기를 누르면 모두 사라집니다.'
   };
 
   // ---- 측정 도구(2026-10-19): 두 점 사이의 가격 변화율 ----
@@ -277,10 +280,39 @@
     return abs >= 1000 ? global.NineUI.number(price, {round:true}) : String(Math.round(price * 100) / 100);
   }
 
-  function measureLabelLines(m, start, end) {
-    var sign = m.pct >= 0 ? '+' : '-';
-    var lines = [sign + Math.abs(m.pct).toFixed(2) + '%', measurePriceText(start.price) + ' → ' + measurePriceText(end.price) + ' (' + (m.diff >= 0 ? '+' : '-') + measurePriceText(Math.abs(m.diff)) + ')'];
-    if (m.bars != null) lines.push(m.bars + '봉' + (m.bars > 0 ? ' · 봉당 ' + (m.pct >= 0 ? '+' : '-') + Math.abs(m.pct / m.bars).toFixed(2) + '%' : ''));
+  // 자가 덮은 실제 봉의 거래량 합과 양 끝 날짜 차이. 봉이 없는 오른쪽 빈 곳은 추정하지 않고 뺀다.
+  function dayNumber(date) {
+    if (typeof date === 'number') return Math.floor((date > 1e11 ? date / 1000 : date) / 86400);
+    var hit = /^(\d{4})-?(\d\d)-?(\d\d)/.exec(String(date == null ? '' : date));
+    return hit ? Date.UTC(+hit[1], +hit[2] - 1, +hit[3]) / 86400000 : null;
+  }
+  function measureRange(bars, start, end) {
+    if (!bars || !bars.length || !start || !end || start.logical == null || end.logical == null) return {};
+    var a = Math.round(Math.min(start.logical, end.logical)), b = Math.round(Math.max(start.logical, end.logical)), out = {};
+    var first = bars[a] && dayNumber(bars[a].date), last = bars[b] && dayNumber(bars[b].date);
+    if (first != null && last != null && last > first) out.days = last - first;
+    for (var i = Math.max(0, a); i <= Math.min(b, bars.length - 1); i++) {
+      var volume = bars[i].volume;
+      if (volume != null && isFinite(volume)) out.volume = (out.volume || 0) + Number(volume);
+    }
+    return out;
+  }
+  function measureVolumeText(v) {
+    if (v >= 1e8) return (v / 1e8).toFixed(2) + '억';
+    if (v >= 1e4) return global.NineUI.number(v / 1e4, {round:true}) + '만';
+    return global.NineUI.number(v, {round:true});
+  }
+
+  // range: measureRange 결과. prices=true면 가격축에 표를 못 그리는 화면이라 시작·끝 가격을 글자로 넣는다.
+  function measureLabelLines(m, start, end, range, prices) {
+    var sign = m.pct >= 0 ? '+' : '-', info = [];
+    var lines = [sign + measurePriceText(Math.abs(m.diff)) + ' (' + sign + Math.abs(m.pct).toFixed(2) + '%)'];
+    if (prices) lines.push(measurePriceText(start.price) + ' → ' + measurePriceText(end.price));
+    if (m.bars != null) info.push(m.bars + '봉');
+    if (range && range.days) info.push(range.days + '일');
+    if (m.bars > 0) info.push('봉당 ' + sign + Math.abs(m.pct / m.bars).toFixed(2) + '%');
+    if (info.length) lines.push(info.join(' · '));
+    if (range && range.volume > 0) lines.push('거래량 ' + measureVolumeText(range.volume));
     return lines;
   }
 
@@ -299,9 +331,11 @@
   }
 
   // ---- 그리기 색(2026-12-21) ----
-  // 도구(직선·연필·동그라미·박스·가로선)마다 색을 따로 기억한다(브라우저 저장 'nine-drawing-colors'). 그린 도형은 그 색을 도형에 담아 저장한다
-  // (서버 저장: 도형·가로선의 color, 연필은 pathColors). 색이 없는 예전 도형은 기본색(박스는 남보라)으로 그린다.
+  // 도구(직선·형광펜·동그라미·박스·가로선)마다 색을 따로 기억한다(브라우저 저장 'nine-drawing-colors'). 그린 도형은 그 색을 도형에 담아 저장한다
+  // (서버 저장: 도형·가로선의 color, 형광펜은 pathColors). 색이 없는 예전 도형은 기본색(박스는 남보라)으로 그린다.
   var COLOR_KEY = 'nine-drawing-colors', OLD_COLOR_KEY = 'nine-drawing-color';
+  // 2026-12-27 사용자 요청: 연필 → 형광펜. 내부 이름 'pencil'과 저장 형식(paths)은 그대로 두어 예전 그림도 열린다.
+  var MARKER = { color: '#facc15', alpha: 0.42, width: 12 };
   var COLOR_TOOLS = ['line', 'pencil', 'circle', 'box', 'hline'];
   var KIND_TOOL = { lines: 'line', paths: 'pencil', circles: 'circle', boxes: 'box', hlines: 'hline' };
   // 색 칩 모양은 이 모듈이 직접 넣는다. 예전엔 dashboard-enhancements.css에 있어 그 파일을 안 읽는 화면(선물 등)에서 빈 네모로 보였다.
@@ -369,7 +403,7 @@
     var toolColors = loadToolColors();
     var syncToolColors = null;   // 색 칩·도구 단추의 색 표시를 현재 도구에 맞춘다(아래 색 칩 연결에서 채움)
     // 도형·도구의 색. 도형에 색이 없으면 예전 모양대로(박스는 남보라, 나머지는 기본 빨강).
-    function defaultColor(tool) { return tool === 'box' ? '#6366f1' : style.stroke; }
+    function defaultColor(tool) { return tool === 'box' ? '#6366f1' : tool === 'pencil' ? MARKER.color : style.stroke; }
     function toolColor(tool) { return toolColors[tool] || defaultColor(tool); }
     function shapeColor(item, tool) { return validColor(item && item.color) || defaultColor(tool); }
     // 매입가(2026-12-18): 버튼을 누르면 금액 입력창이 뜨고, 분할매수 최대 5개를 빨간 점선으로 왼쪽에 표시한다. 종목별 브라우저 저장(주기와 무관).
@@ -547,16 +581,22 @@
       frame = global.requestAnimationFrame(function () { frame = 0; redraw(); });
     }
 
-    function strokePath(ctx, points, color, width) {
-      var started = false;
-      ctx.beginPath();
+    function strokeMarker(ctx, points, color) {
+      // 점은 봉 위치에 붙어 저장되므로 그대로 이으면 봉마다 계단이 진다. 같은 x의 점은 평균 하나로 모으고 중간점 곡선으로 잇는다.
+      var dots = [], count = 1;
       points.forEach(function (point) {
-        var c = coord(point);
+        var c = coord(point), last = dots[dots.length - 1];
         if (!c) return;
-        if (!started) { ctx.moveTo(c.x, c.y); started = true; } else ctx.lineTo(c.x, c.y);
+        if (last && Math.abs(last.x - c.x) < 0.5 && Math.abs(last.y - c.y) < MARKER.width) { count++; last.y += (c.y - last.y) / count; }
+        else { dots.push({ x: c.x, y: c.y }); count = 1; }
       });
-      if (!started) return false;
-      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+      if (!dots.length) return false;
+      ctx.beginPath(); ctx.moveTo(dots[0].x, dots[0].y);
+      for (var i = 1; i < dots.length - 1; i++) ctx.quadraticCurveTo(dots[i].x, dots[i].y, (dots[i].x + dots[i + 1].x) / 2, (dots[i].y + dots[i + 1].y) / 2);
+      ctx.lineTo(dots[dots.length - 1].x, dots[dots.length - 1].y);
+      // 한 획을 한 번에 칠해 겹친 자리도 진해지지 않고 아래 봉이 비친다.
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = rgba(color, MARKER.alpha); ctx.lineWidth = MARKER.width; ctx.stroke(); ctx.restore();
       return true;
     }
 
@@ -564,7 +604,7 @@
       var stroke = toolColor(d.mode);
       d.paths.forEach(function (orig) {
         var path = drawingPreview(orig);
-        if (Array.isArray(path) && path.length >= 2) strokePath(ctx, path, shapeColor(orig, 'pencil'), 2);
+        if (Array.isArray(path) && path.length >= 2) strokeMarker(ctx, path, shapeColor(orig, 'pencil'));
       });
       d.lines.forEach(function (line) {
         line = drawingPreview(line);
@@ -649,7 +689,17 @@
           ctx.restore();
         }
       }
-      // 측정: 끝난 측정과 끄는 중인 미리보기. 시작점에서 가로 점선, 끝점 x 에 세로 자(눈금 양끝 표시), 오른쪽(가장자리면 왼쪽)에 % 라벨.
+      // 자(2026-12-27 사용자 요청, 토스 모양): 잰 구간을 옅은 면으로 칠하고 가운데에 세로·가로 화살표, 진행 방향 끝에 색 바탕 설명을 둔다.
+      // 가격축에는 시작·끝 가격 표와 띠를 그린다.
+      function arrow(x1, y1, x2, y2) {
+        var len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 2) return;
+        var ux = (x2 - x1) / len, uy = (y2 - y1) / len, h = Math.min(6, len / 2);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.moveTo(x2 - ux * h - uy * h, y2 - uy * h + ux * h); ctx.lineTo(x2, y2); ctx.lineTo(x2 - ux * h + uy * h, y2 - uy * h - ux * h);
+        ctx.stroke();
+      }
+      var plotW = chart.timeScale().width ? chart.timeScale().width() : width, axisW = width - plotW;
       // 시간·가격 좌표(종목분석)는 logical 이 없어 봉 수가 빠졌다. 고가·저가 붙이기와 같은 방식(date === time)으로 봉 위치를 찾아 채운다.
       function withBarIndex(p) {
         if (!p || p.logical != null || p.time == null) return p;
@@ -668,24 +718,36 @@
         if (ma && mb && mm) {
           var down = mm.pct < 0, mcolor = down ? '#2563eb' : '#dc2626';
           ctx.save();
-          ctx.strokeStyle = mcolor; ctx.fillStyle = mcolor; ctx.lineWidth = 1.5;
-          ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(ma.x, ma.y); ctx.lineTo(mb.x, ma.y); ctx.stroke(); ctx.setLineDash([]);
-          ctx.beginPath(); ctx.moveTo(mb.x, ma.y); ctx.lineTo(mb.x, mb.y); ctx.stroke();
-          var tick = down ? -6 : 6;
-          ctx.beginPath(); ctx.moveTo(mb.x - 5, mb.y + tick); ctx.lineTo(mb.x, mb.y); ctx.lineTo(mb.x + 5, mb.y + tick); ctx.stroke();
-          [ma, mb].forEach(function (pt) { ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2); ctx.fill(); });
-          var lines = measureLabelLines(mm, measureShown.start, measureShown.end);
+          var left = Math.min(ma.x, mb.x), top = Math.min(ma.y, mb.y), boxW = Math.abs(mb.x - ma.x), boxH = Math.abs(mb.y - ma.y);
+          var onAxis = axisW >= 30, font = ' Pretendard Variable, Pretendard, sans-serif';
+          ctx.save(); ctx.beginPath(); ctx.rect(0, 0, plotW, bounds.h || 400); ctx.clip();
+          ctx.fillStyle = rgba(mcolor, 0.16); ctx.fillRect(left, top, Math.max(1, boxW), Math.max(1, boxH));
+          ctx.strokeStyle = mcolor; ctx.lineWidth = 1.25;
+          arrow(left + boxW / 2, ma.y, left + boxW / 2, mb.y);
+          arrow(ma.x, top + boxH / 2, mb.x, top + boxH / 2);
+          ctx.restore();
+          if (onAxis) {
+            ctx.fillStyle = rgba(mcolor, 0.16); ctx.fillRect(plotW, top, axisW, boxH);
+            ctx.font = '600 11px' + font; ctx.textBaseline = 'middle';
+            [[ma, measureShown.start], [mb, measureShown.end]].forEach(function (row) {
+              ctx.fillStyle = mcolor; ctx.fillRect(plotW, row[0].y - 9, axisW, 18);
+              ctx.fillStyle = '#fff'; ctx.fillText(measurePriceText(row[1].price), plotW + 6, row[0].y + 0.5, axisW - 8);
+            });
+          }
+          var fromBar = withBarIndex(measureShown.start), toBar = withBarIndex(measureShown.end);
+          var lines = measureLabelLines(mm, fromBar, toBar, measureRange(d.bars, fromBar, toBar), !onAxis);
           if (numbered) lines[0] = '#' + (mi + 1) + '  ' + lines[0];
-          var lw = 0;
-          lines.forEach(function (t, i) { ctx.font = (i === 0 ? '800 14px' : '600 11px') + ' Pretendard Variable, Pretendard, sans-serif'; lw = Math.max(lw, ctx.measureText(t).width); });
-          var bw2 = lw + 14, bh2 = 8 + 18 + (lines.length - 1) * 14;
-          var bx2 = mb.x + 10 + bw2 > width ? mb.x - 10 - bw2 : mb.x + 10;
-          var by2 = Math.max(4, Math.min((bounds.h || 400) - bh2 - 4, (ma.y + mb.y) / 2 - bh2 / 2));
+          var lineFont = function (i) { return (i === 0 ? '700 13px' : '600 12px') + font; }, lw = 0;
+          lines.forEach(function (t, i) { ctx.font = lineFont(i); lw = Math.max(lw, ctx.measureText(t).width); });
+          var bw2 = lw + 20, bh2 = 12 + lines.length * 18;
+          var bx2 = Math.max(4, Math.min(plotW - bw2 - 4, left + boxW / 2 - bw2 / 2));
+          var by2 = Math.max(4, Math.min((bounds.h || 400) - bh2 - 4, down ? top + boxH + 8 : top - bh2 - 8));
           if (item.src) item.src._label = { x1: bx2, x2: bx2 + bw2, y1: by2, y2: by2 + bh2 };
-          ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fillRect(bx2, by2, bw2, bh2);
-          ctx.strokeStyle = mcolor; ctx.lineWidth = 1; ctx.strokeRect(bx2, by2, bw2, bh2);
-          ctx.fillStyle = mcolor; ctx.textBaseline = 'top';
-          lines.forEach(function (t, i) { ctx.font = (i === 0 ? '800 14px' : '600 11px') + ' Pretendard Variable, Pretendard, sans-serif'; ctx.fillText(t, bx2 + 7, i === 0 ? by2 + 5 : by2 + 24 + (i - 1) * 14 - 4); });
+          ctx.fillStyle = rgba(mcolor, 0.92); ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(bx2, by2, bw2, bh2, 5); else ctx.rect(bx2, by2, bw2, bh2);
+          ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+          lines.forEach(function (t, i) { ctx.font = lineFont(i); ctx.fillText(t, bx2 + bw2 / 2, by2 + 15 + i * 18); });
           ctx.restore();
         }
       });
@@ -708,7 +770,7 @@
           if (style.previewDash) ctx.setLineDash([]);
         }
       }
-      if (d.activePath && d.activePath.length > 1) strokePath(ctx, d.activePath, stroke, 2);
+      if (d.activePath && d.activePath.length > 1) strokeMarker(ctx, d.activePath, stroke);
     }
 
     // ---- 도구 상태·단추 ----
@@ -1175,7 +1237,7 @@
   global.NineChartDrawing = {
     shapeAt:shapeAt, attach: attach, loadShapes: loadShapes, writeShapesLocal: writeShapesLocal,
     anchoredFromXY: anchoredFromXY, anchoredToXY: anchoredToXY,
-    measureMetrics: measureMetrics, measureLabelLines: measureLabelLines, snapToBarExtreme: snapToBarExtreme,   // 측정 도구(검증용으로도 내보낸다)
+    measureMetrics: measureMetrics, measureLabelLines: measureLabelLines, measureRange: measureRange, snapToBarExtreme: snapToBarExtreme,   // 측정 도구(검증용으로도 내보낸다)
     // 계정 저장 부품(검증·점검용)
     _sync: { state: drawingSync, schedulePush: scheduleDrawingPush, pull: pullDrawings, push: pushDrawings, payload: drawingsPayload, thin: thinDrawingPath, flush: flushPendingDrawings }
   };

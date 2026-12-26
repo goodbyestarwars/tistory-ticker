@@ -34,11 +34,19 @@ class MeasureMathTest(unittest.TestCase):
             {'fn': 'lines', 'start': {'price': 8835, 'logical': 1}, 'end': {'price': 6480, 'logical': 52}},
             {'fn': 'lines', 'start': {'price': 100.5, 'logical': 5}, 'end': {'price': 150.75, 'logical': 8}},
             {'fn': 'lines', 'start': {'price': 200}, 'end': {'price': 100}}])
-        self.assertEqual(down, ['-26.66%', '8,835 → 6,480 (-2,355)', '51봉 · 봉당 -0.52%'])
-        self.assertEqual(up[2], '3봉 · 봉당 +16.67%')                          # 봉당 평균 = 변화율 / 봉 수
-        self.assertEqual(up[0], '+50.00%')
-        self.assertEqual(up[1], '100.5 → 150.75 (+50.25)')
-        self.assertEqual(nobars, ['-50.00%', '200 → 100 (-100)'])             # 봉 수를 모르면 줄을 뺀다
+        self.assertEqual(down, ['-2,355 (-26.66%)', '51봉 · 봉당 -0.52%'])
+        self.assertEqual(up, ['+50.25 (+50.00%)', '3봉 · 봉당 +16.67%'])       # 봉당 평균 = 변화율 / 봉 수
+        self.assertEqual(nobars, ['-100 (-50.00%)'])                          # 봉 수를 모르면 줄을 뺀다
+
+    def test_ruler_days_and_volume_use_real_bars_only(self):
+        bars = [{'date': '2026-12-0%d' % (i + 1), 'volume': 10000 * (i + 1)} for i in range(5)]
+        inside, beyond, lines = run([
+            {'fn': 'range', 'bars': bars, 'start': {'logical': 3}, 'end': {'logical': 1}},
+            {'fn': 'range', 'bars': bars, 'start': {'logical': 3}, 'end': {'logical': 40}},     # 오른쪽 빈 곳: 날짜는 추정하지 않는다
+            {'fn': 'lines', 'bars': bars, 'prices': True, 'start': {'price': 100, 'logical': 1}, 'end': {'price': 110, 'logical': 3}}])
+        self.assertEqual(inside, {'days': 2, 'volume': 90000})
+        self.assertEqual(beyond, {'volume': 90000})
+        self.assertEqual(lines, ['+10 (+10.00%)', '100 → 110', '2봉 · 2일 · 봉당 +5.00%', '거래량 9만'])
 
 
 class SnapTest(unittest.TestCase):
@@ -83,10 +91,10 @@ class WiringTest(unittest.TestCase):
 class VerticalLabelAndCompactToolbarTest(unittest.TestCase):
     """2026-10-19: 측정 도구 이름과 작은 차트 도구 버튼."""
 
-    def test_button_label_is_measure(self):
-        for name in ('stock-search.js',):  # 2026-12-20 종목분석 큰 차트 제거 - 측정 버튼은 차트 화면에만
+    def test_button_label_is_ruler(self):
+        for name in ('stock-search.js',):  # 2026-12-20 종목분석 큰 차트 제거 - 자 버튼은 차트 화면에만
             src = open(os.path.join(ROOT, 'js', name), encoding='utf-8').read()
-            self.assertIn('>측정</button>', src)
+            self.assertIn("RULER_ICON + '자</button>'", src)
             self.assertNotIn('>세로</button>', src)
 
     def test_compact_rule_is_in_np_layer_and_covers_common_chart_toolbars(self):

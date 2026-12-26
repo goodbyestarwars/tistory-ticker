@@ -239,7 +239,7 @@
         + '<button type="button" class="kf-draw-toggle kf-circle-toggle" aria-pressed="false" title="왼쪽 위에서 오른쪽 아래로 끌면 동그라미가 완성됩니다.">동그라미</button>'
         + '<button type="button" class="kf-draw-toggle kf-box-toggle" aria-pressed="false" title="끌어서 박스를 그리면 이름을 입력할 수 있습니다.">박스</button>'
         + '<button type="button" class="kf-draw-toggle kf-hline-toggle" aria-pressed="false" title="차트를 누르면 가로선이 생기고, 선을 끌면 이동합니다.">가로선</button>'
-        + '<button type="button" class="kf-draw-toggle kf-pencil-toggle" aria-pressed="false" title="누른 채로 움직여 자유롭게 그립니다.">연필</button>'
+        + '<button type="button" class="kf-draw-toggle kf-pencil-toggle" aria-pressed="false" title="누른 채로 움직여 형광펜처럼 굵고 비치게 칠합니다.">형광펜</button>'
         + '<button type="button" class="kf-draw-clear" title="그린 도형을 모두 지웁니다.">지우기</button></div>'
         + '</div>';
       // 2026-12-24 사용자 요청: 차트별 숨기기 버튼 제거(예전에 접어 둔 저장값도 쓰지 않는다).
@@ -615,7 +615,7 @@
 
   // 2026-10-16 사용자 요청: 그리기 도구를 공통 차트(js/chart-drawing.js)와 같게 - 끌어서 그리는 직선·동그라미·박스·가로선·연필.
   // 이 화면 전용 클릭-클릭 구현은 걷어 내고 공통 엔진(NineChartDrawing.attach)을 지연 로드해 붙인다. 저장 키·옛 저장값({lines, circles})은 그대로 읽는다.
-  var CHART_CORE_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/chart-core.js?v=20261204-study-colors';
+  var CHART_CORE_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/chart-core.js?v=20261227-marker';
 
   function loadChartDrawing() {
     var loads = global.__nineChartLoads = global.__nineChartLoads || {};

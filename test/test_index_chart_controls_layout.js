@@ -19,7 +19,7 @@ function renderIndexControls() {
   assert(from !== -1 && to > from, 'index chart markup found');
   const expr = js.slice(from + "panel.innerHTML = ".length, to);
   const makeHtml = new Function('row', 'item', 'signClass', 'escapeHtml', 'fmtSignedPct',
-    'indexStudies', 'indexWaveState', 'window', 'maToggleHtml', 'return ' + expr + ';');
+    'indexStudies', 'indexWaveState', 'window', 'maToggleHtml', 'RULER_ICON', 'return ' + expr + ';');
   return makeHtml(
     { code: 'NASDAQ_INDEX', name: '나스닥' },
     { price: 26424.82, change_rate: -0.02, updated_at: '2026-10-21T06:30:53Z' },
@@ -29,7 +29,8 @@ function renderIndexControls() {
     { cloud: false, bollinger: false, sr: false },
     { enabled: true, level: 'medium', trend: false }, {},
     // 이동평균선 체크는 종목 차트와 같은 공통 maToggleHtml 이 만든다(아래에서 실제 함수 존재를 확인).
-    attr => '<label data-study-detail="ma"><input type="checkbox" ' + attr + ' checked /> 이동평균선</label>'
+    attr => '<label data-study-detail="ma"><input type="checkbox" ' + attr + ' checked /> 이동평균선</label>',
+    '<svg></svg>'
   );
 }
 
@@ -43,7 +44,7 @@ test('toolbar really has two contained rows, saved controls and no missing tools
   const c = html.indexOf('class="ss-index-chart"');
   assert(a < b && b < c, 'timeframe/actions first; indicators second; chart below');
   for (const label of ['일봉', '주봉', '월봉', '분봉', '직선', '동그라미', '박스',
-    '가로선', '측정', '연필', '지우기', '이동평균선', '일목균형표(구름) 표시',
+    '가로선', '자', '형광펜', '지우기', '이동평균선', '일목균형표(구름) 표시',
     '볼린저 밴드', '지지·저항 표시', '파동 분석', '추세선', '거래량 배수 표시', '매물대 표시', '거래량·가격 흔적']) {
     assert(html.includes(label), 'missing control: ' + label);
   }

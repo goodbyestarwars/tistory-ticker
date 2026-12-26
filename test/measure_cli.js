@@ -9,7 +9,8 @@ const input = JSON.parse(process.argv[2]);
 const series = { priceToCoordinate: (p) => 1000 - p };
 const out = input.map((c) => {
   if (c.fn === 'metrics') return D.measureMetrics(c.start, c.end);
-  if (c.fn === 'lines') return D.measureLabelLines(D.measureMetrics(c.start, c.end), c.start, c.end);
+  if (c.fn === 'lines') return D.measureLabelLines(D.measureMetrics(c.start, c.end), c.start, c.end, D.measureRange(c.bars, c.start, c.end), c.prices);
+  if (c.fn === 'range') return D.measureRange(c.bars, c.start, c.end);
   if (c.fn === 'snap') return D.snapToBarExtreme({ bars: c.bars, series }, c.point, c.y, c.tol);
   return null;
 });
