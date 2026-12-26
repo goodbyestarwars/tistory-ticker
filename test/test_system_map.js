@@ -6,7 +6,7 @@ win.window = win;
 const ctx = vm.createContext(Object.assign(win, { console, URL, Date, Intl, isFinite, setInterval, clearInterval }));
 vm.runInContext(read('js/system-health.js'), ctx);
 vm.runInContext(read('js/system-map.js'), ctx);
-const { NODES, EDGES, FLOWS, WIDE, TALL, DETAIL, buildLive } = win.SystemMap._model;
+const { NODES, EDGES, FLOWS, WIDE, TALL, DETAIL, buildLive, broken } = win.SystemMap._model;
 
 for (const L of [WIDE, TALL]) {
   assert.deepStrictEqual(Object.keys(L.pos).sort().join(), Object.keys(NODES).sort().join(), '두 배치에 모든 블록이 있어야 한다');
@@ -34,5 +34,14 @@ assert.strictEqual(live.jobs.state, '지연');
 assert.strictEqual(live.jobs.metric, '1/2 정상');
 assert.strictEqual(live.runner.state, '주의');
 assert.strictEqual(live.telegram.state, '확인 안 함');
+// 끊긴 선은 서버가 응답하지 않을 때만. 서버 안 서비스 하나의 실패는 블록 상태로만 알린다.
+const srv = (id, state) => ({ id, name: id, state, notes: ['실패한 서비스: x.service'], report: null });
+const failedUnit = buildLive({ system: { asOf: '2026-12-27T06:00:00+09:00', sources: [], schedules: { jobs: [{ name: 'a', state: '오류' }] } },
+  servers: { servers: [srv('9pay', '오류'), srv('google-gcp', '오류'), srv('google-mcp', '멈춤')] } });
+assert.strictEqual(failedUnit.api.state, '오류', '서비스 실패는 블록에 계속 표시한다');
+for (const id of ['apiBrowser', 'apiDb', 'hubApi', 'oracleRunner', 'githubRunner']) assert(!broken(id, failedUnit), id + ' 서비스 실패만으로 끊긴 선이 되면 안 된다');
+assert(broken('claudeMcp', failedUnit), '보고가 멈춘 서버는 끊긴 선');
+assert(broken('apiBrowser', down), 'API가 응답하지 않으면 끊긴 선');
+assert(broken('kisHub', live), '외부 연결 멈춤은 끊긴 선');
 assert(!/�/.test(read('js/system-map.js') + read('css/system-map.css')));
 console.log('구성도 검사 통과');

@@ -184,9 +184,13 @@
   function inFlow(id) { var f = current(); return !f.steps || f.steps.some(function (s) { return s.e.indexOf(id) >= 0; }); }
   function current() { return FLOWS.filter(function (f) { return f.id === state.flow; })[0]; }
   // 상대 서버·API 자체가 멈춘 경우만 끊긴 선으로 그린다. 예약 작업 하나의 오류나 DB 기준일 지연은 통신 끊김이 아니다.
-  function broken(id) {
-    var e = EDGES[id];
-    return [e.from, e.to].some(function (n) { return ['db', 'jobs', 'hub', 'github', 'pages'].indexOf(n) < 0 && cls((state.live[n] || {}).state) === 'bad'; });
+  // 우리 서버 블록(api·runner·mcp)은 buildLive가 정한 down만 본다. 실패한 서비스로 '오류'가 돼도 서버가 응답하면 선은 잇는다.
+  function broken(id, from) {
+    var e = EDGES[id], all = from || state.live;
+    return [e.from, e.to].some(function (n) {
+      var live = all[n] || {};
+      return ['db', 'jobs', 'hub', 'github', 'pages'].indexOf(n) < 0 && (live.down === undefined ? cls(live.state) === 'bad' : live.down);
+    });
   }
 
   function reduced() { return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches); }
@@ -288,6 +292,7 @@
     live.hub = fromRows([get('kis_ws')], rt ? '보는 화면 ' + rt.subscribers : '');
     live.api = d ? fromRows([{ name: 'API 응답', state: '정상', text: '서버 기준 ' + U.kst(d.asOf) + ' · 시작 ' + U.kst(d.deploy && d.deploy.processStartedAt) }].concat(serverRows(orc)), orc && orc.report ? '메모리 ' + pct(orc.report.memTotal, orc.report.memAvailable) : '응답 중')
       : { state: res.systemError ? '오류' : '미확인', metric: '', rows: [{ name: 'API 응답', state: '오류', text: res.systemError || '' }] };
+    live.api.down = !d && !!res.systemError;
     var size = files.reduce(function (n, f) { return n + (f.sizeBytes || 0); }, 0), main = files.filter(function (f) { return /\.db$/.test(f.name); });
     live.db = d ? fromRows([{ name: '원천 DB', state: d.error ? '오류' : '정상', text: d.error || (files.length ? main.length + '개 · ' + U.bytes(size) : '열림') }, get('daily_prices'), get('investor_flow_daily'), get('scan_hits')], files.length ? U.bytes(size) : '') : { state: '미확인', rows: [] };
     var jobs = ((d && d.schedules && d.schedules.jobs) || []).map(function (j) { return { name: j.name, state: j.state, text: '성공 ' + U.kst(j.lastSuccessAt) + (j.nextRunAt ? ' · 다음 ' + U.kst(j.nextRunAt) : '') }; });
@@ -300,6 +305,7 @@
     [['runner', 'google-gcp'], ['mcp', 'google-mcp']].forEach(function (p) {
       var s = sv[p[1]];
       live[p[0]] = s ? { state: s.state, metric: s.report ? '메모리 ' + pct(s.report.memTotal, s.report.memAvailable) : '', rows: serverRows(s) } : { state: '미확인', rows: [] };
+      live[p[0]].down = !!s && s.state === '멈춤';
     });
     Object.keys(NODES).forEach(function (id) { if (!live[id]) live[id] = { state: '확인 안 함', metric: '', rows: [] }; });
     return live;
@@ -396,6 +402,6 @@
   }
   function update(res) { state.res = res; if (state.shown) apply(state.root, res); }
 
-  global.SystemMap = { init: init, visible: visible, update: update, _model: { NODES: NODES, EDGES: EDGES, FLOWS: FLOWS, WIDE: WIDE, TALL: TALL, DETAIL: DETAIL, buildLive: buildLive } };
+  global.SystemMap = { init: init, visible: visible, update: update, _model: { NODES: NODES, EDGES: EDGES, FLOWS: FLOWS, WIDE: WIDE, TALL: TALL, DETAIL: DETAIL, buildLive: buildLive, broken: broken } };
   if (global.SystemHealth && global.SystemHealth.attachMap) global.SystemHealth.attachMap(global.SystemMap);
 })(window);

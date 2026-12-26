@@ -644,7 +644,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261226-one-1'; healthJs.setAttribute('data-auto-trader-page', '1');
     healthJs.onerror = function () { healthMount.textContent = '시스템 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     healthJs.onload = function () {
-      var mapJs = document.createElement('script'); mapJs.src = base + 'js/system-map.js?v=20261227-idle';
+      var mapJs = document.createElement('script'); mapJs.src = base + 'js/system-map.js?v=20261227-line';
       mapJs.onerror = function () { var box = document.getElementById('system-map'); if (box) box.textContent = '구성도를 불러오지 못했습니다. 상세 표는 볼 수 있습니다.'; };
       document.body.appendChild(mapJs);
     };
