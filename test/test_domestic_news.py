@@ -461,6 +461,22 @@ class NaverStockNewsTests(unittest.TestCase):
         self.assertEqual(len(domestic_news._merge([search, later], 25)), 2)
         self.assertEqual(len(domestic_news._merge([finance], 25)), 1)
 
+    def test_same_article_is_shown_once_when_naver_cuts_the_title(self):
+        def pair(cut_a, cut_b, pub_b='2026-12-26T14:00:00+09:00'):
+            return [{'title': cut_a, 'link': 'https://www.mk.co.kr/article/1', 'source': 'mk.co.kr', 'kind': 'news',
+                     'pubDate': 'Sat, 26 Dec 2026 14:00:00 +0900', 'relevance': 'market'},
+                    {'title': cut_b, 'link': 'https://n.news.naver.com/mnews/article/009/1', 'source': '매일경제', 'kind': 'news',
+                     'pubDate': pub_b, 'relevance': 'direct'}]
+        full = '삼성전자 절반밖에 못 버는데 시총은 ‘맞짱’…도대체 뭐지? 마이크론'
+        cut = '삼성전자 절반밖에 못 버는데 시총은 ‘맞짱’…도대체 뭐지? 마이크...'
+        shorter = '삼성전자 절반밖에 못 버는데 시총은 ‘맞짱’…도대체...'
+        out = domestic_news._merge(pair(full, cut), 25)
+        self.assertEqual([(i['source'], i['title']) for i in out], [('매일경제', full)])
+        self.assertEqual([i['title'] for i in domestic_news._merge(pair(shorter, cut), 25)], [cut])   # 둘 다 잘린 경우
+        self.assertEqual(len(domestic_news._merge(pair(full, '삼성전자...'), 25)), 2)                   # 앞부분이 너무 짧음
+        self.assertEqual(len(domestic_news._merge(pair(full, '삼성전자 절반밖에 못 버는데 시총은 ‘맞짱’'), 25)), 2)   # 잘린 표시 없음
+        self.assertEqual(len(domestic_news._merge(pair(full, cut, '2026-12-26T18:00:00+09:00'), 25)), 2)
+
     def test_merge_prefers_direct_relevance_for_same_outlet_same_headline(self):
         a = {'title': 'A사 실적', 'link': 'https://x.kr/1', 'source': 'x.kr', 'pubDate': '2026-11-04T12:00:00+09:00', 'kind': 'news', 'relevance': 'direct'}
         b = {'title': 'A사 실적', 'link': 'https://x.kr/2', 'source': 'x.kr', 'pubDate': '2026-11-04T12:05:00+09:00', 'kind': 'news', 'relevance': 'body'}
