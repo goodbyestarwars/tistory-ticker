@@ -41,6 +41,10 @@ LEADER_CAPABILITY = 'leader-pullback-v1'
 # 2026-11-29 추가 계좌(일반·ISA 등) 수동 주문: 기본 읽기 전용, [주문 허용] 버튼으로 오늘(KST)만 켠다(에이전트가 날짜 기록, 자정 자동 해제).
 ACCOUNT_ACTIONS = ('account-grant', 'account-revoke')
 EXTRA_CAPABILITY = 'extra-account-orders-v1'
+# 2026-12-26 사용자 지시: [주문 허용(오늘만)] 하나로 자동매매·일반·ISA의 수동 주문과 손절·익절을 함께 켜고 끈다.
+# 이 값을 올리지 않는 예전 에이전트에는 기존 방식(추가 계좌별 허용, 자동매매 계좌는 허용 없이 주문)을 유지한다.
+PERMIT_CAPABILITY = 'order-permit-all-v1'
+PERMIT_ALL = '*'
 ACTIONS = ('start', 'stop', 'hold', 'resume') + TARGET_ACTIONS + POSITION_ACTIONS + ACCOUNT_ACTIONS + (LEADER_ACTION,)
 HOLD_SCOPE = 'buy'            # 신규 매수만 보류한다. 보유분 청산 점검은 막지 않는다.
 HOLD_CAPABILITY = 'hold'      # 에이전트가 snapshot.capabilities에 이 값을 올려야 hold/resume을 접수한다.
@@ -237,6 +241,15 @@ def _manual_time_gate(now):
         raise ControlError(409, '수동 주문은 평일 09:00~15:00에만 가능합니다.')
 
 
+def _permit_gate(snapshot, now):
+    """모든 계좌 공통 '오늘 주문 허용'. 에이전트가 오늘 날짜로 켜졌다고 보고했을 때만 통과한다."""
+    if PERMIT_CAPABILITY not in (snapshot.get('capabilities') or []):
+        return
+    permit = (snapshot.get('flags') or {}).get('orderPermit')
+    if not isinstance(permit, dict) or permit.get('on') is not True or permit.get('day') != now.date().isoformat():
+        raise ControlError(409, '오늘 주문 허용이 꺼져 있습니다. 먼저 [주문 허용(오늘만)]을 누르세요.')
+
+
 def _extra_account(snapshot, label, now):
     for row in sanitize_accounts(snapshot.get('accounts'), now):
         if row['label'] == label:
@@ -254,6 +267,14 @@ def _extra_ready(snapshot, now, capability):
 def _extra_grant_command(command, action, params, snapshot, now):
     """account-grant / account-revoke: 해당 계좌 오늘 주문 허용을 켜고 끈다. 끄는 쪽은 시간·상태와 무관하게 접수한다."""
     label = (params or {}).get('acct')
+    if PERMIT_CAPABILITY in (snapshot.get('capabilities') or []):
+        age = _fresh(snapshot, now)
+        if age is None or age > STALE_AFTER_SEC:
+            raise ControlError(409, '에이전트 상태가 지연됐습니다.')
+        if label != PERMIT_ALL:
+            raise ControlError(409, '주문 허용은 모든 계좌 공통으로 바뀌었습니다. 화면을 새로고침하세요.')
+        command.update(acct=PERMIT_ALL, day=now.date().isoformat())
+        return
     _extra_ready(snapshot, now, None)
     if not isinstance(label, str) or not _extra_account(snapshot, label, now):
         raise ControlError(409, '알 수 없거나 조회가 오래된 계좌입니다.')
@@ -307,7 +328,9 @@ def _extra_order_command(command, action, params, snapshot, now):
     acct = _extra_account(snapshot, params.get('acct'), now)
     if not acct or (acct['stale'] and action != 'bracket'):
         raise ControlError(409, '이 계좌의 증권사 조회가 최근 값이 아닙니다.')
-    if action != 'bracket' and not acct.get('granted'):
+    if action != 'bracket':
+        _permit_gate(snapshot, now)
+    if action != 'bracket' and PERMIT_CAPABILITY not in (snapshot.get('capabilities') or []) and not acct.get('granted'):
         raise ControlError(409, '이 계좌는 오늘 주문 허용이 꺼져 있습니다(읽기 전용). 먼저 [주문 허용]을 누르세요.')
     code = params.get('code')
     if not isinstance(code, str) or not re.fullmatch(r'[0-9]{6}', code):
@@ -389,6 +412,7 @@ def queue_command(action, account, now=None, params=None):
                 raise ControlError(409, '에이전트가 이 기능을 지원하지 않거나 상태가 지연됐습니다.')
             if action != 'bracket':
                 _manual_time_gate(now)
+                _permit_gate(snapshot, now)
             acct = sanitize_account(snapshot.get('account'), now)
             if not acct or (acct['stale'] and action != 'bracket'):
                 raise ControlError(409, '증권사 계좌 조회가 최근 값이 아닙니다(장 시간 중 엔진이 갱신).')
@@ -421,6 +445,7 @@ def queue_command(action, account, now=None, params=None):
             if not held and action == 'sell':
                 # 장부 밖(사용자가 직접 산) 증권사 보유 종목: 증권사 기준 잔고의 매도가능 수량 이내만 접수한다.
                 _manual_time_gate(now)
+                _permit_gate(snapshot, now)
                 acct = sanitize_account(snapshot.get('account'), now)
                 broker = [h for h in ((acct or {}).get('holdings') or []) if h.get('code') == code]
                 if not acct or acct['stale'] or not broker:
@@ -440,6 +465,7 @@ def queue_command(action, account, now=None, params=None):
                     if type(qty) is not int or not 1 <= qty <= (held[0].get('qty') or 0):
                         raise ControlError(400, '매도 수량은 보유 수량 이내의 양의 정수여야 합니다.')
                     _manual_time_gate(now)
+                    _permit_gate(snapshot, now)
                     if qty != held[0].get('qty'):
                         raise ControlError(400, '엔진 장부 종목은 전량만 매도할 수 있습니다.')
                     command.update(qty=qty)

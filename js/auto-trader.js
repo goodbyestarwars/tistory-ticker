@@ -949,9 +949,9 @@
         + '<div><small>매입가(평단)</small><b>' + (h.avg > 0 ? fmtPrice(h.avg) + '원' : '—') + '</b></div>'
         + '<div><small>평가 손익률</small><b class="' + (pnl == null ? '' : pnl > 0 ? 'at-up' : pnl < 0 ? 'at-down' : '') + '">' + (pnl == null ? '—' : (pnl > 0 ? '+' : '') + pnl.toFixed(2) + '%') + '</b></div>'
         + (h.locked_qty ? '<div><small>묶임(미체결)</small><b>' + fmtWon(h.locked_qty) + '주</b></div>' : '') + '</section>';
-      if (!canOrderOn(extra)) return html + '<p class="at-note">읽기 전용 계좌입니다. 매도하려면 [주문 허용(오늘만)]을 누르세요.</p>' + orderStatusHtml(c) + '</section>';
+      if (!canOrderOn(extra)) return html + '<p class="at-note">오늘 주문이 꺼져 있습니다. 매도하려면 [주문 허용(오늘만)]을 누르세요.</p>' + orderStatusHtml(c) + '</section>';
     } else if (!canOrderOn(extra)) {
-      return html + '<p class="at-note">읽기 전용 계좌입니다. 주문하려면 [주문 허용(오늘만)]을 누르세요.</p></section>';
+      return html + '<p class="at-note">오늘 주문이 꺼져 있습니다. 주문하려면 [주문 허용(오늘만)]을 누르세요.</p></section>';
     }
     if (buy) return html + orderFormHtml(ac, extra) + orderStatusHtml(c) + '</section>';
     if (capOn('manual-sell-v1') && h.sellable > 0) {
@@ -974,17 +974,25 @@
   // 추가 계좌(2026-11-29): 에이전트가 올린 조회 전용 계좌. 선택하면 잔고·예수금·미체결만 보이고 주문·취소 버튼, 체결내역·자동매매 탭은 자동매매 계좌에서만 쓴다.
   var acctSel = '';
   function extraAccounts(c) { return (c && c.accounts) || []; }
-  // 추가 계좌는 기본 읽기 전용이다. 에이전트가 올린 '오늘 주문 허용(granted)'이 켜진 계좌에서만 주문 버튼을 보인다(서버·에이전트도 다시 검사).
-  function canOrderOn(extra) { return !extra || (capOn('extra-account-orders-v1') && extra.granted === true); }
+  // 2026-12-26 사용자 지시: [주문 허용(오늘만)] 하나가 세 계좌의 수동 주문과 손절·익절을 함께 켜고 끈다(서버·에이전트도 다시 검사).
+  // 이 기능을 올리지 않는 예전 에이전트에서는 계좌별 허용(granted) 방식을 그대로 쓴다.
+  var PERMIT_ALL = '*';
+  function permitAll() { return capOn('order-permit-all-v1'); }
+  function permitOn() { var f = lastControl && lastControl.vm && lastControl.vm.flags; return !!(f && f.orderPermit && f.orderPermit.on === true); }
+  function canOrderOn(extra) {
+    if (extra && !capOn('extra-account-orders-v1')) return false;
+    return permitAll() ? permitOn() : !extra || extra.granted === true;
+  }
   // 매수 폼은 주문 허용 전에도 보여 주고, [지정가 매수] 확인 시 허용을 자동으로 켠다(2026-12-21 사용자 지시). 매도·취소는 기존대로 허용 후에만.
-  function buyFormOn(extra) { return canOrderOn(extra) || (!!extra && capOn('extra-account-orders-v1')); }
+  function buyFormOn(extra) { return !extra || capOn('extra-account-orders-v1'); }
   function permBarHtml(extra) {
-    if (!extra) return '';
-    var on = canOrderOn(extra), unsupported = !capOn('extra-account-orders-v1');
-    return '<div class="at-perm' + (on ? ' is-on' : '') + '"><span class="at-perm-state">' + esc(extra.label) + ' · ' + (on ? '오늘 주문 허용 중 (자정에 자동 해제)' : '읽기 전용') + '</span>'
+    var all = permitAll();
+    if (!extra && !all) return '';
+    var on = canOrderOn(extra), unsupported = !!extra && !capOn('extra-account-orders-v1'), label = all ? PERMIT_ALL : extra.label;
+    return '<div class="at-perm' + (on ? ' is-on' : '') + '"><span class="at-perm-state">' + (all ? '모든 계좌' : esc(extra.label)) + ' · ' + (on ? '오늘 주문 허용 중 (자정에 자동 해제)' : '주문 꺼짐') + '</span>'
       + (unsupported ? '<span class="at-mute">에이전트가 아직 추가 계좌 주문을 지원하지 않습니다.</span>'
-        : on ? '<button type="button" class="at-mini" data-acct-revoke="' + esc(extra.label) + '"' + (orderLocked() ? ' disabled' : '') + '>주문 차단</button>'
-          : '<button type="button" class="at-mini is-buy" data-acct-grant="' + esc(extra.label) + '"' + (orderLocked() ? ' disabled' : '') + '>주문 허용(오늘만)</button>') + '</div>';
+        : on ? '<button type="button" class="at-mini" data-acct-revoke="' + esc(label) + '"' + (orderLocked() ? ' disabled' : '') + '>주문 차단</button>'
+          : '<button type="button" class="at-mini is-buy" data-acct-grant="' + esc(label) + '"' + (orderLocked() ? ' disabled' : '') + '>주문 허용(오늘만)</button>') + '</div>';
   }
   // 현재가는 등락률과 같은 사이트 시세를 쓴다. 증권사 잔고 스냅샷 가격은 장 마감 뒤 오래돼 HTS와 어긋난다(2026-12-22 실계좌 확인). 시세 미수신이면 잔고 값.
   function livePrice(h) {
@@ -1014,7 +1022,7 @@
       + '<h4 class="at-hts-h">보유 잔고</h4>' + brokerBalanceHtml(ac, extra)
       + '<h4 class="at-hts-h">미체결</h4>' + pendingTableHtml(ac, extra) + bracketTableHtml(c, extra) + '</div>'
       + '<aside class="at-hts-side">' + permBarHtml(extra) + '<h4 class="at-hts-h">주문</h4>'
-      + (buyFormOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : '<p class="at-note">읽기 전용 계좌입니다. 주문하려면 위의 [주문 허용(오늘만)]을 누르세요.</p>')
+      + (buyFormOn(extra) ? orderFormHtml(ac, extra) + orderStatusHtml(lastControl) : '<p class="at-note">이 계좌는 아직 웹 주문을 지원하지 않습니다.</p>')
       + '</aside></div></section>';
   }
   function selectedExtra(c) {
@@ -1074,9 +1082,9 @@
     var rows = bracketRows(c, extra);
     if (!rows.length) return '';
     var gap = function (v, base) { return v > 0 && base > 0 ? ' <small class="at-mute">' + pct((v / base - 1) * 100) + '</small>' : ''; };
-    var off = extra && !canOrderOn(extra);
+    var off = !canOrderOn(extra);
     return '<h4 class="at-hts-h">손절·익절 예약</h4>'
-      + (off ? '<p class="at-warn-text">오늘 주문 허용이 꺼져 있어 손절·익절 매도가 나가지 않습니다. 위의 [주문 허용(오늘만)]을 켜 주세요.</p>' : '')
+      + (off ? '<p class="at-warn-text">오늘 주문 허용이 꺼져 있어 손절·익절 매도가 나가지 않습니다. [주문 허용(오늘만)]을 켜 주세요.</p>' : '')
       + '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목</th><th class="n">매수가</th><th class="n">체결/주문</th><th class="n">손절가</th><th class="n">익절가</th><th>상태</th><th>설정</th></tr></thead><tbody>'
       + rows.map(function (b) {
         var attrs = ' data-code="' + esc(b.code) + '"' + (orderLocked() ? ' disabled' : ''), edit = b.state === 'WAIT' || b.state === 'ACTIVE';
@@ -1221,7 +1229,7 @@
     }
     if (acctTab === 'pending') {
       if (!ac) return pendingPanelHtml('미체결', '미체결 주문');
-      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>미체결</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (canOrderOn(extra) ? orderStatusHtml(lastControl) : permBarHtml(extra)) + pendingTableHtml(ac, extra) + bracketTableHtml(c, extra) + '</section>';
+      return '<section class="at-card at-act"><div class="at-hd at-subhead"><h3>미체결</h3><span class="at-sub">' + acctAsOf(ac) + '</span></div>' + (permitAll() || !canOrderOn(extra) ? permBarHtml(extra) : '') + (canOrderOn(extra) ? orderStatusHtml(lastControl) : '') + pendingTableHtml(ac, extra) + bracketTableHtml(c, extra) + '</section>';
     }
     if (acctTab === 'fills') return fillsPanelHtml(c);
     return controlHtml(c) + activityHtml(c.activity) + targetBuyHtml(c);
@@ -1234,7 +1242,7 @@
     var lc = c && c.lastCommand;
     if (!lc || ['buy', 'sell', 'cancel', 'bracket', 'account-grant', 'account-revoke'].indexOf(lc.action) < 0) return '';
     var names = { buy: '지정가 매수', sell: '매도', cancel: '미체결 취소', bracket: '손절·익절 설정', 'account-grant': '주문 허용', 'account-revoke': '주문 차단' }, res = { ACCEPTED: '접수(봇 처리 대기)', DONE: '완료', FAILED: '실패', EXPIRED: '미처리' };
-    return '<p class="at-note">최근 주문 요청: ' + (lc.acct ? esc(lc.acct) + ' ' : '') + esc(names[lc.action]) + (lc.code ? ' ' + esc(lc.code) : '') + ' · ' + esc(res[lc.result] || lc.result || '-')
+    return '<p class="at-note">최근 주문 요청: ' + (lc.acct ? (lc.acct === PERMIT_ALL ? '모든 계좌' : esc(lc.acct)) + ' ' : '') + esc(names[lc.action]) + (lc.code ? ' ' + esc(lc.code) : '') + ' · ' + esc(res[lc.result] || lc.result || '-')
       + (lc.reason ? ' · ' + esc(lc.reason) : '') + '</p>';
   }
   function orderFormHtml(ac, extra) {
@@ -1249,7 +1257,7 @@
       + '<output class="at-target-calc" data-order-calc aria-live="polite">주문가능 ' + (ac && ac.orderable != null ? fmtWon(ac.orderable) + '원' : '확인 안 됨') + '</output>'
       + '<button class="at-mini is-buy" type="submit"' + dis + '>지정가 매수</button></form>'
       + (extra ? '<p class="at-note"><b>' + esc(extra.label) + '</b> 계좌로 주문합니다.</p>' : '')
-      + '<p class="at-note">' + (brOff ? '손절·익절 예약은 자동매매 서버에 반영된 뒤 사용할 수 있습니다.' : '손절·익절은 매수가 체결된 뒤부터 체결된 수량만 감시하고, 가격에 닿으면 시장가로 한 번 매도합니다. 평일 09:00~15:00에만 매도하며' + (extra ? ' 다음 날부터는 그날 [주문 허용]을 켜야 합니다.' : ' 팔릴 때까지 다음 날에도 이어집니다.')) + '</p>'
+      + '<p class="at-note">' + (brOff ? '손절·익절 예약은 자동매매 서버에 반영된 뒤 사용할 수 있습니다.' : '손절·익절은 매수가 체결된 뒤부터 체결된 수량만 감시하고, 가격에 닿으면 시장가로 한 번 매도합니다. 평일 09:00~15:00에만 매도하며' + (extra || permitAll() ? ' 다음 날부터는 그날 [주문 허용]을 켜야 합니다.' : ' 팔릴 때까지 다음 날에도 이어집니다.')) + '</p>'
       + '<p class="at-note">주문가능금액 이내의 지정가 매수만 가능하며 수동 주문은 평일 09:00~15:00에 접수됩니다. 자동매매 시간 규칙(14:00)과 별개입니다.</p>';
   }
   function openOrderModal(spec) {
@@ -1281,18 +1289,16 @@
       }).then(function () { busy = false; refresh(); });
     });
   }
-  // 추가 계좌가 아직 주문 허용이 아니면 허용 명령을 먼저 보내고, 에이전트가 반영할 때까지 상태를 확인한 뒤 주문을 보낸다.
+  // 아직 주문 허용이 아니면 허용 명령을 먼저 보내고, 에이전트가 반영할 때까지 상태를 확인한 뒤 주문을 보낸다.
   function ensureGranted(label) {
-    var extra = label ? selectedExtra(lastControl) : null;
-    if (!extra || extra.granted === true) return Promise.resolve();
-    return controlRequest('/autotrader/command', { action: 'account-grant', acct: label }).then(function () {
+    if (canOrderOn(label ? selectedExtra(lastControl) : null)) return Promise.resolve();
+    return controlRequest('/autotrader/command', { action: 'account-grant', acct: permitAll() ? PERMIT_ALL : label }).then(function () {
       var tries = 0;
       return new Promise(function (resolve, reject) {
         (function poll() {
           controlRequest('/autotrader/status').then(function (c) {
             lastControl = c;
-            var ex = selectedExtra(c);
-            if (ex && ex.granted === true) return resolve();
+            if (canOrderOn(label ? selectedExtra(c) : null)) return resolve();
             if (++tries >= 12) return reject(new Error('grant-timeout'));
             setTimeout(poll, 2000);
           }).catch(reject);
@@ -1317,11 +1323,15 @@
     root.querySelectorAll('[data-acct-grant]').forEach(function (b) {
       b.addEventListener('click', function () {
         var label = b.getAttribute('data-acct-grant');
-        if (global.confirm(label + ' 계좌의 수동 주문을 오늘 자정까지 허용합니다.\n실계좌로 매수·매도·취소가 나갈 수 있습니다. 허용할까요?')) sendAcctCommand({ action: 'account-grant', acct: label });
+        if (global.confirm((label === PERMIT_ALL ? '모든 계좌(자동매매·' + extraAccounts(lastControl).map(function (a) { return a.label; }).join('·') + ')의 수동 주문과 손절·익절 매도를' : label + ' 계좌의 수동 주문을') + ' 오늘 자정까지 허용합니다.\n실계좌로 매수·매도·취소가 나갈 수 있습니다. 허용할까요?')) sendAcctCommand({ action: 'account-grant', acct: label });
       });
     });
     root.querySelectorAll('[data-acct-revoke]').forEach(function (b) {
-      b.addEventListener('click', function () { sendAcctCommand({ action: 'account-revoke', acct: b.getAttribute('data-acct-revoke') }); });
+      b.addEventListener('click', function () {
+        var open = ((lastControl && lastControl.brackets) || []).filter(function (r) { return BRACKET_OPEN.indexOf(r.state) >= 0; }).length;
+        if (permitAll() && open && !global.confirm('손절·익절 예약 ' + open + '건이 남아 있습니다. 차단하면 가격에 닿아도 매도되지 않습니다. 차단할까요?')) return;
+        sendAcctCommand({ action: 'account-revoke', acct: b.getAttribute('data-acct-revoke') });
+      });
     });
     root.querySelectorAll('[data-order-sell]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -1386,6 +1396,7 @@
           openOrderModal({ title: acctTag() + '실계좌 지정가 매수 확인', code: stock.code, name: stock.name,
           lines: fmtPrice(p) + '원 × ' + fmtWon(q) + '주 = <b>' + fmtWon(p * q) + '원</b> (지정가)'
             + (stop || take ? '<br>체결되면 ' + [stop ? '손절 <b>' + fmtPrice(stop) + '원</b>' : '', take ? '익절 <b>' + fmtPrice(take) + '원</b>' : ''].filter(Boolean).join(' · ') + ' 감시' : '')
+            + (canOrderOn(selectedExtra(lastControl)) ? '' : '<br>실행하면 ' + (permitAll() ? '모든 계좌의 ' : '이 계좌의 ') + '오늘 주문 허용이 함께 켜집니다.')
             + (stop && now > 0 && now <= stop ? '<br><b class="at-down">현재가 ' + fmtPrice(now) + '원이 이미 손절가 이하입니다. 체결되면 바로 손절 매도됩니다.</b>' : ''),
           onSent: function () { ORDER_FIELDS.forEach(function (k) { orderDraft[k] = ''; }); },
           warn: '실계좌로 지정가 매수 주문을 보냅니다. 체결 여부는 미체결·잔고 탭에서 확인하세요. 인버스·레버리지·현금성 ETF는 거부됩니다.', okText: '지정가 매수 실행',
