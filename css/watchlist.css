@@ -43,7 +43,7 @@
   display: block;
   margin-bottom: 4px;
   color: inherit;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-ui);
   font-size: 17px;
   font-weight: 400;
   line-height: 1;
@@ -115,7 +115,7 @@
   border-radius:11px;
   background:rgb(255, 254, 252);
   color:#4285f4;
-  font-family:Arial,sans-serif;
+  font-family:var(--font-ui);
   font-size:18px;
   font-weight:700;
   box-shadow:0 3px 10px rgba(66,133,244,.12);

@@ -97,7 +97,7 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
 
 .weekend-dashboard .wd-header h2 {
   margin: 8px 0 5px;
-  font: 700 24px/1.25 "MaruBuriBold","MaruBuri",serif;
+  font: 700 24px/1.25 var(--font-serif);
   letter-spacing: normal;
 }
 
@@ -558,7 +558,7 @@ html.dark .weekend-dashboard .wd-theme summary:hover {
 
 @layer np.np {
   html body#tt-body-index #homeWeeklyReport.weekend-dashboard .wd-header h2 {
-    font: 700 24px/1.25 "MaruBuriBold","MaruBuri",serif !important;
+    font: 700 24px/1.25 var(--font-serif) !important;
     color: var(--wd-banner-text) !important;
   }
 
@@ -567,7 +567,7 @@ html.dark .weekend-dashboard .wd-theme summary:hover {
   html body#tt-body-index #homeWeeklyReport.weekend-dashboard .home-briefing-section .briefing-intro strong,
   html body#tt-body-index #homeWeeklyReport.weekend-dashboard .site-footer-learn .learn-intro h2 {
     color: var(--wd-text) !important;
-    font: 700 var(--ui-title-size,24px)/1.25 "MaruBuriBold","MaruBuri","Maru Buri",Georgia,serif !important;
+    font: 700 var(--ui-title-size,24px)/1.25 var(--font-serif) !important;
     letter-spacing: 0 !important;
   }
 
@@ -785,7 +785,7 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
 .weekend-dashboard .wd-news-stocks .wd-related a:hover { border-color: var(--wd-sub); }
 .weekend-dashboard .wd-news-stocks > small { font-size: 10px; }
 .weekend-dashboard .wd-news-controls { position: absolute; z-index: 2; top: 50%; right: 8px; left: 8px; display: flex; justify-content: space-between; transform: translateY(-50%); pointer-events: none; }
-.weekend-dashboard .wd-news-controls button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0 0 3px; border: 0; border-radius: 50%; background: rgba(255,255,255,.82); color: #666; box-shadow: 0 3px 14px rgba(0,0,0,.18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: 400 34px/1 Arial,sans-serif; cursor: pointer; pointer-events: auto; transition: background .18s ease, box-shadow .18s ease, opacity .18s ease; }
+.weekend-dashboard .wd-news-controls button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0 0 3px; border: 0; border-radius: 50%; background: rgba(255,255,255,.82); color: #666; box-shadow: 0 3px 14px rgba(0,0,0,.18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: 400 34px/1 var(--font-ui); cursor: pointer; pointer-events: auto; transition: background .18s ease, box-shadow .18s ease, opacity .18s ease; }
 .weekend-dashboard .wd-news-controls button:hover:not(:disabled) { background: rgba(255,255,255,.96); box-shadow: 0 4px 16px rgba(0,0,0,.22); }
 .weekend-dashboard .wd-news-controls button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 767px) { .weekend-dashboard .wd-news-track { grid-auto-columns: min(320px,calc(100vw - 76px)); } }

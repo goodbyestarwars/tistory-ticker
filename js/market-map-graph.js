@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  var FONT = '"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif';
+  var FONT = '"Pretendard Variable",Pretendard,sans-serif';
   var MIN_K = .25, MAX_K = 5;
 
   function lerp(a, b, t) { return Math.round(a + (b - a) * t); }

@@ -1,3 +1,9 @@
+## 2026-12-26 KST — 글꼴 2종 통일, 표 숫자 고정폭(사용자 확정)
+- 남아 있던 Arial·MaruBuri·Noto Sans KR·system-ui·Georgia 지정을 `--font-serif`(제목)·`--font-ui`(그 외)로 바꿨다. 토론방 Consolas는 폭 맞춤용으로 유지.
+- 표 `th/td`와 홈 지수 줄에 `tabular-nums`를 적용하고 `docs/UI_GUIDE.md` 3번에 기준·예외를 적었다.
+- 검증: 전체 Node 시험 전후 비교, CSS 검사, UTF-8 검사. 운영 화면 육안 확인은 배포 후 별도.
+- 배포: master → Pages.
+
 ## 2026-12-26 KST — 국내 주요종목 업종별 표의 버튼·색·업종 목록 머리글(사용자 지시)
 - 전체/코스피/코스닥 버튼을 사이트 공통 탭 묶음(`css/ui-system.css` 목록에 `.mt-market-filter` 추가)으로 바꿨다.
 - 고정 색(#d92b1c·#1459c7)을 쓰던 종목명·현재가·대비·등락률과 회색 머리글을 MY·홈 종목판 표와 같은 색으로 맞췄다. 업종 띠의 노란색은 유지.

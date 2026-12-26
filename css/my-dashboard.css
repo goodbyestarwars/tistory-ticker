@@ -12,7 +12,7 @@
   border-top: 1px solid #e5e7eb;
   border-bottom: 1px solid #e5e7eb;
 }
-.my-dashboard-eyebrow { display: block; color: #2563eb; font: 800 10px/1 Arial, sans-serif; letter-spacing: .14em; }
+.my-dashboard-eyebrow { display: block; color: #2563eb; font: 800 10px/1 var(--font-ui); letter-spacing: .14em; }
 .my-dashboard-head h2 { margin: 8px 0 6px; letter-spacing: -.04em; }
 .my-dashboard-head p { margin: 0; color: #64748b; }
 .my-dashboard-status { color: #64748b; }
@@ -437,7 +437,7 @@ html.dark #my-dashboard .my-watchlist-group + .my-watchlist-group { border-color
 
 /* 2026-11-15: MY is a focused stock-analysis page; Noto title, Pretendard body. */
 #my-dashboard .my-dashboard-head h2 {
-  font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  font-family:var(--font-serif);
   font-size:30px;
   font-weight:800;
   line-height:1.35;
