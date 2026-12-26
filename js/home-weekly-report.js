@@ -161,7 +161,7 @@
       if (item.fundamental === '지지') reasons.push('펀더멘털 지지');
       if (item.risk === '없음') reasons.push('위험 없음');
       return '<li><i class="hwr2-rank">' + (index < 9 ? '0' : '') + (index + 1) + '</i>'
-        + '<span class="hwr2-name"><strong><a href="/page/stock-search?code=' + encodeURIComponent(item.code) + '&name=' + encodeURIComponent(item.name) + '">' + escapeHtml(item.name) + '</a></strong><small>' + escapeHtml(item.code) + '</small>'
+        + '<span class="hwr2-name"><strong><a href="/page/stock?view=quote&code=' + encodeURIComponent(item.code) + '&name=' + encodeURIComponent(item.name) + '">' + escapeHtml(item.name) + '</a></strong><small>' + escapeHtml(item.code) + '</small>'
         + (reasons.length ? '<em>선정 근거 · ' + escapeHtml(reasons.join(' · ')) + '</em>' : '') + '</span>'
         + '<span class="hwr2-val"><b class="' + signClass(item.changeRate) + '">' + signed(item.changeRate) + '</b><small>' + escapeHtml(formatStockPrice(item)) + '</small></span></li>';
     }).join('') + '</ol>';
@@ -291,8 +291,8 @@
   }
   // 코인을 누르면 종목처럼 주식 차트 화면에서 연다. 그 화면을 볼 수 없는 방문자에게는 링크를 만들지 않는다.
   function coinHref(symbol, name) {
-    if (global.NineAccess && !global.NineAccess.menuAllowsHref('/page/stock-search')) return '';
-    return escapeHtml('/page/stock-search?code=' + encodeURIComponent('CRYPTO:' + symbol) + '&name=' + encodeURIComponent(name));
+    if (global.NineAccess && !global.NineAccess.menuAllowsHref('/page/stock?view=quote')) return '';
+    return escapeHtml('/page/stock?view=quote&code=' + encodeURIComponent('CRYPTO:' + symbol) + '&name=' + encodeURIComponent(name));
   }
   // 두 시세판의 표(2026-12-26 사용자 지시 "표는 이게 딱이네"): MY 관심종목 표와 같은 형식. 모양은 css/home-weekly-report.css .wd-quote-table.
   // 열 = [키, 이름, 칸 내용(row), 정렬 값(row), 글자 열인지]. 머리글을 누르면 보이는 행 안에서 큰 값 → 작은 값 → 원래 순서로 바뀐다.
@@ -589,7 +589,7 @@
           + (options.domestic ? '' : koTitle ? '<small class="wd-news-original" lang="en">원문 · ' + escapeHtml(headline.title) + '</small>' : '<small class="wd-news-original">한국어 번역 준비 중 · 원문 제목</small>')
           + (koreanLine ? '<p class="wd-news-korean">' + escapeHtml(koreanLine) + '</p>' : '') + '</div>'
           + ((theme.name || sectors.length || theme.risk || options.mentionedOnly) ? '<div class="wd-news-topics"><span class="wd-news-label" title="기사 제목과 본문 발췌에 적힌 기업의 분류, 산업, 시장 주제입니다. 수혜주 추천이 아닙니다.">관련 분야</span><div class="wd-tags">' + (theme.name ? '<span class="wd-theme-badge">' + escapeHtml(theme.name) + '</span>' : '') + '' + sectors.map(function (sector) { return '<span class="wd-theme-badge">' + escapeHtml(sector) + '</span>'; }).join('') + (!theme.name && !sectors.length && !theme.risk ? '<span class="wd-topic-empty">확인된 분야 없음</span>' : '') + (theme.risk ? '<span class="wd-theme-badge">리스크 점검</span>' : '') + '</div></div>' : '')
-          + '<div class="wd-news-stocks"><span class="wd-news-label">' + (options.mentionedOnly ? '기사에 언급된 종목' : '관심종목') + '</span><div class="wd-related">' + (stocks.length ? stocks.map(function (stock) { if (options.mentionedOnly) return '<span class="wd-stock-chip">' + escapeHtml(stock.name) + '</span>'; return '<a href="/page/stock-search?code=' + encodeURIComponent(stock.code) + '&name=' + encodeURIComponent(stock.name) + '">' + escapeHtml(stock.name) + '</a>'; }).join('') : '<span>확인된 종목 없음</span>') + '</div></div></article>';
+          + '<div class="wd-news-stocks"><span class="wd-news-label">' + (options.mentionedOnly ? '기사에 언급된 종목' : '관심종목') + '</span><div class="wd-related">' + (stocks.length ? stocks.map(function (stock) { if (options.mentionedOnly) return '<span class="wd-stock-chip">' + escapeHtml(stock.name) + '</span>'; return '<a href="/page/stock?view=quote&code=' + encodeURIComponent(stock.code) + '&name=' + encodeURIComponent(stock.name) + '">' + escapeHtml(stock.name) + '</a>'; }).join('') : '<span>확인된 종목 없음</span>') + '</div></div></article>';
 
   }
 

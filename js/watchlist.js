@@ -93,7 +93,7 @@
   });
   // TODO: /page/stock-search는 실제 페이지 생성 전 placeholder(js/skin-menu.js와 동일 사유) -
   // 실제 URL이 정해지면 이 상수만 바꾸면 됨(watchlist.js 전체에서 이 한 곳만 참조).
-  var STOCK_SEARCH_PAGE_URL = '/page/stock-search';
+  var STOCK_SEARCH_PAGE_URL = '/page/stock?view=quote';
   var REALTIME_QUOTES_URL = 'wss://goodbyestar.cloud/ws/quotes';
   // NXT 장 전환(08:00/15:30)에는 upstream websocket이 잠시 조용할 수 있으므로
   // 체결 이벤트가 없어도 현재가 폴백은 계속 실행한다.
@@ -1236,7 +1236,7 @@
     container.querySelectorAll('.wl-card').forEach(function (card) {
       function goToRealtime() {
         if (global.StockSearchPanel && global.StockSearchPanel.closeGlobalWatchlist) global.StockSearchPanel.closeGlobalWatchlist();
-        location.href = STOCK_SEARCH_PAGE_URL + '?code=' + encodeURIComponent(card.getAttribute('data-code'))
+        location.href = STOCK_SEARCH_PAGE_URL + '&code=' + encodeURIComponent(card.getAttribute('data-code'))
           + '&name=' + encodeURIComponent(card.getAttribute('data-name'))
           + '&from=my';
       }

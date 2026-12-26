@@ -484,7 +484,7 @@
     var won = function (v) { return esc(v.toLocaleString('ko-KR')) + '원'; }, x = row.levels, gate = T().rule().gate;
     state.host.querySelector('#stStockHead').innerHTML = '<div class="st-ev-head"><b>' + esc(row.name || row.code) + '</b><small>' + esc(row.code) + '</small>'
       + '<small>일봉</small>' + (cls.noLevel ? '' : '<span class="st-chip st-chip--' + cls.key + '">' + esc(cls.label) + '</span>')
-      + '<a class="st-link" href="/page/foreign-flow?code=' + encodeURIComponent(row.code) + '&name=' + encodeURIComponent(row.name || '') + '">종목분석 →</a></div>';
+      + '<a class="st-link" href="/page/stock?view=analysis&code=' + encodeURIComponent(row.code) + '&name=' + encodeURIComponent(row.name || '') + '">종목분석 →</a></div>';
     state.host.querySelector('#stEvidence').innerHTML = '<h4 class="st-ev-title">포착 근거</h4><dl class="st-ev-grid">'
       + cell('포착 시각', esc(kst(row.scannedAt || row.date) || '시각 미확인'))
       + cell('데이터 기준일', esc((sel && sel.dataDate) || String(row.date || '').slice(0, 10) || '미확인'))
@@ -527,7 +527,7 @@
     var link = document.createElement('a');
     link.className = 'ss-order-link is-buy st-order-link'; link.target = '_blank'; link.rel = 'noopener'; link.textContent = '매수 입력';
     link.title = '매수가·손절가·익절가를 직접 입력하는 주문 화면을 엽니다';
-    link.href = '/page/auto-trader?order=buy&code=' + encodeURIComponent(row.code) + '&name=' + encodeURIComponent(row.name || row.code);
+    link.href = '/page/admin?view=account&order=buy&code=' + encodeURIComponent(row.code) + '&name=' + encodeURIComponent(row.name || row.code);
     link.addEventListener('click', function (e) {   // 차트 화면 [매수]와 같은 작은 창. 막히면 새 탭으로 연다.
       var w = window.open(link.href, 'ninepay-order', 'popup,width=560,height=820');
       if (w) { e.preventDefault(); try { w.focus(); } catch (x) { /* */ } }

@@ -942,7 +942,7 @@
         event.stopPropagation();
         var stockSearchName = target.getAttribute('data-stock-search-name') || '';
         var stockSearchMarket = target.getAttribute('data-stock-search-market') || '';
-        var stockSearchUrl = '/page/stock-search?code=' + encodeURIComponent(stockSearchCode)
+        var stockSearchUrl = '/page/stock?view=quote&code=' + encodeURIComponent(stockSearchCode)
           + '&name=' + encodeURIComponent(stockSearchName);
         if (stockSearchMarket === 'us') stockSearchUrl += '&market=us';
         global.location.href = stockSearchUrl;

@@ -468,7 +468,7 @@
           var item=node.__mcbItem;
           if (!item || !/^[0-9A-Za-z]{6}$/.test(item.code || '')) return;
           evt.stopPropagation();
-          global.location.href='/page/stock-search?code='+encodeURIComponent(item.code)+'&name='+encodeURIComponent(item.name);
+          global.location.href='/page/stock?view=quote&code='+encodeURIComponent(item.code)+'&name='+encodeURIComponent(item.name);
         });
         node.addEventListener('keydown', function(evt) {
           if (evt.key !== 'Enter' && evt.key !== ' ') return;
@@ -476,7 +476,7 @@
           var item=node.__mcbItem;
           if (!item) return;
           if (!/^[0-9A-Za-z]{6}$/.test(item.code || '')) { showTooltip(item); return; }
-          global.location.href='/page/stock-search?code='+encodeURIComponent(item.code)+'&name='+encodeURIComponent(item.name);
+          global.location.href='/page/stock?view=quote&code='+encodeURIComponent(item.code)+'&name='+encodeURIComponent(item.name);
         });
       }
       node.__mcbItem = item;

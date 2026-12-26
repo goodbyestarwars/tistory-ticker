@@ -10,7 +10,7 @@
 (function (global) {
   'use strict';
 
-  var STOCK_ANALYSIS_URL = 'https://ghlee.tistory.com/page/foreign-flow';
+  var STOCK_ANALYSIS_URL = 'https://ghlee.tistory.com/page/stock?view=analysis';
 
   if (document.querySelector('#invest-signal')) {
     location.replace(STOCK_ANALYSIS_URL);

@@ -171,7 +171,7 @@
       var rows = entries.map(function (e) {
         var d = e.data;
         var rowStart = openRealtimeQuotes
-          ? '<a href="/page/stock-search?code=' + encodeURIComponent(e.code) + '&amp;name=' + encodeURIComponent(e.name) + '"'
+          ? '<a href="/page/stock?view=quote&code=' + encodeURIComponent(e.code) + '&amp;name=' + encodeURIComponent(e.name) + '"'
           : '<button type="button"';
         return (
           rowStart + ' class="sector-row" data-code="' + escapeHTML(e.code) + '" data-sector="' + escapeHTML(sector) + '" aria-label="' + escapeHTML(e.name) + (openRealtimeQuotes ? ' 실시간 시세 보기' : ' 섹터 상세 보기') + '">' +

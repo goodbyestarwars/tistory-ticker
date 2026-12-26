@@ -273,7 +273,7 @@
         var sel = stockSearchApi.currentSelection() || {};
         var code = sel.code || selectedCode;
         if (!code) return;
-        var url = '/page/stock-search?tool=independent-chart&popup=1&code=' + encodeURIComponent(code)
+        var url = '/page/tools?view=chart&popup=1&code=' + encodeURIComponent(code)
           + (sel.name ? '&name=' + encodeURIComponent(sel.name) : '');
         var w = global.open(url, 'nine-chart-' + String(code).replace(/[^A-Za-z0-9]/g, '_'), 'popup=yes,width=1100,height=760');
         if (w) w.focus(); else global.open(url, '_blank');

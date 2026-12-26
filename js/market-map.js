@@ -475,7 +475,7 @@
       ['시세 조회시각',stock.time?esc(stock.time)+' (공급자 수신)': '미제공'],
       ['비교 기준 날짜',esc(stock.rsDate||'미확인')]
     ].forEach(function(d){detail+='<div class="mtm-detail-row"><span>'+d[0]+'</span><b>'+d[1]+'</b></div>';});
-    detail+='<a class="mtm-detail-open" href="/page/stock-search?code='+encodeURIComponent(stock.code)+'">종목정보 자세히 보기</a>';
+    detail+='<a class="mtm-detail-open" href="/page/stock?view=quote&code='+encodeURIComponent(stock.code)+'">종목정보 자세히 보기</a>';
     return detail;
   }
   // 2026-12-11: 증시온도 HOT 섹터(NineHotSector, 같은 공통 섹터 이름)를 지도·목록·분야 선택에 🔥로 표시한다.

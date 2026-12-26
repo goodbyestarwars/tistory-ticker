@@ -60,7 +60,7 @@ test('market module reads every Bithumb KRW coin in batches, shares requests and
 });
 test('coins open in the stock chart page; visitors without that page get no link',async()=>{
   const f=fixture(async()=>({rows:ROWS,at:0}));await f.api.live(f.root);await flush();
-  assert.match(f.mount.innerHTML,/<a class="wd-cb-name" href="\/page\/stock-search\?code=CRYPTO%3ABTC&#?\w+;name=%EB%B9%84/);
+  assert.match(f.mount.innerHTML,/<a class="wd-cb-name" href="\/page\/stock\?view=quote&#?\w*;?code=CRYPTO%3ABTC&#?\w+;name=%EB%B9%84/);
   assert.match(f.mount.innerHTML,/code=CRYPTO%3AUP2[^"]*%3CUP2%3E"/);assert.doesNotMatch(f.mount.innerHTML,/data-coin-chart/);
   const g=fixture(async()=>({rows:ROWS,at:0}));g.window.NineAccess={menuAllowsHref:()=>false};await g.api.live(g.root);await flush();
   assert.match(g.mount.innerHTML,/<span class="wd-cb-name"><strong class="is-up">비트코인/);assert.doesNotMatch(g.mount.innerHTML,/stock-search/);
@@ -120,7 +120,7 @@ test('Korean stocks on Binance show USDT prices, keep the last value as 지연 a
   const f=board(async()=>({symbols:pairs,items:[item('SAMSUNGUSDT',165.5,1.2),item('NAVERUSDT',180,null)],updatedAt:'2026-12-25T15:41:00Z'}));
   await f.api.live(f.root);await flush();let html=f.slots['[data-token-list]'].innerHTML;
   assert.match(html,/삼성전자/);assert.match(html,/165\.5/);assert.match(html,/00:40</);assert.match(html,/00:41:00 KST/);assert.match(html,/KODEX 200[\s\S]*?미수신/);
-  assert.match(html,/<a class="wd-cb-name" href="\/page\/stock-search\?code=CRYPTO%3ASAMSUNGUSDT&/);
+  assert.match(html,/<a class="wd-cb-name" href="\/page\/stock\?view=quote&#?\w*;?code=CRYPTO%3ASAMSUNGUSDT&/);
   assert.match(html,/실제 주가가 아닌 무기한 선물 가격/);assert.doesNotMatch(html,/원화|data-coin=/);
   f.state.tokens=async()=>{throw Error('451');};await f.api.live(f.root);await flush();html=f.slots['[data-token-list]'].innerHTML;
   assert.match(html,/165\.5/);assert.match(html,/지연</);assert.match(html,/갱신 지연/);assert.match(f.slots['[data-coin-list]'].innerHTML,/66,845,000/);

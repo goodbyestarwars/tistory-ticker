@@ -227,7 +227,7 @@ class FrontendTests(unittest.TestCase):
         self.assertIn('종목111111', r['panelActive'])
         self.assertNotIn('종목222222', r['panelActive'])
         self.assertIn('동적 VI', r['panelToday'])
-        self.assertIn('/page/stock-search?code=111111', r['panelToday'])
+        self.assertIn('/page/stock?view=quote&code=111111', r['panelToday'])
         self.assertNotIn('종목222222', r['panelFiltered'])                              # 코스닥·동적 필터
 
     def test_missing_values_show_dash(self):

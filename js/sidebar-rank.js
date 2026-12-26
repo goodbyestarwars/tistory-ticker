@@ -33,7 +33,7 @@
   var MODAL_LIMIT = 20;
   var CACHE_KEY = 'home_market_rank_v1';
   var CACHE_MAX_AGE_MS = 3 * 60 * 1000;
-  var STOCK_ANALYSIS_URL = 'https://ghlee.tistory.com/page/foreign-flow';
+  var STOCK_ANALYSIS_URL = 'https://ghlee.tistory.com/page/stock?view=analysis';
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
 
   // 종목코드.svg -> 실패 시 .png -> 그마저 없으면 숨김(3단 폴백, img/stock-icons/README.md 규칙)
@@ -168,7 +168,7 @@
     var rate = item.change_rate;
     var cls = rate > 0 ? 'sr-up' : rate < 0 ? 'sr-down' : 'sr-flat';
     var arrow = rate > 0 ? '▲' : rate < 0 ? '▼' : '-';
-    var url = STOCK_ANALYSIS_URL + '?code=' + encodeURIComponent(item.code) + '&name=' + encodeURIComponent(item.name);
+    var url = STOCK_ANALYSIS_URL + '&code=' + encodeURIComponent(item.code) + '&name=' + encodeURIComponent(item.name);
     return '<li class="sr-row">'
       + '<span class="sr-rank">' + rank + '</span>'
       + stockIconHtml(item.code)

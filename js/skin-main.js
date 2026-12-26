@@ -3361,7 +3361,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 지수는 자기 차트로, 차트가 없는 항목은 그 값이 있는 시장지표 탭으로 연다(전부 국내 시장지표로 가던 문제 수정).
     var HOME_TICKER_CHARTS = { KOSPI: 'INDEX:KOSPI', KOSDAQ: 'INDEX:KOSDAQ', NASDAQ_INDEX: 'INDEX:NASDAQ_INDEX', SP500_INDEX: 'INDEX:SP500_INDEX', SOX: 'INDEX:SOX', BTC: 'CRYPTO:BTC' };
     function homeTickerHref(symbol) {
-      if (HOME_TICKER_CHARTS[symbol]) return '/page/stock-search?code=' + encodeURIComponent(HOME_TICKER_CHARTS[symbol]);
+      if (HOME_TICKER_CHARTS[symbol]) return '/page/stock?view=quote&code=' + encodeURIComponent(HOME_TICKER_CHARTS[symbol]);
       return '/page/market?view=index&tab=' + (symbol.indexOf('KOSPI200_') === 0 ? 'domestic' : 'global');
     }
     function renderHomeTicker(bySymbol, market) {
@@ -4822,7 +4822,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         var refPrice = r.kind === 'DYNAMIC' ? r.dyn_price : r.static_price;
         var refDprt = r.kind === 'DYNAMIC' ? r.dyn_dprt : r.static_dprt;
         return '<li class="' + (r.status === 'active' ? 'is-active' : '') + '">'
-          + '<a class="vol-name" href="/page/stock-search?code=' + encodeURIComponent(r.code) + '&amp;name=' + encodeURIComponent(r.name) + '">' + esc(r.name) + ' <small>' + esc(r.code) + '</small></a>'
+          + '<a class="vol-name" href="/page/stock?view=quote&code=' + encodeURIComponent(r.code) + '&amp;name=' + encodeURIComponent(r.name) + '">' + esc(r.name) + ' <small>' + esc(r.code) + '</small></a>'
           + '<span class="vol-kind">' + esc(KIND_TEXT[r.kind] ? KIND_TEXT[r.kind] + ' VI' : 'VI 종류 확인 불가') + '</span>'
           + '<b class="vol-state">' + state + '</b>'
           + '<span class="vol-time">발동 ' + esc(hhmmss(r.triggered_at)) + ' · 해제 ' + esc(r.released_at ? hhmmss(r.released_at) : '-') + '</span>'

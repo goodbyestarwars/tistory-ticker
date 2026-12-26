@@ -25,7 +25,7 @@
   // 종목분석 상세 페이지 - js/stock-search-panel.js·js/watchlist.js와 동일한 이동 방식
   // (?code=&name=). 펀더멘탈(PER·PBR·DART 재무)·차트·수급을 바로 확인할 수 있어 "왜 이
   // 종목이 뽑혔는지" 근거를 확인하기 가장 가까운 기존 페이지다.
-  var STOCK_DETAIL_PAGE = '/page/foreign-flow';
+  var STOCK_DETAIL_PAGE = '/page/stock?view=analysis';
 
   var scanData = null;
   var activeKey = null;
@@ -384,7 +384,7 @@
       if (nearRow) {
         var nearCode = nearRow.getAttribute('data-nearmiss-code');
         if (!nearCode) return;
-        global.location.href = STOCK_DETAIL_PAGE + '?code=' + encodeURIComponent(nearCode)
+        global.location.href = STOCK_DETAIL_PAGE + '&code=' + encodeURIComponent(nearCode)
           + '&name=' + encodeURIComponent(nearRow.getAttribute('data-name') || nearCode);
         return;
       }
@@ -404,7 +404,7 @@
         openDividendInfoModal(code, name, findItemByCode(activeKey, code));
         return;
       }
-      global.location.href = STOCK_DETAIL_PAGE + '?code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent(name);
+      global.location.href = STOCK_DETAIL_PAGE + '&code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent(name);
     });
       container.addEventListener('keydown', function (event) {
       var row = event.target.closest
@@ -1841,7 +1841,7 @@
       if (componentRow) {
         var componentCode = componentRow.getAttribute('data-code');
         var componentName = componentRow.getAttribute('data-name') || componentCode;
-        if (componentCode) global.location.href = STOCK_DETAIL_PAGE + '?code=' + encodeURIComponent(componentCode) + '&name=' + encodeURIComponent(componentName);
+        if (componentCode) global.location.href = STOCK_DETAIL_PAGE + '&code=' + encodeURIComponent(componentCode) + '&name=' + encodeURIComponent(componentName);
       }
     });
     overlay.querySelector('.ss-etf-modal-close').addEventListener('click', closeEtfComponentsModal);

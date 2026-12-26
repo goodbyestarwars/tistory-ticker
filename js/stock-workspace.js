@@ -623,7 +623,7 @@
       + (themes.length ? '<p class="ssw-chips" aria-label="사이트 공통 세부 섹터">' + themes.slice(0, 6).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</p>' : '')
       + '<div class="ssw-co-profile"><p class="ssw-state" role="status">기업 개요를 불러오는 중입니다.</p></div>'
       + '<div class="ssw-co-fund"><p class="ssw-state" role="status">재무·지표를 불러오는 중입니다.</p></div>'
-      + '<a class="ssw-more" href="/page/foreign-flow?code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent(state.name) + '">종목분석에서 펀더멘탈 자세히 보기 →</a>'
+      + '<a class="ssw-more" href="/page/stock?view=analysis&code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent(state.name) + '">종목분석에서 펀더멘탈 자세히 보기 →</a>'
       + '<div class="ssw-co-sources"><p class="ssw-note" data-src="profile" hidden></p><p class="ssw-note" data-src="fund" hidden></p></div>'; // 출처는 맨 끝에 모은다
     var failed = 0;
     function retryable() { if (++failed === 2) pane.removeAttribute('data-code'); } // 둘 다 실패하면 다시 열 때 재시도
