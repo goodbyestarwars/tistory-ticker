@@ -6026,6 +6026,7 @@ body#tt-body-index .home-editorial-page .home-market-switch button:focus-visible
   outline: 2px solid var(--accent-dark); outline-offset: 2px;
 }
 body#tt-body-index .home-editorial-page .home-market-switch-icon { font-size: 15px; line-height: 1; }
+body#tt-body-index .home-editorial-page .home-market-switch-icon .home-flag { display: block; width: 22px; height: 15px; border-radius: 2px; }
 html.dark body#tt-body-index .home-editorial-page .home-market-switch { border-color: var(--dk-line); background: var(--dk-panel); }
 html.dark body#tt-body-index .home-editorial-page .home-market-switch button { color: var(--dk-mute); }
 html.dark body#tt-body-index .home-editorial-page .home-market-switch button:not(.is-active):hover { background: var(--dk-hover); color: var(--dk-text); }
