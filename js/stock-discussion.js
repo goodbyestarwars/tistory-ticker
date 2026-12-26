@@ -360,6 +360,21 @@
     ]
   };
 
+  // 글자 그림: 블록 문자는 1칸, 공백·₩·영숫자는 반 칸. 글자는 textContent로만 넣는다.
+  function drawArt(pre, art) {
+    pre.textContent = '';
+    String(art || '').split('\n').forEach(function (row, index) {
+      if (index) pre.appendChild(document.createTextNode('\n'));
+      Array.from(row).forEach(function (ch) {
+        var cell = document.createElement('span');
+        if (/[\u0020-\u007e\u20a9]/.test(ch)) cell.className = 'is-half';
+        if (ch === '\u2593') cell.className = 'is-shade';
+        cell.textContent = ch;
+        pre.appendChild(cell);
+      });
+    });
+  }
+
   // Public text is rendered with textContent; writes always require server Google-admin verification.
   function setupIntroEditor(welcome, poem, rose, etiquette) {
     var endpoint = 'https://goodbyestar.cloud/discussion-intro';
@@ -391,7 +406,7 @@
       data.revision = saved.revision;
       if (saved.content) data.content = saved.content;
       poem.querySelector('p').textContent = data.content.body;
-      rose.textContent = data.content.art;
+      drawArt(rose, data.content.art);
       etiquette.textContent = data.content.etiquette;
     }
     request().then(apply).catch(function () { /* Preserve the existing intro on read failure. */ });
@@ -507,7 +522,8 @@
     panel.setAttribute('aria-label', '클래식 종목 채팅');
     var welcome = addText(panel, 'div', 'discussion-terminal-welcome', '');
     var screen = addText(welcome, 'div', 'discussion-terminal-screen', '');
-    var rose = addText(screen, 'pre', 'discussion-terminal-rose', intro.art.join('\n'));
+    var rose = addText(screen, 'pre', 'discussion-terminal-rose', '');
+    drawArt(rose, intro.art.join('\n'));
     rose.setAttribute('aria-hidden', 'true');
     var poem = addText(screen, 'div', 'discussion-terminal-poem', '');
     /* 제목은 쓰지 않는다(2026-11-21 사용자 지시). 저장된 과거 제목이 있어도 표시하지 않는다. */
