@@ -522,6 +522,10 @@
     link.className = 'ss-order-link is-buy st-order-link'; link.target = '_blank'; link.rel = 'noopener'; link.textContent = '매수 입력';
     link.title = '매수가·손절가·익절가를 직접 입력하는 주문 화면을 엽니다';
     link.href = '/page/auto-trader?order=buy&code=' + encodeURIComponent(row.code) + '&name=' + encodeURIComponent(row.name || row.code);
+    link.addEventListener('click', function (e) {   // 차트 화면 [매수]와 같은 작은 창. 막히면 새 탭으로 연다.
+      var w = window.open(link.href, 'ninepay-order', 'popup,width=560,height=820');
+      if (w) { e.preventDefault(); try { w.focus(); } catch (x) { /* */ } }
+    });
     state.host.querySelector('.st-mid > .st-col-title').appendChild(link);
   }
   function showBook(row) {

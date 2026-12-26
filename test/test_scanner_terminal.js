@@ -94,4 +94,4 @@ console.log('scanner terminal auto view tests passed');
 // 7) 2026-12-26: 일반검색기에서만 기존 주문 입력 화면을 여는 링크를 보인다(이 화면은 주문을 보내지 않는다).
 assert.match(js, /state\.view !== 'general'[^\n]*return;/);
 assert.match(js, /\/page\/auto-trader\?order=buy&code=/);
-assert.match(css, /st-view-auto \.st-order-link \{ display: none/);
+assert.match(css, /st-view-auto \.st-order-link, html:not\(\.access-admin\) #pattern-scan\.st-terminal \.st-order-link \{ display: none/);
