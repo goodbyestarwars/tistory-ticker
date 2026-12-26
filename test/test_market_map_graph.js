@@ -85,6 +85,13 @@ wicsState.sector = 'IT';
 data = map.graphData(wicsState);
 assert.deepEqual(Array.from(data.nodes.filter(n => n.kind === 'group').map(n => n.key)), ['반도체']);
 
+// 태양계 보기의 가운데: 전체는 국내 증시(행성=분야), 분야를 고르면 그 분야(행성=종목)와 확인된 종목 평균.
+let center = map.graphData(Object.assign({}, state, { mode: 'wics', market: 'ALL' })).center;
+assert.deepEqual([center.detail, center.name, center.note], [false, '국내 증시', '업종 2개']);
+center = map.graphData(Object.assign({}, wicsState)).center;
+assert.deepEqual([center.detail, center.name, center.note], [true, 'IT', '-0.25%']);
+assert.ok(src.includes('data-mtm-view="solar"') && src.includes("graphStyle:'solar'"), '기본 보기는 태양계, 관계도는 전환으로 보존');
+
 // 렌더러·연결·스타일 계약
 assert.ok(graphSrc.includes('MarketMapGraph') && graphSrc.includes('requestAnimationFrame'));
 assert.ok(!graphSrc.includes('Math.random()') || graphSrc.includes('d2 < 1'), '난수는 겹침 분리에만 쓴다');

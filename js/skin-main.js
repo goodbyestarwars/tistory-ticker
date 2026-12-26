@@ -891,7 +891,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     if (document.querySelector('script[data-market-temp-dynamic]')) return;
     var script = document.createElement('script');
-    script.src = ASSET_BASE + 'js/market-temp.js?v=20261226-hts-tone' + version;
+    script.src = ASSET_BASE + 'js/market-temp.js?v=20261226-solar' + version;
     script.defer = true;
     script.setAttribute('data-market-temp-dynamic', '1');
     script.addEventListener('load', function () {

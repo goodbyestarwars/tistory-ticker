@@ -179,6 +179,10 @@ html.dark #market-temp .mtm-legend-group {color:#8fd3d0;}
   color:var(--mtm-muted);font-size:12px;line-height:1.6;background:var(--mtm-paper);}
 #market-temp .mtm-graph-canvas {display:block;width:100%;height:100%;cursor:grab;touch-action:none;}
 #market-temp .mtm-graph-canvas.is-drag {cursor:grabbing;}
+/* 태양계 보기(2026-12-26): 밝은·어두운 화면 모두 밤하늘 배경. 확대 전에는 손가락 하나로 화면을 내릴 수 있다. */
+#market-temp .mtm-graph.is-solar {border-color:#1b2136;background:#0a0d1a;color:#c3c9d4;}
+#market-temp .mtm-graph.is-solar .mtm-graph-canvas {touch-action:pan-y;}
+#market-temp .mtm-graph.is-solar .mtm-graph-canvas.is-zoomed {touch-action:none;}
 #market-temp .mtm-graph-canvas.is-node {cursor:pointer;}
 #market-temp .mtm-graph-tip {position:absolute;left:0;top:0;max-width:260px;padding:6px 10px;border:1px solid var(--mtm-line);border-radius:8px;
   background:var(--mtm-paper);color:var(--mtm-ink);font-size:12px;line-height:1.5;box-shadow:0 4px 16px rgba(0,0,0,.16);pointer-events:none;z-index:2;}
