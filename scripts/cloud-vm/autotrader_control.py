@@ -47,7 +47,8 @@ ACTIVITY_MAX_HISTORY_DATES = 20
 COMMAND_TTL_SEC = 150       # 에이전트가 못 가져간 명령은 만료한다(뒤늦게 실행되지 않게).
 MANUAL_RESULT_WAIT_SEC = 300   # 접수된 매도·기록 정리의 봇 결과를 기다리는 시간(봇은 180초 넘은 요청을 거부하고 결과를 남긴다).
 SIGNATURE_WINDOW_SEC = 60
-KNOWN_CALENDAR_YEARS = (2026,)   # market_calendar 표가 검증된 연도. 그 밖은 휴장 여부를 모르므로 start 거부.
+KNOWN_CALENDAR_YEARS = (2026,)   # 목표가 자동 매수와 화면 '오늘 거래일'이 쓰는 연도. 늘리면 자동 주문 판정이 바뀌므로 별도 승인이 필요하다.
+# 사용자가 직접 내는 수동 주문은 휴장일 표가 있는 해(market_calendar.KNOWN_YEARS) 전부에서 접수한다(2026-12-26).
 
 _lock = threading.Lock()
 
@@ -227,7 +228,7 @@ def public_status(now=None):
 
 
 def _manual_time_gate(now):
-    if not (now.year in KNOWN_CALENDAR_YEARS and market_calendar.is_kr_trading_day(now) and 9 <= now.hour < MANUAL_CUTOFF_HOUR):
+    if not (now.year in market_calendar.KNOWN_YEARS and market_calendar.is_kr_trading_day(now) and 9 <= now.hour < MANUAL_CUTOFF_HOUR):
         raise ControlError(409, '수동 주문은 평일 09:00~15:00에만 가능합니다.')
 
 
