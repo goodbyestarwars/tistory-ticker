@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2027 연말정산 미리 해 보기</title>
+<meta name="description" content="연봉부터 넣어 2026년 귀속(2027년 초 신청) 연말정산 환급액을 어림하고, 빠뜨린 공제와 연금·기부를 얼마까지 더 하면 이득인지 확인한다. 입력값은 어디에도 보내지 않는다." />
+<link rel="icon" type="image/svg+xml" href="https://goodbyestarwars.github.io/tistory-ticker/img/heart-monitor.svg?v=20260817-heart-monitor" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+<style>
+/* First paint: preserve reading width and theme before the shared CSS/font completes. */
+html { background: #FEFDFA; }
+body.learn-page { margin: 0; padding: 48px 20px 80px; background: #FEFDFA; color: #374151; font-family: var(--font-serif); font-size: 15px; line-height: 1.8; }
+body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
+@media (max-width: 480px) { body.learn-page { padding: 32px 16px 60px; } }
+@media (prefers-color-scheme: dark) { html, body.learn-page { background: #0f1420; color: #d3dbe8; } }
+</style>
+<link rel="stylesheet" href="../css/legal.css?v=20261031-story-unify-1" />
+<link rel="stylesheet" href="../css/year-end-tax.css?v=20261226-1" />
+</head>
+<body class="learn-page">
+<div class="legal-wrap story-page yt-page">
+  <a class="legal-back" href="https://goodbyestarwars.github.io/tistory-ticker/learn/tax-story.html">← 절세 이야기</a>
+  <div class="learn-search" id="learn-search"></div>
+
+  <h1>2027 연말정산 미리 해 보기</h1>
+  <p class="legal-effective-date">2026년에 번 돈과 쓴 돈 · 2027년 1~2월에 회사에 신청하는 몫</p>
+
+  <section class="learn-sec learn-sec--intro">
+  <p>홈택스는 결과를 보여 준다. 이 페이지는 그 앞의 질문을 다룬다. <b>빠뜨린 것은 없나. 얼마를 더 하면 이득이고, 어디서 멈춰야 손해가 없나.</b></p>
+  <p class="yt-privacy">넣은 숫자는 이 화면 안에서만 계산한다. 서버로 보내지 않고 저장하지도 않아서 새로 고치면 지워진다.</p>
+  </section>
+
+  <div class="yt-layout">
+  <form class="yt-form" id="yt-form" autocomplete="off" aria-label="연말정산 입력">
+    <details class="yt-step" open>
+      <summary><b class="yt-no">1</b><span>연봉<small>이것만 넣어도 계산이 시작된다</small></span></summary>
+      <div class="yt-grid">
+        <label class="yt-field"><span>2026년 연봉(세전, 상여 포함)</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="gross" placeholder="5,000" aria-describedby="h-gross" /><i>만 원</i></span><small id="h-gross">식대·보육수당처럼 세금을 안 매기는 돈은 뺀다. 원천징수영수증의 총급여</small></label>
+        <label class="yt-field"><span>올해 월급에서 뗀 소득세 합계</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="withheld" placeholder="어림값 사용" aria-describedby="h-withheld" /><i>만 원</i></span><small id="h-withheld">비워 두면 어림한다. 급여명세서의 소득세 12달 합계(지방소득세 제외)</small></label>
+      </div>
+    </details>
+    <details class="yt-step">
+      <summary><b class="yt-no">2</b><span>가족<small>한 사람당 소득에서 150만 원을 뺀다</small></span></summary>
+      <div class="yt-grid">
+        <label class="yt-check"><input type="checkbox" data-flag="spouse" /><span>배우자를 내 공제에 넣는다<small>배우자의 연 소득금액이 100만 원 이하(월급만 있으면 총급여 500만 원 이하)</small></span></label>
+        <label class="yt-check"><input type="checkbox" data-flag="married" /><span>2026년에 혼인신고를 했다<small>1인 50만 원, 평생 한 번</small></span></label>
+        <label class="yt-field"><span>20세 이하 자녀</span><span class="yt-in"><select data-num="children"><option value="0">0명</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option></select></span><small>맞벌이라면 한 아이는 한 사람만</small></label>
+        <label class="yt-field"><span>그중 9세 이상</span><span class="yt-in"><select data-num="olderChildren"><option value="0">0명</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option></select></span><small>2017년생은 이번에 빠진다</small></label>
+        <label class="yt-field"><span>2026년에 태어난 아이</span><span class="yt-in"><select data-num="birth"><option value="0">없음</option><option value="1">첫째</option><option value="2">둘째</option><option value="3">셋째 이상</option></select></span></label>
+        <label class="yt-field"><span>60세 이상 부모님</span><span class="yt-in"><select data-num="parents"><option value="0">0명</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option></select></span><small>따로 살아도 생활비를 보태고 소득이 없으면 된다</small></label>
+        <label class="yt-field"><span>공제 넣은 가족 중 70세 이상</span><span class="yt-in"><select data-num="seniors"><option value="0">0명</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option></select></span></label>
+        <label class="yt-field"><span>장애인 또는 항시 치료받는 중증환자</span><span class="yt-in"><select data-num="disabled"><option value="0">0명</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option></select></span></label>
+        <label class="yt-check"><input type="checkbox" data-flag="singleParent" /><span>한부모다<small>배우자 없이 자녀를 키운다</small></span></label>
+      </div>
+    </details>
+    <details class="yt-step">
+      <summary><b class="yt-no">3</b><span>쓴 돈<small>카드·병원·학원·보험</small></span></summary>
+      <div class="yt-grid">
+        <label class="yt-field"><span>신용카드</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="credit" placeholder="0" aria-describedby="h-credit" /><i>만 원</i></span><small id="h-credit">아래 칸에 넣을 돈은 빼고</small></label>
+        <label class="yt-field"><span>체크카드·현금영수증</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="debit" placeholder="0" /><i>만 원</i></span></label>
+        <label class="yt-field"><span>전통시장·대중교통</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="market" placeholder="0" /><i>만 원</i></span></label>
+        <label class="yt-field"><span>책·공연·영화·헬스장</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="culture" placeholder="0" aria-describedby="h-culture" /><i>만 원</i></span><small id="h-culture">연봉 7천만 원 이하만 따로 공제된다</small></label>
+        <label class="yt-field"><span>병원비: 본인·65세 이상·6세 이하·장애인</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="medicalSelf" placeholder="0" aria-describedby="h-medicalSelf" /><i>만 원</i></span><small id="h-medicalSelf">실손보험으로 돌려받은 돈은 뺀다</small></label>
+        <label class="yt-field"><span>병원비: 그 밖의 가족</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="medicalFamily" placeholder="0" aria-describedby="h-medicalFamily" /><i>만 원</i></span><small id="h-medicalFamily">안경·렌즈는 1인 50만 원까지</small></label>
+        <label class="yt-field"><span>자녀 교육비(고등학생까지)</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="eduChild" placeholder="0" aria-describedby="h-eduChild" /><i>만 원</i></span><small id="h-eduChild">초2 이하 예체능 학원, 교복 포함</small></label>
+        <label class="yt-field"><span>대학생 자녀 등록금</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="eduUniv" placeholder="0" aria-describedby="h-eduUniv" /><i>만 원</i></span><small id="h-eduUniv">1명당 900만 원까지만 넣는다</small></label>
+        <label class="yt-field"><span>본인 교육비·학자금 대출 상환</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="eduSelf" placeholder="0" /><i>만 원</i></span></label>
+        <label class="yt-field"><span>보장성 보험료</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="insurance" placeholder="0" aria-describedby="h-insurance" /><i>만 원</i></span><small id="h-insurance">자동차·실손·암보험</small></label>
+      </div>
+    </details>
+    <details class="yt-step">
+      <summary><b class="yt-no">4</b><span>집과 저축<small>월세·청약·대출·연금</small></span></summary>
+      <div class="yt-grid">
+        <label class="yt-field"><span>월세 1년 합계</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="rent" placeholder="0" aria-describedby="h-rent" /><i>만 원</i></span><small id="h-rent">집이 없고 전입신고를 했을 때</small></label>
+        <label class="yt-field"><span>주택청약 납입액</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="subscription" placeholder="0" aria-describedby="h-subscription" /><i>만 원</i></span><small id="h-subscription">무주택 세대, 연봉 7천만 원 이하</small></label>
+        <label class="yt-field"><span>전세대출 갚은 돈(원금+이자)</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="jeonse" placeholder="0" /><i>만 원</i></span></label>
+        <label class="yt-field"><span>주택담보대출 이자</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="mortgage" placeholder="0" /><i>만 원</i></span></label>
+        <label class="yt-field"><span>주택담보대출 종류</span><span class="yt-in"><select data-num="mortgageType"><option value="0">15년 이상, 그 외(800만)</option><option value="1">15년 이상, 고정금리 또는 나눠 갚기(1,800만)</option><option value="2">15년 이상, 고정금리이면서 나눠 갚기(2,000만)</option><option value="3">10~15년, 고정금리 또는 나눠 갚기(600만)</option></select></span></label>
+        <label class="yt-field"><span>연금저축에 넣은 돈</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="saving" placeholder="0" /><i>만 원</i></span></label>
+        <label class="yt-field"><span>IRP에 넣은 돈</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="irp" placeholder="0" aria-describedby="h-irp" /><i>만 원</i></span><small id="h-irp">회사가 넣어 준 퇴직금은 뺀다</small></label>
+      </div>
+    </details>
+    <details class="yt-step">
+      <summary><b class="yt-no">5</b><span>기부와 감면<small>고향사랑·정치자금·종교·중소기업</small></span></summary>
+      <div class="yt-grid">
+        <label class="yt-field"><span>고향사랑기부</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="hometown" placeholder="0" /><i>만 원</i></span></label>
+        <label class="yt-field"><span>정치자금 기부</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="politics" placeholder="0" /><i>만 원</i></span></label>
+        <label class="yt-field"><span>복지단체·학교 등 기부</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="donation" placeholder="0" /><i>만 원</i></span></label>
+        <label class="yt-field"><span>종교단체 기부</span><span class="yt-in"><input type="text" inputmode="decimal" autocomplete="off" data-won="church" placeholder="0" /><i>만 원</i></span></label>
+        <label class="yt-field"><span>중소기업 취업자 감면</span><span class="yt-in"><select data-num="sme"><option value="0">해당 없음</option><option value="0.9">청년(90%, 5년)</option><option value="0.7">60세 이상·장애인·경력단절(70%, 3년)</option></select></span><small>회사에 신청했거나 신청할 사람만</small></label>
+      </div>
+    </details>
+  </form>
+
+  <aside class="yt-side" aria-live="polite">
+    <div class="yt-result" id="yt-result"><p class="yt-empty">연봉을 넣으면 여기에 결과가 나온다.</p></div>
+  </aside>
+  </div>
+
+  <div id="yt-after" hidden>
+  <section class="learn-sec">
+  <h2 id="yt-more">얼마나 더 하면 이득일까</h2>
+  <p id="yt-when"></p>
+  <div class="yt-cards" id="yt-advice"></div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="yt-try">직접 넣어 보기</h2>
+  <p>고른 항목에 돈을 더 썼다고 치고 다시 계산한다.</p>
+  <div class="yt-try">
+    <label class="yt-field"><span>무엇에</span><span class="yt-in"><select id="yt-try-key">
+      <option value="hometown">고향사랑기부</option><option value="donation">복지단체 기부</option><option value="church">종교단체 기부</option><option value="politics">정치자금 기부</option>
+      <option value="irp">IRP</option><option value="saving">연금저축</option><option value="subscription">주택청약</option>
+      <option value="credit">신용카드</option><option value="debit">체크카드</option><option value="market">전통시장·대중교통</option><option value="medicalSelf">본인 병원비</option></select></span></label>
+    <label class="yt-field"><span>얼마나 더 <output id="yt-try-amount">20만 원</output></span><input type="range" id="yt-try-range" min="0" max="300" step="5" value="20" /></label>
+    <div class="yt-try-out" id="yt-try-out" aria-live="polite"></div>
+  </div>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="yt-missed">이거 챙겼나?</h2>
+  <p>간소화 서비스에 안 뜨거나 자주 빠뜨리는 것들이다. 금액은 지금 넣은 연봉으로 계산한 예시다. <span id="yt-count"></span></p>
+  <ul class="yt-list" id="yt-missing"></ul>
+  </section>
+  </div>
+
+  <section class="learn-deep">
+  <h2 id="yt-ref">찾아보기 · 일정, 서류, 공제 기준</h2>
+  <p>궁금한 것만 눌러서 펼친다.</p>
+  <details class="yt-ref" id="ye-guide">
+  <summary>기본 가이드 · 일정과 신청 방법</summary>
+  <div class="yt-ref-body">
+  <table class="learn-table learn-nowrap">
+    <thead><tr><th>시기</th><th>할 일</th></tr></thead>
+    <tbody>
+      <tr><td>10월 28일~</td><td>(2026년) 홈택스 <b>연말정산 미리보기</b>(12월 18일까지). 1~9월 카드 사용액과 지난해 공제 내역으로 예상 세액을 보고, 10~12월 예상 지출을 넣어 환급액을 시뮬레이션한다.</td></tr>
+      <tr><td>11~12월</td><td>미리보기 결과로 남은 카드 문턱·연금계좌 한도·기부를 조정하고 서류를 미리 모은다.</td></tr>
+      <tr><td>12월 16일</td><td>국세청이 공제 가능성이 높은 근로자 82만 7천 명에게 카카오톡(미열람자는 17일 PASS)으로 맞춤형 안내를 보냈다. 올해 혼인·출산 세액공제가 추가돼 안내 항목이 9종이다.</td></tr>
+      <tr><td>12월 31일</td><td>카드 사용, 연금저축·IRP 납입, 기부가 이날까지 끝나야 2026년 귀속으로 잡힌다.</td></tr>
+      <tr><td>1월 15일</td><td>(2027년) 홈택스 <b>연말정산 간소화 서비스</b> 개통. 올해 새로 추가된 국민성장펀드 납입액을 포함해 공제자료 46종을 한 번에 조회한다.</td></tr>
+      <tr><td>1~2월</td><td>간소화 자료를 확인해 회사에 제출하고, 간소화에 안 뜨는 서류는 직접 챙겨 낸다.</td></tr>
+      <tr><td>2월 급여</td><td>환급액은 2월 급여와 함께 받고, 추가 납부액은 2월 급여에서 원천징수된다. 회사에 따라 3~4월에 정산하기도 한다.</td></tr>
+      <tr><td>5월</td><td>놓친 공제, 부업·3.3% 소득, 금융소득 2,000만 원 초과분은 종합소득세 신고로 정리한다.</td></tr>
+    </tbody>
+  </table>
+  <p>미리보기는 홈택스 → 장려금·연말정산·기부금 → 편리한 연말정산 → (근로자용) 연말정산 미리보기에 있다. 신용카드가 총급여 25%를 넘었는지, 연금계좌 900만 원을 채웠는지 같은 "남은 공제 여력"을 보여 준다. 결과는 예상치라 실제 정산과 다를 수 있다.</p>
+
+  <h4>신청 방법 · 네 단계</h4>
+  <ol>
+    <li><b>홈택스(손택스) 로그인 → 간소화 서비스 조회.</b> 카드·현금영수증, 국민연금·건강보험료, 보장성 보험료, 연금저축·IRP, 의료비·교육비·기부금, 주택자금 자료가 자동으로 모인다. 성인 부양가족은 본인이 홈택스에서 <b>부양가족 자료제공 동의</b>를 해야 보이고, 19세 미만 자녀는 근로자가 미성년 자녀 자료 조회 신청만 하면 된다.</li>
+    <li><b>간소화에 없는 서류 챙기기.</b> 아래 표의 항목은 자동 수집이 안 될 수 있다.</li>
+    <li><b>회사에 제출.</b> 회사가 정한 방식(홈택스 온라인 제출 또는 PDF)으로 낸다. 결혼·출산·동거 변화가 있었다면 공제신고서의 인적공제도 고친다.</li>
+    <li><b>정산 결과 확인.</b> 2월 급여명세서의 결정세액과 기납부세액 차이로 환급인지 추가 납부인지 본다.</li>
+  </ol>
+  <table class="learn-table">
+    <thead><tr><th>공제 항목</th><th>공제 방식·공제율</th><th>준비할 서류(발급처)</th></tr></thead>
+    <tbody>
+      <tr><td>부양가족</td><td>소득공제 1인당 150만 원(70세 이상 +100만, 장애인 +200만)</td><td>주민등록등본, 가족관계증명서(따로 사는 부모 등)(정부24, 전자가족관계등록시스템)</td></tr>
+      <tr><td>월세</td><td>세액공제 15%(총급여 5,500만 원 이하 17%), 월세 연 1,000만 원까지</td><td>주민등록등본, 임대차계약서 사본, 월세 이체내역(이체확인증)(정부24, 이체한 은행)</td></tr>
+      <tr><td>주택청약</td><td>소득공제 납입액의 40%, 납입 연 300만 원까지</td><td>주택마련저축 납입증명서(다음 해 2월 말까지 소득공제 대상 등록 필요)(가입 금융회사)</td></tr>
+      <tr><td>전세대출</td><td>소득공제 원리금 상환액의 40%, 청약과 합쳐 연 400만 원</td><td>주택자금상환 등 증명서, 임대차계약서 사본, 주민등록등본(대출 금융회사)</td></tr>
+      <tr><td>주택담보대출</td><td>소득공제 이자 상환액 전액, 연 600만~2,000만 원</td><td>장기주택저당차입금 이자상환증명서, 주민등록등본, 등기사항증명서(대출 금융회사, 인터넷등기소)</td></tr>
+      <tr><td>초등 저학년 예체능 학원비</td><td>교육비 세액공제 15%, 1명당 연 300만 원</td><td>교육비 납입증명서(학원·체육시설)</td></tr>
+      <tr><td>안경·렌즈·보청기</td><td>의료비 세액공제 15%(총급여 3% 초과분부터, 안경·렌즈는 1인 연 50만 원까지)</td><td>구입 영수증(판매처)</td></tr>
+      <tr><td>교복</td><td>교육비 세액공제 15%, 중·고생 1인 연 50만 원까지</td><td>구입 영수증(판매처)</td></tr>
+      <tr><td>기부금(종교단체 등)</td><td>세액공제 15%(1천만 원 초과분 30%), 종교단체는 근로소득금액의 10% 한도</td><td>기부금영수증(기부 단체)</td></tr>
+      <tr><td>산후조리원</td><td>의료비 세액공제 15%, 출산 1회당 200만 원까지(총급여 3% 문턱 적용)</td><td>조리원 영수증(조리원)</td></tr>
+      <tr><td>이직자</td><td>공제 항목이 아니라 두 회사 급여·기납부세액 합산용</td><td>전 직장 근로소득 원천징수영수증(전 회사, 홈택스(다음 해 3월부터))</td></tr>
+      <tr><td>혼인·출산·입양·장애인</td><td>결혼 세액공제 1인 50만 원, 출산·입양 세액공제(첫째 30만·둘째 50만·셋째 이상 70만 원), 장애인 추가공제 200만 원(소득공제)</td><td>혼인관계증명서, 입양관계증명서, 장애인증명서(각 발급기관)</td></tr>
+    </tbody>
+  </table>
+
+  <p>표의 세액공제율은 국세 기준이고, 지방소득세(10%)를 더하면 15%는 16.5%, 17%는 18.7%, 30%는 33%가 된다. 소득공제는 공제액에 본인 세율을 곱한 만큼 세금이 준다.</p>
+  <h4>100만 원을 쓰면 세금이 얼마나 줄까</h4>
+  <p>평소에는 매달 월급에서 간이세액표대로 소득세를 미리 뗀다(기납부세액). 연말정산은 1년치 공제를 넣어 실제 낼 세금(결정세액)을 다시 계산하고, <b>기납부세액 − 결정세액</b>이 플러스면 환급, 마이너스면 추가 납부다. 아래는 각 항목에 100만 원을 썼을 때 결정세액이 얼마나 줄어드는지, 즉 그만큼 환급이 늘어나는 금액이다. 세율 15% 구간(과세표준 1,400만~5,000만 원, 대략 연봉 3천만~7천만 원대)이고 지방소득세를 포함했으며, 문턱(카드 25%, 의료비 3%)은 이미 넘었다고 가정했다.</p>
+  <table class="learn-table">
+    <thead><tr><th>100만 원을 쓴 곳</th><th>계산</th><th>줄어드는 세금</th></tr></thead>
+    <tbody>
+      <tr><td>신용카드</td><td>100만 × 15% = 15만 원 소득공제 × 16.5%</td><td>약 2만 5천 원</td></tr>
+      <tr><td>체크카드·현금영수증</td><td>100만 × 30% = 30만 원 소득공제 × 16.5%</td><td>약 5만 원</td></tr>
+      <tr><td>전통시장·대중교통</td><td>100만 × 40% = 40만 원 소득공제 × 16.5%</td><td>6만 6천 원</td></tr>
+      <tr><td>주택청약 납입 / 전세대출 상환</td><td>100만 × 40% = 40만 원 소득공제 × 16.5%</td><td>6만 6천 원</td></tr>
+      <tr><td>주택담보대출 이자</td><td>100만 원 전액 소득공제 × 16.5%</td><td>16만 5천 원</td></tr>
+      <tr><td>월세</td><td>100만 × 16.5%(총급여 5,500만 원 이하 18.7%)</td><td>16만 5천~18만 7천 원</td></tr>
+      <tr><td>연금저축·IRP</td><td>100만 × 13.2%(총급여 5,500만 원 이하 16.5%)</td><td>13만 2천~16만 5천 원</td></tr>
+      <tr><td>보장성보험료</td><td>100만 × 13.2%(연 100만 원 한도)</td><td>13만 2천 원</td></tr>
+      <tr><td>의료비·산후조리원</td><td>100만 × 16.5%</td><td>16만 5천 원</td></tr>
+      <tr><td>예체능 학원비·교육비</td><td>100만 × 16.5%</td><td>16만 5천 원</td></tr>
+      <tr><td>안경 또는 교복</td><td>1인 50만 원 한도 → 50만 × 16.5%</td><td>8만 2,500원</td></tr>
+      <tr><td>일반·종교 기부금</td><td>100만 × 16.5%</td><td>16만 5천 원</td></tr>
+      <tr><td>고향사랑기부금</td><td>10만 + 10만 × 44% + 80만 × 16.5%</td><td>27만 6천 원(답례품 30만 원 별도)</td></tr>
+      <tr><td>부양가족 1명(참고)</td><td>150만 원 소득공제 × 16.5%</td><td>24만 7,500원</td></tr>
+    </tbody>
+  </table>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 254" role="img" aria-label="100만 원을 썼을 때 줄어드는 세금: 신용카드 2.5만 원, 체크카드 5만 원, 전통시장·청약 6.6만 원, 보험·연금 13.2만 원, 의료비·교육비·기부 16.5만 원, 월세 18.7만 원, 고향사랑기부 27.6만 원">
+      <text class="fig-sub" x="0" y="14">100만 원을 썼을 때 줄어드는 세금 (세율 15% 구간, 지방소득세 포함, 단위 만 원)</text>
+      <text class="fig-sub" x="182" y="47" text-anchor="end">신용카드</text>
+      <rect class="fig-down" x="190" y="34" width="14.4928" height="18" rx="3" />
+      <text class="fig-ink" x="210.493" y="48" font-size="12.5">2.5</text>
+      <text class="fig-sub" x="182" y="77" text-anchor="end">체크카드·현금영수증</text>
+      <rect class="fig-down" x="190" y="64" width="28.9855" height="18" rx="3" />
+      <text class="fig-ink" x="224.986" y="78" font-size="12.5">5</text>
+      <text class="fig-sub" x="182" y="107" text-anchor="end">전통시장·청약·전세대출</text>
+      <rect class="fig-down" x="190" y="94" width="38.2609" height="18" rx="3" />
+      <text class="fig-ink" x="234.261" y="108" font-size="12.5">6.6</text>
+      <text class="fig-sub" x="182" y="137" text-anchor="end">보장성보험·연금계좌*</text>
+      <rect class="fig-acc" x="190" y="124" width="76.5217" height="18" rx="3" />
+      <text class="fig-ink" x="272.522" y="138" font-size="12.5">13.2</text>
+      <text class="fig-sub" x="182" y="167" text-anchor="end">의료비·교육비·기부·주담대 이자</text>
+      <rect class="fig-up" x="190" y="154" width="95.6522" height="18" rx="3" />
+      <text class="fig-ink" x="291.652" y="168" font-size="12.5">16.5</text>
+      <text class="fig-sub" x="182" y="197" text-anchor="end">월세(5,500만 원 이하)</text>
+      <rect class="fig-up" x="190" y="184" width="108.406" height="18" rx="3" />
+      <text class="fig-ink" x="304.406" y="198" font-size="12.5">18.7</text>
+      <text class="fig-sub" x="182" y="227" text-anchor="end">고향사랑기부금</text>
+      <rect class="fig-up" x="190" y="214" width="160" height="18" rx="3" />
+      <text class="fig-ink" x="356" y="228" font-size="12.5">27.6</text>
+    </svg>
+    <figcaption>파란 막대(소득공제)는 세율을 곱해야 해서 짧고, 빨간 막대(세액공제)는 공제율이 그대로 돌아온다. *연금계좌는 총급여 5,500만 원 이하면 16.5만 원.</figcaption>
+  </figure>
+  <p>같은 100만 원이라도 세액공제 항목은 세율과 관계없이 같고, 소득공제 항목은 세율 6% 구간이면 위 금액의 약 40%, 24% 구간이면 약 1.6배가 된다. 어느 쪽이든 줄어드는 세금은 결정세액을 넘지 못해, 미리 뗀 세금보다 많이 돌려받을 수는 없다. 같은 100만 원을 써도 카드는 2만~5만 원, 월세·의료비·기부금은 16만 원대가 돌아온다. 그래서 카드는 25% 문턱을 넘기는 용도로 쓰고, 공제를 늘리고 싶다면 세액공제 항목(연금계좌·월세·기부)부터 채우는 편이 효율적이다.</p>
+
+  <h4>소득공제와 세액공제의 차이</h4>
+  <table class="learn-table">
+    <thead><tr><th>구분</th><th>소득공제</th><th>세액공제</th></tr></thead>
+    <tbody>
+      <tr><td>빼는 곳</td><td>세금을 매기는 소득</td><td>계산된 세금</td></tr>
+      <tr><td>효과</td><td>세율이 높을수록(소득이 클수록) 크다</td><td>소득과 관계없이 같다</td></tr>
+      <tr><td>대표 항목</td><td>인적공제, 신용카드, 주택청약·전세대출·주담대 이자, 우리사주</td><td>근로소득, 자녀, 결혼, 연금계좌, 보험료, 의료비, 교육비, 기부금, 월세</td></tr>
+    </tbody>
+  </table>
+  <p>소득공제 180만 원은 세율 15%라면 세금 27만 원이 줄어든다. 세액공제 27만 원은 그대로 27만 원이다. 다만 세액공제는 <b>낼 세금(결정세액)이 상한</b>이라 넘는 부분은 사라진다.</p>
+
+  <h4>2026년 귀속에서 달라진 것</h4>
+  <table class="learn-table">
+    <thead><tr><th>항목</th><th>바뀐 내용</th></tr></thead>
+    <tbody>
+      <tr><td>신용카드 등 소득공제 한도</td><td>2026년 사용분부터 자녀 수에 따라 상향(아래 표). 제도 적용 기한도 2028년 말까지 3년 연장</td></tr>
+      <tr><td>자녀세액공제</td><td>대상 8세 이상 → 9세 이상. 아동수당(9세 미만)을 받는 2017년생은 빠져 실제로는 2016년 12월 31일 이전 출생부터. 금액(첫째 25만·둘째 30만·셋째부터 40만 원)은 같다. 연령 기준은 2027년 귀속 10세, 2028년 11세로 올라 2030년 13세가 될 예정. 2017년생도 기본공제 150만 원은 그대로</td></tr>
+      <tr><td>교육비 세액공제</td><td>9세 미만 또는 초등 2학년 이하 자녀의 예체능 학원·체육시설(주 1회 이상, 월 단위) 수강료를 다른 교육비와 합쳐 1명당 연 300만 원 한도 15%. 교과 학원·방학 특강은 제외. 대학생 자녀 소득요건(연 100만 원 이하) 폐지</td></tr>
+      <tr><td>월세 세액공제</td><td>서로 다른 시·군·구에 사는 무주택 맞벌이 부부는 부부 합산 연 1,000만 원 한도에서 각자 공제. 3자녀 이상은 전용 85㎡ → 100㎡ 이하(기준시가 4억 원 이하도 계속 대상)</td></tr>
+      <tr><td>보육수당 비과세</td><td>6세 이하 자녀 보육수당 근로자 1인당 월 20만 원 → 자녀 1인당 월 20만 원(자녀 둘이면 연 480만 원). 맞벌이 부부는 각자 적용</td></tr>
+      <tr><td>고향사랑기부금</td><td>10만 원 초과~20만 원 이하 구간 15% → 40%(지방소득세 포함 44%)</td></tr>
+      <tr><td>결혼세액공제</td><td>2024~2026년 혼인신고 부부 1인당 50만 원(생애 1회). 2026년 혼인신고분이 마지막. 2027년 1월 1일 이후 혼인신고부터는 세액공제 대신 <b>혼인지원금</b>(소득과 관계없이 1인 50만 원, 부부 100만 원 현금, 2027년 하반기 지급 개시 예정, 신청 방법은 미발표)</td></tr>
+    </tbody>
+  </table>
+
+  <h4>결혼 공제 → 2027년부터 혼인지원금</h4>
+  <table class="learn-table">
+    <thead><tr><th>구분</th><th>결혼세액공제</th><th>혼인지원금</th></tr></thead>
+    <tbody>
+      <tr><td>대상</td><td>2024~2026년 혼인신고 부부</td><td>2027년 1월 1일 이후 혼인신고 부부</td></tr>
+      <tr><td>금액</td><td>1인 50만 원(부부 최대 100만 원), 생애 1회</td><td>1인 50만 원(부부 100만 원), 생애 1회</td></tr>
+      <tr><td>방식</td><td>연말정산·종합소득세에서 세금 차감</td><td>개인 계좌로 현금 지급</td></tr>
+      <tr><td>소득 조건</td><td>낼 세금이 있어야 혜택(결정세액이 상한)</td><td>소득과 관계없이 지급</td></tr>
+      <tr><td>시기</td><td>혼인신고한 해의 다음 해 1~2월 정산</td><td>2027년 하반기 지급 개시 예정(1월 이후 신고분 소급)</td></tr>
+      <tr><td>상태</td><td>현행법(2026년 신고분까지)</td><td>2027년 예산 확정(2026.12.2), 신청 창구·기간·서류는 미발표</td></tr>
+    </tbody>
+  </table>
+  <p>부부 모두 결정세액이 50만 원 이상이면 2026년 안에 혼인신고한 쪽이 혜택을 더 빨리, 확실히 받는다. 한 사람이 소득이 없거나 세금이 거의 없다면 공제는 일부만 남거나 사라지므로, 소득과 관계없는 혼인지원금이 더 유리할 수 있다. 다만 지원금은 신청 방법이 아직 정해지지 않았고 받는 시점도 2027년 하반기 이후다.</p>
+
+  <h4>놓쳤다면 경정청구</h4>
+  <p>간소화에 안 뜬 월세·종교단체 기부금·비급여 의료비·학원비, 중소기업 취업자 소득세 감면은 가장 많이 빠뜨리는 항목이다. 회사에 알리고 싶지 않아 일부러 뺀 의료비·기부금·월세도 나중에 따로 신청할 수 있다. 연말정산분은 <b>소득이 생긴 다음 해 6월 1일부터 5년 안에</b> 홈택스(세금신고 → 종합소득세 신고 → 경정청구)나 세무서에 청구하고, 보통 2개월 안에 결과를 받는다. 청구한 부분만 검토하며 세무조사로 이어지는 절차가 아니다.</p>
+  </div>
+  </details>
+  <details class="yt-ref" id="ye-spend">
+  <summary>소득·지출 공제 · 카드, 보험료, 의료비</summary>
+  <div class="yt-ref-body">
+  <h4>신용카드 vs 체크카드</h4>
+  <p>카드 공제는 연간 사용액이 <b>총급여의 25%(최저사용금액)</b>를 넘은 부분부터 시작한다. 총급여 4,000만 원이면 1,000만 원까지는 공제가 없다. 최저사용금액은 신용카드 사용액부터 차감되므로, 25%까지는 혜택 좋은 신용카드로 채우고 넘은 뒤에는 공제율이 두 배인 체크카드·현금영수증을 쓰는 것이 기본 전략이다. 매달 신용카드를 "총급여 25% ÷ 12"만큼만 쓰고 나머지를 체크카드로 결제해도 같은 효과가 난다.</p>
+  <table class="learn-table">
+    <thead><tr><th>사용처</th><th>공제율</th><th>대상</th></tr></thead>
+    <tbody>
+      <tr><td>신용카드</td><td>15%</td><td>제한 없음</td></tr>
+      <tr><td>체크·직불·선불카드, 현금영수증</td><td>30%</td><td>제한 없음</td></tr>
+      <tr><td>도서·신문·공연·박물관·영화, 수영장·헬스장 시설이용료</td><td>30%</td><td>총급여 7천만 원 이하</td></tr>
+      <tr><td>전통시장·대중교통</td><td>40%</td><td>제한 없음</td></tr>
+    </tbody>
+  </table>
+  <table class="learn-table">
+    <thead><tr><th>총급여</th><th>자녀 없음</th><th>자녀 1명</th><th>자녀 2명 이상</th></tr></thead>
+    <tbody>
+      <tr><td>7천만 원 이하 기본 한도</td><td>300만 원</td><td>350만 원</td><td>400만 원</td></tr>
+      <tr><td>7천만 원 초과 기본 한도</td><td>250만 원</td><td>275만 원</td><td>300만 원</td></tr>
+      <tr><td>7천만 원 이하 최대(기본+추가 300만)</td><td>600만 원</td><td>650만 원</td><td>700만 원</td></tr>
+      <tr><td>7천만 원 초과 최대(기본+추가 200만)</td><td>450만 원</td><td>475만 원</td><td>500만 원</td></tr>
+    </tbody>
+  </table>
+  <p>추가 한도는 전통시장·대중교통·문화체육 사용분에만 붙는다. 헬스장·수영장은 시설이용료만 대상이고 PT·강습료는 빠진다. 이용료와 강습료가 한 영수증에 섞여 있으면 50%만 인정된다.</p>
+  <table class="learn-table">
+    <thead><tr><th>카드로 내도 공제가 안 되는 것</th><th>예시</th></tr></thead>
+    <tbody>
+      <tr><td>세금·공과금</td><td>국세·지방세, 전기·수도·가스요금, 아파트 관리비</td></tr>
+      <tr><td>통신비</td><td>휴대폰 요금, 인터넷 사용료(단말기 할부 원금은 공제)</td></tr>
+      <tr><td>자동차</td><td>신차 구입·리스·렌터카(중고차는 구입액의 10% 공제)</td></tr>
+      <tr><td>보험료·교육비·기부금·월세</td><td>각각 별도 세액공제를 받는 항목(취학 전 학원비는 카드 공제 가능)</td></tr>
+      <tr><td>해외·면세점·상품권</td><td>해외 결제, 해외 직구, 상품권·기프티콘 구매</td></tr>
+      <tr><td>사업·금융</td><td>법인카드, 사업 경비, 가상자산 거래 수수료, 이자·증권 수수료</td></tr>
+    </tbody>
+  </table>
+  <p><b>가족카드</b>는 대금을 낸 사람이 아니라 <b>카드 명의자(가족회원)</b>의 사용액이다. 명의자인 배우자·자녀·부모의 연 소득금액이 100만 원 이하(근로소득만 있으면 총급여 500만 원 이하)면 근로자 사용액에 합산할 수 있다. 자녀는 나이와 관계없이 소득 요건만 보고, 형제자매 사용액은 합산이 안 된다. 같은 금액을 두 사람이 중복으로 공제받을 수 없다. 맞벌이라면 25% 문턱이 낮은 쪽(급여가 적은 쪽)으로 모으고, 한 사람의 한도를 다 채우면 나머지를 다른 사람 명의로 쓰는 편이 유리하다. 취업 전·퇴사 후에 쓴 금액은 공제되지 않는다.</p>
+
+  <h4>보험료·의료비</h4>
+  <table class="learn-table">
+    <thead><tr><th>항목</th><th>한도</th><th>공제율(지방소득세 포함)</th></tr></thead>
+    <tbody>
+      <tr><td>보장성보험(실손·암·치아·자동차 등)</td><td>연 100만 원</td><td>13.2%(최대 13만 2천 원)</td></tr>
+      <tr><td>장애인 전용 보장성보험</td><td>연 100만 원</td><td>16.5%</td></tr>
+      <tr><td>의료비 · 일반 부양가족</td><td>연 700만 원</td><td>16.5%(총급여 3% 초과분부터)</td></tr>
+      <tr><td>의료비 · 본인·6세 이하·65세 이상·장애인</td><td>한도 없음</td><td>16.5%</td></tr>
+      <tr><td>의료비 · 미숙아·선천성이상아 / 난임시술비</td><td>한도 없음</td><td>22% / 33%</td></tr>
+      <tr><td>산후조리원</td><td>출산 1회당 200만 원</td><td>의료비에 포함</td></tr>
+    </tbody>
+  </table>
+  <p>보험료는 기본공제 대상인 가족의 보험만 된다. 연금보험은 공제가 아니라 연금 비과세 상품이고, 공제는 연금저축보험이다. 의료비는 <b>실손보험으로 돌려받은 금액을 빼고</b> 계산한다. 총급여 5,000만 원, 의료비 200만 원, 실손 30만 원이면 (200 − 30 − 150) × 16.5% = 3만 3천 원이다. 실손 금액을 빼지 않으면 과다공제로 가산세가 붙는다. 의료비는 기본공제 등록과 관계없이 실제로 낸 사람이 받으므로, 3% 문턱이 낮은 배우자에게 몰아주는 것이 유리할 수 있다.</p>
+  </div>
+  </details>
+  <details class="yt-ref" id="ye-house">
+  <summary>주거·대출 공제 · 월세, 전세대출, 주택담보대출, 청약</summary>
+  <div class="yt-ref-body">
+  <table class="learn-table">
+    <thead><tr><th>공제</th><th>대상·주택 요건</th><th>공제율·한도</th></tr></thead>
+    <tbody>
+      <tr><td>월세 세액공제</td><td>무주택 세대주, 총급여 8천만 원 이하. 전용 85㎡ 이하 또는 기준시가 4억 원 이하(오피스텔·고시원 포함)</td><td>월세의 15%(총급여 5,500만 원 이하 17%), 월세 연 1,000만 원까지(최대 170만 원)</td></tr>
+      <tr><td>전세대출 소득공제</td><td>무주택 세대주 근로자, 전용 85㎡ 이하(오피스텔 포함)</td><td>원리금 상환액의 40%, 청약과 합쳐 연 400만 원</td></tr>
+      <tr><td>주담대 이자 소득공제</td><td>무주택·1주택 세대주(12월 31일 기준), 취득 당시 기준시가 6억 원 이하, 오피스텔 제외</td><td>이자 상환액 전액, 연 600만~2,000만 원</td></tr>
+      <tr><td>주택청약 소득공제</td><td>무주택 세대주·배우자, 총급여 7천만 원 이하</td><td>납입액의 40%, 납입 연 300만 원까지(최대 120만 원)</td></tr>
+    </tbody>
+  </table>
+  <p><b>월세</b>는 계약서 주소와 주민등록 주소가 같아야(전입신고) 하고 본인 명의로 송금해야 한다. 집주인 동의나 확정일자는 필요 없고 집주인에게 통보되지도 않는다. 총급여 5,000만 원에 월세 연 600만 원이면 600 × 17% = 102만 원, 총급여 8,000만 원에 1,200만 원이면 한도 1,000 × 15% = 150만 원이다. 요건이 안 되면 월세를 현금영수증으로 받아 카드 공제에 넣을 수 있지만(같은 월세로 둘 다는 불가), 25% 문턱을 넘은 뒤 30%만 소득공제라 세액공제보다 효과가 작다.</p>
+  <p><b>전세대출</b>은 입주일·전입일 중 빠른 날 기준 전후 3개월 안에 받은 대출이어야 하고, 금융회사가 집주인 계좌로 직접 보내야 한다(대환대출은 예외). 개인에게 빌린 보증금은 총급여 5,000만 원 이하·전후 1개월·최소 금리(2025년 3월 21일 이후 연 3.1%) 요건이 더 붙는다. 전세대출 공제와 월세 세액공제는 함께 받을 수 없다.</p>
+  <table class="learn-table">
+    <thead><tr><th>주담대 상환기간</th><th>금리·상환 방식</th><th>연 공제 한도</th></tr></thead>
+    <tbody>
+      <tr><td>15년 이상</td><td>고정금리이면서 비거치식 분할상환</td><td>2,000만 원</td></tr>
+      <tr><td>15년 이상</td><td>고정금리 또는 비거치식 분할상환</td><td>1,800만 원</td></tr>
+      <tr><td>15년 이상</td><td>그 외</td><td>800만 원</td></tr>
+      <tr><td>10~15년</td><td>고정금리 또는 비거치식 분할상환</td><td>600만 원</td></tr>
+    </tbody>
+  </table>
+  <p>주담대는 소유권이전(보존)등기일로부터 3개월 안에 받은 주택 구입 대출이어야 하고, 집 소유자와 대출 채무자가 같아야 한다. 생활안정자금 대출은 빠진다. 대출을 갈아타도 최초 대출일부터 15년 이상이면 계속 공제되고, 6억 원 이하 분양권·입주권 대출도 전환 조건이 있으면 인정된다. 청약·전세대출·주담대 공제를 합친 금액은 위 주담대 한도를 넘을 수 없다.</p>
+  </div>
+  </details>
+  <details class="yt-ref" id="ye-pension">
+  <summary>연금·저축 공제 · 연금저축과 IRP</summary>
+  <div class="yt-ref-body">
+  <table class="learn-table">
+    <thead><tr><th>구분</th><th>연금저축(펀드·보험)</th><th>IRP</th></tr></thead>
+    <tbody>
+      <tr><td>가입</td><td>누구나</td><td>소득이 있는 사람(근로자·자영업자·프리랜서)</td></tr>
+      <tr><td>공제 한도</td><td>연 600만 원</td><td>연금저축과 합쳐 900만 원</td></tr>
+      <tr><td>위험자산</td><td>100% 가능</td><td>70%까지(디폴트옵션은 100%)</td></tr>
+      <tr><td>중도인출</td><td>자유(공제받은 원금·수익은 16.5% 기타소득세)</td><td>무주택자 주택 구입·전세금, 6개월 이상 요양, 개인회생·파산, 재난 등 법정 사유만</td></tr>
+      <tr><td>연금 수령</td><td colspan="2">만 55세 이후, 가입 5년 경과(퇴직금 IRP는 기간 조건 없음)</td></tr>
+    </tbody>
+  </table>
+  <table class="learn-table">
+    <thead><tr><th>총급여(종합소득금액)</th><th>공제율(지방소득세 포함)</th><th>900만 원 납입 시 최대</th></tr></thead>
+    <tbody>
+      <tr><td>5,500만 원 이하(4,500만 원 이하)</td><td>16.5%</td><td>148만 5천 원</td></tr>
+      <tr><td>5,500만 원 초과(4,500만 원 초과)</td><td>13.2%</td><td>118만 8천 원</td></tr>
+    </tbody>
+  </table>
+  <p>연금계좌 전체 납입 한도는 연 1,800만 원이지만 공제는 900만 원까지다. 12월 31일 입금분까지 올해로 잡히고 금융회사별 마감시간이 다르다. 공제받지 않은 납입금은 인출해도 세금이 없다.</p>
+  </div>
+  </details>
+  <details class="yt-ref" id="ye-family">
+  <summary>인적공제 · 부양가족 기준</summary>
+  <div class="yt-ref-body">
+  <table class="learn-table">
+    <thead><tr><th>관계</th><th>동거 요건</th><th>나이(12월 31일 기준)</th></tr></thead>
+    <tbody>
+      <tr><td>배우자</td><td>없음</td><td>제한 없음</td></tr>
+      <tr><td>직계존속(부모·조부모, 배우자 부모 포함)</td><td>없음(실제 부양)</td><td>만 60세 이상</td></tr>
+      <tr><td>직계비속·입양자</td><td>없음</td><td>만 20세 이하</td></tr>
+      <tr><td>형제자매</td><td>주민등록상 동거 + 생계 같이</td><td>만 20세 이하 또는 만 60세 이상</td></tr>
+      <tr><td>위탁아동(6개월 이상 양육)</td><td>-</td><td>만 18세 미만</td></tr>
+      <tr><td>기초생활수급자</td><td>-</td><td>제한 없음</td></tr>
+    </tbody>
+  </table>
+  <p>모두 <b>연 소득금액 100만 원 이하(근로소득만 있으면 총급여 500만 원 이하)</b>여야 하고, 1인당 연 150만 원을 소득에서 뺀다. 장애인은 나이 요건이 없다. 나이는 그해 하루라도 요건을 채우면 된다. 한 사람을 부부나 형제가 함께 올리면 한쪽은 취소되고 가산세가 붙는다. 보험료·교육비 공제는 그 가족을 기본공제로 올린 사람만 받는다.</p>
+  <table class="learn-table">
+    <thead><tr><th>추가공제</th><th>요건</th><th>금액</th></tr></thead>
+    <tbody>
+      <tr><td>경로우대</td><td>기본공제 대상자 중 만 70세 이상</td><td>1명당 100만 원</td></tr>
+      <tr><td>장애인</td><td>장애인복지법상 장애인, 상이자, 항시 치료가 필요한 중증환자</td><td>1명당 200만 원</td></tr>
+      <tr><td>부녀자</td><td>배우자 있는 여성(종합소득금액 3,000만 원 이하) 또는 부양가족 있는 여성 세대주</td><td>50만 원</td></tr>
+      <tr><td>한부모</td><td>배우자 없이 기본공제 대상 자녀가 있는 경우(부녀자와 겹치면 한부모만)</td><td>100만 원</td></tr>
+    </tbody>
+  </table>
+  </div>
+  </details>
+  <details class="yt-ref" id="ye-case">
+  <summary>조건별 연말정산 · 퇴사·이직·신입·알바·N잡·사업자</summary>
+  <div class="yt-ref-body">
+  <table class="learn-table">
+    <thead><tr><th>상황</th><th>정산 방법</th></tr></thead>
+    <tbody>
+      <tr><td>연중 퇴사 후 무직</td><td>퇴사 때 회사가 기본공제만으로 정산한다. 카드·의료비·월세 등은 5월 종합소득세 신고로 반영(원천징수영수증은 다음 해 3월부터 홈택스에서 발급)</td></tr>
+      <tr><td>이직</td><td>현 직장에 전 직장 원천징수영수증을 내 합산 정산. 못 내면 5월에 직접 합산 신고</td></tr>
+      <tr><td>신입사원</td><td>입사일부터 12월 31일까지 쓴 금액만 공제</td></tr>
+      <tr><td>아르바이트</td><td>한 곳에서 3개월 이상·4대보험 가입이면 연말정산, 3.3% 원천징수면 5월 신고</td></tr>
+      <tr><td>프리랜서·개인사업자</td><td>5월 종합소득세 신고(필요경비 인정)</td></tr>
+      <tr><td>N잡</td><td>근로소득 2곳은 주된 회사에서 합산, 사업소득은 5월 신고, 기타소득은 연 300만 원 초과 시 신고(이하면 분리과세 선택 가능)</td></tr>
+      <tr><td>퇴사 후 창업</td><td>5월에 근로소득과 사업소득을 합쳐 종합소득세 신고</td></tr>
+      <tr><td>직원을 둔 사업자</td><td>4대보험 직원이 있으면 사업자가 직원 연말정산을 하고 원천징수이행상황신고서·근로소득 지급명세서를 낸다. 1인 법인이 대표 급여를 주면 대표도 정산</td></tr>
+    </tbody>
+  </table>
+  </div>
+  </details>
+  <details class="yt-ref" id="ye-give">
+  <summary>기부 공제 · 유형별 공제율과 고향사랑기부</summary>
+  <div class="yt-ref-body">
+  <table class="learn-table">
+    <thead><tr><th>유형</th><th>대상 한도</th><th>세액공제율(지방소득세 별도)</th><th>가족분 합산</th></tr></thead>
+    <tbody>
+      <tr><td>정치자금</td><td>근로소득금액 전액</td><td>10만 원까지 100/110, 초과 15%, 3천만 원 초과 25%</td><td>본인만</td></tr>
+      <tr><td>고향사랑</td><td>연 2,000만 원</td><td>10만 원까지 100/110, 10만~20만 원 40%, 20만 원 초과 15%(특별재난지역 30%)</td><td>본인만</td></tr>
+      <tr><td>특례(국가·학교·재난 구호 등)</td><td>근로소득금액 전액</td><td>1천만 원 이하 15%, 초과 30%</td><td>소득 없는 가족 합산</td></tr>
+      <tr><td>일반(사회복지·종교 등)</td><td>근로소득금액 30%(종교 10%)</td><td>1천만 원 이하 15%, 초과 30%</td><td>소득 없는 가족 합산</td></tr>
+      <tr><td>우리사주조합</td><td>근로소득금액 30%</td><td>1천만 원 이하 15%, 초과 30%</td><td>본인만</td></tr>
+    </tbody>
+  </table>
+  <p><b>고향사랑기부</b>는 주민등록상 거주 시·군·구를 뺀 지자체에 낸다. 지방소득세까지 넣으면 20만 원을 기부할 때 10만 원 + 10만 원 × 44% = 14만 4천 원, 100만 원이면 10만 + 4만 4천 + 80만 × 16.5% = 27만 6천 원이 줄고, 기부액 30% 이내의 답례품을 따로 받는다. 기부 내역은 간소화에 자동 반영된다. 기부 자체는 법인을 뺀 개인 누구나 할 수 있지만 공제 방식은 소득 종류에 따라 다르다. 근로자·프리랜서·연금 소득자는 위 구간대로 세액공제를 받고, <b>사업자인 거주자는 10만 원까지만 세액공제</b>이고 10만 원 초과분은 필요경비로 넣는다(조세특례제한법 제58조). 어느 쪽이든 본인 명의 기부분만 되고, 공제는 낼 세금(사업자는 소득금액)을 넘지 못한다. <b>헌옷</b>도 아름다운가게·굿윌스토어·옷캔 같은 공익단체에 기부하고 영수증을 신청하면 일반기부금으로 15% 공제된다(의류 1벌 1천~5천 원 수준으로 평가). 단체가 영수증을 국세청에 안 냈다면 홈택스 전자기부금영수증 신청으로 받을 수 있다. 기부는 12월 31일 자정 전까지 결제·이체가 끝나야 하고, 기부금은 취업 전 지출분도 공제된다.</p>
+  </div>
+  </details>
+  <details class="yt-ref" id="ye-before">
+  <summary>12월 31일 전에 볼 것</summary>
+  <div class="yt-ref-body">
+  <ul>
+    <li><b>연금저축·IRP</b>: 900만 원 중 남은 한도. 금융회사별 입금 마감시간을 먼저 확인한다.</li>
+    <li><b>카드 문턱</b>: 총급여 25%를 넘겼다면 남은 지출은 체크카드·현금영수증·전통시장·대중교통으로.</li>
+    <li><b>고향사랑기부</b>: 20만 원까지가 공제율이 높은 구간이다.</li>
+    <li><b>주택청약</b>: 공제 대상 등록 여부, 연 300만 원 납입 여부.</li>
+    <li><b>서류</b>: 월세 이체 기록, 학원 교육비 납입증명서, 안경 영수증, 가족 자료제공 동의.</li>
+  </ul>
+  <p>공제를 많이 넣는다고 환급이 끝없이 늘지는 않는다. 세액공제는 낼 세금이 상한이고, 부양가족 중복 등록이나 실손보험 미차감 같은 과다공제는 나중에 가산세와 함께 추징된다. 항목별 계산 사례는 <a href="https://goodbyestarwars.github.io/tistory-ticker/learn/tax-worker.html">직장인 편</a>, 결혼한 해의 공제 배치는 <a href="https://goodbyestarwars.github.io/tistory-ticker/learn/tax-newlyweds.html">신혼부부 특집</a>에 있다.</p>
+  </div>
+  </details>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="yt-basis">이 계산이 담은 것과 담지 못한 것</h2>
+  <ul>
+    <li>2026년 귀속 기준으로 소득세법과 조세특례제한법 조문에 맞춰 계산한다. 결과에는 지방소득세 10%가 들어 있다.</li>
+    <li>국민연금·건강보험·고용보험은 연봉으로 어림한다. 뗀 소득세를 비워 두면 그것도 어림이라 실제 환급액과 차이가 난다.</li>
+    <li>넣은 항목이 요건을 갖췄다고 보고 계산한다. 무주택, 집 크기, 가족의 소득 같은 요건은 위 찾아보기에서 확인한다.</li>
+    <li>난임·미숙아 의료비, 부녀자공제, 특별재난지역 기부, 우리사주, 투자조합, 다른 소득이 있는 경우는 담지 않았다.</li>
+    <li>공부용 어림값이고 세무 상담이 아니다. 최종 금액은 홈택스와 회사의 정산 결과를 따른다.</li>
+  </ul>
+  <div class="learn-note"><b>참고한 자료</b> 2026-12-20 확인. KB Think 「2027 연말정산 총정리」 시리즈(<a href="https://kbthink.com/year-end-tax.html" target="_blank" rel="noopener">기간과 신청 방법</a> · <a href="https://kbthink.com/year-end-tax/2027-changes.html" target="_blank" rel="noopener">바뀌는 점</a> · <a href="https://kbthink.com/year-end-tax/creditcard.html" target="_blank" rel="noopener">신용카드</a> · <a href="https://kbthink.com/year-end-tax/monthly-rent.html" target="_blank" rel="noopener">월세</a> · <a href="https://kbthink.com/year-end-tax/mortgage-interest-deduction.html" target="_blank" rel="noopener">주택담보대출</a> · <a href="https://kbthink.com/year-end-tax/dependant-deduction.html" target="_blank" rel="noopener">부양가족</a> · <a href="https://kbthink.com/year-end-tax/donation.html" target="_blank" rel="noopener">기부</a> 등 18편) ·
+    <a href="https://www.news1.kr/economy/trend/6388497" target="_blank" rel="noopener">뉴스1 · 국세청 2026년 귀속 연말정산 안내(2026.12.16)</a> ·
+    <a href="https://www.hometax.go.kr" target="_blank" rel="noopener">국세청 홈택스</a>
+  </div>
+  <div class="learn-note"><b>계산에 쓴 조문</b> 2026-12-26 확인. <a href="https://www.law.go.kr/법령/소득세법/제59조의4" target="_blank" rel="noopener">소득세법 제47조·제55조·제59조~제59조의4</a> · <a href="https://www.law.go.kr/법령/조세특례제한법/제126조의2" target="_blank" rel="noopener">조세특례제한법 제126조의2(카드)</a> · <a href="https://www.law.go.kr/법령/조세특례제한법/제58조" target="_blank" rel="noopener">제58조(고향사랑)</a> · <a href="https://www.law.go.kr/법령/조세특례제한법/제95조의2" target="_blank" rel="noopener">제95조의2(월세)</a></div>
+  </section>
+
+  <div class="learn-nav">
+    <a href="https://goodbyestarwars.github.io/tistory-ticker/learn/tax-story.html">← 절세 이야기</a>
+    <a href="https://goodbyestarwars.github.io/tistory-ticker/learn/tax-worker.html">직장인 편 →</a>
+  </div>
+
+  <div class="legal-contact">문의: goodbyestarwars@gmail.com</div>
+</div>
+<div class="yt-bar" id="yt-bar" hidden><span></span><a href="#yt-result">자세히</a></div>
+<script defer src="../js/site-interactions.js"></script>
+<script defer src="../js/learn-search.js"></script>
+<script defer src="../js/year-end-tax-core.js?v=20261226-1"></script>
+<script defer src="../js/year-end-tax.js?v=20261226-1"></script>
+</body>
+</html>
