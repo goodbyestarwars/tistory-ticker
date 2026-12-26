@@ -44,7 +44,8 @@
     var m = src && src.match(/^(.*\/)js\/stock-search\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261226-coin-stock';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261227-marker';
+  var RULER_ICON = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M2 14 14 2v12zM8.5 11.5h3v-3zM5 11v1.5M8 8v1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   var CHART_OPTIONAL = ['drawing', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
   var CONTAINER_SELECTOR = '#stock-search';
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
@@ -901,8 +902,8 @@
       + '<button type="button" class="ss-circle-toggle" aria-pressed="false">동그라미</button>'
       + '<button type="button" class="ss-box-toggle" aria-pressed="false">박스</button>'
       + '<button type="button" class="ss-hline-toggle" aria-pressed="false">가로선</button>'
-      + '<button type="button" class="ss-measure-toggle" aria-pressed="false" title="고점에서 저점까지 끌면 변화율(%)을 보여 줍니다">측정</button>'
-      + '<button type="button" class="ss-pencil-toggle" aria-pressed="false">연필</button>'
+      + '<button type="button" class="ss-measure-toggle" aria-pressed="false" title="두 지점을 끌면 가격 차이·변화율·기간·거래량을 재어 줍니다">' + RULER_ICON + '자</button>'
+      + '<button type="button" class="ss-pencil-toggle" aria-pressed="false">형광펜</button>'
       + '<button type="button" class="ss-draw-clear">지우기</button>'
       + '</div>'
       + '<div class="nine-chart-action-stack"><div class="nine-chart-capture-actions">'
@@ -1681,8 +1682,8 @@
             + '<button type="button" class="ss-circle-toggle">동그라미</button>'
             + '<button type="button" class="ss-box-toggle">박스</button>'
             + '<button type="button" class="ss-hline-toggle">가로선</button>'
-            + '<button type="button" class="ss-measure-toggle" title="고점에서 저점까지 끌면 변화율(%)을 보여 줍니다">측정</button>'
-            + '<button type="button" class="ss-pencil-toggle">연필</button>'
+            + '<button type="button" class="ss-measure-toggle" title="두 지점을 끌면 가격 차이·변화율·기간·거래량을 재어 줍니다">' + RULER_ICON + '자</button>'
+            + '<button type="button" class="ss-pencil-toggle">형광펜</button>'
             + '<button type="button" class="ss-draw-clear">지우기</button>'
             + '</div><div class="nine-chart-action-stack"><div class="nine-chart-capture-actions">'
             + '<button type="button" data-chart-capture="save" title="차트를 2배 해상도 PNG로 저장">📷 저장</button>'
@@ -2853,8 +2854,8 @@
       + '<button type="button" class="ss-circle-toggle" aria-pressed="false">동그라미</button>'
       + '<button type="button" class="ss-box-toggle" aria-pressed="false">박스</button>'
       + '<button type="button" class="ss-hline-toggle" aria-pressed="false">가로선</button>'
-      + '<button type="button" class="ss-measure-toggle" aria-pressed="false" title="고점에서 저점까지 끌면 변화율(%)을 보여 줍니다">측정</button>'
-      + '<button type="button" class="ss-pencil-toggle" aria-pressed="false">연필</button>'
+      + '<button type="button" class="ss-measure-toggle" aria-pressed="false" title="두 지점을 끌면 가격 차이·변화율·기간·거래량을 재어 줍니다">' + RULER_ICON + '자</button>'
+      + '<button type="button" class="ss-pencil-toggle" aria-pressed="false">형광펜</button>'
       + '<button type="button" class="ss-draw-clear">지우기</button>'
       + '</div>'
       + '<div class="nine-chart-action-stack"><div class="nine-chart-capture-actions">'

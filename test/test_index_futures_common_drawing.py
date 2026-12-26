@@ -48,7 +48,7 @@ class IndexFuturesCommonDrawingTest(unittest.TestCase):
                      '%s-hline-toggle' % prefix, '%s-pencil-toggle' % prefix, '%s-draw-clear' % prefix]
             positions = [src.index('class="%s' % c) if 'draw-clear' in c else src.index('%s-draw-toggle %s' % (prefix, c)) for c in order]
             self.assertEqual(positions, sorted(positions), path)
-            for label in ('>직선<', '>동그라미<', '>박스<', '>가로선<', '>연필<', '>지우기<'):
+            for label in ('>직선<', '>동그라미<', '>박스<', '>가로선<', '>형광펜<', '>지우기<'):
                 self.assertIn(label, src, path)
             self.assertIn('끌면 직선이 완성됩니다', src, path)
             self.assertNotIn('한 번 클릭', src, path)
