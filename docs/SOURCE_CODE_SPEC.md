@@ -227,6 +227,7 @@ DB 관점의 상세 스키마는 `DB_SPEC.md` §4를 본다.
 | `circuit_breaker.py` | 200 | 메인 VI·사이드카 배지 - KIS VI 현황 20초 폴링(거래 시간만)·메모리 캐시 | `refresh_once`, `parse_rows`, `build_payload`, `get_payload`, `start_background` |
 | `gap_shadow.py` | 470 | 아침 라이브 갭상승 그림자 검색기(Issue #697) - `volume_surge_live`의 순위 행을 재사용해 신호·가상 진입·장중 경로·D0~D5 성과를 별도 SQLite에 기록(주문 없음) | `step`, `observe`, `update_outcomes`, `maybe_update_outcomes`, `evaluate_trade`, `summarize`, `get_payload` |
 | `volume_dip_shadow.py` | 260 | 거래량 폭발 뒤 눌림 매수 모의 기록 - 밤에 저장된 1분봉만 읽어 신호·가상 매수·3거래일 결과를 `volume_dip_shadow.json`에 기록(주문 없음). `deploy_check.sh`가 분봉 수집 완료 뒤 하루 한 번 실행, `/volume-dip-shadow`(관리자) |
+| `paper_account.py` | 280 | 검색기별 모의 계좌 - `shape_scan.refresh`가 신호를 저장한 뒤 하루씩 진행(다음 거래일 시가 매수, 매도는 `exit_plan.simulate`), `/paper-account` 제공(주문 없음) | `refresh`, `advance`, `buy`, `settle`, `summarize`, `get_payload` |
 | `load_probe.py` | 160 | `/health/load` VM 부하 스냅샷(/proc 읽기 전용) | `snapshot` |
 | `market_clock.py` | 60 | 국내 장 활성·미국 선물 주말 휴장 판정(수집 주기 완화용) | `kr_market_active`, `us_futures_weekend_closed`, `sleep_seconds` |
 | `morning_briefing.py` | 400 | 시장 브리핑(국내 거래일 07:00 서버 확정): 계산(미국 5지표·원/달러·야간선물 z점수 합), SQLite 저장·재시도·정정, `/morning-briefing` 조회 규칙, 점검 스레드 | `compute`, `attempt`, `revise`, `run_due`, `current_view`, `status_summary`, `start_background` |
