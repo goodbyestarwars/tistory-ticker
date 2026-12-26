@@ -442,7 +442,7 @@ function loadMobileTabs() {
   if (!window.matchMedia || !window.matchMedia('(max-width: 720px)').matches) return;
   if (document.querySelector('script[data-mobile-tabs]')) return;
   var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-  var version = '20261226-coin-pick';
+  var version = '20261227-group-url';
   var link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = ASSET_BASE + 'css/home-mobile-tabs.css?v=' + version;
@@ -732,12 +732,20 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.body.classList.add('iframe-mode');
   }
 
+  // 메뉴 대분류 주소(/page/market?view=…)를 기존 화면 주소로 바꿔 읽는다(js/skin-shell.js NineRoute).
+  function routePath() { return window.NineRoute ? window.NineRoute.path() : location.pathname; }
+  // 대분류 페이지의 티스토리 제목('시장') 대신 지금 보는 화면 이름을 제목으로 쓴다.
+  if (window.NineRoute && window.NineRoute.title && window.NineRoute.title()) {
+    document.title = window.NineRoute.title();
+    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = window.NineRoute.title(); });
+  }
+
   /* 시세·증시온도 페이지의 공통 시각 개선은 페이지별 위젯이 비동기로 DOM을
      만든 뒤에도 연결되어야 하므로 별도 모듈로 지연 로드한다. */
   (function loadDashboardEnhancements() {
     // 홈·글 목록·법적 페이지에는 차트 확장 기능이 없어 이 추가 JS/CSS를
     // 내려받지 않는다. 차트/분석 화면에서만 로드해 첫 화면 요청 수를 줄인다.
-    if (!/\/(?:page|pages)\/(?:market-temp|stock-search|foreign-flow|overnight-market|strategy-search|pattern-scan)(?:\/|$)/i.test(location.pathname)) return;
+    if (!/\/(?:page|pages)\/(?:market-temp|stock-search|foreign-flow|overnight-market|strategy-search|pattern-scan)(?:\/|$)/i.test(routePath())) return;
     if (document.querySelector('script[data-dashboard-enhancements]')) return;
     var script = document.createElement('script');
     script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/dashboard-enhancements.js?v=20261105-chart-expand-segment';
@@ -822,7 +830,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
      사용자가 페이지 본문에 <div id="main-news"></div>를 직접 넣으면 그것도 이 안에
      들어가므로 결과가 같다. */
   (function loadMainNews() {
-    if (!/^\/(?:page|pages)\/main-news\/?$/.test(location.pathname)) return;
+    if (!/^\/(?:page|pages)\/main-news\/?$/.test(routePath())) return;
     if (!document.querySelector('link[data-main-news-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -855,7 +863,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
      파일 자체를 받지 않으므로 화면이 달라지지 않는다. 기존 요소·데이터는 그대로 두고 카드·스와이프를 얹는다.
      js/mobile-market.js, css/mobile-market.css, docs/UI_GUIDE.md '시장 모바일 카드 UI' */
   (function loadMobileMarket() {
-    if (!/^\/(?:page|pages)\/(?:market-temp|kospi-futures|overnight-market)\/?$/i.test(location.pathname)) return;
+    if (!/^\/(?:page|pages)\/(?:market-temp|kospi-futures|overnight-market)\/?$/i.test(routePath())) return;
     if (!window.matchMedia || !window.matchMedia('(max-width: 767px)').matches) return;
     if (document.querySelector('script[data-mobile-market]')) return;
     var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
@@ -877,7 +885,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   /* 증시온도(/page/market-temp): 티스토리 본문에 오래된 <script>/<link>가 남아 있어도
      최신 팔레트·순위 시각화·단기흐름 그래프가 적용되도록 스킨에서 한 번 더 보장한다. */
   (function loadMarketTempPage() {
-    if (!/^\/(?:page|pages)\/market-temp\/?$/.test(location.pathname)) return;
+    if (!/^\/(?:page|pages)\/market-temp\/?$/.test(routePath())) return;
     var ASSET_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
     var version = '20261220-sector-chip';
     if (!document.querySelector('link[data-market-temp-css]')) {
@@ -898,7 +906,22 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       (host || document.body).appendChild(mount);
     }
     if (document.querySelector('script[data-market-temp-dynamic]')) return;
+    // 옛 페이지는 본문이 부속 파일을 직접 불러온다. 본문이 빈 대분류 페이지에서는 같은 순서로 여기서 불러온다.
+    var bodyHasParts = !!document.querySelector('script[src*="/js/marketcap-bubble.js"]');
+    if (!bodyHasParts) {
+      var bubbleCss = document.createElement('link');
+      bubbleCss.rel = 'stylesheet';
+      bubbleCss.href = ASSET_BASE + 'css/marketcap-bubble.css';
+      document.head.appendChild(bubbleCss);
+      ['data/sectors-v3.js', 'data/krx_map.js', 'js/sector-dashboard-v4.js', 'data/marketcap-codes.js', 'js/marketcap-bubble.js'].forEach(function (file) {
+        var part = document.createElement('script');
+        part.src = ASSET_BASE + file;
+        part.async = false;
+        document.body.appendChild(part);
+      });
+    }
     var script = document.createElement('script');
+    if (!bodyHasParts) script.async = false; // 부속 파일 뒤에 실행
     script.src = ASSET_BASE + 'js/market-temp.js?v=20261227-snapshot' + version;
     script.defer = true;
     script.setAttribute('data-market-temp-dynamic', '1');
@@ -943,7 +966,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'domestic', label: '국내 시장지표', slug: 'kospi-futures',
         mountIds: ['domestic-market-indicators', 'kospi-futures'],
         globalName: 'KospiFutures',
-        script: ASSET_BASE + 'js/kospi-futures.js?v=20261225-latest-bar',
+        script: ASSET_BASE + 'js/kospi-futures.js?v=20261227-group-url',
         // kospi-futures.js·domestic-market-indicators.js는 자기 CSS를 스스로 넣는다. 증시자금 표(indicator-board)만 여기서 미리 넣는다.
         styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
@@ -992,7 +1015,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         styles: [ASSET_BASE + 'css/fx-rates.css?v=20261218-world-map']
       }
     ];
-    var matched = /^\/(?:page|pages)\/(kospi-futures|overnight-market)\/?$/i.exec(location.pathname);
+    var matched = /^\/(?:page|pages)\/(kospi-futures|overnight-market)\/?$/i.exec(routePath());
     if (!matched) return;
     var slug = matched[1].toLowerCase();
     var defaultKey = TABS.find(function (tab) { return tab.slug === slug; }).key;
@@ -1104,6 +1127,15 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       for (var i = 0; i < allTabs.length && !anchor; i++) {
         for (var j = 0; j < allTabs[i].mountIds.length && !anchor; j++) {
           anchor = document.getElementById(allTabs[i].mountIds[j]);
+        }
+      }
+      // 본문이 빈 대분류 페이지(/page/market?view=index)에서는 기준점을 직접 만든다.
+      if (!anchor && routePath() !== location.pathname.replace(/\/$/, '')) {
+        var body = document.querySelector('.contents_style') || document.querySelector('.post-single-body') || document.querySelector('.entry-content');
+        if (body) {
+          anchor = document.createElement('div');
+          anchor.id = 'kospi-futures';
+          body.appendChild(anchor);
         }
       }
       if (!anchor || !anchor.parentNode) return;
