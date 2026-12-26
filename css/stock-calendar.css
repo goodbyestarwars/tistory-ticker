@@ -231,7 +231,7 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
   border: 1px solid #eef2f6;
   background: #f8fafc; transition: background 0.12s, border-color 0.12s;
 }
-#stock-calendar .sc-ev-item:hover { border-color: var(--sc-accent-border); background: var(--sc-accent-soft); }
+#stock-calendar .sc-ev-item:not(.sc-completed-card .sc-ev-item):hover { border-color: var(--sc-accent-border); background: var(--sc-accent-soft); }
 /* 링크가 없는 일정(종목 연결 불가)은 눌러도 아무 일이 없는데 활성 행과 배경·글자색이
    똑같아 구분이 안 됐다 - 배경을 빼고 글자를 낮춰 '읽기 전용'임을 보이게 한다. */
 #stock-calendar .sc-ev-date {
@@ -301,8 +301,9 @@ html.dark #stock-calendar .sc-search input::placeholder { color: var(--dk-mute) 
 /* 2026-09-01 색감 정리분의 다크 대응. 네이비 포인트는 어두운 배경에서 묻히므로
    점과 날짜는 밝은 청색 계열로 올린다. */
 html.dark #stock-calendar .sc-dot { background: #7fb0d8 !important; }
-html.dark #stock-calendar .sc-ev-item { background: var(--dk-inner) !important; border-color: var(--dk-line) !important; }
-html.dark #stock-calendar .sc-ev-item:hover { background: var(--dk-active) !important; }
+/* 발표 완료 카드 안의 항목은 카드가 이미 상자라 배경을 칠하지 않는다(2026-12-27 여백 정렬). */
+html.dark #stock-calendar .sc-ev-item:not(.sc-completed-card .sc-ev-item) { background: var(--dk-inner) !important; border-color: var(--dk-line) !important; }
+html.dark #stock-calendar .sc-ev-item:not(.sc-completed-card .sc-ev-item):hover { background: var(--dk-active) !important; }
 html.dark #stock-calendar .sc-ev-date { color: var(--dk-text) !important; }
 html.dark #stock-calendar .sc-ev-title { color: var(--dk-text) !important; }
 html.dark #stock-calendar .sc-ev-time { color: var(--dk-mute) !important; }
