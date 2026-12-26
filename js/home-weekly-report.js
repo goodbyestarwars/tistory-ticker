@@ -346,12 +346,14 @@
     var old = host.querySelector('[data-grid-scroll]'), left = old ? old.scrollLeft : 0, top = old && keepTop ? old.scrollTop : 0;
     var active = document.activeElement, inside = active && host.contains(active);
     var sort = inside && active.getAttribute('data-grid-sort');
+    var row = inside && active.closest('[data-token]'), token = row && row.getAttribute('data-token');
     host.innerHTML = html;
     var next = host.querySelector('[data-grid-scroll]');
     if (next && left) next.scrollLeft = left;
     if (next && top) next.scrollTop = top;
-    var button = sort && host.querySelector('[data-grid-sort="' + sort + '"]');
+    var button = sort && host.querySelector('[data-grid-sort="' + sort + '"]'), link = token && host.querySelector('[data-token="' + token + '"] a');
     if (button) button.focus({preventScroll:true});
+    if (link) link.focus({preventScroll:true});
   }
   var COIN_COLUMNS = [
     ['name','코인',function (row) {
@@ -388,7 +390,8 @@
   function tokenField(key) { return function (row) { return row.quote && row.quote[key]; }; }
   var TOKEN_COLUMNS = [
     ['name','종목',function (row) {
-      return '<span class="wd-cb-name"><strong class="' + signClass(tokenField('changeRate')(row)) + '">' + escapeHtml(row.pair[1]) + '</strong>' + (row.pair[2] ? '<small>' + escapeHtml(row.pair[2]) + '</small>' : '') + '</span>';
+      var href = coinHref(row.pair[0], row.pair[1]), tag = href ? 'a' : 'span';   // 코인과 같은 주식 차트 화면(바이낸스 봉)
+      return '<' + tag + ' class="wd-cb-name"' + (href ? ' href="' + href + '" aria-label="' + escapeHtml(row.pair[1]) + ' 선물 차트 보기"' : '') + '><strong class="' + signClass(tokenField('changeRate')(row)) + '">' + escapeHtml(row.pair[1]) + '</strong>' + (row.pair[2] ? '<small>' + escapeHtml(row.pair[2]) + '</small>' : '') + '</' + tag + '>';
     },function (row) { return row.pair[1]; },true],
     ['price','현재가(USDT)',function (row) { return row.quote ? priceCell(global.NineUI.number(row.quote.price, {digits:2}), row.quote.changeRate) : '미수신'; },tokenField('price')],
     ['value','거래대금',function (row) { return dollars(tokenField('tradeValue')(row)); },tokenField('tradeValue')],
