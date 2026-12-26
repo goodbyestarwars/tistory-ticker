@@ -285,6 +285,10 @@ html.dark .weekend-dashboard .wd-quote-table { --wd-q-rule: var(--dk-line); --wd
 .weekend-dashboard .wd-cb-price { font-weight: 400; }
 .weekend-dashboard .wd-cb-rate { display: none; }
 .weekend-dashboard .wd-cb-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 12px; }
+/* 넓은 PC: 큰 차트 28% + 좌우·열 사이 여백(한국·미국 탭과 같게, 2026-12-26). */
+@media (min-width:1600px) {
+  .weekend-dashboard .wd-coin-strip { grid-template-columns: minmax(24%,28%) repeat(3,minmax(0,calc(390px * var(--tz)))); justify-content: space-between; padding-inline: clamp(0px,calc(20vw - 320px),116px); }
+}
 @container wd-coins (max-width:820px) {
   .weekend-dashboard .wd-coin-strip { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 14px; }
   .weekend-dashboard .wd-cs-item { gap: 8px; }

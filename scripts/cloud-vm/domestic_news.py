@@ -802,7 +802,7 @@ def get_weekly_news(start, end, limit=120):
     for item in result:
         key = item.get('id') or _item_key(item)
         merged[key] = item
-    result = list(merged.values())
+    result = _collapse_headlines(merged.values())
     result.sort(key=lambda item: _parse_pub_date(item.get('pubDate')).timestamp(), reverse=True)
     return result[:max(1, min(int(limit or 120), 200))]
 
@@ -848,6 +848,55 @@ def _same_headline_key(item):
     return (outlet, title) if outlet and title else None
 
 
+# 네이버 증권 종목뉴스는 언론사 이름('매일경제')과 네이버 주소로, 뉴스 검색은 원문 도메인('mk.co.kr')으로 같은 기사를 준다.
+# 네이버 증권 시각은 분 단위라 초가 잘리고, 두 경로의 등록 시각이 몇 분 어긋날 수 있다.
+SAME_ARTICLE_WINDOW_SEC = 10 * 60
+
+
+def _is_naver_hosted(item):
+    host = urllib.parse.urlsplit(str(item.get('link') or '')).netloc.lower()
+    return host == 'naver.com' or host.endswith('.naver.com')
+
+
+def _better_headline(left, right):
+    """직접 관련(relevance) 기사를 우선하고, 같으면 더 최근 것을 남긴다."""
+    def rank(item):
+        return item.get('relevance') == 'direct', _parse_pub_date(item.get('pubDate'))
+    return right if rank(right) > rank(left) else left
+
+
+def _collapse_headlines(items):
+    """같은 기사가 두 번 나오지 않게 묶는다. 서로 다른 언론사의 같은 제목(전재)은 그대로 둔다.
+
+    1) 같은 출처 표기 + 같은 제목. 2) 한쪽이 네이버 주소, 다른 쪽이 원문 도메인이고 제목이 같으며 발행 시각이
+    거의 같은 짝(2026-12-26 "뉴스가 2개씩 뜬다": 매일경제 / mk.co.kr).
+    """
+    by_headline = {}
+    for index, item in enumerate(items):
+        key = _same_headline_key(item) or ('id', index)
+        by_headline[key] = _better_headline(by_headline[key], item) if key in by_headline else item
+    result = []
+    by_title = {}
+    for key, item in by_headline.items():
+        if key[0] == 'id':
+            result.append(item)
+        else:
+            by_title.setdefault(key[1], []).append(item)
+    for rows in by_title.values():
+        originals = [row for row in rows if not _is_naver_hosted(row)]
+        for hosted in (row for row in rows if _is_naver_hosted(row)):
+            stamp = _parse_pub_date(hosted.get('pubDate'))
+            gaps = [(abs((_parse_pub_date(row.get('pubDate')) - stamp).total_seconds()), index)
+                    for index, row in enumerate(originals) if not _is_naver_hosted(row)]
+            if gaps and min(gaps)[0] <= SAME_ARTICLE_WINDOW_SEC:
+                index = min(gaps)[1]
+                originals[index] = _better_headline(originals[index], hosted)
+            else:
+                originals.append(hosted)
+        result.extend(originals)
+    return result
+
+
 def _merge(items, limit, code='', item_kind='all'):
     by_id = {}
     for item in items:
@@ -857,18 +906,7 @@ def _merge(items, limit, code='', item_kind='all'):
         existing = by_id.get(key)
         if existing is None or (item.get('kind') == 'disclosure' and existing.get('kind') != 'disclosure'):
             by_id[key] = item
-    by_headline = {}
-    for key, item in by_id.items():
-        headline = _same_headline_key(item)
-        if headline is None:
-            by_headline[('id', key)] = item
-            continue
-        kept = by_headline.get(headline)
-        # 같은 매체·같은 제목이면 직접 관련(relevance) 기사를 우선하고, 같으면 더 최근 것을 남긴다.
-        if kept is None or (item.get('relevance') == 'direct', _parse_pub_date(item.get('pubDate'))) > (
-                kept.get('relevance') == 'direct', _parse_pub_date(kept.get('pubDate'))):
-            by_headline[headline] = item
-    result = list(by_headline.values())
+    result = _collapse_headlines(by_id.values())
     if item_kind == 'news':
         result = [item for item in result if item.get('kind') != 'disclosure']
     result.sort(key=lambda item: (
