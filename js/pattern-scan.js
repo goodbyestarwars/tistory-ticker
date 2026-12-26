@@ -201,7 +201,8 @@
   // 메뉴에서만 숨긴다(서버 계산·추적 키·MENU_TABS 정의는 보존). 서버 후보·주문 연결은 바꾸지 않는다.
   // 2026-12-24 사용자 지시("작업 해놓은걸로 교체해줘"): 5년 검증을 통과한 새 검색기 4개만 메뉴에 남긴다. 이전 7개는 메뉴에서만 숨긴다.
   var SCANNER_GROUPS = {
-    short: ['sectorRebound', 'oversoldRebound'], swing: ['sectorTurn'], long: ['fanLeader']
+    // 2026-12-26 사용자 지시("자동매매니까 카테고리부터 옮겨야"): 부챗살 주도주는 일반 메뉴에서 빼고 자동매매 검색기 탭(data/scanner-validation.js adopted)에만 둔다.
+    short: ['sectorRebound', 'oversoldRebound'], swing: ['sectorTurn'], long: []
   };
   // 2026-12-09 전 기간 탈락 연구 태그: 갭·거래량 마감, 급등 다음날, 상승장 강한 종목. 메뉴·태그·연구 목록에서만 숨긴다.
   var HIDDEN_EDGES = {gapVolumeClose:1, surgeNextDay:1, upMarketLeader:1};
@@ -218,7 +219,7 @@
     liveFlow:{horizon:'단타 2~3일',exit:'손절 -3% · 익절 없이 최대 3일 · +5% 뒤 고점 종가 -5% 이탈 시 정리',result:'검증 약함: 무작위와 거의 같음(거래당 0~+0.3%)'},
     sideBreakout:{horizon:'단타~스윙 · 최대 20일',exit:'손절 -3%(종가 아래 마감 뒤 다음 날 시가 미회복) · 익절 +15% · 최대 20일',result:'단타 조건(변동성 6.6%↑·5일 +22.5%↑) 통과 신호만 후보 · 시험 128건 · 거래당 +0.9% · 승률 45% · 손익비 1.4 (조건 없이 사면 학습·검증 거래당 -1.3%·-1.4%) · 자동매매도 12-10 이후 매수분부터 같은 규칙'},
     trendBreakout:{horizon:'스윙 1~2주',exit:'신호일 저가 종가 이탈 시 손절 · 익절 없이 최대 10일',result:'시험 291건 · 거래당 +1.6% · 승률 37% · 손익비 2.1'},
-    leaderPullback:{horizon:'스윙 1~2주',exit:'손절 -3% · 익절 +30% · 최대 10일 · +8% 뒤 고점 종가 -8% 이탈 시 정리',result:'시험 123건 · 거래당 +2.6% · 승률 46% · 손익비 2.2 (실계좌 매도 규칙 exit-v3는 그대로)'},
+    leaderPullback:{horizon:'스윙 1~2주',exit:'손절 -3% · 익절 +30% · 최대 10일 · +8% 뒤 고점 종가 -8% 이탈 시 정리',result:'시험 123건 · 거래당 +2.6% · 승률 46% · 손익비 2.2(60일 -5%↓·20일선 평평 조건을 더한 경우) · 조건 없이 5년 전체 1,686건은 거래당 0.0%'},
     bottomFormation:{horizon:'스윙 1~2주',exit:'손절 -3% · 익절 없이 최대 10일 · +5% 뒤 고점 종가 -5% 이탈 시 정리',result:'시험 57건 · 거래당 +0.6% · 승률 35% · 손익비 2.2'},
     longTermQuality:{horizon:'중장기 3주 이상',exit:'손절 -20% · 익절 없이 최대 250일',result:'시험 920건 · 거래당 +1.0% · 승률 19% · 손익비 4.5 (과거 자료 모의 계산 · 2025년 하반기 이후 신호는 250일이 안 차 2026-11-12 종가로 계산)'},
     // 2026-12-13 사용자 승인("응"): 눌림·재돌파를 단순형(20일선 재돌파 & 60일선 상승)으로 교체. 비용 0.25% 연구(scripts/research/simple_vs_current.py).
@@ -513,6 +514,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     container.querySelectorAll('[data-horizon]').forEach(function (btn) {
       var on = btn.getAttribute('data-horizon') === activeGroup;
       btn.classList.toggle('active', on); btn.setAttribute('aria-selected', String(on));
+      btn.hidden = !SCANNER_GROUPS[btn.getAttribute('data-horizon')].length;   // 일반 메뉴가 빈 기간은 숨긴다.
     });
     container.querySelectorAll('[data-tab]').forEach(function (btn) {
       btn.hidden = SCANNER_GROUPS[activeGroup].indexOf(btn.getAttribute('data-tab')) < 0;

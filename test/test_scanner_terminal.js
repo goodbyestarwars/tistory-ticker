@@ -20,10 +20,10 @@ function load(monitor, quotes) {
   return sandbox.ScannerTerminal;
 }
 
-// 1) 검증 자료: 전략 6개, 채택은 주도주 조용한 눌림 하나, 승격 요건이 문서값과 같다.
+// 1) 검증 자료: 전략 7개, 자동매매 탭은 주도주 조용한 눌림·부챗살 주도주(2026-12-26), 승격 요건이 문서값과 같다.
 const V = sandbox.SCANNER_VALIDATION;
-assert.strictEqual(V.strategies.length, 6);
-assert.strictEqual(JSON.stringify(V.strategies.filter((s) => s.adopted).map((s) => s.key)), '["leaderPullback"]');
+assert.strictEqual(V.strategies.length, 7);
+assert.strictEqual(JSON.stringify(V.strategies.filter((s) => s.adopted).map((s) => s.key)), '["leaderPullback","fanLeader"]');
 assert.strictEqual(JSON.stringify(V.promotionRule), JSON.stringify({ minClosed: 100, minPf: 1.3, minAvgPct: 1.0, rule: 'exit-v2' }));
 V.strategies.forEach((s) => {
   assert.ok(s.buy && s.sell && s.backtest && s.backtest.rows.length, s.key + ' 조건·백테스트');
@@ -38,6 +38,7 @@ const T = load({ scanners: {
 } });
 const by = (k) => V.strategies.filter((s) => s.key === k)[0];
 assert.strictEqual(T.promotion(by('leaderPullback')).key, 'adopted');
+assert.match(T.promotion(by('fanLeader')).text, /모의 계좌.*실계좌 미연결/);
 assert.strictEqual(T.promotion(by('bottomFormation')).key, 'review');
 assert.match(T.promotion(by('bottomFormation')).text, /사용자 승인/);
 assert.strictEqual(T.promotion(by('pullbackRebreak')).key, 'pending');
@@ -80,7 +81,7 @@ console.log('scanner terminal tests passed');
 // 5) 2026-12-09: 자동매매 검색기는 일반검색기와 같은 화면에서 채택 전략만 남긴다(별도 설명·성과 카드 없음).
 assert.match(js, /st-view-auto/);
 assert.ok(!/id = 'stAuto'|strategyCard|performanceCard/.test(js), '별도 자동매매 카드 화면 없음');
-assert.match(js, /openScanner\(keys\[0\]\.key\)/);
+assert.match(js, /openScanner\(hashAdopted\(\) \|\| keys\[0\]\.key\)/);
 // 6) 2026-12-24 목록 먼저 화면: 메뉴는 기존 탭 버튼을 눌러 같은 경로를 타고, 기준 가격이 없는 검색기는 '미확인' 칩을 만들지 않는다.
 assert.match(js, /\.ps-horizon \[data-horizon="' \+ group\[0\]/);
 assert.match(js, /tab\.hidden = false; if \(!tab\.classList\.contains\('active'\)\) tab\.click\(\)/);

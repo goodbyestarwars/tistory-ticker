@@ -19,10 +19,11 @@ const twice=merge(entries.concat(entries));assert.equal(twice[0].members.length,
 const stages=merge([{key:'gongpasan',items:[{code:'005930',_gpStage:'WATCH_ACCUM'},{code:'005930',_gpStage:'WAIT_PULLBACK'}]}]);assert.equal(stages.length,1);assert.equal(stages[0].members.length,2);
 const realtime=merge([{key:'ninepayLive',items:[{code:'005930',price:100,at:Date.now()/1000}]},{key:'volumeBreakout',items:[{code:'005930',price:90,miniChart:[1,2]}]}]);assert.equal(realtime[0].price,100);assert.equal(realtime[0].miniChart.length,2);
 // 2026-12-24: 메뉴는 새 검색기 4개만. 이전 검색기 정의(menuTabs)·이력 키는 보존하고, 증시온도 포착 현황도 같은 목록을 쓴다.
-assert.deepEqual(JSON.parse(JSON.stringify(api.scannerGroups)),{short:['sectorRebound','oversoldRebound'],swing:['sectorTurn'],long:['fanLeader']});
+assert.deepEqual(JSON.parse(JSON.stringify(api.scannerGroups)),{short:['sectorRebound','oversoldRebound'],swing:['sectorTurn'],long:[]});
 const shown=Object.values(api.scannerGroups).flat(),label=k=>menus.find(m=>m.key===k).label;
 const mt=fs.readFileSync('js/market-temp.js','utf8'),scanMenus=vm.runInNewContext(/var SCAN_MENUS_ = (\[\[.*?\]\]);/.exec(mt)[1]);
-assert.deepEqual(JSON.parse(JSON.stringify(scanMenus)),shown.map(k=>[k,label(k)]));
+assert.deepEqual(JSON.parse(JSON.stringify(scanMenus)),shown.concat('fanLeader').map(k=>[k,label(k)]),'포착 현황은 자동매매 탭의 부챗살까지');
+assert.ok(/key: 'fanLeader'[^\n]*adopted: true/.test(fs.readFileSync('data/scanner-validation.js','utf8')),'부챗살은 자동매매 검색기 탭(2026-12-26)');
 assert.ok(shown.includes(/var activeTab = '(\w+)'/.exec(source)[1]),'첫 화면은 메뉴에 있는 검색기');
 const term=fs.readFileSync('js/scanner-terminal.js','utf8');assert.ok(/b\.hidden = false/.test(term) && /else leaveHiddenTab\(\)/.test(term),'자동매매 탭은 숨긴 채택 검색기를 연다');
 console.log('PASS five menus, all 12 visible source memberships, one row per code, no input mutation, stages, duplicates, realtime price');

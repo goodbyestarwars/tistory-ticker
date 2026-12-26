@@ -66,7 +66,7 @@ assert.ok(/\{key:'sideBreakout',label:'역배열 끝 옆배열 돌파'/.test(src
 assert.ok(/\{key:'upMarketLeader',label:'상승장 강한 종목'/.test(src));
 // 2026-12-09 기간 재분류: 상승장 강한 종목은 메뉴 묶음에서 숨김(정의·서버 계산 유지), 옆배열 돌파는 단타.
 assert.ok(/short: \['sectorRebound', 'oversoldRebound'\], swing: \['sectorTurn'\]/.test(src) && /HIDDEN_EDGES = \{gapVolumeClose:1, surgeNextDay:1, upMarketLeader:1\}/.test(src));
-assert.ok(src.includes("long: ['fanLeader']"),'중장기는 부챗살 주도주만(2026-12-24)');
+assert.ok(src.includes("long: []"),'부챗살 주도주는 자동매매 탭으로 이동(2026-12-26)');
 assert.ok(/\{key:'pullbackRebreak',label:'이전 눌림·재돌파',sources:\['pullback','firstPullbackBreakout'\]\}/.test(src),'gongpasan 메뉴 숨김');
 assert.ok(/\{ key: 'gongpasan', label: '급락 후 첫 눌림목'/.test(src),'gongpasan 설명은 보존');
 const py=fs.readFileSync('scripts/cloud-vm/shape_scan.py','utf8');
