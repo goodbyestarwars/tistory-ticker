@@ -471,6 +471,56 @@ class ManualOrderYearTests(WebOrderQueueTests):
             ac.queue_command('target-add', 'admin', now, params={'code': '005930', 'price': 1000, 'qty': 1})
 
 
+class PermitAllTests(ManualOrderYearTests):
+    """2026-12-26: [주문 허용(오늘만)] 하나가 세 계좌의 수동 주문을 함께 켜고 끈다."""
+
+    NOW = datetime(2026, 12, 28, 10, 0, tzinfo=KST)
+
+    def seed_permit(self, on, day='2026-12-28', now=None, granted=False, **flags):
+        now = now or self.NOW
+        self.seed_day(now)
+        state = ac._load()
+        state['snapshot']['capabilities'].append(ac.PERMIT_CAPABILITY)
+        state['snapshot']['flags'].update({'orderPermit': {'on': on, 'day': day}}, **flags)
+        state['snapshot']['accounts'][0]['granted'] = granted
+        ac._save(state)
+
+    def test_off_refuses_every_order_in_every_account_and_on_accepts(self):
+        for action, params in self.every_order():
+            with self.subTest(action=action, params=params):
+                # 꺼짐·어제 날짜·형식 오류는 모두 꺼진 것으로 본다. 예전 계좌별 허용이 남아 있어도 열리지 않는다.
+                for on, day in ((False, '2026-12-28'), (True, '2026-12-27'), (True, None), ('true', '2026-12-28')):
+                    self.seed_permit(on, day, granted=True)
+                    with self.assertRaisesRegex(ac.ControlError, '오늘 주문 허용이 꺼져'):
+                        ac.queue_command(action, 'admin', self.NOW, params=params)
+                    self.assertIsNone(ac._load().get('pending'))
+                self.seed_permit(True)
+                ac.queue_command(action, 'admin', self.NOW, params=params)
+                self.assertEqual(ac._load()['pending']['code'], params['code'])
+
+    def test_missing_permit_report_is_refused(self):
+        self.seed_permit(True)
+        state = ac._load(); del state['snapshot']['flags']['orderPermit']; ac._save(state)
+        with self.assertRaises(ac.ControlError):
+            ac.queue_command('buy', 'admin', self.NOW, params=self.ORDERS[0][1])
+
+    def test_grant_and_revoke_are_for_all_accounts_only(self):
+        for action in ac.ACCOUNT_ACTIONS:
+            self.seed_permit(False)
+            for bad in (None, {}, {'acct': 'ISA'}):
+                with self.assertRaises(ac.ControlError):
+                    ac.queue_command(action, 'admin', self.NOW, params=bad)
+            ac.queue_command(action, 'admin', self.NOW, params={'acct': ac.PERMIT_ALL})
+            self.assertEqual(ac._load()['pending']['acct'], ac.PERMIT_ALL)
+        night = self.NOW.replace(hour=20)           # 시간과 무관하게 켜고 끌 수 있다
+        self.seed_permit(True, now=night)
+        ac.queue_command('account-revoke', 'admin', night, params={'acct': ac.PERMIT_ALL})
+
+    def test_stop_command_is_not_tied_to_permit(self):
+        self.seed_permit(False)
+        ac.queue_command('stop', 'admin', self.NOW)
+
+
 class ExtraAccountOrderTests(WebOrderQueueTests):
     """추가 계좌(2026-11-29): 기본 읽기 전용. 그 계좌의 오늘 주문 허용(granted)이 켜졌을 때만, 그 계좌의 조회값으로 검증해 접수한다."""
 
