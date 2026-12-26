@@ -62,19 +62,17 @@
   /* 흑백 드로잉 테마(2026-12-19): 흰 종이 같은 카드, 검정 잉크 글자·버튼. 모달 카드는 기존 색 유지. */
   CSS += "#nineLanding.nl{background:#e9e7e2;color:#111}#nineLanding .nl-layout{background:#fff;border:1px solid #d8d5cf;box-shadow:0 18px 50px rgba(0,0,0,.12)}#nineLanding .nl-visual{background:#fff}#nineLanding .nl-login-panel{background:#fff}#nineLanding .nl-christmas-greeting{color:#111}html body #nineLanding .nl-sub{color:#222;font-family:var(--font-serif,\"Noto Serif KR Site\",\"Noto Serif KR\",Georgia,serif)!important;font-weight:700;font-size:clamp(19px,1.9vw,25px);line-height:1.6;letter-spacing:-.02em}#nineLanding .nl-note{color:#b3261e}#nineLanding .nl-actions .nl-btn.primary{background:#111;border-color:#111;color:#fff;box-shadow:none}#nineLanding .nl-actions .nl-btn.primary:hover{background:#333;border-color:#333}#nineLanding .nl-actions .nl-btn.ghost{background:#fff;color:#111;border-color:#111}#nineLanding .nl-actions .nl-btn.ghost:hover{background:#f1f0ed}#nineLanding .nl-btn:focus-visible{outline-color:#111}#nineLanding .nl-card .nl-note{color:#554d40}#nineLanding .nl-modal{background:rgba(20,20,20,.55)}";
 
-  /* 2026-12-19: 바깥 배경은 흰색, 대문 카드는 한 톤 낮은 회백색, 드로잉은 multiply로 카드색에 녹이고, 회색 눈이 배경·카드 위로 모두 내린다. */
+  /* 2026-12-19: 바깥 배경은 흰색, 대문 카드는 한 톤 낮은 회백색, 드로잉은 multiply로 카드색에 녹이고. */
   CSS += "#nineLanding.nl{background:#fff}#nineLanding .nl-layout{background:#fff;border:1px solid #cfcfcf;box-shadow:none}#nineLanding .nl-visual,#nineLanding .nl-login-panel{background:#fff}#nineLanding .nl-login-panel{border-left:1px solid #cfcfcf}@media(max-width:720px){#nineLanding .nl-login-panel{border-left:0;border-top:1px solid #cfcfcf}}#nineLanding .nl-sketch{mix-blend-mode:multiply}#nineLanding .nl-actions .nl-btn.ghost{background:transparent}#nineLanding .nl-actions .nl-btn.ghost:hover{background:#f3f3f3}" +
-    "#nineLanding .nl-snow{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}#nineLanding .nl-flake{position:absolute;top:-12px;border-radius:50%;background:#b4b4b4;filter:blur(.4px);animation:nlFall linear infinite,nlSway ease-in-out infinite alternate;will-change:transform,translate}" +
-    "@keyframes nlFall{0%{transform:translate3d(0,-6vh,0)}100%{transform:translate3d(0,108vh,0)}}@keyframes nlSway{0%{translate:0 0}100%{translate:var(--sw,12px) 0}}@media (prefers-reduced-motion:reduce){#nineLanding .nl-flake{animation:none;top:var(--ty,30%)}}";
-  function snowfall() {
-    /* 눈송이마다 위치·크기·속도·좌우 흔들림을 무작위로(대각선 일률 이동 없음). 매번 다른 배치. */
-    var out = '<div class="nl-snow" aria-hidden="true">', i, r = Math.random, sz, fall, sway, sw;
-    for (i = 0; i < 90; i++) {
-      sz = 4 + Math.round(r() * 9);
-      fall = 8 + r() * 14 + (13 - sz) * 0.5; /* 큰 눈이 더 빨리 */
-      sway = 2.5 + r() * 4;
-      sw = (r() < .5 ? -1 : 1) * (6 + r() * 26);
-      out += '<span class="nl-flake" style="left:' + (r() * 100).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;opacity:' + (0.35 + r() * 0.5).toFixed(2) + ';--sw:' + sw.toFixed(0) + 'px;--ty:' + Math.round(r() * 90) + '%;animation-duration:' + fall.toFixed(1) + 's,' + sway.toFixed(1) + 's;animation-delay:-' + (r() * 22).toFixed(1) + 's,-' + (r() * 6).toFixed(1) + 's"></span>';
+    "#nineLanding .nl-petals{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}#nineLanding .nl-petal{position:absolute;top:0;animation:nlFall linear infinite;will-change:transform}#nineLanding .nl-petal i{display:block;width:100%;height:100%;border-radius:85% 12% 80% 30%;background:linear-gradient(135deg,#fffdf8 10%,#f8e9e2 60%,#e6c8c0);box-shadow:0 1px 2px rgba(92,62,58,.3);animation:nlFlutter ease-in-out infinite alternate}" +
+    "@keyframes nlFall{0%{transform:translate3d(0,-8vh,0)}100%{transform:translate3d(var(--dx,60px),112vh,0)}}@keyframes nlFlutter{0%{transform:translateX(0) rotate(var(--r,0deg)) rotateY(10deg)}100%{transform:translateX(var(--sw,24px)) rotate(calc(var(--r,0deg) + 150deg)) rotateY(65deg)}}@media (prefers-reduced-motion:reduce){#nineLanding .nl-petal{animation:none;top:var(--ty,30%)}#nineLanding .nl-petal i{animation:none;transform:rotate(var(--r,0deg))}}";
+  function petals() {
+    /* 그림 속 메밀 꽃잎(2026-12-26, 눈 대체). 바람에 한쪽으로 흐르되 위치·크기·속도·뒤집힘은 매번 다르다. 좁은 화면은 절반만. */
+    var out = '<div class="nl-petals" aria-hidden="true">', i, r = Math.random, sz, n = global.innerWidth > 720 ? 36 : 18;
+    for (i = 0; i < n; i++) {
+      sz = 8 + r() * 8;
+      out += '<span class="nl-petal" style="left:' + (r() * 104 - 8).toFixed(1) + '%;width:' + sz.toFixed(1) + 'px;height:' + (sz * 0.72).toFixed(1) + 'px;opacity:' + (0.7 + r() * 0.3).toFixed(2) + ';--dx:' + Math.round(40 + r() * 140) + 'px;--ty:' + Math.round(r() * 90) + '%;animation-duration:' + (12 + r() * 12).toFixed(1) + 's;animation-delay:-' + (r() * 24).toFixed(1) + 's">' +
+        '<i style="--r:' + Math.round(r() * 360) + 'deg;--sw:' + Math.round((r() < 0.5 ? -1 : 1) * (12 + r() * 28)) + 'px;animation-duration:' + (2.4 + r() * 3).toFixed(1) + 's;animation-delay:-' + (r() * 5).toFixed(1) + 's"></i></span>';
     }
     return out + '</div>';
   }
@@ -164,7 +162,7 @@
       '<button type="button" class="nl-btn ghost" data-nl-guest="1">비회원으로 둘러보기</button></div></div>' +
       '<figure class="nl-visual" aria-label="달밤 풍경">' +
       '<img class="nl-sketch" style="width:100% !important;height:100% !important;object-fit:cover !important;object-position:50% 50% !important" sizes="(max-width:720px) 100vw, min(63vw, 860px)" srcset="' + PHOTO_SET + '" src="' + PHOTO + '" alt="보름달 아래 메밀밭 언덕에 꽂힌 검" decoding="async" fetchpriority="high">' +
-      '</figure></div>' + snowfall() +
+      '</figure></div>' + petals() +
       '<div class="nl-modal" hidden><section class="nl-card" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="nlLoginTitle">' +
       '<button type="button" class="nl-x" data-nl-back="1" aria-label="닫기">×</button>' +
       '<h2 id="nlLoginTitle">로그인</h2><p>Google 계정으로 로그인하세요. 회원·관리자 권한은 등록된 계정에 따라 적용됩니다.</p>' +
