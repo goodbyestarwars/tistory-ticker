@@ -25,7 +25,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertEqual(source.count("      label: '시장',"), 1)
         self.assertNotIn("{ href: '/page/stock-search', label: '종목' }", source)
         self.assertEqual(source.count("      label: '종목',"), 1)
-        self.assertIn("{ href: '/page/foreign-flow', label: '종목분석' }", source)
+        self.assertIn("{ href: '/page/stock?view=analysis', label: '종목분석' }", source)
         # 2026-09-04: '종목검색'을 '종목'으로 합쳐 1차 메뉴를 6개로 줄였다. '실시간 시세'는
         # 상단 검색창이 같은 페이지로 보내므로 메뉴에서 뺐다(주소는 그대로 살아 있다).
         self.assertNotIn("label: '종목검색',", source)
@@ -128,8 +128,8 @@ class UiInformationArchitectureTest(unittest.TestCase):
         # 종목 확인·가치평가 다음에 조건 검색을 둔다.
         labels = re.findall(r"label: '([^']+)' \}", body)
         self.assertEqual(labels, ['국내 주요종목', '종목분석', '검색기', '전략검색'])
-        self.assertIn("{ href: '/page/pattern-scan', label: '검색기' }", body)
-        self.assertIn("{ href: '/page/strategy-search', label: '전략검색' }", body)
+        self.assertIn("{ href: '/page/stock?view=scanner', label: '검색기' }", body)
+        self.assertIn("{ href: '/page/stock?view=strategy', label: '전략검색' }", body)
 
     def test_nav_search_placeholder_shows_what_it_accepts(self):
         """'종목검색'은 카테고리 이름이라 정보가 없고, 없앤 1차 메뉴 이름과도 겹쳤다.
@@ -150,8 +150,8 @@ class UiInformationArchitectureTest(unittest.TestCase):
         calendar = source.index("label: '캘린더'")
         self.assertLess(stocks, tools)
         self.assertLess(tools, calendar)
-        self.assertIn("{ href: '/page/stock-search?tool=independent-chart', label: '독립 차트' }", source)
-        self.assertIn("query.get('tool') === 'independent-chart'", source)
+        self.assertIn("{ href: '/page/tools?view=chart', label: '독립 차트' }", source)
+        self.assertIn("query: { tool: 'independent-chart' }", self.read("js/skin-shell.js"))
         self.assertIn("label: '물타기 계산기', tool: 'averaging'", source)
         self.assertIn("label: '미국주식 환율 계산기', tool: 'nasdaqFx'", source)
         self.assertIn("data-invest-tool", source)
@@ -203,7 +203,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         source = self.read("js/market-temp.js")
         style = self.read("css/market-temp.css")
         main = self.read("js/skin-main.js")
-        self.assertIn("{ href: '/page/market-temp?view=stocks', label: '국내 주요종목' }", menu)
+        self.assertIn("{ href: '/page/stock?view=top', label: '국내 주요종목' }", menu)
         self.assertIn("query.get('view') === 'stocks'", menu)
         self.assertIn("if (!parts[1]) return query.get('view') !== 'stocks';", menu)
         market_group = re.search(
@@ -3189,7 +3189,8 @@ console.log(JSON.stringify([0, -9000, -167262, -363088, -1000000, 123456789].map
         self.assertIn("html.dark #pattern-scan .ps-ma224", style)
 
     def test_existing_urls_are_preserved(self):
-        source = self.read("js/skin-menu.js")
+        # 2026-12-27 메뉴는 대분류 주소를 쓰고, 옛 주소는 skin-shell.js NineRoute가 받아 넘긴다.
+        source = self.read("js/skin-menu.js") + self.read("js/skin-shell.js")
         for url in (
             "/page/foreign-flow",
             "/page/stock-search",

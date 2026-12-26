@@ -69,7 +69,7 @@ const main = read('js/skin-main.js'), menu = read('js/skin-menu.js'), css = read
 assert.match(main, /loadScannerTerminal[\s\S]*scanner-terminal\.css[\s\S]*scanner-validation\.js[\s\S]*scanner-terminal\.js/);
 assert.match(menu, /label: '검색기'/);
 assert.ok(!/label: '자동매매 검색기'/.test(menu), '메뉴는 하나');
-assert.match(menu, /view=auto/);
+assert.match(read('js/skin-shell.js'), /q\.get\('menu'\) === 'auto'/, '자동매매 보기 주소(menu=auto)');
 assert.ok(!/!important/.test(css), '새 !important 금지');
 assert.match(css, /html\.dark #pattern-scan\.st-terminal/);
 assert.match(css, /@media \(max-width: 860px\)/);

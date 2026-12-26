@@ -56,7 +56,7 @@
       system: { path: '/page/auto-trader', query: { view: 'system-map' }, title: '시스템 상태' } } }
   };
   // 메뉴와 옛 주소를 새 주소로 바꾼 대분류. 새 주소 연결이 먼저 배포된 뒤에 켠다(캐시에 남은 옛 파일과 섞이면 빈 화면이 된다).
-  var SWITCHED = { market: true };
+  var SWITCHED = { market: true, stock: true, tools: true, admin: true };
   function clean(path) {
     var p;
     try { p = decodeURIComponent(path || '/'); } catch (e) { p = path || '/'; }
