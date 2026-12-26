@@ -22,7 +22,7 @@ for(const width of [1280,390,320]){
 await p.setViewportSize({width,height:844});
 for(const admin of [false,true,false]){
 await p.evaluate(admin=>{window.NineAccess.isAdmin=()=>admin;if(window.T?.config)window.T.config.ROLE=admin?'guest':'owner';window.dispatchEvent(new CustomEvent('nineaccess:change'));},admin);
-const v=await p.evaluate(()=>{const edit=document.querySelector('.discussion-intro-edit'),general=document.querySelector('.discussion-terminal-bar [data-discussion-stock="all"]');return {edit:!edit.hidden,general:getComputedStyle(general.parentElement).display!=='none'};});
+const v=await p.evaluate(()=>{const edit=document.querySelector('.discussion-intro-edit'),general=document.querySelectorAll('[data-discussion-stock="all"]');return {edit:!edit.hidden,general:general.length===1&&getComputedStyle(general[0]).display!=='none'&&getComputedStyle(general[0].parentElement).display!=='none'};});
 assert.equal(v.edit,admin);assert.equal(v.general,true);
 }
 }
