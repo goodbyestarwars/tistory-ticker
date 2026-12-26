@@ -421,6 +421,56 @@ class WebOrderQueueTests(ControlTest):
         self.assertEqual(ac._load()['pending']['qty'], 8)
 
 
+class ManualOrderYearTests(WebOrderQueueTests):
+    """2026-12-26: 수동 주문은 휴장일 표가 있는 해면 접수한다. 자동 주문(목표가 매수)의 2027년 차단은 그대로다."""
+
+    ORDERS = (('buy', {'code': '005930', 'price': 1000, 'qty': 1}), ('sell', {'code': '005930', 'qty': 1}), ('cancel', {'code': '000660'}))
+
+    def seed_day(self, now):
+        caps = ['manual-buy-v1', 'manual-cancel-v1', 'manual-sell-v1', 'extra-account-orders-v1', 'target-buy-v1']
+        ac._save({'snapshot': good(now, capabilities=caps, account=self.acct(now), accounts=[dict(self.acct(now), label='ISA', granted=True)]),
+                  'activity': {'positions': [{'code': '068270', 'qty': 4, 'state': 'OPEN'}]}})
+
+    def every_order(self):
+        for action, params in self.ORDERS + (('sell', {'code': '068270', 'qty': 4}),):
+            yield action, params
+        for action, params in self.ORDERS:
+            yield action, dict(params, acct='ISA')
+
+    def test_2027_trading_days_accept_every_manual_order(self):
+        for day in ((2027, 1, 4), (2027, 2, 10), (2027, 12, 30)):
+            now = datetime(*day, 10, 0, tzinfo=KST)
+            for action, params in self.every_order():
+                with self.subTest(day=day, action=action, params=params):
+                    self.seed_day(now)
+                    ac.queue_command(action, 'admin', now, params=params)
+                    self.assertEqual(ac._load()['pending']['code'], params['code'])
+
+    def test_2027_closed_days_and_years_without_table_are_refused(self):
+        # 신정·설 대체공휴일·노동절 대체·토요일·연말 휴장·표가 없는 2028년 평일
+        for day in ((2027, 1, 1), (2027, 2, 9), (2027, 5, 3), (2027, 1, 9), (2027, 12, 31), (2028, 1, 4)):
+            now = datetime(*day, 10, 0, tzinfo=KST)
+            for action, params in self.every_order():
+                with self.subTest(day=day, action=action, params=params):
+                    self.seed_day(now)
+                    with self.assertRaisesRegex(ac.ControlError, '수동 주문은 평일'):
+                        ac.queue_command(action, 'admin', now, params=params)
+                    self.assertIsNone(ac._load().get('pending'))
+
+    def test_2027_keeps_manual_hours(self):
+        for hour in (8, 15):
+            now = datetime(2027, 1, 4, hour, 0, tzinfo=KST)
+            self.seed_day(now)
+            with self.assertRaisesRegex(ac.ControlError, '수동 주문은 평일'):
+                ac.queue_command('buy', 'admin', now, params=self.ORDERS[0][1])
+
+    def test_2027_automatic_target_buy_stays_blocked(self):
+        now = datetime(2027, 1, 4, 10, 0, tzinfo=KST)
+        self.seed_day(now)
+        with self.assertRaisesRegex(ac.ControlError, '휴장'):
+            ac.queue_command('target-add', 'admin', now, params={'code': '005930', 'price': 1000, 'qty': 1})
+
+
 class ExtraAccountOrderTests(WebOrderQueueTests):
     """추가 계좌(2026-11-29): 기본 읽기 전용. 그 계좌의 오늘 주문 허용(granted)이 켜졌을 때만, 그 계좌의 조회값으로 검증해 접수한다."""
 

@@ -6,6 +6,21 @@
 - 검증: 서버 시험 146건, `test/test_auto_trader_bracket.js`, 견본 자료로 1900·1100·800·375px와 다크·주문 창·매수 전송 내용 확인. 로그인한 운영 화면은 미확인.
 - 배포: 미병합(PR만).
 
+## 2026-12-26 KST — 2027년에도 웹 수동 주문 접수(사용자 지시)
+- 문제: `autotrader_control.py`의 연도 제한(2026년만) 때문에 2027년 1월부터 웹 수동 매수·매도·취소가 전부 거부될 상태였다.
+- 변경: 수동 주문만 휴장일 표가 있는 해(`market_calendar.KNOWN_YEARS`, 현재 2026·2027)에 접수한다. 표가 없는 해는 계속 거부한다. 시간(09:00~15:00)·주문가능금액·계좌 허용 검사는 그대로다.
+- 유지: 목표가 자동 매수의 2027년 차단과 자동매매 실행기(autotrader-private)의 2027년 차단은 바꾸지 않았다. 화면 '오늘 거래일'은 2027년에 '확인 불가'로 나온다.
+- 검증: `test/test_autotrader_control.py`에 2027년 거래일 접수·휴장일과 2028년 거부·시간·자동 매수 차단 시험 추가.
+- 배포: 사용자 병합 승인(2026-12-26). master → Oracle VM 자동 배포.
+
+## 2026-12-26 KST — 기준 지수 표·지수 줄의 색을 공통 변수로(화면 변화 없음)
+- `--table-even`·`--table-hover`·`--volume-badge-bg`를 `style.css`에 두고 `css/home-market-board.css`가 쓴다. 라이트·다크 값은 이전과 같다.
+- 검증: 라이트·다크 계산색 전후 비교, CSS 검사, UTF-8 검사. 배포: master → Pages.
+
+## 2026-12-26 KST — 시장 이야기 글 배경 `#FEFDFA` 확정(사용자 확인)
+- 사용자가 보낸 현재 화면이 기준. `css/briefing-post.css`의 흰색 지정을 `--page-bg`로, SKT 설명서의 배경 항목을 같은 값으로 맞췄다.
+- 검증: 보낸 화면의 배경색 실측 `#FEFDFA`, UTF-8 검사. 배포: master → Pages.
+
 ## 2026-12-26 KST — 글꼴 2종 통일, 표 숫자 고정폭(사용자 확정)
 - 남아 있던 Arial·MaruBuri·Noto Sans KR·system-ui·Georgia 지정을 `--font-serif`(제목)·`--font-ui`(그 외)로 바꿨다. 토론방 Consolas는 폭 맞춤용으로 유지.
 - 표 `th/td`와 홈 지수 줄에 `tabular-nums`를 적용하고 `docs/UI_GUIDE.md` 3번에 기준·예외를 적었다.

@@ -57,7 +57,7 @@
   overflow-wrap: anywhere;   /* 긴 주소·영문은 칸 안에서 끊음 */
 }
 html.dark .contents_style.nine-briefing-post { --ui-glass-panel: var(--dk-inner, #1b2536); --ui-border: var(--dk-line, #2a3750); }
-html:not(.dark) body:has(.contents_style.nine-briefing-post) { background: #fff; }
+html:not(.dark) body:has(.contents_style.nine-briefing-post) { background: var(--page-bg, #FEFDFA); }
 
 /* ── 2. 본문 글자: 명조 400 · 24px(PC)/20px/17px(모바일) · 줄 1.8 · 자간 -0.01em · 문단 사이 1em ── */
 .contents_style.nine-briefing-post :is(p, li) {

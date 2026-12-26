@@ -1253,9 +1253,9 @@ html.dark .home-ticker { --ticker-text: #b0b3b8; --ticker-num: #f5f5f5; }
 @media (min-width: 1101px) and (max-width: 1360px) {
   body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketBoard.hmb2 .home-market-overview .hmb2-status { grid-template-columns: minmax(0, 1fr); gap: 8px 0; }
 }
-.home-ticker-text small[data-ticker-volume] { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 230, 0, .7); color: var(--ticker-text); font-size: clamp(10.5px, 11.5px * var(--tz), max(11.5px, .75cqi)); font-weight: 500; }
+.home-ticker-text small[data-ticker-volume] { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--volume-badge-bg, rgba(255, 230, 0, .7)); color: var(--ticker-text); font-size: clamp(10.5px, 11.5px * var(--tz), max(11.5px, .75cqi)); font-weight: 500; }
 .home-ticker-text small[data-ticker-volume] i { font-style: normal; }
-html.dark .home-ticker-text small[data-ticker-volume] { background: rgba(255, 214, 0, .24); }
+html.dark .home-ticker-text small[data-ticker-volume] { background: var(--volume-badge-bg, rgba(255, 214, 0, .24)); }
 /* 2026-12-24 국내 모드: 주간선물 추가, 환율은 원유 위. 코스닥·선물·미국 지수 열은 3칸, 환율 열은 4칸을 같은 높이에 나눠 담는다. */
 @media (min-width: 1101px) {
   body#tt-body-index .home-editorial-page .home-widget-grid > .home-ticker[data-market="domestic"] { grid-template-columns: minmax(24%, 1fr) minmax(0, calc(320px * var(--tz))) minmax(0, calc(400px * var(--tz))) minmax(0, calc(330px * var(--tz))); grid-template-rows: repeat(12, auto); grid-auto-flow: column; row-gap: 0; }
@@ -1297,8 +1297,8 @@ body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketB
 /* 2026-12-26 사용자 지시: 실시간 종목판(국내·미국)을 MY 관심종목 표(css/my-dashboard.css .my-wl-board)와 같은 형식으로.
    칸 구분선·줄무늬·가운데 머리글·종목명과 현재가 등락 색. 칸이 다 안 들어가면 옆으로 밀고 종목 칸은 왼쪽에 붙어 있다.
    칸 선은 ui-system.css 공통 표 규칙의 --ui-table-cell-border로 켠다. */
-#homeRealtimeBoard .hrt-table-wrap { --ui-table-cell-border: 1px; --hrt-rule: var(--ui-rule, #e2e8f0); --hrt-row: var(--ui-card-surface, #fff); --hrt-even: #f7f8f9; --hrt-hover: #e2f8fb; }
-html.dark #homeRealtimeBoard .hrt-table-wrap { --hrt-rule: var(--dk-line); --hrt-row: var(--dk-card); --hrt-even: #1f2022; --hrt-hover: #1d3438; }
+#homeRealtimeBoard .hrt-table-wrap { --ui-table-cell-border: 1px; --hrt-rule: var(--ui-rule, #e2e8f0); --hrt-row: var(--ui-card-surface, #fff); --hrt-even: var(--table-even, #f7f8f9); --hrt-hover: var(--table-hover, #e2f8fb); }
+html.dark #homeRealtimeBoard .hrt-table-wrap { --hrt-rule: var(--dk-line); --hrt-row: var(--dk-card); --hrt-even: var(--table-even, #1f2022); --hrt-hover: var(--table-hover, #1d3438); }
 body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap :is(th, td) { border: 1px solid var(--hrt-rule); }
 body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap th { text-align: center; }
 body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap tbody tr { background: var(--hrt-row); }
