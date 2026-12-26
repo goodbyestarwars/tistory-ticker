@@ -40,7 +40,18 @@ function boot(pathname, search, withRoute) {
     const u = new URL(next, 'https://x.test'); // 옮긴 뒤에도 같은 권한이어야 한다
     assert.strictEqual(s(u.pathname, u.search), s(p, q), p + q);
   });
-  [['/page/market-temp', '?view=stocks&heatmap=us'], ['/page/market', '?view=map'], ['/page/stock-search', ''], ['/', '']].forEach(([p, q]) => assert.strictEqual(mod(p, q), ''));
+  [['/page/market-temp', '?view=stocks&heatmap=us', '/page/stock?view=top&heatmap=us'], ['/page/foreign-flow', '?code=005930&name=a', '/page/stock?view=analysis&code=005930&name=a'], ['/page/pattern-scan', '', '/page/stock?view=scanner'],
+    ['/page/pattern-scan', '?view=auto', '/page/stock?view=scanner&menu=auto'], ['/pages/strategy-search/', '', '/page/stock?view=strategy'], ['/page/stock-search', '?tool=index-compare', '/page/stock?view=compare'],
+    ['/page/stock-search', '?market=us', '/page/stock?view=quote&market=us'], ['/page/stock-search', '?tool=independent-chart&popup=1&code=005930', '/page/tools?view=chart&popup=1&code=005930'],
+    ['/page/auto-trader', '?order=buy&code=005930', '/page/admin?view=account&order=buy&code=005930'], ['/page/auto-trader', '?view=system-map', '/page/admin?view=system'], ['/page/auto-trader', '?view=system-health', '/page/admin?view=system&tab=detail'],
+    ['/page/auto-trader', '?view=system-health&tab=clean', '/page/admin?view=system&tab=clean']].forEach(([p, q, want]) => {
+    assert.strictEqual(mod(p, q), want, p + q);
+    const u = new URL(want, 'https://x.test');
+    assert.strictEqual(s(u.pathname, u.search), s(p, q), p + q);
+    const before = new URLSearchParams(q), after = win.NineRoute.query(u.pathname, u.search); // 화면이 읽는 매개변수도 같아야 한다
+    before.sort(); after.sort(); assert.strictEqual(after.toString(), before.toString(), p + q);
+  });
+  [['/page/market', '?view=map'], ['/page/stock', ''], ['/page/auto-trader', '?view=lab-data'], ['/page/dcf', ''], ['/page/watchlist', ''], ['/', '']].forEach(([p, q]) => assert.strictEqual(mod(p, q), ''));
   // 종목·투자도구·관리자(3단계): 새 주소 → 기존 화면·권한·매개변수
   const query = win.NineRoute.query;
   [['/page/stock', '', '/page/market-temp', 'view=stocks', 'stocks'], ['/page/stock', '?view=top&heatmap=us', '/page/market-temp', 'heatmap=us&view=stocks', 'stocks'],
@@ -72,6 +83,6 @@ function boot(pathname, search, withRoute) {
   b = boot('/page/market', '?view=news', true); await wait(); assert.deepStrictEqual(b.moved, []);
   b = boot('/page/market', '?view=news', false); await wait(); assert.deepStrictEqual(b.moved, ['/guestbook'], '대응표가 없으면 닫아 둔다');
   b = boot('/pages/kospi-futures', '?tab=fx', true); assert.strictEqual(b.win.shown, '/page/market?view=index&tab=fx');
-  b = boot('/page/market-temp', '?view=stocks', true); assert.strictEqual(b.win.shown, undefined);
+  b = boot('/page/market-temp', '?view=stocks', true); assert.strictEqual(b.win.shown, '/page/stock?view=top');
   console.log('group route tests passed');
 })().catch((e) => { console.error(e); process.exit(1); });

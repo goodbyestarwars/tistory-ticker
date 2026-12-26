@@ -1,3 +1,9 @@
+## 2026-12-27 메뉴 대분류 주소 4단계: 종목·투자도구·관리자 메뉴를 새 주소로 전환
+- 목적: 3단계 연결이 캐시에 퍼진 뒤 메뉴·모바일 탭·옛 주소를 새 주소로 전환해 대분류 정리를 마친다.
+- 변경: `NineRoute` SWITCHED에 stock·tools·admin 추가, `js/skin-menu.js` 메뉴 주소·활성 표시·아이콘 판정, `js/home-mobile-tabs.js` 종목 탭. 화면 안 종목 링크(`/page/stock-search?code=` 등)는 그대로 두며 들어오면 새 주소로 바뀐다.
+- 유지: 옛 티스토리 페이지는 북마크·종목 링크의 입구라 삭제 금지. DCF·MY·캘린더·대화방·시장 이야기 주소는 그대로.
+- 검증: `test_group_route.js`에서 옛→새 주소의 권한·매개변수 동일 확인, access_gate·scanner_terminal·autotrader_menu_end 통과, `test_ui_ia.py` 신규 실패 없음. 배포: master→Pages.
+
 ## 2026-12-27 메뉴 대분류 주소 3단계: 종목·투자도구·관리자 새 주소 연결
 - 목적: 남은 메뉴를 `/page/stock`(top·analysis·scanner·strategy·compare·quote), `/page/tools`(chart), `/page/admin`(account·system)으로 모은다. 메뉴·옛 주소 전환은 캐시 만료 뒤 4단계에서 켠다.
 - 변경: `NineRoute`(js/skin-shell.js)에 화면별 기존 매개변수 변환 `query()`와 주소 기록 `writeQuery()` 추가. 화면 모듈은 이 값으로 view·tool을 읽는다. 본문이 빈 새 페이지에는 `js/skin-main.js` mountGroupScreen이 옛 본문과 같은 파일을 같은 순서로 붙인다. 검색기 자동매매 보기는 `menu=auto`, 시스템 상태 탭은 `tab=detail|clean`.

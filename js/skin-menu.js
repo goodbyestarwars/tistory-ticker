@@ -33,18 +33,18 @@
     {
       label: '종목',
       children: [
-        { href: '/page/market-temp?view=stocks', label: '국내 주요종목' },
-        { href: '/page/foreign-flow', label: '종목분석' },
-        { href: '/page/pattern-scan', label: '검색기' },
-        { href: '/page/strategy-search', label: '전략검색' },
+        { href: '/page/stock?view=top', label: '국내 주요종목' },
+        { href: '/page/stock?view=analysis', label: '종목분석' },
+        { href: '/page/stock?view=scanner', label: '검색기' },
+        { href: '/page/stock?view=strategy', label: '전략검색' },
         // 2026-12-17 사용자 지시: 코스피·나스닥·S&P500 등락률 한 화면 비교
-        { href: '/page/stock-search?tool=index-compare', label: '지수 비교' }
+        { href: '/page/stock?view=compare', label: '지수 비교' }
       ]
     },
     {
       label: '투자도구',
       children: [
-        { href: '/page/stock-search?tool=independent-chart', label: '독립 차트' },
+        { href: '/page/tools?view=chart', label: '독립 차트' },
         { href: '#averaging-calculator', label: '물타기 계산기', tool: 'averaging' },
         { href: '#nasdaq-fx-calculator', label: '미국주식 환율 계산기', tool: 'nasdaqFx' }
       ]
@@ -68,11 +68,11 @@
   NAV_ALL.push({
     label: '관리자', end: true,
     children: [
-      { href: '/page/auto-trader', label: '계좌관리' },
+      { href: '/page/admin?view=account', label: '계좌관리' },
       { href: 'https://goodbyestar.cloud/kis-tool/', label: '트레이딩 도구' },
       { href: '#access-settings', label: '화면 설정' },
       // 구성도·상세 표·저장소 정리를 탭으로 묶은 한 화면(js/system-health.js, js/system-map.js). 메뉴로 들어오면 구성도부터 연다.
-      { href: '/page/auto-trader?view=system-map', label: '시스템 상태' }
+      { href: '/page/admin?view=system', label: '시스템 상태' }
     ]
   });
 
@@ -153,23 +153,23 @@
 
   function navIconKey(item) {
     var href = String(item.href || '');
-    if (href.indexOf('view=system-map') !== -1) return 'health';
-    if (href.indexOf('auto-trader') !== -1) return 'autoTrader';
+    if (href === '/page/admin?view=system') return 'health';
+    if (href === '/page/admin?view=account') return 'autoTrader';
     if (href.indexOf('kis-tool') !== -1) return 'tradingTool';
     if (href === '#access-settings') return 'settings';
     if (href.indexOf('view=news') !== -1) return 'news';
-    if (href.indexOf('view=stocks') !== -1) return 'stocks';
+    if (href.indexOf('view=top') !== -1) return 'stocks';
     if (href.indexOf('view=map') !== -1) return 'map';
     if (href.indexOf('view=temp') !== -1) return 'temp';
     if (href.indexOf('view=index') !== -1) return 'indicators';
-    if (href.indexOf('foreign-flow') !== -1) return 'analysis';
+    if (href.indexOf('view=analysis') !== -1) return 'analysis';
     if (href.indexOf('/dcf') !== -1) return 'valuation';
     if (item.tool === 'averaging') return 'averaging';
     if (item.tool === 'nasdaqFx') return 'nasdaqFx';
     if (item.label === '독립 차트') return 'independentChart';
     if (item.label === '지수 비교') return 'indexCompare';
-    if (href.indexOf('pattern-scan') !== -1) return 'pattern';
-    if (href.indexOf('strategy-search') !== -1) return 'strategy';
+    if (href.indexOf('view=scanner') !== -1) return 'pattern';
+    if (href.indexOf('view=strategy') !== -1) return 'strategy';
     if (item.label === '시장 이야기' || item.label === '마켓브리핑') return 'briefing';
     return 'dot';
   }
@@ -252,18 +252,10 @@
     var parts = item.href.split('?');
     if (currentPath() !== parts[0]) return false;
     var query = new URLSearchParams(location.search);
-    if (parts[0] === '/page/market') return (query.get('view') || 'temp') === new URLSearchParams(parts[1]).get('view');
+    var firstView = { '/page/market': 'temp', '/page/stock': 'top', '/page/tools': 'chart', '/page/admin': 'account' }[parts[0]]; // 대분류 주소의 첫 화면(js/skin-shell.js NineRoute와 같게)
+    if (firstView) return (query.get('view') || firstView) === new URLSearchParams(parts[1]).get('view');
     if (parts[1] === 'tab=crypto') return (query.get('tab') || '').toLowerCase() === 'crypto';
-    if (!parts[1]) return query.get('view') !== 'stocks' && query.get('view') !== 'map' && query.get('view') !== 'auto' && query.get('view') !== 'system-health' && query.get('view') !== 'system-map';
-    if (parts[1].indexOf('view=system-map') === 0) return query.get('view') === 'system-map' || query.get('view') === 'system-health';
-    if (parts[1].indexOf('view=auto') === 0) return query.get('view') === 'auto';
-    if (parts[1].indexOf('tool=independent-chart') === 0) return query.get('tool') === 'independent-chart';
-    if (parts[1].indexOf('tool=index-compare') === 0) return query.get('tool') === 'index-compare';
-    if (parts[1].indexOf('view=map') === 0) return query.get('view') === 'map';
-    if (parts[1].indexOf('view=stocks') === 0) {
-      return query.get('view') === 'stocks' && (parts[1].indexOf('panel=heatmap') === -1 || query.get('panel') === 'heatmap');
-    }
-    return query.get('market') === 'us';
+    return !parts[1];
   }
 
   function groupIsActive(item) {

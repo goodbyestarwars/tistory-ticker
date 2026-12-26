@@ -129,7 +129,7 @@
       if(allowed('calendar'))html+=item('calendar','캘린더','/page/stock-calendar','calendar');
       if(allowed('guestbook'))html+=item('guestbook','대화방','/guestbook','chat');
     }else{
-      var stock=first([['stocks','/page/market-temp?view=stocks'],['analysis','/page/foreign-flow'],['stock-search','/page/stock-search']]);
+      var stock=first([['stocks','/page/stock?view=top'],['analysis','/page/stock?view=analysis'],['stock-search','/page/stock?view=quote']]);
       if(stock)html+=item('stocks','종목',stock[1],'stocks');
     }
     return html+more;
