@@ -41,10 +41,10 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
     const g=/var SCANNER_GROUPS = \{[\s\S]*?\n  \};/.exec(src)[0],lv=(t,p)=>run(t,null,g+grab('isGeneralScanner')+grab('expectedLevels')+'return expectedLevels('+p+',activeTab);');
     assert.deepEqual([lv('oversoldRebound',30650).stop,lv('oversoldRebound',30650).take],[27600,36800]);
     for(const t of ['sectorRebound','sectorTurn'])assert.deepEqual([lv(t,100000).stop,lv(t,100000).take],[92000,120000],t);
-    for(const t of ['fanLeader','leaderPullback'])assert.equal(lv(t,100000),null,t+' 가격 표시 없음');
+    for(const t of ['fanLeader','leaderPullback','bottomTurn'])assert.equal(lv(t,100000),null,t+' 가격 표시 없음');
     assert.equal(lv('oversoldRebound','null'),null,'가격이 없으면 지어내지 않는다');
   }
-  for(const t of ['sectorRebound','sectorTurn','fanLeader','oversoldRebound']){
+  for(const t of ['sectorRebound','sectorTurn','fanLeader','oversoldRebound','bottomTurn']){
     const r=run(t,null,'return {s:ruleSummary(),x:RESEARCH_EXIT[activeTab]};'),p=r.s.plan;
     assert.ok(r.x.exit.includes('손절 -'+p.stop+'%')&&r.x.exit.includes('최대 '+p.days+'거래일')&&r.x.exit.includes(p.take?'익절 +'+p.take+'%':'최고가에서 -'+p.trail+'%'),t+' 규칙');
     assert.ok(r.x.result.includes('거래당 +'+p.avg.toFixed(1)+'%')&&r.x.result.includes('승률 '+p.win+'%'),t+' 성적');

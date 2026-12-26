@@ -70,6 +70,6 @@ assert.ok(src.includes("long: []"),'부챗살 주도주는 자동매매 탭으�
 assert.ok(/\{key:'pullbackRebreak',label:'이전 눌림·재돌파',sources:\['pullback','firstPullbackBreakout'\]\}/.test(src),'gongpasan 메뉴 숨김');
 assert.ok(/\{ key: 'gongpasan', label: '급락 후 첫 눌림목'/.test(src),'gongpasan 설명은 보존');
 const py=fs.readFileSync('scripts/cloud-vm/shape_scan.py','utf8');
-assert.ok(/OPTIONAL_GROUPS = \('leaderPullback', 'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak',\s+'sectorRebound', 'sectorTurn', 'fanLeader'\)/.test(py));
-assert.ok(/'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader'\)/.test(py),'연구 추적 키');
+assert.ok(/OPTIONAL_GROUPS = \('leaderPullback', 'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak',\s+'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn'\)/.test(py));
+assert.ok(/'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn'\)/.test(py),'연구 추적 키');
 console.log('test_breakout_edges ok');

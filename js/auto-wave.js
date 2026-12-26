@@ -1048,6 +1048,33 @@
     return out;
   }
 
+  // 2026-12-26 사용자 승인("ㅇㅇ"): 바닥 반전(스윙, 자동매매 탭). 근거 docs/BOTTOM_INDICATOR_STUDY_2026-12-26.md.
+  //  CCI(20) <= -200 · 종가가 60일선보다 30% 이상 아래 · MACD 다이버전스(최근 7봉 저점은 10~40봉 전 저점보다 낮은데 종가 대비 MACD 막대는 덜 내려감).
+  //  세 조건은 scripts/research/bottom_all_build.py feats/shape와 같은 식이다. 공통 관문: 20일 평균 거래대금 30억원 이상, 종가 1,000원 이상. 닫힌 일봉만 쓴다. 주문 의미 없음.
+  function bottomTurnOf(bars) {
+    var out={version:'bottom-turn-v1',hit:null};
+    if(!Array.isArray(bars) || bars.length<131)return out;
+    var n=bars.length,t=n-1,c=bars[t].close,i,m60=0;
+    if(!(c>=1000) || avgAmount20(bars)<3e9)return out;
+    for(i=n-60;i<n;i++)m60+=bars[i].close;m60/=60;
+    if(!(c/m60<=.7))return out;
+    function typ(b){return (b.high+b.low+b.close)/3;}
+    var mean=0,dev=0;for(i=n-20;i<n;i++)mean+=typ(bars[i]);mean/=20;
+    for(i=n-20;i<n;i++)dev+=Math.abs(typ(bars[i])-mean);dev/=20;
+    var cci=(typ(bars[t])-mean)/Math.max(.015*dev,1e-9);
+    if(!(cci<=-200))return out;
+    var fast=bars[0].close,slow=fast,sig=0,osc=[];
+    for(i=0;i<n;i++){
+      fast+=(bars[i].close-fast)*2/13;slow+=(bars[i].close-slow)*2/27;sig+=(fast-slow-sig)*.2;
+      osc.push((fast-slow-sig)/bars[i].close*100);
+    }
+    function lowest(a,b){var k=a;for(var q=a+1;q<=b;q++)if(bars[q].low<bars[k].low)k=q;return k;}
+    var z=lowest(t-40,t-10),w=lowest(t-6,t);
+    if(!(bars[w].low<bars[z].low && osc[w]>osc[z]+Math.abs(osc[z])*.1))return out;
+    out.hit={cci20:cci,belowMa60Pct:(c/m60-1)*100,prevLowDate:bars[z].date,prevLow:bars[z].low,lowDate:bars[w].date,low:bars[w].low,macdPrev:osc[z],macdNow:osc[w]};
+    return out;
+  }
+
   function myWayOf(rs, group) {
     if(group==='longTermQuality')return {pass:true,applied:false};
     if(!rs || rs.status!=='ok')return {pass:null,applied:false};
@@ -1472,7 +1499,7 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;

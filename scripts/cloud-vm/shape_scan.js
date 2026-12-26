@@ -2,6 +2,7 @@
 // One bounded Node worker per existing daily scan; shared browser engine, no provider calls.
 // argv[2]: stock JSONL, argv[3] (optional): {KOSPI:[{date,close}], KOSDAQ:[...]} stored index closes.
 // argv[4] (optional): {업종명:{ret5Pct,count}} same-day sector mean of 5-session returns over every stored stock.
+// 2026-12-26 사용자 승인("ㅇㅇ"): 바닥 반전(bottomTurn, 스윙) 추가. 자동매매 탭 전용 신호이며 주문 연결은 별도 승인.
 // 2026-12-23 사용자 지시: 3종 검색기 추가 - 업종 급락 반등(sectorRebound, 단타)·급락 전환(sectorTurn, 스윙)·부챗살 주도주(fanLeader, 중장기). 관찰 전용, 주문 연결 없음.
 // 2026-12-13 사용자 승인("응", 단순형 비교): 눌림·재돌파를 단순형 maRebreak(20일선 재돌파 & 60일선 상승)로 교체 - AW.maRebreakOf, 매도 기준 exit-mr1(주문 연결 없음). 기존 pullbackRebreak 계산은 보존.
 // 2026-12-12 사용자 승인("띄워"): 낙폭과대 반등(oversoldRebound) 단타 관찰 메뉴 추가 - AW.oversoldReboundOf, 매도 기준 exit-or1(주문 연결 없음).
@@ -39,7 +40,9 @@ const EDGE={
  sectorTurn:{group:'sectorTurn',label:'급락 전환',horizon:'최대 10거래일',
    note:'업종 급락 반등 조건 + 현재가 위 20% 안의 매물대가 최근 250봉 거래량의 12% 이하'},
  fanLeader:{group:'fanLeader',label:'부챗살 주도주',horizon:'최대 60거래일',
-   note:'224일선 기울기 2.5도 이상 · 5~224일선 간격 40% 이상 · 20봉 중 볼린저 상단 3번 이상 · 밴드 위쪽 마감'}
+   note:'224일선 기울기 2.5도 이상 · 5~224일선 간격 40% 이상 · 20봉 중 볼린저 상단 3번 이상 · 밴드 위쪽 마감'},
+ bottomTurn:{group:'bottomTurn',label:'바닥 반전',horizon:'최대 10거래일',
+   note:'CCI(20) -200 이하 · 60일선보다 30% 이상 아래 · 주가는 앞 저점보다 낮은데 MACD는 덜 내려감'}
 };
 // 2026-12-23 매도 기준(exit_plan.THREE_RULES와 같은 값). 고가·저가 체결 연구 기준이며 주문과 연결하지 않는다.
 const SECTOR_REBOUND_EXIT={version:'exit-sr1',stopLossPct:-8,stopBasis:'low',stopRule:'저가가 매입가 -8%에 닿으면 매도',
@@ -47,6 +50,9 @@ const SECTOR_REBOUND_EXIT={version:'exit-sr1',stopLossPct:-8,stopBasis:'low',sto
 const SECTOR_TURN_EXIT=Object.assign({},SECTOR_REBOUND_EXIT,{version:'exit-st1',maxHoldDays:10});
 const FAN_LEADER_EXIT={version:'exit-fl1',stopLossPct:-8,stopBasis:'low',stopRule:'저가가 매입가 -8%에 닿으면 매도',trailPct:-20,
   takeProfit:'없음 · 매수 뒤 최고가에서 -20%에 닿으면 매도',maxHoldDays:60,entry:'신호 다음 날 시가',observationOnly:true};
+// 2026-12-26 매도 기준(exit_plan.BOTTOM_RULES['exit-bt1']와 같은 값).
+const BOTTOM_TURN_EXIT={version:'exit-bt1',stopLossPct:-20,stopBasis:'low',stopRule:'저가가 매입가 -20%에 닿으면 매도',
+  takeProfit:'고가가 매입가 +20%에 닿으면 전량 매도',maxHoldDays:10,entry:'신호 다음 날 시가',observationOnly:true};
 // 2026-12-13 눌림·재돌파(단순형) 매도 기준(exit_plan.MAREBREAK_RULES['exit-mr1']와 같은 값). 주문과 연결하지 않는다.
 const MAREBREAK_EXIT_PLAN={version:'exit-mr1',stopLossPct:-20,stopBasis:'close',stopRule:'종가 -20% 아래 마감 뒤 다음 날 시가가 회복 못하면 매도',
   takeProfit:'없음',maxHoldDays:250,entry:'신호 다음 날 시가',observationOnly:true};
@@ -86,18 +92,18 @@ const pctRank=values=>{const idx=values.map((v,i)=>[v,i]).filter(x=>Number.isFin
   const out=new Array(values.length).fill(null);idx.forEach((x,k)=>{out[x[1]]=(k+1)/idx.length;});return out;};
 const RESMOM_TOP=.4;
 (async()=>{
- const keys=['liveFlow','trendBreakout','bottomFormation','pullbackRebreak','longTermQuality','leaderPullback','sideBreakout','upMarketLeader','oversoldRebound','maRebreak','sectorRebound','sectorTurn','fanLeader'];
+ const keys=['liveFlow','trendBreakout','bottomFormation','pullbackRebreak','longTermQuality','leaderPullback','sideBreakout','upMarketLeader','oversoldRebound','maRebreak','sectorRebound','sectorTurn','fanLeader','bottomTurn'];
  const groups={},observed={},extended={},research={},filteredOut={};
  for(const key of keys){groups[key]=[];observed[key]=[];extended[key]=[];research[key]=[];filteredOut[key]=0;}
  // 2026-12-24 모의 기록용: 새 검색기 4개의 신호 전부. 화면 목록(groups)은 LIMIT건에서 잘려 급락일 기록이 빠졌다. 화면·캐시에는 싣지 않는다.
- const paper={oversoldRebound:[],sectorRebound:[],sectorTurn:[],fanLeader:[]};
+ const paper={oversoldRebound:[],sectorRebound:[],sectorTurn:[],fanLeader:[],bottomTurn:[]};
  let benchmarks=null;
  try{benchmarks=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8')):null;}catch(_){benchmarks=null;}
  if(benchmarks && !Object.keys(benchmarks).length)benchmarks=null;
  let sectors=null;
  try{sectors=process.argv[4]?JSON.parse(fs.readFileSync(process.argv[4],'utf8')):null;}catch(_){sectors=null;}
  let rsMissing=0,rsChecked=0;
- const edgeCounts={surgeNextDay:0,gapVolumeClose:0,rsHighResidual:0,quietLeaderPullback:0,timeLagAccumulation:0,revSideBreakout:0,upMarketLeader:0,oversoldRebound:0,maRebreak:0,sectorRebound:0,sectorTurn:0,fanLeader:0},resmoms=[],swing=[];
+ const edgeCounts={surgeNextDay:0,gapVolumeClose:0,rsHighResidual:0,quietLeaderPullback:0,timeLagAccumulation:0,revSideBreakout:0,upMarketLeader:0,oversoldRebound:0,maRebreak:0,sectorRebound:0,sectorTurn:0,fanLeader:0,bottomTurn:0},resmoms=[],swing=[];
  // Pass 1: same-day universe mean return for the idiosyncratic-volatility input (last 61 sessions).
  const mSum={},mCnt={};
  const pass1=readline.createInterface({input:fs.createReadStream(process.argv[2]),crlfDelay:Infinity});
@@ -235,6 +241,10 @@ const RESMOM_TOP=.4;
    const fan=AW.fanLeaderOf(history).hit;
    if(fan)promote('fanLeader',{fanLeader:fan},FAN_LEADER_EXIT,'다음 날 시가 매수 · 손절 -8% · 최고가에서 -20%면 매도 · 최대 60거래일',
      ['224일선 기울기 '+fan.ma224AngleDeg.toFixed(1)+'도 · 이평 간격 '+fan.fanPct.toFixed(0)+'%','볼린저 상단 20봉 중 '+fan.bandTouch20+'번 · 60일 '+(fan.ret60Pct>=0?'+':'')+fan.ret60Pct.toFixed(0)+'%'],80+19*(1-Math.exp(-Math.max(0,fan.ret60Pct)/100)));
+   // 2026-12-26 바닥 반전: 60일선에서 더 멀리 떨어진 종목이 위에 온다.
+   const btm=AW.bottomTurnOf(history).hit;
+   if(btm)promote('bottomTurn',{bottomTurn:btm},BOTTOM_TURN_EXIT,'다음 날 시가 매수 · 손절 -20% · 익절 +20% · 최대 10거래일',
+     ['CCI '+btm.cci20.toFixed(0)+' · 60일선보다 '+btm.belowMa60Pct.toFixed(0)+'%','앞 저점 '+btm.prevLowDate+' 대비 '+((btm.low/btm.prevLow-1)*100).toFixed(1)+'% · MACD는 덜 내려감'],80+19*Math.min(1,Math.max(0,-btm.belowMa60Pct-30)/30));
    if(edge.rsHigh60===true && Number.isFinite(edge.resmom20))swing.push({stock,daily,value:edge.resmom20,rs:getRs()});
  }
  // Cross-sectional cut: residual momentum in the top 40% of every checked stock today.
