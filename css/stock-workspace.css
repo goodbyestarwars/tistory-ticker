@@ -99,7 +99,9 @@ html.access-admin #stock-search.ss-workspace .ss-order-actions + .ss-analysis-li
   min-height: 46px; padding: 0 24px; font-size: 17px; font-weight: 700; line-height: 1.2; white-space: nowrap;
 }
 @media (max-width: 600px) {
-  #stock-search#stock-search.ss-workspace #ssSummary :is(.ss-order-link, .ss-analysis-link) { min-height: 38px; padding: 0 15px; font-size: 14px; }
+  #stock-search#stock-search.ss-workspace #ssSummary :is(.ss-order-link, .ss-analysis-link) { min-height: 38px; padding: 0 12px; font-size: 14px; }
+  /* 가격과 세 버튼이 390px 한 줄에 들어가게 간격을 줄인다. */
+  html.access-admin #stock-search.ss-workspace #ssSummary .ss-order-actions + .ss-analysis-link { margin-left: 0; }
 }
 #stock-search.ss-workspace .ssw-info-toggle {
   display: none;
