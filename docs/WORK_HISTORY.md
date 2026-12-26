@@ -3,7 +3,8 @@
 - 변경: `js/auto-wave.js`(bottomTurnOf), `scripts/cloud-vm/{shape_scan.js,shape_scan.py,exit_plan.py}`, `js/pattern-scan.js`, `js/market-temp.js`, `data/scanner-validation.js`, `scripts/research/bottom_turn_{signals.js,eval.py,parity.py}`, 관련 시험.
 - 수치: 시총 3,000억원·거래대금 30억원 이상 5년 91건, 1회 +11.0%, 승률 77%, 10칸 계좌 1.65배·낙폭 -10%. 2026년 7월을 빼면 +7.8%.
 - 검증: `test/test_bottom_turn.js` 신규, 관련 JS·Python 시험 통과. 전체 JS 시험의 실패 66개는 수정 전에도 같은 PC에서 실패. 연구 식과 신호 134건 일치.
-- 미완료: 실계좌 주문 연결(별도 승인). 실제 신호는 다음 밤 스캔부터 확인.
+- 배포: PR #2035(병합 28af03f0b). CI 3종 통과, Pages 반영, 서버 재계산 2026-12-26 20:58 KST에 `bottomTurn` 0종목(12-24 일봉)으로 저장 확인.
+- 미완료: 실계좌 주문 연결(별도 승인). 실제 신호 성과는 아직 없음.
 
 ## 2026-12-26 KST — 검색기 예상 손절·익절 가격 제거(사용자 지시)
 - 이유: 사용자 "산 가격에 따라서 달라진다면, 이건 표시 안하는게 맞아". 기준일 종가로 계산한 가격은 실제 산 가격의 손절·익절가와 다르다.
