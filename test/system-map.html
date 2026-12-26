@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- 관리자 구성도 로컬 미리보기(가짜 응답). 저장소를 정적 서버로 띄워 /test/system-map.html 로 연다. ?dark=1 다크, ?bad=1 장애, ?fail=1 응답 실패 -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>구성도 미리보기</title>
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../css/ui-system.css"><link rel="stylesheet" href="../css/soft-ui.css"><link rel="stylesheet" href="../css/system-map.css">
+<style>body{margin:0;background:var(--page-bg)}main{max-width:1380px;margin:0 auto;padding:16px}</style></head>
+<body><main><div id="system-map"></div></main>
+<script>
+var q = new URLSearchParams(location.search), bad = q.get('bad') === '1', now = new Date().toISOString();
+if (q.get('dark') === '1') document.documentElement.classList.add('dark');
+var row = function (id, name, state, note) { return { id: id, name: name, state: state, note: note, lastAt: now, ageSec: 40 }; };
+var job = function (name, state) { return { id: name, name: name, state: state, lastSuccessAt: now, nextRunAt: now }; };
+var server = function (id, name, state, notes) { return { id: id, name: name, state: state, notes: notes || [], report: { at: Date.now() / 1000, diskTotal: 180e9, diskFree: 120e9, memTotal: 24e9, memAvailable: 21e9 } }; };
+var sha = 'c6f0b39230e83011b07824aa8a6aaa3024f4738d';
+var data = {
+  '/health/system': { asOf: now, deploy: { deployedCommit: sha, deployedCommitShort: 'c6f0b39', deployRecordedAt: now, processStartedAt: now },
+    sources: [row('daily_prices', '종목 일봉', '정상'), row('investor_flow_daily', '종목 수급(확정)', '지연'), row('scan_hits', '검색기 포착 기록', '정상'), row('fundamentals', '재무(DART)', '정보'),
+      row('future_prices_night', '코스피200 야간선물 시세', '장 마감'), row('future_prices_global', '해외선물·원자재 시세', '장 마감'), row('future_prices_macro', '환율·국채금리·코인', '정상'), row('kiwoom_news', '키움 뉴스 저장', '정상'),
+      { id: 'naver_news_calls', name: '네이버 뉴스 호출', state: '정보', note: '오늘 1,204회 · 어제 2,310회' }],
+    realtime: [row('kis_ws', 'KIS 실시간 체결·호가', bad ? '멈춤' : '장 마감', '구독 4/41 · 누락 0'), row('src_domestic_quotes', '국내 현재가', bad ? '주의' : '정상', '키움'), row('src_index_futures', '국내 지수·주간선물', '정상', 'KIS')],
+    schedules: { jobs: [job('기본 패턴·일봉', '정상'), job('ETF 일별', '정상'), job('재무·수급 배치', bad ? '오류' : '지연'), job('분봉 보관', '정상')] } },
+  '/health/realtime': { registered: 4, maxRegistrations: 41, subscribers: 3, kiwoom: { running: true, connected: !bad, desiredCodes: 30, registeredCodes: bad ? 0 : 30, maxCodes: 200 }, toss: { running: false, connected: 0 } },
+  '/health/system/servers': { servers: [server('9pay', 'Oracle 사이트 백엔드', '정상'), server('google-gcp', 'Google 자동매매', '정상'), server('google-mcp', 'Google 개인 MCP', '주의', ['재부팅 필요'])] },
+  '/health/system/garbage': { storage: { dbFiles: [['ohlc_snapshot.db', 2.1e9], ['ohlc_chart_un.db', 8.4e8], ['minute_bars.db', 3.9e9], ['news_momentum.db', 6e7], ['domestic_news.db', 2.4e7], ['support_breakout_shadow.db', 1.2e6], ['new_module.db', 5e5]].map(function (f) { return { name: f[0], sizeBytes: f[1] }; }) } }
+};
+window.NineAPI = { vmUrl: 'https://goodbyestar.cloud', data: function (url) { return q.get('fail') === '1' ? Promise.reject(Object.assign(new Error('HTTP 403'), { status: 403 })) : Promise.resolve(data[url.replace('https://goodbyestar.cloud', '')]); } };
+window.fetch = function (url) {
+  var body = /commits\/master|commits\/c6f/.test(url) ? { sha: sha, commit: { committer: { date: now } } } : [{ sha: sha, commit: { committer: { date: now } } }];
+  return Promise.resolve({ ok: true, headers: { get: function () { return new Date(Date.now() + 1000).toUTCString(); } }, json: function () { return Promise.resolve(body); } });
+};
+</script>
+<script src="../js/system-health.js"></script><script src="../js/system-map.js"></script></body></html>

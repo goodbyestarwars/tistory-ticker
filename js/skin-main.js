@@ -638,9 +638,27 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.title = document.title.replace(/자동매매/, '시스템 상태');
     var healthMount = document.createElement('div'); healthMount.id = 'system-health'; healthHost.appendChild(healthMount);
     var healthCss = document.createElement('link'); healthCss.rel = 'stylesheet'; healthCss.href = base + 'css/system-health.css?v=20261129-health-3'; document.head.appendChild(healthCss);
-    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261225-sources'; healthJs.setAttribute('data-auto-trader-page', '1');
+    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261226-map-1'; healthJs.setAttribute('data-auto-trader-page', '1');
     healthJs.onerror = function () { healthMount.textContent = '시스템 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     document.body.appendChild(healthJs);
+    return;
+  }
+  // 2026-12-26 관리자 '구성도': 조회·표기 함수는 system-health.js(마운트가 없으면 화면을 그리지 않음)를 먼저 불러 함께 쓴다.
+  if (new URLSearchParams(location.search).get('view') === 'system-map') {
+    var mapHost = document.querySelector('.contents_style') || document.querySelector('.post-single-body') || document.querySelector('.entry-content');
+    if (!mapHost) return;
+    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = '구성도'; });
+    document.title = document.title.replace(/자동매매/, '구성도');
+    var mapMount = document.createElement('div'); mapMount.id = 'system-map'; mapHost.appendChild(mapMount);
+    var mapCss = document.createElement('link'); mapCss.rel = 'stylesheet'; mapCss.href = base + 'css/system-map.css?v=20261226-map-1'; document.head.appendChild(mapCss);
+    var mapFail = function () { mapMount.textContent = '구성도 화면을 불러오지 못했습니다. 새로고침하세요.'; };
+    var mapUtil = document.createElement('script'); mapUtil.src = base + 'js/system-health.js?v=20261226-map-1'; mapUtil.setAttribute('data-auto-trader-page', '1');
+    mapUtil.onerror = mapFail;
+    mapUtil.onload = function () {
+      var mapJs = document.createElement('script'); mapJs.src = base + 'js/system-map.js?v=20261226-map-1'; mapJs.onerror = mapFail;
+      document.body.appendChild(mapJs);
+    };
+    document.body.appendChild(mapUtil);
     return;
   }
   // 2026-11-29 사용자 요청: 이 화면은 통합 계좌 관리이므로 페이지 제목을 '계좌관리'로 표시한다(티스토리 페이지 이름·주소는 그대로).

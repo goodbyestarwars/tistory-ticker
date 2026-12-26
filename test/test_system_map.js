@@ -1,0 +1,30 @@
+// node test/test_system_map.js - 관리자 구성도: 배치·연결·단계 정합성과 상태 판정(없는 신호를 정상으로 꾸미지 않는지)
+const fs = require('fs'), vm = require('vm'), assert = require('assert');
+const read = (p) => fs.readFileSync(__dirname + '/../' + p, 'utf8');
+const win = { document: { getElementById: () => null }, NineAPI: { vmUrl: '', data: () => Promise.resolve({}) } };
+win.window = win;
+const ctx = vm.createContext(Object.assign(win, { console, URL, Date, Intl, isFinite, setInterval, clearInterval }));
+vm.runInContext(read('js/system-health.js'), ctx);
+vm.runInContext(read('js/system-map.js'), ctx);
+const { NODES, EDGES, FLOWS, WIDE, TALL, buildLive } = win.SystemMap._model;
+
+for (const L of [WIDE, TALL]) {
+  assert.deepStrictEqual(Object.keys(L.pos).sort().join(), Object.keys(NODES).sort().join(), '두 배치에 모든 블록이 있어야 한다');
+  for (const id of Object.keys(L.via)) assert(EDGES[id], '없는 연결의 경로: ' + id);
+}
+for (const [id, e] of Object.entries(EDGES)) assert(NODES[e.from] && NODES[e.to], id);
+for (const f of FLOWS) for (const s of f.steps || []) for (const id of s.e) assert(EDGES[id], f.id + ' 단계의 없는 연결: ' + id);
+
+const empty = buildLive({});
+for (const id of Object.keys(NODES)) assert(['미확인', '확인 안 함'].includes(empty[id].state), id + ' 응답 전에는 정상으로 보이면 안 된다: ' + empty[id].state);
+const down = buildLive({ system: null, systemError: '실패' });
+assert.strictEqual(down.api.state, '오류');
+const live = buildLive({ system: { asOf: '2026-12-26T15:00:00+09:00', sources: [], realtime: [{ id: 'kis_ws', name: 'KIS', state: '멈춤' }, { id: 'src_index_futures', name: '지수', state: '정상' }], schedules: { jobs: [{ name: 'a', state: '정상' }, { name: 'b', state: '지연' }] } },
+  servers: { servers: [{ id: 'google-gcp', name: 'g', state: '주의', notes: [], report: null }] } });
+assert.strictEqual(live.kis.state, '멈춤', '묶음은 가장 나쁜 상태를 따른다');
+assert.strictEqual(live.jobs.state, '지연');
+assert.strictEqual(live.jobs.metric, '1/2 정상');
+assert.strictEqual(live.runner.state, '주의');
+assert.strictEqual(live.telegram.state, '확인 안 함');
+assert(!/�/.test(read('js/system-map.js') + read('css/system-map.css')));
+console.log('구성도 검사 통과');

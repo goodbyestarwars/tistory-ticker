@@ -2,6 +2,13 @@
 - 결과: +10% 종목은 전날 골라 사거나 장중에 따라 사면 평균 손실. 볼린저 하단+RSI 30은 10칸 계좌 0.54배. 가장 나은 조합은 급락장 전용이라 채택하지 않음. `docs/UP10_BOTTOM_STUDY_2026-12-26.md`.
 - 변경: 연구 스크립트 4개와 문서만. 화면·검색기·주문 변경 없음.
 
+## 2026-12-26 KST — 관리자 메뉴에 구성도 추가(사용자 요청)
+- 화면: 관리자 > 구성도(`/page/auto-trader?view=system-map`). 외부 API·Oracle·Google VM·티스토리·GitHub·DB를 입체 블록으로 놓고 데이터가 흐르는 길을 움직임으로 보인다. 흐름 6가지를 단계별(이전/다음/자동 재생)로 따라가고, 블록을 누르면 역할과 현재 상태가 나온다. 아래에 외부 API 현황과 Oracle DB 크기.
+- 자료: 기존 관리자 API(`/health/system`·`/servers`·`/garbage`)와 `/health/realtime`만 1분마다 읽는다. 서버 코드·수집·주문 변경 없음.
+- 기준: 문서가 아니라 현재 코드로 그렸다. 구글 스크립트는 2026-12-08부터 Oracle `/gas`에서 돌고 Groq 해설은 2026-10-24부터 꺼져 있어 별도 블록을 두지 않았다(`ARCHITECTURE.md`는 옛 설명이 남아 있음).
+- 구현: `js/system-map.js`·`css/system-map.css` 신규. 조회·시각·배포 판정은 `js/system-health.js`를 함께 쓰도록 `SystemHealth.util`로 공개했다.
+- 검증: `test/test_system_map.js`, `test/system-map.html`(가짜 응답)로 PC·휴대폰 폭·다크·장애 화면, 가로 넘침·콘솔 오류 없음. 로그인한 운영 화면은 미확인. 배포: master → Pages.
+
 ## 2026-12-26 KST — 일반검색기 [매수 입력], 옆배열 돌파 신규 매수 끔, 단타 타이밍 연구(사용자 지시)
 - 화면: 일반검색기에서 종목을 고르면 호가 제목 옆 [매수 입력]이 기존 주문 입력 화면(매수가·손절가·익절가)을 연다. 관리자에게만 보이고 자동매매 검색기에는 보이지 않는다. 새 주문 경로는 없다.
 - 실계좌: 옆배열 돌파 신규 매수 끔(autotrader-private PR #36). 기록은 `quant-autotrade/docs/TRADING_RULES.md`.

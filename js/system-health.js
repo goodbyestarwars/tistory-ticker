@@ -159,7 +159,8 @@
     });
   }
 
-  function renderDeploy(root, data, ghData, ghError) {
+  // 배포 판정. 시스템 상태 표와 구성도(js/system-map.js)가 같이 쓴다.
+  function deployStates(data, ghData) {
     var d = data.deploy || {};
     var master = ghData && ghData.master;
     var vmSha = d.deployedCommit || '';
@@ -169,12 +170,18 @@
     var pagesAt = ghData && ghData.pagesModified ? new Date(ghData.pagesModified) : null;
     var masterAt = master && master.date ? new Date(master.date) : null;
     var pagesState = !pagesAt || !masterAt || isNaN(pagesAt) ? '미확인' : pagesAt >= masterAt ? '정상' : (Date.now() - masterAt > 20 * 60000 ? '지연' : '대기');
+    return { master: master, backend: backend, vm: vmState, pages: pagesState, pagesAt: pagesAt && !isNaN(pagesAt) ? pagesAt.toISOString() : null };
+  }
+
+  function renderDeploy(root, data, ghData, ghError) {
+    var d = data.deploy || {}, judged = deployStates(data, ghData), vmSha = d.deployedCommit || '';
+    var master = judged.master, backend = judged.backend, vmState = judged.vm, pagesState = judged.pages;
     var rows = [
       '<tr><td><b>GitHub master</b><small>원본</small></td><td>' + (master ? '<code>' + esc(master.sha.slice(0, 7)) + '</code>' : '-') + '</td><td>' + (master ? kst(master.date) : '-') + '</td><td>' + (ghError ? badge('미확인') + '<small>' + esc(ghError) + '</small>' : badge(master ? '정보' : '미확인')) + '</td></tr>',
       '<tr><td><b>VM 백엔드</b><small>scripts/cloud-vm · 5분마다 배포 점검</small></td><td>' + (vmSha ? '<code>' + esc(vmSha.slice(0, 7)) + '</code>' : '-') + '</td><td>' + kst(d.deployRecordedAt) + '<small>프로세스 시작 ' + kst(d.processStartedAt) + '</small></td><td>' + badge(vmState)
         + (backend ? '<small>마지막 백엔드 변경 ' + esc(backend.sha.slice(0, 7)) + ' · ' + kst(backend.date) + '</small>' : '')
         + (vmState === '지연' ? '<small>백엔드 변경이 아직 VM에 반영되지 않음(배포 점검 5분 주기·장중 재시작 보류일 수 있음)</small>' : '') + '</td></tr>',
-      '<tr><td><b>Pages 화면</b><small>js·css·data · 보통 10분 안</small></td><td>-</td><td>' + (pagesAt && !isNaN(pagesAt) ? kst(pagesAt.toISOString()) : '-') + '</td><td>' + badge(pagesState) + '</td></tr>'
+      '<tr><td><b>Pages 화면</b><small>js·css·data · 보통 10분 안</small></td><td>-</td><td>' + (judged.pagesAt ? kst(judged.pagesAt) : '-') + '</td><td>' + badge(pagesState) + '</td></tr>'
     ];
     root.querySelector('[data-sh-deploy]').innerHTML = table(['대상', '커밋', '반영 시각', '판정'], rows);
     var fileRows = STATIC_FILES.map(function (f, i) {
@@ -278,7 +285,7 @@
     load(root, false); loadGarbage(root, false); loadServers(root);
   }
 
-  global.SystemHealth = { init: init };
+  global.SystemHealth = { init: init, util: { esc: esc, tip: tip, kst: kst, age: age, bytes: bytes, vm: vm, stateClass: STATE_CLASS, loadGithub: loadGithub, deployStates: deployStates } };
   var mount = document.getElementById('system-health');
   if (mount) init(mount);
 })(window);
