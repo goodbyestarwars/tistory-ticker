@@ -209,6 +209,93 @@
     return Array.from(node.childNodes).map(messageText).join('');
   }
 
+  /* 표: 글은 '|'로 나눈 글자 그대로 저장하고 화면에서만 표로 그린다. 칸 수가 같은 줄이 두 줄 이상 이어질 때만 표로 본다. */
+  function tableCells(line) {
+    var text = line.trim();
+    if (text.indexOf('|') === -1) return null;
+    if (text.length > 1 && text[0] === '|' && text[text.length - 1] === '|') text = text.slice(1, -1);
+    var cells = text.split('|').map(function (cell) { return cell.trim(); });
+    return cells.length > 1 ? cells : null;
+  }
+  var numberCell = /^[+\-−▲▼△▽]?\s*[$₩]?\d[\d,.]*\s*(%|%p|원|주|배|만|억|조|만원|억원|조원|달러)?$/;
+  function appendTable(parent, rows) {
+    var isRule = function (cell) { return /^:?-{3,}:?$/.test(cell); };
+    if (rows.length > 2 && rows[1].every(isRule)) rows = [rows[0]].concat(rows.slice(2));
+    var numeric = rows[0].map(function (_, column) {
+      var values = rows.slice(1).map(function (row) { return row[column]; }).filter(function (cell) { return cell && cell !== '-'; });
+      return values.length > 0 && values.every(function (cell) { return numberCell.test(cell); });
+    });
+    var wrap = addText(parent, 'div', 'discussion-table-wrap', '');
+    var table = addText(wrap, 'table', 'discussion-table', '');
+    var head = addText(table, 'thead', '', ''), body = addText(table, 'tbody', '', '');
+    rows.forEach(function (row, index) {
+      var line = addText(index ? body : head, 'tr', '', '');
+      row.forEach(function (cell, column) {
+        var element = addText(line, index ? 'td' : 'th', numeric[column] ? 'is-number' : '', cell);
+        if (!index) element.scope = 'col';
+      });
+    });
+  }
+  function appendMessage(parent, text) {
+    var lines = text.split('\n'), plain = [], index = 0;
+    function flush() {
+      if (plain.length) parent.appendChild(document.createTextNode(plain.join('\n')));
+      plain = [];
+    }
+    while (index < lines.length) {
+      var first = tableCells(lines[index]), rows = [], next = index;
+      while (first && next < lines.length) {
+        var cells = tableCells(lines[next]);
+        if (!cells || cells.length !== first.length) break;
+        rows.push(cells); next += 1;
+      }
+      if (rows.length > 1) { flush(); appendTable(parent, rows); index = next; }
+      else { plain.push(lines[index]); index += 1; }
+    }
+    flush();
+  }
+  /* 엑셀·구글 시트에서 복사한 칸(탭 구분, 줄바꿈이 든 칸은 따옴표)을 '|' 글자로 바꾼다. 표가 아니면 null. */
+  function sheetToText(text) {
+    var rows = [[]], cell = '', quoted = false, source = text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
+    function endCell() { rows[rows.length - 1].push(cell.replace(/\s+/g, ' ').trim().replace(/\|/g, '｜')); cell = ''; }
+    for (var i = 0; i < source.length; i += 1) {
+      var char = source[i];
+      if (quoted) {
+        if (char !== '"') cell += char;
+        else if (source[i + 1] === '"') { cell += '"'; i += 1; }
+        else quoted = false;
+      } else if (char === '"' && !cell && /^"(?:[^"]|"")*"(?=[\t\n]|$)/.test(source.slice(i))) quoted = true;
+      else if (char === '\t') endCell();
+      else if (char === '\n') { endCell(); rows.push([]); }
+      else cell += char;
+    }
+    endCell();
+    if (rows.length < 2 || rows[0].length < 2 || rows.some(function (row) { return row.length !== rows[0].length; })) return null;
+    /* 양 끝이 빈 칸이면 줄 끝 공백이 지워져도 칸 수가 유지되게 양쪽을 '|'로 감싼다. */
+    var edge = rows.some(function (row) { return !row[0] || !row[row.length - 1]; });
+    return rows.map(function (row) { return edge ? '| ' + row.join(' | ') + ' |' : row.join(' | '); }).join('\n');
+  }
+  function setupTablePaste(textarea) {
+    textarea.addEventListener('paste', function (event) {
+      var table = event.clipboardData && sheetToText(event.clipboardData.getData('text/plain'));
+      if (!table) return;
+      event.preventDefault();
+      var before = textarea.value.slice(0, textarea.selectionStart), after = textarea.value.slice(textarea.selectionEnd);
+      if (before && !/\n$/.test(before)) table = '\n' + table;
+      if (!/^\n/.test(after)) table += '\n';
+      var limit = textarea.maxLength > 0 ? textarea.maxLength : 1000, total = before.length + table.length + after.length;
+      if (total > limit) {
+        window.alert('표를 넣으면 ' + total.toLocaleString() + '자가 되어 한 글 한도 ' + limit.toLocaleString() + '자를 넘습니다. 나눠서 붙여넣어 주세요.');
+        return;
+      }
+      /* insertText는 실행 취소(Ctrl+Z)를 유지한다. */
+      if (!document.execCommand('insertText', false, table)) {
+        textarea.setRangeText(table, textarea.selectionStart, textarea.selectionEnd, 'end');
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+  }
+
   /* 글쓴이는 Google 로그인 계정이다. 티스토리 비회원 글에 필요한 이름·확인번호는 서버가 계정마다 정해 주고 화면에는 보이지 않는다. */
   var identity = null;
   function ownMessage(message) {
@@ -589,6 +676,7 @@
       textarea.rows = 2;
       textarea.placeholder = ' ';
       textarea.setAttribute('aria-label', '메시지');
+      setupTablePaste(textarea);
       setupIdentity(form);
     }
     var submit = form.querySelector('.discussion-write input[type=submit]');
@@ -626,7 +714,7 @@
         addText(line, 'span', 'discussion-terminal-date', Array.from(message.date.childNodes).filter(function (node) { return node.nodeType === 3; }).map(messageText).join('').trim());
         addText(line, 'bdi', 'discussion-terminal-name', message.name.textContent.trim());
         if (!activeCode && room) addText(line, 'span', 'discussion-terminal-room', '[' + (names[room] || room) + ']');
-        addText(line, 'span', 'discussion-terminal-body', messageText(message.body).trim());
+        appendMessage(addText(line, 'div', 'discussion-terminal-body', ''), messageText(message.body).trim());
         if (!ownMessage(message)) return;
         var remove = addText(line, 'button', 'discussion-terminal-delete', '삭제');
         remove.type = 'button';

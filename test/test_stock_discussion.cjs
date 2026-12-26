@@ -39,7 +39,7 @@ async function verify() {
             </li>
             <li data-discussion-entry class="guest_general"><div class="discussion-item-head">
               <span class="name">이전 사용자</span><span class="date">2026.11.08 09:00</span></div>
-              <p class="discussion-item-body">이전 글</p>
+              <p class="discussion-item-body">이전 글<br>종목 | 매수가 | 수익률<br>삼성전자 | 183,800 | +1.66%<br>&lt;b&gt;하이닉스 | 1,174,000 | -0.25%<br>한 줄만 | 쓴 글</p>
             </li>
             <li data-discussion-entry class="guest_admin"><div class="discussion-item-head">
               <span class="name">gOOdbyestar</span><span class="date">2026.11.21 03:12</span></div>
@@ -88,6 +88,29 @@ async function verify() {
     assert.equal(await page.locator('.discussion-guest-fields input[name=name]').inputValue(), '이전 사용자');
     assert.equal(await log.getByRole('button', { name: '삭제' }).count(), 1);
     assert.match(await log.locator('li', { has: page.getByRole('button', { name: '삭제' }) }).innerText(), /이전 글/);
+    // 칸 수가 같은 '|' 줄이 이어질 때만 표로 그리고, 앞뒤 글과 한 줄짜리는 글자로 둔다.
+    const table = log.locator('table');
+    assert.equal(await table.count(), 1);
+    assert.deepEqual(await table.locator('tr').evaluateAll(rows => rows.map(row => [...row.cells].map(cell => cell.textContent))),
+      [['종목', '매수가', '수익률'], ['삼성전자', '183,800', '+1.66%'], ['<b>하이닉스', '1,174,000', '-0.25%']]);
+    assert.deepEqual(await table.locator('tr').nth(1).locator('td').evaluateAll(cells => cells.map(cell => getComputedStyle(cell).textAlign)), ['left', 'right', 'right']);
+    assert.match(await log.locator('li', { has: page.locator('table') }).innerText(), /이전 글[\s\S]*한 줄만 \| 쓴 글/);
+    const paste = text => page.locator('#discussionMessage').evaluate((el, value) => {
+      const data = new DataTransfer(); data.setData('text/plain', value); el.focus();
+      return el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, text);
+    const box = page.locator('#discussionMessage');
+    await box.fill('메모');
+    assert.equal(await paste('종목\t가격\r\n"두\n줄"\t1,000\r\n'), false);
+    assert.equal(await box.inputValue(), '메모\n종목 | 가격\n두 줄 | 1,000\n');
+    await box.fill('');
+    await paste('\t가격\n삼성|전자\t');
+    assert.equal(await box.inputValue(), '|  | 가격 |\n| 삼성｜전자 |  |\n');
+    await box.fill('');
+    assert.equal(await paste('그냥 글\n두 줄'), true);
+    page.once('dialog', dialog => { assert.match(dialog.message(), /1,000자를 넘습니다/); dialog.accept(); });
+    await paste(('가'.repeat(300) + '\t1\n').repeat(4));
+    assert.equal(await box.inputValue(), '');
     await page.evaluate(() => { window.loggedOut = true; window.dispatchEvent(new CustomEvent('nineaccess:change')); });
     assert.equal(await page.locator('.discussion-composer').isVisible(), false);
     assert.match(await page.locator('.discussion-login-notice').innerText(), /로그인하면 글을 쓸 수 있습니다/);

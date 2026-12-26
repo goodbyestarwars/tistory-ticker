@@ -243,6 +243,12 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
 .discussion-terminal-date { color: var(--discussion-terminal-date, #a4f5ff); }
 .discussion-terminal-name { color: var(--discussion-terminal-accent); font-weight: 700; }
 .discussion-terminal-body { flex: 1 1 15rem; min-width: 0; white-space: pre-wrap; }
+/* 글 속 표: 대화방 색에 맞춰 테두리로만 구분하고, 폭이 넘치면 표만 옆으로 민다. */
+.discussion-table-wrap { --ui-table-cell-border: 1px; --rule: var(--discussion-terminal-line); --ui-table-head-surface: transparent; /* 전역 표 규칙의 선 두께·선 색·제목 배경 */ max-width: 100%; margin-block: .35em; overflow-x: auto; }
+.discussion-terminal .discussion-table { width: auto; margin: 0; border-collapse: collapse; background: transparent; color: inherit; font: inherit; white-space: nowrap; }
+.discussion-terminal .discussion-table :is(th, td) { padding: .25em .75em; border: 1px solid var(--discussion-terminal-line); background: transparent; color: inherit; font: inherit; text-align: left; }
+.discussion-terminal .discussion-table th { color: var(--discussion-terminal-ink); font-weight: 700; }
+.discussion-terminal .discussion-table .is-number { text-align: right; font-variant-numeric: tabular-nums; }
 .discussion-classic :focus-visible:not(:where(.discussion-composer-input textarea)) { outline: 2px solid currentColor; outline-offset: -3px; }
 @media (min-width: 721px) {
   #tt-body-guestbook .main-layout:has(.discussion-classic) { max-width: max(1600px, calc(var(--home-content-max, 1440px) + 32px)); } /* 넓은 화면은 공통 폭(2026-11-13)을 따른다 */
