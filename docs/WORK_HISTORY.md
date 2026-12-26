@@ -3,7 +3,7 @@
 - 변경: 연구 스크립트 4개와 문서만. 화면·검색기·주문 변경 없음.
 
 ## 2026-12-26 KST — 관리자 메뉴에 구성도 추가(사용자 요청)
-- 화면: 관리자 > 구성도(`/page/auto-trader?view=system-map`). 외부 API·Oracle·Google VM·티스토리·GitHub·DB를 입체 블록으로 놓고 데이터가 흐르는 길을 움직임으로 보인다. 흐름 6가지를 단계별(이전/다음/자동 재생)로 따라가고, 블록을 누르면 역할과 현재 상태가 나온다. 아래에 외부 API 현황과 Oracle DB 크기.
+- 화면: 관리자 > 구성도(`/page/auto-trader?view=system-map`). 외부 API·Oracle·Google VM·티스토리·GitHub·DB를 입체 블록으로 놓고 데이터가 흐르는 길을 움직임으로 보인다. 흐름 6가지를 단계별(이전/다음/자동 재생)로 따라가고, 블록을 누르면 역할과 현재 상태가 나온다. 아래에 통신 현황(연결 22개의 방식·주기·상태, 주소·포트는 적지 않음)·외부 API 현황과 Oracle DB 크기.
 - 자료: 기존 관리자 API(`/health/system`·`/servers`·`/garbage`)와 `/health/realtime`만 1분마다 읽는다. 서버 코드·수집·주문 변경 없음.
 - 기준: 문서가 아니라 현재 코드로 그렸다. 구글 스크립트는 2026-12-08부터 Oracle `/gas`에서 돌고 Groq 해설은 2026-10-24부터 꺼져 있어 별도 블록을 두지 않았다(`ARCHITECTURE.md`는 옛 설명이 남아 있음).
 - 구현: `js/system-map.js`·`css/system-map.css` 신규. 조회·시각·배포 판정은 `js/system-health.js`를 함께 쓰도록 `SystemHealth.util`로 공개했다.

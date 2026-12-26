@@ -12,7 +12,11 @@ for (const L of [WIDE, TALL]) {
   assert.deepStrictEqual(Object.keys(L.pos).sort().join(), Object.keys(NODES).sort().join(), '두 배치에 모든 블록이 있어야 한다');
   for (const id of Object.keys(L.via)) assert(EDGES[id], '없는 연결의 경로: ' + id);
 }
-for (const [id, e] of Object.entries(EDGES)) assert(NODES[e.from] && NODES[e.to], id);
+for (const [id, e] of Object.entries(EDGES)) {
+  assert(NODES[e.from] && NODES[e.to], id);
+  assert(e.how && e.when && (NODES[e.state] || e.state === 'oracleDeploy'), id + ' 통신 방식·주기·상태 대상');
+  assert(!/\d{1,3}(\.\d{1,3}){3}|:\d{2,5}\b/.test(e.how + e.when), id + ' 공개 파일에 주소·포트를 적지 않는다');
+}
 for (const f of FLOWS) for (const s of f.steps || []) for (const id of s.e) assert(EDGES[id], f.id + ' 단계의 없는 연결: ' + id);
 
 const empty = buildLive({});

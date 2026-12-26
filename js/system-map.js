@@ -39,30 +39,31 @@
     mybox: { name: 'MYBOX', kind: 'ext', role: '네이버 클라우드 파일 조회·정리' }
   };
 
+  // how 통신 방식, when 주기, state 상태를 읽을 대상(공개 파일이므로 주소·포트·IP는 적지 않는다).
   // type: data 시세·자료, store 저장, deploy 배포, control 명령·알림. to 방향으로 점이 흐르고 both면 양쪽으로 흐른다.
   var EDGES = {
-    kisHub: { from: 'kis', to: 'hub', type: 'data' },
-    tossHub: { from: 'toss', to: 'hub', type: 'data' },
-    kiwoomApi: { from: 'kiwoom', to: 'api', type: 'data' },
-    worldHub: { from: 'world', to: 'hub', type: 'data' },
-    naverHub: { from: 'naver', to: 'hub', type: 'data' },
-    govJobs: { from: 'gov', to: 'jobs', type: 'data' },
-    hubApi: { from: 'hub', to: 'api', type: 'data' },
-    apiDb: { from: 'db', to: 'api', type: 'store', both: true },
-    jobsDb: { from: 'jobs', to: 'db', type: 'store' },
-    googleApi: { from: 'google', to: 'api', type: 'control', both: true },
-    apiBrowser: { from: 'api', to: 'browser', type: 'data', both: true },
-    tistoryBrowser: { from: 'tistory', to: 'browser', type: 'data' },
-    pagesBrowser: { from: 'pages', to: 'browser', type: 'data' },
-    githubPages: { from: 'github', to: 'pages', type: 'deploy' },
-    githubJobs: { from: 'github', to: 'jobs', type: 'deploy' },
-    githubRunner: { from: 'github', to: 'runner', type: 'deploy' },
-    oracleRunner: { from: 'api', to: 'runner', type: 'control', both: true },
-    runnerResearch: { from: 'runner', to: 'research', type: 'store' },
-    runnerOrder: { from: 'runner', to: 'order', type: 'control', both: true },
-    runnerTelegram: { from: 'runner', to: 'telegram', type: 'control', both: true },
-    claudeMcp: { from: 'claude', to: 'mcp', type: 'control', both: true },
-    mcpMybox: { from: 'mcp', to: 'mybox', type: 'control', both: true }
+    kisHub: { from: 'kis', to: 'hub', type: 'data', how: 'WebSocket · HTTPS', when: '상시 연결', state: 'kis' },
+    tossHub: { from: 'toss', to: 'hub', type: 'data', how: 'WebSocket', when: '201번째 종목부터', state: 'toss' },
+    kiwoomApi: { from: 'kiwoom', to: 'api', type: 'data', how: 'HTTPS · WebSocket', when: '화면 요청 때 · 상시', state: 'kiwoom' },
+    worldHub: { from: 'world', to: 'hub', type: 'data', how: 'HTTPS · WebSocket', when: '자료마다 정해진 간격', state: 'world' },
+    naverHub: { from: 'naver', to: 'hub', type: 'data', how: 'HTTPS', when: '정해진 간격 · 예비', state: 'naver' },
+    govJobs: { from: 'gov', to: 'jobs', type: 'data', how: 'HTTPS', when: '저녁 배치 · 공시 확인', state: 'gov' },
+    hubApi: { from: 'hub', to: 'api', type: 'data', how: '서버 안에서 전달', when: '체결이 올 때마다', state: 'hub' },
+    apiDb: { from: 'db', to: 'api', type: 'store', both: true, how: 'SQLite 파일', when: '조회할 때마다', state: 'db' },
+    jobsDb: { from: 'jobs', to: 'db', type: 'store', how: 'SQLite 파일', when: '작업이 끝날 때', state: 'jobs' },
+    googleApi: { from: 'google', to: 'api', type: 'control', both: true, how: 'HTTPS(OAuth)', when: '로그인할 때', state: 'google' },
+    apiBrowser: { from: 'api', to: 'browser', type: 'data', both: true, how: 'HTTPS · WebSocket', when: '화면을 보는 동안', state: 'api' },
+    tistoryBrowser: { from: 'tistory', to: 'browser', type: 'data', how: 'HTTPS', when: '화면을 열 때', state: 'tistory' },
+    pagesBrowser: { from: 'pages', to: 'browser', type: 'data', how: 'HTTPS', when: '화면을 열 때(10분 보관)', state: 'pages' },
+    githubPages: { from: 'github', to: 'pages', type: 'deploy', how: 'Pages 배포', when: 'master에 올릴 때', state: 'pages' },
+    githubJobs: { from: 'github', to: 'jobs', type: 'deploy', how: 'git 가져오기', when: '5분마다', state: 'oracleDeploy' },
+    githubRunner: { from: 'github', to: 'runner', type: 'deploy', how: 'git 가져오기', when: '2분마다', state: 'runner' },
+    oracleRunner: { from: 'api', to: 'runner', type: 'control', both: true, how: 'HTTPS(VM이 먼저 요청)', when: 'VM이 주기적으로', state: 'runner' },
+    runnerResearch: { from: 'runner', to: 'research', type: 'store', how: 'SQLite 파일', when: '작업·주문 때', state: 'runner' },
+    runnerOrder: { from: 'runner', to: 'order', type: 'control', both: true, how: 'HTTPS', when: '주문·잔고 확인 때', state: 'order' },
+    runnerTelegram: { from: 'runner', to: 'telegram', type: 'control', both: true, how: 'HTTPS(봇이 먼저 요청)', when: '상시', state: 'telegram' },
+    claudeMcp: { from: 'claude', to: 'mcp', type: 'control', both: true, how: 'HTTPS(MCP)', when: '도구를 부를 때', state: 'mcp' },
+    mcpMybox: { from: 'mcp', to: 'mybox', type: 'control', both: true, how: 'HTTPS', when: '도구를 부를 때', state: 'mybox' }
   };
   var TYPES = { data: '시세·자료', store: '저장', deploy: '배포', control: '명령·알림' };
 
@@ -295,6 +296,7 @@
 
     var dep = res.deploy;
     live.github = dep && dep.master ? { state: '정상', metric: dep.master.sha.slice(0, 7), rows: [{ name: 'master 최신 커밋', state: '정보', text: dep.master.sha.slice(0, 7) + ' · ' + U.kst(dep.master.date) }, { name: 'Oracle 반영', state: dep.vm, text: (d.deploy && d.deploy.deployedCommitShort || '-') + ' · ' + U.kst(d.deploy && d.deploy.deployRecordedAt) }] } : { state: '미확인', rows: [] };
+    live.oracleDeploy = { state: dep ? dep.vm : '미확인', rows: [] };
     live.pages = dep ? { state: dep.pages, metric: '', rows: [{ name: '화면 파일 반영', state: dep.pages, text: dep.pagesAt ? U.kst(dep.pagesAt) : '-' }] } : { state: '미확인', rows: [] };
     [['runner', 'google-gcp'], ['mcp', 'google-mcp']].forEach(function (p) {
       var s = sv[p[1]];
@@ -315,6 +317,16 @@
       + (live.rows.length ? '<ul>' + live.rows.map(function (r) { return '<li><b>' + esc(r.name) + '</b><span>' + esc(r.text) + '</span>' + badge(r.state) + '</li>'; }).join('') + '</ul>'
         : '<p class="sm-muted">' + (live.state === '확인 안 함' ? '이 화면에서는 상태를 읽지 않습니다. 연결 구조만 보여 줍니다.' : '상태를 아직 받지 못했습니다.') + '</p>');
   }
+  function renderLinks(root) {
+    root.querySelector('[data-sm-links]').innerHTML = Object.keys(TYPES).map(function (type) {
+      var ids = Object.keys(EDGES).filter(function (id) { return EDGES[id].type === type; });
+      return '<div class="sm-t-' + type + '"><h4><i class="sm-key sm-key-type"></i>' + TYPES[type] + '</h4><ul class="sm-links">' + ids.map(function (id, i) {
+        var e = EDGES[id], st = (state.live[e.state] || {}).state || '미확인', stop = broken(id);
+        return '<li class="' + (stop ? 'is-broken' : '') + (e.both ? ' is-both' : '') + '" style="--sm-delay:' + (-0.37 * i).toFixed(2) + 's"><div class="sm-lane"><b>' + esc(NODES[e.from].name) + '</b><i aria-hidden="true"><em></em></i><b>' + esc(NODES[e.to].name) + '</b></div>'
+          + '<small>' + esc(e.how) + ' · ' + esc(e.when) + '</small>' + badge(st) + '</li>';
+      }).join('') + '</ul></div>';
+    }).join('');
+  }
   function renderTables(root, res) {
     var apis = Object.keys(NODES).filter(function (id) { return NODES[id].kind === 'api'; });
     root.querySelector('[data-sm-api]').innerHTML = '<ul class="sm-list">' + apis.map(function (id) {
@@ -333,9 +345,9 @@
 
   function apply(root, res) {
     state.live = buildLive(res);
-    draw(root); renderNode(root); renderTables(root, res);
+    draw(root); renderNode(root); renderLinks(root); renderTables(root, res);
     var c = { ok: 0, warn: 0, bad: 0 };
-    Object.keys(state.live).forEach(function (id) { var k = cls(state.live[id].state); if (k in c) c[k]++; });
+    Object.keys(NODES).forEach(function (id) { var k = cls(state.live[id].state); if (k in c) c[k]++; });
     root.querySelector('[data-sm-sum]').innerHTML = [['ok', '정상'], ['warn', '지연·주의'], ['bad', '멈춤·오류']].map(function (x) { return '<span><i class="sm-key sm-s-' + x[0] + '"></i>' + x[1] + ' <b>' + c[x[0]] + '</b></span>'; }).join('')
       + '<span><i class="sm-key sm-s-unknown"></i>대기·확인 안 함 <b>' + (Object.keys(NODES).length - c.ok - c.warn - c.bad) + '</b></span>';
   }
@@ -362,6 +374,7 @@
       + '<div class="sm-step" data-sm-step></div><div class="sm-stage" data-sm-stage></div>'
       + '<div class="sm-legend"><div>' + Object.keys(TYPES).map(function (k) { return '<span><i class="sm-key sm-key-type sm-t-' + k + '"></i>' + TYPES[k] + '</span>'; }).join('') + '</div><div data-sm-sum></div></div></section>'
       + '<section class="sm-card sm-node-card" data-sm-node hidden></section>'
+      + '<section class="sm-card"><h3>통신 현황</h3><p class="sm-muted">어디서 어디로, 어떤 방식으로, 언제 오가는지입니다. 멈춘 곳은 선이 끊기고 점이 서 있습니다.</p><div class="sm-link-groups" data-sm-links></div></section>'
       + '<div class="sm-two"><section class="sm-card"><h3>외부 API 현황</h3><div data-sm-api></div></section><section class="sm-card"><h3>Oracle DB 크기</h3><div data-sm-db></div></section></div>';
   }
   function pick(root, id, scroll) {

@@ -650,12 +650,12 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = '구성도'; });
     document.title = document.title.replace(/자동매매/, '구성도');
     var mapMount = document.createElement('div'); mapMount.id = 'system-map'; mapHost.appendChild(mapMount);
-    var mapCss = document.createElement('link'); mapCss.rel = 'stylesheet'; mapCss.href = base + 'css/system-map.css?v=20261226-map-1'; document.head.appendChild(mapCss);
+    var mapCss = document.createElement('link'); mapCss.rel = 'stylesheet'; mapCss.href = base + 'css/system-map.css?v=20261226-map-2'; document.head.appendChild(mapCss);
     var mapFail = function () { mapMount.textContent = '구성도 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     var mapUtil = document.createElement('script'); mapUtil.src = base + 'js/system-health.js?v=20261226-map-1'; mapUtil.setAttribute('data-auto-trader-page', '1');
     mapUtil.onerror = mapFail;
     mapUtil.onload = function () {
-      var mapJs = document.createElement('script'); mapJs.src = base + 'js/system-map.js?v=20261226-map-1'; mapJs.onerror = mapFail;
+      var mapJs = document.createElement('script'); mapJs.src = base + 'js/system-map.js?v=20261226-map-2'; mapJs.onerror = mapFail;
       document.body.appendChild(mapJs);
     };
     document.body.appendChild(mapUtil);
