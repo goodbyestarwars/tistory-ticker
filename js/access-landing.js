@@ -86,7 +86,7 @@
   CSS += "#nineLanding .nl-card{background:#fff;border:1px solid #cfcfcf;color:#111;box-shadow:0 18px 50px rgba(0,0,0,.18)}#nineLanding .nl-card h2{color:#111}#nineLanding .nl-card p,#nineLanding .nl-card .nl-note,#nineLanding .nl-card ul.nl-points{color:#555}#nineLanding .nl-card .nl-quote{background:#f5f5f5;color:#333}#nineLanding .nl-x{background:#fff;color:#111;border-color:#cfcfcf}#nineLanding .nl-x:hover{background:#f3f3f3}#nineLanding .nl-card .nl-btn.ghost{background:#fff;border-color:#cfcfcf;color:#111}#nineLanding .nl-card .nl-btn.ghost:hover{background:#f3f3f3}";
 
   /* 2026-12-24: 실사 사진이라 드로잉용 multiply를 끄고, 출처 표시는 사진 왼쪽 아래에 작게 둔다. */
-  CSS += "#nineLanding .nl-visual{background:#dfe5ec}#nineLanding .nl-sketch{mix-blend-mode:normal}#nineLanding .nl-photo-credit{left:10px;right:auto;bottom:10px;z-index:4;padding:3px 8px;border-radius:6px;background:rgba(17,24,32,.62);color:#fff;font-size:10px}#nineLanding .nl-photo-credit a{color:#fff;text-decoration:none}#nineLanding .nl-photo-credit a:hover{text-decoration:underline}";
+  CSS += "#nineLanding .nl-visual{background:#dfe5ec}#nineLanding .nl-sketch{mix-blend-mode:normal}#nineLanding .nl-photo-credit{left:10px;right:auto;bottom:10px;z-index:4;padding:3px 8px;border-radius:6px;background:rgba(17,24,32,.62);color:#fff;font-size:10px}#nineLanding .nl-photo-credit a{color:#fff;text-decoration:none}#nineLanding .nl-photo-credit a:hover{text-decoration:none}";
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }

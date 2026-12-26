@@ -235,7 +235,7 @@ html.dark .contents_style.nine-briefing-post .nbp-table-wrap { background: var(-
 .contents_style.nine-briefing-post .nbp-sources :is(ul, ol) { margin: 0 0 8px; padding-left: 0; list-style: none; }
 .contents_style.nine-briefing-post .nbp-sources li { margin: 0 0 6px; list-style: none; }
 .contents_style.nine-briefing-post .nbp-sources :is(b, strong) { font-weight: 600; }
-.contents_style.nine-briefing-post .nbp-sources a { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; word-break: break-all; }
+.contents_style.nine-briefing-post .nbp-sources a { text-decoration: none; word-break: break-all; }
 .contents_style.nine-briefing-post .nbp-sources .nbp-sources-title { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font-weight: 700; }
 .contents_style.nine-briefing-post details.nbp-sources > summary { display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; list-style: none; }
 .contents_style.nine-briefing-post details.nbp-sources > summary::-webkit-details-marker { display: none; }

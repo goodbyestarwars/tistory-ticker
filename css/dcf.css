@@ -33,7 +33,7 @@
 #dcf .dcf-status-review { color:#805200; }
 #dcf .dcf-status-user { font-weight:700; }
 #dcf .dcf-status-missing { opacity:.65; }
-#dcf .dcf-text-btn { font-size:11px; text-decoration:underline; border:0; padding:2px; color:inherit; background:transparent; }
+#dcf .dcf-text-btn { font-size:11px; text-decoration:none; border:0; padding:2px; color:inherit; background:transparent; }
 #dcf details { font-size:12px; text-align:left; overflow-wrap:anywhere; }
 #dcf summary { cursor:pointer; margin:4px 0; }
 #dcf .dcf-source { max-height:220px; overflow:auto; }

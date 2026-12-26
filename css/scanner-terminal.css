@@ -140,7 +140,7 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
 #pattern-scan.st-terminal .st-ev-head b { font: 700 18px/1.2 var(--font-serif, serif); }
 #pattern-scan.st-terminal .st-ev-head small { color: var(--ui-muted, #64748b); }
 #pattern-scan.st-terminal .st-link { margin-left: auto; color: var(--soft-accent, #075759); font-weight: 700; font-size: 13px; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
-#pattern-scan.st-terminal .st-intraday-notice .st-link { margin-left: 0; text-decoration: underline; }
+#pattern-scan.st-terminal .st-intraday-notice .st-link { margin-left: 0; text-decoration: none; }
 #pattern-scan.st-terminal .st-ev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 10px; }
 #pattern-scan.st-terminal .st-metric { padding: 8px 10px; border-radius: 10px; background: var(--ui-glass-panel, #f4f0e8); }
 #pattern-scan.st-terminal .st-metric dt { font-size: 12px; color: var(--ui-muted, #64748b); }

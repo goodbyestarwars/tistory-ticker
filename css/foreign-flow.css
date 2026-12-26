@@ -1394,7 +1394,7 @@ html.dark #foreign-flow .ff-fund-section { border-color: var(--dk-line); backgro
 #foreign-flow .ff-momentum-keywords span { padding: 4px 7px; border-radius: 999px; background: #f3f4f6; color: #5e6877; font-size: 10.5px; }
 #foreign-flow .ff-momentum-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 #foreign-flow .ff-momentum-links a { color: #1261c4; font-size: 11.5px; text-decoration: none; }
-#foreign-flow .ff-momentum-links a:hover { text-decoration: underline; }
+#foreign-flow .ff-momentum-links a:hover { text-decoration: none; }
 #foreign-flow .ff-momentum-empty {
   display: flex;
   flex-direction: column;
@@ -2892,7 +2892,7 @@ html.dark .ff-vp-an-table tr.on { background: #2b2620; }
 /* 범례를 눌러 이동평균선을 굵게(2026-10-22) */
 #foreign-flow .ff-legend .ff-legend-click { cursor: pointer; border-radius: 3px; padding: 0 3px; }
 #foreign-flow .ff-legend .ff-legend-click:hover { background: rgba(120, 120, 120, .14); }
-#foreign-flow .ff-legend .ff-legend-click.is-on { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; background: rgba(120, 120, 120, .18); }
+#foreign-flow .ff-legend .ff-legend-click.is-on { font-weight: 700; text-decoration: none; background: rgba(120, 120, 120, .18); }
 
 html.dark #foreign-flow .ff-swing-summary strong.ff-tone-down { color: var(--dk-down) !important; }
 html.dark #foreign-flow .ff-swing-summary strong.ff-tone-flat { color: var(--dk-flat) !important; }

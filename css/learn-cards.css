@@ -239,7 +239,7 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main :is(.in-small, .learn-fig figc
 html.lsk-on body.learn-page .legal-wrap .lsk-main :is(.learn-sources, .learn-note, .learn-lab) > :last-child { margin-bottom: 0; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-sources { margin: 40px 0 8px; padding: 16px 0 0; border: 0; border-top: 1px solid var(--lsk-rule); border-radius: 0; background: none; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-sources li { margin: 0 0 6px; }
-html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-sources a { text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-sources a { text-decoration: none; overflow-wrap: anywhere; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table {
   width: 100%; min-width: 0; max-width: 100%; margin: 14px 0 24px; border: 0; border-collapse: collapse; border-radius: 0; background: none;
   font-family: var(--read-ui); font-size: var(--read-table);

@@ -585,3 +585,7 @@ body.learn-page .inflation-page .in-fig-legend { font-size: 12px; color: var(--l
 @media (prefers-reduced-motion: reduce) {
   body.learn-page .inflation-page .in-bar-fill { transition: none; }
 }
+
+/* 2026-12-26 사용자 지시: 밑줄 금지(단독 페이지 공통, style.css와 같은 규칙). */
+html body :is(a, a *, button, u, ins),
+html body a:is(:hover, :focus, :active, :visited) { text-decoration-line: none !important; }

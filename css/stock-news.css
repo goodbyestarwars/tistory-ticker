@@ -105,7 +105,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 
 .sn-rank-item:hover .sn-rank-title {
   color: #2563eb;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .sn-rank-num {
@@ -513,7 +513,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 }
 
 .sn-disc-item:last-child { border-bottom: none; }
-.sn-disc-item:hover .sn-disc-text { color: #2563eb; text-decoration: underline; }
+.sn-disc-item:hover .sn-disc-text { color: #2563eb; text-decoration: none; }
 
 .sn-disc-market {
   flex-shrink: 0;

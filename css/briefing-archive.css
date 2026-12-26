@@ -49,7 +49,7 @@ html.dark #briefing-search-app { --ba-accent: var(--dk-text); --ba-ink: var(--dk
 /* 메모 안의 주제·산업·테마·종목 버튼은 칩 대신 메모 글씨처럼 보인다(누르면 기존 검색 동작). */
 #briefing-search-app .ba-note .ba-tags { flex-direction: column; align-items: flex-start; gap: 2px; }
 #briefing-search-app .ba-note :is(.ba-tag, .ba-stock) { padding: 1px 0; border: 0; border-radius: 0; background: transparent; color: var(--ba-accent); font: 600 13px/1.6 var(--font-ui); text-align: left; }
-#briefing-search-app .ba-note :is(.ba-tag, .ba-stock):hover { text-decoration: underline; text-underline-offset: 3px; outline: 0; }
+#briefing-search-app .ba-note :is(.ba-tag, .ba-stock):hover { text-decoration: none; outline: 0; }
 #briefing-search-app .ba-note :is(.ba-tag, .ba-stock):focus-visible { outline: 2px solid var(--ba-accent); outline-offset: 2px; }
 #briefing-search-app .ba-note .ba-tag-kind { min-width: 2.6em; color: var(--ba-sub); font: 500 11px/1.6 var(--font-ui); }
 #briefing-search-app .ba-note .ba-stock::before { content: "→ "; }
@@ -120,7 +120,7 @@ html.dark #briefing-search-app .ba-controls :is(input, select) { color: var(--dk
 #briefing-search-app .ba-search-row > .ba-query { flex: 0 1 580px; }
 #briefing-search-app .ba-state-row { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin: 0 0 10px; }
 #briefing-search-app .ba-state-row .ba-index-state { margin: 0; text-align: right; }
-#briefing-search-app .ba-state-row .ba-reset { padding: 4px 6px; font-size: 12px; color: var(--ui-text-muted, #777); text-decoration: underline; text-underline-offset: 3px; }
+#briefing-search-app .ba-state-row .ba-reset { padding: 4px 6px; font-size: 12px; color: var(--ui-text-muted, #777); text-decoration: none; }
 @media (max-width: 720px) { #briefing-search-app .ba-state-row { justify-content: flex-start; } }
 
 /* 시장 이야기 목록 요즘 스타일 (2026-12-10 사용자 "90년대 신문 같아, 보이지도 않고, 요즘 사이트처럼").

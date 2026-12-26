@@ -213,7 +213,7 @@ html.dark #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--dk
 #stock-search.ss-workspace .ssw-kpis b { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #stock-search.ss-workspace .ssw-co-fund .ssw-table { margin-top: 4px; }
 #stock-search.ss-workspace .ssw-more { display: block; margin-top: 16px; padding: 10px 0 0; border-top: 1px solid var(--ui-rule); color: var(--ui-ink); font-size: 13px; font-weight: 600; text-decoration: none; }
-#stock-search.ss-workspace .ssw-more:hover { text-decoration: underline; }
+#stock-search.ss-workspace .ssw-more:hover { text-decoration: none; }
 #stock-search.ss-workspace .ssw-co-sources { margin-top: 10px; }
 #stock-search.ss-workspace .ssw-co-sources .ssw-note { margin-top: 2px; }
 /* 옮겨 온 관련 뉴스 패널: 탭 안에서는 바깥 테두리·여백을 중복하지 않는다. */

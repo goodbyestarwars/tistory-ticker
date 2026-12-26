@@ -16,6 +16,8 @@ const RULES = [
     test: (v, p) => /^(-webkit-)?box-shadow$/.test(p) && !/^\s*(none|inherit|initial|unset)\b/.test(v) },
   { id: 'important', msg: '!important는 전역 디자인 규칙에만 허용됩니다',
     test: (v) => /!\s*important/.test(v) },
+  { id: 'underline', msg: '밑줄은 절대 쓰지 않습니다',
+    test: (v, p) => /^(-webkit-)?text-decoration(-line)?$/.test(p) && /\bunderline\b/.test(v) },
   { id: 'left-bar', msg: '카드 왼쪽의 굵은 색 띠는 쓰지 않습니다',
     test: (v, p) => p === 'border-left' && /^\s*([2-9]|\d{2,})px\s+solid/.test(v) },
 ];
@@ -40,18 +42,22 @@ function git(args, cwd) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
 
-function addedLines(cwd, base) {
+// CSS가 아닌 파일(js·html)에 섞인 밑줄. 검사 도구와 테스트 코드는 제외한다.
+const UNDERLINE_CODE = /text-decoration(-line)?\s*:\s*[^;"'}]*\bunderline\b|textDecoration(Line)?\s*=\s*['"`][^'"`]*underline|<u[\s>]/i;
+const CODE_GLOBS = ['*.js', '*.html', ':(exclude)test', ':(exclude)scripts', ':(exclude)**/vendor/**', ':(exclude)*.min.js'];
+
+function addedLines(cwd, base, globs = ['*.css']) {
   const out = [];
   let file = null;
   let no = 0;
-  for (const l of git(['-c', 'core.quotepath=false', 'diff', '-U0', base, '--', '*.css'], cwd).split('\n')) {
+  for (const l of git(['-c', 'core.quotepath=false', 'diff', '-U0', base, '--', ...globs], cwd).split('\n')) {
     if (l.startsWith('+++ ')) { file = l.startsWith('+++ b/') ? l.slice(6) : null; continue; }
     const h = /^@@ -\S+ \+(\d+)/.exec(l);
     if (h) { no = Number(h[1]); continue; }
     if (file && l.startsWith('+')) out.push({ file, no: no++, text: l.slice(1) });
   }
   // 아직 git에 올리지 않은 새 CSS 파일
-  for (const f of git(['ls-files', '--others', '--exclude-standard', '--', '*.css'], cwd).split('\n').filter(Boolean)) {
+  for (const f of git(['ls-files', '--others', '--exclude-standard', '--', ...globs], cwd).split('\n').filter(Boolean)) {
     fs.readFileSync(path.join(cwd, f), 'utf8').split('\n').forEach((text, i) => out.push({ file: f, no: i + 1, text }));
   }
   return out.filter((x) => !SKIP.some((s) => s.test(x.file)));
@@ -61,6 +67,9 @@ function run(cwd, base = 'HEAD') {
   const problems = [];
   for (const x of addedLines(cwd, base)) {
     for (const r of checkLine(x.text)) problems.push(`${x.file}:${x.no} [${r.id}] ${r.msg}\n    ${x.text.trim().slice(0, 160)}`);
+  }
+  for (const x of addedLines(cwd, base, CODE_GLOBS)) {
+    if (UNDERLINE_CODE.test(x.text)) problems.push(`${x.file}:${x.no} [underline] 밑줄은 절대 쓰지 않습니다\n    ${x.text.trim().slice(0, 160)}`);
   }
   return problems;
 }

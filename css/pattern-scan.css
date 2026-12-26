@@ -13,7 +13,7 @@
 #pattern-scan .np-table th { padding: 12px 8px; color: #64748b; font-weight: 600; border-bottom: 1px solid #d9e2ee; }
 #pattern-scan .np-table td { padding: 13px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; min-width: 92px; line-height: 1.6; overflow-wrap: anywhere; }
 #pattern-scan .np-table small { display: block; font-size: 11px; }
-#pattern-scan .np-stock { padding: 0; text-align: left; cursor: pointer; font: inherit; font-weight: 700; color: inherit; background: transparent; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+#pattern-scan .np-stock { padding: 0; text-align: left; cursor: pointer; font: inherit; font-weight: 700; color: inherit; background: transparent; border: 0; text-decoration: none; }
 #pattern-scan .np-stock:focus-visible { outline: 2px solid #1261c4; outline-offset: 3px; }
 html.dark #pattern-scan .np-note, html.dark #pattern-scan .np-table th { color: var(--dk-text); }
 html.dark #pattern-scan .np-table td, html.dark #pattern-scan .np-state { border-color: var(--dk-line); }

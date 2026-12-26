@@ -31,7 +31,7 @@
 #market-temp .mtm-path {display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;}
 #market-temp .mtm-path [data-mtm-breadcrumb] {display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:var(--mtm-muted);font-size:12px;}
 #market-temp .mtm-path button {border:0;background:none;padding:2px;color:inherit;cursor:pointer;font-size:12px;}
-#market-temp .mtm-path button:hover {color:var(--mtm-ink);text-decoration:underline;}
+#market-temp .mtm-path button:hover {color:var(--mtm-ink);text-decoration:none;}
 #market-temp .mtm-path strong {font-size:16px;font-weight:700;}
 #market-temp .mtm-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(292px,330px);gap:15px;align-items:start;}
 #market-temp .mtm-chart-card,#market-temp .mtm-side-card {min-width:0;border:1px solid var(--mtm-line);border-radius:13px;background:var(--mtm-paper);}

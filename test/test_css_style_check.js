@@ -24,6 +24,10 @@ assert.deepStrictEqual(ids('  box-shadow: 0 1px 2px var(--rule);'), ['shadow']);
 assert.deepStrictEqual(ids('  border-left: 4px solid var(--accent-dark);'), ['left-bar']);
 assert.deepStrictEqual(ids('  border-left: 1px solid var(--rule);'), []);
 assert.deepStrictEqual(ids('  /* 예전 색 #fff */'), []);
+assert.deepStrictEqual(ids('a:hover { text-decoration: underline; }'), ['underline']);
+assert.deepStrictEqual(ids('  text-decoration-line: underline;'), ['underline']);
+assert.deepStrictEqual(ids('  text-decoration: none;'), []);
+assert.deepStrictEqual(ids('  text-decoration: line-through;'), []);
 
 // 기존 위반은 두고, 새로 추가한 줄과 새 파일만 잡는다.
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'css-check-'));
@@ -39,5 +43,12 @@ const found = run(dir);
 assert.strictEqual(found.length, 2);
 assert.ok(found[0].startsWith('a.css:2 [color]'));
 assert.ok(found[1].startsWith('b.css:1 [shadow]'));
+git('add', '.');
+git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'second');
+fs.writeFileSync(path.join(dir, 'c.js'), "el.style.textDecoration = 'underline';\n");
+fs.writeFileSync(path.join(dir, 'd.html'), '<p><u>x</u></p>\n<ul><li>ok</li></ul>\n');
+const code = run(dir);
+assert.strictEqual(code.length, 2);
+assert.ok(code.every((c) => c.includes('[underline]')));
 fs.rmSync(dir, { recursive: true, force: true });
 console.log('CSS style check tests passed');

@@ -92,7 +92,7 @@
   text-decoration: none;
   color: #2563eb;
 }
-.ticker-tooltip-link:hover { text-decoration: underline; }
+.ticker-tooltip-link:hover { text-decoration: none; }
 
 /* ============ 툴팁 차트 (일/주/월 탭) ============ */
 

@@ -1789,7 +1789,7 @@ html body #market-temp .mt-sf-disclaimer { margin-top: 22px; padding: 16px 20px;
 /* ── 30-c. 보정 2 (2026-10-04) ──
    style.css 의 @layer np 안 !important 는 unlayered !important 를 이긴다 - 박스는 style.css 목록에서 직접 뺐다.
    자세히(지표 10개)는 박스 대신 양끝으로 옅어지는 가로줄, 안내문은 한 줄, 시장지표 링크 강조, 돈이 몰린 섹터는 조밀한 표. */
-#market-temp .mt-index-flow a { font-weight: 700; font-size: 1.08em; color: var(--mt2-text); text-decoration: underline; text-underline-offset: 3px; }
+#market-temp .mt-index-flow a { font-weight: 700; font-size: 1.08em; color: var(--mt2-text); text-decoration: none; }
 
 /* ※ 대표 종목 안내: 한 줄 */
 html body #market-temp .mt-sf-disclaimer { font-size: clamp(9.5px, 0.8vw, 12.5px); letter-spacing: -.02em; }
@@ -2191,7 +2191,7 @@ html.dark #market-temp .mt-market-neutral { --pulse-accent: var(--dk-sub); }
   html body #market-temp .mt-cp-next li::before { content: counter(checkpoint); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #2566d4; background: rgba(37,102,212,.1); font-size: 11px; font-weight: 600; }
   html.dark body #market-temp .mt-cp-next li::before { color: var(--dk-down) !important; background: rgba(var(--dk-down-rgb),0.12); }
   html body #market-temp .mt-cp-next :is(.mt-cp-evidence, .mt-cp-check) { margin: 5px 0 0 !important; font-size: 12px; line-height: 1.75; word-break: keep-all; }
-  html body #market-temp .mt-cp-next .mt-cp-link { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--cp-ink, inherit); text-decoration: underline; text-underline-offset: 3px; }
+  html body #market-temp .mt-cp-next .mt-cp-link { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--cp-ink, inherit); text-decoration: none; }
   html body #market-temp .mt-cp-next .mt-cp-evidence { color: var(--cp-sub) !important; }
   /* 체크포인트 시장별 수급: 두 시장을 합산하지 않고 각 집계일·투자자별 금액을 표시 */
   html body #market-temp .mt-cp-market-flows { display: grid; gap: 4px; margin-top: 7px; }
