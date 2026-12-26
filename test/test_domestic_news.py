@@ -445,6 +445,22 @@ class NaverStockNewsTests(unittest.TestCase):
                          [('yna.co.kr', '쿠팡Inc, 3개분기 연속 적자'), ('mk.co.kr', '쿠팡Inc, 3개분기 연속 적자'), ('yna.co.kr', '다른 제목')])
         self.assertEqual(out[0]['pubDate'], '2026-11-04T12:21:00+09:00')
 
+    def test_same_article_from_naver_finance_and_search_is_shown_once(self):
+        def row(title, link, source, pub, relevance='market', **extra):
+            return dict({'title': title, 'link': link, 'source': source, 'pubDate': pub, 'kind': 'news', 'relevance': relevance}, **extra)
+        title = '“주식 왜했나, 내가 밉네요”…예금 이자보다 못한 종목 얼마나 되나'
+        search = row(title, 'https://www.mk.co.kr/news/stock/1', 'mk.co.kr', 'Sat, 26 Dec 2026 13:16:42 +0900')
+        finance = row(title.replace('…', '...'), 'https://n.news.naver.com/mnews/article/009/1', '매일경제',
+                      '2026-12-26T13:16:00+09:00', 'direct', stockName='삼성전자')
+        syndicated = row(title, 'https://www.ytn.co.kr/1', 'ytn.co.kr', 'Sat, 26 Dec 2026 13:50:00 +0900')
+        for order in ([search, finance, syndicated], [syndicated, finance, search]):
+            out = domestic_news._merge(order, 25)
+            self.assertEqual([i['source'] for i in out], ['ytn.co.kr', '매일경제'])   # 다른 언론사의 전재는 남긴다
+            self.assertEqual(out[1]['stockName'], '삼성전자')
+        later = dict(finance, pubDate='2026-12-26T18:00:00+09:00')
+        self.assertEqual(len(domestic_news._merge([search, later], 25)), 2)
+        self.assertEqual(len(domestic_news._merge([finance], 25)), 1)
+
     def test_merge_prefers_direct_relevance_for_same_outlet_same_headline(self):
         a = {'title': 'A사 실적', 'link': 'https://x.kr/1', 'source': 'x.kr', 'pubDate': '2026-11-04T12:00:00+09:00', 'kind': 'news', 'relevance': 'direct'}
         b = {'title': 'A사 실적', 'link': 'https://x.kr/2', 'source': 'x.kr', 'pubDate': '2026-11-04T12:05:00+09:00', 'kind': 'news', 'relevance': 'body'}
