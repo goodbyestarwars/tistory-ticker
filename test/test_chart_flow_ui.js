@@ -6,7 +6,7 @@ scope.swingScanData=()=>scope.scan;
 scope.normalizeFlowRow=r=>r;
 vm.createContext(scope);
 vm.runInContext(source.slice(source.indexOf('  var FLOW_META = ['),source.indexOf('  var FLOW_SORT_META = [')),scope);
-for(const [name,next] of [['flowKeyFromRecord','normalizeFlowRow'],['flowAnalysisMeta','flowRows'],['flowRows','allFlowRows'],['flowCounts','flowSvg']]){
+for(const [name,next] of [['flowKeyFromRecord','normalizeFlowRow'],['flowAnalysisMeta','flowRows'],['flowRows','allFlowRows'],['flowCounts','parseSwings'],['typicalRow','flowCardPicture']]){
   vm.runInContext(source.slice(source.indexOf('  function '+name+'('),source.indexOf('  function '+next+'(')),scope);
 }
 scope.scan={flowGroups:{upturn:[{code:'legacy',swing:{chartRegime:{key:'upturn'}}}]}};
@@ -51,3 +51,9 @@ const pts=swings.split(' ').map(p=>p.split(',').map(Number));
 assert.ok(pts.length>=3 && pts.at(-1)[2]===2 && pts.every(p=>p[0]>=0&&p[0]<80&&p[1]>=0&&p[1]<=100));
 for(let i=1;i<pts.length-1;i++)assert.notEqual(pts[i][2],pts[i-1][2],'highs and lows alternate');
 console.log('junk filter and high/low line checks passed');
+// 2026-12-27 카드 그림은 개념 예시가 아니라 그 흐름의 실제 종목이다.
+assert.ok(!/개념 라인|형태 예시/.test(source),'no concept drawings');
+const sw=(name,ys)=>({name,swings:ys.map((y,i)=>[i*10,y,i%2])});
+assert.equal(scope.typicalRow([sw('a',[0,50,40,100]),sw('b',[0,40,50,80]),sw('c',[0,30,60,60]),{name:'x',swings:null}]).name,'b');
+assert.equal(scope.typicalRow([]),null,'no stock, no invented picture');
+console.log('real card picture checks passed');

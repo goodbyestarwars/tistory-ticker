@@ -1702,6 +1702,9 @@ html.dark #foreign-flow .is-down > .ff-flow-group-head { border-bottom-color: va
 #foreign-flow .ff-flow-card-copy small { color: #64748b; font-size: 11px; line-height: 1.45; }
 #foreign-flow .ff-flow-line { flex: 0 0 86px; width: 86px; height: 44px; }
 #foreign-flow .ff-flow-line.ff-hl { flex-basis: 113px; width: 113px; height: 58px; }
+#foreign-flow .ff-flow-real { flex: 0 0 113px; min-width: 0; }
+#foreign-flow .ff-flow-real em { display: block; overflow: hidden; color: #64748b; font-size: 11px; font-style: normal; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+html.dark #foreign-flow .ff-flow-real em { color: var(--dk-sub, #a8b0ba); }
 /* 고점은 고점끼리(빨강), 저점은 저점끼리(파랑) 잇고 실제 오르내림은 회색 가는 선으로 깐다. */
 #foreign-flow .ff-hl path { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #foreign-flow .ff-hl .is-price { stroke: #a8b0ba; stroke-width: 1.1; }
@@ -1808,7 +1811,7 @@ html.dark #foreign-flow .ff-flow-card.tone-down { --ff-flow-direction: var(--dk-
 html.dark #foreign-flow .ff-flow-card .ff-flow-card-copy :is(strong, b) {
   color: var(--ff-flow-direction, var(--dk-text)) !important;
 }
-html.dark #foreign-flow .ff-flow-card .ff-flow-line path {
+html.dark #foreign-flow .ff-flow-card .ff-flow-line:not(.ff-hl) path {
   stroke: var(--ff-flow-direction, var(--dk-flat));
 }
 

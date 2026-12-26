@@ -202,27 +202,27 @@
   // 공통 auto-wave.chartFlowOf로 계산된 조회 전용 모양 분류.
   // 기존 스윙 후보·주문 판정과 분리된 서버 흐름·자료 상태 그룹을 표시한다.
   var FLOW_META = [
-    { key: 'upturn', label: '상방 변곡 감지', tone: 'up', description: '하락·횡보 뒤 상승 전환 초기 구조를 탐색합니다.', line: '4,6,1 16,26,0 26,16,1 40,35,0 52,24,1 64,33,0 82,9,2', aria: '하락 뒤 반등하는 개념 라인' },
-    { key: 'uptrend_resume', label: '상승 추세 재개', tone: 'up', description: '상승 흐름의 눌림 뒤 다시 방향을 회복한 구조입니다.', line: '4,38,0 18,20,1 30,30,0 44,11,1 62,25,0 82,5,2', aria: '눌림 뒤 상승을 재개하는 개념 라인' },
-    { key: 'uptrend', label: '상승 추세 지속', tone: 'up', description: '고점과 저점이 함께 높아지는 상승 흐름입니다.', line: '4,39,0 17,25,1 28,32,0 42,16,1 53,24,0 68,7,1 82,13,2', aria: '고점과 저점이 함께 높아지는 개념 라인' },
-    { key: 'compression', label: '수렴·압축', tone: 'neutral', description: '변동 폭이 줄어들며 방향을 기다리는 구조입니다.', line: '4,5,1 18,39,0 32,11,1 45,33,0 58,16,1 69,28,0 82,22,2', aria: '변동 폭이 줄어드는 개념 라인' },
-    { key: 'downturn', label: '하방 변곡 감지', tone: 'down', description: '상승·횡보 뒤 하락 전환이 감지된 구조입니다.', line: '4,34,0 18,12,1 30,21,0 44,8,1 56,21,0 66,12,1 82,37,2', aria: '상승 뒤 하락 전환하는 개념 라인' },
-    { key: 'downtrend', label: '하락 추세 지속', tone: 'down', description: '고점과 저점이 함께 낮아지는 하락 흐름입니다.', line: '4,5,1 18,20,0 29,12,1 44,29,0 55,20,1 70,38,0 82,31,2', aria: '고점과 저점이 함께 낮아지는 개념 라인' }
+    { key: 'upturn', label: '상방 변곡 감지', tone: 'up', description: '하락·횡보 뒤 상승 전환 초기 구조를 탐색합니다.' },
+    { key: 'uptrend_resume', label: '상승 추세 재개', tone: 'up', description: '상승 흐름의 눌림 뒤 다시 방향을 회복한 구조입니다.' },
+    { key: 'uptrend', label: '상승 추세 지속', tone: 'up', description: '고점과 저점이 함께 높아지는 상승 흐름입니다.' },
+    { key: 'compression', label: '수렴·압축', tone: 'neutral', description: '변동 폭이 줄어들며 방향을 기다리는 구조입니다.' },
+    { key: 'downturn', label: '하방 변곡 감지', tone: 'down', description: '상승·횡보 뒤 하락 전환이 감지된 구조입니다.' },
+    { key: 'downtrend', label: '하락 추세 지속', tone: 'down', description: '고점과 저점이 함께 낮아지는 하락 흐름입니다.' }
   ];
   // Complete coverage: observation shapes and data conditions remain separate.
-  FLOW_META.push({key:'rebound',label:'하락 중 반등',tone:'up',description:'하락 흐름 안의 단기 회복입니다. 상승 전환 확정과 구분합니다.',line:'4,5,1 18,24,0 28,15,1 46,38,0 56,27,1 64,32,0 82,19,2',aria:'하락 중 반등 개념 라인'});
-  FLOW_META.push({key:'range_rebound',label:'횡보 중 반등',tone:'up',description:'큰 흐름이 횡보·수렴인 안에서 최근 고점·저점이 오른 구간입니다. 추세 지속과 구분합니다.',line:'4,14,1 18,32,0 32,15,1 46,33,0 58,20,1 67,27,0 82,10,2',aria:'횡보 뒤 반등하는 개념 라인'});
-  FLOW_META.push({key:'pullback',label:'상승 중 조정',tone:'down',description:'앞선 상승 뒤 조정 중이며 이전 구간 저점은 유지합니다.',line:'4,39,0 17,25,1 28,32,0 48,6,1 60,17,0 68,12,1 82,23,2',aria:'상승 중 조정 개념 라인'});
-  FLOW_META.push({key:'bottoming',label:'하락 후 바닥 형성',tone:'neutral',description:'하락 뒤 저점 부근의 횡보입니다. 바닥 확정을 뜻하지 않습니다.',line:'4,5,1 18,23,0 27,16,1 42,37,0 52,28,1 62,37,0 72,29,1 82,33,2',aria:'하락 후 바닥 형성 개념 라인'});
-  FLOW_META.push({key:'topping',label:'상승 후 고점 횡보',tone:'neutral',description:'상승 뒤 고점 부근에서 방향이 약해진 흐름입니다.',line:'4,39,0 18,21,1 27,28,0 42,8,1 52,16,0 62,7,1 72,16,0 82,11,2',aria:'상승 후 고점 횡보 개념 라인'});
-  FLOW_META.push({key:'range',label:'일반 횡보',tone:'neutral',description:'뚜렷한 방향보다 범위 안 왕복 등락이 우세합니다.',line:'4,12,1 18,32,0 32,12,1 46,32,0 60,12,1 72,32,0 82,22,2',aria:'일반 횡보 개념 라인'});
-  FLOW_META.push({key:'up_forming',label:'상승 흐름 형성 중',tone:'up',description:'상승 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.',line:'4,34,0 22,24,1 36,33,0 58,15,1 70,23,0 82,14,2',aria:'상승 흐름 형성 중 개념 라인'});
-  FLOW_META.push({key:'down_forming',label:'하락 흐름 형성 중',tone:'down',description:'하락 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.',line:'4,11,1 22,21,0 36,11,1 58,30,0 70,22,1 82,31,2',aria:'하락 흐름 형성 중 개념 라인'});
-  FLOW_META.push({key:'mixed',label:'방향 혼조',tone:'neutral',description:'기간별 방향이 엇갈리거나 고점·저점이 양방향으로 확장됩니다.',line:'4,18,1 18,27,0 32,12,1 48,34,0 64,5,1 76,40,0 82,24,2',aria:'방향 혼조 개념 라인'});
-  FLOW_META.push({key:'inactive',label:'거래·가격 움직임 부족',tone:'neutral',description:'최근 거래·가격 움직임이 부족합니다. 거래정지를 단정하지 않습니다.',line:'M4 23 L82 23',aria:'거래·가격 움직임 부족 개념 라인'});
-  FLOW_META.push({key:'short_history',label:'짧은 이력',tone:'neutral',description:'80봉 미만입니다. 확보한 일봉 수와 최근 모양을 표시합니다.',line:'M48 30 L62 24 L72 28 L82 20',aria:'짧은 이력 개념 라인'});
-  FLOW_META.push({key:'data_stale',label:'데이터 지연',tone:'neutral',description:'스캔 기준일과 마지막 저장 일봉 날짜가 다릅니다.',line:'M4 23 L48 23',aria:'데이터 지연 개념 라인'});
-  FLOW_META.push({key:'data_error',label:'데이터 확인 필요',tone:'neutral',description:'일봉 결측·날짜·가격 오류를 별도 표시합니다.',line:'M4 23 L24 23 M56 23 L82 23',aria:'데이터 확인 필요 개념 라인'});
+  FLOW_META.push({key:'rebound',label:'하락 중 반등',tone:'up',description:'하락 흐름 안의 단기 회복입니다. 상승 전환 확정과 구분합니다.'});
+  FLOW_META.push({key:'range_rebound',label:'횡보 중 반등',tone:'up',description:'큰 흐름이 횡보·수렴인 안에서 최근 고점·저점이 오른 구간입니다. 추세 지속과 구분합니다.'});
+  FLOW_META.push({key:'pullback',label:'상승 중 조정',tone:'down',description:'앞선 상승 뒤 조정 중이며 이전 구간 저점은 유지합니다.'});
+  FLOW_META.push({key:'bottoming',label:'하락 후 바닥 형성',tone:'neutral',description:'하락 뒤 저점 부근의 횡보입니다. 바닥 확정을 뜻하지 않습니다.'});
+  FLOW_META.push({key:'topping',label:'상승 후 고점 횡보',tone:'neutral',description:'상승 뒤 고점 부근에서 방향이 약해진 흐름입니다.'});
+  FLOW_META.push({key:'range',label:'일반 횡보',tone:'neutral',description:'뚜렷한 방향보다 범위 안 왕복 등락이 우세합니다.'});
+  FLOW_META.push({key:'up_forming',label:'상승 흐름 형성 중',tone:'up',description:'상승 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.'});
+  FLOW_META.push({key:'down_forming',label:'하락 흐름 형성 중',tone:'down',description:'하락 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.'});
+  FLOW_META.push({key:'mixed',label:'방향 혼조',tone:'neutral',description:'기간별 방향이 엇갈리거나 고점·저점이 양방향으로 확장됩니다.'});
+  FLOW_META.push({key:'inactive',label:'거래·가격 움직임 부족',tone:'neutral',description:'최근 거래·가격 움직임이 부족합니다. 거래정지를 단정하지 않습니다.'});
+  FLOW_META.push({key:'short_history',label:'짧은 이력',tone:'neutral',description:'80봉 미만입니다. 확보한 일봉 수와 최근 모양을 표시합니다.'});
+  FLOW_META.push({key:'data_stale',label:'데이터 지연',tone:'neutral',description:'스캔 기준일과 마지막 저장 일봉 날짜가 다릅니다.'});
+  FLOW_META.push({key:'data_error',label:'데이터 확인 필요',tone:'neutral',description:'일봉 결측·날짜·가격 오류를 별도 표시합니다.'});
   // 2026-12-24 사용자 요청: 카드를 큰 방향별로 묶는다. 선 색(최근 움직임)이 아니라 흐름의 방향 기준이라
   // '하락 중 반등'은 하락, '상승 중 조정'은 상승이다. 분류 판정은 바꾸지 않는다.
   var FLOW_GROUPS = [
@@ -483,17 +483,44 @@
     return '<svg class="' + cls + '" viewBox="0 0 86 44" role="img" aria-label="' + escapeAttr(label) + '"><path class="is-price" d="' + d(points) + '"/>' + side(1, 'is-high') + side(0, 'is-low') + '</svg>';
   }
 
-  function flowSvg(meta) {
-    // 자료 상태 카드는 고점·저점이 없어 기존 선 그대로 둔다.
-    if (/^M/.test(meta.line)) return '<svg class="ff-flow-line ' + meta.tone + '" viewBox="0 0 86 44" role="img" aria-label="' + escapeAttr(meta.aria) + '"><path d="' + meta.line + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>';
-    return highLowSvg(parseSwings(meta.line), 'ff-flow-line ff-hl', meta.aria);
+  // 2026-12-27 사용자 지시: 카드 그림은 개념 예시가 아니라 그 흐름에 실제로 분류된 종목이다.
+  // 거래대금 상위 100종목의 최근 80일 고점·저점 선을 서로 비교해 차이의 합이 가장 작은(가장 전형적인) 한 종목을 고른다.
+  function typicalRow(rows) {
+    rows = rows.filter(function (row) { return row.swings && row.swings.length > 2; })
+      .sort(function (x, y) { return (y.tradingValue || 0) - (x.tradingValue || 0); }).slice(0, 100);
+    var curves = rows.map(function (row) {
+      var p = row.swings, from = p[0][0], span = Math.max(1, p[p.length - 1][0] - from), j = 0, out = [];
+      for (var i = 0; i <= 26; i++) {
+        var x = from + span * i / 26;
+        while (j < p.length - 2 && p[j + 1][0] < x) j++;
+        out.push(p[j][1] + (p[j + 1][1] - p[j][1]) * (x - p[j][0]) / Math.max(1, p[j + 1][0] - p[j][0]));
+      }
+      return out;
+    });
+    var sums = curves.map(function () { return 0; });
+    for (var a = 0; a < curves.length; a++) for (var b = a + 1; b < curves.length; b++) {
+      var gap = 0;
+      for (var k = 0; k <= 26; k++) gap += Math.abs(curves[a][k] - curves[b][k]);
+      sums[a] += gap; sums[b] += gap;
+    }
+    return rows[sums.indexOf(Math.min.apply(null, sums))] || null;
+  }
+
+  function flowCardPicture(key) {
+    var rows = flowRows(key), store = flowRowCache[key], slot = hideJunk ? 'typicalKept' : 'typicalAll';
+    var row = store && slot in store ? store[slot] : typicalRow(rows);
+    if (store) store[slot] = row;
+    return row ? '<span class="ff-flow-real">' + rowSwingSvg(row, 'ff-flow-line ff-hl') + '<em>' + escapeHtml(row.name) + '</em></span>' : '';
+  }
+
+  function rowSwingSvg(row, cls) {
+    var from = row.swings[0][0], span = Math.max(1, row.swings[row.swings.length - 1][0] - from);
+    var pts = row.swings.map(function (p) { return [+(4 + (p[0] - from) / span * 78).toFixed(1), +(40 - p[1] * .36).toFixed(1), p[2]]; });
+    return highLowSvg(pts, cls, row.name + ' 최근 80일 고점·저점 연결');
   }
 
   function rowSwingHtml(row) {
-    if (!row.swings) return '<span class="ff-flow-swing">-</span>';
-    var span = Math.max(1, row.swings[row.swings.length - 1][0] - row.swings[0][0]), from = row.swings[0][0];
-    var pts = row.swings.map(function (p) { return [+(4 + (p[0] - from) / span * 78).toFixed(1), +(40 - p[1] * .36).toFixed(1), p[2]]; });
-    return '<span class="ff-flow-swing">' + highLowSvg(pts, 'ff-hl', row.name + ' 최근 80일 고점·저점 연결') + '</span>';
+    return '<span class="ff-flow-swing">' + (row.swings ? rowSwingSvg(row, 'ff-hl') : '-') + '</span>';
   }
 
   function junkToggle() {
@@ -515,7 +542,7 @@
       var when = flowMeta_ && flowMeta_.scannedAt || signalData.scannedAt || signalData.generatedAt;
       metaBox.innerHTML = '<div class="ff-explore-meta-copy"><strong>차트 흐름·추세 국면으로 후보를 좁혀보세요.</strong><span>'
         + (when ? escapeHtml((window.NineTime && window.NineTime.updated(when)) || ('스캔 기준 ' + when)) + ' · ' : '') + '분석 대상 ' + Number(scanned).toLocaleString('ko-KR') + '종목</span></div>'
-        + '<small>카드 그림은 형태 예시이고, 종목 목록의 그림은 실제 최근 80일입니다. <i class="ff-hl-key is-high"></i>고점끼리 <i class="ff-hl-key is-low"></i>저점끼리 이은 선</small>';
+        + '<small>그림은 모두 실제 종목의 최근 80일입니다. 카드에는 그 흐름에서 가장 전형적인 종목을 보여줍니다. <i class="ff-hl-key is-high"></i>고점끼리 <i class="ff-hl-key is-low"></i>저점끼리 이은 선</small>';
     }
     var content = container.querySelector('#ffSigList');
     if (!content) return;
@@ -536,7 +563,7 @@
       var count = counts[meta.key];
       return '<button type="button" class="ff-flow-card tone-' + meta.tone + (activeFlowKey === meta.key ? ' active' : '') + '" data-flow="' + meta.key + '">'
         + '<span class="ff-flow-card-copy"><strong>' + escapeHtml(meta.label) + '</strong><b>' + count.toLocaleString('ko-KR') + '종목</b><small>' + escapeHtml(meta.description) + '</small></span>'
-        + flowSvg(meta) + '</button>';
+        + flowCardPicture(meta.key) + '</button>';
     }
     var groups = FLOW_GROUPS.map(function (group) {
       var total = group.flows.reduce(function (sum, key) { return sum + (counts[key] || 0); }, 0);
