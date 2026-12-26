@@ -514,11 +514,26 @@
     state.bookReady.catch(function () { state.bookReady = null; });
     return state.bookReady;
   }
+  // 2026-12-26 사용자 기준: 자동매매 검색기는 정해진 규칙이 사고팔고, 일반검색기는 사용자가 매수가·손절가·익절가를 직접 넣는다.
+  // 기존 주문 입력 화면(차트 화면 [매수]와 같은 주소)을 여는 링크일 뿐이며 이 화면은 주문을 보내지 않는다.
+  function addOrderLink(row) {
+    if (state.view !== 'general' || !/^\d{6}$/.test(String(row.code))) return;
+    var link = document.createElement('a');
+    link.className = 'ss-order-link is-buy st-order-link'; link.target = '_blank'; link.rel = 'noopener'; link.textContent = '매수 입력';
+    link.title = '매수가·손절가·익절가를 직접 입력하는 주문 화면을 엽니다';
+    link.href = '/page/auto-trader?order=buy&code=' + encodeURIComponent(row.code) + '&name=' + encodeURIComponent(row.name || row.code);
+    link.addEventListener('click', function (e) {   // 차트 화면 [매수]와 같은 작은 창. 막히면 새 탭으로 연다.
+      var w = window.open(link.href, 'ninepay-order', 'popup,width=560,height=820');
+      if (w) { e.preventDefault(); try { w.focus(); } catch (x) { /* */ } }
+    });
+    state.host.querySelector('.st-mid > .st-col-title').appendChild(link);
+  }
   function showBook(row) {
     var box = state.host.querySelector('#order-book'), empty = state.host.querySelector('#stBookEmpty');
     ensureOrderBook().then(function (book) {
       box.hidden = false; empty.hidden = true;
       state.host.querySelector('.st-mid > .st-col-title').textContent = (row.name || row.code) + ' 호가 · 체결';   // 호가창 안의 종목 머리글을 대신한다(모바일은 이 칸만 보인다).
+      addOrderLink(row);
       book.select(box, row.code, row.name || row.code);
     }).catch(function () { empty.hidden = false; empty.textContent = '호가창을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; });
   }

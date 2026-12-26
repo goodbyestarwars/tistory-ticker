@@ -73,6 +73,8 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
 #pattern-scan.st-terminal .st-list .ps-levels b { font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 #pattern-scan.st-terminal .st-list .ps-pick-facts { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ui-muted, #64748b); }
 #pattern-scan.st-terminal .st-list .ps-pick.has-levels :is(.ps-pick-lines, .ps-pick-foot) { display: none; }
+#pattern-scan.st-terminal .st-order-link { float: right; display: inline-flex; align-items: center; min-height: 32px; padding: 4px 14px; font: 700 13px/1.2 var(--font-body, inherit); text-decoration: none; }
+#pattern-scan.st-terminal.st-view-auto .st-order-link, html:not(.access-admin) #pattern-scan.st-terminal .st-order-link { display: none; }
 #pattern-scan.st-terminal .st-card-actions { display: none; }
 /* 목록 카드 컴팩트(2026-11-27 사용자 지시: 카드가 너무 커서 계속 스크롤해야 함).
  * 한 카드 = 이름·가격 줄 / 상태 줄 / 모양 한 줄 / 바닥~저항 막대. 나머지 설명은 선택한 카드에서만 펼치고 오른쪽 근거 칸에도 있다.
