@@ -87,3 +87,7 @@
 `scripts/research/`: 패널 `edge_daily_build.py` → 업종 조건 `edge_sector_grid.py`·`edge_turn_grid.py` → 중장기 `edge_fan_grid.py` → 순위·성적 `edge_final_rank.py`·`edge_final_report.py` → 미사용 한 달 `edge_fresh_cache.py`·`edge_fresh_test.py` → 진입 시점 `edge_sector_morning.py` → 판정 대조 `edge_parity.py`. 탈락한 탐색은 `edge_rule_*`, `edge_minute_*`, `edge_daily_single.py`, `edge_ml2.py`다.
 
 참고한 외부 자료: [단테 224일선·밥그릇](https://lilys.ai/ko/notes/856856), [손절 폭과 성과](https://algolab.co.kr/stoploss), [한국 증시 밤사이·낮 수익률](https://ideas.repec.org/a/eee/finlet/v54y2023ics1544612323001526.html), [거래량 프리미엄](https://arxiv.org/pdf/2512.14134v1).
+
+## 부챗살을 계좌로 굴리면 (2026-12-26)
+
+건별 평균이 아니라 칸 수를 제한한 계좌 성적과 모의 계좌 규칙은 [변경 대장](SCANNER_CHANGELOG.md)의 `SCN-20261226-FAN-PAPER`에 있다. 재현: `scripts/research/fan_leader_account.py`, 운영 코드 대조: `scripts/research/paper_account_parity.py`.
