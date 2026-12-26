@@ -26,6 +26,7 @@
   // 상단/사이드바 종목검색은 먼저 실시간 호가와 차트를 확인하는 흐름으로 연결한다.
   // 종목분석은 실시간 시세 상세의 명시적 버튼에서 이어간다.
   var TARGET_PAGE = '/page/stock-search';
+  var TARGET_LINK = '/page/stock?view=quote'; // 이동은 대분류 주소, TARGET_PAGE는 NineRoute.path() 비교용
   var US_API_BASE = 'https://goodbyestar.cloud';
   var LOCAL_US_SYMBOLS = [
     { symbol: 'AAPL', name: '애플', aliases: '애플 apple apple inc' },
@@ -533,7 +534,7 @@
     setLast(code);
     addRecent(code, name || code);
     var market = String(code).indexOf('US:') === 0 ? '&market=us' : '';
-    global.location.href = TARGET_PAGE + '?code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent(name || code) + market;
+    global.location.href = TARGET_LINK + '&code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent(name || code) + market;
   }
 
   // 2026-10-04 사용자 요청("검색창 최근 조회한 5개 밑에 띄워줘"): 검색 패널 입력창 바로 아래에 최근 조회 5개를 칩으로.
@@ -567,7 +568,7 @@
     row.hidden = !items.length;
     row.innerHTML = items.length ? '<span class="nav-search-recent-title">최근 조회</span>' + items.map(function (it) {
       var us = String(it.code).indexOf('US:') === 0;
-      var href = TARGET_PAGE + '?code=' + encodeURIComponent(it.code) + '&name=' + encodeURIComponent(it.name || it.code) + (us ? '&market=us' : '');
+      var href = TARGET_LINK + '&code=' + encodeURIComponent(it.code) + '&name=' + encodeURIComponent(it.name || it.code) + (us ? '&market=us' : '');
       return '<a href="' + escapeAttr(href) + '" data-recent-code="' + escapeAttr(it.code) + '">' + stockIconHtml(it.code) + escapeHtml(it.name || it.code) + '</a>';
     }).join('') : '';
   }

@@ -417,7 +417,7 @@
         var code = String(stock.code || '').trim();
         var name = String(stock.name || code || '-').trim();
         var rate = Number(stock.change_rate != null ? stock.change_rate : stock.changeRate);
-        return '<a class="mt-industry-flow-stock" href="/page/stock-search?code=' + encodeURIComponent(code) + '&amp;name=' + encodeURIComponent(name) + '" aria-label="' + escapeHtml(name) + ' 실시간 시세 보기">'
+        return '<a class="mt-industry-flow-stock" href="/page/stock?view=quote&code=' + encodeURIComponent(code) + '&amp;name=' + encodeURIComponent(name) + '" aria-label="' + escapeHtml(name) + ' 실시간 시세 보기">'
           // 2026-09-13 사용자 요청: 종목명도 상승 빨강·하락 파랑으로(등락률과 같은 색).
           + '<span><b class="' + stockTone_(rate) + '">' + escapeHtml(name) + '</b><small>' + escapeHtml(code || '-') + '</small></span>'
           + '<span><strong>' + stockPrice_(stock.price) + '</strong><em class="' + stockTone_(rate) + '">' + stockRate_(rate) + '</em></span>'
@@ -585,7 +585,7 @@
   }
 
   function stockLinkHref_(stock) {
-    return '/page/stock-search?code=' + encodeURIComponent(stock.code || '')
+    return '/page/stock?view=quote&code=' + encodeURIComponent(stock.code || '')
       + '&amp;name=' + encodeURIComponent(stock.name || stock.code || '');
   }
 
@@ -767,7 +767,7 @@
       + (items.length ? stockTableHtml_([{ sector: row.industry, rows: items }], detail.clientWidth) : '<p class="mt-hint">표시할 종목이 없습니다.</p>');
     Array.prototype.forEach.call(detail.querySelectorAll('[data-all-stock-code]'), function (el) {
       el.addEventListener('click', function () {
-        global.location.href = '/page/stock-search?code=' + encodeURIComponent(el.getAttribute('data-all-stock-code')) + '&name=' + encodeURIComponent(el.getAttribute('data-all-stock-name'));
+        global.location.href = '/page/stock?view=quote&code=' + encodeURIComponent(el.getAttribute('data-all-stock-code')) + '&name=' + encodeURIComponent(el.getAttribute('data-all-stock-name'));
       });
     });
   }
@@ -982,7 +982,7 @@
     var rate = Number(stock.change_rate != null ? stock.change_rate : stock.changeRate);
     var tone = rate > 0 ? 'is-up' : rate < 0 ? 'is-down' : 'is-flat';
     var price = isFinite(Number(stock.price)) && Number(stock.price) > 0 ? Math.round(stock.price).toLocaleString('ko-KR') : '-';
-    return '<a class="mt-sf-stock" href="/page/stock-search?code=' + encodeURIComponent(code)
+    return '<a class="mt-sf-stock" href="/page/stock?view=quote&code=' + encodeURIComponent(code)
       + '&amp;name=' + encodeURIComponent(stock.name || code) + '">'
       + '<span class="mt-sf-stock-name">' + escapeHtml(stock.name || code) + '</span>'
       + '<span class="mt-sf-stock-val"><b>' + price + '</b>'
@@ -3879,7 +3879,7 @@
           ? '후보의 차트와 손절 기준을 검색기 화면에서 확인하세요. 후보는 주문 신호가 아닙니다.'
           : counts.some(function (c) { return c.watch; }) ? '매수후보로 볼 종목이 없는 날입니다. 낙폭과대 반등은 41종목 이상 걸린 급락일에만 매수후보로 보고, 그보다 적은 날은 관찰만 합니다.'
           : '모든 검색기에 후보가 없는 날입니다. 조건을 낮춰 억지로 찾기보다 보유 종목 점검에 시간을 쓰는 날입니다.',
-        link: { href: '/page/pattern-scan', text: '검색기에서 후보 보기 →' }
+        link: { href: '/page/stock?view=scanner', text: '검색기에서 후보 보기 →' }
       });
     }
     return out;
@@ -4494,7 +4494,7 @@
       }
 
       function openStock(item) {
-        global.location.href = '/page/stock-search?code=' + encodeURIComponent(item.code) + '&name=' + encodeURIComponent(item.name);
+        global.location.href = '/page/stock?view=quote&code=' + encodeURIComponent(item.code) + '&name=' + encodeURIComponent(item.name);
       }
 
       function visibleItems_(groups) {
@@ -5588,7 +5588,7 @@
     }
     var scanTiles = counted.map(function (x) {
       var c = indicatorNumber_(x.g.candidates), t = indicatorNumber_(x.g.tracked);
-      return '<a class="mt-cx-tile mt-cx-scan' + (c && !isWatch(x) ? ' is-hit' : ' is-zero') + '" href="/page/pattern-scan#scanner=' + x.menu[0] + '" title="' + x.menu[1] + ' 검색기 열기">'
+      return '<a class="mt-cx-tile mt-cx-scan' + (c && !isWatch(x) ? ' is-hit' : ' is-zero') + '" href="/page/stock?view=scanner#scanner=' + x.menu[0] + '" title="' + x.menu[1] + ' 검색기 열기">'
         + '<span class="mt-cx-name">' + x.menu[1] + '</span>'
         + '<b class="mt-cx-v is-main">' + (c == null ? '미집계' : num(c) + '<small>건' + (isWatch(x) ? ' 관찰만' : '') + '</small>') + '</b>'
         + (historical ? '<small class="mt-cx-sub">신규 추적 ' + (t == null ? '0' : num(t)) + '건</small>' : '')
@@ -5633,7 +5633,7 @@
         '<div class="mt-close-grid mt-close-grid--scan">' + scanTiles.join('') + '</div>',
         '<p>포착은 오늘 조건을 만족한 후보 수입니다. 신규 추적은 그날 새로 성과 추적에 등록된 종목 수의 직전 기록일 대비 변화이며, 이미 추적 중인 종목은 다시 세지 않습니다.</p>'
         + '<p class="mt-close-note">' + (scanners.previousTrackDate ? '추적 증감은 ' + escapeHtml(scanners.previousTrackDate) + ' 기록 대비입니다.' : '직전 추적 기록이 없어 증감을 계산하지 않습니다.') + '</p>',
-        ' · <a class="mt-cx-link" href="/page/pattern-scan">검색기 열기 →</a>');
+        ' · <a class="mt-cx-link" href="/page/stock?view=scanner">검색기 열기 →</a>');
   }
 
   function historyEmptyHtml_(text) {

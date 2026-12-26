@@ -1061,8 +1061,8 @@
       detail.innerHTML = '<div class="my-detail-loading">' + global.NineUI.spinner() + '<strong>' + escapeHtml(name) + '</strong><p>차트·수급·매물대 자료를 불러오는 중입니다...</p></div>' + buildHoldingForm(item, metrics);
       return;
     }
-    var frameUrl = '/page/foreign-flow?code=' + encodeURIComponent(item.code) + '&name=' + encodeURIComponent(name);
-    detail.innerHTML = '<div class="my-detail-head"><div><span class="my-dashboard-eyebrow">SELECTED STOCK</span><h3 class="my-selected-title ' + dailyChangeClass + '"><span class="my-selected-name">' + escapeHtml(name) + '</span> <small>' + escapeHtml(item.code) + '</small></h3></div><div class="my-detail-actions"><a href="' + frameUrl + '" target="_blank" rel="noopener">상세 종목분석</a><a href="/page/stock-search?code=' + encodeURIComponent(item.code) + '" target="_blank" rel="noopener">호가·실시간</a></div></div>'
+    var frameUrl = '/page/stock?view=analysis&code=' + encodeURIComponent(item.code) + '&name=' + encodeURIComponent(name);
+    detail.innerHTML = '<div class="my-detail-head"><div><span class="my-dashboard-eyebrow">SELECTED STOCK</span><h3 class="my-selected-title ' + dailyChangeClass + '"><span class="my-selected-name">' + escapeHtml(name) + '</span> <small>' + escapeHtml(item.code) + '</small></h3></div><div class="my-detail-actions"><a href="' + frameUrl + '" target="_blank" rel="noopener">상세 종목분석</a><a href="/page/stock?view=quote&code=' + encodeURIComponent(item.code) + '" target="_blank" rel="noopener">호가·실시간</a></div></div>'
       + '<div class="my-metric-grid"><div><span>현재가</span><strong data-my-live-price>' + formatPrice(metrics.price, item.code) + '</strong><small data-my-live-rate class="' + dailyChangeClass + '">' + (dailyChangeRate == null ? '-' : formatSigned(dailyChangeRate, 2) + '%') + '</small></div><div><span>평가금액</span><strong data-my-live-value>' + (metrics.value == null ? '-' : formatPrice(metrics.value, item.code)) + '</strong></div><div><span>평가손익</span><strong data-my-live-pnl class="' + signClass(metrics.pnl) + '">' + (metrics.pnl == null ? '-' : formatPrice(metrics.pnl, item.code)) + '</strong><small data-my-live-pnl-rate>' + (metrics.rate == null ? '평단 입력 필요' : formatSigned(metrics.rate, 2) + '%') + '</small></div></div>'
       + buildHoldingForm(item, metrics)
       + '<div class="my-analysis-grid">' + buildFlowCard(analysis && analysis.flow) + buildVolumeCard(analysis && analysis.volume, analysis && analysis.chart, item.code, metrics.price, metrics.holding.averagePrice) + '</div>'
@@ -1173,7 +1173,7 @@
         var rowItem = itemByCode(row.getAttribute('data-my-row'));
         // 2026-12-21: 분석은 개별 종목 페이지에서 한다(관심종목 서랍과 같은 이동 규칙).
         if (rowItem) {
-          global.location.href = '/page/stock-search?code=' + encodeURIComponent(rowItem.code)
+          global.location.href = '/page/stock?view=quote&code=' + encodeURIComponent(rowItem.code)
             + '&name=' + encodeURIComponent(displayName(rowItem)) + '&from=my';
         }
         return;

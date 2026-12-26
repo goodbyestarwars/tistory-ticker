@@ -2067,10 +2067,10 @@
       // 2026-12-20 사용자: 머리말 [매수]/[매도] - 자동매매 계좌관리의 기존 웹 주문(지정가 매수·매도 확인창)으로 이 종목을 넘긴다.
       // 새 주문 경로 없음. 관리자에게만 보이고(html.access-admin), 실제 권한·시간·수량은 서버·에이전트가 다시 검증한다.
       + '<span class="ss-order-actions">'
-      + '<a class="ss-order-link is-buy" href="/page/auto-trader?order=buy&amp;code=' + encodeURIComponent(item.code) + '&amp;name=' + encodeURIComponent(item.name) + '" target="_blank" rel="noopener">매수</a>'
-      + '<a class="ss-order-link is-sell" href="/page/auto-trader?order=sell&amp;code=' + encodeURIComponent(item.code) + '&amp;name=' + encodeURIComponent(item.name) + '" target="_blank" rel="noopener">매도</a>'
+      + '<a class="ss-order-link is-buy" href="/page/admin?view=account&order=buy&amp;code=' + encodeURIComponent(item.code) + '&amp;name=' + encodeURIComponent(item.name) + '" target="_blank" rel="noopener">매수</a>'
+      + '<a class="ss-order-link is-sell" href="/page/admin?view=account&order=sell&amp;code=' + encodeURIComponent(item.code) + '&amp;name=' + encodeURIComponent(item.name) + '" target="_blank" rel="noopener">매도</a>'
       + '</span>'
-      + '<a class="ss-analysis-link" href="/page/foreign-flow?code=' + encodeURIComponent(item.code)
+      + '<a class="ss-analysis-link" href="/page/stock?view=analysis&code=' + encodeURIComponent(item.code)
       + '&amp;name=' + encodeURIComponent(item.name) + '" target="_blank" rel="noopener">종목분석</a>'
       + '</div>';
     // 주문은 작은 새 창 하나(같은 이름)로 띄운다. 팝업이 막히면 링크 기본 동작(새 탭)으로 연다.

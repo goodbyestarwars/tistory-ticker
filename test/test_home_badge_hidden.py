@@ -67,7 +67,7 @@ class VolMonitorContractTest(unittest.TestCase):
         self.assertIn('Pretendard', card)
 
     def test_vi_panel_has_filters_and_stock_links(self):
-        for token in ("['active', '발동 중']", "['today', '오늘 이력']", "['KOSPI', '코스피']", "['STATIC', '정적']", "['DYNAMIC', '동적']", '/page/stock-search?code='):
+        for token in ("['active', '발동 중']", "['today', '오늘 이력']", "['KOSPI', '코스피']", "['STATIC', '정적']", "['DYNAMIC', '동적']", '/page/stock?view=quote&code='):
             self.assertIn(token, self.js)
 
 

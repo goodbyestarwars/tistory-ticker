@@ -2316,7 +2316,7 @@
       + priceHtml
       + ' <span class="ff-asof">' + escapeHtml(asOfLabel) + ' 기준</span>'
       // 2026-12-18 사용자: 종목분석 → 차트로 돌아가는 버튼(같은 종목의 /page/stock-search 작업 화면).
-      + '<a class="ff-back-chart" href="/page/stock-search?code=' + encodeURIComponent(data.code) + '&name=' + encodeURIComponent(data.name || data.code) + '">← 차트로</a></div>'
+      + '<a class="ff-back-chart" href="/page/stock?view=quote&code=' + encodeURIComponent(data.code) + '&name=' + encodeURIComponent(data.name || data.code) + '">← 차트로</a></div>'
       + '<div class="ff-divider"></div>';
 
     // 2026-12-20 사용자: 탭 줄을 '기업정보 / 수급 / 매물대 / 차트 …'로 쓰고, 탭 위에 늘어놓던

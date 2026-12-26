@@ -183,7 +183,7 @@
   function escapeHtml(value) { return global.NineUI.escapeHtml(value); }
   // 모바일 하단 탭 모드(js/home-mobile-tabs.js가 body에 .m-tabs를 붙임)에서만 목록을 접는다. PC는 기존 그대로.
   function compact() { return !!(document.body && document.body.classList.contains('m-tabs')); }
-  function detailHref() { return state.market === 'us' ? '/page/stock-search?market=us' : '/page/market-temp?view=stocks'; }
+  function detailHref() { return state.market === 'us' ? '/page/stock?view=quote&market=us' : '/page/stock?view=top'; }
 
   // 2026-09-04: KIS 해외 순위 응답은 ETF에서 한글명 칸에 영문 정식명을 넣어 보낸다
   // (SOXX -> "ISHARES SEMICONDUCTOR", RDIV -> "INVESCO S&P ULTRA DIVIDEND REVENUE").
@@ -579,7 +579,7 @@
       amountTurnover: '<td data-field="amountTurnover">' + metricPct(amountTurnoverOf(item)) + '</td>',
       volumePower: '<td data-field="volumePower" class="' + strengthTone + '">'
         + (strength == null ? '-' : strength.toFixed(2) + '%') + '</td>',
-      stock: '<td class="hrt-stock"><span class="hrt-rank">' + rank + '</span>' + stockIconHtml(item) + '<a href="/page/stock-search?code=' + encodeURIComponent(code)
+      stock: '<td class="hrt-stock"><span class="hrt-rank">' + rank + '</span>' + stockIconHtml(item) + '<a href="/page/stock?view=quote&code=' + encodeURIComponent(code)
         + '&name=' + encodeURIComponent(displayName) + '"><strong>' + escapeHtml(displayName) + '</strong><small>'
         + escapeHtml(item.symbol || code) + '</small></a></td>',
       price: '<td class="hrt-price" data-field="price">' + priceCellInner(item.price, item.currency, rate) + '</td>',

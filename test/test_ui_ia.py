@@ -251,7 +251,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIn("WICS_MAP_JS_URL", source)
         self.assertIn("activeStockGroups_", source)
         self.assertIn("INVEST_SIGNAL_URL", source)
-        self.assertIn("/page/stock-search?code=", source)
+        self.assertIn("/page/stock?view=quote&code=", source)
         self.assertIn(".mt-all-stock-sector-grid", style)
         self.assertIn(".mt-all-stock-row", style)
         self.assertIn(".mt-all-stock-retry", style)
@@ -642,7 +642,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIn("var US_API_BASE = 'https://goodbyestar.cloud';", panel)
         self.assertIn('function fetchUsSearch(query)', panel)
         self.assertIn('class="ss-analysis-link"', realtime)
-        self.assertIn('/page/foreign-flow?code=', realtime)
+        self.assertIn('/page/stock?view=analysis&code=', realtime)
         self.assertIn("US_STOCKS_SCRIPT", realtime)
         self.assertIn("id=\"ssUsModule\"", realtime)
         self.assertIn("function setMarketMode(container, isUs)", realtime)
@@ -1947,7 +1947,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
             "mt-industry-flow-detail",
             "aria-expanded",
             "대표 종목",
-            "/page/stock-search?code=",
+            "/page/stock?view=quote&code=",
             # 2026-09-01 직관성 개선으로 문구가 바뀌었다(제목은 실제 개수를 쓰고,
             # 부제는 정렬 기준만 밝힌다). 세부 계약은
             # test_market_temp_industry_top_is_readable_at_a_glance에서 본다.
@@ -3234,7 +3234,7 @@ console.log(JSON.stringify([0, -9000, -167262, -363088, -1000000, 123456789].map
         self.assertIn("var symbol = String(event && event.symbol || '').trim();", source)
         self.assertIn("var code = meta.isStock ? stockCodeFor(ev, meta.stockName) : null;", source)
         self.assertIn("data-stock-search-code", source)
-        self.assertIn("stockSearchUrl = '/page/stock-search?code='", source)
+        self.assertIn("stockSearchUrl = '/page/stock?view=quote&code='", source)
         self.assertIn("function isUsStockEvent(ev, meta)", source)
         self.assertIn("실적공시 완료", source)
         self.assertIn("function stripProviderLabel(rawTitle)", source)

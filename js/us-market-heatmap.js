@@ -188,7 +188,7 @@
       cells.forEach(function(cell){
         var row=cell.item,up=number(row.change_rate),tile=document.createElement('a');
         tile.className='uh-tile '+(up>0?'uh-up':up<0?'uh-down':'uh-flat');
-        tile.href='/page/stock-search?code='+encodeURIComponent(row.code);
+        tile.href='/page/stock?view=quote&code='+encodeURIComponent(row.code);
         Object.assign(tile.style,{left:cell.x.toFixed(1)+'px',top:cell.y.toFixed(1)+'px',
           width:cell.w.toFixed(1)+'px',height:cell.h.toFixed(1)+'px'});
         tile.style.setProperty('--uh-strength',Math.round(Math.min(.68,Math.max(.25,Math.abs(up||0)/10))*100)+'%');
@@ -233,7 +233,7 @@
       if (!tr) {
         tr = tbody.insertRow();
         var link = document.createElement('a');
-        link.href = '/page/stock-search?code=' + encodeURIComponent(row.code);
+        link.href = '/page/stock?view=quote&code=' + encodeURIComponent(row.code);
         link.textContent = row.symbol || row.code;
         tr.insertCell().appendChild(link);
         [row.name, row.sector, currency(market, row.cap)].forEach(function (value) {
@@ -322,7 +322,7 @@
     // Only the dedicated stock TOP100 tabs have the separate-window action.
     var tab=panel.getAttribute('data-stocks-panel');
     var popout=/^(etf|kosdaq|us)$/.test(tab||'')
-      ? '<a class="uh-popout" href="/page/market-temp?view=stocks&amp;heatmap='+tab+'" target="_blank" rel="noopener" aria-label="'+label(active.market)+' 히트맵 새 창으로 열기">새 창 ↗</a>' : '';
+      ? '<a class="uh-popout" href="/page/stock?view=top&amp;heatmap='+tab+'" target="_blank" rel="noopener" aria-label="'+label(active.market)+' 히트맵 새 창으로 열기">새 창 ↗</a>' : '';
     var status='<span class="uh-status" data-uh-status role="status">준비 중</span>';
     panel.innerHTML='<section class="uh-panel">'
       +'<div class="uh-head"><div><h3>'+(domestic?'국내 시가총액 TOP100':/^(kospi|kosdaq)$/.test(kind)?label(kind)+' 시가총액 TOP100':'S&P 500 표본 시총 TOP100')+'</h3>'

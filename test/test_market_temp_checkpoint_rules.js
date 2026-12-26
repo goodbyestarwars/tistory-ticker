@@ -79,7 +79,7 @@ const overview={market:{asOf:'2026-12-03',markets:Object.assign(ma(77,62,35,30),
 const withSite=f(Object.assign(data(400,2100),{closeOverview:overview}),[...sell,vol(70),fx(8)],macro([20,16],[28800,29700],[10500,11500]));
 assert(withSite.items[0].label.startsWith('오늘 장의 국면: 하락 추세 속 단기 반등'));
 assert(withSite.items[1].label.includes('대형주 쏠림') && withSite.items[1].evidence.includes('보통 종목 −0.30%'));
-assert(withSite.items[2].evidence.includes('업종 급락 반등 0건 · 낙폭과대 반등 2건(관찰만) · 급락 전환 미집계') && withSite.items[2].check.includes('매수후보로 볼 종목이 없는 날') && withSite.items[2].link.href==='/page/pattern-scan');
+assert(withSite.items[2].evidence.includes('업종 급락 반등 0건 · 낙폭과대 반등 2건(관찰만) · 급락 전환 미집계') && withSite.items[2].check.includes('매수후보로 볼 종목이 없는 날') && withSite.items[2].link.href==='/page/stock?view=scanner');
 assert(withSite.items.length===5 && withSite.avoid.length<=4);
 assert(withSite.avoid.some(a=>a.includes('대형주 몇 개가 지수를 끌어올렸')));
 [...withSite.items,...withSite.avoid.map(a=>({label:a}))].forEach(x=>assert(!/(사세요|파세요|매수하세요|매도하세요)/.test(JSON.stringify(x))));
