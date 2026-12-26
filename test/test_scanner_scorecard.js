@@ -19,7 +19,7 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
   assert.ok(h.includes('실제 추적')&&h.includes('2026-11-13부터')&&h.includes('끝난 매매 없음')&&h.includes('+1.52%'),'실제 추적 행');
   assert.equal((h.match(/<section class="ps-scorecard"/g)||[]).length,1,'카드는 하나');
 }
-// 2026-12-24 목록 먼저 화면: 예상 손절·익절가는 KRX 호가단위, 규칙 요약은 매도 기준 문구와 같은 수치, 하락장 60일선 매수 금지 문구는 없다.
+// 2026-12-24 목록 먼저 화면: 호가단위 계산, 규칙 요약은 매도 기준 문구와 같은 수치, 하락장 60일선 매수 금지 문구는 없다.
 {
   const shell=fs.readFileSync('js/skin-shell.js','utf8'),at=shell.indexOf('function krxPrice(');
   assert.ok(at>0);
@@ -27,22 +27,17 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
   const krxPrice=new Function(shell.slice(at,end)+'return krxPrice;')();
   assert.equal(krxPrice(30650*0.9),27600);assert.equal(krxPrice(30650*1.2),36800);
   const research=src.slice(src.indexOf('var RESEARCH_EXIT = '),src.indexOf('function researchExitHtml('));
-  const run=(tab,sel,body)=>new Function('global','activeTab','sel','var escapeHtml=s=>String(s),fmt=n=>Number(n).toLocaleString("ko-KR");function shapeSelection(){return sel;}'+research+track+grab('expectedLevels')+grab('ruleSummary')+body)({NineUI:{krxPrice}},tab,sel);
-  const or=run('oversoldRebound',null,'return expectedLevels(30650,activeTab);');
-  assert.equal(or.stop,27600);assert.equal(or.take,36800);
-  const fan=run('fanLeader',null,'return expectedLevels(100000,activeTab);');
-  assert.equal(fan.stop,92000);assert.equal(fan.take,null);assert.equal(fan.trailPct,20);
-  const quiet=run('leaderPullback',null,'return expectedLevels(427000,activeTab);');
-  assert.deepEqual([quiet.stop,quiet.take,quiet.closeStop],[krxPrice(427000*.97),krxPrice(427000*1.3),true],'주도주 조용한 눌림도 차트에 손절·익절 가격이 나온다');
-  // 메뉴에 보이는 검색기는 하나도 빠짐없이 손절 가격과 익절(또는 최고가 대비) 기준이 있어야 한다.
+  const run=(tab,sel,body)=>new Function('global','activeTab','sel','var escapeHtml=s=>String(s),fmt=n=>Number(n).toLocaleString("ko-KR");function shapeSelection(){return sel;}'+research+track+grab('ruleSummary')+body)({NineUI:{krxPrice}},tab,sel);
+  // 메뉴에 보이는 검색기는 하나도 빠짐없이 규칙 줄에 손절과 익절(또는 최고가 대비) 비율이 있어야 한다.
   {
     const groups=new Function(/var SCANNER_GROUPS = \{[\s\S]*?\n  \};/.exec(src)[0]+'return SCANNER_GROUPS;')();
     const w={};new Function('window',fs.readFileSync('data/scanner-validation.js','utf8'))(w);
     const shown=Object.values(groups).flat().concat(w.SCANNER_VALIDATION.strategies.filter(s=>s.adopted).map(s=>s.key));
     assert.ok(shown.length>=5);
-    for(const t of shown){const x=run(t,null,'return expectedLevels(100000,activeTab);');assert.ok(x&&x.stop>0&&(x.take||x.trailPct),t+' 손절·익절 표시');}
+    for(const t of shown){const x=run(t,null,'return ruleSummary().plan;');assert.ok(x&&x.stop>0&&(x.take||x.trail),t+' 손절·익절 비율');}
   }
-  assert.equal(run('oversoldRebound',null,'return expectedLevels(null,activeTab);'),null,'가격이 없으면 지어내지 않는다');
+  // 손절·익절 가격은 실제 산 가격에 따라 달라지므로 사기 전 화면에 원 단위로 적지 않는다(2026-12-26 사용자 지시).
+  for(const f of ['js/pattern-scan.js','js/scanner-terminal.js'])assert.ok(!/예상 손절|예상 익절|예상가|expectedLevels/.test(fs.readFileSync(f,'utf8')),f+' 예상 가격 없음');
   for(const t of ['sectorRebound','sectorTurn','fanLeader','oversoldRebound']){
     const r=run(t,null,'return {s:ruleSummary(),x:RESEARCH_EXIT[activeTab]};'),p=r.s.plan;
     assert.ok(r.x.exit.includes('손절 -'+p.stop+'%')&&r.x.exit.includes('최대 '+p.days+'거래일')&&r.x.exit.includes(p.take?'익절 +'+p.take+'%':'최고가에서 -'+p.trail+'%'),t+' 규칙');

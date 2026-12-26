@@ -215,7 +215,7 @@
   /* ───────── 모바일 카드: 작은 일봉 차트와 호가·차트 버튼 ───────── */
   function decorateCard(card, row, index) {
     if (!card.querySelector('.st-card-actions')) card.insertAdjacentHTML('beforeend', '<div class="st-card-actions"><button type="button" data-st-card="book">호가</button><button type="button" data-st-card="chart">차트 크게</button></div>');
-    if (!row || !row.levels || index >= MINI_MAX || !isNarrow() || card.querySelector('.st-mini') || !global.IntersectionObserver) return;
+    if (!row || !row.hasPlan || index >= MINI_MAX || !isNarrow() || card.querySelector('.st-mini') || !global.IntersectionObserver) return;
     var box = document.createElement('div');
     box.className = 'st-mini';
     card.querySelector('.ps-pick-head').insertAdjacentElement('afterend', box);
@@ -223,8 +223,8 @@
       if (!entries.some(function (e) { return e.isIntersecting; })) return;
       seen.disconnect();
       candles(row.code).then(function (daily) {
-        box.innerHTML = miniCandles(daily, row.levels, [row.date]);
-        global.PatternScan.detectionDates(row).then(function (dates) { box.innerHTML = miniCandles(daily, row.levels, dates); }).catch(function () { /* 이전 기록이 없어도 이번 검출일은 남는다. */ });
+        box.innerHTML = miniCandles(daily, [row.date]);
+        global.PatternScan.detectionDates(row).then(function (dates) { box.innerHTML = miniCandles(daily, dates); }).catch(function () { /* 이전 기록이 없어도 이번 검출일은 남는다. */ });
       }).catch(function () { box.remove(); });
     });
     seen.observe(box);
@@ -240,20 +240,19 @@
     }
     return state.candles[code];
   }
-  function miniCandles(daily, levels, dates) {
+  function miniCandles(daily, dates) {
     var rows = daily.slice(-MINI_BARS).filter(function (d) { return num(d.high) > 0 && num(d.low) > 0; }), W = 320, H = 112;
-    var highs = rows.map(function (d) { return d.high; }).concat(levels.take || []), lows = rows.map(function (d) { return d.low; }).concat(levels.stop);
+    var highs = rows.map(function (d) { return d.high; }), lows = rows.map(function (d) { return d.low; });
     var hi = Math.max.apply(null, highs), lo = Math.min.apply(null, lows), step = W / (rows.length + 2), y = function (p) { return (4 + (hi - p) / (hi - lo || 1) * (H - 8)).toFixed(1); };
-    var line = function (p, cls) { return p ? '<line class="' + cls + '" x1="0" x2="' + W + '" y1="' + y(p) + '" y2="' + y(p) + '"></line>' : ''; };
     var found = global.PatternScan.detectionMarks(rows, dates).map(function (m) { return { date: m.date, index: m.index, x: m.index * step + step / 2 }; });     // 검출일 표시: 상세 차트와 같은 함수를 쓴다.
     var labels = global.PatternScan.detectionLabels(found, W, function (text) { return text.length * 6.4; }), names = labels.map(function (g) { return esc(g.label); }).join(', ');
     var mark = found.map(function (m) { return '<path class="st-mini-found" d="M' + m.x.toFixed(1) + ' ' + (H + 2) + 'l-4 6h8z"></path>'; }).join('')
       + labels.map(function (g) { return '<text class="st-mini-found" x="' + g.at.toFixed(1) + '" y="' + (H + 19) + '" text-anchor="middle">' + esc(g.label) + '</text>'; }).join('');
-    return '<svg viewBox="0 0 ' + W + ' ' + (names ? H + 22 : H) + '" role="img" aria-label="최근 ' + rows.length + '거래일 일봉과 예상 손절·익절 가격' + (names ? ', ' + names : '') + '">' + rows.map(function (d, i) {
+    return '<svg viewBox="0 0 ' + W + ' ' + (names ? H + 22 : H) + '" role="img" aria-label="최근 ' + rows.length + '거래일 일봉' + (names ? ', ' + names : '') + '">' + rows.map(function (d, i) {
       var x = i * step + step / 2, top = Math.max(d.open, d.close), bottom = Math.min(d.open, d.close);
       return '<g class="' + (d.close >= d.open ? 'is-up' : 'is-down') + '"><line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + y(d.high) + '" y2="' + y(d.low) + '"></line>'
         + '<rect x="' + (x - step * .34).toFixed(1) + '" y="' + y(top) + '" width="' + (step * .68).toFixed(1) + '" height="' + Math.max(1, y(bottom) - y(top)).toFixed(1) + '"></rect></g>';
-    }).join('') + line(levels.take, 'st-mini-take') + line(levels.stop, 'st-mini-stop') + mark + '</svg>';
+    }).join('') + mark + '</svg>';
   }
   // PC는 고른 종목이 없으면 첫 종목의 호가·차트를 바로 보여 준다. 탭 전환이 상세를 닫은 뒤에 열도록 한 박자 늦춘다.
   function openFirstRow() {
@@ -475,7 +474,7 @@
     var level = row.invalidation > 0 ? row.invalidation : row.support;
     var src = (row.keys || []).map(sourceName).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' · ');
     var lines = (row.lines || []).concat(row.reasons || []).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 5);
-    var won = function (v) { return esc(v.toLocaleString('ko-KR')) + '원'; }, x = row.levels, gate = T().rule().gate;
+    var won = function (v) { return esc(v.toLocaleString('ko-KR')) + '원'; }, gate = T().rule().gate;
     state.host.querySelector('#stStockHead').innerHTML = '<div class="st-ev-head"><b>' + esc(row.name || row.code) + '</b><small>' + esc(row.code) + '</small>'
       + '<small>일봉</small>' + (cls.noLevel ? '' : '<span class="st-chip st-chip--' + cls.key + '">' + esc(cls.label) + '</span>')
       + '<a class="st-link" href="/page/foreign-flow?code=' + encodeURIComponent(row.code) + '&name=' + encodeURIComponent(row.name || '') + '">종목분석 →</a></div>';
@@ -484,9 +483,9 @@
       + cell('데이터 기준일', esc((sel && sel.dataDate) || String(row.date || '').slice(0, 10) || '미확인'))
       + cell('검색기', esc(src || '미확인'))
       + (gate ? cell('오늘 판정', (gate.open ? '매수후보' : '관찰만') + ' · ' + (gate.count == null ? '종목 수 미확인' : gate.count + '종목') + ' / 기준 ' + gate.min + '종목') : '')
-      + (x ? cell('예상 손절 · 익절', won(x.stop) + ' · ' + (x.take ? won(x.take) : '최고가 -' + x.trailPct + '%') + (x.after ? '<br>' + esc(x.after) : '')) : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
+      + (row.hasPlan ? '' : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
       + '</dl><ul class="st-ev-lines">' + (lines.length ? lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') : '<li>저장된 선정 이유가 없습니다.</li>') + '</ul>'
-      + '<p class="st-ev-note">' + (x ? '예상가는 기준일 종가로 계산했습니다. 실제 기준은 다음 날 시가입니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
+      + '<p class="st-ev-note">' + (row.hasPlan ? '손절·익절 비율은 실제 산 가격에 적용합니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
   }
   function sourceName(key) {
     if (key === 'ninepayLive') return '9Pay 장중 A/B';
