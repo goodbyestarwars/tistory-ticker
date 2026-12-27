@@ -238,7 +238,7 @@ a { text-decoration: none; color: inherit; }
   top: 0; left: 0; right: 0;
   z-index: 300;
   height: 56px;
-  background: var(--nc-card, #FFFFFF);
+  background: var(--nc-top, #FFFFFF);
   /* 검색창의 하단 실선이 navbar 구분선 아래로 밀려 겹쳐 보이지 않도록
      navbar 전체 구분선은 제거하고, 검색창 자체의 underline만 유지한다. */
   border-bottom: 0;
@@ -445,7 +445,7 @@ html.dark .nav-icon-btn svg { stroke: var(--dk-text); }
   /* 2026-07-28: 흰 배경이라 navbar와의 경계가 흐릿해 보인다는 피드백 - navbar와 같은
      옅은 배경(rgb(255, 254, 252))으로 통일하고, box-shadow 대신 위/아래 회색 실선(hairline)으로
      경계를 명확히 함(네이버페이 증권 참고 스크린샷 스타일). */
-  background: var(--nc-card, #FFFFFF);
+  background: var(--nc-top, #FFFFFF);
   border-top: 1px solid var(--nc-line, #ECE8E1);
   border-bottom: 1px solid var(--nc-line, #ECE8E1);
   box-shadow: none;
@@ -4523,7 +4523,7 @@ html.dark .account-login-footer { border-color: var(--dk-line); }
     z-index: 250;
     overflow-y: hidden;
     padding: 0;
-    background: var(--nc-card, #FFFFFF);
+    background: var(--nc-top, #FFFFFF);
     box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
     border-top: 1px solid var(--nc-line, #ECE8E1);
     border-bottom: 1px solid var(--nc-line, #ECE8E1);
@@ -5222,7 +5222,7 @@ body#tt-body-page .sidebar-right { display: none; }
   margin: 0 -14px;
   border-top: 1px solid var(--nc-line, #ECE8E1);
   border-bottom: 1px solid var(--nc-line, #ECE8E1);
-  background: var(--nc-card, #FFFFFF);
+  background: var(--nc-top, #FFFFFF);
 }
 .sidebar-left .nav-secondary-inner {
   height: 100%;

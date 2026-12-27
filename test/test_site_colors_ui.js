@@ -2,12 +2,12 @@
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const shell = fs.readFileSync('js/skin-shell.js', 'utf8');
 const code = shell.slice(shell.indexOf('/* NineColors('), shell.indexOf("/* 2026-12-11 홈 '시장 이야기'"));
-function boot(store, dark, frameElement) {
+function boot(store, dark, frameElement, path, badge) {
   const nodes = {}, make = () => ({ setAttribute() {}, style: {}, querySelector: () => ({ addEventListener() {} }), remove() { delete nodes[this.id]; } });
   const add = (el) => { nodes[el.id] = el; };
   const document = { getElementById: (id) => nodes[id] || null, createElement: make, head: { appendChild: add }, body: { appendChild: add },
-    documentElement: { classList: { contains: () => !!dark } }, addEventListener() {} };
-  const win = { document, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } } };
+    documentElement: { classList: { contains: () => !!dark } }, addEventListener() {}, querySelector: () => (badge ? { textContent: badge } : null) };
+  const win = { document, location: { pathname: path || '/' }, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } } };
   if (frameElement) win.frameElement = frameElement;
   win.window = win; vm.runInNewContext(code, win);
   return { C: win.NineColors, css: () => (nodes['nine-site-colors'] || {}).textContent || '', badge: () => !!nodes['nine-color-draft'] };
@@ -76,4 +76,18 @@ assert(/hasAttribute\('data-preset'\)\) open\(/.test(ui) && ui.split('reset(next
 // 쓰이는 곳 모달: 모든 색에 설명이 있고, 주문 버튼이 있는 자동매매 화면은 띄우지 않는다
 p.C.slots.forEach((s) => assert(new RegExp('[{ ]' + s[0] + ": '").test(ui.slice(ui.indexOf('var ABOUT'), ui.indexOf('var PAGES'))), s[0]));
 assert(!/auto-trader|page\/admin/.test(ui.slice(ui.indexOf('var PAGES'), ui.indexOf('var FIRST'))));
+// 시장 이야기, 경제 이야기, 대화방은 색상 설정과 상관없이 원래 색이다. 메뉴만 설정 색을 따른다(2026-12-28 사용자 지시)
+const tinted = { 'nine-site-colors': JSON.stringify({ colors: trial }) };
+[['/guestbook'], ['/page/story'], ['/pages/story/'], [encodeURI('/category/마켓 브리핑')], ['/123', ' 마켓 브리핑 ']].forEach(([path, badge]) => {
+  const page = boot(tinted, false, null, path, badge), rules = page.css().split('\n');
+  assert(rules.length === 2 && rules.every((r) => /^html:root(:not\(\.dark\)|\.dark) :is\(\.navbar,/.test(r)), path);
+  assert.strictEqual(page.C.value('up'), '#C8372D', path + ' 그래프도 원래 색');
+});
+[['/'], ['/page/market'], ['/page/admin'], ['/123', '다른 분류']].forEach(([path, badge]) => {
+  assert(boot(tinted, false, null, path, badge).css().startsWith('html:root:not(.dark){'), path);
+});
+// 상단 메뉴 줄은 페이지 배경(#F1F6F1)보다 밝은 같은 계열이다
+assert(boot(tinted).css().includes('--nc-top:#FBFCFB;'));
+assert.strictEqual((fs.readFileSync('style.css', 'utf8').match(/var\(--nc-top, #FFFFFF\)/g) || []).length, 4);
+assert(/colors: docFile\(\) && global\.NineColors/.test(fs.readFileSync('js/story-page.js', 'utf8')), '이야기 창에는 색을 보내지 않는다');
 console.log('site color tests passed');
