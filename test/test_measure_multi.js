@@ -1,4 +1,4 @@
-/* 측정 여러 개(2026-12-03): 측정을 이어 그리면 쌓이고, 오른쪽 클릭은 그 측정만, 전체 지우기는 모두 지운다. 저장하지 않는다. */
+/* 측정 여러 개(2026-12-03): 측정을 이어 그리면 쌓이고, 마우스 모드의 오른쪽 클릭은 그 측정만, 전체 지우기는 모두 지운다. 저장하지 않는다. */
 'use strict';
 const assert = require('assert');
 const storage = {};
@@ -46,7 +46,11 @@ assert.strictEqual(ctl.shapes.measures.length, 2, '두 측정이 함께 남아�
 texts.length = 0; ctl.redraw();
 assert.ok(texts.some((t) => t.startsWith('#1')) && texts.some((t) => t.startsWith('#2')), '2개 이상이면 번호를 붙인다');
 assert.ok(!Object.values(storage).some((v) => v.includes('measure')), '측정은 저장하지 않는다');
-// 두 번째 측정 세로 자(x=350)를 오른쪽 클릭하면 그것만 지운다
+// 측정 중 오른쪽 클릭은 지우지 않고 마우스 모드로만 돌아간다(2026-12-27)
+fire(container, 'contextmenu', 350, 230);
+assert.strictEqual(ctl.mode(), null);
+assert.strictEqual(ctl.shapes.measures.length, 2);
+// 마우스 모드에서 두 번째 측정 세로 자(x=350)를 오른쪽 클릭하면 그것만 지운다
 fire(container, 'contextmenu', 350, 230);
 assert.strictEqual(ctl.shapes.measures.length, 1);
 assert.strictEqual(ctl.shapes.measures[0].end.price, 800);
