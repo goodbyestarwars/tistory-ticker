@@ -104,6 +104,13 @@ class SiteColorTests(unittest.TestCase):
         self.assertEqual(link_site_colors.convert(rule), rule)
         self.assertIn('var(--discussion-terminal-bg, #000080)', css)
 
+    def test_kakao_mark_stays_yellow(self):
+        css = (ROOT / 'style.css').read_text(encoding='utf-8')
+        rules = re.findall(r'\n(\.account-login-kakao-icon \{[^}]*\})', css)
+        self.assertEqual(len(rules), 1)
+        self.assertIn('background: #fee500; color: #191919;', rules[0])
+        self.assertEqual(link_site_colors.convert(rules[0]), rules[0])
+
     def test_world_map_sea_stays_sky_blue(self):
         for name, sea in (('world-markets.css', '.wm-sea'), ('fx-rates.css', '#fx-rates .fxr-sea')):
             css = (ROOT / 'css' / name).read_text(encoding='utf-8')
