@@ -301,6 +301,30 @@ def _frgn_by_date_from_ka10008(frgn_res):
     return out
 
 
+KA10008_PAGE_ROWS = 50  # 1회 응답 행수(2026-12-27 실측). 날짜 매개변수는 무시되고 연속조회로만 과거가 온다
+
+
+def _fetch_ka10008(token, code, target_days):
+    """ka10008을 target_days를 덮을 만큼만 받는다. 50일 이하는 예전처럼 한 번, 그보다 길면
+    연속조회로 이어 받는다(63일이면 1회 추가). 이어받기가 실패하면 첫 쪽만이라도 쓴다."""
+    path, body = '/api/dostk/frgnistt', {'stk_cd': code}
+    if target_days > KA10008_PAGE_ROWS:
+        rows = []
+
+        def enough(payload):
+            rows.extend(payload.get('stk_frgnr') or [])
+            return len(rows) >= target_days
+
+        try:
+            kiwoom_client.call_tr_pages(token, 'ka10008', path, body,
+                                        max_pages=-(-target_days // KA10008_PAGE_ROWS), stop=enough)
+        except Exception as e:
+            logger.warning('ka10008 연속조회 실패(%s, %d행 확보): %s', code, len(rows), type(e).__name__)
+        if rows:
+            return {'stk_frgnr': rows}
+    return kiwoom_client.call_tr(token, 'ka10008', path, body)
+
+
 def _daily_rows_from_kis(kis_appkey, kis_appsecret, code, end_dt, frgn_by_date_provider, target_days=FLOW_DEFAULT_DAYS, strict=False):
     """KIS 종목별투자자매매동향(일별)(FHPTJ04160001, FID_COND_MRKT_DIV_CODE=UN)로 종가/거래량/
     개인/기관/외국인을 채운다. 2026-07-19 실측(005930): UN(KRX+NXT 통합)으로 조회하니 종가·
@@ -566,9 +590,7 @@ def fetch_foreign_inst_daily(token, code, kis_appkey=None, kis_appsecret=None, t
     # 실패하는 동작 자체는 예전과 같다.
     with ThreadPoolExecutor(max_workers=2) as pool:
         ka10059_future = pool.submit(_fetch_ka10059_rows, token, code, end_dt)
-        frgn_future = pool.submit(
-            kiwoom_client.call_tr, token, 'ka10008', '/api/dostk/frgnistt', {'stk_cd': code},
-        )
+        frgn_future = pool.submit(_fetch_ka10008, token, code, target_days)
 
         frgn_cache = {}
 
