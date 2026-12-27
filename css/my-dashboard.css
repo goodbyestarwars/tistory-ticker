@@ -401,6 +401,7 @@ html.dark #my-dashboard .my-shape-badge.is-down { background: rgba(var(--dk-down
 #my-dashboard .my-watchlist-table.my-wl-board tbody tr.is-selected { background: var(--nc-panel, #FAF8F3); }
 #my-dashboard .my-watchlist-table.my-wl-board .my-wl-industry { max-width: 120px; }
 html.dark #my-dashboard .my-watchlist-table.my-wl-board tbody tr { background: var(--dk-card); }
+html.dark #my-dashboard .my-watchlist-table.my-wl-board tbody tr:nth-child(even) { background: var(--wl-even); }
 html.dark #my-dashboard .my-watchlist-table.my-wl-board tbody tr:hover,
 html.dark #my-dashboard .my-watchlist-table.my-wl-board tbody tr.is-selected { background: var(--dk-inner); }
 #my-dashboard .my-watchlist-table th,
@@ -604,8 +605,8 @@ html.dark #my-dashboard .my-watchlist-group-head:hover { background: rgba(255, 2
 /* 2026-12-23 css/watchlist.css 의 진입 가림을 이 파일이 도착하면 푼다. */
 .contents_style > #my-dashboard.my-dashboard { visibility: visible; animation: none; }
 /* 2026-12-25 사용자 요청 "여백 난리났다": MY 관심종목 표를 국내 주요종목 표(.mt-hts)처럼 - 촘촘한 한 줄, 행·칸 구분선, 각진 테두리. */
-#my-dashboard { --wl-rule: var(--ui-rule, #ECE8E1); --wl-head: var(--nc-panel, #FAF8F3); --wl-even: var(--nc-panel, #FAF8F3); --wl-hover: var(--nc-hover, #F6F3EC); }
-html.dark #my-dashboard { --wl-rule: var(--dk-line); --wl-head: var(--dk-inner); --wl-even: var(--nd-panel, #202123); --wl-hover: var(--nd-hover, #2B2C2F); }
+#my-dashboard { --wl-rule: var(--ui-rule, #ECE8E1); --wl-head: var(--nc-panel, #FAF8F3); --wl-even: var(--table-even, #ECECEC); --wl-hover: var(--nc-hover, #F6F3EC); }
+html.dark #my-dashboard { --wl-rule: var(--dk-line); --wl-head: var(--dk-inner); --wl-even: var(--table-even, #202123); --wl-hover: var(--nd-hover, #2B2C2F); }
 #my-dashboard .my-watchlist-table.my-wl-board { border-collapse: collapse; border: 1px solid var(--wl-rule); font-variant-numeric: tabular-nums; }
 #my-dashboard .my-watchlist-table.my-wl-board th,
 #my-dashboard .my-watchlist-table.my-wl-board td { height: auto; padding: 10px 10px; font-size: 15px; line-height: 1.45; white-space: nowrap; }

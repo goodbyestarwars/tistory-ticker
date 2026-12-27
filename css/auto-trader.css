@@ -344,7 +344,7 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 #auto-trader .at-kpi.at-kpi-bal div:nth-child(3n + 1) { border-left: 0; }
 #auto-trader .at-kpi.at-kpi-bal div:nth-child(n + 4) { border-top: 1px solid var(--at-line); }
 /* 2026-12-22 HTS 잔고 색: 항목 칸 회색·실현손익 분홍·시세 열 하늘색·줄무늬·코스닥 종목명 자주. 상승 빨강/하락 파랑은 at-up/at-down */
-#auto-trader { --at-hd: #f5f5f4; --at-th: #FAF8F3; --at-pink: #fde8e6; --at-zebra: #f3f3f3; --at-kosdaq: #8e2456; }
+#auto-trader { --at-hd: #f5f5f4; --at-th: #FAF8F3; --at-pink: #fde8e6; --at-zebra: var(--table-even, #ECECEC); --at-kosdaq: #8e2456; }
 html.dark #auto-trader { --at-hd: rgba(255, 255, 255, .04); --at-th: rgba(255, 255, 255, .04); --at-pink: rgba(232, 163, 158, .22); --at-zebra: rgba(255, 255, 255, .04); --at-kosdaq: #e59abf; }
 #auto-trader .at-kpi.at-kpi-bal { overflow: hidden; }
 #auto-trader .at-kpi.at-kpi-bal div:nth-child(n) { padding: 0; }
@@ -352,7 +352,7 @@ html.dark #auto-trader { --at-hd: rgba(255, 255, 255, .04); --at-th: rgba(255, 2
 #auto-trader .at-kpi.at-kpi-bal div:nth-child(3) small { background: var(--at-pink); }
 #auto-trader .at-kpi.at-kpi-bal b { margin: 0; padding: 8px 12px; text-align: right; }
 #auto-trader .at-table.at-bal th { --ui-table-head-surface: var(--at-th); --np-tint: var(--at-th); color: var(--at-ink); } /* 전역 표 머리 규칙이 읽는 변수만 바꾼다 */
-#auto-trader .at-table.at-bal tbody tr:nth-child(even) td { background: var(--at-zebra); }
+#auto-trader .at-table tbody tr:nth-child(even) td { background: var(--at-zebra); } /* 2026-12-27 사용자 지시: 계좌관리의 모든 표를 흰색·#ECECEC 줄로 */
 #auto-trader .at-table.at-bal td.is-kosdaq b { color: var(--at-kosdaq); }
 html.dark body #auto-trader .at-table.at-bal td.is-kosdaq b { color: var(--at-kosdaq) !important; } /* 전역 다크 본문색 !important를 이겨야 함(위 at-up/at-down과 같음) */
 /* 2026-12-26 사용자 지시: 잔고 폭을 줄이고 주문 칸(손절·익절 포함)을 넓힌다 */
