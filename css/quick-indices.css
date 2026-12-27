@@ -31,7 +31,7 @@
   margin: 0 auto;
   display: flex;
   align-items: stretch;
-  background: rgb(255, 254, 252);
+  background: var(--nc-card, rgb(255, 254, 252));
   border-radius: 14px; /* 11차: navbar에서 떨어지면서 위쪽도 둥글게 */
   box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
   box-sizing: border-box;
@@ -57,7 +57,7 @@
   scrollbar-width: thin;
 }
 .qi-scroll::-webkit-scrollbar { height: 4px; }
-.qi-scroll::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+.qi-scroll::-webkit-scrollbar-thumb { background: var(--nc-hover, #ddd); border-radius: 2px; }
 .qi-scroll::-webkit-scrollbar-track { background: transparent; }
 .qi-wrap.qi-collapsed .qi-scroll { display: none; }
 
@@ -114,7 +114,7 @@
   display: flex;
   flex-direction: column;
   padding-left: 10px;
-  border-left: 1px solid #f0f0f0;
+  border-left: 1px solid var(--nc-line, #f0f0f0);
   overflow: hidden;
 }
 /* 11차: 빨간 점 -> 확성기 SVG(currentColor라 헤더 글자색을 그대로 따라감) */
@@ -129,7 +129,7 @@
   padding: 4px 0; /* 폰트가 커진 만큼 줄간격도 살짝 늘림 */
   font-size: 13px; /* 2026-07-18: 10.5px -> 13px, 폰트가 너무 작다는 피드백 */
   font-weight: 500;
-  color: #4b5563;
+  color: var(--nc-ink, #4b5563);
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -139,28 +139,28 @@
 .qi-news-market-kospi {
   flex: 0 0 auto;
   font-size: 10px; font-weight: 700;
-  color: #2563eb; background: #eff6ff;
+  color: #2563eb; background: var(--nc-hover, #eff6ff);
   padding: 1px 5px; border-radius: 7px;
 }
 .qi-news-market-kosdaq {
   flex: 0 0 auto;
   font-size: 10px; font-weight: 700;
-  color: #16a34a; background: #f0fdf4;
+  color: #16a34a; background: var(--nc-hover, #f0fdf4);
   padding: 1px 5px; border-radius: 7px;
 }
 /* 10차: 공시가 비어 네이버 뉴스 헤드라인으로 폴백했을 때 붙는 회색 "뉴스" 뱃지 */
 .qi-news-market-news {
   flex: 0 0 auto;
   font-size: 10px; font-weight: 700;
-  color: #64748b; background: #f1f5f9;
+  color: var(--nc-sub, #64748b); background: var(--nc-panel, #f1f5f9);
   padding: 1px 5px; border-radius: 7px;
 }
 .qi-news-corp {
   flex: 0 0 auto;
-  font-size: 11.5px; font-weight: 700; color: #555;
+  font-size: 11.5px; font-weight: 700; color: var(--nc-ink, #555);
 }
 .qi-news-loading {
-  color: #999; font-size: 13px;
+  color: var(--nc-mute, #999); font-size: 13px;
 }
 
 /* (10차: 좌우 화살표 페이징 버튼(.qi-page-btn)은 전체가 한 화면에 들어가게 되면서 제거) */
@@ -178,8 +178,8 @@
   flex: 0 0 auto;
   padding: 1px 4px;
   border-radius: 5px;
-  background: #eef2ef;
-  color: #607067;
+  background: var(--nc-panel, #eef2ef);
+  color: var(--nc-sub, #607067);
   font-size: 8.5px;
   line-height: 1.4;
   white-space: nowrap;
@@ -223,7 +223,7 @@ html.dark .qi-card-group {
 
 .qi-card-label {
   font-weight: 700;
-  color: #1f2937; /* 13차: #888 -> 검정 계열(사용자 요청) */
+  color: var(--nc-strong, #1f2937); /* 13차: #888 -> 검정 계열(사용자 요청) */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -232,7 +232,7 @@ html.dark .qi-card-group {
 
 .qi-card-status {
   font-weight: 600;
-  color: #aaa;
+  color: var(--nc-mute, #aaa);
   white-space: nowrap;
   flex: 0 0 auto;
 }
@@ -249,7 +249,7 @@ html.dark .qi-card-group {
 .qi-card-price {
   /* 10차: 700 -> 500 (사용자 피드백: "숫자를 저렇게 굵게 할 필요 없어") */
   font-weight: 500;
-  color: #4b5563;
+  color: var(--nc-ink, #4b5563);
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -257,7 +257,7 @@ html.dark .qi-card-group {
 
 .qi-card-change {
   font-weight: 600;
-  color: #888;
+  color: var(--nc-mute, #888);
   white-space: nowrap;
 }
 
@@ -268,7 +268,7 @@ html.dark .qi-card-group {
 
 .qi-pos { color: var(--num-up); }
 .qi-neg { color: var(--num-down); }
-.qi-zero { color: #888; }
+.qi-zero { color: var(--nc-mute, #888); }
 
 /* 스크롤 영역 밖 컨트롤 - 카드가 몇 개든, 얼마나 스크롤됐든 항상 같은 자리(오른쪽 끝).
    margin-left:auto가 없으면 접혔을 때(.qi-scroll이 display:none) 남은 flex 아이템이
@@ -283,7 +283,7 @@ html.dark .qi-card-group {
   justify-content: center;
   gap: 4px;
   padding-left: 6px; /* 2026-07-18: 10px -> 6px, 버튼 영역이 너무 넓다는 피드백 */
-  border-left: 1px solid #f0f0f0;
+  border-left: 1px solid var(--nc-line, #f0f0f0);
 }
 
 /* (12차: "전체 지수보기" 링크(.qi-all-link) 삭제 - 사용자 요청) */
@@ -310,7 +310,7 @@ html.dark .qi-card-group {
   cursor: pointer;
   white-space: nowrap;
 }
-.qi-pop-item:hover { background: #f2f2f2; }
+.qi-pop-item:hover { background: var(--nc-panel, #f2f2f2); }
 .qi-pop-item input { cursor: pointer; }
 /* 참고: 그리드는 JS에서 항상 8칸(4x2)을 채워 넣는데, 여기서 2칸(2x2=4칸)으로 줄이면
    나머지 4칸은 화면 밖으로 넘쳐 overflow:hidden에 가려진다(에러는 아니지만 일부 지수가
@@ -402,7 +402,7 @@ html.dark .qi-grid { background-image: none !important; }
   grid-template-rows: auto auto;
   gap: 5px;
   align-content: center;
-  border-left: 1px solid #eceeed;
+  border-left: 1px solid var(--nc-line, #eceeed);
   border-radius: 0;
   cursor: default;
 }

@@ -1,6 +1,6 @@
 /* 자동매매(소유자 전용) 화면 스타일. #auto-trader 안쪽만. 상승 빨강·하락 파랑 외에 장식색을 쓰지 않는다. */
 #auto-trader { --at-ink: rgb(var(--np-ink, 26, 26, 26)); --at-mute: rgba(var(--np-ink, 26, 26, 26), .55); --at-line: rgba(var(--np-ink, 26, 26, 26), .12);
-  --at-up: #d24f45; --at-down: #1261c4; min-width: 0; color: var(--at-ink); font-family: var(--font-ui, system-ui, sans-serif); }
+  --at-up: var(--nc-up, #d24f45); --at-down: var(--nc-down, #1261c4); min-width: 0; color: var(--at-ink); font-family: var(--font-ui, system-ui, sans-serif); }
 html.dark #auto-trader { --at-up: var(--dk-up); --at-down: var(--dk-down); }
 #auto-trader .at-card { margin: 0 0 14px; padding: 16px 18px; border: 1px solid var(--at-line); border-radius: 12px; background: var(--np-paper, #fff); }
 #auto-trader h2 { margin: 0; font: 400 26px/1.3 var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); color: var(--at-ink) !important; }
@@ -38,7 +38,7 @@ html.dark #auto-trader { --at-up: var(--dk-up); --at-down: var(--dk-down); }
 }
 
 /* ── 운영센터 레이아웃 (2026-10-11, docs/mockups/quant-console.html 시안) ── */
-#auto-trader { --at-panel: #fff; --at-warn: #b45309; --at-ok: #1a7f4b; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+#auto-trader { --at-panel: var(--nc-card, #fff); --at-warn: #b45309; --at-ok: #1a7f4b; font-variant-numeric: tabular-nums; font-size: 13.5px; }
 html.dark #auto-trader { --at-panel: var(--dk-card); --at-warn: #f0b35c; --at-ok: #5fcf8f; }
 #auto-trader .at-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 10px 0 12px; border-bottom: 1px solid var(--at-ink); }
 #auto-trader .at-brand { font: 400 20px/1.3 var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); margin-right: 4px; }
@@ -314,9 +314,9 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 .at-modal p { margin: 0; font-size: 13px; line-height: 1.5; }
 .at-modal input[type=number] { width: 90px; height: 32px; padding: 0 8px; border: 1px solid var(--at-line, #ddd); border-radius: 8px; font: inherit; }
 .at-modal-act { display: flex; justify-content: flex-end; gap: 8px; }
-#auto-trader .at-mini.is-sell:not(:disabled) { border-color: #86AEE1; color: #3C6FB5; }
+#auto-trader .at-mini.is-sell:not(:disabled) { border-color: #86AEE1; color: var(--nc-down, #3C6FB5); }
 #auto-trader .at-mini:disabled { opacity: .45; cursor: not-allowed; }
-.at-modal .at-mini { padding: 6px 14px; border: 1px solid #ccc; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; font-size: 12.5px; font-weight: 600; }
+.at-modal .at-mini { padding: 6px 14px; border: 1px solid var(--nc-line, #ccc); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; font-size: 12.5px; font-weight: 600; }
 .at-modal .at-ctl-btn { padding: 6px 16px; border: 1px solid #86AEE1; border-radius: 8px; background: #86AEE1; color: #fff; cursor: pointer; font-size: 12.5px; font-weight: 700; }
 .at-modal .at-ctl-btn:disabled { opacity: .45; cursor: not-allowed; }
 .at-modal .at-warn-text { color: #C0392B; }
@@ -332,7 +332,7 @@ html.dark #auto-trader .at-month-table th { background: var(--dk-panel); }
 #auto-trader .at-acct-chip { padding: 5px 14px; border: 1px solid var(--at-line); border-radius: 999px; background: var(--at-panel); font: inherit; font-size: 13px; font-weight: 600; color: var(--at-mute); cursor: pointer; white-space: nowrap; }
 #auto-trader .at-acct-chip:hover { color: var(--at-ink); }
 #auto-trader .at-acct-chip.is-on { background: var(--at-ink); border-color: var(--at-ink); color: var(--at-panel); font-weight: 700; }
-#auto-trader .at-mini.is-buy:not(:disabled) { border-color: #E8A39E; color: #B5483F; }
+#auto-trader .at-mini.is-buy:not(:disabled) { border-color: #E8A39E; color: var(--nc-up, #B5483F); }
 
 #auto-trader .at-kpi.at-kpi-one { grid-template-columns: minmax(0, 320px); margin: 12px 0 0; }
 
@@ -378,7 +378,7 @@ html.dark body #auto-trader .at-table.at-bal td.is-kosdaq b { color: var(--at-ko
 .at-modal.at-bracket-modal label { display: grid; gap: 5px; font-size: 13px; }
 .at-modal.at-bracket-modal input[type=number] { box-sizing: border-box; width: 100%; }
 /* 확인창은 #auto-trader 밖(body)에 붙어 다크 변수를 받지 못한다 */
-html.dark .at-modal { --at-ink: #f1f4f8; --at-line: rgba(255, 255, 255, .22); }
+html.dark .at-modal { --at-ink: var(--nd-ink, #f1f4f8); --at-line: rgba(255, 255, 255, .22); }
 @media (max-width: 900px) {
   #auto-trader .at-hts { grid-template-columns: minmax(0, 1fr); }
   #auto-trader .at-hts-side { order: -1; }
@@ -436,7 +436,7 @@ html.dark.at-order-popup #auto-trader { background: var(--dk-bg, #1a1a1a); }
 #auto-trader .at-vault { --v: #a87f3a; --glow: #ffcf73; }
 #auto-trader .at-vault.is-denied { --v: #e5343d; --glow: #ff2f2f; }
 #auto-trader .at-vault.is-ok { --v: #b8892f; --glow: #fff0b8; }
-#auto-trader .at-vault-wrap { margin: -12px -8px 18px; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: #0a0704; }
+#auto-trader .at-vault-wrap { margin: -12px -8px 18px; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--nc-accent, #0a0704); }
 #auto-trader .at-vault-svg { display: block; width: 100%; height: 100%; }
 #auto-trader .at-vault-svg .v-frame { fill: none; stroke-width: 9; }
 #auto-trader .at-vault-svg .v-plate { stroke: #c9a45a; stroke-width: 1.2; }

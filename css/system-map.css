@@ -12,7 +12,7 @@ html.dark #system-map {
   --sm-api: #8D8365; --sm-oracle: #4F8A82; --sm-google: #7A72A0; --sm-front: #99795C; --sm-dev: #69757B; --sm-ext: #6D6B66;
   --sm-data: #5CC4BC; --sm-store: #D9A94E; --sm-deploy: #A99BE0; --sm-control: #DB8DB3;
   --sm-ok: #5FC28A; --sm-warn: #F0B84A; --sm-bad: #F07A70; --sm-off: #7C8187;
-  --sm-ok-bg: #20352A; --sm-ok-ink: #8FDDAF; --sm-warn-bg: #3A3018; --sm-warn-ink: #F3CC78; --sm-bad-bg: #40231F; --sm-bad-ink: #F3A79F;
+  --sm-ok-bg: var(--nd-hover, #20352A); --sm-ok-ink: #8FDDAF; --sm-warn-bg: var(--nd-hover, #3A3018); --sm-warn-ink: #F3CC78; --sm-bad-bg: var(--nd-inner, #40231F); --sm-bad-ink: #F3A79F;
 }
 #system-map p { margin: 0; }
 #system-map h3 { margin: 0; font-family: var(--font-serif); font-size: var(--ui-section-size, 17px); font-weight: 700; }

@@ -7,10 +7,10 @@
 
 :root {
   --he-gap: 16px;
-  --he-ink: #111418;
-  --he-sub: #5F6B7A;
+  --he-ink: var(--nc-strong, #111418);
+  --he-sub: var(--nc-sub, #5F6B7A);
   --he-latest: #0E3B30;           /* 진녹색 - 강조색 #075759 계열 */
-  --he-latest-line: #075759;
+  --he-latest-line: var(--nc-accent, #075759);
   --he-new-bg: #C7F36B;
   --he-new-fg: #10301F;
   --he-card-radius: 20px;
@@ -135,7 +135,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-m
   transition: background-color .15s, border-color .15s;
 }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill :is(span, i) { font: inherit; font-style: normal; color: inherit; }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill:hover { background: #2A3038; border-color: #2A3038; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill:hover { background: var(--nc-accent, #2A3038); border-color: #2A3038; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-page {
   min-width: 64px;
   margin: 0 4px 0 0;
@@ -260,7 +260,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card :is(.btn-share, .btn-read):hover { background: rgba(17, 20, 24, .05); }
 
 /* 분류 칩: 글의 기존 태그가 있을 때만 js가 만든다 */
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font: 700 11px/1 var(--font-ui); background: #EEF1F4; color: #374151; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font: 700 11px/1 var(--font-ui); background: var(--nc-panel, #EEF1F4); color: var(--nc-strong, #374151); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--kr { background: #E3EEFF; color: #1D4ED8; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--us { background: #FFEBD9; color: #9A3D07; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--issue { background: #EEE7FB; color: #5B32A8; }
@@ -288,7 +288,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
   color: #fff;
   font-size: 12px;
 }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .btn-read { height: 44px; padding: 0 18px; background: #fff; color: var(--he-latest); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .btn-read { height: 44px; padding: 0 18px; background: var(--nc-card, #fff); color: var(--he-latest); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest :is(.btn-share, .btn-read):hover { background: rgba(255, 255, 255, .88); color: var(--he-latest); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .he-rise { display: none; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-rise { display: block; }
@@ -322,7 +322,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-fo
 }
 html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid::-webkit-scrollbar { display: none; }
 html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card {
-  --lc-ink: #1D1D1B;
+  --lc-ink: var(--nc-strong, #1D1D1B);
   position: relative;
   display: flex;
   flex-direction: column;

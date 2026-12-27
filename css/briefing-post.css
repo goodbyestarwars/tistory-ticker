@@ -12,10 +12,10 @@
 :root {
   --read-text: 24px;
   --read-body: #484848;
-  --read-sub: #767676;
+  --read-sub: var(--nc-sub, #767676);
   --read-strong: #000;
-  --read-panel: #FAF8F3; /* 2026-12-24 사용자 지시: 표 머리·상자의 옅은 청록 대신 */
-  --read-rule: #e5e5e5;
+  --read-panel: var(--nc-panel, #FAF8F3); /* 2026-12-24 사용자 지시: 표 머리·상자의 옅은 청록 대신 */
+  --read-rule: var(--nc-line, #e5e5e5);
   --read-gap: 1em;
   --read-line: 1.8;
   --read-tracking: -.01em;
@@ -46,7 +46,7 @@
 .contents_style.nine-briefing-post {
   --accent-dark: #075759;
   --ui-glass-panel: var(--read-panel);
-  --ui-border: #ececec;
+  --ui-border: var(--nc-line, #ececec);
   --text-strong: #141414;
   --nbp-body: var(--read-body);
   --nbp-sub: var(--read-sub);
@@ -69,7 +69,7 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) { background: var(-
 }
 .contents_style.nine-briefing-post li { margin-bottom: .4em; }
 .contents_style.nine-briefing-post :is(ul, ol) { margin: 0 0 var(--nbp-gap); }
-.contents_style.nine-briefing-post :is(p, li) :is(b, strong) { font-weight: 600; color: #000; }
+.contents_style.nine-briefing-post :is(p, li) :is(b, strong) { font-weight: 600; color: var(--nc-strong, #000); }
 .contents_style.nine-briefing-post :is(b, strong) { color: var(--text-strong); }
 /* 글머리 동그라미 없음(2026-12-16) */
 .contents_style.nine-briefing-post ul:not(.nbp-qlist, .nbp-toc) { padding-left: 0; list-style: none; }
@@ -86,7 +86,7 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) { background: var(-
   border: 0;
   border-radius: 0;
   background: none;
-  color: #000;
+  color: var(--nc-strong, #000);
   font-weight: 700;
   letter-spacing: -.02em;
   word-break: keep-all;
@@ -126,7 +126,7 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) { background: var(-
 }
 .contents_style.nine-briefing-post :is(ul, ol).nbp-qlist > li { margin: 0; padding: 0; list-style: none; }
 .contents_style.nine-briefing-post :is(ul, ol).nbp-qlist > li::marker { content: none; }
-.contents_style.nine-briefing-post .nbp-qnum { display: inline-block; min-width: 2.4em; color: #000; font-weight: 600; }
+.contents_style.nine-briefing-post .nbp-qnum { display: inline-block; min-width: 2.4em; color: var(--nc-strong, #000); font-weight: 600; }
 .contents_style.nine-briefing-post .nbp-box {
   margin: 18px 0;
   padding: 18px 22px;
@@ -155,7 +155,7 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) { background: var(-
   overflow-x: auto;
   border: 0;
   border-radius: var(--ui-radius-card, 14px);
-  background: #fff;
+  background: var(--nc-card, #fff);
 }
 html.dark .contents_style.nine-briefing-post .nbp-table-wrap { background: var(--ui-glass-panel); }
 .contents_style.nine-briefing-post .nbp-table-wrap .nbp-table-wrap { margin: 0; padding: 0; border-radius: 0; background: none; }
@@ -248,7 +248,7 @@ html.dark .contents_style.nine-briefing-post .nbp-table-wrap { background: var(-
 /* 기본(목차 없는 글·1000px 이하): 읽기 폭 1000px 가운데. 관심종목 서랍이 열리면 남은 폭 가운데. */
 .post-single:has(.contents_style.nine-briefing-post) { width: 100%; min-width: 0; max-width: 1000px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
 body:has(.contents_style.nine-briefing-post) .post-single-title { font-size: clamp(30px, 3.6vw, 44px); font-weight: 700; line-height: 1.45; letter-spacing: -.025em; }
-html:not(.dark) body:has(.contents_style.nine-briefing-post) .post-single-title { color: #000; }
+html:not(.dark) body:has(.contents_style.nine-briefing-post) .post-single-title { color: var(--nc-strong, #000); }
 /* 글 위 '이 글에서 언급된 종목' 상자는 마켓 브리핑 글에서 숨김 */
 .post-single-body:has(> .contents_style.nine-briefing-post) > .ticker-mentioned-box { display: none; }
 
@@ -266,15 +266,15 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) .post-single-title 
   .contents_style.nine-briefing-post .nbp-aside::-webkit-scrollbar { display: none; }
   .contents_style.nine-briefing-post .nbp-aside p.nbp-aside-title {
     margin: 0 0 40px;
-    color: #000;
+    color: var(--nc-strong, #000);
     font-size: var(--read-title);
     font-weight: 400;
     line-height: 1.5;
     letter-spacing: -.03em;
   }
   .contents_style.nine-briefing-post .nbp-toc { margin: 0; padding: 0; list-style: none; }
-  .contents_style.nine-briefing-post .nbp-toc li { margin: 0; padding: 0; border-top: 1px solid #e5e5e5; font-size: 0; line-height: 0; list-style: none; }
-  .contents_style.nine-briefing-post .nbp-toc li:last-child { border-bottom: 1px solid #e5e5e5; }
+  .contents_style.nine-briefing-post .nbp-toc li { margin: 0; padding: 0; border-top: 1px solid var(--nc-line, #e5e5e5); font-size: 0; line-height: 0; list-style: none; }
+  .contents_style.nine-briefing-post .nbp-toc li:last-child { border-bottom: 1px solid var(--nc-line, #e5e5e5); }
   .contents_style.nine-briefing-post .nbp-toc li::marker { content: none; }
   .contents_style.nine-briefing-post .nbp-toc a {
     display: block;
@@ -287,8 +287,8 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) .post-single-title 
     text-decoration: none;
     transition: color .2s;
   }
-  .contents_style.nine-briefing-post .nbp-toc a:hover { color: #767676; }
-  .contents_style.nine-briefing-post .nbp-toc li.is-on a { color: #000; }
+  .contents_style.nine-briefing-post .nbp-toc a:hover { color: var(--nc-sub, #767676); }
+  .contents_style.nine-briefing-post .nbp-toc li.is-on a { color: var(--nc-strong, #000); }
   .contents_style.nine-briefing-post .nbp-sec { padding: 0 0 var(--read-section-gap); }
   .contents_style.nine-briefing-post .nbp-sec > :first-child { margin-top: 0; }
   /* 본문 안 단락 제목은 18px 라벨 */
@@ -298,7 +298,7 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) .post-single-title 
     padding: 0;
     border: 0;
     background: none;
-    color: #000;
+    color: var(--nc-strong, #000);
     font-size: var(--read-h2);
     line-height: 1.5;
     letter-spacing: 0;
@@ -315,7 +315,7 @@ html:not(.dark) body:has(.contents_style.nine-briefing-post) .post-single-title 
     margin: 56px 0 16px;
     padding: 0;
     border: 0;
-    color: #000;
+    color: var(--nc-strong, #000);
     font-size: 18px;
     line-height: 1.5;
     letter-spacing: 0;

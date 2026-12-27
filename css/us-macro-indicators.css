@@ -1,29 +1,29 @@
-:is(#us-macro-indicators, .sc-econ-results) { font-family: var(--font-ui, "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif); color: #111827; }
+:is(#us-macro-indicators, .sc-econ-results) { font-family: var(--font-ui, "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif); color: var(--nc-strong, #111827); }
 :is(#us-macro-indicators, .sc-econ-results) .umi { padding: 4px 0 18px; }
 :is(#us-macro-indicators, .sc-econ-results) .umi-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 0; }
 :is(#us-macro-indicators, .sc-econ-results) h2 { margin: 0 0 5px; font-size: 20px; }
-:is(#us-macro-indicators, .sc-econ-results) p { margin: 0; color: #64748b; font-size: 13px; line-height: 1.55; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-refresh { min-height: 32px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; color: #334155; font: 700 12px/1 var(--font-ui, sans-serif); cursor: pointer; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-refresh:hover { border-color: #111; color: #111; }
+:is(#us-macro-indicators, .sc-econ-results) p { margin: 0; color: var(--nc-sub, #64748b); font-size: 13px; line-height: 1.55; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-refresh { min-height: 32px; padding: 0 12px; border: 1px solid var(--nc-line, #cbd5e1); border-radius: 5px; background: var(--nc-card, #fff); color: var(--nc-strong, #334155); font: 700 12px/1 var(--font-ui, sans-serif); cursor: pointer; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-refresh:hover { border-color: #111; color: var(--nc-strong, #111); }
 :is(#us-macro-indicators, .sc-econ-results) .umi-refresh:disabled { opacity: .55; cursor: wait; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-card { min-width: 0; padding: 15px; border: 1px solid #dbe4ef; border-radius: 8px; background: #fff; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-card { min-width: 0; padding: 15px; border: 1px solid var(--nc-line, #dbe4ef); border-radius: 8px; background: var(--nc-card, #fff); }
 :is(#us-macro-indicators, .sc-econ-results) .umi-card--primary { border: 2px solid #1261c4; box-shadow: 0 8px 20px rgba(18,97,196,.10); }
-:is(#us-macro-indicators, .sc-econ-results) .umi-card--fomc { background: #f5f9ff; border-color: #c9d9ef; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-card small, :is(#us-macro-indicators, .sc-econ-results) .umi-card span, :is(#us-macro-indicators, .sc-econ-results) .umi-card i { display: block; color: #64748b; font-size: 12px; line-height: 1.5; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-card--fomc { background: var(--nc-panel, #f5f9ff); border-color: #c9d9ef; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-card small, :is(#us-macro-indicators, .sc-econ-results) .umi-card span, :is(#us-macro-indicators, .sc-econ-results) .umi-card i { display: block; color: var(--nc-sub, #64748b); font-size: 12px; line-height: 1.5; }
 :is(#us-macro-indicators, .sc-econ-results) .umi-card strong { display: block; margin-top: 5px; font-size: 14px; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-card b { display: block; margin: 12px 0 5px; color: #173b66; font-size: 20px; font-variant-numeric: tabular-nums; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-card b { display: block; margin: 12px 0 5px; color: var(--nc-strong, #173b66); font-size: 20px; font-variant-numeric: tabular-nums; }
 :is(#us-macro-indicators, .sc-econ-results) .umi-card--primary b { color: var(--num-down); }
-:is(#us-macro-indicators, .sc-econ-results) .umi-reading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; padding:8px; border:1px solid #e7edf5; border-radius:5px; background:#f8fafc; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-reading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; padding:8px; border:1px solid var(--nc-line, #e7edf5); border-radius:5px; background:var(--nc-panel, #f8fafc); }
 :is(#us-macro-indicators, .sc-econ-results) .umi-reading > span { min-width:0; font-size:10.5px; line-height:1.35; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-reading > span b { display:block; margin:2px 0 0; color:#334155; font-size:12px; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-reading > span b { display:block; margin:2px 0 0; color:var(--nc-strong, #334155); font-size:12px; }
 :is(#us-macro-indicators, .sc-econ-results) .umi-mini-chart { flex:0 0 120px; width:120px; height:32px; overflow:visible; }
 :is(#us-macro-indicators, .sc-econ-results) .umi-mini-chart polyline { fill:none; stroke:#2878cc; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 :is(#us-macro-indicators, .sc-econ-results) .umi-mini-chart circle { fill:#2878cc; stroke:#fff; stroke-width:1.4; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-card i { margin-top: 8px; color: #94a3b8; font-size: 11px; font-style: normal; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-card i b { display:inline; margin:0; color:#64748b; font-size:11px; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-impact { display: grid; gap: 7px; margin-top: 12px; padding: 10px 11px; border-radius: 7px; background: #f8fafc; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-card i { margin-top: 8px; color: var(--nc-mute, #94a3b8); font-size: 11px; font-style: normal; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-card i b { display:inline; margin:0; color:var(--nc-sub, #64748b); font-size:11px; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-impact { display: grid; gap: 7px; margin-top: 12px; padding: 10px 11px; border-radius: 7px; background: var(--nc-panel, #f8fafc); }
 :is(#us-macro-indicators, .sc-econ-results) .umi-impact p { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; font-size: 12px; line-height: 1.55; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-impact em { color: #334155; font-size: 11px; font-style: normal; font-weight: 600; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-impact em { color: var(--nc-strong, #334155); font-size: 11px; font-style: normal; font-weight: 600; }
 :is(#us-macro-indicators, .sc-econ-results) .umi-impact span { font-size: 12px; }
 html.dark :is(#us-macro-indicators, .sc-econ-results) .umi-impact { background: var(--dk-card); }
 html.dark :is(#us-macro-indicators, .sc-econ-results) .umi-impact em { color: var(--dk-text); }
@@ -48,9 +48,9 @@ html.dark :is(#us-macro-indicators, .sc-econ-results) .umi-refresh { background:
 :is(#us-macro-indicators, .sc-econ-results) .umi-mini-chart .umi-glow-ring { fill-opacity:.2; stroke:none; }
 
 /* 2026-10-12: 표 형식으로 바뀌며 FOMC 카드는 한 줄 안내로 줄였다. */
-:is(#us-macro-indicators, .sc-econ-results) .umi-fomc { margin: 0 0 12px; padding: 8px 0; border-top: 1px solid rgba(17,17,17,.13); border-bottom: 1px solid rgba(17,17,17,.13); font-size: 13px; line-height: 1.5; color: #374151; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-fomc b { display: inline; margin: 0; color: #111827; font-size: 13px; }
-:is(#us-macro-indicators, .sc-econ-results) .umi-fomc span { margin-left: 8px; color: #64748b; font-size: 12px; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-fomc { margin: 0 0 12px; padding: 8px 0; border-top: 1px solid rgba(17,17,17,.13); border-bottom: 1px solid rgba(17,17,17,.13); font-size: 13px; line-height: 1.5; color: var(--nc-strong, #374151); }
+:is(#us-macro-indicators, .sc-econ-results) .umi-fomc b { display: inline; margin: 0; color: var(--nc-strong, #111827); font-size: 13px; }
+:is(#us-macro-indicators, .sc-econ-results) .umi-fomc span { margin-left: 8px; color: var(--nc-sub, #64748b); font-size: 12px; }
 html.dark :is(#us-macro-indicators, .sc-econ-results) .umi-fomc { border-color: var(--dk-line); color: var(--dk-text); }
 html.dark :is(#us-macro-indicators, .sc-econ-results) .umi-fomc b { color: var(--dk-text); }
 html.dark :is(#us-macro-indicators, .sc-econ-results) .umi-fomc span { color: var(--dk-sub); }

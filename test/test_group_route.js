@@ -43,7 +43,7 @@ function boot(pathname, search, withRoute) {
   [['/page/market-temp', '?view=stocks&heatmap=us', '/page/stock?view=top&heatmap=us'], ['/page/foreign-flow', '?code=005930&name=a', '/page/stock?view=analysis&code=005930&name=a'], ['/page/pattern-scan', '', '/page/stock?view=scanner'],
     ['/page/pattern-scan', '?view=auto', '/page/stock?view=scanner&menu=auto'], ['/pages/strategy-search/', '', '/page/stock?view=strategy'], ['/page/stock-search', '?tool=index-compare', '/page/stock?view=compare'],
     ['/page/stock-search', '?market=us', '/page/stock?view=quote&market=us'], ['/page/stock-search', '?tool=independent-chart&popup=1&code=005930', '/page/tools?view=chart&popup=1&code=005930'],
-    ['/page/auto-trader', '?order=buy&code=005930', '/page/admin?view=account&order=buy&code=005930'], ['/page/auto-trader', '?view=system-map', '/page/admin?view=system'], ['/page/auto-trader', '?view=system-health', '/page/admin?view=system&tab=detail'],
+    ['/page/auto-trader', '?order=buy&code=005930', '/page/admin?view=account&order=buy&code=005930'], ['/page/auto-trader', '?view=system-map', '/page/admin?view=system'], ['/page/auto-trader', '?view=site-colors', '/page/admin?view=colors'], ['/page/auto-trader', '?view=system-health', '/page/admin?view=system&tab=detail'],
     ['/page/auto-trader', '?view=system-health&tab=clean', '/page/admin?view=system&tab=clean']].forEach(([p, q, want]) => {
     assert.strictEqual(mod(p, q), want, p + q);
     const u = new URL(want, 'https://x.test');
@@ -60,11 +60,11 @@ function boot(pathname, search, withRoute) {
     ['/page/stock', '?view=compare', '/page/stock-search', 'tool=index-compare', 'stock-search'], ['/page/stock', '?view=quote&code=US:AAPL', '/page/stock-search', 'code=US%3AAAPL', 'stock-search'],
     ['/page/stock', '?view=quote&tool=independent-chart', '/page/stock-search', '', 'stock-search'],
     ['/page/tools', '?view=chart&popup=1&code=005930', '/page/stock-search', 'popup=1&code=005930&tool=independent-chart', 'chart'],
-    ['/page/admin', '', '/page/auto-trader', '', 'autotrader'], ['/page/admin', '?view=system', '/page/auto-trader', 'view=system-map', '@admin'],
+    ['/page/admin', '', '/page/auto-trader', '', 'autotrader'], ['/page/admin', '?view=system', '/page/auto-trader', 'view=system-map', '@admin'], ['/page/admin', '?view=colors', '/page/auto-trader', 'view=site-colors', '@admin'],
     ['/page/admin', '?view=system&tab=detail', '/page/auto-trader', 'view=system-health', '@admin'], ['/page/admin', '?view=system&tab=clean', '/page/auto-trader', 'tab=clean&view=system-health', '@admin']]
     .forEach(([p, q, target, want, key]) => { assert.strictEqual(r(p, q), target, p + q); assert.strictEqual(query(p, q).toString(), want, p + q); assert.strictEqual(s(p, q), key, p + q); });
   assert.strictEqual(query('/page/stock-search', '?tool=index-compare').toString(), 'tool=index-compare');
-  ['/page/stock?view=analysis', '/page/stock?view=scanner', '/page/tools', '/page/admin', '/page/admin?view=system'].forEach((h) => assert(!win.NineAccess.allowsHref(h), h));
+  ['/page/stock?view=analysis', '/page/stock?view=scanner', '/page/tools', '/page/admin', '/page/admin?view=system', '/page/admin?view=colors'].forEach((h) => assert(!win.NineAccess.allowsHref(h), h));
   // 화면 안 탭 전환: 새 주소에서는 새 형식으로, 옛 주소에서는 옛 형식으로 남긴다
   const put = (p, q, set) => { const t = boot(p, q, true); const u = t.win.NineRoute.query(); set(u); t.win.NineRoute.writeQuery(u); return t.win.shown; };
   assert.strictEqual(put('/page/stock', '?view=scanner', (u) => u.set('view', 'auto')), '/page/stock?view=scanner&menu=auto');

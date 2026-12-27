@@ -21,7 +21,7 @@
   height: 14px;
   border-radius: 50%;
   object-fit: contain;
-  background: rgb(255, 254, 252);
+  background: var(--nc-card, rgb(255, 254, 252));
 }
 
 .ticker-badge.ticker-up {
@@ -33,7 +33,7 @@
   background: rgba(18, 97, 196, 0.08);
 }
 .ticker-badge.ticker-flat {
-  color: #6b7280;
+  color: var(--nc-sub, #6b7280);
   background: rgba(107, 114, 128, 0.08);
 }
 
@@ -80,7 +80,7 @@
   height: 18px;
   border-radius: 50%;
   object-fit: contain;
-  background: rgb(255, 254, 252);
+  background: var(--nc-card, rgb(255, 254, 252));
 }
 
 .ticker-tooltip-link {
@@ -107,15 +107,15 @@
   gap: 8px;
   margin: 0 0 20px;
   padding: 10px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--nc-line, #e2e8f0);
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--nc-panel, #f8fafc);
 }
 
 .ticker-mentioned-title {
   font-size: 12.5px;
   font-weight: 700;
-  color: #6b7280;
+  color: var(--nc-sub, #6b7280);
   margin-right: 4px;
   flex-shrink: 0;
 }
@@ -156,9 +156,9 @@ html.dark .post-single-body .ticker-mentioned-title { color: var(--dk-bg) !impor
    카드) 안 배지는 원래 라이트모드 색(진한 톤)을 그대로 !important로 보호만 한다. 뒤의
    .ticker-mentioned-box 규칙이 선택자 특이성이 더 높아 앞 규칙보다 우선 적용된다. */
 html.dark .post-single-body .ticker-badge.ticker-up { color: var(--dk-up) !important; background: rgba(var(--dk-up-rgb),0.14) !important; }
-html.dark .post-single-body .ticker-badge.ticker-down { color: #6fa8e8 !important; background: rgba(111, 168, 232, 0.14) !important; }
+html.dark .post-single-body .ticker-badge.ticker-down { color: var(--nd-down, #6fa8e8) !important; background: rgba(111, 168, 232, 0.14) !important; }
 html.dark .post-single-body .ticker-badge.ticker-name { color: var(--dk-text) !important; background: var(--dk-inner) !important; border-color: var(--dk-line) !important; }
-html.dark .post-single-body .ticker-badge.ticker-flat { color: #b9c0cc !important; background: rgba(185, 192, 204, 0.12) !important; }
+html.dark .post-single-body .ticker-badge.ticker-flat { color: var(--nd-sub, #b9c0cc) !important; background: rgba(185, 192, 204, 0.12) !important; }
 
 html.dark .post-single-body .ticker-mentioned-box .ticker-badge.ticker-up { color: var(--num-up) !important; background: rgba(210, 79, 69, 0.10) !important; }
 html.dark .post-single-body .ticker-mentioned-box .ticker-badge.ticker-down { color: var(--num-down) !important; background: rgba(18, 97, 196, 0.10) !important; }

@@ -1,8 +1,8 @@
 /* 시장지표 공용 '표 + 추이 차트' 부품 스타일 (2026-10-12) - js/indicator-board.js
    환율 탭(css/fx-rates.css)과 같은 신문식 표: 카드·둥근 상자·그림자 없이 선과 면으로 구분한다.
    상승 = 빨강, 하락 = 파랑(사이트 공통). 다크모드는 html.dark. 모든 선택자는 .ibd 아래로 한정해 다른 영역에 영향을 주지 않는다. */
-.ibd { min-width:0; margin:0 0 18px; --ibd-ink:13,27,64; --ibd-line:rgba(17,17,17,.13); --ibd-line-strong:rgba(17,17,17,.85);
-  --ibd-sub:#64748b; --ibd-num:#374151; --ibd-up:#d24f45; --ibd-down:#1261c4; --ibd-surface:transparent; --ibd-panel:transparent; --ibd-hover:rgba(var(--ibd-ink),.03); --ibd-selected:rgba(var(--ibd-ink),.02); color:rgb(var(--ibd-ink)); font-family:"Pretendard Variable", Pretendard,"Malgun Gothic",sans-serif; }
+.ibd { min-width:0; margin:0 0 18px; --ibd-ink:var(--nc-strong-rgb, 13,27,64); --ibd-line:rgba(17,17,17,.13); --ibd-line-strong:rgba(17,17,17,.85);
+  --ibd-sub:var(--nc-sub, #64748b); --ibd-num:var(--nc-strong, #374151); --ibd-up:var(--nc-up, #d24f45); --ibd-down:var(--nc-down, #1261c4); --ibd-surface:transparent; --ibd-panel:transparent; --ibd-hover:rgba(var(--ibd-ink),.03); --ibd-selected:rgba(var(--ibd-ink),.02); color:rgb(var(--ibd-ink)); font-family:"Pretendard Variable", Pretendard,"Malgun Gothic",sans-serif; }
 html.dark .ibd { --ibd-ink: var(--dk-ink-rgb); --ibd-line:var(--dk-line); --ibd-line-strong:var(--dk-text);
   --ibd-sub:var(--dk-sub); --ibd-num:var(--dk-text); --ibd-up:var(--dk-up); --ibd-down:var(--dk-down); --ibd-surface:var(--dk-card); --ibd-panel:var(--dk-panel); --ibd-hover:var(--dk-hover); --ibd-selected:var(--dk-active); }
 
@@ -55,7 +55,7 @@ html.dark .ibd { --ibd-ink: var(--dk-ink-rgb); --ibd-line:var(--dk-line); --ibd-
 html.dark .ibd .ibd-dot { fill:var(--dk-bg); }
 .ibd .ibd-hit { fill:transparent; cursor:crosshair; }
 .ibd .ibd-svg [hidden] { display:none; }   /* SVG 요소에는 HTML hidden 속성이 적용되지 않는다 */
-.ibd .ibd-tip { position:absolute; z-index:2; min-width:130px; padding:7px 9px; border:1px solid var(--ibd-line-strong); background:#fff; color:#111; font-size:12px; line-height:1.5; pointer-events:none; }
+.ibd .ibd-tip { position:absolute; z-index:2; min-width:130px; padding:7px 9px; border:1px solid var(--ibd-line-strong); background:var(--nc-card, #fff); color:var(--nc-strong, #111); font-size:12px; line-height:1.5; pointer-events:none; }
 html.dark .ibd .ibd-tip { background:var(--dk-card); color:var(--dk-text); }
 .ibd .ibd-tip[hidden] { display:none; }
 .ibd .ibd-stats { display:flex; margin:8px 0 0; padding:0; border-top:1px solid var(--ibd-line); border-bottom:1px solid var(--ibd-line); }

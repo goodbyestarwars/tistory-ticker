@@ -10,8 +10,8 @@
   --ui-clear-inner-edge: rgba(255,255,255,.94);
   --ui-clear-inner-shade: rgba(65,105,155,.27);
   --ui-clear-filter: blur(4px);
-  --ui-glass-surface: #fff;
-  --ui-glass-panel: #f8f7f4;
+  --ui-glass-surface: var(--nc-card, #fff);
+  --ui-glass-panel: var(--nc-panel, #f8f7f4);
   --ui-glass-filter: none;
   --ui-glass-duration: .2s;
   --ui-glass-hover-lift: -3px;
@@ -41,8 +41,8 @@ html.dark {
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --ui-glass-surface: #fff;
-    --ui-glass-panel: #f8f7f4;
+    --ui-glass-surface: var(--nc-card, #fff);
+    --ui-glass-panel: var(--nc-panel, #f8f7f4);
     --ui-glass-filter: blur(12px) saturate(118%);
   }
   @supports (background: color-mix(in srgb, black, transparent)) {

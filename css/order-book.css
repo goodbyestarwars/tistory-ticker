@@ -5,7 +5,7 @@
 
 #order-book {
   font-family: var(--font-ui, "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif);
-  color: #222;
+  color: var(--nc-strong, #222);
   line-height: 1.5;
   margin: 16px 0;
   max-width: 420px;
@@ -26,7 +26,7 @@
   box-sizing: border-box;
   padding: 9px 10px;
   font-size: 13.5px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--nc-line, #ccc);
   border-radius: 6px;
   outline: none;
 }
@@ -36,7 +36,7 @@
   font-size: 13.5px;
   border: none;
   border-radius: 6px;
-  background: #333;
+  background: var(--nc-accent, #333);
   color: #fff;
   cursor: pointer;
   white-space: nowrap;
@@ -49,8 +49,8 @@
   top: calc(100% + 2px);
   left: 0;
   right: 0;
-  background: rgb(255, 254, 252);
-  border: 1px solid #ccc;
+  background: var(--nc-card, rgb(255, 254, 252));
+  border: 1px solid var(--nc-line, #ccc);
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   z-index: 30;
@@ -66,7 +66,7 @@
   font-size: 13px;
   cursor: pointer;
 }
-:is(#order-book, #usStocksOrderbook) .ob-suggest-item:hover { background: #f2f2f2; }
+:is(#order-book, #usStocksOrderbook) .ob-suggest-item:hover { background: var(--nc-panel, #f2f2f2); }
 
 /* ---- 상태 메시지 ---- */
 :is(#order-book, #usStocksOrderbook) .ob-hint {
@@ -76,9 +76,9 @@
   gap: 10px;
   padding: 32px 12px;
   text-align: center;
-  color: #888;
+  color: var(--nc-mute, #888);
   font-size: 13.5px;
-  border: 1px dashed #ddd;
+  border: 1px dashed var(--nc-line, #ddd);
   border-radius: 10px;
 }
 :is(#order-book, #usStocksOrderbook) .ob-error { color: #c0392b; }
@@ -115,7 +115,7 @@
   height: 16px;
   border-radius: 50%;
   object-fit: contain;
-  background: rgb(255, 254, 252);
+  background: var(--nc-card, rgb(255, 254, 252));
 }
 
 /* ---- 저항/지지/체결강도 HUD (2026-07-27, "호가 전쟁" 개편 - 원래 3D 패널 안에 있던 걸
@@ -123,9 +123,9 @@
 :is(#order-book, #usStocksOrderbook) .ob-hud {
   padding: 10px 14px;
   margin-bottom: 10px;
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--nc-line, #e5e5e5);
   border-radius: 12px;
-  background: rgb(255, 254, 252);
+  background: var(--nc-card, rgb(255, 254, 252));
 }
 :is(#order-book, #usStocksOrderbook) .ob-hud-row {
   display: flex;
@@ -143,7 +143,7 @@
   flex: 1;
   height: 8px;
   border-radius: 999px;
-  background: #f0f0f0;
+  background: var(--nc-hover, #f0f0f0);
   overflow: hidden;
 }
 :is(#order-book, #usStocksOrderbook) .ob-hud-fill {
@@ -161,11 +161,11 @@
   width: 48px;
   text-align: right;
   font-variant-numeric: tabular-nums;
-  color: #555;
+  color: var(--nc-ink, #555);
 }
 :is(#order-book, #usStocksOrderbook) .ob-hud-note {
   font-size: 11.5px;
-  color: #888;
+  color: var(--nc-mute, #888);
   padding: 2px 0 0;
 }
 /* "체결량이 얼마 정도면 뚫을 수 있는지"(2026-07-28 사용자 요청) - 추적 중인 매도벽이
@@ -176,7 +176,7 @@
   color: #b5720f;
   padding: 6px 0 0;
   margin-top: 4px;
-  border-top: 1px dashed #eee;
+  border-top: 1px dashed var(--nc-line, #eee);
 }
 
 :is(#order-book, #usStocksOrderbook) .ob-breakout-note .ob-breakout-sub {
@@ -191,15 +191,15 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-breakout-note .ob-breakout-su
 :is(#order-book, #usStocksOrderbook) .ob-book-provenance {
   margin-top: 5px;
   padding-top: 5px;
-  border-top: 1px dashed #e5e5e5;
+  border-top: 1px dashed var(--nc-line, #e5e5e5);
   font-size: 11px;
   line-height: 1.5;
   overflow-wrap: anywhere;
   white-space: pre-line;   /* 출처·시장 / 수신 시각·상태 두 줄 */
-  color: #5b6572;
+  color: var(--nc-sub, #5b6572);
   font-variant-numeric: tabular-nums;
 }
-html.dark :is(#order-book, #usStocksOrderbook) .ob-book-provenance { color: #b9c5d4 !important; }
+html.dark :is(#order-book, #usStocksOrderbook) .ob-book-provenance { color: var(--nd-sub, #b9c5d4) !important; }
 
 /* 비정상 매물대 배지(2026-09-21) - 매수/매도 잔량 쏠림·특정 호가 벽을 한눈에 보이게 표시 */
 :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge {
@@ -254,7 +254,7 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
 :is(#order-book, #usStocksOrderbook) .ob-milestones-title {
   font-size: 12px;
   font-weight: 700;
-  color: #666;
+  color: var(--nc-sub, #666);
   margin-bottom: 6px;
 }
 :is(#order-book, #usStocksOrderbook) .ob-milestones-list {
@@ -265,21 +265,21 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   flex-direction: column;
   gap: 4px;
   font-size: 12.5px;
-  color: #333;
+  color: var(--nc-ink, #333);
   max-height: 130px;
   overflow-y: auto;
 }
 :is(#order-book, #usStocksOrderbook) .ob-milestone-time {
-  color: #999;
+  color: var(--nc-mute, #999);
   font-size: 11px;
 }
 
 /* ---- 보드 ---- */
 :is(#order-book, #usStocksOrderbook) .ob-board {
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--nc-line, #e5e5e5);
   border-radius: 12px;
   overflow: hidden;
-  background: rgb(255, 254, 252);
+  background: var(--nc-card, rgb(255, 254, 252));
 }
 
 :is(#order-book, #usStocksOrderbook) .ob-header {
@@ -288,11 +288,11 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   flex-wrap: wrap;
   gap: 6px;
   padding: 12px 14px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--nc-line, #eee);
 }
 :is(#order-book, #usStocksOrderbook) .ob-header .ob-icon { width: 20px; height: 20px; }
 :is(#order-book, #usStocksOrderbook) .ob-header-name { font-size: 15px; font-weight: 700; }
-:is(#order-book, #usStocksOrderbook) .ob-header-code { font-size: 12px; color: #9ca3af; }
+:is(#order-book, #usStocksOrderbook) .ob-header-code { font-size: 12px; color: var(--nc-mute, #9ca3af); }
 :is(#order-book, #usStocksOrderbook) .ob-header-price { margin-left: auto; font-size: 16px; font-weight: 700; }
 :is(#order-book, #usStocksOrderbook) .ob-header-change { font-size: 12px; }
 
@@ -301,8 +301,8 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   padding: 10px 14px 12px;
-  border-bottom: 1px solid #eee;
-  background: #fcfcfd;
+  border-bottom: 1px solid var(--nc-line, #eee);
+  background: var(--nc-panel, #fcfcfd);
 }
 :is(#order-book, #usStocksOrderbook) .ob-summary-item {
   min-width: 0;
@@ -310,15 +310,15 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   flex-direction: column;
   gap: 3px;
   padding: 8px 9px;
-  border: 1px solid #eceef1;
+  border: 1px solid var(--nc-line, #eceef1);
   border-radius: 8px;
-  background: rgb(255, 254, 252);
+  background: var(--nc-card, rgb(255, 254, 252));
   font-size: 11px;
-  color: #8a9099;
+  color: var(--nc-mute, #8a9099);
 }
 :is(#order-book, #usStocksOrderbook) .ob-summary-item b {
   overflow: hidden;
-  color: #333;
+  color: var(--nc-ink, #333);
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -361,7 +361,7 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
 :is(#order-book, #usStocksOrderbook) .ob-bar-wrap {
   position: relative;
   height: 14px;
-  background: #f4f4f5;
+  background: var(--nc-panel, #f4f4f5);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -384,9 +384,9 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   text-align: center;
   font-size: 16px;
   font-weight: 800;
-  background: #f7f7f8;
-  border-top: 1px solid #eee;
-  border-bottom: 1px solid #eee;
+  background: var(--nc-panel, #f7f7f8);
+  border-top: 1px solid var(--nc-line, #eee);
+  border-bottom: 1px solid var(--nc-line, #eee);
 }
 :is(#order-book, #usStocksOrderbook) .ob-current-row.ob-up { color: var(--num-up); }
 :is(#order-book, #usStocksOrderbook) .ob-current-row.ob-down { color: var(--num-down); }
@@ -405,20 +405,20 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   align-items: baseline;
   gap: 8px;
   font-size: 12px;
-  color: #666;
+  color: var(--nc-sub, #666);
   margin-bottom: 6px;
   font-variant-numeric: tabular-nums;
 }
 :is(#order-book, #usStocksOrderbook) .ob-footer-side { white-space: nowrap; }
 :is(#order-book, #usStocksOrderbook) .ob-footer-side b { font-size: 14px; font-weight: 700; }
 :is(#order-book, #usStocksOrderbook) .ob-footer-side.ob-ask-text { text-align: right; }
-:is(#order-book, #usStocksOrderbook) .ob-footer-mid { color: #8a8f98; font-size: 11px; }
+:is(#order-book, #usStocksOrderbook) .ob-footer-mid { color: var(--nc-mute, #8a8f98); font-size: 11px; }
 :is(#order-book, #usStocksOrderbook) .ob-footer-bar {
   display: flex;
   height: 8px;
   border-radius: 999px;
   overflow: hidden;
-  background: #f0f0f0;
+  background: var(--nc-hover, #f0f0f0);
 }
 :is(#order-book, #usStocksOrderbook) .ob-footer-bar-ask { background: #9dbbe0; }
 :is(#order-book, #usStocksOrderbook) .ob-footer-bar-bid { background: #e7aaa5; }
@@ -426,7 +426,7 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
 /* ---- 최근 체결: KIS 개별 수신 / REST 표본을 구분 ---- */
 :is(#order-book, #usStocksOrderbook) .ob-trades {
   padding: 0 14px 14px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--nc-line, #eee);
 }
 :is(#order-book, #usStocksOrderbook) .ob-trades-title {
   display: flex;
@@ -436,7 +436,7 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   padding-top: 12px;
   font-size: 12px;
   font-weight: 700;
-  color: #666;
+  color: var(--nc-sub, #666);
   margin-bottom: 6px;
 }
 :is(#order-book, #usStocksOrderbook) .ob-trades-label { flex: 0 0 auto; white-space: nowrap; }
@@ -444,7 +444,7 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   flex: 1 1 auto;
   min-width: 0;
   font-weight: 400;
-  color: #999;
+  color: var(--nc-mute, #999);
   font-size: 11px;
   line-height: 1.45;
   white-space: normal;
@@ -462,7 +462,7 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   font-variant-numeric: tabular-nums;
 }
 :is(#order-book, #usStocksOrderbook) .ob-trades-header {
-  color: #9ca3af;
+  color: var(--nc-mute, #9ca3af);
   font-size: 11px;
   padding-bottom: 4px;
 }
@@ -473,12 +473,12 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
   text-align: right;
 }
 :is(#order-book, #usStocksOrderbook) .ob-trade-direction { text-align: right; white-space: nowrap; }
-:is(#order-book, #usStocksOrderbook) .ob-trade-empty { padding: 8px 0; color: #9ca3af; font-size: 12px; }
+:is(#order-book, #usStocksOrderbook) .ob-trade-empty { padding: 8px 0; color: var(--nc-mute, #9ca3af); font-size: 12px; }
 :is(#order-book, #usStocksOrderbook) .ob-trades-list {
   max-height: none;
   overflow: visible;
 }
-:is(#order-book, #usStocksOrderbook) .ob-trade-time { color: #9ca3af; }
+:is(#order-book, #usStocksOrderbook) .ob-trade-time { color: var(--nc-mute, #9ca3af); }
 :is(#order-book, #usStocksOrderbook) .ob-trade-time,
 :is(#order-book, #usStocksOrderbook) .ob-trade-price,
 :is(#order-book, #usStocksOrderbook) .ob-trade-qty {
@@ -493,7 +493,7 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-abnormal-badge-thin { backgro
 :is(#order-book, #usStocksOrderbook) .ob-trade-direction.ob-down { color: var(--num-down); }
 :is(#order-book, #usStocksOrderbook) .ob-trade-price.ob-flat,
 :is(#order-book, #usStocksOrderbook) .ob-trade-qty.ob-flat,
-:is(#order-book, #usStocksOrderbook) .ob-trade-direction.ob-flat { color: #666; }
+:is(#order-book, #usStocksOrderbook) .ob-trade-direction.ob-flat { color: var(--nc-sub, #666); }
 
 /* ---- 다크모드 ---- */
 /* 2026-07-28: 사이트 다크모드 전체 재통일(style.css 기타 규칙 참고)에 맞춰 #1A1A1A
@@ -578,7 +578,7 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-trade-direction.ob-flat { col
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px;
   padding: 4px 8px; isolation: isolate; font-size: 12.5px; min-height: 26px; box-sizing: border-box;
 }
-:is(#order-book, #usStocksOrderbook) .ob-pair .ob-qty { text-align: inherit; color: #475569; font-weight: 500; }
+:is(#order-book, #usStocksOrderbook) .ob-pair .ob-qty { text-align: inherit; color: var(--nc-ink, #475569); font-weight: 500; }
 :is(#order-book, #usStocksOrderbook) .ob-pair .ob-price { text-align: inherit; font-weight: 700; }
 :is(#order-book, #usStocksOrderbook) .ob-pair .ob-bar-wrap { position: absolute; inset: 2px 0; height: auto; background: transparent; border-radius: 0; z-index: -1; overflow: hidden; }
 :is(#order-book, #usStocksOrderbook) .ob-pair .ob-bar-bid { left: auto; right: 0; background: rgba(210, 79, 69, .16); border-radius: 4px 0 0 4px; }
@@ -621,7 +621,7 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-sil-dot { stroke: var(--dk-bg
   column-gap: 6px;
   align-items: center;
 }
-:is(#order-book, #usStocksOrderbook) .ob-pair-head { padding: 5px 7px; border-bottom: 1px solid #e5e7eb; font-size: 10px; color: #64748b; }
+:is(#order-book, #usStocksOrderbook) .ob-pair-head { padding: 5px 7px; border-bottom: 1px solid var(--nc-line, #e5e7eb); font-size: 10px; color: var(--nc-sub, #64748b); }
 :is(#order-book, #usStocksOrderbook) .ob-pair-head span:nth-child(2) { text-align: center; }
 :is(#order-book, #usStocksOrderbook) .ob-pair-head span:last-child { text-align: right; }
 :is(#order-book, #usStocksOrderbook) .ob-table-pairs > .ob-row { min-height: 29px; padding: 2px 7px; border-bottom: 1px solid rgba(100,116,139,.11); font-variant-numeric: tabular-nums; }
@@ -634,11 +634,11 @@ html.dark :is(#order-book, #usStocksOrderbook) .ob-sil-dot { stroke: var(--dk-bg
 :is(#order-book, #usStocksOrderbook) .ob-row-bid .ob-depth { justify-content: flex-start; }
 :is(#order-book, #usStocksOrderbook) .ob-depth .ob-qty, :is(#order-book, #usStocksOrderbook) .ob-depth .ob-delta { position: relative; z-index: 1; font-size: 11px; white-space: nowrap; }
 :is(#order-book, #usStocksOrderbook) .ob-depth .ob-qty { font-weight: 700; }
-:is(#order-book, #usStocksOrderbook) .ob-depth .ob-delta { color: #64748b; min-width: 30px; }
+:is(#order-book, #usStocksOrderbook) .ob-depth .ob-delta { color: var(--nc-sub, #64748b); min-width: 30px; }
 :is(#order-book, #usStocksOrderbook) .ob-depth .ob-delta-up { color: var(--num-up); }
 :is(#order-book, #usStocksOrderbook) .ob-depth .ob-delta-down { color: var(--num-down); }
 :is(#order-book, #usStocksOrderbook) .ob-row-ask .ob-delta-up { color: var(--num-down); }
-:is(#order-book, #usStocksOrderbook) .ob-row-bid .ob-delta-down { color: #64748b; }
+:is(#order-book, #usStocksOrderbook) .ob-row-bid .ob-delta-down { color: var(--nc-sub, #64748b); }
 :is(#order-book, #usStocksOrderbook) .ob-depth .ob-bar-wrap { position: absolute; inset: 2px 0; height: auto; background: transparent; overflow: visible; z-index: 0; }
 :is(#order-book, #usStocksOrderbook) .ob-depth .ob-bar-wrap > span { position: absolute; height: 100%; top: 0; }
 :is(#order-book, #usStocksOrderbook) .ob-row-ask .ob-bar-wrap > span { right: 0; left: auto; }
