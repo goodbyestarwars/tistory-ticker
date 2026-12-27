@@ -1060,9 +1060,9 @@
         + '<td class="n">' + (v == null ? '-' : fmtWon(v)) + '</td>'
         + '<td class="n ' + tone(pnl) + '">' + signed(pnl) + '</td><td class="n ' + tone(rate) + '">' + pct(rate) + '</td>'
         + '<td class="n">' + (h.qty == null ? '-' : fmtWon(h.qty)) + '</td>'
-        + '<td class="n">' + (cost == null ? '-' : fmtWon(cost)) + '</td><td>' + sell + '</td></tr>';
+        + '<td class="n">' + (cost == null ? '-' : fmtWon(cost)) + '</td><td class="at-c">' + sell + '</td></tr>';
     }).join('');
-    return '<div class="at-table-wrap"><table class="at-table at-pos at-bal"><thead><tr><th>종목명</th><th class="n">매입가</th><th class="n">현재가</th><th class="n">등락률</th><th class="n">평가금액</th><th class="n">평가손익</th><th class="n">수익률</th><th class="n">보유수량</th><th class="n">매입금액</th><th>주문</th></tr></thead><tbody>'
+    return '<div class="at-table-wrap"><table class="at-table at-pos at-bal"><thead><tr><th>종목명</th><th class="n">매입가</th><th class="n">현재가</th><th class="n">등락률</th><th class="n">평가금액</th><th class="n">평가손익</th><th class="n">수익률</th><th class="n">보유수량</th><th class="n">매입금액</th><th class="at-c">주문</th></tr></thead><tbody>'
       + (body || '<tr><td colspan="10" class="at-empty">보유 종목이 없습니다.</td></tr>') + '</tbody></table></div>'
       + (body ? '<p class="at-note">평가손익·수익률은 수수료·세금 제외라 HTS와 조금 다를 수 있습니다. 실현손익은 당일 기준이며, —는 아직 수신하지 못한 값입니다.</p>' : '');
   }
@@ -1073,9 +1073,9 @@
       return '<button type="button" class="at-mini" data-bracket-edit data-code="' + esc(o.code) + '" data-name="' + esc(o.name || '') + '" data-entry="' + (o.price > 0 ? o.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>손절·익절</button> ';
     };
     if (!rows.length) return '<p class="at-empty">미체결 주문이 없습니다.</p>';
-    return '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목</th><th>구분</th><th class="n">주문가</th><th class="n">주문수량</th><th class="n">미체결</th><th>상태</th><th>시각</th><th>주문</th></tr></thead><tbody>'
+    return '<div class="at-table-wrap"><table class="at-table at-pos"><thead><tr><th>종목</th><th>구분</th><th class="n">주문가</th><th class="n">주문수량</th><th class="n">미체결</th><th>상태</th><th>시각</th><th class="at-c">주문</th></tr></thead><tbody>'
       + rows.map(function (o) {
-        return '<tr><td>' + actName(o) + '</td><td>' + esc(o.side || '-') + '</td><td class="n">' + fmtPrice(o.price) + '</td><td class="n">' + (o.qty == null ? '-' : fmtWon(o.qty)) + '</td><td class="n">' + (o.remain == null ? '-' : fmtWon(o.remain)) + '</td><td>' + esc(o.status || '-') + '</td><td>' + esc(o.time || '-') + '</td><td>' + bracketBtn(o) + (canOrderOn(extra) && capOn('manual-cancel-v1') ? '<button type="button" class="at-mini" data-order-cancel data-code="' + esc(o.code) + '" data-name="' + esc(o.name || '') + '"' + (orderLocked() ? ' disabled' : '') + '>취소</button>' : '') + '</td></tr>';
+        return '<tr><td>' + actName(o) + '</td><td>' + esc(o.side || '-') + '</td><td class="n">' + fmtPrice(o.price) + '</td><td class="n">' + (o.qty == null ? '-' : fmtWon(o.qty)) + '</td><td class="n">' + (o.remain == null ? '-' : fmtWon(o.remain)) + '</td><td>' + esc(o.status || '-') + '</td><td>' + esc(o.time || '-') + '</td><td class="at-c">' + bracketBtn(o) + (canOrderOn(extra) && capOn('manual-cancel-v1') ? '<button type="button" class="at-mini" data-order-cancel data-code="' + esc(o.code) + '" data-name="' + esc(o.name || '') + '"' + (orderLocked() ? ' disabled' : '') + '>취소</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   // ---- 손절·익절 예약(2026-12-26): 지정가 매수와 함께 받아 두고, 에이전트가 그 주문의 체결을 확인하면 감시를 시작한다. ----
