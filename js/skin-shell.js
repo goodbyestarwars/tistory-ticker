@@ -312,7 +312,7 @@
   ];
   // 공통 토큰 ← 색 이름. 값 앞의 rgb:는 "r, g, b" 형식, deep:은 막대 위 글자용 진한 색.
   var TOKENS = {
-    light: { page: '--soft-bg --page-bg', card: '--soft-card --surface --ui-glass-surface --ui-card-surface --pb-cap --pb-well', inner: '--ui-inner-surface', panel: '--ui-glass-panel --ui-panel-surface --table-even --ui-accent-soft',
+    light: { page: '--soft-bg --page-bg', card: '--soft-card --surface --ui-glass-surface --ui-card-surface --pb-cap --pb-well', inner: '--ui-inner-surface', panel: '--ui-glass-panel --ui-panel-surface --ui-accent-soft',
       line: '--soft-line --rule --ui-border --ui-rule', strong: '--text-strong --pb-ink rgb:--np-ink rgb:--nc-strong-rgb', ink: '--soft-ink --text-main --ui-ink', sub: '--text-sub --ui-muted --pb-mute',
       accent: '--soft-accent --accent-dark --ui-focus', link: '--pb-key', select: '--pb-on', hover: '--pb-cap-hi --table-hover', up: '--num-up deep:--text-up', down: '--num-down deep:--text-down',
       barUp: '--bar-up', barDown: '--bar-down', candleUp: '--chart-ohlc-fill-up', candleDown: '--chart-ohlc-fill-down' },

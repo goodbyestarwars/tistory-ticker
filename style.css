@@ -175,7 +175,7 @@ html.dark :is(#stock-search .ss-spinner, #order-book .ob-spinner, #foreign-flow 
   /* 2026-11-13 속도: 정적 "Pretendard"(스킨 static/pretendard.css)를 대체 글꼴에서 뺀다. 가변 서브셋에 없는 글자(예: ä) 하나로 748KB 정적 글꼴 전체를 받던 문제. */
   --font-ui: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-data: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --table-even: var(--nc-panel, #FAF8F3); --table-hover: var(--nc-hover, #F6F3EC); /* 기준 지수 표의 줄무늬·올림 색(2026-12-26) */
+  --table-even: #ECECEC; --table-hover: var(--nc-hover, #F6F3EC); /* 종목 표 공통 줄무늬: 흰색과 #ECECEC(2026-12-27 사용자 지시, 색상 설정의 패널 색과 분리). 올림 색 */
   --volume-badge-bg: rgba(240, 179, 92, .7); /* 거래량 노란 표시 */
   --page-bg: var(--nc-page, #FEFDFA); /* 2026-10-04 최종: 페이지 바탕만 거의 흰색(254,253,250). 카드·상자는 --surface/흰색 계열 */
   --surface: var(--nc-card, #FFFFFF);
@@ -7623,8 +7623,8 @@ html body .hen-breaking { border-bottom-width: 0 !important; }
 html body .hen-breaking + * { border-top-width: 0 !important; }
 
 /* ── 3. 면 : 표 머리·요약 띠는 한 톤 짙은 종이색 ── */
-/* 2026-12-24: 줄 머리(th 뒤에 td)는 제외 - 첫 칸만 칠해져 표가 중간에서 끊겨 보였다. 고정 열 표(.my-wl-board)는 그대로 칠한다. */
-html body :where(th:not(tbody th:has(~ td)), .my-wl-board tbody th, .hrt-head, .ss-summary-reason, .mt-top-note) {
+/* 2026-12-24: 줄 머리(th 뒤에 td)는 제외 - 첫 칸만 칠해져 표가 중간에서 끊겨 보였다. 고정 열 표(.my-wl-board)도 2026-12-27부터 줄 색(흰색·#ECECEC)을 따른다. */
+html body :where(th:not(tbody th:has(~ td)), .hrt-head, .ss-summary-reason, .mt-top-note) {
   background-color: var(--np-tint) !important;
 }
 
@@ -8727,7 +8727,7 @@ html.dark:not(.font-gothic) body #pattern-scan .ps-tab:hover, html.dark:not(.fon
     .feed-hero-featured-slot > .post-card, .feed-block-headline, .feed-block-cards > .post-card, .feed-block-duo > .post-card, .feed > .post-card:not(.notice-card)) {
     background-color: var(--ui-card-surface) !important;
   }
-  html.dark body :where(th:not(tbody th:has(~ td)), .my-wl-board tbody th, .hrt-head, .ss-summary-reason, .mt-top-note) { background-color: var(--dk-panel) !important; }
+  html.dark body :where(th:not(tbody th:has(~ td)), .hrt-head, .ss-summary-reason, .mt-top-note) { background-color: var(--dk-panel) !important; }
   html.dark body #market-temp :where(.mt-summary-sowhat, .mt-rib-stage, .mt-tomorrow-flow, .mt-market-decision, .mt-briefing-panel, .mt-sf-disclaimer),
   html.dark body :where(.ff-summary, .ff-summary-card, .ff-swing-summary, .ff-opinion-summary-card) { background-color: var(--dk-inner) !important; }
   html.dark body :where(input[type="search"], input[type="text"], input[type="email"], input[type="password"], select, textarea):not(.nav-search-input),
