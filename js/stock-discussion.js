@@ -635,6 +635,8 @@
     apply(saved === 'sans' ? 'sans' : 'dung');
   }
 
+  var roomKind = document.createElement('span');
+
   function setupClassic() {
     var form = root.querySelector('.discussion-native-guestbook');
     var stockbar = root.querySelector('.discussion-stockbar');
@@ -662,9 +664,11 @@
     setupFontChoice(welcome);
     var toolbar = addText(panel, 'div', 'discussion-terminal-bar', '');
     var banner = addText(toolbar, 'div', 'discussion-terminal-banner', '');
-    addText(banner, 'strong', '', '9PAY PC통신  ▸  종목 채팅');
+    addText(banner, 'strong', '', '9PAY PC통신  ▸  ').append(roomKind);   /* 일반방·종목 채팅은 applyFilter가 보는 방에 맞춰 적는다 */
     addText(banner, 'small', 'discussion-terminal-modem', '56K로 가느라 좀 느립니다.');
-    var refresh = addText(toolbar, 'button', '', '[ 새로고침 ]');
+    /* 새로고침과 새 창은 오른쪽 위에 나란히 둔다(2026-12-27 사용자 지시). */
+    var actions = addText(welcome, 'div', 'discussion-top-actions', '');
+    var refresh = addText(actions, 'button', '', '[ 새로고침 ]');
     refresh.type = 'button';
     refresh.addEventListener('click', function () {
       var textarea = form.querySelector('textarea');
@@ -677,7 +681,7 @@
     if (isPopup) {
       document.documentElement.classList.add('discussion-popup');
     } else {
-      var popout = addText(welcome, 'button', 'discussion-popout', '[ 새 창 ]');
+      var popout = addText(actions, 'button', 'discussion-popout', '[ 새 창 ]');
       popout.type = 'button';
       popout.title = '대화방을 별도 창으로 띄웁니다';
       popout.addEventListener('click', function () {
@@ -785,6 +789,7 @@
     closeSuggestions();
     var label = code ? names[code] + ' · ' + code : '일반방';
     current.textContent = label;
+    roomKind.textContent = code ? '종목 채팅' : '일반방';
     startRoomQuote(code);
     input.value = code ? names[code] : '';
     buttons.forEach(function (button) {

@@ -80,6 +80,8 @@ async function verify() {
     assert.match(await log.innerText(), /블로그 주인 공개 글/);
     assert.doesNotMatch(await log.innerText(), /주인 비밀 본문/);
     assert.match(await log.innerText(), /일반방 글/);
+    assert.match(await terminal.locator('.discussion-terminal-banner strong').innerText(), /▸\s+일반방$/);
+    assert.deepEqual(await terminal.locator('.discussion-top-actions button').allInnerTexts(), ['[ 새로고침 ]', '[ 새 창 ]']);
     assert.match(await log.innerText(), /첫줄/);
     assert.equal(await page.locator('[data-discussion-clear]').count(), 0);
     // 이름·비밀번호 칸은 숨기고 로그인 계정 값으로 채운다. 삭제 버튼은 본인 글에만 있다.
@@ -123,6 +125,7 @@ async function verify() {
     assert.equal(await page.getByRole('textbox', { name: '메시지' }).inputValue(), '일반방 테스트');
     await page.getByRole('button', { name: '삼성전자' }).click();
     assert.doesNotMatch(await log.innerText(), /일반방 글/);
+    assert.match(await terminal.locator('.discussion-terminal-banner strong').innerText(), /▸\s+종목 채팅$/);
     assert.match(await log.innerText(), /2026\.11\.09 10:20.*닉네임/s);
     assert.equal(await log.locator('.discussion-terminal-body').textContent(), '첫줄\n<img src=x onerror=alert(1)>');
     assert.equal(await log.locator('img').count(), 0);

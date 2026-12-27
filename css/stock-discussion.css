@@ -480,7 +480,7 @@ html.dark .market-discussion.discussion-classic {
 
 /* 새 창(팝업) 모드: 대화방만 창 전체에 꽉 채운다. 사이트 머리·메뉴·푸터와 떠 있는 관심종목/메모 손잡이는 숨긴다. */
 .discussion-terminal-welcome { position: relative; }
-.discussion-popout { position: absolute; top: 8px; right: 8px; z-index: 2; padding: .3em .7em; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.discussion-top-actions { position: absolute; top: 8px; right: 8px; z-index: 2; display: flex; gap: 8px; }
 /* 2026-12-20: 모바일(위 여백 1rem)에서 [ 새 창 ]이 소개 글 첫 줄 위에 겹쳤다 → 버튼 높이만큼 위 여백을 둔다. 새 창 모드(버튼 없음)는 그대로. */
 @media (max-width: 720px) {
   html:not(.discussion-popup) .discussion-terminal-welcome { padding-block-start: 3rem; }
@@ -504,14 +504,14 @@ html .discussion-terminal .discussion-terminal-welcome { padding-block-start: 5r
 @media (max-width: 720px) {
   .discussion-terminal .discussion-terminal-screen { grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: .85rem; padding-inline: .75rem; }
   html:not(.discussion-popup) .discussion-terminal .discussion-terminal-welcome { padding-block-start: 4.25rem; }
-  .discussion-terminal :is(.discussion-font-choice button, .discussion-popout) { min-height: 36px; }
-  .discussion-font-choice, .discussion-popout { inset-block-start: .75rem; }
+  .discussion-terminal :is(.discussion-font-choice, .discussion-top-actions) button { min-height: 36px; }
+  .discussion-terminal .discussion-top-actions button { padding-inline: .5em; font-size: 14px; white-space: nowrap; }
+  .discussion-font-choice, .discussion-top-actions { inset-block-start: .75rem; }
   .discussion-font-choice { inset-inline-start: .75rem; }
-  .discussion-popout { inset-inline-end: .75rem; }
+  .discussion-top-actions { inset-inline-end: .75rem; gap: 4px; }
   .discussion-terminal .discussion-backup { flex-wrap: wrap; justify-content: flex-start; margin: .85rem .75rem 0; }
   .discussion-terminal .discussion-backup-status { flex-basis: 100%; }
-  .discussion-terminal-bar { flex-wrap: nowrap; }
-  .discussion-terminal-bar > button { flex: none; font-size: 14px; white-space: nowrap; }
   .market-discussion .discussion-recent-heading { order: 1; padding: 0; }
   .market-discussion .discussion-stockbar .discussion-stock-btn { order: 2; }
 }
+@media (max-width: 350px) { .discussion-terminal .discussion-top-actions button { padding-inline: .25em; font-size: 12px; } }
