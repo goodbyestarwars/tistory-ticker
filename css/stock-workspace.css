@@ -52,12 +52,15 @@ html.ssw-page .post-single:has(#stock-search.ss-workspace) .post-single-header {
 #stock-search.ss-workspace .ssw-drawer[hidden] { display: none; }
 #stock-search.ss-workspace .ssw-drawer h4 { margin: 0 0 6px; color: var(--ui-muted); font-size: 13px; font-weight: 600; }
 #stock-search.ss-workspace .ssw-drawer ul { margin: 0; padding: 0; list-style: none; }
-#stock-search.ss-workspace .ssw-drawer li button {
+#stock-search.ss-workspace .ssw-drawer li { display: flex; align-items: center; gap: 6px; }
+#stock-search.ss-workspace .ssw-drawer .ss-fav-btn { flex: none; }
+#stock-search.ss-workspace .ssw-drawer li [data-ssw-pick] {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  width: 100%;
   min-height: 36px;
   padding: 4px 8px;
   border: 0;
@@ -68,7 +71,7 @@ html.ssw-page .post-single:has(#stock-search.ss-workspace) .post-single-header {
   text-align: left;
   cursor: pointer;
 }
-#stock-search.ss-workspace .ssw-drawer li button:hover { background: var(--ui-accent-soft); }
+#stock-search.ss-workspace .ssw-drawer li [data-ssw-pick]:hover { background: var(--ui-accent-soft); }
 #stock-search.ss-workspace .ssw-drawer li b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #stock-search.ss-workspace .ssw-drawer li small { flex: none; color: var(--ui-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 
@@ -255,9 +258,9 @@ html.dark #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--dk
 
 /* ── 다크 ── */
 html.dark #stock-search.ss-workspace :is(.ssw-drawer-btn, .ssw-info-toggle) { border-color: var(--dk-line); background: var(--dk-card); color: var(--dk-text); }
-html.dark #stock-search.ss-workspace :is(.ssw-drawer-btn:hover, .ssw-drawer-btn[aria-expanded="true"], .ssw-drawer li button:hover) { background: var(--dk-inner); }
+html.dark #stock-search.ss-workspace :is(.ssw-drawer-btn:hover, .ssw-drawer-btn[aria-expanded="true"], .ssw-drawer li [data-ssw-pick]:hover) { background: var(--dk-inner); }
 html.dark #stock-search.ss-workspace :is(.ssw-drawer, .ssw-info, .ss-summary) { border-color: var(--dk-line); background: var(--dk-card); color: var(--dk-text); }
-html.dark #stock-search.ss-workspace :is(.ssw-drawer li button, .ssw-tabs button[aria-selected="true"], .ssw-head-market, .ssw-error) { color: var(--dk-text); }
+html.dark #stock-search.ss-workspace :is(.ssw-drawer li [data-ssw-pick], .ssw-tabs button[aria-selected="true"], .ssw-head-market, .ssw-error) { color: var(--dk-text); }
 html.dark #stock-search.ss-workspace .ssw-tabs button[aria-selected="true"] { color: var(--dk-text); }
 html.dark #stock-search.ss-workspace :is(.ssw-tabs button, .ssw-drawer h4, .ssw-drawer li small, .ssw-head-meta, .ssw-state, .ssw-note, .ssw-facts dt, .ssw-table thead th, .ssw-table caption, .ssw-info-close) { color: var(--dk-mute); }
 html.dark #stock-search.ss-workspace :is(.ssw-info-head, .ssw-facts > div, .ssw-table th, .ssw-table td, .ssw-head-market) { border-color: var(--dk-line); }

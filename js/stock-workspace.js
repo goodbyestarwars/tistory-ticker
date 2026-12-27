@@ -26,7 +26,7 @@
     var m = src && src.match(/^(.*\/)js\/stock-workspace\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261227-groove-thin';
+  var CSS_URL = BASE + 'css/stock-workspace.css?v=20261228-drawer-star';
   var PROFILES_URL = BASE + 'data/company-profiles.js';
   var CANDLE_FLOW_URL = BASE + 'js/candle-flow.js?v=20261220-trend';
   var API = 'https://goodbyestar.cloud';
@@ -675,21 +675,45 @@
   }
 
   /* ───── 관심·최근 서랍 ───── */
-  function drawerRows(title, items, empty) {
+  // 이 화면은 검색 결과 표(★ 칸)를 숨기고 바로 차트를 열므로, 관심종목 추가·해제는 서랍의 별에서 한다(2026-12-28).
+  function drawerRows(title, items, empty, starred) {
     return '<section><h4>' + title + '</h4>' + (items.length ? '<ul>' + items.map(function (it) {
-      return '<li><button type="button" data-ssw-pick="' + esc(it.code) + '" data-name="' + esc(it.name || it.code) + '"><b>' + esc(it.name || it.code) + '</b><small>' + esc(it.code) + '</small></button></li>';
+      return '<li><button type="button" data-ssw-pick="' + esc(it.code) + '" data-name="' + esc(it.name || it.code) + '"><b>' + esc(it.name || it.code) + '</b><small>' + esc(it.code) + '</small></button>'
+        + '<button type="button" class="ss-fav-btn' + (starred ? ' active' : '') + '" data-ssw-fav="' + esc(it.code) + '" data-name="' + esc(it.name || it.code) + '" aria-pressed="' + !!starred
+        + '" aria-label="' + esc(it.name || it.code) + (starred ? ' 관심종목에서 빼기' : ' 관심종목에 추가') + '">' + (starred ? '★' : '☆') + '</button></li>';
     }).join('') + '</ul>' : '<p class="ssw-state">' + empty + '</p>') + '</section>';
+  }
+  // 목록을 아직 못 받았거나 로그인 전인 상태를 '관심종목 없음'으로 보이지 않게 구분한다.
+  function favoritesEmptyText() {
+    var status = global.Watchlist && global.Watchlist.getStatus ? global.Watchlist.getStatus() : { phase: 'loading' };
+    if (status.phase === 'loading') return '관심종목을 불러오는 중입니다.';
+    if (status.phase !== 'ready') return esc(status.message || '관심종목을 불러오지 못했습니다.');
+    return '관심종목이 없습니다. 최근 본 종목의 ☆를 눌러 추가하세요.';
+  }
+  function toggleDrawerFavorite(btn) {
+    var list = global.Watchlist, code = btn.getAttribute('data-ssw-fav');
+    if (!list || !list.isReady()) {
+      global.alert(!list || list.getStatus().phase === 'loading' ? '관심종목을 불러오는 중입니다. 잠시 후 다시 눌러 주세요.' : list.getStatus().message || '로그인 후 관심종목을 저장할 수 있습니다.');
+      return;
+    }
+    if (list.has(code)) list.remove(code);
+    else {
+      var result = list.add(code, btn.getAttribute('data-name'));
+      if (!result.ok && result.reason === 'full') global.alert('관심종목은 최대 ' + list.MAX_ITEMS + '개까지 담을 수 있습니다.');
+    }
+    renderDrawer();
+    var again = el.drawer.querySelector('[data-ssw-fav="' + code + '"]'); if (again) again.focus();
   }
   function renderDrawer() {
     var api = panelApi();
     var favorites = api && api.getFavorites ? api.getFavorites() : [];
     var favCodes = favorites.map(function (it) { return it.code; });
     var recent = (api && api.getRecent ? api.getRecent() : []).filter(function (it) { return favCodes.indexOf(it.code) < 0; });
-    el.drawer.innerHTML = drawerRows('관심종목', favorites.slice(0, 30), '관심종목이 없습니다. 검색 결과의 ★로 추가할 수 있습니다.')
+    el.drawer.innerHTML = drawerRows('관심종목', favorites.slice(0, 30), favoritesEmptyText(), true)
       + drawerRows('최근 본 종목', recent.slice(0, 10), '최근 본 종목이 없습니다.');
   }
   function setDrawer(open) {
-    if (open) renderDrawer();
+    if (open) { var api = panelApi(); if (api && api.loadWatchlist) api.loadWatchlist(); renderDrawer(); }
     el.drawer.hidden = !open;
     el.drawerBtn.setAttribute('aria-expanded', String(open));
   }
@@ -727,7 +751,12 @@
 
   function wire() {
     el.drawerBtn.addEventListener('click', function () { setDrawer(el.drawer.hidden); });
+    ['watchlist:state', 'watchlist:changed'].forEach(function (type) {
+      global.addEventListener(type, function () { if (!el.drawer.hidden) renderDrawer(); });
+    });
     el.drawer.addEventListener('click', function (e) {
+      var star = e.target.closest ? e.target.closest('[data-ssw-fav]') : null;
+      if (star) { e.stopPropagation(); toggleDrawerFavorite(star); return; } // 다시 그려도 바깥 클릭으로 오인해 닫히지 않게
       var btn = e.target.closest ? e.target.closest('[data-ssw-pick]') : null;
       if (!btn) return;
       setDrawer(false);
