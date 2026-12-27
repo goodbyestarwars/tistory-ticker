@@ -22,14 +22,16 @@ JOBS = (
     ('swingmonitor', '스윙 후속'),
     ('minutearchive', '분봉 보관'),
     ('minutedaily', '분봉 일괄'),
+    ('quietbook', '호가 1분 기록'),
     ('kiwoomnews', '키움 뉴스 저장'),
     ('pressrss', '언론사 RSS'),
     ('guestbookbackup', '방명록 백업'),
     ('stock-stories', '종목 스토리 갱신'),
 )
 _UNIT_PREFIX = {'stock-stories': 'ninepay-'}
-_CADENCE = {'minutearchive': '평일 20:02', 'minutedaily': '평일 20:30', 'kiwoomnews': '30분마다', 'pressrss': '매시',
+_CADENCE = {'minutearchive': '평일 20:02', 'minutedaily': '평일 20:30', 'quietbook': '평일 08:40~15:31', 'kiwoomnews': '30분마다', 'pressrss': '매시',
             'guestbookbackup': '일요일 03:00', 'stock-stories': '격주 일요일 10:00'}
+_ALL_DAY = {'quietbook'}      # 장중 내내 도는 작업: 도는 동안에는 끝난 시각이 없다
 _lock = threading.Lock()
 _cache = {'at': 0.0, 'data': None}
 # systemctl show는 VM 시간대의 약어로 시각을 찍는다(UTC 또는 KST). 2026-12-01 운영 응답에서 모든 작업이
@@ -93,7 +95,8 @@ def collect(app_dir=None, now=None, units=None):
         active = timer.get('ActiveState') == 'active'
         result = service.get('Result')
         state = ('미확인' if not timer else '의도적 비활성화' if not active else
-                 '오류' if result and result != 'success' else '정상' if finished else '미확인')
+                 '오류' if result and result != 'success' else '정상' if finished
+                 or (key in _ALL_DAY and service.get('ActiveState') == 'active') else '미확인')
         execution = executions.get(key) or {}
         # 2026-12-01: systemd 시작~종료(elapsed)에는 스캔 직렬 잠금 대기가 들어 있다. 운영에서 ETF·각도·공파산이
         # 실제 3~41초 실행인데 65~110분 대기 때문에 '지연'으로 보였다. 느림은 작업 기록의 실제 실행 시간으로,

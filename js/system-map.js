@@ -26,7 +26,7 @@
     hub: { name: '실시간 수집', kind: 'oracle', role: '증권사 WebSocket 연결을 하나로 모아 모든 방문자에게 나눠 보냅니다. 지수·환율·코인은 정해진 간격으로 받아 저장합니다.' },
     api: { name: 'API 서버', kind: 'oracle', role: 'FastAPI(goodbyestar.cloud). 화면 조회와 로그인 판정, 옛 구글 스크립트 기능(/gas)을 처리하고 거래일 07:00 시장 브리핑을 확정합니다.' },
     db: { name: 'DB', kind: 'oracle', shape: 'db', role: 'SQLite 여러 개와 JSON 캐시. 일봉·수급·재무·검색 결과·뉴스를 저장합니다.' },
-    jobs: { name: '예약 작업', kind: 'oracle', role: '저녁 스캔과 분봉 저장, 30분마다 키움 뉴스, 매시 언론사 RSS, 03:00 백업·정리, 5분마다 배포 점검' },
+    jobs: { name: '예약 작업', kind: 'oracle', role: '장중 호가 기록, 저녁 스캔과 분봉 저장, 30분마다 키움 뉴스, 매시 언론사 RSS, 03:00 백업·정리, 5분마다 배포 점검' },
     browser: { name: '방문자 화면', kind: 'front', shape: 'screen', role: 'PC·휴대폰 브라우저. 화면 파일과 시세를 각각 받아 합칩니다.' },
     tistory: { name: '티스토리', kind: 'front', role: '블로그 글과 기본 틀(ghlee.tistory.com). 스킨 HTML은 고정본이라 여기서는 바꾸지 않습니다.' },
     pages: { name: 'GitHub Pages', kind: 'front', role: '화면을 만드는 js·css·data 파일을 내려 줍니다.' },
@@ -83,7 +83,7 @@
       { t: '로그인 확인', d: 'Google 로그인 결과를 API 서버가 판정해 열 수 있는 화면을 정합니다.', e: ['googleApi', 'apiBrowser'] },
       { t: '숫자 채우기', d: 'API 서버가 DB와 캐시를 읽어 화면에 보냅니다. 코인 시세와 날씨는 화면이 바로 받습니다.', e: ['apiDb', 'apiBrowser', 'directBrowser'] }] },
     { id: 'night', name: '저녁 수집', steps: [
-      { t: '20:10 일봉 수집', d: '거래일 저녁 전 종목 일봉을 키움에서 받고, 연구용 1분봉은 20:02와 20:30에 따로 쌓습니다.', e: ['kiwoomApi', 'jobsDb'] },
+      { t: '20:10 일봉 수집', d: '거래일 저녁 전 종목 일봉을 키움에서 받고, 연구용 1분봉은 20:02와 20:30에 따로 쌓습니다. 연구용 호가는 장중에 1분마다 받아 둡니다.', e: ['kiwoomApi', 'jobsDb'] },
       { t: '20:30~20:50 스캔', d: 'ETF, 각도, 공파산, 52주 순서로 하나씩 돌립니다. 앞 작업이 늦으면 뒤도 밀립니다. ETF가 아닌 종목의 전략 스캔은 월요일 21:10에 돕니다.', e: ['jobsDb'] },
       { t: '21:00 재무·수급', d: 'DART 새 공시와 외국인·기관 확정 수급을 채웁니다.', e: ['govJobs', 'jobsDb'] },
       { t: '검색기에 반영', d: '저장된 결과를 API 서버가 읽어 검색기 화면에 보냅니다.', e: ['apiDb', 'apiBrowser'] }] },
