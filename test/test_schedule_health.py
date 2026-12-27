@@ -102,6 +102,15 @@ class ScheduleHealthTests(unittest.TestCase):
         self.assertEqual(job('holiday', 'exit-code')['state'], '오류')
         self.assertEqual(job('holiday', at=now + timedelta(days=2))['state'], '멈춤')
 
+    def test_all_day_recorder_is_normal_while_running(self):
+        def state(service):
+            data = schedule_health.collect(tempfile.gettempdir(), datetime(2026, 12, 28, 11, 0, tzinfo=timezone(timedelta(hours=9))),
+                                           {'kiwoom-quietbook.service': service, 'kiwoom-quietbook.timer': {'ActiveState': 'active'}})
+            return {item['id']: item['state'] for item in data['jobs']}['quietbook']
+        self.assertEqual(state({'ActiveState': 'active', 'Result': 'success'}), '정상')
+        self.assertEqual(state({'ActiveState': 'inactive', 'Result': 'success'}), '미확인')   # 아직 한 번도 안 돈 상태
+        self.assertEqual(state({'ActiveState': 'failed', 'Result': 'exit-code'}), '오류')
+
     def test_every_installed_timer_is_watched(self):
         # 2026-12-27: 키움 뉴스 저장 타이머가 점검 목록에서 빠져 멈춰도 화면에 보이지 않았다.
         folder = os.path.dirname(schedule_health.__file__)
