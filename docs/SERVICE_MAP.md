@@ -58,7 +58,7 @@
 | **커뮤니티** `/guestbook` | 방명록·커뮤니티 | 티스토리 |
 | **MY** `/page/watchlist` | 개인 관심종목·메모·동기화·관심 그룹 | 계정/로그인·GAS/VM 사용자 데이터 및 브라우저 저장 |
 | **자동매매** `/page/auto-trader` | 관리자에게만 내비게이션 링크 표시. 자동매매 VM 연결·작업 상태·주문/연구/모의 성과·운영센터 | `js/auto-trader.js`, 로컬 봇 토큰 인증 API. **메뉴 숨김은 인증/보안 경계가 아님** |
-| 기타 직접 URL `/page/dcf`, `/page/foreign-flow` 등 | 숨겨진 기업가치(DCF) 및 옛 주소 기능은 별도 지시 없이 삭제 금지 | `dcf-data/`, 기존 UI/라우팅 |
+| 옛 직접 URL `/page/dcf`, `/page/foreign-flow` 등 | 2026-12-27 티스토리 페이지 삭제(404). 화면 코드는 내부 경로·보관용으로 유지 | `dcf-data/`, 기존 UI/라우팅 |
 
 **차트 공통 기능은 한 번만 수정한다:** `js/chart-core.js`·`chart-data.js`·`chart-drawing.js`·`chart-wave-overlay.js`·`chart-sr.js`. 메뉴 링크는 `/page`와 `/pages`가 혼재하므로 임의 통일하지 말고 실제 운영 주소를 확인한다.
 
@@ -155,7 +155,7 @@
 | **Google VM** `autotrader-bot` (구 PC `AutotraderBot`) | **5분 간격 감시** | 로컬 봇 실행/관제·토큰 인증 운영센터 API |
 | **Google VM** `autotrader-research` (구 PC `AutotraderResearch`) | **평일 20:15**, 시작 후 **10분 간격** 스캔 완료 감시(~다음 08:15), 로그인 후 1회 | `/pattern-scan` 확정 → 후보 생성 1회·읽기 전용 일봉·연구 모의평가 → PC `research.db`·`status.json` |
 | **Windows PC** `AutotraderCandidates` / `AutotraderLivePaper` | **비활성화**(2026-10-20 현장 확인) | 중복 후보 작업·별도 실모의 예약 실행 금지. 연구 기능 자체는 `AutotraderResearch`에 통합 |
-| **GitHub Actions** `dcf-data.yml` | **매시 :17·:47(UTC cron)** = 한국시각에도 매시 :17·:47 | DART 연간 공시/DCF 정적 파일 생성. **30일 경과 데이터 갱신**은 자료 유효기간 정책이며 “매월 1회” 작업이 아님 |
+| **GitHub Actions** `dcf-data.yml` | **매주 토요일 06:17 KST** | 증시온도가 읽는 `dcf-data/markets.js`(종목 시장 구분표)만 갱신. DCF 공시·가격 수집은 2026-12-27 중단 |
 | **GitHub Actions** `market-chart-history.yml` | **매주 토요일 09:15** | 5년 시장지표 정적 차트 이력 갱신 |
 | **GitHub Actions** `deploy-gas.yml` | `master`의 `gas/` 변경 시, 또는 수동 | clasp push/deploy. 고정 매일/매월 일정 아님 |
 | **GitHub Actions** `api-probe.yml`, `page-speed.yml` | **수동 실행 전용** | 운영 API 실측/성능 검증 |

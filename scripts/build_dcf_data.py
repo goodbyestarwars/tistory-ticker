@@ -241,7 +241,12 @@ def main():
     parser.add_argument('--renormalize', action='store_true', help='Reapply rules to saved raw disclosure rows, no API calls')
     parser.add_argument('--force', action='store_true')
     parser.add_argument('--refresh-markets', action='store_true')
+    parser.add_argument('--markets-only', action='store_true', help='Refresh only markets.js (used by market temperature); no DART calls')
     args = parser.parse_args()
+    if args.markets_only:
+        refresh_markets()  # 실패하면 기존 파일을 남기고 작업을 실패로 끝내 드러낸다.
+        print('Public market master refreshed.')
+        return 0
     if args.max_calls < 0 or args.max_seconds <= 0 or not 0 <= args.daily_calls <= 12000:
         parser.error('Budgets must be nonnegative; daily archive cap cannot exceed 12000')
     if args.refresh_markets:
