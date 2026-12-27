@@ -6,23 +6,23 @@ const vm = require('node:vm');
 const source = fs.readFileSync('js/home-switch-countdown.js', 'utf8');
 
 function node() {
-  return { textContent: '', innerHTML: '', hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; } };
+  return { textContent: '', innerHTML: '', hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] ?? null; }, removeAttribute(k) { delete this.attrs[k]; } };
 }
-function boot(iso, reply) {
+function boot(iso, reply, storms) {
   const parts = {};
   for (const k of ['.hdc-time', '.hdc-hand--h', '.hdc-hand--m', '.hdc-hand--s', '.hdc-badge--cal', '.hdc-month', '.hdc-day', '.hdc-weekday', '.hdc-weather', '.hdc-icon', '.hdc-temp', '.hdc-cond']) parts[k] = node();
   const clock = Object.assign(node(), { isConnected: true, classList: { add() {} }, querySelector: q => parts[q] });
   let now = Date.parse(iso);
   class FixedDate extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
-  const calls = [], intervals = [];
-  const http = { json(url, opts) { calls.push({ url, opts }); return reply(calls.length); } };
+  const calls = [], stormCalls = [], intervals = [];
+  const http = { json(url, opts) { if (/gdacs/.test(url)) { stormCalls.push(url); return storms ? Promise.resolve(storms) : Promise.reject(new Error('204')); } calls.push({ url, opts }); return reply(calls.length); } };
   vm.runInNewContext(source, {
     Date: FixedDate, Number, Math, String, isFinite,
-    document: { body: { id: 'tt-body-index' }, hidden: false, querySelector: () => clock, addEventListener() {} },
+    document: { body: { id: 'tt-body-index' }, hidden: false, querySelector: () => clock, createElement: () => node(), addEventListener() {} },
     window: { NineHttp: http, addEventListener() {} },
     setInterval: fn => intervals.push(fn)
   });
-  return { clock, parts, calls, tick: () => intervals[0](), advance: ms => { now += ms; } };
+  return { clock, parts, calls, stormCalls, tick: () => intervals[0](), advance: ms => { now += ms; } };
 }
 const flush = () => new Promise(r => setImmediate(r));
 
@@ -77,6 +77,24 @@ const flush = () => new Promise(r => setImmediate(r));
     w.parts['.hdc-weather'].closest = () => bar;
     await flush(); await flush();
     assert.equal(bar.attrs['data-sky'], sky, `weather code ${code}`);
+  }
+  // 회오리바람: 풍속 9m/s 또는 순간풍속 14m/s 이상, 또는 24시간 안에 갱신된 태풍이 800km 안. 결측은 표시 없음.
+  const storm = (lon, lat, todate) => ({ features: [{ geometry: { coordinates: [lon, lat] }, properties: { eventtype: 'TC', eventname: 'HINNAMNOR-22', todate } }] });
+  for (const [speed, gust, storms, wind] of [
+    [3, 8, null, undefined], [9, 10, null, 'strong'], [5, 14, null, 'strong'], [null, null, null, undefined], [undefined, undefined, null, undefined],
+    [3, 8, storm(130.6, 36.5, '2026-09-06T00:00:00'), 'typhoon'],
+    [3, 8, storm(-148.9, -15.3, '2026-09-06T00:00:00'), undefined],
+    [3, 8, storm(130.6, 36.5, '2026-09-04T00:00:00'), undefined]
+  ]) {
+    const bar = Object.assign(node(), { kids: [], querySelector() { return this.kids[0] || null; }, appendChild(k) { this.kids.push(k); } });
+    const w = boot('2026-09-06T06:00:00Z', () => Promise.resolve({ current: { temperature_2m: 20, weather_code: 61, is_day: 1, wind_speed_10m: speed, wind_gusts_10m: gust } }), storms);
+    w.parts['.hdc-weather'].closest = () => bar;
+    await flush(); await flush();
+    assert.equal(bar.attrs['data-wind'], wind, `wind ${speed}/${gust}`);
+    assert.equal(bar.attrs['data-sky'], 'rain', 'wind keeps rain');
+    assert.equal(bar.kids.length, wind ? 1 : 0);
+    w.tick(); assert.equal(w.stormCalls.length, 1, 'typhoon list is cached for 30 minutes');
+    if (wind === 'typhoon') assert.match(w.parts['.hdc-weather'].attrs.title, /태풍 HINNAMNOR 접근/);
   }
   console.log('PASS: KST clock, weather render, TTL refetch, missing/failed weather as dash');
 })().catch(e => { console.error(e); process.exit(1); });
