@@ -472,6 +472,9 @@ dict 구성을 함께 대조한다.
 | GET | `/us-chart/{symbol}`, `/us-news/{symbol}`, `/us-analysis/{symbol}` | 없음 | 미국 차트·뉴스·분석. 분석 v3의 `summary.insider`는 최근90일 비파생 P/S 매수·매도와 기타 변동/공시일/원문을 구분. `summary.analyst_ratings`는 월별 추천 집계와 별도이며 `access_denied`는 기관별 자료 미확보를 뜻함. 상세: `docs/US_ANALYSIS_REVIEW_2026-10-20.md` |
 | GET/PUT | `/watchlist` | Google 세션 | 관심종목 조회·저장 |
 | GET | `/watchlist/disclosures` | Google 세션 | 관심종목 최근 7일 DART 공시 |
+| GET | `/stock-dilution/{code}` | 공개·IP당 분당 10회 | 미상환 전환사채·신주인수권부사채(정기보고서 표 + 기준일 뒤 발행 결정·행사 공시), 6시간 캐시 |
+| GET | `/stock-cashflow/{code}` | 공개·IP당 분당 10회 | DART 현금흐름표 최근 5개 결산과 올해 누적, 12시간 캐시 |
+| GET | `/industry-compare/{code}` | 관리자(시세 파생값) | 같은 업종 PER·PBR·영업이익률·증가율 비교, 외부 호출 없음 |
 | GET/PUT | `/sector-cards` | GET 공개 / PUT 관리자 | 공용 증시온도 카드 |
 | GET/PUT/DELETE | `/sector-cards/me` | Google 세션 | 개인 카드 설정 |
 | GET/PUT | `/top-picks/me` | Google 세션 | 국내 주요종목 '추가 종목' 목록 동기화. GET `{picks: [...]|null}`(null=미동기화), PUT `{picks:[{code,name,price?,change_rate?}]}`(6자리 코드·최대 100개·마지막 저장 우선) |

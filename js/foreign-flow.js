@@ -2426,13 +2426,16 @@
   // ---- 공시 탭 (2026-12-22): DART 종목별 최근 1년 공시, 탭을 처음 열 때만 /stock-disclosures 호출 ----
   var disclosureCache = {};
   var ownershipCache = {};
+  var dilutionCache = {};
+  var cashflowCache = {};
+  var industryCompareCache = {};
 
-  function fetchDartByStock(route, cache, code) {
+  function fetchDartByStock(route, cache, code, timeoutMs) {
     if (cache[code]) return Promise.resolve(cache[code]);
     // 우선주는 보통주의 공시를 본다 - 회사 소개 자료의 기준 코드(sourceCode)를 우선 쓴다.
     return fetchCompanyProfile(code).then(function (p) { return p && p.sourceCode || code; }, function () { return code; })
       .then(function (baseCode) {
-        return fetchJson(KIWOOM_VM_URL + '/' + route + '/' + encodeURIComponent(baseCode), 20000);
+        return fetchJson(KIWOOM_VM_URL + '/' + route + '/' + encodeURIComponent(baseCode), timeoutMs || 20000);
       }).then(function (envelope) {
         var data = envelope && envelope.data ? envelope.data : envelope;
         cache[code] = data;
@@ -2515,7 +2518,71 @@
       + '<div class="ff-footnote">' + escapeHtml(data.basisNote || '') + (data.truncated ? ' 최근 300건까지만 표시합니다.' : '') + '</div>';
   }
 
-  // 공시 탭 안의 두 목록(공시 / 내부자·지분)을 같은 로더로 채운다. 지분은 버튼을 처음 누를 때만 부른다.
+  // 잠재 물량(2026-12-27): 아직 주식으로 바뀌지 않은 전환사채·신주인수권부사채(stock_dilution.py).
+  function wideTableHtml_(heads, rows) {
+    // 다섯 칸 미만은 휴대폰 폭에 그대로 들어가므로 가로로 밀지 않게 한다.
+    return '<div class="ff-fund-table-wrap' + (heads.length < 5 ? ' is-compact' : '') + '"><table class="ff-fund-table"><thead><tr>'
+      + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+  }
+
+  function fundGridHtml_(cells) {
+    return '<div class="ff-fund-grid">' + cells.map(function (c) {
+      return '<div class="ff-fund-cell"><span class="ff-fund-label">' + escapeHtml(c[0]) + '</span><span class="ff-fund-val">' + escapeHtml(c[1]) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function dottedDate_(value) { return value ? String(value).slice(2).replace(/-/g, '.') : '-'; }
+  function sharesText_(value) { return value == null ? '-' : Math.round(value).toLocaleString('ko-KR') + '주'; }
+
+  function buildDilutionHtml(data, currentPrice) {
+    var reportUrl = safeExternalUrl(data && data.reportUrl);
+    var reportLink = reportUrl ? ' <a class="ff-opinion-source-link" href="' + escapeAttr(reportUrl) + '" target="_blank" rel="noopener noreferrer">정기보고서 원문 ↗</a>' : '';
+    if (!data || !data.available) {
+      return '<div class="ff-hint">' + escapeHtml(data && data.reason || '잠재 물량을 확인하지 못했습니다.') + reportLink + '</div>';
+    }
+    var basis = String(data.basisDate || '').replace(/-/g, '.');
+    var excluded = data.excludedSubsidiary ? ' 자회사가 자기 주식을 주는 사채 ' + data.excludedSubsidiary + '건은 이 종목 주식이 늘지 않아 뺐습니다.' : '';
+    var items = data.items || [];
+    var html;
+    if (!items.length) {
+      html = '<div class="ff-hint">' + escapeHtml(basis) + ' 기준으로 주식으로 바뀔 수 있는 전환사채·신주인수권부사채가 없습니다.</div>';
+    } else {
+      html = fundGridHtml_([
+        ['늘어날 수 있는 주식', sharesText_(data.totalShares)],
+        ['발행주식 대비', fmtPct(data.totalRatio)],
+        ['지금 바꿀 수 있는 주식', sharesText_(data.convertibleShares)],
+        ['남은 금액', data.totalAmount == null ? '-' : fmtWonAmount(data.totalAmount)]
+      ]) + '<div class="ff-dilution-table">' + wideTableHtml_(['구분', '바꾸는 가격', '현재가와 비교', '늘어날 주식', '발행주식 대비', '남은 금액', '바꿀 수 있는 기간'], items.map(function (item) {
+        var gap = currentPrice > 0 && item.price > 0 ? (currentPrice / item.price - 1) * 100 : null;
+        var gapText = gap == null ? '-' : Math.abs(gap) < 0.05 ? '현재가와 같음' : '현재가가 ' + Math.abs(gap).toFixed(1) + '% ' + (gap > 0 ? '높음' : '낮음');
+        var name = (item.type === 'BW' ? '신주인수권' : '전환사채') + (item.round ? ' ' + item.round + '회' : '');
+        return '<tr><td>' + escapeHtml(name) + (item.status === 'decided' ? ' <em class="ff-dilution-new">발행 결정</em>' : '') + '</td>'
+          + '<td>' + escapeHtml(fmtWon(item.price)) + '</td>'
+          + '<td>' + escapeHtml(gapText) + '</td>'
+          + '<td>' + escapeHtml(sharesText_(item.shares)) + '</td>'
+          + '<td>' + escapeHtml(fmtPct(item.ratio)) + '</td>'
+          + '<td>' + escapeHtml(item.amount == null ? '-' : fmtWonAmount(item.amount)) + '</td>'
+          + '<td>' + escapeHtml(dottedDate_(item.startDate) + ' ~ ' + dottedDate_(item.endDate || item.maturityDate)) + '</td></tr>';
+      })) + '</div>'
+        + '<div class="ff-hint ff-note">현재가가 바꾸는 가격보다 높으면 주식으로 바꿔 팔 이유가 커집니다. 실제로 바꿀지, 언제 팔지는 사채를 가진 쪽이 정합니다.</div>';
+    }
+    var events = data.events || [];
+    if (events.length) {
+      html += '<div class="ff-disc-year">' + escapeHtml(basis) + ' 이후 전환·가격조정 공시</div>'
+        + '<div class="ff-hint ff-note">아래 공시 때문에 위 수량이 달라졌을 수 있습니다.</div>'
+        + events.slice(0, 10).map(function (item) {
+          var url = safeExternalUrl(item.url);
+          var d = String(item.date).split('-');
+          return '<div class="ff-disc-row"><time datetime="' + escapeAttr(item.date) + '">' + Number(d[1]) + '월 ' + Number(d[2]) + '일</time>'
+            + '<div class="ff-disc-body"><strong>' + escapeHtml(item.title) + '</strong></div>'
+            + (url ? '<a href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' : '') + '</div>';
+        }).join('');
+    }
+    return '<div class="ff-disc-list">' + html + '</div>'
+      + '<div class="ff-footnote">' + escapeHtml(basis + ' 정기보고서의 미상환 사채 표 기준입니다.' + excluded + ' 전환우선주·주식매수선택권·교환사채는 포함하지 않습니다.') + reportLink + '</div>';
+  }
+
+  // 공시 탭 안의 목록(공시 / 내부자·지분 / 잠재 물량)을 같은 로더로 채운다. 뒤의 둘은 버튼을 처음 누를 때만 부른다.
   function loadDisclosureList(mount, fetcher, build, firstCount, loadingText, errorText) {
     mount.dataset.loaded = '1';
     mount.innerHTML = '<div class="ff-hint">' + loadingText + '</div>';
@@ -2534,33 +2601,39 @@
     });
   }
 
-  function loadDisclosures(mount, code) {
-    mount.innerHTML = '<div class="ff-disc-switch">'
-      + '<button type="button" class="ui-btn ui-btn-tab active" data-disc="list">공시 목록</button>'
-      + '<button type="button" class="ui-btn ui-btn-tab" data-disc="own">내부자·지분</button>'
-      + '</div><div data-disc-pane="list"></div><div data-disc-pane="own" hidden></div>';
+  function loadDisclosures(mount, code, currentPrice) {
+    // 우선주는 보통주의 사채를 보므로 우선주 가격과 비교하지 않는다.
+    var price = String(code).slice(-1) === '0' ? Number(currentPrice) : null;
+    var panes = {
+      list: { label: '공시 목록', count: 40, route: 'stock-disclosures', cache: disclosureCache, build: buildDisclosureHtml, noun: '공시를' },
+      own: { label: '내부자·지분', count: 20, route: 'stock-ownership', cache: ownershipCache, build: buildOwnershipHtml, noun: '지분 보고를' },
+      dilution: { label: '잠재 물량', count: 0, route: 'stock-dilution', cache: dilutionCache, noun: '잠재 물량을', timeoutMs: 45000,
+        build: function (data) { return buildDilutionHtml(data, price); } }
+    };
+    var keys = Object.keys(panes);
+    mount.innerHTML = '<div class="ff-disc-switch">' + keys.map(function (key) {
+      return '<button type="button" class="ui-btn ui-btn-tab' + (key === 'list' ? ' active' : '') + '" data-disc="' + key + '">' + panes[key].label + '</button>';
+    }).join('') + '</div>' + keys.map(function (key) {
+      return '<div data-disc-pane="' + key + '"' + (key === 'list' ? '' : ' hidden') + '></div>';
+    }).join('');
     var buttons = mount.querySelectorAll('[data-disc]');
-    var listPane = mount.querySelector('[data-disc-pane="list"]');
-    var ownPane = mount.querySelector('[data-disc-pane="own"]');
-    function showList() {
-      loadDisclosureList(listPane, function () { return fetchDartByStock('stock-disclosures', disclosureCache, code); },
-        buildDisclosureHtml, 40, '공시를 불러오는 중...', '공시를 불러오지 못했습니다. 버튼을 다시 눌러 주세요.');
-    }
-    function showOwnership() {
-      loadDisclosureList(ownPane, function () { return fetchDartByStock('stock-ownership', ownershipCache, code); },
-        buildOwnershipHtml, 20, '지분 보고를 불러오는 중...', '지분 보고를 불러오지 못했습니다. 버튼을 다시 눌러 주세요.');
+    function show(active) {
+      keys.forEach(function (key) {
+        var pane = mount.querySelector('[data-disc-pane="' + key + '"]');
+        pane.hidden = key !== active;
+        if (key !== active || pane.dataset.loaded) return;
+        var spec = panes[key];
+        loadDisclosureList(pane, function () { return fetchDartByStock(spec.route, spec.cache, code, spec.timeoutMs); },
+          spec.build, spec.count, spec.noun + ' 불러오는 중...', spec.noun + ' 불러오지 못했습니다. 버튼을 다시 눌러 주세요.');
+      });
     }
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var own = btn.getAttribute('data-disc') === 'own';
         buttons.forEach(function (b) { b.classList.toggle('active', b === btn); });
-        listPane.hidden = own;
-        ownPane.hidden = !own;
-        if (own && !ownPane.dataset.loaded) showOwnership();
-        if (!own && !listPane.dataset.loaded) showList();
+        show(btn.getAttribute('data-disc'));
       });
     });
-    showList();
+    show('list');
   }
 
   function buildViewTabs(isEtf) {
@@ -2598,7 +2671,7 @@
         if (discBox) discBox.hidden = view !== 'disclosure';
         if (view === 'disclosure' && discBox && !discBox.dataset.loaded) {
           discBox.dataset.loaded = '1';
-          loadDisclosures(discBox, code);
+          loadDisclosures(discBox, code, currentPrice);
         }
         if (simBox) simBox.hidden = view !== 'sim';
         if (view === 'momentum' && momentumBox && !momentumBox.dataset.loaded) {
@@ -3025,6 +3098,8 @@
     try {
       box.innerHTML = buildFundamentalsPanel(res, name);
       loadValuationChart_(box, res);
+      loadIndustryCompare_(box, res);
+      loadCashflow_(box, res);
     } catch (err) {
       box.innerHTML = '<div class="ff-error">펀더멘탈 데이터를 표시하지 못했어요. 응답 형식이 예상과 달라 화면을 그릴 수 없습니다.</div>';
     }
@@ -3108,9 +3183,122 @@
       + (valuation ? buildValuationGrid(valuation, quarter) : '<div class="ff-hint">실시간 PER·PBR·EPS 데이터가 없습니다. 재무 실적 기준 지표는 위 연간 실적을 확인해주세요.</div>')
       + '</div>';
 
+    if (hasAnnualYears) {
+      html += '<div class="ff-fund-section" data-ff-industry-compare hidden></div>'
+        + '<div class="ff-fund-section"><div class="ff-fund-title">배당 (최근 3년)</div>' + buildDividendBlock_(fundamentals.dividend, valuation) + '</div>'
+        + '<div class="ff-fund-section" data-ff-cashflow hidden></div>';
+    }
+
     html += '<div class="ff-footnote">재무 데이터와 밸류에이션은 참고용이며, 투자판단 및 그에 따른 책임은 본인에게 있습니다.</div>';
 
     return html;
+  }
+
+  // ---- 같은 업종 비교 · 배당 · 현금흐름 (2026-12-27) ----
+  function buildDividendBlock_(dividend, valuation) {
+    var years = (dividend && dividend.years || []).filter(function (y) { return y.cashDividendPerShare != null || y.payoutRatioPct != null; });
+    if (!years.length) return '<div class="ff-hint">최근 3년 사업보고서에 현금배당 내역이 없습니다.</div>';
+    var latest = years[0];
+    var shares = valuation && Number(valuation.listed_shares_thousand) * 1000;
+    var price = shares > 0 && valuation.market_cap_eok > 0 ? valuation.market_cap_eok * 1e8 / shares : null;
+    var now = price && latest.cashDividendPerShare > 0 ? latest.cashDividendPerShare / price * 100 : null;
+    return (now == null ? '' : fundGridHtml_([['지금 주가로 계산한 배당률', fmtPct(now)], [latest.year + '년 주당 배당금', fmtWon(latest.cashDividendPerShare)]]))
+      + '<div class="ff-dilution-table">' + wideTableHtml_(['연도', '주당 배당금', '배당률(공시)', '순이익 중 배당 비율'], years.map(function (y) {
+        return '<tr><td>' + y.year + '</td><td>' + escapeHtml(y.cashDividendPerShare == null ? '-' : fmtWon(y.cashDividendPerShare)) + '</td><td>'
+          + fmtPct(y.dividendYieldPct) + '</td><td>' + fmtPct(y.payoutRatioPct) + '</td></tr>';
+      })) + '</div><div class="ff-hint ff-note">보통주 현금배당이며 사업보고서 기준입니다. 지금 주가로 계산한 배당률은 ' + latest.year + '년 배당금이 그대로 유지된다고 본 값입니다.</div>';
+  }
+
+  function periodLabel_(year, quarter) {
+    return year + '년' + (quarter >= 4 ? '' : quarter === 1 ? ' 1분기' : ' 1~' + quarter + '분기');
+  }
+
+  function buildCashflowHtml_(data, annual, incomeYtd) {
+    var net = {};
+    (annual && annual.years || []).forEach(function (y) { net[y.year] = y.net_income; });
+    var years = data.years || [];
+    var rows = years.map(function (y) { return { label: String(y.year), net: net[y.year], v: y }; });
+    var ytd = data.ytd;
+    if (ytd) rows.push({ label: periodLabel_(ytd.year, ytd.through_quarter) + ' 누적', v: ytd,
+      net: incomeYtd && incomeYtd.year === ytd.year && incomeYtd.through_quarter === ytd.through_quarter ? incomeYtd.net_income : null });
+    function money(v) { return '<td' + (v < 0 ? ' class="ff-sell"' : '') + '>' + fmtWonAmount(v) + '</td>'; }
+    var plus = years.filter(function (y) { return y.operating > 0; }).length;
+    var last = years[years.length - 1];
+    var read = years.length ? '최근 ' + years.length + '년 중 ' + plus + '년은 영업으로 현금을 벌었습니다.' : '';
+    if (last && net[last.year] > 0 && last.operating < 0) read += ' ' + last.year + '년은 순이익이 흑자인데 영업으로는 현금이 빠져나갔습니다.';
+    else if (last && net[last.year] < 0 && last.operating > 0) read += ' ' + last.year + '년은 순이익이 적자지만 영업으로는 현금이 들어왔습니다.';
+    return '<div class="ff-fund-title">현금흐름</div>'
+      + (read ? '<p class="ff-cash-read">' + escapeHtml(read) + '</p>' : '')
+      + wideTableHtml_(['연도', '순이익', '영업으로 번 현금', '설비투자', '남는 현금'], rows.map(function (r) {
+        return '<tr><td>' + escapeHtml(r.label) + '</td>' + money(r.net) + money(r.v.operating) + money(r.v.capex) + money(r.v.free) + '</tr>';
+      }))
+      + '<div class="ff-hint ff-note">DART 현금흐름표 기준입니다. 남는 현금은 영업으로 번 현금에서 설비투자(유형자산 취득)를 뺀 값입니다. 금융회사는 업종 특성상 뜻이 다릅니다.</div>';
+  }
+
+  function loadCashflow_(box, res) {
+    var mount = box.querySelector('[data-ff-cashflow]');
+    if (!mount || !res || !res.code) return;
+    fetchDartByStock('stock-cashflow', cashflowCache, res.code, 45000).then(function (data) {
+      if (!data || !data.available || !document.body.contains(mount)) return;
+      var f = res.fundamentals || {};
+      mount.innerHTML = buildCashflowHtml_(data, f.annual, f.latest_quarter && f.latest_quarter.ytd);
+      mount.hidden = false;
+    }).catch(function () {
+      if (!document.body.contains(mount)) return;
+      mount.innerHTML = '<div class="ff-fund-title">현금흐름</div><div class="ff-hint">현금흐름을 불러오지 못했습니다. 잠시 후 다시 조회해 주세요.</div>';
+      mount.hidden = false;
+    });
+  }
+
+  function industryMetricText_(row, key) {
+    if (key === 'per' || key === 'pbr') return row[key] == null ? (key === 'per' && row.loss ? '적자' : '-') : row[key].toFixed(key === 'per' ? 1 : 2) + '배';
+    if (key === 'profitGrowth' && row[key] == null) return row.turnaround ? '흑자 전환' : row.profitLoss ? '적자' : '-';
+    return key === 'margin' ? fmtPct(row[key]) : fmtSignedPct(row[key]);
+  }
+
+  function buildIndustryCompareHtml_(data) {
+    var peers = data.peers || [];
+    var own = peers.filter(function (p) { return p.code === data.code; })[0] || {};
+    var summary = (data.metrics || []).map(function (m) {
+      var middle = {}; middle[m.key] = m.median;
+      var rank = m.rank == null ? '-' : m.count + '개 중 ' + (m.rank === 1 ? '가장 ' : m.rank + '번째로 ') + (m.lowFirst ? '낮음' : '높음');
+      return '<tr><td>' + escapeHtml(m.label) + '</td><td><strong>' + escapeHtml(industryMetricText_(own, m.key)) + '</strong></td><td>'
+        + escapeHtml(industryMetricText_(middle, m.key)) + '</td><td>' + escapeHtml(rank) + '</td></tr>';
+    });
+    var rows = peers.map(function (p) {
+      var mine = p.code === data.code;
+      var name = mine ? '<strong>' + escapeHtml(p.name) + '</strong>'
+        : '<a class="ff-peer-link" href="/page/stock?view=analysis&code=' + encodeURIComponent(p.code) + '&name=' + encodeURIComponent(p.name) + '">' + escapeHtml(p.name) + '</a>';
+      return '<tr' + (mine ? ' class="is-own"' : '') + '><td>' + name + '</td><td>' + fmtWonAmount(p.marketCap) + '</td>'
+        + ['per', 'pbr', 'margin', 'revenueGrowth', 'profitGrowth'].map(function (key) { return '<td>' + escapeHtml(industryMetricText_(p, key)) + '</td>'; }).join('') + '</tr>';
+    });
+    var period = data.period ? periodLabel_(data.period.year, data.period.throughQuarter) + (data.period.throughQuarter < 4 ? ' 누적' : '') : '';
+    return '<div class="ff-fund-title">같은 업종 비교 · ' + escapeHtml(data.industry) + ' ' + data.count + '종목</div>'
+      + '<div class="ff-dilution-table">' + wideTableHtml_(['항목', '이 종목', '업종 중간값', '업종 안 순위'], summary) + '</div>'
+      + '<div class="ff-quarter-label">시가총액이 큰 순서' + (data.count > peers.length ? ' · ' + peers.length + '종목 표시' : '') + '</div>'
+      + wideTableHtml_(['종목', '시가총액', 'PER', 'PBR', '영업이익률', '매출 증가율', '영업이익 증가율'], rows)
+      + '<div class="ff-hint ff-note">PER은 ' + escapeHtml(String(data.perYear || '최근')) + '년 순이익, PBR은 최근 분기 자본, 이익률·증가율은 ' + escapeHtml(period) + ' 실적 기준입니다. 주가는 '
+      + escapeHtml(String(data.priceDate || '').replace(/-/g, '.')) + ' 종가, 주식 수는 자기주식을 뺀 값이라 위 투자지표와 조금 다를 수 있습니다. 업종마다 적정 수준이 달라 낮다고 꼭 싼 것은 아닙니다.</div>';
+  }
+
+  function loadIndustryCompare_(box, res) {
+    var mount = box.querySelector('[data-ff-industry-compare]');
+    if (!mount || !res || !res.code) return;
+    var code = res.code;
+    (industryCompareCache[code] ? Promise.resolve(industryCompareCache[code])
+      : fetchJson(KIWOOM_VM_URL + '/industry-compare/' + encodeURIComponent(code)).then(function (envelope) {
+        industryCompareCache[code] = envelope && envelope.data ? envelope.data : envelope;
+        return industryCompareCache[code];
+      })).then(function (data) {
+        if (!data || !document.body.contains(mount)) return;
+        mount.innerHTML = data.available ? buildIndustryCompareHtml_(data)
+          : '<div class="ff-fund-title">같은 업종 비교</div><div class="ff-hint">' + escapeHtml(data.reason || '비교할 자료가 없습니다.') + '</div>';
+        mount.hidden = false;
+      }).catch(function () {
+        if (!document.body.contains(mount)) return;
+        mount.innerHTML = '<div class="ff-fund-title">같은 업종 비교</div><div class="ff-hint">업종 비교를 불러오지 못했습니다. 잠시 후 다시 조회해 주세요.</div>';
+        mount.hidden = false;
+      });
   }
 
   // 2026-08-23 신설, 같은 날 "펀더멘탈 탭에 있으면 안되겠어. 요약에 넣고" 요청으로

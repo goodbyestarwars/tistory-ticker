@@ -340,6 +340,51 @@ def fetch_dividend_history(api_key, corp_code, current_year=None):
     return None
 
 
+OPERATING_CASH_IDS = ('ifrs-full_CashFlowsFromUsedInOperatingActivities',)
+OPERATING_CASH_NAMES = ('영업활동현금흐름', '영업활동 현금흐름', '영업활동으로 인한 현금흐름', '영업활동으로인한현금흐름', '영업활동순현금흐름')
+CAPEX_IDS = ('ifrs-full_PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities',)
+CAPEX_NAMES = ('유형자산의 취득', '유형자산의취득', '유형자산 취득', '유형자산의 증가')
+
+
+def cash_values(rows, amount_key):
+    """현금흐름표 한 기간의 영업현금흐름·설비투자. 설비투자는 회사마다 부호가 달라 절댓값(쓴 돈)으로 맞춘다."""
+    def pick(ids, names):
+        for name in names:
+            value = extract_amount(rows, ids, name, ('CF',), amount_key)
+            if value is not None:
+                return value
+        return None
+    operating, capex = pick(OPERATING_CASH_IDS, OPERATING_CASH_NAMES), pick(CAPEX_IDS, CAPEX_NAMES)
+    capex = abs(capex) if capex is not None else None
+    return {'operating': operating, 'capex': capex,
+            'free': operating - capex if operating is not None and capex is not None else None}
+
+
+def fetch_cashflow(api_key, corp_code, today=None):
+    """최근 5개 결산과 올해 누적 현금흐름(종목분석 기업정보 탭, 열 때만 조회).
+
+    분기보고서의 현금흐름표는 손익계산서와 달리 thstrm_amount가 연초부터의 누적액이다(중간재무보고 기준).
+    """
+    today = today or date.today()
+    latest_fy = today.year - 1
+    years = {}
+    for base in (latest_fy, latest_fy - 2):
+        rows = call_fnltt_any(api_key, corp_code, base, '11011')
+        time.sleep(THROTTLE_SEC)
+        for offset, key in enumerate(('thstrm_amount', 'frmtrm_amount', 'bfefrmtrm_amount')):
+            values = cash_values(rows, key)
+            if base - offset not in years and values['operating'] is not None:
+                years[base - offset] = dict(values, year=base - offset)
+    ytd = None
+    filing = latest_periodic_filing(dart_client.call_periodic_reports(api_key, corp_code, today))
+    quarter = {'11013': 1, '11012': 2, '11014': 3}.get((filing or {}).get('reprt_code'))
+    if quarter and filing['year'] > max(years or [0]):
+        values = cash_values(call_fnltt_any(api_key, corp_code, filing['year'], filing['reprt_code']), 'thstrm_amount')
+        if values['operating'] is not None:
+            ytd = dict(values, year=filing['year'], through_quarter=quarter)
+    return {'years': [years[y] for y in sorted(years)], 'ytd': ytd}
+
+
 def fetch_stock(api_key, corp_code, include_screening=True):
     annual = fetch_annual_series(api_key, corp_code)
     time.sleep(THROTTLE_SEC)

@@ -69,7 +69,7 @@ RESTRICTED_PREFIXES = (
     '/us-orderbook', '/us-options', '/us-chart', '/us-news', '/us-analysis', '/us-sector-rotation',
     '/us-etf-returns', '/us-market-breadth', '/ohlc', '/flow-chart', '/ohlc-minute', '/pbar-tratio',
     '/etf-components', '/investor-flow', '/foreign-flow', '/invest-opinion', '/research-reports',
-    '/investor-flow-batch', '/fundamentals', '/fundamentals-batch', '/fundamentals-meta',
+    '/investor-flow-batch', '/industry-compare', '/fundamentals', '/fundamentals-batch', '/fundamentals-meta',
     '/_diag', '/daily-scan-batch', '/invest-signal', '/pattern-scan', '/strategy-scan',
     '/strategy-scan-batch', '/scan-performance', '/scan-performance-public', '/sector-rotation',
     '/pattern-tracks', '/home-session-chart', '/money-picks', '/theme-list', '/theme-stocks',

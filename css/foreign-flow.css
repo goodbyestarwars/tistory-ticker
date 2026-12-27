@@ -3335,4 +3335,16 @@ html.dark #foreign-flow .ff-val-legend .is-per::before { background:#6fc2bd; }
   #foreign-flow :is(.ff-fund-table, .ff-val-table) :is(th, td) { padding: 9px 8px; }
 }
 
+/* 잠재 물량·업종 비교·배당·현금흐름 (2026-12-27): 표·칸은 기존 재무 표를 그대로 쓴다. */
+#foreign-flow .ff-dilution-table { margin-top: 12px; }
+#foreign-flow .ff-fund-table-wrap.is-compact .ff-fund-table { min-width: 0; }
+#foreign-flow .ff-fund-table-wrap.is-compact :is(th, td) { white-space: normal; }
+#foreign-flow .ff-dilution-new { margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 10px; font-style: normal; font-weight: 700; }
+#foreign-flow .ff-fund-table tr.is-own td { background: #f3f6fa; }
+#foreign-flow .ff-peer-link { color: inherit; text-decoration: none; }
+#foreign-flow .ff-peer-link:hover { text-decoration: underline; }
+#foreign-flow .ff-cash-read { margin: 0 0 10px; color: #475569; font-size: 13.5px; line-height: 1.6; }
+html.dark #foreign-flow .ff-fund-table tr.is-own td { background: var(--dk-hover); }
+html.dark #foreign-flow .ff-cash-read { color: var(--dk-sub); }
+
 /* 외국인 시각 카드 (2026-12-23) */
