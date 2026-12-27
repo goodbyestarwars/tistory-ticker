@@ -39,7 +39,6 @@
 - [docs/COMMODITY_SOURCES.md](../docs/COMMODITY_SOURCES.md) — 에너지·원자재 선물 데이터 (2026-10-14 운영 계정 실측)
 - [docs/COMPANY_PROFILES.md](../docs/COMPANY_PROFILES.md) — 종목분석 회사 소개
 - [docs/DB_SPEC.md](../docs/DB_SPEC.md) — 9Pay 증권 DB 정의서
-- [docs/DCF.md](../docs/DCF.md) — 기업가치 분석 / 자동 FCFF DCF
 - [docs/DESIGN_SNAPSHOTS.md](../docs/DESIGN_SNAPSHOTS.md) — 디자인 스냅샷 (복구 지점)
 - [docs/DISCUSSION_INTRO_EDITOR.md](../docs/DISCUSSION_INTRO_EDITOR.md) — 대화방 인트로 편집 (2026-11-15)
 - [docs/DOCUMENT_INDEX.md](../docs/DOCUMENT_INDEX.md) — 전체 Markdown 색인

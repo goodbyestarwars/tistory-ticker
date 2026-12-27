@@ -599,31 +599,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     openWorldMarkets(worldRetry);
     return;
   }
-/* DCF uses the existing page-body mount pattern. Create /page/dcf in Tistory;
-   code, styles and per-company disclosures are maintained on GitHub Pages. */
-(function loadDcfPage() {
-  if (!/^\/(?:page|pages)\/dcf\/?$/.test(location.pathname)) return;
-  if (document.querySelector('script[data-dcf-page]')) return;
-  var base = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
-  var mount = document.getElementById('dcf');
-  if (!mount) {
-    mount = document.createElement('div'); mount.id = 'dcf';
-    var host = document.querySelector('.contents_style') || document.querySelector('.post-single-body') || document.querySelector('.entry-content');
-    if (!host) return;
-    host.appendChild(mount);
-  }
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = base + 'css/dcf.css'; document.head.appendChild(css);
-  var core = document.createElement('script'); core.src = base + 'js/dcf-core.js'; core.setAttribute('data-dcf-page', '1');
-  core.onload = function () {
-    var script = document.createElement('script'); script.src = base + 'js/dcf.js';
-    script.onerror = function () { mount.textContent = 'DCF 화면 조회 실패. 페이지를 새로고침하세요.'; };
-    document.body.appendChild(script);
-  };
-  core.onerror = function () { mount.textContent = 'DCF 계산 모듈 조회 실패. 페이지를 새로고침하세요.'; };
-  document.body.appendChild(core);
-}());
-
-/* 자동매매(소유자 전용) 화면: Tistory에 /page/auto-trader 페이지를 만들면 이 로더가 화면을 붙인다(DCF와 같은 방식).
+/* 자동매매(소유자 전용) 화면: Tistory에 /page/auto-trader 페이지를 만들면 이 로더가 화면을 붙인다.
    관리자 인증 후 기존 서버의 비식별 자동매매 상태만 조회한다. 실주문 명령은 제공하지 않는다. */
 (function loadAutoTraderPage() {
   var route = window.NineRoute; // 대분류 주소(/page/admin?view=…)도 같은 화면으로 읽는다

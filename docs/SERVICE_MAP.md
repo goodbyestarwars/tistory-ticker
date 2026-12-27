@@ -58,7 +58,7 @@
 | **커뮤니티** `/guestbook` | 방명록·커뮤니티 | 티스토리 |
 | **MY** `/page/watchlist` | 개인 관심종목·메모·동기화·관심 그룹 | 계정/로그인·GAS/VM 사용자 데이터 및 브라우저 저장 |
 | **자동매매** `/page/auto-trader` | 관리자에게만 내비게이션 링크 표시. 자동매매 VM 연결·작업 상태·주문/연구/모의 성과·운영센터 | `js/auto-trader.js`, 로컬 봇 토큰 인증 API. **메뉴 숨김은 인증/보안 경계가 아님** |
-| 옛 직접 URL `/page/dcf`, `/page/foreign-flow` 등 | 2026-12-27 티스토리 페이지 삭제(404). 화면 코드는 내부 경로·보관용으로 유지 | `dcf-data/`, 기존 UI/라우팅 |
+| 옛 직접 URL `/page/dcf`, `/page/foreign-flow` 등 | 2026-12-27 티스토리 페이지 삭제(404). 화면 코드는 새 주소의 내부 경로로 유지(DCF 코드는 삭제) | 기존 UI/라우팅 |
 
 **차트 공통 기능은 한 번만 수정한다:** `js/chart-core.js`·`chart-data.js`·`chart-drawing.js`·`chart-wave-overlay.js`·`chart-sr.js`. 메뉴 링크는 `/page`와 `/pages`가 혼재하므로 임의 통일하지 말고 실제 운영 주소를 확인한다.
 
@@ -107,7 +107,7 @@
 | **원자재 선물** | **브렌트유(ICE)는 권한 확인된 KIS**, **WTI·금은 네이버 비공식 선물 시세** | 브렌트 KIS 실패·20분 이상 오래됨: **다른 원유/현물로 폴백 없음**, `stale`·미수신. WTI·금에 미권한 KIS 상품을 시험 삼아 붙이지 않음. `foreign_futures.py`, `commodity_kis.py`, `docs/COMMODITY_SOURCES.md` |
 | **비트코인/이더리움·주식토큰 참고시세** | BTC/ETH **업비트 공개시세**; 별도 주식토큰은 **Binance 관련 수집 경로** | Binance 지역 제한·공급 실패 시 새 값 날조 금지, 재시도 시간/제한·저장된 실제 시각 명시. 주식토큰은 실제 한국 주식 체결/수급과 다름. `btc_futures.py`, `binance_flow.py`, `binance_client.py` |
 | **AI 참고의견/번역/증시온도 카드 코멘트** | **Groq API**(GAS 프록시, 시황·종목/뉴스 해설); 증시온도 카드 한 줄 해설은 VM이 정량 분석한 사실만 GAS `marketComments`로 Groq에 보내 생성·검증·저장(`ai_comments.py`); 뉴스 제목 번역은 별도 번역캐시·보조 API | **AI는 시세·재무의 데이터 공급처/폴백이 아님**. 생성 오류 시 참고의견만 빠지고 원본 수치·기사 유지. 캐시 생성시각/TTL·출처 표기. `gas/ticker-proxy.gs`, `news_aggregator.py` |
-| **5년 차트/DCF 정적 원본** | GitHub Actions가 **공개 시장 데이터·DART 공시**를 가져와 `data/chart-history/*.js`, `dcf-data/` 갱신 | 서버 실시간 값으로 과거 미수집 구간을 임의 복원하지 않음. 마지막 성공한 정적 자료/기간 표시. 공급자·커서·갱신주기는 `scripts/build_market_history.py`, `scripts/build_dcf_data.py`, `.github/workflows/*` 확인 |
+| **5년 차트 정적 원본·종목 시장 구분표** | GitHub Actions가 **공개 시장 데이터·종목 마스터**를 가져와 `data/chart-history/*.js`, `dcf-data/markets.js` 갱신 | 서버 실시간 값으로 과거 미수집 구간을 임의 복원하지 않음. 마지막 성공한 정적 자료/기간 표시. 공급자·커서·갱신주기는 `scripts/build_market_history.py`, `scripts/build_dcf_data.py`, `.github/workflows/*` 확인 |
 
 **대표 원천 URL·API 찾는 법:** 네이버 시세 `polling.finance.naver.com`/`api.stock.naver.com`; KIS/키움은 `kis_client.py`/`kiwoom_client.py`에 인증된 REST/WS TR 정의; 공공데이터포털 `public_data.py`; DART `dart_client.py`; Finnhub `us_analysis.py`; FRED `bond_yield.py`; 업비트 `btc_futures.py`; 한국수출입은행 `fx_koreaexim.py`. **도메인/호출 허가만으로 수집·재게시 라이선스가 확보된 것은 아니다.**
 
@@ -124,7 +124,7 @@
 | VM 뉴스·미국 캐시 DB | `domestic_news.db`(국내 뉴스·공시), `us_news_cache.db`(미국 뉴스 메타), `us_analysis_cache.db`(미국 프로필/분석) | 공급자별 분리된 SQLite 캐시 |
 | VM 기타 별도 SQLite | `fx_koreaexim.db`(일별 고시환율), `hour_validation.db`(1시간 방향 전진 검증·불변), `gap_shadow.db`(장중 첫 갭상승 후보), `volume_surge_history.db`(장중 거래량 최초 신호 이력) | 일부 DB는 후속 기능에서 추가되어 `DB_SPEC.md` 서두의 “총 5개” 설명보다 종류가 많음. 각 모듈 스키마 확인 |
 | VM JSON/JSONL | `daily_scan_cache.json`, `fundamentals_cache.json`, `investor_flow_cache.json`, `week52_cache.json`, `strategy_scan_cache.json`, `weekly_report_cache.json`, 실시간 관측/상태 파일 | REST 응답·배치 결과 일부는 **SQLite가 아닌 파일 캐시가 원본**. 생성 시각, TTL, 원자적 교체·잠금 확인 |
-| GitHub Pages 정적 자료 | `data/*.js`(`window.XXX` 형식), `data/chart-history/`(5년 시장 이력), `dcf-data/`(DART 연간/DCF 원본), 기타 고정 섹터·종목 매핑 | 버전/갱신 주기 상이. VM DB가 아님 |
+| GitHub Pages 정적 자료 | `data/*.js`(`window.XXX` 형식), `data/chart-history/`(5년 시장 이력), `dcf-data/markets.js`(종목 시장 구분표), 기타 고정 섹터·종목 매핑 | 버전/갱신 주기 상이. VM DB가 아님 |
 | GAS | Script Properties(비밀키) + `CacheService`(시황·해설·뉴스 공용 TTL) | DB가 아님. 방문자별이 아니라 공용 캐시인 항목 존재 |
 | 자동매매 Google VM(`~/autotrader`) | `research.db`, `status.json`, 실거래 장부·로컬 상태/로그 | **백엔드 DB와 별개**, Git 커밋 금지, VM에서 실행·인증 확인. 연구/실거래 데이터 교차 사용 금지 |
 
@@ -155,12 +155,12 @@
 | **Google VM** `autotrader-bot` (구 PC `AutotraderBot`) | **5분 간격 감시** | 로컬 봇 실행/관제·토큰 인증 운영센터 API |
 | **Google VM** `autotrader-research` (구 PC `AutotraderResearch`) | **평일 20:15**, 시작 후 **10분 간격** 스캔 완료 감시(~다음 08:15), 로그인 후 1회 | `/pattern-scan` 확정 → 후보 생성 1회·읽기 전용 일봉·연구 모의평가 → PC `research.db`·`status.json` |
 | **Windows PC** `AutotraderCandidates` / `AutotraderLivePaper` | **비활성화**(2026-10-20 현장 확인) | 중복 후보 작업·별도 실모의 예약 실행 금지. 연구 기능 자체는 `AutotraderResearch`에 통합 |
-| **GitHub Actions** `dcf-data.yml` | **매주 토요일 06:17 KST** | 증시온도가 읽는 `dcf-data/markets.js`(종목 시장 구분표)만 갱신. DCF 공시·가격 수집은 2026-12-27 중단 |
+| **GitHub Actions** `market-master.yml` | **매주 토요일 06:17 KST** | 증시온도가 읽는 `dcf-data/markets.js`(종목 시장 구분표)만 갱신. DCF 기능은 2026-12-27 삭제 |
 | **GitHub Actions** `market-chart-history.yml` | **매주 토요일 09:15** | 5년 시장지표 정적 차트 이력 갱신 |
 | **GitHub Actions** `deploy-gas.yml` | `master`의 `gas/` 변경 시, 또는 수동 | clasp push/deploy. 고정 매일/매월 일정 아님 |
 | **GitHub Actions** `api-probe.yml`, `page-speed.yml` | **수동 실행 전용** | 운영 API 실측/성능 검증 |
 | **GAS** | 호출 시 캐시·설치형 트리거 가능 | 공용 프록시/AI 요약. **일별 증시온도 설치형 트리거는 편집기에서 등록·최근 성공 확인 필요** |
-| **매월 고정 예약** | **별도 확인된 월간 정기 작업 없음** | 30일 DCF 재검증, 90일 데이터 보존은 *정책/기간*이지 월 1회 스케줄이 아님. 새 월간 일정을 지어내지 말 것 |
+| **매월 고정 예약** | **별도 확인된 월간 정기 작업 없음** | 90일 데이터 보존은 *정책/기간*이지 월 1회 스케줄이 아님. 새 월간 일정을 지어내지 말 것 |
 
 **스케줄 최신 상태는** VM 공개 `GET /health/schedules`(systemd·다음 시각·최근 결과), `/health/load`, 로컬 봇 인증 `GET /api/schedules`, GitHub Actions 실제 실행 기록, GAS 편집기 트리거에서 확인. Windows 작업 등록 상태/지연·마지막 성공은 Git만으로 확인 불가. `docs/SCHEDULER_CONSOLIDATION_2026-10-20.md`의 10/20 실측과 `quant-autotrade/docs/SCHEDULER.md`를 먼저 대조한다.
 

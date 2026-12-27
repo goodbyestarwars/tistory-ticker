@@ -53,7 +53,7 @@
     if (/^\/pages?\/stock-search$/.test(p)) return q.get('tool') === 'independent-chart' ? 'chart' : 'stock-search';
     if (/^\/pages?\/pattern-scan(?:\/|$)/.test(p)) return 'scanner';
     if (/^\/pages?\/strategy-search(?:\/|$)/.test(p)) return 'strategy';
-    if (/^\/pages?\/(?:foreign-flow|dcf)(?:\/|$)/.test(p)) return 'analysis';
+    if (/^\/pages?\/foreign-flow(?:\/|$)/.test(p)) return 'analysis';
     if (/^\/pages?\/watchlist$/.test(p)) return 'my';
     if (/^\/pages?\/story$/.test(p)) return 'stories'; // 이야기 대분류(js/story-page.js)
     if (/^\/pages?\/auto-trader$/.test(p)) return (q.get('view') === 'system-health' || q.get('view') === 'system-map' || q.get('view') === 'lab-data') ? '@admin' : 'autotrader'; // 시스템 상태·시험 데이터: 서버 확인 관리자만

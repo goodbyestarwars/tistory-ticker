@@ -51,7 +51,7 @@ function boot(pathname, search, withRoute) {
     const before = new URLSearchParams(q), after = win.NineRoute.query(u.pathname, u.search); // 화면이 읽는 매개변수도 같아야 한다
     before.sort(); after.sort(); assert.strictEqual(after.toString(), before.toString(), p + q);
   });
-  [['/page/market', '?view=map'], ['/page/stock', ''], ['/page/auto-trader', '?view=lab-data'], ['/page/dcf', ''], ['/page/watchlist', ''], ['/', '']].forEach(([p, q]) => assert.strictEqual(mod(p, q), ''));
+  [['/page/market', '?view=map'], ['/page/stock', ''], ['/page/auto-trader', '?view=lab-data'], ['/page/watchlist', ''], ['/', '']].forEach(([p, q]) => assert.strictEqual(mod(p, q), ''));
   // 종목·투자도구·관리자(3단계): 새 주소 → 기존 화면·권한·매개변수
   const query = win.NineRoute.query;
   [['/page/stock', '', '/page/market-temp', 'view=stocks', 'stocks'], ['/page/stock', '?view=top&heatmap=us', '/page/market-temp', 'heatmap=us&view=stocks', 'stocks'],

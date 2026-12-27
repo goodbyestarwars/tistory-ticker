@@ -178,7 +178,6 @@
     if (href.indexOf('view=temp') !== -1) return 'temp';
     if (href.indexOf('view=index') !== -1) return 'indicators';
     if (href.indexOf('view=analysis') !== -1) return 'analysis';
-    if (href.indexOf('/dcf') !== -1) return 'valuation';
     if (item.tool === 'averaging') return 'averaging';
     if (item.tool === 'nasdaqFx') return 'nasdaqFx';
     if (item.label === '독립 차트') return 'independentChart';

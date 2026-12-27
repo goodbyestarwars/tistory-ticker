@@ -61,7 +61,7 @@ def build():
             'ordinaryCodes': sorted(c for c, flag in classified.items() if not flag)}
     # Static data, not a new runtime collector or provider connection.
     target = ROOT / 'js/scanner-security-data.js'
-    from build_dcf_data import write_js
+    from build_market_master import write_js
     write_js(target, 'SCANNER_SECURITY_TYPES', data)
     return counts
 
