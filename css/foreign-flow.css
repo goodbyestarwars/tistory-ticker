@@ -3344,6 +3344,29 @@ html.dark #foreign-flow .ff-val-legend .is-per::before { background:#6fc2bd; }
 #foreign-flow .ff-peer-link { color: inherit; text-decoration: none; }
 #foreign-flow .ff-peer-link:hover { text-decoration: underline; }
 #foreign-flow .ff-cash-read { margin: 0 0 10px; color: #475569; font-size: 13.5px; line-height: 1.6; }
+#foreign-flow .ff-cash-charts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+#foreign-flow .ff-cash-charts .ff-chart-block { min-width: 0; }
+@media (max-width: 1100px) { #foreign-flow .ff-cash-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* PER 가로 막대. 점선(업종 중간값)은 줄마다 그려 위아래로 이어진다. */
+#foreign-flow .ff-per-chart { margin: 4px 0 18px; }
+#foreign-flow .ff-per-chart .ff-chart-title { margin-bottom: 8px; }
+#foreign-flow .ff-per-key { margin-left: 10px; }
+#foreign-flow .ff-per-key::before { content: ''; display: inline-block; height: 11px; margin-right: 5px; border-left: 2px dashed #64748b; vertical-align: -1px; }
+#foreign-flow .ff-per-row { display: grid; grid-template-columns: minmax(84px, 150px) minmax(0, 1fr) 64px; align-items: center; gap: 10px; height: 30px; font-size: 13px; }
+#foreign-flow .ff-per-row:hover { background: #f3f6fa; }
+#foreign-flow .ff-per-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#foreign-flow .ff-per-track { position: relative; height: 100%; }
+#foreign-flow .ff-per-bar { position: absolute; left: 0; top: 7px; height: 16px; border-radius: 0 4px 4px 0; background: #b9c6cc; }
+#foreign-flow .ff-per-bar.is-cut { mask-image: repeating-linear-gradient(115deg, #000 0 8px, transparent 8px 11px); }
+#foreign-flow .ff-per-mid { position: absolute; top: 0; bottom: 0; border-left: 2px dashed #64748b; }
+#foreign-flow .ff-per-value { text-align: right; font-variant-numeric: tabular-nums; }
+#foreign-flow .ff-per-row.is-own { font-weight: 700; }
+#foreign-flow .ff-per-row.is-own .ff-per-bar { background: var(--soft-accent, #075759); }
+@media (max-width: 560px) { #foreign-flow .ff-cash-charts { grid-template-columns: minmax(0, 1fr); gap: 8px; } #foreign-flow .ff-per-row { grid-template-columns: 96px minmax(0, 1fr) 50px; } }
+html.dark #foreign-flow .ff-per-row:hover { background: var(--dk-hover); }
+html.dark #foreign-flow .ff-per-bar { background: #56636f; }
+html.dark #foreign-flow .ff-per-row.is-own .ff-per-bar { background: #6fc2bd; }
+html.dark #foreign-flow :is(.ff-per-mid, .ff-per-key::before) { border-left-color: var(--dk-sub); }
 html.dark #foreign-flow .ff-fund-table tr.is-own td { background: var(--dk-hover); }
 html.dark #foreign-flow .ff-cash-read { color: var(--dk-sub); }
 

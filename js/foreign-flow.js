@@ -3214,12 +3214,28 @@
     return year + '년' + (quarter >= 4 ? '' : quarter === 1 ? ' 1분기' : ' 1~' + quarter + '분기');
   }
 
+  // 연간 실적과 같은 선 그래프를 쓴다. 네 칸의 눈금을 같게 두어 순이익과 실제 현금의 크기를 바로 견준다.
+  function buildCashflowCharts_(rows, hasYtd) {
+    var series = [['순이익', function (r) { return r.net; }], ['영업으로 번 현금', function (r) { return r.v.operating; }],
+      ['설비투자', function (r) { return r.v.capex; }], ['남는 현금', function (r) { return r.v.free; }]].map(function (s) {
+      return { title: s[0], items: rows.map(function (r) { var v = s[1](r); return { label: r.label.slice(2) + "'", value: v == null ? null : v }; }) };
+    }).filter(function (s) { return s.items.filter(function (it) { return it.value != null; }).length >= 2; });
+    if (!series.length) return '';
+    var all = [0];
+    series.forEach(function (s) { s.items.forEach(function (it) { if (it.value != null) all.push(it.value); }); });
+    var range = { max: Math.max.apply(null, all), min: Math.min.apply(null, all) };
+    return '<div class="ff-fund-charts ff-cash-charts">' + series.map(function (s) {
+      return '<div class="ff-chart-block"><div class="ff-chart-title">' + s.title + '</div>' + svgTrendChart(s.items, '#d24f45', '#1261c4', false, 260, range) + '</div>';
+    }).join('') + '</div><div class="ff-hint ff-note">그래프는 모두 같은 눈금입니다. 0보다 크면 빨강, 작으면 파랑입니다.' + (hasYtd ? ' 올해는 1년이 다 차지 않아 표에만 넣었습니다.' : '') + '</div>';
+  }
+
   function buildCashflowHtml_(data, annual, incomeYtd) {
     var net = {};
     (annual && annual.years || []).forEach(function (y) { net[y.year] = y.net_income; });
     var years = data.years || [];
     var rows = years.map(function (y) { return { label: String(y.year), net: net[y.year], v: y }; });
     var ytd = data.ytd;
+    var charts = buildCashflowCharts_(rows, !!ytd);
     if (ytd) rows.push({ label: periodLabel_(ytd.year, ytd.through_quarter) + ' 누적', v: ytd,
       net: incomeYtd && incomeYtd.year === ytd.year && incomeYtd.through_quarter === ytd.through_quarter ? incomeYtd.net_income : null });
     function money(v) { return '<td' + (v < 0 ? ' class="ff-sell"' : '') + '>' + fmtWonAmount(v) + '</td>'; }
@@ -3230,6 +3246,7 @@
     else if (last && net[last.year] < 0 && last.operating > 0) read += ' ' + last.year + '년은 순이익이 적자지만 영업으로는 현금이 들어왔습니다.';
     return '<div class="ff-fund-title">현금흐름</div>'
       + (read ? '<p class="ff-cash-read">' + escapeHtml(read) + '</p>' : '')
+      + charts
       + wideTableHtml_(['연도', '순이익', '영업으로 번 현금', '설비투자', '남는 현금'], rows.map(function (r) {
         return '<tr><td>' + escapeHtml(r.label) + '</td>' + money(r.net) + money(r.v.operating) + money(r.v.capex) + money(r.v.free) + '</tr>';
       }))
@@ -3257,6 +3274,30 @@
     return key === 'margin' ? fmtPct(row[key]) : fmtSignedPct(row[key]);
   }
 
+  // PER 가로 막대: 낮은 순서, 적자는 막대 없이 맨 아래. 지나치게 높은 값이 나머지를 눌러 버리면 막대만 끊고 숫자는 그대로 쓴다.
+  function buildPeerPerChart_(data) {
+    var peers = data.peers || [];
+    var bars = peers.filter(function (p) { return p.per > 0; }).sort(function (a, b) { return a.per - b.per; });
+    if (bars.length < 2) return '';
+    var metric = (data.metrics || []).filter(function (m) { return m.key === 'per'; })[0] || {};
+    var median = metric.median > 0 ? metric.median : null;
+    var top = bars[bars.length - 1].per;
+    var limit = (median || bars[Math.floor((bars.length - 1) / 2)].per) * 4;
+    var cut = top > limit;
+    var scale = cut ? limit : top;
+    function pct(v) { return (Math.min(v, scale) / scale * 100).toFixed(1) + '%'; }
+    var rows = bars.concat(peers.filter(function (p) { return !(p.per > 0) && p.loss; })).map(function (p) {
+      var mine = p.code === data.code;
+      return '<div class="ff-per-row' + (mine ? ' is-own' : '') + '" title="' + escapeAttr(p.name + ' · PER ' + industryMetricText_(p, 'per') + ' · 시가총액 ' + fmtWonAmount(p.marketCap)) + '">'
+        + '<span class="ff-per-name">' + escapeHtml(p.name) + '</span><span class="ff-per-track">'
+        + (p.per > 0 ? '<i class="ff-per-bar' + (p.per > scale ? ' is-cut' : '') + '" style="width:' + pct(p.per) + '"></i>' : '')
+        + (median ? '<i class="ff-per-mid" style="left:' + pct(median) + '"></i>' : '')
+        + '</span><span class="ff-per-value">' + escapeHtml(industryMetricText_(p, 'per')) + '</span></div>';
+    });
+    return '<div class="ff-per-chart"><div class="ff-chart-title">PER 비교 · 낮은 순서' + (median ? ' <span class="ff-per-key">업종 중간값 ' + escapeHtml(industryMetricText_({ per: median }, 'per')) + '</span>' : '') + '</div>'
+      + rows.join('') + (cut ? '<div class="ff-hint ff-note">빗금 막대는 값이 너무 커서 길이를 줄였습니다. 숫자가 실제 값입니다.</div>' : '') + '</div>';
+  }
+
   function buildIndustryCompareHtml_(data) {
     var peers = data.peers || [];
     var own = peers.filter(function (p) { return p.code === data.code; })[0] || {};
@@ -3275,6 +3316,7 @@
     });
     var period = data.period ? periodLabel_(data.period.year, data.period.throughQuarter) + (data.period.throughQuarter < 4 ? ' 누적' : '') : '';
     return '<div class="ff-fund-title">같은 업종 비교 · ' + escapeHtml(data.industry) + ' ' + data.count + '종목</div>'
+      + buildPeerPerChart_(data)
       + '<div class="ff-dilution-table">' + wideTableHtml_(['항목', '이 종목', '업종 중간값', '업종 안 순위'], summary) + '</div>'
       + '<div class="ff-quarter-label">시가총액이 큰 순서' + (data.count > peers.length ? ' · ' + peers.length + '종목 표시' : '') + '</div>'
       + wideTableHtml_(['종목', '시가총액', 'PER', 'PBR', '영업이익률', '매출 증가율', '영업이익 증가율'], rows)
@@ -3763,10 +3805,12 @@
       + '<path class="' + cls + ' is-down" clip-path="url(#' + clip + '-down)" d="' + d + '"/>';
   }
 
-  function svgTrendChart(items, colorPos, colorNeg, reserveNeg, width) {
+  // range({max,min}): 여러 그래프를 같은 눈금으로 그릴 때 넘긴다.
+  function svgTrendChart(items, colorPos, colorNeg, reserveNeg, width, range) {
     var w = width || 320;
     var vals = items.map(function (it) { return it.value; }).filter(function (v) { return v != null; });
     var posMax = Math.max.apply(null, vals.concat([0])), negMax = Math.max.apply(null, vals.map(function (v) { return -v; }).concat([0]));
+    if (range) { posMax = Math.max(range.max, 0); negMax = Math.max(-range.min, 0); }
     var hasNeg = negMax > 0 || !!reserveNeg; // reserveNeg: 나란한 차트끼리 높이를 맞춘다
     var h = hasNeg ? 130 : 90;
     var plotTop = 16, plotBottom = h - 22 - (hasNeg ? 16 : 0);
