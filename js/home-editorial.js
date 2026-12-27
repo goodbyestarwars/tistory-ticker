@@ -17,7 +17,7 @@
     + '<div class="he-head-actions">'
     + '<button type="button" class="he-round" data-briefing-prev aria-label="이전 시장 이야기">←</button>'
     + '<button type="button" class="he-round he-round--fill" data-briefing-next aria-label="다음 시장 이야기">→</button>'
-    + '<a class="home-briefing-more he-pill" href="/category/마켓 브리핑"><span>브리핑 아카이브</span><i aria-hidden="true">→</i></a>'
+    + '<a class="home-briefing-more he-pill" href="/page/story?view=briefing"><span>브리핑 아카이브</span><i aria-hidden="true">→</i></a>'
     + '</div></div>';
 
   // 미리보기 문장 정리는 여기 한 곳에서만 한다: 맨 앞 HTML 주석(작업 메모) 제거, <br>→공백, 공백 접기, 제목 반복 제거.

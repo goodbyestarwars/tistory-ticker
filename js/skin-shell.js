@@ -61,7 +61,10 @@
       privacy: { path: '/page/site-docs', file: 'legal/privacy.html', title: '개인정보처리방침' },
       license: { path: '/page/site-docs', file: 'legal/opensource-license.html', title: '오픈소스 라이선스' },
       release: { path: '/page/site-docs', file: 'release-notes.html', title: '릴리스 노트' },
-      guide: { path: '/page/site-docs', file: 'legal/guide.html', title: '사이트 이용방법' } } }
+      guide: { path: '/page/site-docs', file: 'legal/guide.html', title: '사이트 이용방법' } } },
+    // 이야기: 시장 이야기(마켓 브리핑)는 티스토리 글 목록이라 여기서 잇는다. 나머지 view는 learn/ 문서 이름이고 js/story-page.js가 연다(base 없음).
+    story: { base: '', views: {
+      briefing: { path: '/category/마켓 브리핑', title: '시장 이야기' } } }
   };
   // 메뉴와 옛 주소를 새 주소로 바꾼 대분류. 새 주소 연결이 먼저 배포된 뒤에 켠다(캐시에 남은 옛 파일과 섞이면 빈 화면이 된다).
   var SWITCHED = { market: true, stock: true, tools: true, admin: true };
@@ -77,6 +80,7 @@
     if (!m || !has(GROUPS, m[1])) return null;
     var group = GROUPS[m[1]], view = new URLSearchParams(search || '').get('view') || '';
     view = has(group.views, view) ? view : group.base;
+    if (!view) return null;
     return { group: m[1], view: view, screen: group.views[view] };
   }
   function resolve(path, search) {
