@@ -13,7 +13,7 @@
 
       // 사이트 기준 시간대(KST)·대표 위치(서울 시청). 위치 권한은 묻지 않는다.
       var WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978'
-        + '&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul';
+        + '&current=temperature_2m,weather_code,is_day,precipitation,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul';
       var WEATHER_TTL_MS = 30 * 60 * 1000;
       // 2026-12-28 사용자 지시: 바람이 강하거나 태풍이 가까우면 회오리바람. 서울 풍속 9m/s 또는 순간풍속 14m/s 이상
       // (최근 1년 약 20일). 태풍은 GDACS(무료·키 없음) 최신 중심이 한반도 중심에서 800km 안이고 24시간 안에 갱신된 것만 본다.
@@ -140,9 +140,23 @@
         if (!bar) return;
         var sky = kind === 'snow' || kind === 'rain' || kind === 'storm' ? kind : '';
         if (sky) bar.setAttribute('data-sky', sky); else bar.removeAttribute('data-sky');
+        if (sky === 'rain' || sky === 'storm') bar.setAttribute('data-rain', String(rainLevel()));
+        else bar.removeAttribute('data-rain');
       }
 
-      function windMs(value) {
+      // 2026-12-28 사용자 지시: 웅덩이 개수는 비 양을 따른다. 시간당 0.5mm 미만 1, 1mm 미만 2, 3mm 미만 3, 그 이상 4단계.
+      // current.precipitation은 interval(초) 동안 내린 양이라 시간당으로 바꾼다. 양이 없으면 날씨 코드의 약함·보통·강함을 쓴다.
+      function rainLevel() {
+        var amount = finiteOrNull(weather.precipitation), code = Number(weather.weather_code);
+        if (amount === null || amount < 0) {
+          return [65, 67, 82, 97, 99].indexOf(code) >= 0 ? 4 : [55, 63, 81, 95, 96].indexOf(code) >= 0 ? 3
+            : [53, 57, 61, 66, 80].indexOf(code) >= 0 ? 2 : 1;
+        }
+        var perHour = amount * 3600 / (Number(weather.interval) || 3600);
+        return perHour >= 3 ? 4 : perHour >= 1 ? 3 : perHour >= 0.5 ? 2 : 1;
+      }
+
+      function finiteOrNull(value) {
         return value === null || value === undefined || value === '' || !isFinite(Number(value)) ? null : Number(value);
       }
 
@@ -150,7 +164,7 @@
       function renderWind() {
         var bar = weatherEl && weatherEl.closest ? weatherEl.closest('.home-market-toolbar') : null;
         if (!bar) return;
-        var speed = weather ? windMs(weather.wind_speed_10m) : null, gust = weather ? windMs(weather.wind_gusts_10m) : null;
+        var speed = weather ? finiteOrNull(weather.wind_speed_10m) : null, gust = weather ? finiteOrNull(weather.wind_gusts_10m) : null;
         var wind = typhoon ? 'typhoon' : (speed !== null && speed >= WIND_MS) || (gust !== null && gust >= GUST_MS) ? 'strong' : '';
         if (!wind) { bar.removeAttribute('data-wind'); return; }
         if (!bar.querySelector('.home-whirl')) {

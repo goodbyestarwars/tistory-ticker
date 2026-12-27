@@ -78,6 +78,17 @@ const flush = () => new Promise(r => setImmediate(r));
     await flush(); await flush();
     assert.equal(bar.attrs['data-sky'], sky, `weather code ${code}`);
   }
+  // 웅덩이 개수 단계: 15분 강수량은 시간당으로 바꾸고, 양이 없으면 날씨 코드로 정한다. 비가 아니면 단계 없음.
+  for (const [code, precipitation, interval, level] of [
+    [51, 0, 900, '1'], [53, 0.1, 900, '1'], [53, 0.15, 900, '2'], [61, 0.25, 900, '3'], [95, 0.75, 900, '4'], [61, 1, 3600, '3'],
+    [51, null, 900, '1'], [61, undefined, 900, '2'], [63, null, 900, '3'], [65, null, 900, '4'], [73, 2, 900, undefined], [3, 0, 900, undefined]
+  ]) {
+    const bar = node();
+    const w = boot('2026-12-24T06:07:30Z', () => Promise.resolve({ current: { temperature_2m: 3, weather_code: code, is_day: 1, precipitation, interval } }));
+    w.parts['.hdc-weather'].closest = () => bar;
+    await flush(); await flush();
+    assert.equal(bar.attrs['data-rain'], level, `rain ${code}/${precipitation}`);
+  }
   // 회오리바람: 풍속 9m/s 또는 순간풍속 14m/s 이상, 또는 24시간 안에 갱신된 태풍이 800km 안. 결측은 표시 없음.
   const storm = (lon, lat, todate) => ({ features: [{ geometry: { coordinates: [lon, lat] }, properties: { eventtype: 'TC', eventname: 'HINNAMNOR-22', todate } }] });
   for (const [speed, gust, storms, wind] of [
