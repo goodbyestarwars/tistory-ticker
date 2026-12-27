@@ -36,7 +36,7 @@
 #system-health .sh-info { background: var(--ui-glass-panel, #f1f5f9); color: var(--ui-muted, #475569); }
 #system-health .sh-warn { background: #fff4d6; color: #8a5a00; }
 #system-health .sh-bad { background: #fde8e6; color: #9e2f27; }
-#system-health .sh-unknown { background: #eef0f3; color: #5b6472; }
+#system-health .sh-unknown { background: var(--nc-hover, #eef0f3); color: var(--nc-sub, #5b6472); }
 #system-health .sh-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fde8e6; font-size: 13px; }
 #system-health .sh-confirm[hidden] { display: none; }
 #system-health .sh-result { margin-top: 6px; font-size: 12px; font-weight: 600; }

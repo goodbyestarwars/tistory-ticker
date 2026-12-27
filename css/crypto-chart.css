@@ -3,14 +3,14 @@
 #stock-search .ss-crypto-module[hidden] { display:none !important; }
 #stock-search .nine-crypto-header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
 #stock-search .nine-crypto-header h3 { font:700 22px/1.3 var(--font-title,sans-serif); margin:0; }
-#stock-search .nine-crypto-header h3 small { display:inline-block; color:#77869a; font:500 13px/1.5 var(--font-ui,Pretendard,sans-serif); }
-#stock-search .nine-crypto-header p { margin:5px 0 0; font:400 13px/1.5 var(--font-ui,Pretendard,sans-serif); color:#77869a; }
+#stock-search .nine-crypto-header h3 small { display:inline-block; color:var(--nc-sub, #77869a); font:500 13px/1.5 var(--font-ui,Pretendard,sans-serif); }
+#stock-search .nine-crypto-header p { margin:5px 0 0; font:400 13px/1.5 var(--font-ui,Pretendard,sans-serif); color:var(--nc-sub, #77869a); }
 #stock-search .nine-crypto-quote { display:flex; flex-direction:column; align-items:flex-end; gap:4px; font-variant-numeric:tabular-nums; }
 #stock-search .nine-crypto-quote strong { font:700 24px/1.3 var(--font-ui,Pretendard,sans-serif); }
 #stock-search .nine-crypto-change { font:600 14px/1.5 var(--font-ui,Pretendard,sans-serif); }
 #stock-search .nine-crypto-change.is-up { color:var(--num-up,#d24f45); }
 #stock-search .nine-crypto-change.is-down { color:var(--num-down,#1261c4); }
 #stock-search .nine-crypto-status:empty { display:none; }
-#stock-search .nine-crypto-status { margin:0 0 8px; color:#748498; font:400 12px/1.6 var(--font-ui,Pretendard,sans-serif); }
+#stock-search .nine-crypto-status { margin:0 0 8px; color:var(--nc-sub, #748498); font:400 12px/1.6 var(--font-ui,Pretendard,sans-serif); }
 html.dark #stock-search .ss-crypto-module { background:var(--dk-card,#151b24); border-color:var(--dk-line,#374151); }
 @media(max-width:720px){#stock-search .ss-crypto-module{padding:14px;}#stock-search .nine-crypto-header{align-items:flex-start;}#stock-search .nine-crypto-quote{align-items:flex-start;}}

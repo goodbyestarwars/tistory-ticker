@@ -110,7 +110,7 @@
     transform: translate(-50%, -3px) !important;
     padding: 4px 8px !important;
     border-radius: 6px !important;
-    background: #1F2A29 !important;
+    background: var(--nc-accent, #1F2A29) !important;
     color: #FFFFFF !important;
     font: 500 12px/1.2 var(--font-ui, sans-serif) !important;
     white-space: nowrap !important;
@@ -147,7 +147,7 @@
     pointer-events: none !important;
     color: var(--nim-accent) !important;
   }
-  html.dark body #nav-menu-mount.nav-icon-menu .nav-wave { color: #F5F5F4; }
+  html.dark body #nav-menu-mount.nav-icon-menu .nav-wave { color: var(--nd-ink, #F5F5F4); }
   html body #nav-menu-mount.nav-icon-menu .nav-wave i {
     position: absolute !important;
     inset: 0 !important;

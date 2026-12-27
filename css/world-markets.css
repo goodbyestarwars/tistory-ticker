@@ -11,7 +11,7 @@ body:has(.wm-dialog[open]) { overflow:hidden; }
 .wm-toolbar button,.wm-index-options button { border:0; border-radius:6px; padding:8px 12px; font:inherit; font-size:12px; color:var(--ui-muted,#75838e); background:transparent; cursor:pointer; }
 .wm-toolbar [aria-pressed=true],.wm-index-options [aria-pressed=true] { background:var(--ui-hover,#edf3f5); color:var(--ui-ink,#294958); font-weight:700; }
 .wm-status { margin:0; padding:0 22px 12px; color:var(--ui-muted,#84909c); font-size:11px; }
-.wm-scroll { overflow:auto; background:#dce8ee; }
+.wm-scroll { overflow:auto; background:var(--nc-hover, #dce8ee); }
 .wm-world { display:block; width:100%; min-width:920px; }
 .wm-sea { fill:#dce8ee; }
 .wm-land { fill:#fafdfe; stroke:#d1dfe6; stroke-width:.7; }

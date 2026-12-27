@@ -4,14 +4,14 @@
 #pattern-scan .np-mobile-hint { display: none; }
 #pattern-scan .ps-horizon { max-width: 100%; box-sizing: border-box; padding: 0; background: transparent; }
 #pattern-scan .ps-horizon-tab {  font: inherit; }
-#pattern-scan .ps-horizon-tab.active { background: #172033; border-color: #172033; }
+#pattern-scan .ps-horizon-tab.active { background: var(--nc-accent, #172033); border-color: #172033; }
 #pattern-scan .np-live h2 { margin: 22px 0 12px; }
-#pattern-scan .np-state { padding: 12px 0; border-bottom: 1px solid #d9e2ee; font-weight: 700; }
-#pattern-scan .np-note { font-size: 13px; line-height: 1.7; color: #64748b; margin: 12px 0; }
+#pattern-scan .np-state { padding: 12px 0; border-bottom: 1px solid var(--nc-line, #d9e2ee); font-weight: 700; }
+#pattern-scan .np-note { font-size: 13px; line-height: 1.7; color: var(--nc-sub, #64748b); margin: 12px 0; }
 #pattern-scan .np-deck { overflow-x: auto; max-width: 100%; }
 #pattern-scan .np-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
-#pattern-scan .np-table th { padding: 12px 8px; color: #64748b; font-weight: 600; border-bottom: 1px solid #d9e2ee; }
-#pattern-scan .np-table td { padding: 13px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; min-width: 92px; line-height: 1.6; overflow-wrap: anywhere; }
+#pattern-scan .np-table th { padding: 12px 8px; color: var(--nc-sub, #64748b); font-weight: 600; border-bottom: 1px solid var(--nc-line, #d9e2ee); }
+#pattern-scan .np-table td { padding: 13px 8px; border-bottom: 1px solid var(--nc-line, #e5e7eb); vertical-align: top; min-width: 92px; line-height: 1.6; overflow-wrap: anywhere; }
 #pattern-scan .np-table small { display: block; font-size: 11px; }
 #pattern-scan .np-stock { padding: 0; text-align: left; cursor: pointer; font: inherit; font-weight: 700; color: inherit; background: transparent; border: 0; text-decoration: none; }
 #pattern-scan .np-stock:focus-visible { outline: 2px solid #1261c4; outline-offset: 3px; }
@@ -22,10 +22,10 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   #pattern-scan .np-table, #pattern-scan .np-table tbody { display: block; width: 100%; }
   #pattern-scan .np-table thead { display: none; }
   #pattern-scan .np-table tbody { display: flex; gap: 12px; scroll-snap-type: x mandatory; overflow-x: auto; padding-bottom: 12px; }
-  #pattern-scan .np-table tr { display: block; box-sizing: border-box; flex: 0 0 90%; border: 1px solid #d9e2ee; border-radius: 8px; padding: 12px; scroll-snap-align: start; }
+  #pattern-scan .np-table tr { display: block; box-sizing: border-box; flex: 0 0 90%; border: 1px solid var(--nc-line, #d9e2ee); border-radius: 8px; padding: 12px; scroll-snap-align: start; }
   #pattern-scan .np-mobile-hint { display: block; }
   #pattern-scan .np-table td { display: grid; grid-template-columns: minmax(110px, 43%) 1fr; gap: 2px 8px; padding: 9px 0; min-width: 0; }
-  #pattern-scan .np-table td::before { content: attr(data-label); grid-column: 1; grid-row: 1 / span 5; color: #64748b; font-size: 11px; }
+  #pattern-scan .np-table td::before { content: attr(data-label); grid-column: 1; grid-row: 1 / span 5; color: var(--nc-sub, #64748b); font-size: 11px; }
   #pattern-scan .np-table td small { grid-column: 2; }
   #pattern-scan .np-table td[colspan] { display: block; }
   #pattern-scan .np-table td[colspan]::before { content: none; }
@@ -72,40 +72,40 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   font-size: 13px;
   font-weight: 700;
   padding: 8px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--nc-line, #e2e8f0);
   border-radius: 4px;
-  background: rgb(255, 254, 252);
-  color: #374151;
+  background: var(--nc-card, rgb(255, 254, 252));
+  color: var(--nc-strong, #374151);
   cursor: pointer;
 }
 
 #pattern-scan .ps-tab.active {
-  background: #111827;
+  background: var(--nc-accent, #111827);
   border-color: #111827;
   color: #ffffff;
 }
 
 #pattern-scan .ps-meta {
   font-size: 12px;
-  color: #9ca3af;
+  color: var(--nc-mute, #9ca3af);
 }
 
 /* 가격 시점 안내(2026-09-02). 전략검색의 .ss-price-basis-note와 같은 역할이다. */
-#pattern-scan .ps-price-basis-note { font-size: 11px; color: #7c8590; margin-top: 3px; }
+#pattern-scan .ps-price-basis-note { font-size: 11px; color: var(--nc-sub, #7c8590); margin-top: 3px; }
 #pattern-scan .ps-price-basis-note.is-stale { color: #b45309; }
 #pattern-scan .ps-price-basis-note:empty { display: none; }
 /* 셀 안 뱃지 - 실시간으로 갱신되면 "스캔 12,300 · +1.4%"로 바뀌고, 갱신 전에는
    "스캔 시점"이라고 밝힌다. 값이 같으면(장 마감 등) 비어서 자동으로 사라진다. */
-#pattern-scan .ps-price-basis { font-size: 10px; color: #9aa3ad; flex-basis: 100%; }
+#pattern-scan .ps-price-basis { font-size: 10px; color: var(--nc-mute, #9aa3ad); flex-basis: 100%; }
 #pattern-scan .ps-price-basis:empty { display: none; }
 /* 2026-09-13 사용자 요청("어제 이 검색기들의 등락을 눈으로 알고 싶어"): 스캔가 대비
    지금 등락 배지. 상승 빨강·하락 파랑(docs/UI_GUIDE.md), 각진 모서리. */
 #pattern-scan .ps-scan-gap { display: inline-block; padding: 1px 5px; border-radius: 2px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #pattern-scan .ps-scan-gap.is-up { color: var(--num-up); background: #fff0ee; }
-#pattern-scan .ps-scan-gap.is-down { color: var(--num-down); background: #eaf2fd; }
-#pattern-scan .ps-scan-gap.is-flat { color: #64748b; background: #f1f4f7; }
+#pattern-scan .ps-scan-gap.is-down { color: var(--num-down); background: var(--nc-hover, #eaf2fd); }
+#pattern-scan .ps-scan-gap.is-flat { color: var(--nc-sub, #64748b); background: var(--nc-panel, #f1f4f7); }
 /* 스캔가 문구는 .ps-price-basis 안의 글자(배지 옆)라 한 줄에 같이 나오면 칸(약 160px)을 넘어 옆 칸 글자와 겹쳤다 - 배지 아래 줄로 내린다. */
-#pattern-scan .ps-scan-ref { display: block; margin: 2px 0 0; color: #94a3b8; font-size: 10px; font-weight: 500; white-space: nowrap; }
+#pattern-scan .ps-scan-ref { display: block; margin: 2px 0 0; color: var(--nc-mute, #94a3b8); font-size: 10px; font-weight: 500; white-space: nowrap; }
 
 #pattern-scan .ps-tab-desc {
   margin-bottom: 14px;
@@ -115,7 +115,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
    보여줘") 추가한 구분선 - .ps-common-desc는 더 안 쓰여서(내용은 .ps-tab-desc 안 <strong>
    으로 옮김) 지웠다. */
 #pattern-scan .ps-tab-desc strong { display: block; color: #35506f; font-weight: 700; }
-#pattern-scan .ps-tab-desc-divider { margin: 8px 0; border: 0; border-top: 1px solid #d9e2ee; }
+#pattern-scan .ps-tab-desc-divider { margin: 8px 0; border: 0; border-top: 1px solid var(--nc-line, #d9e2ee); }
 
 #pattern-scan .ps-track-summary {
   display: flex;
@@ -124,10 +124,10 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   gap: 6px 10px;
   margin: -4px 0 14px;
   padding: 8px 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--nc-line, #e2e8f0);
   border-radius: 8px;
-  background: #fffefd;
-  color: #64748b;
+  background: var(--nc-panel, #fffefd);
+  color: var(--nc-sub, #64748b);
   font-size: 11.5px;
 }
 
@@ -136,18 +136,18 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
    접혀 있을 때는 상자를 없애고 버튼만 남긴다(펼치면 예전처럼 상자). */
 #pattern-scan .ps-track-summary > .ps-perf-fold { margin: 0; }
 #pattern-scan .ps-track-summary:has(> .ps-perf-fold:not([open])) { margin: 0 0 8px; padding: 0; border: 0; background: none; }
-#pattern-scan .ps-track-summary strong { color: #111827; font-size: 12px; }
-#pattern-scan .ps-track-summary em { font-style: normal; color: #94a3b8; }
-#pattern-scan .ps-track-summary .is-muted { color: #94a3b8; }
-#pattern-scan .ps-track-history { flex-basis:100%; margin-top:2px; color:#64748b; }
+#pattern-scan .ps-track-summary strong { color: var(--nc-strong, #111827); font-size: 12px; }
+#pattern-scan .ps-track-summary em { font-style: normal; color: var(--nc-mute, #94a3b8); }
+#pattern-scan .ps-track-summary .is-muted { color: var(--nc-mute, #94a3b8); }
+#pattern-scan .ps-track-history { flex-basis:100%; margin-top:2px; color:var(--nc-sub, #64748b); }
 #pattern-scan .ps-track-history summary { width:fit-content; color:#35506f; font-size:11px; font-weight:700; cursor:pointer; }
-#pattern-scan .ps-track-history ul { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px 12px; margin:8px 0 0; padding:8px 0 0; border-top:1px solid #e7edf3; list-style:none; }
+#pattern-scan .ps-track-history ul { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px 12px; margin:8px 0 0; padding:8px 0 0; border-top:1px solid var(--nc-line, #e7edf3); list-style:none; }
 #pattern-scan .ps-track-history li { display:grid; grid-template-columns:38px minmax(0, 1fr) auto auto; gap:5px; align-items:center; min-width:0; font-size:10.5px; }
-#pattern-scan .ps-track-history time, #pattern-scan .ps-track-history em { color:#94a3b8; font-style:normal; white-space:nowrap; }
-#pattern-scan .ps-track-history b { overflow:hidden; color:#334155; text-overflow:ellipsis; white-space:nowrap; }
+#pattern-scan .ps-track-history time, #pattern-scan .ps-track-history em { color:var(--nc-mute, #94a3b8); font-style:normal; white-space:nowrap; }
+#pattern-scan .ps-track-history b { overflow:hidden; color:var(--nc-strong, #334155); text-overflow:ellipsis; white-space:nowrap; }
 #pattern-scan .ps-track-history .is-up { color:var(--num-up); font-weight:700; white-space:nowrap; }
 #pattern-scan .ps-track-history .is-down { color:var(--num-down); font-weight:700; white-space:nowrap; }
-#pattern-scan .ps-track-history .is-flat { color:#64748b; font-weight:700; white-space:nowrap; }
+#pattern-scan .ps-track-history .is-flat { color:var(--nc-sub, #64748b); font-weight:700; white-space:nowrap; }
 
 @media (max-width:640px) {
   #pattern-scan .ps-track-history ul { grid-template-columns:1fr; }
@@ -164,8 +164,8 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 }
 
 #pattern-scan .ps-track-chip.is-up { color: var(--num-up); background: #fff0ee; }
-#pattern-scan .ps-track-chip.is-down { color: var(--num-down); background: #eaf2fd; }
-#pattern-scan .ps-track-chip.is-flat { color: #64748b; background: #f1f4f7; }
+#pattern-scan .ps-track-chip.is-down { color: var(--num-down); background: var(--nc-hover, #eaf2fd); }
+#pattern-scan .ps-track-chip.is-flat { color: var(--nc-sub, #64748b); background: var(--nc-panel, #f1f4f7); }
 
 #pattern-scan .ps-list {
   display: flex;
@@ -184,19 +184,19 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 #pattern-scan .ps-list-head {
   min-height: 28px;
   padding: 0 12px;
-  color: #94a3b8;
+  color: var(--nc-mute, #94a3b8);
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: .02em;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--nc-line, #e2e8f0);
 }
 
 #pattern-scan .ps-item {
   min-width: 0;
   min-height: 56px;
   padding: 8px 12px;
-  background: rgb(255, 254, 252);
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--nc-card, rgb(255, 254, 252));
+  border-bottom: 1px solid var(--nc-line, #e2e8f0);
   cursor: pointer;
   transition: background .15s ease, box-shadow .15s ease;
 }
@@ -208,7 +208,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
    :focus-visible로 그대로 유지된다. */
 @media (hover: hover) {
   #pattern-scan .ps-item:hover {
-    background: #f8fafc;
+    background: var(--nc-panel, #f8fafc);
   }
 }
 
@@ -218,7 +218,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 }
 
 #pattern-scan .ps-rank {
-  color: #94a3b8;
+  color: var(--nc-mute, #94a3b8);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -238,14 +238,14 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   gap: 7px;
   font-size: 13.5px;
   font-weight: 700;
-  color: #111827;
+  color: var(--nc-strong, #111827);
   overflow-wrap: anywhere;
 }
 
 #pattern-scan .ps-code {
   font-size: 10.5px;
   font-weight: 400;
-  color: #9ca3af;
+  color: var(--nc-mute, #9ca3af);
 }
 
 #pattern-scan .ps-mobile-signal { display: none; }
@@ -279,7 +279,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   height: 23px;
   border-radius: 50%;
   object-fit: contain;
-  background: #f3f5f7;
+  background: var(--nc-panel, #f3f5f7);
 }
 
 #pattern-scan .ps-mini-chart .ps-pivot-marker {
@@ -301,13 +301,13 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 #pattern-scan .ps-mini-chart.ps-up polyline { stroke: #d24f45; }
 #pattern-scan .ps-mini-chart.ps-down polyline { stroke: #1261c4; }
 #pattern-scan .ps-mini-chart-empty {
-  color: #94a3b8;
+  color: var(--nc-mute, #94a3b8);
   font-size: 10px;
   white-space: nowrap;
 }
 
 #pattern-scan .ps-signal {
-  color: #334155;
+  color: var(--nc-strong, #334155);
   font-size: 11.5px;
   font-weight: 700;
   line-height: 1.35;
@@ -316,7 +316,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 #pattern-scan .ps-observation,
 #pattern-scan .ps-interpretation {
   min-width: 0;
-  color: #64748b;
+  color: var(--nc-sub, #64748b);
   font-size: 11.5px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -334,7 +334,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 #pattern-scan .ps-price {
   font-size: 12.5px;
   font-weight: 700;
-  color: #111827;
+  color: var(--nc-strong, #111827);
 }
 
 #pattern-scan .ps-rate {
@@ -344,23 +344,23 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 
 #pattern-scan .ps-up { color: var(--num-up); }
 #pattern-scan .ps-down { color: var(--num-down); }
-#pattern-scan .ps-flat { color: #9ca3af; }
+#pattern-scan .ps-flat { color: var(--nc-mute, #9ca3af); }
 
 #pattern-scan .ps-hint,
 #pattern-scan .ps-loading,
 #pattern-scan .ps-error {
   padding: 24px;
   text-align: center;
-  color: #6b7280;
+  color: var(--nc-sub, #6b7280);
   font-size: 13px;
 }
 #pattern-scan .ps-retry {
   display: block;
   margin: 12px auto 0;
   padding: 7px 14px;
-  border: 1px solid #cfd9e5;
+  border: 1px solid var(--nc-line, #cfd9e5);
   border-radius: 4px;
-  background: #fff;
+  background: var(--nc-card, #fff);
   color: #35506f;
   cursor: pointer;
   font: inherit;
@@ -378,15 +378,15 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 #pattern-scan .ps-chart-options label { display:inline-flex; align-items:center; gap:4px; margin:0; }
 #pattern-scan .ps-detail-evidence { margin:8px 0; font-size:13px; }
 #pattern-scan .ps-detail-evidence p { margin:3px 0; }
-#pattern-scan .ps-detail-evidence select { max-width:100%; font:inherit; color:inherit; background:#fff; border:1px solid var(--ui-border,#e5e7eb); border-radius:6px; padding:4px; }
+#pattern-scan .ps-detail-evidence select { max-width:100%; font:inherit; color:inherit; background:var(--nc-card, #fff); border:1px solid var(--ui-border,#e5e7eb); border-radius:6px; padding:4px; }
 #pattern-scan .ps-reference-change { white-space:nowrap; font-weight:600; }
 #pattern-scan .ps-analysis-notes { margin:8px 0; font-size:13px; }
 #pattern-scan .ps-analysis-notes > summary { cursor:pointer; }
 
 
 #pattern-scan .ps-detail {
-  background: rgb(255, 254, 252);
-  border: 1px solid #e2e8f0;
+  background: var(--nc-card, rgb(255, 254, 252));
+  border: 1px solid var(--nc-line, #e2e8f0);
   border-radius: 14px;
   padding: var(--ui-card-padding);
 }
@@ -402,10 +402,10 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 #pattern-scan .ps-chart-switcher select,
 #pattern-scan .ps-chart-nav {
   height: 34px;
-  border: 1px solid #d8dde5;
+  border: 1px solid var(--nc-line, #d8dde5);
   border-radius: 8px;
-  background: #fffefc;
-  color: #20242b;
+  background: var(--nc-panel, #fffefc);
+  color: var(--nc-strong, #20242b);
   font: 600 12.5px/1 "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
 }
 #pattern-scan .ps-chart-switcher select { width: 100%; padding: 0 30px 0 10px; }
@@ -428,16 +428,16 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   gap: 7px;
   font-size: 15px;
   font-weight: 700;
-  color: #111827;
+  color: var(--nc-strong, #111827);
 }
-#pattern-scan .ps-detail-name .ps-stock-icon { width: 26px; height: 26px; border-radius: 50%; object-fit: contain; background: #f3f5f7; }
+#pattern-scan .ps-detail-name .ps-stock-icon { width: 26px; height: 26px; border-radius: 50%; object-fit: contain; background: var(--nc-panel, #f3f5f7); }
 #pattern-scan .ps-timeframe-badge {
   display: inline-flex;
   align-items: center;
   margin-left: 7px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #eef2ff;
+  background: var(--nc-hover, #eef2ff);
   color: #4338ca;
   font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
   font-size: 10px;
@@ -451,7 +451,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   flex-wrap: wrap;
   gap: 8px 16px;
   margin: 10px 0 8px;
-  color: #555;
+  color: var(--nc-ink, #555);
   font-size: 11.5px;
   font-weight: 700;
 }
@@ -464,10 +464,10 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--nc-line, #e2e8f0);
   border-radius: 8px;
-  background: #f8fafc;
-  color: #6b7280;
+  background: var(--nc-panel, #f8fafc);
+  color: var(--nc-sub, #6b7280);
   padding: 6px 12px;
   cursor: pointer;
 }
@@ -491,7 +491,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   align-items: flex-start;
   padding: 12px 14px;
   margin-bottom: 12px;
-  background: #f7f7f8;
+  background: var(--nc-panel, #f7f7f8);
   border-radius: 10px;
 }
 #pattern-scan .ps-score-big {
@@ -516,7 +516,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   margin: 0;
   padding-left: 18px;
   font-size: 12px;
-  color: #666;
+  color: var(--nc-sub, #666);
 }
 #pattern-scan .ps-reasons li { padding: 1px 0; }
 
@@ -526,7 +526,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   align-items: center;
   gap: 6px;
   font-size: 12.5px;
-  color: #555;
+  color: var(--nc-ink, #555);
   margin-bottom: 6px;
   cursor: pointer;
 }
@@ -536,7 +536,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   gap: 12px;
   padding: 2px 0 8px;
   font-size: 12px;
-  color: #666;
+  color: var(--nc-sub, #666);
 }
 #pattern-scan .ps-legend-item { display: inline-flex; align-items: center; gap: 5px; }
 #pattern-scan .ps-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
@@ -556,27 +556,27 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 #pattern-scan .ps-ma5 { color: var(--num-up); }
 #pattern-scan .ps-ma20 { color: var(--num-down); }
 #pattern-scan .ps-ma60 { color: #0ca678; }
-#pattern-scan .ps-ma224 { color: #000000; }
+#pattern-scan .ps-ma224 { color: var(--nc-strong, #000000); }
 
 /* TradingView Lightweight Charts 캔버스 - autoSize로 컨테이너 폭에 맞춰 그려서
    가로 스크롤 없이 한눈에 들어온다(예전 SVG 버전은 캔들이 많으면 가로 스크롤이 생겼음) */
 #pattern-scan .ps-chart {
   width: 100%;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--nc-line, #e0e0e0);
   border-radius: 6px;
   overflow: hidden;
 }
 
 #pattern-scan .ps-footnote {
   font-size: 11.5px;
-  color: #999;
+  color: var(--nc-mute, #999);
   line-height: 1.6;
   margin-top: 10px;
   text-align: right;
 }
 
 #pattern-scan .ps-footnote b {
-  color: #777;
+  color: var(--nc-sub, #777);
   font-weight: 700;
 }
 
@@ -616,7 +616,7 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
   #pattern-scan .ps-code { font-size: 11px; margin-left: 30px; }
   #pattern-scan .ps-mobile-signal {
     display: block;
-    color: #64748b;
+    color: var(--nc-sub, #64748b);
     font-size: 11px;
     line-height: 1.3;
   }
@@ -763,7 +763,7 @@ html.dark #pattern-scan .ps-score-box {
   background: var(--dk-inner);
 }
 html.dark #pattern-scan .ps-toast {
-  background: #2a2410;
+  background: var(--nd-inner, #2a2410);
   border-color: #4a3f10;
   color: #fbbf24 !important;
 }
@@ -777,7 +777,7 @@ html.dark #pattern-scan .ps-ichimoku-toggle,
 html.dark #pattern-scan .ps-ichimoku-legend {
   color: var(--dk-sub) !important;
 }
-html.dark #pattern-scan .ps-ma224 { color: #f1f3f5 !important; }
+html.dark #pattern-scan .ps-ma224 { color: var(--nd-ink, #f1f3f5) !important; }
 
 html.dark #pattern-scan .ps-detail-name {
   color: var(--dk-text) !important;
@@ -823,7 +823,7 @@ html.dark #pattern-scan .ps-footnote b {
 /* 자동매매 표시 줄 */
 #pattern-scan .ps-autotrade-bar { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
 #pattern-scan .ps-autotrade-bar[hidden] { display: none; }
-#pattern-scan .ps-autotrade-bar span { color: #94a3b8; font-size: 11px; }
+#pattern-scan .ps-autotrade-bar span { color: var(--nc-mute, #94a3b8); font-size: 11px; }
 #pattern-scan .ps-chart { position: relative; }
 
 /* 추천일별 묶음(2026-10-04): 하루 한 줄 요약, 누르면 종목이 펼쳐진다 */
@@ -831,62 +831,62 @@ html.dark #pattern-scan .ps-footnote b {
 #pattern-scan .ps-track-day { border-top: 1px solid rgba(17, 17, 17, .08); }
 #pattern-scan .ps-track-day > summary { display: grid; grid-template-columns: 52px 78px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 2px; cursor: pointer; list-style: none; font-size: 12.5px; }
 #pattern-scan .ps-track-day > summary::-webkit-details-marker { display: none; }
-#pattern-scan .ps-track-day > summary em { color: #94a3b8; font-style: normal; font-size: 11px; }
+#pattern-scan .ps-track-day > summary em { color: var(--nc-mute, #94a3b8); font-style: normal; font-size: 11px; }
 #pattern-scan .ps-track-day ul { list-style: none; margin: 0 0 8px; padding: 0 0 0 60px; }
 #pattern-scan .ps-track-day ul li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 12px; }
 #pattern-scan .ps-track-day .is-up { color: var(--num-up); }
 #pattern-scan .ps-track-day .is-down { color: var(--num-down); }
-#pattern-scan .ps-track-day .is-flat { color: #94a3b8; }
+#pattern-scan .ps-track-day .is-flat { color: var(--nc-mute, #94a3b8); }
 
 /* 추천 후 평균 변화 선 + 시장 비교 (2026-10-04) */
-#pattern-scan .ps-perf { margin: 12px 0 6px; padding: 14px 16px; border: 1px solid rgba(17, 17, 17, .09); border-radius: 18px; background: rgb(255, 254, 252); }
-#pattern-scan .ps-perf-title { margin-bottom: 6px; font-size: 13px; font-weight: 700; color: #1f2937; }
+#pattern-scan .ps-perf { margin: 12px 0 6px; padding: 14px 16px; border: 1px solid rgba(17, 17, 17, .09); border-radius: 18px; background: var(--nc-card, rgb(255, 254, 252)); }
+#pattern-scan .ps-perf-title { margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--nc-strong, #1f2937); }
 #pattern-scan .ps-perf-svg { display: block; width: 100%; max-width: 520px; height: auto; }
-#pattern-scan .ps-perf-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 8px; font-size: 11.5px; color: #64748b; }
+#pattern-scan .ps-perf-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 8px; font-size: 11.5px; color: var(--nc-sub, #64748b); }
 #pattern-scan .ps-perf-legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; border-radius: 2px; }
 #pattern-scan .ps-perf-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
 #pattern-scan .ps-perf-table th, #pattern-scan .ps-perf-table td { padding: 5px 6px; text-align: right; border-top: 1px solid rgba(17, 17, 17, .07); }
 #pattern-scan .ps-perf-table th:first-child, #pattern-scan .ps-perf-table td:first-child { text-align: left; }
-#pattern-scan .ps-perf-table th { color: #94a3b8; font-weight: 600; font-size: 11px; border-top: 0; }
+#pattern-scan .ps-perf-table th { color: var(--nc-mute, #94a3b8); font-weight: 600; font-size: 11px; border-top: 0; }
 #pattern-scan .ps-perf-table b.is-up { color: var(--num-up); }
 #pattern-scan .ps-perf-table b.is-down { color: var(--num-down); }
-#pattern-scan .ps-perf-table b.is-flat { color: #94a3b8; }
-#pattern-scan .ps-perf > em { display: block; margin-top: 8px; color: #94a3b8; font-size: 11px; font-style: normal; line-height: 1.5; }
+#pattern-scan .ps-perf-table b.is-flat { color: var(--nc-mute, #94a3b8); }
+#pattern-scan .ps-perf > em { display: block; margin-top: 8px; color: var(--nc-mute, #94a3b8); font-size: 11px; font-style: normal; line-height: 1.5; }
 
 /* 추천 성과 기록은 보고 싶을 때만 펼친다(2026-10-04) */
 #pattern-scan .ps-perf-fold { margin: 8px 0; }
 /* 2026-10-06: 탭 알약(회색 채움)과 같은 회색 상자가 연달아 쌓여 둔탁해 보였다 -> 테두리만 있는 작은 보조 버튼으로 구분 */
-#pattern-scan .ps-perf-fold > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 12px; border: 1px solid #dbe3ec; border-radius: 999px; background: transparent; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; }
+#pattern-scan .ps-perf-fold > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 12px; border: 1px solid var(--nc-line, #dbe3ec); border-radius: 999px; background: transparent; color: var(--nc-ink, #475569); font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; }
 #pattern-scan .ps-perf-fold > summary::-webkit-details-marker { display: none; }
-#pattern-scan .ps-perf-fold > summary small { color: #94a3b8; font-weight: 400; }
+#pattern-scan .ps-perf-fold > summary small { color: var(--nc-mute, #94a3b8); font-weight: 400; }
 #pattern-scan .ps-perf-fold[open] > summary { margin-bottom: 8px; }
 #pattern-scan .ps-perf-fold > span, #pattern-scan .ps-perf-fold > em { display: inline-block; margin: 2px 12px 2px 0; font-size: 12px; }
 
 /* 패턴 포착 생애주기: 현재 포착 / 추적 중 / 추적 종료 (2026-10-04) */
 .ps-view-tabs { display: inline-flex; gap: 4px; margin: 10px 0 8px; padding: 3px; background: rgba(17, 17, 17, .06); }
-.ps-view-tab { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-size: 13px; color: #64748b; cursor: pointer; }
-.ps-view-tab.active { background: #fff; color: #111827; font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.ps-view-tab { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--nc-sub, #64748b); cursor: pointer; }
+.ps-view-tab.active { background: var(--nc-card, #fff); color: var(--nc-strong, #111827); font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .ps-track-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; background: rgba(17, 17, 17, .04); }
-.ps-track-stats.is-empty { color: #64748b; font-size: 13px; }
+.ps-track-stats.is-empty { color: var(--nc-sub, #64748b); font-size: 13px; }
 .ps-track-stats span { display: flex; flex-direction: column; gap: 2px; }
-.ps-track-stats small { font-size: 11px; color: #64748b; }
+.ps-track-stats small { font-size: 11px; color: var(--nc-sub, #64748b); }
 .ps-track-stats b { font-size: 15px; }
 .ps-track-head, .ps-track-row { display: grid; grid-template-columns: minmax(120px, 1.4fr) 80px 120px minmax(150px, 1.6fr) 80px 130px; gap: 10px; align-items: center; padding: 10px 12px; font-size: 13px; }
-.ps-track-head { color: #94a3b8; font-size: 11.5px; }
+.ps-track-head { color: var(--nc-mute, #94a3b8); font-size: 11.5px; }
 .ps-track-row { cursor: pointer; border-top: 1px solid rgba(17, 17, 17, .06); }
 .ps-track-row:hover { background: rgba(17, 17, 17, .03); }
-.ps-track-status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(17, 17, 17, .07); color: #475569; width: fit-content; }
+.ps-track-status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(17, 17, 17, .07); color: var(--nc-ink, #475569); width: fit-content; }
 .ps-track-status.is-up { background: rgba(210, 79, 69, .14); color: var(--num-up); }
 .ps-track-status.is-down { background: rgba(18, 97, 196, .12); color: var(--num-down); }
 .ps-track-row em, .ps-track-box em { font-style: normal; }
 .ps-track-row em.is-up, .ps-track-box em.is-up { color: var(--num-up); }
 .ps-track-row em.is-down, .ps-track-box em.is-down { color: var(--num-down); }
 .ps-track-box { margin: 10px 0; padding: 14px 16px; border-radius: 16px; background: rgba(17, 17, 17, .04); }
-.ps-track-box-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: #475569; }
+.ps-track-box-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: var(--nc-ink, #475569); }
 .ps-track-box-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; margin-top: 10px; }
-.ps-track-box-grid small { display: block; font-size: 11px; color: #64748b; }
+.ps-track-box-grid small { display: block; font-size: 11px; color: var(--nc-sub, #64748b); }
 .ps-track-box-grid b { font-size: 14px; }
-.ps-track-box-note { margin-top: 10px; font-size: 11.5px; color: #94a3b8; }
+.ps-track-box-note { margin-top: 10px; font-size: 11.5px; color: var(--nc-mute, #94a3b8); }
 @media (max-width: 720px) {
   .ps-track-head { display: none; }
   .ps-track-row { grid-template-columns: 1fr 1fr; row-gap: 6px; }
@@ -894,12 +894,12 @@ html.dark #pattern-scan .ps-footnote b {
 
 /* 2026-10-06 포착 개편: 상태 칩(전체·신규 포착·돌파 준비·돌파 성공·돌파 실패)과 목록 상태 배지 */
 .ps-view-tabs { flex-wrap: wrap; max-width: 100%; border-radius: 18px; }
-.ps-view-tab small { margin-left: 2px; font-size: 11px; font-weight: 700; color: #94a3b8; }
-.ps-view-tab.active small { color: #64748b; }
+.ps-view-tab small { margin-left: 2px; font-size: 11px; font-weight: 700; color: var(--nc-mute, #94a3b8); }
+.ps-view-tab.active small { color: var(--nc-sub, #64748b); }
 #pattern-scan .ps-stage { display: inline-block; margin-right: 4px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.5; white-space: nowrap; vertical-align: 1px; }
-#pattern-scan .ps-stage.is-new { background: #eef2ff; color: #4338ca; }
+#pattern-scan .ps-stage.is-new { background: var(--nc-hover, #eef2ff); color: #4338ca; }
 #pattern-scan .ps-stage.is-ready { background: #fff4d6; color: #a15c07; }
-#pattern-scan .ps-stage.is-hold { background: #f1f5f9; color: #64748b; }
+#pattern-scan .ps-stage.is-hold { background: var(--nc-panel, #f1f5f9); color: var(--nc-sub, #64748b); }
 html.dark #pattern-scan .ps-stage.is-new { background: rgba(99, 102, 241, .22); color: #c7d2fe; }
 html.dark #pattern-scan .ps-stage.is-ready { background: rgba(245, 158, 11, .22); color: #fde68a; }
 html.dark #pattern-scan .ps-stage.is-hold { background: rgba(148, 163, 184, .18); color: var(--dk-text); }
@@ -925,11 +925,11 @@ html.dark #pattern-scan .ps-pstate.is-form { background: rgba(56, 189, 248, .2);
 }
 
 /* 2026-10-15 급락 후 첫 눌림목 4단계: 단계 칩·배지·상세 박스. 추적 탭(신규/성공/실패)과 색 계열을 달리한다. */
-#pattern-scan .ps-gp-badge.is-watch_accum { background: #f1f5f9; color: #475569; }
+#pattern-scan .ps-gp-badge.is-watch_accum { background: var(--nc-panel, #f1f5f9); color: var(--nc-ink, #475569); }
 #pattern-scan .ps-gp-badge.is-breakout { background: #e0f2fe; color: #0369a1; }
 #pattern-scan .ps-gp-badge.is-wait_pullback { background: #fff4d6; color: #a15c07; }
 #pattern-scan .ps-gp-badge.is-support_confirmed { background: #fee2e2; color: #b91c1c; }
-#pattern-scan .ps-gp-box { margin: 0 0 12px; padding: 12px 14px; border: 1px solid #d9e2ee; border-radius: 12px; background: #f8fafc; font-size: 13px; line-height: 1.55; }
+#pattern-scan .ps-gp-box { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--nc-line, #d9e2ee); border-radius: 12px; background: var(--nc-panel, #f8fafc); font-size: 13px; line-height: 1.55; }
 #pattern-scan .ps-gp-box-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
 #pattern-scan .ps-gp-warn { margin-bottom: 8px; font-weight: 700; color: #a15c07; }
 #pattern-scan .ps-gp-box dl { display: grid; grid-template-columns: 8.5em 1fr; gap: 4px 10px; margin: 0; }
@@ -950,7 +950,7 @@ html.dark #pattern-scan .ps-gp-box dt { color: var(--dk-text); }
 /* 2026-10-15 '장중 거래량 급증' 매집 신호·분배 위험 배지. 위험 색은 상승 빨강과 헷갈리지 않게 주황 계열로 단계만 구분한다. */
 #pattern-scan .ps-va.is-realtime_accum { background: #e0f2fe; color: #0369a1; }
 #pattern-scan .ps-va.is-old_bar_rebreak { background: #fee2e2; color: #b91c1c; }
-#pattern-scan .ps-va.is-early_pace { background: #f1f5f9; color: #475569; }
+#pattern-scan .ps-va.is-early_pace { background: var(--nc-panel, #f1f5f9); color: var(--nc-ink, #475569); }
 #pattern-scan .ps-risk.is-low { background: #ecfdf5; color: #047857; }
 #pattern-scan .ps-risk.is-mid { background: #fff4d6; color: #a15c07; }
 #pattern-scan .ps-risk.is-high { background: #ffedd5; color: #9a3412; }
@@ -960,7 +960,7 @@ html.dark #pattern-scan .ps-va.is-early_pace { background: rgba(148, 163, 184, .
 html.dark #pattern-scan .ps-risk.is-low { background: rgba(16, 185, 129, .18); color: #6ee7b7; }
 html.dark #pattern-scan .ps-risk.is-mid { background: rgba(245, 158, 11, .22); color: #fde68a; }
 html.dark #pattern-scan .ps-risk.is-high { background: rgba(249, 115, 22, .24); color: #fdba74; }
-#pattern-scan .ps-risk.is-pending { background: #f1f5f9; color: #64748b; }
+#pattern-scan .ps-risk.is-pending { background: var(--nc-panel, #f1f5f9); color: var(--nc-sub, #64748b); }
 html.dark #pattern-scan .ps-risk.is-pending { background: rgba(148, 163, 184, .18); color: var(--dk-text); }
 
 /* Five consolidated menus; original-pattern history remains selectable. */
@@ -988,7 +988,7 @@ html.dark #pattern-scan .ps-risk.is-pending { background: rgba(148, 163, 184, .1
 }
 
 /* Scanner dashboard: primary navigation -> contextual navigation -> filters. */
-#pattern-scan { --ps-ink: #172033; --ps-muted: #707986; --ps-line: #e4e7eb; }
+#pattern-scan { --ps-ink: var(--nc-strong, #172033); --ps-muted: var(--nc-sub, #707986); --ps-line: var(--nc-line, #e4e7eb); }
 html.dark #pattern-scan { --ps-ink: var(--dk-text); --ps-muted: var(--dk-sub); --ps-line: var(--dk-line); }
 #pattern-scan .ps-head { gap: var(--ui-section-gap); margin: 0; }
 #pattern-scan .ps-horizon { display: flex; width: 100%; gap: 26px; border-bottom: 1px solid var(--ps-line); }
@@ -1085,13 +1085,13 @@ html.dark .ps-view-tab.active { background: var(--dk-active); color: var(--dk-te
 #pattern-scan .ps-state-stock { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 #pattern-scan .ps-state-stock strong { font-size:16px; }
 #pattern-scan .ps-state-badge { font-size:13px; border:1px solid currentColor; border-radius:5px; padding:1px 6px; color:#6D233F; }
-#pattern-scan .ps-state-badge[data-state="research"],#pattern-scan .ps-state-badge[data-state="expired"],#pattern-scan .ps-state-badge[data-state="excluded"] { color:#64748b; }
+#pattern-scan .ps-state-badge[data-state="research"],#pattern-scan .ps-state-badge[data-state="expired"],#pattern-scan .ps-state-badge[data-state="excluded"] { color:var(--nc-sub, #64748b); }
 #pattern-scan .ps-state-row p { margin:2px 0; font-size:14px; }
 #pattern-scan .ps-state-patterns { margin-top:3px; font-weight:600; font-size:14px; }
 #pattern-scan .ps-state-quotes,#pattern-scan .ps-state-row details { font-size:13px; line-height:1.7; }
 #pattern-scan .ps-edge-tags { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin-top:4px; min-width:0; }
 #pattern-scan .ps-edge-tag { font-size:12px; font-weight:600; color:#6D233F; border:1px solid currentColor; border-radius:5px; padding:1px 6px; overflow-wrap:anywhere; }
-#pattern-scan .ps-edge-tags small { font-size:11px; color:#64748b; }
+#pattern-scan .ps-edge-tags small { font-size:11px; color:var(--nc-sub, #64748b); }
 html.dark #pattern-scan .ps-edge-tag { color:var(--dk-text); }
 html.dark #pattern-scan .ps-edge-tags small { color:var(--dk-mute); }
 #pattern-scan .ps-state-row summary { cursor:pointer; }

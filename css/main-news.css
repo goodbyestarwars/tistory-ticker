@@ -33,9 +33,9 @@
 #main-news .mn-tab {
   min-height: 32px;
   padding: 6px 13px;
-  border: 1px solid #d8e0ea;
+  border: 1px solid var(--nc-line, #d8e0ea);
   border-radius: 5px;
-  background: #fff;
+  background: var(--nc-card, #fff);
   color: var(--text-sub);
   font: 700 12px/1.2 var(--font-ui);
   cursor: pointer;
@@ -78,7 +78,7 @@
 }
 #main-news a.mn-row:hover,
 #main-news a.mn-row:focus-visible {
-  background: #fff;
+  background: var(--nc-card, #fff);
   text-decoration: none;
 }
 #main-news a.mn-row:hover .mn-row-title,
@@ -99,8 +99,8 @@ html.dark #main-news a.mn-row:focus-visible { background: var(--dk-card); }
   text-align: center;
   white-space: nowrap;
 }
-#main-news .mn-market--domestic { color: #b45309; background: #fff7ed; }
-#main-news .mn-market--us { color: #1d4ed8; background: #eff6ff; }
+#main-news .mn-market--domestic { color: #b45309; background: var(--nc-hover, #fff7ed); }
+#main-news .mn-market--us { color: #1d4ed8; background: var(--nc-hover, #eff6ff); }
 html.dark #main-news .mn-market--domestic { color: #fbbf24; background: rgba(180, 83, 9, .22); }
 html.dark #main-news .mn-market--us { color: #93c5fd; background: rgba(29, 78, 216, .26); }
 #main-news .mn-market--crypto { color: #6d28d9; background: #f5f3ff; }
@@ -160,7 +160,7 @@ html.dark #main-news .mn-market--crypto { color: #c4b5fd; background: rgba(109, 
 #main-news .mn-keywords-evidence a { color:var(--ui-ink); font-size:13px; line-height:1.6; }
 
 html.dark #main-news .mn-tab { border-color: var(--dk-line); background: var(--dk-card); color: var(--dk-sub); }
-html.dark #main-news .mn-tab.is-active { border-color: var(--dk-down); background: #235d9f; color: #fff; }
+html.dark #main-news .mn-tab.is-active { border-color: var(--dk-down); background: #235d9f; color: var(--nd-ink, #fff); }
 
 @media (max-width: 720px) {
   #main-news .mn-row { padding: 10px 0; gap: 0 8px; }

@@ -12,7 +12,7 @@
 .dmi-shell .dmi-flow-table th,
 .dmi-shell .dmi-flow-table td,
 .dmi-shell .dmi-fund-card,
-.dmi-shell .dmi-error { color: #000 !important; }
+.dmi-shell .dmi-error { color: var(--nc-strong, #000) !important; }
 /* 증시자금 카드 위 "종합 요약". 원래 js/kospi-futures.js의 .kf-ai와 같은 박스
    스타일이었으나 그쪽 참고의견은 2026-09-12 사용자 요청으로 제거됐다 - 이 규칙은
    독립적으로 유지된다. 글자색은 위 .dmi-shell .dmi-ai * 규칙(항상 검정)을 따른다. */
@@ -31,7 +31,7 @@
   50% { opacity: .35; }
 }
 .dmi-spot-quotes { grid-template-columns: repeat(2, minmax(0, 1fr));  }
-.dmi-spot-price { display: block; margin-top: 5px; color: #111827; font-size: 24px; line-height: 1.1; }
+.dmi-spot-price { display: block; margin-top: 5px; color: var(--nc-strong, #111827); font-size: 24px; line-height: 1.1; }
 .dmi-subheading { margin: 28px 0 12px; }
 .dmi-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* 2026-08-14 요청: 증시자금 6개 카드를 2줄x3개로 - 카드 폭이 좁아지는 대신 한 화면에 더
@@ -42,13 +42,13 @@
 .dmi-flow-card { box-sizing: border-box; }
 .dmi-panel-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
 .dmi-chart-tools { display: flex; margin-left: auto; }
-.dmi-chart-tools button { border: 1px solid #d7dee8; background: rgb(255, 254, 252); color: #000; padding: 4px 9px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.dmi-chart-tools button { border: 1px solid var(--nc-line, #d7dee8); background: var(--nc-card, rgb(255, 254, 252)); color: var(--nc-strong, #000); padding: 4px 9px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .dmi-chart-tools button:hover,
 .dmi-chart-tools button.is-active { border-color: #e11d48; color: #e11d48; }
 .dmi-tabs .dmi-draw-toggle,
 .dmi-tabs .dmi-draw-clear { cursor: pointer; font: inherit; font-weight: 600; white-space: nowrap; }
-.dmi-chart-tools .dmi-collapse-btn { width: 26px; height: 26px; padding: 0; border-radius: 6px; border-color: #e2e8f0; background: #f8fafc; color: #6b7280; font-size: 13px; line-height: 1; }
-.dmi-chart-tools .dmi-collapse-btn:hover { border-color: #cbd5e1; color: #374151; }
+.dmi-chart-tools .dmi-collapse-btn { width: 26px; height: 26px; padding: 0; border-radius: 6px; border-color: var(--nc-line, #e2e8f0); background: var(--nc-panel, #f8fafc); color: var(--nc-sub, #6b7280); font-size: 13px; line-height: 1; }
+.dmi-chart-tools .dmi-collapse-btn:hover { border-color: var(--nc-line, #cbd5e1); color: var(--nc-strong, #374151); }
 /* !important: 접었을 때 "선 그리기"·"지우기" 버튼이 계속 보이는 리포트를 실측으로 파본
    진짜 원인(2026-08-14) - js/dashboard-enhancements.js가 "⛶ 전체 화면" 버튼을 넣으면서
    moveDrawingControlsBelowFullscreen()로 이 두 버튼을 .dmi-tabs 밖으로 꺼내
@@ -71,7 +71,7 @@
 .dmi-chart-message { display: grid; place-items: center; height: 100%; font-size: 14px; }
 .dmi-flow-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dmi-rank-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.dmi-rank-card { min-width: 0; border-top: 1px solid #d8d8d8; padding-top: 14px; }
+.dmi-rank-card { min-width: 0; border-top: 1px solid var(--nc-line, #d8d8d8); padding-top: 14px; }
 .dmi-rank-card h4 { margin: 0 0 10px; font-size: 15px; }
 .dmi-rank-card ol { margin: 0; padding-left: 25px; }
 .dmi-rank-card li { padding: 5px 0; display: list-item; }
@@ -82,15 +82,15 @@
 .dmi-flow-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .dmi-flow-table th,
 .dmi-flow-table th,
-.dmi-flow-table td { border-bottom: 1px solid #edf1f6; text-align: right; font-size: 12px; }
+.dmi-flow-table td { border-bottom: 1px solid var(--nc-line, #edf1f6); text-align: right; font-size: 12px; }
 .dmi-flow-table th:first-child,
-.dmi-flow-table td:first-child { text-align: left; color: #000; }
-.dmi-flow-table th { color: #000; font-weight: 500; }
+.dmi-flow-table td:first-child { text-align: left; color: var(--nc-strong, #000); }
+.dmi-flow-table th { color: var(--nc-strong, #000); font-weight: 500; }
 .dmi-flow-table td.dmi-positive { color: var(--num-up) !important; }
 .dmi-flow-table td.dmi-negative { color: var(--num-down) !important; }
-.dmi-fund-label { color: #000; font-weight: 700; }
+.dmi-fund-label { color: var(--nc-strong, #000); font-weight: 700; }
 .dmi-fund-desc { display: block; margin-top: 5px; line-height: 1.45; }
-.dmi-fund-value { display: block; color: #000; font-weight: 700; }
+.dmi-fund-value { display: block; color: var(--nc-strong, #000); font-weight: 700; }
 /* 2026-08-14: 예전엔 .dmi-shell .dmi-fund-card의 모든 자손(*) 유니버설 선택자가 있어서
    이 색이 실제로는 한 번도 안 보이지 않았음 - 그때는 !important로 임시 대응했는데,
    2026-08-21 코드 감사로 그 유니버설 선택자 자체를 걷어냈다(파일 위쪽 참고). !important는
@@ -121,13 +121,13 @@
   .dmi-tab,
   .dmi-tabs .dmi-draw-toggle,
   .dmi-tabs .dmi-draw-clear { padding: 4px 10px; font-size: 11px; }
-  .dmi-chart {  min-height: 230px; border: 0; border-radius: 0; background: rgb(255, 254, 252); }
+  .dmi-chart {  min-height: 230px; border: 0; border-radius: 0; background: var(--nc-card, rgb(255, 254, 252)); }
   .dmi-fund-card, .dmi-flow-card { border-radius: 13px; }
 }
 
 /* 2026-08-17 국내시장지표: 카드가 아닌 평평한 리서치 섹션. */
-.dmi-shell { margin-top: 28px; color: #111; }
-.dmi-chart-section { border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; }
+.dmi-shell { margin-top: 28px; color: var(--nc-strong, #111); }
+.dmi-chart-section { border-top: 1px solid var(--nc-line, #d8d8d8); border-bottom: 1px solid var(--nc-line, #d8d8d8); }
 .dmi-chart-section .dmi-subheading { margin: 0; padding: 16px 0 12px; }
 .dmi-subheading h3 { font-family: var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); font-size: 20px; }
 .dmi-chart-grid { gap: 0; align-items: stretch; }
@@ -135,35 +135,35 @@
 .dmi-fund-card,
 .dmi-flow-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .dmi-panel { min-width: 0; padding: 0 22px 18px 0; overflow: visible; }
-.dmi-panel + .dmi-panel { border-left: 1px solid #d8d8d8; padding: 0 0 18px 22px; }
+.dmi-panel + .dmi-panel { border-left: 1px solid var(--nc-line, #d8d8d8); padding: 0 0 18px 22px; }
 .dmi-panel-title { padding: 0 0 7px; font-family: var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); font-size: 18px; }
 .dmi-chart-tools { gap: 10px; }
 .dmi-tabs { flex-wrap: wrap; gap: 8px 15px; margin: 0 0 8px; }
 .dmi-tab,
 .dmi-tabs .dmi-draw-toggle,
-.dmi-tabs .dmi-draw-clear { border: 0; border-radius: 0; border-bottom: 1px solid transparent; background: transparent; color: #777; padding: 3px 0 5px; font-size: 12px; }
+.dmi-tabs .dmi-draw-clear { border: 0; border-radius: 0; border-bottom: 1px solid transparent; background: transparent; color: var(--nc-sub, #777); padding: 3px 0 5px; font-size: 12px; }
 .dmi-tab.is-active,
 .dmi-tabs .dmi-draw-toggle.is-active,
 .dmi-tab:hover,
 .dmi-tabs .dmi-draw-toggle:hover,
-.dmi-tabs .dmi-draw-clear:hover { border-color: #111; background: transparent; color: #111; }
+.dmi-tabs .dmi-draw-clear:hover { border-color: #111; background: transparent; color: var(--nc-strong, #111); }
 .dmi-chart { height: 230px; min-height: 0; }
-.dmi-chart-message { color: #777; }
-.dmi-flow-grid { gap: 0; border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; }
+.dmi-chart-message { color: var(--nc-sub, #777); }
+.dmi-flow-grid { gap: 0; border-top: 1px solid var(--nc-line, #d8d8d8); border-bottom: 1px solid var(--nc-line, #d8d8d8); }
 .dmi-flow-card { padding: 14px 20px 16px 0; }
-.dmi-flow-card + .dmi-flow-card { border-left: 1px solid #d8d8d8; padding: 14px 0 16px 20px; }
+.dmi-flow-card + .dmi-flow-card { border-left: 1px solid var(--nc-line, #d8d8d8); padding: 14px 0 16px 20px; }
 .dmi-flow-title { margin-bottom: 8px; font-family: var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); font-size: 16px; }
 .dmi-flow-table th,
-.dmi-flow-table td { padding: 7px 5px; border-bottom-color: #e7e7e7; }
-.dmi-fund-grid { border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; }
+.dmi-flow-table td { padding: 7px 5px; border-bottom-color: var(--nc-line, #e7e7e7); }
+.dmi-fund-grid { border-top: 1px solid var(--nc-line, #d8d8d8); border-bottom: 1px solid var(--nc-line, #d8d8d8); }
 .dmi-fund-card:nth-child(3n + 2),
-.dmi-fund-card:nth-child(3n + 3) { border-left: 1px solid #d8d8d8; padding-left: 18px; }
+.dmi-fund-card:nth-child(3n + 3) { border-left: 1px solid var(--nc-line, #d8d8d8); padding-left: 18px; }
 .dmi-fund-label { font-family: var(--font-ui, "Pretendard Variable", "Pretendard", sans-serif); font-size: 16px; }
-.dmi-fund-desc { color: #777; font-size: 11px; }
+.dmi-fund-desc { color: var(--nc-sub, #777); font-size: 11px; }
 .dmi-fund-value { margin: 8px 0 2px; font-size: 24px; }
 .dmi-fund-average,
-.dmi-fund-date { color: #777; font-size: 11px; }
-.dmi-error { border: 1px solid #d8d8d8; border-radius: 0; background: transparent; }
+.dmi-fund-date { color: var(--nc-sub, #777); font-size: 11px; }
+.dmi-error { border: 1px solid var(--nc-line, #d8d8d8); border-radius: 0; background: transparent; }
 
 @media (max-width: 760px) {
   .dmi-spot-quotes { gap: 8px; margin-bottom: 14px; }
@@ -171,13 +171,13 @@
   .dmi-subheading h3 { font-size: 18px; }
   .dmi-chart-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .dmi-panel { padding: 0 0 16px; }
-  .dmi-panel + .dmi-panel { border-top: 1px solid #d8d8d8; border-left: 0; padding: 16px 0; }
+  .dmi-panel + .dmi-panel { border-top: 1px solid var(--nc-line, #d8d8d8); border-left: 0; padding: 16px 0; }
   .dmi-chart { height: 230px; }
   .dmi-flow-grid,
   .dmi-fund-grid { grid-template-columns: 1fr; }
   .dmi-flow-card,
   .dmi-flow-card + .dmi-flow-card { padding: 14px 0; }
-  .dmi-flow-card + .dmi-flow-card { border-top: 1px solid #d8d8d8; border-left: 0; }
+  .dmi-flow-card + .dmi-flow-card { border-top: 1px solid var(--nc-line, #d8d8d8); border-left: 0; }
   .dmi-fund-card,
   .dmi-fund-card:nth-child(3n + 2),
   .dmi-fund-card:nth-child(3n + 3) { border-left: 0; }
@@ -208,7 +208,7 @@ html.dark .dmi-tabs .dmi-draw-clear:hover { border-color: var(--dk-text); color:
 .dmi-market-status {
   font-weight: 600;
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--nc-mute, #94a3b8);
 }
 html.dark .dmi-market-status { color: var(--dk-mute) !important; }
 
@@ -218,8 +218,8 @@ html.dark .dmi-market-status { color: var(--dk-mute) !important; }
 .dmi-spot-quotes {
   gap: 0;
 
-  border-top: 1px solid #d8d8d8;
-  border-bottom: 1px solid #d8d8d8;
+  border-top: 1px solid var(--nc-line, #d8d8d8);
+  border-bottom: 1px solid var(--nc-line, #d8d8d8);
 }
 
 /* 증시자금은 지표를 한 장씩 비교하는 카드형 UI로 원복한다. */
@@ -231,9 +231,9 @@ html.dark .dmi-market-status { color: var(--dk-mute) !important; }
 .dmi-fund-card:nth-child(3n + 2),
 .dmi-fund-card:nth-child(3n + 3) {
   min-height: 150px;
-  border: 1px solid #e4eaf2;
+  border: 1px solid var(--nc-line, #e4eaf2);
   border-radius: 16px;
-  background: rgb(255, 254, 252);
+  background: var(--nc-card, rgb(255, 254, 252));
   padding: 16px;
 }
 
@@ -259,11 +259,11 @@ html.dark .dmi-market-status { color: var(--dk-mute) !important; }
   .dmi-fund-card:nth-child(3n + 2),
   .dmi-fund-card:nth-child(3n + 3) {
     min-height: 150px;
-    border: 1px solid #e4eaf2;
+    border: 1px solid var(--nc-line, #e4eaf2);
     border-radius: 13px;
     padding: 12px;
   }
-  .dmi-fund-card + .dmi-fund-card { border-top: 1px solid #e4eaf2; }
+  .dmi-fund-card + .dmi-fund-card { border-top: 1px solid var(--nc-line, #e4eaf2); }
 }
 
 html.dark .dmi-spot-quotes { border-color: var(--dk-line); }
@@ -280,10 +280,10 @@ html.dark .dmi-fund-card:nth-child(3n + 3) {
 
 /* 현물·증시자금 전체를 접는 버튼은 같은 네모 스타일을 사용한다. */
 .dmi-section-collapse {
-  border: 1px solid #d7dee8;
+  border: 1px solid var(--nc-line, #d7dee8);
   border-radius: 4px;
-  background: rgb(255, 254, 252);
-  color: #111;
+  background: var(--nc-card, rgb(255, 254, 252));
+  color: var(--nc-strong, #111);
   padding: 5px 10px;
   cursor: pointer;
   font: inherit;
@@ -336,10 +336,10 @@ html.dark .dmi-section-collapse {
    한 행에서 읽을 수 있도록 한다. */
 .dmi-spot-section .dmi-subheading { align-items: center; }
 .dmi-spot-collapse {
-  border: 1px solid #d7dee8;
+  border: 1px solid var(--nc-line, #d7dee8);
   border-radius: 4px;
-  background: rgb(255, 254, 252);
-  color: #111;
+  background: var(--nc-card, rgb(255, 254, 252));
+  color: var(--nc-strong, #111);
   padding: 5px 10px;
   cursor: pointer;
   font: inherit;
@@ -354,17 +354,17 @@ html.dark .dmi-section-collapse {
 .dmi-spot-table {
   width: 100%;
   border-collapse: collapse;
-  border-top: 1px solid #d8d8d8;
-  border-bottom: 1px solid #d8d8d8;
+  border-top: 1px solid var(--nc-line, #d8d8d8);
+  border-bottom: 1px solid var(--nc-line, #d8d8d8);
   table-layout: fixed;
 }
 .dmi-spot-table th,
 .dmi-spot-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--nc-line, #e7e7e7);
   text-align: right;
   font-size: 13px;
-  color: #111;
+  color: var(--nc-strong, #111);
 }
 .dmi-spot-table thead th { color: var(--text-sub); font-size: 12px; font-weight: 600; }
 .dmi-spot-table tbody tr:last-child th,
@@ -379,7 +379,7 @@ html.dark .dmi-section-collapse {
 .dmi-spot-table .dmi-negative { color: var(--num-down); font-weight: 700; }
 .dmi-spot-table .dmi-spot-price.dmi-positive { color: var(--num-up); }
 .dmi-spot-table .dmi-spot-price.dmi-negative { color: var(--num-down); }
-.dmi-spot-loading { padding: 12px 0; color: #777; font-size: 13px; }
+.dmi-spot-loading { padding: 12px 0; color: var(--nc-sub, #777); font-size: 13px; }
 .dmi-visually-hidden {
   position: absolute;
   width: 1px;
@@ -405,10 +405,10 @@ html.dark .dmi-section-collapse {
 }
 .dmi-panel .de-draw-controls .dmi-draw-toggle,
 .dmi-panel .de-draw-controls .dmi-draw-clear {
-  border: 1px solid #d7dee8;
+  border: 1px solid var(--nc-line, #d7dee8);
   border-radius: 4px;
-  background: rgb(255, 254, 252);
-  color: #111;
+  background: var(--nc-card, rgb(255, 254, 252));
+  color: var(--nc-strong, #111);
   padding: 4px 9px;
   cursor: pointer;
   font: inherit;
@@ -470,34 +470,34 @@ html.dark .dmi-spot-table td { color: var(--dk-text); border-color: var(--dk-lin
 #domestic-market-indicators .dmi-tab {
   min-height: 36px;
   padding: 0 17px;
-  border-color: #e2e8f0;
+  border-color: var(--nc-line, #e2e8f0);
   border-radius: 999px;
-  background: #f8fafc;
-  color: #64748b;
+  background: var(--nc-panel, #f8fafc);
+  color: var(--nc-sub, #64748b);
   font-size: 13px;
 }
 #domestic-market-indicators .dmi-tab.is-active {
   border-color: #222;
-  background: #222;
+  background: var(--nc-accent, #222);
   color: #fff;
 }
 #domestic-market-indicators .dmi-draw-toggle,
 #domestic-market-indicators .dmi-draw-clear {
   min-height: 36px;
   padding: 0 14px;
-  border: 1px solid #d7dee8;
+  border: 1px solid var(--nc-line, #d7dee8);
   border-radius: 4px;
-  background: rgb(255, 254, 252);
-  color: #64748b;
+  background: var(--nc-card, rgb(255, 254, 252));
+  color: var(--nc-sub, #64748b);
   font-size: 13px;
 }
 #domestic-market-indicators .dmi-draw-toggle.is-active {
   border-color: #222;
-  background: #222;
+  background: var(--nc-accent, #222);
   color: #fff;
 }
 #domestic-market-indicators .dmi-draw-toggle:hover,
-#domestic-market-indicators .dmi-draw-clear:hover { border-color: #111; color: #111; }
+#domestic-market-indicators .dmi-draw-clear:hover { border-color: #111; color: var(--nc-strong, #111); }
 
 html.dark .dmi-mini-chart-guide { stroke: var(--dk-line); }
 
@@ -512,7 +512,7 @@ html.dark .dmi-mini-chart-guide { stroke: var(--dk-line); }
 .dmi-shell .dmi-block .dmi-subheading { margin: 0; padding: 30px 0 0; }
 .dmi-shell .dmi-block.mi-block--first .dmi-subheading { padding-top: 0; }
 /* 02·03 안의 투자자·잔고 화면이 늦게 올 때의 자리표시·실패 문구 */
-.dmi-invflow-loading, .dmi-invflow-fail { padding: 22px 0; font-size: 13px; color: #6b7280; }
+.dmi-invflow-loading, .dmi-invflow-fail { padding: 22px 0; font-size: 13px; color: var(--nc-sub, #6b7280); }
 html.dark .dmi-invflow-loading, html.dark .dmi-invflow-fail { color: var(--dk-sub); }
 @media (max-width: 760px) {
   .dmi-shell .dmi-block .dmi-subheading { padding-top: 24px; }
@@ -540,4 +540,4 @@ html.dark .dmi-shell .dmi-flow-table td:not(.dmi-positive):not(.dmi-negative) { 
 .dmi-rank-table td:nth-child(3) { color: var(--ui-muted); }
 
 .dmi-rank-name { display: inline-flex; align-items: center; gap: 7px; }
-.dmi-rank-name .ss-stock-icon { flex: 0 0 auto; width: 23px; height: 23px; border-radius: 50%; object-fit: contain; background: #f3f5f7; }
+.dmi-rank-name .ss-stock-icon { flex: 0 0 auto; width: 23px; height: 23px; border-radius: 50%; object-fit: contain; background: var(--nc-panel, #f3f5f7); }

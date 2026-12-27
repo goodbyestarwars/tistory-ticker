@@ -26,6 +26,9 @@
 | 상승·매수 숫자 | `--num-up` | `#C8372D` | `#E8A39E` |
 | 하락·매도 숫자 | `--num-down` | `#1261C4` | `#86AEE1` |
 
+- **관리자 색상 설정(2026-12-27 사용자 요청)**: `/page/admin?view=colors`(`js/color-settings.js`)에서 저장한 색이 위 표보다 우선한다. 색 이름·적용 토큰은 `js/skin-shell.js`의 `NineColors`, 저장은 VM `/site-colors`(`site_colors.py`)가 소유한다. 저장한 색이 없으면 위 표의 값이 그대로 나온다.
+- CSS에 색을 직접 적었다면 `python scripts/link_site_colors.py`를 실행한다. 공통 용도로 볼 수 있는 색이 `var(--nc-이름, 원래 색)`(라이트)·`var(--nd-이름, 원래 색)`(다크)으로 연결돼 색상 설정을 따른다. 괄호 안 원래 색은 저장 전 값이다.
+- 캔버스에서 공통 색을 쓸 때는 `NineColors.value('up', 원래 색)`으로 읽는다.
 - 상승·매수는 빨강, 하락·매도는 파랑이다. 버튼이나 장식에 이 두 색을 쓰지 않는다. 보합은 중립색이다.
 - 차트 채움은 `--chart-fill-up/down`(`#FAE8E7`/`#E4EDF8`), 캔들 몸통과 거래량은 `--chart-ohlc-fill-up/down`(`#E88D86`/`#79A7DE`)이다. 캔버스는 `NineUI.chartFill(up)`·`NineUI.chartOhlcFill(up)`으로 읽는다.
 - 다크모드는 `html.dark` 클래스 방식이다. 다크 색은 `css/soft-ui.css`의 `--dk-*`가 최종값이고 `style.css`의 같은 이름은 로드 전 예비값이다. 다크 규칙에 색을 직접 적지 않는다.

@@ -4,9 +4,9 @@
   --mtm-up:var(--num-up,#d24f45);
   --mtm-down:var(--num-down,#1261c4);
   --mtm-line:rgba(45,57,70,.13);
-  --mtm-paper:#fff;
-  --mtm-ink:#25303d;
-  --mtm-muted:#7a8490;
+  --mtm-paper:var(--nc-card, #fff);
+  --mtm-ink:var(--nc-strong, #25303d);
+  --mtm-muted:var(--nc-sub, #7a8490);
   color:var(--mtm-ink);
   font-family:var(--font-ui,"Pretendard Variable",Pretendard,sans-serif);
   max-width:var(--home-content-max,1440px);
@@ -173,14 +173,14 @@ html.dark #market-temp .mtm .mtm-detail-open {background:var(--dk-text);color:va
 #market-temp .mtm-chart-top .mtm-view-switch {flex:none;}
 #market-temp .mtm-chart-top .mtm-view-switch button {padding:6px 12px;border:0;border-radius:6px;background:transparent;color:var(--mtm-muted);font-size:12px;cursor:pointer;}
 #market-temp .mtm-chart-top .mtm-view-switch button[aria-pressed="true"] {background:var(--mtm-paper);color:var(--mtm-ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.11);}
-#market-temp .mtm-legend-group {color:#075759;}
+#market-temp .mtm-legend-group {color:var(--nc-accent, #075759);}
 html.dark #market-temp .mtm-legend-group {color:#8fd3d0;}
 #market-temp .mtm-graph {position:relative;height:clamp(740px,58vw,1040px);margin-top:8px;border:1px solid var(--mtm-line);border-radius:12px;overflow:hidden;
   color:var(--mtm-muted);font-size:12px;line-height:1.6;background:var(--mtm-paper);}
 #market-temp .mtm-graph-canvas {display:block;width:100%;height:100%;cursor:grab;touch-action:none;}
 #market-temp .mtm-graph-canvas.is-drag {cursor:grabbing;}
 /* 태양계 보기(2026-12-26): 밝은·어두운 화면 모두 밤하늘 배경. 확대 전에는 손가락 하나로 화면을 내릴 수 있다. */
-#market-temp .mtm-graph.is-solar {border-color:#1b2136;background:#0a0d1a;color:#c3c9d4;}
+#market-temp .mtm-graph.is-solar {border-color:#1b2136;background:var(--nc-accent, #0a0d1a);color:#c3c9d4;}
 #market-temp .mtm-graph.is-solar .mtm-graph-canvas {touch-action:pan-y;}
 #market-temp .mtm-graph.is-solar .mtm-graph-canvas.is-zoomed {touch-action:none;}
 #market-temp .mtm-graph-canvas.is-node {cursor:pointer;}

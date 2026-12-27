@@ -1,0 +1,74 @@
+"""사이트 공통 색 설정: 저장 검증·동시 수정·이력 비공개, 화면 색 이름과 서버 항목 일치."""
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts/cloud-vm'))
+sys.path.insert(0, str(ROOT / 'scripts'))
+import link_site_colors
+import site_colors as mod
+
+COLORS = {mode: {key: '#12abEF' for key in keys} for mode, keys in mod.KEYS.items()}
+
+
+class SiteColorTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.patch = patch.object(mod, 'STATE_PATH', self.temp.name + '/state.json')
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+        self.temp.cleanup()
+
+    def test_save_restore_and_private_history(self):
+        self.assertEqual(mod.view(), {'colors': None, 'revision': 0, 'updatedAt': None})
+        saved = mod.update({'colors': COLORS, 'revision': 0}, 'admin@example.com')
+        self.assertEqual((saved['revision'], saved['colors']['light']['page']), (1, '#12ABEF'))
+        self.assertNotIn('admin@example.com', json.dumps(mod.view()))
+        self.assertIsNone(mod.update({'colors': None, 'revision': 1}, 'admin')['colors'])
+        history = json.loads(Path(mod.STATE_PATH).read_text(encoding='utf-8'))['history']
+        self.assertEqual([h['revision'] for h in history], [1, 2])
+
+    def test_rejects_stale_partial_and_unsafe_values(self):
+        mod.update({'colors': COLORS, 'revision': 0}, 'admin')
+        with self.assertRaises(mod.Conflict):
+            mod.update({'colors': None, 'revision': 0}, 'admin')
+        unsafe = json.loads(json.dumps(COLORS))
+        unsafe['dark']['page'] = 'red;}body{display:none'
+        for colors in ({}, {'light': COLORS['light']}, dict(COLORS, dark={}), unsafe):
+            with self.assertRaises(ValueError):
+                mod.update({'colors': colors, 'revision': 1}, 'admin')
+        self.assertEqual(mod.view()['revision'], 1)
+
+    def test_broken_file_is_not_overwritten(self):
+        Path(mod.STATE_PATH).write_text('{broken', encoding='utf-8')
+        with self.assertRaises(ValueError):
+            mod.update({'colors': COLORS, 'revision': 0}, 'admin')
+        self.assertEqual(Path(mod.STATE_PATH).read_text(encoding='utf-8'), '{broken')
+
+    def test_screen_slots_match_server_keys(self):
+        shell = (ROOT / 'js/skin-shell.js').read_text(encoding='utf-8')
+        block = shell[shell.index('var SLOTS = ['):shell.index('var TOKENS = {')]
+        rows = re.findall(r"\['(\w+)', '[^']+', '(#\w{6})', ('#\w{6}'|null)\]", block)
+        self.assertEqual({r[0] for r in rows}, set(mod.KEYS['light']))
+        self.assertEqual({r[0] for r in rows if r[2] != 'null'}, set(mod.KEYS['dark']))
+
+    def test_css_links_use_known_slots_and_link_is_idempotent(self):
+        for path in [ROOT / 'style.css'] + sorted((ROOT / 'css').glob('*.css')):
+            css = path.read_text(encoding='utf-8')
+            for prefix, key in re.findall(r'var\(--(nc|nd)-(\w+), ', css):
+                self.assertIn(key, mod.KEYS['light'], path.name)
+        sample = 'a{color:#64748b;background:url(x#fff)}html.dark a{color:#e5e7eb}.legend{color:#7048e8}'
+        once = link_site_colors.convert(sample)
+        self.assertEqual(once, 'a{color:var(--nc-sub, #64748b);background:url(x#fff)}html.dark a{color:var(--nd-ink, #e5e7eb)}.legend{color:#7048e8}')
+        self.assertEqual(link_site_colors.convert(once), once)
+
+
+if __name__ == '__main__':
+    unittest.main()
