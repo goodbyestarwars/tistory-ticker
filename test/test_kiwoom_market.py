@@ -122,6 +122,43 @@ class MergeLiveRowTests(unittest.TestCase):
         self.assertEqual(out, [{'date': '2026-08-03', 'close': 10000, 'ind_net': -300.0, 'foreign_net': 100.0, 'inst_net': 50.0}])
 
 
+class ForeignHoldingPagingTest(unittest.TestCase):
+    """ka10008은 한 번에 50거래일만 준다 - 63일 화면은 연속조회로 앞쪽까지 채워야 한다."""
+
+    PAGES = [{'stk_frgnr': [{'dt': 'a%02d' % i} for i in range(50)]},
+             {'stk_frgnr': [{'dt': 'b%02d' % i} for i in range(50)]},
+             {'stk_frgnr': [{'dt': 'c%02d' % i} for i in range(50)]}]
+
+    def _run(self, days, fail_at=None):
+        calls = []
+
+        def pages(token, tr, path, body, max_pages=8, stop=None):
+            for i, page in enumerate(self.PAGES[:max_pages]):
+                if i == fail_at:
+                    raise RuntimeError('일시 오류')
+                calls.append(i)
+                if stop(page):
+                    break
+
+        with mock.patch.object(kiwoom_market.kiwoom_client, 'call_tr_pages', side_effect=pages), \
+             mock.patch.object(kiwoom_market.kiwoom_client, 'call_tr', return_value=self.PAGES[0]) as single:
+            rows = kiwoom_market._fetch_ka10008('tok', '042660', days)['stk_frgnr']
+        return len(rows), len(calls), single.call_count
+
+    def test_63_days_reads_one_more_page_only(self):
+        self.assertEqual((100, 2, 0), self._run(63))
+
+    def test_short_period_keeps_single_call(self):
+        for days in (5, 42, 50):
+            self.assertEqual((50, 0, 1), self._run(days))
+
+    def test_second_page_failure_keeps_first_page(self):
+        self.assertEqual((50, 1, 0), self._run(63, fail_at=1))
+
+    def test_first_page_failure_falls_back_to_single_call(self):
+        self.assertEqual((50, 0, 1), self._run(63, fail_at=0))
+
+
 if __name__ == '__main__':
     unittest.main()
 
