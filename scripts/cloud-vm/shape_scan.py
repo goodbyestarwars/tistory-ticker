@@ -368,6 +368,17 @@ def refresh():
         except Exception as error:
             import logging
             logging.getLogger('shape_scan').warning('paper account failed: %s', type(error).__name__)
+    try:
+        # 2026-12-28 기준봉 되돌림 뒤 20일선 회복 모의 기록(주문 없음). 저장된 일봉만 읽고, 실패해도 검색 결과에는 영향이 없다.
+        import bar_reclaim_shadow
+        shadow_conn = db_schema.get_conn()
+        try:
+            bar_reclaim_shadow.refresh(shadow_conn, basis, names, etfs)
+        finally:
+            shadow_conn.close()
+    except Exception as error:
+        import logging
+        logging.getLogger('shape_scan').warning('bar reclaim shadow failed: %s: %s', type(error).__name__, error)
     return snapshot
 
 

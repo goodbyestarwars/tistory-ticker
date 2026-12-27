@@ -212,6 +212,7 @@ CACHE_FILES = (
     ('weekly_analysis_cache.json', '주간 분석', '주배치', '홈 휴장'),
     ('volume_dip_shadow.json', '거래량 눌림 모의 기록', '일배치', '연구(주문 없음)'),
     ('paper_account.json', '검색기별 모의 계좌', '일배치', '모의(주문 없음)'),
+    ('bar_reclaim_shadow.json', '기준봉 되돌림 회복 모의 기록', '일배치', '연구(주문 없음)'),
 )
 
 
