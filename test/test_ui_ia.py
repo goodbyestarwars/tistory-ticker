@@ -3754,8 +3754,13 @@ console.log(JSON.stringify(cases.map(function (iso) {
         self.assertIn("{ href: '/page/market?view=news', label: '주요 뉴스' },", menu)
         market_group = menu[menu.index("label: '시장'"):menu.index("label: '종목'")]
         order = [market_group.index("label: '%s'" % label)
-                 for label in ('증시온도', '주요 뉴스', '시장 이야기', '대동여지도', '시장지표')]
+                 for label in ('증시온도', '주요 뉴스', '대동여지도', '시장지표')]
         self.assertEqual(order, sorted(order))
+        # 2026-12-27 사용자 지시: 시장 이야기는 '이야기'로 옮기고, 이야기에는 두 개만 둔다.
+        self.assertNotIn("label: '시장 이야기'", market_group)
+        story_group = menu[menu.index("label: '이야기'"):menu.index("label: '캘린더'")]
+        self.assertEqual(re.findall(r"\{ href: '[^']+', label: '([^']+)'", story_group)[:2], ['시장 이야기', '경제 이야기'])
+        self.assertEqual(story_group.count('{ href:'), 3)  # 이야기 2개 + 다음 1차 메뉴(캘린더)
 
         # 새 백엔드 경로를 만들지 않고 기존 엔드포인트를 그대로 쓴다.
         self.assertIn("goodbyestar.cloud/domestic-news?kind=news", source)
