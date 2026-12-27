@@ -166,6 +166,8 @@
 
   function navIconKey(item) {
     var href = String(item.href || '');
+    var story = /^\/page\/story\?view=(.+)$/.exec(href);
+    if (story) return { index: 'books', 'chart-patterns': 'bars', 'economy-story': 'world', 'money-life': 'autoTrader', 'tax-story': 'percent', glossary: 'search' }[story[1]] || 'dot';
     if (href === '/page/admin?view=system') return 'health';
     if (href === '/page/admin?view=account') return 'autoTrader';
     if (href.indexOf('kis-tool') !== -1) return 'tradingTool';
@@ -183,8 +185,6 @@
     if (item.label === '지수 비교') return 'indexCompare';
     if (href.indexOf('view=scanner') !== -1) return 'pattern';
     if (href.indexOf('view=strategy') !== -1) return 'strategy';
-    var story = /^\/page\/story\?view=(.+)$/.exec(href);
-    if (story) return { index: 'books', 'chart-patterns': 'bars', 'economy-story': 'world', 'money-life': 'autoTrader', 'tax-story': 'percent', glossary: 'search' }[story[1]] || 'dot';
     if (item.label === '시장 이야기' || item.label === '마켓브리핑') return 'briefing';
     return 'dot';
   }
