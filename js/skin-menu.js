@@ -49,12 +49,12 @@
       ]
     },
     // 2026-12-27 사용자 지시: 이야기는 시장 이야기·경제 이야기 두 개만 둔다. 주식·차트·생활 금융·세금·용어 사전 등은
-    // 경제 이야기의 속편이라 경제 이야기 화면의 '이어서 읽는 이야기'(learn/economy-story.html)에서 연다. 주소는 그대로다.
+    // 경제 이야기의 속편이라 경제 이야기를 누르면 나오는 '이야기 고르기'(learn/stories.html)에서 고른다. 글마다의 주소는 그대로다.
     {
       label: '이야기',
       children: [
         { href: '/page/story?view=briefing', label: '시장 이야기' },  // 티스토리 카테고리 '마켓 브리핑'의 글 목록. 2026-12-27 사용자 지시로 주소도 이야기 아래(js/skin-shell.js NineRoute)
-        { href: '/page/story?view=economy-story', label: '경제 이야기' }
+        { href: '/page/story?view=stories', label: '경제 이야기' }
       ]
     },
     { href: '/page/stock-calendar', label: '캘린더' },
@@ -88,7 +88,7 @@
   /* 2026-11-11 화면 접근 정책: 보이는 메뉴는 NineAccess(서버 정책)로 거른다. 판정 전·장애 시에는 공개 4개만.
      NineAccess가 아직 로드되지 않았을 때도 같은 4개 주소만 허용한다(fail-closed). */
   var PUBLIC_HREFS = ['/', '/guestbook', '/page/stock-calendar', '/page/story?view=briefing', '/page/market?view=news',
-    '/page/story?view=economy-story'];
+    '/page/story?view=stories'];
   function menuAllows(href) {
     if (window.NineAccess) return (window.NineAccess.menuAllowsHref || window.NineAccess.allowsHref)(href); // 캐시된 옛 게이트와 섞여도 동작
     return PUBLIC_HREFS.indexOf(href) >= 0;

@@ -38,7 +38,7 @@ class LearnSearchContract(unittest.TestCase):
     def test_index_covers_every_page_and_glossary_term(self):
         data = load_index()
         indexed = {e['u'] for e in data['s']}
-        self.assertEqual(indexed, set(pages()))
+        self.assertEqual(indexed, set(pages()) - {'stories.html'})  # 고르기 화면은 글이 아니다
         glossary = open(os.path.join(ROOT, 'data', 'glossary.js'), encoding='utf-8').read()
         self.assertEqual(len(data['g']), len(re.findall(r"\{\s*t:\s*'", glossary)))
 

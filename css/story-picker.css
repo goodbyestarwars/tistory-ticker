@@ -1,0 +1,31 @@
+/* 경제 이야기 첫 화면: 이야기 고르기(learn/stories.html, 2026-12-27 사용자 확정 시안).
+   색은 css/legal.css의 이야기 공통 토큰(--learn-*)만 써서 다크·관리자 색상 설정을 그대로 따른다. 카드 그림 색은 홈 이야기 카드와 같다. */
+body.learn-page .story-picker { --font-ui: "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif; max-width: 1040px; font-family: var(--font-ui); }
+body.learn-page .story-picker > h1 { margin: 0 0 4px; padding: 0; border: 0; font: 500 28px/1.35 var(--font-serif); color: var(--learn-ink); }
+body.learn-page .story-picker .sp-lead { margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: var(--learn-sub); }
+body.learn-page .story-picker :is(.sp-start, .sp-grid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+body.learn-page .story-picker .sp-start { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin: 0 0 20px; }
+body.learn-page .story-picker .sp-card { box-sizing: border-box; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px; border: 1px solid var(--learn-line); border-radius: 14px; background: var(--learn-surface); color: var(--learn-ink); text-decoration: none; }
+body.learn-page .story-picker .sp-card[hidden] { display: none; }
+body.learn-page .story-picker .sp-card:hover { border-color: var(--learn-sub); }
+body.learn-page .story-picker :is(.sp-card, .sp-topics button):focus-visible { outline: 2px solid var(--learn-ink); outline-offset: 2px; }
+body.learn-page .story-picker .sp-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; color: #26282c; }
+body.learn-page .story-picker .sp-icon--plain { background: var(--learn-box); color: var(--learn-ink); font-size: 17px; font-weight: 600; line-height: 1; }
+body.learn-page .story-picker .sp-icon svg { display: block; width: 25px; height: 25px; max-width: none; margin: 0; padding: 0; border: 0; background: none; }
+body.learn-page .story-picker .sp-text { min-width: 0; }
+body.learn-page .story-picker .sp-text b { display: block; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--learn-ink); }
+body.learn-page .story-picker .sp-text small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; word-break: keep-all; color: var(--learn-sub); }
+body.learn-page .story-picker .sp-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+body.learn-page .story-picker .sp-topics button { min-height: 40px; margin: 0; padding: 0 16px; border: 1px solid var(--learn-line); border-radius: 999px; background: var(--learn-surface); color: var(--learn-ink); font: 500 14px/1 var(--font-ui); white-space: nowrap; cursor: pointer; }
+body.learn-page .story-picker .sp-topics button[aria-pressed="true"] { border-color: var(--learn-ink); background: var(--learn-ink); color: var(--learn-panel); }
+body.learn-page .story-picker .sp-group { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+body.learn-page .story-picker .sp-group[hidden] { display: none; }
+body.learn-page .story-picker .sp-group > h2 { margin: 22px 0 12px; padding: 0; border: 0; font: 500 20px/1.4 var(--font-serif); color: var(--learn-ink); }
+body.learn-page .story-picker .sp-count { margin-left: 4px; font: 400 14px/1 var(--font-ui); color: var(--learn-sub); }
+@media (max-width: 640px) {
+  body.learn-page .story-picker > h1 { font-size: 24px; }
+  body.learn-page .story-picker :is(.sp-start, .sp-grid) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  body.learn-page .story-picker .sp-card { padding: 11px 12px; }
+  body.learn-page .story-picker .sp-topics { gap: 6px; }
+  body.learn-page .story-picker .sp-topics button { padding: 0 12px; }
+}

@@ -1,0 +1,112 @@
+/* 이야기 목록 원본(2026-12-27). 홈·푸터의 이야기 카드(js/skin-shell.js)와 이야기 고르기 화면(learn/stories.html)은
+   모두 이 목록에서 만든다. 새 이야기를 넣을 때는 여기 stories에 한 줄, groups에 이름을 더한 뒤
+   node scripts/build_story_picker.js 를 실행한다(test/test_story_picker.js가 어긋남을 막는다). */
+'use strict';
+
+// 홈 카드에 나오는 순서. home·tag는 홈 카드의 설명과 작은 글씨(빈 값이면 생략), short는 고르기 화면의 한 줄 설명이다.
+const stories = [
+  { view: 'index', title: '주식 이야기', short: '시장 구조, 주문, 위험 관리',
+    home: '주문과 수급부터 시작해, 주식 투자의 기본을 차근차근 익혀요.', tag: '기초 7장', colors: ['#fde8cf', '#f8c9a0'],
+    icon: '<path d="M9 5v4"/><rect width="4" height="6" x="7" y="9" rx="1"/><path d="M9 15v2"/><path d="M17 3v2"/><rect width="4" height="8" x="15" y="5" rx="1"/><path d="M17 13v3"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/>' },
+  { view: 'us-market', title: '미국 주식 이야기', short: '거래시간, 프리마켓, 옵션',
+    home: '거래시간과 미국 시장의 특징, 옵션이 주가에 미치는 영향을 살펴봐요.', tag: '프리마켓·0DTE', colors: ['#e3ebff', '#b9c9f7'],
+    icon: '<circle cx="12" cy="12" r="8"/><path d="M12 8l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8L8 10.9l2.8-.3z"/>' },
+  { view: 'chart-patterns', title: '차트 이야기', short: '캔들, 이동평균, 지지와 저항',
+    home: '캔들·이동평균과 지지·저항으로 가격의 흐름을 읽어요.', tag: '정배열·패턴', colors: ['#fff3c2', '#f5d97a'],
+    icon: '<path d="M4 17l4.5-5 3.5 3 4-7 4 4"/><path d="M4 20h16"/>' },
+  { view: 'bond-market', title: '채권 이야기', short: '금리와 채권 가격',
+    home: '금리와 채권 가격의 관계, 장단기 금리 역전을 이해해요.', tag: '금리와 듀레이션', colors: ['#dcf3e6', '#a8dcc0'],
+    icon: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 9h6M9 12.5h6M9 16h3.5"/>' },
+  { view: 'crypto-market', title: '코인 이야기', short: '거래소와 반감기',
+    home: '거래소와 반감기, 가상자산 시장을 움직이는 구조를 알아봐요.', tag: '거래소·반감기', colors: ['#ece3fb', '#b49be8'],
+    icon: '<circle cx="12" cy="12" r="8"/><path d="M10 8v8M10 8h3a2 2 0 010 4h-3m0 0h3.4a2 2 0 010 4H10"/>' },
+  { view: 'fx-market', title: '환율 이야기', short: '환율과 환전 비용',
+    home: '환율이 주식에 미치는 영향과 환전할 때 드는 비용을 살펴봐요.', tag: '환전 스프레드', colors: ['#d9f0fb', '#a5d6ee'],
+    icon: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>' },
+  { view: 'etf-market', title: 'ETF 이야기', short: '구조, 비용, 거래가격',
+    home: 'ETF의 구조와 비용, 실제 가치와 거래가격의 차이를 알아봐요.', tag: 'NAV·괴리율', colors: ['#ece3fb', '#cdb9f2'],
+    icon: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>' },
+  { view: 'hedge-fund', title: '헤지펀드 이야기', short: '롱숏과 역사 속 사건',
+    home: '헤지펀드의 롱숏·레버리지·수수료와 역사 속 사건을 알아봐요.', tag: '롱숏·2와 20', colors: ['#fde3e6', '#f3b5bd'],
+    icon: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12h6"/>' },
+  { view: 'company-analysis', title: '기업분석 이야기', short: '재무제표로 회사 읽기',
+    home: '재무제표를 읽고 회사가 돈을 버는 방식과 위험을 확인해요.', tag: '재무제표 읽기', colors: ['#e7e9ee', '#c3c9d6'],
+    icon: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>' },
+  { view: 'economy-story', title: '경제 이야기', short: '읽는 법과 한 장의 그림',
+    home: '물가·금리·경기가 연결되는 원리를 쉬운 예로 이해해요.', tag: '기초 17장', colors: ['#e0f1d2', '#b7dd96'],
+    icon: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>' },
+  { view: 'money-life', title: '살림 이야기', short: '월급, 대출, 보험, 연금',
+    home: '월급·대출·보험·전세·연금까지, 투자보다 앞에 있는 돈의 자리를 하나씩 잡아요.', tag: '월급부터 노후까지 5장', colors: ['#e6f3d6', '#bfe09a'],
+    icon: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M9 20v-6h6v6"/><path d="M12 8.2h.01"/>' },
+  { view: 'tax-story', title: '절세 이야기', short: '연말정산부터 상속까지',
+    home: '연봉 5,000만 원 서연의 한 해를 따라가며 연말정산부터 ISA·연금·상속까지 세금을 만나요.', tag: '직장인·사업자', colors: ['#d8f1ee', '#a6d8d2'],
+    icon: '<path d="M6 4h12v16l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 20V4z"/><path d="M9.5 14.5l5-5M9.7 9.7h.01M14.3 14.3h.01"/>' },
+  { view: 'derivatives', title: '선물·옵션 이야기', short: '증거금, 만기, 콜과 풋',
+    home: '선물 계약, 증거금, 만기와 롤오버, 옵션의 콜·풋과 그릭스, 헤지를 알아봐요.', tag: '증거금·그릭스', colors: ['#e8e1fb', '#c9bbf2'],
+    icon: '<path d="M7 17V3m0 0L3 7m4-4 4 4"/><path d="M17 7v14m0 0 4-4m-4 4-4-4"/>' },
+  { view: 'industry-cycle', title: '산업 사이클 이야기', short: '반도체, 조선의 오르내림',
+    home: '반도체·조선·자동차·바이오·2차전지가 오르내리는 박자와 볼 숫자를 익혀요.', tag: '업종 박자', colors: ['#dfeaf5', '#b3cde8'],
+    icon: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>' },
+  { view: 'disclosure', title: '기업공시 이야기', short: '유상증자, 전환사채, 합병',
+    home: 'IPO, CB·BW, 감자, 합병, 분할, 자사주, 상장폐지 공시를 읽어요.', tag: '공시 읽기', colors: ['#fbefd0', '#f1d58e'],
+    icon: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h6M9 16h6"/>' },
+  { view: 'investor-psychology', title: '투자심리 이야기', short: '손실회피, 추격매수',
+    home: '손실회피, 처분효과, 추격매수 같은 판단의 함정을 알아봐요.', tag: '손실회피', colors: ['#fde6dc', '#f5bba3'],
+    icon: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>' },
+  { view: 'market-flow', title: '시장수급 이야기', short: '외국인, 기관, 프로그램',
+    home: '외국인·기관의 매매, 프로그램 매매, 지수 리밸런싱의 자금 흐름을 따라가요.', tag: '프로그램매매', colors: ['#d9f1f0', '#a8dbd8'],
+    icon: '<path d="M3 8h13l-3-3"/><path d="M21 16H8l3 3"/>' },
+  { view: 'asset-allocation', title: '자산배분 이야기', short: '섞어 담는 이유',
+    home: '주식·채권·현금·금을 섞는 이유와 리밸런싱을 가상 숫자로 이해해요.', tag: '분산·리밸런싱', colors: ['#eee3f6', '#d2b9e6'],
+    icon: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>' },
+  { view: 'commodity', title: '원자재 이야기', short: '금, 원유, 구리, 곡물',
+    home: '금·원유·구리·곡물 가격과 콘탱고, 선물 ETF 롤오버 비용을 살펴봐요.', tag: '콘탱고·롤오버', colors: ['#f3e6d2', '#dfc197'],
+    icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>' },
+  { view: 'backtest', title: '투자검증 이야기', short: '과거 자료로 따져 보기',
+    home: '백테스트, MDD, 거래비용, 과최적화로 투자 규칙을 검증하는 법을 익혀요.', tag: '백테스트·MDD', colors: ['#e4e8f0', '#bcc5d8'],
+    icon: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>' },
+  { view: 'ipo', title: '공모주 이야기', short: '청약과 배정 계산',
+    home: '청약과 배정 계산부터 첫날의 폭죽 뒤에 남는 숫자까지 차근차근 살펴봐요.', tag: '청약·배정·의무보유', colors: ['#fdeccf', '#f3cb8b'],
+    icon: '<path d="M4 20V9l8-5 8 5v11z"/><path d="M8.5 13.5l3.5-3.5 3.5 3.5M12 10v7"/>' },
+  { view: 'fraud', title: '금융사기 이야기', short: '리딩방, 폰지사기 대응',
+    home: '주가조작, 리딩방, 폰지사기, 사칭 광고의 수법과 대응법을 알아봐요.', tag: '시세조종·리딩방', colors: ['#fbe0e0', '#f0aeae'],
+    icon: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M12 8v5M12 16h.01"/>' },
+  { view: 'orderbook', title: '호가창 이야기', short: '호가를 보고 가상 주문 연습',
+    home: '시장 깊이와 체결 흐름 · 가상 주문 훈련', tag: '', colors: ['#f5e6ef', '#e3b9d0'],
+    icon: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M8 11h8"/><path d="M8 7h6"/>' },
+  { view: 'glossary', title: '금융용어사전', short: '낯선 금융용어 찾기',
+    home: '뉴스와 투자 공부에서 만나는 낯선 금융용어를 찾아봐요.', tag: '용어 찾아보기', colors: ['#f5e6ef', '#e3b9d0'],
+    icon: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M8 11h8"/><path d="M8 7h6"/>' }
+];
+
+// 고르기 화면의 주제와 그 안의 순서.
+const groups = [
+  { id: 'start', name: '주식 시작하기', views: ['index', 'chart-patterns', 'orderbook', 'us-market'] },
+  { id: 'company', name: '회사와 업종', views: ['company-analysis', 'disclosure', 'industry-cycle', 'ipo'] },
+  { id: 'market', name: '주식 밖의 시장', views: ['bond-market', 'fx-market', 'etf-market', 'commodity', 'crypto-market', 'derivatives', 'hedge-fund'] },
+  { id: 'flow', name: '돈의 흐름과 규칙', views: ['market-flow', 'asset-allocation', 'backtest', 'investor-psychology', 'fraud'] },
+  { id: 'life', name: '생활과 세금', views: ['money-life', 'tax-story', 'glossary'] }
+];
+
+// 경제 기초 장 차례(learn/economy-story.html의 차례와 같다). 맨 앞에는 소개 글(economy-story)이 온다.
+const chapters = [
+  ['econ-choice', '선택과 기회비용'],
+  ['econ-invisible-hand', '보이지 않는 손'],
+  ['econ-inflation', '물가와 인플레이션'],
+  ['econ-business-cycle', '경기변동과 실업'],
+  ['econ-money', '돈이란 무엇인가'],
+  ['econ-exchange-rate', '국제수지와 환율'],
+  ['econ-public', '세금과 나라 살림'],
+  ['econ-growth', '나라 경제의 크기'],
+  ['econ-firm-competition', '기업과 경쟁'],
+  ['econ-game-theory', '게임이론'],
+  ['econ-policy', '경기와 정책'],
+  ['econ-inequality', '부와 불평등'],
+  ['econ-behavioral', '행동경제'],
+  ['econ-thinkers', '경제학자 이야기'],
+  ['econ-crisis', '경제위기'],
+  ['econ-population', '인구와 고령화'],
+  ['econ-trade', '무역과 관세']
+];
+
+module.exports = { stories, groups, chapters };
