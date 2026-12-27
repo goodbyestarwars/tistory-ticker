@@ -8,6 +8,8 @@
   if ((!/^\/pages?\/story\/?$/.test(global.location.pathname) && !docFile()) || doc.getElementById('nineStoryFrame')) return;
   var ROOT = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/', BASE = ROOT + 'learn/';
   var FIRST = 'index', ready = false;
+  // 시장 이야기(view=briefing)는 js/skin-main.js가 그린다. 캐시에 남은 옛 skin-main.js가 이 파일을 불렀을 때만 여기로 오므로 원래 목록 주소로 보낸다.
+  if (!docFile() && new URLSearchParams(global.location.search).get('view') === 'briefing') { global.location.replace('/category/' + encodeURIComponent('마켓 브리핑')); return; }
 
   function currentView() {
     var view = new URLSearchParams(global.location.search).get('view') || FIRST;

@@ -94,13 +94,13 @@ class UiInformationArchitectureTest(unittest.TestCase):
     def test_market_briefing_category_uses_shared_horizontal_shelf(self):
         source = self.read("js/skin-main.js")
         style = self.read("style.css")
-        start = source.index("function buildCategoryFeedBlocks()")
+        start = source.index("function buildCategoryFeedBlocks(isMarketBriefing)")
         end = source.index("/* ── 데스크톱 사이드바 토글", start)
         category_source = source[start:end]
         self.assertIn("category-masthead", category_source)
         self.assertIn("var BLOCK_SEQUENCE", category_source)
         self.assertIn("sequenceIndex % BLOCK_SEQUENCE.length", category_source)
-        self.assertIn("var isMarketBriefing = decodeURIComponent(location.pathname) === '/category/마켓 브리핑';", category_source)
+        self.assertIn("var CATEGORY = '/category/마켓 브리핑'", category_source)
         self.assertIn("shelf.className = 'briefing-shelf';", category_source)
         self.assertIn("module.carousel(shelf", category_source)
         self.assertIn("shelfTrack.appendChild(card);", category_source)
@@ -544,7 +544,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIn("background:rgb(255, 254, 252)", arrow)
         self.assertIn(".home-briefing-more:focus-visible", style)
         self.assertIn(".home-briefing-more { transition:none; }", style)
-        self.assertIn('href="/category/마켓 브리핑"', self.read("js/skin-main.js"))
+        self.assertIn('href="/page/story?view=briefing"', self.read("js/skin-main.js"))
 
     def test_global_newspaper_design_system_contract(self):
         style = self.read("style.css")

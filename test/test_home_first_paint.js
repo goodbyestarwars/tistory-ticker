@@ -15,7 +15,7 @@ assert(!css.includes('visibility: hidden'));assert(!css.includes('!important'));
 assert.match(skin,/<p class="home-boot-status" role="status">홈 화면 준비 중<\/p>/);
 const link=skin.indexOf('data-home-market-board-css="1"');assert(link>0&&link<skin.indexOf('</head>'),'market styles are parser-discovered and render blocking');
 assert(skin.slice(link,skin.indexOf('>',link)).includes('css/home-market-board.css?v=20261027-open-block-columns'));
-const begin=main.indexOf('(function buildHomeDashboard()'),end=main.indexOf('(function buildCategoryFeedBlocks()',begin),build=main.slice(begin,end);
+const begin=main.indexOf('(function buildHomeDashboard()'),end=main.indexOf('function buildCategoryFeedBlocks(',begin),build=main.slice(begin,end);
 const release=build.indexOf("document.documentElement.classList.remove('home-render-pending')");
 assert(release>build.indexOf('var allCards ='),'publish only after original cards are regrouped');
 assert(release>build.indexOf('feed.insertBefore(dashboardSection'),'publish after dashboard insertion');

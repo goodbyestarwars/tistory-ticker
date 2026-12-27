@@ -32,6 +32,14 @@ function boot(pathname, search, withRoute) {
   });
   // 대분류가 아닌 주소는 그대로 둔다
   ['/', '/page/market-temp', '/pages/kospi-futures', '/page/constructor', '/123', '/category/마켓 브리핑'].forEach((p) => assert.strictEqual(r(p, ''), p));
+  // 시장 이야기: 이야기 아래 주소지만 글 목록 화면·권한은 티스토리 카테고리와 같다. 나머지 이야기는 건드리지 않는다.
+  ['/page/story', '/pages/story', '/page/story/'].forEach((p) => {
+    assert.strictEqual(r(p, '?view=briefing&page=2'), '/category/마켓 브리핑'); assert.strictEqual(s(p, '?view=briefing'), 'briefing');
+    ['', '?view=economy-story', '?view=constructor'].forEach((q) => { assert.strictEqual(r(p, q), '/page/story'.replace('/page', p.slice(0, p.indexOf('/', 1)))); assert.strictEqual(s(p, q), 'stories'); });
+  });
+  assert.strictEqual(s('/category/마켓 브리핑', ''), 'briefing');
+  assert(!fs.existsSync(path.join(__dirname, '..', 'learn', 'briefing.html')), 'learn/briefing.html은 시장 이야기 주소와 겹친다');
+  ['skin-menu.js', 'home-editorial.js', 'home-mobile-tabs.js', 'skin-main.js'].forEach((f) => { assert(read(f).includes('/page/story?view=briefing'), f); assert(!/href="\/category\/마켓 브리핑"|href: '\/category\/마켓 브리핑'/.test(read(f)), f); });
   // 옛 주소 → 새 주소: 매개변수 보존, 옮기지 않은 화면은 그대로
   const mod = win.NineRoute.modern;
   [['/page/market-temp', '', 'view=temp'], ['/pages/market-temp/', '?view=map', 'view=map'], ['/pages/main-news', '', 'view=news'], ['/pages/kospi-futures', '?tab=domestic&section=funds', 'view=index&tab=domestic&section=funds'],
