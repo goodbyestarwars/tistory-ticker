@@ -54,7 +54,14 @@
     admin: { base: 'account', views: {
       account: { path: '/page/auto-trader', title: '계좌관리' },
       system: { path: '/page/auto-trader', query: { view: 'system-map' }, title: '시스템 상태' },
-      colors: { path: '/page/auto-trader', query: { view: 'site-colors' }, title: '색상 설정' } } }
+      colors: { path: '/page/auto-trader', query: { view: 'site-colors' }, title: '색상 설정' },
+      // 하단 안내 문서(2026-12-27 사용자 지시 "github.io 주소를 admin 밑으로"). 주소만 admin이고 비회원도 읽는 공개 문서다.
+      // file=저장소의 원본 문서. js/story-page.js가 상단 메뉴 아래에 띄운다.
+      terms: { path: '/page/site-docs', file: 'legal/terms.html', title: '서비스 이용약관' },
+      privacy: { path: '/page/site-docs', file: 'legal/privacy.html', title: '개인정보처리방침' },
+      license: { path: '/page/site-docs', file: 'legal/opensource-license.html', title: '오픈소스 라이선스' },
+      release: { path: '/page/site-docs', file: 'release-notes.html', title: '릴리스 노트' },
+      guide: { path: '/page/site-docs', file: 'legal/guide.html', title: '사이트 이용방법' } } }
   };
   // 메뉴와 옛 주소를 새 주소로 바꾼 대분류. 새 주소 연결이 먼저 배포된 뒤에 켠다(캐시에 남은 옛 파일과 섞이면 빈 화면이 된다).
   var SWITCHED = { market: true, stock: true, tools: true, admin: true };
@@ -136,7 +143,13 @@
     modern: modern,
     writeQuery: writeQuery,
     path: function () { return resolve(global.location.pathname, global.location.search); },
-    title: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.screen.title : ''; }
+    title: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.screen.title : ''; },
+    // 지금 주소가 안내 문서면 원본 파일 경로, 아니면 ''. fileUrl은 그 반대(파일 → 사이트 주소)다.
+    file: function () { var hit = find(global.location.pathname, global.location.search); return (hit && hit.screen.file) || ''; },
+    fileUrl: function (file) {
+      var views = GROUPS.admin.views, view = Object.keys(views).filter(function (k) { return views[k].file && views[k].file === file; })[0];
+      return view ? '/page/admin?view=' + view : '';
+    }
   };
 })(typeof window !== 'undefined' ? window : this);
 /* NineHttp: shared transport in the existing synchronous common entry point.
@@ -1771,20 +1784,19 @@
       '<div class="sub-filter-bar" id="subFilterBar" style="display:none;"></div>',
 
     /* 사이트 하단 푸터의 안내 링크 6종(이용약관/개인정보처리방침/오픈소스 라이선스/문의하기/릴리스 노트/사이트 이용방법).
-       이용약관·개인정보처리방침·오픈소스 라이선스는 티스토리 페이지가 아니라 이 저장소의
-       legal/*.html 정적 페이지로 연결(2026-07-22 신설) - git push만으로 내용 수정 가능,
-       티스토리 페이지 수동 생성 불필요. 문의하기는 mailto.
+       문서 원본은 이 저장소의 legal/*.html·release-notes.html이라 git push만으로 내용을 고친다.
+       2026-12-27부터 주소는 /page/admin?view=…이고 위 NineRoute 표가 원본과 잇는다. 문의하기는 mailto.
        바깥 <footer class="site-footer"> 래퍼는 skin.html에 직접 있음(카피라이트에 티스토리
        태그가 섞여있어 그 부분만은 git으로 못 옮기고, 같은 줄에 두려면 래퍼를 공유해야 함) -
        이 mount는 그 안의 링크 nav 자리(id="shell-footerLinks")만 채운다. */
     footerLinks:
       '<nav class="site-footer-links" aria-label="서비스 정책 및 사이트 안내">' +
-        '<a href="https://goodbyestarwars.github.io/tistory-ticker/legal/terms.html">서비스 이용약관</a>' +
-        '<a href="https://goodbyestarwars.github.io/tistory-ticker/legal/privacy.html">개인정보처리방침</a>' +
-        '<a href="https://goodbyestarwars.github.io/tistory-ticker/legal/opensource-license.html">오픈소스 라이선스</a>' +
+        '<a href="/page/admin?view=terms">서비스 이용약관</a>' +
+        '<a href="/page/admin?view=privacy">개인정보처리방침</a>' +
+        '<a href="/page/admin?view=license">오픈소스 라이선스</a>' +
         '<a href="mailto:goodbyestarwars@gmail.com">문의하기</a>' +
-        '<a href="https://goodbyestarwars.github.io/tistory-ticker/release-notes.html">릴리스 노트</a>' +
-        '<a class="site-footer-guide" href="https://goodbyestarwars.github.io/tistory-ticker/legal/guide.html">사이트 이용방법</a>' +
+        '<a href="/page/admin?view=release">릴리스 노트</a>' +
+        '<a class="site-footer-guide" href="/page/admin?view=guide">사이트 이용방법</a>' +
         // 2026-09-06 요청: 문의하기 옆 PC 화면 모드 전환(아래 wireViewMode 참고).
         '<button type="button" class="site-footer-viewmode" data-view-mode-toggle' +
         ' aria-pressed="false">PC 화면</button>' +
@@ -1848,6 +1860,13 @@
     var mount = document.getElementById('shell-' + key);
     if (mount) mount.outerHTML = SHELL[key];
   });
+  // 안내 문서 화면. 위 푸터 링크·주소표와 같은 파일에서 불러와야 캐시에 남은 옛 skin-main.js와 섞여도 빈 화면이 되지 않는다.
+  if (window.NineRoute && window.NineRoute.file() && !document.querySelector('script[data-story-page]')) {
+    var docScript = document.createElement('script');
+    docScript.src = window.NineAsset.url('js/story-page.js?v=20261227-docs');
+    docScript.setAttribute('data-story-page', '1');
+    document.body.appendChild(docScript);
+  }
 
   // 2026-12-11: 경제이야기 목록은 css/home-editorial.css가 붙을 때까지 숨긴다(스타일 없는 큰 아이콘 줄이 첫 화면에 비치지 않게).
   // 인라인 important라 style.css 레이어 규칙에도 이긴다. 보이면 아래 ResizeObserver가 쪽수를 다시 센다.

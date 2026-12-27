@@ -11,10 +11,10 @@ pages.forEach((v) => {
 });
 // 창 안 스크립트: 바깥 창에 지금 이야기를 알리고, 깃허브 주소로 바로 열면 아무것도 하지 않는다.
 const part = child.slice(child.indexOf('/* 사이트 안의 이야기 화면'));
-function run(name, embedded) {
+function run(name, embedded, pathname) {
   const sent = [], node = { textContent: ' 3장 · 차트  읽기 ' };
   const media = { mediaText: '(prefers-color-scheme: dark) and (max-width: 560px)' };
-  const win = { name, location: { pathname: '/tistory-ticker/learn/chart.html', hash: '#sec-3', origin: 'https://goodbyestarwars.github.io' }, addEventListener() {} };
+  const win = { name, location: { pathname: pathname || '/tistory-ticker/learn/chart.html', hash: '#sec-3', origin: 'https://goodbyestarwars.github.io' }, addEventListener() {} };
   win.parent = embedded ? { postMessage: (m) => sent.push(m) } : win;
   const document = { createElement: () => ({}), head: { appendChild() {} }, addEventListener() {}, querySelector: () => node, styleSheets: [{ cssRules: [{ media, cssRules: [] }] }] };
   vm.runInNewContext(part, { window: win, document });
@@ -26,6 +26,12 @@ assert.strictEqual(r.media, '(min-width: 0px) and (max-width: 560px)');
 assert.strictEqual(run('nine-story:light', true).media, '(max-width: 0px) and (max-width: 560px)');
 r = run('', false); assert.strictEqual(r.sent.length, 0); assert(/prefers-color-scheme/.test(r.media));
 r = run('', true); assert.strictEqual(r.sent.length, 0);
+// 하단 안내 문서(/page/admin?view=terms 등): 원본 파일 이름을 알리고 창 안 처리 스크립트를 함께 쓴다.
+['legal/terms.html', 'legal/privacy.html', 'legal/opensource-license.html', 'release-notes.html', 'legal/guide.html'].forEach((file) => {
+  assert(read(file).includes('js/learn-search.js'), file);
+  assert(!/href="https:\/\/goodbyestarwars\.github\.io\/tistory-ticker\/(legal|release-notes)/.test(read(file)), file + ' 안의 문서 링크는 사이트 주소여야 한다');
+  assert.strictEqual(run('nine-story:light', true, '/tistory-ticker/' + file).sent[0].file, file);
+});
 assert(story.includes('event.source !== frame.contentWindow'), '다른 창의 메시지는 받지 않는다');
 // 메뉴에는 시장·경제 이야기만 있으므로, 이야기 카드의 나머지는 경제 이야기 화면에서 빠짐없이 열려야 한다(2026-12-27).
 const economy = read('learn/economy-story.html'), more = economy.slice(economy.indexOf('id="sec-more"'));

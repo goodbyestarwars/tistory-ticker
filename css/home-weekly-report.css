@@ -259,7 +259,7 @@ html.dark .weekend-dashboard .wd-cs-volume { background: rgba(240, 179, 92, .22)
 .weekend-dashboard a.wd-cs-item:hover b { text-decoration: none; }
 /* 두 시세판의 표(2026-12-26 사용자 지시): MY 관심종목·홈 종목판 표와 같은 형식(칸 선·줄무늬·가운데 머리글·이름과 현재가 등락 색).
    칸이 다 안 들어가면 옆으로 밀고 첫 칸은 왼쪽에 붙어 있다. 칸 선은 ui-system.css 공통 표 규칙의 --ui-table-cell-border로 켠다. */
-.weekend-dashboard .wd-quote-table { --ui-table-cell-border: 0 1px 1px 0; --wd-q-rule: var(--ui-rule,#ECE8E1); --wd-q-row: var(--ui-card-surface,#FFFFFF); --wd-q-head: var(--ui-table-head-surface,var(--ui-glass-panel,#FAF8F3)); --wd-q-even: var(--table-even, #ECECEC); --wd-q-hover: var(--nc-hover, #F6F3EC); overflow-x: auto; scrollbar-width: thin; }
+.weekend-dashboard .wd-quote-table { --ui-table-cell-border: 0 1px 1px 0; --wd-q-rule: var(--ui-rule,#ECE8E1); --wd-q-row: var(--ui-card-surface,#FFFFFF); --wd-q-head: var(--ui-table-head-surface,var(--ui-glass-panel,#FAF8F3)); --wd-q-even: var(--table-even, #F3F3F3); --wd-q-hover: var(--nc-hover, #F6F3EC); overflow-x: auto; scrollbar-width: thin; }
 html.dark .weekend-dashboard .wd-quote-table { --wd-q-rule: var(--dk-line); --wd-q-row: var(--dk-card); --wd-q-head: var(--dk-panel); --wd-q-even: var(--table-even, #202123); --wd-q-hover: var(--nd-hover, #2B2C2F); }
 .weekend-dashboard .wd-quote-table table { width: max-content; min-width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .weekend-dashboard .wd-quote-table :is(th,td) { border-style: solid; border-color: var(--wd-q-rule); white-space: nowrap; }

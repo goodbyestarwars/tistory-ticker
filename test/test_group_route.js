@@ -52,6 +52,21 @@ function boot(pathname, search, withRoute) {
     before.sort(); after.sort(); assert.strictEqual(after.toString(), before.toString(), p + q);
   });
   [['/page/market', '?view=map'], ['/page/stock', ''], ['/page/auto-trader', '?view=lab-data'], ['/page/watchlist', ''], ['/', '']].forEach(([p, q]) => assert.strictEqual(mod(p, q), ''));
+  // 하단 안내 문서: 주소는 admin이지만 비회원도 읽는다. 모르는 view와 실제 관리자 화면은 그대로 막힌다.
+  [['terms', 'legal/terms.html'], ['privacy', 'legal/privacy.html'], ['license', 'legal/opensource-license.html'], ['release', 'release-notes.html'], ['guide', 'legal/guide.html']].forEach(([view, file]) => {
+    assert(fs.existsSync(path.join(__dirname, '..', file)), file);
+    assert.strictEqual(win.NineRoute.fileUrl(file), '/page/admin?view=' + view);
+    assert(shell.includes('<a' + (view === 'guide' ? ' class="site-footer-guide"' : '') + ' href="/page/admin?view=' + view + '">'), view);
+    const b = boot('/page/admin', '?view=' + view, true).win;
+    assert.strictEqual(b.NineRoute.file(), file);
+    assert.strictEqual(b.NineAccess.screenOf('/page/admin', '?view=' + view), '');
+    assert.strictEqual(b.NineAccess.allowsHref('/page/admin?view=' + view), true);
+  });
+  ['', '?view=account', '?view=system', '?view=colors', '?view=toString', '?view=nope'].forEach((q) => {
+    const b = boot('/page/admin', q, true).win;
+    assert.strictEqual(b.NineRoute.file(), '', q);
+    assert.strictEqual(b.NineAccess.allowsHref('/page/admin' + q), false, q);
+  });
   // 종목·투자도구·관리자(3단계): 새 주소 → 기존 화면·권한·매개변수
   const query = win.NineRoute.query;
   [['/page/stock', '', '/page/market-temp', 'view=stocks', 'stocks'], ['/page/stock', '?view=top&heatmap=us', '/page/market-temp', 'heatmap=us&view=stocks', 'stocks'],
