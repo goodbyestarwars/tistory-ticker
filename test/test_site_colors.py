@@ -46,6 +46,13 @@ class SiteColorTests(unittest.TestCase):
                 mod.update({'colors': colors, 'revision': 1}, 'admin')
         self.assertEqual(mod.view()['revision'], 1)
 
+    def test_added_colors_are_optional_but_unknown_names_are_not(self):
+        extended = {mode: dict(values, link='#2563eb') for mode, values in COLORS.items()}
+        self.assertEqual(mod.update({'colors': extended, 'revision': 0}, 'admin')['colors']['dark']['link'], '#2563EB')
+        extended['light']['other'] = '#000000'
+        with self.assertRaises(ValueError):
+            mod.update({'colors': extended, 'revision': 1}, 'admin')
+
     def test_broken_file_is_not_overwritten(self):
         Path(mod.STATE_PATH).write_text('{broken', encoding='utf-8')
         with self.assertRaises(ValueError):
@@ -56,17 +63,17 @@ class SiteColorTests(unittest.TestCase):
         shell = (ROOT / 'js/skin-shell.js').read_text(encoding='utf-8')
         block = shell[shell.index('var SLOTS = ['):shell.index('var TOKENS = {')]
         rows = re.findall(r"\['(\w+)', '[^']+', '(#\w{6})', ('#\w{6}'|null)\]", block)
-        self.assertEqual({r[0] for r in rows}, set(mod.KEYS['light']))
-        self.assertEqual({r[0] for r in rows if r[2] != 'null'}, set(mod.KEYS['dark']))
+        self.assertEqual({r[0] for r in rows}, set(mod.KEYS['light'] + mod._ADDED))
+        self.assertEqual({r[0] for r in rows if r[2] != 'null'}, set(mod.KEYS['dark'] + mod._ADDED))
 
     def test_css_links_use_known_slots_and_link_is_idempotent(self):
         for path in [ROOT / 'style.css'] + sorted((ROOT / 'css').glob('*.css')):
             css = path.read_text(encoding='utf-8')
             for prefix, key in re.findall(r'var\(--(nc|nd)-(\w+), ', css):
-                self.assertIn(key, mod.KEYS['light'], path.name)
-        sample = 'a{color:#64748b;background:url(x#fff)}html.dark a{color:#e5e7eb}.legend{color:#7048e8}'
+                self.assertIn(key, mod.KEYS['light'] + mod._ADDED, path.name)
+        sample = 'a{color:#64748b;background:url(x#fff)}html.dark a{color:#e5e7eb}.legend{color:#7049c8}'
         once = link_site_colors.convert(sample)
-        self.assertEqual(once, 'a{color:var(--nc-sub, #64748b);background:url(x#fff)}html.dark a{color:var(--nd-ink, #e5e7eb)}.legend{color:#7048e8}')
+        self.assertEqual(once, 'a{color:var(--nc-sub, #656A75);background:url(x#fff)}html.dark a{color:var(--nd-ink, #F5F5F4)}.legend{color:#6d4fc4}', '분류 색은 가까운 대표색으로만 맞춘다')
         self.assertEqual(link_site_colors.convert(once), once)
 
 

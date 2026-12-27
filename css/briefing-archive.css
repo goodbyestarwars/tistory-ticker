@@ -1,22 +1,22 @@
 /* 마켓 브리핑 검색 기록실 전용 스타일. 공통 폰트/토큰 재사용. */
 #briefing-search-app { display: block; width: 100%; max-width: 100%; box-sizing: border-box; padding: 0 0 28px; margin: 0; }
 #briefing-search-app .ba-search-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
-#briefing-search-app .ba-index-state { font: 500 12px Pretendard, sans-serif; color: var(--ui-text-muted, #777); white-space: nowrap; margin-left: auto; }
+#briefing-search-app .ba-index-state { font: 500 12px Pretendard, sans-serif; color: var(--ui-text-muted, var(--nc-sub, #656A75)); white-space: nowrap; margin-left: auto; }
 #briefing-search-app .ba-query { display: flex; flex: 1 1 540px; width: 100%; max-width: 720px; min-width: 0; box-sizing: border-box; align-items: stretch; gap: 8px; margin: 0; }
-#briefing-search-app .ba-input { flex: 1; min-width: 0; border: 1px solid var(--ui-border, #ccc); background: var(--ui-surface, #fff); color: inherit; border-radius: 10px; padding: 12px 14px; font: 600 15px Pretendard, sans-serif; }
-#briefing-search-app .ba-submit { padding: 0 22px; background: var(--ui-text, #202020); color: var(--ui-surface, #fff); border: 0; border-radius: 10px; font: 600 14px Pretendard, sans-serif; cursor: pointer; }
+#briefing-search-app .ba-input { flex: 1; min-width: 0; border: 1px solid var(--ui-border, #ECE8E1); background: var(--ui-surface, #FFFFFF); color: inherit; border-radius: 10px; padding: 12px 14px; font: 600 15px Pretendard, sans-serif; }
+#briefing-search-app .ba-submit { padding: 0 22px; background: var(--ui-text, var(--nc-accent, #075759)); color: var(--ui-surface, #fff); border: 0; border-radius: 10px; font: 600 14px Pretendard, sans-serif; cursor: pointer; }
 #briefing-search-app .ba-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0; }
-#briefing-search-app .ba-controls label { font: 500 12px Pretendard, sans-serif; color: var(--ui-text-muted, #777); display: flex; flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; }
+#briefing-search-app .ba-controls label { font: 500 12px Pretendard, sans-serif; color: var(--ui-text-muted, var(--nc-sub, #656A75)); display: flex; flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; }
 #briefing-search-app .ba-index-state { margin: -2px 0 14px; text-align: left; }
 #briefing-search-app .ba-controls .ba-month-control[hidden] { display: none !important; }
-#briefing-search-app .ba-controls input, #briefing-search-app .ba-controls select { border: 1px solid var(--ui-border, #ccc); border-radius: 9px; padding: 9px 10px; background: var(--ui-surface, #fff); color: inherit; font: 500 13px Pretendard, sans-serif; max-width: 180px; }
+#briefing-search-app .ba-controls input, #briefing-search-app .ba-controls select { border: 1px solid var(--ui-border, #ECE8E1); border-radius: 9px; padding: 9px 10px; background: var(--ui-surface, #FFFFFF); color: inherit; font: 500 13px Pretendard, sans-serif; max-width: 180px; }
 #briefing-search-app .ba-reset { border: 0; padding: 10px; color: inherit; background: transparent; font: 500 13px Pretendard, sans-serif; cursor: pointer; }
-#briefing-search-app .ba-result-header { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--ui-border, #ddd); padding: 0 0 12px; }
+#briefing-search-app .ba-result-header { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--ui-border, #ECE8E1); padding: 0 0 12px; }
 #briefing-search-app .ba-result-header strong { font: 700 14px Pretendard, sans-serif; }
-#briefing-search-app .ba-result-header small { font: 400 12px Pretendard, sans-serif; color: var(--ui-text-muted, #777); }
+#briefing-search-app .ba-result-header small { font: 400 12px Pretendard, sans-serif; color: var(--ui-text-muted, var(--nc-sub, #656A75)); }
 /* 2026-11-29 사용자 지시: 스토리보드형 목록(사용자 첨부 스케치). 왼쪽 세로 달 라벨 · 글마다 테두리 카드 · 옆 괄호 메모 · 아래로 잇는 화살표.
    메모 색은 강조색(--accent-dark)이며 빨강(상승 의미색)은 쓰지 않는다. 글꼴은 사이트 명조/Pretendard 두 가지만 쓴다. */
-#briefing-search-app { --ba-accent: var(--accent-dark, #075759); --ba-ink: var(--text-strong, #273332); --ba-sub: var(--ui-text-muted, #6b7472); }
+#briefing-search-app { --ba-accent: var(--accent-dark, #075759); --ba-ink: var(--text-strong, #273332); --ba-sub: var(--ui-text-muted, var(--nc-sub, #656A75)); }
 html.dark #briefing-search-app { --ba-accent: var(--dk-text); --ba-ink: var(--dk-text); --ba-sub: var(--dk-sub); }
 #briefing-search-app .ba-results { padding-top: 28px; }
 #briefing-search-app .ba-group { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 28px; margin-bottom: 56px; }
@@ -34,12 +34,12 @@ html.dark #briefing-search-app { --ba-accent: var(--dk-text); --ba-ink: var(--dk
   border-left: 2px solid var(--ba-accent); border-bottom: 2px solid var(--ba-accent); border-radius: 0 0 0 22px; opacity: .55; }
 #briefing-search-app .ba-scene:nth-child(even):not(:last-child)::after { left: 100px; transform: scaleX(-1); transform-origin: left; }
 #briefing-search-app .ba-card { display: block; min-width: 0; padding: var(--ui-card-padding, 18px) calc(var(--ui-card-padding, 18px) + 4px); border: 2px solid var(--ba-ink); border-radius: 16px;
-  background: var(--ui-surface, #fff); color: inherit; text-decoration: none; box-shadow: 4px 4px 0 var(--ui-border, #ECE8E1); transition: transform .15s, box-shadow .15s; }
+  background: var(--ui-surface, #FFFFFF); color: inherit; text-decoration: none; box-shadow: 4px 4px 0 var(--ui-border, #ECE8E1); transition: transform .15s, box-shadow .15s; }
 #briefing-search-app .ba-card:hover, #briefing-search-app .ba-card:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ui-border, #ECE8E1); outline: none; }
 #briefing-search-app .ba-card:focus-visible { box-shadow: 6px 6px 0 var(--ui-border, #ECE8E1), 0 0 0 3px var(--ba-accent); }
 #briefing-search-app .ba-card time { display: block; margin-bottom: 8px; color: var(--ba-sub); font: 600 12px var(--font-ui); }
 #briefing-search-app .ba-title { display: block; margin-bottom: 10px; color: var(--ba-ink); font: 700 19px/1.5 var(--font-serif); word-break: keep-all; overflow-wrap: anywhere; }
-#briefing-search-app .ba-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--text-main, #4b5553); font: 400 14px/1.75 var(--font-ui); }
+#briefing-search-app .ba-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--text-main, #273332); font: 400 14px/1.75 var(--font-ui); }
 #briefing-search-app .ba-note { position: relative; min-width: 0; margin-top: 14px; padding-left: 26px; color: var(--ba-accent); font: 400 13px/1.65 var(--font-ui); }
 #briefing-search-app .ba-note::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 12px; border: 2px solid var(--ba-accent); border-right: 0; border-radius: 12px 0 0 12px; opacity: .7; }
 #briefing-search-app .ba-note::after { content: ""; position: absolute; left: -32px; top: 50%; width: 28px; border-top: 2px dashed var(--ba-accent); opacity: .45; }
@@ -53,20 +53,20 @@ html.dark #briefing-search-app { --ba-accent: var(--dk-text); --ba-ink: var(--dk
 #briefing-search-app .ba-note :is(.ba-tag, .ba-stock):focus-visible { outline: 2px solid var(--ba-accent); outline-offset: 2px; }
 #briefing-search-app .ba-note .ba-tag-kind { min-width: 2.6em; color: var(--ba-sub); font: 500 11px/1.6 var(--font-ui); }
 #briefing-search-app .ba-note .ba-stock::before { content: "→ "; }
-#briefing-search-app .ba-tag, #briefing-search-app .ba-stock { border: 1px solid var(--ui-border, #ddd); color: inherit; background: transparent; border-radius: 6px; padding: 5px 8px; font: 500 12px Pretendard, sans-serif; }
+#briefing-search-app .ba-tag, #briefing-search-app .ba-stock { border: 1px solid var(--ui-border, #ECE8E1); color: inherit; background: transparent; border-radius: 6px; padding: 5px 8px; font: 500 12px Pretendard, sans-serif; }
 #briefing-search-app .ba-stock { cursor: pointer; }
 #briefing-search-app .ba-tag { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-align: left; }
-#briefing-search-app .ba-tag-kind { color: var(--ui-text-muted, #777); font: 500 10px/1.4 Pretendard, sans-serif; }
-#briefing-search-app .ba-tag-topic { background: color-mix(in srgb, var(--ui-text, #202020) 4%, transparent); }
-#briefing-search-app .ba-tag-industry { background: var(--ui-surface, #fff); }
+#briefing-search-app .ba-tag-kind { color: var(--ui-text-muted, var(--nc-sub, #656A75)); font: 500 10px/1.4 Pretendard, sans-serif; }
+#briefing-search-app .ba-tag-topic { background: color-mix(in srgb, var(--ui-text, var(--nc-accent, #075759)) 4%, transparent); }
+#briefing-search-app .ba-tag-industry { background: var(--ui-surface, #FFFFFF); }
 #briefing-search-app .ba-tag-theme { border-style: dashed; }
 #briefing-search-app .ba-tag:hover, #briefing-search-app .ba-stock:hover { border-color: currentColor; }
 #briefing-search-app .ba-tag:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 #briefing-search-app .ba-stock:hover, #briefing-search-app .ba-stock:focus-visible { outline: 1px solid currentColor; }
-#briefing-search-app .ba-more { display: block; margin: 18px auto 0; min-width: 130px; border: 1px solid var(--ui-border, #ccc); border-radius: 9px; background: var(--ui-surface, #fff); padding: 11px 20px; color: inherit; cursor: pointer; }
+#briefing-search-app .ba-more { display: block; margin: 18px auto 0; min-width: 130px; border: 1px solid var(--ui-border, #ECE8E1); border-radius: 9px; background: var(--ui-surface, #FFFFFF); padding: 11px 20px; color: inherit; cursor: pointer; }
 #briefing-search-app .ba-more[hidden] { display: none; }
-#briefing-search-app .ba-empty { color: var(--ui-text-muted, #777); padding: 40px 0; font: 400 14px Pretendard, sans-serif; }
-#briefing-search-app .ba-footnote { font: 400 12px/1.7 Pretendard, sans-serif; color: var(--ui-text-muted, #777); margin: 22px 0 0; }
+#briefing-search-app .ba-empty { color: var(--ui-text-muted, var(--nc-sub, #656A75)); padding: 40px 0; font: 400 14px Pretendard, sans-serif; }
+#briefing-search-app .ba-footnote { font: 400 12px/1.7 Pretendard, sans-serif; color: var(--ui-text-muted, var(--nc-sub, #656A75)); margin: 22px 0 0; }
 #briefing-search-app.ba-fallback .ba-query { margin-bottom: 10px; }
 /* 2026-11-27 다크모드: 검색 버튼이 어두운 면+어두운 글자로 보이지 않았다. 사이트 다크 공통 반전(흰 알약+검정 글자)을 쓴다. */
 html.dark #briefing-search-app .ba-submit { background: var(--dk-text); color: var(--dk-bg); }
@@ -120,7 +120,7 @@ html.dark #briefing-search-app .ba-controls :is(input, select) { color: var(--dk
 #briefing-search-app .ba-search-row > .ba-query { flex: 0 1 580px; }
 #briefing-search-app .ba-state-row { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin: 0 0 10px; }
 #briefing-search-app .ba-state-row .ba-index-state { margin: 0; text-align: right; }
-#briefing-search-app .ba-state-row .ba-reset { padding: 4px 6px; font-size: 12px; color: var(--ui-text-muted, #777); text-decoration: none; }
+#briefing-search-app .ba-state-row .ba-reset { padding: 4px 6px; font-size: 12px; color: var(--ui-text-muted, var(--nc-sub, #656A75)); text-decoration: none; }
 @media (max-width: 720px) { #briefing-search-app .ba-state-row { justify-content: flex-start; } }
 
 /* 시장 이야기 목록 요즘 스타일 (2026-12-10 사용자 "90년대 신문 같아, 보이지도 않고, 요즘 사이트처럼").
@@ -130,9 +130,9 @@ html.dark #briefing-search-app .ba-controls :is(input, select) { color: var(--dk
   #briefing-search-app .ba-group { display: grid !important; grid-template-columns: 96px minmax(0, 1fr) !important; gap: 0 24px !important; margin: 0 0 40px !important; padding: 0 !important; border: 0 !important; background: none !important; }
   #briefing-search-app .ba-month-label { border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; }
   #briefing-search-app .ba-month-sticky { position: sticky; top: 96px; display: flex !important; flex-direction: column; gap: 4px; padding: 18px 0 0 !important; border: 0 !important; }
-  #briefing-search-app .ba-month-name { font: 700 28px/1.1 var(--font-ui) !important; letter-spacing: -.02em !important; color: var(--nc-strong, #141414) !important; writing-mode: horizontal-tb !important; }
+  #briefing-search-app .ba-month-name { font: 700 28px/1.1 var(--font-ui) !important; letter-spacing: -.02em !important; color: var(--nc-strong, #1C2827) !important; writing-mode: horizontal-tb !important; }
   #briefing-search-app .ba-month-name i { font: inherit !important; font-style: normal !important; color: inherit !important; }
-  #briefing-search-app .ba-month-label small { font: 500 13px/1.4 var(--font-ui) !important; color: var(--nc-sub, #767676) !important; }
+  #briefing-search-app .ba-month-label small { font: 500 13px/1.4 var(--font-ui) !important; color: var(--nc-sub, #656A75) !important; }
   #briefing-search-app .ba-flow { display: flex !important; flex-direction: column !important; gap: 14px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; }
   #briefing-search-app .ba-flow::before, #briefing-search-app .ba-flow::after,
   #briefing-search-app .ba-item::before, #briefing-search-app .ba-item::after,
@@ -142,28 +142,28 @@ html.dark #briefing-search-app .ba-controls :is(input, select) { color: var(--dk
   #briefing-search-app .ba-item {
     display: grid !important; grid-template-columns: minmax(0, 1fr) 300px !important; gap: 0 !important; align-items: stretch !important;
     margin: 0 !important; padding: 0 !important; transform: none !important;
-    border: 1px solid var(--nc-line, #ececec) !important; border-radius: 16px !important; background: var(--nc-card, #fff) !important; box-shadow: none !important; overflow: hidden;
+    border: 1px solid var(--nc-line, #ECE8E1) !important; border-radius: 16px !important; background: var(--nc-card, #FFFFFF) !important; box-shadow: none !important; overflow: hidden;
     transition: border-color .15s, box-shadow .15s;
   }
-  #briefing-search-app .ba-item:hover { border-color: var(--nc-line, #d6d6d6) !important; box-shadow: 0 8px 24px -12px rgba(0,0,0,.18) !important; }
+  #briefing-search-app .ba-item:hover { border-color: var(--nc-line, #ECE8E1) !important; box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .14) !important; }
   #briefing-search-app .ba-card { display: flex !important; flex-direction: column !important; gap: 8px !important; margin: 0 !important; padding: 22px 26px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; text-decoration: none !important; }
-  #briefing-search-app .ba-card time { font: 500 13px/1.4 var(--font-ui) !important; color: var(--nc-sub, #767676) !important; }
-  #briefing-search-app .ba-title { font: 700 20px/1.45 var(--font-serif) !important; letter-spacing: -.02em !important; color: var(--nc-strong, #141414) !important; word-break: keep-all; }
+  #briefing-search-app .ba-card time { font: 500 13px/1.4 var(--font-ui) !important; color: var(--nc-sub, #656A75) !important; }
+  #briefing-search-app .ba-title { font: 700 20px/1.45 var(--font-serif) !important; letter-spacing: -.02em !important; color: var(--nc-strong, #1C2827) !important; word-break: keep-all; }
   #briefing-search-app .ba-card:hover .ba-title { color: var(--accent-dark, #075759) !important; }
-  #briefing-search-app .ba-excerpt { font: 400 14.5px/1.7 var(--font-ui) !important; color: var(--nc-sub, #666) !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  #briefing-search-app .ba-note { display: flex !important; flex-direction: column !important; gap: 14px !important; margin: 0 !important; padding: 26px 28px !important; border: 0 !important; border-left: 1px solid var(--nc-line, #f2ede0) !important; background: var(--nc-panel, #fbf8f1) !important; }
-  #briefing-search-app .ba-note-line { font: 600 17px/1.5 var(--font-ui) !important; color: var(--nc-strong, #141414) !important; }
-  #briefing-search-app .ba-note-k { display: block; font: 500 13.5px/1.4 var(--font-ui) !important; color: var(--nc-sub, #767676) !important; margin-bottom: 3px; }
+  #briefing-search-app .ba-excerpt { font: 400 14.5px/1.7 var(--font-ui) !important; color: var(--nc-sub, #656A75) !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  #briefing-search-app .ba-note { display: flex !important; flex-direction: column !important; gap: 14px !important; margin: 0 !important; padding: 26px 28px !important; border: 0 !important; border-left: 1px solid var(--nc-line, #ECE8E1) !important; background: var(--nc-panel, #FAF8F3) !important; }
+  #briefing-search-app .ba-note-line { font: 600 17px/1.5 var(--font-ui) !important; color: var(--nc-strong, #1C2827) !important; }
+  #briefing-search-app .ba-note-k { display: block; font: 500 13.5px/1.4 var(--font-ui) !important; color: var(--nc-sub, #656A75) !important; margin-bottom: 3px; }
   #briefing-search-app .ba-tags { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
   #briefing-search-app :is(.ba-tag, .ba-stock) {
     display: inline-flex !important; align-items: center; gap: 4px; margin: 0 !important; padding: 7px 14px !important;
-    border: 1px solid var(--nc-line, #e6e6e6) !important; border-radius: 999px !important; background: var(--nc-card, #fff) !important; box-shadow: none !important;
-    font: 600 15px/1.35 var(--font-ui) !important; color: var(--nc-ink, #333) !important; cursor: pointer; word-break: keep-all;
+    border: 1px solid var(--nc-line, #ECE8E1) !important; border-radius: 999px !important; background: var(--nc-card, #FFFFFF) !important; box-shadow: none !important;
+    font: 600 15px/1.35 var(--font-ui) !important; color: var(--nc-ink, #273332) !important; cursor: pointer; word-break: keep-all;
   }
   #briefing-search-app .ba-stock { color: var(--accent-dark, #075759) !important; }
   #briefing-search-app :is(.ba-tag, .ba-stock):hover { border-color: var(--accent-dark, #075759) !important; }
-  #briefing-search-app .ba-tag-kind { font-size: 13px !important; font-weight: 500 !important; color: var(--nc-sub, #767676) !important; }
-  #briefing-search-app .ba-input { border-radius: 12px !important; border-color: var(--nc-line, #e3e3e3) !important; }
+  #briefing-search-app .ba-tag-kind { font-size: 13px !important; font-weight: 500 !important; color: var(--nc-sub, #656A75) !important; }
+  #briefing-search-app .ba-input { border-radius: 12px !important; border-color: var(--nc-line, #ECE8E1) !important; }
   @media (max-width: 760px) {
     #briefing-search-app .ba-group { grid-template-columns: 1fr !important; }
     #briefing-search-app .ba-month-sticky { position: static; flex-direction: row; align-items: baseline; gap: 8px; padding: 0 0 10px !important; }
@@ -173,12 +173,12 @@ html.dark #briefing-search-app .ba-controls :is(input, select) { color: var(--dk
     #briefing-search-app .ba-note { padding: 0 18px 18px !important; border-left: 0 !important; background: none !important; }
     #briefing-search-app .ba-title { font-size: 17px !important; }
   }
-  html.dark #briefing-search-app .ba-item { background: var(--dk-card, #1a1b1d) !important; border-color: var(--dk-line, #2f3134) !important; }
+  html.dark #briefing-search-app .ba-item { background: var(--dk-card, #1A1B1D) !important; border-color: var(--dk-line, #2F3134) !important; }
   /* 2026-12-25 사용자 지적: 남색 카드를 사이트 무채색 면으로, 흐리던 본문·날짜는 다크 보조 글자색으로. */
-  html.dark #briefing-search-app .ba-excerpt { color: var(--dk-sub, #c4c5c7) !important; }
-  html.dark #briefing-search-app :is(.ba-card time, .ba-note-k, .ba-tag-kind) { color: var(--dk-mute, #9c9ea2) !important; }
-  html.dark #briefing-search-app .ba-note { background: var(--dk-inner, #242527) !important; border-left-color: var(--dk-line, #2f3134) !important; }
+  html.dark #briefing-search-app .ba-excerpt { color: var(--dk-sub, #C4C5C7) !important; }
+  html.dark #briefing-search-app :is(.ba-card time, .ba-note-k, .ba-tag-kind) { color: var(--dk-mute, #9C9EA2) !important; }
+  html.dark #briefing-search-app .ba-note { background: var(--dk-inner, #242527) !important; border-left-color: var(--dk-line, #2F3134) !important; }
   @media (max-width: 760px) { html.dark #briefing-search-app .ba-note { background: transparent !important; } }
-  html.dark #briefing-search-app :is(.ba-title, .ba-month-name, .ba-note-line) { color: var(--dk-text, #e8eef7) !important; }
-  html.dark #briefing-search-app :is(.ba-tag, .ba-stock) { background: transparent !important; border-color: var(--dk-line, #2a3750) !important; color: var(--dk-text, #e8eef7) !important; }
+  html.dark #briefing-search-app :is(.ba-title, .ba-month-name, .ba-note-line) { color: var(--dk-text, #F5F5F4) !important; }
+  html.dark #briefing-search-app :is(.ba-tag, .ba-stock) { background: transparent !important; border-color: var(--dk-line, #2F3134) !important; color: var(--dk-text, #F5F5F4) !important; }
 }

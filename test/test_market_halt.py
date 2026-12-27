@@ -199,8 +199,8 @@ class WiringTests(unittest.TestCase):
 
     def test_css_colors_circuit_breaker_red_and_sidecar_orange(self):
         css = self.read('style.css')
-        self.assertIn('.home-halt.is-cb-active { border-color: #f3b4ae; background: #fdecea; color: #b42318; }', css)
-        self.assertIn('.home-halt.is-sidecar-active { border-color: #f5c98a; background: #fff4e5; color: #b45309; }', css)
+        self.assertIn('.home-halt.is-cb-active { border-color: var(--nc-up, #C8372D); background: var(--nc-badBg, #FDE8E6); color: var(--nc-bad, #C0392B); }', css)
+        self.assertIn('.home-halt.is-sidecar-active { border-color: var(--nc-line, #ECE8E1); background: var(--nc-warnBg, #FFF4D6); color: var(--nc-warn, #B45309); }', css)
         self.assertIn('.home-halt[hidden] { display: none; }', css)
 
 

@@ -7,20 +7,20 @@
 
 :root {
   --he-gap: 16px;
-  --he-ink: var(--nc-strong, #111418);
-  --he-sub: var(--nc-sub, #5F6B7A);
-  --he-latest: #0E3B30;           /* 진녹색 - 강조색 #075759 계열 */
+  --he-ink: var(--nc-strong, #1C2827);
+  --he-sub: var(--nc-sub, #656A75);
+  --he-latest: #20352a;           /* 진녹색 - 강조색 #075759 계열 */
   --he-latest-line: var(--nc-accent, #075759);
-  --he-new-bg: #C7F36B;
-  --he-new-fg: #10301F;
+  --he-new-bg: var(--nc-okBg, #E6F4EA);
+  --he-new-fg: #20352a;
   --he-card-radius: 20px;
   --he-title-size: var(--ui-section-size, 17px); /* 2026-12-24 사용자 지시: 종목판·뉴스 칸 제목과 같은 크기(이전 28px, 모바일 21px) */
 }
 html.dark {
   --he-ink: var(--dk-text);
   --he-sub: var(--dk-sub);
-  --he-latest: #123A31;
-  --he-latest-line: #2E6B5E;
+  --he-latest: #20352a;
+  --he-latest-line: var(--nd-line, #2F3134);
 }
 
 /* ───── 공통: 바깥 박스(기존 값 유지) ───── */
@@ -36,7 +36,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-fo
   box-shadow: none;
   text-align: left;
 }
-html body:is(#tt-body-index, :not(#tt-body-index)) :is(section.home-briefing-section.he-section, nav.site-footer-learn.site-footer-learn.site-footer-learn) { background: var(--ui-card-surface, #fff); } /* 2026-12-11: 경제이야기 바깥 박스도 흰 면 */
+html body:is(#tt-body-index, :not(#tt-body-index)) :is(section.home-briefing-section.he-section, nav.site-footer-learn.site-footer-learn.site-footer-learn) { background: var(--ui-card-surface, #FFFFFF); } /* 2026-12-11: 경제이야기 바깥 박스도 흰 면 */
 html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn {
   width: 100%;
   max-width: var(--home-wide-max, var(--home-content-max, 1440px)); /* 2026-12-24: 홈 PC는 시장 이야기와 같은 폭(style.css --home-wide-max) */
@@ -107,7 +107,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) :is(.he-section, .site-footer
   padding: 0;
   border: 1px solid var(--ui-border, #ECE8E1);
   border-radius: 50%;
-  background: var(--ui-card-surface, #fff);
+  background: var(--ui-card-surface, #FFFFFF);
   color: var(--he-ink);
   font: 500 18px/1 var(--font-ui);
   cursor: pointer;
@@ -135,7 +135,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-m
   transition: background-color .15s, border-color .15s;
 }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill :is(span, i) { font: inherit; font-style: normal; color: inherit; }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill:hover { background: var(--nc-accent, #2A3038); border-color: #2A3038; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section a.home-briefing-more.he-pill:hover { background: var(--nc-accent, #075759); border-color: var(--nc-ink, #273332); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .site-footer-learn .he-page {
   min-width: 64px;
   margin: 0 4px 0 0;
@@ -191,7 +191,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
   scroll-snap-align: start;
   transition: transform .18s ease, border-color .18s ease;
 }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card:hover { border-color: #B9B2A6; transform: translateY(-2px); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card:hover { border-color: var(--nc-mute, #8A8F98); transform: translateY(-2px); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.post-card:focus-within { border-color: var(--accent-dark, #075759); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-header {
   display: flex;
@@ -257,13 +257,13 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
   cursor: pointer;
 }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .btn-read { color: var(--accent-dark, #075759); }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card :is(.btn-share, .btn-read):hover { background: rgba(17, 20, 24, .05); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card :is(.btn-share, .btn-read):hover { background: rgba(0, 0, 0, .04); }
 
 /* 분류 칩: 글의 기존 태그가 있을 때만 js가 만든다 */
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font: 700 11px/1 var(--font-ui); background: var(--nc-panel, #EEF1F4); color: var(--nc-strong, #374151); }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--kr { background: #E3EEFF; color: #1D4ED8; }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--us { background: #FFEBD9; color: #9A3D07; }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--issue { background: #EEE7FB; color: #5B32A8; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font: 700 11px/1 var(--font-ui); background: var(--nc-panel, #FAF8F3); color: var(--nc-strong, #1C2827); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--kr { background: var(--nc-infoBg, #EAF2FE); color: var(--nc-link, #2563EB); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--us { background: var(--nc-warnBg, #FFF4D6); color: var(--nc-warn, #B45309); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .he-chip--issue { background: var(--nc-violetBg, #EEEBFB); color: var(--nc-violet, #6D4FC4); }
 
 /* 맨 앞(최신) 카드 */
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest {
@@ -273,10 +273,10 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest:hover { border-color: var(--he-latest-line); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest :is(.post-title, .post-date) { color: #fff; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .post-title { font-size: 20px; line-height: 1.4; }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-excerpt { color: rgba(255, 255, 255, .8); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-excerpt { color: rgba(255, 255, 255, .85); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-date { opacity: .85; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-new { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--he-new-bg); color: var(--he-new-fg); font: 800 11px/1 var(--font-ui); letter-spacing: .08em; }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-chip { background: rgba(255, 255, 255, .16); color: #fff; }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-chip { background: rgba(255, 255, 255, .14); color: #fff; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-rise { position: absolute; right: -6px; bottom: 54px; width: 150px; height: 75px; color: #fff; opacity: .14; pointer-events: none; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .post-footer { position: relative; z-index: 1; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .btn-share {
@@ -288,8 +288,8 @@ html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-ca
   color: #fff;
   font-size: 12px;
 }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .btn-read { height: 44px; padding: 0 18px; background: var(--nc-card, #fff); color: var(--he-latest); }
-html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest :is(.btn-share, .btn-read):hover { background: rgba(255, 255, 255, .88); color: var(--he-latest); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .btn-read { height: 44px; padding: 0 18px; background: var(--nc-card, #FFFFFF); color: var(--he-latest); }
+html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest :is(.btn-share, .btn-read):hover { background: rgba(255, 255, 255, .85); color: var(--he-latest); }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card .he-rise { display: none; }
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section .home-briefing-card.is-latest .he-rise { display: block; }
 
@@ -322,7 +322,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-fo
 }
 html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn .learn-card-grid::-webkit-scrollbar { display: none; }
 html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card {
-  --lc-ink: var(--nc-strong, #1D1D1B);
+  --lc-ink: var(--nc-strong, #1C2827);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -337,7 +337,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-fo
   overflow: hidden;
   border: 0;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--lc-b, #C9C4BA) 62%, #fff);
+  background: color-mix(in srgb, var(--lc-b, #c4c5c7) 62%, #fff);
   box-shadow: none;
   color: var(--lc-ink);
   font-size: 14px;
@@ -359,7 +359,7 @@ html body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-fo
 html body:is(#tt-body-index, :not(#tt-body-index)) .he-section :is(.he-round, .he-pill, .briefing-carousel-track, .btn-share, .btn-read, .post-card a):focus-visible { outline: 2px solid var(--accent-dark, #075759); outline-offset: 2px; }
 
 /* 다크: 색 면은 조금 눌러 두고 글씨·선은 진한 잉크 그대로(옅은 면 위 대비 유지). */
-html.dark body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card { background: color-mix(in srgb, var(--lc-b, #C9C4BA) 78%, #2A2A2A); color: var(--lc-ink); }
+html.dark body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card { background: color-mix(in srgb, var(--lc-b, #c4c5c7) 78%, #2b2c2f); color: var(--lc-ink); }
 html.dark body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn a.learn-card:hover { color: var(--lc-ink); }
 html.dark body:is(#tt-body-index, :not(#tt-body-index)) nav.site-footer-learn.site-footer-learn.site-footer-learn :is(a.learn-card, .he-round, .learn-card-grid):focus-visible,
 html.dark body:is(#tt-body-index, :not(#tt-body-index)) .he-section :is(.he-round, .he-pill, .briefing-carousel-track, .btn-share, .btn-read, .post-card a):focus-visible { outline-color: var(--dk-text); }

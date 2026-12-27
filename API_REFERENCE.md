@@ -645,7 +645,7 @@ API는 기존 캐시 결과를 반환 직전에 필터링하며 REST·경제뉴�
 
 ### 사이트 공통 색 (2026-12-27)
 
-`GET /site-colors`: 공개. `{colors, revision, updatedAt}`. `colors`는 저장 전 `null`(CSS의 원래 색), 저장 후 `{light:{18개}, dark:{16개}}`이며 값은 `#RRGGBB`다. 저장한 사람과 이력은 응답하지 않는다. `PUT /site-colors`: Google 관리자 세션+허용 Origin, 분당 30회, 본문 8KiB 이하. `{colors, revision}`에서 `colors:null`은 원래 색 복원이다. 오류 400(형식)/403(권한·Origin)/409(다른 곳에서 먼저 저장)/413(크기)/500(저장)/503(읽기). 최근 50회 이력은 VM 비공개 파일에만 둔다.
+`GET /site-colors`: 공개. `{colors, revision, updatedAt}`. `colors`는 저장 전 `null`(CSS의 원래 색), 저장 후 `{light:{…}, dark:{…}}`이며(기본 18·16개, 2026-12-27에 더한 상태·분류 색 12개는 없을 수 있고 없으면 화면 기본값) 값은 `#RRGGBB`다. 저장한 사람과 이력은 응답하지 않는다. `PUT /site-colors`: Google 관리자 세션+허용 Origin, 분당 30회, 본문 8KiB 이하. `{colors, revision}`에서 `colors:null`은 원래 색 복원이다. 오류 400(형식)/403(권한·Origin)/409(다른 곳에서 먼저 저장)/413(크기)/500(저장)/503(읽기). 최근 50회 이력은 VM 비공개 파일에만 둔다.
 
 ### 화면 정책·일반회원 허용목록 (2026-11-14)
 

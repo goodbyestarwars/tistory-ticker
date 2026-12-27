@@ -40,7 +40,7 @@
     frame.style.top = top + 'px';
     frame.style.height = Math.max(200, Math.round(Math.min(barTop, global.innerHeight) / scale) - top) + 'px';
   }
-  function sendTheme() { if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'nine-story-theme', theme: theme() }, '*'); }
+  function sendTheme() { if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'nine-story-theme', theme: theme(), colors: global.NineColors ? global.NineColors.current() : null }, '*'); }
 
   global.addEventListener('message', function (event) {
     var data = event.data;
@@ -66,6 +66,7 @@
     }, 1500);
   });
   global.addEventListener('resize', place);
+  global.addEventListener('ninecolors:change', sendTheme); // 관리자가 저장한 공통 색을 이야기 글에도 쓴다
   new MutationObserver(function () { place(); sendTheme(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(place).observe(doc.body, { childList: true });
   doc.body.appendChild(frame);

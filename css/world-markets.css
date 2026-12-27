@@ -1,32 +1,32 @@
-.wm-dialog { position:fixed; inset:0; margin:auto; width:min(1280px,96vw); max-width:96vw; max-height:92dvh; padding:0; overflow:auto; border:1px solid var(--ui-rule,#e0e5ea); border-radius:13px; background:var(--ui-surface,#fff); color:var(--ui-ink,#273332); font:13px/1.5 var(--font-ui,sans-serif); box-shadow:none; }
-.wm-dialog::backdrop { background:rgba(18,29,35,.48); }
+.wm-dialog { position:fixed; inset:0; margin:auto; width:min(1280px,96vw); max-width:96vw; max-height:92dvh; padding:0; overflow:auto; border:1px solid var(--ui-rule,#ECE8E1); border-radius:13px; background:var(--ui-surface,#FFFFFF); color:var(--ui-ink,#273332); font:13px/1.5 var(--font-ui,sans-serif); box-shadow:none; }
+.wm-dialog::backdrop { background:rgba(0, 0, 0, .5); }
 body:has(.wm-dialog[open]) { overflow:hidden; }
 .wm-dialog * { box-sizing:border-box; }
-.wm-header { position:sticky; top:0; z-index:2; background:var(--ui-surface,#fff); display:flex; justify-content:space-between; align-items:center; gap:16px; padding:19px 22px 12px; }
+.wm-header { position:sticky; top:0; z-index:2; background:var(--ui-surface,#FFFFFF); display:flex; justify-content:space-between; align-items:center; gap:16px; padding:19px 22px 12px; }
 .wm-header h2 { margin:0; font-family:var(--font-serif); font-weight:700; font-size:var(--ui-title-size,24px); line-height:1.4; }
-.wm-header p { margin:4px 0 0; font-size:12px; color:var(--ui-muted,#84909c); }
+.wm-header p { margin:4px 0 0; font-size:12px; color:var(--ui-muted,#8A8F98); }
 .wm-close { width:36px; height:36px; border:0; background:transparent; color:inherit; font-size:26px; cursor:pointer; }
 .wm-toolbar { display:flex; justify-content:space-between; gap:10px; padding:8px 22px; }
 .wm-toolbar nav { display:flex; flex-wrap:wrap; gap:4px; }
-.wm-toolbar button,.wm-index-options button { border:0; border-radius:6px; padding:8px 12px; font:inherit; font-size:12px; color:var(--ui-muted,#75838e); background:transparent; cursor:pointer; }
-.wm-toolbar [aria-pressed=true],.wm-index-options [aria-pressed=true] { background:var(--ui-hover,#edf3f5); color:var(--ui-ink,#294958); font-weight:700; }
-.wm-status { margin:0; padding:0 22px 12px; color:var(--ui-muted,#84909c); font-size:11px; }
-.wm-scroll { overflow:auto; background:var(--nc-hover, #dce8ee); }
+.wm-toolbar button,.wm-index-options button { border:0; border-radius:6px; padding:8px 12px; font:inherit; font-size:12px; color:var(--ui-muted,#656A75); background:transparent; cursor:pointer; }
+.wm-toolbar [aria-pressed=true],.wm-index-options [aria-pressed=true] { background:var(--ui-hover,#FAF8F3); color:var(--ui-ink,#273332); font-weight:700; }
+.wm-status { margin:0; padding:0 22px 12px; color:var(--ui-muted,#8A8F98); font-size:11px; }
+.wm-scroll { overflow:auto; background:var(--nc-hover, #F6F3EC); }
 .wm-world { display:block; width:100%; min-width:920px; }
-.wm-sea { fill:#dce8ee; }
-.wm-land { fill:#fafdfe; stroke:#d1dfe6; stroke-width:.7; }
+.wm-sea { fill:var(--nc-line, #ECE8E1); }
+.wm-land { fill:#ffffff; stroke:var(--nc-line, #ECE8E1); stroke-width:.7; }
 .wm-market { cursor:pointer; }
 .wm-market.dimmed { opacity:.16; pointer-events:none; }
 .wm-market:focus { outline:none; }
-.wm-point { fill:#638b99; stroke:white; stroke-width:1.3; }
-.wm-connector { fill:none; stroke:#a6bbc7; stroke-width:1; stroke-dasharray:3 3; }
-.wm-map-card { fill:var(--ui-surface,#fff); stroke:#cddae1; }
-.wm-market.selected .wm-map-card,.wm-market:focus-visible .wm-map-card { stroke:#507f8f; stroke-width:2; }
-.wm-map-name { fill:var(--ui-ink,#3c4c5c); font-size:14px; font-weight:700; }
-.wm-map-index,.wm-map-date { fill:var(--ui-muted,#8d99a6); font-size:10px; }
-.wm-map-rate { fill:var(--ui-ink,#3c4c5c); font-size:17px; font-weight:700; }
-.wm-market.is-up .wm-map-rate,.wm-dialog .is-up { color:var(--text-up,#cb6268); fill:var(--text-up,#cb6268); }
-.wm-market.is-down .wm-map-rate,.wm-dialog .is-down { color:var(--text-down,#5c81c6); fill:var(--text-down,#5c81c6); }
+.wm-point { fill:var(--nc-sub, #656A75); stroke:white; stroke-width:1.3; }
+.wm-connector { fill:none; stroke:var(--nc-mute, #8A8F98); stroke-width:1; stroke-dasharray:3 3; }
+.wm-map-card { fill:var(--ui-surface,#fff); stroke:var(--nc-line, #ECE8E1); }
+.wm-market.selected .wm-map-card,.wm-market:focus-visible .wm-map-card { stroke:var(--nc-sub, #656A75); stroke-width:2; }
+.wm-map-name { fill:var(--ui-ink,#273332); font-size:14px; font-weight:700; }
+.wm-map-index,.wm-map-date { fill:var(--ui-muted,#8A8F98); font-size:10px; }
+.wm-map-rate { fill:var(--ui-ink,#273332); font-size:17px; font-weight:700; }
+.wm-market.is-up .wm-map-rate,.wm-dialog .is-up { color:var(--text-up,#C8372D); fill:var(--text-up,#C8372D); }
+.wm-market.is-down .wm-map-rate,.wm-dialog .is-down { color:var(--text-down,#1261C4); fill:var(--text-down,#1261C4); }
 .wm-detail { padding:18px 22px 6px; }
 .wm-selected-head { display:flex; align-items:center; gap:11px; }
 .wm-flag { width:28px; height:20px; flex:0 0 28px; vertical-align:middle; }
@@ -38,13 +38,13 @@ body:has(.wm-dialog[open]) { overflow:hidden; }
 .wm-selected-price strong { font-size:20px; }
 .wm-index-options { display:flex; flex-wrap:wrap; gap:4px; margin:13px 0 0; }
 .wm-index-options button span { margin-left:6px; }
-.wm-detail-note,.wm-notice,.wm-footer { color:var(--ui-muted,#84909c); font-size:11px; line-height:1.8; }
+.wm-detail-note,.wm-notice,.wm-footer { color:var(--ui-muted,#8A8F98); font-size:11px; line-height:1.8; }
 .wm-detail-note { margin:9px 0 0; }
 .wm-notice { margin:8px 22px 18px; }
 .wm-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:0 22px; }
-.wm-country-block { min-width:0; border:1px solid var(--ui-rule,#e1e6ea); border-radius:8px; padding:12px; align-self:start; }
+.wm-country-block { min-width:0; border:1px solid var(--ui-rule,#ECE8E1); border-radius:8px; padding:12px; align-self:start; }
 .wm-country-name { display:flex; align-items:center; gap:7px; border:0; background:transparent; font:700 13px var(--font-ui,sans-serif); color:inherit; padding:0 0 8px; cursor:pointer; }
-.wm-list-row { width:100%; display:flex; justify-content:space-between; gap:12px; align-items:center; padding:9px 0; border:0; border-top:1px solid var(--ui-rule,#edf0f2); background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.wm-list-row { width:100%; display:flex; justify-content:space-between; gap:12px; align-items:center; padding:9px 0; border:0; border-top:1px solid var(--ui-rule,#ECE8E1); background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
 .wm-list-row small { display:block; color:var(--ui-muted); font-size:10px; margin-top:3px; }
 .wm-list-value { white-space:nowrap; text-align:right; }
 .wm-list-value b { font-size:12px; font-weight:500; }
@@ -67,12 +67,12 @@ html.dark .wm-map-card { stroke:var(--dk-line); }
 
 /* 새 창에서도 동일한 지도·목록 모듈을 화면 전체에 표시한다. */
 .wm-header-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
-.wm-popout { border:1px solid var(--ui-rule,#e0e5ea); border-radius:6px; padding:7px 10px; background:var(--ui-surface,#fff); color:inherit; font:inherit; white-space:nowrap; cursor:pointer; }
+.wm-popout { border:1px solid var(--ui-rule,#ECE8E1); border-radius:6px; padding:7px 10px; background:var(--ui-surface,#FFFFFF); color:inherit; font:inherit; white-space:nowrap; cursor:pointer; }
 .wm-dialog.wm-popup { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border:0; border-radius:0; }
 @media(max-width:720px) { .wm-header:has(.wm-popout) { gap:6px; } .wm-popout { padding:6px 8px; font-size:11px; } .wm-header-actions { gap:2px; } }
 
 /* 2026-12-18 모바일 세로 화면: [가로 보기]로 모달을 90° 돌려 지도 전체를 한 화면에 보여준다. 폰을 실제로 눕히면(landscape) 자동 해제. */
-.wm-rotate { display:none; border:1px solid var(--ui-rule,#e0e5ea); border-radius:6px; padding:6px 8px; background:var(--ui-surface,#fff); color:inherit; font:inherit; font-size:11px; white-space:nowrap; cursor:pointer; }
+.wm-rotate { display:none; border:1px solid var(--ui-rule,#ECE8E1); border-radius:6px; padding:6px 8px; background:var(--ui-surface,#FFFFFF); color:inherit; font:inherit; font-size:11px; white-space:nowrap; cursor:pointer; }
 @media(max-width:720px) and (orientation:portrait) {
   .wm-rotate { display:inline-block; }
   .wm-dialog.wm-rotated { inset:auto; top:0; left:0; margin:0; width:100dvh; max-width:none; height:100vw; max-height:none; border-radius:0; transform-origin:0 0; transform:translateX(100vw) rotate(90deg); }

@@ -14,10 +14,10 @@ html:not(.dark) {
   --soft-line: #ECE8E1;
   --bar-up: #E8A39E;      /* 상승 막대 */
   --bar-down: #86AEE1;    /* 하락 막대 */
-  --bar-flat: #B9BDB8;    /* 보합 */
+  --bar-flat: #c4c5c7;    /* 보합 */
   /* 막대 위 숫자·작은 글씨는 위 색보다 어두운 전용 색(접근성) */
-  --text-up: #9E2F27;
-  --text-down: #1D5391;
+  --text-up: #ae3935;
+  --text-down: #244d8a;
   /* 그림자: 양각 / 호버 / 음각(눌림) */
   --soft-sh-dark: rgba(165, 150, 122, .30);
   --soft-sh-light: rgba(255, 255, 255, .95);
@@ -33,13 +33,13 @@ html:not(.dark) {
   /* 기존 공통 토큰 연결 */
   --page-bg: var(--soft-bg);
   --text-main: var(--soft-ink);
-  --text-strong: #1c2827;
+  --text-strong: var(--nc-strong, #1C2827);
   --rule: var(--soft-line);
   --ui-border: var(--soft-line);
   --ui-rule: var(--soft-line);
   --accent-dark: var(--soft-accent);
   --ui-focus: var(--soft-accent);
-  --ui-accent-soft: #EEF4F1;
+  --ui-accent-soft: var(--nc-panel, #FAF8F3);
   --ui-radius-card: var(--soft-radius-card);
   --ui-glass-surface: var(--soft-card);
   --ui-glass-panel: var(--nc-panel, #FAF8F3);
@@ -47,7 +47,7 @@ html:not(.dark) {
   --ui-glass-edge: transparent;
   --ui-glass-filter: none;
   --ui-glass-shadow: var(--soft-raised);
-  --ui-glass-floating-shadow: 10px 12px 30px rgba(165, 150, 122, .34), -6px -6px 18px var(--soft-sh-light);
+  --ui-glass-floating-shadow: 10px 12px 30px rgba(138, 143, 152, .35), -6px -6px 18px var(--soft-sh-light);
   --ui-editorial-hover-shadow: var(--soft-hover);
 }
 
@@ -77,12 +77,12 @@ html:not(.dark) .nav-icon-btn svg { stroke: var(--soft-accent); }
 /* 라이트 토글: 알약이 흰 카드색이고 @layer np.flat이 손잡이 그림자를 지워 흰 손잡이가 보이지 않았다
    → 손잡이를 강조색으로(2026-12-20). 2026-12-21 사용자 지시로 청록→흰색: 흰 알약 위에서 보이도록 연한 테두리+drop-shadow
    (box-shadow는 @layer np.flat이 지우지만 border·filter는 남는다). */
-html:not(.dark) .dark-toggle-knob { background: var(--nc-card, #fff); border: 1px solid #bfc3c9; box-sizing: border-box; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+html:not(.dark) .dark-toggle-knob { background: var(--nc-card, #FFFFFF); border: 1px solid var(--nc-line, #ECE8E1); box-sizing: border-box; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
 
 /* ── 입력창 / 검색창: 음각 ─────────────────────────────── */
 html:not(.dark) .navbar .nav-search-input-wrap {
   border: 1px solid var(--soft-line);
-  background: var(--nc-panel, #FBF9F5);
+  background: var(--nc-panel, #FAF8F3);
   box-shadow: var(--soft-inset);
 }
 html:not(.dark) .navbar .nav-search-input-wrap:focus-within { box-shadow: var(--soft-inset), var(--soft-focus); }
@@ -90,10 +90,10 @@ html:not(.dark) .navbar .nav-search-input { color: var(--soft-ink); }
 
 /* ── 메뉴 / 탭: 선택은 음각 + 강조색 글자(색만으로 구분하지 않음) ── */
 html:not(.dark) .nav-item { border-radius: var(--soft-radius-control); }
-html:not(.dark) .nav-item:hover { background: var(--nc-panel, #F6F3EC); }
+html:not(.dark) .nav-item:hover { background: var(--nc-panel, #FAF8F3); }
 html:not(.dark) .nav-item.active,
 html:not(.dark) .nav-item[aria-current="page"] {
-  background: var(--nc-hover, #F4F0E8); color: var(--soft-accent); font-weight: 700; box-shadow: var(--soft-inset);
+  background: var(--nc-hover, #F6F3EC); color: var(--soft-accent); font-weight: 700; box-shadow: var(--soft-inset);
 }
 
 /* ── 상승·하락 막대그래프: 공통 토큰 ───────────────────── */
@@ -138,15 +138,15 @@ html.dark {
   --dk-active: #3A3B3F;
   --dk-up: #E8A39E;
   --dk-down: #86AEE1;
-  --dk-flat: #AEB0B4;
+  --dk-flat: #9c9ea2;
   --dk-up-rgb: 232, 163, 158;
   --dk-down-rgb: 134, 174, 225;
   --dk-ink-rgb: 245, 245, 244;
   --ui-radius-card: 20px;
   --ui-glass-sheen: none;
-  --ui-glass-edge: rgba(255, 255, 255, .06);
-  --ui-glass-shadow: 0 12px 32px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .05);
-  --ui-glass-floating-shadow: 0 20px 50px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .06);
+  --ui-glass-edge: rgba(255, 255, 255, .04);
+  --ui-glass-shadow: 0 12px 32px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .04);
+  --ui-glass-floating-shadow: 0 20px 50px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .04);
 }
 html.dark .card {
   background: var(--dk-card);
@@ -156,27 +156,27 @@ html.dark .card {
 }
 html.dark .nav-icon-btn,
 html.dark .nav-dark-btn {
-  background: #F5F5F4;
-  border: 1px solid #F5F5F4;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .45);
+  background: var(--nd-ink, #F5F5F4);
+  border: 1px solid var(--nd-ink, #F5F5F4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .5);
 }
 /* 다크 토글: 알약이 흰색이라 기본 흰 손잡이가 보이지 않았다 → 손잡이만 반전(2026-11-29). */
 html.dark .dark-toggle-knob { background: var(--nd-page, #0F1011); box-shadow: none; }
-html.dark .nav-icon-btn { color: #0F1011; } /* 모바일 로그아웃 버튼의 ::after 라벨이 흰 배경에서 보이도록 */
-html.dark .nav-icon-btn svg { stroke: #0F1011; }
+html.dark .nav-icon-btn { color: var(--nd-page, #0F1011); } /* 모바일 로그아웃 버튼의 ::after 라벨이 흰 배경에서 보이도록 */
+html.dark .nav-icon-btn svg { stroke: var(--nd-line, #2F3134); }
 html.dark .nav-icon-btn:focus-visible,
-html.dark .nav-dark-btn:focus-visible { outline: 2px solid #F5F5F4; outline-offset: 3px; }
+html.dark .nav-dark-btn:focus-visible { outline: 2px solid var(--nd-ink, #F5F5F4); outline-offset: 3px; }
 html.dark .navbar .nav-search-input-wrap {
-  background: var(--nd-page, #000);
+  background: var(--nd-page, #0F1011);
   border: 1px solid var(--dk-line);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, .6);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, .5);
 }
 html.dark .navbar .nav-search-input { color: var(--dk-text); }
 html.dark .navbar .nav-search-icon { color: var(--dk-text); }
 html.dark .nav-item { border-radius: 14px; }
 html.dark .nav-item:hover { background: var(--dk-hover); }
 html.dark .nav-item.active,
-html.dark .nav-item[aria-current="page"] { background: #F5F5F4; color: #0F1011; font-weight: 700; }
+html.dark .nav-item[aria-current="page"] { background: var(--nd-ink, #F5F5F4); color: var(--nd-page, #0F1011); font-weight: 700; }
 
 /* ── 접근성: 줄어든 모션·고대비에서는 그림자 효과 제거 ───── */
 @media (prefers-reduced-motion: reduce) {

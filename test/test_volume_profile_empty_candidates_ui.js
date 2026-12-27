@@ -46,7 +46,7 @@ function render(volumes, price) {
 }
 
 test('cards have no left colored bracket in regular and dark theme', () => {
-  assert.match(css, /\.ff-vp-an-card \{[^}]*border: 1px solid var\(--nc-line, #e3e8ee\)/);
+  assert.match(css, /\.ff-vp-an-card \{[^}]*border: 1px solid var\(--nc-line, #ECE8E1\)/);
   assert.doesNotMatch(css, /\.ff-vp-an-card \{[^}]*border-left-width:\s*4px/);
   assert.doesNotMatch(css, /\.ff-vp-an-card\.(resist|support|poc|current)\s*\{[^}]*border-left-color:/);
 });
