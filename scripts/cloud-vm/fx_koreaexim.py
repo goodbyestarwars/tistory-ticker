@@ -319,7 +319,6 @@ def run_cycle(conn, now, key, fetch=fetch_day, pause=time.sleep, budget=DEFAULT_
         if outcome == 'ok':
             store_day(conn, date_text, result['rows'], now)
             set_meta(conn, 'last_success_at', now.isoformat(timespec='seconds'))
-            set_meta(conn, 'last_error', '')
             fetched += 1
         elif outcome == 'empty':
             mark_empty(conn, date_text, now)
@@ -342,6 +341,9 @@ def run_cycle(conn, now, key, fetch=fetch_day, pause=time.sleep, budget=DEFAULT_
             break
         conn.commit()
         pause(THROTTLE_SEC)
+    if state == 'ok':
+        # 실패한 고시일은 받을 때까지 남으므로, 여기까지 오면 밀린 오류가 없다. 휴일의 빈 응답도 정상 응답이다.
+        set_meta(conn, 'last_error', '')
     conn.commit()
     if sleep_after is None:
         sleep_after = next_sleep(conn, now)
