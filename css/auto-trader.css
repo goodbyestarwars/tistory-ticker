@@ -100,6 +100,7 @@ html.dark body #auto-trader .at-table td.at-down, html.dark body #auto-trader .a
 #auto-trader .at-grp td { padding: 12px 10px 6px; border-bottom: 1px solid var(--at-ink); font-size: 11.5px; font-weight: 700; color: var(--at-mute); white-space: normal; }
 #auto-trader .at-table small.at-mute { display: block; font-size: 11px; }
 #auto-trader .at-table td small.at-mute { white-space: nowrap; }
+#auto-trader .at-table .at-c { text-align: center; } /* 보유 잔고·미체결의 주문 칸(2026-12-27 사용자 지시) */
 #auto-trader .at-table.at-wide th, #auto-trader .at-table.at-wide td { white-space: nowrap; }
 
 /* ── 장중 실시간 가상매매 (2026-10-12): A 백테스트·B 일봉 사후와 구분되는 C 영역. 상승 빨강·하락 파랑은 기존 at-up/at-down 을 그대로 쓴다 ── */
