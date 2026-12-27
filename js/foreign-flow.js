@@ -7456,7 +7456,7 @@
   }
 
   function ratioDomain(asc) {
-    var vals = asc.map(function (d) { return d.foreign_ratio; });
+    var vals = asc.map(function (d) { return finiteNumber(d.foreign_ratio); }).filter(function (v) { return v != null; });
     var max = Math.max.apply(null, vals);
     var min = Math.min.apply(null, vals);
     var span = (max - min) || 0.5;
@@ -7531,9 +7531,14 @@
     function x(i) { return PAD.l + (i / (n - 1)) * iw; }
     function y(v) { return PAD.t + (1 - (v - min) / (max - min)) * ih; }
 
-    var pts = asc.map(function (d, i) {
-      return x(i).toFixed(1) + ',' + y(d.foreign_ratio).toFixed(1);
-    }).join(' ');
+    // 값이 없는 날은 0%로 잇지 않고 선을 끊는다(앞뒤 실측 구간만 각각 그린다).
+    var segments = [], open = null, missing = false;
+    asc.forEach(function (d, i) {
+      var v = finiteNumber(d.foreign_ratio);
+      if (v == null) { open = null; missing = true; return; }
+      if (!open) { open = []; segments.push(open); }
+      open.push(x(i).toFixed(1) + ',' + y(v).toFixed(1));
+    });
 
     var svg = '<svg class="ff-svg" viewBox="0 0 ' + CHART_W + ' ' + FOREIGN_RATIO_H + '" role="img" aria-label="외국인 보유율 추이">';
     svg += '<line class="ff-grid" x1="' + PAD.l + '" y1="' + y(max).toFixed(1) + '" x2="' + (CHART_W - PAD.r) + '" y2="' + y(max).toFixed(1) + '"/>';
@@ -7541,7 +7546,9 @@
     svg += '<text class="ff-axis" x="' + (PAD.l - 6) + '" y="' + (y(max) + 4).toFixed(1) + '" text-anchor="end">' + max.toFixed(1) + '%</text>';
     svg += '<text class="ff-axis" x="' + (PAD.l - 6) + '" y="' + (y(min) + 4).toFixed(1) + '" text-anchor="end">' + min.toFixed(1) + '%</text>';
     svg += xAxisLabels(asc, x, FOREIGN_RATIO_H - 8);
-    svg += '<polyline class="ff-line-ratio" points="' + pts + '"/>';
+    segments.forEach(function (seg) {
+      svg += '<polyline class="ff-line-ratio" points="' + (seg.length > 1 ? seg : seg.concat(seg)).join(' ') + '"/>';
+    });
     svg += hoverMarkup(FOREIGN_RATIO_H, ['ratio']);
     svg += '</svg>';
 
@@ -7553,7 +7560,8 @@
     }
     return '<div class="ff-chart ff-chart-ratio">' + svg
       + '<div class="ff-tt" hidden></div>'
-      + '<div class="ff-legend"><span class="ff-legend-item"><i class="ff-dot ff-dot-ratio"></i>보유율 (현재 ' + (last == null ? '-' : last.toFixed(2) + '%') + ')</span></div>'
+      + '<div class="ff-legend"><span class="ff-legend-item"><i class="ff-dot ff-dot-ratio"></i>보유율 (현재 ' + (last == null ? '-' : last.toFixed(2) + '%') + ')</span>'
+      + (missing ? '<span class="ff-legend-item">빈 구간은 자료 없음</span>' : '') + '</div>'
       + '</div>';
   }
 
@@ -7644,14 +7652,19 @@
           + '<div class="ff-tt-row"><i class="ff-dot ff-dot-inst"></i>기관 <b class="' + signClass(d.inst_net) + '">' + fmtShares(d.inst_net) + '</b></div>'
           + '<div class="ff-tt-row ff-tt-sub">종가 ' + Number(d.close).toLocaleString() + ' (' + (d.change_pct >= 0 ? '+' : '') + d.change_pct.toFixed(2) + '%)</div>';
       } else {
+        var ratio = finiteNumber(d.foreign_ratio), held = finiteNumber(d.foreign_shares);
         if (dots.ratio) {
-          dots.ratio.setAttribute('cx', X);
-          dots.ratio.setAttribute('cy', yAt(d.foreign_ratio));
-          dots.ratio.setAttribute('visibility', 'visible');
+          if (ratio == null) {
+            dots.ratio.setAttribute('visibility', 'hidden');
+          } else {
+            dots.ratio.setAttribute('cx', X);
+            dots.ratio.setAttribute('cy', yAt(ratio));
+            dots.ratio.setAttribute('visibility', 'visible');
+          }
         }
         tt.innerHTML = '<div class="ff-tt-date">' + escapeHtml(d.date) + '</div>'
-          + '<div class="ff-tt-row"><i class="ff-dot ff-dot-ratio"></i>보유율 <b>' + d.foreign_ratio.toFixed(2) + '%</b></div>'
-          + '<div class="ff-tt-row ff-tt-sub">보유주수 ' + Number(d.foreign_shares).toLocaleString() + '주</div>';
+          + '<div class="ff-tt-row"><i class="ff-dot ff-dot-ratio"></i>보유율 <b>' + (ratio == null ? '자료 없음' : ratio.toFixed(2) + '%') + '</b></div>'
+          + (held == null ? '' : '<div class="ff-tt-row ff-tt-sub">보유주수 ' + held.toLocaleString() + '주</div>');
       }
       tt.hidden = false;
 
