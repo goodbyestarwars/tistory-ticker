@@ -1,18 +1,42 @@
 """Shared display classification. WICS valuation/scan inputs remain independent."""
 import json
+import logging
+import re
 from pathlib import Path
 
 VERSION = 'familiar-v3'
 _cache = None
+_listed_names = None
+
+
+def _data_file(filename):
+    here = Path(__file__).resolve().parent
+    return next((p for p in (here / '../../data' / filename, here / 'data' / filename) if p.is_file()), None)
+
+
+def listed_names():
+    """{종목코드: 종목명}. 화면 검색과 같은 원본(data/krx_map.js)의 일반주·스팩·ETF·ETN이다.
+
+    업종 분류(load_map)에는 ETF가 없고 이름도 화면과 다른 종목이 있어 이름 확인에는 이 목록을 쓴다.
+    data/가 바뀌면 배포가 서버를 다시 시작하므로 한 번만 읽는다. 읽지 못하면 빈 목록이다.
+    """
+    global _listed_names
+    if _listed_names is None:
+        path = _data_file('krx_map.js')
+        if path is None:
+            logging.getLogger('main').warning('krx_map.js unavailable; stock names cannot be verified')
+            return {}
+        # KRX_MAP은 "이름":"코드", KRX_ETN은 ["이름","코드"] 형식이다(scripts/krx_map_io.py).
+        _listed_names = {m.group(2): m.group(1) for m in re.finditer(
+            r'"([^"]+)"[:,]"([0-9][0-9A-Z]{5})"', path.read_text(encoding='utf-8'))}
+    return _listed_names
 
 
 def load_map():
     global _cache
     if _cache is not None:
         return _cache
-    here = Path(__file__).resolve().parent
-    candidates = (here / '../../data/site-sector-map.js', here / 'data/site-sector-map.js')
-    path = next((p for p in candidates if p.is_file()), None)
+    path = _data_file('site-sector-map.js')
     if path is None:
         raise RuntimeError('KRICS classification asset unavailable')
     text = path.read_text(encoding='utf-8')

@@ -162,12 +162,12 @@ GAS 펀더멘털(기본정보+재무 합성), 확정 수급(KIS UN)과 GAS 수�
 | `/futures/avg?symbol=BTC&days=365` | 없음 | 즉시 계산 | 지정 심볼 장기 평균·고저 |
 | `/option-flow` | 없음 | 5분 폴러 | 콜·풋 옵션 수급 |
 | `/kofia-market?days=30` | 없음 | VM 캐시 | 신용융자·예탁금·반대매매 보조지표 |
-| `/domestic-market-indicators` | 없음 | VM 캐시, `fresh` 선택 | 국내시장 지표 |
+| `/domestic-market-indicators` | 없음 | VM 캐시, `fresh`는 관리자·서버 전용 | 국내시장 지표 |
 | `/earnings-calendar?year=YYYY&month=M` | 없음 | 10분 메모리 | DART 실적공시 + 미국 실적 공급자 결과 |
 | `/domestic-news?limit=50` | 없음 | SQLite/5분 | 국내 일반뉴스·DART 공시 |
 | `/foreign-news?limit=30` | 없음 | 미국 공급자/5분 | 미국·글로벌 일반뉴스 |
 | `/news-momentum/{code}` | 없음 | `news_momentum.db` | 외부 API 없는 종목 이슈 집계 |
-| `/weekly-report?fresh=false` | 없음 | 주간 스냅샷 + 15분 메모리 | 지난 주 시장·뉴스·후보·실적 일정 |
+| `/weekly-report`(`fresh`는 관리자·서버 전용) | 없음 | 주간 스냅샷 + 15분 메모리 | 지난 주 시장·뉴스·후보·실적 일정 |
 | `/weekly-analysis` | 없음 | 거래일 단위 파일 저장본(미완성은 10분 메모리) | 휴장 화면 주간 분석: 질문·답·근거 문장(2026-12-25) |
 | `/weekend-us-themes` | 없음 | 30분 메모리 | 주말 미국 뉴스 제목 기반 관심 테마·관련 종목(2026-10-04) |
 

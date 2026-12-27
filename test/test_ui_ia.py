@@ -3275,11 +3275,9 @@ console.log(JSON.stringify([0, -9000, -167262, -363088, -1000000, 123456789].map
             self.assertIn("js/chart-core.js", self.read(filename), filename)
         self.assertIn("LWC.createSeriesMarkers(series, markers)", self.read("js/pattern-scan.js"))
 
-    def test_earnings_calendar_allows_supported_tistory_origins(self):
+    def test_only_the_operating_blog_is_an_allowed_origin(self):
         source = self.read("scripts/cloud-vm/main.py")
-        self.assertIn("ALLOWED_BROWSER_ORIGINS = [", source)
-        self.assertIn("'https://ghlee.tistory.com'", source)
-        self.assertIn("'https://goodbyestarwars.tistory.com'", source)
+        self.assertIn("ALLOWED_BROWSER_ORIGINS = [\n    'https://ghlee.tistory.com',\n]", source)
         self.assertIn("allow_origins=ALLOWED_BROWSER_ORIGINS", source)
 
     def test_widget_roots_restore_keep_all_line_breaking(self):
