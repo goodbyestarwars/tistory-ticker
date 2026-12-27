@@ -1,3 +1,9 @@
+## 2026-12-27 옛 티스토리 페이지 11개 삭제 완료
+- 목적: 대분류 주소로 옮긴 뒤 남은 옛 페이지 정리(사용자 확인 후 삭제).
+- 변경: 티스토리 관리자에서 market-temp·main-news·kospi-futures·overnight-market·foreign-flow·invest-signal·pattern-scan·strategy-search·stock-search·auto-trader·stock-news 삭제. 서버의 로그인 기본 복귀 주소도 `/page/market?view=temp`로 바꾸고 11:28 KST 무렵 `kiwoom-api` 재시작(휴장일).
+- 검증: 옛 주소 11개 404, 남긴 페이지 10개 200, `/health` 200, 로그인 오류 복귀가 새 주소로 이동. 코드 변경 없음.
+- 참고: 옛 주소 즐겨찾기·공유 링크는 404. 종목뉴스(stock-news)는 대체 화면 없이 삭제. 블로그 글 1296의 옛 링크 1개는 미수정. 원문은 `docs/history/tistory-old-pages-2026-12-27.md`.
+
 ## 2026-12-27 옛 티스토리 페이지 삭제 준비
 - 목적: 대분류 주소로 옮긴 옛 페이지를 지워도 로그인 복귀와 속도 측정이 끊기지 않게 한다(사용자 지시).
 - 변경: `google_auth.py` 기본 복귀 주소와 `page-speed.js` 측정 주소를 새 주소로, 옛 페이지 11개 원문은 `docs/history/tistory-old-pages-2026-12-27.md`에 보관.
