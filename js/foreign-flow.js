@@ -3225,7 +3225,7 @@
     series.forEach(function (s) { s.items.forEach(function (it) { if (it.value != null) all.push(it.value); }); });
     var range = { max: Math.max.apply(null, all), min: Math.min.apply(null, all) };
     return '<div class="ff-fund-charts ff-cash-charts">' + series.map(function (s) {
-      return '<div class="ff-chart-block"><div class="ff-chart-title">' + s.title + '</div>' + svgTrendChart(s.items, '#d24f45', '#1261c4', false, 260, range) + '</div>';
+      return '<div class="ff-chart-block"><div class="ff-chart-title">' + s.title + '</div>' + svgTrendChart(s.items, 'var(--num-up, #C8372D)', 'var(--num-down, #1261C4)', false, 260, range) + '</div>';
     }).join('') + '</div><div class="ff-hint ff-note">그래프는 모두 같은 눈금입니다. 0보다 크면 빨강, 작으면 파랑입니다.' + (hasYtd ? ' 올해는 1년이 다 차지 않아 표에만 넣었습니다.' : '') + '</div>';
   }
 
@@ -3849,9 +3849,9 @@
     }
     var anyNeg = ['revenue', 'operating_income', 'net_income'].some(function (f) { return years.some(function (y) { return y[f] < 0; }); });
     return '<div class="ff-fund-charts">'
-      + '<div class="ff-chart-block"><div class="ff-chart-title">매출액 추이</div>' + svgTrendChart(series('revenue'), '#d24f45', '#1261c4', anyNeg) + '</div>'
-      + '<div class="ff-chart-block"><div class="ff-chart-title">영업이익 추이</div>' + svgTrendChart(series('operating_income'), '#d24f45', '#1261c4', anyNeg) + '</div>'
-      + '<div class="ff-chart-block"><div class="ff-chart-title">순이익 추이</div>' + svgTrendChart(series('net_income'), '#d24f45', '#1261c4', anyNeg) + '</div>'
+      + '<div class="ff-chart-block"><div class="ff-chart-title">매출액 추이</div>' + svgTrendChart(series('revenue'), 'var(--num-up, #C8372D)', 'var(--num-down, #1261C4)', anyNeg) + '</div>'
+      + '<div class="ff-chart-block"><div class="ff-chart-title">영업이익 추이</div>' + svgTrendChart(series('operating_income'), 'var(--num-up, #C8372D)', 'var(--num-down, #1261C4)', anyNeg) + '</div>'
+      + '<div class="ff-chart-block"><div class="ff-chart-title">순이익 추이</div>' + svgTrendChart(series('net_income'), 'var(--num-up, #C8372D)', 'var(--num-down, #1261C4)', anyNeg) + '</div>'
       + '</div>';
   }
 
@@ -3869,7 +3869,7 @@
       { label: '전년동기', value: prev, trend: null },
       { label: '이번분기', value: current, trend: trend }
     ];
-    return '<div class="ff-chart-block"><div class="ff-chart-title">' + escapeHtml(title) + '</div>' + svgTrendChart(items, '#d24f45', '#1261c4', false, 200) + '</div>';
+    return '<div class="ff-chart-block"><div class="ff-chart-title">' + escapeHtml(title) + '</div>' + svgTrendChart(items, 'var(--num-up, #C8372D)', 'var(--num-down, #1261C4)', false, 200) + '</div>';
   }
 
   // 2026-10-20: 재무 기준 분기·공시일·수집 시각·연결/별도 표시. 공시 목록과 어긋나면(pending) 안내한다.
@@ -5681,8 +5681,8 @@
       + '<span class="ff-legend-item ff-legend-click" data-line-key="ma112" title="눌러서 이 선을 굵게"><i class="ff-dot" style="background:' + MA_COLORS.ma112 + '"></i>112일선</span>'
       + '<span class="ff-legend-item ff-legend-click" data-line-key="ma224" title="눌러서 이 선을 굵게"><i class="ff-dot" style="background:' + ma224Color() + '"></i>224일선</span>'
       + '<span class="ff-legend-item ff-legend-click" data-line-key="ma448" title="눌러서 이 선을 굵게"><i class="ff-dot" style="background:' + MA_COLORS.ma448 + '"></i>448일선</span>'
-      + '<span class="ff-legend-item"><i class="ff-dot" style="background:#1261c4"></i>지지선</span>'
-      + '<span class="ff-legend-item"><i class="ff-dot" style="background:#d24f45"></i>저항선</span>'
+      + '<span class="ff-legend-item"><i class="ff-dot" style="background:var(--num-down)"></i>지지선</span>'
+      + '<span class="ff-legend-item"><i class="ff-dot" style="background:var(--num-up)"></i>저항선</span>'
       // 2026-09-01: 범례는 실제 그려지는 것만 둔다(그려지지도 않는 공시·실적을 광고하던
       // 흔적을 지웠다). 2026-09-12에 '수급' 마커 자체를 없애 그 범례 항목도 함께 뺐다.
       + '</div>';
@@ -7253,8 +7253,8 @@
     return '<div class="ff-chart-title">RSI(14)</div>'
       + '<div class="ff-chart ff-chart-rsi"><div class="ff-rsi-plot">' + svg + labels + '</div>'
       + '<div class="ff-legend"><span class="ff-legend-item"><i class="ff-dot" style="background:#666"></i>RSI(14) <span class="' + cls + '">' + last.toFixed(1) + ' · ' + label + '</span></span>'
-      + '<span class="ff-legend-item"><i class="ff-dot" style="background:#d24f45"></i>70 이상(과매수)</span>'
-      + '<span class="ff-legend-item"><i class="ff-dot" style="background:#1261c4"></i>30 이하(과매도)</span></div>'
+      + '<span class="ff-legend-item"><i class="ff-dot" style="background:var(--num-up)"></i>70 이상(과매수)</span>'
+      + '<span class="ff-legend-item"><i class="ff-dot" style="background:var(--num-down)"></i>30 이하(과매도)</span></div>'
       + '</div>';
   }
 
@@ -7575,7 +7575,7 @@
       titles: { line: FLOW_DRAWING_TITLE, circle: FLOW_DRAWING_TITLE, pencil: FLOW_DRAWING_TITLE },
       bounds: 'pricePane', point: 'timePrice', clampToCanvas: true, minLengthPx: 3,
       tools: ['line', 'circle', 'pencil', 'measure'], buttons: flowDrawingButtons(container), store: FLOW_DRAWING_STORE,
-      style: { stroke: '#d24f45', dots: false, previewDash: false },
+      style: { stroke: global.NineUI.chartTone('up'), dots: false, previewDash: false },
       sync: false, disableButtonsOnDetach: true
     });
     flowChartFont = fontFamily || 'sans-serif';
@@ -7643,7 +7643,7 @@
           if (showLabel) labeledY.push(y);
         }
 
-        series.createPriceLine({
+        var drawn = series.createPriceLine({
           price: v,
           color: color,
           lineWidth: 1,
@@ -7652,11 +7652,12 @@
           // 축 라벨을 못 단 선은 제목에 가격을 실어 값이 사라지지 않게 한다.
           title: showLabel ? name : name + ' ' + chartPriceFormatter(v)
         });
+        global.NineUI.followTone(lwcChart, color, function (next) { drawn.applyOptions({ color: next }); });
       });
     }
 
-    draw(levels.support, '#1261c4', '지지');
-    draw(levels.resistance, '#d24f45', '저항');
+    draw(levels.support, global.NineUI.chartTone('down'), '지지');
+    draw(levels.resistance, global.NineUI.chartTone('up'), '저항');
   }
   function compactChartVolume(value) { return global.NineChartCore.compactVolume(value); }
   function fmtPct(v) { return v == null || isNaN(v) ? '-' : v.toFixed(2) + '%'; }

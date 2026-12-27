@@ -5,7 +5,7 @@ const wave = require('../js/auto-wave.js');
 const src = fs.readFileSync('js/pattern-scan.js', 'utf8');
 const start = src.indexOf('  function observedPatternLines(');
 const end = src.indexOf('  // ---- 유틸 ----', start);
-const context = { SUPPORT_COLOR: '#d24f45' };
+const context = { tone: () => '#C8372D', global: { NineUI: { followTone() {} } } };
 vm.runInNewContext(src.slice(start, end), context);
 const closes = [100,102,104,106,108,110,112,114,116,118,116,114,113,112,111,114,116,117];
 const bars = closes.map((close,i)=>({ date: '2026-10-' + String(i+1).padStart(2,'0'), close }));

@@ -15,10 +15,10 @@
   var VERSION = '2026-12-06-ribbon-clarity';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var LWC_SRI = 'sha384-q1KYLSKHgBnW5tWYGGR8+6YV4/iPy31dILoF2I1OD7XiVUvHEp/TaxIQVmB0j3R2'; // skin-shell.js 와 같은 값
-  // 관리자가 색상 설정을 저장했으면 그 상승·하락 색을 쓴다(js/skin-shell.js NineColors). 저장 전에는 원래 색.
-  function siteColor(key, original) { return global.NineColors ? global.NineColors.value(key, original) : original; }
-  var CANDLE_UP = siteColor('up', '#d24f45');       // 상승 빨강
-  var CANDLE_DOWN = siteColor('down', '#1261c4');   // 하락 파랑
+  // 상승 빨강·하락 파랑. 관리자 '색상 설정'을 따르는 공통 그래프 색(js/skin-shell.js NineUI.chartTone)이고, 다크 모드에서는 값이 달라 그릴 때마다 읽는다.
+  function tone(up, solid) { return global.NineUI && global.NineUI.chartTone ? global.NineUI.chartTone(up ? 'up' : 'down', solid) : (up ? '#C8372D' : '#1261C4'); }
+  function toneRgb(up) { return global.NineUI && global.NineUI.chartToneRgb ? global.NineUI.chartToneRgb(up ? 'up' : 'down', true) : (up ? '200,55,45' : '18,97,196'); }
+  function onColors(chart, paint) { if (global.NineUI && global.NineUI.onChartColors) global.NineUI.onChartColors(chart, paint); }
   function ohlcFill(up) {
     return global.NineUI && typeof global.NineUI.chartOhlcFill === 'function'
       ? global.NineUI.chartOhlcFill(up) : (up ? '#E88D86' : '#79A7DE');
@@ -123,10 +123,12 @@
   // ---- 테마·옵션 ----
   function isDark() { return document.documentElement.classList.contains('dark'); }
 
+  // 축 글자는 '보조 글자', 격자·축선은 '테두리, 구분선' 색을 따른다.
   function themeColors(dark) {
+    var site = global.NineColors, line = site ? site.value('line', dark) : (dark ? '#2F3134' : '#ECE8E1');
     return {
-      text: dark ? '#a6b5c5' : '#555', grid: dark ? '#37424e' : '#eee', border: dark ? '#37424e' : '#ddd',
-      paneSep: dark ? '#37424e' : '#e5e7eb', paneSepHover: dark ? '#4b5b70' : '#cbd5e1', label: dark ? '#3a4d65' : '#555'
+      text: site ? site.value('sub', dark) : (dark ? '#C4C5C7' : '#656A75'), grid: line, border: line,
+      paneSep: line, paneSepHover: dark ? '#4b5b70' : '#cbd5e1', label: dark ? '#3a4d65' : '#555'
     };
   }
 
@@ -201,9 +203,12 @@
       themeWatch.observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     }
     themeWatch.subs.push(fn);
+    function recolor() { try { fn(isDark()); } catch (e) { /* 다른 차트를 막지 않게 */ } }
+    if (global.addEventListener) global.addEventListener('ninecolors:change', recolor);   // 색상 설정이 바뀌어도 같은 처리
     return function () {
       var i = themeWatch.subs.indexOf(fn);
       if (i >= 0) themeWatch.subs.splice(i, 1);
+      if (global.removeEventListener) global.removeEventListener('ninecolors:change', recolor);
       if (!themeWatch.subs.length && themeWatch.observer) { themeWatch.observer.disconnect(); themeWatch.observer = null; }
     };
   }
@@ -892,7 +897,7 @@
   }
   function waveRgba(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
   function createWaveBandPrimitive(band, dark, onLegs) {
-    var UPC = dark ? '255,72,76' : '210,79,69', DNC = dark ? '64,132,255' : '18,97,196';
+    var UPC = toneRgb(true), DNC = toneRgb(false);
     function project(self, scope) {
       var ts = self._chart.timeScale(), s = self._series, h = scope.horizontalPixelRatio, v = scope.verticalPixelRatio;
       return band.pts.map(function (p) {
@@ -931,8 +936,7 @@
       var dxBar = (x1 - x0) / (t.end - t.start);
       if (!(dxBar > 0)) return;
       var iEnd = t.start + (W - x0) / dxBar;   // 화면 오른쪽 끝까지(미래 빈 칸 포함) 직선 연장
-      var rgb = t.kind === 'down' ? '18,97,196' : '210,79,69';
-      if (dark) rgb = t.kind === 'down' ? '64,132,255' : '255,72,76';
+      var rgb = t.kind === 'down' ? DNC : UPC;
       [[0, 2.2, []], [t.off, 1.3, [6, 4]]].forEach(function (spec) {
         var ya = s.priceToCoordinate(t.priceAt(t.start) + spec[0]), yb = s.priceToCoordinate(t.priceAt(iEnd) + spec[0]);
         if (ya == null || yb == null) return;
@@ -1333,14 +1337,13 @@
   }
 
   // ---- 시리즈 부품(옵션·호출 순서는 두 화면이 쓰던 그대로 - 화면은 필요한 순서로 호출만 한다) ----
+  function candleColors() {
+    if (global.NineUI && global.NineUI.candleColors) return global.NineUI.candleColors();
+    return { upColor: ohlcFill(true), downColor: ohlcFill(false), borderUpColor: tone(true), borderDownColor: tone(false),
+      wickUpColor: tone(true), wickDownColor: tone(false) };
+  }
   function candleOptions(priceFormat) {
-    return {
-      upColor: ohlcFill(true), downColor: ohlcFill(false),
-      borderUpColor: CANDLE_UP, borderDownColor: CANDLE_DOWN,
-      wickUpColor: CANDLE_UP, wickDownColor: CANDLE_DOWN,
-      priceLineStyle: global.LightweightCharts.LineStyle.Solid,
-      priceFormat: priceFormat
-    };
+    return Object.assign(candleColors(), { priceLineStyle: global.LightweightCharts.LineStyle.Solid, priceFormat: priceFormat });
   }
 
   var CANDLE_STYLES = { candle: '캔들', pencil: '색연필', hollow: '투명캔들' };
@@ -1461,7 +1464,7 @@
           return { time: point.time, value: point.value, color: point.color };
         });
         colors = new Map(next.map(function (point) {
-          return [timeKey(point.time), { color: point.up ? CANDLE_UP : CANDLE_DOWN, opacity: point.opacity }];
+          return [timeKey(point.time), { color: tone(point.up), opacity: point.opacity }];
         }));
         if (style.mode !== mode && supported) apply(style.mode);
         else write();
@@ -1524,10 +1527,22 @@
       candleStyleControls.forEach(function (apply) { apply(candleStyle); });
     });
     candleStyleControls.add(applyMode);
+    var removed = false, installed = false;
     if (!original.priceLineColor) series.subscribeDataChanged(updatePriceLine);
     applyMode(candleStyle);
     toolbar.appendChild(select);
+    // 다크 전환·색상 설정 변경: 봉 색을 새로 읽고 고른 표시 방식을 다시 입힌다.
+    onColors(chart, function () {
+      if (!installed) { installed = true; return; }
+      if (removed) return;
+      var mode = applied;
+      Object.assign(original, candleColors());
+      colors.up = original.wickUpColor; colors.down = original.wickDownColor;
+      applied = '';
+      applyMode(mode);
+    });
     return function () {
+      removed = true;
       candleStyleControls.delete(applyMode);
       if (!original.priceLineColor) series.unsubscribeDataChanged(updatePriceLine);
       applyMode('candle');
@@ -1546,6 +1561,7 @@
         ? global.NineUI.chartFill(up) : (up ? '#FAE8E7' : '#E4EDF8');
     }
     var series = chart.addSeries(LWC.CandlestickSeries, options);
+    onColors(chart, function () { if (series.applyOptions) series.applyOptions(candleColors()); });
     if (scaleMargins) series.priceScale().applyOptions({ scaleMargins: scaleMargins });
     series.setData(bars.map(function (d) { return { time: d.date, open: d.open, high: d.high, low: d.low, close: d.close }; }));
     return series;
@@ -1559,6 +1575,8 @@
     for (var k in (extra || {})) o[k] = extra[k];
     var series = chart.addSeries(LWC.LineSeries, o);
     series.setData(points);
+    // 224일선의 기본 색은 라이트 검정·다크 흰색이라 다크 전환 때 바꿔 준다.
+    if (o.color === ma224Color()) onColors(chart, function () { if (series.applyOptions) series.applyOptions({ color: ma224Color() }); });
     return series;
   }
 
@@ -1661,7 +1679,7 @@
       refreshSpikes = function () { spikes = []; bars.forEach(function (d, i) {
         var m = multiples[i];
         if (m == null || m < VOLUME_SPIKE.label) return;
-        spikes.push({ i: i, m: m, time: d.date, color: d.close >= d.open ? '#d24f45' : '#1261c4', text: (Math.round(m * 10) / 10) + '배' });
+        spikes.push({ i: i, m: m, time: d.date, color: tone(d.close >= d.open), text: (Math.round(m * 10) / 10) + '배' });
       }); };
       refreshSpikes();
       function toMarker(c) { return { time: c.time, position: 'aboveBar', shape: 'circle', size: 0, color: c.color, text: c.text }; }
@@ -1720,7 +1738,16 @@
       if (range) chart.timeScale().setVisibleLogicalRange(range);
       if (relabelFn) relabelFn();
     }
+    var drawn = false, destroyed = false;
+    onColors(chart, function () {
+      if (!drawn) { drawn = true; return; }
+      if (destroyed) return;
+      styledVolume.setData(volumeData());
+      if (refreshSpikes) refreshSpikes();
+      if (relabelFn) relabelFn();
+    });
     function destroy() {
+      destroyed = true;
       styledVolume.destroy();
       if (rangeSubscribed && relabelFn) chart.timeScale().unsubscribeVisibleLogicalRangeChange(relabelFn);
       rangeSubscribed = false;
@@ -2061,13 +2088,13 @@
         } else { run = 0; fired = false; }
       }
     }
-    scan('long', 'reverse', function (date) { return { time: date, position: 'aboveBar', color: '#2563eb', shape: 'arrowDown', size: 1, text: '장기 역배열' }; });
-    scan('short', 'forward', function (date) { return { time: date, position: 'belowBar', color: '#dc2626', shape: 'arrowUp', size: 1, text: '단기 정배열' }; });
+    scan('long', 'reverse', function (date) { return { time: date, position: 'aboveBar', color: tone(false), shape: 'arrowDown', size: 1, text: '장기 역배열' }; });
+    scan('short', 'forward', function (date) { return { time: date, position: 'belowBar', color: tone(true), shape: 'arrowUp', size: 1, text: '단기 정배열' }; });
     return out;
   }
 
   var TREND_LABEL = { long: { reverse: '장기 역배열', forward: '장기 정배열', mixed: '장기 혼조' }, short: { forward: '단기 정배열', reverse: '단기 역배열', mixed: '단기 혼조' } };
-  var TREND_COLOR = { long: { reverse: '#2563eb', forward: '#dc2626', mixed: '#8a9099' }, short: { forward: '#dc2626', reverse: '#2563eb', mixed: '#8a9099' } };
+  var TREND_COLOR = { reverse: 'var(--num-down, #1261C4)', forward: 'var(--num-up, #C8372D)', mixed: '#8a9099' };
 
   // 범례·배지 HTML(차트검색·종목분석 공통). 정배열은 빨강, 역배열은 파랑, 혼조는 회색.
   function trendLegendHtml(summary) {
@@ -2075,7 +2102,7 @@
     var parts = [];
     ['long', 'short'].forEach(function (key) {
       var s = summary[key];
-      parts.push(s ? '<span style="color:' + TREND_COLOR[key][s] + '">' + TREND_LABEL[key][s] + '</span>' : '<span style="opacity:.6">' + (key === 'long' ? '장기' : '단기') + ' 데이터 부족</span>');
+      parts.push(s ? '<span style="color:' + TREND_COLOR[s] + '">' + TREND_LABEL[key][s] + '</span>' : '<span style="opacity:.6">' + (key === 'long' ? '장기' : '단기') + ' 데이터 부족</span>');
     });
     var dd = summary.drawdown === null || summary.drawdown === undefined || !isFinite(summary.drawdown) ? '—' : (summary.drawdown >= 0 ? '+' : '') + summary.drawdown.toFixed(1) + '%';
     return '<span style="opacity:.75">추세</span> ' + parts.join(' · ') + '<span style="opacity:.7"> · 250일 고점 대비 <b>' + dd + '</b> (이평 배열, 신호 아님)</span>';
@@ -2096,7 +2123,7 @@
     {key:'month6',label:'6개월',periods:{day:126,week:26,month:6},threshold:9},
     {key:'year1',label:'1년',periods:{day:252,week:52,month:12},threshold:12}
   ] };
-  var REGIME_COLOR={up:CANDLE_UP,down:CANDLE_DOWN,neutral:'#a0a6ad',unknown:'#d8dce1'};
+  var REGIME_COLOR={get up(){return tone(true);},get down(){return tone(false);},neutral:'#a0a6ad',unknown:'#d8dce1'};
   var REGIME_LABEL={up:'상승',down:'하락',neutral:'전환·중립',unknown:'자료 부족'};
   function trendRegimes(bars,timeframe) {
     bars=bars || [];
@@ -2226,7 +2253,7 @@
     (hits || supplyTraceBars(bars)).forEach(function (h) {
       if (h.volumeSurge) markers.push({time:h.date,position:'belowBar',color:SUPPLY_TRACES.color,shape:'circle',size:0.7,text:'거래량 급증'});
       if (h.longMA.length) markers.push({time:h.date,position:'aboveBar',color:'#7950b2',shape:'square',size:0.7,text:h.longMA.map(function (m) { return m.period+' '+m.action; }).join(' · ')});
-      if (h.recoveries.length) markers.push({time:h.date,position:'belowBar',color:CANDLE_UP,shape:'arrowUp',size:0.7,text:'회복 확인'});
+      if (h.recoveries.length) markers.push({time:h.date,position:'belowBar',color:tone(true),shape:'arrowUp',size:0.7,text:'회복 확인'});
     });
     return markers;
   }
@@ -2251,7 +2278,7 @@
       if(x-last<SUPPLY_DISPLAY.minPixels)return false;
       last=x;return true;
     }).map(function(e){return {time:e.date,position:e.type==='longMA'||e.type==='approach'?'aboveBar':'belowBar',
-      color:e.type==='volume'?SUPPLY_TRACES.color:e.type==='recovery'?CANDLE_UP:'#7950b2',
+      color:e.type==='volume'?SUPPLY_TRACES.color:e.type==='recovery'?tone(true):'#7950b2',
       shape:e.type==='volume'?'circle':e.type==='recovery'?'arrowUp':'square',size:.45,text:''};});
   }
   function supplyTraceSummary(bars, hits) {
@@ -2266,7 +2293,7 @@
   }
   function supplyTraceLegendHtml(counts) {
     counts=counts || {volume:0,longMA:0,recovery:0,unavailable:[]};
-    return '<span style="color:#e8590c">● 거래량 급증 '+counts.volume+'</span> · <span style="color:#7950b2">■ 장기선 관찰 '+counts.longMA+'</span> · <span style="color:'+CANDLE_UP+'">▲ 가격 회복 '+counts.recovery+'</span><span style="opacity:.75"> · 일봉 관찰값 · 실제 수급/매집 아님'+(counts.unavailable.length?' · 장기선 자료 부족: '+counts.unavailable.join('/')+'일':'')+'</span>';
+    return '<span style="color:#e8590c">● 거래량 급증 '+counts.volume+'</span> · <span style="color:#7950b2">■ 장기선 관찰 '+counts.longMA+'</span> · <span style="color:'+tone(true)+'">▲ 가격 회복 '+counts.recovery+'</span><span style="opacity:.75"> · 일봉 관찰값 · 실제 수급/매집 아님'+(counts.unavailable.length?' · 장기선 자료 부족: '+counts.unavailable.join('/')+'일':'')+'</span>';
   }
   function supplyEscape(value) { return String(value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function supplyTraceTooltipHtml(h) {
@@ -2276,7 +2303,7 @@
     out+='거래량 '+(h.multiple===null?'—':h.multiple.toFixed(2)+'배')+' (직전 20일 평균)<br>거래대금 '+(h.amount===null?'—':(h.amount/100000000).toFixed(2)+'억원')+' (종가×거래량 대용값)<br>'+h.candle+' · 윗꼬리 '+h.wickPct.toFixed(1)+'% (고저 범위 대비)<br>';
     if(h.volumeSurge && h.wickPct>=SUPPLY_TRACES.upperWickPct)out+='윗꼬리 이후 저점·회복 관찰 시작 (미확인)<br>';
     if(h.longMA.length)out+='<b style="color:#7950b2">■ 장기선 공방</b><br>'+h.longMA.map(function(m){return m.period+'일선 '+m.action+' · '+Math.round(m.ma).toLocaleString()+'원 ('+accSigned(m.distance)+')';}).join('<br>')+'<br>';
-    if(h.recoveries.length)out+='<b style="color:'+CANDLE_UP+'">▲ 회복 확인</b><br>'+h.recoveries.map(function(a){return supplyEscape(a.date)+' 윗꼬리봉 이후 '+a.elapsed+'거래일<br>저점 '+a.low.toLocaleString()+'원 대비 -2% 이내 방어·종가가 고가 '+a.high.toLocaleString()+'원 초과';}).join('<br>')+'<br>';
+    if(h.recoveries.length)out+='<b style="color:'+tone(true)+'">▲ 회복 확인</b><br>'+h.recoveries.map(function(a){return supplyEscape(a.date)+' 윗꼬리봉 이후 '+a.elapsed+'거래일<br>저점 '+a.low.toLocaleString()+'원 대비 -2% 이내 방어·종가가 고가 '+a.high.toLocaleString()+'원 초과';}).join('<br>')+'<br>';
     return out+'<small>일봉 OHLCV 관찰용 · 실제 매집·세력 매수 확정 및 매수 신호 아님<br>진행 중 일봉은 종가 확정 전 변할 수 있음</small>';
   }
   function attachSupplyTraceTooltip(chart, container, bars, hits) {
@@ -2310,7 +2337,7 @@
     if(enabled && holder.container){
       var legend=document.createElement('div');legend.className='nine-trace-legend';
       legend.dataset.study='trace';
-      legend.innerHTML='<span style="color:'+SUPPLY_TRACES.color+'">● 거래량</span> <span style="color:#7950b2">■ 112·224·448선</span> <span style="color:'+CANDLE_UP+'">▲ 고가 재돌파</span>';
+      legend.innerHTML='<span style="color:'+SUPPLY_TRACES.color+'">● 거래량</span> <span style="color:#7950b2">■ 112·224·448선</span> <span style="color:'+tone(true)+'">▲ 고가 재돌파</span>';
       legend.title='일봉 OHLCV 관찰값이며 실제 수급 주체를 뜻하지 않습니다. 장기선은 112/224/448일 단순이동평균입니다. 고가 재돌파는 대량 윗꼬리봉 이후 저점 방어와 그 봉의 고가를 종가로 다시 넘긴 관찰값이며, 장기선 회복과 다릅니다.'+(mode==='important'?' 중요 모드는 검증 통과 유형만 표시하며 현재 통과 유형은 없습니다.':'');
       legend.style.cssText='position:absolute;z-index:8;left:8px;right:76px;font-size:11px;line-height:1.5;white-space:normal;';
       holder.container.appendChild(legend);
@@ -2484,7 +2511,7 @@
     SUPPLY_TRACES: SUPPLY_TRACES, supplyTraceBars: supplyTraceBars, supplyTraceMarkers: supplyTraceMarkers, supplyTraceSummary: supplyTraceSummary, supplyTraceLegendHtml: supplyTraceLegendHtml, supplyTraceTooltipHtml: supplyTraceTooltipHtml, attachSupplyTraceTooltip: attachSupplyTraceTooltip, setSupplyTraceMarkers: setSupplyTraceMarkers,
     VERSION: VERSION, ROOT: ROOT, LWC_URL: LWC_URL,
     captureChartCanvas: captureChartCanvas, captureFileName: captureFileName, saveChartPng: saveChartPng, copyChartPng: copyChartPng, wireChartCaptureButtons: wireChartCaptureButtons,
-    CANDLE_UP: CANDLE_UP, CANDLE_DOWN: CANDLE_DOWN, ICHIMOKU: ICHIMOKU,
+    get CANDLE_UP() { return tone(true); }, get CANDLE_DOWN() { return tone(false); }, ICHIMOKU: ICHIMOKU,
     ICHIMOKU_CLOUD_FILL: ICHIMOKU_CLOUD_FILL, ICHIMOKU_BORDER_COLOR: ICHIMOKU_BORDER_COLOR,
     loadLibrary: loadLibrary, loadModule: loadModule, moduleUrl: moduleUrl, ready: ready, prefetch: prefetch,
     isDark: isDark, themeColors: themeColors, chartOptions: chartOptions, themeUpdateOptions: themeUpdateOptions, profiles: PROFILES,

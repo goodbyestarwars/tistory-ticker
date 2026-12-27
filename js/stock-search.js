@@ -1439,10 +1439,9 @@
         isDrawing:function () { return !!(indexDrawingCtl && indexDrawingCtl.mode()); }
       }));
       var series = indexChart.addSeries(LWC.CandlestickSeries, {
-        upColor: '#d24f45', downColor: '#1261c4', borderVisible: false,
-        wickUpColor: '#d24f45', wickDownColor: '#1261c4',
         priceLineStyle: LWC.LineStyle.Solid
       });
+      global.NineUI.onChartColors(indexChart, function () { series.applyOptions(global.NineUI.candleColors()); });   // 종목 차트와 같은 봉 색
       indexSeries = series;
       series.setData(bars.map(function (bar) {
         return { time: bar.date, open: bar.open, high: bar.high, low: bar.low, close: bar.close };
@@ -1508,7 +1507,8 @@
       indexVolumeUpdate();
       if (indexStudies.rsi || indexStudies.divergence) {
         var rsiValues = stockRsi(bars);
-        var rsi = indexChart.addSeries(LWC.LineSeries, { color: dark ? '#f1f4f8' : '#333333', lineWidth: 2, lastValueVisible: false, priceLineVisible: false }, volumePane ? 2 : 1);
+        var rsi = indexChart.addSeries(LWC.LineSeries, { color: global.NineUI.chartTone('ink'), lineWidth: 2, lastValueVisible: false, priceLineVisible: false }, volumePane ? 2 : 1);
+        global.NineUI.onChartColors(indexChart, function () { rsi.applyOptions({ color: global.NineUI.chartTone('ink') }); });   // 다크 전환 때도 보이게
         rsi.setData(bars.map(function (bar, i) { return rsiValues[i] == null ? null : { time: bar.date, value: rsiValues[i] }; }).filter(Boolean));
         [30, 50, 70].forEach(function (value) { rsi.createPriceLine({ price: value, color: '#9ca3af', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: false }); });
         sizeStockChartPanes(indexChart.panes(), 440, false);
@@ -2714,8 +2714,8 @@
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, width, height);
       var dark = document.documentElement.classList.contains('dark');
-      var red = dark ? 'rgba(210,79,69,0.28)' : 'rgba(210,79,69,0.22)';
-      var blue = dark ? 'rgba(18,97,196,0.28)' : 'rgba(18,97,196,0.18)';
+      var red = 'rgba(' + global.NineUI.chartToneRgb('up', true) + (dark ? ',0.28)' : ',0.22)');
+      var blue = 'rgba(' + global.NineUI.chartToneRgb('down', true) + (dark ? ',0.28)' : ',0.18)');
       var y70Absolute = rsiTop + y70;
       var y30Absolute = rsiTop + y30;
       var timeScale = chart.timeScale();
@@ -3601,7 +3601,7 @@
           if (el) el.textContent = core.waveBandLegend(band);
         } });
         var waveLast = minuteWaveBand.band && minuteWaveBand.band.last;
-        priceLegendHtml.push('<span data-study="waveband" data-wave-band-legend style="color:' + (waveLast && (waveLast.leg ? waveLast.leg.kind === 'down' : waveLast.dir < 0) ? '#1261c4' : '#d24f45') + '">' + escapeHtml(core.waveBandLegend(minuteWaveBand.band)) + '</span>');
+        priceLegendHtml.push('<span data-study="waveband" data-wave-band-legend style="color:' + (waveLast && (waveLast.leg ? waveLast.leg.kind === 'down' : waveLast.dir < 0) ? 'var(--num-down)' : 'var(--num-up)') + '">' + escapeHtml(core.waveBandLegend(minuteWaveBand.band)) + '</span>');
       }
 
       // futureBarTimes가 분봉 간격을 모르는 채로 하루씩 미래 날짜를 만들어버리므로
@@ -3713,10 +3713,11 @@
         // 첨부 화면과 같은 RSI(14) 검정 단일선. 색상은 50 기준으로 나누지 않고,
         // 과매수·과매도 구간만 선과 70/30 기준선 사이를 배경으로 강조한다.
         rsiSeries = chart.addSeries(LWC.LineSeries, {
-          color: '#333333', lineWidth: 2, lastValueVisible: false, priceLineVisible: false,
+          color: global.NineUI.chartTone('ink'), lineWidth: 2, lastValueVisible: false, priceLineVisible: false,
           crosshairMarkerVisible: false,
           priceFormat: { type: 'custom', minMove: 0.1, formatter: function (v) { return Number(v).toFixed(1); } }
         }, 2);
+        global.NineUI.onChartColors(chart, function () { rsiSeries.applyOptions({ color: global.NineUI.chartTone('ink') }); });   // 다크 전환 때도 보이게
         rsiSeries.setData(bars.map(function (bar, index) {
           return rsiValues[index] == null ? null : { time: bar.date, value: rsiValues[index] };
         }).filter(Boolean));

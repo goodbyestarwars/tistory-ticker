@@ -4971,6 +4971,9 @@ html.dark .post-single-body [style*="color: blue" i],
 html.dark .post-single-body [style*="rgb(0, 0, 255)" i] {
   color: var(--dk-down) !important;
 }
+/* 이동평균선 범례는 선을 구분하는 고정 색이라 색상 설정의 상승·하락 색을 따라가지 않는다(어두운 바탕에서 읽히는 밝기만 맞춘다). */
+html.dark .post-single-body [data-line-key][style*="d24f45" i] { color: #E8A39E !important; }
+html.dark .post-single-body [data-line-key][style*="1261c4" i] { color: #86AEE1 !important; }
 /* h2/h3/굵은 글씨는 본문과 색을 다르게 주지 않고(2색 체계 유지) 굵기·크기만으로 위계를
    구분한다 - 이미 폰트 크기/굵기가 다르므로 색 없이도 구분됨(빨강/초록/주황/보라 등
    인라인 색이 이미 지정된 굵은 글씨는 아래 색상 예외 규칙이 더 specificity가 높아 그대로 유지됨). */

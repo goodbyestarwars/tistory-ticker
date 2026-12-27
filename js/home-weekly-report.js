@@ -89,8 +89,8 @@
   // 이기므로 CSS가 도착하면 그대로 덮인다).
   function strokeAttr(className, flatColor) {
     var name = String(className || '');
-    if (name.indexOf('is-up') !== -1) return '#d24f45';
-    if (name.indexOf('is-down') !== -1) return '#1261c4';
+    if (name.indexOf('is-up') !== -1) return 'var(--num-up, #C8372D)';
+    if (name.indexOf('is-down') !== -1) return 'var(--num-down, #1261C4)';
     return flatColor;
   }
   // 2026-10-03 빛 규칙 시범(사용자: "그래프 주위로 색감이 퍼지는 효과"): 선 아래 방향색 면(위에서 아래로 옅어짐)
@@ -644,8 +644,8 @@
     { key: 'us', label: '미국', symbols: ['NASDAQ_INDEX', 'SP500_INDEX'] }
   ];
   var PILL_TONES = {
-    up: ['#ff8a80', '#e0443a', '#9c1f18'],
-    down: ['#6fa8ff', '#1f6fe0', '#0b3b86'],
+    up: ['color-mix(in srgb, var(--num-up, #C8372D) 60%, #fff)', 'var(--num-up, #C8372D)', 'color-mix(in srgb, var(--num-up, #C8372D) 70%, #000)'],
+    down: ['color-mix(in srgb, var(--num-down, #1261C4) 60%, #fff)', 'var(--num-down, #1261C4)', 'color-mix(in srgb, var(--num-down, #1261C4) 70%, #000)'],
     flat: ['#d0d5dd', '#98a2b3', '#667085']
   };
   // 반짝이 입자 위치(반쪽 기준 0~1 좌표, 고정값이라 매번 같은 그림)
@@ -687,7 +687,7 @@
     markets.forEach(function (row) {
       row.changes = days.map(function (d) { return row.byDate[d.day] ? average(row.byDate[d.day]) : null; });
     });
-    var UP = '#d24f45', DOWN = '#1261c4';
+    var UP = 'var(--num-up, #C8372D)', DOWN = 'var(--num-down, #1261C4)';
     var id = 'hwrPill' + (++pulseSeq);
     var W = 168, H = 64, X = 6, Y = 8, PW = 156, PH = 46, R = 23, half = PW / 2;
     var byKey = {};

@@ -19,7 +19,7 @@
   'use strict';
   if (global.IndicatorBoard) return;
 
-  var UP = '#d24f45', DOWN = '#1261c4';
+  var UP = 'var(--num-up, #C8372D)', DOWN = 'var(--num-down, #1261C4)';   // 관리자 '색상 설정'의 상승·하락 색
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var DEFAULT_RANGES = [{ key: '1m', label: '1개월', days: 31 }, { key: '3m', label: '3개월', days: 92 }, { key: '1y', label: '1년', days: 366 }];
   var SEQ = 0;

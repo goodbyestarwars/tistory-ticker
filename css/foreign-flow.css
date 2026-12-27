@@ -2692,7 +2692,7 @@ html.dark #foreign-flow .ff-view-tab.ui-btn-tab.active {
 #foreign-flow .ff-sim-bench { fill: none; stroke: var(--nc-mute, #8A8F98); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; opacity: .95; }
 #foreign-flow .ff-sim-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 2px 0; font-size: 12px; color: var(--nc-sub, #656A75); }
 #foreign-flow .ff-sim-legend i { display: inline-block; width: 16px; height: 3px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
-#foreign-flow .ff-sim-legend-stock { background: linear-gradient(90deg, #d24f45 50%, #1261c4 50%); height: 2px !important; }
+#foreign-flow .ff-sim-legend-stock { background: linear-gradient(90deg, var(--num-up) 50%, var(--num-down) 50%); height: 2px !important; }
 #foreign-flow .ff-sim-legend-bench { background: #8b95a5; }
 
 /* ── 종목분석 2주 스윙 판정 재디자인 + 방향 글자색 (2026-10-04) ──
@@ -3319,7 +3319,7 @@ html.dark #foreign-flow .ff-own-change.is-down { color: var(--nd-down, #86AEE1);
 #foreign-flow .ff-val-dot.is-per { fill:var(--soft-accent,#075759); }
 #foreign-flow .ff-val-dot.is-pbr { fill:var(--nc-warn, #B45309); }
 #foreign-flow .ff-val-legend { display:flex; gap:12px; margin:0 0 4px; font-size:11.5px; color:var(--nc-mute, #8A8F98); }
-#foreign-flow .ff-val-legend span::before { content:''; display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%; background:#d24f45; }
+#foreign-flow .ff-val-legend span::before { content:''; display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%; background:var(--num-up); }
 #foreign-flow .ff-val-legend .is-per::before { background:var(--soft-accent,#075759); }
 #foreign-flow .ff-val-legend .is-pbr::before { background:#c58b6b; }
 html.dark #foreign-flow .ff-val-grid { stroke:var(--dk-line); }

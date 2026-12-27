@@ -45,9 +45,9 @@
 
   var CHART_H = 420;
 
-  var SUPPORT_COLOR = '#d24f45';
-  var RESIST_COLOR = '#1261c4';
   var SIGNAL_COLOR = '#ec4899';
+  // 근거선·표시의 빨강·파랑은 관리자 '색상 설정'의 상승·하락 색이다(NineUI.chartTone).
+  function tone(key) { return global.NineUI.chartTone(key); }
   // 실시간 시세 차트와 같은 가격 이동평균선 규격.
   var MA_COLORS = { ma5: '#d24f45', ma20: '#1261c4', ma60: '#0ca678' };
   var MA240_COLOR = '#8b5cf6';
@@ -2319,18 +2319,19 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     var has = {};
     daily.forEach(function (d) { has[d.date] = true; });
     var markers = [];
-    if (t.breakout_date && has[t.breakout_date]) markers.push({ time: t.breakout_date, position: 'aboveBar', color: '#d24f45', shape: 'arrowUp', text: '돌파' });
-    if (t.status === 'FAILED' && t.closed_date && has[t.closed_date]) markers.push({ time: t.closed_date, position: 'aboveBar', color: '#1261c4', shape: 'arrowDown', text: '실패' });
-    if (t.status === 'BREAKOUT_CONFIRMED' && t.closed_date && has[t.closed_date]) markers.push({ time: t.closed_date, position: 'aboveBar', color: '#d24f45', shape: 'circle', text: '유지' });
+    if (t.breakout_date && has[t.breakout_date]) markers.push({ time: t.breakout_date, position: 'aboveBar', color: tone('up'), shape: 'arrowUp', text: '돌파' });
+    if (t.status === 'FAILED' && t.closed_date && has[t.closed_date]) markers.push({ time: t.closed_date, position: 'aboveBar', color: tone('down'), shape: 'arrowDown', text: '실패' });
+    if (t.status === 'BREAKOUT_CONFIRMED' && t.closed_date && has[t.closed_date]) markers.push({ time: t.closed_date, position: 'aboveBar', color: tone('up'), shape: 'circle', text: '유지' });
     if (t.status === 'EXPIRED' && t.closed_date && has[t.closed_date]) markers.push({ time: t.closed_date, position: 'aboveBar', color: '#64748b', shape: 'square', text: '만료' });
     markers.sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
-    if (markers.length) LWC.createSeriesMarkers(series, markers);
+    if (markers.length) addToneMarkers(LWC, series, markers);
     function line(price, color, title) {
       if (price == null || !isFinite(Number(price))) return;
-      series.createPriceLine({ price: Number(price), color: color, lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: title });
+      var drawn = series.createPriceLine({ price: Number(price), color: color, lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: title });
+      global.NineUI.followTone(psLwcChart, color, function (next) { drawn.applyOptions({ color: next }); });
     }
-    line(t.initial_support, '#1261c4', '포착 지지');
-    line(t.initial_resistance, '#d24f45', '포착 저항');
+    line(t.initial_support, tone('down'), '포착 지지');
+    line(t.initial_resistance, tone('up'), '포착 저항');
   }
 
   // ---- 가격 시점 구분: 스캔 시점 스냅샷 vs 지금 ----
@@ -3086,17 +3087,17 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
   }
 
   function psThemeOptions() {
-    var dark = document.documentElement.classList.contains('dark');
+    var line = tone('line');
     return {
       // TODO: attributionLogo:false는 Apache 2.0 라이선스상 NOTICE 고지+tradingview.com
       // 링크를 사이트 어딘가에 별도로 넣어야 함(사용자가 나중에 문서 만들 예정, 아직 미작성).
-      layout: { background: { color: 'transparent' }, textColor: dark ? '#a6b5c5' : '#555', attributionLogo: false },
+      layout: { background: { color: 'transparent' }, textColor: tone('sub'), attributionLogo: false },
       grid: {
-        vertLines: { color: dark ? '#37424e' : '#eee' },
-        horzLines: { color: dark ? '#37424e' : '#eee' }
+        vertLines: { color: line },
+        horzLines: { color: line }
       },
-      rightPriceScale: { borderColor: dark ? '#37424e' : '#ddd' },
-      timeScale: { borderColor: dark ? '#37424e' : '#ddd' }
+      rightPriceScale: { borderColor: line },
+      timeScale: { borderColor: line }
     };
   }
 
@@ -3173,7 +3174,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         addMaLine(chart, daily, 240, MA240_COLOR);
       } else if (pattern === 'gongpasan') {
         // 파란점선(엔벨로프 상단 = 46일선*1.12)을 목표가 참고선으로 추가한다.
-        addEnvelopeLine(chart, daily, 46, 1.12, RESIST_COLOR);
+        addEnvelopeLine(chart, daily, 46, 1.12, tone('down'));
       }
 
       if (typeof pattern === 'string' && pattern.indexOf('shape:') === 0) {
@@ -3189,9 +3190,10 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       addDetectionMarkers(chart, candleSeries, daily, currentDetailItem);
       var levels = expectedLevels(currentDetailItem && currentDetailItem.price);
       if (levels) {
-        // 예상 손절선·익절선은 봉보다 조금 진한 상승/하락 색을 쓰고(2026-12-25 사용자 지시), 화면 밖으로 밀리지 않게 축 범위에 함께 넣는다.
-        [[levels.stop, '#4f86cf', '예상 손절'], [levels.take, '#d96a62', '예상 익절']].forEach(function (x) {
-          if (x[0]) candleSeries.createPriceLine({ price: x[0], color: x[1], lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: x[2] });
+        // 예상 손절선·익절선은 봉보다 진한 상승/하락 색을 쓰고(2026-12-25 사용자 지시), 화면 밖으로 밀리지 않게 축 범위에 함께 넣는다.
+        [[levels.stop, tone('down'), '예상 손절'], [levels.take, tone('up'), '예상 익절']].forEach(function (x) {
+          var drawn = x[0] && candleSeries.createPriceLine({ price: x[0], color: x[1], lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: x[2] });
+          if (drawn) global.NineUI.followTone(chart, x[1], function (next) { drawn.applyOptions({ color: next }); });
         });
         var guide = chart.addSeries(LWC.LineSeries, { visible: true, lineVisible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
           autoscaleInfoProvider: function () { return { priceRange: { minValue: levels.stop, maxValue: levels.take || levels.stop } }; } });
@@ -3252,10 +3254,23 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       if (i >= period - 1) pts.push({ time: daily[i].date, value: (sum / period) * mult });
     }
     if (pts.length < 2) return;
-    chart.addSeries(global.LightweightCharts.LineSeries, {
+    var series = chart.addSeries(global.LightweightCharts.LineSeries, {
       color: color, lineWidth: 1, lineStyle: global.LightweightCharts.LineStyle.Dashed,
       priceLineVisible: false, lastValueVisible: false
-    }).setData(pts);
+    });
+    series.setData(pts);
+    global.NineUI.followTone(chart, color, function (next) { series.applyOptions({ color: next }); });
+  }
+
+  // 표시(점·화살표)도 다크 전환·색상 설정 변경을 따라가게 한다.
+  function addToneMarkers(LWC, series, markers) {
+    var plugin = LWC.createSeriesMarkers(series, markers);
+    markers.forEach(function (m, i) {
+      global.NineUI.followTone(psLwcChart, m.color, function (next) {
+        markers[i] = mergeOptions(markers[i], { color: next });
+        plugin.setMarkers(markers);
+      });
+    });
   }
 
   // 패턴별 지지/저항선 + 스윙 포인트 dot + 확인(signal) 지점을 라인 시리즈/마커로 오버레이.
@@ -3295,12 +3310,14 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         .map(function (p) { return { time: p.date, value: p.price }; });
       if (data.length < 2) return;
       var o = opts || {};
-      chart.addSeries(LWC.LineSeries, {
+      var series = chart.addSeries(LWC.LineSeries, {
         color: color,
         lineWidth: 4,
         lineStyle: LWC.LineStyle.Solid,
         priceLineVisible: false, lastValueVisible: false
-      }).setData(data);
+      });
+      series.setData(data);
+      global.NineUI.followTone(chart, color, function (next) { series.applyOptions({ color: next }); });
     }
     // fromDate를 주면 그 지점부터 마지막 캔들까지만 수평선을 그림(패턴 구간만 강조, 전체 폭 X)
     function addHLine(price, fromDate, color) {
@@ -3324,10 +3341,10 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       // 패턴이 이미 끝난 게 아니라 지금도 진행 중임을 보여주기 위함
       var lows = detail.low_swings_display || detail.low_swings || [];
       var highs = detail.high_swings || [];
-      addLine(lows, SUPPORT_COLOR, { bold: true });
-      addLine(highs, RESIST_COLOR, { bold: true });
-      (detail.low_swings || []).forEach(function (p) { addDot(p, SUPPORT_COLOR, 'belowBar'); });
-      highs.forEach(function (p) { addDot(p, RESIST_COLOR, 'aboveBar'); });
+      addLine(lows, tone('up'), { bold: true });
+      addLine(highs, tone('down'), { bold: true });
+      (detail.low_swings || []).forEach(function (p) { addDot(p, tone('up'), 'belowBar'); });
+      highs.forEach(function (p) { addDot(p, tone('down'), 'aboveBar'); });
       if (detail.signal) addSignal(detail.signal); // 오늘(현재가) - 항상 최근 봉 기준
     } else if (pattern === 'doubleBottom') {
       // 왼쪽 고점(leftPeak) -> 저점1 -> 넥라인(중간 반등 고점) -> 저점2 -> 현재가 순서로 이어야
@@ -3338,11 +3355,11 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         if (detail.leftPeak) dbPoints.push(detail.leftPeak);
         dbPoints.push(detail.low1, detail.neckline, detail.low2);
         if (detail.current) dbPoints.push(detail.current);
-        addLine(dbPoints, SUPPORT_COLOR, { bold: true });
-        addHLine(detail.neckline.price, detail.low1.date, RESIST_COLOR);
-        addDot(detail.low1, SUPPORT_COLOR, 'belowBar', 1.8);
-        addDot(detail.low2, SUPPORT_COLOR, 'belowBar', 1.8);
-        addDot(detail.neckline, RESIST_COLOR, 'aboveBar', 1.5);
+        addLine(dbPoints, tone('up'), { bold: true });
+        addHLine(detail.neckline.price, detail.low1.date, tone('down'));
+        addDot(detail.low1, tone('up'), 'belowBar', 1.8);
+        addDot(detail.low2, tone('up'), 'belowBar', 1.8);
+        addDot(detail.neckline, tone('down'), 'aboveBar', 1.5);
         if (detail.signal) addSignal(detail.signal);
       }
     } else if (pattern === 'invHeadShoulders') {
@@ -3350,63 +3367,63 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       var seq = [detail.left_shoulder, detail.left_peak, detail.head, detail.right_peak, detail.right_shoulder];
       if (seq.every(function (p) { return !!p; })) {
         if (detail.current) seq.push(detail.current);
-        addLine(seq, SUPPORT_COLOR, { bold: true });
+        addLine(seq, tone('up'), { bold: true });
         // 2026-10-04: 넥라인은 N1(좌어깨~머리 고점)과 N2(머리~우어깨 고점)를 잇는 기울어진 실제 계산선을 오늘까지 연장해 그린다
         if (Array.isArray(detail.neckline_line) && detail.neckline_line.length === 2) {
-          addLine(detail.neckline_line, RESIST_COLOR, { bold: true });
+          addLine(detail.neckline_line, tone('down'), { bold: true });
         } else {
-          addHLine(detail.neckline.price, detail.left_shoulder.date, RESIST_COLOR);
+          addHLine(detail.neckline.price, detail.left_shoulder.date, tone('down'));
         }
-        ['left_shoulder', 'head', 'right_shoulder'].forEach(function (k) { addDot(detail[k], SUPPORT_COLOR, 'belowBar', 1.8); });
-        ['left_peak', 'right_peak'].forEach(function (k) { addDot(detail[k], RESIST_COLOR, 'aboveBar', 1.4); });
+        ['left_shoulder', 'head', 'right_shoulder'].forEach(function (k) { addDot(detail[k], tone('up'), 'belowBar', 1.8); });
+        ['left_peak', 'right_peak'].forEach(function (k) { addDot(detail[k], tone('down'), 'aboveBar', 1.4); });
         if (detail.signal) addSignal(detail.signal);
       }
     } else if (pattern === 'boxRangeLow') {
       var boxLows = detail.low_swings || [];
       var boxHighs = detail.high_swings || [];
-      if (detail.support != null) addHLine(detail.support, boxLows[0] && boxLows[0].date, SUPPORT_COLOR);
-      if (detail.resistance != null) addHLine(detail.resistance, boxHighs[0] && boxHighs[0].date, RESIST_COLOR);
-      boxLows.forEach(function (p) { addDot(p, SUPPORT_COLOR, 'belowBar'); });
-      boxHighs.forEach(function (p) { addDot(p, RESIST_COLOR, 'aboveBar'); });
+      if (detail.support != null) addHLine(detail.support, boxLows[0] && boxLows[0].date, tone('up'));
+      if (detail.resistance != null) addHLine(detail.resistance, boxHighs[0] && boxHighs[0].date, tone('down'));
+      boxLows.forEach(function (p) { addDot(p, tone('up'), 'belowBar'); });
+      boxHighs.forEach(function (p) { addDot(p, tone('down'), 'aboveBar'); });
       if (detail.signal) addSignal(detail.signal); // 현재가(박스 하단 근접 지점)
     } else if (pattern === 'shortTermMaBreakout') {
       // trendline은 [스윙 고점 시작점, 오늘 지점까지 연장된 저항선] 2점 - 그대로 이으면
       // 참고 그림의 검은 하락 추세선이 된다. 5일선은 위 공통 이평선 렌더링에서 이미 그린다.
       if (Array.isArray(detail.trendline) && detail.trendline.length === 2) {
-        addLine(detail.trendline, RESIST_COLOR, { bold: true });
+        addLine(detail.trendline, tone('down'), { bold: true });
       }
-      (detail.high_swings || []).forEach(function (p) { addDot(p, RESIST_COLOR, 'aboveBar', 1.8); }); // H1·H2 스윙 고점
+      (detail.high_swings || []).forEach(function (p) { addDot(p, tone('down'), 'aboveBar', 1.8); }); // H1·H2 스윙 고점
       if (detail.signal) addSignal(detail.signal);   // 오늘 종가 돌파 위치
     } else if (pattern === 'maCloudBreakout') {
       // 구름 자체는 일목 오버레이(기본 켜짐)로, 224일선은 공통 이평선으로 그린다. 여기서는 오늘 구름 상·하단 기준선과 돌파일을 표시한다.
       if (detail.cloud) {
         var mcFrom = daily[Math.max(0, daily.length - 60)] && daily[Math.max(0, daily.length - 60)].date;
-        addHLine(detail.cloud.top, mcFrom, RESIST_COLOR);
-        addHLine(detail.cloud.bottom, mcFrom, SUPPORT_COLOR);
+        addHLine(detail.cloud.top, mcFrom, tone('down'));
+        addHLine(detail.cloud.bottom, mcFrom, tone('up'));
       }
-      if (detail.breakoutDate) addDot({ date: detail.breakoutDate, price: (daily.filter(function (d) { return d.date === detail.breakoutDate; })[0] || {}).high }, RESIST_COLOR, 'aboveBar', 1.8);
+      if (detail.breakoutDate) addDot({ date: detail.breakoutDate, price: (daily.filter(function (d) { return d.date === detail.breakoutDate; })[0] || {}).high }, tone('down'), 'aboveBar', 1.8);
       if (detail.signal) addSignal(detail.signal);
     } else if (typeof pattern === 'string' && pattern.indexOf('shape:') === 0) {
       (detail.lines || []).forEach(function (line) {
-        addLine(line.points, line.tone === 'resistance' ? RESIST_COLOR : SUPPORT_COLOR);
+        addLine(line.points, line.tone === 'resistance' ? tone('down') : tone('up'));
       });
     } else if (pattern === 'pullback') {
       // 상승 시작(저점) -> 고점 -> 현재가(조정 중) 순서로 이어 "얼마나 올랐다가 얼마나
       // 눌렸는지"를 한눈에 보여준다. 이평선은 addMaLine으로 배경에 이미 그림.
       if (detail.rise_start && detail.peak && detail.current) {
-        addLine([detail.rise_start, detail.peak, detail.current], SUPPORT_COLOR, { bold: true });
-        addDot(detail.rise_start, SUPPORT_COLOR, 'belowBar');
-        addDot(detail.peak, RESIST_COLOR, 'aboveBar');
+        addLine([detail.rise_start, detail.peak, detail.current], tone('up'), { bold: true });
+        addDot(detail.rise_start, tone('up'), 'belowBar');
+        addDot(detail.peak, tone('down'), 'aboveBar');
         addSignal(detail.current);
       }
     } else if (pattern === 'firstPullbackBreakout') {
-      addLine([detail.rise_start, detail.peak, detail.pullback_low, detail.signal], SUPPORT_COLOR, { bold: true });
+      addLine([detail.rise_start, detail.peak, detail.pullback_low, detail.signal], tone('up'), { bold: true });
       if (detail.pullback_low) {
-        addHLine(detail.resistance, detail.pullback_low.date, RESIST_COLOR);
-        addHLine(detail.support, detail.pullback_low.date, SUPPORT_COLOR);
-        addDot(detail.pullback_low, SUPPORT_COLOR, 'belowBar');
+        addHLine(detail.resistance, detail.pullback_low.date, tone('down'));
+        addHLine(detail.support, detail.pullback_low.date, tone('up'));
+        addDot(detail.pullback_low, tone('up'), 'belowBar');
       }
-      if (detail.peak) addDot(detail.peak, RESIST_COLOR, 'aboveBar');
+      if (detail.peak) addDot(detail.peak, tone('down'), 'aboveBar');
       if (detail.signal) addSignal(detail.signal);
     } else if (pattern === 'openingGap') {
       if (detail.signal) addSignal(detail.signal);
@@ -3426,16 +3443,16 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       if (detail.signal) addSignal(detail.signal);
     } else if (pattern === 'gongpasan') {
       // 진행 순서가 보이도록: 바닥 박스(고·저) -> 매집봉 -> 돌파봉·돌파 레벨 -> 첫 눌림(오늘). 20일선·5일선은 공통 이평선으로 이미 그린다.
-      if (detail.baseHigh != null) addHLine(detail.baseHigh, detail.accumulationDate || detail.breakoutDate, RESIST_COLOR);
-      if (detail.baseLow != null) addHLine(detail.baseLow, detail.accumulationDate || detail.breakoutDate, SUPPORT_COLOR);
-      if (detail.breakoutLevel != null && detail.breakoutDate) addHLine(detail.breakoutLevel, detail.breakoutDate, RESIST_COLOR);
+      if (detail.baseHigh != null) addHLine(detail.baseHigh, detail.accumulationDate || detail.breakoutDate, tone('down'));
+      if (detail.baseLow != null) addHLine(detail.baseLow, detail.accumulationDate || detail.breakoutDate, tone('up'));
+      if (detail.breakoutLevel != null && detail.breakoutDate) addHLine(detail.breakoutLevel, detail.breakoutDate, tone('down'));
       function gpBar(date) { return daily.filter(function (d) { return d.date === date; })[0]; }
-      if (detail.accumulationDate && gpBar(detail.accumulationDate)) addDot({ date: detail.accumulationDate, price: gpBar(detail.accumulationDate).low }, SUPPORT_COLOR, 'belowBar', 1.6);
-      if (detail.breakoutDate && gpBar(detail.breakoutDate)) addDot({ date: detail.breakoutDate, price: gpBar(detail.breakoutDate).high }, RESIST_COLOR, 'aboveBar', 1.8);
+      if (detail.accumulationDate && gpBar(detail.accumulationDate)) addDot({ date: detail.accumulationDate, price: gpBar(detail.accumulationDate).low }, tone('up'), 'belowBar', 1.6);
+      if (detail.breakoutDate && gpBar(detail.breakoutDate)) addDot({ date: detail.breakoutDate, price: gpBar(detail.breakoutDate).high }, tone('down'), 'aboveBar', 1.8);
       if (detail.signal) addSignal(detail.signal); // 눌림목 매수 타점(오돌이 돌파 자체가 아님)
     }
 
-    if (markers.length) LWC.createSeriesMarkers(candleSeries, markers);
+    if (markers.length) addToneMarkers(LWC, candleSeries, markers);
   }
 
   // ---- 유틸 ----

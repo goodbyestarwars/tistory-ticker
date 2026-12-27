@@ -553,9 +553,10 @@ html.dark #pattern-scan .ps-horizon-tab.active { background: var(--dk-text); col
 #pattern-scan .ps-ma-legend-item { display: inline-flex; align-items: center; gap: 5px; }
 #pattern-scan .ps-ma-legend-item i { display: inline-block; width: 18px; height: 2px; border-radius: 99px; background: currentColor; }
 #pattern-scan .ps-ma-legend-item b { font-weight: 600; }
-#pattern-scan .ps-ma5 { color: var(--num-up); }
-#pattern-scan .ps-ma20 { color: var(--num-down); }
-#pattern-scan .ps-ma60 { color: var(--nc-ok, #1A7F4B); }
+/* 이동평균선 표시는 차트의 선 색(js/pattern-scan.js MA_COLORS)과 같게 둔다. 상승·하락 색을 바꿔도 따라 바뀌지 않는다. */
+#pattern-scan .ps-ma5 i { background: #d24f45; }
+#pattern-scan .ps-ma20 i { background: #1261c4; }
+#pattern-scan .ps-ma60 i { background: #0ca678; }
 #pattern-scan .ps-ma224 { color: var(--nc-strong, #1C2827); }
 
 /* TradingView Lightweight Charts 캔버스 - autoSize로 컨테이너 폭에 맞춰 그려서

@@ -50,9 +50,9 @@ class TrendStateTest(unittest.TestCase):
         for time, text, color, pos in res['markers']:
             by_text.setdefault(text, []).append((time, color, pos))
         self.assertEqual(len(by_text['장기 역배열']), 1)                      # 하락 내내 한 번만(상태 유지 중 반복 안 함)
-        self.assertEqual(by_text['장기 역배열'][0][1:], ('#2563eb', 'aboveBar'))
+        self.assertEqual(by_text['장기 역배열'][0][1:], ('#1261C4', 'aboveBar'))
         for _, color, pos in by_text['단기 정배열']:
-            self.assertEqual((color, pos), ('#dc2626', 'belowBar'))
+            self.assertEqual((color, pos), ('#C8372D', 'belowBar'))
         self.assertGreaterEqual(len(by_text['단기 정배열']), 1)
 
     def test_markers_use_only_bars_through_the_marker_date(self):
@@ -64,7 +64,7 @@ class TrendStateTest(unittest.TestCase):
 
     def test_legend_text_and_colors(self):
         res = run_cli([1000 - 2 * i for i in range(280)] + [440 + 3 * k for k in range(1, 21)])
-        for needle in ('장기 역배열', '단기 정배열', '#2563eb', '#dc2626', '250일 고점 대비', '신호 아님'):
+        for needle in ('장기 역배열', '단기 정배열', 'var(--num-down', 'var(--num-up', '250일 고점 대비', '신호 아님'):
             self.assertIn(needle, res['legend'])
 
     def test_both_screens_wire_the_same_option(self):

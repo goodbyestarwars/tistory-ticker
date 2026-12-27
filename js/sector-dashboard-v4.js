@@ -332,9 +332,9 @@
       var rate = t.data.changeRate;
       var intensity = Math.min(Math.abs(rate) / 5, 1);
       var bg = rate > 0
-        ? 'rgba(210, 79, 69, ' + (0.12 + intensity * 0.7).toFixed(2) + ')'
+        ? 'color-mix(in srgb, var(--num-up) ' + Math.round(12 + intensity * 70) + '%, transparent)'
         : rate < 0
-          ? 'rgba(18, 97, 196, ' + (0.12 + intensity * 0.7).toFixed(2) + ')'
+          ? 'color-mix(in srgb, var(--num-down) ' + Math.round(12 + intensity * 70) + '%, transparent)'
           : 'rgba(156, 163, 175, 0.2)';
       // The site heatmap palette follows the lighter US cap tiles. Keep the
       // original inline background as a fallback on pages without that CSS.

@@ -2129,7 +2129,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIn("rsiSeries.priceToCoordinate(30)", source)
         self.assertIn("function stockRsi(bars)", source)
         self.assertNotIn("function stockRsiMacd", source)
-        self.assertIn("color: '#333333', lineWidth: 2", source)
+        self.assertIn("color: global.NineUI.chartTone('ink'), lineWidth: 2", source)
         self.assertIn("lastValueVisible: false, priceLineVisible: false", source)
         self.assertNotIn("title: 'RSI(14)'", source)
         # 2026-11-01 낡은 단언 제거(assertNotIn): price: 50 - 이후 변경으로 코드가 바뀌어 현행과 불일치
@@ -3007,7 +3007,7 @@ console.log(JSON.stringify([0, -9000, -167262, -363088, -1000000, 123456789].map
         # color를 넣어 외부 CSS 도착 전에도 첫 페인트부터 올바른 색이 나오게 한다.
         source = self.read("js/home-weekly-report.js")
         self.assertIn("hwr-sentiment--' + (up ? 'up' : 'down') + '\" style=\"color:' + color", source)
-        self.assertIn("var UP = '#d24f45', DOWN = '#1261c4';", source)
+        self.assertIn("var UP = 'var(--num-up, #C8372D)', DOWN = 'var(--num-down, #1261C4)';", source)
         self.assertIn("var color = up ? UP : DOWN;", source)
         # 선도 CSS 도착 전에 칠해지도록 stroke를 인라인 속성으로 넣는다.
         self.assertIn("<stop offset=\".55\" stop-color=\"' + c[1] + '\"/>", source)
@@ -3273,7 +3273,7 @@ console.log(JSON.stringify([0, -9000, -167262, -363088, -1000000, 123456789].map
         for filename in ("js/foreign-flow.js", "js/stock-search.js"):
             self.assertNotIn("lightweight-charts@", self.read(filename), filename)
             self.assertIn("js/chart-core.js", self.read(filename), filename)
-        self.assertIn("createSeriesMarkers(candleSeries, markers)", self.read("js/pattern-scan.js"))
+        self.assertIn("LWC.createSeriesMarkers(series, markers)", self.read("js/pattern-scan.js"))
 
     def test_earnings_calendar_allows_supported_tistory_origins(self):
         source = self.read("scripts/cloud-vm/main.py")

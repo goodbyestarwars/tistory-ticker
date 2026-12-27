@@ -47,8 +47,8 @@ function renderTrend(input,kind) {
  chart:{timeScale:()=>({logicalToCoordinate:i=>i*10})}},{waves:[],trendWaves:[w],lower:[],trend:true},'sans-serif');
 }
 renderTrend(ongoing,'up');
-assert.ok(strokes.some(s=>s.color==='#d62524'&&s.dash.join(',')==='5,4'&&s.path[1][0]===540),'red extension reaches exactly five future logical bars');
+assert.ok(strokes.some(s=>s.color==='#C8372D'&&s.dash.join(',')==='5,4'&&s.path[1][0]===540),'red extension reaches exactly five future logical bars');
 renderTrend(sample(50,i=>200-i),'down');
-assert.ok(strokes.some(s=>s.color==='#1558c9'&&s.dash.join(',')==='5,4'&&s.path[1][0]===540),'blue falling extension');
+assert.ok(strokes.some(s=>s.color==='#1261C4'&&s.dash.join(',')==='5,4'&&s.path[1][0]===540),'blue falling extension');
 assert.strictEqual(ongoing.length,50,'projection adds no synthetic candles');
 console.log('short exclusion, active five-bar projection, red/blue rendering, frozen fit and two-close exit OK');

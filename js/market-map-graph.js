@@ -13,20 +13,26 @@
   function mix(from, to, t) {
     return 'rgb(' + lerp(from[0], to[0], t) + ',' + lerp(from[1], to[1], t) + ',' + lerp(from[2], to[2], t) + ')';
   }
-  // 상승 빨강·하락 파랑(사이트 공통 의미색), 등락률 크기에 따라 옅은→진한 단계.
+  // 상승 빨강·하락 파랑(관리자 '색상 설정'을 따른다), 등락률 크기에 따라 옅은→진한 단계. 진하기로 크기를 읽으므로 다크 모드도 라이트 색을 쓴다.
+  function toneRgb(up, dark) {
+    var hex = global.NineColors ? global.NineColors.value(up ? 'up' : 'down', dark) : (up ? '#C8372D' : '#1261C4');
+    return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
+  }
+  function shade(up, pale, t) {   // pale: 가장 옅을 때 흰색을 섞는 비율
+    var to = toneRgb(up, false);
+    return mix(to.map(function (c) { return Math.round(c + (255 - c) * pale); }), to, t);
+  }
   // 2026-12-19 사용자 지시: 섹터 점도 소속 종목 평균 등락률로 색을 낸다(종목과 같은 빨강/파랑, 평균이라 3%에서 최대 진하기). 시세 미확인은 기존 녹색.
   function groupColor(rate) {
     if (rate === null || rate === undefined || !isFinite(rate)) return null;
     var t = Math.min(1, Math.abs(rate) / 3);
-    if (rate > 0) return mix([232, 150, 142], [196, 52, 44], t);
-    if (rate < 0) return mix([140, 176, 226], [20, 84, 186], t);
+    if (rate) return shade(rate > 0, .45, t);
     return 'rgb(154,163,173)';
   }
   function stockColor(rate) {
     if (rate === null || rate === undefined || !isFinite(rate)) return 'rgb(154,163,173)';
     var t = Math.min(1, Math.abs(rate) / 6);
-    if (rate > 0) return mix([238, 190, 185], [205, 70, 60], t);
-    if (rate < 0) return mix([172, 198, 234], [28, 98, 196], t);
+    if (rate) return shade(rate > 0, .62, t);
     return 'rgb(154,163,173)';
   }
   function theme() {
@@ -308,7 +314,7 @@
     function rate2(v) { return v === null || !isFinite(v) ? '시세 없음' : Math.abs(v) < .005 ? '0.00%' : (v > 0 ? '+' : '') + v.toFixed(2) + '%'; }
     function solarRgb(rate, max) {
       if (rate === null || !isFinite(rate)) return [130, 138, 150];
-      var t = Math.pow(Math.min(1, Math.abs(rate) / max), .6), to = rate > 0 ? [255, 78, 68] : [64, 140, 255];
+      var t = Math.pow(Math.min(1, Math.abs(rate) / max), .6), to = toneRgb(rate > 0, false).map(function (c) { return Math.round(c + (255 - c) * .18); });   // 밤하늘 바탕이라 조금 밝게
       return [158, 166, 180].map(function (v, i) { return lerp(v, to[i], t); });
     }
     function rgba(c, a) { return 'rgba(' + c.join(',') + ',' + a + ')'; }
@@ -453,7 +459,7 @@
           ctx.strokeText(n.name, x, top); ctx.fillStyle = '#f3f5fb'; ctx.fillText(n.name, x, top);
           ctx.font = '600 ' + (size - 1) + 'px ' + FONT;
           ctx.strokeText(rate, x, top + size * 1.25);
-          ctx.fillStyle = n.rate >= .005 ? '#ff8f87' : n.rate <= -.005 ? '#86b6ff' : '#c3c9d4';
+          ctx.fillStyle = n.rate >= .005 ? 'rgb(' + toneRgb(true, true).join(',') + ')' : n.rate <= -.005 ? 'rgb(' + toneRgb(false, true).join(',') + ')' : '#c3c9d4';
           ctx.fillText(rate, x, top + size * 1.25);
           break;
         }

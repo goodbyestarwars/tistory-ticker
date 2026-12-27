@@ -182,15 +182,14 @@
 
   function chartThemeOptions() {
     if (global.MarketChartStyle) return global.MarketChartStyle.theme(isDark());
-    var dark = isDark();
+    var line = global.NineUI.chartTone('line');
     return {
       // Keep the attribution/logo behavior identical to the KOSPI200 futures chart.
-      // 코스피·코스닥 주간현물 차트 축/시간축 폰트도 검은색으로 고정한다.
-      layout: { background: { color: 'transparent' }, textColor: dark ? '#a6b5c5' : '#000', attributionLogo: false },
+      layout: { background: { color: 'transparent' }, textColor: global.NineUI.chartTone('sub'), attributionLogo: false },
       // 코스피·코스닥도 선물 차트와 같은 일반적인 캔들 차트로 표시한다.
       grid: {
-        vertLines: { color: dark ? '#37424e' : '#eee' },
-        horzLines: { color: dark ? '#37424e' : '#eee' }
+        vertLines: { color: line },
+        horzLines: { color: line }
       },
       // 차트 DOM의 CSS border가 아니라 Lightweight Charts가 canvas 안에 직접 그리는
       // 오른쪽·아래 축 테두리다. 차트를 둘러싼 네모처럼 보이지 않게 둘 다 끈다.
@@ -606,12 +605,13 @@
         upColor: ohlcFill(true),
         downColor: ohlcFill(false),
         priceLineColor: axisColor(points[points.length - 1]),
-        borderUpColor: '#d24f45',
-        borderDownColor: '#1261c4',
-        wickUpColor: '#d24f45',
-        wickDownColor: '#1261c4',
         priceLineVisible: true,
         lastValueVisible: true
+      });
+      // 봉·축 글자 색은 관리자 '색상 설정'을 따르고 다크 전환·설정 변경 때 다시 입힌다.
+      global.NineUI.onChartColors(chart, function () {
+        series.applyOptions(global.NineUI.candleColors());
+        chart.applyOptions({ layout: { textColor: chartThemeOptions().layout.textColor } });
       });
       series.setData(points);
       var volSeries = null;

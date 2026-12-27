@@ -310,15 +310,15 @@
     ['violet', '분류 보라', '#6D4FC4', '#B9A5F0'], ['teal', '분류 청록', '#0F766E', '#5CC4BC'], ['pink', '분류 분홍', '#B83280', '#E59ABF'],
     ['infoBg', '파란 바탕', '#EAF2FE', '#1C2B44'], ['okBg', '초록 바탕', '#E6F4EA', '#20352A'], ['warnBg', '노란 바탕', '#FFF4D6', '#3A3018'], ['badBg', '붉은 바탕', '#FDE8E6', '#40231F'], ['violetBg', '보라 바탕', '#EEEBFB', '#2C2644']
   ];
-  // 공통 토큰 ← 색 이름. 값 앞의 rgb:는 "r, g, b" 형식, deep:은 막대 위 글자용 진한 색.
+  // 공통 토큰 ← 색 이름. 값 앞의 rgb:는 "r, g, b" 형식, deep:은 막대 위 글자용 진한 색, soft:는 그래프 면용 옅은 색(20%).
   var TOKENS = {
     light: { page: '--soft-bg --page-bg', card: '--soft-card --surface --ui-glass-surface --ui-card-surface --pb-cap --pb-well', inner: '--ui-inner-surface', panel: '--ui-glass-panel --ui-panel-surface --ui-accent-soft',
       line: '--soft-line --rule --ui-border --ui-rule', strong: '--text-strong --pb-ink rgb:--np-ink rgb:--nc-strong-rgb', ink: '--soft-ink --text-main --ui-ink', sub: '--text-sub --ui-muted --pb-mute',
       accent: '--soft-accent --accent-dark --ui-focus', link: '--pb-key', select: '--pb-on', hover: '--pb-cap-hi --table-hover', up: '--num-up deep:--text-up', down: '--num-down deep:--text-down',
-      barUp: '--bar-up', barDown: '--bar-down', candleUp: '--chart-ohlc-fill-up', candleDown: '--chart-ohlc-fill-down' },
+      barUp: '--bar-up', barDown: '--bar-down', candleUp: '--chart-ohlc-fill-up soft:--chart-fill-up', candleDown: '--chart-ohlc-fill-down soft:--chart-fill-down' },
     dark: { page: '--dk-bg', link: '--pb-key', card: '--dk-card --pb-on', inner: '--dk-inner --pb-well', panel: '--dk-panel --table-even', line: '--dk-line', strong: '--text-strong --pb-ink', ink: '--dk-text rgb:--dk-ink-rgb', sub: '--dk-sub --pb-mute', mute: '--dk-mute',
       accent: '--accent-dark', select: '--dk-active --pb-cap', hover: '--dk-hover --table-hover', up: '--dk-up rgb:--dk-up-rgb --nd-barUp', down: '--dk-down rgb:--dk-down-rgb --nd-barDown',
-      candleUp: '--chart-ohlc-fill-up', candleDown: '--chart-ohlc-fill-down' }
+      candleUp: '--chart-ohlc-fill-up soft:--chart-fill-up', candleDown: '--chart-ohlc-fill-down soft:--chart-fill-down' }
   };
   var active = null, drafting = false;
 
@@ -341,6 +341,10 @@
     });
   }
   function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); }
+  function mix(a, b, t) {   // a에서 b 쪽으로 t만큼 섞은 색
+    var x = rgb(a), y = rgb(b);
+    return '#' + x.map(function (c, i) { return ('0' + Math.round(c + (y[i] - c) * t).toString(16)).slice(-2); }).join('').toUpperCase();
+  }
   function css(colors) {
     if (!valid(colors)) return '';
     return ['light', 'dark'].map(function (mode) {
@@ -352,7 +356,8 @@
         (TOKENS[mode][key] || '').split(' ').filter(Boolean).forEach(function (token) {
           var part = token.split(':'), name = part.pop();
           body += name + ':' + (part[0] === 'rgb' ? rgb(value).join(', ')
-            : part[0] === 'deep' ? 'rgb(' + rgb(value).map(function (c) { return Math.round(c * .8); }).join(', ') + ')' : value) + ';';
+            : part[0] === 'deep' ? 'rgb(' + rgb(value).map(function (c) { return Math.round(c * .8); }).join(', ') + ')'
+            : part[0] === 'soft' ? mix(value, '#FFFFFF', .8) : value) + ';';
         });
       });
       return (mode === 'light' ? 'html:root:not(.dark)' : 'html:root.dark') + '{' + body + '}';
@@ -370,10 +375,11 @@
   function write(key, value) {
     try { value ? global.localStorage.setItem(key, JSON.stringify(value)) : global.localStorage.removeItem(key); return true; } catch (e) { return false; }
   }
-  // 지금 화면 모드에서 정해진 색. 저장된 색이 없으면 호출부의 원래 색(fallback)을 돌려준다(차트 캔버스용).
-  function value(key, fallback) {
-    var mode = d.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    return (active && active[mode][key]) || fallback;
+  // 지금 화면 모드의 색(그래프용, 화면은 NineUI.chartTone을 부른다). 저장된 색이 없으면 기본 색이고 CSS 기본값과 같다. dark를 주면 그 모드의 색.
+  var BASE = defaults();
+  function value(key, dark) {
+    var mode = (dark == null ? d.documentElement.classList.contains('dark') : dark) ? 'dark' : 'light';
+    return (active && active[mode][key]) || BASE[mode][key];
   }
   function saved(data) {
     var colors = complete(data && data.colors), keep = valid(colors) ? { colors: colors, revision: data.revision } : null;
@@ -408,7 +414,7 @@
   if (!drafting) kept = complete((read(SAVED) || {}).colors);
   apply(kept);
   if (drafting) { if (d.body) badge(); else d.addEventListener('DOMContentLoaded', badge); }
-  global.NineColors = { url: URL_, slots: SLOTS, defaults: defaults, complete: complete, valid: valid, css: css, apply: apply, value: value, saved: saved, draft: draft,
+  global.NineColors = { url: URL_, slots: SLOTS, defaults: defaults, complete: complete, valid: valid, css: css, apply: apply, value: value, mix: mix, saved: saved, draft: draft,
     current: function () { return active; }, isDraft: function () { return drafting; } };
   if (global.NineHttp && typeof global.fetch === 'function') {
     global.NineHttp.json(URL_, { timeoutMs: 8000 }).then(function (b) { if (b && b.data) saved(b.data); }).catch(function () { /* 지난번 색 유지 */ });
@@ -501,6 +507,52 @@
   }
   function chartOhlcFill(up) {
     return chartFill(up, true);
+  }
+  // 그래프 색(2026-12-27 "그래프도 연결"): 스크립트가 그리는 선·봉·격자가 관리자 '색상 설정'(NineColors)을 따른다.
+  // 차트에 색 코드를 직접 적지 말고 이 함수들을 쓴다. SVG 문자열에는 var(--num-up)·var(--num-down)을 쓰면 된다.
+  // 이동평균선처럼 선을 구분하려고 정한 색은 대상이 아니다.
+  var TONES = { up: '#C8372D', down: '#1261C4', candleUp: '#E88D86', candleDown: '#79A7DE', ink: '#273332', sub: '#656A75', line: '#ECE8E1' };
+  // solid: 흰 글자를 얹는 이름표용. 다크 모드의 옅은 색은 흰 글자가 안 보여 라이트 색과 반씩 섞는다.
+  function chartTone(key, solid) {
+    var colors = global.NineColors, tone = colors ? colors.value(key) : TONES[key];
+    return colors && solid ? colors.mix(tone, colors.value(key, false), .5) : tone;
+  }
+  function chartToneRgb(key, solid) {
+    var hex = chartTone(key, solid);
+    return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }).join(',');
+  }
+  // 봉 한 벌: 몸통은 봉 색, 테두리·꼬리는 상승·하락 색.
+  function candleColors() {
+    var up = chartTone('up'), down = chartTone('down');
+    return { upColor: chartOhlcFill(true), downColor: chartOhlcFill(false), borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down };
+  }
+  // 이미 상승·하락 색으로 그린 선 하나를 다크 전환·설정 변경 때 새 색으로 바꾼다. 다른 색이면 아무것도 하지 않는다.
+  function followTone(chart, color, apply) {
+    var key = color === chartTone('up') ? 'up' : color === chartTone('down') ? 'down' : '';
+    if (key) onChartColors(chart, function () { apply(chartTone(key)); });
+  }
+  // paint를 바로 한 번 부르고, 다크 전환·색상 설정 변경 때 다시 부른다. 차트가 화면에서 사라지면 저절로 빠진다.
+  var painted = null;
+  function onChartColors(chart, paint) {
+    paint();
+    var root = chart && typeof chart.chartElement === 'function' && chart.chartElement();
+    if (!root || !global.document) return;
+    function alive(row) { return row.root.isConnected; }
+    if (!painted) {
+      painted = [];
+      var repaint = function () {
+        painted = painted.filter(alive);
+        painted.forEach(function (row) { try { row.paint(); } catch (e) { /* 한 차트의 오류가 다른 차트를 막지 않게 */ } });
+      };
+      var html = global.document.documentElement, dark = html.classList.contains('dark');
+      if (global.MutationObserver) new global.MutationObserver(function () {
+        if (dark === html.classList.contains('dark')) return;
+        dark = !dark; repaint();
+      }).observe(html, { attributes: true, attributeFilter: ['class'] });
+      global.addEventListener('ninecolors:change', repaint);
+    }
+    painted = painted.filter(alive);
+    painted.push({ root: root, paint: paint });
   }
   function spinner() {
     return '<svg class="hb-spinner" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline pathLength="100" points="0,20 24,20 30,6 36,34 42,20 50,20 55,2 60,38 65,20 120,20"/></svg>';
@@ -865,7 +917,7 @@
   function icon(name, className, size) {
     return '<svg class="nine-icon' + (className ? ' ' + className : '') + '" viewBox="0 0 24 24" width="' + (size || 18) + '" height="' + (size || 18) + '" aria-hidden="true" focusable="false">' + iconPath(name) + '</svg>';
   }
-  global.NineUI = { icon: icon, iconPath: iconPath, krxPrice: krxPrice, categoryBreadth: categoryBreadth, safeUrl: safeUrl, chartOptions: chartOptions, marketSessionLabel: marketSessionLabel, escapeHtml: escape, number: number, signedPercent: percent, spinner: spinner, state: state, sourceNote: sourceNote, chartFill: chartFill, chartOhlcFill: chartOhlcFill, loadStyle: loadStyle, loadKeywordCloud: loadKeywordCloud, loadNewsStocks: loadNewsStocks, persistPrefs: persistPrefs, loadChartLibrary: loadChartLibrary };
+  global.NineUI = { icon: icon, iconPath: iconPath, krxPrice: krxPrice, categoryBreadth: categoryBreadth, safeUrl: safeUrl, chartOptions: chartOptions, marketSessionLabel: marketSessionLabel, escapeHtml: escape, number: number, signedPercent: percent, spinner: spinner, state: state, sourceNote: sourceNote, chartFill: chartFill, chartOhlcFill: chartOhlcFill, chartTone: chartTone, chartToneRgb: chartToneRgb, candleColors: candleColors, onChartColors: onChartColors, followTone: followTone, loadStyle: loadStyle, loadKeywordCloud: loadKeywordCloud, loadNewsStocks: loadNewsStocks, persistPrefs: persistPrefs, loadChartLibrary: loadChartLibrary };
 })(typeof window !== 'undefined' ? window : globalThis);
 /* End NineUI */
 

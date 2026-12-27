@@ -18,7 +18,7 @@
   var HISTORY_TTL_MS = 10 * 60 * 1000;
   var RANGES = [['1m', '1개월'], ['3m', '3개월'], ['1y', '1년']];
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-  var UP = '#d24f45', DOWN = '#1261c4';
+  var UP = 'var(--num-up, #C8372D)', DOWN = 'var(--num-down, #1261C4)';   // 관리자 '색상 설정'의 상승·하락 색
 
   var root = null, timer = null, busy = false, resizeTimer = null;
   var snapshot = null, snapshotAt = 0, selected = 'USD', range = '3m';
