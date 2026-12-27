@@ -285,7 +285,7 @@
     doc.head.appendChild(still);
     dress(win, probe);
     Array.prototype.forEach.call(doc.body.querySelectorAll('*'), function (el) {
-      if (/^(SCRIPT|STYLE|IFRAME|INS|OPTION)$/.test(el.tagName) || el.closest('ins, #nine-color-draft')) return;
+      if (/^(SCRIPT|STYLE|IFRAME|INS|OPTION)$/.test(el.tagName) || el.closest('ins, #nine-color-draft, .navbar, .sidebar-left, .mtab-bar, .global-watchlist-drawer')) return;   // 어느 화면에나 있는 메뉴 대신 본문을 가리킨다
       if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
       var box = el.getBoundingClientRect(), css = win.getComputedStyle(el), kind = '';
       if (box.width < 3 && box.height < 3) return;
