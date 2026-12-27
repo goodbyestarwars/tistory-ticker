@@ -4367,7 +4367,7 @@ body.account-login-open { overflow: hidden; }
 .account-login-tistory:hover { border-color: var(--nc-line, #ECE8E1); background: var(--nc-panel, #FAF8F3); }
 .account-login-google:hover { border-color: #9fc0f8; background: var(--nc-panel, #FAF8F3); }
 .account-login-option-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-family: var(--font-ui); font-size: 20px; font-weight: 800; }
-.account-login-kakao-icon { background: var(--nc-warnBg, #FFF4D6); color: var(--nc-strong, #1C2827); font-size: 13px; }
+.account-login-kakao-icon { background: #fee500; color: #191919; /* 카카오 상표 색 고정(2026-12-27 사용자 지시) */ font-size: 13px; }
 .account-login-google-icon { border: 1px solid #d6e2f2; background: var(--nc-card, #FFFFFF); color: #4285f4; box-shadow: 0 3px 10px rgba(18, 97, 196, .14); }
 .account-login-naver[hidden] { display: none; }
 .account-login-naver:hover { border-color: #8fd9a8; background: var(--nc-panel, #FAF8F3); }

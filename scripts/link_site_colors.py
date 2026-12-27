@@ -66,7 +66,7 @@ EXTRA = '''
 #ffa032 #fff47f
 '''.split()
 # 날씨 그림, 금고 그림, 다른 회사 상표 색, 투자자별 고정 색은 원래 색이 뜻을 가진다. 푸터는 검정, 대화방은 PC통신 파란색, 세계 지도의 바다는 하늘색으로 사용자가 정했다.
-PICTURE = re.compile(r'weather|vault|naver|google|nav-logo|hdc-badge|sea-|investor|--mi-|is-(?:foreign|indiv|inst|pension)|flow-dot|site-footer-company|discussion-(?:classic|terminal|popup)|wm-(?:scroll|sea|land|point|connector)|fxr-(?:sea|world-scroll)')
+PICTURE = re.compile(r'weather|vault|naver|google|kakao|nav-logo|hdc-badge|sea-|investor|--mi-|is-(?:foreign|indiv|inst|pension)|flow-dot|site-footer-company|discussion-(?:classic|terminal|popup)|wm-(?:scroll|sea|land|point|connector)|fxr-(?:sea|world-scroll)')
 
 
 def script_colors():
