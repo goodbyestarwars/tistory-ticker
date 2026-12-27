@@ -65,6 +65,18 @@ def _connect():
     return conn
 
 
+def capture_later(market, items):
+    """capture를 응답과 분리해 뒤에서 실행한다(2026-12-27).
+
+    추출기(node) 실행이 0.8~1.5초라 뉴스 요청이 그만큼 늦게 나갔다. 이미 저장 중이면 건너뛰고,
+    건너뛴 묶음은 기록되지 않으므로 다음 조회 때 다시 저장한다.
+    """
+    if market not in ('domestic', 'us', 'crypto') or not items or _lock.locked():
+        return
+    rows = [dict(row) for row in items]  # 호출부가 이후 항목을 고쳐도 섞이지 않게 복사
+    threading.Thread(target=capture, args=(market, rows), name='news-keyword-capture', daemon=True).start()
+
+
 def capture(market, items, now=None):
     """Best-effort side effect of an existing successful general-market fetch.
 
@@ -81,7 +93,9 @@ def capture(market, items, now=None):
         fingerprint = _digest(json.dumps(rows, ensure_ascii=False, sort_keys=True, default=str))
         current = now or datetime.now(KST)
         memo_key = (market, current.date().isoformat())
-        if _memo.get(memo_key) == fingerprint:
+        # 조회 기간(24시간·7일)마다 묶음이 달라 하나만 기억하면 번갈아 올 때마다 다시 돌았다. 최근 것을 여러 개 기억한다.
+        seen = _memo.get(memo_key, ())
+        if fingerprint in seen:
             return 0
         adapter = HERE / 'news_keyword_extract.js'
         if not adapter.exists():  # deployed Python is copied to repository root
@@ -94,7 +108,7 @@ def capture(market, items, now=None):
         count = store_facts(json.loads(result.stdout), current)
         if len(_memo) > 12:
             _memo.clear()
-        _memo[memo_key] = fingerprint
+        _memo[memo_key] = (seen + (fingerprint,))[-8:]
         return count
     except Exception:
         LOG.warning('Keyword archive capture failed; original news feed preserved', exc_info=True)
