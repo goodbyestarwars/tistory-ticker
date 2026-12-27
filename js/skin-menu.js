@@ -10,12 +10,11 @@
     {
       label: '시장',
       children: [
-        // 2026-12-02 사용자 지시 순서: 증시온도 / 주요 뉴스 / 마켓브리핑 / 마켓 대동여지도 / 시장지표.
+        // 2026-12-02 사용자 지시 순서: 증시온도 / 주요 뉴스 / 마켓 대동여지도 / 시장지표(시장 이야기는 2026-12-27 '이야기'로 옮김).
         { href: '/page/market?view=temp', label: '증시온도' },
         // 2026-12-27 사용자 지시("대분류로 정리"): 시장 화면은 모두 /page/market?view=… 한 주소로 연다.
         // 옛 주소와의 대응표는 js/skin-shell.js NineRoute 한 곳에 있다.
         { href: '/page/market?view=news', label: '주요 뉴스' },
-        { href: '/category/마켓 브리핑', label: '시장 이야기' },  // 2026-12-10 사용자 지시: 표시명 '마켓브리핑' → '시장 이야기'(티스토리 카테고리·주소는 그대로)
         // 2026-11-21 사용자 지시: 마켓 대동여지도를 종목에서 시장 메뉴로 옮김(URL·접근 정책 불변).
         { href: '/page/market?view=map', label: '대동여지도' },  // 2026-12-10 사용자 지시: '마켓 대동여지도' → '대동여지도'
         // 2026-09-06: '글로벌 시장지표'·'국내시장지표' 두 칸을 한 칸으로 합쳤다. 두 지면이
@@ -49,16 +48,13 @@
         { href: '#nasdaq-fx-calculator', label: '미국주식 환율 계산기', tool: 'nasdaqFx' }
       ]
     },
-    // 2026-12-27 사용자 지시: 푸터 카드로만 가던 이야기 시리즈를 다섯 번째 대분류로. 나머지 이야기는 카드·이야기 검색으로 연다.
+    // 2026-12-27 사용자 지시: 이야기는 시장 이야기·경제 이야기 두 개만 둔다. 주식·차트·생활 금융·세금·용어 사전 등은
+    // 경제 이야기의 속편이라 경제 이야기 화면의 '이어서 읽는 이야기'(learn/economy-story.html)에서 연다. 주소는 그대로다.
     {
       label: '이야기',
       children: [
-        { href: '/page/story?view=index', label: '주식 이야기' },
-        { href: '/page/story?view=chart-patterns', label: '차트 이야기' },
-        { href: '/page/story?view=economy-story', label: '경제 이야기' },
-        { href: '/page/story?view=money-life', label: '생활 금융' },
-        { href: '/page/story?view=tax-story', label: '세금 이야기' },
-        { href: '/page/story?view=glossary', label: '용어 사전' }
+        { href: '/category/마켓 브리핑', label: '시장 이야기' },  // 2026-12-10 사용자 지시: 표시명 '마켓브리핑' → '시장 이야기'(티스토리 카테고리·주소는 그대로)
+        { href: '/page/story?view=economy-story', label: '경제 이야기' }
       ]
     },
     { href: '/page/stock-calendar', label: '캘린더' },
@@ -91,7 +87,7 @@
   /* 2026-11-11 화면 접근 정책: 보이는 메뉴는 NineAccess(서버 정책)로 거른다. 판정 전·장애 시에는 공개 4개만.
      NineAccess가 아직 로드되지 않았을 때도 같은 4개 주소만 허용한다(fail-closed). */
   var PUBLIC_HREFS = ['/', '/guestbook', '/page/stock-calendar', '/category/마켓 브리핑', '/page/market?view=news',
-    '/page/story?view=index', '/page/story?view=chart-patterns', '/page/story?view=economy-story', '/page/story?view=money-life', '/page/story?view=tax-story', '/page/story?view=glossary'];
+    '/page/story?view=economy-story'];
   function menuAllows(href) {
     if (window.NineAccess) return (window.NineAccess.menuAllowsHref || window.NineAccess.allowsHref)(href); // 캐시된 옛 게이트와 섞여도 동작
     return PUBLIC_HREFS.indexOf(href) >= 0;
@@ -166,8 +162,7 @@
 
   function navIconKey(item) {
     var href = String(item.href || '');
-    var story = /^\/page\/story\?view=(.+)$/.exec(href);
-    if (story) return { index: 'books', 'chart-patterns': 'bars', 'economy-story': 'world', 'money-life': 'autoTrader', 'tax-story': 'percent', glossary: 'search' }[story[1]] || 'dot';
+    if (href.indexOf('/page/story') === 0) return 'world';
     if (href === '/page/admin?view=system') return 'health';
     if (href === '/page/admin?view=account') return 'autoTrader';
     if (href.indexOf('kis-tool') !== -1) return 'tradingTool';
@@ -261,22 +256,12 @@
     return path || '/';
   }
 
-  // 메뉴에 없는 이야기(각 장)는 속한 묶음의 메뉴를 현재 위치로 표시한다.
-  function storyMenuView(view) {
-    view = view || 'index';
-    if (/^(chart-patterns|economy-story|money-life|tax-story|glossary)$/.test(view)) return view;
-    if (/^econ-/.test(view)) return 'economy-story';
-    if (/^life-/.test(view)) return 'money-life';
-    if (/^(tax-|year-end-tax$)/.test(view)) return 'tax-story';
-    return 'index';
-  }
-
   function isActive(item) {
     if (!item.href) return false;
     var parts = item.href.split('?');
     if (currentPath() !== parts[0]) return false;
     var query = new URLSearchParams(location.search);
-    if (parts[0] === '/page/story') return storyMenuView(query.get('view')) === new URLSearchParams(parts[1]).get('view');
+    if (parts[0] === '/page/story') return true; // 모든 이야기는 '경제 이야기'에 속한다
     var firstView = { '/page/market': 'temp', '/page/stock': 'top', '/page/tools': 'chart', '/page/admin': 'account' }[parts[0]]; // 대분류 주소의 첫 화면(js/skin-shell.js NineRoute와 같게)
     if (firstView) return (query.get('view') || firstView) === new URLSearchParams(parts[1]).get('view');
     if (parts[1] === 'tab=crypto') return (query.get('tab') || '').toLowerCase() === 'crypto';
