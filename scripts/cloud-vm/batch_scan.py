@@ -168,11 +168,14 @@ def is_stale(fetched_at, code):
 
 
 def needs_ytd_backfill(entry, now=None):
-    """신규 올해 누적실적 필드가 없는 기존 분기 캐시를 배치에서 점진적으로 채운다."""
+    """새로 저장하기 시작한 필드(올해 누적실적·자본)가 없는 기존 분기 캐시를 배치에서 점진적으로 채운다."""
     now = now or datetime.now(timezone.utc)
     q = (entry or {}).get('latest_quarter') or {}
     if not q and (entry or {}).get('annual') and (entry or {}).get('quarter_schema_version', 0) < 2:
         return True  # Revisit legacy financial-company caches once; do not wait 90 days.
+    detail = q.get('bps_detail') or {}
+    if detail.get('reason') == 'SHARES_MISSING' and 'parent_equity' not in detail:
+        return True  # 자본을 함께 저장하기 전(2026-12-27)의 항목. 한 번 다시 받으면 해소된다.
     return (q.get('year') == now.year
             and q.get('reprt_code') in ('11013', '11012', '11014')
             and 'ytd' not in q)

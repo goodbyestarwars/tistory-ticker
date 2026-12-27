@@ -172,7 +172,8 @@ def compute_bps(api_key, corp_code, bs_rows, year, reprt_code):
     except Exception:
         return {'bps': None, 'reason': 'SHARES_LOOKUP_FAILED'}
     if not shares:
-        return {'bps': None, 'reason': 'SHARES_MISSING'}
+        # 1·3분기 보고서는 주식의 총수를 생략할 수 있다. 자본은 남겨 상장주식 수로 PBR을 계산할 수 있게 한다.
+        return {'bps': None, 'reason': 'SHARES_MISSING', 'parent_equity': equity}
     return {'bps': equity / shares, 'parent_equity': equity, 'shares': shares,
             'basis': 'parent_equity/(issued-treasury)', 'year': year, 'reprt_code': reprt_code}
 
