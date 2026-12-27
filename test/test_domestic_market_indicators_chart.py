@@ -12,6 +12,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 CLOUD_VM_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'scripts', 'cloud-vm'))
 if CLOUD_VM_DIR not in sys.path:
@@ -70,8 +71,14 @@ class MinuteFallbackContractTest(unittest.TestCase):
         body = src[start:end]
         self.assertIn("if interval == 'minute':", body)
         self.assertIn('_fetch_minute_via_naver', body)
-        # 일봉/주봉 실패 경로에는 폴백이 없어야 한다.
-        self.assertIn("return {'source': 'kis', 'rows': [], 'errors': ['kis: %s' % exc]}", body)
+        # 일봉/주봉은 실패해도 다른 공급자를 부르지 않는다. 일봉은 저장해 둔 KIS 값만 쓴다.
+        with mock.patch.object(dmi.kis_client, 'get_token', side_effect=RuntimeError('down')), \
+                mock.patch.object(dmi.index_daily_history, 'peek', return_value={'rows': []}), \
+                mock.patch.object(dmi, '_fetch_naver') as naver:
+            for interval in ('day', 'week'):
+                result = dmi._fetch_chart_uncached('k', 's', 'KOSPI', interval)
+                self.assertEqual((result['source'], result['rows']), ('kis', []))
+        naver.assert_not_called()
 
     def test_fallback_reports_which_source_was_used(self):
         with open(os.path.join(CLOUD_VM_DIR, 'domestic_market_indicators.py'),
