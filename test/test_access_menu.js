@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-const KEYS = ['guestbook','calendar','briefing','news','indicators','indicators-crypto','home','stories','analysis','stock-search','chart','watchlist','market-map','stocks','scanner','strategy','tools','my','market-temp','autotrader','kis'];
+const KEYS = ['guestbook','calendar','briefing','news','indicators','indicators-crypto','home','stories','analysis','stock-search','chart','watchlist','market-map','stocks','scanner','strategy','tools','my','market-temp','autotrader'];
 const PUB = ['guestbook','calendar','briefing','news','indicators-crypto'];
 function policy(admin, authenticated = admin, off = []) {
   return {data: {isAdmin: admin, authenticated, screens: Object.fromEntries(KEYS.map(k => {
@@ -40,7 +40,7 @@ function policy(admin, authenticated = admin, off = []) {
       const links = await page.locator('#nav-menu-mount a, #nav-menu-mount .nav-group-trigger').allTextContents();
       const text = links.map(t => t.trim()).join('|');
       if (!admin) {
-        for (const forbidden of ['증시온도', '종목분석', '검색기', '전략검색', '독립 차트', 'MY', '자동매매', 'KIS', '트레이딩', '화면 설정', '물타기', '관리자', '시스템 구성 및 상태']) {
+        for (const forbidden of ['증시온도', '종목분석', '검색기', '전략검색', '독립 차트', 'MY', '자동매매', 'KIS', '트레이딩', '화면 설정', '물타기', '관리자', '시스템 상태']) {
           assert.ok(!text.includes(forbidden), `${name}/${width} must hide ${forbidden}: ${text}`);
         }
         const indicatorHref = authenticated && mode !== 'fail' ? '/page/market?view=index' : '/page/market?view=index&tab=crypto';
@@ -49,7 +49,7 @@ function policy(admin, authenticated = admin, off = []) {
         for (const must of ['홈', '시장', '주요 뉴스', '시장 이야기', '캘린더', '대화방']) assert.ok(text.includes(must), `${name}/${width} must show ${must}: ${text}`);
         assert.equal(await page.locator('#navSearchInput').count(), 0, 'no stock search UI');
       } else {
-        for (const must of ['홈', '종목분석', '검색기', 'MY', '관리자', '계좌관리', '트레이딩 도구', '화면 설정', '시스템 구성 및 상태', '시장지표']) assert.ok(text.includes(must), `admin/${width} must show ${must}: ${text}`);
+        for (const must of ['홈', '종목분석', '검색기', 'MY', '관리자', '계좌관리', '화면 설정', '시스템 상태', '시장지표']) assert.ok(text.includes(must), `admin/${width} must show ${must}: ${text}`);
         assert.equal(await page.locator('#navSearchInput').count(), 1, 'admin keeps search');
       }
       console.log('PASS', name, width);

@@ -89,8 +89,8 @@ class PolicyTests(unittest.TestCase):
 
     def test_role_ceiling_and_lock(self):
         for invalid in (
-            {'autotrader': {'guest': True}}, {'kis': {'member': True}},
-            {'kis': {'guest': True}}, {'autotrader': {'member': True}},
+            {'autotrader': {'guest': True}}, {'autotrader': {'member': True}},
+            {'kis': {'admin': True}},  # 2026-12-28 없앤 화면은 모르는 화면으로 거부한다
             {'calendar': {'stranger': True}}, {'calendar': {'guest': 'yes'}},
             {'calendar': {}}, {'calendar': {'unknown': True}},
         ):

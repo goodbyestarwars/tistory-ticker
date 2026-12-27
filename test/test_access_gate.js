@@ -25,7 +25,7 @@ function boot(path, search, policyFn, session, local, hash) {
 }
 const policy = (admin, off = [], authed = admin) => () => Promise.resolve({ ok: true, json: () => Promise.resolve({ data: {
   isAdmin: admin, authenticated: authed,
-  screens: Object.fromEntries(['guestbook','calendar','briefing','news','indicators','indicators-crypto','home','stories','analysis','stock-search','chart','watchlist','market-map','stocks','scanner','strategy','tools','my','market-temp','autotrader','kis'].map(k => {
+  screens: Object.fromEntries(['guestbook','calendar','briefing','news','indicators','indicators-crypto','home','stories','analysis','stock-search','chart','watchlist','market-map','stocks','scanner','strategy','tools','my','market-temp','autotrader'].map(k => {
     const pub = ['guestbook','calendar','briefing','news','indicators-crypto'].includes(k); const en = !off.includes(k);
     return [k, { public: pub, enabled: en, allowed: en && (pub || (k === 'indicators' && authed) || admin) }]; })) } }) });
 const fail = () => Promise.reject(new TypeError('network'));
@@ -34,7 +34,7 @@ const wait = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   const memberPolicy = async () => {
     const r = await policy(true)(); const body = await r.json(); body.data.isAdmin = false;
-    ['scanner','strategy','autotrader','kis'].forEach(k => body.data.screens[k].allowed = false);
+    ['scanner','strategy','autotrader'].forEach(k => body.data.screens[k].allowed = false);
     return {ok:true,json:async()=>body};
   };
   for (const path of ['/page/pattern-scan','/pages/strategy-search/','/page/auto-trader']) {
@@ -54,7 +54,6 @@ const wait = (ms = 20) => new Promise((r) => setTimeout(r, ms));
     ['/page/foreign-flow', '?code=005930', 'analysis'], ['/page/pattern-scan', '', 'scanner'], ['/page/stock-search', '?tool=independent-chart', 'chart'],
     ['/page/watchlist', '', 'my'], ['/page/auto-trader', '', 'autotrader'], ['/123', '', ''], ['/page/learn-x', '', '']];
   table.forEach(([p, q, k]) => assert.strictEqual(s(p, q), k, p + q));
-  assert.strictEqual(win.NineAccess.screenOfHref('https://goodbyestar.cloud/kis-tool/'), 'kis');
   assert.strictEqual(win.NineAccess.screenOfHref('#averaging-calculator'), 'tools');
   assert.strictEqual(s('/pages/kospi-futures', '?tab=crypto'), 'indicators-crypto');
   assert.strictEqual(s('/pages/overnight-market', '?tab=global&tab=crypto'), 'indicators');

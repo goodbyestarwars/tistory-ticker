@@ -33,7 +33,7 @@ const root=path.resolve(__dirname,'..');
     document.body.innerHTML='<nav class="navbar"><div id="navSearchMount"></div></nav><div id="nav-menu-mount"></div>';
     window.T={config:{IS_LOGIN:true,ROLE:'owner'}};
     window.NineAccess={ready:Promise.resolve(),isAdmin:()=>false,allowsScreen:k=>['stocks','home','my','tools','market-temp'].includes(k),
-     menuAllowsHref:href=>!(/pattern-scan|strategy-search|auto-trader|kis-tool|access-settings/.test(href))};
+     menuAllowsHref:href=>!(/pattern-scan|strategy-search|auto-trader|access-settings/.test(href))};
   });
   await page.addScriptTag({content:fs.readFileSync(path.join(root,'js/skin-menu.js'),'utf8')});
   const links=await page.locator('#nav-menu-mount').innerText();

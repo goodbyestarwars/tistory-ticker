@@ -17,7 +17,7 @@ const menu = fs.readFileSync('js/skin-menu.js', 'utf8');
 const names = vm.runInNewContext('(' + menu.match(/NAV_ICON_NAMES = (\{[^}]*\})/)[1] + ')');
 const labels = vm.runInNewContext('(' + menu.match(/NAV_PRIMARY_ICON_BY_LABEL = (\{[^}]*\})/)[1] + ')');
 ['briefing', 'news', 'map', 'temp', 'indicators', 'stocks', 'analysis', 'pattern', 'strategy', 'independentChart', 'averaging', 'nasdaqFx',
-  'autoTrader', 'tradingTool', 'settings', 'health', 'indexCompare', 'valuation'].forEach(key => used.add(names[key] || key));
+  'autoTrader', 'settings', 'health', 'indexCompare', 'valuation'].forEach(key => used.add(names[key] || key));
 Object.values(labels).forEach(name => used.add(name));
 const art = vm.runInNewContext('(' + fs.readFileSync('js/market-temp.js', 'utf8').match(/ART_ICONS_ = (\{[^}]*\})/)[1] + ')');
 Object.values(art).forEach(name => used.add(name));

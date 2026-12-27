@@ -64,7 +64,6 @@
     if (href === '#averaging-calculator' || href === '#nasdaq-fx-calculator' || href === '#access-settings') {
       return href === '#access-settings' ? '@admin' : 'tools';
     }
-    if (/^https?:\/\/goodbyestar\.cloud\/kis-tool/.test(href)) return 'kis';
     if (href === '#story-series') return 'stories'; // 이야기 시리즈(푸터 카드 영역): 공개
     if (/^\/\?(?:.*&)?view=market(?:&|$)/.test(href)) return 'home'; // 시장 대시보드(기존 관리자 홈): 관리자 메뉴에만 보인다
     // 같은 사이트의 상대 경로는 직접 분해한다(origin이 'null'인 문서·파싱 실패에도 같은 판정).
@@ -116,7 +115,7 @@
   var readyResolve;
   var ready = new Promise(function (resolve) { readyResolve = resolve; });
 
-  var SCREEN_KEYS = ['guestbook', 'calendar', 'briefing', 'news', 'stories', 'analysis', 'stock-search', 'chart', 'watchlist', 'market-map', 'indicators', 'indicators-crypto', 'home', 'stocks', 'scanner', 'strategy', 'tools', 'my', 'market-temp', 'autotrader', 'kis'];
+  var SCREEN_KEYS = ['guestbook', 'calendar', 'briefing', 'news', 'stories', 'analysis', 'stock-search', 'chart', 'watchlist', 'market-map', 'indicators', 'indicators-crypto', 'home', 'stocks', 'scanner', 'strategy', 'tools', 'my', 'market-temp', 'autotrader'];
   function legacyPolicy() {
     return global.fetch(API + '/auth/google/me', { credentials: 'include', cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('me ' + r.status); return r.json(); })

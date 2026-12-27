@@ -40,7 +40,6 @@ SCREENS = {
     'market-temp': ('증시온도', 'member'),
     'market-map': ('마켓 대동여지도', 'public'),
     'autotrader': ('자동매매', 'admin'),
-    'kis': ('KIS Trading Tool', 'admin'),
 }
 PUBLIC_SCREENS = frozenset(k for k, (_, lv) in SCREENS.items() if lv == 'public')
 # 로그인 이동 목적지(/guestbook)와 비로그인 허용 화면이 꺼져 리다이렉트가 반복되지 않도록 고정한다.
@@ -53,7 +52,7 @@ ROLE_PERMISSIONS = {
 }
 
 # 화면 설정과 원천 데이터/명령 권한은 독립. 운영 화면은 관리자 상한 유지.
-SENSITIVE_SCREENS = frozenset({'autotrader', 'kis'})
+SENSITIVE_SCREENS = frozenset({'autotrader'})
 SPLIT_FROM = {'analysis':'stocks', 'stock-search':'stocks', 'chart':'tools',
               'watchlist':'my', 'market-map':'market-temp'}
 

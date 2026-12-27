@@ -607,24 +607,17 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   if (document.querySelector('script[data-auto-trader-page]')) return;
   var base = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
   // 2026-11-28 관리자 '시스템 상태'는 같은 관리자 페이지에 ?view=로 붙인다(새 티스토리 페이지 불필요).
-  // 2026-12-26 구성도와 통합: system-map은 구성도 탭, system-health는 상세 표 탭으로 열린다. 구성도 파일이 실패해도 나머지 탭은 열린다.
+  // system-map은 2026-12-28 없앤 구성도의 옛 주소다. 북마크가 끊기지 않게 같은 화면으로 연다.
   if (/^system-(health|map)$/.test((route && route.query ? route.query() : new URLSearchParams(location.search)).get('view') || '')) {
     var healthHost = document.querySelector('.contents_style') || document.querySelector('.post-single-body') || document.querySelector('.entry-content');
     if (!healthHost) return;
-    // 2026-11-29 사용자 요청: 이 보기의 페이지 제목은 '자동매매'가 아니라 '시스템 상태'로 표시한다(티스토리 페이지 이름은 그대로). 2026-12-27 이름을 '시스템 구성 및 상태'로 변경.
-    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = '시스템 구성 및 상태'; });
-    document.title = document.title.replace(/자동매매/, '시스템 구성 및 상태');
+    // 2026-11-29 사용자 요청: 이 보기의 페이지 제목은 '자동매매'가 아니라 '시스템 상태'로 표시한다(티스토리 페이지 이름은 그대로).
+    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = '시스템 상태'; });
+    document.title = document.title.replace(/자동매매/, '시스템 상태');
     var healthMount = document.createElement('div'); healthMount.id = 'system-health'; healthHost.appendChild(healthMount);
-    ['css/system-health.css', 'css/system-map.css'].forEach(function (path) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = base + path + '?v=20261227-idle'; document.head.appendChild(css);
-    });
-    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261227-name'; healthJs.setAttribute('data-auto-trader-page', '1');
-    healthJs.onerror = function () { healthMount.textContent = '시스템 구성 및 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
-    healthJs.onload = function () {
-      var mapJs = document.createElement('script'); mapJs.src = base + 'js/system-map.js?v=20261227-news-ai';
-      mapJs.onerror = function () { var box = document.getElementById('system-map'); if (box) box.textContent = '구성도를 불러오지 못했습니다. 상세 표는 볼 수 있습니다.'; };
-      document.body.appendChild(mapJs);
-    };
+    var healthCss = document.createElement('link'); healthCss.rel = 'stylesheet'; healthCss.href = base + 'css/system-health.css?v=20261227-idle'; document.head.appendChild(healthCss);
+    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261228-nomap'; healthJs.setAttribute('data-auto-trader-page', '1');
+    healthJs.onerror = function () { healthMount.textContent = '시스템 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     document.body.appendChild(healthJs);
     return;
   }

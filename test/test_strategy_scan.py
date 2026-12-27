@@ -490,7 +490,7 @@ class ScanTests(unittest.TestCase):
         # 눌린) 5개만, 낮은 순으로 남는지 확인. 전부 90(DISPARITY_MAX)에 여유 있게 못 미치는
         # 값으로 잡아 게이트가 아니라 컷(SECTOR_TOP_N)이 걸러내는 상황을 테스트한다 - sma_last가
         # 마지막 날 값도 120일 평균에 포함시켜(자기참조) 실제 이격도가 last_price/base_price
-        # 보다 살짝 높게 나오는 걸 감안(kisyaml_strategy.py의 _disparity 독스트링과 동일 특성).
+        # 보다 살짝 높게 나오는 걸 감안.
         drops = [8800, 8700, 8600, 8500, 8400, 8300]  # 6개
         universe = []
         wics_map = {}

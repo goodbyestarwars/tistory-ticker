@@ -7,9 +7,8 @@
 confidence/matched·total이 종목마다 다르게 나올 수가 없었다(늘 100%) - 게다가 단일 지표
 스크리너 10개를 그대로 쓰다 보니 "그냥 코스피 목록에서 아무거나 찍는 것과 다를 게 없다"는
 피드백을 받았다. 프리셋을 전부 폐기(strategies/ 디렉터리 삭제)하고 완전히 다른 데이터
-모델로 다시 만들었다 - kisyaml_strategy.py 엔진(OHLC 지표 조건 평가 전용)은 이번 "저평가"
+모델로 다시 만들었다 - 옛 kisyaml 엔진(2026-12-28 삭제. OHLC 지표 조건 평가 전용)은 이번 "저평가"
 정의(펀더멘탈 + 가격 조합)를 표현할 수 없어 이 스크립트는 더 이상 그 엔진을 쓰지 않는다.
-엔진 코드 자체는 재사용 가능성 때문에 저장소에 남겨뒀다(다른 곳에서 안 씀).
 
 "저평가" 정의(잠정 - 데이터로 재현 가능한 명시적 기준이지 백테스트로 검증된 공식이 아니다):
   1. 품질 게이트: invest_signal.compute_fundamental_score(DART 연간 ROE 60% + 부채비율 40%,
@@ -433,7 +432,7 @@ def load_fundamentals_cache():
 
 
 def sma_last(daily, period, field='close'):
-    """daily(오름차순) 마지막 period개 평균 - kisyaml_strategy.py의 _sma와 같은 계산이지만
+    """daily(오름차순) 마지막 period개 평균 - 단순 평균이지만
     시리즈 전체가 아니라 최신 값 하나만 필요해 직접 계산한다."""
     window = daily[-period:]
     if len(window) < period:
