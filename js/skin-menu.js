@@ -72,17 +72,16 @@
   window.__isBlogAdmin = isBlogAdmin;
   // end:true = PC(721px 이상)에서 메뉴바 오른쪽 끝에 붙인다(2026-10-11 요청: MY 옆이 아니라 오른쪽 끝). 모바일은 가로 스크롤 줄의 맨 끝 그대로.
   // 2026-11-28 사용자 지시: 관리자 도구를 '관리자' 한 묶음(메뉴바 오른쪽 끝)으로 모은다.
-  // 각 항목의 표시는 그대로 NineAccess 서버 판정을 따른다(계좌관리=autotrader, 트레이딩 도구=kis,
-  // 화면 설정·시스템 상태=@admin). KIS 실제 접근은 서버 게이트웨이의 Google 관리자 세션이 따로 확인한다.
+  // 각 항목의 표시는 그대로 NineAccess 서버 판정을 따른다(계좌관리=autotrader,
+  // 화면 설정·시스템 상태=@admin).
   NAV_ALL.push({
     label: '관리자', end: true,
     children: [
       { href: '/page/admin?view=account', label: '계좌관리' },
-      { href: 'https://goodbyestar.cloud/kis-tool/', label: '트레이딩 도구' },
       { href: '#access-settings', label: '화면 설정' },
       { href: '/page/admin?view=colors', label: '색상 설정' },
-      // 구성도·상세 표·저장소 정리를 탭으로 묶은 한 화면(js/system-health.js, js/system-map.js). 메뉴로 들어오면 구성도부터 연다.
-      { href: '/page/admin?view=system', label: '시스템 구성 및 상태' }
+      // 상세 표·저장소 정리를 탭으로 묶은 한 화면(js/system-health.js).
+      { href: '/page/admin?view=system', label: '시스템 상태' }
     ]
   });
 
@@ -168,7 +167,6 @@
     if (href.indexOf('/page/story') === 0) return 'world';
     if (href === '/page/admin?view=system') return 'health';
     if (href === '/page/admin?view=account') return 'autoTrader';
-    if (href.indexOf('kis-tool') !== -1) return 'tradingTool';
     if (href === '#access-settings') return 'settings';
     if (href === '/page/admin?view=colors') return 'palette';
     if (href.indexOf('view=news') !== -1) return 'news';

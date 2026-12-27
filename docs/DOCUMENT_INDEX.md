@@ -60,7 +60,6 @@
 - [docs/HANDOFF_2026-09-17.md](../docs/HANDOFF_2026-09-17.md) — 인수인계 2026-09-17 (10:00 KST 기준, 2차 갱신)
 - [docs/HANDOFF_2026-09-19.md](../docs/HANDOFF_2026-09-19.md) — 인수인계 2026-09-19
 - [docs/HANDOFF_2026-10-30.md](../docs/HANDOFF_2026-10-30.md) — HANDOFF / ARCHITECTURE (2026-10-30 기준)
-- [docs/HANDOFF_2026-11-01.md](../docs/HANDOFF_2026-11-01.md) — Claude 인계 — KIS Trading Tool (2026-11-01 KST)
 - [docs/HOME_DIRECTION_VI_2026-10-29.md](../docs/HOME_DIRECTION_VI_2026-10-29.md) — 홈 시장방향·국내 VI 시장 격리 — 2026-10-29
 - [docs/HOUR_CANDIDATES.md](../docs/HOUR_CANDIDATES.md) — 장중 선택 종목의 1시간 방향 판단
 - [docs/INDEX_VOLUME_CACHE.md](../docs/INDEX_VOLUME_CACHE.md) — 주요 지수 거래량 영속 캐시 — 2026-10-24
@@ -140,7 +139,6 @@
 - [ops/nginx/README.md](../ops/nginx/README.md) — 9Pay 통합 오류 페이지 운영
 - [research_data/open_volume_2026-10-18/README.md](../research_data/open_volume_2026-10-18/README.md) — 시초 30분 거래량 돌파 연구 데이터 (2026-10-18, 연구용)
 - [research_data/rising_base_2026-10-22/README.md](../research_data/rising_base_2026-10-22/README.md) — 연구 검색기: 장기 바닥 · 상승 수렴형 (2026-10-22)
-- [scripts/kis-lab/README.md](../scripts/kis-lab/README.md) — 임시 KIS Trading Tool
 
 ## 연구·검증
 

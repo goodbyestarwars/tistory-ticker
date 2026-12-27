@@ -52,7 +52,7 @@ class MembersTests(unittest.TestCase):
         screens=ap.view(True, False, True)['screens']
         for key in ('home','stocks','tools','my','market-temp','indicators'):
             self.assertTrue(screens[key]['allowed'], key)
-        for key in ('scanner','strategy','autotrader','kis'):
+        for key in ('scanner','strategy','autotrader'):
             self.assertFalse(screens[key]['allowed'], key)
         self.assertFalse(ap.view(True, False)['screens']['stocks']['allowed'])
         for p in ('/pattern-scan','/strategy-scan','/quote','/futures'):

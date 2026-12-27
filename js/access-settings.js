@@ -96,7 +96,7 @@
           '" aria-label="' + esc(s.label + ' ' + role.label) + '"' + (checked ? ' checked' : '') +
           (disabled ? ' disabled' : '') + '></span>';
       }).join('');
-      var desc = '기본값: ' + (level === 'public' ? '전체 공개' : level === 'member' ? '일반회원' : '관리자') + (key === 'home' ? ' · 대시보드만 제어' : '') + ((key === 'autotrader' || key === 'kis') ? ' · 운영 권한 보호' : '');
+      var desc = '기본값: ' + (level === 'public' ? '전체 공개' : level === 'member' ? '일반회원' : '관리자') + (key === 'home' ? ' · 대시보드만 제어' : '') + (key === 'autotrader' ? ' · 운영 권한 보호' : '');
       return '<div class="acs-row"><span class="acs-label">' + esc(s.label) +
         '<span class="acs-tag">' + desc + (s.locked ? ' · 필수 화면' : '') + '</span></span>' + cells + '</div>';
     }).join('');
