@@ -635,8 +635,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = '패션의 완성은 색깔이지'; });   // 메뉴 이름은 '색상 설정' 그대로(2026-12-27 사용자 지시)
     document.title = document.title.replace(/자동매매/, '패션의 완성은 색깔이지');
     var colorMount = document.createElement('div'); colorMount.id = 'color-settings'; colorHost.appendChild(colorMount);
-    var colorCss = document.createElement('link'); colorCss.rel = 'stylesheet'; colorCss.href = base + 'css/color-settings.css?v=20261227-preview'; document.head.appendChild(colorCss);
-    var colorJs = document.createElement('script'); colorJs.src = base + 'js/color-settings.js?v=20261227-preview'; colorJs.setAttribute('data-auto-trader-page', '1');
+    var colorCss = document.createElement('link'); colorCss.rel = 'stylesheet'; colorCss.href = base + 'css/color-settings.css?v=20261227-kinds'; document.head.appendChild(colorCss);
+    var colorJs = document.createElement('script'); colorJs.src = base + 'js/color-settings.js?v=20261227-kinds'; colorJs.setAttribute('data-auto-trader-page', '1');
     colorJs.onerror = function () { colorMount.textContent = '색상 설정 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     document.body.appendChild(colorJs);
     return;

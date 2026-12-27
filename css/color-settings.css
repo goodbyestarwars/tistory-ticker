@@ -6,14 +6,21 @@
 #color-settings button { font: inherit; cursor: pointer; }
 #color-settings button:disabled { opacity: .45; cursor: default; }
 #color-settings :is(button, input):focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
-#color-settings .cs-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 20px; }
-#color-settings .cs-preset { display: grid; align-content: start; gap: 2px; padding: 12px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-card-surface); color: var(--text-main); text-align: left; }
+/* 스타일 고르기: 묶음마다 이름은 왼쪽, 작은 카드는 오른쪽에 한 줄로 늘어놓는다. 설명은 카드를 눌러 연 미리보기에 나온다. */
+#color-settings .cs-start { margin-bottom: 20px; }
+#color-settings .cs-kind { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--ui-border); }
+#color-settings .cs-hint + .cs-kind { margin-top: 10px; }
+#color-settings .cs-kind h3 { margin: 0; font-size: 13px; line-height: 40px; }
+#color-settings .cs-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 6px; }
+#color-settings .cs-preset { display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 9px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-card-surface); color: var(--text-main); font-size: 13px; text-align: left; }
 #color-settings .cs-preset[aria-pressed="true"] { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
-#color-settings .cs-preset small { color: var(--text-sub); font-size: 13px; }
-#color-settings .cs-preset em { margin-left: 8px; color: var(--ui-focus); font-size: 12px; font-style: normal; }
+#color-settings .cs-preset b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#color-settings .cs-preset em { flex: none; color: var(--ui-focus); font-size: 12px; font-style: normal; }
+#color-settings .cs-preset em:empty { display: none; }
 html.dark #color-settings .cs-preset em { color: var(--nd-link, #93C5FD); }
-#color-settings .cs-dots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: hidden; margin-bottom: 8px; border: 1px solid var(--ui-border); border-radius: 8px; }
-#color-settings .cs-dots i { height: 16px; }
+#color-settings .cs-dots { display: grid; flex: none; grid-template-columns: repeat(6, 8px); overflow: hidden; border: 1px solid var(--ui-border); border-radius: 5px; }
+#color-settings .cs-dots i { height: 10px; }
+#color-settings .cs-device { flex: none; width: 12px; height: 12px; border: 1px solid var(--ui-border); border-radius: 50%; }
 #color-settings .cs-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border-radius: 18px; }
 #color-settings .cs-mode { padding: 22px; background: var(--nc-hover, #F6F3EC); color: var(--nc-strong, #1C2827); }
 #color-settings .cs-mode.is-dark { background: var(--nc-accent, #075759); color: #fff; }
@@ -59,8 +66,11 @@ html.dark #color-settings .cs-preset em { color: var(--nd-link, #93C5FD); }
 #color-settings .cs-spots { display: flex; align-items: center; gap: 10px; }
 #color-settings .cs-spots span { flex: 1; text-align: center; }
 @media (max-width: 720px) {
-  #color-settings .cs-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  #color-settings .cs-preset { padding: 10px; }
+  #color-settings .cs-kind { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  #color-settings .cs-kind h3 { line-height: 1.5; }
+  #color-settings .cs-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #color-settings .cs-preset { gap: 5px; padding: 0 7px; }
+  #color-settings .cs-dots { grid-template-columns: repeat(6, 6px); }
   #color-settings .cs-mode { padding: 14px 8px; }
   #color-settings .cs-scene { height: 210px; }
   #color-settings .cs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 4px; }
