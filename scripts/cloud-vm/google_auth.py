@@ -121,7 +121,7 @@ class GoogleAuthService:
     def success_redirect(self):
         return os.environ.get(
             'GOOGLE_AUTH_SUCCESS_REDIRECT',
-            'https://ghlee.tistory.com/page/market-temp',
+            'https://ghlee.tistory.com/page/market?view=temp',
         ).strip()
 
     @property

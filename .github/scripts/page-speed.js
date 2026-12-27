@@ -31,11 +31,11 @@ const READY_TIMEOUT = 45000;
 //    타임아웃이 났다. 현재 점수는 .mt-summary-score에 찍힌다.
 const PAGES = [
   { name: '홈',       url: '/',                    ready: '.hrt-table-wrap tbody tr[data-code]' },
-  { name: '증시온도', url: '/page/market-temp',    ready: '#market-temp .mt-summary-score' },
-  { name: '차트검색', url: '/page/pattern-scan',   ready: '#pattern-scan .ps-item[data-code]' },
-  { name: '전략검색', url: '/page/strategy-search',ready: '#strategy-search .ss-row[data-code], #strategy-search .ss-table-row[data-code]' },
-  { name: '종목분석', url: '/page/foreign-flow',   ready: '#foreign-flow #ffSigList .ff-flow-card, #foreign-flow #ffSigList .ff-flow-empty' },
-  { name: '종목분석(종목조회)', url: '/page/foreign-flow?code=005930&name=%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90', ready: '#foreign-flow #ffResult .ff-header' },
+  { name: '증시온도', url: '/page/market?view=temp',    ready: '#market-temp .mt-summary-score' },
+  { name: '차트검색', url: '/page/stock?view=scanner',   ready: '#pattern-scan .ps-item[data-code]' },
+  { name: '전략검색', url: '/page/stock?view=strategy',ready: '#strategy-search .ss-row[data-code], #strategy-search .ss-table-row[data-code]' },
+  { name: '종목분석', url: '/page/stock?view=analysis',   ready: '#foreign-flow #ffSigList .ff-flow-card, #foreign-flow #ffSigList .ff-flow-empty' },
+  { name: '종목분석(종목조회)', url: '/page/stock?view=analysis&code=005930&name=%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90', ready: '#foreign-flow #ffResult .ff-header' },
   { name: '캘린더',   url: '/page/stock-calendar', ready: '#stock-calendar .sc-ev-item, #stock-calendar .sc-empty' },
 ];
 

@@ -76,7 +76,7 @@ class GoogleOnlyTests(unittest.TestCase):
         self.assertEqual(response.status_code, 303)
         parsed = urllib.parse.urlsplit(response.headers['location'])
         self.assertEqual(parsed.netloc, 'ghlee.tistory.com')
-        self.assertEqual(urllib.parse.parse_qs(parsed.query), {'google_auth_error': ['invalid_state']})
+        self.assertEqual(urllib.parse.parse_qs(parsed.query), {'view': ['temp'], 'google_auth_error': ['invalid_state']})
 
     def test_successful_login_uses_a_single_use_site_partition(self):
         verifier = secrets.token_urlsafe(32)
