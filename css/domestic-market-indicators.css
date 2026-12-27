@@ -526,7 +526,6 @@ html.dark .dmi-invflow-loading, html.dark .dmi-invflow-fail { color: var(--dk-su
 /* 2026-12-24: 도구줄은 칸 폭에 맞춰 줄어들고 다음 줄로 넘긴다(옆 차트로 넘치던 것). */
 #domestic-market-indicators .dmi-tabs { flex-wrap: wrap; }
 #domestic-market-indicators .dmi-draw-buttons { flex: 1 1 280px; min-width: 0; justify-content: flex-end; }
-#domestic-market-indicators .dmi-draw-buttons .nine-draw-color { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
 #domestic-market-indicators .dmi-spot-section .dmi-panel,
 #domestic-market-indicators .dmi-spot-section .dmi-panel + .dmi-panel { padding-bottom: 0; }
 
