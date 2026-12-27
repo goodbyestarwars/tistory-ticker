@@ -237,15 +237,18 @@ assert.strictEqual(Core.chartOptions(LWC, 'search', { timeframe: 'day' }).timeSc
   // 시리즈 호출: 순서·옵션·창 번호가 두 화면이 쓰던 그대로
   const calls = [];
   const series = (label) => ({ setData: (d) => calls.push(['setData', label, d.length]), priceScale: () => ({ applyOptions: (o) => calls.push(['seriesScale', label, o]) }) });
-  const chart = { addSeries: (type, opts, pane) => { const label = type + '#' + (pane || 0) + '#' + calls.length; calls.push(['add', type, opts, pane]); return series(label); }, priceScale: (id) => ({ applyOptions: (o) => calls.push(['scale', id, o]) }) };
+  const chart = { addSeries: (type, opts, pane) => { const label = type + '#' + (pane || 0) + '#' + calls.length; calls.push(['add', type, opts, pane]); return series(label); }, priceScale: (id, pane) => ({ applyOptions: (o) => calls.push(['scale', id, o, pane]) }) };
   const bars = real.daily.slice(-60);
   Core.addCandles(chart, LWC, bars, { type: 'custom', minMove: 1, formatter: (v) => v }, { top: 0.06, bottom: 0.08 });
   assert.deepStrictEqual(calls.map((c) => c[0]), ['add', 'seriesScale', 'setData'], '생성 → 가격축 여백 → 데이터 순서');
   assert.strictEqual(calls[0][2].upColor, '#E88D86'); assert.strictEqual(calls[0][2].downColor, '#79A7DE');
   calls.length = 0;
-  const vol = Core.addVolumePane(chart, LWC, bars, { pane: 1, scaleId: 'volume', ma5: true, scaleOptions: { drawTicks: false } });
-  assert.deepStrictEqual(calls.map((c) => c[0] + ':' + (c[1] && c[1].slice ? c[1].slice(0, 4) : '')), ['add:hist', 'scale:volu', 'setData:hist', 'add:line', 'setData:line', 'add:line', 'setData:line']);
-  assert.strictEqual(calls[0][2].priceScaleId, 'volume'); assert.strictEqual(calls[0][3], 1);
+  const vol = Core.addVolumePane(chart, LWC, bars, { pane: 1, scaleId: 'right', ma5: true, scaleOptions: { drawTicks: false } });
+  assert.deepStrictEqual(calls.map((c) => c[0] + ':' + (c[1] && c[1].slice ? c[1].slice(0, 4) : '')), ['add:hist', 'scale:righ', 'setData:hist', 'add:line', 'setData:line', 'add:line', 'setData:line']);
+  assert.strictEqual(calls[0][2].priceScaleId, 'right'); assert.strictEqual(calls[0][3], 1);
+  assert.strictEqual(calls[1][3], 1, '여백은 가격 패널이 아니라 거래량 패널 눈금에 준다');
+  // 막대와 평균선이 다른 눈금이면 평균이 막대보다 높게 그려진다(2026-12-28).
+  assert.ok(!/scaleId:\s*'volume'/.test(require('fs').readFileSync(require('path').join(__dirname, '../js/stock-search.js'), 'utf8')));
   assert.strictEqual(vol.ma20.points.length, 41); assert.strictEqual(vol.ma5.points.length, 56);
   // A late volume response updates existing histogram/averages, preserving zoom.
   const visible = {from: 10, to: 30}; let restored;
