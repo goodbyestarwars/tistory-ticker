@@ -309,6 +309,31 @@ class CollectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fx.history('USD', '5y', self.e.db)
 
+    def test_error_notice_clears_when_holiday_answers_empty(self):
+        """2026-12-25 성탄절: 일시 오류 뒤 빈 응답(정상)만 오면 오류 안내가 며칠씩 남던 문제."""
+        self.e.script = {'20261008': SAMPLE}
+        self.cycle_all(at(2026, 10, 8, 12, 0))
+        self.e.script['20261009'] = {'outcome': 'network', 'detail': 'URLError'}
+        self.e.cycle(at(2026, 10, 9, 11, 30))
+        self.assertEqual(fx.snapshot(self.e.db, at(2026, 10, 9, 11, 30))['state'], 'network_error')
+        self.e.cycle(at(2026, 10, 9, 11, 40))               # 여전히 실패하면 안내도 유지
+        self.assertEqual(fx.snapshot(self.e.db, at(2026, 10, 9, 11, 40))['state'], 'network_error')
+        del self.e.script['20261009']
+        self.e.cycle(at(2026, 10, 9, 11, 50))
+        self.assertEqual(fx.snapshot(self.e.db, at(2026, 10, 9, 11, 50))['state'], 'ok')
+
+    def test_leftover_error_clears_on_weekend_without_calls(self):
+        self.e.script = {'20261008': SAMPLE}
+        self.cycle_all(at(2026, 10, 10, 9, 0))
+        conn = fx.connect(self.e.db)
+        fx.set_meta(conn, 'last_error', 'network')
+        conn.commit()
+        conn.close()
+        self.e.calls.clear()
+        self.e.cycle(at(2026, 10, 11, 15, 0))               # 일요일: 받을 고시가 남아 있지 않다
+        self.assertEqual(self.e.calls, [])
+        self.assertEqual(fx.snapshot(self.e.db, at(2026, 10, 11, 15, 0))['state'], 'ok')
+
     def test_error_outcomes_back_off_and_do_not_lose_data(self):
         self.e.script = {'20261008': SAMPLE}
         self.cycle_all(at(2026, 10, 9, 12, 0))
