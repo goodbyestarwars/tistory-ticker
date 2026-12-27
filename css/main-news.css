@@ -11,11 +11,7 @@
   margin-bottom: 4px;
   border-bottom: 2px solid var(--text-main);
 }
-#main-news .mn-head h2 {
-  margin: 0 0 6px;
-  font: 400 clamp(24px, 3.4vw, 34px)/1.2 var(--font-title);
-  color: var(--text-main);
-}
+#main-news .mn-intro { align-items: flex-start; }
 #main-news .mn-head p {
   margin: 0;
   font-size: 13px;

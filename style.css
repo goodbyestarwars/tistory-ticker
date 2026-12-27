@@ -2265,9 +2265,7 @@ html body .market-discussion[data-discussion-font="dung"] * {
     font-family: var(--font-serif) !important;
     font-weight: 700 !important;
   }
-  /* Market > Main news: the section heading uses MaruBuri. */
   html body:has(#main-news) .post-single-header .post-single-title,
-  html body #main-news .mn-head h2,
   /* 마켓 브리핑 글: 제목과 본문 소제목은 이야기 시리즈처럼 명조(2026-11-20, css/briefing-post.css). */
   html body .post-single:has(.contents_style.nine-briefing-post) .post-single-header .post-single-title,
   html body .contents_style.nine-briefing-post :is(h2, h3) {
@@ -2368,10 +2366,6 @@ html body#tt-body-index .guest-news .home-section-heading > div > strong {
   html body .feed:has(> .briefing-search) > .category-masthead h1,
   html body:has(#main-news) .post-single-header .post-single-title {
     font-size: var(--ui-title-size) !important;
-    line-height: 1.4 !important;
-  }
-  html body #main-news .mn-head h2 {
-    font-size: var(--ui-section-size) !important;
     line-height: 1.4 !important;
   }
   html body .feed:has(> .briefing-search) > .category-masthead > div > span,
