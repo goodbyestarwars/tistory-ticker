@@ -81,7 +81,7 @@
       { href: '#access-settings', label: '화면 설정' },
       { href: '/page/admin?view=colors', label: '색상 설정' },
       // 구성도·상세 표·저장소 정리를 탭으로 묶은 한 화면(js/system-health.js, js/system-map.js). 메뉴로 들어오면 구성도부터 연다.
-      { href: '/page/admin?view=system', label: '시스템 상태' }
+      { href: '/page/admin?view=system', label: '시스템 구성 및 상태' }
     ]
   });
 
