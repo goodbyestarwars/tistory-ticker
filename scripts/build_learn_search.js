@@ -63,8 +63,8 @@ function glossaryEntries() {
 }
 
 function build() {
-  const files = fs.readdirSync(LEARN).filter(f => f.endsWith('.html')).sort();
-  const s = [];
+  const files = fs.readdirSync(LEARN).filter(f => f.endsWith('.html') && f !== 'stories.html').sort();
+  const s = [];   // stories.html은 이야기 제목만 모은 고르기 화면이라 색인에서 뺀다(찾을 때마다 같은 제목이 겹친다)
   files.forEach(f => {
     // 용어사전 본문은 스크립트가 그리므로 용어는 아래 g 배열로 따로 담는다.
     pageEntries(f).forEach(e => s.push(e));

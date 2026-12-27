@@ -56,7 +56,7 @@ class LearnFirstPaintContract(unittest.TestCase):
         self.assertNotRegex(html, r'<text class="fig-on-accent"[^>]*>50개</text>')
 
     def test_all_story_documents_have_research_section(self):
-        for page in self.pages:
+        for page in (p for p in self.pages if p.name != 'stories.html'):  # 고르기 화면은 글이 아니다
             with self.subTest(page=page.name):
                 html = page.read_text(encoding="utf-8")
                 self.assertIn('class="learn-deep"', html)

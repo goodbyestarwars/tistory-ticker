@@ -233,4 +233,15 @@
   // 뒤에 붙는 스타일까지 반영되도록 한 번 더 맞춘다.
   global.addEventListener('load', function () { setTheme(/dark$/.test(global.name) ? 'dark' : 'light'); });
   tell();
+
+  /* 이야기 글(고르기 화면 learn/stories.html 제외): 블로그로 가는 링크를 '이야기 고르기'로 바꾸고, 마지막에 읽은 글을 이 기기에 남긴다.
+     고르던 주제가 있으면 그 주제로 돌아간다(js/story-picker.js). */
+  if (!here[1] || here[1] === 'stories') return;
+  var back = doc.querySelector('.legal-back[href="' + SITE + '"]'), topic = '';
+  try { topic = global.sessionStorage.getItem('nine-story-topic') || ''; } catch (e) { /* 저장을 막은 브라우저 */ }
+  if (back) {
+    back.href = 'stories.html' + (/^[a-z]+$/.test(topic) ? '#' + topic : '');
+    back.textContent = '← 이야기 고르기';
+  }
+  try { global.localStorage.setItem('nine-story-last', JSON.stringify({ view: here[1], title: doc.title })); } catch (e) { /* 기록 없이도 읽는 데는 문제없다 */ }
 })(window);
