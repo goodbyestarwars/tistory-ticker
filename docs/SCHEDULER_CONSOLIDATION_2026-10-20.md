@@ -87,7 +87,7 @@ PC 적용 스크립트 `quant-autotrade/research/consolidate_tasks.ps1`는 두 �
 | PC 중복 후보 | 비활성화 | 과거 같은 `/pattern-scan` → 같은 `research.db` | 마지막 10/19 20:15 성공. 이제 의도적 비활성화, 다음 실행 없음. |
 | PC Bot | 기동·감시 | 로컬 상태·조회 → 토큰 인증 운영센터 | 10/20 09:31 성공, 정상. 5분 감시 트리거. |
 | PC 실거래 / 실모의 | 08:55 / 실모의 비활성화 | 실거래 후보·키움 계좌 / 별도 모의 | 실거래 10/20 08:55 이후 실행 중, 마지막 완료 성공시각은 아직 없음. 실모의 의도적 비활성화. |
-| GitHub DCF | 토 06:17 KST | 종목 마스터 → `dcf-data/markets.js` | 2026-12-27부터 DCF 공시·가격 수집은 중단(페이지 삭제). `dcf-data.yml`은 매주 토요일 06:17 KST `markets.js`(증시온도용 시장 구분표)만 갱신한다. |
+| GitHub 종목 마스터(`market-master.yml`) | 토 06:17 KST | 종목 마스터 → `dcf-data/markets.js` | 증시온도용. 2026-12-27 DCF 기능 삭제. |
 | GitHub 5년 차트 | 토 09:15 | 공개 가격 원천 → `data/chart-history/` | 10/17 13:28:13 KST 성공; 토요일 실행 자체가 지연 시작됐다. |
 | GitHub Pages | master 변경 시 | 사이트 소스 → 정적 사이트 | `c032c0c` 10/20 09:25:27 성공, 후속 화면 표시 수정 `1fbb13c` 빌드 진행 확인. |
 | GitHub GAS 배포 | `gas/` 변경 시·수동 | Apps Script 소스 → 기존 배포 ID | 10/15 05:51:22 KST 성공. 이번 변경은 GAS 배포 트리거 대상 아님. |

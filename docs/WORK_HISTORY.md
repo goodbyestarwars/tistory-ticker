@@ -1,3 +1,9 @@
+## 2026-12-27 DCF 코드·자료 삭제
+- 목적: 쓰지 않는 DCF 기능 정리(사용자 지시 "코드랑 자료는 다 지워").
+- 변경: DCF 화면·계산 코드, 단독 화면 `dcf/`, 수집 스크립트·테스트, 기업별 자료 약 2,620개 삭제. 종목 시장 구분표 생성은 `scripts/build_market_master.py`·`market-master.yml`로 분리.
+- 유지: `dcf-data/markets.js`(증시온도가 읽는 서버 계약), 공용 `dart_client.py`, 이야기 글의 DCF 설명.
+- 복구: 삭제 직전 커밋 `754bff249`에서 되살릴 수 있다. 배포: master→Pages·VM.
+
 ## 2026-12-27 DCF 공시·가격 수집 중단
 - 목적: 사용자가 `/page/dcf`를 삭제해 쓰지 않게 된 30분 간격 수집을 멈춘다(사용자 지시).
 - 변경: `dcf-data.yml`을 주 1회(토 06:17 KST) `markets.js` 전용으로 축소, `build_dcf_data.py --markets-only` 추가(실패 시 기존 파일 유지·작업 실패로 표시), `system-health.js` 감시 항목 교체.

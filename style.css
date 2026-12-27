@@ -2268,7 +2268,6 @@ html body .market-discussion[data-discussion-font="dung"] * {
   /* Market > Main news: the section heading uses MaruBuri. */
   html body:has(#main-news) .post-single-header .post-single-title,
   html body #main-news .mn-head h2,
-  html body #dcf h2,
   /* 마켓 브리핑 글: 제목과 본문 소제목은 이야기 시리즈처럼 명조(2026-11-20, css/briefing-post.css). */
   html body .post-single:has(.contents_style.nine-briefing-post) .post-single-header .post-single-title,
   html body .contents_style.nine-briefing-post :is(h2, h3) {
@@ -2280,8 +2279,8 @@ html body .market-discussion[data-discussion-font="dung"] * {
   /* 2026-12-02 사용자 지적("시험 데이터 폰트 기존 메뉴처럼"): 같은 관리자 페이지의 시스템 상태·시험 데이터 보기도 포함. */
   html body .post-single:has(:is(#market-temp, #foreign-flow, #pattern-scan, #strategy-search, #stock-search, #stock-calendar, #auto-trader, #system-health, #system-map, #lab-data)) .post-single-header .post-single-title,
   html body .it-modal :is(#itTitle, #itFxTitle),
-  /* 2026-11-29 제목 통일: 로그인 창·미국주식·DCF 페이지 제목도 같은 24/22px 명조 700. */
-  html body :is(.account-login-heading h2, .us-stocks-heading h2, #dcf h1, .wm-header h2) {
+  /* 2026-11-29 제목 통일: 로그인 창·미국주식 페이지 제목도 같은 24/22px 명조 700. */
+  html body :is(.account-login-heading h2, .us-stocks-heading h2, .wm-header h2) {
     font-family: var(--font-serif) !important;
     font-weight: 700 !important;
     font-size: var(--ui-title-size) !important;

@@ -99,7 +99,7 @@
       return info.query.get('view') === 'stocks' ? 'stocks' : 'market';
     }
     if (/^\/(?:category\/마켓 ?브리핑|pages?\/(?:main-news|kospi-futures|overnight-market))$/.test(p)) return 'market';
-    if (/^\/pages?\/(?:foreign-flow|pattern-scan|strategy-search|stock-search|dcf)$/.test(p)) return 'stocks';
+    if (/^\/pages?\/(?:foreign-flow|pattern-scan|strategy-search|stock-search)$/.test(p)) return 'stocks';
     return '';
   }
 

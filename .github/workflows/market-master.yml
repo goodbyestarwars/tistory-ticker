@@ -1,0 +1,38 @@
+name: Stock market master
+# 2026-12-27 DCF 기능 삭제 뒤 남긴 작업(사용자 지시). 증시온도(scripts/cloud-vm/market_temp_extras.py)가
+# 읽는 dcf-data/markets.js만 갱신한다.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 21 * * 5' # 토요일 06:17 KST
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: market-master
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh public market master
+        run: python scripts/build_market_master.py
+      - name: Publish market master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add dcf-data/markets.js
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "Refresh stock market master"
+          git pull --rebase origin master
+          git push origin HEAD:master
+          gh api --method POST repos/${{ github.repository }}/pages/builds

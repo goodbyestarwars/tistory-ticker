@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """한국투자증권 공개 종목 마스터(kospi_code.mst / kosdaq_code.mst) 행 파서. 키·인증 없음.
 
-build_dcf_data.refresh_markets, build_scanner_security_data.parse_master와 같은 공급자·
+build_market_master.refresh_markets, build_scanner_security_data.parse_master와 같은 공급자·
 같은 고정폭 레이아웃(꼬리 길이 KOSPI 228 / KOSDAQ 222, 앞 21자 = 단축코드 9 + 표준코드 12)을 쓴다.
 두 스크립트는 각자의 출력(시장 구분, 스팩 플래그)에 맞춰 인라인으로 파싱하므로 건드리지 않고,
 이 모듈은 '코드·이름·종목군' 목록이 필요한 종목 등록 동기화 전용이다.
