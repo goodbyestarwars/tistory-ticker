@@ -106,10 +106,11 @@ html.dark #fx-rates .fxr-tip { background:var(--dk-card); color:var(--dk-text); 
 html.dark #fx-rates .fxr-range-btn.is-active { color: var(--dk-bg) !important; }
 
 #fx-rates .fxr-world-section { margin:14px 0 24px; }
-#fx-rates .fxr-world-scroll { overflow:auto; border-radius:8px; background:var(--nc-hover, #F6F3EC); }
+#fx-rates .fxr-world-scroll { overflow:auto; border-radius:8px; background:#dce8ee; }
 #fx-rates .fxr-world-scroll svg { display:block; width:100%; min-width:680px; }
-#fx-rates .fxr-sea { fill:var(--nc-line, #ECE8E1); }
-#fx-rates .wm-land { fill:#ffffff; stroke:var(--nc-line, #ECE8E1); stroke-width:.7; }
+/* 바다·땅 색은 전 세계 증시 지도(css/world-markets.css)와 같은 고정색이다. */
+#fx-rates .fxr-sea { fill:#dce8ee; }
+#fx-rates .wm-land { fill:#fafdfe; stroke:#c6d6df; stroke-width:.7; }
 #fx-rates .fxr-map-point { cursor:pointer; color:var(--nc-mute, #8A8F98); }
 #fx-rates .fxr-map-point.up { color:var(--num-up,#C8372D); }
 #fx-rates .fxr-map-point.down { color:var(--num-down,#1261C4); }

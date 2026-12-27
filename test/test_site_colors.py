@@ -104,6 +104,15 @@ class SiteColorTests(unittest.TestCase):
         self.assertEqual(link_site_colors.convert(rule), rule)
         self.assertIn('var(--discussion-terminal-bg, #000080)', css)
 
+    def test_world_map_sea_stays_sky_blue(self):
+        for name, sea in (('world-markets.css', '.wm-sea'), ('fx-rates.css', '#fx-rates .fxr-sea')):
+            css = (ROOT / 'css' / name).read_text(encoding='utf-8')
+            self.assertIn('\n' + sea + ' { fill:#dce8ee; }', css)
+            rules = re.findall(r'\n(?!html\.dark)([^\n{}]*(?:wm-sea|wm-land|wm-scroll|wm-point|wm-connector|fxr-sea|fxr-world-scroll) \{[^}]*#[^}]*\})', css)
+            self.assertGreaterEqual(len(rules), 3, name)
+            for rule in rules:
+                self.assertEqual(link_site_colors.convert(rule), rule)
+
 
 if __name__ == '__main__':
     unittest.main()
