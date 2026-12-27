@@ -49,6 +49,18 @@
         { href: '#nasdaq-fx-calculator', label: '미국주식 환율 계산기', tool: 'nasdaqFx' }
       ]
     },
+    // 2026-12-27 사용자 지시: 푸터 카드로만 가던 이야기 시리즈를 다섯 번째 대분류로. 나머지 이야기는 카드·이야기 검색으로 연다.
+    {
+      label: '이야기',
+      children: [
+        { href: '/page/story?view=index', label: '주식 이야기' },
+        { href: '/page/story?view=chart-patterns', label: '차트 이야기' },
+        { href: '/page/story?view=economy-story', label: '경제 이야기' },
+        { href: '/page/story?view=money-life', label: '생활 금융' },
+        { href: '/page/story?view=tax-story', label: '세금 이야기' },
+        { href: '/page/story?view=glossary', label: '용어 사전' }
+      ]
+    },
     { href: '/page/stock-calendar', label: '캘린더' },
     { href: '/guestbook', label: '대화방' },
     { href: '/page/watchlist', label: 'MY' },
@@ -78,7 +90,8 @@
 
   /* 2026-11-11 화면 접근 정책: 보이는 메뉴는 NineAccess(서버 정책)로 거른다. 판정 전·장애 시에는 공개 4개만.
      NineAccess가 아직 로드되지 않았을 때도 같은 4개 주소만 허용한다(fail-closed). */
-  var PUBLIC_HREFS = ['/', '/guestbook', '/page/stock-calendar', '/category/마켓 브리핑', '/page/market?view=news'];
+  var PUBLIC_HREFS = ['/', '/guestbook', '/page/stock-calendar', '/category/마켓 브리핑', '/page/market?view=news',
+    '/page/story?view=index', '/page/story?view=chart-patterns', '/page/story?view=economy-story', '/page/story?view=money-life', '/page/story?view=tax-story', '/page/story?view=glossary'];
   function menuAllows(href) {
     if (window.NineAccess) return (window.NineAccess.menuAllowsHref || window.NineAccess.allowsHref)(href); // 캐시된 옛 게이트와 섞여도 동작
     return PUBLIC_HREFS.indexOf(href) >= 0;
@@ -122,7 +135,7 @@
   // (알림·글쓰기·설정·로그아웃)와 같은 원형 아이콘으로 바꾼다(그림은 2026-12-24부터 공통 NineUI.icon).
   // 글자(.nav-item-label)는 DOM에 그대로 둔다 - 스크린리더·툴팁·모바일 활성 라벨과 home-mobile-tabs.js가 읽는다.
   // 1차 메뉴 이름 → 아이콘(NAV_ALL 항목 문구는 테스트·다른 화면이 그대로 찾으므로 손대지 않는다).
-  var NAV_PRIMARY_ICON_BY_LABEL = { '홈': 'home', '시장': 'market', '종목': 'stocks', '투자도구': 'tools', '캘린더': 'calendar', '대화방': 'chat', 'MY': 'my', '관리자': 'admin' };
+  var NAV_PRIMARY_ICON_BY_LABEL = { '홈': 'home', '시장': 'market', '종목': 'stocks', '투자도구': 'tools', '이야기': 'books', '캘린더': 'calendar', '대화방': 'chat', 'MY': 'my', '관리자': 'admin' };
   function primaryIconHtml(item) {
     var svg = nineIcon(NAV_PRIMARY_ICON_BY_LABEL[item.label]);
     return svg ? '<span class="nav-primary-icon" aria-hidden="true">' + svg + '</span>' : '';
@@ -170,6 +183,8 @@
     if (item.label === '지수 비교') return 'indexCompare';
     if (href.indexOf('view=scanner') !== -1) return 'pattern';
     if (href.indexOf('view=strategy') !== -1) return 'strategy';
+    var story = /^\/page\/story\?view=(.+)$/.exec(href);
+    if (story) return { index: 'books', 'chart-patterns': 'bars', 'economy-story': 'world', 'money-life': 'autoTrader', 'tax-story': 'percent', glossary: 'search' }[story[1]] || 'dot';
     if (item.label === '시장 이야기' || item.label === '마켓브리핑') return 'briefing';
     return 'dot';
   }
@@ -247,11 +262,22 @@
     return path || '/';
   }
 
+  // 메뉴에 없는 이야기(각 장)는 속한 묶음의 메뉴를 현재 위치로 표시한다.
+  function storyMenuView(view) {
+    view = view || 'index';
+    if (/^(chart-patterns|economy-story|money-life|tax-story|glossary)$/.test(view)) return view;
+    if (/^econ-/.test(view)) return 'economy-story';
+    if (/^life-/.test(view)) return 'money-life';
+    if (/^(tax-|year-end-tax$)/.test(view)) return 'tax-story';
+    return 'index';
+  }
+
   function isActive(item) {
     if (!item.href) return false;
     var parts = item.href.split('?');
     if (currentPath() !== parts[0]) return false;
     var query = new URLSearchParams(location.search);
+    if (parts[0] === '/page/story') return storyMenuView(query.get('view')) === new URLSearchParams(parts[1]).get('view');
     var firstView = { '/page/market': 'temp', '/page/stock': 'top', '/page/tools': 'chart', '/page/admin': 'account' }[parts[0]]; // 대분류 주소의 첫 화면(js/skin-shell.js NineRoute와 같게)
     if (firstView) return (query.get('view') || firstView) === new URLSearchParams(parts[1]).get('view');
     if (parts[1] === 'tab=crypto') return (query.get('tab') || '').toLowerCase() === 'crypto';
@@ -487,6 +513,13 @@
   if (window.NineAccess) window.NineAccess.ready.then(onAccessReady);
   else window.addEventListener('nineaccess:ready', onAccessReady, { once: true });
   window.addEventListener('nineaccess:change', onAccessReady); // 관리자 ON/OFF 저장 직후
+  // 이야기 화면은 새로고침 없이 다른 이야기로 옮겨 간다(js/story-page.js). 검색창은 두고 메뉴만 다시 그린다.
+  window.addEventListener('nineroute:change', function () {
+    var mount = document.getElementById('nav-menu-mount');
+    if (!mount) return;
+    selectedGroupIndex = activeGroupIndex();
+    renderMenu(mount);
+  });
 
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
