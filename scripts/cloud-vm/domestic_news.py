@@ -983,7 +983,7 @@ def _disclosure_items(code='', name='', fresh=False):
     return _dedupe_disclosures(dart_items + kind_items)
 
 
-def get_news(code='', name='', query='', limit=10, item_kind='all', window_hours=24):
+def get_news(code='', name='', query='', limit=10, item_kind='all', window_hours=24, visitor=False):
     code = _strip(code)
     name = _strip(name)
     query = _strip(query)
@@ -996,6 +996,10 @@ def get_news(code='', name='', query='', limit=10, item_kind='all', window_hours
             row['id'] = _item_key(row)
     cached = _load_cached(cache_key)
     stale = _load_cached(cache_key, ttl_sec=max(24, min(168, int(window_hours))) * 60 * 60)
+    if code and name:
+        # 다른 이름으로 찾아 이 코드에 저장된 예전 기사는 쓰지 않는다.
+        cached, stale = ([row for row in rows if row.get('kind') != 'news' or row.get('stockName') == name]
+                         for rows in (cached, stale))
     client_id = os.environ.get('NAVER_APIHUB_CLIENT_ID', '').strip()
     client_secret = os.environ.get('NAVER_APIHUB_CLIENT_SECRET', '').strip()
     if (cached or stale) and (len(cached) >= min(int(limit or 10), 10) or not (client_id and client_secret)):
@@ -1009,10 +1013,10 @@ def get_news(code='', name='', query='', limit=10, item_kind='all', window_hours
         }
 
     fresh = list(official)
-    if client_id and client_secret:
+    if client_id and client_secret and (query or name or not code):  # 이름을 모르는 코드는 검색하지 않는다.
         search_query = query or ((name + ' 주식') if name else '증시')
         raw = naver_news.search_news(search_query, client_id, client_secret,
-                                     display=min(max(int(limit or 10) * 2, 10), 60))
+                                     display=min(max(int(limit or 10) * 2, 10), 60), visitor=visitor)
         fresh.extend(item for item in (normalize_naver(raw_item, code, name) for raw_item in raw) if item)
     fresh.extend(_naver_stock_news_items(code, name))
     fresh.extend(_disclosure_items(code, name))

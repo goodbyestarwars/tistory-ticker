@@ -188,12 +188,12 @@ def extract_broker_targets(items, name, today=None, lookback_days=LOOKBACK_DAYS)
     return rows[:MAX_ITEMS]
 
 
-def fetch_broker_targets(code, name, client_id, client_secret, today=None):
+def fetch_broker_targets(code, name, client_id, client_secret, today=None, visitor=False):
     """VM 엔드포인트 진입점. 검색어 2개(최신순 40건씩)를 합쳐 파싱한다."""
     items, seen = [], set()
     for query in (name + ' 목표주가', name + ' 목표가 증권사'):
         for item in naver_news.search_news(query, client_id, client_secret, display=SEARCH_DISPLAY,
-                                           sort='date', raise_errors=True):
+                                           sort='date', raise_errors=True, visitor=visitor):
             key = item.get('link') or item.get('title')
             if key in seen:
                 continue

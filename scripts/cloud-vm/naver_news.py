@@ -34,6 +34,8 @@ UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36'
 MAX_DISPLAY = 20
 MAX_START = 181
 DAILY_CALL_CAP = 4900
+# 방문자가 종목 화면을 열어 쓰는 몫. 방문자 요청만으로 배치(뉴스 모멘텀)와 시장 뉴스까지 멈추지 않게 따로 센다.
+VISITOR_DAILY_CAP = 1500
 MIN_GAP_SEC = 0.11   # 프로세스당 초당 9회. API 서버와 배치가 겹쳐도 초당 20건 아래다.
 DATE_SORT_END = date(2027, 1, 25)
 KST = timezone(timedelta(hours=9))
@@ -50,16 +52,21 @@ def _kst_today():
     return datetime.now(KST).date()
 
 
-def _count_call():
-    """오늘 호출을 하나 센다(여러 프로세스 공용). 상한이면 DailyLimitReached."""
+def _count_call(visitor=False):
+    """오늘 호출을 하나 센다(여러 프로세스 공용). 상한이면 DailyLimitReached. 방문자 호출은 방문자 몫도 함께 센다."""
+    limits = [('visitor_usage', VISITOR_DAILY_CAP)] if visitor else []
+    limits.append(('usage', DAILY_CALL_CAP))
     try:
         conn = sqlite3.connect(USAGE_DB, timeout=10)
         try:
             with conn:
-                conn.execute('CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, calls INTEGER NOT NULL)')
-                counted = conn.execute(
-                    'INSERT INTO usage VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET calls = calls + 1 WHERE calls < ?',
-                    (_kst_today().isoformat(), DAILY_CALL_CAP)).rowcount
+                for table, cap in limits:
+                    conn.execute('CREATE TABLE IF NOT EXISTS %s (day TEXT PRIMARY KEY, calls INTEGER NOT NULL)' % table)
+                    counted = conn.execute(
+                        'INSERT INTO %s VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET calls = calls + 1 WHERE calls < ?'
+                        % table, (_kst_today().isoformat(), cap)).rowcount
+                    if not counted:
+                        break
         finally:
             conn.close()
     except sqlite3.Error:
@@ -70,14 +77,15 @@ def _count_call():
         raise DailyLimitReached('naver-daily-limit')
 
 
-def calls_by_day(limit=7):
-    """최근 날짜별 호출 수 [(YYYY-MM-DD, 횟수)]. 기록이 없으면 빈 목록."""
+def calls_by_day(limit=7, visitor=False):
+    """최근 날짜별 호출 수 [(YYYY-MM-DD, 횟수)]. visitor면 그중 방문자 몫만. 기록이 없으면 빈 목록."""
     if not os.path.exists(USAGE_DB):
         return []
     try:
         conn = sqlite3.connect(USAGE_DB, timeout=10)
         try:
-            return conn.execute('SELECT day, calls FROM usage ORDER BY day DESC LIMIT ?', (limit,)).fetchall()
+            return conn.execute('SELECT day, calls FROM %s ORDER BY day DESC LIMIT ?'
+                                % ('visitor_usage' if visitor else 'usage'), (limit,)).fetchall()
         finally:
             conn.close()
     except sqlite3.Error:
@@ -101,7 +109,7 @@ def _published(item):
 
 
 def search_news(query, client_id, client_secret, display=10, sort='date', start=1,
-                raise_errors=False):
+                raise_errors=False, visitor=False):
     """display가 20을 넘으면 20건씩 나눠 부른다(20건 = 1회). 최신순이 없어진 뒤에는 관련도순으로 받아 날짜순으로 놓는다."""
     if not client_id or not client_secret:
         return []
@@ -113,7 +121,7 @@ def search_news(query, client_id, client_secret, display=10, sort='date', start=
     while start < end and start <= MAX_START:
         size = min(MAX_DISPLAY, end - start)
         try:
-            page = _fetch_page(query, client_id, client_secret, size, sort, start)
+            page = _fetch_page(query, client_id, client_secret, size, sort, start, visitor)
         except Exception as error:
             if raise_errors:
                 raise
@@ -132,8 +140,8 @@ def search_news(query, client_id, client_secret, display=10, sort='date', start=
     return items
 
 
-def _fetch_page(query, client_id, client_secret, display, sort, start):
-    _count_call()
+def _fetch_page(query, client_id, client_secret, display, sort, start, visitor=False):
+    _count_call(visitor)
     _wait_turn()
     url = API_URL + '?' + urllib.parse.urlencode({
         'query': query,

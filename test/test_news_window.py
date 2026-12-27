@@ -55,7 +55,7 @@ class NewsDeliveryTests(unittest.TestCase):
         now=datetime.now(timezone.utc)
         self.rows=[{'title':'CPI news','link':str(h),'pubDate':(now-timedelta(hours=h)).isoformat()} for h in [1,25]]
         self.ctx={'news_window':nw,'os':SimpleNamespace(environ={}), 'Request':object, 'Query':lambda value,**kw:value,
-                  '_check_rate_limit':Mock(), '_note_domestic_news_real_hit':Mock(), 'envelope':lambda x:x,
+                  '_check_rate_limit':Mock(), '_note_domestic_news_real_hit':Mock(), '_trusted_caller':lambda request:False, 'envelope':lambda x:x,
                   '_GLOBAL_NEWS_LIMIT':20, '_GENERAL_NEWS_WARM_AHEAD_TTL_SEC':240,
                   '_DOMESTIC_DART_LIMIT':10,'_US_NEWS_LIMIT':70,'_DOMESTIC_NEWS_LIMIT':50,
                   '_FLASH_MACRO_RULES':[('물가',['cpi'],50)],

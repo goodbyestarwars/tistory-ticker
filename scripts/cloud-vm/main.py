@@ -325,9 +325,9 @@ def _start_futures_collectors():
 # GAS를 거치지 않고 방문자 브라우저(js/foreign-flow.js)가 이 VM을 직접 호출하도록 우회.
 # 브라우저 직접 호출이라 X-API-Key를 넘길 수 없어 이 라우트만 인증 없이 열되(공개 시세
 # 데이터라 민감정보 아님), CORS로 블로그 도메인에서만 정상 호출되게 제한한다.
+# 로그인 쿠키를 함께 받고 관리자 쓰기까지 허용하는 목록이다. 실제로 운영하는 주소만 둔다.
 ALLOWED_BROWSER_ORIGINS = [
     'https://ghlee.tistory.com',
-    'https://goodbyestarwars.tistory.com',
 ]
 app.add_middleware(
     CORSMiddleware,
@@ -773,6 +773,14 @@ def require_api_key(x_api_key: str = Header(default=None)):
     # 하므로 헤더 누락 시 빈 문자열로 맞춘다.
     if not hmac.compare_digest((x_api_key or '').encode('utf-8'), expected.encode('utf-8')):
         raise HTTPException(status_code=401, detail='invalid or missing X-API-Key header')
+
+
+def _trusted_caller(request: Request):
+    """서버 내부 호출(캐시 워머)·서버 간 키·관리자만 True. 강제 갱신과 자유 검색처럼 비용이 드는 요청에 쓴다."""
+    if (request.client.host if request.client else '') in ('127.0.0.1', '::1') or _has_server_api_key(request):
+        return True
+    return GOOGLE_AUTH.configured and GOOGLE_AUTH.is_admin(
+        GOOGLE_AUTH.read_session(GOOGLE_AUTH.browser_cookie(request.cookies)))
 
 
 def require_google_admin(request: Request):
@@ -3128,24 +3136,24 @@ def broker_targets_endpoint(request: Request, code: str = Path(..., min_length=6
     KIS에는 증권사명이 붙은 의견 데이터가 없어(invest_opbysec 시험 결과 전부 0건), 서버의 네이버 뉴스
     공식 검색에서 "증권사+종목+목표가"가 한 문장에 있는 기사만 뽑는다. 호출마다 네이버 쿼터를 쓰므로
     종목당 1시간 캐시와 IP당 분당 10회 제한을 둔다. 원문 리포트가 아니라는 사실을 응답에 명시한다.
-    종목분석 카드의 "산출 근거 보기"를 열 때만 호출한다.
+    종목분석 카드의 "산출 근거 보기"를 열 때만 호출한다. 검색 이름은 받은 name이 아니라 상장 목록의 이름을 쓴다.
     """
     _check_rate_limit('broker_targets', request, max_per_window=10)
-    if not code.isdigit() or not re.fullmatch(r'[0-9A-Za-z가-힣&.\- ]{1,30}', name.strip()):
+    name = industry_classification.listed_names().get(code) if code.isdigit() else None
+    if not name:
         raise HTTPException(status_code=400, detail='잘못된 종목 코드 또는 이름입니다.')
     client_id = os.environ.get('NAVER_APIHUB_CLIENT_ID')
     client_secret = os.environ.get('NAVER_APIHUB_CLIENT_SECRET')
     if not client_id or not client_secret:
         raise HTTPException(status_code=503, detail='서버에 네이버 뉴스 검색 키가 설정되지 않았습니다.')
-    cache_key = code + ':' + name.strip()
-    cached = _live_cache_get(_broker_targets_cache, cache_key, ttl=60 * 60)
+    cached = _live_cache_get(_broker_targets_cache, code, ttl=60 * 60)
     if cached is not None:
         return envelope(cached)
     try:
-        result = broker_news.fetch_broker_targets(code, name.strip(), client_id, client_secret)
+        result = broker_news.fetch_broker_targets(code, name, client_id, client_secret, visitor=not _trusted_caller(request))
     except Exception as e:
         raise _upstream_http_exception('증권사별 목표가를 불러오지 못했습니다.', e) from e
-    _live_cache_put(_broker_targets_cache, cache_key, result)
+    _live_cache_put(_broker_targets_cache, code, result)
     return envelope(result)
 
 
@@ -4158,8 +4166,10 @@ def weekly_report_endpoint(request: Request, fresh: bool = Query(False)):
     지수·환율은 이미 수집 중인 일봉 DB를 사용하고, 뉴스·실적 일정·마지막
     거래일 순위만 필요한 시점에 묶어 반환한다. KIS가 먼저이며 순위 조회가
     실패하면 기존 키움 경로로 내려간다. 브라우저에는 인증키를 노출하지 않는다.
+    fresh(저장본 무시)는 관리자·서버 전용이며 방문자가 보내면 저장본을 준다.
     """
     _check_rate_limit('weekly_report', request, max_per_window=10)
+    fresh = fresh and _trusted_caller(request)
     start, end = weekly_report.completed_week()
     news_start, news_end = weekly_report.news_window(start, end)
     # 미국장이 열려 있을 때 만든 저장본이 주말 내내 남지 않게, 마감이 확인된 미국 거래일까지 키에 넣는다(2026-12-25).
@@ -4458,25 +4468,40 @@ def domestic_news_endpoint(
 
     브라우저가 네이버·DART 키를 알 필요 없도록 서버에서 수집하고,
     캐시된 결과를 우선 반환한다. 종목 코드는 국내 6자리 숫자만 허용한다.
+
+    code가 있으면 종목명은 상장 목록에서 찾고 받은 name은 쓰지 않는다. 예전에는 code와 다른 name으로
+    찾은 기사가 그 종목 뉴스로 저장됐다(2026-12-27). 목록에 없는 name과 query, fresh는 관리자·서버 전용이다.
     """
     _check_rate_limit('domestic_news', request, max_per_window=20)
     _note_domestic_news_real_hit(request)
     normalized_code = (code or '').strip()
     if normalized_code and (len(normalized_code) != 6 or not normalized_code.isdigit()):
         raise HTTPException(status_code=400, detail='domestic stock code must be 6 digits')
+    trusted = _trusted_caller(request)
+    fresh = fresh and trusted
+    if query.strip() and not trusted:
+        raise HTTPException(status_code=403, detail='검색어 조회는 지원하지 않습니다.')
+    name = name.strip()
+    if normalized_code or name:
+        listed = industry_classification.listed_names()
+        if normalized_code:
+            name = listed.get(normalized_code, '')
+        elif not trusted and name not in listed.values():
+            raise HTTPException(status_code=400, detail='등록된 종목만 조회할 수 있습니다.')
     item_kind = 'news' if kind.strip().lower() == 'news' else 'all'
-    result = domestic_news.get_news(normalized_code, name.strip(), query.strip(), limit, item_kind, window_hours=hours)
+    result = domestic_news.get_news(normalized_code, name, query.strip(), limit, item_kind, window_hours=hours,
+                                    visitor=not trusted and bool(normalized_code or name))
     result = dict(result or {})
     result['items'] = news_window.recent_items(result.get('items', []), 'domestic', keep_disclosures=True,
                                                window_seconds=hours * 60 * 60)
     result.update(newsWindowHours=hours, newsTimeZone='Asia/Seoul')
-    if not normalized_code and not name.strip() and not query.strip():
+    if not normalized_code and not name and not query.strip():
         result['officialItems'] = news_window.recent_items(
             news_aggregator.get_official_news('domestic'), 'domestic', window_seconds=hours * 3600)
     result['sourceStatus'] = news_aggregator.rss_source_status('domestic')
     result['providers'] = sorted({row.get('source') or row.get('provider') for row in result['items']
                                   if row.get('source') or row.get('provider')})
-    if not normalized_code and not name.strip() and not query.strip():
+    if not normalized_code and not name and not query.strip():
         domestic_items = result.get('items', []) if isinstance(result, dict) else []
         # 2026-08-30: 이 두 호출이 이 엔드포인트에서 실제로 초 단위를 먹는 구간이다
         # (일반뉴스 5분 TTL ~4.6초, 공시 DART 60초/KIND 30초 TTL ~2~3초).
@@ -5086,8 +5111,8 @@ def domestic_market_indicators_endpoint(request: Request, fresh: bool = Query(Fa
     "캐시 미스"라는 개념 자체가 사라진다.
     """
     _check_rate_limit('domestic_market_indicators', request, max_per_window=20)
-    if fresh:
-        # 관리·디버깅용 강제 갱신은 남겨둔다(백그라운드 주기를 기다리지 않고 확인).
+    if fresh and _trusted_caller(request):
+        # 관리·디버깅용 강제 갱신은 남겨둔다(백그라운드 주기를 기다리지 않고 확인). 방문자에게는 저장된 값을 준다.
         data = _refresh_domestic_market_indicators()
         if data is None:
             raise HTTPException(status_code=502, detail='국내시장지표 데이터를 불러오지 못했습니다.')
