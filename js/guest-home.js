@@ -117,7 +117,8 @@
     page.setAttribute('aria-label', '비회원 홈');
     // 뉴스는 그리드 밖(위)에 둔다: 모바일 브리핑/이야기 스와이프(.home-widget-grid 직속 섹션 전환)에 끼어들지 않는다.
     var showCrypto = global.NineAccess && global.NineAccess.allowsScreen('indicators-crypto');
-    page.innerHTML = (showCrypto ? '<section class="home-weekly-report weekend-dashboard home-widget home-widget--full" aria-label="가상자산"><div class="wd-live-panel" data-hwr-live><p class="home-card-state">가상자산 시세 확인 중</p></div></section>' : '')
+    // 가상자산 묶음은 안쪽 패널(.wd-panel)이 각자 카드라 바깥에 .home-widget을 붙이지 않는다(두 겹 테두리 방지).
+    page.innerHTML = (showCrypto ? '<section class="home-weekly-report weekend-dashboard" aria-label="가상자산"><div class="wd-live-panel" data-hwr-live><p class="home-card-state">가상자산 시세 확인 중</p></div></section>' : '')
       + newsShellHtml() + '<div class="home-widget-grid"><div class="home-card-state">시장 이야기를 불러오는 중입니다.</div></div>';
     feed.appendChild(page);
     var news = page.querySelector('[data-guest-news]');
