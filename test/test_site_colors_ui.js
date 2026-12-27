@@ -90,4 +90,6 @@ const tinted = { 'nine-site-colors': JSON.stringify({ colors: trial }) };
 assert(boot(tinted).css().includes('--nc-top:#FBFCFB;'));
 assert.strictEqual((fs.readFileSync('style.css', 'utf8').match(/var\(--nc-top, #FFFFFF\)/g) || []).length, 4);
 assert(/colors: docFile\(\) && global\.NineColors/.test(fs.readFileSync('js/story-page.js', 'utf8')), '이야기 창에는 색을 보내지 않는다');
+// 미리보기 창에는 상단 메뉴도 보여야 한다
+assert(/window !== window\.top && !colorPreview/.test(fs.readFileSync('js/skin-main.js', 'utf8')));
 console.log('site color tests passed');
