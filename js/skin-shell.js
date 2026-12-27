@@ -423,10 +423,14 @@
   }
 
   var kept = complete(read(DRAFT));
+  // 색상 설정의 스타일 미리보기 창(js/color-settings.js)은 저장된 색 대신 그 창에 건네받은 색을 쓴다.
+  var given = null;
+  try { given = global.frameElement && global.frameElement.nineColors; } catch (e) { /* 다른 주소에 끼워진 화면 */ }
+  if (valid(given)) kept = given; else given = null;
   drafting = valid(kept);
   if (!drafting) kept = complete((read(SAVED) || {}).colors);
   apply(kept);
-  if (drafting) { if (d.body) badge(); else d.addEventListener('DOMContentLoaded', badge); }
+  if (drafting && !given) { if (d.body) badge(); else d.addEventListener('DOMContentLoaded', badge); }
   global.NineColors = { url: URL_, slots: SLOTS, defaults: defaults, complete: complete, valid: valid, css: css, apply: apply, value: value, mix: mix, saved: saved, draft: draft,
     current: function () { return active; }, isDraft: function () { return drafting; } };
   if (global.NineHttp && typeof global.fetch === 'function') {
