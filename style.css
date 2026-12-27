@@ -2297,15 +2297,14 @@ html body#tt-body-index .guest-news .home-section-heading > div > strong {
   /* The site-wide important h3 rule uses Pretendard. The weekly-news section and
      English article headlines retain the MaruBuri editorial treatment. */
   html body#tt-body-index #homeWeeklyReport.weekend-dashboard .wd-news-section .wd-panel-head h3,
-  html body#tt-body-index #homeWeeklyReport.weekend-dashboard .wd-news-card .wd-news-title,
-  html body#tt-body-index #homeWeeklyReport.weekend-dashboard .wd-news-card .wd-news-title .nine-news-copy {
+  html body :is(#homeWeeklyReport, #main-news, #crypto-market, .guest-news) .wd-news-card .wd-news-title,
+  html body :is(#homeWeeklyReport, #main-news, #crypto-market, .guest-news) .wd-news-card .wd-news-title .nine-news-copy {
     font-family: var(--font-serif) !important;
     font-weight: 700 !important;
   }
   /* News article titles use MaruBuriBold within the same important layer as
      the site-wide UI font reset, so that reset cannot replace them later. */
   html body#tt-body-index #homeEconomicNews .hen-row .app-news-body > strong,
-  html body #crypto-market .cm-news-item .app-news-body > strong,
   html body #main-news .mn-row-title {
     font-family: var(--font-serif) !important;
     font-weight: 700 !important;
@@ -7811,8 +7810,7 @@ html body #foreign-flow .ff-swing-summary :is(strong,b) {
    날짜·카테고리·출처 및 다른 화면의 뉴스 제목은 기존 글꼴을 유지한다. */
 html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
   .home-economic-news .hen-row .app-news-body > strong,
-  #main-news .mn-row-title,
-  #crypto-market .cm-news-item .app-news-body > strong) {
+  #main-news .mn-row-title) {
   font-family: var(--font-serif) !important;
   font-weight: 700 !important;
   font-synthesis: none;
@@ -8751,8 +8749,7 @@ html.dark:not(.font-gothic) body #pattern-scan .ps-tab:hover, html.dark:not(.fon
    기존 크기·행간·색상은 유지하고 뉴스 UI의 메타/다른 제목 선택자는 포함하지 않는다. */
 html:not(.font-gothic) body :is(.home-economic-news .hen-main strong,
   .home-economic-news .hen-row .app-news-body > strong,
-  #main-news .mn-row-title,
-  #crypto-market .cm-news-item .app-news-body > strong) {
+  #main-news .mn-row-title) {
   font-family: var(--font-serif) !important;
   font-weight: 700 !important;
   font-size: 15px !important;

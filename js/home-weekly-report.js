@@ -7,7 +7,7 @@
   'use strict';
 
   var API_URL = 'https://goodbyestar.cloud/weekly-report';
-  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261226-index-margin';
+  var CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/home-weekly-report.css?v=20261227-news-cards';
   var LOCAL_CACHE_KEY = 'tistoryTicker:weeklyReport:v5';
   var ANALYSIS_URL = 'https://goodbyestar.cloud/weekly-analysis';
   var ANALYSIS_CACHE_KEY = 'tistoryTicker:weeklyAnalysis:v1';
@@ -250,7 +250,7 @@
     if (global.CryptoMarket && global.CryptoMarket.fetchKrwMarket) return Promise.resolve(global.CryptoMarket);
     if (!coinModuleJob) coinModuleJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261226-coin-grid';
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/crypto-market.js?v=20261227-news-cards';
       script.onload = function () {
         if (global.CryptoMarket && global.CryptoMarket.fetchKrwMarket) resolve(global.CryptoMarket);
         else { coinModuleJob = null; reject(new Error('crypto module contract')); }
@@ -566,6 +566,9 @@
   }
 
   var newsCarousel = null;
+  /* 뉴스 카드 한 장. 홈·비회원 홈·주요 뉴스·시장지표 가상자산이 함께 쓴다.
+     options.badge {key,label}: 시장 배지, options.stamp: 날짜 대신 쓸 시각 문구,
+     options.hideEmpty: 분야·종목이 없으면 그 칸을 그리지 않는다(요약 없는 미국·코인 기사의 빈칸 방지). */
   function newsCardHtml(theme, options) {
 
         options = options || {};
@@ -584,20 +587,41 @@
         // 국내 기사는 수집 API의 한국어 description(네이버 발췌)을 쓰고, 미국 영문 발췌는 넣지 않는다.
         var koreanLine = String(headline.summary_ko || headline.description_ko || (options.domestic ? headline.description : '') || '').replace(/\s+/g, ' ').trim();
         if (koreanLine === String(headline.title || '').trim()) koreanLine = '';
-        return '<article class="wd-news-card"><div class="wd-news-main"><small class="wd-news-source">' + escapeHtml(headline.source || '출처 미상') + ' · ' + escapeHtml(dateLabel(headline.pubDate)) + '</small>'
+        return '<article class="wd-news-card"><div class="wd-news-main"><small class="wd-news-source">'
+          + (options.badge ? '<b class="mn-market mn-market--' + escapeHtml(options.badge.key) + '">' + escapeHtml(options.badge.label) + '</b>' : '')
+          + escapeHtml(headline.source || '출처 미상') + ' · ' + escapeHtml(options.stamp || dateLabel(headline.pubDate)) + '</small>'
           + titleMarkup
           + (options.domestic ? '' : koTitle ? '<small class="wd-news-original" lang="en">원문 · ' + escapeHtml(headline.title) + '</small>' : '<small class="wd-news-original">한국어 번역 준비 중 · 원문 제목</small>')
           + (koreanLine ? '<p class="wd-news-korean">' + escapeHtml(koreanLine) + '</p>' : '') + '</div>'
-          + ((theme.name || sectors.length || theme.risk || options.mentionedOnly) ? '<div class="wd-news-topics"><span class="wd-news-label" title="기사 제목과 본문 발췌에 적힌 기업의 분류, 산업, 시장 주제입니다. 수혜주 추천이 아닙니다.">관련 분야</span><div class="wd-tags">' + (theme.name ? '<span class="wd-theme-badge">' + escapeHtml(theme.name) + '</span>' : '') + '' + sectors.map(function (sector) { return '<span class="wd-theme-badge">' + escapeHtml(sector) + '</span>'; }).join('') + (!theme.name && !sectors.length && !theme.risk ? '<span class="wd-topic-empty">확인된 분야 없음</span>' : '') + (theme.risk ? '<span class="wd-theme-badge">리스크 점검</span>' : '') + '</div></div>' : '')
-          + '<div class="wd-news-stocks"><span class="wd-news-label">' + (options.mentionedOnly ? '기사에 언급된 종목' : '관심종목') + '</span><div class="wd-related">' + (stocks.length ? stocks.map(function (stock) { if (options.mentionedOnly) return '<span class="wd-stock-chip">' + escapeHtml(stock.name) + '</span>'; return '<a href="/page/stock?view=quote&code=' + encodeURIComponent(stock.code) + '&name=' + encodeURIComponent(stock.name) + '">' + escapeHtml(stock.name) + '</a>'; }).join('') : '<span>확인된 종목 없음</span>') + '</div></div></article>';
+          + ((theme.name || sectors.length || theme.risk || (options.mentionedOnly && !options.hideEmpty)) ? '<div class="wd-news-topics"><span class="wd-news-label" title="기사 제목과 본문 발췌에 적힌 기업의 분류, 산업, 시장 주제입니다. 수혜주 추천이 아닙니다.">관련 분야</span><div class="wd-tags">' + (theme.name ? '<span class="wd-theme-badge">' + escapeHtml(theme.name) + '</span>' : '') + '' + sectors.map(function (sector) { return '<span class="wd-theme-badge">' + escapeHtml(sector) + '</span>'; }).join('') + (!theme.name && !sectors.length && !theme.risk ? '<span class="wd-topic-empty">확인된 분야 없음</span>' : '') + (theme.risk ? '<span class="wd-theme-badge">리스크 점검</span>' : '') + '</div></div>' : '')
+          + (options.hideEmpty && !stocks.length ? '' : '<div class="wd-news-stocks"><span class="wd-news-label">' + (options.mentionedOnly ? '기사에 언급된 종목' : '관심종목') + '</span><div class="wd-related">' + (stocks.length ? stocks.map(function (stock) { if (options.mentionedOnly) return '<span class="wd-stock-chip">' + escapeHtml(stock.name) + '</span>'; return '<a href="/page/stock?view=quote&code=' + encodeURIComponent(stock.code) + '&name=' + encodeURIComponent(stock.name) + '">' + escapeHtml(stock.name) + '</a>'; }).join('') : '<span>확인된 종목 없음</span>') + '</div></div>') + '</article>';
 
+  }
+  // 기사 한 건을 카드로. options.tags === false면 국내 업종·종목을 찾지 않는다(가상자산 기사).
+  function articleCardHtml(item, source, options) {
+    var matcher = options && options.tags === false ? null : global.NineNewsStocks;
+    return newsCardHtml({
+      name: '',
+      krSectors: matcher && matcher.relatedSectors ? matcher.relatedSectors(item) : (Array.isArray(item.krSectors) ? item.krSectors : []),
+      krStocks: matcher ? matcher.articleStocks(item) : [],
+      headlines: [Object.assign({}, item, {source: source})]
+    }, Object.assign({mentionedOnly: true, domestic: item._market === 'domestic'}, options));
+  }
+  // 옆으로 넘기는 카드 줄. 다시 그릴 때는 앞서 붙인 캐러셀을 먼저 정리한다.
+  function showNewsShelf(mount, cards, label) {
+    if (mount.__newsShelf) { mount.__newsShelf.destroy(); mount.__newsShelf = null; }
+    mount.innerHTML = '<div class="wd-news-shelf"><div class="wd-news-track" tabindex="0" role="region" aria-label="' + escapeHtml(label) + '">' + cards
+      + '</div><div class="wd-news-controls"><button type="button" data-wd-news-prev aria-label="이전 뉴스">‹</button><button type="button" data-wd-news-next aria-label="다음 뉴스">›</button></div></div>';
+    return (global.SiteInteractionsReady || Promise.resolve(global.SiteInteractions)).then(function (module) {
+      if (module) mount.__newsShelf = module.carousel(mount, {track:'.wd-news-track', card:'.wd-news-card', previous:'[data-wd-news-prev]', next:'[data-wd-news-next]'});
+    });
   }
 
   var mainNewsReady = null;
   function mainNewsModule() {
     if(global.MainNews)return Promise.resolve(global.MainNews);
     if(mainNewsReady)return mainNewsReady;
-    mainNewsReady=new Promise(function(resolve,reject){var tag=document.createElement('script');tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261118-entities80-v1';tag.onload=function(){global.MainNews?resolve(global.MainNews):reject(new Error('news'));};tag.onerror=reject;document.head.appendChild(tag);});
+    mainNewsReady=new Promise(function(resolve,reject){var tag=document.createElement('script');tag.src='https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261227-news-cards';tag.onload=function(){global.MainNews?resolve(global.MainNews):reject(new Error('news'));};tag.onerror=reject;document.head.appendChild(tag);});
     return mainNewsReady;
   }
   function renderWeeklyNews(mount) {
@@ -616,9 +640,9 @@
       var M=modules[0];return M.loadWeek().then(function(data){
         var dates=function(ms){return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'}).format(new Date(ms));};
         mount.__weekNewsItems=data.items;
-        var cards=data.items.map(function(item){return newsCardHtml({name:'',krSectors:global.NineNewsStocks&&global.NineNewsStocks.relatedSectors?global.NineNewsStocks.relatedSectors(item):(Array.isArray(item.krSectors)?item.krSectors:[]),krStocks:global.NineNewsStocks?global.NineNewsStocks.articleStocks(item):[],headlines:[Object.assign({},item,{source:M.sourceLabel(item)})]},{mentionedOnly:true,domestic:item._market==='domestic'});}).join('');
-        mount.innerHTML='<p class="wd-note" data-week-news-count="'+data.items.length+'">'+dates(data.window.start)+' 월 ~ '+dates(data.window.end-1)+' 일 · '+data.items.length+'건'+(data.failed.length?' · 일부 시장 조회 실패':'')+'</p>'+(cards?'<div class="wd-news-shelf"><div class="wd-news-track" tabindex="0" role="region" aria-label="이번 주 주요뉴스 카드">'+cards+'</div><div class="wd-news-controls"><button type="button" data-wd-news-prev aria-label="이전 뉴스">‹</button><button type="button" data-wd-news-next aria-label="다음 뉴스">›</button></div></div>':'<p class="wd-empty">이번 주 수집된 뉴스가 없습니다.</p>');
-        return (global.SiteInteractionsReady||Promise.resolve(global.SiteInteractions)).then(function(module){if(module)module.carousel(mount,{track:'.wd-news-track',card:'.wd-news-card',previous:'[data-wd-news-prev]',next:'[data-wd-news-next]'});return data;});
+        var cards=data.items.map(function(item){return articleCardHtml(item,M.sourceLabel(item));}).join('');
+        mount.innerHTML='<p class="wd-note" data-week-news-count="'+data.items.length+'">'+dates(data.window.start)+' 월 ~ '+dates(data.window.end-1)+' 일 · '+data.items.length+'건'+(data.failed.length?' · 일부 시장 조회 실패':'')+'</p>'+(cards?'<div data-wd-news-shelf></div>':'<p class="wd-empty">이번 주 수집된 뉴스가 없습니다.</p>');
+        return Promise.resolve(cards&&showNewsShelf(mount.querySelector('[data-wd-news-shelf]'),cards,'이번 주 주요뉴스 카드')).then(function(){return data;});
       });
     }).catch(function(){mount.innerHTML='<p class="wd-empty">뉴스를 불러오지 못했습니다. 잠시 뒤 다시 확인해 주세요.</p>';});
   }
@@ -1257,5 +1281,5 @@
     whenStyleReady(function () { render(root); });
     return root;
   }
-  global.HomeWeeklyReport = { init: init, syncContent: syncContent, newsCardHtml: newsCardHtml, ensureStyle: ensureStyle, renderWeeklyNews:renderWeeklyNews, renderLiveMarkets:loadWeekendLive };
+  global.HomeWeeklyReport = { init: init, syncContent: syncContent, newsCardHtml: newsCardHtml, articleCardHtml: articleCardHtml, showNewsShelf: showNewsShelf, ensureStyle: ensureStyle, whenStyleReady: whenStyleReady, renderWeeklyNews:renderWeeklyNews, renderLiveMarkets:loadWeekendLive };
 })(window);

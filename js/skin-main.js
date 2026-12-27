@@ -863,7 +863,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-main-news-css]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/main-news.css?v=20261210-keyword-chips-v1';
+      link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/main-news.css?v=20261227-news-cards';
       link.setAttribute('data-main-news-css', '1');
       document.head.appendChild(link);
     }
@@ -882,7 +882,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     if (document.querySelector('script[data-main-news]')) return;
     var script = document.createElement('script');
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261218-wordcloud-restore';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/main-news.js?v=20261227-news-cards';
     script.defer = true;
     script.setAttribute('data-main-news', '1');
     document.body.appendChild(script);
@@ -1031,9 +1031,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       {
         key: 'crypto', badge: '가상자산 시세', label: '가상자산', slug: 'crypto-market',
         mountIds: ['crypto-market'], globalName: 'CryptoMarket',
-        script: ASSET_BASE + 'js/crypto-market.js?v=20261226-coin-grid',
+        script: ASSET_BASE + 'js/crypto-market.js?v=20261227-news-cards',
         styles: [ASSET_BASE + 'css/overnight-market.css?v=20261224-etf-tab',
-          ASSET_BASE + 'css/crypto-market.css?v=20261025-tab-explainers', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
+          ASSET_BASE + 'css/crypto-market.css?v=20261227-news-cards', ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
       {
         // 2026-10-11: 한국수출입은행 일별 공식 고시환율. 마운트(#fx-rates)는 아래 build()가 만든다 - skin.html 변경 없음.
@@ -1059,10 +1059,10 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var initialKey = tabByKey(wantedTab) ? wantedTab : tabByKey(defaultKey) ? defaultKey : TABS[0].key;
 
     /* 이미 같은 파일을 가리키는 <link>가 있으면(티스토리 페이지 본문에 박혀 있는 경우)
-       중복으로 넣지 않는다. 파일명만 보고 판단한다 - ?v= 값은 서로 다를 수 있다. */
+       중복으로 넣지 않는다. 파일명만 보고 판단한다 - ?v= 값은 서로 다를 수 있다.
+       탭 이름으로는 거르지 않는다: 한 탭에 파일이 여러 개라, 비회원(가상자산 탭만 보임)은 두 번째 파일부터 빠졌다(2026-12-27). */
     function ensureStyle(href, key) {
       var file = href.split('?')[0].split('/').pop();
-      if (document.querySelector('link[data-mi-css="' + key + '"]')) return;
       if (document.querySelector('link[href*="/css/' + file + '"]')) return;
       var link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -1341,7 +1341,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
     var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261226-board-grid';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
-  var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261227-kr-futures';
+  var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261227-news-cards';
 
     function isWeekendReportWindow() {
       // 주말 리포트도 홈 자동 시장 선택과 같은 MarketHours 휴장 창을 따른다.

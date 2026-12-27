@@ -626,6 +626,26 @@
     return keywordCloudLoad;
   }
 
+  // 홈의 뉴스 카드(HomeWeeklyReport)를 다른 화면에서 쓸 때 부른다. 스타일이 준비된 뒤에 넘겨준다.
+  var newsCardLoad = null;
+  function loadNewsCards() {
+    if (newsCardLoad) return newsCardLoad;
+    var scriptJob = global.HomeWeeklyReport ? Promise.resolve() : new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-weekly-report.js?v=20261227-news-cards';
+      script.onload = function () { global.HomeWeeklyReport ? resolve() : reject(new Error('News cards unavailable')); };
+      script.onerror = function () { script.remove(); reject(new Error('News cards load failed')); };
+      document.head.appendChild(script);
+    });
+    newsCardLoad = scriptJob.then(function () {
+      var cards = global.HomeWeeklyReport;
+      cards.ensureStyle();
+      return new Promise(function (resolve) { cards.whenStyleReady(function () { resolve(cards); }); });
+    });
+    newsCardLoad.catch(function () { newsCardLoad = null; });
+    return newsCardLoad;
+  }
+
   // One shared on-demand company matcher for the public home and economic-news timeline.
   var newsStockLoad = null;
   function loadNewsStocks() {
@@ -934,7 +954,7 @@
   function icon(name, className, size) {
     return '<svg class="nine-icon' + (className ? ' ' + className : '') + '" viewBox="0 0 24 24" width="' + (size || 18) + '" height="' + (size || 18) + '" aria-hidden="true" focusable="false">' + iconPath(name) + '</svg>';
   }
-  global.NineUI = { icon: icon, iconPath: iconPath, krxPrice: krxPrice, categoryBreadth: categoryBreadth, safeUrl: safeUrl, chartOptions: chartOptions, marketSessionLabel: marketSessionLabel, escapeHtml: escape, number: number, signedPercent: percent, spinner: spinner, state: state, sourceNote: sourceNote, chartFill: chartFill, chartOhlcFill: chartOhlcFill, chartTone: chartTone, chartToneRgb: chartToneRgb, candleColors: candleColors, onChartColors: onChartColors, followTone: followTone, loadStyle: loadStyle, loadKeywordCloud: loadKeywordCloud, loadNewsStocks: loadNewsStocks, persistPrefs: persistPrefs, loadChartLibrary: loadChartLibrary };
+  global.NineUI = { icon: icon, iconPath: iconPath, krxPrice: krxPrice, categoryBreadth: categoryBreadth, safeUrl: safeUrl, chartOptions: chartOptions, marketSessionLabel: marketSessionLabel, escapeHtml: escape, number: number, signedPercent: percent, spinner: spinner, state: state, sourceNote: sourceNote, chartFill: chartFill, chartOhlcFill: chartOhlcFill, chartTone: chartTone, chartToneRgb: chartToneRgb, candleColors: candleColors, onChartColors: onChartColors, followTone: followTone, loadStyle: loadStyle, loadKeywordCloud: loadKeywordCloud, loadNewsStocks: loadNewsStocks, loadNewsCards: loadNewsCards, persistPrefs: persistPrefs, loadChartLibrary: loadChartLibrary };
 })(typeof window !== 'undefined' ? window : globalThis);
 /* End NineUI */
 
@@ -2340,7 +2360,7 @@
 (function () {
   if (document.querySelector('script[data-nine-news-thumbnails]')) return;
   var tag = document.createElement('script');
-  tag.src = ((window.NineAsset && window.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/news-thumbnails.js?v=20261220-preview-batch';
+  tag.src = ((window.NineAsset && window.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/news-thumbnails.js?v=20261227-news-cards';
   tag.setAttribute('data-nine-news-thumbnails', '1');
   document.head.appendChild(tag);
 })();

@@ -9,7 +9,7 @@
 #main-news .nine-news-copy .mn-market { width:auto; min-width:0; padding:2px 5px; font-size:10px; }
 .nine-news-copy > strong { word-break:keep-all; overflow-wrap:anywhere; }
 @media(max-width:720px) {
-  .nine-news-illustrated { gap:12px; }
-  .nine-news-illustrated > .nine-news-thumb,
+  .nine-news-illustrated:not(.wd-news-title) { gap:12px; }
+  .nine-news-illustrated:not(.wd-news-title) > .nine-news-thumb,
   .home-economic-news .nine-news-illustrated > .nine-news-thumb { width:82px !important; height:58px !important; flex-basis:82px; }
 }

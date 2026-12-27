@@ -72,7 +72,7 @@
 
   var state = {
     container: null, timer: null, generation: 0, loadedAt: 0, retryTimer: null,
-    loading: false, view: 'all', items: [], failed: [], sourceChecks: {}, officialItems: {}, cryptoItems: [], cryptoFailed: false, cryptoLoadedAt: 0
+    loading: false, view: 'all', cards: null, limit: 0, shown: null, items: [], failed: [], sourceChecks: {}, officialItems: {}, cryptoItems: [], cryptoFailed: false, cryptoLoadedAt: 0
   };
 
   function escapeHtml(value) { return global.NineUI.escapeHtml(value); }
@@ -206,6 +206,62 @@
       + '<strong class="mn-row-title">' + escapeHtml(title) + '</strong>'
       + '</span>'
       + close;
+  }
+
+  /* 2026-12-27 사용자 지시: 목록을 홈과 같은 뉴스 카드(여러 줄)로 보여 준다. 카드는 HomeWeeklyReport의 것을 그대로 쓰고,
+     카드 모듈을 받지 못했을 때만 위 rowHtml 목록으로 보여 준다. */
+  function cardHtml(item) {
+    if (!displayTitle(item)) return '';
+    var market = marketOf(item);
+    return state.cards.articleCardHtml(item, sourceLabel(item), {
+      badge: { key: market.key, label: market.code }, stamp: timeLabel(item.pubDate, market.key), hideEmpty: true, tags: market.key !== 'crypto'
+    });
+  }
+  // 휴대폰에서는 카드가 한 줄에 하나라 20건씩 끊어 보여 준다. PC는 전부 그린다.
+  var PHONE_PAGE = 20;
+  function pageLimit() {
+    if (!global.matchMedia || !global.matchMedia('(max-width: 720px)').matches) return Infinity;
+    return state.limit || PHONE_PAGE;
+  }
+  // 이미 그린 카드는 그대로 두고 새 기사만 끼운다. 5분 갱신·더보기 때 사진이 사라졌다 다시 뜨며 화면이 밀리지 않게 한다.
+  function paintCards_(grid, markups) {
+    var kept = new Map(), holder = document.createElement('div');
+    Array.prototype.forEach.call(grid.children, function (node) { kept.set(node._mnMarkup, node); });
+    grid.replaceChildren.apply(grid, markups.map(function (markup) {
+      var node = kept.get(markup);
+      if (node) { kept.delete(markup); return node; }
+      holder.innerHTML = markup;
+      node = holder.firstElementChild;
+      node._mnMarkup = markup;
+      return node;
+    }));
+  }
+  function paintList_(container) {
+    var list = container.querySelector('[data-mn-list]'), shown = state.shown;
+    if (!list || !shown || state.cards === null) return;   // 카드 모듈을 기다리는 동안은 '불러오는 중' 문구를 둔다.
+    // 한쪽만 실패하면 나머지는 그대로 보여주되, 무엇이 빠졌는지는 숨기지 않는다.
+    var notice = shown.failed.length
+      ? '<p class="mn-state mn-state--error">' + shown.failed.join('·') + ' 뉴스를 불러오지 못했습니다.</p>'
+      : '';
+    if (!state.cards) {
+      var markup = notice + shown.items.map(rowHtml).join('');
+      // The shared thumbnail module decorates rows after they arrive. Compare the
+      // original markup, not innerHTML, so unchanged refreshes retain decoded images.
+      if (list._mnSourceMarkup !== markup) { list.innerHTML = markup; list._mnSourceMarkup = markup; }
+      return;
+    }
+    var grid = list.querySelector('.wd-news-grid');
+    if (!grid) {
+      list.classList.add('home-weekly-report', 'weekend-dashboard');
+      list.innerHTML = '<div data-mn-notice></div><div class="wd-news-grid"></div><button type="button" class="mn-tab mn-more" data-mn-more hidden></button>';
+      grid = list.querySelector('.wd-news-grid');
+      list.querySelector('[data-mn-more]').onclick = function () { state.limit = pageLimit() + PHONE_PAGE; paintList_(container); };
+    }
+    var limit = pageLimit(), more = list.querySelector('[data-mn-more]'), box = list.querySelector('[data-mn-notice]');
+    box.innerHTML = notice; box.hidden = !notice;
+    paintCards_(grid, shown.items.slice(0, limit).map(cardHtml).filter(Boolean));
+    more.hidden = shown.items.length <= limit;
+    more.textContent = '더보기 (' + Math.min(limit, shown.items.length) + '/' + shown.items.length + ')';
   }
 
   function buildShell() {
@@ -583,6 +639,7 @@
     renderKeywordCloud_(container, items, failed);
     state.loading = false;
     setRefreshState_(container, false);
+    state.shown = items.length ? { items: items, failed: failed } : null;
     if (!items.length) {
       list._mnSourceMarkup = null;
       list.innerHTML = failed.length
@@ -591,17 +648,7 @@
       if (updated) updated.textContent = failed.length ? '갱신 실패 · 자동 재시도 예정' : '표시할 뉴스 없음';
       return;
     }
-    // 한쪽만 실패하면 나머지는 그대로 보여주되, 무엇이 빠졌는지는 숨기지 않는다.
-    var notice = failed.length
-      ? '<p class="mn-state mn-state--error">' + failed.join('·') + ' 뉴스를 불러오지 못했습니다.</p>'
-      : '';
-    var markup = notice + items.map(rowHtml).join('');
-    // The shared thumbnail module decorates rows after they arrive. Compare the
-    // original markup, not innerHTML, so unchanged refreshes retain decoded images.
-    if (list._mnSourceMarkup !== markup) {
-      list.innerHTML = markup;
-      list._mnSourceMarkup = markup;
-    }
+    paintList_(container);
     if (updated) updated.textContent = (window.NineTime && window.NineTime.updated(new Date())) || (timeLabel(new Date().toISOString()) + ' 기준');
   }
 
@@ -684,6 +731,7 @@
         var view = tab.getAttribute('data-mn-view');
         if (!view || view === state.view) return;
         state.view = view;
+        state.limit = 0;
         container.querySelectorAll('[data-mn-view]').forEach(function (item) {
           var active = item.getAttribute('data-mn-view') === view;
           item.classList.toggle('is-active', active);
@@ -696,10 +744,16 @@
     // Catalog/aliases load without blocking the news request. Reclassify the
     // already fetched items as soon as the common matcher becomes ready.
     if (global.NineUI && typeof global.NineUI.loadNewsStocks === 'function') {
-      global.NineUI.loadNewsStocks().then(function () {
+      global.NineUI.loadNewsStocks().then(function (matcher) {
         if (state.container === container) renderCurrent_(container);
+        // 업종 자료는 조금 늦게 온다. 도착하면 카드의 '관련 분야'만 채운다.
+        if (matcher && matcher.loadSectorCatalog) return matcher.loadSectorCatalog().then(function () {
+          if (state.container === container) paintList_(container);
+        });
       }).catch(function () { /* preserve the raw news list on catalog failure */ });
     }
+    var cardsJob = global.NineUI && global.NineUI.loadNewsCards ? global.NineUI.loadNewsCards() : Promise.reject(new Error('News cards unavailable'));
+    cardsJob.catch(function () { return false; }).then(function (cards) { state.cards = cards; paintList_(container); });
     refresh(container);
     if (state.timer) clearInterval(state.timer);
     state.timer = setInterval(function () { refresh(container); }, REFRESH_MS);

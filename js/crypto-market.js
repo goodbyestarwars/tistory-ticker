@@ -294,7 +294,7 @@
     return '<div class="cm-status" role="status">업비트 WebSocket 연결 중 · 토큰은 30초 조회 · 추이는 완료 일봉 기준</div>'
       +'<p class="cm-note mi-tab-explainer">코인은 원화, 토큰은 USDT 기준입니다. 국내주식 토큰은 무기한선물 참고 가격으로 실제 주식 시세와 다릅니다. 차트의 평균은 선택한 기간의 종가 평균입니다.</p>'
       +'<div class="cm-board" data-cm-board></div>'
-      +'<section class="cm-news"><div class="cm-news-head"><h3>가상자산 뉴스</h3><button type="button" data-news-refresh>새로고침</button></div><div data-news-status role="status">뉴스 확인 중...</div><div class="app-news-timeline" data-news-list></div></section>';
+      +'<section class="cm-news"><div class="cm-news-head"><h3>가상자산 뉴스</h3><button type="button" data-news-refresh>새로고침</button></div><div data-news-status role="status">뉴스 확인 중...</div><div class="home-weekly-report weekend-dashboard" data-news-list></div></section>';
   }
   function coins() {
     return fetchCoinQuotes().then(function (items) {
@@ -334,19 +334,17 @@
   }
   function news(force) {
     if(!force&&Date.now()-newsAt<300000)return Promise.resolve();
-    return tools.get(api+'/crypto-news?limit=20',20000).then(function(json){
-      var data=json.data||{},items=(data.items||[]).filter(function(item){return item.market==='crypto'&&/^https:\/\//.test(item.link);});
+    // 2026-12-27 사용자 지시: 홈과 같은 뉴스 카드로 옆으로 넘겨 본다. 코인 기사는 요약·국내 종목이 없어 그 칸은 그리지 않는다.
+    return Promise.all([tools.get(api+'/crypto-news?limit=20',20000),global.NineUI.loadNewsCards()]).then(function(out){
+      var json=out[0],cards=out[1],data=json.data||{},items=(data.items||[]).filter(function(item){return item.market==='crypto'&&/^https:\/\//.test(item.link);});
       if(!items.length)throw new Error('empty');
-      root.querySelector('[data-news-list]').innerHTML=items.map(function(item,index){
+      var list=root.querySelector('[data-news-list]'),markup=items.map(function(item){
         var date=new Date(item.pubDate),parts={};
         if(!isNaN(date))new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).forEach(function(part){parts[part.type]=part.value;});
-        var day=parts.month?parts.month+'/'+parts.day:'—',time=parts.hour?parts.hour+':'+parts.minute:'—';
-        return '<a class="app-news-event cm-news-item" href="'+esc(global.NineUI.safeUrl(item.link)||'#')+'" target="_blank" rel="noopener noreferrer">'
-          +'<time class="app-news-date" datetime="'+esc(item.pubDate)+'"><strong>'+esc(day)+'</strong><small>'+esc(time)+'</small></time>'
-          +'<span class="app-news-rail"><i'+(index===0?' class="is-latest"':'')+'></i></span>'
-          +'<span class="app-news-body"><span class="app-news-meta"><b class="app-news-market cm-news-market">가상자산</b><b class="app-news-type app-news-type--뉴스">뉴스</b><small>'+esc(item.source)+'</small></span>'
-          +'<strong>'+esc(item.title_ko||item.title)+'</strong></span></a>';
+        return cards.articleCardHtml(item,item.source,{stamp:parts.month?parts.month+'/'+parts.day+' '+parts.hour+':'+parts.minute:'시각 미상',hideEmpty:true,tags:false});
       }).join('');
+      // 5분 갱신에 바뀐 기사가 없으면 넘겨 보던 자리를 그대로 둔다.
+      if(list._cmMarkup!==markup){list._cmMarkup=markup;cards.showNewsShelf(list,markup,'가상자산 뉴스 카드');}
       root.querySelector('[data-news-status]').textContent=data.stale?'최근 저장 뉴스 · 공급자 응답 지연':'가상자산 전문 매체 · 최근 기사';newsAt=Date.now();
     }).catch(function(){root.querySelector('[data-news-status]').textContent='뉴스 조회 지연 · 새로고침으로 다시 확인';});
   }

@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   if (global.NineNewsThumbnails || !global.NineHttp || !global.NineUI) return;
-  var selector = 'a.hen-regular, a.hen-breaking-row, a.mn-row, a.ss-news-item, a.cm-news-item, a.wd-news-title, article.sn-news-timeline-event[data-news-url]';
+  var selector = 'a.hen-regular, a.hen-breaking-row, a.mn-row, a.ss-news-item, a.wd-news-title, article.sn-news-timeline-event[data-news-url]';
   var seen = new WeakSet(), jobs = [], active = 0, pending = new Map(), memo = new Map(), timer, saveTimer, flushTimer;
   var API = 'https://goodbyestar.cloud/', BATCH = 6, batchOff = false;
   var CACHE_KEY = 'nine_news_previews_v2', CACHE_LIMIT = 256, OK_TTL = 6 * 60 * 60 * 1000, MISS_TTL = 30 * 60 * 1000;
