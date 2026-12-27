@@ -76,6 +76,13 @@ class SiteColorTests(unittest.TestCase):
         self.assertEqual(once, 'a{color:var(--nc-sub, #656A75);background:url(x#fff)}html.dark a{color:var(--nd-ink, #F5F5F4)}.legend{color:#6d4fc4}', '분류 색은 가까운 대표색으로만 맞춘다')
         self.assertEqual(link_site_colors.convert(once), once)
 
+    def test_footer_stays_black(self):
+        css = (ROOT / 'style.css').read_text(encoding='utf-8')
+        rules = re.findall(r'[^\n{}]*site-footer-company[^\n{}]*\{[^}]*background: ?#000[^}]*\}', css)
+        self.assertEqual(len(rules), 2, 'PC 바탕과 휴대폰 메뉴 바탕')
+        for rule in rules:
+            self.assertEqual(link_site_colors.convert(rule), rule)
+
 
 if __name__ == '__main__':
     unittest.main()
