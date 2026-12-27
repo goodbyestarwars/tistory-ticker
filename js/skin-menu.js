@@ -53,7 +53,7 @@
     {
       label: '이야기',
       children: [
-        { href: '/category/마켓 브리핑', label: '시장 이야기' },  // 2026-12-10 사용자 지시: 표시명 '마켓브리핑' → '시장 이야기'(티스토리 카테고리·주소는 그대로)
+        { href: '/page/story?view=briefing', label: '시장 이야기' },  // 티스토리 카테고리 '마켓 브리핑'의 글 목록. 2026-12-27 사용자 지시로 주소도 이야기 아래(js/skin-shell.js NineRoute)
         { href: '/page/story?view=economy-story', label: '경제 이야기' }
       ]
     },
@@ -87,7 +87,7 @@
 
   /* 2026-11-11 화면 접근 정책: 보이는 메뉴는 NineAccess(서버 정책)로 거른다. 판정 전·장애 시에는 공개 4개만.
      NineAccess가 아직 로드되지 않았을 때도 같은 4개 주소만 허용한다(fail-closed). */
-  var PUBLIC_HREFS = ['/', '/guestbook', '/page/stock-calendar', '/category/마켓 브리핑', '/page/market?view=news',
+  var PUBLIC_HREFS = ['/', '/guestbook', '/page/stock-calendar', '/page/story?view=briefing', '/page/market?view=news',
     '/page/story?view=economy-story'];
   function menuAllows(href) {
     if (window.NineAccess) return (window.NineAccess.menuAllowsHref || window.NineAccess.allowsHref)(href); // 캐시된 옛 게이트와 섞여도 동작
@@ -163,6 +163,7 @@
 
   function navIconKey(item) {
     var href = String(item.href || '');
+    if (href === '/page/story?view=briefing') return 'briefing';
     if (href.indexOf('/page/story') === 0) return 'world';
     if (href === '/page/admin?view=system') return 'health';
     if (href === '/page/admin?view=account') return 'autoTrader';
@@ -181,7 +182,6 @@
     if (item.label === '지수 비교') return 'indexCompare';
     if (href.indexOf('view=scanner') !== -1) return 'pattern';
     if (href.indexOf('view=strategy') !== -1) return 'strategy';
-    if (item.label === '시장 이야기' || item.label === '마켓브리핑') return 'briefing';
     return 'dot';
   }
 
@@ -261,9 +261,11 @@
   function isActive(item) {
     if (!item.href) return false;
     var parts = item.href.split('?');
+    var briefing = (window.NineRoute ? window.NineRoute.path() : currentPath()) === '/category/마켓 브리핑'; // 옛 주소·새 주소 모두
+    if (item.href === '/page/story?view=briefing') return briefing;
     if (currentPath() !== parts[0]) return false;
     var query = new URLSearchParams(location.search);
-    if (parts[0] === '/page/story') return true; // 모든 이야기는 '경제 이야기'에 속한다
+    if (parts[0] === '/page/story') return !briefing; // 시장 이야기 말고는 모두 '경제 이야기'에 속한다
     var firstView = { '/page/market': 'temp', '/page/stock': 'top', '/page/tools': 'chart', '/page/admin': 'account' }[parts[0]]; // 대분류 주소의 첫 화면(js/skin-shell.js NineRoute와 같게)
     if (firstView) return (query.get('view') || firstView) === new URLSearchParams(parts[1]).get('view');
     if (parts[1] === 'tab=crypto') return (query.get('tab') || '').toLowerCase() === 'crypto';

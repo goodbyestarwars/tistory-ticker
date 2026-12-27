@@ -838,7 +838,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
   /* 이야기 대분류(/page/story?view=…): learn/ 원본을 상단 메뉴 아래에 띄운다. */
   (function loadStoryPage() {
-    if (!/^\/pages?\/story\/?$/.test(location.pathname) || document.querySelector('script[data-story-page]')) return;
+    if (!/^\/pages?\/story\/?$/.test(location.pathname) || new URLSearchParams(location.search).get('view') === 'briefing' || document.querySelector('script[data-story-page]')) return;
     var script = document.createElement('script');
     script.src = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/story-page.js';
     script.setAttribute('data-story-page', '1');
@@ -4139,7 +4139,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       briefing.innerHTML = '<div class="home-section-heading"><div><strong>' + window.NineUI.icon('news', 'briefing-title-icon') + ' 시장 이야기</strong>'
         + '<span>투자 판단에 필요한 핵심 해석</span></div></div>'
         + '<div class="home-card-state">최신 시장 이야기를 확인하는 중입니다.</div>'
-        + '<a class="home-briefing-more" href="/category/마켓 브리핑"><span>브리핑 아카이브</span><strong>시장 이야기</strong><i aria-hidden="true">→</i></a>';
+        + '<a class="home-briefing-more" href="/page/story?view=briefing"><span>브리핑 아카이브</span><strong>시장 이야기</strong><i aria-hidden="true">→</i></a>';
       feed.appendChild(briefing);
     }
 
@@ -4209,8 +4209,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
      일반 카테고리는 대표 1개 + 헤드라인 최대 4개 뒤에 작은 카드·2열을 반복한다. 다만
      마켓브리핑은 같은 크기의 가로 카드 선반으로 표시한다.
      글은 언제나 최신순 그대로 소비하며 재정렬하지 않는다. */
-  (function buildCategoryFeedBlocks() {
-    if (location.pathname.indexOf('/category/') !== 0) return;
+  function buildCategoryFeedBlocks(isMarketBriefing) {
     var feed = document.querySelector('.feed');
     if (!feed) return;
     if (!feed.querySelector('.category-masthead')) {
@@ -4221,7 +4220,6 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       feed.insertBefore(masthead, feed.firstChild);
     }
     var cards = Array.prototype.slice.call(feed.querySelectorAll(':scope > .post-card:not(.notice-card)'));
-    var isMarketBriefing = decodeURIComponent(location.pathname) === '/category/마켓 브리핑';
     if (!cards.length || (cards.length < 2 && !isMarketBriefing)) {
       if (isMarketBriefing) document.documentElement.classList.add('ba-settled');   // 가릴 목록이 없으면 바로 푼다
       return;
@@ -4343,6 +4341,47 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       idx += take;
       sequenceIndex += 1;
     }
+  }
+  /* 시장 이야기 주소는 /page/story?view=briefing 이다(2026-12-27 사용자 지시 "story에 종속"). 글 목록은 티스토리만 만들어 주므로
+     새 주소로 열면 카테고리 목록을 받아 와 같은 화면을 그리고, 옛 카테고리 주소로 열면 그대로 그린 뒤 주소 표시만 바꾼다. */
+  (function openCategoryFeed() {
+    var CATEGORY = '/category/마켓 브리핑', here = location.pathname, search = new URLSearchParams(location.search);
+    try { here = decodeURIComponent(here); } catch (e) { /* 받은 주소 그대로 */ }
+    here = here.replace(/\/$/, '');
+    var isStory = /^\/pages?\/story$/.test(here) && search.get('view') === 'briefing';
+    if (!isStory && here !== CATEGORY) { if (here.indexOf('/category/') === 0) buildCategoryFeedBlocks(false); return; }
+    var page = /^[1-9]\d{0,3}$/.test(search.get('page') || '') ? search.get('page') : '';
+    function storyUrl(n) { return '/page/story?view=briefing' + (n && n !== '1' ? '&page=' + n : ''); }
+    function draw() {
+      document.querySelectorAll('.feed > .pagination a[href*="page="]').forEach(function (a) {
+        a.setAttribute('href', storyUrl(new URL(a.href, location.href).searchParams.get('page')));
+      });
+      document.title = '시장 이야기';
+      buildCategoryFeedBlocks(true);
+    }
+    if (!isStory) {
+      draw();
+      history.replaceState(history.state, '', storyUrl(page) + location.hash);
+      window.dispatchEvent(new Event('nineroute:change')); // 메뉴 현재 항목
+      return;
+    }
+    var feed = document.querySelector('.feed'), source = encodeURI(CATEGORY) + (page ? '?page=' + page : '');
+    if (!feed || !window.fetch) { location.replace(source); return; }
+    document.documentElement.classList.add('nine-briefing'); // 기록실이 그려질 때까지 원본 카드를 가린다(style.css)
+    document.body.id = 'tt-body-category'; // 카테고리 화면과 같은 글꼴·간격 규칙을 쓴다
+    Array.prototype.forEach.call(feed.children, function (el) { el.style.display = 'none'; }); // 빈 티스토리 페이지의 제목·본문
+    fetch(source, { credentials: 'same-origin' }).then(function (res) {
+      if (!res.ok) throw new Error('category ' + res.status);
+      return res.text();
+    }).then(function (html) {
+      var list = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.feed > .post-card, .feed > .pagination');
+      if (!list.length) throw new Error('category empty');
+      Array.prototype.forEach.call(list, function (el) { feed.appendChild(document.importNode(el, true)); });
+      draw();
+    }).catch(function (e) {
+      console.warn('[시장 이야기] 목록을 받지 못해 카테고리 화면으로 옮깁니다.', e);
+      location.replace(source);
+    });
   })();
   /* ── 데스크톱 사이드바 토글 (완전 숨김 ↔ 복원, 2026-07-21 사이드바 리디자인 #3)
      조기 적용 스크립트(head)가 이미 html.sidebar-collapsed를 붙여놨을 수 있으므로
