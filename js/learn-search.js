@@ -154,3 +154,71 @@
     if (first) global.location.href = first.href;
   });
 })(window);
+
+/* 사이트 안의 이야기 화면(js/story-page.js, /page/story)에서 열렸을 때만 동작한다. 깃허브 주소로 바로 연 화면은 그대로다.
+   - 지금 보는 이야기와 위치를 바깥 주소에 알린다.
+   - 블로그 링크는 바깥 창에서, 다른 사이트 링크는 새 탭에서 연다.
+   - 이야기 스타일은 기기 설정(prefers-color-scheme)만 보므로 사이트의 다크 설정에 맞춰 조건을 바꾼다. */
+(function (global) {
+  'use strict';
+  var mark = /^nine-story:(dark|light)$/.exec(global.name || '');
+  if (global.parent === global || !mark) return;
+  var doc = document, SITE = 'https://ghlee.tistory.com';
+  var here = /\/learn\/([a-z0-9-]+)\.html$/.exec(global.location.pathname);
+  if (!here) return;
+
+  var style = doc.createElement('style');
+  style.textContent = 'html body.learn-page{padding-top:28px}html body.learn-page .legal-back[href="' + SITE + '"]{display:none}';
+  doc.head.appendChild(style);
+
+  function eachMedia(rules, visit) {
+    Array.prototype.forEach.call(rules || [], function (rule) {
+      if (rule.media) visit(rule.media);
+      if (rule.styleSheet) eachMedia(sheetRules(rule.styleSheet), visit);
+      else if (rule.cssRules) eachMedia(rule.cssRules, visit);
+    });
+  }
+  function sheetRules(sheet) { try { return sheet.cssRules; } catch (e) { return []; } }
+  var medias = [];
+  function setTheme(name) {
+    // 이미 바꾼 조건에는 prefers-color-scheme이 없으므로 새로 붙은 스타일만 더해진다.
+    Array.prototype.forEach.call(doc.styleSheets, function (sheet) {
+      eachMedia(sheetRules(sheet), function (media) {
+        if (/prefers-color-scheme/.test(media.mediaText)) medias.push({ media: media, text: media.mediaText });
+      });
+    });
+    medias.forEach(function (row) {
+      // 폭을 0 이상/미만으로 바꿔 다른 조건(max-width 등)과 이어져도 문법이 유지되게 한다.
+      row.media.mediaText = row.text.replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g, function (all, want) {
+        return want === name ? '(min-width: 0px)' : '(max-width: 0px)';
+      });
+    });
+    global.name = 'nine-story:' + name;
+  }
+  function tell() {
+    var h1 = doc.querySelector('.lsk-title, h1');
+    global.parent.postMessage({ type: 'nine-story', view: here[1], title: (h1 ? h1.textContent : doc.title).replace(/\s+/g, ' ').trim(), hash: global.location.hash }, '*');
+  }
+
+  doc.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('a[href]') : null;
+    if (!link || event.defaultPrevented || !/^https?:$/.test(link.protocol)) return;
+    if (link.origin === SITE) { link.target = '_top'; return; }
+    if (link.origin !== global.location.origin) { if (!link.target) { link.target = '_blank'; link.rel = 'noopener noreferrer'; } return; }
+    var story = /\/learn\/([a-z0-9-]+)\.html$/.exec(link.pathname);
+    // 새 탭으로 열 때도 사이트 안의 주소로 연다.
+    if (story && (event.ctrlKey || event.metaKey || event.shiftKey)) {
+      event.preventDefault();
+      global.open(SITE + '/page/story?view=' + story[1] + link.hash, '_blank', 'noopener');
+    }
+  });
+  global.addEventListener('hashchange', tell);
+  global.addEventListener('message', function (event) {
+    if (event.source === global.parent && event.data && event.data.type === 'nine-story-theme' && /^(dark|light)$/.test(event.data.theme)
+      && global.name !== 'nine-story:' + event.data.theme) setTheme(event.data.theme);
+  });
+  setTheme(mark[1]);
+  // 뒤에 붙는 스타일까지 반영되도록 한 번 더 맞춘다.
+  global.addEventListener('load', function () { setTheme(/dark$/.test(global.name) ? 'dark' : 'light'); });
+  tell();
+})(window);
