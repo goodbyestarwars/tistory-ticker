@@ -39,4 +39,20 @@ r = run(); r.win.NineLanding = { seen: () => true, show() { throw new Error('no'
   { session: { nine_guest: '1' } }, { session: { nine_landing_seen: '1' } }, { session: { nine_logout_step: 'site' } }, { framed: true }]
   .forEach((o) => { r = run(o); assert(!r.script && !r.classes.has(WAIT), JSON.stringify(o)); });
 r = run({ path: '/page/market' }); assert(r.added.some((n) => n.attrs.rel === 'preload' && /access-gate/.test(n.attrs.href)), 'gate preloads on every page');
+
+// 첫 화면 파일이 판정보다 늦게 와도 뒤쪽 홈은 기다린다(access-gate.js afterLanding을 그대로 꺼내 검사)
+function waiting(classes) {
+  const start = gate.indexOf('  function afterLanding(fn) {'), end = gate.indexOf('  function mountGuestHome() {');
+  assert(start > 0 && end > start);
+  let observer = null, click = null, ran = 0;
+  const set = new Set(classes), g = { NineLanding: null, MutationObserver: function (f) { this.observe = () => { observer = f; }; this.disconnect = () => { observer = null; }; } };
+  const doc = { documentElement: { classList: { contains: (c) => set.has(c) } }, addEventListener: (t, f) => { click = f; }, removeEventListener: () => { click = null; } };
+  new Function('global', 'doc', 'setTimeout', gate.slice(start, end) + '\nreturn afterLanding;')(g, doc, (f) => f())(() => { ran += 1; });
+  return { g, set, change: () => { if (observer) observer(); }, click: () => click && click({ target: { closest: () => ({}) } }), ran: () => ran };
+}
+let w = waiting([]); assert.strictEqual(w.ran(), 1, 'no landing mounts at once');
+w = waiting([WAIT]); assert.strictEqual(w.ran(), 0, 'late landing file keeps guest home waiting');
+w.g.NineLanding = { isOpen: () => w.set.has('nine-landing-open') }; w.set.add('nine-landing-open'); w.change(); assert.strictEqual(w.ran(), 0, 'still covered');
+w.click(); assert.strictEqual(w.ran(), 1, 'guest intent mounts once'); w.set.clear(); w.change(); assert.strictEqual(w.ran(), 1);
+w = waiting([WAIT]); w.set.clear(); w.change(); assert.strictEqual(w.ran(), 1, 'landing failure mounts guest home');
 console.log('first screen boot ok');
