@@ -3227,8 +3227,10 @@ def industry_compare_endpoint(request: Request, code: str = Path(..., min_length
             return industry_compare.latest_closes(conn, codes)
         finally:
             conn.close()
-    result = industry_compare.build(code, cache['data'], closes)
-    _live_cache_put(_industry_compare_cache, key, result)
+    listed = market_atlas_quotes.listed_shares()
+    result = industry_compare.build(code, cache['data'], closes, listed=listed)
+    if listed:  # 상장주식 수가 준비되기 전의 결과는 보관하지 않는다.
+        _live_cache_put(_industry_compare_cache, key, result)
     return envelope(result)
 
 

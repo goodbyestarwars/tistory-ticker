@@ -251,6 +251,21 @@ def common_shares(rows):
     return _number(row.get('istc_totqy')) if row else None
 
 
+def issued_shares(api_key, corp_code, filing):
+    """(보통주 발행주식총수, 기준 '2026.06'). 1·3분기 보고서는 이 표를 생략할 수 있어 가까운 반기·사업보고서로 보완한다."""
+    year, code = filing['year'], filing['reprt_code']
+    tries = [(year, code, filing['month'])]
+    if code == '11014':
+        tries.append((year, '11012', 6))
+    if code != '11011':
+        tries.append((year - 1, '11011', 12))
+    for bsns_year, reprt_code, month in tries:
+        count = common_shares(dart_client.call_stock_totqy(api_key, corp_code, bsns_year, reprt_code))
+        if count:
+            return count, '%d.%02d' % (bsns_year, month)
+    return None, None
+
+
 def later_events(items, basis):
     """기준일 뒤 전환·행사·가액조정 공시. 표의 남은 수량이 달라졌을 수 있음을 알린다."""
     return [{'date': i['date'], 'title': i['reportName'], 'url': i['url']}
@@ -284,11 +299,11 @@ def fetch_dilution(api_key, code, today=None):
         cb = pool.submit(_decisions, api_key, 'cvbdIsDecsn', corp_code, start, now)
         bw = pool.submit(_decisions, api_key, 'bdwtIsDecsn', corp_code, start, now)
         listed = pool.submit(stock_disclosures.fetch_disclosures, api_key, code, now, max(1, (now - since).days))
-        totals = pool.submit(dart_client.call_stock_totqy, api_key, corp_code, filing['year'], filing['reprt_code'])
+        totals = pool.submit(issued_shares, api_key, corp_code, filing)
         known = {(i['type'], i['round']) for i in parsed['items']}
         items = parsed['items'] + pending_items(cb.result(), 'CB', basis, known) + pending_items(bw.result(), 'BW', basis, known)
         events = later_events(listed.result().get('items') or [], basis)
-        issued = common_shares(totals.result())
+        issued, issued_period = totals.result()
     # 만기·청구기간이 끝난 회차는 더 이상 주식으로 바뀌지 않는다.
     today_text = now.isoformat()
     items = [i for i in items if not (i['endDate'] or i['maturityDate']) or (i['endDate'] or i['maturityDate']) >= today_text]
@@ -299,6 +314,6 @@ def fetch_dilution(api_key, code, today=None):
     total = sum(i['shares'] for i in items)
     amounts = [i['amount'] for i in items]
     return dict(result, available=True, basisDate=basis, items=items, events=events, excludedSubsidiary=parsed['excluded'],
-                issuedShares=issued, totalShares=total, totalRatio=total / issued * 100 if issued else None,
+                issuedShares=issued, issuedPeriod=issued_period, totalShares=total, totalRatio=total / issued * 100 if issued else None,
                 totalAmount=sum(amounts) if amounts and all(amounts) else None,
                 convertibleShares=sum(i['shares'] for i in items if i['convertible']))

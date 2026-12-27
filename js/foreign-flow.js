@@ -2579,7 +2579,8 @@
         }).join('');
     }
     return '<div class="ff-disc-list">' + html + '</div>'
-      + '<div class="ff-footnote">' + escapeHtml(basis + ' 정기보고서의 미상환 사채 표 기준입니다.' + excluded + ' 전환우선주·주식매수선택권·교환사채는 포함하지 않습니다.') + reportLink + '</div>';
+      + '<div class="ff-footnote">' + escapeHtml(basis + ' 정기보고서의 미상환 사채 표 기준입니다.' + excluded + ' 전환우선주·주식매수선택권·교환사채는 포함하지 않습니다.'
+        + (items.length && data.issuedPeriod && data.issuedPeriod !== data.reportPeriod ? ' 발행주식 수는 ' + data.issuedPeriod + ' 보고서 값입니다.' : '')) + reportLink + '</div>';
   }
 
   // 공시 탭 안의 목록(공시 / 내부자·지분 / 잠재 물량)을 같은 로더로 채운다. 뒤의 둘은 버튼을 처음 누를 때만 부른다.
@@ -3278,7 +3279,7 @@
       + '<div class="ff-quarter-label">시가총액이 큰 순서' + (data.count > peers.length ? ' · ' + peers.length + '종목 표시' : '') + '</div>'
       + wideTableHtml_(['종목', '시가총액', 'PER', 'PBR', '영업이익률', '매출 증가율', '영업이익 증가율'], rows)
       + '<div class="ff-hint ff-note">PER은 ' + escapeHtml(String(data.perYear || '최근')) + '년 순이익, PBR은 최근 분기 자본, 이익률·증가율은 ' + escapeHtml(period) + ' 실적 기준입니다. 주가는 '
-      + escapeHtml(String(data.priceDate || '').replace(/-/g, '.')) + ' 종가, 주식 수는 자기주식을 뺀 값이라 위 투자지표와 조금 다를 수 있습니다. 업종마다 적정 수준이 달라 낮다고 꼭 싼 것은 아닙니다.</div>';
+      + escapeHtml(String(data.priceDate || '').replace(/-/g, '.')) + ' 종가, 주식 수는 정기보고서(없으면 상장주식 수) 값이라 위 투자지표와 조금 다를 수 있습니다. 업종마다 적정 수준이 달라 낮다고 꼭 싼 것은 아닙니다.</div>';
   }
 
   function loadIndustryCompare_(box, res) {

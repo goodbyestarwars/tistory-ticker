@@ -45,12 +45,13 @@ def period_of(entry):
     return ((years[-1].get('year'), 4), years[-1]) if years else (None, None)
 
 
-def company_metrics(entry, close, period):
-    """종목 하나의 지표. 계산할 수 없는 값은 None, 적자 PER은 loss=True로 구분한다."""
+def company_metrics(entry, close, period, listed=None):
+    """종목 하나의 지표. 계산할 수 없는 값은 None, 적자 PER은 loss=True로 구분한다.
+    주식 수는 정기보고서 값이 우선이고, 1·3분기 보고서가 생략한 회사만 상장주식 수(listed)로 보완한다."""
     quarter = (entry or {}).get('latest_quarter') or {}
     years = ((entry or {}).get('annual') or {}).get('years') or []
     detail = quarter.get('bps_detail') or {}
-    shares, equity = detail.get('shares'), detail.get('parent_equity')
+    shares, equity = detail.get('shares') or listed, detail.get('parent_equity')
     cap = close * shares if close and shares else None
     net = years[-1].get('net_income') if years else None
     out = {'marketCap': cap, 'per': None, 'pbr': None, 'margin': None, 'revenueGrowth': None, 'profitGrowth': None,
@@ -105,7 +106,7 @@ def latest_closes(conn, codes):
     return {c: v for c, (day, v) in out.items() if day >= last - timedelta(days=STALE_PRICE_DAYS)}, last.isoformat()
 
 
-def build(code, fundamentals_data, closes_loader, mapping=None):
+def build(code, fundamentals_data, closes_loader, mapping=None, listed=None):
     mapping = mapping if mapping is not None else industry_classification.load_map()
     name, codes = peer_group(code, mapping)
     result = {'code': code, 'industry': name, 'available': False}
@@ -119,7 +120,7 @@ def build(code, fundamentals_data, closes_loader, mapping=None):
         return dict(result, reason='비교할 수 있는 같은 업종 종목이 부족합니다.')
     closes, price_date = closes_loader(codes)
     period, _ = period_of(entry)
-    metrics = {c: company_metrics(fundamentals_data[c], closes.get(c), period) for c in codes}
+    metrics = {c: company_metrics(fundamentals_data[c], closes.get(c), period, (listed or {}).get(c)) for c in codes}
     ranked = sorted(codes, key=lambda c: -(metrics[c]['marketCap'] or 0))
     shown = ranked[:TABLE_ROWS]
     if code not in shown:

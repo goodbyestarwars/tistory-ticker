@@ -100,6 +100,19 @@ class DilutionParseTests(unittest.TestCase):
         self.assertEqual(out['convertibleShares'], 31840768.0)
         self.assertNotIn('key', json.dumps(out, ensure_ascii=False).replace('"key"', ''))
 
+    def test_issued_shares_fall_back_when_quarter_report_omits_them(self):
+        filing = {'year': 2026, 'month': 9, 'reprt_code': '11014'}
+        half = [{'se': '보통주', 'istc_totqy': '306,413,394'}]
+        with mock.patch.object(sd.dart_client, 'call_stock_totqy', side_effect=[[], half]):
+            self.assertEqual(sd.issued_shares('k', 'c', filing), (306413394.0, '2026.06'))
+        omitted = [{'se': '보통주', 'istc_totqy': '-'}]
+        with mock.patch.object(sd.dart_client, 'call_stock_totqy', side_effect=[omitted, [], half]) as call:
+            self.assertEqual(sd.issued_shares('k', 'c', filing)[1], '2025.12')
+            self.assertEqual(call.call_args.args[2:], (2025, '11011'))
+        with mock.patch.object(sd.dart_client, 'call_stock_totqy', return_value=[]) as call:
+            self.assertEqual(sd.issued_shares('k', 'c', dict(filing, month=12, reprt_code='11011')), (None, None))
+            self.assertEqual(call.call_count, 1)
+
     def test_expired_bond_is_dropped(self):
         row = HANWHA[:6] + ('2018.06.29~2026.11.28',) + HANWHA[7:]
         self.assertEqual(self._fetch(section('미상환 전환사채 발행현황', CB_HEAD, [row]))['items'], [])
@@ -139,6 +152,29 @@ class IndustryCompareTests(unittest.TestCase):
         out = self.build({'000010': company(100, 10, 100), '000020': company(50, 20, 100, quarter=2),
                           '000030': company(200, 30, 100), '000040': company(1, 5, 100)})
         self.assertEqual(out['metrics'][2]['count'], 3)
+
+    def test_listed_shares_only_fill_missing_report_shares(self):
+        omitted = company(100, 10, 100)
+        omitted['latest_quarter']['bps_detail'] = {'bps': None, 'reason': 'SHARES_MISSING', 'parent_equity': 1000}
+        m = ic.company_metrics(omitted, 100.0, (2026, 3), 20)
+        self.assertEqual((m['marketCap'], m['per'], m['pbr']), (2000.0, 20.0, 2.0))
+        self.assertEqual(ic.company_metrics(company(100, 10, 100), 100.0, (2026, 3), 20)['marketCap'], 1000.0)
+        self.assertIsNone(ic.company_metrics(omitted, 100.0, (2026, 3))['marketCap'])
+
+    def test_listed_shares_from_saved_quotes(self):
+        import tempfile
+        import market_atlas_quotes as maq
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'q.json')
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump({'rows': [['042660', 50000, 1.0, 50000 * 306413394, 1, 'KOSPI', ''], ['000001', 100, 0, None, 1, '', '']]}, f)
+            with mock.patch.object(maq, 'PATH', path):
+                self.assertEqual(maq.listed_shares(), {'042660': 306413394})
+            with mock.patch.object(maq, 'PATH', path + 'x'), mock.patch.object(maq, 'snapshot', side_effect=RuntimeError('x')):
+                self.assertEqual(maq.listed_shares(), {})
+            with mock.patch.object(maq, 'PATH', path + 'x'), \
+                    mock.patch.object(maq, 'snapshot', return_value={'complete': False, 'rows': [['1', 1, 1, 1, 1, '', '']]}):
+                self.assertEqual(maq.listed_shares(), {})
 
     def test_turnaround_growth_and_missing_price(self):
         m = ic.company_metrics(company(10, 10, 100, yoy=900, prior_op=-5), None, (2026, 3))
