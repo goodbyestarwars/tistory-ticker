@@ -40,14 +40,6 @@
         { href: '/page/stock?view=compare', label: '지수 비교' }
       ]
     },
-    {
-      label: '투자도구',
-      children: [
-        { href: '/page/tools?view=chart', label: '독립 차트' },
-        { href: '#averaging-calculator', label: '물타기 계산기', tool: 'averaging' },
-        { href: '#nasdaq-fx-calculator', label: '미국주식 환율 계산기', tool: 'nasdaqFx' }
-      ]
-    },
     // 2026-12-27 사용자 지시: 이야기는 시장 이야기·경제 이야기 두 개만 둔다. 주식·차트·생활 금융·세금·용어 사전 등은
     // 경제 이야기의 속편이라 경제 이야기를 누르면 나오는 '이야기 고르기'(learn/stories.html)에서 고른다. 글마다의 주소는 그대로다.
     {
@@ -55,6 +47,15 @@
       children: [
         { href: '/page/story?view=briefing', label: '시장 이야기' },  // 티스토리 카테고리 '마켓 브리핑'의 글 목록. 2026-12-27 사용자 지시로 주소도 이야기 아래(js/skin-shell.js NineRoute)
         { href: '/page/story?view=stories', label: '경제 이야기' }
+      ]
+    },
+    // 2026-12-28 사용자 지시: 이야기를 투자도구 앞으로 옮겼다.
+    {
+      label: '투자도구',
+      children: [
+        { href: '/page/tools?view=chart', label: '독립 차트' },
+        { href: '#averaging-calculator', label: '물타기 계산기', tool: 'averaging' },
+        { href: '#nasdaq-fx-calculator', label: '미국주식 환율 계산기', tool: 'nasdaqFx' }
       ]
     },
     { href: '/page/stock-calendar', label: '캘린더' },

@@ -34,7 +34,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertNotIn("label: '종목뉴스'", source)
         self.assertIn("{ href: '/page/watchlist', label: 'MY' }", source)
         self.assertNotIn("label: '미국주식'", source)
-        # 2026-12-27: 이야기 대분류를 더해 8개(홈·시장·종목·투자도구·이야기·캘린더·대화방·MY).
+        # 2026-12-27: 이야기 대분류를 더해 8개(홈·시장·종목·이야기·투자도구·캘린더·대화방·MY).
         self.assertEqual(len(primary_labels), 8)
 
     def test_write_button_uses_top_level_tistory_auth_navigation(self):
@@ -148,7 +148,9 @@ class UiInformationArchitectureTest(unittest.TestCase):
         stocks = source.index("label: '종목'")
         tools = source.index("label: '투자도구'")
         calendar = source.index("label: '캘린더'")
-        self.assertLess(stocks, tools)
+        story = source.index("label: '이야기'")
+        self.assertLess(stocks, story)  # 2026-12-28 사용자 지시: 이야기 → 투자도구 순서
+        self.assertLess(story, tools)
         self.assertLess(tools, calendar)
         self.assertIn("{ href: '/page/tools?view=chart', label: '독립 차트' }", source)
         self.assertIn("query: { tool: 'independent-chart' }", self.read("js/skin-shell.js"))
