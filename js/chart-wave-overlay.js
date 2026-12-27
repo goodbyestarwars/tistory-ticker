@@ -16,9 +16,12 @@
     { key: 'minor', label: '소파동', tip: '짧은 눌림·재돌파·단기 저점 상승. 가장 빨리 확정되지만 잡음이 많다' }
   ];
   var LEVEL_NAME = { major: '대파동', medium: '중파동', minor: '소파동' };
+  // 상승·하락 색은 관리자 '색상 설정'을 따른다(NineUI.chartTone, 그릴 때마다 읽는다).
+  function tone(key) { return global.NineUI && global.NineUI.chartTone ? global.NineUI.chartTone(key) : (key === 'up' ? '#C8372D' : '#1261C4'); }
+  function toneFill(key) { return global.NineUI && global.NineUI.chartToneRgb ? 'rgba(' + global.NineUI.chartToneRgb(key) + ',.10)' : (key === 'up' ? 'rgba(200,55,45,.10)' : 'rgba(18,97,196,.10)'); }
   var STYLE = {
-    up: { stroke: '#e34d4b', fill: 'rgba(227,77,75,.10)', label: '상승 파동' },
-    down: { stroke: '#2674d9', fill: 'rgba(38,116,217,.10)', label: '하락 파동' },
+    up: { get stroke() { return tone('up'); }, get fill() { return toneFill('up'); }, label: '상승 파동' },
+    down: { get stroke() { return tone('down'); }, get fill() { return toneFill('down'); }, label: '하락 파동' },
     side: { stroke: '#808080', fill: 'rgba(128,128,128,.12)', label: '횡보' },
     wide: { stroke: '#7c6f9a', fill: 'rgba(124,111,154,.10)', label: '변동성 큰 박스권' },
     unk: { stroke: '#a0a0a0', fill: 'rgba(160,160,160,.05)', label: '방향 미확정' }
@@ -131,7 +134,7 @@
   // 종가가 선에서 이탈 허용치 넘게 벗어난 봉이 2봉 연속이면 추세 이탈, 이탈 뒤 직전 스윙 극점까지 깨면 추세 전환이다.
   // 파동 엔진 결과는 바꾸지 않고 이미 정해진 고점·저점만 읽는다. 허용치는 아래 상수 한 곳에서 조정한다.
   var TREND = { atrPeriod: 14, touchAtr: 0.5, touchPct: 0.015, breakAtr: 1, breakPct: 0.025, breakBars: 2, minTouches: 2, solidTouches: 3, maxPivots: 8, staleBars: 120, minSpan: 14, projectionBars: 5, recentBars: 5 };
-  var TREND_COLOR = { up: '#d62524', down: '#1558c9' };
+  var TREND_COLOR = { get up() { return tone('up'); }, get down() { return tone('down'); } };
   var TREND_TIP = '선택 규모의 과거·현재 파동마다 검증된 국소 추세선과 평행 채널·횡보 경계를 표시합니다. 너무 짧은 잡음은 제외하고 고점·저점의 연결과 방향 일관성을 우선합니다. 과거 선은 구간 끝에서 멈추고, 현재 유효한 선은 기울기를 5봉 앞까지 점선으로 연장합니다(가격 예언이 아닌 추세 이탈 비교 기준). 현재 자료의 사후 재구성이며 진행 구간은 바뀔 수 있습니다. 상승 추세는 스윙 저점끼리(붉은색), 하락 추세는 스윙 고점끼리(파란색) 이은 선입니다. 변동성(ATR) 안쪽으로 닿으면 같은 선으로 보고, 닿음 3회 이상은 실선·2회는 점선입니다. 종가가 허용치 넘게 2봉 연속 벗어나면 추세 이탈, 직전 극점까지 깨면 추세 전환으로 표시합니다. 관찰용이며 매수·매도 신호가 아닙니다.';
 
   function atrAt(bars, i) {

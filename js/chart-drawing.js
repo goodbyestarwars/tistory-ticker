@@ -718,7 +718,7 @@
         var ma = coord(measureShown.start), mb = coord(measureShown.end);
         var mm = measureMetrics(withBarIndex(measureShown.start), withBarIndex(measureShown.end));
         if (ma && mb && mm) {
-          var down = mm.pct < 0, mcolor = down ? '#2563eb' : '#dc2626';
+          var down = mm.pct < 0, mcolor = global.NineUI && global.NineUI.chartTone ? global.NineUI.chartTone(down ? 'down' : 'up', true) : (down ? '#1261C4' : '#C8372D');
           ctx.save();
           var left = Math.min(ma.x, mb.x), top = Math.min(ma.y, mb.y), boxW = Math.abs(mb.x - ma.x), boxH = Math.abs(mb.y - ma.y);
           var onAxis = axisW >= 30, font = ' Pretendard Variable, Pretendard, sans-serif';

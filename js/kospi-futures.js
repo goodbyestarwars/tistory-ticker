@@ -583,18 +583,18 @@
   // MutationObserver로 감지해 차트에도 반영한다.
   function chartThemeOptions() {
     if (global.MarketChartStyle) return global.MarketChartStyle.theme(isDark());
-    var dark = isDark();
+    var line = global.NineUI.chartTone('line');
     return {
       // TODO: attributionLogo:false는 Apache 2.0 라이선스상 NOTICE 고지+tradingview.com
       // 링크를 사이트 어딘가에 별도로 넣어야 함(js/overnight-market.js, js/foreign-flow.js와
       // 동일한 미해결 TODO - 사용자가 나중에 문서 만들 예정).
-      layout: { background: { color: 'transparent' }, textColor: dark ? '#a6b5c5' : '#555', attributionLogo: false },
+      layout: { background: { color: 'transparent' }, textColor: global.NineUI.chartTone('sub'), attributionLogo: false },
       grid: {
-        vertLines: { color: dark ? '#37424e' : '#eee' },
-        horzLines: { color: dark ? '#37424e' : '#eee' }
+        vertLines: { color: line },
+        horzLines: { color: line }
       },
-      rightPriceScale: { borderColor: dark ? '#37424e' : '#ddd' },
-      timeScale: { borderColor: dark ? '#37424e' : '#ddd' }
+      rightPriceScale: { borderColor: line },
+      timeScale: { borderColor: line }
     };
   }
 
@@ -859,10 +859,11 @@
         localization: { priceFormatter: chartPriceFormatter }
       }));
 
-      var series = chart.addSeries(LWC.CandlestickSeries, {
-        upColor: '#d24f45', downColor: '#1261c4',
-        borderUpColor: '#d24f45', borderDownColor: '#1261c4',
-        wickUpColor: '#d24f45', wickDownColor: '#1261c4'
+      // 봉·축 글자 색은 관리자 '색상 설정'을 따르고 다크 전환·설정 변경 때 다시 입힌다(다른 차트와 같은 봉).
+      var series = chart.addSeries(LWC.CandlestickSeries, global.NineUI.candleColors());
+      global.NineUI.onChartColors(chart, function () {
+        series.applyOptions(global.NineUI.candleColors());
+        chart.applyOptions({ layout: { textColor: chartThemeOptions().layout.textColor } });
       });
       series.setData(points);
 

@@ -1145,7 +1145,7 @@
     var values = [Number(rec.strongBuy || 0) + Number(rec.buy || 0), Number(rec.hold || 0), Number(rec.sell || 0) + Number(rec.strongSell || 0)];
     if (rec.available !== true || values.some(function (n) { return !isFinite(n) || n < 0; })) return '집계 자료 없음';
     var total = values.reduce(function (sum, n) { return sum + n; }, 0);
-    var labels = ['매수', '보유', '매도'], colors = ['#d24f45', '#94a3b8', '#1261c4'];
+    var labels = ['매수', '보유', '매도'], colors = ['var(--num-up, #C8372D)', '#94a3b8', 'var(--num-down, #1261C4)'];
     var circumference = 2 * Math.PI * 36, offset = 0;
     var circles = values.map(function (n, i) {
       var length = total ? n / total * circumference : 0;
