@@ -791,8 +791,13 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
 .weekend-dashboard .wd-news-controls { position: absolute; z-index: 2; top: 50%; right: 8px; left: 8px; display: flex; justify-content: space-between; transform: translateY(-50%); pointer-events: none; }
 .weekend-dashboard .wd-news-controls button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0 0 3px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .85); color: var(--nc-sub, #656A75); box-shadow: 0 3px 14px rgba(0, 0, 0, .14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: 400 34px/1 var(--font-ui); cursor: pointer; pointer-events: auto; transition: background .18s ease, box-shadow .18s ease, opacity .18s ease; }
 .weekend-dashboard .wd-news-controls button:hover:not(:disabled) { background: rgba(255, 255, 255, .95); box-shadow: 0 4px 16px rgba(0, 0, 0, .22); }
+.weekend-dashboard .wd-news-controls:not(:has(button:enabled)) { display: none; } /* 넘길 카드가 없으면 화살표도 없다 */
 .weekend-dashboard .wd-news-controls button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 767px) { .weekend-dashboard .wd-news-track { grid-auto-columns: min(320px,calc(100vw - 76px)); } }
+/* 여러 줄 카드(주요 뉴스 화면, 2026-12-27). 한 줄에 놓인 카드끼리만 세 칸 높이를 맞춰, 요약·사진이 없는 줄은 저절로 낮아진다. */
+.weekend-dashboard .wd-news-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,290px),1fr)); gap: 0 var(--ui-section-gap); min-width: 0; }
+.weekend-dashboard .wd-news-grid .wd-news-card { grid-row: span 3; min-height: 0; margin-bottom: var(--ui-section-gap); }
+@media (max-width: 720px) { .weekend-dashboard .wd-news-grid .wd-news-card .wd-news-title { font-size: 17px; } }
 @media (max-width: 760px) {
   html body#tt-body-index #homeWeeklyReport.weekend-dashboard .wd-section-head h3,
   html body#tt-body-index #homeWeeklyReport.weekend-dashboard .wd-news-section .wd-panel-head h3,

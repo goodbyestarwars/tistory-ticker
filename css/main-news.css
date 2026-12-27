@@ -129,6 +129,10 @@ html.dark #main-news .mn-market--crypto { color: var(--nd-violet, #B9A5F0); back
   letter-spacing: -.01em;
 }
 
+/* 뉴스 카드(2026-12-27): 카드 모양은 css/home-weekly-report.css가 정하고, 여기서는 배지와 더보기만 맞춘다. */
+#main-news .wd-news-source .mn-market { flex: none; align-self: center; min-width: 0; margin-right: 6px; padding: 1px 6px; }
+#main-news .mn-more { justify-self: center; min-width: 160px; min-height: 40px; }
+
 #main-news .mn-state {
   margin: 0;
   padding: 18px 0;
