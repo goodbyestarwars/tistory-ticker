@@ -190,6 +190,28 @@ class CashflowTests(unittest.TestCase):
         self.assertEqual((out['ytd']['year'], out['ytd']['through_quarter']), (2026, 3))
 
 
+class EndpointNameTests(unittest.TestCase):
+    """main.py는 윈도우에서 불러올 수 없어(fcntl) 컴파일만으로는 빠진 import를 못 잡는다."""
+
+    def test_every_global_name_used_by_endpoints_is_defined(self):
+        import builtins
+        import symtable
+        path = os.path.join(ROOT, 'scripts', 'cloud-vm', 'main.py')
+        with open(path, encoding='utf-8') as f:
+            top = symtable.symtable(f.read(), path, 'exec')
+        defined = {s.get_name() for s in top.get_symbols() if s.is_assigned() or s.is_imported() or s.is_namespace()}
+        wanted = {'_dart_detail', 'stock_dilution_endpoint', 'stock_cashflow_endpoint', 'industry_compare_endpoint'}
+        tables = [t for t in top.get_children() if t.get_name() in wanted]
+        self.assertEqual({t.get_name() for t in tables}, wanted)
+        missing = set()
+        while tables:
+            table = tables.pop()
+            tables.extend(table.get_children())
+            missing |= {s.get_name() for s in table.get_symbols()
+                        if s.is_global() and s.get_name() not in defined and not hasattr(builtins, s.get_name())}
+        self.assertEqual(missing, set())
+
+
 JS = r"""
 const fs=require('fs');let src=fs.readFileSync('js/foreign-flow.js','utf8');
 const names=['buildDilutionHtml','buildDividendBlock_','buildCashflowHtml_','buildIndustryCompareHtml_'];

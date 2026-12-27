@@ -62,6 +62,7 @@ import news_keyword_history
 import invest_opinion
 import research_reports
 import broker_news
+import fundamentals
 import stock_dilution
 import stock_disclosures
 import stock_ownership
