@@ -51,7 +51,7 @@
 #market-temp .mt-guide-card-greed .mt-guide-card-stars { color: var(--nc-warn, #B45309) !important; }
 #market-temp .mt-guide-card-extreme-greed .mt-guide-card-range,
 #market-temp .mt-guide-card-extreme-greed .mt-guide-card-stars { color: var(--nc-bad, #C0392B) !important; }
-#market-temp .mt-guide-stars-empty { color: #eef4f1 !important; }
+#market-temp .mt-guide-stars-empty { color: #f5f5f4 !important; }
 
 /* Guide redesign: a quiet, readable five-step scale instead of decorative color blocks. */
 #market-temp .mt-section:has(.mt-guide-grid-cards) {

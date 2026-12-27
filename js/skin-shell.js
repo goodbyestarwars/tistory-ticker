@@ -303,7 +303,7 @@
     ['page', '페이지 배경', '#FEFDFA', '#0F1011'], ['card', '카드 박스', '#FFFFFF', '#1A1B1D'], ['inner', '카드 안쪽 상자', '#FFFFFF', '#242527'],
     ['panel', '패널, 표 머리', '#FAF8F3', '#202123'], ['line', '테두리, 구분선', '#ECE8E1', '#2F3134'],
     ['strong', '제목', '#1C2827', '#F5F5F4'], ['ink', '본문', '#273332', '#F5F5F4'], ['sub', '보조 글자', '#656A75', '#C4C5C7'], ['mute', '흐린 글자', '#8A8F98', '#9C9EA2'],
-    ['accent', '강조, 주요 버튼', '#075759', '#26364A'], ['select', '선택된 칸', '#EEF4F1', '#3A3B3F'], ['hover', '마우스 올린 칸', '#F6F3EC', '#2B2C2F'],
+    ['accent', '강조, 주요 버튼', '#075759', '#26364A'], ['select', '선택된 칸', '#ECE8E1', '#3A3B3F'], ['hover', '마우스 올린 칸', '#F6F3EC', '#2B2C2F'],
     ['up', '상승 숫자', '#C8372D', '#E8A39E'], ['down', '하락 숫자', '#1261C4', '#86AEE1'], ['barUp', '상승 막대', '#E8A39E', null], ['barDown', '하락 막대', '#86AEE1', null],
     ['candleUp', '상승 봉', '#E88D86', '#E88D86'], ['candleDown', '하락 봉', '#79A7DE', '#79A7DE'],
     ['link', '링크, 파란 강조', '#2563EB', '#93C5FD'], ['ok', '정상, 완료', '#1A7F4B', '#5FCF8F'], ['warn', '주의', '#B45309', '#F0B35C'], ['bad', '이상, 오류', '#C0392B', '#F07A70'],
@@ -312,11 +312,11 @@
   ];
   // 공통 토큰 ← 색 이름. 값 앞의 rgb:는 "r, g, b" 형식, deep:은 막대 위 글자용 진한 색.
   var TOKENS = {
-    light: { page: '--soft-bg --page-bg', card: '--soft-card --surface --ui-glass-surface --ui-card-surface --pb-cap --pb-well', inner: '--ui-inner-surface', panel: '--ui-glass-panel --ui-panel-surface --table-even',
+    light: { page: '--soft-bg --page-bg', card: '--soft-card --surface --ui-glass-surface --ui-card-surface --pb-cap --pb-well', inner: '--ui-inner-surface', panel: '--ui-glass-panel --ui-panel-surface --table-even --ui-accent-soft',
       line: '--soft-line --rule --ui-border --ui-rule', strong: '--text-strong --pb-ink rgb:--np-ink rgb:--nc-strong-rgb', ink: '--soft-ink --text-main --ui-ink', sub: '--text-sub --ui-muted --pb-mute',
-      accent: '--soft-accent --accent-dark --ui-focus --pb-key', select: '--ui-accent-soft --pb-on', hover: '--pb-cap-hi --table-hover', up: '--num-up deep:--text-up', down: '--num-down deep:--text-down',
+      accent: '--soft-accent --accent-dark --ui-focus', link: '--pb-key', select: '--pb-on', hover: '--pb-cap-hi --table-hover', up: '--num-up deep:--text-up', down: '--num-down deep:--text-down',
       barUp: '--bar-up', barDown: '--bar-down', candleUp: '--chart-ohlc-fill-up', candleDown: '--chart-ohlc-fill-down' },
-    dark: { page: '--dk-bg --pb-on', card: '--dk-card', inner: '--dk-inner --pb-well', panel: '--dk-panel --table-even', line: '--dk-line', strong: '--text-strong --pb-ink', ink: '--dk-text rgb:--dk-ink-rgb', sub: '--dk-sub --pb-mute', mute: '--dk-mute',
+    dark: { page: '--dk-bg', link: '--pb-key', card: '--dk-card --pb-on', inner: '--dk-inner --pb-well', panel: '--dk-panel --table-even', line: '--dk-line', strong: '--text-strong --pb-ink', ink: '--dk-text rgb:--dk-ink-rgb', sub: '--dk-sub --pb-mute', mute: '--dk-mute',
       accent: '--accent-dark', select: '--dk-active --pb-cap', hover: '--dk-hover --table-hover', up: '--dk-up rgb:--dk-up-rgb --nd-barUp', down: '--dk-down rgb:--dk-down-rgb --nd-barDown',
       candleUp: '--chart-ohlc-fill-up', candleDown: '--chart-ohlc-fill-down' }
   };

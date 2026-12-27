@@ -14,7 +14,7 @@ body {
   font-family: "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif;
   font-size: 15px;
   line-height: 1.8;
-  color: var(--nc-strong, #374151);
+  color: var(--nc-strong, #1C2827);
   background: var(--nc-page, #FEFDFA);
 }
 
@@ -28,7 +28,7 @@ body.footer-docs {
   --learn-box: var(--ui-glass-surface);
   --learn-box-deep: #dbe5ef;
   --learn-box-inset: var(--ui-glass-surface);
-  --learn-box-border: var(--nc-line, #cbd5e1);
+  --learn-box-border: var(--nc-line, #ECE8E1);
   --gd-box-bg: var(--ui-glass-surface);
 }
 body.footer-docs .fig-acc { fill: var(--learn-box-deep); }
@@ -39,11 +39,11 @@ body.footer-docs .fig-on-accent { fill: #263445; }
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: var(--nc-mute, #94a3b8);
+  color: var(--nc-mute, #8A8F98);
   text-decoration: none;
   margin-bottom: 28px;
 }
-.legal-back:hover { color: var(--nc-up, #d24f45); }
+.legal-back:hover { color: var(--nc-up, #C8372D); }
 /* 이야기 각 장: 맨 위 한 줄에 '블로그로 돌아가기'(왼쪽) + 큰 카테고리 링크(2026-10-06) */
 .legal-backs { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 28px; }
 .legal-backs .legal-back { margin-bottom: 0; }
@@ -51,29 +51,29 @@ body.footer-docs .fig-on-accent { fill: #263445; }
 h1 {
   font-size: 24px;
   font-weight: 700;
-  color: var(--nc-strong, #1f2937);
+  color: var(--nc-strong, #1C2827);
   margin: 0 0 6px;
 }
 .legal-effective-date {
   font-size: 12px;
-  color: var(--nc-mute, #94a3b8);
+  color: var(--nc-mute, #8A8F98);
   margin: 0 0 32px;
 }
 
 h2 {
   font-size: 17px;
   font-weight: 700;
-  color: var(--nc-strong, #1f2937);
+  color: var(--nc-strong, #1C2827);
   margin: 32px 0 10px;
   padding-top: 4px;
-  border-top: 1px solid var(--nc-line, #eee);
+  border-top: 1px solid var(--nc-line, #ECE8E1);
 }
 h2:first-of-type { border-top: none; padding-top: 0; }
 
 h3 {
   font-size: 14px;
   font-weight: 700;
-  color: var(--nc-ink, #4b5563);
+  color: var(--nc-ink, #273332);
   margin: 18px 0 6px;
 }
 
@@ -82,21 +82,21 @@ p { margin: 0 0 var(--ui-paragraph-gap); }
 ul, ol { margin: 0 0 12px; padding-left: 20px; }
 li { margin-bottom: 6px; }
 
-a { color: var(--nc-up, #d24f45); }
+a { color: var(--nc-up, #C8372D); }
 
 .legal-contact {
   margin-top: 40px;
   padding-top: 20px;
-  border-top: 1px solid var(--nc-line, #eee);
+  border-top: 1px solid var(--nc-line, #ECE8E1);
   font-size: 13px;
-  color: var(--nc-mute, #94a3b8);
+  color: var(--nc-mute, #8A8F98);
 }
 
 /* ── 주식 이야기(learn/*.html) 전용 - 목차·표·짚고 넘어갈 상자·이전다음 이동 ── */
 .learn-toc { margin: 0 0 12px; padding-left: 22px; }
 .learn-toc li { margin-bottom: 14px; }
 .learn-toc a { font-size: 16px; font-weight: 700; text-decoration: none; }
-.learn-toc small { display: block; margin-top: 2px; color: var(--nc-sub, #6b7280); font-size: 13px; line-height: 1.6; }
+.learn-toc small { display: block; margin-top: 2px; color: var(--nc-sub, #656A75); font-size: 13px; line-height: 1.6; }
 
 /* 이야기 시리즈 전체: body.learn-page 표식으로 /legal/ 공통문서와 스타일을 격리한다.
    2026-10-31 통일 디자인: 단락(.learn-sec)은 흰색 둥근 상자, 글꼴은 마루부리(제목만 MaruBuriBold),
@@ -105,23 +105,23 @@ body.learn-page .legal-wrap {
   /* 이야기 시리즈 전역 디자인(2026-11-02): 페이지 배경 #FEFDFA, 단락·네모 박스 흰색(--learn-surface),
      표는 머리글 한 줄만 아주 옅은 남색(--learn-head), 그림 면(--learn-box/-deep)은 남색 계열 옅은 톤.
      상승 빨강/하락 파랑 외 그래프 색은 남색 계열만 쓴다(황갈색·금색·회색 금지). */
-  --learn-surface: var(--nc-card, #fff);
+  --learn-surface: var(--nc-card, #FFFFFF);
   --learn-panel: var(--nc-page, #FEFDFA);
   --learn-head: var(--nc-panel, #eef2f9);
   --learn-box: var(--nc-panel, #eef2f9);
   --learn-box-deep: #d9e2f1;
   --learn-box-inset: #fff;
   --learn-box-border: #cbd5e6;
-  --learn-case-bg: var(--nc-card, #fff);
+  --learn-case-bg: var(--nc-card, #FFFFFF);
   --learn-case-label: #1b2f5e;
   --learn-case-good-bg: var(--nc-hover, #eaeef7);
   --learn-case-good-line: #1b2f5e;
   --learn-case-good-text: var(--nc-strong, #1b2f5e);
-  --learn-ink: var(--nc-strong, #1d1d1f);
-  --learn-sub: var(--nc-ink, #515154);
-  --learn-line: var(--nc-line, #e3e8f1);
+  --learn-ink: var(--nc-strong, #1C2827);
+  --learn-sub: var(--nc-ink, #273332);
+  --learn-line: var(--nc-line, #ECE8E1);
   --learn-navy: #1b2f5e;
-  --learn-up: var(--nc-up, #d24f45);
+  --learn-up: var(--nc-up, #C8372D);
   --learn-down: var(--nc-down, #1261c4);
 }
 
@@ -160,15 +160,15 @@ body.learn-page .legal-wrap .legal-contact {
   border-radius: 10px;
   background: var(--ui-glass-surface);
 }
-.learn-lab h3 { margin: 0 0 12px; font-size: 17px; color: var(--nc-strong, #24364a); }
+.learn-lab h3 { margin: 0 0 12px; font-size: 17px; color: var(--nc-strong, #1C2827); }
 .learn-lab p:last-child, .learn-lab ul:last-child { margin-bottom: 0; }
-.learn-math { padding: var(--ui-card-padding); margin: 12px 0; border-radius: 7px; background: var(--ui-glass-surface); background-image: var(--ui-glass-sheen); color: var(--nc-strong, #1e354d); font-size: 15px; font-weight: 700; line-height: 1.7; overflow-wrap: anywhere; }
+.learn-math { padding: var(--ui-card-padding); margin: 12px 0; border-radius: 7px; background: var(--ui-glass-surface); background-image: var(--ui-glass-sheen); color: var(--nc-strong, #1C2827); font-size: 15px; font-weight: 700; line-height: 1.7; overflow-wrap: anywhere; }
 .learn-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--ui-section-gap); margin: 16px 0 22px; }
 .learn-grid > div { padding: var(--ui-card-padding); border: 1px solid #cbd8e5; border-radius: 10px; background: var(--ui-glass-surface); background-image: var(--ui-glass-sheen); }
 .learn-grid h3 { margin: 0 0 9px; font-size: 16px; }
 .learn-grid p:last-child { margin-bottom: 0; }
 .learn-sources { margin: 22px 0 16px; padding: var(--ui-card-padding); border-radius: 8px; background: var(--ui-glass-surface); background-image: var(--ui-glass-sheen); font-size: 13px; }
-.learn-sources > strong { color: var(--nc-strong, #334155); }
+.learn-sources > strong { color: var(--nc-strong, #1C2827); }
 .learn-sources ul { margin: 8px 0 0; }
 .learn-sources a { color: #205d8e; }
 .learn-deep .learn-fig svg { max-width: 620px; }
@@ -342,8 +342,8 @@ body.learn-page .legal-wrap .ls-snippet mark { padding: 0 2px; border-radius: 4p
 }
 
 .learn-table { width: 100%; margin: 0 0 14px; border-collapse: collapse; font-size: 14px; }
-.learn-table th, .learn-table td { padding: 7px 10px; border-bottom: 1px solid var(--nc-line, #e7e4d8); text-align: left; }
-.learn-table th { color: var(--nc-sub, #6b7280); font-size: 12px; font-weight: 700; }
+.learn-table th, .learn-table td { padding: 7px 10px; border-bottom: 1px solid var(--nc-line, #ECE8E1); text-align: left; }
+.learn-table th { color: var(--nc-sub, #656A75); font-size: 12px; font-weight: 700; }
 
 .learn-nav {
   display: flex;
@@ -351,7 +351,7 @@ body.learn-page .legal-wrap .ls-snippet mark { padding: 0 2px; border-radius: 4p
   gap: 12px;
   margin-top: 36px;
   padding-top: 18px;
-  border-top: 1px solid var(--nc-line, #eee);
+  border-top: 1px solid var(--nc-line, #ECE8E1);
   font-size: 14px;
 }
 .learn-nav a { text-decoration: none; }
@@ -367,10 +367,10 @@ body.learn-page .legal-wrap .ls-snippet mark { padding: 0 2px; border-radius: 4p
 .learn-fig { margin: 0 0 20px; }
 /* 이용문서의 기존 그림 상한. 이야기 전용 규칙은 위에서 본문 폭 100%로 지정한다. */
 .learn-fig svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
-.learn-fig figcaption { margin-top: 6px; color: var(--nc-sub, #6b7280); font-size: 13px; line-height: 1.6; }
+.learn-fig figcaption { margin-top: 6px; color: var(--nc-sub, #656A75); font-size: 13px; line-height: 1.6; }
 /* 2장 호가창 교육 그림: PC는 선명한 벡터 원본, 모바일은 확대 링크 제공 */
 .learn-fig--wide a { display:block; width:100%; text-decoration:none; }
-.learn-fig--wide img { display:block; width:100%; max-width:790px; height:auto; margin:0 auto; border:1px solid var(--nc-line, #dce2e9); border-radius:8px; background:var(--nc-page, #FEFDFA); }
+.learn-fig--wide img { display:block; width:100%; max-width:790px; height:auto; margin:0 auto; border:1px solid var(--nc-line, #ECE8E1); border-radius:8px; background:var(--nc-page, #FEFDFA); }
 .learn-fig--wide a:focus-visible { outline:2px solid #1261c4; outline-offset:4px; border-radius:8px; }
 .learn-fig text { font-family: "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif; }
 .fig-soft { fill: var(--learn-box, #ebe0c4); }
@@ -398,14 +398,14 @@ body.learn-page .legal-wrap .ls-snippet mark { padding: 0 2px; border-radius: 4p
 .learn-case-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
 .learn-case-no { padding: 2px 10px; border: 1px solid #1f2937; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .learn-case-tag { padding: 2px 8px; border-radius: 999px; background: var(--learn-box, #ebe0c4); color: var(--learn-case-label, #6b5a2e); font-size: 12px; }
-.learn-case-who { margin: 0 0 4px; color: var(--nc-sub, #6b7280); font-size: 13px; }
+.learn-case-who { margin: 0 0 4px; color: var(--nc-sub, #656A75); font-size: 13px; }
 .learn-case h4 { margin: 0 0 12px; font-size: 17px; line-height: 1.45; }
 .learn-case-how { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--learn-box, #ebe0c4); font-size: 13px; line-height: 1.65; }
 .learn-case-how b { display: block; margin-bottom: 2px; color: var(--learn-case-good-text, #8a6420); font-size: 12px; }
 .learn-case-q { margin: 0 0 8px; font-size: 13.5px; font-weight: 700; text-align: center; }
 .learn-case-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-.learn-case-vs div { padding: 10px 6px; border: 1px solid var(--learn-box-border, #e2d5b4); border-radius: 10px; text-align: center; font-size: 12px; line-height: 1.5; color: var(--nc-sub, #6b7280); }
-.learn-case-vs strong { display: block; margin: 2px 0; color: var(--nc-strong, #1f2937); font-size: 20px; }
+.learn-case-vs div { padding: 10px 6px; border: 1px solid var(--learn-box-border, #e2d5b4); border-radius: 10px; text-align: center; font-size: 12px; line-height: 1.5; color: var(--nc-sub, #656A75); }
+.learn-case-vs strong { display: block; margin: 2px 0; color: var(--nc-strong, #1C2827); font-size: 20px; }
 .learn-case-vs .is-good { border-color: var(--learn-case-good-line, #c08a2b); background: var(--learn-case-good-bg, #f6ead0); }
 .learn-case-vs .is-good strong { color: var(--learn-case-good-text, #8a6420); }
 .learn-case-end { margin: 0; color: var(--learn-case-good-text, #8a6420); font-size: 14px; font-weight: 700; text-align: center; }
@@ -468,9 +468,9 @@ body.learn-page .legal-wrap .ls-snippet mark { padding: 0 2px; border-radius: 4p
 .gd-toc li { margin: 0; counter-increment: gdtoc; }
 .gd-toc li::before { content: counter(gdtoc) "."; display: inline-block; width: 1.8em; color: #8a6420; font-weight: 700; font-size: 14px; }
 .gd-toc a { color: inherit; font-size: 14px; text-decoration: none; }
-.gd-toc a:hover { color: var(--nc-up, #d24f45); }
+.gd-toc a:hover { color: var(--nc-up, #C8372D); }
 .gd-top { margin: -4px 0 0; text-align: right; font-size: 12px; }
-.gd-top a { color: var(--nc-mute, #94a3b8); text-decoration: none; }
+.gd-top a { color: var(--nc-mute, #8A8F98); text-decoration: none; }
 
 
 /* 단계 목록: 숫자를 동그라미로 */
@@ -485,8 +485,8 @@ body.learn-page .legal-wrap .ls-snippet mark { padding: 0 2px; border-radius: 4p
 .gd-eg ul { margin-bottom: 8px; }
 
 /* 화면에 실제로 적혀 있는 버튼·메뉴 이름 */
-.gd-btn { display: inline-block; padding: 0 7px; border: 1px solid var(--learn-box-border, #cbd5e1); border-radius: 6px; background: var(--learn-box, #e8edf3); background-image: var(--ui-glass-sheen); color: var(--nc-strong, #1f2937); font-size: 13px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
-.gd-up { color: var(--nc-up, #d24f45); font-weight: 700; }
+.gd-btn { display: inline-block; padding: 0 7px; border: 1px solid var(--learn-box-border, #cbd5e1); border-radius: 6px; background: var(--learn-box, #e8edf3); background-image: var(--ui-glass-sheen); color: var(--nc-strong, #1C2827); font-size: 13px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.gd-up { color: var(--nc-up, #C8372D); font-weight: 700; }
 .gd-down { color: var(--nc-down, #1261c4); font-weight: 700; }
 
 .gd-tablewrap { overflow-x: auto; margin: 0 0 14px; }
@@ -505,10 +505,10 @@ body.learn-page .legal-wrap .ls-snippet mark { padding: 0 2px; border-radius: 4p
 .gd-legend > li::before { content: counter(gdl); position: absolute; left: 0; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--nc-accent, #1f2937); color: #f8f0db; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
 
 /* 자주 묻는 질문 */
-.gd-faq { margin: 0 0 6px; border-bottom: 1px solid var(--nc-line, #e7e4d8); }
+.gd-faq { margin: 0 0 6px; border-bottom: 1px solid var(--nc-line, #ECE8E1); }
 .gd-faq summary { padding: 11px 24px 11px 0; font-weight: 700; cursor: pointer; list-style: none; position: relative; }
 .gd-faq summary::-webkit-details-marker { display: none; }
-.gd-faq summary::after { content: "+"; position: absolute; right: 4px; top: 8px; color: var(--nc-mute, #94a3b8); font-size: 20px; font-weight: 400; }
+.gd-faq summary::after { content: "+"; position: absolute; right: 4px; top: 8px; color: var(--nc-mute, #8A8F98); font-size: 20px; font-weight: 400; }
 .gd-faq[open] summary::after { content: "−"; }
 .gd-faq > div { padding: 0 0 8px; }
 

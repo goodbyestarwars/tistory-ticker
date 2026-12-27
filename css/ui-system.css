@@ -476,12 +476,12 @@ html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {backgrou
    선택 상태는 기존 .active·aria-pressed·aria-selected·:checked만 읽는다(버튼 동작·값·마크업은 그대로).
    그림자는 2026-12-05 제거 규칙(np.np.flat)의 예외라 같은 레이어에 둔다. 새 버튼은 아래 목록에 클래스만 더한다. 안내: docs/UI_GUIDE.md '공통 버튼'. */
 :root {
-  --pb-rim: rgba(0, 0, 0, .07); --pb-cap: #fff; --pb-cap-hi: #f5f5f4; --pb-on: #ece8e1; --pb-well: #fff; --pb-ink: #222; --pb-mute: #656a75; --pb-key: #1261c4;
+  --pb-rim: rgba(0, 0, 0, .07); --pb-cap: #fff; --pb-cap-hi: #F6F3EC; --pb-on: #ece8e1; --pb-well: #fff; --pb-ink: #1C2827; --pb-mute: #656a75; --pb-key: #2563EB;
   --pb-cap-up: inset 0 0 0 1px rgba(0, 0, 0, .15), 0 1px 4px rgba(0, 0, 0, .14);
   --pb-cap-in: 0 1px 2px rgba(0, 0, 0, .05);
 }
 html.dark {
-  --pb-rim: rgba(255, 255, 255, .08); --pb-cap: #3a3b3f; --pb-cap-hi: #3a3b3f; --pb-on: #1a1b1d; --pb-well: #242527; --pb-ink: #f5f5f5; --pb-mute: #c4c5c7; --pb-key: #93c5fd;
+  --pb-rim: rgba(255, 255, 255, .08); --pb-cap: #3a3b3f; --pb-cap-hi: #3a3b3f; --pb-on: #1a1b1d; --pb-well: #242527; --pb-ink: #F5F5F4; --pb-mute: #c4c5c7; --pb-key: #93c5fd;
   --pb-cap-up: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 1px 4px rgba(0, 0, 0, .5);
   --pb-cap-in: none;
 }

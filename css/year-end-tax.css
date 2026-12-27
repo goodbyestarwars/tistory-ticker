@@ -21,7 +21,7 @@ body.learn-page .legal-wrap .yt-no { flex: 0 0 28px; height: 28px; border-radius
 .yt-in :is(input, select) { flex: 1; width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; border: 0; outline: 0; background: transparent; font-size: 16px; }
 .yt-in input { text-align: right; font-variant-numeric: tabular-nums; }
 .yt-in input::placeholder { color: var(--learn-sub); opacity: .55; }
-.yt-in option { color: var(--nc-strong, #1d1d1f); background: var(--nc-card, #fff); }
+.yt-in option { color: var(--nc-strong, #1C2827); background: var(--nc-card, #FFFFFF); }
 .yt-in i { flex: none; padding-right: 12px; font-style: normal; font-size: 13px; color: var(--learn-sub); }
 .yt-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; cursor: pointer; }
 .yt-page input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--learn-navy); }

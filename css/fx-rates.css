@@ -1,6 +1,6 @@
 /* 시장지표 > 환율 탭 (2026-10-11). 표 중심 레이아웃 - 카드·둥근 상자·그림자 없이 선과 면으로 구분한다(신문 스타일).
    상승 = 빨강, 하락 = 파랑(사이트 공통). 다크모드는 html.dark 방식. 모든 선택자는 #fx-rates 아래로 한정해 다른 탭에 영향을 주지 않는다. */
-#fx-rates { min-width:0; --fxr-ink:var(--nc-strong-rgb, 13,27,64); --fxr-line:rgba(0, 0, 0, .14); --fxr-line-strong:rgba(0, 0, 0, .85); --fxr-tint:rgba(0, 0, 0, .04);
+#fx-rates { min-width:0; --fxr-ink:var(--nc-strong-rgb, 28,40,39); --fxr-line:rgba(0, 0, 0, .14); --fxr-line-strong:rgba(0, 0, 0, .85); --fxr-tint:rgba(0, 0, 0, .04);
   --fxr-sub:var(--nc-sub, #656A75); --fxr-num:var(--nc-strong, #1C2827); --fxr-up:var(--nc-up, #C8372D); --fxr-down:var(--nc-down, #1261C4); color:rgb(var(--fxr-ink)); font-family:"Pretendard Variable", Pretendard,"Malgun Gothic",sans-serif; }
 html.dark #fx-rates { --fxr-ink: var(--dk-ink-rgb); --fxr-line:var(--dk-line); --fxr-line-strong:var(--dk-text); --fxr-tint:var(--dk-inner);
   --fxr-sub:var(--dk-sub); --fxr-num:var(--dk-text); --fxr-up:var(--dk-up); --fxr-down:var(--dk-down); }

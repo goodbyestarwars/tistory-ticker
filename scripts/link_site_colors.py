@@ -101,7 +101,9 @@ def kind_of(prop):
     return ''
 
 
-PALETTE = sorted({v.lower() for m in DEFAULTS.values() for v in m.values()} | set(EXTRA))
+# 막대 위 글자용 진한 상승·하락 색(js/skin-shell.js deep: 기본 색의 80%)도 기본값과 같은 값으로 유지한다.
+DEEP = {'#' + ''.join('%02x' % int(int(DEFAULTS['nc'][k][i:i + 2], 16) * .8 + .5) for i in (1, 3, 5)) for k in ('up', 'down')}
+PALETTE = sorted({v.lower() for m in DEFAULTS.values() for v in m.values()} | set(EXTRA) | DEEP)
 
 
 def family(value):

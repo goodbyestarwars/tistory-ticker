@@ -7451,7 +7451,7 @@ html body#tt-body-index .site-footer:not(:has(.site-footer-main)) > .site-footer
    - 글꼴: 배너·큰 제목·경제 종합뉴스 기사 제목만 마루부리, 나머지(메뉴·소제목·표 포함)는 프리텐다드.
    ========================================================================== */
 :root {
-  --np-ink: 17, 17, 17;
+  --np-ink: 28, 40, 39;
   --np-paper: var(--ui-glass-surface);
   --np-tint: var(--ui-glass-surface);
   --np-line-h: linear-gradient(90deg, rgba(var(--np-ink), 0) 0%, rgba(var(--np-ink), .15) 16%, rgba(var(--np-ink), .15) 84%, rgba(var(--np-ink), 0) 100%);
@@ -7698,7 +7698,7 @@ html body :where(.mt-view-btn, .ss-tf-btn, .sub-filter-tab, .ps-tab, .ss-tab, .s
   border: 0 !important;
   border-radius: 10px !important;
   background: transparent !important;
-  color: rgba(var(--np-ink), .56) !important;
+  color: rgba(var(--np-ink), .61) !important;
   box-shadow: none !important;
   font: 500 13px/1 var(--font-ui) !important;
   letter-spacing: -0.01em !important;
@@ -7732,7 +7732,7 @@ html body #stock-calendar .sc-disclosure-search input[type="search"]:focus {
   border-color: rgba(var(--np-ink), .6) !important; box-shadow: 0 0 0 3px rgba(var(--np-ink), .06) !important;
 }
 html body #stock-calendar .sc-disclosure-search small {
-  font: 400 12px/1.5 var(--font-ui) !important; color: rgba(var(--np-ink), .6) !important;
+  font: 400 12px/1.5 var(--font-ui) !important; color: rgba(var(--np-ink), .66) !important;
 }
 html body #stock-search :where(.ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle, .ss-measure-toggle, .ss-pencil-toggle)[aria-pressed="true"] {
   background: rgb(var(--np-ink)) !important;
@@ -7878,7 +7878,7 @@ html body .hrt-tabs { align-items: center !important; padding: 6px !important; m
     padding: 0 16px !important;
     border: 0 !important;
     background: transparent !important;
-    color: rgba(var(--np-ink), .62) !important;
+    color: rgba(var(--np-ink), .68) !important;
     transition: background-color .18s ease, color .18s ease !important;
   }
   html body .sidebar-left .nav-primary-item .nav-item-label { font: 500 14.5px/1 var(--font-ui) !important; letter-spacing: -0.01em !important; color: inherit !important; }
@@ -8089,7 +8089,7 @@ html body .nav-search-recent { display: none !important; }
 html.search-open body .nav-search-recent:not([hidden]) {
   display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px !important; margin: 16px 0 0 !important;
 }
-html.search-open body .nav-search-recent-title { margin-right: 6px !important; font: 600 13px/1 var(--font-ui) !important; color: rgba(var(--np-ink), .55) !important; }
+html.search-open body .nav-search-recent-title { margin-right: 6px !important; font: 600 13px/1 var(--font-ui) !important; color: rgba(var(--np-ink), .6) !important; }
 html.search-open body .nav-search-recent a {
   display: inline-flex !important; align-items: center !important; min-height: 34px !important; padding: 0 14px !important;
   border: 1px solid rgba(var(--np-ink), .16) !important; border-radius: 999px !important; background: transparent !important;
@@ -8263,7 +8263,7 @@ html body#tt-body-index .home-editorial-page .home-closed-lead {
 }
 html body#tt-body-index .home-editorial-page .home-closed-kicker > span {
   display: inline-flex !important; align-items: center !important; height: 24px !important; padding: 0 11px !important; margin-bottom: 14px !important;
-  border-radius: 999px !important; background: rgba(var(--np-ink), .07) !important; color: rgba(var(--np-ink), .62) !important;
+  border-radius: 999px !important; background: rgba(var(--np-ink), .07) !important; color: rgba(var(--np-ink), .68) !important;
   font: 600 10.5px/1 var(--font-ui) !important; letter-spacing: .14em !important;
 }
 html body#tt-body-index .home-editorial-page .home-closed-title-row { display: flex !important; align-items: center !important; gap: 18px !important; }
@@ -8272,7 +8272,7 @@ html body#tt-body-index .home-editorial-page .home-closed-lock {
   border-radius: 20px !important; background: rgba(var(--np-ink), .06) !important;
 }
 html body#tt-body-index .home-editorial-page .home-closed-kicker h1 { font-family: var(--font-ui) !important; font-weight: 600 !important; font-size: var(--ui-title-size) !important; line-height: 1.08 !important; letter-spacing: -0.025em !important; margin: 0 !important; }
-html body#tt-body-index .home-editorial-page .home-closed-kicker p { margin: 12px 0 0 !important; color: rgba(var(--np-ink), .62) !important; font-size: 14px !important; }
+html body#tt-body-index .home-editorial-page .home-closed-kicker p { margin: 12px 0 0 !important; color: rgba(var(--np-ink), .68) !important; font-size: 14px !important; }
 html body#tt-body-index .home-editorial-page .home-closed-status { margin: 0 !important;
 }
 @media (max-width: 900px) {
@@ -8451,7 +8451,7 @@ body#tt-body-index .home-editorial-page .home-economic-news .hen-breaking[hidden
     html body #strategy-search .ss-comparison-table td::before { font-size: 11px !important; }
     html body #strategy-search .ss-comparison-table :is(td.ss-col-rank, td.ss-col-code)::before { content: none !important; }
     html body #strategy-search .ss-comparison-table tr.ss-table-row td.ss-col-watch { align-self: flex-start !important; margin-top: 0 !important; }
-    html body #strategy-search .ss-comparison-table tr.ss-table-row td.ss-col-rank { align-self: flex-start !important; color: rgba(var(--np-ink), .55) !important; font-size: 13px !important; line-height: 24px !important; }
+    html body #strategy-search .ss-comparison-table tr.ss-table-row td.ss-col-rank { align-self: flex-start !important; color: rgba(var(--np-ink), .6) !important; font-size: 13px !important; line-height: 24px !important; }
     html body #strategy-search .ss-comparison-table :is(td.ss-col-code, td.ss-col-signal small, td.ss-col-fundamentals, .ss-scan-ref) { font-size: 11px !important; }
 
     /* 증시온도 "그래서?" 줄: 문구가 빈 날 빈 칸이 180px를 차지해 링크가 엉뚱하게 들여써지던 것 */
@@ -8465,7 +8465,7 @@ body#tt-body-index .home-editorial-page .home-economic-news .hen-breaking[hidden
 
 @layer np {
   html body .home-night-futures-chart[hidden] + .home-index-history-caption { display:none!important; }
-  html body .home-index-history-caption { display:block; margin-top:5px; font:400 10px/1.4 var(--font-ui)!important; color:rgba(var(--np-ink),.55)!important; }
+  html body .home-index-history-caption { display:block; margin-top:5px; font:400 10px/1.4 var(--font-ui)!important; color:rgba(var(--np-ink),.6)!important; }
 }
 
 /* 관심종목을 열면 PC 본문 전체를 남은 폭에 배치한다. 330px 패널 + 48px 손잡이. */
