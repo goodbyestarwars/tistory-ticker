@@ -41,10 +41,23 @@ p.C.saved({ colors: before, revision: 3 });
 assert(p.css().includes('--nc-up:#123456;') && p.css().includes('--nc-link:#2563EB;') && p.css().includes('--nd-warnBg:#3A3018;'));
 p.C.saved({ colors: null, revision: 4 });
 assert.strictEqual(p.css(), ''); assert(!('nine-site-colors' in store));
-// 관리자 화면의 시작 색 후보도 모두 올바른 색이어야 한다
+// 관리자 화면의 스타일 샘플도 모두 올바른 색이어야 한다
 const ui = fs.readFileSync('js/color-settings.js', 'utf8');
 const packs = [...ui.matchAll(/'((?:[0-9A-F]{6} ?)+)',\s*'((?:[0-9A-F]{6} ?)+)'\)/g)].map((m) => [m[1].split(' ').length, m[2].split(' ').length]);
-assert.deepStrictEqual(packs, [[30, 28], [30, 28]]);
+assert(packs.length >= 6 && packs.every((n) => n[0] === 30 && n[1] === 28), JSON.stringify(packs));
+assert(ui.includes("['내 스타일', '지금까지 쓰던 청록과 흰 종이색', C.defaults()]"), '내 스타일의 처음 값은 지금 색이다');
+// 샘플은 네 바탕(페이지·카드·안쪽 상자·패널) 위에서 글자와 등락 숫자가 읽혀야 한다
+const lum = (h) => [0, 2, 4].reduce((s, i, n) => { const c = parseInt(h.substr(i, 2), 16) / 255; return s + [.2126, .7152, .0722][n] * (c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); }, 0);
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+[...ui.matchAll(/'((?:[0-9A-F]{6} ?){28,30})'/g)].forEach((m) => {
+  const c = {}, v = m[1].split(' ');
+  p.C.slots.filter((s) => v.length === 30 || s[3]).forEach((s, i) => { c[s[0]] = v[i]; });
+  ['page', 'card', 'inner', 'panel'].forEach((bg) => {
+    ['strong', 'ink', 'sub', 'up', 'down'].forEach((k) => assert(ratio(c[k], c[bg]) >= 4.5, [k, bg, ratio(c[k], c[bg]).toFixed(2), m[1]].join(' ')));
+    assert(ratio(c.mute, c[bg]) >= 2.9, 'mute ' + bg + ' ' + m[1]);
+  });
+  assert(ratio(c.accent, 'FFFFFF') >= 4.5, '주요 버튼의 흰 글자 ' + m[1]);
+});
 // 쓰이는 곳 모달: 모든 색에 설명이 있고, 주문 버튼이 있는 자동매매 화면은 띄우지 않는다
 p.C.slots.forEach((s) => assert(new RegExp('[{ ]' + s[0] + ": '").test(ui.slice(ui.indexOf('var ABOUT'), ui.indexOf('var PAGES'))), s[0]));
 assert(!/auto-trader|page\/admin/.test(ui.slice(ui.indexOf('var PAGES'), ui.indexOf('var FIRST'))));

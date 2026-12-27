@@ -6,9 +6,11 @@
 #color-settings button:disabled { opacity: .45; cursor: default; }
 #color-settings :is(button, input):focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
 #color-settings .cs-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 20px; }
-#color-settings .cs-preset { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-card-surface); color: var(--text-main); text-align: left; }
+#color-settings .cs-preset { display: grid; align-content: start; gap: 2px; padding: 12px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-card-surface); color: var(--text-main); text-align: left; }
 #color-settings .cs-preset[aria-pressed="true"] { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
 #color-settings .cs-preset small { color: var(--text-sub); font-size: 13px; }
+#color-settings .cs-preset em { margin-left: 8px; color: var(--ui-focus); font-size: 12px; font-style: normal; }
+html.dark #color-settings .cs-preset em { color: var(--nd-link, #93C5FD); }
 #color-settings .cs-dots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: hidden; margin-bottom: 8px; border: 1px solid var(--ui-border); border-radius: 8px; }
 #color-settings .cs-dots i { height: 16px; }
 #color-settings .cs-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border-radius: 18px; }
@@ -50,7 +52,8 @@
 #color-settings .cs-spots { display: flex; align-items: center; gap: 10px; }
 #color-settings .cs-spots span { flex: 1; text-align: center; }
 @media (max-width: 720px) {
-  #color-settings .cs-presets { grid-template-columns: minmax(0, 1fr); }
+  #color-settings .cs-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #color-settings .cs-preset { padding: 10px; }
   #color-settings .cs-mode { padding: 14px 8px; }
   #color-settings .cs-mode h2 { font-size: 20px; }
   #color-settings .cs-scene { height: 210px; }
@@ -61,6 +64,7 @@
   #color-settings :is(.cs-bar, .cs-where) :is(button, input) { height: 38px; padding: 0 10px; }
   #color-settings .cs-spots span { font-size: 13px; }
   #color-settings :is(.cs-bar, .cs-edit) button { flex: 1 1 0; white-space: nowrap; }
+  #color-settings .cs-bar button { flex-basis: calc(50% - 4px); }
   #color-settings .cs-edit button { flex: 1 0 auto; }
   #color-settings .cs-edit [type="color"] { width: 46px; }
   #color-settings .cs-edit [type="text"] { width: 88px; }

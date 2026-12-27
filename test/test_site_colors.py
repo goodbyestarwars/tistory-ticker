@@ -35,6 +35,19 @@ class SiteColorTests(unittest.TestCase):
         history = json.loads(Path(mod.STATE_PATH).read_text(encoding='utf-8'))['history']
         self.assertEqual([h['revision'] for h in history], [1, 2])
 
+    def test_my_style_survives_applying_other_styles(self):
+        mine = {mode: {key: '#ABCDEF' for key in keys} for mode, keys in mod.KEYS.items()}
+        kept = mod.update({'mine': COLORS, 'revision': 0}, 'admin')
+        self.assertIsNone(kept['colors'], '내 스타일 저장은 방문자 색을 바꾸지 않는다')
+        self.assertEqual(mod.update({'colors': mine, 'revision': 1}, 'admin')['mine'], kept['mine'])
+        self.assertEqual(mod.update({'colors': None, 'revision': 2}, 'admin')['mine'], kept['mine'])
+        changed = mod.update({'mine': mine, 'revision': 3}, 'admin')
+        self.assertEqual((changed['mine'], changed['colors']), (mine, None))
+        for body in ({'mine': None, 'revision': 4}, {'revision': 4}, {'mine': {'light': {}}, 'revision': 4}):
+            with self.assertRaises(ValueError):
+                mod.update(body, 'admin')
+        self.assertEqual(mod.view()['mine'], mine)
+
     def test_rejects_stale_partial_and_unsafe_values(self):
         mod.update({'colors': COLORS, 'revision': 0}, 'admin')
         with self.assertRaises(mod.Conflict):
