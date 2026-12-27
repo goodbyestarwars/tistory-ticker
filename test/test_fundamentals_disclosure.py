@@ -54,7 +54,7 @@ class BpsTest(unittest.TestCase):
 
     def test_no_value_when_evidence_missing(self):
         self.assertEqual(self._bps(bs(parent=None), SHARES)['reason'], 'PARENT_EQUITY_MISSING')
-        self.assertEqual(self._bps(bs(), [])['reason'], 'SHARES_MISSING')
+        self.assertEqual(self._bps(bs(), []), {'bps': None, 'reason': 'SHARES_MISSING', 'parent_equity': 300})
         with mock.patch.object(dart_client, 'call_stock_totqy', side_effect=RuntimeError('x')), \
                 mock.patch.object(fundamentals.time, 'sleep'):
             r = fundamentals.compute_bps('k', 'c', bs(), 2026, '11012')
@@ -111,6 +111,11 @@ class BatchRefetchTest(unittest.TestCase):
         now = datetime(2026, 10, 26, tzinfo=timezone.utc)
         q = {'year': 2026, 'reprt_code': '11012'}
         self.assertTrue(batch_scan.needs_ytd_backfill({'latest_quarter': q}, now=now))
+        # 주식 수가 없는 항목은 자본을 저장할 때까지 한 번만 다시 받는다.
+        old = dict(q, ytd=None, bps_detail={'bps': None, 'reason': 'SHARES_MISSING'})
+        self.assertTrue(batch_scan.needs_ytd_backfill({'latest_quarter': old}, now=now))
+        old['bps_detail'] = dict(old['bps_detail'], parent_equity=300)
+        self.assertFalse(batch_scan.needs_ytd_backfill({'latest_quarter': old}, now=now))
         self.assertFalse(batch_scan.needs_ytd_backfill(
             {'latest_quarter': dict(q, ytd=None)}, now=now))
         self.assertFalse(batch_scan.needs_ytd_backfill(

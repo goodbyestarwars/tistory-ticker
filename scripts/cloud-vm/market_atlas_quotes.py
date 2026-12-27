@@ -108,6 +108,20 @@ def _refresh(session):
         _flags['running'] = False
 
 
+def listed_shares():
+    """{코드: 상장주식 수(보통주)}. 거의 변하지 않는 값이라 지난 묶음도 쓴다. 준비 전이면 받기 시작하고 빈 값을 준다."""
+    try:
+        with open(PATH, encoding='utf-8') as stream:
+            rows = json.load(stream)['rows']
+    except (OSError, ValueError, KeyError):
+        try:
+            current = snapshot()
+        except RuntimeError:
+            return {}
+        rows = current['rows'] if current['complete'] else []
+    return {row[0]: round(row[3] / row[1]) for row in rows if len(row) == len(FIELDS) and row[1] and row[3]}
+
+
 def snapshot(now=None):
     """지금 가진 묶음을 즉시 돌려주고, 오래됐으면 뒤에서 새로 받기 시작한다."""
     now = now or datetime.now(KST)
