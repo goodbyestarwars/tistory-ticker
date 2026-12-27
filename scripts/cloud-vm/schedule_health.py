@@ -22,12 +22,13 @@ JOBS = (
     ('swingmonitor', '스윙 후속'),
     ('minutearchive', '분봉 보관'),
     ('minutedaily', '분봉 일괄'),
-    ('pressrss', '보도자료 RSS'),
+    ('kiwoomnews', '키움 뉴스 저장'),
+    ('pressrss', '언론사 RSS'),
     ('guestbookbackup', '방명록 백업'),
     ('stock-stories', '종목 스토리 갱신'),
 )
 _UNIT_PREFIX = {'stock-stories': 'ninepay-'}
-_CADENCE = {'minutearchive': '평일 20:02', 'minutedaily': '평일 20:30', 'pressrss': '매시',
+_CADENCE = {'minutearchive': '평일 20:02', 'minutedaily': '평일 20:30', 'kiwoomnews': '30분마다', 'pressrss': '매시',
             'guestbookbackup': '일요일 03:00', 'stock-stories': '격주 일요일 10:00'}
 _lock = threading.Lock()
 _cache = {'at': 0.0, 'data': None}

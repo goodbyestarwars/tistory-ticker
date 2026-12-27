@@ -102,6 +102,14 @@ class ScheduleHealthTests(unittest.TestCase):
         self.assertEqual(job('holiday', 'exit-code')['state'], '오류')
         self.assertEqual(job('holiday', at=now + timedelta(days=2))['state'], '멈춤')
 
+    def test_every_installed_timer_is_watched(self):
+        # 2026-12-27: 키움 뉴스 저장 타이머가 점검 목록에서 빠져 멈춰도 화면에 보이지 않았다.
+        folder = os.path.dirname(schedule_health.__file__)
+        names = {name[len('setup_'):-len('_timer.sh')] for name in os.listdir(folder)
+                 if name.startswith('setup_') and name.endswith('_timer.sh')}
+        self.assertIn('kiwoomnews', names)
+        self.assertEqual(names - {key for key, _ in schedule_health.JOBS}, set())
+
 
 if __name__ == '__main__':
     unittest.main()
