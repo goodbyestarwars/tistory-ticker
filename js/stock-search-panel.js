@@ -774,6 +774,8 @@
   // 종목 작업 화면(js/stock-workspace.js)이 같은 저장소(stock:lastSelected·stock:recent)와 관심종목 목록을 재사용한다.
   var StockSearchPanel = { init: init, wireSidebarSearch: wireSidebarSearch, goToStock: goToStock, bootGlobalWatchlist: bootGlobalWatchlist, closeGlobalWatchlist: closeGlobalWatchlist,
     getRecent: getRecent, getFavorites: getFavorites, ensureKrxMap: ensureKrxMap,
+    // 닫힌 서랍에서는 관심종목을 미리 받지 않으므로, 목록이 필요한 화면이 사용자가 열 때 부른다.
+    loadWatchlist: loadWatchlistOnDemand,
     // 뉴스에서도 이미 있는 미국 종목 사전을 이름 확인용으로만 재사용(시세·인증 호출 없음).
     knownUsStocks: function () { return LOCAL_US_SYMBOLS.map(function (row) {
       return { symbol: row.symbol, name: row.name, aliases: row.aliases };
