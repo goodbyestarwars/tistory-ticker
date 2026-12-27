@@ -340,14 +340,15 @@
   var KIND_TOOL = { lines: 'line', paths: 'pencil', circles: 'circle', boxes: 'box', hlines: 'hline' };
   // 색 칩 모양은 이 모듈이 직접 넣는다. 예전엔 dashboard-enhancements.css에 있어 그 파일을 안 읽는 화면(선물 등)에서 빈 네모로 보였다.
   var COLOR_CSS = [
-    ".nine-draw-color { display: inline-flex; align-items: center; gap: 0; padding: 0 4px; }",
+    // 2026-12-27 사용자 지시: 색은 상시로 펴 두지 않고 도구를 선택했을 때만 도구 줄 바로 아래에 띄운다(버튼이 밀리지 않게 줄 밖에 둔다).
+    ".nine-draw-color { position: fixed; z-index: 60; display: inline-flex; align-items: center; gap: 2px; width: max-content; padding: 6px 8px; border: 1px solid #d9dfe8; border-radius: 10px; background: #fff; box-shadow: 0 6px 18px rgba(15, 23, 42, .16); }",
+    ".nine-draw-color[hidden] { display: none; }",
+    "html.dark .nine-draw-color { border-color: var(--dk-line, #3a4049); background: var(--dk-card, #1f2329); }",
     "html body .nine-draw-color .nine-draw-swatch { flex: 0 0 20px !important; min-width: 20px !important; max-width: 20px !important; width: 20px !important; box-sizing: border-box; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }",
     ".nine-draw-color .nine-draw-dot { display: block; flex: 0 0 14px; width: 14px; min-width: 14px; height: 14px; min-height: 14px; border-radius: 50%; border: 1px solid rgba(100, 116, 139, .6); box-sizing: border-box; }",
     ".nine-draw-color .nine-draw-swatch.is-on .nine-draw-dot { outline: 2px solid #2563eb; outline-offset: 1px; }",
     "html.dark .nine-draw-color .nine-draw-swatch.is-on .nine-draw-dot { outline-color: #f5f5f4; }",
     "html body .nine-draw-color .nine-draw-color-input { box-sizing: border-box; width: 22px; height: 20px; margin-left: 2px; padding: 0; border: 1px solid rgba(100, 116, 139, .55); border-radius: 4px; background: none; cursor: pointer; }",
-    ".nine-draw-color.is-idle { opacity: .45; }",
-    "html body .nine-draw-color .nine-draw-swatch:disabled, html body .nine-draw-color .nine-draw-color-input:disabled { cursor: not-allowed; }",
     "html body .nine-tool-colored { position: relative; }",
     "html body .nine-tool-colored::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 1px; height: 3px; border-radius: 2px; background: var(--nine-tool-color, transparent); pointer-events: none; }"
   ].join('');
@@ -401,7 +402,8 @@
     var drawingDrag = null;
     var buttons = opts.buttons || {};
     var toolColors = loadToolColors();
-    var syncToolColors = null;   // 색 칩·도구 단추의 색 표시를 현재 도구에 맞춘다(아래 색 칩 연결에서 채움)
+    var syncToolColors = null;   // 색 창·도구 단추의 색 표시를 현재 도구에 맞춘다(아래 색 창 연결에서 채움)
+    var colorOpen = false;       // 도구를 선택하면 열리고, 색을 고르거나 다른 곳을 누르면 닫힌다
     // 도형·도구의 색. 도형에 색이 없으면 예전 모양대로(박스는 남보라, 나머지는 기본 빨강).
     function defaultColor(tool) { return tool === 'box' ? '#6366f1' : tool === 'pencil' ? MARKER.color : style.stroke; }
     function toolColor(tool) { return toolColors[tool] || defaultColor(tool); }
@@ -792,6 +794,7 @@
       d.pending = null; d.preview = null; d.previewPoint = null; d.activePath = null; d.dragHline = null; d.hlinePreview = null; d.hlineDraft = null;
       if (overlay.classList) { overlay.classList.toggle('is-active', !!mode); overlay.classList.toggle('is-pencil', mode === 'pencil'); }
       paintButtons(mode);
+      colorOpen = !!mode;
       if (syncToolColors) syncToolColors();
       var titles = Object.assign({},DEFAULT_TITLES,opts.titles||{});
       overlay.title = mode ? (titles[mode] || '') + ' 그린 선은 왼쪽 버튼으로 끌어 옮깁니다. 오른쪽 버튼을 누르면 마우스 모드로 돌아갑니다.' : (opts.title || '');
@@ -1140,32 +1143,41 @@
       if ('disabled' in btn) btn.disabled = false;
       btn.onclick = function () { setMode(d.mode === m ? null : m); };
     });
-    // 색 선택: 지우기 단추 앞에 색 칩(기본 팔레트 + 직접 고르기)을 한 번만 넣는다. 다시 붙일 때는 기존 칩의 핸들러만 새로 연결한다.
+    // 색 선택: 도구를 선택하면 뜨는 색 창(기본 팔레트 + 직접 고르기). 붙일 때 만들고 detach에서 지운다.
     var colorBox = null;
     if (buttons.clear && buttons.clear.parentNode && opts.colorPicker !== false) {
       ensureColorStyle();
       var host = buttons.clear.parentNode;
-      colorBox = host.querySelector('.nine-draw-color');
-      if (!colorBox) {
-        colorBox = global.document.createElement('span');
-        colorBox.className = 'nine-draw-color';
-        colorBox.setAttribute('role', 'group');
-        colorBox.setAttribute('aria-label', '그리기 색');
-        colorBox.innerHTML = COLOR_PRESETS.map(function (c) {
-          return '<button type="button" class="nine-draw-swatch" data-color="' + c + '" title="' + c + '" aria-label="색 ' + c + '"><i class="nine-draw-dot" style="background:' + c + '"></i></button>';
-        }).join('') + '<input type="color" class="nine-draw-color-input" aria-label="색 직접 고르기" title="직접 고르기">';
-        host.insertBefore(colorBox, buttons.clear);
-      }
+      colorBox = global.document.createElement('span');
+      colorBox.className = 'nine-draw-color';
+      colorBox.hidden = true;
+      colorBox.setAttribute('role', 'group');
+      colorBox.setAttribute('aria-label', '그리기 색');
+      colorBox.innerHTML = COLOR_PRESETS.map(function (c) {
+        return '<button type="button" class="nine-draw-swatch" data-color="' + c + '" title="' + c + '" aria-label="색 ' + c + '"><i class="nine-draw-dot" style="background:' + c + '"></i></button>';
+      }).join('') + '<input type="color" class="nine-draw-color-input" aria-label="색 직접 고르기" title="직접 고르기">';
       var colorInput = colorBox.querySelector('.nine-draw-color-input');
       var activeTool = function () { return COLOR_TOOLS.indexOf(d.mode) > -1 ? d.mode : null; };
+      // 도구 줄 아래, 누른 도구 단추 밑에 둔다. 줄바꿈된 단추를 가리지 않게 세로는 줄 전체의 아래로 잡는다.
+      // 모바일 도구 줄은 가로로 밀리고 가장자리를 흐리게(mask) 처리해 그 안에 두면 잘린다. 차트 옆에 붙여 화면 기준(fixed)으로 띄운다
+      // (전체화면은 차트를 옮기므로 열 때마다 현재 부모를 쓴다). 페이지 zoom 배율은 (0,0)에 놓고 잰 값으로 나눈다.
+      var placeColorBox = function (btn) {
+        if (colorBox.parentNode !== container.parentNode) container.parentNode.appendChild(colorBox);
+        colorBox.style.left = '0px'; colorBox.style.top = '0px';
+        var box = colorBox.getBoundingClientRect(), line = host.getBoundingClientRect(), scale = box.width / (colorBox.offsetWidth || 1) || 1;
+        var left = Math.min((btn || host).getBoundingClientRect().left, global.innerWidth - box.width - 8);
+        colorBox.style.left = Math.round((Math.max(8, left) - box.left) / scale) + 'px';
+        colorBox.style.top = Math.round((line.bottom - box.top) / scale + 4) + 'px';
+      };
+      var closeColors = function () { if (colorOpen) { colorOpen = false; syncToolColors(); } };
       syncToolColors = function () {
         var tool = activeTool(), cur = tool ? toolColor(tool) : '';
-        colorBox.classList.toggle('is-idle', !tool);
-        colorBox.title = tool ? '' : '도구(직선·동그라미 등)를 먼저 고르면 그 도구의 색을 바꿉니다';
-        if (colorInput) { colorInput.value = cur || '#e11d48'; colorInput.disabled = !tool; }
+        colorBox.hidden = !(tool && colorOpen);
+        if (!colorBox.hidden) placeColorBox(buttons[tool]);
+        if (colorInput && cur) colorInput.value = cur;
         colorBox.querySelectorAll('.nine-draw-swatch').forEach(function (b) {
           var on = !!cur && b.getAttribute('data-color') === cur;
-          b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.disabled = !tool;
+          b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         // 도구 단추 아래 줄에 그 도구의 색을 보여 준다.
         COLOR_TOOLS.forEach(function (t) {
@@ -1179,8 +1191,11 @@
         if (!tool || !v) return;
         toolColors[tool] = v; saveToolColors(toolColors); syncToolColors(); redraw();
       };
-      colorBox.onclick = function (e) { var b = e.target.closest && e.target.closest('.nine-draw-swatch'); if (b) applyColor(b.getAttribute('data-color')); };
-      if (colorInput) colorInput.oninput = function () { applyColor(colorInput.value); };
+      colorBox.onclick = function (e) { var b = e.target.closest && e.target.closest('.nine-draw-swatch'); if (b) { applyColor(b.getAttribute('data-color')); closeColors(); } };
+      if (colorInput) { colorInput.oninput = function () { applyColor(colorInput.value); }; colorInput.onchange = closeColors; }
+      // 차트에 그리기 시작하거나 다른 곳을 누르면 닫는다. 도구 단추는 setMode가 다시 연다.
+      scope.on(global.document, 'pointerdown', function (event) { if (!colorBox.contains(event.target)) closeColors(); }, true);
+      scope.on(global, 'scroll', closeColors, true);   // 화면 기준 위치라 스크롤하면 도구 줄과 떨어진다
       syncToolColors();
     }
     if (buttons.clear) {
@@ -1204,7 +1219,7 @@
         if (btn.classList) btn.classList.remove('is-active');
         if (btn.hasAttribute ? btn.hasAttribute('aria-pressed') : MODES.indexOf(m) > -1) btn.setAttribute('aria-pressed', 'false');
       });
-      if (colorBox) { colorBox.onclick = null; var ci = colorBox.querySelector('.nine-draw-color-input'); if (ci) ci.oninput = null; }
+      if (colorBox) { colorBox.remove(); colorBox = null; syncToolColors = null; }
       overlay.ncTogglePurchaseLine = null;
       layers = [];
       if (overlay.remove) overlay.remove();
