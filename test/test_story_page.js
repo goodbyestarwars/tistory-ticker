@@ -33,9 +33,10 @@ r = run('', true); assert.strictEqual(r.sent.length, 0);
   assert.strictEqual(run('nine-story:light', true, '/tistory-ticker/' + file).sent[0].file, file);
 });
 assert(story.includes('event.source !== frame.contentWindow'), '다른 창의 메시지는 받지 않는다');
-// 메뉴에는 시장·경제 이야기만 있으므로, 이야기 카드의 나머지는 경제 이야기 화면에서 빠짐없이 열려야 한다(2026-12-27).
-const economy = read('learn/economy-story.html'), more = economy.slice(economy.indexOf('id="sec-more"'));
-const cards = [...read('js/skin-shell.js').matchAll(/class="learn-card"[^>]*view=([a-z0-9-]+)/g)].map((m) => m[1]).filter((v) => v !== 'economy-story');
+// 메뉴에는 시장·경제 이야기만 있으므로, 홈 이야기 카드는 모두 이야기 고르기 화면에서도 열려야 한다(2026-12-27).
+const picker = read('learn/stories.html');
+const cards = [...read('js/skin-shell.js').matchAll(/class="learn-card"[^>]*view=([a-z0-9-]+)/g)].map((m) => m[1]);
 assert(cards.length > 20);
-cards.forEach((v) => assert(more.includes('/learn/' + v + '.html"'), '경제 이야기 속편 목록에 ' + v + '가 없다'));
+cards.forEach((v) => assert(picker.includes('class="sp-card" href="' + v + '.html"'), '이야기 고르기 화면에 ' + v + '가 없다'));
+assert(read('learn/economy-story.html').includes('href="stories.html"'), '경제 이야기 소개 글에서 고르기 화면으로 갈 수 있어야 한다');
 console.log('story page OK', pages.length);
