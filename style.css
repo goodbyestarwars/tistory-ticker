@@ -8194,9 +8194,9 @@ html.search-open body .nav-search-suggest {
 
 
 html body#tt-body-index .site-footer:is(:has(.site-footer-learn a.learn-card), [data-weekend-learn-slot]):has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) { flex:0 0 100%!important; width:100%!important; justify-content:flex-start!important; padding:24px 0!important; margin:0!important; border-top:0!important; }
-/* 2026-12-25 사용자 지시: 푸터는 라이트·다크 모두 검정 바탕 + 흰 글자. 아래 규칙들의 글자·구분선은 --np-ink를 따르므로 여기서 흰색으로 바꾼다
+/* 2026-12-25 사용자 지시: 푸터는 라이트·다크 모두 검정 바탕 + 흰 글자(색상 설정을 따르지 않는 고정 색). 아래 규칙들의 글자·구분선은 --np-ink를 따르므로 여기서 흰색으로 바꾼다
    (이야기 카드 .site-footer-learn은 자기 카드 면을 쓰므로 제외). */
-html body .site-footer:has(.site-footer-company) { background:var(--nc-accent, #075759)!important; }
+html body .site-footer:has(.site-footer-company) { background:#000!important; }
 html body .site-footer > :is(nav.site-footer-links:not(.site-footer-learn), .site-footer-company) { --np-ink:255, 255, 255; }
 html body .site-footer-company :is(.site-footer-notice, small b) { color:rgba(var(--np-ink),.65)!important; }
 html body .site-footer:has(.site-footer-company) > .copyright { display:none!important; }
@@ -8650,7 +8650,7 @@ html.dark .nine-candle-style {
 @layer np { @layer np {
   html body#tt-body-index .site-footer:has(> .site-footer-learn):has(.site-footer-company) { background: var(--page-bg) !important; border-top: 0 !important; isolation: isolate; overflow: clip; }
   html body#tt-body-index .site-footer:has(> .site-footer-learn):has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn) { position: relative; }
-  html body#tt-body-index .site-footer:has(> .site-footer-learn):has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn)::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vmax -100vmax; background: var(--nc-accent, #075759); }
+  html body#tt-body-index .site-footer:has(> .site-footer-learn):has(.site-footer-company) > nav.site-footer-links:not(.site-footer-learn)::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vmax -100vmax; background: #000; }
 } }
 
 /* 2026-10-23 사용자 요청: 홈 "마켓브리핑"과 "이야기 시리즈" 두 섹션을 전체적으로 약 10% 줄임(제목·카드·여백·글자 함께, 가로세로 비율 유지).
