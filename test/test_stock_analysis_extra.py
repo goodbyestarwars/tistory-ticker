@@ -250,7 +250,7 @@ class EndpointNameTests(unittest.TestCase):
 
 JS = r"""
 const fs=require('fs');let src=fs.readFileSync('js/foreign-flow.js','utf8');
-const names=['buildDilutionHtml','buildDividendBlock_','buildCashflowHtml_','buildIndustryCompareHtml_'];
+const names=['buildPeerPerChart_','buildDilutionHtml','buildDividendBlock_','buildCashflowHtml_','buildIndustryCompareHtml_'];
 const at=src.lastIndexOf('global.ForeignFlow =');
 src=src.slice(0,at)+'global.__t={'+names.join(',')+'};'+src.slice(at);
 global.window=global;global.location={search:'',pathname:'/',hash:'',href:''};global.addEventListener=()=>{};global.localStorage={getItem:()=>null,setItem(){}};
@@ -269,6 +269,17 @@ h=t.buildCashflowHtml_({years:[{year:2025,operating:-1e8,capex:null,free:null}],
 ok(h.includes('7억원')&&h.includes('순이익이 흑자인데')&&h.includes('2026년 1~3분기 누적'),'cash');
 h=t.buildIndustryCompareHtml_({code:'000010',industry:'조선',count:4,perYear:2025,priceDate:'2026-12-24',period:{year:2026,throughQuarter:3},metrics:[{key:'per',label:'PER',lowFirst:true,value:null,count:3,median:10,rank:null}],peers:[{code:'000010',name:'가',loss:true,per:null,profitLoss:true},{code:'000020',name:'나<',per:10}]});
 ok(h.includes('적자')&&h.includes('10.0배')&&h.includes('나&lt;')&&h.includes('is-own'),'peers');
+const per=(rows,median)=>t.buildPeerPerChart_({code:'a',metrics:[{key:'per',median}],peers:rows});
+h=per([{code:'b',name:'높음',per:20},{code:'c',name:'손실',per:null,loss:true},{code:'d',name:'모름',per:null},{code:'a',name:'본인<',per:10}],10);
+ok(h.indexOf('본인&lt;')<h.indexOf('높음')&&h.indexOf('높음')<h.lastIndexOf('손실'),'PER 순서');
+ok(h.includes('width:50.0%')&&h.includes('left:50.0%')&&!h.includes('모름')&&!h.includes('is-cut'),'PER 길이');
+h=per([{code:'a',name:'가',per:10},{code:'b',name:'나',per:500}],10);ok(h.includes('is-cut')&&h.includes('500.0배')&&h.includes('width:25.0%'),'PER 끊은 막대');
+ok(per([{code:'a',name:'가',per:10}],null)===''&&per([],null)==='','PER 자료 부족');
+const cash=(years,net,ytd)=>t.buildCashflowHtml_({years,ytd},{years:net});
+h=cash([{year:2024,operating:-2e12,capex:1e11,free:-2.1e12},{year:2025,operating:1e12,capex:null,free:null}],[{year:2024,net_income:1e11},{year:2025,net_income:2e11}],{year:2026,through_quarter:3,operating:9e11});
+ok((h.match(/ff-bar-chart/g)||[]).length===2&&h.includes('표에만'),'결측이 많은 항목은 그래프에서 제외');
+ok(new Set(h.match(/<line x1="0" y1="[^"]+/g)).size===1,'같은 눈금');
+ok(!cash([{year:2025,operating:1,capex:1,free:0}],[],null).includes('ff-bar-chart'),'한 해만 있으면 그래프 없음');
 process.exit(0);
 """
 
