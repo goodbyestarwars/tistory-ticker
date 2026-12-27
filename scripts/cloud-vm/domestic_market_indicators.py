@@ -278,8 +278,8 @@ def fetch_chart(kis_appkey, kis_appsecret, market, interval, long_range=False):
     if hit and time.time() - hit['t'] < ttl:
         return hit['data']
     result = _fetch_chart_uncached(kis_appkey, kis_appsecret, market, interval)
-    # 빈 결과는 캐시하지 않는다 - 일시 실패를 TTL 내내 붙들고 있으면 안 된다.
-    if result.get('rows'):
+    # 빈 결과와 저장분은 캐시하지 않는다 - 일시 실패를 TTL 내내 붙들고 있으면 안 된다.
+    if result.get('rows') and not result.get('stored'):
         _chart_cache[key] = {'t': time.time(), 'data': result}
     return result
 
@@ -306,8 +306,10 @@ def _fetch_chart_uncached(kis_appkey, kis_appsecret, market, interval, long_rang
     원인은 우리 코드가 아니라 KIS `inquire-index-timeprice`(FHPUP02110200)가 **당일
     장중 데이터만** 주는 API라는 것 - 장이 끝나면 빈 응답이라 분봉이 통째로 사라졌다.
     같은 시각 네이버 지수 분봉은 직전 장 393봉(09:00~15:32)을 그대로 준다.
-    분봉에 한해 KIS가 비면 네이버로 넘어간다. 일봉·주봉은 KIS가 24시간 정상이라 그대로
-    두고(숫자 일관성 유지), 응답의 `source`로 어느 쪽이 쓰였는지 알 수 있다.
+    분봉에 한해 KIS가 비면 네이버로 넘어간다. 일봉·주봉은 KIS만 쓰고(숫자 일관성 유지),
+    응답의 `source`로 어느 쪽이 쓰였는지 알 수 있다.
+    일봉 조회가 실패하면(재시작 직후 호출이 몰려 초당 한도 초과 등) index_daily_history가 1분마다
+    확인해 저장하는 같은 KIS 일봉으로 채우고 `stored`로 표시한다(2026-12-27).
     """
     if not kis_appkey or not kis_appsecret:
         if interval == 'minute':
@@ -323,7 +325,13 @@ def _fetch_chart_uncached(kis_appkey, kis_appsecret, market, interval, long_rang
         logger.warning('KIS %s %s chart unavailable: %s', market, interval, exc)
         if interval == 'minute':
             return _fetch_minute_via_naver(market, ['kis: %s' % exc])
-        return {'source': 'kis', 'rows': [], 'errors': ['kis: %s' % exc]}
+        result = {'source': 'kis', 'rows': [], 'errors': ['kis: %s' % exc]}
+        if interval == 'day':
+            cutoff = _chart_cutoff_date()
+            result['rows'] = [{key: row[key] for key in ('date', 'open', 'high', 'low', 'close', 'volume')}
+                              for row in index_daily_history.peek(market)['rows'] if row['date'] >= cutoff]
+            result['stored'] = bool(result['rows'])
+        return result
 
 
 def _fetch_minute_via_naver(market, prior_errors):

@@ -197,6 +197,7 @@ class DomesticMarketIndicatorsTest(unittest.TestCase):
 
     def test_chart_does_not_fall_back_from_kis(self):
         with patch.object(dmi.kis_client, 'get_token', side_effect=RuntimeError('KIS down')), \
+             patch.object(dmi.index_daily_history, 'peek', return_value={'rows': []}), \
              patch.object(dmi, '_fetch_naver') as naver, \
              patch.object(dmi, '_fetch_kiwoom') as kiwoom:
             result = dmi.fetch_chart('appkey', 'secret', 'KOSPI', 'day')
@@ -204,6 +205,28 @@ class DomesticMarketIndicatorsTest(unittest.TestCase):
         self.assertEqual(result['rows'], [])
         naver.assert_not_called()
         kiwoom.assert_not_called()
+
+    def test_failed_daily_chart_uses_stored_kis_rows_until_kis_answers(self):
+        day = lambda back: (dmi.datetime.now(dmi.KST) - dmi.timedelta(days=back)).strftime('%Y-%m-%d')
+        bar = {'open': 1.0, 'high': 2.0, 'low': 1.0, 'close': 2.0, 'volume': 3.0}
+        stored = {'rows': [dict(bar, date=day(back), source='kis', confirmed=True)
+                           for back in (dmi.CHART_LOOKBACK_DAYS + 5, 3, 2)]}
+        live = [{'stck_bsop_date': day(back).replace('-', ''), 'stck_oprc': '1', 'stck_hgpr': '2',
+                 'stck_lwpr': '1', 'stck_clpr': '2', 'acml_vol': '3'} for back in (3, 2, 1)]
+        dmi._chart_cache.clear()
+        self.addCleanup(dmi._chart_cache.clear)
+        with patch.object(dmi.kis_client, 'get_token', return_value='t'), \
+             patch.object(dmi.index_daily_history, 'peek', return_value=stored), \
+             patch.object(dmi.kis_client, 'fetch_index_period_chart',
+                          side_effect=[RuntimeError('EGW00201'), RuntimeError('EGW00201'), ({}, live)]):
+            failed = dmi.fetch_chart('k', 's', 'KOSPI', 'day')
+            week = dmi.fetch_chart('k', 's', 'KOSPI', 'week')
+            recovered = dmi.fetch_chart('k', 's', 'KOSPI', 'day')
+        self.assertEqual(failed['rows'], [dict(bar, date=day(3)), dict(bar, date=day(2))])
+        self.assertTrue(failed['stored'] and failed['errors'])
+        self.assertEqual(week['rows'], [])
+        self.assertEqual(recovered['rows'][-1]['date'], day(1))
+        self.assertNotIn('stored', recovered)
 
     def test_investor_refresh_does_not_fall_back_from_kis(self):
         market = investor_trend.MARKETS['kospi']
