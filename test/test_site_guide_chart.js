@@ -6,7 +6,7 @@ const assert = require('assert');
 const guide = fs.readFileSync('legal/guide.html', 'utf8');
 const ui = fs.readFileSync('js/stock-search.js', 'utf8');
 const wave = fs.readFileSync('js/chart-wave-overlay.js', 'utf8');
-const footer = fs.readFileSync('skin.html', 'utf8');
+const footer = fs.readFileSync('js/skin-shell.js', 'utf8');
 const core = fs.readFileSync('js/chart-core.js', 'utf8');
 const expect = text => assert(guide.includes(text), 'guide missing: ' + text);
 assert(footer.includes('legal/guide.html'), 'footer still links to guide');

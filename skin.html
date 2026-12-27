@@ -5,18 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>[##_page_title_##]</title>
   <script>
-    /* 다크모드/사이드바 조기 적용 (깜빡임 방지) — 토글 버튼은 navbar의
-       #darkModeBtn/#sidebarToggleBtn */
+    /* 다크모드 조기 적용(깜빡임 방지) */
     try {
       if (localStorage.getItem('bolt-dark') === '1') document.documentElement.classList.add('dark');
-      if (localStorage.getItem('bolt-sidebar-collapsed') === '1') document.documentElement.classList.add('sidebar-collapsed');
     } catch (e) {}
   </script>
   <script>
-    /* 관심종목 서랍(우측 드로어)이 '열림'으로 저장돼 있으면 첫 페인트 전에 html.wl-open 을 붙여 본문 오른쪽 여백(378px)을 미리 잡는다.
-       안 그러면 본문이 먼저 전체 폭으로 그려진 뒤 서랍 스크립트가 여백을 넣어 좁아졌다가, 홈 레이아웃이 만들어지며 다시 넓어진다(휴장 화면 실측 1019→641→951px).
-       전용 MY 화면(/page/watchlist)에는 전역 서랍이 없어 붙이지 않는다. 서랍 스크립트가 끝내 안 뜨면 6초 뒤 걷어 빈 여백이 남지 않게 한다.
-       상태 키 wl_drawer_open_v1 와 클래스 wl-open 은 js/stock-search-panel.js 와 style.css 가 같은 이름을 쓴다. */
+    /* 관심종목 서랍이 열려 있던 상태면 오른쪽 여백을 미리 잡는다(js/stock-search-panel.js와 이름 공유) */
     try {
       if (localStorage.getItem('wl_drawer_open_v1') === '1' && !/^\/(?:page|pages)\/watchlist\/?$/.test(location.pathname)) {
         document.documentElement.classList.add('wl-open');
@@ -26,8 +21,7 @@
       }
     } catch (e) {}
   </script>
-  <!-- Home source cards are regrouped by buildHomeDashboard. Stage only those cards,
-       not the page or the data requests; fail open if the script cannot initialize. -->
+  <!-- 홈 화면이 조립될 때까지 원본 글 카드를 숨긴다(6초 뒤 자동 해제) -->
   <script id="home-first-paint">
     if (location.pathname === '/' || location.pathname === '') {
       document.documentElement.classList.add('home-render-pending');
@@ -36,16 +30,6 @@
       }, 6000);
     }
   </script>
-  <!-- 2026-08-30: 여기 있던 `html:not(.skin-ready) body { visibility: hidden }`를 제거했다.
-       원래 목적은 "위젯 CSS가 늦게 도착할 때의 무스타일 페인트 차단"이었는데 라이브
-       측정에서 아무것도 막지 못하면서 첫 화면만 가리고 있었다:
-       (1) 파서가 읽는 CSS(style.css 등)는 어차피 렌더 블로킹이라 브라우저가 그 전에
-           그리지 않는다 - 가드가 없어도 무스타일 페인트는 안 난다.
-       (2) JS가 주입하는 위젯 CSS(watchlist.css 1098ms, home-weekly-report.css 2137ms)는
-           가드가 열리는 800ms보다 늦게 도착해서 애초에 못 막았다(휴장 탭 검은 대각선
-           FOUC가 그 증거 - 그건 해당 위젯에서 직접 고쳤다).
-       즉 보호 효과는 0이고 흰 화면만 최대 800ms 늘리던 코드였다. 배경색 지정은 첫
-       페인트 색 튐을 막아주므로 그대로 둔다. -->
   <style id="initial-paint-guard">
     html, html body { background: rgb(255, 254, 252); }
     html.dark, html.dark body { background: #1A1A1A; }
@@ -57,81 +41,46 @@
     html.home-render-pending .feed > :is(.post-card, .notice-card, .pagination) { display: none; }
   </style>
   <script>
-    // skin-ready는 더 이상 화면을 가리지 않지만, style.css가 배경 토큰을 !important로
-    // 확정하는 데 이 클래스를 쓰므로(html.skin-ready { background: var(--page-bg) })
-    // 계속 붙인다. 가릴 게 없으니 기다리지 않고 즉시 붙인다.
+    // style.css가 배경색을 확정할 때 쓰는 클래스
     document.documentElement.classList.add('skin-ready');
   </script>
   <link rel="icon" type="image/png" href="https://goodbyestarwars.github.io/tistory-ticker/img/favicon.png?v=20261005-falcon" />
   <link rel="apple-touch-icon" sizes="180x180" href="https://goodbyestarwars.github.io/tistory-ticker/img/apple-touch-icon.png?v=20261005-falcon" />
-  <!-- github.io(CSS/JS 다수) · GAS(리본/툴팁 시세)는 첫 요청 전에 연결을 미리 열어둔다 -->
   <link rel="preconnect" href="https://goodbyestarwars.github.io" crossorigin />
-  <link rel="preconnect" href="https://script.google.com" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <!-- 스킨 본체 CSS: git push로 수정 (티스토리 CSS 탭 미사용, 2026-07-10 이전) -->
-    <link rel="stylesheet" href="https://goodbyestarwars.github.io/tistory-ticker/style.css?v=20261025-center-countdown3" />
+  <!-- 화면 디자인은 GitHub 저장소에서 관리한다(티스토리 CSS 탭 미사용) -->
+  <link rel="stylesheet" href="https://goodbyestarwars.github.io/tistory-ticker/style.css?v=20261025-center-countdown3" />
   <link rel="stylesheet" href="https://goodbyestarwars.github.io/tistory-ticker/css/ui-system.css?v=20260827-ui-system-v1" />
   <link rel="stylesheet" data-home-market-board-css="1" href="https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261027-open-block-columns" />
   <link rel="stylesheet" href="https://goodbyestarwars.github.io/tistory-ticker/css/ticker-tooltip-v3.css" />
-  <!-- 2026-08-29: sidebar-rank.css / investor-trend-widget.css 제거. 두 위젯은 홈에서만
-       쓰였는데 js/skin-main.js buildHomeDashboard가 그 mount(#sidebar-rank /
-       #investor-trend-widget)를 제거하고 자체 구현으로 대체하면서 죽은 코드가 됐다.
-       기능은 home-realtime-table.js(거래량 TOP)와 skin-main의 renderHomeInvestorTrend가
-       그대로 담당한다. -->
-  <!-- Serif family/weights are loaded once by style.css → css/fonts.css. -->
   <script>
-    /* 오른쪽 사이드바(인기글/해시태그)는 전체글(홈, "/") 화면에서만 보이고,
-       마켓 브리핑 등 카테고리·커스텀 페이지·개별 글 등 그 외 모든 화면에서는 숨긴다.
-       (예전에는 /page/market-temp 하나만 특별 처리했으나 "전체글에서만 노출"로 일반화함) */
+    /* 홈이 아닌 화면은 오른쪽 사이드바 없이 전체 폭으로 쓴다 */
     if (location.pathname !== '/' && location.pathname !== '') {
       document.documentElement.classList.add('full-width-page');
     }
   </script>
-  <!-- jQuery 3.7.1은 2026-07-12 제거: 커스텀 JS는 전부 vanilla이고,
-       티스토리 자체 기능은 티스토리가 로드하는 jQuery 3.5.1을 쓴다(중복 로드였음) -->
 </head>
 <body id="[##_body_id_##]">
 <s_t3>
 
 <!-- ============ NAVBAR ============ -->
 <nav class="navbar">
-  <!-- 모바일 햄버거 -->
-  <button class="nav-hamburger" id="mobileMenuBtn" aria-label="메뉴 열기">
-    <span></span><span></span><span></span>
-  </button>
-  <!-- 2026-07-28: 데스크톱 사이드바(현재는 상단 메뉴바) 접기/펴기 버튼(#sidebarToggleBtn)
-       사용자 요청으로 삭제("햄버거 아이콘 삭제") - navbar가 어두운 배경일 때만 눈에
-       띄던 UI였고, 밝은 배경으로 바뀌며 시각적으로도 안 맞아 제거함. 메뉴바를 접는
-       기능 자체가 없어짐(html.sidebar-collapsed 토글할 방법이 사라짐) - 되살리고
-       싶으면 이 커밋을 참고해서 버튼만 복구하면 됨. -->
   <a href="[##_blog_link_##]" class="nav-logo">
     <div class="nav-logo-icon nav-logo-emblem">
       <img class="nav-logo-image" src="https://goodbyestarwars.github.io/tistory-ticker/img/brand-banner.png?v=20261005-falcon"
         width="34" height="34" alt="송골매 로고" />
     </div>
-    <!-- 2026-07-27: "9Pay 증권" 개편 - 아이콘만 있던 로고에 텍스트 추가(스크린샷 참고 요청).
-         .nav-logo-name/.nav-logo-sub은 style.css에 이미 정의돼 있던 클래스(예전엔 미사용).
-         2026-07-28: "9Pay 증권" -> "9Pay"로 축약(사용자 요청) - 색은 navbar 배경이
-         밝게 바뀌며 검은색으로(style.css .nav-logo-name). -->
     <div class="nav-logo-text">
       <span class="nav-logo-name">ㄱㅖ조 ㅏ심폐소생술</span>
     </div>
   </a>
 
-  <!-- 2026-07-28: 티스토리 기본 블로그글 검색(<s_search>, [##_title_##] 치환이라 "9bolt
-       검색..."으로 보였음)을 없애고 종목검색으로 교체(사용자 요청) - git의
-       js/skin-menu.js가 이 빈 mount에 종목검색 입력창(#navSearchInput 등, 예전엔
-       왼쪽 사이드바에 있던 것과 동일 마크업/로직)을 채운다. 블로그글 자체 검색 기능은
-       이 자리에서는 사라짐(필요해지면 별도로 복원 논의). -->
+  <!-- 종목 검색창: js/skin-menu.js가 채운다 -->
   <div class="nav-search" id="navSearchMount"></div>
 
   <div class="nav-icons">
     <button class="nav-dark-btn" id="darkModeBtn" title="다크모드" aria-label="다크모드 전환">
       <span class="dark-toggle-knob"></span>
-    </button>
-    <!-- 모바일 전용 검색 버튼 -->
-    <button class="nav-icon-btn nav-search-btn" id="mobileSearchBtn" aria-label="검색">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
     </button>
     <a href="[##_blog_link_##]manage/newpost/" class="nav-icon-btn nav-write-btn" title="글쓰기">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -145,15 +94,10 @@
   </div>
 </nav>
 
-<!-- 모바일 오버레이 / 검색 오버레이 / 스크롤탑 버튼: git js/skin-shell.js가 주입 -->
+<!-- 모바일 오버레이·맨 위로 버튼: js/skin-shell.js가 채운다 -->
 <div id="shell-mobileOverlays"></div>
 
-<!-- KRX 공시 티커: git js/skin-shell.js가 껍데기 주입, 내용은 skin-main.js가 GAS에서 받아와 채움 -->
-<div id="shell-discTicker"></div>
 <link rel="stylesheet" href="https://goodbyestarwars.github.io/tistory-ticker/css/stock-search-panel.css">
-<!-- 2026-08-29: defer 추가. 두 스크립트 모두 DOMContentLoaded에서 자기 초기화하고
-     (stock-search-panel은 skin-menu.js가 안 그렸으면 재시도 루프로 대기) 파싱 중
-     실행될 이유가 없다 - non-defer라 HTML 파싱을 막던 것을 해제. -->
 <script defer src="https://goodbyestarwars.github.io/tistory-ticker/js/stock-icon.js?v=20260811-auto-fallback"></script>
 <script defer src="https://goodbyestarwars.github.io/tistory-ticker/js/stock-search-panel.js?v=20260922-search-icon-click"></script>
 <!-- ============ PAGE ============ -->
@@ -162,23 +106,10 @@
 
     <!-- ====== LEFT SIDEBAR ====== -->
     <aside class="sidebar-left">
-      <!-- 모바일 드로어 헤더: git js/skin-shell.js가 주입 -->
       <div id="shell-drawerHeader"></div>
 
-
-<!-- 사이드바 메뉴: git의 js/skin-menu.js가 렌더링. 메뉴 수정은 그 파일에서 (스킨 편집 불필요) -->
+<!-- 메뉴: js/skin-menu.js가 채운다 -->
 <div class="card nav-menu" id="nav-menu-mount"></div>
-
-
-      <!-- 2026-07-27: "9Pay 증권" 개편으로 왼쪽 사이드바가 navbar 아래 얇은 가로 메뉴바로
-           바뀌면서(style.css .sidebar-left, position:fixed + height:50px) 이 안에 있던
-           카테고리 카드가 그 좁은 높이에 안 맞아 화면 위에 떠서 깨져 보이는 문제가 실측
-           확인됨(사용자 리포트) - 사용자 요청으로 카테고리 목록 자체를 삭제함(가로 메뉴바
-           패러다임과 안 맞음). 카테고리 데이터는 여전히 필요하면 skin-main.js가
-           #catCustomList를 null 가드로 건너뛰므로 에러 없이 무해하게 죽는다.
-           구글 캘린더 위젯(#shell-calWidget)도 같은 좁은 컨테이너 문제가 있었지만 이미
-           js/skin-shell.js가 채우지 않는 죽은 mount라 같이 정리함(실제 캘린더는
-           /page/stock-calendar 독립 페이지로 이전됨, js/stock-calendar.js 참고). -->
 
     </aside>
 
@@ -186,14 +117,10 @@
     <section class="feed">
       <p class="home-boot-status" role="status">홈 화면 준비 중</p>
 
-      <!-- 세부 카테고리 서브 필터: git js/skin-shell.js가 주입, 내용은 skin-main.js가 동적 표시 -->
+      <!-- 카테고리 필터: js/skin-shell.js가 채운다 -->
       <div id="shell-subFilterBar"></div>
 
-      <!-- 2026-08-29: #investor-trend-widget mount 제거. js/skin-main.js가 홈에서 이 mount를
-           제거하고 자체 renderHomeInvestorTrend로 대체해와서 위젯이 렌더된 적이 없다(죽은 코드).
-           대시보드는 skin-main이 첫 글 카드 앞에 삽입한다. 공지 비노출 정책은 그대로. -->
-
-      <!-- 공지사항 — 인덱스에서는 요약 카드, /notice/글번호 퍼머링크에서는 전체 본문 -->
+      <!-- 공지사항 -->
       <s_notice_rep>
         <s_index_article_rep>
           <article class="post-card notice-card">
@@ -221,18 +148,12 @@
         </s_permalink_article_rep>
       </s_notice_rep>
 
-      <!-- 글 루프 -->
+      <!-- 글 -->
       <s_article_rep>
 
-        <!-- 인덱스: 글 목록 카드 -->
+        <!-- 글 목록 카드 -->
         <s_index_article_rep>
           <article class="post-card" data-cat="[##_article_rep_category_##]" data-url="[##_article_rep_link_##]">
-            <!-- 2026-08-05: 목록 카드에서 제목 앞 카테고리 배지(굵은 글씨 알약, 사용자가
-                 "왼쪽 대괄호 bold 부분"이라고 표현)를 제거 - 네이버 뉴스 헤드라인처럼 제목 위에
-                 카테고리 표시 없이 바로 시작하도록. data-cat 속성은 남겨둔다(홈 대시보드가
-                 "마켓 브리핑" 카드만 골라내는 필터에 씀 - js/skin-main.js buildHomeDashboard).
-                 퍼머링크(단일 글) 화면의 배지는 그대로 유지 - 거기선 "지금 어느 카테고리 글을
-                 보고 있는지" 안내가 여전히 필요해서 이번 요청 범위(목록 카드) 밖으로 뒀다. -->
             <div class="post-header">
               <span class="post-date">[##_article_rep_simple_date_##]</span>
             </div>
@@ -254,7 +175,7 @@
           </article>
         </s_index_article_rep>
 
-        <!-- 퍼머링크: 본문 -->
+        <!-- 글 본문 -->
         <s_permalink_article_rep>
           <article class="post-single card">
             <div class="post-single-header">
@@ -291,7 +212,7 @@
 
       </s_article_rep>
 
-      <!-- 방명록 -->
+      <!-- 방명록(PC통신 대화방이 이 구조로 글을 읽고 쓴다) -->
       <s_guest>
         <div class="card guest-section market-discussion" data-market-discussion>
           <div class="discussion-heading">
@@ -382,7 +303,7 @@
         </div>
       </s_guest>
 
-      <!-- 페이지네이션 -->
+      <!-- 페이지 번호 -->
       <s_paging>
         <div class="pagination">
           <a [##_prev_page_##] class="page-btn page-arrow">‹</a>
@@ -396,41 +317,26 @@
     </section>
 
     <!-- ====== RIGHT SIDEBAR ====== -->
-    <!-- 2026-08-29: #sidebar-rank mount 제거. js/skin-main.js가 홈에서 이 mount를 제거하고
-         거래량 TOP 등은 home-realtime-table.js가 대체해와서 위젯이 렌더된 적이 없다(죽은 코드).
-         홈이 아닌 화면에서는 html.full-width-page가 이 aside를 숨긴다. .main-layout 그리드
-         구조 유지를 위해 빈 aside는 남겨둔다. -->
     <aside class="sidebar-right"></aside>
 
   </div>
 
-  <!-- 사이트 하단 푸터: 링크와 버전 표시는 git의 shell/skin CSS가 관리한다. -->
+  <!-- 하단 링크: js/skin-shell.js가 채운다 -->
   <footer class="site-footer">
-    <div class="site-footer-version"><span>NEW</span><small>gOOdbyestar · 데이터 서비스 v2026.08.25</small></div>
     <div id="shell-footerLinks"></div>
-    <a class="copyright" href="https://goodbyestarwars.github.io/tistory-ticker/legal/guide.html">@gOOdbyestar (사이트 이용방법)</a>
   </footer>
 
 </div>
 
 <!-- ============ JAVASCRIPT ============ -->
-<!-- 스킨 공통 스크립트: git 관리. 수정은 git push로 (스킨 편집 불필요)
-     skin-shell.js는 shell-* mount에 태그 없는 UI를 주입하므로 반드시 먼저 로드
-     (종목·업종 맵은 각 소비 모듈이 필요할 때 지연 로드한다) -->
+<!-- 공통 스크립트: GitHub 저장소에서 관리. skin-shell.js를 가장 먼저 부른다 -->
 <script defer src="https://goodbyestarwars.github.io/tistory-ticker/js/skin-shell.js?v=20260922-fx-market-link"></script>
 <script defer src="https://goodbyestarwars.github.io/tistory-ticker/js/skin-menu.js?v=20261013-invest-tools4"></script>
 <script defer src="https://goodbyestarwars.github.io/tistory-ticker/js/skin-main.js?v=20261025-countdown-module6"></script>
-<script defer src="https://goodbyestarwars.github.io/tistory-ticker/js/home-switch-countdown.js?v=20261025-countdown-module6"></script>
 
 <script defer src="https://goodbyestarwars.github.io/tistory-ticker/js/ticker-tooltip-v5.js?v=20260830-idle-krx-map-v1"></script>
-<!-- 2026-08-29: sidebar-rank.js / investor-trend-widget.js 제거(죽은 코드 - 위 mount 주석 참고). -->
 <link rel="stylesheet" href="https://goodbyestarwars.github.io/tistory-ticker/css/stock-discussion.css?v=discussion-16px">
 <script defer src="https://goodbyestarwars.github.io/tistory-ticker/js/stock-discussion.js?v=20260811-auto-icon-fallback"></script>
-<!-- 2026-08-29: quick-indices.css / quick-indices.js 제거. 관심지수 리본은 2026-08-10에
-     기능이 제거됐고(quick-indices.js init()이 컨테이너만 지움) 지금은 skin-main.js가
-     홈 지수 카드용으로 fetchFutures만 쓰던 상태였다 - skin-main에 이미 자체 /futures
-     폴백(더 적은 심볼)이 있어 그대로 동작한다. 두 파일은 롤백 대비 저장소에 유지.
-     CSS는 전부 리본용(.qi-*)이라 완전 사장. --qi-height 기본값은 style.css에서 0px로. -->
 </s_t3>
 </body>
 </html>
