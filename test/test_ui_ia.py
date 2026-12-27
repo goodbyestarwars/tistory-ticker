@@ -34,8 +34,8 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertNotIn("label: '종목뉴스'", source)
         self.assertIn("{ href: '/page/watchlist', label: 'MY' }", source)
         self.assertNotIn("label: '미국주식'", source)
-        # 2026-11-01: 현행 1차 메뉴는 7개(홈·시장·종목·투자도구·캘린더·커뮤니티·MY).
-        self.assertEqual(len(primary_labels), 7)
+        # 2026-12-27: 이야기 대분류를 더해 8개(홈·시장·종목·투자도구·이야기·캘린더·대화방·MY).
+        self.assertEqual(len(primary_labels), 8)
 
     def test_write_button_uses_top_level_tistory_auth_navigation(self):
         skin = self.read("skin.html")
@@ -1632,7 +1632,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         legal/처럼 GitHub Pages 정적 페이지(learn/*.html)로 두고 푸터에서 연결한다.
         """
         shell = self.read("js/skin-shell.js")
-        self.assertIn("learn/index.html\"><svg", shell)  # 2026-10-03 이야기 시리즈는 카드(아이콘+제목)
+        self.assertIn("/page/story?view=index\"><span class=\"learn-icon\"><svg", shell)  # 2026-10-03 이야기 시리즈는 카드(아이콘+제목)
         self.assertIn("<b>주식 이야기</b>", shell)
         self.assertIn("release-notes.html\">릴리스 노트</a>", shell)
         # 순서 비교는 footerLinks 블록 안에서만 한다 - 위쪽 주석에도 같은 낱말이 나온다.
@@ -1764,7 +1764,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
             with self.subTest(page=page):
                 self.assertRegex(self.read(page), r"투자 권유가 아(니다|닙니다)")
         # 사용법에서도 입문 경로를 안내한다.
-        self.assertIn("learn/index.html", self.read("legal/guide.html"))
+        self.assertIn("/page/story?view=index", self.read("legal/guide.html"))
         style = self.read("css/legal.css")
         for token in (".learn-toc", ".learn-note", ".learn-table", ".learn-nav"):
             self.assertIn(token, style)
@@ -1784,7 +1784,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
                 page = self.read("learn/" + chapter)
                 # 기초 7장 차례에는 끼워 넣지 않는다 - 대신 풋터에서 나란히 노출한다.
                 self.assertNotIn("learn/" + chapter, index)
-                self.assertIn("learn/" + chapter, shell)
+                self.assertIn("/page/story?view=" + chapter[:-5], shell)
                 self.assertIn("css/legal.css", page)
                 self.assertIn('<div class="learn-nav">', page)
                 self.assertIn('<figure class="learn-fig">', page)
