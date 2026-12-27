@@ -62,6 +62,8 @@ import news_keyword_history
 import invest_opinion
 import research_reports
 import broker_news
+import fundamentals
+import stock_dilution
 import stock_disclosures
 import stock_ownership
 import investor_flow
@@ -102,6 +104,7 @@ import scan_forward
 import schedule_health
 import sector_cards
 import industry_classification
+import industry_compare
 import swing_model
 import us_analysis
 import us_etf_holdings
@@ -368,6 +371,9 @@ _invest_opinion_cache = OrderedDict()  # code -> (t, data)
 _research_reports_cache = OrderedDict()  # code -> (t, data), 공개 리포트 원문 메타데이터
 _broker_targets_cache = OrderedDict()  # code -> (t, data), 뉴스 보도 기반 증권사별 목표가
 _stock_disclosures_cache = OrderedDict()  # code -> (t, data), DART 종목별 최근 1년 공시
+_stock_dilution_cache = OrderedDict()  # code -> (t, data), 미상환 전환사채·신주인수권부사채
+_stock_cashflow_cache = OrderedDict()  # code -> (t, data), DART 현금흐름표
+_industry_compare_cache = OrderedDict()  # (code, 재무 캐시 버전) -> (t, data)
 _stock_ownership_cache = OrderedDict()  # code -> (t, data), DART 5%·임원 지분 보고
 # ETF 구성종목(편입 비중)은 하루 중 자주 안 바뀌어서 다른 실시간성 캐시보다 길게 둔다.
 _ETF_COMPONENTS_TTL = 10 * 60
@@ -3160,6 +3166,69 @@ def stock_ownership_endpoint(request: Request, code: str = Path(..., min_length=
     except Exception as e:
         raise _upstream_http_exception('지분 보고를 불러오지 못했습니다.', e) from e
     _live_cache_put(_stock_ownership_cache, code, result)
+    return envelope(result)
+
+
+def _dart_detail(route, request, code, cache, ttl, fetch, message):
+    """종목분석 탭을 열 때만 부르는 DART 상세 조회의 공통 절차(코드 확인·IP당 분당 10회·메모리 캐시)."""
+    _check_rate_limit(route, request, max_per_window=10)
+    if not code.isdigit():
+        raise HTTPException(status_code=400, detail='국내 종목 코드는 숫자 6자리여야 합니다.')
+    api_key = os.environ.get('DART_API_KEY', '').strip()
+    if not api_key:
+        raise HTTPException(status_code=503, detail='서버에 DART_API_KEY가 설정되지 않았습니다.')
+    cached = _live_cache_get(cache, code, ttl=ttl)
+    if cached is not None:
+        return envelope(cached)
+    try:
+        result = fetch(api_key)
+    except Exception as e:
+        raise _upstream_http_exception(message, e) from e
+    _live_cache_put(cache, code, result)
+    return envelope(result)
+
+
+@app.get('/stock-dilution/{code}')
+def stock_dilution_endpoint(request: Request, code: str = Path(..., min_length=6, max_length=6)):
+    """종목분석 공시 탭 "잠재 물량" - 미상환 전환사채·신주인수권부사채(stock_dilution.py, 2026-12-27)."""
+    return _dart_detail('stock_dilution', request, code, _stock_dilution_cache, 6 * 60 * 60,
+                        lambda key: stock_dilution.fetch_dilution(key, code), '잠재 물량을 불러오지 못했습니다.')
+
+
+@app.get('/stock-cashflow/{code}')
+def stock_cashflow_endpoint(request: Request, code: str = Path(..., min_length=6, max_length=6)):
+    """종목분석 기업정보 탭 "현금흐름" - DART 현금흐름표 5개 결산과 올해 누적(fundamentals.fetch_cashflow, 2026-12-27)."""
+    def fetch(key):
+        corp_code = dart_client.get_corp_code_map(key).get(code)
+        data = fundamentals.fetch_cashflow(key, corp_code) if corp_code else {'years': [], 'ytd': None}
+        return dict(data, code=code, source='DART 현금흐름표', available=bool(data['years'] or data['ytd']))
+    return _dart_detail('stock_cashflow', request, code, _stock_cashflow_cache, 12 * 60 * 60,
+                        fetch, '현금흐름을 불러오지 못했습니다.')
+
+
+@app.get('/industry-compare/{code}')
+def industry_compare_endpoint(request: Request, code: str = Path(..., min_length=6, max_length=6)):
+    """종목분석 기업정보 탭 "같은 업종 비교" - 재무 캐시와 일봉 종가로만 계산(industry_compare.py, 2026-12-27).
+    시세에서 나온 값이라 /fundamentals와 같은 등급으로 보호한다(access_policy.RESTRICTED_PREFIXES)."""
+    _check_rate_limit('industry_compare', request, max_per_window=30)
+    if not re.fullmatch(r'[0-9A-Z]{6}', code):
+        raise HTTPException(status_code=400, detail='잘못된 종목 코드입니다.')
+    cache = load_fundamentals_cache_cached()
+    if cache is None:
+        raise HTTPException(status_code=503, detail='재무 자료가 아직 준비되지 않았습니다.')
+    key = (code, cache.get('generatedAt'))
+    cached = _live_cache_get(_industry_compare_cache, key, ttl=30 * 60)
+    if cached is not None:
+        return envelope(cached)
+
+    def closes(codes):
+        conn = db_schema.get_conn()
+        try:
+            return industry_compare.latest_closes(conn, codes)
+        finally:
+            conn.close()
+    result = industry_compare.build(code, cache['data'], closes)
+    _live_cache_put(_industry_compare_cache, key, result)
     return envelope(result)
 
 
