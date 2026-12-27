@@ -313,8 +313,9 @@
     function v(key) { return 'var(' + p + (set[key] ? key : key === 'barUp' ? 'up' : 'down') + ',' + (set[key] || set[key === 'barUp' ? 'up' : 'down']) + ')'; }
     function tag(text, ink, bg) { return '<span style="color:' + v(ink) + ';background:' + v(bg) + '">' + text + '</span>'; }
     function candle(key, x, y, h) { return '<path d="M' + x + ' ' + (y - 16) + 'v' + (h + 32) + '" stroke="' + v(key) + '" stroke-width="3"/><rect x="' + (x - 12) + '" y="' + y + '" width="24" height="' + h + '" style="fill:' + v(key) + '"/>'; }
-    return '<!DOCTYPE html><html lang="ko"><style>body{margin:0;padding:28px;background:' + v('page') + ';color:' + v('ink') + ';font:18px/1.6 sans-serif}section{padding:20px 24px;margin-bottom:20px;border:1px solid ' + v('line')
-      + ';border-radius:16px;background:' + v('card') + '}h2{margin:0 0 12px;font-size:20px;color:' + v('strong') + '}span{display:inline-block;margin:4px 8px 4px 0;padding:4px 12px;border-radius:8px}i{display:block;height:22px;margin:8px 0;border-radius:4px}</style><body>'
+    var font = global.getComputedStyle(d.documentElement);   // 예시 그림도 사이트 글꼴 두 가지를 쓴다
+    return '<!DOCTYPE html><html lang="ko"><link rel="stylesheet" href="' + global.NineAsset.url('css/fonts.css') + '"><style>body{margin:0;padding:28px;background:' + v('page') + ';color:' + v('ink') + ';font:18px/1.6 ' + font.getPropertyValue('--font-ui') + '}section{padding:20px 24px;margin-bottom:20px;border:1px solid ' + v('line')
+      + ';border-radius:16px;background:' + v('card') + '}h2{margin:0 0 12px;font:700 20px/1.4 ' + font.getPropertyValue('--font-serif') + ';color:' + v('strong') + '}span{display:inline-block;margin:4px 8px 4px 0;padding:4px 12px;border-radius:8px}i{display:block;height:22px;margin:8px 0;border-radius:4px}</style><body>'
       + '<section><h2>상태와 링크</h2>' + tag('정상 수신', 'ok', 'okBg') + tag('20분 지연', 'warn', 'warnBg') + tag('연결 오류', 'bad', 'badBg') + tag('자세히 보기', 'link', 'infoBg') + '</section>'
       + '<section><h2>분류</h2>' + tag('공시', 'violet', 'violetBg') + tag('리포트', 'teal', 'okBg') + tag('이벤트', 'pink', 'badBg') + '</section>'
       + '<section><h2>막대그래프</h2><i style="width:62%;background:' + v('barUp') + '"></i><i style="width:38%;background:' + v('barDown') + '"></i></section>'
