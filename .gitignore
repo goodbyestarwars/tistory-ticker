@@ -107,6 +107,10 @@ scripts/cloud-vm/us_options_volume_history.json
 **/discussion_intro_state.json
 **/discussion_intro_state.json.lock
 
+# Site color settings and administrator audit (VM only)
+**/site_colors_state.json
+**/site_colors_state.json.lock
+
 # Account management password hash and lockout state (VM only)
 **/account_lock_state.json
 scripts/cloud-vm/.gas_shim_cache/

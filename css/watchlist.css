@@ -55,7 +55,7 @@
   box-sizing: border-box;
   padding: 22px 16px 24px;
   border: 0;
-  border-left: 1px solid #e7eaf0;
+  border-left: 1px solid var(--nc-line, #e7eaf0);
   border-radius: 0;
   background: var(--page-bg, #FEFDFA);
   box-shadow: var(--ui-glass-floating-shadow);
@@ -65,7 +65,7 @@
 
 #watchlist {
   font-family: var(--font-ui);
-  color: #222;
+  color: var(--nc-strong, #222);
   line-height: 1.5;
   width: 100%;
   margin: 0;
@@ -80,16 +80,16 @@
   gap: 10px;
   padding-bottom: 16px;
   margin-bottom: 0;
-  border-bottom: 1px solid #e1e5eb;
+  border-bottom: 1px solid var(--nc-line, #e1e5eb);
 }
 #watchlist .wl-title {
   font-size: var(--ui-section-size);
   font-weight: 600;
   letter-spacing: 0;
 }
-#watchlist .wl-auth { display:flex; align-items:center; justify-content:flex-end; gap:7px; flex-basis:100%; order:4; margin-left:0; color:#748095; font-size:11px; }
-#watchlist .wl-auth button { border:1px solid #d1d5db; border-radius:7px; background:rgb(255, 254, 252); color:#374151; padding:5px 8px; cursor:pointer; font:inherit; font-size:11px; transition:border-color .15s ease, background .15s ease; }
-#watchlist .wl-auth button:hover { border-color:#aebbd0; background:#f8fafc; }
+#watchlist .wl-auth { display:flex; align-items:center; justify-content:flex-end; gap:7px; flex-basis:100%; order:4; margin-left:0; color:var(--nc-sub, #748095); font-size:11px; }
+#watchlist .wl-auth button { border:1px solid var(--nc-line, #d1d5db); border-radius:7px; background:var(--nc-card, rgb(255, 254, 252)); color:var(--nc-strong, #374151); padding:5px 8px; cursor:pointer; font:inherit; font-size:11px; transition:border-color .15s ease, background .15s ease; }
+#watchlist .wl-auth button:hover { border-color:#aebbd0; background:var(--nc-panel, #f8fafc); }
 #watchlist .wl-login-gate {
   display:grid;
   grid-template-columns:38px minmax(0,1fr);
@@ -97,7 +97,7 @@
   align-items:center;
   gap:2px 11px;
   padding:20px;
-  border:1px solid #dbe5f2;
+  border:1px solid var(--nc-line, #dbe5f2);
   border-radius:14px;
   background:linear-gradient(135deg,#f7fbff 0%,#ffffff 72%);
   box-shadow:0 8px 20px rgba(31,41,55,.05);
@@ -113,15 +113,15 @@
   height:36px;
   border:1px solid #d6e2f2;
   border-radius:11px;
-  background:rgb(255, 254, 252);
+  background:var(--nc-card, rgb(255, 254, 252));
   color:#4285f4;
   font-family:var(--font-ui);
   font-size:18px;
   font-weight:700;
   box-shadow:0 3px 10px rgba(66,133,244,.12);
 }
-#watchlist .wl-login-gate strong { grid-column:2; grid-row:1; display:block; color:#172033; font-size:14px; line-height:1.35; }
-#watchlist .wl-login-gate p { grid-column:2; grid-row:2; margin:0; color:#6b7280; font-size:12px; line-height:1.5; }
+#watchlist .wl-login-gate strong { grid-column:2; grid-row:1; display:block; color:var(--nc-strong, #172033); font-size:14px; line-height:1.35; }
+#watchlist .wl-login-gate p { grid-column:2; grid-row:2; margin:0; color:var(--nc-sub, #6b7280); font-size:12px; line-height:1.5; }
 #watchlist .wl-login-btn {
   grid-column:1 / -1;
   grid-row:3;
@@ -148,7 +148,7 @@
   height: 34px;
   padding: 0;
   border-radius: 10px;
-  color: #7d8795;
+  color: var(--nc-sub, #7d8795);
   font: inherit;
   font-size: 0;
   font-weight: 700;
@@ -161,12 +161,12 @@
   font-size: 22px;
   line-height: 30px;
 }
-#watchlist .wl-group-add:hover { background: #eceff4; color: #465163; }
+#watchlist .wl-group-add:hover { background: var(--nc-hover, #eceff4); color: var(--nc-ink, #465163); }
 #watchlist .wl-count {
   display: none;
   font-size: 13px;
   font-weight: 400;
-  color: #888;
+  color: var(--nc-mute, #888);
 }
 #watchlist .wl-add {
   display: flex;
@@ -189,16 +189,16 @@
   font-size: 13px;
   border: 1px solid transparent;
   border-radius: 10px;
-  background: #eef1f5;
+  background: var(--nc-panel, #eef1f5);
   outline: none;
 }
-#watchlist .wl-input:focus { border-color: #b9c2cf; background: rgb(255, 254, 252); }
+#watchlist .wl-input:focus { border-color: #b9c2cf; background: var(--nc-card, rgb(255, 254, 252)); }
 #watchlist .wl-add-btn {
   padding: 8px 14px;
   font-size: 13px;
   border: none;
   border-radius: 9px;
-  background: #303844;
+  background: var(--nc-accent, #303844);
   color: #fff;
   cursor: pointer;
   white-space: nowrap;
@@ -211,8 +211,8 @@
   top: calc(100% + 2px);
   left: 0;
   right: 0;
-  background: rgb(255, 254, 252);
-  border: 1px solid #ccc;
+  background: var(--nc-card, rgb(255, 254, 252));
+  border: 1px solid var(--nc-line, #ccc);
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   z-index: 30;
@@ -225,10 +225,10 @@
   font-size: 13px;
   cursor: pointer;
 }
-#watchlist .wl-suggest-item small { color: #6b7280; }
+#watchlist .wl-suggest-item small { color: var(--nc-sub, #6b7280); }
 #watchlist .wl-suggest-market { color: #2563eb; font-size: 11px; font-weight: 700; }
 #watchlist .wl-suggest-item:hover,
-#watchlist .wl-suggest-item.active { background: #f2f2f2; }
+#watchlist .wl-suggest-item.active { background: var(--nc-panel, #f2f2f2); }
 
 /* ---- 상태 메시지 ---- */
 #watchlist .wl-msg {
@@ -243,9 +243,9 @@
 #watchlist .wl-empty {
   padding: 32px 12px;
   text-align: center;
-  color: #888;
+  color: var(--nc-mute, #888);
   font-size: 14px;
-  border: 1px dashed #ddd;
+  border: 1px dashed var(--nc-line, #ddd);
   border-radius: 10px;
 }
 
@@ -255,16 +255,16 @@
 }
 /* 서버 목록 확인 전 미리보기(js/watchlist.js setPreviewMode): 조작은 inert로 막고 흐리게만 표시한다. */
 #watchlist .wl-grid.is-preview { opacity: .6; transition: opacity .15s ease; }
-#watchlist .wl-group { border-top: 1px solid #e1e5eb; }
+#watchlist .wl-group { border-top: 1px solid var(--nc-line, #e1e5eb); }
 #watchlist .wl-group:first-child { border-top: 0; }
 #watchlist .wl-group-head { display: flex; align-items: center; gap: 10px; min-height: 42px; }
 #watchlist .wl-group-toggle { display: flex; align-items: center; gap: 7px; flex: 1; padding: 10px 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
-#watchlist .wl-group-count { color: #9aa0aa; font-size: 11px; font-weight: 500; }
-#watchlist .wl-chevron { margin-left: auto; color: #8c939f; transition: transform .15s; }
+#watchlist .wl-group-count { color: var(--nc-mute, #9aa0aa); font-size: 11px; font-weight: 500; }
+#watchlist .wl-chevron { margin-left: auto; color: var(--nc-mute, #8c939f); transition: transform .15s; }
 #watchlist .wl-group.is-collapsed .wl-chevron { transform: rotate(180deg); }
 #watchlist .wl-group.is-collapsed .wl-group-items { display: none; }
-#watchlist .wl-group-delete { flex: 0 0 auto; border: 0; background: transparent; color: #999; font-size: 11px; padding: 4px 2px 4px 6px; cursor: pointer; }
-#watchlist .wl-group-empty { margin: 0 0 10px; color: #999; font-size: 12px; }
+#watchlist .wl-group-delete { flex: 0 0 auto; border: 0; background: transparent; color: var(--nc-mute, #999); font-size: 11px; padding: 4px 2px 4px 6px; cursor: pointer; }
+#watchlist .wl-group-empty { margin: 0 0 10px; color: var(--nc-mute, #999); font-size: 12px; }
 #watchlist .wl-card {
   display: grid;
   grid-template-columns: 0 minmax(0, 1fr) auto 26px;
@@ -275,17 +275,17 @@
   padding: 8px 0;
   margin: 0;
   border: 0;
-  border-bottom: 1px solid #e5e8ed;
+  border-bottom: 1px solid var(--nc-line, #e5e8ed);
   border-radius: 0;
   background: transparent;
   cursor: grab;
   transition: background 0.15s;
 }
 #watchlist .wl-card:active { cursor: grabbing; }
-#watchlist .wl-card.is-dragging { opacity: .38; background: #eef1f5; }
+#watchlist .wl-card.is-dragging { opacity: .38; background: var(--nc-panel, #eef1f5); }
 #watchlist .wl-drag-handle { grid-area: handle; width: 0; overflow: hidden; color: transparent; font-size: 0; cursor: grab; }
 #watchlist .wl-group-items { min-height: 18px; border-radius: 0; transition: background .12s, box-shadow .12s, min-height .12s; }
-#watchlist .wl-group-items.is-drag-over { background: #edf2f8; box-shadow: inset 0 0 0 1px #cbd5e1; }
+#watchlist .wl-group-items.is-drag-over { background: var(--nc-panel, #edf2f8); box-shadow: inset 0 0 0 1px #cbd5e1; }
 /* 2026-08-31 사용자 리포트: "미국 탭으로 이동시킬 공간이 없어". 종목이 하나도 없는
    그룹은 안내 문구 한 줄뿐이라 사실상 겨냥할 수 없는 표적이었다. 끄는 동안에만 자리를
    크게 열고 문구를 바꾼다(평소에는 목록이 괜히 길어지지 않게 원래 높이 유지).
@@ -298,12 +298,12 @@
   margin: 0 0 10px;
   border: 1px dashed #c2cddc;
   border-radius: 10px;
-  background: #f4f7fb;
+  background: var(--nc-panel, #f4f7fb);
   font-size: 0;              /* 원문("이 그룹에 종목이 없습니다.")은 숨기고 */
 }
 #watchlist.is-reordering .wl-group-empty::after {
   content: '여기로 끌어다 놓기';   /* 끄는 동안엔 이 안내만 보여준다 */
-  color: #8d99a8;
+  color: var(--nc-mute, #8d99a8);
   font-size: 11px;
 }
 html.dark #watchlist.is-reordering .wl-group-empty {
@@ -350,7 +350,7 @@ html.dark #watchlist.is-reordering .wl-group-empty {
   height: 30px;
   border-radius: 8px;
   object-fit: contain;
-  background: rgb(255, 254, 252);
+  background: var(--nc-card, rgb(255, 254, 252));
 }
 #watchlist .wl-name-text {
   min-width: 0;
@@ -364,7 +364,7 @@ html.dark #watchlist.is-reordering .wl-group-empty {
 #watchlist .wl-change {
   font-size: 11px;
   font-weight: 600;
-  color: #888780;
+  color: var(--nc-mute, #888780);
 }
 #watchlist .wl-change.wl-up { color: var(--num-up); }
 #watchlist .wl-change.wl-down { color: var(--num-down); }
@@ -372,7 +372,7 @@ html.dark #watchlist.is-reordering .wl-group-empty {
 /* 미국 종목만: 장전/정규장/장후/장마감 구분(2026-09-23 사용자 지적 - "미국은 본장만
    보여?? 프리마켓이나 애프터장은 안보여" - 시세는 이미 세션과 무관하게 갱신됐지만
    카드에 표시할 자리가 없었다). */
-#watchlist .wl-session { font-size: 9.5px; color: #94a3b8; }
+#watchlist .wl-session { font-size: 9.5px; color: var(--nc-mute, #94a3b8); }
 /* 2026-12-21 사용자 요청: 가격 / 등락률 / 장 마감 배지 3줄을 2줄로 - 가격은 윗줄, 아랫줄에 '장 마감  0.00%'를 나란히.
    배지가 없으면(hidden) 등락률만 오른쪽에 남는다. */
 #watchlist .wl-quote { display: grid; grid-template-columns: auto auto; grid-template-areas: "price price" "session change"; justify-content: end; align-items: center; justify-items: end; column-gap: 6px; row-gap: 0; }
@@ -412,7 +412,7 @@ html.dark #watchlist.is-reordering .wl-group-empty {
   }
   #watchlist .wl-card.is-touch-dragging {
     opacity: .9;
-    background: #eef2f8;
+    background: var(--nc-panel, #eef2f8);
     box-shadow: 0 6px 18px rgba(15, 23, 42, .18);
   }
 }
@@ -425,7 +425,7 @@ html.dark #watchlist .wl-card.is-touch-dragging { background: var(--dk-inner) !i
    색이라 유지. */
 html.dark #watchlist { color: var(--dk-text) !important; }
 html.dark .global-watchlist-panel { background: var(--ui-glass-sheen), linear-gradient(var(--ui-glass-panel), var(--ui-glass-panel)) !important; border-color: var(--dk-line) !important; color: var(--dk-text) !important; }
-html.dark .global-watchlist-toggle { background: var(--wl-toggle-bg) !important; border-color: var(--wl-toggle-bg) !important; color: #fff !important; }
+html.dark .global-watchlist-toggle { background: var(--wl-toggle-bg) !important; border-color: var(--wl-toggle-bg) !important; color: var(--nd-ink, #fff) !important; }
 html.dark #watchlist .wl-group-items.is-drag-over { background: var(--dk-inner) !important; box-shadow: inset 0 0 0 1px var(--dk-line) !important; }
 html.dark #watchlist .wl-count { color: var(--dk-mute) !important; }
 html.dark #watchlist .wl-auth,
@@ -452,7 +452,7 @@ html.dark #watchlist .wl-suggest-item.active { background: var(--dk-hover) !impo
 html.dark #watchlist .wl-msg {
   color: var(--dk-up) !important;
   background: rgba(var(--dk-up-rgb),.16) !important;
-  border-color: #5a3333 !important;
+  border-color: var(--nd-line, #5a3333) !important;
 }
 html.dark #watchlist .wl-empty { color: var(--dk-mute) !important; border-color: var(--dk-line) !important; }
 /* 2026-09-14: KIS 실시간 등록 자리에 못 들어가 REST 통합 시세(약 15초)로 갱신되는 종목. */
@@ -495,7 +495,7 @@ html.dark #watchlist .wl-group-add:hover { background: var(--dk-hover); }
 html.dark #watchlist .wl-input:focus { background: var(--dk-inner) !important; }
 
 /* 2026-12-07 미국 관심종목 세션 이름표 -> 2026-12-21 사용자 요청: 한 글자 배지(프·정·후·야·마·휴)로 줄이고 색은 모두 눈에 안 띄는 회색 계열로 통일 */
-#watchlist .wl-session.wl-session-tag { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border-radius: 50%; font-size: 9.5px; font-weight: 600; line-height: 1; background: #f1f5f9; color: #94a3b8; cursor: default; }
+#watchlist .wl-session.wl-session-tag { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border-radius: 50%; font-size: 9.5px; font-weight: 600; line-height: 1; background: var(--nc-panel, #f1f5f9); color: var(--nc-mute, #94a3b8); cursor: default; }
 #watchlist .wl-session.wl-session-tag[hidden] { display: none; }
 html.dark #watchlist .wl-session.wl-session-tag { background: rgba(148,163,184,.12); color: var(--dk-mute, #94a3b8) !important; }
 

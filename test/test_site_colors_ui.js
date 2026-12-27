@@ -1,0 +1,41 @@
+// node test/test_site_colors_ui.js - 공통 색 적용(NineColors): 저장 전에는 원래 색 유지, 잘못된 값 무시, 미리보기는 이 브라우저만
+const assert = require('assert'), fs = require('fs'), vm = require('vm');
+const shell = fs.readFileSync('js/skin-shell.js', 'utf8');
+const code = shell.slice(shell.indexOf('/* NineColors('), shell.indexOf("/* 2026-12-11 홈 '시장 이야기'"));
+function boot(store, dark) {
+  const nodes = {}, make = () => ({ setAttribute() {}, style: {}, querySelector: () => ({ addEventListener() {} }), remove() { delete nodes[this.id]; } });
+  const add = (el) => { nodes[el.id] = el; };
+  const document = { getElementById: (id) => nodes[id] || null, createElement: make, head: { appendChild: add }, body: { appendChild: add },
+    documentElement: { classList: { contains: () => !!dark } }, addEventListener() {} };
+  const win = { document, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } } };
+  win.window = win; vm.runInNewContext(code, win);
+  return { C: win.NineColors, css: () => (nodes['nine-site-colors'] || {}).textContent || '', badge: () => !!nodes['nine-color-draft'] };
+}
+let store = {}, p = boot(store);
+assert.strictEqual(p.css(), '', '저장된 색이 없으면 아무 색도 정하지 않는다');
+assert.strictEqual(p.C.value('up', '#d24f45'), '#d24f45', '차트는 원래 색을 쓴다');
+const colors = JSON.parse(JSON.stringify(p.C.defaults()));
+colors.light.up = '#123456';
+p.C.saved({ colors, revision: 3 });
+assert(p.css().startsWith('html:root:not(.dark){') && p.css().includes('html:root.dark{'));
+assert(p.css().includes('--nc-up:#123456;--num-up:#123456;--text-up:rgb(14, 42, 69);'));
+assert(p.css().includes('--dk-up-rgb:232, 163, 158;'));
+assert.strictEqual(p.C.value('up', '#d24f45'), '#123456');
+assert.strictEqual(boot(store).css(), p.css(), '다음 방문은 서버 응답 전에 같은 색으로 시작한다');
+const draft = JSON.parse(JSON.stringify(colors)); draft.dark.page = '#000000';
+assert.strictEqual(p.C.draft(draft), true);
+assert(p.badge() && boot(store).css().includes('--dk-bg:#000000;'));
+p.C.saved({ colors, revision: 3 });
+assert(p.css().includes('--dk-bg:#000000;'), '미리보기 중에는 서버 값이 덮지 않는다');
+p.C.draft(null);
+assert(!p.badge() && p.css().includes('--dk-bg:#0F1011;'));
+draft.light.page = 'red;}body{display:none';
+assert.strictEqual(p.C.draft(draft), false);
+assert.strictEqual(boot({ 'nine-site-colors': JSON.stringify({ colors: draft }) }).css(), '', '형식이 틀린 저장값은 쓰지 않는다');
+p.C.saved({ colors: null, revision: 4 });
+assert.strictEqual(p.css(), ''); assert(!('nine-site-colors' in store));
+// 관리자 화면의 시작 색 후보도 모두 올바른 색이어야 한다
+const ui = fs.readFileSync('js/color-settings.js', 'utf8');
+const packs = [...ui.matchAll(/'((?:[0-9A-F]{6} ?)+)',\s*'((?:[0-9A-F]{6} ?)+)'\)/g)].map((m) => [m[1].split(' ').length, m[2].split(' ').length]);
+assert.deepStrictEqual(packs, [[18, 16], [18, 16]]);
+console.log('site color tests passed');

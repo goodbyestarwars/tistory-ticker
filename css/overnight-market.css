@@ -14,8 +14,8 @@
   margin: 0 0 10px auto;
   padding: 3px 10px 3px 8px;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--nc-panel, #f1f5f9);
+  color: var(--nc-sub, #64748b);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -43,7 +43,7 @@
 }
 :is(#overnight-market, #crypto-market, .mi-panel) .om-live-status[data-state="retry"] {
   background: rgba(100, 116, 139, .12);
-  color: #64748b;
+  color: var(--nc-sub, #64748b);
 }
 @media (prefers-reduced-motion: reduce) {
   :is(#overnight-market, #crypto-market, .mi-panel) .om-live-status[data-state="live"]::before { animation: none; }
@@ -80,7 +80,7 @@
 
 :is(#overnight-market, #crypto-market) .om-cat-hint {
   font-size: 12px;
-  color: #999;
+  color: var(--nc-mute, #999);
 }
 
 :is(#overnight-market, #crypto-market) .om-grid {
@@ -91,23 +91,23 @@
 
 :is(#overnight-market, #crypto-market) .om-card {
   min-width: 0;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--nc-line, #e2e8f0);
   border-radius: 10px;
   padding: var(--ui-card-padding);
-  background: rgb(255, 254, 252);
+  background: var(--nc-card, rgb(255, 254, 252));
 }
 
 :is(#overnight-market, #crypto-market) .om-title {
   font-family: "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif;
   font-size: 13px;
   font-weight: 700;
-  color: #666;
+  color: var(--nc-sub, #666);
   margin-bottom: 6px;
 }
 
 :is(#overnight-market, #crypto-market) .om-loading {
   font-size: 13px;
-  color: #999;
+  color: var(--nc-mute, #999);
   padding: 20px 0;
   text-align: center;
 }
@@ -126,7 +126,7 @@
 
 :is(#overnight-market, #crypto-market) .om-pos { color: var(--num-up); }
 :is(#overnight-market, #crypto-market) .om-neg { color: var(--num-down); }
-:is(#overnight-market, #crypto-market) .om-zero { color: #666; }
+:is(#overnight-market, #crypto-market) .om-zero { color: var(--nc-sub, #666); }
 
 :is(#overnight-market, #crypto-market) .om-chart {
   margin: 10px -2px;
@@ -135,7 +135,7 @@
 
 :is(#overnight-market, #crypto-market) .om-chart-error {
   font-size: 12px;
-  color: #999;
+  color: var(--nc-mute, #999);
   text-align: center;
   padding: 20px 0;
 }
@@ -144,7 +144,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: #888;
+  color: var(--nc-mute, #888);
   margin-top: 6px;
 }
 
@@ -172,29 +172,29 @@
    배경 + #F5EFE0 글자로 교체. 참고선 색(om-benchmark 주황/6m 보라)은 차트 실선 색과
    맞춰야 하는 의미색이라 유지. */
 /* 2026-09-15 바이낸스 국내주식 토큰(참고 지표) - 기존 카드 스타일을 그대로 쓰고 부가 요소만 둔다. */
-:is(#overnight-market, #crypto-market) .om-binance .om-title small { color: #94a3b8; font-size: 10px; font-weight: 500; }
-:is(#overnight-market, #crypto-market) .om-binance .om-change small { color: #94a3b8; font-size: 10px; }
+:is(#overnight-market, #crypto-market) .om-binance .om-title small { color: var(--nc-mute, #94a3b8); font-size: 10px; font-weight: 500; }
+:is(#overnight-market, #crypto-market) .om-binance .om-change small { color: var(--nc-mute, #94a3b8); font-size: 10px; }
 :is(#overnight-market, #crypto-market) .om-bn-spark { display: block; width: 100%; height: 40px; margin: 6px 0 4px; }
 :is(#overnight-market, #crypto-market) .om-bn-spark polyline { fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
 :is(#overnight-market, #crypto-market) .om-bn-spark.om-pos polyline { stroke: #d24f45; }
 :is(#overnight-market, #crypto-market) .om-bn-spark.om-neg polyline { stroke: #1261c4; }
-:is(#overnight-market, #crypto-market) .om-bn-meta { color: #64748b; font-size: 11px; }
-:is(#overnight-market, #crypto-market) .om-binance-note { margin-top: 6px; color: #94a3b8; font-size: 11px; line-height: 1.5; }
+:is(#overnight-market, #crypto-market) .om-bn-meta { color: var(--nc-sub, #64748b); font-size: 11px; }
+:is(#overnight-market, #crypto-market) .om-binance-note { margin-top: 6px; color: var(--nc-mute, #94a3b8); font-size: 11px; line-height: 1.5; }
 :is(#overnight-market, #crypto-market) .om-binance .om-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 :is(#overnight-market, #crypto-market) .om-binance .om-card { min-width: 0; }
 :is(#overnight-market, #crypto-market) .om-binance .om-title small { display: block; margin-top: 3px; overflow-wrap: anywhere; }
 :is(#overnight-market, #crypto-market) .om-binance .om-price { font-size: 21px; }
 :is(#overnight-market, #crypto-market) .om-chart.om-chart-crypto { height: 230px; }
 :is(#overnight-market, #crypto-market) .om-crypto-averages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-:is(#overnight-market, #crypto-market) .om-crypto-averages > div { min-width: 0; padding: 10px 12px; border-radius: 10px; background: #f8fafc; }
+:is(#overnight-market, #crypto-market) .om-crypto-averages > div { min-width: 0; padding: 10px 12px; border-radius: 10px; background: var(--nc-panel, #f8fafc); }
 :is(#overnight-market, #crypto-market) .om-crypto-averages span,
 :is(#overnight-market, #crypto-market) .om-crypto-averages strong,
 :is(#overnight-market, #crypto-market) .om-crypto-averages small { display: block; }
 :is(#overnight-market, #crypto-market) .om-crypto-averages span { font-size: 12px; font-weight: 600; }
 :is(#overnight-market, #crypto-market) .om-crypto-avg-52w span { color: #c9701f; }
 :is(#overnight-market, #crypto-market) .om-crypto-avg-6m span { color: #8b5fbf; }
-:is(#overnight-market, #crypto-market) .om-crypto-averages strong { margin: 4px 0; color: #334155; font-size: 14px; }
-:is(#overnight-market, #crypto-market) .om-crypto-averages small { color: #64748b; font-size: 11px; line-height: 1.5; }
+:is(#overnight-market, #crypto-market) .om-crypto-averages strong { margin: 4px 0; color: var(--nc-strong, #334155); font-size: 14px; }
+:is(#overnight-market, #crypto-market) .om-crypto-averages small { color: var(--nc-sub, #64748b); font-size: 11px; line-height: 1.5; }
 html.dark :is(#overnight-market, #crypto-market) .om-crypto-averages > div { background: var(--dk-inner); }
 html.dark :is(#overnight-market, #crypto-market) .om-crypto-averages strong { color: var(--dk-text); }
 html.dark :is(#overnight-market, #crypto-market) .om-crypto-averages small { color: var(--dk-sub); }

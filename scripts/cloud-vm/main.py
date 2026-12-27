@@ -30,6 +30,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, Response
 
 import access_policy
 import discussion_intro
+import site_colors
 import guestbook_backup
 import legacy_gas
 import autotrader_control
@@ -1388,6 +1389,32 @@ def guestbook_backup_run(request: Request):
         raise HTTPException(status_code=502, detail='백업하지 못했습니다. 기존 백업은 그대로입니다.') from None
     finally:
         _GUESTBOOK_BACKUP_LOCK.release()
+
+
+@app.get('/site-colors')
+def site_colors_get(request: Request):
+    """모든 방문자가 읽는 공통 색(계정 정보 없음). 저장 이력과 저장한 사람은 응답하지 않는다."""
+    from fastapi.responses import JSONResponse
+    _check_rate_limit('site_colors_get', request, max_per_window=240)
+    try:
+        return JSONResponse(envelope(site_colors.view()), headers={'Cache-Control': 'no-cache'})
+    except (OSError, ValueError, TypeError, KeyError):
+        raise HTTPException(status_code=503, detail='색 설정을 읽을 수 없습니다.') from None
+
+
+@app.put('/site-colors')
+async def site_colors_put(request: Request):
+    session = _autotrader_admin(request, write=True)  # 관리자 세션 + 허용 Origin
+    _check_rate_limit('site_colors_put', request, max_per_window=30)
+    body = await _json_object(request, 8 * 1024)
+    try:
+        return envelope(site_colors.update(body, session.get('email')))
+    except site_colors.Conflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+    except (ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from None
+    except OSError:
+        raise HTTPException(status_code=500, detail='저장하지 못했습니다. 이전 색을 유지합니다.') from None
 
 
 @app.get('/access-policy')

@@ -15,8 +15,10 @@
   var VERSION = '2026-12-06-ribbon-clarity';
   var LWC_URL = 'https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
   var LWC_SRI = 'sha384-q1KYLSKHgBnW5tWYGGR8+6YV4/iPy31dILoF2I1OD7XiVUvHEp/TaxIQVmB0j3R2'; // skin-shell.js 와 같은 값
-  var CANDLE_UP = '#d24f45';       // 상승 빨강
-  var CANDLE_DOWN = '#1261c4';     // 하락 파랑
+  // 관리자가 색상 설정을 저장했으면 그 상승·하락 색을 쓴다(js/skin-shell.js NineColors). 저장 전에는 원래 색.
+  function siteColor(key, original) { return global.NineColors ? global.NineColors.value(key, original) : original; }
+  var CANDLE_UP = siteColor('up', '#d24f45');       // 상승 빨강
+  var CANDLE_DOWN = siteColor('down', '#1261c4');   // 하락 파랑
   function ohlcFill(up) {
     return global.NineUI && typeof global.NineUI.chartOhlcFill === 'function'
       ? global.NineUI.chartOhlcFill(up) : (up ? '#E88D86' : '#79A7DE');

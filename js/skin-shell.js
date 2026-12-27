@@ -53,7 +53,8 @@
       chart: { path: '/page/stock-search', query: { tool: 'independent-chart' }, title: '독립 차트' } } },
     admin: { base: 'account', views: {
       account: { path: '/page/auto-trader', title: '계좌관리' },
-      system: { path: '/page/auto-trader', query: { view: 'system-map' }, title: '시스템 상태' } } }
+      system: { path: '/page/auto-trader', query: { view: 'system-map' }, title: '시스템 상태' },
+      colors: { path: '/page/auto-trader', query: { view: 'site-colors' }, title: '색상 설정' } } }
   };
   // 메뉴와 옛 주소를 새 주소로 바꾼 대분류. 새 주소 연결이 먼저 배포된 뒤에 켠다(캐시에 남은 옛 파일과 섞이면 빈 화면이 된다).
   var SWITCHED = { market: true, stock: true, tools: true, admin: true };
@@ -106,6 +107,7 @@
     } else if (p === '/page/auto-trader') {
       group = 'admin';
       if (!old) view = 'account';
+      else if (old === 'site-colors') view = 'colors';
       else if (old === 'system-map') { view = 'system'; q.delete('tab'); }
       else if (old === 'system-health') { view = 'system'; if (q.get('tab') !== 'clean') q.set('tab', 'detail'); }
     }
@@ -285,6 +287,121 @@
   link.rel = 'stylesheet';
   link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/soft-ui.css?v=20261220-light-knob';
   d.head.appendChild(link);
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* NineColors(2026-12-27 사용자 요청 "색감 통일 + 관리자 화면에서 변경"): 사이트 공통 색의 단일 출처.
+ * 관리자가 저장한 색(VM /site-colors)을 공통 토큰과 --nc-*(라이트)·--nd-*(다크) 연결 색에 한 번에 적용한다.
+ * 저장된 색이 없으면 아무것도 정의하지 않아 CSS에 적힌 원래 색이 그대로 나온다. CSS 연결은 scripts/link_site_colors.py.
+ * 화면 깜박임을 막으려고 지난번에 받은 색을 먼저 적용하고 서버 값으로 맞춘다. 설정 화면은 js/color-settings.js. */
+(function (global) {
+  'use strict';
+  var d = global.document;
+  if (!d || global.NineColors) return;
+  var URL_ = 'https://goodbyestar.cloud/site-colors', SAVED = 'nine-site-colors', DRAFT = 'nine-site-colors-draft';
+  // [이름, 화면 표시, 라이트 기본, 다크 기본] - 다크 기본이 null이면 라이트에서만 정한다.
+  var SLOTS = [
+    ['page', '페이지 배경', '#FEFDFA', '#0F1011'], ['card', '카드 박스', '#FFFFFF', '#1A1B1D'], ['inner', '카드 안쪽 상자', '#FFFFFF', '#242527'],
+    ['panel', '패널, 표 머리', '#FAF8F3', '#202123'], ['line', '테두리, 구분선', '#ECE8E1', '#2F3134'],
+    ['strong', '제목', '#1C2827', '#F5F5F4'], ['ink', '본문', '#273332', '#F5F5F4'], ['sub', '보조 글자', '#656A75', '#C4C5C7'], ['mute', '흐린 글자', '#8A8F98', '#9C9EA2'],
+    ['accent', '강조, 주요 버튼', '#075759', '#26364A'], ['select', '선택된 칸', '#EEF4F1', '#3A3B3F'], ['hover', '마우스 올린 칸', '#F6F3EC', '#2B2C2F'],
+    ['up', '상승 숫자', '#C8372D', '#E8A39E'], ['down', '하락 숫자', '#1261C4', '#86AEE1'], ['barUp', '상승 막대', '#E8A39E', null], ['barDown', '하락 막대', '#86AEE1', null],
+    ['candleUp', '상승 봉', '#E88D86', '#E88D86'], ['candleDown', '하락 봉', '#79A7DE', '#79A7DE']
+  ];
+  // 공통 토큰 ← 색 이름. 값 앞의 rgb:는 "r, g, b" 형식, deep:은 막대 위 글자용 진한 색.
+  var TOKENS = {
+    light: { page: '--soft-bg --page-bg', card: '--soft-card --surface --ui-glass-surface --ui-card-surface --pb-cap --pb-well', inner: '--ui-inner-surface', panel: '--ui-glass-panel --ui-panel-surface --table-even',
+      line: '--soft-line --rule --ui-border --ui-rule', strong: '--text-strong --pb-ink rgb:--np-ink rgb:--nc-strong-rgb', ink: '--soft-ink --text-main --ui-ink', sub: '--text-sub --ui-muted --pb-mute',
+      accent: '--soft-accent --accent-dark --ui-focus --pb-key', select: '--ui-accent-soft --pb-on', hover: '--pb-cap-hi --table-hover', up: '--num-up deep:--text-up', down: '--num-down deep:--text-down',
+      barUp: '--bar-up', barDown: '--bar-down', candleUp: '--chart-ohlc-fill-up', candleDown: '--chart-ohlc-fill-down' },
+    dark: { page: '--dk-bg --pb-on', card: '--dk-card', inner: '--dk-inner --pb-well', panel: '--dk-panel --table-even', line: '--dk-line', strong: '--text-strong --pb-ink', ink: '--dk-text rgb:--dk-ink-rgb', sub: '--dk-sub --pb-mute', mute: '--dk-mute',
+      accent: '--accent-dark', select: '--dk-active --pb-cap', hover: '--dk-hover --table-hover', up: '--dk-up rgb:--dk-up-rgb --nd-barUp', down: '--dk-down rgb:--dk-down-rgb --nd-barDown',
+      candleUp: '--chart-ohlc-fill-up', candleDown: '--chart-ohlc-fill-down' }
+  };
+  var active = null, drafting = false;
+
+  function defaults() {
+    var out = { light: {}, dark: {} };
+    SLOTS.forEach(function (s) { out.light[s[0]] = s[2]; if (s[3]) out.dark[s[0]] = s[3]; });
+    return out;
+  }
+  // 저장소·서버 값은 모든 항목이 #RRGGBB일 때만 쓴다. 하나라도 어긋나면 원래 색으로 둔다.
+  function valid(colors) {
+    return !!colors && SLOTS.every(function (s) {
+      return ['light', 'dark'].every(function (mode, i) { return !s[2 + i] || (colors[mode] && /^#[0-9a-f]{6}$/i.test(colors[mode][s[0]])); });
+    });
+  }
+  function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); }
+  function css(colors) {
+    if (!valid(colors)) return '';
+    return ['light', 'dark'].map(function (mode) {
+      var body = '';
+      SLOTS.forEach(function (s, n) {
+        var key = s[0], value = s[mode === 'light' ? 2 : 3] && colors[mode][key];
+        if (!value) return;
+        body += (mode === 'light' ? '--nc-' : '--nd-') + key + ':' + value + ';';
+        (TOKENS[mode][key] || '').split(' ').filter(Boolean).forEach(function (token) {
+          var part = token.split(':'), name = part.pop();
+          body += name + ':' + (part[0] === 'rgb' ? rgb(value).join(', ')
+            : part[0] === 'deep' ? 'rgb(' + rgb(value).map(function (c) { return Math.round(c * .8); }).join(', ') + ')' : value) + ';';
+        });
+      });
+      return (mode === 'light' ? 'html:root:not(.dark)' : 'html:root.dark') + '{' + body + '}';
+    }).join('\n');
+  }
+  function apply(colors) {
+    var text = css(colors), el = d.getElementById('nine-site-colors');
+    active = text ? colors : null;
+    if (!text) { if (el) el.remove(); return; }
+    if (!el) { el = d.createElement('style'); el.id = 'nine-site-colors'; (d.head || d.documentElement).appendChild(el); }
+    if (el.textContent !== text) el.textContent = text;
+  }
+  function read(key) { try { return JSON.parse(global.localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function write(key, value) {
+    try { value ? global.localStorage.setItem(key, JSON.stringify(value)) : global.localStorage.removeItem(key); return true; } catch (e) { return false; }
+  }
+  // 지금 화면 모드에서 정해진 색. 저장된 색이 없으면 호출부의 원래 색(fallback)을 돌려준다(차트 캔버스용).
+  function value(key, fallback) {
+    var mode = d.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    return (active && active[mode][key]) || fallback;
+  }
+  function saved(data) {
+    var keep = data && valid(data.colors) ? { colors: data.colors, revision: data.revision } : null;
+    write(SAVED, keep);
+    if (!drafting) apply(keep && keep.colors);
+  }
+  // 저장 전 미리보기: 이 브라우저에서만 다른 화면까지 색을 입혀 본다.
+  function draft(colors) {
+    if (colors && (!valid(colors) || !write(DRAFT, colors))) return false;
+    if (!colors) write(DRAFT, null);
+    drafting = !!colors;
+    var keep = read(SAVED);
+    apply(colors || (keep && keep.colors));
+    badge();
+    return true;
+  }
+  function badge() {
+    var el = d.getElementById('nine-color-draft');
+    if (!drafting || d.getElementById('color-settings')) { if (el) el.remove(); return; }   // 설정 화면에는 자체 저장 막대가 있다
+    if (el || !d.body) return;
+    el = d.createElement('div');
+    el.id = 'nine-color-draft'; el.setAttribute('role', 'status');
+    el.style.cssText = 'position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:1900;display:flex;gap:14px;align-items:center;white-space:nowrap;padding:10px 16px;border-radius:12px;background:#1c2827;color:#fff;font:600 13px/1.4 var(--font-ui,sans-serif)';
+    el.innerHTML = '<span>저장 전 색 미리보기</span><a href="/page/admin?view=colors" style="color:#fff;text-decoration:underline">색상 설정</a>'
+      + '<button type="button" style="border:0;padding:0;background:none;color:#fff;font:inherit;text-decoration:underline;cursor:pointer">끄기</button>';
+    el.querySelector('button').addEventListener('click', function () { draft(null); });
+    d.body.appendChild(el);
+  }
+
+  var kept = read(DRAFT);
+  drafting = valid(kept);
+  if (!drafting) kept = (read(SAVED) || {}).colors;
+  apply(kept);
+  if (drafting) { if (d.body) badge(); else d.addEventListener('DOMContentLoaded', badge); }
+  global.NineColors = { url: URL_, slots: SLOTS, defaults: defaults, valid: valid, css: css, apply: apply, value: value, saved: saved, draft: draft,
+    current: function () { return active; }, isDraft: function () { return drafting; } };
+  if (global.NineHttp && typeof global.fetch === 'function') {
+    global.NineHttp.json(URL_, { timeoutMs: 8000 }).then(function (b) { if (b && b.data) saved(b.data); }).catch(function () { /* 지난번 색 유지 */ });
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* 2026-12-11 홈 '시장 이야기'·'경제이야기' 카드형(사용자 지시): 스타일은 css/home-editorial.css(soft-ui 다음),
@@ -693,6 +810,7 @@
     bell: 'M7.97 20.21Q8.48 21.53 9.62 22.27Q10.76 23 12.15 23Q13.54 23 14.68 22.27Q15.81 21.53 16.33 20.21ZM21.68 12.52 20.07 7.24Q19.55 5.4 18.31 3.98Q17.06 2.55 15.3 1.74Q13.54 0.93 11.63 1.01Q9.73 1.08 8.01 1.92Q6.28 2.77 5.11 4.27Q3.94 5.77 3.5 7.68L2.25 12.74Q2.03 13.76 2.25 14.79Q2.47 15.82 3.13 16.66Q3.79 17.5 4.74 17.94Q5.7 18.38 6.72 18.38H17.28Q18.38 18.45 19.33 17.94Q20.29 17.43 20.95 16.55Q21.61 15.67 21.79 14.61Q21.97 13.54 21.68 12.52Z',
     search: 'M10.18 19.34Q11.79 19.34 13.25 18.82Q14.72 18.31 15.97 17.28L21.46 22.71Q21.75 23 22.12 23Q22.49 23 22.74 22.74Q23 22.49 23 22.08Q23 21.68 22.71 21.46L17.28 15.97Q18.82 14.06 19.23 11.64Q19.63 9.22 18.75 6.95Q17.87 4.68 15.97 3.11Q14.06 1.53 11.64 1.13Q9.22 0.72 6.95 1.6Q4.68 2.48 3.11 4.39Q1.53 6.29 1.13 8.71Q0.72 11.13 1.6 13.4Q2.48 15.67 4.39 17.28Q5.63 18.31 7.1 18.82Q8.56 19.34 10.18 19.34Z',
     write: 'M2.1 18.51Q1 19.62 1 21.09V23H2.91Q4.38 23 5.49 21.9L17.78 9.68L14.32 6.22ZM22.26 1.74Q21.6 1 20.61 1Q19.62 1 18.88 1.74L15.64 4.97L19.03 8.36L22.26 5.12Q23 4.38 23 3.39Q23 2.4 22.26 1.74Z',
+    palette: 'M12 2.2C12 2.2 4.6 10 4.6 15a7.4 7.4 0 0 0 14.8 0C19.4 10 12 2.2 12 2.2ZM12 5C14 7.3 17.6 12 17.6 15a5.6 5.6 0 0 1-11.2 0C6.4 12 10 7.3 12 5Z',
     settings: 'M2.47 17.5Q3.05 18.45 4.15 18.78Q5.25 19.11 6.21 18.53L6.65 18.31Q7.82 19.26 9.29 19.77V20.21Q9.21 21.39 10.02 22.19Q10.83 23 12 23Q13.17 23 13.98 22.19Q14.79 21.39 14.71 20.21V19.77Q16.18 19.26 17.35 18.31L17.79 18.53Q18.75 19.11 19.85 18.78Q20.95 18.45 21.53 17.5Q22.12 16.55 21.83 15.45Q21.53 14.35 20.51 13.76L20.14 13.54Q20.36 12 20.14 10.46L20.51 10.24Q21.53 9.65 21.83 8.55Q22.12 7.45 21.53 6.5Q20.95 5.55 19.85 5.22Q18.75 4.89 17.79 5.47L17.35 5.69Q16.18 4.74 14.71 4.23V3.71Q14.71 2.61 13.94 1.81Q13.17 1 12 1Q10.83 1 10.06 1.81Q9.29 2.61 9.29 3.79V4.23Q7.82 4.74 6.65 5.69L6.21 5.47Q5.25 4.89 4.15 5.22Q3.05 5.55 2.47 6.5Q1.88 7.45 2.17 8.55Q2.47 9.65 3.49 10.24L3.86 10.46Q3.64 12 3.86 13.54L3.49 13.76Q2.47 14.35 2.17 15.45Q1.88 16.55 2.47 17.5ZM12 8.33Q13.54 8.33 14.6 9.4Q15.67 10.46 15.67 12Q15.67 13.54 14.6 14.6Q13.54 15.67 12 15.67Q10.46 15.67 9.4 14.6Q8.33 13.54 8.33 12Q8.33 10.46 9.4 9.4Q10.46 8.33 12 8.33Z',
     logout: 'M21.9 9.43 18.38 5.84Q18.09 5.62 17.72 5.62Q17.35 5.62 17.1 5.88Q16.84 6.13 16.84 6.5Q16.84 6.87 17.06 7.16L20.65 10.68Q20.8 10.9 20.87 11.05L6.5 11.12Q6.13 11.12 5.84 11.38Q5.55 11.63 5.55 12Q5.55 12.37 5.84 12.62Q6.13 12.88 6.5 12.88H20.95Q20.8 13.1 20.65 13.32L17.06 16.84Q16.77 17.13 16.77 17.5Q16.77 17.87 17.02 18.16Q17.28 18.45 17.68 18.45Q18.09 18.45 18.38 18.16L21.9 14.57Q23 13.54 23 12Q23 10.46 21.9 9.43ZM7.45 21.17H5.62Q4.45 21.17 3.64 20.36Q2.83 19.55 2.83 18.38V5.62Q2.83 4.45 3.64 3.64Q4.45 2.83 5.62 2.83H7.45Q7.82 2.83 8.08 2.58Q8.33 2.32 8.33 1.92Q8.33 1.51 8.08 1.26Q7.82 1 7.45 1H5.62Q4.37 1 3.31 1.62Q2.25 2.25 1.62 3.31Q1 4.37 1 5.62V18.45Q1 19.63 1.62 20.69Q2.25 21.75 3.31 22.38Q4.37 23 5.62 23H7.45Q7.82 23 8.08 22.74Q8.33 22.49 8.33 22.08Q8.33 21.68 8.08 21.42Q7.82 21.17 7.45 21.17Z',
     close: 'M22.44 1.56Q21.89 1 21.19 1Q20.49 1 19.94 1.56L12 9.49L4.06 1.56Q3.51 1 2.81 1Q2.11 1 1.56 1.56Q1 2.11 1 2.81Q1 3.51 1.56 4.06L9.49 12L1.56 19.94Q1 20.49 1 21.19Q1 21.89 1.56 22.44Q2.11 23 2.81 23Q3.51 23 4.06 22.44L12 14.51L19.94 22.44Q20.49 23 21.19 23Q21.89 23 22.44 22.44Q23 21.89 23 21.19Q23 20.49 22.44 19.94L14.51 12L22.44 4.06Q23 3.51 23 2.81Q23 2.11 22.44 1.56Z',
