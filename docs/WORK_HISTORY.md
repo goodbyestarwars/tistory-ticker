@@ -1,3 +1,9 @@
+## 2026-12-27 DCF 공시·가격 수집 중단
+- 목적: 사용자가 `/page/dcf`를 삭제해 쓰지 않게 된 30분 간격 수집을 멈춘다(사용자 지시).
+- 변경: `dcf-data.yml`을 주 1회(토 06:17 KST) `markets.js` 전용으로 축소, `build_dcf_data.py --markets-only` 추가(실패 시 기존 파일 유지·작업 실패로 표시), `system-health.js` 감시 항목 교체.
+- 유지: 증시온도가 읽는 `dcf-data/markets.js` 갱신, 이미 모은 DCF 자료와 코드.
+- 검증: `--markets-only` 실제 실행, DCF·증시온도·시스템 상태 테스트. 배포: master→Actions·Pages.
+
 ## 2026-12-27 옛 티스토리 페이지 11개 삭제 완료
 - 목적: 대분류 주소로 옮긴 뒤 남은 옛 페이지 정리(사용자 확인 후 삭제).
 - 변경: 티스토리 관리자에서 market-temp·main-news·kospi-futures·overnight-market·foreign-flow·invest-signal·pattern-scan·strategy-search·stock-search·auto-trader·stock-news 삭제. 서버의 로그인 기본 복귀 주소도 `/page/market?view=temp`로 바꾸고 11:28 KST 무렵 `kiwoom-api` 재시작(휴장일).

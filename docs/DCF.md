@@ -1,5 +1,7 @@
 # 기업가치 분석 / 자동 FCFF DCF
 
+> 2026-12-27부터 DCF 공시·가격 수집은 중단(페이지 삭제). `dcf-data.yml`은 매주 토요일 06:17 KST `markets.js`(증시온도용 시장 구분표)만 갱신한다. 티스토리 `/page/dcf`는 사용자가 삭제했고, 아래 내용은 보관 중인 코드·자료의 규격이다.
+
 2026-10-09. 기업가치 분석 메뉴 `/page/dcf` (`/pages/dcf`도 지원). 독립 화면 https://goodbyestarwars.github.io/tistory-ticker/dcf/ . 메뉴는 계산기 아이콘이다. 스킨 HTML 수정이나 붙여넣기는 필요 없다.
 
 ## 사용자 흐름
