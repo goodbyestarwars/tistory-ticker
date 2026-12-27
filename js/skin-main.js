@@ -718,7 +718,10 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   }());
 
   /* ── iframe 모드 감지 (모달 안에서 열릴 때 껍데기 숨김) ── */
-  if (window !== window.top) {
+  // 색상 설정 미리보기(js/color-settings.js)는 상단 메뉴 색까지 보여 줘야 하므로 껍데기를 그대로 둔다(2026-12-28).
+  var colorPreview = false;
+  try { colorPreview = !!(window.frameElement && window.frameElement.closest('#color-settings')); } catch (e) { /* 다른 주소에 끼워진 화면 */ }
+  if (window !== window.top && !colorPreview) {
     document.body.classList.add('iframe-mode');
   }
 

@@ -45,7 +45,8 @@ def defaults():
         shell = f.read()
     rows = re.findall(r"\['(\w+)', '[^']+', '(#\w{6})', (?:'(#\w{6})'|null)", shell[shell.index('var SLOTS = ['):shell.index('var TOKENS = {')])
     dark = {k: d or {'barUp': '#E8A39E', 'barDown': '#86AEE1'}[k] for k, _, d in rows}   # 다크 막대는 상승·하락 숫자 색
-    return {'nc': {k: l for k, l, _ in rows}, 'nd': dark}
+    # top: 상단 메뉴 줄. 설정 칸 없이 페이지 배경에서 만든다(NineColors css)
+    return {'nc': dict({k: l for k, l, _ in rows}, top='#FFFFFF'), 'nd': dark}
 
 
 def tokens():

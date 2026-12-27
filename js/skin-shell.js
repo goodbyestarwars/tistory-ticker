@@ -337,6 +337,16 @@
       accent: '--accent-dark', select: '--dk-active --pb-cap', hover: '--dk-hover --table-hover', up: '--dk-up rgb:--dk-up-rgb --nd-barUp', down: '--dk-down rgb:--dk-down-rgb --nd-barDown',
       candleUp: '--chart-ohlc-fill-up soft:--chart-fill-up', candleDown: '--chart-ohlc-fill-down soft:--chart-fill-down' }
   };
+  // 색상 설정과 상관없이 원래 색으로 두는 화면(2026-12-28 사용자 지시): 시장 이야기 목록과 글, 경제 이야기, 대화방.
+  // 이 화면에서는 상단 메뉴·하단 탭·관심종목 서랍만 설정 색을 따른다. 경제 이야기 본문은 js/story-page.js의 창 안이라 거기서도 색을 보내지 않는다.
+  var CHROME = ' :is(.navbar,.sidebar-left,.mtab-bar,.mtab-drawer,.global-watchlist-drawer)';
+  function fixed() {
+    var path = (global.location && global.location.pathname) || '';
+    try { path = decodeURIComponent(path); } catch (e) { /* 받은 주소 그대로 */ }
+    if (/^\/(guestbook|pages?\/story|category\/마켓 브리핑)(\/|$)/.test(path)) return true;
+    var badge = d.querySelector && d.querySelector('.post-single-header .post-cat-badge');   // 시장 이야기 글은 주소가 번호뿐이라 분류로 안다
+    return !!badge && badge.textContent.replace(/\s+/g, ' ').trim() === '마켓 브리핑';
+  }
   var active = null, drafting = false;
 
   function defaults() {
@@ -364,6 +374,7 @@
   }
   function css(colors) {
     if (!valid(colors)) return '';
+    var only = fixed() ? CHROME : '';
     return ['light', 'dark'].map(function (mode) {
       var body = '';
       SLOTS.forEach(function (s, n) {
@@ -377,7 +388,8 @@
             : part[0] === 'soft' ? mix(value, '#FFFFFF', .8) : value) + ';';
         });
       });
-      return (mode === 'light' ? 'html:root:not(.dark)' : 'html:root.dark') + '{' + body + '}';
+      if (mode === 'light') body += '--nc-top:' + mix(colors.light.page, '#FFFFFF', .7) + ';';   // 상단 메뉴 줄: 페이지 배경 계열의 가장 밝은 톤(2026-12-28 사용자 지시)
+      return (mode === 'light' ? 'html:root:not(.dark)' : 'html:root.dark') + only + '{' + body + '}';
     }).join('\n');
   }
   function apply(colors) {
@@ -396,7 +408,7 @@
   var BASE = defaults();
   function value(key, dark) {
     var mode = (dark == null ? d.documentElement.classList.contains('dark') : dark) ? 'dark' : 'light';
-    return (active && active[mode][key]) || BASE[mode][key];
+    return (active && !fixed() && active[mode][key]) || BASE[mode][key];
   }
   function saved(data) {
     var colors = complete(data && data.colors), keep = valid(colors) ? { colors: colors, revision: data.revision } : null;
@@ -434,6 +446,7 @@
   drafting = valid(kept);
   if (!drafting) kept = complete((read(SAVED) || {}).colors);
   apply(kept);
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { apply(active); });   // 글 분류를 읽은 뒤 다시 정한다
   if (drafting && !given) { if (d.body) badge(); else d.addEventListener('DOMContentLoaded', badge); }
   global.NineColors = { url: URL_, slots: SLOTS, defaults: defaults, complete: complete, valid: valid, css: css, apply: apply, value: value, mix: mix, saved: saved, draft: draft,
     current: function () { return active; }, isDraft: function () { return drafting; } };

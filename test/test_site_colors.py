@@ -83,7 +83,7 @@ class SiteColorTests(unittest.TestCase):
         for path in [ROOT / 'style.css'] + sorted((ROOT / 'css').glob('*.css')):
             css = path.read_text(encoding='utf-8')
             for prefix, key in re.findall(r'var\(--(nc|nd)-(\w+), ', css):
-                self.assertIn(key, mod.KEYS['light'] + mod._ADDED, path.name)
+                self.assertIn(key, mod.KEYS['light'] + mod._ADDED + ('top',), path.name)   # top은 페이지 배경에서 만든다
         sample = 'a{color:#64748b;background:url(x#fff)}html.dark a{color:#e5e7eb}.legend{color:#7049c8}'
         once = link_site_colors.convert(sample)
         self.assertEqual(once, 'a{color:var(--nc-sub, #656A75);background:url(x#fff)}html.dark a{color:var(--nd-ink, #F5F5F4)}.legend{color:#6d4fc4}', '분류 색은 가까운 대표색으로만 맞춘다')
