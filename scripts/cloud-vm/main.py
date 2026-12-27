@@ -85,6 +85,7 @@ import gap_shadow
 import volume_dip_shadow
 import paper_account
 import bar_reclaim_shadow
+import supply_return_shadow
 import volume_accumulation
 import hour_candidates
 import hour_validation
@@ -5036,6 +5037,13 @@ def bar_reclaim_shadow_endpoint(request: Request):
     """기준봉 되돌림 뒤 20일선 첫 회복 모의 기록(2026-12-28~)의 규칙·성과·최근 기록. 저장 파일만 읽는다. 주문 없음."""
     _check_rate_limit('bar_reclaim_shadow', request, max_per_window=30)
     return envelope(bar_reclaim_shadow.get_payload())
+
+
+@app.get('/supply-return-shadow')
+def supply_return_shadow_endpoint(request: Request):
+    """매물대 강한 돌파 뒤 돌파선 되돌림 모의 기록(2026-12-28~)의 규칙·성과·최근 기록. 저장 파일만 읽는다. 주문 없음."""
+    _check_rate_limit('supply_return_shadow', request, max_per_window=30)
+    return envelope(supply_return_shadow.get_payload())
 
 
 @app.get('/paper-account')
