@@ -96,6 +96,14 @@ class SiteColorTests(unittest.TestCase):
         for rule in rules:
             self.assertEqual(link_site_colors.convert(rule), rule)
 
+    def test_chat_stays_pc_blue(self):
+        css = (ROOT / 'css' / 'stock-discussion.css').read_text(encoding='utf-8')
+        rule = re.search(r'\.market-discussion\.discussion-classic \{[^}]*--discussion-terminal-bg[^}]*\}', css)[0]
+        for line in ('--discussion-terminal-bg: #000080;', '--discussion-terminal-line: #6feaff;', '--discussion-input-line: #6feaff;'):
+            self.assertIn(line, rule)
+        self.assertEqual(link_site_colors.convert(rule), rule)
+        self.assertIn('var(--discussion-terminal-bg, #000080)', css)
+
 
 if __name__ == '__main__':
     unittest.main()
