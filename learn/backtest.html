@@ -26,7 +26,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <div class="learn-search" id="learn-search"></div>
 
   <h1>투자검증 이야기</h1>
-  <p class="legal-effective-date">백테스트·MDD·거래비용·과최적화·생존자 편향·성과 측정 · 설명 업데이트 2026-11-21</p>
+  <p class="legal-effective-date">백테스트·MDD·거래비용·과최적화·생존자 편향·성과 측정·피봇라인 사례 · 설명 업데이트 2026-12-27</p>
 
 <!--DEEPENED-->
   <section class="learn-sec learn-sec--intro">
@@ -275,6 +275,54 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   </section>
 
   <section class="learn-sec">
+  <h2 id="x-pivot">실제로 따져 본 사례 · 규칙은 그대로, 종목만 바꿨더니</h2>
+  <p>이번에는 가상이 아니라 실제 주가로 계산한 이야기다. "한 번 사고팔 때마다 평균 1.8%를 번다"고 소개된 매매법이 있다. 지난달 월봉으로 선을 긋는, <b>피봇라인</b>이라고 부르는 방법이다.</p>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 440 226" role="img" aria-label="지난달 월봉의 고가 12,000원, 저가 9,000원, 종가 9,900원으로 기준선 10,300원과 저항선 11,600원을 만들고, 이번 달 일봉에서 종가가 저항선을 처음 넘은 날 산다">
+      <text class="fig-ink" x="12" y="16" font-size="12.5">지난달 월봉</text>
+      <text class="fig-ink" x="154" y="16" font-size="12.5">이번 달 일봉</text>
+      <path class="fig-down-line" d="M36 46.0 V181.0" stroke-width="1.5" /><rect class="fig-down" x="25" y="86.5" width="22" height="54.0" />
+      <text class="fig-sub" x="54" y="50.0">고가 12,000</text><text class="fig-sub" x="54" y="144.5">종가 9,900</text><text class="fig-sub" x="54" y="185.0">저가 9,000</text>
+      <path class="fig-dash" d="M150 64.0 H346" /><path class="fig-ink-line" d="M150 122.5 H346" />
+      <text class="fig-ink" x="352" y="68.0" font-size="12">저항선 11,600</text><text class="fig-ink" x="352" y="126.5" font-size="12">기준선 10,300</text>
+      <path class="fig-down-line" d="M164 135.6 V149.9" style="stroke-width:1" /><rect class="fig-down" x="160" y="140.5" width="8" height="6.8" /><path class="fig-up-line" d="M179 133.8 V151.8" style="stroke-width:1" /><rect class="fig-up" x="175" y="136.9" width="8" height="10.3" /><path class="fig-up-line" d="M194 122.0 V141.4" style="stroke-width:1" /><rect class="fig-up" x="190" y="127.0" width="8" height="9.9" /><path class="fig-down-line" d="M209 123.8 V136.4" style="stroke-width:1" /><rect class="fig-down" x="205" y="127.0" width="8" height="6.8" /><path class="fig-up-line" d="M224 110.8 V138.2" style="stroke-width:1" /><rect class="fig-up" x="220" y="115.8" width="8" height="18.0" /><path class="fig-up-line" d="M239 96.8 V120.2" style="stroke-width:1" /><rect class="fig-up" x="235" y="100.0" width="8" height="15.8" /><path class="fig-down-line" d="M254 95.0 V109.5" style="stroke-width:1" /><rect class="fig-down" x="250" y="100.0" width="8" height="6.8" /><path class="fig-up-line" d="M269 85.6 V111.2" style="stroke-width:1" /><rect class="fig-up" x="265" y="88.8" width="8" height="18.0" /><path class="fig-down-line" d="M284 83.8 V97.8" style="stroke-width:1" /><rect class="fig-down" x="280" y="88.8" width="8" height="4.5" /><path class="fig-up-line" d="M299 74.3 V96.0" style="stroke-width:1" /><rect class="fig-up" x="295" y="77.5" width="8" height="15.8" /><path class="fig-up-line" d="M314 45.5 V82.0" style="stroke-width:1" /><rect class="fig-up" x="310" y="50.5" width="8" height="27.0" /><path class="fig-down-line" d="M329 47.3 V61.8" style="stroke-width:1" /><rect class="fig-down" x="325" y="50.5" width="8" height="6.8" />
+      <path class="fig-dash" d="M314 84.2 V194" />
+      <text class="fig-ink" x="314" y="210" font-size="12" text-anchor="middle">종가가 저항선을 처음 넘은 날</text>
+    </svg>
+    <figcaption>선은 매월 첫 거래일에 새로 긋고 한 달 동안 그대로 둔다. 가격은 설명용 가상값이다.</figcaption>
+  </figure>
+  <p>기준선은 지난달 고가·저가·종가를 더해 3으로 나눈 값이다. 저항선은 기준선의 두 배에서 지난달 저가를 뺀 값이다.</p>
+  <p class="learn-math">(12,000 + 9,000 + 9,900) ÷ 3 = 10,300<br>10,300 × 2 − 9,000 = 11,600</p>
+  <p>규칙은 두 줄이다. 그달 처음으로 종가가 저항선을 넘고 그날이 양봉이면 산다. 종가가 기준선 아래로 내려가면 판다. 이 규칙을 덩치 큰 893종목에 적용해 2022년 12월부터 2026년 11월까지 계산했다.</p>
+  </section>
+
+  <section class="learn-sec">
+  <h2 id="x-pivot-result">같은 규칙인데 +2.05%가 −0.28%가 됐다</h2>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 440 170" role="img" aria-label="한 번 사고팔 때 평균 수익. 지금 큰 종목으로 세면 더하기 2.05퍼센트, 살 당시 큰 종목으로 세면 빼기 0.28퍼센트">
+      <path class="fig-line" d="M170 14 V130" />
+      <text class="fig-ink" x="10" y="40" font-size="12.5">지금 큰 종목</text><text class="fig-sub" x="10" y="57">10,178번</text>
+      <rect class="fig-up" x="170" y="26" width="185" height="32" rx="3" /><text class="fig-up" x="364" y="47" font-size="14">+2.05%</text>
+      <text class="fig-ink" x="10" y="98" font-size="12.5">살 당시 큰 종목</text><text class="fig-sub" x="10" y="115">8,286번</text>
+      <rect class="fig-down" x="145" y="84" width="25" height="32" rx="3" /><text class="fig-down" x="180" y="105" font-size="14">−0.28%</text>
+      <text class="fig-sub" x="10" y="156">한 번 사고판 평균 수익, 비용 0.25%를 뺀 값</text>
+    </svg>
+    <figcaption>바꾼 것은 "큰 종목"을 언제 기준으로 고르느냐 하나뿐이다.</figcaption>
+  </figure>
+  <p>먼저 <b>지금</b> 거래대금이 큰 893종목으로 계산했다. +2.05%가 나와 자랑한 숫자와 비슷했다. 다음에는 <b>살 당시</b> 거래대금이 컸던 893종목으로 다시 계산했다. 벌던 규칙이 잃는 규칙이 됐다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">2022년 12월부터 들고만 있었다면</th><th scope="col">종목 평균 상승률</th></tr></thead>
+    <tbody>
+      <tr><td>지금 큰 893종목</td><td>+73%</td></tr>
+      <tr><td>2022년 11월에 컸던 893종목</td><td>+14%</td></tr>
+    </tbody>
+  </table>
+  <p>까닭은 이 표에 있다. 지금 큰 종목은 그동안 많이 올라서 커진 종목이 많다. 그런 종목만 모아 놓으면 어떤 규칙으로 사도 성적이 좋아 보인다. 졸업식에서 우등생만 모아 놓고 "이 학원에 다니면 성적이 오른다"고 말하는 것과 같다. 2022년의 나는 어느 종목이 2026년에 커질지 모른다.</p>
+  <div class="learn-note"><b>한 줄로 물어보기</b> "그 종목 명단은 언제 만들었나?" 살 당시의 명단이 아니라 지금의 명단이면 성적표를 다시 계산해야 한다.</div>
+  <p class="in-small">영상에 공개된 규칙만 따라 했고, 공개하지 않은 조건은 넣지 못했다. 시가총액 대신 거래대금 순위로 큰 종목을 골랐다. 지금 상장된 종목의 주가만 써서 사라진 종목은 빠졌다. 그 종목까지 넣으면 두 숫자 모두 더 낮아질 수 있다.</p>
+  </section>
+
+  <section class="learn-sec">
   <h2 id="sec-7">이 사이트에서 확인하기</h2>
   <ul>
     <li>검색기 화면의 메뉴별 과거 성적 한 줄에서 기간, 비교 대상(같은 기간 아무 종목을 들고 있었을 때와의 차이), 표본 수가 무엇인지 읽는 연습을 한다. 위의 열 가지 질문을 그대로 적용해 본다.</li>
@@ -317,7 +365,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   <section class="learn-sec">
   <h2 id="sec-source">설명 근거</h2>
-  <p>2026-11-21 확인. 모든 숫자는 설명용 가상값이며 특정 전략의 실제 성과가 아니다. 과거 결과는 미래 수익을 보장하지 않는다.</p>
+  <p>2026-12-27 확인. 피봇라인 사례의 성적과 상승률은 이 사이트가 모은 일봉으로 직접 계산한 값이다. 그 밖의 숫자는 설명용 가상값이며 특정 전략의 실제 성과가 아니다. 과거 결과는 미래 수익을 보장하지 않는다.</p>
   </section>
 
   <div class="learn-nav">
