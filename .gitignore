@@ -123,5 +123,6 @@ posts/*.preview.html
 /world_indices_cache.json
 /volume_dip_shadow.json
 /paper_account.json
+/bar_reclaim_shadow.json
 /volume-dip-shadow.log
 /.volume_dip_shadow*
