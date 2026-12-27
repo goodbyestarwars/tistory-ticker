@@ -955,10 +955,12 @@
         + '<div><small>평가 손익률</small><b class="' + (pnl == null ? '' : pnl > 0 ? 'at-up' : pnl < 0 ? 'at-down' : '') + '">' + (pnl == null ? '—' : (pnl > 0 ? '+' : '') + pnl.toFixed(2) + '%') + '</b></div>'
         + (h.locked_qty ? '<div><small>묶임(미체결)</small><b>' + fmtWon(h.locked_qty) + '주</b></div>' : '') + '</section>';
       if (!canOrderOn(extra)) return html + '<p class="at-note">오늘 주문이 꺼져 있습니다. 매도하려면 [주문 허용(오늘만)]을 누르세요.</p>' + orderStatusHtml(c) + '</section>';
-    } else if (!canOrderOn(extra)) {
-      return html + '<p class="at-note">오늘 주문이 꺼져 있습니다. 주문하려면 [주문 허용(오늘만)]을 누르세요.</p></section>';
+    } else {
+      // 2026-12-27 사용자 지적(차트 [매수]가 작동 안 하는 것처럼 보임): 계좌관리 화면과 같이 주문 허용 전에도 매수 칸을 보여 준다(2026-12-21 지시). 허용은 확인창 실행 때 켜진다.
+      if (!buyFormOn(extra)) return html + '<p class="at-note">이 계좌는 아직 웹 주문을 지원하지 않습니다.</p></section>';
+      return html + (canOrderOn(extra) ? '' : '<p class="at-note">가격과 수량을 먼저 넣을 수 있습니다. [지정가 매수] 뒤 확인창에서 실행하면 오늘 주문 허용이 함께 켜집니다.</p>')
+        + orderFormHtml(ac, extra) + orderStatusHtml(c) + '</section>';
     }
-    if (buy) return html + orderFormHtml(ac, extra) + orderStatusHtml(c) + '</section>';
     if (capOn('manual-sell-v1') && h.sellable > 0) {
       html += '<button type="button" class="at-ctl-btn is-stop at-pop-sell" data-order-sell data-code="' + esc(h.code) + '" data-name="' + esc(h.name || d.name || '') + '" data-qty="' + h.sellable + '" data-price="' + (h.price > 0 ? h.price : 0) + '"' + (orderLocked() ? ' disabled' : '') + '>시장가 매도 (매도가능 ' + fmtWon(h.sellable) + '주)</button>';
     } else {
