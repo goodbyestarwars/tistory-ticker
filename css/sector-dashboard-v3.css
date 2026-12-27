@@ -6,12 +6,12 @@
 
 /* AI 시황 분석 (종목뉴스 페이지 .sn-ai-summary와 동일 톤) */
 .market-ai-summary {
-  background: var(--nc-hover, #eef2ff);
-  border: 1px solid #c7d2fe;
+  background: var(--nc-hover, #F6F3EC);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 12px;
   padding: 16px 18px;
   margin-bottom: 16px;
-  box-shadow: 0 2px 12px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 2px 12px rgba(109, 79, 196, .14);
 }
 .market-ai-summary .sn-ai-badge {
   display: inline-flex;
@@ -20,7 +20,7 @@
   font-size: 12px;
   font-weight: 800;
   color: #ffffff;
-  background: #6366f1;
+  background: var(--nc-violet, #6D4FC4);
   padding: 3px 11px;
   border-radius: 999px;
   margin-bottom: 10px;
@@ -32,7 +32,7 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 1.75;
-  color: #312e81;
+  color: var(--nc-strong, #1C2827);
 }
 
 /* 다크모드: style.css의 html.dark .post-single-body * { color:#eaeef5 !important; } 가
@@ -41,7 +41,7 @@
 html.dark #sector-dashboard .market-ai-summary {
   background: var(--dk-card);
   border-color: var(--dk-line);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .35);
 }
 html.dark #sector-dashboard .market-ai-summary .sn-ai-badge {
   background: var(--dk-text);
@@ -59,11 +59,11 @@ html.dark #sector-dashboard .market-ai-summary .sn-ai-text {
 }
 
 .sector-card {
-  background: var(--nc-card, rgb(255, 254, 252));
-  border: 1px solid var(--nc-line, #e2e8f0);
+  background: var(--nc-card, #FFFFFF);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 12px;
   padding: var(--ui-card-padding);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .04);
   break-inside: avoid;
   margin-bottom: var(--ui-section-gap);
 }
@@ -71,7 +71,7 @@ html.dark #sector-dashboard .market-ai-summary .sn-ai-text {
 .sector-card-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   margin: 0 0 12px;
   display: flex;
   align-items: center;
@@ -82,7 +82,7 @@ html.dark #sector-dashboard .market-ai-summary .sn-ai-text {
   content: "";
   width: 4px;
   height: 14px;
-  background: #2563eb;
+  background: var(--nc-link, #2563EB);
   border-radius: 2px;
   display: inline-block;
 }
@@ -93,7 +93,7 @@ html.dark #sector-dashboard .market-ai-summary .sn-ai-text {
   justify-content: space-between;
   align-items: baseline;
   padding: 8px 0;
-  border-bottom: 1px solid var(--nc-line, #f1f5f9);
+  border-bottom: 1px solid var(--nc-line, #ECE8E1);
   border-left: 0;
   border-right: 0;
   border-top: 0;
@@ -103,7 +103,7 @@ html.dark #sector-dashboard .market-ai-summary .sn-ai-text {
   font-size: 13px;
   cursor: pointer;
 }
-.sector-row:hover { background: var(--nc-panel, #f8fafc); }
+.sector-row:hover { background: var(--nc-panel, #FAF8F3); }
 a.sector-row { text-decoration: none; }
 
 .sector-row:last-child {
@@ -112,7 +112,7 @@ a.sector-row { text-decoration: none; }
 }
 
 .sector-row-name {
-  color: var(--nc-strong, #374151);
+  color: var(--nc-strong, #1C2827);
   font-weight: 500;
   flex: 1;
   min-width: 0;
@@ -127,11 +127,11 @@ a.sector-row { text-decoration: none; }
 }
 
 /* 2026-09-14: KIS 실시간 등록 자리에 못 들어가 REST 통합 시세(약 15초)로 갱신되는 종목. */
-.sector-row.is-delayed .sector-row-name::after { content: '지연'; margin-left: 4px; padding: 0 4px; border-radius: 3px; background: #fef3c7; color: #92400e; font-size: 10px; font-weight: 700; }
-html.dark .sector-row.is-delayed .sector-row-name::after { background: rgba(251,191,36,.18); color: #fcd34d; }
+.sector-row.is-delayed .sector-row-name::after { content: '지연'; margin-left: 4px; padding: 0 4px; border-radius: 3px; background: var(--nc-warnBg, #FFF4D6); color: var(--nc-warn, #B45309); font-size: 10px; font-weight: 700; }
+html.dark .sector-row.is-delayed .sector-row-name::after { background: rgba(240, 179, 92, .14); color: var(--nd-warn, #F0B35C); }
 
 .sector-row-price {
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
   margin-right: 6px;
 }
 
@@ -141,14 +141,14 @@ html.dark .sector-row.is-delayed .sector-row-name::after { background: rgba(251,
 
 .sector-row-rate.sector-up { color: var(--num-up); }
 .sector-row-rate.sector-down { color: var(--num-down); }
-.sector-row-rate.sector-flat { color: var(--nc-mute, #9ca3af); }
+.sector-row-rate.sector-flat { color: var(--nc-mute, #8A8F98); }
 
 .sector-loading,
 .sector-error {
   grid-column: 1 / -1;
   text-align: center;
   padding: 24px;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
   font-size: 13px;
 }
 
@@ -165,37 +165,37 @@ html.dark .sector-row.is-delayed .sector-row-name::after { background: rgba(251,
   font-size: 12.5px;
   font-weight: 600;
   padding: 6px 14px;
-  border: 1px solid var(--nc-line, #e2e8f0);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 4px;
-  background: var(--nc-card, rgb(255, 254, 252));
-  color: var(--nc-sub, #6b7280);
+  background: var(--nc-card, #FFFFFF);
+  color: var(--nc-sub, #656A75);
   cursor: pointer;
 }
 
 .sector-view-btn.active {
-  background: var(--nc-accent, #111827);
+  background: var(--nc-accent, #075759);
   color: #ffffff;
-  border-color: #111827;
+  border-color: var(--nc-ink, #273332);
 }
 
 .sector-detail-view { padding: 2px 0 8px; }
 .sector-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .sector-detail-head > div { display: grid; gap: 3px; }
-.sector-detail-head > div strong { color: var(--nc-strong, #111827); font-size: 17px; }
-.sector-detail-head > div small { color: var(--nc-mute, #94a3b8); font-size: 11px; }
-.sector-detail-back { display: inline-flex; align-items: center; gap: 3px; padding: 6px 8px 6px 2px; border: 0; background: transparent; color: #2563eb; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.sector-detail-head > div strong { color: var(--nc-strong, #1C2827); font-size: 17px; }
+.sector-detail-head > div small { color: var(--nc-mute, #8A8F98); font-size: 11px; }
+.sector-detail-back { display: inline-flex; align-items: center; gap: 3px; padding: 6px 8px 6px 2px; border: 0; background: transparent; color: var(--nc-link, #2563EB); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .sector-detail-back svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sector-detail-section { margin-top: 12px; padding: 14px; border: 1px solid var(--nc-line, #e2e8f0); border-radius: 14px; background: var(--nc-card, rgb(255, 254, 252)); }
+.sector-detail-section { margin-top: 12px; padding: 14px; border: 1px solid var(--nc-line, #ECE8E1); border-radius: 14px; background: var(--nc-card, #FFFFFF); }
 .sector-detail-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-.sector-detail-section-head strong { color: var(--nc-strong, #111827); font-size: 14px; }
-.sector-detail-section-head small { color: var(--nc-mute, #94a3b8); font-size: 10px; }
-.sector-detail-note { margin: 12px 2px 0; color: var(--nc-mute, #94a3b8); font-size: 10px; line-height: 1.5; }
-.sector-detail-empty { padding: 24px; color: var(--nc-mute, #94a3b8); text-align: center; }
+.sector-detail-section-head strong { color: var(--nc-strong, #1C2827); font-size: 14px; }
+.sector-detail-section-head small { color: var(--nc-mute, #8A8F98); font-size: 10px; }
+.sector-detail-note { margin: 12px 2px 0; color: var(--nc-mute, #8A8F98); font-size: 10px; line-height: 1.5; }
+.sector-detail-empty { padding: 24px; color: var(--nc-mute, #8A8F98); text-align: center; }
 
 /* 카드에서 종목을 눌렀을 때 보여주는 섹터 버블 차트. 실제 시총이 없는
    ?codes= 응답에서는 섹터 내 대표 순위를 크기로 사용해 숫자를 과장하지 않는다. */
-.sector-bubble-legend-up { margin-left: 4px; background: var(--nc-barUp, #e7aaa5); }
-.sector-bubble-legend-down { margin-left: 6px; background: var(--nc-barDown, #9dbbe0); }
+.sector-bubble-legend-up { margin-left: 4px; background: var(--nc-barUp, #E8A39E); }
+.sector-bubble-legend-down { margin-left: 6px; background: var(--nc-barDown, #86AEE1); }
 
 /* ============ 히트맵 뷰 ============ */
 
@@ -227,7 +227,7 @@ html.dark .sector-row.is-delayed .sector-row-name::after { background: rgba(251,
 .heatmap-tile-name {
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--nc-strong, #1f2937);
+  color: var(--nc-strong, #1C2827);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -237,13 +237,13 @@ html.dark .sector-row.is-delayed .sector-row-name::after { background: rgba(251,
 .heatmap-tile-price {
   font-size: 10.5px;
   font-weight: 500;
-  color: var(--nc-ink, #4b5563);
+  color: var(--nc-ink, #273332);
 }
 
 .heatmap-tile-rate {
   font-size: 11px;
   font-weight: 700;
-  color: var(--nc-strong, #1f2937);
+  color: var(--nc-strong, #1C2827);
 }
 
 /* 다크모드 - 카드 뷰: 원래 이 페이지에 다크 스타일이 아예 없어서 카드는 흰 배경 그대로 남는데

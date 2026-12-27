@@ -21,25 +21,25 @@
   height: 14px;
   border-radius: 50%;
   object-fit: contain;
-  background: var(--nc-card, rgb(255, 254, 252));
+  background: var(--nc-card, #FFFFFF);
 }
 
 .ticker-badge.ticker-up {
   color: var(--num-up);
-  background: rgba(210, 79, 69, 0.08);
+  background: rgba(200, 55, 45, .08);
 }
 .ticker-badge.ticker-down {
   color: var(--num-down);
-  background: rgba(18, 97, 196, 0.08);
+  background: rgba(18, 97, 196, .08);
 }
 .ticker-badge.ticker-flat {
-  color: var(--nc-sub, #6b7280);
-  background: rgba(107, 114, 128, 0.08);
+  color: var(--nc-sub, #656A75);
+  background: rgba(138, 143, 152, .08);
 }
 
 /* 2026-12-02: 글 속 종목 칩은 이름만, 등락 색 없이 중립색(읽는 날에 따라 바뀌지 않게). */
 .ticker-badge.ticker-name {
-  color: var(--text-strong, #1f2937);
+  color: var(--text-strong, #1C2827);
   background: var(--ui-glass-panel, #FAF8F3);
   border-color: var(--ui-border, #ECE8E1);
 }
@@ -57,11 +57,11 @@
   font-family: inherit;
   font-size: 13px;
   line-height: 1.5;
-  background: var(--ticker-tt-bg, #ffffff);
-  color: var(--ticker-tt-text, #111827);
-  border: 1px solid var(--ticker-tt-border, #e2e8f0);
+  background: var(--ticker-tt-bg, var(--nc-card, #FFFFFF));
+  color: var(--ticker-tt-text, var(--nc-strong, #1C2827));
+  border: 1px solid var(--ticker-tt-border, var(--nc-line, #ECE8E1));
   border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
   padding: 10px 12px;
 }
 
@@ -80,17 +80,17 @@
   height: 18px;
   border-radius: 50%;
   object-fit: contain;
-  background: var(--nc-card, rgb(255, 254, 252));
+  background: var(--nc-card, #FFFFFF);
 }
 
 .ticker-tooltip-link {
   display: block;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--ticker-tt-border, #e2e8f0);
+  border-top: 1px solid var(--ticker-tt-border, var(--nc-line, #ECE8E1));
   font-size: 12px;
   text-decoration: none;
-  color: #2563eb;
+  color: var(--nc-link, #2563EB);
 }
 .ticker-tooltip-link:hover { text-decoration: none; }
 
@@ -107,15 +107,15 @@
   gap: 8px;
   margin: 0 0 20px;
   padding: 10px 14px;
-  border: 1px solid var(--nc-line, #e2e8f0);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 8px;
-  background: var(--nc-panel, #f8fafc);
+  background: var(--nc-panel, #FAF8F3);
 }
 
 .ticker-mentioned-title {
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
   margin-right: 4px;
   flex-shrink: 0;
 }
@@ -142,7 +142,7 @@ html.dark .ticker-tooltip {
   --ticker-tt-border: var(--dk-bg);
   --ticker-tt-label: #55523f;
 }
-html.dark .ticker-tooltip-link { color: #0d4a94; }
+html.dark .ticker-tooltip-link { color: #2c5aa8; }
 
 html.dark .post-single-body .ticker-mentioned-box {
   background: var(--dk-text) !important;
@@ -156,10 +156,10 @@ html.dark .post-single-body .ticker-mentioned-title { color: var(--dk-bg) !impor
    카드) 안 배지는 원래 라이트모드 색(진한 톤)을 그대로 !important로 보호만 한다. 뒤의
    .ticker-mentioned-box 규칙이 선택자 특이성이 더 높아 앞 규칙보다 우선 적용된다. */
 html.dark .post-single-body .ticker-badge.ticker-up { color: var(--dk-up) !important; background: rgba(var(--dk-up-rgb),0.14) !important; }
-html.dark .post-single-body .ticker-badge.ticker-down { color: var(--nd-down, #6fa8e8) !important; background: rgba(111, 168, 232, 0.14) !important; }
+html.dark .post-single-body .ticker-badge.ticker-down { color: var(--nd-down, #86AEE1) !important; background: rgba(134, 174, 225, .14) !important; }
 html.dark .post-single-body .ticker-badge.ticker-name { color: var(--dk-text) !important; background: var(--dk-inner) !important; border-color: var(--dk-line) !important; }
-html.dark .post-single-body .ticker-badge.ticker-flat { color: var(--nd-sub, #b9c0cc) !important; background: rgba(185, 192, 204, 0.12) !important; }
+html.dark .post-single-body .ticker-badge.ticker-flat { color: var(--nd-sub, #C4C5C7) !important; background: rgba(138, 143, 152, .14) !important; }
 
-html.dark .post-single-body .ticker-mentioned-box .ticker-badge.ticker-up { color: var(--num-up) !important; background: rgba(210, 79, 69, 0.10) !important; }
-html.dark .post-single-body .ticker-mentioned-box .ticker-badge.ticker-down { color: var(--num-down) !important; background: rgba(18, 97, 196, 0.10) !important; }
-html.dark .post-single-body .ticker-mentioned-box .ticker-badge.ticker-flat { color: #55523f !important; background: rgba(0, 0, 0, 0.06) !important; }
+html.dark .post-single-body .ticker-mentioned-box .ticker-badge.ticker-up { color: var(--num-up) !important; background: rgba(200, 55, 45, .08) !important; }
+html.dark .post-single-body .ticker-mentioned-box .ticker-badge.ticker-down { color: var(--num-down) !important; background: rgba(18, 97, 196, .08) !important; }
+html.dark .post-single-body .ticker-mentioned-box .ticker-badge.ticker-flat { color: #55523f !important; background: rgba(0, 0, 0, .04) !important; }

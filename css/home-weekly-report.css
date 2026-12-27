@@ -254,13 +254,13 @@ body:has(.home-editorial-page.is-market-closed), .weekend-dashboard { --closed-c
 .weekend-dashboard .wd-cs-text strong { color: var(--wd-text); font-size: clamp(14px,17px * var(--tz),max(17px,1.55cqi)); font-weight: 700; letter-spacing: -.02em; }
 .weekend-dashboard .wd-cs-text em { font-size: clamp(12px,14px * var(--tz),max(14px,1.25cqi)); font-style: normal; letter-spacing: -.01em; }
 .weekend-dashboard .is-main .wd-cs-text strong { font-size: clamp(18px,22px * var(--tz),max(22px,2.1cqi)); }
-.weekend-dashboard .wd-cs-volume { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(255,230,0,.7); color: var(--nc-ink, #55595f); font-size: clamp(10.5px,11.5px * var(--tz),max(11.5px,.75cqi)); font-weight: 500; white-space: nowrap; }
-html.dark .weekend-dashboard .wd-cs-volume { background: rgba(255,214,0,.24); color: var(--nd-sub, #b0b3b8); }
+.weekend-dashboard .wd-cs-volume { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(240, 179, 92, .7); color: var(--nc-ink, #273332); font-size: clamp(10.5px,11.5px * var(--tz),max(11.5px,.75cqi)); font-weight: 500; white-space: nowrap; }
+html.dark .weekend-dashboard .wd-cs-volume { background: rgba(240, 179, 92, .22); color: var(--nd-sub, #C4C5C7); }
 .weekend-dashboard a.wd-cs-item:hover b { text-decoration: none; }
 /* 두 시세판의 표(2026-12-26 사용자 지시): MY 관심종목·홈 종목판 표와 같은 형식(칸 선·줄무늬·가운데 머리글·이름과 현재가 등락 색).
    칸이 다 안 들어가면 옆으로 밀고 첫 칸은 왼쪽에 붙어 있다. 칸 선은 ui-system.css 공통 표 규칙의 --ui-table-cell-border로 켠다. */
-.weekend-dashboard .wd-quote-table { --ui-table-cell-border: 0 1px 1px 0; --wd-q-rule: var(--ui-rule,#e2e8f0); --wd-q-row: var(--ui-card-surface,#fff); --wd-q-head: var(--ui-table-head-surface,var(--ui-glass-panel,#f8f7f4)); --wd-q-even: var(--nc-panel, #f7f8f9); --wd-q-hover: var(--nc-hover, #e2f8fb); overflow-x: auto; scrollbar-width: thin; }
-html.dark .weekend-dashboard .wd-quote-table { --wd-q-rule: var(--dk-line); --wd-q-row: var(--dk-card); --wd-q-head: var(--dk-panel); --wd-q-even: var(--nd-panel, #1f2022); --wd-q-hover: var(--nd-hover, #1d3438); }
+.weekend-dashboard .wd-quote-table { --ui-table-cell-border: 0 1px 1px 0; --wd-q-rule: var(--ui-rule,#ECE8E1); --wd-q-row: var(--ui-card-surface,#FFFFFF); --wd-q-head: var(--ui-table-head-surface,var(--ui-glass-panel,#FAF8F3)); --wd-q-even: var(--nc-panel, #FAF8F3); --wd-q-hover: var(--nc-hover, #F6F3EC); overflow-x: auto; scrollbar-width: thin; }
+html.dark .weekend-dashboard .wd-quote-table { --wd-q-rule: var(--dk-line); --wd-q-row: var(--dk-card); --wd-q-head: var(--dk-panel); --wd-q-even: var(--nd-panel, #202123); --wd-q-hover: var(--nd-hover, #2B2C2F); }
 .weekend-dashboard .wd-quote-table table { width: max-content; min-width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .weekend-dashboard .wd-quote-table :is(th,td) { border-style: solid; border-color: var(--wd-q-rule); white-space: nowrap; }
 /* 첫 칸이 붙어 다녀야 해서 border-collapse를 못 쓴다. 이웃 칸과 겹치지 않게 오른쪽·아래만 긋고 바깥 선은 머리글과 첫 칸이 그린다. */
@@ -789,8 +789,8 @@ html.dark .weekend-dashboard .wd-sleep-art { mix-blend-mode: normal; border-radi
 .weekend-dashboard .wd-news-stocks .wd-related a:hover { border-color: var(--wd-sub); }
 .weekend-dashboard .wd-news-stocks > small { font-size: 10px; }
 .weekend-dashboard .wd-news-controls { position: absolute; z-index: 2; top: 50%; right: 8px; left: 8px; display: flex; justify-content: space-between; transform: translateY(-50%); pointer-events: none; }
-.weekend-dashboard .wd-news-controls button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0 0 3px; border: 0; border-radius: 50%; background: rgba(255,255,255,.82); color: var(--nc-sub, #666); box-shadow: 0 3px 14px rgba(0,0,0,.18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: 400 34px/1 var(--font-ui); cursor: pointer; pointer-events: auto; transition: background .18s ease, box-shadow .18s ease, opacity .18s ease; }
-.weekend-dashboard .wd-news-controls button:hover:not(:disabled) { background: rgba(255,255,255,.96); box-shadow: 0 4px 16px rgba(0,0,0,.22); }
+.weekend-dashboard .wd-news-controls button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0 0 3px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .85); color: var(--nc-sub, #656A75); box-shadow: 0 3px 14px rgba(0, 0, 0, .14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: 400 34px/1 var(--font-ui); cursor: pointer; pointer-events: auto; transition: background .18s ease, box-shadow .18s ease, opacity .18s ease; }
+.weekend-dashboard .wd-news-controls button:hover:not(:disabled) { background: rgba(255, 255, 255, .95); box-shadow: 0 4px 16px rgba(0, 0, 0, .22); }
 .weekend-dashboard .wd-news-controls button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 767px) { .weekend-dashboard .wd-news-track { grid-auto-columns: min(320px,calc(100vw - 76px)); } }
 @media (max-width: 760px) {

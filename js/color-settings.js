@@ -1,6 +1,6 @@
 /**
  * 관리자 색상 설정(2026-12-27 사용자 요청): /page/admin?view=colors
- * - 붓 자국을 누르면 그 자리의 색을 바꾼다. 색 이름·기본값·적용은 공통 NineColors(js/skin-shell.js)가 소유한다.
+ * - 붓 자국을 누르면 그 색이 쓰이는 실제 화면이 모달로 열리고, 그 자리를 보면서 색을 바꾼다. 색 이름·기본값·적용은 공통 NineColors(js/skin-shell.js)가 소유한다.
  * - 바꾼 색은 저장 전까지 이 브라우저에서만 보인다(NineColors.draft). 저장은 VM /site-colors, 관리자 세션만 가능하다.
  */
 (function (global) {
@@ -10,7 +10,28 @@
   if (!C || !global.NineHttp) { root.textContent = '공통 색 기능을 불러오지 못했습니다. 새로고침하세요.'; return; }
 
   var GROUPS = [['배경과 박스', 'page card inner panel line'], ['글자', 'strong ink sub mute'], ['강조와 선택', 'accent select hover'],
-    ['상승과 하락', 'up down barUp barDown candleUp candleDown']];
+    ['상승과 하락', 'up down barUp barDown candleUp candleDown'], ['상태와 링크', 'link ok warn bad'], ['분류', 'violet teal pink'],
+    ['옅은 바탕', 'infoBg okBg warnBg badBg violetBg']];
+  // 색마다 어디에 쓰이는지 한 줄 설명
+  var ABOUT = {
+    page: '모든 화면의 맨 뒤 바탕', card: '내용을 담은 상자의 바탕', inner: '상자 안에 다시 들어간 작은 상자', panel: '표의 머리 줄, 표의 한 줄 건너 바탕, 묶음 칸',
+    line: '상자 테두리, 표의 줄, 구분선', strong: '화면 제목, 굵게 강조한 글자', ink: '본문과 표의 일반 글자', sub: '설명, 날짜, 단위', mute: '덜 중요한 안내, 빈 값',
+    accent: '주요 버튼, 강조 표시', select: '선택한 탭이나 버튼의 바탕', hover: '마우스를 올린 줄과 버튼의 바탕',
+    up: '오른 가격과 등락률, 이야기 글 속 상승', down: '내린 가격과 등락률, 이야기 글 속 하락', barUp: '오른 쪽 막대그래프', barDown: '내린 쪽 막대그래프',
+    candleUp: '차트에서 오른 날의 봉', candleDown: '차트에서 내린 날의 봉', link: '누를 수 있는 글자, 파란 강조', ok: '정상, 완료 표시', warn: '주의, 지연 표시', bad: '오류, 위험 표시',
+    violet: '보라색 분류 표시', teal: '청록색 분류 표시', pink: '분홍색 분류 표시', infoBg: '파란 안내와 분류의 옅은 바탕', okBg: '정상 표시의 옅은 바탕',
+    warnBg: '주의 표시의 옅은 바탕', badBg: '오류와 상승 표시의 옅은 바탕', violetBg: '보라색 분류의 옅은 바탕'
+  };
+  // 쓰이는 곳을 보여 줄 화면. 주문 버튼이 있는 자동매매 화면은 넣지 않는다. story는 주식 이야기 글,
+  // sample은 늘 나오지는 않는 색(주의, 분류, 차트 봉)을 한눈에 보여 주는 예시 그림이다.
+  var PAGES = [['홈', '/'], ['시장지표', '/page/market?view=index'], ['증시온도', '/page/market?view=temp'], ['대동여지도', '/page/market?view=map'], ['주요 뉴스', '/page/market?view=news'],
+    ['주요종목', '/page/stock?view=top'], ['종목분석', '/page/stock?view=analysis&code=005930'], ['실시간 시세', '/page/stock?view=quote&code=005930'], ['검색기', '/page/stock?view=scanner'],
+    ['주요 일정', '/page/stock-calendar'], ['독립 차트', '/page/tools?view=chart&code=005930'], ['이야기 글', 'story:chart'], ['예시', 'sample:']];
+  // 색마다 많이 쓰이는 화면 순서(PAGES 번호). 여기에 없는 화면은 뒤에 붙는다.
+  var FIRST = { page: [7, 10, 8, 11, 9, 6], card: [1, 7, 0, 3, 4, 10], inner: [0, 1, 9, 3, 4, 8], panel: [11, 1, 0, 9, 8, 7], line: [1, 0, 7, 9, 11, 10], strong: [1, 0, 7,
+    10, 9, 3], ink: [1, 3, 9, 4, 7, 0], sub: [1, 0, 3, 8, 9, 4], mute: [1, 9, 7, 10, 0, 6], accent: [3, 10, 8, 7, 0], select: [7, 1, 10, 9, 4, 3], hover: [1, 4, 9],
+    up: [1, 7, 0, 11, 9, 8], down: [1, 0, 7, 11, 9, 8], barUp: [12], barDown: [12], candleUp: [12, 10, 7], candleDown: [12, 10, 7], link: [9, 4], ok: [12], warn:
+    [4], bad: [6, 10, 7], violet: [12], teal: [12], pink: [12], infoBg: [12], okBg: [0], warnBg: [12], badBg: [12], violetBg: [12] };
   var MODES = [['light', '라이트 모드'], ['dark', '다크 모드']];
   function pack(light, dark) {
     var out = C.defaults(), li = light.split(' '), da = dark.split(' ');
@@ -21,11 +42,11 @@
   var PRESETS = [
     ['지금 색으로 통일', '지금 쓰는 청록과 흰 종이색', C.defaults()],
     ['맑은 회색', '노란 기운을 뺀 회색과 남색', pack(
-      'F5F6F7 FFFFFF F8F9FA F1F3F5 E1E5E9 16191D 2B3138 5C6570 868E96 1F4E79 E7EEF5 F1F3F5 C8372D 1261C4 E8A39E 86AEE1 E88D86 79A7DE',
-      '101214 1A1D21 23272C 1F2327 30353B F4F6F8 E8EBEE BCC3CA 959DA6 2C5480 38404A 2A2F35 F0A09A 8DB6EC E88D86 79A7DE')],
+      'F5F6F7 FFFFFF F8F9FA F1F3F5 E1E5E9 16191D 2B3138 5C6570 868E96 1F4E79 E7EEF5 F1F3F5 C8372D 1261C4 E8A39E 86AEE1 E88D86 79A7DE 1D5FD1 1F7A4D A65A00 B8372B 6750B5 17707A A8407A E8F0FB E5F3EB FCF1D9 FBE8E6 EDEBF8',
+      '101214 1A1D21 23272C 1F2327 30353B F4F6F8 E8EBEE BCC3CA 959DA6 2C5480 38404A 2A2F35 F0A09A 8DB6EC E88D86 79A7DE 94BDF5 66C795 E8B062 EC8078 B5A6EC 62C0C4 E09AC0 1D2C42 1E342A 37301D 3D2422 2B2741')],
     ['먹과 한지', '누런 종이색과 짙은 녹색', pack(
-      'F7F3EA FFFDF8 FBF7EE F2ECDF E0D7C6 1E1B16 35302A 6B6358 918878 2E4A3F E6EBDF F2ECDF B93A2B 2A5C9A DFA196 93AFD0 DB8D7E 82A3CB',
-      '14120F 1F1C18 29251F 25211C 38332B F4EFE4 E9E3D6 BDB5A5 968D7E 3F6152 3E382E 2E2A23 E8A08F 93B4DE DB8D7E 82A3CB')]
+      'F7F3EA FFFDF8 FBF7EE F2ECDF E0D7C6 1E1B16 35302A 6B6358 918878 2E4A3F E6EBDF F2ECDF B93A2B 2A5C9A DFA196 93AFD0 DB8D7E 82A3CB 2F5F9E 3F7350 9A5B14 A93A2A 6A4F92 2F6B66 9C4470 E8EDF2 E8EFE0 F7EBCB F6E3DA ECE6F0',
+      '14120F 1F1C18 29251F 25211C 38332B F4EFE4 E9E3D6 BDB5A5 968D7E 3F6152 3E382E 2E2A23 E8A08F 93B4DE DB8D7E 82A3CB 9DBCE2 8CBF93 DDAE66 E58773 BBA7D8 7FBDB4 DB9BB8 252C36 27321F 3A301B 40261D 302839')]
   ];
 
   var saved = null, revision = null, colors = clone(C.current() || C.defaults()), base = clone(colors), pick = null, busy = false;
@@ -81,14 +102,14 @@
     }, 0);
   }
   function contrast(a, b) { var x = light(a), y = light(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
-  var NEED = { strong: 4.5, ink: 4.5, sub: 4.5, mute: 3, up: 4, down: 4 };
+  var NEED = { strong: 4.5, ink: 4.5, sub: 4.5, mute: 3, up: 4, down: 4, link: 4, ok: 4, warn: 4, bad: 4, violet: 4, teal: 4, pink: 4 };
   function faint(mode, key) { return NEED[key] && contrast(colors[mode][key], colors[mode].card) < NEED[key]; }
 
   /* ── 화면 ── */
   function swatch(mode, key) {
     var s = slot(key);
     if (!colors[mode][key]) return '<div class="cs-none"><b>' + s[1] + '</b><span>다크는 ' + (key === 'barUp' ? '상승' : '하락') + ' 숫자 색을 씁니다</span></div>';
-    return '<button type="button" class="cs-swatch" data-mode="' + mode + '" data-key="' + key + '" aria-pressed="false"><canvas></canvas><b>' + s[1] + '</b><span class="cs-hex"></span><em></em></button>';
+    return '<button type="button" class="cs-swatch" data-mode="' + mode + '" data-key="' + key + '" aria-haspopup="dialog"><canvas></canvas><b>' + s[1] + '</b><span class="cs-hex"></span><em></em></button>';
   }
   root.innerHTML =
     '<section class="cs-start" aria-labelledby="cs-start-title"><h2 id="cs-start-title">시작 색 고르기</h2><div class="cs-presets">' + PRESETS.map(function (p, i) {
@@ -100,9 +121,13 @@
       return '<section class="cs-mode is-' + m[0] + '" aria-label="' + m[1] + '"><h2>' + m[1] + '</h2><canvas class="cs-scene" data-scene="' + m[0] + '" role="img" aria-label="' + m[1] + ' 색으로 칠한 화면 그림"></canvas>'
         + GROUPS.map(function (g) { return '<h3>' + g[0] + '</h3><div class="cs-grid">' + g[1].split(' ').map(function (k) { return swatch(m[0], k); }).join('') + '</div>'; }).join('') + '</section>';
     }).join('') + '</div>'
-    + '<div class="cs-bar"><form class="cs-edit" hidden><b class="cs-name"></b><input type="color" aria-label="색 고르기"><input type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="색 번호">'
-    + '<button type="button" data-step="8">밝게</button><button type="button" data-step="-8">어둡게</button><button type="button" data-undo>이 색 되돌리기</button></form>'
-    + '<div class="cs-actions"><span class="cs-status" role="status">저장된 색을 확인하는 중입니다.</span><button type="button" data-cancel disabled>변경 취소</button><button type="button" data-original disabled>통일 전으로</button><button type="button" class="cs-save" data-save disabled>전체 적용</button></div></div>';
+    + '<div class="cs-bar"><div class="cs-actions"><span class="cs-status" role="status">저장된 색을 확인하는 중입니다.</span><button type="button" data-cancel disabled>변경 취소</button><button type="button" data-original disabled>기본 색으로</button><button type="button" class="cs-save" data-save disabled>전체 적용</button></div></div>'
+    + '<dialog class="cs-where" aria-labelledby="cs-where-title"><header><div><h2 id="cs-where-title"></h2><p class="cs-about"></p></div><button type="button" data-close>닫기</button></header>'
+    + '<div class="cs-pages" role="group" aria-label="화면 고르기"></div>'
+    + '<div class="cs-stage"><p class="cs-wait"></p><i class="cs-ring" hidden></i></div>'
+    + '<div class="cs-spots"><button type="button" data-spot="-1" disabled>이전</button><span role="status"></span><button type="button" data-spot="1" disabled>다음</button></div>'
+    + '<form class="cs-edit"><input type="color" aria-label="색 고르기"><input type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="색 번호">'
+    + '<button type="button" data-step="8">밝게</button><button type="button" data-step="-8">어둡게</button><button type="button" data-undo>되돌리기</button></form></dialog>';
 
   function label(button) {
     var mode = button.getAttribute('data-mode'), key = button.getAttribute('data-key');
@@ -120,7 +145,7 @@
   }
   function idle() {
     status(revision === null ? '저장된 색을 확인하지 못했습니다. 새로고침하세요.' : dirty() ? '이 브라우저에서만 보입니다. 다른 화면도 둘러보세요.'
-      : saved ? '모든 방문자에게 적용된 색입니다.' : '아직 통일 전입니다. 시작 색을 고르거나 붓 자국을 누르세요.');
+      : saved ? '모든 방문자에게 적용된 색입니다.' : '아직 저장한 색이 없어 기본 색을 씁니다. 붓 자국을 누르면 쓰이는 곳이 보입니다.');
     controls();
   }
   function changed() {
@@ -130,10 +155,9 @@
   }
   function editor() {
     var form = $('.cs-edit');
-    form.hidden = !pick;
-    all('.cs-swatch').forEach(function (b) { b.setAttribute('aria-pressed', String(!!pick && b.getAttribute('data-mode') === pick.mode && b.getAttribute('data-key') === pick.key)); });
     if (!pick) return;
-    form.querySelector('.cs-name').textContent = (pick.mode === 'light' ? '라이트 ' : '다크 ') + slot(pick.key)[1];
+    $('#cs-where-title').textContent = (pick.mode === 'light' ? '라이트 ' : '다크 ') + slot(pick.key)[1];
+    $('.cs-about').textContent = ABOUT[pick.key] + (faint(pick.mode, pick.key) ? '. 지금 색은 카드 위에서 흐리게 보입니다.' : '');
     form.querySelector('[type=color]').value = colors[pick.mode][pick.key].toLowerCase();
     form.querySelector('[type=text]').value = colors[pick.mode][pick.key].toUpperCase();
   }
@@ -144,26 +168,211 @@
     var form = $('.cs-edit');
     form.querySelector('[type=color]').value = hex.toLowerCase();
     if (!typing) form.querySelector('[type=text]').value = hex.toUpperCase();
+    $('.cs-about').textContent = ABOUT[pick.key] + (faint(pick.mode, pick.key) ? '. 지금 색은 카드 위에서 흐리게 보입니다.' : '');
     changed();
+    if (view) dress(view.contentWindow, shown());
   }
-  // base: 마지막으로 고른 시작 색 또는 저장된 색. '이 색 되돌리기'가 돌아갈 자리다.
+  // base: 마지막으로 고른 시작 색 또는 저장된 색. '되돌리기'가 돌아갈 자리다.
+
+  /* ── 쓰이는 곳 모달 ── */
+  var view = null, spots = [], at = 0, timer2 = 0, visit = 0;
+  function shown() { return saved || dirty() ? colors : null; }
+  // 화면(또는 이야기 글) 안에 색을 입힌다. null이면 그 화면의 원래 색이다.
+  function dress(win, next) {
+    if (win.NineColors) { win.NineColors.apply(next); return; }
+    [['light', '--nc-'], ['dark', '--nd-']].forEach(function (m) {
+      C.slots.forEach(function (s) {
+        var value = next && next[m[0]][s[0]], style = win.document.documentElement.style;
+        if (value) style.setProperty(m[1] + s[0], value); else style.removeProperty(m[1] + s[0]);
+      });
+    });
+  }
+  /* scan:start - 이 색 자리에만 표식 색을 잠깐 넣고, 실제로 그 색이 된 곳을 찾는다. 화면이 바뀌어도 목록을 따로 고칠 필요가 없다. */
+  function scan(win, mode, key, now, all, dress) {
+    var doc = win.document, probe = JSON.parse(JSON.stringify(now || all)), still = doc.createElement('style'), found = [], seen = {};
+    probe[mode][key] = '#01FE02';
+    var mark = /rgba?\(1, (?:254|203), 2\b/;
+    still.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
+    doc.head.appendChild(still);
+    dress(win, probe);
+    Array.prototype.forEach.call(doc.body.querySelectorAll('*'), function (el) {
+      if (/^(SCRIPT|STYLE|IFRAME|INS|OPTION)$/.test(el.tagName) || el.closest('ins, #nine-color-draft')) return;
+      if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+      var box = el.getBoundingClientRect(), css = win.getComputedStyle(el), kind = '';
+      if (box.width < 3 && box.height < 3) return;
+      var svg = el.namespaceURI === 'http://www.w3.org/2000/svg';
+      var text = Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); }) || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+      if (text && mark.test(svg ? css.fill : css.color)) kind = '글자';
+      else if (svg) { if (!/^(svg|g|defs)$/.test(el.tagName) && (mark.test(css.fill) || mark.test(css.stroke))) kind = '그림'; }
+      else if (mark.test(css.backgroundColor) || mark.test(css.backgroundImage)) kind = '바탕';
+      else if (['Top', 'Right', 'Bottom', 'Left'].some(function (side) { return parseFloat(css['border' + side + 'Width']) && css['border' + side + 'Style'] !== 'none' && mark.test(css['border' + side + 'Color']); })) kind = '테두리';
+      if (!kind) return;
+      // 표의 줄처럼 같은 모양이 되풀이되면 한 곳만 보여 준다.
+      var name = kind + el.tagName + (el.getAttribute('class') || '') + '<' + ((el.parentNode.getAttribute && el.parentNode.getAttribute('class')) || '');
+      if (seen[name]) { seen[name].count++; return; }
+      found.push(seen[name] = { el: el, kind: kind, name: name, count: 1 });
+    });
+    dress(win, now);
+    still.remove();
+    return found;
+  }
+  /* scan:end */
+  function ring() {
+    var el = $('.cs-ring'), spot = spots[at], stage = $('.cs-stage');
+    if (!view || !spot) { el.hidden = true; return; }
+    if (!spot.el.isConnected) { el.hidden = true; clearTimeout(timer2); timer2 = setTimeout(look, 300, visit, 9, spots.length); return; }   // 시세가 바뀌며 다시 그려진 자리
+    // 사이트는 PC에서 화면 배율(zoom)을 쓰므로 실제로 보이는 크기의 비율로 맞춘다.
+    var box = spot.el.getBoundingClientRect(), frame = view.getBoundingClientRect(), outer = stage.getBoundingClientRect();
+    var inner = frame.width / view.contentWindow.innerWidth, zoom = outer.width / stage.offsetWidth, pad = 5;
+    el.hidden = false;
+    el.style.left = ((frame.left - outer.left + box.left * inner) / zoom - pad) + 'px';
+    el.style.top = ((frame.top - outer.top + box.top * inner) / zoom - pad) + 'px';
+    el.style.width = (box.width * inner / zoom + pad * 2) + 'px';
+    el.style.height = (box.height * inner / zoom + pad * 2) + 'px';
+  }
+  // 가까운 제목을 찾아 화면의 어느 부분인지 알려 준다.
+  function near(el, own) {
+    for (var p = el.parentNode, i = 0; p && p.querySelector && i < 9; p = p.parentNode, i++) {
+      var h = p.querySelector('h1, h2, h3, h4, [class*="title"]'), t = h && h.textContent.replace(/\s+/g, ' ').trim();
+      if (t && t !== own && t.length < 30) return t.replace(/[▾▼▸]$/, '') + ' - ';
+    }
+    return '';
+  }
+  function show(move) {
+    var spot = spots[at], out = $('.cs-spots span');
+    all('[data-spot]').forEach(function (b) { b.disabled = spots.length < 2; });
+    if (!spot) { ring(); return; }
+    var words = (spot.el.textContent || '').replace(/\s+/g, ' ').trim();
+    out.textContent = (at + 1) + ' / ' + spots.length + '곳. ' + (near(spot.el, words) || '') + spot.kind + (words && words.length < 40 ? ' "' + words.slice(0, 24) + '"' : '') + (spot.count > 1 ? ' 외 같은 모양 ' + (spot.count - 1) + '개' : '');
+    if (move) spot.el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    ring();
+  }
+  function look(turn, tries, last) {
+    if (turn !== visit || !view) return;
+    var win = view.contentWindow, keep = spots[at] && spots[at].name;
+    win.document.documentElement.classList.toggle('dark', pick.mode === 'dark');
+    spots = scan(win, pick.mode, pick.key, shown(), colors, dress);
+    // 차트 봉은 캔버스에 그려져 색을 읽을 수 없으므로 차트 자체를 가리킨다.
+    if (/^candle/.test(pick.key)) win.document.querySelectorAll('canvas').forEach(function (c) { if (!spots.length && c.getBoundingClientRect().height > 180) spots.push({ el: c, kind: '차트 봉', name: 'canvas', count: 1 }); });
+    var index = spots.findIndex(function (s) { return s.name === keep; });
+    at = Math.max(0, index);
+    $('.cs-wait').hidden = true;
+    if (spots.length) show(index < 0 || tries < 2);
+    else { ring(); all('[data-spot]').forEach(function (b) { b.disabled = true; }); $('.cs-spots span').textContent = tries < 6 ? '이 화면에서 찾는 중입니다.' : '이 화면에는 지금 이 색이 보이지 않습니다. 다른 화면을 골라 보세요.'; }
+    // 시세와 표가 늦게 붙으므로 개수가 멈출 때까지 다시 찾는다.
+    if (tries < 6 || (tries < 10 && spots.length !== last)) timer2 = setTimeout(function () { look(turn, tries + 1, spots.length); }, 1500);
+  }
+  // 이야기 글은 다른 주소(GitHub Pages)에 있어 안을 볼 수 없다. 글과 스타일을 받아 이 창 안에서 다시 그린다.
+  function story(name, mode) {
+    var base = ((global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'learn/';
+    function text(url) { return global.fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }); }
+    return text(base + name + '.html').then(function (html) {
+      var doc = new global.DOMParser().parseFromString(html, 'text/html'), tag = doc.createElement('base');
+      doc.querySelectorAll('script').forEach(function (s) { s.remove(); });
+      tag.href = base; doc.head.insertBefore(tag, doc.head.firstChild);
+      return Promise.all(Array.prototype.map.call(doc.querySelectorAll('link[rel="stylesheet"]'), function (link) {
+        var href = new URL(link.getAttribute('href'), base).href;
+        if (href.indexOf(base.replace(/learn\/$/, '')) !== 0) return null;
+        return text(href).then(function (css) {
+          var style = doc.createElement('style');
+          style.textContent = css.replace(/url\((['"]?)(?!data:|https?:|#)([^'")]+)\1\)/g, function (m, q, path) { return 'url("' + new URL(path, href).href + '")'; })
+            .replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g, function (m, want) { return want === mode ? '(min-width: 0px)' : '(max-width: 0px)'; });
+          link.replaceWith(style);
+        });
+      })).then(function () { return '<!DOCTYPE html>' + doc.documentElement.outerHTML; });
+    });
+  }
+  function sample(mode) {
+    var p = mode === 'light' ? '--nc-' : '--nd-', set = C.defaults()[mode];
+    function v(key) { return 'var(' + p + (set[key] ? key : key === 'barUp' ? 'up' : 'down') + ',' + (set[key] || set[key === 'barUp' ? 'up' : 'down']) + ')'; }
+    function tag(text, ink, bg) { return '<span style="color:' + v(ink) + ';background:' + v(bg) + '">' + text + '</span>'; }
+    function candle(key, x, y, h) { return '<path d="M' + x + ' ' + (y - 16) + 'v' + (h + 32) + '" stroke="' + v(key) + '" stroke-width="3"/><rect x="' + (x - 12) + '" y="' + y + '" width="24" height="' + h + '" style="fill:' + v(key) + '"/>'; }
+    return '<!DOCTYPE html><html lang="ko"><style>body{margin:0;padding:28px;background:' + v('page') + ';color:' + v('ink') + ';font:18px/1.6 sans-serif}section{padding:20px 24px;margin-bottom:20px;border:1px solid ' + v('line')
+      + ';border-radius:16px;background:' + v('card') + '}h2{margin:0 0 12px;font-size:20px;color:' + v('strong') + '}span{display:inline-block;margin:4px 8px 4px 0;padding:4px 12px;border-radius:8px}i{display:block;height:22px;margin:8px 0;border-radius:4px}</style><body>'
+      + '<section><h2>상태와 링크</h2>' + tag('정상 수신', 'ok', 'okBg') + tag('20분 지연', 'warn', 'warnBg') + tag('연결 오류', 'bad', 'badBg') + tag('자세히 보기', 'link', 'infoBg') + '</section>'
+      + '<section><h2>분류</h2>' + tag('공시', 'violet', 'violetBg') + tag('리포트', 'teal', 'okBg') + tag('이벤트', 'pink', 'badBg') + '</section>'
+      + '<section><h2>막대그래프</h2><i style="width:62%;background:' + v('barUp') + '"></i><i style="width:38%;background:' + v('barDown') + '"></i></section>'
+      + '<section><h2>차트 봉</h2><svg width="320" height="170" role="img" aria-label="오른 봉과 내린 봉">' + candle('candleUp', 40, 60, 70) + candle('candleUp', 90, 36, 62) + candle('candleDown', 140, 40, 48) + candle('candleDown', 190, 66, 60) + candle('candleUp', 240, 30, 84) + '</svg></section>'
+      + '<section><h2>선택과 강조</h2><span style="color:#fff;background:' + v('accent') + '">주요 버튼</span>' + tag('선택한 칸', 'strong', 'select') + tag('마우스를 올린 칸', 'sub', 'hover') + tag('안쪽 상자', 'mute', 'inner') + '</section></body></html>';
+  }
+  function size() {
+    if (!view) return;
+    var stage = $('.cs-stage'), wide = stage.offsetWidth > 720 ? 1280 : 390, scale = stage.offsetWidth / wide;
+    view.style.width = wide + 'px'; view.style.height = stage.offsetHeight / scale + 'px'; view.style.transform = 'scale(' + scale + ')';
+    ring();
+  }
+  function leave() { visit++; clearTimeout(timer2); if (view) view.remove(); view = null; spots = []; at = 0; $('.cs-ring').hidden = true; }
+  function go(index) {
+    leave();
+    var turn = visit, page = PAGES[index], frame = d.createElement('iframe'), wait = $('.cs-wait');
+    all('[data-page]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-page') === index)); });
+    wait.hidden = false; wait.textContent = page[0] + ' 화면을 여는 중입니다.';
+    $('.cs-spots span').textContent = ''; all('[data-spot]').forEach(function (b) { b.disabled = true; });
+    frame.title = page[0] + ' 화면 미리보기'; frame.tabIndex = -1;
+    // load는 광고까지 기다리므로 본문이 준비되면 바로 시작한다.
+    function ready() {
+      if (turn !== visit) return;
+      var win = frame.contentWindow, doc = win && win.document, style;
+      if (!doc || !doc.body || doc.readyState === 'loading' || doc.URL === 'about:blank') { timer2 = setTimeout(ready, 150); return; }
+      style = doc.createElement('style');
+      style.textContent = '#nine-color-draft{display:none!important}';
+      doc.head.appendChild(style);
+      // 보기 전용: 안쪽 버튼과 링크는 눌리지 않고 스크롤만 된다.
+      ['click', 'submit', 'pointerdown', 'mousedown', 'keydown'].forEach(function (type) { win.addEventListener(type, function (e) { e.preventDefault(); e.stopImmediatePropagation(); }, true); });
+      win.addEventListener('scroll', ring, true);
+      look(turn, 0, -1);
+    }
+    function put() { view = frame; $('.cs-stage').insertBefore(frame, $('.cs-ring')); size(); ready(); }
+    if (page[1].charAt(0) === '/') { frame.src = page[1]; put(); return; }
+    (page[1] === 'sample:' ? Promise.resolve(sample(pick.mode)) : story(page[1].slice(6), pick.mode)).then(function (html) { if (turn === visit) { frame.srcdoc = html; put(); } })
+      .catch(function () { if (turn === visit) wait.textContent = '이야기 글을 불러오지 못했습니다. 다른 화면을 골라 보세요.'; });
+  }
+  function open(mode, key) {
+    pick = { mode: mode, key: key };
+    var order = (FIRST[key] || []).slice(), box = $('.cs-where');
+    PAGES.forEach(function (p, i) { if (order.indexOf(i) < 0) order.push(i); });
+    $('.cs-pages').innerHTML = order.map(function (i) { return '<button type="button" data-page="' + i + '" aria-pressed="false">' + PAGES[i][0] + '</button>'; }).join('');
+    editor(); box.showModal(); $('.cs-pages').scrollLeft = 0;
+    d.documentElement.style.overflow = 'hidden';
+    go(order[0]);
+  }
+  // 닫기 버튼은 바로 정리하고, Esc로 닫은 경우는 close 이벤트가 정리한다. 이벤트가 늦게 와도 그사이 다시 연 모달은 건드리지 않는다.
+  function shut() {
+    if ($('.cs-where').open || !pick) return;
+    leave(); d.documentElement.style.overflow = '';
+    var b = $('.cs-swatch[data-mode="' + pick.mode + '"][data-key="' + pick.key + '"]');
+    pick = null; if (b) b.focus();
+  }
+  function close() { $('.cs-where').close(); shut(); }
+  $('.cs-where').addEventListener('close', shut);
+  $('.cs-where').addEventListener('click', function (event) { if (event.target === event.currentTarget) close(); });
+  global.addEventListener('resize', size);
+
   function reset(next) { colors = clone(next); base = clone(next); draw(); editor(); }
 
   root.addEventListener('click', function (event) {
     var b = event.target.closest('button');
     if (!b || !root.contains(b)) return;
-    if (b.hasAttribute('data-key')) { pick = { mode: b.getAttribute('data-mode'), key: b.getAttribute('data-key') }; editor(); }
+    if (b.hasAttribute('data-key')) open(b.getAttribute('data-mode'), b.getAttribute('data-key'));
+    else if (b.hasAttribute('data-page')) go(+b.getAttribute('data-page'));
+    else if (b.hasAttribute('data-spot')) { at = (at + +b.getAttribute('data-spot') + spots.length) % spots.length; show(true); }
+    else if (b.hasAttribute('data-close')) close();
     else if (b.hasAttribute('data-preset')) { reset(PRESETS[+b.getAttribute('data-preset')][2]); changed(); }
     else if (b.hasAttribute('data-step')) {
       var hex = colors[pick.mode][pick.key], step = +b.getAttribute('data-step');
       set('#' + [1, 3, 5].map(function (i) { return ('0' + Math.max(0, Math.min(255, parseInt(hex.substr(i, 2), 16) + step)).toString(16)).slice(-2); }).join(''));
-    } else if (b.hasAttribute('data-undo')) set(base[pick.mode][pick.key]);
+    } else if (b.hasAttribute('data-undo')) {
+      set(base[pick.mode][pick.key]);
+      if (!saved && same(colors, C.defaults())) { C.draft(null); idle(); }   // 저장한 색도 바꾼 색도 없는 처음 상태
+    }
     else if (b.hasAttribute('data-cancel')) { C.draft(null); reset(saved || C.defaults()); idle(); }
     else if (b.hasAttribute('data-save')) send(colors);
-    else if (b.hasAttribute('data-original') && global.confirm('저장한 색을 지우고 통일하기 전 색으로 돌아갈까요? 모든 방문자에게 바로 적용됩니다.')) send(null);
+    else if (b.hasAttribute('data-original') && global.confirm('저장한 색을 지우고 사이트 기본 색으로 돌아갈까요? 모든 방문자에게 바로 적용됩니다.')) send(null);
   });
   $('.cs-edit').addEventListener('submit', function (event) { event.preventDefault(); });
   $('.cs-edit [type=color]').addEventListener('input', function (event) { set(event.target.value); });
+  // 차트는 처음 그릴 때 봉 색을 읽으므로 색을 정한 뒤 화면을 다시 연다.
+  $('.cs-edit').addEventListener('change', function () { if (view && /^candle/.test(pick.key) && view.src) go(+$('[data-page][aria-pressed="true"]').getAttribute('data-page')); });
   $('.cs-edit [type=text]').addEventListener('input', function (event) {
     var m = /^#?([0-9a-f]{6})$/i.exec(event.target.value.trim());
     event.target.setAttribute('aria-invalid', String(!m));
@@ -171,7 +380,7 @@
   });
 
   /* ── 저장 ── */
-  function take(data) { saved = C.valid(data.colors) ? clone(data.colors) : null; revision = data.revision; }
+  function take(data) { var full = C.complete(data.colors); saved = C.valid(full) ? clone(full) : null; revision = data.revision; }
   function send(next) {
     busy = true; controls(); status('저장하는 중입니다.');
     global.NineHttp.json(C.url, { private: true, retries: 0, fetchOptions: { method: 'PUT', credentials: 'include', cache: 'no-store',

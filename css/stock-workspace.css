@@ -47,7 +47,7 @@ html.ssw-page .post-single:has(#stock-search.ss-workspace) .post-single-header {
   border: 1px solid var(--ui-rule);
   border-radius: 12px;
   background: var(--ui-surface);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, .14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
 }
 #stock-search.ss-workspace .ssw-drawer[hidden] { display: none; }
 #stock-search.ss-workspace .ssw-drawer h4 { margin: 0 0 6px; color: var(--ui-muted); font-size: 13px; font-weight: 600; }
@@ -128,8 +128,8 @@ html.access-admin #stock-search.ss-workspace .ss-order-actions + .ss-analysis-li
 /* 시가·고가·저가 아래 전일 대비·거래량: 같은 .ss-session 표기를 그대로 쓴다. */
 /* 같은 3칸 격자에서 거래량은 숫자가 길어 두 칸을 쓴다(줄바꿈 방지). */
 #stock-search.ss-workspace .ss-panel-left > .ssw-session-extra .ss-session-values div:last-child { grid-column: span 2; }
-#stock-search.ss-workspace .ssw-session-extra b.up { color: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-session-extra b.down { color: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-session-extra b.up { color: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-session-extra b.down { color: var(--num-down, #1261C4); }
 html.dark #stock-search.ss-workspace .ssw-session-extra b.up { color: var(--dk-up) !important; }
 html.dark #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--dk-down) !important; }
 /* 2026-12-20: 종목정보는 종목분석 기업정보 탭으로 통합 - 서랍 DOM은 남기고 숨긴다 */
@@ -174,14 +174,14 @@ html.dark #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--dk
 #stock-search.ss-workspace .ssw-table :is(th, td) { padding: 7px 4px; border-bottom: 1px solid var(--ui-rule); font-size: 13px; text-align: right; white-space: nowrap; }
 #stock-search.ss-workspace .ssw-table thead th { color: var(--ui-muted); font-weight: 500; white-space: normal; word-break: keep-all; }
 #stock-search.ss-workspace .ssw-table :is(th:first-child, td:first-child) { text-align: left; font-weight: 500; }
-#stock-search.ss-workspace :is(.ssw-facts dd, .ssw-facts small, .ssw-table td, .ssw-streaks span, .ssw-flow-name small, .ssw-flow-val b).up { color: var(--num-up, #d92d20); }
-#stock-search.ss-workspace :is(.ssw-facts dd, .ssw-facts small, .ssw-table td, .ssw-streaks span, .ssw-flow-name small, .ssw-flow-val b).down { color: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace :is(.ssw-facts dd, .ssw-facts small, .ssw-table td, .ssw-streaks span, .ssw-flow-name small, .ssw-flow-val b).up { color: var(--num-up, #C8372D); }
+#stock-search.ss-workspace :is(.ssw-facts dd, .ssw-facts small, .ssw-table td, .ssw-streaks span, .ssw-flow-name small, .ssw-flow-val b).down { color: var(--num-down, #1261C4); }
 #stock-search.ss-workspace .ssw-error { color: var(--ui-ink); }
 /* 수급 탭(2026-11-13): 기간 선택 → 주체별 0 기준 막대 → 연속·전환 → 외국인 보유율 → 10거래일 열지도.
    막대·열지도 채움은 OHLC 채움 토큰(--chart-ohlc-fill-up/down), 숫자는 기존 상승 빨강·하락 파랑. */
 #stock-search.ss-workspace .ssw-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 10px; background: var(--ui-rule); }
 #stock-search.ss-workspace .ssw-seg button { min-height: 32px; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); font-size: 13px; font-weight: 500; cursor: pointer; }
-#stock-search.ss-workspace .ssw-seg button[aria-pressed="true"] { background: var(--ui-surface); color: var(--ui-ink); font-weight: 700; box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+#stock-search.ss-workspace .ssw-seg button[aria-pressed="true"] { background: var(--ui-surface); color: var(--ui-ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .14); }
 #stock-search.ss-workspace .ssw-seg button:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: 1px; }
 #stock-search.ss-workspace .ssw-flow-rows { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
 #stock-search.ss-workspace .ssw-flow-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 92px; align-items: center; gap: 10px; }
@@ -191,8 +191,8 @@ html.dark #stock-search.ss-workspace .ssw-session-extra b.down { color: var(--dk
 #stock-search.ss-workspace .ssw-flow-bar { position: relative; height: 18px; border-radius: 4px; background: color-mix(in srgb, var(--ui-rule) 45%, transparent); }
 #stock-search.ss-workspace .ssw-flow-bar::after { content: ''; position: absolute; top: -3px; bottom: -3px; left: 50%; width: 1px; background: var(--ui-muted); opacity: .5; }
 #stock-search.ss-workspace .ssw-flow-bar i { position: absolute; top: 0; bottom: 0; }
-#stock-search.ss-workspace .ssw-flow-bar i.up { left: 50%; border-radius: 0 4px 4px 0; background: var(--chart-ohlc-fill-up, #E88D86); }
-#stock-search.ss-workspace .ssw-flow-bar i.down { right: 50%; border-radius: 4px 0 0 4px; background: var(--chart-ohlc-fill-down, #79A7DE); }
+#stock-search.ss-workspace .ssw-flow-bar i.up { left: 50%; border-radius: 0 4px 4px 0; background: var(--chart-ohlc-fill-up, #E8A39E); }
+#stock-search.ss-workspace .ssw-flow-bar i.down { right: 50%; border-radius: 4px 0 0 4px; background: var(--chart-ohlc-fill-down, #86AEE1); }
 #stock-search.ss-workspace .ssw-flow-val { display: grid; text-align: right; line-height: 1.3; font-variant-numeric: tabular-nums; }
 #stock-search.ss-workspace .ssw-flow-val b { font-size: 14px; font-weight: 700; white-space: nowrap; }
 #stock-search.ss-workspace .ssw-flow-val small { color: var(--ui-muted); font-size: 11px; white-space: nowrap; }
@@ -305,7 +305,7 @@ html.dark #stock-search.ss-workspace :is(.ssw-sub, .ssw-more, .ssw-co-industry) 
     width: min(360px, 92vw);
     border-radius: 0;
     border-width: 0 1px;
-    box-shadow: -8px 0 24px rgba(15, 23, 42, .12);
+    box-shadow: -8px 0 24px rgba(0, 0, 0, .14);
   }
 }
 
@@ -327,28 +327,28 @@ html.dark #stock-search.ss-workspace :is(.ssw-sub, .ssw-more, .ssw-co-industry) 
 #stock-search.ss-workspace .ssw-flow-main { display: grid; grid-template-columns: 24px auto; grid-template-rows: auto auto; align-items: center; gap: 6px 12px; }
 #stock-search.ss-workspace .ssw-flow-candle { grid-row: 1 / 3; }
 #stock-search.ss-workspace .ssw-flow-candle line { stroke-width: 1.6; }
-#stock-search.ss-workspace .ssw-flow-candle.up line { stroke: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-flow-candle.up rect { fill: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-flow-candle.down line { stroke: var(--num-down, #1d5fd1); }
-#stock-search.ss-workspace .ssw-flow-candle.down rect { fill: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-flow-candle.up line { stroke: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-flow-candle.up rect { fill: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-flow-candle.down line { stroke: var(--num-down, #1261C4); }
+#stock-search.ss-workspace .ssw-flow-candle.down rect { fill: var(--num-down, #1261C4); }
 #stock-search.ss-workspace .ssw-flow-verdict { display: grid; gap: 1px; line-height: 1.3; }
 #stock-search.ss-workspace .ssw-flow-title { color: var(--ui-muted); font-size: 12px; font-weight: 600; }
 #stock-search.ss-workspace .ssw-flow-label { font-size: 20px; font-weight: 800; white-space: nowrap; }
-#stock-search.ss-workspace .ssw-flow-label.up { color: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-flow-label.down { color: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-flow-label.up { color: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-flow-label.down { color: var(--num-down, #1261C4); }
 #stock-search.ss-workspace .ssw-flow-label.flat { color: var(--ui-ink); }
 #stock-search.ss-workspace .ssw-flow-pattern { color: var(--ui-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 #stock-search.ss-workspace .ssw-flow-meter { position: relative; grid-column: 2; height: 6px; min-width: 160px; border-radius: 999px; background: color-mix(in srgb, var(--ui-rule) 55%, transparent); }
 #stock-search.ss-workspace .ssw-flow-meter::after { content: ''; position: absolute; top: -3px; bottom: -3px; left: 50%; width: 1px; background: var(--ui-muted); }
 #stock-search.ss-workspace .ssw-flow-meter i { position: absolute; top: 0; bottom: 0; }
-#stock-search.ss-workspace .ssw-flow-meter i.up { left: 50%; border-radius: 0 999px 999px 0; background: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-flow-meter i.down { right: 50%; border-radius: 999px 0 0 999px; background: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-flow-meter i.up { left: 50%; border-radius: 0 999px 999px 0; background: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-flow-meter i.down { right: 50%; border-radius: 999px 0 0 999px; background: var(--num-down, #1261C4); }
 #stock-search.ss-workspace .ssw-flow-reasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 #stock-search.ss-workspace .ssw-flow-reasons li { display: grid; gap: 2px; min-width: 0; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--ui-rule) 30%, transparent); line-height: 1.35; }
 #stock-search.ss-workspace .ssw-flow-reasons span { color: var(--ui-muted); font-size: 11px; }
 #stock-search.ss-workspace .ssw-flow-reasons b { font-size: 13px; font-weight: 600; }
-#stock-search.ss-workspace .ssw-flow-reasons b.up { color: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-flow-reasons b.down { color: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-flow-reasons b.up { color: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-flow-reasons b.down { color: var(--num-down, #1261C4); }
 #stock-search.ss-workspace .ssw-flow-note { grid-column: 1 / -1; margin: 0; color: var(--ui-muted); font-size: 11px; }
 @media (max-width: 1099px) {
   #stock-search.ss-workspace .ssw-flow { grid-template-columns: minmax(0, 1fr); }
@@ -368,11 +368,11 @@ html.dark #stock-search.ss-workspace .ssw-flow-label.flat { color: var(--dk-text
 #stock-search.ss-workspace .ssw-range { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 #stock-search.ss-workspace .ssw-range-label { color: var(--ui-muted); font-size: 12px; }
 #stock-search.ss-workspace .ssw-range b { font-weight: 600; }
-#stock-search.ss-workspace .ssw-range b.up { color: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-range b.down { color: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-range b.up { color: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-range b.down { color: var(--num-down, #1261C4); }
 #stock-search.ss-workspace .ssw-range small { font-size: 12px; }
-#stock-search.ss-workspace .ssw-range small.up { color: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-range small.down { color: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-range small.up { color: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-range small.down { color: var(--num-down, #1261C4); }
 #stock-search.ss-workspace .ssw-range-track { position: relative; width: 72px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ui-rule) 80%, transparent); }
 #stock-search.ss-workspace .ssw-range-track i { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--ui-ink); }
 html.dark #stock-search.ss-workspace .ssw-head-stats { border-color: var(--dk-line); }
@@ -479,8 +479,8 @@ html.dark #stock-search.ss-workspace .ss-panel-left > .ssw-session-extra { borde
 #stock-search.ss-workspace .ssw-flow-reasons > div { display: grid; gap: 2px; min-width: 0; padding: 2px 16px; border-left: 1px solid var(--ui-rule); line-height: 1.35; }
 #stock-search.ss-workspace .ssw-flow-reasons dt { color: var(--ui-muted); font-size: 11px; }
 #stock-search.ss-workspace .ssw-flow-reasons dd { margin: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#stock-search.ss-workspace .ssw-flow-reasons dd.up { color: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-flow-reasons dd.down { color: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-flow-reasons dd.up { color: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-flow-reasons dd.down { color: var(--num-down, #1261C4); }
 #stock-search.ss-workspace .ssw-flow-info { align-self: center; color: var(--ui-muted); font-size: 12px; white-space: nowrap; cursor: help; }
 html.dark #stock-search.ss-workspace .ssw-flow-reasons > div { border-color: var(--dk-line); }
 html.dark #stock-search.ss-workspace :is(.ssw-flow-reasons dt, .ssw-flow-score, .ssw-flow-info) { color: var(--dk-mute); }
@@ -586,8 +586,8 @@ html.dark #stock-search.ss-workspace .ss-panel-left > .ssw-head-stats { border-c
 #stock-search.ss-workspace .ssw-flow-trend { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 10px; grid-column: 1 / -1; padding-bottom: 8px; border-bottom: 1px solid var(--ui-rule); }
 #stock-search.ss-workspace .ssw-flow-trend b { font-size: 18px; font-weight: 800; }
 #stock-search.ss-workspace .ssw-flow-trend small { grid-column: 1 / -1; color: var(--ui-muted); font-size: 12px; line-height: 1.4; }
-#stock-search.ss-workspace .ssw-flow-trend.is-up b, #stock-search.ss-workspace .ssw-flow-trend.is-rebound b { color: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-flow-trend.is-down b, #stock-search.ss-workspace .ssw-flow-trend.is-pullback b { color: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-flow-trend.is-up b, #stock-search.ss-workspace .ssw-flow-trend.is-rebound b { color: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-flow-trend.is-down b, #stock-search.ss-workspace .ssw-flow-trend.is-pullback b { color: var(--num-down, #1261C4); }
 html.dark #stock-search.ss-workspace .ssw-flow-trend { border-color: var(--dk-line); }
 html.dark #stock-search.ss-workspace .ssw-flow-trend small { color: var(--dk-mute); }
 html.dark #stock-search.ss-workspace :is(.ssw-flow-trend.is-up, .ssw-flow-trend.is-rebound) b { color: var(--dk-up) !important; }
@@ -597,8 +597,8 @@ html.dark #stock-search.ss-workspace :is(.ssw-flow-trend.is-down, .ssw-flow-tren
 #stock-search.ss-workspace .ssw-vol { display: grid; gap: 5px; padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--ui-rule) 80%, transparent); }
 #stock-search.ss-workspace .ssw-vol-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 #stock-search.ss-workspace .ssw-vol-head small { font-size: 12px; white-space: nowrap; }
-#stock-search.ss-workspace .ssw-vol-head small.up { color: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-vol-head small.down { color: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-vol-head small.up { color: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-vol-head small.down { color: var(--num-down, #1261C4); }
 #stock-search.ss-workspace .ssw-vol-head .ssw-vol-avg { color: var(--ui-muted); }
 #stock-search.ss-workspace .ssw-vol-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) max-content; align-items: center; gap: 8px; }
 #stock-search.ss-workspace .ssw-vol-label { color: var(--ui-muted); font-size: 12px; }
@@ -606,8 +606,8 @@ html.dark #stock-search.ss-workspace :is(.ssw-flow-trend.is-down, .ssw-flow-tren
 #stock-search.ss-workspace .ssw-vol-track { position: relative; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ui-rule) 55%, transparent); }
 #stock-search.ss-workspace .ssw-vol-track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--ui-ink); transition: width .25s ease; }
 #stock-search.ss-workspace .ssw-vol-track i.prev { background: color-mix(in srgb, var(--ui-muted) 55%, transparent); }
-#stock-search.ss-workspace .ssw-vol-track i.today.up { background: var(--num-up, #d92d20); }
-#stock-search.ss-workspace .ssw-vol-track i.today.down { background: var(--num-down, #1d5fd1); }
+#stock-search.ss-workspace .ssw-vol-track i.today.up { background: var(--num-up, #C8372D); }
+#stock-search.ss-workspace .ssw-vol-track i.today.down { background: var(--num-down, #1261C4); }
 #stock-search.ss-workspace .ssw-vol-track em,
 #stock-search.ss-workspace .ssw-vol-note em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ui-ink); }
 #stock-search.ss-workspace .ssw-vol-note { position: relative; margin: 0; padding-left: 10px; color: var(--ui-muted); font-size: 11px; }

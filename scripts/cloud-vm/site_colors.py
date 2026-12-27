@@ -15,6 +15,8 @@ import snapshot_io
 STATE_PATH = os.environ.get('SITE_COLORS_PATH') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site_colors_state.json')
 _BOTH = ('page', 'card', 'inner', 'panel', 'line', 'strong', 'ink', 'sub', 'mute', 'accent', 'select', 'hover',
          'up', 'down', 'candleUp', 'candleDown')
+# 뒤에 더한 색. 이름이 늘어나기 전 화면이나 저장값에는 없을 수 있고, 없으면 화면이 기본값을 쓴다.
+_ADDED = ('link', 'ok', 'warn', 'bad', 'violet', 'teal', 'pink', 'infoBg', 'okBg', 'warnBg', 'badBg', 'violetBg')
 KEYS = {'light': _BOTH + ('barUp', 'barDown'), 'dark': _BOTH}   # 다크의 막대는 상승·하락 숫자 색을 그대로 쓴다
 HISTORY_LIMIT = 50
 _HEX = re.compile(r'#[0-9A-Fa-f]{6}')
@@ -34,11 +36,11 @@ def normalize(colors):
     result = {}
     for mode, keys in KEYS.items():
         values = colors[mode]
-        if not isinstance(values, dict) or set(values) != set(keys):
+        if not isinstance(values, dict) or set(values) - set(_ADDED) != set(keys):
             raise ValueError('색 항목이 맞지 않습니다.')
         if any(not isinstance(v, str) or not _HEX.fullmatch(v) for v in values.values()):
             raise ValueError('색 번호는 #RRGGBB 형식이어야 합니다.')
-        result[mode] = {key: values[key].upper() for key in keys}
+        result[mode] = {key: values[key].upper() for key in keys + _ADDED if key in values}
     return result
 
 

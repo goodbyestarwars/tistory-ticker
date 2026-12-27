@@ -305,7 +305,10 @@
     ['strong', '제목', '#1C2827', '#F5F5F4'], ['ink', '본문', '#273332', '#F5F5F4'], ['sub', '보조 글자', '#656A75', '#C4C5C7'], ['mute', '흐린 글자', '#8A8F98', '#9C9EA2'],
     ['accent', '강조, 주요 버튼', '#075759', '#26364A'], ['select', '선택된 칸', '#EEF4F1', '#3A3B3F'], ['hover', '마우스 올린 칸', '#F6F3EC', '#2B2C2F'],
     ['up', '상승 숫자', '#C8372D', '#E8A39E'], ['down', '하락 숫자', '#1261C4', '#86AEE1'], ['barUp', '상승 막대', '#E8A39E', null], ['barDown', '하락 막대', '#86AEE1', null],
-    ['candleUp', '상승 봉', '#E88D86', '#E88D86'], ['candleDown', '하락 봉', '#79A7DE', '#79A7DE']
+    ['candleUp', '상승 봉', '#E88D86', '#E88D86'], ['candleDown', '하락 봉', '#79A7DE', '#79A7DE'],
+    ['link', '링크, 파란 강조', '#2563EB', '#93C5FD'], ['ok', '정상, 완료', '#1A7F4B', '#5FCF8F'], ['warn', '주의', '#B45309', '#F0B35C'], ['bad', '이상, 오류', '#C0392B', '#F07A70'],
+    ['violet', '분류 보라', '#6D4FC4', '#B9A5F0'], ['teal', '분류 청록', '#0F766E', '#5CC4BC'], ['pink', '분류 분홍', '#B83280', '#E59ABF'],
+    ['infoBg', '파란 바탕', '#EAF2FE', '#1C2B44'], ['okBg', '초록 바탕', '#E6F4EA', '#20352A'], ['warnBg', '노란 바탕', '#FFF4D6', '#3A3018'], ['badBg', '붉은 바탕', '#FDE8E6', '#40231F'], ['violetBg', '보라 바탕', '#EEEBFB', '#2C2644']
   ];
   // 공통 토큰 ← 색 이름. 값 앞의 rgb:는 "r, g, b" 형식, deep:은 막대 위 글자용 진한 색.
   var TOKENS = {
@@ -322,6 +325,13 @@
   function defaults() {
     var out = { light: {}, dark: {} };
     SLOTS.forEach(function (s) { out.light[s[0]] = s[2]; if (s[3]) out.dark[s[0]] = s[3]; });
+    return out;
+  }
+  // 색 이름이 늘어나기 전에 저장한 값에는 새 색의 기본값을 채운다.
+  function complete(colors) {
+    if (!colors || !colors.light || !colors.dark) return colors;
+    var out = defaults();
+    ['light', 'dark'].forEach(function (mode) { Object.keys(out[mode]).forEach(function (key) { if (colors[mode][key]) out[mode][key] = colors[mode][key]; }); });
     return out;
   }
   // 저장소·서버 값은 모든 항목이 #RRGGBB일 때만 쓴다. 하나라도 어긋나면 원래 색으로 둔다.
@@ -351,6 +361,7 @@
   function apply(colors) {
     var text = css(colors), el = d.getElementById('nine-site-colors');
     active = text ? colors : null;
+    if (global.dispatchEvent && global.Event) global.dispatchEvent(new global.Event('ninecolors:change'));   // 이야기 창(js/story-page.js)이 받는다
     if (!text) { if (el) el.remove(); return; }
     if (!el) { el = d.createElement('style'); el.id = 'nine-site-colors'; (d.head || d.documentElement).appendChild(el); }
     if (el.textContent !== text) el.textContent = text;
@@ -365,7 +376,7 @@
     return (active && active[mode][key]) || fallback;
   }
   function saved(data) {
-    var keep = data && valid(data.colors) ? { colors: data.colors, revision: data.revision } : null;
+    var colors = complete(data && data.colors), keep = valid(colors) ? { colors: colors, revision: data.revision } : null;
     write(SAVED, keep);
     if (!drafting) apply(keep && keep.colors);
   }
@@ -392,12 +403,12 @@
     d.body.appendChild(el);
   }
 
-  var kept = read(DRAFT);
+  var kept = complete(read(DRAFT));
   drafting = valid(kept);
-  if (!drafting) kept = (read(SAVED) || {}).colors;
+  if (!drafting) kept = complete((read(SAVED) || {}).colors);
   apply(kept);
   if (drafting) { if (d.body) badge(); else d.addEventListener('DOMContentLoaded', badge); }
-  global.NineColors = { url: URL_, slots: SLOTS, defaults: defaults, valid: valid, css: css, apply: apply, value: value, saved: saved, draft: draft,
+  global.NineColors = { url: URL_, slots: SLOTS, defaults: defaults, complete: complete, valid: valid, css: css, apply: apply, value: value, saved: saved, draft: draft,
     current: function () { return active; }, isDraft: function () { return drafting; } };
   if (global.NineHttp && typeof global.fetch === 'function') {
     global.NineHttp.json(URL_, { timeoutMs: 8000 }).then(function (b) { if (b && b.data) saved(b.data); }).catch(function () { /* 지난번 색 유지 */ });

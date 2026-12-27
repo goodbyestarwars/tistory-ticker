@@ -4,20 +4,20 @@
    다크모드는 html.dark #stock-calendar ... !important (9bolt 스킨 블랑켓 규칙 대응) */
 
 #stock-calendar {
-  --sc-accent: #2f5d7c;
-  --sc-accent-strong: #1f4564;
-  --sc-accent-soft: #edf3f6;
-  --sc-accent-soft-hover: var(--nc-hover, #e2ebf0);
-  --sc-accent-border: var(--nc-line, #c6d5de);
+  --sc-accent: var(--nc-link, #2563EB);
+  --sc-accent-strong: var(--nc-link, #2563EB);
+  --sc-accent-soft: var(--nc-panel, #FAF8F3);
+  --sc-accent-soft-hover: var(--nc-hover, #F6F3EC);
+  --sc-accent-border: var(--nc-line, #ECE8E1);
   font-size: 14px;
 }
 #stock-calendar .sc-today-head {
   display: flex; align-items: end; justify-content: space-between; gap: 12px;
-  margin-bottom: var(--ui-section-gap); padding-bottom: var(--ui-card-padding); border-bottom: 1px solid var(--nc-line, #e2e8f0);
+  margin-bottom: var(--ui-section-gap); padding-bottom: var(--ui-card-padding); border-bottom: 1px solid var(--nc-line, #ECE8E1);
 }
-#stock-calendar .sc-today-head strong { display: block; color: var(--nc-strong, #0d1b40); font-size: 18px; }
-#stock-calendar .sc-today-head span { display: block; margin-top: 4px; color: var(--nc-sub, #64748b); font-size: 12px; }
-#stock-calendar .sc-today-head small { color: var(--nc-mute, #94a3b8); font-size: 11px; white-space: nowrap; }
+#stock-calendar .sc-today-head strong { display: block; color: var(--nc-strong, #1C2827); font-size: 18px; }
+#stock-calendar .sc-today-head span { display: block; margin-top: 4px; color: var(--nc-sub, #656A75); font-size: 12px; }
+#stock-calendar .sc-today-head small { color: var(--nc-mute, #8A8F98); font-size: 11px; white-space: nowrap; }
 #stock-calendar .sc-today-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #stock-calendar .sc-today-extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #stock-calendar .sc-today-rows .sc-ev-item {
@@ -54,9 +54,9 @@
 #stock-calendar .sc-event-status { display: block; font-size: 12px; font-weight: 700; margin-top: 4px; }
 /* 2026-11-09 발표 완료 경제지표 결과 한 줄(공통 UsMacroIndicators 값). */
 #stock-calendar .sc-econ-result { display: block; margin-top: 4px; color: inherit; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-#stock-calendar .sc-econ-result small { display: block; margin-top: 2px; color: var(--nc-sub, #6b7280); font-size: 11px; font-weight: 400; }
+#stock-calendar .sc-econ-result small { display: block; margin-top: 2px; color: var(--nc-sub, #656A75); font-size: 11px; font-weight: 400; }
 #stock-calendar .sc-econ-result--pending,
-#stock-calendar .sc-econ-result--license { color: var(--nc-sub, #6b7280); font-weight: 400; font-size: 12px; }
+#stock-calendar .sc-econ-result--license { color: var(--nc-sub, #656A75); font-weight: 400; font-size: 12px; }
 html.dark #stock-calendar .sc-econ-result { color: var(--dk-text); }
 html.dark #stock-calendar .sc-econ-result small,
 html.dark #stock-calendar .sc-econ-result--pending,
@@ -68,22 +68,22 @@ html.dark #stock-calendar .sc-econ-result--license { color: var(--dk-sub); }
 #stock-calendar .sc-source-health { margin-top: var(--ui-section-gap, 20px); font-size: 12px; }
 html.dark #stock-calendar .sc-event-proof { color: var(--dk-sub); }
 #stock-calendar .sc-disclosure-search .sc-search { margin-bottom: 0; }
-#stock-calendar .sc-disclosure-search small { display: block; color: var(--nc-sub, #64748b); font-size: 11px; }
+#stock-calendar .sc-disclosure-search small { display: block; color: var(--nc-sub, #656A75); font-size: 11px; }
 html.dark #stock-calendar .sc-disclosure-search small { color: var(--dk-sub) !important; }
 #stock-calendar .sc-completed { margin-top: 28px; }
-#stock-calendar .umi-result-period { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--nc-line, #e5e7eb); font-size: 12px; color: var(--nc-ink, #475569); }
+#stock-calendar .umi-result-period { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--nc-line, #ECE8E1); font-size: 12px; color: var(--nc-ink, #273332); }
 #stock-calendar .umi-result-period span { margin-top: 3px; font-size: 11px; }
 html.dark #stock-calendar .umi-result-period { color: var(--dk-text); border-color: var(--dk-line); }
 #stock-calendar .sc-completed-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 32px; margin-bottom: 12px; }
-#stock-calendar .sc-completed-head h2 { margin: 0; font-size: 18px; color: var(--nc-strong, #0d1b40); }
-#stock-calendar .sc-completed-head h2 span { margin-left: 6px; color: var(--nc-sub, #64748b); font-size: 12px; font-weight: 500; }
-#stock-calendar .sc-completed-head p { margin: 5px 0 0; font-size: 12px; color: var(--nc-sub, #64748b); }
+#stock-calendar .sc-completed-head h2 { margin: 0; font-size: 18px; color: var(--nc-strong, #1C2827); }
+#stock-calendar .sc-completed-head h2 span { margin-left: 6px; color: var(--nc-sub, #656A75); font-size: 12px; font-weight: 500; }
+#stock-calendar .sc-completed-head p { margin: 5px 0 0; font-size: 12px; color: var(--nc-sub, #656A75); }
 #stock-calendar .sc-completed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--ui-section-gap); }
-#stock-calendar .sc-completed-card { min-width: 0; padding: var(--ui-card-padding); border: 1px solid var(--nc-line, #d1d5db); border-radius: 12px; background: var(--nc-card, #fff); }
+#stock-calendar .sc-completed-card { min-width: 0; padding: var(--ui-card-padding); border: 1px solid var(--nc-line, #ECE8E1); border-radius: 12px; background: var(--nc-card, #FFFFFF); }
 html.dark #stock-calendar .sc-completed-card { background: var(--dk-card); border-color: var(--dk-line); }
 #stock-calendar .sc-completed-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; }
 #stock-calendar .sc-completed-badge { padding: 3px 7px; border-radius: 6px; background: var(--sc-accent-soft); color: var(--sc-accent-strong); font-size: 10px; font-weight: 700; }
-#stock-calendar .sc-completed-card time { font-size: 11px; color: var(--nc-sub, #64748b); }
+#stock-calendar .sc-completed-card time { font-size: 11px; color: var(--nc-sub, #656A75); }
 #stock-calendar .sc-completed-card .sc-ev-item { padding: 0; border: 0; background: transparent; align-items: flex-start; }
 #stock-calendar .sc-completed-card .sc-ev-date { display: none; }
 #stock-calendar .sc-completed-card .sc-ev-time { display: block; }
@@ -92,7 +92,7 @@ html.dark #stock-calendar .sc-completed-head h2 { color: var(--dk-text) !importa
 html.dark #stock-calendar .sc-completed-head p,
 html.dark #stock-calendar .sc-completed-head h2 span,
 html.dark #stock-calendar .sc-completed-card time { color: var(--dk-sub) !important; }
-html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, .14) !important; color: #7fb0d8 !important; }
+html.dark #stock-calendar .sc-completed-badge { background: rgba(134, 174, 225, .14) !important; color: var(--nd-link, #93C5FD) !important; }
 
 #stock-calendar .sc-layout {
   display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap;
@@ -101,7 +101,7 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
 /* ── 좌측: 월 달력 ── */
 #stock-calendar .sc-cal-col {
   flex: 0 1 480px; min-width: 0; max-width: 100%;
-  background: var(--nc-card, rgb(255, 254, 252)); border: 1px solid var(--nc-line, #e2e8f0); border-radius: 14px;
+  background: var(--nc-card, #FFFFFF); border: 1px solid var(--nc-line, #ECE8E1); border-radius: 14px;
   padding: 18px;
 }
 #stock-calendar .sc-cal-header {
@@ -113,8 +113,8 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
 #stock-calendar .sc-cal-title small { margin-top: .3em; font-size: 12px; }
 #stock-calendar .sc-nav {
   width: 30px; height: 30px; border-radius: 50%;
-  border: 1px solid var(--nc-line, #e2e8f0); background: var(--nc-card, rgb(255, 254, 252));
-  font-size: 16px; color: var(--nc-sub, #64748b); cursor: pointer;
+  border: 1px solid var(--nc-line, #ECE8E1); background: var(--nc-card, #FFFFFF);
+  font-size: 16px; color: var(--nc-sub, #656A75); cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   transition: background 0.15s;
 }
@@ -128,10 +128,10 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
 }
 #stock-calendar .sc-cal-today:hover { background: var(--sc-accent-soft-hover); }
 #stock-calendar {
-  --sc-retro-line: #3182d5;
+  --sc-retro-line: var(--nc-link, #2563EB);
   --sc-retro-sunday: #d71920;
-  --sc-retro-saturday: #245bd6;
-  --sc-retro-muted: var(--nc-sub, #687588);
+  --sc-retro-saturday: #2563eb;
+  --sc-retro-muted: var(--nc-sub, #656A75);
 }
 #stock-calendar .sc-dow,
 #stock-calendar .sc-grid {
@@ -193,7 +193,7 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
 #stock-calendar .sc-day.sc-today {
   background: var(--sc-accent); color: #fff !important; font-weight: 700;
 }
-#stock-calendar .sc-day.sc-today .sc-dot { background: var(--nc-card, rgb(255, 254, 252)) !important; }
+#stock-calendar .sc-day.sc-today .sc-dot { background: var(--nc-card, #FFFFFF) !important; }
 /* 2026-09-01 색감 정리: 점이 주황(#d97706)이라 이 화면에서 유일한 난색이었고,
    금융 화면에서는 '경고'로 읽힌다. 헤더 주석대로 이 화면의 포인트는 차분한 네이비이므로
    점도 같은 계열로 맞춘다. 크기도 4px는 모바일에서 잘 안 보여 5px로 키운다. */
@@ -206,30 +206,30 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
   margin-top: clamp(3px, .5vw, 5px); transform: translateX(-50%);
 }
 #stock-calendar .sc-loading {
-  text-align: center; font-size: 13px; color: var(--nc-mute, #94a3b8); padding: 40px 0;
+  text-align: center; font-size: 13px; color: var(--nc-mute, #8A8F98); padding: 40px 0;
 }
 
 /* ── 우측: 주차별 이벤트 리스트 ── */
 #stock-calendar .sc-list-col { flex: 1 1 380px; min-width: 0; }
 #stock-calendar .sc-search {
   display: flex; align-items: center; gap: 8px; margin: 0 0 12px;
-  padding: 8px 10px; border: 1px solid var(--nc-line, #e2e8f0); border-radius: 9px;
-  background: var(--nc-card, rgb(255, 254, 252));
+  padding: 8px 10px; border: 1px solid var(--nc-line, #ECE8E1); border-radius: 9px;
+  background: var(--nc-card, #FFFFFF);
 }
 
 #stock-calendar .sc-search span {
-  flex-shrink: 0; color: var(--nc-sub, #64748b); font-size: 12px; font-weight: 700;
+  flex-shrink: 0; color: var(--nc-sub, #656A75); font-size: 12px; font-weight: 700;
 }
 #stock-calendar .sc-search input {
   width: 100%; min-width: 0; border: 0; outline: 0; background: transparent;
-  color: var(--nc-strong, #334155); font: inherit; font-size: 13px;
+  color: var(--nc-strong, #1C2827); font: inherit; font-size: 13px;
 }
-#stock-calendar .sc-search input::placeholder { color: var(--nc-mute, #a8b1bf); }
+#stock-calendar .sc-search input::placeholder { color: var(--nc-mute, #8A8F98); }
 #stock-calendar .sc-ev-item {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 12px; border-radius: 10px; text-decoration: none;
-  border: 1px solid var(--nc-line, #eef2f6);
-  background: var(--nc-panel, #f8fafc); transition: background 0.12s, border-color 0.12s;
+  border: 1px solid var(--nc-line, #ECE8E1);
+  background: var(--nc-panel, #FAF8F3); transition: background 0.12s, border-color 0.12s;
 }
 #stock-calendar .sc-ev-item:not(.sc-completed-card .sc-ev-item):hover { border-color: var(--sc-accent-border); background: var(--sc-accent-soft); }
 /* 링크가 없는 일정(종목 연결 불가)은 눌러도 아무 일이 없는데 활성 행과 배경·글자색이
@@ -249,25 +249,25 @@ html.dark #stock-calendar .sc-completed-badge { background: rgba(127, 176, 216, 
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
 }
 #stock-calendar .sc-ev-icon.stock { background: var(--sc-accent-soft); color: var(--sc-accent-strong); }
-#stock-calendar .sc-ev-icon.flag { background: var(--nc-panel, #f1f5f9); font-size: 13px; }
-#stock-calendar .sc-ev-icon.default { background: var(--nc-panel, #f1f5f9); font-size: 12px; }
+#stock-calendar .sc-ev-icon.flag { background: var(--nc-panel, #FAF8F3); font-size: 13px; }
+#stock-calendar .sc-ev-icon.default { background: var(--nc-panel, #FAF8F3); font-size: 12px; }
 #stock-calendar .sc-ev-body { flex: 1; min-width: 0; }
-#stock-calendar .sc-ev-title { font-size: 13px; color: var(--nc-strong, #334155); line-height: 1.4; }
+#stock-calendar .sc-ev-title { font-size: 13px; color: var(--nc-strong, #1C2827); line-height: 1.4; }
 #stock-calendar .sc-ev-ticker { color: var(--sc-accent-strong); }
 #stock-calendar .sc-ev-stock-link {
   border: 0; margin: 0; padding: 0; background: transparent; color: inherit;
   font: inherit; font-weight: inherit; cursor: pointer; text-align: left;
 }
 #stock-calendar .sc-ev-stock-link:hover { text-decoration: none; }
-#stock-calendar .sc-ev-symbol { color: var(--nc-mute, #94a3b8); font-size: 11px; font-weight: 400; }
+#stock-calendar .sc-ev-symbol { color: var(--nc-mute, #8A8F98); font-size: 11px; font-weight: 400; }
 #stock-calendar .sc-ev-tag {
   margin-left: 6px; font-size: 10.5px; font-weight: 600; color: var(--sc-accent);
   background: var(--sc-accent-soft); padding: 2px 8px; border-radius: 8px;
 }
-#stock-calendar .sc-ev-time { font-size: 12px; color: var(--nc-mute, #94a3b8); white-space: nowrap; flex-shrink: 0; }
+#stock-calendar .sc-ev-time { font-size: 12px; color: var(--nc-mute, #8A8F98); white-space: nowrap; flex-shrink: 0; }
 #stock-calendar .sc-empty {
-  font-size: 13px; color: var(--nc-mute, #94a3b8); padding: 30px 0; text-align: center;
-  background: var(--nc-panel, #f8fafc); border-radius: 10px;
+  font-size: 13px; color: var(--nc-mute, #8A8F98); padding: 30px 0; text-align: center;
+  background: var(--nc-panel, #FAF8F3); border-radius: 10px;
 }
 
 @media (max-width: 720px) {
@@ -289,9 +289,9 @@ html.dark #stock-calendar .sc-nav { background: var(--dk-inner) !important; bord
 html.dark #stock-calendar .sc-nav:hover { background: var(--dk-active) !important; color: var(--dk-text) !important; border-color: var(--dk-mute) !important; }
 html.dark #stock-calendar .sc-cal-today { background: var(--dk-hover) !important; border-color: var(--dk-line) !important; color: var(--dk-text) !important; }
 html.dark #stock-calendar {
-  --sc-retro-line: #568fc5;
-  --sc-retro-sunday: #ff797d;
-  --sc-retro-saturday: #8cb2ff;
+  --sc-retro-line: var(--nd-link, #93C5FD);
+  --sc-retro-sunday: #f07a70;
+  --sc-retro-saturday: #a5b4fc;
   --sc-retro-muted: var(--dk-mute);
 }
 html.dark #stock-calendar .sc-search { background: var(--dk-inner) !important; border-color: var(--dk-line) !important; }
@@ -300,7 +300,7 @@ html.dark #stock-calendar .sc-search input { color: var(--dk-text) !important; }
 html.dark #stock-calendar .sc-search input::placeholder { color: var(--dk-mute) !important; }
 /* 2026-09-01 색감 정리분의 다크 대응. 네이비 포인트는 어두운 배경에서 묻히므로
    점과 날짜는 밝은 청색 계열로 올린다. */
-html.dark #stock-calendar .sc-dot { background: #7fb0d8 !important; }
+html.dark #stock-calendar .sc-dot { background: #86aee1 !important; }
 /* 발표 완료 카드 안의 항목은 카드가 이미 상자라 배경을 칠하지 않는다(2026-12-27 여백 정렬). */
 html.dark #stock-calendar .sc-ev-item:not(.sc-completed-card .sc-ev-item) { background: var(--dk-inner) !important; border-color: var(--dk-line) !important; }
 html.dark #stock-calendar .sc-ev-item:not(.sc-completed-card .sc-ev-item):hover { background: var(--dk-active) !important; }
@@ -321,25 +321,25 @@ html.dark #stock-calendar .sc-loading { color: var(--dk-mute) !important; backgr
    다른 페이지의 토글과 독립적이며 일정 수집 경로에는 영향이 없다. */
 #stock-calendar .sc-market-switch {
   display: flex; align-items: center; gap: 4px; padding: 4px; width: max-content; flex-shrink: 0;
-  margin: 0 0 0 auto; border-radius: 12px; background: var(--nc-panel, #eef1f5);
-  border: 1px solid var(--nc-line, #dce2e8); max-width: 100%; box-sizing: border-box;
+  margin: 0 0 0 auto; border-radius: 12px; background: var(--nc-panel, #FAF8F3);
+  border: 1px solid var(--nc-line, #ECE8E1); max-width: 100%; box-sizing: border-box;
 }
 #stock-calendar .sc-market-btn {
   appearance: none; border: 0; background: transparent; border-radius: 8px;
   flex: 1 1 auto; min-width: 0; text-align: center;
-  color: var(--nc-sub, #64748b); padding: 8px 11px; min-height: 36px; white-space: nowrap;
+  color: var(--nc-sub, #656A75); padding: 8px 11px; min-height: 36px; white-space: nowrap;
   font: 600 13px/1.3 "Pretendard Variable", Pretendard, sans-serif; cursor: pointer;
   transition: background-color .15s ease, color .15s ease;
 }
 #stock-calendar .sc-market-btn:hover,
-#stock-calendar .sc-market-btn:focus-visible { background: var(--nc-card, #fff); color: var(--nc-strong, #253347); }
+#stock-calendar .sc-market-btn:focus-visible { background: var(--nc-card, #FFFFFF); color: var(--nc-strong, #1C2827); }
 #stock-calendar .sc-market-btn.is-active,
 #stock-calendar .sc-market-btn[aria-pressed="true"] {
-  background: var(--nc-card, #fff); color: var(--nc-strong, #182a3e);
-  box-shadow: 0 1px 4px rgba(15,23,42,.1), inset 0 0 0 1px rgba(15,23,42,.05);
+  background: var(--nc-card, #FFFFFF); color: var(--nc-strong, #1C2827);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .08), inset 0 0 0 1px rgba(0, 0, 0, .04);
 }
-#stock-calendar .sc-completed-badge--domestic { color: #27567c; background: var(--nc-hover, #e9f2fa); }
-#stock-calendar .sc-completed-badge--us { color: #48539b; background: var(--nc-hover, #edf0fa); }
+#stock-calendar .sc-completed-badge--domestic { color: #285d86; background: var(--nc-hover, #F6F3EC); }
+#stock-calendar .sc-completed-badge--us { color: #2c5aa8; background: var(--nc-hover, #F6F3EC); }
 html.dark #stock-calendar .sc-market-switch {
   background: var(--dk-card) !important; border-color: var(--dk-line) !important;
 }
