@@ -333,9 +333,11 @@
   /* 로그인 첫 화면이 덮고 있는 동안에는 뒤쪽 홈(뉴스·코인 시세·글꼴)을 받지 않는다.
      [비회원으로 둘러보기]로 안내 창을 열거나 첫 화면이 닫히면 한 번만 그린다. */
   function afterLanding(fn) {
-    if (!global.NineLanding || !global.NineLanding.isOpen() || typeof global.MutationObserver !== 'function') { fn(); return; }
+    // 첫 화면 파일이 판정보다 늦게 올 수 있다. 준비 중(nine-landing-wait, stock-icon.js가 붙이고 실패·6초 초과 때 뗀다)도 덮인 것으로 본다.
+    function covered() { return !!(global.NineLanding && global.NineLanding.isOpen()) || doc.documentElement.classList.contains('nine-landing-wait'); }
+    if (!covered() || typeof global.MutationObserver !== 'function') { fn(); return; }
     var done = false;
-    var watch = new global.MutationObserver(function () { if (!global.NineLanding.isOpen()) run(); });
+    var watch = new global.MutationObserver(function () { if (!covered()) run(); });
     function run() {
       if (done) return;
       done = true;
