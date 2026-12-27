@@ -980,7 +980,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       height: 230,
       theme: function (dark) {
         return {
-          layout: { background: { color: 'transparent' }, textColor: dark ? '#a6b5c5' : '#64748b',
+          layout: { background: { color: 'transparent' }, textColor: window.NineUI.chartTone('sub'),
             fontFamily: 'Pretendard Variable, Pretendard, Malgun Gothic, sans-serif', fontSize: 12, attributionLogo: false },
           grid: { vertLines: { visible: false }, horzLines: { visible: false } },
           rightPriceScale: { visible: true, borderVisible: false, scaleMargins: { top: .15, bottom: .15 } },

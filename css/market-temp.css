@@ -1833,8 +1833,8 @@ html body #market-temp .mt-sf-disclaimer { white-space: nowrap; overflow: visibl
 /* ── 30-e (2026-10-04, 사용자: "오늘 돈이 몰린 섹터 그래프 색 변경") ──
    회색 막대 → 그 섹터의 평균 등락 방향색(상승 빨강·하락 파랑, 보합 회색). 왼쪽이 옅고 끝이 진한 그라데이션으로
    거래대금 집중도(길이)와 방향(색)을 한 번에 읽게 한다. 색은 사이트 의미색 그대로. */
-#market-temp .mt-sf-row.is-up .mt-sf-bar i { background: linear-gradient(90deg, rgba(200, 55, 45, .35), #d24f45); }
-#market-temp .mt-sf-row.is-down .mt-sf-bar i { background: linear-gradient(90deg, rgba(18, 97, 196, .35), #1261c4); }
+#market-temp .mt-sf-row.is-up .mt-sf-bar i { background: linear-gradient(90deg, color-mix(in srgb, var(--num-up) 35%, transparent), var(--num-up)); }
+#market-temp .mt-sf-row.is-down .mt-sf-bar i { background: linear-gradient(90deg, color-mix(in srgb, var(--num-down) 35%, transparent), var(--num-down)); }
 #market-temp .mt-sf-row.is-flat .mt-sf-bar i { background: #9dacc0; }
 #market-temp .mt-sf-row.is-up .mt-sf-pct { color: var(--num-up); }
 #market-temp .mt-sf-row.is-down .mt-sf-pct { color: var(--num-down); }

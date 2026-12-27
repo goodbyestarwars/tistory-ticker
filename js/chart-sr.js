@@ -17,8 +17,8 @@
   var SR_MIN_GAP_PCT = 0.02;   // 같은 쪽에서 고른 선끼리 최소 간격(라벨·선이 붙어 읽기 어려운 것 방지)
   var SR_MAX_BARS = 260;
   var SR_MAX_PER_SIDE = 3;
-  var SR_SUPPORT_COLOR = '210,79,69';
-  var SR_RESISTANCE_COLOR = '18,97,196';
+  // 지지=빨강·저항=파랑. 관리자 '색상 설정'의 상승·하락 색을 따르고 흰 글자 이름표에 맞는 진하기를 쓴다.
+  function srRgb(key) { return global.NineUI && global.NineUI.chartToneRgb ? global.NineUI.chartToneRgb(key, true) : (key === 'up' ? '200,55,45' : '18,97,196'); }
   var BUY_ZONE_COLOR = '220,38,74';   // 사용자가 그은 박스선과 같은 붉은 계열
 
   // 2026-10-18 사용자 요청("지지·저항이 너무 촘촘하다. 단타 관점엔 좋지만 추세 관점엔 너무 짧다"): 일봉·주봉·월봉은 추세 설정을 쓴다.
@@ -460,7 +460,7 @@
           return { l: l, c: color, name: base + ' ' + (i + 1) + (flipped ? ' · 전환' : ''), colorRank: colorRank, detail: detailText(l) };
         });
       }
-      return make(current.support, SR_SUPPORT_COLOR, '지지', 2).concat(make(current.resistance, SR_RESISTANCE_COLOR, '저항', 1));
+      return make(current.support, srRgb('up'), '지지', 2).concat(make(current.resistance, srRgb('down'), '저항', 1));
     }
     function shortDate(d) {
       var m = typeof d === 'string' ? d.match(/^\d{4}-(\d{2})-(\d{2})/) : null;

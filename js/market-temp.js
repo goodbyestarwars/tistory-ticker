@@ -45,9 +45,9 @@
   var INDUSTRY_TOP_LIMIT_ = 10;
   // 증시온도 탭 전용 팔레트. 회색은 로딩·비활성·데이터 대기 상태에만 쓴다.
   var MARKET_TEMP_PALETTE = {
-    fear: '#1261c4',
+    fear: 'var(--num-down, #1261C4)',
     neutral: '#8b95a5',
-    greed: '#d24f45',
+    greed: 'var(--num-up, #C8372D)',
     standby: '#9ca3af'
   };
   // 2026-09-01 사용자 요청("대표 종목이 너무 적어"). VM이 테마별로 최대 8종목을
@@ -3231,7 +3231,7 @@
   // 2026-10-16: 점수 구간 경계는 여기 한 곳(서버 market_temp_score.GRADE3 와 같다). 0~29 공포(파랑), 30~69 보통(회색), 70~100 과열(빨강).
   // 히트맵 색·범례·계기판·설명 문구가 모두 이 값과 scoreTone_ 하나만 쓴다. 칸에 보이는 정수(반올림)와 색이 어긋나지 않게 반올림한 값으로 판정한다.
   var SCORE_CUT_ = { fear: 30, greed: 70 };
-  var ZONE_COLOR_ = { fear: '#4a90d9', neutral: '#8b95a5', greed: '#d65f5f' };
+  var ZONE_COLOR_ = { fear: 'var(--num-down, #1261C4)', neutral: '#8b95a5', greed: 'var(--num-up, #C8372D)' };
   function marketMood_(score) {
     return MARKET_MOOD[scoreTone_(score)];
   }
@@ -3594,7 +3594,7 @@
       + '<svg class="mt-flow-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + escapeHtml(summary) + '">'
       + '<defs><linearGradient id="' + fillId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity=".22"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>'
       + (baseY == null ? '' : ['up', 'dn'].map(function (side) {
-        return '<linearGradient id="' + fillId + '-g' + side + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + (side === 'up' ? '#e7aaa5' : '#9dbbe0') + '" stop-opacity=".30"/><stop offset="100%" stop-color="' + (side === 'up' ? '#e7aaa5' : '#9dbbe0') + '" stop-opacity="0"/></linearGradient>';
+        return '<linearGradient id="' + fillId + '-g' + side + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + (side === 'up' ? 'var(--num-up, #C8372D)' : 'var(--num-down, #1261C4)') + '" stop-opacity=".13"/><stop offset="100%" stop-color="' + (side === 'up' ? 'var(--num-up, #C8372D)' : 'var(--num-down, #1261C4)') + '" stop-opacity="0"/></linearGradient>';
       }).join(''))
       + (baseY == null ? '' : '<clipPath id="' + fillId + '-up"><rect x="0" y="0" width="' + W + '" height="' + baseY.toFixed(2) + '"/></clipPath><clipPath id="' + fillId + '-dn"><rect x="0" y="' + baseY.toFixed(2) + '" width="' + W + '" height="' + (H - baseY).toFixed(2) + '"/></clipPath>')
       + grid

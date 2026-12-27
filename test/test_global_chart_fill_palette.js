@@ -27,8 +27,8 @@ assert.equal(uiApi.chartFill('down'), '#E4EDF8');
 assert.equal(uiApi.chartOhlcFill('down'), '#79A7DE');
 assert.equal(engine.candleOptions().upColor, '#E88D86');
 assert.equal(engine.candleOptions().downColor, '#79A7DE');
-assert.equal(engine.candleOptions().borderUpColor, '#d24f45');
-assert.equal(engine.candleOptions().wickDownColor, '#1261c4');
+assert.equal(engine.candleOptions().borderUpColor, '#C8372D');
+assert.equal(engine.candleOptions().wickDownColor, '#1261C4');
 const bars = [
   {date: '2026-11-04', open: 9, high: 12, low: 8, close: 11, volume: 50},
   {date: '2026-11-05', open: 11, high: 12, low: 9, close: 10, volume: 60}

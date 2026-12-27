@@ -128,15 +128,15 @@ const fs = require('fs'), vm = require('vm'), assert = require('assert');
 let source = fs.readFileSync('js/pattern-scan.js', 'utf8');
 source = source.replace('global.PatternScan =',
   'global.__test = {tabs:TABS, overlay:addPatternOverlay, pending(c){activeTab="firstPullbackBreakout";scanData={firstPullbackBreakoutReady:false};renderList(c);}}; global.PatternScan =');
-const context = {window:{}, document:{readyState:'loading', addEventListener(){}, getElementById(){return null;}, querySelector(){return null;}, querySelectorAll(){return [];}}, console};
+const context = {window:{NineUI:{chartTone:k => k, chartToneRgb:k => k, onChartColors(c, f){f();}, followTone(c, v, f){f(v);}}}, document:{readyState:'loading', addEventListener(){}, getElementById(){return null;}, querySelector(){return null;}, querySelectorAll(){return [];}}, console};
 vm.runInNewContext(source, context);
 const api = context.window.__test;
 assert.equal(api.tabs.find(t => t.key === 'pullback').label, '이동평균 눌림목');
 assert.equal(api.tabs.filter(t => t.key === 'firstPullbackBreakout').length, 1);
 const p = JSON.parse(fs.readFileSync(0, 'utf8'));
 const lines = []; let markers = [];
-const lwc = {LineSeries:{}, LineStyle:{Solid:0}, createSeriesMarkers(s,m){markers=m;}};
-const chart = {addSeries(){return {setData(d){lines.push(d);}};}};
+const lwc = {LineSeries:{}, LineStyle:{Solid:0}, createSeriesMarkers(s,m){markers=m;return {setMarkers(){}};}};
+const chart = {addSeries(){return {setData(d){lines.push(d);}, applyOptions(){}};}};
 api.overlay(lwc, chart, {}, p.daily, 'firstPullbackBreakout', p.detail);
 assert.equal(lines.length, 3); // ascent/pullback/rebreak, resistance, support
 assert.equal(lines[0].length, 4);

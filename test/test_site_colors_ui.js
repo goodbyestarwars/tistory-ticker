@@ -13,14 +13,17 @@ function boot(store, dark) {
 }
 let store = {}, p = boot(store);
 assert.strictEqual(p.css(), '', '저장된 색이 없으면 아무 색도 정하지 않는다');
-assert.strictEqual(p.C.value('up', '#d24f45'), '#d24f45', '차트는 원래 색을 쓴다');
+assert.strictEqual(p.C.value('up'), '#C8372D', '저장 전 그래프는 CSS 기본값과 같은 기본 색을 쓴다');
+assert.strictEqual(p.C.value('up', true), '#E8A39E');
+assert.strictEqual(boot({}, true).C.value('down'), '#86AEE1');
 const colors = JSON.parse(JSON.stringify(p.C.defaults()));
 colors.light.up = '#123456';
 p.C.saved({ colors, revision: 3 });
 assert(p.css().startsWith('html:root:not(.dark){') && p.css().includes('html:root.dark{'));
 assert(p.css().includes('--nc-up:#123456;--num-up:#123456;--text-up:rgb(14, 42, 69);'));
 assert(p.css().includes('--dk-up-rgb:232, 163, 158;'));
-assert.strictEqual(p.C.value('up', '#d24f45'), '#123456');
+assert.strictEqual(p.C.value('up'), '#123456');
+assert(p.css().includes('--chart-fill-up:#FAE8E7;'), '옅은 그래프 면은 봉 색의 20%');
 assert.strictEqual(boot(store).css(), p.css(), '다음 방문은 서버 응답 전에 같은 색으로 시작한다');
 const draft = JSON.parse(JSON.stringify(colors)); draft.dark.page = '#000000';
 assert.strictEqual(p.C.draft(draft), true);

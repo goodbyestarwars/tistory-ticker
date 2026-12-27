@@ -16,6 +16,13 @@ const golden = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/chart_c
 // Approved 2026-10-20 UI change: fit 1/3/5-year daily ranges on narrow screens.
 // Preserve the historical fixture and compare every other option unchanged.
 for (const profile of [golden.search,golden.analysis]) for (const opts of Object.values(profile)) opts.timeScale.minBarSpacing=.1;
+// 2026-12-27 "그래프도 연결": 축 글자·격자·축선은 색상 설정의 '보조 글자'·'테두리, 구분선' 기본 색을 쓴다.
+for (const profile of [golden.search, golden.analysis]) for (const [name, opts] of Object.entries(profile)) {
+  const line = name.startsWith('dark') ? '#2F3134' : '#ECE8E1';
+  opts.layout.textColor = name.startsWith('dark') ? '#C4C5C7' : '#656A75';
+  opts.layout.panes.separatorColor = line;
+  opts.grid.vertLines.color = opts.grid.horzLines.color = opts.rightPriceScale.borderColor = opts.timeScale.borderColor = line;
+}
 for (const opts of Object.values(golden.analysis)) opts.timeScale.lockVisibleTimeRangeOnResize=true;
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/chart_core/flow_chart_005930.json'), 'utf8'));
 const LWC = { CrosshairMode: { Normal: 0 }, LineStyle:{Solid:0}, CandlestickSeries: 'candle', LineSeries: 'line', HistogramSeries: 'hist' };
@@ -90,7 +97,7 @@ const Data = require('../js/chart-data.js');
   styled.setData([{...points[0], value: 55}]);
   draw();
   assert.strictEqual(painted.outlines, 1);
-  assert.strictEqual(context.strokeStyle, '#d24f45');
+  assert.strictEqual(context.strokeStyle, '#C8372D');
   assert.strictEqual(volume.data[0].value, 55);
   change('candle');
   assert.strictEqual(volume.primitive, null);

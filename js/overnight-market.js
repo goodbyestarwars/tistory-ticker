@@ -748,11 +748,10 @@
 
   function chartThemeOptions() {
     if (global.MarketChartStyle) return global.MarketChartStyle.theme(isDark());
-    var dark = isDark();
     return {
       // TODO: attributionLogo:false는 Apache 2.0 라이선스상 NOTICE 고지+tradingview.com
       // 링크를 사이트 어딘가에 별도로 넣어야 함(사용자가 나중에 문서 만들 예정, 아직 미작성).
-      layout: { background: { color: 'transparent' }, textColor: dark ? '#a6b5c5' : '#555', attributionLogo: false },
+      layout: { background: { color: 'transparent' }, textColor: global.NineUI.chartTone('sub'), attributionLogo: false },
       grid: { vertLines: { visible: false }, horzLines: { visible: false } }
     };
   }
@@ -803,7 +802,8 @@
         }
       }, chartThemeOptions()));
 
-      var color = positive ? '#d24f45' : '#1261c4';
+      function lineTone() { return global.NineUI.chartTone(positive ? 'up' : 'down'); }   // 관리자 '색상 설정'의 상승·하락 색
+      var color = lineTone();
       var fillColor = global.NineUI && global.NineUI.chartFill ? global.NineUI.chartFill(positive) : (positive ? '#FAE8E7' : '#E4EDF8');
       var series = chart.addSeries(LWC.AreaSeries, {
         lineColor: color,
@@ -850,7 +850,12 @@
           text: ''
         };
         if (typeof LWC.createSeriesMarkers === 'function') {
-          LWC.createSeriesMarkers(series, [marker]);
+          var endMark = LWC.createSeriesMarkers(series, [marker]);
+          global.NineUI.onChartColors(chart, function () {
+            marker.color = lineTone();
+            series.applyOptions({ lineColor: marker.color });
+            if (endMark && endMark.setMarkers) endMark.setMarkers([marker]);
+          });
         } else if (typeof series.setMarkers === 'function') {
           series.setMarkers([marker]);
         }
