@@ -1653,7 +1653,7 @@
     if (opts.scaleId) hist.priceScaleId = opts.scaleId;
     var volume = chart.addSeries(LWC.HistogramSeries, hist, pane);
     var styledVolume = bindVolumeStyle(chart, volume);
-    if (opts.scaleId && opts.scaleOptions) chart.priceScale(opts.scaleId).applyOptions(opts.scaleOptions);
+    if (opts.scaleId && opts.scaleOptions) chart.priceScale(opts.scaleId, pane).applyOptions(opts.scaleOptions);
     // 거래량 급증(2배/3배) 강도는 OHLC 팔레트의 불투명도로 구분한다.
     var multiples = volumeSpikeMultiples(bars);
     var multiplesOn = opts.multiples === true;   // 켜고 끄는 옵션(setMultiples). 기본은 끔(호출자가 true 를 줄 때만 켠다)
@@ -1717,8 +1717,8 @@
       return { series: line, points: pts };
     }
     // 5일은 빨강, 20일은 파랑(사용자 지정 2026-12-28). 사이트 상승·하락 색을 써서 다크 모드와 색상 설정을 따른다.
-    var ma20 = avgLine(20, tone(false), 2.5);
-    var ma5 = opts.ma5 ? avgLine(5, tone(true), 2.5) : null;
+    var ma20 = avgLine(20, tone(false), 1);
+    var ma5 = opts.ma5 ? avgLine(5, tone(true), 1) : null;
     // 차트를 다시 만들지 않고 체감 배수(진한 막대·라벨)만 켜고 끈다.
     function setMultiples(on) {
       multiplesOn = on === true;

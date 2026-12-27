@@ -44,7 +44,7 @@
     var m = src && src.match(/^(.*\/)js\/stock-search\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261228-volume-ma';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261228-volume-ma2';
   var RULER_ICON = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M2 14 14 2v12zM8.5 11.5h3v-3zM5 11v1.5M8 8v1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   var CHART_OPTIONAL = ['drawing', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
   var CONTAINER_SELECTOR = '#stock-search';
@@ -487,7 +487,7 @@
       }
     }
     // 거래량 막대는 이제 항상 패널 하단(기준선 0)에 붙고 위쪽 15%만 비워두도록 고정했다
-    // (chart.priceScale('volume') scaleMargins) - 범례를 패널 맨 위에 두면 데이터 값과
+    // (거래량 패널 오른쪽 눈금의 scaleMargins) - 범례를 패널 맨 위에 두면 데이터 값과
     // 무관하게 항상 막대 바로 위 여백에 온다(2026-08-14 사용자 리포트로 "패널 하단에
     // 붙이기"를 먼저 시도했지만 막대 시작 위치를 못 미리 알아 자리가 계속 안 맞았음 -
     // 막대 위치 자체를 고정하는 쪽으로 대신 해결).
@@ -1478,7 +1478,7 @@
             // the candle series, drawings, indicators or crosshair subscriptions.
             if (indexChart.panes().length > 1) indexChart.addPane().moveTo(1);
             volumePane = core.addVolumePane(indexChart, LWC, current, {
-              pane:1, scaleId:'volume', ma5:true, multiples:indexStudies.volmult,
+              pane:1, scaleId:'right', ma5:true, multiples:indexStudies.volmult,
               scaleOptions:{drawTicks:false,ticksVisible:false,borderVisible:false,scaleMargins:{top:0.15,bottom:0}}
             });
             volLegend = document.createElement('div');
@@ -3690,8 +3690,9 @@
       // 배지·점선을 오른쪽 가격축(캔들과 같은 여백)에 그대로 그려서 가격 마지막 값 배지·
       // 눈금 라벨과 겹친다. 같은 값은 이미 아래 .ss-volume-study-label(커스텀 범례)이
       // 텍스트로 보여주고 있어 중복이라, 다른 보조지표 시리즈(MA/일목균형표)와 동일하게 끈다.
+      // 평균선은 오른쪽 눈금을 쓴다. 막대도 같은 눈금이어야 평균선 높이가 막대와 맞는다(2026-12-28).
       var volumePane = core.addVolumePane(chart, LWC, bars, {
-        pane: 1, scaleId: 'volume', ma5: true, multiples: state.volumeMultipleEnabled,
+        pane: 1, scaleId: 'right', ma5: true, multiples: state.volumeMultipleEnabled,
         // 막대를 항상 패널 하단(기준선 0)에 붙이고 위쪽 15%만 비워 범례가 막대 바로 위에 오게 한다(2026-08-14).
         scaleOptions: { drawTicks: false, ticksVisible: false, borderVisible: false, scaleMargins: { top: 0.15, bottom: 0 } }
       });
