@@ -91,7 +91,7 @@
         + '<div data-sh-garbage>불러오는 중…</div></section>'
         + card('files', '서버별 불필요 파일 · 큰 폴더', '크기만 보여 줍니다. 여기서는 지우지 않습니다.', 'files')
     };
-    root.innerHTML = '<div class="sh-head"><div class="sh-tabs" role="tablist" aria-label="시스템 상태 보기">'
+    root.innerHTML = '<div class="sh-head"><div class="sh-tabs" role="tablist" aria-label="시스템 구성 및 상태 보기">'
       + TABS.map(function (t) { return '<button type="button" class="ui-btn-tab" role="tab" id="sh-tab-' + t.id + '" aria-controls="sh-panel-' + t.id + '" data-sh-tab="' + t.id + '">' + t.name + '</button>'; }).join('')
       + '</div><div class="sh-actions"><span class="sh-asof" data-sh-asof role="status">확인 중</span><button type="button" class="sh-btn" data-sh-refresh>새로고침</button></div></div>'
       + TABS.map(function (t) { return '<div class="sh-panel" role="tabpanel" id="sh-panel-' + t.id + '" aria-labelledby="sh-tab-' + t.id + '" data-sh-panel="' + t.id + '" hidden>' + panels[t.id] + '</div>'; }).join('');

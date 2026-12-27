@@ -17,21 +17,23 @@
     kis: { name: 'KIS 한국투자', kind: 'api', role: '실시간 체결·호가(WebSocket), 지수·선물, 투자자 수급, 시장 순위', back: '국내 지수·주간선물을 못 받으면 네이버로 바꿔 받습니다.' },
     kiwoom: { name: '키움증권', kind: 'api', role: '국내 현재가(100종목 묶음), 일봉, 재무 보조, 뉴스, 실시간 체결 200종목', back: '현재가를 못 받으면 네이버로 바꿔 받습니다.' },
     toss: { name: '토스증권', kind: 'api', role: '많은 종목을 한꺼번에 볼 때 201~400번째 종목의 실시간 체결', back: '체결이 안 오는 종목은 KIS 현재가 조회로 채웁니다.' },
-    naver: { name: '네이버', kind: 'api', role: '뉴스 검색, 해외 지수·금·WTI, 증권사 시세의 예비 경로', back: '뉴스 검색은 하루 5,000회 한도입니다.' },
+    naver: { name: '네이버·언론사', kind: 'api', role: '뉴스 검색, 해외 지수, 증권사 시세의 예비 경로. 기사 제목은 언론사 RSS로도 받습니다.', back: '뉴스 검색은 하루 5,000회 한도라 4,900회에서 스스로 멈춥니다.' },
     gov: { name: '공시·공공', kind: 'api', role: 'DART 재무·공시, KIND 시장조치, 공공데이터포털, 수출입은행 환율, FRED', back: '못 받으면 마지막 확정값과 기준일을 보입니다.' },
-    world: { name: '해외·코인', kind: 'api', role: 'Finnhub·Yahoo·Cboe·Alpaca(미국), 업비트·빗썸·바이낸스(코인)', back: '자료마다 마지막 정상값과 시각을 보입니다.' },
+    world: { name: '해외·코인', kind: 'api', role: 'Finnhub·Yahoo·Cboe·Alpaca(미국 주식·선물·옵션), 업비트·바이낸스(코인)', back: '자료마다 마지막 정상값과 시각을 보입니다.' },
+    ai: { name: 'AI·번역', kind: 'api', role: '시장 코멘트 문장은 Groq(구글 스크립트를 거침), 해외 뉴스 번역은 Google 번역·MyMemory가 만듭니다.', back: '문장을 못 만들거나 숫자 검사에 걸리면 AI 문장 없이, 번역이 안 되면 원문으로 보입니다.' },
+    direct: { name: '코인·날씨', kind: 'api', role: '업비트·빗썸·바이낸스·Open-Meteo. 서버를 거치지 않고 화면이 바로 받습니다.' },
     google: { name: 'Google 로그인', kind: 'api', role: '사이트 로그인과 관리자 확인', back: '로그인이 안 되면 공개 화면만 열립니다.' },
     hub: { name: '실시간 수집', kind: 'oracle', role: '증권사 WebSocket 연결을 하나로 모아 모든 방문자에게 나눠 보냅니다. 지수·환율·코인은 정해진 간격으로 받아 저장합니다.' },
-    api: { name: 'API 서버', kind: 'oracle', role: 'FastAPI(goodbyestar.cloud). 화면 조회와 로그인 판정, 옛 구글 스크립트 기능(/gas)도 여기서 처리합니다.' },
+    api: { name: 'API 서버', kind: 'oracle', role: 'FastAPI(goodbyestar.cloud). 화면 조회와 로그인 판정, 옛 구글 스크립트 기능(/gas)을 처리하고 거래일 07:00 시장 브리핑을 확정합니다.' },
     db: { name: 'DB', kind: 'oracle', shape: 'db', role: 'SQLite 여러 개와 JSON 캐시. 일봉·수급·재무·검색 결과·뉴스를 저장합니다.' },
-    jobs: { name: '예약 작업', kind: 'oracle', role: '저녁 스캔, 07:00 브리핑, 03:00 백업·정리, 5분마다 배포 점검' },
+    jobs: { name: '예약 작업', kind: 'oracle', role: '저녁 스캔과 분봉 저장, 30분마다 키움 뉴스, 매시 언론사 RSS, 03:00 백업·정리, 5분마다 배포 점검' },
     browser: { name: '방문자 화면', kind: 'front', shape: 'screen', role: 'PC·휴대폰 브라우저. 화면 파일과 시세를 각각 받아 합칩니다.' },
     tistory: { name: '티스토리', kind: 'front', role: '블로그 글과 기본 틀(ghlee.tistory.com). 스킨 HTML은 고정본이라 여기서는 바꾸지 않습니다.' },
     pages: { name: 'GitHub Pages', kind: 'front', role: '화면을 만드는 js·css·data 파일을 내려 줍니다.' },
-    github: { name: 'GitHub', kind: 'dev', role: '사이트 저장소와 비공개 자동매매 저장소. 정적 데이터는 Actions가 정해진 시각에 만듭니다.' },
-    runner: { name: '자동매매', kind: 'google', role: '실행기(08:55 시작, 14:00 주문 종료)와 텔레그램 봇, 저녁 연구 작업' },
+    github: { name: 'GitHub', kind: 'dev', role: '사이트 저장소와 비공개 자동매매 저장소. 브리핑 색인, 상장 종목, 경제 일정은 Actions가 정해진 시각에 만듭니다.' },
+    runner: { name: '자동매매', kind: 'google', role: '실행기(켜 두면 08:55 시작, 14:00 주문 종료), 화면에서 낸 주문 처리, 텔레그램 봇, 평일 20:15 연구 작업' },
     research: { name: '연구·장부 DB', kind: 'google', shape: 'db', role: 'research.db와 주문 장부. Oracle DB와 섞지 않습니다.' },
-    order: { name: '키움 계좌', kind: 'ext', role: '실제 주문이 나가는 곳. 주문은 Google VM에서만 냅니다.' },
+    order: { name: '키움 계좌', kind: 'ext', role: '실제 주문이 나가는 곳(자동매매·일반·ISA). 주문은 Google VM에서만 냅니다.' },
     telegram: { name: '텔레그램', kind: 'ext', role: '알림을 받고 명령을 보냅니다.' },
     claude: { name: 'Claude 앱', kind: 'ext', role: '개인용 커넥터로 MCP 서버를 부릅니다.' },
     mcp: { name: 'MCP 서버', kind: 'google', role: '개인용 도구 서버. 사이트·자동매매와 분리되어 있습니다.' },
@@ -46,6 +48,8 @@
     kiwoomApi: { from: 'kiwoom', to: 'api', type: 'data', how: 'HTTPS · WebSocket', when: '화면 요청 때 · 상시', state: 'kiwoom' },
     worldHub: { from: 'world', to: 'hub', type: 'data', how: 'HTTPS · WebSocket', when: '자료마다 정해진 간격', state: 'world' },
     naverHub: { from: 'naver', to: 'hub', type: 'data', how: 'HTTPS', when: '정해진 간격 · 예비', state: 'naver' },
+    aiApi: { from: 'ai', to: 'api', type: 'data', both: true, how: 'HTTPS', when: '새 자료가 나올 때', state: 'ai' },
+    directBrowser: { from: 'direct', to: 'browser', type: 'data', how: 'HTTPS · WebSocket', when: '화면을 보는 동안', state: 'direct' },
     govJobs: { from: 'gov', to: 'jobs', type: 'data', how: 'HTTPS', when: '저녁 배치 · 공시 확인', state: 'gov' },
     hubApi: { from: 'hub', to: 'api', type: 'data', how: '서버 안에서 전달', when: '체결이 올 때마다', state: 'hub' },
     apiDb: { from: 'db', to: 'api', type: 'store', both: true, how: 'SQLite 파일', when: '조회할 때마다', state: 'db' },
@@ -57,7 +61,7 @@
     githubPages: { from: 'github', to: 'pages', type: 'deploy', how: 'Pages 배포', when: 'master에 올릴 때', state: 'pages' },
     githubJobs: { from: 'github', to: 'jobs', type: 'deploy', how: 'git 가져오기', when: '5분마다', state: 'oracleDeploy' },
     githubRunner: { from: 'github', to: 'runner', type: 'deploy', how: 'git 가져오기', when: '2분마다', state: 'runner' },
-    oracleRunner: { from: 'api', to: 'runner', type: 'control', both: true, how: 'HTTPS(VM이 먼저 요청)', when: 'VM이 주기적으로', state: 'runner' },
+    oracleRunner: { from: 'api', to: 'runner', type: 'control', both: true, how: 'HTTPS(VM이 먼저 요청)', when: 'VM이 20초마다', state: 'runner' },
     runnerResearch: { from: 'runner', to: 'research', type: 'store', how: 'SQLite 파일', when: '작업·주문 때', state: 'runner' },
     runnerOrder: { from: 'runner', to: 'order', type: 'control', both: true, how: 'HTTPS', when: '주문·잔고 확인 때', state: 'order' },
     runnerTelegram: { from: 'runner', to: 'telegram', type: 'control', both: true, how: 'HTTPS(봇이 먼저 요청)', when: '상시', state: 'telegram' },
@@ -77,17 +81,22 @@
       { t: '글과 기본 틀', d: '주소를 열면 티스토리가 블로그 글과 기본 HTML을 줍니다.', e: ['tistoryBrowser'] },
       { t: '화면 부품', d: 'GitHub Pages에서 js·css·data 파일을 받아 메뉴와 카드를 그립니다.', e: ['pagesBrowser'] },
       { t: '로그인 확인', d: 'Google 로그인 결과를 API 서버가 판정해 열 수 있는 화면을 정합니다.', e: ['googleApi', 'apiBrowser'] },
-      { t: '숫자 채우기', d: 'API 서버가 DB와 캐시를 읽어 화면에 보냅니다.', e: ['apiDb', 'apiBrowser'] }] },
+      { t: '숫자 채우기', d: 'API 서버가 DB와 캐시를 읽어 화면에 보냅니다. 코인 시세와 날씨는 화면이 바로 받습니다.', e: ['apiDb', 'apiBrowser', 'directBrowser'] }] },
     { id: 'night', name: '저녁 수집', steps: [
-      { t: '20:10 일봉 수집', d: '거래일 저녁 전 종목 일봉을 키움에서 받습니다.', e: ['kiwoomApi', 'jobsDb'] },
-      { t: '20:30~21:00 스캔', d: 'ETF, 각도, 공파산, 52주 순서로 하나씩 돌립니다. 앞 작업이 늦으면 뒤도 밀립니다.', e: ['jobsDb'] },
+      { t: '20:10 일봉 수집', d: '거래일 저녁 전 종목 일봉을 키움에서 받고, 연구용 1분봉은 20:02와 20:30에 따로 쌓습니다.', e: ['kiwoomApi', 'jobsDb'] },
+      { t: '20:30~20:50 스캔', d: 'ETF, 각도, 공파산, 52주 순서로 하나씩 돌립니다. 앞 작업이 늦으면 뒤도 밀립니다. ETF가 아닌 종목의 전략 스캔은 월요일 21:10에 돕니다.', e: ['jobsDb'] },
       { t: '21:00 재무·수급', d: 'DART 새 공시와 외국인·기관 확정 수급을 채웁니다.', e: ['govJobs', 'jobsDb'] },
       { t: '검색기에 반영', d: '저장된 결과를 API 서버가 읽어 검색기 화면에 보냅니다.', e: ['apiDb', 'apiBrowser'] }] },
+    { id: 'news', name: '뉴스·브리핑', steps: [
+      { t: '기사 모으기', d: '네이버 검색과 언론사 RSS는 정해진 간격으로, 키움 뉴스 제목은 30분마다 받습니다.', e: ['naverHub', 'kiwoomApi'] },
+      { t: '저장과 정리', d: '같은 소식은 한 건으로 묶고 종목과 이어 DB에 저장합니다.', e: ['hubApi', 'apiDb', 'jobsDb'] },
+      { t: '문장과 번역', d: '서버가 계산한 숫자만 AI에 보내 코멘트를 받고, 숫자가 맞는지 검사한 뒤 씁니다. 해외 기사는 번역합니다.', e: ['aiApi'] },
+      { t: '화면에 표시', d: '거래일 07:00에 확정한 시장 브리핑과 뉴스를 화면에 보냅니다.', e: ['apiDb', 'apiBrowser'] }] },
     { id: 'trade', name: '자동매매', steps: [
       { t: '신호와 후보 읽기', d: 'Google VM이 Oracle의 신호와 스캔 결과를 가져갑니다. 밖에서 VM으로 들어가는 연결은 없습니다.', e: ['oracleRunner'] },
-      { t: '검사 후 주문', d: '시간, 수동 중지, 승인, 잔고 검사를 모두 통과해야 키움 계좌로 주문합니다.', e: ['runnerOrder'] },
+      { t: '검사 후 주문', d: '자동 주문은 시간, 수동 중지, 승인, 잔고 검사를 모두 통과해야 나갑니다. 화면에서 낸 주문은 [주문 허용(오늘만)]을 켠 날만 받습니다.', e: ['runnerOrder'] },
       { t: '기록과 알림', d: '장부에 남기고 텔레그램으로 알립니다.', e: ['runnerResearch', 'runnerTelegram'] },
-      { t: '계좌관리 화면', d: 'VM이 올린 상태를 화면에 보이고, 화면의 명령은 VM이 가져가서 실행합니다.', e: ['oracleRunner', 'apiDb', 'apiBrowser'] }] },
+      { t: '계좌관리 화면', d: 'VM이 20초마다 상태를 올리고, 화면의 명령을 가져가서 실행합니다.', e: ['oracleRunner', 'apiDb', 'apiBrowser'] }] },
     { id: 'deploy', name: '배포', steps: [
       { t: '화면 파일', d: 'master에 올리면 Pages가 보통 10분 안에 새 파일을 내려 줍니다.', e: ['githubPages', 'pagesBrowser'] },
       { t: '서버 코드', d: 'Oracle이 5분마다 새 커밋을 확인해 스스로 반영합니다.', e: ['githubJobs'] },
@@ -100,22 +109,22 @@
   // 배치. pos=[x, 바닥 중심 y]. via: u는 오른쪽 아래 축을 먼저, v는 오른쪽 위 축을 먼저, 배열은 직접 지정한 꺾임.
   var WIDE = { box: '50 30 1260 890', size: 44, font: 14,
     pos: { kis: [110, 262], kiwoom: [220, 104], toss: [110, 393], world: [110, 524], naver: [110, 655], gov: [110, 786],
-      google: [974, 121], hub: [420, 441], api: [560, 360], db: [700, 441], jobs: [560, 522],
+      google: [974, 121], ai: [600, 121], direct: [1250, 315], hub: [420, 441], api: [560, 360], db: [700, 441], jobs: [560, 522],
       browser: [1120, 390], tistory: [1250, 465], pages: [950, 488], github: [725, 617],
       runner: [560, 770], order: [400, 678], telegram: [400, 862], research: [700, 851],
       claude: [1130, 658], mcp: [980, 745], mybox: [1130, 832] },
-    via: { kisHub: 'u', tossHub: 'v', kiwoomApi: 'u', worldHub: 'u', naverHub: 'v', govJobs: 'u', hubApi: 'v', apiDb: 'u', jobsDb: 'v', googleApi: 'v',
+    via: { kisHub: 'u', tossHub: 'v', kiwoomApi: 'u', worldHub: 'u', naverHub: 'v', govJobs: 'u', hubApi: 'v', apiDb: 'u', jobsDb: 'v', googleApi: 'v', aiApi: 'u',
       apiBrowser: 'v', tistoryBrowser: 'u', pagesBrowser: 'v', githubPages: 'v', githubJobs: 'u', githubRunner: 'u', oracleRunner: [], runnerResearch: 'u',
       runnerOrder: 'u', runnerTelegram: 'v', claudeMcp: 'v', mcpMybox: 'u' },
     plates: [{ c: [560, 441], u: 155, v: 155, name: 'Oracle 서버', at: [560, 612], kind: 'oracle' }, { c: [630, 811], u: 155, v: 72, name: 'Google VM', at: [800, 800], kind: 'google' },
       { c: [980, 745], u: 74, v: 74, name: 'Google MCP', at: [980, 832], kind: 'google' }] };
   var TALL = { box: '0 24 372 920', size: 21, font: 12,
-    pos: { tistory: [62, 62], pages: [186, 62], github: [310, 62], browser: [186, 172], google: [62, 172],
+    pos: { tistory: [62, 62], pages: [186, 62], github: [310, 62], browser: [186, 172], google: [62, 172], direct: [304, 172], ai: [300, 520],
       api: [186, 300], hub: [106, 352], db: [266, 352], jobs: [186, 404],
       kis: [48, 520], kiwoom: [140, 520], toss: [232, 520], naver: [48, 604], gov: [140, 604], world: [232, 604],
       runner: [186, 722], research: [290, 722], order: [62, 690], telegram: [62, 772], claude: [62, 880], mcp: [186, 880], mybox: [310, 880] },
     via: { kisHub: [[48, 470]], kiwoomApi: [[140, 470], [128, 420], [146, 330]], tossHub: [[232, 470], [106, 440]], worldHub: [[186, 575], [186, 480], [106, 440]], naverHub: [[94, 575], [94, 470]],
-      govJobs: [[186, 575]], githubJobs: [[350, 90], [350, 440], [240, 440]], githubRunner: [[362, 90], [362, 660], [240, 660]], oracleRunner: [[300, 292], [336, 322], [336, 648], [270, 672]], googleApi: [[62, 220], [140, 275]] },
+      govJobs: [[186, 575]], githubJobs: [[350, 90], [350, 440], [240, 440]], githubRunner: [[362, 90], [362, 660], [240, 660]], oracleRunner: [[300, 292], [336, 322], [336, 648], [270, 672]], googleApi: [[62, 220], [140, 275]], aiApi: [[300, 312]] },
     plates: [{ c: [186, 352], u: 82, v: 82, name: 'Oracle 서버', at: [70, 268], kind: 'oracle' }, { c: [238, 722], w: 172, h: 92, name: 'Google VM', at: [312, 660], kind: 'google' },
       { c: [186, 880], w: 84, h: 92, name: 'Google MCP', at: [186, 820], kind: 'google' }] };
 
@@ -283,14 +292,14 @@
       get('kiwoom_news'), get('daily_prices')], kws ? '실시간 ' + kws.registeredCodes + '/' + kws.maxCodes : '');
     live.toss = fromRows([tws && { name: '실시간 연결', state: tws.connected ? '정상' : tws.running ? '지연' : '대기', text: tws.running ? '연결 ' + Number(tws.connected) + '개' : '지금 요청한 종목 없음(201번째부터 사용)' }], tws && tws.connected ? '연결됨' : '');
     var nv = get('naver_news_calls'), calls = nv && /오늘 ([\d,]+회)/.exec(nv.text);
-    live.naver = fromRows([nv, get('future_prices_global')], calls ? '뉴스 ' + calls[1] : '');
+    live.naver = fromRows([nv], calls ? '뉴스 ' + calls[1] : '');
     live.gov = fromRows([get('fundamentals')], '');
-    live.world = fromRows([get('future_prices_macro')], '');
+    live.world = fromRows([get('future_prices_macro'), get('future_prices_global')], '');
     live.google = d ? { state: '정상', metric: '', rows: [{ name: '관리자 로그인', state: '정상', text: '이 화면이 열린 것으로 확인' }] } : { state: '미확인', rows: [] };
 
     var orc = sv['9pay'];
     live.hub = fromRows([get('kis_ws')], rt ? '보는 화면 ' + rt.subscribers : '');
-    live.api = d ? fromRows([{ name: 'API 응답', state: '정상', text: '서버 기준 ' + U.kst(d.asOf) + ' · 시작 ' + U.kst(d.deploy && d.deploy.processStartedAt) }].concat(serverRows(orc)), orc && orc.report ? '메모리 ' + pct(orc.report.memTotal, orc.report.memAvailable) : '응답 중')
+    live.api = d ? fromRows([{ name: 'API 응답', state: '정상', text: '서버 기준 ' + U.kst(d.asOf) + ' · 시작 ' + U.kst(d.deploy && d.deploy.processStartedAt) }].concat(serverRows(orc), get('morning_briefing') || []), orc && orc.report ? '메모리 ' + pct(orc.report.memTotal, orc.report.memAvailable) : '응답 중')
       : { state: res.systemError ? '오류' : '미확인', metric: '', rows: [{ name: 'API 응답', state: '오류', text: res.systemError || '' }] };
     live.api.down = !d && !!res.systemError;
     var size = files.reduce(function (n, f) { return n + (f.sizeBytes || 0); }, 0), main = files.filter(function (f) { return /\.db$/.test(f.name); });

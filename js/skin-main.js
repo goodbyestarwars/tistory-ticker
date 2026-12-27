@@ -611,17 +611,17 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   if (/^system-(health|map)$/.test((route && route.query ? route.query() : new URLSearchParams(location.search)).get('view') || '')) {
     var healthHost = document.querySelector('.contents_style') || document.querySelector('.post-single-body') || document.querySelector('.entry-content');
     if (!healthHost) return;
-    // 2026-11-29 사용자 요청: 이 보기의 페이지 제목은 '자동매매'가 아니라 '시스템 상태'로 표시한다(티스토리 페이지 이름은 그대로).
-    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = '시스템 상태'; });
-    document.title = document.title.replace(/자동매매/, '시스템 상태');
+    // 2026-11-29 사용자 요청: 이 보기의 페이지 제목은 '자동매매'가 아니라 '시스템 상태'로 표시한다(티스토리 페이지 이름은 그대로). 2026-12-27 이름을 '시스템 구성 및 상태'로 변경.
+    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = '시스템 구성 및 상태'; });
+    document.title = document.title.replace(/자동매매/, '시스템 구성 및 상태');
     var healthMount = document.createElement('div'); healthMount.id = 'system-health'; healthHost.appendChild(healthMount);
     ['css/system-health.css', 'css/system-map.css'].forEach(function (path) {
       var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = base + path + '?v=20261227-idle'; document.head.appendChild(css);
     });
-    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261226-one-1'; healthJs.setAttribute('data-auto-trader-page', '1');
-    healthJs.onerror = function () { healthMount.textContent = '시스템 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
+    var healthJs = document.createElement('script'); healthJs.src = base + 'js/system-health.js?v=20261227-name'; healthJs.setAttribute('data-auto-trader-page', '1');
+    healthJs.onerror = function () { healthMount.textContent = '시스템 구성 및 상태 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     healthJs.onload = function () {
-      var mapJs = document.createElement('script'); mapJs.src = base + 'js/system-map.js?v=20261227-line';
+      var mapJs = document.createElement('script'); mapJs.src = base + 'js/system-map.js?v=20261227-news-ai';
       mapJs.onerror = function () { var box = document.getElementById('system-map'); if (box) box.textContent = '구성도를 불러오지 못했습니다. 상세 표는 볼 수 있습니다.'; };
       document.body.appendChild(mapJs);
     };
