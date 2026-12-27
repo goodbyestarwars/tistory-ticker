@@ -1,6 +1,7 @@
 /**
  * 관리자 색상 설정(2026-12-27 사용자 요청): /page/admin?view=colors
  * - 붓 자국을 누르면 그 색이 쓰이는 실제 화면이 모달로 열리고, 그 자리를 보면서 색을 바꾼다. 색 이름·기본값·적용은 공통 NineColors(js/skin-shell.js)가 소유한다.
+ * - 스타일 카드를 누르면 같은 모달이 미리보기로 열린다. 그 안에서만 색이 바뀌고, [이 스타일 쓰기]를 눌러야 고른 색이 된다.
  * - 바꾼 색은 저장 전까지 이 브라우저에서만 보인다(NineColors.draft). 저장은 VM /site-colors, 관리자 세션만 가능하다.
  */
 (function (global) {
@@ -65,7 +66,26 @@
       '0C1622 13202F 1B2B3D 182636 2A3D52 F3F7FB E4ECF4 B3C1CF 8C9CAD 1D5D96 2B4460 1F3147 F09A9A 86BAEE F09A9A 86BAEE 8FC0F0 6FCB9C EBB468 EE8585 B9A9EE 66C5CB E79CC2 283B50 233D42 383939 38313E 2F374F')],
     ['모카 무스', '팬톤 2025년 올해의 색, 커피와 크림', pack(
       'F8F3EE FFFDFB FAF6F2 F2EAE3 E5D9CF 33241C 48372E 75635A 927F74 8A5F4C EBDDD2 F5ECE5 C0392F 2F65A3 D8847E 7EA0C6 D06A63 638CBA 396DA3 487545 975D18 B0382C 7B589B 36736F A84A70 E9EDF2 ECEFE8 F6EDE2 F6E7E4 F0EBF0',
-      '171210 221B17 2E2520 2A211C 3F332C F7F0EA EADFD6 C2B1A5 9C8A7E 7E5746 47382F 342A24 EBA091 96B6DD EBA091 96B6DD 9CBCE0 95C48E E0B06A E88B7B C0A8DD 80BFB7 E09EB9 373639 36382B 423425 442E28 3D3339')]
+      '171210 221B17 2E2520 2A211C 3F332C F7F0EA EADFD6 C2B1A5 9C8A7E 7E5746 47382F 342A24 EBA091 96B6DD EBA091 96B6DD 9CBCE0 95C48E E0B06A E88B7B C0A8DD 80BFB7 E09EB9 373639 36382B 423425 442E28 3D3339')],
+    // 전통 색(2026-12-27 사용자 요청 "단청색"): 단청의 뇌록·석간주·장단·군청 같은 옛 물감의 색조를 화면에서 읽히는 밝기로 옮겼다.
+    ['단청', '조선 궁궐과 절의 채색, 뇌록 바탕에 석간주와 군청', pack(
+      'F1F6F1 FEFFFC F6FAF5 E4EFE6 CBDDD0 17302A 27423A 566C62 73877D 2C6E5A F8DDC6 EBF3EA C0391E 22509F EC9A72 7FA6D6 E07B4F 5C8CC9 22509F 2D7750 965E00 A83226 6A4A98 1C7672 A8456B E6ECF2 E7F1EA F4EEE0 F5E8E4 EEEBF1',
+      '0E1B18 152622 1E342E 1A2E29 2E4A41 F6F4E6 E6EADB B2C3B6 8AA093 2F715D 5A3A2A 243D36 F0936C 86B4EA F0936C 86B4EA 8DBBEE 74CBA0 EDB752 F0876C BFA6E4 62CBC0 EC9DB4 2D444B 28473B 40432C 413930 374049')],
+    ['오방색', '동서남북과 가운데를 뜻하는 청, 백, 적, 흑, 황', pack(
+      'FAFAF7 FFFFFF FAFAF8 F3F2EC DEDCD2 141414 272727 5E5E5A 878780 1C3F7C FBE7A6 FBF5DF CC2229 1650A8 EE8F8C 7FA5DD E2605F 4F83CC 1650A8 23774A 926200 B4232A 634A9E 17706F AF3D6E E5ECF5 E7F0EB F4EEE3 F7E7E8 EEEBF4',
+      '101010 1A1A1A 252524 20201F 393834 FAF8F0 EBE9E0 BFBDB3 97958B 28508F 584715 2E2C24 F58A85 86B3F2 F58A85 86B3F2 8FB9F3 6CCB97 F2C443 F17F79 B9A8EE 62C6C1 EE9ABD 313A45 2A3D33 453C22 452E2D 3A3644')],
+    ['청화백자', '흰 백자에 코발트로 그린 푸른 그림', pack(
+      'F4F7F9 FEFFFF F7FAFB EAF0F4 D3DEE6 14264A 26375A 56657F 77869D 27468C D9E3F4 EDF2F8 BC3B38 2A56A6 DE9A95 8AA9D8 D0736D 5F87C6 2A56A6 2E7760 956119 AC3634 5D4FA0 23727E A44574 E7ECF5 E7F0EE F3EEE6 F5E9E9 ECECF5',
+      '0D1424 141E33 1D2A45 19243C 2D3D5E F3F7FC E1E9F4 AFBDD4 8797B3 34569F 2C4478 223152 EE9A94 8EB6F2 EE9A94 8EB6F2 97BCF4 78C9AC E3B56C EC8780 B6AAF0 6CC6D0 E39CC0 2E3E5A 28404B 3D3C3E 3F3342 343A59')],
+    ['고려청자', '비색 유약과 상감의 흰 학', pack(
+      'F0F5F2 FCFEFC F5F9F6 E3EDE8 CBDAD3 1F332E 304640 586D66 72867F 4B7A6E D3E5DE E9F1ED B04639 2F628F D8A094 8DB2C9 C97D6E 6797B6 2C658C 377653 88631F A5403A 6A5C93 2B7470 995070 E5EDF0 E7EFEA F0EDE4 F2E9E7 ECECF0',
+      '121B19 1A2724 243531 1F2E2A 354A44 F1F6F2 DFE8E3 B0C1BA 8B9E96 44756A 35524A 29403A E8A092 94BFDD E8A092 94BFDD 9BC4DF 88CBA6 DEBB78 E89185 BDB1E0 7ECBC2 DDA3B8 344649 30483E 414535 433C37 3B434A')],
+    ['색동', '아이 한복 소매의 다홍, 노랑, 초록, 자주', pack(
+      'FFFAF5 FFFFFF FFFBF7 FCF0E8 F0DDD0 351A30 47293F 745769 9A8090 93306A FFE59A FFF4DC CF2939 1F5FBF F59AA0 85B4EC EC6A76 4F93DE 1F5FBF 1E7A4A 9E5C00 BC2C3A 7A45AE 12777A B82D77 E6EDF8 E6F1EB F5EEE3 F8E8E9 F0EBF6',
+      '1C1220 281B2D 35253B 2F2034 4A3551 FFF6EE F3E5EA CDB6C6 A48C9F 9A3A72 5E4A1E 402E46 FF909A 8CBEFA FF909A 8CBEFA 95C3FB 7AD39D F7CB5C FA8B8D CFABF4 68D0CB F79DC6 3E3D56 384043 513E36 523140 493855')],
+    ['나전칠기', '검붉은 옻칠 위에 박은 자개빛', pack(
+      'F6F3F2 FFFEFD F9F7F6 EEE9E7 DBD3D0 2A1614 3C2624 6C5653 8F7E7A 5E2B28 DCEAE8 F0F1EF B93A3F 2C61A0 D99AA0 8AB1CF CB7079 5D93BF 2A6594 2E765E 8F601C A8383A 725096 1E7478 A1457A E8EDF1 E8EFEC F3EDE4 F5E8E8 EFEBF2',
+      '130C0C 1F1515 2B1F1E 251A19 41302E F5F3F0 E8E0DD C2B2AE 9A8985 7A3A35 2C4848 352726 F0989C 93C2E8 F0989C 93C2E8 9ACAE6 86D0B5 E3B878 EC8A88 CDB0E8 7FD6D3 EDA3CC 38393F 343A35 463629 482C2C 42343F')]
   ];
 
   var saved = null, mine = null, revision = null, colors = clone(C.current() || C.defaults()), base = clone(colors), pick = null, busy = false;
@@ -136,8 +156,8 @@
     }).join('');
   }
   root.innerHTML =
-    '<section class="cs-start" aria-labelledby="cs-start-title"><h2 id="cs-start-title">스타일 고르기</h2><div class="cs-presets">' + PRESETS.map(function (p, i) {
-      return '<button type="button" class="cs-preset" data-preset="' + i + '" aria-pressed="false"><span class="cs-dots">' + dots(p[2]) + '</span><b>' + p[0] + '<em></em></b><small>' + p[1] + '</small></button>';
+    '<section class="cs-start" aria-labelledby="cs-start-title"><h2 id="cs-start-title">스타일 고르기</h2><p class="cs-hint">누르면 실제 화면에 입혀서 먼저 보여 줍니다.</p><div class="cs-presets">' + PRESETS.map(function (p, i) {
+      return '<button type="button" class="cs-preset" data-preset="' + i + '" aria-pressed="false" aria-haspopup="dialog"><span class="cs-dots">' + dots(p[2]) + '</span><b>' + p[0] + '<em></em></b><small>' + p[1] + '</small></button>';
     }).join('') + '</div></section>'
     + '<div class="cs-modes">' + MODES.map(function (m) {
       return '<section class="cs-mode is-' + m[0] + '" aria-label="' + m[1] + '"><h2>' + m[1] + '</h2><canvas class="cs-scene" data-scene="' + m[0] + '" role="img" aria-label="' + m[1] + ' 색으로 칠한 화면 그림"></canvas>'
@@ -147,6 +167,8 @@
     + '<dialog class="cs-where" aria-labelledby="cs-where-title"><header><div><h2 id="cs-where-title"></h2><p class="cs-about"></p></div><button type="button" data-close>닫기</button></header>'
     + '<div class="cs-pages" role="group" aria-label="화면 고르기"></div>'
     + '<div class="cs-stage"><p class="cs-wait"></p><i class="cs-ring" hidden></i></div>'
+    + '<div class="cs-try" hidden><button type="button" data-turn="-1">이전 스타일</button><button type="button" data-turn="1">다음 스타일</button><span class="cs-tone" role="group" aria-label="화면 밝기">'
+      + MODES.map(function (m) { return '<button type="button" data-tone="' + m[0] + '" aria-pressed="false">' + m[1].split(' ')[0] + '</button>'; }).join('') + '</span><button type="button" class="cs-save" data-choose>이 스타일 쓰기</button></div>'
     + '<div class="cs-spots"><button type="button" data-spot="-1" disabled>이전</button><span role="status"></span><button type="button" data-spot="1" disabled>다음</button></div>'
     + '<form class="cs-edit"><input type="color" aria-label="색 고르기"><input type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="색 번호">'
     + '<button type="button" data-step="8">밝게</button><button type="button" data-step="-8">어둡게</button><button type="button" data-undo>되돌리기</button></form></dialog>';
@@ -181,7 +203,7 @@
   }
   function editor() {
     var form = $('.cs-edit');
-    if (!pick) return;
+    if (!pick || !pick.key) return;
     $('#cs-where-title').textContent = (pick.mode === 'light' ? '라이트 ' : '다크 ') + slot(pick.key)[1];
     $('.cs-about').textContent = ABOUT[pick.key] + (faint(pick.mode, pick.key) ? '. 지금 색은 카드 위에서 흐리게 보입니다.' : '');
     form.querySelector('[type=color]').value = colors[pick.mode][pick.key].toLowerCase();
@@ -202,7 +224,8 @@
 
   /* ── 쓰이는 곳 모달 ── */
   var view = null, spots = [], at = 0, timer2 = 0, visit = 0;
-  function shown() { return saved || dirty() ? colors : null; }
+  function trying() { return pick && !pick.key; }   // 스타일 미리보기로 연 상태
+  function shown() { return trying() ? PRESETS[pick.style][2] : saved || dirty() ? colors : null; }
   // 화면(또는 이야기 글) 안에 색을 입힌다. null이면 그 화면의 원래 색이다.
   function dress(win, next) {
     if (win.NineColors) { win.NineColors.apply(next); return; }
@@ -277,6 +300,11 @@
     if (turn !== visit || !view) return;
     var win = view.contentWindow, keep = spots[at] && spots[at].name;
     win.document.documentElement.classList.toggle('dark', pick.mode === 'dark');
+    if (trying()) {   // 화면이 늦게 밝기를 정하는 경우가 있어 몇 번 더 맞춘다
+      dress(win, shown()); $('.cs-wait').hidden = true;
+      if (tries < 4) timer2 = setTimeout(look, 1000, turn, tries + 1, -1);
+      return;
+    }
     spots = scan(win, pick.mode, pick.key, shown(), colors, dress);
     // 차트 봉은 캔버스에 그려져 색을 읽을 수 없으므로 차트 자체를 가리킨다.
     if (/^candle/.test(pick.key)) win.document.querySelectorAll('canvas').forEach(function (c) { if (!spots.length && c.getBoundingClientRect().height > 180) spots.push({ el: c, kind: '차트 봉', name: 'canvas', count: 1 }); });
@@ -301,11 +329,13 @@
         if (href.indexOf(base.replace(/learn\/$/, '')) !== 0) return null;
         return text(href).then(function (css) {
           var style = doc.createElement('style');
-          style.textContent = css.replace(/url\((['"]?)(?!data:|https?:|#)([^'")]+)\1\)/g, function (m, q, path) { return 'url("' + new URL(path, href).href + '")'; })
-            .replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g, function (m, want) { return want === mode ? '(min-width: 0px)' : '(max-width: 0px)'; });
+          style.textContent = css.replace(/url\((['"]?)(?!data:|https?:|#)([^'")]+)\1\)/g, function (m, q, path) { return 'url("' + new URL(path, href).href + '")'; });
           link.replaceWith(style);
         });
-      })).then(function () { return '<!DOCTYPE html>' + doc.documentElement.outerHTML; });
+      })).then(function () {
+        // 글 안에 적힌 스타일까지 포함해, 기기 설정 대신 고른 밝기를 따르게 한다.
+        doc.querySelectorAll('style').forEach(function (s) { s.textContent = s.textContent.replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g, function (m, want) { return want === mode ? '(min-width: 0px)' : '(max-width: 0px)'; }); });
+        return '<!DOCTYPE html>' + doc.documentElement.outerHTML; });
     });
   }
   function sample(mode) {
@@ -336,6 +366,7 @@
     wait.hidden = false; wait.textContent = page[0] + ' 화면을 여는 중입니다.';
     $('.cs-spots span').textContent = ''; all('[data-spot]').forEach(function (b) { b.disabled = true; });
     frame.title = page[0] + ' 화면 미리보기'; frame.tabIndex = -1;
+    if (trying()) frame.nineColors = shown();   // 그 창의 NineColors가 저장된 색 대신 이 색으로 시작한다
     // load는 광고까지 기다리므로 본문이 준비되면 바로 시작한다.
     function ready() {
       if (turn !== visit) return;
@@ -354,20 +385,37 @@
     (page[1] === 'sample:' ? Promise.resolve(sample(pick.mode)) : story(page[1].slice(6), pick.mode)).then(function (html) { if (turn === visit) { frame.srcdoc = html; put(); } })
       .catch(function () { if (turn === visit) wait.textContent = '이야기 글을 불러오지 못했습니다. 다른 화면을 골라 보세요.'; });
   }
-  function open(mode, key) {
-    pick = { mode: mode, key: key };
+  // key가 있으면 그 색이 쓰이는 곳, 없으면 style 번째 스타일 미리보기로 연다.
+  function open(mode, key, style) {
+    pick = { mode: mode, key: key, style: style };
     var order = (FIRST[key] || []).slice(), box = $('.cs-where');
+    $('.cs-try').hidden = !!key; $('.cs-spots').hidden = $('.cs-edit').hidden = !key;
+    if (!key) tryStyle();
     PAGES.forEach(function (p, i) { if (order.indexOf(i) < 0) order.push(i); });
     $('.cs-pages').innerHTML = order.map(function (i) { return '<button type="button" data-page="' + i + '" aria-pressed="false">' + PAGES[i][0] + '</button>'; }).join('');
     editor(); box.showModal(); $('.cs-pages').scrollLeft = 0;
     d.documentElement.style.overflow = 'hidden';
     go(order[0]);
   }
+  function tryStyle() {
+    var p = PRESETS[pick.style], now = same(colors, p[2]);
+    $('#cs-where-title').textContent = p[0] + ' 미리보기';
+    $('.cs-about').textContent = (pick.style + 1) + ' / ' + PRESETS.length + '. ' + (now ? '지금 고른 스타일입니다.' : p[1] + '. 아직 바뀐 것은 없습니다.');
+    $('[data-choose]').disabled = now;
+    all('[data-tone]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tone') === pick.mode)); });
+    if (view) { view.nineColors = p[2]; dress(view.contentWindow, p[2]); }
+  }
+  function choose() {
+    var next = PRESETS[pick.style];
+    if (!same(colors, C.defaults()) && !PRESETS.some(function (p) { return same(colors, p[2]); }) && !global.confirm('직접 바꾼 색을 아직 내 스타일로 저장하지 않았습니다. 이 스타일로 바꾸면 사라집니다. 바꿀까요?')) return;
+    close(); reset(next[2]); changed();
+    if (dirty()) status(next[0] + ' 스타일을 골랐습니다. 아직 이 브라우저에서만 보입니다. 모두에게 보이려면 전체 적용을 누르세요.');
+  }
   // 닫기 버튼은 바로 정리하고, Esc로 닫은 경우는 close 이벤트가 정리한다. 이벤트가 늦게 와도 그사이 다시 연 모달은 건드리지 않는다.
   function shut() {
     if ($('.cs-where').open || !pick) return;
     leave(); d.documentElement.style.overflow = '';
-    var b = $('.cs-swatch[data-mode="' + pick.mode + '"][data-key="' + pick.key + '"]');
+    var b = pick.key ? $('.cs-swatch[data-mode="' + pick.mode + '"][data-key="' + pick.key + '"]') : all('.cs-preset')[pick.style];
     pick = null; if (b) b.focus();
   }
   function close() { $('.cs-where').close(); shut(); }
@@ -384,10 +432,10 @@
     else if (b.hasAttribute('data-page')) go(+b.getAttribute('data-page'));
     else if (b.hasAttribute('data-spot')) { at = (at + +b.getAttribute('data-spot') + spots.length) % spots.length; show(true); }
     else if (b.hasAttribute('data-close')) close();
-    else if (b.hasAttribute('data-preset')) {
-      if (!same(colors, C.defaults()) && !PRESETS.some(function (p) { return same(colors, p[2]); }) && !global.confirm('직접 바꾼 색을 아직 내 스타일로 저장하지 않았습니다. 이 스타일로 바꾸면 사라집니다. 바꿀까요?')) return;
-      reset(PRESETS[+b.getAttribute('data-preset')][2]); changed();
-    }
+    else if (b.hasAttribute('data-preset')) open(d.documentElement.classList.contains('dark') ? 'dark' : 'light', '', +b.getAttribute('data-preset'));
+    else if (b.hasAttribute('data-turn')) { pick.style = (pick.style + +b.getAttribute('data-turn') + PRESETS.length) % PRESETS.length; tryStyle(); }
+    else if (b.hasAttribute('data-tone')) { pick.mode = b.getAttribute('data-tone'); tryStyle(); go(+$('[data-page][aria-pressed="true"]').getAttribute('data-page')); }
+    else if (b.hasAttribute('data-choose')) choose();
     else if (b.hasAttribute('data-step')) {
       var hex = colors[pick.mode][pick.key], step = +b.getAttribute('data-step');
       set('#' + [1, 3, 5].map(function (i) { return ('0' + Math.max(0, Math.min(255, parseInt(hex.substr(i, 2), 16) + step)).toString(16)).slice(-2); }).join(''));

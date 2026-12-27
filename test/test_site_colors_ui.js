@@ -2,12 +2,13 @@
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const shell = fs.readFileSync('js/skin-shell.js', 'utf8');
 const code = shell.slice(shell.indexOf('/* NineColors('), shell.indexOf("/* 2026-12-11 홈 '시장 이야기'"));
-function boot(store, dark) {
+function boot(store, dark, frameElement) {
   const nodes = {}, make = () => ({ setAttribute() {}, style: {}, querySelector: () => ({ addEventListener() {} }), remove() { delete nodes[this.id]; } });
   const add = (el) => { nodes[el.id] = el; };
   const document = { getElementById: (id) => nodes[id] || null, createElement: make, head: { appendChild: add }, body: { appendChild: add },
     documentElement: { classList: { contains: () => !!dark } }, addEventListener() {} };
   const win = { document, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } } };
+  if (frameElement) win.frameElement = frameElement;
   win.window = win; vm.runInNewContext(code, win);
   return { C: win.NineColors, css: () => (nodes['nine-site-colors'] || {}).textContent || '', badge: () => !!nodes['nine-color-draft'] };
 }
@@ -44,7 +45,7 @@ assert.strictEqual(p.css(), ''); assert(!('nine-site-colors' in store));
 // 관리자 화면의 스타일 샘플도 모두 올바른 색이어야 한다
 const ui = fs.readFileSync('js/color-settings.js', 'utf8');
 const packs = [...ui.matchAll(/'((?:[0-9A-F]{6} ?)+)',\s*'((?:[0-9A-F]{6} ?)+)'\)/g)].map((m) => [m[1].split(' ').length, m[2].split(' ').length]);
-assert(packs.length >= 6 && packs.every((n) => n[0] === 30 && n[1] === 28), JSON.stringify(packs));
+assert(packs.length >= 14 && packs.every((n) => n[0] === 30 && n[1] === 28), JSON.stringify(packs));
 assert(ui.includes("['내 스타일', '지금까지 쓰던 청록과 흰 종이색', C.defaults()]"), '내 스타일의 처음 값은 지금 색이다');
 // 샘플은 네 바탕(페이지·카드·안쪽 상자·패널) 위에서 글자와 등락 숫자가 읽혀야 한다
 const lum = (h) => [0, 2, 4].reduce((s, i, n) => { const c = parseInt(h.substr(i, 2), 16) / 255; return s + [.2126, .7152, .0722][n] * (c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); }, 0);
@@ -58,6 +59,18 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   });
   assert(ratio(c.accent, 'FFFFFF') >= 4.5, '주요 버튼의 흰 글자 ' + m[1]);
 });
+// 사용자가 요청한 전통 색 스타일
+assert(ui.includes("['단청',"), '사용자가 요청한 단청');
+// 스타일 미리보기 창: 건네받은 색으로 시작하고, 저장된 색이나 서버 값에 덮이지 않으며, 이 브라우저에 아무것도 남기지 않는다
+const trial = JSON.parse(JSON.stringify(colors)), kept = {}; trial.light.page = '#F1F6F1';
+const inner = boot(kept, false, { nineColors: trial });
+assert(inner.css().includes('--nc-page:#F1F6F1;') && !inner.badge());
+inner.C.saved({ colors, revision: 3 });
+assert(inner.css().includes('--nc-page:#F1F6F1;'));
+assert(!('nine-site-colors-draft' in kept));
+assert.strictEqual(boot({}, false, { nineColors: { light: {} } }).css(), '', '건네받은 색이 틀리면 원래 색');
+// 카드를 누르는 것만으로는 색이 바뀌지 않는다. 바꾸는 곳은 choose 하나다
+assert(/hasAttribute\('data-preset'\)\) open\(/.test(ui) && ui.split('reset(next[2])').length === 2);
 // 쓰이는 곳 모달: 모든 색에 설명이 있고, 주문 버튼이 있는 자동매매 화면은 띄우지 않는다
 p.C.slots.forEach((s) => assert(new RegExp('[{ ]' + s[0] + ": '").test(ui.slice(ui.indexOf('var ABOUT'), ui.indexOf('var PAGES'))), s[0]));
 assert(!/auto-trader|page\/admin/.test(ui.slice(ui.indexOf('var PAGES'), ui.indexOf('var FIRST'))));

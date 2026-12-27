@@ -40,6 +40,7 @@ html.dark #color-settings .cs-preset em { color: var(--nd-link, #93C5FD); }
 #color-settings .cs-where[open] { display: flex; flex-direction: column; gap: 10px; }
 #color-settings .cs-where::backdrop { background: rgba(0, 0, 0, .5); }
 #color-settings .cs-where header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+#color-settings .cs-where header button { flex: none; }
 #color-settings .cs-about { margin: 2px 0 0; color: var(--text-sub); }
 #color-settings .cs-pages { display: flex; flex: none; gap: 6px; overflow-x: auto; padding: 3px; }
 #color-settings .cs-pages button { flex: none; }
@@ -49,6 +50,12 @@ html.dark #color-settings .cs-preset em { color: var(--nd-link, #93C5FD); }
 #color-settings .cs-wait { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; margin: 0; background: var(--ui-panel-surface); }
 #color-settings .cs-wait[hidden] { display: none; }
 #color-settings .cs-ring { position: absolute; border: 3px solid rgb(242 107 56); border-radius: 8px; pointer-events: none; }
+#color-settings .cs-hint { margin: 4px 0 0; color: var(--text-sub); }
+#color-settings .cs-where [hidden] { display: none; }
+#color-settings .cs-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#color-settings .cs-tone { display: flex; gap: 4px; margin-left: auto; }
+#color-settings .cs-tone [aria-pressed="true"] { border-color: transparent; background: var(--accent-dark); color: #fff; }
+#color-settings .cs-try .cs-save { border-color: transparent; background: var(--accent-dark); color: #fff; font-weight: 700; }
 #color-settings .cs-spots { display: flex; align-items: center; gap: 10px; }
 #color-settings .cs-spots span { flex: 1; text-align: center; }
 @media (max-width: 720px) {
@@ -62,6 +69,9 @@ html.dark #color-settings .cs-preset em { color: var(--nd-link, #93C5FD); }
   #color-settings .cs-where { width: 100vw; height: 100dvh; padding: 12px; border-radius: 0; }
   #color-settings :is(.cs-bar, .cs-where) :is(button, input) { height: 38px; padding: 0 10px; }
   #color-settings .cs-spots span { font-size: 13px; }
+  #color-settings .cs-try > button { flex: 1 1 calc(50% - 4px); }
+  #color-settings .cs-tone { flex: 1 1 calc(50% - 4px); margin-left: 0; }
+  #color-settings .cs-tone button { flex: 1; }
   #color-settings :is(.cs-bar, .cs-edit) button { flex: 1 1 0; white-space: nowrap; }
   #color-settings .cs-bar button { flex-basis: calc(50% - 4px); }
   #color-settings .cs-edit button { flex: 1 0 auto; }
