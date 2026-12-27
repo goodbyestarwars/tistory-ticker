@@ -44,7 +44,7 @@
     var m = src && src.match(/^(.*\/)js\/stock-search\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261227-colorpop';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261228-volume-ma';
   var RULER_ICON = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M2 14 14 2v12zM8.5 11.5h3v-3zM5 11v1.5M8 8v1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   var CHART_OPTIONAL = ['drawing', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
   var CONTAINER_SELECTOR = '#stock-search';
@@ -2767,15 +2767,6 @@
     if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator <= 0) return '';
     return (numerator / denominator * 100).toFixed(1) + '%';
   }
-  function compactTradingValue(value, isUsChart) {
-    var n = Number(value);
-    if (!Number.isFinite(n) || n <= 0) return '-';
-    // 한국 종목 선물(CRYPTO:…USDT)은 달러 연동 USDT라 홈 표와 같이 $로 쓴다.
-    if (isUsChart || /^CRYPTO:[A-Z0-9]+USDT$/i.test(String(state.selectedCode || ''))) return '$' + compactVolume(n);
-    if (n >= 100000000) return (n / 100000000).toFixed(1) + '억';
-    if (n >= 10000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만';
-    return global.NineUI.number(n, {round:true}) + '원';
-  }
 
   function ma224Color() { return global.NineChartCore.ma224Color(); }
 
@@ -3743,32 +3734,17 @@
       volumeMaPoints = volumePane.ma20.points;
       volumeMa5Points = volumePane.ma5.points;
       var latestBar = bars[bars.length - 1] || {};
-      var previousBar = bars.length > 1 ? bars[bars.length - 2] : null;
       var latestVolumeMa5 = volumeMa5Points.length ? volumeMa5Points[volumeMa5Points.length - 1].value : null;
       var latestVolumeMa = volumeMaPoints.length ? volumeMaPoints[volumeMaPoints.length - 1].value : null;
-      var previousVolume = previousBar ? Number(previousBar.volume) || 0 : 0;
       var latestVolume = Number(latestBar.volume) || 0;
-      var volumeChangePct = previousVolume > 0 ? (latestVolume - previousVolume) / previousVolume * 100 : null;
-      // 거래대금은 일봉 종가×거래량으로 계산한 참고값이다. 국내·미국 모두 같은
-      // 비율을 적용하되, 표시는 국내는 억원·미국은 달러 축약 단위로 구분한다.
-      var valueBars = bars.map(function (bar) {
-        return { date: bar.date, tradingValue: Math.max(0, Number(bar.close) || 0) * Math.max(0, Number(bar.volume) || 0) };
-      });
-      var valueMa20Points = core.movingAveragePoints(valueBars, 'tradingValue', 20);
-      var latestTradingValue = Math.max(0, Number(latestBar.close) || 0) * latestVolume;
-      var latestTradingValueMa20 = valueMa20Points.length ? valueMa20Points[valueMa20Points.length - 1].value : null;
       var latestVolumeVs20 = ratioPercent(latestVolume, latestVolumeMa);
-      var latestTradingValueVs20 = ratioPercent(latestTradingValue, latestTradingValueMa20);
       var latestVsMa5 = ratioPercent(latestVolume, latestVolumeMa5);
       var latestVsMa20 = ratioPercent(latestVolume, latestVolumeMa);
       var volumeLegend = document.createElement('div');
       volumeLegend.className = 'ss-volume-study-label';
       volumeLegend.innerHTML = '<span class="ss-volume-current-label">거래량 <b>' + compactVolume(latestVolume) + '</b>' + (latestVolumeVs20 ? ' <em>(' + latestVolumeVs20 + ' · 20일 대비)</em>' : '') + '</span>'
-        + '<span class="ss-volume-amount-label">거래대금 <b>' + compactTradingValue(latestTradingValue, isUsChart) + '</b>' + (latestTradingValueVs20 ? ' <em>(' + latestTradingValueVs20 + ' · 20일 대비)</em>' : '') + '</span>'
         + (latestVolumeMa5 == null ? '' : '<b class="ss-volume-ma5-value"><i class="ss-volume-dot ss-volume-dot-5"></i>5일평균 ' + compactVolume(latestVolumeMa5) + (latestVsMa5 ? ' <em>(현재 ' + latestVsMa5 + ')</em>' : '') + '</b>')
-        + (latestVolumeMa == null ? '' : '<b class="ss-volume-ma-value"><i class="ss-volume-dot ss-volume-dot-20"></i>20일평균 ' + compactVolume(latestVolumeMa) + (latestVsMa20 ? ' <em>(현재 ' + latestVsMa20 + ')</em>' : '') + '</b>')
-        + '<span class="ss-volume-day-label">전일 대비</span>'
-        + '<b class="ss-volume-day-change ' + (volumeChangePct > 0 ? 'is-up' : (volumeChangePct < 0 ? 'is-down' : 'is-flat')) + '">' + formatSignedPercent(volumeChangePct) + '</b>';
+        + (latestVolumeMa == null ? '' : '<b class="ss-volume-ma-value"><i class="ss-volume-dot ss-volume-dot-20"></i>20일평균 ' + compactVolume(latestVolumeMa) + (latestVsMa20 ? ' <em>(현재 ' + latestVsMa20 + ')</em>' : '') + '</b>');
       container.appendChild(volumeLegend);
       }
       refreshVolumeLegend();
@@ -3890,11 +3866,6 @@
     });
   }
 
-  function formatSignedPercent(value) {
-    if (value == null || !Number.isFinite(Number(value))) return '-';
-    var n = Number(value);
-    return (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
-  }
 
   function fetchJson(url) {
     return global.NineHttp.json(url, { timeoutMs: FETCH_TIMEOUT_MS });

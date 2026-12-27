@@ -1716,8 +1716,9 @@
       line.setData(pts.map(function (p) { return { time: p.time, value: Math.max(0, Number(p.value) || 0) }; }));
       return { series: line, points: pts };
     }
-    var ma20 = avgLine(20, '#3b82f6', 2);
-    var ma5 = opts.ma5 ? avgLine(5, '#f59e0b', 1.6) : null;
+    // 5일은 빨강, 20일은 파랑(사용자 지정 2026-12-28). 사이트 상승·하락 색을 써서 다크 모드와 색상 설정을 따른다.
+    var ma20 = avgLine(20, tone(false), 2.5);
+    var ma5 = opts.ma5 ? avgLine(5, tone(true), 2.5) : null;
     // 차트를 다시 만들지 않고 체감 배수(진한 막대·라벨)만 켜고 끈다.
     function setMultiples(on) {
       multiplesOn = on === true;
@@ -1743,6 +1744,8 @@
       if (!drawn) { drawn = true; return; }
       if (destroyed) return;
       styledVolume.setData(volumeData());
+      ma20.series.applyOptions({ color: tone(false) });
+      if (ma5) ma5.series.applyOptions({ color: tone(true) });
       if (refreshSpikes) refreshSpikes();
       if (relabelFn) relabelFn();
     });
