@@ -13,7 +13,7 @@ vm.runInNewContext(shell.slice(shell.indexOf('/* NineUI:'), shell.indexOf('/* En
 const code = [grab('  function esc('), grab('  function fmtPrice'), grab('  function fmtWon'), grab('  function orderPopupHtml'),
   'var orderMode = { side: "sell", code: "005930", name: "삼성전자" }; var CAPS = []; var GRANT = false;',
   'function selectedExtra(c) { return c.extra || null; }', 'function acctAsOf() { return "12:00"; }', 'function permBarHtml(e) { return e ? "<perm>" : ""; }',
-  'function canOrderOn(e) { return !e || GRANT; }', 'function capOn(n) { return CAPS.indexOf(n) >= 0; }', 'function orderLocked() { return false; }',
+  'function canOrderOn(e) { return GRANT; }', 'function buyFormOn(e) { return !e || CAPS.indexOf("extra-account-orders-v1") >= 0; }', 'function capOn(n) { return CAPS.indexOf(n) >= 0; }', 'function orderLocked() { return false; }',
   'function orderFormHtml() { return "<form>"; }', 'function orderStatusHtml() { return ""; }',
   'this.f = { run: function (c, side, grant, caps) { orderMode.side = side; GRANT = grant; CAPS = caps; return orderPopupHtml(c); } };'].join('\n');
 const sb = { global: g, Number, String, Array, Object, Math };
@@ -26,5 +26,11 @@ const t1 = strip(sb.f.run(readOnly, 'sell', false, []));
 assert.ok(!sb.f.run(readOnly, 'sell', false, ['manual-sell-v1']).includes('data-order-sell'), '허용 전에는 매도 버튼 없음');
 assert.ok(sb.f.run({ account: { holdings: [hold] }, extra: null }, 'sell', true, ['manual-sell-v1']).includes('data-order-sell'), '허용+능력이면 매도 버튼');
 assert.ok(strip(sb.f.run({ account: { holdings: [] }, extra: null }, 'sell', true, [])).includes('보유하지 않은'));
-assert.ok(strip(sb.f.run(readOnly, 'buy', false, [])).includes('오늘 주문이 꺼져 있습니다. 주문하려면'), '매수 탭 안내는 그대로');
+// 2026-12-27: 주문 허용 전에도 매수 칸이 보인다(계좌관리 화면과 같은 규칙). 지원하지 않는 계좌만 막는다.
+const main = { account: { holdings: [] }, extra: null };
+assert.ok(sb.f.run(main, 'buy', false, []).includes('<form>'), '자동매매 계좌: 허용 전 매수 칸');
+assert.ok(strip(sb.f.run(main, 'buy', false, [])).includes('오늘 주문 허용이 함께 켜집니다'), '허용 전 안내');
+assert.ok(!strip(sb.f.run(main, 'buy', true, [])).includes('함께 켜집니다'), '허용 뒤에는 안내 없음');
+assert.ok(sb.f.run(readOnly, 'buy', false, ['extra-account-orders-v1']).includes('<form>'), '추가 계좌: 허용 전 매수 칸');
+assert.ok(!sb.f.run(readOnly, 'buy', false, []).includes('<form>') && strip(sb.f.run(readOnly, 'buy', false, [])).includes('지원하지 않습니다'), '미지원 계좌는 매수 칸 없음');
 console.log('sell popup holdings info OK');
