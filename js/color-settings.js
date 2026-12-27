@@ -38,18 +38,37 @@
     C.slots.forEach(function (s) { out.light[s[0]] = '#' + li.shift(); if (s[3]) out.dark[s[0]] = '#' + da.shift(); });
     return out;
   }
-  // 초기 설정 후보. 순서는 NineColors.slots와 같다(다크는 막대 두 칸이 없다).
+  // 스타일 카드. 첫 칸 '내 스타일'은 서버에 따로 저장한 색(없으면 지금 쓰는 기본 색)이고, 나머지는 고른 뒤 고쳐 쓰는 샘플이다.
+  // 색 순서는 NineColors.slots와 같다(다크는 막대 두 칸이 없다). 이름난 색상표의 바탕과 색조를 쓰되 글자와 등락 숫자는 읽히는 밝기로 맞췄다.
   var PRESETS = [
-    ['지금 색으로 통일', '지금 쓰는 청록과 흰 종이색', C.defaults()],
+    ['내 스타일', '지금까지 쓰던 청록과 흰 종이색', C.defaults()],
     ['맑은 회색', '노란 기운을 뺀 회색과 남색', pack(
       'F5F6F7 FFFFFF F8F9FA F1F3F5 E1E5E9 16191D 2B3138 5C6570 868E96 1F4E79 E7EEF5 F1F3F5 C8372D 1261C4 E8A39E 86AEE1 E88D86 79A7DE 1D5FD1 1F7A4D A65A00 B8372B 6750B5 17707A A8407A E8F0FB E5F3EB FCF1D9 FBE8E6 EDEBF8',
       '101214 1A1D21 23272C 1F2327 30353B F4F6F8 E8EBEE BCC3CA 959DA6 2C5480 38404A 2A2F35 F0A09A 8DB6EC E88D86 79A7DE 94BDF5 66C795 E8B062 EC8078 B5A6EC 62C0C4 E09AC0 1D2C42 1E342A 37301D 3D2422 2B2741')],
     ['먹과 한지', '누런 종이색과 짙은 녹색', pack(
       'F7F3EA FFFDF8 FBF7EE F2ECDF E0D7C6 1E1B16 35302A 6B6358 918878 2E4A3F E6EBDF F2ECDF B93A2B 2A5C9A DFA196 93AFD0 DB8D7E 82A3CB 2F5F9E 3F7350 9A5B14 A93A2A 6A4F92 2F6B66 9C4470 E8EDF2 E8EFE0 F7EBCB F6E3DA ECE6F0',
-      '14120F 1F1C18 29251F 25211C 38332B F4EFE4 E9E3D6 BDB5A5 968D7E 3F6152 3E382E 2E2A23 E8A08F 93B4DE DB8D7E 82A3CB 9DBCE2 8CBF93 DDAE66 E58773 BBA7D8 7FBDB4 DB9BB8 252C36 27321F 3A301B 40261D 302839')]
+      '14120F 1F1C18 29251F 25211C 38332B F4EFE4 E9E3D6 BDB5A5 968D7E 3F6152 3E382E 2E2A23 E8A08F 93B4DE DB8D7E 82A3CB 9DBCE2 8CBF93 DDAE66 E58773 BBA7D8 7FBDB4 DB9BB8 252C36 27321F 3A301B 40261D 302839')],
+    ['노르드 Nord', '북극의 얼음과 눈, 차분한 푸른 회색', pack(
+      'ECEFF4 FCFDFE F4F6F9 E9EDF3 D8DEE9 2E3440 3B4252 4C566A 76849E 4F719A D8E1EC EEF2F7 B34853 456D9C D79DA3 90ABCC CF888F 799AC1 4D6D95 51753E 9E5A32 B34853 895D83 407372 9F507E EBEFF5 ECF2EB F6EDE9 F5ECEE F1EDF2',
+      '2E3440 3B4252 434C5E 414A5C 4C566A ECEFF4 E5E9F0 C5CDDA A3AEC2 4F6F98 4C566A 465064 EBBABE B1CEE6 E0949B 88B4D8 A8D1DD BDD0AD EBCC8D EBBABE DAC1D6 B0D0CF E6BBD3 485767 4D575C 59595C 57505E 535365')],
+    ['솔라라이즈드 Solarized', '눈이 편한 크림색과 깊은 청록', pack(
+      'FDF6E3 FFFDF7 FAF3E0 F3ECD8 E6DEC8 073642 3F5A63 596D75 758686 1F7390 EEE8D5 F6EFDC CC2522 1E70A9 E9807E 78B7E3 E56563 5CA8DD 1E70A9 637200 866500 CC2522 5C62BE 1F7770 C22A74 E7F0F3 F2F2DC F7F0DC FBE7E1 EFEEF1',
+      '002B36 073642 0E4250 0B3D4A 1E5260 FDF6E3 EEE8D5 A9B7B7 839496 1C6A86 1A4F5D 114755 F2908C 78BBEA F0807C 6DB6E8 78BBEA B3C42E DDB23A F2908C ABAFE8 52C5BC EE8DB9 184C5E 244E3F 2B4B41 2F434C 224A5E')],
+    ['카푸친 Catppuccin', '부드러운 파스텔, 연보라와 하늘', pack(
+      'EFF1F5 FDFDFE F5F6F9 E9ECF2 DCE0E8 3B3E57 4C4F69 66687D 7F8296 7A48D0 E4DDF7 EFECF8 D00F38 125EF4 E36A84 74A0F9 DD4B6A 568CF8 125EF4 317921 955F13 D00F38 8839EF 12757B BC2A83 E4ECFD E8F3E7 FAF1E5 F8E3E8 F0E7FC',
+      '181825 1E1E2E 2A2B3C 262738 3B3D52 F1F3FC CDD6F4 A6ADC8 8E94AE 6C4AA8 45475A 313244 F38BA8 89B4FA F38BA8 89B4FA 89B4FA A6E3A1 F9E2AF F38BA8 CBA6F7 94E2D5 F5C2E7 303851 353F42 433F44 423143 3B3550')],
+    ['로제 파인 Rosé Pine', '장미빛과 소나무색, 은은한 저녁 톤', pack(
+      'FAF4ED FFFCF8 F9F2EB F4ECE4 E6DDD5 3F3B5C 575279 6B6784 878196 286983 F0E3DE F6EEE8 A65069 286983 D09EAD 7AA2B2 C78A9B 5E8EA2 286983 4E7542 975E14 A65069 7A6197 3C747E B34661 E7ECEB EDEFE5 F8EEE0 F7EBEA F3EEEF',
+      '191724 1F1D2E 2A273D 26233A 3A3650 F2F0FA E0DEF4 AAA6C4 8D88A6 31617A 403D52 2D2A41 EC7496 8CC4DC EB6F92 8CC4DC 9CCFD8 9CCFA8 F6C177 EC7496 C4A7E7 7FC8C4 EBBCBA 343B4B 343B43 44393A 422B3F 3B344D')],
+    ['클래식 블루', '팬톤 2020년 올해의 색, 깊은 파랑', pack(
+      'F4F7FA FFFFFF F8FAFC EDF2F7 DCE4ED 0B2A47 24384D 56677A 77889A 0F4C81 DCE8F3 EEF4F9 C33636 0F62B5 DE8585 6A9ED1 D66B6B 4B89C8 1B66B0 2A7A53 A05C0F B93333 6455B0 1C7680 A94477 E6EEF6 E8F1EC F6EEE5 F7E9E9 EEECF6',
+      '0C1622 13202F 1B2B3D 182636 2A3D52 F3F7FB E4ECF4 B3C1CF 8C9CAD 1D5D96 2B4460 1F3147 F09A9A 86BAEE F09A9A 86BAEE 8FC0F0 6FCB9C EBB468 EE8585 B9A9EE 66C5CB E79CC2 283B50 233D42 383939 38313E 2F374F')],
+    ['모카 무스', '팬톤 2025년 올해의 색, 커피와 크림', pack(
+      'F8F3EE FFFDFB FAF6F2 F2EAE3 E5D9CF 33241C 48372E 75635A 927F74 8A5F4C EBDDD2 F5ECE5 C0392F 2F65A3 D8847E 7EA0C6 D06A63 638CBA 396DA3 487545 975D18 B0382C 7B589B 36736F A84A70 E9EDF2 ECEFE8 F6EDE2 F6E7E4 F0EBF0',
+      '171210 221B17 2E2520 2A211C 3F332C F7F0EA EADFD6 C2B1A5 9C8A7E 7E5746 47382F 342A24 EBA091 96B6DD EBA091 96B6DD 9CBCE0 95C48E E0B06A E88B7B C0A8DD 80BFB7 E09EB9 373639 36382B 423425 442E28 3D3339')]
   ];
 
-  var saved = null, revision = null, colors = clone(C.current() || C.defaults()), base = clone(colors), pick = null, busy = false;
+  var saved = null, mine = null, revision = null, colors = clone(C.current() || C.defaults()), base = clone(colors), pick = null, busy = false;
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function same(a, b) { return JSON.stringify(a).toUpperCase() === JSON.stringify(b).toUpperCase(); }
   function slot(key) { return C.slots.filter(function (s) { return s[0] === key; })[0]; }
@@ -111,17 +130,20 @@
     if (!colors[mode][key]) return '<div class="cs-none"><b>' + s[1] + '</b><span>다크는 ' + (key === 'barUp' ? '상승' : '하락') + ' 숫자 색을 씁니다</span></div>';
     return '<button type="button" class="cs-swatch" data-mode="' + mode + '" data-key="' + key + '" aria-haspopup="dialog"><canvas></canvas><b>' + s[1] + '</b><span class="cs-hex"></span><em></em></button>';
   }
+  function dots(c) {
+    return ['light', 'dark'].map(function (m) {
+      return ['page', 'panel', 'accent', 'ink', 'up', 'down'].map(function (k) { return '<i style="background:' + c[m][k] + '"></i>'; }).join('');
+    }).join('');
+  }
   root.innerHTML =
-    '<section class="cs-start" aria-labelledby="cs-start-title"><h2 id="cs-start-title">시작 색 고르기</h2><div class="cs-presets">' + PRESETS.map(function (p, i) {
-      return '<button type="button" class="cs-preset" data-preset="' + i + '" aria-pressed="false"><span class="cs-dots">' + ['light', 'dark'].map(function (m) {
-        return ['page', 'panel', 'accent', 'ink', 'up', 'down'].map(function (k) { return '<i style="background:' + p[2][m][k] + '"></i>'; }).join('');
-      }).join('') + '</span><b>' + p[0] + '</b><small>' + p[1] + '</small></button>';
+    '<section class="cs-start" aria-labelledby="cs-start-title"><h2 id="cs-start-title">스타일 고르기</h2><div class="cs-presets">' + PRESETS.map(function (p, i) {
+      return '<button type="button" class="cs-preset" data-preset="' + i + '" aria-pressed="false"><span class="cs-dots">' + dots(p[2]) + '</span><b>' + p[0] + '<em></em></b><small>' + p[1] + '</small></button>';
     }).join('') + '</div></section>'
     + '<div class="cs-modes">' + MODES.map(function (m) {
       return '<section class="cs-mode is-' + m[0] + '" aria-label="' + m[1] + '"><h2>' + m[1] + '</h2><canvas class="cs-scene" data-scene="' + m[0] + '" role="img" aria-label="' + m[1] + ' 색으로 칠한 화면 그림"></canvas>'
         + GROUPS.map(function (g) { return '<h3>' + g[0] + '</h3><div class="cs-grid">' + g[1].split(' ').map(function (k) { return swatch(m[0], k); }).join('') + '</div>'; }).join('') + '</section>';
     }).join('') + '</div>'
-    + '<div class="cs-bar"><div class="cs-actions"><span class="cs-status" role="status">저장된 색을 확인하는 중입니다.</span><button type="button" data-cancel disabled>변경 취소</button><button type="button" data-original disabled>기본 색으로</button><button type="button" class="cs-save" data-save disabled>전체 적용</button></div></div>'
+    + '<div class="cs-bar"><div class="cs-actions"><span class="cs-status" role="status">저장된 색을 확인하는 중입니다.</span><button type="button" data-cancel disabled>변경 취소</button><button type="button" data-original disabled>기본 색으로</button><button type="button" data-mine disabled>내 스타일로 저장</button><button type="button" class="cs-save" data-save disabled>전체 적용</button></div></div>'
     + '<dialog class="cs-where" aria-labelledby="cs-where-title"><header><div><h2 id="cs-where-title"></h2><p class="cs-about"></p></div><button type="button" data-close>닫기</button></header>'
     + '<div class="cs-pages" role="group" aria-label="화면 고르기"></div>'
     + '<div class="cs-stage"><p class="cs-wait"></p><i class="cs-ring" hidden></i></div>'
@@ -141,7 +163,11 @@
     $('[data-save]').disabled = busy || revision === null || !dirty();
     $('[data-cancel]').disabled = busy || !dirty();
     $('[data-original]').disabled = busy || revision === null || !saved;
-    all('.cs-preset').forEach(function (b, i) { b.setAttribute('aria-pressed', String((saved || C.isDraft()) && same(colors, PRESETS[i][2]))); });
+    $('[data-mine]').disabled = busy || revision === null || same(colors, PRESETS[0][2]);
+    all('.cs-preset').forEach(function (b, i) {
+      b.setAttribute('aria-pressed', String(same(colors, PRESETS[i][2])));
+      b.querySelector('em').textContent = revision !== null && same(saved || C.defaults(), PRESETS[i][2]) ? '적용 중' : '';
+    });
   }
   function idle() {
     status(revision === null ? '저장된 색을 확인하지 못했습니다. 새로고침하세요.' : dirty() ? '이 브라우저에서만 보입니다. 다른 화면도 둘러보세요.'
@@ -149,7 +175,7 @@
     controls();
   }
   function changed() {
-    if (saved && same(colors, saved)) C.draft(null);
+    if (same(colors, saved || C.defaults())) C.draft(null);
     else if (!C.draft(colors)) { C.apply(colors); }
     idle();
   }
@@ -357,17 +383,20 @@
     else if (b.hasAttribute('data-page')) go(+b.getAttribute('data-page'));
     else if (b.hasAttribute('data-spot')) { at = (at + +b.getAttribute('data-spot') + spots.length) % spots.length; show(true); }
     else if (b.hasAttribute('data-close')) close();
-    else if (b.hasAttribute('data-preset')) { reset(PRESETS[+b.getAttribute('data-preset')][2]); changed(); }
+    else if (b.hasAttribute('data-preset')) {
+      if (!same(colors, C.defaults()) && !PRESETS.some(function (p) { return same(colors, p[2]); }) && !global.confirm('직접 바꾼 색을 아직 내 스타일로 저장하지 않았습니다. 이 스타일로 바꾸면 사라집니다. 바꿀까요?')) return;
+      reset(PRESETS[+b.getAttribute('data-preset')][2]); changed();
+    }
     else if (b.hasAttribute('data-step')) {
       var hex = colors[pick.mode][pick.key], step = +b.getAttribute('data-step');
       set('#' + [1, 3, 5].map(function (i) { return ('0' + Math.max(0, Math.min(255, parseInt(hex.substr(i, 2), 16) + step)).toString(16)).slice(-2); }).join(''));
     } else if (b.hasAttribute('data-undo')) {
       set(base[pick.mode][pick.key]);
-      if (!saved && same(colors, C.defaults())) { C.draft(null); idle(); }   // 저장한 색도 바꾼 색도 없는 처음 상태
     }
     else if (b.hasAttribute('data-cancel')) { C.draft(null); reset(saved || C.defaults()); idle(); }
-    else if (b.hasAttribute('data-save')) send(colors);
-    else if (b.hasAttribute('data-original') && global.confirm('저장한 색을 지우고 사이트 기본 색으로 돌아갈까요? 모든 방문자에게 바로 적용됩니다.')) send(null);
+    else if (b.hasAttribute('data-save')) send({ colors: colors });
+    else if (b.hasAttribute('data-mine') && global.confirm('지금 보이는 색을 내 스타일로 저장할까요? 전에 저장한 내 스타일은 바뀌고, 방문자가 보는 색은 그대로입니다.')) send({ mine: colors });
+    else if (b.hasAttribute('data-original') && global.confirm('저장한 색을 지우고 사이트 기본 색으로 돌아갈까요? 모든 방문자에게 바로 적용됩니다.')) send({ colors: null });
   });
   $('.cs-edit').addEventListener('submit', function (event) { event.preventDefault(); });
   $('.cs-edit [type=color]').addEventListener('input', function (event) { set(event.target.value); });
@@ -380,12 +409,21 @@
   });
 
   /* ── 저장 ── */
-  function take(data) { var full = C.complete(data.colors); saved = C.valid(full) ? clone(full) : null; revision = data.revision; }
-  function send(next) {
+  function take(data) {
+    var full = C.complete(data.colors), own = C.complete(data.mine), card = all('.cs-preset')[0];
+    saved = C.valid(full) ? clone(full) : null; mine = C.valid(own) ? clone(own) : null; revision = data.revision;
+    PRESETS[0][2] = mine || C.defaults();
+    card.querySelector('.cs-dots').innerHTML = dots(PRESETS[0][2]);
+    card.querySelector('small').textContent = mine ? '내가 저장한 색' : '지금까지 쓰던 청록과 흰 종이색';
+  }
+  // body: { colors } 모든 방문자에게 적용(null은 기본 색으로), { mine } 내 스타일 칸에만 저장
+  function send(body) {
     busy = true; controls(); status('저장하는 중입니다.');
     global.NineHttp.json(C.url, { private: true, retries: 0, fetchOptions: { method: 'PUT', credentials: 'include', cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ colors: next, revision: revision }) } }).then(function (b) {
-      take(b.data); C.draft(null); C.saved(b.data); busy = false;
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ revision: revision }, body)) } }).then(function (b) {
+      take(b.data); busy = false;
+      if (body.mine) { C.saved(b.data); base = clone(colors); changed(); status('내 스타일에 저장했습니다. 방문자에게도 보이려면 전체 적용을 누르세요.'); return; }
+      C.draft(null); C.saved(b.data);
       reset(saved || C.defaults()); idle();
     }).catch(function (error) {
       busy = false; controls();

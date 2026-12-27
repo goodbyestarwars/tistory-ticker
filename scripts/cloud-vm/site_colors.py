@@ -2,6 +2,7 @@
 
 색 이름과 적용 위치는 js/skin-shell.js NineColors가 소유하고, 여기서는 이름·형식만 검증해 저장한다.
 colors가 None이면 아무도 색을 정하지 않은 상태로, 사이트는 CSS에 적힌 원래 색을 쓴다.
+mine은 관리자가 보관한 '내 스타일'이다. 다른 스타일을 적용하거나 기본 색으로 돌아가도 지워지지 않고, 저장한 적이 없으면 항목이 없다.
 """
 import json
 import os
@@ -54,12 +55,18 @@ def _load():
             or not isinstance(state.get('history'), list)):
         raise ValueError('저장된 색 설정을 읽을 수 없습니다.')
     state['colors'] = normalize(state.get('colors'))
+    if state.get('mine') is not None:
+        state['mine'] = normalize(state['mine'])
     return state
 
 
+def _public(state):
+    keys = ('colors', 'revision', 'updatedAt') + (('mine',) if state.get('mine') else ())
+    return {key: state.get(key) for key in keys}
+
+
 def view():
-    state = _load()
-    return {key: state.get(key) for key in ('colors', 'revision', 'updatedAt')}
+    return _public(_load())
 
 
 @contextmanager
@@ -77,16 +84,21 @@ def _writing():
 
 
 def update(body, actor):
-    if not isinstance(body, dict) or 'colors' not in body or type(body.get('revision')) is not int:
+    if not isinstance(body, dict) or not {'colors', 'mine'} & set(body) or type(body.get('revision')) is not int:
         raise ValueError('화면을 다시 열어 주세요.')
-    colors = normalize(body['colors'])
+    changed = {key: normalize(body[key]) for key in ('colors', 'mine') if key in body}
+    if 'mine' in changed and changed['mine'] is None:
+        raise ValueError('내 스타일로 저장할 색을 보내 주세요.')
     with _writing():
         state = _load()   # 손상된 파일은 덮어쓰지 않는다
         if body['revision'] != state['revision']:
             raise Conflict('다른 곳에서 색을 바꿨습니다. 새로고침한 뒤 다시 저장해 주세요.')
         now, revision = datetime.now(timezone.utc).isoformat(), state['revision'] + 1
-        entry = {'revision': revision, 'colors': colors, 'at': now, 'actor': actor}
-        saved = {'colors': colors, 'revision': revision, 'updatedAt': now,
+        entry = dict(changed, revision=revision, at=now, actor=actor)
+        saved = {'colors': changed.get('colors', state['colors']), 'revision': revision, 'updatedAt': now,
                  'history': (state['history'] + [entry])[-HISTORY_LIMIT:]}
+        mine = changed.get('mine') or state.get('mine')
+        if mine:
+            saved['mine'] = mine
         snapshot_io.atomic_json(STATE_PATH, saved)
-        return {key: saved[key] for key in ('colors', 'revision', 'updatedAt')}
+        return _public(saved)
