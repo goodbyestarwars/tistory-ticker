@@ -5,6 +5,11 @@
 - 검증: `test_fx_koreaexim.py`에 휴일 빈 응답·주말 잔여 오류 2건 추가(수정 전 실패·수정 후 통과). Oracle 서버에서 API 주소 HTTP 200 확인.
 - 배포: master→VM.
 
+## 2026-12-27 비회원 홈: 가상자산 묶음 두 겹 테두리 제거
+- 목적: 비회원 홈 맨 위 카드가 테두리 두 겹으로 보이는 것을 한 겹으로 바꾼다(사용자 지시).
+- 변경: `js/guest-home.js` 가상자산 바깥 묶음에서 `.home-widget`을 뺐다. 안쪽 패널(`.wd-panel`)이 각자 카드라 회원 홈과 같은 구조가 된다.
+- 검증: 운영 화면에 수정본을 끼워 PC 1366·다크·모바일 375px에서 겹친 테두리 0건·가로 넘침 0 확인, `test_first_screen_boot.js`에 검사 추가. `test_guest_news_stock_badges.js` 실패는 수정 전에도 같은 기존 실패. 배포: master→Pages.
+
 ## 2026-12-27 관리자 '색상 설정'과 사이트 색 통일 준비
 - 목적: 화면마다 따로 적힌 색을 하나로 묶고, 붓 색상표에서 눌러 바꾸게 한다(사용자 요청).
 - 변경: 관리자 메뉴 '색상 설정'(`/page/admin?view=colors`, `js/color-settings.js`·`css/color-settings.css`), 공통 색 적용 `NineColors`(`js/skin-shell.js`), 저장 `/site-colors`(`scripts/cloud-vm/site_colors.py`), 차트 캔들 상승·하락 색 연결. CSS에 직접 적힌 색 2,600여 곳을 `scripts/link_site_colors.py`로 공통 색 18가지에 연결했다. 분류 색·경고 색·그림 색처럼 용도가 다른 색은 그대로 둔다.

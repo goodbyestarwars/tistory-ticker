@@ -55,4 +55,7 @@ w = waiting([WAIT]); assert.strictEqual(w.ran(), 0, 'late landing file keeps gue
 w.g.NineLanding = { isOpen: () => w.set.has('nine-landing-open') }; w.set.add('nine-landing-open'); w.change(); assert.strictEqual(w.ran(), 0, 'still covered');
 w.click(); assert.strictEqual(w.ran(), 1, 'guest intent mounts once'); w.set.clear(); w.change(); assert.strictEqual(w.ran(), 1);
 w = waiting([WAIT]); w.set.clear(); w.change(); assert.strictEqual(w.ran(), 1, 'landing failure mounts guest home');
+// 비회원 홈 가상자산 묶음: 안쪽 패널이 카드라 바깥은 카드(.home-widget)가 아니어야 한다(두 겹 테두리 방지)
+const cryptoWrap = /<section class="([^"]*)" aria-label="가상자산">/.exec(fs.readFileSync('js/guest-home.js', 'utf8'));
+assert(cryptoWrap && /weekend-dashboard/.test(cryptoWrap[1]) && !/home-widget/.test(cryptoWrap[1]), 'crypto wrapper has no card frame');
 console.log('first screen boot ok');
