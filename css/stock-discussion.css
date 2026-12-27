@@ -1,65 +1,65 @@
 /* 티스토리 방명록 기반 종목 토론방 */
 .market-discussion { padding: 30px; }
 .discussion-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; }
-.discussion-subtitle { margin:8px 0 0; color:var(--nc-mute, #8292a6); font-size:14px; }
-.discussion-storage-badge { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border:1px solid #d8e7fb; border-radius:999px; color:#6a91c5; background:var(--nc-panel, #f7fbff); font-size:12px; font-weight:700; white-space:nowrap; pointer-events:none; }
-.discussion-stockbar { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin:24px 0 14px; padding:14px; border:1px solid var(--nc-line, #e3eaf3); border-radius:16px; background:var(--nc-panel, #f8fafc); }
-.discussion-stockbar label { color:var(--nc-ink, #3d536c); font-size:14px; font-weight:700; }
+.discussion-subtitle { margin:8px 0 0; color:var(--nc-mute, #8A8F98); font-size:14px; }
+.discussion-storage-badge { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border:1px solid var(--nc-line, #ECE8E1); border-radius:999px; color:#79a7de; background:var(--nc-panel, #FAF8F3); font-size:12px; font-weight:700; white-space:nowrap; pointer-events:none; }
+.discussion-stockbar { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin:24px 0 14px; padding:14px; border:1px solid var(--nc-line, #ECE8E1); border-radius:16px; background:var(--nc-panel, #FAF8F3); }
+.discussion-stockbar label { color:var(--nc-ink, #273332); font-size:14px; font-weight:700; }
 .discussion-stock-input-wrap { position:relative; flex:1 1 260px; min-width:220px; }
-.discussion-stock-input-wrap::before { content:'⌕'; position:absolute; z-index:1; left:13px; top:7px; color:#7e9cc1; font-size:22px; line-height:1; pointer-events:none; }
-.discussion-stockbar input { width:100%; box-sizing:border-box; height:40px; padding:0 13px 0 37px; border:1px solid var(--nc-line, #d6e0eb); border-radius:10px; background:var(--nc-card, rgb(255, 254, 252)); color:var(--nc-strong, #263b55); font:inherit; }
-.discussion-stock-suggest { position:absolute; z-index:20; top:calc(100% + 6px); left:0; right:0; display:none; max-height:280px; overflow:auto; margin:0; padding:6px; border:1px solid var(--nc-line, #dbe6f2); border-radius:12px; background:var(--nc-card, rgb(255, 254, 252)); box-shadow:0 12px 26px rgba(44,73,109,.16); list-style:none; }
+.discussion-stock-input-wrap::before { content:'⌕'; position:absolute; z-index:1; left:13px; top:7px; color:var(--nc-link, #2563EB); font-size:22px; line-height:1; pointer-events:none; }
+.discussion-stockbar input { width:100%; box-sizing:border-box; height:40px; padding:0 13px 0 37px; border:1px solid var(--nc-line, #ECE8E1); border-radius:10px; background:var(--nc-card, #FFFFFF); color:var(--nc-strong, #1C2827); font:inherit; }
+.discussion-stock-suggest { position:absolute; z-index:20; top:calc(100% + 6px); left:0; right:0; display:none; max-height:280px; overflow:auto; margin:0; padding:6px; border:1px solid var(--nc-line, #ECE8E1); border-radius:12px; background:var(--nc-card, #FFFFFF); box-shadow:0 12px 26px rgba(18, 97, 196, .14); list-style:none; }
 .discussion-stock-suggest.is-open { display:block; }
 .discussion-stock-suggest-row { display:flex; align-items:center; gap:2px; }
-.discussion-stock-suggest-select { display:flex; align-items:center; gap:10px; flex:1; min-width:0; padding:10px 8px 10px 9px; border:0; border-radius:8px; background:transparent; color:#314b69; cursor:pointer; font:inherit; text-align:left; }
-.discussion-stock-suggest-select:hover, .discussion-stock-suggest-select:focus { background:var(--nc-hover, #eef5ff); outline:0; }
-.discussion-stock-suggest-icon { width:27px; height:27px; flex:0 0 27px; border-radius:50%; object-fit:contain; background:var(--nc-panel, #f1f4f8); }
+.discussion-stock-suggest-select { display:flex; align-items:center; gap:10px; flex:1; min-width:0; padding:10px 8px 10px 9px; border:0; border-radius:8px; background:transparent; color:#4a5a78; cursor:pointer; font:inherit; text-align:left; }
+.discussion-stock-suggest-select:hover, .discussion-stock-suggest-select:focus { background:var(--nc-hover, #F6F3EC); outline:0; }
+.discussion-stock-suggest-icon { width:27px; height:27px; flex:0 0 27px; border-radius:50%; object-fit:contain; background:var(--nc-panel, #FAF8F3); }
 .discussion-stock-suggest-select .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.discussion-stock-suggest .code { color:var(--nc-mute, #8a9bb0); font-size:12px; }
-.discussion-stock-suggest-favorite { flex:0 0 34px; padding:7px 6px; border:0; background:transparent; color:#bdcad9; cursor:pointer; font-size:22px; line-height:1; }
-.discussion-stock-suggest-favorite:hover, .discussion-stock-suggest-favorite.is-active { color:#6f9bd4; }
-.discussion-stock-btn, .discussion-current button { border:1px solid var(--nc-line, #d5e0ec); border-radius:999px; background:var(--nc-card, rgb(255, 254, 252)); color:var(--nc-sub, #536a83); padding:9px 13px; cursor:pointer; font:inherit; font-size:13px; }
-.discussion-stock-btn.is-active { background:var(--nc-accent, #172335); border-color:#172335; color:#fff; }
-.discussion-current { display:flex; align-items:center; gap:10px; margin:16px 0; color:var(--nc-sub, #718398); font-size:14px; }
-.discussion-current strong { color:var(--nc-strong, #1f4167); font-size:18px; }
+.discussion-stock-suggest .code { color:var(--nc-mute, #8A8F98); font-size:12px; }
+.discussion-stock-suggest-favorite { flex:0 0 34px; padding:7px 6px; border:0; background:transparent; color:var(--nc-mute, #8A8F98); cursor:pointer; font-size:22px; line-height:1; }
+.discussion-stock-suggest-favorite:hover, .discussion-stock-suggest-favorite.is-active { color:var(--nc-link, #2563EB); }
+.discussion-stock-btn, .discussion-current button { border:1px solid var(--nc-line, #ECE8E1); border-radius:999px; background:var(--nc-card, #FFFFFF); color:var(--nc-sub, #656A75); padding:9px 13px; cursor:pointer; font:inherit; font-size:13px; }
+.discussion-stock-btn.is-active { background:var(--nc-accent, #075759); border-color:var(--nc-ink, #273332); color:#fff; }
+.discussion-current { display:flex; align-items:center; gap:10px; margin:16px 0; color:var(--nc-sub, #656A75); font-size:14px; }
+.discussion-current strong { color:var(--nc-strong, #1C2827); font-size:18px; }
 .discussion-current button { margin-left:auto; padding:6px 10px; font-size:12px; }
-.discussion-native-guestbook { padding:20px; border:1px solid var(--nc-line, #dbe6f2); border-radius:18px; background:linear-gradient(135deg,#f7faff,#fbfdff); }
-.discussion-write-title { color:var(--nc-strong, #213a56); font-weight:800; font-size:18px; letter-spacing:-.02em; }
-.discussion-write-help { margin:7px 0 14px; color:var(--nc-mute, #8495a8); font-size:13px; line-height:1.6; }
+.discussion-native-guestbook { padding:20px; border:1px solid var(--nc-line, #ECE8E1); border-radius:18px; background:linear-gradient(135deg,#ffffff,#ffffff); }
+.discussion-write-title { color:var(--nc-strong, #1C2827); font-weight:800; font-size:18px; letter-spacing:-.02em; }
+.discussion-write-help { margin:7px 0 14px; color:var(--nc-mute, #8A8F98); font-size:13px; line-height:1.6; }
 .discussion-guest-fields { display:flex; gap:8px; margin-bottom:9px; }
 .discussion-guest-fields input[name="homepage"] { display:none; }
-.discussion-guest-fields input { min-width:0; flex:1; height:38px; padding:0 11px; border:1px solid var(--nc-line, #d8e2ed); border-radius:9px; background:var(--nc-card, rgb(255, 254, 252)); font:inherit; }
-.discussion-write textarea { display:block; width:100%; box-sizing:border-box; min-height:110px; resize:vertical; padding:13px; border:1px solid var(--nc-line, #d8e2ed); border-radius:11px; background:var(--nc-card, rgb(255, 254, 252)); font:inherit; line-height:1.6; }
+.discussion-guest-fields input { min-width:0; flex:1; height:38px; padding:0 11px; border:1px solid var(--nc-line, #ECE8E1); border-radius:9px; background:var(--nc-card, #FFFFFF); font:inherit; }
+.discussion-write textarea { display:block; width:100%; box-sizing:border-box; min-height:110px; resize:vertical; padding:13px; border:1px solid var(--nc-line, #ECE8E1); border-radius:11px; background:var(--nc-card, #FFFFFF); font:inherit; line-height:1.6; }
 .market-discussion .discussion-write textarea {
   display:block !important;
   width:100% !important;
   min-height:var(--discussion-input-height, 140px) !important;
   box-sizing:border-box !important;
   padding:var(--discussion-input-padding, 14px) !important;
-  border:1px solid var(--discussion-input-line, #d8e2ed) !important;
+  border:1px solid var(--discussion-input-line, var(--nc-line, #ECE8E1)) !important;
   border-radius:var(--discussion-input-radius, 11px) !important;
-  background:var(--discussion-input-bg, rgb(255, 254, 252)) !important;
-  color:var(--discussion-input-text, #263b55) !important;
+  background:var(--discussion-input-bg, var(--nc-card, #FFFFFF)) !important;
+  color:var(--discussion-input-text, var(--nc-strong, #1C2827)) !important;
   resize:var(--discussion-input-resize, vertical) !important;
   opacity:1 !important;
 }
 .market-discussion.discussion-classic .discussion-write textarea { visibility:visible !important; } /* 렌더 전에는 style.css의 숨김이 적용된다 */
-.market-discussion .discussion-write textarea::placeholder { color:var(--discussion-input-placeholder, #9aaabd) !important; opacity:1 !important; }
+.market-discussion .discussion-write textarea::placeholder { color:var(--discussion-input-placeholder, var(--nc-mute, #8A8F98)) !important; opacity:1 !important; }
 .discussion-write-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; }
-.discussion-write-note { color:var(--nc-mute, #91a0b0); font-size:12px; }
-.discussion-write-actions input[type=submit] { border:0; border-radius:999px; padding:11px 20px; background:linear-gradient(135deg,#4f8de0,#6c94c9); color:#fff; font-weight:700; cursor:pointer; box-shadow:0 5px 12px rgba(79,141,224,.22); transition:transform .15s, box-shadow .15s; }
-.discussion-write-actions input[type=submit]:hover { transform:translateY(-1px); box-shadow:0 7px 16px rgba(79,141,224,.3); }
-.discussion-list-heading { display:flex; justify-content:space-between; align-items:center; margin:28px 0 12px; color:var(--nc-strong, #1f3854); }
-.discussion-list-heading span { color:var(--nc-mute, #94a1b0); font-size:13px; font-weight:400; }
+.discussion-write-note { color:var(--nc-mute, #8A8F98); font-size:12px; }
+.discussion-write-actions input[type=submit] { border:0; border-radius:999px; padding:11px 20px; background:linear-gradient(135deg,#60a5fa,#79a7de); color:#fff; font-weight:700; cursor:pointer; box-shadow:0 5px 12px rgba(18, 97, 196, .22); transition:transform .15s, box-shadow .15s; }
+.discussion-write-actions input[type=submit]:hover { transform:translateY(-1px); box-shadow:0 7px 16px rgba(18, 97, 196, .35); }
+.discussion-list-heading { display:flex; justify-content:space-between; align-items:center; margin:28px 0 12px; color:var(--nc-strong, #1C2827); }
+.discussion-list-heading span { color:var(--nc-mute, #8A8F98); font-size:13px; font-weight:400; }
 .discussion-list ol { margin:0; padding:0; list-style:none; }
-.discussion-item { margin:0 0 12px; padding:18px 20px; border:1px solid var(--nc-line, #e0e8f1); border-radius:15px; background:var(--nc-card, rgb(255, 254, 252)); box-shadow:0 4px 12px rgba(54,86,120,.04); }
+.discussion-item { margin:0 0 12px; padding:18px 20px; border:1px solid var(--nc-line, #ECE8E1); border-radius:15px; background:var(--nc-card, #FFFFFF); box-shadow:0 4px 12px rgba(18, 97, 196, .04); }
 .discussion-item-head { display:flex; align-items:center; gap:9px; }
-.discussion-item-head .name { color:#385571; font-weight:700; }
-.discussion-item-head .date { color:var(--nc-mute, #a0adba); font-size:12px; }
+.discussion-item-head .name { color:var(--nc-link, #2563EB); font-weight:700; }
+.discussion-item-head .date { color:var(--nc-mute, #8A8F98); font-size:12px; }
 .discussion-item-head .control { margin-left:auto; display:flex; gap:9px; }
-.discussion-item-head .control a { color:var(--nc-mute, #8293a5); font-size:12px; text-decoration:none; }
-.discussion-item-body { margin:12px 0 0; color:var(--nc-sub, #4c6076); font-size:13px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
-.discussion-replies { margin:14px 0 0 25px; padding:12px 0 0 15px; border-left:2px solid var(--nc-line, #e7eef6); list-style:none; }
+.discussion-item-head .control a { color:var(--nc-mute, #8A8F98); font-size:12px; text-decoration:none; }
+.discussion-item-body { margin:12px 0 0; color:var(--nc-sub, #656A75); font-size:13px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
+.discussion-replies { margin:14px 0 0 25px; padding:12px 0 0 15px; border-left:2px solid var(--nc-line, #ECE8E1); list-style:none; }
 .discussion-reply { padding:8px 0; }
 @media (max-width:700px) {
   .market-discussion { padding:20px 14px; }
@@ -82,7 +82,7 @@ html.dark .discussion-stockbar label { color: var(--dk-sub); }
 html.dark .discussion-stock-input-wrap::before { color: var(--dk-mute); }
 html.dark .discussion-stockbar input { background: var(--dk-inner); border-color: var(--dk-line); color: var(--dk-text); }
 html.dark .discussion-stockbar input::placeholder { color: var(--dk-mute); }
-html.dark .discussion-stock-suggest { background: var(--dk-inner); border-color: var(--dk-line); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4); }
+html.dark .discussion-stock-suggest { background: var(--dk-inner); border-color: var(--dk-line); box-shadow: 0 12px 26px rgba(0, 0, 0, .35); }
 html.dark .discussion-stock-suggest-select { color: var(--dk-text); }
 html.dark .discussion-stock-suggest-select:hover, html.dark .discussion-stock-suggest-select:focus { background: var(--dk-hover); }
 html.dark .discussion-stock-suggest-icon { background: var(--dk-inner); }
@@ -270,27 +270,27 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
 .market-discussion.discussion-classic {
   --ui-card-surface: transparent; /* 터미널 뒤에 깔리던 공통 카드 면을 없앤다 */
   --ui-glass-sheen: none;
-  --discussion-terminal-bg: #000080;
+  --discussion-terminal-bg: var(--nc-accent, #075759);
   --discussion-terminal-ink: #fff;
-  --discussion-terminal-line: #6feaff;
+  --discussion-terminal-line: var(--nc-line, #ECE8E1);
   --discussion-terminal-accent: #fff47f;
   --discussion-terminal-font: var(--font-ui);
   --discussion-input-bg: transparent;
-  --discussion-input-line: #6feaff;
+  --discussion-input-line: var(--nc-line, #ECE8E1);
   --discussion-input-text: #fff;
-  --discussion-input-placeholder: #bfd6ff;
+  --discussion-input-placeholder: #b5d4f4;
   --discussion-input-radius: 0;
 }
 /* 다크 모드는 Windows CMD(DOS) 기본 색: 검정 바탕에 회색 글자. 구분은 테두리로만 한다. */
 html.dark .market-discussion.discussion-classic {
-  --discussion-terminal-bg: var(--nd-page, #0c0c0c);
-  --discussion-terminal-ink: var(--nd-sub, #ccc);
-  --discussion-terminal-line: #767676;
-  --discussion-terminal-accent: #f2f2f2;
+  --discussion-terminal-bg: var(--nd-page, #0F1011);
+  --discussion-terminal-ink: var(--nd-sub, #C4C5C7);
+  --discussion-terminal-line: var(--nd-mute, #9C9EA2);
+  --discussion-terminal-accent: var(--nd-ink, #F5F5F4);
   --discussion-terminal-date: #ccc;
-  --discussion-input-line: #767676;
-  --discussion-input-text: var(--nd-sub, #ccc);
-  --discussion-input-placeholder: #9a9a9a;
+  --discussion-input-line: var(--nd-mute, #9C9EA2);
+  --discussion-input-text: var(--nd-sub, #C4C5C7);
+  --discussion-input-placeholder: #9c9ea2;
 }
 html.dark .market-discussion .discussion-recent-heading { color: var(--discussion-input-placeholder); }
 .market-discussion.discussion-classic .discussion-stockbar,
@@ -445,22 +445,22 @@ html.dark .market-discussion .discussion-recent-heading { color: var(--discussio
 }
 
 /* Admin-only editor uses the shared site surface and typography. */
-.discussion-terminal .discussion-intro-edit { display:block; margin:12px 12px 0 auto; background:transparent; color:var(--discussion-terminal-accent,#fff47f); border:1px solid var(--discussion-terminal-accent,#fff47f); padding:6px 12px; font:inherit; cursor:pointer; }
+.discussion-terminal .discussion-intro-edit { display:block; margin:12px 12px 0 auto; background:transparent; color:var(--discussion-terminal-accent,#fff47f); border:1px solid var(--discussion-terminal-accent,var(--nc-line, #ECE8E1)); padding:6px 12px; font:inherit; cursor:pointer; }
 .discussion-intro-edit[hidden] { display:none !important; }
 .discussion-terminal .discussion-backup { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin:8px 12px 0; font-size:12px; }
 .discussion-terminal .discussion-backup[hidden] { display:none; }
-.discussion-terminal .discussion-backup-run { background:transparent; color:var(--discussion-terminal-accent,#fff47f); border:1px solid var(--discussion-terminal-accent,#fff47f); padding:4px 10px; font:inherit; cursor:pointer; }
+.discussion-terminal .discussion-backup-run { background:transparent; color:var(--discussion-terminal-accent,#fff47f); border:1px solid var(--discussion-terminal-accent,var(--nc-line, #ECE8E1)); padding:4px 10px; font:inherit; cursor:pointer; }
 .discussion-terminal .discussion-backup-run:disabled { opacity:.55; cursor:default; }
-.discussion-intro-dialog { position:fixed; inset:auto; left:50%; top:50%; transform:translate(-50%,-50%); box-sizing:border-box; margin:0; width:min(620px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; background:var(--ui-surface,#fff); color:var(--ui-text,#223047); border:1px solid var(--ui-border,#dce2e9); border-radius:var(--ui-card-radius,16px); font-family:var(--font-ui,sans-serif); }
-.discussion-intro-dialog::backdrop { background:rgba(0,0,0,.45); }
+.discussion-intro-dialog { position:fixed; inset:auto; left:50%; top:50%; transform:translate(-50%,-50%); box-sizing:border-box; margin:0; width:min(620px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; background:var(--ui-surface,#FFFFFF); color:var(--ui-text,var(--nc-strong, #1C2827)); border:1px solid var(--ui-border,#ECE8E1); border-radius:var(--ui-card-radius,16px); font-family:var(--font-ui,sans-serif); }
+.discussion-intro-dialog::backdrop { background:rgba(0, 0, 0, .5); }
 .discussion-intro-dialog h2 { margin:0 0 12px; font-size:20px; }
 .discussion-intro-dialog p { font-size:13px; line-height:1.6; }
 .discussion-intro-dialog label { display:block; margin:14px 0; font-size:13px; }
-.discussion-intro-dialog input,.discussion-intro-dialog textarea { display:block; box-sizing:border-box; width:100%; margin-top:6px; padding:9px; background:var(--ui-inner-surface,#f7f8fa); color:inherit; border:1px solid var(--ui-border,#dce2e9); border-radius:6px; font:inherit; font-size:16px; }
+.discussion-intro-dialog input,.discussion-intro-dialog textarea { display:block; box-sizing:border-box; width:100%; margin-top:6px; padding:9px; background:var(--ui-inner-surface,#FAF8F3); color:inherit; border:1px solid var(--ui-border,#ECE8E1); border-radius:6px; font:inherit; font-size:16px; }
 .discussion-intro-dialog textarea { resize:vertical; white-space:pre-wrap; }
 .discussion-intro-dialog textarea[name=art] { font-family:var(--font-ui); }
 .discussion-intro-actions { display:flex; justify-content:flex-end; gap:10px; }
-.discussion-intro-actions button { min-height:40px; padding:8px 18px; border:1px solid var(--ui-border,#dce2e9); border-radius:6px; background:var(--ui-inner-surface,#f7f8fa); color:inherit; font:inherit; cursor:pointer; }
+.discussion-intro-actions button { min-height:40px; padding:8px 18px; border:1px solid var(--ui-border,#ECE8E1); border-radius:6px; background:var(--ui-inner-surface,#FAF8F3); color:inherit; font:inherit; cursor:pointer; }
 .discussion-intro-actions button:disabled { opacity:.5; cursor:wait; }
 
 
@@ -471,10 +471,10 @@ html.dark .market-discussion .discussion-recent-heading { color: var(--discussio
 .discussion-terminal-bar[hidden] { display:none !important; }
 
 /* Recently discussed rooms and authenticated live quote are part of the existing terminal. */
-.market-discussion .discussion-recent-heading { display:inline-flex; align-items:center; align-self:center; font:600 12px/1.4 var(--font-ui, Pretendard, sans-serif); color:var(--nc-sub, #73869b); padding:0 4px; white-space:nowrap; }
+.market-discussion .discussion-recent-heading { display:inline-flex; align-items:center; align-self:center; font:600 12px/1.4 var(--font-ui, Pretendard, sans-serif); color:var(--nc-sub, #656A75); padding:0 4px; white-space:nowrap; }
 .market-discussion .discussion-current-quote { display:inline-flex; align-items:center; padding:5px 10px; border:1px solid var(--discussion-terminal-line); color:inherit; font:600 12px/1.4 var(--font-ui, Pretendard, sans-serif); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.market-discussion .discussion-current-quote.is-up { color:var(--num-up, #c53030); }
-.market-discussion .discussion-current-quote.is-down { color:var(--num-down, #2563eb); }
+.market-discussion .discussion-current-quote.is-up { color:var(--num-up, #C8372D); }
+.market-discussion .discussion-current-quote.is-down { color:var(--num-down, #1261C4); }
 @media(max-width:720px){ .market-discussion .discussion-recent-heading { flex-basis:100%; padding-top:5px; } .market-discussion .discussion-current-quote { white-space:normal; } }
 
 /* 새 창(팝업) 모드: 대화방만 창 전체에 꽉 채운다. 사이트 머리·메뉴·푸터와 떠 있는 관심종목/메모 손잡이는 숨긴다. */
@@ -493,7 +493,7 @@ html.discussion-popup .global-watchlist-toggle,
 html.discussion-popup .global-watchlist-drawer,
 html.discussion-popup .wl-toggle,
 html.discussion-popup, html.discussion-popup body { margin: 0; padding: 0; overflow: hidden; }
-html.discussion-popup [data-market-discussion] { position: fixed; inset: 0; z-index: 2147483000; margin: 0; padding: 0; max-width: none; overflow: auto; background: var(--discussion-terminal-bg, #000080); }
+html.discussion-popup [data-market-discussion] { position: fixed; inset: 0; z-index: 2147483000; margin: 0; padding: 0; max-width: none; overflow: auto; background: var(--discussion-terminal-bg, var(--nc-accent, #075759)); }
 html.discussion-popup [data-market-discussion] .discussion-terminal { margin: 0; max-width: none; width: 100%; min-height: 100%; box-sizing: border-box; }
 /* 왼쪽 상단 글꼴 선택 두 줄이 인사말과 겹치지 않게 */
 html .discussion-terminal .discussion-terminal-welcome { padding-block-start: 5rem; }

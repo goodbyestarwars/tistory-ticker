@@ -27,7 +27,8 @@
 | 하락·매도 숫자 | `--num-down` | `#1261C4` | `#86AEE1` |
 
 - **관리자 색상 설정(2026-12-27 사용자 요청)**: `/page/admin?view=colors`(`js/color-settings.js`)에서 저장한 색이 위 표보다 우선한다. 색 이름·적용 토큰은 `js/skin-shell.js`의 `NineColors`, 저장은 VM `/site-colors`(`site_colors.py`)가 소유한다. 저장한 색이 없으면 위 표의 값이 그대로 나온다.
-- CSS에 색을 직접 적었다면 `python scripts/link_site_colors.py`를 실행한다. 공통 용도로 볼 수 있는 색이 `var(--nc-이름, 원래 색)`(라이트)·`var(--nd-이름, 원래 색)`(다크)으로 연결돼 색상 설정을 따른다. 괄호 안 원래 색은 저장 전 값이다.
+- CSS에 색을 직접 적었다면 `python scripts/link_site_colors.py`를 실행한다. 공통 용도로 볼 수 있는 색은 `var(--nc-이름, 기본값)`(라이트)·`var(--nd-이름, 기본값)`(다크)으로 연결돼 색상 설정을 따르고, 나머지는 가까운 대표색 하나로 맞춘다. 새 색 번호를 만들지 말고 공통 색 30가지에서 먼저 고른다. 투자자별 고정 색, 이야기 글, 그래프가 js에서 같은 번호로 쓰는 색은 바꾸지 않는다.
+- 색이 어디에 쓰이는지는 색상 설정에서 그 색을 누르면 실제 화면 위에 표시된다. 화면을 더하면 `js/color-settings.js`의 `PAGES`에 넣는다(주문 화면 제외).
 - 캔버스에서 공통 색을 쓸 때는 `NineColors.value('up', 원래 색)`으로 읽는다.
 - 상승·매수는 빨강, 하락·매도는 파랑이다. 버튼이나 장식에 이 두 색을 쓰지 않는다. 보합은 중립색이다.
 - 차트 채움은 `--chart-fill-up/down`(`#FAE8E7`/`#E4EDF8`), 캔들 몸통과 거래량은 `--chart-ohlc-fill-up/down`(`#E88D86`/`#79A7DE`)이다. 캔버스는 `NineUI.chartFill(up)`·`NineUI.chartOhlcFill(up)`으로 읽는다.

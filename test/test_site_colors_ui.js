@@ -32,10 +32,17 @@ assert(!p.badge() && p.css().includes('--dk-bg:#0F1011;'));
 draft.light.page = 'red;}body{display:none';
 assert.strictEqual(p.C.draft(draft), false);
 assert.strictEqual(boot({ 'nine-site-colors': JSON.stringify({ colors: draft }) }).css(), '', '형식이 틀린 저장값은 쓰지 않는다');
+// 색 이름이 18개이던 때 저장한 값은 새 색만 기본값으로 채워 그대로 쓴다
+const before = JSON.parse(JSON.stringify(colors)); ['light', 'dark'].forEach((m) => { delete before[m].link; delete before[m].warnBg; });
+p.C.saved({ colors: before, revision: 3 });
+assert(p.css().includes('--nc-up:#123456;') && p.css().includes('--nc-link:#2563EB;') && p.css().includes('--nd-warnBg:#3A3018;'));
 p.C.saved({ colors: null, revision: 4 });
 assert.strictEqual(p.css(), ''); assert(!('nine-site-colors' in store));
 // 관리자 화면의 시작 색 후보도 모두 올바른 색이어야 한다
 const ui = fs.readFileSync('js/color-settings.js', 'utf8');
 const packs = [...ui.matchAll(/'((?:[0-9A-F]{6} ?)+)',\s*'((?:[0-9A-F]{6} ?)+)'\)/g)].map((m) => [m[1].split(' ').length, m[2].split(' ').length]);
-assert.deepStrictEqual(packs, [[18, 16], [18, 16]]);
+assert.deepStrictEqual(packs, [[30, 28], [30, 28]]);
+// 쓰이는 곳 모달: 모든 색에 설명이 있고, 주문 버튼이 있는 자동매매 화면은 띄우지 않는다
+p.C.slots.forEach((s) => assert(new RegExp('[{ ]' + s[0] + ": '").test(ui.slice(ui.indexOf('var ABOUT'), ui.indexOf('var PAGES'))), s[0]));
+assert(!/auto-trader|page\/admin/.test(ui.slice(ui.indexOf('var PAGES'), ui.indexOf('var FIRST'))));
 console.log('site color tests passed');

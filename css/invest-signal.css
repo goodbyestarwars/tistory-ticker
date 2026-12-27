@@ -10,7 +10,7 @@
 
 #invest-signal .is-meta {
   font-size: 12px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
   margin-bottom: 16px;
 }
 
@@ -25,18 +25,18 @@
 #invest-signal .is-error {
   padding: 20px;
   text-align: center;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
   font-size: 13px;
 }
-#invest-signal .is-error { color: #c0392b; }
+#invest-signal .is-error { color: var(--nc-bad, #C0392B); }
 
 /* 목록이 비어 있어도 이 등급/랭킹이 뭘 뜻하는지 항상 보이는 설명 박스 (pattern-scan의 ps-tab-desc와 동일 취지) */
 #invest-signal .is-section-desc,
 #invest-signal .is-rank-desc {
   font-size: 12.5px;
-  color: var(--nc-sub, #6b7280);
-  background: var(--nc-panel, #f8fafc);
-  border: 1px solid var(--nc-line, #e2e8f0);
+  color: var(--nc-sub, #656A75);
+  background: var(--nc-panel, #FAF8F3);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 8px;
   padding: 10px 12px;
   margin-bottom: 12px;
@@ -53,7 +53,7 @@
 }
 #invest-signal .is-desc-label {
   font-weight: 700;
-  color: var(--nc-ink, #4b5563);
+  color: var(--nc-ink, #273332);
   white-space: nowrap;
   min-width: 58px;
 }
@@ -66,19 +66,19 @@
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--nc-card, rgb(255, 254, 252));
-  border: 1px solid var(--nc-line, #e2e8f0);
+  background: var(--nc-card, #FFFFFF);
+  border: 1px solid var(--nc-line, #ECE8E1);
   font-size: 11.5px;
   white-space: nowrap;
 }
-#invest-signal .is-chip b { color: var(--nc-strong, #111827); }
-#invest-signal .is-chip-buy { background: #fdeceb; border-color: #f2c3bf; color: var(--nc-up, #b0392f); }
-#invest-signal .is-chip-hold { background: #fdf6e3; border-color: #ecdcae; color: #8a6d1a; }
-#invest-signal .is-chip-reduce { background: #fdf0e3; border-color: #ecd0ae; color: #9c5f14; }
-#invest-signal .is-chip-sell { background: var(--nc-hover, #e9f1fb); border-color: #bdd6f2; color: var(--num-down); }
+#invest-signal .is-chip b { color: var(--nc-strong, #1C2827); }
+#invest-signal .is-chip-buy { background: var(--nc-badBg, #FDE8E6); border-color: #f2c3bf; color: var(--nc-up, #C8372D); }
+#invest-signal .is-chip-hold { background: var(--nc-warnBg, #FFF4D6); border-color: #ecdcae; color: #7a5d00; }
+#invest-signal .is-chip-reduce { background: var(--nc-warnBg, #FFF4D6); border-color: #ecd0ae; color: #9c5f14; }
+#invest-signal .is-chip-sell { background: var(--nc-hover, #F6F3EC); border-color: var(--nc-line, #ECE8E1); color: var(--num-down); }
 #invest-signal .is-desc-note {
   font-size: 11.5px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
   margin-top: 2px;
 }
 
@@ -96,29 +96,29 @@
   align-items: center;
   gap: 8px;
   padding: 12px 14px;
-  background: var(--nc-card, rgb(255, 254, 252));
-  border: 1px solid var(--nc-line, #e2e8f0);
+  background: var(--nc-card, #FFFFFF);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 12px;
   cursor: pointer;
   text-align: left;
 }
 #invest-signal .is-bucket.active {
-  border-color: #111827;
+  border-color: var(--nc-ink, #273332);
   box-shadow: 0 0 0 1px #111827 inset;
 }
 
 #invest-signal .is-bucket-emoji { font-size: 18px; }
 #invest-signal .is-bucket-label { font-weight: 700; font-size: 13.5px; flex: 1; }
-#invest-signal .is-bucket-count { font-weight: 700; font-size: 13px; color: var(--nc-ink, #555); white-space: nowrap; }
+#invest-signal .is-bucket-count { font-weight: 700; font-size: 13px; color: var(--nc-ink, #273332); white-space: nowrap; }
 
 #invest-signal .is-bucket-list { margin-top: 12px; }
 #invest-signal .is-list-head {
   font-size: 13px;
   font-weight: 700;
-  color: var(--nc-ink, #555);
+  color: var(--nc-ink, #273332);
   margin-bottom: 8px;
 }
-#invest-signal .is-list-cap { font-weight: 400; color: var(--nc-mute, #9ca3af); }
+#invest-signal .is-list-cap { font-weight: 400; color: var(--nc-mute, #8A8F98); }
 
 /* ---- ② 수급 랭킹 탭 ---- */
 
@@ -134,16 +134,16 @@
   font-size: 13px;
   font-weight: 700;
   padding: 8px 14px;
-  border: 1px solid var(--nc-line, #e2e8f0);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 999px;
-  background: var(--nc-card, rgb(255, 254, 252));
-  color: var(--nc-strong, #374151);
+  background: var(--nc-card, #FFFFFF);
+  color: var(--nc-strong, #1C2827);
   cursor: pointer;
   white-space: nowrap;
 }
 #invest-signal .is-rank-tab.active {
-  background: var(--nc-accent, #111827);
-  border-color: #111827;
+  background: var(--nc-accent, #075759);
+  border-color: var(--nc-ink, #273332);
   color: #ffffff;
 }
 
@@ -152,7 +152,7 @@
 #invest-signal .is-stock-table {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--nc-line, #eee);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -162,17 +162,17 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--nc-line, #eee);
+  border-bottom: 1px solid var(--nc-line, #ECE8E1);
   text-decoration: none;
   color: inherit;
 }
 #invest-signal .is-stock-row:last-child { border-bottom: none; }
-#invest-signal .is-stock-row:hover { background: var(--nc-panel, #f7f7f8); }
+#invest-signal .is-stock-row:hover { background: var(--nc-panel, #FAF8F3); }
 
 #invest-signal .is-rank-num {
   font-weight: 800;
   font-size: 12.5px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
   min-width: 20px;
 }
 
@@ -181,7 +181,7 @@
   flex-direction: column;
   min-width: 110px;
 }
-#invest-signal .is-metric-label { font-size: 10.5px; color: var(--nc-mute, #9ca3af); }
+#invest-signal .is-metric-label { font-size: 10.5px; color: var(--nc-mute, #8A8F98); }
 #invest-signal .is-metric-val { font-size: 12.5px; font-weight: 700; }
 
 #invest-signal .is-stock-name {
@@ -195,7 +195,7 @@
 }
 #invest-signal .is-stock-code {
   font-weight: 400;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
   font-size: 12px;
   margin-left: 4px;
 }
@@ -211,11 +211,11 @@
 
 #invest-signal .is-up { color: var(--num-up); }
 #invest-signal .is-down { color: var(--num-down); }
-#invest-signal .is-flat { color: var(--nc-sub, #666); }
+#invest-signal .is-flat { color: var(--nc-sub, #656A75); }
 
 #invest-signal .is-footnote {
   font-size: 11.5px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
   line-height: 1.6;
 }
 
@@ -226,30 +226,30 @@ html.dark #invest-signal .is-section-title { color: var(--dk-text) !important; }
 html.dark #invest-signal .is-hint { color: var(--dk-mute) !important; }
 html.dark #invest-signal .is-section-desc,
 html.dark #invest-signal .is-rank-desc {
-  color: var(--nd-sub, #b3bdcf) !important;
-  background: var(--nd-card, #171e2f) !important;
-  border-color: var(--nd-line, #263248) !important;
+  color: var(--nd-sub, #C4C5C7) !important;
+  background: var(--nd-card, #1A1B1D) !important;
+  border-color: var(--nd-line, #2F3134) !important;
 }
 html.dark #invest-signal .is-desc-label { color: var(--dk-text) !important; }
 html.dark #invest-signal .is-chip {
-  background: var(--nd-hover, #232c40) !important;
-  border-color: var(--nd-line, #33405c) !important;
+  background: var(--nd-hover, #2B2C2F) !important;
+  border-color: var(--nd-line, #2F3134) !important;
   color: var(--dk-text) !important;
 }
 html.dark #invest-signal .is-chip b { color: var(--dk-text) !important; }
 html.dark #invest-signal .is-chip-buy { background: rgba(var(--dk-up-rgb),.16) !important; border-color: rgba(var(--dk-up-rgb),.4) !important; color: var(--dk-up) !important; }
-html.dark #invest-signal .is-chip-hold { background: var(--nd-hover, #34301f) !important; border-color: var(--nd-line, #5c5335) !important; color: #d9c04a !important; }
-html.dark #invest-signal .is-chip-reduce { background: var(--nd-hover, #3a2f20) !important; border-color: var(--nd-line, #5c4a35) !important; color: #d9a94a !important; }
+html.dark #invest-signal .is-chip-hold { background: var(--nd-hover, #2B2C2F) !important; border-color: var(--nd-line, #2F3134) !important; color: var(--nd-warn, #F0B35C) !important; }
+html.dark #invest-signal .is-chip-reduce { background: var(--nd-hover, #2B2C2F) !important; border-color: var(--nd-line, #2F3134) !important; color: var(--nd-warn, #F0B35C) !important; }
 html.dark #invest-signal .is-chip-sell { background: rgba(var(--dk-down-rgb),.16) !important; border-color: rgba(var(--dk-down-rgb),.4) !important; color: var(--dk-down) !important; }
 html.dark #invest-signal .is-desc-note { color: var(--dk-mute) !important; }
-html.dark #invest-signal .is-error { color: #e8877e !important; }
+html.dark #invest-signal .is-error { color: var(--nd-bad, #F07A70) !important; }
 
 html.dark #invest-signal .is-bucket {
   background: var(--dk-inner) !important;
   border-color: var(--dk-line) !important;
 }
 html.dark #invest-signal .is-bucket.active {
-  border-color: #eee !important;
+  border-color: var(--nd-ink, #F5F5F4) !important;
   box-shadow: 0 0 0 1px #eee inset !important;
 }
 html.dark #invest-signal .is-bucket-label { color: var(--dk-text) !important; }
@@ -263,9 +263,9 @@ html.dark #invest-signal .is-rank-tab {
   color: var(--dk-text) !important;
 }
 html.dark #invest-signal .is-rank-tab.active {
-  background: #eee !important;
-  border-color: #eee !important;
-  color: #111 !important;
+  background: var(--nd-ink, #F5F5F4) !important;
+  border-color: var(--nd-ink, #F5F5F4) !important;
+  color: var(--nd-page, #0F1011) !important;
 }
 
 html.dark #invest-signal .is-stock-table { border-color: var(--dk-line) !important; }

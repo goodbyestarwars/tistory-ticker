@@ -1548,7 +1548,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIsNotNone(row_rule)
         self.assertIn("appearance: none", row_rule.group("body"))
         self.assertIn("border: 0", row_rule.group("body"))
-        self.assertIn("border-bottom: 1px solid var(--nc-line, #f0f1f2)", row_rule.group("body"))
+        self.assertIn("border-bottom: 1px solid var(--nc-line, #ECE8E1)", row_rule.group("body"))
         self.assertIn("box-shadow: none", row_rule.group("body"))
 
     def test_market_temperature_history_self_records_without_manual_trigger(self):
@@ -1878,7 +1878,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIn(".ss-volume-study-label.is-minimal .ss-volume-ma-value { display: none; }", style)
         # 막대·축 숫자 위에 얹히는 글자라 RSI 라벨과 같은 반투명 배경을 깐다.
         self.assertIn("#stock-search .ss-volume-study-label > span,", style)
-        self.assertIn("background: rgba(255, 255, 255, .72);", style)
+        self.assertIn("background: rgba(255, 255, 255, .7);", style)
         # RSI 70/30 기준선의 축 라벨 칩은 가격축 눈금(70.0·30.0)과 겹쳐 꺼 둔다.
         self.assertNotIn("lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '70'", source)
         self.assertIn("axisLabelVisible: false, title: '30'", source)
@@ -1988,9 +1988,9 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIn("rates: '금리 부담도'", gas)
         self.assertIn("가격(평균등락률·상승비율·섹터강도", gas)
         self.assertIn("위험(VIX·환율·금리·빚투", gas)
-        self.assertIn("--mt-blue: var(--nc-down, #1261c4)", style)
-        self.assertIn("--mt-yellow: #8b95a5", style)  # 2026-10-03 보통 = 회색(노랑 폐기)
-        self.assertIn("--mt-red: var(--nc-up, #d24f45)", style)
+        self.assertIn("--mt-blue: var(--nc-down, #1261C4)", style)
+        self.assertIn("--mt-yellow: var(--nc-mute, #8A8F98)", style)  # 2026-10-03 보통 = 회색(노랑 폐기)
+        self.assertIn("--mt-red: var(--nc-up, #C8372D)", style)
         self.assertIn("#market-temp .mt-bar-risk", style)
         self.assertIn("grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);", style)
 
@@ -2315,8 +2315,8 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertIn("#foreign-flow .ff-view-tab.ui-btn-tab", style)
         self.assertIn("padding: 8px 14px !important;", style)
         self.assertIn("font-size: 13px !important;", style)
-        self.assertIn("border: 1px solid var(--nc-line, #dbe3ed) !important;", style)
-        self.assertIn("background: var(--nc-accent, #111827) !important;", style)
+        self.assertIn("border: 1px solid var(--nc-line, #ECE8E1) !important;", style)
+        self.assertIn("background: var(--nc-accent, #075759) !important;", style)
         chart_card = re.search(
             r"function buildFlowChartCard\(chartData, techScore\) \{(?P<body>.*?)\n  \}",
             source,

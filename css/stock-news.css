@@ -6,13 +6,13 @@
   gap: 16px;
   margin-bottom: 14px;
   padding: 14px 16px;
-  border: 1px solid var(--nc-line, #dfe7e2);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 12px;
-  background: var(--nc-panel, #f5f8f6);
+  background: var(--nc-panel, #FAF8F3);
 }
 .sn-analysis-entry div { display: grid; gap: 3px; }
-.sn-analysis-entry strong { color: var(--nc-ink, #1f3528); font-size: 14px; }
-.sn-analysis-entry span { color: var(--nc-sub, #6b7280); font-size: 12px; }
+.sn-analysis-entry strong { color: var(--nc-ink, #273332); font-size: 14px; }
+.sn-analysis-entry span { color: var(--nc-sub, #656A75); font-size: 12px; }
 .sn-analysis-entry a {
   flex: 0 0 auto;
   min-height: 40px;
@@ -20,7 +20,7 @@
   align-items: center;
   padding: 0 13px;
   border-radius: 9px;
-  background: #315b43;
+  background: var(--nc-ok, #1A7F4B);
   color: #fff;
   font-size: 12px;
 }
@@ -34,10 +34,10 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 
 .sn-rank {
   margin-bottom: 18px;
-  border: 1px solid var(--nc-line, #e2e8f0);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 12px;
   overflow: hidden;
-  background: var(--nc-card, rgb(255, 254, 252));
+  background: var(--nc-card, #FFFFFF);
 }
 
 .sn-rank-summary {
@@ -49,7 +49,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   gap: 10px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   user-select: none;
 }
 
@@ -61,7 +61,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   margin-left: auto;
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
 }
 
 .sn-rank[open] .sn-rank-hint .sn-rank-closed {
@@ -73,7 +73,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 }
 
 .sn-rank[open] .sn-rank-summary {
-  border-bottom: 1px solid var(--nc-line, #f1f5f9);
+  border-bottom: 1px solid var(--nc-line, #ECE8E1);
 }
 
 .sn-rank-grid {
@@ -94,7 +94,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   align-items: baseline;
   gap: 10px;
   padding: 10px 2px;
-  border-bottom: 1px solid var(--nc-line, #f1f5f9);
+  border-bottom: 1px solid var(--nc-line, #ECE8E1);
   text-decoration: none;
   color: inherit;
 }
@@ -104,7 +104,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 }
 
 .sn-rank-item:hover .sn-rank-title {
-  color: #2563eb;
+  color: var(--nc-link, #2563EB);
   text-decoration: none;
 }
 
@@ -113,7 +113,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   font-style: italic;
   font-weight: 700;
   font-size: 20px;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   width: 24px;
   flex-shrink: 0;
   text-align: center;
@@ -129,7 +129,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 .sn-rank-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   line-height: 1.4;
   overflow: hidden;
   display: -webkit-box;
@@ -139,7 +139,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 
 .sn-rank-date {
   font-size: 11px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
 }
 
 /* ============ 종목 뉴스 검색 ============ */
@@ -162,13 +162,13 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   font-family: inherit;
   font-size: 14px;
   padding: 10px 14px;
-  border: 1px solid var(--nc-line, #e2e8f0);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 10px;
   outline: none;
 }
 
 .sn-input:focus {
-  border-color: #2563eb;
+  border-color: var(--nc-link, #2563EB);
 }
 
 .sn-input::placeholder {
@@ -182,7 +182,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   padding: 10px 20px;
   border: none;
   border-radius: 10px;
-  background: var(--nc-accent, #111827);
+  background: var(--nc-accent, #075759);
   color: #ffffff;
   cursor: pointer;
   white-space: nowrap;
@@ -195,10 +195,10 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   left: 0;
   right: 0;
   z-index: 20;
-  background: var(--nc-card, rgb(255, 254, 252));
-  border: 1px solid var(--nc-line, #e2e8f0);
+  background: var(--nc-card, #FFFFFF);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 10px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
   max-height: 260px;
   overflow-y: auto;
 }
@@ -213,13 +213,13 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   gap: 8px;
   padding: 9px 14px;
   font-size: 13.5px;
-  color: var(--nc-strong, #374151);
+  color: var(--nc-strong, #1C2827);
   cursor: pointer;
 }
 
 .sn-suggest-item:hover,
 .sn-suggest-item.active {
-  background: var(--nc-panel, #f1f5f9);
+  background: var(--nc-panel, #FAF8F3);
 }
 
 /* ============ 관심종목 + 뉴스 2단 레이아웃 ============ */
@@ -232,10 +232,10 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 
 .sn-watchlist {
   flex: 0 0 220px;
-  border: 1px solid var(--nc-line, #e2e8f0);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 12px;
   overflow: hidden;
-  background: var(--nc-card, rgb(255, 254, 252));
+  background: var(--nc-card, #FFFFFF);
 }
 
 .sn-wl-item {
@@ -244,7 +244,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   justify-content: space-between;
   gap: 8px;
   padding: 11px 14px;
-  border-bottom: 1px solid var(--nc-line, #f1f5f9);
+  border-bottom: 1px solid var(--nc-line, #ECE8E1);
   cursor: pointer;
 }
 
@@ -253,11 +253,11 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 }
 
 .sn-wl-item:hover {
-  background: var(--nc-panel, #f8fafc);
+  background: var(--nc-panel, #FAF8F3);
 }
 
 .sn-wl-item.active {
-  background: var(--nc-accent, #111827);
+  background: var(--nc-accent, #075759);
 }
 
 .sn-wl-item.active .sn-wl-name,
@@ -272,7 +272,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   min-width: 0;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -286,7 +286,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   height: 22px;
   border-radius: 50%;
   object-fit: contain;
-  background: var(--nc-panel, #f3f5f7);
+  background: var(--nc-panel, #FAF8F3);
 }
 
 .sn-disc-icon { width: 17px; height: 17px; }
@@ -306,7 +306,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 
 .sn-wl-price {
   font-size: 12.5px;
-  color: var(--nc-strong, #374151);
+  color: var(--nc-strong, #1C2827);
 }
 
 .sn-wl-rate {
@@ -316,20 +316,20 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 
 .sn-wl-rate.sn-up { color: var(--num-up); }
 .sn-wl-rate.sn-down { color: var(--num-down); }
-.sn-wl-rate.sn-flat { color: var(--nc-mute, #9ca3af); }
-.sn-wl-item.active .sn-wl-rate.sn-up { color: var(--nc-up, #ff8a80); }
-.sn-wl-item.active .sn-wl-rate.sn-down { color: var(--nc-down, #82b1ff); }
+.sn-wl-rate.sn-flat { color: var(--nc-mute, #8A8F98); }
+.sn-wl-item.active .sn-wl-rate.sn-up { color: var(--nc-up, #C8372D); }
+.sn-wl-item.active .sn-wl-rate.sn-down { color: var(--nc-down, #1261C4); }
 
 .sn-wl-loading {
   font-size: 12px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
 }
 
 .sn-wl-remove {
   flex-shrink: 0;
   border: none;
   background: transparent;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
   font-size: 16px;
   font-weight: 700;
   line-height: 1;
@@ -338,15 +338,15 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 }
 
 .sn-wl-remove:hover {
-  color: #ef4444;
+  color: var(--nc-bad, #C0392B);
 }
 
 .sn-wl-item.active .sn-wl-remove {
-  color: var(--nc-ink, #4b5563);
+  color: var(--nc-ink, #273332);
 }
 
 .sn-wl-item.active .sn-wl-remove:hover {
-  color: #f87171;
+  color: var(--nc-bad, #C0392B);
 }
 
 /* 2026-07-28: 뉴스 칼럼 + 우측 사이드 칼럼(종목분석 요약/실시간 공시)으로 분할
@@ -397,16 +397,16 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 /* ============ 종목분석 요약 (js/foreign-flow.js 점수 계산 재사용) ============ */
 
 .sn-analysis {
-  border: 1px solid var(--nc-line, #e2e8f0);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 12px;
   padding: 14px 16px;
-  background: var(--nc-card, rgb(255, 254, 252));
+  background: var(--nc-card, #FFFFFF);
 }
 
 .sn-af-title {
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   margin-bottom: 10px;
 }
 
@@ -417,7 +417,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 }
 
 .sn-af-cell {
-  border: 1px solid var(--nc-line, #f1f5f9);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 10px;
   padding: 8px 10px;
 }
@@ -425,7 +425,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 .sn-af-label {
   font-size: 11px;
   font-weight: 600;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
   margin-bottom: 3px;
 }
 
@@ -436,13 +436,13 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 }
 
 .sn-af-score.sn-af-buy { color: var(--num-up); }
-.sn-af-score.sn-af-flat { color: var(--nc-sub, #6b7280); }
+.sn-af-score.sn-af-flat { color: var(--nc-sub, #656A75); }
 .sn-af-score.sn-af-sell { color: var(--num-down); }
 
 .sn-af-bar {
   height: 4px;
   border-radius: 999px;
-  background: var(--nc-panel, #f1f5f9);
+  background: var(--nc-panel, #FAF8F3);
   overflow: hidden;
   margin-bottom: 6px;
 }
@@ -452,20 +452,20 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   border-radius: 999px;
 }
 
-.sn-af-bar-fill.sn-af-buy { background: var(--nc-barUp, #e7aaa5); }
+.sn-af-bar-fill.sn-af-buy { background: var(--nc-barUp, #E8A39E); }
 .sn-af-bar-fill.sn-af-flat { background: #9ca3af; }
-.sn-af-bar-fill.sn-af-sell { background: var(--nc-barDown, #9dbbe0); }
+.sn-af-bar-fill.sn-af-sell { background: var(--nc-barDown, #86AEE1); }
 
 .sn-af-desc {
   font-size: 10.5px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
   line-height: 1.4;
 }
 
 .sn-af-note {
   margin-top: 10px;
   font-size: 10.5px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
   line-height: 1.5;
 }
 
@@ -478,16 +478,16 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 /* ============ 실시간 공시 (js/quick-indices.js "긴급속보" 패널과 동일 소스) ============ */
 
 .sn-disclosure {
-  border: 1px solid var(--nc-line, #e2e8f0);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 12px;
   padding: 14px 16px;
-  background: var(--nc-card, rgb(255, 254, 252));
+  background: var(--nc-card, #FFFFFF);
 }
 
 .sn-disc-title {
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   margin-bottom: 10px;
 }
 
@@ -505,7 +505,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   flex-wrap: wrap;
   gap: 6px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--nc-line, #f1f5f9);
+  border-bottom: 1px solid var(--nc-line, #ECE8E1);
   text-decoration: none;
   color: inherit;
   font-size: 12px;
@@ -513,7 +513,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 }
 
 .sn-disc-item:last-child { border-bottom: none; }
-.sn-disc-item:hover .sn-disc-text { color: #2563eb; text-decoration: none; }
+.sn-disc-item:hover .sn-disc-text { color: var(--nc-link, #2563EB); text-decoration: none; }
 
 .sn-disc-market {
   flex-shrink: 0;
@@ -523,21 +523,21 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   border-radius: 999px;
 }
 
-.sn-disc-market.sn-disc-kospi { background: #fee2e2; color: var(--num-up); }
-.sn-disc-market.sn-disc-kosdaq { background: #dbeafe; color: var(--num-down); }
-.sn-disc-market.sn-disc-news { background: var(--nc-panel, #f1f5f9); color: var(--nc-sub, #6b7280); }
+.sn-disc-market.sn-disc-kospi { background: var(--nc-badBg, #FDE8E6); color: var(--num-up); }
+.sn-disc-market.sn-disc-kosdaq { background: var(--nc-infoBg, #EAF2FE); color: var(--num-down); }
+.sn-disc-market.sn-disc-news { background: var(--nc-panel, #FAF8F3); color: var(--nc-sub, #656A75); }
 
 .sn-disc-corp {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   font-weight: 700;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   flex-shrink: 0;
 }
 
 .sn-disc-text {
-  color: var(--nc-strong, #374151);
+  color: var(--nc-strong, #1C2827);
 }
 
 /* ============ 모바일 최적화 ============ */
@@ -573,7 +573,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 .sn-error {
   padding: 24px;
   text-align: center;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
   font-size: 13px;
 }
 
@@ -587,13 +587,13 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   gap: 7px;
   font-size: 15px;
   font-weight: 700;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   margin-bottom: 12px;
 }
 
 .sn-result-code {
   font-weight: 400;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
   font-size: 13px;
 }
 
@@ -602,8 +602,8 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 .sn-sector-tag {
   font-size: 11.5px;
   font-weight: 600;
-  color: #4338ca;
-  background: var(--nc-hover, #eef2ff);
+  color: var(--nc-violet, #6D4FC4);
+  background: var(--nc-hover, #F6F3EC);
   padding: 4px 10px;
   border-radius: 999px;
 }
@@ -612,12 +612,12 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 /* 시황분석 박스(sector-dashboard-v3.css의 .market-ai-summary)와 동일 톤 */
 
 .sn-ai-summary {
-  background: var(--nc-hover, #eef2ff);
-  border: 1px solid #c7d2fe;
+  background: var(--nc-hover, #F6F3EC);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 12px;
   padding: 16px 18px;
   margin-bottom: 14px;
-  box-shadow: 0 2px 12px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 2px 12px rgba(109, 79, 196, .14);
 }
 
 .sn-ai-badge {
@@ -627,7 +627,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   font-size: 12px;
   font-weight: 800;
   color: #ffffff;
-  background: #6366f1;
+  background: var(--nc-violet, #6D4FC4);
   padding: 3px 11px;
   border-radius: 999px;
   margin-bottom: 10px;
@@ -640,7 +640,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.75;
-  color: #312e81;
+  color: var(--nc-strong, #1C2827);
 }
 
 /* ============ 뉴스 카드 (2026-07-27 개편) ============
@@ -651,26 +651,26 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 .sn-news-featured {
   display: flex;
   flex-direction: column;
-  background: var(--nc-card, rgb(255, 254, 252));
-  border: 1px solid var(--nc-line, #e2e8f0);
+  background: var(--nc-card, #FFFFFF);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .04);
   cursor: pointer;
 }
-.sn-news-featured:hover { border-color: var(--nc-line, #cbd5e1); }
+.sn-news-featured:hover { border-color: var(--nc-line, #ECE8E1); }
 .sn-news-featured-img {
   width: 100%;
   height: 220px;
   object-fit: cover;
-  background: var(--nc-panel, #f1f5f9);
+  background: var(--nc-panel, #FAF8F3);
   flex-shrink: 0;
 }
 .sn-news-featured-body { padding: 14px 16px; }
 .sn-news-featured-title {
   font-size: 16px;
   font-weight: 700;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   margin-bottom: 8px;
   line-height: 1.4;
   overflow: hidden;
@@ -681,7 +681,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 
 .sn-news-meta {
   font-size: 12px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
   display: flex;
   gap: 8px;
 }
@@ -689,26 +689,26 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   display: flex;
   gap: 10px;
   align-items: center;
-  background: var(--nc-card, rgb(255, 254, 252));
-  border: 1px solid var(--nc-line, #e2e8f0);
+  background: var(--nc-card, #FFFFFF);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 10px;
   padding: 8px 10px;
   cursor: pointer;
 }
-.sn-news-headline-item:hover { border-color: var(--nc-line, #cbd5e1); }
+.sn-news-headline-item:hover { border-color: var(--nc-line, #ECE8E1); }
 .sn-news-headline-thumb {
   width: 52px;
   height: 52px;
   border-radius: 6px;
   object-fit: cover;
   flex-shrink: 0;
-  background: var(--nc-panel, #f1f5f9);
+  background: var(--nc-panel, #FAF8F3);
 }
 .sn-news-headline-body { min-width: 0; flex: 1; }
 .sn-news-headline-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   margin-bottom: 4px;
   overflow: hidden;
   display: -webkit-box;
@@ -722,24 +722,24 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   gap: 12px;
 }
 .sn-news-grid-item {
-  background: var(--nc-card, rgb(255, 254, 252));
-  border: 1px solid var(--nc-line, #e2e8f0);
+  background: var(--nc-card, #FFFFFF);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .04);
   cursor: pointer;
 }
-.sn-news-grid-item:hover { border-color: var(--nc-line, #cbd5e1); }
+.sn-news-grid-item:hover { border-color: var(--nc-line, #ECE8E1); }
 .sn-news-grid-thumb {
   width: 100%;
   height: 120px;
   object-fit: cover;
-  background: var(--nc-panel, #f1f5f9);
+  background: var(--nc-panel, #FAF8F3);
 }
 .sn-news-grid-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   padding: 10px 12px 4px;
   overflow: hidden;
   display: -webkit-box;
@@ -773,7 +773,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 .sn-modal-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(0, 0, 0, .5);
 }
 
 .sn-modal-card {
@@ -782,10 +782,10 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   width: min(560px, 92vw);
   max-height: 82vh;
   overflow-y: auto;
-  background: var(--nc-card, rgb(255, 254, 252));
+  background: var(--nc-card, #FFFFFF);
   border-radius: 14px;
   padding: 20px 22px 24px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .22);
 }
 
 .sn-modal-header {
@@ -799,7 +799,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 .sn-modal-title {
   font-size: 16px;
   font-weight: 700;
-  color: var(--nc-strong, #111827);
+  color: var(--nc-strong, #1C2827);
   line-height: 1.4;
 }
 
@@ -808,7 +808,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   border: none;
   background: transparent;
   font-size: 16px;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
   cursor: pointer;
   line-height: 1;
   padding: 4px;
@@ -816,7 +816,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 
 .sn-modal-meta {
   font-size: 12.5px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
   margin-bottom: 14px;
 }
 
@@ -829,7 +829,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
 .sn-modal-body {
   font-size: 14px;
   line-height: 1.7;
-  color: var(--nc-strong, #374151);
+  color: var(--nc-strong, #1C2827);
   margin-bottom: 18px;
 }
 
@@ -838,7 +838,7 @@ html.dark #stock-news .sn-analysis-entry span { color: var(--dk-sub) !important;
   font-size: 13.5px;
   font-weight: 600;
   color: #ffffff;
-  background: #2563eb;
+  background: var(--nc-link, #2563EB);
   padding: 9px 16px;
   border-radius: 8px;
   text-decoration: none;
@@ -1077,7 +1077,7 @@ html.dark #stock-news .sn-disc-text {
 html.dark #stock-news .sn-ai-summary {
   background: var(--dk-inner);
   border-color: var(--dk-line);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .35);
 }
 
 html.dark #stock-news .sn-ai-badge {
@@ -1091,12 +1091,12 @@ html.dark #stock-news .sn-ai-text {
 
 /* 모달은 document.body에 직접 붙어서 .post-single-body 바깥이라 위 !important 규칙과 충돌 없음 */
 html.dark .sn-modal-overlay {
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, .7);
 }
 
 html.dark .sn-modal-card {
   background: var(--dk-card);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
 }
 
 html.dark .sn-modal-title {

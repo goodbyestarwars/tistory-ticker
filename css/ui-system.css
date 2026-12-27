@@ -15,8 +15,8 @@
   --ui-rule: var(--rule);
   --ui-surface: var(--ui-card-surface, var(--surface));
   --ui-page: var(--page-bg);
-  --ui-accent-soft: #f8f7f4;
-  --ui-accent-ink: var(--nc-strong, #1f2937);
+  --ui-accent-soft: var(--nc-panel, #FAF8F3);
+  --ui-accent-ink: var(--nc-strong, #1C2827);
   --ui-focus: #1f2937;
   --ui-radius-control: 999px;
   --ui-radius-band: 999px;
@@ -50,7 +50,7 @@
   width: min(660px, calc(100vw - 32px)); max-height: min(480px, 70vh); box-sizing: border-box;
   border: 1px solid var(--ui-rule); border-radius: 14px; background: var(--ui-surface); color: var(--ui-ink);
   background: color-mix(in srgb, var(--ui-surface) 74%, transparent);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, .14); overflow: hidden; font-family: var(--font-ui); text-align: left;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .14); overflow: hidden; font-family: var(--font-ui); text-align: left;
 }
 .nine-studies-pop[hidden] { display: none; }
 .nine-studies-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 8px 12px; border-right: 1px solid var(--ui-rule); }
@@ -63,7 +63,7 @@
 .nine-studies-resize:hover, .nine-studies-resize:focus-visible { background: var(--ui-accent-soft); }
 .nine-studies-items [data-chart-wave-level] { flex-wrap: wrap; grid-column: 1 / -1; }
 .nine-studies-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 8px; cursor: move; touch-action: none; user-select: none; }
-.nine-chart-options.is-dragging .nine-studies-pop { box-shadow: 0 18px 40px rgba(15, 23, 42, .22); }
+.nine-chart-options.is-dragging .nine-studies-pop { box-shadow: 0 18px 40px rgba(0, 0, 0, .22); }
 .nine-studies-head strong { font-size: 13px; font-weight: 600; color: var(--ui-muted); }
 .nine-studies-close { display: inline-block; width: 30px; height: 30px; border: 0; background: transparent; color: var(--ui-muted); font-size: 20px; line-height: 1; cursor: pointer; }
 .nine-studies-items { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin: 0; padding: 0; border: 0; }
@@ -73,15 +73,15 @@
   font-size: 13.5px; line-height: 1.35; white-space: normal; cursor: pointer;
 }
 .nine-studies-items label:hover { background: var(--ui-accent-soft); }
-.nine-studies-items label.is-selected { background: var(--nc-panel, #eef2f7); color: var(--ui-ink); font-weight: 600; }
+.nine-studies-items label.is-selected { background: var(--nc-panel, #FAF8F3); color: var(--ui-ink); font-weight: 600; }
 .nine-studies-items input[type="checkbox"] {
   order: 2; flex: 0 0 auto; appearance: none; -webkit-appearance: none;
-  width: 18px; height: 18px; margin: 0; border: 1.5px solid var(--nc-line, #c4cad3); border-radius: 50%;
+  width: 18px; height: 18px; margin: 0; border: 1.5px solid var(--nc-line, #ECE8E1); border-radius: 50%;
   background: transparent; cursor: pointer;
 }
 .nine-studies-items input[type="checkbox"]:checked {
-  border-color: #2563eb;
-  background: #2563eb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+  border-color: var(--nc-link, #2563EB);
+  background: var(--nc-link, #2563EB) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
 }
 .nine-studies-items input[type="checkbox"]:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .nine-studies-items input[type="checkbox"]:disabled { opacity: .4; cursor: not-allowed; }
@@ -104,7 +104,7 @@
 .nine-ma-remove:hover { background: var(--ui-accent-soft); color: var(--ui-ink); }
 .nine-ma-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .nine-ma-add, .nine-ma-reset { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ui-ink); font: 600 13px/1 var(--font-ui); cursor: pointer; }
-.nine-ma-add span { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--nc-hover, #e8eefb); color: #2563eb; font-size: 16px; }
+.nine-ma-add span { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--nc-hover, #F6F3EC); color: var(--nc-link, #2563EB); font-size: 16px; }
 .nine-ma-reset { color: var(--ui-muted); font-weight: 500; }
 .nine-ma-add:hover, .nine-ma-reset:hover { background: var(--ui-accent-soft); }
 /* 보조지표 색 선택·하위 표시(2026-12-04: 일목·볼린저 색, 파동 리본의 각도·기간대칭) */
@@ -138,7 +138,7 @@ html.dark .nine-chart-options-trigger { border-color: var(--dk-line); background
 html.dark .nine-chart-options-icon { background: var(--dk-text); color: var(--dk-card) !important; }
 html.dark .nine-chart-options-trigger:hover, html.dark .nine-chart-options.is-open .nine-chart-options-trigger,
 html.dark .nine-studies-items label:hover, html.dark .nine-ma-remove:hover, html.dark .nine-ma-add:hover, html.dark .nine-ma-reset:hover { background: var(--dk-inner); }
-html.dark .nine-studies-pop { background: var(--dk-card); background: color-mix(in srgb, var(--dk-card) 78%, transparent); border-color: var(--dk-line); color: var(--dk-text); box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+html.dark .nine-studies-pop { background: var(--dk-card); background: color-mix(in srgb, var(--dk-card) 78%, transparent); border-color: var(--dk-line); color: var(--dk-text); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
 html.dark .nine-studies-list { border-color: var(--dk-line); }
 html.dark .nine-studies-resize::before { background: var(--dk-sub); }
 html.dark .nine-studies-resize:hover, html.dark .nine-studies-resize:focus-visible { background: var(--dk-inner); }
@@ -198,7 +198,7 @@ html.dark .nine-ma-add span { background: var(--dk-inner); }
   color: var(--ui-accent-ink);
 }
 .ui-btn-c:hover,
-.ui-btn-soft:hover { background: var(--nc-hover, #ebe9e3); }
+.ui-btn-soft:hover { background: var(--nc-hover, #F6F3EC); }
 
 /* D: 가벼운 링크형 */
 .ui-btn-d,
@@ -356,13 +356,13 @@ html.dark .nine-ma-add span { background: var(--dk-inner); }
 
 /* 전략검색 비교표와 같은 선·셀 간격을 쓰는 공통 데이터 표. */
 .ui-data-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
-.ui-data-table th { padding: 9px 8px; border-top: 1px solid #aeb5bd; border-bottom: 1px solid #aeb5bd; background: transparent; color: var(--ui-muted); font-size: 11px; text-align: left; }
+.ui-data-table th { padding: 9px 8px; border-top: 1px solid var(--nc-mute, #8A8F98); border-bottom: 1px solid var(--nc-mute, #8A8F98); background: transparent; color: var(--ui-muted); font-size: 11px; text-align: left; }
 .ui-data-table td { padding: 11px 8px; border-bottom: 1px solid var(--ui-rule); background: transparent; }
 .ui-data-table tbody tr:hover { background: color-mix(in srgb, var(--ui-ink) 3%, var(--ui-surface)); }
 
 /* 차트 기간 버튼 묶음(js/chart-data.js installRangeButtons) - 모양은 style.css의 사이트 세그먼트(탭) 규칙을 따른다(2026-10-16). 여기는 간격만. */
 .nine-chart-ranges { margin: 4px 0 6px; }
-.nine-chart-ranges .nine-chart-range-status { color: var(--nc-mute, #888); font-size: 12px; padding: 0 6px; white-space: nowrap; }
+.nine-chart-ranges .nine-chart-range-status { color: var(--nc-mute, #8A8F98); font-size: 12px; padding: 0 6px; white-space: nowrap; }
 .nine-chart-ranges .nine-chart-range-status:empty { display: none; }
 html.dark .nine-chart-ranges .nine-chart-range-status { color: var(--dk-sub); }
 
@@ -371,7 +371,7 @@ html.dark .nine-chart-ranges .nine-chart-range-status { color: var(--dk-sub); }
 html body .nt-stamp {
   font: 400 12px/1.4 var(--font-ui, "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif) !important;
   font-variant-numeric: tabular-nums;
-  color: var(--nc-sub, #6b7280) !important;
+  color: var(--nc-sub, #656A75) !important;
   letter-spacing: 0;
   text-align: right;
   white-space: nowrap;
@@ -380,7 +380,7 @@ html.dark body .nt-stamp { color: var(--dk-sub) !important; }
 
 /* 오르내림 숫자 글자색 단일 기준(2026-10-23 사용자 지시: "관측 고점/저점 색으로 모든 붉은·파란 숫자 통일").
    기준은 홈 관측 고점(#ad706b)·저점(#6386b2). 글자색(color)에만 쓴다 - 막대·선·배경 채움은 각자의 기존 색을 유지한다. */
-:root { --num-up: var(--nc-up, #c8372d); --num-down: var(--nc-down, #1261c4); }
+:root { --num-up: var(--nc-up, #C8372D); --num-down: var(--nc-down, #1261C4); }
 html.dark {
   --num-up: var(--dk-up); --num-down: var(--dk-down);
   --ui-ink: var(--dk-text);
@@ -417,11 +417,11 @@ html.dark .ui-btn-c:hover, html.dark .ui-btn-soft:hover { background: var(--dk-h
   html body table > :is(thead, tbody) > tr + tr > :is(th, td),
   html body table > tbody + tbody > tr:first-child > :is(th, td),
   html body table > tfoot > tr > :is(th, td) {
-    border-block-start: var(--ui-table-divider-width, 1px) solid var(--ui-rule, #ece8e1) !important;
+    border-block-start: var(--ui-table-divider-width, 1px) solid var(--ui-rule, #ECE8E1) !important;
   }
   /* Pasted tables sometimes use an all-TH first body row instead of THEAD. */
   html body table :is(thead > tr:first-child, table:not(:has(> thead)) > tbody:first-of-type > tr:first-child:has(> th):not(:has(> td))) > :is(th, td) {
-    background: var(--ui-table-head-surface, var(--ui-glass-panel, #f8f7f4)) !important;
+    background: var(--ui-table-head-surface, var(--ui-glass-panel, #FAF8F3)) !important;
   }
 }
 
@@ -457,18 +457,18 @@ html.dark .ui-btn-c:hover, html.dark .ui-btn-soft:hover { background: var(--dk-h
 
 /* Standalone purchase control, immediately before chart save. */
 html body .nine-chart-capture-actions > .nine-chart-purchase-btn {
-  background:var(--chart-fill-up,#FAE8E7) !important;
-  color:#8d4540 !important;border:1px solid #f0d4d2 !important;
+  background:var(--chart-fill-up,#FAF8F3) !important;
+  color:var(--nc-bad, #C0392B) !important;border:1px solid var(--nc-line, #ECE8E1) !important;
   border-radius:3px !important;margin-right:6px;padding:4px 10px;
 }
-html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {background:#f7ddda !important;}
+html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {background:var(--nc-badBg, #FDE8E6) !important;}
 
-.nine-drawing-confirm {box-sizing:border-box;position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:22px;width:min(360px,calc(100vw - 32px));border:1px solid var(--ui-rule,#ddd);border-radius:10px;background:var(--ui-surface,#fff);color:var(--ui-ink,#25303d);font:14px/1.6 var(--font-ui,sans-serif);}
-.nine-drawing-confirm::backdrop {background:rgba(0,0,0,.28);}
+.nine-drawing-confirm {box-sizing:border-box;position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:22px;width:min(360px,calc(100vw - 32px));border:1px solid var(--ui-rule,#ECE8E1);border-radius:10px;background:var(--ui-surface,#FFFFFF);color:var(--ui-ink,#1C2827);font:14px/1.6 var(--font-ui,sans-serif);}
+.nine-drawing-confirm::backdrop {background:rgba(0, 0, 0, .22);}
 .nine-drawing-confirm p {margin:0 0 18px;}
 .nine-drawing-confirm > div {display:flex;justify-content:flex-end;gap:8px;}
-.nine-drawing-confirm button {min-width:64px;padding:7px 16px;border:1px solid var(--ui-rule,#ddd);border-radius:4px;background:var(--ui-surface,#fff);color:inherit;font:inherit;cursor:pointer;}
-.nine-drawing-confirm [data-answer="yes"] {background:var(--chart-fill-up,#FAE8E7);}
+.nine-drawing-confirm button {min-width:64px;padding:7px 16px;border:1px solid var(--ui-rule,#ECE8E1);border-radius:4px;background:var(--ui-surface,#FFFFFF);color:inherit;font:inherit;cursor:pointer;}
+.nine-drawing-confirm [data-answer="yes"] {background:var(--chart-fill-up,#FAF8F3);}
 
 
 /* ───── 사이트 공통 버튼 = 흰색 알약 + 떠 있는 덮개 ───── 2026-12-24 사용자 지시("모든 버튼을 첨부파일로" → "흰색으로, 테두리는 안 보일 정도로 얇게").
@@ -476,12 +476,12 @@ html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {backgrou
    선택 상태는 기존 .active·aria-pressed·aria-selected·:checked만 읽는다(버튼 동작·값·마크업은 그대로).
    그림자는 2026-12-05 제거 규칙(np.np.flat)의 예외라 같은 레이어에 둔다. 새 버튼은 아래 목록에 클래스만 더한다. 안내: docs/UI_GUIDE.md '공통 버튼'. */
 :root {
-  --pb-rim: rgba(0, 0, 0, .07); --pb-cap: #fff; --pb-cap-hi: #f8f8f7; --pb-on: #e9e9e7; --pb-well: #fff; --pb-ink: #222; --pb-mute: #63666b; --pb-key: #1c56b0;
+  --pb-rim: rgba(0, 0, 0, .07); --pb-cap: #fff; --pb-cap-hi: #f5f5f4; --pb-on: #ece8e1; --pb-well: #fff; --pb-ink: #222; --pb-mute: #656a75; --pb-key: #1261c4;
   --pb-cap-up: inset 0 0 0 1px rgba(0, 0, 0, .15), 0 1px 4px rgba(0, 0, 0, .14);
   --pb-cap-in: 0 1px 2px rgba(0, 0, 0, .05);
 }
 html.dark {
-  --pb-rim: rgba(255, 255, 255, .08); --pb-cap: #3a3b3d; --pb-cap-hi: #444547; --pb-on: #161718; --pb-well: #232425; --pb-ink: #f5f5f5; --pb-mute: #b0b3b8; --pb-key: #9cc0f5;
+  --pb-rim: rgba(255, 255, 255, .08); --pb-cap: #3a3b3f; --pb-cap-hi: #3a3b3f; --pb-on: #1a1b1d; --pb-well: #242527; --pb-ink: #f5f5f5; --pb-mute: #c4c5c7; --pb-key: #93c5fd;
   --pb-cap-up: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 1px 4px rgba(0, 0, 0, .5);
   --pb-cap-in: none;
 }
@@ -613,25 +613,25 @@ html.dark {
 
   /* 2026-12-24 사용자 요청: 상단바 다크모드 토글을 유리 질감으로(해·달 아이콘 + 미끄러지는 유리 손잡이). 아이콘은 js/skin-main.js가 넣는다. */
   html body .nav-dark-btn {
-    box-sizing: border-box !important; width: 74px !important; height: 34px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; color: var(--nc-strong, #26221c) !important;
-    background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(190, 178, 156, .26)) !important;
+    box-sizing: border-box !important; width: 74px !important; height: 34px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; color: var(--nc-strong, #1C2827) !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(138, 143, 152, .22)) !important;
     -webkit-backdrop-filter: blur(8px) saturate(1.5); backdrop-filter: blur(8px) saturate(1.5);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -1px 2px rgba(255, 255, 255, .55), inset 0 0 8px rgba(120, 100, 70, .18), 0 0 0 1px rgba(110, 95, 72, .28), 0 4px 10px rgba(60, 45, 25, .2) !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -1px 2px rgba(255, 255, 255, .5), inset 0 0 8px rgba(180, 83, 9, .14), 0 0 0 1px rgba(138, 143, 152, .22), 0 4px 10px rgba(0, 0, 0, .22) !important;
   }
   html body .nav-dark-btn .dark-toggle-knob {
     left: 2px !important; top: 2px !important; width: 37px !important; height: 30px !important; border: 0 !important; border-radius: 999px !important; filter: none !important;
-    background: linear-gradient(155deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .35) 45%, rgba(255, 255, 255, .72)) !important;
-    box-shadow: inset 0 1px 2px #fff, inset 0 -2px 3px rgba(130, 110, 80, .3), 0 0 0 1px rgba(255, 255, 255, .75), 0 3px 7px rgba(50, 38, 20, .3) !important;
+    background: linear-gradient(155deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .35) 45%, rgba(255, 255, 255, .7)) !important;
+    box-shadow: inset 0 1px 2px #fff, inset 0 -2px 3px rgba(180, 83, 9, .35), 0 0 0 1px rgba(255, 255, 255, .7), 0 3px 7px rgba(0, 0, 0, .35) !important;
     transition: transform .42s cubic-bezier(.34, 1.4, .5, 1);
   }
   html.dark body .nav-dark-btn {
-    color: var(--nd-ink, #fff) !important; background: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03)) !important;
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), inset 0 -1px 2px rgba(255, 235, 205, .35), inset 0 0 9px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .22), 0 4px 12px rgba(0, 0, 0, .55) !important;
+    color: var(--nd-ink, #F5F5F4) !important; background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04)) !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), inset 0 -1px 2px rgba(240, 179, 92, .35), inset 0 0 9px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .22), 0 4px 12px rgba(0, 0, 0, .5) !important;
   }
   html.dark body .nav-dark-btn .dark-toggle-knob {
     transform: translateX(33px) !important;
-    background: linear-gradient(155deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .05) 45%, rgba(255, 236, 208, .24)) !important;
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, .7), inset 0 -2px 3px rgba(255, 232, 200, .35), 0 0 0 1px rgba(255, 255, 255, .3), 0 3px 8px rgba(0, 0, 0, .6) !important;
+    background: linear-gradient(155deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, .04) 45%, rgba(240, 179, 92, .22)) !important;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, .7), inset 0 -2px 3px rgba(240, 179, 92, .35), 0 0 0 1px rgba(255, 255, 255, .35), 0 3px 8px rgba(0, 0, 0, .5) !important;
   }
   html body .nav-dark-btn:focus-visible { outline: 2px solid currentColor !important; outline-offset: 3px; }
   .nav-dark-btn .ndt-ic { position: absolute; z-index: 1; top: 9px; width: 16px; height: 16px; display: block; pointer-events: none; }

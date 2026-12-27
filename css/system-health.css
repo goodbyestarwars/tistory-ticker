@@ -1,15 +1,15 @@
 /* 관리자 시스템 상태(js/system-health.js). 공통 UI 토큰(ui-system.css)과 다크 --dk-* 토큰만 쓴다. */
 #system-health { --sh-bar: #A8761F; display: grid; gap: var(--ui-card-gap, 16px); min-width: 0; font-family: var(--font-ui); color: var(--ui-ink, #273332); }
 #system-health .sh-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-#system-health .sh-sub, #system-health .sh-note, #system-health .sh-asof { margin: 4px 0 0; color: var(--ui-muted, #64748b); font-size: 12px; line-height: 1.6; }
+#system-health .sh-sub, #system-health .sh-note, #system-health .sh-asof { margin: 4px 0 0; color: var(--ui-muted, #656A75); font-size: 12px; line-height: 1.6; }
 #system-health .sh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-#system-health .sh-btn { min-height: 32px; padding: 0 12px; border: 1px solid var(--ui-rule, #e5e7eb); border-radius: 999px; background: var(--ui-surface, #fff); color: inherit; font: 600 12px/1 var(--font-ui, Pretendard, sans-serif); cursor: pointer; }
+#system-health .sh-btn { min-height: 32px; padding: 0 12px; border: 1px solid var(--ui-rule, #ECE8E1); border-radius: 999px; background: var(--ui-surface, #FFFFFF); color: inherit; font: 600 12px/1 var(--font-ui, Pretendard, sans-serif); cursor: pointer; }
 #system-health .sh-btn:focus-visible { outline: 2px solid var(--ui-focus, #075759); outline-offset: 2px; }
 #system-health .sh-btn:disabled { opacity: .55; cursor: wait; }
-#system-health .sh-btn-danger { border-color: var(--num-up, #d24f45); color: var(--num-up, #d24f45); }
+#system-health .sh-btn-danger { border-color: var(--num-up, #C8372D); color: var(--num-up, #C8372D); }
 #system-health .sh-summary { display: flex; flex-wrap: wrap; gap: 6px; }
-#system-health .sh-chip { display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: var(--ui-glass-panel, #f4f0e8); }
-#system-health .sh-card { padding: var(--ui-card-padding, 16px); border: 1px solid var(--ui-rule, #e5e7eb); border-radius: var(--ui-radius-card, 16px); background: var(--ui-card-surface, #fff); min-width: 0; }
+#system-health .sh-chip { display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: var(--ui-glass-panel, #FAF8F3); }
+#system-health .sh-card { padding: var(--ui-card-padding, 16px); border: 1px solid var(--ui-rule, #ECE8E1); border-radius: var(--ui-radius-card, 16px); background: var(--ui-card-surface, #FFFFFF); min-width: 0; }
 #system-health .sh-card h3 { margin: 0; font-size: var(--ui-section-size, 17px); font-weight: 700; }
 #system-health .sh-card h3:focus { outline: none; }
 #system-health [data-sh-sec] { scroll-margin-top: 96px; }
@@ -17,34 +17,34 @@
 #system-health .sh-panel { display: grid; gap: var(--ui-section-gap, 20px); min-width: 0; }
 #system-health .sh-panel[hidden] { display: none; }
 #system-health .sh-files { margin: 10px 0 0; padding: 0; list-style: none; }
-#system-health .sh-files li { display: grid; grid-template-columns: minmax(0, 15em) minmax(36px, 1fr) 5em; gap: 12px; align-items: center; margin: 0; padding: 7px 0; border-top: 1px solid var(--ui-rule, #eee); font-size: 13px; }
-#system-health .sh-files small { display: block; color: var(--ui-muted, #64748b); font-size: 11px; line-height: 1.4; }
-#system-health .sh-files i { height: 8px; border-radius: 4px; background: var(--ui-glass-panel, #f4f0e8); }
+#system-health .sh-files li { display: grid; grid-template-columns: minmax(0, 15em) minmax(36px, 1fr) 5em; gap: 12px; align-items: center; margin: 0; padding: 7px 0; border-top: 1px solid var(--ui-rule, #ECE8E1); font-size: 13px; }
+#system-health .sh-files small { display: block; color: var(--ui-muted, #656A75); font-size: 11px; line-height: 1.4; }
+#system-health .sh-files i { height: 8px; border-radius: 4px; background: var(--ui-glass-panel, #FAF8F3); }
 #system-health .sh-files em { display: block; height: 100%; border-radius: 4px; background: var(--sh-bar); }
 #system-health .sh-files b { text-align: right; font-variant-numeric: tabular-nums; }
 #system-health .sh-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 #system-health .sh-table-wrap { margin-top: 10px; overflow-x: auto; }
 #system-health .sh-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-#system-health .sh-table th { padding: 7px 8px; text-align: left; font-size: 11px; font-weight: 600; color: var(--ui-muted, #64748b); background: var(--ui-glass-panel, #f4f0e8); white-space: nowrap; }
-#system-health .sh-table td { padding: 8px; border-top: 1px solid var(--ui-rule, #eee); vertical-align: top; font-variant-numeric: tabular-nums; }
+#system-health .sh-table th { padding: 7px 8px; text-align: left; font-size: 11px; font-weight: 600; color: var(--ui-muted, #656A75); background: var(--ui-glass-panel, #FAF8F3); white-space: nowrap; }
+#system-health .sh-table td { padding: 8px; border-top: 1px solid var(--ui-rule, #ECE8E1); vertical-align: top; font-variant-numeric: tabular-nums; }
 #system-health .sh-table tr:first-child td { border-top: 0; }
-#system-health .sh-table td small { display: block; margin-top: 2px; color: var(--ui-muted, #64748b); font-size: 11px; line-height: 1.45; }
+#system-health .sh-table td small { display: block; margin-top: 2px; color: var(--ui-muted, #656A75); font-size: 11px; line-height: 1.45; }
 #system-health .sh-table code { font-size: 12px; }
-#system-health .sh-screens { color: var(--ui-muted, #64748b); font-size: 12px; }
+#system-health .sh-screens { color: var(--ui-muted, #656A75); font-size: 12px; }
 #system-health .sh-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-#system-health .sh-ok { background: #e6f4ea; color: #1e6b3a; }
-#system-health .sh-info { background: var(--ui-glass-panel, #f1f5f9); color: var(--ui-muted, #475569); }
-#system-health .sh-warn { background: #fff4d6; color: #8a5a00; }
-#system-health .sh-bad { background: #fde8e6; color: #9e2f27; }
-#system-health .sh-unknown { background: var(--nc-hover, #eef0f3); color: var(--nc-sub, #5b6472); }
-#system-health .sh-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fde8e6; font-size: 13px; }
+#system-health .sh-ok { background: var(--nc-okBg, #E6F4EA); color: var(--nc-ok, #1A7F4B); }
+#system-health .sh-info { background: var(--ui-glass-panel, #FAF8F3); color: var(--ui-muted, #273332); }
+#system-health .sh-warn { background: var(--nc-warnBg, #FFF4D6); color: var(--nc-warn, #B45309); }
+#system-health .sh-bad { background: var(--nc-badBg, #FDE8E6); color: var(--nc-bad, #C0392B); }
+#system-health .sh-unknown { background: var(--nc-hover, #F6F3EC); color: var(--nc-sub, #656A75); }
+#system-health .sh-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--nc-badBg, #FDE8E6); font-size: 13px; }
 #system-health .sh-confirm[hidden] { display: none; }
 #system-health .sh-result { margin-top: 6px; font-size: 12px; font-weight: 600; }
 #system-health .sh-result:empty { display: none; }
-#system-health .sh-empty { margin: 10px 0 0; color: var(--ui-muted, #64748b); font-size: 13px; }
-#system-health .sh-error { margin: 10px 0 0; color: var(--num-up, #d24f45); font-size: 13px; }
+#system-health .sh-empty { margin: 10px 0 0; color: var(--ui-muted, #656A75); font-size: 13px; }
+#system-health .sh-error { margin: 10px 0 0; color: var(--num-up, #C8372D); font-size: 13px; }
 
-html.dark #system-health { --sh-bar: #D9A94E; color: var(--dk-text); }
+html.dark #system-health { --sh-bar: #f0b35c; color: var(--dk-text); }
 html.dark #system-health .sh-files li { border-top-color: var(--dk-line); }
 html.dark #system-health .sh-files i { background: var(--dk-inner); }
 html.dark #system-health .sh-card { background: var(--dk-card); border-color: var(--dk-line); }
@@ -53,9 +53,9 @@ html.dark #system-health .sh-btn-danger { border-color: var(--dk-up); color: var
 html.dark #system-health :is(.sh-table th, .sh-chip) { background: var(--dk-inner); }
 html.dark #system-health :is(.sh-table th, .sh-sub, .sh-note, .sh-asof, .sh-screens, .sh-table td small, .sh-empty) { color: var(--dk-mute) !important; }
 html.dark #system-health .sh-table td { border-top-color: var(--dk-line); }
-html.dark #system-health .sh-ok { background: rgba(74, 222, 128, .14); color: #86efac !important; }
+html.dark #system-health .sh-ok { background: rgba(95, 207, 143, .14); color: var(--nd-ok, #5FCF8F) !important; }
 html.dark #system-health .sh-info, html.dark #system-health .sh-unknown { background: var(--dk-inner); color: var(--dk-sub) !important; }
-html.dark #system-health .sh-warn { background: rgba(251, 191, 36, .14); color: #fcd34d !important; }
+html.dark #system-health .sh-warn { background: rgba(240, 179, 92, .14); color: var(--nd-warn, #F0B35C) !important; }
 html.dark #system-health .sh-bad { background: rgba(var(--dk-up-rgb), .16); color: var(--dk-up) !important; }
 html.dark #system-health .sh-confirm { background: rgba(var(--dk-up-rgb), .14); }
 html.dark #system-health .sh-error { color: var(--dk-up) !important; }

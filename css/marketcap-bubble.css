@@ -13,15 +13,15 @@
 .mcb-filter-label {
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
 }
 .mcb-filter-select {
   font-size: 12.5px;
   padding: 5px 8px;
-  border: 1px solid var(--nc-line, #d5d8de);
+  border: 1px solid var(--nc-line, #ECE8E1);
   border-radius: 6px;
-  background: var(--nc-card, rgb(255, 254, 252));
-  color: var(--nc-strong, #222);
+  background: var(--nc-card, #FFFFFF);
+  color: var(--nc-strong, #1C2827);
   max-width: 220px;
 }
 
@@ -29,7 +29,7 @@
   position: relative;
   width: 100%;
   border-radius: 0;
-  background: linear-gradient(180deg, #f5f6f8 0%, #eceef2 100%);
+  background: linear-gradient(180deg, #f5f5f4 0%, #eceef2 100%);
   overflow: hidden;
 }
 
@@ -51,15 +51,15 @@
 /* 채우기 = 등락률 -3%~+3% 7단계 색(더 진하고 채도 높은 톤, 글라스모피즘 없이 각진 평면 색).
    카테고리는 색이 아니라 구역 이름표(.mcb-zone-label)로 구분한다. 파랑(하락)-회색(보합)-빨강(상승),
    흰 글자가 모든 구간에서 읽히도록 명도를 비슷하게 맞춰뒀다(옅은 파스텔 금지). */
-.mcb-cell.mcb-c-3 { fill: #0a3170; }
-.mcb-cell.mcb-c-2 { fill: #0d3f8f; }
-.mcb-cell.mcb-c-1 { fill: #2c5aa8; }
-.mcb-cell.mcb-c0 { fill: #55606e; }
-.mcb-cell.mcb-c1 { fill: #a8453b; }
-.mcb-cell.mcb-c2 { fill: #a8291f; }
+.mcb-cell.mcb-c-3 { fill: var(--nc-strong, #1C2827); }
+.mcb-cell.mcb-c-2 { fill: var(--nc-down, #1261C4); }
+.mcb-cell.mcb-c-1 { fill: var(--nc-down, #1261C4); }
+.mcb-cell.mcb-c0 { fill: var(--nc-sub, #656A75); }
+.mcb-cell.mcb-c1 { fill: #ae3935; }
+.mcb-cell.mcb-c2 { fill: #c0392b; }
 .mcb-cell.mcb-c3 { fill: #7a1912; }
 /* 테두리는 방향을 또 표현하지 않고, 유리 가장자리처럼 옅은 흰 테를 둘러 입체감만 준다 */
-.mcb-cell { stroke: rgba(255, 255, 255, 0.55); }
+.mcb-cell { stroke: rgba(255, 255, 255, .5); }
 
 .mcb-zone-hit {
   fill: transparent;
@@ -71,7 +71,7 @@
 .mcb-zone-label {
   font-size: 12.5px;
   font-weight: 800;
-  fill: #000;
+  fill: var(--nc-strong, #1C2827);
   text-anchor: start;
   letter-spacing: 0.2px;
   cursor: pointer;
@@ -82,14 +82,14 @@
   fill: #ffffff;
   text-anchor: middle;
   pointer-events: none;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .22);
   transition: x 0.6s ease, y 0.6s ease;
 }
 
 .mcb-cap-label {
   font-size: 12.5px;
   font-weight: 600;
-  fill: rgba(255, 255, 255, 0.92);
+  fill: rgba(255, 255, 255, .95);
   text-anchor: middle;
   pointer-events: none;
   transition: x 0.6s ease, y 0.6s ease;
@@ -98,7 +98,7 @@
 .mcb-rate-label {
   font-size: 10.5px;
   font-weight: 700;
-  fill: rgba(255, 255, 255, 0.95);
+  fill: rgba(255, 255, 255, .95);
   text-anchor: middle;
   pointer-events: none;
   transition: x 0.6s ease, y 0.6s ease;
@@ -107,7 +107,7 @@
 .mcb-tooltip {
   position: absolute;
   z-index: 5;
-  background: rgba(28, 28, 30, 0.92);
+  background: rgba(0, 0, 0, .95);
   backdrop-filter: blur(6px);
   color: #ffffff;
   border-radius: 12px;
@@ -115,21 +115,21 @@
   font-size: 12.5px;
   line-height: 1.55;
   max-width: 210px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
   pointer-events: none;
 }
 .mcb-tt-name { font-weight: 700; margin-bottom: 3px; }
 .mcb-tt-cap { color: #d1d5db; }
 .mcb-tt-rate { font-weight: 700; }
-.mcb-tt-rate.mcb-c-3, .mcb-tt-rate.mcb-c-2 { color: #4dabf7; }
-.mcb-tt-rate.mcb-c-1 { color: #8fc4ff; }
-.mcb-tt-rate.mcb-c0 { color: var(--nc-mute, #9ca3af); }
-.mcb-tt-rate.mcb-c1 { color: #ff9d90; }
+.mcb-tt-rate.mcb-c-3, .mcb-tt-rate.mcb-c-2 { color: #60a5fa; }
+.mcb-tt-rate.mcb-c-1 { color: #93c5fd; }
+.mcb-tt-rate.mcb-c0 { color: var(--nc-mute, #8A8F98); }
+.mcb-tt-rate.mcb-c1 { color: #e88d86; }
 .mcb-tt-rate.mcb-c2, .mcb-tt-rate.mcb-c3 { color: #ff6b6b; }
 .mcb-tt-breakdown {
   margin-top: 5px;
   font-size: 11px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
 }
 
 .mcb-legend {
@@ -139,7 +139,7 @@
   gap: 8px;
   margin-top: 12px;
   font-size: 11.5px;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
 }
 
 .mcb-legend-caption {
@@ -158,24 +158,24 @@
   font-weight: 600;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
 }
-.mcb-legend-seg.mcb-c-3 { background: #0a3170; }
+.mcb-legend-seg.mcb-c-3 { background: #2a3467; }
 .mcb-legend-seg.mcb-c-2 { background: #0d3f8f; }
 .mcb-legend-seg.mcb-c-1 { background: #2c5aa8; }
-.mcb-legend-seg.mcb-c0 { background: #55606e; }
-.mcb-legend-seg.mcb-c1 { background: #a8453b; }
-.mcb-legend-seg.mcb-c2 { background: #a8291f; }
+.mcb-legend-seg.mcb-c0 { background: var(--nc-accent, #075759); }
+.mcb-legend-seg.mcb-c1 { background: #ae3935; }
+.mcb-legend-seg.mcb-c2 { background: #c0392b; }
 .mcb-legend-seg.mcb-c3 { background: #7a1912; }
 
 .mcb-updated {
   margin-top: 6px;
   font-size: 11.5px;
-  color: var(--nc-mute, #9ca3af);
+  color: var(--nc-mute, #8A8F98);
 }
 
 .mcb-error {
   text-align: center;
   padding: 24px;
-  color: var(--nc-sub, #6b7280);
+  color: var(--nc-sub, #656A75);
   font-size: 13px;
 }
 
@@ -204,71 +204,71 @@ html.dark #marketcap-bubble .mcb-filter-select {
 /* 2026-10-24 한경 마켓MAP 레퍼런스: 촘촘한 가로 트리맵. 9Pay 컬러(상승 빨강/하락 파랑) 유지. */
 #marketcap-bubble { width:100%; min-width:0; font-family:"Pretendard Variable", Pretendard,sans-serif; }
 #marketcap-bubble .mcb-filter-bar { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; margin-bottom:9px; }
-#marketcap-bubble .mcb-market-tabs { display:inline-flex; flex-wrap:wrap; gap:3px; padding:3px; border-radius:10px; background:var(--nc-hover, #edf1f5); }
-#marketcap-bubble .mcb-market-tabs button { border:0; border-radius:7px; background:transparent; color:var(--nc-sub, #586579); padding:6px 10px; font:600 12px/1.25 "Pretendard Variable", Pretendard,sans-serif; cursor:pointer; min-height:30px; }
+#marketcap-bubble .mcb-market-tabs { display:inline-flex; flex-wrap:wrap; gap:3px; padding:3px; border-radius:10px; background:var(--nc-hover, #F6F3EC); }
+#marketcap-bubble .mcb-market-tabs button { border:0; border-radius:7px; background:transparent; color:var(--nc-sub, #656A75); padding:6px 10px; font:600 12px/1.25 "Pretendard Variable", Pretendard,sans-serif; cursor:pointer; min-height:30px; }
 #marketcap-bubble .mcb-market-tabs button:hover,
-#marketcap-bubble .mcb-market-tabs button:focus-visible { background:var(--nc-card, #fff); color:var(--nc-strong, #202731); }
-#marketcap-bubble .mcb-market-tabs button.is-active { background:var(--nc-card, #fff); color:var(--nc-strong, #1a293a); box-shadow:0 1px 4px rgba(0,0,0,.10); }
-#marketcap-bubble .mcb-filter-label { margin-left:auto; color:var(--nc-ink, #465569); }
-#marketcap-bubble .mcb-filter-select { min-height:31px; border-radius:7px; color:var(--nc-ink, #283340); background:var(--nc-card, #fff); }
-#marketcap-bubble .mcb-period { padding:6px 10px; border:1px solid var(--nc-line, #d7e0e9); border-radius:7px; color:var(--nc-strong, #32445a); font:700 11px/1.4 "Pretendard Variable", Pretendard,sans-serif; white-space:nowrap; }
-#marketcap-bubble .mcb-explainer { margin:0 0 8px; font:400 11px/1.5 "Pretendard Variable", Pretendard,sans-serif; color:var(--nc-sub, #748194); }
-#marketcap-bubble .mcb-canvas { border:1px solid #344252; background:var(--nc-accent, #202731); border-radius:6px; }
+#marketcap-bubble .mcb-market-tabs button:focus-visible { background:var(--nc-card, #FFFFFF); color:var(--nc-strong, #1C2827); }
+#marketcap-bubble .mcb-market-tabs button.is-active { background:var(--nc-card, #FFFFFF); color:var(--nc-strong, #1C2827); box-shadow:0 1px 4px rgba(0,0,0,.10); }
+#marketcap-bubble .mcb-filter-label { margin-left:auto; color:var(--nc-ink, #273332); }
+#marketcap-bubble .mcb-filter-select { min-height:31px; border-radius:7px; color:var(--nc-ink, #273332); background:var(--nc-card, #FFFFFF); }
+#marketcap-bubble .mcb-period { padding:6px 10px; border:1px solid var(--nc-line, #ECE8E1); border-radius:7px; color:var(--nc-strong, #1C2827); font:700 11px/1.4 "Pretendard Variable", Pretendard,sans-serif; white-space:nowrap; }
+#marketcap-bubble .mcb-explainer { margin:0 0 8px; font:400 11px/1.5 "Pretendard Variable", Pretendard,sans-serif; color:var(--nc-sub, #656A75); }
+#marketcap-bubble .mcb-canvas { border:1px solid var(--nc-ink, #273332); background:var(--nc-accent, #075759); border-radius:6px; }
 #marketcap-bubble .mcb-svg { display:block; width:100%; height:auto; }
-#marketcap-bubble .mcb-cell { stroke:#202731; stroke-width:1; touch-action:manipulation; }
+#marketcap-bubble .mcb-cell { stroke:var(--nc-strong, #1C2827); stroke-width:1; touch-action:manipulation; }
 #marketcap-bubble .mcb-node:focus-visible .mcb-cell,
 #marketcap-bubble .mcb-node:hover .mcb-cell { stroke:#fff; stroke-width:2.5; }
 #marketcap-bubble .mcb-node:focus-visible { outline:none; }
-#marketcap-bubble .mcb-zone-label { fill:#e2e8f0; font:700 12px "Pretendard Variable", Pretendard,sans-serif; }
+#marketcap-bubble .mcb-zone-label { fill:var(--nc-line, #ECE8E1); font:700 12px "Pretendard Variable", Pretendard,sans-serif; }
 #marketcap-bubble .mcb-label { fill:#fff; font-weight:700; text-shadow:none; }
-#marketcap-bubble .mcb-rate-label { fill:#f9fafb; font-weight:600; text-shadow:none; }
+#marketcap-bubble .mcb-rate-label { fill:#ffffff; font-weight:600; text-shadow:none; }
 #marketcap-bubble .mcb-cell.mcb-c-3 { fill:#244d8a; }
-#marketcap-bubble .mcb-cell.mcb-c-2 { fill:#28599f; }
-#marketcap-bubble .mcb-cell.mcb-c-1 { fill:#4575ac; }
-#marketcap-bubble .mcb-cell.mcb-c0 { fill:#536170; }
+#marketcap-bubble .mcb-cell.mcb-c-2 { fill:#2c5aa8; }
+#marketcap-bubble .mcb-cell.mcb-c-1 { fill:#5b7ab0; }
+#marketcap-bubble .mcb-cell.mcb-c0 { fill:var(--nc-sub, #656A75); }
 #marketcap-bubble .mcb-cell.mcb-c1 { fill:#a65551; }
 #marketcap-bubble .mcb-cell.mcb-c2 { fill:#ae3935; }
-#marketcap-bubble .mcb-cell.mcb-c3 { fill:#9b2320; }
+#marketcap-bubble .mcb-cell.mcb-c3 { fill:#ae3935; }
 #marketcap-bubble .mcb-legend { margin:0; gap:7px; }
 #marketcap-bubble .mcb-foot { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 18px; margin-top:10px; }
-#marketcap-bubble .mcb-stats { color:var(--nc-sub, #718096); font-size:11.5px; font-variant-numeric:tabular-nums; }
+#marketcap-bubble .mcb-stats { color:var(--nc-sub, #656A75); font-size:11.5px; font-variant-numeric:tabular-nums; }
 #marketcap-bubble .mcb-updated { margin-top:4px; }
 #marketcap-bubble .mcb-legend-seg { padding:4px 9px; }
 #marketcap-bubble .mcb-legend-seg.mcb-c-3 { background:#244d8a; }
-#marketcap-bubble .mcb-legend-seg.mcb-c-2 { background:#28599f; }
-#marketcap-bubble .mcb-legend-seg.mcb-c-1 { background:#4575ac; }
-#marketcap-bubble .mcb-legend-seg.mcb-c0 { background:#536170; }
+#marketcap-bubble .mcb-legend-seg.mcb-c-2 { background:#2c5aa8; }
+#marketcap-bubble .mcb-legend-seg.mcb-c-1 { background:#5b7ab0; }
+#marketcap-bubble .mcb-legend-seg.mcb-c0 { background:var(--nc-accent, #075759); }
 #marketcap-bubble .mcb-legend-seg.mcb-c1 { background:#a65551; }
 #marketcap-bubble .mcb-legend-seg.mcb-c2 { background:#ae3935; }
-#marketcap-bubble .mcb-legend-seg.mcb-c3 { background:#9b2320; }
+#marketcap-bubble .mcb-legend-seg.mcb-c3 { background:#ae3935; }
 
-html.dark #marketcap-bubble .mcb-canvas { background:var(--dk-card,#202731); border-color:var(--dk-line,#37424e); }
-html.dark #marketcap-bubble .mcb-cell { stroke:var(--dk-card,#202731); }
+html.dark #marketcap-bubble .mcb-canvas { background:var(--dk-card,#242527); border-color:var(--dk-line,#2F3134); }
+html.dark #marketcap-bubble .mcb-cell { stroke:var(--dk-card,#2F3134); }
 html.dark #marketcap-bubble .mcb-cell.mcb-c-3 { fill:#244d8a; }
-html.dark #marketcap-bubble .mcb-cell.mcb-c-2 { fill:#28599f; }
-html.dark #marketcap-bubble .mcb-cell.mcb-c-1 { fill:#4575ac; }
-html.dark #marketcap-bubble .mcb-cell.mcb-c0 { fill:#536170; }
+html.dark #marketcap-bubble .mcb-cell.mcb-c-2 { fill:#2c5aa8; }
+html.dark #marketcap-bubble .mcb-cell.mcb-c-1 { fill:#5b7ab0; }
+html.dark #marketcap-bubble .mcb-cell.mcb-c0 { fill:var(--nd-line, #2F3134); }
 html.dark #marketcap-bubble .mcb-cell.mcb-c1 { fill:#a65551; }
 html.dark #marketcap-bubble .mcb-cell.mcb-c2 { fill:#ae3935; }
-html.dark #marketcap-bubble .mcb-cell.mcb-c3 { fill:#9b2320; }
-html.dark #marketcap-bubble .mcb-market-tabs { background:var(--dk-inner,#283340); }
-html.dark #marketcap-bubble .mcb-market-tabs button { color:var(--dk-sub,#a6b5c5); }
+html.dark #marketcap-bubble .mcb-cell.mcb-c3 { fill:#ae3935; }
+html.dark #marketcap-bubble .mcb-market-tabs { background:var(--dk-inner,#2B2C2F); }
+html.dark #marketcap-bubble .mcb-market-tabs button { color:var(--dk-sub,#C4C5C7); }
 html.dark #marketcap-bubble .mcb-market-tabs button:hover,
 html.dark #marketcap-bubble .mcb-market-tabs button.is-active,
-html.dark #marketcap-bubble .mcb-market-tabs button:focus-visible { background:var(--dk-active,#3a4d65); color:var(--dk-text,#f1f4f8); }
-html.dark #marketcap-bubble .mcb-period { color:var(--dk-text,#f1f4f8); border-color:var(--dk-line,#37424e); }
+html.dark #marketcap-bubble .mcb-market-tabs button:focus-visible { background:var(--dk-active,#3A3B3F); color:var(--dk-text,#F5F5F4); }
+html.dark #marketcap-bubble .mcb-period { color:var(--dk-text,#F5F5F4); border-color:var(--dk-line,#2F3134); }
 html.dark #marketcap-bubble .mcb-explainer,
-html.dark #marketcap-bubble .mcb-stats { color:var(--dk-sub,#a6b5c5); }
-html.dark #marketcap-bubble .mcb-zone-label { fill:#e2e8f0; }
+html.dark #marketcap-bubble .mcb-stats { color:var(--dk-sub,#C4C5C7); }
+html.dark #marketcap-bubble .mcb-zone-label { fill:var(--nd-ink, #F5F5F4); }
 html.dark #marketcap-bubble .mcb-label,
-html.dark #marketcap-bubble .mcb-rate-label { fill:#fff; }
+html.dark #marketcap-bubble .mcb-rate-label { fill:var(--nd-ink, #F5F5F4); }
 html.dark #marketcap-bubble .mcb-legend-seg.mcb-c-3 { background:#244d8a; }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c-2 { background:#28599f; }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c-1 { background:#4575ac; }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c0 { background:#536170; }
+html.dark #marketcap-bubble .mcb-legend-seg.mcb-c-2 { background:#2c5aa8; }
+html.dark #marketcap-bubble .mcb-legend-seg.mcb-c-1 { background:#5b7ab0; }
+html.dark #marketcap-bubble .mcb-legend-seg.mcb-c0 { background:#656a75; }
 html.dark #marketcap-bubble .mcb-legend-seg.mcb-c1 { background:#a65551; }
 html.dark #marketcap-bubble .mcb-legend-seg.mcb-c2 { background:#ae3935; }
-html.dark #marketcap-bubble .mcb-legend-seg.mcb-c3 { background:#9b2320; }
+html.dark #marketcap-bubble .mcb-legend-seg.mcb-c3 { background:#ae3935; }
 
 @media(max-width:720px) {
   #marketcap-bubble .mcb-filter-label { margin-left:0; }

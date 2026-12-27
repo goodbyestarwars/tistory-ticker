@@ -64,7 +64,7 @@
     padding: 3px;
     border: 1px solid var(--ui-border);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--ui-inner-surface, #fff) 90%, transparent);
+    background: color-mix(in srgb, var(--ui-inner-surface, #FFFFFF) 90%, transparent);
     -webkit-backdrop-filter: blur(14px) saturate(1.4);
     backdrop-filter: blur(14px) saturate(1.4);
     transition: transform .22s ease, opacity .18s ease;
@@ -119,7 +119,7 @@
   /* ── 더보기 서랍 ── */
   body.m-tabs .mtab-drawer { position: fixed; inset: 0; z-index: 1250; }
   body.m-tabs .mtab-drawer:not([hidden]) { display: block; }
-  .mtab-drawer-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .45); }
+  .mtab-drawer-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
   .mtab-drawer-sheet {
     position: absolute;
     left: 0;
@@ -129,10 +129,10 @@
     max-height: 82dvh;
     display: flex;
     flex-direction: column;
-    background: var(--ui-inner-surface, #fff);
+    background: var(--ui-inner-surface, #FFFFFF);
     color: var(--ui-ink);
     border-radius: var(--ui-radius-card, 14px) var(--ui-radius-card, 14px) 0 0;
-    box-shadow: 0 -8px 28px rgba(15, 23, 42, .18);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, .14);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .mtab-drawer-head {
@@ -165,7 +165,7 @@
     padding: 0 12px;
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-inner, 9px);
-    background: var(--ui-inner-surface, #fff);
+    background: var(--ui-inner-surface, #FFFFFF);
     color: var(--ui-ink);
     font: inherit;
     font-size: 14px;
@@ -200,7 +200,7 @@
     padding: 0 12px;
     border: 1px solid var(--ui-border);
     border-radius: 999px;
-    background: var(--ui-inner-surface, #fff);
+    background: var(--ui-inner-surface, #FFFFFF);
     color: var(--ui-muted);
     font: inherit;
     font-size: 13px;
@@ -299,7 +299,7 @@
     min-height: 44px;
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-inner, 9px);
-    background: var(--ui-inner-surface, #fff);
+    background: var(--ui-inner-surface, #FFFFFF);
     color: var(--ui-ink);
     font: inherit;
     font-size: 14px;
@@ -320,7 +320,7 @@
   body.m-tabs .hen-period > h4 {
     position: relative;
     z-index: 2;
-    background: var(--ui-inner-surface, #fff);
+    background: var(--ui-inner-surface, #FFFFFF);
   }
 
   /* 자체 가로 제스처가 있는 요소(차트·지수 스트립·캐러셀·탭 그룹)는 그룹 스와이프를 받지 않는다.

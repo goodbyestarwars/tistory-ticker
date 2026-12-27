@@ -10,15 +10,15 @@
   --ui-clear-inner-edge: rgba(255,255,255,.94);
   --ui-clear-inner-shade: rgba(65,105,155,.27);
   --ui-clear-filter: blur(4px);
-  --ui-glass-surface: var(--nc-card, #fff);
-  --ui-glass-panel: var(--nc-panel, #f8f7f4);
+  --ui-glass-surface: var(--nc-card, #FFFFFF);
+  --ui-glass-panel: var(--nc-panel, #FAF8F3);
   --ui-glass-filter: none;
   --ui-glass-duration: .2s;
   --ui-glass-hover-lift: -3px;
   --ui-glass-sheen: linear-gradient(#fff, #fff);
-  --ui-glass-edge: rgba(255,255,255,.82);
-  --ui-glass-shadow: 0 8px 28px rgba(15,23,42,.065), inset 0 1px 0 var(--ui-glass-edge), inset 0 -1px 0 rgba(148,163,184,.1);
-  --ui-glass-floating-shadow: 0 18px 48px rgba(15,23,42,.14), inset 0 1px 0 var(--ui-glass-edge);
+  --ui-glass-edge: rgba(255, 255, 255, .85);
+  --ui-glass-shadow: 0 8px 28px rgba(0, 0, 0, .08), inset 0 1px 0 var(--ui-glass-edge), inset 0 -1px 0 rgba(138, 143, 152, .08);
+  --ui-glass-floating-shadow: 0 18px 48px rgba(0, 0, 0, .14), inset 0 1px 0 var(--ui-glass-edge);
   /* Existing story/briefing consumers share the same material outside weekends. */
   --wd-glass: var(--ui-glass-sheen), linear-gradient(var(--ui-glass-surface), var(--ui-glass-surface));
   --wd-glass-filter: var(--ui-glass-filter);
@@ -34,15 +34,15 @@ html.dark {
   --ui-clear-inner-shade: rgba(29,49,77,.55);
   --ui-glass-surface: var(--dk-card);
   --ui-glass-panel: var(--dk-panel);
-  --ui-glass-sheen: linear-gradient(135deg, rgba(255,255,255,.075), transparent 44%, rgba(255,255,255,.025));
-  --ui-glass-edge: rgba(255,255,255,.12);
-  --ui-glass-shadow: 0 8px 28px rgba(0,0,0,.24), inset 0 1px 0 var(--ui-glass-edge), inset 0 -1px 0 rgba(0,0,0,.15);
-  --ui-glass-floating-shadow: 0 18px 48px rgba(0,0,0,.4), inset 0 1px 0 var(--ui-glass-edge);
+  --ui-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, .08), transparent 44%, rgba(255, 255, 255, .04));
+  --ui-glass-edge: rgba(255, 255, 255, .14);
+  --ui-glass-shadow: 0 8px 28px rgba(0, 0, 0, .22), inset 0 1px 0 var(--ui-glass-edge), inset 0 -1px 0 rgba(0, 0, 0, .14);
+  --ui-glass-floating-shadow: 0 18px 48px rgba(0, 0, 0, .35), inset 0 1px 0 var(--ui-glass-edge);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --ui-glass-surface: var(--nc-card, #fff);
-    --ui-glass-panel: var(--nc-panel, #f8f7f4);
+    --ui-glass-surface: var(--nc-card, #FFFFFF);
+    --ui-glass-panel: var(--nc-panel, #FAF8F3);
     --ui-glass-filter: blur(12px) saturate(118%);
   }
   @supports (background: color-mix(in srgb, black, transparent)) {
@@ -71,9 +71,9 @@ html.dark {
 }
 @media (prefers-color-scheme: dark) {
   body:not([id]) {
-    --ui-glass-sheen: linear-gradient(135deg, rgba(255,255,255,.07), transparent 44%, rgba(255,255,255,.025));
-    --ui-glass-edge: rgba(255,255,255,.12);
-    --ui-glass-shadow: 0 8px 28px rgba(0,0,0,.24), inset 0 1px 0 var(--ui-glass-edge);
+    --ui-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, .08), transparent 44%, rgba(255, 255, 255, .04));
+    --ui-glass-edge: rgba(255, 255, 255, .14);
+    --ui-glass-shadow: 0 8px 28px rgba(0, 0, 0, .22), inset 0 1px 0 var(--ui-glass-edge);
   }
 }
 @media (max-width: 760px) {

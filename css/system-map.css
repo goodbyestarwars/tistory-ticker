@@ -1,18 +1,18 @@
 /* 관리자 구성도(js/system-map.js). 공통 토큰만 쓰고, 블록·흐름 색은 아래 --sm-* 한 곳에서 정한다. */
 #system-map {
-  --sm-line: #4d5a58; --sm-label: var(--text-main); --sm-sub: var(--text-sub); --sm-halo: #FFFFFF;
-  --sm-api: #E9DFC8; --sm-oracle: #CFE3DF; --sm-google: #DDD8EC; --sm-front: #F3E3D3; --sm-dev: #DDE2E4; --sm-ext: #ECEAE4;
-  --sm-data: #0B7A75; --sm-store: #A8761F; --sm-deploy: #6B5CA5; --sm-control: #A54D78;
-  --sm-ok: #2E8B57; --sm-warn: #D08A00; --sm-bad: #C2362B; --sm-off: #A9AFB5;
-  --sm-ok-bg: #E6F4EA; --sm-ok-ink: #1E6B3A; --sm-warn-bg: #FFF4D6; --sm-warn-ink: #8A5A00; --sm-bad-bg: #FDE8E6; --sm-bad-ink: #9E2F27;
+  --sm-line: var(--nc-ink, #273332); --sm-label: var(--text-main); --sm-sub: var(--text-sub); --sm-halo: #FFFFFF;
+  --sm-api: #fff4d6; --sm-oracle: #e6f4ea; --sm-google: #DDD8EC; --sm-front: #ece8e1; --sm-dev: #ece8e1; --sm-ext: #ece8e1;
+  --sm-data: #0f766e; --sm-store: #A8761F; --sm-deploy: #6B5CA5; --sm-control: #A54D78;
+  --sm-ok: var(--nc-ok, #1A7F4B); --sm-warn: var(--nc-warn, #B45309); --sm-bad: var(--nc-bad, #C0392B); --sm-off: #9c9ea2;
+  --sm-ok-bg: var(--nc-okBg, #E6F4EA); --sm-ok-ink: var(--nc-ok, #1A7F4B); --sm-warn-bg: var(--nc-warnBg, #FFF4D6); --sm-warn-ink: var(--nc-warn, #B45309); --sm-bad-bg: var(--nc-badBg, #FDE8E6); --sm-bad-ink: var(--nc-bad, #C0392B);
   display: grid; gap: var(--ui-section-gap, 20px); min-width: 0; font-family: var(--font-ui); color: var(--text-main); word-break: keep-all; overflow-wrap: anywhere;
 }
 html.dark #system-map {
-  --sm-line: #0F1011; --sm-halo: #1A1B1D;
-  --sm-api: #8D8365; --sm-oracle: #4F8A82; --sm-google: #7A72A0; --sm-front: #99795C; --sm-dev: #69757B; --sm-ext: #6D6B66;
-  --sm-data: #5CC4BC; --sm-store: #D9A94E; --sm-deploy: #A99BE0; --sm-control: #DB8DB3;
-  --sm-ok: #5FC28A; --sm-warn: #F0B84A; --sm-bad: #F07A70; --sm-off: #7C8187;
-  --sm-ok-bg: var(--nd-hover, #20352A); --sm-ok-ink: #8FDDAF; --sm-warn-bg: var(--nd-hover, #3A3018); --sm-warn-ink: #F3CC78; --sm-bad-bg: var(--nd-inner, #40231F); --sm-bad-ink: #F3A79F;
+  --sm-line: var(--nd-line, #2F3134); --sm-halo: #1A1B1D;
+  --sm-api: #8D8365; --sm-oracle: #4F8A82; --sm-google: #7A72A0; --sm-front: #99795C; --sm-dev: #656a75; --sm-ext: #656a75;
+  --sm-data: #5CC4BC; --sm-store: #f0b35c; --sm-deploy: #b9a5f0; --sm-control: #e59abf;
+  --sm-ok: var(--nd-ok, #5FCF8F); --sm-warn: var(--nd-warn, #F0B35C); --sm-bad: var(--nd-bad, #F07A70); --sm-off: #8a8f98;
+  --sm-ok-bg: var(--nd-hover, #2B2C2F); --sm-ok-ink: var(--nd-ok, #5FCF8F); --sm-warn-bg: var(--nd-hover, #2B2C2F); --sm-warn-ink: var(--nd-warn, #F0B35C); --sm-bad-bg: var(--nd-inner, #242527); --sm-bad-ink: var(--nd-bad, #F07A70);
 }
 #system-map p { margin: 0; }
 #system-map h3 { margin: 0; font-family: var(--font-serif); font-size: var(--ui-section-size, 17px); font-weight: 700; }

@@ -11,7 +11,7 @@
   .mm-more.mm-only, .mm-toggle.mm-only { display: block; }
   .mm-more[hidden] { display: none; }
 
-  :root { --mm-up: var(--nc-up, #d24f45); --mm-down: var(--nc-down, #2f6fd0); --mm-line: rgba(26, 26, 26, .14); --mm-ink: var(--nc-strong, #1a1a1a); --mm-sub: rgba(26, 26, 26, .62); --mm-bg: rgba(26, 26, 26, .035); --mm-act-bg: var(--nc-accent, #1a1a1a); --mm-act-ink: #fffefc; }
+  :root { --mm-up: var(--nc-up, #C8372D); --mm-down: var(--nc-down, #1261C4); --mm-line: rgba(0, 0, 0, .14); --mm-ink: var(--nc-strong, #1C2827); --mm-sub: rgba(0, 0, 0, .7); --mm-bg: rgba(0, 0, 0, .04); --mm-act-bg: var(--nc-accent, #075759); --mm-act-ink: #fefdfa; }
   html.dark { --mm-up: var(--dk-up); --mm-down: var(--dk-down); --mm-line: var(--dk-line); --mm-ink: var(--dk-text); --mm-sub: var(--dk-sub); --mm-bg: var(--dk-card); --mm-act-bg: var(--dk-text); --mm-act-ink: var(--dk-bg); }
 
   .mm-up { color: var(--num-up) !important; }

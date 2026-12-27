@@ -16,16 +16,16 @@
     --nim-line: var(--soft-line, #ECE8E1);
     --nim-bg: var(--soft-card, #FFFFFF);
     --nim-shadow: var(--soft-raised-sm, 0 1px 3px rgba(0, 0, 0, .08));
-    --nim-shadow-hover: var(--soft-hover, 0 3px 10px rgba(0, 0, 0, .12));
+    --nim-shadow-hover: var(--soft-hover, 0 3px 10px rgba(0, 0, 0, .14));
     --nim-size: 38px;
   }
   html.dark #nav-menu-mount.nav-icon-menu {
     --nim-accent: var(--dk-text, #F5F5F4);
-    --nim-line: var(--dk-line, #2A2C2E);
-    --nim-bg: var(--dk-card, #17181A);
-    --nim-active-bg: #F5F5F4;
+    --nim-line: var(--dk-line, #2F3134);
+    --nim-bg: var(--dk-card, #1A1B1D);
+    --nim-active-bg: var(--nd-ink, #F5F5F4);
     --nim-shadow: none;
-    --nim-shadow-hover: 0 4px 12px rgba(0, 0, 0, .45);
+    --nim-shadow-hover: 0 4px 12px rgba(0, 0, 0, .5);
   }
 
   html body #nav-menu-mount.nav-icon-menu .nav-primary-row {
@@ -97,8 +97,8 @@
     color: var(--nim-accent) !important;
   }
   html.dark body #nav-menu-mount.nav-icon-menu .nav-icon-item.nav-item-active {
-    color: #0F1011 !important;
-    border-color: #F5F5F4 !important;
+    color: var(--nd-page, #0F1011) !important;
+    border-color: var(--nd-ink, #F5F5F4) !important;
   }
 
   /* PC 말풍선: 아이콘만으로 뜻이 모호하지 않게. 하위 메뉴 카드가 열리면 카드 제목이 대신한다. */
@@ -110,7 +110,7 @@
     transform: translate(-50%, -3px) !important;
     padding: 4px 8px !important;
     border-radius: 6px !important;
-    background: var(--nc-accent, #1F2A29) !important;
+    background: var(--nc-accent, #075759) !important;
     color: #FFFFFF !important;
     font: 500 12px/1.2 var(--font-ui, sans-serif) !important;
     white-space: nowrap !important;
@@ -120,7 +120,7 @@
     transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s !important;
     z-index: 320 !important;
   }
-  html.dark body #nav-menu-mount.nav-icon-menu .nav-icon-item[data-nav-tip]::after { background: #F5F5F4; color: #0F1011; }
+  html.dark body #nav-menu-mount.nav-icon-menu .nav-icon-item[data-nav-tip]::after { background: var(--nd-ink, #F5F5F4); color: var(--nd-page, #0F1011); }
   @media (hover: hover) and (min-width: 721px) {
     html body #nav-menu-mount.nav-icon-menu .nav-icon-item[data-nav-tip]:hover::after,
     html body #nav-menu-mount.nav-icon-menu .nav-icon-item[data-nav-tip]:focus-visible::after {
@@ -137,7 +137,7 @@
     font: 600 12px/1.2 var(--font-ui, sans-serif) !important;
     letter-spacing: .02em !important;
   }
-  html.dark body #nav-menu-mount.nav-icon-menu .nav-dd-title { color: var(--dk-mute, #9A9A98); }
+  html.dark body #nav-menu-mount.nav-icon-menu .nav-dd-title { color: var(--dk-mute, #9C9EA2); }
 
   /* 물결: 원 테두리에서 동심원 두 겹이 퍼진다. */
   html body #nav-menu-mount.nav-icon-menu .nav-wave {

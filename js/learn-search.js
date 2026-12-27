@@ -213,9 +213,19 @@
     }
   });
   global.addEventListener('hashchange', tell);
+  // 관리자 색상 설정의 공통 색(라이트 --nc-*, 다크 --nd-*). 저장한 색이 없으면 css/legal.css의 원래 색을 쓴다.
+  function setColors(colors) {
+    var root = doc.documentElement;
+    Array.prototype.slice.call(root.style).forEach(function (name) { if (/^--n[cd]-/.test(name)) root.style.removeProperty(name); });
+    [['light', '--nc-'], ['dark', '--nd-']].forEach(function (row) {
+      var set = (colors && colors[row[0]]) || {};
+      Object.keys(set).forEach(function (key) { if (/^\w+$/.test(key) && /^#[0-9a-f]{6}$/i.test(set[key])) root.style.setProperty(row[1] + key, set[key]); });
+    });
+  }
   global.addEventListener('message', function (event) {
-    if (event.source === global.parent && event.data && event.data.type === 'nine-story-theme' && /^(dark|light)$/.test(event.data.theme)
-      && global.name !== 'nine-story:' + event.data.theme) setTheme(event.data.theme);
+    if (event.source !== global.parent || !event.data || event.data.type !== 'nine-story-theme') return;
+    if (/^(dark|light)$/.test(event.data.theme) && global.name !== 'nine-story:' + event.data.theme) setTheme(event.data.theme);
+    setColors(event.data.colors);
   });
   setTheme(mark[1]);
   // 뒤에 붙는 스타일까지 반영되도록 한 번 더 맞춘다.
