@@ -15,7 +15,7 @@ var data = {
   '/health/system': { asOf: now, deploy: { deployedCommit: sha, deployedCommitShort: 'c6f0b39', deployRecordedAt: now, processStartedAt: now },
     sources: [row('daily_prices', '종목 일봉', '정상'), row('investor_flow_daily', '종목 수급(확정)', '지연'), row('scan_hits', '검색기 포착 기록', '정상'), row('fundamentals', '재무(DART)', '정보'),
       row('future_prices_night', '코스피200 야간선물 시세', '장 마감'), row('future_prices_global', '해외선물·원자재 시세', '장 마감'), row('future_prices_macro', '환율·국채금리·코인', '정상'), row('kiwoom_news', '키움 뉴스 저장', '정상'),
-      { id: 'naver_news_calls', name: '네이버 뉴스 호출', state: '정보', note: '오늘 1,204회 · 어제 2,310회' }],
+      { id: 'naver_news_calls', name: '네이버 뉴스 호출', state: '정보', note: '오늘 1,204회(방문자 87/1,500) · 어제 2,310회' }],
     realtime: [row('kis_ws', 'KIS 실시간 체결·호가', bad ? '멈춤' : '장 마감', '구독 4/41 · 누락 0'), row('src_domestic_quotes', '국내 현재가', bad ? '주의' : '정상', '키움'), row('src_index_futures', '국내 지수·주간선물', '정상', 'KIS')],
     schedules: { jobs: [job('기본 패턴·일봉', '정상'), job('ETF 일별', '정상'), job('재무·수급 배치', bad ? '오류' : '지연'), job('분봉 보관', '정상')] } },
   '/health/realtime': { registered: 4, maxRegistrations: 41, subscribers: 3, kiwoom: { running: true, connected: !bad, desiredCodes: 30, registeredCodes: bad ? 0 : 30, maxCodes: 200 }, toss: { running: false, connected: 0 } },

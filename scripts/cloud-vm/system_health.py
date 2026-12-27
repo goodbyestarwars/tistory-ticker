@@ -291,8 +291,9 @@ def _naver_calls_row(now):
     today = now.astimezone(naver_news.KST).date()
     count = days.get(today.isoformat(), 0)
     row['state'] = '오류' if count >= naver_news.DAILY_CALL_CAP else '정보'
-    row['note'] = '오늘 %s회 · 어제 %s회' % (
-        format(count, ','), format(days.get((today - timedelta(days=1)).isoformat(), 0), ','))
+    row['note'] = '오늘 %s회(방문자 %s/%s) · 어제 %s회' % (
+        format(count, ','), format(dict(naver_news.calls_by_day(visitor=True)).get(today.isoformat(), 0), ','),
+        format(naver_news.VISITOR_DAILY_CAP, ','), format(days.get((today - timedelta(days=1)).isoformat(), 0), ','))
     return row
 
 

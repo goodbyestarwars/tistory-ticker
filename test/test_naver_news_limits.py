@@ -66,6 +66,16 @@ class NaverLimitTests(unittest.TestCase):
             self.assertEqual(10, len(self.search()))
         self.assertEqual([('2026-12-26', 1), ('2026-12-25', 2)], naver_news.calls_by_day())
 
+    def test_visitor_calls_stop_at_their_own_share_and_leave_the_rest_for_batches(self):
+        with mock.patch.object(naver_news, 'VISITOR_DAILY_CAP', 2), mock.patch.object(naver_news, 'DAILY_CALL_CAP', 4):
+            self.assertEqual(40, len(self.search(display=60, visitor=True)))
+            self.assertEqual([], self.search(visitor=True))
+            self.assertEqual([('2026-12-25', 2)], naver_news.calls_by_day())
+            self.assertEqual(40, len(self.search(display=60)))
+            self.assertEqual([], self.search())
+        self.assertEqual([('2026-12-25', 4)], naver_news.calls_by_day())
+        self.assertEqual([('2026-12-25', 2)], naver_news.calls_by_day(visitor=True))
+
     def test_calls_are_spaced_under_the_per_second_limit(self):
         waits = []
         with mock.patch.object(naver_news, 'MIN_GAP_SEC', 0.11), \
