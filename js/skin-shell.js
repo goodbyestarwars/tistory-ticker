@@ -53,7 +53,7 @@
       chart: { path: '/page/stock-search', query: { tool: 'independent-chart' }, title: '독립 차트' } } },
     admin: { base: 'account', views: {
       account: { path: '/page/auto-trader', title: '계좌관리' },
-      system: { path: '/page/auto-trader', query: { view: 'system-map' }, title: '시스템 상태' },
+      system: { path: '/page/auto-trader', query: { view: 'system-map' }, title: '시스템 구성 및 상태' },
       colors: { path: '/page/auto-trader', query: { view: 'site-colors' }, title: '패션의 완성은 색깔이지' },
       // 하단 안내 문서(2026-12-27 사용자 지시 "github.io 주소를 admin 밑으로"). 주소만 admin이고 비회원도 읽는 공개 문서다.
       // file=저장소의 원본 문서. js/story-page.js가 상단 메뉴 아래에 띄운다.
