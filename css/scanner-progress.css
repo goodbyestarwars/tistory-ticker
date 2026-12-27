@@ -1,5 +1,5 @@
 /* Scanner status shared by pattern and strategy screens. */
-.scanner-progress-status { --scan-neon: #800020; display:flex; align-items:center; gap:24px; padding:16px 0 22px; margin:0 0 20px; border-bottom:1px solid #e7e9ed; color:var(--text-main); }
+.scanner-progress-status { --scan-neon: #800020; display:flex; align-items:center; gap:24px; padding:16px 0 22px; margin:0 0 20px; border-bottom:1px solid var(--nc-line, #e7e9ed); color:var(--text-main); }
 .scanner-progress-status .scan-progress-gauge { position:relative; width:112px; height:138px; flex:0 0 112px; text-align:center; }
 .scanner-progress-status .scan-progress-ring { display:block; width:112px; height:112px; transform:rotate(-90deg); overflow:visible; }
 .scanner-progress-status .scan-progress-ring circle { fill:none; stroke-width:7; }
@@ -29,7 +29,7 @@ html.dark .scanner-progress-status small,html.dark .scanner-progress-status .sca
 }
 
 /* Pattern scanner dashboard: scoped variant; strategy page keeps its status strip. */
-.scanner-progress-status.is-dashboard { --scan-neon:#6D233F; --scan-ink:#14243e; --scan-muted:#64748b; --scan-line:#e8eaf0; display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:8px; padding:var(--ui-card-padding); margin-bottom:var(--ui-section-gap); background:#fff; border:1px solid var(--scan-line); border-radius:12px; color:var(--scan-ink); box-sizing:border-box; }
+.scanner-progress-status.is-dashboard { --scan-neon:#6D233F; --scan-ink:var(--nc-strong, #14243e); --scan-muted:var(--nc-sub, #64748b); --scan-line:var(--nc-line, #e8eaf0); display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:8px; padding:var(--ui-card-padding); margin-bottom:var(--ui-section-gap); background:var(--nc-card, #fff); border:1px solid var(--scan-line); border-radius:12px; color:var(--scan-ink); box-sizing:border-box; }
 .scanner-progress-status.is-dashboard .scan-status-panel { display:flex; align-items:center; gap:12px; padding:8px 0; min-width:0; }
 .scanner-progress-status.is-dashboard .scan-progress-gauge { width:48px; height:48px; flex:0 0 48px; transform:none; margin:0; }
 .scanner-progress-status.is-dashboard .scan-progress-ring { width:48px; height:48px; }
@@ -66,7 +66,7 @@ html.dark .scanner-progress-status small,html.dark .scanner-progress-status .sca
 .scanner-progress-status .scan-dashboard-signals>li { padding:0; margin:0; }
 .scanner-progress-status .scan-dashboard-signal { display:flex; align-items:center; gap:7px; width:100%; min-width:0; padding:2px 0; color:var(--scan-ink); text-align:left; border:0; border-bottom:1px solid var(--scan-line); background:transparent; cursor:pointer; font:inherit; }
 .scanner-progress-status .scan-dashboard-signals>li:last-child .scan-dashboard-signal { border-bottom:0; }
-.scanner-progress-status .scan-dashboard-logo { position:relative; display:grid; place-items:center; width:26px; height:26px; flex:0 0 26px; overflow:hidden; border-radius:50%; background:#f4f6f9; color:var(--scan-muted); font-size:11px; }
+.scanner-progress-status .scan-dashboard-logo { position:relative; display:grid; place-items:center; width:26px; height:26px; flex:0 0 26px; overflow:hidden; border-radius:50%; background:var(--nc-panel, #f4f6f9); color:var(--scan-muted); font-size:11px; }
 .scanner-progress-status .scan-dashboard-logo img { position:absolute; inset:0; width:26px; height:26px; object-fit:contain; border-radius:50%; }
 .scanner-progress-status .scan-dashboard-logo [hidden] { display:none; }
 .scanner-progress-status .scan-dashboard-signal-copy { flex:1; min-width:0; line-height:1.2; }

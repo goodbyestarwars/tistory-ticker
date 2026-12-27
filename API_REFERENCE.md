@@ -643,6 +643,10 @@ API는 기존 캐시 결과를 반환 직전에 필터링하며 REST·경제뉴�
 `shapeSelection.exitTracking`(2026-11-20): `{quietLeaderPullback:{version:'exit-tracking-v1',scanner:'pattern:edge:quietLeaderPullback',current:'exit-v2',observationOnly:true,orderAuthorized:false,signals,missingBars,since,costPct:0.7,rules:{'exit-v1':{stopLossPct,protectMa:20,maxHoldDays:60,closed,open,winPct,avgPct,pf,openAvgPct},'exit-v2':{...protectMa:60,maxHoldDays:250}}}}`. 기존 포착 기록(`pattern_tracks`)을 읽어 계산하며 다음 거래일 시가 진입·비용 차감, 같은 종목 보유 중 재포착은 제외한다. `open`은 보유 중(마지막 종가 평가)이고 `closed` 통계에 넣지 않는다. 계산 실패는 `{status:'error'}`이며 후보 공개에는 영향이 없다. 주도주 조용한 눌림 행의 `patternDetail.exitPlan`은 `version:'exit-v2'`(60일선·최대 250거래일)다.
 
 
+### 사이트 공통 색 (2026-12-27)
+
+`GET /site-colors`: 공개. `{colors, revision, updatedAt}`. `colors`는 저장 전 `null`(CSS의 원래 색), 저장 후 `{light:{18개}, dark:{16개}}`이며 값은 `#RRGGBB`다. 저장한 사람과 이력은 응답하지 않는다. `PUT /site-colors`: Google 관리자 세션+허용 Origin, 분당 30회, 본문 8KiB 이하. `{colors, revision}`에서 `colors:null`은 원래 색 복원이다. 오류 400(형식)/403(권한·Origin)/409(다른 곳에서 먼저 저장)/413(크기)/500(저장)/503(읽기). 최근 50회 이력은 VM 비공개 파일에만 둔다.
+
 ### 화면 정책·일반회원 허용목록 (2026-11-14)
 
 `GET /access-policy`는 기존 envelope와 `screens[].allowed`를 유지하고 `isMember`(검증된 Google 이메일 허용목록 여부)를 추가한다. 개인 응답은 no-store. 화면 키 `scanner`/`strategy`는 관리자 전용이며 확대된 일반 화면과 분리한다. 기존 roles/screens PUT 호환. 일반회원 화면 허용은 제한 시세 REST/WS 또는 주문 권한을 부여하지 않는다.

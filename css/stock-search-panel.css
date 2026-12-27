@@ -3,7 +3,7 @@
  * 트리거 버튼에 항상 "종목검색" 라벨 + 전용 아이콘/색을 노출한다.
  * 상승=빨강 #d24f45, 하락=파랑 #1261c4 (사이트 공통 컬러) */
 .ssp-suggest-item { padding: 9px 12px; font-size: 13.5px; cursor: pointer; }
-.ssp-suggest-item:hover, .ssp-suggest-item.active { background: #f2f2f2; }
+.ssp-suggest-item:hover, .ssp-suggest-item.active { background: var(--nc-panel, #f2f2f2); }
 
 /* ---- 다크모드 ---- */
 /* 2026-07-28: 사이트 다크모드 전체 재통일(style.css 기타 규칙 참고)에 맞춰 #1A1A1A

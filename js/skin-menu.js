@@ -79,6 +79,7 @@
       { href: '/page/admin?view=account', label: '계좌관리' },
       { href: 'https://goodbyestar.cloud/kis-tool/', label: '트레이딩 도구' },
       { href: '#access-settings', label: '화면 설정' },
+      { href: '/page/admin?view=colors', label: '색상 설정' },
       // 구성도·상세 표·저장소 정리를 탭으로 묶은 한 화면(js/system-health.js, js/system-map.js). 메뉴로 들어오면 구성도부터 연다.
       { href: '/page/admin?view=system', label: '시스템 상태' }
     ]
@@ -167,6 +168,7 @@
     if (href === '/page/admin?view=account') return 'autoTrader';
     if (href.indexOf('kis-tool') !== -1) return 'tradingTool';
     if (href === '#access-settings') return 'settings';
+    if (href === '/page/admin?view=colors') return 'palette';
     if (href.indexOf('view=news') !== -1) return 'news';
     if (href.indexOf('view=top') !== -1) return 'stocks';
     if (href.indexOf('view=map') !== -1) return 'map';
