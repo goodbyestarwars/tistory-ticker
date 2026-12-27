@@ -44,7 +44,7 @@
     var m = src && src.match(/^(.*\/)js\/stock-search\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261227-marker';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261227-rclick';
   var RULER_ICON = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M2 14 14 2v12zM8.5 11.5h3v-3zM5 11v1.5M8 8v1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   var CHART_OPTIONAL = ['drawing', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
   var CONTAINER_SELECTOR = '#stock-search';

@@ -263,7 +263,7 @@
     line: '왼쪽 시작점에서 오른쪽 끝점까지 끌면 직선이 완성됩니다.',
     circle: '왼쪽 위에서 오른쪽 아래로 끌면 동그라미가 완성됩니다.',
     pencil: '누른 채로 움직여 형광펜처럼 굵고 비치게 칠합니다.',
-    measure: '자: 두 지점을 끌면 가격 차이·변화율(%)·봉 수·기간·거래량을 재어 줍니다. 봉의 고가·저가 가까이에서 시작·끝내면 그 값에 붙습니다. 여러 구간을 이어서 잴 수 있고 번호로 구분됩니다. 자를 오른쪽 클릭하면 그 자만, 지우기를 누르면 모두 사라집니다.'
+    measure: '자: 두 지점을 끌면 가격 차이·변화율(%)·봉 수·기간·거래량을 재어 줍니다. 봉의 고가·저가 가까이에서 시작·끝내면 그 값에 붙습니다. 여러 구간을 이어서 잴 수 있고 번호로 구분됩니다. 마우스 모드에서 자를 오른쪽 클릭하면 그 자만, 지우기를 누르면 모두 사라집니다.'
   };
 
   // ---- 측정 도구(2026-10-19): 두 점 사이의 가격 변화율 ----
@@ -794,7 +794,7 @@
       paintButtons(mode);
       if (syncToolColors) syncToolColors();
       var titles = Object.assign({},DEFAULT_TITLES,opts.titles||{});
-      overlay.title = mode ? (titles[mode] || '') + ' 그린 선은 왼쪽 버튼으로 끌어 옮깁니다.' : (opts.title || '');
+      overlay.title = mode ? (titles[mode] || '') + ' 그린 선은 왼쪽 버튼으로 끌어 옮깁니다. 오른쪽 버튼을 누르면 마우스 모드로 돌아갑니다.' : (opts.title || '');
       redraw();
       if (opts.onModeChange) opts.onModeChange(mode);
     }
@@ -1083,6 +1083,9 @@
     });
     scope.on(container, 'contextmenu', function(event) {
       if (detached) return;
+      // 2026-12-27 사용자 지시: 그리기 도구를 쓰는 중에는 차트 어디서든 오른쪽 버튼 한 번으로 마우스 모드로 돌아간다.
+      // 방금 그린 선 위에서 눌러도 지우지 않는다(지우기는 마우스 모드에서). 터치의 길게 누르기는 그리는 중에도 생겨 제외한다.
+      if (d.enabled && event.pointerType !== 'touch') { consumeDrawingEvent(event); setMode(null); return; }
       if (drawingDrag) { consumeDrawingEvent(event); return; }
       var rect = localRect(), x = (event.clientX / rect.sx - rect.left), y = (event.clientY / rect.sy - rect.top);
       if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
@@ -1090,13 +1093,7 @@
       if (pCtx >= 0) { consumeDrawingEvent(event); purchases.splice(pCtx, 1); savePurchases(); redraw(); return; }
       var hit = shapeAt(d, coord, x, y, rect.width);
       if (!hit) {
-        if (d.enabled) {
-          event.preventDefault();
-          // 2026-12-22 사용자 지시: 빈 곳에서 오른쪽 버튼을 두 번 연속 누르면 도구를 끄고 마우스(기본) 상태로 돌아간다.
-          var nowT = Date.now();
-          if (nowT - (d.lastRightAt || 0) < 600) { d.lastRightAt = 0; setMode(null); }
-          else d.lastRightAt = nowT;
-        }
+        if (d.enabled) event.preventDefault();
         return;
       }
       consumeDrawingEvent(event);
