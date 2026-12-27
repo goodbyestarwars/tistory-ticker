@@ -28,6 +28,33 @@ class KeywordHistoryTests(unittest.TestCase):
                     url=url or 'https://example.test/'+title,
                     words=[dict(key='topic:'+word,text=word,kind='topic',group='topic',relation='')], **extra)
 
+    def test_capture_runs_outside_the_request_and_remembers_alternating_batches(self):
+        import threading
+        import types
+        gate, runs = threading.Event(), []
+
+        def extract(*args, **kwargs):
+            runs.append(kwargs['input'])
+            gate.wait(5)
+            return types.SimpleNamespace(stdout='[]')
+
+        def join():
+            for thread in threading.enumerate():
+                if thread.name == 'news-keyword-capture':
+                    thread.join(5)
+
+        day, week = [{'title': 'a'}], [{'title': 'a'}, {'title': 'b'}]
+        with patch.object(history.subprocess, 'run', side_effect=extract):
+            history.capture_later('domestic', day)  # 추출기가 멈춰 있어도 바로 돌아온다
+            history.capture_later('domestic', week)  # 저장 중이면 건너뛴다
+            gate.set()
+            join()
+            self.assertEqual(len(runs), 1)
+            for batch in (week, day, week, day):  # 번갈아 와도 이미 저장한 묶음은 다시 돌리지 않는다
+                history.capture_later('domestic', batch)
+                join()
+            self.assertEqual(len(runs), 2)
+
     def test_calendar_boundaries_leap_month_and_kst(self):
         self.assertEqual(history.period_window(date(2026,12,6),'week'), (date(2026,11,30),date(2026,12,7)))
         self.assertEqual(history.period_window(date(2026,12,31),'month'), (date(2026,12,1),date(2027,1,1)))

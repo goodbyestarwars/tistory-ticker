@@ -1,3 +1,56 @@
+/* 첫 화면 앞당기기(2026-12-27): 고정된 skin.html에서 가장 먼저 실행되는 자체 스크립트가 이 파일이다.
+ * 예전에는 skin-shell -> access-gate -> access-landing -> 배경 그림을 차례로 받은 뒤에야 로그인 첫 화면이 떴다.
+ * 필요한 파일을 여기서 한꺼번에 요청하고, 처음 온 비로그인 방문자의 홈에는 첫 화면을 바로 띄운다.
+ * 판정의 원본은 계속 access-gate.js다. 조건이 하나라도 애매하면 띄우지 않고 기존 순서에 맡긴다.
+ * 주소(?v= 포함)는 skin-shell.js·access-gate.js와 같아야 두 번 받지 않는다(test/test_first_screen_boot.js가 검사). */
+(function (global) {
+  'use strict';
+  var doc = global.document;
+  if (!doc || !doc.head || global.self !== global.top) return;
+  var BASE = 'https://goodbyestarwars.github.io/tistory-ticker/';
+  var GATE = BASE + 'js/access-gate.js?v=20261227-group-url2';
+  var LANDING = BASE + 'js/access-landing.js?v=20261126-safari-session';
+  function link(attrs) {
+    var tag = doc.createElement('link');
+    Object.keys(attrs).forEach(function (k) { tag.setAttribute(k, attrs[k]); });
+    doc.head.appendChild(tag);
+  }
+  function stored(store, key) { try { return global[store].getItem(key); } catch (e) { return null; } }
+  if (!global.NineAccess && !doc.getElementById('nine-access-gate-js')) link({ rel: 'preload', as: 'script', href: GATE });
+  link({ rel: 'preconnect', href: 'https://goodbyestar.cloud', crossorigin: 'use-credentials' });
+  link({ rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' });
+  var here = global.location;
+  if ((here.pathname !== '/' && here.pathname !== '') || /[?&](?:view|google_auth_error)=/.test(here.search) || /__nine_login=/.test(here.hash)) return;
+  if (stored('localStorage', 'nine_authed') === '1' || stored('sessionStorage', 'nine_guest') === '1' ||
+      stored('sessionStorage', 'nine_landing_seen') === '1' || stored('sessionStorage', 'nine_logout_step')) return;
+  var photo = BASE + 'img/landing-moon-sword';
+  link({ rel: 'preload', as: 'image', fetchpriority: 'high', href: photo + '.webp',
+    imagesrcset: photo + '-960.webp 960w, ' + photo + '.webp 1536w', imagesizes: '(max-width:720px) 100vw, min(63vw, 860px)' });
+  link({ rel: 'preload', as: 'image', href: BASE + 'img/landing-night-sky.webp' });
+  var tag = doc.createElement('script');
+  tag.id = 'nine-access-landing-js';
+  tag.src = LANDING;
+  /* 첫 화면이 덮는 동안 뒤쪽 홈은 그리지 않는다(모바일에서 가려질 화면을 그리느라 약 0.5초 늦었다).
+     [비회원으로 둘러보기]를 누르거나, 첫 화면이 닫히거나, 6초 안에 뜨지 않으면 바로 되돌린다. */
+  var root = doc.documentElement, WAIT = 'nine-landing-wait';
+  var style = doc.createElement('style');
+  style.textContent = 'html.' + WAIT + ' body>:not(#nineLanding){content-visibility:hidden}';
+  doc.head.appendChild(style);
+  root.classList.add(WAIT);
+  function isOpen() { return root.classList.contains('nine-landing-open'); }
+  function release() { root.classList.remove(WAIT); }
+  doc.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-nl-guest]')) release(); });
+  global.setTimeout(function () { if (!isOpen()) release(); }, 6000);
+  tag.onerror = release;
+  tag.onload = function () {
+    if (global.NineLanding && !global.NineLanding.seen()) global.NineLanding.show(false);
+    if (!isOpen()) { release(); return; }
+    var watch = new global.MutationObserver(function () { if (!isOpen()) { watch.disconnect(); release(); } });
+    watch.observe(root, { attributes: true, attributeFilter: ['class'] });
+  };
+  doc.head.appendChild(tag);
+})(window);
+
 /* Shared stock-icon fallback.
  *
  * A missing local asset is not treated as a dead end. The browser tries the

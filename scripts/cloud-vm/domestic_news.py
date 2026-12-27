@@ -1000,7 +1000,7 @@ def get_news(code='', name='', query='', limit=10, item_kind='all', window_hours
     client_secret = os.environ.get('NAVER_APIHUB_CLIENT_SECRET', '').strip()
     if (cached or stale) and (len(cached) >= min(int(limit or 10), 10) or not (client_id and client_secret)):
         if not code and not name and not query:
-            news_keyword_history.capture('domestic', official + cached + stale)
+            news_keyword_history.capture_later('domestic', official + cached + stale)
         return {
             'items': _merge(official + cached + stale, limit, bool(code), item_kind),
             'configured': bool(client_id and client_secret),
@@ -1019,7 +1019,7 @@ def get_news(code='', name='', query='', limit=10, item_kind='all', window_hours
     fresh = _select_stock_news(fresh, code, name)
     _save(fresh)
     if not code and not name and not query:
-        news_keyword_history.capture('domestic', fresh + cached + stale)
+        news_keyword_history.capture_later('domestic', fresh + cached + stale)
     # API 장애나 일시적인 빈 응답에도 기존 기사를 화면에서 지우지 않는다.
     merged = _merge(fresh + cached + stale, limit, bool(code), item_kind)
     return {

@@ -308,6 +308,8 @@
   var landingTag = null;
   function withLanding(fn) {
     if (global.NineLanding) { fn(global.NineLanding); return; }
+    // 홈 첫 방문은 stock-icon.js가 이미 같은 파일을 요청해 두었다(받는 즉시 표시).
+    if (!landingTag) landingTag = doc.getElementById('nine-access-landing-js');
     if (!landingTag) {
       landingTag = doc.createElement('script');
       landingTag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-landing.js?v=20261126-safari-session';
@@ -328,8 +330,27 @@
 
   /* 비회원 전용 홈: 전체 대시보드 코드는 돌리지 않고(NineAccess.run이 막는다) 마켓브리핑·이야기 시리즈만 그린다. */
   var guestTag = null;
+  /* 로그인 첫 화면이 덮고 있는 동안에는 뒤쪽 홈(뉴스·코인 시세·글꼴)을 받지 않는다.
+     [비회원으로 둘러보기]로 안내 창을 열거나 첫 화면이 닫히면 한 번만 그린다. */
+  function afterLanding(fn) {
+    if (!global.NineLanding || !global.NineLanding.isOpen() || typeof global.MutationObserver !== 'function') { fn(); return; }
+    var done = false;
+    var watch = new global.MutationObserver(function () { if (!global.NineLanding.isOpen()) run(); });
+    function run() {
+      if (done) return;
+      done = true;
+      watch.disconnect();
+      doc.removeEventListener('click', onClick);
+      fn();
+    }
+    function onClick(e) {
+      if (e.target && e.target.closest && e.target.closest('[data-nl-guest]')) setTimeout(run, 0); // 안내 창을 먼저 그린 뒤
+    }
+    watch.observe(doc.documentElement, { attributes: true, attributeFilter: ['class'] });
+    doc.addEventListener('click', onClick);
+  }
   function mountGuestHome() {
-    function go() { if (global.NineGuestHome) global.NineGuestHome.mount(); }
+    function go() { if (global.NineGuestHome) afterLanding(global.NineGuestHome.mount); }
     if (global.NineGuestHome) { go(); return; }
     if (!guestTag) {
       guestTag = doc.createElement('script');
