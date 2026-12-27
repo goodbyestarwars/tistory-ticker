@@ -91,6 +91,8 @@
 
   /* 2026-12-26: 바깥 배경에 구름 낀 밤하늘을 깔고 아주 천천히 흐르게 한다. 로그인 칸은 비쳐 보이는 유리처럼. 그림이 늦으면 위 남색이 먼저 보인다. */
   CSS += "#nineLanding .nl-sky{position:fixed;inset:-5%;z-index:0;pointer-events:none;background-size:cover;background-position:50% 40%;animation:nlDrift 70s ease-in-out infinite alternate;will-change:transform}@keyframes nlDrift{0%{transform:translate3d(-2.2%,0,0) scale(1.02)}100%{transform:translate3d(2.2%,-1.2%,0) scale(1.08)}}#nineLanding .nl-layout{position:relative;z-index:1;background:transparent;box-shadow:0 26px 80px rgba(3,5,16,.62),0 0 90px rgba(226,178,98,.10)}#nineLanding .nl-login-panel{background:linear-gradient(160deg,rgba(30,36,66,.62),rgba(14,18,38,.80));backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}@media(max-width:720px){#nineLanding .nl-sky{background-position:90% 40%}}@media (prefers-reduced-motion:reduce){#nineLanding .nl-sky{animation:none}}";
+  // 2026-12-27 안팎 톤 맞춤: 바깥 하늘 그림과 로그인 칸을 안쪽 그림의 청회색 밤하늘에 맞춘다(보라·금빛을 낮춤).
+  CSS += "#nineLanding.nl{background:linear-gradient(180deg,#0f1722 0%,#19222f 55%,#252a39 84%,#2a2d3b 100%)}#nineLanding .nl-login-panel{background:linear-gradient(160deg,rgba(27,36,51,.66),rgba(13,20,31,.84))}";
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function markSeen() { try { global.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* 저장소 차단 */ } }
