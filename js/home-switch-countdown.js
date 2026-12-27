@@ -13,13 +13,19 @@
 
       // 사이트 기준 시간대(KST)·대표 위치(서울 시청). 위치 권한은 묻지 않는다.
       var WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978'
-        + '&current=temperature_2m,weather_code,is_day&timezone=Asia%2FSeoul';
+        + '&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul';
       var WEATHER_TTL_MS = 30 * 60 * 1000;
+      // 2026-12-28 사용자 지시: 바람이 강하거나 태풍이 가까우면 회오리바람. 서울 풍속 9m/s 또는 순간풍속 14m/s 이상
+      // (최근 1년 약 20일). 태풍은 GDACS(무료·키 없음) 최신 중심이 한반도 중심에서 800km 안이고 24시간 안에 갱신된 것만 본다.
+      var WIND_MS = 9, GUST_MS = 14;
+      var TYPHOON_URL = 'https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC&alertlevel=';
+      var TYPHOON_KM = 800, TYPHOON_FRESH_MS = 24 * 60 * 60 * 1000;
       var WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
       var el = null, timeEl = null, monthEl = null, dayEl = null, weekdayEl = null;
       var handH = null, handM = null, handS = null, calEl = null;
       var iconEl = null, tempEl = null, weatherEl = null, condEl = null;
       var lastText = '', weather = null, weatherAt = 0, weatherLoading = false;
+      var typhoon = '', typhoonAt = 0;
 
       // 2026-12-12 사용자 지시("좀 사실적으로, 날씨도 실제 비오는 모습"): 라인 아이콘 대신 그라데이션으로 칠한 해·달·구름.
       // 배경 하늘색과 비·눈·번개 움직임은 css/home-market-board.css의 [data-kind]/[data-day]가 맡는다.
@@ -136,7 +142,67 @@
         if (sky) bar.setAttribute('data-sky', sky); else bar.removeAttribute('data-sky');
       }
 
+      function windMs(value) {
+        return value === null || value === undefined || value === '' || !isFinite(Number(value)) ? null : Number(value);
+      }
+
+      // 눈·비(data-sky)와 별개로 겹쳐 나온다. 결측·실패는 바람 없음으로 추정하지 않고 표시만 하지 않는다.
+      function renderWind() {
+        var bar = weatherEl && weatherEl.closest ? weatherEl.closest('.home-market-toolbar') : null;
+        if (!bar) return;
+        var speed = weather ? windMs(weather.wind_speed_10m) : null, gust = weather ? windMs(weather.wind_gusts_10m) : null;
+        var wind = typhoon ? 'typhoon' : (speed !== null && speed >= WIND_MS) || (gust !== null && gust >= GUST_MS) ? 'strong' : '';
+        if (!wind) { bar.removeAttribute('data-wind'); return; }
+        if (!bar.querySelector('.home-whirl')) {
+          var whirl = document.createElement('span');
+          whirl.className = 'home-whirl';
+          whirl.setAttribute('aria-hidden', 'true');
+          bar.appendChild(whirl);
+        }
+        bar.setAttribute('data-wind', wind);
+        var note = typhoon ? ' · 태풍 ' + typhoon + ' 접근' : ' · 강한 바람';
+        if (gust !== null) note += ' (순간풍속 ' + Math.round(gust) + 'm/s)';
+        weatherEl.setAttribute('title', (weatherEl.getAttribute('title') || '') + note);
+      }
+
+      function distanceKm(lat, lon) {
+        var rad = Math.PI / 180, a = 36 * rad, b = lat * rad;
+        var c = Math.sin(a) * Math.sin(b) + Math.cos(a) * Math.cos(b) * Math.cos((lon - 127.8) * rad);
+        return 6371 * Math.acos(Math.min(1, Math.max(-1, c)));
+      }
+
+      function nearTyphoon(data, now) {
+        var hit = ((data && data.features) || []).filter(function (f) {
+          var p = f.properties || {}, xy = (f.geometry && f.geometry.coordinates) || [];
+          var seen = Date.parse(String(p.todate || '') + 'Z');
+          return p.eventtype === 'TC' && isFinite(seen) && now - seen <= TYPHOON_FRESH_MS
+            && typeof xy[0] === 'number' && typeof xy[1] === 'number' && distanceKm(xy[1], xy[0]) <= TYPHOON_KM;
+        })[0];
+        return hit ? String(hit.properties.eventname || '').replace(/-\d+$/, '') || '이름 미상' : '';
+      }
+
+      function loadTyphoon(now) {
+        if (typhoonAt && now - typhoonAt < WEATHER_TTL_MS) return;
+        var http = window.NineHttp;
+        if (!http || typeof http.json !== 'function') return;
+        typhoonAt = now;
+        var day = function (t) { return new Date(t).toISOString().slice(0, 10); };
+        http.json(TYPHOON_URL + '&fromdate=' + day(now - 2 * 86400000) + '&todate=' + day(now + 86400000), { timeoutMs: 10000, ttlMs: WEATHER_TTL_MS }).then(function (data) {
+          typhoon = nearTyphoon(data, now);
+          renderWeather();
+        }, function () {
+          // 진행 중인 태풍이 없으면 빈 응답(204)이라 여기로 온다. 표시하지 않고 30분 뒤 다시 본다.
+          typhoon = '';
+          renderWeather();
+        });
+      }
+
       function renderWeather() {
+        paintWeather();
+        renderWind();
+      }
+
+      function paintWeather() {
         if (!weatherEl) return;
         var kind = weather && weatherKind(weather.weather_code);
         var rawTemp = weather ? weather.temperature_2m : null;
@@ -202,6 +268,7 @@
         calEl.setAttribute('data-dow', String(k.getUTCDay()));
         el.hidden = false;
         loadWeather(now);
+        loadTyphoon(now);
       }
 
       window.HomeSwitchCountdown = { refresh: tick };
