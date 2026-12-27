@@ -270,15 +270,15 @@ html.dark .discussion-replies { border-left-color: var(--dk-line); }
 .market-discussion.discussion-classic {
   --ui-card-surface: transparent; /* 터미널 뒤에 깔리던 공통 카드 면을 없앤다 */
   --ui-glass-sheen: none;
-  --discussion-terminal-bg: var(--nc-accent, #075759);
+  --discussion-terminal-bg: #000080; /* 하이텔·나우누리 PC통신 파란 화면. 색상 설정과 연결하지 않는다(2026-12-27 사용자 지시) */
   --discussion-terminal-ink: #fff;
-  --discussion-terminal-line: var(--nc-line, #ECE8E1);
+  --discussion-terminal-line: #6feaff;
   --discussion-terminal-accent: #fff47f;
   --discussion-terminal-font: var(--font-ui);
   --discussion-input-bg: transparent;
-  --discussion-input-line: var(--nc-line, #ECE8E1);
+  --discussion-input-line: #6feaff;
   --discussion-input-text: #fff;
-  --discussion-input-placeholder: #b5d4f4;
+  --discussion-input-placeholder: #bfd6ff;
   --discussion-input-radius: 0;
 }
 /* 다크 모드는 Windows CMD(DOS) 기본 색: 검정 바탕에 회색 글자. 구분은 테두리로만 한다. */
@@ -292,7 +292,8 @@ html.dark .market-discussion.discussion-classic {
   --discussion-input-text: var(--nd-sub, #C4C5C7);
   --discussion-input-placeholder: #9c9ea2;
 }
-html.dark .market-discussion .discussion-recent-heading { color: var(--discussion-input-placeholder); }
+.market-discussion.discussion-classic .discussion-recent-heading,
+.market-discussion.discussion-classic .discussion-stock-input-wrap::before { color: var(--discussion-input-placeholder); }
 .market-discussion.discussion-classic .discussion-stockbar,
 .market-discussion.discussion-classic .discussion-current,
 .market-discussion.discussion-classic .discussion-native-guestbook {
@@ -445,11 +446,11 @@ html.dark .market-discussion .discussion-recent-heading { color: var(--discussio
 }
 
 /* Admin-only editor uses the shared site surface and typography. */
-.discussion-terminal .discussion-intro-edit { display:block; margin:12px 12px 0 auto; background:transparent; color:var(--discussion-terminal-accent,#fff47f); border:1px solid var(--discussion-terminal-accent,var(--nc-line, #ECE8E1)); padding:6px 12px; font:inherit; cursor:pointer; }
+.discussion-terminal .discussion-intro-edit { display:block; margin:12px 12px 0 auto; background:transparent; color:var(--discussion-terminal-accent,#fff47f); border:1px solid var(--discussion-terminal-accent,#fff47f); padding:6px 12px; font:inherit; cursor:pointer; }
 .discussion-intro-edit[hidden] { display:none !important; }
 .discussion-terminal .discussion-backup { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin:8px 12px 0; font-size:12px; }
 .discussion-terminal .discussion-backup[hidden] { display:none; }
-.discussion-terminal .discussion-backup-run { background:transparent; color:var(--discussion-terminal-accent,#fff47f); border:1px solid var(--discussion-terminal-accent,var(--nc-line, #ECE8E1)); padding:4px 10px; font:inherit; cursor:pointer; }
+.discussion-terminal .discussion-backup-run { background:transparent; color:var(--discussion-terminal-accent,#fff47f); border:1px solid var(--discussion-terminal-accent,#fff47f); padding:4px 10px; font:inherit; cursor:pointer; }
 .discussion-terminal .discussion-backup-run:disabled { opacity:.55; cursor:default; }
 .discussion-intro-dialog { position:fixed; inset:auto; left:50%; top:50%; transform:translate(-50%,-50%); box-sizing:border-box; margin:0; width:min(620px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; background:var(--ui-surface,#FFFFFF); color:var(--ui-text,var(--nc-strong, #1C2827)); border:1px solid var(--ui-border,#ECE8E1); border-radius:var(--ui-card-radius,16px); font-family:var(--font-ui,sans-serif); }
 .discussion-intro-dialog::backdrop { background:rgba(0, 0, 0, .5); }
@@ -493,7 +494,7 @@ html.discussion-popup .global-watchlist-toggle,
 html.discussion-popup .global-watchlist-drawer,
 html.discussion-popup .wl-toggle,
 html.discussion-popup, html.discussion-popup body { margin: 0; padding: 0; overflow: hidden; }
-html.discussion-popup [data-market-discussion] { position: fixed; inset: 0; z-index: 2147483000; margin: 0; padding: 0; max-width: none; overflow: auto; background: var(--discussion-terminal-bg, var(--nc-accent, #075759)); }
+html.discussion-popup [data-market-discussion] { position: fixed; inset: 0; z-index: 2147483000; margin: 0; padding: 0; max-width: none; overflow: auto; background: var(--discussion-terminal-bg, #000080); }
 html.discussion-popup [data-market-discussion] .discussion-terminal { margin: 0; max-width: none; width: 100%; min-height: 100%; box-sizing: border-box; }
 /* 왼쪽 상단 글꼴 선택 두 줄이 인사말과 겹치지 않게 */
 html .discussion-terminal .discussion-terminal-welcome { padding-block-start: 5rem; }
