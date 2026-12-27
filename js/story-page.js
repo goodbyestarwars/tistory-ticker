@@ -16,7 +16,7 @@
 
   var style = doc.createElement('style');
   style.textContent = 'html.nine-story-open,html.nine-story-open body{overflow:hidden!important}'
-    + 'html.nine-story-open .page-wrap{visibility:hidden}'
+    + 'html.nine-story-open .page-wrap{visibility:hidden}html.nine-story-open .sidebar-left{visibility:visible}' // 상단 메뉴 줄은 .sidebar-left 안에 있다
     + '#nineStoryFrame{position:fixed;left:0;right:0;width:100%;border:0;z-index:5;background:#fff}'
     + 'html.dark #nineStoryFrame{background:#0f1420}';
   doc.head.appendChild(style);
@@ -32,11 +32,13 @@
   function place() {
     global.scrollTo(0, 0);
     var wrap = doc.querySelector('.page-wrap'), bar = doc.getElementById('mtabBar');
-    var top = wrap ? wrap.getBoundingClientRect().top + (parseFloat(global.getComputedStyle(wrap).paddingTop) || 0) : 0;
-    var bottom = bar && bar.offsetHeight ? bar.offsetHeight + (parseFloat(global.getComputedStyle(bar).bottom) || 0) : 0;
+    // PC는 html에 zoom이 걸려 있어 화면 좌표와 CSS 길이가 다르다. 실제 배율로 나눠 맞춘다.
+    var scale = frame.offsetHeight ? frame.getBoundingClientRect().height / frame.offsetHeight : 1;
+    var top = wrap ? wrap.getBoundingClientRect().top / scale + (parseFloat(global.getComputedStyle(wrap).paddingTop) || 0) : 0;
+    var barTop = bar && bar.offsetHeight ? bar.getBoundingClientRect().top : global.innerHeight;
     top = Math.max(0, Math.round(top));
     frame.style.top = top + 'px';
-    frame.style.height = Math.max(200, global.innerHeight - top - Math.round(bottom)) + 'px';
+    frame.style.height = Math.max(200, Math.round(Math.min(barTop, global.innerHeight) / scale) - top) + 'px';
   }
   function sendTheme() { if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'nine-story-theme', theme: theme() }, '*'); }
 

@@ -1,3 +1,9 @@
+## 2026-12-27 이야기 대분류 1단계: 이야기 화면을 사이트 안에서 여는 연결
+- 목적: 사용자 지시("우리 사이트가 아닌 거 같다" → 옮겨, 새 대분류로). 깃허브 주소로 따로 열리던 `learn/` 57개를 `/page/story?view=<파일 이름>`에서 상단 메뉴와 함께 연다. 메뉴·카드 전환은 티스토리 `story` 페이지가 생긴 뒤 2단계에서 켠다.
+- 변경: `js/story-page.js`(신규, 메뉴 아래 iframe). `css/legal.css`가 h1·p·a 태그에 직접 걸려 있어 같은 문서에 섞으면 사이트 메뉴와 서로 깨지므로 기존 모듈 대신 창을 나눴다. `js/learn-search.js`에 창 안 처리(주소·제목 알림, 링크, 사이트 다크 설정), `js/skin-main.js` 로더, `js/access-gate.js`는 기존 `stories` 권한 사용.
+- 유지: 깃허브 주소로 바로 여는 화면은 그대로다.
+- 검증: 로컬 375px에서 57개 화면 열림·가로 넘침 0, 이야기 검색·뒤로 가기·위치(#)·다크 전환·PC 배율 확인, `test_story_page.js`. 배포: master→Pages.
+
 ## 2026-12-27 메뉴 대분류 주소 5단계: 화면 안 링크를 새 주소로 변경
 - 목적: 사용자 지시 "새 주소로 바꿔줘". 화면 안 종목·검색기·주문 링크가 옛 주소를 거치지 않고 바로 새 주소로 열리게 한다.
 - 변경: `js/` 21개 파일의 이동 링크(`/page/stock?view=quote|analysis|scanner|top`, `/page/tools?view=chart`, `/page/admin?view=account`), `learn/` 14개와 `legal/guide.html`의 안내 링크. `TARGET_PAGE`·`LEGACY_PAGE_URLS`와 권한 판정의 옛 주소는 화면 판별용이라 유지.
