@@ -3,11 +3,11 @@
 /* 이야기 시리즈 카드(책) 읽기 모드 (2026-11-21 사용자 지시) — js/learn-cards.js가 만든 DOM의 스타일.
    색은 learn 페이지의 기존 토큰을 쓰고, 번호·꼬리표 강조색만 책 느낌의 갈색 계열을 쓴다. */
 :root {
-  --lc-card-bg: var(--nc-card, #fff);
-  --lc-card-line: var(--nc-line, #ece8e1);
+  --lc-card-bg: var(--nc-card, #FFFFFF);
+  --lc-card-line: var(--nc-line, #ECE8E1);
   --lc-ink: var(--nc-ink, #273332);
-  --lc-muted: var(--nc-sub, #8b8478);
-  --lc-rule: var(--nc-line, #d9d3c8);
+  --lc-muted: var(--nc-sub, #656A75);
+  --lc-rule: var(--nc-line, #ECE8E1);
   --lc-accent: #8a6a4f;
   --lc-track: #ece8e1;
   --lc-fill: #8a6a4f;
@@ -320,7 +320,7 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main details summary { font-family:
   html.lsk-on body.learn-page .legal-wrap .lsk-main h3 { margin-top: 36px; }
 }
 @media (prefers-color-scheme: light) {
-  html.lsk-on, html.lsk-on body.learn-page { background: var(--nc-card, #fff); }
+  html.lsk-on, html.lsk-on body.learn-page { background: var(--nc-card, #FFFFFF); }
 }
 @media (prefers-color-scheme: dark) {
   html.lsk-on body.learn-page .legal-wrap { --lsk-panel: var(--nd-inner, #1b2536); --learn-head: var(--lsk-panel); --lsk-body: var(--learn-ink); --lsk-sub: var(--learn-sub); --lsk-strong: var(--learn-ink); --lsk-rule: var(--learn-line); }

@@ -133,7 +133,7 @@
   }
   html body #nav-menu-mount.nav-icon-menu .nav-dd-title {
     padding: 4px 10px 8px !important;
-    color: rgba(var(--np-ink, 39, 51, 50), .55) !important;
+    color: rgba(var(--np-ink, 39, 51, 50), .6) !important;
     font: 600 12px/1.2 var(--font-ui, sans-serif) !important;
     letter-spacing: .02em !important;
   }

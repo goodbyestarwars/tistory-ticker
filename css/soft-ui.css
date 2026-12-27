@@ -16,8 +16,8 @@ html:not(.dark) {
   --bar-down: #86AEE1;    /* 하락 막대 */
   --bar-flat: #c4c5c7;    /* 보합 */
   /* 막대 위 숫자·작은 글씨는 위 색보다 어두운 전용 색(접근성) */
-  --text-up: #ae3935;
-  --text-down: #244d8a;
+  --text-up: #A02C24;
+  --text-down: #0E4E9D;
   /* 그림자: 양각 / 호버 / 음각(눌림) */
   --soft-sh-dark: rgba(165, 150, 122, .30);
   --soft-sh-light: rgba(255, 255, 255, .95);

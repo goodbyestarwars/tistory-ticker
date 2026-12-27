@@ -5,12 +5,12 @@ html body.learn-page .legal-wrap .tx-call.tx-call > h3 { margin: 0 0 6px; }
 .tx-open, .tx-actions a { background: #1b2f5e; color: #fff; }
 .tx-actions button { background: none; color: inherit; border-color: #cbd5e6; }
 :is(.tx-open, .tx-actions a, .tx-actions button):focus-visible { outline: 2px solid #1261c4; outline-offset: 2px; }
-.tx-modal { width: min(460px, calc(100vw - 32px)); box-sizing: border-box; padding: 26px 28px; border: 1px solid var(--nc-line, #e3e8f1); border-radius: 22px; background: var(--nc-card, #fff); color: var(--nc-strong, #1d1d1f); font: 400 15.5px/1.75 var(--font-serif); word-break: keep-all; }
+.tx-modal { width: min(460px, calc(100vw - 32px)); box-sizing: border-box; padding: 26px 28px; border: 1px solid var(--nc-line, #ECE8E1); border-radius: 22px; background: var(--nc-card, #FFFFFF); color: var(--nc-strong, #1C2827); font: 400 15.5px/1.75 var(--font-serif); word-break: keep-all; }
 .tx-modal::backdrop { background: rgba(15, 20, 32, .5); }
 .tx-modal h2 { margin: 0 0 10px; color: var(--nc-strong, #1b2f5e); font-size: 21px; }
 .tx-modal p { margin: 0 0 10px; }
 .tx-modal ul { margin: 0 0 12px; padding-left: 20px; }
-.tx-modal .tx-small { color: var(--nc-ink, #515154); font-size: 13.5px; }
+.tx-modal .tx-small { color: var(--nc-ink, #273332); font-size: 13.5px; }
 .tx-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 @media (prefers-color-scheme: dark) {
   .tx-modal { background: var(--nd-card, #161d2c); color: var(--nd-ink, #e8eef7); border-color: var(--nd-line, #2a3750); }
