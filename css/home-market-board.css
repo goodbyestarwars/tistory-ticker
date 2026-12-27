@@ -1302,7 +1302,7 @@ body#tt-body-index .home-editorial-page.home-dashboard.is-us-market #homeMarketB
 /* 2026-12-26 사용자 지시: 실시간 종목판(국내·미국)을 MY 관심종목 표(css/my-dashboard.css .my-wl-board)와 같은 형식으로.
    칸 구분선·줄무늬·가운데 머리글·종목명과 현재가 등락 색. 칸이 다 안 들어가면 옆으로 밀고 종목 칸은 왼쪽에 붙어 있다.
    칸 선은 ui-system.css 공통 표 규칙의 --ui-table-cell-border로 켠다. */
-#homeRealtimeBoard .hrt-table-wrap { --ui-table-cell-border: 1px; --hrt-rule: var(--ui-rule, #ECE8E1); --hrt-row: var(--ui-card-surface, #FFFFFF); --hrt-even: var(--table-even, #ECECEC); --hrt-hover: var(--table-hover, #F6F3EC); }
+#homeRealtimeBoard .hrt-table-wrap { --ui-table-cell-border: 1px; --hrt-rule: var(--ui-rule, #ECE8E1); --hrt-row: var(--ui-card-surface, #FFFFFF); --hrt-even: var(--table-even, #F3F3F3); --hrt-hover: var(--table-hover, #F6F3EC); }
 html.dark #homeRealtimeBoard .hrt-table-wrap { --hrt-rule: var(--dk-line); --hrt-row: var(--dk-card); --hrt-even: var(--table-even, #202123); --hrt-hover: var(--table-hover, #2B2C2F); }
 body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap :is(th, td) { border: 1px solid var(--hrt-rule); }
 body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap th { text-align: center; }

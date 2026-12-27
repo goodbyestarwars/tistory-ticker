@@ -155,7 +155,7 @@
   });
 })(window);
 
-/* 사이트 안의 이야기 화면(js/story-page.js, /page/story)에서 열렸을 때만 동작한다. 깃허브 주소로 바로 연 화면은 그대로다.
+/* 사이트 안의 이야기 화면과 안내 문서 화면(js/story-page.js, /page/story·/page/admin)에서 열렸을 때만 동작한다. 깃허브 주소로 바로 연 화면은 그대로다.
    - 지금 보는 이야기와 위치를 바깥 주소에 알린다.
    - 블로그 링크는 바깥 창에서, 다른 사이트 링크는 새 탭에서 연다.
    - 이야기 스타일은 기기 설정(prefers-color-scheme)만 보므로 사이트의 다크 설정에 맞춰 조건을 바꾼다. */
@@ -164,11 +164,11 @@
   var mark = /^nine-story:(dark|light)$/.exec(global.name || '');
   if (global.parent === global || !mark) return;
   var doc = document, SITE = 'https://ghlee.tistory.com';
-  var here = /\/learn\/([a-z0-9-]+)\.html$/.exec(global.location.pathname);
+  var here = /\/(?:learn\/([a-z0-9-]+)|(legal\/[a-z-]+|release-notes))\.html$/.exec(global.location.pathname); // 1=이야기, 2=안내 문서
   if (!here) return;
 
   var style = doc.createElement('style');
-  style.textContent = 'html body.learn-page{padding-top:28px}html body.learn-page .legal-back[href="' + SITE + '"]{display:none}';
+  style.textContent = 'html body.learn-page{padding-top:28px}html body .legal-back[href="' + SITE + '"]{display:none}';
   doc.head.appendChild(style);
 
   function eachMedia(rules, visit) {
@@ -197,7 +197,9 @@
   }
   function tell() {
     var h1 = doc.querySelector('.lsk-title, h1');
-    global.parent.postMessage({ type: 'nine-story', view: here[1], title: (h1 ? h1.textContent : doc.title).replace(/\s+/g, ' ').trim(), hash: global.location.hash }, '*');
+    var message = { type: 'nine-story', view: here[1], title: (h1 ? h1.textContent : doc.title).replace(/\s+/g, ' ').trim(), hash: global.location.hash };
+    if (here[2]) { message.view = ''; message.file = here[2] + '.html'; }
+    global.parent.postMessage(message, '*');
   }
 
   doc.addEventListener('click', function (event) {
