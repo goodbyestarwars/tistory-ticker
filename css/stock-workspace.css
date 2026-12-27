@@ -99,13 +99,13 @@ html.access-admin #stock-search.ss-workspace .ss-order-actions + .ss-analysis-li
   min-height: 46px; padding: 0 24px; font-size: 17px; font-weight: 700; line-height: 1.2; white-space: nowrap;
 }
 /* 2026-12-27 매도와 종목분석 사이 음각(파인 홈) 구분선. 주문 버튼이 보일 때만 함께 보인다.
-   전역 규칙이 그림자를 지우므로 왼쪽 어두움 → 오른쪽 밝음 채움으로 파인 느낌을 낸다. */
+   전역 규칙이 그림자를 지우므로 채움으로 그린다: 어두운 1px + 밝은 1px의 아주 얇은 선(사용자 지시). */
 #stock-search.ss-workspace #ssSummary .ss-order-actions::after {
-  content: ''; flex: none; box-sizing: border-box; width: 5px; height: 36px; margin: 0 4px 0 8px; border-radius: 3px;
+  content: ''; flex: none; box-sizing: border-box; width: 2px; height: 32px; margin: 0 0 0 12px;
   background: var(--ss-groove);
 }
-#stock-search.ss-workspace #ssSummary { --ss-groove: linear-gradient(90deg, color-mix(in srgb, var(--ui-ink) 52%, transparent), color-mix(in srgb, var(--ui-ink) 22%, transparent) 40%, color-mix(in srgb, var(--ui-ink) 7%, transparent)); }
-html.dark #stock-search.ss-workspace #ssSummary { --ss-groove: linear-gradient(90deg, #000, rgba(0, 0, 0, .55) 55%, color-mix(in srgb, var(--ui-ink) 34%, transparent)); }
+#stock-search.ss-workspace #ssSummary { --ss-groove: linear-gradient(90deg, color-mix(in srgb, var(--ui-ink) 30%, transparent) 1px, #fff 1px); }
+html.dark #stock-search.ss-workspace #ssSummary { --ss-groove: linear-gradient(90deg, #000 1px, color-mix(in srgb, var(--ui-ink) 26%, transparent) 1px); }
 @media (max-width: 600px) {
   #stock-search#stock-search.ss-workspace #ssSummary :is(.ss-order-link, .ss-analysis-link) { min-height: 38px; padding: 0 12px; font-size: 14px; }
   /* 가격과 세 버튼이 390px 한 줄에 들어가게 간격을 줄인다. */
@@ -116,7 +116,7 @@ html.dark #stock-search.ss-workspace #ssSummary { --ss-groove: linear-gradient(9
   #stock-search.ss-workspace #ssSummary .ss-order-actions::after { content: none; }
   #stock-search.ss-workspace #ssSummary .ss-order-actions + .ss-analysis-link { position: relative; }
   html.access-admin #stock-search.ss-workspace #ssSummary .ss-order-actions + .ss-analysis-link::before {
-    content: ''; position: absolute; top: 50%; left: -5px; width: 3px; height: 24px; margin-top: -12px; border-radius: 2px; background: var(--ss-groove);
+    content: ''; position: absolute; top: 50%; left: -5px; width: 2px; height: 24px; margin-top: -12px; background: var(--ss-groove);
   }
   html.access-admin #stock-search.ss-workspace #ssSummary .ss-order-actions + .ss-analysis-link { margin-left: 0; }
 }
