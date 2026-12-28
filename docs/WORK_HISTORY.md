@@ -1,3 +1,9 @@
+## 2026-12-29 바닥 수렴 전환 검색기 추가
+- 목적: 사용자 지시("만들어"). 바닥이 평평한 2~3달 수렴 안에서 거래량이 터지기 전 각도가 돌아선 종목을 일반검색기 중장기 메뉴로 보여 준다.
+- 변경: `js/auto-wave.js` 판정, `shape_scan.js`·`shape_scan.py` 후보와 거래대금 10억~30억원 별도 입력, `js/pattern-scan.js` 메뉴·매도 기준·수렴선 표시, `js/market-temp.js` 포착 현황. 주문·자동매매·모의 계좌 연결 없음.
+- 규칙·수치·대조: `docs/stock-search/scanner/SCANNER_CHANGELOG.md` SCN-20261229-CONVERGE-TURN.
+- 검증: `test_converge_turn.js` 신설. 관련 JS 테스트 실패 목록과 파이썬 실패 2건은 변경 전 master와 같다. 운영 일봉으로 기존 검색기 결과 불변 확인, PC·모바일 화면과 수렴선 확인. 배포: master → Pages·VM.
+
 ## 2026-12-29 기간 에너지 법칙 검증 기록
 - 목적: 하락 채널·수렴·횡보가 오래갈수록 돌파가 세다는 사용자 의견을 5년 일봉으로 확인한 결론을 남긴다.
 - 변경: `docs/stock-search/RESULTS.md`, `docs/stock-search/NOTES.md`. 코드·검색기 변경 없음.

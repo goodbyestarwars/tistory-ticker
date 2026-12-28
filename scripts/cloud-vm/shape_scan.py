@@ -17,7 +17,7 @@ import pattern_detect as pd
 
 VERSION = 'shape-selection-v1'
 GROUPS = ('liveFlow', 'trendBreakout', 'bottomFormation', 'pullbackRebreak', 'longTermQuality', 'leaderPullback',
-          'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback')
+          'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback', 'convergeTurn')
 # 2026-11-20 독립 메뉴 leaderPullback(주도주 조용한 눌림)은 추가 키다. 이전 스냅샷에 없으면 빈 목록으로 채워 다른 메뉴를 막지 않는다.
 # 2026-12-02 sideBreakout(역배열 끝 옆배열 장대 돌파)·upMarketLeader(상승장 강한 종목)도 추가 키다.
 # 2026-12-12 oversoldRebound(낙폭과대 반등, 단타 관찰)도 추가 키다.
@@ -25,13 +25,14 @@ GROUPS = ('liveFlow', 'trendBreakout', 'bottomFormation', 'pullbackRebreak', 'lo
 # 2026-12-23 sectorRebound(업종 급락 반등, 단타)·sectorTurn(급락 전환, 스윙)·fanLeader(부챗살 주도주, 중장기)도 추가 키다.
 # 2026-12-29 surgePullback(급등 후 20일선 눌림, 중장기)도 추가 키다. 사용자 지시로 PAPER_KEYS(모의 기록)와 매도 추적에는 넣지 않는다.
 # 2026-12-26 bottomTurn(바닥 반전, 스윙, 자동매매 탭)도 추가 키다.
+# 2026-12-29 convergeTurn(바닥 수렴 전환, 중장기)도 추가 키다. 모의 기록·매도 추적에는 넣지 않는다.
 OPTIONAL_GROUPS = ('leaderPullback', 'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak',
-                   'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback')
+                   'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback', 'convergeTurn')
 TRACK_PREFIX = 'pattern:shape:'
 BENCHMARKS = ('KOSPI', 'KOSDAQ')
 EDGE_PREFIX = 'pattern:edge:'
 EDGE_KEYS = ('surgeNextDay', 'gapVolumeClose', 'rsHighResidual', 'quietLeaderPullback', 'timeLagAccumulation',
-             'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback')
+             'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback', 'convergeTurn')
 # 2026-12-24 사용자 지시("모의기록 쌓아"): 새 검색기 4개는 신호를 빠짐없이 쌓는다. 화면 목록은 60건에서 잘리고, 추적기는 같은 종목이
 # 추적 중(최대 20일)이면 건너뛰어 3일짜리 매매가 끝난 뒤의 재신호가 빠졌다. 보유 중 재신호는 exit_plan.summarize가 매매로 세지 않는다.
 PAPER_KEYS = ('oversoldRebound', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn')
@@ -180,7 +181,11 @@ def load_benchmarks(conn, basis):
     return out if len(out) == len(BENCHMARKS) else {}
 
 
-def eligible(stock, rows, basis):
+# 바닥 수렴 전환은 거래가 마르는 자리라 20일 평균 거래대금 10억원부터 본다. 다른 검색기와 순위 계산은 30억원 그대로다.
+CONVERGE_MIN_VALUE = 1_000_000_000
+
+
+def eligible(stock, rows, basis, min_value=pd.MIN_AVG_TRADING_VALUE_20D):
     if not rows or len(rows) < 24 or rows[-1].get('date') != basis or pd.is_excluded_stock(stock, rows):
         return False
     dates = [r.get('date', '') for r in rows]
@@ -195,7 +200,7 @@ def eligible(stock, rows, basis):
                 return False
         cap = float(stock.get('market_cap_eok') or 0)
         value = sum(r['close'] * r['volume'] for r in rows[-20:]) / 20
-        return math.isfinite(cap) and cap >= pd.COMMON_MARKET_CAP_MIN_EOK and value >= pd.MIN_AVG_TRADING_VALUE_20D
+        return math.isfinite(cap) and cap >= pd.COMMON_MARKET_CAP_MIN_EOK and value >= min_value
     except (KeyError, TypeError, ValueError):
         return False
 
@@ -261,8 +266,9 @@ def refresh():
     try:
         with tempfile.TemporaryDirectory(prefix='ninepay-shape-') as tmp:
             incoming = Path(tmp) / 'input.jsonl'
+            thin_file = Path(tmp) / 'thin.jsonl'
             sector_table = {}
-            with incoming.open('w', encoding='utf-8') as stream:
+            with incoming.open('w', encoding='utf-8') as stream, thin_file.open('w', encoding='utf-8') as thin:
                 for code, in conn.execute('SELECT DISTINCT code FROM daily_prices ORDER BY code'):
                     coverage['universe'] += 1
                     name = names.get(code)
@@ -273,6 +279,8 @@ def refresh():
                     add_sector_return(sector_table, industry, daily, basis)
                     if not name or not eligible(stock, daily, basis):
                         coverage['skipped'] += 1
+                        if name and eligible(stock, daily, basis, CONVERGE_MIN_VALUE):
+                            thin.write(json.dumps(dict(code=code, name=name, daily=daily, older=history[:-224], industry=industry), ensure_ascii=False) + '\n')
                         continue
                     coverage['eligible'] += 1
                     probe = dict(price=daily[-1]['close'], longTermLiquidity=pd.long_term_liquidity(daily, stock['market_cap_eok']))
@@ -296,7 +304,7 @@ def refresh():
             bench_file.write_text(json.dumps(benchmarks), encoding='utf-8')
             sector_file = Path(tmp) / 'sectors.json'
             sector_file.write_text(json.dumps(sector_returns(sector_table), ensure_ascii=False), encoding='utf-8')
-            result = subprocess.run(['node', str(runner), str(incoming), str(bench_file), str(sector_file)], capture_output=True,
+            result = subprocess.run(['node', str(runner), str(incoming), str(bench_file), str(sector_file), str(thin_file)], capture_output=True,
                                     text=True, encoding='utf-8', timeout=300, check=True)
             worker = json.loads(result.stdout)
             groups = worker['groups']

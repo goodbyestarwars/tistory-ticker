@@ -3877,7 +3877,7 @@
         date: ((overview.scanners || {}).asOf ? shortDate_(overview.scanners.asOf) + ' 일봉 기준' : '일봉 확정 후보'),
         check: counts.some(function (c) { return c.n > 0 && !c.watch; })
           ? '후보의 차트와 손절 기준을 검색기 화면에서 확인하세요. 후보는 주문 신호가 아닙니다.'
-          : counts.some(function (c) { return c.watch; }) ? '매수후보로 볼 종목이 없는 날입니다. 낙폭과대 반등은 41종목 이상 걸린 급락일에만 매수후보로 보고, 그보다 적은 날은 관찰만 합니다. 급등 후 20일선 눌림은 코스피가 60일선 위인 날만 매수후보입니다.'
+          : counts.some(function (c) { return c.watch; }) ? '매수후보로 볼 종목이 없는 날입니다. 낙폭과대 반등은 41종목 이상 걸린 급락일에만 매수후보로 보고, 그보다 적은 날은 관찰만 합니다. 급등 후 20일선 눌림과 바닥 수렴 전환은 코스피가 60일선 위인 날만 매수후보입니다.'
           : '모든 검색기에 후보가 없는 날입니다. 조건을 낮춰 억지로 찾기보다 보유 종목 점검에 시간을 쓰는 날입니다.',
         link: { href: '/page/stock?view=scanner', text: '검색기에서 후보 보기 →' }
       });
@@ -5461,13 +5461,13 @@
   // 검색기 화면 메뉴(js/pattern-scan.js SCANNER_GROUPS)+ 자동매매 탭의 부챗살 주도주·바닥 반전. 2026-12-24 새 검색기 4개로 교체.
   // 이 수 이상 걸린 날만 매수후보, 적으면 관찰만(js/pattern-scan.js RESEARCH_EXIT.buyMin과 같은 값. test_oversold_buy_day.js가 대조).
   var SCAN_BUY_MIN_ = { oversoldRebound: 41 };
-  // 2026-12-29 급등 후 20일선 눌림은 KOSPI가 60일선 위인 날만 매수후보다(js/pattern-scan.js RESEARCH_EXIT.marketUp과 같은 기준). 확인하지 못하면 관찰만.
-  var SCAN_MARKET_UP_ = { surgePullback: 1 };
+  // 2026-12-29 급등 후 20일선 눌림·바닥 수렴 전환은 KOSPI가 60일선 위인 날만 매수후보다(js/pattern-scan.js RESEARCH_EXIT.marketUp과 같은 기준). 확인하지 못하면 관찰만.
+  var SCAN_MARKET_UP_ = { surgePullback: 1, convergeTurn: 1 };
   function scanWatchOnly_(key, count, scanners) {
     if (SCAN_MARKET_UP_[key]) return count > 0 && (scanners || {}).marketRest !== false;
     return !!SCAN_BUY_MIN_[key] && count > 0 && count < SCAN_BUY_MIN_[key];
   }
-  var SCAN_MENUS_ = [['sectorRebound', '업종 급락 반등'], ['oversoldRebound', '낙폭과대 반등'], ['sectorTurn', '급락 전환'], ['fanLeader', '부챗살 주도주'], ['bottomTurn', '바닥 반전'], ['surgePullback', '급등 후 20일선 눌림']];
+  var SCAN_MENUS_ = [['sectorRebound', '업종 급락 반등'], ['oversoldRebound', '낙폭과대 반등'], ['sectorTurn', '급락 전환'], ['fanLeader', '부챗살 주도주'], ['bottomTurn', '바닥 반전'], ['surgePullback', '급등 후 20일선 눌림'], ['convergeTurn', '바닥 수렴 전환']];
   function buildCloseOverview_(overview, historical) {
     overview = overview || {};
     var market = overview.market || {}, markets = market.markets || {};
