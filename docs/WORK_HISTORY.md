@@ -4,6 +4,11 @@
 - 규칙·수치·대조 결과: `docs/stock-search/scanner/SCANNER_CHANGELOG.md` SCN-20261228-QUIET-TURN-SHADOW.
 - 검증: `test_quiet_turn_shadow.py` 13건과 기존 기록기 테스트 통과. 관련 테스트의 실패 4건은 변경 전 master에서도 같다. 배포: master→VM 자동.
 
+## 2026-12-28 부챗살 움직이는 매도·장중 단타 검증 기록
+- 목적: 움직이는 진입·손절·익절로 다시 계산한 결론과 사용자 원칙을 남긴다.
+- 변경: `docs/stock-search/RESULTS.md`, `PRINCIPLES.md`. 코드·검색기·모의 계좌 규칙 변경 없음.
+- 검증: UTF-8 검사. 배포: master 문서 반영만.
+
 ## 2026-12-28 능선 매수·정상 전 매도 검증 기록
 - 목적: 정상 전에 파는 기준으로 다시 계산한 결론과 사용자 원칙을 남긴다.
 - 변경: `docs/stock-search/NOTES.md`, `RESULTS.md`. 코드·검색기 변경 없음.
