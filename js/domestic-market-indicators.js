@@ -306,7 +306,7 @@
     var find = function (cls) { return panel ? panel.querySelector(cls) : null; };
     return {
       line: find('.dmi-line-toggle'), circle: find('.dmi-circle-toggle'), box: find('.dmi-box-toggle'),
-      hline: find('.dmi-hline-toggle'), pencil: find('.dmi-pencil-toggle'), clear: find('.dmi-draw-clear')
+      hline: find('.dmi-hline-toggle'), pencil: find('.dmi-pencil-toggle'), pen: find('.dmi-pen-toggle'), clear: find('.dmi-draw-clear')
     };
   }
 
@@ -330,7 +330,7 @@
         core: global.NineChartCore, container: element, chart: chart, series: series, bars: drawingBars(state.points),
         key: key, timeframe: interval,
         className: 'dmi-drawing-layer', ariaLabel: '차트 그리기 영역',
-        bounds: 'container', point: 'anchored', tools: ['line', 'pencil', 'circle', 'box', 'hline'],
+        bounds: 'container', point: 'anchored', tools: ['line', 'pencil', 'pen', 'circle', 'box', 'hline'],
         buttons: drawingButtons(element), store: DMI_DRAWING_STORE,
         style: { stroke: '#e11d48', dots: true, previewDash: true },
         sync: false
@@ -686,6 +686,7 @@
       + '<button type="button" class="dmi-draw-toggle dmi-box-toggle" aria-pressed="false" title="끌어서 박스를 그리면 이름을 입력할 수 있습니다.">박스</button>'
       + '<button type="button" class="dmi-draw-toggle dmi-hline-toggle" aria-pressed="false" title="차트를 누르면 가로선이 생기고, 선을 끌면 이동합니다.">가로선</button>'
       + '<button type="button" class="dmi-draw-toggle dmi-pencil-toggle" aria-pressed="false" title="누른 채로 움직여 형광펜처럼 굵고 비치게 칠합니다.">형광펜</button>'
+      + '<button type="button" class="dmi-draw-toggle dmi-pen-toggle" aria-pressed="false" title="누른 채로 움직여 연필처럼 가는 선을 자유롭게 그립니다.">연필</button>'
       + '<button type="button" class="dmi-draw-clear" title="그린 도형을 모두 지웁니다.">지우기</button>'
       + '</div>'
       + '</div><div class="dmi-chart" aria-label="' + escapeHtml(item.name || market) + ' 표준 차트"></div></section>';

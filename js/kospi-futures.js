@@ -240,6 +240,7 @@
         + '<button type="button" class="kf-draw-toggle kf-box-toggle" aria-pressed="false" title="끌어서 박스를 그리면 이름을 입력할 수 있습니다.">박스</button>'
         + '<button type="button" class="kf-draw-toggle kf-hline-toggle" aria-pressed="false" title="차트를 누르면 가로선이 생기고, 선을 끌면 이동합니다.">가로선</button>'
         + '<button type="button" class="kf-draw-toggle kf-pencil-toggle" aria-pressed="false" title="누른 채로 움직여 형광펜처럼 굵고 비치게 칠합니다.">형광펜</button>'
+        + '<button type="button" class="kf-draw-toggle kf-pen-toggle" aria-pressed="false" title="누른 채로 움직여 연필처럼 가는 선을 자유롭게 그립니다.">연필</button>'
         + '<button type="button" class="kf-draw-clear" title="그린 도형을 모두 지웁니다.">지우기</button></div>'
         + '</div>';
       // 2026-12-24 사용자 요청: 차트별 숨기기 버튼 제거(예전에 접어 둔 저장값도 쓰지 않는다).
@@ -654,7 +655,7 @@
     var find = function (cls) { return section ? section.querySelector(cls) : null; };
     return {
       line: find('.kf-line-toggle'), circle: find('.kf-circle-toggle'), box: find('.kf-box-toggle'),
-      hline: find('.kf-hline-toggle'), pencil: find('.kf-pencil-toggle'), clear: find('.kf-draw-clear')
+      hline: find('.kf-hline-toggle'), pencil: find('.kf-pencil-toggle'), pen: find('.kf-pen-toggle'), clear: find('.kf-draw-clear')
     };
   }
 
@@ -673,7 +674,7 @@
         core: global.NineChartCore, container: element, chart: chart, series: series, bars: drawingBars(state.points),
         key: key, timeframe: interval,
         className: 'kf-drawing-layer', ariaLabel: '차트 그리기 영역',
-        bounds: 'container', point: 'anchored', tools: ['line', 'pencil', 'circle', 'box', 'hline'],
+        bounds: 'container', point: 'anchored', tools: ['line', 'pencil', 'pen', 'circle', 'box', 'hline'],
         buttons: kfDrawingButtons(element), store: KF_DRAWING_STORE,
         style: { stroke: '#e11d48', dots: true, previewDash: true },
         sync: false

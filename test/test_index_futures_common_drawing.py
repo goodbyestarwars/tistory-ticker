@@ -26,7 +26,7 @@ class IndexFuturesCommonDrawingTest(unittest.TestCase):
             self.assertIn("core.loadModule('drawing')", src, path)
             self.assertIn('chart-core.js?v=', src, path)
             self.assertIn("point: 'anchored'", src, path)          # 마지막 봉 오른쪽 빈 공간에도 그릴 수 있다
-            self.assertIn("tools: ['line', 'pencil', 'circle', 'box', 'hline']", src, path)
+            self.assertIn("tools: ['line', 'pencil', 'pen', 'circle', 'box', 'hline']", src, path)
             self.assertIn("className: '%s'" % layer, src, path)
             self.assertIn("'tistory-ticker:%s:'" % storage, src, path)   # 저장 키는 예전 그대로(옛 도형 보존)
             self.assertIn('legacyArray: true', src, path)
@@ -45,10 +45,10 @@ class IndexFuturesCommonDrawingTest(unittest.TestCase):
         for path, prefix, *_ in self.CASES:
             src = read(path)
             order = ['%s-line-toggle' % prefix, '%s-circle-toggle' % prefix, '%s-box-toggle' % prefix,
-                     '%s-hline-toggle' % prefix, '%s-pencil-toggle' % prefix, '%s-draw-clear' % prefix]
+                     '%s-hline-toggle' % prefix, '%s-pencil-toggle' % prefix, '%s-pen-toggle' % prefix, '%s-draw-clear' % prefix]
             positions = [src.index('class="%s' % c) if 'draw-clear' in c else src.index('%s-draw-toggle %s' % (prefix, c)) for c in order]
             self.assertEqual(positions, sorted(positions), path)
-            for label in ('>직선<', '>동그라미<', '>박스<', '>가로선<', '>형광펜<', '>지우기<'):
+            for label in ('>직선<', '>동그라미<', '>박스<', '>가로선<', '>형광펜<', '>연필<', '>지우기<'):
                 self.assertIn(label, src, path)
             self.assertIn('끌면 직선이 완성됩니다', src, path)
             self.assertNotIn('한 번 클릭', src, path)

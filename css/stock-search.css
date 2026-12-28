@@ -365,6 +365,7 @@ html body .ss-chart-tabs.ss-chart-tabs {
 #stock-search .ss-minute-scope select { min-width: 76px; padding: 5px 24px 5px 9px; border: 1px solid var(--nc-line, #ECE8E1); border-radius: 7px; background: var(--nc-card, #FFFFFF); color: var(--nc-ink, #273332); font: inherit; cursor: pointer; }
 #stock-search .ss-draw-toggle,
 #stock-search .ss-pencil-toggle,
+#stock-search .ss-pen-toggle,
 #stock-search .ss-circle-toggle,
 #stock-search .ss-box-toggle,
 #stock-search .ss-hline-toggle,
@@ -381,6 +382,7 @@ html body .ss-chart-tabs.ss-chart-tabs {
 }
 #stock-search .ss-draw-toggle.is-active,
 #stock-search .ss-pencil-toggle.is-active,
+#stock-search .ss-pen-toggle.is-active,
 #stock-search .ss-circle-toggle.is-active,
 #stock-search .ss-box-toggle.is-active,
 #stock-search .ss-measure-toggle.is-active,
@@ -746,6 +748,7 @@ html.dark #stock-search .ss-tf-btn.active { background: var(--dk-text) !importan
    다크모드 대응 없이 밝은 배경(rgb(255, 254, 252))으로 계속 떠 있었다. */
 html.dark #stock-search .ss-draw-toggle,
 html.dark #stock-search .ss-pencil-toggle,
+html.dark #stock-search .ss-pen-toggle,
 html.dark #stock-search .ss-circle-toggle,
 html.dark #stock-search .ss-box-toggle,
 html.dark #stock-search .ss-hline-toggle,
@@ -757,6 +760,7 @@ html.dark #stock-search .ss-draw-clear {
 }
 html.dark #stock-search .ss-draw-toggle.is-active,
 html.dark #stock-search .ss-pencil-toggle.is-active,
+html.dark #stock-search .ss-pen-toggle.is-active,
 html.dark #stock-search .ss-circle-toggle.is-active,
 html.dark #stock-search .ss-box-toggle.is-active,
 html.dark #stock-search .ss-measure-toggle.is-active,

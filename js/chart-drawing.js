@@ -2,7 +2,7 @@
  * 차트 오버레이 층 + 수동 드로잉 공통 모듈(2026-10-14) - 차트검색·실시간 시세(stock-search.js)와 종목분석(foreign-flow.js)이 같이 쓴다.
  *
  * 한 화면의 차트마다 캔버스 층 하나를 만들고, 그 위에 (1) 다른 모듈이 등록한 아래층(자동 파동 등, addLayer)과
- * (2) 사용자가 그린 도형(직선·동그라미·박스·가로선·형광펜)을 같은 좌표 변환·같은 다시 그리기 일정으로 그린다.
+ * (2) 사용자가 그린 도형(직선·동그라미·박스·가로선·형광펜·연필)을 같은 좌표 변환·같은 다시 그리기 일정으로 그린다.
  * 화면 차이는 옵션으로 둔다: 캔버스 범위(전체/가격 패널), 좌표 방식(logical 앵커/시간·가격), 저장 키·종류, 계정 저장 여부, 색.
  *
  *   var ctl = NineChartDrawing.attach({ core, container, chart, series, bars, key, timeframe, className, bounds, point, tools, buttons, store, style, sync });
@@ -18,7 +18,7 @@
   var DRAWING_MAX_PATH_POINTS = 120;
   var MOVE_THRESHOLD_PX = 4;
   var ALL_KINDS = ['lines', 'paths', 'circles', 'hlines', 'boxes'];
-  var MODES = ['line', 'pencil', 'circle', 'box', 'hline', 'measure'];
+  var MODES = ['line', 'pencil', 'pen', 'circle', 'box', 'hline', 'measure'];
 
   // ---- 계정 저장(2026-10-10 "로그인 기반으로 저장") ----
   // 로그인(Google)하면 종목·봉 주기별로 서버(GET/PUT /chart-drawings)에도 저장하고, 아니면 브라우저에만 둔다. 브라우저 저장은 항상 먼저 쓰는 캐시다.
@@ -46,15 +46,23 @@
     return out;
   }
 
+  // 저장하는 모양 하나로 모은다(브라우저·계정·되돌리기가 같이 쓴다). 형광펜·연필은 점 배열이라 색과 도구를 같은 순서의 별도 목록에 둔다.
+  function shapesRecord(d, kinds) {
+    var out = {}, paths = d.paths || [];
+    (kinds || ALL_KINDS).forEach(function (kind) {
+      out[kind] = kind === 'hlines' ? (d.hlines || []).map(function (item) { return item.color ? { price: item.price, color: item.color } : { price: item.price }; }) : (d[kind] || []);
+    });
+    if (out.paths) {
+      out.pathColors = paths.map(function (path) { return validColor(path && path.color); });
+      if (paths.some(isPen)) out.pathTools = paths.map(function (path) { return isPen(path) ? 'pen' : ''; });
+    }
+    return out;
+  }
+
   function drawingsPayload(d) {
-    return {
-      lines: d.lines || [],
-      paths: (d.paths || []).map(thinDrawingPath),
-      circles: d.circles || [],
-      hlines: (d.hlines || []).map(function (item) { return item.color ? { price: item.price, color: item.color } : { price: item.price }; }),
-      boxes: d.boxes || [],
-      pathColors: (d.paths || []).map(function (path) { return validColor(path && path.color); })
-    };
+    var out = shapesRecord(d);
+    out.paths = out.paths.map(thinDrawingPath);
+    return out;
   }
 
   function drawingsHaveShapes(payload) {
@@ -116,7 +124,7 @@
           if (x.drawings) {
             d.lines = x.drawings.lines || [];
             d.paths = x.drawings.paths || [];
-            attachPathColors(d.paths, x.drawings.pathColors);
+            attachPathMeta(d.paths, x.drawings);
             d.circles = x.drawings.circles || [];
             d.hlines = x.drawings.hlines || [];
             d.boxes = x.drawings.boxes || [];
@@ -139,19 +147,14 @@
       var parsed = raw ? JSON.parse(raw) : [];
       if (Array.isArray(parsed)) { if (store.legacyArray) out.lines = parsed; return out; }   // 기존 추세선 배열 저장값도 그대로 복원한다
       ALL_KINDS.forEach(function (kind) { out[kind] = Array.isArray(parsed && parsed[kind]) ? parsed[kind] : []; });
-      attachPathColors(out.paths, parsed && parsed.pathColors);
+      attachPathMeta(out.paths, parsed);
       return out;
     } catch (e) { return emptyShapes(); }
   }
 
   function writeShapesLocal(store, d) {
     try {
-      var out = {};
-      (store.kinds || ALL_KINDS).forEach(function (kind) {
-        out[kind] = kind === 'hlines' ? (d.hlines || []).map(function (item) { return item.color ? { price: item.price, color: item.color } : { price: item.price }; }) : (d[kind] || []);
-      });
-      if ((store.kinds || ALL_KINDS).indexOf('paths') > -1) out.pathColors = (d.paths || []).map(function (path) { return validColor(path && path.color); });
-      global.localStorage.setItem(store.key(d.key, d.timeframe), JSON.stringify(out));
+      global.localStorage.setItem(store.key(d.key, d.timeframe), JSON.stringify(shapesRecord(d, store.kinds)));
     } catch (e) { /* localStorage를 사용할 수 없는 환경에서도 차트는 계속 동작 */ }
   }
 
@@ -179,6 +182,43 @@
     return point;
   }
 
+  // 연필은 글씨·작은 동그라미도 그대로 남아야 한다. 차트의 logical은 봉 단위 정수라 봉 안쪽 위치를 소수로 더한다.
+  function penFromXY(d, x, y) {
+    var point = anchoredFromXY(d, x, y);
+    if (!point || point.logical == null) return point;
+    var scale = d.chart.timeScale(), x0 = scale.logicalToCoordinate(point.logical), x1 = scale.logicalToCoordinate(point.logical + 1);
+    if (x0 == null || x1 == null || !(x1 - x0 > 0)) return point;
+    var part = Math.round((x - x0) / (x1 - x0) * 1000) / 1000;
+    point.logical = Math.round((point.logical + part) * 1000) / 1000;
+    if (point.logicalOffset != null) point.logicalOffset = Math.round((point.logicalOffset + part) * 1000) / 1000;
+    point.price = Number(point.price.toPrecision(8));   // 화면에서 차이가 없는 자릿수는 저장하지 않는다
+    return point;
+  }
+
+  // 곧은 구간의 점을 화면 0.7px 안에서 솎는다(계정 저장은 한 차트에 64KB까지라 획을 가볍게 둔다).
+  function simplifyPath(path, coord) {
+    var xy = path.map(coord), keep = {}, stack = [[0, path.length - 1]];
+    if (!xy.every(Boolean)) return path;
+    keep[0] = keep[path.length - 1] = true;
+    while (stack.length) {
+      var range = stack.pop(), far = 0, at = -1;
+      for (var i = range[0] + 1; i < range[1]; i++) {
+        var gap = segmentDistance(xy[i].x, xy[i].y, xy[range[0]], xy[range[1]]);
+        if (gap > far) { far = gap; at = i; }
+      }
+      if (far > 0.7) { keep[at] = true; stack.push([range[0], at], [at, range[1]]); }
+    }
+    return path.filter(function (point, index) { return keep[index]; });
+  }
+
+  // 차트 라이브러리는 정수 봉 위치만 좌표로 바꾼다(소수는 0을 돌려준다). 연필의 봉 안쪽 위치는 양옆 봉 사이를 나눠 구한다.
+  function logicalToX(scale, logical) {
+    var base = Math.floor(logical), part = logical - base, x0 = scale.logicalToCoordinate(base);
+    if (!part || x0 == null) return x0;
+    var x1 = scale.logicalToCoordinate(base + 1);
+    return x1 == null ? x0 : Number(x0) + (Number(x1) - Number(x0)) * part;
+  }
+
   function anchoredToXY(d, point) {
     if (!point) return null;
     var scale = d.chart.timeScale();
@@ -188,7 +228,7 @@
       var anchorLogical = anchorX == null ? null : scale.coordinateToLogical(anchorX);
       if (anchorLogical != null) logical = Number(anchorLogical) + Number(point.logicalOffset);
     }
-    var x = logical != null ? scale.logicalToCoordinate(logical) : scale.timeToCoordinate(point.time);
+    var x = logical != null ? logicalToX(scale, logical) : scale.timeToCoordinate(point.time);
     var y = d.series.priceToCoordinate(point.price);
     return x == null || y == null ? null : { x: Number(x), y: Number(y) };
   }
@@ -263,6 +303,7 @@
     line: '왼쪽 시작점에서 오른쪽 끝점까지 끌면 직선이 완성됩니다.',
     circle: '왼쪽 위에서 오른쪽 아래로 끌면 동그라미가 완성됩니다.',
     pencil: '누른 채로 움직여 형광펜처럼 굵고 비치게 칠합니다.',
+    pen: '누른 채로 움직여 연필처럼 가는 선을 자유롭게 그립니다.',
     measure: '자: 두 지점을 끌면 가격 차이·변화율(%)·봉 수·기간·거래량을 재어 줍니다. 봉의 고가·저가 가까이에서 시작·끝내면 그 값에 붙습니다. 여러 구간을 이어서 잴 수 있고 번호로 구분됩니다. 마우스 모드에서 자를 오른쪽 클릭하면 그 자만, 지우기를 누르면 모두 사라집니다.'
   };
 
@@ -331,13 +372,16 @@
   }
 
   // ---- 그리기 색(2026-12-21) ----
-  // 도구(직선·형광펜·동그라미·박스·가로선)마다 색을 따로 기억한다(브라우저 저장 'nine-drawing-colors'). 그린 도형은 그 색을 도형에 담아 저장한다
+  // 도구(직선·형광펜·연필·동그라미·박스·가로선)마다 색을 따로 기억한다(브라우저 저장 'nine-drawing-colors'). 그린 도형은 그 색을 도형에 담아 저장한다
   // (서버 저장: 도형·가로선의 color, 형광펜은 pathColors). 색이 없는 예전 도형은 기본색(박스는 남보라)으로 그린다.
   var COLOR_KEY = 'nine-drawing-colors', OLD_COLOR_KEY = 'nine-drawing-color';
   // 2026-12-27 사용자 요청: 연필 → 형광펜. 내부 이름 'pencil'과 저장 형식(paths)은 그대로 두어 예전 그림도 열린다.
+  // 2026-12-28 사용자 요청: 가는 선 연필은 'pen'으로 따로 둔다. 같은 paths에 담고 pathTools로 구분한다(값이 없으면 형광펜).
   var MARKER = { color: '#facc15', alpha: 0.42, width: 12 };
-  var COLOR_TOOLS = ['line', 'pencil', 'circle', 'box', 'hline'];
-  var KIND_TOOL = { lines: 'line', paths: 'pencil', circles: 'circle', boxes: 'box', hlines: 'hline' };
+  var PEN_WIDTH = 2;
+  function isPen(path) { return !!path && path.tool === 'pen'; }
+  function pathTool(path) { return isPen(path) ? 'pen' : 'pencil'; }
+  var COLOR_TOOLS = ['line', 'pencil', 'pen', 'circle', 'box', 'hline'];
   // 색 칩 모양은 이 모듈이 직접 넣는다. 예전엔 dashboard-enhancements.css에 있어 그 파일을 안 읽는 화면(선물 등)에서 빈 네모로 보였다.
   var COLOR_CSS = [
     // 2026-12-27 사용자 지시: 색은 상시로 펴 두지 않고 도구를 선택했을 때만 도구 줄 바로 아래에 띄운다(버튼이 밀리지 않게 줄 밖에 둔다).
@@ -376,8 +420,25 @@
     var n = parseInt(hex.slice(1), 16);
     return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
   }
-  function attachPathColors(paths, colors) {
-    (paths || []).forEach(function (path, i) { var c = validColor(colors && colors[i]); if (Array.isArray(path) && c) path.color = c; });
+  function attachPathMeta(paths, record) {
+    var colors = record && record.pathColors, kinds = record && record.pathTools;
+    (paths || []).forEach(function (path, i) {
+      if (!Array.isArray(path)) return;
+      var c = validColor(colors && colors[i]);
+      if (c) path.color = c;
+      if (kinds && kinds[i] === 'pen') path.tool = 'pen';
+    });
+  }
+
+  // ---- 되돌리기(2026-12-28 사용자 요청: Ctrl+Z로 하나씩) ----
+  // 도형이 바뀔 때마다 바뀌기 전 상태를 쌓는다. 지표를 켜거나 봉 주기를 바꾸면 차트가 새로 만들어지므로 저장 키별로 이 페이지에 남겨 둔다.
+  var UNDO_MAX = 100, undoStacks = {}, lastDrawnKey = null;   // lastDrawnKey: 마지막으로 누르거나 그린 차트(한 화면에 차트가 여러 개일 때 대상)
+  // 서버를 거친 도형은 필드 순서·연필 점 수가 달라지므로 JSON 글자가 아니라 위치로 같은 그림인지 가른다.
+  function shapesSignature(record) {
+    function at(p) { return p ? [p.price, p.logical == null ? '' : p.logical, p.time == null ? '' : p.time].join(',') : ''; }
+    return ALL_KINDS.concat(['measures']).map(function (kind) {
+      return (record[kind] || []).map(function (item) { return kind === 'hlines' ? item.price : Array.isArray(item) ? at(item[0]) : at(item.start) + '~' + at(item.end); }).join(';');
+    }).join('|');
   }
 
   function attach(opts) {
@@ -398,6 +459,10 @@
       lines: saved.lines, paths: saved.paths, circles: saved.circles, hlines: saved.hlines, boxes: saved.boxes,
       pending: null, preview: null, activePath: null, mode: null, enabled: false, dragHline: null, hlinePreview: null, hlineDraft: null, measures: []
     };
+    var undoKey = store.key(opts.key, opts.timeframe);
+    var undoStack = undoStacks[undoKey] || (undoStacks[undoKey] = []);
+    undoStack.forEach(function (record) { record.measures = []; });   // 자는 저장하지 않아 새 차트에는 없다
+    var lastRecord = undoRecord();
     var detached = false, frame = 0, lastSig = '', layers = [], bounds = { w: 0, h: 0 };
     var drawingDrag = null;
     var buttons = opts.buttons || {};
@@ -539,12 +604,49 @@
       var rect = localRect();
       var x = (event.clientX / rect.sx - rect.left), y = (event.clientY / rect.sy - rect.top);
       if (strict && (x < 0 || y < 0 || x > rect.width || y > rect.height)) return null;
-      return fromXY(d, x, y);
+      return (d.mode === 'pen' && anchored ? penFromXY : fromXY)(d, x, y);
     }
 
-    function persist() {
+    function save() {
       writeShapesLocal(store, d);
       if (d.sync) scheduleDrawingPush(d);
+    }
+    function persist() { recordUndo(); save(); }
+
+    // ---- 되돌리기 ----
+    function undoRecord() {
+      var record = shapesRecord(d);
+      record.measures = d.measures.map(function (m) { return { start: m.start, end: m.end }; });
+      return JSON.parse(JSON.stringify(record));
+    }
+    function recordUndo() {
+      var now = undoRecord();
+      if (shapesSignature(now) === shapesSignature(lastRecord)) return;
+      undoStack.push(lastRecord);
+      if (undoStack.length > UNDO_MAX) undoStack.shift();
+      lastRecord = now;
+      lastDrawnKey = undoKey;
+    }
+    function undo() {
+      if (detached || drawingDrag || d.dragHline || d.hlineDraft != null || d.pending || d.activePath) return false;
+      var current = shapesSignature(undoRecord()), record = null;
+      while (undoStack.length && !record) { record = undoStack.pop(); if (shapesSignature(record) === current) record = null; }
+      if (!record) return false;
+      ALL_KINDS.concat(['measures']).forEach(function (kind) { d[kind] = record[kind]; });
+      attachPathMeta(d.paths, record);
+      lastRecord = undoRecord();
+      save();
+      redraw();
+      return true;
+    }
+    function onUndoKey(event) {
+      // 한글 입력 상태에서는 key가 'ㅋ'이라 자판 위치(code)로도 본다.
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.defaultPrevented) return;
+      if (event.code !== 'KeyZ' && String(event.key).toLowerCase() !== 'z') return;
+      if (lastDrawnKey !== undoKey || clearDialog || (overlay.getClientRects && !overlay.getClientRects().length)) return;
+      var target = event.target;
+      if (target && target.closest && target.closest('textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"])')) return;
+      if (undo()) event.preventDefault();
     }
 
     // ---- 그리기 ----
@@ -583,6 +685,14 @@
       frame = global.requestAnimationFrame(function () { frame = 0; redraw(); });
     }
 
+    function strokePen(ctx, points, color) {
+      var dots = points.map(coord).filter(Boolean);
+      if (dots.length < 2) return;
+      ctx.beginPath(); ctx.moveTo(dots[0].x, dots[0].y);
+      for (var i = 1; i < dots.length; i++) ctx.lineTo(dots[i].x, dots[i].y);
+      ctx.strokeStyle = color; ctx.lineWidth = PEN_WIDTH; ctx.stroke();
+    }
+
     function strokeMarker(ctx, points, color) {
       // 점은 봉 위치에 붙어 저장되므로 그대로 이으면 봉마다 계단이 진다. 같은 x의 점은 평균 하나로 모으고 중간점 곡선으로 잇는다.
       var dots = [], count = 1;
@@ -606,7 +716,7 @@
       var stroke = toolColor(d.mode);
       d.paths.forEach(function (orig) {
         var path = drawingPreview(orig);
-        if (Array.isArray(path) && path.length >= 2) strokeMarker(ctx, path, shapeColor(orig, 'pencil'));
+        if (Array.isArray(path) && path.length >= 2) (isPen(orig) ? strokePen : strokeMarker)(ctx, path, shapeColor(orig, pathTool(orig)));
       });
       d.lines.forEach(function (line) {
         line = drawingPreview(line);
@@ -772,7 +882,7 @@
           if (style.previewDash) ctx.setLineDash([]);
         }
       }
-      if (d.activePath && d.activePath.length > 1) strokeMarker(ctx, d.activePath, stroke);
+      if (d.activePath && d.activePath.length > 1) (d.mode === 'pen' ? strokePen : strokeMarker)(ctx, d.activePath, stroke);
     }
 
     // ---- 도구 상태·단추 ----
@@ -792,7 +902,8 @@
       overlay.style.cursor = '';
       d.mode = mode; d.enabled = !!mode;
       d.pending = null; d.preview = null; d.previewPoint = null; d.activePath = null; d.dragHline = null; d.hlinePreview = null; d.hlineDraft = null;
-      if (overlay.classList) { overlay.classList.toggle('is-active', !!mode); overlay.classList.toggle('is-pencil', mode === 'pencil'); }
+      if (overlay.classList) { overlay.classList.toggle('is-active', !!mode); overlay.classList.toggle('is-pencil', mode === 'pencil' || mode === 'pen'); }
+      if (mode) lastDrawnKey = undoKey;
       paintButtons(mode);
       colorOpen = !!mode;
       if (syncToolColors) syncToolColors();
@@ -862,6 +973,7 @@
       event.stopPropagation();
     }
     function startDrawingDrag(event) {
+      lastDrawnKey = undoKey;
       if (event.button !== 0 || event.pointerType === 'touch' || detached || drawingDrag) return;
       if (d.dragHline || d.hlineDraft != null || d.pending || d.activePath) return;
       // 측정 모드에서는 누른 곳이 기존 측정·도형 위여도 새 측정을 시작한다(앞 파동 끝점에서 다음 파동을 이어 잰다). 옮기기는 측정 모드를 끈 뒤 한다.
@@ -899,9 +1011,9 @@
       if (container.style) container.style.cursor = cursor;
       overlay.style.cursor = cursor;
       if (drag.points) {
-        var translated = drag.points.map(function (p) { return p && fromXY(d, p.x + dx, p.y + dy); });
+        var translated = drag.points.map(function (p) { return p && (isPen(drag.original) ? penFromXY : fromXY)(d, p.x + dx, p.y + dy); });
         if (!translated.every(Boolean)) return;
-        if (drag.hit.kind === 'paths') { drag.preview = translated; if (drag.original.color) translated.color = drag.original.color; }
+        if (drag.hit.kind === 'paths') { drag.preview = translated; if (drag.original.color) translated.color = drag.original.color; if (isPen(drag.original)) translated.tool = 'pen'; }
         else drag.preview = Object.assign({}, drag.original, { start: translated[0], end: translated[1] });
       } else {
         var price = drag.lineY == null ? null : series.coordinateToPrice(drag.lineY + dy);
@@ -920,7 +1032,7 @@
       if (!cancelled && drag.preview && hitValue(drag.hit) === drag.original) {
         var kind = drag.hit.kind;
         d[kind][drag.hit.index] = drag.preview;
-        if (kind !== 'measures') persist();                                       // 측정은 저장하지 않는다
+        if (kind !== 'measures') persist(); else recordUndo();                    // 측정은 저장하지 않는다
       }
       redraw();
     }
@@ -938,7 +1050,7 @@
       var point = d.mode === 'hline' ? { price: Number(series.coordinateToPrice((event.clientY / rect.sy - rect.top))) } : pointFromEvent(event, strict);
       if (!point || !isFinite(point.price)) return;
       event.preventDefault();
-      if (d.mode === 'pencil') d.activePath = [point];
+      if (d.mode === 'pencil' || d.mode === 'pen') d.activePath = [point];
       else if (d.mode === 'hline') {
         // 가로선 금액 수정(2026-10-10): 금액 라벨을 누르면 숫자를 직접 입력, 선을 끌면 가격이 따라 움직인다.
         var py = (event.clientY / rect.sy - rect.top);
@@ -991,7 +1103,7 @@
         redraw();
         return;
       }
-      if (d.mode !== 'pencil' || !d.activePath) return;
+      if (!d.activePath) return;
       var point = pointFromEvent(event, strict);
       if (!point) return;
       var last = d.activePath[d.activePath.length - 1];
@@ -1044,7 +1156,7 @@
         if (mEnd) {
           mEnd = snapToBarExtreme(d, mEnd, (event.clientY / mRect.sy - mRect.top));
           var ma0 = coord(mStart), mb0 = coord(mEnd);
-          if (ma0 && mb0 && Math.hypot(mb0.x - ma0.x, mb0.y - ma0.y) >= 6) d.measures.push({ start: mStart, end: mEnd });   // 클릭만 한 경우는 만들지 않는다. 기존 측정은 남긴다
+          if (ma0 && mb0 && Math.hypot(mb0.x - ma0.x, mb0.y - ma0.y) >= 6) { d.measures.push({ start: mStart, end: mEnd }); recordUndo(); }   // 클릭만 한 경우는 만들지 않는다. 기존 측정은 남긴다
         }
         d.pending = null; d.preview = null; d.previewPoint = null;
         redraw();
@@ -1071,7 +1183,12 @@
         redraw();
       }
       if (!d.activePath) return;
-      if (!cancelled && d.activePath.length > 1) { d.activePath.color = toolColor('pencil'); d.paths.push(d.activePath); }
+      if (!cancelled && d.activePath.length > 1) {
+        var drawn = d.mode === 'pen' ? simplifyPath(d.activePath, coord) : d.activePath;
+        drawn.color = toolColor(d.mode);
+        if (d.mode === 'pen') drawn.tool = 'pen';
+        d.paths.push(drawn);
+      }
       d.activePath = null;
       persist();
       redraw();
@@ -1103,7 +1220,7 @@
       if (d.dragHline) d.dragHline.hl.price = d.dragHline.originalPrice;
       d.dragHline = null; d.pending = null; d.preview = null; d.activePath = null; d.hlineDraft = null; d.hlinePreview = null;
       d[hit.kind].splice(hit.index, 1);
-      if (hit.kind !== 'measures') persist();
+      if (hit.kind !== 'measures') persist(); else recordUndo();
       redraw();
     },true);
     scope.on(container, 'pointerdown', startDrawingDrag, true);
@@ -1112,7 +1229,7 @@
     scope.on(container, 'pointercancel', function (event) { endDrawingDrag(event, true); }, true);
     scope.on(container, 'lostpointercapture', function (event) { endDrawingDrag(event, true); }, true);
     scope.on(overlay, 'mouseleave', function () {
-      if (d.mode === 'pencil' && d.activePath) return;
+      if (d.activePath) return;
       d.preview = null; d.hlinePreview = null;
       redraw();
     });
@@ -1120,6 +1237,8 @@
     scope.on(overlay, 'pointermove', onPointerMove);
     scope.on(overlay, 'pointerup', function (event) { onPointerUp(event, false); });
     scope.on(overlay, 'pointercancel', function (event) { onPointerUp(event, true); });
+
+    if (global.document && global.document.addEventListener) scope.on(global.document, 'keydown', onUndoKey);
 
     // 확대·이동·가격축 조정·패널 크기 변경에도 날짜/가격 좌표를 다시 투영한다.
     var onRange = function () { schedule(false); };
@@ -1228,7 +1347,7 @@
     var ctl = {
       overlay: overlay, shapes: d, coord: coord, purchases: purchases,
       mode: function () { return d.mode; },
-      setMode: setMode, clear: clearAll,
+      setMode: setMode, clear: clearAll, undo: undo,
       redraw: redraw, schedule: schedule,
       resize: function () { redraw(); },
       addLayer: function (name, draw) {
@@ -1242,7 +1361,13 @@
     };
 
     redraw();
-    if (d.sync) pullDrawings(d, function () { return !detached; }, function () { writeShapesLocal(store, d); redraw(); });
+    if (d.sync) pullDrawings(d, function () { return !detached; }, function () {
+      // 다른 기기에서 바뀐 그림을 받았으면 이 화면의 되돌리기 기록은 맞지 않으므로 버린다.
+      var pulled = undoRecord();
+      if (shapesSignature(pulled) !== shapesSignature(lastRecord)) undoStack.length = 0;
+      lastRecord = pulled;
+      writeShapesLocal(store, d); redraw();
+    });
     return ctl;
   }
 

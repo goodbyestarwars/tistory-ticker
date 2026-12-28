@@ -907,8 +907,9 @@
       + '<button type="button" class="ss-circle-toggle" aria-pressed="false">동그라미</button>'
       + '<button type="button" class="ss-box-toggle" aria-pressed="false">박스</button>'
       + '<button type="button" class="ss-hline-toggle" aria-pressed="false">가로선</button>'
-      + '<button type="button" class="ss-measure-toggle" aria-pressed="false" title="두 지점을 끌면 가격 차이·변화율·기간·거래량을 재어 줍니다">' + RULER_ICON + '자</button>'
       + '<button type="button" class="ss-pencil-toggle" aria-pressed="false">형광펜</button>'
+      + '<button type="button" class="ss-pen-toggle" aria-pressed="false">연필</button>'
+      + '<button type="button" class="ss-measure-toggle" aria-pressed="false" title="두 지점을 끌면 가격 차이·변화율·기간·거래량을 재어 줍니다">' + RULER_ICON + '자</button>'
       + '<button type="button" class="ss-draw-clear">지우기</button>'
       + '</div>'
       + '<div class="nine-chart-action-stack"><div class="nine-chart-capture-actions">'
@@ -1527,7 +1528,7 @@
         // 저장 이름 INDEX_V2_<지수>는 종목 코드와 겹치지 않고, 지수 차트는 일·주·월봉뿐이라 서버 주기와 같다.
         bars: bars, key: 'INDEX_V2_' + symbol, timeframe: indexTimeframe,
         className: 'ss-drawing-layer', ariaLabel: '지수 차트 그리기 영역',
-        bounds: 'container', point: 'anchored', tools: ['line', 'pencil', 'circle', 'box', 'hline', 'measure'],
+        bounds: 'container', point: 'anchored', tools: ['line', 'pencil', 'pen', 'circle', 'box', 'hline', 'measure'],
         buttons: stockDrawingButtons(host), store: STOCK_DRAWING_STORE,
         style: { stroke: '#e11d48', dots: true, previewDash: true }, sync: indexTimeframe !== 'minute'
       });
@@ -1687,8 +1688,9 @@
             + '<button type="button" class="ss-circle-toggle">동그라미</button>'
             + '<button type="button" class="ss-box-toggle">박스</button>'
             + '<button type="button" class="ss-hline-toggle">가로선</button>'
-            + '<button type="button" class="ss-measure-toggle" title="두 지점을 끌면 가격 차이·변화율·기간·거래량을 재어 줍니다">' + RULER_ICON + '자</button>'
             + '<button type="button" class="ss-pencil-toggle">형광펜</button>'
+            + '<button type="button" class="ss-pen-toggle">연필</button>'
+            + '<button type="button" class="ss-measure-toggle" title="두 지점을 끌면 가격 차이·변화율·기간·거래량을 재어 줍니다">' + RULER_ICON + '자</button>'
             + '<button type="button" class="ss-draw-clear">지우기</button>'
             + '</div><div class="nine-chart-action-stack"><div class="nine-chart-capture-actions">'
             + '<button type="button" data-chart-capture="save" title="차트를 2배 해상도 PNG로 저장">📷 저장</button>'
@@ -2850,8 +2852,9 @@
       + '<button type="button" class="ss-circle-toggle" aria-pressed="false">동그라미</button>'
       + '<button type="button" class="ss-box-toggle" aria-pressed="false">박스</button>'
       + '<button type="button" class="ss-hline-toggle" aria-pressed="false">가로선</button>'
-      + '<button type="button" class="ss-measure-toggle" aria-pressed="false" title="두 지점을 끌면 가격 차이·변화율·기간·거래량을 재어 줍니다">' + RULER_ICON + '자</button>'
       + '<button type="button" class="ss-pencil-toggle" aria-pressed="false">형광펜</button>'
+      + '<button type="button" class="ss-pen-toggle" aria-pressed="false">연필</button>'
+      + '<button type="button" class="ss-measure-toggle" aria-pressed="false" title="두 지점을 끌면 가격 차이·변화율·기간·거래량을 재어 줍니다">' + RULER_ICON + '자</button>'
       + '<button type="button" class="ss-draw-clear">지우기</button>'
       + '</div>'
       + '<div class="nine-chart-action-stack"><div class="nine-chart-capture-actions">'
@@ -3132,7 +3135,7 @@
   function stockDrawingButtons(element) {
     var scope = element.parentElement || element;
     return {
-      line: scope.querySelector('.ss-draw-toggle'), pencil: scope.querySelector('.ss-pencil-toggle'),
+      line: scope.querySelector('.ss-draw-toggle'), pencil: scope.querySelector('.ss-pencil-toggle'), pen: scope.querySelector('.ss-pen-toggle'),
       circle: scope.querySelector('.ss-circle-toggle'), box: scope.querySelector('.ss-box-toggle'),
       hline: scope.querySelector('.ss-hline-toggle'), measure: scope.querySelector('.ss-measure-toggle'), clear: scope.querySelector('.ss-draw-clear')
     };
@@ -3152,7 +3155,7 @@
       core: core, container: element, chart: chart, series: series, bars: bars || [],
       key: state.selectedCode, timeframe: timeframe,
       className: 'ss-drawing-layer', ariaLabel: '차트 추세선 그리기 영역',
-      bounds: 'container', point: 'anchored', tools: ['line', 'pencil', 'circle', 'box', 'hline', 'measure'],
+      bounds: 'container', point: 'anchored', tools: ['line', 'pencil', 'pen', 'circle', 'box', 'hline', 'measure'],
       buttons: stockDrawingButtons(element), store: STOCK_DRAWING_STORE,
       style: { stroke: '#e11d48', dots: true, previewDash: true },
       sync: timeframe !== 'minute'

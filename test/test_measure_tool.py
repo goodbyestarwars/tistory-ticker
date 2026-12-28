@@ -72,7 +72,7 @@ class SnapTest(unittest.TestCase):
 class WiringTest(unittest.TestCase):
     def test_modes_buttons_and_tools_are_wired(self):
         dr = open(os.path.join(ROOT, 'js', 'chart-drawing.js'), encoding='utf-8').read()
-        self.assertIn("var MODES = ['line', 'pencil', 'circle', 'box', 'hline', 'measure'];", dr)
+        self.assertIn("var MODES = ['line', 'pencil', 'pen', 'circle', 'box', 'hline', 'measure'];", dr)
         self.assertIn('d.measures.push({ start: mStart, end: mEnd })', dr)                             # 여러 측정을 쌓는다(2026-12-03)
         self.assertNotIn('d.measure = ', dr)
         self.assertIn('측정은 저장하지 않는다', dr)

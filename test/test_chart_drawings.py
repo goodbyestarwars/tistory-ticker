@@ -48,6 +48,13 @@ class NormalizeTests(unittest.TestCase):
         self.assertEqual(out['pathColors'], ['#7c3aed', ''])
         self.assertNotIn('pathColors', cd.normalize_drawings(sample()))
 
+    def test_pencil_paths_are_kept_apart_from_marker(self):
+        d = sample()
+        d['paths'] = d['paths'][:1] * 2
+        d['pathTools'] = ['pen', 'other']
+        self.assertEqual(cd.normalize_drawings(d)['pathTools'], ['pen', ''])
+        self.assertNotIn('pathTools', cd.normalize_drawings(sample()))
+
     def test_rejects_bad_input(self):
         for bad in ({'lines': 'x'}, {'hlines': [{'price': -1}]}, {'hlines': [{'price': float('nan')}]},
                     {'lines': [{'start': pt(), 'end': {'price': 1}}]}, {'paths': [[pt()] * (cd.MAX_PATH_POINTS + 1)]},

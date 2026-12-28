@@ -7647,7 +7647,7 @@ html body :where(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-b
   .qi-add-btn, .btn-share:not(.home-briefing-card *), .btn-read:not(.home-briefing-card *), .hrt-etf-toggle, .de-expand-button, .home-reset-button, .home-settings-button,
   .page-btn, .us-stocks-fav-btn, .my-watchlist-add, .my-watchlist-show, .discussion-write-actions input:not(:where(.discussion-classic *)), .discussion-write-actions button:not(:where(.discussion-classic *)), .discussion-current button:not(:where(.discussion-classic *)),
   .dmi-spot-collapse, .dmi-section-collapse, .dmi-collapse-btn, .kf-collapse-btn, .qi-collapse-btn, .dmi-draw-clear, .kf-draw-clear, .sc-nav,
-  .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle, .ss-measure-toggle, .ss-pencil-toggle, .ss-draw-clear, .kf-draw-toggle, .dmi-draw-toggle, .mt-sector-editor-add-stock-button, [data-theme-picker-open], [data-sector-editor-open],
+  .ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle, .ss-measure-toggle, .ss-pencil-toggle, .ss-pen-toggle, .ss-draw-clear, .kf-draw-toggle, .dmi-draw-toggle, .mt-sector-editor-add-stock-button, [data-theme-picker-open], [data-sector-editor-open],
   [data-all-stock-refresh], .mt-adopt-controls button, .mt-theme-picker-head button) {
   min-height: var(--np-btn-h) !important;
   padding: 0 16px !important;
@@ -7732,7 +7732,7 @@ html body #stock-calendar .sc-disclosure-search input[type="search"]:focus {
 html body #stock-calendar .sc-disclosure-search small {
   font: 400 12px/1.5 var(--font-ui) !important; color: rgba(var(--np-ink), .66) !important;
 }
-html body #stock-search :where(.ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle, .ss-measure-toggle, .ss-pencil-toggle)[aria-pressed="true"] {
+html body #stock-search :where(.ss-draw-toggle, .ss-circle-toggle, .ss-box-toggle, .ss-hline-toggle, .ss-measure-toggle, .ss-pencil-toggle, .ss-pen-toggle)[aria-pressed="true"] {
   background: rgb(var(--np-ink)) !important;
   color: var(--np-paper) !important;
   font-weight: 700 !important;
