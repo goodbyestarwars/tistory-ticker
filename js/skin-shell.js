@@ -44,10 +44,10 @@
       index: { path: '/pages/kospi-futures', title: '시장지표', heading: '파도를 보지 말고, 조류를 보아라' } } },
     stock: { base: 'top', views: {
       top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '국내 주요종목', heading: '별을 보려면, 별자리를 읽어라' },
-      analysis: { path: '/page/foreign-flow', title: '종목분석' },
-      scanner: { path: '/page/pattern-scan', title: '검색기' },
-      strategy: { path: '/page/strategy-search', title: '전략검색' },
-      compare: { path: '/page/stock-search', query: { tool: 'index-compare' }, title: '지수 비교' },
+      analysis: { path: '/page/foreign-flow', title: '종목분석', heading: '발자국을 읽으면, 갈 길이 보인다' },
+      scanner: { path: '/page/pattern-scan', title: '검색기', heading: '그물코가 촘촘해야, 월척이 남는다' },
+      strategy: { path: '/page/strategy-search', title: '전략검색', heading: '물때를 알아야, 그물을 던진다' },
+      compare: { path: '/page/stock-search', query: { tool: 'index-compare' }, title: '지수 비교', heading: '블랙핑크는 지수지' },
       quote: { path: '/page/stock-search', title: '실시간 시세' } } },
     tools: { base: 'chart', views: {
       chart: { path: '/page/stock-search', query: { tool: 'independent-chart' }, title: '독립 차트' } } },

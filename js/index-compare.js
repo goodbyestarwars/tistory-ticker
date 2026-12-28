@@ -292,7 +292,7 @@
   function mount(container) {
     if (!document.getElementById('index-compare-css')) { var st = document.createElement('style'); st.id = 'index-compare-css'; st.textContent = CSS; document.head.appendChild(st); }
     document.title = document.title.replace(/증시검색|실시간 시세/g, '지수 비교');
-    document.querySelectorAll('.post-single-title').forEach(function (t) { t.textContent = '지수 비교'; });
+    document.querySelectorAll('.post-single-title').forEach(function (t) { t.textContent = '블랙핑크는 지수지'; });
     container.innerHTML = '<section class="index-compare"><header><p>지수값은 한 화면에 겹쳐 지수마다 세로축을 따로 맞춰(오른쪽 눈금은 첫 지수) 흐름을, 등락률은 같은 축에서 성과를 비교합니다. 마우스 휠로 확대·축소, 끌어서 이동, 두 번 클릭하면 전체 보기입니다.</p></header>'
       + '<div class="ic-controls"><div class="ic-pick">' + SERIES.map(function (s) {
         return '<label style="--c:' + s.color + '"><input type="checkbox" value="' + s.key + '"' + (s.on ? ' checked' : '') + '><i class="ic-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 11.5l3.5-4 3 2.5 4.5-6"/></svg></i>' + esc(s.label) + '</label>';

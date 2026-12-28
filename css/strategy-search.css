@@ -1404,3 +1404,6 @@ html.dark #strategy-search .ss-dual-flow-select,
 html.dark #strategy-search .ss-dual-flow-search-input { background: var(--dk-card); border-color: var(--dk-line); color: var(--dk-text); }
 html.dark #strategy-search .ss-dual-flow-search-input::placeholder { color: var(--dk-mute); }
 html.dark #strategy-search .ss-dual-flow-search-input:focus { border-color: var(--dk-mute); }
+
+/* 2026-12-29 제목 자리는 문구만 둔다(페이지 작성일 숨김). */
+.post-single:has(#strategy-search) .post-single-meta { display: none; }
