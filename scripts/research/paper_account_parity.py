@@ -16,9 +16,9 @@ def load(c):
     return cache[c]
 def bars_of(c, d): b, k = load(c); return b[:bisect.bisect_right(k, d)]
 cal = [str(int(d)) for d in np.unique(L.date)]
-for cap in (10_000_000, 10_000_000_000):
-    cfg = dict(pa.ACCOUNTS['fanLeader'], startDate=cal[0], capital=cap); st = pa.new_state(cfg)
+for key, cap in [(k, c) for k in ('fanLeader', 'fanLeaderMa20') for c in (10_000_000, 10_000_000_000)]:
+    cfg = dict(pa.ACCOUNTS[key], startDate=cal[0], capital=cap); st = pa.new_state(cfg)
     pa.advance(st, cfg, cal, lambda d: [dict(code=c, name=L.names.get(c, c), date=d) for _, c in sorted(by.get(d, []))], bars_of); s = pa.summarize(st)
     why = {}
     for x in st['skipped']: why[x['reason']] = why.get(x['reason'], 0) + 1
-    print('시작금 %d만원: %.2f배' % (cap / 1e4, s['value'] / cap), s, why, '제외', sum(t['reason'] == 'excluded' for t in st['trades']))
+    print('%s 시작금 %d만원: %.2f배' % (key, cap / 1e4, s['value'] / cap), s, why, '제외', sum(t['reason'] == 'excluded' for t in st['trades']))

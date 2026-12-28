@@ -1,3 +1,8 @@
+## 2026-12-28 부챗살 20일선 매도 비교 모의 계좌
+- 목적: 지금 매도 규칙과 20일선 이탈 매도를 같은 새 신호로 비교한다(사용자 지시).
+- 변경: `exit_plan.py`에 `exit-fl2`와 `armPct`(없으면 기존 +10%), `paper_account.py`에 `fanLeaderMa20`, `js/auto-trader.js` 모의 탭에 매도 규칙 문구와 "다음 날 시가 매도" 표시. 기존 계좌·실계좌·검색기 추적은 그대로.
+- 검증: `test_paper_account.py`·`test_exit_plan.py`, 5년 자료에서 기존 계좌 3.40배 그대로 재현. 배포: master → Pages·VM.
+
 ## 2026-12-28 부챗살 움직이는 매도·장중 단타 검증 기록
 - 목적: 움직이는 진입·손절·익절로 다시 계산한 결론과 사용자 원칙을 남긴다.
 - 변경: `docs/stock-search/RESULTS.md`, `PRINCIPLES.md`. 코드·검색기·모의 계좌 규칙 변경 없음.

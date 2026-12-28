@@ -59,6 +59,34 @@ class PaperAccountTests(unittest.TestCase):
         self.assertEqual((t['000100']['reason'], t['000100']['exitDate'], t['000100']['netPct']), ('stopLoss', DAYS[2], -8.7))
         self.assertEqual((t['000200']['reason'], t['000200']['exitPrice']), ('trailStop', 11200))  # 14,000의 -20%
 
+    def test_ma20_account_runs_beside_same_signals(self):
+        # 20일선은 신호 전 일봉까지 써서 계산한다. 종가가 20일선 아래로 내려온 다음 거래일 시가에 판다.
+        self.conn.executemany('INSERT INTO daily_prices VALUES (?,?,?,?,?,?,1000)', [('000100', '2026-11-%02d' % d) + FLAT for d in range(1, 26)])
+        self.signal('000100')
+        self.prices('000100', [FLAT, (10000, 10300, 9950, 10200), (10200, 10200, 9700, 9800), (9750, 9900, 9700, 9800)])
+        both = lambda day: pa.refresh(self.conn, DAYS[day], self.out)
+        first = both(1)
+        self.assertEqual(first['fanLeader']['state']['positions'][0]['qty'], first['fanLeaderMa20']['state']['positions'][0]['qty'])
+        waiting = both(2)
+        self.assertTrue(waiting['fanLeaderMa20']['state']['positions'][0]['sellNext'])
+        self.assertFalse(waiting['fanLeader']['state']['positions'][0]['sellNext'])
+        done = both(3)
+        t = done['fanLeaderMa20']['state']['trades'][0]
+        self.assertEqual((t['reason'], t['exitDate'], t['exitPrice'], t['netPct']), ('protect', DAYS[3], 9750, -3.2))
+        self.assertEqual(done['fanLeader']['state']['trades'], [])
+
+    def test_new_account_joins_existing_file_without_touching_old(self):
+        self.signal('000100'); self.prices('000100', [FLAT] * 6)
+        old = dict(pa.ACCOUNTS); added = pa.ACCOUNTS.pop('fanLeaderMa20')
+        try:
+            before = json.dumps(pa.refresh(self.conn, DAYS[2], self.out), sort_keys=True)
+        finally:
+            pa.ACCOUNTS.clear(); pa.ACCOUNTS.update(old)
+        after = pa.refresh(self.conn, DAYS[2], self.out)
+        self.assertEqual(json.dumps({'fanLeader': after['fanLeader']}, sort_keys=True), before)
+        self.assertEqual(after['fanLeaderMa20']['state']['lastDate'], DAYS[2])
+        self.assertEqual(added['startDate'], pa.ACCOUNTS['fanLeader']['startDate'])
+
     def test_slots_take_highest_score_and_same_day_sale_is_not_reused(self):
         for n in range(12):
             self.signal('0010%02d' % n, score=90 - n)

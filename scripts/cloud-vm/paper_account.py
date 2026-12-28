@@ -3,6 +3,7 @@
 
 밤 검색(shape_scan)이 신호를 pattern_tracks에 남긴 직후 한 번 돈다. 저장된 일봉만 읽어 외부 호출·상시 프로세스가 없다.
 계좌마다 자기 매도 규칙(exit_plan)을 하나씩 갖는다. 검색기끼리 손절·익절을 공유하지 않는다(2026-12-26 사용자 지시).
+fanLeaderMa20은 fanLeader와 같은 신호·시작일·칸 수로 매도만 바꾼 비교 계좌다(2026-12-28 사용자 지시).
 
 하루 처리 순서(미리 알 수 없는 값은 쓰지 않는다):
 1) 전 거래일 밤 신호를 점수순으로, 비어 있는 칸만큼 그날 시가에 산다. 한 칸 = 전일 평가금액 / 칸 수, 1주 단위.
@@ -34,6 +35,12 @@ ACCOUNTS = {
         # 규칙을 고른 과거 자료의 값. 새로 쌓는 기록과 합치지 않는다. scripts/research/fan_leader_account.py
         research=dict(period='2021-01~2026-11-18', costPct=0.7, slots=10, trades=394, avgPct=4.21, winPct=28,
                       multiple=3.47, maxDrawdownPct=-35, maxLossStreak=22, note='현재 상장 종목만 있는 자료')),
+    'fanLeaderMa20': dict(
+        label='부챗살 주도주 · 20일선 매도 비교', scanner='pattern:edge:fanLeader', rule=exit_plan.FAN_COMPARE_RULES['exit-fl2'],
+        startDate='2026-12-24', capital=10_000_000, slots=10,
+        # scripts/research/paper_account_parity.py
+        research=dict(period='2021-01~2026-11-18', costPct=0.7, slots=10, trades=502, avgPct=4.01, winPct=28,
+                      multiple=4.87, maxDrawdownPct=-42, maxLossStreak=20, note='현재 상장 종목만 있는 자료')),
 }
 
 
@@ -117,7 +124,7 @@ def settle(state, cfg, date, bars_of):
         line, peak = sell_line(bars, i, cfg['rule'])
         p = {k: v for k, v in p.items() if k != 'note'}
         keep.append(dict(p, ret=r['ret'], days=r['days'], lastPrice=float(bars[-1]['close']), lastDate=bars[-1]['date'],
-                         sellLine=line, peak=peak))
+                         sellLine=line, peak=peak, sellNext=r.get('reason') == 'pendingExit'))
     state['positions'] = keep
 
 

@@ -20,7 +20,7 @@
 
 `volume_dip_shadow.json`(`volume_dip_shadow.py`, 저장소 제외, DB 아님)은 2026-12-24부터 쌓는 거래량 폭발 뒤 눌림 매수 모의 기록이다. `/var/lib/minute_lab` 1분봉만 읽어 `(date, code, group)`당 1행을 남기고, 끝난 행은 바꾸지 않는다. 주문 연결 없음.
 
-`paper_account.json`(`paper_account.py`, 저장소 제외, DB 아님)은 2026-12-24 신호부터 쌓는 검색기별 모의 계좌다. `pattern_tracks` 신호와 `daily_prices`를 읽기만 하고, 처리한 날짜(`lastDate`) 이후만 진행하며 끝난 매매는 바꾸지 않는다. 주문 연결 없음.
+`paper_account.json`(`paper_account.py`, 저장소 제외, DB 아님)은 2026-12-24 신호부터 쌓는 검색기별 모의 계좌다. `pattern_tracks` 신호와 `daily_prices`를 읽기만 하고, 처리한 날짜(`lastDate`) 이후만 진행하며 끝난 매매는 바꾸지 않는다. 같은 신호를 20일선 이탈(다음 거래일 시가)에 파는 비교 계좌 `fanLeaderMa20`(2026-12-28)도 함께 진행한다. 주문 연결 없음.
 
 `bar_reclaim_shadow.json`(`bar_reclaim_shadow.py`, 저장소 제외, DB 아님)은 2026-12-28 신호부터 쌓는 기준봉 되돌림 뒤 20일선 회복 모의 기록이다. `daily_prices`만 읽어 기준봉 신호는 `(code, baseDate)`당, 비교군은 `(code, signalDate)`당 1행을 남기고, 끝난 행은 바꾸지 않는다. 주문 연결 없음.
 
