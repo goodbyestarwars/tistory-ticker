@@ -19,9 +19,9 @@ class AutoTraderMenuEndTests(unittest.TestCase):
         group = menu[menu.index("label: '관리자', end: true"):]
         group = group[:group.index(']')]
         for href, label in (("/page/admin?view=account", "계좌관리"),
-                            ("#access-settings", "화면 설정"), ("/page/admin?view=colors", "색상 설정"), ("/page/admin?view=system", "시스템 상태")):
+                            ("#access-settings", "화면 설정"), ("/page/admin?view=colors", "색상 설정"), ("/page/admin?view=system", "시스템 구성 및 상태")):
             self.assertIn("{ href: '%s', label: '%s' }" % (href, label), group)
-        for gone in ('구성도', '트레이딩 도구', 'kis-tool'):  # 2026-12-28 사용자 지시로 삭제
+        for gone in ("label: '구성도'", '트레이딩 도구', 'kis-tool'):  # 2026-12-28 사용자 지시로 삭제
             self.assertNotIn(gone, menu)
         self.assertNotIn("view=lab-data", menu)  # 2026-12-23 시험 데이터 화면 내림
         self.assertIn("(item.end ? ' nav-item-end' : '')", menu)

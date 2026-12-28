@@ -53,7 +53,7 @@
       chart: { path: '/page/stock-search', query: { tool: 'independent-chart' }, title: '독립 차트' } } },
     admin: { base: 'account', views: {
       account: { path: '/page/auto-trader', title: '계좌관리' },
-      system: { path: '/page/auto-trader', query: { view: 'system-health' }, title: '시스템 상태' },
+      system: { path: '/page/auto-trader', query: { view: 'system-map' }, title: '시스템 구성 및 상태' },
       colors: { path: '/page/auto-trader', query: { view: 'site-colors' }, title: '패션의 완성은 색깔이지' },
       // 하단 안내 문서(2026-12-27 사용자 지시 "github.io 주소를 admin 밑으로"). 주소만 admin이고 비회원도 읽는 공개 문서다.
       // file=저장소의 원본 문서. js/story-page.js가 상단 메뉴 아래에 띄운다.
@@ -94,7 +94,10 @@
     q.delete('view'); q.delete('tool');
     Object.keys(hit.screen.query || {}).forEach(function (k) { q.set(k, hit.screen.query[k]); });
     if (hit.view === 'scanner' && q.get('menu') === 'auto') { q.delete('menu'); q.set('view', 'auto'); }
-    if (hit.view === 'system' && q.get('tab') !== 'clean') q.delete('tab');
+    if (hit.view === 'system' && (q.get('tab') === 'detail' || q.get('tab') === 'clean')) {
+      q.set('view', 'system-health');
+      if (q.get('tab') === 'detail') q.delete('tab');
+    }
     return q;
   }
   // 옛 화면 주소 → 대분류 주소. 대응 화면이 없으면 ''. 나머지 매개변수(code·tab·section 등)는 그대로 둔다.
@@ -116,7 +119,8 @@
       group = 'admin';
       if (!old) view = 'account';
       else if (old === 'site-colors') view = 'colors';
-      else if (old === 'system-health' || old === 'system-map') { view = 'system'; if (q.get('tab') !== 'clean') q.delete('tab'); } // system-map: 2026-12-28 없앤 구성도의 옛 주소
+      else if (old === 'system-map') { view = 'system'; q.delete('tab'); }
+      else if (old === 'system-health') { view = 'system'; if (q.get('tab') !== 'clean') q.set('tab', 'detail'); }
     }
     if (!view) return null;
     q.delete('view');

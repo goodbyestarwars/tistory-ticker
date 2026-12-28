@@ -63,15 +63,17 @@
     return global.NineAPI.data(VM + path, { private: true, timeoutMs: (opts && opts.timeoutMs) || 20000, fetchOptions: fetchOptions });
   }
 
-  var TABS = [{ id: 'detail', name: '상세 표' }, { id: 'clean', name: '저장소·정리' }];
+  // 2026-12-26 구성도와 통합: 탭 3개(구성도·상세 표·저장소 정리). 조회는 이 파일 한 곳에서만 하고 구성도(js/system-map.js)는 받은 값을 그린다.
+  var TABS = [{ id: 'map', name: '구성도' }, { id: 'detail', name: '상세 표' }, { id: 'clean', name: '저장소·정리' }];
   var REFRESH_MS = 60 * 1000;
-  var page = { seq: 0, loaded: false };
+  var page = { root: null, tab: 'map', map: null, res: {}, seq: 0 };
 
   function card(id, title, note, slot) {
     return '<section class="sh-card" data-sh-sec="' + id + '"><h3 tabindex="-1">' + title + '</h3>' + (note ? '<p class="sh-note">' + note + '</p>' : '') + '<div data-sh-' + slot + '>불러오는 중…</div></section>';
   }
   function shell(root) {
     var panels = {
+      map: '<div id="system-map"><p class="sh-empty">구성도를 불러오는 중…</p></div>',
       detail: '<div class="sh-summary" data-sh-summary></div>'
         + card('servers', '서버 3대', 'Oracle·Google 자동매매·Google MCP의 디스크, 메모리, 실패한 서비스입니다. 1시간마다 보고받습니다.', 'servers')
         + card('deploy', '배포 동기화', 'GitHub master 최신 커밋이 VM 백엔드와 Pages 화면에 반영됐는지 봅니다.', 'deploy')
@@ -89,7 +91,7 @@
         + '<div data-sh-garbage>불러오는 중…</div></section>'
         + card('files', '서버별 불필요 파일 · 큰 폴더', '크기만 보여 줍니다. 여기서는 지우지 않습니다.', 'files')
     };
-    root.innerHTML = '<div class="sh-head"><div class="sh-tabs" role="tablist" aria-label="시스템 상태 보기">'
+    root.innerHTML = '<div class="sh-head"><div class="sh-tabs" role="tablist" aria-label="시스템 구성 및 상태 보기">'
       + TABS.map(function (t) { return '<button type="button" class="ui-btn-tab" role="tab" id="sh-tab-' + t.id + '" aria-controls="sh-panel-' + t.id + '" data-sh-tab="' + t.id + '">' + t.name + '</button>'; }).join('')
       + '</div><div class="sh-actions"><span class="sh-asof" data-sh-asof role="status">확인 중</span><button type="button" class="sh-btn" data-sh-refresh>새로고침</button></div></div>'
       + TABS.map(function (t) { return '<div class="sh-panel" role="tabpanel" id="sh-panel-' + t.id + '" aria-labelledby="sh-tab-' + t.id + '" data-sh-panel="' + t.id + '" hidden>' + panels[t.id] + '</div>'; }).join('');
@@ -103,12 +105,13 @@
     box.querySelectorAll('.sh-table-wrap').forEach(function (w, i) { if (left[i]) w.scrollLeft = left[i]; });
   }
 
-  // 주소: 상세 표 view=system-health, 저장소·정리 view=system-health&tab=clean. 새로고침해도 보던 탭이 열린다.
+  // 주소: 구성도 view=system-map, 상세 표 view=system-health, 저장소·정리 view=system-health&tab=clean. 새로고침해도 보던 탭이 열린다.
   function tabFromUrl() {
     var q = global.NineRoute && global.NineRoute.query ? global.NineRoute.query() : new URLSearchParams(global.location.search);
-    return q.get('tab') === 'clean' ? 'clean' : 'detail';
+    return q.get('tab') === 'clean' ? 'clean' : q.get('view') === 'system-health' ? 'detail' : 'map';
   }
   function showTab(root, id, keepUrl) {
+    page.tab = id;
     root.querySelectorAll('[data-sh-tab]').forEach(function (b) {
       var on = b.getAttribute('data-sh-tab') === id;
       b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
@@ -116,16 +119,35 @@
     root.querySelectorAll('[data-sh-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-sh-panel') !== id; });
     if (!keepUrl && global.NineRoute && global.NineRoute.writeQuery) {
       var q = global.NineRoute.query();
-      q.set('view', 'system-health');
+      q.set('view', id === 'map' ? 'system-map' : 'system-health');
       if (id === 'clean') q.set('tab', 'clean'); else q.delete('tab');
       try { global.NineRoute.writeQuery(q); } catch (e) { /* 미리보기 등 주소를 못 바꾸는 곳 */ }
     } else if (!keepUrl) {
       var url = new URL(global.location.href);
-      url.searchParams.set('view', 'system-health');
+      url.searchParams.set('view', id === 'map' ? 'system-map' : 'system-health');
       if (id === 'clean') url.searchParams.set('tab', 'clean'); else url.searchParams.delete('tab');
       try { global.history.replaceState(global.history.state, '', url); } catch (e) { /* 미리보기 등 주소를 못 바꾸는 곳 */ }
     }
+    if (page.map) page.map.visible(id === 'map');
   }
+  function openSection(root, id) {
+    var sec = root.querySelector('[data-sh-sec="' + id + '"]');
+    if (!sec) return;
+    showTab(root, sec.closest('[data-sh-panel]').getAttribute('data-sh-panel'));
+    sec.scrollIntoView({ block: 'start' });
+    sec.querySelector('h3').focus({ preventScroll: true });
+  }
+  function toMap(values) {
+    Object.keys(values).forEach(function (k) { page.res[k] = values[k]; });
+    if (page.map) page.map.update(page.res);
+  }
+  function attachMap(map) {
+    if (!page.root) return;
+    page.map = map;
+    map.init(page.root.querySelector('#system-map'), { onDetail: function (id) { openSection(page.root, id); } });
+    map.visible(page.tab === 'map'); map.update(page.res);
+  }
+
   function table(head, rows) {
     if (!rows.length) return '<p class="sh-empty">표시할 항목이 없습니다.</p>';
     return '<div class="sh-table-wrap"><table class="sh-table"><thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('')
@@ -201,7 +223,7 @@
     });
   }
 
-  // 배포 판정.
+  // 배포 판정. 시스템 상태 표와 구성도(js/system-map.js)가 같이 쓴다.
   function deployStates(data, ghData) {
     var d = data.deploy || {};
     var master = ghData && ghData.master;
@@ -277,22 +299,27 @@
 
   function failed(what, e) { return '<p class="sh-error">' + what + '을 불러오지 못했습니다. (' + esc(e && e.message || '') + ')</p>'; }
   function loadServers(root) {
-    return vm('/health/system/servers', { timeoutMs: 90000 }).then(function (d) { renderServers(root, d); })
-      .catch(function (e) { fill(root, 'servers', failed('서버 현황', e)); fill(root, 'files', failed('서버 현황', e)); });
+    return vm('/health/system/servers', { timeoutMs: 90000 }).then(function (d) { renderServers(root, d); toMap({ servers: d }); })
+      .catch(function (e) { fill(root, 'servers', failed('서버 현황', e)); fill(root, 'files', failed('서버 현황', e)); toMap({ servers: null }); });
   }
 
-  // 1분마다 다시 읽는 것은 여기(상태)뿐이다. 서버 3대·저장소는 처음 열 때와 새로고침 때만 읽는다.
+  // 1분마다 다시 읽는 것은 여기(상태·실시간)뿐이다. 서버 3대·저장소는 처음 열 때와 새로고침 때만 읽는다.
   function load(root, force) {
-    var seq = ++page.seq, asof = root.querySelector('[data-sh-asof]'), first = !page.loaded;
+    var seq = ++page.seq, asof = root.querySelector('[data-sh-asof]'), first = !page.res.system;
     var mine = function () { return seq === page.seq && root.isConnected; };
     if (first || force) asof.textContent = '확인 중…';
+    var realtime = vm('/health/realtime', { timeoutMs: 15000 }).catch(function () { return null; });
     return vm('/health/system').then(function (data) {
       if (!mine()) return null;
       asof.textContent = '서버 기준 ' + kst(data.asOf);
       renderSummary(root, data); renderSources(root, data); renderJobs(root, data); renderLive(root, data);
-      page.loaded = true;
+      if (first) toMap({ system: data, systemError: '' });
       return loadGithub(force, (data.deploy || {}).deployedCommit).then(function (g) { return { g: g }; }, function (e) { return { e: e }; }).then(function (gh) {
-        if (mine()) renderDeploy(root, data, gh.g || null, gh.e ? gh.e.message : null);
+        return realtime.then(function (rt) {
+          if (!mine()) return;
+          renderDeploy(root, data, gh.g || null, gh.e ? gh.e.message : null);
+          toMap({ system: data, systemError: '', realtime: rt, deploy: gh.g ? deployStates(data, gh.g) : null });
+        });
       });
     }).catch(function (e) {
       if (!mine()) return;
@@ -300,14 +327,14 @@
       asof.textContent = '불러오기 실패';
       root.querySelector('[data-sh-summary]').innerHTML = '';
       ['sources', 'jobs', 'live', 'deploy', 'static'].forEach(function (s) { fill(root, s, '<p class="sh-error">' + msg + '</p>'); });
-      page.loaded = false;
+      toMap({ system: null, systemError: msg, realtime: null, deploy: null });
     });
   }
 
   function loadGarbage(root, force) {
     fill(root, 'garbage', '<p class="sh-empty">' + (force ? '다시 점검하는 중… (전체 테이블을 읽어 수 초 걸릴 수 있습니다)' : '불러오는 중…') + '</p>');
-    return vm('/health/system/garbage' + (force ? '?force=1' : ''), { timeoutMs: 60000 }).then(function (g) { renderGarbage(root, g); })
-      .catch(function (e) { fill(root, 'garbage', failed('가비지 점검', e)); fill(root, 'storage', failed('저장 공간', e)); });
+    return vm('/health/system/garbage' + (force ? '?force=1' : ''), { timeoutMs: 60000 }).then(function (g) { renderGarbage(root, g); toMap({ garbage: g }); })
+      .catch(function (e) { fill(root, 'garbage', failed('가비지 점검', e)); fill(root, 'storage', failed('저장 공간', e)); toMap({ garbage: null }); });
   }
 
   function wire(root) {
@@ -345,12 +372,13 @@
     if (!root || root.getAttribute('data-sh-ready')) return;
     root.setAttribute('data-sh-ready', '1');
     root.classList.add('system-health');
+    page.root = root;
     shell(root); wire(root); showTab(root, tabFromUrl(), true);
     load(root, false); loadGarbage(root, false); loadServers(root);
     var timer = setInterval(function () { if (!root.isConnected) { clearInterval(timer); return; } if (!document.hidden) load(root, false); }, REFRESH_MS);
   }
 
-  global.SystemHealth = { init: init };
+  global.SystemHealth = { init: init, attachMap: attachMap, util: { esc: esc, tip: tip, kst: kst, age: age, bytes: bytes, stateClass: STATE_CLASS } };
   var mount = document.getElementById('system-health');
   if (mount) init(mount);
 })(window);
