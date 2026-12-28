@@ -19,8 +19,8 @@ assert(!/!important/.test(read('css/story-picker.css')));
 // 화면 동작
 const html = read('learn/stories.html');
 const topics = [...html.matchAll(/data-topic="([a-z]+)"/g)].map((m) => m[1]);
-assert.deepStrictEqual(topics, groups.map((g) => g.id).concat(['basics', 'all']));
-assert.strictEqual((html.match(/data-group="[a-z]+" hidden/g) || []).length, groups.length, '처음에는 첫 주제만 보인다');
+assert.deepStrictEqual(topics, ['all'].concat(groups.map((g) => g.id), ['basics']));
+assert.strictEqual((html.match(/data-group="[a-z]+" hidden/g) || []).length, 0, '처음에는 전체가 보인다');
 function open(hash, last) {
   const el = (d) => ({ dataset: d, hidden: false, attrs: {}, on: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(k, f) { this.on[k] = f; } });
   const buttons = topics.map((t) => el({ topic: t })), sections = topics.filter((t) => t !== 'all').map((t) => el({ group: t }));
@@ -33,11 +33,11 @@ function open(hash, last) {
   return { shown: () => sections.filter((s) => !s.hidden).map((s) => s.dataset.group), press: (t) => buttons[topics.indexOf(t)].on.click(), pressed: () => buttons.filter((b) => b.attrs['aria-pressed'] === 'true').map((b) => b.dataset.topic), location, card, small, saved };
 }
 let p = open('', null);
-assert.deepStrictEqual(p.shown(), ['start']); assert.strictEqual(p.card.hidden, true, '읽은 글이 없으면 이어 보기를 숨긴다');
+assert.strictEqual(p.shown().length, topics.length - 1); assert.deepStrictEqual(p.pressed(), ['all']); assert.strictEqual(p.card.hidden, true, '읽은 글이 없으면 이어 보기를 숨긴다');
 p.press('market'); assert.deepStrictEqual(p.shown(), ['market']); assert.deepStrictEqual(p.pressed(), ['market']);
 assert.strictEqual(p.location.hash, '#market'); assert.strictEqual(p.saved['nine-story-topic'], 'market');
 p.press('all'); assert.strictEqual(p.shown().length, topics.length - 1);
-assert.deepStrictEqual(open('#life', null).shown(), ['life']); assert.deepStrictEqual(open('#nope', null).shown(), ['start']);
+assert.deepStrictEqual(open('#life', null).shown(), ['life']); assert.deepStrictEqual(open('#nope', null).pressed(), ['all']);
 p = open('', JSON.stringify({ view: 'econ-money', title: '5장 돈이란 무엇인가 · 경제 이야기' }));
 assert.strictEqual(p.card.hidden, false); assert.strictEqual(p.card.href, 'econ-money.html'); assert.strictEqual(p.small.textContent, '5장 돈이란 무엇인가 · 경제 이야기');
 ['{망가진 값', JSON.stringify({ view: 'javascript:alert(1)', title: 'x' }), JSON.stringify({ view: 'econ-money' })].forEach((bad) => assert.strictEqual(open('', bad).card.hidden, true));
