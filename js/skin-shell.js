@@ -38,7 +38,7 @@
   // path=기존 화면 주소, query=그 화면이 읽는 기존 매개변수
   var GROUPS = {
     market: { base: 'temp', views: {
-      temp: { path: '/page/market-temp', title: '증시온도' },
+      temp: { path: '/page/market-temp', title: '증시온도', heading: '오늘은 열탕이냐? 온탕이냐? 냉탕이냐? 천지연 목욕탕으로 모여' },
       map: { path: '/page/market-temp', query: { view: 'map' }, title: '대동여지도' },
       news: { path: '/pages/main-news', title: '주요 뉴스' },
       index: { path: '/pages/kospi-futures', title: '시장지표', heading: '파도를 보지 말고, 조류를 보아라' } } },

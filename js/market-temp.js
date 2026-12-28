@@ -1529,7 +1529,7 @@
     var container = document.querySelector(CONTAINER_SELECTOR);
     if (!container) return;
     var pageTitle = container.closest('.post-single') && container.closest('.post-single').querySelector('.post-single-title');
-    if (pageTitle) pageTitle.textContent = isMapView_() ? '길 위에는 신분도 없고 귀천도 없다' : stocksOnly ? '별을 보려면, 별자리를 읽어라' : '증시온도 · 시장 투자심리';
+    if (pageTitle) pageTitle.textContent = isMapView_() ? '길 위에는 신분도 없고 귀천도 없다' : stocksOnly ? '별을 보려면, 별자리를 읽어라' : '오늘은 열탕이냐? 온탕이냐? 냉탕이냐? 천지연 목욕탕으로 모여';
     if (pageTitle && isMapView_()) (pageTitle.closest('.post-single-header') || pageTitle).style.setProperty('display', 'none', 'important');
     if (isMapView_()) { bootMapView_(container); return; }
     if (stocksOnly) {
