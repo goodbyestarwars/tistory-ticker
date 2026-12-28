@@ -1517,7 +1517,33 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  // 2026-12-29 사용자 지시("만들어"): 급등 후 20일선 눌림(중장기, 일반검색기). 근거 docs/stock-search/studies/SURGE_PULLBACK_STUDY_2026-12-29.md.
+  //  최근 20봉 안 급등봉(고가 +20% 이상 또는 종가 +15% 이상) → 거래량이 직전 20봉 평균의 절반 아래로 줄며 20일선에 닿고 그 위에서 마감.
+  //  1년(250봉) 고점 -10% 안, 20>60>112>224일선. 지지선은 최근 20봉 저점의 -1%. 공통 관문: 20일 평균 거래대금 30억원, 종가 1,000원. 닫힌 일봉만 쓴다. 주문 의미 없음.
+  function surgePullbackOf(bars) {
+    var out={version:'surge-pullback-v1',hit:null};
+    if(!Array.isArray(bars) || bars.length<250)return out;
+    var n=bars.length,t=n-1,last=bars[t],c=last.close,i;
+    if(!(c>=1000) || avgAmount20(bars)<3e9)return out;
+    function ma(len){var s=0;for(var q=n-len;q<n;q++)s+=bars[q].close;return s/len;}
+    var m20=ma(20),m60=ma(60),m112=ma(112),m224=ma(224);
+    if(!(m20>m60 && m60>m112 && m112>m224) || !(last.low<=m20*1.02 && c>=m20))return out;
+    var vol=0,peak=0,top=0,low=Infinity,surge=null;
+    for(i=t-20;i<t;i++){
+      var b=bars[i],pc=bars[i-1].close,high=b.high/pc-1,close=b.close/pc-1;
+      vol+=b.volume;peak=Math.max(peak,b.high);
+      if(high>=.2 || close>=.15)surge={date:b.date,highPct:high*100,closePct:close*100};
+    }
+    vol/=20;
+    for(i=n-250;i<n;i++)top=Math.max(top,bars[i].high);
+    for(i=n-20;i<n;i++)low=Math.min(low,bars[i].low);
+    if(!surge || !(peak/m20>1.1) || !(vol>0 && last.volume<vol*.5) || !(c>=top*.9))return out;
+    out.hit={surgeDate:surge.date,surgeHighPct:surge.highPct,surgeClosePct:surge.closePct,aboveMa20Pct:(c/m20-1)*100,volumeRatio:last.volume/vol,
+      fromHighPct:(c/top-1)*100,supportPrice:low*.99,supportPct:(low*.99/c-1)*100};
+    return out;
+  }
+
+  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;
