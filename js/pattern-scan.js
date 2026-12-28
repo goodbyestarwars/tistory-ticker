@@ -202,7 +202,8 @@
   // 2026-12-24 사용자 지시("작업 해놓은걸로 교체해줘"): 5년 검증을 통과한 새 검색기 4개만 메뉴에 남긴다. 이전 7개는 메뉴에서만 숨긴다.
   var SCANNER_GROUPS = {
     // 2026-12-26 사용자 지시("자동매매니까 카테고리부터 옮겨야"): 부챗살 주도주는 일반 메뉴에서 빼고 자동매매 검색기 탭(data/scanner-validation.js adopted)에만 둔다.
-    short: ['sectorRebound', 'oversoldRebound'], swing: ['sectorTurn'], long: ['surgePullback']
+    // 2026-12-29 사용자 승인("만들어"): 순환매 저녁 눌림. 장 마감 직후 따로 계산한 자료(scanData.themeRotation)를 쓴다.
+    short: ['sectorRebound', 'oversoldRebound', 'themeRotation'], swing: ['sectorTurn'], long: ['surgePullback']
   };
   // 2026-12-09 전 기간 탈락 연구 태그: 갭·거래량 마감, 급등 다음날, 상승장 강한 종목. 메뉴·태그·연구 목록에서만 숨긴다.
   var HIDDEN_EDGES = {gapVolumeClose:1, surgeNextDay:1, upMarketLeader:1};
@@ -215,6 +216,8 @@
     // 2026-12-29 사용자 지시("만들어", "지지라인 빠지면 손절 아님 들고 가던지"): 급등 후 20일선 눌림. 손절·익절을 지지선 하나로 정한다. 근거 docs/stock-search/studies/SURGE_PULLBACK_STUDY_2026-12-29.md.
     surgePullback:{plan:{support:20,days:120,avg:14.9,win:33,basis:'5년 99건 평균'},marketUp:true,horizon:'중장기 최대 120일',exit:'다음 날 시가 매수 · 종가가 지지선(최근 20일 저점 -1%) 아래면 다음 날 시가 매도 · 익절 없이 보유, 지지선은 오르기만 함 · 최대 120거래일',result:'KOSPI가 60일선 위인 날 5년 99건 · 거래당 +14.9% · 승률 33% · 이길 때 +66%, 질 때 -11% · 크게 오른 5건을 빼면 +2.8%, 10건을 빼면 -1.7% · 60일선 아래인 날은 24건 평균 -8.8%라 관찰만'},
     // 2026-12-26 사용자 승인("ㅇㅇ"): 바닥 반전. 자동매매 검색기 탭에만 둔다(data/scanner-validation.js adopted). 성적은 scripts/research/bottom_turn_eval.py.
+    // 2026-12-29: 저녁 지정가 매수라 plan.dip(종가 대비 %)만큼 낮은 가격을 매수가로 본다. trailArm: 이만큼 오른 뒤부터 고점 대비 trail%에 매도. buyUntil: 그날 이 시각까지만 매수후보.
+    themeRotation:{plan:{dip:3,stop:7,trail:7,trailArm:10,days:5,avg:6.3,win:69,basis:'최근 1년 체결된 41건'},buyUntil:'20:00',horizon:'단타 최대 5일',exit:'저녁(15:40~20:00) 종가 -3% 지정가로만 매수 · 손절 -7%(저가가 닿으면) · +10%를 넘으면 고점에서 -7% 밀릴 때 매도 · 최대 5거래일',result:'최근 1년 후보 390건 중 -3%에 체결된 것은 41건뿐 · 체결된 날 평균 +6.3%(앞 기간 +3.8%, 뒤 기간 +8.2%) · 승률 69% · 업종에서 가장 많이 오른 종목은 18건 +9.7% · 건수가 적고 1년뿐이라 확정 아님'},
     bottomTurn:{plan:{stop:20,take:20,days:10,avg:11.0,win:77},buysDrop:true,horizon:'스윙 최대 10일',exit:'다음 날 시가 매수 · 손절 -20%(저가가 닿으면) · 익절 +20%(고가가 닿으면 전량) · 최대 10거래일, 못 팔면 10일째 종가',result:'5년 91건 · 거래당 +11.0% · 승률 77% · 10종목 분산 계좌는 5년 반 1.65배, 낙폭 -10% · 91건 중 39건이 2026년 7월 급락에 몰림(빼면 거래당 +7.8%) · 2025년은 4건 -5%'},
     // 2026-12-12 사용자 승인("띄워"): 낙폭과대 반등. 이 항목만 고가·저가 체결·비용 0.25% 연구(scripts/research/daytrade_one_indicator_search.py)다.
     // 2026-12-25 사용자 승인: 시장 전체가 급락해 후보가 41종목 이상 나온 날만 매수후보로 표시한다(buyMin). 검출·모의 기록·추적은 모든 날 그대로다.
@@ -238,6 +241,11 @@
       var rest=(selection.quiet || {}).marketRest,found=((selection.edgeSignals || {}).counts || {})[key];
       return {market:true,known:typeof rest==='boolean',count:typeof found==='number' && isFinite(found)?found:null,open:rest===false};
     }
+    var until=(RESEARCH_EXIT[key] || {}).buyUntil;
+    if(until && selection) {
+      var kst=new Date(Date.now()+9*3600000).toISOString();
+      return {until:until,count:((selection.edgeSignals || {}).counts || {})[key],open:kst.slice(0,10)===selection.dataDate && kst.slice(11,16)<until};
+    }
     var min=(RESEARCH_EXIT[key] || {}).buyMin;if(!min || !selection)return null;
     var n=((selection.edgeSignals || {}).counts || {})[key];n=typeof n==='number' && isFinite(n)?n:null;
     return {min:min,count:n,open:n!=null && n>=min};
@@ -245,6 +253,7 @@
   function buyGateHtml(gate) {
     if(!gate)return '';
     if(gate.market)return '<p class="ps-buy-gate"><b>'+(gate.open?'매수후보로 보는 날':'오늘은 사지 않는 날')+'</b> · '+(gate.open?'KOSPI가 60일선 위입니다.':gate.known?'KOSPI가 60일선 아래입니다. 이런 날은 과거에 평균 손실이라 관찰만 합니다.':'KOSPI 60일선을 확인하지 못해 관찰만 합니다.')+'</p>';
+    if(gate.until)return '<p class="ps-buy-gate"><b>'+(gate.open?'오늘 저녁 '+gate.until+'까지':'매수 시간이 지난 후보')+'</b> · '+(gate.open?'종가보다 3% 낮은 가격에 걸어 두고, 체결되지 않으면 사지 않습니다.':'그날 저녁에만 사는 검색기입니다. 다음 결과는 거래일 15:35쯤 나옵니다.')+'</p>';
     var found=gate.count==null?'오늘 걸린 종목 수를 확인하지 못했습니다':'오늘 '+gate.count+'종목';
     return '<p class="ps-buy-gate"><b>'+(gate.open?'매수후보로 보는 날':'오늘은 사지 않는 날')+'</b> · '+found+(gate.open?'(기준 '+gate.min+'종목 이상)':'. '+gate.min+'종목 이상 걸린 급락일에만 매수후보로 봅니다.')+'</p>';
   }
@@ -263,13 +272,17 @@
       var line=Number(((detail || {}).surgePullback || {}).supportPrice);if(!(line>0))return null;
       return {stopPct:Math.round((line/price-1)*1000)/10,stop:global.NineUI.krxPrice(line),takePct:null,take:null,trailPct:null,closeStop:true,support:true,after:''};
     }
+    if(p.dip) {
+      var buy=global.NineUI.krxPrice(price*(1-p.dip/100));
+      return {buyPct:-p.dip,buy:buy,stopPct:-p.stop,stop:global.NineUI.krxPrice(buy*(1-p.stop/100)),takePct:null,take:null,trailPct:p.trail,trailArm:p.trailArm,closeStop:false,after:'+'+p.trailArm+'%를 넘은 뒤부터'};
+    }
     return {stopPct:-p.stop,stop:global.NineUI.krxPrice(price*(1-p.stop/100)),takePct:p.take || null,take:p.take?global.NineUI.krxPrice(price*(1+p.take/100)):null,trailPct:p.trail || null,closeStop:!!p.closeStop,after:p.after || ''};
   }
   function expectedLevelsHtml(price,detail){
     var x=expectedLevels(price,null,detail);if(!x)return '';
     if(x.support)return '<div class="ps-levels"><div><small>지지선 '+x.stopPct+'%(종가)</small><b class="is-down">'+fmt(x.stop)+'</b></div><div><small>익절 없이 보유</small><b>지지선 깨지면 매도</b></div></div>';
-    return '<div class="ps-levels"><div><small>예상 손절 '+x.stopPct+'%'+(x.closeStop?'(종가)':'')+'</small><b class="is-down">'+fmt(x.stop)+'</b></div>'
-      +(x.take?'<div><small>예상 익절 +'+x.takePct+'%</small><b class="is-up">'+fmt(x.take)+'</b></div>':'<div><small>익절 없이 보유</small><b>최고가 -'+x.trailPct+'%면 매도</b></div>')+'</div>';
+    return '<div class="ps-levels">'+(x.buy?'<div class="is-buy"><small>저녁에 걸 가격 '+x.buyPct+'%</small><b>'+fmt(x.buy)+'</b></div>':'')+'<div><small>예상 손절 '+x.stopPct+'%'+(x.closeStop?'(종가)':'')+'</small><b class="is-down">'+fmt(x.stop)+'</b></div>'
+      +(x.take?'<div><small>예상 익절 +'+x.takePct+'%</small><b class="is-up">'+fmt(x.take)+'</b></div>':x.trailArm?'<div><small>+'+x.trailArm+'% 넘으면</small><b>고점 -'+x.trailPct+'%에 매도</b></div>':'<div><small>익절 없이 보유</small><b>최고가 -'+x.trailPct+'%면 매도</b></div>')+'</div>';
   }
   // Original descriptors/detectors remain available; only the menu is consolidated.
   var MENU_TABS = [
@@ -294,14 +307,16 @@
     {key:'fanLeader',label:'부챗살 주도주',sources:[]},
     {key:'bottomTurn',label:'바닥 반전',sources:[]},
     {key:'surgePullback',label:'급등 후 20일선 눌림',sources:[]},
+    {key:'themeRotation',label:'순환매 저녁 눌림',sources:[]},
     {key:'longTermQuality',label:'224일선·구름대 + 재무',sources:['longTermQuality']}
   ];
   function groupFor(key) { return MENU_TABS.filter(function(t){return t.key === key;})[0]; }
   // 2026-11-08 고점 기준 연구 태그(edge-v1): 기존 메뉴 안 관찰 표시, 개별 추적 키 pattern:edge:<key>.
   // 2026-11-14 주도주 조용한 눌림(quietLeaderPullback) 추가: 한 메뉴에 연구 태그가 여럿일 수 있다.
-  var EDGE_TAGS={liveFlow:[],trendBreakout:[],pullbackRebreak:['rsHighResidual'],leaderPullback:['quietLeaderPullback'],sideBreakout:['revSideBreakout'],upMarketLeader:['upMarketLeader'],oversoldRebound:['oversoldRebound'],maRebreak:['maRebreak'],sectorRebound:['sectorRebound'],sectorTurn:['sectorTurn'],fanLeader:['fanLeader'],bottomTurn:['bottomTurn'],surgePullback:['surgePullback'],longTermQuality:['timeLagAccumulation']};
-  var EDGE_LABELS={surgePullback:'급등 후 20일선 눌림',bottomTurn:'바닥 반전',sectorRebound:'업종 급락 반등',sectorTurn:'급락 전환',fanLeader:'부챗살 주도주',maRebreak:'눌림·재돌파',oversoldRebound:'낙폭과대 반등',gapVolumeClose:'갭·거래량 5배·강마감',surgeNextDay:'급등 다음날 시가 관찰',rsHighResidual:'2~3주 내 갈 길',quietLeaderPullback:'주도주 조용한 눌림',timeLagAccumulation:'시간차 매집',revSideBreakout:'역배열 끝 옆배열 장대 돌파',upMarketLeader:'상승장 강한 종목'};
-  var EDGE_DESC={surgePullback:'최근 20일 안에 하루 크게 오른 날(장중 +20% 또는 종가 +15% 이상)이 있고, 그 뒤 거래량이 평소의 절반 아래로 줄면서 20일 평균 가격까지 내려온 종목. 1년 고점에서 10% 안이고 이평선이 20·60·112·224일 순서로 정배열이어야 합니다. 1년 고점에 가까운 종목이 위에 옵니다. 매도 기준: 다음 날 시가 매수, 종가가 지지선(최근 20일 저점보다 1% 아래) 밑으로 내려오면 다음 날 시가 매도. 저점이 높아지면 지지선도 올라가고 내려가지는 않습니다. 최대 120거래일. KOSPI가 60일선 아래인 날은 관찰만 합니다.',
+  var EDGE_TAGS={liveFlow:[],trendBreakout:[],pullbackRebreak:['rsHighResidual'],leaderPullback:['quietLeaderPullback'],sideBreakout:['revSideBreakout'],upMarketLeader:['upMarketLeader'],oversoldRebound:['oversoldRebound'],maRebreak:['maRebreak'],sectorRebound:['sectorRebound'],sectorTurn:['sectorTurn'],fanLeader:['fanLeader'],bottomTurn:['bottomTurn'],surgePullback:['surgePullback'],themeRotation:['themeRotation'],longTermQuality:['timeLagAccumulation']};
+  var EDGE_LABELS={themeRotation:'순환매 저녁 눌림',surgePullback:'급등 후 20일선 눌림',bottomTurn:'바닥 반전',sectorRebound:'업종 급락 반등',sectorTurn:'급락 전환',fanLeader:'부챗살 주도주',maRebreak:'눌림·재돌파',oversoldRebound:'낙폭과대 반등',gapVolumeClose:'갭·거래량 5배·강마감',surgeNextDay:'급등 다음날 시가 관찰',rsHighResidual:'2~3주 내 갈 길',quietLeaderPullback:'주도주 조용한 눌림',timeLagAccumulation:'시간차 매집',revSideBreakout:'역배열 끝 옆배열 장대 돌파',upMarketLeader:'상승장 강한 종목'};
+  var EDGE_DESC={themeRotation:'업종 평균이 전체 업종 평균보다 2%p 이상 강하고, 직전 5거래일은 조용했으며, 그 앞 15거래일 안에 강한 날이 있던 업종(4종목 이상)의 종목. 당일 3% 이상 오르고 거래대금이 100억원 이상이면서 상승률 20위, 거래대금 15위(고가 쪽 마감), 1년 고점 근처 중 하나에 든 종목만 고릅니다. 상한가와 시장 평균이 1.5% 이상 빠진 날은 뺍니다. 저녁에 종가보다 3% 낮게 걸어 체결된 것만 사는 방식이고, 15:30에 바로 사면 이점이 없었습니다.',
+    surgePullback:'최근 20일 안에 하루 크게 오른 날(장중 +20% 또는 종가 +15% 이상)이 있고, 그 뒤 거래량이 평소의 절반 아래로 줄면서 20일 평균 가격까지 내려온 종목. 1년 고점에서 10% 안이고 이평선이 20·60·112·224일 순서로 정배열이어야 합니다. 1년 고점에 가까운 종목이 위에 옵니다. 매도 기준: 다음 날 시가 매수, 종가가 지지선(최근 20일 저점보다 1% 아래) 밑으로 내려오면 다음 날 시가 매도. 저점이 높아지면 지지선도 올라가고 내려가지는 않습니다. 최대 120거래일. KOSPI가 60일선 아래인 날은 관찰만 합니다.',
     bottomTurn:'CCI(20)가 -200 아래로 급하게 밀렸고 종가가 60일선보다 30% 이상 아래이며, 최근 저점은 10~40일 전 저점보다 낮은데 MACD는 그때보다 덜 내려간 종목. 가격은 새로 빠졌지만 떨어지는 힘은 약해진 자리입니다. 60일선에서 멀리 떨어진 종목이 위에 옵니다. 신호가 급락한 날에 몰리고 평소에는 0건이 정상입니다. 매도 기준: 다음 날 시가 매수, 손절 -20%(저가), 익절 +20%(고가), 최대 10거래일. 손절을 좁게 두면 오히려 나빴습니다.',
     sectorRebound:'같은 업종(WICS, 5종목 이상) 종목들의 5일 등락률 평균이 -10% 이하이고 종목 RSI(14)도 36 이하인 날. 혼자 빠진 종목이 아니라 업종이 함께 던져진 날만 봅니다. 현재가 위 20% 안의 매물대가 적은 종목이 위에 옵니다. 매도 기준: 다음 날 시가 매수, 손절 -8%(저가), 익절 +20%(고가), 최대 3거래일. 9시 10분·30분이나 거래량 확인을 기다리면 시가 매수보다 나빴습니다.',
     sectorTurn:'업종 급락 반등 조건에 더해, 현재가 위 20% 안에서 거래된 물량(매물대)이 최근 250봉 거래량의 12% 이하인 종목. 위에서 팔 사람이 적어 반등이 길게 이어지는 자리입니다. 5일 동안 많이 빠진 종목이 위에 옵니다. 매도 기준: 다음 날 시가 매수, 손절 -8%(저가), 익절 +20%(고가), 최대 10거래일.',
@@ -1468,7 +1483,16 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
         && s.branches.every(function (b) { return b === 'A' || b === 'B'; });
     });
   }
+  // 순환매 저녁 눌림은 장 마감 직후 따로 계산한 자료라 같은 모양의 묶음으로 바꿔 쓴다. 기준일·시각은 자기 값이다.
+  function rotationSelection() {
+    var r=scanData && scanData.themeRotation;
+    if(!r || r.version!=='theme-rotation-v1' || r.status!=='ok' || r.orderAuthorized!==false || !Array.isArray(r.items) || !r.coverage)return null;
+    return {version:'shape-selection-v1',mode:'observation',orderAuthorized:false,status:'ok',scannedAt:r.scannedAt,dataDate:r.dataDate,
+      coverage:{universe:r.coverage.universe,eligible:r.coverage.quoted},groups:{themeRotation:r.items},edgeSignals:{counts:{themeRotation:r.items.length}},
+      themes:r.themes || [],marketPct:r.marketPct,marketBlocked:!!r.marketBlocked};
+  }
   function shapeSelection(key) {
+    if((key || activeTab)==='themeRotation')return rotationSelection();
     var s=scanData && scanData.shapeSelection;
     return s && s.version==='shape-selection-v1' && s.mode==='observation' && s.orderAuthorized===false &&
       s.status==='ok' && s.coverage && Number.isFinite(s.coverage.universe) && Number.isFinite(s.coverage.eligible) && s.groups && Array.isArray(s.groups[key || activeTab]) ? s : null;
@@ -1597,10 +1621,11 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       sectorRebound:'업종 전체가 며칠 만에 함께 무너진 다음 날의 반등을 3일 안에 봅니다. 급락이 없는 날은 0건이 정상입니다.',
       sectorTurn:'업종 급락 뒤 위에 매물대가 거의 없는 종목을 골라 최대 10일까지 끌고 갑니다. 급락이 없는 날은 0건이 정상입니다.',
       fanLeader:'이평선이 부챗살로 벌어진 주도주를 추세가 꺾일 때까지 끌고 갑니다. 하락장에는 후보가 거의 나오지 않습니다.',
+      themeRotation:'며칠 쉬었다가 오늘 다시 강해진 업종의 종목을 저녁에 종가보다 3% 낮게 받아 최대 5일 봅니다. 거래일 15:35쯤 하루 한 번 나옵니다.',
       surgePullback:'크게 오른 종목이 조용히 쉬러 내려왔을 때 사서, 지지선이 깨질 때까지 들고 갑니다. 세 번 중 두 번은 손절이고 한 번 크게 버는 방식입니다.',
       bottomTurn:'크게 빠진 종목 중 떨어지는 힘이 약해진 자리를 골라 최대 10일 안의 반등을 봅니다. 급락이 없는 날은 0건이 정상입니다.',
       longTermQuality:'장기 저점 지지·가격 응축·저항 회복 모양을 먼저 찾고 기존 재무 관문을 확인합니다.'};
-    shortPurpose={surgePullback:'20일 안 급등 · 거래량 절반↓ · 20일선까지 눌림',bottomTurn:'CCI -200↓ · 60일선 -30%↓ · MACD 덜 내려감',sectorRebound:'업종 5일 -10%↓ · RSI 36↓ · 3일 반등',sectorTurn:'업종 급락 + 위 매물대 12% 이하 · 10일',fanLeader:'224일선 급상승 · 이평 부챗살 · 볼린저 상단',liveFlow:'가격 지지·거래량 재확장 모양',trendBreakout:'고점 연결 저항 회복 모양',bottomFormation:'반복 저점 지지·바닥 모양',pullbackRebreak:'상승 뒤 눌림·반등 모양',maRebreak:'20일선 재돌파 · 60일선 상승',leaderPullback:'대형 주도주 조용한 눌림',sideBreakout:'역배열 끝 옆배열 장대 돌파',upMarketLeader:'상승장에서 지수보다 더 오른 종목',oversoldRebound:'급락 뒤 3일 반등(RSI 36↓ · 5일 -13%↓)',longTermQuality:'장기 지지·응축 모양 + 재무 확인'};
+    shortPurpose={themeRotation:'쉬었다 다시 도는 업종 · 저녁 종가 -3%에 걸기 · 5일',surgePullback:'20일 안 급등 · 거래량 절반↓ · 20일선까지 눌림',bottomTurn:'CCI -200↓ · 60일선 -30%↓ · MACD 덜 내려감',sectorRebound:'업종 5일 -10%↓ · RSI 36↓ · 3일 반등',sectorTurn:'업종 급락 + 위 매물대 12% 이하 · 10일',fanLeader:'224일선 급상승 · 이평 부챗살 · 볼린저 상단',liveFlow:'가격 지지·거래량 재확장 모양',trendBreakout:'고점 연결 저항 회복 모양',bottomFormation:'반복 저점 지지·바닥 모양',pullbackRebreak:'상승 뒤 눌림·반등 모양',maRebreak:'20일선 재돌파 · 60일선 상승',leaderPullback:'대형 주도주 조용한 눌림',sideBreakout:'역배열 끝 옆배열 장대 돌파',upMarketLeader:'상승장에서 지수보다 더 오른 종목',oversoldRebound:'급락 뒤 3일 반등(RSI 36↓ · 5일 -13%↓)',longTermQuality:'장기 지지·응축 모양 + 재무 확인'};
     box.innerHTML='<p>기본 후보: 준비 구간 → 첫 구조 변화 → 현재 위치를 먼저 확인합니다. 상대강도·거래량은 보조 근거이며, 추격·확장과 연구는 별도 목록입니다. 일봉 모양 관찰이며 실시간 매수 신호가 아닙니다.</p><details class="ps-condition-fold"><summary><span>'+escapeHtml(shortPurpose[activeTab])+'</span><b>조건 보기</b></summary><div class="ps-condition-body">'
       +'<p>'+escapeHtml(purpose[activeTab])+'</p><p>같은 상태 안에서는 준비된 구조의 모양·현재 위치를 우선 정렬합니다. 기본 후보는 전체 저장 일봉에서 모양으로 새로 선정합니다. 기존 수치 검색 이력과 실시간 A/B·주문 경로는 개별 검색기 기록에서 별도로 유지합니다.</p><p>같은 종목은 한 줄에 표시하며 충족 패턴·단계는 모두 표시합니다. 이력·성과는 선택한 개별 검색기 기준으로 집계합니다.</p>'
       +(activeTab==='longTermQuality'?'<p>주가 5,000원 · 시총 3,000억원 · 20일 평균 거래대금 30억원 이상. 거래대금은 종가×거래량 대용값. 누락·오래된 공시는 제외합니다.</p>':'')
@@ -1791,6 +1816,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     sectorTurn:['업종과 함께 급락했지만 바로 위에 쌓인 매물이 적어 반등이 막히기 어려운 자리입니다.','다음 날 시가에 사서 -8%면 손절, +20%면 익절, 최대 10일 보는 스윙 관찰 후보입니다.'],
     fanLeader:['장기 이평선까지 가파르게 오르며 선들이 부챗살처럼 벌어진 주도주입니다.','다음 날 시가에 사서 -8%면 손절, 오르면 최고가에서 20% 내려올 때까지 끌고 가는 중장기 관찰 후보입니다.'],
     surgePullback:['최근 20일 안에 크게 오른 뒤, 거래량이 줄면서 20일 평균 가격까지 쉬러 내려온 자리입니다.','다음 날 시가에 사서 종가가 지지선 아래로 내려오면 팔고, 안 깨지면 최대 120일까지 들고 가는 후보입니다.'],
+    themeRotation:['며칠 조용하던 업종이 오늘 다시 강해졌고, 그 안에서 거래가 크게 붙으며 오른 종목입니다.','저녁에 종가보다 3% 낮게 걸어 두고 체결될 때만 삽니다. -7%면 손절, 최대 5일 보는 단타 관찰 후보입니다.'],
     bottomTurn:['60일선보다 30% 넘게 빠졌고 앞 저점도 깼지만, 떨어지는 힘은 그때보다 약해진 자리입니다.','다음 날 시가에 사서 -20%면 손절, +20%면 익절, 최대 10일 보는 스윙 후보입니다.'],
     surgeNextDay:['오늘 +20% 넘게 급등해 마감했습니다.','다음 날 시가 근처에서 1~5일 짧게 보는 단타 후보입니다. 흔들림이 커서 직접 확인이 필요합니다.'],
     gapVolumeClose:['전날 고가 위로 갭 상승해 거래량이 전날의 5배 이상 붙으며 강하게 마감했습니다.','1~5일 짧게 보는 단타 후보입니다. 다음 날 시가가 너무 높으면 추격하지 않습니다.'],
@@ -1879,6 +1905,9 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     // 2026-12-26 바닥 반전: 시총 3,000억↑·거래대금 30억↑, 보유 중 재매수 없이 센 매매 1건당 평균.
     bottomTurn:{avg:[9.8,11.6],periods:['2021~24','2025~26'],cost:'0.35%',grade:'검증 통과',note:'5년 자료 91건으로 적음 · 현재 상장 종목만 · 2026년 7월 급락에 39건 몰림',
       desc:'다음 날 시가에 사서 최대 10일(손절 -20% · 익절 +20%), 한 번 사고판 평균 수익률'},
+    // 2026-12-29 순환매 저녁 눌림: 운영 함수로 1년을 다시 돌린 값(scripts/research/theme_rotation_replay.py), 날짜별 평균.
+    themeRotation:{avg:[3.84,8.18],title:'최근 1년 성적',periods:['2025.12~2026.6','2026.6~12'],cost:'0.35%',grade:'관찰',note:'체결 41건·24일로 적음 · 1년 자료뿐 · 업종은 현재 분류',
+      desc:'저녁 종가 -3%에 체결된 경우만, 최대 5일(손절 -7% · +10% 뒤 고점 -7%) 날짜별 평균 수익률'},
     maRebreak:{avg:[-1.74,5.79],periods:['2021~24','2025~26'],cost:'0.25%',grade:'관찰',note:'5년 자료 · 현재 상장 종목만 · 해마다 차이 큼',
       desc:'다음 날 시가에 사서 최대 250일(손절 -20% 종가 확인), 한 번 사고판 평균 수익률'},
     oversoldRebound:{avg:[3.20,3.35],periods:['2021~24','2025~26'],cost:'0.25%',grade:'검증 통과',note:'5년 자료 · 현재 상장 종목만 · 41종목 이상인 61일만(40종목 이하인 날은 -0.4%)',
@@ -1893,7 +1922,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     var desc=s.desc?s.desc:s.hi?'신호일 종가에 사서 20거래일 안 최고가까지, 같은 날 비슷한 종목보다 더 오른 정도(1건당)':s.avg?'60일선 매도 기준, 한 번 사서 판 평균 수익률':'다음 날 사서 20거래일 보유했을 때, 아무 종목을 샀을 때보다 나았던 정도(1건당)';
     var cells=s.hi?cell('2024.12~2025.11',s.hi[0],'%p')+cell('2025.12~',s.hi[1],'%p'):s.avg?cell((s.periods || [])[0] || '2024~2025.6',s.avg[0],'%')+cell((s.periods || [])[1] || '2025.7~',s.avg[1],'%')
       :cell('2021~23',s.ex[0],'%p')+cell('2024~25.6',s.ex[1],'%p')+cell('2025.7~',s.ex[2],'%p');
-    var period=s.hi?'과거 2년 성적':'과거 5년 성적';
+    var period=s.title || (s.hi?'과거 2년 성적':'과거 5년 성적');
     return '<section class="ps-scorecard" aria-label="'+period+'"><div class="ps-sc-head"><b>'+period+'</b><span class="ps-sc-grade '+tone+'">'+escapeHtml(s.grade)+'</span></div>'
       +'<p class="ps-sc-desc">'+desc+'</p><dl class="ps-sc-grid">'+cells+'</dl>'+(extra || '')
       +'<p class="ps-sc-foot">'+(s.note?escapeHtml(s.note)+' · ':'')+(s.hi?'고점 기준(수수료 미차감)':'수수료 '+(s.cost || '0.7%')+' 차감')+' · 미래 수익 보장 아님</p></section>';
@@ -1927,12 +1956,22 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     }
     return '<dl class="ps-sc-rows"><div class="ps-sc-row"><dt>매도 기준</dt><dd>'+exit.join('')+'</dd></div>'+track+'</dl>';
   }
+  // 순환매 저녁 눌림은 일봉 스캔과 계산 시각·조건이 달라 0건 이유도 자기 자료로 적는다.
+  function rotationEmptyHtml(selection,found) {
+    var themes=(selection.themes || []).map(function(t){return t.sector+' +'+Number(t.excessPct).toFixed(1)+'%p';});
+    var why=found>0?['기준일 '+selection.dataDate+' 후보 '+found+'종목은 매수 시간이 지나 목록에서 뺐습니다. 다음 결과는 거래일 15:35쯤 나옵니다.']
+      :selection.marketBlocked?['시장 평균이 '+selection.marketPct+'%로 크게 빠진 날이라 후보를 고르지 않았습니다.']
+      :themes.length?['다시 강해진 업종은 있었지만('+themes.join(' · ')+') 당일 +3%·거래대금 100억원 조건을 맞춘 종목이 없었습니다.']
+      :['기준일 '+selection.dataDate+'에는 쉬었다 다시 강해진 업종이 없었습니다. 1년 동안 거래일의 절반쯤은 0건이었습니다.'];
+    return '<div class="ps-state-meaning ps-empty-reason"><b>후보가 없는 이유</b><ul>'+why.map(function(t){return '<li>'+escapeHtml(t)+'</li>';}).join('')+'</ul></div>';
+  }
   // 2026-12-04 사용자 지적("아직 종목이 없는데, 사유가?"): 후보 0건일 때 같은 스캔 응답(quiet·edgeSignals·상태별 집계)으로 이유를 적는다.
   // 값이 없는 이유는 추정하지 않고 '확인 불가'로 둔다. 검색 조건·판정은 바꾸지 않는다.
   function emptyReasonHtml(selection,known,model) {
+    if(!known && activeTab==='themeRotation' && !scanError)return '<p class="ps-state-meaning"><b>사유</b> · 아직 계산된 결과가 없습니다. 거래일 15:35쯤 하루 한 번 나옵니다.</p>';
     if(!known)return '<p class="ps-state-meaning"><b>사유</b> · 일봉 스캔 응답을 받지 못해 후보 여부를 판단할 수 없습니다(평일 20:10 KST 이후 저장).</p>';
     var q=selection.quiet || {},edge=(selection.edgeSignals || {}).counts || {},c=model.counts || {},why=[];
-    var tagKey={leaderPullback:'quietLeaderPullback',sideBreakout:'revSideBreakout',oversoldRebound:'oversoldRebound',maRebreak:'maRebreak',sectorRebound:'sectorRebound',sectorTurn:'sectorTurn',fanLeader:'fanLeader',bottomTurn:'bottomTurn',surgePullback:'surgePullback'}[activeTab],found=tagKey!=null && edge[tagKey]!=null?Number(edge[tagKey]):null;
+    var tagKey={leaderPullback:'quietLeaderPullback',sideBreakout:'revSideBreakout',oversoldRebound:'oversoldRebound',maRebreak:'maRebreak',sectorRebound:'sectorRebound',sectorTurn:'sectorTurn',fanLeader:'fanLeader',bottomTurn:'bottomTurn',surgePullback:'surgePullback',themeRotation:'themeRotation'}[activeTab],found=tagKey!=null && edge[tagKey]!=null?Number(edge[tagKey]):null;
     var rule={leaderPullback:'거래대금 상위 15% 대형주 · 120봉 상승 뒤 눌림/반등 중 · 조용함 상위 30%',
       sideBreakout:'20~120일 전 역배열 20일 이상 · 지금은 20·60·112일선이 모여 옆으로 감 · 장대양봉으로 직전 5봉 고가 돌파',
       oversoldRebound:'RSI(14) 36 이하 · 5일 전 종가 대비 -13% 이하 · 20일 평균 거래대금 30억원·시총 3,000억원 이상',
@@ -1942,6 +1981,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       fanLeader:'224일선 기울기 2.5도 이상 · 이평 간격 40% 이상 · 20일 중 볼린저 상단 3번 이상·밴드 위쪽 마감 · 20일 평균 거래대금 30억원·시총 3,000억원 이상',
       bottomTurn:'CCI(20) -200 이하 · 60일선보다 30% 이상 아래 · 앞 저점보다 낮은데 MACD는 덜 내려감 · 20일 평균 거래대금 30억원·시총 3,000억원 이상',
       surgePullback:'20일 안에 급등한 날(장중 +20% 또는 종가 +15%) · 거래량 평소의 절반 아래 · 20일선에 닿고 그 위에서 마감 · 1년 고점 10% 안 · 이평선 정배열 · 20일 평균 거래대금 30억원·시총 3,000억원 이상'}[activeTab];
+    if(activeTab==='themeRotation')return rotationEmptyHtml(selection,found);
     var worst=(selection.edgeSignals || {}).worstSectors;
     if((activeTab==='sectorRebound' || activeTab==='sectorTurn') && Array.isArray(worst) && worst.length)
       why.push('가장 많이 빠진 업종: '+worst.map(function(w){return w.name+' '+(Number(w.ret5Pct)>0?'+':'')+Number(w.ret5Pct).toFixed(1)+'%';}).join(' · ')+' (5일 평균, 기준 -10%).');
@@ -1991,7 +2031,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     var total=yes.length+manual.length,gate=buyGate(activeTab,selection),watch=gate && !gate.open;
     list.innerHTML='<div class="ps-scan-info">'+market+researchExitHtml(activeTab)+scorecardHtml(leaderInfoHtml(selection))+'</div><h3>'+(watch?'관찰만 ':'매수후보 ')+total+'</h3>'+(total?buyGateHtml(gate):'')+'<p class="ps-state-meaning ps-scan-base">'+(selection?'기준일 '+escapeHtml(selection.dataDate)+' 일봉':'')+'</p>'
       +(total?yes.map(function(r){return simpleRowHtml(r,false,selection && selection.dataDate);}).join('')+manual.map(function(r){return simpleRowHtml(r,true,selection && selection.dataDate);}).join('')
-        :'<p class="ps-state-empty">'+(known?'오늘은 매수후보가 없습니다.':'자료를 확인하지 못했습니다.')+'</p>'+emptyReasonHtml(selection,known,model));
+        :'<p class="ps-state-empty">'+(known?'오늘은 매수후보가 없습니다.':activeTab==='themeRotation' && !scanError?'아직 결과가 없습니다.':'자료를 확인하지 못했습니다.')+'</p>'+emptyReasonHtml(selection,known,model));
     list.querySelectorAll('.ps-state-detail').forEach(function(button){button.addEventListener('click',function(){
       var r=detailNavItems.filter(function(row){return row.code===button.getAttribute('data-code');})[0];
       var m=r.classified[0].member,detail=document.getElementById('psDetail');
@@ -3213,6 +3253,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       addTrackMarkers(LWC, candleSeries, daily, psTrackCtx);
       addDetectionMarkers(chart, candleSeries, daily, currentDetailItem);
       var levels = expectedLevels(currentDetailItem && currentDetailItem.price, null, detailFor(currentDetailItem));
+      if (levels && levels.buy) candleSeries.createPriceLine({ price: levels.buy, color: tone('up'), lineWidth: 1, lineStyle: LWC.LineStyle.Dotted, axisLabelVisible: true, title: '저녁 매수' });
       if (levels) {
         // 예상 손절선·익절선은 봉보다 진한 상승/하락 색을 쓰고(2026-12-25 사용자 지시), 화면 밖으로 밀리지 않게 축 범위에 함께 넣는다.
         [[levels.stop, tone('down'), levels.support ? '지지선' : '예상 손절'], [levels.take, tone('up'), '예상 익절']].forEach(function (x) {
@@ -3558,7 +3599,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     }, { _sourceKey:snapshot.source.replace(/^pattern:/, '') }));
   }
 
-  global.PatternScan = { scannerGroups:SCANNER_GROUPS, shapeSelectionItems:shapeSelectionItems, scannerShape: scannerShape, shapeOrder: shapeOrder, shapeHtml: shapeHtml, init: init, refresh: function () { var container = rootContainer && rootContainer.isConnected ? rootContainer : document.querySelector(CONTAINER_SELECTOR); if (container) loadScan(container); }, fetchJson: fetchJson, mergeScannerRows: mergeScannerRows, referenceChange: referenceChange, publicStockVisible: publicStockVisible, classifyPublicMember: classifyPublicMember, publicModel: publicModel, menuTabs: MENU_TABS, dashboardSnapshot: dashboardSnapshot, showDashboardResults: showDashboardResults, openDashboardSignal: openDashboardSignal, loadChartCore: loadPatternChartCore, detectionMarks: detectionMarks, detectionLabels: detectionLabels, detectionDates: detectionDates, terminal: { counts: menuCounts, watchOnly: menuWatchOnly, rule: ruleSummary, rows: terminalRows, live: terminalLive, quote: function (code) { var h = liveQuoteCache[code]; return h ? { data: h.data, at: h.at } : null; }, refreshQuotes: function () { if (rootContainer && rootContainer.isConnected) { Object.keys(liveQuoteCache).forEach(function (k) { liveQuoteCache[k].at = 0; }); patchLivePrices(rootContainer); } }, state: function () { return { tab: activeTab, group: activeGroup, scanData: scanData, scanSettled: scanSettled, scanError: scanError }; } } };
+  global.PatternScan = { scannerGroups:SCANNER_GROUPS, shapeSelectionItems:shapeSelectionItems, scannerShape: scannerShape, shapeOrder: shapeOrder, shapeHtml: shapeHtml, init: init, refresh: function () { var container = rootContainer && rootContainer.isConnected ? rootContainer : document.querySelector(CONTAINER_SELECTOR); if (container) loadScan(container); }, fetchJson: fetchJson, mergeScannerRows: mergeScannerRows, referenceChange: referenceChange, publicStockVisible: publicStockVisible, classifyPublicMember: classifyPublicMember, publicModel: publicModel, menuTabs: MENU_TABS, dashboardSnapshot: dashboardSnapshot, showDashboardResults: showDashboardResults, openDashboardSignal: openDashboardSignal, loadChartCore: loadPatternChartCore, detectionMarks: detectionMarks, detectionLabels: detectionLabels, detectionDates: detectionDates, terminal: { selection: shapeSelection, counts: menuCounts, watchOnly: menuWatchOnly, rule: ruleSummary, rows: terminalRows, live: terminalLive, quote: function (code) { var h = liveQuoteCache[code]; return h ? { data: h.data, at: h.at } : null; }, refreshQuotes: function () { if (rootContainer && rootContainer.isConnected) { Object.keys(liveQuoteCache).forEach(function (k) { liveQuoteCache[k].at = 0; }); patchLivePrices(rootContainer); } }, state: function () { return { tab: activeTab, group: activeGroup, scanData: scanData, scanSettled: scanSettled, scanError: scanError }; } } };
 
   global.addEventListener && global.addEventListener('tistory-chart-resize',function(){
     var detail=document.getElementById('psDetail');
