@@ -132,6 +132,12 @@ def normalize_drawings(value):
             path_colors = [_color(colors[i]) if i < len(colors) else '' for i in range(len(paths))]
             if any(path_colors):
                 out['pathColors'] = path_colors
+            # 같은 paths에 담기는 형광펜·연필을 구분한다. 'pen'만 연필이고 나머지는 형광펜(예전 그림).
+            tools = value.get('pathTools')
+            tools = tools if isinstance(tools, list) else []
+            path_tools = ['pen' if i < len(tools) and tools[i] == 'pen' else '' for i in range(len(paths))]
+            if any(path_tools):
+                out['pathTools'] = path_tools
     size = len(json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
     if size > MAX_ROW_BYTES:
         raise ChartDrawingsError('drawings are too large (%d bytes, max %d)' % (size, MAX_ROW_BYTES))

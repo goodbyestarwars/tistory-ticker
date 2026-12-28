@@ -44,7 +44,7 @@ test('toolbar really has two contained rows, saved controls and no missing tools
   const c = html.indexOf('class="ss-index-chart"');
   assert(a < b && b < c, 'timeframe/actions first; indicators second; chart below');
   for (const label of ['일봉', '주봉', '월봉', '분봉', '직선', '동그라미', '박스',
-    '가로선', '자', '형광펜', '지우기', '이동평균선', '일목균형표(구름) 표시',
+    '가로선', '형광펜', '연필', '자', '지우기', '이동평균선', '일목균형표(구름) 표시',
     '볼린저 밴드', '지지·저항 표시', '파동 분석', '추세선', '거래량 배수 표시', '매물대 표시', '거래량·가격 흔적']) {
     assert(html.includes(label), 'missing control: ' + label);
   }
