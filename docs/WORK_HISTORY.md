@@ -1,3 +1,8 @@
+## 2026-12-29 만쥬x수급단타왕 채널 규칙 검증 기록
+- 목적: 사용자가 준 유튜브 채널의 매매 규칙을 뽑아 실제 시세로 확인한 결론을 남긴다.
+- 변경: `docs/stock-search/RESULTS.md`. 코드·검색기 변경 없음.
+- 검증: 비교군·기간 분리 계산, UTF-8 검사. 미완료: 자막 596편은 유튜브 요청 제한으로 아직 못 받음. 배포: master 문서 반영만.
+
 ## 2026-12-29 급등 후 20일선 눌림 검색기 추가
 - 목적: 사용자 지시("만들어", 지지선이 깨지면 손절·아니면 보유)를 일반검색기 중장기 메뉴로 만든다.
 - 변경: `js/auto-wave.js` 판정, `shape_scan.js`·`shape_scan.py` 후보, `js/pattern-scan.js`·`js/scanner-terminal.js` 메뉴·지지선 표시, `js/market-temp.js`·`market_temp_extras.py` 포착 현황(KOSPI 60일선 아래면 관찰만). 주문·자동매매·모의 계좌 연결 없음.
