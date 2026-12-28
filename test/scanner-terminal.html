@@ -19,10 +19,12 @@ if(['missing','stale','loss'].includes(mode)){patterns.longTermQuality=[];filter
 var scan={patterns:patterns,longTermFilter:filter,scannedAt:'2026-10-19T11:10:00Z',firstPullbackBreakoutReady:true,gongpasanStages:{status:'ok',stages:{WATCH_ACCUM:[JSON.parse(JSON.stringify(base))],BREAKOUT:[JSON.parse(JSON.stringify(base))],WAIT_PULLBACK:[JSON.parse(JSON.stringify(base))]}}};
 /* 터미널 검증용 합성 선정 결과(관찰 전용, 주문 권한 없음) */
 var shapeItem=Object.assign({},base,{price:70100,patternDetail:Object.assign({},base.patternDetail,{selectionVersion:'shape-selection-v1',orderAuthorized:false,observationOnly:true,support:68000,resistance:76000})});
-scan.shapeSelection={version:'shape-selection-v1',mode:'observation',orderAuthorized:false,status:'ok',scannedAt:'2026-11-26T11:30:00Z',dataDate:'2026-11-26',coverage:{universe:100,eligible:10,skipped:90},groups:{},
+scan.shapeSelection={version:'shape-selection-v1',mode:'observation',orderAuthorized:false,status:'ok',scannedAt:new Date().toISOString(),dataDate:new Date(Date.now()+324e5).toISOString().slice(0,10),coverage:{universe:100,eligible:10,skipped:90},groups:{},
  monitor:{scanners:{'pattern:shape-v2:bottomFormation':{all:{signals:120,since:'2026-11-20',rules:{'exit-v2':{closed:130,pf:1.5,avgPct:1.4,winPct:55,open:4,openAvgPct:0.8}}}},'pattern:shape-v2:pullbackRebreak':{all:{signals:30,rules:{'exit-v2':{closed:20,pf:0.8,avgPct:-1.1,winPct:40,open:3}}}}}}};
 ['liveFlow','trendBreakout','bottomFormation','pullbackRebreak','longTermQuality','leaderPullback','sectorRebound','oversoldRebound'].forEach(function(k){scan.shapeSelection.groups[k]=[shapeItem,Object.assign({},shapeItem,{code:'000660',name:'관찰 합성',price:70000}),Object.assign({},shapeItem,{code:'035420',name:'연구 합성',price:70000})].map(function(it){return JSON.parse(JSON.stringify(it));});});
 scan.shapeSelection.groups.sectorTurn=[];scan.shapeSelection.groups.fanLeader=[];scan.shapeSelection.groups.bottomTurn=[];
+scan.shapeSelection.quiet={version:'quiet-v1',marketRest:new URLSearchParams(location.search).get('rest')!=='0'};scan.shapeSelection.edgeSignals={counts:{surgePullback:1,oversoldRebound:3}};
+scan.shapeSelection.groups.surgePullback=mode==='empty'?[]:[Object.assign({},shapeItem,{patternDetail:Object.assign({},shapeItem.patternDetail,{promotedEdge:true,edgeSignals:[{key:'surgePullback',label:'급등 후 20일선 눌림'}],surgePullback:{supportPrice:61380}})})];
 window.qaRequests=[];window.qaErrors=[];window.addEventListener('error',e=>{if(e.message)qaErrors.push(e.message)});
 window.fetch=function(url){var u=String(url);qaRequests.push(u);if(mode==='error'&&u.includes('/health/realtime'))return Promise.reject(Error('합성 API 오류'));
 var surgeItems=patterns.volumeBreakout.map(r=>Object.assign({},r,{lastObservedAt:mode==='delayed'?now-300:now-2}));

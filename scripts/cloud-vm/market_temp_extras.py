@@ -281,6 +281,8 @@ def _scanner_counts(conn, basis, snapshot=None, current=None):
     return {
         'asOf': basis,
         'previousTrackDate': prior_date,
+        # KOSPI 종가가 60일선 아래인지(True/False). 확인하지 못했으면 None.
+        'marketRest': ((snapshot or {}).get('quiet') or {}).get('marketRest'),
         'groups': {
             key: {
                 'candidates': (len({row['code'] for row in snapshot['groups'][key] if row.get('code')})

@@ -34,7 +34,7 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
     const w={};new Function('window',fs.readFileSync('data/scanner-validation.js','utf8'))(w);
     const shown=Object.values(groups).flat().concat(w.SCANNER_VALIDATION.strategies.filter(s=>s.adopted).map(s=>s.key));
     assert.ok(shown.length>=5);
-    for(const t of shown){const x=run(t,null,'return ruleSummary().plan;');assert.ok(x&&x.stop>0&&(x.take||x.trail),t+' 손절·익절 비율');}
+    for(const t of shown){const x=run(t,null,'return ruleSummary().plan;');assert.ok(x&&x.stop>0&&(x.take||x.trail)||x&&x.support===20&&x.days===120,t+' 손절·익절 기준');}
   }
   // 2026-12-26 사용자 지시: 직접 사고파는 일반검색기는 예상 손절·익절 가격을 보이고, 자동매매 검색기는 비율만 보인다.
   {
@@ -42,6 +42,10 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
     assert.deepEqual([lv('oversoldRebound',30650).stop,lv('oversoldRebound',30650).take],[27600,36800]);
     for(const t of ['sectorRebound','sectorTurn'])assert.deepEqual([lv(t,100000).stop,lv(t,100000).take],[92000,120000],t);
     for(const t of ['fanLeader','leaderPullback','bottomTurn'])assert.equal(lv(t,100000),null,t+' 가격 표시 없음');
+    // 급등 후 20일선 눌림은 비율이 아니라 서버가 준 지지선 가격을 쓴다.
+    const sp=d=>run('surgePullback',null,g+grab('isGeneralScanner')+grab('expectedLevels')+'return expectedLevels(100000,activeTab,'+JSON.stringify(d)+');');
+    assert.deepEqual([sp({surgePullback:{supportPrice:85000}}).stop,sp({surgePullback:{supportPrice:85000}}).stopPct,sp({surgePullback:{supportPrice:85000}}).take],[85000,-15,null]);
+    assert.equal(sp({}),null,'지지선이 없으면 지어내지 않는다');
     assert.equal(lv('oversoldRebound','null'),null,'가격이 없으면 지어내지 않는다');
   }
   for(const t of ['sectorRebound','sectorTurn','fanLeader','oversoldRebound','bottomTurn']){

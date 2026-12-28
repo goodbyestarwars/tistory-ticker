@@ -1,3 +1,9 @@
+## 2026-12-29 급등 후 20일선 눌림 검색기 추가
+- 목적: 사용자 지시("만들어", 지지선이 깨지면 손절·아니면 보유)를 일반검색기 중장기 메뉴로 만든다.
+- 변경: `js/auto-wave.js` 판정, `shape_scan.js`·`shape_scan.py` 후보, `js/pattern-scan.js`·`js/scanner-terminal.js` 메뉴·지지선 표시, `js/market-temp.js`·`market_temp_extras.py` 포착 현황(KOSPI 60일선 아래면 관찰만). 주문·자동매매·모의 계좌 연결 없음.
+- 규칙·수치·대조: `docs/stock-search/scanner/SCANNER_CHANGELOG.md` SCN-20261229-SURGE-PULLBACK.
+- 검증: `test_surge_pullback.js` 신설, 관련 테스트의 실패 3건(증시온도 화면)은 변경 전 master에서도 같다. PC·모바일 화면 확인. 배포: master → Pages·VM.
+
 ## 2026-12-29 핀업 규칙 조합 계산 기록
 - 목적: 핀업 일봉 규칙마다 위치·추세·시장 조건을 붙인 결과(사용자 질문)를 남긴다. 짧은 손절·긴 익절 30가지 결과도 추가.
 - 변경: `docs/stock-search/RESULTS.md`. 코드·검색기 변경 없음.

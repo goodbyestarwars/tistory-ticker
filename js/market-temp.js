@@ -3869,7 +3869,7 @@
       if (lopsided && lopsided.read.tag === '지수만 하락') out.avoid.push(lopsided.name + ' 지수 하락만 보고 보유 종목을 서둘러 정리하지 않기. 보통 종목은 ' + signedPct_(lopsided.m.medianChangePct) + '로 버텼습니다.');
     }
     var groups = (overview.scanners || {}).groups || {};
-    var counts = SCAN_MENUS_.map(function (m) { var n = indicatorNumber_((groups[m[0]] || {}).candidates); return { name: m[1], n: n, watch: scanWatchOnly_(m[0], n) }; });
+    var counts = SCAN_MENUS_.map(function (m) { var n = indicatorNumber_((groups[m[0]] || {}).candidates); return { name: m[1], n: n, watch: scanWatchOnly_(m[0], n, overview.scanners) }; });
     if (counts.some(function (c) { return c.n != null; })) {
       out.items.push({
         label: '검색기에 걸린 매수 후보',
@@ -3877,7 +3877,7 @@
         date: ((overview.scanners || {}).asOf ? shortDate_(overview.scanners.asOf) + ' 일봉 기준' : '일봉 확정 후보'),
         check: counts.some(function (c) { return c.n > 0 && !c.watch; })
           ? '후보의 차트와 손절 기준을 검색기 화면에서 확인하세요. 후보는 주문 신호가 아닙니다.'
-          : counts.some(function (c) { return c.watch; }) ? '매수후보로 볼 종목이 없는 날입니다. 낙폭과대 반등은 41종목 이상 걸린 급락일에만 매수후보로 보고, 그보다 적은 날은 관찰만 합니다.'
+          : counts.some(function (c) { return c.watch; }) ? '매수후보로 볼 종목이 없는 날입니다. 낙폭과대 반등은 41종목 이상 걸린 급락일에만 매수후보로 보고, 그보다 적은 날은 관찰만 합니다. 급등 후 20일선 눌림은 코스피가 60일선 위인 날만 매수후보입니다.'
           : '모든 검색기에 후보가 없는 날입니다. 조건을 낮춰 억지로 찾기보다 보유 종목 점검에 시간을 쓰는 날입니다.',
         link: { href: '/page/stock?view=scanner', text: '검색기에서 후보 보기 →' }
       });
@@ -5461,8 +5461,13 @@
   // 검색기 화면 메뉴(js/pattern-scan.js SCANNER_GROUPS)+ 자동매매 탭의 부챗살 주도주·바닥 반전. 2026-12-24 새 검색기 4개로 교체.
   // 이 수 이상 걸린 날만 매수후보, 적으면 관찰만(js/pattern-scan.js RESEARCH_EXIT.buyMin과 같은 값. test_oversold_buy_day.js가 대조).
   var SCAN_BUY_MIN_ = { oversoldRebound: 41 };
-  function scanWatchOnly_(key, count) { return !!SCAN_BUY_MIN_[key] && count > 0 && count < SCAN_BUY_MIN_[key]; }
-  var SCAN_MENUS_ = [['sectorRebound', '업종 급락 반등'], ['oversoldRebound', '낙폭과대 반등'], ['sectorTurn', '급락 전환'], ['fanLeader', '부챗살 주도주'], ['bottomTurn', '바닥 반전']];
+  // 2026-12-29 급등 후 20일선 눌림은 KOSPI가 60일선 위인 날만 매수후보다(js/pattern-scan.js RESEARCH_EXIT.marketUp과 같은 기준). 확인하지 못하면 관찰만.
+  var SCAN_MARKET_UP_ = { surgePullback: 1 };
+  function scanWatchOnly_(key, count, scanners) {
+    if (SCAN_MARKET_UP_[key]) return count > 0 && (scanners || {}).marketRest !== false;
+    return !!SCAN_BUY_MIN_[key] && count > 0 && count < SCAN_BUY_MIN_[key];
+  }
+  var SCAN_MENUS_ = [['sectorRebound', '업종 급락 반등'], ['oversoldRebound', '낙폭과대 반등'], ['sectorTurn', '급락 전환'], ['fanLeader', '부챗살 주도주'], ['bottomTurn', '바닥 반전'], ['surgePullback', '급등 후 20일선 눌림']];
   function buildCloseOverview_(overview, historical) {
     overview = overview || {};
     var market = overview.market || {}, markets = market.markets || {};
@@ -5572,7 +5577,7 @@
     }
     var counted = scanMenus.map(function (menu) { return { menu: menu, g: groups[menu[0]] || {} }; });
     var known = counted.filter(function (x) { return indicatorNumber_(x.g.candidates) != null; });
-    var isWatch = function (x) { return scanWatchOnly_(x.menu[0], Number(x.g.candidates)); }, watching = known.filter(isWatch);
+    var isWatch = function (x) { return scanWatchOnly_(x.menu[0], Number(x.g.candidates), scanners); }, watching = known.filter(isWatch);
     var active = known.filter(function (x) { return Number(x.g.candidates) > 0 && !isWatch(x); });
     var total = active.reduce(function (s, x) { return s + Number(x.g.candidates); }, 0);
     var scanVerdict = '';
@@ -5581,7 +5586,7 @@
       // 네 개 중 세 개는 급락한 날에만 나오므로, 많이 나온 것을 좋은 신호(빨강)로 칠하지 않는다.
       var scanTone = 'neutral';
       var scanTag = total ? '후보 있음' : watching.length ? '매수후보 없음' : '모두 쉬는 날';
-      var ctx = watching.length ? watching.map(function (x) { return x.menu[1] + ' ' + num(x.g.candidates) + '건은 관찰만(' + SCAN_BUY_MIN_[x.menu[0]] + '건 이상이어야 매수후보)'; }).join(' · ') : !total ? '급락 반등 검색기는 급락이 없으면 0건이 정상입니다' : '';
+      var ctx = watching.length ? watching.map(function (x) { return x.menu[1] + ' ' + num(x.g.candidates) + '건은 관찰만(' + (SCAN_MARKET_UP_[x.menu[0]] ? '코스피가 60일선 위여야 매수후보' : SCAN_BUY_MIN_[x.menu[0]] + '건 이상이어야 매수후보') + ')'; }).join(' · ') : !total ? '급락 반등 검색기는 급락이 없으면 0건이 정상입니다' : '';
       scanVerdict = '<p class="mt-cx-scan-sum">' + closeBadge_(scanTone, scanTag) + '<span>'
         + escapeHtml('오늘 후보 ' + num(total) + '건 · ' + known.length + '개 중 ' + active.length + '개 검색기 포착' + (top ? ' · 최다 ' + top.menu[1] + ' ' + num(top.g.candidates) + '건' : '') + (ctx ? ' · ' + ctx : ''))
         + '</span></p>';
