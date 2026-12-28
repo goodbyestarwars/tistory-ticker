@@ -1,3 +1,8 @@
+## 2026-12-29 지키던 바닥 이탈 매도 검증
+- 목적: 사용자 결정("방향이 깨졌다"=지키던 바닥 이탈)을 현재 매도 방식과 비교한다.
+- 변경: `docs/stock-search/PRINCIPLES.md`, `RESULTS.md`, 연구 코드 `scripts/research/floor_exit.py`. 검색기 매도 표시·주문 변경 없음.
+- 검증: 같은 매수 자리 96건 짝 비교, 관문을 넓힌 193건 재확인, UTF-8 검사. 미완료: 검색기 매도 기준을 바꿀지는 사용자 결정.
+
 ## 2026-12-29 단 하나의 기준 첫 검증
 - 목적: 사용자 결정(흐름=시장과 업종 둘 다)으로 기준 문장 전체를 규칙 하나로 묶어 확인한다.
 - 변경: `docs/stock-search/PRINCIPLES.md`, `RESULTS.md`, 연구 코드 `scripts/research/one_rule_*.py`. 검색기·주문 변경 없음.
