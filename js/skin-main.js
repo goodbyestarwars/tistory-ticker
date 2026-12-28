@@ -732,6 +732,15 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.title = window.NineRoute.title();
     document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = window.NineRoute.heading ? window.NineRoute.heading() : window.NineRoute.title(); });
   }
+  // 제목 위 작은 영문 표시(2026-12-29 사용자 요청). 문구는 js/skin-shell.js NineRoute의 eyebrow가 원본이다.
+  var pageEyebrow = window.NineRoute && window.NineRoute.eyebrow ? window.NineRoute.eyebrow() : '';
+  var eyebrowTitle = pageEyebrow && document.querySelector('.post-single-header .post-single-title');
+  if (eyebrowTitle && !document.querySelector('.post-single-eyebrow')) {
+    var eyebrowEl = document.createElement('span');
+    eyebrowEl.className = 'post-single-eyebrow';
+    eyebrowEl.textContent = pageEyebrow;
+    eyebrowTitle.parentNode.insertBefore(eyebrowEl, eyebrowTitle);
+  }
 
   /* 대분류 페이지(/page/stock·/page/tools)는 티스토리 본문이 비어 있다. 옛 페이지 본문이 직접 불러오던 자리와 파일을 같은 순서로 붙인다.
      옛 페이지에는 이미 자리(#id)가 있으므로 아무것도 하지 않는다. 증시온도·주요종목·뉴스·시장지표는 아래 전용 로더가 맡는다. */

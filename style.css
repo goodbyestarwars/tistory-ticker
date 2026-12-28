@@ -2632,6 +2632,10 @@ html.dark .post-card.feed-headline-item { border-bottom-color: var(--dk-line) !i
   padding-bottom: 20px;
   border-bottom: 1px solid var(--nc-line, #ECE8E1);
 }
+/* 제목 위 작은 영문 표시. 대동여지도 .mtm-eyebrow(css/market-map.css)와 같은 모양이다. */
+.post-single-eyebrow { display: block; font: 800 10px/1.5 var(--font-ui); letter-spacing: .2em; color: var(--nc-sub, #656A75); }
+.post-single-eyebrow + .post-single-title { margin-top: 8px; }
+html.dark .post-single-eyebrow { color: var(--dk-sub); }
 .post-single-title {
   font-size: 26px; font-weight: 800;
   color: var(--nc-strong, #1C2827);

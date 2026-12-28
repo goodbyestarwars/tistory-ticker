@@ -38,23 +38,23 @@
   // path=기존 화면 주소, query=그 화면이 읽는 기존 매개변수
   var GROUPS = {
     market: { base: 'temp', views: {
-      temp: { path: '/page/market-temp', title: '증시온도', heading: '오늘은 열탕이냐? 온탕이냐? 냉탕이냐? 천지연 목욕탕으로 모여' },
+      temp: { path: '/page/market-temp', title: '증시온도', eyebrow: '9PAY MARKET THERMOMETER', heading: '오늘은 열탕이냐? 온탕이냐? 냉탕이냐? 천지연 목욕탕으로 모여' },
       map: { path: '/page/market-temp', query: { view: 'map' }, title: '대동여지도' },
-      news: { path: '/pages/main-news', title: '주요 뉴스' },
-      index: { path: '/pages/kospi-futures', title: '시장지표', heading: '파도를 보지 말고, 조류를 보아라' } } },
+      news: { path: '/pages/main-news', title: '주요 뉴스', eyebrow: '9PAY MARKET NEWS' },
+      index: { path: '/pages/kospi-futures', title: '시장지표', eyebrow: '9PAY MARKET INDICATORS', heading: '파도를 보지 말고, 조류를 보아라' } } },
     stock: { base: 'top', views: {
-      top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '국내 주요종목', heading: '별을 보려면, 별자리를 읽어라' },
-      analysis: { path: '/page/foreign-flow', title: '종목분석', heading: '발자국을 읽으면, 갈 길이 보인다' },
-      scanner: { path: '/page/pattern-scan', title: '검색기', heading: '그물코가 촘촘해야, 월척이 남는다' },
-      strategy: { path: '/page/strategy-search', title: '전략검색', heading: '물때를 알아야, 그물을 던진다' },
-      compare: { path: '/page/stock-search', query: { tool: 'index-compare' }, title: '지수 비교', heading: '블랙핑크는 지수지' },
+      top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '국내 주요종목', eyebrow: '9PAY STOCK SECTORS', heading: '별을 보려면, 별자리를 읽어라' },
+      analysis: { path: '/page/foreign-flow', title: '종목분석', eyebrow: '9PAY STOCK ANALYSIS', heading: '발자국을 읽으면, 갈 길이 보인다' },
+      scanner: { path: '/page/pattern-scan', title: '검색기', eyebrow: '9PAY STOCK SCANNER', heading: '그물코가 촘촘해야, 월척이 남는다' },
+      strategy: { path: '/page/strategy-search', title: '전략검색', eyebrow: '9PAY STOCK STRATEGY', heading: '물때를 알아야, 그물을 던진다' },
+      compare: { path: '/page/stock-search', query: { tool: 'index-compare' }, title: '지수 비교', eyebrow: '9PAY INDEX COMPARE', heading: '블랙핑크는 지수지' },
       quote: { path: '/page/stock-search', title: '실시간 시세' } } },
     tools: { base: 'chart', views: {
-      chart: { path: '/page/stock-search', query: { tool: 'independent-chart' }, title: '독립 차트' } } },
+      chart: { path: '/page/stock-search', query: { tool: 'independent-chart' }, title: '독립 차트', eyebrow: '9PAY CHART' } } },
     admin: { base: 'account', views: {
-      account: { path: '/page/auto-trader', title: '계좌관리' },
-      system: { path: '/page/auto-trader', query: { view: 'system-map' }, title: '시스템 구성 및 상태' },
-      colors: { path: '/page/auto-trader', query: { view: 'site-colors' }, title: '패션의 완성은 색깔이지' },
+      account: { path: '/page/auto-trader', title: '계좌관리', eyebrow: '9PAY ACCOUNT' },
+      system: { path: '/page/auto-trader', query: { view: 'system-map' }, title: '시스템 구성 및 상태', eyebrow: '9PAY SYSTEM' },
+      colors: { path: '/page/auto-trader', query: { view: 'site-colors' }, title: '패션의 완성은 색깔이지', eyebrow: '9PAY COLORS' },
       // 하단 안내 문서(2026-12-27 사용자 지시 "github.io 주소를 admin 밑으로"). 주소만 admin이고 비회원도 읽는 공개 문서다.
       // file=저장소의 원본 문서. js/story-page.js가 상단 메뉴 아래에 띄운다.
       terms: { path: '/page/site-docs', file: 'legal/terms.html', title: '서비스 이용약관' },
@@ -150,6 +150,11 @@
     title: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.screen.title : ''; },
     // 화면 맨 위 큰 글씨. 메뉴·브라우저 탭 이름(title)과 다르게 쓸 때만 heading을 둔다.
     heading: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.screen.heading || hit.screen.title : ''; },
+    // 화면 제목 위의 작은 영문 표시(대동여지도의 9PAY MARKET ATLAS와 같은 모양). 대분류에 없는 캘린더만 주소로 정한다.
+    eyebrow: function () {
+      var hit = find(global.location.pathname, global.location.search);
+      return hit ? hit.screen.eyebrow || '' : /^\/pages?\/stock-calendar$/.test(clean(global.location.pathname)) ? '9PAY MARKET CALENDAR' : '';
+    },
     // 지금 주소가 안내 문서면 원본 파일 경로, 아니면 ''. fileUrl은 그 반대(파일 → 사이트 주소)다.
     file: function () { var hit = find(global.location.pathname, global.location.search); return (hit && hit.screen.file) || ''; },
     fileUrl: function (file) {
