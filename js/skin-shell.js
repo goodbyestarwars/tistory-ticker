@@ -43,7 +43,7 @@
       news: { path: '/pages/main-news', title: '주요 뉴스' },
       index: { path: '/pages/kospi-futures', title: '시장지표', heading: '파도를 보지 말고, 조류를 보아라' } } },
     stock: { base: 'top', views: {
-      top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '국내 주요종목' },
+      top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '국내 주요종목', heading: '별을 보려면, 별자리를 읽어라' },
       analysis: { path: '/page/foreign-flow', title: '종목분석' },
       scanner: { path: '/page/pattern-scan', title: '검색기' },
       strategy: { path: '/page/strategy-search', title: '전략검색' },

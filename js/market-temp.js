@@ -1374,8 +1374,7 @@
     // ?view=stocks is a dedicated route. The generic buildExploreCard() tab strip
     // is NOT mounted here; these tabs must exist in this returned HTML.
     return '<div class="mt-stocks-only">'
-      + '<div class="mt-stocks-only-heading"><h1>국내 주요종목</h1>'
-      + '<p>거래가 활발한 국내 종목을 업종별로 확인하고, 대동여지도에서 강약을 비교합니다.</p></div>'
+      + '<div class="mt-stocks-only-heading"><p>거래가 활발한 국내 종목을 업종별로 확인하고, 대동여지도에서 강약을 비교합니다.</p></div>'
       + '<div class="mt-view-toggle mt-stocks-switcher" role="tablist" aria-label="주요종목 보기 방식">'
       + '<button type="button" class="mt-view-btn active" id="mt-stocks-tab-list" data-stocks-tab="list" aria-controls="mt-stocks-panel-list" aria-selected="true" role="tab">종목 목록</button>'
       + '<button type="button" class="mt-view-btn" id="mt-stocks-tab-etf" data-stocks-tab="etf" aria-controls="mt-stocks-panel-etf" aria-selected="false" role="tab">코스피 TOP100</button>'
@@ -1387,8 +1386,8 @@
       + '<div class="mt-section-head"><h2>' + dayWord_() + ' 거래대금 상위 섹터</h2>'
       + '<p>거래대금 순위와 아래 업종별 종목 목록을 함께 살펴보세요.</p></div>'
       + '<div data-money-strip><div class="mt-hint">거래대금 상위 섹터를 불러오는 중입니다.</div></div>'
-      + '</section><section class="mt-section-block"><div class="mt-section-head"><h2>업종별 주요종목</h2>'
-      + '<p>회사명·가격·등락률을 한 줄로 비교합니다. 표시된 자료 기준시각을 확인해 주세요.</p></div>'
+      + '</section><section class="mt-section-block"><div class="mt-section-head"><h2>업종별 거래 활발종목</h2>'
+      + '<p>거래가 활발한 일부 종목의 가격과 등락률을 업종별로 비교합니다. 전체 상장종목은 아닙니다. 익숙한 산업으로 묶고 세부 사업으로 나누며, ‘잠정’은 업종 분류를 다시 확인 중인 종목입니다.</p></div>'
       + '<div class="mt-view-panel" data-stocks-list></div></section></div>'
       + '<section class="mt-section-block mt-view-panel" data-stocks-panel="etf" id="mt-stocks-panel-etf" role="tabpanel" aria-labelledby="mt-stocks-tab-etf" hidden></section>'
       + '<section class="mt-section-block mt-view-panel" data-stocks-panel="kosdaq" id="mt-stocks-panel-kosdaq" role="tabpanel" aria-labelledby="mt-stocks-tab-kosdaq" hidden></section>'
@@ -1530,7 +1529,7 @@
     var container = document.querySelector(CONTAINER_SELECTOR);
     if (!container) return;
     var pageTitle = container.closest('.post-single') && container.closest('.post-single').querySelector('.post-single-title');
-    if (pageTitle) pageTitle.textContent = isMapView_() ? '길 위에는 신분도 없고 귀천도 없다' : stocksOnly ? '국내 주요종목 · 업종별 종목 탐색' : '증시온도 · 시장 투자심리';
+    if (pageTitle) pageTitle.textContent = isMapView_() ? '길 위에는 신분도 없고 귀천도 없다' : stocksOnly ? '별을 보려면, 별자리를 읽어라' : '증시온도 · 시장 투자심리';
     if (pageTitle && isMapView_()) (pageTitle.closest('.post-single-header') || pageTitle).style.setProperty('display', 'none', 'important');
     if (isMapView_()) { bootMapView_(container); return; }
     if (stocksOnly) {
@@ -4512,7 +4511,7 @@
         var summaries = {};
         groups.forEach(function (group) { summaries[(group.kind || '') + '|' + group.sector] = group; });
         panel.innerHTML = '<section class="mt-all-stock-browser">'
-          + '<div class="mt-all-stock-head"><div><strong>' + (options.readOnly ? '거래 활발종목 · 업종별' : '주요 섹터 카드') + '</strong><span>거래가 활발한 일부 종목을 업종별로 보여줍니다. 전체 상장종목은 포함하지 않습니다.' + (options.readOnly ? ' 투자자가 익숙한 산업으로 묶고 세부 사업을 구분합니다. 잠정 표시는 저장 기업개요 기준이며 재검증 대상입니다.' : '') + '</span></div><span data-all-stock-count>' + total.toLocaleString('ko-KR') + '종목 · ' + escapeHtml(scannedAt) + ' 기준' + (isBoard ? '' : ' · 일일 스캔') + '</span></div>'
+          + '<div class="mt-all-stock-head">' + (options.readOnly ? '' : '<div><strong>주요 섹터 카드</strong><span>거래가 활발한 일부 종목을 업종별로 보여줍니다. 전체 상장종목은 포함하지 않습니다.</span></div>') + '<span data-all-stock-count>' + total.toLocaleString('ko-KR') + '종목 · ' + escapeHtml(scannedAt) + ' 기준' + (isBoard ? '' : ' · 일일 스캔') + '</span></div>'
           + '<div class="mt-all-stock-toolbar"><label><span class="mt-all-stock-search-label">종목 검색</span><input type="search" data-all-stock-search placeholder="종목명 또는 코드" value="' + escapeHtml(state.query) + '" autocomplete="off"></label>'
           + '<div class="mt-market-filter" role="group" aria-label="시장 구분">' + [['', '전체'], ['KOSPI', '코스피'], ['KOSDAQ', '코스닥']].map(function (spec) {
             var on = spec[0] === state.market;
