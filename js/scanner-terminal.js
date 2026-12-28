@@ -206,7 +206,7 @@
     var r = T().rule(), p = r.plan, parts = [];
     if (p) {
       if (p.support) parts.push('<span class="st-rule-main"><i>다음 날 시가 매수 · </i><b class="is-down">종가가 지지선(' + p.support + '일 저점) 아래면 매도</b> · <b>안 깨지면 보유</b> · <b>최대 ' + p.days + '일</b></span>');
-      else parts.push('<span class="st-rule-main"><i>' + (p.dip ? '저녁 종가 -' + p.dip + '%에 걸기' : '다음 날 시가 매수') + ' · </i><b class="is-down">손절 -' + p.stop + '%' + (p.closeStop ? '(종가)' : '') + '</b> · ' + (p.take ? '<b class="is-up">익절 +' + p.take + '%</b>' : '<b>' + (p.trailArm ? '+' + p.trailArm + '% 넘으면 고점 -' : '최고가 -') + p.trail + (p.trailArm ? '%에 매도' : '%면 매도') + '</b>') + (p.after ? ' · ' + esc(p.after) : '') + ' · <b>최대 ' + p.days + '일</b></span>');
+      else parts.push('<span class="st-rule-main"><i>' + (p.dip ? '저녁 종가 -' + p.dip + '%에 걸기' : '다음 날 시가 매수') + ' · </i><b class="is-down">' + (p.floor ? '종가가 바닥선 아래면 매도' : '손절 -' + p.stop + '%' + (p.closeStop ? '(종가)' : '')) + '</b> · ' + (p.take ? '<b class="is-up">익절 +' + p.take + '%</b>' : '<b>' + (p.trailArm ? '+' + p.trailArm + '% 넘으면 고점 -' : '최고가 -') + p.trail + (p.trailArm ? '%에 매도' : '%면 매도') + '</b>') + (p.after ? ' · ' + esc(p.after) : '') + ' · <b>최대 ' + p.days + '일</b></span>');
       parts.push('<span class="st-rule-sub">' + esc(p.basis || '5년 평균') + ' <b class="' + tone(p.avg) + '">' + fmtPct(p.avg, 1, true) + '</b> · 승률 ' + p.win + '%</span>');
     } else parts.push('<span class="st-rule-main"><b>' + esc(r.horizon || '매도 기준') + '</b> · 매도 기준과 과거 성적</span>');
     if (r.track) parts.push('<span class="st-rule-sub">실제 추적' + (r.gate ? '(모든 날) ' : r.track.old ? '(이전 매도 기준) ' : ' ') + r.track.closed + '건 <b class="' + tone(r.track.avg) + '">' + fmtPct(r.track.avg, 1, true) + '</b></span>');
@@ -492,9 +492,9 @@
       + cell('검색기', esc(src || '미확인'))
       + (gate && gate.until ? cell('매수 시간', gate.open ? '오늘 저녁 ' + gate.until + '까지' : '지남') : gate ? cell('오늘 판정', (gate.open ? '매수후보' : '관찰만') + ' · ' + (gate.market ? (gate.known ? 'KOSPI 60일선 ' + (gate.open ? '위' : '아래') : 'KOSPI 60일선 미확인') : (gate.count == null ? '종목 수 미확인' : gate.count + '종목') + ' / 기준 ' + gate.min + '종목')) : '')
       + (x && x.buy ? cell('저녁에 걸 가격', won(x.buy) + ' · 종가 ' + x.buyPct + '%') : '')
-      + (x && x.support ? cell('지지선', won(x.stop) + ' · 종가가 아래면 매도') : x ? cell('예상 손절 · 익절', won(x.stop) + ' · ' + (x.take ? won(x.take) : '최고가 -' + x.trailPct + '%') + (x.after ? '<br>' + esc(x.after) : '')) : row.hasPlan ? '' : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
+      + (x && x.support ? cell('지지선', won(x.stop) + ' · 종가가 아래면 매도') : x && x.floor ? cell('바닥선', won(x.stop) + ' · 종가가 아래면 매도<br>+' + x.trailArm + '% 넘으면 고점 -' + x.trailPct + '%에 매도') : x ? cell('예상 손절 · 익절', won(x.stop) + ' · ' + (x.take ? won(x.take) : '최고가 -' + x.trailPct + '%') + (x.after ? '<br>' + esc(x.after) : '')) : row.hasPlan ? '' : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
       + '</dl><ul class="st-ev-lines">' + (lines.length ? lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') : '<li>저장된 선정 이유가 없습니다.</li>') + '</ul>'
-      + '<p class="st-ev-note">' + (x && x.support ? '지지선은 최근 20일 저점보다 1% 아래 가격입니다. 저점이 높아지면 함께 올라가고 내려가지는 않습니다' : x ? '예상 가격은 기준일 종가' + (x.buy ? '에서 3% 낮은 매수가' : '') + '로 계산했습니다. 실제로는 산 가격에 비율을 적용하세요' : row.hasPlan ? '손절·익절 비율은 실제 산 가격에 적용합니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
+      + '<p class="st-ev-note">' + (x && x.support ? '지지선은 최근 20일 저점보다 1% 아래 가격입니다. 저점이 높아지면 함께 올라가고 내려가지는 않습니다' : x && x.floor ? '바닥선은 좁아지는 동안의 저점들을 이은 선의 신호일 가격이며 그대로 둡니다' : x ? '예상 가격은 기준일 종가' + (x.buy ? '에서 3% 낮은 매수가' : '') + '로 계산했습니다. 실제로는 산 가격에 비율을 적용하세요' : row.hasPlan ? '손절·익절 비율은 실제 산 가격에 적용합니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
   }
   function sourceName(key) {
     if (key === 'ninepayLive') return '9Pay 장중 A/B';

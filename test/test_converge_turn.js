@@ -27,7 +27,7 @@ try{
   assert.strictEqual(rest(out),rest(base),'거래대금 10억~30억 종목은 다른 검색기 결과를 바꾸지 않는다');
   assert.strictEqual(out.paper.convergeTurn,undefined,'모의 기록은 쌓지 않는다');
   assert.strictEqual(d.orderAuthorized,false);assert.strictEqual(d.promotedEdge,true);
-  assert.deepStrictEqual([d.exitPlan.version,d.exitPlan.stopLossPct,d.exitPlan.trailArmPct,d.exitPlan.trailPct,d.exitPlan.maxHoldDays],['exit-ct1',-8,15,-12,120]);
+  assert.deepStrictEqual([d.exitPlan.version,d.exitPlan.stopLossPct,d.exitPlan.stopBasis,d.exitPlan.trailArmPct,d.exitPlan.trailPct,d.exitPlan.maxHoldDays],['exit-ct2',undefined,'close',15,-12,120]);assert.ok(d.convergeTurn.bottomPrice>0);
 }finally{fs.rmSync(temp,{recursive:true,force:true});}
 const py=fs.readFileSync('scripts/cloud-vm/shape_scan.py','utf8');
 assert.ok(!/PAPER_KEYS = [^\n]*convergeTurn/.test(py)&&/CONVERGE_MIN_VALUE = 1_000_000_000/.test(py)&&/min_value=pd\.MIN_AVG_TRADING_VALUE_20D/.test(py));
@@ -36,10 +36,11 @@ assert.ok(!/convergeTurn/.test(fs.readFileSync('data/scanner-validation.js','utf
 const src=fs.readFileSync('js/pattern-scan.js','utf8'),mt=fs.readFileSync('js/market-temp.js','utf8');
 const grab=(s,n)=>{const i=s.indexOf('function '+n+'(');let k=s.indexOf('{',i),z=0;for(;k<s.length;k++){if(s[k]=='{')z++;else if(s[k]=='}'&&!--z)return s.slice(i,k+1);}};
 const research=src.slice(src.indexOf('var RESEARCH_EXIT = '),src.indexOf('  // 매수후보로 볼 수 있는 날인지.'));
-const api=new Function('global',"var activeTab='convergeTurn';function isGeneralScanner(){return true;}"+research+grab(src,'buyGate')+grab(src,'expectedLevels')+grab(src,'observedPatternLines')+'return {gate:s=>buyGate("convergeTurn",s),lv:p=>expectedLevels(p),lines:observedPatternLines,r:RESEARCH_EXIT.convergeTurn};')({NineUI:{krxPrice:Math.round}});
+const api=new Function('global',"var activeTab='convergeTurn';function isGeneralScanner(){return true;}"+research+grab(src,'buyGate')+grab(src,'expectedLevels')+grab(src,'observedPatternLines')+'return {gate:s=>buyGate("convergeTurn",s),lv:(p,d)=>expectedLevels(p,null,d),lines:observedPatternLines,r:RESEARCH_EXIT.convergeTurn};')({NineUI:{krxPrice:Math.round}});
 const sel=m=>({quiet:{marketRest:m},edgeSignals:{counts:{convergeTurn:2}}});
 assert.deepStrictEqual([false,true,null].map(m=>api.gate(sel(m)).open),[true,false,false]);
-assert.deepStrictEqual((({stop,take,trailPct,trailArm,after})=>[stop,take,trailPct,trailArm,after])(api.lv(10000)),[9200,null,12,15,'+15%를 넘은 뒤부터']);
+assert.deepStrictEqual((({stop,stopPct,take,trailPct,trailArm,closeStop,floor})=>[stop,stopPct,take,trailPct,trailArm,closeStop,floor])(api.lv(10000,{convergeTurn:{bottomPrice:9610}})),[9610,-3.9,null,12,15,true,true]);
+assert.strictEqual(api.lv(10000,{}),null,'바닥선 값이 없으면 손절 가격을 지어내지 않는다');
 const drawn=api.lines(hit,'convergeTurn',{signal:{date:'2024-05-01',price:1},shape:{},convergeTurn:h},{});
 assert.deepStrictEqual(drawn.map(l=>[l.tone,l.points[0].price,l.points[1].price]),[['resistance',h.topStart,h.topPrice],['support',h.bottomStart,h.bottomPrice]]);
 assert.ok(api.r.result.includes('거래당 +'+api.r.plan.avg+'%')&&api.r.result.includes('승률 '+api.r.plan.win+'%'));

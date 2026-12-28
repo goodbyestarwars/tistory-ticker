@@ -60,8 +60,8 @@ const BOTTOM_TURN_EXIT={version:'exit-bt1',stopLossPct:-20,stopBasis:'low',stopR
 // 2026-12-29 급등 후 20일선 눌림: 손절도 익절도 지지선 하나로 정한다. 지지선(최근 20일 저점 -1%)은 오르기만 하고 내려가지 않는다. 주문·모의 계좌와 연결하지 않는다.
 const SURGE_PULLBACK_EXIT={version:'exit-sp1',supportLowDays:20,supportBufferPct:-1,stopBasis:'close',stopRule:'종가가 지지선(최근 20일 저점 -1%) 아래면 다음 날 시가 매도',
   takeProfit:'없음 · 지지선이 깨질 때까지 보유(지지선은 오르기만 함)',maxHoldDays:120,entry:'신호 다음 날 시가',observationOnly:true};
-// 2026-12-29 바닥 수렴 전환: +15%를 넘기 전에는 -8% 손절, 넘은 뒤에는 고점에서 -12%. 주문·모의 계좌와 연결하지 않는다.
-const CONVERGE_TURN_EXIT={version:'exit-ct1',stopLossPct:-8,stopBasis:'low',stopRule:'저가가 매입가 -8%에 닿으면 매도',
+// 2026-12-29 바닥 수렴 전환(exit-ct2, 사용자 승인): 손절은 비율이 아니라 지키던 바닥선(신호일 convergeTurn.bottomPrice) 종가 이탈. +15%를 넘은 뒤에는 고점에서 -12%도 함께 본다. 주문·모의 계좌와 연결하지 않는다.
+const CONVERGE_TURN_EXIT={version:'exit-ct2',floorKey:'convergeTurn.bottomPrice',stopBasis:'close',stopRule:'종가가 지키던 바닥선 아래면 다음 날 시가 매도',
   takeProfit:'고가가 매입가 +15%를 넘은 뒤부터 고점 대비 -12%에 매도',trailArmPct:15,trailPct:-12,maxHoldDays:120,entry:'신호 다음 날 시가',observationOnly:true};
 // 2026-12-13 눌림·재돌파(단순형) 매도 기준(exit_plan.MAREBREAK_RULES['exit-mr1']와 같은 값). 주문과 연결하지 않는다.
 const MAREBREAK_EXIT_PLAN={version:'exit-mr1',stopLossPct:-20,stopBasis:'close',stopRule:'종가 -20% 아래 마감 뒤 다음 날 시가가 회복 못하면 매도',
@@ -154,7 +154,7 @@ const RESMOM_TOP=.4;
  // 2026-12-29 바닥 수렴 전환: 윗선에 가까운 종목이 위에 온다(정렬만, 성적 근거 없음). 모의 기록(paper)은 쌓지 않는다.
  const converge=(stock,daily,history,getRs)=>{
    const hit=AW.convergeTurnOf(history).hit;if(!hit)return;
-   promoteRow(stock,daily,'convergeTurn',getRs(),{convergeTurn:hit},CONVERGE_TURN_EXIT,'다음 날 시가 매수 · 손절 -8% · +15% 넘으면 고점 -12%에 매도 · 최대 120거래일',
+   promoteRow(stock,daily,'convergeTurn',getRs(),{convergeTurn:hit},CONVERGE_TURN_EXIT,'다음 날 시가 매수 · 종가가 바닥선 아래면 다음 날 시가 매도 · +15% 넘으면 고점 -12%에 매도 · 최대 120거래일',
      [hit.startDate+'부터 '+hit.days+'거래일 수렴 · 폭 '+hit.widthStartPct.toFixed(0)+'% → '+hit.widthNowPct.toFixed(0)+'%','윗선까지 '+hit.toTopPct.toFixed(1)+'% · 거래량 평소의 '+(hit.volumeRatio*100).toFixed(0)+'%'],80+19*Math.min(1,Math.max(0,3-hit.toTopPct)/3));
  };
  const input=readline.createInterface({input:fs.createReadStream(process.argv[2]),crlfDelay:Infinity});

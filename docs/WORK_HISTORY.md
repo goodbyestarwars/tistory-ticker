@@ -1,3 +1,9 @@
+## 2026-12-29 바닥 수렴 전환 매도 기준을 바닥 이탈로 변경
+- 목적: 사용자 승인("바꾸자"). 손절 -8% 대신 지키던 바닥선의 종가 이탈로 판다.
+- 변경: `scripts/cloud-vm/shape_scan.js`(`exit-ct2`), `js/pattern-scan.js`·`js/scanner-terminal.js`(바닥선 가격·문구·성적), 기준 문장(`PRINCIPLES.md` 0번). 후보 판정·주문·자동매매 변경 없음.
+- 규칙·수치: `docs/stock-search/scanner/SCANNER_CHANGELOG.md` SCN-20261229-CONVERGE-TURN-EXIT2.
+- 검증: 전용 테스트와 검색기 관련 JS 27개를 변경 전후로 비교, PC·모바일 화면 확인. 배포: master → Pages·VM.
+
 ## 2026-12-29 종목분석 수급 표의 구분 칸 바탕 통일
 - 목적: 사용자 지적. 수급 표에서 구분 칸만 회색으로 떠 보인다.
 - 변경: `css/foreign-flow.css`의 `.ff-td-label` 바탕 지정을 밝은·어두운 화면 모두 제거. 머리글 바탕은 그대로.
