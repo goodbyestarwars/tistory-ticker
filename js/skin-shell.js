@@ -41,7 +41,7 @@
       temp: { path: '/page/market-temp', title: '증시온도' },
       map: { path: '/page/market-temp', query: { view: 'map' }, title: '대동여지도' },
       news: { path: '/pages/main-news', title: '주요 뉴스' },
-      index: { path: '/pages/kospi-futures', title: '시장지표' } } },
+      index: { path: '/pages/kospi-futures', title: '시장지표', heading: '파도를 보지 말고, 조류를 보아라' } } },
     stock: { base: 'top', views: {
       top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '국내 주요종목' },
       analysis: { path: '/page/foreign-flow', title: '종목분석' },
@@ -144,6 +144,8 @@
     writeQuery: writeQuery,
     path: function () { return resolve(global.location.pathname, global.location.search); },
     title: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.screen.title : ''; },
+    // 화면 맨 위 큰 글씨. 메뉴·브라우저 탭 이름(title)과 다르게 쓸 때만 heading을 둔다.
+    heading: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.screen.heading || hit.screen.title : ''; },
     // 지금 주소가 안내 문서면 원본 파일 경로, 아니면 ''. fileUrl은 그 반대(파일 → 사이트 주소)다.
     file: function () { var hit = find(global.location.pathname, global.location.search); return (hit && hit.screen.file) || ''; },
     fileUrl: function (file) {
