@@ -3,6 +3,12 @@
 - 변경: `exit_plan.py`에 `exit-fl2`와 `armPct`(없으면 기존 +10%), `paper_account.py`에 `fanLeaderMa20`, `js/auto-trader.js` 모의 탭에 매도 규칙 문구와 "다음 날 시가 매도" 표시. 기존 계좌·실계좌·검색기 추적은 그대로.
 - 검증: `test_paper_account.py`·`test_exit_plan.py`, 5년 자료에서 기존 계좌 3.40배 그대로 재현. 배포: master → Pages·VM.
 
+## 2026-12-28 횡보 뒤 전환(거래량 붙기 전) 매일 모의 기록
+- 목적: 사용자 매수 기준을 새 신호로 확인한다(사용자 지시 "자동 기록해"). 주문·검색기 메뉴·자동매매와 연결하지 않는다.
+- 변경: `scripts/cloud-vm/quiet_turn_shadow.py` 신설. 밤 검색(`shape_scan.refresh`) 끝에 저장된 일봉과 KOSPI 종가만 읽어 거래량이 붙기 전·붙은 날 신호와 비교군을 기록한다. 조회는 `/quiet-turn-shadow`(관리자). 일봉 묶음·저장은 `bar_reclaim_shadow`·`snapshot_io`를 재사용하고, 보유 기간 3가지와 비교 묶음이 달라 파일만 나눴다. 시스템 상태 파일 목록에 추가.
+- 규칙·수치·대조 결과: `docs/stock-search/scanner/SCANNER_CHANGELOG.md` SCN-20261228-QUIET-TURN-SHADOW.
+- 검증: `test_quiet_turn_shadow.py` 13건과 기존 기록기 테스트 통과. 관련 테스트의 실패 4건은 변경 전 master에서도 같다. 배포: master→VM 자동.
+
 ## 2026-12-28 부챗살 움직이는 매도·장중 단타 검증 기록
 - 목적: 움직이는 진입·손절·익절로 다시 계산한 결론과 사용자 원칙을 남긴다.
 - 변경: `docs/stock-search/RESULTS.md`, `PRINCIPLES.md`. 코드·검색기·모의 계좌 규칙 변경 없음.

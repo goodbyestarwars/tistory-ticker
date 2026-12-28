@@ -229,6 +229,7 @@ DB 관점의 상세 스키마는 `DB_SPEC.md` §4를 본다.
 | `volume_dip_shadow.py` | 260 | 거래량 폭발 뒤 눌림 매수 모의 기록 - 밤에 저장된 1분봉만 읽어 신호·가상 매수·3거래일 결과를 `volume_dip_shadow.json`에 기록(주문 없음). `deploy_check.sh`가 분봉 수집 완료 뒤 하루 한 번 실행, `/volume-dip-shadow`(관리자) |
 | `bar_reclaim_shadow.py` | 310 | 기준봉 되돌림 뒤 20일선 회복 모의 기록 - `shape_scan.refresh` 끝에 저장된 일봉만 읽어 신호·가상 매수·30거래일 결과를 `bar_reclaim_shadow.json`에 기록, `/bar-reclaim-shadow`(관리자) 제공(주문 없음) | `refresh`, `bar_signals`, `plain_signals`, `settle`, `summarize`, `get_payload` |
 | `supply_return_shadow.py` | 293 | 매물대 강한 돌파 뒤 돌파선 되돌림 모의 기록 - `shape_scan.refresh` 끝에 저장된 일봉만 읽어 신호·비교군·60거래일 결과를 `supply_return_shadow.json`에 기록, `/supply-return-shadow`(관리자) 제공(주문 없음) | `refresh`, `band_top`, `signal_at`, `settle`, `summarize`, `get_payload` |
+| `quiet_turn_shadow.py` | 302 | 횡보 뒤 전환(거래량 붙기 전) 모의 기록 - `shape_scan.refresh` 끝에 저장된 일봉·KOSPI 종가만 읽어 신호·비교군·20/60/120거래일 결과를 `quiet_turn_shadow.json`에 기록, `/quiet-turn-shadow`(관리자) 제공(주문 없음) | `refresh`, `in_place`, `turned`, `signal_at`, `settle`, `summarize`, `get_payload` |
 | `quiet_book_record.py` | 141 | 연구 종목 868개의 총 매도·매수 잔량과 체결강도를 거래일 08:40~15:31에 1분마다 `/var/lib/minute_lab/book/`에 기록(주문 없음). `kiwoom-quietbook.timer`가 실행 | `run`, `fetch`, `row`, `next_run`, `append` |
 | `paper_account.py` | 280 | 검색기별 모의 계좌 - `shape_scan.refresh`가 신호를 저장한 뒤 하루씩 진행(다음 거래일 시가 매수, 매도는 `exit_plan.simulate`), `/paper-account` 제공(주문 없음) | `refresh`, `advance`, `buy`, `settle`, `summarize`, `get_payload` |
 | `load_probe.py` | 160 | `/health/load` VM 부하 스냅샷(/proc 읽기 전용) | `snapshot` |

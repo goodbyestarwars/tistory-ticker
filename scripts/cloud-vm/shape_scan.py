@@ -390,6 +390,17 @@ def refresh():
     except Exception as error:
         import logging
         logging.getLogger('shape_scan').warning('supply return shadow failed: %s: %s', type(error).__name__, error)
+    try:
+        # 2026-12-28 횡보 뒤 전환(거래량 붙기 전) 모의 기록(주문 없음). 앞 기록과 서로 영향을 주지 않는다.
+        import quiet_turn_shadow
+        shadow_conn = db_schema.get_conn()
+        try:
+            quiet_turn_shadow.refresh(shadow_conn, basis, names, etfs)
+        finally:
+            shadow_conn.close()
+    except Exception as error:
+        import logging
+        logging.getLogger('shape_scan').warning('quiet turn shadow failed: %s: %s', type(error).__name__, error)
     return snapshot
 
 
