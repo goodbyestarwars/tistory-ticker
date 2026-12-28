@@ -152,16 +152,26 @@ def _rows(raw_rows, fields):
     return [out[day] for day in sorted(out)]
 
 
-def daily(code, date1, date2, today=None):
+def _without_preopen_bar(rows, session, now):
+    """개장 전 KIS는 오늘 날짜 봉을 직전 종가로 채워 준다(2026-12-28 08시대 실측). 아직 없는 거래라 뺀다."""
+    if now.strftime('%H%M') >= session[0]:
+        return rows
+    today = now.strftime('%Y%m%d')
+    return [row for row in rows if row['date'] < today]
+
+
+def daily(code, date1, date2, today=None, now=None):
+    now = (now or datetime.now(KST)).astimezone(KST)
     token, key, secret = _auth()
     if code == FUTURES_NAME:
-        today = today or datetime.now(KST).date()
+        today = today or now.date()
         _, raw = kis_client.fetch_period_chart(token, key, secret, 'F', contract_code(today), date1, date2)
         rows = _rows(raw, ('futs_oprc', 'futs_hgpr', 'futs_lwpr', 'futs_prpr'))
         since = previous_expiry(today).strftime('%Y%m%d')
-        return [row for row in rows if row['date'] > since]
+        return _without_preopen_bar([row for row in rows if row['date'] > since], FUTURES_SESSION, now)
     _, raw = kis_client.fetch_index_period_chart(token, key, secret, INDEX_CODES[code], date1, date2)
-    return _rows(raw, ('bstp_nmix_oprc', 'bstp_nmix_hgpr', 'bstp_nmix_lwpr', 'bstp_nmix_prpr'))
+    rows = _rows(raw, ('bstp_nmix_oprc', 'bstp_nmix_hgpr', 'bstp_nmix_lwpr', 'bstp_nmix_prpr'))
+    return _without_preopen_bar(rows, INDEX_SESSION, now)
 
 
 def futures_minutes(now=None, sleep=time.sleep):
