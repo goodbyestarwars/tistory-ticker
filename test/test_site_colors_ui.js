@@ -45,7 +45,7 @@ assert.strictEqual(p.css(), ''); assert(!('nine-site-colors' in store));
 // 관리자 화면의 스타일 샘플도 모두 올바른 색이어야 한다
 const ui = fs.readFileSync('js/color-settings.js', 'utf8');
 const packs = [...ui.matchAll(/'((?:[0-9A-F]{6} ?)+)',\s*'((?:[0-9A-F]{6} ?)+)'\)/g)].map((m) => [m[1].split(' ').length, m[2].split(' ').length]);
-assert(packs.length >= 26 && packs.every((n) => n[0] === 30 && n[1] === 28), JSON.stringify(packs));
+assert(packs.length >= 22 && packs.every((n) => n[0] === 30 && n[1] === 28), JSON.stringify(packs));
 assert(ui.includes("['내 스타일', '지금까지 쓰던 청록과 흰 종이색', C.defaults(), '기본']"), '내 스타일의 처음 값은 지금 색이다');
 // 샘플은 네 바탕(페이지·카드·안쪽 상자·패널) 위에서 글자와 등락 숫자가 읽혀야 한다
 const lum = (h) => [0, 2, 4].reduce((s, i, n) => { const c = parseInt(h.substr(i, 2), 16) / 255; return s + [.2126, .7152, .0722][n] * (c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); }, 0);

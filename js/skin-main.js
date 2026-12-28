@@ -629,7 +629,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     document.title = document.title.replace(/자동매매/, '패션의 완성은 색깔이지');
     var colorMount = document.createElement('div'); colorMount.id = 'color-settings'; colorHost.appendChild(colorMount);
     var colorCss = document.createElement('link'); colorCss.rel = 'stylesheet'; colorCss.href = base + 'css/color-settings.css?v=20261227-kinds'; document.head.appendChild(colorCss);
-    var colorJs = document.createElement('script'); colorJs.src = base + 'js/color-settings.js?v=20261227-kinds'; colorJs.setAttribute('data-auto-trader-page', '1');
+    var colorJs = document.createElement('script'); colorJs.src = base + 'js/color-settings.js?v=20261229-merge'; colorJs.setAttribute('data-auto-trader-page', '1');
     colorJs.onerror = function () { colorMount.textContent = '색상 설정 화면을 불러오지 못했습니다. 새로고침하세요.'; };
     document.body.appendChild(colorJs);
     return;
