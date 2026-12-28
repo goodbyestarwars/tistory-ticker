@@ -377,7 +377,6 @@
 #foreign-flow .ff-table .ff-td-label {
   font-weight: 700;
   text-align: center;
-  background: var(--nc-panel, #FAF8F3);
 }
 #foreign-flow .ff-buy { color: var(--num-up); }
 #foreign-flow .ff-sell { color: var(--num-down); }
@@ -1475,7 +1474,7 @@ html.dark #foreign-flow .ff-table,
 html.dark #foreign-flow .ff-table th,
 html.dark #foreign-flow .ff-table td { border-color: var(--dk-line) !important; }
 html.dark #foreign-flow .ff-table th { background: var(--dk-hover) !important; color: var(--dk-text) !important; }
-html.dark #foreign-flow .ff-table .ff-td-label { background: var(--dk-inner) !important; color: var(--dk-text) !important; }
+html.dark #foreign-flow .ff-table .ff-td-label { color: var(--dk-text) !important; }
 html.dark #foreign-flow .ff-buy { color: var(--dk-up) !important; }
 html.dark #foreign-flow .ff-sell { color: var(--dk-down) !important; }
 html.dark #foreign-flow .ff-flat { color: var(--dk-sub) !important; }
