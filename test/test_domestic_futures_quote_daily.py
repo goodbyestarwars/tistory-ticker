@@ -62,8 +62,22 @@ class QuoteDailyRowTests(unittest.TestCase):
     def test_invalid_numbers_or_missing_previous_close_are_not_written(self):
         self.assertIsNone(domestic_futures.quote_daily_row(self.conn, 'KOSPI200_DAY', quote(open=None)))
         self.assertIsNone(domestic_futures.quote_daily_row(self.conn, 'KOSPI200_DAY', quote(high=800.0)))  # 고가 < 현재가
-        self.assertIsNone(domestic_futures.quote_daily_row(self.conn, 'KOSPI', quote()))  # 대상 심볼 아님
+        self.assertIsNone(domestic_futures.quote_daily_row(self.conn, 'USDKRW', quote()))  # 대상 심볼 아님
         self.assertIsNone(domestic_futures.quote_daily_row(self.conn, 'KOSPI200', quote()))  # 저장된 직전 종가 없음
+
+    def test_cash_index_quote_replaces_the_preopen_placeholder(self):
+        # 2026-12-28 실측: 06:37에 받은 오늘 봉이 직전 종가 네 값으로 저장돼 장중 홈 그래프 끝이 평평했다.
+        flat = dict.fromkeys(('open', 'high', 'low', 'close'), 5246.43)
+        for symbol in ('KOSPI', 'KOSDAQ'):
+            db_schema.upsert_future_chart_rows(self.conn, symbol, [
+                {'date': '20261224', 'open': 5293.32, 'high': 5297.6, 'low': 5230.48, 'close': 5246.43},
+                dict(flat, date='20261228')])
+            live = quote(price=5173.24, change=-73.19, open=5173.2, high=5179.22, low=5167.91,
+                         traded_at='2026-12-28T09:04:42+09:00')
+            with mock.patch.object(domestic_futures.home_session_chart, 'record', return_value=False):
+                domestic_futures._store_quote(self.conn, symbol, symbol, live, '2026-12-28T00:04:42+00:00')
+            rows = db_schema.load_future_chart(self.conn, symbol, limit_days=5)
+            self.assertEqual([('20261224', 5246.43), ('20261228', 5173.24)], [(r['date'], r['close']) for r in rows])
 
     def test_store_quote_saves_source_time_and_today_bar(self):
         with mock.patch.object(domestic_futures.home_session_chart, 'record', return_value=False):

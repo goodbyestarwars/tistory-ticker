@@ -52,6 +52,19 @@ class KisIndexTest(unittest.TestCase):
             rows = kis_index.daily('FUT', '20261101', '20261224', today=date(2026, 12, 24))
         self.assertEqual(['20261211'], [row['date'] for row in rows])
 
+    def test_daily_drops_todays_bar_until_the_session_opens(self):
+        index = {'bstp_nmix_oprc': '1', 'bstp_nmix_hgpr': '2', 'bstp_nmix_lwpr': '1', 'bstp_nmix_prpr': '2'}
+        futures = {'futs_oprc': '1', 'futs_hgpr': '2', 'futs_lwpr': '1', 'futs_prpr': '2'}
+        days = ('20261228', '20261224')
+        with patch.object(kis_index.kis_client, 'fetch_index_period_chart',
+                          return_value=({}, [dict(index, stck_bsop_date=d) for d in days])), \
+             patch.object(kis_index.kis_client, 'fetch_period_chart',
+                          return_value=({}, [dict(futures, stck_bsop_date=d) for d in days])):
+            for code, before, opened in (('KOSPI', (8, 59), (9, 0)), ('FUT', (8, 44), (8, 45))):
+                get = lambda clock: [r['date'] for r in kis_index.daily(code, '20261201', '20261228', now=at(12, 28, *clock))]
+                self.assertEqual(['20261224'], get(before))
+                self.assertEqual(['20261224', '20261228'], get(opened))
+
     def test_front_contract_code_rolls_after_expiry(self):
         self.assertEqual('A01612', kis_index.contract_code(date(2026, 12, 10)))
         self.assertEqual('A01703', kis_index.contract_code(date(2026, 12, 11)))
