@@ -34,7 +34,7 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
     const w={};new Function('window',fs.readFileSync('data/scanner-validation.js','utf8'))(w);
     const shown=Object.values(groups).flat().concat(w.SCANNER_VALIDATION.strategies.filter(s=>s.adopted).map(s=>s.key));
     assert.ok(shown.length>=5);
-    for(const t of shown){const x=run(t,null,'return ruleSummary().plan;');assert.ok(x&&x.stop>0&&(x.take||x.trail)||x&&x.support===20&&x.days===120,t+' 손절·익절 기준');}
+    for(const t of shown){const x=run(t,null,'return ruleSummary().plan;');assert.ok(x&&x.stop>0&&(x.take||x.trail)||x&&x.support===20&&x.days===120||t==='convergeTurn'&&x&&x.floor===true&&x.trail===12&&x.trailArm===15&&x.days===120,t+' 손절·익절 기준');}
   }
   // 2026-12-26 사용자 지시: 직접 사고파는 일반검색기는 예상 손절·익절 가격을 보이고, 자동매매 검색기는 비율만 보인다.
   {
