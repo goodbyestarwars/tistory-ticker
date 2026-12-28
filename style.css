@@ -2275,6 +2275,8 @@ html body .market-discussion[data-discussion-font="dung"] * {
   html body #market-temp .mtm h1,
   html body .post-single:has(.mi-wrap #kospi-futures) .post-single-title,
   /* 2026-12-02 사용자 지적("시험 데이터 폰트 기존 메뉴처럼"): 같은 관리자 페이지의 시스템 상태·시험 데이터 보기도 포함. */
+  /* 티스토리 페이지는 화면 상자가 스크립트로 늦게 생긴다. 상자를 기다리지 않고 첫 표시부터 명조로 둔다(2026-12-29 '전 폰트가 먼저 뜬다'). */
+  html body#tt-body-page .post-single-header .post-single-title,
   html body .post-single:has(:is(#market-temp, #foreign-flow, #pattern-scan, #strategy-search, #stock-search, #stock-calendar, #auto-trader, #system-health, #system-map, #lab-data, #color-settings)) .post-single-header .post-single-title,
   html body .it-modal :is(#itTitle, #itFxTitle),
   /* 2026-11-29 제목 통일: 로그인 창·미국주식 페이지 제목도 같은 24/22px 명조 700. */
@@ -2634,6 +2636,9 @@ html.dark .post-card.feed-headline-item { border-bottom-color: var(--dk-line) !i
 }
 /* 제목 위 작은 영문 표시. 대동여지도 .mtm-eyebrow(css/market-map.css)와 같은 모양이다. */
 .post-single-eyebrow { display: block; font: 800 10px/1.5 var(--font-ui); letter-spacing: .2em; color: var(--nc-sub, #656A75); }
+/* 티스토리 원래 제목('시장')이 비쳤다가 화면 제목으로 바뀌지 않게, js/skin-main.js가 제목을 정할 때까지 자리만 둔다. 스크립트가 늦거나 실패해도 1초 뒤에는 보인다. */
+html:not(.nine-title-ready) body#tt-body-page .post-single-title { visibility: hidden; animation: nine-title-show 0s 1s forwards; }
+@keyframes nine-title-show { to { visibility: visible; } }
 .post-single-eyebrow + .post-single-title { margin-top: 8px; }
 html.dark .post-single-eyebrow { color: var(--dk-sub); }
 .post-single-title {
@@ -7592,6 +7597,7 @@ html body :is(.sector-card-title, .mt-section-title, .dmi-subheading h3,
   line-height: 1.4 !important;
   letter-spacing: 0 !important;
 }
+html body#tt-body-page .post-single-header .post-single-title,
 html body .post-single:has(:is(#market-temp, #pattern-scan, #stock-search, .mi-wrap, #stock-calendar, #foreign-flow, #auto-trader, #system-health, #system-map, #lab-data, #color-settings)) .post-single-title,
 html body :is(.dmi-heading h2, .mt-page-title, .ps-title, .ss-title, .sc-title, #color-settings .cs-mode h2) {
   font-family: var(--font-serif) !important;

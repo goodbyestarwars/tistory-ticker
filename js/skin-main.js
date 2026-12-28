@@ -741,6 +741,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     eyebrowEl.textContent = pageEyebrow;
     eyebrowTitle.parentNode.insertBefore(eyebrowEl, eyebrowTitle);
   }
+  document.documentElement.classList.add('nine-title-ready');   // style.css가 제목을 보여 주는 신호
 
   /* 대분류 페이지(/page/stock·/page/tools)는 티스토리 본문이 비어 있다. 옛 페이지 본문이 직접 불러오던 자리와 파일을 같은 순서로 붙인다.
      옛 페이지에는 이미 자리(#id)가 있으므로 아무것도 하지 않는다. 증시온도·주요종목·뉴스·시장지표는 아래 전용 로더가 맡는다. */
@@ -1008,8 +1009,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         mountIds: ['domestic-market-indicators', 'kospi-futures'],
         globalName: 'KospiFutures',
         script: ASSET_BASE + 'js/kospi-futures.js?v=20261227-group-url',
-        // kospi-futures.js·domestic-market-indicators.js는 자기 CSS를 스스로 넣는다. 증시자금 표(indicator-board)만 여기서 미리 넣는다.
-        styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
+        // 표가 그려진 뒤 CSS가 붙으면 글자 크기가 튀므로 두 화면의 CSS도 여기서 미리 넣는다(각 스크립트는 이미 있으면 다시 넣지 않는다).
+        styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross', ASSET_BASE + 'css/kospi-futures.css?v=20261224-toolbar-wrap', ASSET_BASE + 'css/domestic-market-indicators.css?v=20261224-toolbar-wrap']
       },
       {
         key: 'investor', badge: '수급 집계', label: '국내 투자자 수급', slug: 'domestic-market-indicators',
@@ -1567,12 +1568,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
 
     // 2026-10-10 국내 시장 위젯 개편 스타일. 마크업을 만들기 전에 붙여 첫 그림부터 새 모양으로 나온다.
-    var hmbCss = document.querySelector('link[data-home-market-board-css], link[href*="/css/home-market-board.css"]');
-    if (!hmbCss) {
-      hmbCss = document.createElement('link');
-      hmbCss.rel = 'stylesheet';
-      document.head.appendChild(hmbCss);
-    }
+    // 이미 적용된 link의 주소를 바꾸면 새 파일을 받는 동안 스타일이 비어 글자 크기가 튄다. 새 link를 바로 뒤에 붙이고 다 받은 뒤 옛것을 뗀다(2026-12-29).
+    var oldHmbCss = document.querySelector('link[data-home-market-board-css], link[href*="/css/home-market-board.css"]');
+    var hmbCss = document.createElement('link');
+    hmbCss.rel = 'stylesheet';
+    if (oldHmbCss) {
+      hmbCss.addEventListener('load', function () { oldHmbCss.remove(); }, { once: true });
+      oldHmbCss.parentNode.insertBefore(hmbCss, oldHmbCss.nextSibling);
+    } else document.head.appendChild(hmbCss);
     hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261228-puddle';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
