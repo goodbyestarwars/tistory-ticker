@@ -3590,7 +3590,7 @@
     var epsPath = '', epsDots = '';
     points.forEach(function (p, i) {
       epsPath += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yEps(p.eps).toFixed(1);
-      epsDots += '<circle class="ff-val-dot is-eps ' + (p.eps >= 0 ? 'is-up' : 'is-down') + '" cx="' + x(i).toFixed(1) + '" cy="' + yEps(p.eps).toFixed(1) + '" r="3"><title>' + p.label + ' EPS ' + Math.round(p.eps).toLocaleString('ko-KR') + '원</title></circle>';
+      epsDots += chartDot_(x(i), yEps(p.eps), 'class="ff-val-dot is-eps ' + (p.eps >= 0 ? 'is-up' : 'is-down') + '"') + '<title>' + p.label + ' EPS ' + Math.round(p.eps).toLocaleString('ko-KR') + '원</title></path>';
       out += '<text class="ff-val-axis" x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + p.label + '</text>';
     });
     out += splitLine_('ff-eps-clip-' + (++trendChartSeq_), epsPath, zero, W, H, 'ff-val-line is-eps') + epsDots;
@@ -3600,7 +3600,7 @@
         if (!(p[key] > 0)) { open = false; return; }
         path += (open ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yRatio(p[key]).toFixed(1);
         open = true;
-        dots += '<circle class="ff-val-dot is-' + key + '" cx="' + x(i).toFixed(1) + '" cy="' + yRatio(p[key]).toFixed(1) + '" r="3"><title>' + p.label + ' ' + key.toUpperCase() + ' ' + p[key].toFixed(2) + '배</title></circle>';
+        dots += chartDot_(x(i), yRatio(p[key]), 'class="ff-val-dot is-' + key + '"') + '<title>' + p.label + ' ' + key.toUpperCase() + ' ' + p[key].toFixed(2) + '배</title></path>';
       });
       out += '<path class="ff-val-line is-' + key + '" d="' + path + '"/>' + dots;
     });
@@ -3805,6 +3805,11 @@
       + '<path class="' + cls + ' is-down" clip-path="url(#' + clip + '-down)" d="' + d + '"/>';
   }
 
+  // 2026-12-29 사용자 요청: 그래프가 늘어나도 점은 항상 지름 6px. 원(circle)은 함께 커지므로 길이 0인 둥근 선으로 찍는다.
+  function chartDot_(x, y, attrs) {
+    return '<path ' + attrs + ' d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'h0" fill="none" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke">';
+  }
+
   // range({max,min}): 여러 그래프를 같은 눈금으로 그릴 때 넘긴다.
   function svgTrendChart(items, colorPos, colorNeg, reserveNeg, width, range) {
     var w = width || 320;
@@ -3826,7 +3831,7 @@
       if (v == null) open = false;
       else {
         path += (open ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); open = true;
-        marks += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="' + color + '"></circle>';
+        marks += chartDot_(x, y, 'stroke="' + color + '"') + '</path>';
       }
       marks += '<text x="' + x.toFixed(1) + '" y="' + (v != null && v < 0 ? y + 13 : y - 7).toFixed(1) + '" text-anchor="middle" class="ff-bar-val">' + label + '</text>'
         + '<text x="' + x.toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle" class="ff-bar-label">' + escapeHtml(it.label) + '</text>';
