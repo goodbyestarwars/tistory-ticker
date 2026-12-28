@@ -6,13 +6,13 @@
 
 ## signal_reviews (2026-10-28, 추가 전용)
 
-공통 `db_schema.SIGNAL_REVIEW_SCHEMA`가 소유한다. 기존 OHLC DB에 `signal_id` PK, `data_date`, `evaluated_at`, `payload`를 추가한다. 기준일:종목:패턴:검증버전별 최초 Shadow 평가 JSON을 INSERT OR IGNORE로 보존하며 재시작/재스캔으로 확정 시각을 덮어쓰지 않는다. 180일 보존, 기존 scan_hits/주문/포지션 테이블과 독립. [검증 계약](NINEPAY_INTEGRATED_CONFIRMATION.md).
+공통 `db_schema.SIGNAL_REVIEW_SCHEMA`가 소유한다. 기존 OHLC DB에 `signal_id` PK, `data_date`, `evaluated_at`, `payload`를 추가한다. 기준일:종목:패턴:검증버전별 최초 Shadow 평가 JSON을 INSERT OR IGNORE로 보존하며 재시작/재스캔으로 확정 시각을 덮어쓰지 않는다. 180일 보존, 기존 scan_hits/주문/포지션 테이블과 독립. [검증 계약](stock-search/scanner/NINEPAY_INTEGRATED_CONFIRMATION.md).
 
 2026-10-24 국내 지수 long=1 OHLCV: VM 앱 폴더의 `index_daily_history_KOSPI.json` / `index_daily_history_KOSDAQ.json`에 각 최대900봉을 원자 교체로 영속 보존한다. source=kis·collectedAt·confirmed 및 마지막 성공/시도/실패시각 보존, 원단위 미확정. 재시작·배포 때 삭제하지 않는다. 신규 SQLite 테이블/실거래 자료 없음. [증분·재시도·검증](INDEX_VOLUME_CACHE.md).
 
-검색 관찰 전용 `scanner_observation.json`은 소스별 최근 순위 풀과 당일 후보 관측 누계를 보존하고 `scanner_observation.jsonl`은4MiB×2로 회전한다. 기존 응답만 재사용하며 계좌/주문/키/토큰은 저장하지 않는다. 신규 WS/DB/타이머는 없다. `/health/scanner`의 API·캐시 계수는 프로세스 시작 이후이며 재시작 전과 합산하지 않는다. 상태가 복원돼도 오래된 관측은 stale이며 신규 진입 기준으로 재사용하지 않는다. [관찰 범위·정의](SCANNER_EFFICIENCY_2026-10-20.md).
+검색 관찰 전용 `scanner_observation.json`은 소스별 최근 순위 풀과 당일 후보 관측 누계를 보존하고 `scanner_observation.jsonl`은4MiB×2로 회전한다. 기존 응답만 재사용하며 계좌/주문/키/토큰은 저장하지 않는다. 신규 WS/DB/타이머는 없다. `/health/scanner`의 API·캐시 계수는 프로세스 시작 이후이며 재시작 전과 합산하지 않는다. 상태가 복원돼도 오래된 관측은 stale이며 신규 진입 기준으로 재사용하지 않는다. [관찰 범위·정의](stock-search/scanner/SCANNER_EFFICIENCY_2026-10-20.md).
 
-9Pay A/B 장중 관찰 증거는 DB 스키마 추가 없이 `kiwoom_9pay_state.json`에 당일·버전·최초 70/80% 시각·단계·신호를 원자적으로 저장한다. 같은 날짜·규칙 버전의 확인된 증거만 복원하고, 다른 날짜/버전·손상 파일은 과거 충족으로 추정하지 않는다. 파일은 Git 제외 대상이며 계좌·주문 데이터가 없다. [필드·보존·한계](NINEPAY_SCANNER_AB_2026-10-19.md).
+9Pay A/B 장중 관찰 증거는 DB 스키마 추가 없이 `kiwoom_9pay_state.json`에 당일·버전·최초 70/80% 시각·단계·신호를 원자적으로 저장한다. 같은 날짜·규칙 버전의 확인된 증거만 복원하고, 다른 날짜/버전·손상 파일은 과거 충족으로 추정하지 않는다. 파일은 Git 제외 대상이며 계좌·주문 데이터가 없다. [필드·보존·한계](stock-search/scanner/NINEPAY_SCANNER_AB_2026-10-19.md).
 
 ## 아침 라이브 갭상승 그림자 기록 (2026-10-16, Issue #697)
 
@@ -28,7 +28,7 @@
 
 `/var/lib/minute_lab/book/<YYYYMMDD>.csv.gz`(`quiet_book_record.py`, 저장소 제외, DB 아님)은 2026-12-28부터 거래일 08:40~15:31에 1분마다 쌓는 연구 종목 868개의 KRX 호가 요약이다. 열은 `t`(받은 시각), `code`, `price`, `vol`, `value`(백만 원), `sellTot`·`buyTot`(총 잔량), `sell1`·`buy1`(1호가 잔량), `ask1`·`bid1`, `strength`(체결강도), `expPrice`·`expQty`(예상 체결), `quoteT`(호가 시각)이다. 빈칸은 못 받은 값이며 0이 아니다. 하루 요약은 `/var/lib/minute_lab/book_status.json`에 남는다. 주문 연결 없음.
 
-`scripts/cloud-vm/support_breakout_shadow.db`(`support_breakout_shadow.py`, 저장소 제외 `*.db`)는 2026-11-26 연구 전용 기록이다. `sbs_day`(날짜별 후보 생성 상태)·`sbs_candidate`(장 시작 전 확정한 지지·거래량·전일 고가 돌파 후보와 판정 근거, 사후 D0~D3 일봉)·`sbs_obs`(`(trading_date, slot, code)`당 5분 관측: 시가·고가·저가·현재가·누적 거래량/대금, armed 종목은 KIS 체결강도·10호가 잔량). 결측은 NULL이며 0으로 채우지 않는다. 주문·계좌·토큰은 저장하지 않고 기존 검색기·`gap_shadow`와 섞지 않는다. 설계·사전 판정 기준은 `docs/SUPPORT_BREAKOUT_SHADOW_2026-11-26.md`.
+`scripts/cloud-vm/support_breakout_shadow.db`(`support_breakout_shadow.py`, 저장소 제외 `*.db`)는 2026-11-26 연구 전용 기록이다. `sbs_day`(날짜별 후보 생성 상태)·`sbs_candidate`(장 시작 전 확정한 지지·거래량·전일 고가 돌파 후보와 판정 근거, 사후 D0~D3 일봉)·`sbs_obs`(`(trading_date, slot, code)`당 5분 관측: 시가·고가·저가·현재가·누적 거래량/대금, armed 종목은 KIS 체결강도·10호가 잔량). 결측은 NULL이며 0으로 채우지 않는다. 주문·계좌·토큰은 저장하지 않고 기존 검색기·`gap_shadow`와 섞지 않는다. 설계·사전 판정 기준은 `docs/stock-search/scanner/SUPPORT_BREAKOUT_SHADOW_2026-11-26.md`.
 
 - 규칙(사전 고정): 시초 관측가=09:00~09:03 첫 관측(누적 거래량>0), 갭 +1~+8%, 시초 범위=09:00~09:05 관측가 고저, 신호=09:05~14:00 첫 폴링에서 현재가>범위 고가·현재가≥시초 관측가·누적 거래량/전일 거래량≥5%, 가상 진입=신호 **다음** 폴링 관측가, 손절 후보=범위 저가, 손절폭>4%이면 `risk_ok=0`.
 - 저장: `signal_at`/`entry_at`(UTC ISO), `signal_price`/`entry_price`, `prev_close`, `open_obs_price`, `or_high`/`or_low`, `gap_pct`, `signal_cum_volume`·`signal_cum_ratio`, `stop_price`·`stop_pct`·`risk_ok`, 진입 뒤 장중 관측 `intraday_max/min/last`·`stop_hit_intraday`, `daily_json`(D0~D5 일봉)·`outcome_days`. 진입이 없으면 `entry_*`는 NULL(순위권에서 사라진 경우 - 평가에서 제외하되 `signals` 개수에는 남음).

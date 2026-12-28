@@ -48,10 +48,10 @@ git diff --check
 
 | 화면 | 이전 | 이후 |
 |---|---|---|
-| PC | [보기](qa/scanner-inline-2026-10-28/before-1440-light.png) | [보기](qa/scanner-inline-2026-10-28/after-1440-light.png) |
-| 모바일 | [보기](qa/scanner-inline-2026-10-28/before-375-light.png) | [보기](qa/scanner-inline-2026-10-28/after-375-light.png) |
-| PC 다크 | [보기](qa/scanner-inline-2026-10-28/before-1440-dark.png) | [보기](qa/scanner-inline-2026-10-28/after-1440-dark.png) |
-| 모바일 다크 | [보기](qa/scanner-inline-2026-10-28/before-375-dark.png) | [보기](qa/scanner-inline-2026-10-28/after-375-dark.png) |
+| PC | [보기](../../qa/scanner-inline-2026-10-28/before-1440-light.png) | [보기](../../qa/scanner-inline-2026-10-28/after-1440-light.png) |
+| 모바일 | [보기](../../qa/scanner-inline-2026-10-28/before-375-light.png) | [보기](../../qa/scanner-inline-2026-10-28/after-375-light.png) |
+| PC 다크 | [보기](../../qa/scanner-inline-2026-10-28/before-1440-dark.png) | [보기](../../qa/scanner-inline-2026-10-28/after-1440-dark.png) |
+| 모바일 다크 | [보기](../../qa/scanner-inline-2026-10-28/before-375-dark.png) | [보기](../../qa/scanner-inline-2026-10-28/after-375-dark.png) |
 
 ## 범위와 배포
 

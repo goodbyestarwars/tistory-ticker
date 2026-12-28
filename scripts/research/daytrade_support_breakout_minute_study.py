@@ -2,7 +2,7 @@
 """지지 방어·거래량 재폭발·전일 고가 돌파 단타의 분봉 백테스트 (연구 전용, 주문·자동매매 연결 없음 - 2026-11-26).
 
 일봉 백테스트(`daytrade_support_breakout_study.py`)가 풀지 못한 것 - 같은 날 고가·저가의 순서와 실제 진입 가능한
-가격 - 를 1분봉으로 다시 본다. 판정 기준은 결과를 보기 전에 `docs/SUPPORT_BREAKOUT_MINUTE_STUDY_2026-11-26.md`에
+가격 - 를 1분봉으로 다시 본다. 판정 기준은 결과를 보기 전에 `docs/stock-search/studies/SUPPORT_BREAKOUT_MINUTE_STUDY_2026-11-26.md`에
 고정했다. 신호(4개 조건)는 일봉 연구와 같은 입력(`dt_out_full.csv`)을 쓴다.
 
 서브명령

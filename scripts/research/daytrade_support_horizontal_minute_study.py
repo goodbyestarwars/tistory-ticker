@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """수평 지지선 진입 분봉 백테스트 v2 (연구 전용, 주문·자동매매 연결 없음 - 2026-11-26).
 
-판정 기준은 결과를 보기 전에 `docs/SUPPORT_HORIZONTAL_MINUTE_STUDY_2026-11-26.md`에 고정했다.
+판정 기준은 결과를 보기 전에 `docs/stock-search/studies/SUPPORT_HORIZONTAL_MINUTE_STUDY_2026-11-26.md`에 고정했다.
 지지선 `S`를 "60거래일 안에서 서로 5일 이상 떨어져 ±1.5% 안에 2번 이상 시험받은 수평 저점대"로 정의한다.
 진입·청산·통계·분봉 수집은 v1(`daytrade_support_pullback_minute_study.py`)을 재사용한다.
 

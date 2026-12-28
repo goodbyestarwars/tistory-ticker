@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """실시간 장중 신호(거래량 신호·갭 신호)를 입구로 한 단타 분봉 전진 검증 (연구 전용, 주문·자동매매 연결 없음 - 2026-11-26).
 
-판정 기준은 결과를 보기 전에 `docs/SIGNAL_FORWARD_MINUTE_STUDY_2026-11-26.md`에 고정했다.
+판정 기준은 결과를 보기 전에 `docs/stock-search/studies/SIGNAL_FORWARD_MINUTE_STUDY_2026-11-26.md`에 고정했다.
 분봉 수집·통계는 기존 `daytrade_support_breakout_minute_study`(B)와 `daytrade_support_pullback_minute_study`(P)를 재사용한다.
 
 서브명령

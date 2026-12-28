@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """일별 상승률 TOP30의 전일 특성 공통점 (연구 전용 - 2026-11-27).
 
-기준은 `docs/TOP_GAINERS_COMMON_STUDY_2026-11-27.md`에 결과 확인 전 고정했다.
+기준은 `docs/stock-search/studies/TOP_GAINERS_COMMON_STUDY_2026-11-27.md`에 결과 확인 전 고정했다.
 실행: python top_gainers_common_study.py <일봉 cache> <out.json>
 """
 import json

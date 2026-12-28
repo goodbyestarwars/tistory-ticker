@@ -114,7 +114,7 @@
   1. 실적 효과: rally에서 `e_op_sym`·`e_rev_yoy`·`e_opm_chg`·`e_turn` 중 하나 이상 변동성 통제 lift(`max_lift_volctl`) ≥ 1.5 **그리고** 그 피처에 해당하는 combo 그룹(e_op_sym→EARN, e_rev_yoy→EARN_REV, e_turn→TURN, e_opm_chg→해당 없음이면 EARN)이 세 기간 모두 기준선 대비 ex20 플러스.
   2. 단독 매매: EARN 또는 EARN_FRESH가 세 기간 모두 PF ≥ 1.2.
   3. QLP 개선: QLP & EARN 또는 QLP & EARN_FRESH가 세 기간 모두 QLP 단독보다 ex20과 PF가 **둘 다** 높고, 매매 수가 기간마다 50건 이상.
-  - (3) 통과 시에만 검색기 반영안을 별도 승인 요청(`docs/SCANNER_CHANGELOG.md` 절차). 실계좌·자동매매와 무관.
+  - (3) 통과 시에만 검색기 반영안을 별도 승인 요청(`docs/stock-search/scanner/SCANNER_CHANGELOG.md` 절차). 실계좌·자동매매와 무관.
 - 결과: 아래 '3단계 결과'.
 
 ## 3단계 결과 (2026-11-19 Oracle, 사용자 승인으로 장중 nice 실행)

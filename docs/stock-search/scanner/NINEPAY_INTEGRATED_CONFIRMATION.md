@@ -61,10 +61,10 @@
 - 실제 Edge headless 1440/390px 합성 화면 12개(장중/지연/부분장애/장외/API 오류/구버전): 가로 넘침/JS 오류 없음, 전략 전환, 7개 필드, 종목 중복 제거, 연구 접근, 주문 URL 호출 없음 확인. 실기기 검증과 다르다.
 - 화면 비교는 같은 고정 시각·합성 응답으로 master 원본 JS/CSS와 변경 JS/CSS를 렌더한 것이다. 운영 화면이나 수익성 비교가 아니다.
 
-![변경 전 PC](qa/integrated-confirmation/before-1440.png)
-![변경 후 PC](qa/integrated-confirmation/after-1440.png)
-![변경 전 모바일](qa/integrated-confirmation/before-390.png)
-![변경 후 모바일](qa/integrated-confirmation/after-390.png)
+![변경 전 PC](../../qa/integrated-confirmation/before-1440.png)
+![변경 후 PC](../../qa/integrated-confirmation/after-1440.png)
+![변경 전 모바일](../../qa/integrated-confirmation/before-390.png)
+![변경 후 모바일](../../qa/integrated-confirmation/after-390.png)
 
 ## 운영 전환·롤백
 

@@ -19,6 +19,13 @@
 - [AGENTS.md](../AGENTS.md) — AI 작업 진입점
 - [CLAUDE.md](../CLAUDE.md) — 9Pay 공통 개발 정책
 
+## 종목 검색
+
+- [docs/stock-search/README.md](stock-search/README.md) — 종목 검색 문서 안내
+- [docs/stock-search/PRINCIPLES.md](stock-search/PRINCIPLES.md) — 종목 검색 원칙과 검증 기준
+- [docs/stock-search/NOTES.md](stock-search/NOTES.md) — 종목검색 노트
+- [docs/stock-search/RESULTS.md](stock-search/RESULTS.md) — 검증 결론 모음
+
 ## 안내·명세
 
 - [API_REFERENCE.md](../API_REFERENCE.md) — 클라우드 VM API 레퍼런스 (`goodbyestar.cloud`)
@@ -27,7 +34,7 @@
 - [README_ticker.md](../README_ticker.md) — 글 내 티커 자동 툴팁 (1단계 MVP)
 - [data/sectors-v3-검수표.md](../data/sectors-v3-검수표.md) — sectors-v3 종목코드 매핑 검수표 (2026-07-07, KRX KIND 상장목록 기준)
 - [docs/ACCESS_POLICY_2026-11-11.md](../docs/ACCESS_POLICY_2026-11-11.md) — 화면 접근 정책 (2026-11-11)
-- [docs/ACCUMULATION_BAR_CONTEXT_2026-10-17.md](../docs/ACCUMULATION_BAR_CONTEXT_2026-10-17.md) — 매집봉 표시의 기준과 맥락 구분 (2026-10-17)
+- [docs/stock-search/studies/ACCUMULATION_BAR_CONTEXT_2026-10-17.md](stock-search/studies/ACCUMULATION_BAR_CONTEXT_2026-10-17.md) — 매집봉 표시의 기준과 맥락 구분 (2026-10-17)
 - [docs/AI_COLLABORATION.md](../docs/AI_COLLABORATION.md) — AI 공동 개발 협업 규약
 - [docs/AI_MARKET_COMMENTS_2026-10-23.md](../docs/AI_MARKET_COMMENTS_2026-10-23.md) — 9Pay AI 시장 코멘트 엔진 (2026-10-23)
 - [docs/API_OPERATION_SPEC.md](../docs/API_OPERATION_SPEC.md) — API 운영 명세서 — `goodbyestar.cloud`
@@ -46,7 +53,7 @@
 - [docs/DOMESTIC_VOLUME_PARTICIPATION.md](../docs/DOMESTIC_VOLUME_PARTICIPATION.md) — 국내 시장 거래량 참여도 — 2026-10-28
 - [docs/DOMESTIC_VOLUME_POWER.md](../docs/DOMESTIC_VOLUME_POWER.md) — 국내 실시간 종목판 체결강도 순위
 - [docs/EARNINGS_CALENDAR_2026-10-28.md](../docs/EARNINGS_CALENDAR_2026-10-28.md) — 실적 캘린더 통합 — 구현·근거·운영 경계
-- [docs/FIRST_PULLBACK_BREAKOUT.md](../docs/FIRST_PULLBACK_BREAKOUT.md) — 첫 눌림 재돌파
+- [docs/stock-search/scanner/FIRST_PULLBACK_BREAKOUT.md](stock-search/scanner/FIRST_PULLBACK_BREAKOUT.md) — 첫 눌림 재돌파
 - [docs/FX_KOREAEXIM.md](../docs/FX_KOREAEXIM.md) — 시장지표 > 환율 탭 (한국수출입은행 일별 고시환율, 2026-10-11)
 - [docs/GAS_AUTO_DEPLOY.md](../docs/GAS_AUTO_DEPLOY.md) — GAS 자동 배포 (GitHub Actions + clasp)
 - [docs/GLOBAL_MARKET_CONTEXT.md](../docs/GLOBAL_MARKET_CONTEXT.md) — 글로벌 시장지표 해석과 휴장 지표
@@ -65,53 +72,53 @@
 - [docs/INDEX_VOLUME_CACHE.md](../docs/INDEX_VOLUME_CACHE.md) — 주요 지수 거래량 영속 캐시 — 2026-10-24
 - [docs/INDUSTRY_CLASSIFICATION.md](../docs/INDUSTRY_CLASSIFICATION.md) — 공통 업종 제품·공정 세분화 (2026-12-05 familiar-v2)
 - [docs/INTEGRATED_MARKET_MIGRATION_2026-11-26.md](../docs/INTEGRATED_MARKET_MIGRATION_2026-11-26.md) — 국내 종목 통합시장 전환 검증 (2026-11-26)
-- [docs/KIWOOM_9PAY_RESEARCH.md](../docs/KIWOOM_9PAY_RESEARCH.md) — 키움 중심 9Pay 장중 관찰 연구
+- [docs/stock-search/studies/KIWOOM_9PAY_RESEARCH.md](stock-search/studies/KIWOOM_9PAY_RESEARCH.md) — 키움 중심 9Pay 장중 관찰 연구
 - [docs/MAJOR_WAVE_CONTEXT_2026-10-20.md](../docs/MAJOR_WAVE_CONTEXT_2026-10-20.md) — 대파동 보조 설명 통합 (2026-10-20)
 - [docs/MARKET_BRIEFING_AND_LIVE_2026-10-23.md](../docs/MARKET_BRIEFING_AND_LIVE_2026-10-23.md) — 시장 브리핑(07:00 확정)과 장중 실시간 데이터의 분리 (2026-10-23)
 - [docs/MARKET_BRIEFING_ARCHIVE.md](../docs/MARKET_BRIEFING_ARCHIVE.md) — 마켓 브리핑 기록실 — 날짜·종목·산업 통합 검색 (2026-11-18)
 - [docs/MARKET_BRIEFING_POST_TEMPLATE.md](../docs/MARKET_BRIEFING_POST_TEMPLATE.md) — 마켓 브리핑 글 양식 (2026-12-10 확정 · ChatGPT·Claude 공용)
 - [docs/MARKET_CHART_HISTORY.md](../docs/MARKET_CHART_HISTORY.md) — 시장지표 5년 차트
-- [docs/MARKET_DAY_GATE_2026-12-10.md](../docs/MARKET_DAY_GATE_2026-12-10.md) — 하락장 판정: 60일선 → 매수 당일 지수 등락 (market-day-v1, 2026-12-10)
+- [docs/stock-search/scanner/MARKET_DAY_GATE_2026-12-10.md](stock-search/scanner/MARKET_DAY_GATE_2026-12-10.md) — 하락장 판정: 60일선 → 매수 당일 지수 등락 (market-day-v1, 2026-12-10)
 - [docs/MARKET_HALT_KIND.md](../docs/MARKET_HALT_KIND.md) — 시장 전체 사이드카·서킷브레이커 수신 - 한국거래소 KIND 시장조치 공시 (2026-10-15)
 - [docs/MARKET_TEMP_METHOD.md](../docs/MARKET_TEMP_METHOD.md) — 증시온도 심리 점수와 위험도 (2026-10-16)
 - [docs/NAVER_AUTH_SETUP.md](../docs/NAVER_AUTH_SETUP.md) — 네이버 로그인 설정
 - [docs/NEWS_THUMBNAILS_2026-12-17.md](../docs/NEWS_THUMBNAILS_2026-12-17.md) — 뉴스 제목 앞 기사 이미지
 - [docs/NINEPAY_FEED_INCIDENT_2026-10-20.md](../docs/NINEPAY_FEED_INCIDENT_2026-10-20.md) — 9Pay PC 신호 피드 장애 — 2026-10-20
-- [docs/NINEPAY_INTEGRATED_CONFIRMATION.md](../docs/NINEPAY_INTEGRATED_CONFIRMATION.md) — 9Pay 확정 신호·Shadow 검증 통합 (2026-10-28)
-- [docs/NINEPAY_LIVE_RECHECK_2026-12-09.md](../docs/NINEPAY_LIVE_RECHECK_2026-12-09.md) — 거래량·가격 회복(liveFlow) 장중 신호 재검증 (2026-12-09)
+- [docs/stock-search/scanner/NINEPAY_INTEGRATED_CONFIRMATION.md](stock-search/scanner/NINEPAY_INTEGRATED_CONFIRMATION.md) — 9Pay 확정 신호·Shadow 검증 통합 (2026-10-28)
+- [docs/stock-search/studies/NINEPAY_LIVE_RECHECK_2026-12-09.md](stock-search/studies/NINEPAY_LIVE_RECHECK_2026-12-09.md) — 거래량·가격 회복(liveFlow) 장중 신호 재검증 (2026-12-09)
 - [docs/NINEPAY_LIVE_TRADING.md](../docs/NINEPAY_LIVE_TRADING.md) — 9Pay 실계좌 관련 문서 — 전용 문서로 통합
-- [docs/NINEPAY_SCANNER_AB_2026-10-19.md](../docs/NINEPAY_SCANNER_AB_2026-10-19.md) — 9Pay 장중 A/B 검색기 · 메뉴 및 데이터 계약
+- [docs/stock-search/scanner/NINEPAY_SCANNER_AB_2026-10-19.md](stock-search/scanner/NINEPAY_SCANNER_AB_2026-10-19.md) — 9Pay 장중 A/B 검색기 · 메뉴 및 데이터 계약
 - [docs/OFFICIAL_ECONOMIC_CALENDAR.md](../docs/OFFICIAL_ECONOMIC_CALENDAR.md) — 공식 경제 캘린더
-- [docs/OPEN_VOLUME_TPSL_COMPARE_2026-10-18.md](../docs/OPEN_VOLUME_TPSL_COMPARE_2026-10-18.md) — 100% 돌파 익절 279건 vs 손절 466건 비교 (2026-10-18, 연구용, 도입 근거 없음)
+- [docs/stock-search/studies/OPEN_VOLUME_TPSL_COMPARE_2026-10-18.md](stock-search/studies/OPEN_VOLUME_TPSL_COMPARE_2026-10-18.md) — 100% 돌파 익절 279건 vs 손절 466건 비교 (2026-10-18, 연구용, 도입 근거 없음)
 - [docs/OPTION_TERMS_OI_BASIS_2026-11-04.md](../docs/OPTION_TERMS_OI_BASIS_2026-11-04.md) — 옵션 용어 개선 및 OI 기준 확인 — Oracle Claude Code 인계
 - [docs/ORACLE_STOCK_STORY_REFRESH.md](../docs/ORACLE_STOCK_STORY_REFRESH.md) — Oracle 종목 스토리 격주 갱신 — 서버 Claude Code 작업지시서 (2026-11-04)
-- [docs/ORDER_BOOK_RESEARCH.md](../docs/ORDER_BOOK_RESEARCH.md) — 체결 흐름 결합 · 2026-12-04 KST
+- [docs/stock-search/studies/ORDER_BOOK_RESEARCH.md](stock-search/studies/ORDER_BOOK_RESEARCH.md) — 체결 흐름 결합 · 2026-12-04 KST
 - [docs/PUBLIC_DATA_SETUP.md](../docs/PUBLIC_DATA_SETUP.md) — 공공데이터 2차 경로 설정
 - [docs/README.md](../docs/README.md) — 9Pay 문서 안내
 - [docs/REALTIME_ALERTS_2026-10-18.md](../docs/REALTIME_ALERTS_2026-10-18.md) — 실시간 감지·텔레그램 주문 알림 점검 및 개선 (2026-10-18)
 - [docs/RELEASE_NOTES_2026-09-20.md](../docs/RELEASE_NOTES_2026-09-20.md) — 9Pay 릴리스 노트
-- [docs/SCANNER_CHANGELOG.md](../docs/SCANNER_CHANGELOG.md) — 검색기 변경·검증 대장
-- [docs/SCANNER_EFFICIENCY_2026-10-20.md](../docs/SCANNER_EFFICIENCY_2026-10-20.md) — 검색·관찰 스캔 효율화 (2026-10-20)
-- [docs/SCANNER_FIVE_GROUPS_2026-10-19.md](../docs/SCANNER_FIVE_GROUPS_2026-10-19.md) — 검색기 5개 통합 · DART 재무 필터 (2026-10-19)
-- [docs/SCANNER_HISTORY_INDEX.md](../docs/SCANNER_HISTORY_INDEX.md) — 검색기 과거 변경 기록 색인
-- [docs/SCANNER_INLINE_CHART.md](../docs/SCANNER_INLINE_CHART.md) — 검색기 종목 아래 상세 차트 · 2026-10-28
-- [docs/SCANNER_MENU_SCORECARD_2026-11-20.md](../docs/SCANNER_MENU_SCORECARD_2026-11-20.md) — 검색기 메뉴 성적표 (2026-11-20 KST, 사용자 지시 "1번부터 순차적으로")
-- [docs/SCANNER_MONITORING_2026-11-20.md](../docs/SCANNER_MONITORING_2026-11-20.md) — 검색기 모니터링과 다시 쓰는 기준 (2026-11-20 KST, 사용자 지시 "확실하면 남기고 아니면 모니터링 및 수정 대상")
-- [docs/SCANNER_PUBLIC_STATUS_2026-10-28.md](../docs/SCANNER_PUBLIC_STATUS_2026-10-28.md) — 9Pay 검색기 공개 상태 통합 · 2026-10-28
-- [docs/SCANNER_TERMINAL_2026-11-27.md](../docs/SCANNER_TERMINAL_2026-11-27.md) — 검색기 터미널 개편 (2026-11-27)
+- [docs/stock-search/scanner/SCANNER_CHANGELOG.md](stock-search/scanner/SCANNER_CHANGELOG.md) — 검색기 변경·검증 대장
+- [docs/stock-search/scanner/SCANNER_EFFICIENCY_2026-10-20.md](stock-search/scanner/SCANNER_EFFICIENCY_2026-10-20.md) — 검색·관찰 스캔 효율화 (2026-10-20)
+- [docs/stock-search/scanner/SCANNER_FIVE_GROUPS_2026-10-19.md](stock-search/scanner/SCANNER_FIVE_GROUPS_2026-10-19.md) — 검색기 5개 통합 · DART 재무 필터 (2026-10-19)
+- [docs/stock-search/scanner/SCANNER_HISTORY_INDEX.md](stock-search/scanner/SCANNER_HISTORY_INDEX.md) — 검색기 과거 변경 기록 색인
+- [docs/stock-search/scanner/SCANNER_INLINE_CHART.md](stock-search/scanner/SCANNER_INLINE_CHART.md) — 검색기 종목 아래 상세 차트 · 2026-10-28
+- [docs/stock-search/scanner/SCANNER_MENU_SCORECARD_2026-11-20.md](stock-search/scanner/SCANNER_MENU_SCORECARD_2026-11-20.md) — 검색기 메뉴 성적표 (2026-11-20 KST, 사용자 지시 "1번부터 순차적으로")
+- [docs/stock-search/scanner/SCANNER_MONITORING_2026-11-20.md](stock-search/scanner/SCANNER_MONITORING_2026-11-20.md) — 검색기 모니터링과 다시 쓰는 기준 (2026-11-20 KST, 사용자 지시 "확실하면 남기고 아니면 모니터링 및 수정 대상")
+- [docs/stock-search/scanner/SCANNER_PUBLIC_STATUS_2026-10-28.md](stock-search/scanner/SCANNER_PUBLIC_STATUS_2026-10-28.md) — 9Pay 검색기 공개 상태 통합 · 2026-10-28
+- [docs/stock-search/scanner/SCANNER_TERMINAL_2026-11-27.md](stock-search/scanner/SCANNER_TERMINAL_2026-11-27.md) — 검색기 터미널 개편 (2026-11-27)
 - [docs/SCHEDULER_CONSOLIDATION_2026-10-20.md](../docs/SCHEDULER_CONSOLIDATION_2026-10-20.md) — 스케줄러 통합·운영 기준 (2026-10-20)
 - [docs/SECURITY_PENTEST_2026-11-07.md](../docs/SECURITY_PENTEST_2026-11-07.md) — 웹 모의진단 기록 (2026-11-07)
 - [docs/SERVICE_MAP.md](../docs/SERVICE_MAP.md) — 9Pay 서비스 지도
-- [docs/SHORT_MA_COMPARE_2026-10-10.md](../docs/SHORT_MA_COMPARE_2026-10-10.md) — 단기이평 돌파형 개선안 비교 보고서 (1차, 2026-10-10)
+- [docs/stock-search/studies/SHORT_MA_COMPARE_2026-10-10.md](stock-search/studies/SHORT_MA_COMPARE_2026-10-10.md) — 단기이평 돌파형 개선안 비교 보고서 (1차, 2026-10-10)
 - [docs/SITE_INTERACTIONS.md](../docs/SITE_INTERACTIONS.md) — 공통 포인터와 뉴스 캐러셀
 - [docs/SITE_PERFORMANCE_2026-10-29.md](../docs/SITE_PERFORMANCE_2026-10-29.md) — 사이트 속도 점검 — 2026-10-29
 - [docs/SITE_SECTORS.md](../docs/SITE_SECTORS.md) — 사이트 공통 업종 분류
 - [docs/SITE_SECTOR_VERIFICATION.md](../docs/SITE_SECTOR_VERIFICATION.md) — 전 종목 섹터 근거 대조 — 2026-12-06
 - [docs/SKIN_HTML_PENDING.md](../docs/SKIN_HTML_PENDING.md) — skin.html 미반영 항목
 - [docs/SOURCE_CODE_SPEC.md](../docs/SOURCE_CODE_SPEC.md) — 9Pay 증권 소스코드 정의서
-- [docs/SPRING_INDEX_CONCEPT_2026-11-19.md](../docs/SPRING_INDEX_CONCEPT_2026-11-19.md) — 스프링 지수 (Coil → Ignition) — 신규 지표 컨셉 (2026-11-19, 초안)
+- [docs/stock-search/studies/SPRING_INDEX_CONCEPT_2026-11-19.md](stock-search/studies/SPRING_INDEX_CONCEPT_2026-11-19.md) — 스프링 지수 (Coil → Ignition) — 신규 지표 컨셉 (2026-11-19, 초안)
 - [docs/SUPPLY_TRACE_CHART_2026-10-19.md](../docs/SUPPLY_TRACE_CHART_2026-10-19.md) — 수급 흔적 차트 개편 — 2026-10-19
-- [docs/SUPPORT_BREAKOUT_SHADOW_2026-11-26.md](../docs/SUPPORT_BREAKOUT_SHADOW_2026-11-26.md) — 지지 방어·거래량 재폭발·전일 고가 돌파 단타 — 장중 그림자 기록 (2026-11-26)
+- [docs/stock-search/scanner/SUPPORT_BREAKOUT_SHADOW_2026-11-26.md](stock-search/scanner/SUPPORT_BREAKOUT_SHADOW_2026-11-26.md) — 지지 방어·거래량 재폭발·전일 고가 돌파 단타 — 장중 그림자 기록 (2026-11-26)
 - [docs/TISTORY_EMERGENCY_MIGRATION.md](../docs/TISTORY_EMERGENCY_MIGRATION.md) — 티스토리 운영 중단 비상 이전 계획
 - [docs/UI_GUIDE.md](../docs/UI_GUIDE.md) — 9Pay UI 가이드
 - [docs/US_ANALYSIS_REVIEW_2026-10-20.md](../docs/US_ANALYSIS_REVIEW_2026-10-20.md) — 미국 애널리스트·내부자 공시·전체화면 수정
@@ -143,34 +150,34 @@
 ## 연구·검증
 
 - [docs/AUTO_WAVE_VALIDATION_2026-10-13.md](../docs/AUTO_WAVE_VALIDATION_2026-10-13.md) — 자동 파동(대·중·소) 전면 검증 보고 (2026-10-13)
-- [docs/BREAKOUT_REST_STUDY_2026-12-11.md](../docs/BREAKOUT_REST_STUDY_2026-12-11.md) — 거래량 폭발 → 조용한 쉼 → 재돌파(B형) 검증 (2026-12-11 KST)
+- [docs/stock-search/studies/BREAKOUT_REST_STUDY_2026-12-11.md](stock-search/studies/BREAKOUT_REST_STUDY_2026-12-11.md) — 거래량 폭발 → 조용한 쉼 → 재돌파(B형) 검증 (2026-12-11 KST)
 - [docs/CHART_FLOW_VALIDATION_2026-12-17.md](../docs/CHART_FLOW_VALIDATION_2026-12-17.md) — 종목분석 차트 흐름 분류 — chart-flow-v1
-- [docs/CLOSING_BET_COMBO_STUDY_2026-11-27.md](../docs/CLOSING_BET_COMBO_STUDY_2026-11-27.md) — 종가배팅 검색식 "좋은 조건만 뽑기" 구간 분할 검증 v2 (2026-11-27)
-- [docs/CLOSING_BET_FORMULA_STUDY_2026-11-27.md](../docs/CLOSING_BET_FORMULA_STUDY_2026-11-27.md) — 「누구나 따라할 수 있는 종가배팅&스윙 검색식」 일봉 검증 사전 판정 기준 (2026-11-27)
-- [docs/EDGE_FACTOR_STUDY_2026-11-13.md](../docs/EDGE_FACTOR_STUDY_2026-11-13.md) — 상승 전 선행 특성 연구 — 가격 지표 vs 수급, "숫자 1~2개" (2026-11-13)
-- [docs/ENTRY_TIMING_STUDY_2026-12-09.md](../docs/ENTRY_TIMING_STUDY_2026-12-09.md) — 사전 스캔 후보 장중 진입 타이밍 검증 (2026-12-09)
-- [docs/EXIT_STRATEGY_STUDY_2026-10-18.md](../docs/EXIT_STRATEGY_STUDY_2026-10-18.md) — 시가 중심 매도 전략 재검증 — A(현재 엔진)·B(시초 가격 구조)·C(ATR) (2026-10-18)
+- [docs/stock-search/studies/CLOSING_BET_COMBO_STUDY_2026-11-27.md](stock-search/studies/CLOSING_BET_COMBO_STUDY_2026-11-27.md) — 종가배팅 검색식 "좋은 조건만 뽑기" 구간 분할 검증 v2 (2026-11-27)
+- [docs/stock-search/studies/CLOSING_BET_FORMULA_STUDY_2026-11-27.md](stock-search/studies/CLOSING_BET_FORMULA_STUDY_2026-11-27.md) — 「누구나 따라할 수 있는 종가배팅&스윙 검색식」 일봉 검증 사전 판정 기준 (2026-11-27)
+- [docs/stock-search/studies/EDGE_FACTOR_STUDY_2026-11-13.md](stock-search/studies/EDGE_FACTOR_STUDY_2026-11-13.md) — 상승 전 선행 특성 연구 — 가격 지표 vs 수급, "숫자 1~2개" (2026-11-13)
+- [docs/stock-search/studies/ENTRY_TIMING_STUDY_2026-12-09.md](stock-search/studies/ENTRY_TIMING_STUDY_2026-12-09.md) — 사전 스캔 후보 장중 진입 타이밍 검증 (2026-12-09)
+- [docs/stock-search/studies/EXIT_STRATEGY_STUDY_2026-10-18.md](stock-search/studies/EXIT_STRATEGY_STUDY_2026-10-18.md) — 시가 중심 매도 전략 재검증 — A(현재 엔진)·B(시초 가격 구조)·C(ATR) (2026-10-18)
 - [docs/HOUR_DIRECTION_VALIDATION.md](../docs/HOUR_DIRECTION_VALIDATION.md) — 1시간 방향 v6 전진 성과 검증
-- [docs/INVERTED_HAMMER_EXIT_STUDY_2026-10-19.md](../docs/INVERTED_HAMMER_EXIT_STUDY_2026-10-19.md) — 역망치 매집 · 224일선 위 세력 탈출 · 고점 무거래량 일봉 검증 (2026-10-19, 연구용, 도입 근거 없음)
-- [docs/KIS_DEFAULT_STRATEGIES_STUDY_2026-11-27.md](../docs/KIS_DEFAULT_STRATEGIES_STUDY_2026-11-27.md) — KIS Strategy Builder 기본 전략 일봉 백테스트 (2026-11-27)
-- [docs/KIS_DEFAULT_STRATEGIES_V2_STUDY_2026-11-27.md](../docs/KIS_DEFAULT_STRATEGIES_V2_STUDY_2026-11-27.md) — KIS 기본 전략 v2 — 시장 필터·청산 비교·분봉 선터치 (2026-11-27)
-- [docs/MA256_BACKTEST_2026-10-17.md](../docs/MA256_BACKTEST_2026-10-17.md) — 256 기법(5·20·60일선) 백테스트 (2026-10-17, 연구용)
-- [docs/NINEPAY_DAYTRADE_VALIDATION_2026-11-20.md](../docs/NINEPAY_DAYTRADE_VALIDATION_2026-11-20.md) — 9Pay 단타 검증 (2026-11-20 KST 설계, 사용자 지시 "진행해")
-- [docs/ODORI_STUDY_2026-12-02.md](../docs/ODORI_STUDY_2026-12-02.md) — 오돌이·옆배열 돌파·상승장 강세 검증과 승격 (2026-12-02)
-- [docs/OPEN_VOLUME_ABSORPTION_STUDY_2026-10-18.md](../docs/OPEN_VOLUME_ABSORPTION_STUDY_2026-10-18.md) — 시초 거래량 급증 · 매물 흡수 · 분배 위험 연구 (2026-10-18)
-- [docs/RALLY_ANATOMY_STUDY_2026-11-19.md](../docs/RALLY_ANATOMY_STUDY_2026-11-19.md) — 상승 구간 해부 — 오른 구간에서 공통 분모 찾기 (2026-11-19, 설계·1단계)
-- [docs/SCANNER_ALGO_STUDY_2026-12-09.md](../docs/SCANNER_ALGO_STUDY_2026-12-09.md) — 검색기 알고리즘 2단계 — 사용자 규칙 반영 전수 탐색 (2026-12-09)
-- [docs/SCANNER_GRID_STUDY_2026-12-09.md](../docs/SCANNER_GRID_STUDY_2026-12-09.md) — 전 검색기 전수 조합 탐색 (2026-12-09)
-- [docs/SECTOR_CYCLE_STUDY_2026-11-29.md](../docs/SECTOR_CYCLE_STUDY_2026-11-29.md) — 섹터 상승 → 하락까지 걸린 시간 · 외국인 매집 시점 · 뉴스 시점 (2026-11-29, 연구 전용)
-- [docs/SIGNAL_BACKTEST_2026-10-04.md](../docs/SIGNAL_BACKTEST_2026-10-04.md) — 차트검색기 8종 수익률 백테스트 (2026-10-04)
-- [docs/SIGNAL_FORWARD_MINUTE_STUDY_2026-11-26.md](../docs/SIGNAL_FORWARD_MINUTE_STUDY_2026-11-26.md) — 실시간 신호 기준 단타 분봉 전진 검증 사전 판정 기준 (2026-11-26)
-- [docs/SUPPORT_BREAKOUT_MINUTE_STUDY_2026-11-26.md](../docs/SUPPORT_BREAKOUT_MINUTE_STUDY_2026-11-26.md) — 지지 돌파 단타 — 분봉 백테스트 사전 판정 기준 (2026-11-26)
-- [docs/SUPPORT_HORIZONTAL_MINUTE_STUDY_2026-11-26.md](../docs/SUPPORT_HORIZONTAL_MINUTE_STUDY_2026-11-26.md) — 수평 지지선 진입 분봉 백테스트 v2 사전 판정 기준 (2026-11-26)
-- [docs/SUPPORT_PULLBACK_MINUTE_STUDY_2026-11-26.md](../docs/SUPPORT_PULLBACK_MINUTE_STUDY_2026-11-26.md) — 지지선 근처 진입 분봉 백테스트 사전 판정 기준 (2026-11-26)
-- [docs/SURGE_PRECURSOR_STUDY_2026-10-18.md](../docs/SURGE_PRECURSOR_STUDY_2026-10-18.md) — 급등 직전 패턴·이상치 감별 연구 (2026-10-18)
-- [docs/TOP_GAINERS_COMMON_STUDY_2026-11-27.md](../docs/TOP_GAINERS_COMMON_STUDY_2026-11-27.md) — 일별 상승률 TOP30 공통점 연구 (2026-11-27)
+- [docs/stock-search/studies/INVERTED_HAMMER_EXIT_STUDY_2026-10-19.md](stock-search/studies/INVERTED_HAMMER_EXIT_STUDY_2026-10-19.md) — 역망치 매집 · 224일선 위 세력 탈출 · 고점 무거래량 일봉 검증 (2026-10-19, 연구용, 도입 근거 없음)
+- [docs/stock-search/studies/KIS_DEFAULT_STRATEGIES_STUDY_2026-11-27.md](stock-search/studies/KIS_DEFAULT_STRATEGIES_STUDY_2026-11-27.md) — KIS Strategy Builder 기본 전략 일봉 백테스트 (2026-11-27)
+- [docs/stock-search/studies/KIS_DEFAULT_STRATEGIES_V2_STUDY_2026-11-27.md](stock-search/studies/KIS_DEFAULT_STRATEGIES_V2_STUDY_2026-11-27.md) — KIS 기본 전략 v2 — 시장 필터·청산 비교·분봉 선터치 (2026-11-27)
+- [docs/stock-search/studies/MA256_BACKTEST_2026-10-17.md](stock-search/studies/MA256_BACKTEST_2026-10-17.md) — 256 기법(5·20·60일선) 백테스트 (2026-10-17, 연구용)
+- [docs/stock-search/studies/NINEPAY_DAYTRADE_VALIDATION_2026-11-20.md](stock-search/studies/NINEPAY_DAYTRADE_VALIDATION_2026-11-20.md) — 9Pay 단타 검증 (2026-11-20 KST 설계, 사용자 지시 "진행해")
+- [docs/stock-search/studies/ODORI_STUDY_2026-12-02.md](stock-search/studies/ODORI_STUDY_2026-12-02.md) — 오돌이·옆배열 돌파·상승장 강세 검증과 승격 (2026-12-02)
+- [docs/stock-search/studies/OPEN_VOLUME_ABSORPTION_STUDY_2026-10-18.md](stock-search/studies/OPEN_VOLUME_ABSORPTION_STUDY_2026-10-18.md) — 시초 거래량 급증 · 매물 흡수 · 분배 위험 연구 (2026-10-18)
+- [docs/stock-search/studies/RALLY_ANATOMY_STUDY_2026-11-19.md](stock-search/studies/RALLY_ANATOMY_STUDY_2026-11-19.md) — 상승 구간 해부 — 오른 구간에서 공통 분모 찾기 (2026-11-19, 설계·1단계)
+- [docs/stock-search/studies/SCANNER_ALGO_STUDY_2026-12-09.md](stock-search/studies/SCANNER_ALGO_STUDY_2026-12-09.md) — 검색기 알고리즘 2단계 — 사용자 규칙 반영 전수 탐색 (2026-12-09)
+- [docs/stock-search/studies/SCANNER_GRID_STUDY_2026-12-09.md](stock-search/studies/SCANNER_GRID_STUDY_2026-12-09.md) — 전 검색기 전수 조합 탐색 (2026-12-09)
+- [docs/stock-search/studies/SECTOR_CYCLE_STUDY_2026-11-29.md](stock-search/studies/SECTOR_CYCLE_STUDY_2026-11-29.md) — 섹터 상승 → 하락까지 걸린 시간 · 외국인 매집 시점 · 뉴스 시점 (2026-11-29, 연구 전용)
+- [docs/stock-search/studies/SIGNAL_BACKTEST_2026-10-04.md](stock-search/studies/SIGNAL_BACKTEST_2026-10-04.md) — 차트검색기 8종 수익률 백테스트 (2026-10-04)
+- [docs/stock-search/studies/SIGNAL_FORWARD_MINUTE_STUDY_2026-11-26.md](stock-search/studies/SIGNAL_FORWARD_MINUTE_STUDY_2026-11-26.md) — 실시간 신호 기준 단타 분봉 전진 검증 사전 판정 기준 (2026-11-26)
+- [docs/stock-search/studies/SUPPORT_BREAKOUT_MINUTE_STUDY_2026-11-26.md](stock-search/studies/SUPPORT_BREAKOUT_MINUTE_STUDY_2026-11-26.md) — 지지 돌파 단타 — 분봉 백테스트 사전 판정 기준 (2026-11-26)
+- [docs/stock-search/studies/SUPPORT_HORIZONTAL_MINUTE_STUDY_2026-11-26.md](stock-search/studies/SUPPORT_HORIZONTAL_MINUTE_STUDY_2026-11-26.md) — 수평 지지선 진입 분봉 백테스트 v2 사전 판정 기준 (2026-11-26)
+- [docs/stock-search/studies/SUPPORT_PULLBACK_MINUTE_STUDY_2026-11-26.md](stock-search/studies/SUPPORT_PULLBACK_MINUTE_STUDY_2026-11-26.md) — 지지선 근처 진입 분봉 백테스트 사전 판정 기준 (2026-11-26)
+- [docs/stock-search/studies/SURGE_PRECURSOR_STUDY_2026-10-18.md](stock-search/studies/SURGE_PRECURSOR_STUDY_2026-10-18.md) — 급등 직전 패턴·이상치 감별 연구 (2026-10-18)
+- [docs/stock-search/studies/TOP_GAINERS_COMMON_STUDY_2026-11-27.md](stock-search/studies/TOP_GAINERS_COMMON_STUDY_2026-11-27.md) — 일별 상승률 TOP30 공통점 연구 (2026-11-27)
 - [docs/WAVE_FORECAST_VALIDATION_2026-10-14.md](../docs/WAVE_FORECAST_VALIDATION_2026-10-14.md) — 다음 파동 시나리오 검증 보고 (2026-10-14)
-- [docs/YEOKMAEGONGPA112_BACKTEST_2026-10-16.md](../docs/YEOKMAEGONGPA112_BACKTEST_2026-10-16.md) — 역매공파 112 조건 백테스트 (2026-10-16, 연구용)
+- [docs/stock-search/studies/YEOKMAEGONGPA112_BACKTEST_2026-10-16.md](stock-search/studies/YEOKMAEGONGPA112_BACKTEST_2026-10-16.md) — 역매공파 112 조건 백테스트 (2026-10-16, 연구용)
 
 ## 과거 작업 기록
 

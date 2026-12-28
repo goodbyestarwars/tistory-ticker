@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """분봉 익절/손절 선터치 연구 (연구 전용 - 2026-11-27).
 
-기준은 결과 확인 전 `docs/KIS_DEFAULT_STRATEGIES_V2_STUDY_2026-11-27.md` 3번에 고정했다.
+기준은 결과 확인 전 `docs/stock-search/studies/KIS_DEFAULT_STRATEGIES_V2_STUDY_2026-11-27.md` 3번에 고정했다.
 데이터는 이전 연구가 모은 종목일 위주의 1분봉이라 일반 종목일이 아니다(선택 편향).
 
 실행: python kis_minute_firsttouch_study.py <분봉 cache 폴더> <out.json>

@@ -10,7 +10,7 @@ Google VM 설치·검증은 비공개 `control/README.md`를 따른다. SSH/실�
 
 ## 2026-10-28 통합 PR의 운영 상태
 
-확정 UI·Shadow 증거·주문 경계 변경은 작업 브랜치/PR에만 제공한다. 공개 상태는 키움 연결·Toss 미실행·9Pay 장외/20종목 한도이며 장중 400종목 정상 수신을 입증하지 않는다. [전환·롤백과 미검증 범위](../../docs/NINEPAY_INTEGRATED_CONFIRMATION.md).
+확정 UI·Shadow 증거·주문 경계 변경은 작업 브랜치/PR에만 제공한다. 공개 상태는 키움 연결·Toss 미실행·9Pay 장외/20종목 한도이며 장중 400종목 정상 수신을 입증하지 않는다. [전환·롤백과 미검증 범위](../../docs/stock-search/scanner/NINEPAY_INTEGRATED_CONFIRMATION.md).
 
 > 이 문서는 운영 상태를 추정하거나 실거래 주문을 승인하지 않는다. 파일 해시·스위치·장부 값은 문서가 아니라 VM에서 직접 조회한다.
 

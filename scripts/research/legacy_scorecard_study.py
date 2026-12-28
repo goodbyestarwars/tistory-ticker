@@ -3,7 +3,7 @@
 
 1단계(menu_scorecard_study)의 기간·기준선·재진입 금지·E20/exit-v2를 재사용하고,
 자동매매 엔진 관문(rank_candidates)과 엔진 매도 규칙의 일봉 근사(LIVE)를 더한다.
-판정 기준: docs/SCANNER_MENU_SCORECARD_2026-11-20.md 3단계(결과 보기 전 고정).
+판정 기준: docs/stock-search/scanner/SCANNER_MENU_SCORECARD_2026-11-20.md 3단계(결과 보기 전 고정).
 실행: python legacy_scorecard_study.py <작업 폴더> <out.json> <신호.tsv> [신호.tsv ...]
 """
 import json

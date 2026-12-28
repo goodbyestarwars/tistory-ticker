@@ -13,11 +13,11 @@
 - 같은 집계를 'KOSPI 종가가 60일선 위인 날 포착분만'으로도 낸다(저장된 KOSPI 확정 종가, 새 호출 없음).
 - 결과는 `/pattern-scan`의 `shapeSelection.monitor`에 있다. 화면 표시·선정·주문은 바꾸지 않는다.
 - 대상 키: `pattern:shape-v2:<5개 메뉴>`, `pattern:pullback·doubleBottom·invHeadShoulders·maCloudBreakout·risingLows·shortTermMaBreakout·boxRangeLow·firstPullbackBreakout·longTermQuality·accumulationBar`,
-  `pattern:edge:quietLeaderPullback·rsHighResidual·surgeNextDay·gapVolumeClose·timeLagAccumulation`. 9Pay 단타는 `docs/NINEPAY_DAYTRADE_VALIDATION_2026-11-20.md`를 따른다.
+  `pattern:edge:quietLeaderPullback·rsHighResidual·surgeNextDay·gapVolumeClose·timeLagAccumulation`. 9Pay 단타는 `docs/stock-search/studies/NINEPAY_DAYTRADE_VALIDATION_2026-11-20.md`를 따른다.
 
 ## 다시 쓰는 기준 (결과 보기 전 고정, 바꾸지 않음)
 
 - exit-v2 기준으로 끝난 매매 100건 이상, PF 1.3 이상, 매매 1건 평균 +1.0% 이상(비용 차감)을
   '전체' 또는 'KOSPI 60일선 위' 중 하나에서 넘으면 자동매매에 다시 넣는 안을 사용자에게 올린다(넘은 쪽 조건 그대로).
 - 기준을 넘어도 자동으로 켜지 않는다. 실계좌 변경은 항상 별도 승인이다.
-- 한계: 추적 기록은 2026-10 이후라 표본이 작고, 한 시장 국면만 담는다. 과거 5년 성적표(`docs/SCANNER_MENU_SCORECARD_2026-11-20.md`)와 함께 본다.
+- 한계: 추적 기록은 2026-10 이후라 표본이 작고, 한 시장 국면만 담는다. 과거 5년 성적표(`docs/stock-search/scanner/SCANNER_MENU_SCORECARD_2026-11-20.md`)와 함께 본다.

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """종가배팅 검색식 부품 조합 구간 분할 검증 v2 (연구 전용, 주문·자동매매 연결 없음 - 2026-11-27).
 
-판정 기준은 결과를 보기 전에 `docs/CLOSING_BET_COMBO_STUDY_2026-11-27.md`에 고정했다.
+판정 기준은 결과를 보기 전에 `docs/stock-search/studies/CLOSING_BET_COMBO_STUDY_2026-11-27.md`에 고정했다.
 조건·청산·비용·겹침 제거는 `closing_bet_formula_study`(S)를 그대로 재사용한다.
 
 실행: python closing_bet_combo_study.py <일봉 cache 폴더> <out.json>

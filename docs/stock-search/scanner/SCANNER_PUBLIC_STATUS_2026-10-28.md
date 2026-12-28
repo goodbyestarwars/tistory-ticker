@@ -100,12 +100,12 @@ publicConfirmation SHA256
 
 | 환경 | 변경 전 | 변경 후 |
 |---|---|---|
-| PC 1440px · 밝은 화면 | [전](qa/scanner-states-2026-10-28/before-1440-light.png) | [후](qa/scanner-states-2026-10-28/after-1440-light.png) |
-| 모바일 375px · 밝은 화면 | [전](qa/scanner-states-2026-10-28/before-375-light.png) | [후](qa/scanner-states-2026-10-28/after-375-light.png) |
-| PC · 다크모드 | [전](qa/scanner-states-2026-10-28/before-1440-dark.png) | [후](qa/scanner-states-2026-10-28/after-1440-dark.png) |
-| 모바일 · 다크모드 | [전](qa/scanner-states-2026-10-28/before-375-dark.png) | [후](qa/scanner-states-2026-10-28/after-375-dark.png) |
+| PC 1440px · 밝은 화면 | [전](../../qa/scanner-states-2026-10-28/before-1440-light.png) | [후](../../qa/scanner-states-2026-10-28/after-1440-light.png) |
+| 모바일 375px · 밝은 화면 | [전](../../qa/scanner-states-2026-10-28/before-375-light.png) | [후](../../qa/scanner-states-2026-10-28/after-375-light.png) |
+| PC · 다크모드 | [전](../../qa/scanner-states-2026-10-28/before-1440-dark.png) | [후](../../qa/scanner-states-2026-10-28/after-1440-dark.png) |
+| 모바일 · 다크모드 | [전](../../qa/scanner-states-2026-10-28/before-375-dark.png) | [후](../../qa/scanner-states-2026-10-28/after-375-dark.png) |
 
-[PC 확정 0·Shadow 연구](qa/scanner-states-2026-10-28/after-1440-light-shadow.png) · [모바일 확정 0·Shadow 연구](qa/scanner-states-2026-10-28/after-375-light-shadow.png)
+[PC 확정 0·Shadow 연구](../../qa/scanner-states-2026-10-28/after-1440-light-shadow.png) · [모바일 확정 0·Shadow 연구](../../qa/scanner-states-2026-10-28/after-375-light-shadow.png)
 
 ## 변경 파일
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """「누구나 따라할 수 있는 종가배팅&스윙 검색식」 일봉 검증 (연구 전용, 주문·자동매매 연결 없음 - 2026-11-27).
 
-판정 기준은 결과를 보기 전에 `docs/CLOSING_BET_FORMULA_STUDY_2026-11-27.md`에 고정했다.
+판정 기준은 결과를 보기 전에 `docs/stock-search/studies/CLOSING_BET_FORMULA_STUDY_2026-11-27.md`에 고정했다.
 통계는 기존 `daytrade_support_breakout_minute_study`(B.stat)와 `daytrade_support_pullback_minute_study`(P.cluster_ci)를 재사용한다.
 
 실행: python closing_bet_formula_study.py <일봉 cache 폴더> <out.json>

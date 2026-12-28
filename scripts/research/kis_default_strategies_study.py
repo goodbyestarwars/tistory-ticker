@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """KIS Strategy Builder 기본 전략 10개 일봉 백테스트 (연구 전용, 주문·자동매매 연결 없음 - 2026-11-27).
 
-판정 기준은 결과를 보기 전에 `docs/KIS_DEFAULT_STRATEGIES_STUDY_2026-11-27.md`에 고정했다.
+판정 기준은 결과를 보기 전에 `docs/stock-search/studies/KIS_DEFAULT_STRATEGIES_STUDY_2026-11-27.md`에 고정했다.
 통계는 `closing_bet_formula_study`(load_px·stat_rows → B.stat, P.cluster_ci)를 재사용한다.
 
 실행: python kis_default_strategies_study.py <일봉 cache 폴더> <out.json>

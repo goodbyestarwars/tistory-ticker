@@ -5,7 +5,7 @@
 매매: 신호일 t 종가까지 보고 t+1 시가 매수, 비용 0.7%. 같은 (메뉴, 종류, 매도 규칙, 종목)은 보유 중 재진입하지 않는다.
 매도: E20(20거래일째 종가, 판정용) · exit-v1(S10/MA20/60) · exit-v2(S10/MA60/250)(참고). 계산은 exit_rule_study.simulate를 재사용한다.
 기준선: 전체 종목-일 고정 시드 5% 표본을 같은 규칙으로 산 결과.
-판정 기준은 docs/SCANNER_MENU_SCORECARD_2026-11-20.md(결과 보기 전 고정).
+판정 기준은 docs/stock-search/scanner/SCANNER_MENU_SCORECARD_2026-11-20.md(결과 보기 전 고정).
 실행: python menu_scorecard_study.py <작업 폴더> <out.json> <신호.tsv> [신호.tsv ...]
 """
 import json

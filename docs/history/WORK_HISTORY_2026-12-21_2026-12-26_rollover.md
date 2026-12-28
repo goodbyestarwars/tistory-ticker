@@ -677,7 +677,7 @@
 - 목적: 사용자 "UI 가 조금 마음에 안든다"·시안 확인 뒤 "이대로 적용". 긴 설명과 여러 줄 버튼 때문에 종목이 아래로 밀려 있었다.
 - 변경: `js/scanner-terminal.js`·`css/scanner-terminal.css`(한 줄 메뉴+후보 수, 접는 규칙 요약, 첫 종목 자동 선택, 모바일 카드 차트·버튼, 상자 한 겹), `js/pattern-scan.js`(예상 손절·익절, 차트 6개월로 열기), 공통 `NineUI.krxPrice`·`NineChartData.preferRange` 추가, `style.css` 전역 카드 목록에서 검색기 차트 제외. 호가·차트 기능과 검색 조건·주문은 그대로.
 - 검증: 12/23 실제 스캔 응답으로 PC 1440·모바일 375, 라이트·다크, 후보 0·조회 실패·자동매매 보기 확인. 검색기 테스트와 `qa_scanner_inline_chart.py` 통과. `test_us_chart_ranges.js`는 수정 전부터 실패.
-- 배포: master → Pages. 기록은 [검색기 대장](../SCANNER_CHANGELOG.md) SCN-20261224-UI.
+- 배포: master → Pages. 기록은 [검색기 대장](../stock-search/scanner/SCANNER_CHANGELOG.md) SCN-20261224-UI.
 - 후속(PR #1887 운영 확인 뒤): 가로 861~1180px는 목록 아래에 호가를 두는 두 칸으로 바꾸고, 차트 위 중복 종목 선택을 숨기되 [전체 화면]은 남겼다. 자동매매 보기에서 돌아올 때도 후보 있는 검색기를 연다.
 
 ## 2026-12-24 PC 홈 미국 모드도 요약을 종목판 위로
@@ -707,7 +707,7 @@
 
 - 목적: 사용자 지시 "모의기록 쌓아". 새 기록기를 만들지 않고 기존 추적(`pattern_tracks` → `exit_plan.track_summary` → 검색기 화면 '실제 추적')을 고쳐 쓴다.
 - 변경: `shape_scan.js`가 4개 검색기의 신호 전부(`paper`)를 기록용으로만 넘기고, `shape_scan.py`·`pattern_tracker.record_new(repeat=True)`가 추적 중 재신호도 신호일마다 남긴다. 화면 후보·다른 검색기 기록·주문은 그대로.
-- 검증·한계는 [검색기 대장](../SCANNER_CHANGELOG.md) SCN-20261224-PAPER.
+- 검증·한계는 [검색기 대장](../stock-search/scanner/SCANNER_CHANGELOG.md) SCN-20261224-PAPER.
 - 배포: master → Oracle VM 자동 배포. 실계좌·자동매매 변경 없음.
 
 ## 2026-12-24 홈 ETF '지금' 칸 정규장 표시
@@ -727,7 +727,7 @@
 
 - 목적: 사용자 지시 "일단 검색기 부터 정리하자 . 작업 해놓은걸로 교체해줘".
 - 변경: `js/pattern-scan.js` 메뉴를 단타(업종 급락 반등·낙폭과대 반등)·스윙(급락 전환)·중장기(부챗살 주도주)로. 이전 7개는 메뉴에서만 숨김(서버 계산·이력·추적 키·자동매매 신호 보존). `js/market-temp.js` 포착 현황·매수 후보도 같은 4개. `js/scanner-terminal.js` 자동매매 검색기 탭은 주도주 조용한 눌림을 계속 표시.
-- 검증·한계는 [검색기 대장](../SCANNER_CHANGELOG.md) SCN-20261224-MENU.
+- 검증·한계는 [검색기 대장](../stock-search/scanner/SCANNER_CHANGELOG.md) SCN-20261224-MENU.
 - 배포: PR #1875 `0f296826` master → Pages, 운영 화면 확인 완료. 서버 변경 없음.
 
 ## 2026-12-24 홈 PC 폭 넓힘
@@ -750,7 +750,7 @@
 - 목적: 사용자 지시 "모의 기록 시작" — 9:05~9:30에 전일 총거래량을 넘긴 종목을 평균가 눌림에서 샀다면 어땠는지 주문 없이 쌓는다.
 - 변경: `scripts/cloud-vm/volume_dip_shadow.py` 신규, `deploy_check.sh`가 20:30 분봉 수집이 끝난 뒤 하루 한 번 실행, 관리자용 읽기 API `/volume-dip-shadow`. 기존 1분봉 파일만 읽어 외부 호출·새 타이머·상시 프로세스 없음. 주문·자동매매·화면 연결 없음.
 - 검증: 연구 결과와 건별 대조 — 눌림 386건 모두 0.01%p 안 일치(+1.29%, 승률 44%). 신규 테스트 11개 통과. 하루치 실행 약 1분(nice 15).
-- 기록 시작일 2026-12-24. 규칙·한계는 [검색기 대장](../SCANNER_CHANGELOG.md) SCN-20261223-VOLDIP.
+- 기록 시작일 2026-12-24. 규칙·한계는 [검색기 대장](../stock-search/scanner/SCANNER_CHANGELOG.md) SCN-20261223-VOLDIP.
 - 배포: master → VM 자동 배포. 첫 기록은 12-24 21:30 전후 확인 필요.
 
 ## 2026-12-24 홈 PC 화면을 지수 줄 + 종목판 + 오른쪽 뉴스로 재배치
@@ -915,7 +915,7 @@
 ## 2026-12-23 단타·스윙·중장기 검색기 3종 추가
 - 목적: 사용자 지시 — 지표를 모두 대입해 단타·스윙·중장기 검색기와 익절·손절 기준을 만든다.
 - 변경: 업종 급락 반등·급락 전환·부챗살 주도주 메뉴(`js/pattern-scan.js`), 판정(`js/auto-wave.js`), 일일 스캔·매도 추적(`shape_scan.py/js`, `exit_plan.py`), 연구 스크립트. 관찰 전용이며 주문 연결 없음.
-- 근거: [3종 연구](../SCANNER_THREE_STUDY_2026-12-23.md), 대장 `SCN-20261223-THREE`.
+- 근거: [3종 연구](../stock-search/studies/SCANNER_THREE_STUDY_2026-12-23.md), 대장 `SCN-20261223-THREE`.
 - 검증: 신규 테스트와 기존 검색기 테스트 통과. 전체 테스트 실패 목록은 수정 전 master와 같음(Windows에서 못 도는 파이썬 13개 파일 제외). PC·모바일 합성 화면 확인.
 - 배포: master→Pages·Oracle. 운영 응답 확인 결과는 PR에 기록. 중장기는 최근 한 달 신호가 없어 최근 성적 미확인.
 
