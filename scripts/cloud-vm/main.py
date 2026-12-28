@@ -2511,6 +2511,12 @@ def quote(code: str = Query(..., min_length=6, max_length=6), x_api_key: str = H
                 'dstr_rt': raw.get('dstr_rt') or raw.get('free_float_ratio'),
                 'for_exh_rt': raw.get('hts_frgn_ehrt'),
             })
+            if not result['dstr_stk'] and broker_quotes.available():
+                # 2026-12-29: KIS는 유통주식수를 주지 않아 키움 값으로 채운다. 실패해도 나머지 시세는 그대로 보낸다.
+                try:
+                    result['dstr_stk'], result['dstr_rt'] = broker_quotes.share_float(code, datetime.now(timezone(timedelta(hours=9))))
+                except Exception as exc:
+                    logging.getLogger('main').warning('유통주식수 조회 실패(%s): %s', code, exc)
             return envelope(result)
         except Exception as exc:
             errors.append(exc)

@@ -29,6 +29,7 @@ _listing = {'day': '', 'rows': {}, 'stocks': set()}
 STOCK_MARKET_CODES = {'0', '2', '4', '6', '10'}   # ka10099 marketCode: 거래소·인프라·뮤추얼펀드·리츠·코스닥(ETF·ETN 제외)
 _range_lock = threading.Lock()
 _ranges = {}          # 코드 → (받은 날짜, 최고, 최저)
+_floats = {}   # 코드: (날짜, 유통주식수 천주, 유통비율 %)
 _range_queue = {}     # 코드 → 요청 날짜
 _range_worker = [False]
 
@@ -155,6 +156,24 @@ def _fill_ranges():
                 _ranges[code] = (day, high, low)
         except Exception:
             LOGGER.warning('ka10001 52-week range failed: %s', code, exc_info=True)
+
+
+def share_float(code, now):
+    """(유통주식수 천주, 유통비율 %) - KIS 현재가에는 없어 키움 ka10001 값을 종목당 하루 한 번 받는다.
+
+    우선주·ETF처럼 키움도 주지 않는 종목은 (None, None). 호출 실패는 저장하지 않아 다음 조회 때 다시 시도한다.
+    """
+    day = now.strftime('%Y%m%d')
+    cached = _floats.get(code)
+    if cached and cached[0] == day:
+        return cached[1:]
+    _wait()
+    payload = kiwoom_client.call_tr(_token(), 'ka10001', PATH, {'stk_cd': code})
+    if str(payload.get('return_code')) != '0':
+        raise RuntimeError('ka10001 return_code=%s' % payload.get('return_code'))
+    shares, ratio = _number(payload.get('dstr_stk')) or None, _number(payload.get('dstr_rt')) or None
+    _floats[code] = (day, shares, ratio)
+    return shares, ratio
 
 
 def week52(codes, now):
