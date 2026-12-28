@@ -39,8 +39,14 @@ html.dark #system-map {
 #system-map .sm-step-btns { display: flex; flex: none; gap: 6px; }
 
 #system-map .sm-stage { margin-top: 8px; }
-#system-map .sm-stage svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
-#system-map .sm-stage svg.is-tall { max-width: 460px; }
+#system-map .sm-stage svg { display: block; width: calc(100% * var(--sm-zoom, 1)); height: auto; margin: 0 auto; overflow: visible; }
+#system-map .sm-stage svg.is-tall { max-width: calc(460px * var(--sm-zoom, 1)); }
+#system-map .sm-stage { touch-action: pan-x pan-y; }
+#system-map .sm-stage.is-zoomed { overflow: auto; border: 1px solid var(--ui-border); border-radius: 12px; cursor: grab; scrollbar-width: thin; user-select: none; }
+#system-map .sm-stage.is-dragging, #system-map .sm-stage.is-dragging .sm-node { cursor: grabbing; }
+#system-map .sm-zoom { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+#system-map .sm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+#system-map .sm-zoom output { min-width: 4ch; color: var(--text-sub); font-size: 13px; font-variant-numeric: tabular-nums; text-align: center; }
 #system-map .sm-plate :is(polygon, rect) { fill: color-mix(in srgb, var(--sm-fill) 26%, transparent); stroke: var(--sm-fill); stroke-width: 1.2; stroke-dasharray: 5 4; }
 #system-map .sm-plate-name { fill: var(--sm-sub); font-family: var(--font-ui); font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--sm-halo); stroke-width: 4px; }
 #system-map .is-tall .sm-plate-name { font-size: 11.5px; }

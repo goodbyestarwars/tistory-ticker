@@ -6,7 +6,7 @@ win.window = win;
 const ctx = vm.createContext(Object.assign(win, { console, URL, Date, Intl, isFinite, setInterval, clearInterval }));
 vm.runInContext(read('js/system-health.js'), ctx);
 vm.runInContext(read('js/system-map.js'), ctx);
-const { NODES, EDGES, FLOWS, WIDE, TALL, DETAIL, buildLive, broken } = win.SystemMap._model;
+const { NODES, EDGES, FLOWS, WIDE, TALL, DETAIL, buildLive, broken, clampZoom } = win.SystemMap._model;
 
 for (const L of [WIDE, TALL]) {
   assert.deepStrictEqual(Object.keys(L.pos).sort().join(), Object.keys(NODES).sort().join(), '두 배치에 모든 블록이 있어야 한다');
@@ -44,4 +44,5 @@ assert(broken('claudeMcp', failedUnit), '보고가 멈춘 서버는 끊긴 선')
 assert(broken('apiBrowser', down), 'API가 응답하지 않으면 끊긴 선');
 assert(broken('kisHub', live), '외부 연결 멈춤은 끊긴 선');
 assert(!/�/.test(read('js/system-map.js') + read('css/system-map.css')));
+assert.deepStrictEqual([0.1, 1.25, 9, NaN].map(clampZoom), [0.5, 1.25, 3, 1], '크기는 50~300% 안에서만 바뀐다');
 console.log('구성도 검사 통과');
