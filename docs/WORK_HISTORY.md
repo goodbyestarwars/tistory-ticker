@@ -3,6 +3,24 @@
 - 변경: `css/foreign-flow.css`의 `.ff-trend-line`·`.ff-val-line`을 1.6px, 확대와 무관한 두께(`non-scaling-stroke`)로 통일. 0선·눈금선 1px과 점 크기는 그대로.
 - 검증: 운영 종목분석 화면(삼성전자)에 같은 규칙을 입혀 그래프 11개 확인. 배포: master → Pages.
 
+## 2026-12-29 순환매 강한 종목 눌림 없는 매수 검증 기록
+- 목적: 강한 종목은 눌림을 안 주니 바로 사야 한다는 사용자 의견을 실제 시세로 확인한 결론을 남긴다.
+- 변경: `docs/stock-search/RESULTS.md`. 코드·검색기 변경 없음.
+- 검증: 앞뒤 기간 분리·비교군 계산, UTF-8 검사. 배포: master 문서 반영만.
+
+## 2026-12-29 순환매 저녁 눌림 검색기 신규(일반검색기, 단타)
+- 목적: 쉬었다 다시 강해진 업종의 종목과 저녁에 걸 가격(종가 -3%)을 보여 준다(사용자 승인 "만들어"). 주문·자동매매·모의 기록과 연결하지 않는다.
+- 변경: `scripts/cloud-vm/theme_rotation_scan.py` 신설. 거래일 15:32~15:58에 하루 한 번 기존 예열 스레드가 계산하고 `/pattern-scan`의 `themeRotation`으로 내보낸다. 새 프로세스·타이머는 없고 시세는 키움 `ka10095` 약 9회다. 일봉 스캔에 합치지 않은 이유는 계산 시각과 기준일이 달라서다. `js/pattern-scan.js`·`js/scanner-terminal.js`에 메뉴, 걸 가격, 매수가 기준 손절가, 20시까지의 매수 시간 표시를 넣었다.
+- 규칙·성적: `docs/stock-search/studies/THEME_ROTATION_CLOSE_BET_2026-12-29.md`, 대장 SCN-20261229-THEME-ROTATION.
+- 정정: `docs/stock-search/RESULTS.md` 순환매 행에 빠졌던 종목 조건(상승률 20위 등)을 넣었다.
+- 검증: 새 시험 2개(Python 8건·화면), 관련 JS 시험, 서버에서 실제 시세로 읽기 전용 시험 계산(846/850종목, 4.5초). 배포: master → Pages·VM.
+- 미완료: 실제 장 마감 직후 첫 계산은 2026-12-29 15:32~15:58.
+
+## 2026-12-29 만쥬x수급단타왕 채널 규칙 검증 기록
+- 목적: 사용자가 준 유튜브 채널의 매매 규칙을 뽑아 실제 시세로 확인한 결론을 남긴다.
+- 변경: `docs/stock-search/RESULTS.md`. 코드·검색기 변경 없음.
+- 검증: 비교군·기간 분리 계산, UTF-8 검사. 미완료: 자막 596편은 유튜브 요청 제한으로 아직 못 받음. 배포: master 문서 반영만.
+
 ## 2026-12-29 급등 후 20일선 눌림 검색기 추가
 - 목적: 사용자 지시("만들어", 지지선이 깨지면 손절·아니면 보유)를 일반검색기 중장기 메뉴로 만든다.
 - 변경: `js/auto-wave.js` 판정, `shape_scan.js`·`shape_scan.py` 후보, `js/pattern-scan.js`·`js/scanner-terminal.js` 메뉴·지지선 표시, `js/market-temp.js`·`market_temp_extras.py` 포착 현황(KOSPI 60일선 아래면 관찰만). 주문·자동매매·모의 계좌 연결 없음.

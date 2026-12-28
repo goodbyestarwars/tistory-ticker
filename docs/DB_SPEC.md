@@ -26,6 +26,8 @@
 
 `supply_return_shadow.json`(`supply_return_shadow.py`, 저장소 제외, DB 아님)은 2026-12-28 신호부터 쌓는 매물대 돌파선 되돌림 모의 기록이다. `daily_prices`와 `future_chart`(KOSPI 종가)만 읽어 `records`에 `(code, signalDate)`당 1행, `peers`에 신호 날짜별 비교 종목의 상태와 수익률을 남기고, 끝난 행은 바꾸지 않는다. 주문 연결 없음.
 
+`theme_rotation_scan.json`(`theme_rotation_scan.py`, 저장소 제외, DB 아님)은 순환매 저녁 눌림의 마지막 결과 하나다. 거래일 15:32~15:58에 `daily_prices`와 키움 현재가로 계산해 덮어쓴다. 주문 연결 없음.
+
 `quiet_turn_shadow.json`(`quiet_turn_shadow.py`, 저장소 제외, DB 아님)은 2026-12-28 신호부터 쌓는 횡보 뒤 전환 모의 기록이다. `daily_prices`와 `future_chart`(KOSPI 종가)만 읽어 `records`에 `(code, signalDate)`당 1행, `peers`에 신호 날짜별 비교 종목과 기간별 평균을 남긴다. 정해진 기간 성적은 바꾸지 않는다. 주문 연결 없음.
 
 `/var/lib/minute_lab/book/<YYYYMMDD>.csv.gz`(`quiet_book_record.py`, 저장소 제외, DB 아님)은 2026-12-28부터 거래일 08:40~15:31에 1분마다 쌓는 연구 종목 868개의 KRX 호가 요약이다. 열은 `t`(받은 시각), `code`, `price`, `vol`, `value`(백만 원), `sellTot`·`buyTot`(총 잔량), `sell1`·`buy1`(1호가 잔량), `ask1`·`bid1`, `strength`(체결강도), `expPrice`·`expQty`(예상 체결), `quoteT`(호가 시각)이다. 빈칸은 못 받은 값이며 0이 아니다. 하루 요약은 `/var/lib/minute_lab/book_status.json`에 남는다. 주문 연결 없음.

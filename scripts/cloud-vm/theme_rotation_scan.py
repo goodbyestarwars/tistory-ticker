@@ -1,0 +1,243 @@
+# -*- coding: utf-8 -*-
+"""순환매 저녁 눌림 검색기(2026-12-29 사용자 승인 "만들어", 관찰 전용 - 주문·자동매매 연결 없음).
+
+정규장이 끝난 직후(15:32~15:58) 하루 한 번, 며칠 쉬었다가 오늘 다시 강해진 업종의 종목을 고르고 애프터장에서 걸 가격(종가 -3%)을 보여 준다.
+새 프로세스·타이머를 만들지 않고 main.py의 기존 예열 스레드가 refresh_due()를 부른다. 16시부터는 KRX 애프터마켓 거래가 현재가에 섞이므로 그 뒤에는 돌리지 않는다.
+시세는 기존 broker_quotes(키움 ka10095, 100종목씩 약 9회)만 쓴다. 지난 거래일 값은 저장된 일봉(daily_prices)이다.
+
+규칙(RULE_VERSION, 근거 docs/stock-search/studies/THEME_ROTATION_CLOSE_BET_2026-12-29.md):
+- 대상: 직전 20거래일 평균 거래대금 상위 850개 보통주. 업종은 사이트 세부 업종(site-sector-map의 investorDisplay)이고 4종목 이상인 업종만 본다.
+- 다시 도는 업종: 업종 평균 등락이 전체 업종 평균보다 +2%p 이상, 직전 5거래일에는 그런 날이 없고, 그 앞 15거래일에는 한 번 이상 있었다.
+- 종목: 당일 +3% 이상 +28.5% 미만, 거래대금 100억 이상이면서 다음 중 하나 - 거래대금 100억 이상 종목 중 상승률 20위 / 거래대금 15위이면서 그날 고가 쪽 마감 / 1년 고점 -1% 안.
+- 대상 종목 전체 평균이 -1.5% 이하로 무너진 날은 고르지 않는다.
+- 매수: 15:40~20:00 종가 -3% 지정가. 매도: -7% 손절, +10%를 넘으면 고점 대비 -7%, 최대 5거래일(exit-rot1).
+시세가 모자라면 0건으로 만들지 않고 실패로 남겨 다음 확인 때 다시 시도한다.
+"""
+import logging
+import os
+import threading
+from datetime import datetime, timedelta, timezone
+
+import snapshot_io
+
+KST = timezone(timedelta(hours=9))
+LOGGER = logging.getLogger('theme_rotation_scan')
+RULE_VERSION = 'theme-rotation-v1'
+KEY = 'themeRotation'
+PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'theme_rotation_scan.json')
+UNIVERSE, MIN_MEMBERS, STRONG = 850, 4, 0.02
+QUIET_DAYS, LOOKBACK_DAYS = 5, 15
+MIN_CHG, MAX_CHG, MIN_AMOUNT, MARKET_FLOOR = 0.03, 0.285, 100e8, -0.015
+TOP_CHG, TOP_AMOUNT, CLOSE_POS, NEAR_HIGH = 20, 15, 0.6, -0.01
+DIP = 0.03
+MIN_COVERAGE = 0.95
+WINDOW = ((15, 32), (15, 58))
+RETRY_SEC = 120
+EXIT = {'version': 'exit-rot1', 'stopLossPct': -7, 'stopBasis': 'low', 'stopRule': '저가가 매입가 -7%에 닿으면 매도',
+        'takeProfit': '+10%를 넘으면 매수 뒤 고점에서 -7% 밀릴 때 매도', 'maxHoldDays': 5,
+        'entry': '당일 15:40~20:00 종가 -3% 지정가', 'observationOnly': True}
+NOTE = '5일 넘게 쉬었다 오늘 다시 강해진 업종 · 당일 +3%↑ · 거래대금 100억↑'
+HORIZON_NOTE = '저녁 종가 -3% 지정가 · 손절 -7% · +10% 넘으면 고점 -7% · 최대 5거래일'
+_lock = threading.Lock()
+_last_try = [None]
+
+
+def sector_excess(changes, sectors):
+    """{업종: (전체 업종 평균과의 차이, 종목 수)}. changes는 {코드: 등락률(0.01=1%)}. 4종목 미만 업종은 뺀다."""
+    groups = {}
+    for code, value in changes.items():
+        name = sectors.get(code)
+        if name and value is not None:
+            groups.setdefault(name, []).append(max(-0.3, min(0.3, value)))
+    means = {name: (sum(v) / len(v), len(v)) for name, v in groups.items() if len(v) >= MIN_MEMBERS}
+    if not means:
+        return {}
+    market = sum(m for m, _ in means.values()) / len(means)
+    return {name: (m - market, n) for name, (m, n) in means.items()}
+
+
+def rotating_sectors(today, past, sectors):
+    """오늘 다시 도는 업종. past는 오래된 날부터 직전 거래일까지의 {코드: 등락률} 목록(최소 20일)."""
+    if len(past) < QUIET_DAYS + LOOKBACK_DAYS:
+        raise ValueError('업종 이력 부족: %d일' % len(past))
+    history = [sector_excess(day, sectors) for day in past[-(QUIET_DAYS + LOOKBACK_DAYS):]]
+    strong = lambda day, name: name in day and day[name][0] >= STRONG
+    out = {}
+    for name, (excess, count) in sector_excess(today, sectors).items():
+        if excess < STRONG or any(strong(day, name) for day in history[-QUIET_DAYS:]):
+            continue
+        ages = [i for i, day in enumerate(reversed(history), 1) if strong(day, name)]
+        if ages:
+            out[name] = {'excessPct': round(excess * 100, 2), 'members': count, 'lastStrongDaysAgo': ages[0]}
+    return out
+
+
+def select(rows, past, sectors):
+    """rows: {코드: {chg, amount, price, high, low, high250}}. 반환 (후보 목록, 다시 도는 업종, 대상 평균 등락률)."""
+    changes = {code: row['chg'] for code, row in rows.items()}
+    market = sum(changes.values()) / len(changes)
+    themes = rotating_sectors(changes, past, sectors)
+    if market <= MARKET_FLOOR:
+        return [], themes, market
+    # 상승률 순위는 대상 전체에서 매긴 뒤 거래대금 조건을 본다(연구와 같은 순서).
+    by_chg = {c: i for i, c in enumerate(sorted(rows, key=lambda c: (-rows[c]['chg'], c)), 1)}
+    by_amount = {c: i for i, c in enumerate(sorted(rows, key=lambda c: (-rows[c]['amount'], c)), 1)}
+    order = {}
+    for code in sorted(rows, key=lambda c: (-rows[c]['chg'], c)):
+        order.setdefault(sectors.get(code), []).append(code)
+    picks = []
+    for code, row in rows.items():
+        name = sectors.get(code)
+        if name not in themes or not MIN_CHG <= row['chg'] < MAX_CHG or row['amount'] < MIN_AMOUNT:
+            continue
+        spread = row['high'] - row['low']
+        position = (row['price'] - row['low']) / spread if spread > 0 else 0
+        why = []
+        if by_chg[code] <= TOP_CHG:
+            why.append('상승률 %d위' % by_chg[code])
+        if by_amount[code] <= TOP_AMOUNT and position > CLOSE_POS:
+            why.append('거래대금 %d위' % by_amount[code])
+        if row.get('high250') and row['price'] / max(row['high250'], row['high']) - 1 >= NEAR_HIGH:
+            why.append('1년 고점 근처')
+        if why:
+            picks.append({'code': code, 'sector': name, 'rank': order[name].index(code) + 1, 'why': why})
+    picks.sort(key=lambda p: (p['rank'], -rows[p['code']]['chg'], p['code']))
+    return picks, themes, market
+
+
+def sector_map():
+    import industry_classification
+    out = {}
+    for code, row in industry_classification.load_map().items():
+        out[code] = (row.get('investorDisplay') or {}).get('subsector') or row.get('industry')
+    return out
+
+
+def load_history(conn, before, days=QUIET_DAYS + LOOKBACK_DAYS):
+    """before 전날까지의 (거래일 목록, {코드: [종가…]}, {코드: 20일 평균 거래대금}). 그날 거래가 없던 값은 None."""
+    dates = [r[0] for r in conn.execute('SELECT date FROM daily_prices WHERE date<? GROUP BY date HAVING COUNT(*)>=1000 ORDER BY date DESC LIMIT ?',
+                                        (before, days + 1))][::-1]
+    if len(dates) < days + 1:
+        raise ValueError('저장 일봉 부족: %d일' % len(dates))
+    index = {d: i for i, d in enumerate(dates)}
+    closes, value = {}, {}
+    for code, date, close, volume in conn.execute('SELECT code,date,close,volume FROM daily_prices WHERE date>=? AND date<?', (dates[0], before)):
+        i = index.get(date)
+        if i is None or not close or not volume:
+            continue
+        closes.setdefault(code, [None] * len(dates))[i] = close
+        if i > len(dates) - 21:
+            value[code] = value.get(code, 0) + close * volume / 20
+    return dates, closes, value
+
+
+def past_changes(closes, codes, count):
+    """날짜별 {코드: 등락률}. ±31%를 넘는 값은 권리락·병합으로 보고 뺀다."""
+    out = []
+    for i in range(1, count):
+        day = {}
+        for code in codes:
+            row = closes.get(code)
+            if row and row[i] and row[i - 1] and abs(row[i] / row[i - 1] - 1) <= 0.31:
+                day[code] = row[i] / row[i - 1] - 1
+        out.append(day)
+    return out
+
+
+def universe(value, allowed):
+    codes = [c for c in value if c in allowed]
+    return sorted(codes, key=lambda c: (-value[c], c))[:UNIVERSE]
+
+
+def quote_rows(raws, today):
+    """ka10095 원본 → 계산 입력. 거래대금(trde_prica)은 백만원 단위다. 오늘(dt) 거래가 없는 종목은 뺀다."""
+    import broker_quotes
+    out = {}
+    for raw in raws:
+        base = broker_quotes.base_row(raw)
+        number = lambda key: abs(broker_quotes._number(raw.get(key)) or 0)
+        if not base or str(raw.get('dt') or '') != today.replace('-', '') or not base['volume'] or not number('high_pric') or not number('low_pric'):
+            continue
+        out[base['code']] = {'name': base['name'], 'price': base['price'], 'chg': base['changeRate'] / 100, 'amount': number('trde_prica') * 1e6,
+                             'high': number('high_pric'), 'low': number('low_pric')}
+    return out
+
+
+def build_item(pick, row, theme, bars, today, at):
+    text = '%s 업종 평균이 시장보다 +%.1f%%p · %d거래일 만에 다시 강함 · 업종 안 상승률 %d위 · %s' % (
+        pick['sector'], theme['excessPct'], theme['lastStrongDaysAgo'], pick['rank'], ' · '.join(pick['why']))
+    info = {'key': KEY, 'group': KEY, 'label': '순환매 저녁 눌림', 'horizon': '최대 5거래일', 'note': NOTE}
+    reasons = [NOTE, text, HORIZON_NOTE]
+    detail = {'status': 'SHAPE_PROMOTED', 'shapeLabel': info['label'], 'observationOnly': True, 'orderAuthorized': False,
+              'selectionVersion': 'shape-selection-v1', 'strategyVersion': RULE_VERSION, 'listKind': 'primary', 'edgeOnly': False,
+              'promotedEdge': True, 'stage': 'trigger', 'horizonNote': HORIZON_NOTE, 'edgeSignals': [info],
+              'signal': {'date': today, 'price': row['price']}, 'score': 90 - min(pick['rank'], 9), 'reasons': reasons,
+              'interpretation': info['label'] + ' · 관찰 후보(관찰 전용, 주문 신호 아님)', 'exitPlan': EXIT, 'scanned_at': at,
+              KEY: dict(theme, sector=pick['sector'], rank=pick['rank'], limitPct=-DIP * 100)}
+    chart = [{'date': b[0], 'close': b[1]} for b in bars[-19:]] + [{'date': today, 'close': row['price']}]
+    return {'code': pick['code'], 'name': row['name'], 'price': row['price'], 'changeRate': round(row['chg'] * 100, 2), 'date': today,
+            'score': detail['score'], 'edgeRank': 0, 'reasons': reasons, 'interpretation': detail['interpretation'], 'patternDetail': detail,
+            'miniChart': chart, 'scannedAt': at, 'lastObservedAt': at, 'dataAsOf': today}
+
+
+def scan(conn, now, fetch=None, allowed=None, sectors=None):
+    import broker_quotes
+    today = now.strftime('%Y-%m-%d')
+    if allowed is None:
+        allowed = {c for c in broker_quotes.listed_stocks() if c.endswith('0')}   # 끝자리 0 = 보통주
+    if not allowed:
+        raise RuntimeError('상장 종목 목록 없음')
+    dates, closes, value = load_history(conn, today)
+    codes = universe(value, allowed)
+    sectors = sectors or sector_map()
+    rows = quote_rows((fetch or broker_quotes._raw)(codes), today)
+    if len(rows) < len(codes) * MIN_COVERAGE:
+        raise RuntimeError('시세 부족: %d/%d' % (len(rows), len(codes)))
+    for code, row in rows.items():
+        if row['amount'] >= MIN_AMOUNT and row['chg'] >= MIN_CHG:
+            found = conn.execute('SELECT MAX(high) FROM (SELECT high FROM daily_prices WHERE code=? AND date<? ORDER BY date DESC LIMIT 250)', (code, today)).fetchone()
+            row['high250'] = found[0] if found else None
+    picks, themes, market = select(rows, past_changes(closes, codes, len(dates)), sectors)
+    at = now.astimezone(timezone.utc).isoformat()
+    items = [build_item(p, rows[p['code']], themes[p['sector']],
+                        [(d, c) for d, c in zip(dates, closes.get(p['code']) or []) if c], today, at) for p in picks]
+    return {'version': RULE_VERSION, 'status': 'ok', 'orderAuthorized': False, 'dataDate': today, 'scannedAt': at, 'items': items,
+            'themes': [dict(v, sector=k) for k, v in sorted(themes.items(), key=lambda kv: -kv[1]['excessPct'])],
+            'marketPct': round(market * 100, 2), 'marketBlocked': market <= MARKET_FLOOR,
+            'coverage': {'universe': len(codes), 'quoted': len(rows), 'previousDate': dates[-1]}}
+
+
+def load(path=None):
+    import json
+    try:
+        with open(path or PATH, encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return data if data.get('version') == RULE_VERSION and data.get('status') == 'ok' else None
+
+
+def refresh_due(now=None):
+    """기존 예열 스레드가 주기적으로 부른다. 거래일 15:32~15:58에 오늘 결과가 없을 때만 한 번 계산한다. 새로 저장했으면 True."""
+    import market_calendar
+    now = now or datetime.now(KST)
+    if not WINDOW[0] <= (now.hour, now.minute) <= WINDOW[1] or not market_calendar.is_kr_trading_day(now):
+        return False
+    with _lock:
+        if (load() or {}).get('dataDate') == now.strftime('%Y-%m-%d'):
+            return False
+        if _last_try[0] and (now - _last_try[0]).total_seconds() < RETRY_SEC:
+            return False
+        _last_try[0] = now
+        import broker_quotes
+        import db_schema
+        if not broker_quotes.available():
+            raise RuntimeError('키움 시세 사용 불가')
+        conn = db_schema.get_conn()
+        try:
+            snapshot = scan(conn, now)
+        finally:
+            conn.close()
+        snapshot_io.atomic_json(PATH, snapshot)
+        LOGGER.info('순환매 저녁 눌림: 업종 %d · 종목 %d', len(snapshot['themes']), len(snapshot['items']))
+        return True

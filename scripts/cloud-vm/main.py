@@ -102,6 +102,7 @@ import index_daily_history
 import realtime_quotes
 import toss_ws_hub
 import theme_flow
+import theme_rotation_scan
 import money_picks
 import volume_profile_collector
 import scan_forward
@@ -3497,6 +3498,12 @@ def _warm_us_symbol_list():
 def _start_daily_scan_warmer():
     def run():
         while True:
+            try:
+                # 2026-12-29 순환매 저녁 눌림: 거래일 15:32~15:58에 하루 한 번. 새 결과가 나오면 /pattern-scan 응답을 다시 만든다.
+                if theme_rotation_scan.refresh_due():
+                    _daily_scan_response_cache.pop('pattern_scan', None)
+            except Exception:
+                logging.getLogger('main').exception('순환매 저녁 눌림 계산 실패: 2분 뒤 재시도')
             _warm_daily_scan_responses()
             try:
                 earnings_calendar.refresh_due()
@@ -3602,6 +3609,8 @@ def _build_pattern_scan():
             'volumeBreakout': volume_accumulation.merge_lists(patterns.get('accumulationBar') or [], patterns.get('volumeBreakout') or []),
         },
         'volumeBreakoutScannedAt': data.get('volumeBreakoutScannedAt'),
+        # 2026-12-29 순환매 저녁 눌림: 장 마감 직후 따로 계산해 기준일·시각이 일봉 스캔과 다르다(관찰 전용).
+        'themeRotation': theme_rotation_scan.load(),
         # 2026-10-15: 각도기·공파산은 일봉 배치가 끝난 뒤 직렬 실행돼 완료 시각이 다르다.
         'angleMomentumScannedAt': data.get('angleMomentumScannedAt'),
         'gongpasanScannedAt': data.get('gongpasanScannedAt'),

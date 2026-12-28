@@ -69,6 +69,7 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
 #pattern-scan.st-terminal .st-list > .ps-scan-base, #pattern-scan.st-terminal .st-list .ps-scan-info { display: none; }
 #pattern-scan.st-terminal .st-list .ps-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #pattern-scan.st-terminal .st-list .ps-levels > div { min-width: 0; padding: 7px 10px; border-radius: var(--ui-radius-inner, 9px); background: var(--ui-panel-surface, #FAF8F3); }
+#pattern-scan.st-terminal .st-list .ps-levels > .is-buy { grid-column: 1 / -1; }
 #pattern-scan.st-terminal .st-list .ps-levels small { display: block; font-size: 12px; line-height: 1.4; color: var(--ui-muted, #656A75); }
 #pattern-scan.st-terminal .st-list .ps-levels b { font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 #pattern-scan.st-terminal .st-list .ps-pick-facts { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ui-muted, #656A75); }
