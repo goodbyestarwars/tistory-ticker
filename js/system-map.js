@@ -181,9 +181,19 @@
     var info = state.live[id] || {};
     return '<g class="sm-node sm-k-' + n.kind + '" data-node="' + id + '" tabindex="0" role="button" aria-label="' + esc(n.name) + ' 상태 보기">'
       + '<rect class="sm-hit" x="' + (x - w - 8) + '" y="' + (y - h - d - 8) + '" width="' + (w * 2 + 16) + '" height="' + (h + d * 2 + L.font * 2.6 + 14) + '" rx="10"/>'
-      + out + (cls(info.state) === 'none' ? '' : '<circle class="sm-dot sm-s-' + cls(info.state) + '" cx="' + (x + w * 0.78) + '" cy="' + (y - h - d * 0.62) + '" r="' + Math.max(4.5, s * 0.13) + '"/>')
+      + out + (cls(info.state) === 'none' ? '' : mark(cls(info.state), x + w * 0.78, y - h - d * 0.62, Math.max(4.5, s * 0.13)))
       + '<text class="sm-name" x="' + x + '" y="' + ly + '" text-anchor="middle">' + esc(n.name) + '</text>'
       + '<text class="sm-metric" x="' + x + '" y="' + (ly + L.font + 2) + '" text-anchor="middle">' + esc(info.metric || '') + '</text></g>';
+  }
+  // 상태 표시. 색만으로 구분하지 않도록 주의는 세모, 오류는 별표, 나머지는 동그라미다(2026-12-29 사용자 요청). 블록과 아래 범례가 함께 쓴다.
+  function mark(k, x, y, r) {
+    if (k !== 'warn' && k !== 'bad') return '<circle class="sm-dot sm-s-' + k + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
+    var n = k === 'warn' ? 3 : 10, points = [];
+    for (var i = 0; i < n; i += 1) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n, q = r * (k === 'warn' ? 1.45 : i % 2 ? 0.68 : 1.55);
+      points.push((x + q * Math.cos(a)).toFixed(1) + ',' + (y + (k === 'warn' ? r * 0.25 : 0) + q * Math.sin(a)).toFixed(1));
+    }
+    return '<polygon class="sm-dot sm-s-' + k + '" points="' + points.join(' ') + '"/>';
   }
   function edgeActive(id) {
     var flow = current();
@@ -355,7 +365,7 @@
     draw(root); renderNode(root); renderLinks(root); renderApis(root);
     var c = { ok: 0, warn: 0, bad: 0, info: 0, unknown: 0, none: 0 };
     Object.keys(NODES).forEach(function (id) { var k = cls(state.live[id].state); c[k]++; });
-    root.querySelector('[data-sm-sum]').innerHTML = [['ok', '정상'], ['warn', '지연·주의'], ['bad', '멈춤·오류'], ['info', '대기']].concat(c.unknown ? [['unknown', '미확인']] : []).map(function (x) { return '<span><i class="sm-key sm-s-' + x[0] + '"></i>' + x[1] + ' <b>' + c[x[0]] + '</b></span>'; }).join('')
+    root.querySelector('[data-sm-sum]').innerHTML = [['ok', '정상'], ['warn', '지연·주의'], ['bad', '멈춤·오류'], ['info', '대기']].concat(c.unknown ? [['unknown', '미확인']] : []).map(function (x) { return '<span><svg class="sm-mark" viewBox="0 0 16 16" aria-hidden="true">' + mark(x[0], 8, 8, x[0] === 'warn' || x[0] === 'bad' ? 5 : 6) + '</svg>' + x[1] + ' <b>' + c[x[0]] + '</b></span>'; }).join('')
       + '<span title="연결 구조만 보여 주는 곳입니다. 고장이라는 뜻이 아닙니다.">불 없음 = 점검하지 않는 곳 <b>' + c.none + '</b></span>';
   }
   function shell(root) {
