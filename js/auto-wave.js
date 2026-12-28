@@ -1543,7 +1543,52 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  // 2026-12-29 사용자 지시("만들어"): 바닥 수렴 전환(중장기, 일반검색기). 근거 docs/stock-search/studies/CONVERGE_TURN_STUDY_2026-12-29.md.
+  //  고점은 내려오고 바닥은 평평한 수렴(전날까지 45봉 또는 60봉) 안에서, 윗선을 뚫기 전 거래량이 조용할 때 10봉 기울기가 처음 위로 돌아선 날.
+  //  선은 로그 가격 꼭짓점의 회귀선이다. 같은 모양이 90봉 이상으로도 잡히면 제외한다(연구가 가장 긴 길이로 셌다). 닫힌 일봉만 쓴다. 주문 의미 없음.
+  //  거래가 마르는 자리라 20일 평균 거래대금은 10억원부터 본다(30억원으로 올리면 성적이 기준 아래로 떨어졌다).
+  function pivotLine(y,a,b,k,sg){
+    var n=0,sx=0,sy=0,sxx=0,sxy=0;
+    for(var i=a+k;i<b-k;i++){
+      var v=y[i]*sg,ok=true;
+      for(var j=1;j<=k;j++)if(y[i-j]*sg>v || y[i+j]*sg>v){ok=false;break;}
+      if(ok){var x=i-a;n++;sx+=x;sy+=y[i];sxx+=x*x;sxy+=x*y[i];}
+    }
+    var d=n*sxx-sx*sx;if(n<2 || d<=0)return null;
+    var m=(n*sxy-sx*sy)/d;return {m:m,b:(sy-m*sx)/n};
+  }
+  function convergeTurnOf(bars) {
+    var out={version:'converge-turn-v1',hit:null},N=Array.isArray(bars)?bars.length:0,t=N-1,i;
+    if(N<66 || !(bars[t].close>=1000) || avgAmount20(bars)<1e9)return out;
+    var h=[],l=[],c=[],vol=0;
+    for(i=0;i<N;i++){h.push(Math.log(bars[i].high));l.push(Math.log(bars[i].low));c.push(Math.log(bars[i].close));}
+    for(i=t-20;i<t;i++)vol+=bars[i].volume;vol/=20;
+    if(!(vol>0 && bars[t].volume<vol*1.5))return out;
+    function slope(end,len){var s=0;for(var q=0;q<len;q++)s+=(q-(len-1)/2)*c[end-len+1+q];return s;}
+    if(!(slope(t,10)>0 && slope(t-1,10)<=0 && slope(t-10,20)<0))return out;
+    var lengths=[250,180,120,90,60,45];
+    for(var q=0;q<lengths.length;q++){
+      var n=lengths[q],a=t-n;if(a<20)continue;
+      var k=Math.max(2,Math.min(6,Math.floor(n/15))),U=pivotLine(h,a,t,k,1),L=pivotLine(l,a,t,k,-1);if(!U || !L)continue;
+      var up=U.b+U.m*n,lo=L.b+L.m*n,w0=U.b-L.b,w1=up-lo,du=U.m*n,dl=L.m*n;
+      if(w0<.05 || w1<=0 || !(du<-.06 && Math.abs(dl)<=.04 && w1/w0<=.6))continue;
+      if(du<-.08 && dl<-.06 && w1/w0>=.65)continue;
+      var outside=0,swings=0,side=0;
+      for(var j=a;j<t;j++){
+        var x=j-a,top=U.b+U.m*x,bottom=L.b+L.m*x,p=(c[j]-bottom)/Math.max(top-bottom,1e-6);
+        if(c[j]>top+.02 || c[j]<bottom-.02)outside++;
+        if(p>=.7 && side!==1){swings++;side=1;}else if(p<=.3 && side!==-1){swings++;side=-1;}
+      }
+      if(outside>n*.06 || swings<4 || !(c[t]<=up && c[t]>=up-.03 && c[t]>(up+lo)/2))continue;
+      if(n>60)return out;
+      out.hit={days:n,startDate:bars[a].date,topStart:Math.exp(U.b),topPrice:Math.exp(up),bottomStart:Math.exp(L.b),bottomPrice:Math.exp(lo),
+        toTopPct:(Math.exp(up-c[t])-1)*100,widthStartPct:(Math.exp(w0)-1)*100,widthNowPct:(Math.exp(w1)-1)*100,swings:swings,volumeRatio:bars[t].volume/vol};
+      return out;
+    }
+    return out;
+  }
+
+  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;
