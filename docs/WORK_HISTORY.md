@@ -1,3 +1,8 @@
+## 2026-12-29 화면 제목 위 작은 영문 표시
+- 목적: 사용자 요청. 대동여지도의 `9PAY MARKET ATLAS`처럼 다른 화면 제목 위에도 영문 표시를 둔다.
+- 변경: `js/skin-shell.js`(NineRoute 화면별 `eyebrow`), `js/skin-main.js`(제목 위에 한 번 삽입), `style.css`(`.post-single-eyebrow`). 증시온도·주요 뉴스·시장지표·주요종목·종목분석·검색기·전략검색·지수 비교·독립 차트·계좌관리·시스템·색상 설정·캘린더에 표시한다. 자체 표시가 있는 대동여지도·MY와 읽는 글인 이야기·안내 문서는 그대로다.
+- 검증: PC·휴대폰 폭, 밝은·어두운 화면 확인, 관련 테스트 전후 비교. 배포: master → Pages.
+
 ## 2026-12-29 바닥 수렴 전환 매도 기준을 바닥 이탈로 변경
 - 목적: 사용자 승인("바꾸자"). 손절 -8% 대신 지키던 바닥선의 종가 이탈로 판다.
 - 변경: `scripts/cloud-vm/shape_scan.js`(`exit-ct2`), `js/pattern-scan.js`·`js/scanner-terminal.js`(바닥선 가격·문구·성적), 기준 문장(`PRINCIPLES.md` 0번). 후보 판정·주문·자동매매 변경 없음.
