@@ -18,15 +18,15 @@ function card(view, title, desc, icon) {
   return `      <a class="sp-card" href="${view}.html">${icon}<span class="sp-text"><b>${title}</b><small>${desc}</small></span></a>`;
 }
 function picture(s) { return `<span class="sp-icon" style="background:${s.colors[1]}">${SVG}${s.icon}</svg></span>`; }
-function section(id, name, count, cards, first) {
-  return `    <section class="sp-group" data-group="${id}"${first ? '' : ' hidden'}>\n      <h2>${name} <span class="sp-count">${count}</span></h2>\n      <div class="sp-grid">\n${cards.join('\n').replace(/^/gm, '  ')}\n      </div>\n    </section>`;
+function section(id, name, count, cards) {
+  return `    <section class="sp-group" data-group="${id}">\n      <h2>${name} <span class="sp-count">${count}</span></h2>\n      <div class="sp-grid">\n${cards.join('\n').replace(/^/gm, '  ')}\n      </div>\n    </section>`;
 }
 const intro = byView.get('economy-story');
-const topics = groups.map((g) => [g.id, g.name]).concat([['basics', `경제 기초 ${chapters.length}장`], ['all', '전체']]);
-const sections = groups.map((g, i) => section(g.id, g.name, g.views.length + '편', g.views.map((v) => {
+const topics = [['all', '전체']].concat(groups.map((g) => [g.id, g.name]), [['basics', `경제 기초 ${chapters.length}장`]]);
+const sections = groups.map((g) => section(g.id, g.name, g.views.length + '편', g.views.map((v) => {
   const s = byView.get(v);
   return card(v, s.title, s.short, picture(s));
-}), i === 0)).concat(section('basics', '경제 기초', chapters.length + '장',
+}))).concat(section('basics', '경제 기초', chapters.length + '장',
   [card('economy-story', '소개와 차례', intro.short, picture(intro))].concat(chapters.map(([view, title], i) =>
     card(view, title, (i + 1) + '장', `<span class="sp-icon sp-icon--plain">${i + 1}</span>`)))));
 const picker = `    <div class="sp-topics" role="group" aria-label="주제 고르기">\n${topics.map(([id, name], i) =>
