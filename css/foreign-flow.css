@@ -3312,19 +3312,19 @@ html.dark #foreign-flow .ff-own-change.is-down { color: var(--nd-down, #86AEE1);
 #foreign-flow .ff-trend-line, #foreign-flow .ff-val-line { fill:none; stroke-width:1.6; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
 #foreign-flow .ff-trend-line.is-up, #foreign-flow .ff-val-line.is-eps.is-up { stroke:var(--nc-up, #C8372D); }
 #foreign-flow .ff-trend-line.is-down, #foreign-flow .ff-val-line.is-eps.is-down { stroke:var(--nc-down, #1261C4); }
-#foreign-flow .ff-val-dot.is-eps.is-up { fill:var(--nc-up, #C8372D); }
-#foreign-flow .ff-val-dot.is-eps.is-down { fill:var(--nc-down, #1261C4); }
+#foreign-flow .ff-val-dot.is-eps.is-up { stroke:var(--nc-up, #C8372D); }
+#foreign-flow .ff-val-dot.is-eps.is-down { stroke:var(--nc-down, #1261C4); }
 #foreign-flow .ff-val-line.is-per { stroke:var(--soft-accent,#075759); }
 #foreign-flow .ff-val-line.is-pbr { stroke:var(--nc-warn, #B45309); }
-#foreign-flow .ff-val-dot.is-per { fill:var(--soft-accent,#075759); }
-#foreign-flow .ff-val-dot.is-pbr { fill:var(--nc-warn, #B45309); }
+#foreign-flow .ff-val-dot.is-per { stroke:var(--soft-accent,#075759); }
+#foreign-flow .ff-val-dot.is-pbr { stroke:var(--nc-warn, #B45309); }
 #foreign-flow .ff-val-legend { display:flex; gap:12px; margin:0 0 4px; font-size:11.5px; color:var(--nc-mute, #8A8F98); }
 #foreign-flow .ff-val-legend span::before { content:''; display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%; background:var(--num-up); }
 #foreign-flow .ff-val-legend .is-per::before { background:var(--soft-accent,#075759); }
 #foreign-flow .ff-val-legend .is-pbr::before { background:#c58b6b; }
 html.dark #foreign-flow .ff-val-grid { stroke:var(--dk-line); }
 html.dark #foreign-flow .ff-val-line.is-per { stroke:var(--nd-teal, #5CC4BC); }
-html.dark #foreign-flow .ff-val-dot.is-per { fill:var(--nd-teal, #5CC4BC); }
+html.dark #foreign-flow .ff-val-dot.is-per { stroke:var(--nd-teal, #5CC4BC); }
 html.dark #foreign-flow .ff-val-legend .is-per::before { background:#5cc4bc; }
 #foreign-flow .ff-val-table { width:100%; border-collapse:collapse; margin:0 0 8px; font-size:12px; font-variant-numeric:tabular-nums; }
 #foreign-flow .ff-val-table th, #foreign-flow .ff-val-table td { padding:4px 6px; border:0; border-bottom:1px solid var(--ui-border,#ECE8E1); text-align:right; }
