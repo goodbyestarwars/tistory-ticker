@@ -3156,6 +3156,8 @@
       + '<div class="ff-fund-title">업종 · 테마 · 시가총액</div>'
       + (valuation ? buildOverviewGrid(valuation) : valuationHint)
       + buildSectorTags(res && res.code)
+      // 2026-12-29 사용자 요청: 따로 있던 '같은 업종 비교' 카드를 이 카드 안으로 합친다.
+      + (annual && annual.years && annual.years.length ? '<div class="ff-industry-compare" data-ff-industry-compare hidden></div>' : '')
       + '</div>';
 
     // annual은 있는데 years 배열이 비었거나 없는 응답도 "데이터 없음"으로 다룬다
@@ -3185,8 +3187,7 @@
       + '</div>';
 
     if (hasAnnualYears) {
-      html += '<div class="ff-fund-section" data-ff-industry-compare hidden></div>'
-        + '<div class="ff-fund-section"><div class="ff-fund-title">배당 (최근 3년)</div>' + buildDividendBlock_(fundamentals.dividend, valuation) + '</div>'
+      html += '<div class="ff-fund-section"><div class="ff-fund-title">배당 (최근 3년)</div>' + buildDividendBlock_(fundamentals.dividend, valuation) + '</div>'
         + '<div class="ff-fund-section" data-ff-cashflow hidden></div>';
     }
 

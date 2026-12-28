@@ -43,6 +43,24 @@ class BrokerQuotesTest(unittest.TestCase):
         self.assertEqual((183400.0, 'post', 'post', '2026-12-24T15:59:01+09:00'),
                          (row['price'], row['price_session'], row['market_state'], row['quote_time']))
 
+    def test_share_float_is_fetched_once_a_day_and_failure_is_retried(self):
+        now = datetime(2026, 12, 29, 10, 0)
+        replies = [{'return_code': 3}, {'return_code': 0, 'dstr_stk': '88980', 'dstr_rt': '44.2'}]
+        with patch.object(broker_quotes, '_floats', {}), patch.object(broker_quotes, '_wait'), \
+                patch.object(broker_quotes, '_token', return_value='t'), \
+                patch.object(broker_quotes.kiwoom_client, 'call_tr', side_effect=replies) as call:
+            with self.assertRaises(RuntimeError):
+                broker_quotes.share_float('012030', now)
+            self.assertEqual((88980.0, 44.2), broker_quotes.share_float('012030', now))
+            self.assertEqual((88980.0, 44.2), broker_quotes.share_float('012030', now))
+            self.assertEqual(2, call.call_count)
+
+    def test_share_float_blank_is_none(self):
+        with patch.object(broker_quotes, '_floats', {}), patch.object(broker_quotes, '_wait'), \
+                patch.object(broker_quotes, '_token', return_value='t'), \
+                patch.object(broker_quotes.kiwoom_client, 'call_tr', return_value={'return_code': 0, 'dstr_stk': '', 'dstr_rt': ''}):
+            self.assertEqual((None, None), broker_quotes.share_float('005935', datetime(2026, 12, 29, 10, 0)))
+
     def test_week52_is_filled_in_the_background_once_a_day(self):
         now = datetime(2026, 12, 24, 10, 0, tzinfo=broker_quotes.KST)
         payload = {'return_code': 0, '250hgst': '+10775', '250lwst': '-7850'}
