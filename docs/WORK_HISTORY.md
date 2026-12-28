@@ -1,3 +1,8 @@
+## 2026-12-29 기업정보 그래프 선 두께 1.6px 통일
+- 목적: 사용자 요청. 재무·최근 실적·현금흐름 선이 1.8px이고 그래프 확대 비율만큼 더 굵게(실측 최대 약 3.5px) 보이던 것을 투자지표와 맞춘다.
+- 변경: `css/foreign-flow.css`의 `.ff-trend-line`·`.ff-val-line`을 1.6px, 확대와 무관한 두께(`non-scaling-stroke`)로 통일. 0선·눈금선 1px과 점 크기는 그대로.
+- 검증: 운영 종목분석 화면(삼성전자)에 같은 규칙을 입혀 그래프 11개 확인. 배포: master → Pages.
+
 ## 2026-12-29 급등 후 20일선 눌림 검색기 추가
 - 목적: 사용자 지시("만들어", 지지선이 깨지면 손절·아니면 보유)를 일반검색기 중장기 메뉴로 만든다.
 - 변경: `js/auto-wave.js` 판정, `shape_scan.js`·`shape_scan.py` 후보, `js/pattern-scan.js`·`js/scanner-terminal.js` 메뉴·지지선 표시, `js/market-temp.js`·`market_temp_extras.py` 포착 현황(KOSPI 60일선 아래면 관찰만). 주문·자동매매·모의 계좌 연결 없음.

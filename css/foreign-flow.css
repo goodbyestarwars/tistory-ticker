@@ -3308,12 +3308,12 @@ html.dark #foreign-flow .ff-own-change.is-down { color: var(--nd-down, #86AEE1);
 #foreign-flow .ff-val-chart { display:block; width:100%; height:auto; margin-bottom:8px; }
 #foreign-flow .ff-val-grid { stroke:var(--soft-line,#ECE8E1); stroke-width:1; }
 #foreign-flow .ff-val-axis { fill:var(--nc-mute, #8A8F98); font-size:11px; }
-#foreign-flow .ff-trend-line { fill:none; stroke-width:1.8; stroke-linejoin:round; }
+/* 2026-12-29 기업정보 그래프 선은 확대 비율과 무관하게 모두 1.6px */
+#foreign-flow .ff-trend-line, #foreign-flow .ff-val-line { fill:none; stroke-width:1.6; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
 #foreign-flow .ff-trend-line.is-up, #foreign-flow .ff-val-line.is-eps.is-up { stroke:var(--nc-up, #C8372D); }
 #foreign-flow .ff-trend-line.is-down, #foreign-flow .ff-val-line.is-eps.is-down { stroke:var(--nc-down, #1261C4); }
 #foreign-flow .ff-val-dot.is-eps.is-up { fill:var(--nc-up, #C8372D); }
 #foreign-flow .ff-val-dot.is-eps.is-down { fill:var(--nc-down, #1261C4); }
-#foreign-flow .ff-val-line { fill:none; stroke-width:1.6; }
 #foreign-flow .ff-val-line.is-per { stroke:var(--soft-accent,#075759); }
 #foreign-flow .ff-val-line.is-pbr { stroke:var(--nc-warn, #B45309); }
 #foreign-flow .ff-val-dot.is-per { fill:var(--soft-accent,#075759); }
