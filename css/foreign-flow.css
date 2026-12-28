@@ -3373,3 +3373,6 @@ html.dark #foreign-flow .ff-fund-table tr.is-own td { background: var(--dk-hover
 html.dark #foreign-flow .ff-cash-read { color: var(--dk-sub); }
 
 /* 외국인 시각 카드 (2026-12-23) */
+
+/* 2026-12-29 제목 자리는 문구만 둔다(페이지 작성일 숨김). */
+.post-single:has(#foreign-flow) .post-single-meta { display: none; }

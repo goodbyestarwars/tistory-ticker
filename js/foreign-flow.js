@@ -304,7 +304,7 @@
       + '<button type="button" id="ffSearchBtn" class="ff-search-btn">조회</button>'
       + '</div>'
       + '<div id="ffSigWrap">'
-      + '<div class="ff-explore-intro"><strong>국내 2주 스윙 분석</strong><span>장기 국면은 배경, 중기 국면은 방향, 단기 국면은 진입 시점을 확인합니다.</span></div>'
+      + '<div class="ff-explore-intro"><strong>차트 흐름으로 종목 찾기</strong><span>장기 흐름은 배경, 중기 흐름은 방향, 단기 흐름은 지금 위치를 보여 줍니다.</span></div>'
       + '<div class="ff-explore-tabs" role="tablist">'
       + '<button type="button" class="ff-explore-tab active" data-explore-view="flow" role="tab">차트 흐름별 탐색</button>'
       + '<button type="button" class="ff-explore-tab" data-explore-view="industry" role="tab">업종별 보기</button>'
