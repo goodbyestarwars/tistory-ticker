@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """KIS 기본 전략 v2: 시장·유동성·강세 필터 × 청산 규칙 × 진입 갭 비교 (연구 전용 - 2026-11-27).
 
-기준은 결과 확인 전 `docs/KIS_DEFAULT_STRATEGIES_V2_STUDY_2026-11-27.md`에 고정했다.
+기준은 결과 확인 전 `docs/stock-search/studies/KIS_DEFAULT_STRATEGIES_V2_STUDY_2026-11-27.md`에 고정했다.
 신호·통계는 v1(`kis_default_strategies_study`)과 `closing_bet_formula_study`를 재사용한다.
 
 실행: python kis_default_strategies_v2_study.py <일봉 cache 폴더> <kospi_naver.json> <out.json>

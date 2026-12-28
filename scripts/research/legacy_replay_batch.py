@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """연구용(2026-11-20): 자동매매가 실제로 사는 스윙 검색기 4개(pullback·doubleBottom·invHeadShoulders·maCloudBreakout)를
 운영 scripts/cloud-vm/pattern_detect.py의 같은 판정 함수·같은 통과 조건으로 5년 일봉 캐시에 매일 재현해 신호 TSV로 낸다.
-t일 판정에는 t일까지 최근 WIN봉만 쓴다(미래 비참조). 주문·VM과 무관. 설계: docs/SCANNER_MENU_SCORECARD_2026-11-20.md 3단계.
+t일 판정에는 t일까지 최근 WIN봉만 쓴다(미래 비참조). 주문·VM과 무관. 설계: docs/stock-search/scanner/SCANNER_MENU_SCORECARD_2026-11-20.md 3단계.
 재현하지 않는 것: 공통 시총 3,000억 관문(과거 시총 없음), 후보 20개 초과 시 품질 게이트(전 종목 비교), 종목명 기준 제외는 universe.json 이름으로만.
 실행: python legacy_replay_batch.py <작업 폴더> <out.tsv> [shard=0] [shards=1]
 """

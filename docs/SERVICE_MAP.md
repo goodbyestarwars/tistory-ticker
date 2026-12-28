@@ -49,7 +49,7 @@
 | 종목 > **국내 주요종목** `/page/market-temp?view=stocks` | 국내 실시간 종목판(거래량·거래대금·회전율·체결강도·상승/하락 등)과 ETF 표시 | 해당 종목판 JS, VM `/market-board` 계열; `docs/DOMESTIC_VOLUME_POWER.md` |
 | 시장 > **마켓 대동여지도** `/page/market-temp?view=map` | 사업분야·WICS 업종·종목별 RS 사분면, 시총 버블·당일 등락색·종목 상세. 유효 일봉 표본으로 20/250거래일 KOSPI/KOSDAQ 초과수익률(%p) 비교. 비회원도 조회 가능 | `js/market-map.js`, `css/market-map.css`, `market_atlas_rs.py`, 기존 `daily_prices`·`index_daily_history`, `/market-atlas-rs`, `/domestic-quotes`(31~300종목은 `scope=market-atlas`) |
 | 종목 > **종목분석** `/page/foreign-flow` | 국내 수급·재무·공시·뉴스·차트/매물대/파동, 미국 주식 실적·내부자 거래·애널리스트 의견 | `js/foreign-flow.js`, 공통 차트 엔진, VM 분석/재무·DART/미국 공급자 |
-| 종목 > **검색기** `/page/pattern-scan` | **단타 2(거래량·수급 / 추세돌파), 스윙 2(바닥형성 / 눌림·재돌파), 중장기 1(224일선·구름대+재무)**; 태그/단계/원래 검색기별 이력·성과 | `/pattern-scan`, `pattern_detect.py`, `daily_scan.py`, `docs/SCANNER_FIVE_GROUPS_2026-10-19.md` |
+| 종목 > **검색기** `/page/pattern-scan` | **단타 2(거래량·수급 / 추세돌파), 스윙 2(바닥형성 / 눌림·재돌파), 중장기 1(224일선·구름대+재무)**; 태그/단계/원래 검색기별 이력·성과 | `/pattern-scan`, `pattern_detect.py`, `daily_scan.py`, `docs/stock-search/scanner/SCANNER_FIVE_GROUPS_2026-10-19.md` |
 | 종목 > **전략검색** `/page/strategy-search` | ETF·각도·공파산 등 별도 전략 후보 및 결과 | VM 전략·ETF·각도·공파산 스캔/캐시 |
 | 상단 전체 검색 → **실시간 시세** `/page/stock-search` | 국내/미국 종목 검색, 호가(매도10·중앙 현재가·매수10), 최근 체결, 차트·보조지표·파동·뉴스. **메뉴에서 숨겨졌지만 주소·링크는 살아 있음** | `js/stock-search.js`, `js/order-book.js`, VM 호가·OHLC·WS |
 | 투자도구 > **독립 차트** `/page/stock-search?tool=independent-chart` | 호가/뉴스 없는 큰 차트와 작도 | 공통 차트 엔진 |

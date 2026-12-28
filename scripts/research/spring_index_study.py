@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """스프링 지수(Coil -> Ignition) 1차 검증 (연구 전용, 실전·주문 연결 없음 - 2026-11-19).
 
-컨셉: docs/SPRING_INDEX_CONCEPT_2026-11-19.md. 사용자 확정 초안값(2026-11-19 "다 초안으로"):
+컨셉: docs/stock-search/studies/SPRING_INDEX_CONCEPT_2026-11-19.md. 사용자 확정 초안값(2026-11-19 "다 초안으로"):
   분출 = 종가 > 직전 60봉 최고 종가 & 거래량 >= 120봉 중앙값 x 2      (BREAK_VOL)
   분출 확률 기간 k = 10거래일                                          (K)
   의미 있는 저점 = 0차원 지속성 >= 1.0 x ATR14                          (PERSIST_ATR)

@@ -1,7 +1,7 @@
 'use strict';
 // 연구용(2026-11-20): 운영 검색기 5개 메뉴의 모양 선정(공통 js/auto-wave.js selectShapesOf)을
 // 5년 일봉 캐시의 모든 종목·거래일에 그대로 적용해 신호 TSV로 낸다. t일 판정은 t일까지 최근 224봉만 쓴다(운영 shape_scan.py와 같은 창).
-// 주문·VM과 무관. 설계·판정 기준: docs/SCANNER_MENU_SCORECARD_2026-11-20.md
+// 주문·VM과 무관. 설계·판정 기준: docs/stock-search/scanner/SCANNER_MENU_SCORECARD_2026-11-20.md
 // 실행: node menu_replay_batch.js <작업 폴더(cache/ 포함)> <out.tsv> [shard=0] [shards=1]
 const fs = require('node:fs'), path = require('node:path');
 const AW = require('../../js/auto-wave.js');

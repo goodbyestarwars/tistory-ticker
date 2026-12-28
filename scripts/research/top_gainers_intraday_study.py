@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """상승률 TOP30의 장 초반 상대 거래량 연구 (연구 전용, 읽기 전용 조회 - 2026-11-27).
 
-기준은 `docs/TOP_GAINERS_COMMON_STUDY_2026-11-27.md` '추가' 절에 결과 확인 전 고정했다.
+기준은 `docs/stock-search/studies/TOP_GAINERS_COMMON_STUDY_2026-11-27.md` '추가' 절에 결과 확인 전 고정했다.
   select  <일봉 cache> <manifest.json>                 (키 불필요)
   fetch   <manifest.json> <분봉 cache>                 (KIS 키 환경변수 필요, 분봉 조회만)
   analyze <manifest.json> <일봉 cache> <분봉 cache> <out.json>

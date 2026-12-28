@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """지지선 근처 진입(돌파 전) 분봉 백테스트 (연구 전용, 주문·자동매매 연결 없음 - 2026-11-26).
 
-판정 기준은 결과를 보기 전에 `docs/SUPPORT_PULLBACK_MINUTE_STUDY_2026-11-26.md`에 고정했다.
+판정 기준은 결과를 보기 전에 `docs/stock-search/studies/SUPPORT_PULLBACK_MINUTE_STUDY_2026-11-26.md`에 고정했다.
 후보일은 돌파 여부와 무관하게 SUP·HOLD·SURGE·VOLX·LIQ 를 모두 통과한 날(장 시작 전 정보)이다.
 분봉 가져오기·통계는 `daytrade_support_breakout_minute_study.py` 의 것을 그대로 재사용한다.
 

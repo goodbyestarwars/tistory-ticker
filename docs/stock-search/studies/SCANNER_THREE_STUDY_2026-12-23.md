@@ -90,4 +90,4 @@
 
 ## 부챗살을 계좌로 굴리면 (2026-12-26)
 
-건별 평균이 아니라 칸 수를 제한한 계좌 성적과 모의 계좌 규칙은 [변경 대장](SCANNER_CHANGELOG.md)의 `SCN-20261226-FAN-PAPER`에 있다. 재현: `scripts/research/fan_leader_account.py`, 운영 코드 대조: `scripts/research/paper_account_parity.py`.
+건별 평균이 아니라 칸 수를 제한한 계좌 성적과 모의 계좌 규칙은 [변경 대장](../scanner/SCANNER_CHANGELOG.md)의 `SCN-20261226-FAN-PAPER`에 있다. 재현: `scripts/research/fan_leader_account.py`, 운영 코드 대조: `scripts/research/paper_account_parity.py`.
