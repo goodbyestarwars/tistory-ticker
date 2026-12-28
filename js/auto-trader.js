@@ -1179,6 +1179,7 @@
     var out = ['손절 ' + rule.stopLossPct + '%'];
     if (rule.takeProfitPct) out.push('익절 +' + rule.takeProfitPct + '%');
     if (rule.trailPct) out.push('최고가에서 ' + rule.trailPct + '%면 매도');
+    if (rule.protectMa) out.push((rule.armPct === 0 ? '' : '+10% 오른 뒤 ') + '종가가 ' + rule.protectMa + '일선 아래면 다음 날 시가 매도');
     return out.concat('최대 ' + rule.maxHoldDays + '거래일').join(' · ');
   }
   function paperTable(head, rows, empty) {
@@ -1205,7 +1206,7 @@
         + '<div class="at-hd at-subhead"><h3>보유 종목</h3></div>'
         + paperTable(['종목', '매수일', '수량', '매수가', '종가', '매도선', '수익률'], st.positions.map(function (p) {
           return '<tr>' + paperName(p) + '<td class="n">' + esc(p.entryDate) + '</td><td class="n">' + fmtWon(p.qty) + '</td><td class="n">' + fmtPrice(p.entryPrice) + '</td><td class="n">' + fmtPrice(p.lastPrice)
-            + '</td><td class="n">' + fmtPrice(p.sellLine) + '</td><td class="n ' + tone(p.ret) + '">' + pct(p.ret * 100) + (p.note ? '<small class="at-sub">' + esc(p.note) + '</small>' : '') + '</td></tr>';
+            + '</td><td class="n">' + fmtPrice(p.sellLine) + (p.sellNext ? '<small class="at-sub">다음 날 시가 매도</small>' : '') + '</td><td class="n ' + tone(p.ret) + '">' + pct(p.ret * 100) + (p.note ? '<small class="at-sub">' + esc(p.note) + '</small>' : '') + '</td></tr>';
         }), '보유 종목이 없습니다.')
         + '<div class="at-hd at-subhead"><h3>끝난 매매</h3></div>'
         + paperTable(['종목', '매수일', '매도일', '매수가', '매도가', '이유', '수익률', '손익'], st.trades.map(function (t) {

@@ -1,3 +1,8 @@
+## 2026-12-28 부챗살 20일선 매도 비교 모의 계좌
+- 목적: 지금 매도 규칙과 20일선 이탈 매도를 같은 새 신호로 비교한다(사용자 지시).
+- 변경: `exit_plan.py`에 `exit-fl2`와 `armPct`(없으면 기존 +10%), `paper_account.py`에 `fanLeaderMa20`, `js/auto-trader.js` 모의 탭에 매도 규칙 문구와 "다음 날 시가 매도" 표시. 기존 계좌·실계좌·검색기 추적은 그대로.
+- 검증: `test_paper_account.py`·`test_exit_plan.py`, 5년 자료에서 기존 계좌 3.40배 그대로 재현. 배포: master → Pages·VM.
+
 ## 2026-12-28 횡보 뒤 전환(거래량 붙기 전) 매일 모의 기록
 - 목적: 사용자 매수 기준을 새 신호로 확인한다(사용자 지시 "자동 기록해"). 주문·검색기 메뉴·자동매매와 연결하지 않는다.
 - 변경: `scripts/cloud-vm/quiet_turn_shadow.py` 신설. 밤 검색(`shape_scan.refresh`) 끝에 저장된 일봉과 KOSPI 종가만 읽어 거래량이 붙기 전·붙은 날 신호와 비교군을 기록한다. 조회는 `/quiet-turn-shadow`(관리자). 일봉 묶음·저장은 `bar_reclaim_shadow`·`snapshot_io`를 재사용하고, 보유 기간 3가지와 비교 묶음이 달라 파일만 나눴다. 시스템 상태 파일 목록에 추가.
