@@ -127,3 +127,6 @@ html.dark .mi-wrap .mi-block { background: var(--dk-card); }
 html.dark .mi-wrap .mi-block-no { color: var(--mi-no) !important; }
 html.dark .mi-wrap .mi-block-desc,
 html.dark .mi-wrap .mi-sub-cap { color: var(--mi-sub) !important; }
+
+/* 2026-12-29 제목 자리는 문구만 둔다. 날짜는 페이지를 만든 날이라 자료 기준일로 오해하기 쉽다. */
+.post-single:has(.mi-wrap) .post-single-meta { display: none; }

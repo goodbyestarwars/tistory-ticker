@@ -723,7 +723,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   // 대분류 페이지의 티스토리 제목('시장') 대신 지금 보는 화면 이름을 제목으로 쓴다.
   if (window.NineRoute && window.NineRoute.title && window.NineRoute.title()) {
     document.title = window.NineRoute.title();
-    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = window.NineRoute.title(); });
+    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = window.NineRoute.heading ? window.NineRoute.heading() : window.NineRoute.title(); });
   }
 
   /* 대분류 페이지(/page/stock·/page/tools)는 티스토리 본문이 비어 있다. 옛 페이지 본문이 직접 불러오던 자리와 파일을 같은 순서로 붙인다.
