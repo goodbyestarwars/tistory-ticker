@@ -358,7 +358,7 @@
   }
 
   function installStyle() {
-    if (document.getElementById('dmi-style')) return;
+    if (document.getElementById('dmi-style') || document.querySelector('link[href*="/css/domestic-market-indicators.css"]')) return;
     var link = document.createElement('link');
     link.id = 'dmi-style';
     link.rel = 'stylesheet';
