@@ -99,7 +99,7 @@ html.access-admin #stock-search.ss-workspace .ss-order-actions + .ss-analysis-li
 #stock-search#stock-search.ss-workspace #ssSummary .ss-order-actions { gap: 8px; }
 #stock-search#stock-search.ss-workspace #ssSummary :is(.ss-order-link, .ss-analysis-link) {
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
-  min-height: 46px; padding: 0 24px; font-size: 17px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  min-height: 40px; padding: 0 18px; font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap;
 }
 /* 2026-12-27 매도와 종목분석 사이 음각(파인 홈) 구분선. 주문 버튼이 보일 때만 함께 보인다.
    전역 규칙이 그림자를 지우므로 채움으로 그린다: 어두운 1px + 밝은 1px의 아주 얇은 선(사용자 지시). */
