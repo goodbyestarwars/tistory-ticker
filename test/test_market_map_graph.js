@@ -90,6 +90,10 @@ let center = map.graphData(Object.assign({}, state, { mode: 'wics', market: 'ALL
 assert.deepEqual([center.detail, center.name, center.note], [false, '국내 증시', '업종 2개']);
 center = map.graphData(Object.assign({}, wicsState)).center;
 assert.deepEqual([center.detail, center.name, center.note], [true, 'IT', '-0.25%']);
+// 태양을 누르면 갈 위 단계: 세부 업종→상위 업종, 업종·검색→국내 증시, 맨 위는 없음.
+const up = extra => map.graphData(Object.assign({}, state, { mode: 'wics', market: 'ALL' }, extra)).center.up;
+assert.deepEqual([up({}), up({ sector: 'IT' }), up({ sector: 'IT', industry: '반도체' }), up({ search: '삼성' })], ['', '국내 증시', 'IT', '국내 증시']);
+assert.ok(graphSrc.includes('opts.onUp()') && src.includes('onUp:function(){goUp(state);}'), '태양 누르기는 상위 단계 이동에 연결한다');
 assert.ok(src.includes('data-mtm-view="solar"') && src.includes("graphStyle:'solar'"), '기본 보기는 태양계, 관계도는 전환으로 보존');
 
 // 렌더러·연결·스타일 계약

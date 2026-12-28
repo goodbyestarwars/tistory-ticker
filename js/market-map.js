@@ -555,9 +555,22 @@
     // 태양계 보기의 가운데: 전체에서는 국내 증시(행성=분야), 분야를 고르거나 검색하면 그 범위(행성=종목).
     var inside=detail||!!state.sector,known=stocks.filter(function(stock){return stock.rate!==null;});
     var average=known.length?known.reduce(function(n,stock){return n+stock.rate;},0)/known.length:null;
-    var center={detail:inside,name:state.search.trim()?'검색 결과':state.category||state.industry||state.sector||'국내 증시',
+    var center={detail:inside,up:upLabel(state),name:state.search.trim()?'검색 결과':state.category||state.industry||state.sector||'국내 증시',
       note:inside?pct(average):(state.mode==='business'?'사업분야 ':'업종 ')+order.length+'개'};
     return {nodes:nodes,links:links,center:center};
+  }
+  // 태양계 가운데를 누르면 갈 바로 위 단계의 이름. 맨 위면 빈 값.
+  function upLabel(state){
+    if(state.sector&&state.industry&&!state.search.trim())return state.sector;
+    return state.search.trim()||state.category||state.sector||state.industry?'국내 증시':'';
+  }
+  function goUp(state){
+    if(!upLabel(state))return;
+    if(state.sector&&state.industry&&!state.search.trim())state.industry='';
+    else{state.sector='';state.industry='';state.category='';}
+    state.search='';
+    var input=state.root.querySelector('[data-mtm-search]');if(input)input.value='';
+    state.selectedCode='';state.page=0;state.groupPage=0;draw(state);load(state);
   }
   function selectGraphNode(state,node){
     if(!node)return;
@@ -595,7 +608,7 @@
       host.textContent='';
       state.graphSolar=solar;
       state.graph=global.MarketMapGraph.create(host,{solar:solar,
-        onSelect:function(node){selectGraphNode(state,node);},
+        onSelect:function(node){selectGraphNode(state,node);},onUp:function(){goUp(state);},
         onZoom:function(percent){
           var out=state.root.querySelector('[data-mtm-zoom-label]');if(out)out.textContent=percent+'%';
         }
@@ -665,7 +678,7 @@
       : state.mode==='business'?'사업분야 · 포함 회사':state.sector ? '하위 업종 · 오늘 평균 등락률 순위' : '산업별 오늘 평균 등락률 순위';
     root.querySelector('[data-mtm-identify]').textContent=graphView&&state.graphStyle==='solar'
       ? (overview?'태양에 가까울수록 오늘 평균 등락률이 높은 분야입니다. 행성 둘레의 작은 점은 소속 종목이며, 행성을 누르면 그 분야의 종목이 열립니다.'
-        :'태양에 가까울수록 오늘 등락률이 높은 종목입니다. 시가총액 상위 24종목을 행성으로, 나머지는 바깥 띠로 표시합니다. 누르면 회사 정보가 열립니다.')
+        :'태양에 가까울수록 오늘 등락률이 높은 종목입니다. 시가총액 상위 24종목을 행성으로, 나머지는 바깥 띠로 표시합니다. 종목을 누르면 회사 정보가 열리고, 가운데 태양을 누르면 한 단계 위로 갑니다.')
       : graphView
       ? '큰 원은 분야, 작은 점은 종목입니다. 분야 색은 소속 종목의 오늘 평균 등락률(빨강 상승·파랑 하락)이고, 오른쪽 순위는 그 평균이 높은 순서입니다(시세 확인된 종목만 평균). 분야를 누르면 종목이 열립니다.'
       : state.industry||state.category||state.search.trim()

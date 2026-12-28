@@ -60,7 +60,7 @@
     var W = 0, H = 0, DPR = Math.max(1, global.devicePixelRatio || 1);
     var nodes = [], links = [], byId = Object.create(null), idsSig = '', dataSig = '';
     var view = { x: 0, y: 0, k: 1 }, fitK = 1, needFit = true, userMoved = false;
-    var solarScope = '';
+    var solarScope = '', sunHover = false;
     var alpha = 0, hoverNode = null, selId = '', dirty = true, raf = 0, destroyed = false;
     var down = null, dragNode = null, pointers = new Map(), pinch = null;
     var P = { center: .02, repel: 120, link: .18, dist: 52 };
@@ -79,7 +79,7 @@
       var next = data && data.nodes || [], nl = data && data.links || [];
       var ids = next.map(function (n) { return n.id; }).sort().join('|');
       var sig = next.map(function (n) { return n.id + ':' + n.rate + ':' + n.cap + ':' + n.count + ':' + (n.focus ? 1 : 0); }).join('|');
-      if (solar) { sig += JSON.stringify(data && data.center || {}); center = Object.assign({ r: center.r }, data && data.center); }
+      if (solar) { sig += JSON.stringify(data && data.center || {}); center = Object.assign({ r: center.r }, data && data.center); if (!center.up && sunHover) { sunHover = false; tip.hidden = true; cv.classList.remove('is-node'); } }
       if (sig === dataSig && nl.length === links.length) return;
       var sameShape = ids === idsSig, scope = solar ? (center.detail ? 'd:' : 'g:') + center.name : '';
       dataSig = sig;
@@ -434,6 +434,7 @@
       g = ctx.createRadialGradient(-sr * .2, -sr * .2, 0, 0, 0, sr);
       g.addColorStop(0, '#fff6d8'); g.addColorStop(.55, '#ffd278'); g.addColorStop(1, '#f79a3c');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, sr, 0, 7); ctx.fill();
+      if (sunHover) { ctx.strokeStyle = 'rgba(255,240,205,.9)'; ctx.lineWidth = 2 / k; ctx.beginPath(); ctx.arc(0, 0, sr + 4 / k, 0, 7); ctx.stroke(); }
       order.forEach(function (n) { if (n.z >= 0) planet(n); });
 
       // 글자는 확대해도 같은 크기로 두고, 겹치면 큰 행성 이름을 남긴다(확대하면 숨은 이름이 나온다).
@@ -491,6 +492,13 @@
       var r = cv.getBoundingClientRect();
       return { x: (e.clientX - r.left) * (W / r.width || 1), y: (e.clientY - r.top) * (H / r.height || 1) };
     }
+    // 가운데 태양. 위 단계가 있을 때만(center.up) 누를 수 있고, 앞을 지나는 행성이 먼저다.
+    // 분야 하나만 볼 때 태양 자리에 놓인 분야 점(solarLayout의 center.node)도 태양으로 본다.
+    function onSun(p, n) {
+      if (!solar || !center.up || n && !(center.detail && n.kind === 'group')) return false;
+      var w = toWorld(p.x, p.y);
+      return w.x * w.x + w.y * w.y <= center.r * center.r;
+    }
     cv.addEventListener('pointerdown', function (e) {
       var p = localXY(e);
       pointers.set(e.pointerId, p);
@@ -503,7 +511,7 @@
         return;
       }
       var n = pick(p.x, p.y);
-      down = { x: p.x, y: p.y, vx: view.x, vy: view.y, n: n, moved: false };
+      down = { x: p.x, y: p.y, vx: view.x, vy: view.y, n: n, sun: onSun(p, n), moved: false };
       if (n && !solar && e.pointerType !== 'touch') { dragNode = n; var w = toWorld(p.x, p.y); n.fx = w.x; n.fy = w.y; reheat(.35); }
       else cv.classList.add('is-drag');
       tip.hidden = true;
@@ -527,15 +535,18 @@
         else { view.x = down.vx + dx; view.y = down.vy + dy; userMoved = true; wake(); }
         return;
       }
-      var h = pick(p.x, p.y);
-      if (h !== hoverNode) { hoverNode = h; cv.classList.toggle('is-node', !!h); wake(); }
-      showTip(h, p.x, p.y);
+      var h = pick(p.x, p.y), sun = onSun(p, h);
+      var about = sun && h && h.tip ? h.tip + ' · ' : '';
+      if (sun) h = null;
+      if (h !== hoverNode || sun !== sunHover) { hoverNode = h; sunHover = sun; cv.classList.toggle('is-node', !!h || sun); wake(); }
+      showTip(sun ? { tip: about + '누르면 ' + center.up + ' 단계로 올라갑니다' } : h, p.x, p.y);
     });
     function release(e) {
       pointers.delete(e.pointerId);
       if (pinch && pointers.size < 2) pinch = null;
       if (dragNode) { dragNode.fx = dragNode.fy = null; }
-      if (e.type === 'pointerup' && down && !down.moved && down.n && typeof opts.onSelect === 'function') opts.onSelect(down.n);
+      if (e.type === 'pointerup' && down && !down.moved && down.n && !down.sun && typeof opts.onSelect === 'function') opts.onSelect(down.n);
+      else if (e.type === 'pointerup' && down && !down.moved && down.sun && typeof opts.onUp === 'function') opts.onUp();
       dragNode = null; down = null;
       cv.classList.remove('is-drag');
       wake();
@@ -544,7 +555,7 @@
     cv.addEventListener('pointercancel', release);
     cv.addEventListener('pointerleave', function () {
       if (down) return;
-      hoverNode = null; tip.hidden = true; cv.classList.remove('is-node'); wake();
+      hoverNode = null; sunHover = false; tip.hidden = true; cv.classList.remove('is-node'); wake();
     });
     cv.addEventListener('wheel', function (e) {
       if (e.ctrlKey || e.metaKey || !e.deltaY) return;   // 브라우저 확대/기본 동작 유지
