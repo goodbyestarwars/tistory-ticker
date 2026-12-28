@@ -128,7 +128,8 @@
     plates: [{ c: [186, 352], u: 82, v: 82, name: 'Oracle 서버', at: [70, 268], kind: 'oracle' }, { c: [238, 722], w: 172, h: 92, name: 'Google VM', at: [312, 660], kind: 'google' },
       { c: [186, 880], w: 84, h: 92, name: 'Google MCP', at: [186, 820], kind: 'google' }] };
 
-  var state = { flow: 'all', step: 0, playing: false, node: null, live: {}, layout: null, timer: null, root: null, res: null, shown: false, onDetail: null };
+  var state = { flow: 'all', step: 0, playing: false, node: null, live: {}, layout: null, timer: null, root: null, res: null, shown: false, onDetail: null, zoom: 1 };
+  var ZOOM_MIN = 0.5, ZOOM_MAX = 3, ZOOM_STEP = 0.25, TALL_MAX = 460;
   var RANK = { bad: 5, warn: 4, ok: 3, info: 2, unknown: 1, none: 0 };
 
   function esc(v) { return U.esc(v); }
@@ -241,6 +242,70 @@
       + order.map(function (id) { return blockSvg(id, L); }).join('') + '</svg>';
     Object.keys(touched).forEach(function (id) { var g = stage.querySelector('[data-node="' + id + '"]'); if (g) g.classList.add('is-on'); });
     if (state.node) { var s = stage.querySelector('[data-node="' + state.node + '"]'); if (s) s.classList.add('is-picked'); }
+    sizeStage(root);
+  }
+
+  // ---- 크기 조절 ---- 100%보다 크면 그림 칸의 높이는 그대로 두고 안에서 끌거나 밀어 본다.
+  function clampZoom(z) { return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round((Number(z) || 1) * 100) / 100)); }
+  function sizeStage(root) {
+    var stage = root.querySelector('[data-sm-stage]'), z = state.zoom, box = state.layout.box.split(' ').map(Number);
+    var base = state.layout === TALL ? Math.min(TALL_MAX, stage.clientWidth) : stage.clientWidth;
+    stage.classList.toggle('is-zoomed', z > 1);
+    stage.style.height = z > 1 && base ? Math.round(base * box[3] / box[2]) + 'px' : '';
+    stage.style.setProperty('--sm-zoom', z);
+    root.querySelector('[data-sm-zoom-label]').textContent = Math.round(z * 100) + '%';
+    root.querySelector('[data-zoom="out"]').disabled = z <= ZOOM_MIN;
+    root.querySelector('[data-zoom="in"]').disabled = z >= ZOOM_MAX;
+    root.querySelector('[data-zoom="reset"]').disabled = z === 1;
+  }
+  // 화면 전체 배율(CSS zoom)이 걸리면 화면 좌표와 스크롤 단위가 다르다.
+  function pageScale(stage) { return stage.offsetWidth ? stage.getBoundingClientRect().width / stage.offsetWidth : 1; }
+  // at: 화면에서 제자리에 둘 지점(없으면 그림 칸 가운데)
+  function zoomTo(root, z, at) {
+    var stage = root.querySelector('[data-sm-stage]'), svg = stage.querySelector('svg');
+    z = clampZoom(z);
+    if (!svg || z === state.zoom) return;
+    var r = stage.getBoundingClientRect(), a = svg.getBoundingClientRect(), x = at ? at.x : r.left + r.width / 2, y = at ? at.y : r.top + r.height / 2;
+    var fx = (x - a.left) / a.width, fy = (y - a.top) / a.height;
+    state.zoom = z; sizeStage(root);
+    var b = svg.getBoundingClientRect();
+    var k = pageScale(stage);
+    stage.scrollLeft += (b.left + fx * b.width - x) / k;
+    stage.scrollTop += (b.top + fy * b.height - y) / k;
+  }
+  function wireZoom(root) {
+    var stage = root.querySelector('[data-sm-stage]'), drag = null, moved = false, pinch = null;
+    stage.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey && !e.metaKey) return;   // 그냥 굴리면 화면이 움직인다
+      e.preventDefault();
+      zoomTo(root, state.zoom * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.002), { x: e.clientX, y: e.clientY });
+    }, { passive: false });
+    stage.addEventListener('pointerdown', function (e) {
+      moved = false;
+      if (e.pointerType === 'mouse' && e.button === 0 && state.zoom > 1) drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop, k: pageScale(stage) };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      if (!moved) { moved = true; stage.setPointerCapture(e.pointerId); stage.classList.add('is-dragging'); var f = document.activeElement; if (f && stage.contains(f)) f.blur(); }
+      stage.scrollLeft = drag.left - dx / drag.k; stage.scrollTop = drag.top - dy / drag.k;
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (name) { stage.addEventListener(name, function () { drag = null; stage.classList.remove('is-dragging'); }); });
+    // 끌어서 옮긴 뒤 손을 뗀 것은 블록 선택이 아니다
+    stage.addEventListener('click', function (e) { if (moved) { moved = false; e.stopPropagation(); } }, true);
+    function two(e) {
+      var a = e.touches[0], b = e.touches[1];
+      return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+    }
+    stage.addEventListener('touchstart', function (e) { pinch = e.touches.length === 2 ? { d: two(e).d, z: state.zoom } : null; }, { passive: true });
+    stage.addEventListener('touchmove', function (e) {
+      if (!pinch || e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      var p = two(e);
+      if (pinch.d) zoomTo(root, pinch.z * p.d / pinch.d, p);
+    }, { passive: false });
+    stage.addEventListener('touchend', function () { pinch = null; });
   }
 
   // ---- 흐름 선택·단계 ----
@@ -369,8 +434,10 @@
       + '<span title="연결 구조만 보여 주는 곳입니다. 고장이라는 뜻이 아닙니다.">불 없음 = 점검하지 않는 곳 <b>' + c.none + '</b></span>';
   }
   function shell(root) {
-    root.innerHTML = '<section class="sm-card"><div class="sm-flows" role="group" aria-label="흐름 선택">' + FLOWS.map(function (f) { return '<button type="button" class="ui-btn-tab" data-flow="' + f.id + '">' + f.name + '</button>'; }).join('') + '</div>'
-      + '<div class="sm-step" data-sm-step></div><div class="sm-stage" data-sm-stage></div>'
+    root.innerHTML = '<section class="sm-card"><div class="sm-bar"><div class="sm-flows" role="group" aria-label="흐름 선택">' + FLOWS.map(function (f) { return '<button type="button" class="ui-btn-tab" data-flow="' + f.id + '">' + f.name + '</button>'; }).join('') + '</div>'
+      + '<div class="sm-zoom" role="group" aria-label="구성도 크기"><button type="button" class="sm-btn" data-zoom="out" aria-label="축소">−</button><output data-sm-zoom-label>100%</output><button type="button" class="sm-btn" data-zoom="in" aria-label="확대">+</button><button type="button" class="sm-btn" data-zoom="reset">원래 크기</button></div></div>'
+      + '<div class="sm-step" data-sm-step></div>'
+      + '<div class="sm-stage" data-sm-stage></div>'
       + '<div class="sm-legend"><div>' + Object.keys(TYPES).map(function (k) { return '<span><i class="sm-key sm-key-type sm-t-' + k + '"></i>' + TYPES[k] + '</span>'; }).join('') + '</div><div data-sm-sum></div></div></section>'
       + '<section class="sm-card sm-node-card" data-sm-node hidden></section>'
       + '<section class="sm-card"><h3>외부 API</h3><div class="sm-apis" data-sm-api></div></section>'
@@ -393,6 +460,10 @@
       else if (b.hasAttribute('data-next')) { play(root, false); go(root, state.step + 1); root.querySelector('[data-next]').focus({ preventScroll: true }); }
       else if (b.hasAttribute('data-prev')) { play(root, false); go(root, state.step - 1); }
       else if (b.hasAttribute('data-play')) { play(root, !state.playing); renderFlow(root); }
+      else if (b.hasAttribute('data-zoom')) {
+        var kind = b.getAttribute('data-zoom');
+        zoomTo(root, kind === 'reset' ? 1 : state.zoom + (kind === 'in' ? ZOOM_STEP : -ZOOM_STEP));
+      }
       else if (b.hasAttribute('data-pick')) pick(root, b.getAttribute('data-pick'), true);
       else if (b.hasAttribute('data-close')) pick(root, state.node);
       else if (b.hasAttribute('data-detail')) { if (state.onDetail) state.onDetail(b.getAttribute('data-detail')); }
@@ -401,17 +472,16 @@
       var node = event.target.closest && event.target.closest('[data-node]');
       if (node && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); pick(root, node.getAttribute('data-node')); }
     });
-    var tall = null;
     global.addEventListener('resize', function () {
       if (!state.shown) return;
       var now = root.querySelector('[data-sm-stage]').clientWidth < 760;
-      if (tall !== null && now !== tall) draw(root);
-      tall = now;
+      if (!state.layout) return;
+      if (now !== (state.layout === TALL)) draw(root); else sizeStage(root);
     });
   }
   function init(root, opts) {
     state.root = root; state.onDetail = opts && opts.onDetail;
-    shell(root); wire(root); renderFlow(root);
+    shell(root); wire(root); wireZoom(root); renderFlow(root);
   }
   // 다른 탭을 보는 동안에는 그리지 않고, 돌아올 때 최신 값으로 한 번 그린다.
   function visible(on) {
@@ -421,6 +491,6 @@
   }
   function update(res) { state.res = res; if (state.shown) apply(state.root, res); }
 
-  global.SystemMap = { init: init, visible: visible, update: update, _model: { NODES: NODES, EDGES: EDGES, FLOWS: FLOWS, WIDE: WIDE, TALL: TALL, DETAIL: DETAIL, buildLive: buildLive, broken: broken } };
+  global.SystemMap = { init: init, visible: visible, update: update, _model: { NODES: NODES, EDGES: EDGES, FLOWS: FLOWS, WIDE: WIDE, TALL: TALL, DETAIL: DETAIL, buildLive: buildLive, broken: broken, clampZoom: clampZoom } };
   if (global.SystemHealth && global.SystemHealth.attachMap) global.SystemHealth.attachMap(global.SystemMap);
 })(window);
