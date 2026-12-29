@@ -1,3 +1,9 @@
+## 2026-12-29 국내 주요종목 히트맵 3개에 업종 정보 창
+- 목적: 사용자 지시(섹터에 마우스를 올리면 정보 창). 코스피·코스닥 TOP100, S&P 500 표본 TOP100에 같은 창을 쓴다.
+- 변경: `js/us-market-heatmap.js`(기존 종목 말풍선을 업종 창으로 확장: 상위 섹터·업종 등락률, 상승·보합·하락·미확인 수, 시총 상위 5, 가리킨 종목·노란 제목 띠, 체결로 다시 그려도 창 유지, 터치는 업종을 누르면 지도 위에 펼침), `css/us-market-heatmap.css`, `style.css`(다크 일괄 글자색에서 `.uh-panel` 제외: 창의 등락 색과 선택한 섹터 버튼 글자가 묻히던 문제), `js/market-temp.js`(버전), 화면 정책.
+- 기준: 이미 받은 TOP100 시세만 집계하고 외부 조회 추가 없음. 업종 등락률은 전일 시총 가중 평균. S&P 500은 자료에 세부 업종이 없어 상위 섹터 줄을 뺀다.
+- 검증: `test/test_heatmap_sector_card.js` 신설 통과. 운영 화면에 새 코드를 넣어 PC 라이트·다크, 모바일 375px 확인. `test_ui_ia`·`test_important_ratchet`·`test_market_temp_heatmap`의 실패 목록은 변경 전과 같음. `test_sector_verification_ui.js`는 Playwright가 없어 실행 못 함. 배포: master → Pages.
+
 ## 2026-12-29 거래량 평균선 강조와 종목분석 이동평균선 필터
 - 목적: 사용자 지시. 거래량 범례의 5일평균·20일평균을 누르면 선을 굵게, 종목분석 목록에서 정배열·역배열만 골라 보기.
 - 변경: `js/chart-core.js`(범례 누르기 공통 연결 `wireLineLegend`), `js/stock-search.js`·`css/stock-search.css`(종목·미국·코인·지수 차트의 거래량 범례, 가격 이동평균선과 같은 방식·같은 저장, 키보드 Enter·Space), `js/foreign-flow.js`·`css/foreign-flow.css`(필터 목록 `FLOW_FILTERS`, 종목 수·0건 안내), `scripts/cloud-vm/chart_flow_scan.py`(기존 스캔 행에 `maOrder` 한 칸, 추가 조회 없음), 차트 엔진 주소 버전 5곳.
