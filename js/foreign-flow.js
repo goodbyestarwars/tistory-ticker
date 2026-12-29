@@ -742,7 +742,7 @@
       + (full ? ' · 선 ' + Number(line.price).toLocaleString('ko-KR') + '원 대비 ' + fmtSignedPct(line.gapPct) : '');
   }
   function lineBreakHtml(line, full) {
-    return line ? '<small class="ff-flow-line ' + (line.side === 'support' ? 'down' : 'up') + (line.state === 'confirmed' ? ' on' : '') + '">' + escapeHtml(lineBreakText(line, full)) + '</small>' : '';
+    return line ? '<small class="ff-flow-edge ' + (line.side === 'support' ? 'down' : 'up') + (line.state === 'confirmed' ? ' on' : '') + '">' + escapeHtml(lineBreakText(line, full)) + '</small>' : '';
   }
 
   function flowRowHtml(row) {
