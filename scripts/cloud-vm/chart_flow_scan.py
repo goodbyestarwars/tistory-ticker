@@ -24,13 +24,13 @@ DATA_KEYS = ('inactive', 'short_history', 'data_stale', 'data_error')
 KEYS = FLOW_KEYS + DATA_KEYS
 
 
-MA_ALIGN_PERIODS = (5, 20, 60, 112)
+MA_ALIGN_PERIODS = (5, 20, 60, 112, 224)
 
 
 def ma_align(daily):
-    """5·20·60(·112)일 종가 평균이 어디까지 차례로 놓였는지 본다(종목분석 이동평균선 필터 전용).
-    'up60'/'down60'은 60일까지만, 'up112'/'down112'는 112일까지 성립, 나머지는 'mixed'.
-    112봉이 안 되면 60일까지만 판정하고, 60봉이 안 되거나 종가가 빠지면 None(자료 부족)이다."""
+    """5·20·60(·112·224)일 종가 평균이 어디까지 차례로 놓였는지 본다(종목분석 이동평균선 필터 전용).
+    숫자는 차례가 끊기지 않고 이어진 가장 긴 평균(up60·up112·up224, down도 같음), 나머지는 'mixed'.
+    봉이 모자란 긴 평균은 판정하지 않고, 60봉이 안 되거나 종가가 빠지면 None(자료 부족)이다."""
     closes = [row.get('close') for row in daily[-MA_ALIGN_PERIODS[-1]:]]
     if len(closes) < 60 or not all(closes):
         return None
@@ -38,7 +38,10 @@ def ma_align(daily):
     gaps = [short - long for short, long in zip(averages, averages[1:])]
     for name, sign in (('up', 1), ('down', -1)):
         if all(gap * sign > 0 for gap in gaps[:2]):
-            return name + ('112' if len(gaps) > 2 and gaps[2] * sign > 0 else '60')
+            depth = 2
+            while depth < len(gaps) and gaps[depth] * sign > 0:
+                depth += 1
+            return name + str(MA_ALIGN_PERIODS[depth])
     return 'mixed'
 
 
@@ -89,7 +92,7 @@ def refresh():
                     previous = daily[-2]['close'] if valid and len(daily) > 1 else None
                     quotes[code] = dict(existing.get(code) or {}, code=code, name=names.get(code, code),
                                         marketCapEok=caps.get(code),
-                                        maAlign=ma_align(daily) if valid and daily[-1]['date'] == basis else None,
+                                        maAlign=ma_align(stored) if valid and daily[-1]['date'] == basis else None,
                                         price=last.get('close'), volume=last.get('volume'), asOf=last.get('date'),
                                         tradingValue=last['close'] * last['volume'] if valid else None,
                                         changeRate=(last['close'] / previous - 1) * 100 if previous else None,
