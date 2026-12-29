@@ -83,7 +83,6 @@ import binance_flow
 import volume_surge_live
 import gap_shadow
 import volume_dip_shadow
-import paper_account
 import bar_reclaim_shadow
 import supply_return_shadow
 import quiet_turn_shadow
@@ -5067,13 +5066,6 @@ def quiet_turn_shadow_endpoint(request: Request):
     """횡보 뒤 전환(거래량 붙기 전) 모의 기록(2026-12-28~)의 규칙·성과·최근 기록. 저장 파일만 읽는다. 주문 없음."""
     _check_rate_limit('quiet_turn_shadow', request, max_per_window=30)
     return envelope(quiet_turn_shadow.get_payload())
-
-
-@app.get('/paper-account')
-def paper_account_endpoint(request: Request):
-    """검색기별 모의 계좌(2026-12-26~)의 보유·매매·평가. 저장 파일만 읽는다. 실주문 없음."""
-    _check_rate_limit('paper_account', request, max_per_window=30)
-    return envelope(paper_account.get_payload())
 
 
 @app.get('/api/circuit-breaker')

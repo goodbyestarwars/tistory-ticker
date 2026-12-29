@@ -1,3 +1,8 @@
+## 2026-12-29 부챗살 모의 계좌 제거
+- 목적: 사용자 지시("모의계좌는 그냥 없애"). 매매 0건이던 가상 장부 두 개와 화면 탭을 없앤다.
+- 변경: `scripts/cloud-vm/paper_account.py`·시험·계산 스크립트 2개 삭제, `main.py`·`shape_scan.py`·`access_policy.py`·`system_health.py`·`exit_plan.py`의 연결 제거, `js/auto-trader.js` '모의' 탭 제거, `data/scanner-validation.js` 문구, 명세. 검색기 판정·신호 기록·실계좌는 그대로.
+- 배포: master → Pages, 서버는 평일 20시 이후 자동 반영. 미완료: 서버 반영 확인.
+
 ## 2026-12-29 부챗살 모의 계좌 약세장 3칸
 - 목적: 사용자 승인("3칸 규칙 넣기"). 코스피가 60일선 아래면 새로 사는 칸을 10칸에서 3칸으로 줄인다.
 - 변경: `scripts/cloud-vm/paper_account.py`(`weakSlots`), `scripts/cloud-vm/shape_scan.py`(`kospi_trend` 분리), `js/auto-trader.js`(모의 탭 안내 한 줄), `data/scanner-validation.js`, `test/test_paper_account.py`, `scripts/research/five_paper_check.py`, 명세·변경 대장. 비교 계좌도 같이 적용. 실계좌·주문 변경 없음.

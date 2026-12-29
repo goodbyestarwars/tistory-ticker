@@ -108,8 +108,8 @@ MONITOR_KEYS = tuple('pattern:shape-v2:' + g for g in ('liveFlow', 'trendBreakou
                               'revSideBreakout', 'upMarketLeader'))
 
 
-def kospi_trend(conn):
-    """{날짜(YYYY-MM-DD): 저장된 KOSPI 확정 종가가 60일 평균 위인지}. 종가가 없거나 60일이 안 찬 날은 넣지 않는다. 새 호출 없음."""
+def kospi_up_dates(conn):
+    """저장된 KOSPI 확정 종가가 60일 평균 위인 날짜 집합(YYYY-MM-DD). 새 호출 없음."""
     rows = []
     for r in db_schema.load_future_chart_since(conn, 'KOSPI', ''):
         d = str(r.get('date', '')).replace('-', '')
@@ -117,12 +117,7 @@ def kospi_trend(conn):
         if len(d) == 8 and isinstance(c, (int, float)) and math.isfinite(c) and c > 0:
             rows.append((d[:4] + '-' + d[4:6] + '-' + d[6:], float(c)))
     rows.sort()
-    return {rows[i][0]: rows[i][1] > sum(c for _, c in rows[i - 59:i + 1]) / 60 for i in range(59, len(rows))}
-
-
-def kospi_up_dates(conn):
-    """저장된 KOSPI 확정 종가가 60일 평균 위인 날짜 집합(YYYY-MM-DD)."""
-    return {date for date, up in kospi_trend(conn).items() if up}
+    return {rows[i][0] for i in range(59, len(rows)) if rows[i][1] > sum(c for _, c in rows[i - 59:i + 1]) / 60}
 
 
 def entry_ok_dates(conn):
@@ -366,18 +361,6 @@ def refresh():
         # Tracking is a follow-up record; never lose the published snapshot over it.
         import logging
         logging.getLogger('shape_scan').warning('shape track record failed: %s', type(error).__name__)
-    else:
-        try:
-            # 2026-12-26 검색기별 모의 계좌(주문 없음): 신호가 저장된 뒤에만 진행한다. 실패해도 검색 결과에는 영향이 없다.
-            import paper_account
-            paper_conn = db_schema.get_conn()
-            try:
-                paper_account.refresh(paper_conn, basis)
-            finally:
-                paper_conn.close()
-        except Exception as error:
-            import logging
-            logging.getLogger('shape_scan').warning('paper account failed: %s', type(error).__name__)
     try:
         # 2026-12-28 기준봉 되돌림 뒤 20일선 회복 모의 기록(주문 없음). 저장된 일봉만 읽고, 실패해도 검색 결과에는 영향이 없다.
         import bar_reclaim_shadow
