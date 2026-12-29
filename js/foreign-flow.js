@@ -306,6 +306,7 @@
     ensureWicsMap().catch(function () { /* 업종 태그는 기존 폴백으로 표시한다. */ });
     loadSignalData(container);
     autoSearchFromUrl(container);
+    wireHistory(container);
 
     global.addEventListener('resize', function () { syncSignalPanelHeight(container); });
   }
@@ -319,7 +320,55 @@
     var name = (params.get('name') || '').trim();
     var input = container.querySelector('#ffInput');
     if (input) input.value = name || code;
-    search(container, code);
+    search(container, code, true);
+  }
+
+  // ---- 뒤로 가기(2026-12-30 사용자 지적: 종목을 열면 '차트로' 말고는 돌아갈 길이 없었다) ----
+  // 종목을 열 때마다 주소(?code=&name=)와 방문 기록을 남긴다. ffDepth는 이 화면 안에서 쌓인 기록 수.
+  // 목록은 숨겨 두기만 하므로 돌아오면 고른 흐름·필터·정렬·더 보기가 그대로다.
+  var shownCode = '';
+  var BACK_BUTTON = '<button type="button" class="ff-back-chart" data-ff-back>← 뒤로</button>';
+  function urlStock() { return (new URLSearchParams(location.search).get('code') || '').trim(); }
+  function stockUrl(code, name) {
+    var url = new URL(location.href);
+    ['code', 'name'].forEach(function (key) { url.searchParams.delete(key); });
+    if (code) { url.searchParams.set('code', code); url.searchParams.set('name', name || code); }
+    return url.pathname + url.search;
+  }
+  function historyDepth() { return Number(global.history.state && global.history.state.ffDepth) || 0; }
+  function recordStock(resolved) {
+    if (urlStock() === resolved.code) return;
+    try {
+      global.history.replaceState(Object.assign({}, global.history.state, { ffScroll: global.scrollY || 0 }), '');
+      global.history.pushState({ ffDepth: historyDepth() + 1 }, '', stockUrl(resolved.code, resolved.name));
+    } catch (e) { /* 기록을 못 남겨도 조회는 계속 */ }
+  }
+  function showList(container, scroll) {
+    searchRequestSeq++; // 받는 중이던 종목 응답이 목록 위에 그려지지 않게 한다
+    shownCode = '';
+    destroyLwChart();
+    stopQuotePolling();
+    container.querySelector('#ffResult').innerHTML = '';
+    container.querySelector('#ffInput').value = '';
+    container.querySelector('#ffSigWrap').hidden = false;
+    global.requestAnimationFrame(function () { global.scrollTo({ top: scroll || 0, behavior: 'instant' }); });
+  }
+  // 직전 화면으로 간다. 새 탭·직접 주소처럼 돌아갈 곳이 없으면 종목 목록을 연다.
+  function goBack(container) {
+    var cameFromSite = false;
+    try { cameFromSite = global.top === global && global.history.length > 1 && new URL(document.referrer).host === location.host; } catch (e) { /* 이전 화면 없음 */ }
+    if (historyDepth() > 0 || cameFromSite) { global.history.back(); return; }
+    try { global.history.pushState({ ffDepth: 1 }, '', stockUrl()); } catch (e) { /* 목록은 그대로 연다 */ }
+    showList(container, 0);
+  }
+  function wireHistory(container) {
+    global.addEventListener('popstate', function (event) {
+      var code = urlStock();
+      if (code && code === shownCode) return;
+      if (!code) { showList(container, event.state && event.state.ffScroll); return; }
+      container.querySelector('#ffInput').value = (new URLSearchParams(location.search).get('name') || '').trim() || code;
+      search(container, code, true);
+    });
   }
 
   function buildShell() {
@@ -997,6 +1046,7 @@
     });
 
     container.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-ff-back]')) { goBack(container); return; }
       var viewTab = e.target.closest ? e.target.closest('.ff-explore-tab') : null;
       if (viewTab) {
         flowView = viewTab.getAttribute('data-explore-view') || 'flow';
@@ -1344,18 +1394,20 @@
     return { code: code, name: name, daily: rows, rolling: {}, signals: {}, flowUnavailable: true };
   }
 
-  function search(container, query) {
+  function search(container, query, fromHistory) {
     var resultBox = container.querySelector('#ffResult');
     destroyLwChart(); // 이전 검색의 차트 인스턴스/리스너 정리(리렌더 전에 먼저 끊는다)
     stopQuotePolling(); // 이전 종목의 헤더 시세 폴링도 같이 정리
     var requestId = ++searchRequestSeq; // 이 호출의 응답이 나중에 늦게 오면 무시(레이스 방지)
     var resolved = resolveStock(query);
+    shownCode = resolved ? resolved.code : '';
     if (!resolved) {
       resultBox.innerHTML = '<div class="ff-error">'
         + (query ? '"' + escapeHtml(query) + '" 종목을 찾을 수 없어요. 정확한 종목명을 입력해보세요.' : '종목명을 입력해주세요.')
         + '</div>';
       return;
     }
+    if (!fromHistory) recordStock(resolved);
 
     resultBox.innerHTML = '<div class="ff-loading"><svg class="ff-spinner" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline pathLength="100" points="0,20 24,20 30,6 36,34 42,20 50,20 55,2 60,38 65,20 120,20"/></svg><div>' + escapeHtml(resolved.name) + ' 분석 중입니다. (가격 차트는 최초 조회 시 다소 걸릴 수 있어요)</div></div>';
 
@@ -1436,7 +1488,7 @@
           resultBox.innerHTML = '<div class="ff-error">'
             + escapeHtml((data && data.message) || '수급 데이터를 불러오지 못했어요. 잠시 후 다시 시도해주세요.')
             + (detail_ ? '<br><small style="opacity:.6">(' + escapeHtml(detail_) + ')</small>' : '')
-            + '</div>';
+            + '</div>' + BACK_BUTTON;
           return;
         }
         renderResult(resultBox, data, chartData, flowEntry, quote, fundamentals, opinion, etfInfo, selectedIsEtf);
@@ -1445,7 +1497,7 @@
         if (requestId !== searchRequestSeq) return; // 이전 검색 응답은 무시(레이스 방지)
         resultBox.innerHTML = '<div class="ff-error">수급 데이터를 불러오지 못했어요. 잠시 후 다시 시도해주세요.'
           + (err && err.message ? '<br><small style="opacity:.6">(' + escapeHtml(err.message) + ')</small>' : '')
-          + '</div>';
+          + '</div>' + BACK_BUTTON;
       });
   }
 
@@ -2355,7 +2407,7 @@
       + priceHtml
       + ' <span class="ff-asof">' + escapeHtml(asOfLabel) + ' 기준</span>'
       // 2026-12-18 사용자: 종목분석 → 차트로 돌아가는 버튼(같은 종목의 /page/stock-search 작업 화면).
-      + '<a class="ff-back-chart" href="/page/stock?view=quote&code=' + encodeURIComponent(data.code) + '&name=' + encodeURIComponent(data.name || data.code) + '">← 차트로</a></div>'
+      + '<span class="ff-head-nav">' + BACK_BUTTON + '<a class="ff-back-chart" href="/page/stock?view=quote&code=' + encodeURIComponent(data.code) + '&name=' + encodeURIComponent(data.name || data.code) + '">차트로</a></span></div>'
       + '<div class="ff-divider"></div>';
 
     // 2026-12-20 사용자: 탭 줄을 '기업정보 / 수급 / 매물대 / 차트 …'로 쓰고, 탭 위에 늘어놓던
