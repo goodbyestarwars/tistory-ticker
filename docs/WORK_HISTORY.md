@@ -1,3 +1,8 @@
+## 2026-12-29 홈 시계·달력·날씨 뱃지 크게 보기
+- 목적: 사용자 지시("서울시청으로 하고, 저 위젯을 누르면 모달로 크게 보여줘"). 날씨 위치는 기존 서울시청 좌표를 유지한다.
+- 변경: `js/home-switch-countdown.js`(누른 뱃지를 복제해 보이는 모달, 키보드 Enter·Space·Esc, 자료 시각·풍속 표시), `css/home-market-board.css`(모달·zoom·다크·모바일).
+- 검증: 기존 홈 뱃지·툴바·UTF-8 시험 4개 통과, 운영 화면에 새 코드를 넣어 PC 라이트/다크·모바일 375px에서 열기·닫기 확인. 비 화면은 강제로 바꿔 확인, 눈·안개·뇌우는 미확인. 배포: master → Pages. 외부 조회 추가 없음.
+
 ## 2026-12-29 검색기에서 '관찰' 구분과 표현 제거
 - 목적: 사용자 지시("관찰은 없어, 모든 검색기가 모니터링, 데이터가 쌓이면 하나씩 버린다"). 실거래만 하지 않고 모든 검색기를 같은 후보로 보인다.
 - 변경: `js/pattern-scan.js`·`js/scanner-terminal.js`·`js/market-temp.js`·`js/auto-wave.js`·`css/scanner-terminal.css`·`data/scanner-validation.js`(후보 구분 제거, KOSPI 60일선·41종목 기준은 참고 문구), `scripts/cloud-vm/`의 `shape_scan.js`·`theme_rotation_scan.py`·`gongpasan_stages.py` 문구, 시험 4개, 대장 SCN-20261229-NO-WATCH.

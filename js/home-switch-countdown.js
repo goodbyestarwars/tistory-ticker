@@ -26,6 +26,7 @@
       var iconEl = null, tempEl = null, weatherEl = null, condEl = null;
       var lastText = '', weather = null, weatherAt = 0, weatherLoading = false;
       var typhoon = '', typhoonAt = 0;
+      var zoomEl = null, zoomKind = '', zoomHtml = '';
 
       // 2026-12-12 사용자 지시("좀 사실적으로, 날씨도 실제 비오는 모습"): 라인 아이콘 대신 그라데이션으로 칠한 해·달·구름.
       // 배경 하늘색과 비·눈·번개 움직임은 css/home-market-board.css의 [data-kind]/[data-day]가 맡는다.
@@ -94,7 +95,7 @@
         el.classList.add('home-dash-clock');
         el.setAttribute('role', 'timer');
         el.setAttribute('aria-live', 'off');
-        el.innerHTML = '<div class="hdc-badge hdc-badge--clock">'
+        el.innerHTML = '<div class="hdc-badge hdc-badge--clock" role="button" tabindex="0" aria-haspopup="dialog" aria-label="시계 크게 보기">'
           // 2026-12-12 사용자 지시(날씨처럼 사실적으로): 아날로그 시계판. 기존 <time>은 스크린리더·datetime 계약용으로 남기고 화면에서는 숨긴다.
           + '<svg class="hdc-dial" viewBox="0 0 100 100" aria-hidden="true">'
           // 2026-12-12 사용자 지시(경주 시계 샘플 참고, 그림은 새로 그림): 시침=결승 깃발, 분침=거북이, 초침=토끼.
@@ -113,9 +114,9 @@
           + '<path d="M47.5 15l-1.2 2.4M52 15.2l.8 2.4" stroke="#2a2e33" stroke-width="1" stroke-linecap="round"/></g>'
           + '<circle class="hdc-pin" cx="50" cy="50" r="2.6"/></svg>'
           + '<time class="hdc-time"></time></div>'
-          + '<div class="hdc-badge hdc-badge--cal"><i class="hdc-ring" aria-hidden="true"></i><span class="hdc-sub hdc-month"></span><strong class="hdc-day"></strong><span class="hdc-sub hdc-weekday"></span>'
+          + '<div class="hdc-badge hdc-badge--cal" role="button" tabindex="0" aria-haspopup="dialog" aria-label="달력 크게 보기"><i class="hdc-ring" aria-hidden="true"></i><span class="hdc-sub hdc-month"></span><strong class="hdc-day"></strong><span class="hdc-sub hdc-weekday"></span>'
           + '</div>'
-          + '<div class="hdc-badge hdc-badge--weather hdc-weather" data-state="empty">'
+          + '<div class="hdc-badge hdc-badge--weather hdc-weather" data-state="empty" role="button" tabindex="0" aria-haspopup="dialog" aria-label="날씨 크게 보기">'
           + '<span class="hdc-fx" aria-hidden="true"></span><svg class="hdc-icon" viewBox="0 0 30 30" aria-hidden="true"></svg>'
           + '<span class="hdc-temp">–</span><span class="hdc-sub hdc-cond">날씨</span></div>';
         timeEl = el.querySelector('.hdc-time');
@@ -130,8 +131,63 @@
         iconEl = el.querySelector('.hdc-icon');
         tempEl = el.querySelector('.hdc-temp');
         condEl = el.querySelector('.hdc-cond');
+        el.onclick = function (event) { openZoom(event.target.closest('.hdc-badge')); };
+        el.onkeydown = function (event) {
+          var badge = event.target.closest('.hdc-badge');
+          if (!badge || (event.key !== 'Enter' && event.key !== ' ')) return;
+          event.preventDefault();
+          openZoom(badge);
+        };
         renderWeather();
         return true;
+      }
+
+      // 2026-12-29 사용자 지시: 뱃지를 누르면 모달로 크게 본다. 누른 뱃지를 그대로 복제해 CSS zoom으로 키우므로
+      // 그림·색·움직임은 작은 뱃지와 항상 같다. 뱃지와 같은 스타일 범위(.home-editorial-page) 안에 둔다.
+      function openZoom(badge) {
+        var page = badge && badge.closest('.home-editorial-page');
+        if (!page) return;
+        if (!zoomEl || !zoomEl.isConnected) {
+          zoomEl = document.createElement('dialog');
+          zoomEl.className = 'hdc-zoom';
+          zoomEl.innerHTML = '<button type="button" class="hdc-zoom-close" aria-label="닫기">×</button>'
+            + '<div class="hdc-zoom-stage home-switch-countdown" aria-hidden="true"></div>'
+            + '<p class="hdc-zoom-main"></p><p class="hdc-zoom-note"></p>';
+          zoomEl.addEventListener('click', function (event) {
+            if (event.target === zoomEl || event.target.closest('.hdc-zoom-close')) zoomEl.close();
+          });
+          page.appendChild(zoomEl);
+        }
+        zoomKind = badge.classList.contains('hdc-badge--clock') ? 'clock' : badge.classList.contains('hdc-badge--cal') ? 'cal' : 'weather';
+        zoomEl.setAttribute('aria-label', { clock: '시계', cal: '달력', weather: '날씨' }[zoomKind]);
+        zoomHtml = '';
+        renderZoom();
+        if (!zoomEl.open) zoomEl.showModal();
+      }
+
+      function renderZoom() {
+        var badge = el && el.querySelector('.hdc-badge--' + zoomKind);
+        if (!badge) return;
+        // 내용이 바뀐 때만 다시 그려 날씨 움직임이 매초 처음으로 돌아가지 않게 한다.
+        if (badge.outerHTML !== zoomHtml) {
+          zoomHtml = badge.outerHTML;
+          var copy = badge.cloneNode(true);
+          ['role', 'tabindex', 'aria-haspopup', 'aria-label', 'title'].forEach(function (name) { copy.removeAttribute(name); });
+          zoomEl.querySelector('.hdc-zoom-stage').replaceChildren(copy);
+        }
+        var now = Date.now(), p = kstParts(now), date = p.date.split('.').map(Number);
+        var main = date[0] + '년 ' + date[1] + '월 ' + date[2] + '일 ' + p.weekday, note = '한국 시간';
+        if (zoomKind === 'clock') {
+          note = main + ' · 한국 시간';
+          main = p.hh + ':' + p.mm + ':' + String(new Date(now).getUTCSeconds()).padStart(2, '0');
+        } else if (zoomKind === 'weather') {
+          var speed = weather ? finiteOrNull(weather.wind_speed_10m) : null;
+          main = badge.getAttribute('title') || '날씨 정보를 받지 못했습니다';
+          note = '서울시청 기준' + (weather && weather.time ? ' · ' + String(weather.time).slice(11, 16) + ' 자료' : '')
+            + (speed !== null ? ' · 바람 ' + Math.round(speed) + 'm/s' : '');
+        }
+        zoomEl.querySelector('.hdc-zoom-main').textContent = main;
+        zoomEl.querySelector('.hdc-zoom-note').textContent = note;
       }
 
       // 2026-12-20 사용자 지시: 툴바 뒤 효과는 실제 날씨를 따른다. 눈=눈, 비=비, 뇌우=번개 치는 비, 그 외(맑음·구름·안개·낮밤)와 미수신은 표시 없음.
@@ -283,6 +339,7 @@
         el.hidden = false;
         loadWeather(now);
         loadTyphoon(now);
+        if (zoomEl && zoomEl.open) renderZoom();
       }
 
       window.HomeSwitchCountdown = { refresh: tick };
