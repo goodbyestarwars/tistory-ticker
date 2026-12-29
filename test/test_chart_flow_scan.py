@@ -66,7 +66,7 @@ class ChartFlowScanTest(unittest.TestCase):
         self.assertEqual(row['chartFlow']['key'],'uptrend')
         self.assertEqual(row['risk'],{'state':'주의'})
         self.assertEqual(row['midWave'],'상승 추세')
-        self.assertEqual(row['maAlign'],'up112')
+        self.assertEqual(row['maAlign'],'up224')
         self.assertIsNone(after['swingScan']['flowGroups']['data_stale'][0]['maAlign'])
         for key in self.original:
             if key != 'swingScan':self.assertEqual(after[key],self.original[key])
@@ -77,6 +77,11 @@ class ChartFlowScanTest(unittest.TestCase):
         align = lambda closes: scan.ma_align([{'close': c} for c in closes])
         self.assertEqual(align(range(100, 212)), 'up112')
         self.assertEqual(align(range(212, 100, -1)), 'down112')
+        self.assertEqual(align(range(100, 324)), 'up224')
+        self.assertEqual(align(range(324, 100, -1)), 'down224')
+        self.assertEqual(align(range(100, 323)), 'up112')  # 223봉: 224일은 판정하지 않는다
+        self.assertEqual(align([1000] * 112 + list(range(100, 212))), 'up112')
+        self.assertEqual(align([1000] * 164 + list(range(100, 160))), 'up60')
         # 60일까지는 차례지만 112일선은 반대쪽인 종목
         self.assertEqual(align([1000] * 52 + list(range(100, 160))), 'up60')
         self.assertEqual(align([10] * 52 + list(range(160, 100, -1))), 'down60')
