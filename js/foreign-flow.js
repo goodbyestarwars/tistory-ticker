@@ -592,14 +592,20 @@
   }
 
   // 2026-12-30 사용자 요청: 같은 업종에서 최근 80일 그래프가 닮은 종목을 묶는다(흐름 이름이 달라도 모양으로 본다).
-  // 27점 평균 차이 14 이하(아무 두 종목의 5%)를 닮음으로 본다. 대표 종목과 닮은 종목이 3개 이상·업종의 30% 이상이고,
+  // 2026-12-30 "똑같을 필요는 없고 대충 형태만 비슷해도": 앞뒤 한 점(약 3일)씩 평균해 잔물결을 지운 큰 형태끼리 비교하고,
+  // 27점 평균 차이 18 이하(아무 두 종목의 15%)를 닮음으로 본다. 대표 종목과 닮은 종목이 3개 이상·업종의 30% 이상이고,
   // 시장 전체에도 흔한 모양이라 우연히 모일 확률이 1% 미만일 때만 묶음으로 보여 준다. 매매 신호가 아니다.
-  var SHAPE_GAP = 14, SHAPE_CHANCE = .01;
+  var SHAPE_GAP = 18, SHAPE_CHANCE = .01;
+  function shapeCurve(row) {
+    var c = swingCurve(row).map(function (v, i, all) { var near = all.slice(Math.max(0, i - 1), i + 2); return near.reduce(function (a, b) { return a + b; }, 0) / near.length; });
+    var low = Math.min.apply(null, c), span = Math.max.apply(null, c) - low || 1;
+    return c.map(function (v) { return (v - low) / span * 100; });
+  }
   function shapeGroups(allRows) {
     var rows = allRows.filter(function (row) {
       return row.swings && row.swings.length > 2 && /0$/.test(row.code) && !/스팩/.test(row.name) && row.flowKey !== 'inactive' && row.flowKey !== 'data_stale';
     });
-    var curves = rows.map(swingCurve), by = {};
+    var curves = rows.map(shapeCurve), by = {};
     rows.forEach(function (row, i) { (by[row.industry] = by[row.industry] || []).push(i); });
     function close(a, b) {
       var s = 0, x = curves[a], y = curves[b];
@@ -657,7 +663,7 @@
     }).join('');
     var active = groups.filter(function (g) { return g.name === activeShape; })[0];
     var detail = active ? renderIndustryRows(active.rows, active.name + ' 닮은 종목') : groups.length ? '<div class="ff-flow-empty">묶음을 선택하면 종목별 그래프와 현재 위치를 볼 수 있습니다.</div>' : '';
-    return '<section class="ff-industry-view"><div class="ff-section-head"><div><h2>같은 모양 업종 · ' + groups.length + '곳</h2><p>같은 업종에서 최근 80일 그래프가 닮은 종목이 3개 이상 모인 곳입니다. 여러 종목의 그래프를 겹쳐 그렸고, 진한 선이 대표 종목입니다. 매수 신호가 아닙니다.</p></div>' + junkToggle() + '</div>'
+    return '<section class="ff-industry-view"><div class="ff-section-head"><div><h2>같은 모양 업종 · ' + groups.length + '곳</h2><p>같은 업종에서 최근 80일 그래프의 큰 형태가 비슷한 종목이 3개 이상 모인 곳입니다. 여러 종목의 그래프를 겹쳐 그렸고, 진한 선이 대표 종목입니다. 매수 신호가 아닙니다.</p></div>' + junkToggle() + '</div>'
       + (groups.length ? '<div class="ff-industry-grid ff-shape-grid">' + cards + '</div>' : '<div class="ff-flow-empty">지금은 같은 모양으로 모인 업종이 없습니다.</div>') + '</section>' + detail;
   }
 
