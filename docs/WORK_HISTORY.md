@@ -1,3 +1,12 @@
+## 2026-12-30 검색기 신호의 외부 노출 차단과 로그아웃·글 모달·GAS 배포 보완
+- 목적: 사용자 지시("수정해"). 관리자 전용인 검색기 신호·후보 종목이 서버 상태 주소에서 로그인 없이 보였다.
+- 신호: `access_policy.py` `RESTRICTED_PREFIXES`에 `/health/realtime`·`/health/scanner` 추가(비로그인 401, 일반회원 403). 쓰는 화면은 관리자용 `pattern-scan.js`·`system-health.js`뿐이고 이미 로그인 쿠키를 보낸다.
+- `/health/9pay`: 서버가 `GET /health/9pay` 서명을 받도록 준비했다. 자동매매 수신부의 서명 수신을 확인한 뒤 막는다(아직 공개).
+- 로그아웃: `google_auth.py` 거부 목록. 로그아웃한 쿠키는 복사본도 바로 거부하고 다른 기기 로그인은 유지한다.
+- 글 모달: `js/skin-main.js`가 제목·주소를 HTML이 아닌 값으로 넣는다.
+- GAS: 쓰지 않는 `deploy-gas.yml`·`gas/.clasp.json`·`gas/appsscript.json`·`docs/GAS_AUTO_DEPLOY.md` 삭제. `gas/ticker-proxy.gs`는 Oracle `/gas`가 실행하므로 유지한다.
+- 검증: `test/test_access_policy.py`, `test/test_agent_signed_reads.py`, `test/test_google_only.py`, `quant-autotrade/local_bot/test_ninepay_signal_client.py`. 배포: 서버는 master → VM, 화면은 master → Pages.
+- 미완료: `/health/9pay` 차단, GitHub Secrets `CLASP_CREDENTIALS`·`CLASP_DEPLOYMENT_ID` 삭제.
 ## 2026-12-29 일회성 작업 실패를 서버 오류로 표시하지 않음
 - 목적: 사용자 지시("고쳐줘"). 임시 스크립트 한 번 실패(`run-u36904.service`)로 관제 화면의 API 서버가 '오류'가 됐다.
 - 변경: `scripts/cloud-vm/server_report.py` `judge()`. `systemd-run`이 이름 없이 만든 작업의 실패는 상태를 올리지 않고 '참고' 문구로만 남긴다. 이름 있는 서비스 실패는 그대로 '오류'다. 보고 원자료(`failedUnits`)는 그대로 저장한다.

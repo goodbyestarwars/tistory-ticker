@@ -51,7 +51,7 @@ flowchart LR
 - 시크릿 3종(`GROQ_API_KEY`, `KIWOOM_VM_URL`, `KIWOOM_VM_TOKEN`)은 스크립트 속성(PropertiesService)에서만 로드 — 코드 하드코딩 없음(확인됨). 2026-08-03에 `DEBUG_ACCESS_KEY`(선택, 미설정 시 `?debugShortNaver=1` 디버그 라우트 전체 비활성화)가 추가되었다. Google Calendar API 키는 GAS로 이관하는 방안을 검토했으나, 사용자가 GCP 콘솔에 리퍼러 제한을 이미 걸어둔 상태라 원복했다(§5, §7 참고).
 - `CacheService`로 응답 캐싱, TTL은 항목별 60초(장중 시세)~3시간(AI요약).
 - VM 호출 시 `X-API-Key: {KIWOOM_VM_TOKEN}` 헤더로 인증.
-- `master` push 시 GitHub Actions(`.github/workflows/deploy-gas.yml`)가 `clasp push`와 기존 배포 ID 대상 `clasp deploy`를 실행한다. 저장소 Secrets가 없거나 워크플로가 실패한 경우에만 script.google.com에서 수동 배포한다.
+- 2026-12-08 GAS 웹앱이 사라져 `gas/ticker-proxy.gs`는 Oracle 서버의 `/gas`(`legacy_gas.py`·`gas_shim.js`)가 실행한다. clasp 자동 배포는 2026-12-30 제거했다.
 - 실행시간 6분 제한(Apps Script 정책). `getMarketTemp()`처럼 외부 호출 15회+가 직렬로 이어지는 경로가 있어(§4.2) 한도에 여유는 있으나 외부 API 지연이 겹치면 위험이 커질 수 있다.
 
 ### 2.3 클라우드 VM (`scripts/cloud-vm/`, FastAPI, `goodbyestar.cloud`)

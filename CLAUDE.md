@@ -96,7 +96,7 @@
 | API·운영·배포 | `API_REFERENCE.md`, `docs/API_OPERATION_SPEC.md`, `scripts/cloud-vm/deploy_check.sh` |
 | 백엔드·DB | `docs/SOURCE_CODE_SPEC.md`, `docs/DB_SPEC.md`, `scripts/cloud-vm/db_schema.py` |
 | UI·스킨 | `docs/UI_GUIDE.md`, `docs/SKIN_HTML_PENDING.md`, `skin.html` |
-| GAS | `docs/GAS_AUTO_DEPLOY.md`, `gas/ticker-proxy.gs` |
+| GAS 이전 코드(`/gas`) | `scripts/cloud-vm/legacy_gas.py`, `gas/ticker-proxy.gs` |
 | 스케줄 | `docs/SCHEDULER_CONSOLIDATION_2026-10-20.md`, `quant-autotrade/docs/SCHEDULER.md` |
 | 자동매매 정책·PC 운영·검증·이력 | `quant-autotrade/docs/TRADING_RULES.md`, `quant-autotrade/docs/LIVE_OPERATIONS.md`, `quant-autotrade/docs/STRATEGY_TESTS.md`, `quant-autotrade/docs/CHANGELOG.md` |
 | 피드·과거 거래 기록 | `docs/NINEPAY_FEED_INCIDENT_2026-10-20.md`, `quant-autotrade/docs/NINEPAY_LIVE_TRADING_HISTORY.md` |
@@ -110,7 +110,7 @@
   종목 스토리 정적 자료(`data/stock-stories.js`, `data/stories/`)는 VM 코드·재스캔 감시에서 제외한다.
   종목 스토리 수집·생성은 **Oracle 서버의 기존 비공개 키**로만 수행한다. GitHub Actions·Secrets·로그·커밋에 키움 인증정보를 전달하거나 복제하지 않는다.
   격주 일요일 10:00 KST 갱신은 Oracle 서버 Claude Code가 설치·검증하는 systemd 타이머가 소유하며, GitHub에는 검증된 공개 카드 JS만 배포한다. 구체적 설치·검증 절차는 `docs/ORACLE_STOCK_STORY_REFRESH.md`를 따른다.
-  `gas/`는 master → Actions/clasp(설정 없으면 수동)다. 작업 브랜치 push는 운영 배포가 아니다.
+  `gas/ticker-proxy.gs`도 Oracle 서버가 `/gas`로 실행하므로 master → VM 자동 배포다(GAS·clasp 배포는 2026-12-30 제거). 작업 브랜치 push는 운영 배포가 아니다.
 - **`skin.html`은 오래 갱신되지 않은 고정본이다(2026-11-19 사용자 확인·운영 HTML 실측: 에셋 `?v=`가 2026-10-25 상태 그대로).**
   사용자는 더 이상 스킨 HTML을 수동 반영하지 않으므로 `skin.html` 수정은 운영에 닿지 않는다. 로고 문구·헤더·로그인 위치 등
   화면 변경은 `js/`(skin-menu·skin-shell·access-landing 등)·`css/`·`style.css`의 런타임 처리로 직접 구현해 master→Pages로 배포한다.

@@ -5,11 +5,14 @@ fresh, complete events and fails closed on partial/outdated rank coverage.
 """
 
 from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
 import json
 import math
+import os
 import re
 import time
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
 KST = timezone(timedelta(hours=9))
@@ -103,9 +106,20 @@ def valid_signals(payload, now=None):
     return accepted
 
 
+def signed_request(url=URL, secret=None, stamp=None):
+    """기존 CONTROL_SECRET으로 'ts.GET /health/9pay'를 서명한다. 설정된 서버 주소에만 붙이고 비밀값은 남기지 않는다."""
+    key = (secret if secret is not None else os.environ.get('CONTROL_SECRET') or '').strip()
+    headers = {'User-Agent': '9pay-quant-bot/1.0'}
+    if url == URL and len(key) >= 32:
+        ts = str(int(time.time() if stamp is None else stamp))
+        headers['X-Ts'] = ts
+        headers['X-Sig'] = hmac.new(key.encode(), (ts + '.GET /health/9pay').encode(), hashlib.sha256).hexdigest()
+    return Request(url, headers=headers)
+
+
 def fetch_signals(url=URL, now=None, opener=urlopen):
     try:
-        with opener(url, timeout=2) as response:
+        with opener(signed_request(url), timeout=2) as response:
             payload = json.load(response)
     except HTTPError as exc:
         raise SignalFeedUnavailable('HTTPError', http_status=exc.code) from None

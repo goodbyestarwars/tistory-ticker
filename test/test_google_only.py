@@ -5,6 +5,7 @@ import json
 import os
 import secrets
 import sys
+import tempfile
 import unittest
 import urllib.parse
 from pathlib import Path
@@ -16,6 +17,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts/cloud-vm'))
 from google_auth import BrowserLoginBridge, GoogleAuthError, GoogleAuthService
 import account_lock
+import google_auth
 
 ENV={'GOOGLE_OAUTH_CLIENT_ID':'test-client','GOOGLE_OAUTH_CLIENT_SECRET':'test-secret',
      'AUTH_SESSION_SECRET':'test-session','GOOGLE_ADMIN_EMAIL':'owner@example.com'}
@@ -24,6 +26,9 @@ ENV={'GOOGLE_OAUTH_CLIENT_ID':'test-client','GOOGLE_OAUTH_CLIENT_SECRET':'test-s
 class GoogleOnlyTests(unittest.TestCase):
     def setUp(self):
         self.patch=patch.dict(os.environ,ENV);self.patch.start()
+        temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
+        revoked=patch.object(google_auth,'REVOKED_PATH',os.path.join(temp.name,'revoked.json'))
+        revoked.start();self.addCleanup(revoked.stop)
         self.auth=GoogleAuthService()
         self.app=FastAPI()
         scope=dict(app=self.app,Request=Request,HTTPException=HTTPException,RedirectResponse=RedirectResponse,
@@ -34,7 +39,7 @@ class GoogleOnlyTests(unittest.TestCase):
         source=ast.parse((Path(__file__).resolve().parents[1]/'scripts/cloud-vm/main.py').read_text(encoding='utf-8'))
         names={'require_google_user','_safe_google_return_url','google_auth_start','naver_auth_start',
                'naver_auth_callback','google_auth_me','_site_admin','google_auth_callback',
-               '_google_auth_error_redirect','google_site_session','google_site_logout','_google_site_cookie','_acct_unlock_cookie'}
+               '_google_auth_error_redirect','google_site_session','google_site_logout','google_auth_logout','_revoke_browser_sessions','_google_site_cookie','_acct_unlock_cookie'}
         source.body=[n for n in source.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name in names]
         exec(compile(source,'main.py','exec'),scope)
         self.scope=scope;self.client=TestClient(self.app, base_url='https://goodbyestar.cloud')
@@ -111,6 +116,25 @@ class GoogleOnlyTests(unittest.TestCase):
         self.assertIn('Max-Age=0', logout.headers['set-cookie'])
         self.assertIn('Partitioned', logout.headers['set-cookie'])
         self.assertFalse(self.client.get('/auth/google/me').json()['data']['authenticated'])
+
+    def test_logout_rejects_copied_cookie_even_after_restart(self):
+        origin={'Origin':'https://ghlee.tistory.com'}
+        for name,call in ((self.auth.SITE_SESSION_COOKIE,lambda:self.client.post('/auth/google/site-logout',headers=origin)),
+                          (self.auth.SESSION_COOKIE,lambda:self.client.get('/auth/google/logout',follow_redirects=False))):
+            mine,other=self.cookie(name=name),self.cookie(name='other device '+name)
+            self.client.cookies.clear();self.client.cookies.set(name,mine)
+            self.assertIn(call().status_code,(204,303))
+            self.assertIsNone(self.auth.read_session(mine))
+            self.assertIsNone(GoogleAuthService().read_session(mine))   # 재시작 뒤에도 거부
+            self.assertTrue(self.auth.read_session(other))              # 다른 기기 로그인은 유지
+            self.assertNotIn(mine.split('.')[0],Path(google_auth.REVOKED_PATH).read_text())
+    def test_forged_or_expired_cookie_is_not_stored(self):
+        self.auth.revoke_session('garbage');self.auth.revoke_session(None);self.auth.revoke_session(self.cookie()+'x')
+        self.assertFalse(os.path.exists(google_auth.REVOKED_PATH))
+        old=self.cookie();self.auth.revoke_session(old)
+        with patch('google_auth.time.time',return_value=__import__('time').time()+8*86400):
+            self.auth.revoke_session(self.auth.make_session(dict(sub='n',email='n@example.com')))
+        self.assertEqual(len(json.loads(Path(google_auth.REVOKED_PATH).read_text())),1)   # 만료분은 정리
 
     def test_expired_handoff_is_rejected(self):
         bridge = BrowserLoginBridge()

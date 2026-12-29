@@ -468,20 +468,24 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var m = document.createElement('div');
     m.id = 'bolt-modal';
     var iframeHTML = wide
-      ? '<div class="nm-scale-wrap"><div class="nm-scale-inner"><iframe src="' + url + '" class="nm-iframe nm-iframe-fixed"></iframe></div></div>'
-      : '<iframe src="' + url + '" class="nm-iframe"></iframe>';
+      ? '<div class="nm-scale-wrap"><div class="nm-scale-inner"><iframe class="nm-iframe nm-iframe-fixed"></iframe></div></div>'
+      : '<iframe class="nm-iframe"></iframe>';
     m.innerHTML =
       '<div class="nm-overlay"></div>' +
       '<div class="nm-card' + (wide ? ' nm-wide' : '') + '">' +
         '<div class="nm-header">' +
-          '<span class="nm-title">' + (title || '') + '</span>' +
+          '<span class="nm-title"></span>' +
           '<div class="nm-actions">' +
-            '<a href="' + url + '" target="_blank" class="nm-ext">새창 열기 ↗</a>' +
+            '<a target="_blank" class="nm-ext">새창 열기 ↗</a>' +
             '<button class="nm-close" id="nmClose">✕</button>' +
           '</div>' +
         '</div>' +
         iframeHTML +
       '</div>';
+    // 제목·주소는 HTML로 해석하지 않고 값으로만 넣는다.
+    m.querySelector('.nm-title').textContent = title || '';
+    m.querySelector('.nm-ext').href = url;
+    m.querySelector('.nm-iframe').src = url;
     document.body.appendChild(m);
     document.body.style.overflow = 'hidden';
     document.getElementById('nmClose').onclick = closeArticleModal;

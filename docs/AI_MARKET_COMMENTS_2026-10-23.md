@@ -83,7 +83,7 @@ AI/GAS 장애, 키 없음, 한도 초과, 검증 탈락 어느 경우에도 **�
 - `GET https://goodbyestar.cloud/health/ai-comments`: `state`(정상/대기/오류/꺼짐), `callsToday`·`tokensToday`와 상한, 묶음별 `lastSuccessAt`·`lastRun{outcome,accepted,rejected,error}`·`consecutiveFailures`, `visibleComments`, `hiddenComments`. `GET /health/schedules`의 `internalJobs`에도 요약.
 - VM: `python ai_comments.py status|view`, `journalctl -u kiwoom-backend | grep ai_comments`.
 - 환경변수(모두 선택): `AI_COMMENTS_ENABLED`, `AI_COMMENTS_DAILY_CALLS`, `AI_COMMENTS_DAILY_TOKENS`, `AI_COMMENTS_GAS_URL`(기본은 운영 GAS 웹앱). 키·토큰은 코드·문서·로그에 없다(예외 메시지에도 싣지 않는다).
-- **GAS가 먼저 배포돼야 한다**: master의 `gas/` 변경은 `deploy-gas.yml`(clasp)로 자동 배포된다(저장소 Secrets 없으면 GAS 편집기에서 수동 배포). 배포 전에는 VM이 `GAS 응답이 JSON 이 아님`으로 실패를 기록하고 코멘트 칸이 빈 채로 두며 나머지는 정상이다.
+- **GAS가 먼저 배포돼야 한다**: (2026-12-30 이후 clasp 배포 없음, `/gas`는 VM 자동 배포) 당시 master의 `gas/` 변경은 `deploy-gas.yml`(clasp)로 자동 배포됐다(저장소 Secrets 없으면 GAS 편집기에서 수동 배포). 배포 전에는 VM이 `GAS 응답이 JSON 이 아님`으로 실패를 기록하고 코멘트 칸이 빈 채로 두며 나머지는 정상이다.
 
 ## 9. 검증
 

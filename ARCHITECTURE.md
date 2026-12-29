@@ -43,8 +43,7 @@
   붙여넣기해야 하며, 저장소의 `skin.html` 변경만으로 블로그 HTML이 바뀌지 않는다.
 - **GitHub Pages는 정적 자산 서버다.** `master`의 `js/`, `css/`, `data/`, `style.css`를
   Tistory 스킨이 로드한다. 일반 화면 수정은 `master` push 후 Pages 캐시가 갱신되면 반영된다.
-- **GitHub Actions는 GAS 자동 배포에만 사용한다.** `gas/` 변경 시 `clasp push`와 기존
-  배포 ID 대상 `clasp deploy`를 실행한다. Actions Packages·LFS는 현재 운영 경로가 아니다.
+- GAS 자동 배포(clasp)는 2026-12-30 제거했다. 2026-12-08 GAS 웹앱이 사라져 `gas/ticker-proxy.gs`는 Oracle 서버의 `/gas`(`legacy_gas.py`·`gas_shim.js`)가 실행한다. Actions Packages·LFS는 현재 운영 경로가 아니다.
 - **VM은 실시간·보호 API와 영속 캐시를 담당한다.** FastAPI가 `goodbyestar.cloud`에서
   REST와 WebSocket을 제공하고, SQLite·JSON 캐시와 백그라운드 수집기를 함께 관리한다.
 - **경제 종합뉴스와 실시간 종목판은 시장 선택을 분리한다.** 국내 탭은 국내 데이터,
@@ -57,7 +56,7 @@
 | 컴포넌트 | 저장 위치 | 배포 트리거 | 반영까지 |
 |---|---|---|---|
 | `js/*.js`, `css/*.css`, `data/*.js` | 이 GitHub 저장소 | `master`에 push | 1~10분 (GitHub Pages, 캐시 max-age=600) |
-| `gas/ticker-proxy.gs` | 이 저장소 + Google Apps Script 프로젝트(별도) | `master`에 push(`gas/*` 경로) → GitHub Actions(`deploy-gas.yml`)가 clasp로 자동 배포(2026-08-14부터) | 1분 내외 |
+| `gas/ticker-proxy.gs` | 이 저장소, Oracle 서버가 `/gas`로 실행 | `master` → VM 자동 배포 | 5분 내외 |
 | `scripts/cloud-vm/*.py` (FastAPI) | 이 저장소 + VM(`goodbyestar.cloud`) | git push 후 VM이 자동 배포(약 5분) | 5분 |
 | `skin.html` | 이 저장소(히스토리/리뷰용) + 티스토리 스킨 편집기 | **티스토리 관리자 → 꾸미기 → 스킨 편집 → HTML 편집에 수동 붙여넣기** | git push는 배포 경로가 아님 |
 | `scripts/fetch_investor_flow.py` | 이 저장소, 실행은 사용자 PC 로컬 | 사용자가 PC에서 하루 1회 수동 실행 → 결과를 git push | 실행 즉시 (수동) |
@@ -107,12 +106,7 @@
 
   프롬프트를 바꿔 즉시 반영하고 싶으면 해당 캐시 키 버전 문자열(예: `kospi_futures_analysis_v5`)을
   올려야 한다 - 안 올리면 TTL이 남은 옛 캐시가 새 프롬프트 배포 이후에도 그대로 나간다.
-- **2026-08-14부터 자동 배포**: `gas/ticker-proxy.gs`·`gas/appsscript.json`·`gas/.clasp.json`이
-  `master`에 push되면 `.github/workflows/deploy-gas.yml`이 GitHub 클라우드 러너에서
-  `clasp push`+`clasp deploy`를 실행해 기존 배포(운영 웹앱 URL)에 그대로 반영한다.
-  저장소 Secrets(`CLASP_CREDENTIALS`, `CLASP_DEPLOYMENT_ID`)가 없으면 이 워크플로가
-  실패하니, 그럴 땐 예전처럼 script.google.com에서 수동 "배포 → 배포 관리 → 새 버전"으로
-  대체한다. 설정·문제 해결은 `docs/GAS_AUTO_DEPLOY.md` 참고
+- 2026-12-08 GAS 웹앱이 사라져 `gas/ticker-proxy.gs`는 Oracle 서버의 `/gas`(`legacy_gas.py`·`gas_shim.js`)가 실행한다. GAS 자동 배포는 2026-12-30 제거했다.
 
 ### 3. 클라우드 VM (`scripts/cloud-vm/`, FastAPI, `goodbyestar.cloud`)
 - 엔트리포인트 `main.py` (`uvicorn main:app`), systemd 서비스로 상시 구동

@@ -55,7 +55,6 @@
 - [docs/EARNINGS_CALENDAR_2026-10-28.md](../docs/EARNINGS_CALENDAR_2026-10-28.md) — 실적 캘린더 통합 — 구현·근거·운영 경계
 - [docs/stock-search/scanner/FIRST_PULLBACK_BREAKOUT.md](stock-search/scanner/FIRST_PULLBACK_BREAKOUT.md) — 첫 눌림 재돌파
 - [docs/FX_KOREAEXIM.md](../docs/FX_KOREAEXIM.md) — 시장지표 > 환율 탭 (한국수출입은행 일별 고시환율, 2026-10-11)
-- [docs/GAS_AUTO_DEPLOY.md](../docs/GAS_AUTO_DEPLOY.md) — GAS 자동 배포 (GitHub Actions + clasp)
 - [docs/GLOBAL_MARKET_CONTEXT.md](../docs/GLOBAL_MARKET_CONTEXT.md) — 글로벌 시장지표 해석과 휴장 지표
 - [docs/GOOGLE_AUTH_SETUP.md](../docs/GOOGLE_AUTH_SETUP.md) — Google 로그인 설정
 - [docs/GUESTBOOK_BACKUP.md](../docs/GUESTBOOK_BACKUP.md) — 방명록(대화방) 백업 (2026-11-21)

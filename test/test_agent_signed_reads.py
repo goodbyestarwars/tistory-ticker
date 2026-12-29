@@ -51,10 +51,10 @@ class AgentSignedReads(unittest.TestCase):
         os.environ.pop('AUTOTRADER_CONTROL_SECRET', None)
 
     def test_allowed_paths(self):
-        self.assertEqual(self.ns['AGENT_SIGNED_READ_PATHS'], ('/pattern-scan', '/volume-surge-live'))
+        self.assertEqual(self.ns['AGENT_SIGNED_READ_PATHS'], ('/pattern-scan', '/volume-surge-live', '/health/9pay'))
 
     def test_each_path_accepts_its_own_signature(self):
-        for path in ('/pattern-scan', '/volume-surge-live'):
+        for path in ('/pattern-scan', '/volume-surge-live', '/health/9pay'):
             self.assertTrue(self.check(_Req('GET', path, _headers(('GET ' + path).encode()))), path)
 
     def test_signature_not_reusable_across_paths(self):
