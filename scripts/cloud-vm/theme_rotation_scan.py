@@ -17,6 +17,8 @@
 - 종목: 거래대금 100억 이상, +28.5% 미만이면서 다음 중 하나 - 상승률 20위이면서 +3% 이상 / 거래대금 15위이면서 상승·고가 쪽 마감 / 1년 고점 -1% 안이면서 +2% 이상.
 - 대상 평균 -1.5% 이하인 날은 고르지 않는다. 매수: 15:40~20:00 종가 -5% 지정가. 매도: 다음 거래일 09:00 시가(exit-cbd1), 손절 없음.
 - 근거 docs/stock-search/RESULTS.md "저녁 눌림 종가배팅": 1년 1분봉 -5% 체결 67건 거래당 +3.10/+4.22%(앞/뒤), 이김 82%. 1년뿐이라 확정 아님.
+- 참고 표시(2026-12-29 팀 합의, 사용자 "ㅇㅋ 처리해"): 매수 조건이 아니다. '테마 동반'(업종 평균이 전체 업종보다 +2%p, 4종목 이상, +5% 2종목 이상),
+  '외인·기관 둘 다 매도'(키움 ka10059 당일 누적, 15:35 KRX 확정 뒤 값이지만 NXT 포함 여부는 미확인). 값을 못 받으면 표시하지 않는다(0으로 채우지 않음).
 """
 import logging
 import os
@@ -140,16 +142,55 @@ def select_dip(rows, market):
     return picks
 
 
-def build_dip_item(pick, row, bars, today, at, sector=None):
+def dip_tags(theme=None, flow=None):
+    """참고 표시 문구. theme: {'excessPct','up5'} 또는 None, flow: {'foreignNet','instNet'} 또는 None(값 없음)."""
+    tags = []
+    if theme:
+        tags.append('테마 동반: 업종 평균 +%.1f%%p · +5%% 이상 %d종목' % (theme['excessPct'], theme['up5']))
+    if flow and flow.get('bothSell'):
+        tags.append('주의: 외인·기관 둘 다 매도(당일 잠정)')
+    return tags
+
+
+def theme_of(code, sectors, excess, changes):
+    """그 종목 업종이 오늘 '테마 동반'이면 {'sector','excessPct','members','up5'}, 아니면 None."""
+    name = sectors.get(code)
+    if name not in excess or excess[name][0] < STRONG:
+        return None
+    up5 = sum(1 for c, v in changes.items() if sectors.get(c) == name and v is not None and v >= 0.05)
+    if up5 < 2:
+        return None
+    return {'sector': name, 'excessPct': round(excess[name][0] * 100, 2), 'members': excess[name][1], 'up5': up5}
+
+
+def investor_flows(codes, today):
+    """{코드: {'foreignNet','instNet','bothSell'}}. 키움 ka10059 당일 누적(외국인·기관만 신뢰). 못 받은 종목은 넣지 않는다."""
+    import broker_quotes
+    import kiwoom_market
+    out = {}
+    for code in codes:
+        try:
+            broker_quotes._wait()
+            row = kiwoom_market._live_investor_row_from(kiwoom_market._fetch_ka10059_rows(broker_quotes._token(), code, today.replace('-', '')),
+                                                        today.replace('-', ''))
+        except Exception:  # noqa: BLE001 - 표시용 참고값이라 실패하면 표시만 생략한다
+            row = None
+        if row and row.get('foreign_net') is not None and row.get('inst_net') is not None:
+            out[code] = {'foreignNet': row['foreign_net'], 'instNet': row['inst_net'],
+                         'bothSell': row['foreign_net'] < 0 and row['inst_net'] < 0, 'provisional': True}
+    return out
+
+
+def build_dip_item(pick, row, bars, today, at, sector=None, theme=None, flow=None):
     info = {'key': DIP_KEY, 'group': DIP_KEY, 'label': '저녁 눌림 종가배팅', 'horizon': '다음 날 아침', 'note': DIP_NOTE}
     text = '당일 %+.1f%% · 거래대금 %d억원 · %s' % (row['chg'] * 100, round(row['amount'] / 1e8), ' · '.join(pick['why']))
-    reasons = [DIP_NOTE, text, DIP_HORIZON]
+    reasons = [DIP_NOTE, text] + dip_tags(theme, flow) + [DIP_HORIZON]
     detail = {'status': 'SHAPE_PROMOTED', 'shapeLabel': info['label'], 'observationOnly': True, 'orderAuthorized': False,
               'selectionVersion': 'shape-selection-v1', 'strategyVersion': DIP_VERSION, 'listKind': 'primary', 'edgeOnly': False,
               'promotedEdge': True, 'stage': 'trigger', 'horizonNote': DIP_HORIZON, 'edgeSignals': [info],
               'signal': {'date': today, 'price': row['price']}, 'score': 80, 'reasons': reasons,
               'interpretation': info['label'] + ' · 관찰 후보(관찰 전용, 주문 신호 아님)', 'exitPlan': DIP_EXIT, 'scanned_at': at,
-              DIP_KEY: {'why': pick['why'], 'sector': sector, 'limitPct': -EVENING_DIP * 100}}
+              DIP_KEY: {'why': pick['why'], 'sector': sector, 'limitPct': -EVENING_DIP * 100, 'theme': theme, 'flow': flow}}
     chart = [{'date': b[0], 'close': b[1]} for b in bars[-19:]] + [{'date': today, 'close': row['price']}]
     return {'code': pick['code'], 'name': row['name'], 'price': row['price'], 'changeRate': round(row['chg'] * 100, 2), 'date': today,
             'score': 80, 'edgeRank': 0, 'reasons': reasons, 'interpretation': detail['interpretation'], 'patternDetail': detail,
@@ -231,7 +272,7 @@ def build_item(pick, row, theme, bars, today, at):
             'miniChart': chart, 'scannedAt': at, 'lastObservedAt': at, 'dataAsOf': today}
 
 
-def scan(conn, now, fetch=None, allowed=None, sectors=None):
+def scan(conn, now, fetch=None, allowed=None, sectors=None, flows=None):
     import broker_quotes
     today = now.strftime('%Y-%m-%d')
     if allowed is None:
@@ -252,8 +293,13 @@ def scan(conn, now, fetch=None, allowed=None, sectors=None):
     at = now.astimezone(timezone.utc).isoformat()
     items = [build_item(p, rows[p['code']], themes[p['sector']],
                         [(d, c) for d, c in zip(dates, closes.get(p['code']) or []) if c], today, at) for p in picks]
-    dip = [build_dip_item(p, rows[p['code']], [(d, c) for d, c in zip(dates, closes.get(p['code']) or []) if c], today, at, sectors.get(p['code']))
-           for p in select_dip(rows, market)]
+    dip_picks = select_dip(rows, market)
+    changes = {code: row['chg'] for code, row in rows.items()}
+    excess = sector_excess(changes, sectors)
+    flow = (flows or investor_flows)([p['code'] for p in dip_picks], today) if dip_picks else {}
+    dip = [build_dip_item(p, rows[p['code']], [(d, c) for d, c in zip(dates, closes.get(p['code']) or []) if c], today, at, sectors.get(p['code']),
+                          theme_of(p['code'], sectors, excess, changes), flow.get(p['code']))
+           for p in dip_picks]
     return {'version': RULE_VERSION, 'status': 'ok', 'orderAuthorized': False, 'dataDate': today, 'scannedAt': at, 'items': items,
             'themes': [dict(v, sector=k) for k, v in sorted(themes.items(), key=lambda kv: -kv[1]['excessPct'])],
             'marketPct': round(market * 100, 2), 'marketBlocked': market <= MARKET_FLOOR,
