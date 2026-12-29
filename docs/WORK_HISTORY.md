@@ -1,3 +1,9 @@
+## 2026-12-29 검색기에서 '관찰' 구분과 표현 제거
+- 목적: 사용자 지시("관찰은 없어, 모든 검색기가 모니터링, 데이터가 쌓이면 하나씩 버린다"). 실거래만 하지 않고 모든 검색기를 같은 후보로 보인다.
+- 변경: `js/pattern-scan.js`·`js/scanner-terminal.js`·`js/market-temp.js`·`js/auto-wave.js`·`css/scanner-terminal.css`·`data/scanner-validation.js`(후보 구분 제거, KOSPI 60일선·41종목 기준은 참고 문구), `scripts/cloud-vm/`의 `shape_scan.js`·`theme_rotation_scan.py`·`gongpasan_stages.py` 문구, 시험 4개, 대장 SCN-20261229-NO-WATCH.
+- 검증: 화면 시험 전체의 실패 목록이 변경 전과 같음(새 실패 0), 서버 시험은 기존 실패 1건 외 통과. 배포: master → Pages, 서버 문구는 평일 20:00 이후 자동 반영. 실계좌·주문 변경 없음.
+- 미완료: 순환매 저녁 눌림·저녁 눌림 종가배팅은 날마다 덮어써서 지난 후보가 남지 않는다. 기록 저장 여부는 사용자 결정 대기.
+
 ## 2026-12-29 저녁 눌림 종가배팅 참고 표시(테마 동반·외인·기관 둘 다 매도)
 - 목적: 사용자 "ㅇㅋ 처리해". 팀 합의대로 수급·테마는 조건이 아니라 후보 설명에 참고로만 보인다.
 - 변경: `scripts/cloud-vm/theme_rotation_scan.py`(dip 후보에 theme·flow, 설명 문구), `test/test_theme_rotation_scan.py` 2개 추가, 대장 SCN-20261229-EVENING-DIP-TAGS.

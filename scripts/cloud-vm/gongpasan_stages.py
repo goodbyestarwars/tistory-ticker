@@ -22,7 +22,7 @@ WAIT_PULLBACK = 'WAIT_PULLBACK'
 SUPPORT_CONFIRMED = 'SUPPORT_CONFIRMED'
 
 STAGE_LABELS = {
-    WATCH_ACCUM: '매집 관찰',
+    WATCH_ACCUM: '매집 구간',
     BREAKOUT: '상승 돌파',
     WAIT_PULLBACK: '눌림 대기',
     SUPPORT_CONFIRMED: '지지 확인',
@@ -150,7 +150,7 @@ def describe_stage(df, trace, i=None):
     if key == WATCH_ACCUM:
         unmet.append('돌파봉 미발생(직전 5봉 고가 종가 돌파·5일선 위 양봉·몸통 3% 또는 ATR 0.8배·거래대금 300억 이상)')
         unmet.append('돌파 뒤 20일선 첫 눌림 미발생')
-        invalid = '매집봉 저가의 95% 아래로 저점이 내려가거나 낙폭 -25%·40일 횡보 20% 조건이 깨지면 관찰이 끝납니다.'
+        invalid = '매집봉 저가의 95% 아래로 저점이 내려가거나 낙폭 -25%·40일 횡보 20% 조건이 깨지면 이 단계가 끝납니다.'
     elif key == BREAKOUT:
         met.append('오늘 돌파봉: 직전 5봉 고가 %s원 종가 돌파' % format(int(detail['breakoutLevel'] or 0), ','))
         unmet.append('20일선 첫 접근·지지 미확인(아직 매수 신호가 아닙니다)')

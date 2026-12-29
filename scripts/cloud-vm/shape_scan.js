@@ -16,8 +16,8 @@ const AW=require('../../js/auto-wave.js');
 const LIMIT=60;
 // High-basis research tags (2026-11-08). Kept in a separate research bucket; observation only.
 const EDGE={
- surgeNextDay:{group:'trendBreakout',label:'급등 다음날 시가 관찰',horizon:'1~5거래일',
-   note:'당일 +20% 이상 마감 · 다음 거래일 시가 기준 고점 관찰'},
+ surgeNextDay:{group:'trendBreakout',label:'급등 다음날 시가',horizon:'1~5거래일',
+   note:'당일 +20% 이상 마감 · 다음 거래일 시가 기준 고점 확인'},
  gapVolumeClose:{group:'liveFlow',label:'갭·거래량 5배·강마감',horizon:'1~5거래일',
    note:'전일 고가 위 갭(+2%+) · 우상향 · 거래량 전일 5배 이상 · +10~29% 마감'},
  rsHighResidual:{group:'pullbackRebreak',label:'2~3주 내 갈 길',horizon:'10~15거래일',
@@ -138,7 +138,7 @@ const RESMOM_TOP=.4;
    const detail={status:'EDGE_OBSERVE',shapeLabel:info.label,shape,observationOnly:true,orderAuthorized:false,
      selectionVersion:'shape-selection-v1',strategyVersion:'chart-first-v2',listKind:'research',windowBars:40,edgeOnly:true,edgeSignals:[tag(key)],
      signal:{date:last.date,price:last.close},score:shape.score,reasons:[info.note],
-     interpretation:info.label+' · 고점 기준 연구 관찰(주문 신호 아님)',relativeStrength:rs};
+     interpretation:info.label+' · 고점 기준 연구(주문 신호 아님)',relativeStrength:rs};
    return {code:stock.code,name:stock.name,price:last.close,changeRate:(last.close/previous.close-1)*100,date:last.date,
      score:shape.score,edgeRank:1,reasons:[info.note],interpretation:detail.interpretation,patternDetail:detail,
      miniChart:daily.slice(-20).map(b=>({date:b.date,close:b.close}))};
@@ -146,7 +146,7 @@ const RESMOM_TOP=.4;
  const promoteRow=(stock,daily,key,rs,extra,exitPlan,horizonNote,reasons,score)=>{
    const row=edgeRow(stock,daily,key,rs),detail=row.patternDetail;
    Object.assign(detail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'trigger',status:'SHAPE_PROMOTED',exitPlan,horizonNote,industry:stock.industry || null,
-     interpretation:EDGE[key].label+' · 관찰 후보(관찰 전용, 주문 신호 아님)'},extra);
+     interpretation:EDGE[key].label+' · 후보(주문 신호 아님)'},extra);
    detail.reasons=[EDGE[key].note].concat(reasons,[horizonNote]);
    row.reasons=detail.reasons;row.interpretation=detail.interpretation;row.edgeRank=0;row.score=score;detail.score=score;
    edgeCounts[key]++;if(paper[key])paper[key].push(row);keep(groups[key],row);
@@ -206,7 +206,7 @@ const RESMOM_TOP=.4;
      const row=edgeRow(stock,daily,key,getRs()),detail=row.patternDetail;
      const strength=key==='revSideBreakout'?info.bodyATR:info.excessPct;
      Object.assign(detail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'trigger',status:'SHAPE_PROMOTED',breakout:info,
-       horizonNote:BREAKOUT_NOTE[key],exitPlan:key==='revSideBreakout'?SIDE_EXIT_PLAN:undefined,interpretation:EDGE[key].label+' · 정식 매수후보(관찰 전용, 주문 신호 아님)'});
+       horizonNote:BREAKOUT_NOTE[key],exitPlan:key==='revSideBreakout'?SIDE_EXIT_PLAN:undefined,interpretation:EDGE[key].label+' · 정식 매수후보(주문 신호 아님)'});
      if(key==='revSideBreakout')detail.reasons=[EDGE[key].note,'몸통 '+info.bodyPct.toFixed(1)+'% · 5봉 고가 대비 +'+info.breakoutPct.toFixed(1)+'% · 역배열 '+info.reverseDays+'일',BREAKOUT_NOTE[key]];
      else detail.reasons=[EDGE[key].note,'KOSPI '+info.kospiPct.toFixed(1)+'% · 종목 '+info.stockPct.toFixed(1)+'% (지수보다 +'+info.excessPct.toFixed(1)+'%p)',BREAKOUT_NOTE[key]];
      row.reasons=detail.reasons;row.interpretation=detail.interpretation;
@@ -226,7 +226,7 @@ const RESMOM_TOP=.4;
      const key='oversoldRebound',row=edgeRow(stock,daily,key,getRs()),detail=row.patternDetail;
      Object.assign(detail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'trigger',status:'SHAPE_PROMOTED',oversold:ovr,strong:ovr.strong,
        exitPlan:OVERSOLD_EXIT_PLAN,horizonNote:'다음 날 시가 매수 · 손절 -10% · 익절 +20% · 최대 3거래일',
-       interpretation:'낙폭과대 반등'+(ovr.strong?' · 강화':'')+' · 단타 관찰 후보(관찰 전용, 주문 신호 아님)'});
+       interpretation:'낙폭과대 반등'+(ovr.strong?' · 강화':'')+' · 단타 후보(주문 신호 아님)'});
      detail.reasons=[EDGE[key].note,'RSI '+ovr.rsi14.toFixed(1)+' · 5일 '+ovr.ret5Pct.toFixed(1)+'% · 40일 채널 하루 '+ovr.channelSlopePct.toFixed(2)+'%'+(ovr.strong?' (강화)':''),
        '다음 날 시가 매수 · 손절 -10% · 익절 +20% · 최대 3거래일'];
      row.reasons=detail.reasons;row.interpretation=detail.interpretation;row.edgeRank=0;
@@ -239,7 +239,7 @@ const RESMOM_TOP=.4;
      const key='maRebreak',row=edgeRow(stock,daily,key,getRs()),detail=row.patternDetail;
      Object.assign(detail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'trigger',status:'SHAPE_PROMOTED',maRebreak:mrb,
        exitPlan:MAREBREAK_EXIT_PLAN,horizonNote:'다음 날 시가 매수 · 손절 -20%(종가 확인) · 익절 없음 · 최대 250거래일',
-       interpretation:'눌림·재돌파 · 20일선 재돌파 첫날 · 60일선 상승 · 중장기 관찰 후보(관찰 전용, 주문 신호 아님)'});
+       interpretation:'눌림·재돌파 · 20일선 재돌파 첫날 · 60일선 상승 · 중장기 후보(주문 신호 아님)'});
      detail.reasons=[EDGE[key].note,'20일선 위 '+mrb.aboveMa20Pct.toFixed(1)+'% · 60일선 10봉 '+(mrb.ma60Slope10Pct>=0?'+':'')+mrb.ma60Slope10Pct.toFixed(1)+'%',
        '다음 날 시가 매수 · 손절 -20%(종가 확인) · 익절 없음 · 최대 250거래일'];
      row.reasons=detail.reasons;row.interpretation=detail.interpretation;row.edgeRank=0;
@@ -310,7 +310,7 @@ const RESMOM_TOP=.4;
    // 성과를 가르지 못해 사전 스캔 단계에서는 거르지 않고, 60일선은 marketRest 참고값으로만 남긴다.
    if(!dup){
      Object.assign(row.patternDetail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'prepare',status:'SHAPE_PROMOTED',
-       interpretation:'주도주 조용한 눌림 · 정식 매수후보(관찰 전용, 주문 신호 아님)'});
+       interpretation:'주도주 조용한 눌림 · 정식 매수후보(주문 신호 아님)'});
      row.edgeRank=0;row.score=Math.max(row.score,90);keep(groups[EDGE.quietLeaderPullback.group],row);
    }else{
      Object.assign(row.patternDetail,{restHidden:false,industryDuplicate:!!dup});

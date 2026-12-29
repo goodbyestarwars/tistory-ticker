@@ -189,7 +189,7 @@ def build_dip_item(pick, row, bars, today, at, sector=None, theme=None, flow=Non
               'selectionVersion': 'shape-selection-v1', 'strategyVersion': DIP_VERSION, 'listKind': 'primary', 'edgeOnly': False,
               'promotedEdge': True, 'stage': 'trigger', 'horizonNote': DIP_HORIZON, 'edgeSignals': [info],
               'signal': {'date': today, 'price': row['price']}, 'score': 80, 'reasons': reasons,
-              'interpretation': info['label'] + ' · 관찰 후보(관찰 전용, 주문 신호 아님)', 'exitPlan': DIP_EXIT, 'scanned_at': at,
+              'interpretation': info['label'] + ' · 후보(주문 신호 아님)', 'exitPlan': DIP_EXIT, 'scanned_at': at,
               DIP_KEY: {'why': pick['why'], 'sector': sector, 'limitPct': -EVENING_DIP * 100, 'theme': theme, 'flow': flow}}
     chart = [{'date': b[0], 'close': b[1]} for b in bars[-19:]] + [{'date': today, 'close': row['price']}]
     return {'code': pick['code'], 'name': row['name'], 'price': row['price'], 'changeRate': round(row['chg'] * 100, 2), 'date': today,
@@ -264,7 +264,7 @@ def build_item(pick, row, theme, bars, today, at):
               'selectionVersion': 'shape-selection-v1', 'strategyVersion': RULE_VERSION, 'listKind': 'primary', 'edgeOnly': False,
               'promotedEdge': True, 'stage': 'trigger', 'horizonNote': HORIZON_NOTE, 'edgeSignals': [info],
               'signal': {'date': today, 'price': row['price']}, 'score': 90 - min(pick['rank'], 9), 'reasons': reasons,
-              'interpretation': info['label'] + ' · 관찰 후보(관찰 전용, 주문 신호 아님)', 'exitPlan': EXIT, 'scanned_at': at,
+              'interpretation': info['label'] + ' · 후보(주문 신호 아님)', 'exitPlan': EXIT, 'scanned_at': at,
               KEY: dict(theme, sector=pick['sector'], rank=pick['rank'], limitPct=-DIP * 100)}
     chart = [{'date': b[0], 'close': b[1]} for b in bars[-19:]] + [{'date': today, 'close': row['price']}]
     return {'code': pick['code'], 'name': row['name'], 'price': row['price'], 'changeRate': round(row['chg'] * 100, 2), 'date': today,

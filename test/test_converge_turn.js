@@ -1,4 +1,4 @@
-// 2026-12-29 바닥 수렴 전환(converge-turn-v1): 모양·기울기 조건, 거래대금 10억~30억 종목은 이 검색기만, 모의 기록 없음, KOSPI 60일선 아래면 관찰만, 수렴선 표시.
+// 2026-12-29 바닥 수렴 전환(converge-turn-v1): 모양·기울기 조건, 거래대금 10억~30억 종목은 이 검색기만, 모의 기록 없음, KOSPI 60일선은 참고 문구만, 수렴선 표시.
 require('./helpers/common_runtime');
 const assert=require('assert'),AW=require('../js/auto-wave.js'),fs=require('fs'),cp=require('child_process'),os=require('os'),path=require('path');
 const day=i=>new Date(Date.UTC(2024,0,1)+i*86400000).toISOString().slice(0,10);
@@ -44,6 +44,4 @@ assert.strictEqual(api.lv(10000,{}),null,'바닥선 값이 없으면 손절 가�
 const drawn=api.lines(hit,'convergeTurn',{signal:{date:'2024-05-01',price:1},shape:{},convergeTurn:h},{});
 assert.deepStrictEqual(drawn.map(l=>[l.tone,l.points[0].price,l.points[1].price]),[['resistance',h.topStart,h.topPrice],['support',h.bottomStart,h.bottomPrice]]);
 assert.ok(api.r.result.includes('거래당 +'+api.r.plan.avg+'%')&&api.r.result.includes('승률 '+api.r.plan.win+'%'));
-const watch=new Function(/var SCAN_BUY_MIN_[^\n]*/.exec(mt)[0]+/var SCAN_MARKET_UP_[^\n]*/.exec(mt)[0]+grab(mt,'scanWatchOnly_')+'return scanWatchOnly_;')();
-assert.deepStrictEqual([watch('convergeTurn',2,{marketRest:false}),watch('convergeTurn',2,{marketRest:true}),watch('convergeTurn',2,{})],[false,true,true]);
 console.log('test_converge_turn ok');
