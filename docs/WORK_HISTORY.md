@@ -1,3 +1,6 @@
+## 2026-12-29 검색기 응답 시험 목록에 eveningTrack 추가
+- 목적: 사용자 승인. PR #2209에서 `/pattern-scan`에 `eveningTrack`이 생겼는데 시험의 기대 목록에 빠져 자동 시험 `offline`이 계속 실패했다.
+- 변경: `test/test_public_scan_routes.py` 기대 목록 한 칸. 운영 코드 변경 없음. Windows에서는 이 시험이 실행되지 않아 GitHub 자동 시험으로 확인한다.
 ## 2026-12-29 이동평균선 필터 224일선까지, 메뉴 이름 '주요섹터 및 종목'
 - 목적: 사용자 지시("112일 224일선까지 해서 정배/역배열", "주요섹터 및 종목 으로 해줘").
 - 변경: `scripts/cloud-vm/chart_flow_scan.py`(`maOrder`를 5·20·60·112·224일 종가 평균이 모두 차례일 때만 정배열·역배열로, 160봉 창이 아닌 저장 일봉 전체 사용, 224봉 미만은 값 없음), `js/foreign-flow.js`(기준 안내 문구). 메뉴·화면 제목·관리자 화면 이름·이용안내의 '국내 주요종목'을 '주요섹터 및 종목'으로(`js/skin-menu.js`, `js/skin-shell.js`, `access_policy.py`, `system_health.py`, `legal/guide.html`, `docs/SERVICE_MAP.md`). 주소·권한 키는 그대로.
