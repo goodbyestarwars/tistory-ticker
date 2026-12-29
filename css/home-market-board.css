@@ -78,29 +78,21 @@ body#tt-body-index .home-editorial-page .hdc-dial-kst { fill: var(--nc-mute, #8A
 body#tt-body-index .home-editorial-page .hdc-hand { filter: drop-shadow(0 1px .8px rgba(0, 0, 0, .22)); }
 body#tt-body-index .home-editorial-page .hdc-pin { fill: var(--nc-strong, #1C2827); }
 body#tt-body-index .home-editorial-page .hdc-badge--clock .hdc-time { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* 시계·날씨와 같은 원 안에 일력의 머리판과 고리를 배치한다. */
-body#tt-body-index .home-editorial-page .hdc-badge--cal {
-  position: relative; overflow: hidden;
-}
-body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-ring {
-  position: absolute; top: 5%; left: 26%; width: 48%; height: 16%; z-index: 1;
-  background:
-    radial-gradient(circle at 18% 70%, transparent 0 1.6px, var(--hdc-sub) 1.8px 2.8px, transparent 3px),
-    radial-gradient(circle at 82% 70%, transparent 0 1.6px, var(--hdc-sub) 1.8px 2.8px, transparent 3px);
-}
-body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-month {
-  position: absolute; left: 16%; top: 15%; width: 68%; height: 19%;
-  display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(180deg, #ef5f47, #d6402d); border-radius: 4px 4px 2px 2px;
-  color: #fff; font: 700 7.5px/1 Pretendard, var(--font-ui, system-ui, sans-serif);
-}
-body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-day {
-  position: absolute; top: 38%; margin: 0;
-  font: 800 20px/1 Pretendard, var(--font-ui, system-ui, sans-serif); letter-spacing: -.03em;
-}
-body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-weekday {
-  position: absolute; top: 74%; font-family: Pretendard, var(--font-ui, system-ui, sans-serif);
-}
+/* 2026-12-29 사용자 지시(시안 B): 24시간 다이얼. 청록=국내 정규장(옅은 청록=프리·애프터마켓), 금색=미국 정규장, 점=지금(KST). */
+body#tt-body-index .home-editorial-page .home-switch-countdown { --hdc-kr: var(--nc-accent, #075759); --hdc-kr-ext: #9CC4C2; --hdc-us: #D9A441; --hdc-track: #F3F0EA; }
+body#tt-body-index .home-editorial-page .hdc-badge--cal { position: relative; }
+body#tt-body-index .home-editorial-page .hdc-orbit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+body#tt-body-index .home-editorial-page .hdc-orbit :is(.hdc-track, .hdc-arc) { fill: none; stroke: var(--hdc-track); stroke-width: 7; }
+body#tt-body-index .home-editorial-page .hdc-orbit .hdc-arc--kr { stroke: var(--hdc-kr); }
+body#tt-body-index .home-editorial-page .hdc-orbit .hdc-arc--kr-ext { stroke: var(--hdc-kr-ext); }
+body#tt-body-index .home-editorial-page .hdc-orbit .hdc-arc--us { stroke: var(--hdc-us); }
+body#tt-body-index .home-editorial-page .hdc-orbit .hdc-now { fill: var(--hdc-ink); stroke: var(--hdc-face); stroke-width: 1.6; }
+body#tt-body-index .home-editorial-page .hdc-orbit :is(.hdc-orbit-detail, .hdc-orbit-state) { display: none; }
+body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-date { position: relative; display: flex; gap: 2px; }
+/* 뱃지 크기(PC 62px·모바일 44px)에 비례. 모바일 작은 뱃지는 읽히도록 요일만 둔다. */
+body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-date .hdc-sub { font-size: calc(var(--hdc-size) * .121); letter-spacing: -.03em; }
+body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-date .hdc-weekday { color: var(--hdc-ink); font-weight: 700; }
+body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-day { position: relative; margin: 0 0 calc(var(--hdc-size) * .05); font: 700 calc(var(--hdc-size) * .34)/1.1 var(--font-serif, serif); letter-spacing: -.03em; }
 body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="0"] :is(.hdc-day, .hdc-weekday) { color: var(--num-up, #d0342c); }
 body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="6"] :is(.hdc-day, .hdc-weekday) { color: var(--num-down, #2d64c8); }
 html.dark body#tt-body-index .home-editorial-page .hdc-badge--cal[data-dow="0"] :is(.hdc-day, .hdc-weekday) { color: var(--dk-up); }
@@ -175,6 +167,7 @@ body#tt-body-index .home-editorial-page .hdc-weather[data-kind="storm"] .hdc-bol
 html.dark body#tt-body-index .home-editorial-page .home-switch-countdown {
   /* 다크: 흰 원은 화면에서 튀므로 카드 패널색 바탕 + 회색 1px 테두리로 같은 인상을 유지한다. */
   --hdc-face: var(--dk-panel, #202123); --hdc-ink: var(--nd-ink, #F5F5F4); --hdc-sub: var(--nd-mute, #9C9EA2); --hdc-line: var(--nd-line, #2F3134);
+  --hdc-kr: #6FB3AF; --hdc-kr-ext: #35615F; --hdc-us: #D9B36C; --hdc-track: var(--nd-line, #2F3134);
 }
 /* 2026-12-29 사용자 지시: 뱃지를 누르면 모달로 크게. 복제한 뱃지를 zoom으로 키워 그림·움직임을 그대로 쓴다.
  * 상자 없이 어두운 배경 위에 원형 위젯만 띄우므로 글자·닫기는 라이트/다크 모두 흰색이다. */
@@ -191,7 +184,17 @@ body#tt-body-index .home-editorial-page .hdc-zoom-stage.home-switch-countdown { 
 /* 크게 보면 드러나는 부분만 보정: 하늘 배경이 테두리 밑에서 반복되는 줄, 월 글자를 덮는 고리, 글자에 닿는 별. */
 body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-weather[data-state="ok"] { border: 0; }
 body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-weather[data-day="0"][data-kind="clear"]::before { transform: rotate(180deg); }
-body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-badge--cal .hdc-ring { left: 17%; width: 66%; height: 20%; }
+/* 달력 다이얼은 크게 볼 때 눈금·시각 숫자·지금 장 상태를 더 보여준다. */
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-orbit :is(.hdc-orbit-detail, .hdc-orbit-state) { display: block; }
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-orbit text { fill: var(--hdc-sub); font: 400 4px/1 var(--font-ui, system-ui, sans-serif); text-anchor: middle; }
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-orbit .hdc-orbit-state { fill: var(--hdc-ink); font-size: 4.8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-orbit .hdc-orbit-detail path { fill: none; stroke: var(--hdc-sub); stroke-width: .4; }
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-badge--cal .hdc-date .hdc-sub { font-size: calc(var(--hdc-size) * .064); letter-spacing: 0; }
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-badge--cal .hdc-date { gap: 1px; }
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-badge--cal .hdc-day { font-size: calc(var(--hdc-size) * .3); margin-bottom: calc(var(--hdc-size) * .09); }
+body#tt-body-index .home-editorial-page .hdc-key { display: inline-flex; align-items: center; gap: 6px; margin: 0 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body#tt-body-index .home-editorial-page .hdc-key::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #6FB3AF; }
+body#tt-body-index .home-editorial-page .hdc-key--us::before { background: #D9B36C; }
 body#tt-body-index .home-editorial-page .hdc-zoom-main { margin: 24px 0 0; font: 600 22px/1.4 var(--font-ui, system-ui, sans-serif); font-variant-numeric: tabular-nums; word-break: keep-all; }
 body#tt-body-index .home-editorial-page .hdc-zoom-note { margin: 6px 0 0; color: rgba(255, 255, 255, .8); font: 400 14px/1.5 var(--font-ui, system-ui, sans-serif); word-break: keep-all; }
 body#tt-body-index .home-editorial-page .hdc-zoom-close {
@@ -199,6 +202,8 @@ body#tt-body-index .home-editorial-page .hdc-zoom-close {
 }
 @media (max-width: 767px) {
   body#tt-body-index .home-editorial-page .hdc-zoom-stage.home-switch-countdown { zoom: 6.4; }
+  body#tt-body-index .home-editorial-page .home-market-toolbar .hdc-badge--cal .hdc-month { display: none; }
+  body#tt-body-index .home-editorial-page .home-market-toolbar .hdc-badge--cal .hdc-date .hdc-weekday { font-size: calc(var(--hdc-size) * .17); }
   /* 툴바 줄바꿈 여부는 아래 2026-12-08 모바일 MTS화 블록이 정한다(한 줄). */
   body#tt-body-index .home-editorial-page .home-market-toolbar > .home-market-switch { min-width: 0; flex: 0 1 auto; }
 }
@@ -959,8 +964,7 @@ html.dark .home-us-seg[aria-pressed="true"] { background: rgba(255, 255, 255, .1
   body#tt-body-index .home-editorial-page .hdc-weather[data-state="ok"] .hdc-icon { width: 18px; height: 18px; }
   body#tt-body-index .home-editorial-page .hdc-temp { font-size: 11px; }
   body#tt-body-index .home-editorial-page .hdc-month { display: none; }
-  body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-month { display: flex; font-size: 5.5px; }
-  body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-day { font-size: 15px; }
+  body#tt-body-index .home-editorial-page .hdc-badge--cal .hdc-month { display: block; }
 
   /* 설명 문구 숨김 */
   body#tt-body-index .home-card-heading > div:not(.home-cb-wrap) > span,
