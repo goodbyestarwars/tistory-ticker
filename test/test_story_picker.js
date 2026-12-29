@@ -12,7 +12,7 @@ const intro = read('learn/economy-story.html'), toc = intro.slice(intro.indexOf(
 assert.deepStrictEqual([...toc.matchAll(/learn\/(econ-[a-z-]+)\.html">([^<]+)</g)].map((m) => [m[1], m[2]]), chapters);
 
 const menu = read('js/skin-menu.js');
-assert.strictEqual((menu.match(/\/page\/story\?view=stories/g) || []).length, 2, '메뉴와 공개 주소가 함께 바뀌어야 한다');
+assert.strictEqual((menu.match(/\/page\/story\?view=stories/g) || []).length, 3, '메뉴와 공개 주소가 함께 바뀌어야 한다');
 assert(read('js/story-page.js').includes("FIRST = 'stories'"));
 assert(!/!important/.test(read('css/story-picker.css')));
 

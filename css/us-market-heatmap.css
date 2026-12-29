@@ -112,6 +112,13 @@ html.dark #market-temp button.uh-sector-title { color:var(--dk-text); background
 html.dark #market-temp .uh-sector-nav button[aria-pressed="true"] { background:var(--dk-text); color:var(--dk-card); }
 html.dark #market-temp .uh-card :is(.uh-card-parent,.uh-card-counts,.uh-card-note,small,i) { color:var(--dk-sub); }
 html.dark #market-temp .uh-card :is(.uh-card-title,li.is-extra) { border-color:var(--dk-line); }
+/* 2026-12-29 사용자 지시 "싹다 투명색으로, 뒤가 안 보여": 마우스 창은 지도가 비치는 유리 한 장이고 안쪽 바탕은 없다. 글자색은 공통 색 그대로이고
+   뒤 글자와 섞이지 않게 바탕색 테두리 그림자만 준다. 터치용 펼친 칸(.uh-summary)은 지도를 가리지 않아 그대로다. */
+#market-temp .uh-tooltip { --uh-glass:255,255,255; border-color:rgba(39,51,50,.25); background:rgba(var(--uh-glass),.55); text-shadow:0 0 2px rgb(var(--uh-glass)),0 0 3px rgb(var(--uh-glass)),0 0 5px rgb(var(--uh-glass)); }
+html.dark #market-temp .uh-tooltip { --uh-glass:18,20,23; border-color:rgba(255,255,255,.3); background:rgba(var(--uh-glass),.55); }
+#market-temp .uh-tooltip.uh-card :is(.uh-card-parent,.uh-card-counts,.uh-card-note,small,i) { color:inherit; }
+#market-temp .uh-tooltip.uh-card :is(.uh-card-title,li.is-extra) { border-color:rgba(138,143,152,.6); }
+#market-temp .uh-tooltip .uh-card-name em { text-shadow:none; }
 @media(pointer:coarse) { #market-temp .uh-sector-nav button { min-height:44px; } }
 
 /* TOP100 tab action: next to the existing live-status area, not the page title. */

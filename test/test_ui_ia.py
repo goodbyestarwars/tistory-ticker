@@ -127,7 +127,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         body = group.group("body")
         # 종목 확인·가치평가 다음에 조건 검색을 둔다.
         labels = re.findall(r"label: '([^']+)' \}", body)
-        self.assertEqual(labels, ['주요섹터 및 종목', '종목분석', '검색기', '전략검색'])
+        self.assertEqual(labels, ['종목현황', '종목분석', '검색기', '전략검색'])
         self.assertIn("{ href: '/page/stock?view=scanner', label: '검색기' }", body)
         self.assertIn("{ href: '/page/stock?view=strategy', label: '전략검색' }", body)
 
@@ -205,7 +205,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
         source = self.read("js/market-temp.js")
         style = self.read("css/market-temp.css")
         main = self.read("js/skin-main.js")
-        self.assertIn("{ href: '/page/stock?view=top', label: '주요섹터 및 종목' }", menu)
+        self.assertIn("{ href: '/page/stock?view=top', label: '종목현황' }", menu)
         self.assertIn("query.get('view') === 'stocks'", menu)
         self.assertIn("if (!parts[1]) return query.get('view') !== 'stocks';", menu)
         market_group = re.search(
@@ -214,7 +214,7 @@ class UiInformationArchitectureTest(unittest.TestCase):
             re.DOTALL,
         )
         self.assertIsNotNone(market_group)
-        self.assertNotIn("label: '주요섹터 및 종목'", market_group.group("body"))
+        self.assertNotIn("label: '종목현황'", market_group.group("body"))
         self.assertIn("function isStocksView()", source)
         self.assertIn("buildStocksOnlyPage", source)
         self.assertIn("container.innerHTML = buildCard(data);", source)

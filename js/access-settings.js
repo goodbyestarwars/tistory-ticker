@@ -64,9 +64,12 @@
     '.acs-row{padding:9px 0;border-top:1px solid var(--ui-border,#e5e7eb)}' +
     '.acs-label{font-size:13px;min-width:0;overflow-wrap:anywhere}.acs-tag{display:block;font-size:11px;color:var(--ui-muted,#6b7280)}' +
     '.acs-cell{display:flex;justify-content:center;align-items:center}.acs-na{color:var(--ui-muted,#6b7280);font-size:13px}' +
-    '.acs-row input{width:19px;height:19px;flex:none;cursor:pointer;accent-color:var(--ui-primary,#1677ff)}' +
+    '.acs-row input[type=checkbox]{width:19px;height:19px;flex:none;cursor:pointer;accent-color:var(--ui-primary,#1677ff)}' +
     '.acs-row input:disabled{cursor:default}' +
-    '@media(max-width:480px){.acs-dialog{padding:14px}.acs-head,.acs-row{grid-template-columns:minmax(0,1fr) repeat(3,48px)}}' +
+    '.acs-name{box-sizing:border-box;width:100%;min-width:0;min-height:36px;padding:6px 9px;font:inherit;font-size:13px;background:var(--ui-inner-surface,#fff);color:inherit;border:1px solid var(--ui-border,#d1d5db);border-radius:8px}' +
+    'html.dark .acs-name{background:var(--dk-surface,#242424);border-color:var(--dk-border,#3a3a3a)}' +
+    '.acs-name+.acs-tag{margin-top:4px}.acs-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 12px}.acs-names label{display:block;font-size:11px;color:var(--ui-muted,#6b7280)}.acs-names .acs-name{margin-top:3px;color:var(--ui-ink,#1f2937)}html.dark .acs-names .acs-name{color:var(--dk-text,#eee)}' +
+    '@media(max-width:480px){.acs-name{font-size:16px}.acs-dialog{padding:14px}.acs-head,.acs-row{grid-template-columns:minmax(0,1fr) repeat(3,48px)}}' +
     '.acs-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}' +
     '.acs-msg{font-size:12.5px;color:var(--ui-muted,#6b7280)}' +
     '.acs-btn{border:1px solid var(--ui-border,#d1d5db);background:transparent;color:inherit;border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}' +
@@ -79,7 +82,25 @@
   var defaultLevels = {};
   var ROLES = [{key: 'guest', label: '비회원'}, {key: 'member', label: '일반회원'}, {key: 'admin', label: '관리자'}];
 
+  // 메뉴 이름 칸. 서버가 이름 편집을 지원할 때(menuItems)만 나온다. 비우면 기본 이름으로 돌아간다.
+  var menuNames = {};
+  function nameInput(item, max) {
+    return '<input type="text" class="acs-name" data-name-key="' + esc(item.key) + '" maxlength="' + max + '" value="' + esc(item.label) +
+      '" placeholder="' + esc(item.defaultLabel) + '" aria-label="' + esc(item.defaultLabel + ' 메뉴 이름') + '">';
+  }
+  function changedNames() {
+    var labels = {};
+    Array.prototype.forEach.call(modal.querySelectorAll('input[data-name-key]'), function (input) {
+      var key = input.getAttribute('data-name-key'), value = input.value.replace(/\s+/g, ' ').trim();
+      if (value !== menuNames[key].label) labels[key] = value;
+    });
+    return labels;
+  }
+
   function render(data) {
+    menuNames = {};
+    var max = Number(data.labelMax) || 20;
+    (data.menuItems || []).forEach(function (item) { menuNames[item.key] = item; });
     var keys = Object.keys(data.screens || {});
     roleReady = !!keys.length && keys.every(function (key) { return !!data.screens[key].roles; });
     var head = '<div class="acs-head"><span>화면</span>' +
@@ -97,10 +118,16 @@
           (disabled ? ' disabled' : '') + '></span>';
       }).join('');
       var desc = '기본값: ' + (level === 'public' ? '전체 공개' : level === 'member' ? '일반회원' : '관리자') + (key === 'home' ? ' · 대시보드만 제어' : '') + (key === 'autotrader' ? ' · 운영 권한 보호' : '');
-      return '<div class="acs-row"><span class="acs-label">' + esc(s.label) +
+      var named = menuNames[key];
+      if (named && named.label !== named.defaultLabel) desc = '원래 이름: ' + esc(named.defaultLabel) + ' · ' + desc;
+      return '<div class="acs-row"><span class="acs-label">' + (named ? nameInput(named, max) : esc(s.label)) +
         '<span class="acs-tag">' + desc + (s.locked ? ' · 필수 화면' : '') + '</span></span>' + cells + '</div>';
     }).join('');
-    modal.querySelector('.acs-body').innerHTML = head + rows;
+    var extra = Object.keys(menuNames).filter(function (key) { return keys.indexOf(key) < 0; }).map(function (key) {
+      return '<label>' + esc(menuNames[key].defaultLabel) + nameInput(menuNames[key], max) + '</label>';
+    }).join('');
+    modal.querySelector('.acs-body').innerHTML = head + rows + (extra
+      ? '<section style="margin-top:20px;border-top:1px solid var(--ui-border);padding-top:16px"><h2>그 밖의 메뉴 이름</h2><p class="acs-note">대분류와, 공개 여부를 따로 정하지 않는 메뉴입니다.</p><div class="acs-names">' + extra + '</div></section>' : '');
     var saveButton = modal.querySelector('[data-acs="save"]');
     if (saveButton) saveButton.disabled = !roleReady;
     return roleReady;
@@ -126,13 +153,15 @@
       if (!roles[key]) roles[key] = {};
       roles[key][i.getAttribute('data-role')] = i.checked;
     });
+    var labels = changedNames();
+    if (Object.keys(labels).some(function (key) { return /[<>]/.test(labels[key]); })) { msg('메뉴 이름에 < 와 > 는 쓸 수 없습니다.'); return; }
     msg('저장 중…');
     return global.fetch(URL_, { method: 'PUT', credentials: 'include',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ roles: roles }) })
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.keys(labels).length ? { roles: roles, labels: labels } : { roles: roles }) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (b) {
         if (!b.data || !b.data.isAdmin) throw new Error('admin');
-        render(b.data); msg('역할별 설정을 저장했습니다.');
+        render(b.data); msg(Object.keys(labels).length ? '메뉴 이름과 설정을 저장했습니다.' : '역할별 설정을 저장했습니다.');
         if (global.NineAccess) global.NineAccess.refresh().then(function () {
           global.dispatchEvent(new CustomEvent('nineaccess:change', { detail: { admin: true } }));
         });
@@ -150,7 +179,7 @@
     modal = doc.createElement('div');
     modal.className = 'acs-backdrop';
     modal.innerHTML = '<section class="acs-dialog" role="dialog" aria-modal="true" aria-label="화면 설정">' +
-      '<h2>화면 설정</h2><p class="acs-note">각 메뉴와 화면을 비회원·일반회원·관리자별로 체크해 관리합니다. 홈 항목은 대시보드만 제어하며 공개 뉴스·브리핑·이야기는 별도입니다. 일반회원은 아래 등록한 Google 인증 계정입니다. 자동매매·KIS·관리 설정과 제한 시세·계좌·주문 권한은 보호되므로 화면을 허용해도 일부 데이터는 표시되지 않습니다.</p>' +
+      '<h2>화면 설정</h2><p class="acs-note">메뉴 이름을 고치면 상단 메뉴와 화면 제목이 함께 바뀝니다(20자까지, 비우면 원래 이름). 각 메뉴와 화면을 비회원·일반회원·관리자별로 체크해 관리합니다. 홈 항목은 대시보드만 제어하며 공개 뉴스·브리핑·이야기는 별도입니다. 일반회원은 아래 등록한 Google 인증 계정입니다. 자동매매·KIS·관리 설정과 제한 시세·계좌·주문 권한은 보호되므로 화면을 허용해도 일부 데이터는 표시되지 않습니다.</p>' +
       '<div class="acs-body"></div><section style="margin-top:24px;border-top:1px solid var(--ui-border);padding-top:16px"><h2>일반회원 이메일 관리</h2><p class="acs-note">Google 로그인으로 소유를 검증한 이메일만 권한을 받습니다. 기존 로그인은 재로그인이 필요할 수 있습니다. 대소문자·앞뒤 공백은 통합하며, 해제는 다음 서버 권한 조회부터 적용됩니다. 화면 설정 저장과 별도로 즉시 저장됩니다.</p>' +
       '<form class="acs-member-form" style="display:flex;flex-wrap:wrap;gap:8px"><input type="email" required maxlength="254" aria-label="일반회원 이메일" placeholder="name@example.com" style="flex:1;min-width:160px;padding:8px;font:inherit;background:var(--ui-inner-surface);color:inherit;border:1px solid var(--ui-border)"><button class="acs-btn" type="submit">등록</button></form><p class="acs-member-status" aria-live="polite"></p><div class="acs-members-list"></div></section>' +
       '<div class="acs-foot"><button type="button" class="acs-btn" data-acs="defaults">기본값 복원</button><span class="acs-msg" aria-live="polite"></span>' +

@@ -29,6 +29,34 @@
   } catch (e) { /* 운영 기본값 유지 */ }
   global.NineAsset = { base: base, url: function (path) { return base + String(path || '').replace(/^\/+/, ''); } };
 })(typeof window !== 'undefined' ? window : this);
+/* NineLabels(2026-12-29 사용자 지시): 관리자가 화면 설정에서 고친 메뉴 이름의 단일 출처. 서버(/access-policy)의 labels를
+ * access-gate.js가 넣어 주고, 상단 메뉴·화면 제목·모바일 하단 탭이 get(키, 기본 이름)으로 읽는다. 고치지 않은 메뉴는 받은 기본 이름 그대로다.
+ * 마지막으로 받은 이름을 기억해 다음 방문에서 옛 이름이 잠깐 보이지 않게 한다. */
+(function (global) {
+  'use strict';
+  if (global.NineLabels) return;
+  var KEY = 'nine_menu_labels', labels = {};
+  function clean(map) {
+    var out = {};
+    Object.keys(map && typeof map === 'object' ? map : {}).forEach(function (key) {
+      if (typeof map[key] === 'string' && map[key].trim()) out[key] = map[key].trim();
+    });
+    return out;
+  }
+  try { labels = clean(JSON.parse(global.localStorage.getItem(KEY) || '{}')); } catch (e) { labels = {}; }
+  global.NineLabels = {
+    get: function (key, fallback) { return Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : fallback; },
+    // 이름 기능이 없는 옛 서버 응답(undefined)이면 그대로 둔다.
+    set: function (map) {
+      if (!map || typeof map !== 'object') return;
+      var next = clean(map), before = JSON.stringify(labels);
+      if (JSON.stringify(next) === before) return;
+      labels = next;
+      try { global.localStorage.setItem(KEY, JSON.stringify(labels)); } catch (e) { /* 저장소 차단 */ }
+      try { global.dispatchEvent(new CustomEvent('ninelabels:change')); } catch (e) { /* 구형 */ }
+    }
+  };
+})(typeof window !== 'undefined' ? window : this);
 /* NineRoute(2026-12-27 사용자 지시 "대분류로 정리"): 메뉴 대분류 주소(/page/market?view=…)와 기존 화면 주소의 단일 대응표.
  * 화면 모듈은 location.pathname 대신 NineRoute.path()로 자기 화면인지 판단한다. 대분류 주소가 아니면 받은 주소를 그대로 돌려준다.
  * 접근 권한(access-gate.js)·메뉴 활성 표시(skin-menu.js)·모바일 탭도 이 표를 함께 쓴다. */
@@ -43,7 +71,7 @@
       news: { path: '/pages/main-news', title: '주요 뉴스', eyebrow: '9PAY MARKET NEWS' },
       index: { path: '/pages/kospi-futures', title: '시장지표', eyebrow: '9PAY MARKET INDICATORS', heading: '파도를 보지 말고, 조류를 보아라' } } },
     stock: { base: 'top', views: {
-      top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '주요섹터 및 종목', eyebrow: '9PAY STOCK SECTORS', heading: '별을 보려면, 별자리를 읽어라' },
+      top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '종목현황', eyebrow: '9PAY STOCK SECTORS', heading: '별을 보려면, 별자리를 읽어라' },
       analysis: { path: '/page/foreign-flow', title: '종목분석', eyebrow: '9PAY STOCK ANALYSIS', heading: '발자국을 읽으면, 갈 길이 보인다' },
       scanner: { path: '/page/pattern-scan', title: '검색기', eyebrow: '9PAY STOCK SCANNER', heading: '그물코가 촘촘해야, 월척이 남는다' },
       strategy: { path: '/page/strategy-search', title: '전략검색', eyebrow: '9PAY STOCK STRATEGY', heading: '물때를 알아야, 그물을 던진다' },
@@ -68,6 +96,16 @@
   };
   // 메뉴와 옛 주소를 새 주소로 바꾼 대분류. 새 주소 연결이 먼저 배포된 뒤에 켠다(캐시에 남은 옛 파일과 섞이면 빈 화면이 된다).
   var SWITCHED = { market: true, stock: true, tools: true, admin: true };
+  // 메뉴에서 이름을 고치면 화면 제목도 따라가는 화면(키는 서버 access_policy.py DEFAULT_LABELS).
+  var LABEL_KEYS = {
+    market: { temp: 'market-temp', map: 'market-map', news: 'news', index: 'indicators' },
+    stock: { top: 'stocks', analysis: 'analysis', scanner: 'scanner', strategy: 'strategy', compare: 'compare' },
+    tools: { chart: 'chart' }, admin: { account: 'autotrader', system: 'system' }, story: { briefing: 'briefing' }
+  };
+  function titleOf(hit) {
+    var key = (LABEL_KEYS[hit.group] || {})[hit.view];
+    return key && global.NineLabels ? global.NineLabels.get(key, hit.screen.title) : hit.screen.title;
+  }
   function clean(path) {
     var p;
     try { p = decodeURIComponent(path || '/'); } catch (e) { p = path || '/'; }
@@ -147,9 +185,9 @@
     modern: modern,
     writeQuery: writeQuery,
     path: function () { return resolve(global.location.pathname, global.location.search); },
-    title: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.screen.title : ''; },
+    title: function () { var hit = find(global.location.pathname, global.location.search); return hit ? titleOf(hit) : ''; },
     // 화면 맨 위 큰 글씨. 메뉴·브라우저 탭 이름(title)과 다르게 쓸 때만 heading을 둔다.
-    heading: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.screen.heading || hit.screen.title : ''; },
+    heading: function () { var hit = find(global.location.pathname, global.location.search); return hit ? hit.screen.heading || titleOf(hit) : ''; },
     // 화면 제목 위의 작은 영문 표시(대동여지도의 9PAY MARKET ATLAS와 같은 모양). 대분류에 없는 캘린더만 주소로 정한다.
     eyebrow: function () {
       var hit = find(global.location.pathname, global.location.search);

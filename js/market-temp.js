@@ -5206,7 +5206,7 @@
     if (!document.querySelector('link[href*="/css/us-market-heatmap.css"]')) {
       var link=document.createElement('link');
       link.rel='stylesheet';
-      link.href=root+'css/us-market-heatmap.css?v=20261229-sector-card';
+      link.href=root+'css/us-market-heatmap.css?v=20261229-clear-card';
       document.head.appendChild(link);
     }
     if(!sectorHeatmapScriptJob_) {

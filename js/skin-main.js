@@ -729,8 +729,15 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
   function routePath() { return window.NineRoute ? window.NineRoute.path() : location.pathname; }
   // 대분류 페이지의 티스토리 제목('시장') 대신 지금 보는 화면 이름을 제목으로 쓴다.
   if (window.NineRoute && window.NineRoute.title && window.NineRoute.title()) {
-    document.title = window.NineRoute.title();
-    document.querySelectorAll('.post-single-title').forEach(function (title) { title.textContent = window.NineRoute.heading ? window.NineRoute.heading() : window.NineRoute.title(); });
+    var shownTitle = '', shownHeading = '';
+    var applyRouteTitle = function () {
+      var name = window.NineRoute.title(), heading = window.NineRoute.heading ? window.NineRoute.heading() : name;
+      if (!shownTitle || document.title === shownTitle) document.title = name;
+      document.querySelectorAll('.post-single-title').forEach(function (title) { if (!shownHeading || title.textContent === shownHeading) title.textContent = heading; });
+      shownTitle = name; shownHeading = heading;
+    };
+    applyRouteTitle();
+    window.addEventListener('ninelabels:change', applyRouteTitle); // 화면 설정에서 메뉴 이름을 고친 직후
   }
   // 제목 위 작은 영문 표시(2026-12-29 사용자 요청). 문구는 js/skin-shell.js NineRoute의 eyebrow가 원본이다.
   var pageEyebrow = window.NineRoute && window.NineRoute.eyebrow ? window.NineRoute.eyebrow() : '';

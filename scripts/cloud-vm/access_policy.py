@@ -17,18 +17,19 @@ import snapshot_io
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_PATH = os.environ.get('ACCESS_POLICY_PATH') or os.path.join(HERE, 'access_policy_state.json')
 
-# key -> (label, level). member 확대 화면은 검증 Google 허용목록이 추가로 필요하다.
+# key -> (label, level). label은 상단 메뉴(js/skin-menu.js)의 기본 이름과 같게 둔다.
+# member 확대 화면은 검증 Google 허용목록이 추가로 필요하다.
 # 2026-11-11: 시장지표는 로그인 후에만 보인다(비로그인 메뉴에는 이야기 시리즈).
 SCREENS = {
     'guestbook': ('대화방', 'public'),
     'calendar': ('캘린더', 'public'),
-    'briefing': ('마켓브리핑', 'public'),
+    'briefing': ('시장 이야기', 'public'),
     'news': ('주요 뉴스', 'public'),
-    'stories': ('이야기 시리즈', 'public'),
+    'stories': ('경제 이야기', 'public'),
     'indicators': ('시장지표', 'member'),
     'indicators-crypto': ('시장지표 · 가상자산', 'public'),
-    'home': ('홈 대시보드', 'member'),
-    'stocks': ('주요섹터 및 종목', 'member'),
+    'home': ('홈', 'member'),
+    'stocks': ('종목현황', 'member'),
     'analysis': ('종목분석', 'member'),
     'stock-search': ('종목검색', 'member'),
     'scanner': ('검색기', 'admin'),
@@ -38,9 +39,19 @@ SCREENS = {
     'my': ('MY', 'member'),
     'watchlist': ('관심종목', 'member'),
     'market-temp': ('증시온도', 'member'),
-    'market-map': ('마켓 대동여지도', 'public'),
-    'autotrader': ('자동매매', 'admin'),
+    'market-map': ('대동여지도', 'public'),
+    'autotrader': ('계좌관리', 'admin'),
 }
+# 2026-12-29 사용자 지시: 메뉴 이름을 화면 설정에서 고친다. 화면 권한이 따로 없는 메뉴는 이름만 관리한다.
+MENU_ONLY = {
+    'group-market': '시장', 'group-stock': '종목', 'group-story': '이야기', 'group-admin': '관리자',
+    'compare': '지수 비교', 'averaging': '물타기 계산기', 'nasdaq-fx': '미국주식 환율 계산기',
+    'settings': '화면 설정', 'colors': '색상 설정', 'system': '시스템 구성 및 상태',
+}
+# 상단 메뉴에 없는 화면은 이름을 고치지 않는다.
+NOT_IN_MENU = frozenset({'indicators-crypto', 'stock-search', 'watchlist'})
+DEFAULT_LABELS = dict({k: v[0] for k, v in SCREENS.items() if k not in NOT_IN_MENU}, **MENU_ONLY)
+LABEL_MAX = 20
 PUBLIC_SCREENS = frozenset(k for k, (_, lv) in SCREENS.items() if lv == 'public')
 # 로그인 이동 목적지(/guestbook)와 비로그인 허용 화면이 꺼져 리다이렉트가 반복되지 않도록 고정한다.
 LOCKED_ON = frozenset()
@@ -179,12 +190,25 @@ def is_restricted_path(path):
     return False
 
 
+def clean_label(value):
+    """메뉴 이름 한 줄. 빈 값은 기본 이름으로 되돌린다는 뜻이다."""
+    if not isinstance(value, str):
+        raise ValueError('메뉴 이름 형식이 올바르지 않습니다.')
+    if re.search(r'[<>\x00-\x1f\x7f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]', value):
+        raise ValueError('메뉴 이름에 쓸 수 없는 문자가 있습니다.')
+    label = ' '.join(value.split())
+    if len(label) > LABEL_MAX:
+        raise ValueError('메뉴 이름은 %d자까지 쓸 수 있습니다.' % LABEL_MAX)
+    return label
+
+
 def default_state():
     # 구형 screens bool은 관리자 열의 ON/OFF로 유지한다.
     return {
         'screens': {k: True for k in SCREENS},
         'roles': {k: {role: role in ROLE_PERMISSIONS[level] for role in ('guest', 'member', 'admin')}
                   for k, (_, level) in SCREENS.items()},
+        'labels': {},  # 기본 이름과 다르게 고친 메뉴만
         'revision': 0, 'updatedAt': None, 'updatedBy': None,
     }
 
@@ -218,6 +242,13 @@ def load_state():
         if saved.get('schemaVersion', 1) < 4:
             # 2026-11-22 사용자 지시: 마켓 대동여지도를 비회원에게도 공개. 이후 관리자의 화면 설정 저장값이 우선한다.
             state['roles']['market-map']['guest'] = True
+        for key, value in (saved.get('labels') or {}).items():
+            try:
+                label = clean_label(value)
+            except ValueError:
+                continue
+            if key in DEFAULT_LABELS and label and label != DEFAULT_LABELS[key]:
+                state['labels'][key] = label
         state['revision'] = int(saved.get('revision') or 0)
         state['updatedAt'] = saved.get('updatedAt')
         state['updatedBy'] = saved.get('updatedBy')
@@ -234,8 +265,12 @@ def view(authenticated, is_admin, approved_member=False):
     """서버 인증 역할의 허용값만 적용. 관리자는 편집용 역할 행렬을 함께 받는다."""
     state = load_state()
     viewer = 'admin' if is_admin else ('member' if authenticated else 'guest')
+    labels = state['labels']
     screens = {}
     for key, (label, level) in SCREENS.items():
+        label = labels.get(key, label)
+        if key == 'indicators-crypto' and 'indicators' in labels:
+            label = labels['indicators'] + ' · 가상자산'
         item = {'label': label, 'public': level == 'public', 'level': level,
                 'enabled': state['screens'][key],
                 'allowed': bool(state['roles'][key][viewer if (is_admin or approved_member or (authenticated and (key in PUBLIC_SCREENS or key == 'indicators'))) else 'guest']),
@@ -245,19 +280,25 @@ def view(authenticated, is_admin, approved_member=False):
             item['roles'] = dict(state['roles'][key])
         screens[key] = item
     data = {'authenticated': bool(authenticated), 'isAdmin': bool(is_admin), 'screens': screens,
-            'revision': state['revision'], 'isMember': bool(approved_member)}
+            'revision': state['revision'], 'isMember': bool(approved_member), 'labels': dict(labels)}
     if is_admin:
         data['updatedAt'] = state['updatedAt']
+        data['menuItems'] = [{'key': key, 'defaultLabel': label, 'label': labels.get(key, label)}
+                             for key, label in DEFAULT_LABELS.items()]
+        data['labelMax'] = LABEL_MAX
     return data
 
 
-def update(changes, email, roles=None):
-    """구형 changes={screen:bool} 또는 신규 roles={screen:{guest/member/admin:bool}}."""
+def update(changes, email, roles=None, labels=None):
+    """구형 changes={screen:bool} 또는 신규 roles={screen:{guest/member/admin:bool}}.
+    labels={메뉴 키: 이름}은 보낸 것만 바꾸고, 빈 이름은 기본 이름으로 되돌린다."""
     if changes is not None and not isinstance(changes, dict):
         raise ValueError('화면 설정 형식이 올바르지 않습니다.')
     if roles is not None and not isinstance(roles, dict):
         raise ValueError('역할별 화면 설정 형식이 올바르지 않습니다.')
-    if not changes and not roles:
+    if labels is not None and not isinstance(labels, dict):
+        raise ValueError('메뉴 이름 형식이 올바르지 않습니다.')
+    if not changes and not roles and not labels:
         raise ValueError('변경할 화면이 없습니다.')
     for key, value in (changes or {}).items():
         if key not in SCREENS:
@@ -278,8 +319,18 @@ def update(changes, email, roles=None):
                 raise ValueError('ON/OFF 값이 올바르지 않습니다.')
             if key in LOCKED_ON and enabled is False:
                 raise ValueError('%s 화면은 끌 수 없습니다.' % SCREENS[key][0])
+    renamed = {}
+    for key, value in (labels or {}).items():
+        if key not in DEFAULT_LABELS:
+            raise ValueError('이름을 바꿀 수 없는 메뉴: %s' % key)
+        renamed[key] = clean_label(value)
     with _lock:
         state = load_state()
+        for key, label in renamed.items():
+            if label and label != DEFAULT_LABELS[key]:
+                state['labels'][key] = label
+            else:
+                state['labels'].pop(key, None)
         for key, enabled in (changes or {}).items():
             for role in ROLE_PERMISSIONS[SCREENS[key][1]]:
                 state['roles'][key][role] = enabled

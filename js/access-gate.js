@@ -89,6 +89,7 @@
     if (current && current.screens && current.screens[key]) return !!current.screens[key].allowed;
     return PUBLIC.indexOf(key) >= 0; // 조회 전·실패: 공개 4개만
   }
+  function applyLabels(data) { if (global.NineLabels) global.NineLabels.set(data && data.labels); } // 관리자가 고친 메뉴 이름(js/skin-shell.js)
   function isAdmin() { return !!(current && current.isAdmin); }
 
   /* 메뉴 첫 그림용 임시 판정: 직전 방문에서 서버가 확인한 허용 화면을 기억해 둔다(깜빡임·탭 늦게 붙는 현상 방지).
@@ -401,7 +402,7 @@
 
   restoreLoginSession().then(function (returnedFromLogin) {
     return fetchPolicy().then(function (data) {
-      current = data; failed = false;
+      current = data; failed = false; applyLabels(data);
       if (data.authenticated) loginError = '';
       else if (returnedFromLogin) loginError = '이 Safari 탭에서 로그인 쿠키를 확인하지 못했습니다. Safari 26.2 이상에서 다시 로그인해 주세요.';
     }, function () {
@@ -466,7 +467,7 @@
     refresh: function () {
       return fetchPolicy().then(function (d) {
         if (current && current.authenticated && !d.authenticated) clearEntry();
-        current = d; failed = false; setHint(!!d.authenticated); cacheWrite(d); applyClasses();
+        current = d; failed = false; applyLabels(d); setHint(!!d.authenticated); cacheWrite(d); applyClasses();
         try { global.dispatchEvent(new CustomEvent('nineaccess:change')); } catch (e) { /* 구형 */ }
         return d;
       }, function (error) {

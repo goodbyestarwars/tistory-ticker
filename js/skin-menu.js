@@ -32,7 +32,7 @@
     {
       label: '종목',
       children: [
-        { href: '/page/stock?view=top', label: '주요섹터 및 종목' },
+        { href: '/page/stock?view=top', label: '종목현황' },
         { href: '/page/stock?view=analysis', label: '종목분석' },
         { href: '/page/stock?view=scanner', label: '검색기' },
         { href: '/page/stock?view=strategy', label: '전략검색' },
@@ -99,17 +99,36 @@
     if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   if (location.hash === '#story-series') setTimeout(scrollToStories, 1200);
+  // 2026-12-29 사용자 지시: 화면 설정에서 고친 메뉴 이름(NineLabels)을 붙인다. NAV_ALL의 이름은 기본값이다.
+  // 키는 서버 access_policy.py DEFAULT_LABELS와 같아야 한다(test/test_menu_labels.js가 대조). base는 아이콘을 고르는 원래 이름이다.
+  var MENU_LABEL_KEYS = {
+    '/': 'home', '시장': 'group-market', '종목': 'group-stock', '이야기': 'group-story', '투자도구': 'tools', '관리자': 'group-admin',
+    '/page/market?view=temp': 'market-temp', '/page/market?view=news': 'news', '/page/market?view=map': 'market-map', '/page/market?view=index': 'indicators',
+    '/page/stock?view=top': 'stocks', '/page/stock?view=analysis': 'analysis', '/page/stock?view=scanner': 'scanner', '/page/stock?view=strategy': 'strategy', '/page/stock?view=compare': 'compare',
+    '/page/story?view=briefing': 'briefing', '/page/story?view=stories': 'stories',
+    '/page/tools?view=chart': 'chart', '#averaging-calculator': 'averaging', '#nasdaq-fx-calculator': 'nasdaq-fx',
+    '/page/stock-calendar': 'calendar', '/guestbook': 'guestbook', '/page/watchlist': 'my',
+    '/page/admin?view=account': 'autotrader', '#access-settings': 'settings', '/page/admin?view=colors': 'colors', '/page/admin?view=system': 'system'
+  };
+  function escapeLabel(text) {
+    return String(text).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function named(item, changes) {
+    var key = MENU_LABEL_KEYS[item.href || item.label];
+    var label = window.NineLabels && key ? window.NineLabels.get(key, item.label) : item.label;
+    return Object.assign({}, item, { base: item.label, label: escapeLabel(label) }, changes);
+  }
   var NAV_ITEMS = [];
   function refreshNav() {
     NAV_ITEMS = [];
     NAV_ALL.forEach(function (item) {
-      if (!item.children) { if (menuAllows(item.href)) NAV_ITEMS.push(item); return; }
+      if (!item.children) { if (menuAllows(item.href)) NAV_ITEMS.push(named(item)); return; }
       var kids = item.children.map(function (child) {
-        if (menuAllows(child.href)) return child;
-        if (child.publicHref && menuAllows(child.publicHref)) return Object.assign({}, child, { href: child.publicHref });
+        if (menuAllows(child.href)) return named(child);
+        if (child.publicHref && menuAllows(child.publicHref)) return named(child, { href: child.publicHref });
         return null;
       }).filter(Boolean);
-      if (kids.length) NAV_ITEMS.push(Object.assign({}, item, { children: kids }));
+      if (kids.length) NAV_ITEMS.push(named(item, { children: kids }));
     });
   }
   refreshNav();
@@ -134,7 +153,7 @@
   // 1차 메뉴 이름 → 아이콘(NAV_ALL 항목 문구는 테스트·다른 화면이 그대로 찾으므로 손대지 않는다).
   var NAV_PRIMARY_ICON_BY_LABEL = { '홈': 'home', '시장': 'market', '종목': 'stocks', '투자도구': 'tools', '이야기': 'books', '캘린더': 'calendar', '대화방': 'chat', 'MY': 'my', '관리자': 'admin' };
   function primaryIconHtml(item) {
-    var svg = nineIcon(NAV_PRIMARY_ICON_BY_LABEL[item.label]);
+    var svg = nineIcon(NAV_PRIMARY_ICON_BY_LABEL[item.base]);
     return svg ? '<span class="nav-primary-icon" aria-hidden="true">' + svg + '</span>' : '';
   }
   // 원형 아이콘 메뉴 전용 스타일(PC·모바일·다크). skin.html 고정본을 건드리지 않고 여기서 한 번만 붙인다.
@@ -177,8 +196,8 @@
     if (href.indexOf('view=analysis') !== -1) return 'analysis';
     if (item.tool === 'averaging') return 'averaging';
     if (item.tool === 'nasdaqFx') return 'nasdaqFx';
-    if (item.label === '독립 차트') return 'independentChart';
-    if (item.label === '지수 비교') return 'indexCompare';
+    if (item.base === '독립 차트') return 'independentChart';
+    if (item.base === '지수 비교') return 'indexCompare';
     if (href.indexOf('view=scanner') !== -1) return 'pattern';
     if (href.indexOf('view=strategy') !== -1) return 'strategy';
     return 'dot';
@@ -193,7 +212,7 @@
         + '<span class="nav-dd-icon" aria-hidden="true">' + navIconHtml(navIconKey(child)) + '</span><span class="nav-dd-label">' + child.label + '</span></a>';
     }).join('');
     return '<div class="nav-dropdown"><div class="nav-dd-card" role="menu" aria-label="' + item.label + ' 하위 메뉴">'
-      + (NAV_PRIMARY_ICON_BY_LABEL[item.label] ? '<div class="nav-dd-title" aria-hidden="true">' + item.label + '</div>' : '') + links + '</div></div>';
+      + (NAV_PRIMARY_ICON_BY_LABEL[item.base] ? '<div class="nav-dd-title" aria-hidden="true">' + item.label + '</div>' : '') + links + '</div></div>';
   }
 
   var SEARCH_HTML = ''
