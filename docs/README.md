@@ -60,7 +60,6 @@ AI가 시작 토큰을 아끼면서 필요한 정보만 읽도록 문서를 목�
 | [WORK_HISTORY.md](WORK_HISTORY.md) | 최근 작업 이력 50건과 이전 기록 링크 | 관련 항목만 |
 | `SCHEDULER_CONSOLIDATION_2026-10-20.md` | PC·VM·Actions·GAS 스케줄 통합 근거, 기준 성능, 원상복구 | 스케줄러 운영·점검 |
 | [이력 보관 폴더](history/) | 이전 작업 기록 원문 | 날짜·제목·경로로 검색 |
-| `GAS_AUTO_DEPLOY.md` | GAS 자동 배포(GitHub Actions+clasp) 설정·확인 절차 | GAS 배포 작업 |
 | `MARKET_CHART_HISTORY.md` | 시장지표 5년 이력·VM 부하·용량·갱신 | 장기 차트 수정 |
 | `COMMODITY_SOURCES.md` | 에너지·원자재 선물 KIS 권한 실측·출처·월물·스테일 정책 | 원자재 소스 수정 |
 | `HOUR_DIRECTION_VALIDATION.md` | 1시간 v6 전진 평가 정책·불변 보존·통계·부하·복구 | 방향 성과 검증 |

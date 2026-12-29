@@ -35,7 +35,7 @@
 자동매매 Google VM 연구 스케줄(`autotrader-research`) → 공개 pattern-scan + 조회용 일봉 → 연구 DB/모의 결과 (주문 금지)
 ~~~
 
-**절대로 혼동하지 말 것:** ① `skin.html`은 git push만으로 티스토리에 반영되지 않는다. ② `js/css/data`는 Pages, `scripts/cloud-vm`은 VM, `gas/`는 clasp 경로다. ③ VM은 신호를 만들 뿐 실거래 주문은 PC가 수행한다. ④ 사이트에 보이는 값과 저장된 일봉/캐시의 수집·기준 시각을 분리한다.
+**절대로 혼동하지 말 것:** ① `skin.html`은 git push만으로 티스토리에 반영되지 않는다. ② `js/css/data`는 Pages, `scripts/cloud-vm`은 VM, `gas/ticker-proxy.gs`도 VM이 `/gas`로 실행한다. ③ VM은 신호를 만들 뿐 실거래 주문은 PC가 수행한다. ④ 사이트에 보이는 값과 저장된 일봉/캐시의 수집·기준 시각을 분리한다.
 
 ### 1. 메뉴별로 어떤 정보를 얻는가 (실제 메뉴 정의: js/skin-menu.js)
 
@@ -157,7 +157,6 @@
 | **Windows PC** `AutotraderCandidates` / `AutotraderLivePaper` | **비활성화**(2026-10-20 현장 확인) | 중복 후보 작업·별도 실모의 예약 실행 금지. 연구 기능 자체는 `AutotraderResearch`에 통합 |
 | **GitHub Actions** `market-master.yml` | **매주 토요일 06:17 KST** | 증시온도가 읽는 `dcf-data/markets.js`(종목 시장 구분표)만 갱신. DCF 기능은 2026-12-27 삭제 |
 | **GitHub Actions** `market-chart-history.yml` | **매주 토요일 09:15** | 5년 시장지표 정적 차트 이력 갱신 |
-| **GitHub Actions** `deploy-gas.yml` | `master`의 `gas/` 변경 시, 또는 수동 | clasp push/deploy. 고정 매일/매월 일정 아님 |
 | **GitHub Actions** `api-probe.yml`, `page-speed.yml` | **수동 실행 전용** | 운영 API 실측/성능 검증 |
 | **GAS** | 호출 시 캐시·설치형 트리거 가능 | 공용 프록시/AI 요약. **일별 증시온도 설치형 트리거는 편집기에서 등록·최근 성공 확인 필요** |
 | **매월 고정 예약** | **별도 확인된 월간 정기 작업 없음** | 90일 데이터 보존은 *정책/기간*이지 월 1회 스케줄이 아님. 새 월간 일정을 지어내지 말 것 |
