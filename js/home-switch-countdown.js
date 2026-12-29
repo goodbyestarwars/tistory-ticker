@@ -153,9 +153,8 @@
           zoomEl.innerHTML = '<button type="button" class="hdc-zoom-close" aria-label="닫기">×</button>'
             + '<div class="hdc-zoom-stage home-switch-countdown" aria-hidden="true"></div>'
             + '<p class="hdc-zoom-main"></p><p class="hdc-zoom-note"></p>';
-          zoomEl.addEventListener('click', function (event) {
-            if (event.target === zoomEl || event.target.closest('.hdc-zoom-close')) zoomEl.close();
-          });
+          // 상자가 보이지 않으므로 어디를 눌러도 닫는다.
+          zoomEl.addEventListener('click', function () { zoomEl.close(); });
           page.appendChild(zoomEl);
         }
         zoomKind = badge.classList.contains('hdc-badge--clock') ? 'clock' : badge.classList.contains('hdc-badge--cal') ? 'cal' : 'weather';
