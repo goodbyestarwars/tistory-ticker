@@ -183,10 +183,10 @@
         orbitNote = '<span class="hdc-key hdc-key--kr">국내 ' + (krDay ? hhmm(krDay.from) + '–' + hhmm(krDay.to) : '휴장') + '</span>'
           + '<span class="hdc-key hdc-key--us">미국 ' + (night ? hours.us(new Date(dayStart + night.from * 60000)).kst.regular.replace('~', '–') : dawn ? '새벽 ' + hhmm(dawn.to) + '까지' : '휴장') + '</span>';
         var marks = '';
-        for (var h = 0; h < 24; h++) if (h % 6) marks += 'M' + orbitPoint(h * 60, 38) + 'L' + orbitPoint(h * 60, 36.6);
-        // 눈금과 시각 숫자는 크게 볼 때만 보인다(css).
+        for (var h = 0; h < 24; h++) if (h % 6 && h % 12 !== 1 && h % 12 !== 11) marks += 'M' + orbitPoint(h * 60, 38) + 'L' + orbitPoint(h * 60, 36.6);
+        // 눈금과 시각 숫자는 크게 볼 때만 보인다(css). 일반 시계와 헷갈리지 않게 자정·정오를 함께 적는다.
         orbitArcs = '<circle class="hdc-track" cx="50" cy="50" r="43"/>' + orbitArcs + '<g class="hdc-orbit-detail"><path d="' + marks + '"/>'
-          + '<text x="50" y="18.5">0시</text><text x="82" y="51.5">6</text><text x="50" y="84.5">12</text><text x="18" y="51.5">18</text></g>';
+          + '<text x="50" y="18.8">자정 0시</text><text x="81" y="51.8">6시</text><text x="50" y="84.8">정오 12시</text><text x="19.6" y="51.8">18시</text></g>';
       }
 
       // 다이얼 가운데 한 줄: 국내장이 열려 있으면 국내, 아니면 미국 정규장, 둘 다 아니면 쉬는 이유.
