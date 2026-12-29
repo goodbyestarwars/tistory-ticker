@@ -451,10 +451,10 @@ html body .ss-chart-tabs.ss-chart-tabs {
 }
 #stock-search .ss-price-study-label b { font-weight: 600; }
 /* 범례를 눌러 선을 굵게(2026-10-22): 범례 줄은 차트 입력을 막지 않도록 pointer-events:none 이라 누를 항목만 켠다. */
-#stock-search .ss-price-study-label .ss-legend-click { pointer-events: auto; cursor: pointer; border-radius: 3px; padding: 0 2px; }
-#stock-search .ss-price-study-label .ss-legend-click:hover { background: rgba(120, 120, 120, .14); }
-#stock-search .ss-price-study-label .ss-legend-click.is-on { font-weight: 700; text-decoration: none; background: rgba(120, 120, 120, .18); }
-#stock-search .ss-price-study-label .ss-legend-click.is-on b { font-weight: 800; }
+#stock-search :is(.ss-price-study-label, .ss-volume-study-label) .ss-legend-click { pointer-events: auto; cursor: pointer; border-radius: 3px; padding: 0 2px; }
+#stock-search :is(.ss-price-study-label, .ss-volume-study-label) .ss-legend-click:hover { background: rgba(120, 120, 120, .14); }
+#stock-search :is(.ss-price-study-label, .ss-volume-study-label) .ss-legend-click.is-on { font-weight: 700; text-decoration: none; background: rgba(120, 120, 120, .18); }
+#stock-search :is(.ss-price-study-label, .ss-volume-study-label) .ss-legend-click.is-on b { font-weight: 800; }
 #stock-search .nine-trace-mode { display:inline-flex;align-items:center;gap:4px; }
 #stock-search .nine-trace-mode select { max-width:210px;min-height:26px;padding:2px 5px;border:1px solid var(--nc-mute, #8A8F98);border-radius:4px;font:inherit;background:transparent;color:inherit; }
 #stock-search .nine-trace-mode select:focus-visible { outline:2px solid var(--nc-down, #1261C4);outline-offset:2px; }
@@ -510,6 +510,15 @@ html body .ss-chart-tabs.ss-chart-tabs {
   padding: 2px 4px;
   border-radius: 3px;
   background: rgba(255, 255, 255, .7);
+}
+/* 누르는 항목은 글자보다 넓은 영역에서 받는다. 휴대폰은 위아래로 더 넓힌다(2026-12-29). */
+#stock-search .ss-volume-study-label .ss-legend-click { position: relative; }
+/* 거래량 막대 위에 얹히므로 켜진 항목도 글자가 읽히게 불투명하게 칠한다. */
+#stock-search .ss-volume-study-label .ss-legend-click.is-on { background: rgba(222, 222, 222, .92); }
+html.dark #stock-search .ss-volume-study-label .ss-legend-click.is-on { background: rgba(70, 70, 74, .92); }
+#stock-search .ss-volume-study-label .ss-legend-click::after { content: ''; position: absolute; inset: -4px -3px; }
+@media (pointer: coarse), (max-width: 860px) {
+  #stock-search .ss-volume-study-label .ss-legend-click::after { inset: -6px -5px -20px; }
 }
 /* 범례가 거래량 패널보다 높아지면 js/stock-search.js fitVolumeLegend()가 단계적으로 접는다
    (2026-09-16 민원 "차트 안 글자가 겹쳐 보임" - 좁은 폭에서 RSI 패널까지 덮었다). */
@@ -780,7 +789,7 @@ html.dark #stock-search .ss-ohlc-tooltip em { color: var(--dk-text); }
 html.dark #stock-search .ss-ohlc-tooltip .ss-ohlc-close em { color: var(--num-up); }
 html.dark #stock-search .ss-volume-study-label { color: var(--dk-mute) !important; }
 html.dark #stock-search .ss-volume-study-label > span,
-html.dark #stock-search .ss-volume-study-label > b { background: rgba(0, 0, 0, .7) !important; }
+html.dark #stock-search .ss-volume-study-label > b { background: rgba(0, 0, 0, .7); }
 html.dark #stock-search .ss-volume-study-label em { color: var(--dk-mute) !important; }
 html.dark #stock-search .ss-lwc-pane-labels { color: var(--dk-sub); }
 html.dark #stock-search .ss-lwc-pane-labels span { background: rgba(0, 0, 0, .7); }

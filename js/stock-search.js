@@ -44,7 +44,7 @@
     var m = src && src.match(/^(.*\/)js\/stock-search\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261228-volume-ma2';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261229-volume-ma-bold';
   var RULER_ICON = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M2 14 14 2v12zM8.5 11.5h3v-3zM5 11v1.5M8 8v1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   var CHART_OPTIONAL = ['drawing', 'vp'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다). 지지·저항·파동은 켤 때 받는다
   var CONTAINER_SELECTOR = '#stock-search';
@@ -263,8 +263,33 @@
       });
     });
     if (legendEl) legendEl.querySelectorAll('[data-line-key]').forEach(function (el) {
-      el.classList.toggle('is-on', !!state.lineHighlight[el.getAttribute('data-line-key')]);
+      var on = !!state.lineHighlight[el.getAttribute('data-line-key')];
+      el.classList.toggle('is-on', on);
+      el.setAttribute('aria-pressed', String(on));
     });
+  }
+  // 거래량 5일·20일 평균 범례(종목·지수 차트 공통). 누르면 가격 이동평균선과 같은 방식으로 선이 굵어진다(2026-12-29).
+  var LINE_KEY_ATTRS = ' role="button" tabindex="0" title="눌러서 이 선을 굵게"';
+  function volumeAverageLegendHtml(volumePane, volume) {
+    return [['volma5', 5, volumePane.ma5, 'ss-volume-ma5-value'], ['volma20', 20, volumePane.ma20, 'ss-volume-ma-value']].map(function (item) {
+      var points = item[2] ? item[2].points : [];
+      if (!points.length) return '';
+      var average = points[points.length - 1].value, ratio = ratioPercent(volume, average);
+      return '<b class="ss-legend-click ' + item[3] + '" data-line-key="' + item[0] + '"' + LINE_KEY_ATTRS + '><i class="ss-volume-dot ss-volume-dot-' + item[1] + '"></i>'
+        + item[1] + '일평균 ' + compactVolume(average) + (ratio ? ' <em>(현재 ' + ratio + ')</em>' : '') + '</b>';
+    }).join('');
+  }
+  function volumeAverageLines(volumePane) {
+    var lines = { volma20: lineEntries(volumePane.ma20.series) };
+    if (volumePane.ma5) lines.volma5 = lineEntries(volumePane.ma5.series);
+    return lines;
+  }
+  function wireLineHighlight(lines, legendEl) {
+    global.NineChartCore.wireLineLegend(legendEl, function (key) {
+      state.lineHighlight[key] = !state.lineHighlight[key];
+      applyLineHighlight(lines, legendEl);
+    });
+    applyLineHighlight(lines, legendEl);
   }
   // 예전 단기·장기 묶음과 '내 이평선' 문자열은 지우지 않고, 새 목록이 비어 있을 때만 한 번 옮긴다.
   var maLinesMigrated = false;
@@ -1449,14 +1474,15 @@
       }));
       indexExtraCleanup.push(core.installCandleStyle(indexChart, series, panel.querySelector('.ss-timeframe-tools')));
       indexOhlcTooltipCleanup = installStockOhlcTooltip(host, indexChart, series, false);
-      var volumePane = null, volLegend = null, volByTime = {}, volumeBars = bars;
+      var volumePane = null, volumeLines = null, volLegend = null, volByTime = {}, volumeBars = bars;
       var volumeProfile = null, traceHolder = null;
       function clearTrace() {
         if (traceHolder) ['legendCleanup', 'tipCleanup', 'densityCleanup'].forEach(function (key) { if (traceHolder[key]) traceHolder[key](); });
         traceHolder = null;
       }
       function showVolume(value) {
-        if (volLegend) volLegend.innerHTML = '<span class="ss-volume-current-label">거래량 <b>' + (value != null ? global.NineUI.number(value, {round:true}) : '-') + '</b></span>';
+        var current = volLegend && volLegend.querySelector('.ss-volume-current-label b');
+        if (current) current.textContent = value != null ? global.NineUI.number(value, {round:true}) : '-';
       }
       function crosshairVolume(param) {
         showVolume(param && param.time && volByTime[param.time] != null ? volByTime[param.time] : volumeBars[volumeBars.length-1].volume);
@@ -1485,13 +1511,19 @@
             volLegend = document.createElement('div');
             volLegend.className = 'ss-volume-study-label';
             host.appendChild(volLegend);
+            volumeLines = volumeAverageLines(volumePane);
+            wireLineHighlight(volumeLines, volLegend);
             indexChart.subscribeCrosshairMove(crosshairVolume);
           } else volumePane.updateData(current);
           var sizes = sizeStockChartPanes(indexChart.panes(), 440, false);
           volLegend.style.top = (sizes.mainHeight + 6) + 'px';
           volByTime = {};
           current.forEach(function (bar) { volByTime[bar.date] = bar.volume; });
+          volLegend.innerHTML = '<span class="ss-volume-current-label">거래량 <b></b></span>' + volumeAverageLegendHtml(volumePane, current[current.length-1].volume);
+          applyLineHighlight(volumeLines, volLegend);
           showVolume(current[current.length-1].volume);
+          delete volLegend.dataset.fitBudget;
+          fitVolumeLegend(volLegend, sizes.subHeight);
           if (volumeProfile) { series.detachPrimitive(volumeProfile); volumeProfile = null; }
           if (indexStudies.vp && indexVolumeAvailable(current)) {
             volumeProfile = createVolumeProfilePrimitive(current, false, 'INDEX:' + symbol, host, indexTimeframe, {index:true});
@@ -3574,7 +3606,7 @@
           var latest = points.length ? chartPriceText(points[points.length - 1].value, isUsChart) : '—';
           minuteMa.push({ study: study, series: maSeries });
           legendLines[study.key] = lineEntries(maSeries);
-          priceLegendHtml.push('<span data-study="ma" data-line-key="' + study.key + '" class="ss-legend-click" title="눌러서 이 선을 굵게" style="color:' + study.color + '">' + study.label + ' <b data-ma-value="' + escapeHtml(study.key) + '">' + latest + '</b></span>');
+          priceLegendHtml.push('<span data-study="ma" data-line-key="' + study.key + '" class="ss-legend-click"' + LINE_KEY_ATTRS + ' style="color:' + study.color + '">' + study.label + ' <b data-ma-value="' + escapeHtml(study.key) + '">' + latest + '</b></span>');
           maLegendValues.push({ key: study.key, series: maSeries, latest: latest });
         });
       }
@@ -3587,7 +3619,7 @@
       if (state.bollingerEnabled) {
         minuteBollinger = core.addBollingerBands(chart, LWC, bars);
         legendLines.bollinger = lineEntries(minuteBollinger);
-        priceLegendHtml.push('<span data-study="bollinger" data-line-key="bollinger" class="ss-legend-click" title="눌러서 이 선을 굵게" style="color:' + ((core.studyPalette && core.studyPalette('bollinger').line) || '#d9a600') + '">볼린저 20·2</span>');
+        priceLegendHtml.push('<span data-study="bollinger" data-line-key="bollinger" class="ss-legend-click"' + LINE_KEY_ATTRS + ' style="color:' + ((core.studyPalette && core.studyPalette('bollinger').line) || '#d9a600') + '">볼린저 20·2</span>');
       }
       if (state.waveBandEnabled && typeof core.addWaveBand === 'function') {
         minuteWaveBand = core.addWaveBand(chart, LWC, bars, { onLegs: function (band) {
@@ -3646,14 +3678,7 @@
         priceLegend.innerHTML = priceLegendHtml.join('');
         Array.from(priceLegend.children).sort(function(a,b){return state.studyOrder.indexOf(a.dataset.study)-state.studyOrder.indexOf(b.dataset.study);}).forEach(function(el){priceLegend.appendChild(el);});
         container.appendChild(priceLegend);
-        priceLegend.addEventListener('click', function (event) {
-          var hit = event.target.closest ? event.target.closest('[data-line-key]') : null;
-          if (!hit) return;
-          var key = hit.getAttribute('data-line-key');
-          state.lineHighlight[key] = !state.lineHighlight[key];
-          applyLineHighlight(legendLines, priceLegend);
-        });
-        applyLineHighlight(legendLines, priceLegend);
+        wireLineHighlight(legendLines, priceLegend);
         // 2026-12-18 사용자: 차트에서 다른 봉을 가리키면 MA 값도 그 봉 기준으로 자연스럽게 바뀌어야 한다.
         // 십자선이 차트 밖이면 최신값으로 되돌린다. 차트를 다시 그리면 chart.remove()와 함께 구독도 사라진다.
         if (maLegendValues.length && typeof chart.subscribeCrosshairMove === 'function') {
@@ -3700,7 +3725,6 @@
         scaleOptions: { drawTicks: false, ticksVisible: false, borderVisible: false, scaleMargins: { top: 0.15, bottom: 0 } }
       });
       var volumeMaPoints = volumePane.ma20.points;
-      var volumeMa5Points = volumePane.ma5.points;
 
       var rsiValues = state.rsiEnabled ? stockRsi(bars) : null;
       var rsiSeries = null;
@@ -3732,24 +3756,26 @@
       paneLabels.innerHTML = '<span>RSI(14)</span>';
       if (state.rsiEnabled) container.appendChild(paneLabels);
 
+      var volumeLines = volumeAverageLines(volumePane);
       function refreshVolumeLegend() {
-      var oldLegend = container.querySelector('.ss-volume-study-label');
-      if (oldLegend) oldLegend.remove();
+      // 분봉 갱신 때도 같은 범례 상자를 쓴다. 위치·누름 연결·키보드 초점이 그대로 남는다.
+      var volumeLegend = container.querySelector('.ss-volume-study-label');
+      var focusedKey = volumeLegend && volumeLegend.contains(document.activeElement) ? document.activeElement.getAttribute('data-line-key') : null;
       volumeMaPoints = volumePane.ma20.points;
-      volumeMa5Points = volumePane.ma5.points;
       var latestBar = bars[bars.length - 1] || {};
-      var latestVolumeMa5 = volumeMa5Points.length ? volumeMa5Points[volumeMa5Points.length - 1].value : null;
       var latestVolumeMa = volumeMaPoints.length ? volumeMaPoints[volumeMaPoints.length - 1].value : null;
       var latestVolume = Number(latestBar.volume) || 0;
       var latestVolumeVs20 = ratioPercent(latestVolume, latestVolumeMa);
-      var latestVsMa5 = ratioPercent(latestVolume, latestVolumeMa5);
-      var latestVsMa20 = ratioPercent(latestVolume, latestVolumeMa);
-      var volumeLegend = document.createElement('div');
-      volumeLegend.className = 'ss-volume-study-label';
+      var created = !volumeLegend;
+      if (created) {
+        volumeLegend = document.createElement('div');
+        volumeLegend.className = 'ss-volume-study-label';
+      }
       volumeLegend.innerHTML = '<span class="ss-volume-current-label">거래량 <b>' + compactVolume(latestVolume) + '</b>' + (latestVolumeVs20 ? ' <em>(' + latestVolumeVs20 + ' · 20일 대비)</em>' : '') + '</span>'
-        + (latestVolumeMa5 == null ? '' : '<b class="ss-volume-ma5-value"><i class="ss-volume-dot ss-volume-dot-5"></i>5일평균 ' + compactVolume(latestVolumeMa5) + (latestVsMa5 ? ' <em>(현재 ' + latestVsMa5 + ')</em>' : '') + '</b>')
-        + (latestVolumeMa == null ? '' : '<b class="ss-volume-ma-value"><i class="ss-volume-dot ss-volume-dot-20"></i>20일평균 ' + compactVolume(latestVolumeMa) + (latestVsMa20 ? ' <em>(현재 ' + latestVsMa20 + ')</em>' : '') + '</b>');
-      container.appendChild(volumeLegend);
+        + volumeAverageLegendHtml(volumePane, latestVolume);
+      if (created) { container.appendChild(volumeLegend); wireLineHighlight(volumeLines, volumeLegend); }
+      else applyLineHighlight(volumeLines, volumeLegend);
+      if (focusedKey) { var focusTarget = volumeLegend.querySelector('[data-line-key="' + focusedKey + '"]'); if (focusTarget) focusTarget.focus({ preventScroll: true }); }
       }
       refreshVolumeLegend();
 

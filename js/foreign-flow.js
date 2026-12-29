@@ -126,7 +126,7 @@
     var m = src && src.match(/^(.*\/)js\/foreign-flow\.js/);
     return m ? m[1] : 'https://goodbyestarwars.github.io/tistory-ticker/';
   }());
-  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261228-volume-ma2';
+  var CHART_CORE_URL = CHART_BASE + 'js/chart-core.js?v=20261229-volume-ma-bold';
   var CHART_OPTIONAL = ['drawing', 'sr'];   // 못 받아도 차트는 그려진다(해당 기능만 빠진다)
   // 매물대 분석 공통 계산(js/volume-profile-analysis.js, 차트검색과 같은 파일). 못 받으면 분석 패널만 빠진다.
   var VP_ANALYSIS_URL = CHART_BASE + 'js/volume-profile-analysis.js?v=20261019-vp1';
@@ -249,6 +249,24 @@
     { key: 'volume', label: '거래량순' },
     { key: 'industry', label: '업종별' }
   ];
+  // 목록 필터. 새 필터는 여기에 한 줄 추가하면 선택칸·종목 수·0건 안내에 함께 걸린다(2026-12-29).
+  // row 값은 서버 스캔(chart_flow_scan.py)이 넣는다. 값이 없는 종목(자료 부족)은 '전체'에만 남는다.
+  var FLOW_FILTERS = [
+    { key: 'ma', label: '이동평균선', field: 'maOrder', note: '이동평균선은 5·20·60일 종가 평균 기준(정배열 5일 > 20일 > 60일, 역배열은 반대)',
+      options: [{ key: 'all', label: '전체' }, { key: 'up', label: '정배열' }, { key: 'down', label: '역배열' }] }
+  ];
+  var flowFilters = { ma: 'all' };
+  function flowFilterReady(filter) {
+    return Object.keys(flowRowCache).some(function (key) { return flowRowCache[key].some(function (row) { return row[filter.field] != null; }); });
+  }
+  function matchesFlowFilters(row) {
+    return FLOW_FILTERS.every(function (filter) { var value = flowFilters[filter.key]; return value === 'all' || row[filter.field] === value; });
+  }
+  function flowSelectHtml(label, attrs, options, selected) {
+    return '<label>' + label + '<select class="ff-explore-sort"' + attrs + '>' + options.map(function (item) {
+      return '<option value="' + item.key + '"' + (selected === item.key ? ' selected' : '') + '>' + item.label + '</option>';
+    }).join('') + '</select></label>';
+  }
   var SIGNAL_PAGE_SIZE = 24;
   var signalData = null;
   var activeFlowKey = null;
@@ -392,6 +410,7 @@
       volume: finiteNumber(row.volume),
       volumeAvg20: finiteNumber(row.volumeAvg20),
       marketCapEok: finiteNumber(row.marketCapEok),
+      maOrder: row.maOrder || null,
       swings: row.chartFlow && row.chartFlow.swings ? parseSwings(row.chartFlow.swings) : null,
       bigWave: row.bigWave || waves.big && waves.big.label || '데이터 부족',
       midWave: row.midWave || waves.mid && waves.mid.label || '데이터 부족',
@@ -613,7 +632,9 @@
 
   function renderFlowList(key, filteredRows) {
     var meta = flowMeta(key);
-    var all = filteredRows || flowRows(key);
+    var base = filteredRows || flowRows(key);
+    var ready = FLOW_FILTERS.map(flowFilterReady);
+    var all = base.filter(matchesFlowFilters);
     var split = !filteredRows && isFlatFlow(key);
     var rows = sortFlowRows(split ? all.filter(function (row) { return matchesFlat(row, flatFilter); }) : all);
     var chips = split ? '<div class="ff-flat-split">' + FLAT_FILTERS.map(function (f) {
@@ -621,9 +642,12 @@
       return '<button type="button" data-flat-filter="' + f.key + '"' + (flatFilter === f.key ? ' class="active"' : '') + '>' + f.label + ' ' + n.toLocaleString('ko-KR') + '</button>';
     }).join('') + '</div>' : '';
     var shown = rows.slice(0, flowVisibleCount);
-    var head = '<div class="ff-flow-list-head"><div><h3>' + escapeHtml(meta.label) + ' · ' + rows.length.toLocaleString('ko-KR') + '종목</h3><p>' + escapeHtml(meta.description) + '</p></div><label>정렬<select class="ff-explore-sort">' + FLOW_SORT_META.map(function (item) { return '<option value="' + item.key + '"' + (flowSortKey === item.key ? ' selected' : '') + '>' + item.label + '</option>'; }).join('') + '</select></label></div>';
+    var head = '<div class="ff-flow-list-head"><div><h3>' + escapeHtml(meta.label) + ' · ' + rows.length.toLocaleString('ko-KR') + '종목</h3><p>' + escapeHtml(meta.description) + '<br>'
+      + FLOW_FILTERS.map(function (filter, i) { return escapeHtml(filter.note + (ready[i] ? '' : ' · 값은 다음 저녁 스캔부터 채워집니다')); }).join('<br>') + '</p></div><div class="ff-flow-controls">'
+      + flowSelectHtml('정렬', '', FLOW_SORT_META, flowSortKey)
+      + FLOW_FILTERS.map(function (filter, i) { return flowSelectHtml(filter.label, ' data-flow-filter="' + filter.key + '"' + (ready[i] ? '' : ' disabled'), filter.options, flowFilters[filter.key]); }).join('') + '</div></div>';
     head += chips;
-    if (!rows.length) return '<section class="ff-flow-results">' + head + '<div class="ff-flow-empty">현재 엔진에서 이 흐름으로 분류된 종목이 없습니다.</div></section>';
+    if (!rows.length) return '<section class="ff-flow-results">' + head + '<div class="ff-flow-empty">' + (base.length ? '고른 조건에 맞는 종목이 없습니다. 이동평균선 필터나 묶음을 전체로 바꿔 보세요.' : '현재 엔진에서 이 흐름으로 분류된 종목이 없습니다.') + '</div></section>';
     var tableHead = '<div class="ff-flow-table-head"><span>종목</span><span>고점·저점</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div>';
     var body = shown.map(flowRowHtml).join('');
     var more = rows.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + rows.length + '</span></button>' : '';
@@ -1032,9 +1056,14 @@
     container.addEventListener('change', function (e) {
       var sortSelect = e.target && e.target.closest ? e.target.closest('.ff-explore-sort') : null;
       if (!sortSelect) return;
-      flowSortKey = sortSelect.value || 'signal';
+      var filterKey = sortSelect.getAttribute('data-flow-filter');
+      if (filterKey) flowFilters[filterKey] = sortSelect.value || 'all';
+      else flowSortKey = sortSelect.value || 'signal';
       flowVisibleCount = SIGNAL_PAGE_SIZE;
       renderExplore(container);
+      // 목록을 다시 그리면 선택칸도 새로 만들어진다. 키보드 초점을 같은 칸에 돌려준다.
+      var next = container.querySelector(filterKey ? '.ff-explore-sort[data-flow-filter="' + filterKey + '"]' : '.ff-explore-sort:not([data-flow-filter])');
+      if (next) next.focus({ preventScroll: true });
     });
   }
 
@@ -7279,7 +7308,7 @@
 
     return '<div class="ff-tech">'
       + '<div class="ff-tech-desc">파란 점선=지지선, 빨간 점선=저항선(최근 120영업일 스윙 고점·저점 기준). '
-      + '5·20·60·224일 이동평균선이 위에서부터 순서대로 놓이면(정배열) 상승 추세, 반대 순서(역배열)면 하락 추세로 봅니다. '
+      + '5·20·60일 이동평균선이 위에서부터 순서대로 놓이면(정배열) 상승 추세, 반대 순서(역배열)면 하락 추세로 봅니다. '
       + '일목균형표는 구름 위/아래, 전환선-기준선 교차, 구름 색(양운/음운)을 종합한 점수입니다. '
       + '거래량은 20일 평균 거래대금 대비 배수를 가격 방향과 같이 봅니다(거래 급증만으로는 고득점 안 됨 - 급증+상승이라야 고득점, 급증+하락은 분산 경고로 0점).</div>'
       + '<table class="ff-tech-table"><thead><tr><th>구분</th><th>상태</th><th>점수</th></tr></thead><tbody>'
