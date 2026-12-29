@@ -380,7 +380,7 @@
     var list = state.host.querySelector('#psList'), notice = state.host.querySelector('#stNotice'), summary = state.host.querySelector('#stSummary');
     list.classList.toggle('st-hidden-list', intradayUnsupported);
     var note = state.host.querySelector('#stModeNote');
-    if (state.mode === 'pre') note.textContent = (sel ? shortDate(sel.dataDate) + ' 일봉 기준' : st.scanSettled ? '일봉 기준일 미확인' : '일봉 기준일 확인 중') + (st.tab === 'themeRotation' ? ' · 거래일 15:35쯤 갱신' : ' · 평일 20:10 이후 갱신');
+    if (state.mode === 'pre') note.textContent = (sel ? shortDate(sel.dataDate) + ' 일봉 기준' : st.scanSettled ? '일봉 기준일 미확인' : '일봉 기준일 확인 중') + (st.tab === 'themeRotation' || st.tab === 'eveningDip' ? ' · 거래일 15:35쯤 갱신' : ' · 평일 20:10 이후 갱신');
     else if (supported) note.textContent = '실시간 검색: 9Pay A/B 신호와 장중 거래량 급증 감시(30초 갱신). 신호가 없는 사전 후보는 대기로 표시합니다.' + providerNote(live);
     else note.textContent = '이 검색기는 일봉 확정 판정만 지원해 장중 실시간 검색으로 표시하지 않습니다.';
     notice.hidden = !intradayUnsupported;

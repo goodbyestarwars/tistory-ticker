@@ -12,6 +12,11 @@
 - 대상 종목 전체 평균이 -1.5% 이하로 무너진 날은 고르지 않는다.
 - 매수: 15:40~20:00 종가 -3% 지정가. 매도: -7% 손절, +10%를 넘으면 고점 대비 -7%, 최대 5거래일(exit-rot1).
 시세가 모자라면 0건으로 만들지 않고 실패로 남겨 다음 확인 때 다시 시도한다.
+
+저녁 눌림 종가배팅(DIP_VERSION, 2026-12-29 사용자 "종가배팅만 하자", 관찰 전용): 같은 계산에서 업종 조건 없이 그날 강한 종목을 따로 고른다(결과 `dip`).
+- 종목: 거래대금 100억 이상, +28.5% 미만이면서 다음 중 하나 - 상승률 20위이면서 +3% 이상 / 거래대금 15위이면서 상승·고가 쪽 마감 / 1년 고점 -1% 안이면서 +2% 이상.
+- 대상 평균 -1.5% 이하인 날은 고르지 않는다. 매수: 15:40~20:00 종가 -5% 지정가. 매도: 다음 거래일 09:00 시가(exit-cbd1), 손절 없음.
+- 근거 docs/stock-search/RESULTS.md "저녁 눌림 종가배팅": 1년 1분봉 -5% 체결 67건 거래당 +3.10/+4.22%(앞/뒤), 이김 82%. 1년뿐이라 확정 아님.
 """
 import logging
 import os
@@ -38,6 +43,11 @@ EXIT = {'version': 'exit-rot1', 'stopLossPct': -7, 'stopBasis': 'low', 'stopRule
         'entry': '당일 15:40~20:00 종가 -3% 지정가', 'observationOnly': True}
 NOTE = '5일 넘게 쉬었다 오늘 다시 강해진 업종 · 당일 +3%↑ · 거래대금 100억↑'
 HORIZON_NOTE = '저녁 종가 -3% 지정가 · 손절 -7% · +10% 넘으면 고점 -7% · 최대 5거래일'
+DIP_VERSION, DIP_KEY, EVENING_DIP, DIP_NEAR_CHG = 'evening-dip-v1', 'eveningDip', 0.05, 0.02
+DIP_EXIT = {'version': 'exit-cbd1', 'entry': '당일 15:40~20:00 종가 -5% 지정가', 'exitRule': '다음 거래일 09:00 시가에 전량 매도',
+            'stopRule': '손절 없음(다음 날 시가에 무조건 매도)', 'maxHoldDays': 1, 'observationOnly': True}
+DIP_NOTE = '그날 강한 종목 · 거래대금 100억↑ · 저녁에 종가 -5%로 받기'
+DIP_HORIZON = '저녁 종가 -5% 지정가 · 다음 날 09:00 시가 매도'
 _lock = threading.Lock()
 _last_try = [None]
 
@@ -103,6 +113,47 @@ def select(rows, past, sectors):
             picks.append({'code': code, 'sector': name, 'rank': order[name].index(code) + 1, 'why': why})
     picks.sort(key=lambda p: (p['rank'], -rows[p['code']]['chg'], p['code']))
     return picks, themes, market
+
+
+def select_dip(rows, market):
+    """업종 조건 없는 저녁 눌림 후보. rows는 select와 같다. 반환 후보 목록(상승률 높은 순)."""
+    if market <= MARKET_FLOOR:
+        return []
+    by_chg = {c: i for i, c in enumerate(sorted(rows, key=lambda c: (-rows[c]['chg'], c)), 1)}
+    by_amount = {c: i for i, c in enumerate(sorted(rows, key=lambda c: (-rows[c]['amount'], c)), 1)}
+    picks = []
+    for code, row in rows.items():
+        if row['amount'] < MIN_AMOUNT or not 0 < row['chg'] < MAX_CHG:
+            continue
+        spread = row['high'] - row['low']
+        position = (row['price'] - row['low']) / spread if spread > 0 else 0
+        why = []
+        if by_chg[code] <= TOP_CHG and row['chg'] >= MIN_CHG:
+            why.append('상승률 %d위' % by_chg[code])
+        if by_amount[code] <= TOP_AMOUNT and position > CLOSE_POS:
+            why.append('거래대금 %d위' % by_amount[code])
+        if row.get('high250') and row['chg'] >= DIP_NEAR_CHG and row['price'] / max(row['high250'], row['high']) - 1 >= NEAR_HIGH:
+            why.append('1년 고점 근처')
+        if why:
+            picks.append({'code': code, 'why': why})
+    picks.sort(key=lambda p: (-rows[p['code']]['chg'], p['code']))
+    return picks
+
+
+def build_dip_item(pick, row, bars, today, at, sector=None):
+    info = {'key': DIP_KEY, 'group': DIP_KEY, 'label': '저녁 눌림 종가배팅', 'horizon': '다음 날 아침', 'note': DIP_NOTE}
+    text = '당일 %+.1f%% · 거래대금 %d억원 · %s' % (row['chg'] * 100, round(row['amount'] / 1e8), ' · '.join(pick['why']))
+    reasons = [DIP_NOTE, text, DIP_HORIZON]
+    detail = {'status': 'SHAPE_PROMOTED', 'shapeLabel': info['label'], 'observationOnly': True, 'orderAuthorized': False,
+              'selectionVersion': 'shape-selection-v1', 'strategyVersion': DIP_VERSION, 'listKind': 'primary', 'edgeOnly': False,
+              'promotedEdge': True, 'stage': 'trigger', 'horizonNote': DIP_HORIZON, 'edgeSignals': [info],
+              'signal': {'date': today, 'price': row['price']}, 'score': 80, 'reasons': reasons,
+              'interpretation': info['label'] + ' · 관찰 후보(관찰 전용, 주문 신호 아님)', 'exitPlan': DIP_EXIT, 'scanned_at': at,
+              DIP_KEY: {'why': pick['why'], 'sector': sector, 'limitPct': -EVENING_DIP * 100}}
+    chart = [{'date': b[0], 'close': b[1]} for b in bars[-19:]] + [{'date': today, 'close': row['price']}]
+    return {'code': pick['code'], 'name': row['name'], 'price': row['price'], 'changeRate': round(row['chg'] * 100, 2), 'date': today,
+            'score': 80, 'edgeRank': 0, 'reasons': reasons, 'interpretation': detail['interpretation'], 'patternDetail': detail,
+            'miniChart': chart, 'scannedAt': at, 'lastObservedAt': at, 'dataAsOf': today}
 
 
 def sector_map():
@@ -194,17 +245,20 @@ def scan(conn, now, fetch=None, allowed=None, sectors=None):
     if len(rows) < len(codes) * MIN_COVERAGE:
         raise RuntimeError('시세 부족: %d/%d' % (len(rows), len(codes)))
     for code, row in rows.items():
-        if row['amount'] >= MIN_AMOUNT and row['chg'] >= MIN_CHG:
+        if row['amount'] >= MIN_AMOUNT and row['chg'] >= min(MIN_CHG, DIP_NEAR_CHG):   # 저녁 눌림의 1년 고점 조건은 +2%부터
             found = conn.execute('SELECT MAX(high) FROM (SELECT high FROM daily_prices WHERE code=? AND date<? ORDER BY date DESC LIMIT 250)', (code, today)).fetchone()
             row['high250'] = found[0] if found else None
     picks, themes, market = select(rows, past_changes(closes, codes, len(dates)), sectors)
     at = now.astimezone(timezone.utc).isoformat()
     items = [build_item(p, rows[p['code']], themes[p['sector']],
                         [(d, c) for d, c in zip(dates, closes.get(p['code']) or []) if c], today, at) for p in picks]
+    dip = [build_dip_item(p, rows[p['code']], [(d, c) for d, c in zip(dates, closes.get(p['code']) or []) if c], today, at, sectors.get(p['code']))
+           for p in select_dip(rows, market)]
     return {'version': RULE_VERSION, 'status': 'ok', 'orderAuthorized': False, 'dataDate': today, 'scannedAt': at, 'items': items,
             'themes': [dict(v, sector=k) for k, v in sorted(themes.items(), key=lambda kv: -kv[1]['excessPct'])],
             'marketPct': round(market * 100, 2), 'marketBlocked': market <= MARKET_FLOOR,
-            'coverage': {'universe': len(codes), 'quoted': len(rows), 'previousDate': dates[-1]}}
+            'coverage': {'universe': len(codes), 'quoted': len(rows), 'previousDate': dates[-1]},
+            'dip': {'version': DIP_VERSION, 'status': 'ok', 'orderAuthorized': False, 'items': dip, 'marketBlocked': market <= MARKET_FLOOR}}
 
 
 def load(path=None):
@@ -239,5 +293,5 @@ def refresh_due(now=None):
         finally:
             conn.close()
         snapshot_io.atomic_json(PATH, snapshot)
-        LOGGER.info('순환매 저녁 눌림: 업종 %d · 종목 %d', len(snapshot['themes']), len(snapshot['items']))
+        LOGGER.info('순환매 저녁 눌림: 업종 %d · 종목 %d · 저녁 눌림 %d', len(snapshot['themes']), len(snapshot['items']), len((snapshot.get('dip') or {}).get('items') or []))
         return True
