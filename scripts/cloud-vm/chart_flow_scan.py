@@ -24,16 +24,21 @@ DATA_KEYS = ('inactive', 'short_history', 'data_stale', 'data_error')
 KEYS = FLOW_KEYS + DATA_KEYS
 
 
+MA_ORDER_PERIODS = (5, 20, 60, 112, 224)
+
+
 def ma_order(daily):
-    """종목분석 상세 '① 이동평균 상태'와 같은 5·20·60일 종가 배열(js/foreign-flow.js computeTechnicalScore,
-    pattern_detect.compute_tech_score). 60봉이 안 되면 역배열로 넣지 않고 None(자료 부족)이다."""
-    if len(daily) < 60:
+    """5·20·60·112·224일 종가 평균이 모두 차례로 놓였는지 본다(종목분석 이동평균선 필터 전용).
+    상세 '① 이동평균 상태' 점수는 5·20·60일만 쓰므로 기준이 다르다. 224봉이 안 되거나
+    종가가 빠진 종목은 역배열로 넣지 않고 None(자료 부족)이다."""
+    closes = [row.get('close') for row in daily[-MA_ORDER_PERIODS[-1]:]]
+    if len(closes) < MA_ORDER_PERIODS[-1] or not all(closes):
         return None
-    import pattern_detect
-    ma5, ma20, ma60 = (pattern_detect.moving_average(daily, 'close', n)[-1] for n in (5, 20, 60))
-    if ma5 > ma20 > ma60:
+    averages = [sum(closes[-n:]) / n for n in MA_ORDER_PERIODS]
+    pairs = list(zip(averages, averages[1:]))
+    if all(short > long for short, long in pairs):
         return 'up'
-    return 'mixed' if ma5 > ma20 or ma20 > ma60 else 'down'
+    return 'down' if all(short < long for short, long in pairs) else 'mixed'
 
 
 def refresh():
@@ -83,7 +88,7 @@ def refresh():
                     previous = daily[-2]['close'] if valid and len(daily) > 1 else None
                     quotes[code] = dict(existing.get(code) or {}, code=code, name=names.get(code, code),
                                         marketCapEok=caps.get(code),
-                                        maOrder=ma_order(daily) if valid and daily[-1]['date'] == basis else None,
+                                        maOrder=ma_order(stored) if valid and daily[-1]['date'] == basis else None,
                                         price=last.get('close'), volume=last.get('volume'), asOf=last.get('date'),
                                         tradingValue=last['close'] * last['volume'] if valid else None,
                                         changeRate=(last['close'] / previous - 1) * 100 if previous else None,

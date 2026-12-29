@@ -32,7 +32,7 @@
     {
       label: '종목',
       children: [
-        { href: '/page/stock?view=top', label: '국내 주요종목' },
+        { href: '/page/stock?view=top', label: '주요섹터 및 종목' },
         { href: '/page/stock?view=analysis', label: '종목분석' },
         { href: '/page/stock?view=scanner', label: '검색기' },
         { href: '/page/stock?view=strategy', label: '전략검색' },
