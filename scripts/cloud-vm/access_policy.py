@@ -84,7 +84,7 @@ RESTRICTED_PREFIXES = (
     '/strategy-scan-batch', '/scan-performance', '/scan-performance-public', '/sector-rotation',
     '/pattern-tracks', '/home-session-chart', '/money-picks', '/theme-list', '/theme-stocks',
     '/theme-flow', '/hour-direction', '/hour-candidates', '/volume-surge-live', '/gap-shadow', '/volume-dip-shadow', '/bar-reclaim-shadow', '/supply-return-shadow', '/quiet-turn-shadow',
-    '/market-rank', '/market-participation', '/market-board', '/order-book', '/stock-members',
+    '/market-rank', '/market-participation', '/market-board', '/order-book', '/stock-members', '/foreign-trades',
     '/investor-trend', '/week52-batch', '/news-momentum', '/option-flow', '/industry-flow',
     '/binance-kr-equity', '/market-temp', '/watchlist/disclosures', '/futures',
     # 2026-12-30 보안: 검색기 신호·후보 종목이 상태 주소로 공개되던 것을 막는다(검색기 화면과 같은 관리자 전용).

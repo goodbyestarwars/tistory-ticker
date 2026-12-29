@@ -1,0 +1,55 @@
+/* 홈 종목판의 '외국계 매매'·'VI 발동' 탭과 VI 화면 알림(js/home-trade-feeds.js). 표 모양은 종목판과 맞춘다. */
+body#tt-body-index .home-editorial-page #homeRealtimeBoard:is([data-hrt-active="foreign"], [data-hrt-active="vi"]) > :is(.hrt-table-wrap, .hrt-more, .hrt-foot),
+body#tt-body-index .home-editorial-page #homeRealtimeBoard:is([data-hrt-active="foreign"], [data-hrt-active="vi"]) .hrt-head-actions { display: none; }
+.hft-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 10px 0 8px; }
+.hft-markets, .hft-search { display: flex; align-items: center; gap: 6px; }
+.hft-search input { box-sizing: border-box; width: 180px; min-width: 0; height: 36px; padding: 0 12px; border: 1px solid var(--ui-rule, #ECE8E1); border-radius: 999px; background: var(--ui-inner-surface, #FFFFFF); color: var(--ui-ink, #273332); font: inherit; font-size: 14px; }
+.hft-chip { min-height: 36px; padding: 0 14px; border: 1px solid var(--ui-rule, #ECE8E1); border-radius: 999px; background: var(--ui-inner-surface, #FFFFFF); color: var(--ui-muted, #656A75); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.hft-chip[aria-pressed="true"] { border-color: var(--ui-ink, #273332); color: var(--ui-ink, #273332); }
+.hft :is(.hft-chip, input, .hft-wrap):focus-visible { outline: 2px solid var(--ui-ink, #273332); outline-offset: 1px; }
+.hft-note, .hft-foot { margin: 0 0 8px; color: var(--ui-muted, #656A75); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.hft-note:empty { display: none; }
+.hft-foot { margin: 8px 0 0; font-size: 12px; }
+/* 표: 종목판과 같은 형식(칸 선·줄무늬·등락 색). 종목판 표의 모바일 규칙(세 열만 표시)이 섞이지 않게 클래스를 따로 쓴다. */
+.hft-wrap { --hft-row: var(--ui-card-surface, #FFFFFF); --hft-even: var(--table-even, #F3F3F3); --hft-hover: var(--table-hover, #F6F3EC); --hft-rule: var(--ui-rule, #ECE8E1); --ui-table-cell-border: 1px; max-height: 640px; overflow: auto; }
+html.dark .hft-wrap { --hft-row: var(--dk-card); --hft-even: var(--table-even, #202123); --hft-hover: var(--table-hover, #2B2C2F); --hft-rule: var(--dk-line); }
+#homeRealtimeBoard .hft-wrap table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; table-layout: auto; font-variant-numeric: tabular-nums; }
+#homeRealtimeBoard .hft-wrap :is(th, td) { padding: 10px; border: solid var(--hft-rule); border-width: 0 1px 1px 0; font-size: 15px; line-height: 1.45; text-align: right; white-space: nowrap; }
+#homeRealtimeBoard .hft-wrap :is(th, td):first-child { border-left-width: 1px; }
+#homeRealtimeBoard .hft-wrap th { position: sticky; top: 0; z-index: 3; border-top-width: 1px; background: var(--hft-row); color: var(--ui-muted, #656A75); font-size: 13px; font-weight: 600; text-align: center; }
+#homeRealtimeBoard .hft-wrap tbody tr { background: var(--hft-row); }
+#homeRealtimeBoard .hft-wrap tbody tr:nth-child(even) { background: var(--hft-even); }
+#homeRealtimeBoard .hft-wrap tbody tr:hover { background: var(--hft-hover); }
+#homeRealtimeBoard .hft-wrap :is(td.hft-text, td.hrt-state) { text-align: center; }
+#homeRealtimeBoard .hft-wrap td.hrt-stock { display: table-cell; text-align: left; }
+#homeRealtimeBoard .hft-wrap td.hrt-stock > * { vertical-align: middle; }
+#homeRealtimeBoard .hft-wrap .hrt-stock-logo { width: 24px; height: 24px; margin: 0 8px 0 0; border-radius: 50%; }
+#homeRealtimeBoard .hft-wrap .hrt-stock a { display: inline-flex; align-items: baseline; gap: 4px; }
+#homeRealtimeBoard .hft-wrap .hrt-stock strong { font-size: inherit; font-weight: 500; }
+#homeRealtimeBoard .hft-wrap small { margin: 0; font-size: 12px; }
+#homeRealtimeBoard .hft-wrap .hft-price { color: var(--ui-ink, #273332); }
+#homeRealtimeBoard .hft-wrap .hrt-row-up :is(.hrt-stock strong, .hft-price) { color: var(--num-up); }
+#homeRealtimeBoard .hft-wrap .hrt-row-down :is(.hrt-stock strong, .hft-price) { color: var(--num-down); }
+.hft .hft-live { color: var(--nc-warn, #B45309); font-weight: 700; }
+html.dark .hft .hft-live { color: var(--nd-warn, #F0B35C); }
+@media (max-width: 720px) {
+  /* 모든 열을 두고 옆으로 민다. */
+  .hft-wrap { max-height: 70vh; }
+  #homeRealtimeBoard .hft-wrap :is(th, td) { padding: 9px 7px; font-size: 13px; }
+  #homeRealtimeBoard .hft-wrap .hrt-stock a { display: inline-block; }
+  .hft-search { flex: 1 1 100%; }
+  .hft-search input { flex: 1; height: 44px; font-size: 16px; }
+  .hft-chip { min-height: 44px; }
+}
+
+.hft-alerts { position: fixed; right: 20px; bottom: 20px; z-index: 270; display: grid; gap: 8px; width: min(300px, calc(100vw - 32px)); }
+.hft-alert { display: flex; align-items: flex-start; border: 1px solid var(--ui-rule, #ECE8E1); border-radius: 14px; background: var(--ui-card-surface, #FFFFFF); color: var(--ui-ink, #273332); box-shadow: 0 8px 24px rgba(0, 0, 0, .16); }
+.hft-alert a { flex: 1; min-width: 0; padding: 12px 0 12px 16px; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
+.hft-alert :is(small, strong, span) { display: block; }
+.hft-alert small { color: var(--nc-warn, #B45309); font-size: 12px; font-weight: 700; }
+.hft-alert strong { overflow: hidden; margin: 2px 0; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.hft-alert span { color: var(--ui-muted, #656A75); font-size: 13px; }
+.hft-alert button { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--ui-muted, #656A75); font: inherit; font-size: 20px; cursor: pointer; }
+html.dark .hft-alert { border-color: var(--dk-line); background: var(--dk-card); color: var(--dk-text); }
+html.dark .hft-alert small { color: var(--nd-warn, #F0B35C); }
+body.m-tabs .hft-alerts { right: 16px; bottom: calc(var(--mobile-tabbar-h, 64px) + 16px); }

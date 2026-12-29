@@ -33,7 +33,10 @@
     ['rising', '상승률'],
     ['falling', '하락률'],
     ['marketCap', '시가총액'],
-    ['industry', '업종 TOP']
+    ['industry', '업종 TOP'],
+    // 아래 둘은 순위표가 아니라 js/home-trade-feeds.js가 그린다.
+    ['foreign', '외국계 매매'],
+    ['vi', 'VI 발동']
   ];
   // KIS 해외주식 순위분석 API가 제공하는 미국 순위들만 노출한다.
   // 업종은 별도 업종별 시세 API가 필요한 분류 화면이므로 이 종목판에서는 제외한다.
@@ -846,8 +849,20 @@
       });
   }
 
+  function syncTabs() {
+    state.mount.setAttribute('data-hrt-active', state.active);
+    state.mount.querySelectorAll('[data-hrt-tab]').forEach(function (button) {
+      var selected = button.getAttribute('data-hrt-tab') === state.active;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-selected', String(selected));
+    });
+  }
+
   function renderRows() {
     if (!state.mount) return;
+    var feeds = global.HomeTradeFeeds;
+    if (feeds && feeds.handles(state.active)) { syncTabs(); feeds.open(state.active, state.mount); return; }
+    if (feeds) feeds.close();
     var body = state.mount.querySelector('[data-hrt-body]');
     if (!body) return;
     // 비활성 섹션은 첫 그림 이후 다시 그리지 않는다(30초 순위 갱신도 활성이 될 때 한 번에 반영).
@@ -858,7 +873,6 @@
     if (compact()) entries = entries.slice(0, Math.min(state.shown, COMPACT_MAX));
     var rows = entries.map(function (entry) { return entry.item; });
     state.dirty = false;
-    state.mount.setAttribute('data-hrt-active', state.active);
     body.innerHTML = rows.length
       ? entries.map(function (entry) {
         return state.active === 'industry' ? industryRowHtml(entry.item, entry.rank) : rowHtml(entry.item, entry.rank);
@@ -873,11 +887,7 @@
       : state.active === 'volumePower'
         ? (rows.length ? '스팩 제외 · 최대15개 · 체결강도 약30초 스냅샷(KRX)' : '체결강도 순위 미수신')
         : '체결 발생 행만 갱신';
-    state.mount.querySelectorAll('[data-hrt-tab]').forEach(function (button) {
-      var selected = button.getAttribute('data-hrt-tab') === state.active;
-      button.classList.toggle('active', selected);
-      button.setAttribute('aria-selected', String(selected));
-    });
+    syncTabs();
   }
 
   // 더보기: 10행씩, 상한 50. 더 펼칠 수 없으면(상한 또는 순위 끝) 상세 페이지 링크.
@@ -1322,5 +1332,5 @@
 
   global.HomeRealtimeTableIconFallback = stockIconFallback;
   global.HomeMarketBoard = { fetch: fetchSharedMarketBoard };
-  global.HomeRealtimeTable = { init: init, usSectorFor: usSectorFor };  // usSectorFor: MY 관심종목 업종 칸도 같은 분류를 쓴다.
+  global.HomeRealtimeTable = { init: init, usSectorFor: usSectorFor, stockIcon: stockIconHtml };  // usSectorFor: MY 관심종목 업종 칸도 같은 분류를 쓴다.
 })(window);

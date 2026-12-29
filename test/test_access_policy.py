@@ -184,7 +184,7 @@ class PolicyTests(unittest.TestCase):
         src = open(MAIN, encoding='utf-8').read()
         routes = re.findall(r"@app\.(?:get|put|post|delete)\('(/[^'{]*)", src)
         stock_like = re.compile(r'^/(quote|us-|ohlc|flow-chart|pbar|etf-components|investor|foreign-flow|fundamentals|'
-                                r'pattern|strategy|order-book|stock-members|market-board|market-rank|week52)')
+                                r'pattern|strategy|order-book|stock-members|foreign-trades|market-board|market-rank|week52)')
         for r in routes:
             r = r.rstrip('/')
             if stock_like.match(r):

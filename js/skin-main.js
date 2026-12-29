@@ -823,7 +823,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     // 미국 종목 업종 칸이 홈 종목판의 분류(usSectorFor)를 쓴다. init을 부르지 않으면 화면에는 아무것도 그리지 않는다.
     if (!window.HomeRealtimeTable) {
       var sectorScript = document.createElement('script');
-      sectorScript.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-realtime-table.js?v=20261230-batch';
+      sectorScript.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/home-realtime-table.js?v=20261230-feeds';
       sectorScript.async = false;
       document.body.appendChild(sectorScript);
     }
@@ -1363,7 +1363,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       : 'https://goodbyestarwars.github.io/tistory-ticker/js/home-widgets.js?v=20261224-ticker-size';
     var HOME_CHART_HOVER_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-chart-hover.js?v=20261018-hover';
     var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
-    var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261230-batch';
+    var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261230-feeds';
+    var HOME_TRADE_FEEDS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-trade-feeds.js?v=20261230';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
   var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261227-news-cards';
 
@@ -4205,7 +4206,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       panelWants('market', 'disclosures', 'summary', 'night', 'flow', 'day', 'liquidity', 'index1', 'index2', 'index3') ? loadHomeScript(HOME_WIDGETS_SCRIPT_URL, 'HomeDashboardWidgets').catch(function () { return null; }) : Promise.resolve(null),
       panelWants('stocks') ? loadHomeScript(HOME_REALTIME_TABLE_SCRIPT_URL, 'HomeRealtimeTable').catch(function () { return null; }) : Promise.resolve(null),
       panelWants('news') ? loadHomeScript(HOME_ECONOMIC_NEWS_SCRIPT_URL, 'HomeEconomicNews').catch(function () { return null; }) : Promise.resolve(null),
-      panelWants('market', 'index1', 'index2', 'index3', 'summary') ? loadHomeScript(HOME_CHART_HOVER_SCRIPT_URL, 'HomeChartHover').catch(function () { return null; }) : Promise.resolve(null)
+      panelWants('market', 'index1', 'index2', 'index3', 'summary') ? loadHomeScript(HOME_CHART_HOVER_SCRIPT_URL, 'HomeChartHover').catch(function () { return null; }) : Promise.resolve(null),
+      panelWants('stocks') ? loadHomeScript(HOME_TRADE_FEEDS_SCRIPT_URL, 'HomeTradeFeeds').catch(function () { return null; }) : Promise.resolve(null)
     ]).then(function (modules) {
         var weekly = modules[0];
         var widgets = modules[1];
@@ -4962,6 +4964,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
           if (!isDomesticCard()) { hideAll(); return; }
           if (!data) return;
           renderAlerts(q('[data-vol-monitor]'), data);
+          // 종목판 'VI 발동' 탭과 새 VI 화면 알림(js/home-trade-feeds.js)이 같은 응답을 쓴다.
+          window.HomeViData = data;
+          window.dispatchEvent(new CustomEvent('home-vi-data', { detail: data }));
         })
         .catch(function () { /* 보조 표시라 실패하면 직전 상태를 그대로 둔다 */ });
     }
