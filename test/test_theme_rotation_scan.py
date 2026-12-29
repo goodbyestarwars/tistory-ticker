@@ -97,7 +97,7 @@ class Scan(unittest.TestCase):
 
     def run_scan(self, dt='20261229', drop=0):
         fetch = lambda codes: [raw(c, 6.0 if c in A else 0.0, dt, 1060 if c in A else 1000) for c in codes[drop:]]
-        return trs.scan(self.conn, self.now, fetch=fetch, allowed=set(CODES), sectors=SECTORS)
+        return trs.scan(self.conn, self.now, fetch=fetch, allowed=set(CODES), sectors=SECTORS, flows=getattr(self, 'flows', lambda codes, today: {}))
 
     def test_snapshot_contract(self):
         s = self.run_scan()
@@ -108,6 +108,22 @@ class Scan(unittest.TestCase):
         self.assertEqual((d['selectionVersion'], d['observationOnly'], d['orderAuthorized'], d['promotedEdge']), ('shape-selection-v1', True, False, True))
         self.assertEqual(s['items'][0]['price'], 1060)
         json.dumps(s, ensure_ascii=False, allow_nan=False)
+
+    def test_dip_tags_from_same_scan(self):
+        seen = []
+        def flows(codes, today):
+            seen.append((sorted(codes), today))
+            return {A[0]: {'foreignNet': -10, 'instNet': -5, 'bothSell': True, 'provisional': True}}
+        self.flows = flows
+        s = self.run_scan()
+        dip = {i['code']: i for i in s['dip']['items']}
+        self.assertTrue(seen and seen[0][1] == '2026-12-29' and set(seen[0][0]) == set(dip))
+        d = dip[A[0]]['patternDetail']['eveningDip']
+        self.assertEqual((d['theme']['sector'], d['theme']['up5']), ('A', 4))
+        self.assertTrue(d['flow']['bothSell'])
+        self.assertIn('주의: 외인·기관 둘 다 매도(당일 잠정)', dip[A[0]]['reasons'])
+        self.assertEqual(dip[A[1]]['patternDetail']['eveningDip']['flow'], None, '못 받은 수급은 지어내지 않는다')
+        self.assertEqual(dip[A[0]]['reasons'][-1], trs.DIP_HORIZON)
 
     def test_today_bar_in_db_does_not_change_result(self):
         before = self.run_scan()
@@ -184,6 +200,19 @@ class EveningDip(unittest.TestCase):
         self.assertEqual(d['exitPlan']['version'], 'exit-cbd1')
         self.assertEqual(d['eveningDip']['limitPct'], -5.0)
         self.assertEqual(it['miniChart'][-1], {'date': '2026-12-29', 'close': 10000.0})
+        self.assertEqual(it['reasons'][-1], trs.DIP_HORIZON)
+        self.assertEqual((d['eveningDip']['theme'], d['eveningDip']['flow']), (None, None))
+
+    def test_tags(self):
+        self.assertEqual(trs.dip_tags(), [])
+        self.assertEqual(trs.dip_tags(flow={'bothSell': False}), [], '한쪽만 팔면 표시하지 않는다')
+        self.assertEqual(trs.dip_tags({'excessPct': 3.2, 'up5': 3}, {'bothSell': True}),
+                         ['테마 동반: 업종 평균 +3.2%p · +5% 이상 3종목', '주의: 외인·기관 둘 다 매도(당일 잠정)'])
+        ch = dict.fromkeys(CODES, 0.0); ch.update({A[0]: 0.06, A[1]: 0.06, A[2]: 0.01, A[3]: 0.01})
+        ex = trs.sector_excess(ch, SECTORS)
+        self.assertEqual(trs.theme_of(A[0], SECTORS, ex, ch)['up5'], 2)
+        ch[A[1]] = 0.04
+        self.assertIsNone(trs.theme_of(A[0], SECTORS, trs.sector_excess(ch, SECTORS), ch), '+5% 종목이 2개 미만이면 아님')
 
 
 if __name__ == '__main__':

@@ -1,3 +1,8 @@
+## 2026-12-29 저녁 눌림 종가배팅 참고 표시(테마 동반·외인·기관 둘 다 매도)
+- 목적: 사용자 "ㅇㅋ 처리해". 팀 합의대로 수급·테마는 조건이 아니라 후보 설명에 참고로만 보인다.
+- 변경: `scripts/cloud-vm/theme_rotation_scan.py`(dip 후보에 theme·flow, 설명 문구), `test/test_theme_rotation_scan.py` 2개 추가, 대장 SCN-20261229-EVENING-DIP-TAGS.
+- 검증: 순환매·저녁 눌림 시험 13개 통과. 배포: 서버는 평일 20:00 이후 자동 반영. 화면 코드는 바꾸지 않음(기존 설명 줄에 표시).
+
 ## 2026-12-29 저녁 눌림 종가배팅 검색기
 - 목적: 사용자 지시("종가배팅만 하자"). 그날 강한 종목을 저녁에 종가 -5%로 받아 다음 날 9시에 파는 자리를 일반검색기 단타 메뉴로 보인다.
 - 변경: `scripts/cloud-vm/theme_rotation_scan.py`(같은 계산에서 `dip` 결과 추가), `js/pattern-scan.js`·`js/scanner-terminal.js`(메뉴 `eveningDip`), 시험(`test_theme_rotation_scan.py` 3개, `test_evening_dip_ui.js` 신설, 메뉴 시험 3개 기대값), 대장 SCN-20261229-EVENING-DIP, `API_REFERENCE.md`.
