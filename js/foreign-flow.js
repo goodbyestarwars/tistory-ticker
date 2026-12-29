@@ -285,6 +285,7 @@
   function isFlatFlow(key) { return FLOW_GROUPS.some(function (g) { return g.key === 'flat' && g.flows.indexOf(key) >= 0; }); }
   function matchesFlat(row, filter) { return filter === 'all' || (row.bigWave === '하락 추세') === (filter === 'down'); }
   var activeIndustry = null;
+  var activeShape = null;
   var flowView = 'flow';
   var flowSortKey = 'signal';
   var flowVisibleCount = SIGNAL_PAGE_SIZE;
@@ -386,6 +387,7 @@
       + '<div class="ff-explore-tabs" role="tablist">'
       + '<button type="button" class="ff-explore-tab active" data-explore-view="flow" role="tab">차트 흐름별 탐색</button>'
       + '<button type="button" class="ff-explore-tab" data-explore-view="industry" role="tab">업종별 보기</button>'
+      + '<button type="button" class="ff-explore-tab" data-explore-view="shape" role="tab">같은 모양 업종</button>'
       + '</div>'
       + '<div id="ffSigCount" class="ff-explore-meta"><div class="ff-hint"><svg class="ff-spinner" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline pathLength="100" points="0,20 24,20 30,6 36,34 42,20 50,20 55,2 60,38 65,20 120,20"/></svg>차트 흐름 집계를 불러오는 중...</div></div>'
       + '<div id="ffSigList" class="ff-explore-content"></div>'
@@ -568,15 +570,7 @@
   function typicalRow(rows) {
     rows = rows.filter(function (row) { return row.swings && row.swings.length > 2; })
       .sort(function (x, y) { return (y.tradingValue || 0) - (x.tradingValue || 0); }).slice(0, 100);
-    var curves = rows.map(function (row) {
-      var p = row.swings, from = p[0][0], span = Math.max(1, p[p.length - 1][0] - from), j = 0, out = [];
-      for (var i = 0; i <= 26; i++) {
-        var x = from + span * i / 26;
-        while (j < p.length - 2 && p[j + 1][0] < x) j++;
-        out.push(p[j][1] + (p[j + 1][1] - p[j][1]) * (x - p[j][0]) / Math.max(1, p[j + 1][0] - p[j][0]));
-      }
-      return out;
-    });
+    var curves = rows.map(swingCurve);
     var sums = curves.map(function () { return 0; });
     for (var a = 0; a < curves.length; a++) for (var b = a + 1; b < curves.length; b++) {
       var gap = 0;
@@ -584,6 +578,87 @@
       sums[a] += gap; sums[b] += gap;
     }
     return rows[sums.indexOf(Math.min.apply(null, sums))] || null;
+  }
+
+  // 최근 80일 그래프를 같은 간격 27점(0 저점~100 고점)으로 편다.
+  function swingCurve(row) {
+    var p = row.swings, from = p[0][0], span = Math.max(1, p[p.length - 1][0] - from), j = 0, out = [];
+    for (var i = 0; i <= 26; i++) {
+      var x = from + span * i / 26;
+      while (j < p.length - 2 && p[j + 1][0] < x) j++;
+      out.push(p[j][1] + (p[j + 1][1] - p[j][1]) * (x - p[j][0]) / Math.max(1, p[j + 1][0] - p[j][0]));
+    }
+    return out;
+  }
+
+  // 2026-12-30 사용자 요청: 같은 업종에서 최근 80일 그래프가 닮은 종목을 묶는다(흐름 이름이 달라도 모양으로 본다).
+  // 27점 평균 차이 14 이하(아무 두 종목의 5%)를 닮음으로 본다. 대표 종목과 닮은 종목이 3개 이상·업종의 30% 이상이고,
+  // 시장 전체에도 흔한 모양이라 우연히 모일 확률이 1% 미만일 때만 묶음으로 보여 준다. 매매 신호가 아니다.
+  var SHAPE_GAP = 14, SHAPE_CHANCE = .01;
+  function shapeGroups(allRows) {
+    var rows = allRows.filter(function (row) {
+      return row.swings && row.swings.length > 2 && /0$/.test(row.code) && !/스팩/.test(row.name) && row.flowKey !== 'inactive' && row.flowKey !== 'data_stale';
+    });
+    var curves = rows.map(swingCurve), by = {};
+    rows.forEach(function (row, i) { (by[row.industry] = by[row.industry] || []).push(i); });
+    function close(a, b) {
+      var s = 0, x = curves[a], y = curves[b];
+      for (var k = 0; k <= 26; k++) { s += Math.abs(x[k] - y[k]); if (s > SHAPE_GAP * 27) return false; }
+      return true;
+    }
+    function chance(n, k, p) {
+      var sum = 0, c = Math.pow(1 - p, n);
+      for (var i = 0; i <= n; i++) { if (i >= k) sum += c; c = c * (n - i) / (i + 1) * p / (1 - p); }
+      return sum;
+    }
+    return Object.keys(by).map(function (name) {
+      var list = by[name], best = null;
+      if (list.length < 3 || /지주|기타|미분류/.test(name)) return null;
+      // 대표는 닮은 종목 수가 아니라 '우연으로 보기 가장 어려운' 종목이다(흔한 모양일수록 불리).
+      list.forEach(function (i) {
+        var near = list.filter(function (j) { return i === j || close(i, j); });
+        if (near.length < 3 || near.length / list.length < .3) return;
+        var market = 0;
+        for (var m = 0; m < rows.length; m++) if (m !== i && close(i, m)) market++;
+        var odds = chance(list.length - 1, near.length - 1, Math.min(.99, Math.max(.002, market / rows.length)));
+        if (!best || odds < best.odds) best = { i: i, near: near, odds: odds };
+      });
+      if (!best || best.odds >= SHAPE_CHANCE) return null;
+      return { name: name, total: list.length, odds: best.odds, curve: curves[best.i], curves: best.near.map(function (i) { return curves[i]; }),
+        rows: best.near.map(function (i) { return rows[i]; }).sort(function (a, b) { return (b.tradingValue || 0) - (a.tradingValue || 0); }) };
+    }).filter(Boolean).sort(function (a, b) { return a.odds - b.odds; });
+  }
+
+  // 원본이 바뀌면 flowRowCache가 새 객체가 되므로 그때만 다시 센다.
+  var shapeCache = {};
+  function shapeList() {
+    if (shapeCache.from !== flowRowCache || shapeCache.junk !== hideJunk) {
+      var groups = shapeGroups(allFlowRows()), count = {};
+      groups.forEach(function (g) { g.rows.forEach(function (row) { count[row.code] = g.rows.length; }); });
+      shapeCache = { from: flowRowCache, junk: hideJunk, groups: groups, count: count };
+    }
+    return shapeCache;
+  }
+
+  function shapeSvg(group) {
+    function d(c) { return c.map(function (v, i) { return (i ? 'L' : 'M') + (4 + i * 12).toFixed(0) + ' ' + (106 - v).toFixed(1); }).join(' '); }
+    return '<svg class="ff-shape-svg" viewBox="0 0 320 112" preserveAspectRatio="none" role="img" aria-label="' + escapeAttr(group.name + ' ' + group.rows.length + '종목의 최근 80일 그래프를 겹친 그림') + '">'
+      + group.curves.map(function (c) { return '<path d="' + d(c) + '"/>'; }).join('') + '<path class="is-main" d="' + d(group.curve) + '"/></svg>';
+  }
+
+  function renderShapeView() {
+    var groups = shapeList().groups;
+    var cards = groups.map(function (g) {
+      var flows = {};
+      g.rows.forEach(function (row) { flows[row.flowKey] = (flows[row.flowKey] || 0) + 1; });
+      var top = Object.keys(flows).sort(function (a, b) { return flows[b] - flows[a]; }).slice(0, 2).map(function (key) { return flowMeta(key).label + ' ' + flows[key]; }).join(' · ');
+      return '<button type="button" class="ff-industry-card ff-shape-card' + (activeShape === g.name ? ' active' : '') + '" data-shape="' + escapeAttr(g.name) + '"><strong>' + escapeHtml(g.name) + '</strong><b>' + g.total + '종목 중 ' + g.rows.length + '종목</b>'
+        + shapeSvg(g) + '<em>' + escapeHtml(g.rows.slice(0, 4).map(function (row) { return row.name; }).join(' · ') + (g.rows.length > 4 ? ' 외\u00a0' + (g.rows.length - 4) : '')) + '</em><small>' + escapeHtml(top) + '</small></button>';
+    }).join('');
+    var active = groups.filter(function (g) { return g.name === activeShape; })[0];
+    var detail = active ? renderIndustryRows(active.rows, active.name + ' 닮은 종목') : groups.length ? '<div class="ff-flow-empty">묶음을 선택하면 종목별 그래프와 현재 위치를 볼 수 있습니다.</div>' : '';
+    return '<section class="ff-industry-view"><div class="ff-section-head"><div><h2>같은 모양 업종 · ' + groups.length + '곳</h2><p>같은 업종에서 최근 80일 그래프가 닮은 종목이 3개 이상 모인 곳입니다. 여러 종목의 그래프를 겹쳐 그렸고, 진한 선이 대표 종목입니다. 매수 신호가 아닙니다.</p></div>' + junkToggle() + '</div>'
+      + (groups.length ? '<div class="ff-industry-grid ff-shape-grid">' + cards + '</div>' : '<div class="ff-flow-empty">지금은 같은 모양으로 모인 업종이 없습니다.</div>') + '</section>' + detail;
   }
 
   function flowCardPicture(key) {
@@ -626,7 +701,7 @@
     }
     var content = container.querySelector('#ffSigList');
     if (!content) return;
-    content.innerHTML = flowView === 'industry' ? renderIndustryView() : renderFlowView();
+    content.innerHTML = flowView === 'shape' ? renderShapeView() : flowView === 'industry' ? renderIndustryView() : renderFlowView();
   }
 
   function renderFlowView() {
@@ -715,13 +790,13 @@
     return '<section class="ff-flow-results">' + head + tableHead + '<div class="ff-flow-rows">' + body + '</div>' + more + '</section>';
   }
 
-  function renderIndustryRows(rows) {
+  function renderIndustryRows(rows, title) {
     var flowKey = rows[0] && rows[0].flowKey;
     var sorted = sortFlowRows(rows);
     var shown = sorted.slice(0, flowVisibleCount);
-    var head = '<div class="ff-flow-list-head"><div><h3>선택 업종 · ' + rows.length.toLocaleString('ko-KR') + '종목</h3><p>차트 흐름별 결과를 업종 안에서 교차 확인합니다.</p></div><label>정렬<select class="ff-explore-sort">' + FLOW_SORT_META.map(function (item) { return '<option value="' + item.key + '"' + (flowSortKey === item.key ? ' selected' : '') + '>' + item.label + '</option>'; }).join('') + '</select></label></div>';
+    var head = '<div class="ff-flow-list-head"><div><h3>' + escapeHtml(title || '선택 업종') + ' · ' + rows.length.toLocaleString('ko-KR') + '종목</h3><p>차트 흐름별 결과를 업종 안에서 교차 확인합니다.</p></div><label>정렬<select class="ff-explore-sort">' + FLOW_SORT_META.map(function (item) { return '<option value="' + item.key + '"' + (flowSortKey === item.key ? ' selected' : '') + '>' + item.label + '</option>'; }).join('') + '</select></label></div>';
     if (!rows.length) return head + '<div class="ff-flow-empty">선택한 업종에 표시할 데이터가 없습니다.</div>';
-    return '<section class="ff-flow-results"><div class="ff-flow-industry-note">' + escapeHtml(flowKey ? flowMeta(flowKey).label : '차트 흐름별 결과') + '</div><div class="ff-flow-table-head"><span>종목</span><span>고점·저점</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div><div class="ff-flow-rows">' + shown.map(flowRowHtml).join('') + '</div>' + (sorted.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + sorted.length + '</span></button>' : '') + '</section>';
+    return '<section class="ff-flow-results"><div class="ff-flow-industry-note">' + escapeHtml(!title && flowKey ? flowMeta(flowKey).label : '차트 흐름별 결과') + '</div><div class="ff-flow-table-head"><span>종목</span><span>고점·저점</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div><div class="ff-flow-rows">' + shown.map(flowRowHtml).join('') + '</div>' + (sorted.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + sorted.length + '</span></button>' : '') + '</section>';
   }
 
   function formatCompact(value) {
@@ -748,9 +823,10 @@
   function flowRowHtml(row) {
     var volumeNote = row.volumeAvg20 && row.volume != null ? ' · 평균 대비 ' + (row.volume / row.volumeAvg20).toFixed(1) + '배' : '';
     var risk = row.riskFlags.length ? row.riskFlags.join(' · ') : row.riskState;
+    var same = shapeList().count[row.code];
     var price = row.price == null ? '-' : Math.round(row.price).toLocaleString('ko-KR') + '원';
     return '<button type="button" class="ff-flow-row" data-flow-code="' + escapeAttr(row.code) + '" data-flow-name="' + escapeAttr(row.name) + '">'
-      + '<span class="ff-flow-stock">' + stockIconHtml(row.code, 'ff-flow-icon') + '<strong>' + escapeHtml(row.name) + '</strong><small>' + escapeHtml(row.code) + '</small><em>' + escapeHtml(row.industry) + '</em><i class="ff-flow-quote">' + escapeHtml(price) + ' · <span class="' + signClass(row.changeRate) + '">' + escapeHtml(fmtSignedPct(row.changeRate)) + '</span></i></span>'
+      + '<span class="ff-flow-stock">' + stockIconHtml(row.code, 'ff-flow-icon') + '<strong>' + escapeHtml(row.name) + '</strong><small>' + escapeHtml(row.code) + '</small><em>' + escapeHtml(row.industry + (same ? ' · 같은 모양 ' + same + '종목' : '')) + '</em><i class="ff-flow-quote">' + escapeHtml(price) + ' · <span class="' + signClass(row.changeRate) + '">' + escapeHtml(fmtSignedPct(row.changeRate)) + '</span></i></span>'
       + rowSwingHtml(row)
       + '<span class="ff-flow-signal"><b>' + escapeHtml(row.bigWave) + ' · ' + escapeHtml(row.midWave) + '</b><small>' + escapeHtml(row.smallWave) + ' · ' + escapeHtml(row.signal) + '</small></span>'
       + '<span class="ff-flow-location">' + escapeHtml(row.currentLocation) + lineBreakHtml(row.lineBreak) + '</span>'
@@ -1067,6 +1143,7 @@
         flowView = viewTab.getAttribute('data-explore-view') || 'flow';
         activeFlowKey = null;
         activeIndustry = null;
+        activeShape = null;
         flowVisibleCount = SIGNAL_PAGE_SIZE;
         container.querySelectorAll('.ff-explore-tab').forEach(function (tab) { tab.classList.toggle('active', tab === viewTab); });
         renderExplore(container);
@@ -1093,6 +1170,15 @@
         flatFilter = flatButton.getAttribute('data-flat-filter');
         flowVisibleCount = SIGNAL_PAGE_SIZE;
         renderExplore(container);
+        return;
+      }
+      var shapeCard = e.target.closest ? e.target.closest('.ff-shape-card') : null;
+      if (shapeCard) {
+        activeShape = activeShape === shapeCard.getAttribute('data-shape') ? null : shapeCard.getAttribute('data-shape');
+        flowVisibleCount = SIGNAL_PAGE_SIZE;
+        renderExplore(container);
+        var picked = activeShape && container.querySelector('.ff-flow-results');
+        if (picked) picked.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
       var industryCard = e.target.closest ? e.target.closest('.ff-industry-card') : null;
