@@ -1,4 +1,5 @@
 ## 2026-12-30 차트 흐름에 추세선 이탈 표시
+- 후속(2026-12-30): 이탈 표시 이름이 그래프 선(`ff-flow-line`)과 겹쳐 `ff-flow-edge`로 바꿈. 다크 모드 전역 글자색이 파랑·빨강을 덮어 `style.css` 예외 목록에 추가. 운영에서 고영 분류·표시 확인.
 - 목적: 사용자 지적(고영이 '수렴·압축'인데 차트는 추세 이탈). 기존 분류는 고점·저점 두 개씩만 비교하고 비스듬한 선을 보지 않았다.
 - 변경: `js/auto-wave.js`(`lineBreakOf` 추가, `chartFlowOf`에 `lineBreak`, 선이 깨진 수렴은 수렴에서 빼고 급락 뒤였다면 '하락 중 반등'. 남은 수렴은 고점이나 저점이 3개 이상 이어지면 '구조 확인', 2개씩이면 '형성 중'), `js/foreign-flow.js`·`css/foreign-flow.css`(목록과 상세에 '지지선 이탈/저항선 돌파'), 캐시 주소 버전. 주문·검색기 판정은 바꾸지 않음.
 - 검증: `test/test_line_break.js` 신설, 기존 흐름 시험, 5년 비교 `docs/stock-search/studies/TRENDLINE_BREAK_STUDY_2026-12-30.md`. 사용자 눈과의 일치율은 재지 않음. 배포: master → Pages·VM.
