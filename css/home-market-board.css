@@ -186,7 +186,7 @@ body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-weather[data-state=
 body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-weather[data-day="0"][data-kind="clear"]::before { transform: rotate(180deg); }
 /* 달력 다이얼은 크게 볼 때 눈금·시각 숫자·지금 장 상태를 더 보여준다. */
 body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-orbit :is(.hdc-orbit-detail, .hdc-orbit-state) { display: block; }
-body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-orbit text { fill: var(--hdc-sub); font: 400 4px/1 var(--font-ui, system-ui, sans-serif); text-anchor: middle; }
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-orbit text { fill: var(--hdc-sub); font: 600 4.8px/1 var(--font-ui, system-ui, sans-serif); text-anchor: middle; }
 body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-orbit .hdc-orbit-state { fill: var(--hdc-ink); font-size: 4.8px; font-weight: 600; font-variant-numeric: tabular-nums; }
 body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-orbit .hdc-orbit-detail path { fill: none; stroke: var(--hdc-sub); stroke-width: .4; }
 body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-badge--cal .hdc-date .hdc-sub { font-size: calc(var(--hdc-size) * .064); letter-spacing: 0; }
