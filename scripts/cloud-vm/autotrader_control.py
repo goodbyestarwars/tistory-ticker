@@ -527,7 +527,7 @@ def _candidate_rows(rows):
 # 2026-11-20: 주도주 조용한 눌림 전용 칸(비공개 에이전트 PR #4, 기본 꺼짐) 판단 로그 표시용.
 # 2026-12-02: 역배열 끝 옆배열 돌파 칸(비공개 에이전트 PR #21, 사용자 승인 실계좌 연결).
 _DECISION_SCANNERS = {'pullback', 'doubleBottom', 'invHeadShoulders', 'maCloudBreakout', '9Pay intraday', 'quietLeaderPullback',
-                      'revSideBreakout', 'bottomTurn'}
+                      'revSideBreakout', 'bottomTurn', 'themeRotation', 'eveningDip'}
 _DECISION_INTS = ('rank', 'ranked_total', 'slots_used', 'candidates', 'confirm_hits')
 _DECISION_NUMBERS = ('base', 'entry_vs_base_pct', 'avg', 'gain_pct', 'net_gain_pct',
                      'peak_gain_pct', 'signal_price', 'checked_price')
@@ -622,6 +622,7 @@ def sanitize_activity(raw):
         if not isinstance(row, dict) or not _CODE_RE.match(str(row.get('code') or '')):
             continue
         side = str(row.get('side') or '').upper()
+        side = 'BUY' if side == 'MBUY' else side     # 웹 수동 매수·저녁 검색기 매수(장부에서는 엔진 BUY 와 구분)
         if side not in ('BUY', 'SELL'):
             continue
         orders.append({'no': _int(row.get('no')), 'ts': _text(row.get('ts'), 32), 'code': row['code'], 'name': _text(row.get('name'), 24), 'side': side,

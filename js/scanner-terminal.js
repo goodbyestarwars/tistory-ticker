@@ -203,6 +203,7 @@
     var r = T().rule(), p = r.plan, parts = [];
     if (p) {
       if (p.support) parts.push('<span class="st-rule-main"><i>다음 날 시가 매수 · </i><b class="is-down">종가가 지지선(' + p.support + '일 저점) 아래면 매도</b> · <b>안 깨지면 보유</b> · <b>최대 ' + p.days + '일</b></span>');
+      else if (p.nextOpen) parts.push('<span class="st-rule-main"><i>저녁 종가 -' + p.dip + '%에 걸기 · </i><b>다음 날 09:00 시가 매도</b> · 손절 없음</span>');
       else parts.push('<span class="st-rule-main"><i>' + (p.dip ? '저녁 종가 -' + p.dip + '%에 걸기' : '다음 날 시가 매수') + ' · </i><b class="is-down">' + (p.floor ? '종가가 바닥선 아래면 매도' : '손절 -' + p.stop + '%' + (p.closeStop ? '(종가)' : '')) + '</b> · ' + (p.take ? '<b class="is-up">익절 +' + p.take + '%</b>' : '<b>' + (p.trailArm ? '+' + p.trailArm + '% 넘으면 고점 -' : '최고가 -') + p.trail + (p.trailArm ? '%에 매도' : '%면 매도') + '</b>') + (p.after ? ' · ' + esc(p.after) : '') + ' · <b>최대 ' + p.days + '일</b></span>');
       parts.push('<span class="st-rule-sub">' + esc(p.basis || '5년 평균') + ' <b class="' + tone(p.avg) + '">' + fmtPct(p.avg, 1, true) + '</b> · 승률 ' + p.win + '%</span>');
     } else parts.push('<span class="st-rule-main"><b>' + esc(r.horizon || '매도 기준') + '</b> · 매도 기준과 과거 성적</span>');
