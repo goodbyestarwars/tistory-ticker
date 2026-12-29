@@ -1764,6 +1764,13 @@ html.dark #foreign-flow .ff-junk small { color: var(--nd-mute, #9C9EA2); }
 #foreign-flow .ff-flow-signal small,
 #foreign-flow .ff-flow-volume small { color: var(--nc-sub, #656A75); font-size: 10.5px; line-height: 1.4; }
 #foreign-flow .ff-flow-location { color: var(--nc-ink, #273332); font-size: 11.5px; line-height: 1.45; }
+/* 비스듬한 추세선 이탈·돌파 표시(2026-12-30). 확정만 굵게. */
+#foreign-flow .ff-flow-line { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.45; font-weight: 500; }
+#foreign-flow .ff-flow-line.on { font-weight: 700; }
+#foreign-flow .ff-flow-line.down { color: var(--nc-down, #1261C4); }
+#foreign-flow .ff-flow-line.up { color: var(--nc-up, #C8372D); }
+html.dark #foreign-flow .ff-flow-line.down { color: var(--dk-down); }
+html.dark #foreign-flow .ff-flow-line.up { color: var(--dk-up); }
 #foreign-flow .ff-flow-risk { color: var(--nc-sub, #656A75); font-size: 11.5px; line-height: 1.45; }
 #foreign-flow .ff-flow-risk.warn { color: var(--nc-bad, #C0392B); font-weight: 700; }
 #foreign-flow .ff-flow-more { display: block; width: 100%; margin-top: 9px; padding: 10px; border: 1px solid var(--nc-line, #ECE8E1); border-radius: 8px; background: var(--nc-card, #FFFFFF); color: var(--num-down); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
