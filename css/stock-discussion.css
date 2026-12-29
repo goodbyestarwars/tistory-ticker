@@ -378,7 +378,7 @@ html.dark .market-discussion.discussion-classic {
   position: relative;
   --discussion-input-bg: transparent;
   --discussion-input-line: transparent;
-  --discussion-input-height: 2.8rem;
+  --discussion-input-height: 8rem;
   --discussion-input-padding: 0;
   --discussion-input-resize: none;
 }
@@ -435,7 +435,7 @@ html.dark .market-discussion.discussion-classic {
     max-height: max(9rem, 45svh);
   }
   .discussion-composer { flex-wrap: wrap; }
-  .discussion-composer-input { flex-basis: 100%; }
+  .discussion-composer-input { flex-basis: 100%; --discussion-input-height: 6.5rem; }
   .discussion-composer .discussion-guest-fields { margin-inline-start: auto; width: min(100%, 15rem); }
   .discussion-composer .discussion-guest-fields input { height: 36px; }
   .market-discussion.discussion-classic .discussion-write-actions input[type=submit] {
