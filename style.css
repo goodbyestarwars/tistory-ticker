@@ -2261,6 +2261,8 @@ html body .market-discussion[data-discussion-font="dung"] * {
   font-family: var(--discussion-dung-font, var(--font-ui)) !important;
 }
   /* Market briefing masthead uses the brand serif for its label and title. */
+  /* 2026-12-29 사용자 확정 시안 B: 홈 달력 다이얼의 날짜 숫자도 명조. */
+  html body .hdc-badge--cal .hdc-day,
   html body .feed:has(> .briefing-search) > .category-masthead > div > :is(p, h1) {
     font-family: var(--font-serif) !important;
     font-weight: 700 !important;

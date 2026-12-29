@@ -22,7 +22,8 @@
       var TYPHOON_KM = 800, TYPHOON_FRESH_MS = 24 * 60 * 60 * 1000;
       var WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
       var el = null, timeEl = null, monthEl = null, dayEl = null, weekdayEl = null;
-      var handH = null, handM = null, handS = null, calEl = null;
+      var handH = null, handM = null, handS = null, calEl = null, orbitEl = null;
+      var orbitKey = '', orbitArcs = '', orbitNote = '';
       var iconEl = null, tempEl = null, weatherEl = null, condEl = null;
       var lastText = '', weather = null, weatherAt = 0, weatherLoading = false;
       var typhoon = '', typhoonAt = 0;
@@ -114,7 +115,8 @@
           + '<path d="M47.5 15l-1.2 2.4M52 15.2l.8 2.4" stroke="#2a2e33" stroke-width="1" stroke-linecap="round"/></g>'
           + '<circle class="hdc-pin" cx="50" cy="50" r="2.6"/></svg>'
           + '<time class="hdc-time"></time></div>'
-          + '<div class="hdc-badge hdc-badge--cal" role="button" tabindex="0" aria-haspopup="dialog" aria-label="달력 크게 보기"><i class="hdc-ring" aria-hidden="true"></i><span class="hdc-sub hdc-month"></span><strong class="hdc-day"></strong><span class="hdc-sub hdc-weekday"></span>'
+          + '<div class="hdc-badge hdc-badge--cal" role="button" tabindex="0" aria-haspopup="dialog" aria-label="달력 크게 보기"><svg class="hdc-orbit" viewBox="0 0 100 100" aria-hidden="true"></svg>'
+          + '<span class="hdc-date"><span class="hdc-sub hdc-month"></span><b class="hdc-sub hdc-weekday"></b></span><strong class="hdc-day"></strong>'
           + '</div>'
           + '<div class="hdc-badge hdc-badge--weather hdc-weather" data-state="empty" role="button" tabindex="0" aria-haspopup="dialog" aria-label="날씨 크게 보기">'
           + '<span class="hdc-fx" aria-hidden="true"></span><svg class="hdc-icon" viewBox="0 0 30 30" aria-hidden="true"></svg>'
@@ -124,6 +126,7 @@
         handM = el.querySelector('.hdc-hand--m');
         handS = el.querySelector('.hdc-hand--s');
         calEl = el.querySelector('.hdc-badge--cal');
+        orbitEl = el.querySelector('.hdc-orbit');
         monthEl = el.querySelector('.hdc-month');
         dayEl = el.querySelector('.hdc-day');
         weekdayEl = el.querySelector('.hdc-weekday');
@@ -140,6 +143,73 @@
         };
         renderWeather();
         return true;
+      }
+
+      // 2026-12-29 사용자 지시(시안 B): 달력 뱃지를 24시간 다이얼로. 하루를 원으로 놓고 국내·미국 정규장 시간을 호로, 지금 시각을 점으로 표시한다.
+      // 세션·휴장 판정은 공용 MarketHours만 쓴다. 자정이 맨 위이고 시계 방향이다.
+      function orbitPoint(minutes, radius) {
+        var a = minutes / 1440 * Math.PI * 2 - Math.PI / 2;
+        return (50 + radius * Math.cos(a)).toFixed(2) + ' ' + (50 + radius * Math.sin(a)).toFixed(2);
+      }
+
+      function orbitArc(from, to, name) {
+        return '<path class="hdc-arc hdc-arc--' + name + '" d="M' + orbitPoint(from, 43) + 'A43 43 0 ' + (to - from > 720 ? 1 : 0) + ' 1 ' + orbitPoint(to, 43) + '"/>';
+      }
+
+      // 하루를 step분 간격으로 물어 같은 구간끼리 묶는다. 경계는 모두 30분 단위다(조기 마감·서머타임 포함).
+      function orbitRuns(dayStart, pick) {
+        var runs = [], last = null;
+        for (var m = 0; m < 1440; m += 30) {
+          var name = pick(new Date(dayStart + m * 60000));
+          if (last && last.name === name) last.to = m + 30;
+          else { last = { name: name, from: m, to: m + 30 }; runs.push(last); }
+        }
+        return runs.filter(function (run) { return run.name; });
+      }
+
+      function hhmm(minutes) {
+        return String(Math.floor(minutes / 60) % 24).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+      }
+
+      function buildOrbit(dayStart, hours) {
+        var kr = orbitRuns(dayStart, function (at) {
+          var phase = hours.krCash(at).phase;
+          return phase === 'regular' ? 'kr' : phase === 'pre' || phase === 'preAuction' || phase === 'after' ? 'kr-ext' : '';
+        });
+        var us = orbitRuns(dayStart, function (at) { return hours.us(at).phase === 'regular' ? 'us' : ''; });
+        orbitArcs = us.concat(kr).map(function (run) { return orbitArc(run.from, run.to, run.name); }).join('');
+        var krDay = kr.filter(function (run) { return run.name === 'kr'; })[0];
+        var dawn = us.filter(function (run) { return run.from === 0; })[0], night = us.filter(function (run) { return run.from >= 720; })[0];
+        orbitNote = '<span class="hdc-key hdc-key--kr">국내 ' + (krDay ? hhmm(krDay.from) + '–' + hhmm(krDay.to) : '휴장') + '</span>'
+          + '<span class="hdc-key hdc-key--us">미국 ' + (night ? hours.us(new Date(dayStart + night.from * 60000)).kst.regular.replace('~', '–') : dawn ? '새벽 ' + hhmm(dawn.to) + '까지' : '휴장') + '</span>';
+        var marks = '';
+        for (var h = 0; h < 24; h++) if (h % 6) marks += 'M' + orbitPoint(h * 60, 38) + 'L' + orbitPoint(h * 60, 36.6);
+        // 눈금과 시각 숫자는 크게 볼 때만 보인다(css).
+        orbitArcs = '<circle class="hdc-track" cx="50" cy="50" r="43"/>' + orbitArcs + '<g class="hdc-orbit-detail"><path d="' + marks + '"/>'
+          + '<text x="50" y="18.5">0시</text><text x="82" y="51.5">6</text><text x="50" y="84.5">12</text><text x="18" y="51.5">18</text></g>';
+      }
+
+      // 다이얼 가운데 한 줄: 국내장이 열려 있으면 국내, 아니면 미국 정규장, 둘 다 아니면 쉬는 이유.
+      function orbitState(now, hours, dateKey) {
+        var at = new Date(now), kr = hours.krCash(at);
+        if (kr.phase !== 'closed') return kr.label;
+        if (hours.us(at).phase === 'regular') return '미국 정규장';
+        if (!hours.isKrHoliday(at)) return kr.label;
+        var info = hours.krHolidayInfo && hours.krHolidayInfo(dateKey), name = info && info.name;
+        return name ? (/휴장$/.test(name) ? name : name + ' 휴장') : '주말 휴장';
+      }
+
+      function renderOrbit(now, p) {
+        var hours = window.MarketHours;
+        if (!orbitEl || !hours) return;
+        var minutes = Number(p.hh) * 60 + Number(p.mm), dateKey = p.date.replace(/\./g, '-');
+        if (orbitKey !== dateKey) {
+          buildOrbit(Date.parse(dateKey + 'T00:00:00+09:00'), hours);
+          orbitKey = dateKey;
+        }
+        var dot = orbitPoint(minutes, 43).split(' ');
+        orbitEl.innerHTML = orbitArcs + '<text class="hdc-orbit-state" x="50" y="71.5">' + p.hh + ':' + p.mm + ' ' + orbitState(now, hours, dateKey) + '</text>'
+          + '<circle class="hdc-now" cx="' + dot[0] + '" cy="' + dot[1] + '" r="4.6"/>';
       }
 
       // 2026-12-29 사용자 지시: 뱃지를 누르면 모달로 크게 본다. 누른 뱃지를 그대로 복제해 CSS zoom으로 키우므로
@@ -186,7 +256,10 @@
             + (speed !== null ? ' · 바람 ' + Math.round(speed) + 'm/s' : '');
         }
         zoomEl.querySelector('.hdc-zoom-main').textContent = main;
-        zoomEl.querySelector('.hdc-zoom-note').textContent = note;
+        var noteEl = zoomEl.querySelector('.hdc-zoom-note');
+        // 달력은 장 시간 두 칸(고정 문구와 시각뿐이라 외부 글자가 들어가지 않는다), 나머지는 글자 한 줄.
+        if (zoomKind === 'cal' && orbitNote) { if (noteEl.innerHTML !== orbitNote) noteEl.innerHTML = orbitNote; }
+        else noteEl.textContent = note;
       }
 
       // 2026-12-20 사용자 지시: 툴바 뒤 효과는 실제 날씨를 따른다. 눈=눈, 비=비, 뇌우=번개 치는 비, 그 외(맑음·구름·안개·낮밤)와 미수신은 표시 없음.
@@ -325,6 +398,7 @@
           monthEl.textContent = p.month + '월';
           dayEl.textContent = String(p.day);
           weekdayEl.textContent = p.weekday;
+          renderOrbit(now, p);
           el.setAttribute('aria-label', '한국 시간 ' + p.date + ' ' + p.weekday + ' ' + p.hh + '시 ' + p.mm + '분');
           lastText = text;
         }
