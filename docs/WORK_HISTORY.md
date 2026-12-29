@@ -7,6 +7,10 @@
 - GAS: 쓰지 않는 `deploy-gas.yml`·`gas/.clasp.json`·`gas/appsscript.json`·`docs/GAS_AUTO_DEPLOY.md` 삭제. `gas/ticker-proxy.gs`는 Oracle `/gas`가 실행하므로 유지한다.
 - 검증: `test/test_access_policy.py`, `test/test_agent_signed_reads.py`, `test/test_google_only.py`, `quant-autotrade/local_bot/test_ninepay_signal_client.py`. 배포: 서버는 master → VM, 화면은 master → Pages.
 - 미완료: `/health/9pay` 차단, GitHub Secrets `CLASP_CREDENTIALS`·`CLASP_DEPLOYMENT_ID` 삭제.
+## 2026-12-30 홈 시계 초침이 멈추는 문제(실시간 종목판이 화면을 막음)
+- 목적: 사용자 신고("초가 안움직여"). 시계 코드는 정상이고, 종목판이 체결 한 건마다 `getComputedStyle`로 화면 배치를 다시 계산하게 만들어 59초 중 57초(2,296건, 강제 계산 56초)를 썼다.
+- 변경: `js/home-realtime-table.js`는 종목별 최신값만 모아 0.25초마다 한 번에 그리고, 강제 계산을 없앴다(안 보이는 칸에 붙는 음영은 표시되지 않는다). `js/skin-main.js` 주소 버전.
+- 검증: `test/test_home_realtime_batch.js` 신설과 기존 종목판 시험. 운영 측정값은 PR에 남긴다. 배포: master → Pages.
 ## 2026-12-29 일회성 작업 실패를 서버 오류로 표시하지 않음
 - 목적: 사용자 지시("고쳐줘"). 임시 스크립트 한 번 실패(`run-u36904.service`)로 관제 화면의 API 서버가 '오류'가 됐다.
 - 변경: `scripts/cloud-vm/server_report.py` `judge()`. `systemd-run`이 이름 없이 만든 작업의 실패는 상태를 올리지 않고 '참고' 문구로만 남긴다. 이름 있는 서비스 실패는 그대로 '오류'다. 보고 원자료(`failedUnits`)는 그대로 저장한다.
