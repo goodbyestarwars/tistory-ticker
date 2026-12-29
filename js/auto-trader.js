@@ -1199,6 +1199,8 @@
         + '<div><small>수익률</small><b class="' + tone(s.returnPct) + '">' + pct(s.returnPct) + '</b></div>'
         + '<div><small>보유</small><b>' + s.open + ' / ' + a.slots + '종목</b></div>'
         + '<div><small>끝난 매매</small><b>' + s.closed + '건' + (s.closed ? ' · 승률 ' + s.winPct + '%' : '') + '</b></div></section>'
+        + (a.weakSlots ? '<p class="at-note">매수 칸: 코스피가 60일선 위면 ' + a.slots + '칸, 아래면 ' + a.weakSlots + '칸까지만 새로 삽니다. '
+          + '지금은 ' + a.buyLimit + '칸입니다' + (a.limitReason ? '(' + esc(a.limitReason) + ')' : '') + '.</p>' : '')
         + '<p class="at-note">매도 규칙: ' + esc(paperRuleText(a.rule)) + '. 시작금 ' + fmtWon(st.capital) + '원, ' + esc(st.startDate) + '부터, 비용 ' + a.costPct.toFixed(1) + '% 반영.'
         + (s.closed ? ' 한 번 평균 ' + pct(s.avgPct) + ', 최대 낙폭 ' + pct(s.maxDrawdownPct) + ', 연속 손절 최대 ' + s.maxLossStreak + '번.' : '') + '</p>'
         + '<div class="at-hd at-subhead"><h3>다음 거래일 시가 매수</h3></div>'

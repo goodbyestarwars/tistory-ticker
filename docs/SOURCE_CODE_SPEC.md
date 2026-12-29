@@ -231,7 +231,7 @@ DB 관점의 상세 스키마는 `DB_SPEC.md` §4를 본다.
 | `supply_return_shadow.py` | 293 | 매물대 강한 돌파 뒤 돌파선 되돌림 모의 기록 - `shape_scan.refresh` 끝에 저장된 일봉만 읽어 신호·비교군·60거래일 결과를 `supply_return_shadow.json`에 기록, `/supply-return-shadow`(관리자) 제공(주문 없음) | `refresh`, `band_top`, `signal_at`, `settle`, `summarize`, `get_payload` |
 | `quiet_turn_shadow.py` | 302 | 횡보 뒤 전환(거래량 붙기 전) 모의 기록 - `shape_scan.refresh` 끝에 저장된 일봉·KOSPI 종가만 읽어 신호·비교군·20/60/120거래일 결과를 `quiet_turn_shadow.json`에 기록, `/quiet-turn-shadow`(관리자) 제공(주문 없음) | `refresh`, `in_place`, `turned`, `signal_at`, `settle`, `summarize`, `get_payload` |
 | `quiet_book_record.py` | 141 | 연구 종목 868개의 총 매도·매수 잔량과 체결강도를 거래일 08:40~15:31에 1분마다 `/var/lib/minute_lab/book/`에 기록(주문 없음). `kiwoom-quietbook.timer`가 실행 | `run`, `fetch`, `row`, `next_run`, `append` |
-| `paper_account.py` | 280 | 검색기별 모의 계좌 - `shape_scan.refresh`가 신호를 저장한 뒤 하루씩 진행(다음 거래일 시가 매수, 매도는 `exit_plan.simulate`), `/paper-account` 제공(주문 없음) | `refresh`, `advance`, `buy`, `settle`, `summarize`, `get_payload` |
+| `paper_account.py` | 280 | 검색기별 모의 계좌 - `shape_scan.refresh`가 신호를 저장한 뒤 하루씩 진행(다음 거래일 시가 매수, `weakSlots` 계좌는 코스피 60일선 아래면 그 칸까지만 매수, 매도는 `exit_plan.simulate`), `/paper-account` 제공(주문 없음) | `refresh`, `advance`, `buy`, `settle`, `summarize`, `get_payload` |
 | `load_probe.py` | 160 | `/health/load` VM 부하 스냅샷(/proc 읽기 전용) | `snapshot` |
 | `market_clock.py` | 60 | 국내 장 활성·미국 선물 주말 휴장 판정(수집 주기 완화용) | `kr_market_active`, `us_futures_weekend_closed`, `sleep_seconds` |
 | `morning_briefing.py` | 400 | 시장 브리핑(국내 거래일 07:00 서버 확정): 계산(미국 5지표·원/달러·야간선물 z점수 합), SQLite 저장·재시도·정정, `/morning-briefing` 조회 규칙, 점검 스레드 | `compute`, `attempt`, `revise`, `run_due`, `current_view`, `status_summary`, `start_background` |
