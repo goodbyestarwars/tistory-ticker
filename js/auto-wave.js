@@ -1429,7 +1429,7 @@ function setupShapesOf(bars){
     t = n - 1; var price = s * at(line, t);
     return { side: s > 0 ? 'support' : 'resistance', state: confirmed >= 0 ? 'confirmed' : 'trying', count: count, need: o.need,
       price: Math.round(price), gapPct: Math.round((bars[t].close / price - 1) * 1000) / 10, since: bars[first].date,
-      confirmedAt: confirmed >= 0 ? bars[confirmed].date : null, turning: C[t] > C[t - 1], startIndex: first };
+      confirmedAt: confirmed >= 0 ? bars[confirmed].date : null, turning: C[t] > C[t - 1], from: bars[line.a].date, startIndex: first };
   }
   // 지지선·저항선이 함께 걸리면 나중에 시작한 쪽 하나만 보여 준다. 걸린 것이 없으면 null.
   function lineBreakOf(bars) {
@@ -1525,7 +1525,9 @@ function setupShapesOf(bars){
         && recent.efficiency<.45 && Math.abs(recent.slope||0)*19<width*.65;
     }
     // 2026-12-30 사용자 지적: 선이 깨진 수렴은 수렴이 아니다. 남은 것은 이어진 고점·저점 수로 '구조 확인'(3개 이상)과 '형성 중'을 나눈다.
-    var broken=!!(out.lineBreak && out.lineBreak.state==='confirmed'),tight=0,crash=broken && compression?crashReboundOf(bars):null;
+    // 수렴 자신의 경계(마지막 고점·저점 두 개에서 시작한 선)만 본다. 수렴 전의 하락 추세선을 넘은 것은 깨진 것이 아니다.
+    var edge=out.lineBreak && (out.lineBreak.side==='support'?l2:h2)[0];
+    var broken=!!(edge && out.lineBreak.state==='confirmed' && out.lineBreak.from>=bars[Math.max(0,edge.i-3)].date),tight=0,crash=broken && compression?crashReboundOf(bars):null;
     [[high,-1],[low,1]].forEach(function(q){var r=q[0],k=1;while(k<r.length && q[1]*(r[r.length-k].p-r[r.length-k-1].p)>0)k++;tight=Math.max(tight,k);});
     var key=null,reason='',structure=null;
     if(turnUp && recent.slope>0 && tailShape.type!=='down'){
