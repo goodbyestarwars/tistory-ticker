@@ -126,5 +126,6 @@ posts/*.preview.html
 /supply_return_shadow.json
 /quiet_turn_shadow.json
 /theme_rotation_scan.json
+/evening_track.json
 /volume-dip-shadow.log
 /.volume_dip_shadow*

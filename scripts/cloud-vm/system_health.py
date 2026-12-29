@@ -214,6 +214,7 @@ CACHE_FILES = (
     ('bar_reclaim_shadow.json', '기준봉 되돌림 회복 모의 기록', '일배치', '연구(주문 없음)'),
     ('supply_return_shadow.json', '매물대 되돌림 모의 기록', '일배치', '연구(주문 없음)'),
     ('theme_rotation_scan.json', '순환매 저녁 눌림', '일배치', '검색기(주문 없음)'),
+    ('evening_track.json', '저녁 검색기 두 개 실제 결과', '일배치', '검색기(주문 없음)'),
     ('quiet_turn_shadow.json', '횡보 전환 모의 기록', '일배치', '연구(주문 없음)'),
 )
 

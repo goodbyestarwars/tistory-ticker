@@ -689,3 +689,5 @@ API는 기존 캐시 결과를 반환 직전에 필터링하며 REST·경제뉴�
 `GET /pattern-scan`에 `themeRotation`을 추가한다. 아직 계산된 적이 없으면 null이다. 형식은 `{version:'theme-rotation-v1',status:'ok',orderAuthorized:false,dataDate,scannedAt,items:[],themes:[{sector,excessPct,members,lastStrongDaysAgo}],marketPct,marketBlocked,coverage:{universe,quoted,previousDate}}`. 거래일 15:32~15:58에 하루 한 번 바뀌며 `shapeSelection`과 기준일·계산 시각이 다르다. 관찰 전용이다.
 
 2026-12-29: `themeRotation.dip`에 저녁 눌림 종가배팅 결과를 함께 담는다. 형식 `{version:'evening-dip-v1',status:'ok',orderAuthorized:false,items:[],marketBlocked}`. 항목 계약은 순환매와 같고 `patternDetail.eveningDip={why,sector,limitPct:-5}`, 매도 `exitPlan.version='exit-cbd1'`(다음 거래일 09:00 시가). 예전 결과에는 `dip`이 없다.
+
+2026-12-29: 최상위 `eveningTrack`에 두 검색기의 실제 결과 집계를 담는다(`{themeRotation:{since,signals,filled,unfilled,waiting,unknown,rules:{'exit-rot1':{closed,open,winPct,avgPct,openAvgPct}},recent:[]},eveningDip:{…'exit-cbd1'…}}`). 기록 파일을 읽지 못하면 null, 끝난 매매가 없으면 평균은 null이다.

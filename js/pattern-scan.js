@@ -287,7 +287,8 @@
       return {stopPct:Math.round((bottom/price-1)*1000)/10,stop:global.NineUI.krxPrice(bottom),takePct:null,take:null,trailPct:p.trail,trailArm:p.trailArm,closeStop:true,floor:true,after:'+'+p.trailArm+'%를 넘은 뒤부터'};
     }
     if(p.dip) {
-      var buy=global.NineUI.krxPrice(price*(1-p.dip/100));
+      // 지정가 매수라 호가 단위로 내린다(서버 evening_track·자동매매 evening_trade와 같은 값).
+      var buy=global.NineUI.krxPrice(price*(1-p.dip/100),true);
       if(p.nextOpen)return {buyPct:-p.dip,buy:buy,nextOpen:true,stopPct:null,stop:null,takePct:null,take:null,trailPct:null,closeStop:false,after:''};
       return {buyPct:-p.dip,buy:buy,stopPct:-p.stop,stop:global.NineUI.krxPrice(buy*(1-p.stop/100)),takePct:null,take:null,trailPct:p.trail,trailArm:p.trailArm,closeStop:false,after:'+'+p.trailArm+'%를 넘은 뒤부터'};
     }
@@ -1508,7 +1509,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     if(!r || r.version!=='theme-rotation-v1' || r.status!=='ok' || r.orderAuthorized!==false || !Array.isArray(r.items) || !r.coverage)return null;
     return {version:'shape-selection-v1',mode:'observation',orderAuthorized:false,status:'ok',scannedAt:r.scannedAt,dataDate:r.dataDate,
       coverage:{universe:r.coverage.universe,eligible:r.coverage.quoted},groups:{themeRotation:r.items},edgeSignals:{counts:{themeRotation:r.items.length}},
-      themes:r.themes || [],marketPct:r.marketPct,marketBlocked:!!r.marketBlocked};
+      exitTracking:(scanData && scanData.eveningTrack) || {},themes:r.themes || [],marketPct:r.marketPct,marketBlocked:!!r.marketBlocked};
   }
   // 저녁 눌림 종가배팅은 같은 계산의 dip 결과다. 이전 결과(dip 없음)는 아직 계산 전으로 본다.
   function dipSelection() {
@@ -1963,7 +1964,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       +'<p class="ps-sc-desc">'+desc+'</p><dl class="ps-sc-grid">'+cells+'</dl>'+(extra || '')
       +'<p class="ps-sc-foot">'+(s.note?escapeHtml(s.note)+' · ':'')+(s.hi?'고점 기준(수수료 미차감)':'수수료 '+(s.cost || '0.7%')+' 차감')+' · 미래 수익 보장 아님</p></section>';
   }
-  var EXIT_TRACK={leaderPullback:{track:'quietLeaderPullback',rule:'exit-v3',old:true},sideBreakout:{track:'revSideBreakout',rule:'exit-sb2'},oversoldRebound:{track:'oversoldRebound',rule:'exit-or1'},maRebreak:{track:'maRebreak',rule:'exit-mr1'},sectorRebound:{track:'sectorRebound',rule:'exit-sr1'},sectorTurn:{track:'sectorTurn',rule:'exit-st1'},fanLeader:{track:'fanLeader',rule:'exit-fl1'},bottomTurn:{track:'bottomTurn',rule:'exit-bt1'}};
+  var EXIT_TRACK={leaderPullback:{track:'quietLeaderPullback',rule:'exit-v3',old:true},sideBreakout:{track:'revSideBreakout',rule:'exit-sb2'},oversoldRebound:{track:'oversoldRebound',rule:'exit-or1'},maRebreak:{track:'maRebreak',rule:'exit-mr1'},sectorRebound:{track:'sectorRebound',rule:'exit-sr1'},sectorTurn:{track:'sectorTurn',rule:'exit-st1'},fanLeader:{track:'fanLeader',rule:'exit-fl1'},bottomTurn:{track:'bottomTurn',rule:'exit-bt1'},themeRotation:{track:'themeRotation',rule:'exit-rot1',evening:true},eveningDip:{track:'eveningDip',rule:'exit-cbd1',evening:true}};
   // 2026-12-24 화면 개선: 검색기 위 한 줄 요약(규칙·5년 성적·실제 추적). 값은 RESEARCH_EXIT.plan과 서버 exitTracking만 쓴다.
   function ruleSummary() {
     var r=RESEARCH_EXIT[activeTab] || {},cfg=EXIT_TRACK[activeTab],s=shapeSelection();
@@ -1985,12 +1986,31 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     var x=t && t.rules && t.rules[CFG.rule];
     if(t && t.rules){
       var parts=[chip('포착 <b>'+escapeHtml(String(t.signals))+'</b>건')];
+      // 2026-12-29 저녁 검색기: 지정가라 체결되지 않는 후보가 대부분이다. 체결·미체결을 나눠 적는다.
+      if(CFG.evening){
+        parts.push(chip('저녁 체결 <b>'+Number(t.filled || 0)+'</b>건'),chip('미체결 <b>'+Number(t.unfilled || 0)+'</b>건'));
+        if(t.waiting)parts.push(chip('확인 전 <b>'+Number(t.waiting)+'</b>건'));
+        if(t.unknown)parts.push(chip('확인 불가 <b>'+Number(t.unknown)+'</b>건'));
+      }
       if(x && x.closed)parts.push(chip('끝난 <b>'+escapeHtml(String(x.closed))+'</b>건 · 승률 '+(x.winPct!=null?'<b>'+escapeHtml(String(x.winPct))+'%</b>':'-')+' · 평균 '+(x.avgPct!=null?pct(x.avgPct):'-')));
       else parts.push(chip('끝난 매매 없음'));
       if(x && x.open)parts.push(chip('보유 중 <b>'+escapeHtml(String(x.open))+'</b>건 · 평균 '+(x.openAvgPct!=null?pct(x.openAvgPct):'-')));
       track='<div class="ps-sc-row"><dt>실제 추적</dt><dd>'+parts.join('')+'<small>'+escapeHtml(String(t.since || '-'))+'부터'+(CFG.old?' · 이전 매도 기준으로 집계':'')+'</small></dd></div>';
     }
-    return '<dl class="ps-sc-rows"><div class="ps-sc-row"><dt>매도 기준</dt><dd>'+exit.join('')+'</dd></div>'+track+'</dl>';
+    return '<dl class="ps-sc-rows"><div class="ps-sc-row"><dt>매도 기준</dt><dd>'+exit.join('')+'</dd></div>'+track+'</dl>'+(CFG.evening?eveningRecentHtml(t):'');
+  }
+  // 저녁 검색기의 날짜별 후보와 실제 결과. 서버가 분봉으로 확인한 값만 적고, 확인 전·미체결은 값을 만들지 않는다.
+  function eveningRecentHtml(t) {
+    var rows=t && Array.isArray(t.recent)?t.recent:[];
+    if(!rows.length)return '';
+    var won=function(v){return v==null?'-':Math.round(Number(v)).toLocaleString('ko-KR');};
+    var word={waiting:'확인 전',unfilled:'미체결',holding:'보유 중',unknown:'확인 불가'};
+    return '<details class="ps-evening-log"><summary>날짜별 결과 '+rows.length+'건</summary><div class="ps-evening-scroll"><table><thead><tr><th>날짜</th><th>종목</th><th>지정가</th><th>산 가격</th><th>판 가격</th><th>결과</th></tr></thead><tbody>'
+      +rows.map(function(r){
+        var n=Number(r.pct),done=r.state==='closed' && isFinite(n);
+        return '<tr><td>'+escapeHtml(String(r.date || '').slice(5))+'</td><td>'+escapeHtml(r.name || r.code)+'</td><td>'+won(r.limit)+'</td><td>'+won(r.buy)+'</td><td>'+won(r.sell)+'</td><td>'
+          +(done?'<b class="'+(n>0?'is-up':n<0?'is-down':'')+'">'+(n>0?'+':'')+n.toFixed(2)+'%</b>'+(r.reason?' <small>'+escapeHtml(r.reason)+'</small>':''):escapeHtml(word[r.state] || '-'))+'</td></tr>';
+      }).join('')+'</tbody></table></div></details>';
   }
   // 순환매 저녁 눌림은 일봉 스캔과 계산 시각·조건이 달라 0건 이유도 자기 자료로 적는다.
   function rotationEmptyHtml(selection,found) {

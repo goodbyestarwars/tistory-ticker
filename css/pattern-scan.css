@@ -1158,6 +1158,14 @@ html.dark #pattern-scan .ps-pick-gauge-dot { box-shadow:0 0 0 2px var(--dk-card)
 /* 2026-11-21 성적 카드 안 매도 기준·실제 추적 행: 라벨 + 칩. 숫자 칸은 내용 폭만 쓰고 빈칸을 늘리지 않는다. */
 #pattern-scan .ps-sc-rows { display:grid; gap:6px; margin:10px 0 0; padding:10px 0 0; border-top:1px solid var(--ui-rule, var(--rule)); }
 #pattern-scan .ps-sc-row { display:flex; align-items:baseline; gap:10px; }
+#pattern-scan .ps-evening-log { margin:10px 0 0; font-size:12px; }
+#pattern-scan .ps-evening-log summary { cursor:pointer; padding:6px 0; font-weight:700; }
+#pattern-scan .ps-evening-scroll { max-height:300px; overflow:auto; }
+#pattern-scan .ps-evening-log table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+#pattern-scan .ps-evening-log th, #pattern-scan .ps-evening-log td { padding:6px 8px; border:1px solid var(--ui-rule, var(--rule)); text-align:right; white-space:nowrap; }
+#pattern-scan .ps-evening-log th:nth-child(-n+2), #pattern-scan .ps-evening-log td:nth-child(-n+2) { text-align:left; }
+#pattern-scan .ps-evening-log b.is-up { color:var(--num-up); }
+#pattern-scan .ps-evening-log b.is-down { color:var(--num-down); }
 #pattern-scan .ps-sc-row dt { flex:0 0 4.6em; margin:0; font-size:12px; font-weight:700; opacity:.8; }
 #pattern-scan .ps-sc-row dd { display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex:1 1 auto; min-width:0; margin:0; }
 #pattern-scan .ps-sc-chip { padding:2px 9px; border-radius:999px; font-size:12px; line-height:1.6; background:var(--ui-glass-panel, #FAF8F3); word-break:keep-all; }
