@@ -324,10 +324,10 @@
   }
 
   // ---- 뒤로 가기(2026-12-30 사용자 지적: 종목을 열면 '차트로' 말고는 돌아갈 길이 없었다) ----
-  // 종목을 열 때마다 주소(?code=&name=)와 방문 기록을 남긴다. ffDepth는 이 화면 안에서 쌓인 기록 수.
+  // 종목을 열 때마다 주소(?code=&name=)와 방문 기록을 남긴다. ffList는 목록까지 되돌아갈 기록 수(목록을 거치지 않았으면 0).
   // 목록은 숨겨 두기만 하므로 돌아오면 고른 흐름·필터·정렬·더 보기가 그대로다.
   var shownCode = '';
-  var BACK_BUTTON = '<button type="button" class="ff-back-chart" data-ff-back>← 뒤로</button>';
+  var LIST_BUTTON = '<button type="button" class="ff-back-chart" data-ff-list>종목분석</button>';
   function urlStock() { return (new URLSearchParams(location.search).get('code') || '').trim(); }
   function stockUrl(code, name) {
     var url = new URL(location.href);
@@ -335,12 +335,13 @@
     if (code) { url.searchParams.set('code', code); url.searchParams.set('name', name || code); }
     return url.pathname + url.search;
   }
-  function historyDepth() { return Number(global.history.state && global.history.state.ffDepth) || 0; }
+  function listSteps() { return Number(global.history.state && global.history.state.ffList) || 0; }
   function recordStock(resolved) {
     if (urlStock() === resolved.code) return;
+    var steps = !urlStock() ? 1 : listSteps() ? listSteps() + 1 : 0;
     try {
       global.history.replaceState(Object.assign({}, global.history.state, { ffScroll: global.scrollY || 0 }), '');
-      global.history.pushState({ ffDepth: historyDepth() + 1 }, '', stockUrl(resolved.code, resolved.name));
+      global.history.pushState({ ffList: steps }, '', stockUrl(resolved.code, resolved.name));
     } catch (e) { /* 기록을 못 남겨도 조회는 계속 */ }
   }
   function showList(container, scroll) {
@@ -353,12 +354,12 @@
     container.querySelector('#ffSigWrap').hidden = false;
     global.requestAnimationFrame(function () { global.scrollTo({ top: scroll || 0, behavior: 'instant' }); });
   }
-  // 직전 화면으로 간다. 새 탭·직접 주소처럼 돌아갈 곳이 없으면 종목 목록을 연다.
-  function goBack(container) {
-    var cameFromSite = false;
-    try { cameFromSite = global.top === global && global.history.length > 1 && new URL(document.referrer).host === location.host; } catch (e) { /* 이전 화면 없음 */ }
-    if (historyDepth() > 0 || cameFromSite) { global.history.back(); return; }
-    try { global.history.pushState({ ffDepth: 1 }, '', stockUrl()); } catch (e) { /* 목록은 그대로 연다 */ }
+  // '종목분석' 버튼은 항상 종목 목록을 연다(2026-12-30 사용자 지시로 '← 뒤로'에서 변경). 직전 종목·화면은 브라우저 뒤로 가기.
+  // 목록에서 들어왔으면 그 기록으로 돌아가 스크롤까지 되살리고, 아니면 목록을 새로 연다.
+  function goList(container) {
+    var steps = listSteps();
+    if (steps > 0) { global.history.go(-steps); return; }
+    try { global.history.pushState(null, '', stockUrl()); } catch (e) { /* 목록은 그대로 연다 */ }
     showList(container, 0);
   }
   function wireHistory(container) {
@@ -1046,7 +1047,7 @@
     });
 
     container.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('[data-ff-back]')) { goBack(container); return; }
+      if (e.target.closest && e.target.closest('[data-ff-list]')) { goList(container); return; }
       var viewTab = e.target.closest ? e.target.closest('.ff-explore-tab') : null;
       if (viewTab) {
         flowView = viewTab.getAttribute('data-explore-view') || 'flow';
@@ -1488,7 +1489,7 @@
           resultBox.innerHTML = '<div class="ff-error">'
             + escapeHtml((data && data.message) || '수급 데이터를 불러오지 못했어요. 잠시 후 다시 시도해주세요.')
             + (detail_ ? '<br><small style="opacity:.6">(' + escapeHtml(detail_) + ')</small>' : '')
-            + '</div>' + BACK_BUTTON;
+            + '</div>' + LIST_BUTTON;
           return;
         }
         renderResult(resultBox, data, chartData, flowEntry, quote, fundamentals, opinion, etfInfo, selectedIsEtf);
@@ -1497,7 +1498,7 @@
         if (requestId !== searchRequestSeq) return; // 이전 검색 응답은 무시(레이스 방지)
         resultBox.innerHTML = '<div class="ff-error">수급 데이터를 불러오지 못했어요. 잠시 후 다시 시도해주세요.'
           + (err && err.message ? '<br><small style="opacity:.6">(' + escapeHtml(err.message) + ')</small>' : '')
-          + '</div>' + BACK_BUTTON;
+          + '</div>' + LIST_BUTTON;
       });
   }
 
@@ -2407,7 +2408,7 @@
       + priceHtml
       + ' <span class="ff-asof">' + escapeHtml(asOfLabel) + ' 기준</span>'
       // 2026-12-18 사용자: 종목분석 → 차트로 돌아가는 버튼(같은 종목의 /page/stock-search 작업 화면).
-      + '<span class="ff-head-nav">' + BACK_BUTTON + '<a class="ff-back-chart" href="/page/stock?view=quote&code=' + encodeURIComponent(data.code) + '&name=' + encodeURIComponent(data.name || data.code) + '">차트로</a></span></div>'
+      + '<span class="ff-head-nav">' + LIST_BUTTON + '<a class="ff-back-chart" href="/page/stock?view=quote&code=' + encodeURIComponent(data.code) + '&name=' + encodeURIComponent(data.name || data.code) + '">차트로</a></span></div>'
       + '<div class="ff-divider"></div>';
 
     // 2026-12-20 사용자: 탭 줄을 '기업정보 / 수급 / 매물대 / 차트 …'로 쓰고, 탭 위에 늘어놓던
