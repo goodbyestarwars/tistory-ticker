@@ -37,7 +37,7 @@ class PolicyTests(unittest.TestCase):
         for p in RESTRICTED_PATHS:
             self.assertTrue(ap.is_restricted_path(p), p)
         # 신호·후보 종목이 든 상태 주소는 관리자 전용, 배포 확인용 /health는 공개를 유지한다.
-        for p in ('/health/realtime', '/health/scanner'):
+        for p in ('/health/realtime', '/health/scanner', '/health/9pay'):
             self.assertTrue(ap.is_restricted_path(p), p)
             self.assertFalse(ap.is_member_data_path(p), p)
         for p in ('/health', '/health/schedules'):
