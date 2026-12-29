@@ -53,12 +53,6 @@ THREE_RULES = {
     'exit-fl1': dict(version='exit-fl1', stopLossPct=-8, trailPct=-20, protectMa=None, maxHoldDays=60),
 }
 
-# 2026-12-28 사용자 지시("나란히 돌려줘"): 부챗살 비교용 모의 계좌 전용 exit-fl2. 최고가 -20% 대신 종가가 20일선 아래면 다음 거래일 시가 매도.
-# armPct=0은 +10%를 기다리지 않고 산 날부터 이평선을 본다는 뜻이다. 검색기 추적(exitTracking)과 실계좌에는 쓰지 않는다.
-FAN_COMPARE_RULES = {
-    'exit-fl2': dict(version='exit-fl2', stopLossPct=-8, protectMa=20, armPct=0, maxHoldDays=60),
-}
-
 # 2026-12-26 사용자 승인("ㅇㅇ"): 바닥 반전(스윙, 자동매매 탭) 전용 exit-bt1. 다음 날 시가 매수 · 저가 -20% 손절 · 고가 +20% 익절 · 최대 10거래일.
 # 바닥에서는 손절을 좁게 두면 나빠진다. 근거 docs/BOTTOM_INDICATOR_STUDY_2026-12-26.md '운영 기준 재계산'(연구 비용 0.35%, 추적은 공통 0.7%).
 BOTTOM_RULES = {
@@ -92,7 +86,7 @@ def simulate(bars, i, rule):
     period = int(rule['protectMa']) if rule.get('protectMa') else None
     take = entry * (1 + rule['takeProfitPct'] / 100.0) if rule.get('takeProfitPct') else None
     trail, peak = rule.get('trailPct'), entry
-    arm = rule.get('armPct', ARM_PCT * 100) / 100.0
+    arm = ARM_PCT
     armed = arm <= 0
     close_stop, pending = rule.get('stopBasis') == 'close', False
     for k in range(i + 1, min(i + 1 + hold, n)):

@@ -38,7 +38,7 @@ const T = load({ scanners: {
 } });
 const by = (k) => V.strategies.filter((s) => s.key === k)[0];
 assert.strictEqual(T.promotion(by('leaderPullback')).key, 'adopted');
-assert.match(T.promotion(by('fanLeader')).text, /모의 계좌.*실계좌 미연결/);
+assert.match(T.promotion(by('fanLeader')).text, /신호만 표시.*실계좌 미연결/);
 assert.match(T.promotion(by('bottomTurn')).text, /실계좌 미연결/);
 assert.strictEqual(T.promotion(by('bottomFormation')).key, 'review');
 assert.match(T.promotion(by('bottomFormation')).text, /사용자 승인/);

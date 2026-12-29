@@ -31,19 +31,19 @@ window.SCANNER_VALIDATION = {
       real: { note: '채택 전략이지만 전략별 체결·손익 집계 없음. 실계좌 주문 스위치는 자동매매 화면에서 따로 확인.' }
     },
     {
-      // 2026-12-26 사용자 지시로 자동매매 검색기 탭으로 옮김. 모의 계좌(paper_account.py)에서만 자동 매수·매도하고 실계좌에는 연결하지 않았다.
+      // 2026-12-26 사용자 지시로 자동매매 검색기 탭으로 옮김. 모의 계좌는 2026-12-29 사용자 지시로 없앴고 실계좌에도 연결하지 않았다.
       key: 'fanLeader', label: '부챗살 주도주', horizon: 'long', adopted: true, monitorKey: 'pattern:edge:fanLeader',
-      adoptedText: '모의 계좌에서 자동매매 중 · 실계좌 미연결',
+      adoptedText: '신호만 표시 · 실계좌 미연결',
       buy: '224일선이 가파르게 오르고 5·20·60·112·224일선이 부챗살로 벌어진 주도주. 밤 신호를 다음 거래일 시가에 매수, 60일 상승률이 큰 순서로 최대 10종목, 코스피가 60일선 아래면 3종목까지만.',
       sell: '손절 -8%(저가가 닿으면) · 익절 없이 최고가에서 -20%면 매도 · 최대 60거래일(exit-fl1).',
       backtest: {
         exitRule: 'exit-fl1 (손절 -8% · 최고가 -20% · 최대 60거래일)', cost: '왕복 0.7%',
-        source: 'docs/SCANNER_CHANGELOG.md SCN-20261229-FAN-WEAK-SLOTS(scripts/research/five_paper_check.py)',
+        source: 'docs/SCANNER_CHANGELOG.md SCN-20261229-FAN-WEAK-SLOTS',
         rows: [{ period: '2021-01~2026-11-18 (10칸, 약세장 3칸)', n: 328, avg: 4.65, pf: null, win: 28, mdd: null }],
         note: '1,000만원 계좌로 3.18배, 낙폭 -26%, 연속 손절 최대 21번. 시총 3,000억원 이상, 현재 상장 종목만 있는 자료다.'
       },
       intraday: null,
-      real: { note: '실계좌 미연결(모의만). 연결은 별도 승인.' }
+      real: { note: '실계좌 미연결(신호만). 연결은 별도 승인.' }
     },
     {
       // 2026-12-26 사용자 승인: 급락한 날에도 사는 예외 스윙. 실계좌 주문은 아직 연결하지 않았다.
