@@ -131,6 +131,32 @@ class PolicyTests(unittest.TestCase):
         self.assertFalse(ap.view(False, False)['screens']['market-map']['allowed'])
         self.assertTrue(ap.view(True, False, True)['screens']['market-map']['allowed'])
 
+    def test_menu_labels_are_saved_shared_and_reset(self):
+        ap.update(None, 'a@x', labels={'stocks': '  종목   지도 ', 'group-market': '장터', 'indicators': '지표'})
+        guest = ap.view(False, False)
+        self.assertEqual(guest['labels'], {'stocks': '종목 지도', 'group-market': '장터', 'indicators': '지표'})
+        self.assertEqual(guest['screens']['stocks']['label'], '종목 지도')
+        self.assertEqual(guest['screens']['indicators-crypto']['label'], '지표 · 가상자산')
+        self.assertNotIn('menuItems', guest)
+        items = {i['key']: i for i in ap.view(True, True)['menuItems']}
+        self.assertEqual(items['stocks'], {'key': 'stocks', 'defaultLabel': '종목현황', 'label': '종목 지도'})
+        # 권한만 저장해도 이름은 남고, 이름만 저장해도 권한은 그대로다.
+        ap.update(None, 'a@x', roles={'calendar': {'guest': False}})
+        self.assertEqual(ap.view(False, False)['labels']['stocks'], '종목 지도')
+        ap.update(None, 'a@x', labels={'stocks': '', 'group-market': '시장'})
+        self.assertEqual(ap.view(False, False)['labels'], {'indicators': '지표'})
+        self.assertFalse(ap.view(False, False)['screens']['calendar']['allowed'])
+
+    def test_bad_menu_labels_change_nothing(self):
+        for bad in ({'nope': 'x'}, {'watchlist': 'x'}, {'stocks': 1}, {'stocks': '<b>'}, {'stocks': 'a\nb'},
+                    {'stocks': '가' * 21}, ['stocks'], {'stocks': '좋음', 'home': '<'}):
+            with self.assertRaises(ValueError, msg=str(bad)):
+                ap.update(None, 'a@x', labels=bad)
+        self.assertFalse(os.path.exists(ap.STATE_PATH))
+        with open(ap.STATE_PATH, 'w', encoding='utf-8') as f:
+            json.dump({'schemaVersion': 4, 'labels': {'stocks': '<b>', 'nope': 'x', 'home': '첫 화면'}}, f)
+        self.assertEqual(ap.load_state()['labels'], {'home': '첫 화면'})
+
     def test_corrupt_file_falls_back_to_default(self):
         with open(ap.STATE_PATH, 'w') as f:
             f.write('{broken')

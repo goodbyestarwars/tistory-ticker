@@ -119,7 +119,8 @@
     var access=global.NineAccess;
     function allowed(key){return access?access.allowsScreen(key):['briefing','news','calendar','guestbook'].indexOf(key)>=0;}
     function first(rows){return rows.filter(function(row){return allowed(row[0]);})[0];}
-    function item(key,label,href,icon){return '<a class="mtab-bar-item" data-mtab="'+key+'" href="'+href+'">'+svg(icon)+'<span>'+label+'</span></a>';}
+    var names={home:'home',market:'group-market',stocks:'group-stock',calendar:'calendar',guestbook:'guestbook'}; // 화면 설정에서 고친 메뉴 이름
+    function item(key,label,href,icon){if(global.NineLabels)label=esc(global.NineLabels.get(names[key],label));return '<a class="mtab-bar-item" data-mtab="'+key+'" href="'+href+'">'+svg(icon)+'<span>'+label+'</span></a>';}
     var html=item('home','홈','/','home');
     var market=!allowed('indicators') && allowed('indicators-crypto')
       ? ['indicators-crypto','/page/market?view=index&tab=crypto']

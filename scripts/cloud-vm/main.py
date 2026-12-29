@@ -1444,7 +1444,7 @@ async def access_policy_put(request: Request):
     _check_rate_limit('access_policy_put', request, max_per_window=20)
     body = await _json_object(request, 32 * 1024)
     try:
-        access_policy.update(body.get('screens'), session.get('email'), roles=body.get('roles'))
+        access_policy.update(body.get('screens'), session.get('email'), roles=body.get('roles'), labels=body.get('labels'))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
     except OSError:
