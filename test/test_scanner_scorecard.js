@@ -42,9 +42,9 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
     assert.deepEqual([lv('oversoldRebound',30650).stop,lv('oversoldRebound',30650).take],[27600,36800]);
     for(const t of ['sectorRebound','sectorTurn'])assert.deepEqual([lv(t,100000).stop,lv(t,100000).take],[92000,120000],t);
     for(const t of ['fanLeader','leaderPullback','bottomTurn'])assert.equal(lv(t,100000),null,t+' 가격 표시 없음');
-    // 급등 후 20일선 눌림은 비율이 아니라 서버가 준 지지선 가격을 쓴다.
+    // 급등 후 20일선 눌림은 서버가 준 지지선 가격을 쓰지만, 2026-12-29 메뉴에서 숨겨 일반검색기가 아니므로 가격을 내지 않는다.
     const sp=d=>run('surgePullback',null,g+grab('isGeneralScanner')+grab('expectedLevels')+'return expectedLevels(100000,activeTab,'+JSON.stringify(d)+');');
-    assert.deepEqual([sp({surgePullback:{supportPrice:85000}}).stop,sp({surgePullback:{supportPrice:85000}}).stopPct,sp({surgePullback:{supportPrice:85000}}).take],[85000,-15,null]);
+    assert.equal(sp({surgePullback:{supportPrice:85000}}),null,'숨긴 검색기는 가격 표시 없음');
     assert.equal(sp({}),null,'지지선이 없으면 지어내지 않는다');
     assert.equal(lv('oversoldRebound','null'),null,'가격이 없으면 지어내지 않는다');
   }

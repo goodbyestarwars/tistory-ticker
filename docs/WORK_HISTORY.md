@@ -1,3 +1,9 @@
+## 2026-12-29 검색기 5개 팀 합의안 반영
+- 목적: 사용자 지시("방장아 처리해"). 재계산 결과를 Pachat 팀 3명이 검토한 합의안을 반영한다(① 약세장 3칸은 #2198, 모의 계좌는 #2199에서 이미 처리).
+- 변경: `js/pattern-scan.js`·`js/market-temp.js`(④⑤ 메뉴 숨김, ② KOSPI 60일선 아래만 매수후보), `data/scanner-validation.js`(② 문구), 관련 시험 5개, 대장 SCN-20261229-FIVE-CONSENSUS.
+- 검증: 검색기 관련 JS 시험 통과, 전체 JS 시험의 실패 목록이 변경 전과 같음. 배포: master → Pages(화면만, 서버 재시작 없음).
+- 미완료: ② 자동매매 실행기(autotrader-private) 반영은 별도 승인. 실계좌·주문 변경 없음.
+
 ## 2026-12-29 부챗살 모의 계좌 제거
 - 목적: 사용자 지시("모의계좌는 그냥 없애"). 매매 0건이던 가상 장부 두 개와 화면 탭을 없앤다.
 - 변경: `scripts/cloud-vm/paper_account.py`·시험·계산 스크립트 2개 삭제, `main.py`·`shape_scan.py`·`access_policy.py`·`system_health.py`·`exit_plan.py`의 연결 제거, `js/auto-trader.js` '모의' 탭 제거, `data/scanner-validation.js` 문구, 명세. 검색기 판정·신호 기록·실계좌는 그대로.

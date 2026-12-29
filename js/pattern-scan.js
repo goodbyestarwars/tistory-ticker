@@ -203,7 +203,9 @@
   var SCANNER_GROUPS = {
     // 2026-12-26 사용자 지시("자동매매니까 카테고리부터 옮겨야"): 부챗살 주도주는 일반 메뉴에서 빼고 자동매매 검색기 탭(data/scanner-validation.js adopted)에만 둔다.
     // 2026-12-29 사용자 승인("만들어"): 순환매 저녁 눌림. 장 마감 직후 따로 계산한 자료(scanData.themeRotation)를 쓴다.
-    short: ['sectorRebound', 'oversoldRebound', 'themeRotation'], swing: ['sectorTurn'], long: ['surgePullback', 'convergeTurn']
+    // 2026-12-29 사용자 지시("방장아 처리해", 팀 검토 합의): 급등 후 20일선 눌림·바닥 수렴 전환은 메뉴에서만 숨긴다(서버 계산·추적·RESEARCH_EXIT 보존).
+    // 근거 docs/stock-search/studies/FIVE_SCANNER_RECHECK_2026-12-29.md: 크게 번 10건을 빼면 -2.0%·-0.2%, 우위가 소수 대박·저유동성에 몰림.
+    short: ['sectorRebound', 'oversoldRebound', 'themeRotation'], swing: ['sectorTurn'], long: []
   };
   // 2026-12-09 전 기간 탈락 연구 태그: 갭·거래량 마감, 급등 다음날, 상승장 강한 종목. 메뉴·태그·연구 목록에서만 숨긴다.
   var HIDDEN_EDGES = {gapVolumeClose:1, surgeNextDay:1, upMarketLeader:1};
@@ -220,7 +222,8 @@
     // 2026-12-26 사용자 승인("ㅇㅇ"): 바닥 반전. 자동매매 검색기 탭에만 둔다(data/scanner-validation.js adopted). 성적은 scripts/research/bottom_turn_eval.py.
     // 2026-12-29: 저녁 지정가 매수라 plan.dip(종가 대비 %)만큼 낮은 가격을 매수가로 본다. trailArm: 이만큼 오른 뒤부터 고점 대비 trail%에 매도. buyUntil: 그날 이 시각까지만 매수후보.
     themeRotation:{plan:{dip:3,stop:7,trail:7,trailArm:10,days:5,avg:6.3,win:69,basis:'최근 1년 체결된 41건'},buyUntil:'20:00',horizon:'단타 최대 5일',exit:'저녁(15:40~20:00) 종가 -3% 지정가로만 매수 · 손절 -7%(저가가 닿으면) · +10%를 넘으면 고점에서 -7% 밀릴 때 매도 · 최대 5거래일',result:'최근 1년 후보 390건 중 -3%에 체결된 것은 41건뿐 · 체결된 날 평균 +6.3%(앞 기간 +3.8%, 뒤 기간 +8.2%) · 승률 69% · 업종에서 가장 많이 오른 종목은 18건 +9.7% · 건수가 적고 1년뿐이라 확정 아님'},
-    bottomTurn:{plan:{stop:20,take:20,days:10,avg:11.0,win:77},buysDrop:true,horizon:'스윙 최대 10일',exit:'다음 날 시가 매수 · 손절 -20%(저가가 닿으면) · 익절 +20%(고가가 닿으면 전량) · 최대 10거래일, 못 팔면 10일째 종가',result:'5년 91건 · 거래당 +11.0% · 승률 77% · 10종목 분산 계좌는 5년 반 1.65배, 낙폭 -10% · 91건 중 39건이 2026년 7월 급락에 몰림(빼면 거래당 +7.8%) · 2025년은 4건 -5%'},
+    // 2026-12-29 팀 검토 합의("방장아 처리해"): KOSPI 60일선 위 거래당 -1.3%, 아래 +12.1%라 60일선 아래인 날만 매수후보(marketDown). 같은 날 최대 2종목 권장(79건 중 19건이 하루에 몰림).
+    bottomTurn:{plan:{stop:20,take:20,days:10,avg:11.0,win:77},marketDown:true,dayMax:2,buysDrop:true,horizon:'스윙 최대 10일',exit:'다음 날 시가 매수 · 손절 -20%(저가가 닿으면) · 익절 +20%(고가가 닿으면 전량) · 최대 10거래일, 못 팔면 10일째 종가',result:'5년 91건 · 거래당 +11.0% · 승률 77% · 10종목 분산 계좌는 5년 반 1.65배, 낙폭 -10% · 91건 중 39건이 2026년 7월 급락에 몰림(빼면 거래당 +7.8%) · 2025년은 4건 -5%'},
     // 2026-12-12 사용자 승인("띄워"): 낙폭과대 반등. 이 항목만 고가·저가 체결·비용 0.25% 연구(scripts/research/daytrade_one_indicator_search.py)다.
     // 2026-12-25 사용자 승인: 시장 전체가 급락해 후보가 41종목 이상 나온 날만 매수후보로 표시한다(buyMin). 검출·모의 기록·추적은 모든 날 그대로다.
     // 근거(5년 일봉, 당시 추정 시총 3,000억↑, 비용 0.25%): 41종목 이상 61일 5,421건 +3.30%, 40종목 이하 1,087일 6,243건 -0.40%. docs/SCANNER_CHANGELOG.md SCN-20261225-OVERSOLD-BUYDAY
@@ -238,10 +241,11 @@
   };
   // 매수후보로 볼 수 있는 날인지. 기준(buyMin)이 없는 검색기는 null, 서버 집계가 없으면 count=null로 두고 매수후보로 올리지 않는다.
   function buyGate(key,selection) {
-    if((RESEARCH_EXIT[key] || {}).marketUp){
+    if((RESEARCH_EXIT[key] || {}).marketUp || (RESEARCH_EXIT[key] || {}).marketDown){
       if(!selection)return null;
-      var rest=(selection.quiet || {}).marketRest,found=((selection.edgeSignals || {}).counts || {})[key];
-      return {market:true,known:typeof rest==='boolean',count:typeof found==='number' && isFinite(found)?found:null,open:rest===false};
+      var down=!!(RESEARCH_EXIT[key] || {}).marketDown,rest=(selection.quiet || {}).marketRest,found=((selection.edgeSignals || {}).counts || {})[key];
+      // marketUp: KOSPI 60일선 위인 날만, marketDown: 아래인 날만 매수후보. 확인하지 못하면 관찰만.
+      return {market:true,down:down,known:typeof rest==='boolean',count:typeof found==='number' && isFinite(found)?found:null,open:down?rest===true:rest===false};
     }
     var until=(RESEARCH_EXIT[key] || {}).buyUntil;
     if(until && selection) {
@@ -2003,8 +2007,8 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     if(activeTab==='leaderPullback' && q.marketRest===true && !q.marketGate){
       why.push('KOSPI 종가가 60일선'+(q.kospiMa60?'('+Math.round(q.kospiMa60).toLocaleString('ko-KR')+')':'')+' 아래라 신규 매수를 쉬는 구간입니다. 이 구간에는 조건을 맞춘 종목도 정식 후보로 올리지 않고 연구 목록에만 추적합니다.');
     }
-    var gate=(RESEARCH_EXIT[activeTab] || {}).marketUp?buyGate(activeTab,selection):null;
-    if(gate && !gate.open)why.push(gate.known?'KOSPI가 60일선 아래라 지금은 종목이 나와도 관찰만 하는 구간입니다.':'KOSPI 60일선을 확인하지 못해 종목이 나와도 관찰만 합니다.');
+    var gate=((RESEARCH_EXIT[activeTab] || {}).marketUp || (RESEARCH_EXIT[activeTab] || {}).marketDown)?buyGate(activeTab,selection):null;
+    if(gate && !gate.open)why.push(gate.known?(gate.down?'KOSPI가 60일선 위라 지금은 종목이 나와도 관찰만 하는 구간입니다(이 검색기는 60일선 아래에서만 삽니다).':'KOSPI가 60일선 아래라 지금은 종목이 나와도 관찰만 하는 구간입니다.'):'KOSPI 60일선을 확인하지 못해 종목이 나와도 관찰만 합니다.');
     if(found===0)why.push((rule?'조건('+rule+')':'검색 조건')+'을 모두 만족한 종목이 기준일 '+selection.dataDate+' 일봉에 한 종목도 없었습니다.');
     else if(found>0)why.push('조건을 맞춘 종목 '+found+'건이 있었지만 '+(activeTab==='leaderPullback'?'시장 쉬기·같은 업종 중복(업종당 가장 조용한 1종목만)':'유효 기간 경과·가격 이탈')+' 규칙으로 목록에서 빠졌습니다.');
     var excluded=q.excluded && q.excluded[activeTab];
