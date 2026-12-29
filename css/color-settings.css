@@ -35,7 +35,7 @@ html.dark #color-settings .cs-preset em { color: var(--nd-link, #93C5FD); }
 #color-settings .cs-swatch em:empty { display: none; }
 #color-settings .cs-none { display: grid; align-content: end; min-height: 118px; padding: 0 4px 4px; }
 #color-settings .cs-none span { font-size: 12px; }
-#color-settings .cs-bar { position: sticky; bottom: 12px; z-index: 5; display: grid; gap: 10px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-card-surface); }
+#color-settings .cs-bar { display: grid; gap: 10px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-card-surface); }
 #color-settings :is(.cs-edit, .cs-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #color-settings :is(.cs-bar, .cs-where) :is(button, input) { height: 40px; padding: 0 14px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel-surface); color: var(--text-main); }
 #color-settings .cs-edit [type="color"] { width: 64px; padding: 4px; cursor: pointer; }
@@ -74,7 +74,6 @@ html.dark #color-settings .cs-preset em { color: var(--nd-link, #93C5FD); }
   #color-settings .cs-mode { padding: 14px 8px; }
   #color-settings .cs-scene { height: 210px; }
   #color-settings .cs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 4px; }
-  #color-settings .cs-bar { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
   #color-settings .cs-bar { gap: 8px; padding: 10px 12px; }
   #color-settings .cs-where { width: 100vw; height: 100dvh; padding: 12px; border-radius: 0; }
   #color-settings :is(.cs-bar, .cs-where) :is(button, input) { height: 38px; padding: 0 10px; }
