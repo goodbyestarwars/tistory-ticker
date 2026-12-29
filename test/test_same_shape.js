@@ -31,6 +31,13 @@ const tail=rows.filter(r=>/^업종/.test(r.industry));
 for(const n of ['가','나','다','라'])tail.push(row(n,'끝모양',calm()));
 tail.push(row('급등','끝모양',jump));
 assert.deepEqual([...s.shapeGroups(tail).find(x=>x.name==='끝모양').rows].map(r=>r.name),['라','다','나','가']);
+// 꺾인 때가 같으면 반등 높이가 달라도(30 대 60) 같은 모양이다. 마지막에 혼자 급등한 종목은 뺀다
+const real={대한:'1,59,0 5,88,1 9,66,0 12,93,1 13,76,0 14,100,1 19,73,0 21,97,1 44,0,0 48,19,1 54,0,0 55,12,1 56,0,0 62,49,1 70,21,0 79,30,2',
+  대원:'1,69,0 14,100,1 19,75,0 22,89,1 43,3,0 48,25,1 54,3,0 55,16,1 56,0,0 62,71,1 63,46,0 67,65,1 70,42,0 79,60,2',
+  가온:'5,55,1 8,34,0 14,95,1 17,67,0 22,100,1 25,46,0 26,66,1 33,26,0 36,46,1 44,0,0 48,33,1 54,15,0 55,33,1 58,13,0 61,61,1 79,33,2',
+  LS에코:'1,25,0 10,67,1 11,46,0 15,81,1 17,62,0 23,100,1 25,65,0 27,90,1 30,37,0 32,66,1 43,9,0 48,29,1 56,0,0 62,30,1 68,14,0 76,44,1 77,27,0 79,57,2'};
+const wires=rows.filter(r=>/^업종/.test(r.industry)).concat(Object.keys(real).map(n=>row(n,'전선',real[n].split(' ').map(p=>p.split(',').map(Number)))));
+assert.deepEqual([...s.shapeGroups(wires).find(x=>x.name==='전선').rows].map(r=>r.name),['가온','대원','대한']);
 // 목록에서 종목을 누르면 새 창, 막히면 이 화면
 const w={opened:[],inline:[],stockUrl:(c,n)=>'/page/stock?code='+c+'&name='+n,openFullDetail:(b,c)=>w.inline.push(c)};
 w.global={open:(u,t)=>(w.opened.push([u,t]),w.win)};vm.createContext(w);
