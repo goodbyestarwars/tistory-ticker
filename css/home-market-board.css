@@ -176,7 +176,30 @@ html.dark body#tt-body-index .home-editorial-page .home-switch-countdown {
   /* 다크: 흰 원은 화면에서 튀므로 카드 패널색 바탕 + 회색 1px 테두리로 같은 인상을 유지한다. */
   --hdc-face: var(--dk-panel, #202123); --hdc-ink: var(--nd-ink, #F5F5F4); --hdc-sub: var(--nd-mute, #9C9EA2); --hdc-line: var(--nd-line, #2F3134);
 }
+/* 2026-12-29 사용자 지시: 뱃지를 누르면 모달로 크게. 복제한 뱃지를 zoom으로 키워 그림·움직임을 그대로 쓴다. */
+body#tt-body-index .home-editorial-page .home-market-toolbar .hdc-badge { cursor: pointer; }
+body#tt-body-index .home-editorial-page .hdc-badge:focus-visible { outline: 2px solid var(--accent-dark, #075759); outline-offset: 2px; }
+body#tt-body-index .home-editorial-page .hdc-zoom[open] {
+  position: fixed; inset: 0; margin: auto; box-sizing: border-box; width: min(420px, calc(100vw - 32px)); height: fit-content; max-height: 92dvh;
+  display: flex; flex-direction: column; align-items: center; padding: 48px 20px 28px; overflow: auto;
+  border: 1px solid var(--ui-rule, #ECE8E1); border-radius: 13px; background: var(--ui-surface, #fff); color: var(--ui-ink, #273332); text-align: center;
+}
+body#tt-body-index .home-editorial-page .hdc-zoom::backdrop { background: rgba(0, 0, 0, .5); }
+body#tt-body-index:has(.hdc-zoom[open]) { overflow: hidden; }
+body#tt-body-index .home-editorial-page .hdc-zoom-stage.home-switch-countdown { margin: 0; zoom: 4.2; }
+/* 크게 보면 드러나는 부분만 보정: 하늘 배경이 테두리 밑에서 반복되는 줄, 월 글자를 덮는 고리, 글자에 닿는 별. */
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-weather[data-state="ok"] { border: 0; }
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-weather[data-day="0"][data-kind="clear"]::before { transform: rotate(180deg); }
+body#tt-body-index .home-editorial-page .hdc-zoom-stage .hdc-badge--cal .hdc-ring { left: 17%; width: 66%; height: 20%; }
+body#tt-body-index .home-editorial-page .hdc-zoom-main { margin: 24px 0 0; font: 600 22px/1.4 var(--font-ui, system-ui, sans-serif); font-variant-numeric: tabular-nums; word-break: keep-all; }
+body#tt-body-index .home-editorial-page .hdc-zoom-note { margin: 6px 0 0; color: var(--nc-sub, #656A75); font: 400 14px/1.5 var(--font-ui, system-ui, sans-serif); word-break: keep-all; }
+body#tt-body-index .home-editorial-page .hdc-zoom-close {
+  position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font-size: 24px; line-height: 1; cursor: pointer;
+}
+html.dark body#tt-body-index .home-editorial-page .hdc-zoom[open] { border-color: var(--nd-line, #2F3134); background: var(--dk-panel, #202123); color: var(--nd-ink, #F5F5F4); }
+html.dark body#tt-body-index .home-editorial-page .hdc-zoom-note { color: var(--nd-mute, #9C9EA2); }
 @media (max-width: 767px) {
+  body#tt-body-index .home-editorial-page .hdc-zoom-stage.home-switch-countdown { zoom: 5.4; }
   /* 툴바 줄바꿈 여부는 아래 2026-12-08 모바일 MTS화 블록이 정한다(한 줄). */
   body#tt-body-index .home-editorial-page .home-market-toolbar > .home-market-switch { min-width: 0; flex: 0 1 auto; }
 }
