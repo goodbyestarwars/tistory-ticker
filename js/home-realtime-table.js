@@ -894,8 +894,32 @@
     }
   }
 
+  /* 체결은 초당 수십 건이 온다. 한 건마다 표를 고치면 홈 전체가 막혀 시계 초침까지 멈추므로(2026-12-30)
+     종목별 최신값만 모아 QUOTE_FLUSH_MS마다 한 번에 그린다. 값이 빠진 메시지는 앞 값을 지우지 않는다. */
+  var QUOTE_FLUSH_MS = 250;
+  var pendingQuotes = {};
+  var quoteTimer = null;
+  function queueQuote(quote) {
+    var pending = pendingQuotes[quote.code] || (pendingQuotes[quote.code] = {});
+    if (number(quote.price) != null) pending.price = quote.price;
+    if (number(quote.changeRate) != null) pending.changeRate = quote.changeRate;
+    if (!quoteTimer) quoteTimer = setTimeout(flushQuotes, QUOTE_FLUSH_MS);
+  }
+  function flushQuotes() {
+    var quotes = pendingQuotes;
+    quoteTimer = null;
+    pendingQuotes = {};
+    Object.keys(quotes).forEach(function (code) {
+      try { updateRow(code, quotes[code]); } catch (error) {}
+    });
+    scheduleRankRefresh();
+  }
+
   function stopRealtime() {
     state.realtimeGeneration += 1;
+    if (quoteTimer) clearTimeout(quoteTimer);
+    quoteTimer = null;
+    pendingQuotes = {};
     if (state.reconnectTimer) {
       clearTimeout(state.reconnectTimer);
       state.reconnectTimer = null;
@@ -953,8 +977,7 @@
       try {
         var quote = JSON.parse(event.data);
         if (quote.type === 'quote' && quote.code) {
-          updateRow(quote.code, quote);
-          scheduleRankRefresh();
+          queueQuote(quote);
         } else if (quote.type === 'coverage') {
           applyCoverage(quote.delayed);
         }
@@ -1088,7 +1111,6 @@
       [rising, falling, priceCell].forEach(function (cell) {
         var target = cell && cell.querySelector('.hrt-up, .hrt-down, .hrt-price-rate');
         if (!target) return;
-        if (target.classList.contains('hrt-price-rate') && global.getComputedStyle(target).display === 'none') return;
         if (target._hrtPillTimer) global.clearTimeout(target._hrtPillTimer);
         target.classList.remove('hrt-pill-up', 'hrt-pill-down');
         if (!dir) return;
