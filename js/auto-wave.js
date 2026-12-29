@@ -1438,7 +1438,7 @@ function setupShapesOf(bars){
     if (out) delete out.startIndex;
     return out;
   }
-  // 60봉 고점에서 25% 이상 떨어진 뒤 저점에서 10% 이상 오른 구간. '수렴·압축'을 '하락 중 반등'으로 돌릴 때만 쓴다.
+  // 60봉 고점에서 25% 이상 떨어진 뒤 저점에서 10% 이상 오른 구간. 선이 깨진 수렴에 '하락 중 반등' 이름을 붙일 때만 쓴다.
   function crashReboundOf(bars) {
     var q = bars.slice(-60), h = 0, l, i, c = q[q.length - 1].close;
     q.forEach(function (r, k) { if (r.high > q[h].high) h = k; });
@@ -1524,17 +1524,19 @@ function setupShapesOf(bars){
         && n-1-Math.min(h2[1].i,l2[1].i)<=22 && last<h2[1].p && last>l2[1].p
         && recent.efficiency<.45 && Math.abs(recent.slope||0)*19<width*.65;
     }
+    // 2026-12-30 사용자 지적: 선이 깨진 수렴은 수렴이 아니다. 남은 것은 이어진 고점·저점 수로 '구조 확인'(3개 이상)과 '형성 중'을 나눈다.
+    var broken=!!(out.lineBreak && out.lineBreak.state==='confirmed'),tight=0,crash=broken && compression?crashReboundOf(bars):null;
+    [[high,-1],[low,1]].forEach(function(q){var r=q[0],k=1;while(k<r.length && q[1]*(r[r.length-k].p-r[r.length-k-1].p)>0)k++;tight=Math.max(tight,k);});
     var key=null,reason='',structure=null;
     if(turnUp && recent.slope>0 && tailShape.type!=='down'){
       key=turnUp.resumes?'uptrend_resume':'upturn';structure=turnUp;
       reason=key==='upturn'?'하락 → 저점 재확인 → 반등 고점 돌파·3봉 유지':'상승 → 저점 지지 조정 → 조정 고점 회복·3봉 유지';
     }else if(turnDown && recent.slope<0 && tailShape.type!=='up'){
       key='downturn';structure=turnDown;reason='상승 → 고점 재확인 → 조정 저점 이탈·3봉 유지';
-    }else if(compression){
-      var crash=crashReboundOf(bars);
-      key=crash?'rebound':'compression';
-      reason=crash?'60일 고점에서 '+Math.round(-crash.drop*100)+'% 하락 뒤 저점 대비 '+Math.round(crash.up*100)+'% 반등, 고점·저점 폭은 축소'
-        :'반복 고점 하락·저점 상승, 양쪽 경계 안에서 진폭 축소';
+    }else if(compression && !broken){key='compression';
+      reason=(tight>=3?'고점 또는 저점이 3번 이상 이어진 수렴':'고점·저점 2개씩인 초기 수렴')+', 고점은 낮아지고 저점은 높아지며 진폭 축소';
+    }else if(compression && crash){key='rebound';
+      reason='60일 고점에서 '+Math.round(-crash.drop*100)+'% 하락 뒤 저점 대비 '+Math.round(crash.up*100)+'% 반등, 수렴은 '+(out.lineBreak.side==='support'?'아래로':'위로')+' 깨짐';
     }else if(recent.type==='pullback' && context.slope>0 && context.higherLows>=2 && upIntact && last>bars[n-60].close+tol){
       key='pullback';reason='상승 흐름 안에서 최근 상승 → 고점 → 조정 모양, 최근 확정 저점 유지';
     }else if(recent.type==='rebound' && context.slope<0 && context.lowerHighs>=2 && downIntact && last<bars[n-60].close-tol){
@@ -1546,7 +1548,7 @@ function setupShapesOf(bars){
       && recent.slope<0 && tailShape.type!=='up'){
       key='downtrend';reason='고점·저점 동반 하락, 최근 하락 방향과 저항 구조 유지';
     }
-    out.stage=key && key!=='pullback' && key!=='rebound'?'structure_confirmed':'forming';
+    out.stage=key && key!=='pullback' && key!=='rebound' && !(key==='compression' && tight<3)?'structure_confirmed':'forming';
     // Describe every remaining VALID chart. These are current shapes, never
     // promoted to confirmed turns merely to fill a menu.
     if(!key){

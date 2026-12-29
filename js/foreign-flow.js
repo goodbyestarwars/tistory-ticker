@@ -205,7 +205,7 @@
     { key: 'upturn', label: '상방 변곡 감지', tone: 'up', description: '하락·횡보 뒤 상승 전환 초기 구조를 탐색합니다.' },
     { key: 'uptrend_resume', label: '상승 추세 재개', tone: 'up', description: '상승 흐름의 눌림 뒤 다시 방향을 회복한 구조입니다.' },
     { key: 'uptrend', label: '상승 추세 지속', tone: 'up', description: '고점과 저점이 함께 높아지는 상승 흐름입니다.' },
-    { key: 'compression', label: '수렴·압축', tone: 'neutral', description: '변동 폭이 줄어들며 방향을 기다리는 구조입니다. 크게 떨어진 뒤 반등하던 종목은 하락 중 반등에 넣습니다.' },
+    { key: 'compression', label: '수렴·압축', tone: 'neutral', description: '고점은 낮아지고 저점은 높아지며 폭이 줄어드는 구조입니다. 선이 깨진 종목은 빠집니다.' },
     { key: 'downturn', label: '하방 변곡 감지', tone: 'down', description: '상승·횡보 뒤 하락 전환이 감지된 구조입니다.' },
     { key: 'downtrend', label: '하락 추세 지속', tone: 'down', description: '고점과 저점이 함께 낮아지는 하락 흐름입니다.' }
   ];

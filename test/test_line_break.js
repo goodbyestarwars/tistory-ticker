@@ -16,7 +16,9 @@ y=bars.concat({date:'2026-12-30',open:25500,high:27600,low:25400,close:27500,vol
 // 부호를 뒤집은 차트는 저항선 돌파로 같은 날 잡힌다
 const flip=bars.map(r=>({date:r.date,open:80000-r.open,high:80000-r.low,low:80000-r.high,close:80000-r.close,volume:r.volume}));
 x=AW.lineBreakOf(flip);assert.deepEqual([x.side,x.state,x.price,x.confirmedAt],['resistance','confirmed',80000-26112,'2026-12-28']);
-// 급락 뒤 반등 구간의 수렴은 하락 중 반등이다
-assert.equal(AW.chartFlowOf(bars).key,'rebound');assert.equal(AW.lineBreakOf(bars.slice(0,79)),null);
+// 선이 깨지기 전의 수렴은 급락 뒤라도 수렴이고, 깨지면 하락 중 반등이다
+let f=AW.chartFlowOf(cut('2026-12-24'));assert.deepEqual([f.key,f.stage],['compression','structure_confirmed']);
+f=AW.chartFlowOf(bars);assert.equal(f.key,'rebound');assert.match(f.reasons[0],/51% 하락.*수렴은 아래로 깨짐/);
+assert.equal(AW.lineBreakOf(bars.slice(0,79)),null);
 const copy=JSON.stringify(bars);AW.chartFlowOf(bars);assert.equal(JSON.stringify(bars),copy);
 console.log('line break checks passed');
