@@ -5462,11 +5462,14 @@
   var SCAN_BUY_MIN_ = { oversoldRebound: 41 };
   // 2026-12-29 급등 후 20일선 눌림·바닥 수렴 전환은 KOSPI가 60일선 위인 날만 매수후보다(js/pattern-scan.js RESEARCH_EXIT.marketUp과 같은 기준). 확인하지 못하면 관찰만.
   var SCAN_MARKET_UP_ = { surgePullback: 1, convergeTurn: 1 };
+  // 2026-12-29 바닥 반전은 반대로 KOSPI가 60일선 아래인 날만 매수후보다(js/pattern-scan.js RESEARCH_EXIT.marketDown과 같은 기준). 확인하지 못하면 관찰만.
+  var SCAN_MARKET_DOWN_ = { bottomTurn: 1 };
   function scanWatchOnly_(key, count, scanners) {
     if (SCAN_MARKET_UP_[key]) return count > 0 && (scanners || {}).marketRest !== false;
+    if (SCAN_MARKET_DOWN_[key]) return count > 0 && (scanners || {}).marketRest !== true;
     return !!SCAN_BUY_MIN_[key] && count > 0 && count < SCAN_BUY_MIN_[key];
   }
-  var SCAN_MENUS_ = [['sectorRebound', '업종 급락 반등'], ['oversoldRebound', '낙폭과대 반등'], ['sectorTurn', '급락 전환'], ['fanLeader', '부챗살 주도주'], ['bottomTurn', '바닥 반전'], ['surgePullback', '급등 후 20일선 눌림'], ['convergeTurn', '바닥 수렴 전환']];
+  var SCAN_MENUS_ = [['sectorRebound', '업종 급락 반등'], ['oversoldRebound', '낙폭과대 반등'], ['sectorTurn', '급락 전환'], ['fanLeader', '부챗살 주도주'], ['bottomTurn', '바닥 반전']];
   function buildCloseOverview_(overview, historical) {
     overview = overview || {};
     var market = overview.market || {}, markets = market.markets || {};
