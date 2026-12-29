@@ -10,7 +10,8 @@
 - 글 모달: `js/skin-main.js`가 제목·주소를 HTML이 아닌 값으로 넣는다.
 - GAS: 쓰지 않는 `deploy-gas.yml`·`gas/.clasp.json`·`gas/appsscript.json`·`docs/GAS_AUTO_DEPLOY.md` 삭제. `gas/ticker-proxy.gs`는 Oracle `/gas`가 실행하므로 유지한다.
 - 검증: `test/test_access_policy.py`, `test/test_agent_signed_reads.py`, `test/test_google_only.py`, `quant-autotrade/local_bot/test_ninepay_signal_client.py`. 배포: 서버는 master → VM, 화면은 master → Pages.
-- 미완료: `/health/9pay` 차단, GitHub Secrets `CLASP_CREDENTIALS`·`CLASP_DEPLOYMENT_ID` 삭제.
+- 추가: 사용자 승인("병합해")으로 자동매매 수신부 서명(private PR #40)을 병합한 뒤 `/health/9pay`도 관리자·서명 전용으로 막았다.
+- 미완료: GitHub Secrets `CLASP_CREDENTIALS`·`CLASP_DEPLOYMENT_ID` 삭제.
 ## 2026-12-30 홈 시계 초침이 멈추는 문제(실시간 종목판이 화면을 막음)
 - 목적: 사용자 신고("초가 안움직여"). 시계 코드는 정상이고, 종목판이 체결 한 건마다 `getComputedStyle`로 화면 배치를 다시 계산하게 만들어 59초 중 57초(2,296건, 강제 계산 56초)를 썼다.
 - 변경: `js/home-realtime-table.js`는 종목별 최신값만 모아 0.25초마다 한 번에 그리고, 강제 계산을 없앴다(안 보이는 칸에 붙는 음영은 표시되지 않는다). `js/skin-main.js` 주소 버전.
