@@ -55,6 +55,7 @@ jobs:
       - name: Complete chart-flow coverage and isolated observation cache
         run: |
           node test/test_chart_flow.js
+          node test/test_line_break.js
           node test/test_chart_flow_ui.js
           node test/test_chart_flow_big_trend.js
           PYTHONPATH=scripts/cloud-vm:test python -m unittest test_chart_flow_scan

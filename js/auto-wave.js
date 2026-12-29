@@ -1374,6 +1374,79 @@ function setupShapesOf(bars){
     return pts.map(function(q){return [q[0],Math.round((q[1]-lo)/(hi-lo)*100),q[2]].join(',');}).join(' ');
   }
 
+  // 비스듬한 추세선 이탈(2026-12-30 사용자 지시, 고영 사례). 표시용이며 주문·검색기 판정에 쓰지 않는다.
+  //  선: 최근 60봉 종가 저점 뒤 구간에서, 좌우 3봉보다 낮은 몸통 저점 두 개(10봉 이상 간격)를 잇는다. 오른쪽 3봉이 지난 뒤부터 쓴다.
+  //      닿음(여유 폭 안) 3봉 이상·종가 이탈 1봉 이하·최근 20봉 안에 닿은 선만 남기고, 닿음-이탈이 가장 많은 선을 고른다.
+  //  봉 세기: 종가가 여유 폭(전날까지 ATR14의 35%)을 넘어 벗어난 날부터 센다. 이후 종가가 전일 몸통 안이거나 그 안쪽이면 pass(그대로).
+  //      선 근처는 그대로, 선 안쪽으로 여유 폭 넘게 돌아오면 0. 2봉이면 확정하고 10봉 동안 보여 준다.
+  //  세는 동안 선을 다시 긋지 않는다(다시 그으면 이탈이 사라진다). 저항선은 가격 부호를 뒤집어 같은 식을 쓴다.
+  //  근거: docs/stock-search/studies/TRENDLINE_BREAK_STUDY_2026-12-30.md.
+  var LINE_BREAK = { window: 60, minLen: 15, side: 3, gap: 10, touches: 3, maxBreaks: 1, nearBars: 20, tolAtr: .35, tolPct: .003, need: 2, hold: 10 };
+  function lineSideOf(bars, s) {
+    var o = LINE_BREAK, n = bars.length, C = [], bot = [], sum = [0], i, t;
+    for (i = 0; i < n; i++) {
+      var b = bars[i], pc = i ? bars[i - 1].close : b.close;
+      C.push(s * b.close); bot.push(Math.min(s * b.open, s * b.close));
+      sum.push(sum[i] + Math.max(b.high - b.low, Math.abs(b.high - pc), Math.abs(b.low - pc)));
+    }
+    function tolAt(t) { return Math.max(o.tolAtr * (sum[t] - sum[t - 14]) / 14, bars[t - 1].close * o.tolPct); }
+    function at(line, t) { return line.p + line.m * (t - line.a); }
+    function pick(t) {
+      var e = t - 1, tol = tolAt(t), base = e - o.window + 1, k, x, y, best = null, sw = [];
+      for (k = base; k <= e; k++) if (C[k] < C[base]) base = k;
+      var from = base + 1;
+      if (e - from + 1 < o.minLen) return null;
+      for (k = from; k <= e - o.side; k++) {
+        for (x = 1; x <= o.side && bot[k] < bot[k - x] && bot[k] < bot[k + x]; x++);
+        if (x > o.side) sw.push(k);
+      }
+      for (x = 0; x < sw.length; x++) for (y = x + 1; y < sw.length; y++) {
+        var line = { a: sw[x], p: bot[sw[x]], m: (bot[sw[y]] - bot[sw[x]]) / (sw[y] - sw[x]) }, touch = 0, broke = 0, last = -1;
+        if (sw[y] - sw[x] < o.gap || !(line.m > 0) || C[e] < at(line, e) - tol) continue;
+        for (k = from; k <= e; k++) {
+          if (Math.abs(bot[k] - at(line, k)) <= tol) { touch++; last = k; }
+          if (C[k] < at(line, k) - tol) broke++;
+        }
+        if (touch < o.touches || broke > o.maxBreaks || e - last > o.nearBars) continue;
+        line.score = touch - broke; line.last = last;
+        if (!best || line.score > best.score || (line.score === best.score && (last > best.last || (last === best.last && line.m < best.m)))) best = line;
+      }
+      return best;
+    }
+    var line = null, count = 0, first = -1, confirmed = -1;
+    for (t = o.window + 1; t < n; t++) {
+      if (confirmed >= 0 && t - confirmed > o.hold) { confirmed = -1; count = 0; }
+      if (!count) line = pick(t);
+      if (!line) continue;
+      var gap = C[t] - at(line, t), tol = tolAt(t);
+      if (gap > tol) { count = 0; confirmed = -1; }
+      else if (gap < -tol && confirmed < 0) {
+        if (!count) { count = 1; first = t; } else if (C[t] < bot[t - 1]) count++;
+        if (count >= o.need) confirmed = t;
+      }
+    }
+    if (!line || !count) return null;
+    t = n - 1; var price = s * at(line, t);
+    return { side: s > 0 ? 'support' : 'resistance', state: confirmed >= 0 ? 'confirmed' : 'trying', count: count, need: o.need,
+      price: Math.round(price), gapPct: Math.round((bars[t].close / price - 1) * 1000) / 10, since: bars[first].date,
+      confirmedAt: confirmed >= 0 ? bars[confirmed].date : null, turning: C[t] > C[t - 1], from: bars[line.a].date, startIndex: first };
+  }
+  // 지지선·저항선이 함께 걸리면 나중에 시작한 쪽 하나만 보여 준다. 걸린 것이 없으면 null.
+  function lineBreakOf(bars) {
+    if (!Array.isArray(bars) || bars.length < LINE_BREAK.window + 20) return null;
+    var a = lineSideOf(bars, 1), b = lineSideOf(bars, -1), out = a && b ? (a.startIndex >= b.startIndex ? a : b) : a || b;
+    if (out) delete out.startIndex;
+    return out;
+  }
+  // 60봉 고점에서 25% 이상 떨어진 뒤 저점에서 10% 이상 오른 구간. 선이 깨진 수렴에 '하락 중 반등' 이름을 붙일 때만 쓴다.
+  function crashReboundOf(bars) {
+    var q = bars.slice(-60), h = 0, l, i, c = q[q.length - 1].close;
+    q.forEach(function (r, k) { if (r.high > q[h].high) h = k; });
+    for (l = h, i = h; i < q.length; i++) if (q[i].low < q[l].low) l = i;
+    var drop = q[l].low / q[h].high - 1, up = c / q[l].low - 1;
+    return drop <= -.25 && up >= .1 && c < q[h].high ? { drop: drop, up: up } : null;
+  }
+
   // Observation-only exploration. Reuses the chart's ATR pivots and robust
   // shape fit; never used by selectShapesOf or the legacy swing/order gates.
   function chartFlowOf(input, options) {
@@ -1407,6 +1480,7 @@ function setupShapesOf(bars){
     var recent=shapeOf(bars.slice(-20)),context=shapeOf(bars.slice(-60)),prior=shapeOf(bars.slice(-100,-20));
     var a=analyze(bars),pivots=[];
     if(options && options.swings)out.swings=flowSwingsOf(a,bars);
+    out.lineBreak=lineBreakOf(bars);
     a.levels.minor.filter(function(w){return !w.isBox && w.confirmed;}).forEach(function(w){
       pivots.push({i:w.end,p:w.endPrice,kind:w.kind==='up'?'high':'low',known:w.confirmedIndex});
     });
@@ -1450,13 +1524,21 @@ function setupShapesOf(bars){
         && n-1-Math.min(h2[1].i,l2[1].i)<=22 && last<h2[1].p && last>l2[1].p
         && recent.efficiency<.45 && Math.abs(recent.slope||0)*19<width*.65;
     }
+    // 2026-12-30 사용자 지적: 선이 깨진 수렴은 수렴이 아니다. 남은 것은 이어진 고점·저점 수로 '구조 확인'(3개 이상)과 '형성 중'을 나눈다.
+    // 수렴 자신의 경계(마지막 고점·저점 두 개에서 시작한 선)만 본다. 수렴 전의 하락 추세선을 넘은 것은 깨진 것이 아니다.
+    var edge=out.lineBreak && (out.lineBreak.side==='support'?l2:h2)[0];
+    var broken=!!(edge && out.lineBreak.state==='confirmed' && out.lineBreak.from>=bars[Math.max(0,edge.i-3)].date),tight=0,crash=broken && compression?crashReboundOf(bars):null;
+    [[high,-1],[low,1]].forEach(function(q){var r=q[0],k=1;while(k<r.length && q[1]*(r[r.length-k].p-r[r.length-k-1].p)>0)k++;tight=Math.max(tight,k);});
     var key=null,reason='',structure=null;
     if(turnUp && recent.slope>0 && tailShape.type!=='down'){
       key=turnUp.resumes?'uptrend_resume':'upturn';structure=turnUp;
       reason=key==='upturn'?'하락 → 저점 재확인 → 반등 고점 돌파·3봉 유지':'상승 → 저점 지지 조정 → 조정 고점 회복·3봉 유지';
     }else if(turnDown && recent.slope<0 && tailShape.type!=='up'){
       key='downturn';structure=turnDown;reason='상승 → 고점 재확인 → 조정 저점 이탈·3봉 유지';
-    }else if(compression){key='compression';reason='반복 고점 하락·저점 상승, 양쪽 경계 안에서 진폭 축소';
+    }else if(compression && !broken){key='compression';
+      reason=(tight>=3?'고점 또는 저점이 3번 이상 이어진 수렴':'고점·저점 2개씩인 초기 수렴')+', 고점은 낮아지고 저점은 높아지며 진폭 축소';
+    }else if(compression && crash){key='rebound';
+      reason='60일 고점에서 '+Math.round(-crash.drop*100)+'% 하락 뒤 저점 대비 '+Math.round(crash.up*100)+'% 반등, 수렴은 '+(out.lineBreak.side==='support'?'아래로':'위로')+' 깨짐';
     }else if(recent.type==='pullback' && context.slope>0 && context.higherLows>=2 && upIntact && last>bars[n-60].close+tol){
       key='pullback';reason='상승 흐름 안에서 최근 상승 → 고점 → 조정 모양, 최근 확정 저점 유지';
     }else if(recent.type==='rebound' && context.slope<0 && context.lowerHighs>=2 && downIntact && last<bars[n-60].close-tol){
@@ -1468,7 +1550,7 @@ function setupShapesOf(bars){
       && recent.slope<0 && tailShape.type!=='up'){
       key='downtrend';reason='고점·저점 동반 하락, 최근 하락 방향과 저항 구조 유지';
     }
-    out.stage=key && key!=='pullback' && key!=='rebound'?'structure_confirmed':'forming';
+    out.stage=key && key!=='pullback' && key!=='rebound' && !(key==='compression' && tight<3)?'structure_confirmed':'forming';
     // Describe every remaining VALID chart. These are current shapes, never
     // promoted to confirmed turns merely to fill a menu.
     if(!key){
@@ -1588,7 +1670,7 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, lineBreakOf: lineBreakOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;

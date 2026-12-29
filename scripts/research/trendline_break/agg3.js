@@ -1,0 +1,5 @@
+const J=JSON.parse(require('fs').readFileSync('ev3.json'));const G={};J.ev.forEach(e=>{if(e.kind==='conf'&&e.bk10!=null)(G[e.k]=G[e.k]||[]).push(e)});
+const av=a=>a.reduce((x,y)=>x+y,0)/a.length,md=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],p=(a,k)=>(100*av(a.map(e=>e[k]))).toFixed(1);
+console.log('규칙|확정수|선위복귀10일|20일|크게되돌림10일|선아래 첫날부터 평균/중간|그사이 추가이동|앞/뒤 복귀10일');
+for(const k in G){const c=G[k];console.log([k,c.length,p(c,'bk10'),p(c,'bk20'),p(c,'rev'),av(c.map(e=>e.dl0)).toFixed(1)+'/'+md(c.map(e=>e.dl0)),av(c.map(e=>e.slip0)).toFixed(1),p(c.filter(e=>e.d<20240101),'bk10')+'/'+p(c.filter(e=>e.d>=20240101),'bk10')].join(' | '))}
+const D={};J.day.forEach(d=>{for(const k in d){D[k]=D[k]||{};for(const s in d[k])D[k][s]=(D[k][s]||0)+d[k][s];}});for(const k in D)console.log(k,Object.entries(D[k]).map(([s,v])=>s+' '+(100*v/D[k].all).toFixed(1)).join(', '));

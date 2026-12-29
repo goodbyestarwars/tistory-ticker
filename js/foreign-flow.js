@@ -205,7 +205,7 @@
     { key: 'upturn', label: '상방 변곡 감지', tone: 'up', description: '하락·횡보 뒤 상승 전환 초기 구조를 탐색합니다.' },
     { key: 'uptrend_resume', label: '상승 추세 재개', tone: 'up', description: '상승 흐름의 눌림 뒤 다시 방향을 회복한 구조입니다.' },
     { key: 'uptrend', label: '상승 추세 지속', tone: 'up', description: '고점과 저점이 함께 높아지는 상승 흐름입니다.' },
-    { key: 'compression', label: '수렴·압축', tone: 'neutral', description: '변동 폭이 줄어들며 방향을 기다리는 구조입니다.' },
+    { key: 'compression', label: '수렴·압축', tone: 'neutral', description: '고점은 낮아지고 저점은 높아지며 폭이 줄어드는 구조입니다. 선이 깨진 종목은 빠집니다.' },
     { key: 'downturn', label: '하방 변곡 감지', tone: 'down', description: '상승·횡보 뒤 하락 전환이 감지된 구조입니다.' },
     { key: 'downtrend', label: '하락 추세 지속', tone: 'down', description: '고점과 저점이 함께 낮아지는 하락 흐름입니다.' }
   ];
@@ -471,6 +471,7 @@
       volumeAvg20: finiteNumber(row.volumeAvg20),
       marketCapEok: finiteNumber(row.marketCapEok),
       maAlign: row.maAlign || null,
+      lineBreak: row.chartFlow && row.chartFlow.lineBreak || null,
       swings: row.chartFlow && row.chartFlow.swings ? parseSwings(row.chartFlow.swings) : null,
       bigWave: row.bigWave || waves.big && waves.big.label || '데이터 부족',
       midWave: row.midWave || waves.mid && waves.mid.label || '데이터 부족',
@@ -731,6 +732,19 @@
     return Math.round(Number(value)).toLocaleString('ko-KR');
   }
 
+  // 비스듬한 추세선 이탈(auto-wave lineBreakOf). 차트 상태 표시이며 매매 신호가 아니다.
+  function lineBreakText(line, full) {
+    if (!line) return '';
+    var down = line.side === 'support', name = down ? '지지선 이탈' : '저항선 돌파', day = String(line.confirmedAt || line.since || '').replace(/-/g, '');
+    return name + (line.state === 'confirmed' ? ' 확정' : ' 시도')
+      + (day.length === 8 ? ' ' + Number(day.slice(4, 6)) + '/' + Number(day.slice(6)) : '')
+      + (line.turning ? (down ? ' · 회복 시도' : ' · 되밀림') : '')
+      + (full ? ' · 선 ' + Number(line.price).toLocaleString('ko-KR') + '원 대비 ' + fmtSignedPct(line.gapPct) : '');
+  }
+  function lineBreakHtml(line, full) {
+    return line ? '<small class="ff-flow-line ' + (line.side === 'support' ? 'down' : 'up') + (line.state === 'confirmed' ? ' on' : '') + '">' + escapeHtml(lineBreakText(line, full)) + '</small>' : '';
+  }
+
   function flowRowHtml(row) {
     var volumeNote = row.volumeAvg20 && row.volume != null ? ' · 평균 대비 ' + (row.volume / row.volumeAvg20).toFixed(1) + '배' : '';
     var risk = row.riskFlags.length ? row.riskFlags.join(' · ') : row.riskState;
@@ -739,7 +753,7 @@
       + '<span class="ff-flow-stock">' + stockIconHtml(row.code, 'ff-flow-icon') + '<strong>' + escapeHtml(row.name) + '</strong><small>' + escapeHtml(row.code) + '</small><em>' + escapeHtml(row.industry) + '</em><i class="ff-flow-quote">' + escapeHtml(price) + ' · <span class="' + signClass(row.changeRate) + '">' + escapeHtml(fmtSignedPct(row.changeRate)) + '</span></i></span>'
       + rowSwingHtml(row)
       + '<span class="ff-flow-signal"><b>' + escapeHtml(row.bigWave) + ' · ' + escapeHtml(row.midWave) + '</b><small>' + escapeHtml(row.smallWave) + ' · ' + escapeHtml(row.signal) + '</small></span>'
-      + '<span class="ff-flow-location">' + escapeHtml(row.currentLocation) + '</span>'
+      + '<span class="ff-flow-location">' + escapeHtml(row.currentLocation) + lineBreakHtml(row.lineBreak) + '</span>'
       + '<span class="ff-flow-volume"><b>' + formatCompact(row.tradingValue) + '</b><small>' + formatCompact(row.volume) + volumeNote + '</small></span>'
       + '<span class="ff-flow-risk ' + (row.riskFlags.length ? 'warn' : '') + '">' + escapeHtml(risk) + '</span>'
       + '</button>';
@@ -4764,7 +4778,7 @@
     return '<div class="ff-swing-regime"><span class="ff-panel-title">표시 차트 흐름</span>'
       + toneStrong_(flow ? flow.label : '분석 자료 확인 중')
       + '<small>' + escapeHtml((stage ? stage + ' · ' : '') + (chartData && chartData.marketScope === 'UN' ? 'KRX·NXT 통합' : 'KRX')
-        + ' · ' + (flow && flow.asOf || '-') + ' 기준 · ' + (flow && flow.reasons || []).join(' · ')) + '</small></div>';
+        + ' · ' + (flow && flow.asOf || '-') + ' 기준 · ' + (flow && flow.reasons || []).join(' · ')) + '</small>' + lineBreakHtml(flow && flow.lineBreak, true) + '</div>';
   }
 
   function buildSwingSummaryBox(data, entry, techScore, fundamentals, chartData) {
