@@ -1,3 +1,9 @@
+## 2026-12-29 저녁 눌림 종가배팅 검색기
+- 목적: 사용자 지시("종가배팅만 하자"). 그날 강한 종목을 저녁에 종가 -5%로 받아 다음 날 9시에 파는 자리를 일반검색기 단타 메뉴로 보인다.
+- 변경: `scripts/cloud-vm/theme_rotation_scan.py`(같은 계산에서 `dip` 결과 추가), `js/pattern-scan.js`·`js/scanner-terminal.js`(메뉴 `eveningDip`), 시험(`test_theme_rotation_scan.py` 3개, `test_evening_dip_ui.js` 신설, 메뉴 시험 3개 기대값), 대장 SCN-20261229-EVENING-DIP, `API_REFERENCE.md`.
+- 검증: 순환매·저녁 눌림 Python 시험 11개 통과, 검색기 JS 시험 통과, 전체 JS 시험 실패 목록이 변경 전과 같음. 배포: master → Pages, 서버는 평일 20:00 이후 자동 반영이라 첫 결과는 다음 거래일 15:35쯤.
+- 미완료: 주문 연결 없음. 1년 자료뿐이라 확정 아님.
+
 ## 2026-12-29 지지라인 매매 단독 검증
 - 목적: 사용자 정정("종가배팅이랑 지지라인매매 두개, 하나로 합치는 게 아니라"). 그림의 지지라인 매매를 따로 5년 일봉으로 계산한다.
 - 변경: `docs/stock-search/RESULTS.md` 한 줄, `scripts/research/support_line_trade.py`. 검색기·화면·주문 변경 없음.

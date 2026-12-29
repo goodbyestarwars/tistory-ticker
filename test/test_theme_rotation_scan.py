@@ -150,5 +150,41 @@ class Schedule(unittest.TestCase):
         trs._last_try[0] = None
 
 
+class EveningDip(unittest.TestCase):
+    """저녁 눌림 종가배팅: 업종 조건 없이 그날 강한 종목. 조건 세 가지와 제외 규칙."""
+    def base(self):
+        return {c: dict(name=c, price=1000.0, high=1000.0, low=900.0, chg=0.0, amount=1e8, high250=5000.0) for c in CODES}
+
+    def test_no_theme_needed_and_three_reasons(self):
+        r = self.base()
+        r[CODES[0]].update(chg=0.10, amount=200e8)                                  # 상승률 1위, +3%↑
+        r[CODES[5]].update(chg=0.01, amount=900e8, price=990.0)                     # 거래대금 1위, 상승·고가 쪽 마감
+        r[CODES[9]].update(chg=0.025, amount=150e8, high250=1000.0)                 # 1년 고점 안, +2%↑
+        got = {p['code']: p['why'] for p in trs.select_dip(r, 0.0)}
+        self.assertIn('상승률 1위', got[CODES[0]])
+        self.assertEqual(got[CODES[5]], ['거래대금 1위'])
+        self.assertIn('1년 고점 근처', got[CODES[9]])
+
+    def test_exclusions(self):
+        r = self.base()
+        r[CODES[0]].update(chg=0.10, amount=50e8)        # 거래대금 100억 미만
+        r[CODES[1]].update(chg=0.29, amount=500e8)       # 상한가 근처
+        r[CODES[2]].update(chg=-0.02, amount=900e8)      # 하락 종목
+        r[CODES[3]].update(chg=0.015, amount=200e8, high250=1000.0, price=920.0)  # +2% 미만·저가 쪽 마감이라 세 조건 모두 아님
+        self.assertEqual(trs.select_dip(r, 0.0), [])
+        r[CODES[4]].update(chg=0.10, amount=200e8)
+        self.assertEqual([p['code'] for p in trs.select_dip(r, 0.0)], [CODES[4]])
+        self.assertEqual(trs.select_dip(r, -0.016), [], '시장 평균 -1.5% 이하인 날은 고르지 않는다')
+
+    def test_item_contract(self):
+        row = dict(name='가', price=10000.0, chg=0.12, amount=300e8, high=10000.0, low=9000.0)
+        it = trs.build_dip_item({'code': '000010', 'why': ['상승률 1위']}, row, [('2026-12-28', 9000.0)], '2026-12-29', 'T', '은행')
+        d = it['patternDetail']
+        self.assertEqual((d['orderAuthorized'], d['observationOnly'], d['strategyVersion']), (False, True, 'evening-dip-v1'))
+        self.assertEqual(d['exitPlan']['version'], 'exit-cbd1')
+        self.assertEqual(d['eveningDip']['limitPct'], -5.0)
+        self.assertEqual(it['miniChart'][-1], {'date': '2026-12-29', 'close': 10000.0})
+
+
 if __name__ == '__main__':
     unittest.main()
