@@ -66,22 +66,25 @@ class ChartFlowScanTest(unittest.TestCase):
         self.assertEqual(row['chartFlow']['key'],'uptrend')
         self.assertEqual(row['risk'],{'state':'주의'})
         self.assertEqual(row['midWave'],'상승 추세')
-        self.assertEqual(row['maOrder'],'up')
-        self.assertIsNone(after['swingScan']['flowGroups']['data_stale'][0]['maOrder'])
+        self.assertEqual(row['maAlign'],'up112')
+        self.assertIsNone(after['swingScan']['flowGroups']['data_stale'][0]['maAlign'])
         for key in self.original:
             if key != 'swingScan':self.assertEqual(after[key],self.original[key])
         for key in ('modelVersion','candidates','regimeCounts','eventCounts'):
             self.assertEqual(after['swingScan'][key],self.original['swingScan'][key])
 
-    def test_ma_order_needs_all_five_averages_and_never_guesses(self):
-        bars = lambda closes: [{'close': c} for c in closes]
-        self.assertEqual(scan.ma_order(bars(range(100, 324))), 'up')
-        self.assertEqual(scan.ma_order(bars(range(324, 100, -1))), 'down')
-        # 5·20·60일은 정배열이어도 112·224일선 아래면 정배열이 아니다.
-        self.assertEqual(scan.ma_order(bars([1000] * 164 + list(range(100, 160)))), 'mixed')
-        self.assertEqual(scan.ma_order(bars([100] * 224)), 'mixed')  # 모두 같은 값은 어느 쪽도 아니다
-        self.assertIsNone(scan.ma_order(bars(range(324, 101, -1))))  # 223봉: 역배열로 넣지 않는다
-        self.assertIsNone(scan.ma_order(bars([None] + list(range(100, 323)))))
+    def test_ma_align_reports_how_far_averages_line_up_and_never_guesses(self):
+        align = lambda closes: scan.ma_align([{'close': c} for c in closes])
+        self.assertEqual(align(range(100, 212)), 'up112')
+        self.assertEqual(align(range(212, 100, -1)), 'down112')
+        # 60일까지는 차례지만 112일선은 반대쪽인 종목
+        self.assertEqual(align([1000] * 52 + list(range(100, 160))), 'up60')
+        self.assertEqual(align([10] * 52 + list(range(160, 100, -1))), 'down60')
+        self.assertEqual(align(range(100, 211)), 'up60')  # 111봉: 112일은 판정하지 않는다
+        self.assertEqual(align([200] * 20 + [100] * 30 + [130] * 10), 'mixed')
+        self.assertEqual(align([100] * 112), 'mixed')
+        self.assertIsNone(align(range(160, 101, -1)))  # 59봉
+        self.assertIsNone(align([None] + list(range(100, 211))))
 
     def test_etf_is_left_out_of_every_group(self):
         with patch.object(rescan_patterns,'load_universe_metadata',return_value=({'000001':'시험ETF'}, {'시험ETF'})):
