@@ -108,8 +108,8 @@ MONITOR_KEYS = tuple('pattern:shape-v2:' + g for g in ('liveFlow', 'trendBreakou
                               'revSideBreakout', 'upMarketLeader'))
 
 
-def kospi_up_dates(conn):
-    """저장된 KOSPI 확정 종가가 60일 평균 위인 날짜 집합(YYYY-MM-DD). 새 호출 없음."""
+def kospi_trend(conn):
+    """{날짜(YYYY-MM-DD): 저장된 KOSPI 확정 종가가 60일 평균 위인지}. 종가가 없거나 60일이 안 찬 날은 넣지 않는다. 새 호출 없음."""
     rows = []
     for r in db_schema.load_future_chart_since(conn, 'KOSPI', ''):
         d = str(r.get('date', '')).replace('-', '')
@@ -117,11 +117,12 @@ def kospi_up_dates(conn):
         if len(d) == 8 and isinstance(c, (int, float)) and math.isfinite(c) and c > 0:
             rows.append((d[:4] + '-' + d[4:6] + '-' + d[6:], float(c)))
     rows.sort()
-    out = set()
-    for i in range(59, len(rows)):
-        if rows[i][1] > sum(c for _, c in rows[i - 59:i + 1]) / 60:
-            out.add(rows[i][0])
-    return out
+    return {rows[i][0]: rows[i][1] > sum(c for _, c in rows[i - 59:i + 1]) / 60 for i in range(59, len(rows))}
+
+
+def kospi_up_dates(conn):
+    """저장된 KOSPI 확정 종가가 60일 평균 위인 날짜 집합(YYYY-MM-DD)."""
+    return {date for date, up in kospi_trend(conn).items() if up}
 
 
 def entry_ok_dates(conn):

@@ -3,6 +3,8 @@
 
 밤 검색(shape_scan)이 신호를 pattern_tracks에 남긴 직후 한 번 돈다. 저장된 일봉만 읽어 외부 호출·상시 프로세스가 없다.
 계좌마다 자기 매도 규칙(exit_plan)을 하나씩 갖는다. 검색기끼리 손절·익절을 공유하지 않는다(2026-12-26 사용자 지시).
+weakSlots가 있는 계좌는 신호일 코스피 종가가 60일선 위가 아니면(모르는 날 포함) 그 칸 수까지만 새로 산다(2026-12-29 사용자 승인).
+이미 보유한 종목은 줄이지 않고 매도 규칙대로 둔다. 한 칸 금액은 언제나 평가금액 / slots 그대로다.
 fanLeaderMa20은 fanLeader와 같은 신호·시작일·칸 수로 매도만 바꾼 비교 계좌다(2026-12-28 사용자 지시).
 
 하루 처리 순서(미리 알 수 없는 값은 쓰지 않는다):
@@ -31,16 +33,16 @@ MAX_GAP = 0.305       # 하루 가격제한폭을 넘는 변화는 액면·병�
 ACCOUNTS = {
     'fanLeader': dict(
         label='부챗살 주도주', scanner='pattern:edge:fanLeader', rule=exit_plan.THREE_RULES['exit-fl1'],
-        startDate='2026-12-24', capital=10_000_000, slots=10,
-        # 규칙을 고른 과거 자료의 값. 새로 쌓는 기록과 합치지 않는다. scripts/research/fan_leader_account.py
-        research=dict(period='2021-01~2026-11-18', costPct=0.7, slots=10, trades=394, avgPct=4.21, winPct=28,
-                      multiple=3.47, maxDrawdownPct=-35, maxLossStreak=22, note='현재 상장 종목만 있는 자료')),
+        startDate='2026-12-24', capital=10_000_000, slots=10, weakSlots=3,
+        # 규칙을 고른 과거 자료의 값. 새로 쌓는 기록과 합치지 않는다. scripts/research/five_paper_check.py
+        research=dict(period='2021-01~2026-11-18', costPct=0.7, slots=10, trades=328, avgPct=4.65, winPct=28,
+                      multiple=3.18, maxDrawdownPct=-26, maxLossStreak=21, note='시총 3,000억원 이상, 약세장 3칸 적용. 현재 상장 종목만 있는 자료')),
     'fanLeaderMa20': dict(
         label='부챗살 주도주 · 20일선 매도 비교', scanner='pattern:edge:fanLeader', rule=exit_plan.FAN_COMPARE_RULES['exit-fl2'],
-        startDate='2026-12-24', capital=10_000_000, slots=10,
-        # scripts/research/paper_account_parity.py
-        research=dict(period='2021-01~2026-11-18', costPct=0.7, slots=10, trades=502, avgPct=4.01, winPct=28,
-                      multiple=4.87, maxDrawdownPct=-42, maxLossStreak=20, note='현재 상장 종목만 있는 자료')),
+        startDate='2026-12-24', capital=10_000_000, slots=10, weakSlots=3,
+        # scripts/research/five_paper_check.py
+        research=dict(period='2021-01~2026-11-18', costPct=0.7, slots=10, trades=428, avgPct=4.10, winPct=29,
+                      multiple=3.66, maxDrawdownPct=-34, maxLossStreak=19, note='시총 3,000억원 이상, 약세장 3칸 적용. 현재 상장 종목만 있는 자료')),
 }
 
 
@@ -71,12 +73,21 @@ def index_of(bars, date):
     return next((k for k, b in enumerate(bars) if b['date'] == date), None)
 
 
-def buy(state, cfg, date, signals, bars_of):
+def slot_limit(cfg, up):
+    """(새로 살 때의 칸 수, 줄인 이유). up: 신호일 코스피가 60일선 위인지, 모르면 None."""
+    if not cfg.get('weakSlots') or up is True:
+        return cfg['slots'], None
+    return cfg['weakSlots'], '코스피 60일선 아래' if up is False else '코스피 확인 안 됨'
+
+
+def buy(state, cfg, date, signals, bars_of, up=None):
     held = {p['code'] for p in state['positions']}
+    limit, weak = slot_limit(cfg, up)
     budget = value_of(state) / cfg['slots']
     for s in signals:
-        if len(state['positions']) >= cfg['slots']:
-            state['skipped'].append(dict(date=date, code=s['code'], name=s['name'], reason='빈 칸 없음'))
+        if len(state['positions']) >= limit:
+            reason = '%s(%d칸까지)' % (weak, limit) if weak and len(state['positions']) < cfg['slots'] else '빈 칸 없음'
+            state['skipped'].append(dict(date=date, code=s['code'], name=s['name'], reason=reason))
             continue
         if s['code'] in held:
             continue
@@ -128,14 +139,14 @@ def settle(state, cfg, date, bars_of):
     state['positions'] = keep
 
 
-def advance(state, cfg, calendar, signals_on, bars_of):
-    """calendar: 시작일 이후까지의 거래일 오름차순. 처리하지 않은 날만 하루씩 진행한다."""
+def advance(state, cfg, calendar, signals_on, bars_of, trend=None):
+    """calendar: 시작일 이후까지의 거래일 오름차순. 처리하지 않은 날만 하루씩 진행한다. trend: {날짜: 코스피가 60일선 위인지}."""
     for k, date in enumerate(calendar):
         if date <= state['lastDate']:
             continue
         previous = calendar[k - 1] if k else None
         if previous and previous >= cfg['startDate']:
-            buy(state, cfg, date, signals_on(previous), bars_of)
+            buy(state, cfg, date, signals_on(previous), bars_of, (trend or {}).get(previous))
         settle(state, cfg, date, bars_of)
         state['equity'].append(dict(date=date, value=round(value_of(state))))
         state['lastDate'] = date
@@ -173,13 +184,23 @@ def load_store(path):
     return data['accounts']
 
 
+def load_trend(conn):
+    try:
+        import shape_scan
+        return shape_scan.kospi_trend(conn)
+    except Exception as error:
+        import logging
+        logging.getLogger('paper_account').warning('kospi trend failed: %s', type(error).__name__)
+        return {}  # 모르는 날은 weakSlots까지만 산다
+
+
 def refresh(conn, basis, out=OUT_FILE):
     """basis(YYYY-MM-DD) 확정 일봉까지 모든 모의 계좌를 진행한다. DB는 읽기만 한다."""
     old = load_store(out)
     calendar = [b['date'] for b in load_bars(conn, CALENDAR_CODE, upto=basis)]
     if not calendar or calendar[-1] != basis:
         raise RuntimeError('기준 일봉이 아직 없음')
-    accounts = {}
+    accounts, trend = {}, load_trend(conn)
     for key, cfg in ACCOUNTS.items():
         state = (old.get(key) or {}).get('state') or new_state(cfg)
         cache = {}
@@ -194,10 +215,11 @@ def refresh(conn, basis, out=OUT_FILE):
                                 'ORDER BY initial_score DESC, code', (cfg['scanner'], date)).fetchall()
             return [dict(code=str(r[0]), name=str(r[1]), date=str(r[2])) for r in rows]
 
-        advance(state, cfg, [d for d in calendar if d >= cfg['startDate']], signals_on, bars_of)
+        advance(state, cfg, [d for d in calendar if d >= cfg['startDate']], signals_on, bars_of, trend)
+        limit, weak = slot_limit(cfg, trend.get(basis))
         held = {p['code'] for p in state['positions']}
-        waiting = [s for s in signals_on(basis) if s['code'] not in held][:cfg['slots'] - len(state['positions'])]
-        accounts[key] = dict(label=cfg['label'], slots=cfg['slots'], rule=cfg['rule'], costPct=exit_plan.COST * 100,
+        waiting = [s for s in signals_on(basis) if s['code'] not in held][:max(0, limit - len(state['positions']))]
+        accounts[key] = dict(label=cfg['label'], slots=cfg['slots'], weakSlots=cfg.get('weakSlots'), buyLimit=limit, limitReason=weak, rule=cfg['rule'], costPct=exit_plan.COST * 100,
                              research=cfg['research'], summary=summarize(state), nextBuys=waiting, state=state)
     atomic_json(out, dict(version=VERSION, status='ok', orderAuthorized=False, dataDate=basis,
                           updatedAt=datetime.now(KST).isoformat(timespec='seconds'), accounts=accounts))

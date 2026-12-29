@@ -1,3 +1,8 @@
+## 2026-12-29 부챗살 모의 계좌 약세장 3칸
+- 목적: 사용자 승인("3칸 규칙 넣기"). 코스피가 60일선 아래면 새로 사는 칸을 10칸에서 3칸으로 줄인다.
+- 변경: `scripts/cloud-vm/paper_account.py`(`weakSlots`), `scripts/cloud-vm/shape_scan.py`(`kospi_trend` 분리), `js/auto-trader.js`(모의 탭 안내 한 줄), `data/scanner-validation.js`, `test/test_paper_account.py`, `scripts/research/five_paper_check.py`, 명세·변경 대장. 비교 계좌도 같이 적용. 실계좌·주문 변경 없음.
+- 검증: 모의 계좌 시험, 운영 코드 5년 비교 2.56배·-33% → 3.18배·-26%. 배포: master → Pages·VM. 미완료: 새 신호로 실제 매수되는 것은 아직 못 봤다.
+
 ## 2026-12-29 검색기 5개 같은 기준 재계산
 - 목적: 사용자 요청("계산해봐"). 갭 손실·위험 상한·지표 통일·장세·겹침·일정을 다시 계산한다.
 - 변경: `docs/stock-search/studies/FIVE_SCANNER_RECHECK_2026-12-29.md`, `docs/stock-search/RESULTS.md` 한 줄, `scripts/research/five_*`. 검색기·매도 규칙·주문 변경 없음.

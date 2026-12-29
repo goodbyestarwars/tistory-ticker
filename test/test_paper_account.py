@@ -5,7 +5,13 @@ import os
 import sqlite3
 import sys
 import tempfile
+import types
 import unittest
+
+try:
+    import fcntl  # noqa: F401
+except ImportError:
+    sys.modules['fcntl'] = types.ModuleType('fcntl')  # Windows에는 없다. 이 시험은 잠금을 쓰지 않는다.
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'cloud-vm'))
@@ -25,7 +31,9 @@ class PaperAccountTests(unittest.TestCase):
         pattern_tracker.ensure_schema(self.conn)
         self.dir = tempfile.TemporaryDirectory()
         self.out = os.path.join(self.dir.name, 'paper.json')
+        self.conn.execute('CREATE TABLE future_chart (symbol TEXT, date TEXT, open REAL, high REAL, low REAL, close REAL)')
         self.prices(pa.CALENDAR_CODE, [FLAT] * len(DAYS))
+        self.kospi([110] * len(DAYS))
 
     def tearDown(self):
         self.conn.close()
@@ -33,6 +41,12 @@ class PaperAccountTests(unittest.TestCase):
 
     def prices(self, code, rows):
         self.conn.executemany('INSERT INTO daily_prices VALUES (?,?,?,?,?,?,1000)', [(code, d) + tuple(r) for d, r in zip(DAYS, rows) if r])
+
+    def kospi(self, closes):
+        # 앞 60일은 100. 110이면 60일선 위, 90이면 아래, None은 그날 종가 없음.
+        self.conn.execute('DELETE FROM future_chart')
+        old = [('2026%02d%02d' % (m, d), 100) for m in (9, 10, 11) for d in range(1, 21)]
+        self.conn.executemany("INSERT INTO future_chart VALUES ('KOSPI',?,1,1,1,?)", old + [(d.replace('-', ''), c) for d, c in zip(DAYS, closes) if c])
 
     def signal(self, code, date=DAYS[0], score=90):
         self.conn.execute('INSERT INTO pattern_tracks (scanner, code, name, detected_date, initial_score, created_at, updated_at) VALUES (?,?,?,?,?,?,?)',
@@ -98,6 +112,32 @@ class PaperAccountTests(unittest.TestCase):
         state = self.run_to(2)['state']  # 이날 001000이 팔렸지만 아침 매수는 이미 지나갔다
         self.assertNotIn('000900', [p['code'] for p in state['positions']])
         self.assertEqual(len(state['positions']), 9)
+
+    def test_weak_market_buys_only_three_slots(self):
+        for n in range(5):
+            self.signal('0010%02d' % n, score=90 - n); self.prices('0010%02d' % n, [FLAT] * 6)
+        for closes, reason in (([90] * 6, '코스피 60일선 아래(3칸까지)'), ([None, 110, 110, 110, 110, 110], '코스피 확인 안 됨(3칸까지)')):
+            self.out += 'x'; self.kospi(closes)
+            first = self.run_to(0)
+            self.assertEqual((first['buyLimit'], len(first['nextBuys'])), (3, 3))
+            state = self.run_to(1)['state']
+            self.assertEqual([p['code'] for p in state['positions']], ['001000', '001001', '001002'])
+            self.assertEqual(state['positions'][0]['cost'], 1_000_000)  # 한 칸 금액은 그대로 1/10
+            self.assertEqual([s['reason'] for s in state['skipped']], [reason] * 2)
+
+    def test_turning_weak_keeps_holdings_and_uses_signal_day_market(self):
+        for n in range(6):
+            self.signal('0010%02d' % n, score=90 - n); self.prices('0010%02d' % n, [FLAT] * 6)
+        for n in range(2):
+            self.signal('0020%02d' % n, date=DAYS[1]); self.prices('0020%02d' % n, [FLAT] * 6)
+        self.kospi([110, 90, 110, 110, 110, 110])  # 신호일은 위, 매수일에 아래로 바뀜
+        first = self.run_to(1)
+        self.assertEqual((len(first['state']['positions']), first['buyLimit'], first['nextBuys']), (6, 3, []))
+        self.assertEqual(len(self.run_to(2)['state']['positions']), 6)  # 새로 사지 않고, 가진 종목도 팔지 않는다
+
+    def test_missing_index_table_does_not_stop_account(self):
+        self.conn.execute('DROP TABLE future_chart')
+        self.assertEqual((self.run_to(0)['buyLimit'], self.run_to(0)['limitReason']), (3, '코스피 확인 안 됨'))
 
     def test_unbuyable_open_is_skipped(self):
         for code, row in (('000100', (13000, 13000, 13000, 13000)), ('000200', None)):
