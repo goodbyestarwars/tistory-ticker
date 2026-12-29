@@ -530,11 +530,11 @@
     return (n > 0 || (n === 0 && options.plusZero) ? '+' : '') + n.toFixed(digits) + '%';
   }
   // KRX 호가단위(2023-01-25 개편, 코스피·코스닥 공통)에 맞춘 가장 가까운 가격.
-  function krxPrice(value) {
+  function krxPrice(value, down) {
     var p = Number(value);
     if (!(p > 0)) return null;
     var tick = p < 2000 ? 1 : p < 5000 ? 5 : p < 20000 ? 10 : p < 50000 ? 50 : p < 200000 ? 100 : p < 500000 ? 500 : 1000;
-    return Math.round(p / tick) * tick;
+    return (down ? Math.floor(p / tick + 1e-6) : Math.round(p / tick)) * tick;
   }
   // Only chart fills use this palette; semantic number/line colors remain unchanged.
   function chartFill(up, ohlc) {

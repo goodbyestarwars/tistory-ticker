@@ -442,9 +442,10 @@
     LEADER_SW_STOP_3: '주도주 칸 손절(-3%)', LEADER_SW_TRAIL: '주도주 칸 매도(+8% 뒤 고점 -8%)', LEADER_SW_TAKE_30: '주도주 칸 익절(+30%)', LEADER_SW_MAX_HOLD: '주도주 칸 매도(최대 10거래일)',
     SWING_STOP_10: '스윙 손절(-10%)', SWING_MA60: '스윙 매도(60일선 이탈)', SWING_MAX_HOLD: '스윙 매도(최대 250거래일)',
     SIDE_ENTRY: '역배열 끝 옆배열 돌파 진입', SIDE_STOP_10: '옆배열 돌파 손절(-10%)', SIDE_TAKE_15: '옆배열 돌파 익절(+15%)', SIDE_MAX_HOLD: '옆배열 돌파 매도(최대 40거래일)',
-    BOTTOM_ENTRY: '바닥 반전 진입', BOTTOM_STOP_20: '바닥 반전 손절(-20%)', BOTTOM_TAKE_20: '바닥 반전 익절(+20%)', BOTTOM_MAX_HOLD: '바닥 반전 매도(최대 10거래일)' };
+    BOTTOM_ENTRY: '바닥 반전 진입', BOTTOM_STOP_20: '바닥 반전 손절(-20%)', BOTTOM_TAKE_20: '바닥 반전 익절(+20%)', BOTTOM_MAX_HOLD: '바닥 반전 매도(최대 10거래일)',
+    EVENING_ENTRY: '저녁 지정가 매수', EVENING_NEXT_OPEN: '저녁 눌림 종가배팅 매도(다음 날 시가)', EVENING_STOP_7: '순환매 저녁 눌림 손절(-7%)', EVENING_TRAIL_7: '순환매 저녁 눌림 매도(+10% 뒤 고점 -7%)', EVENING_MAX_HOLD: '순환매 저녁 눌림 매도(5거래일)' };
   var ACT_STATE = { ACK: '접수됨 · 체결 확인 전', FILLED: '체결', UNKNOWN: '확인 필요', SENT: '전송됨' };
-  var SCANNER_LABEL = { pullback: '눌림목', maCloudBreakout: '구름대 돌파', doubleBottom: '쌍바닥', invHeadShoulders: '역헤드앤숄더', quietLeaderPullback: '주도주 조용한 눌림', revSideBreakout: '역배열 끝 옆배열 돌파', bottomTurn: '바닥 반전' };
+  var SCANNER_LABEL = { pullback: '눌림목', maCloudBreakout: '구름대 돌파', doubleBottom: '쌍바닥', invHeadShoulders: '역헤드앤숄더', quietLeaderPullback: '주도주 조용한 눌림', revSideBreakout: '역배열 끝 옆배열 돌파', bottomTurn: '바닥 반전', themeRotation: '순환매 저녁 눌림', eveningDip: '저녁 눌림 종가배팅' };
   var ORDERS_FIRST = 30;
   var reviewDay = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
   var orderDay = reviewDay;

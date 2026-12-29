@@ -102,6 +102,7 @@ import realtime_quotes
 import toss_ws_hub
 import theme_flow
 import theme_rotation_scan
+import evening_track
 import money_picks
 import volume_profile_collector
 import scan_forward
@@ -3509,6 +3510,12 @@ def _start_daily_scan_warmer():
                     _daily_scan_response_cache.pop('pattern_scan', None)
             except Exception:
                 logging.getLogger('main').exception('순환매 저녁 눌림 계산 실패: 2분 뒤 재시도')
+            try:
+                # 2026-12-29 저녁 검색기 두 개의 날짜별 후보·결과. 분봉 조회는 저녁장이 끝난 뒤에만 몇 종목씩 한다.
+                if evening_track.refresh_due():
+                    _daily_scan_response_cache.pop('pattern_scan', None)
+            except Exception:
+                logging.getLogger('main').exception('저녁 검색기 결과 기록 실패')
             _warm_daily_scan_responses()
             try:
                 earnings_calendar.refresh_due()
@@ -3616,6 +3623,8 @@ def _build_pattern_scan():
         'volumeBreakoutScannedAt': data.get('volumeBreakoutScannedAt'),
         # 2026-12-29 순환매 저녁 눌림: 장 마감 직후 따로 계산해 기준일·시각이 일봉 스캔과 다르다(관찰 전용).
         'themeRotation': theme_rotation_scan.load(),
+        # 2026-12-29: 저녁 검색기 두 개의 날짜별 후보와 실제 결과 집계(주문 없음).
+        'eveningTrack': evening_track.summary(),
         # 2026-10-15: 각도기·공파산은 일봉 배치가 끝난 뒤 직렬 실행돼 완료 시각이 다르다.
         'angleMomentumScannedAt': data.get('angleMomentumScannedAt'),
         'gongpasanScannedAt': data.get('gongpasanScannedAt'),
