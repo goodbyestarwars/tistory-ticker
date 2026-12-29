@@ -107,7 +107,7 @@ class PublicScanRouteTests(unittest.TestCase):
 
     def test_pattern_scan_matches_the_gas_shape(self):
         data = self.route_data(main.pattern_scan_result)
-        self.assertEqual(sorted(data), ['angleMomentumBacktest', 'angleMomentumScannedAt', 'firstPullbackBreakoutReady', 'gongpasanBacktest',
+        self.assertEqual(sorted(data), ['angleMomentumBacktest', 'angleMomentumScannedAt', 'eveningTrack', 'firstPullbackBreakoutReady', 'gongpasanBacktest',
                                         'gongpasanScannedAt', 'gongpasanStages', 'longTermFilter', 'patterns',
                                         'pullbackScanned', 'pullbackScannedAt', 'scanned', 'scannedAt',
                                         'shapeSelection', 'themeRotation', 'universe', 'volumeBreakoutScannedAt'])
