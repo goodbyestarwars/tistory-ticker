@@ -1,0 +1,41 @@
+'use strict';
+// 거래량 5일·20일 평균 범례 누르기(마우스·키보드)와 종목분석 이동평균선 필터(2026-12-29)
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const slice = (source, from, to) => { const i = source.indexOf(from), j = source.indexOf(to, i); assert.ok(i >= 0 && j > i, from); return source.slice(i, j); };
+const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+
+const core = read('js/chart-core.js'), search = read('js/stock-search.js'), flow = read('js/foreign-flow.js');
+const a = { state: { lineHighlight: {} }, ratioPercent: () => '50%', compactVolume: String };
+a.global = { NineChartCore: a };
+vm.createContext(a);
+vm.runInContext(slice(core, '  function wireLineLegend(', '  // ---- 일목균형표(전환'), a);
+vm.runInContext(slice(search, '  function lineEntries(', '  // 예전 단기·장기 묶음과'), a);
+const series = () => ({ width: 1, options() { return { lineWidth: this.width }; }, applyOptions(o) { this.width = o.lineWidth; } });
+const pane = { ma5: { series: series(), points: [{ value: 10 }] }, ma20: { series: series(), points: [{ value: 20 }] } };
+const html = a.volumeAverageLegendHtml(pane, 5);
+assert.match(html, /data-line-key="volma5" role="button" tabindex="0"/);
+assert.match(html, /20일평균 20/);
+assert.equal(a.volumeAverageLegendHtml({ ma5: null, ma20: { points: [] } }, 5), '', '평균이 없으면 항목도 없다');
+const on = {}, item = { classList: { toggle() {} }, attrs: { 'data-line-key': 'volma5' }, getAttribute(k) { return this.attrs[k]; }, setAttribute(k, v) { this.attrs[k] = v; }, closest() { return this; } };
+const legend = { addEventListener(n, f) { on[n] = f; }, contains: () => true, querySelectorAll: () => [item] };
+a.wireLineHighlight(a.volumeAverageLines(pane), legend);
+on.click({ target: item });
+assert.deepEqual([pane.ma5.series.width, pane.ma20.series.width, item.attrs['aria-pressed']], [3.5, 1, 'true']);
+let prevented = 0;
+on.keydown({ key: ' ', target: item, preventDefault() { prevented++; } });
+assert.deepEqual([pane.ma5.series.width, prevented, item.attrs['aria-pressed']], [1, 1, 'false']);
+on.keydown({ key: 'Tab', target: item, preventDefault() { prevented++; } });
+assert.equal(prevented, 1);
+
+const f = { flowRowCache: { x: [{ maOrder: null }] } };
+vm.createContext(f);
+vm.runInContext(slice(flow, '  var FLOW_FILTERS = [', '  function flowSelectHtml('), f);
+assert.equal(f.flowFilterReady(f.FLOW_FILTERS[0]), false, '서버 값이 오기 전에는 고를 수 없다');
+f.flowRowCache.x.push({ maOrder: 'mixed' });
+assert.equal(f.flowFilterReady(f.FLOW_FILTERS[0]), true);
+const rows = ['up', 'down', 'mixed', null].map((maOrder) => ({ maOrder }));
+const count = (v) => { f.flowFilters.ma = v; return rows.filter(f.matchesFlowFilters).map((r) => r.maOrder); };
+assert.deepEqual(count('all').length, 4);
+assert.deepEqual(count('up'), ['up']);
+assert.deepEqual(count('down'), ['down'], '자료 부족은 역배열이 아니다');
+console.log('volume average highlight and moving-average filter checks passed');

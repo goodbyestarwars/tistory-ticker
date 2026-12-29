@@ -1758,6 +1758,21 @@
     return { volume: volume, ma20: ma20, ma5: ma5, setMultiples: setMultiples, updateData: updateData, destroy: destroy };
   }
 
+  // ---- 범례를 눌러 선을 굵게: 마우스·터치·키보드 공통 연결(2026-12-29) ----
+  // 굵기 상태와 적용은 각 화면이 소유한다. 범례 내용이 다시 그려져도 위임이라 계속 동작한다.
+  function wireLineLegend(el, onToggle) {
+    if (!el) return;
+    function toggle(event) {
+      var hit = event.target && event.target.closest ? event.target.closest('[data-line-key]') : null;
+      if (hit && el.contains(hit)) { onToggle(hit.getAttribute('data-line-key')); return true; }
+      return false;
+    }
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', function (event) {
+      if ((event.key === 'Enter' || event.key === ' ') && !event.repeat && toggle(event)) event.preventDefault();
+    });
+  }
+
   // ---- 일목균형표(전환 9·기준 26·선행B 52, 26봉 선행) ----
   function futureBarTimes(lastDate, timeframe, count) {
     var out = [], d = new Date(lastDate + 'T00:00:00Z'), originalDay = d.getUTCDate();
@@ -2525,7 +2540,7 @@
     movingAveragePoints: movingAveragePoints, bollingerPoints: bollingerPoints, addBollingerBands: addBollingerBands, waveBandPoints: waveBandPoints, addWaveBand: addWaveBand, waveBandLegend: waveBandLegend, waveBandParts: waveBandParts, setWaveBandParts: setWaveBandParts, waveBandDetail: waveBandDetail,
     STUDY_PALETTES: STUDY_PALETTES, studyPalette: studyPalette, setStudyPalette: setStudyPalette, studyPaletteDetail: studyPaletteDetail, installVerticalPan: installVerticalPan, chartDate: chartDate, compactVolume: compactVolume,
     candleOptions: candleOptions, addCandles: addCandles, installCandleStyle: installCandleStyle, bindVolumeStyle: bindVolumeStyle,
-    addMovingAverageLine: addMovingAverageLine, addVolumePane: addVolumePane,
+    addMovingAverageLine: addMovingAverageLine, addVolumePane: addVolumePane, wireLineLegend: wireLineLegend,
     futureBarTimes: futureBarTimes, rollingMidpoint: rollingMidpoint, ichimokuCloudPoints: ichimokuCloudPoints, createCloudPrimitive: createCloudPrimitive,
     priceText: priceText, mergeOptions: mergeOptions,
     volumeSpikeMultiples: volumeSpikeMultiples, accumulationBars: accumulationBars, accumulationMarkers: accumulationMarkers, accumulationSummary: accumulationSummary, accumulationLegendHtml: accumulationLegendHtml, volumeMultiples: volumeMultiples, trendStates: trendStates, trendSummary: trendSummary, trendMarkers: trendMarkers, trendLegendHtml: trendLegendHtml, setTrendMarkers: setTrendMarkers, TREND: TREND, attachAccumulationTooltip: attachAccumulationTooltip, setAccumulationMarkers: setAccumulationMarkers, ACCUMULATION: ACCUMULATION

@@ -1,3 +1,9 @@
+## 2026-12-29 거래량 평균선 강조와 종목분석 이동평균선 필터
+- 목적: 사용자 지시. 거래량 범례의 5일평균·20일평균을 누르면 선을 굵게, 종목분석 목록에서 정배열·역배열만 골라 보기.
+- 변경: `js/chart-core.js`(범례 누르기 공통 연결 `wireLineLegend`), `js/stock-search.js`·`css/stock-search.css`(종목·미국·코인·지수 차트의 거래량 범례, 가격 이동평균선과 같은 방식·같은 저장, 키보드 Enter·Space), `js/foreign-flow.js`·`css/foreign-flow.css`(필터 목록 `FLOW_FILTERS`, 종목 수·0건 안내), `scripts/cloud-vm/chart_flow_scan.py`(기존 스캔 행에 `maOrder` 한 칸, 추가 조회 없음), 차트 엔진 주소 버전 5곳.
+- 기준: 종목분석 상세 '① 이동평균 상태'와 같은 5·20·60일 종가 평균(정배열 5>20>60, 역배열 5≤20≤60). 60봉 미만·지연·오류 종목은 값 없음으로 '전체'에만 남긴다. 상세 설명문이 224일선까지 쓴다고 잘못 적혀 있어 계산에 맞게 고쳤다.
+- 검증: 새 시험 `test/test_volume_ma_highlight.js`, 스캔 시험 6개·목록 행 시험 8개 통과, 전체 JS 시험과 `test_ui_ia.py`의 실패 목록이 변경 전과 같음. 운영 화면에 새 코드를 넣어 PC·375px·라이트/다크, 분봉 자동 갱신 뒤 강조·범위 유지, 지수 차트 확인.
+- 배포: 화면은 master → Pages. 서버 값은 평일 20:00 이후 자동 반영 뒤 20:10 정기 스캔부터 들어오며, 그 전에는 필터가 잠기고 안내가 보인다. 후보 선정·주문 변경 없음.
 ## 2026-12-29 저녁 검색기 두 개의 날짜별 후보와 실제 결과 저장
 - 목적: 사용자 지시("쌓이게 해", "실제 매매랑 똑같아"). 하루마다 덮어쓰던 후보를 남기고, 그 저녁 지정가에 체결됐는지와 규칙대로 판 결과를 실제 분봉으로 채운다. 가상 계좌는 없다.
 - 변경: `scripts/cloud-vm/evening_track.py` 신설, `main.py`(기존 예열 스레드에서 호출, `/pattern-scan`의 `eveningTrack`), `system_health.py`, `js/pattern-scan.js`·`css/pattern-scan.css`(체결·미체결·평균과 날짜별 결과), `js/scanner-terminal.js`(저녁 눌림 요약 줄의 빈 손절 값 정정), `js/skin-shell.js`(호가 내림 옵션), `js/auto-trader.js`·`autotrader_control.py`(저녁 매수·매도 이름, 장부 MBUY를 매수로 표시), 시험 2개 추가, 대장 SCN-20261229-EVENING-TRACK.

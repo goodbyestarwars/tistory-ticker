@@ -2092,8 +2092,8 @@ class UiInformationArchitectureTest(unittest.TestCase):
         self.assertNotIn("localization: { priceFormatter:", source)
         # 2026-11-01 낡은 단언 제거(assertIn): movingAveragePoints(bars, 'volume', 20) - 이후 변경으로 코드가 바뀌어 현행과 불일치
         self.assertIn("ratioPercent(latestVolume, latestVolumeMa)", source)
-        self.assertIn("5일평균 ' + compactVolume(latestVolumeMa5)", source)
-        self.assertIn("20일평균 ' + compactVolume(latestVolumeMa)", source)
+        self.assertIn("'일평균 ' + compactVolume(average)", source)
+        self.assertIn("['volma20', 20, volumePane.ma20, 'ss-volume-ma-value']", source)
         self.assertIn("function ratioPercent(value, basis)", source)
         self.assertIn("querySelectorAll('.ss-volume-study-label, .ss-price-study-label, .ss-lwc-pane-labels, .ss-ichimoku-cloud, .ss-sr-zones')", source)
         self.assertIn("paneLabels.style.visibility = 'hidden'", source)

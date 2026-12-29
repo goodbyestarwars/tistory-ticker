@@ -66,10 +66,19 @@ class ChartFlowScanTest(unittest.TestCase):
         self.assertEqual(row['chartFlow']['key'],'uptrend')
         self.assertEqual(row['risk'],{'state':'주의'})
         self.assertEqual(row['midWave'],'상승 추세')
+        self.assertEqual(row['maOrder'],'up')
+        self.assertIsNone(after['swingScan']['flowGroups']['data_stale'][0]['maOrder'])
         for key in self.original:
             if key != 'swingScan':self.assertEqual(after[key],self.original[key])
         for key in ('modelVersion','candidates','regimeCounts','eventCounts'):
             self.assertEqual(after['swingScan'][key],self.original['swingScan'][key])
+
+    def test_ma_order_matches_detail_screen_and_never_guesses(self):
+        bars = lambda closes: [{'close': c} for c in closes]
+        self.assertEqual(scan.ma_order(bars(range(100, 160))), 'up')
+        self.assertEqual(scan.ma_order(bars(range(160, 100, -1))), 'down')
+        self.assertEqual(scan.ma_order(bars([200] * 20 + [100] * 30 + [130] * 10)), 'mixed')
+        self.assertIsNone(scan.ma_order(bars(range(160, 101, -1))))  # 59봉: 역배열로 넣지 않는다
 
     def test_etf_is_left_out_of_every_group(self):
         with patch.object(rescan_patterns,'load_universe_metadata',return_value=({'000001':'시험ETF'}, {'시험ETF'})):
