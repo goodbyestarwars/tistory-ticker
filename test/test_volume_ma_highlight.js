@@ -27,15 +27,17 @@ assert.deepEqual([pane.ma5.series.width, prevented, item.attrs['aria-pressed']],
 on.keydown({ key: 'Tab', target: item, preventDefault() { prevented++; } });
 assert.equal(prevented, 1);
 
-const f = { flowRowCache: { x: [{ maOrder: null }] } };
+const f = { flowRowCache: { x: [{ maAlign: null }] } };
 vm.createContext(f);
 vm.runInContext(slice(flow, '  var FLOW_FILTERS = [', '  function flowSelectHtml('), f);
 assert.equal(f.flowFilterReady(f.FLOW_FILTERS[0]), false, '서버 값이 오기 전에는 고를 수 없다');
-f.flowRowCache.x.push({ maOrder: 'mixed' });
+f.flowRowCache.x.push({ maAlign: 'mixed' });
 assert.equal(f.flowFilterReady(f.FLOW_FILTERS[0]), true);
-const rows = ['up', 'down', 'mixed', null].map((maOrder) => ({ maOrder }));
-const count = (v) => { f.flowFilters.ma = v; return rows.filter(f.matchesFlowFilters).map((r) => r.maOrder); };
-assert.deepEqual(count('all').length, 4);
-assert.deepEqual(count('up'), ['up']);
-assert.deepEqual(count('down'), ['down'], '자료 부족은 역배열이 아니다');
+const rows = ['up60', 'up112', 'down60', 'down112', 'mixed', null].map((maAlign) => ({ maAlign }));
+const count = (v) => { f.flowFilters.ma = v; return rows.filter(f.matchesFlowFilters).map((r) => r.maAlign); };
+assert.deepEqual(count('all').length, 6);
+assert.deepEqual(count('up60'), ['up60', 'up112'], '60일까지는 112일까지를 포함한다');
+assert.deepEqual(count('up112'), ['up112']);
+assert.deepEqual(count('down60'), ['down60', 'down112'], '자료 부족은 역배열이 아니다');
+assert.deepEqual(count('down112'), ['down112']);
 console.log('volume average highlight and moving-average filter checks passed');

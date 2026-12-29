@@ -24,21 +24,22 @@ DATA_KEYS = ('inactive', 'short_history', 'data_stale', 'data_error')
 KEYS = FLOW_KEYS + DATA_KEYS
 
 
-MA_ORDER_PERIODS = (5, 20, 60, 112, 224)
+MA_ALIGN_PERIODS = (5, 20, 60, 112)
 
 
-def ma_order(daily):
-    """5·20·60·112·224일 종가 평균이 모두 차례로 놓였는지 본다(종목분석 이동평균선 필터 전용).
-    상세 '① 이동평균 상태' 점수는 5·20·60일만 쓰므로 기준이 다르다. 224봉이 안 되거나
-    종가가 빠진 종목은 역배열로 넣지 않고 None(자료 부족)이다."""
-    closes = [row.get('close') for row in daily[-MA_ORDER_PERIODS[-1]:]]
-    if len(closes) < MA_ORDER_PERIODS[-1] or not all(closes):
+def ma_align(daily):
+    """5·20·60(·112)일 종가 평균이 어디까지 차례로 놓였는지 본다(종목분석 이동평균선 필터 전용).
+    'up60'/'down60'은 60일까지만, 'up112'/'down112'는 112일까지 성립, 나머지는 'mixed'.
+    112봉이 안 되면 60일까지만 판정하고, 60봉이 안 되거나 종가가 빠지면 None(자료 부족)이다."""
+    closes = [row.get('close') for row in daily[-MA_ALIGN_PERIODS[-1]:]]
+    if len(closes) < 60 or not all(closes):
         return None
-    averages = [sum(closes[-n:]) / n for n in MA_ORDER_PERIODS]
-    pairs = list(zip(averages, averages[1:]))
-    if all(short > long for short, long in pairs):
-        return 'up'
-    return 'down' if all(short < long for short, long in pairs) else 'mixed'
+    averages = [sum(closes[-n:]) / n for n in MA_ALIGN_PERIODS if len(closes) >= n]
+    gaps = [short - long for short, long in zip(averages, averages[1:])]
+    for name, sign in (('up', 1), ('down', -1)):
+        if all(gap * sign > 0 for gap in gaps[:2]):
+            return name + ('112' if len(gaps) > 2 and gaps[2] * sign > 0 else '60')
+    return 'mixed'
 
 
 def refresh():
@@ -88,7 +89,7 @@ def refresh():
                     previous = daily[-2]['close'] if valid and len(daily) > 1 else None
                     quotes[code] = dict(existing.get(code) or {}, code=code, name=names.get(code, code),
                                         marketCapEok=caps.get(code),
-                                        maOrder=ma_order(stored) if valid and daily[-1]['date'] == basis else None,
+                                        maAlign=ma_align(daily) if valid and daily[-1]['date'] == basis else None,
                                         price=last.get('close'), volume=last.get('volume'), asOf=last.get('date'),
                                         tradingValue=last['close'] * last['volume'] if valid else None,
                                         changeRate=(last['close'] / previous - 1) * 100 if previous else None,

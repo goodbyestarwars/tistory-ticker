@@ -252,15 +252,23 @@
   // 목록 필터. 새 필터는 여기에 한 줄 추가하면 선택칸·종목 수·0건 안내에 함께 걸린다(2026-12-29).
   // row 값은 서버 스캔(chart_flow_scan.py)이 넣는다. 값이 없는 종목(자료 부족)은 '전체'에만 남는다.
   var FLOW_FILTERS = [
-    { key: 'ma', label: '이동평균선', field: 'maOrder', note: '이동평균선은 5·20·60·112·224일 종가 평균 기준(정배열 5일 > 20일 > 60일 > 112일 > 224일, 역배열은 반대)',
-      options: [{ key: 'all', label: '전체' }, { key: 'up', label: '정배열' }, { key: 'down', label: '역배열' }] }
+    { key: 'ma', label: '이동평균선', field: 'maAlign', note: '이동평균선은 종가 평균 기준(60일까지 정배열 5일 > 20일 > 60일, 112일까지는 60일 > 112일도 성립, 역배열은 반대). 60일까지에는 112일까지인 종목도 들어갑니다',
+      // values: 이 선택에 함께 들어가는 서버 값. 60일까지는 112일까지를 포함한다.
+      options: [{ key: 'all', label: '전체' },
+        { key: 'up60', label: '정배열 60일까지', values: ['up60', 'up112'] }, { key: 'up112', label: '정배열 112일까지' },
+        { key: 'down60', label: '역배열 60일까지', values: ['down60', 'down112'] }, { key: 'down112', label: '역배열 112일까지' }] }
   ];
   var flowFilters = { ma: 'all' };
   function flowFilterReady(filter) {
     return Object.keys(flowRowCache).some(function (key) { return flowRowCache[key].some(function (row) { return row[filter.field] != null; }); });
   }
   function matchesFlowFilters(row) {
-    return FLOW_FILTERS.every(function (filter) { var value = flowFilters[filter.key]; return value === 'all' || row[filter.field] === value; });
+    return FLOW_FILTERS.every(function (filter) {
+      var value = flowFilters[filter.key];
+      if (value === 'all') return true;
+      var option = filter.options.find(function (item) { return item.key === value; });
+      return (option && option.values || [value]).indexOf(row[filter.field]) >= 0;
+    });
   }
   function flowSelectHtml(label, attrs, options, selected) {
     return '<label>' + label + '<select class="ff-explore-sort"' + attrs + '>' + options.map(function (item) {
@@ -410,7 +418,7 @@
       volume: finiteNumber(row.volume),
       volumeAvg20: finiteNumber(row.volumeAvg20),
       marketCapEok: finiteNumber(row.marketCapEok),
-      maOrder: row.maOrder || null,
+      maAlign: row.maAlign || null,
       swings: row.chartFlow && row.chartFlow.swings ? parseSwings(row.chartFlow.swings) : null,
       bigWave: row.bigWave || waves.big && waves.big.label || '데이터 부족',
       midWave: row.midWave || waves.mid && waves.mid.label || '데이터 부족',
