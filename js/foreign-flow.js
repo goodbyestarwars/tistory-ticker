@@ -592,10 +592,11 @@
   }
 
   // 2026-12-30 사용자 요청: 같은 업종에서 최근 80일 그래프가 닮은 종목을 묶는다(흐름 이름이 달라도 모양으로 본다).
-  // 2026-12-30 "똑같을 필요는 없고 대충 형태만 비슷해도": 앞뒤 한 점(약 3일)씩 평균해 잔물결을 지운 큰 형태끼리 비교하고,
-  // 27점 평균 차이 18 이하(아무 두 종목의 15%)를 닮음으로 본다. 대표 종목과 닮은 종목이 3개 이상·업종의 30% 이상이고,
-  // 시장 전체에도 흔한 모양이라 우연히 모일 확률이 1% 미만일 때만 묶음으로 보여 준다. 매매 신호가 아니다.
-  var SHAPE_GAP = 18, SHAPE_CHANCE = .01;
+  // 앞뒤 한 점(약 3일)씩 평균해 잔물결은 지운다. 전체 평균만 보면 마지막 급등처럼 한 구간이 전혀 다른 종목도 섞여
+  // ("너무 틀리다, 기준을 좁혀", 2026-12-30) 전체 평균 차이 12 이하·최근 20일 평균 차이 14 이하·가장 벌어진 곳 40 이하를
+  // 모두 만족해야 닮음이다(아무 두 종목의 약 2%). 닮은 종목이 대표까지 3개 이상·업종의 20% 이상이고,
+  // 시장 전체에 흔한 모양이라 우연히 모일 확률이 1% 미만일 때만 보여 준다. 매매 신호가 아니다.
+  var SHAPE_GAP = 12, SHAPE_RECENT = 14, SHAPE_WORST = 40, SHAPE_CHANCE = .01;
   function shapeCurve(row) {
     var c = swingCurve(row).map(function (v, i, all) { var near = all.slice(Math.max(0, i - 1), i + 2); return near.reduce(function (a, b) { return a + b; }, 0) / near.length; });
     var low = Math.min.apply(null, c), span = Math.max.apply(null, c) - low || 1;
@@ -608,9 +609,14 @@
     var curves = rows.map(shapeCurve), by = {};
     rows.forEach(function (row, i) { (by[row.industry] = by[row.industry] || []).push(i); });
     function close(a, b) {
-      var s = 0, x = curves[a], y = curves[b];
-      for (var k = 0; k <= 26; k++) { s += Math.abs(x[k] - y[k]); if (s > SHAPE_GAP * 27) return false; }
-      return true;
+      var sum = 0, recent = 0, x = curves[a], y = curves[b];
+      for (var k = 0; k <= 26; k++) {
+        var g = Math.abs(x[k] - y[k]);
+        sum += g;
+        if (k >= 20) recent += g;
+        if (g > SHAPE_WORST || sum > SHAPE_GAP * 27) return false;
+      }
+      return recent <= SHAPE_RECENT * 7;
     }
     function chance(n, k, p) {
       var sum = 0, c = Math.pow(1 - p, n);
@@ -623,7 +629,7 @@
       // 대표는 닮은 종목 수가 아니라 '우연으로 보기 가장 어려운' 종목이다(흔한 모양일수록 불리).
       list.forEach(function (i) {
         var near = list.filter(function (j) { return i === j || close(i, j); });
-        if (near.length < 3 || near.length / list.length < .3) return;
+        if (near.length < 3 || near.length / list.length < .2) return;
         var market = 0;
         for (var m = 0; m < rows.length; m++) if (m !== i && close(i, m)) market++;
         var odds = chance(list.length - 1, near.length - 1, Math.min(.99, Math.max(.002, market / rows.length)));
@@ -663,7 +669,7 @@
     }).join('');
     var active = groups.filter(function (g) { return g.name === activeShape; })[0];
     var detail = active ? renderIndustryRows(active.rows, active.name + ' 닮은 종목') : groups.length ? '<div class="ff-flow-empty">묶음을 선택하면 종목별 그래프와 현재 위치를 볼 수 있습니다.</div>' : '';
-    return '<section class="ff-industry-view"><div class="ff-section-head"><div><h2>같은 모양 업종 · ' + groups.length + '곳</h2><p>같은 업종에서 최근 80일 그래프의 큰 형태가 비슷한 종목이 3개 이상 모인 곳입니다. 여러 종목의 그래프를 겹쳐 그렸고, 진한 선이 대표 종목입니다. 매수 신호가 아닙니다.</p></div>' + junkToggle() + '</div>'
+    return '<section class="ff-industry-view"><div class="ff-section-head"><div><h2>같은 모양 업종 · ' + groups.length + '곳</h2><p>같은 업종에서 최근 80일 그래프가 처음부터 최근까지 비슷한 종목이 3개 이상 모인 곳입니다. 여러 종목의 그래프를 겹쳐 그렸고, 진한 선이 대표 종목입니다. 매수 신호가 아닙니다.</p></div>' + junkToggle() + '</div>'
       + (groups.length ? '<div class="ff-industry-grid ff-shape-grid">' + cards + '</div>' : '<div class="ff-flow-empty">지금은 같은 모양으로 모인 업종이 없습니다.</div>') + '</section>' + detail;
   }
 
@@ -861,6 +867,12 @@
       var targetHeight = Math.max(560, Math.ceil(naturalHeight));
       layout.style.setProperty('--ff-sig-panel-height', targetHeight + 'px');
     });
+  }
+
+  // 2026-12-30 사용자 요청: 목록에서 종목을 누르면 새 창으로 연다. 목록은 그대로 남는다. 새 창이 막히면 이 화면에서 연다.
+  function openStockWindow(container, code, name) {
+    var opened = global.open(stockUrl(code, name), '_blank');
+    if (opened) opened.opener = null; else openFullDetail(container, code, name);
   }
 
   // 요약 패널의 "상세 보기"를 누르면 그제서야 기존 검색창 흐름(⑤ 상세 영역)을 실행한다.
@@ -1202,7 +1214,7 @@
       }
       var flowRow = e.target.closest ? e.target.closest('.ff-flow-row') : null;
       if (flowRow) {
-        openFullDetail(container, flowRow.getAttribute('data-flow-code'), flowRow.getAttribute('data-flow-name'));
+        openStockWindow(container, flowRow.getAttribute('data-flow-code'), flowRow.getAttribute('data-flow-name'));
         return;
       }
       var badge = e.target.closest ? e.target.closest('.ff-badge-clickable') : null;
@@ -1212,7 +1224,7 @@
       }
       var detailLink = e.target.closest ? e.target.closest('[data-open-detail]') : null;
       if (detailLink) {
-        openFullDetail(container, detailLink.getAttribute('data-open-detail'), detailLink.getAttribute('data-open-detail-name'));
+        openStockWindow(container, detailLink.getAttribute('data-open-detail'), detailLink.getAttribute('data-open-detail-name'));
       }
     });
 

@@ -25,6 +25,19 @@ assert.equal(groups[0],g,'가장 뚜렷한 묶음이 맨 앞');
 assert(!groups.some(x=>x.name==='둘업종'||x.name==='지주회사'));
 assert(groups.length<=3,'무작위 업종 60곳에서는 거의 생기지 않는다: '+groups.length);
 assert.equal(JSON.stringify(rows),before,'입력을 바꾸지 않는다');
+// 끝에서만 급등한 종목은 전체 평균이 가까워도 넣지 않는다
+const jump=[[0,60,0],[15,100,1],[44,2,0],[62,30,1],[74,12,0],[79,95,2]],calm=()=>[[0,60,0],[15,100,1],[44,2,0],[62,30,1],[74,12,0],[79,15+rnd()*4,2]];
+const tail=rows.filter(r=>/^업종/.test(r.industry));
+for(const n of ['가','나','다','라'])tail.push(row(n,'끝모양',calm()));
+tail.push(row('급등','끝모양',jump));
+assert.deepEqual([...s.shapeGroups(tail).find(x=>x.name==='끝모양').rows].map(r=>r.name),['라','다','나','가']);
+// 목록에서 종목을 누르면 새 창, 막히면 이 화면
+const w={opened:[],inline:[],stockUrl:(c,n)=>'/page/stock?code='+c+'&name='+n,openFullDetail:(b,c)=>w.inline.push(c)};
+w.global={open:(u,t)=>(w.opened.push([u,t]),w.win)};vm.createContext(w);
+vm.runInContext(source.slice(source.indexOf('  function openStockWindow('),source.indexOf('  // 요약 패널의')),w);
+w.win={opener:1};w.openStockWindow(null,'001440','대한전선');
+assert.deepEqual([w.opened[0][1],w.win.opener,w.inline.length],['_blank',null,0]);
+w.win=null;w.openStockWindow(null,'001440','대한전선');assert.deepEqual([...w.inline],['001440']);
 // 시장 전체가 같은 모양이면 업종 특징이 아니다
 const same=[];for(let k=0;k<20;k++)for(let i=0;i<5;i++)same.push(row('같음'+k+i,'같은업종'+k,wire()));
 assert.equal(s.shapeGroups(same).length,0);
