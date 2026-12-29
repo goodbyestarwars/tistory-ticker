@@ -759,6 +759,73 @@ def fetch_domestic_member(token, appkey, appsecret, code, market='J'):
     return output if isinstance(output, dict) else {}
 
 
+def fetch_foreign_member_trades(token, appkey, appsecret, code='', market='A'):
+    """회원사 실시간 매매동향(틱), TR FHPST04320000 - 외국계 거래원의 매매를 시각순으로 최대 100건.
+
+    code를 주면 그 종목만, 비우면 시장 전체(market: A 전체, K 코스피, Q 코스닥)다. 회원사 99999는 외국계 전체.
+    연속조회(tr_cont=N)는 같은 100건을 다시 준다(2026-12-30 실측). 화면용 정리는 foreign_member_trades()가 한다.
+    """
+    return _get_domestic_quote(
+        token, appkey, appsecret,
+        '/uapi/domestic-stock/v1/quotations/frgnmem-trade-trend',
+        'FHPST04320000',
+        {
+            'FID_COND_SCR_DIV_CODE': '20432',
+            'FID_COND_MRKT_DIV_CODE': 'J',
+            'FID_INPUT_ISCD': code,
+            'FID_INPUT_ISCD_2': '99999',
+            'FID_MRKT_CLS_CODE': '' if code else market,
+            'FID_VOL_CNT': '',
+        },
+    )
+
+
+def foreign_member_trades(data, code_by_name=None, code=None):
+    """FHPST04320000 응답 → {'rows': [...], 'total': {...}|None}.
+
+    응답에는 종목코드가 없어 이름으로 찾고, 못 찾으면 None이다. qty는 매수 +, 매도 -.
+    순매수금액도 없어 '거래원 누적순매수 × 그때 체결가'로 추정한다(amountEst). 빈 값은 0이 아니라 None이다.
+    """
+    data = data if isinstance(data, dict) else {}
+    names = code_by_name or {}
+    rows = []
+    for item in data.get('output2') or []:
+        if not isinstance(item, dict):
+            continue
+        clock = str(item.get('bsop_hour') or '').strip()
+        name = str(item.get('hts_kor_isnm') or '').strip()
+        qty = _member_int(item.get('cntg_vol'))
+        if len(clock) != 6 or not clock.isdigit() or not name or not qty:
+            continue
+        price = _member_int(item.get('stck_prpr')) or None
+        diff = _member_int(item.get('prdy_vrss'))
+        if diff is not None:
+            # 부호 코드: 1 상한 2 상승 3 보합 4 하한 5 하락
+            diff = -abs(diff) if str(item.get('prdy_vrss_sign') or '').strip() in ('4', '5') else abs(diff)
+        base = price - diff if price is not None and diff is not None else None
+        net = _member_int(item.get('acml_ntby_qty'))
+        rows.append({
+            'time': '%s:%s:%s' % (clock[:2], clock[2:4], clock[4:]),
+            'code': code or names.get(name),
+            'name': name,
+            'member': str(item.get('mbcr_name') or '').strip() or None,
+            'qty': qty,
+            'price': price,
+            'rate': round(diff * 100.0 / base, 2) if base else None,
+            'memberNet': net,
+            'foreignNet': _member_int(item.get('glob_ntby_qty')),
+            'amountEst': net * price if net is not None and price is not None else None,
+        })
+    total = data.get('output1')
+    total = total[0] if isinstance(total, list) and total else total
+    if code and isinstance(total, dict) and total:
+        sell, buy = _member_int(total.get('total_seln_qty')), _member_int(total.get('total_shnu_qty'))
+        total = {'sellQty': sell, 'buyQty': buy, 'netQty': buy - sell if buy is not None and sell is not None else None}
+    else:
+        total = None
+    return {'rows': rows, 'total': total}
+
+
 def member_ranking_kiwoom(res):
     """키움 ka10002(주식거래원요청) 응답 → member_ranking과 같은 모양.
 

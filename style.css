@@ -7159,7 +7159,7 @@ html.dark body#tt-body-index .home-editorial-page .home-scoreboard-list .home-di
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  body#tt-body-index .home-editorial-page .home-realtime-board .hrt-head-actions {
+  body#tt-body-index .home-editorial-page .home-realtime-board:not([data-hrt-active="foreign"], [data-hrt-active="vi"]) .hrt-head-actions {
     display: flex !important;
     min-width: 0;
     align-items: flex-end;

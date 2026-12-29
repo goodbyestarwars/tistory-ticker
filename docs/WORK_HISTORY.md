@@ -1,3 +1,11 @@
+## 2026-12-30 홈 종목판에 외국계 매매·VI 발동
+- 목적: 사용자 지시(HTS 외국계 거래원 매매 화면과 VI 알림을 홈 한국증시에).
+- 변경: 서버 `/foreign-trades`(`main.py`, `kis_client.py`, 관리자 전용 `access_policy.py`), `js/home-trade-feeds.js`·`css/home-trade-feeds.css` 신설, `js/home-realtime-table.js` 탭 2개, `js/skin-main.js`(모듈 로드, 기존 VI 응답을 이벤트로 공유), `style.css`(모바일에서 두 탭은 ETF 단추 숨김).
+- 새 모듈 이유: 종목판은 순위표라 열·정렬·실시간 체결이 달라 표를 따로 그린다. VI는 새로 조회하지 않는다.
+- 자료: KIS 회원사 실시간 매매동향(FHPST04320000), 한 번에 최근 100건, 이어받기 안 됨. 종목코드가 없어 이름으로 찾고, 순매수금액은 누적순매수 × 체결가로 추정한다. 화면을 볼 때만 장중 10초·장 밖 10분 캐시로 조회.
+- 검증: `test/test_foreign_trades.py`, `test/test_home_trade_feeds.js` 신설, 관련 기존 시험은 master와 실패 목록 동일. 12/29 실자료로 리노공업이 HTS 화면(15:30:18 28주, 누적 +15,655)과 일치. PC·375px·라이트·다크 확인.
+- 미확인: 새 VI 알림은 만든 자료로만 봤다. 실제 발동은 장중에 확인해야 한다. 배포: master → Pages·VM.
+
 ## 2026-12-30 대화방 글 종단간 암호화
 - 목적: 사용자 지시. 회사 프록시가 TLS를 풀어 봐도 대화방 본문은 암호문만 보이게 한다.
 - 변경: `js/discussion-crypto.js` 신설(PBKDF2-SHA256 60만 회, AES-GCM 256, 글마다 새 IV), `js/stock-discussion.js`(암호 입력 창, 전송 전 암호화, 표시 때 복호화, 새로고침 없이 목록 갱신), `css/stock-discussion.css`. `skin.html`은 바꾸지 않았다.

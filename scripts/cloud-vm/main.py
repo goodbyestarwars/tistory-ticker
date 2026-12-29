@@ -5779,6 +5779,70 @@ def stock_members_endpoint(request: Request, code: str = Path(..., min_length=6,
     return envelope(data)
 
 
+_FOREIGN_TRADES_ACTIVE_TTL = 10
+_FOREIGN_TRADES_IDLE_TTL = 10 * 60
+_foreign_trades_cache = OrderedDict()  # (code, market) -> {'t':.., 'ttl':.., 'data':..}
+_foreign_trades_lock = threading.Lock()
+
+
+def _foreign_trades_date(rows, now_kst):
+    """응답에 날짜가 없어 가장 늦은 체결시각으로 거래일을 정한다. 휴장일이거나 그 시각이 아직 안 왔으면 직전 거래일이다."""
+    if not rows:
+        return None
+    latest = max(row['time'] for row in rows)
+    if market_clock.is_kr_trading_day(now_kst) and latest <= now_kst.strftime('%H:%M:%S'):
+        return now_kst.strftime('%Y-%m-%d')
+    return market_clock.prev_kr_trading_day(now_kst.date()).isoformat()
+
+
+@app.get('/foreign-trades')
+def foreign_trades_endpoint(request: Request, code: str = Query('', max_length=6), market: str = Query('all')):
+    """홈 종목판 '외국계 매매'(2026-12-30) - KIS 회원사 실시간 매매동향(FHPST04320000).
+
+    code가 없으면 시장 전체(all/kospi/kosdaq), 있으면 그 종목의 최근 100건. 화면을 보고 있을 때만 부르며
+    같은 조건은 장중 10초·장 밖 10분 동안 한 번만 조회한다(수집 주체를 새로 두지 않는다).
+    """
+    _check_rate_limit('foreign_trades', request, max_per_window=30)
+    code = code.strip().upper()
+    market_code = {'all': 'A', 'kospi': 'K', 'kosdaq': 'Q'}.get(market)
+    if market_code is None or (code and not re.fullmatch(r'[0-9A-Z]{6}', code)):
+        raise HTTPException(status_code=400, detail='종목코드 또는 시장 구분이 올바르지 않습니다.')
+    key = (code, '' if code else market)
+    with _foreign_trades_lock:
+        cached = _foreign_trades_cache.get(key)
+        if cached is not None and time.time() - cached['t'] < cached['ttl']:
+            return envelope(cached['data'])
+        kis_appkey = os.environ.get('KIS_APPKEY', '').strip()
+        kis_appsecret = os.environ.get('KIS_APPSECRET', '').strip()
+        if not kis_appkey or not kis_appsecret:
+            raise HTTPException(status_code=503, detail='외국계 매매 조회 공급자가 설정되지 않았습니다.')
+        names = industry_classification.listed_names()
+        try:
+            token = kis_client.get_token(kis_appkey, kis_appsecret)
+            raw = kis_client.fetch_foreign_member_trades(token, kis_appkey, kis_appsecret, code, market_code)
+        except Exception as e:
+            raise _upstream_http_exception('외국계 매매를 불러오지 못했습니다.', e) from e
+        parsed = kis_client.foreign_member_trades(raw, {name: c for c, name in names.items()}, code or None)
+        now_kst = datetime.now(timezone(timedelta(hours=9)))
+        data = {
+            'code': code or None,
+            'name': names.get(code) if code else None,
+            'market': None if code else market,
+            'date': _foreign_trades_date(parsed['rows'], now_kst),
+            'rows': parsed['rows'],
+            'total': parsed['total'],
+            'asOf': now_kst.strftime('%Y-%m-%d %H:%M:%S'),
+            'source': '한국투자증권 회원사 실시간 매매동향',
+        }
+        _foreign_trades_cache[key] = {
+            't': time.time(), 'data': data,
+            'ttl': _FOREIGN_TRADES_ACTIVE_TTL if market_clock.kr_market_active(now_kst) else _FOREIGN_TRADES_IDLE_TTL,
+        }
+        _foreign_trades_cache.move_to_end(key)
+        _evict_lru(_foreign_trades_cache, 100)
+    return envelope(data)
+
+
 @app.get('/investor-trend')
 def investor_trend_endpoint(period: str = Query('week'), market: str = Query('kospi')):
     """메인 페이지 "투자자별 매매 동향" 위젯(작업지시서 #4 + UI개선 지시서 2026-07-21) - 시장별
