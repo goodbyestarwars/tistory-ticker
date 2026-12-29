@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(__file__))
-from ninepay_signal_client import SignalFeedUnavailable, valid_signals, fetch_signals, URL
+from ninepay_signal_client import SignalFeedUnavailable, valid_signals, fetch_signals, signed_request, URL
 
 
 NOW = datetime(2026, 10, 19, 0, 30, tzinfo=timezone.utc).timestamp()
@@ -41,13 +41,26 @@ class SignalClientTests(unittest.TestCase):
     def test_dedicated_endpoint_keeps_timeout_and_http_status_without_response_body(self):
         seen = []
         def unavailable(url, timeout):
-            seen.append((url, timeout))
-            raise HTTPError(url, 502, 'sensitive upstream detail', {}, None)
+            seen.append((url.full_url, timeout))
+            raise HTTPError(url.full_url, 502, 'sensitive upstream detail', {}, None)
         with self.assertRaises(SignalFeedUnavailable) as raised:
             fetch_signals(now=NOW, opener=unavailable)
         self.assertEqual(seen, [('https://goodbyestar.cloud/health/9pay', 2)])
         self.assertEqual(str(raised.exception), 'HTTPError')
         self.assertEqual(raised.exception.http_status, 502)
+
+    def test_signature_matches_server_verifier_and_stays_on_our_server(self):
+        from unittest import mock
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts' / 'cloud-vm'))
+        import autotrader_control as control
+        key = 'k' * 40
+        request = signed_request(secret=key)
+        with mock.patch.dict(os.environ, {'AUTOTRADER_CONTROL_SECRET': key}):
+            control.verify_agent(request.get_header('X-ts'), request.get_header('X-sig'), b'GET /health/9pay')
+            with self.assertRaises(control.ControlError):
+                control.verify_agent(request.get_header('X-ts'), request.get_header('X-sig'), b'GET /pattern-scan')
+        self.assertIsNone(signed_request('https://example.invalid/health/9pay', secret=key).get_header('X-sig'))
+        self.assertIsNone(signed_request(secret='short').get_header('X-sig'))
 
     def test_recovery_cannot_replay_stale_saved_signals(self):
         stale = payload()

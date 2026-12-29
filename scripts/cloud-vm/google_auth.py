@@ -8,6 +8,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import secrets
@@ -16,6 +17,10 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+import snapshot_io
+
+REVOKED_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'session_revocations_state.json')
 
 
 class GoogleAuthError(RuntimeError):
@@ -66,6 +71,44 @@ class BrowserLoginBridge:
             return session
 
 
+class RevokedSessions:
+    """로그아웃한 세션 목록. 쿠키 원문 대신 해시와 만료 시각만 저장하고, 만료된 항목은 지운다."""
+
+    def __init__(self):
+        self._items = None
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def _key(encoded):
+        return hashlib.sha256(encoded.encode('ascii')).hexdigest()
+
+    def _load(self):
+        if self._items is None:
+            try:
+                with open(REVOKED_PATH, encoding='utf-8') as stream:
+                    self._items = {str(k): int(v) for k, v in json.load(stream).items()}
+            except FileNotFoundError:
+                self._items = {}
+            except (OSError, ValueError, TypeError, AttributeError):
+                logging.getLogger('main').exception('session revocation list unreadable')
+                self._items = {}
+        return self._items
+
+    def add(self, encoded, expires):
+        with self._lock:
+            now = int(time.time())
+            self._items = {k: v for k, v in self._load().items() if v > now}
+            self._items[self._key(encoded)] = int(expires)
+            try:
+                snapshot_io.atomic_json(REVOKED_PATH, self._items)
+            except OSError:   # 저장하지 못해도 재시작 전까지는 메모리에서 막는다.
+                logging.getLogger('main').exception('session revocation save failed')
+
+    def __contains__(self, encoded):
+        with self._lock:
+            return self._key(encoded) in self._load()
+
+
 def _b64url_decode(value):
     padding = '=' * (-len(value) % 4)
     return base64.urlsafe_b64decode((value + padding).encode('ascii'))
@@ -101,6 +144,7 @@ class GoogleAuthService:
     def __init__(self):
         self._jwks = None
         self._jwks_expires_at = 0
+        self._revoked = RevokedSessions()
 
     @property
     def client_id(self):
@@ -199,6 +243,12 @@ class GoogleAuthService:
         ).digest()
         return encoded + '.' + _b64url_encode(signature)
 
+    def revoke_session(self, value):
+        """유효한 세션만 남은 기간 동안 거부 목록에 올린다. 위조·만료 값은 저장하지 않는다."""
+        payload = self.read_session(value)
+        if payload:
+            self._revoked.add(value.split('.', 1)[0], payload['exp'])
+
     def read_session(self, value):
         if not value or not self.session_secret:
             return None
@@ -220,6 +270,8 @@ class GoogleAuthService:
             if payload.get('provider', 'google') != 'google' or session_provider(payload) != 'google':
                 return None
             if not payload.get('email'):
+                return None
+            if encoded in self._revoked:
                 return None
             return payload
         except (ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeError):
