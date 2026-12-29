@@ -43,7 +43,7 @@
       news: { path: '/pages/main-news', title: '주요 뉴스', eyebrow: '9PAY MARKET NEWS' },
       index: { path: '/pages/kospi-futures', title: '시장지표', eyebrow: '9PAY MARKET INDICATORS', heading: '파도를 보지 말고, 조류를 보아라' } } },
     stock: { base: 'top', views: {
-      top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '국내 주요종목', eyebrow: '9PAY STOCK SECTORS', heading: '별을 보려면, 별자리를 읽어라' },
+      top: { path: '/page/market-temp', query: { view: 'stocks' }, title: '주요섹터 및 종목', eyebrow: '9PAY STOCK SECTORS', heading: '별을 보려면, 별자리를 읽어라' },
       analysis: { path: '/page/foreign-flow', title: '종목분석', eyebrow: '9PAY STOCK ANALYSIS', heading: '발자국을 읽으면, 갈 길이 보인다' },
       scanner: { path: '/page/pattern-scan', title: '검색기', eyebrow: '9PAY STOCK SCANNER', heading: '그물코가 촘촘해야, 월척이 남는다' },
       strategy: { path: '/page/strategy-search', title: '전략검색', eyebrow: '9PAY STOCK STRATEGY', heading: '물때를 알아야, 그물을 던진다' },

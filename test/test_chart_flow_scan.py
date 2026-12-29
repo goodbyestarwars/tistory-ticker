@@ -28,12 +28,12 @@ class ChartFlowScanTest(unittest.TestCase):
         self.basis = completed.date().isoformat()
         c = sqlite3.connect(self.db)
         c.execute('CREATE TABLE daily_prices(code TEXT,date TEXT,open REAL,high REAL,low REAL,close REAL,volume REAL)')
-        start = completed.date() - timedelta(days=159)
+        start = completed.date() - timedelta(days=239)
         for code in ('000001', '000002'):
-            for i in range(160):
+            for i in range(240):
                 price = 100 + i
                 date = (start + timedelta(days=i)).isoformat()
-                if code == '000002' and i == 159:
+                if code == '000002' and i == 239:
                     continue
                 c.execute('INSERT INTO daily_prices VALUES (?,?,?,?,?,?,?)', (code,date,price,price+1,price-1,price,1000))
         c.commit();c.close()
@@ -73,12 +73,15 @@ class ChartFlowScanTest(unittest.TestCase):
         for key in ('modelVersion','candidates','regimeCounts','eventCounts'):
             self.assertEqual(after['swingScan'][key],self.original['swingScan'][key])
 
-    def test_ma_order_matches_detail_screen_and_never_guesses(self):
+    def test_ma_order_needs_all_five_averages_and_never_guesses(self):
         bars = lambda closes: [{'close': c} for c in closes]
-        self.assertEqual(scan.ma_order(bars(range(100, 160))), 'up')
-        self.assertEqual(scan.ma_order(bars(range(160, 100, -1))), 'down')
-        self.assertEqual(scan.ma_order(bars([200] * 20 + [100] * 30 + [130] * 10)), 'mixed')
-        self.assertIsNone(scan.ma_order(bars(range(160, 101, -1))))  # 59봉: 역배열로 넣지 않는다
+        self.assertEqual(scan.ma_order(bars(range(100, 324))), 'up')
+        self.assertEqual(scan.ma_order(bars(range(324, 100, -1))), 'down')
+        # 5·20·60일은 정배열이어도 112·224일선 아래면 정배열이 아니다.
+        self.assertEqual(scan.ma_order(bars([1000] * 164 + list(range(100, 160)))), 'mixed')
+        self.assertEqual(scan.ma_order(bars([100] * 224)), 'mixed')  # 모두 같은 값은 어느 쪽도 아니다
+        self.assertIsNone(scan.ma_order(bars(range(324, 101, -1))))  # 223봉: 역배열로 넣지 않는다
+        self.assertIsNone(scan.ma_order(bars([None] + list(range(100, 323)))))
 
     def test_etf_is_left_out_of_every_group(self):
         with patch.object(rescan_patterns,'load_universe_metadata',return_value=({'000001':'시험ETF'}, {'시험ETF'})):

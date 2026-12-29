@@ -252,7 +252,7 @@
   // 목록 필터. 새 필터는 여기에 한 줄 추가하면 선택칸·종목 수·0건 안내에 함께 걸린다(2026-12-29).
   // row 값은 서버 스캔(chart_flow_scan.py)이 넣는다. 값이 없는 종목(자료 부족)은 '전체'에만 남는다.
   var FLOW_FILTERS = [
-    { key: 'ma', label: '이동평균선', field: 'maOrder', note: '이동평균선은 5·20·60일 종가 평균 기준(정배열 5일 > 20일 > 60일, 역배열은 반대)',
+    { key: 'ma', label: '이동평균선', field: 'maOrder', note: '이동평균선은 5·20·60·112·224일 종가 평균 기준(정배열 5일 > 20일 > 60일 > 112일 > 224일, 역배열은 반대)',
       options: [{ key: 'all', label: '전체' }, { key: 'up', label: '정배열' }, { key: 'down', label: '역배열' }] }
   ];
   var flowFilters = { ma: 'all' };
