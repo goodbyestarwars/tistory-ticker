@@ -1,3 +1,7 @@
+## 2026-12-29 일회성 작업 실패를 서버 오류로 표시하지 않음
+- 목적: 사용자 지시("고쳐줘"). 임시 스크립트 한 번 실패(`run-u36904.service`)로 관제 화면의 API 서버가 '오류'가 됐다.
+- 변경: `scripts/cloud-vm/server_report.py` `judge()`. `systemd-run`이 이름 없이 만든 작업의 실패는 상태를 올리지 않고 '참고' 문구로만 남긴다. 이름 있는 서비스 실패는 그대로 '오류'다. 보고 원자료(`failedUnits`)는 그대로 저장한다.
+- 검증: `test/test_server_report.py`. 배포: master → VM 자동 배포.
 ## 2026-12-29 색상 설정 저장 막대 고정 해제
 - 목적: 사용자 지적(저장 막대가 "창을 따라 다녀"). 스크롤할 때 붓 자국을 가렸다.
 - 변경: `css/color-settings.css` `.cs-bar`의 sticky와 모바일 bottom 보정 제거. 막대는 색상표 맨 아래 제자리에 있다. `js/skin-main.js`는 CSS 주소 버전만 변경.

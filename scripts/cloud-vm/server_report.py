@@ -7,6 +7,7 @@ Oracle API는 token이 맞는 보고만 허용 필드를 골라 저장한다.
 import hmac
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -24,6 +25,8 @@ FOLDERS = ('/tmp', '/var/tmp', '/var/log', '/var/cache', '/var/backups', '/var/l
 OLD_TMP_SEC = 7 * 86400
 STALE_SEC = 3 * 3600
 LOCAL_TTL_SEC = 600
+# systemd-run이 이름 없이 만든 일회성 작업(run-u36904.service 등). 운영 서비스가 아니라 상태를 올리지 않는다.
+ONE_OFF_UNIT = re.compile(r'run-(u\d+|p\d+-i\d+|r[0-9a-f]{32})\.(service|scope)')
 _local = {'at': 0.0, 'data': None}
 
 
@@ -171,8 +174,11 @@ def judge(data, now):
     if now - (data.get('receivedAt') or data.get('at') or 0) > STALE_SEC:
         return '멈춤', ['3시간 넘게 보고가 없습니다']
     notes = []
-    if data.get('failedUnits'):
-        notes.append('실패한 서비스: ' + ', '.join(data['failedUnits']))
+    failed = data.get('failedUnits') or []
+    one_off = [name for name in failed if ONE_OFF_UNIT.fullmatch(name)]
+    failed = [name for name in failed if name not in one_off]
+    if failed:
+        notes.append('실패한 서비스: ' + ', '.join(failed))
     total, free = data.get('diskTotal'), data.get('diskFree')
     if total and free is not None and (total - free) / total >= 0.85:
         notes.append('디스크 85% 이상')
@@ -181,7 +187,9 @@ def judge(data, now):
         notes.append('가용 메모리 10% 미만')
     if data.get('rebootRequired'):
         notes.append('재부팅 필요')
-    state = '오류' if data.get('failedUnits') else '주의' if notes else '정상'
+    state = '오류' if failed else '주의' if notes else '정상'
+    if one_off:
+        notes.append('참고: 일회성 작업 실패 %d건' % len(one_off))
     return state, notes
 
 

@@ -34,6 +34,15 @@ class ServerReportTests(unittest.TestCase):
         self.assertEqual(server_report.judge(dict(REPORT, receivedAt=0), 20000)[0], '멈춤')
         self.assertEqual(server_report.judge(dict(REPORT, failedUnits=['a.service']), 1100)[0], '오류')
 
+    def test_one_off_failure_is_not_an_error(self):
+        one_off = ['run-u36904.service', 'run-p12-i34.service', 'run-r' + 'a' * 32 + '.service']
+        state, notes = server_report.judge(dict(REPORT, failedUnits=one_off), 1100)
+        self.assertEqual((state, notes), ('정상', ['참고: 일회성 작업 실패 3건']))
+        self.assertEqual(server_report.judge(dict(REPORT, failedUnits=one_off, rebootRequired=True), 1100)[0], '주의')
+        state, notes = server_report.judge(dict(REPORT, failedUnits=one_off + ['kiwoom-api.service']), 1100)
+        self.assertEqual((state, notes[0]), ('오류', '실패한 서비스: kiwoom-api.service'))
+        self.assertEqual(server_report.judge(dict(REPORT, failedUnits=['run-upload.service']), 1100)[0], '오류')
+
 
 if __name__ == '__main__':
     unittest.main()
