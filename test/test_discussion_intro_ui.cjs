@@ -9,7 +9,7 @@ await p.goto('about:blank');await p.setViewportSize({width,height:844});await p.
 await p.addStyleTag({path:'css/stock-discussion.css'});
 await p.exposeFunction('introRequest',async opts=>{if(opts.fetchOptions.method==='PUT'){if(writeFail)throw Error('denied');const body=JSON.parse(opts.fetchOptions.body);assert.equal(body.revision,data.revision);data={revision:data.revision+1,content:body.content};}return {data};}).catch(()=>{});
 await p.evaluate(role=>{window.T={config:{ROLE:'owner'}};window.NineAccess={ready:Promise.resolve(),isAdmin:()=>role==='admin'};window.NineHttp={json:(u,o)=>window.introRequest(o)};window.NineUI={escapeHtml:s=>String(s).replaceAll('<','&lt;')};},role);
-await p.addScriptTag({path:'js/stock-discussion.js'});
+await p.addScriptTag({path:'js/stock-discussion.js'});await p.evaluate(()=>document.querySelector('.discussion-key-dialog')?.close());
 await p.waitForTimeout(80);
 }
 for(const role of ['guest','member']){await mount(role);assert.equal(await p.locator('.discussion-intro-edit').isVisible(),false);}
