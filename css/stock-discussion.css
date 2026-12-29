@@ -515,3 +515,14 @@ html .discussion-terminal .discussion-terminal-welcome { padding-block-start: 5r
   .market-discussion .discussion-stockbar .discussion-stock-btn { order: 2; }
 }
 @media (max-width: 350px) { .discussion-terminal .discussion-top-actions button { padding-inline: .25em; font-size: 12px; } }
+
+/* 대화 암호: 머리줄의 상태와 입력 창. 색은 대화방 토큰을 그대로 쓴다. */
+.discussion-key { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .75em; }
+.discussion-key-dialog { position: fixed; inset: 0; box-sizing: border-box; width: min(30rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 1.25rem; overflow: auto; border: 1px solid var(--discussion-terminal-line); background: var(--discussion-terminal-bg); color: var(--discussion-terminal-ink); }
+.discussion-key-dialog::backdrop { background: var(--discussion-terminal-bg); opacity: .75; }
+.discussion-key-dialog h2 { margin: 0 0 .75rem; color: var(--discussion-terminal-accent); font: inherit; font-weight: 700; }
+.discussion-key-dialog p { margin: 0 0 1rem; }
+.discussion-key-dialog label { display: block; margin-bottom: .4rem; color: var(--discussion-terminal-accent); }
+.discussion-key-dialog input { box-sizing: border-box; width: 100%; min-height: 44px; padding: .4em .65em; border: 1px solid var(--discussion-input-line); border-radius: 0; background: transparent; color: var(--discussion-input-text); font: inherit; font-size: 16px; -webkit-text-security: disc; }
+.discussion-key-dialog .discussion-key-status { min-height: 1.55em; margin: .6rem 0; color: var(--discussion-terminal-accent); }
+.discussion-key-actions { display: flex; justify-content: flex-end; gap: .5rem; }

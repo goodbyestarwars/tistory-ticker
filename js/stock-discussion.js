@@ -129,16 +129,31 @@
   }
   var tagPattern = /^\s*\[([0-9][0-9A-Z]{5}|US:[A-Z][A-Z0-9.\-^=]{0,11})\]\s*/;
   var entryRooms = new Map();
-  entries.forEach(function (entry) {
+  function readRoom(entry) {
     var body = entry.querySelector('.discussion-item-body');
     var tag = body && body.textContent.match(tagPattern);
     entryRooms.set(entry, tag ? tag[1] : '');
     if (tag && body.firstChild && body.firstChild.nodeType === 3) {
       body.firstChild.data = body.firstChild.data.replace(tagPattern, '');
     }
-  });
+  }
+  entries.forEach(readRoom);
+  var messages = [];
+  function collectMessages() {
+    messages = entries.filter(function (entry) {
+      /* 블로그 주인(guest_admin)의 공개 글도 일반 글과 같이 보여 준다. 비밀글은 계속 제외한다. */
+      return (entry.classList.contains('guest_general') || entry.classList.contains('guest_admin')) &&
+        !entry.matches('.guest_secret, .secret, [class*="secret"], [data-secret="true"]');
+    }).map(function (entry) {
+      return {
+        entry: entry,
+        date: entry.querySelector('.discussion-item-head .date'),
+        name: entry.querySelector('.discussion-item-head .name'),
+        body: entry.querySelector('.discussion-item-body')
+      };
+    }).filter(function (message) { return message.date && message.name && message.body; });
+  }
   var activeCode = '';
-  var returnRoomKey = '9pay.discussion.returnRoom';
   var guestSessionKey = '9pay.discussion.guest';
   var renderClassic = function () {};
   // The stock quote feed is manager-only. Never open /ws/quotes for public visitors.
@@ -366,11 +381,23 @@
     if (window.NineAccess) window.NineAccess.ready.then(sync);
     else window.addEventListener('nineaccess:ready', sync, { once: true });
   }
-  function deleteFailure(text) {
+  function userError(text) {
     var error = new Error(text);
     error.userMessage = text;
     return error;
   }
+  function readPage(url, options) {
+    return fetch(url, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, options)).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.text();
+    });
+  }
+  function sha256(text) {
+    var sha = new window.jsSHA('SHA-256', 'TEXT');
+    sha.update(text);
+    return sha.getHash('HEX');
+  }
+  function passwordHash(password) { return sha256(window.md5(encodeURIComponent(password))); }
   /* 티스토리 방명록 삭제 창(/comment/manage)과 같은 요청을 보내고, 목록에서 실제로 사라졌는지 다시 읽어 확인한다. */
   function deleteMessage(entry) {
     /* 글 번호와 페이지 값은 티스토리가 원본 삭제 링크에 넣어 준 것을 쓴다(페이지 값이 없으면 412로 거절한다). */
@@ -378,37 +405,200 @@
       return /deleteGuestbookComment\((\d+),\s*(\d+)\)/.exec(link.getAttribute('onclick') || '');
     }).find(Boolean);
     var id = native && native[1], writtenPage = native && native[2];
-    if (!id) return Promise.reject(deleteFailure('글 번호를 찾지 못해 삭제하지 못했습니다.'));
-    function read(url, options) {
-      return fetch(url, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, options)).then(function (response) {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.text();
-      });
-    }
-    return read('/comment/manage/' + id + '?guestbookWrittenPage=' + writtenPage).then(function (html) {
+    if (!id) return Promise.reject(userError('글 번호를 찾지 못해 삭제하지 못했습니다.'));
+    return readPage('/comment/manage/' + id + '?guestbookWrittenPage=' + writtenPage).then(function (html) {
       function flag(name) { return new RegExp(name + '\\s*:\\s*true').test(html); }
       var needsPassword = flag('needDeletePassword');
       if (flag('permissionDenied') || (needsPassword && (!identity || entry.classList.contains('guest_admin')))) {
-        throw deleteFailure('티스토리 계정으로 쓴 글입니다. 티스토리에 로그인한 뒤 삭제해 주세요.');
+        throw userError('티스토리 계정으로 쓴 글입니다. 티스토리에 로그인한 뒤 삭제해 주세요.');
       }
       var body = new URLSearchParams({ commentId: id, mode: 'delete', password: '', migPassword: '', guestbookWrittenPage: writtenPage });
       if (needsPassword) {
-        var hash = function (text) {
-          var sha = new window.jsSHA('SHA-256', 'TEXT');
-          sha.update(text);
-          return sha.getHash('HEX');
-        };
-        body.set('password', hash(window.md5(encodeURIComponent(identity.password))));
-        body.set('migPassword', hash(identity.password));
+        body.set('password', passwordHash(identity.password));
+        body.set('migPassword', sha256(identity.password));
       }
-      return read('/comment/delete/' + id, { method: 'POST', body: body });
+      return readPage('/comment/delete/' + id, { method: 'POST', body: body });
     }).then(function () {
-      return read('/guestbook');
+      return readPage('/guestbook');
     }).then(function (html) {
       if (new DOMParser().parseFromString(html, 'text/html').getElementById('comment' + id)) {
-        throw deleteFailure('티스토리가 삭제를 받아들이지 않았습니다. 이 계정으로 쓴 글인지 확인해 주세요.');
+        throw userError('티스토리가 삭제를 받아들이지 않았습니다. 이 계정으로 쓴 글인지 확인해 주세요.');
       }
     });
+  }
+
+  /* 종단간 암호화(js/discussion-crypto.js). 키와 풀린 글은 이 변수에만 두고 저장하지 않으므로 새로고침하면 암호를 다시 넣는다.
+     숨기지 못하는 것: 접속 시각·글 길이·글쓴이 이름·종목방 태그. 암호문은 공개 방명록에 그대로 보이고, 암호를 잃으면 복구할 수 없다. */
+  var secure = (function () {
+    var marker = /^\s*enc:v1:/, failedText = '🔒 (복호화 실패)';
+    var key = null, turn = 0, opened = new Map(), dialog = null, label = null, button = null;
+    var library = window.NineDiscussionCrypto ? Promise.resolve(window.NineDiscussionCrypto) : new Promise(function (done, fail) {
+      var script = document.createElement('script');
+      script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/discussion-crypto.js';
+      script.onload = function () { done(window.NineDiscussionCrypto); };
+      script.onerror = function () { fail(new Error('crypto')); };
+      document.head.appendChild(script);
+    });
+    library = library.then(function (lib) {
+      if (!lib || !lib.available) throw new Error('crypto');
+      return lib;
+    });
+    library.catch(function () { sync('암호화 기능을 불러오지 못해 글을 보낼 수 없습니다. 새로고침해 주세요.'); });
+
+    function results() { return Array.from(opened.values()); }
+    function mismatch() { var all = results(); return all.length > 0 && all.every(function (text) { return text === null; }); }
+    function sync(problem) {
+      if (!label) return;
+      var failed = results().filter(function (text) { return text === null; }).length;
+      label.textContent = problem || (!key ? '🔒 암호 입력 전' : failed ? '🔒 이 암호로 풀리지 않는 글 ' + failed + '개' : '암호화 대화 중');
+      button.textContent = key ? '[ 암호 다시 입력 ]' : '[ 암호 입력 ]';
+    }
+    /* 화면에 있는 암호문을 지금 키로 푼다. 푸는 사이 키가 바뀌면 이전 결과는 버린다. */
+    function open() {
+      var request = turn, current = key;
+      if (!current) { sync(); return Promise.resolve(); }
+      return library.then(function (lib) {
+        return Promise.all(messages.map(function (message) {
+          var token = lib.parse(messageText(message.body));
+          if (!token || opened.has(token)) return null;
+          return lib.decrypt(current, token).catch(function () { return null; }).then(function (text) {
+            if (request === turn) opened.set(token, text);
+          });
+        }));
+      }).then(function () {
+        if (request !== turn) return;
+        sync();
+        renderClassic();
+      });
+    }
+    function view(text) {
+      if (!marker.test(text)) return text;
+      if (!key) return '🔒 암호를 입력하면 보입니다.';
+      var token = text.trim().replace(/\s+/g, '');
+      if (!opened.has(token)) return '🔒';
+      var plain = opened.get(token);
+      return plain === null ? failedText : plain;
+    }
+    function ask(reason) {
+      if (dialog) return;
+      dialog = addText(root.querySelector('.discussion-terminal') || root, 'dialog', 'discussion-key-dialog', '');
+      dialog.setAttribute('aria-labelledby', 'discussionKeyTitle');
+      dialog.innerHTML = '<form><h2 id="discussionKeyTitle">대화 암호 입력</h2>' +
+        '<p>글은 이 암호로 잠겨 저장됩니다. 암호는 저장하지 않으며, 새로고침하면 다시 입력합니다. 잃어버리면 글을 되살릴 수 없습니다.</p>' +
+        '<label for="discussionKeyInput">&gt; 암호</label>' +
+        /* password 칸은 브라우저가 저장을 권하고 한글 입력도 막아서 글자만 가린 일반 칸을 쓴다. */
+        '<input id="discussionKeyInput" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>' +
+        '<p class="discussion-key-status" role="status" aria-live="polite"></p>' +
+        '<div class="discussion-key-actions"><button type="button">[ 닫기 ]</button><button type="submit">[ 확인 ]</button></div></form>';
+      var form = dialog.querySelector('form'), field = dialog.querySelector('input'), status = dialog.querySelector('[role="status"]');
+      var submit = dialog.querySelector('[type="submit"]'), busy = false;
+      status.textContent = reason || '';
+      dialog.querySelector('[type="button"]').addEventListener('click', function () { dialog.close(); });
+      dialog.addEventListener('close', function () { field.value = ''; dialog.remove(); dialog = null; });
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (busy || !field.value) return;
+        var box = dialog;
+        busy = submit.disabled = true;
+        status.textContent = '확인 중…';
+        library.then(function (lib) { return lib.deriveKey(field.value); }).then(function (value) {
+          if (dialog !== box) return; /* 확인 중에 닫았다 */
+          key = value; turn += 1; opened.clear();
+          return open().then(function () {
+            if (dialog !== box) return;
+            if (!mismatch()) { box.close(); return; }
+            field.value = '';
+            status.textContent = '암호가 맞지 않습니다. 다시 입력하세요.';
+            field.focus();
+          });
+        }).catch(function () { status.textContent = '암호를 확인하지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.'; })
+          .then(function () { busy = submit.disabled = false; });
+      });
+      dialog.showModal();
+      field.focus();
+    }
+    function setup(toolbar) {
+      var box = addText(toolbar, 'div', 'discussion-key', '');
+      label = addText(box, 'span', '', '');
+      label.setAttribute('role', 'status');
+      button = addText(box, 'button', '', '');
+      button.type = 'button';
+      button.addEventListener('click', function () { ask(); });
+      sync();
+    }
+    /* 보낼 글을 암호문으로 바꾼다. 키가 없거나 한도를 넘으면 거부하므로 평문이 나가는 길은 없다. */
+    function seal(text, tag, limit) {
+      if (!key) { ask('암호를 먼저 입력하세요'); return Promise.reject(userError('')); }
+      if (mismatch() && !window.confirm('화면의 암호 글이 이 암호로 풀리지 않습니다. 그래도 이 암호로 보낼까요?')) return Promise.reject(userError(''));
+      var current = key;
+      return library.then(function (lib) {
+        var total = tag.length + lib.encryptedLength(text);
+        if (total > limit) {
+          throw userError('암호화하면 ' + total.toLocaleString() + '자가 되어 한 글 한도 ' + limit.toLocaleString() + '자를 넘습니다. 한글은 약 230자까지 보낼 수 있으니 나눠서 보내 주세요.');
+        }
+        return lib.encrypt(current, text);
+      }).then(function (token) { return tag + token; });
+    }
+    return { setup: setup, ask: ask, open: open, view: view, seal: seal };
+  }());
+
+  /* 목록만 새로 읽는다. 페이지를 다시 열면 메모리의 키가 사라진다. */
+  function reloadEntries() {
+    return readPage('/guestbook').then(function (html) {
+      var page = new DOMParser().parseFromString(html, 'text/html');
+      if (!page.querySelector('[data-market-discussion]')) throw new Error('guestbook');
+      var fresh = Array.from(page.querySelectorAll('[data-discussion-entry]')).map(function (entry) { return document.importNode(entry, true); });
+      var list = root.querySelector('.discussion-list ol');
+      if (list) list.replaceChildren.apply(list, fresh);
+      entries = fresh;
+      entryRooms.clear();
+      entries.forEach(readRoom);
+      collectMessages();
+      applyFilter(activeCode, false);
+      return secure.open();
+    });
+  }
+  /* 티스토리 addComment()와 같은 요청을 직접 보낸다. 원본 함수는 입력 칸의 평문을 읽고 페이지를 새로 열기 때문에 쓰지 않는다. */
+  var sending = false;
+  function sendMessage(submit, textarea) {
+    var text = textarea.value.trim(), typed = text.match(tagPattern), code = activeCode;
+    /* 직접 적은 방 태그도 종목방 글로 인정한다. */
+    if (typed && (!code || typed[1] === code)) { code = typed[1]; text = text.replace(tagPattern, ''); }
+    if (sending || !text) return;
+    var guest = root.querySelector('.discussion-guest-fields'), captcha = document.getElementById('inputCaptcha');
+    if (captcha && !captcha.value) { window.alert('그림문자를 입력해 주세요.'); return; }
+    var form = textarea.closest('form'), draft = textarea.value, sealed = '';
+    sending = submit.disabled = true;
+    secure.seal(text, code ? '[' + code + '] ' : '', 1000).then(function (value) {
+      sealed = value;
+      var body = new URLSearchParams({ key: 'tistory', comment: sealed });
+      if (captcha) body.set('captcha', captcha.value);
+      if (guest) {
+        if (!identity) throw userError('로그인 정보를 확인한 뒤 다시 보내 주세요.');
+        body.set('name', identity.name);
+        body.set('password', passwordHash(identity.password));
+        body.set('homepage', 'http://');
+      }
+      return fetch((form && form.getAttribute('action') || '/guestbook') + '?__T__=' + Date.now(), {
+        method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body: body
+      });
+    }).then(function (response) {
+      if (response.ok) return;
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        throw userError(data && data.message || '보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      });
+    }).then(function () {
+      return reloadEntries().catch(function () { throw userError('글은 보냈지만 목록을 새로 읽지 못했습니다. 다시 보내기 전에 새로고침해 확인해 주세요.'); });
+    }).then(function () {
+      var token = sealed.replace(tagPattern, '');
+      if (!messages.some(function (message) { return messageText(message.body).trim() === token; })) {
+        throw userError('보낸 글이 목록에 보이지 않습니다. 다시 보내기 전에 새로고침해 확인해 주세요.');
+      }
+      if (textarea.value === draft) textarea.value = '';
+    }).catch(function (error) {
+      var notice = error && error.userMessage;
+      if (notice !== '') window.alert(notice || '보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+    }).then(function () { sending = submit.disabled = false; });
   }
 
   // Edit these three fields to refresh the terminal intro.
@@ -666,6 +856,7 @@
     var banner = addText(toolbar, 'div', 'discussion-terminal-banner', '');
     addText(banner, 'strong', '', '9PAY PC통신  ▸  ').append(roomKind);   /* 일반방·종목 채팅은 applyFilter가 보는 방에 맞춰 적는다 */
     addText(banner, 'small', 'discussion-terminal-modem', '56K로 가느라 좀 느립니다.');
+    secure.setup(toolbar);
     /* 새로고침과 새 창은 오른쪽 위에 나란히 둔다(2026-12-27 사용자 지시). */
     var actions = addText(welcome, 'div', 'discussion-top-actions', '');
     var refresh = addText(actions, 'button', '', '[ 새로고침 ]');
@@ -712,6 +903,7 @@
       var inputArea = addText(composer, 'div', 'discussion-composer-input', '');
       inputArea.append(textarea);
       textarea.rows = 2;
+      textarea.spellcheck = false; /* 브라우저의 온라인 맞춤법 검사로 평문이 나가지 않게 한다 */
       textarea.placeholder = ' ';
       textarea.setAttribute('aria-label', '메시지');
       setupTablePaste(textarea);
@@ -729,18 +921,7 @@
         if (!event.repeat && textarea.value.trim()) submit.click();
       });
     }
-    var messages = entries.filter(function (entry) {
-      /* 블로그 주인(guest_admin)의 공개 글도 일반 글과 같이 보여 준다. 비밀글은 계속 제외한다. */
-      return (entry.classList.contains('guest_general') || entry.classList.contains('guest_admin')) &&
-        !entry.hidden && !entry.matches('.guest_secret, .secret, [class*="secret"], [data-secret="true"]');
-    }).map(function (entry) {
-      return {
-        entry: entry,
-        date: entry.querySelector('.discussion-item-head .date'),
-        name: entry.querySelector('.discussion-item-head .name'),
-        body: entry.querySelector('.discussion-item-body')
-      };
-    }).filter(function (message) { return message.date && message.name && message.body; });
+    collectMessages();
 
     renderClassic = function () {
       var visible = messages.filter(function (message) { return !message.entry.hidden; });
@@ -752,7 +933,7 @@
         addText(line, 'span', 'discussion-terminal-date', Array.from(message.date.childNodes).filter(function (node) { return node.nodeType === 3; }).map(messageText).join('').trim());
         addText(line, 'bdi', 'discussion-terminal-name', message.name.textContent.trim());
         if (!activeCode && room) addText(line, 'span', 'discussion-terminal-room', '[' + (names[room] || room) + ']');
-        appendMessage(addText(line, 'div', 'discussion-terminal-body', ''), messageText(message.body).trim());
+        appendMessage(addText(line, 'div', 'discussion-terminal-body', ''), secure.view(messageText(message.body).trim()));
         if (!ownMessage(message)) return;
         var remove = addText(line, 'button', 'discussion-terminal-delete', '삭제');
         remove.type = 'button';
@@ -760,8 +941,8 @@
           if (!window.confirm('이 글을 삭제할까요? 되돌릴 수 없습니다.')) return;
           remove.disabled = true;
           deleteMessage(message.entry).then(function () {
-            messages.splice(messages.indexOf(message), 1);
-            entries.splice(entries.indexOf(message.entry), 1);
+            messages = messages.filter(function (item) { return item !== message; });
+            entries = entries.filter(function (entry) { return entry !== message.entry; });
             message.entry.remove();
             applyFilter(activeCode, false);
           }).catch(function (error) {
@@ -860,38 +1041,22 @@
   root.addEventListener('click', function (event) {
     var submit = event.target.closest && event.target.closest('.discussion-write input[type=submit]');
     if (!submit) return;
-    if (root.querySelector('.discussion-guest-fields') && !identity) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      return;
-    }
+    /* 원본 전송(평문)은 어떤 경우에도 실행하지 않는다. */
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (root.querySelector('.discussion-guest-fields') && !identity) return;
     var textarea = root.querySelector('.discussion-write textarea');
-    if (!textarea || !textarea.value.trim()) return;
-    var code = activeCode;
-    try {
-      if (code) sessionStorage.setItem(returnRoomKey, code);
-      else sessionStorage.removeItem(returnRoomKey);
-    } catch (error) {
-      // Posting still works when browser storage is unavailable.
-    }
-    if (code && textarea.value.indexOf('[' + code + ']') !== 0) textarea.value = '[' + code + '] ' + textarea.value;
+    if (textarea) sendMessage(submit, textarea);
   }, true);
 
   var initial = new URLSearchParams(location.search).get('stock') || '';
-  var returnRoom = '';
-  try {
-    returnRoom = sessionStorage.getItem(returnRoomKey) || '';
-    sessionStorage.removeItem(returnRoomKey);
-  } catch (error) {
-    // The URL still selects the room when browser storage is unavailable.
-  }
   setupClassic();
-  var requestedRoom = initial || returnRoom;
-  var initialCode = resolve(requestedRoom);
-  applyFilter(initialCode || '', !initial && !!returnRoom && initialCode !== null);
+  var initialCode = resolve(initial);
+  applyFilter(initialCode || '', false);
+  secure.ask();
   if (initialCode === null) catalogReady.then(function () {
     if (navigation) return;
-    var code = resolve(requestedRoom);
+    var code = resolve(initial);
     if (code !== null) applyFilter(code, true);
     else if (catalogLoaded) applyFilter('', true);
   });

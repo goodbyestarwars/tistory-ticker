@@ -67,7 +67,9 @@ async function verify() {
         window.NineAccess = { ready: Promise.resolve(), isAdmin: () => false, policy: () => ({ authenticated: !window.loggedOut }) };
       });
       await page.addScriptTag({ path: path.join(__dirname, '../js/stock-search-panel.js') });
+      await page.addScriptTag({ path: path.join(__dirname, '../js/discussion-crypto.js') });
       await page.addScriptTag({ path: path.join(__dirname, '../js/stock-discussion.js') });
+      await page.locator('.discussion-key-dialog').getByRole('button', { name: '닫기' }).click(); // 암호화 흐름은 test_discussion_e2ee.cjs
     }
     await page.setViewportSize({ width: 360, height: 740 });
     await open();
@@ -122,7 +124,10 @@ async function verify() {
     await page.locator('.discussion-composer').waitFor();
     await page.getByRole('textbox', { name: '메시지' }).fill('일반방 테스트');
     await page.getByRole('button', { name: '보내기' }).click();
+    assert.match(await page.locator('.discussion-key-status').innerText(), /암호를 먼저 입력하세요/);
+    await page.locator('.discussion-key-dialog').getByRole('button', { name: '닫기' }).click();
     assert.equal(await page.getByRole('textbox', { name: '메시지' }).inputValue(), '일반방 테스트');
+    assert.equal(requests.length, 1);
     await page.getByRole('button', { name: '삼성전자' }).click();
     assert.doesNotMatch(await log.innerText(), /일반방 글/);
     assert.match(await terminal.locator('.discussion-terminal-banner strong').innerText(), /▸\s+종목 채팅$/);
@@ -159,8 +164,8 @@ async function verify() {
     await message.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true, isComposing: true });
     assert.equal(await message.inputValue(), '테스트\n');
     await message.press('Control+Enter');
-    assert.equal(await message.inputValue(), '[005930] 테스트\n');
-    assert.equal(await page.evaluate(() => sessionStorage.getItem('9pay.discussion.returnRoom')), '005930');
+    await page.locator('.discussion-key-dialog').getByRole('button', { name: '닫기' }).click();
+    assert.equal(await message.inputValue(), '테스트\n');
     assert.equal(requests.length, 1);
     page.once('dialog', dialog => dialog.dismiss());
     await page.getByRole('button', { name: '새로고침' }).click();
@@ -206,10 +211,6 @@ async function verify() {
     await page.goto('https://fixture.invalid/guestbook');
     assert.equal(await terminal.count(), 0);
     assert.equal(await page.getByRole('button', { name: '답글' }).isVisible(), true);
-    await page.evaluate(() => sessionStorage.setItem('9pay.discussion.returnRoom', '005930'));
-    await open();
-    assert.match(page.url(), /stock=005930/);
-    assert.match(await log.innerText(), /첫줄/);
   } finally {
     await browser.close();
   }
