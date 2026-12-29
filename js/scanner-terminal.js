@@ -162,7 +162,7 @@
       return '<div class="st-menu-group" role="group" aria-label="' + esc(g[1]) + '"><span class="st-menu-term">' + esc(g[1]) + '</span>' + g[2].map(function (key) {
         var n = counts && counts[key] != null ? counts[key] : null;
         return '<button type="button" class="st-scan' + (key === tab ? ' active' : '') + '" data-st-scan="' + esc(key) + '" aria-pressed="' + (key === tab) + '"><span>' + esc(scannerLabel(key)) + '</span>'
-          + '<em' + (n == null ? ' title="후보 수 확인 중">–' : n && watchOnly(key) ? ' class="is-watch" title="관찰만 ' + n + '종목 · 오늘 매수후보 아님">관찰 ' + n : ' title="후보 ' + n + '종목">' + n) + '</em></button>';
+          + '<em' + (n == null ? ' title="후보 수 확인 중">–' : ' title="후보 ' + n + '종목">' + n) + '</em></button>';
       }).join('') + '</div>';
     }).join('');
     if (menu.__html === html) return;                       // 같은 내용이면 다시 그리지 않아 키보드 초점을 지킨다.
@@ -184,17 +184,14 @@
     } finally { state.switching = false; }
     annotate();
   }
-  function watchOnly(key) { var f = T().watchOnly; return !!f && f(key); }            // 이전 pattern-scan.js가 캐시에 남아 있어도 멈추지 않는다.
-  // 매수후보가 있는 검색기를 먼저, 없으면 관찰만 있는 검색기를 고른다.
   function firstWithRows(keys, counts) {
-    var rows = keys.filter(function (k) { return counts[k] > 0; });
-    return rows.filter(function (k) { return !watchOnly(k); })[0] || rows[0];
+    return keys.filter(function (k) { return counts[k] > 0; })[0];
   }
   // 처음 들어왔을 때 첫 검색기에 후보가 없으면 후보가 있는 검색기를 연다. 주소로 검색기를 지정했거나 직접 고른 뒤에는 바꾸지 않는다.
   function openFirstWithRows(tab, counts) {
     if (state.autoOpened || !counts || state.view !== 'general') return false;
     state.autoOpened = true;
-    if (/scanner=/.test(String(global.location && global.location.hash || '')) || (counts[tab] > 0 && !watchOnly(tab))) return false;
+    if (/scanner=/.test(String(global.location && global.location.hash || '')) || counts[tab] > 0) return false;
     var keys = menuGroups().reduce(function (out, g) { return out.concat(g[2]); }, []), next = firstWithRows(keys, counts);
     if (!next || next === tab) return false;
     openScanner(next);
@@ -490,7 +487,7 @@
       + cell('포착 시각', esc(kst(row.scannedAt || row.date) || '시각 미확인'))
       + cell('데이터 기준일', esc((sel && sel.dataDate) || String(row.date || '').slice(0, 10) || '미확인'))
       + cell('검색기', esc(src || '미확인'))
-      + (gate && gate.until ? cell('매수 시간', gate.open ? '오늘 저녁 ' + gate.until + '까지' : '지남') : gate ? cell('오늘 판정', (gate.open ? '매수후보' : '관찰만') + ' · ' + (gate.market ? (gate.known ? 'KOSPI 60일선 ' + (gate.open ? '위' : '아래') : 'KOSPI 60일선 미확인') : (gate.count == null ? '종목 수 미확인' : gate.count + '종목') + ' / 기준 ' + gate.min + '종목')) : '')
+      + (gate && gate.until ? cell('매수 시간', gate.open ? '오늘 저녁 ' + gate.until + '까지' : '지남') : gate ? cell('시장 참고', (gate.market ? (gate.known ? 'KOSPI 60일선 ' + ((gate.down ? !gate.open : gate.open) ? '위' : '아래') : 'KOSPI 60일선 미확인') : (gate.count == null ? '종목 수 미확인' : gate.count + '종목') + ' / 기준 ' + gate.min + '종목')) : '')
       + (x && x.buy ? cell('저녁에 걸 가격', won(x.buy) + ' · 종가 ' + x.buyPct + '%') : '')
       + (x && x.support ? cell('지지선', won(x.stop) + ' · 종가가 아래면 매도') : x && x.floor ? cell('바닥선', won(x.stop) + ' · 종가가 아래면 매도<br>+' + x.trailArm + '% 넘으면 고점 -' + x.trailPct + '%에 매도') : x ? cell('예상 손절 · 익절', won(x.stop) + ' · ' + (x.take ? won(x.take) : '최고가 -' + x.trailPct + '%') + (x.after ? '<br>' + esc(x.after) : '')) : row.hasPlan ? '' : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
       + '</dl><ul class="st-ev-lines">' + (lines.length ? lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') : '<li>저장된 선정 이유가 없습니다.</li>') + '</ul>'

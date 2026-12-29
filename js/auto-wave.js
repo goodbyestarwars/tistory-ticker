@@ -1245,7 +1245,7 @@ function setupShapesOf(bars){
         observationOnly:true,orderAuthorized:false,selectionVersion:'shape-selection-v1',strategyVersion:'chart-first-v2',stage:'prepare',
         windowBars:win.length,support:Math.min.apply(null,win.slice(-5).map(function(b){return b.low;})),
         signal:{date:last.date,price:last.close},score:shape.score,reasons:reasons,
-        interpretation:label+' · 일봉 모양 관찰'},extra || {});
+        interpretation:label+' · 일봉 모양'},extra || {});
       if(key==='longTermQuality' && detail.resistance>0){
         var range=atrSeries(win,14)[win.length-1];
         if(range>0 && (last.close-detail.resistance>range*.8 || last.close-last.open>range*1.5)){

@@ -1,4 +1,4 @@
-// 2026-12-29 급등 후 20일선 눌림(surge-pullback-v1): 조건·지지선, 서버 후보, 모의 기록 없음, KOSPI 60일선 아래면 관찰만.
+// 2026-12-29 급등 후 20일선 눌림(surge-pullback-v1): 조건·지지선, 서버 후보, 모의 기록 없음, KOSPI 60일선은 참고 문구만.
 require('./helpers/common_runtime');
 const assert=require('assert'),AW=require('../js/auto-wave.js'),fs=require('fs'),cp=require('child_process'),os=require('os'),path=require('path');
 const day=i=>new Date(Date.UTC(2024,0,1)+i*86400000).toISOString().slice(0,10);
@@ -37,11 +37,10 @@ const research=src.slice(src.indexOf('var RESEARCH_EXIT = '),src.indexOf('  // �
 const api=new Function(research+grab(src,'buyGate')+grab(src,'buyGateHtml')+'return {gate:s=>buyGate("surgePullback",s),html:buyGateHtml,r:RESEARCH_EXIT.surgePullback};')();
 const sel=m=>({quiet:{marketRest:m},edgeSignals:{counts:{surgePullback:2}}});
 assert.strictEqual(api.gate(sel(false)).open,true);assert.strictEqual(api.gate(sel(true)).open,false);
-for(const m of [null,undefined]){const g=api.gate(sel(m));assert.strictEqual(g.open,false,'지수를 모르면 매수후보로 올리지 않는다');assert.ok(api.html(g).includes('확인하지 못해'));}
+for(const m of [null,undefined]){const g=api.gate(sel(m));assert.strictEqual(g.open,false,'지수를 모르면 모른다고 적는다');assert.ok(api.html(g).includes('확인하지 못했습니다'));}
+assert.ok(api.html(api.gate(sel(false))).includes('60일선 위입니다')&&api.html(api.gate(sel(true))).includes('60일선 아래입니다'));
+const down=o=>api.html({market:true,down:true,known:true,open:o});   // 바닥 반전은 방향이 반대
+assert.ok(/아래입니다.*이익/.test(down(true))&&/위입니다.*손실/.test(down(false)));
 assert.strictEqual(api.gate(null),null);
 assert.ok(api.r.result.includes('거래당 +'+api.r.plan.avg+'%')&&api.r.result.includes('승률 '+api.r.plan.win+'%'));
-const watch=new Function(/var SCAN_BUY_MIN_[^\n]*/.exec(mt)[0]+/var SCAN_MARKET_UP_[^\n]*/.exec(mt)[0]+/var SCAN_MARKET_DOWN_[^\n]*/.exec(mt)[0]+grab(mt,'scanWatchOnly_')+'return scanWatchOnly_;')();
-assert.deepStrictEqual([watch('surgePullback',2,{marketRest:false}),watch('surgePullback',2,{marketRest:true}),watch('surgePullback',2,{}),watch('surgePullback',0,{}),watch('oversoldRebound',40),watch('oversoldRebound',41)],[false,true,true,false,true,false]);
-// 2026-12-29 바닥 반전은 반대로 KOSPI 60일선 아래인 날만 매수후보, 모르면 관찰만.
-assert.deepStrictEqual([watch('bottomTurn',2,{marketRest:true}),watch('bottomTurn',2,{marketRest:false}),watch('bottomTurn',2,{}),watch('bottomTurn',0,{marketRest:false})],[false,true,true,false]);
 console.log('test_surge_pullback ok');
