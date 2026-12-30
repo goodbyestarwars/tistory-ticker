@@ -240,9 +240,11 @@
     if (!(row.price >= JUNK_MIN_PRICE) || !(row.volume > 0)) return true;
     if (!(row.price * row.volumeAvg20 >= JUNK_MIN_VALUE)) return true;
     if (row.marketCapEok != null && row.marketCapEok < JUNK_MIN_CAP_EOK) return true;   // 시총을 모르면 거래대금으로만 판단
-    return /스팩|SPAC|기업인수목적/i.test(row.name) || /\d?우[A-Z]?(?:\(전환\))?$/.test(row.name) && !/0$/.test(row.code);
+    return isSpac(row.name) || /\d?우[A-Z]?(?:\(전환\))?$/.test(row.name) && !/0$/.test(row.code);
   }
-  function keepRows(rows) { return hideJunk ? rows.filter(function (row) { return !isJunk(row); }) : rows; }
+  // 스팩은 '잡주 제거'를 켜지 않아도 늘 뺀다(2026-12-31 사용자 지시). 이름으로 직접 조회하는 것은 막지 않는다.
+  function isSpac(name) { return /스팩|SPAC|기업인수목적/i.test(name || ''); }
+  function keepRows(rows) { return rows.filter(function (row) { return !isSpac(row.name) && !(hideJunk && isJunk(row)); }); }
   var FLOW_SORT_META = [
     { key: 'signal', label: '신호 최신순' },
     { key: 'tradingValue', label: '거래대금순' },
@@ -309,6 +311,7 @@
     container.innerHTML = buildShell();
     chartReady().catch(function () { /* 차트 탭을 열 때 다시 시도하고 오류를 보여 준다 */ });   // 라이브러리·모듈을 검색·수급 조회와 겹쳐 미리 받는다
     wireEvents(container);
+    wireColumns(container);
     ensureKrxMap().catch(function () { /* 입력 시 다시 시도한다. */ });
     // WICS는 이 화면에서만 필요한 업종 보강 데이터다. 공통 스킨에서 모든 페이지에
     // 내려받지 않고, 종목분석 진입 시에만 병렬 로드한다.
@@ -556,7 +559,7 @@
       // 코드 없는 행은 목록에서도 빠지므로 건수도 같은 기준으로 센다. 객체를 만들지
       // 않고 한 번만 훑는다.
       counts[meta.key] = Array.isArray(raw) && !hideJunk
-        ? raw.filter(function (row) { return row && row.code && flowKeyFromRecord(row) === meta.key; }).length
+        ? raw.filter(function (row) { return row && row.code && flowKeyFromRecord(row) === meta.key && !isSpac(row.name || (global.KRICS_MAP && global.KRICS_MAP[row.code] || {}).name); }).length
         : flowRows(meta.key).length;
     });
     return counts;
@@ -735,7 +738,7 @@
     var coverage_ = meta && meta.coverage;
     var basisNote = meta
       ? 'KRX 수정주가 일봉 · ' + meta.dataDate + ' 기준 · '
-        + (coverage_ && coverage_.assigned != null ? '저장 ' + coverage_.universe + (hideJunk ? '종목 중 잡주 제외 · 최신 ' : '종목 전부 표시 · 최신 ') + coverage_.current + ' · 지연 ' + coverage_.stale + '. ' : '')
+        + (coverage_ && coverage_.assigned != null ? '저장 ' + coverage_.universe + (hideJunk ? '종목 중 잡주·스팩 제외 · 최신 ' : '종목 중 스팩 제외 · 최신 ') + coverage_.current + ' · 지연 ' + coverage_.stale + '. ' : '')
         + '흐름 형성·반등·조정과 구조 확인을 구분합니다. 상세 차트는 통합시장·조회 시점에 따라 다를 수 있습니다.'
       : '차트 모양 분류 업데이트 대기 중입니다.';
     function card(key) {
@@ -809,7 +812,7 @@
       + FLOW_FILTERS.map(function (filter, i) { return flowSelectHtml(filter.label, ' data-flow-filter="' + filter.key + '"' + (ready[i] ? '' : ' disabled'), filter.options, flowFilters[filter.key]); }).join('') + '</div></div>';
     head += chips;
     if (!rows.length) return '<section class="ff-flow-results">' + head + '<div class="ff-flow-empty">' + (base.length ? '고른 조건에 맞는 종목이 없습니다. 필터나 묶음을 전체로 바꿔 보세요.' : '현재 엔진에서 이 흐름으로 분류된 종목이 없습니다.') + '</div></section>';
-    var tableHead = '<div class="ff-flow-table-head"><span>종목</span><span>고점·저점</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div>';
+    var tableHead = flowTableHead();
     var body = shown.map(flowRowHtml).join('');
     var more = rows.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + rows.length + '</span></button>' : '';
     return '<section class="ff-flow-results">' + head + tableHead + '<div class="ff-flow-rows">' + body + '</div>' + more + '</section>';
@@ -821,7 +824,72 @@
     var shown = sorted.slice(0, flowVisibleCount);
     var head = '<div class="ff-flow-list-head"><div><h3>' + escapeHtml(title || '선택 업종') + ' · ' + rows.length.toLocaleString('ko-KR') + '종목</h3><p>차트 흐름별 결과를 업종 안에서 교차 확인합니다.</p></div><label>정렬<select class="ff-explore-sort">' + FLOW_SORT_META.map(function (item) { return '<option value="' + item.key + '"' + (flowSortKey === item.key ? ' selected' : '') + '>' + item.label + '</option>'; }).join('') + '</select></label></div>';
     if (!rows.length) return head + '<div class="ff-flow-empty">선택한 업종에 표시할 데이터가 없습니다.</div>';
-    return '<section class="ff-flow-results"><div class="ff-flow-industry-note">' + escapeHtml(!title && flowKey ? flowMeta(flowKey).label : '차트 흐름별 결과') + '</div><div class="ff-flow-table-head"><span>종목</span><span>고점·저점</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div><div class="ff-flow-rows">' + shown.map(flowRowHtml).join('') + '</div>' + (sorted.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + sorted.length + '</span></button>' : '') + '</section>';
+    return '<section class="ff-flow-results"><div class="ff-flow-industry-note">' + escapeHtml(!title && flowKey ? flowMeta(flowKey).label : '차트 흐름별 결과') + '</div>' + flowTableHead() + '<div class="ff-flow-rows">' + shown.map(flowRowHtml).join('') + '</div>' + (sorted.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + sorted.length + '</span></button>' : '') + '</section>';
+  }
+
+  // 표 칸 너비 조절(2026-12-31 사용자 지시): 제목 사이 경계를 끌면 양옆 칸이 너비를 주고받아 표가 상자 밖으로 나가지 않는다.
+  // 두 번 누르면 전체가 기본값(css/foreign-flow.css)으로 돌아간다. 비율로 저장해 화면 폭이 바뀌어도 유지된다.
+  var FLOW_COLS = ['종목', '고점·저점', '추세 국면 · 감지 신호', '현재 위치', '거래대금 · 거래량', '위험 확인'];
+  var FLOW_COLS_KEY = 'ff-flow-cols', FLOW_COL_MIN = 56;
+  function flowTableHead() {
+    return '<div class="ff-flow-table-head">' + FLOW_COLS.map(function (label, i) {
+      return '<span>' + label + (i < FLOW_COLS.length - 1 ? '<i class="ff-col-handle" data-col="' + i + '" role="separator" aria-orientation="vertical" tabindex="0" aria-label="' + label + ' 칸 너비" title="끌어서 너비 조절 · 두 번 누르면 기본값"></i>' : '') + '</span>';
+    }).join('') + '</div>';
+  }
+  // 경계 하나를 delta만큼 옮긴 너비. 합계는 그대로고 두 칸 모두 최소 너비를 지킨다.
+  function moveColumn(widths, index, delta) {
+    var next = widths.slice(), min = Math.min(FLOW_COL_MIN, widths[index], widths[index + 1]);
+    var move = Math.max(min - widths[index], Math.min(widths[index + 1] - min, delta));
+    next[index] += move; next[index + 1] -= move;
+    return next;
+  }
+  function validColumns(list) {
+    return Array.isArray(list) && list.length === FLOW_COLS.length && list.every(function (v) { return typeof v === 'number' && isFinite(v) && v > 0; });
+  }
+  function applyColumns(container, widths) {
+    if (!widths) { container.style.removeProperty('--ff-flow-cols'); return; }
+    var sum = widths.reduce(function (a, b) { return a + b; }, 0);
+    container.style.setProperty('--ff-flow-cols', widths.map(function (v) { return 'minmax(0, ' + (v / sum * 10).toFixed(3) + 'fr)'; }).join(' '));
+  }
+  function saveColumns(container, widths) {
+    applyColumns(container, widths);
+    try { if (widths) localStorage.setItem(FLOW_COLS_KEY, JSON.stringify(widths.map(Math.round))); else localStorage.removeItem(FLOW_COLS_KEY); } catch (error) { /* 저장 못 해도 이번 화면에는 적용된다 */ }
+  }
+  function wireColumns(container) {
+    try { var saved = JSON.parse(localStorage.getItem(FLOW_COLS_KEY)); if (validColumns(saved)) applyColumns(container, saved); } catch (error) { /* 기본 너비 */ }
+    var drag = null;
+    function handleOf(e) { return e.target && e.target.closest ? e.target.closest('.ff-col-handle') : null; }
+    function widthsOf(handle) {
+      return Array.prototype.map.call(handle.closest('.ff-flow-table-head').children, function (cell) { return cell.getBoundingClientRect().width; });
+    }
+    container.addEventListener('pointerdown', function (e) {
+      var handle = handleOf(e);
+      if (!handle || e.button > 0) return;
+      drag = { handle: handle, id: e.pointerId, x: e.clientX, from: widthsOf(handle), now: null };
+      handle.classList.add('is-dragging');
+      if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    container.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id || (!drag.now && Math.abs(e.clientX - drag.x) < 3)) return;
+      drag.now = moveColumn(drag.from, Number(drag.handle.getAttribute('data-col')), e.clientX - drag.x);
+      applyColumns(container, drag.now);
+    });
+    function stop(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag.handle.classList.remove('is-dragging');
+      if (drag.now) saveColumns(container, drag.now);
+      drag = null;
+    }
+    container.addEventListener('pointerup', stop);
+    container.addEventListener('pointercancel', stop);
+    container.addEventListener('dblclick', function (e) { if (handleOf(e)) saveColumns(container, null); });
+    container.addEventListener('keydown', function (e) {
+      var handle = handleOf(e), step = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0;
+      if (!handle || (!step && e.key !== 'Enter')) return;
+      saveColumns(container, step ? moveColumn(widthsOf(handle), Number(handle.getAttribute('data-col')), step) : null);
+      e.preventDefault();
+    });
   }
 
   function formatCompact(value) {
@@ -1275,12 +1343,12 @@
     if (type === 'theme') {
       var list = (global.SECTOR_MAP && global.SECTOR_MAP[name]) || [];
       return list.map(function (s) { return { code: s.code, name: s.name }; })
-        .sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+        .filter(function (s) { return !isSpac(s.name); }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
     }
     var map = global.KRICS_MAP || {};
     var out = [];
     for (var code in map) {
-      if (!map.hasOwnProperty(code) || ((map[code].tossIndustry && map[code].tossIndustry.industry) || map[code].industry) !== name) continue;
+      if (!map.hasOwnProperty(code) || isSpac(map[code].name) || ((map[code].tossIndustry && map[code].tossIndustry.industry) || map[code].industry) !== name) continue;
       out.push({ code: code, name: map[code].name });
     }
     return out.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
