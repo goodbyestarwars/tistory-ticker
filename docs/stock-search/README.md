@@ -81,3 +81,4 @@
 - [일별 상승률 TOP30 공통점 연구 (2026-11-27)](studies/TOP_GAINERS_COMMON_STUDY_2026-11-27.md)
 - [+10% 종목의 정체와 볼린저·RSI 바닥 잡기 (2026-12-26)](studies/UP10_BOTTOM_STUDY_2026-12-26.md)
 - [역매공파 112 조건 백테스트 (2026-10-16, 연구용)](studies/YEOKMAEGONGPA112_BACKTEST_2026-10-16.md)
+- [틈 지수와 추세선 돌파 뒤 눌림 지지 검증 (2026-12-31, 연구)](studies/GAP_INDEX_STUDY_2026-12-31.md)
