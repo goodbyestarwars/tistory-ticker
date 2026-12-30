@@ -49,13 +49,6 @@ assert.equal(scope.keepRows([big,{...big,name:'교보스팩16호'},{...big,name:
 scope.flowRowCache={};
 scope.scan={flowAnalysis:{version:'chart-flow-v2'},flowGroups:{bottoming:[{code:'1',name:'정상'},{code:'2',name:'교보스팩16호'},{code:'0127E0'}].map(r=>({...r,chartFlow:{version:'chart-flow-v2',key:'bottoming'}}))}};
 assert.equal(scope.flowCounts().bottoming,1,'SPAC is not counted');
-// 칸 너비: 양옆이 주고받아 합계가 같고 최소 너비 아래로 줄지 않는다.
-vm.runInContext(source.slice(source.indexOf('  var FLOW_COLS = ['),source.indexOf('  function applyColumns(')),scope);
-const cols=[130,90,160,90,110,90],sum=a=>a.reduce((x,y)=>x+y,0);
-for(const [i,d] of [[0,40],[0,-500],[4,500],[2,-30]]){const w=Array.from(scope.moveColumn(cols,i,d));assert.equal(sum(w),sum(cols));assert.ok(Math.min(...w)>=56);assert.ok(w.every((v,k)=>k===i||k===i+1||v===cols[k]));}
-assert.deepEqual(Array.from(scope.moveColumn(cols,0,40)),[170,56,160,90,110,90].map((v,k)=>k===0?164:v));
-assert.equal(scope.validColumns([1,2,3]),false);assert.equal(scope.validColumns([1,2,3,4,5,null]),false);assert.equal(scope.validColumns(cols),true);
-assert.equal((scope.flowTableHead().match(/ff-col-handle/g)||[]).length,5,'no handle on the last column');
 const AW=require('../js/auto-wave.js'),bars=Array.from({length:160},(_,i)=>{const c=100+i*.3+12*Math.sin(i/6);return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:c,high:c+1,low:c-1,close:c,volume:1000};});
 const plain=AW.chartFlowOf(bars),withSwings=AW.chartFlowOf(bars,{swings:true}),{swings,...rest}=withSwings;
 assert.deepEqual(rest,plain,'swing picture never changes the classification');

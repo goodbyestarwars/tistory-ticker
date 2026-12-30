@@ -101,6 +101,11 @@
     node.innerHTML = '<div class="hft-bar">' + toolbarHtml() + '</div><p class="hft-note" aria-live="polite"></p>'
       + '<div class="hft-wrap" data-no-swipe tabindex="0" role="region" aria-label="' + (view.kind === 'vi' ? '오늘 VI 발동' : '외국계 매매') + '"><table><thead><tr>'
       + columns().map(function (name) { return '<th>' + name + '</th>'; }).join('') + '</tr></thead><tbody></tbody></table></div><p class="hft-foot"></p>';
+    // 실시간 종목판과 같은 칸 너비 조절(공통 js/site-interactions.js)
+    if (global.SiteInteractionsReady) global.SiteInteractionsReady.then(function (module) {
+      var table = node.querySelector('.hft-wrap table');
+      if (table && module && module.resizableColumns) module.resizableColumns(table, 'home-board-cols');
+    }).catch(function () { /* 너비 조절만 빠진다 */ });
     view.mount.appendChild(node);
   }
 

@@ -311,7 +311,6 @@
     container.innerHTML = buildShell();
     chartReady().catch(function () { /* 차트 탭을 열 때 다시 시도하고 오류를 보여 준다 */ });   // 라이브러리·모듈을 검색·수급 조회와 겹쳐 미리 받는다
     wireEvents(container);
-    wireColumns(container);
     ensureKrxMap().catch(function () { /* 입력 시 다시 시도한다. */ });
     // WICS는 이 화면에서만 필요한 업종 보강 데이터다. 공통 스킨에서 모든 페이지에
     // 내려받지 않고, 종목분석 진입 시에만 병렬 로드한다.
@@ -827,69 +826,8 @@
     return '<section class="ff-flow-results"><div class="ff-flow-industry-note">' + escapeHtml(!title && flowKey ? flowMeta(flowKey).label : '차트 흐름별 결과') + '</div>' + flowTableHead() + '<div class="ff-flow-rows">' + shown.map(flowRowHtml).join('') + '</div>' + (sorted.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + sorted.length + '</span></button>' : '') + '</section>';
   }
 
-  // 표 칸 너비 조절(2026-12-31 사용자 지시): 제목 사이 경계를 끌면 양옆 칸이 너비를 주고받아 표가 상자 밖으로 나가지 않는다.
-  // 두 번 누르면 전체가 기본값(css/foreign-flow.css)으로 돌아간다. 비율로 저장해 화면 폭이 바뀌어도 유지된다.
-  var FLOW_COLS = ['종목', '고점·저점', '추세 국면 · 감지 신호', '현재 위치', '거래대금 · 거래량', '위험 확인'];
-  var FLOW_COLS_KEY = 'ff-flow-cols', FLOW_COL_MIN = 56;
   function flowTableHead() {
-    return '<div class="ff-flow-table-head">' + FLOW_COLS.map(function (label, i) {
-      return '<span>' + label + (i < FLOW_COLS.length - 1 ? '<i class="ff-col-handle" data-col="' + i + '" role="separator" aria-orientation="vertical" tabindex="0" aria-label="' + label + ' 칸 너비" title="끌어서 너비 조절 · 두 번 누르면 기본값"></i>' : '') + '</span>';
-    }).join('') + '</div>';
-  }
-  // 경계 하나를 delta만큼 옮긴 너비. 합계는 그대로고 두 칸 모두 최소 너비를 지킨다.
-  function moveColumn(widths, index, delta) {
-    var next = widths.slice(), min = Math.min(FLOW_COL_MIN, widths[index], widths[index + 1]);
-    var move = Math.max(min - widths[index], Math.min(widths[index + 1] - min, delta));
-    next[index] += move; next[index + 1] -= move;
-    return next;
-  }
-  function validColumns(list) {
-    return Array.isArray(list) && list.length === FLOW_COLS.length && list.every(function (v) { return typeof v === 'number' && isFinite(v) && v > 0; });
-  }
-  function applyColumns(container, widths) {
-    if (!widths) { container.style.removeProperty('--ff-flow-cols'); return; }
-    var sum = widths.reduce(function (a, b) { return a + b; }, 0);
-    container.style.setProperty('--ff-flow-cols', widths.map(function (v) { return 'minmax(0, ' + (v / sum * 10).toFixed(3) + 'fr)'; }).join(' '));
-  }
-  function saveColumns(container, widths) {
-    applyColumns(container, widths);
-    try { if (widths) localStorage.setItem(FLOW_COLS_KEY, JSON.stringify(widths.map(Math.round))); else localStorage.removeItem(FLOW_COLS_KEY); } catch (error) { /* 저장 못 해도 이번 화면에는 적용된다 */ }
-  }
-  function wireColumns(container) {
-    try { var saved = JSON.parse(localStorage.getItem(FLOW_COLS_KEY)); if (validColumns(saved)) applyColumns(container, saved); } catch (error) { /* 기본 너비 */ }
-    var drag = null;
-    function handleOf(e) { return e.target && e.target.closest ? e.target.closest('.ff-col-handle') : null; }
-    function widthsOf(handle) {
-      return Array.prototype.map.call(handle.closest('.ff-flow-table-head').children, function (cell) { return cell.getBoundingClientRect().width; });
-    }
-    container.addEventListener('pointerdown', function (e) {
-      var handle = handleOf(e);
-      if (!handle || e.button > 0) return;
-      drag = { handle: handle, id: e.pointerId, x: e.clientX, from: widthsOf(handle), now: null };
-      handle.classList.add('is-dragging');
-      if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    });
-    container.addEventListener('pointermove', function (e) {
-      if (!drag || e.pointerId !== drag.id || (!drag.now && Math.abs(e.clientX - drag.x) < 3)) return;
-      drag.now = moveColumn(drag.from, Number(drag.handle.getAttribute('data-col')), e.clientX - drag.x);
-      applyColumns(container, drag.now);
-    });
-    function stop(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      drag.handle.classList.remove('is-dragging');
-      if (drag.now) saveColumns(container, drag.now);
-      drag = null;
-    }
-    container.addEventListener('pointerup', stop);
-    container.addEventListener('pointercancel', stop);
-    container.addEventListener('dblclick', function (e) { if (handleOf(e)) saveColumns(container, null); });
-    container.addEventListener('keydown', function (e) {
-      var handle = handleOf(e), step = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0;
-      if (!handle || (!step && e.key !== 'Enter')) return;
-      saveColumns(container, step ? moveColumn(widthsOf(handle), Number(handle.getAttribute('data-col')), step) : null);
-      e.preventDefault();
-    });
+    return '<div class="ff-flow-table-head"><span>종목</span><span>고점·저점</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div>';
   }
 
   function formatCompact(value) {
