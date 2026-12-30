@@ -110,6 +110,15 @@ class ChartFlowScanTest(unittest.TestCase):
         self.assertIsNone(align(range(160, 101, -1)))  # 59봉
         self.assertIsNone(align([None] + list(range(100, 211))))
 
+    def test_big_labels_match_the_full_history(self):
+        closes = [100 + (i % 37) * 3 + i * .2 for i in range(400)]
+        labels = scan.big_labels([{'close': c} for c in closes], 'today')
+        self.assertEqual(labels[0], 'today')
+        self.assertEqual(len(labels), scan.SETTLE_LOOK + 1)
+        for back in range(1, len(labels)):
+            key = scan.swing_model._classify_wave_key(closes[:-back], 60, 120, long_period=224)
+            self.assertEqual(labels[back], scan.swing_model.WAVE_LABELS[key])
+
     def test_etf_is_left_out_of_every_group(self):
         with patch.object(rescan_patterns,'load_universe_metadata',return_value=({'000001':'시험ETF'}, {'시험ETF'})):
             result=scan.refresh()

@@ -1617,6 +1617,37 @@ function setupShapesOf(bars){
     return out;
   }
 
+  // 2026-12-31 사용자 확정(2일 확인): 칸 변경의 약 40%가 5일 안에 되돌아오는 흔들림이라, 새 칸이 이틀 이어질 때만 옮긴다.
+  // 종가가 14일 평균 변동폭 이상 움직인 날, 전환 칸에 들고 날 때, 자료 상태가 바뀔 때는 바로 옮긴다.
+  // 최근 10거래일을 다시 훑어 정하므로 저장 상태가 필요 없다. 기다리는 종목은 이전 칸에 두고 moving에 오늘 판정을 남긴다.
+  // bigAt(그날까지의 일봉, 며칠 전)은 그날의 큰 흐름 이름을 돌려준다(applyBigTrend 참고).
+  var SETTLE_LOOK = 10, SETTLE_DAYS = 2, FLOW_BIN = { uptrend_resume: 'uptrend', range_rebound: 'up_forming' },
+    FLOW_AT_ONCE = { upturn: 1, downturn: 1, inactive: 1, short_history: 1, data_stale: 1, data_error: 1 };
+  function settledFlowOf(bars, bigAt, options) {
+    function judge(rows, back, opts) {
+      var flow = chartFlowOf(rows, opts);
+      return flow.key === 'uptrend' || flow.key === 'uptrend_resume' ? applyBigTrend(flow, bigAt && bigAt(rows, back)) : flow;
+    }
+    var today = judge(bars, 0, options), n = Array.isArray(bars) ? bars.length : 0;
+    if (today.stage === 'data' || n <= SETTLE_LOOK) return today;
+    function bin(flow) { return FLOW_BIN[flow.key] || flow.key; }
+    function big(t) {
+      if (t < 14) return false;
+      for (var i = t - 13, sum = 0; i <= t; i++) sum += Math.max(bars[i].high, bars[i - 1].close) - Math.min(bars[i].low, bars[i - 1].close);
+      return Math.abs(bars[t].close - bars[t - 1].close) >= sum / 14;
+    }
+    var shown = null, next = null, run = 0;
+    for (var back = SETTLE_LOOK; back >= 0; back--) {
+      var flow = back ? judge(bars.slice(0, n - back), back) : today;
+      if (!shown || bin(flow) === bin(shown)) { shown = flow; next = null; run = 0; continue; }
+      run = next === bin(flow) ? run + 1 : 1; next = bin(flow);
+      if (run >= SETTLE_DAYS || FLOW_AT_ONCE[bin(flow)] || FLOW_AT_ONCE[bin(shown)] || big(n - 1 - back)) { shown = flow; next = null; run = 0; }
+    }
+    if (shown === today) return today;
+    return Object.assign({}, today, { key: shown.key, label: shown.label, stage: shown.stage, reasons: shown.reasons, structure: shown.structure,
+      moving: { key: today.key, label: today.label, days: run } });
+  }
+
   // 2026-12-29 사용자 지시("만들어"): 급등 후 20일선 눌림(중장기, 일반검색기). 근거 docs/stock-search/studies/SURGE_PULLBACK_STUDY_2026-12-29.md.
   //  최근 20봉 안 급등봉(고가 +20% 이상 또는 종가 +15% 이상) → 거래량이 직전 20봉 평균의 절반 아래로 줄며 20일선에 닿고 그 위에서 마감.
   //  1년(250봉) 고점 -10% 안, 20>60>112>224일선. 지지선은 최근 20봉 저점의 -1%. 공통 관문: 20일 평균 거래대금 30억원, 종가 1,000원. 닫힌 일봉만 쓴다. 주문 의미 없음.
@@ -1688,7 +1719,7 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, lineBreakOf: lineBreakOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, settledFlowOf: settledFlowOf, lineBreakOf: lineBreakOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;
