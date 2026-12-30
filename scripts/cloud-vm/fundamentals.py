@@ -19,6 +19,9 @@ EQUITY_IDS = ('ifrs-full_Equity',)
 LIABILITIES_IDS = ('ifrs-full_Liabilities',)
 ASSETS_IDS = ('ifrs-full_Assets',)
 PARENT_EQUITY_IDS = ('ifrs-full_EquityAttributableToOwnersOfParent',)
+PARENT_NET_INCOME_IDS = ('ifrs-full_ProfitLossAttributableToOwnersOfParent',)
+MINORITY_EQUITY_IDS = ('ifrs-full_NoncontrollingInterests',)
+MINORITY_NET_INCOME_IDS = ('ifrs-full_ProfitLossAttributableToNoncontrollingInterests',)
 
 QUARTER_LABEL = {'11013': '1분기', '11012': '반기', '11014': '3분기', '11011': '사업보고서(연간)'}
 
@@ -55,6 +58,44 @@ def extract_amount(rows, account_ids, account_nm, sj_divs, amount_key):
     return to_num(row.get(amount_key))
 
 
+def owner_amount(rows, amount_key, total, equity=False):
+    """지배기업 소유주 몫(순이익 또는 자본, 2026-12-31). 표준 항목이 없으면 이름으로 찾되 비지배지분과 더해
+    전체(total)와 맞을 때만 쓴다. 비지배지분만 적혀 있으면 전체에서 뺀다. 비지배지분 구분이 아예 없는 재무제표는 전체가 곧 주주 몫이다. 확인할 수 없으면 None."""
+    if rows and (rows[0].get('currency') or 'KRW') != 'KRW':
+        return None  # 외화 재무제표는 원화 주가와 나눌 수 없다.
+    if rows and rows[0].get('fs_div') == 'OFS':
+        return total
+    owner_ids, minority_ids, divs = ((PARENT_EQUITY_IDS, MINORITY_EQUITY_IDS, ('BS',)) if equity
+                                     else (PARENT_NET_INCOME_IDS, MINORITY_NET_INCOME_IDS, ('IS', 'CIS')))
+    for row in rows:
+        if row.get('sj_div') in divs and row.get('account_id') in owner_ids and to_num(row.get(amount_key)) is not None:
+            return to_num(row.get(amount_key))
+    owners, minorities, exact, split = [], [], set(), False
+    for row in rows:
+        name, account = (row.get('account_nm') or '').replace(' ', ''), row.get('account_id') or ''
+        if row.get('sj_div') not in divs:
+            continue
+        minority = account in minority_ids or '비지배' in name
+        if (not minority and '지배' not in name) or '부채' in name:
+            continue
+        split = True
+        if any(word in name for word in ('포괄', '주당', '계속영업', '중단영업')) or 'Comprehensive' in account:
+            continue
+        value = to_num(row.get(amount_key))
+        if value is not None:
+            (minorities if minority else owners).append(value)
+            if account in minority_ids or (equity and name == '비지배지분'):
+                exact.add(value)
+    if not split:
+        return total
+    if total is None:
+        return None
+    for owner in owners:
+        if any(abs(owner + minority - total) <= max(abs(total) * 0.001, 2) for minority in minorities):
+            return owner
+    return total - exact.pop() if not owners and len(exact) == 1 else None
+
+
 def call_fnltt_any(api_key, corp_code, year, reprt_code):
     """연결재무제표(CFS) 우선, 없으면 별도재무제표(OFS)로 재시도(자회사 없는 회사는 CFS 미제공)."""
     rows = dart_client.call_fnltt(api_key, corp_code, year, reprt_code, 'CFS')
@@ -89,6 +130,9 @@ def fetch_annual_series(api_key, corp_code, current_year=None):
             assets = extract_amount(rows, ASSETS_IDS, '자산총계', ('BS',), amount_key)
             years[yr] = {
                 'year': yr,
+                # EPS·PER·PBR은 지배주주 몫으로 계산한다(per_share). 화면의 순이익·ROE는 기존대로 전체 기준이다.
+                'parent_net_income': owner_amount(rows, amount_key, net_income),
+                'parent_equity': owner_amount(rows, amount_key, equity, equity=True),
                 'rcept_no': (find_row(rows, OPERATING_INCOME_IDS, '영업이익', ('IS', 'CIS')) or {}).get('rcept_no') if offset == 0 else None,
                 'fs_div': (rows[0].get('fs_div') if rows else None),
                 'revenue': revenue,
@@ -152,9 +196,57 @@ def adjusted_share_count(share_rows):
     return pick(kinds)
 
 
+def common_issued(share_rows):
+    row = next((r for r in share_rows if any(k in (r.get('se') or '') for k in ('보통주', '의결권 있는'))), None)
+    return to_num(row.get('istc_totqy')) if row else None
+
+
+def report_shares(api_key, corp_code, year, reprt_code):
+    """(주식 수 현황 행, 유통 기준 주식 수, 기준 보고서). 1·3분기 보고서는 이 표를 생략할 수 있어 직전 반기·사업보고서로 보완한다."""
+    tries = [(year, reprt_code)]
+    if reprt_code == '11014':
+        tries.append((year, '11012'))
+    if reprt_code != '11011':
+        tries.append((year - 1, '11011'))
+    for bsns_year, code in tries:
+        time.sleep(THROTTLE_SEC)
+        rows = dart_client.call_stock_totqy(api_key, corp_code, bsns_year, code)
+        shares = adjusted_share_count(rows)
+        if shares:
+            return rows, shares, {'year': bsns_year, 'reprt_code': code}
+    return [], None, None
+
+
+def per_share(entry, listed=None):
+    """화면 전체가 함께 쓰는 주당 지표 기준(2026-12-31): 지배주주 순이익·자본 ÷ (보통주+우선주 - 자기주식).
+
+    listed(지금 보통주 상장주식 수)가 보고서의 보통주 수와 2% 넘게 다르면 맞춘다. 크게 다르면 액면분할·병합으로 보고 같은 비율로,
+    조금 늘었으면 새로 발행한 수만큼 더한다. 조금 준 것은 이미 빠져 있는 자기주식의 소각이라 그대로 둔다.
+    보고서에 주식 수가 없으면 상장주식 수를 쓴다. 근거가 없는 값은 None으로 둔다."""
+    quarter = (entry or {}).get('latest_quarter') or {}
+    years = ((entry or {}).get('annual') or {}).get('years') or []
+    detail = quarter.get('bps_detail') or {}
+    shares, common = detail.get('shares'), detail.get('common_issued')
+    if not shares:
+        shares = listed
+    elif listed and common:
+        ratio = listed / common
+        if ratio > 1.5 or ratio < 0.6:
+            shares = shares * ratio
+        elif ratio > 1.02:
+            shares += listed - common
+    if not shares:
+        return None
+    net = years[-1].get('parent_net_income') if years else None
+    equity = detail.get('parent_equity')
+    return {'shares': shares, 'eps': net / shares if net is not None else None, 'eps_year': years[-1].get('year') if years else None,
+            'bps': equity / shares if equity is not None else None, 'bps_year': quarter.get('year'),
+            'bps_label': quarter.get('label'), 'bps_reprt_code': quarter.get('reprt_code')}
+
+
 def compute_bps(api_key, corp_code, bs_rows, year, reprt_code):
     """BPS = 지배기업 소유주지분 / (발행주식총수 - 자기주식수). 같은 보고서(year·reprt_code)의
-    재무상태표와 주식총수 현황을 쓴다. 근거가 부족하면 값을 만들지 않고 reason을 남긴다."""
+    재무상태표와 주식총수 현황(없으면 직전 반기·사업보고서)을 쓴다. 근거가 부족하면 값을 만들지 않고 reason을 남긴다."""
     if bs_rows and bs_rows[0].get('fs_div') == 'OFS':
         # 별도재무제표엔 지배/비지배 구분이 없어 자본총계가 곧 주주지분이다.
         equity = extract_amount(bs_rows, EQUITY_IDS, '자본총계', ('BS',), 'thstrm_amount')
@@ -163,10 +255,11 @@ def compute_bps(api_key, corp_code, bs_rows, year, reprt_code):
     if equity is None and not (bs_rows and bs_rows[0].get('fs_div') == 'OFS'):
         equity = extract_amount(bs_rows, PARENT_EQUITY_IDS, '지배기업의 소유주에게 귀속되는 자본', ('BS',), 'thstrm_amount')
     if equity is None:
+        equity = owner_amount(bs_rows, 'thstrm_amount', extract_amount(bs_rows, EQUITY_IDS, '자본총계', ('BS',), 'thstrm_amount'), equity=True)
+    if equity is None:
         return {'bps': None, 'reason': 'PARENT_EQUITY_MISSING'}
     try:
-        time.sleep(THROTTLE_SEC)
-        shares = adjusted_share_count(dart_client.call_stock_totqy(api_key, corp_code, year, reprt_code))
+        share_rows, shares, basis = report_shares(api_key, corp_code, year, reprt_code)
     except dart_client.DartRateLimitError:
         raise
     except Exception:
@@ -174,7 +267,7 @@ def compute_bps(api_key, corp_code, bs_rows, year, reprt_code):
     if not shares:
         # 1·3분기 보고서는 주식의 총수를 생략할 수 있다. 자본은 남겨 상장주식 수로 PBR을 계산할 수 있게 한다.
         return {'bps': None, 'reason': 'SHARES_MISSING', 'parent_equity': equity}
-    return {'bps': equity / shares, 'parent_equity': equity, 'shares': shares,
+    return {'bps': equity / shares, 'parent_equity': equity, 'shares': shares, 'common_issued': common_issued(share_rows), 'shares_report': basis,
             'basis': 'parent_equity/(issued-treasury)', 'year': year, 'reprt_code': reprt_code}
 
 

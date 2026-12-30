@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 import dart_client
 import fundamentals
 import migrate_fundamentals
+from snapshot_io import atomic_json
 
 CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fundamentals_cache.json')
 THROTTLE_SEC = 0.25
@@ -50,8 +51,17 @@ def load_cache():
 
 
 def save_cache(payload):
-    with open(CACHE_FILE, 'w', encoding='utf-8') as f:
-        json.dump(payload, f, ensure_ascii=False)
+    atomic_json(CACHE_FILE, payload)
+
+
+def save_changes(cache, codes):
+    """오래 도는 동안 다른 배치가 저장한 값을 덮지 않도록, 지금 파일에 이번에 바꾼 종목만 얹어 저장한다."""
+    current = load_cache()
+    for key in ('data', 'fetchedAt'):
+        current.setdefault(key, {}).update({c: cache[key][c] for c in codes if c in cache.get(key, {})})
+    current['scanned'] = len(current['data'])
+    current['generatedAt'] = datetime.now(timezone.utc).isoformat()
+    save_cache(current)
 
 
 def resolve_codes(args, cache):
@@ -61,11 +71,45 @@ def resolve_codes(args, cache):
     return args.codes
 
 
+def owner_basis_missing(entry):
+    """지배주주 순이익·보통주 수를 저장하기 전(2026-12-31)에 모은 항목인가."""
+    years = ((entry or {}).get('annual') or {}).get('years') or []
+    detail = ((entry or {}).get('latest_quarter') or {}).get('bps_detail') or {}
+    return bool(years and 'parent_net_income' not in years[-1]) or ('parent_equity' in detail and 'common_issued' not in detail) \
+        or detail.get('reason') == 'PARENT_EQUITY_MISSING'
+
+
+def fill_owner_basis(api_key, corp_code, entry):
+    """연간 재무 2회와 주식 수 1~3회만 다시 받아 지배주주 기준 값만 보탠다. 실적·배당 등 나머지는 그대로 둔다."""
+    entry = dict(entry)
+    old = entry.get('annual') or {}
+    if old.get('years') and 'parent_net_income' not in old['years'][-1]:
+        fresh = {y['year']: y for y in (fundamentals.fetch_annual_series(api_key, corp_code) or {}).get('years', [])}
+        entry['annual'] = dict(old, years=[dict(
+            y, parent_net_income=(fresh.get(y['year']) or {}).get('parent_net_income'),
+            parent_equity=(fresh.get(y['year']) or {}).get('parent_equity')) for y in old['years']])
+    quarter = entry.get('latest_quarter') or {}
+    detail = quarter.get('bps_detail') or {}
+    if detail.get('reason') == 'PARENT_EQUITY_MISSING':
+        entry['latest_quarter'] = fundamentals.fetch_latest_quarter(api_key, corp_code) or quarter
+    elif detail.get('parent_equity') is not None and 'common_issued' not in detail:
+        rows, shares, basis = fundamentals.report_shares(api_key, corp_code, quarter['year'], quarter['reprt_code'])
+        detail = dict(detail, common_issued=fundamentals.common_issued(rows), shares_report=basis)
+        if shares:
+            detail.pop('reason', None)
+            detail.update(shares=shares, bps=detail['parent_equity'] / shares, basis='parent_equity/(issued-treasury)',
+                          year=quarter['year'], reprt_code=quarter['reprt_code'])
+        entry['latest_quarter'] = dict(quarter, bps=detail.get('bps'), bps_detail=detail)
+    return entry
+
+
 def main():
     parser = argparse.ArgumentParser(description='지정 종목의 DART 펀더멘탈/배당 데이터를 즉시 재수집')
     parser.add_argument('codes', nargs='*', help='6자리 종목코드 (예: 017800)')
     parser.add_argument('--missing-dividend', action='store_true',
                          help='캐시에 dividend 키가 없는 종목 전부 재수집')
+    parser.add_argument('--owner-basis', action='store_true',
+                         help='지배주주 순이익·보통주 수가 없는 종목만 그 값만 보탬(중단 후 다시 실행하면 이어서 채움)')
     args = parser.parse_args()
 
     load_dotenv()
@@ -75,7 +119,10 @@ def main():
         sys.exit(1)
 
     cache = load_cache()
-    codes = resolve_codes(args, cache)
+    if args.owner_basis:
+        codes = [c for c in (args.codes or sorted(cache.get('data') or {})) if owner_basis_missing((cache.get('data') or {}).get(c))]
+    else:
+        codes = resolve_codes(args, cache)
     if not codes:
         log('대상 종목이 없습니다.')
         return
@@ -88,13 +135,15 @@ def main():
     data = cache.setdefault('data', {})
     fetched_at = cache.setdefault('fetchedAt', {})
     ok_count = 0
+    changed = []
     for i, code in enumerate(codes):
         corp_code = corp_map.get(code)
         if not corp_code:
             log('%s: corp_code 매핑 없음 - 건너뜀' % code)
             continue
         try:
-            result = fundamentals.fetch_stock(dart_key, corp_code)
+            result = (fill_owner_basis(dart_key, corp_code, data[code]) if args.owner_basis
+                      else fundamentals.fetch_stock(dart_key, corp_code))
         except dart_client.DartRateLimitError as e:
             log('%s: DART 호출 한도 초과로 추정 - 중단: %s' % (code, e))
             break
@@ -104,8 +153,13 @@ def main():
             continue
         if result:
             data[code] = result
-            fetched_at[code] = datetime.now(timezone.utc).isoformat()
+            if not args.owner_basis:  # 일부 값만 보탠 것은 재수집으로 치지 않는다.
+                fetched_at[code] = datetime.now(timezone.utc).isoformat()
             ok_count += 1
+            changed.append(code)
+            if len(changed) >= 200:
+                save_changes(cache, changed)
+                changed = []
             log('[%d/%d] %s OK (dividend=%s)' % (
                 i + 1, len(codes), code, result.get('dividend') is not None))
         else:
@@ -113,9 +167,7 @@ def main():
         time.sleep(THROTTLE_SEC)
 
     if ok_count:
-        cache['scanned'] = len(data)
-        cache['generatedAt'] = datetime.now(timezone.utc).isoformat()
-        save_cache(cache)
+        save_changes(cache, changed)
         log('저장 완료 (%d종목 갱신)' % ok_count)
         try:
             migrate_fundamentals.main()
