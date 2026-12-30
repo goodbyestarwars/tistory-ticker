@@ -13,6 +13,7 @@ from datetime import datetime, timezone, timedelta
 
 import daily_scan_cache
 import db_schema
+import pattern_detect
 import scan_inputs
 import swing_model
 from market_calendar import is_kr_trading_day
@@ -43,6 +44,31 @@ def ma_align(daily):
                 depth += 1
             return name + str(MA_ALIGN_PERIODS[depth])
     return 'mixed'
+
+
+def ma224_touch(daily):
+    """전날 종가는 224일선 아래, 마지막 날 고가는 224일선 이상이면 종가 위치로 'below'/'above', 아니면 'none'.
+    선은 각 날의 종가 224개 평균. 225봉이 안 되거나 값이 빠지면 None(자료 부족)이다."""
+    rows = daily[-225:]
+    closes, high = [row.get('close') for row in rows], rows[-1].get('high') if rows else None
+    if len(rows) < 225 or not all(closes) or not high:
+        return None
+    before, line = sum(closes[:-1]) / 224, sum(closes[1:]) / 224
+    if closes[-2] >= before or high < line:
+        return 'none'
+    return 'above' if closes[-1] >= line else 'below'
+
+
+def cloud_position(daily):
+    """마지막 종가가 일목 구름의 'above'/'in'/'below' 중 어디인지. 구름을 못 구하면 None. 계산은 pattern_detect와 같다."""
+    rows = daily[-100:]
+    if not rows or not rows[-1].get('close') or not all(r.get('high') and r.get('low') for r in rows):
+        return None
+    cloud = pattern_detect.ichimoku_cloud_at(rows, len(rows) - 1)
+    if not cloud:
+        return None
+    close = rows[-1]['close']
+    return 'above' if close > cloud['top'] else 'below' if close < cloud['bottom'] else 'in'
 
 
 def refresh():
@@ -90,9 +116,12 @@ def refresh():
                         coverage['invalid'] += 1
                     last = daily[-1] if valid else {}
                     previous = daily[-2]['close'] if valid and len(daily) > 1 else None
+                    fresh = valid and daily[-1]['date'] == basis
                     quotes[code] = dict(existing.get(code) or {}, code=code, name=names.get(code, code),
                                         marketCapEok=caps.get(code),
-                                        maAlign=ma_align(stored) if valid and daily[-1]['date'] == basis else None,
+                                        maAlign=ma_align(stored) if fresh else None,
+                                        ma224Touch=ma224_touch(stored) if fresh else None,
+                                        cloudPos=cloud_position(stored) if fresh else None,
                                         price=last.get('close'), volume=last.get('volume'), asOf=last.get('date'),
                                         tradingValue=last['close'] * last['volume'] if valid else None,
                                         changeRate=(last['close'] / previous - 1) * 100 if previous else None,

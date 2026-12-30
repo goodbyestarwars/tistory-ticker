@@ -1,3 +1,13 @@
+## 2026-12-30 선물 순매수·투자자 수급 합치기, 미국 ETF 1년 그래프, 224일선·일목 구름 필터
+- 목적: 사용자 지시.
+- 국내 시장지표(`js/kospi-futures.js`, `css/kospi-futures.css`): 투자자별 선물 순매수는 왼쪽 숫자·오른쪽 그래프, 시장 베이시스는 왼쪽 표·오른쪽 그래프로 각각 한 상자. 760px 아래는 그래프가 위. 베이시스 표의 구분 칸은 날짜 아래 작은 글씨로 옮겼다.
+- 국내 투자자 수급(`js/domestic-market-indicators.js`): 02 외국인·기관과 03 외국계 창구를 02 한 묶음으로 합치고 탭 3개로 나눔. 자료·계산은 그대로.
+- 미국 ETF(`js/us-etf-returns.js`): 줄을 누르면 아래에 1년 종가 그래프. 기존 `/us-chart` 일봉과 공통 `js/indicator-board.js` 재사용, 서버 변경 없음.
+- 종목분석(`js/foreign-flow.js`, `scripts/cloud-vm/chart_flow_scan.py`): 필터 '224일선 터치'(전날 종가는 선 아래, 마지막 거래일 고가가 선에 닿음)·'일목 구름'(종가가 구름 위·안·아래, 계산은 `pattern_detect.ichimoku_cloud_at`) 추가. 흐름을 가리지 않는 '전체 종목에서 조건 찾기' 추가. 응답 필드 `ma224Touch`·`cloudPos`, 자료가 모자라면 null. 흐름 분류·검색기 판정은 바꾸지 않았다.
+- 공시: 원문 링크를 줄 끝에서 제목 옆으로(공시 목록·내부자 지분·잠재 물량).
+- 공통(`style.css`): 가로 스크롤 탭에서 잘리던 선택 테두리를 안쪽으로. 다크에서 눌린 단추와 '정정' 표시 글자가 안 보이던 것을 전역 글자색 규칙의 예외로 수정.
+- 검증: `test/test_chart_flow_scan.py`·`test/test_volume_ma_highlight.js`에 새 필터 시험 추가. 운영 화면에 새 파일을 넣어 PC 다크와 375px 확인. `test_futures_basis.js`·`test_futures_source_time.js`·`test_global_chart_fill_palette.js`는 master에서도 실패하던 것. 배포: master → Pages·VM.
+
 ## 2026-12-30 외국계 창구 매매 두 곳, 매물대 크게 보기, 전통 색 보강, 캘린더 일정 미리 등록
 - 목적: 사용자 지시.
 - 외국계 창구: 서버 `/stock-members/{code}/foreign-flow`(FHKST644400C0)·`/investor-trend/foreign-broker-ranks`(FHKST644100C0) 신설. 종목분석 수급 탭은 추이 그래프(`js/foreign-flow.js`, 공통 `indicator-board.js` 재사용), 시장지표 국내 투자자 수급은 03 순위표(`js/domestic-market-indicators.js`, 02와 같은 표). 외국인 순매수와 다른 값이라고 화면에 적었다.

@@ -258,9 +258,17 @@
         { key: 'up60', label: '정배열 60일까지', values: ['up60', 'up112', 'up224'] },
         { key: 'up112', label: '정배열 112일까지', values: ['up112', 'up224'] }, { key: 'up224', label: '정배열 224일까지' },
         { key: 'down60', label: '역배열 60일까지', values: ['down60', 'down112', 'down224'] },
-        { key: 'down112', label: '역배열 112일까지', values: ['down112', 'down224'] }, { key: 'down224', label: '역배열 224일까지' }] }
+        { key: 'down112', label: '역배열 112일까지', values: ['down112', 'down224'] }, { key: 'down224', label: '역배열 224일까지' }] },
+    // 2026-12-30 사용자 요청: 224일선 터치, 일목 구름 위치
+    { key: 'touch', label: '224일선 터치', field: 'ma224Touch', note: '224일선 터치는 전날 종가가 224일선 아래였다가 마지막 거래일 고가가 224일선에 닿은 종목입니다',
+      options: [{ key: 'all', label: '전체' }, { key: 'any', label: '고가가 닿음', values: ['below', 'above'] },
+        { key: 'below', label: '닿고 종가는 아래' }, { key: 'above', label: '닿고 종가도 위' }] },
+    { key: 'cloud', label: '일목 구름', field: 'cloudPos', note: '일목 구름은 마지막 거래일 종가가 구름의 위·안·아래 중 어디인지 봅니다(9·26·52일)',
+      options: [{ key: 'all', label: '전체' }, { key: 'in', label: '구름 안' }, { key: 'above', label: '구름 위' }, { key: 'below', label: '구름 아래' }] }
   ];
-  var flowFilters = { ma: 'all' };
+  var flowFilters = { ma: 'all', touch: 'all', cloud: 'all' };
+  // 흐름을 가리지 않고 전체 종목에서 필터로 찾는 목록(카드 분류에는 넣지 않는다).
+  var ALL_FLOW = { key: 'all', label: '전체 종목', tone: 'neutral', description: '차트 흐름을 가리지 않고 아래 조건으로만 찾습니다.' };
   function flowFilterReady(filter) {
     return Object.keys(flowRowCache).some(function (key) { return flowRowCache[key].some(function (row) { return row[filter.field] != null; }); });
   }
@@ -444,7 +452,7 @@
   function swingScanData() { return (signalData && signalData.swingScan) || {}; }
 
   function flowMeta(key) {
-    return FLOW_META.filter(function (item) { return item.key === key; })[0] || FLOW_META[0];
+    return key === 'all' ? ALL_FLOW : FLOW_META.filter(function (item) { return item.key === key; })[0] || FLOW_META[0];
   }
 
   function flowKeyFromRecord(record) {
@@ -473,6 +481,8 @@
       volumeAvg20: finiteNumber(row.volumeAvg20),
       marketCapEok: finiteNumber(row.marketCapEok),
       maAlign: row.maAlign || null,
+      ma224Touch: row.ma224Touch || null,
+      cloudPos: row.cloudPos || null,
       lineBreak: row.chartFlow && row.chartFlow.lineBreak || null,
       swings: row.chartFlow && row.chartFlow.swings ? parseSwings(row.chartFlow.swings) : null,
       bigWave: row.bigWave || waves.big && waves.big.label || '데이터 부족',
@@ -693,12 +703,12 @@
     return '<span class="ff-flow-swing">' + (row.swings ? rowSwingSvg(row, 'ff-hl') : '-') + '</span>';
   }
 
-  function junkToggle() {
+  function junkToggle(extra) {
     var hidden = 0;
     if (hideJunk) {
       Object.keys(flowRowCache).forEach(function (key) { hidden += flowRowCache[key].filter(isJunk).length; });
     }
-    return '<div class="ff-junk"><button type="button" data-junk-toggle aria-pressed="' + hideJunk + '" title="' + escapeAttr(JUNK_RULE) + '">잡주 제거</button>'
+    return '<div class="ff-junk"><div class="ff-junk-buttons">' + (extra || '') + '<button type="button" data-junk-toggle aria-pressed="' + hideJunk + '" title="' + escapeAttr(JUNK_RULE) + '">잡주 제거</button></div>'
       + (hideJunk ? '<small>' + hidden.toLocaleString('ko-KR') + '종목 숨김 · ' + escapeHtml(JUNK_RULE) + '</small>' : '') + '</div>';
   }
 
@@ -749,7 +759,7 @@
       return '<details class="ff-flow-group is-etc"' + (group.flows.indexOf(activeFlowKey) >= 0 ? ' open' : '') + '><summary class="ff-flow-group-head">' + title + '</summary>' + body + '</details>';
     }).join('');
     var detail = activeFlowKey ? renderFlowList(activeFlowKey, null) : '<div class="ff-flow-empty">흐름을 선택하면 해당 상태의 종목과 장기·중기·단기 국면을 확인할 수 있습니다.</div>';
-    return '<section class="ff-flow-overview"><div class="ff-section-head"><div><h2>차트 흐름별 탐색</h2><p>' + escapeHtml(basisNote) + '</p></div>' + junkToggle() + '</div><div class="ff-flow-groups">' + groups + '</div></section>' + detail;
+    return '<section class="ff-flow-overview"><div class="ff-section-head"><div><h2>차트 흐름별 탐색</h2><p>' + escapeHtml(basisNote) + '</p></div>' + junkToggle('<button type="button" data-flow-all aria-pressed="' + (activeFlowKey === 'all') + '">전체 종목에서 조건 찾기</button>') + '</div><div class="ff-flow-groups">' + groups + '</div></section>' + detail;
   }
 
   function renderIndustryView() {
@@ -783,7 +793,7 @@
 
   function renderFlowList(key, filteredRows) {
     var meta = flowMeta(key);
-    var base = filteredRows || flowRows(key);
+    var base = filteredRows || (key === 'all' ? allFlowRows() : flowRows(key));
     var ready = FLOW_FILTERS.map(flowFilterReady);
     var all = base.filter(matchesFlowFilters);
     var split = !filteredRows && isFlatFlow(key);
@@ -798,7 +808,7 @@
       + flowSelectHtml('정렬', '', FLOW_SORT_META, flowSortKey)
       + FLOW_FILTERS.map(function (filter, i) { return flowSelectHtml(filter.label, ' data-flow-filter="' + filter.key + '"' + (ready[i] ? '' : ' disabled'), filter.options, flowFilters[filter.key]); }).join('') + '</div></div>';
     head += chips;
-    if (!rows.length) return '<section class="ff-flow-results">' + head + '<div class="ff-flow-empty">' + (base.length ? '고른 조건에 맞는 종목이 없습니다. 이동평균선 필터나 묶음을 전체로 바꿔 보세요.' : '현재 엔진에서 이 흐름으로 분류된 종목이 없습니다.') + '</div></section>';
+    if (!rows.length) return '<section class="ff-flow-results">' + head + '<div class="ff-flow-empty">' + (base.length ? '고른 조건에 맞는 종목이 없습니다. 필터나 묶음을 전체로 바꿔 보세요.' : '현재 엔진에서 이 흐름으로 분류된 종목이 없습니다.') + '</div></section>';
     var tableHead = '<div class="ff-flow-table-head"><span>종목</span><span>고점·저점</span><span>추세 국면 · 감지 신호</span><span>현재 위치</span><span>거래대금 · 거래량</span><span>위험 확인</span></div>';
     var body = shown.map(flowRowHtml).join('');
     var more = rows.length > shown.length ? '<button type="button" class="ff-flow-more" data-flow-more="1">더 보기 <span>' + shown.length + ' / ' + rows.length + '</span></button>' : '';
@@ -1177,6 +1187,16 @@
         flatFilter = 'all';
         flowVisibleCount = SIGNAL_PAGE_SIZE;
         renderExplore(container);
+        return;
+      }
+      if (e.target.closest && e.target.closest('[data-flow-all]')) {
+        activeFlowKey = activeFlowKey === 'all' ? null : 'all';
+        activeIndustry = null;
+        flatFilter = 'all';
+        flowVisibleCount = SIGNAL_PAGE_SIZE;
+        renderExplore(container);
+        var found = activeFlowKey && container.querySelector('.ff-flow-results');
+        if (found) found.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
       if (e.target.closest && e.target.closest('[data-junk-toggle]')) {
@@ -2663,15 +2683,17 @@
     return (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(Math.round(value)).toLocaleString('ko-KR') + '주';
   }
 
+  // 원문은 제목 바로 옆에 둔다(2026-12-30 사용자 지적: 줄 끝에 있어 제목과 멀었다).
+  function discLink_(url) { return url ? ' <a href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' : ''; }
+
   function ownershipRowHtml(item, title, sub, change) {
     var d = String(item.date).split('-');
     var url = safeExternalUrl(item.url);
     var tone = change > 0 ? ' is-up' : change < 0 ? ' is-down' : '';
     return '<div class="ff-disc-row">'
       + '<time datetime="' + escapeAttr(item.date) + '">' + escapeHtml(d[0].slice(2)) + '.' + escapeHtml(d[1]) + '.' + escapeHtml(d[2]) + '</time>'
-      + '<div class="ff-disc-body"><strong>' + escapeHtml(title) + ' <b class="ff-own-change' + tone + '">' + escapeHtml(formatShareChange(change)) + '</b></strong>'
+      + '<div class="ff-disc-body"><strong>' + escapeHtml(title) + ' <b class="ff-own-change' + tone + '">' + escapeHtml(formatShareChange(change)) + '</b>' + discLink_(url) + '</strong>'
       + (sub ? '<span>' + escapeHtml(sub) + '</span>' : '') + '</div>'
-      + (url ? '<a href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' : '')
       + '</div>';
   }
 
@@ -2720,9 +2742,8 @@
       var url = safeExternalUrl(item.url);
       html += '<div class="ff-disc-row">'
         + '<time datetime="' + escapeAttr(item.date) + '">' + Number(d[1]) + '월 ' + Number(d[2]) + '일</time>'
-        + '<div class="ff-disc-body"><strong>' + escapeHtml(item.title) + (item.corrected ? ' <em>정정</em>' : '') + '</strong>'
+        + '<div class="ff-disc-body"><strong>' + escapeHtml(item.title) + (item.corrected ? ' <em>정정</em>' : '') + discLink_(url) + '</strong>'
         + (item.detail ? '<span>' + escapeHtml(item.detail) + '</span>' : '') + '</div>'
-        + (url ? '<a href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' : '')
         + '</div>';
     });
     if (items.length > limit) {
@@ -2788,8 +2809,7 @@
           var url = safeExternalUrl(item.url);
           var d = String(item.date).split('-');
           return '<div class="ff-disc-row"><time datetime="' + escapeAttr(item.date) + '">' + Number(d[1]) + '월 ' + Number(d[2]) + '일</time>'
-            + '<div class="ff-disc-body"><strong>' + escapeHtml(item.title) + '</strong></div>'
-            + (url ? '<a href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' : '') + '</div>';
+            + '<div class="ff-disc-body"><strong>' + escapeHtml(item.title) + discLink_(url) + '</strong></div></div>';
         }).join('');
     }
     return '<div class="ff-disc-list">' + html + '</div>'
