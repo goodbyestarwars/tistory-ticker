@@ -675,6 +675,15 @@
     }).join('');
   }
 
+  // 칸 너비 조절(공통 js/site-interactions.js). 제목 줄을 새로 그릴 때마다 손잡이를 다시 붙인다.
+  function sizeColumns() {
+    var table = state.mount && state.mount.querySelector('.hrt-table-wrap table');
+    if (!table || !(global.SiteInteractionsReady || global.SiteInteractions)) return;
+    (global.SiteInteractionsReady || Promise.resolve(global.SiteInteractions)).then(function (module) {
+      if (module && module.resizableColumns && document.contains(table)) module.resizableColumns(table, 'home-board-cols');
+    }).catch(function () { /* 너비 조절만 빠진다 */ });
+  }
+
   function renderTableHead() {
     var head = state.mount && state.mount.querySelector('.hrt-table-wrap thead tr');
     if (!head) return;
@@ -684,6 +693,7 @@
     var focused = document.activeElement && head.contains(document.activeElement) ? document.activeElement.getAttribute('data-hrt-sort') : null;
     head.innerHTML = html;
     head._hrtHead = html;
+    sizeColumns();
     var button = focused && head.querySelector('[data-hrt-sort="' + focused + '"]');
     if (button) button.focus({ preventScroll: true });
   }
