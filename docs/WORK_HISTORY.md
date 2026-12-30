@@ -4,6 +4,14 @@
 - `js/foreign-flow.js`: 카드 13개 + 기타. 재개는 상승 추세 지속, 횡보 중 반등은 상승 흐름 형성 중에 합침. 'N일째 · 기준선 +N%' 표시, 전환 칸은 최근 돌파 순. `legal/guide.html` 설명도 맞춤.
 - 검증: 같은 자료 100,799건 전후 비교와 시험 추가. 상세는 `SCANNER_CHANGELOG` SCN-20261231-FLOW-13. 배포: master → Pages·VM(흐름 재계산).
 
+## 2026-12-31 기업정보 EPS·PER·PBR 기준 통일
+- 목적: 한 화면에서 업종 비교와 투자지표의 PER·PBR이 다르고, 연도별 EPS가 비지배지분까지 포함한 순이익을 보통주 수로만 나눠 높게 나오던 문제(사용자 지시 "맞춰줘").
+- 기준: EPS·BPS = 지배주주 순이익(최근 결산)·지배주주 자본(최근 분기) ÷ (보통주+우선주 - 자기주식), PER·PBR = 주가 ÷ EPS·BPS. 계산은 서버 `fundamentals.per_share` 한 곳이며 `industry_compare.py`와 `/fundamentals/{code}`가 함께 쓴다.
+- 변경: `fundamentals.py`가 연도별 `parent_net_income`·`parent_equity`를 저장하고, 1·3분기 보고서에 주식 수가 없으면 직전 반기·사업보고서 값을 쓴다. 화면은 공통 `NineAPI.reportedValuation`으로 종목분석·종목정보에 같은 값을 적용한다. 우선주는 보통주 실적에 우선주 주가를 쓴다. 외화 공시 등 근거를 확인하지 못한 종목은 시세 응답 값을 표시하고 그렇게 적는다.
+- 그대로 둔 것: 순이익·ROE 표시와 검색기 계산(전체 순이익 기준).
+- 검증: `test/test_valuation_basis.js`, `test_stock_analysis_extra.py`, `test_fundamentals_disclosure.py`. 삼성전자·현대차 등 15종목을 공시 원문으로 대조.
+- 배포 순서: 재무 캐시에 새 항목을 먼저 채운 뒤 병합한다. 순서를 바꾸면 업종 비교 PER이 비어 보인다.
+
 ## 2026-12-31 표 칸 너비 조절을 종목분석에서 대시보드 실시간 종목판으로
 - 목적: 사용자 정정("종목분석을 말한게 아니라, 대시보드에 실시간 종목판"). 종목분석의 칸 조절(PR 2240)은 원복. 스팩 제외는 유지.
 - 변경: 공통 `js/site-interactions.js`에 `resizableColumns` 추가(엑셀 방식: 끈 칸만 변하고 표 폭도 함께 변함, 손대지 않은 칸은 값 길이에 맞춰 넓어져 시세가 잘리지 않음, 두 번 누르면 그 칸만 기본값, 브라우저 `home-board-cols`에 칸 구성별 저장). `js/home-realtime-table.js`와 같은 상자에 뜨는 `js/home-trade-feeds.js`(외국계 매매·VI)에 연결. 720px 이하는 칸이 몇 개만 보여 쓰지 않는다.

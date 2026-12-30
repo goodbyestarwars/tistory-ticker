@@ -44,6 +44,37 @@ class BpsTest(unittest.TestCase):
                 mock.patch.object(fundamentals.time, 'sleep'):
             return fundamentals.compute_bps('k', 'c', rows, 2026, '11012')
 
+    def test_owner_basis_fill_keeps_existing_values(self):
+        import backfill_fundamentals as backfill
+        entry = {'annual': {'years': [{'year': 2025, 'net_income': 7}]}, 'dividend': {'x': 1},
+                 'latest_quarter': {'year': 2026, 'reprt_code': '11014', 'revenue': 5,
+                                    'bps_detail': {'bps': None, 'reason': 'SHARES_MISSING', 'parent_equity': 1100}}}
+        self.assertTrue(backfill.owner_basis_missing(entry))
+        with mock.patch.object(fundamentals, 'fetch_annual_series', return_value={'years': [
+                {'year': 2025, 'net_income': 9, 'parent_net_income': 6, 'parent_equity': 50}]}), \
+                mock.patch.object(fundamentals, 'report_shares', return_value=(SHARES, 1100, {'year': 2026, 'reprt_code': '11012'})):
+            out = backfill.fill_owner_basis('k', 'c', entry)
+        self.assertEqual(out['annual']['years'][0], {'year': 2025, 'net_income': 7, 'parent_net_income': 6, 'parent_equity': 50})
+        self.assertEqual((out['latest_quarter']['bps'], out['latest_quarter']['revenue'], out['dividend']), (1.0, 5, {'x': 1}))
+        self.assertFalse(backfill.owner_basis_missing(out))
+        self.assertNotIn('parent_net_income', entry['annual']['years'][0])
+
+    def test_owner_amount_by_id_name_or_missing(self):
+        def row(account, name, value):
+            return {'sj_div': 'CIS', 'account_id': account, 'account_nm': name, 'thstrm_amount': value, 'fs_div': 'CFS'}
+        def owner(*rows):
+            return fundamentals.owner_amount(list(rows), 'thstrm_amount', 100)
+        self.assertEqual(owner(row('ifrs-full_ProfitLossAttributableToOwnersOfParent', 'x', '90')), 90)
+        own, minor = row('-', '지배기업의 소유주지분', '90'), row('-', '비지배지분', '10')
+        total = row('-', '지배기업의 소유주지분', '70')  # 총포괄손익의 귀속(이름이 같다)
+        self.assertEqual(owner(total, own, minor, row('-', '비지배지분', '5')), 90)
+        self.assertIsNone(owner(own))          # 비지배지분과 맞춰 볼 수 없으면 쓰지 않는다
+        self.assertEqual(owner(row('-', '매출액', '1')), 100)   # 구분이 없는 재무제표
+        self.assertEqual(owner(dict(own, fs_div='OFS')), 100)
+        self.assertEqual(owner(row('ifrs-full_ProfitLossAttributableToNoncontrollingInterests', '비지배지분', '3')), 97)
+        self.assertEqual(owner(row('-', '비지배지분부채', '63')), 100)
+        self.assertIsNone(owner(dict(own, fs_div='OFS', currency='USD')))
+
     def test_bps_uses_parent_equity_over_adjusted_shares(self):
         r = self._bps(bs(), SHARES)
         self.assertAlmostEqual(r['bps'], 300 / 1100)
@@ -53,7 +84,13 @@ class BpsTest(unittest.TestCase):
         self.assertAlmostEqual(self._bps(bs('OFS'), SHARES)['bps'], 400 / 1100)
 
     def test_no_value_when_evidence_missing(self):
-        self.assertEqual(self._bps(bs(parent=None), SHARES)['reason'], 'PARENT_EQUITY_MISSING')
+        self.assertAlmostEqual(self._bps(bs(parent=None), SHARES)['bps'], 400 / 1100)  # 지배·비지배 구분이 없으면 전체가 주주 몫
+        self.assertEqual(self._bps([], SHARES)['reason'], 'PARENT_EQUITY_MISSING')
+        with mock.patch.object(dart_client, 'call_stock_totqy', side_effect=[[], SHARES]) as call, \
+                mock.patch.object(fundamentals.time, 'sleep'):
+            r = fundamentals.compute_bps('k', 'c', bs(), 2026, '11012')
+            self.assertEqual((r['shares'], r['common_issued'], r['shares_report']), (1100, 1000, {'year': 2025, 'reprt_code': '11011'}))
+            self.assertEqual(call.call_args.args[2:], (2025, '11011'))
         self.assertEqual(self._bps(bs(), []), {'bps': None, 'reason': 'SHARES_MISSING', 'parent_equity': 300})
         with mock.patch.object(dart_client, 'call_stock_totqy', side_effect=RuntimeError('x')), \
                 mock.patch.object(fundamentals.time, 'sleep'):

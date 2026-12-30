@@ -3379,7 +3379,9 @@ def fundamentals_single(code: str = Path(..., min_length=6, max_length=6),
     fetched_at = cache['fetchedAt'].get(code)
     if isinstance(entry, dict):
         # 화면 표시용 수집 시각(원본 캐시는 건드리지 않고 사본에만 넣는다).
-        entry = dict(entry, collected_at=fetched_at)
+        # per_share: 투자지표와 업종 비교가 함께 쓰는 EPS·BPS 기준(2026-12-31).
+        entry = dict(entry, collected_at=fetched_at,
+                     per_share=fundamentals.per_share(entry, market_atlas_quotes.listed_shares().get(code)))
     return envelope({
         'code': code,
         'fundamentals': entry,
