@@ -1130,7 +1130,7 @@
     return nowHtml
       + '<div class="kf-duo kf-bs-body"><div class="kf-duo-side">' + table + '</div><div class="kf-duo-main"><div class="kf-bs-avg">최근 ' + normal.length + '거래일(만기 주간·새 월물 첫날 제외) 평균 <b class="' + basisTone(avg) + '">' + (avg == null ? '-' : fmtSigned(avg, 2) + 'p') + '</b> · 기준일 ' + basisDateLabel(rows[rows.length - 1].date) + '</div>'
       + basisLineSvg(rows)
-      + '<div class="kf-bs-legend"><span>검은 선 = 종가 베이시스(가운데 선보다 위 +, 아래 −)</span><span class="kf-bs-legend-dash">회색 점 = 만기 주간·새 월물 첫날(월물이 달라 앞뒤와 이어 보지 않음)</span></div></div></div>';
+      + '<div class="kf-bs-legend"><span>이어진 선 = 종가 베이시스(가운데 선보다 위 +, 아래 −)</span><span class="kf-bs-legend-dash">회색 점 = 만기 주간·새 월물 첫날(월물이 달라 앞뒤와 이어 보지 않음)</span></div></div></div>';
   }
   function renderBasis(container, futItem, spotItem) {
     var mount = container.querySelector('#kfBasis');
