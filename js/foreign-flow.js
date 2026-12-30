@@ -5265,7 +5265,8 @@
         function axis(v) { return Math.abs(v) >= 10000 ? (v / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만' : Math.round(v).toLocaleString('ko-KR'); }
         mount.innerHTML = '<div class="ff-extra-card"><div class="ff-members-head"><div class="ff-extra-card-title">외국계 창구 순매수 추이</div>'
           + '<span class="ff-members-asof">' + escapeHtml(String(d.date || '').slice(5).replace('-', '.') + ' ' + last.time + ' 기준') + '</span></div>'
-          + '<p class="ff-members-desc">모간·골드만 같은 외국계 증권사를 거친 주문만 하루 동안 더한 값입니다. 외국인 순매수와는 다릅니다.</p>'
+          + '<p class="ff-members-desc">모간·골드만 같은 외국계 증권사를 거친 주문만 하루 동안 더한 값입니다. 외국인 순매수와는 다릅니다.'
+          + (rows[0].time > '09:10' ? ' 그래프는 제공되는 최근 구간인 ' + escapeHtml(rows[0].time) + '부터 보여 줍니다.' : '') + '</p>'
           + '<div class="ff-broker-now">지금까지 <b class="' + signClass(net) + '">' + qty(net, true) + '</b><span>매수 ' + qty(last.buyQty) + '</span><span>매도 ' + qty(last.sellQty) + '</span></div>'
           + '<div data-ff-broker-chart></div></div>';
         mount.hidden = false;

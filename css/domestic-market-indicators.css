@@ -537,7 +537,8 @@ html.dark .dmi-shell .dmi-flow-table td:not(.dmi-positive):not(.dmi-negative) { 
 .dmi-rank-table { min-width: 330px; }
 .dmi-rank-table th:first-child, .dmi-rank-table td:first-child { text-align: center; }
 .dmi-rank-table th:last-child, .dmi-rank-table td:last-child { text-align: right; white-space: nowrap; }
-.dmi-rank-table td:nth-child(3) { color: var(--ui-muted); }
+.dmi-rank-table td:nth-child(3) { color: var(--ui-muted); white-space: nowrap; }
+.dmi-rank-table th { white-space: nowrap; }
 
 .dmi-rank-qty { display: block; margin-top: 2px; color: var(--ui-muted); font-size: 11.5px; font-weight: 400; }
 
