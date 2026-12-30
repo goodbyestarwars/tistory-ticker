@@ -27,10 +27,17 @@ assert.equal(scope.flowCounts().upturn,0,'valid empty snapshot is not legacy fal
 scope.scan={flowGroups:{bottoming:[{code:'kg',asOf:'2026-12-16',chartFlow:{version:'chart-flow-v2',key:'bottoming',scanAsOf:'2026-12-16'}}],
   data_stale:[{code:'old',asOf:'2026-12-15',chartFlow:{version:'chart-flow-v2',key:'data_stale',scanAsOf:'2026-12-16'}}]}};
 scope.flowRowCache={};
-assert.equal(scope.FLOW_META.length,19);
+assert.equal(scope.FLOW_META.length,17,'13 flows and 4 data states');
+assert.equal(scope.FLOW_GROUPS.filter(g=>g.key!=='etc').reduce((n,g)=>n+g.flows.length,0),13);
+assert.deepEqual(scope.FLOW_GROUPS.flatMap(g=>g.flows).sort().join(),scope.FLOW_META.map(m=>m.key).sort().join(),'every category has one place');
 assert.equal(scope.flowCounts().bottoming,1);assert.equal(scope.flowCounts().data_stale,1);
 assert.equal(scope.flowAnalysisMeta().coverage.assigned,2);assert.equal(scope.flowAnalysisMeta().coverage.current,1);
 assert.equal(scope.flowAnalysisMeta().dataDate,'2026-12-16');
+const kept=scope.scan,part=key=>[{code:key,asOf:'2026-12-16',chartFlow:{version:'chart-flow-v2',key}}];
+scope.scan={flowGroups:{uptrend:part('uptrend'),uptrend_resume:part('uptrend_resume'),range_rebound:part('range_rebound')}};scope.flowRowCache={};
+assert.equal(scope.flowCounts().uptrend,2,'resumption is counted with the trend');assert.equal(scope.flowRows('uptrend').length,2);
+assert.equal(scope.flowCounts().up_forming,1);assert.equal(scope.flowRows('up_forming').length,1,'range rebound is shown even without its own bucket');
+scope.scan=kept;scope.flowRowCache={};
 console.log('chart-flow UI provenance, GAS fallback, counts and empty-state checks passed');
 vm.runInContext(source.slice(source.indexOf('  function buildUnavailableFlowData('),source.indexOf('  function search(')),scope);
 const fallback=scope.buildUnavailableFlowData({daily:[{date:'2026-12-15',close:100},{date:'2026-12-16',close:110}]},'000001','test');

@@ -11,5 +11,8 @@ assert.equal(AW.applyBigTrend(resume,'횡보·수렴').key,'range_rebound');
 assert.equal(AW.applyBigTrend(resume,'상승 추세'),resume);
 assert.equal(AW.applyBigTrend(up,'장기 데이터 부족'),up);
 assert.equal(AW.applyBigTrend({key:'downtrend'},'하락 추세').key,'downtrend');
+const late={...up,turn:{side:'up',days:14}};
+for(const big of ['하락 추세','횡보·수렴'])assert.equal(AW.applyBigTrend(late,big).key,'up_forming','a held breakout is not sent back to rebound');
+assert.equal(AW.applyBigTrend(late,'상승 추세'),late);
 assert.equal(up.key,'uptrend','input is not mutated');
 console.log('PASS big trend gate');

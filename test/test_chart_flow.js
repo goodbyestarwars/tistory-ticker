@@ -72,4 +72,19 @@ test('browser and worker use the same exported function',()=>{
   vm.runInContext(fs.readFileSync(require.resolve('../js/auto-wave.js'),'utf8'),sandbox);
   assert.equal(JSON.stringify(sandbox.AutoWave.chartFlowOf(turn)),JSON.stringify(AW.chartFlowOf(turn)));
 });
+test('a turn leaves its category after ten sessions but keeps its breakout',()=>{
+  const mirror=rows=>rows.map(r=>({...r,open:300-r.open,close:300-r.close,high:300-r.low,low:300-r.high}));
+  const seen={up:new Set(),down:new Set()};
+  for(let extra=0;extra<=14;extra++){
+    const input=turn.slice();
+    for(let k=1;k<=extra;k++){const c=122+k*.3;input.push({date:new Date(Date.UTC(2025,0,turn.length+k)).toISOString().slice(0,10),open:c,high:c+.5,low:c-.5,close:c,volume:1000});}
+    for(const [side,rows,key,later] of [['up',input,'upturn',['uptrend','up_forming']],['down',mirror(input),'downturn',['downtrend','down_forming']]]){
+      const flow=AW.chartFlowOf(rows);if(!flow.turn)continue;
+      assert.equal(flow.turn.side,side);assert.ok(flow.turn.days>=3);
+      if(flow.turn.days<=10)assert.equal(flow.key,key);else assert.ok(later.includes(flow.key),flow.key);
+      seen[side].add(flow.turn.days<=10?'early':'late');
+    }
+  }
+  assert.equal(seen.up.size,2);assert.equal(seen.down.size,2);
+});
 console.log(checked+' chart-flow cases passed');
