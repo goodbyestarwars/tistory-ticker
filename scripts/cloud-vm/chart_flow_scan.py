@@ -71,6 +71,20 @@ def cloud_position(daily):
     return 'above' if close > cloud['top'] else 'below' if close < cloud['bottom'] else 'in'
 
 
+# 칸을 옮길지 정하는 데 앞선 10거래일의 판정이 더 필요하다(js/auto-wave.js SETTLE_LOOK).
+SETTLE_LOOK = 10
+
+
+def big_labels(daily, today):
+    """오늘부터 10거래일 전까지 그날의 큰 흐름 이름. 60·120·224일선만 쓰므로 224봉이면 전체로 계산한 값과 같다."""
+    closes = [row['close'] for row in daily if row.get('close')]
+    labels = [today]
+    for back in range(1, SETTLE_LOOK + 1):
+        key = swing_model._classify_wave_key(closes[:-back][-240:], 60, 120, long_period=224)
+        labels.append(swing_model.WAVE_LABELS.get(key))
+    return labels
+
+
 def refresh():
     original = json.loads(Path(daily_scan_cache.OUTPUT_FILE).read_text(encoding='utf-8'))
     basis = original.get('dataDate')
@@ -133,8 +147,8 @@ def refresh():
                         waves = swing_model.classify_wave_structure(stored)
                         for field, layer in (('bigWave','big'),('midWave','mid'),('smallWave','small')):
                             quotes[code][field] = waves[layer]['label']
-                    stream.write(json.dumps(dict(code=code, daily=daily if valid else [], asOf=basis,
-                                             big=quotes[code].get('bigWave'))) + '\n')
+                    stream.write(json.dumps(dict(code=code, daily=stored[-160 - SETTLE_LOOK:] if valid else [], asOf=basis,
+                                             big=big_labels(stored, quotes[code].get('bigWave')) if valid else [])) + '\n')
             if not coverage['universe']:
                 raise ValueError('No stored daily input; preserve snapshot')
             here = Path(__file__).resolve().parent
