@@ -1447,11 +1447,14 @@ function setupShapesOf(bars){
     return drop <= -.25 && up >= .1 && c < q[h].high ? { drop: drop, up: up } : null;
   }
 
+  // 2026-12-31 사용자 확정(13칸): 상승·하락 전환은 돌파·이탈 뒤 10거래일까지만이다. 3봉 유지가 조건이라 실제로는 3~10일째가 보인다.
+  // 11일째부터 선 밖에 있으면 추세 조건을 갖춘 것은 '지속', 나머지는 '형성 중'이고, 선 안으로 돌아오면 아래 순서로 다시 분류한다.
+  var TURN_DAYS = 10;
   // Observation-only exploration. Reuses the chart's ATR pivots and robust
   // shape fit; never used by selectShapesOf or the legacy swing/order gates.
   function chartFlowOf(input, options) {
-    var version='chart-flow-v2', labels={upturn:'상방 변곡 감지',uptrend_resume:'상승 추세 재개',
-      uptrend:'상승 추세 지속',compression:'수렴·압축',downturn:'하방 변곡 감지',downtrend:'하락 추세 지속',
+    var version='chart-flow-v2', labels={upturn:'상승 전환',uptrend_resume:'상승 추세 지속(재개)',
+      uptrend:'상승 추세 지속',compression:'수렴·압축',downturn:'하락 전환',downtrend:'하락 추세 지속',
       rebound:'하락 중 반등',pullback:'상승 중 조정',bottoming:'하락 후 바닥 형성',topping:'상승 후 고점 횡보',
       range:'일반 횡보',mixed:'방향 혼조',up_forming:'상승 흐름 형성 중',down_forming:'하락 흐름 형성 중',
       inactive:'거래·가격 움직임 부족',short_history:'짧은 이력',data_stale:'데이터 지연',data_error:'데이터 확인 필요'};
@@ -1530,11 +1533,23 @@ function setupShapesOf(bars){
     var broken=!!(edge && out.lineBreak.state==='confirmed' && out.lineBreak.from>=bars[Math.max(0,edge.i-3)].date),tight=0,crash=broken && compression?crashReboundOf(bars):null;
     [[high,-1],[low,1]].forEach(function(q){var r=q[0],k=1;while(k<r.length && q[1]*(r[r.length-k].p-r[r.length-k-1].p)>0)k++;tight=Math.max(tight,k);});
     var key=null,reason='',structure=null;
+    var risingTrend=((hh && hl && upIntact) || smoothUp) && context.slope>0 && context.higherLows>=2 && recent.slope>0 && tailShape.type!=='down';
+    var fallingTrend=((lh && ll && downIntact) || smoothDown) && context.slope<0 && context.lowerHighs>=2 && recent.slope<0 && tailShape.type!=='up';
+    // 기준선 밖에서 마감한 날이 며칠째 이어졌는지 센다.
+    function turned(level,dir){
+      var days=0;while(days<n && dir*(bars[n-1-days].close-level)>0)days++;
+      out.turn={side:dir>0?'up':'down',days:days,price:Math.round(level),gapPct:Math.round((last/level-1)*1000)/10};
+      return days;
+    }
     if(turnUp && recent.slope>0 && tailShape.type!=='down'){
-      key=turnUp.resumes?'uptrend_resume':'upturn';structure=turnUp;
-      reason=key==='upturn'?'하락 → 저점 재확인 → 반등 고점 돌파·3봉 유지':'상승 → 저점 지지 조정 → 조정 고점 회복·3봉 유지';
+      structure=turnUp;
+      if(turnUp.resumes){key='uptrend_resume';reason='상승 → 저점 지지 조정 → 조정 고점 회복·3봉 유지';}
+      else if(turned(turnUp.resistance,1)<=TURN_DAYS){key='upturn';reason='하락 → 저점 재확인 → 반등 고점 돌파·3봉 유지';}
+      else {key=risingTrend?'uptrend':'up_forming';reason='상승 전환 뒤 '+out.turn.days+'일째 돌파선 위 유지';}
     }else if(turnDown && recent.slope<0 && tailShape.type!=='up'){
-      key='downturn';structure=turnDown;reason='상승 → 고점 재확인 → 조정 저점 이탈·3봉 유지';
+      structure=turnDown;
+      if(turned(turnDown.support,-1)<=TURN_DAYS){key='downturn';reason='상승 → 고점 재확인 → 조정 저점 이탈·3봉 유지';}
+      else {key=fallingTrend?'downtrend':'down_forming';reason='하락 전환 뒤 '+out.turn.days+'일째 이탈선 아래 유지';}
     }else if(compression && !broken){key='compression';
       reason=(tight>=3?'고점 또는 저점이 3번 이상 이어진 수렴':'고점·저점 2개씩인 초기 수렴')+', 고점은 낮아지고 저점은 높아지며 진폭 축소';
     }else if(compression && crash){key='rebound';
@@ -1543,14 +1558,12 @@ function setupShapesOf(bars){
       key='pullback';reason='상승 흐름 안에서 최근 상승 → 고점 → 조정 모양, 최근 확정 저점 유지';
     }else if(recent.type==='rebound' && context.slope<0 && context.lowerHighs>=2 && downIntact && last<bars[n-60].close-tol){
       key='rebound';reason='하락 흐름 안에서 최근 저점 뒤 회복 모양, 하락 저항 구조는 아직 남아 있음';
-    }else if(((hh && hl && upIntact) || smoothUp) && context.slope>0 && context.higherLows>=2
-      && recent.slope>0 && tailShape.type!=='down'){
+    }else if(risingTrend){
       key='uptrend';reason='고점·저점 동반 상승, 최근 상승 방향과 지지 구조 유지';
-    }else if(((lh && ll && downIntact) || smoothDown) && context.slope<0 && context.lowerHighs>=2
-      && recent.slope<0 && tailShape.type!=='up'){
+    }else if(fallingTrend){
       key='downtrend';reason='고점·저점 동반 하락, 최근 하락 방향과 저항 구조 유지';
     }
-    out.stage=key && key!=='pullback' && key!=='rebound' && !(key==='compression' && tight<3)?'structure_confirmed':'forming';
+    out.stage=key && key!=='pullback' && key!=='rebound' && key!=='up_forming' && key!=='down_forming' && !(key==='compression' && tight<3)?'structure_confirmed':'forming';
     // Describe every remaining VALID chart. These are current shapes, never
     // promoted to confirmed turns merely to fill a menu.
     if(!key){
@@ -1592,8 +1605,13 @@ function setupShapesOf(bars){
     // 2026-12-24 사용자 승인: '상승 추세 재개'에도 같은 규칙(20종목 중 큰 흐름이 상승인 것은 3종목이었다).
     if (!flow || (flow.key !== 'uptrend' && flow.key !== 'uptrend_resume') || (bigLabel !== '하락 추세' && bigLabel !== '횡보·수렴')) return flow;
     var out = Object.assign({}, flow), down = bigLabel === '하락 추세';
+    // 전환한 지 11일이 넘어 돌파선 위를 지키는 종목은 '하락 중 반등'으로 되돌리지 않는다(2026-12-31).
+    if (flow.turn && flow.turn.side === 'up') {
+      out.key = 'up_forming'; out.label = '상승 흐름 형성 중'; out.stage = 'forming';
+      return out;
+    }
     out.key = down ? 'rebound' : 'range_rebound';
-    out.label = down ? '하락 중 반등' : '횡보 중 반등';
+    out.label = down ? '하락 중 반등' : '상승 흐름 형성 중(횡보 중 반등)';
     out.stage = 'forming';
     out.reasons = ['큰 흐름은 ' + (down ? '하락' : '횡보·수렴') + ' · 최근 고점·저점은 상승, 추세 지속·재개는 아님'];
     return out;

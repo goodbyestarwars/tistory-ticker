@@ -202,22 +202,20 @@
   // 공통 auto-wave.chartFlowOf로 계산된 조회 전용 모양 분류.
   // 기존 스윙 후보·주문 판정과 분리된 서버 흐름·자료 상태 그룹을 표시한다.
   var FLOW_META = [
-    { key: 'upturn', label: '상방 변곡 감지', tone: 'up', description: '하락·횡보 뒤 상승 전환 초기 구조를 탐색합니다.' },
-    { key: 'uptrend_resume', label: '상승 추세 재개', tone: 'up', description: '상승 흐름의 눌림 뒤 다시 방향을 회복한 구조입니다.' },
-    { key: 'uptrend', label: '상승 추세 지속', tone: 'up', description: '고점과 저점이 함께 높아지는 상승 흐름입니다.' },
+    { key: 'upturn', label: '상승 전환', tone: 'up', description: '하락 뒤 저점을 다시 지키고 반등 고점을 넘어 3일 이상 버틴 종목입니다. 돌파 10일째까지만 둡니다.' },
+    { key: 'uptrend', label: '상승 추세 지속', tone: 'up', description: '고점과 저점이 함께 높아지는 상승 흐름입니다. 눌림 뒤 다시 오르는 종목은 (재개)로 표시합니다.' },
     { key: 'compression', label: '수렴·압축', tone: 'neutral', description: '고점은 낮아지고 저점은 높아지며 폭이 줄어드는 구조입니다. 선이 깨진 종목은 빠집니다.' },
-    { key: 'downturn', label: '하방 변곡 감지', tone: 'down', description: '상승·횡보 뒤 하락 전환이 감지된 구조입니다.' },
+    { key: 'downturn', label: '하락 전환', tone: 'down', description: '상승 뒤 고점을 넘지 못하고 조정 저점을 깬 채 3일 이상 지난 종목입니다. 이탈 10일째까지만 둡니다.' },
     { key: 'downtrend', label: '하락 추세 지속', tone: 'down', description: '고점과 저점이 함께 낮아지는 하락 흐름입니다.' }
   ];
   // Complete coverage: observation shapes and data conditions remain separate.
   FLOW_META.push({key:'rebound',label:'하락 중 반등',tone:'up',description:'하락 흐름 안의 단기 회복입니다. 상승 전환 확정과 구분합니다.'});
-  FLOW_META.push({key:'range_rebound',label:'횡보 중 반등',tone:'up',description:'큰 흐름이 횡보·수렴인 안에서 최근 고점·저점이 오른 구간입니다. 추세 지속과 구분합니다.'});
   FLOW_META.push({key:'pullback',label:'상승 중 조정',tone:'down',description:'앞선 상승 뒤 조정 중이며 이전 구간 저점은 유지합니다.'});
   FLOW_META.push({key:'bottoming',label:'하락 후 바닥 형성',tone:'neutral',description:'하락 뒤 저점 부근의 횡보입니다. 바닥 확정을 뜻하지 않습니다.'});
   FLOW_META.push({key:'topping',label:'상승 후 고점 횡보',tone:'neutral',description:'상승 뒤 고점 부근에서 방향이 약해진 흐름입니다.'});
   FLOW_META.push({key:'range',label:'일반 횡보',tone:'neutral',description:'뚜렷한 방향보다 범위 안 왕복 등락이 우세합니다.'});
-  FLOW_META.push({key:'up_forming',label:'상승 흐름 형성 중',tone:'up',description:'상승 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.'});
-  FLOW_META.push({key:'down_forming',label:'하락 흐름 형성 중',tone:'down',description:'하락 방향은 보이지만 반복 구조·후속 유지 확인은 부족합니다.'});
+  FLOW_META.push({key:'up_forming',label:'상승 흐름 형성 중',tone:'up',description:'오르고 있지만 상승 추세로 확인되지는 않은 종목입니다. 횡보 중 반등과 전환 10일이 지난 종목도 여기에 둡니다.'});
+  FLOW_META.push({key:'down_forming',label:'하락 흐름 형성 중',tone:'down',description:'내리고 있지만 하락 추세로 확인되지는 않은 종목입니다. 전환 10일이 지난 종목도 여기에 둡니다.'});
   FLOW_META.push({key:'mixed',label:'방향 혼조',tone:'neutral',description:'기간별 방향이 엇갈리거나 고점·저점이 양방향으로 확장됩니다.'});
   FLOW_META.push({key:'inactive',label:'거래·가격 움직임 부족',tone:'neutral',description:'최근 거래·가격 움직임이 부족합니다. 거래정지를 단정하지 않습니다.'});
   FLOW_META.push({key:'short_history',label:'짧은 이력',tone:'neutral',description:'80봉 미만입니다. 확보한 일봉 수와 최근 모양을 표시합니다.'});
@@ -225,10 +223,12 @@
   FLOW_META.push({key:'data_error',label:'데이터 확인 필요',tone:'neutral',description:'일봉 결측·날짜·가격 오류를 별도 표시합니다.'});
   // 2026-12-24 사용자 요청: 카드를 큰 방향별로 묶는다. 선 색(최근 움직임)이 아니라 흐름의 방향 기준이라
   // '하락 중 반등'은 하락, '상승 중 조정'은 상승이다. 분류 판정은 바꾸지 않는다.
+  // 2026-12-31 사용자 확정: 15칸 → 13칸. 서버 분류 이름은 남기고 화면에서만 합친다.
+  var FLOW_ALSO = { uptrend: ['uptrend_resume'], up_forming: ['range_rebound'] };
   var FLOW_GROUPS = [
-    { key: 'up', label: '상승', flows: ['upturn', 'uptrend_resume', 'uptrend', 'up_forming', 'pullback'] },
-    { key: 'flat', label: '보합', flows: ['range', 'compression', 'bottoming', 'topping', 'range_rebound', 'mixed'] },
-    { key: 'down', label: '하락', flows: ['rebound', 'downtrend', 'down_forming', 'downturn'] },
+    { key: 'up', label: '상승', flows: ['upturn', 'up_forming', 'uptrend', 'pullback'] },
+    { key: 'flat', label: '보합', flows: ['range', 'compression', 'bottoming', 'topping', 'mixed'] },
+    { key: 'down', label: '하락', flows: ['downturn', 'down_forming', 'downtrend', 'rebound'] },
     { key: 'etc', label: '기타 (거래 부족·짧은 이력·자료 상태)', flows: ['inactive', 'short_history', 'data_stale', 'data_error'] }
   ];
   // '잡주 제거'(2026-12-27 사용자 지시). 기준은 시장지도의 기존 최소 조건(시총 1,000억·거래대금 10억)과
@@ -486,6 +486,7 @@
       ma224Touch: row.ma224Touch || null,
       cloudPos: row.cloudPos || null,
       lineBreak: row.chartFlow && row.chartFlow.lineBreak || null,
+      turn: row.chartFlow && row.chartFlow.turn || null,
       swings: row.chartFlow && row.chartFlow.swings ? parseSwings(row.chartFlow.swings) : null,
       bigWave: row.bigWave || waves.big && waves.big.label || '데이터 부족',
       midWave: row.midWave || waves.mid && waves.mid.label || '데이터 부족',
@@ -525,13 +526,21 @@
         stale:rows.filter(function (r) { return r.chartFlow.key === 'data_stale'; }).length}};
   }
 
+  // 한 칸에 들어가는 서버 그룹을 모은다. 그룹이 하나도 없으면(이전 캐시) null.
+  function rawFlowRows(key) {
+    var groups = flowAnalysisMeta() ? swingScanData().flowGroups || {} : {};
+    var sources = [key].concat(FLOW_ALSO[key] || []).filter(function (source) { return Array.isArray(groups[source]); });
+    return sources.length ? sources.reduce(function (all, source) {
+      return all.concat(groups[source].filter(function (row) { return row && flowKeyFromRecord(row) === source; }));
+    }, []) : null;
+  }
+
   function flowRows(key) {
     if (flowRowCache[key]) return keepRows(flowRowCache[key]);
     var scan = swingScanData();
-    var groups = flowAnalysisMeta() ? scan.flowGroups || {} : {};
-    var raw = groups[key];
-    if (Array.isArray(raw)) {
-      flowRowCache[key] = raw.filter(function (row) { return flowKeyFromRecord(row) === key; }).map(function (row) { return normalizeFlowRow(row); }).filter(function (row) { return row.code; });
+    var raw = rawFlowRows(key);
+    if (raw) {
+      flowRowCache[key] = raw.map(function (row) { return normalizeFlowRow(row); }).filter(function (row) { return row.code; });
       return keepRows(flowRowCache[key]);
     }
     // 이전 캐시를 읽는 동안에는 새 그룹이 없을 수 있다. 그때도 임의의 상태/건수를
@@ -550,15 +559,13 @@
     // 카드에 찍는 건 건수뿐이다. 원본 배열 길이로 충분한데 6개 흐름을 전부 정규화해
     // 3,000종목대 객체를 만들고 length만 읽고 있었다. 원본이 없을 때(이전 캐시를 읽는
     // 중)만 기존 candidates 폴백 경로를 타도록 flowRows로 넘긴다.
-    var scan = swingScanData();
-    var groups = flowAnalysisMeta() ? scan.flowGroups || {} : {};
     var counts = {};
     FLOW_META.forEach(function (meta) {
-      var raw = groups[meta.key];
+      var raw = rawFlowRows(meta.key);
       // 코드 없는 행은 목록에서도 빠지므로 건수도 같은 기준으로 센다. 객체를 만들지
       // 않고 한 번만 훑는다.
-      counts[meta.key] = Array.isArray(raw) && !hideJunk
-        ? raw.filter(function (row) { return row && row.code && flowKeyFromRecord(row) === meta.key && !isSpac(row.name || (global.KRICS_MAP && global.KRICS_MAP[row.code] || {}).name); }).length
+      counts[meta.key] = raw && !hideJunk
+        ? raw.filter(function (row) { return row.code && !isSpac(row.name || (global.KRICS_MAP && global.KRICS_MAP[row.code] || {}).name); }).length
         : flowRows(meta.key).length;
     });
     return counts;
@@ -784,12 +791,21 @@
     return '<section class="ff-industry-view"><div class="ff-section-head"><div><h2>업종별 보기</h2><p>같은 차트 흐름 분석을 업종 관점으로 확인합니다.</p></div>' + junkToggle() + '</div><div class="ff-industry-grid">' + cards + '</div></section>' + detail;
   }
 
+  // 전환 칸(10일 안)은 막 돌파·이탈한 종목부터 보여 준다.
+  function turnOrder(row) { return row.turn && row.turn.days <= 10 ? row.turn.days : 99; }
+  function turnText(turn) {
+    return turn ? (turn.side === 'up' ? '돌파 ' : '이탈 ') + turn.days + '일째 · 기준선 ' + fmtSignedPct(turn.gapPct) : '';
+  }
+  function turnHtml(turn) {
+    return turn ? '<small class="ff-flow-edge ' + turn.side + (turn.days <= 10 ? ' on' : '') + '">' + escapeHtml(turnText(turn)) + '</small>' : '';
+  }
+
   function sortFlowRows(rows) {
     return rows.slice().sort(function (a, b) {
       if (flowSortKey === 'tradingValue') return (b.tradingValue || 0) - (a.tradingValue || 0) || (b.volume || 0) - (a.volume || 0);
       if (flowSortKey === 'volume') return (b.volume || 0) - (a.volume || 0) || (b.tradingValue || 0) - (a.tradingValue || 0);
       if (flowSortKey === 'industry') return (a.industry || '').localeCompare(b.industry || '', 'ko') || (a.name || '').localeCompare(b.name || '', 'ko');
-      return String(b.asOf || '').localeCompare(String(a.asOf || '')) || (a.name || '').localeCompare(b.name || '', 'ko');
+      return String(b.asOf || '').localeCompare(String(a.asOf || '')) || turnOrder(a) - turnOrder(b) || (a.name || '').localeCompare(b.name || '', 'ko');
     });
   }
 
@@ -860,7 +876,7 @@
       + '<span class="ff-flow-stock">' + stockIconHtml(row.code, 'ff-flow-icon') + '<strong>' + escapeHtml(row.name) + '</strong><small>' + escapeHtml(row.code) + '</small><em>' + escapeHtml(row.industry + (same ? ' · 같은 모양 ' + same + '종목' : '')) + '</em><i class="ff-flow-quote">' + escapeHtml(price) + ' · <span class="' + signClass(row.changeRate) + '">' + escapeHtml(fmtSignedPct(row.changeRate)) + '</span></i></span>'
       + rowSwingHtml(row)
       + '<span class="ff-flow-signal"><b>' + escapeHtml(row.bigWave) + ' · ' + escapeHtml(row.midWave) + '</b><small>' + escapeHtml(row.smallWave) + ' · ' + escapeHtml(row.signal) + '</small></span>'
-      + '<span class="ff-flow-location">' + escapeHtml(row.currentLocation) + lineBreakHtml(row.lineBreak) + '</span>'
+      + '<span class="ff-flow-location">' + escapeHtml(row.currentLocation) + turnHtml(row.turn) + lineBreakHtml(row.lineBreak) + '</span>'
       + '<span class="ff-flow-volume"><b>' + formatCompact(row.tradingValue) + '</b><small>' + formatCompact(row.volume) + volumeNote + '</small></span>'
       + '<span class="ff-flow-risk ' + (row.riskFlags.length ? 'warn' : '') + '">' + escapeHtml(risk) + '</span>'
       + '</button>';
@@ -4916,7 +4932,7 @@
     return '<div class="ff-swing-regime"><span class="ff-panel-title">표시 차트 흐름</span>'
       + toneStrong_(flow ? flow.label : '분석 자료 확인 중')
       + '<small>' + escapeHtml((stage ? stage + ' · ' : '') + (chartData && chartData.marketScope === 'UN' ? 'KRX·NXT 통합' : 'KRX')
-        + ' · ' + (flow && flow.asOf || '-') + ' 기준 · ' + (flow && flow.reasons || []).join(' · ')) + '</small>' + lineBreakHtml(flow && flow.lineBreak, true) + '</div>';
+        + ' · ' + (flow && flow.asOf || '-') + ' 기준 · ' + (flow && flow.reasons || []).join(' · ')) + '</small>' + turnHtml(flow && flow.turn) + lineBreakHtml(flow && flow.lineBreak, true) + '</div>';
   }
 
   function buildSwingSummaryBox(data, entry, techScore, fundamentals, chartData) {
