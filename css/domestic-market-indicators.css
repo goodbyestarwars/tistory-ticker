@@ -539,5 +539,7 @@ html.dark .dmi-shell .dmi-flow-table td:not(.dmi-positive):not(.dmi-negative) { 
 .dmi-rank-table th:last-child, .dmi-rank-table td:last-child { text-align: right; white-space: nowrap; }
 .dmi-rank-table td:nth-child(3) { color: var(--ui-muted); }
 
+.dmi-rank-qty { display: block; margin-top: 2px; color: var(--ui-muted); font-size: 11.5px; font-weight: 400; }
+
 .dmi-rank-name { display: inline-flex; align-items: center; gap: 7px; }
 .dmi-rank-name .ss-stock-icon { flex: 0 0 auto; width: 23px; height: 23px; border-radius: 50%; object-fit: contain; background: var(--nc-panel, #FAF8F3); }

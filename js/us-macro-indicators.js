@@ -448,7 +448,7 @@
     if (global.US_ECON_CALENDAR) return Promise.resolve();
     if (!calendarJob) calendarJob = new Promise(function (resolve) {
       var script = document.createElement('script');
-      script.src = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/us-econ-calendar.js?v=20261109-econ-v2';
+      script.src = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/us-econ-calendar.js?v=20261230-2027';
       script.onload = script.onerror = function () { resolve(); };
       document.head.appendChild(script);
     });

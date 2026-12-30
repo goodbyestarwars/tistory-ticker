@@ -966,6 +966,8 @@ except (OSError, ValueError, TypeError):
 _calendar_job_lock = Lock()
 _official_attempt = 0
 _ir_seen = set()
+_ir_done = set()  # 날짜까지 읽은 공시의 접수번호
+IR_SLICE = 20  # 30분마다 읽는 공시 수
 _ir_attempt = 0
 
 
@@ -1011,20 +1013,26 @@ def _collect_domestic_ir(now):
     today = datetime.now(ZoneInfo('Asia/Seoul')).date()
     rows = _fetch(os.environ['DART_API_KEY'], (today - timedelta(days=45)).strftime('%Y%m%d'), today.strftime('%Y%m%d'))
     candidates = [r for r in rows if any(t in r.get('report_nm', '') for t in ('기업설명회', '실적공시예고'))]
-    # Bounded incremental slices; filings with missing metadata retry after six hours.
+    # 2026-12-30: 새로 접수된 공시부터 읽는다. 예전에는 이미 읽은 공시까지 6시간마다 처음부터 다시 읽어
+    # 실적 시즌(공시 150건 이상)에는 새 공시 차례가 하루 가까이 밀렸다. 날짜를 읽은 공시는 다시 읽지 않고,
+    # 날짜가 없거나 실패한 공시만 6시간마다 다시 시도한다. 정정·취소는 접수번호가 다른 새 공시로 들어온다.
     bucket = int(now // 21600)
-    todo = [r for r in candidates if (r.get('rcept_no'), bucket) not in _ir_seen][:12]
+    todo = [r for r in candidates if r.get('rcept_no') not in _ir_done and (r.get('rcept_no'), bucket) not in _ir_seen]
+    todo = sorted(todo, key=lambda r: str(r.get('rcept_no') or ''), reverse=True)[:IR_SLICE]
     for row in todo:
         receipt = row.get('rcept_no')
         try:
             viewer = _viewer_document_url({'receipt_no': receipt})
-            if viewer:
-                event = calendar_sources.parse_ir_disclosure(_fetch_text(viewer), row)
-                if event:
-                    _upsert_persistent_events([event])
-            _ir_seen.add((receipt, bucket))
+            event = calendar_sources.parse_ir_disclosure(_fetch_text(viewer), row) if viewer else None
+            if event:
+                _upsert_persistent_events([event])
+                _ir_done.add(receipt)
         except Exception:
             _logger.warning('IR metadata unavailable; retaining previous event')
+        # 실패해도 이번 6시간 안에는 다시 읽지 않는다. 그러지 않으면 읽히지 않는 최신 공시가 차례를 계속 차지한다.
+        _ir_seen.add((receipt, bucket))
+    if len(_ir_done) > 2000:
+        _ir_done.clear()
     if len(_ir_seen) > 2000:
         _ir_seen.clear()
 
