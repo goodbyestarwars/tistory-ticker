@@ -580,7 +580,7 @@
     function labelsSvg(spec, ax, geo, yText, monthY) {
       var svg = '';
       // 맨 왼쪽 날짜는 그래프 밖으로 잘리지 않게 글자 반 폭만큼 안쪽에 둔다.
-      ax.idxs.forEach(function (k) { svg += '<text class="ibd-axis" text-anchor="middle" x="' + Math.max(geo.xc(k), labelOf(spec, k).length * 3.2 + 2).toFixed(1) + '" y="' + yText + '">' + esc(labelOf(spec, k)) + '</text>'; });
+      ax.idxs.forEach(function (k) { svg += '<text class="ibd-axis" text-anchor="middle" x="' + Math.max(geo.xc(k), labelOf(spec, k).length * 3.2 - 1).toFixed(1) + '" y="' + yText + '">' + esc(labelOf(spec, k)) + '</text>'; });
       if (monthY != null) ax.months.forEach(function (mo) { svg += '<text class="ibd-axis ibd-axis-month" text-anchor="start" x="' + mo.x.toFixed(1) + '" y="' + monthY + '">' + esc(mo.text) + '</text>'; });
       return svg;
     }
