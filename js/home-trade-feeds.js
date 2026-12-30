@@ -230,6 +230,7 @@
       });
       doc.body.appendChild(stack);
     }
+    var fresh = doc.createDocumentFragment(); // 서버 목록은 최신순. 새 알림이 맨 위로 온다.
     rows.slice(0, ALERT_MAX).forEach(function (row, index) {
       var rest = index === ALERT_MAX - 1 ? rows.length - ALERT_MAX : 0;
       var gap = row.kind === 'DYNAMIC' ? row.dyn_dprt : row.static_dprt;
@@ -238,10 +239,11 @@
       card.innerHTML = '<a href="' + esc(stockUrl(row.code, row.name)) + '"><small>VI 발동 ' + esc(clock(row.triggered_at)) + '</small><strong>' + esc(row.name || row.code) + '</strong>'
         + '<span>' + (row.price ? count(row.price) + '원' : '') + (gap ? ' <b class="' + tone(gap) + '">' + percent(gap) + '</b>' : '') + (rest > 0 ? ' · 외 ' + rest + '건' : '') + '</span></a>'
         + '<button type="button" data-hft-close aria-label="VI 알림 닫기">×</button>';
-      stack.appendChild(card);
+      fresh.appendChild(card);
       setTimeout(function () { card.remove(); }, ALERT_MS);
     });
-    while (stack.children.length > ALERT_MAX) stack.firstElementChild.remove();
+    stack.insertBefore(fresh, stack.firstChild);
+    while (stack.children.length > ALERT_MAX) stack.lastElementChild.remove();
   }
   function onVi(data) {
     showAlerts(freshVi(data));
@@ -289,7 +291,7 @@
   }
 
   var base = (global.NineAsset && global.NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
-  global.NineUI.loadStyle(base + 'css/home-trade-feeds.css?v=20261230').catch(function () { /* 모양만 빠진다 */ });
+  global.NineUI.loadStyle(base + 'css/home-trade-feeds.css?v=20261230b').catch(function () { /* 모양만 빠진다 */ });
   global.addEventListener('home-vi-data', function (event) { onVi(event.detail); });
   doc.addEventListener('visibilitychange', function () { if (view.kind === 'foreign' && visible()) load(); });
   if (global.HomeViData) onVi(global.HomeViData);

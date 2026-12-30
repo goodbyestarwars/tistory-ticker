@@ -42,4 +42,8 @@ assert.ok(order.indexOf('HOME_ECONOMIC_NEWS_SCRIPT_URL') < order.indexOf('HOME_T
 assert.match(main, /new CustomEvent\('home-vi-data'/);
 const us = board.slice(board.indexOf('var US_TABS'), board.indexOf('];', board.indexOf('var US_TABS')));
 assert.ok(!/foreign|'vi'/.test(us), '미국 종목판에는 두지 않는다');
+const css = read('css/home-trade-feeds.css');
+assert.match(css, /\.hft-alerts \{ position: fixed; top: \d+px; right: \d+px;/, 'VI 알림은 오른쪽 위');
+assert.ok(!/\.hft-alerts \{[^}]*bottom:/.test(css));
+assert.match(main, /us: \['NASDAQ_INDEX'[^\]]*'KOSPI200_NIGHT'/, '미국증시 지수 줄에 야간선물');
 console.log('home trade feeds tests passed');

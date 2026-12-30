@@ -1,3 +1,9 @@
+## 2026-12-30 VI 알림 오른쪽 위로, 미국증시 지수 줄에 야간선물
+- 목적: 사용자 지시.
+- 변경: `css/home-trade-feeds.css`·`js/home-trade-feeds.js`(알림을 상단 메뉴 아래 오른쪽 위로, 새 알림이 맨 위), `js/skin-main.js`(미국 지수 줄에 `KOSPI200_NIGHT`. 이미 받던 `/futures` 값이라 조회 추가 없음), `css/home-market-board.css`(11칸이 되어 국내용 세로 배치 규칙을 두 시장 공통으로 합침).
+- 확인: 홈 뉴스 칸 크기 규칙은 12/24(폭 37%→43%, 사진·글자 확대) 뒤로 바뀌지 않음. 뉴스 높이는 왼쪽 종목판을 따라가고, 주요 뉴스 화면은 12/27에 카드형으로 바뀜. 이번에 고치지 않음.
+- 검증: `test/test_home_trade_feeds.js`, 운영 화면에 새 파일을 넣어 PC·모바일 확인. 배포: master → Pages.
+
 ## 2026-12-30 홈 종목판에 외국계 매매·VI 발동
 - 목적: 사용자 지시(HTS 외국계 거래원 매매 화면과 VI 알림을 홈 한국증시에).
 - 변경: 서버 `/foreign-trades`(`main.py`, `kis_client.py`, 관리자 전용 `access_policy.py`), `js/home-trade-feeds.js`·`css/home-trade-feeds.css` 신설, `js/home-realtime-table.js` 탭 2개, `js/skin-main.js`(모듈 로드, 기존 VI 응답을 이벤트로 공유), `style.css`(모바일에서 두 탭은 ETF 단추 숨김).

@@ -1364,7 +1364,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     var HOME_CHART_HOVER_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-chart-hover.js?v=20261018-hover';
     var HOME_INVESTOR_FLOW_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/investor-flow.js?v=20261223-futures-final';
     var HOME_REALTIME_TABLE_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-realtime-table.js?v=20261230-feeds';
-    var HOME_TRADE_FEEDS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-trade-feeds.js?v=20261230';
+    var HOME_TRADE_FEEDS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-trade-feeds.js?v=20261230b';
     var HOME_ECONOMIC_NEWS_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-economic-news.js?v=20261223-declutter';
   var HOME_WEEKLY_REPORT_SCRIPT_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/home-weekly-report.js?v=20261227-news-cards';
 
@@ -1588,7 +1588,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       hmbCss.addEventListener('load', function () { oldHmbCss.remove(); }, { once: true });
       oldHmbCss.parentNode.insertBefore(hmbCss, oldHmbCss.nextSibling);
     } else document.head.appendChild(hmbCss);
-    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261229-caldial2';
+    hmbCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/home-market-board.css?v=20261230-night';
     hmbCss.setAttribute('data-home-market-board-css', '1');
     var dashboard = document.createElement('div');
     dashboard.innerHTML = dashboardHtml();
@@ -3358,9 +3358,9 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
 
     // 2026-12-23 사용자 요청(토스증권 홈 화면 예시): PC 첫 줄에 지수·환율·원자재를 한 번에 보인다. 값은 지수 카드와 같은 /futures 응답.
     var HOME_TICKER = {
-      // 국내는 세로 열 순서(CSS grid-auto-flow: column): 코스피 | 코스닥·선물 | 미국 지수 | 환율·원자재·코인.
+      // 국내는 세로 열 순서(CSS grid-auto-flow: column): 코스피 | 코스닥·선물 | 미국 지수 | 환율·원자재·코인. 미국은 나스닥 | 미국 지수·선물 | 코스피·야간선물·VIX | 환율·금리·원자재.
       domestic: ['KOSPI', 'KOSDAQ', 'KOSPI200_DAY', 'KOSPI200_NIGHT', 'NASDAQ_INDEX', 'SP500_INDEX', 'SOX', 'USDKRW', 'WTI', 'GOLD', 'BTC'],
-      us: ['NASDAQ_INDEX', 'SP500_INDEX', 'KOSPI', 'US10Y', 'SOX', 'USDKRW', 'WTI', 'NASDAQ100', 'VIX', 'GOLD']
+      us: ['NASDAQ_INDEX', 'SP500_INDEX', 'SOX', 'NASDAQ100', 'KOSPI', 'KOSPI200_NIGHT', 'VIX', 'USDKRW', 'US10Y', 'WTI', 'GOLD']
     };
     var HOME_TICKER_NAMES = { KOSPI: '코스피', KOSDAQ: '코스닥', KOSPI200_DAY: '코스피200 주간선물', KOSPI200_NIGHT: '코스피200 야간선물', NASDAQ_INDEX: '나스닥',
       SP500_INDEX: 'S&P 500', SOX: '필라델피아 반도체', NASDAQ100: '나스닥 100 선물', USDKRW: '달러 환율', VIX: 'VIX',
