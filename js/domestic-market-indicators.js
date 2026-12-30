@@ -362,7 +362,7 @@
     var link = document.createElement('link');
     link.id = 'dmi-style';
     link.rel = 'stylesheet';
-    link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/domestic-market-indicators.css?v=20261230-broker-flow';
+    link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/domestic-market-indicators.css?v=20261230-broker-flow2';
     document.head.appendChild(link);
   }
 
@@ -1099,7 +1099,9 @@
       var data = payload && payload.success && payload.data;
       if (!data || !data.ranks) throw new Error('invalid broker rank data');
       root.querySelector('[data-dmi-broker]').innerHTML = ['buy', 'sell'].map(function (side) {
-        return rankCard('외국계 창구', side, data.ranks[side], '금액(추정)', function (row) {
+        // 제공처 순서는 추정 금액과 조금 어긋나므로 화면에 보이는 금액순으로 맞춘다. 금액이 없는 행은 뒤로 보낸다.
+        var rows = (data.ranks[side] || []).slice().sort(function (a, b) { return Math.abs(Number(b.amountEst) || 0) - Math.abs(Number(a.amountEst) || 0); });
+        return rankCard('외국계 창구', side, rows, '금액(추정)', function (row) {
           var qty = Math.abs(Number(row.quantity)).toLocaleString('ko-KR') + '주';
           return row.amountEst == null ? qty : '<b>' + Math.round(Math.abs(Number(row.amountEst)) / 1e8).toLocaleString('ko-KR') + '억원</b><small class="dmi-rank-qty">' + qty + '</small>';
         });
