@@ -815,7 +815,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (!document.querySelector('link[data-foreign-flow-css]')) {
       var ffLink = document.createElement('link');
       ffLink.rel = 'stylesheet';
-      ffLink.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/foreign-flow.css?v=20261230-broker-flow2';
+      ffLink.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/foreign-flow.css?v=20261231-merge-filters';
       ffLink.setAttribute('data-foreign-flow-css', '1');
       document.head.appendChild(ffLink);
     }
@@ -1019,14 +1019,14 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
         key: 'domestic', label: '국내 시장지표', slug: 'kospi-futures',
         mountIds: ['domestic-market-indicators', 'kospi-futures'],
         globalName: 'KospiFutures',
-        script: ASSET_BASE + 'js/kospi-futures.js?v=20261227-group-url',
+        script: ASSET_BASE + 'js/kospi-futures.js?v=20261231-merge-filters',
         // 표가 그려진 뒤 CSS가 붙으면 글자 크기가 튀므로 두 화면의 CSS도 여기서 미리 넣는다(각 스크립트는 이미 있으면 다시 넣지 않는다).
-        styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross', ASSET_BASE + 'css/kospi-futures.css?v=20261224-toolbar-wrap', ASSET_BASE + 'css/domestic-market-indicators.css?v=20261230-broker-flow2']
+        styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross', ASSET_BASE + 'css/kospi-futures.css?v=20261231-merge-filters', ASSET_BASE + 'css/domestic-market-indicators.css?v=20261231-merge-filters']
       },
       {
         key: 'investor', badge: '수급 집계', label: '국내 투자자 수급', slug: 'domestic-market-indicators',
         mountIds: ['domestic-investor-flow'], globalName: 'DomesticMarketIndicators', method: 'initInvestor',
-        script: ASSET_BASE + 'js/domestic-market-indicators.js?v=20261230-broker-flow2',
+        script: ASSET_BASE + 'js/domestic-market-indicators.js?v=20261231-merge-filters',
         styles: [ASSET_BASE + 'css/indicator-board.css?v=20261016-no-gross']
       },
       {
@@ -1042,8 +1042,8 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
       {
         key: 'etf', badge: '미국 상장 ETF', label: '미국 ETF', slug: 'us-etf-returns',
         mountIds: ['us-etf-returns'], globalName: 'UsEtfReturns',
-        script: ASSET_BASE + 'js/us-etf-returns.js?v=20261224-tab',
-        styles: [ASSET_BASE + 'css/us-etf-returns.css?v=20261224-regular']
+        script: ASSET_BASE + 'js/us-etf-returns.js?v=20261231-merge-filters',
+        styles: [ASSET_BASE + 'css/us-etf-returns.css?v=20261231-merge-filters']
       },
       {
         key: 'us-macro', badge: '발표 자료', label: '주요 미국 발표', slug: 'us-macro-indicators',

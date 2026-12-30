@@ -52,6 +52,23 @@ class ChartFlowScanTest(unittest.TestCase):
         for p in reversed(self.patches):p.stop()
         self.tmp.cleanup()
 
+    def test_ma224_touch_and_cloud_position(self):
+        def bars(last_close, last_high, count=225):
+            rows = [dict(open=100, high=101, low=99, close=100) for _ in range(count - 2)]
+            return rows + [dict(open=90, high=91, low=89, close=90), dict(open=90, high=last_high, low=89, close=last_close)]
+        self.assertEqual(scan.ma224_touch(bars(95, 101)), 'below')
+        self.assertEqual(scan.ma224_touch(bars(105, 106)), 'above')
+        self.assertEqual(scan.ma224_touch(bars(95, 98)), 'none')
+        over = bars(105, 106); over[-2]['close'] = 110
+        self.assertEqual(scan.ma224_touch(over), 'none')
+        self.assertIsNone(scan.ma224_touch(bars(95, 101, 224)))
+        rows = [dict(high=100 + i % 9, low=90 - i % 7, close=95) for i in range(100)]
+        cloud = scan.pattern_detect.ichimoku_cloud_at(rows, 99)
+        for close, want in ((cloud['top'] + 1, 'above'), (cloud['bottom'] - 1, 'below'), (cloud['top'], 'in')):
+            rows[-1]['close'] = close
+            self.assertEqual(scan.cloud_position(rows), want)
+        self.assertIsNone(scan.cloud_position(rows[:60]))
+
     def test_real_worker_cache_and_legacy_isolation(self):
         result = scan.refresh()
         after = json.loads(self.cache.read_text(encoding='utf-8'))
@@ -67,6 +84,8 @@ class ChartFlowScanTest(unittest.TestCase):
         self.assertEqual(row['risk'],{'state':'주의'})
         self.assertEqual(row['midWave'],'상승 추세')
         self.assertEqual(row['maAlign'],'up224')
+        self.assertEqual(row['ma224Touch'],'none')
+        self.assertEqual(row['cloudPos'],'above')
         self.assertIsNone(after['swingScan']['flowGroups']['data_stale'][0]['maAlign'])
         for key in self.original:
             if key != 'swingScan':self.assertEqual(after[key],self.original[key])

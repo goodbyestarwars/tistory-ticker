@@ -20,6 +20,71 @@
       + '<tbody><tr data-etf-empty><td colspan="7">수익률을 불러오는 중입니다.</td></tr></tbody></table></div>';
   }
 
+  // ---- 1년 그래프(2026-12-30 사용자 요청): 줄을 누르면 바로 아래에 펼친다. 일봉은 /us-chart, 그림은 공통 js/indicator-board.js ----
+  var ASSET = (typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/';
+  var boardJob = null;
+  function boardReady() {
+    if (global.IndicatorBoard && global.IndicatorBoard.createChart) return Promise.resolve();
+    if (!boardJob) boardJob = new Promise(function (resolve, reject) {
+      global.NineUI.loadStyle(ASSET + 'css/indicator-board.css?v=20261016-no-gross');
+      var tag = document.createElement('script');
+      tag.src = ASSET + 'js/indicator-board.js?v=20261016-no-gross';
+      tag.onload = resolve;
+      tag.onerror = function () { boardJob = null; reject(new Error('indicator-board')); };
+      document.head.appendChild(tag);
+    });
+    return boardJob;
+  }
+
+  // 마지막 일봉에서 1년 전까지만 남긴다. 값이 없는 날은 뺀다(0으로 채우지 않음).
+  function yearPoints(points) {
+    var rows = (points || []).filter(function (p) { return p && /^\d{4}-\d{2}-\d{2}/.test(p.time) && Number(p.close) > 0; })
+      .map(function (p) { return [p.time.slice(0, 10), Number(p.close)]; })
+      .sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+    if (!rows.length) return rows;
+    var last = rows[rows.length - 1][0], from = (Number(last.slice(0, 4)) - 1) + last.slice(4);
+    return rows.filter(function (r) { return r[0] >= from; });
+  }
+
+  function markOpen(box, state) {
+    box.querySelectorAll('tr[data-etf-row]').forEach(function (tr) {
+      var on = !!state.open && tr.getAttribute('data-etf-row') === state.open.symbol;
+      tr.classList.toggle('is-open', on);
+      tr.setAttribute('aria-expanded', String(on));
+      if (on) tr.after(state.open.node);
+    });
+  }
+
+  function toggleChart(box, state, symbol) {
+    var same = state.open && state.open.symbol === symbol;
+    if (state.open) state.open.node.remove();
+    state.open = null;
+    if (!same) {
+      var node = document.createElement('tr');
+      node.className = 'etf-chart-row';
+      node.innerHTML = '<td colspan="7"><div class="etf-chart"><p>1년 그래프를 불러오는 중입니다.</p></div></td>';
+      state.open = { symbol: symbol, node: node };
+      drawChart(node.querySelector('.etf-chart'), symbol);
+    }
+    markOpen(box, state);
+  }
+
+  function drawChart(host, symbol) {
+    Promise.all([global.NineHttp.json(API + '/us-chart/' + encodeURIComponent(symbol) + '?timeframe=daily'), boardReady()]).then(function (res) {
+      var rows = yearPoints(((res[0] && res[0].data) || res[0] || {}).points);
+      if (rows.length < 2) throw new Error('empty');
+      var values = rows.map(function (r) { return r[1]; }), rate = (values[values.length - 1] / values[0] - 1) * 100;
+      function usd(v) { return '$' + Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+      host.innerHTML = '<div class="etf-chart-head"><b>' + esc(symbol) + ' 1년</b><strong class="' + tone(rate) + '">' + pct(Math.round(rate * 100) / 100) + '</strong>'
+        + '<span>최고 ' + usd(Math.max.apply(null, values)) + '</span><span>최저 ' + usd(Math.min.apply(null, values)) + '</span><span>' + esc(rows[0][0].replace(/-/g, '.')) + ' ~ ' + esc(rows[rows.length - 1][0].replace(/-/g, '.')) + '</span></div><div data-etf-plot></div>';
+      global.IndicatorBoard.createChart(host.querySelector('[data-etf-plot]'), { height: 220 }).update({
+        type: 'lines', dates: rows.map(function (r) { return r[0]; }),
+        series: [{ key: 'close', label: symbol + ' 종가', color: global.NineUI.chartTone(rate >= 0 ? 'up' : 'down'), values: values }],
+        zero: false, guides: { weeks: false, months: false, years: true }, fmt: usd, axisFmt: function (v) { return Math.round(v).toLocaleString('ko-KR'); }, ariaLabel: symbol + ' 최근 1년 종가'
+      });
+    }).catch(function () { host.innerHTML = '<p>1년 그래프를 불러오지 못했어요. 줄을 다시 눌러 주세요.</p>'; });
+  }
+
   function setNow(cell, rate, title) {
     var ok = Number.isFinite(rate);
     cell.textContent = ok ? pct(Math.round(rate * 100) / 100) : '–';
@@ -40,19 +105,20 @@
     });
   }
 
-  function render(box, data) {
+  function render(box, data, state) {
     var items = data.items;
     box.querySelector('tbody').innerHTML = items.map(function (it) {
       var title = (it.symbol || '') + ' ' + (it.name || '') + ' · 1주 ' + pct(it.return1w);
-      return '<tr title="' + esc(title) + '"><td><span class="hmb-etf-name"><b>' + esc(it.symbol) + '</b><span>' + esc(it.name) + '</span></span></td>'
+      return '<tr data-etf-row="' + esc(it.symbol) + '" tabindex="0" aria-expanded="false" title="' + esc(title) + ' · 누르면 1년 그래프"><td><span class="hmb-etf-name"><b>' + esc(it.symbol) + '</b><span>' + esc(it.name) + '</span></span></td>'
         + '<td class="etf-flat" data-etf-now="' + esc(it.symbol) + '">–</td>'
         + [it.return1d, it.return1m, it.return3m, it.return6m, it.returnYtd].map(function (v) {
           return '<td class="' + tone(v) + '">' + pct(v) + '</td>';
         }).join('') + '</tr>';
     }).join('');
+    markOpen(box, state);
     if (data.date) {
       box.querySelector('[data-etf-meta]').textContent = data.date.slice(5).replace('-', '.')
-        + (data.live ? ' 미국 장중' : ' 미국 종가' + (data.final === false ? '(잠정)' : '')) + ' · 1일 · 1개월 · 3개월 · 6개월 · 연초 이후';
+        + (data.live ? ' 미국 장중' : ' 미국 종가' + (data.final === false ? '(잠정)' : '')) + ' · 1일 · 1개월 · 3개월 · 6개월 · 연초 이후 · 줄을 누르면 1년 그래프';
     }
   }
 
@@ -62,7 +128,7 @@
       var data = env && env.data ? env.data : env;
       if (!data || !data.items || !data.items.length) return state.data;
       state.data = data; state.at = Date.now();
-      render(box, data);
+      render(box, data, state);
       return data;
     });
     return job.then(function (data) {
@@ -89,7 +155,16 @@
     if (!box) return;
     if (timer) clearInterval(timer);
     box.innerHTML = shell();
-    var state = { data: null, at: 0 };
+    var state = { data: null, at: 0, open: null };
+    box.addEventListener('click', function (e) {
+      var row = e.target.closest('tr[data-etf-row]');
+      if (row) toggleChart(box, state, row.getAttribute('data-etf-row'));
+    });
+    box.addEventListener('keydown', function (e) {
+      if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.matches('tr[data-etf-row]')) return;
+      e.preventDefault();
+      toggleChart(box, state, e.target.getAttribute('data-etf-row'));
+    });
     load(box, state);
     timer = setInterval(function () {
       if (!document.body.contains(box)) { clearInterval(timer); return; }

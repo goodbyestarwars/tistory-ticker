@@ -486,7 +486,7 @@ html.dark #kospi-futures .kf-opt-card + .kf-opt-card { border-top-color: var(--d
 #kospi-futures .kf-bs-now.is-empty { font-size: 13px; color: var(--text-sub); }
 #kospi-futures .kf-basis .is-up { color: var(--num-up); }
 #kospi-futures .kf-basis .is-down { color: var(--num-down); }
-#kospi-futures .kf-bs-svg { display: block; width: 100%; height: 140px; }
+#kospi-futures .kf-bs-svg { display: block; width: 100%; height: 210px; }
 #kospi-futures .kf-bs-line { fill: none; stroke: var(--ui-ink, #1C2827); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 #kospi-futures .kf-bs-dot { fill: var(--ui-ink, #1C2827); }
 #kospi-futures .kf-bs-legend-dash::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; vertical-align: 0; border-radius: 50%; background: #9c9ea2; }
@@ -496,7 +496,8 @@ html.dark #kospi-futures .kf-opt-card + .kf-opt-card { border-top-color: var(--d
 #kospi-futures .kf-bs-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--text-sub); }
 #kospi-futures .kf-bs-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 #kospi-futures .kf-bs-table th, #kospi-futures .kf-bs-table td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--ui-rule, var(--rule, #ECE8E1)); white-space: nowrap; }
-#kospi-futures .kf-bs-table th:first-child, #kospi-futures .kf-bs-table td:last-child { text-align: left; }
+#kospi-futures .kf-bs-table th:first-child { text-align: left; }
+#kospi-futures .kf-bs-table th small { display: block; font-weight: 400; font-size: 11px; color: var(--text-sub); }
 #kospi-futures .kf-bs-table thead th { font-size: 12px; font-weight: 600; color: var(--text-sub); }
 #kospi-futures .kf-bs-table tbody tr:last-child th, #kospi-futures .kf-bs-table tbody tr:last-child td { border-bottom: 0; }
 #kospi-futures .kf-bs-table tr.is-special { color: var(--text-sub); }
@@ -521,22 +522,32 @@ html.dark #kospi-futures .kf-opt-card + .kf-opt-card { border-top-color: var(--d
 .kf-flow .hff-value-axis { display: grid; padding: 4px 4px 20px 0; color: var(--mi-sub); font-size: 11px; text-align: right; }
 .kf-flow .hff-axis-scale { display: flex; flex-direction: column; justify-content: space-between; }
 .kf-flow .hff-timeline { position: relative; min-width: 0; }
-.kf-flow .hff-combined-plot { display: block; width: 100%; height: 190px; touch-action: pan-y; cursor: crosshair; }
+.kf-flow .hff-combined-plot { display: block; width: 100%; height: 290px; touch-action: pan-y; cursor: crosshair; }
 .kf-flow .hmb-investor-zero { stroke: var(--mi-sub); stroke-width: 1; opacity: .35; }
 .kf-flow .hff-flow-line { fill: none; stroke: var(--kf-actor); stroke-width: 2; }
 .kf-flow .hff-flow-dot { fill: none; stroke: var(--kf-actor); stroke-width: 7; stroke-linecap: round; opacity: 0; }
 .kf-flow .hff-flow-dot.is-selected { opacity: 1; }
 .kf-flow .hmb-investor-axis { grid-column: 2; display: flex; justify-content: space-between; color: var(--mi-sub); font-size: 11px; }
-.kf-flow-readout { margin: 10px 0 8px; font-size: 12.5px; color: var(--mi-sub); }
-.kf-flow .hff-selected-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.kf-flow .hff-selected-kpis > div { padding: 12px; border-radius: 8px; background: color-mix(in srgb, currentColor 4%, transparent); }
+.kf-flow-readout { margin: 0 0 4px; font-size: 12.5px; color: var(--mi-sub); }
+.kf-flow .hff-selected-kpis > div { padding: 12px 0; }
+.kf-flow .hff-selected-kpis > div + div { border-top: 1px solid var(--ui-rule, var(--rule, #ECE8E1)); }
 .kf-flow .hff-selected-kpis span { font-size: 13px; font-weight: 700; }
 .kf-flow .hff-kpi-metric { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; margin-top: 6px; }
 .kf-flow .hff-kpi-metric small { color: var(--mi-sub); font-size: 11.5px; }
 .kf-flow .hff-kpi-metric strong { font-size: 16px; font-variant-numeric: tabular-nums; }
-@media (max-width: 600px) {
-  .kf-flow .hff-selected-kpis { gap: 4px; }
-  .kf-flow .hff-selected-kpis > div { padding: 8px; }
+/* 2026-12-30: 왼쪽 숫자·오른쪽 그래프를 한 상자로 합친다(투자자별 선물 순매수, 시장 베이시스). 좁으면 그래프가 위로 온다. */
+.kf-duo { display: grid; grid-template-columns: minmax(200px, 28%) minmax(0, 1fr); gap: 24px; align-items: center; padding: 16px; border: 1px solid var(--ui-rule, var(--rule, #ECE8E1)); border-radius: 12px; }
+.kf-duo.kf-bs-body { grid-template-columns: minmax(330px, 44%) minmax(0, 1fr); }
+.kf-duo > * { min-width: 0; }
+#kospi-futures .kf-bs-body .kf-bs-svg { margin: 10px 0; }
+@media (max-width: 760px) {
+  .kf-duo, .kf-duo.kf-bs-body { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .kf-duo-main { order: -1; }
+  .kf-flow .hff-combined-plot { height: 190px; }
+  #kospi-futures .kf-bs-svg { height: 150px; }
+  .kf-flow .hff-selected-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .kf-flow .hff-selected-kpis > div { padding: 6px 0; }
+  .kf-flow .hff-selected-kpis > div + div { border-top: 0; }
   .kf-flow .hff-kpi-metric { display: block; }
   .kf-flow .hff-kpi-metric strong { display: block; font-size: 15px; }
 }

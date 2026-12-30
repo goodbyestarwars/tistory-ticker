@@ -534,6 +534,8 @@ html.dark .dmi-shell .dmi-flow-table th,
 html.dark .dmi-shell .dmi-flow-table td:not(.dmi-positive):not(.dmi-negative) { color: var(--dk-text) !important; }
 
 .dmi-rank-card .ss-table-wrap { overflow-x: auto; scrollbar-width: thin; }
+.dmi-rank-tabs { margin-bottom: 10px; }
+[data-dmi-rank-view][hidden] { display: none; }
 .dmi-rank-table { min-width: 330px; }
 .dmi-rank-table th:first-child, .dmi-rank-table td:first-child { text-align: center; }
 .dmi-rank-table th:last-child, .dmi-rank-table td:last-child { text-align: right; white-space: nowrap; }

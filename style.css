@@ -18,6 +18,11 @@
     outline: 2px solid var(--ui-focus, currentColor) !important;
     outline-offset: 3px !important;
   }
+  /* 탭 묶음은 가로 스크롤 때문에 밖으로 나간 테두리가 잘린다(2026-12-30). 안쪽에 그린다. */
+  :root :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ss-tabs, .ss-product-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
+    .ff-explore-tabs, .mn-tabs, .sr-tabs, .itw-tabs, .ss-chart-tabs, .nine-chart-ranges, .hrt-tabs, .mt-flow-periods) > :focus-visible:not(.nav-search-input, .at-gate-input) {
+    outline-offset: -2px !important;
+  }
   :root.dark :focus-visible:not(.nav-search-input, .at-gate-input) {
     outline-color: var(--dk-text, currentColor) !important;
   }
@@ -4940,7 +4945,7 @@ html.dark .post-excerpt { color: var(--dk-sub); }
    우선순위가 높아 다크모드에서 글자가 안 보이는 문제 -> !important로 강제 크림색.
    단, 등락 표시용 빨강(#d24f45)/파랑(#1261c4)·기본 red/blue 계열 inline 색상은 예외로 유지. */
 html.dark .post-single-body,
-html.dark .post-single-body *:not(:where(.news-keyword-cloud, .news-keyword-cloud *, .cs-mode, .cs-mode *, .mt-hts, .mt-hts *, .uh-panel, .uh-panel *, .etf-table td.etf-up, .etf-table td.etf-down, .etf-table td.etf-flat, .ff-flow-edge)) {
+html.dark .post-single-body *:not(:where(.news-keyword-cloud, .news-keyword-cloud *, .cs-mode, .cs-mode *, .mt-hts, .mt-hts *, .uh-panel, .uh-panel *, .etf-table td.etf-up, .etf-table td.etf-down, .etf-table td.etf-flat, .etf-chart-head strong, .ff-flow-edge, .ff-junk button[aria-pressed="true"], .ff-disc-body em)) {
   color: var(--dk-text) !important;
 }
 /* 반전(밝은 채움) 활성 버튼은 위 일괄 글자색을 이기고 어두운 글자를 쓴다. */

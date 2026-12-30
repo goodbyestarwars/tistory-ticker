@@ -27,8 +27,8 @@
   var DISC_REFRESH_MS = 30 * 1000; // 30초
   var stockNewsScriptSrc = document.currentScript && document.currentScript.src;
   var FOREIGN_FLOW_JS_URL = stockNewsScriptSrc
-    ? new URL('foreign-flow.js?v=20261230-broker-flow2', stockNewsScriptSrc).href
-    : 'https://goodbyestarwars.github.io/tistory-ticker/js/foreign-flow.js?v=20261230-broker-flow2';
+    ? new URL('foreign-flow.js?v=20261231-merge-filters', stockNewsScriptSrc).href
+    : 'https://goodbyestarwars.github.io/tistory-ticker/js/foreign-flow.js?v=20261231-merge-filters';
   var foreignFlowLoadPromise = null;
 
   var WATCHLIST_NAMES = [

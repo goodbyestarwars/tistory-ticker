@@ -362,7 +362,7 @@
     var link = document.createElement('link');
     link.id = 'dmi-style';
     link.rel = 'stylesheet';
-    link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/domestic-market-indicators.css?v=20261230-broker-flow2';
+    link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/domestic-market-indicators.css?v=20261231-merge-filters';
     document.head.appendChild(link);
   }
 
@@ -1055,6 +1055,13 @@
       + '</tbody></table></div></section>';
   }
 
+  // 순위 기준 세 가지(2026-12-30: 02 외국인·기관과 03 외국계 창구를 한 묶음으로 합침).
+  var RANK_VIEWS = [
+    { key: 'foreign', label: '외국인', note: '외국인 투자자의 순매수 수량(주)입니다. 어느 증권사로 주문했든 모두 들어갑니다.' },
+    { key: 'institution', label: '기관', note: '국내 기관 투자자의 순매수 수량(주)입니다.' },
+    { key: 'broker', label: '외국계 창구', note: '외국계 증권사를 거친 주문만 더했습니다. 외국인이 국내 증권사로 낸 주문은 빠지고, 내국인이 외국계 증권사로 낸 주문은 들어갑니다.' }
+  ];
+
   function initInvestor() {
     var root = document.getElementById('domestic-investor-flow');
     if (!root || root.getAttribute('data-dmi-ready') === '1') return;
@@ -1069,12 +1076,22 @@
       + '<div class="dmi-flow-grid"><div class="dmi-flow-card">데이터 준비 중</div><div class="dmi-flow-card">데이터 준비 중</div></div></div>'
       + '<div class="mi-sub dmi-invflow-host"><div class="dmi-invflow-loading">불러오는 중...</div></div></section>'
       + '<section class="mi-block dmi-block dmi-investor-rank"><div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">02</span><span class="mi-block-name">종목별 순매수·순매도 상위</span></h3></div>'
-      + '<div class="mi-block-desc">장중 가집계 · 순매수 수량(주). 입력 시각에 따라 잠정치가 달라질 수 있습니다.</div>'
-      + '<div class="dmi-rank-grid">공식 순위 확인 중...</div>'
-      + '<div class="mi-sub-cap">개인 종목 순위: 공식 응답 필드 미검증으로 미제공</div></section>'
-      + '<section class="mi-block dmi-block dmi-broker-rank"><div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">03</span><span class="mi-block-name">외국계 창구 순매수·순매도 상위</span></h3></div>'
-      + '<div class="mi-block-desc">모간·골드만 같은 외국계 증권사를 거친 주문만 더한 장중 가집계입니다. 위의 외국인 순매수와는 다른 값입니다. 외국인이 국내 증권사로 낸 주문은 빠지고, 내국인이 외국계 증권사로 낸 주문은 들어갑니다.</div>'
-      + '<div class="dmi-rank-grid" data-dmi-broker>순위 확인 중...</div><div class="mi-sub-cap" data-dmi-broker-note></div></section></div>';
+      + '<div class="mi-block-desc">외국인·기관은 누가 샀는지(투자자), 외국계 창구는 어느 증권사로 주문했는지(모간·골드만 등) 기준이라 순위가 다릅니다. 모두 장중 가집계라 값이 바뀔 수 있습니다.</div>'
+      + '<div class="dmi-interval-tabs dmi-rank-tabs" role="group" aria-label="순위 기준">' + RANK_VIEWS.map(function (view, i) {
+        return '<button type="button" class="dmi-tab' + (i ? '' : ' is-active') + '" data-dmi-rank-tab="' + view.key + '" aria-pressed="' + !i + '">' + view.label + '</button>';
+      }).join('') + '</div>'
+      + RANK_VIEWS.map(function (view, i) {
+        return '<div data-dmi-rank-view="' + view.key + '"' + (i ? ' hidden' : '') + '><div class="mi-sub-cap">' + view.note + '</div><div class="dmi-rank-grid">순위 확인 중...</div></div>';
+      }).join('') + '<div class="mi-sub-cap" data-dmi-broker-note hidden></div></section></div>';
+    function rankGrid(key) { return root.querySelector('[data-dmi-rank-view="' + key + '"] .dmi-rank-grid'); }
+    root.querySelector('.dmi-rank-tabs').addEventListener('click', function (event) {
+      var picked = event.target.closest('[data-dmi-rank-tab]');
+      if (!picked) return;
+      var key = picked.getAttribute('data-dmi-rank-tab');
+      root.querySelectorAll('[data-dmi-rank-tab]').forEach(function (tab) { tab.classList.toggle('is-active', tab === picked); tab.setAttribute('aria-pressed', String(tab === picked)); });
+      root.querySelectorAll('[data-dmi-rank-view]').forEach(function (view) { view.hidden = view.getAttribute('data-dmi-rank-view') !== key; });
+      root.querySelector('[data-dmi-broker-note]').hidden = key !== 'broker';
+    });
     fetchJson().then(function (data) {
       renderInvestor(root, data.investor || {});
       renderInvestorFlow(root, data.funds || {});
@@ -1085,20 +1102,19 @@
       var data = payload && payload.success && payload.data;
       if (!data || data.source !== 'KIS FHPTJ04400000' || data.metric !== 'shares') throw new Error('invalid rank data');
       var labels = { foreign: '외국인', institution: '기관' };
-      var html = ['foreign', 'institution'].map(function (investor) {
-        return ['buy', 'sell'].map(function (side) {
+      ['foreign', 'institution'].forEach(function (investor) {
+        rankGrid(investor).innerHTML = ['buy', 'sell'].map(function (side) {
           var rows = data.ranks && data.ranks[investor] && data.ranks[investor][side];
           return rankCard(labels[investor], side, rows, '수량', function (row) { return Math.abs(Number(row.quantity)).toLocaleString('ko-KR') + '주'; });
         }).join('');
-      }).join('');
-      root.querySelector('.dmi-rank-grid').innerHTML = html;
+      });
     }).catch(function () {
-      root.querySelector('.dmi-rank-grid').textContent = '외국인·기관 순위: 공식 응답 확인 불가';
+      ['foreign', 'institution'].forEach(function (investor) { rankGrid(investor).textContent = '순위를 불러오지 못했습니다.'; });
     });
     window.NineHttp.json('https://goodbyestar.cloud/investor-trend/foreign-broker-ranks').then(function (payload) {
       var data = payload && payload.success && payload.data;
       if (!data || !data.ranks) throw new Error('invalid broker rank data');
-      root.querySelector('[data-dmi-broker]').innerHTML = ['buy', 'sell'].map(function (side) {
+      rankGrid('broker').innerHTML = ['buy', 'sell'].map(function (side) {
         // 제공처 순서는 추정 금액과 조금 어긋나므로 화면에 보이는 금액순으로 맞춘다. 금액이 없는 행은 뒤로 보낸다.
         var rows = (data.ranks[side] || []).slice().sort(function (a, b) { return Math.abs(Number(b.amountEst) || 0) - Math.abs(Number(a.amountEst) || 0); });
         return rankCard('외국계 창구', side, rows, '금액(추정)', function (row) {
@@ -1108,7 +1124,7 @@
       }).join('');
       root.querySelector('[data-dmi-broker-note]').textContent = '금액은 순매수 수량에 현재가를 곱한 추정값입니다. ' + (data.asOf ? data.asOf.slice(5).replace('-', '.') + ' 조회' : '');
     }).catch(function () {
-      root.querySelector('[data-dmi-broker]').textContent = '외국계 창구 순위를 불러오지 못했습니다.';
+      rankGrid('broker').textContent = '외국계 창구 순위를 불러오지 못했습니다.';
     });
   }
 

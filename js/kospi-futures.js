@@ -73,7 +73,7 @@
     { key: 'night', symbol: 'KOSPI200_NIGHT', elId: 'kfChartNight', label: '야간선물 (18:00~06:00)', intervals: ['minute', 'day', 'week'] }
   ];
   var OPTION_FLOW_API = 'https://goodbyestar.cloud/option-flow';
-  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261224-toolbar-wrap';
+  var KOSPI_FUTURES_CSS_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'css/kospi-futures.css?v=20261231-merge-filters';
 
   var CHART_EL_BY_KEY = {};
   CHARTS.forEach(function (c) { CHART_EL_BY_KEY[c.key] = c.elId; });
@@ -267,9 +267,9 @@
       + '<div class="mi-sub"><div class="kf-chart-grid">' + sections + '</div></div>'
       + '<div class="mi-sub kf-flow" data-kf-flow><div class="mi-sub-title">투자자별 선물 순매수</div>'
       + '<div class="mi-sub-cap">KOSPI200 주간선물 당일 누적 순매수입니다. 선 위를 누르면 그 시각의 값과 직전 30분 구간 증감이 보입니다. 자료가 약 20분 늦어 마감 최종값은 16시 무렵 끝점에 반영됩니다.</div>'
-      + '<div data-kf-flow-chart><div class="kf-loading">불러오는 중...</div></div>'
-      + '<div class="kf-flow-readout" data-kf-flow-readout aria-live="polite"></div>'
+      + '<div class="kf-duo kf-flow-body"><div class="kf-duo-side"><div class="kf-flow-readout" data-kf-flow-readout aria-live="polite"></div>'
       + '<div class="hff-selected-kpis" data-kf-flow-kpis></div></div>'
+      + '<div class="kf-duo-main" data-kf-flow-chart><div class="kf-loading">불러오는 중...</div></div></div></div>'
       + '<div class="mi-sub"><div class="mi-sub-title">시장 베이시스</div>'
       + '<div class="mi-sub-cap">주간선물 − KOSPI200 현물입니다. +는 선물이 현물보다 높고 −는 낮다는 뜻이며, 만기가 가까울수록 0에 수렴합니다. 이론가 대비 괴리나 방향 예측이 아닙니다.</div>'
       + '<div class="kf-basis" id="kfBasis"><div class="kf-loading">불러오는 중...</div></div></div>'
@@ -1122,16 +1122,15 @@
     var recent = rows.slice(-8).reverse();
     var normal = rows.filter(function (r) { return r.phase === 'normal'; }).slice(-20);
     var avg = normal.length ? normal.reduce(function (a, r) { return a + r.basis; }, 0) / normal.length : null;
-    var table = '<table class="kf-bs-table"><thead><tr><th scope="col">기준일</th><th scope="col">선물 종가</th><th scope="col">현물 종가</th><th scope="col">베이시스</th><th scope="col">%</th><th scope="col">구분</th></tr></thead><tbody>'
+    var table = '<table class="kf-bs-table"><thead><tr><th scope="col">기준일</th><th scope="col">선물 종가</th><th scope="col">현물 종가</th><th scope="col">베이시스</th><th scope="col">%</th></tr></thead><tbody>'
       + recent.map(function (r) {
-        return '<tr class="' + (r.phase !== 'normal' ? 'is-special' : '') + '"><th scope="row">' + basisDateLabel(r.date) + '</th><td>' + fmtPrice(r.fut) + '</td><td>' + fmtPrice(r.spot) + '</td>'
-          + '<td class="' + basisTone(r.basis) + '">' + fmtSigned(r.basis, 2) + 'p</td><td class="' + basisTone(r.pct) + '">' + fmtSigned(r.pct, 2) + '%</td><td>' + (BASIS_PHASE_LABEL[r.phase] || '') + '</td></tr>';
+        return '<tr class="' + (r.phase !== 'normal' ? 'is-special' : '') + '"><th scope="row">' + basisDateLabel(r.date) + (BASIS_PHASE_LABEL[r.phase] ? '<small>' + BASIS_PHASE_LABEL[r.phase] + '</small>' : '') + '</th><td>' + fmtPrice(r.fut) + '</td><td>' + fmtPrice(r.spot) + '</td>'
+          + '<td class="' + basisTone(r.basis) + '">' + fmtSigned(r.basis, 2) + 'p</td><td class="' + basisTone(r.pct) + '">' + fmtSigned(r.pct, 2) + '%</td></tr>';
       }).join('') + '</tbody></table>';
     return nowHtml
-      + '<div class="kf-bs-avg">최근 ' + normal.length + '거래일(만기 주간·새 월물 첫날 제외) 평균 <b class="' + basisTone(avg) + '">' + (avg == null ? '-' : fmtSigned(avg, 2) + 'p') + '</b> · 기준일 ' + basisDateLabel(rows[rows.length - 1].date) + '</div>'
+      + '<div class="kf-duo kf-bs-body"><div class="kf-duo-side">' + table + '</div><div class="kf-duo-main"><div class="kf-bs-avg">최근 ' + normal.length + '거래일(만기 주간·새 월물 첫날 제외) 평균 <b class="' + basisTone(avg) + '">' + (avg == null ? '-' : fmtSigned(avg, 2) + 'p') + '</b> · 기준일 ' + basisDateLabel(rows[rows.length - 1].date) + '</div>'
       + basisLineSvg(rows)
-      + '<div class="kf-bs-legend"><span>검은 선 = 종가 베이시스(가운데 선보다 위 +, 아래 −)</span><span class="kf-bs-legend-dash">회색 점 = 만기 주간·새 월물 첫날(월물이 달라 앞뒤와 이어 보지 않음)</span></div>'
-      + table;
+      + '<div class="kf-bs-legend"><span>검은 선 = 종가 베이시스(가운데 선보다 위 +, 아래 −)</span><span class="kf-bs-legend-dash">회색 점 = 만기 주간·새 월물 첫날(월물이 달라 앞뒤와 이어 보지 않음)</span></div></div></div>';
   }
   function renderBasis(container, futItem, spotItem) {
     var mount = container.querySelector('#kfBasis');
@@ -1224,7 +1223,7 @@
     // domestic-market-indicators.js를 다시 안 받아온다 - 그 파일을 고칠 때마다 같이 올려야
     // 한다(오늘 여러 번 고쳤는데 이 값을 안 올려서 캐시된 사용자가 최신 코드를 못 받는
     // 문제를 뒤늦게 발견함).
-    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/domestic-market-indicators.js?v=20261230-broker-flow2';
+    script.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/domestic-market-indicators.js?v=20261231-merge-filters';
     script.setAttribute('data-domestic-market-indicators', '1');
     script.onload = function () {
       if (global.DomesticMarketIndicators) global.DomesticMarketIndicators.init();
