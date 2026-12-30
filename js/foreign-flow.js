@@ -487,6 +487,7 @@
       cloudPos: row.cloudPos || null,
       lineBreak: row.chartFlow && row.chartFlow.lineBreak || null,
       turn: row.chartFlow && row.chartFlow.turn || null,
+      moving: row.chartFlow && row.chartFlow.moving || null,
       swings: row.chartFlow && row.chartFlow.swings ? parseSwings(row.chartFlow.swings) : null,
       bigWave: row.bigWave || waves.big && waves.big.label || '데이터 부족',
       midWave: row.midWave || waves.mid && waves.mid.label || '데이터 부족',
@@ -745,7 +746,7 @@
     var basisNote = meta
       ? 'KRX 수정주가 일봉 · ' + meta.dataDate + ' 기준 · '
         + (coverage_ && coverage_.assigned != null ? '저장 ' + coverage_.universe + (hideJunk ? '종목 중 잡주·스팩 제외 · 최신 ' : '종목 중 스팩 제외 · 최신 ') + coverage_.current + ' · 지연 ' + coverage_.stale + '. ' : '')
-        + '흐름 형성·반등·조정과 구조 확인을 구분합니다. 상세 차트는 통합시장·조회 시점에 따라 다를 수 있습니다.'
+        + '새 흐름이 이틀 이어지면 칸을 옮기고, 크게 움직인 날과 전환은 바로 옮깁니다. 상세 차트는 통합시장·조회 시점에 따라 다를 수 있습니다.'
       : '차트 모양 분류 업데이트 대기 중입니다.';
     function card(key) {
       var meta = flowMeta(key);
@@ -798,6 +799,11 @@
   }
   function turnHtml(turn) {
     return turn ? '<small class="ff-flow-edge ' + turn.side + (turn.days <= 10 ? ' on' : '') + '">' + escapeHtml(turnText(turn)) + '</small>' : '';
+  }
+
+  // 오늘 판정은 다른 칸이지만 하루뿐이라 아직 옮기지 않은 종목(auto-wave settledFlowOf).
+  function movingHtml(moving) {
+    return moving ? '<small class="ff-flow-edge">' + escapeHtml(moving.label + ' 쪽으로 이동 중 · ' + moving.days + '일째') + '</small>' : '';
   }
 
   function sortFlowRows(rows) {
@@ -876,7 +882,7 @@
       + '<span class="ff-flow-stock">' + stockIconHtml(row.code, 'ff-flow-icon') + '<strong>' + escapeHtml(row.name) + '</strong><small>' + escapeHtml(row.code) + '</small><em>' + escapeHtml(row.industry + (same ? ' · 같은 모양 ' + same + '종목' : '')) + '</em><i class="ff-flow-quote">' + escapeHtml(price) + ' · <span class="' + signClass(row.changeRate) + '">' + escapeHtml(fmtSignedPct(row.changeRate)) + '</span></i></span>'
       + rowSwingHtml(row)
       + '<span class="ff-flow-signal"><b>' + escapeHtml(row.bigWave) + ' · ' + escapeHtml(row.midWave) + '</b><small>' + escapeHtml(row.smallWave) + ' · ' + escapeHtml(row.signal) + '</small></span>'
-      + '<span class="ff-flow-location">' + escapeHtml(row.currentLocation) + turnHtml(row.turn) + lineBreakHtml(row.lineBreak) + '</span>'
+      + '<span class="ff-flow-location">' + escapeHtml(row.currentLocation) + movingHtml(row.moving) + turnHtml(row.turn) + lineBreakHtml(row.lineBreak) + '</span>'
       + '<span class="ff-flow-volume"><b>' + formatCompact(row.tradingValue) + '</b><small>' + formatCompact(row.volume) + volumeNote + '</small></span>'
       + '<span class="ff-flow-risk ' + (row.riskFlags.length ? 'warn' : '') + '">' + escapeHtml(risk) + '</span>'
       + '</button>';
@@ -1734,8 +1740,9 @@
     return fetchFlowChartRaw(code).then(function (data) {
       if (!data || !Array.isArray(data.daily)) return data;
       return loadChartCore().then(function (core) { return core.loadModule('autowave'); }).then(function (aw) {
-        data.chartFlow = aw.chartFlowOf(data.daily);
-        if (aw.applyBigTrend) data.chartFlow = aw.applyBigTrend(data.chartFlow, swingWaveStructure(data.daily, swingChartRegime(data.daily)).big.label);
+        function bigAt(rows) { return swingWaveStructure(rows, swingChartRegime(rows)).big.label; }
+        // 새 화면 파일이 이전 auto-wave.js(브라우저 저장분)와 만나면 하루치 판정만 쓴다.
+        data.chartFlow = aw.settledFlowOf ? aw.settledFlowOf(data.daily, bigAt) : aw.applyBigTrend(aw.chartFlowOf(data.daily), bigAt(data.daily));
         return data;
       }).catch(function () { return data; });
     });
@@ -4932,7 +4939,7 @@
     return '<div class="ff-swing-regime"><span class="ff-panel-title">표시 차트 흐름</span>'
       + toneStrong_(flow ? flow.label : '분석 자료 확인 중')
       + '<small>' + escapeHtml((stage ? stage + ' · ' : '') + (chartData && chartData.marketScope === 'UN' ? 'KRX·NXT 통합' : 'KRX')
-        + ' · ' + (flow && flow.asOf || '-') + ' 기준 · ' + (flow && flow.reasons || []).join(' · ')) + '</small>' + turnHtml(flow && flow.turn) + lineBreakHtml(flow && flow.lineBreak, true) + '</div>';
+        + ' · ' + (flow && flow.asOf || '-') + ' 기준 · ' + (flow && flow.reasons || []).join(' · ')) + '</small>' + movingHtml(flow && flow.moving) + turnHtml(flow && flow.turn) + lineBreakHtml(flow && flow.lineBreak, true) + '</div>';
   }
 
   function buildSwingSummaryBox(data, entry, techScore, fundamentals, chartData) {

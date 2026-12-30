@@ -87,4 +87,25 @@ test('a turn leaves its category after ten sessions but keeps its breakout',()=>
   }
   assert.equal(seen.up.size,2);assert.equal(seen.down.size,2);
 });
+test('a new category needs two days, big moves and turns do not',()=>{
+  const near=turn.slice();
+  let settledChanges=0,rawChanges=0,moving=0;
+  for(const input of [turn,resume,wedge,downBounce,...[3,5,7].map(p=>bars(Array.from({length:22},(_,i)=>100+6*Math.sin(i*p/4)+i*.3)))]){
+    let before=null,rawBefore=null;
+    for(let n=100;n<=input.length;n++){
+      const rows=input.slice(0,n),copy=JSON.stringify(rows),raw=AW.chartFlowOf(rows),flow=AW.settledFlowOf(rows,()=>'상승 추세');
+      assert.equal(JSON.stringify(rows),copy);
+      if(raw.key==='upturn'||raw.key==='downturn')assert.equal(flow.key,raw.key,'turns move at once');
+      if(flow.turn&&flow.turn.days>10)assert.ok(flow.key!=='upturn'&&flow.key!=='downturn');
+      if(flow.moving){moving++;assert.equal(flow.moving.days,1);assert.equal(flow.moving.key,raw.key);assert.notEqual(flow.key,raw.key);}
+      else assert.equal(flow.key,raw.key);
+      if(before!==null){settledChanges+=flow.key!==before;rawChanges+=raw.key!==rawBefore;}
+      before=flow.key;rawBefore=raw.key;
+    }
+  }
+  assert.ok(moving>0);assert.ok(settledChanges<=rawChanges);
+  assert.equal(AW.settledFlowOf([],null).key,'data_error');
+  assert.equal(AW.settledFlowOf(turn,null,{asOf:'2026-12-16'}).key,'data_stale','data state is shown at once');
+  assert.deepEqual(AW.settledFlowOf(near,(rows,back)=>{assert.equal(rows.length,near.length-back);return '상승 추세';}).asOf,near.at(-1).date);
+});
 console.log(checked+' chart-flow cases passed');
