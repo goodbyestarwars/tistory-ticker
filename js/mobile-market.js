@@ -271,13 +271,16 @@
 
   /* 종목별 순매수·순매도 상위: 4장을 스와이프, 표는 5개씩 */
   function enhanceRank(root) {
-    var grid = root.querySelector('.dmi-rank-grid');
-    if (!grid) return;
-    var deck = ensureDeck(grid, '.dmi-rank-card', function (s) {
+    // 02 외국인·기관과 03 외국계 창구가 같은 카드라 묶음마다 따로 넘긴다.
+    Array.prototype.forEach.call(root.querySelectorAll('.dmi-rank-grid'), enhanceRankGrid);
+  }
+
+  function enhanceRankGrid(grid) {
+    if (!grid.querySelector('.dmi-rank-card')) return;
+    ensureDeck(grid, '.dmi-rank-card', function (s) {
       var t = text(s.querySelector('h4')); return t.replace('순매수', '순매수 상위').replace('순매도', '순매도 상위');
     }, { ariaLabel: '종목별 순매수·순매도 상위' });
     Array.prototype.forEach.call(grid.querySelectorAll('.dmi-rank-card'), function (card) { paginate(card); });
-    return deck;
   }
 
   function paginate(card) {

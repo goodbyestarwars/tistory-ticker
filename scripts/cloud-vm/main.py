@@ -5779,6 +5779,37 @@ def stock_members_endpoint(request: Request, code: str = Path(..., min_length=6,
     return envelope(data)
 
 
+_foreign_member_flow_cache = OrderedDict()  # code -> {'t':.., 'ttl':.., 'data':..}
+
+
+@app.get('/stock-members/{code}/foreign-flow')
+def stock_foreign_member_flow_endpoint(request: Request, code: str = Path(..., min_length=6, max_length=6)):
+    """종목분석 수급 탭 "외국계 창구 순매수 추이"(2026-12-30) - KIS FHKST644400C0. 장중 60초·장 밖 10분 캐시."""
+    _check_rate_limit('stock_foreign_member_flow', request, max_per_window=30)
+    code = code.upper()
+    if not re.fullmatch(r'[0-9A-Z]{6}', code):
+        raise HTTPException(status_code=400, detail='종목코드 형식이 올바르지 않습니다.')
+    now = time.time()
+    cached = _foreign_member_flow_cache.get(code)
+    if cached is not None and now - cached['t'] < cached['ttl']:
+        return envelope(cached['data'])
+    appkey, appsecret = os.environ.get('KIS_APPKEY', '').strip(), os.environ.get('KIS_APPSECRET', '').strip()
+    if not appkey or not appsecret:
+        raise HTTPException(status_code=503, detail='외국계 창구 조회 공급자가 설정되지 않았습니다.')
+    try:
+        raw = kis_client.fetch_foreign_member_flow(kis_client.get_token(appkey, appsecret), appkey, appsecret, code)
+    except Exception as e:
+        raise _upstream_http_exception('외국계 창구 추이를 불러오지 못했습니다.', e) from e
+    now_kst = datetime.now(timezone(timedelta(hours=9)))
+    rows = kis_client.foreign_member_flow(raw)
+    data = {'code': code, 'date': _foreign_trades_date([{'time': row['time'] + ':00'} for row in rows], now_kst),
+            'rows': rows, 'asOf': now_kst.strftime('%Y-%m-%d %H:%M'), 'source': '한국투자증권 종목별 외국계 순매수추이'}
+    _foreign_member_flow_cache[code] = {'t': now, 'ttl': 60 if market_clock.kr_market_active(now_kst) else 600, 'data': data}
+    _foreign_member_flow_cache.move_to_end(code)
+    _evict_lru(_foreign_member_flow_cache, 200)
+    return envelope(data)
+
+
 _FOREIGN_TRADES_ACTIVE_TTL = 10
 _FOREIGN_TRADES_IDLE_TTL = 10 * 60
 _foreign_trades_cache = OrderedDict()  # (code, market) -> {'t':.., 'ttl':.., 'data':..}
@@ -5888,6 +5919,32 @@ def investor_stock_ranks_endpoint(request: Request):
         raise _upstream_http_exception('종목별 투자자 순위를 불러오지 못했습니다.', exc) from exc
     data = {'source': 'KIS FHPTJ04400000', 'metric': 'shares',
             'provisional': True, 'ranks': ranks, 'individual': {'supported': False}}
+    cached.update(at=now, data=data)
+    return envelope(data)
+
+
+_foreign_broker_rank_cache = {'at': 0, 'data': None}
+
+
+@app.get('/investor-trend/foreign-broker-ranks')
+def foreign_broker_ranks_endpoint(request: Request):
+    """시장지표 '외국계 창구 순매수·순매도 상위'(2026-12-30) - KIS 외국계 매매종목 가집계(FHKST644100C0), 5분 캐시."""
+    _check_rate_limit('foreign_broker_ranks', request, max_per_window=30)
+    now = time.time()
+    cached = _foreign_broker_rank_cache
+    if cached['data'] is not None and now - cached['at'] < 300:
+        return envelope(cached['data'])
+    appkey, appsecret = os.environ.get('KIS_APPKEY', '').strip(), os.environ.get('KIS_APPSECRET', '').strip()
+    if not appkey or not appsecret:
+        raise HTTPException(status_code=503, detail='KIS 시세 인증 미설정')
+    try:
+        token = kis_client.get_token(appkey, appsecret)
+        ranks = {side: kis_client.foreign_member_rank(
+            kis_client.fetch_foreign_member_rank(token, appkey, appsecret, side), side) for side in ('buy', 'sell')}
+    except Exception as exc:
+        raise _upstream_http_exception('외국계 창구 순위를 불러오지 못했습니다.', exc) from exc
+    data = {'source': 'KIS FHKST644100C0', 'provisional': True, 'ranks': ranks,
+            'asOf': datetime.now(timezone(timedelta(hours=9))).strftime('%Y-%m-%d %H:%M')}
     cached.update(at=now, data=data)
     return envelope(data)
 

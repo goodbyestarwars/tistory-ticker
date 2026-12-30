@@ -826,6 +826,79 @@ def foreign_member_trades(data, code_by_name=None, code=None):
     return {'rows': rows, 'total': total}
 
 
+def fetch_foreign_member_flow(token, appkey, appsecret, code):
+    """종목별 외국계 순매수추이, TR FHKST644400C0 - 그날 외국계 증권사 창구 합계의 시각별 누적."""
+    return _get_domestic_quote(
+        token, appkey, appsecret,
+        '/uapi/domestic-stock/v1/quotations/frgnmem-pchs-trend',
+        'FHKST644400C0',
+        {'FID_COND_MRKT_DIV_CODE': 'J', 'FID_INPUT_ISCD': code, 'FID_INPUT_ISCD_2': '99999'},
+    )
+
+
+def foreign_member_flow(data):
+    """FHKST644400C0 응답 → 시각 오름차순 [{'time','price','buyQty','sellQty','netQty'}].
+
+    순매수(glob_ntby_qty)가 비면 매수-매도로 구하고, 둘 다 없는 시각은 뺀다(0으로 채우지 않는다).
+    """
+    rows = {}
+    for item in (data.get('output') if isinstance(data, dict) else None) or []:
+        if not isinstance(item, dict):
+            continue
+        clock = str(item.get('bsop_hour') or '').strip()
+        if not clock.isdigit() or len(clock) not in (4, 6):
+            continue
+        buy, sell = _member_int(item.get('frgn_shnu_vol')), _member_int(item.get('frgn_seln_vol'))
+        net = _member_int(item.get('glob_ntby_qty'))
+        if net is None and buy is not None and sell is not None:
+            net = buy - sell
+        if net is None:
+            continue
+        time_text = '%s:%s' % (clock[:2], clock[2:4])
+        # 응답은 최신순이라 같은 분에 여러 건이면 먼저 온 것이 가장 늦은 값이다.
+        full = clock.ljust(6, '0')
+        if time_text in rows and rows[time_text][0] >= full:
+            continue
+        rows[time_text] = (full, {'time': time_text, 'price': _member_int(item.get('stck_prpr')) or None,
+                                  'buyQty': buy, 'sellQty': sell, 'netQty': net})
+    return [rows[key][1] for key in sorted(rows)]
+
+
+def fetch_foreign_member_rank(token, appkey, appsecret, side):
+    """외국계 매매종목 가집계, TR FHKST644100C0 - 전체 시장, 금액순."""
+    if side not in ('buy', 'sell'):
+        raise ValueError('unsupported foreign member rank')
+    return _get_domestic_quote(
+        token, appkey, appsecret,
+        '/uapi/domestic-stock/v1/quotations/frgnmem-trade-estimate',
+        'FHKST644100C0',
+        {'FID_COND_MRKT_DIV_CODE': 'J', 'FID_COND_SCR_DIV_CODE': '16441', 'FID_INPUT_ISCD': '0000',
+         'FID_RANK_SORT_CLS_CODE': '0', 'FID_RANK_SORT_CLS_CODE_2': '0' if side == 'buy' else '1'},
+    )
+
+
+def foreign_member_rank(data, side, limit=10):
+    """FHKST644100C0 응답 → [{'code','name','quantity','amountEst'}]. 순매수 = 총매수 - 총매도.
+
+    제공처 금액순(순매수금액)을 그대로 쓰되, 방향이 다른 종목은 뺀다. 금액은 응답에 없어 수량×현재가로 추정한다.
+    """
+    rows = []
+    for item in (data.get('output') if isinstance(data, dict) else None) or []:
+        if not isinstance(item, dict):
+            continue
+        code = str(item.get('stck_shrn_iscd') or '').strip()
+        name = str(item.get('hts_kor_isnm') or '').strip()
+        buy, sell = _member_int(item.get('glob_total_shnu_qty')), _member_int(item.get('glob_total_seln_qty'))
+        if not re.fullmatch(r'[0-9A-Z]{6}', code) or not name or buy is None or sell is None:
+            continue
+        net = buy - sell
+        if net == 0 or (net > 0) != (side == 'buy'):
+            continue
+        price = _member_int(item.get('stck_prpr')) or None
+        rows.append({'code': code, 'name': name, 'quantity': net, 'amountEst': net * abs(price) if price else None})
+    return rows[:limit]
+
+
 def member_ranking_kiwoom(res):
     """키움 ka10002(주식거래원요청) 응답 → member_ranking과 같은 모양.
 

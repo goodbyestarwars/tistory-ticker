@@ -62,7 +62,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
 // 사용자가 요청한 스타일. 같은 묶음은 흩어지지 않아야 제목이 한 번씩만 나온다
 ['단청', '버건디', '레드', '골드'].forEach((n) => assert(ui.includes("    ['" + n + "',"), '사용자가 요청한 ' + n));
 const kinds = [...ui.matchAll(/(?:C\.defaults\(\)|'\)), '([^']+)'(?:, '#[0-9A-F]{6}')?\]/g)].map((m) => m[1]).filter((k, i, a) => k !== a[i - 1]);
-assert.deepStrictEqual(kinds, ['기본', '유명한 톤', '전통 색', '아이폰']);
+assert.deepStrictEqual(kinds, ['기본', '유명한 톤', '전통 색', '궁궐', '백제', '조선 백자', '아이폰']);
 // 스타일 미리보기 창: 건네받은 색으로 시작하고, 저장된 색이나 서버 값에 덮이지 않으며, 이 브라우저에 아무것도 남기지 않는다
 const trial = JSON.parse(JSON.stringify(colors)), kept = {}; trial.light.page = '#F1F6F1';
 const inner = boot(kept, false, { nineColors: trial });

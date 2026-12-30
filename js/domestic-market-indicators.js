@@ -362,7 +362,7 @@
     var link = document.createElement('link');
     link.id = 'dmi-style';
     link.rel = 'stylesheet';
-    link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/domestic-market-indicators.css?v=20261224-toolbar-wrap';
+    link.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/domestic-market-indicators.css?v=20261230-broker-flow';
     document.head.appendChild(link);
   }
 
@@ -1046,6 +1046,15 @@
     });
   }
 
+  // 순위 표 한 장: 외국인·기관(02)과 외국계 창구(03)가 같은 모양을 쓴다. 모바일(mobile-market.css)은 4칸 순서에 기댄다.
+  function rankCard(label, side, rows, valueName, valueText) {
+    var word = side === 'buy' ? '매수' : '매도';
+    if (!Array.isArray(rows) || !rows.length) return '<section class="dmi-rank-card"><h4>' + label + ' 순' + word + '</h4><p>검증된 순위 없음</p></section>';
+    return '<section class="dmi-rank-card"><h4>' + label + ' 순' + word + '</h4><div class="ss-table-wrap"><table class="ui-data-table dmi-rank-table"><thead><tr><th scope="col">순위</th><th scope="col">종목</th><th scope="col">코드</th><th scope="col">순' + word + ' ' + valueName + '</th></tr></thead><tbody>'
+      + rows.map(function (row, index) { return '<tr><td>' + (index + 1) + '</td><td><span class="dmi-rank-name"><img class="ss-stock-icon" data-icon-code="' + escapeHtml(row.code) + '" data-icon-market="domestic" src="https://goodbyestarwars.github.io/tistory-ticker/img/stock-icons/' + encodeURIComponent(row.code) + '.svg" alt="" loading="lazy" onerror="window.StockIconFallback ? window.StockIconFallback(this) : (window.__stockIconFallback ? window.__stockIconFallback(this) : this.style.display=\'none\')"><span>' + escapeHtml(row.name) + '</span></span></td><td>' + escapeHtml(row.code) + '</td><td>' + valueText(row) + '</td></tr>'; }).join('')
+      + '</tbody></table></div></section>';
+  }
+
   function initInvestor() {
     var root = document.getElementById('domestic-investor-flow');
     if (!root || root.getAttribute('data-dmi-ready') === '1') return;
@@ -1062,7 +1071,10 @@
       + '<section class="mi-block dmi-block dmi-investor-rank"><div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">02</span><span class="mi-block-name">종목별 순매수·순매도 상위</span></h3></div>'
       + '<div class="mi-block-desc">장중 가집계 · 순매수 수량(주). 입력 시각에 따라 잠정치가 달라질 수 있습니다.</div>'
       + '<div class="dmi-rank-grid">공식 순위 확인 중...</div>'
-      + '<div class="mi-sub-cap">개인 종목 순위: 공식 응답 필드 미검증으로 미제공</div></section></div>';
+      + '<div class="mi-sub-cap">개인 종목 순위: 공식 응답 필드 미검증으로 미제공</div></section>'
+      + '<section class="mi-block dmi-block dmi-broker-rank"><div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">03</span><span class="mi-block-name">외국계 창구 순매수·순매도 상위</span></h3></div>'
+      + '<div class="mi-block-desc">모간·골드만 같은 외국계 증권사를 거친 주문만 더한 장중 가집계입니다. 위의 외국인 순매수와는 다른 값입니다. 외국인이 국내 증권사로 낸 주문은 빠지고, 내국인이 외국계 증권사로 낸 주문은 들어갑니다.</div>'
+      + '<div class="dmi-rank-grid" data-dmi-broker>순위 확인 중...</div><div class="mi-sub-cap" data-dmi-broker-note></div></section></div>';
     fetchJson().then(function (data) {
       renderInvestor(root, data.investor || {});
       renderInvestorFlow(root, data.funds || {});
@@ -1076,15 +1088,25 @@
       var html = ['foreign', 'institution'].map(function (investor) {
         return ['buy', 'sell'].map(function (side) {
           var rows = data.ranks && data.ranks[investor] && data.ranks[investor][side];
-          if (!Array.isArray(rows) || !rows.length) return '<section class="dmi-rank-card"><h4>' + labels[investor] + ' 순' + (side === 'buy' ? '매수' : '매도') + '</h4><p>검증된 순위 없음</p></section>';
-          return '<section class="dmi-rank-card"><h4>' + labels[investor] + ' 순' + (side === 'buy' ? '매수' : '매도') + '</h4><div class="ss-table-wrap"><table class="ui-data-table dmi-rank-table"><thead><tr><th scope="col">순위</th><th scope="col">종목</th><th scope="col">코드</th><th scope="col">순' + (side === 'buy' ? '매수' : '매도') + ' 수량</th></tr></thead><tbody>'
-            + rows.map(function (row, index) { return '<tr><td>' + (index + 1) + '</td><td><span class="dmi-rank-name"><img class="ss-stock-icon" data-icon-code="' + escapeHtml(row.code) + '" data-icon-market="domestic" src="https://goodbyestarwars.github.io/tistory-ticker/img/stock-icons/' + encodeURIComponent(row.code) + '.svg" alt="" loading="lazy" onerror="window.StockIconFallback ? window.StockIconFallback(this) : (window.__stockIconFallback ? window.__stockIconFallback(this) : this.style.display=\'none\')"><span>' + escapeHtml(row.name) + '</span></span></td><td>' + escapeHtml(row.code) + '</td><td>' + Math.abs(Number(row.quantity)).toLocaleString('ko-KR') + '주</td></tr>'; }).join('')
-            + '</tbody></table></div></section>';
+          return rankCard(labels[investor], side, rows, '수량', function (row) { return Math.abs(Number(row.quantity)).toLocaleString('ko-KR') + '주'; });
         }).join('');
       }).join('');
       root.querySelector('.dmi-rank-grid').innerHTML = html;
     }).catch(function () {
       root.querySelector('.dmi-rank-grid').textContent = '외국인·기관 순위: 공식 응답 확인 불가';
+    });
+    window.NineHttp.json('https://goodbyestar.cloud/investor-trend/foreign-broker-ranks').then(function (payload) {
+      var data = payload && payload.success && payload.data;
+      if (!data || !data.ranks) throw new Error('invalid broker rank data');
+      root.querySelector('[data-dmi-broker]').innerHTML = ['buy', 'sell'].map(function (side) {
+        return rankCard('외국계 창구', side, data.ranks[side], '금액(추정)', function (row) {
+          var qty = Math.abs(Number(row.quantity)).toLocaleString('ko-KR') + '주';
+          return row.amountEst == null ? qty : '<b>' + Math.round(Math.abs(Number(row.amountEst)) / 1e8).toLocaleString('ko-KR') + '억원</b><small class="dmi-rank-qty">' + qty + '</small>';
+        });
+      }).join('');
+      root.querySelector('[data-dmi-broker-note]').textContent = '금액은 순매수 수량에 현재가를 곱한 추정값입니다. ' + (data.asOf ? data.asOf.slice(5).replace('-', '.') + ' 조회' : '');
+    }).catch(function () {
+      root.querySelector('[data-dmi-broker]').textContent = '외국계 창구 순위를 불러오지 못했습니다.';
     });
   }
 

@@ -2561,6 +2561,7 @@
     html += '<div class="ff-view" id="ffViewFlow" hidden>';
     html += buildFlowCard(data);
     html += '<div class="ff-extra ff-members" data-ff-members hidden></div>';
+    html += '<div class="ff-extra ff-broker-flow" data-ff-broker-flow hidden></div>';
     html += buildFlowExtraSections(entry, latest && latest.close);
     html += '</div>';
     html += '<div class="ff-view" id="ffViewApt" hidden>';
@@ -2879,6 +2880,10 @@
         tabs.forEach(function (b) { b.classList.toggle('active', b === btn); });
         if (companyBox) companyBox.hidden = view !== 'company';
         if (flowBox) flowBox.hidden = view !== 'flow';
+        if (view === 'flow' && flowBox && !flowBox.dataset.brokerLoaded) {
+          flowBox.dataset.brokerLoaded = '1';
+          loadBrokerFlow_(flowBox, code);
+        }
         if (aptBox) aptBox.hidden = view !== 'apt';
         if (chartBox) chartBox.hidden = view !== 'chart';
         if (momentumBox) momentumBox.hidden = view !== 'momentum';
@@ -5234,6 +5239,83 @@
       .catch(function () { /* 보조 정보 - 실패하면 숨긴 채 둔다 */ });
   }
 
+  // ---- 외국계 창구 순매수 추이(2026-12-30 사용자 요청) ----
+  // VM /stock-members/{code}/foreign-flow = KIS 종목별 외국계 순매수추이(FHKST644400C0). 수급 탭을 처음 열 때 한 번 부른다.
+  // 그래프는 공통 js/indicator-board.js의 createChart. 외국계 '증권사 창구' 합계라 위쪽의 외국인 순매수와 다르다는 점을 화면에 적는다.
+  function ensureBoardChart_() {
+    if (global.IndicatorBoard && global.IndicatorBoard.createChart) return Promise.resolve(true);
+    var base = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/');
+    global.NineUI.loadStyle(base + 'css/indicator-board.css?v=20261016-no-gross');
+    return new Promise(function (resolve) {
+      var tag = document.createElement('script');
+      tag.src = base + 'js/indicator-board.js?v=20261016-no-gross';
+      tag.onload = tag.onerror = function () { resolve(!!(global.IndicatorBoard && global.IndicatorBoard.createChart)); };
+      document.head.appendChild(tag);
+    });
+  }
+  function loadBrokerFlow_(box, code) {
+    var mount = box.querySelector('[data-ff-broker-flow]');
+    if (!mount || !/^[0-9A-Z]{6}$/i.test(String(code || ''))) return;
+    Promise.all([window.NineHttp.json(STOCK_MEMBERS_URL + encodeURIComponent(code) + '/foreign-flow'), ensureBoardChart_()])
+      .then(function (res) {
+        var d = res[0] && res[0].data, rows = d && d.rows || [];
+        if (rows.length < 2 || !res[1] || !box.contains(mount)) return;
+        var last = rows[rows.length - 1], net = Number(last.netQty);
+        function qty(v, signed) { return v == null ? '-' : (signed && v > 0 ? '+' : '') + Math.round(v).toLocaleString('ko-KR') + '주'; }
+        function axis(v) { return Math.abs(v) >= 10000 ? (v / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만' : Math.round(v).toLocaleString('ko-KR'); }
+        mount.innerHTML = '<div class="ff-extra-card"><div class="ff-members-head"><div class="ff-extra-card-title">외국계 창구 순매수 추이</div>'
+          + '<span class="ff-members-asof">' + escapeHtml(String(d.date || '').slice(5).replace('-', '.') + ' ' + last.time + ' 기준') + '</span></div>'
+          + '<p class="ff-members-desc">모간·골드만 같은 외국계 증권사를 거친 주문만 하루 동안 더한 값입니다. 외국인 순매수와는 다릅니다.</p>'
+          + '<div class="ff-broker-now">지금까지 <b class="' + signClass(net) + '">' + qty(net, true) + '</b><span>매수 ' + qty(last.buyQty) + '</span><span>매도 ' + qty(last.sellQty) + '</span></div>'
+          + '<div data-ff-broker-chart></div></div>';
+        mount.hidden = false;
+        var hasPrice = rows.some(function (r) { return r.price != null; });
+        global.IndicatorBoard.createChart(mount.querySelector('[data-ff-broker-chart]'), { height: 220 }).update({
+          type: 'lines', dates: rows.map(function (r) { return r.time; }),
+          series: [{ key: 'net', label: '외국계 창구 누적 순매수', color: global.NineUI.chartTone(net >= 0 ? 'up' : 'down'), values: rows.map(function (r) { return r.netQty; }) }],
+          fmt: function (v) { return qty(v, true); }, axisFmt: axis, zero: true,
+          secondary: hasPrice ? { label: '주가', values: rows.map(function (r) { return r.price; }), fmt: function (v) { return Math.round(v).toLocaleString('ko-KR') + '원'; }, axisFmt: function (v) { return Math.round(v).toLocaleString('ko-KR'); } } : null,
+          ariaLabel: '외국계 창구 누적 순매수와 주가의 하루 흐름'
+        });
+      })
+      .catch(function () { /* 보조 정보 - 실패하면 숨긴 채 둔다 */ });
+  }
+
+  // ---- 전체 매물대 그림 크게 보기(2026-12-30 사용자 요청, 홈 뱃지 '크게 보기'와 같은 방식) ----
+  // 작은 그림을 복제해 키운다. 종목분석과 MY가 같은 그림을 쓰므로 document에서 한 번만 듣는다.
+  var miniZoomEl = null;
+  function openMiniZoom_(trigger) {
+    var svg = trigger.querySelector('.ff-apt-mini-svg');
+    if (!svg) return;
+    if (!miniZoomEl) {
+      miniZoomEl = document.createElement('dialog');
+      miniZoomEl.className = 'ff-vp-host ff-mini-zoom';
+      miniZoomEl.setAttribute('aria-label', '전체 매물대 크게 보기');
+      miniZoomEl.innerHTML = '<div class="ff-mini-zoom-head"><strong>전체 매물대</strong><button type="button" aria-label="닫기">×</button></div>'
+        + '<div class="ff-mini-zoom-stage"></div><p class="ff-apt-mini-note"></p>';
+      miniZoomEl.addEventListener('click', function (e) { if (e.target === miniZoomEl || e.target.closest('button')) miniZoomEl.close(); });
+      document.body.appendChild(miniZoomEl);
+    }
+    var copy = svg.cloneNode(true), ids = {};
+    // 자르기 영역 id가 원본과 겹치지 않게 바꾼다.
+    Array.prototype.forEach.call(copy.querySelectorAll('clipPath'), function (el) { ids[el.id] = el.id + '-zoom'; el.id = ids[el.id]; });
+    Array.prototype.forEach.call(copy.querySelectorAll('[clip-path]'), function (el) {
+      el.setAttribute('clip-path', el.getAttribute('clip-path').replace(/#([^)]+)/, function (all, id) { return '#' + (ids[id] || id); }));
+    });
+    miniZoomEl.querySelector('.ff-mini-zoom-stage').replaceChildren(copy);
+    var note = trigger.parentNode.querySelector('.ff-apt-mini-note');
+    miniZoomEl.querySelector('.ff-apt-mini-note').textContent = note ? note.textContent : '';
+    if (!miniZoomEl.open) miniZoomEl.showModal();
+  }
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest && e.target.closest('[data-ff-mini-zoom]');
+    if (trigger) openMiniZoom_(trigger);
+  });
+  document.addEventListener('keydown', function (e) {
+    var trigger = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-ff-mini-zoom]');
+    if (trigger) { e.preventDefault(); openMiniZoom_(trigger); }
+  });
+
   function buildFlowExtraSections(entry, currentClose) {
     if (!entry) {
       return '<div class="ff-extra-missing">공매도·대차거래·연기금 데이터를 일시적으로 가져오지 못했어요. 잠시 후 다시 시도해주세요.</div>';
@@ -6487,7 +6569,7 @@
       + limitHtml
       + myPosition
       + '<div class="ff-apt-split"><div class="ff-apt-simple-chart">' + rowHtml + '</div>'
-      + '<aside class="ff-apt-mini" aria-label="미니 매물대"><div class="ff-apt-mini-title">전체 매물대</div>' + buildMiniProfileSvg_(profile, currentPrice, avgPrice)
+      + '<aside class="ff-apt-mini" aria-label="미니 매물대"><div class="ff-apt-mini-title">전체 매물대</div><div class="ff-apt-mini-open" data-ff-mini-zoom role="button" tabindex="0" aria-haspopup="dialog" aria-label="전체 매물대 크게 보기" title="누르면 크게 봅니다">' + buildMiniProfileSvg_(profile, currentPrice, avgPrice) + '</div>'
       + '<div class="ff-apt-mini-note">최근 거래량을 100명으로 바꾼 추정 · 빙산이 넓을수록 거래가 많음 · 잠수부 1명 ≈ 5명</div></aside></div>'
       + '<div class="ff-apt-simple-legend"><span class="current">현재가</span>' + (showHolding ? '<span class="mine">내 평단</span>' : '') + '<span class="average">시장 평균</span><span class="poc">최대 매물대</span></div>'
       + '</div>'

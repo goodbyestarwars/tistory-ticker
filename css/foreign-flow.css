@@ -2872,6 +2872,23 @@ html.dark #foreign-flow .ff-members-sell b { background: rgba(var(--dk-down-rgb)
   #foreign-flow .ff-members-list li { grid-template-columns: 20px 92px minmax(0, 1fr); }
 }
 
+/* 외국계 창구 순매수 추이(2026-12-30) */
+#foreign-flow .ff-broker-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 8px; font-size: 13px; color: var(--nc-sub, #656A75); font-variant-numeric: tabular-nums; }
+#foreign-flow .ff-broker-now b { font-size: 18px; font-weight: 700; }
+html.dark #foreign-flow .ff-broker-now { color: var(--dk-sub); }
+
+/* 전체 매물대 크게 보기(2026-12-30). 열린 때만 보이는 dialog라 [open]에만 배치를 준다. */
+:is(#foreign-flow, .ff-vp-host) .ff-apt-mini-open { cursor: zoom-in; border-radius: 8px; }
+:is(#foreign-flow, .ff-vp-host) .ff-apt-mini-open:focus-visible { outline: 2px solid var(--ui-focus, #075759); outline-offset: 2px; }
+.ff-mini-zoom[open] { position: fixed; inset: 0; margin: auto; box-sizing: border-box; width: fit-content; max-width: calc(100vw - 24px); height: fit-content; max-height: 96dvh; overflow: auto;
+  padding: 16px 20px; border: 1px solid var(--ui-border, #E5E7EB); border-radius: 16px; background: var(--ui-inner-surface, #fff); color: var(--ui-ink, #273332); }
+.ff-mini-zoom::backdrop { background: color-mix(in srgb, var(--dk-bg, black) 60%, transparent); }
+.ff-mini-zoom-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 16px; }
+.ff-mini-zoom-head button { width: 40px; height: 40px; border: 0; background: transparent; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+.ff-mini-zoom .ff-mini-zoom-stage .ff-apt-mini-svg { width: auto; height: min(78dvh, 900px); max-width: 100%; margin: 0 auto; }
+.ff-mini-zoom .ff-apt-mini-note { max-width: 440px; margin: 10px auto 0; font-size: 12.5px; text-align: center; }
+html.dark .ff-mini-zoom[open] { background: var(--dk-surface, #242424); color: var(--dk-text, #eee); border-color: var(--dk-line, #3a3a3a); }
+
 /* ── 종목분석 글꼴 통일 (2026-10-13) ──
    기준은 특정 글꼴 이름이 아니라 상단 종목명(.ff-header)에 실제로 렌더링되는 글꼴이다. 스킨의
    html body * { font-family: var(--font-ui) !important } 가 종목명에 주는 값을 그대로 쓰므로,

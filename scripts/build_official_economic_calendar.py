@@ -397,15 +397,20 @@ def korean_statistics(year, month):
             continue
         if '소비자물가동향' in cells[2]:
             code = 'KR_CPI'
-        elif re.search(r'\d+월\s+고용동향$', cells[2]):
+        elif re.search(r'\d+월(?:\s+및\s+연간)?\s+고용동향$', cells[2]):
             code = 'KR_NFP'
         else:
             continue
         match = re.match(r'(\d+)\.(\d+)\.', cells[0])
         require(match is not None and int(match[1]) == month, 'KOSTAT wrong release month')
         day = date(year, month, int(match[2]))
+        # 다음 해 일정이 아직 없으면 이 주소는 올해 표를 대신 준다(2026-12-30 확인). 제목의 자료 연도로 거른다.
+        covered = re.search(r'(20\d\d)년', cells[2])
+        require(covered is not None and int(covered[1]) == (year if month > 1 else year - 1), 'KOSTAT page is for another year')
         events.append(event(code, cells[2], day, 'KR', url, cells[1]))
-    require({'KR_CPI', 'KR_NFP'} == {e['code'] for e in events}, 'Korean CPI or jobs release missing')
+    # 1월에는 연간 소비자물가가 전년 12월 31일에 먼저 나와 고용동향만 있을 수 있다(2026-12-30 확인).
+    require('KR_NFP' in {e['code'] for e in events}, 'Korean jobs release missing')
+    require(month == 1 or 'KR_CPI' in {e['code'] for e in events}, 'Korean CPI release missing')
     return events
 
 

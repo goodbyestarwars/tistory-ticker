@@ -264,6 +264,27 @@ class UnifiedCalendarTests(unittest.TestCase):
         self.assertTrue(any(v['state']=='ok' for k,v in recorded.items() if k.endswith('|corporate-hynix')))
         self.assertEqual(len(calendar.read_month(2026,10)),1)
 
+    def test_newest_ir_filings_are_read_first_and_only_once(self):
+        rows = [{'rcept_no': '2026110%d%06d' % (d, n), 'report_nm': '기업설명회(IR)개최'} for d in (2, 3) for n in range(20)]
+        read = []
+        def viewer(event):
+            read.append(event['receipt_no'])
+            if event['receipt_no'].endswith('19'):
+                raise OSError('unavailable')
+            return 'viewer'
+        with patch.dict(os.environ, {'DART_API_KEY': 'x'}), patch.object(calendar, '_ir_attempt', 0), \
+             patch.object(calendar, '_ir_seen', set()), patch.object(calendar, '_ir_done', set()), \
+             patch.object(calendar, '_fetch', return_value=rows), patch.object(calendar, '_viewer_document_url', side_effect=viewer), \
+             patch.object(calendar, '_fetch_text', return_value=''), patch.object(calendar, '_upsert_persistent_events'), \
+             patch.object(sources, 'parse_ir_disclosure', return_value={'title': 'x'}):
+            for i in range(3):
+                calendar._collect_domestic_ir(21600 * 100 + 1800 * i)
+            self.assertEqual(len(read), 40)
+            self.assertTrue(all(r.startswith('20261103') for r in read[:20]))
+            calendar._collect_domestic_ir(21600 * 101)
+        # 6시간 뒤에는 실패했던 두 건만 다시 읽는다.
+        self.assertEqual(read[40:], ['20261103000019', '20261102000019'])
+
 
 if __name__ == '__main__':
     unittest.main()
