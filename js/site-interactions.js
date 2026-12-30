@@ -81,5 +81,99 @@
     }};
     carousels.set(section,api);sync();return api;
   }
-  global.SiteInteractions={carousel:carousel,isExcluded:isExcluded};
+  /* 표 칸 너비 조절(2026-12-31 사용자 지시, 엑셀 방식): 제목 칸 오른쪽 경계를 끌면 그 칸만 넓어지거나 좁아지고 표 전체 폭이 함께 변한다.
+   * 직접 줄인 칸만 글자가 잘리고, 손대지 않은 칸은 지금 너비를 지키다가 값이 길어지면 스스로 넓어진다(시세가 잘려 보이지 않게).
+   * 경계를 두 번 누르면 그 칸이 기본 너비로 돌아간다. 칸 구성이 같은 표끼리 너비를 함께 쓰고 브라우저(storageKey)에 저장한다.
+   * 제목 줄을 다시 그린 뒤에는 같은 인자로 다시 부르면 된다. 칸이 몇 개만 보이는 휴대폰 폭에서는 쓰지 않는다. */
+  var COLUMN_MIN=44,columnTables=0,wideScreen=global.matchMedia?global.matchMedia('(min-width: 721px)'):null;
+  function resizableColumns(table,storageKey) {
+    var row=table&&table.tHead&&table.tHead.rows[0];
+    if(!row)return;
+    var cells=Array.prototype.slice.call(row.cells);
+    var signature=cells.map(function(cell){return cell.getAttribute('data-field')||cell.textContent.trim();}).join('|');
+    function readAll(){try{return JSON.parse(global.localStorage.getItem(storageKey))||{};}catch(error){return {};}}
+    // sizes: 칸마다 [너비, 직접 조절했으면 1]
+    function save(sizes){
+      var all=readAll();
+      if(sizes)all[signature]=sizes.map(function(size){return [Math.ceil(size[0]),size[1]];});else delete all[signature];
+      try{global.localStorage.setItem(storageKey,JSON.stringify(all));}catch(error){/* 저장 못 해도 이번 화면에는 적용된다 */}
+    }
+    function saved(){
+      var sizes=readAll()[signature];
+      return Array.isArray(sizes)&&sizes.length===cells.length&&sizes.every(function(size){return Array.isArray(size)&&size[0]>=0&&size[0]<5000;})?sizes:null;
+    }
+    function apply(sizes){
+      var style=table._columnStyle,base;
+      if(!sizes||(wideScreen&&!wideScreen.matches)){
+        if(style)style.textContent='';
+        return;
+      }
+      if(!style){
+        style=table._columnStyle=document.createElement('style');
+        table.setAttribute('data-col-sizes',String(++columnTables));
+        table.parentNode.appendChild(style);
+      }
+      // 줄은 시세가 올 때마다 다시 그려지므로 칸마다 쓰지 않고 규칙으로 건다. :not(#_)은 화면별 표 규칙보다 앞서게 하는 용도다.
+      base='table[data-col-sizes="'+table.getAttribute('data-col-sizes')+'"]:not(#_):not(#_):not(#_)';
+      style.textContent=base+'{width:max-content;min-width:0;table-layout:auto}'+sizes.map(function(size,i){
+        var width=size[0]+'px';
+        return base+' tr>:nth-child('+(i+1)+'):not([colspan]){min-width:'+width+(size[1]?';width:'+width+';max-width:'+width+';overflow:hidden;text-overflow:ellipsis':'')+'}';
+      }).join('');
+    }
+    // 화면 배율(zoom)이 걸려 있으면 마우스 이동 거리와 CSS 픽셀이 다르다.
+    function scale(){return table.offsetWidth?table.getBoundingClientRect().width/table.offsetWidth||1:1;}
+    function measure(){
+      var k=scale(),before=saved();
+      return cells.map(function(cell,i){return [cell.getBoundingClientRect().width/k,before&&before[i][1]?1:0];});
+    }
+    function resized(from,index,delta){var next=from.slice();next[index]=[Math.max(COLUMN_MIN,from[index][0]+delta),1];return next;}
+    // 그 칸만 기본값으로. 조절한 칸이 하나도 남지 않으면 표 전체가 원래 모양이다.
+    function reset(index){
+      var sizes=saved();
+      if(sizes){sizes[index]=[0,0];if(!sizes.some(function(size){return size[1];}))sizes=null;}
+      save(sizes);apply(sizes);
+    }
+    cells.forEach(function(cell,index){
+      if(cell.querySelector('.col-size-handle'))return;
+      var handle=document.createElement('i'),drag=null;
+      handle.className='col-size-handle';handle.title='끌어서 칸 너비 조절 · 두 번 누르면 기본값';
+      handle.setAttribute('role','separator');handle.setAttribute('aria-orientation','vertical');handle.setAttribute('tabindex','0');
+      handle.setAttribute('aria-label',cell.textContent.trim()+' 칸 너비');
+      handle.addEventListener('pointerdown',function(event){
+        if(event.button>0)return;
+        drag={id:event.pointerId,x:event.clientX,scale:scale(),from:measure(),now:null};
+        handle.classList.add('is-dragging');
+        if(handle.setPointerCapture)handle.setPointerCapture(event.pointerId);
+        event.preventDefault();event.stopPropagation();
+      });
+      handle.addEventListener('pointermove',function(event){
+        if(!drag||event.pointerId!==drag.id||(!drag.now&&Math.abs(event.clientX-drag.x)<3))return;
+        drag.now=resized(drag.from,index,(event.clientX-drag.x)/drag.scale);
+        apply(drag.now);
+      });
+      function stop(event){
+        if(!drag||event.pointerId!==drag.id)return;
+        handle.classList.remove('is-dragging');
+        if(drag.now)save(drag.now);
+        drag=null;
+      }
+      handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);
+      handle.addEventListener('click',function(event){event.stopPropagation();});
+      handle.addEventListener('dblclick',function(event){event.stopPropagation();reset(index);});
+      handle.addEventListener('keydown',function(event){
+        var step=event.key==='ArrowLeft'?-12:event.key==='ArrowRight'?12:0,next;
+        if(!step&&event.key!=='Enter')return;
+        if(step){next=resized(measure(),index,step);save(next);apply(next);}else reset(index);
+        event.preventDefault();event.stopPropagation();
+      });
+      cell.appendChild(handle);
+    });
+    table._applyColumnSizes=function(){apply(saved());};
+    if(wideScreen&&wideScreen.addEventListener&&!table._columnSizeWatch){
+      table._columnSizeWatch=function(){if(document.contains(table))table._applyColumnSizes();else wideScreen.removeEventListener('change',table._columnSizeWatch);};
+      wideScreen.addEventListener('change',table._columnSizeWatch);
+    }
+    table._applyColumnSizes();
+  }
+  global.SiteInteractions={carousel:carousel,isExcluded:isExcluded,resizableColumns:resizableColumns};
 })(window);

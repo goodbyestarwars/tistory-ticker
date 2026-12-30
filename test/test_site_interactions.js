@@ -56,3 +56,43 @@ test('carousel handles zero and one card without enabled movement buttons',()=>{
 test('carousel advances by viewport pages and reports partial final page correctly',()=>{const f=carouselFixture(10);assert.equal(f.page.textContent,'1 / 4');for(let i=0;i<3;i++){f.next.fire('click');f.sync();}assert.equal(f.page.textContent,'4 / 4');assert.equal(f.next.disabled,true);assert.equal(f.previous.disabled,false);f.previous.fire('click');f.sync();assert.equal(f.next.disabled,false);});
 test('carousel only suppresses a dragged card click, preserving ordinary links',()=>{const f=carouselFixture(10);f.track.fire('pointerdown',{target:f.cards[0]});f.track.fire('pointerup');assert.equal(f.track.fire('click').prevented,undefined);f.track.fire('pointerdown',{target:f.cards[0],clientX:200});f.track.fire('pointermove',{target:f.cards[0],clientX:180});f.track.fire('pointerup');assert.equal(f.track.fire('click').prevented,true);assert.equal(f.track.fire('click').prevented,undefined);});
 test('reinitialization is idempotent and replacing a report removes global handlers',()=>{const f=carouselFixture(10);assert.equal(f.window.SiteInteractions.carousel(f.section,f.options),f.api);assert.equal(f.track.listeners.pointerdown.length,1);assert.equal(f.window.listeners.pointerup.length,2);f.api.destroy();assert.equal(f.window.listeners.pointerup.length,1);assert.equal(f.frames.size,0);});
+// 표 칸 너비 조절: 끈 칸만 고정되고, 저장되며, 두 번 누르면 기본값으로 돌아간다.
+function columnFixture({wide=true,store={}}={}) {
+  const f=fixture();
+  class Node extends f.Target {
+    constructor(){super();this.classList={add(){},remove(){}};this.textContent='';}
+    getAttribute(k){return this.attrs[k]===undefined?null:this.attrs[k];}
+    querySelector(){return this.children.find(c=>c.className==='col-size-handle')||null;}
+  }
+  const widths=[300,80,90];
+  const cells=['stock','price','amount'].map((name,i)=>{const cell=new Node();cell.attrs['data-field']=name;cell.textContent=name;cell.getBoundingClientRect=()=>({width:widths[i]});return cell;});
+  const table=new Node();table.parentNode=new Node();table.tHead={rows:[{cells}]};table.offsetWidth=470;table.getBoundingClientRect=()=>({width:470});
+  f.document.createElement=()=>new Node();f.document.contains=()=>true;
+  f.window.localStorage={getItem:k=>store[k]===undefined?null:store[k],setItem:(k,v)=>{store[k]=v;}};
+  f.window.matchMedia=q=>Object.assign(new f.Target(),{matches:q.includes('min-width')?wide:true});
+  delete f.window.SiteInteractions;vm.runInContext(source,f.context);
+  const use=()=>f.window.SiteInteractions.resizableColumns(table,'cols');use();
+  const css=()=>table.parentNode.children.map(c=>c.textContent).join('');
+  // 칸별 [너비, 잘림 여부]
+  const sizes=()=>{const found=[...css().matchAll(/nth-child\((\d)\)[^{]*\{min-width:(\d+)px([^}]*)\}/g)].map(m=>[+m[2],m[3].includes('max-width:'+m[2]+'px')]);return found.length?found:null;};
+  return {cells,table,store,use,sizes,handle:i=>cells[i].querySelector()};
+}
+test('dragging a column border fixes only that column, saves it, and double-click restores defaults',()=>{
+  const f=columnFixture(),after=[[300,false],[120,true],[90,false]];assert.equal(f.sizes(),null);
+  f.handle(1).fire('pointerdown',{clientX:100});f.handle(1).fire('pointermove',{clientX:101});assert.equal(f.sizes(),null);
+  f.handle(1).fire('pointermove',{clientX:140});f.handle(1).fire('pointerup',{clientX:140});
+  assert.deepEqual(f.sizes(),after);
+  assert.deepEqual(JSON.parse(f.store.cols),{'stock|price|amount':[[300,0],[120,1],[90,0]]});
+  f.use();assert.equal(f.cells[1].children.length,1);
+  assert.deepEqual(columnFixture({store:f.store}).sizes(),after);
+  f.handle(2).fire('pointerdown',{clientX:100});f.handle(2).fire('pointermove',{clientX:110});f.handle(2).fire('pointerup');
+  f.handle(1).fire('dblclick');assert.deepEqual(f.sizes(),[[300,false],[0,false],[100,true]]);
+  f.handle(2).fire('dblclick');assert.equal(f.sizes(),null);assert.equal(f.store.cols,'{}');
+});
+test('columns keep a minimum width, ignore broken storage, and stay default on phones',()=>{
+  const f=columnFixture();f.handle(1).fire('pointerdown',{clientX:500});f.handle(1).fire('pointermove',{clientX:0});f.handle(1).fire('pointerup');
+  assert.deepEqual(f.sizes(),[[300,false],[44,true],[90,false]]);
+  assert.equal(columnFixture({store:{cols:'{"stock|price|amount":[1,2,3]}'}}).sizes(),null);
+  assert.equal(columnFixture({store:{cols:'broken'}}).sizes(),null);
+  assert.equal(columnFixture({wide:false,store:f.store}).sizes(),null);
+});

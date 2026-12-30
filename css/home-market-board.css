@@ -1339,6 +1339,15 @@ body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-table-wrap tbody
 html.dark body#tt-body-index .home-editorial-page #homeRealtimeBoard :is(.hrt-stock strong, .hrt-price) { color: var(--dk-text); }
 body#tt-body-index .home-editorial-page #homeRealtimeBoard tr.hrt-row-up :is(.hrt-stock strong, .hrt-price) { color: var(--num-up); }
 body#tt-body-index .home-editorial-page #homeRealtimeBoard tr.hrt-row-down :is(.hrt-stock strong, .hrt-price) { color: var(--num-down); }
+/* 칸 너비 조절 손잡이(공통 js/site-interactions.js resizableColumns): 제목 칸 오른쪽 경계 */
+/* 종목 칸을 좁히면 이름 앞부분부터 보이고 뒤가 줄임표가 되게 한 줄 글자로 둔다. */
+body#tt-body-index .home-editorial-page #homeRealtimeBoard table[data-col-sizes] td.hrt-stock :is(a, strong, small) { display: inline; }
+body#tt-body-index .home-editorial-page #homeRealtimeBoard table[data-col-sizes] td.hrt-stock small { margin-left: 4px; }
+#homeRealtimeBoard .hrt-table-wrap th:not([data-field="stock"]) { position: relative; }
+#homeRealtimeBoard .col-size-handle { position: absolute; top: 0; bottom: 0; right: 0; width: 9px; cursor: col-resize; touch-action: none; user-select: none; }
+#homeRealtimeBoard .col-size-handle::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 3px; background: currentColor; opacity: 0; }
+#homeRealtimeBoard .col-size-handle:is(:hover, :focus-visible, .is-dragging)::after { opacity: .7; }
+@media (max-width: 720px) { #homeRealtimeBoard .col-size-handle { display: none; } }
 body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-sort { display: inline; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; white-space: nowrap; cursor: pointer; }
 .hrt-sort::after { content: '↕'; margin-left: 3px; opacity: .35; }
 th[aria-sort="descending"] > .hrt-sort::after { content: '▼'; opacity: 1; }
