@@ -87,3 +87,17 @@ assert.ok(/function watchWidth\(/.test(ibSrc) && /ResizeObserver/.test(ibSrc), '
 assert.equal((ibSrc.match(/watchWidth\(/g) || []).length, 3, 'board and createChart both watch width');
 assert.equal((ibSrc.match(/unwatch\(\)/g) || []).length, 2, 'both destroy paths disconnect the watcher');
 console.log('PASS: indicator board redraws when hidden-first chart gets real width');
+
+// 2026-12-31 선이 하나뿐인 그래프: 범례가 단추면 누를 때 그래프가 통째로 빈다. 이름표만 두고 여러 선일 때만 단추를 쓴다.
+const nodes = () => ({ innerHTML: '', hidden: false, clientWidth: 640, style: {}, addEventListener() {}, removeEventListener() {}, setAttribute() {}, removeAttribute() {}, querySelector: () => nodes(), querySelectorAll: () => [], getBoundingClientRect: () => ({ left: 0, top: 0, width: 640, height: 220 }) });
+const win = { addEventListener() {}, removeEventListener() {} };
+vm.runInNewContext(ibSrc, { window: win, document: { addEventListener() {}, body: { contains: () => true } }, setTimeout, clearTimeout, getComputedStyle: () => ({}) });
+function legendOf(count) {
+  const legend = nodes(), chart = nodes(), root = Object.assign(nodes(), { querySelector: (s) => (/legend/.test(s) ? legend : chart) });
+  win.IndicatorBoard.createChart({ innerHTML: '', querySelector: () => root }, { height: 220 }).update({ type: 'lines', dates: ['14:29', '14:30', '14:31'],
+    series: Array.from({ length: count }, (_, i) => ({ key: 'k' + i, label: '선' + i, color: '#123456', values: [1, 2, 3] })), fmt: String, axisFmt: String, secondary: { label: '주가', values: [5, 6, 7], fmt: String, axisFmt: String } });
+  return legend.innerHTML;
+}
+assert.ok(!/<button/.test(legendOf(1)) && /선0/.test(legendOf(1)) && /주가/.test(legendOf(1)), 'single series: label only');
+assert.equal((legendOf(2).match(/<button/g) || []).length, 2, 'several series keep their buttons');
+console.log('PASS: single-series legend is not a button');

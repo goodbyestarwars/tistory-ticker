@@ -516,7 +516,10 @@
       var spec = state.spec;
       if (!spec || !spec.series || spec.series.length < 2 && !spec.secondary) { legendEl.innerHTML = ''; legendEl.hidden = true; return; }
       legendEl.hidden = false;
+      // 선이 하나뿐이면 끌 이유가 없다. 단추로 두면 눌렀을 때 그래프가 통째로 비므로 이름표로만 보여 준다.
+      var single = spec.series.length === 1;
       var html = spec.series.map(function (s) {
+        if (single) return '<span class="ibd-leg-sec"><i class="ibd-swatch" style="background:' + s.color + '"></i>' + esc(s.label) + '</span>';
         var off = !!state.hidden[s.key];
         return '<button type="button" class="ibd-leg-btn' + (off ? ' is-off' : '') + '" data-ic-key="' + esc(s.key) + '" aria-pressed="' + (!off) + '">'
           + '<i class="ibd-swatch" style="background:' + s.color + '"></i>' + esc(s.label) + '</button>';
