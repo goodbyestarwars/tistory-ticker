@@ -2969,6 +2969,7 @@
     var p = fetchJson(GAS_TICKER_URL + '?action=fundamentals&code=' + encodeURIComponent(code))
       .then(function (res) {
         delete fundamentalsInflight[code];
+        if (global.NineAPI && global.NineAPI.reportedValuation) res = global.NineAPI.reportedValuation(res);
         fundamentalsCache[code] = res;
         return res;
       })
@@ -3443,7 +3444,7 @@
     html += '<div class="ff-fund-section">'
       + '<div class="ff-fund-title">투자지표</div>'
       + '<div data-ff-valuation-chart></div>'
-      + (valuation ? buildValuationGrid(valuation, quarter) : '<div class="ff-hint">실시간 PER·PBR·EPS 데이터가 없습니다. 재무 실적 기준 지표는 위 연간 실적을 확인해주세요.</div>')
+      + (valuation ? '<div data-ff-valuation-grid>' + buildValuationGrid(valuation, quarter) + '</div>' : '<div class="ff-hint">실시간 PER·PBR·EPS 데이터가 없습니다. 재무 실적 기준 지표는 위 연간 실적을 확인해주세요.</div>')
       + '</div>';
 
     if (hasAnnualYears) {
@@ -3581,8 +3582,8 @@
       + '<div class="ff-dilution-table">' + wideTableHtml_(['항목', '이 종목', '업종 중간값', '업종 안 순위'], summary) + '</div>'
       + '<div class="ff-quarter-label">시가총액이 큰 순서' + (data.count > peers.length ? ' · ' + peers.length + '종목 표시' : '') + '</div>'
       + wideTableHtml_(['종목', '시가총액', 'PER', 'PBR', '영업이익률', '매출 증가율', '영업이익 증가율'], rows)
-      + '<div class="ff-hint ff-note">PER은 ' + escapeHtml(String(data.perYear || '최근')) + '년 순이익, PBR은 최근 분기 자본, 이익률·증가율은 ' + escapeHtml(period) + ' 실적 기준입니다. 주가는 '
-      + escapeHtml(String(data.priceDate || '').replace(/-/g, '.')) + ' 종가, 주식 수는 정기보고서(없으면 상장주식 수) 값이라 위 투자지표와 조금 다를 수 있습니다. 업종마다 적정 수준이 달라 낮다고 꼭 싼 것은 아닙니다.</div>';
+      + '<div class="ff-hint ff-note">PER은 ' + escapeHtml(String(data.perYear || '최근')) + '년 지배주주 순이익, PBR은 최근 분기 지배주주 자본, 이익률·증가율은 ' + escapeHtml(period) + ' 실적 기준입니다. 주가는 '
+      + escapeHtml(String(data.priceDate || '').replace(/-/g, '.')) + ' 종가라 장중에는 투자지표와 조금 다를 수 있습니다. 업종마다 적정 수준이 달라 낮다고 꼭 싼 것은 아닙니다.</div>';
   }
 
   function loadIndustryCompare_(box, res) {
@@ -3792,14 +3793,13 @@
     }).join('') + '</div>';
   }
 
-  // PBR·EPS·BPS(시세)는 시세 응답 기준이라 결산 기준일을 알 수 없다. 공시 BPS는 DART 지배주주지분÷
-  // (발행주식-자기주식)로 해당 분기 기준일 때만 표시하고, 근거가 없으면 '-'로 둔다.
-  // 2026-12-23 사용자 지시: EPS 막대 + PER·PBR 선. 연도 값은 연말 종가·연간 순이익·자기자본(순이익÷ROE)·현재 발행주식수로
-  // 계산한 추정치라 증권사 공시 지표(우선주·지배지분 반영)와 다를 수 있다. 마지막 '현재'는 시세 응답 값 그대로다.
+  // 2026-12-31 사용자 지시로 기준을 하나로 맞췄다: EPS·BPS = 지배주주 순이익·자본 ÷ (보통주+우선주 - 자기주식),
+  // PER·PBR = 주가 ÷ EPS·BPS. 주식 수와 '현재' 값은 서버 per_share(업종 비교와 같은 계산)를 쓴다. 근거가 없는 해는 뺀다.
+  // 2026-12-23 사용자 지시: EPS 막대 + PER·PBR 선. 연도 값은 그해 연말 종가와 현재 주식 수로 계산한다.
   function valuationSeries_(res, daily) {
     var valuation = res && res.valuation;
     var years = res && res.fundamentals && res.fundamentals.annual && res.fundamentals.annual.years || [];
-    var shares = valuation && Number(valuation.listed_shares_thousand) * 1000;
+    var shares = valuation && valuation.basis && Number(valuation.basis.shares);
     var closes = {};
     (daily || []).forEach(function (bar) {
       var date = String(bar.date).replace(/-/g, '');
@@ -3809,10 +3809,9 @@
     var thisYear = new Date().getFullYear();
     var points = [];
     years.forEach(function (y) {
-      if (!(shares > 0) || y.year >= thisYear || y.net_income == null) return;
-      var eps = Number(y.eps != null ? y.eps : y.net_income / shares);
-      var equity = y.roe_pct ? y.net_income / (y.roe_pct / 100) : null;
-      var bps = equity > 0 ? equity / shares : null;
+      if (!(shares > 0) || y.year >= thisYear || y.parent_net_income == null) return;
+      var eps = y.parent_net_income / shares;
+      var bps = y.parent_equity > 0 ? y.parent_equity / shares : null;
       var close = closes[String(y.year)];
       points.push({ label: String(y.year), eps: eps, per: close && eps > 0 ? close / eps : null, pbr: close && bps ? close / bps : null });
     });
@@ -3872,7 +3871,7 @@
       + '<tr><th>EPS</th>' + points.map(function (p) { return '<td>' + cell(Math.round(p.eps), '', 0) + '</td>'; }).join('') + '</tr>'
       + '<tr><th>PER</th>' + points.map(function (p) { return '<td>' + cell(p.per, '', 1) + '</td>'; }).join('') + '</tr>'
       + '<tr><th>PBR</th>' + points.map(function (p) { return '<td>' + cell(p.pbr, '', 2) + '</td>'; }).join('') + '</tr></table>'
-      + '<div class="ff-hint ff-note">연도 값은 연말 종가, 연간 순이익·자기자본, 현재 발행주식수로 계산한 추정치라 증권사 지표와 다를 수 있습니다. ‘현재’는 시세 응답 값입니다.</div>' + (note || '') + '</div></div>';
+      + '<div class="ff-hint ff-note">연도 값은 그해 연말 종가와 지배주주 순이익·자본을 현재 주식 수로 나눈 값입니다. ‘현재’는 최근 결산 순이익과 최근 분기 자본에 지금 주가를 적용했습니다.</div>' + (note || '') + '</div></div>';
   }
 
   function loadValuationChart_(box, res) {
@@ -3896,12 +3895,9 @@
         var base = results[0];
         if (preferred && base && base.valuation) {
           var last = daily && daily.length ? Number(daily[daily.length - 1].close) : 0;
-          var own = base.valuation;
-          base = { fundamentals: base.fundamentals, valuation: {
-            listed_shares_thousand: own.listed_shares_thousand, eps: own.eps,
-            per: last > 0 && own.eps > 0 ? last / own.eps : null,
-            pbr: last > 0 && own.bps > 0 ? last / own.bps : null
-          } };
+          base = { fundamentals: base.fundamentals, valuation: global.NineAPI.reportedValuation(res, base, last).valuation };
+          var grid = box.querySelector('[data-ff-valuation-grid]');
+          if (grid) grid.innerHTML = buildValuationGrid(base.valuation, base.fundamentals && base.fundamentals.latest_quarter);
         }
         var points = valuationSeries_(base, daily);
         var note = preferred ? '<div class="ff-hint ff-note">우선주는 보통주 실적(EPS·BPS)에 우선주 주가를 적용한 값입니다.</div>' : '';
@@ -3921,19 +3917,19 @@
   }
 
   function buildValuationGrid(v, quarter) {
-    var dartBps = quarter && quarter.bps != null && isFinite(quarter.bps) ? quarter.bps : null;
+    var basis = v.basis; // 공시 기준으로 계산한 값인지(NineAPI.reportedValuation)
     var rows = [
-      ['PER', v.per == null ? '-' : v.per.toFixed(2) + '배'],
-      ['PBR(시세 기준)', v.pbr == null ? '-' : v.pbr.toFixed(2) + '배'],
-      ['EPS(시세 기준)', fmtWon(v.eps)],
-      [dartBps != null ? 'BPS(' + quarterBasisLabel(quarter) + ' 공시)' : 'BPS(시세 응답·기준일 미확인)',
-        dartBps != null ? fmtWon(Math.round(dartBps)) : fmtWon(v.bps)]
+      ['PER', v.per == null ? (basis && basis.eps <= 0 ? '적자' : '-') : v.per.toFixed(2) + '배'],
+      ['PBR', v.pbr == null ? '-' : v.pbr.toFixed(2) + '배'],
+      ['EPS(' + (basis ? basis.eps_year + '년' : '시세 응답') + ')', v.eps == null ? '-' : fmtWon(Math.round(v.eps))],
+      ['BPS(' + (basis ? (quarter ? quarterBasisLabel(quarter) : '-') : '시세 응답·기준일 미확인') + ')', v.bps == null ? '-' : fmtWon(Math.round(v.bps))]
     ];
     return '<div class="ff-fund-grid">' + rows.map(function (r) {
       return '<div class="ff-fund-cell"><span class="ff-fund-label">' + r[0] + '</span><span class="ff-fund-val">' + r[1] + '</span></div>';
     }).join('') + '</div>'
-      + '<div class="ff-hint ff-note">PER·PBR·EPS는 시세 응답 기준(결산 기준일 별도), 공시 BPS는 지배주주 자기자본÷(발행주식 − 자기주식)'
-      + (quarter && dartBps == null ? ' — 근거 데이터가 부족해 공시 BPS는 표시하지 않습니다.' : '') + '</div>';
+      + '<div class="ff-hint ff-note">' + (basis
+        ? 'EPS는 지배주주 순이익, BPS는 지배주주 자본을 보통주와 우선주를 합친 주식 수(자기주식 제외)로 나눈 값입니다. 업종 비교와 같은 기준입니다.'
+        : '공시에서 지배주주 순이익이나 주식 수를 확인하지 못해 시세 응답 값을 표시합니다. 결산 기준일은 알 수 없습니다.') + '</div>';
   }
 
   // 2026-07-20(3차): "업종"은 원래 data/sectors-v3.js(수작업 큐레이션, ~266종목)의 업종성

@@ -1030,6 +1030,26 @@
     return body.data !== undefined ? body.data : body;
   }
   function data(url, options) { return global.NineHttp.json(url, options).then(unwrap); }
+  // 종목 재무 응답의 EPS·BPS·PER·PBR을 공시(지배주주 순이익·자본 ÷ 같은 주식 수) 한 가지 기준으로 맞춘다(2026-12-31).
+  // 서버가 계산한 per_share(scripts/cloud-vm/fundamentals.py)가 없는 종목은 시세 응답 값을 그대로 둔다. 원본은 바꾸지 않는다.
+  // owner: 우선주처럼 자기 재무가 없는 종목에 쓸 보통주 응답. price를 주면 그 값, 없으면 시가총액÷상장주식 수를 주가로 쓴다.
+  function reportedValuation(res, owner, price) {
+    var v = res && res.valuation, base = ((owner || res || {}).fundamentals || {}).per_share;
+    if (!v || !base || base.eps == null) return res;
+    var shares = Number(v.listed_shares_thousand) * 1000;
+    var now = price > 0 ? price : shares > 0 && v.market_cap_eok > 0 ? v.market_cap_eok * 1e8 / shares : null;
+    var next = {};
+    Object.keys(v).forEach(function (key) { next[key] = v[key]; });
+    next.eps = base.eps;
+    next.per = now && base.eps > 0 ? now / base.eps : null;
+    next.bps = base.bps;
+    next.pbr = now && base.bps > 0 ? now / base.bps : null;
+    next.basis = base;
+    var out = {};
+    Object.keys(res).forEach(function (key) { out[key] = res[key]; });
+    out.valuation = next;
+    return out;
+  }
   function domain(path, legacy, validate, options) {
     options = options || {};
     var request = options.request || function (url) { return global.NineHttp.json(url, {timeoutMs: options.timeoutMs || 20000}); };
@@ -1156,7 +1176,7 @@
   function usMarketBreadth() { return data(VM + '/us-market-breadth', {timeoutMs: 25000}); }
   function marketParticipation(market) { return data(VM + '/market-participation?market=' + (market === 'us' ? 'us' : 'domestic'), {timeoutMs: 25000}); }
   function worldIndices() { return domain('/world-indices', null, function (body) { return body.source === 'KIS' && Array.isArray(body.items); }, {timeoutMs:12000, fallback:false}); }
-  global.NineAPI = { worldIndices:worldIndices, industryMap:industryMap, marketParticipation: marketParticipation, usMarketBreadth: usMarketBreadth, vmUrl: VM, gasUrl: GAS, data: data, unwrap: unwrap, flowChart: chart, strategyScan: strategy, domesticQuotes:quotes,
+  global.NineAPI = { worldIndices:worldIndices, industryMap:industryMap, marketParticipation: marketParticipation, usMarketBreadth: usMarketBreadth, vmUrl: VM, gasUrl: GAS, data: data, unwrap: unwrap, reportedValuation: reportedValuation, flowChart: chart, strategyScan: strategy, domesticQuotes:quotes,
     contracts:{domesticQuotes:{price:'KRW',volume:'shares',changeRate:'percent',time:'retrieval',maxBatch:300}} };
 })(typeof window !== 'undefined' ? window : globalThis);
 /* End NineAPI */

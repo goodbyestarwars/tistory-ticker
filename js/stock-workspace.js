@@ -539,6 +539,7 @@
       .then(function (body) {
         var d = global.NineAPI.unwrap(body);
         if (!d || (!d.valuation && !d.fundamentals)) throw new Error('empty');
+        if (global.NineAPI.reportedValuation) d = global.NineAPI.reportedValuation(d); // 종목분석과 같은 PER·PBR
         fundSave(code, d);
         return d;
       })
@@ -608,7 +609,7 @@
   }
   function fundSourceText(res, fetchedAt) {
     var f = res.fundamentals || {};
-    return 'PER·PBR·시가총액·외국인 보유: 시세 기준(' + clockOf(fetchedAt) + ' 조회) · 실적·ROE·부채비율: DART 정기보고서'
+    return '시가총액·외국인 보유: 시세 기준(' + clockOf(fetchedAt) + ' 조회) · PER·PBR: 지금 주가 ÷ 공시 실적(종목분석과 같은 기준) · 실적·ROE·부채비율: DART 정기보고서'
       + (f.collected_at ? '(수집 ' + String(f.collected_at).slice(0, 10) + ')' : '');
   }
   function loadCompany() {
