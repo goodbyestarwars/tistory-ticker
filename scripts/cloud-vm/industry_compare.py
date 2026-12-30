@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """종목분석 "같은 업종 비교" - 이미 모아 둔 재무 캐시와 일봉 종가만으로 업종 안의 위치를 계산한다 (2026-12-27).
 
-외부 호출은 없다. PER은 최근 결산 순이익, PBR은 최근 분기 지배주주 자본을 쓰고, 영업이익률·증가율은 올해 누적 실적을
+외부 호출은 없다. PER은 최근 결산 지배주주 순이익, PBR은 최근 분기 지배주주 자본을
+투자지표와 같은 주식 수(fundamentals.per_share)로 나눠 쓰고, 영업이익률·증가율은 올해 누적 실적을
 쓴다. 누적 분기가 다른 회사(결산월이 다르거나 아직 보고서를 내지 않은 회사)는 그 항목 비교에서 뺀다. 적자 PER과
 빠진 값은 0으로 채우지 않는다. 업종은 화면에 보이는 "세부 섹터"와 같은 분류다.
 """
@@ -9,6 +10,7 @@
 from datetime import date, timedelta
 from statistics import median
 
+import fundamentals
 import industry_classification
 
 MIN_PEERS = 4            # 자기 자신 포함. 이보다 적으면 한 단계 넓은 업종으로 비교한다.
@@ -47,19 +49,20 @@ def period_of(entry):
 
 def company_metrics(entry, close, period, listed=None):
     """종목 하나의 지표. 계산할 수 없는 값은 None, 적자 PER은 loss=True로 구분한다.
-    주식 수는 정기보고서 값이 우선이고, 1·3분기 보고서가 생략한 회사만 상장주식 수(listed)로 보완한다."""
-    quarter = (entry or {}).get('latest_quarter') or {}
+    PER·PBR은 투자지표와 같은 주당 값(fundamentals.per_share)으로, 시가총액은 보통주 상장주식 수로 계산한다."""
     years = ((entry or {}).get('annual') or {}).get('years') or []
-    detail = quarter.get('bps_detail') or {}
-    shares, equity = detail.get('shares') or listed, detail.get('parent_equity')
-    cap = close * shares if close and shares else None
-    net = years[-1].get('net_income') if years else None
+    detail = ((entry or {}).get('latest_quarter') or {}).get('bps_detail') or {}
+    basis = fundamentals.per_share(entry, listed) or {}
+    common = listed or detail.get('common_issued') or basis.get('shares')
+    cap = close * common if close and common else None
+    eps, bps = basis.get('eps'), basis.get('bps')
+    net = years[-1].get('parent_net_income') if years else None
     out = {'marketCap': cap, 'per': None, 'pbr': None, 'margin': None, 'revenueGrowth': None, 'profitGrowth': None,
            'loss': net is not None and net <= 0}
-    if cap and net and net > 0:
-        out['per'] = cap / net
-    if cap and equity and equity > 0:
-        out['pbr'] = cap / equity
+    if close and eps and eps > 0:
+        out['per'] = close / eps
+    if close and bps and bps > 0:
+        out['pbr'] = close / bps
     own, values = period_of(entry)
     if own and own == period:
         revenue, profit = values.get('revenue'), values.get('operating_income')

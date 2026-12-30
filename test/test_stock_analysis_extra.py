@@ -123,7 +123,7 @@ class DilutionParseTests(unittest.TestCase):
 
 
 def company(net, op, revenue, equity=1000, shares=10, yoy=10, quarter=3, prior_op=5):
-    return {'annual': {'years': [{'year': 2025, 'net_income': net, 'operating_income': prior_op}]},
+    return {'annual': {'years': [{'year': 2025, 'net_income': net, 'parent_net_income': net, 'operating_income': prior_op}]},
             'latest_quarter': {'bps_detail': {'shares': shares, 'parent_equity': equity},
                                'ytd': {'year': 2026, 'through_quarter': quarter, 'revenue': revenue, 'operating_income': op,
                                        'revenue_yoy_pct': yoy, 'operating_income_yoy_pct': yoy}}}
@@ -158,8 +158,22 @@ class IndustryCompareTests(unittest.TestCase):
         omitted['latest_quarter']['bps_detail'] = {'bps': None, 'reason': 'SHARES_MISSING', 'parent_equity': 1000}
         m = ic.company_metrics(omitted, 100.0, (2026, 3), 20)
         self.assertEqual((m['marketCap'], m['per'], m['pbr']), (2000.0, 20.0, 2.0))
-        self.assertEqual(ic.company_metrics(company(100, 10, 100), 100.0, (2026, 3), 20)['marketCap'], 1000.0)
+        self.assertEqual(ic.company_metrics(company(100, 10, 100), 100.0, (2026, 3), 20)['marketCap'], 2000.0)
         self.assertIsNone(ic.company_metrics(omitted, 100.0, (2026, 3))['marketCap'])
+
+    def test_per_and_pbr_use_owner_profit_and_same_shares_as_valuation(self):
+        c = company(100, 10, 100)
+        c['annual']['years'][0]['parent_net_income'] = 80
+        c['latest_quarter']['bps_detail'].update(common_issued=8)  # 보통주 8 + 우선주 2
+        basis, m = fd.per_share(c, 8), ic.company_metrics(c, 100.0, (2026, 3), 8)
+        self.assertEqual((basis['shares'], basis['eps'], basis['bps'], basis['eps_year']), (10, 8.0, 100.0, 2025))
+        self.assertEqual((m['per'], m['pbr'], m['marketCap']), (12.5, 1.0, 800.0))
+        self.assertEqual(fd.per_share(c, 40)['eps'], 1.6)  # 보고서 뒤 5대 1 액면분할
+        self.assertEqual(fd.per_share(c, 8.1)['shares'], 10)  # 상장주식 수 반올림 차이는 무시
+        self.assertEqual((fd.per_share(c, 9)['shares'], fd.per_share(c, 7)['shares']), (11, 10))  # 증자는 더하고, 소각은 이미 빠져 있다
+        del c['annual']['years'][0]['parent_net_income']
+        self.assertIsNone(fd.per_share(c, 8)['eps'])  # 전체 순이익으로 대신하지 않는다
+        self.assertIsNone(fd.per_share({'annual': None}, None))
 
     def test_listed_shares_from_saved_quotes(self):
         import tempfile
