@@ -155,6 +155,27 @@
   });
 })(window);
 
+/* 이야기 공통 '맨 위로' 버튼(2026-12-31 사용자 지시). 조금 내려가면 나타나고, 누르면 검색창이 있는 맨 위로 간다. */
+(function (global) {
+  'use strict';
+  var doc = global.document;
+  if (!doc.getElementById('learn-search') || doc.querySelector('.learn-top-btn')) return;
+  var btn = doc.createElement('button');
+  btn.type = 'button';
+  btn.className = 'learn-top-btn';
+  btn.title = '맨 위로';
+  btn.setAttribute('aria-label', '맨 위로');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  function mark() { btn.classList.toggle('visible', global.pageYOffset > 300); }
+  btn.addEventListener('click', function () {
+    var still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    global.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+  });
+  global.addEventListener('scroll', mark, { passive: true });
+  doc.body.appendChild(btn);
+  mark();
+})(window);
+
 /* 사이트 안의 이야기 화면과 안내 문서 화면(js/story-page.js, /page/story·/page/admin)에서 열렸을 때만 동작한다. 깃허브 주소로 바로 연 화면은 그대로다.
    - 지금 보는 이야기와 위치를 바깥 주소에 알린다.
    - 블로그 링크는 바깥 창에서, 다른 사이트 링크는 새 탭에서 연다.
