@@ -975,7 +975,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     }
     var script = document.createElement('script');
     if (!bodyHasParts) script.async = false; // 부속 파일 뒤에 실행
-    script.src = ASSET_BASE + 'js/market-temp.js?v=20261227-snapshot' + version;
+    script.src = ASSET_BASE + 'js/market-temp.js?v=20270101-globe' + version;
     script.defer = true;
     script.setAttribute('data-market-temp-dynamic', '1');
     script.addEventListener('load', function () {
