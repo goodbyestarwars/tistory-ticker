@@ -1815,6 +1815,9 @@ class UiInformationArchitectureTest(unittest.TestCase):
         chart_patterns = self.read("learn/chart-patterns.html")
         for token in ("정배열", "역배열", "헤드앤숄더", "허수호가", "매집"):
             self.assertIn(token, chart_patterns)
+        # 2026-12-31 사용자 지시: 패턴 밖의 차트 주제(구조·구간·파동·보조지표·시간 단위)도 이 글에 모은다.
+        for key in ("structure", "zones", "waves", "indicators", "timeframes"):
+            self.assertEqual(chart_patterns.count('id="%s"' % key), 1, key)
         bond_market = self.read("learn/bond-market.html")
         for token in ("듀레이션", "신용등급", "신용스프레드", "국고채", "장단기 금리차"):
             self.assertIn(token, bond_market)

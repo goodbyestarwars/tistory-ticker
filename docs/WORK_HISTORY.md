@@ -3,6 +3,12 @@
 - 변경: `js/investor-flow.js`(막대·표), `js/indicator-board.js`·`css/indicator-board.css`(막대 그래프의 기준선을 막대 위로), `scripts/cloud-vm/index_daily_history.py`·`domestic_market_indicators.py`(KIS 업종 일봉 거래대금 저장, 기존 확정 봉에 480일분 한 번 채움. 확정 가격·거래량은 바꾸지 않음), `investor_trend.py`(`turnover`). 새 수집 주체 없음. 검색기·주문 변경 없음.
 - 검증: `test/test_index_daily_history.py`·`test/test_investor_history.py`·`test/test_investor_flow.js`에 추가. 전체 시험의 실패 목록을 변경 전과 비교. PC 860px·모바일 375px, 밝은·어두운 화면, 장중·자료 없음 상태. 배포: master → Pages·VM. 미완료: 실제 장중(2027년 첫 거래일) 같은 시각 비교 문구 확인.
 
+## 2026-12-31 차트 이야기에 시장 구조·구간·파동·보조지표·시간 단위 추가
+- 목적: 사용자 지시("인스타 다시 봐바"). 사용자 로그인으로 참고 계정 게시물 508개를 훑고, 차트 이야기에 없던 차트 주제만 반영.
+- 변경: `learn/chart-patterns.html`에 다섯 구간(`#structure`·`#zones`·`#waves`·`#indicators`·`#timeframes`)과 직접 그린 그림 14개. 고점·저점 순서, 아래 속임수, 수요 구간, 캔들 사이 빈틈, 가격대별 거래량, 피보나치, AB=CD, 세 번 밀어 올리기, 엘리엇, 다이버전스, 볼린저 밴드, 캔들 합치기, 큰 시간→작은 시간. 겹치던 시간 단위 문단은 새 구간으로 합쳤다. 검색 색인 재생성.
+- 원문 문구·그림은 옮기지 않았다. 코인 소식·명언·순위·옵션 글과 "승률 95%" 같은 문구는 반영하지 않았고, 지표 단독 효과 없음(`docs/stock-search/RESULTS.md`)을 함께 적었다.
+- 검증: PC 1400px·모바일 375px, 밝은·어두운 화면에서 가로 넘침·그림 글자 겹침 0건. 이야기 관련 시험을 변경 전과 비교. 배포: master → Pages. 검색기·서버·주문 변경 없음.
+
 ## 2026-12-31 차트 이야기에 패턴 15가지, 주식 이야기 3장은 기초만, 이야기 공통 '맨 위로' 버튼
 - 목적: 사용자 지시(차트 패턴 모음 그림과 참고 계정 반영, 3장과 겹치지 않게, 위쪽 검색으로 한 번에 가기).
 - 변경: `learn/chart-patterns.html`에 패턴 15가지를 직접 그린 SVG(모양·돌파·되돌림·목표가)와 확인·목표가·틀린 자리로 정리하고, 되돌림·추세선·손익비 그림을 더했다. 기존 네 모양 그림은 여기에 합쳤다. `learn/chart.html`에서 이름 붙은 캔들·응축·모멘텀·검증 연구실을 옮기고 기초만 남겼다. 옛 주소(`#sec-3`·`#sec-10`·`#sec-11`·`#x-cases`·`#advanced-chart`)는 차트 이야기 안내 단락으로 이어진다. `js/learn-search.js`·`css/legal.css`에 공통 버튼, `css/learn-cards.css`에 패턴 카드 모양, `learn/index.html` 차례 문구, 검색 색인 재생성.
