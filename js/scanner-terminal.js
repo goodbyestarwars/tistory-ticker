@@ -123,7 +123,7 @@
       if (!row) return;
       if (event.key === 'Enter' || event.key === ' ') { if (event.target === row) { event.preventDefault(); choose(row); } }
       else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        var rows = Array.prototype.slice.call(host.querySelectorAll('.st-list .ps-pick[data-code], .st-list .ps-item[data-code]'));
+        var rows = Array.prototype.slice.call(host.querySelectorAll('.st-list .ps-pick[data-code]:not([hidden]), .st-list .ps-item[data-code]'));
         var next = rows[rows.indexOf(row) + (event.key === 'ArrowDown' ? 1 : -1)];
         if (next) { event.preventDefault(); next.focus(); choose(next); }
       }
@@ -265,7 +265,7 @@
       state.pickTimer = null;
       var detail = document.getElementById('psDetail'), list = state.host && state.host.querySelector('#psList');
       if (!detail || !detail.hidden || !list || !document.body.contains(list) || isNarrow()) return;
-      var row = (state.selected && list.querySelector('.ps-pick[data-code="' + state.selected + '"]')) || list.querySelector('.ps-pick[data-code]');
+      var row = (state.selected && list.querySelector('.ps-pick[data-code="' + state.selected + '"]')) || list.querySelector('.ps-pick[data-code]:not([hidden])');
       if (!row) return;
       state.picking = true;
       try { choose(row); } finally { state.picking = false; }
@@ -363,7 +363,7 @@
     if (!channelScanFresh() || (d && d.market_state !== 'regular')) return { key: 'wait', label: '돌파 대기', detail: goal + ' · 정규장(09:00~15:30)에 현재가로 다시 봅니다' };
     if (!d || !(Date.now() - quote.at < QUOTE_FRESH_MS) || !global.AutoWave || !global.AutoWave.channelTrigger) return { key: 'wait', label: '시세 미수신', detail: goal + ' · 현재가를 받지 못해 돌파 여부를 모릅니다' };
     var state = global.AutoWave.channelTrigger(c, { close: d.price, open: d.dayOpen, high: d.dayHigh, low: d.dayLow }), now = '현재가 ' + won(d.price) + ' · ' + goal;
-    if (state === 'hit') return { key: 'new', label: '장중 돌파 중', detail: now + ' · 마감 전이라 확정 아님(되밀릴 수 있음)' };
+    if (state === 'hit') return { key: 'new', label: (global.AutoWave.channelGrade && global.AutoWave.channelGrade(c.topPrice, { close: d.price, open: d.dayOpen }).prime ? '일품 · ' : '') + '장중 돌파 중', detail: now + ' · 마감 전이라 확정 아님(되밀릴 수 있음)' };
     if (state === 'weak') return { key: 'met', label: '넘었지만 밀림', detail: now + ' · 음봉이거나 고가에서 많이 밀려 돌파로 보지 않습니다' };
     if (state === 'over') return { key: 'hold', label: '너무 오름', detail: now + ' · 120일선이나 구름 윗선까지 올라 이 검색기의 자리를 지났습니다' };
     if (state === 'missing') return { key: 'wait', label: '시세 미수신', detail: goal + ' · 오늘 시가·고가·저가를 받지 못했습니다' };
@@ -405,12 +405,12 @@
     var list = state.host.querySelector('#psList'), notice = state.host.querySelector('#stNotice'), summary = state.host.querySelector('#stSummary');
     list.classList.toggle('st-hidden-list', intradayUnsupported);
     var note = state.host.querySelector('#stModeNote');
-    if (state.mode === 'pre') note.textContent = (sel ? shortDate(sel.dataDate) + ' 일봉 기준' : st.scanSettled ? '일봉 기준일 미확인' : '일봉 기준일 확인 중') + (st.tab === 'themeRotation' || st.tab === 'eveningDip' ? ' · 거래일 15:35쯤 갱신' : ' · 평일 20:10 이후 갱신') + (priceLive ? ' · 장중에는 대기 종목을 30초마다 현재가로 다시 봅니다' : '');
+    if (state.mode === 'pre') note.textContent = (sel ? shortDate(sel.dataDate) + ' 일봉 기준' : st.scanSettled ? '일봉 기준일 미확인' : '일봉 기준일 확인 중') + (st.tab === 'themeRotation' || st.tab === 'eveningDip' ? ' · 거래일 15:35쯤 갱신' : ' · 평일 20:10 이후 갱신') + (priceLive ? ' · 장중에는 윗선을 막 넘은 종목을 30초마다 찾아 넣습니다' : '');
     else if (supported) note.textContent = '실시간 검색: 9Pay A/B 신호와 장중 거래량 급증 감시(30초 갱신). 신호가 없는 사전 후보는 대기로 표시합니다.' + providerNote(live);
     else note.textContent = '이 검색기는 일봉 확정 판정만 지원해 장중 실시간 검색으로 표시하지 않습니다.';
     notice.hidden = !intradayUnsupported;
     if (intradayUnsupported) notice.innerHTML = '<strong>장중 스캔 미지원 검색기</strong><p>기존 엔진에는 이 검색기의 장중 재판정이 없습니다. 후보는 <button type="button" class="st-link" data-st-mode="pre">사전 스캔</button>에서 확인하세요. 일부 종목의 가격 점검만 사전 스캔 목록에 표시됩니다.</p>';
-    var order = priceLive ? { new: 0, wait: 1, met: 2, hold: 3, broken: 4 } : { new: 0, met: 1, broken: 2, hold: 3, wait: 4 }, counts = { new: 0, met: 0, broken: 0, hold: 0, wait: 0 }, parent = null, noLevel = 0;
+    var order = priceLive ? { new: 0, wait: 1, met: 2, hold: 3, broken: 4 } : { new: 0, met: 1, broken: 2, hold: 3, wait: 4 }, counts = { new: 0, met: 0, broken: 0, hold: 0, wait: 0 }, parent = null, noLevel = 0, prime = 0;
     var byCode = {};
     rows.forEach(function (r) { byCode[r.code] = r; });
     if (state.selected && !byCode[state.selected]) {       // 검색기·구간을 바꿔 선택 종목이 목록에서 빠지면 오른쪽·가운데 칸도 비운다(남은 종목 정보가 새 목록의 것으로 보이지 않게).
@@ -430,6 +430,10 @@
       if (old) old.remove();
       if (!r) return;
       var cls = classify(r, tab);
+      if (r.channel) {                                        // 2027-01-01 사용자 지시: 윗선을 넘은 종목만 보인다. 넘기 전 종목은 장중에 넘었을 때만 꺼낸다.
+        card.hidden = r.channel.state === 'wait' && cls.key !== 'new';
+        if (!card.hidden && (r.channel.prime || cls.label.indexOf('일품') === 0)) { prime += 1; card.setAttribute('data-st-prime', ''); } else card.removeAttribute('data-st-prime');
+      }
       counts[cls.key] += 1;
       card.setAttribute('data-st-state', cls.key);
       decorateCard(card, r, index);
@@ -449,33 +453,37 @@
       if (head && box.firstChild) head.insertAdjacentElement('afterend', box);
       parent = card.parentNode;
     });
+    var shown = cards.filter(function (c) { return !c.hidden; });
+    if (priceLive) {                                          // 장중에 새로 넘은 종목까지 목록 제목과 메뉴 숫자에 넣는다.
+      var title = list.querySelector('h3'), none = list.querySelector('.ps-state-empty');
+      if (title) title.textContent = '매수후보 ' + shown.length;
+      if (none) none.hidden = shown.length > 0;
+      if (menuCounts && counts.new) { menuCounts[tab] = shown.length; renderMenu(tab, menuCounts); }
+    }
     if ((state.mode === 'intraday' && supported || priceLive) && parent) {                            // 장중 신규·충족·이탈 순으로 앞에 둔다(안정 정렬).
       cards.map(function (c, i) { return { c: c, i: i, k: order[c.getAttribute('data-st-state')] == null ? 9 : order[c.getAttribute('data-st-state')] }; })
-        .sort(function (a, b) { return a.k - b.k || a.i - b.i; })
+        .sort(function (a, b) { return a.k - b.k || (b.c.hasAttribute('data-st-prime') ? 1 : 0) - (a.c.hasAttribute('data-st-prime') ? 1 : 0) || a.i - b.i; })
         .forEach(function (x) { parent.appendChild(x.c); });
     }
-    summary.innerHTML = cards.length ? (priceLive ? '장중 돌파 중 <b>' + counts.new + '</b> · 넘었지만 밀림 <b>' + counts.met + '</b> · 대기 <b>' + (cards.length - noLevel - counts.new - counts.met - counts.broken - counts.hold) + '</b>' + (noLevel ? ' · 직전 거래일 돌파 <b>' + noLevel + '</b>' : '')
+    summary.innerHTML = cards.length ? (priceLive ? '일품 <b>' + prime + '</b> · 직전 거래일 돌파 <b>' + (shown.length - counts.new) + '</b> · 장중 돌파 중 <b>' + counts.new + '</b>'
       : supported
       ? '장중 신규 <b>' + counts.new + '</b> · 장중 충족 <b>' + counts.met + '</b> · 조건 이탈 <b>' + counts.broken + '</b> · 신호 대기 <b>' + counts.wait + '</b>'
       : '후보 <b>' + cards.length + '</b> · 가격 이탈 <b>' + counts.broken + '</b> · 가격 유지 <b>' + counts.hold + '</b>' + (counts.wait ? ' · 시세·기준 미확인 <b>' + counts.wait + '</b>' : '')) : '';
-    summary.hidden = intradayUnsupported || !cards.length || noLevel === cards.length;
+    summary.hidden = intradayUnsupported || !shown.length || !priceLive && noLevel === cards.length;
     var legend = state.host.querySelector('#stLegendBody');
     if (legend) legend.innerHTML = legendHtml(supported, tab);
     if (state.selected) { var sc = list.querySelector('.ps-pick[data-code="' + state.selected + '"]'); list.querySelectorAll('.is-selected').forEach(function (c) { c.classList.remove('is-selected'); c.removeAttribute('aria-current'); }); if (sc) { sc.classList.add('is-selected'); sc.setAttribute('aria-current', 'true'); } }
     list.querySelectorAll('.ps-pick[data-code]').forEach(function (c) { c.tabIndex = 0; });
     state.host.querySelector('.st-right').classList.toggle('has-stock', !!state.selected);
-    if (cards.length) openFirstRow();
+    if (shown.length) openFirstRow();
   }
   function shortDate(s) { return String(s).replace(/\b20\d{2}-(\d{2})-(\d{2})/g, function (m, a, b) { return Number(a) + '/' + Number(b); }).replace(/\s*KST/, ''); }
   // 2026-12-04 사용자 질문("장중 신호 대기·가격 유지·기준 가격 미확인은 뭘 의미?"): 목록 칩의 뜻을 classify()와 같은 기준으로 풀어 쓴다.
   function legendHtml(live, tab) {
     var rows = PRICE_LIVE_TABS[tab] ? [
-      ['장중 돌파 중', '현재가가 돌파 기준을 넘었고 양봉이며 고가 근처인 대기 종목. 마감 때 되밀리면 밤 스캔에서 빠집니다.'],
-      ['넘었지만 밀림', '기준 가격은 넘었지만 음봉이거나 고가에서 많이 밀린 종목'],
-      ['너무 오름', '120일선이나 구름 윗선까지 올라 이 검색기의 자리를 지난 종목'],
-      ['돌파 대기', '아직 기준 가격 아래이거나 정규장 시간이 아닌 종목'],
-      ['저점 이탈', '다진 구간의 저점 아래로 내려간 종목'],
-      ['시세 미수신', '오늘 시세가 2분 넘게 들어오지 않아 확인을 못 한 종목']
+      ['일품 돌파', '윗선(파란 추세선)을 넘은 종목 가운데 봉 몸통의 절반 이상이 윗선 위에 있는 종목'],
+      ['윗선 돌파', '종가는 윗선을 넘었지만 윗선 위로 나온 몸통이 절반이 안 되는 종목'],
+      ['장중 돌파 중', '오늘 장중에 윗선을 넘은 종목. 마감 전이라 되밀리면 밤 스캔에서 빠집니다.']
     ] : live ? [
       ['장중 신규 포착', '어제 일봉 후보에는 없었는데 오늘 장중 신호(9Pay A/B · 거래량 급증)가 새로 뜬 종목'],
       ['장중 조건 충족', '어제 일봉 후보이면서 오늘 장중 신호도 함께 뜬 종목'],

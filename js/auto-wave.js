@@ -1792,11 +1792,18 @@ function setupShapesOf(bars){
     if(p<setup.triggerPrice)return 'below';
     return p>o && (p-l)/Math.max(h-l,1e-9)>=.55?'hit':'weak';
   }
+  // 일품(2027-01-01 사용자 기준): 봉 몸통이 절반 이상 채널 윗선 위에 있는 돌파. 저가까지 윗선 위면 몸통 전부가 위라 이 조건에 든다.
+  function channelGrade(topPrice, day) {
+    var p=Number(day && day.close),o=Number(day && day.open),top=Number(topPrice);
+    if(!(top>0) || !(o>0) || !(p>o))return {bodyAbove:null,prime:false};
+    var share=Math.max(0,p-Math.max(o,top))/(p-o);
+    return {bodyAbove:share,prime:share>=.5};
+  }
   function channelBreakoutOf(bars) {
     var out={version:'channel-breakout-v1',hit:null},n=Array.isArray(bars)?bars.length:0;if(n<230)return out;
     var last=bars[n-1],s=n>230?channelSetupOf(bars.slice(0,-1)):null;
     if(s && channelTrigger(s,last)==='hit'){
-      out.hit=Object.assign(s,{state:'signal',changePct:(last.close/s.prevClose-1)*100,volumeRatio:s.avgVolume>0?last.volume/s.avgVolume:null,bottomPrice:Math.min(s.bottomPrice,last.low)});
+      out.hit=Object.assign(s,channelGrade(s.topPrice,last),{state:'signal',changePct:(last.close/s.prevClose-1)*100,volumeRatio:s.avgVolume>0?last.volume/s.avgVolume:null,bottomPrice:Math.min(s.bottomPrice,last.low)});
       out.hit.toBottomPct=(out.hit.bottomPrice/last.close-1)*100;
       return out;
     }
@@ -1805,7 +1812,7 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, settledFlowOf: settledFlowOf, lineBreakOf: lineBreakOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, summitRestOf: summitRestOf, channelBreakoutOf: channelBreakoutOf, channelTrigger: channelTrigger, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, settledFlowOf: settledFlowOf, lineBreakOf: lineBreakOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, summitRestOf: summitRestOf, channelBreakoutOf: channelBreakoutOf, channelTrigger: channelTrigger, channelGrade: channelGrade, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;

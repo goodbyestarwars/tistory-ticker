@@ -187,7 +187,7 @@ def scan_groups(cache, evening):
 
 
 def names(rows, limit=15):
-    text = [stock(r) + ' ' + pct(r.get('changeRate')) for r in rows[:limit]]
+    text = [('일품 ' if r.get('prime') else '') + stock(r) + ' ' + pct(r.get('changeRate')) for r in rows[:limit]]
     return ', '.join(text) + (' 외 %d종목' % (len(rows) - limit) if len(rows) > limit else '')
 
 
@@ -493,13 +493,14 @@ def channel_breakouts(state, now, waits, got, judge=channel_states):
         code = w['code']
         if code not in got or book.get(code) == 'sent':
             continue
-        book[code] = book.get(code, 0) + 1 if states.get(code) == 'hit' else 0
+        book[code] = book.get(code, 0) + 1 if states.get(code) in ('hit', 'prime') else 0
         if book[code] >= CHANNEL_CONFIRM:
             book[code] = 'sent'
             new.append(w)
     if not new:
         return
-    lines = ['▪ %s %s (%s) · 돌파 가격 %s' % (stock(w), won(got[w['code']]['price']), pct(got[w['code']]['chg']), won(w['setup']['triggerPrice']))
+    new.sort(key=lambda w: states[w['code']] != 'prime')        # 일품(몸통 절반 이상이 윗선 위)을 먼저
+    lines = ['▪ %s%s %s (%s) · 돌파 가격 %s' % ('<b>일품</b> ' if states[w['code']] == 'prime' else '', stock(w), won(got[w['code']]['price']), pct(got[w['code']]['chg']), won(w['setup']['triggerPrice']))
              for w in new[:CHANNEL_PER_MESSAGE]]
     if len(new) > CHANNEL_PER_MESSAGE:
         lines.append('외 %d종목' % (len(new) - CHANNEL_PER_MESSAGE))
@@ -578,12 +579,13 @@ def _scan(src):
     if _scan_memo['stamp'] != stamp:
         shape = src.scan_cache().get('shapeSelection') or {}
         keep = ('code', 'name', 'changeRate')
+        prime = lambda r: {'prime': True} if ((r.get('patternDetail') or {}).get('channelBreakout') or {}).get('prime') else {}  # noqa: E731
         # 하락 채널 돌파의 대기 종목은 아직 조건에 든 것이 아니라 알림에서 뺀다.
         waiting = lambda r: ((r.get('patternDetail') or {}).get('channelBreakout') or {}).get('state') == 'wait'  # noqa: E731
-        waits = [{'code': r['code'], 'name': r.get('name'), 'setup': {k: r['patternDetail']['channelBreakout'].get(k) for k in ('triggerPrice', 'ceilingPrice')}}
+        waits = [{'code': r['code'], 'name': r.get('name'), 'setup': {k: r['patternDetail']['channelBreakout'].get(k) for k in ('triggerPrice', 'ceilingPrice', 'topPrice')}}
                  for r in (shape.get('groups') or {}).get('channelBreakout') or [] if waiting(r)]
         waits = [w for w in waits if all(w['setup'].values())]
-        groups = {k: [{f: r.get(f) for f in keep} for r in (shape.get('groups') or {}).get(k) or [] if not waiting(r)] if k in (shape.get('groups') or {}) else None
+        groups = {k: [dict({f: r.get(f) for f in keep}, **prime(r)) for r in (shape.get('groups') or {}).get(k) or [] if not waiting(r)] if k in (shape.get('groups') or {}) else None
                   for k in [s for s, _ in SCANNERS if s not in EVENING] + ['sectorTurn']}
         _scan_memo.update(stamp=stamp, cache={'shapeSelection': {'dataDate': shape.get('dataDate'), 'groups': groups, 'channelWaits': waits}})
     return _scan_memo['cache']
