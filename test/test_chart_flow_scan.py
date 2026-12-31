@@ -69,6 +69,38 @@ class ChartFlowScanTest(unittest.TestCase):
             self.assertEqual(scan.cloud_position(rows), want)
         self.assertIsNone(scan.cloud_position(rows[:60]))
 
+    def test_view_filters_split_and_never_guess(self):
+        def bars(closes, spread=1):
+            return [dict(date='d%03d' % i, open=c, high=c + spread, low=c - spread, close=c, volume=1) for i, c in enumerate(closes)]
+        flat = [100] * 249
+        for last, want in ((100, 'near'), (101.5, 'near'), (103, 'far'), (110, 'over'), (95, 'below')):
+            self.assertEqual(scan.chase_position(bars(flat + [last])), want, last)
+        self.assertIsNone(scan.chase_position(bars([100] * 19)))
+        self.assertIsNone(scan.chase_position(bars([100] * 20, 0)))
+        self.assertEqual(scan.year_position(bars([200] + [100] * 248 + [185])), 'high')
+        self.assertEqual(scan.year_position(bars([200] + [100] * 248 + [150])), 'mid')
+        self.assertEqual(scan.year_position(bars([200] + [100] * 248 + [110])), 'low')
+        self.assertIsNone(scan.year_position(bars(flat)))
+        day = lambda c: scan.close_position([dict(high=110, low=100, close=c)])
+        self.assertEqual([day(107), day(105), day(103)], ['upper', 'mid', 'lower'])
+        self.assertIsNone(scan.close_position([dict(high=100, low=100, close=100)]))
+        changes = {'d001': ('d000', -.1), 'd002': ('d001', -.1), 'd003': ('d002', -.1), 'd004': ('d003', .5)}
+        fall = lambda pct: bars([100 * (1 - pct) ** i for i in range(4)] + [1])
+        self.assertEqual([scan.index_hold(fall(p), changes) for p in (.05, .1, .2)], ['held', 'same', 'weak'])
+        self.assertIsNone(scan.index_hold(fall(.1), {}))
+        self.assertIsNone(scan.index_hold(fall(.1)[1:], changes))
+        daily = bars([100] * 5)
+        flow = lambda f, i: [dict(date=r['date'], foreign_net=f, inst_net=i) for r in daily[::-1]]
+        self.assertEqual([scan.flow_buyers(flow(*x), daily) for x in ((1, 1), (1, -1), (-1, 1), (0, -1))], ['both', 'foreign', 'inst', 'none'])
+        self.assertIsNone(scan.flow_buyers(flow(None, 1), daily))
+        self.assertIsNone(scan.flow_buyers(flow(1, 1)[1:], daily))
+        rows = [dict(date='2026-01-%02d' % d, close=100 + d) for d in range(1, 23)]
+        with patch.object(scan.index_daily_history, 'peek', return_value={'rows': rows}):
+            self.assertEqual(len(scan.index_changes('KOSPI', '2026-01-22')), 20)
+            self.assertEqual(scan.index_changes('KOSPI', '2026-01-23'), {})
+        markets = scan.load_markets(ROOT)
+        self.assertEqual((markets['005930'], markets['247540']), ('KOSPI', 'KOSDAQ'))
+
     def test_real_worker_cache_and_legacy_isolation(self):
         result = scan.refresh()
         after = json.loads(self.cache.read_text(encoding='utf-8'))
@@ -86,6 +118,7 @@ class ChartFlowScanTest(unittest.TestCase):
         self.assertEqual(row['maAlign'],'up224')
         self.assertEqual(row['ma224Touch'],'none')
         self.assertEqual(row['cloudPos'],'above')
+        self.assertEqual((row['chasePos'],row['closePos'],row['yearPos'],row['flow5']),('over','mid',None,None))
         self.assertIsNone(after['swingScan']['flowGroups']['data_stale'][0]['maAlign'])
         for key in self.original:
             if key != 'swingScan':self.assertEqual(after[key],self.original[key])
