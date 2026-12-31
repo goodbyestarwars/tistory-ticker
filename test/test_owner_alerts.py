@@ -73,6 +73,14 @@ class Src:
     def events(self, now):
         return [{'kstDate': '2026-12-30', 'symbol': '000001', 'title': '$가나 실적 발표'}, {'kstDate': '2026-12-30', 'symbol': '000777', 'title': '남의 일정'}]
 
+    def world_prices(self):
+        return [{'symbol': 'SP500_INDEX', 'price': 7241.98, 'change_rate': -1.22, 'source_at': '2026-12-31T16:00:00-05:00'},
+                {'symbol': 'SOX', 'price': 9316.97, 'change_rate': -1.84, 'source_at': '2026-12-30T16:00:00-05:00'},
+                {'symbol': 'USDKRW', 'price': 1330.2, 'change_rate': -0.47, 'updated_at': '2026-12-31T22:00:00+00:00'}]
+
+    def market_news(self):
+        return [{'title': '뉴욕증시 <하락> 마감', 'link': 'https://n.example/1'}, {'title': '택배 휴무 안내', 'link': 'https://n.example/2'}]
+
     def market_day(self):
         return self.weak
 
@@ -145,8 +153,25 @@ class OwnerAlertTests(unittest.TestCase):
 
     def test_holiday_has_no_market_alerts(self):
         self.src.chg = {'000001': 12.0}
-        for hour in ('08:00', '10:00', '20:10'):
-            self.assertEqual(self.run_at('2027-01-01 ' + hour), [])
+        keys = [a['key'] for hour in ('07:59', '08:00', '08:05', '10:00', '20:10') for a in self.run_at('2027-01-01 ' + hour)]
+        self.assertEqual(keys, ['owner:holiday:2027-01-01'])
+
+    def test_holiday_digest_uses_fresh_values_only(self):
+        text = self.run_at('2027-01-01 08:00')[0]['text']
+        for want in ('다음 거래일 1/4(월)', 'S&amp;P500 7,241.98 (−1.22%)', '원/달러 1,330.2원', '뉴욕증시 &lt;하락&gt; 마감</a>'):
+            self.assertIn(want, text)
+        for bad in ('반도체지수', '택배', '가나 실적', '비트코인'):
+            self.assertNotIn(bad, text)
+
+    def test_coming_events_cross_month(self):
+        rows = [{'kstDate': '2027-01-05', 'symbol': '000001', 'title': '$가나 실적'}, {'kstDate': '2027-01-20', 'symbol': '000001', 'title': '먼 일정'}]
+        self.assertEqual(O.coming_events(rows, {'000001': {}}, at('2027-01-01 08:00')), ['1/5(화) 가나 실적'])
+
+    def test_holding_news_arrives_on_holiday_every_30_minutes(self):
+        self.run_at('2027-01-01 13:00')
+        self.src.items = [self.article('가나, 휴일에 나온 새 공급 계약 소식', '2027-01-01T13:10:00+0900')]
+        self.assertEqual(self.run_at('2027-01-01 13:20'), [])
+        self.assertIn('휴일에 나온', self.run_at('2027-01-01 13:30')[0]['text'])
 
     def test_move_steps_once_per_level_and_both_ways(self):
         out = []
