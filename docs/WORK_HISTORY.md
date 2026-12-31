@@ -1,3 +1,9 @@
+## 2026-12-31 차트 이야기에 빠진 패턴 4가지와 묶음 캔들·하모닉·울프 웨이브
+- 목적: 사용자 지시("마저 넣어줘"). 참고 계정과 다시 대조해 빠진 모양을 채움.
+- 변경: `learn/chart-patterns.html`에 삼중 천장, 뒤집힌 컵앤핸들, 박스 돌파, 대칭 삼각형(패턴 15→19가지), 쉬었다 가는 세 봉·좁은 봉 뒤의 큰 봉·힘이 줄어드는 봉(`#candle-groups`), 하모닉(이름별 비율 표)·울프 웨이브를 직접 그린 그림 9개로 추가. `learn/chart.html` 링크 문구, `data/learn-search.js` 색인, `test/test_ui_ia.py`.
+- 넣지 않은 것: 갠 앵글·CCI·CMF·윌리엄스 %R·파라볼릭 SAR 같은 지표 매매법. 패턴이 아니고 지표 단독 효과 없음(`docs/stock-search/RESULTS.md`).
+- 검증: PC 1400px·모바일 375px, 밝은·어두운 화면에서 가로 넘침·그림 글자 겹침 0건. 이야기 관련 시험을 변경 전과 비교. 배포: master → Pages. 검색기·서버·주문 변경 없음.
+
 ## 2026-12-31 국내 투자자 수급에 시장 거래대금 그래프
 - 목적: 사용자 지시("우리 그래프 스타일로, 시장지표 > 국내 투자자수급"). 고정 10조는 2026년 들어 코스피가 밑돈 날이 없어(일봉 추정, 1/2~11/18) 구분이 안 되므로 직전 20거래일 평균을 주 기준으로 하고 10조는 참고선으로 둔다.
 - 변경: `js/investor-flow.js`(막대·표), `js/indicator-board.js`·`css/indicator-board.css`(막대 그래프의 기준선을 막대 위로), `scripts/cloud-vm/index_daily_history.py`·`domestic_market_indicators.py`(KIS 업종 일봉 거래대금 저장, 기존 확정 봉에 480일분 한 번 채움. 확정 가격·거래량은 바꾸지 않음), `investor_trend.py`(`turnover`). 새 수집 주체 없음. 검색기·주문 변경 없음.
