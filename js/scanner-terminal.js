@@ -492,7 +492,7 @@
       + (x && x.buy ? cell('저녁에 걸 가격', won(x.buy) + ' · 종가 ' + x.buyPct + '%') : '')
       + (x && x.support ? cell('지지선', won(x.stop) + ' · 종가가 아래면 매도') : x && x.floor ? cell('바닥선', won(x.stop) + ' · 종가가 아래면 매도<br>+' + x.trailArm + '% 넘으면 고점 -' + x.trailPct + '%에 매도') : x ? cell('예상 손절 · 익절', won(x.stop) + ' · ' + (x.take ? won(x.take) : '최고가 -' + x.trailPct + '%') + (x.after ? '<br>' + esc(x.after) : '')) : row.hasPlan ? '' : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
       + '</dl><ul class="st-ev-lines">' + (lines.length ? lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') : '<li>저장된 선정 이유가 없습니다.</li>') + '</ul>'
-      + '<p class="st-ev-note">' + (x && x.support ? '지지선은 최근 20일 저점보다 1% 아래 가격입니다. 저점이 높아지면 함께 올라가고 내려가지는 않습니다' : x && x.floor ? '바닥선은 좁아지는 동안의 저점들을 이은 선의 신호일 가격이며 그대로 둡니다' : x ? '예상 가격은 기준일 종가' + (x.buy ? '에서 3% 낮은 매수가' : '') + '로 계산했습니다. 실제로는 산 가격에 비율을 적용하세요' : row.hasPlan ? '손절·익절 비율은 실제 산 가격에 적용합니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
+      + '<p class="st-ev-note">' + (x && x.support ? '지지선은 최근 20일 저점보다 1% 아래 가격입니다. 저점이 높아지면 함께 올라가고 내려가지는 않습니다' : x && x.floor && (detail.tab || T().state().tab) === 'summitRest' ? '바닥선은 신호일까지 20거래일의 가장 낮은 가격입니다. 대기 종목은 거래가 붙은 날의 값으로 다시 정해집니다' : x && x.floor ? '바닥선은 좁아지는 동안의 저점들을 이은 선의 신호일 가격이며 그대로 둡니다' : x ? '예상 가격은 기준일 종가' + (x.buy ? '에서 3% 낮은 매수가' : '') + '로 계산했습니다. 실제로는 산 가격에 비율을 적용하세요' : row.hasPlan ? '손절·익절 비율은 실제 산 가격에 적용합니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
   }
   function sourceName(key) {
     if (key === 'ninepayLive') return '9Pay 장중 A/B';
