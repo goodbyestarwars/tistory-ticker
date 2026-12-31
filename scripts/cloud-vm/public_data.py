@@ -73,6 +73,7 @@ def _service_key(kind):
         'krx': ('DATA_GO_KR_KRX_SERVICE_KEY', 'DATA_GO_KR_SERVICE_KEY'),
         'product': ('DATA_GO_KR_PRODUCT_SERVICE_KEY', 'DATA_GO_KR_SERVICE_KEY'),
         'nps': ('DATA_GO_KR_NPS_SERVICE_KEY', 'DATA_GO_KR_SERVICE_KEY'),
+        'weather': ('DATA_GO_KR_WEATHER_SERVICE_KEY', 'DATA_GO_KR_SERVICE_KEY'),
         'kofia': ('DATA_GO_KR_KOFIA_SERVICE_KEY', 'DATA_GO_KR_SERVICE_KEY'),
     }
     for name in names[kind]:

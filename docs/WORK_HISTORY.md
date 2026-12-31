@@ -1,3 +1,8 @@
+## 2026-12-31 홈 날씨에 기상청 관측값 연결
+- 목적: 사용자 지시("기상청 api 쓰게"). 눈·비와 기온을 예보 모델이 아니라 관측값으로.
+- 변경: `scripts/cloud-vm/kma_weather.py`, `/weather/now`(공개, 서버 10분 캐시), `NineAPI.weatherNow`, `js/home-switch-countdown.js`. 하늘 상태·바람은 Open-Meteo 유지. 관측이 없거나 2시간 넘게 지났거나 실패하면 Open-Meteo만 쓴다.
+- 검증: `test/test_kma_weather.py`, `test/test_home_countdown_restore.js`. 배포: master → Pages·VM. 미완료: 서버 `.env`에 키 입력(사용자) 뒤 실제 응답 확인.
+
 ## 2026-12-31 홈 날씨 뱃지가 눈을 비로 표시하던 오류
 - 원인: 사용자 신고. Open-Meteo가 서울에 자동으로 고르는 일본 기상청 모델이 15:00에 이슬비(코드 55, 0.4℃, 습구온도 -0.2℃)를 줬다. 같은 시각 ECMWF·GFS·ICON 코드는 눈. 기상청(KMA) 모델은 Open-Meteo에서 값이 비어 쓸 수 없었다.
 - 변경: `js/home-switch-countdown.js` 비 코드라도 습구온도 0.3℃ 이하면 눈. 값이 없으면 기존대로. 요청 수·주기(30분)는 그대로.
