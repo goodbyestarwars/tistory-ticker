@@ -178,6 +178,35 @@
     return { lines: a.lines.concat(b.lines), sentences: a.sentences.concat(b.sentences) };
   }
 
+  /* 시장 거래대금(억원): 마감된 마지막 거래일을 직전 20거래일 평균과 비교한다. 장중 누적은 하루 전체와 비교하지 않는다.
+     평소의 90~110%는 '평소 수준', 그 아래는 '한산', 위는 '활발'이다. 거래 규모 표시일 뿐 매매 신호가 아니다. */
+  var TURNOVER_AVG_DAYS = 20, TURNOVER_REF = 100000;   // 10조원
+  function turnoverStats(rows, open) {
+    var pts = (open ? rows.slice(0, -1) : rows).filter(function (r) { return Number(r.turnover) > 0; });
+    var last = pts[pts.length - 1], prev = pts.slice(0, -1).slice(-TURNOVER_AVG_DAYS);
+    if (!last) return { last: null, date: null, avg: null, pct: null, state: null };
+    var avg = prev.length === TURNOVER_AVG_DAYS ? sumOf(prev, 'turnover') / TURNOVER_AVG_DAYS : null;
+    var pct = avg ? Math.round(last.turnover / avg * 100) : null;   // 화면에 보이는 정수 %로 판정한다
+    return { last: last.turnover, date: last.date, avg: avg, pct: pct, state: pct == null ? null : pct < 90 ? '한산' : pct > 110 ? '활발' : '평소 수준' };
+  }
+
+  function turnoverSpec(rows, n, label, market, open) {
+    var take = lastRows(rows, n), st = turnoverStats(rows, open), refs = [];
+    var has = take.some(function (r) { return Number(r.turnover) > 0; });
+    if (st.avg) refs.push({ value: st.avg, label: '직전 20일 평균 ' + fmtEok(st.avg) });
+    // 10조원 선은 코스피에만 두고, 평균선과 겹쳐 글자가 포개질 때는 표에서만 보인다.
+    var top = take.reduce(function (m, r) { return Math.max(m, Number(r.turnover) || 0); }, 0);
+    if (market === 'kospi' && (!st.avg || Math.abs(st.avg - TURNOVER_REF) > top * 0.1)) refs.push({ value: TURNOVER_REF, label: '10조' });
+    return {
+      type: 'bars', dates: has ? take.map(function (r) { return r.date; }) : [],
+      meta: take.map(function (r, i) { return open && i === take.length - 1 ? { tip: mmdd(r.date) + ' · 장중 누적' } : null; }),
+      series: [{ key: 'turnover', label: '거래대금', color: 'var(--ibd-sub)', fillColor: 'color-mix(in srgb, var(--ibd-sub) 42%, transparent)', values: take.map(function (r) { return Number(r.turnover) > 0 ? r.turnover : null; }) }],
+      fmt: function (v) { return fmtEok(v); }, axisFmt: global.IndicatorBoard.util.fmtEokAxis, zero: true, refLines: refs,
+      ariaLabel: label + ' 거래대금' + (st.last ? ' ' + st.date + ' ' + fmtEok(st.last) + (st.pct ? ', 직전 20일 평균의 ' + st.pct + '%' : '') : ''),
+      emptyText: '거래대금 자료를 아직 받지 못했습니다.'
+    };
+  }
+
   /* ───────────── 화면 ───────────── */
   var NOTE_NET = '투자자별 순매수는 시장 안에서 투자 주체별 매매 우위를 보여 주는 자료입니다. 한 주체가 순매수한 만큼 다른 주체가 순매도(상대방)하므로, 순매수 금액을 시장 전체의 신규 자금 유입액으로 읽으면 안 됩니다. 개인·외국인·기관 세 주체의 합이 0이 아닌 것은 기타법인 등 나머지 주체가 있기 때문입니다.';
 
@@ -233,11 +262,17 @@
       + '<div class="ifl-cap" data-if-linecap></div><div data-if-lines></div>'
       + '<table class="ifl-table" data-if-cumtable><caption class="ibd-sr">투자자별 기간 누적 순매수</caption><thead><tr><th>투자자</th><th class="num">기간 누적 순매수</th><th class="num">최근 1일</th><th class="num">연속 일수</th></tr></thead><tbody></tbody></table>'
       + '<div class="ifl-note">' + esc(NOTE_NET) + '</div><div class="ifl-note" data-if-basis></div></section>'
+      + '<section class="ifl-sec"><div class="mi-sub2-title">시장 거래대금</div>'
+      + '<div class="ifl-cap" data-if-turncap></div><div data-if-turnover></div>'
+      + '<table class="ifl-table" data-if-turntable><caption class="ibd-sr">시장 거래대금 비교</caption><thead><tr><th>기준일</th><th class="num">거래대금</th><th class="num">직전 20일 평균</th><th class="num">평소 대비</th></tr></thead><tbody></tbody></table>'
+      + '<div class="ifl-note">평소의 90~110%는 평소 수준, 그 아래는 한산, 위는 활발로 적습니다. 거래가 얼마나 활발한지만 보여 주며 오르고 내리는 방향이나 매수·매도 신호가 아닙니다.</div></section>'
       + '<section class="ifl-sec ifl-summary"><div class="mi-sub2-title">투자자별 순매수 요약</div><div data-if-summary></div></section>'
       + '</div>';
     var root = host.querySelector('.ifl');
     function q(sel) { return root.querySelector(sel); }
     charts.lines = IB.createChart(q('[data-if-lines]'), { height: 240, emptyText: '선택한 기간의 자료가 없습니다.' });
+
+    charts.turnover = IB.createChart(q('[data-if-turnover]'), { height: 200, emptyText: '거래대금 자료를 아직 받지 못했습니다.' });
 
     function rowsOf() { var d = state.data[state.market]; return d && d.rows ? d.rows : []; }
 
@@ -291,6 +326,28 @@
       }).join('');
     }
 
+    function renderTurnover() {
+      var d = state.data[state.market], rows = rowsOf(), label = marketOf(state.market).label;
+      var open = !!(d && d.turnover && d.turnover.provisional), st = turnoverStats(rows, open);
+      charts.turnover.update(turnoverSpec(rows, periodOf(state.period).n, label, state.market, open));
+      var now = open && state.sameTime && state.sameTime[state.market.toUpperCase()], live = '';
+      if (open) live = now && now.status === 'ok' && now.index100 != null
+        ? ' 오늘은 ' + String(now.asOf).slice(11, 16) + '까지 ' + fmtEok(now.current / 1e8) + '로, 최근 5거래일 같은 시각의 ' + Math.round(now.index100) + '%입니다.'
+        : ' 오늘 막대는 장중 누적이라 마감 뒤에 비교합니다.';
+      q('[data-if-turncap]').textContent = label + ' 정규시장에서 하루 동안 사고판 금액입니다.' + live;
+      q('[data-if-turntable] tbody').innerHTML = '<tr><th scope="row">' + esc(st.date || '-') + '</th><td class="num">' + esc(fmtEok(st.last))
+        + (state.market === 'kospi' && st.last ? '<small> (10조 ' + (st.last >= TURNOVER_REF ? '이상' : '미만') + ')</small>' : '') + '</td><td class="num">' + esc(fmtEok(st.avg))
+        + '</td><td class="num">' + (st.pct == null ? '-' : st.pct + '%<small> (' + st.state + ')</small>') + '</td></tr>';
+      if (open && global.NineAPI && global.NineAPI.marketParticipation && !(state.sameTimeAt && Date.now() - state.sameTimeAt < TTL_MS)) {
+        state.sameTimeAt = Date.now();
+        global.NineAPI.marketParticipation('domestic').then(function (body) {
+          var by = (body && body.byIndex) || {}; state.sameTime = {};
+          Object.keys(by).forEach(function (k) { state.sameTime[k] = by[k].turnoverIndex; });
+          renderTurnover();
+        }).catch(function () { /* 같은 시각 비교만 빠지고 막대는 그대로 보인다 */ });
+      }
+    }
+
     function renderBasis() {
       var d = state.data[state.market];
       q('[data-if-basis]').textContent = d && d.foreignBasis ? '외국인은 ' + d.foreignBasis + ' 기준입니다. 이 자료에는 순매수만 있고 매수·매도 총액은 없습니다.' : '';
@@ -305,7 +362,7 @@
     }
 
     function renderAll() {
-      setButtons(); renderAsOf(); renderState(); renderLines(); renderBasis(); renderSummary();
+      setButtons(); renderAsOf(); renderState(); renderLines(); renderTurnover(); renderBasis(); renderSummary();
     }
 
     function load(market, force) {
@@ -728,7 +785,7 @@
     intradayRows: intradayRows,
     mountBalance: mountBalance,
     _calc: { cumulative: cumulative, streak: streak, balanceStats: balanceStats, balanceSeries: balanceSeries, summarize: summarize, summarizeInvestors: summarizeInvestors, summarizeBalances: summarizeBalances, lastRows: lastRows, sumOf: sumOf, PERIODS: PERIODS, TREND_PCT: TREND_PCT, INVESTORS: INVESTORS,
-      mmdd: mmdd, lineSpec: lineSpec }
+      mmdd: mmdd, lineSpec: lineSpec, turnoverStats: turnoverStats, turnoverSpec: turnoverSpec }
   };
 })(window);
 

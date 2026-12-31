@@ -53,6 +53,9 @@ def _save(market, data):
             os.unlink(name)
 
 
+TURNOVER_BACKFILL_DAYS = 480  # 거래대금 한 번 채우기 범위(달력일): 300거래일 + 20일 평균용 여유
+
+
 def _stamp(now):
     return now.isoformat()
 
@@ -68,6 +71,10 @@ def _refresh(market, fetch_range):
             datetime.strptime(rows[-1]['date'], '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
     else:
         start = (now - timedelta(days=1100)).strftime('%Y-%m-%d')
+    # 거래대금(turnover)을 저장하기 전에 쌓인 확정 봉에 한 번만 채운다. 확정 가격·거래량은 바꾸지 않는다.
+    fill = bool(rows) and not data.get('turnoverBackfill')
+    if fill:
+        start = min(start, (now - timedelta(days=TURNOVER_BACKFILL_DAYS)).strftime('%Y-%m-%d'))
     data['lastAttempt'] = time.time()
     data['lastAttemptAt'] = _stamp(now)
     try:
@@ -86,11 +93,16 @@ def _refresh(market, fetch_range):
         for row in fresh:
             if not start <= row['date'] <= today:
                 continue
+            saved = merged.get(row['date'])
+            if fill and saved and saved.get('confirmed'):
+                if row.get('turnover') is not None:
+                    merged[row['date']] = dict(saved, turnover=row['turnover'])
+                continue
             point = dict(row, source='kis', collectedAt=_stamp(collected), confirmed=row['date'] < today)
             merged[row['date']] = point
         data['rows'] = [merged[key] for key in sorted(merged)][-900:]
         data.update(lastSuccessAt=_stamp(collected), lastSuccess=time.time(), lastError=None,
-                    backfillComplete=True)
+                    backfillComplete=True, turnoverBackfill=True)
     except Exception as exc:
         logger.warning('KIS %s history refresh failed: %s', market, exc)
         data['lastError'] = str(exc)
@@ -117,7 +129,7 @@ def get(market, fetch_range):
         job = _jobs.get(market)
         refreshing = bool(job and not job.done())
         retry_at = data.get('lastAttempt', 0) + 60
-        due = now - data.get('lastSuccess', 0) >= ttl
+        due = now - data.get('lastSuccess', 0) >= ttl or bool(data.get('rows') and not data.get('turnoverBackfill'))
         if not refreshing and due and now >= retry_at:
             _jobs[market] = _pool.submit(_refresh, market, fetch_range)
             refreshing = True

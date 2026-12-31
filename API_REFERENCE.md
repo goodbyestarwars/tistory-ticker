@@ -262,6 +262,7 @@ GAS `getStrategyScanResult`와 필드 projection이 같다. 파일 mtime별 JSON
 | 응답 JSON 구조 | `data = {"market","unit":"억원","source","foreignBasis","asOf":"ISO8601"\|null,"latestDate":"YYYY-MM-DD"\|null,"provisional":bool,"count","requestedDays","from","to","rows":[{"date","individual","foreign","institution","indexClose":number\|null}, ...],"gross":{"supported":false,"reason"}}` |
 | 데이터 단위 | `individual`·`foreign`·`institution`: **억원**(순매수, 부호 있음, KIS 응답의 백만원을 100으로 나눔). `foreign`은 **등록 외국인**(`frgn_reg_ntby_pbmn`) 기준. `indexClose`: 업종지수 종가(포인트, 모르면 `null`) |
 | 거래일 규칙 | 행은 **거래일만** 있다(주말·휴장일은 행이 없고 0으로 채우지 않음). 세 값이 모두 0인 행은 거래일 자료가 아니라 제외하고, 같은 날짜는 한 행만 둔다. 확보된 기간이 요청 `days`보다 짧으면 `count`로 알 수 있다 |
+| 거래대금(2026-12-31) | 행마다 `turnover`(억원, 없으면 `null`)와 최상위 `turnover={"unit","provisional","source"}`. KIS 업종 일봉 `acml_tr_pbmn`(백만원)을 `index_daily_history.py`가 함께 저장한 값이다. `turnover.provisional`은 마감 10분 뒤까지 `true`(장중 누적) |
 | `provisional` | 최신 행이 오늘(KST)이고 18:30 이전이면 `true`(장중 누적 또는 마감 직후 잠정치) |
 | 세 주체의 합 | 개인+외국인(등록)+기관은 0이 아니다. 2026-10-11 운영 VM 실측(10-06·10-07·10-08 코스피): `prsn + frgn_reg + orgn + etc_corp(기타법인) + frgn_nreg(비등록 외국인) = 0`이 세 날 모두 성립했고 기타법인이 하루 수천억~1조 원 규모로 나머지를 메운다. 그래서 화면은 세 주체 합이 0이 아닌 이유를 기타법인 등으로 안내한다(기타법인은 이 API 응답에 포함하지 않음) |
 | 총매수·총매도 | **원자료에 없다.** KIS 시장별 투자자매매동향(일별, `FHPTJ04040000`)은 순매수(수량·대금)와 업종지수만 준다. 그래서 `gross.supported=false`이며 순매수에서 거꾸로 계산하지 않는다. 총액 원자료(공식 소스)가 확인되면 `gross`를 채우는 방식으로 확장한다 |

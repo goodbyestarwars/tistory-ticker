@@ -54,8 +54,10 @@ from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 
 import db_schema
+import index_daily_history
 import kis_client
 import kiwoom_client
+import market_clock
 
 logger = logging.getLogger('investor_trend')
 
@@ -239,6 +241,12 @@ def _iso_date(d):
     return '%s-%s-%s' % (d[:4], d[4:6], d[6:8])
 
 
+def load_turnover(market_db):
+    """시장 전체 거래대금(억원). index_daily_history가 저장한 KIS 업종 일봉만 읽는다(실시간 호출 없음)."""
+    return {r['date']: r['turnover'] for r in index_daily_history.peek(market_db).get('rows') or []
+            if r.get('date') and r.get('turnover')}
+
+
 def get_history(market=DEFAULT_MARKET, days=260, now=None):
     """/investor-trend/history - DB에 쌓인 일별 순매수(억원)와 지수 종가를 날짜 오름차순으로 돌려준다(실시간 호출 없음).
     거래가 없는 날은 행 자체가 없고(0원으로 채우지 않음), 확보된 기간만큼만 내려가며 요청 일수보다 적으면 count 로 알 수 있다."""
@@ -265,6 +273,10 @@ def get_history(market=DEFAULT_MARKET, days=260, now=None):
     latest = clean[-1]['date'] if clean else None
     as_of = max((r['updated_at'] for r in clean if r.get('updated_at')), default=None)
     # 당일 행은 장중 누적치이거나 마감 직후 잠정치일 수 있다(투자자별 수치는 마감 뒤에도 조금 고쳐질 수 있음).
+    turnover = load_turnover(market_cfg['db'])
+    today = now.strftime('%Y%m%d')
+    turnover_open = bool(latest == today and
+                         now.hour * 60 + now.minute < market_clock.kr_session_minutes(now.date())[1] + 10)
     provisional = bool(latest == now.strftime('%Y%m%d') and now.hour * 60 + now.minute < 18 * 60 + 30)
     return {
         'market': market_cfg['label'], 'unit': '억원', 'source': 'KIS 시장별 투자자매매동향(일별) FHPTJ04040000',
@@ -276,7 +288,11 @@ def get_history(market=DEFAULT_MARKET, days=260, now=None):
             'date': _iso_date(r['date']),
             'individual': round(r['ind'], 1), 'foreign': round(r['frgn'], 1), 'institution': round(r['orgn'], 1),
             'indexClose': round(r['index'], 2) if r.get('index') else None,
+            'turnover': turnover.get(_iso_date(r['date'])),
         } for r in clean],
+        # 거래대금은 마감 10분 뒤까지 장중 누적으로 본다(하루 전체 평균과 비교하지 않는다).
+        'turnover': {'unit': '억원', 'provisional': turnover_open,
+                     'source': 'KIS 국내업종 기간별시세(일봉) FHKUP03500100'},
         'gross': {'supported': False, 'reason': _HISTORY_NOTE_GROSS},
     }
 
