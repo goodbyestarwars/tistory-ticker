@@ -17,7 +17,7 @@ import pattern_detect as pd
 
 VERSION = 'shape-selection-v1'
 GROUPS = ('liveFlow', 'trendBreakout', 'bottomFormation', 'pullbackRebreak', 'longTermQuality', 'leaderPullback',
-          'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback', 'convergeTurn')
+          'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback', 'convergeTurn', 'summitRest')
 # 2026-11-20 독립 메뉴 leaderPullback(주도주 조용한 눌림)은 추가 키다. 이전 스냅샷에 없으면 빈 목록으로 채워 다른 메뉴를 막지 않는다.
 # 2026-12-02 sideBreakout(역배열 끝 옆배열 장대 돌파)·upMarketLeader(상승장 강한 종목)도 추가 키다.
 # 2026-12-12 oversoldRebound(낙폭과대 반등, 단타 관찰)도 추가 키다.
@@ -26,13 +26,14 @@ GROUPS = ('liveFlow', 'trendBreakout', 'bottomFormation', 'pullbackRebreak', 'lo
 # 2026-12-29 surgePullback(급등 후 20일선 눌림, 중장기)도 추가 키다. 사용자 지시로 PAPER_KEYS(모의 기록)와 매도 추적에는 넣지 않는다.
 # 2026-12-26 bottomTurn(바닥 반전, 스윙, 자동매매 탭)도 추가 키다.
 # 2026-12-29 convergeTurn(바닥 수렴 전환, 중장기)도 추가 키다. 모의 기록·매도 추적에는 넣지 않는다.
+# 2026-12-31 summitRest(정상 앞 숨고르기, 중장기)도 추가 키다. 거래가 붙은 날(summitRest)과 대기(summitRestWait)를 다른 추적 키로 쌓고, 매도 추적은 앞의 것만 집계한다.
 OPTIONAL_GROUPS = ('leaderPullback', 'sideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak',
-                   'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback', 'convergeTurn')
+                   'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback', 'convergeTurn', 'summitRest')
 TRACK_PREFIX = 'pattern:shape:'
 BENCHMARKS = ('KOSPI', 'KOSDAQ')
 EDGE_PREFIX = 'pattern:edge:'
 EDGE_KEYS = ('surgeNextDay', 'gapVolumeClose', 'rsHighResidual', 'quietLeaderPullback', 'timeLagAccumulation',
-             'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback', 'convergeTurn')
+             'revSideBreakout', 'upMarketLeader', 'oversoldRebound', 'maRebreak', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn', 'surgePullback', 'convergeTurn', 'summitRest', 'summitRestWait')
 # 2026-12-24 사용자 지시("모의기록 쌓아"): 새 검색기 4개는 신호를 빠짐없이 쌓는다. 화면 목록은 60건에서 잘리고, 추적기는 같은 종목이
 # 추적 중(최대 20일)이면 건너뛰어 3일짜리 매매가 끝난 뒤의 재신호가 빠졌다. 보유 중 재신호는 exit_plan.summarize가 매매로 세지 않는다.
 PAPER_KEYS = ('oversoldRebound', 'sectorRebound', 'sectorTurn', 'fanLeader', 'bottomTurn')
@@ -177,7 +178,7 @@ def load_benchmarks(conn, basis):
     return out if len(out) == len(BENCHMARKS) else {}
 
 
-# 바닥 수렴 전환은 거래가 마르는 자리라 20일 평균 거래대금 10억원부터 본다. 다른 검색기와 순위 계산은 30억원 그대로다.
+# 바닥 수렴 전환과 정상 앞 숨고르기는 거래가 마르는 자리라 20일 평균 거래대금 10억원부터 본다. 다른 검색기와 순위 계산은 30억원 그대로다.
 CONVERGE_MIN_VALUE = 1_000_000_000
 
 
@@ -327,6 +328,9 @@ def refresh():
                                  # 2026-12-26 바닥 반전 매도 기준(exit-bt1) 실제 추적.
                                  'bottomTurn': exit_plan.track_summary(conn, EDGE_PREFIX + 'bottomTurn',
                                                                        rules=exit_plan.BOTTOM_RULES, current='exit-bt1'),
+                                 # 2026-12-31 정상 앞 숨고르기 매도 기준(exit-sm1) 실제 추적. 대기 종목은 세지 않는다.
+                                 'summitRest': exit_plan.track_summary(conn, EDGE_PREFIX + 'summitRest',
+                                                                       rules=exit_plan.SUMMIT_RULES, current='exit-sm1'),
                                  # 2026-12-23 3종 검색기 매도 기준 실제 추적(각자 자기 규칙 하나만 집계).
                                  **{key: exit_plan.track_summary(conn, EDGE_PREFIX + key, rules={rule: exit_plan.THREE_RULES[rule]}, current=rule)
                                     for key, rule in (('sectorRebound', 'exit-sr1'), ('sectorTurn', 'exit-st1'), ('fanLeader', 'exit-fl1'))}}
