@@ -1110,6 +1110,7 @@ html.dark #pattern-scan .ps-state-badge[data-state="research"],html.dark #patter
 @media(min-width:761px) and (max-width:999px) { #pattern-scan .ps-state-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } #pattern-scan .ps-state-actions { grid-column:1/-1; } }
 /* 매수후보 카드(2026-11-19): 이름 옆 큰 종가·등락 칩, 쉬운 설명 목록, 바닥~저항 위치 막대 */
 #pattern-scan .ps-state-row.ps-pick { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin:0 0 12px; padding:16px 18px; background:var(--ui-surface,#FFFFFF); border:1px solid var(--ui-border,#ECE8E1); border-radius:var(--ui-radius-card,14px); box-shadow:var(--soft-raised,none); }
+#pattern-scan .ps-state-row.ps-pick[hidden] { display:none; }
 #pattern-scan .ps-pick-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; }
 #pattern-scan .ps-pick-head .ps-state-stock strong { font-size:17px; }
 #pattern-scan .ps-pick-head .ps-state-stock small { color:var(--ui-muted,#656A75); }

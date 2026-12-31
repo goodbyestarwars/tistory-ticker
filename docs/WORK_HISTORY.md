@@ -3,6 +3,11 @@
 - `js/skin-main.js` `NineStoryCharts` 추가(글에 박힌 색을 화면에서만 바꿈), `css/briefing-post.css`, `css/learn-cards.css`. 글 작성 양식·스킬·UI 가이드에 규칙 저장.
 - 검증: 실제 글 6편(1327·1320·1321·1319·1313·1311)과 채권 이야기를 PC로, 1320·1327은 375px·다크로도 확인. `test/test_story_mono_charts.js` 추가. 배포: master → Pages.
 
+## 2027-01-01 하락 채널 돌파: 윗선을 넘은 종목만 표시, 일품 구분
+- 목적: 사용자 지적(KT·이노션·한국카본·오스코텍 등 윗선을 넘지 않은 종목이 후보에 섞임). 넘은 종목만 후보로, 몸통 절반 이상이 윗선 위면 일품으로 맨 위.
+- 변경: `js/auto-wave.js`(channelGrade), `js/chart-core.js`(버전), `js/pattern-scan.js`, `js/scanner-terminal.js`, `css/pattern-scan.css`, `scripts/cloud-vm/`(shape_scan.js·channel_trigger.js·owner_alerts.py), 시험, 대장·연구 문서. 대기 종목은 숨겨 두고 장중에 넘었을 때만 표시.
+- 검증: 관련 시험, 12-30 일봉 전후 비교(다른 검색기 결과 같음, 후보 40 → 3), PC·모바일 밝은·어두운 화면. 일품 5년 709건 -0.1%·승률 46%로 우위 없음. 배포: master → Pages·VM. 미완료: 장중 표시·알림은 2027-01-04 확인. 주문 변경 없음.
+
 ## 2027-01-01 대동여지도 지구본 다시 적용
 - 목적: 사용자 지시("대동여지도는 냅둬야지, 버튼만 말한 거였어"). 직전 롤백에서 지구본까지 되돌린 것을 바로잡음.
 - 변경: PR #2272의 지도 관련 7개 파일만 복원. 버튼은 롤백한 상태(2026-12-24 흰 알약) 유지. 배포: master → Pages.
