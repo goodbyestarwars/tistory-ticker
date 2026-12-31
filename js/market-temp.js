@@ -5456,8 +5456,8 @@
     same: '지수 등락과 보통 종목 체감이 비슷합니다.'
   };
 
-  // 검색기 화면 메뉴(js/pattern-scan.js SCANNER_GROUPS)+ 자동매매 탭의 부챗살 주도주·바닥 반전. 2026-12-24 새 검색기 4개로 교체.
-  var SCAN_MENUS_ = [['sectorRebound', '업종 급락 반등'], ['oversoldRebound', '낙폭과대 반등'], ['sectorTurn', '급락 전환'], ['fanLeader', '부챗살 주도주'], ['bottomTurn', '바닥 반전']];
+  // 검색기 화면 메뉴(js/pattern-scan.js SCANNER_GROUPS)+ 자동매매 탭의 부챗살 주도주·바닥 반전. 2026-12-24 새 검색기 4개로 교체. 2026-12-31 급락 전환은 업종 급락 반등에 합쳐 뺐다.
+  var SCAN_MENUS_ = [['sectorRebound', '업종 급락 반등'], ['oversoldRebound', '낙폭과대 반등'], ['fanLeader', '부챗살 주도주'], ['bottomTurn', '바닥 반전']];
   function buildCloseOverview_(overview, historical) {
     overview = overview || {};
     var market = overview.market || {}, markets = market.markets || {};

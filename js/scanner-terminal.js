@@ -80,7 +80,7 @@
     grid.innerHTML = '<nav class="st-pane-tabs" aria-label="화면 전환"><button type="button" data-st-pane-btn="list" class="active" aria-pressed="true">목록</button><button type="button" data-st-pane-btn="book" aria-pressed="false">호가</button><button type="button" data-st-pane-btn="chart" aria-pressed="false">차트</button></nav>'
       + '<section class="st-col st-left" aria-label="검색 결과"><div class="st-intraday-notice" id="stNotice" hidden></div><div class="st-summary" id="stSummary"></div></section>'
       + '<section class="st-col st-mid" aria-label="실시간 호가와 최근 체결"><div class="st-col-title">호가 · 최근 체결</div><div class="st-book-empty" id="stBookEmpty">목록에서 종목을 선택하면 호가창과 최근 체결이 표시됩니다.</div><div id="order-book" class="st-book" hidden></div></section>'
-      + '<section class="st-col st-right" aria-label="차트와 포착 근거"><div class="st-col-title">차트 · 포착 근거</div><div class="st-stock-head" id="stStockHead"></div><div class="st-evidence" id="stEvidence"></div><div class="st-detail-empty" id="stDetailEmpty">종목을 선택하면 일봉 차트와 검색기 포착 근거가 표시됩니다.</div></section>';
+      + '<section class="st-col st-right" aria-label="차트와 포착 근거"><div class="st-col-title">차트 · 포착 근거</div><div class="st-stock-head" id="stStockHead"></div><div class="st-evening" id="stEvening" hidden></div><div class="st-evidence" id="stEvidence"></div><div class="st-detail-empty" id="stDetailEmpty">종목을 선택하면 일봉 차트와 검색기 포착 근거가 표시됩니다.</div></section>';
     rule.insertAdjacentElement('afterend', grid);
     grid.querySelector('.st-left').appendChild(list);
     grid.querySelector('.st-right').insertBefore(detail, grid.querySelector('#stEvidence'));   // 차트가 먼저, 근거는 그 아래
@@ -389,6 +389,7 @@
     if (state.selected && !byCode[state.selected]) {       // 검색기·구간을 바꿔 선택 종목이 목록에서 빠지면 오른쪽·가운데 칸도 비운다(남은 종목 정보가 새 목록의 것으로 보이지 않게).
       state.selected = null;
       state.host.querySelector('#stEvidence').innerHTML = state.host.querySelector('#stStockHead').innerHTML = '';
+      clearEvening();
       state.host.querySelector('#order-book').hidden = true;
       state.host.querySelector('.st-mid > .st-col-title').textContent = '호가 · 최근 체결';
       var be = state.host.querySelector('#stBookEmpty');
@@ -470,6 +471,7 @@
     state.selected = String(detail.code);
     var row = T().rows().filter(function (r) { return r.code === state.selected; })[0] || { code: state.selected, name: detail.name || '', members: [], lines: [], reasons: [] };
     renderEvidence(row, detail);
+    renderEvening(row, detail.tab || T().state().tab);
     showBook(row);
     annotate();
     if (isNarrow() && !state.picking) setPane(state.wantPane || 'chart');
@@ -492,7 +494,79 @@
       + (x && x.buy ? cell('저녁에 걸 가격', won(x.buy) + ' · 종가 ' + x.buyPct + '%') : '')
       + (x && x.support ? cell('지지선', won(x.stop) + ' · 종가가 아래면 매도') : x && x.floor ? cell('바닥선', won(x.stop) + ' · 종가가 아래면 매도<br>+' + x.trailArm + '% 넘으면 고점 -' + x.trailPct + '%에 매도') : x ? cell('예상 손절 · 익절', won(x.stop) + ' · ' + (x.take ? won(x.take) : '최고가 -' + x.trailPct + '%') + (x.after ? '<br>' + esc(x.after) : '')) : row.hasPlan ? '' : cell('틀렸다고 볼 가격', level > 0 ? won(level) : '미확인'))
       + '</dl><ul class="st-ev-lines">' + (lines.length ? lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') : '<li>저장된 선정 이유가 없습니다.</li>') + '</ul>'
-      + '<p class="st-ev-note">' + (x && x.support ? '지지선은 최근 20일 저점보다 1% 아래 가격입니다. 저점이 높아지면 함께 올라가고 내려가지는 않습니다' : x && x.floor && (detail.tab || T().state().tab) === 'summitRest' ? '바닥선은 신호일까지 20거래일의 가장 낮은 가격입니다. 대기 종목은 거래가 붙은 날의 값으로 다시 정해집니다' : x && x.floor ? '바닥선은 좁아지는 동안의 저점들을 이은 선의 신호일 가격이며 그대로 둡니다' : x ? '예상 가격은 기준일 종가' + (x.buy ? '에서 3% 낮은 매수가' : '') + '로 계산했습니다. 실제로는 산 가격에 비율을 적용하세요' : row.hasPlan ? '손절·익절 비율은 실제 산 가격에 적용합니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
+      + '<p class="st-ev-note">' + (x && x.support ? '지지선은 최근 20일 저점보다 1% 아래 가격입니다. 저점이 높아지면 함께 올라가고 내려가지는 않습니다' : x && x.floor && (detail.tab || T().state().tab) === 'summitRest' ? '바닥선은 신호일까지 20거래일의 가장 낮은 가격입니다. 대기 종목은 거래가 붙은 날의 값으로 다시 정해집니다' : x && x.floor ? '바닥선은 좁아지는 동안의 저점들을 이은 선의 신호일 가격이며 그대로 둡니다' : x ? '예상 가격은 기준일 종가' + (x.buy ? '에서 ' + (-x.buyPct) + '% 낮은 매수가' : '') + '로 계산했습니다. 실제로는 산 가격에 비율을 적용하세요' : row.hasPlan ? '손절·익절 비율은 실제 산 가격에 적용합니다' : esc(cls.detail)) + '. 검색 결과는 후보이며 주문 신호가 아닙니다.</p>';
+  }
+  /* ───────── 저녁 검색기: 그날 분봉과 지정가 ─────────
+   * 2026-12-31 사용자 지적("어디가 눌림인지 모르겠어, 일봉차트라서 그런가"): 저녁 눌림은 하루 안의 움직임이라 일봉에는 보이지 않는다.
+   * 분봉은 기존 /ohlc-minute(KRX), 체결 여부는 서버 기록(eveningTrack, KRX+NXT 합산)만 쓴다. 화면이 체결을 따로 판정하지 않는다. */
+  function clearEvening() {
+    var box = state.host && state.host.querySelector('#stEvening');
+    state.eveningSeq = (state.eveningSeq || 0) + 1;
+    if (state.eveningChart) { try { state.eveningChart.remove(); } catch (e) { /* 이미 지워진 화면 */ } state.eveningChart = null; }
+    if (box) { box.hidden = true; box.innerHTML = ''; }
+    return box;
+  }
+  function eveningTrack(tab, code, date) {
+    var s = T().state().scanData, t = s && s.eveningTrack && s.eveningTrack[tab];
+    return (t && t.recent || []).filter(function (r) { return String(r.code) === String(code) && r.date === date; })[0] || null;
+  }
+  function eveningBars(rows, date) {
+    return (rows || []).filter(function (r) { return r && r.date === date && r.time >= '09:00' && r.time < '20:00' && num(r.low) > 0; })
+      .map(function (r) { return { date: Date.parse(r.date + 'T' + r.time + ':00Z') / 1000, time: r.time, open: r.open, high: r.high, low: r.low, close: r.close }; });
+  }
+  function eveningStatus(track, limit) {
+    var won = function (v) { return Number(v).toLocaleString('ko-KR') + '원'; }, at = track && track.buyTime ? String(track.buyTime).replace(/^(\d{2})(\d{2})$/, '$1:$2') : '';
+    if (track && track.buy) return '저녁 ' + at + '에 ' + won(track.buy) + ' 체결' + (track.state === 'closed' && num(track.pct) != null ? ' · 결과 ' + fmtPct(track.pct, 2, true) : '');
+    if (track && track.state === 'unfilled') return won(limit) + '까지 내려오지 않아 미체결 · 사지 않은 종목입니다';
+    if (track && track.state === 'unknown') return '체결 확인 불가' + (track.reason ? ' · ' + track.reason : '');
+    return won(limit) + '에 걸고 기다리는 종목 · 체결 여부는 20:05 이후 확인됩니다';
+  }
+  function renderEvening(row, tab) {
+    var box = clearEvening(), seq = state.eveningSeq, date = String(row.date || '').slice(0, 10), x = row.levels;
+    if (!box || (tab !== 'themeRotation' && tab !== 'eveningDip') || !x || !x.buy || !date) return;
+    var track = eveningTrack(tab, row.code, date), limit = track && num(track.limit) || x.buy, day = shortDate(date);
+    box.hidden = false;
+    box.innerHTML = '<h4 class="st-ev-title">' + esc(day) + ' 5분봉 · 저녁 지정가</h4><p class="st-evening-state">' + esc(eveningStatus(track, limit)) + '</p>'
+      + '<div class="st-evening-chart" role="img" aria-label="' + esc(day + ' 5분봉과 지정가 ' + limit.toLocaleString('ko-KR') + '원') + '"></div>'
+      + '<p class="st-ev-note">눌림은 15:40~20:00에 점선까지 내려오는 움직임입니다. 분봉은 KRX, 체결 여부는 KRX와 NXT를 합쳐 확인합니다.</p>';
+    var chartBox = box.querySelector('.st-evening-chart');
+    Promise.all([global.PatternScan.fetchJson('https://goodbyestar.cloud/ohlc-minute/' + encodeURIComponent(row.code) + '?tic_scope=5'), global.NineUI.loadChartLibrary(), global.PatternScan.loadChartCore()]).then(function (got) {
+      if (seq !== state.eveningSeq || !chartBox.isConnected) return;
+      var bars = eveningBars(got[0] && got[0].data ? got[0].data : got[0], date);
+      if (!bars.length) throw new Error('분봉 없음');
+      drawEvening(chartBox, bars, got[1], { limit: limit, close: track && num(track.close) || row.price, track: track });
+    }).catch(function () {
+      if (seq === state.eveningSeq && chartBox.isConnected) { chartBox.classList.add('is-empty'); chartBox.textContent = '그날 분봉을 받지 못했습니다. 지정가와 체결 여부만 확인하세요.'; }
+    });
+  }
+  function drawEvening(host, bars, LWC, info) {
+    var ui = global.NineUI, chart = LWC.createChart(host, { autoSize: true, height: 240, localization: { priceFormatter: function (v) { return Math.round(v).toLocaleString('ko-KR'); } }, timeScale: { timeVisible: true, secondsVisible: false } });
+    state.eveningChart = chart;
+    ui.onChartColors(chart, function () {
+      var line = ui.chartTone('line');
+      chart.applyOptions({ layout: { background: { color: 'transparent' }, textColor: ui.chartTone('sub'), attributionLogo: false }, grid: { vertLines: { color: line }, horzLines: { color: line } }, rightPriceScale: { borderColor: line }, timeScale: { borderColor: line } });
+    });
+    var series = global.NineChartCore.addCandles(chart, LWC, bars);
+    // 지정가가 그날 가격 범위 밖이어도 점선이 화면에 들어오게 한다.
+    series.applyOptions({ lastValueVisible: false, priceLineVisible: false, autoscaleInfoProvider: function (base) { var r = base(); if (r && r.priceRange) r.priceRange.minValue = Math.min(r.priceRange.minValue, info.limit * .995); return r; } });
+    var level = function (price, key, title, style) {
+      if (!(price > 0)) return;
+      var line = series.createPriceLine({ price: price, color: ui.chartTone(key), lineWidth: 1, lineStyle: style, axisLabelVisible: true, title: title });
+      ui.onChartColors(chart, function () { line.applyOptions({ color: ui.chartTone(key) }); });
+    };
+    level(info.close, 'sub', '종가', LWC.LineStyle.Dotted);
+    level(info.limit, 'up', '지정가', LWC.LineStyle.Dashed);
+    var marks = [], evening = bars.filter(function (b) { return b.time >= '15:40'; })[0], at = info.track && info.track.buy && info.track.buyTime;
+    if (evening) marks.push({ time: evening.date, position: 'aboveBar', shape: 'circle', tone: 'sub', text: '저녁 시작' });
+    if (at) {
+      var hhmm = String(at).replace(/^(\d{2})(\d{2})$/, '$1:$2'), hit = bars.filter(function (b) { return b.time <= hhmm; }).pop();
+      if (hit) marks.push({ time: hit.date, position: 'belowBar', shape: 'arrowUp', tone: 'up', text: '체결' });
+    }
+    if (marks.length && LWC.createSeriesMarkers) {
+      var drawn = LWC.createSeriesMarkers(series, []);
+      ui.onChartColors(chart, function () { drawn.setMarkers(marks.map(function (m) { return { time: m.time, position: m.position, shape: m.shape, color: ui.chartTone(m.tone), text: m.text }; })); });
+    }
+    chart.timeScale().setVisibleLogicalRange({ from: -2, to: bars.length + Math.round(bars.length * .22) });   // 오른쪽을 비워 늦은 저녁 체결이 가격 이름표에 가리지 않게 한다.
   }
   function sourceName(key) {
     if (key === 'ninepayLive') return '9Pay 장중 A/B';
@@ -564,6 +638,6 @@
       : { key: 'pending', text: '요건 미충족 · 승격 대기', basis: '끝난 매매 ' + fmtInt(best.closed) + '/' + req.minClosed + '건 · PF ' + (best.pf == null ? '미집계' : best.pf) + '/' + req.minPf + ' · 1건 평균 ' + fmtPct(best.avgPct, 2, true) + '/+' + req.minAvgPct + '%'
         + (strategy.backtest && strategy.backtest.note ? ' · 5년 백테스트: ' + strategy.backtest.note : '') };
   }
-  global.ScannerTerminal = { start: start, classify: classify, promotion: promotion, _state: state };
+  global.ScannerTerminal = { start: start, classify: classify, promotion: promotion, eveningBars: eveningBars, eveningStatus: eveningStatus, _state: state };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })(window);

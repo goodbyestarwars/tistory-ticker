@@ -103,6 +103,21 @@ const BREAKOUT_NOTE={revSideBreakout:'매도 기준: 손절 -3%(종가 확인) �
 // exit-v3(2026-12-09 사용자 승인): 손절만 종가 판정(종가 -10% 이하 → 다음 시가가 손절선 아래면 매도). exit_plan.py RULES['exit-v3']와 같다.
 const EXIT_PLAN={version:'exit-v3',stopLossPct:-10,stopBasis:'close',stopRule:'종가 -10% 아래 마감 뒤 다음 날 시가가 회복 못하면 매도',takeProfit:'+10% 도달 뒤 종가가 60일선 아래면 다음 거래일 시가 매도',
   maxHoldDays:250,marketRest:'매수 당일 장중 KOSPI 하락폭이 최근 20거래일 평균 등락폭 이상이면 그날 신규 매수 쉬기(60일선은 참고)',observationOnly:true};
+// 2026-12-31 사용자 지시: 며칠 연속 걸린 낙폭과대 종목의 첫 포착일과, 첫 신호대로 샀을 때(exit-or1) 이미 끝났는지를 함께 싣는다. 표시용이며 후보 수·추적 기록은 바꾸지 않는다.
+// 같은 날 손절·익절이 모두 닿으면 손절로 본다(exit_plan.py와 같다). 신호 당일이면 day=1.
+const RUN_MAX=30;
+function oversoldRun(daily){
+  const last=daily.length-1;let first=last;
+  while(last-first<RUN_MAX && AW.oversoldReboundOf(daily.slice(0,first)).hit)first--;
+  const run={firstDate:daily[first].date,day:last-first+1,state:'open'},entry=first<last?Number(daily[first+1].open):0;
+  if(!(entry>0))return run;
+  const stop=entry*(1+OVERSOLD_EXIT_PLAN.stopLossPct/100),take=entry*1.2,hold=OVERSOLD_EXIT_PLAN.maxHoldDays;
+  for(let i=first+1;i<=Math.min(last,first+hold);i++){
+    const state=Number(daily[i].low)<=stop?'stop':Number(daily[i].high)>=take?'take':i===first+hold?'expired':'';
+    if(state)return Object.assign(run,{state,exitDate:daily[i].date});
+  }
+  return run;
+}
 const QUIET={top:.7,noisy:.3,leader:.85};
 // 시간차 매집 E 조건(연구와 같은 날짜별 백분위): volUp 상위20%·box60 하위40%·drift60<10%·dry10 하위30%·sm60 상위30%.
 const ACCUM={volUp:.8,box:.4,drift:.10,dry:.3,sm:.7};
@@ -239,7 +254,7 @@ const RESMOM_TOP=.4;
    const ovr=AW.oversoldReboundOf(daily).hit;
    if(ovr){
      const key='oversoldRebound',row=edgeRow(stock,daily,key,getRs()),detail=row.patternDetail;
-     Object.assign(detail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'trigger',status:'SHAPE_PROMOTED',oversold:ovr,strong:ovr.strong,
+     Object.assign(detail,{edgeOnly:false,promotedEdge:true,listKind:'primary',stage:'trigger',status:'SHAPE_PROMOTED',oversold:ovr,strong:ovr.strong,signalRun:oversoldRun(daily),
        exitPlan:OVERSOLD_EXIT_PLAN,horizonNote:'다음 날 시가 매수 · 손절 -10% · 익절 +20% · 최대 3거래일',
        interpretation:'낙폭과대 반등'+(ovr.strong?' · 강화':'')+' · 단타 후보(주문 신호 아님)'});
      detail.reasons=[EDGE[key].note,'RSI '+ovr.rsi14.toFixed(1)+' · 5일 '+ovr.ret5Pct.toFixed(1)+'% · 40일 채널 하루 '+ovr.channelSlopePct.toFixed(2)+'%'+(ovr.strong?' (강화)':''),

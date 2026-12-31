@@ -131,6 +131,14 @@ html.dark #pattern-scan.st-terminal :is(.st-legend, .st-auto-legend) dt { color:
 /* 오른쪽: 포착 근거 + 차트 */
 #pattern-scan.st-terminal :is(.st-evidence, .st-stock-head):empty, #pattern-scan.st-terminal .st-right.has-stock > .st-col-title { display: none; }
 #pattern-scan.st-terminal .st-evidence { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ui-border, #ECE8E1); }
+/* 2026-12-31 저녁 검색기의 그날 분봉, 연속 포착 안내 */
+#pattern-scan.st-terminal .st-evening { margin: 0 0 16px; padding: 0 0 14px; border-bottom: 1px solid var(--ui-border, #ECE8E1); }
+#pattern-scan.st-terminal .st-evening[hidden] { display: none; }
+#pattern-scan.st-terminal .st-evening-state { margin: 0 0 8px; font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--ui-text, var(--nc-ink, #273332)); word-break: keep-all; }
+#pattern-scan.st-terminal .st-evening-chart { height: 240px; }
+#pattern-scan.st-terminal .st-evening-chart.is-empty { height: auto; padding: 14px 0; font-size: 13px; color: var(--ui-muted, #656A75); }
+#pattern-scan.st-terminal .st-list .ps-pick-run { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--ui-text, var(--nc-ink, #273332)); word-break: keep-all; }
+#pattern-scan.st-terminal .st-list .ps-past-title { margin: 20px 0 6px; }
 #pattern-scan.st-terminal .st-ev-title { margin: 0 0 8px; font: 700 14px/1.4 var(--font-body, inherit); }
 /* 차트를 먼저 보이고 검증 기록·범례·주석은 차트 아래로 내린다(순서만 바꾸고 기능은 그대로). */
 #pattern-scan.st-terminal .st-right #psDetail { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
