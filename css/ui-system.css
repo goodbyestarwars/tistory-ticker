@@ -475,9 +475,11 @@ html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {backgrou
    재질은 css/liquid-glass.css의 --pb-glass*·--pb-lens* 토큰 한 벌이고, 색은 관리자 색상 설정과 이어진 --pb-cap·--pb-on·--pb-key를 그대로 섞는다.
    흐림(backdrop-filter)은 내용 위에 떠 있는 버튼(4번)에만 쓴다. 표·차트 위 버튼까지 흐리면 느려지고 흰 카드 위에서는 보이지 않는다.
    이전 모양: 2026-12-24 사용자 지시("모든 버튼을 첨부파일로" → "흰색으로, 테두리는 안 보일 정도로 얇게").
-   탭 묶음은 흰 홈 안에서 고른 칸만 덮개가 되고, 켜기/끄기는 스위치, 실행 버튼은 홈에 꽉 찬 덮개다.
+   탭 묶음(1번)은 유리로 바꾸지 않는다(2027-01-01 사용자 지시 "첫 번째 박스만, 나머지는 기존 유지"): 흰 홈 안에서 고른 칸만 흰 덮개(--pb-cap-up)가 되고, 켜기/끄기는 스위치, 실행 버튼은 홈에 꽉 찬 덮개다.
    선택 상태는 기존 .active·aria-pressed·aria-selected·:checked만 읽는다(버튼 동작·값·마크업은 그대로).
    그림자는 2026-12-05 제거 규칙(np.np.flat)의 예외라 같은 레이어에 둔다. 새 버튼은 아래 목록에 클래스만 더한다. 안내: docs/UI_GUIDE.md '공통 버튼'. */
+:root { --pb-cap-up: inset 0 0 0 1px rgba(0, 0, 0, .15), 0 1px 4px rgba(0, 0, 0, .14); }
+html.dark { --pb-cap-up: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 1px 4px rgba(0, 0, 0, .5); }
 @layer np.np.flat {
   /* 1. 탭·기간 묶음: 고른 칸이 홈과 같은 높이라 바깥 테두리와 겹친다(2026-12-24 사용자 지시 "안에 들어 있는 느낌 없애고").
      가로로 밀리는 묶음(overflow)에서도 겹치도록 홈 테두리는 border 대신 안쪽 그림자로 그린다. */
@@ -486,14 +488,14 @@ html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {backgrou
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .mt-market-filter, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
     .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) {
     padding: 0 !important; gap: 4px !important; border: 0 !important; border-radius: 22px !important;
-    background: var(--pb-well) !important; box-shadow: var(--pb-track) !important;
+    background: var(--pb-well) !important; box-shadow: inset 0 0 0 1px var(--pb-rim) !important;
   }
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .mt-market-filter, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
     .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) > :is(button, a) {
     min-width: 40px !important; min-height: 40px !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: var(--pb-mute) !important; box-shadow: none !important;
-    transition: color .15s ease, scale .32s var(--pb-spring) !important;
+    transition: color .15s ease !important; scale: none !important;
   }
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
@@ -503,7 +505,7 @@ html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {backgrou
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .mt-market-filter, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
     .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) > :is(button, a):is(.active, .is-active, .on, .is-on, [aria-selected="true"], [aria-pressed="true"]) {
-    background: var(--pb-glass) !important; color: var(--pb-ink) !important; font-weight: 700 !important; box-shadow: var(--pb-lens) !important;
+    background: var(--pb-cap) !important; color: var(--pb-ink) !important; font-weight: 700 !important; box-shadow: var(--pb-cap-up) !important;
   }
 
   html body :is(.mn-cloud-periods, .mn-cloud-groups, .st-kind) { width: fit-content !important; max-width: 100% !important; }
@@ -653,8 +655,6 @@ html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {backgrou
     --pb-glass: var(--pb-sheen), linear-gradient(var(--pb-float), var(--pb-float));
     -webkit-backdrop-filter: var(--pb-blur) !important; backdrop-filter: var(--pb-blur) !important;
   }
-
-  html body .mtab-bar { background: var(--pb-bar) !important; }
 
   /* 5. 누르면 유리가 살짝 눌렸다 돌아온다. scale 속성이라 화살표 버튼의 위치용 transform을 건드리지 않는다. */
   @media (prefers-reduced-motion: no-preference) {

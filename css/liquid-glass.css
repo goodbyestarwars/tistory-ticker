@@ -122,7 +122,6 @@ html.dark {
 :root, html.dark, body:not([id]), .navbar, .sidebar-left, .mtab-bar, .mtab-drawer, .global-watchlist-drawer, .global-watchlist-toggle {
   --pb-face: color-mix(in srgb, var(--pb-cap) 72%, transparent);
   --pb-float: color-mix(in srgb, var(--pb-cap) 45%, transparent);
-  --pb-bar: color-mix(in srgb, var(--pb-well) 86%, transparent);
   --pb-glass: var(--pb-sheen), linear-gradient(var(--pb-face), var(--pb-face));
   --pb-glass-hi: var(--pb-sheen), linear-gradient(var(--pb-cap-hi), var(--pb-cap-hi));
   --pb-glass-on: var(--pb-sheen-on), linear-gradient(var(--pb-on), var(--pb-on));
@@ -161,11 +160,11 @@ html.dark {
 }
 /* 투명도 줄이기: 비침·흐림만 끄고 반사광과 렌즈 가장자리는 남긴다(Windows '투명 효과' 끔도 여기에 해당한다). */
 @media (prefers-reduced-transparency: reduce) {
-  :root, html.dark, body:not([id]), .navbar, .sidebar-left, .mtab-bar, .mtab-drawer, .global-watchlist-drawer, .global-watchlist-toggle { --pb-face: var(--pb-cap); --pb-float: var(--pb-cap); --pb-bar: var(--pb-well); --pb-blur: none; }
+  :root, html.dark, body:not([id]), .navbar, .sidebar-left, .mtab-bar, .mtab-drawer, .global-watchlist-drawer, .global-watchlist-toggle { --pb-face: var(--pb-cap); --pb-float: var(--pb-cap); --pb-blur: none; }
 }
 @media (prefers-contrast: more), (forced-colors: active), print {
   :root, html.dark, body:not([id]), .navbar, .sidebar-left, .mtab-bar, .mtab-drawer, .global-watchlist-drawer, .global-watchlist-toggle {
-    --pb-face: var(--pb-cap); --pb-float: var(--pb-cap); --pb-bar: var(--pb-well); --pb-sheen: linear-gradient(transparent, transparent); --pb-sheen-on: linear-gradient(transparent, transparent); --pb-blur: none;
+    --pb-face: var(--pb-cap); --pb-float: var(--pb-cap); --pb-sheen: linear-gradient(transparent, transparent); --pb-sheen-on: linear-gradient(transparent, transparent); --pb-blur: none;
     --pb-lens: inset 0 0 0 1px var(--pb-rim); --pb-lens-in: inset 0 0 0 2px var(--pb-rim); --pb-track: inset 0 0 0 1px var(--pb-rim);
   }
 }
