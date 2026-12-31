@@ -181,9 +181,10 @@
   /* 시장 거래대금(억원): 마감된 마지막 거래일을 직전 20거래일 평균과 비교한다. 장중 누적은 하루 전체와 비교하지 않는다.
      평소의 90~110%는 '평소 수준', 그 아래는 '한산', 위는 '활발'이다. 거래 규모 표시일 뿐 매매 신호가 아니다. */
   var TURNOVER_AVG_DAYS = 20;
-  /* 거래가 마른 날을 가르는 선(억원). 코스피 10조는 사용자 기준, 코스닥 5조는 2025-09~2026-12 실제 320거래일 분포의 하위 6%(최저 4.5조)로 정했다. */
-  var TURNOVER_REF = { kospi: 100000, kosdaq: 50000 };
-  var TURNOVER_COLOR = { kospi: 'rgb(var(--ibd-ink))', kosdaq: '#d08a1e' };   // 투자자 색(빨강·파랑·초록)과 겹치지 않게
+  /* 기준선(억원). 지수가 하루 +1% 안팎(+0.5~1.5%) 오른 날의 최근 60거래일 거래대금 중앙값(2026-12-30 계산: 코스피 15.1조, 코스닥 6.2조)을 조 단위로 맞췄다.
+     내린 날의 거래대금도 비슷해서 이 선은 거래 규모만 가른다. */
+  var TURNOVER_REF = { kospi: 150000, kosdaq: 60000 };
+  var TURNOVER_TONE = { up: 'var(--num-up, #C8372D)', down: 'var(--num-down, #1261C4)' };
   function turnoverRefText(key) { return TURNOVER_REF[key] / 10000 + '조'; }
   function turnoverStats(rows, open) {
     var pts = (open ? rows.slice(0, -1) : rows).filter(function (r) { return Number(r.turnover) > 0; });
@@ -194,22 +195,17 @@
     return { last: last.turnover, date: last.date, avg: avg, pct: pct, state: pct == null ? null : pct < 90 ? '한산' : pct > 110 ? '활발' : '평소 수준' };
   }
 
-  /* 코스피·코스닥을 같은 축의 선으로 겹친다. book = { kospi: { rows, open }, kosdaq: { rows, open } }.
-     장중 누적은 하루치가 아니라 선이 꺾여 보이므로 빼고 문장으로만 알린다. */
-  function turnoverSpec(book, n) {
-    var by = {}, days = {};
-    MARKETS.forEach(function (m) {
-      var b = book[m.key] || { rows: [] }; by[m.key] = {};
-      (b.open ? b.rows.slice(0, -1) : b.rows).forEach(function (r) { if (Number(r.turnover) > 0) { by[m.key][r.date] = r.turnover; days[r.date] = 1; } });
-    });
-    var dates = Object.keys(days).sort().slice(-n);
-    var shown = MARKETS.filter(function (m) { return dates.some(function (d) { return by[m.key][d] != null; }); });
+  /* 시장 하나의 거래대금 선. 기준선 이상은 빨강, 미만은 파랑. 장중 누적은 하루치가 아니라 선이 꺾여 보이므로 빼고 문장으로만 알린다. */
+  function turnoverSpec(key, book, n) {
+    var label = MARKETS.filter(function (m) { return m.key === key; })[0].label, ref = TURNOVER_REF[key];
+    var rows = (book.open ? book.rows.slice(0, -1) : book.rows).filter(function (r) { return Number(r.turnover) > 0; }).slice(-n);
     return {
-      type: 'lines', dates: dates,
-      series: shown.map(function (m) { return { key: m.key, label: m.label, color: TURNOVER_COLOR[m.key], values: dates.map(function (d) { return by[m.key][d] == null ? null : by[m.key][d]; }) }; }),
+      type: 'lines', dates: rows.map(function (r) { return r.date; }),
+      series: rows.length ? [{ key: key, label: label, color: TURNOVER_TONE.up, split: { value: ref, up: TURNOVER_TONE.up, down: TURNOVER_TONE.down },
+        values: rows.map(function (r) { return Number(r.turnover); }) }] : [],
       fmt: function (v) { return fmtEok(v); }, axisFmt: global.IndicatorBoard.util.fmtEokAxis, zero: true,
-      refLines: shown.map(function (m) { return { value: TURNOVER_REF[m.key], label: m.label + ' ' + turnoverRefText(m.key), start: true, below: m.key === 'kosdaq' }; }),
-      ariaLabel: '코스피·코스닥 거래대금 추이', emptyText: '거래대금 자료를 아직 받지 못했습니다.'
+      refLines: [{ value: ref, label: '기준 ' + turnoverRefText(key), start: true }],
+      ariaLabel: label + ' 거래대금 추이', emptyText: '거래대금 자료를 아직 받지 못했습니다.'
     };
   }
 
@@ -269,7 +265,7 @@
       + '<table class="ifl-table" data-if-cumtable><caption class="ibd-sr">투자자별 기간 누적 순매수</caption><thead><tr><th>투자자</th><th class="num">기간 누적 순매수</th><th class="num">최근 1일</th><th class="num">연속 일수</th></tr></thead><tbody></tbody></table>'
       + '<div class="ifl-note">' + esc(NOTE_NET) + '</div><div class="ifl-note" data-if-basis></div></section>'
       + '<section class="ifl-sec"><div class="mi-sub2-title">시장 거래대금</div>'
-      + '<div class="ifl-cap" data-if-turncap></div><div data-if-turnover></div>'
+      + '<div class="ifl-cap" data-if-turncap></div><div class="ifl-pair">' + MARKETS.map(function (m) { return '<div><div class="ifl-minih">' + esc(m.label) + '</div><div data-if-turnover="' + m.key + '"></div></div>'; }).join('') + '</div>'
       + '<table class="ifl-table" data-if-turntable><caption class="ibd-sr">시장 거래대금 비교</caption><thead><tr><th>시장</th><th class="num">거래대금</th><th class="num">직전 20일 평균</th><th class="num">평소 대비</th></tr></thead><tbody></tbody></table>'
       + '<div class="ifl-note">평소의 90~110%는 평소 수준, 그 아래는 한산, 위는 활발로 적습니다. 거래가 얼마나 활발한지만 보여 주며 오르고 내리는 방향이나 매수·매도 신호가 아닙니다.</div></section>'
       + '<section class="ifl-sec ifl-summary"><div class="mi-sub2-title">투자자별 순매수 요약</div><div data-if-summary></div></section>'
@@ -278,7 +274,7 @@
     function q(sel) { return root.querySelector(sel); }
     charts.lines = IB.createChart(q('[data-if-lines]'), { height: 240, emptyText: '선택한 기간의 자료가 없습니다.' });
 
-    charts.turnover = IB.createChart(q('[data-if-turnover]'), { height: 200, emptyText: '거래대금 자료를 아직 받지 못했습니다.' });
+    MARKETS.forEach(function (m) { charts['turnover-' + m.key] = IB.createChart(q('[data-if-turnover="' + m.key + '"]'), { height: 180, emptyText: '거래대금 자료를 아직 받지 못했습니다.' }); });
 
     function rowsOf() { var d = state.data[state.market]; return d && d.rows ? d.rows : []; }
 
@@ -342,12 +338,12 @@
         var now = state.sameTime && state.sameTime[m.key.toUpperCase()];
         if (now && now.status === 'ok' && now.index100 != null) live.push(m.label + ' ' + fmtEok(now.current / 1e8) + '(최근 5거래일 같은 시각의 ' + Math.round(now.index100) + '%, ' + String(now.asOf).slice(11, 16) + ')');
       });
-      charts.turnover.update(turnoverSpec(book, periodOf(state.period).n));
-      q('[data-if-turncap]').textContent = '정규시장에서 하루 동안 사고판 금액입니다. 점선은 거래가 마른 날을 가르는 선으로, 코스피 ' + turnoverRefText('kospi') + '·코스닥 ' + turnoverRefText('kosdaq') + '입니다.'
+      MARKETS.forEach(function (m) { charts['turnover-' + m.key].update(turnoverSpec(m.key, book[m.key], periodOf(state.period).n)); });
+      q('[data-if-turncap]').textContent = '정규시장에서 하루 동안 사고판 금액입니다. 점선은 지수가 하루 1% 안팎 오른 날의 보통 거래대금으로, 코스피 ' + turnoverRefText('kospi') + '·코스닥 ' + turnoverRefText('kosdaq') + '입니다. 이 선 위는 빨간색, 아래는 파란색입니다.'
         + (anyOpen ? (live.length ? ' 오늘은 지금까지 ' + live.join(', ') + '입니다.' : ' 오늘 값은 마감 뒤에 더해집니다.') : '');
       q('[data-if-turntable] tbody').innerHTML = MARKETS.map(function (m) {
         var st = turnoverStats(book[m.key].rows, book[m.key].open);
-        return '<tr><th scope="row"><i class="ibd-swatch" style="background:' + TURNOVER_COLOR[m.key] + '"></i> ' + esc(m.label) + '<small> ' + esc(st.date ? mmdd(st.date) : '') + '</small></th><td class="num">' + esc(fmtEok(st.last))
+        return '<tr><th scope="row"><i class="ibd-swatch" style="background:' + (st.last == null ? 'transparent' : TURNOVER_TONE[st.last >= TURNOVER_REF[m.key] ? 'up' : 'down']) + '"></i> ' + esc(m.label) + '<small> ' + esc(st.date ? mmdd(st.date) : '') + '</small></th><td class="num">' + esc(fmtEok(st.last))
           + (st.last ? '<small> (' + turnoverRefText(m.key) + ' ' + (st.last >= TURNOVER_REF[m.key] ? '이상' : '미만') + ')</small>' : '') + '</td><td class="num">' + esc(fmtEok(st.avg))
           + '</td><td class="num">' + (st.pct == null ? '-' : st.pct + '%<small> (' + st.state + ')</small>') + '</td></tr>';
       }).join('');

@@ -1,0 +1,227 @@
+"""운영자 본인용 텔레그램 알림 문구: 시각·중복·결측·비공개(네트워크 호출 없음)."""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts/cloud-vm'))
+import access_policy
+import owner_alerts as O
+
+KST = timezone(timedelta(hours=9))
+A = {'code': '000001', 'name': '가나<전자>', 'qty': 10, 'avg': 1000, 'price': 1000}
+B = {'code': '000002', 'name': '다라', 'qty': 5, 'avg': None, 'price': 500}
+
+
+def at(text):
+    return datetime.strptime(text, '%Y-%m-%d %H:%M').replace(tzinfo=KST)
+
+
+def row(code, name='후보', chg=1.0):
+    return {'code': code, 'name': name, 'changeRate': chg}
+
+
+class Src:
+    def __init__(self):
+        self.day, self.groups, self.evening_doc = '2026-12-29', {}, {'dataDate': '2026-12-29', 'items': [], 'dip': {'items': []}}
+        self.chg, self.flow, self.items, self.filings, self.weak, self.fail = {'000001': 0.0}, {}, [], [], None, set()
+        self.received, self.turnover = '2026-12-30T20:09:00+09:00', 200000
+        self.stamp = 0
+
+    def control(self):
+        return {'snapshot': {'receivedAt': self.received, 'flags': {'manualStop': True}, 'account': {'holdings': [A], 'realized': -5000},
+                             'accounts': [{'label': '비밀계좌', 'holdings': [dict(A, qty=30, avg=2000), B, dict(B, code='000003', qty=0)]}]},
+                'activity': {'orders': [{'ts': '2026-12-30T09:01:00', 'side': 'BUY', 'code': '000009', 'name': '산것', 'qty': 3},
+                                        {'ts': '2026-12-29T09:01:00', 'side': 'BUY', 'code': '000008', 'name': '어제것', 'qty': 3}]}}
+
+    def scan_stamp(self):
+        self.stamp += 1
+        return self.stamp
+
+    def scan_cache(self):
+        groups = {k: [] for k, _ in O.SCANNERS if k not in O.EVENING}
+        return {'shapeSelection': {'dataDate': self.day, 'groups': dict(groups, **self.groups)}}
+
+    def evening(self):
+        return self.evening_doc
+
+    def quotes(self, codes, today):
+        if 'quotes' in self.fail:
+            raise OSError('x')
+        return {c: {'price': 1100, 'chg': v} for c, v in self.chg.items()}
+
+    def flows(self, codes, today):
+        return self.flow
+
+    def news(self, code, name):
+        return [dict(i) for i in self.items if i['stockCode'] == code]
+
+    def disclosures(self, codes, names_by_code):
+        return self.filings
+
+    def history(self, market):
+        rows = [{'date': '2026-12-%02d' % d, 'indexClose': 100, 'turnover': 100000, 'foreign': 1, 'institution': 1, 'individual': 1} for d in range(1, 30)]
+        return {'rows': rows + [{'date': '2026-12-30', 'indexClose': 98, 'turnover': self.turnover, 'foreign': -2446.4, 'institution': 5, 'individual': 7}]}
+
+    def events(self, now):
+        return [{'kstDate': '2026-12-30', 'symbol': '000001', 'title': '$가나 실적 발표'}, {'kstDate': '2026-12-30', 'symbol': '000777', 'title': '남의 일정'}]
+
+    def market_day(self):
+        return self.weak
+
+
+class OwnerAlertTests(unittest.TestCase):
+    def setUp(self):
+        self.src, self.state = Src(), O.load('없는 파일')
+        O._scan_memo.update(stamp=None, cache=None)
+
+    def run_at(self, text):
+        before = {a['key'] for a in self.state['alerts']}
+        self.state = O.step(self.state, at(text), self.src)
+        return [a for a in self.state['alerts'] if a['key'] not in before]
+
+    def test_morning_once_and_only_visible_scanners(self):
+        self.src.groups = {'fanLeader': [row('000001', '가나<전자>', 3.2)], 'liveFlow': [row('000555', '숨긴것')]}
+        self.assertEqual(self.run_at('2026-12-30 07:59'), [])
+        sent = self.run_at('2026-12-30 08:00')
+        self.assertEqual([a['key'] for a in sent], ['owner:morning:2026-12-30'])
+        text = sent[0]['text']
+        for want in ('부챗살 주도주</b> 1종목', '가나&lt;전자&gt;', '내 종목이 든 검색기', '가나 실적 발표', '없음: 업종 급락 반등'):
+            self.assertIn(want, text)
+        for bad in ('숨긴것', '남의 일정', '비밀계좌'):
+            self.assertNotIn(bad, text)
+        self.assertEqual(self.run_at('2026-12-30 08:01'), [])
+
+    def test_morning_says_unfinished_scan_instead_of_empty(self):
+        self.src.day = '2026-12-28'
+        text = self.run_at('2026-12-30 08:00')[0]['text']
+        self.assertIn('끝나지 않았습니다', text)
+        self.assertIn('자료 없음: 업종 급락 반등', text)
+
+    def test_holiday_has_no_market_alerts(self):
+        self.src.chg = {'000001': 12.0}
+        for hour in ('08:00', '10:00', '20:10'):
+            self.assertEqual(self.run_at('2027-01-01 ' + hour), [])
+
+    def test_move_steps_once_per_level_and_both_ways(self):
+        out = []
+        for minute, chg in ((1, 4.99), (2, 5.0), (3, 5.4), (4, 4.0), (5, 5.1), (6, 15.2), (7, 11.0), (9, -5.3), (11, -10.0)):
+            self.src.chg = {'000001': chg}
+            out += [a['key'].split(':')[-1] for a in self.run_at('2026-12-30 10:%02d' % minute) if ':move:' in a['key']]
+        self.assertEqual(out, ['up5', 'up15', 'down5', 'down10'])
+
+    def test_average_uses_all_accounts_and_unknown_cost_is_hidden(self):
+        held = O.holdings(self.src.control())
+        self.assertEqual((held['000001']['qty'], held['000001']['avg'], held['000002']['avg']), (40, 1750, None))
+        self.assertNotIn('000003', held)
+
+    def test_yesterdays_quote_is_ignored(self):
+        raws = [{'stk_cd': '000001', 'cur_prc': '-1000', 'flu_rt': '-9.0', 'dt': '20261229'}, {'stk_cd': '000002', 'cur_prc': '-900', 'flu_rt': '-6.0', 'dt': '20261230'}]
+        self.assertEqual(O.quotes(['000001', '000002'], '2026-12-30', lambda codes: raws), {'000002': {'price': 900, 'chg': -6.0}})
+
+    def test_newly_caught_only_new_names_and_not_on_first_sight(self):
+        self.src.groups = {'summitRest': [row('000010', '원래')]}
+        self.assertEqual(self.run_at('2026-12-30 07:00'), [])
+        self.assertTrue(self.run_at('2026-12-30 20:10'))
+        self.src.day, self.src.groups = '2026-12-30', {'summitRest': [row('000010', '원래'), row('000011', '새것')]}
+        sent = self.run_at('2026-12-30 21:45')
+        self.assertEqual([a['key'] for a in sent], ['owner:yes:night:2026-12-30'])
+        self.assertIn('새것', sent[0]['text'])
+        self.assertNotIn('원래', sent[0]['text'])
+        self.src.evening_doc = {'dataDate': '2026-12-30', 'items': [], 'dip': {'items': [row('000012', '저녁것')]}}
+        self.assertIn('저녁것', self.run_at('2026-12-30 21:50')[0]['text'])
+
+    def test_report(self):
+        self.src.evening_doc = {'dataDate': '2026-12-30', 'items': [row('000012', '저녁것')], 'dip': {'items': []}}
+        self.src.chg = {'000001': 2.0}
+        text = next(a['text'] for a in self.run_at('2026-12-30 20:10') if ':report:' in a['key'])
+        for want in ('거래대금 20.0조(기준 15조 이상)', '20일 평균의 200%', '외국인 −2,446억', '−2.00%', '저녁것' , '산것', '실현손익 −5,000원', '직접 중지', '다라</b> 오늘 시세 없음'):
+            self.assertIn(want, text)
+        self.assertNotIn('어제것', text)
+        self.assertEqual([a for a in self.run_at('2026-12-30 20:11') if ':report:' in a['key']], [])
+
+    def test_report_retries_after_failure_and_marks_missing_data(self):
+        self.src.fail.add('quotes')
+        self.assertEqual(self.run_at('2026-12-30 20:10'), [])
+        self.src.fail.clear()
+        self.src.received = '2026-12-30T15:00:00+09:00'
+        text = self.run_at('2026-12-30 20:12')[0]['text']
+        self.assertIn('확인 불가', text)
+        self.assertNotIn('주문 없음', text)
+
+    def flow_run(self, values, start=570):
+        out = []
+        for i, v in enumerate(values):
+            self.src.flow = {'000001': {'foreignNet': v, 'instNet': 0}}
+            minute = start + i * 6
+            out += [a for a in self.run_at('2026-12-30 %02d:%02d' % divmod(minute, 60)) if ':flow:' in a['key']]
+        return out
+
+    def test_flow_turn_needs_plus_first_and_two_minus(self):
+        self.assertEqual(self.flow_run([-5e6, -6e6, -7e6]), [])
+        sent = self.flow_run([5e6, -1e6, 2e6, -1e7, -2e7, -3e7], 600)
+        self.assertEqual(len(sent), 1)
+        self.assertIn('−220억', sent[0]['text'])       # 2천만 주 × 1,100원
+
+    def test_flow_limit_per_day(self):
+        self.assertEqual(len(self.flow_run([1, -1, -1] * 5)), O.FLOW_MAX_PER_DAY)
+
+    def article(self, title, when, code='000001', **extra):
+        return dict({'kind': 'news', 'relevance': 'direct', 'stockCode': code, 'title': title, 'link': 'https://n.example/a?x=1&y=2', 'pubDate': when}, **extra)
+
+    def test_news_after_start_links_title_and_dedupes_story(self):
+        self.src.items = [self.article('가나 예전 기사 제목이 길게 있다', '2026-12-30T08:00:00+0900')]
+        self.assertEqual([a for a in self.run_at('2026-12-30 09:00') if ':news:' in a['key']], [])
+        self.src.items += [self.article('가나, 대형 공급 계약 <체결> 소식 전해져', '2026-12-30T09:05:00+0900'),
+                           self.article('본문에만 나온 기사 제목입니다 길게', '2026-12-30T09:05:00+0900', relevance='body')]
+        sent = [a for a in self.run_at('2026-12-30 09:16') if ':news:' in a['key']]
+        self.assertEqual(len(sent), 1)
+        self.assertIn('<a href="https://n.example/a?x=1&amp;y=2">가나, 대형 공급 계약 &lt;체결&gt; 소식 전해져</a>', sent[0]['text'])
+        self.assertNotIn('본문에만', sent[0]['text'])
+        self.src.items.append(self.article('가나, 대형 공급 계약 <체결> 소식 전해져', '2026-12-30T09:20:00+0900', link='https://other.example/b'))
+        self.assertEqual([a for a in self.run_at('2026-12-30 09:32') if ':news:' in a['key']], [])
+
+    def test_filing_only_new_ones(self):
+        old = {'kind': 'disclosure', 'stockCode': '000001', 'title': '분기보서', 'link': 'https://d.example/1', 'pubDate': '20261230'}
+        self.src.filings = [old]
+        self.assertEqual([a for a in self.run_at('2026-12-30 09:00') if ':news:' in a['key']], [])
+        self.src.filings = [old, dict(old, title='단일판매 공급계약 체결', link='https://d.example/2')]
+        sent = [a for a in self.run_at('2026-12-30 09:16') if ':news:' in a['key']]
+        self.assertEqual(len(sent), 1)
+        self.assertIn('공시 <a href="https://d.example/2">', sent[0]['text'])
+        self.assertNotIn('분기보서', sent[0]['text'])
+
+    def test_weak_day_once(self):
+        self.src.weak = {'status': 'ok', 'weakDay': True, 'changePct': -2.4, 'thresholdPct': -1.9}
+        self.assertEqual(len([a for m in ('10:00', '10:05') for a in self.run_at('2026-12-30 ' + m) if ':weak:' in a['key']]), 1)
+
+    def test_one_source_failing_does_not_stop_others(self):
+        self.src.fail.add('quotes')
+        self.src.weak = {'status': 'ok', 'weakDay': True, 'changePct': -2.4, 'thresholdPct': -1.9}
+        self.assertTrue(any(':weak:' in a['key'] for a in self.run_at('2026-12-30 10:00')))
+
+    def test_state_survives_restart(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 's.json')
+            self.src.chg = {'000001': 6.0}
+            O.run_once(at('2026-12-30 10:00'), self.src, path)
+            O.run_once(at('2026-12-30 10:05'), self.src, path)
+            alerts = json.load(open(path, encoding='utf-8'))['alerts']
+        self.assertEqual(len([a for a in alerts if ':move:' in a['key']]), 1)
+
+    def test_private_route_and_state_file(self):
+        self.assertTrue(access_policy.is_restricted_path('/owner-alerts'))
+        self.assertFalse(access_policy.is_member_data_path('/owner-alerts'))
+        self.assertIn('owner_alerts_state.json', (ROOT / '.gitignore').read_text(encoding='utf-8'))
+
+    def test_turnover_line_matches_screen(self):
+        source = (ROOT / 'js/investor-flow.js').read_text(encoding='utf-8')
+        self.assertIn('TURNOVER_REF = { kospi: %d, kosdaq: %d }' % (O.TURNOVER_REF['KOSPI'], O.TURNOVER_REF['KOSDAQ']), source)
+
+
+if __name__ == '__main__':
+    unittest.main()

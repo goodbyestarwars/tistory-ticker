@@ -90,6 +90,8 @@ RESTRICTED_PREFIXES = (
     # 2026-12-30 보안: 검색기 신호·후보 종목이 상태 주소로 공개되던 것을 막는다(검색기 화면과 같은 관리자 전용).
     # /health/9pay는 자동매매 수신부의 HMAC 서명(main.py AGENT_SIGNED_READ_PATHS)도 받는다.
     '/health/realtime', '/health/scanner', '/health/9pay',
+    # 2027-01-01 운영자 본인용 텔레그램 알림(보유 종목 포함).
+    '/owner-alerts',
 )
 
 # 2026-12-11 사용자 지시: 증시온도·지수처럼 시장 전체 데이터는 허용목록 일반회원에게도 제공한다.

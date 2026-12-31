@@ -45,6 +45,24 @@ const wait = (ms = 20) => new Promise((r) => setTimeout(r, ms));
   assert.deepStrictEqual(m.calls.replace,[]); assert(!m.win.NineAccess.isAdmin());
   assert(m.win.NineAccess.allowsHref('/page/watchlist'));
   assert(!m.win.NineAccess.allowsHref('/page/pattern-scan'));
+  // 비회원 5분 맛보기: 비회원 입장 뒤 시장지표를 열 때만 시작하고, 판정은 서버 응답을 따른다.
+  const trialPolicy = (state, afterStart) => { let now = state; return async (url, init) => {
+    if (/access-trial$/.test(url)) { assert.strictEqual(init.method, 'POST'); now = afterStart; return { ok: true, json: async () => ({ data: { state: now, remainingSec: now === 'active' ? 300 : 0, minutes: 5 } }) }; }
+    const body = await (await policy(false)()).json();
+    body.data.trial = { screen: 'indicators', state: now, remainingSec: now === 'active' ? 300 : 0, minutes: 5 };
+    body.data.screens.indicators.allowed = now === 'active';
+    return { ok: true, json: async () => body };
+  }; };
+  const posts = (r) => r.calls.fetches.filter(([u]) => /access-trial$/.test(u)).length;
+  let t = boot('/page/kospi-futures', '', trialPolicy('available', 'active'), { nine_guest: '1' }); await wait();
+  assert.strictEqual(posts(t), 1); assert.deepStrictEqual(t.calls.replace, []); assert(t.win.NineAccess.allowsScreen('indicators'));
+  t = boot('/page/kospi-futures', '', trialPolicy('available', 'active')); await wait();
+  assert.strictEqual(posts(t), 0, '로그인 창이 덮인 첫 방문에서는 시간을 쓰지 않는다');
+  t = boot('/', '', trialPolicy('available', 'active'), { nine_guest: '1' }); await wait();
+  assert.strictEqual(posts(t), 0, '다른 화면에서는 시작하지 않는다');
+  assert(t.win.NineAccess.menuAllowsHref('/page/kospi-futures') && !t.win.NineAccess.allowsHref('/page/kospi-futures'), '메뉴에는 보이고 화면 허용은 아니다');
+  t = boot('/page/kospi-futures', '', trialPolicy('available', 'available'), { nine_guest: '1' }); await wait();
+  assert.deepStrictEqual(t.calls.replace, ['/guestbook'], '쿠키를 저장하지 못하면 열지 않는다');
   // 경로 → 화면
   const { win } = boot('/guestbook', '', policy(false));
   const s = win.NineAccess.screenOf;

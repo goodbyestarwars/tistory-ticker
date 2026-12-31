@@ -22,7 +22,7 @@
   var doc = global.document;
   var PUBLIC = ['guestbook', 'calendar', 'briefing', 'news', 'stories', 'indicators-crypto'];
   var GUEST_KEY = 'nine_guest'; // 비회원 입장 표시(탭 단위 sessionStorage). 인증 상태가 아니다.
-  var GUEST_HOME_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/guest-home.js?v=20261227-news-cards';
+  var GUEST_HOME_URL = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'js/guest-home.js?v=20270101-trial';
 
   /* ───── 경로 → 화면 키. 알 수 없는 경로(일반 글·기타 페이지)는 '' = 정책 대상 아님 ───── */
   function norm(path) {
@@ -91,6 +91,9 @@
   }
   function applyLabels(data) { if (global.NineLabels) global.NineLabels.set(data && data.labels); } // 관리자가 고친 메뉴 이름(js/skin-shell.js)
   function isAdmin() { return !!(current && current.isAdmin); }
+  /* 비회원 5분 맛보기(2027-01-01): 서버가 준 상태 {screen,state:'available'|'active'|'used',remainingSec,minutes}만 따른다. */
+  function trial() { return (current && !current.authenticated && current.trial) || null; }
+  function trialReady(key) { var t = trial(); return !!(t && t.screen === key && t.state === 'available'); }
 
   /* 메뉴 첫 그림용 임시 판정: 직전 방문에서 서버가 확인한 허용 화면을 기억해 둔다(깜빡임·탭 늦게 붙는 현상 방지).
      화면 접근 판정(allowsScreen·run·리다이렉트)에는 쓰지 않는다 - 서버 응답이 오면 곧바로 확정값으로 다시 그린다. */
@@ -107,7 +110,7 @@
   function menuAllowsScreen(key) {
     if (!key) return true;
     if (key === 'home') return true; // 관리자는 전체 대시보드, 그 외는 비회원 전용 홈(guest-home.js)
-    if (current) return allowsScreen(key);
+    if (current) return allowsScreen(key) || trialReady(key); // 맛보기를 시작할 수 있는 화면은 메뉴에 보인다
     if (key === '@admin') return false;
     if (cached && cached.a && Object.prototype.hasOwnProperty.call(cached.a, key)) return !!cached.a[key];
     return PUBLIC.indexOf(key) >= 0;
@@ -246,6 +249,67 @@
     global.location.replace(FALLBACK);
   }
 
+  var TRIAL_CSS = '.nine-trial{position:fixed;z-index:2147000000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;box-sizing:border-box;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border:1px solid #55585e;border-radius:999px;background:#1f2124;color:#fff;font:600 14px/1.4 var(--font-ui,"Pretendard Variable",system-ui,sans-serif);white-space:nowrap}'
+    + '.nine-trial b{color:inherit;font-variant-numeric:tabular-nums}'
+    + '.nine-trial button,.nine-trial-end button,.nine-trial-end a{box-sizing:border-box;min-height:44px;padding:0 18px;border:1px solid #fff;border-radius:999px;background:#fff;color:#1f2124;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}'
+    + '@media (max-width:720px){.nine-trial{bottom:calc(76px + env(safe-area-inset-bottom))}}'
+    + '.nine-trial-end{position:fixed;inset:0;z-index:2147000000;display:flex;align-items:center;justify-content:center;padding:20px;background:#1f2124;color:#fff;font:400 15px/1.7 var(--font-ui,"Pretendard Variable",system-ui,sans-serif);visibility:visible}'
+    + '.nine-trial-end section{max-width:440px;word-break:keep-all}.nine-trial-end h2{margin:0 0 10px;font-size:22px;font-weight:700;color:#fff}.nine-trial-end p{margin:0 0 22px;color:#d9dadd}'
+    + '.nine-trial-end div{display:flex;flex-wrap:wrap;gap:10px}.nine-trial-end a{background:transparent;color:#fff}';
+  function trialStyle() {
+    if (doc.getElementById('nine-trial-style')) return;
+    var s = doc.createElement('style'); s.id = 'nine-trial-style'; s.textContent = TRIAL_CSS;
+    (doc.head || doc.documentElement).appendChild(s);
+  }
+  function loginNow() { prepareGoogleLogin().then(function (url) { global.location.assign(url); }); }
+  function clock(sec) { return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
+  /* 남은 시간 표시. 0이 되면 새로 열어 서버 판정을 다시 받는다(자료 갱신 타이머도 함께 멈춘다). */
+  function showTrialBar(t) {
+    if (!doc.body) { doc.addEventListener('DOMContentLoaded', function () { showTrialBar(t); }, { once: true }); return; }
+    trialStyle();
+    var end = Date.now() + t.remainingSec * 1000;
+    var el = doc.createElement('div');
+    el.className = 'nine-trial';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'off');
+    el.innerHTML = '<span>맛보기 <b></b> 남음</span><button type="button">로그인</button>';
+    el.querySelector('button').addEventListener('click', loginNow);
+    var left = el.querySelector('b');
+    var timer = 0;
+    function tick() {
+      var sec = Math.ceil((end - Date.now()) / 1000);
+      if (sec <= 0) { clearInterval(timer); left.textContent = '0:00'; setTimeout(function () { global.location.reload(); }, 1000); return; }
+      left.textContent = clock(sec);
+    }
+    doc.body.appendChild(el);
+    timer = setInterval(tick, 1000);
+    tick();
+  }
+  /* 오늘 몫을 다 쓴 뒤 같은 화면을 열면 본문은 숨긴 채(access-pending) 안내만 보인다. */
+  function showTrialEnd(t) {
+    trialStyle();
+    doc.documentElement.classList.add('access-pending');
+    var el = doc.createElement('div');
+    el.className = 'nine-trial-end';
+    el.innerHTML = '<section role="dialog" aria-modal="true" aria-labelledby="nineTrialTitle"><h2 id="nineTrialTitle">오늘 맛보기 ' + Number(t.minutes) + '분이 끝났습니다</h2>'
+      + '<p>시장지표는 하루에 한 번 ' + Number(t.minutes) + '분 동안 볼 수 있습니다. 등록된 회원 계정으로 로그인하면 계속 볼 수 있습니다.</p>'
+      + '<div><button type="button">로그인</button><a href="/">홈으로</a></div></section>';
+    el.querySelector('button').addEventListener('click', loginNow);
+    doc.documentElement.appendChild(el);
+    el.querySelector('button').focus();
+  }
+  /* 비회원으로 들어온 사람이 시장지표를 열 때만 시작한다. 첫 화면(로그인 창)이 덮인 동안에는 시간을 쓰지 않는다. */
+  function startTrial() {
+    if (!trialReady(startScreen) || !isGuest() || global.self !== global.top) return Promise.resolve();
+    return global.fetch(API + '/access-trial', { method: 'POST', credentials: 'include', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('trial ' + r.status); return r.json(); })
+      .then(function (body) {
+        if (body && body.data && body.data.state === 'used') { current.trial = Object.assign({}, current.trial, body.data); return; }
+        return fetchPolicy().then(function (data) { current = data; });
+      })
+      .catch(function () { /* 시작하지 못하면 기존처럼 공개 화면으로 보낸다 */ });
+  }
+
   function applyClasses() {
     var root = doc.documentElement;
     root.classList.remove('access-pending');
@@ -312,7 +376,7 @@
     if (!landingTag) landingTag = doc.getElementById('nine-access-landing-js');
     if (!landingTag) {
       landingTag = doc.createElement('script');
-      landingTag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-landing.js?v=20261126-safari-session';
+      landingTag.src = 'https://goodbyestarwars.github.io/tistory-ticker/js/access-landing.js?v=20270101-trial';
       (doc.head || doc.documentElement).appendChild(landingTag);
     }
     landingTag.addEventListener('load', function () { if (global.NineLanding) fn(global.NineLanding); });
@@ -410,6 +474,7 @@
       if (returnedFromLogin) loginError = '로그인 상태를 확인하는 서버에 연결하지 못했습니다. 다시 로그인해 주세요.';
     });
   })
+    .then(startTrial)
     .then(function () {
       applyClasses();
       if (current) cacheWrite(current); else { try { global.localStorage.removeItem(CACHE_KEY); } catch (e) { /* 차단 */ } }
@@ -440,7 +505,11 @@
         // 관리자가 아니면 홈은 항상 비회원 전용 홈(공개 콘텐츠)이다. 입장 전 비로그인은 그 위에 로그인 창(랜딩)이 덮이고,
         // [비회원 로그인]을 누르면 대화방을 거치지 않고 그 자리에서 랜딩만 닫힌다.
         mountGuestHome();
-      } else if (!allowsScreen(startScreen)) { redirectFallback(); return; }
+      } else if (!allowsScreen(startScreen)) {
+        var ended = trial();
+        if (ended && ended.screen === startScreen && ended.state === 'used' && isGuest() && global.self === global.top) { showTrialEnd(ended); return; }
+        redirectFallback(); return;
+      } else if (trial() && trial().screen === startScreen && trial().state === 'active' && global.self === global.top) showTrialBar(trial());
       try { global.dispatchEvent(new CustomEvent('nineaccess:ready', { detail: { admin: isAdmin() } })); } catch (e) { /* 구형 */ }
     })
     .then(function () { readyResolve(current); });
@@ -458,6 +527,7 @@
     loginError: function () { return loginError; },
     isAdmin: isAdmin,
     isGuest: isGuest,
+    trial: trial,
     /* 비회원 입장: 인증 없이 공개 화면만. 인증된 사용자로 취급하지 않는다. */
     enterGuest: function () { clearRemembered(); setGuest(true); },
     isLimited: function () { return !allowsScreen('home'); },

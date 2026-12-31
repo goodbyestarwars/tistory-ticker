@@ -1,3 +1,11 @@
+## 2027-01-01 거래대금 기준 색 구분, 시장지표 5분 맛보기, 본인용 텔레그램 알림
+- 목적: 사용자 지시. 거래대금을 코스피·코스닥으로 나누고 기준선 위 빨강·아래 파랑, 비회원 시장지표 5분, 텔레그램 알림(우선 본인만). AI 한 줄 요약은 만들지 않기로 함.
+- 거래대금 기준: 지수가 +0.5~1.5% 오른 날의 거래대금 중앙값. 320거래일 전체 코스피 22.6조·코스닥 8.6조, 최근 60일(각 7일) 15.1조·6.2조. 최근 값으로 15조·6조를 정함. -1% 이하인 날도 17.0조·5.9조로 비슷해 방향은 구분하지 못함.
+- 맛보기: `scripts/cloud-vm/access_trial.py`(서명 쿠키, 하루 1회, 주소당 3회), `main.py`, `js/access-gate.js`·`access-landing.js`·`guest-home.js`. 기준은 `docs/policies/access.md`.
+- 알림: `scripts/cloud-vm/owner_alerts.py`가 문구를 만들고 Google VM 봇이 `/owner-alerts`를 서명해 읽어 보냄. 08:00 전날 검색기 현황, 조건에 새로 든 종목, 20:10 리포트, 내 종목 당일 등락 5% 단위, 뉴스·공시 제목(링크), 외국인+기관 순매수 +에서 - 전환, 하락일. 토큰은 옮기지 않음. 순매수는 장중 잠정 집계라 늦을 수 있음.
+- 검증: `test/test_access_trial.py`, `test/test_owner_alerts.py`, `test/test_access_gate.js`, `test/test_investor_flow.js`·`test_indicator_board.js`. 운영 자료로 12-30 문구를 계산해 확인. 전체 시험의 실패 목록을 변경 전과 비교.
+- 배포: master → Pages·VM. 미완료: 봇 쪽 수신 코드(비공개 저장소)는 병합 승인 대기라 그전에는 알림이 오지 않음. 장중 등락·순매수 전환은 2027-01-04 첫 거래일 확인.
+
 ## 2027-01-01 차트 이야기에 파라볼릭 SAR 추가
 - 목적: 사용자 지시("파라볼릭 SAR는 넣어").
 - 변경: `learn/chart-patterns.html` 보조지표 구간에 그림 2개(추세를 따라가는 점, 옆으로 갈 때 뒤집히는 점)와 지표 표 한 줄. 점은 가상 캔들에 실제 계산식(가속 0.02, 최대 0.2)을 적용한 위치. 단독 효과 없음(`docs/stock-search/studies/BOTTOM_INDICATOR_STUDY_2026-12-26.md`)도 함께 적음. `data/learn-search.js` 색인, `test/test_ui_ia.py`.
