@@ -5,6 +5,7 @@ The separate worker is necessary because the old MA-based swing model cannot
 express a confirmed low/high/retest sequence; auto-wave owns that calculation.
 """
 import json
+import re
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -13,6 +14,7 @@ from datetime import datetime, timezone, timedelta
 
 import daily_scan_cache
 import db_schema
+import index_daily_history
 import pattern_detect
 import scan_inputs
 import swing_model
@@ -71,6 +73,79 @@ def cloud_position(daily):
     return 'above' if close > cloud['top'] else 'below' if close < cloud['bottom'] else 'in'
 
 
+# 2026-12-31 '보는 시각' 필터. 매수 조건이 아니며 값이 모자라면 모두 None(자료 부족)이다.
+def chase_position(daily):
+    """종가가 20일선에서 ATR14의 몇 배 떨어졌는지: below(-1 미만)/near(1까지)/far(2까지)/over."""
+    rows = daily[-20:]
+    if len(rows) < 20 or not all(r.get('close') and r.get('high') and r.get('low') for r in rows):
+        return None
+    atr = pattern_detect.compute_atr(rows)
+    if not atr:
+        return None
+    gap = (rows[-1]['close'] - sum(r['close'] for r in rows) / 20) / atr
+    return 'below' if gap < -1 else 'near' if gap <= 1 else 'far' if gap <= 2 else 'over'
+
+
+def year_position(daily):
+    """최근 250봉 고가의 10% 안이면 high, 저가의 20% 안이면 low, 나머지는 mid."""
+    rows = daily[-250:]
+    if len(rows) < 250 or not all(r.get('close') and r.get('high') and r.get('low') for r in rows):
+        return None
+    close = rows[-1]['close']
+    if close >= max(r['high'] for r in rows) * .9:
+        return 'high'
+    return 'low' if close <= min(r['low'] for r in rows) * 1.2 else 'mid'
+
+
+def close_position(daily):
+    """마지막 봉의 고가~저가에서 종가 자리. 고가와 저가가 같으면 판정하지 않는다."""
+    row = daily[-1] if daily else {}
+    high, low, close = row.get('high'), row.get('low'), row.get('close')
+    if not high or not low or not close or high <= low:
+        return None
+    place = (close - low) / (high - low)
+    return 'upper' if place >= .7 else 'lower' if place <= .3 else 'mid'
+
+
+def index_changes(market, basis):
+    """소속 지수의 최근 20거래일 등락률 {날짜: (전일, 등락률)}. 기준일 봉이 없으면 빈 값."""
+    rows = [r for r in index_daily_history.peek(market).get('rows') or [] if r.get('date') and r['date'] <= basis and r.get('close')]
+    if len(rows) < 21 or rows[-1]['date'] != basis:
+        return {}
+    rows = rows[-21:]
+    return {b['date']: (a['date'], b['close'] / a['close'] - 1) for a, b in zip(rows, rows[1:])}
+
+
+def index_hold(daily, changes):
+    """지수가 내린 날의 종목 등락률 합 / 지수 등락률 합. 내린 날이 3일 미만이거나 날짜가 빠지면 None."""
+    down = {day: pair for day, pair in changes.items() if pair[1] < 0}
+    closes = {r['date']: r.get('close') for r in daily[-30:]}
+    if len(down) < 3 or not all(closes.get(day) and closes.get(before) for day, (before, _) in down.items()):
+        return None
+    ratio = sum(closes[day] / closes[before] - 1 for day, (before, _) in down.items()) / sum(change for _, change in down.values())
+    return 'held' if ratio <= .6 else 'same' if ratio <= 1.3 else 'weak'
+
+
+def flow_buyers(rows, daily):
+    """최근 5거래일 외국인·기관 순매수 합의 부호. 일봉과 5일 날짜가 모두 맞을 때만 판정한다(rows는 최신순)."""
+    days = [r['date'] for r in daily[-5:]][::-1]
+    if len(days) < 5 or [r.get('date') for r in rows[:5]] != days:
+        return None
+    if any(r.get(k) is None for r in rows[:5] for k in ('foreign_net', 'inst_net')):
+        return None
+    foreign, inst = (sum(r[k] for r in rows[:5]) > 0 for k in ('foreign_net', 'inst_net'))
+    return 'both' if foreign and inst else 'foreign' if foreign else 'inst' if inst else 'none'
+
+
+def load_markets(repo):
+    """종목 코드 → KOSPI/KOSDAQ. 저장소의 업종 지도(data/krics-map.js)를 읽는다."""
+    try:
+        text = (repo / 'data' / 'krics-map.js').read_text(encoding='utf-8')
+    except OSError:
+        return {}
+    return dict(re.findall(r'"([0-9A-Za-z]{6})":\{[^{}]*?"market":"(KOSPI|KOSDAQ)"', text))
+
+
 # 칸을 옮길지 정하는 데 앞선 10거래일의 판정이 더 필요하다(js/auto-wave.js SETTLE_LOOK).
 SETTLE_LOOK = 10
 
@@ -108,6 +183,11 @@ def refresh():
     # Read-only connection: this observation scan cannot migrate/write the DB.
     conn = sqlite3.connect('file:' + str(Path(db_schema.DB_FILE).resolve()) + '?mode=ro', uri=True)
     quotes = {}
+    here = Path(__file__).resolve().parent
+    repo = here if (here / 'scripts' / 'cloud-vm').is_dir() else here.parent.parent
+    markets = load_markets(repo)
+    changes = {market: index_changes(market, basis) for market in ('KOSPI', 'KOSDAQ')}
+    has_flow = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='investor_flow_daily'").fetchone())
     try:
         with tempfile.TemporaryDirectory(prefix='ninepay-chart-flow-') as tmp:
             incoming = Path(tmp) / 'daily.jsonl'
@@ -136,6 +216,11 @@ def refresh():
                                         maAlign=ma_align(stored) if fresh else None,
                                         ma224Touch=ma224_touch(stored) if fresh else None,
                                         cloudPos=cloud_position(stored) if fresh else None,
+                                        chasePos=chase_position(stored) if fresh else None,
+                                        yearPos=year_position(stored) if fresh else None,
+                                        closePos=close_position(stored) if fresh else None,
+                                        indexHold=index_hold(stored, changes.get(markets.get(code)) or {}) if fresh else None,
+                                        flow5=flow_buyers(db_schema.load_investor_flow_daily(conn, code, 5), stored) if fresh and has_flow else None,
                                         price=last.get('close'), volume=last.get('volume'), asOf=last.get('date'),
                                         tradingValue=last['close'] * last['volume'] if valid else None,
                                         changeRate=(last['close'] / previous - 1) * 100 if previous else None,
@@ -151,8 +236,6 @@ def refresh():
                                              big=big_labels(stored, quotes[code].get('bigWave')) if valid else [])) + '\n')
             if not coverage['universe']:
                 raise ValueError('No stored daily input; preserve snapshot')
-            here = Path(__file__).resolve().parent
-            repo = here if (here / 'scripts' / 'cloud-vm').is_dir() else here.parent.parent
             runner = repo / 'scripts' / 'cloud-vm' / 'chart_flow_scan.js'
             result = subprocess.run(['node', str(runner), str(incoming)], capture_output=True,
                                     text=True, encoding='utf-8', timeout=300, check=True)
