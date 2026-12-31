@@ -249,10 +249,7 @@ run_price_recap_cleanup_once() {
 # auto-wave.js는 VM 감시 경로 밖이라 FastAPI 재시작 없이 pull만 되므로 이 경로로 따로 반영한다.
 run_shape_selection_refresh_after_deploy() {
   local shape_rule_paths="scripts/cloud-vm/shape_scan.py scripts/cloud-vm/shape_scan.js scripts/cloud-vm/chart_flow_scan.py scripts/cloud-vm/chart_flow_scan.js js/auto-wave.js"
-  local kst_dow kst_hm
-  kst_dow="$(TZ=Asia/Seoul date +%u)"
-  kst_hm=$((10#$(TZ=Asia/Seoul date +%H%M)))
-  if [ "$kst_dow" -le 5 ] && [ "$kst_hm" -ge 800 ] && [ "$kst_hm" -lt 2000 ]; then
+  if api_deploy_window_protected; then
     return 0
   fi
   # shellcheck disable=SC2086  # 공백으로 나눈 경로 목록이라 일부러 따옴표를 뺀다
@@ -278,10 +275,7 @@ run_search_scan_refresh_after_deploy() {
   # 2026-09-14 사용자 지시("20:00시까지는 스캔 돌리지마"): 평일 장중(08:00~20:00 KST, NXT
   # 프리마켓~애프터마켓 마감)에 배포되면 재스캔을 건너뛴다. 20:00 뒤 정기 스캔 타이머
   # (daily_scan·strategy_scan)가 새 규칙으로 다시 돈다.
-  local kst_dow kst_hm
-  kst_dow="$(TZ=Asia/Seoul date +%u)"
-  kst_hm=$((10#$(TZ=Asia/Seoul date +%H%M)))
-  if [ "$kst_dow" -le 5 ] && [ "$kst_hm" -ge 800 ] && [ "$kst_hm" -lt 2000 ]; then
+  if api_deploy_window_protected; then
     echo "검색 스캔 갱신 건너뜀: 장중(평일 08:00~20:00 KST) - 20:00 이후 정기 스캔이 반영"
     return 0
   fi
@@ -369,11 +363,28 @@ POST_CHECK=skipped
 # 회사 소개·종목 스토리 정적 자료는 브라우저 전용이다. 격주 데이터 갱신으로 VM을 재시작하거나 스캔하지 않는다.
 VM_WATCH_PATHS="scripts/cloud-vm/ data/ :(exclude)data/world-map.js :(exclude)data/company-profiles.js :(exclude)data/chart-history/ :(exclude)data/stock-stories.js :(exclude)data/stories/ :(exclude)data/official-economic-calendar.js"
 
+# 2026-12-31 사용자 지시: 평일 휴장일에는 지킬 장이 없으므로 아래 보호를 풀어 준다.
+# 공통 market_calendar.is_kr_trading_day로만 판정한다. 파이썬 실행·모듈·날짜 오류나 달력에 없는 해는
+# "휴장일"을 출력하지 못하므로 거래일로 보고 보호를 유지한다.
+is_confirmed_kr_market_holiday() {
+  local today_kst answer
+  today_kst="$(TZ=Asia/Seoul date +%F)" || return 1
+  answer="$(PYTHONPATH="$APP_DIR" timeout 10 "$PYTHON" -c '
+import sys
+from datetime import datetime
+from market_calendar import is_kr_trading_day
+print("open" if is_kr_trading_day(datetime.strptime(sys.argv[1], "%Y-%m-%d")) else "holiday", end="")
+' "$today_kst" 2>/dev/null)" || return 1
+  [ "$answer" = "holiday" ]
+}
+
+# 배포·배포 후 재스캔이 함께 쓰는 보호 시간: 거래일 08:00~20:00 KST.
 api_deploy_window_protected() {
   local kst_dow kst_hm
   kst_dow="$(TZ=Asia/Seoul date +%u)"
   kst_hm=$((10#$(TZ=Asia/Seoul date +%H%M)))
-  [ "$kst_dow" -le 5 ] && [ "$kst_hm" -ge 800 ] && [ "$kst_hm" -lt 2000 ]
+  [ "$kst_dow" -le 5 ] && [ "$kst_hm" -ge 800 ] && [ "$kst_hm" -lt 2000 ] || return 1
+  ! is_confirmed_kr_market_holiday
 }
 
 # 2026-12-24: 거래량 폭발 뒤 눌림 매수 모의 기록(주문 없음). kiwoom-minutedaily가 그날 1분봉을 다 받은 뒤에만

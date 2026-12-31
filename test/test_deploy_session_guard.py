@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -25,7 +26,7 @@ def function(name):
 def test_pending_backend_keeps_sha_and_retries_after_session(tmp_path, day, hm, changed, crosses, expected):
     if not BASH or not Path(BASH).exists():
         pytest.skip('bash is unavailable')
-    script = function('api_deploy_window_protected') + function('deploy_pending_revision')
+    script = function('is_confirmed_kr_market_holiday') + function('api_deploy_window_protected') + function('deploy_pending_revision')
     script += f'''
 set -euo pipefail
 APP_DIR="$PWD"
@@ -56,6 +57,7 @@ cp() {{ printf 'copy\\n' >> calls; }}
 sudo() {{ printf 'restart\\n' >> calls; }}
 post_check() {{ printf 'check\\n' >> calls; }}
 run_search_scan_refresh_after_deploy() {{ printf 'rescan\\n' >> calls; }}
+run_shape_selection_refresh_after_deploy() {{ :; }}
 deploy_pending_revision
 '''
     result = subprocess.run([BASH, '-c', script], cwd=tmp_path, capture_output=True,
@@ -70,3 +72,67 @@ deploy_pending_revision
         assert calls == ['pull', 'copy', 'restart', 'check', 'rescan']
     else:
         assert calls == ['pull']
+
+
+def run_guard(tmp_path, body, day='2026-12-31', dow=4, hm='0900', calendar=True, python=None):
+    """실제 셸 함수를 실제 market_calendar.py와 함께 돌린다. date만 고정한다."""
+    if not BASH or not Path(BASH).exists():
+        pytest.skip('bash is unavailable')
+    if calendar:
+        shutil.copy(ROOT/'scripts/cloud-vm/market_calendar.py', tmp_path)
+    python = python or Path(sys.executable).as_posix()
+    script = function('is_confirmed_kr_market_holiday') + function('api_deploy_window_protected') + f'''
+set -euo pipefail
+APP_DIR=.
+PYTHON="{python}"
+date() {{
+  case "$*" in
+    +%u) printf {dow} ;;
+    +%H%M) printf '%s' "{hm}" ;;
+    +%F) printf '%s' "{day}" ;;
+    *) printf test-time ;;
+  esac
+}}
+''' + body
+    result = subprocess.run([BASH, '-c', script], cwd=tmp_path, capture_output=True,
+                            text=True, encoding='utf-8', timeout=30)
+    assert result.returncode == 0, result.stderr
+    return result.stdout
+
+
+GUARD = 'if api_deploy_window_protected; then echo protected; else echo open; fi\n'
+
+
+@pytest.mark.parametrize('day,dow,hm,expected', [
+    ('2026-12-31', 4, '0900', 'open'), ('2027-01-01', 5, '1500', 'open'),
+    ('2026-12-30', 3, '0900', 'protected'), ('2027-01-04', 1, '0800', 'protected'),
+    ('2027-01-04', 1, '2000', 'open'), ('2028-01-03', 1, '0900', 'protected')])
+def test_weekday_holiday_is_not_protected(tmp_path, day, dow, hm, expected):
+    assert run_guard(tmp_path, GUARD, day, dow, hm).strip() == expected
+
+
+@pytest.mark.parametrize('broken', [
+    dict(calendar=False), dict(python='./no-such-python'), dict(day='not-a-date')])
+def test_calendar_failure_keeps_protection(tmp_path, broken):
+    assert run_guard(tmp_path, GUARD, **broken).strip() == 'protected'
+
+
+@pytest.mark.parametrize('name', [
+    'run_shape_selection_refresh_after_deploy', 'run_search_scan_refresh_after_deploy'])
+@pytest.mark.parametrize('day,dow,runs', [('2026-12-31', 4, True), ('2026-12-30', 3, False)])
+def test_rescans_follow_the_same_guard(tmp_path, name, day, dow, runs):
+    body = function(name) + f'''
+LAST_DEPLOYED=old
+REMOTE=new
+SEARCH_SCAN_LOCK=scan.lock
+SEARCH_SCAN_LOG=scan.log
+id() {{ printf goodbyestarwars; }}
+git() {{ [ "$1" = cat-file ]; }}
+flock() {{ return 0; }}
+nice() {{ printf 'scan\\n' >> calls; }}
+disown() {{ :; }}
+{name}
+wait
+'''
+    run_guard(tmp_path, body, day, dow)
+    assert (tmp_path/'calls').exists() is runs
