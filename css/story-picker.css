@@ -18,8 +18,8 @@ body.learn-page .story-picker .sp-text { min-width: 0; }
 body.learn-page .story-picker .sp-text b { display: block; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--learn-ink); }
 body.learn-page .story-picker .sp-text small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; word-break: keep-all; color: var(--learn-sub); }
 body.learn-page .story-picker .sp-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-body.learn-page .story-picker .sp-topics button { min-height: 40px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: var(--pb-glass); box-shadow: var(--pb-lens); color: var(--pb-ink); font: 500 14px/1 var(--font-ui); white-space: nowrap; cursor: pointer; }
-body.learn-page .story-picker .sp-topics button[aria-pressed="true"] { background: var(--pb-glass-on); box-shadow: var(--pb-lens-in); font-weight: 700; }
+body.learn-page .story-picker .sp-topics button { min-height: 40px; margin: 0; padding: 0 16px; border: 1px solid var(--learn-line); border-radius: 999px; background: var(--learn-surface); color: var(--learn-ink); font: 500 14px/1 var(--font-ui); white-space: nowrap; cursor: pointer; }
+body.learn-page .story-picker .sp-topics button[aria-pressed="true"] { border-color: var(--learn-ink); background: var(--learn-ink); color: var(--learn-panel); }
 body.learn-page .story-picker .sp-group { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 body.learn-page .story-picker .sp-group[hidden] { display: none; }
 body.learn-page .story-picker .sp-group > h2 { margin: 22px 0 12px; padding: 0; border: 0; font: 700 17px/1.4 var(--font-serif); color: var(--learn-ink); }

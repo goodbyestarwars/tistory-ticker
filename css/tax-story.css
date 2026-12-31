@@ -1,9 +1,9 @@
 /* learn/tax-story.html의 연말정산 안내 창과 버튼. 색은 css/legal.css의 값을 따른다. */
 .tx-call { margin: 26px 0 0; padding: 20px 22px; border: 1px solid var(--learn-line); border-radius: 18px; background: var(--learn-head); }
 html body.learn-page .legal-wrap .tx-call.tx-call > h3 { margin: 0 0 6px; }
-.tx-open, .tx-actions :is(a, button) { min-height: 44px; padding: 10px 20px; box-sizing: border-box; border: 0; border-radius: 999px; box-shadow: var(--pb-lens); font: 600 15px/1.5 var(--font-serif); cursor: pointer; text-decoration: none; }
-.tx-open, html body.learn-page .tx-actions a { background: var(--pb-glass-key); color: var(--pb-key); }
-.tx-actions button { background: var(--pb-glass); color: var(--pb-ink); }
+.tx-open, .tx-actions :is(a, button) { min-height: 44px; padding: 10px 20px; box-sizing: border-box; border: 1px solid #1b2f5e; border-radius: 999px; font: 600 15px/1.5 var(--font-serif); cursor: pointer; text-decoration: none; }
+.tx-open, .tx-actions a { background: #1b2f5e; color: #fff; }
+.tx-actions button { background: none; color: inherit; border-color: #cbd5e6; }
 :is(.tx-open, .tx-actions a, .tx-actions button):focus-visible { outline: 2px solid #1261c4; outline-offset: 2px; }
 .tx-modal { width: min(460px, calc(100vw - 32px)); box-sizing: border-box; padding: 26px 28px; border: 1px solid var(--nc-line, #ECE8E1); border-radius: 22px; background: var(--nc-card, #FFFFFF); color: var(--nc-strong, #1C2827); font: 400 15.5px/1.75 var(--font-serif); word-break: keep-all; }
 .tx-modal::backdrop { background: rgba(15, 20, 32, .5); }
@@ -16,6 +16,8 @@ html body.learn-page .legal-wrap .tx-call.tx-call > h3 { margin: 0 0 6px; }
   .tx-modal { background: var(--nd-card, #161d2c); color: var(--nd-ink, #e8eef7); border-color: var(--nd-line, #2a3750); }
   .tx-modal h2 { color: #9acfff; }
   .tx-modal .tx-small { color: #a9c2e6; }
+  .tx-actions button { border-color: var(--nd-line, #34415b); }
+  .tx-open, .tx-actions a { background: #9acfff; border-color: #9acfff; color: #0f1420; }
 }
 /* 비교 상자가 하나뿐이면 반쪽을 비워 두지 않는다. */
 html body.learn-page .legal-wrap .learn-cases:has(> .learn-case:only-child) { grid-template-columns: minmax(0, 1fr); }
