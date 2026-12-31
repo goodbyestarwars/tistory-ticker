@@ -11,11 +11,13 @@
   news     07:00~22:00       내 종목 뉴스·공시 제목(링크). 장중 15분, 그 밖 1시간마다 한 메시지로
   flow     09:30~16:00       내 종목 외국인+기관 순매수가 플러스에서 마이너스로 바뀐 때
   market   09:00~15:30       코스피 하락일 판정(하루 한 번)
+  channel  09:00~15:30       하락 채널 돌파 대기 종목이 장중에 돌파 가격을 넘은 때(종목당 하루 한 번)
 """
 import html
 import json
 import logging
 import os
+import subprocess
 import threading
 from datetime import datetime, timedelta, timezone
 
@@ -32,6 +34,8 @@ KEEP_SEC = 12 * 3600          # 봇이 잠시 꺼져 있어도 이 시간 안의
 MOVE_STEP = 5
 FLOW_CONFIRM = 2              # 잠정 집계가 한 번 튄 것으로 알리지 않는다
 FLOW_MAX_PER_DAY = 2
+CHANNEL_CONFIRM = 2           # 한 번 스친 가격으로 알리지 않는다
+CHANNEL_PER_MESSAGE = 10
 NEWS_PER_MESSAGE = 3
 TURNOVER_REF = {'KOSPI': 150000, 'KOSDAQ': 60000}   # 억원. js/investor-flow.js TURNOVER_REF와 같은 값
 # 화면에 보이는 검색기만(js/pattern-scan.js SCANNER_GROUPS + data/scanner-validation.js adopted). 사용자가 지운 검색기는 넣지 않는다.
@@ -39,7 +43,7 @@ SCANNERS = (('sectorRebound', '업종 급락 반등'), ('oversoldRebound', '낙�
             ('eveningDip', '저녁 눌림 종가배팅'), ('summitRest', '정상 앞 숨고르기'),
             ('channelBreakout', '하락 채널 돌파'), ('fanLeader', '부챗살 주도주'), ('bottomTurn', '바닥 반전'))
 EVENING = ('themeRotation', 'eveningDip')
-EVERY = {'quotes': 60, 'flow': 300, 'news': 900, 'scan': 60, 'market': 60}
+EVERY = {'quotes': 60, 'flow': 300, 'news': 900, 'scan': 60, 'market': 60, 'channel': 50}
 
 _run_lock = threading.Lock()
 _state_lock = threading.Lock()
@@ -105,7 +109,7 @@ def roll(state, now):
     """날짜가 바뀌면 하루짜리 기록만 비운다."""
     today = now.strftime('%Y-%m-%d')
     if state.get('day') != today:
-        state.update(day=today, moves={}, flow={})
+        state.update(day=today, moves={}, flow={}, channel={})
         state['once'] = {k: v for k, v in state['once'].items() if v >= (now - timedelta(days=10)).strftime('%Y-%m-%d')}
     cut = now.timestamp() - KEEP_SEC
     state['alerts'] = [a for a in state['alerts'] if a['at'] >= cut]
@@ -413,6 +417,54 @@ def weak_market(state, now, day_info):
                  % (pct(day_info.get('changePct')), pct(day_info.get('thresholdPct'))), level='warn')
 
 
+# ---- 8) 하락 채널 장중 돌파 ----
+def channel_quotes(codes, now, fetch=None):
+    """{코드: {'price','chg','day'}}. 정규장에 오늘 체결이 있고 시가·고가·저가를 모두 받은 종목만."""
+    import broker_quotes
+    out = {}
+    for raw in (fetch or broker_quotes._raw)(list(codes)):
+        code = str(raw.get('stk_cd') or '').split('_')[0]
+        price, day = abs(broker_quotes._number(raw.get('cur_prc')) or 0), broker_quotes.regular_day(raw, now)
+        if code and price and day:
+            out[code] = {'price': price, 'chg': broker_quotes._number(raw.get('flu_rt')),
+                         'day': {'close': price, 'open': day['dayOpen'], 'high': day['dayHigh'], 'low': day['dayLow']}}
+    return out
+
+
+def channel_states(pairs):
+    """화면·밤 스캔과 같은 판정식(js/auto-wave.js channelTrigger)을 node로 부른다."""
+    repo = HERE if os.path.isdir(os.path.join(HERE, 'js')) else os.path.dirname(os.path.dirname(HERE))
+    done = subprocess.run(['node', os.path.join(repo, 'scripts', 'cloud-vm', 'channel_trigger.js')], input=json.dumps(pairs),
+                          capture_output=True, text=True, encoding='utf-8', timeout=20, check=True)
+    return json.loads(done.stdout)
+
+
+def channel_breakouts(state, now, waits, got, judge=channel_states):
+    """대기 종목이 두 번 이어서 돌파로 판정되면 알린다. 종목당 하루 한 번, 같은 때 나온 것은 한 메시지로 묶는다."""
+    book = state.setdefault('channel', {})
+    # 아직 돌파 가격 아래인 종목은 판정식을 부를 필요가 없다. 시세가 없던 종목의 횟수는 그대로 둔다.
+    near = [w for w in waits if w['code'] in got and got[w['code']]['price'] >= w['setup']['triggerPrice'] and book.get(w['code']) != 'sent']
+    states = dict(zip([w['code'] for w in near], judge([{'setup': w['setup'], 'day': got[w['code']]['day']} for w in near]))) if near else {}
+    new = []
+    for w in waits:
+        code = w['code']
+        if code not in got or book.get(code) == 'sent':
+            continue
+        book[code] = book.get(code, 0) + 1 if states.get(code) == 'hit' else 0
+        if book[code] >= CHANNEL_CONFIRM:
+            book[code] = 'sent'
+            new.append(w)
+    if not new:
+        return
+    lines = ['▪ %s %s (%s) · 돌파 가격 %s' % (stock(w), won(got[w['code']]['price']), pct(got[w['code']]['chg']), won(w['setup']['triggerPrice']))
+             for w in new[:CHANNEL_PER_MESSAGE]]
+    if len(new) > CHANNEL_PER_MESSAGE:
+        lines.append('외 %d종목' % (len(new) - CHANNEL_PER_MESSAGE))
+    push(state, now, 'owner:channel:%s:%s' % (state['day'], now.strftime('%H%M%S')),
+         '\n'.join([head('📈', '하락 채널 돌파 · 장중에 윗선을 넘은 종목'), ''] + lines
+                   + ['', '<i>마감 전이라 확정이 아닙니다. 되밀리면 밤 스캔에서 빠집니다.</i>']))
+
+
 # ---- 실행 ----
 class Sources:
     """실제 자료 연결. 시험은 같은 이름의 대역을 넣는다."""
@@ -433,6 +485,9 @@ class Sources:
 
     def quotes(self, codes, today):
         return quotes(codes, today)
+
+    def channel_quotes(self, codes, now):
+        return channel_quotes(codes, now)
 
     def flows(self, codes, today):
         import theme_rotation_scan
@@ -470,9 +525,12 @@ def _scan(src):
         keep = ('code', 'name', 'changeRate')
         # 하락 채널 돌파의 대기 종목은 아직 조건에 든 것이 아니라 알림에서 뺀다.
         waiting = lambda r: ((r.get('patternDetail') or {}).get('channelBreakout') or {}).get('state') == 'wait'  # noqa: E731
+        waits = [{'code': r['code'], 'name': r.get('name'), 'setup': {k: r['patternDetail']['channelBreakout'].get(k) for k in ('triggerPrice', 'ceilingPrice')}}
+                 for r in (shape.get('groups') or {}).get('channelBreakout') or [] if waiting(r)]
+        waits = [w for w in waits if all(w['setup'].values())]
         groups = {k: [{f: r.get(f) for f in keep} for r in (shape.get('groups') or {}).get(k) or [] if not waiting(r)] if k in (shape.get('groups') or {}) else None
                   for k in [s for s, _ in SCANNERS if s not in EVENING] + ['sectorTurn']}
-        _scan_memo.update(stamp=stamp, cache={'shapeSelection': {'dataDate': shape.get('dataDate'), 'groups': groups}})
+        _scan_memo.update(stamp=stamp, cache={'shapeSelection': {'dataDate': shape.get('dataDate'), 'groups': groups, 'channelWaits': waits}})
     return _scan_memo['cache']
 
 
@@ -529,7 +587,15 @@ def step(state, now, src):
         if trading and 540 <= hm < 930 and due(state, 'market', now):
             weak_market(state, now, src.market_day())
 
-    for name, fn in (('scan', scan_step), ('quotes', quote_step), ('flow', flow_step), ('news', news_step), ('market', market_step)):
+    def channel_step():
+        if not (trading and 540 <= hm < 930 and due(state, 'channel', now)):
+            return
+        shape = _scan(src)['shapeSelection']
+        # 돌파 가격은 직전 거래일 일봉으로 정한 값이라 스캔이 밀린 날에는 알리지 않는다.
+        if shape['channelWaits'] and shape['dataDate'] == market_clock.prev_kr_trading_day(now.date()).isoformat():
+            channel_breakouts(state, now, shape['channelWaits'], src.channel_quotes([w['code'] for w in shape['channelWaits']], now))
+
+    for name, fn in (('scan', scan_step), ('quotes', quote_step), ('flow', flow_step), ('news', news_step), ('market', market_step), ('channel', channel_step)):
         guard(name, fn)
     return state
 

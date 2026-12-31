@@ -216,6 +216,15 @@ def apply_extended(row, raw, now):
                    day[:4], day[4:6], day[6:], clock[:2], clock[2:4], clock[4:]))
 
 
+def regular_day(raw, now):
+    """정규장 중 오늘 체결이 있는 종목의 {'dayOpen','dayHigh','dayLow'}. 하나라도 없거나 전날 값이면 빈 dict."""
+    values = [abs(_number(raw.get(k)) or 0) for k in ('open_pric', 'high_pric', 'low_pric')]
+    regular = now.weekday() < 5 and 900 <= now.hour * 100 + now.minute < 1530
+    if not regular or str(raw.get('dt') or '') != now.strftime('%Y%m%d') or not all(values):
+        return {}
+    return dict(zip(('dayOpen', 'dayHigh', 'dayLow'), values))
+
+
 def fetch_screen(codes, now, ranges=True):
     """화면용 시세(domestic_quotes.parse와 같은 모양). ranges=False면 종목당 한 번씩 부르는 52주 값을 뺀다."""
     codes = list(codes)
@@ -240,10 +249,7 @@ def fetch_screen(codes, now, ranges=True):
             row['week52High'] = max(high, today_high)
         if low:
             row['week52Low'] = min(low, today_low) if today_low else low
-        # 2027-01-01 하락 채널 돌파 장중 판정: 정규장 시가·고가·저가. 오늘 체결이 없으면 넣지 않아 전날 값으로 오인하지 않게 한다.
-        today_open = abs(_number(raw.get('open_pric')) or 0)
-        if regular and str(raw.get('dt') or '') == now.strftime('%Y%m%d') and today_open and today_high and today_low:
-            row.update(dayOpen=today_open, dayHigh=today_high, dayLow=today_low)
+        row.update(regular_day(raw, now))         # 2027-01-01 하락 채널 돌파 장중 판정용
         shares = _number(raw.get('stkcnt'))       # 천주
         if shares and shares > 0:
             row['listedShares'] = int(shares * 1000)

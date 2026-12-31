@@ -30,7 +30,7 @@ class Src:
         self.day, self.groups, self.evening_doc = '2026-12-29', {}, {'dataDate': '2026-12-29', 'items': [], 'dip': {'items': []}}
         self.chg, self.flow, self.items, self.filings, self.weak, self.fail = {'000001': 0.0}, {}, [], [], None, set()
         self.received, self.turnover = '2026-12-30T20:09:00+09:00', 200000
-        self.stamp = 0
+        self.stamp, self.live = 0, {}
 
     def control(self):
         return {'snapshot': {'receivedAt': self.received, 'flags': {'manualStop': True}, 'account': {'holdings': [A], 'realized': -5000},
@@ -53,6 +53,9 @@ class Src:
         if 'quotes' in self.fail:
             raise OSError('x')
         return {c: {'price': 1100, 'chg': v} for c, v in self.chg.items()}
+
+    def channel_quotes(self, codes, now):
+        return {c: v for c, v in self.live.items() if c in codes}
 
     def flows(self, codes, today):
         return self.flow
@@ -100,6 +103,39 @@ class OwnerAlertTests(unittest.TestCase):
         self.src.groups = {'channelBreakout': [dict(row('000100', '돌파함'), patternDetail={'channelBreakout': {'state': 'signal'}}),
                                                dict(row('000200', '기다림'), patternDetail={'channelBreakout': {'state': 'wait'}})]}
         self.assertEqual(['돌파함'], [r['name'] for r in O._scan(self.src)['shapeSelection']['groups']['channelBreakout']])
+
+    def channel_run(self, prices, start='10:00', day='2026-12-30'):
+        """대기 두 종목(돌파 가격 1,050원, 천장 1,200원)을 1분 간격으로 돌린다. 값은 (현재가, 시가, 고가, 저가)."""
+        wait = {'state': 'wait', 'triggerPrice': 1050, 'ceilingPrice': 1200}
+        self.src.groups = {'channelBreakout': [dict(row(c, n), patternDetail={'channelBreakout': dict(wait)}) for c, n in (('000100', '가<대기>'), ('000200', '나대기'))]}
+        out, first = [], at(day + ' ' + start)
+        for i, p in enumerate(prices):
+            self.src.live = {c: {'price': v[0], 'chg': 5.5, 'day': dict(zip(('close', 'open', 'high', 'low'), v))} for c, v in p.items()}
+            out += [a['text'] for a in self.run_at((first + timedelta(minutes=i)).strftime('%Y-%m-%d %H:%M')) if ':channel:' in a['key']]
+        return out
+
+    def test_channel_breakout_during_session(self):
+        hit, below, wick, over = (1060, 1000, 1065, 990), (1040, 1000, 1045, 990), (1052, 1000, 1190, 990), (1210, 1000, 1210, 990)
+        self.assertEqual([], self.channel_run([{'000100': v} for v in (hit, below, hit, wick, wick, over, over)]))   # 스침·되밀림·너무 오름
+        sent = self.channel_run([{'000100': hit, '000200': hit}] * 4, '10:30')
+        self.assertEqual(1, len(sent))                                                                                  # 묶어서 하루 한 번
+        for want in ('가&lt;대기&gt;', '나대기', '1,060원 (+5.50%)', '돌파 가격 1,050원', '확정이 아닙니다'):
+            self.assertIn(want, sent[0])
+        self.assertEqual([], self.channel_run([{}, {'000100': hit}, {'000100': hit}], '13:00'))
+
+    def test_channel_breakout_needs_session_and_fresh_scan(self):
+        hit = [{'000100': (1060, 1000, 1065, 990)}] * 3
+        self.assertEqual([], self.channel_run(hit, '08:50') + self.channel_run(hit, '15:30') + self.channel_run(hit, '10:00', '2027-01-01'))
+        self.src.day = '2026-12-28'
+        self.assertEqual([], self.channel_run(hit, '11:00'))
+        self.src.day = '2026-12-29'
+        self.assertEqual(1, len(self.channel_run(hit, '12:00')))
+
+    def test_channel_quotes_skip_yesterday_and_missing(self):
+        base = {'cur_prc': '-1060', 'flu_rt': '+5.5', 'open_pric': '-1000', 'high_pric': '+1065', 'low_pric': '-990', 'dt': '20261230'}
+        raws = [dict(base, stk_cd='1'), dict(base, stk_cd='2', dt='20261229'), dict(base, stk_cd='3', low_pric='')]
+        self.assertEqual({'1': {'price': 1060, 'chg': 5.5, 'day': {'close': 1060, 'open': 1000, 'high': 1065, 'low': 990}}},
+                         O.channel_quotes(['1', '2', '3'], at('2026-12-30 10:00'), lambda codes: raws))
 
     def test_morning_says_unfinished_scan_instead_of_empty(self):
         self.src.day = '2026-12-28'
