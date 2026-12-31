@@ -471,20 +471,13 @@ html body .nine-chart-capture-actions > .nine-chart-purchase-btn:hover {backgrou
 .nine-drawing-confirm [data-answer="yes"] {background:var(--chart-fill-up,#FAF8F3);}
 
 
-/* ───── 사이트 공통 버튼 = 흰색 알약 + 떠 있는 덮개 ───── 2026-12-24 사용자 지시("모든 버튼을 첨부파일로" → "흰색으로, 테두리는 안 보일 정도로 얇게").
+/* ───── 사이트 공통 버튼 = 리퀴드 글래스 ───── 2027-01-01 사용자 지시("사이트 내 모든 버튼을 리퀴드 글래스로").
+   재질은 css/liquid-glass.css의 --pb-glass*·--pb-lens* 토큰 한 벌이고, 색은 관리자 색상 설정과 이어진 --pb-cap·--pb-on·--pb-key를 그대로 섞는다.
+   흐림(backdrop-filter)은 내용 위에 떠 있는 버튼(4번)에만 쓴다. 표·차트 위 버튼까지 흐리면 느려지고 흰 카드 위에서는 보이지 않는다.
+   이전 모양: 2026-12-24 사용자 지시("모든 버튼을 첨부파일로" → "흰색으로, 테두리는 안 보일 정도로 얇게").
    탭 묶음은 흰 홈 안에서 고른 칸만 덮개가 되고, 켜기/끄기는 스위치, 실행 버튼은 홈에 꽉 찬 덮개다.
    선택 상태는 기존 .active·aria-pressed·aria-selected·:checked만 읽는다(버튼 동작·값·마크업은 그대로).
    그림자는 2026-12-05 제거 규칙(np.np.flat)의 예외라 같은 레이어에 둔다. 새 버튼은 아래 목록에 클래스만 더한다. 안내: docs/UI_GUIDE.md '공통 버튼'. */
-:root {
-  --pb-rim: rgba(0, 0, 0, .07); --pb-cap: #fff; --pb-cap-hi: #F6F3EC; --pb-on: #ece8e1; --pb-well: #fff; --pb-ink: #1C2827; --pb-mute: #656a75; --pb-key: #2563EB;
-  --pb-cap-up: inset 0 0 0 1px rgba(0, 0, 0, .15), 0 1px 4px rgba(0, 0, 0, .14);
-  --pb-cap-in: 0 1px 2px rgba(0, 0, 0, .05);
-}
-html.dark {
-  --pb-rim: rgba(255, 255, 255, .08); --pb-cap: #3a3b3f; --pb-cap-hi: #3a3b3f; --pb-on: #1a1b1d; --pb-well: #242527; --pb-ink: #F5F5F4; --pb-mute: #c4c5c7; --pb-key: #93c5fd;
-  --pb-cap-up: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 1px 4px rgba(0, 0, 0, .5);
-  --pb-cap-in: none;
-}
 @layer np.np.flat {
   /* 1. 탭·기간 묶음: 고른 칸이 홈과 같은 높이라 바깥 테두리와 겹친다(2026-12-24 사용자 지시 "안에 들어 있는 느낌 없애고").
      가로로 밀리는 묶음(overflow)에서도 겹치도록 홈 테두리는 border 대신 안쪽 그림자로 그린다. */
@@ -493,14 +486,14 @@ html.dark {
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .mt-market-filter, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
     .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) {
     padding: 0 !important; gap: 4px !important; border: 0 !important; border-radius: 22px !important;
-    background: var(--pb-well) !important; box-shadow: inset 0 0 0 1px var(--pb-rim) !important;
+    background: var(--pb-well) !important; box-shadow: var(--pb-track) !important;
   }
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .mt-market-filter, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
     .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) > :is(button, a) {
     min-width: 40px !important; min-height: 40px !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: var(--pb-mute) !important; box-shadow: none !important;
-    transition: color .15s ease !important;
+    transition: color .15s ease, scale .32s var(--pb-spring) !important;
   }
   html body :is(.mt-view-toggle, .mi-tabs, .ps-tabs, .ps-view-tabs, .ss-tabs, .ss-product-tabs, .dmi-tabs, .dmi-interval-tabs, .kf-interval-tabs, .ff-view-tabs,
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
@@ -510,7 +503,7 @@ html.dark {
     .ff-explore-tabs, .ff-simple-price-periods, .ff-vp-periods, .mn-tabs, .mn-cloud-periods, .sr-tabs, .itw-tabs, .itw-market-tabs, .nine-chart-ranges,
     .nine-crypto-periods, .hrt-tabs, .mt-flow-periods, .mt-market-filter, .at-tabs, .fxr-range, .ibd-range, .ifl-seg, .hmb-mode-segment, .home-market-switch, .mcb-market-tabs,
     .mtm-segments, .sc-market-switch, .ssw-seg, .ssw-tabs, .vol-seg, .hsr-periods, .st-kind, .mn-cloud-groups, .ssw-mtabs, .mtab-chip-row, .mtab-bar, .at-pop-side) > :is(button, a):is(.active, .is-active, .on, .is-on, [aria-selected="true"], [aria-pressed="true"]) {
-    background: var(--pb-cap) !important; color: var(--pb-ink) !important; font-weight: 700 !important; box-shadow: var(--pb-cap-up) !important;
+    background: var(--pb-glass) !important; color: var(--pb-ink) !important; font-weight: 700 !important; box-shadow: var(--pb-lens) !important;
   }
 
   html body :is(.mn-cloud-periods, .mn-cloud-groups, .st-kind) { width: fit-content !important; max-width: 100% !important; }
@@ -528,13 +521,18 @@ html.dark {
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn,
     .sector-detail-back, .st-scan, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
+    .cs-save, .cs-preset, .sm-btn, .ff-wide-pause, .ff-back-chart, .mt-ih-toggle, .us-modal-open, .vol-history-link, .sector-view-btn, .ss-results-toggle, .site-footer-viewmode, .ff-company-links > a, .cs-actions > button, .hsr-map-actions > button,
     .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
-    .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close) {
-    border: 1px solid var(--pb-rim) !important; border-radius: 999px !important; background: var(--pb-cap) !important; color: var(--pb-ink) !important;
-    box-shadow: var(--pb-cap-in) !important; filter: none !important;
+    .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close,
+    .account-login-close, .hdc-zoom-close, .home-disclosure-modal-close, .it-close, .mso-close-btn, .nav-search-close, .nine-studies-close, .nl-x, .nm-close, .ps-close, .sn-modal-close, .sr-modal-close,
+    .ss-dividend-modal-close, .ss-etf-modal-close, .ssw-info-close, .us-modal-close, .wm-close, .wm-popout, .wm-rotate, .mtm-dialog-close, .ff-related-close, .hsr-help) {
+    border: 1px solid transparent !important; border-radius: 999px !important; background: var(--pb-glass) border-box !important; color: var(--pb-ink) !important;
+    box-shadow: var(--pb-lens) !important; filter: none !important;
   }
   html body :is(.nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
-    .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close) svg { stroke: var(--pb-ink) !important; }
+    .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close,
+    .account-login-close, .hdc-zoom-close, .home-disclosure-modal-close, .it-close, .mso-close-btn, .nav-search-close, .nine-studies-close, .nl-x, .nm-close, .ps-close, .sn-modal-close, .sr-modal-close,
+    .ss-dividend-modal-close, .ss-etf-modal-close, .ssw-info-close, .us-modal-close, .wm-close, .wm-popout, .wm-rotate, .mtm-dialog-close, .ff-related-close, .hsr-help) svg { stroke: var(--pb-ink) !important; }
   html body :is(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-btn-c, .ui-btn-soft, .ss-go-btn, .ss-change-stock-btn, .ff-search-btn, .ff-sim-btn, .ob-go-btn,
     .pf-search-btn, .sn-search-btn, .sp-search-btn, .sc-search-submit, .kf-retry-btn, .ps-retry, .sr-retry, .itw-retry, .wl-retry-btn, .mn-refresh-btn, .umi-refresh,
     .mtm-refresh, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
@@ -545,8 +543,11 @@ html.dark {
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn,
     .sector-detail-back, .st-scan, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
+    .cs-save, .cs-preset, .sm-btn, .ff-wide-pause, .ff-back-chart, .mt-ih-toggle, .us-modal-open, .vol-history-link, .sector-view-btn, .ss-results-toggle, .site-footer-viewmode, .ff-company-links > a, .cs-actions > button, .hsr-map-actions > button,
     .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
-    .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close):hover { background: var(--pb-cap-hi) !important; color: var(--pb-ink) !important; }
+    .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close,
+    .account-login-close, .hdc-zoom-close, .home-disclosure-modal-close, .it-close, .mso-close-btn, .nav-search-close, .nine-studies-close, .nl-x, .nm-close, .ps-close, .sn-modal-close, .sr-modal-close,
+    .ss-dividend-modal-close, .ss-etf-modal-close, .ssw-info-close, .us-modal-close, .wm-close, .wm-popout, .wm-rotate, .mtm-dialog-close, .ff-related-close, .hsr-help):hover { background: var(--pb-glass-hi) border-box !important; color: var(--pb-ink) !important; }
   html body :is(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-btn-c, .ui-btn-soft, .ss-go-btn, .ss-change-stock-btn, .ff-search-btn, .ff-sim-btn, .ob-go-btn,
     .pf-search-btn, .sn-search-btn, .sp-search-btn, .sc-search-submit, .kf-retry-btn, .ps-retry, .sr-retry, .itw-retry, .wl-retry-btn, .mn-refresh-btn, .umi-refresh,
     .mtm-refresh, .wl-add-btn, .wl-login-btn, .wl-logout-btn, .wl-group-add, .qi-add-btn, .btn-read, .de-expand-button,
@@ -557,11 +558,15 @@ html.dark {
     .sh-btn, .acs-btn, .nl-btn, .ba-submit, .ba-reset, .ba-more, .it-add-more, .sr-more, .sc-cal-today, .ff-disc-more, .ff-flow-more, .mm-invbtn,
     .sector-detail-back, .st-scan, .account-login-google, .ibd-leg-btn, .mt-money-chip, .ps-horizon-tab, [data-theme-picker-open],
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .ss-tf-btn, .ss-order-link, .ssw-drawer-btn, .ss-tools-fold, .nine-chart-purchase-btn, .nine-chart-capture-actions > button, .mn-cloud-dates button, .mtm-page-nav button, .he-pill,
+    .cs-save, .cs-preset, .sm-btn, .ff-wide-pause, .ff-back-chart, .mt-ih-toggle, .us-modal-open, .vol-history-link, .sector-view-btn, .ss-results-toggle, .site-footer-viewmode, .ff-company-links > a, .cs-actions > button, .hsr-map-actions > button,
     .nav-icon-btn, .nav-icon-item, .home-panel-popout, a[aria-label$="새 창으로 열기"], .he-round, .btn-share, .scroll-top-btn, .ss-fav-btn, .us-stocks-fav-btn, .ss-watch-toggle, .sc-nav, .briefing-shelf-arrow,
-    .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close):is(:active, .active, .is-active, .on, .is-on, [aria-pressed="true"], [aria-expanded="true"], [aria-current="page"]) {
-    background: var(--pb-on) !important; box-shadow: none !important;
+    .ff-story-nav, .ps-chart-nav, .my-watchlist-modal-close, .hsr-close, .de-chart-close, .de-chart-popout, .de-chart-restore, .mtab-drawer-close,
+    .account-login-close, .hdc-zoom-close, .home-disclosure-modal-close, .it-close, .mso-close-btn, .nav-search-close, .nine-studies-close, .nl-x, .nm-close, .ps-close, .sn-modal-close, .sr-modal-close,
+    .ss-dividend-modal-close, .ss-etf-modal-close, .ssw-info-close, .us-modal-close, .wm-close, .wm-popout, .wm-rotate, .mtm-dialog-close, .ff-related-close, .hsr-help):is(:active, .active, .is-active, .on, .is-on, [aria-pressed="true"], [aria-expanded="true"], [aria-current="page"]) {
+    background: var(--pb-glass-on) border-box !important; box-shadow: var(--pb-lens-in) !important;
   }
   html body :is(.ui-btn-a, .ui-btn-primary, .ss-go-btn, .at-gate-submit, .ba-submit, .primary):is(button, a, input) { color: var(--pb-key) !important; font-weight: 700 !important; }
+  html body :is(.ui-btn-a, .ui-btn-primary, .ss-go-btn, .at-gate-submit, .ba-submit, .primary):is(button, a, input):not(:active, .active, .is-active, .on, .is-on, [aria-pressed="true"]) { background: var(--pb-glass-key) border-box !important; }
   html body :is(.at-ctl-btn.is-stop, .sh-btn-danger, .at-mini.is-buy, .ss-order-link.is-buy) { color: var(--num-up) !important; }
   html body :is(.at-mini.is-sell, .ss-order-link.is-sell) { color: var(--num-down) !important; }
   html body :is(.ui-btn-a, .ui-btn-primary, .ui-btn-b, .ui-btn-secondary, .ui-btn-c, .ui-btn-soft, .ss-go-btn, .ss-change-stock-btn, .ff-search-btn, .ff-sim-btn, .ob-go-btn,
@@ -576,7 +581,7 @@ html.dark {
     [data-sector-editor-open], [data-all-stock-refresh], [data-news-refresh], [data-mtm-zoom], .mn-cloud-dates button, .mtm-page-nav button):disabled { opacity: .5 !important; cursor: not-allowed !important; }
 
   html body .global-watchlist-toggle {
-    border: 1px solid var(--pb-rim) !important; border-right: 0 !important; border-radius: 22px 0 0 22px !important; background: var(--pb-cap) !important; color: var(--pb-ink) !important; box-shadow: var(--pb-cap-in) !important;
+    border: 1px solid var(--pb-rim) !important; border-right: 0 !important; border-radius: 22px 0 0 22px !important; background: var(--pb-glass) !important; color: var(--pb-ink) !important; box-shadow: var(--pb-lens) !important;
   }
 
   html body .at-pop-side > .at-pop-tab.is-buy.is-on { color: var(--num-up) !important; }
@@ -587,11 +592,11 @@ html.dark {
   html body input[type="checkbox"]:not(:where(.ic-pick *)) {
     appearance: none !important; position: relative !important; display: inline-block !important; flex: 0 0 36px !important; width: 36px !important; min-width: 36px !important; height: 20px !important; min-height: 0 !important;
     margin: 0 !important; padding: 0 !important; border: 1px solid var(--pb-rim) !important; border-radius: 999px !important; vertical-align: middle !important; cursor: pointer !important;
-    background: var(--pb-well) !important; box-shadow: none !important;
+    background: var(--pb-well) !important; box-shadow: var(--pb-track) !important;
   }
   html body input[type="checkbox"]::before {
     content: "" !important; position: absolute !important; left: -1px !important; top: -1px !important; width: 20px !important; height: 20px !important; margin: 0 !important; border: 0 !important; border-radius: 50% !important;
-    background: var(--pb-cap) !important; box-shadow: var(--pb-cap-up) !important; transform: none !important; transition: transform .18s ease !important;
+    background: var(--pb-glass) !important; box-shadow: var(--pb-lens) !important; transform: none !important; transition: transform .32s var(--pb-spring) !important;
   }
   /* 켜지면 바탕만 옅은 회색으로 바꿔 꺼짐과 구분한다. */
   html body input[type="checkbox"]:checked { background: var(--pb-on) !important; }
@@ -603,10 +608,10 @@ html.dark {
     position: relative !important; display: inline-flex !important; align-items: center !important; gap: 8px !important; padding: 0 2px !important; border: 0 !important; background: none !important; color: inherit !important;
   }
   html body button.hrt-etf-toggle::before {
-    content: ""; box-sizing: border-box; flex: 0 0 44px; width: 44px; height: 24px; border: 1px solid var(--pb-rim); border-radius: 999px; background: var(--pb-well); box-shadow: none !important;
+    content: ""; box-sizing: border-box; flex: 0 0 44px; width: 44px; height: 24px; border: 1px solid var(--pb-rim); border-radius: 999px; background: var(--pb-well); box-shadow: var(--pb-track) !important;
   }
   html body button.hrt-etf-toggle::after {
-    content: ""; position: absolute; left: 2px; top: 50%; width: 24px; height: 24px; margin-top: -12px !important; border-radius: 50%; background: var(--pb-cap); box-shadow: var(--pb-cap-up) !important; transition: transform .18s ease;
+    content: ""; position: absolute; left: 2px; top: 50%; width: 24px; height: 24px; margin-top: -12px !important; border-radius: 50%; background: var(--pb-glass); box-shadow: var(--pb-lens) !important; transition: transform .32s var(--pb-spring);
   }
   html body button.hrt-etf-toggle[aria-pressed="true"]::before { background: var(--pb-on); }
   html body button.hrt-etf-toggle[aria-pressed="true"]::after { transform: translateX(20px); }
@@ -642,6 +647,20 @@ html.dark {
   html:not(.dark) .nav-dark-btn .ndt-sun .ndt-core, html.dark .nav-dark-btn .ndt-moon path { fill: currentColor; }
   html.dark .nav-dark-btn .ndt-moon { opacity: 1; }
   html.dark .nav-dark-btn .ndt-sun { opacity: .65; }
+
+  /* 4. 내용 위에 떠 있는 버튼: 뒤 내용이 비치도록 흐린다. */
+  html body :is(.scroll-top-btn, .global-watchlist-toggle, .hdc-zoom-close, .wm-close, .wm-popout, .wm-rotate, .de-chart-close, .de-chart-restore) {
+    --pb-glass: var(--pb-sheen), linear-gradient(var(--pb-float), var(--pb-float));
+    -webkit-backdrop-filter: var(--pb-blur) !important; backdrop-filter: var(--pb-blur) !important;
+  }
+
+  html body .mtab-bar { background: var(--pb-bar) !important; }
+
+  /* 5. 누르면 유리가 살짝 눌렸다 돌아온다. scale 속성이라 화살표 버튼의 위치용 transform을 건드리지 않는다. */
+  @media (prefers-reduced-motion: no-preference) {
+    html body :is(button, a, input[type="button"], input[type="submit"]):is([class*="btn"], [class*="tab"], [class*="toggle"], [class*="close"], [class*="refresh"], .nav-icon-item, .he-round, .he-pill, .sc-nav) { transition: scale .32s var(--pb-spring), color .15s ease; }
+    html body :is(button, a, input[type="button"], input[type="submit"]):is([class*="btn"], [class*="tab"], [class*="toggle"], [class*="close"], [class*="refresh"], .nav-icon-item, .he-round, .he-pill, .sc-nav):active:not(:disabled) { scale: .95; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     html body input[type="checkbox"]::before, html body button.hrt-etf-toggle::after, html body .dark-toggle-knob { transition: none !important; }
