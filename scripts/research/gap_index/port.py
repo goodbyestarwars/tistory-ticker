@@ -1,4 +1,4 @@
-# 틈 지수 연구(2026-12-31). 실행 순서와 결과: docs/stock-search/studies/GAP_INDEX_STUDY_2026-12-31.md
+# 틈 지수·A~Z 조합 연구(2026-12-31). 계좌 시작일 오류 수정본
 import pandas as pd,numpy as np,numba as nb
 d=pd.read_parquet('panel.parquet',columns=['Code','dt','mk','kup','O','H','L','C','Close','Marcap','ok','l20','f20','h250']); st=np.load('st.npy')
 Y=pd.read_parquet('score.parquet',columns=['dt','p','kup','s_고점+바닥','고점가까움','바닥가까움','b_f60']); s2=Y['s_고점+바닥']
@@ -32,7 +32,7 @@ def trades(ev,**k):
     x=pd.DataFrame(R,columns=['t','u','ret','hold','dt']); x['per']=[per(q//10000) for q in x.dt]; return x
 def account(x,pri,slots=10):
     x=x.assign(pri=pri[x.t.values]).sort_values(['dt','pri'],ascending=[True,False]); eq=1.;cash=1.;pos=[];curve=[];by={k:v for k,v in x.groupby(di[x.t.values]+1)}; n=0
-    d0=di[x.t.min()]
+    d0=di[x.t.values].min()
     rows={}
     for q in range(d0,len(days)):
         # 시가: 종가이탈분/장중청산 모두 당일 처리
@@ -66,6 +66,8 @@ def summ(c,k,n):
     for a,b,nm in [(2000e4,2010e4,'A00-09'),(2010e4,2019e4,'B10-18'),(2019e4,2024e4,'C19-23'),(2024e4,2027e4,'D24-26'),(0,9e9,'전체')]:
         r=[]
         for z in (c,k):
-            z=z[(z.index>=a)&(z.index<b)]; yr=len(z)/247; r+=[(z.iloc[-1]/z.iloc[0])**(1/yr)*100-100,(z/z.cummax()-1).min()*100]
+            z=z[(z.index>=a)&(z.index<b)]
+            if len(z)<200: r+=[np.nan,np.nan]; continue
+            yr=len(z)/247; r+=[(z.iloc[-1]/z.iloc[0])**(1/yr)*100-100,(z/z.cummax()-1).min()*100]
         o.append([nm]+r)
     return pd.DataFrame(o,columns=['기간','연수익','최대하락','코스피연','코스피하락']).round(1).to_string(index=False)+f'\n매매수 {n} 최종 {c.iloc[-1]:.2f}배 코스피 {k.iloc[-1]/k.iloc[0]:.2f}배'
