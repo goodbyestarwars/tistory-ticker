@@ -3,6 +3,13 @@
 - 변경: `js/market-map-graph.js`의 태양계 그리기를 지구본으로 교체(새 모듈 없음). 분야·종목·연결선을 구 위에 놓고 북쪽일수록 등락률이 높게, 끌어서 돌리기·관성·느린 자전, 뒷면 비침, 확대하면 종목 이름. 분야가 10개 미만이면 앞쪽에 모으고, 처음에는 시가총액이 큰 분야가 앞에 오게 돌려 놓음. 분야를 열면 왼쪽 위 버튼으로 한 단계 위로(태양 누르기 대체). `js/market-map.js`(보기 이름·안내문), `css/market-map.css`, 버전 문자열(`market-temp.js`·`skin-main.js`), 시험, `docs/policies/frontend.md`. 관계도·강약 좌표는 그대로.
 - 검증: 운영 화면에 새 파일을 끼워 실제 시세로 PC·모바일 375px, 밝은·어두운 화면에서 돌리기·확대·분야 열기·위로 가기·보기 전환 확인. 2,769개 점 한 장 그리기 약 3ms(PC). `test_market_map_graph.js` 통과, 지도 관련 시험의 실패 목록은 변경 전과 같음(브라우저 시험은 이 PC에 playwright가 없어 실행 못 함). 배포: master → Pages. 미완료: 실제 휴대폰 두 손가락 확대 확인. 서버·검색기·주문 변경 없음.
 
+## 2027-01-01 검색기 '하락 채널 돌파' 추가 (장중 돌파 표시 포함)
+- 목적: 사용자 지시("내가 원하는 조건이야. 이걸 만들어", "장중에 동작이 되려나"). 상세는 `docs/stock-search/scanner/SCANNER_CHANGELOG.md` SCN-20270101-CHANNEL-BREAKOUT.
+- 변경: 판정 `js/auto-wave.js`, 메뉴·설명·차트 선 `js/pattern-scan.js`, 장중 판정 `js/scanner-terminal.js`, 서버 `shape_scan.js`·`shape_scan.py`·`exit_plan.py`, 시세 응답에 정규장 시가·고가·저가 `broker_quotes.py`, 본인용 알림에 돌파 종목만 `owner_alerts.py`.
+- 성적: 5년 1,021건 거래당 -0.2%, 승률 46%. 같은 날 아무 종목과 차이 없음. 화면에 그대로 적음.
+- 검증: `test/test_channel_breakout.js` 신규, 관련 시험 갱신. 전체 시험 실패 목록을 변경 전과 비교. PC 1400px·모바일 375px, 밝은·어두운 화면에서 장중 상태 6가지를 가짜 시세로 확인.
+- 배포: master → Pages·VM. 미완료: 휴장일이라 실제 장중 표시는 2027-01-04 첫 거래일에 확인. 주문·자동매매 변경 없음.
+
 ## 2027-01-01 사이트 버튼을 리퀴드 글래스로
 - 목적: 사용자 지시(애플 Liquid Glass 문서 참고). 흰 알약이던 공통 버튼을 반사광·굴절·렌즈 가장자리가 있는 유리로 바꿈.
 - 변경: `css/liquid-glass.css`(버튼 재질 토큰을 옮겨 본 사이트와 이야기 문서가 함께 씀), `css/ui-system.css`(탭·실행·아이콘·스위치 적용, 목록에 없던 닫기·실행 버튼 추가, 누르면 살짝 눌리는 움직임), `css/legal.css`·`story-picker.css`·`tax-story.css`·`learn-cards.css`·`learn/glossary.html`(이야기 버튼), `docs/UI_GUIDE.md`. 버튼 동작·크기·관리자 색상 설정 연결은 그대로.

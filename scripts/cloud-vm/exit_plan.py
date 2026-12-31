@@ -65,6 +65,12 @@ SUMMIT_RULES = {
     'exit-sm1': dict(version='exit-sm1', floorLowDays=20, trailArmPct=20, trailPct=-20, protectMa=None, maxHoldDays=120),
 }
 
+# 2027-01-01 사용자 지시: 하락 채널 돌파(스윙, 일반검색기) 전용 exit-cb1. 다음 날 시가 매수 · 종가가 신호일까지의 11거래일 저점(다진 구간) 아래면 다음 날 시가 매도 ·
+# +15%를 넘은 뒤에는 고점 대비 -12%에 닿으면 매도 · 최대 20거래일. 근거 docs/stock-search/studies/CHANNEL_BREAKOUT_STUDY_2027-01-01.md(연구 비용 0.35%, 추적은 공통 0.7%).
+CHANNEL_RULES = {
+    'exit-cb1': dict(version='exit-cb1', floorLowDays=11, trailArmPct=15, trailPct=-12, protectMa=None, maxHoldDays=20),
+}
+
 
 def _ma(closes, k, period):
     if k < period - 1:

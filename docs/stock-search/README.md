@@ -84,3 +84,4 @@
 - [역매공파 112 조건 백테스트 (2026-10-16, 연구용)](studies/YEOKMAEGONGPA112_BACKTEST_2026-10-16.md)
 - [틈 지수와 추세선 돌파 뒤 눌림 지지 검증 (2026-12-31, 연구)](studies/GAP_INDEX_STUDY_2026-12-31.md)
 - [A~Z 조건 26개 조합 전수 검증 (2026-12-31, 연구)](studies/AZ_COMBO_STUDY_2026-12-31.md)
+- [하락 채널 돌파 검색기 조건과 5년 성적 (2027-01-01)](studies/CHANNEL_BREAKOUT_STUDY_2027-01-01.md)
