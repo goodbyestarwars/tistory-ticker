@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>차트 이야기</title>
-<meta name="description" content="이동평균선 정배열·역배열부터 헤드앤숄더·삼각수렴 같은 전문가용 차트 패턴, 거래량과 가격의 상관관계, 호가창 매수·매도 불균형이 생기는 이유, 세력의 매집·분산 사이클, 차트가 작동하는 심리와 통계적 한계를 그림으로 정리한다." />
+<meta name="description" content="이동평균선 정배열·역배열부터 이름 붙은 캔들, 이중 바닥·헤드앤숄더·컵앤핸들·깃발·삼각형·쐐기 등 차트 패턴 15가지의 돌파·되돌림·목표가, 거래량과 가격의 상관관계, 호가창 매수·매도 불균형이 생기는 이유, 세력의 매집·분산 사이클, 차트가 작동하는 심리와 통계적 한계를 그림으로 정리한다." />
 <link rel="icon" type="image/svg+xml" href="https://goodbyestarwars.github.io/tistory-ticker/img/heart-monitor.svg?v=20260817-heart-monitor" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
@@ -26,11 +26,12 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <div class="learn-search" id="learn-search"></div>
 
   <h1>차트 이야기, 조금 더 깊게</h1>
-  <p class="legal-effective-date">이동평균선 정배열·역배열, 전문가용 차트 패턴, 거래량 상관관계, 호가창 불균형, 세력의 움직임, 차트가 작동하는 심리와 통계</p>
+  <p class="legal-effective-date">이동평균선 정배열·역배열, 이름 붙은 캔들, 모멘텀, 차트 패턴 15가지, 거래량 상관관계, 호가창 불균형, 세력의 움직임, 차트가 작동하는 심리와 통계</p>
 
   <section class="learn-sec learn-sec--intro">
   <p>이 글은 캔들 한 개, 이동평균선의 기본 개념을 이미 아는 사람을 대상으로 <b>실전에서 쓰는 형태</b>를 더
   자세히 본다. 전문가들이 보는 패턴 모양, 거래량이 가격과 어떻게 맞물리는지, 호가창의 불균형이 왜 생기는지,
+  컵앤핸들·깃발·쐐기 같은 패턴 15가지에서 돌파와 목표가를 어떻게 재는지,
   그리고 흔히 "세력"이라 부르는 큰손의 매매가 남기는 흔적까지 다룬다.</p>
   <p>눈 위의 발자국을 보면 누가 어느 쪽으로 걸어갔는지 짐작할 수 있다. 하지만 발자국만으로 그 사람이 다음에 어디로 갈지는 모른다.
   차트 패턴도 사람들이 남긴 발자국이다. 이 글은 발자국을 읽는 법과, 발자국을 믿기 전에 확인할 것을 함께 다룬다.</p>
@@ -94,69 +95,642 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
 
   </section>
   <section class="learn-sec">
-  <h2 id="sec-2">전문가들이 보는 차트 패턴</h2>
-  <p>3장에서 다룬 저점상승형·쌍바닥·눌림목·박스권 돌파보다 좀 더 정교하게 이름 붙은 모양들이다. 모양은
-  달라도 원리는 같다 - <b>사람들이 몰려서 사고파는 자리가 눈에 보이는 형태로 남는다</b>는 것.</p>
-  <p>가상 종목이 두 번 1,000원 부근까지 내리고 다시 1,100원에 닿았다. 다음 움직임에 따라 같은 모양을 다르게 읽는다.</p>
-  <table class="learn-table">
-    <thead><tr><th scope="col">다음 움직임</th><th scope="col">어떤 해석이 가능한가</th></tr></thead>
-    <tbody>
-      <tr><td>1,100원 위에서 마감</td><td>중간 고점을 넘긴 쌍바닥 후보</td></tr>
-      <tr><td>1,100원을 잠깐 넘겼지만 아래에서 마감</td><td>돌파가 유지되는지 더 관찰</td></tr>
-      <tr><td>1,000원 아래에서 마감</td><td>두 바닥이 지지한다는 가정이 약해짐</td></tr>
-    </tbody>
-  </table>
+  <h2 id="candle-shapes">이름 붙은 캔들 모양들</h2>
+  <p>캔들 한 개에서 세 개가 만드는 모양에는 이름이 붙어 있다. 외울 건 없다. <b>그 모양이 무슨 일이 있었다는 기록인지</b>만 알면 된다.</p>
 
   <figure class="learn-fig">
-    <svg viewBox="0 0 420 310" role="img" aria-label="헤드앤숄더, 삼각수렴, 컵앤핸들, 깃발형 네 가지 차트 패턴 모양">
-      <rect class="fig-soft" x="0" y="0" width="200" height="148" />
-      <text class="fig-ink" x="10" y="18" font-size="12">헤드앤숄더(역H&amp;S는 상하 반전)</text>
-      <path class="fig-ink-line" d="M14 90 L44 58 L74 78 L104 34 L134 78 L164 58 L190 90" />
-      <path class="fig-dash" d="M14 90 L190 90" />
-      <text class="fig-sub" x="10" y="124">목선(넥라인) 이탈이 확인 신호</text>
-
-      <rect class="fig-soft2" x="220" y="0" width="200" height="148" />
-      <text class="fig-ink" x="230" y="18" font-size="12">삼각수렴(대칭)</text>
-      <path class="fig-dash" d="M234 30 L400 68" />
-      <path class="fig-dash" d="M234 96 L400 68" />
-      <path class="fig-ink-line" d="M240 50 L268 72 L296 58 L324 74 L352 64 L400 68" />
-      <text class="fig-sub" x="230" y="112">폭이 좁아지며 에너지가 응축,</text>
-      <text class="fig-sub" x="230" y="128">위·아래는 이탈 방향으로 확인</text>
-
-      <rect class="fig-soft" x="0" y="162" width="200" height="148" />
-      <text class="fig-ink" x="10" y="180" font-size="12">컵앤핸들</text>
-      <path class="fig-ink-line" d="M14 204 C 40 246, 100 246, 130 204 L 150 212 L 160 202 L 172 208" />
-      <text class="fig-sub" x="10" y="274">둥근 바닥(컵) 뒤 손잡이 눌림 -</text>
-      <text class="fig-sub" x="10" y="290">손잡이 고점 돌파가 매수 신호</text>
-
-      <rect class="fig-soft2" x="220" y="162" width="200" height="148" />
-      <text class="fig-ink" x="230" y="180" font-size="12">깃발형(플래그)</text>
-      <path class="fig-up-line" d="M234 268 L266 192" />
-      <path class="fig-dash" d="M266 192 L310 208 L266 224 Z" />
-      <path class="fig-up-line" d="M310 208 L400 176" />
-      <text class="fig-sub" x="230" y="274">급등(깃대) 후 짧은 눌림 구간(깃발)</text>
-      <text class="fig-sub" x="230" y="290">- 이전 방향으로 다시 튀어 나간다</text>
+    <svg viewBox="0 0 420 200" role="img" aria-label="망치형, 유성형, 도지, 장대양봉 캔들 모양과 의미">
+      <g>
+        <path class="fig-up-line" d="M42 40 L42 120" />
+        <rect class="fig-up" x="30" y="40" width="24" height="26" />
+        <text class="fig-ink" x="14" y="148" font-size="12">망치형</text>
+        <text class="fig-sub" x="0" y="168">아래로 크게</text>
+        <text class="fig-sub" x="0" y="184">밀렸다 되돌아옴</text>
+      </g>
+      <g>
+        <path class="fig-down-line" d="M150 40 L150 120" />
+        <rect class="fig-down" x="138" y="94" width="24" height="26" />
+        <text class="fig-ink" x="122" y="148" font-size="12">유성형</text>
+        <text class="fig-sub" x="108" y="168">위로 갔다가</text>
+        <text class="fig-sub" x="108" y="184">되밀림</text>
+      </g>
+      <g>
+        <path class="fig-ink-line" d="M258 45 L258 115" />
+        <path class="fig-ink-line" d="M240 82 L276 82" stroke-width="3" />
+        <text class="fig-ink" x="240" y="148" font-size="12">도지</text>
+        <text class="fig-sub" x="216" y="168">시가=종가</text>
+        <text class="fig-sub" x="216" y="184">힘겨루기 팽팽</text>
+      </g>
+      <g>
+        <path class="fig-up-line" d="M366 32 L366 128" />
+        <rect class="fig-up" x="352" y="40" width="28" height="80" />
+        <text class="fig-ink" x="336" y="148" font-size="12">장대양봉</text>
+        <text class="fig-sub" x="322" y="168">한 방향으로</text>
+        <text class="fig-sub" x="322" y="184">강하게 밀어붙임</text>
+      </g>
     </svg>
-    <figcaption>네 모양 다 "많은 사람이 같은 자리에서 판단을 내렸다"는 흔적이다. 모양이 완성되기 전엔 확신할 수 없다.</figcaption>
+    <figcaption>꼬리가 긴 쪽이 "갔다가 되돌아온 방향"이다. 망치형은 아래꼬리, 유성형은 위꼬리가 길다.</figcaption>
+  </figure>
+
+  <h3>샛별형과 저녁별형 — 세 개가 만드는 이야기</h3>
+  <p>캔들 세 개가 연달아 만드는 모양도 있다. 제일 유명한 게 <b>샛별형</b>(모닝스타)이다.</p>
+
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 214" role="img" aria-label="샛별형은 큰 음봉, 작은 캔들, 큰 양봉 순서로 바닥에서 나타나고 저녁별형은 반대">
+      <text class="fig-sub" x="0" y="14">샛별형 (바닥에서 자주 나오는 모양)</text>
+      <g>
+        <path class="fig-down-line" d="M40 28 L40 96" />
+        <rect class="fig-down" x="28" y="34" width="24" height="56" />
+        <text class="fig-sub" x="16" y="116">① 큰 음봉</text>
+        <text class="fig-sub" x="10" y="132">많이 빠짐</text>
+      </g>
+      <g>
+        <path class="fig-ink-line" d="M140 86 L140 118" />
+        <rect class="fig-soft2" x="130" y="96" width="20" height="12" />
+        <text class="fig-sub" x="108" y="138">② 작은 캔들</text>
+        <text class="fig-sub" x="104" y="154">힘이 빠짐</text>
+      </g>
+      <g>
+        <path class="fig-up-line" d="M250 34 L250 106" />
+        <rect class="fig-up" x="238" y="44" width="24" height="54" />
+        <text class="fig-sub" x="222" y="126">③ 큰 양봉</text>
+        <text class="fig-sub" x="216" y="142">되돌려 올림</text>
+      </g>
+      <path class="fig-ink-line" d="M300 86 L330 86 M322 80 L332 86 L322 92" />
+      <text class="fig-up" x="340" y="82" font-size="12" font-weight="700">바닥 신호</text>
+      <text class="fig-sub" x="340" y="100">로 자주 읽힘</text>
+      <text class="fig-sub" x="0" y="180">저녁별형은 정확히 반대 — 큰 양봉 → 작은 캔들 → 큰 음봉 (고점에서 나옴)</text>
+      <text class="fig-sub" x="0" y="200">모양만으로 단정하지 말고, 거래량이 함께 늘었는지를 꼭 같이 본다</text>
+    </svg>
+    <figcaption>"세게 빠졌는데 → 더 못 빠지고 → 되돌려 올렸다", 이 세 장면이 샛별형이다. 반대 순서면 저녁별형.</figcaption>
   </figure>
 
   <ul>
-    <li><b>헤드앤숄더</b>는 고점을 세 번 찍되 가운데(머리)가 가장 높고 양옆(어깨)이 비슷한 높이인 모양이다.
-    상승 추세 끝에 나오면 하락 반전 신호로, 뒤집힌 모양(역헤드앤숄더)이 하락 끝에 나오면 상승 반전 신호로 읽는다.
-    <b>목선(넥라인)을 거래량을 동반해 이탈해야</b> 신호로 인정한다 - 목선 근처에서 머뭇거리면 아직 미완성이다.</li>
-    <li><b>삼각수렴</b>은 고점은 낮아지고 저점은 높아지며 폭이 좁아지는 모양이다. "곧 크게 움직인다"는 신호이지
-    방향까지 알려 주진 않는다 - 위아래 어느 쪽 선을 먼저 이탈하는지로 방향을 확인한다.</li>
-    <li><b>컵앤핸들</b>은 둥글게 파였다가 서서히 회복하는 컵 모양 뒤에, 짧게 한 번 더 눌리는 손잡이가 붙는다.
-    손잡이는 컵 전체 눌림 폭보다 얕아야 하고, 이 손잡이 구간에서 개미들이 지쳐 던지는 물량을 큰손이
-    받아 가는 경우가 많다.</li>
-    <li><b>깃발형</b>은 급등(깃대) 직후 나오는 짧고 얕은 눌림(깃발)이다. 급등 뒤라 거래량이 줄어들며 쉬는
-    구간인데, 이 조정폭이 깊지 않고 짧을수록 상승 추세가 아직 살아있다는 뜻으로 본다.</li>
+    <li><b>망치형</b> 아래로 크게 밀렸다가 되돌아온 하루. 밑에서 받아 간 사람이 있었다는 기록이다.</li>
+    <li><b>유성형</b> 위로 크게 갔다가 되밀린 하루. 위에서 판 사람이 많았다는 기록이다.</li>
+    <li><b>도지</b> 시가와 종가가 거의 같아 몸통이 선처럼 보인다. 사려는 힘과 팔려는 힘이 팽팽했다는 뜻이라 추세가 바뀌기 직전에 자주 나온다.</li>
+    <li><b>장대양봉·장대음봉</b> 몸통이 긴 캔들. 한쪽이 확실히 이긴 날이다.</li>
+  </ul>
+  <h3>같은 모양, 다른 이름 — 자리가 이름을 바꾼다</h3>
+  <p>망치형과 똑같이 생긴 캔들이 한참 오른 뒤에 나오면 <b>교수형</b>이라고 부른다. 유성형과 똑같이 생긴 캔들이 한참 내린 뒤에 나오면 <b>역망치형</b>이다.</p>
+
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 190" role="img" aria-label="망치형과 교수형, 역망치형과 유성형은 모양이 같고 나온 자리가 다르다">
+      <g>
+        <path class="fig-acc-line" stroke-dasharray="4 4" d="M9 14 L37 58" />
+        <path class="fig-up-line" d="M59 54 L59 118" />
+        <rect class="fig-up" x="49" y="56" width="20" height="16" />
+        <text class="fig-ink" x="53" y="146" text-anchor="middle" font-size="12">망치형</text>
+        <text class="fig-sub" x="53" y="166" text-anchor="middle">내리던 끝</text>
+        <text class="fig-sub" x="53" y="182" text-anchor="middle">아래꼬리</text>
+      </g>
+      <g>
+        <path class="fig-acc-line" stroke-dasharray="4 4" d="M114 112 L142 70" />
+        <path class="fig-up-line" d="M164 22 L164 86" />
+        <rect class="fig-up" x="154" y="24" width="20" height="16" />
+        <text class="fig-ink" x="158" y="146" text-anchor="middle" font-size="12">교수형</text>
+        <text class="fig-sub" x="158" y="166" text-anchor="middle">오르던 끝</text>
+        <text class="fig-sub" x="158" y="182" text-anchor="middle">아래꼬리</text>
+      </g>
+      <g>
+        <path class="fig-acc-line" stroke-dasharray="4 4" d="M219 14 L247 58" />
+        <path class="fig-up-line" d="M269 54 L269 120" />
+        <rect class="fig-up" x="259" y="102" width="20" height="16" />
+        <text class="fig-ink" x="263" y="146" text-anchor="middle" font-size="12">역망치형</text>
+        <text class="fig-sub" x="263" y="166" text-anchor="middle">내리던 끝</text>
+        <text class="fig-sub" x="263" y="182" text-anchor="middle">위꼬리</text>
+      </g>
+      <g>
+        <path class="fig-acc-line" stroke-dasharray="4 4" d="M324 112 L352 70" />
+        <path class="fig-down-line" d="M374 16 L374 86" />
+        <rect class="fig-down" x="364" y="68" width="20" height="16" />
+        <text class="fig-ink" x="368" y="146" text-anchor="middle" font-size="12">유성형</text>
+        <text class="fig-sub" x="368" y="166" text-anchor="middle">오르던 끝</text>
+        <text class="fig-sub" x="368" y="182" text-anchor="middle">위꼬리</text>
+      </g>
+    </svg>
+    <figcaption>점선은 그 앞의 흐름이다. 생김새가 같아도 내리던 끝인지 오르던 끝인지에 따라 이름이 바뀐다.</figcaption>
+  </figure>
+
+  <ul>
+    <li><b>교수형</b> 오르던 중에 장중 한 번 크게 밀렸다. 종가는 되찾았지만 전에 없던 매도가 나왔다는 기록이다.</li>
+    <li><b>역망치형</b> 내리던 중에 위로 사 보려는 시도가 나왔다. 끝까지 지키지는 못했으니 다음 날 그 위꼬리 쪽으로 다시 올라가는지 봐야 한다.</li>
   </ul>
 
+  <h3>도지도 꼬리에 따라 갈린다</h3>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 190" role="img" aria-label="십자형 도지, 잠자리형 도지, 비석형 도지, 팽이형 비교">
+      <g>
+        <path class="fig-ink-line" d="M53 30 L53 114" />
+        <path class="fig-ink-line" d="M35 72 L71 72" stroke-width="3" />
+        <text class="fig-ink" x="53" y="146" text-anchor="middle" font-size="12">십자형</text>
+        <text class="fig-sub" x="53" y="166" text-anchor="middle">위아래로</text>
+        <text class="fig-sub" x="53" y="182" text-anchor="middle">비슷하게 흔들림</text>
+      </g>
+      <g>
+        <path class="fig-ink-line" d="M158 36 L158 114" />
+        <path class="fig-ink-line" d="M140 38 L176 38" stroke-width="3" />
+        <text class="fig-ink" x="158" y="146" text-anchor="middle" font-size="12">잠자리형</text>
+        <text class="fig-sub" x="158" y="166" text-anchor="middle">밀렸다가</text>
+        <text class="fig-sub" x="158" y="182" text-anchor="middle">제자리로</text>
+      </g>
+      <g>
+        <path class="fig-ink-line" d="M263 30 L263 108" />
+        <path class="fig-ink-line" d="M245 106 L281 106" stroke-width="3" />
+        <text class="fig-ink" x="263" y="146" text-anchor="middle" font-size="12">비석형</text>
+        <text class="fig-sub" x="263" y="166" text-anchor="middle">올랐다가</text>
+        <text class="fig-sub" x="263" y="182" text-anchor="middle">제자리로</text>
+      </g>
+      <g>
+        <path class="fig-up-line" d="M368 30 L368 114" />
+        <rect class="fig-up" x="358" y="64" width="20" height="16" />
+        <text class="fig-ink" x="368" y="146" text-anchor="middle" font-size="12">팽이형</text>
+        <text class="fig-sub" x="368" y="166" text-anchor="middle">몸통이 작고</text>
+        <text class="fig-sub" x="368" y="182" text-anchor="middle">양쪽 꼬리</text>
+      </g>
+    </svg>
+    <figcaption>앞의 셋은 시가와 종가가 거의 같은 도지다. 꼬리가 어느 쪽으로 났는지만 다르다. 팽이형은 작은 몸통이 남아 있다.</figcaption>
+  </figure>
+
+  <ul>
+    <li><b>잠자리형</b> 아래로 밀렸다가 시작한 값까지 돌아왔다. 밑에서 받아 낸 힘이 보인다.</li>
+    <li><b>비석형</b> 위로 올랐다가 시작한 값까지 내려왔다. 오른 만큼 모두 되돌려준 하루다.</li>
+    <li><b>팽이형</b> 위아래로 흔들렸는데 끝난 값은 시작한 값 근처다. 어느 쪽도 이기지 못했다.</li>
+  </ul>
+  <p>거래가 거의 없는 종목은 살 사람도 팔 사람도 없어서 도지가 생기기도 한다. 이런 도지에는 힘겨루기라는 뜻을 붙일 수 없다.</p>
+
+  <h3>두 개를 나란히 보기 — 장악형과 잉태형</h3>
+  <p>캔들 두 개를 볼 때는 <b>어제 몸통과 오늘 몸통의 크기</b>를 견준다. 오늘이 어제를 통째로 덮었는지, 어제 안에 갇혔는지다.</p>
+
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 190" role="img" aria-label="상승 장악형, 하락 장악형, 상승 잉태형, 하락 잉태형의 캔들 두 개 배치">
+      <g>
+        <path class="fig-down-line" d="M38 46 L38 92" />
+        <rect class="fig-down" x="28" y="54" width="20" height="30" />
+        <path class="fig-up-line" d="M68 30 L68 106" />
+        <rect class="fig-up" x="58" y="38" width="20" height="60" />
+        <text class="fig-ink" x="53" y="146" text-anchor="middle" font-size="12">상승 장악형</text>
+        <text class="fig-sub" x="53" y="166" text-anchor="middle">뒤 양봉이</text>
+        <text class="fig-sub" x="53" y="182" text-anchor="middle">앞 음봉을 덮음</text>
+      </g>
+      <g>
+        <path class="fig-up-line" d="M143 46 L143 92" />
+        <rect class="fig-up" x="133" y="54" width="20" height="30" />
+        <path class="fig-down-line" d="M173 30 L173 106" />
+        <rect class="fig-down" x="163" y="38" width="20" height="60" />
+        <text class="fig-ink" x="158" y="146" text-anchor="middle" font-size="12">하락 장악형</text>
+        <text class="fig-sub" x="158" y="166" text-anchor="middle">뒤 음봉이</text>
+        <text class="fig-sub" x="158" y="182" text-anchor="middle">앞 양봉을 덮음</text>
+      </g>
+      <g>
+        <path class="fig-down-line" d="M248 28 L248 108" />
+        <rect class="fig-down" x="238" y="36" width="20" height="64" />
+        <path class="fig-up-line" d="M278 50 L278 88" />
+        <rect class="fig-up" x="268" y="58" width="20" height="22" />
+        <text class="fig-ink" x="263" y="146" text-anchor="middle" font-size="12">상승 잉태형</text>
+        <text class="fig-sub" x="263" y="166" text-anchor="middle">큰 음봉 안에</text>
+        <text class="fig-sub" x="263" y="182" text-anchor="middle">작은 양봉</text>
+      </g>
+      <g>
+        <path class="fig-up-line" d="M353 28 L353 108" />
+        <rect class="fig-up" x="343" y="36" width="20" height="64" />
+        <path class="fig-down-line" d="M383 50 L383 88" />
+        <rect class="fig-down" x="373" y="58" width="20" height="22" />
+        <text class="fig-ink" x="368" y="146" text-anchor="middle" font-size="12">하락 잉태형</text>
+        <text class="fig-sub" x="368" y="166" text-anchor="middle">큰 양봉 안에</text>
+        <text class="fig-sub" x="368" y="182" text-anchor="middle">작은 음봉</text>
+      </g>
+    </svg>
+    <figcaption>비교하는 건 꼬리가 아니라 몸통이다. 뒤 몸통이 앞 몸통을 덮으면 장악형, 앞 몸통 안에 들어가면 잉태형.</figcaption>
+  </figure>
+
+  <ul>
+    <li><b>장악형</b> 어제 하루의 결과를 오늘 하루가 전부 뒤집었다. 상승 장악형은 내리던 끝에서, 하락 장악형은 오르던 끝에서 볼 때 뜻이 있다.</li>
+    <li><b>잉태형</b> 크게 움직이던 힘이 갑자기 줄었다. 방향이 바뀐 게 아니라 <b>멈칫한 것</b>이라 장악형보다 약한 기록이다.</li>
+  </ul>
+
+  <h3>절반을 넘었나, 사흘을 이어 갔나</h3>
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 190" role="img" aria-label="관통형, 먹구름형, 적삼병, 흑삼병 캔들 배치">
+      <g>
+        <path class="fig-down-line" d="M38 24 L38 98" />
+        <rect class="fig-down" x="28" y="30" width="20" height="60" />
+        <path class="fig-up-line" d="M68 42 L68 114" />
+        <rect class="fig-up" x="58" y="48" width="20" height="60" />
+        <text class="fig-ink" x="53" y="146" text-anchor="middle" font-size="12">관통형</text>
+        <text class="fig-sub" x="53" y="166" text-anchor="middle">낮게 시작해</text>
+        <text class="fig-sub" x="53" y="182" text-anchor="middle">절반 위로 회복</text>
+      </g>
+      <g>
+        <path class="fig-up-line" d="M143 38 L143 110" />
+        <rect class="fig-up" x="133" y="44" width="20" height="60" />
+        <path class="fig-down-line" d="M173 20 L173 92" />
+        <rect class="fig-down" x="163" y="26" width="20" height="60" />
+        <text class="fig-ink" x="158" y="146" text-anchor="middle" font-size="12">먹구름형</text>
+        <text class="fig-sub" x="158" y="166" text-anchor="middle">높게 시작해</text>
+        <text class="fig-sub" x="158" y="182" text-anchor="middle">절반 아래로 밀림</text>
+      </g>
+      <g>
+        <path class="fig-up-line" d="M235 76 L235 116" />
+        <rect class="fig-up" x="225" y="80" width="20" height="32" />
+        <path class="fig-up-line" d="M263 52 L263 94" />
+        <rect class="fig-up" x="253" y="56" width="20" height="34" />
+        <path class="fig-up-line" d="M291 26 L291 70" />
+        <rect class="fig-up" x="281" y="30" width="20" height="36" />
+        <text class="fig-ink" x="263" y="146" text-anchor="middle" font-size="12">적삼병</text>
+        <text class="fig-sub" x="263" y="166" text-anchor="middle">양봉 셋이</text>
+        <text class="fig-sub" x="263" y="182" text-anchor="middle">계단처럼 오름</text>
+      </g>
+      <g>
+        <path class="fig-down-line" d="M340 26 L340 68" />
+        <rect class="fig-down" x="330" y="30" width="20" height="34" />
+        <path class="fig-down-line" d="M368 50 L368 94" />
+        <rect class="fig-down" x="358" y="54" width="20" height="36" />
+        <path class="fig-down-line" d="M396 76 L396 118" />
+        <rect class="fig-down" x="386" y="80" width="20" height="34" />
+        <text class="fig-ink" x="368" y="146" text-anchor="middle" font-size="12">흑삼병</text>
+        <text class="fig-sub" x="368" y="166" text-anchor="middle">음봉 셋이</text>
+        <text class="fig-sub" x="368" y="182" text-anchor="middle">계단처럼 내림</text>
+      </g>
+    </svg>
+    <figcaption>관통형과 먹구름형은 앞 몸통의 가운데를 넘어섰는지가 갈림길이다.</figcaption>
+  </figure>
+
+  <ul>
+    <li><b>관통형</b> 어제 종가보다 낮게 시작했는데 어제 음봉 몸통의 절반 위에서 끝났다. 다 덮지는 못했으니 상승 장악형보다 한 단계 약하다.</li>
+    <li><b>먹구름형</b> 관통형의 반대다. 어제 종가보다 높게 시작했다가 어제 양봉 몸통의 절반 아래로 밀려 끝났다.</li>
+    <li><b>적삼병</b> 양봉 세 개가 종가를 높이며 이어진다. 오래 눌려 있던 자리라면 사는 힘이 붙은 기록이고, 이미 많이 오른 자리라면 늦게 따라붙은 사람이 많다는 기록일 수 있다.</li>
+    <li><b>흑삼병</b> 음봉 세 개가 종가를 낮추며 이어진다. 사흘 내내 파는 쪽이 이겼다.</li>
+  </ul>
+
+  <h3>이름을 찾았다면 다음에 볼 것</h3>
+  <table class="learn-table">
+    <thead><tr><th>물어볼 것</th><th>왜 보나</th></tr></thead>
+    <tbody>
+      <tr><td>그 앞에 흐름이 있었나</td><td>되돌릴 흐름이 없으면 반전 모양도 뜻이 없다. 옆으로 기던 중의 망치형은 흔한 하루다.</td></tr>
+      <tr><td>거래량이 평소보다 많았나</td><td>몇 사람의 주문만으로도 모양은 만들어진다.</td></tr>
+      <tr><td>봉이 끝났나</td><td>장중의 망치형은 마감 직전에 긴 음봉으로 바뀔 수 있다.</td></tr>
+      <tr><td>다음 봉이 이어받았나</td><td>상승 쪽 모양 뒤에 그 저가가 바로 깨지면 읽은 내용이 틀린 것이다.</td></tr>
+    </tbody>
+  </table>
   <div class="learn-note">
-    <b>예시로 보는 헤드앤숄더(가상의 숫자다)</b> 주가가 8,000원 → 8,600원(왼쪽 어깨) → 8,200원 → 9,200원(머리) → 8,300원 → 8,700원(오른쪽 어깨) → 8,280원까지 왔다고 하자. 왼쪽 어깨(8,600원)와 오른쪽 어깨(8,700원)는 높이가 비슷하고 가운데 머리(9,200원)만 확연히 높다. 목선은 두 골짜기 8,200원과 8,300원을 이은 선이라 지금 자리에서는 약 8,300원 안팎이다. 거래량이 크게 실리며 종가가 이 선 아래로 분명히 내려오면(예를 들어 8,050원) 하락 반전 신호로 인정한다. 8,200~8,350원 사이에서 며칠째 머뭇거리기만 한다면 아직 신호로 보지 않는다.
+    <b>모양보다 위치와 거래량</b> 같은 망치형이라도 <b>바닥에서 거래량과 함께</b> 나오면 뜻이 있고, 고점 근처에서 거래량 없이 나오면 그냥 흔한 하루다. 캔들 모양은 "어디에서 나왔는가"와 "사람이 몰렸는가"를 같이 봐야 뜻이 생긴다.
   </div>
 
+  <h3 id="candle-cases">똑같은 장대양봉, 네 가지 자리</h3>
+  <p>하루에 8% 오른 빨간 캔들이 네 종목에 똑같이 나왔다. 오른 폭은 같지만 어디에서 나왔는지, 사람이 몰렸는지에 따라 읽는 법이 다르다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">어디에서 나왔나</th><th scope="col">거래량</th><th scope="col">이렇게 읽는다</th><th scope="col">다음 날 확인할 것</th></tr></thead>
+    <tbody>
+      <tr><td>몇 달 눌려 있던 박스 윗변을 넘었다</td><td>평소의 네 배</td><td>많은 사람이 새 값을 받아들였다</td><td>넘어선 자리 위에서 버티는가</td></tr>
+      <tr><td>몇 달 눌려 있던 박스 윗변을 넘었다</td><td>평소와 비슷</td><td>적은 주문으로 밀어 올렸을 수 있다</td><td>하루 만에 박스 안으로 돌아오는가</td></tr>
+      <tr><td>한 달 새 두 배가 된 뒤 또 올랐다</td><td>평소의 여덟 배</td><td>마지막에 뛰어든 사람이 많다. 넘기는 사람도 많다</td><td>위꼬리가 길어지는가, 거래량은 큰데 값이 멈추는가</td></tr>
+      <tr><td>계속 내리던 중 처음 나왔다</td><td>평소의 두 배</td><td>급하게 판 사람이 쉬고 있다. 방향이 바뀌었다고 하기는 이르다</td><td>다시 내려와도 전 저점을 지키는가</td></tr>
+    </tbody>
+  </table>
+  <p>"장대양봉이 나오면 산다"는 규칙으로는 이 넷을 가를 수 없다. 캔들 하나는 낱말이고, 위치와 거래량을 붙여야 문장이 된다.</p>
+  </section>
+  <section class="learn-sec">
+  <h2 id="energy">좁아졌다가 크게 움직인다 — 에너지가 쌓이는가, 빠지는가</h2>
+  <p>검색기에 나오는 이름들(저점상승형, 눌림목, 박스권 돌파…)은 어려워 보여도 묻는 건 하나다. <b>사려는 힘이 쌓이고 있는가, 빠지고 있는가.</b> 스프링을 누르면 눌린 만큼 튀어 오를 힘이 쌓이는 것과 같다.</p>
+
+  <h3>"에너지가 응축된다"는 말의 실체</h3>
+  <p>에너지는 비유다. 실제로 차트에서 벌어지는 일은 셋이다.</p>
+  <ol>
+    <li><b>매물이 소화된다.</b> 팔 사람이 계속 팔았는데도 가격이 더 안 빠진다 = 팔 물량이 줄었다</li>
+    <li><b>움직이는 폭이 좁아진다.</b> 위아래 흔들림이 점점 작아진다</li>
+    <li><b>거래량이 마른다.</b> 팔 사람도 살 사람도 지쳐서 관망한다</li>
+  </ol>
+  <p>이 셋이 같이 오면 가격이 <b>좁은 구간에 갇힌다.</b> 그게 응축이다.</p>
+
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 268" role="img" aria-label="흔들림이 좁아지고 거래량이 마르다가 한쪽으로 터지는 과정">
+      <rect class="fig-soft" x="0" y="14" width="420" height="120" />
+      <path class="fig-dash" d="M10 30 L300 66" />
+      <path class="fig-dash" d="M10 122 L300 78" />
+      <path class="fig-ink-line" d="M14 34 L44 116 L74 44 L104 110 L134 56 L164 100 L194 64 L224 92 L254 70 L284 80 L300 72" />
+      <path class="fig-up-line" d="M300 72 L340 26" />
+      <path class="fig-down-line" d="M300 72 L340 126" />
+      <text class="fig-sub" x="350" y="30">위로</text>
+      <text class="fig-sub" x="350" y="130">아래로</text>
+      <text class="fig-ink" x="60" y="152" font-size="12">흔들림이 좁아진다</text>
+
+      <text class="fig-sub" x="0" y="178">거래량</text>
+      <rect class="fig-up" x="14" y="186" width="10" height="34" />
+      <rect class="fig-up" x="44" y="194" width="10" height="26" />
+      <rect class="fig-up" x="74" y="198" width="10" height="22" />
+      <rect class="fig-up" x="104" y="204" width="10" height="16" />
+      <rect class="fig-up" x="134" y="208" width="10" height="12" />
+      <rect class="fig-up" x="164" y="211" width="10" height="9" />
+      <rect class="fig-up" x="194" y="213" width="10" height="7" />
+      <rect class="fig-up" x="224" y="214" width="10" height="6" />
+      <rect class="fig-up" x="254" y="215" width="10" height="5" />
+      <rect class="fig-up" x="284" y="214" width="10" height="6" />
+      <rect class="fig-down" x="314" y="176" width="14" height="44" />
+      <text class="fig-sub" x="60" y="236">말라간다 (관망)</text>
+      <text class="fig-sub" x="270" y="236">터질 때 되살아난다</text>
+      <text class="fig-sub" x="0" y="258">거래량이 되살아나지 않고 뚫리면 가짜인 경우가 많다</text>
+    </svg>
+    <figcaption>폭이 좁아지면서 거래량이 마른다. 그러다 한쪽으로 터질 때 거래량이 같이 돌아와야 진짜다.</figcaption>
+  </figure>
+
+  <h3>왜 하필 '폭발'하듯 움직이나</h3>
+  <p>좁은 구간에 오래 갇히면, 그 구간 바로 바깥에 <b>손절 주문이 빽빽하게 쌓인다.</b> 아래쪽에는
+  "여기 깨지면 판다"는 사람들이, 위쪽에는 주식을 빌려 먼저 판 사람(공매도, 주식 이야기 4장)이나 미리 판 사람들의 "여기 넘으면 되산다"가 몰린다.</p>
+  <p>그래서 한쪽으로 살짝 밀리면 그 손절이 <b>줄줄이 터진다.</b> 손절 매도는 그 자체가 또 매도라
+  가격을 더 밀고, 그게 다음 손절을 부른다. 스스로 가속하는 것이다. "폭발"처럼 보이는 이유가 이거다.
+  없던 에너지가 생긴 게 아니라, <b>한 방향 주문이 연쇄로 붙는 것</b>이다.</p>
+
+  <div class="learn-note">
+    <b>응축은 방향을 말하지 않는다</b> "곧 크게 움직인다"까지가 응축이 알려 주는 전부다.
+    <b>위로 갈지 아래로 갈지는 모른다.</b> 실제로 위로 터졌다가 하루 만에 되밀려 아래로 가는 일도
+    흔하다. 그래서 응축 구간에서는 방향을 맞히려 들기보다, <b>터진 뒤에 거래량이 따라왔는지</b>를
+    보고 따라가는 편이 낫다. 그리고 들어갔다면 <b>틀렸다고 인정할 가격</b>을 먼저 정한다(주식 이야기 5장).
+  </div>
+
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 400" role="img" aria-label="저점상승형, 눌림목, 박스권 돌파 모양과 각각의 의미">
+      <rect class="fig-soft" x="0" y="0" width="420" height="120" />
+      <path class="fig-up-line" d="M24 106 L74 52 L114 82 L164 40 L204 62 L262 20" />
+      <path class="fig-dash" d="M24 108 L230 50" />
+      <text class="fig-ink" x="280" y="36">저점상승형</text>
+      <text class="fig-sub" x="280" y="58">저점이 점점 높아진다</text>
+      <text class="fig-sub" x="280" y="76">= 밀려도 덜 밀린다</text>
+      <rect class="fig-soft" x="0" y="136" width="420" height="120" />
+      <path class="fig-up-line" d="M24 244 L124 164" />
+      <path class="fig-down-line" d="M124 164 L146 186 L160 178 L184 200" />
+      <path class="fig-up-line" d="M184 200 L262 150" />
+      <text class="fig-ink" x="280" y="172">눌림목</text>
+      <text class="fig-sub" x="280" y="194">오른 뒤 일부만 내리고</text>
+      <text class="fig-sub" x="280" y="212">잠깐 쉬어 가는 자리</text>
+      <rect class="fig-soft" x="0" y="272" width="420" height="120" />
+      <path class="fig-ink-line" d="M24 372 L54 328 L88 372 L122 328 L156 372 L188 328" />
+      <path class="fig-up-line" d="M188 328 L262 288" />
+      <path class="fig-dash" d="M24 326 L262 326 M24 374 L188 374" />
+      <text class="fig-ink" x="280" y="308">박스권 돌파</text>
+      <text class="fig-sub" x="280" y="330">같은 폭에 갇혀 있다가</text>
+      <text class="fig-sub" x="280" y="348">윗변을 넘어선 자리</text>
+    </svg>
+    <figcaption>세 모양 모두 "힘이 쌓였는가"를 다른 각도에서 본 것이다. 두 번 버틴 바닥은 아래 이중 바닥에서 따로 본다.</figcaption>
+  </figure>
+
+  <table class="learn-table">
+    <thead><tr><th>이름</th><th>한 문장 뜻</th><th>지지가 어디인가</th><th>무너지는 신호</th></tr></thead>
+    <tbody>
+      <tr><td>저점상승형</td><td>밀려도 전보다 덜 밀린다 = 에너지 압축</td><td>직전에 만든 저점</td><td>직전 저점을 깨고 내려감</td></tr>
+      <tr><td>눌림목</td><td>오른 뒤 쉬는 중, 거래량은 줄어야 정상</td><td>20일선, 오르기 시작한 자리</td><td>쉬는데 거래량이 늘며 빠짐</td></tr>
+      <tr><td>박스권 돌파</td><td>오래 눌려 있던 뚜껑을 열었다</td><td>뚫고 올라선 박스 윗변(역할 바뀜)</td><td>거래량 없이 뚫고 곧 되돌아옴</td></tr>
+      <tr><td>장기이평 응축기</td><td>선들이 한 점에 모임 = 방향 결정 직전</td><td>모여 있는 이평선 뭉치</td><td>아래로 터지면 하락 쪽 정리</td></tr>
+      <tr><td>거래량 돌파</td><td>평소보다 사람이 갑자기 몰렸다</td><td>그날 장대봉의 몸통 아래</td><td>몰렸는데 가격이 못 오름</td></tr>
+    </tbody>
+  </table>
+
+  <div class="learn-note">
+    <b>에너지 비유를 조심해서 쓰기</b> "저점상승 = 에너지 폭발"은 <b>터졌을 때</b> 이야기다. 쌓인 에너지가 위로 터질지 아래로 터질지는 모양만으로 알 수 없다. 그래서 모양을 볼 때는 늘 <b>무너지는 조건</b>을 같이 정해 둬야 한다. "직전 저점을 깨면 내 생각이 틀린 것"처럼. 이것이 주식 이야기 5장에서 말하는 손절 기준의 출발점이다.
+  </div>
+
+  </section>
+  <section class="learn-sec">
+  <h2 id="momentum">모멘텀 — 오르는 것과 빨라지는 것은 다르다</h2>
+  <p>모멘텀은 <b>속도</b>다. 가격이 오르고 있다는 것과, 오르는 속도가 붙고 있다는 것은 다른 말이다.
+  차를 생각하면 쉽다. 시속 60km로 달리는 차와, 60km에서 80km로 올라가는 중인 차는 지금 속도가
+  같아도 상태가 다르다.</p>
+
+  <figure class="learn-fig">
+    <svg viewBox="0 0 420 216" role="img" aria-label="같은 상승이라도 기울기가 붙는 경우와 죽는 경우의 차이">
+      <rect class="fig-soft" x="0" y="14" width="200" height="110" />
+      <path class="fig-up-line" d="M14 112 L54 100 L94 82 L134 54 L180 22" />
+      <text class="fig-ink" x="12" y="32" font-size="12">기울기가 붙는다</text>
+      <text class="fig-sub" x="0" y="142">같은 기간에 더 많이 오른다</text>
+      <text class="fig-sub" x="0" y="160">= 사려는 쪽이 계속 붙는 중</text>
+
+      <rect class="fig-soft2" x="220" y="14" width="200" height="110" />
+      <path class="fig-up-line" d="M234 112 L274 62 L314 40 L354 32 L400 30" />
+      <text class="fig-ink" x="232" y="32" font-size="12">기울기가 죽는다</text>
+      <text class="fig-sub" x="220" y="142">여전히 오르지만 점점 덜 오른다</text>
+      <text class="fig-sub" x="220" y="160">= 살 사람이 떨어져 간다</text>
+
+      <text class="fig-sub" x="0" y="190">둘 다 오르지만 다음에 벌어질 일은 다르다</text>
+      <text class="fig-sub" x="0" y="208">모멘텀은 방향이 아니라 기울기를 본다</text>
+    </svg>
+    <figcaption>모멘텀은 "오르나 내리나"가 아니라 "빨라지나 느려지나"를 본다.</figcaption>
+  </figure>
+
+  <h3>차트에서 모멘텀을 보는 세 가지</h3>
+  <ul>
+    <li><b>이평선 간격</b> 5일선이 20일선 위로 벌어지며 달아나면 속도가 붙는 중이다. 간격이 좁아지면
+    식는 중이다.</li>
+    <li><b>같은 기간 상승폭 비교</b> 지난 5일에 10% 올랐는데 그 전 5일에는 3%였다면 빨라진 것이다.</li>
+    <li><b>신고가</b> 위에 매물대가 없다는 뜻이라(주식 이야기 3장의 매물대) 저항이 약하다. 다만 기준 삼을 가격도
+    없어서 되밀릴 때 어디까지 밀릴지 가늠하기 어렵다.</li>
+  </ul>
+
+  <table class="learn-table">
+    <thead><tr><th>상태</th><th>가격</th><th>기울기</th><th>거래량</th><th>흔한 다음 전개</th></tr></thead>
+    <tbody>
+      <tr><td>붙는 중</td><td>오름</td><td>가팔라짐</td><td>늘어남</td><td>이어지기 쉬움</td></tr>
+      <tr><td>식는 중</td><td>오름</td><td>누움</td><td>줄어듦</td><td>쉬거나 되밀림</td></tr>
+      <tr><td>과열</td><td>급등</td><td>수직에 가까움</td><td>폭증</td><td>크게 흔들림</td></tr>
+      <tr><td>바닥에서 도는 중</td><td>보합</td><td>덜 빠짐</td><td>조금씩 늘어남</td><td>방향 결정 직전</td></tr>
+    </tbody>
+  </table>
+
+  <div class="learn-note">
+    <b>가장 빠를 때가 가장 위험하다</b> 모멘텀이 최고일 때는 차트가 제일 좋아 보인다. 그래서 그때
+    따라 사고 싶어진다. 그런데 그 자리는 <b>위에 매물대가 없어 기준 삼을 가격도 없는</b> 자리다.
+    잘못되면 어디서 끊어야 할지 모르는 채로 밀린다. 모멘텀은 <b>이미 들고 있는 것을 더 들고 갈지</b>
+    판단할 때가, 새로 들어갈 때보다 쓸모 있다.
+  </div>
+
+  <h3>모멘텀과 펀더멘탈은 다른 질문이다</h3>
+  <p>모멘텀은 <b>"지금 사람들이 몰리고 있나"</b>를 묻고, 펀더멘탈(주식 이야기 4장)은 <b>"이 회사가 돈을 버나"</b>를
+  묻는다. 둘은 자주 어긋난다. 돈 잘 버는 회사가 몇 달째 안 움직이기도 하고, 적자 회사가 기대만으로
+  몇 배 오르기도 한다.</p>
+  <p>어느 쪽이 맞다기보다 <b>버티는 시간이 다르다.</b> 모멘텀으로 들어갔으면 모멘텀이 꺾일 때
+  나와야 하고, 펀더멘탈로 들어갔으면 실적이 꺾일 때 나와야 한다. <b>모멘텀으로 사고 펀더멘탈로
+  버티는 것</b>이 개미가 제일 자주 하는 실수다 - 산 이유와 버티는 이유가 다르면 기준이 없는 것이다.</p>
+
+  <div class="learn-note">
+    <b>쉬운 예</b> 어떤 회사가 새 공장 소식을 냈다고 하자. 사람들이 몰려 오늘 10,000원에서 11,000원으로 오르고 거래량도 세 배가 되면 <b>모멘텀이 붙은 것</b>이다. 그런데 다음 날부터 10,900원·10,950원처럼 조금씩만 오르면 아직 상승 중이어도 속도는 식는 중이다. 이때는 "오르고 있다"와 "계속 빨라지고 있다"를 나눠 봐야 한다.
+  </div>
+
+  </section>
+  <section class="learn-sec">
+  <h2 id="sec-2">차트 패턴 15가지, 읽는 순서는 같다</h2>
+  <p>이름은 열다섯 개지만 보는 곳은 네 군데다. <b>목선, 돌파, 되돌림, 목표가</b>를 차례로 찾는다. 아래로 뚫리는 모양에서는 돌파 대신 이탈이라고 부른다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">볼 곳</th><th scope="col">뜻</th><th scope="col">가상 숫자로 보면</th></tr></thead>
+    <tbody>
+      <tr><td>목선</td><td>여러 번 막히거나 버틴 가격을 이은 선</td><td>두 바닥이 9,000원, 가운데 고점이 10,000원이면 목선은 10,000원</td></tr>
+      <tr><td>돌파</td><td>종가가 선을 넘어선 자리</td><td>10,150원에서 마감. 장중에 10,150원을 찍고 9,950원에 끝났다면 아직 아니다</td></tr>
+      <tr><td>되돌림</td><td>넘은 뒤 선 근처까지 다시 온 자리. 오지 않고 그대로 가기도 한다</td><td>10,020원까지 내려왔다가 다시 올라간다</td></tr>
+      <tr><td>목표가</td><td>모양의 높이를 뚫린 쪽으로 옮긴 가격</td><td>높이 1,000원을 더한 11,000원</td></tr>
+    </tbody>
+  </table>
+  <p>목표가는 약속된 가격이 아니다. 모양의 크기로 "이만큼은 움직일 수 있다"를 어림한 눈금이다. 못 가고 돌아서는 일도, 훨씬 더 가는 일도 있다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">묶음</th><th scope="col">들어 있는 모양</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#pattern-bottoms">바닥에서 돌아서는 모양</a></td><td>이중 바닥 · 삼중 바닥 · 역헤드앤숄더 · V자 바닥 반전</td></tr>
+      <tr><td><a href="#pattern-tops">천장에서 돌아서는 모양</a></td><td>헤드앤숄더 · 이중 천장 · 다이아몬드 천장</td></tr>
+      <tr><td><a href="#pattern-rests">쉬었다가 가던 길을 가는 모양</a></td><td>컵앤핸들 · 상승 깃발 · 하락 깃발 · 페넌트</td></tr>
+      <tr><td><a href="#pattern-narrows">폭이 좁아지는 모양</a></td><td>상승 삼각형 · 하락 삼각형 · 상승 쐐기 · 하락 쐐기</td></tr>
+    </tbody>
+  </table>
+  <p class="in-small">그림에서 빨간 선은 오른 구간, 파란 선은 내린 구간이다. 동그라미는 선을 넘은 자리, 보라색 자는 높이다. 모두 이해를 돕는 가상의 모양이다.</p>
+  <div class="learn-note"><b>먼저 알아 둘 것</b> 이 사이트가 국내 종목의 지난 5년 일봉으로 돌파와 수렴 모양 여러 가지를 시험했을 때, 거래비용을 빼면 손실이거나 아무 종목이나 산 것과 차이가 없는 경우가 많았다. 패턴은 사라는 신호가 아니라 <b>지금 어디쯤이고 어디서 틀린 것인지</b>를 말하기 위한 이름이다.</div>
+  </section>
+  <section class="learn-sec">
+  <h2 id="pattern-bottoms">바닥에서 돌아서는 모양 네 가지</h2>
+  <p>한참 내린 뒤에 나와야 뜻이 있다. 옆으로 기던 중에 나온 W자는 그냥 흔들림일 때가 많다.</p>
+  <div class="learn-grid pt-grid">
+    <div class="pt-card" id="pattern-double-bottom">
+      <h3>이중 바닥(쌍바닥)</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="이중 바닥: 비슷한 가격에서 두 번 버틴 뒤 가운데 고점의 목선을 넘고, 목선까지 되돌아왔다가 오른다. 목표가는 목선에서 바닥까지의 높이를 위로 옮긴 자리"><path class="fig-ink-line" d="M8 118 L334 118"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M196 50 L334 50"/><path class="fig-down-line" d="M14 36 L62 186"/><path class="fig-up-line" d="M62 186 L112 118"/><path class="fig-down-line" d="M112 118 L162 186"/><path class="fig-up-line" d="M162 186 L232 84"/><path class="fig-down-line" d="M232 84 L254 116"/><path class="fig-up-line" d="M254 116 L316 40"/><path class="fig-acc-line" d="M107 118 H117 M112 118 V186 M107 186 H117"/><path class="fig-acc-line" d="M323 118 H333 M328 118 V50 M323 50 H333"/><circle class="pt-dot" cx="208.7" cy="118" r="5"/><text class="fig-sub" x="119" y="184">높이</text><text class="fig-sub" x="323" y="112" text-anchor="end">같은 높이</text><text class="fig-ink" x="190" y="54" text-anchor="end">목표가</text><text class="fig-ink" x="198.7" y="108" text-anchor="end">돌파</text><text class="fig-ink" x="254" y="140" text-anchor="middle">되돌림</text><text class="fig-sub" x="334" y="140" text-anchor="end">목선</text><text class="fig-sub" x="62" y="206" text-anchor="middle">첫 바닥</text><text class="fig-sub" x="162" y="206" text-anchor="middle">둘째 바닥</text></svg></figure>
+      <p>비슷한 가격까지 두 번 내렸는데 두 번 다 산 사람이 있었다. 두 바닥이 원 단위까지 같을 필요는 없다.</p>
+      <ul><li><b>확인</b> 가운데 고점(목선) 위에서 마감</li><li><b>목표가</b> 목선에서 바닥까지의 높이를 목선 위로</li><li><b>틀린 자리</b> 둘째 바닥 아래에서 마감</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-triple-bottom">
+      <h3>삼중 바닥</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="삼중 바닥: 비슷한 가격에서 세 번 버틴 뒤 두 고점을 이은 목선을 넘고, 목선까지 되돌아왔다가 오른다"><path class="fig-ink-line" d="M8 118 L334 118"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M196 50 L334 50"/><path class="fig-down-line" d="M12 36 L48 186"/><path class="fig-up-line" d="M48 186 L84 118"/><path class="fig-down-line" d="M84 118 L120 186"/><path class="fig-up-line" d="M120 186 L156 118"/><path class="fig-down-line" d="M156 118 L192 186"/><path class="fig-up-line" d="M192 186 L244 86"/><path class="fig-down-line" d="M244 86 L264 116"/><path class="fig-up-line" d="M264 116 L320 38"/><path class="fig-acc-line" d="M79 118 H89 M84 118 V186 M79 186 H89"/><path class="fig-acc-line" d="M323 118 H333 M328 118 V50 M323 50 H333"/><circle class="pt-dot" cx="227.4" cy="118" r="5"/><text class="fig-sub" x="91" y="184">높이</text><text class="fig-sub" x="323" y="112" text-anchor="end">같은 높이</text><text class="fig-ink" x="190" y="54" text-anchor="end">목표가</text><text class="fig-ink" x="217.4" y="108" text-anchor="end">돌파</text><text class="fig-ink" x="264" y="140" text-anchor="middle">되돌림</text><text class="fig-sub" x="334" y="140" text-anchor="end">목선</text><text class="fig-ink" x="48" y="206" text-anchor="middle">1</text><text class="fig-ink" x="120" y="206" text-anchor="middle">2</text><text class="fig-ink" x="192" y="206" text-anchor="middle">3</text></svg></figure>
+      <p>같은 자리에서 세 번 버텼다. 오래 걸리는 만큼 파는 물량이 줄었는지 볼 시간이 있다. 자주 두드린 바닥은 약해지기도 하니 넘기 전에는 박스일 뿐이다.</p>
+      <ul><li><b>확인</b> 두 고점을 이은 목선 위에서 마감</li><li><b>목표가</b> 목선에서 바닥까지의 높이를 목선 위로</li><li><b>틀린 자리</b> 세 바닥 가운데 가장 낮은 값 아래</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-inverse-head-shoulders">
+      <h3>역헤드앤숄더</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="역헤드앤숄더: 가운데 저점인 머리가 가장 깊고 양옆 어깨는 얕다. 두 반등 고점을 이은 목선을 넘고 되돌아온 뒤 오른다"><path class="fig-ink-line" d="M8 118 L334 118"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M196 40 L334 40"/><path class="fig-down-line" d="M12 30 L54 158"/><path class="fig-up-line" d="M54 158 L88 118"/><path class="fig-down-line" d="M88 118 L128 196"/><path class="fig-up-line" d="M128 196 L168 118"/><path class="fig-down-line" d="M168 118 L198 156"/><path class="fig-up-line" d="M198 156 L242 84"/><path class="fig-down-line" d="M242 84 L262 115"/><path class="fig-up-line" d="M262 115 L320 32"/><path class="fig-acc-line" d="M123 118 H133 M128 118 V196 M123 196 H133"/><path class="fig-acc-line" d="M323 118 H333 M328 118 V40 M323 40 H333"/><circle class="pt-dot" cx="221.2" cy="118" r="5"/><text class="fig-sub" x="135" y="135">높이</text><text class="fig-sub" x="323" y="112" text-anchor="end">같은 높이</text><text class="fig-ink" x="190" y="44" text-anchor="end">목표가</text><text class="fig-ink" x="211.2" y="108" text-anchor="end">돌파</text><text class="fig-ink" x="262" y="140" text-anchor="middle">되돌림</text><text class="fig-sub" x="334" y="140" text-anchor="end">목선</text><text class="fig-sub" x="50" y="176" text-anchor="middle">왼쪽 어깨</text><text class="fig-sub" x="128" y="214" text-anchor="middle">머리</text><text class="fig-sub" x="206" y="174" text-anchor="middle">오른쪽 어깨</text></svg></figure>
+      <p>가운데가 가장 깊고 마지막 저점은 덜 깊다. 파는 힘이 한 번 크게 쏟아진 뒤 약해진 모습이다. 목선은 비스듬할 수도 있다.</p>
+      <ul><li><b>확인</b> 두 반등 고점을 이은 목선 위에서 마감</li><li><b>목표가</b> 머리에서 목선까지의 높이를 돌파 자리 위로</li><li><b>틀린 자리</b> 오른쪽 어깨 아래에서 마감</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-v-bottom">
+      <h3>V자 바닥 반전</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="V자 바닥 반전: 쉬지 않고 급하게 내렸다가 거의 같은 기울기로 되오른다. 떨어지기 전에 버티던 가격이 목선이고, 넘은 뒤 되돌아와 지키는지를 본다"><path class="fig-ink-line" d="M8 118 L334 118"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M196 40 L334 40"/><path class="fig-down-line" d="M12 74 L38 118"/><path class="fig-up-line" d="M38 118 L60 84"/><path class="fig-down-line" d="M60 84 L136 196"/><path class="fig-up-line" d="M136 196 L216 84"/><path class="fig-down-line" d="M216 84 L240 116"/><path class="fig-up-line" d="M240 116 L318 32"/><path class="fig-acc-line" d="M131 118 H141 M136 118 V196 M131 196 H141"/><path class="fig-acc-line" d="M323 118 H333 M328 118 V40 M323 40 H333"/><circle class="pt-dot" cx="191.7" cy="118" r="5"/><text class="fig-sub" x="143" y="135">높이</text><text class="fig-sub" x="323" y="112" text-anchor="end">같은 높이</text><text class="fig-ink" x="190" y="44" text-anchor="end">목표가</text><text class="fig-ink" x="181.7" y="108" text-anchor="end">돌파</text><text class="fig-ink" x="240" y="140" text-anchor="middle">되돌림</text><text class="fig-sub" x="334" y="140" text-anchor="end">목선</text><text class="fig-sub" x="136" y="214" text-anchor="middle">머무름 없는 바닥</text></svg></figure>
+      <p>급하게 내렸다가 쉬지 않고 되오른다. 바닥을 다지는 시간이 없어 지나고 나서야 이름을 붙일 수 있다. 급락 전에 버티던 가격을 목선으로 삼는다.</p>
+      <ul><li><b>확인</b> 목선을 되찾고 되돌림에서도 지키는가</li><li><b>목표가</b> 목선에서 바닥까지의 높이를 목선 위로</li><li><b>틀린 자리</b> 목선 아래로 다시 내려와 머문다</li></ul>
+    </div>
+  </div>
+  </section>
+  <section class="learn-sec">
+  <h2 id="pattern-tops">천장에서 돌아서는 모양 세 가지</h2>
+  <p>한참 오른 뒤에 나와야 뜻이 있다. 들고 있는 사람에게는 어디까지 버틸지 정하는 그림이다.</p>
+  <div class="learn-grid pt-grid">
+    <div class="pt-card" id="pattern-head-shoulders">
+      <h3>헤드앤숄더</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="헤드앤숄더: 가운데 고점인 머리가 가장 높고 양옆 어깨는 낮다. 두 저점을 이은 목선을 아래로 이탈하고 되돌아온 뒤 내린다"><path class="fig-ink-line" d="M8 112 L334 112"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M196 190 L334 190"/><path class="fig-up-line" d="M12 200 L54 72"/><path class="fig-down-line" d="M54 72 L88 112"/><path class="fig-up-line" d="M88 112 L128 34"/><path class="fig-down-line" d="M128 34 L168 112"/><path class="fig-up-line" d="M168 112 L198 74"/><path class="fig-down-line" d="M198 74 L242 146"/><path class="fig-up-line" d="M242 146 L262 115"/><path class="fig-down-line" d="M262 115 L320 198"/><path class="fig-acc-line" d="M123 112 H133 M128 112 V34 M123 34 H133"/><path class="fig-acc-line" d="M323 112 H333 M328 112 V190 M323 190 H333"/><circle class="pt-dot" cx="221.2" cy="112" r="5"/><text class="fig-sub" x="135" y="104">높이</text><text class="fig-sub" x="323" y="127" text-anchor="end">같은 높이</text><text class="fig-ink" x="190" y="194" text-anchor="end">목표가</text><text class="fig-ink" x="211.2" y="130" text-anchor="end">이탈</text><text class="fig-ink" x="262" y="98" text-anchor="middle">되돌림</text><text class="fig-sub" x="334" y="98" text-anchor="end">목선</text><text class="fig-sub" x="50" y="64" text-anchor="middle">왼쪽 어깨</text><text class="fig-sub" x="128" y="26" text-anchor="middle">머리</text><text class="fig-sub" x="206" y="66" text-anchor="middle">오른쪽 어깨</text></svg></figure>
+      <p>가운데 고점이 가장 높고, 마지막 고점은 거기까지 못 간다. 더 비싸게 살 사람이 줄었다는 흔적이다.</p>
+      <ul><li><b>확인</b> 두 저점을 이은 목선 아래에서 마감</li><li><b>목표가</b> 머리에서 목선까지의 높이를 이탈 자리 아래로</li><li><b>틀린 자리</b> 되돌림이 오른쪽 어깨를 넘는다</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-double-top">
+      <h3>이중 천장(쌍봉)</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="이중 천장: 비슷한 가격에서 두 번 막힌 뒤 가운데 저점의 목선을 아래로 이탈하고, 목선까지 되돌아왔다가 내린다. 목표가는 천장 높이를 목선 아래로 옮긴 자리"><path class="fig-ink-line" d="M8 112 L334 112"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M196 180 L334 180"/><path class="fig-up-line" d="M14 194 L62 44"/><path class="fig-down-line" d="M62 44 L112 112"/><path class="fig-up-line" d="M112 112 L162 44"/><path class="fig-down-line" d="M162 44 L232 146"/><path class="fig-up-line" d="M232 146 L254 114"/><path class="fig-down-line" d="M254 114 L316 190"/><path class="fig-acc-line" d="M107 112 H117 M112 112 V44 M107 44 H117"/><path class="fig-acc-line" d="M323 112 H333 M328 112 V180 M323 180 H333"/><circle class="pt-dot" cx="208.7" cy="112" r="5"/><text class="fig-sub" x="119" y="56">높이</text><text class="fig-sub" x="323" y="127" text-anchor="end">같은 높이</text><text class="fig-ink" x="190" y="184" text-anchor="end">목표가</text><text class="fig-ink" x="198.7" y="130" text-anchor="end">이탈</text><text class="fig-ink" x="254" y="98" text-anchor="middle">되돌림</text><text class="fig-sub" x="334" y="98" text-anchor="end">목선</text><text class="fig-sub" x="62" y="34" text-anchor="middle">첫 천장</text><text class="fig-sub" x="162" y="34" text-anchor="middle">둘째 천장</text></svg></figure>
+      <p>비슷한 가격에서 두 번 막혔다. 가운데 저점이 깨지기 전에는 박스 안에서 오르내리는 중일 수 있다.</p>
+      <ul><li><b>확인</b> 가운데 저점(목선) 아래에서 마감</li><li><b>목표가</b> 천장에서 목선까지의 높이를 목선 아래로</li><li><b>틀린 자리</b> 두 천장 위에서 마감</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-diamond-top">
+      <h3>다이아몬드 천장</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="다이아몬드 천장: 흔들림이 넓어졌다가 다시 좁아지며 마름모를 그린 뒤 오른쪽 아래 변을 이탈한다. 목표가는 마름모의 가장 높은 곳과 낮은 곳의 차이를 이탈 지점 아래로 옮긴 자리"><path class="fig-ink-line" d="M40 72 L150 24"/><path class="fig-ink-line" d="M150 24 L260 72"/><path class="fig-ink-line" d="M40 72 L150 120"/><path class="fig-ink-line" d="M150 120 L260 72"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M150 174.7 L334 174.7"/><path class="fig-up-line" d="M8 196 L64 61.5"/><path class="fig-down-line" d="M64 61.5 L82 90.3"/><path class="fig-up-line" d="M82 90.3 L104 44.1"/><path class="fig-down-line" d="M104 44.1 L126 109.5"/><path class="fig-up-line" d="M126 109.5 L150 24"/><path class="fig-down-line" d="M150 24 L178 107.8"/><path class="fig-up-line" d="M178 107.8 L200 45.8"/><path class="fig-down-line" d="M200 45.8 L220 89.5"/><path class="fig-up-line" d="M220 89.5 L236 61.5"/><path class="fig-down-line" d="M236 61.5 L304 196"/><path class="fig-acc-line" d="M145 24 H155 M150 24 V120 M145 120 H155"/><path class="fig-acc-line" d="M323 78.7 H333 M328 78.7 V174.7 M323 174.7 H333"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M252.7 78.7 L328 78.7"/><circle class="pt-dot" cx="244.7" cy="78.7" r="5"/><text class="fig-sub" x="158" y="78">높이</text><text class="fig-ink" x="256.7" y="69.7">이탈</text><text class="fig-sub" x="322" y="95.7" text-anchor="end">같은 높이</text><text class="fig-ink" x="144" y="178.7" text-anchor="end">목표가</text><text class="fig-sub" x="150" y="14" text-anchor="end">넓어졌다가</text><text class="fig-sub" x="158" y="14">좁아진다</text></svg></figure>
+      <p>흔들림이 커졌다가 다시 작아져 마름모가 된다. 사는 쪽과 파는 쪽이 크게 다투다 지친 모습이다. 드물고, 선을 긋는 사람마다 모양이 달라지기 쉽다.</p>
+      <ul><li><b>확인</b> 오른쪽 아래 변 밖에서 마감</li><li><b>목표가</b> 마름모의 위아래 높이를 이탈 자리 아래로</li><li><b>틀린 자리</b> 마름모 안으로 돌아와 오른쪽 고점을 넘는다</li></ul>
+    </div>
+  </div>
+  </section>
+  <section class="learn-sec">
+  <h2 id="pattern-rests">쉬었다가 가던 길을 가는 모양 네 가지</h2>
+  <p>크게 움직인 뒤 잠깐 쉬는 그림이다. 쉬는 동안 거래량이 줄고, 다시 갈 때 늘어나는지를 같이 본다.</p>
+  <div class="learn-grid pt-grid">
+    <div class="pt-card" id="pattern-cup-handle">
+      <h3>컵앤핸들</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="컵앤핸들: 둥글게 내렸다가 회복한 컵 뒤에 얕게 눌리는 손잡이가 붙고, 손잡이 윗선을 넘는다. 목표가는 컵의 깊이를 컵 테두리 위로 옮긴 자리"><path class="fig-ink-line" d="M8 104 L334 104"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M34 104 C44 200 194 200 204 104"/><path class="fig-ink-line" d="M200 102.5 L268 127.3"/><path class="fig-ink-line" d="M212 120.7 L262 137.3"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M170 32 L334 32"/><path class="fig-up-line" d="M8 196 L34 104"/><path class="fig-down-line" d="M34 104 L48 142"/><path class="fig-up-line" d="M48 142 L60 132"/><path class="fig-down-line" d="M60 132 L78 166"/><path class="fig-up-line" d="M78 166 L92 156"/><path class="fig-down-line" d="M92 156 L112 176"/><path class="fig-up-line" d="M112 176 L132 157"/><path class="fig-down-line" d="M132 157 L146 166"/><path class="fig-up-line" d="M146 166 L168 134"/><path class="fig-down-line" d="M168 134 L180 142"/><path class="fig-up-line" d="M180 142 L204 104"/><path class="fig-down-line" d="M204 104 L216 122"/><path class="fig-up-line" d="M216 122 L226 112"/><path class="fig-down-line" d="M226 112 L240 130"/><path class="fig-up-line" d="M240 130 L310 24"/><path class="fig-acc-line" d="M107 104 H117 M112 104 V176 M107 176 H117"/><path class="fig-acc-line" d="M323 104 H333 M328 104 V32 M323 32 H333"/><circle class="pt-dot" cx="246.9" cy="119.6" r="5"/><text class="fig-sub" x="120" y="140">컵 깊이</text><text class="fig-ink" x="112" y="198" text-anchor="middle">컵</text><text class="fig-ink" x="236" y="152" text-anchor="middle">손잡이</text><text class="fig-ink" x="256.9" y="124.6">돌파</text><text class="fig-sub" x="322" y="90" text-anchor="end">같은 깊이</text><text class="fig-ink" x="164" y="36" text-anchor="end">목표가</text><text class="fig-sub" x="42" y="94">컵 테두리</text></svg></figure>
+      <p>천천히 내렸다가 천천히 회복해 둥근 컵이 된다. 테두리 근처에서 본전에 파는 물량이 나와 손잡이가 생긴다. 손잡이는 컵 깊이의 위쪽 절반 안에서 얕게 끝나야 모양이 산다.</p>
+      <ul><li><b>확인</b> 손잡이 윗선 위에서 마감. 컵 테두리까지 넘으면 더 뚜렷하다</li><li><b>목표가</b> 컵 깊이를 테두리 위로</li><li><b>틀린 자리</b> 손잡이 저점 아래에서 마감</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-bull-flag">
+      <h3>상승 깃발</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="상승 깃발: 가파르게 오른 깃대 뒤에 가격이 나란한 두 선 안에서 조금씩 내리며 쉬고, 윗선을 넘어 다시 오른다. 목표가는 깃대 길이를 깃발의 마지막 저점에서 옮긴 자리"><path class="fig-ink-line" d="M96 109.2 L232 150"/><path class="fig-ink-line" d="M96 141.2 L232 182"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M200 79.4 L334 79.4"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M194 169.4 L328 169.4"/><path class="fig-down-line" d="M6 192 L18 204"/><path class="fig-up-line" d="M18 204 L30 192"/><path class="fig-down-line" d="M30 192 L44 204"/><path class="fig-up-line" d="M44 204 L112 114"/><path class="fig-down-line" d="M112 114 L136 153.2"/><path class="fig-up-line" d="M136 153.2 L162 129"/><path class="fig-down-line" d="M162 129 L190 169.4"/><path class="fig-up-line" d="M190 169.4 L292 71.4"/><path class="fig-acc-line" d="M71 204 H81 M76 204 V114 M71 114 H81"/><path class="fig-acc-line" d="M323 169.4 H333 M328 169.4 V79.4 M323 79.4 H333"/><circle class="pt-dot" cx="215.4" cy="145" r="5"/><text class="fig-ink" x="70" y="147" text-anchor="end">깃대</text><text class="fig-ink" x="140" y="183" text-anchor="middle">깃발</text><text class="fig-ink" x="211.4" y="127" text-anchor="end">돌파</text><text class="fig-sub" x="322" y="142.4" text-anchor="end">깃대 길이</text><text class="fig-ink" x="194" y="83.4" text-anchor="end">목표가</text></svg></figure>
+      <p>가파르게 오른 구간이 깃대, 나란한 두 선 사이에서 조금씩 내리는 구간이 깃발이다. 깃발이 깃대의 절반을 넘게 내려오면 쉬는 모양으로 보기 어렵다.</p>
+      <ul><li><b>확인</b> 깃발 윗선 위에서 마감</li><li><b>목표가</b> 깃대 길이를 깃발의 마지막 저점 위로</li><li><b>틀린 자리</b> 깃발 아랫선 아래에서 마감</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-bear-flag">
+      <h3>하락 깃발</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="하락 깃발: 가파르게 내린 깃대 뒤에 가격이 나란한 두 선 안에서 조금씩 오르며 쉬고, 아랫선을 이탈해 다시 내린다. 목표가는 깃대 길이를 깃발의 마지막 고점에서 옮긴 자리"><path class="fig-ink-line" d="M96 120.8 L232 80"/><path class="fig-ink-line" d="M96 88.8 L232 48"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M200 150.6 L334 150.6"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M194 60.6 L328 60.6"/><path class="fig-up-line" d="M6 38 L18 26"/><path class="fig-down-line" d="M18 26 L30 38"/><path class="fig-up-line" d="M30 38 L44 26"/><path class="fig-down-line" d="M44 26 L112 116"/><path class="fig-up-line" d="M112 116 L136 76.8"/><path class="fig-down-line" d="M136 76.8 L162 101"/><path class="fig-up-line" d="M162 101 L190 60.6"/><path class="fig-down-line" d="M190 60.6 L292 158.6"/><path class="fig-acc-line" d="M71 26 H81 M76 26 V116 M71 116 H81"/><path class="fig-acc-line" d="M323 60.6 H333 M328 60.6 V150.6 M323 150.6 H333"/><circle class="pt-dot" cx="215.4" cy="85" r="5"/><text class="fig-ink" x="70" y="91" text-anchor="end">깃대</text><text class="fig-ink" x="140" y="55" text-anchor="middle">깃발</text><text class="fig-ink" x="211.4" y="111" text-anchor="end">이탈</text><text class="fig-sub" x="322" y="95.6" text-anchor="end">깃대 길이</text><text class="fig-ink" x="194" y="154.6" text-anchor="end">목표가</text></svg></figure>
+      <p>상승 깃발을 뒤집은 모양이다. 급하게 내린 뒤 조금씩 오르는데 힘이 약하다. 반등처럼 보여 따라 사기 쉬운 자리다.</p>
+      <ul><li><b>확인</b> 깃발 아랫선 아래에서 마감</li><li><b>목표가</b> 깃대 길이를 깃발의 마지막 고점 아래로</li><li><b>틀린 자리</b> 깃발 윗선 위에서 마감</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-pennant">
+      <h3>페넌트</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="페넌트: 가파르게 오른 깃대 뒤에 고점은 낮아지고 저점은 높아지는 작은 삼각형이 생기고, 윗선을 넘어 다시 오른다. 목표가는 깃대 길이를 마지막 저점에서 옮긴 자리"><path class="fig-ink-line" d="M96 106.6 L244 137.9"/><path class="fig-ink-line" d="M112 171.3 L244 134.3"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M200 54 L334 54"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M194 150 L328 150"/><path class="fig-down-line" d="M6 190 L18 204"/><path class="fig-up-line" d="M18 204 L30 190"/><path class="fig-down-line" d="M30 190 L44 206"/><path class="fig-up-line" d="M44 206 L112 110"/><path class="fig-down-line" d="M112 110 L138 164"/><path class="fig-up-line" d="M138 164 L164 121"/><path class="fig-down-line" d="M164 121 L188 150"/><path class="fig-up-line" d="M188 150 L292 46"/><path class="fig-acc-line" d="M71 206 H81 M76 206 V110 M71 110 H81"/><path class="fig-acc-line" d="M323 150 H333 M328 150 V54 M323 54 H333"/><circle class="pt-dot" cx="207.7" cy="130.3" r="5"/><text class="fig-ink" x="70" y="146" text-anchor="end">깃대</text><text class="fig-ink" x="160" y="186" text-anchor="middle">작은 삼각형</text><text class="fig-ink" x="201.7" y="116.3" text-anchor="end">돌파</text><text class="fig-sub" x="322" y="120" text-anchor="end">깃대 길이</text><text class="fig-ink" x="194" y="58" text-anchor="end">목표가</text></svg></figure>
+      <p>깃발과 같은 자리에 나오지만 두 선이 나란하지 않고 한 점으로 모인다. 내린 뒤에 나오면 위아래를 뒤집어 읽는다.</p>
+      <ul><li><b>확인</b> 작은 삼각형의 윗선 위에서 마감</li><li><b>목표가</b> 깃대 길이를 마지막 저점 위로</li><li><b>틀린 자리</b> 삼각형 아랫선 아래에서 마감</li></ul>
+    </div>
+  </div>
+  </section>
+  <section class="learn-sec">
+  <h2 id="pattern-narrows">폭이 좁아지는 모양 네 가지</h2>
+  <p>두 선이 어떻게 기울었는지로 이름이 갈린다. 윗선은 내려오고 아랫선은 올라오면 대칭 삼각형(삼각수렴)이라 부르고, 이때는 방향을 미리 말해 주지 않는다. 나머지 넷도 이름과 반대쪽으로 뚫릴 수 있으니 <b>선을 넘은 쪽</b>을 보고 읽는다.</p>
+  <div class="learn-grid pt-grid">
+    <div class="pt-card" id="pattern-ascending-triangle">
+      <h3>상승 삼각형</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="상승 삼각형: 윗선은 평평하고 저점만 높아지다가 윗선을 넘는다. 목표가는 삼각형이 시작된 곳의 높이를 돌파한 선에서 옮긴 자리"><path class="fig-ink-line" d="M30 114 L334 114"/><path class="fig-ink-line" d="M40 198.2 L244 114.4"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M200 34.8 L334 34.8"/><path class="fig-up-line" d="M8 216 L52 114"/><path class="fig-down-line" d="M52 114 L94 176"/><path class="fig-up-line" d="M94 176 L124 114"/><path class="fig-down-line" d="M124 114 L150 153"/><path class="fig-up-line" d="M150 153 L172 114"/><path class="fig-down-line" d="M172 114 L188 137.4"/><path class="fig-up-line" d="M188 137.4 L230 86"/><path class="fig-down-line" d="M230 86 L250 112"/><path class="fig-up-line" d="M250 112 L318 32"/><path class="fig-acc-line" d="M47 114 H57 M52 114 V193.2 M47 193.2 H57"/><path class="fig-acc-line" d="M323 114 H333 M328 114 V34.8 M323 34.8 H333"/><circle class="pt-dot" cx="207.1" cy="114" r="5"/><text class="fig-sub" x="60" y="159.6">높이</text><text class="fig-ink" x="201.1" y="104" text-anchor="end">돌파</text><text class="fig-ink" x="250" y="136" text-anchor="middle">되돌림</text><text class="fig-sub" x="322" y="104" text-anchor="end">같은 높이</text><text class="fig-ink" x="194" y="38.8" text-anchor="end">목표가</text><text class="fig-sub" x="112" y="106" text-anchor="middle">평평한 윗선</text><text class="fig-sub" x="196" y="183" text-anchor="middle">높아지는 저점</text></svg></figure>
+      <p>파는 가격은 그대로인데 사려는 가격이 자꾸 올라온다. 윗선에 쌓인 물량이 줄어들면 넘어선다.</p>
+      <ul><li><b>확인</b> 평평한 윗선 위에서 마감</li><li><b>목표가</b> 삼각형이 시작된 곳의 높이를 윗선 위로</li><li><b>틀린 자리</b> 마지막 저점 아래에서 마감</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-descending-triangle">
+      <h3>하락 삼각형</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="하락 삼각형: 아랫선은 평평하고 고점만 낮아지다가 아랫선을 이탈한다. 목표가는 삼각형이 시작된 곳의 높이를 이탈한 선에서 옮긴 자리"><path class="fig-ink-line" d="M30 116 L334 116"/><path class="fig-ink-line" d="M40 31.8 L244 115.6"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M200 195.2 L334 195.2"/><path class="fig-down-line" d="M8 14 L52 116"/><path class="fig-up-line" d="M52 116 L94 54"/><path class="fig-down-line" d="M94 54 L124 116"/><path class="fig-up-line" d="M124 116 L150 77"/><path class="fig-down-line" d="M150 77 L172 116"/><path class="fig-up-line" d="M172 116 L188 92.6"/><path class="fig-down-line" d="M188 92.6 L230 144"/><path class="fig-up-line" d="M230 144 L250 118"/><path class="fig-down-line" d="M250 118 L318 198"/><path class="fig-acc-line" d="M47 116 H57 M52 116 V36.8 M47 36.8 H57"/><path class="fig-acc-line" d="M323 116 H333 M328 116 V195.2 M323 195.2 H333"/><circle class="pt-dot" cx="207.1" cy="116" r="5"/><text class="fig-sub" x="60" y="78.4">높이</text><text class="fig-ink" x="201.1" y="134" text-anchor="end">이탈</text><text class="fig-ink" x="250" y="102" text-anchor="middle">되돌림</text><text class="fig-sub" x="322" y="134" text-anchor="end">같은 높이</text><text class="fig-ink" x="194" y="199.2" text-anchor="end">목표가</text><text class="fig-sub" x="112" y="132" text-anchor="middle">평평한 아랫선</text><text class="fig-sub" x="196" y="55" text-anchor="middle">낮아지는 고점</text></svg></figure>
+      <p>사는 가격은 그대로인데 반등할 때마다 덜 오른다. 버티던 자리가 여러 번 두드려진다.</p>
+      <ul><li><b>확인</b> 평평한 아랫선 아래에서 마감</li><li><b>목표가</b> 삼각형이 시작된 곳의 높이를 아랫선 아래로</li><li><b>틀린 자리</b> 마지막 고점 위에서 마감</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-rising-wedge">
+      <h3>상승 쐐기</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="상승 쐐기: 고점과 저점이 함께 높아지지만 저점이 더 가파르게 올라 폭이 좁아지고, 아랫선을 이탈한다. 되돌림 뒤 쐐기가 시작된 저점까지를 목표로 잰다"><path class="fig-ink-line" d="M40 89.2 L232 54.9"/><path class="fig-ink-line" d="M72 154.3 L232 62.9"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M90 144 L334 144"/><path class="fig-up-line" d="M20 216 L58 86"/><path class="fig-down-line" d="M58 86 L90 144"/><path class="fig-up-line" d="M90 144 L118 75.3"/><path class="fig-down-line" d="M118 75.3 L146 112"/><path class="fig-up-line" d="M146 112 L170 66"/><path class="fig-down-line" d="M170 66 L208 122"/><path class="fig-up-line" d="M208 122 L226 88"/><path class="fig-down-line" d="M226 88 L306 190"/><circle class="pt-dot" cx="185.8" cy="89.3" r="5"/><circle class="pt-dot" cx="90" cy="144" r="5"/><text class="fig-ink" x="193.8" y="117.3" text-anchor="end">이탈</text><text class="fig-ink" x="236" y="84">되돌림</text><text class="fig-ink" x="334" y="138" text-anchor="end">목표가</text><text class="fig-sub" x="94" y="168" text-anchor="middle">쐐기가 시작된 저점</text><text class="fig-sub" x="120" y="48" text-anchor="middle">폭이 좁아진다</text></svg></figure>
+      <p>고점도 저점도 높아져 좋아 보인다. 그런데 고점이 높아지는 폭이 점점 줄어든다. 오르는 힘이 닳는 모습으로 읽는다.</p>
+      <ul><li><b>확인</b> 아랫선 아래에서 마감</li><li><b>목표가</b> 쐐기가 시작된 저점</li><li><b>틀린 자리</b> 되돌림이 쐐기의 마지막 고점을 넘는다</li></ul>
+    </div>
+    <div class="pt-card" id="pattern-falling-wedge">
+      <h3>하락 쐐기</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="하락 쐐기: 고점과 저점이 함께 낮아지지만 고점이 더 가파르게 내려 폭이 좁아지고, 윗선을 넘는다. 되돌림 뒤 쐐기가 시작된 고점까지를 목표로 잰다"><path class="fig-ink-line" d="M40 140.8 L232 175.1"/><path class="fig-ink-line" d="M72 75.7 L232 167.1"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M90 86 L334 86"/><path class="fig-down-line" d="M20 14 L58 144"/><path class="fig-up-line" d="M58 144 L90 86"/><path class="fig-down-line" d="M90 86 L118 154.7"/><path class="fig-up-line" d="M118 154.7 L146 118"/><path class="fig-down-line" d="M146 118 L170 164"/><path class="fig-up-line" d="M170 164 L208 108"/><path class="fig-down-line" d="M208 108 L226 142"/><path class="fig-up-line" d="M226 142 L306 40"/><circle class="pt-dot" cx="185.8" cy="140.7" r="5"/><circle class="pt-dot" cx="90" cy="86" r="5"/><text class="fig-ink" x="193.8" y="120.7" text-anchor="end">돌파</text><text class="fig-ink" x="236" y="156">되돌림</text><text class="fig-ink" x="334" y="100" text-anchor="end">목표가</text><text class="fig-sub" x="94" y="70" text-anchor="middle">쐐기가 시작된 고점</text><text class="fig-sub" x="120" y="190" text-anchor="middle">폭이 좁아진다</text></svg></figure>
+      <p>고점도 저점도 낮아지지만 저점이 낮아지는 폭이 점점 줄어든다. 파는 힘이 닳는 모습으로 읽는다. 오르던 중에 쉬는 모양으로도 나온다.</p>
+      <ul><li><b>확인</b> 윗선 위에서 마감</li><li><b>목표가</b> 쐐기가 시작된 고점</li><li><b>틀린 자리</b> 되돌림이 쐐기의 마지막 저점을 깬다</li></ul>
+    </div>
+  </div>
+  </section>
+  <section class="learn-sec">
+  <h2 id="pattern-retest">뚫린 다음이 더 중요하다</h2>
+  <p>선을 넘은 날보다 그 뒤 며칠이 많은 것을 알려 준다. 막히던 가격이 받쳐 주는 가격으로 바뀌었는지 볼 수 있기 때문이다.</p>
+  <div class="learn-grid pt-grid">
+    <div class="pt-card" id="retest-ok">
+      <h3>되돌아와 버틴 돌파</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="돌파한 뒤 되돌아온 가격이 넘어선 선 위에서 버티고 다시 오르는 경우"><path class="fig-ink-line" d="M8 112 L334 112"/><path class="fig-up-line" d="M10 170 L40 112"/><path class="fig-down-line" d="M40 112 L70 160"/><path class="fig-up-line" d="M70 160 L104 112"/><path class="fig-down-line" d="M104 112 L136 154"/><path class="fig-up-line" d="M136 154 L196 70"/><path class="fig-down-line" d="M196 70 L224 108"/><path class="fig-up-line" d="M224 108 L256 72"/><path class="fig-down-line" d="M256 72 L272 84"/><path class="fig-up-line" d="M272 84 L326 28"/><circle class="pt-dot" cx="166" cy="112" r="5"/><text class="fig-ink" x="156" y="98" text-anchor="end">돌파</text><text class="fig-sub" x="8" y="102">막히던 선</text><text class="fig-ink" x="230" y="132" text-anchor="middle">윗선이 받쳐 준다</text></svg></figure>
+      <p>선 근처까지 내려왔는데 종가가 선 위에 남는다. 기다린 만큼 비싸게 살 수도 있고 되돌림 없이 떠날 수도 있지만, 틀린 자리가 가까워 잃을 폭을 정하기 쉽다.</p>
+    </div>
+    <div class="pt-card" id="retest-fail">
+      <h3>되돌아와 무너진 돌파</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="돌파한 뒤 되돌아온 가격이 넘어선 선 아래로 내려가 가짜 돌파가 된 경우"><path class="fig-ink-line" d="M8 112 L334 112"/><path class="fig-up-line" d="M10 170 L40 112"/><path class="fig-down-line" d="M40 112 L70 160"/><path class="fig-up-line" d="M70 160 L104 112"/><path class="fig-down-line" d="M104 112 L136 154"/><path class="fig-up-line" d="M136 154 L196 70"/><path class="fig-down-line" d="M196 70 L222 104"/><path class="fig-up-line" d="M222 104 L236 96"/><path class="fig-down-line" d="M236 96 L268 150"/><path class="fig-up-line" d="M268 150 L286 136"/><path class="fig-down-line" d="M286 136 L326 196"/><circle class="pt-dot" cx="166" cy="112" r="5"/><text class="fig-ink" x="156" y="98" text-anchor="end">돌파</text><text class="fig-sub" x="8" y="102">막히던 선</text><circle class="pt-dot" cx="245.5" cy="112" r="5"/><text class="fig-ink" x="255.5" y="106">다시 안으로</text></svg></figure>
+      <p>선 아래로 내려와 다시 올라서지 못한다. 가짜 돌파다. 넘은 날 따라 산 사람이 모두 손실이 되어 파는 물량이 더해진다.</p>
+    </div>
+    <div class="pt-card" id="trendline">
+      <h3>추세선을 넘은 것과 흐름이 바뀐 것</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="낮아지는 고점을 이은 하락 추세선을 넘은 뒤, 다음 저점이 앞선 저점보다 높고 다음 고점이 앞선 고점보다 높아지며 흐름이 바뀌는 과정"><path class="fig-ink-line" d="M14 26.4 L236 159.6"/><path class="fig-down-line" d="M20 30 L52 112"/><path class="fig-up-line" d="M52 112 L74 62.4"/><path class="fig-down-line" d="M74 62.4 L106 160"/><path class="fig-up-line" d="M106 160 L128 94.8"/><path class="fig-down-line" d="M128 94.8 L162 196"/><path class="fig-up-line" d="M162 196 L206 112"/><path class="fig-down-line" d="M206 112 L236 158"/><path class="fig-up-line" d="M236 158 L276 92"/><path class="fig-down-line" d="M276 92 L290 108"/><path class="fig-up-line" d="M290 108 L326 48"/><circle class="pt-dot" cx="194.2" cy="134.5" r="5"/><text class="fig-sub" x="100" y="56">하락 추세선</text><text class="fig-sub" x="162" y="216" text-anchor="middle">가장 낮은 저점</text><text class="fig-ink" x="200" y="100" text-anchor="middle">① 추세선 돌파</text><text class="fig-ink" x="244" y="178" text-anchor="middle">② 높아진 저점</text><text class="fig-ink" x="248" y="78" text-anchor="middle">③ 높아진 고점</text></svg></figure>
+      <p>하락 추세선을 한 번 넘었다고 흐름이 바뀐 것은 아니다. 다음 저점이 앞 저점보다 높고, 다음 고점이 앞 고점보다 높아야 내리막의 순서가 깨진다.</p>
+    </div>
+    <div class="pt-card" id="risk-reward">
+      <h3>얻을 폭과 잃을 폭</h3>
+      <figure class="learn-fig pt-fig"><svg viewBox="0 0 340 230" role="img" aria-label="산 가격 10,100원, 틀렸다고 볼 가격 9,800원, 목표가 11,000원일 때 잃을 폭 300원과 얻을 폭 900원의 비교"><rect class="fig-up" opacity=".18" x="120" y="40" width="120" height="112.5"/><rect class="fig-down" opacity=".18" x="120" y="152.5" width="120" height="37.5"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M112 40 L248 40"/><path class="fig-ink-line" d="M112 152.5 L248 152.5"/><path class="fig-ink-line" stroke-dasharray="5 4" d="M112 190 L248 190"/><text class="fig-ink" x="104" y="44" text-anchor="end">목표가</text><text class="fig-ink" x="104" y="156.5" text-anchor="end">산 가격</text><text class="fig-ink" x="104" y="194" text-anchor="end">틀린 자리</text><text class="fig-sub" x="256" y="44">11,000원</text><text class="fig-sub" x="256" y="156.5">10,100원</text><text class="fig-sub" x="256" y="194">9,800원</text><text class="fig-ink" x="180" y="101.2" text-anchor="middle">얻을 폭 900원</text><text class="fig-ink" x="180" y="176.2" text-anchor="middle">잃을 폭 300원</text></svg></figure>
+      <p>10,100원에 사서 9,800원을 틀린 자리로, 11,000원을 목표로 잡으면 300원을 걸고 900원을 노린다. 거래비용을 따지지 않으면 네 번에 한 번만 맞아도 본전이다. 다만 목표가 멀수록 닿는 일은 드물어진다.</p>
+    </div>
+  </div>
+  <div class="learn-note"><b>숫자로 따라가는 헤드앤숄더(가상)</b> 8,000원 → 8,600원(왼쪽 어깨) → 8,200원 → 9,200원(머리) → 8,300원 → 8,700원(오른쪽 어깨) → 8,280원. 목선은 두 저점 8,200원과 8,300원을 이은 선이라 조금씩 올라가고, 고점과 저점이 같은 간격으로 나왔다면 지금 자리에서는 약 8,400원이다. 종가 8,280원은 이미 그 아래라 이탈이고, 8,400원 위로 바로 돌아오면 가짜 이탈일 수 있다. 머리 바로 아래의 목선은 약 8,250원이므로 높이는 950원, 이탈 자리에서 그만큼 내린 약 7,450원이 목표가가 된다.</div>
+  <p>같은 종목도 일봉에서는 상승 깃발인데 주봉에서는 긴 하락 중의 작은 반등일 수 있다. <b>큰 시간의 흐름을 먼저, 작은 시간의 모양을 나중에</b> 본다. 며칠을 들고 갈 생각인데 5분봉 패턴으로 판단하면 기준이 매일 바뀐다.</p>
+  <h3>두 번 1,000원까지 내린 종목, 다음 장면 셋</h3>
+  <p>1,000원 부근까지 두 번 내리고 1,100원에 다시 닿았다(가상 숫자). 같은 모양도 다음 종가에 따라 다르게 읽는다.</p>
+  <table class="learn-table">
+    <thead><tr><th scope="col">다음 움직임</th><th scope="col">어떻게 읽나</th></tr></thead>
+    <tbody>
+      <tr><td>1,100원 위에서 마감</td><td>목선을 넘긴 이중 바닥 후보</td></tr>
+      <tr><td>1,100원을 잠깐 넘겼지만 아래에서 마감</td><td>아직 돌파가 아니다</td></tr>
+      <tr><td>1,000원 아래에서 마감</td><td>두 바닥이 받친다는 생각이 틀렸다</td></tr>
+    </tbody>
+  </table>
   </section>
   <section class="learn-sec">
   <h2 id="sec-3">거래량으로 가격 움직임의 배경을 읽는 법</h2>
@@ -324,7 +898,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
       <tr><td>석 달 막히던 10,000원을 넘었다. 거래량은 평소의 3배다</td><td>돌파했으니 오른다</td><td>종가도 10,000원 위인가. 장중에만 넘었다 내려온 것은 돌파가 아니다</td><td>다시 10,000원 아래에서 마감한다</td></tr>
       <tr><td>똑같이 10,000원을 넘었는데 거래량은 평소의 절반이다</td><td>이것도 돌파다</td><td>사려는 사람이 적다. 며칠 더 지켜본다</td><td>거래량 없이 바로 되밀린다</td></tr>
       <tr><td>두 달 오른 뒤 2주 동안 조금씩 내리고 거래량도 줄었다</td><td>끝났으니 판다</td><td>오른 폭의 일부만 내렸고 앞선 저점이 살아 있다면 쉬어 가는 모양일 수 있다</td><td>앞선 저점 아래로 내려간다</td></tr>
-      <tr><td>반년 내리다 두 번째 바닥을 만들었다</td><td>쌍바닥이니 산다</td><td>두 바닥 사이의 고점(목선)을 넘었나. 넘기 전에는 아직 바닥이 두 개 보일 뿐이다</td><td>두 번째 바닥이 깨진다</td></tr>
+      <tr><td>반년 내리다 두 번째 바닥을 만들었다</td><td>이중 바닥이니 산다</td><td>두 바닥 사이의 고점(목선)을 넘었나. 넘기 전에는 아직 바닥이 두 개 보일 뿐이다</td><td>두 번째 바닥이 깨진다</td></tr>
       <tr><td>골든크로스가 났다. 그런데 한 달 동안 네 번째다</td><td>신호니 산다</td><td>옆으로 기는 시장에서는 두 선이 자꾸 엇갈린다. 선보다 박스의 위와 아래를 본다</td><td>박스 아래로 내려간다</td></tr>
     </tbody>
   </table>
@@ -333,7 +907,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <section class="learn-sec">
   <h2 id="sec-7">이 사이트에서 확인하기</h2>
   <ul>
-    <li><a href="https://ghlee.tistory.com/page/stock?view=scanner">종목 &gt; 검색기</a>에 헤드앤숄더·쌍바닥 같은 패턴을 자동으로 찾아 주는 탭이 있다. 결과는 후보일 뿐 정답이 아니다.</li>
+    <li><a href="https://ghlee.tistory.com/page/stock?view=scanner">종목 &gt; 검색기</a>에 헤드앤숄더·쌍바닥(이중 바닥) 같은 패턴을 자동으로 찾아 주는 탭이 있다. 결과는 후보일 뿐 정답이 아니다.</li>
     <li><a href="https://ghlee.tistory.com/page/order-book">호가창</a>에서 매수·매도 잔량 쏠림과 특정 호가에 쌓인 벽(현재가로부터의 거리 포함)을 실시간 배지로 확인한다.</li>
     <li><a href="https://ghlee.tistory.com/page/stock?view=analysis">종목 &gt; 종목분석</a>에서 이동평균선·거래량·매물대를 한 종목 기준으로 겹쳐 본다.</li>
   </ul>
@@ -345,6 +919,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <details class="in-quiz"><summary>1. 5일선, 20일선, 60일선이 위에서부터 5 → 20 → 60 순서로 놓여 있다. 무슨 상태일까?</summary><p>요즘 종가의 평균이 예전 종가의 평균보다 높다는 뜻이다. 오르는 흐름이 이어지는 정배열이다. 순서가 거꾸로면 역배열이다.</p></details>
   <details class="in-quiz"><summary>2. 저항선을 넘었는데 거래량이 평소보다 적었다. 믿어도 될까?</summary><p>사는 힘이 크지 않은 돌파일 수 있다. 거래량이 함께 늘어난 돌파보다 다시 밀려 내려오는 경우가 많아 더 지켜본다.</p></details>
   <details class="in-quiz"><summary>3. 호가창 아래쪽에 큰 매수 주문이 쌓여 있다가 가격이 다가가면 사라진다. 무엇을 의심할까?</summary><p>실제로 살 생각이 없는 허수호가일 수 있다. 현재가에서 먼 곳의 큰 주문은 체결될 때까지 믿지 않는다.</p></details>
+  <details class="in-quiz"><summary>4. 바닥이 9,000원, 목선이 10,000원인 이중 바닥이 목선을 넘었다. 목표가는 얼마로 재나?</summary><p>높이 1,000원을 목선 위로 옮겨 11,000원이다. 닿는다는 약속은 아니고, 둘째 바닥 아래에서 마감하면 읽은 내용이 틀린 것이다.</p></details>
   </section>
 
 <section class="learn-deep" aria-labelledby="patterns-advanced">
@@ -363,8 +938,31 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <text class="fig-sub" x="0" y="158">‘60% 적중’만 광고하면 시장 환경을 놓칠 수 있다.</text>
   </svg><figcaption>심화 그림 ② 성공률의 높고 낮음은 비교 기준에 따라 달라진다.</figcaption></figure>
   <div class="learn-grid">
+    <div><h3>수익률을 측정하는 두 방법</h3><p>단순수익률은 (종가 ÷ 전일종가) − 1이다. 로그수익률은 ln(종가 ÷ 전일종가)이다. 짧은 기간에는 비슷하지만 큰 등락이나 여러 기간을 합칠 때 성질이 달라진다. 수정주가, 배당 반영 여부를 섞지 않는다.</p></div>
     <div><h3>거래량 흔적의 함정</h3><p>거래량이 커지는 이유는 신규 매집, 기관 리밸런싱, 지수 변경, 권리락, 대량매매 등 다양하다. 한 봉만 보고 ‘세력의 의도’를 확정할 수 없다.</p></div>
     <div><h3>워크포워드 검증</h3><p>2018~2022년 데이터를 이용해 규칙을 만들었다면 2023년에는 조건을 바꾸지 않고 평가한다. 이후 학습 기간을 앞으로 이동시켜 반복하면 한 시기의 우연한 맞춤을 줄일 수 있다.</p></div>
+  </div>
+  <figure class="learn-fig">
+    <svg class="fig-wide" viewBox="0 0 520 185" role="img" aria-label="과거 학습 구간, 검증 구간, 미래 테스트 구간을 시간순으로 나눈 도식">
+      <text class="fig-ink" x="0" y="22">데이터를 나누는 연구 설계</text>
+      <rect class="fig-soft" x="0" y="43" width="240" height="66" rx="6"/>
+      <rect class="fig-soft2" x="246" y="43" width="125" height="66" rx="6"/>
+      <rect class="fig-white" x="377" y="43" width="143" height="66" rx="6" stroke="#cbd8e5"/>
+      <text class="fig-ink" x="15" y="68">과거 학습</text><text class="fig-sub" x="15" y="94">규칙 후보 선택</text>
+      <text class="fig-ink" x="257" y="68">검증</text><text class="fig-sub" x="257" y="94">조건 고정</text>
+      <text class="fig-ink" x="388" y="68">미래 테스트</text><text class="fig-sub" x="388" y="94">한 번 평가</text>
+      <path class="fig-ink-line" d="M12 129H509L499 123M509 129L499 135"/>
+      <text class="fig-sub" x="0" y="162">시간의 순서가 뒤집히면 실제로는 알 수 없던 정보를 쓰게 된다.</text>
+    </svg>
+    <figcaption>학습·검증·최종 테스트를 분리한다. 실전에서는 구간을 앞으로 굴려 가는 워크포워드 검증도 쓴다.</figcaption>
+  </figure>
+  <div class="learn-lab">
+    <h3>한 걸음 더 · 예측인가, 사후 설명인가</h3>
+    <ul>
+      <li><b>미래 정보 누출:</b> 당일 종가로 신호를 만든 후 같은 날 종가에 매수한 것으로 계산하지 않았는가?</li>
+      <li><b>생존자 편향:</b> 지금 살아 있는 종목만 과거 데이터로 뽑아 상장폐지 종목을 제외하지 않았는가?</li>
+      <li><b>구조 변화:</b> 금리·시장 제도·개인/기관 거래비중이 바뀐 구간에서도 결과가 유지되는가?</li>
+    </ul>
   </div>
 
   <p>여기까지의 심리 설명이 맞더라도 "수억 명이 수십 년간 쌓은 심리이니 믿을 수 있다"는 문장은 <b>절반만 맞다</b>. 현상 자체는 학계에서도 반복 확인됐다. 3~12개월 모멘텀(제거디쉬·티트먼, 1993), 이동평균 규칙의 예측력(브록 외, 1992, 다우존스 1897~1986), 일부 차트 패턴의 부가 정보(로·마메이스키·왕, 2000), 변동성 군집(만델브로, 1963)이 그 예다. 파크·어윈(2007)의 서베이는 조사한 95개 현대 연구 중 56개가 기술적 분석에 긍정적이었다고 정리했다. 다만 아래 다섯 가지를 함께 봐야 한다.</p>
@@ -380,6 +978,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
   <div class="learn-lab">
     <h3>② 랜덤에서도 패턴이 보인다</h3>
     <p>아래 여섯 개는 모두 동전 던지기로 만든 가짜 차트다. 그런데도 추세선의 설명력(R²)이 최대 0.72까지 나온다. "추세처럼 보인다"는 느낌의 상당수는 랜덤워크의 정상적인 모양이다. 여기에 맞은 사례만 기억하고 틀린 사례는 잊는 <b>생존자 편향</b>이 겹친다. 위의 대조 실험은 이 착시를 걷어내는 방법이다.</p>
+    <p>실제 주가에는 동전 던지기와 다른 점도 있다. 하루에 크게 움직이는 날이 종 모양 분포(정규분포)로 계산한 것보다 훨씬 자주 나온다. 다우지수가 하루에 22.6% 내린 1987년 10월 19일 같은 날은 그 계산으로는 사실상 나올 수 없다. 목표가와 틀린 자리를 정해 두어도 그 가격을 건너뛰는 날이 있다는 뜻이다.</p>
   </div>
   <figure class="learn-fig"><svg class="fig-wide" viewBox="0 0 520 262" role="img" aria-label="동전 던지기로 만든 가짜 가격 차트 여섯 개와 각 차트의 추세선 설명력"><rect class="fig-soft" x="0" y="26" width="160" height="96" rx="0"/><polyline class="fig-ink-line" points="0,46 3,44 5,47 8,55 11,45 13,37 16,33 19,38 22,32 24,54 27,62 30,61 32,61 35,57 38,50 40,39 43,48 46,51 48,45 51,54 54,49 56,53 59,60 62,51 65,66 67,72 70,69 73,73 75,63 78,51 81,59 83,59 86,70 89,79 91,84 94,91 97,79 99,107 102,109 105,110 108,102 110,98 113,84 116,77 118,79 121,69 124,86 126,92 129,87 132,85 134,82 137,76 140,68 143,75 145,68 148,68 151,61 153,71 156,74 159,71" /><line class="fig-acc-line" x1="0" y1="44.9" x2="160" y2="88.2" stroke-dasharray="5 4"/><text class="fig-sub" x="0" y="19">A · R² 0.46</text><rect class="fig-soft" x="180" y="26" width="160" height="96" rx="0"/><polyline class="fig-ink-line" points="180,107 183,116 185,108 188,102 191,101 193,99 196,95 199,92 202,80 204,80 207,82 210,79 212,69 215,86 218,83 220,84 223,80 226,71 228,72 231,73 234,86 236,84 239,90 242,81 245,82 247,85 250,77 253,85 255,88 258,94 261,90 263,85 266,85 269,73 271,62 274,63 277,63 279,59 282,63 285,67 288,76 290,77 293,67 296,71 298,73 301,70 304,58 306,68 309,62 312,63 314,54 317,54 320,40 323,44 325,39 328,32 331,44 333,54 336,49 339,52" /><line class="fig-acc-line" x1="180" y1="100.7" x2="340" y2="48.2" stroke-dasharray="5 4"/><text class="fig-sub" x="180" y="19">B · R² 0.72</text><rect class="fig-soft" x="360" y="26" width="160" height="96" rx="0"/><polyline class="fig-ink-line" points="360,63 363,57 365,53 368,39 371,38 373,51 376,55 379,61 382,62 384,63 387,55 390,48 392,55 395,52 398,62 400,54 403,51 406,55 408,65 411,64 414,71 416,79 419,82 422,92 425,103 427,101 430,115 433,116 435,109 438,105 441,96 443,103 446,93 449,96 451,96 454,83 457,84 459,76 462,69 465,73 468,68 470,69 473,76 476,71 478,79 481,62 484,70 486,65 489,56 492,54 494,58 497,60 500,45 503,55 505,53 508,59 511,45 513,56 516,44 519,32" /><line class="fig-acc-line" x1="360" y1="69.4" x2="520" y2="67.8" stroke-dasharray="5 4"/><text class="fig-sub" x="360" y="19">C · R² 0.00</text><rect class="fig-soft" x="0" y="160" width="160" height="96" rx="0"/><polyline class="fig-ink-line" points="0,209 3,217 5,220 8,221 11,219 13,215 16,216 19,212 22,218 24,219 27,218 30,218 32,221 35,215 38,214 40,226 43,230 46,231 48,246 51,241 54,250 56,246 59,239 62,236 65,227 67,219 70,224 73,222 75,215 78,212 81,197 83,197 86,188 89,180 91,185 94,183 97,175 99,171 102,168 105,169 108,170 110,173 113,181 116,192 118,187 121,188 124,187 126,180 129,184 132,189 134,193 137,190 140,205 143,212 145,218 148,214 151,205 153,206 156,212 159,217" /><line class="fig-acc-line" x1="0" y1="225.2" x2="160" y2="189.1" stroke-dasharray="5 4"/><text class="fig-sub" x="0" y="153">D · R² 0.25</text><rect class="fig-soft" x="180" y="160" width="160" height="96" rx="0"/><polyline class="fig-ink-line" points="180,198 183,202 185,207 188,209 191,212 193,208 196,210 199,221 202,224 204,229 207,234 210,236 212,232 215,235 218,236 220,232 223,240 226,244 228,248 231,250 234,249 236,242 239,237 242,242 245,244 247,233 250,227 253,221 255,220 258,222 261,221 263,213 266,213 269,209 271,211 274,206 277,203 279,197 282,197 285,195 288,194 290,194 293,189 296,189 298,188 301,178 304,171 306,169 309,171 312,171 314,170 317,182 320,179 323,181 325,185 328,190 331,189 333,188 336,191 339,187" /><line class="fig-acc-line" x1="180" y1="237.6" x2="340" y2="180.8" stroke-dasharray="5 4"/><text class="fig-sub" x="180" y="153">E · R² 0.50</text><rect class="fig-soft" x="360" y="160" width="160" height="96" rx="0"/><polyline class="fig-ink-line" points="360,203 363,209 365,229 368,229 371,217 373,200 376,167 379,195 382,192 384,190 387,185 390,198 392,208 395,232 398,233 400,217 403,207 406,225 408,220 411,227 414,229 416,199 419,204 422,188 425,174 427,182 430,203 433,175 435,187 438,184 441,197 443,182 446,200 449,231 451,207 454,199 457,179 459,181 462,186 465,196 468,209 470,218 473,214 476,219 478,190 481,184 484,192 486,166 489,171 492,187 494,194 497,203 500,226 503,229 505,222 508,223 511,250 513,240 516,238 519,243" /><line class="fig-acc-line" x1="360" y1="200" x2="520" y2="209.5" stroke-dasharray="5 4"/><text class="fig-sub" x="360" y="153">F · R² 0.02</text></svg><figcaption>시드를 고정한 시뮬레이션이다. 점선은 단순 추세선이다. 우리 눈은 여기서도 상승 추세와 쌍바닥을 찾는다.</figcaption></figure>
 
@@ -417,7 +1016,7 @@ body.learn-page .legal-wrap { max-width: 920px; margin: 0 auto; }
     <p>R은 한 번의 거래에서 감수하기로 정한 최대 손실 단위다. 열 번 중 아홉 번을 맞히는 전략도 손절이 없으면 잃고, 열 번 중 여섯 번 이상 틀리는 전략도 손익비가 좋으면 이긴다. 우위가 있어도 개별 경로는 크게 흔들린다.</p>
   </div>
   <figure class="learn-fig"><svg class="fig-wide" viewBox="0 0 520 262" role="img" aria-label="승률 55퍼센트의 우위 있는 전략을 200번 반복한 열여섯 개의 가상 경로가 평균적으로 우상향하지만 일부는 손실로 끝나는 모습"><line class="fig-dash" x1="40" y1="167.8" x2="510" y2="167.8" /><polyline class="fig-up-line" points="40,168 49,160 59,168 68,152 78,144 87,144 96,144 106,137 115,152 125,152 134,168 143,160 153,144 162,137 172,144 181,137 190,152 200,152 209,144 219,144 228,137 237,144 247,137 256,129 266,121 275,129 284,129 294,121 303,121 313,121 322,121 331,121 341,113 350,113 360,113 369,113 378,106 388,98 397,98 407,82 416,75 425,75 435,75 444,75 454,75 463,59 472,67 482,59 491,43 501,43 510,51" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,176 59,160 68,160 78,160 87,160 96,168 106,168 115,160 125,160 134,168 143,168 153,160 162,160 172,160 181,152 190,152 200,168 209,168 219,168 228,168 237,168 247,168 256,160 266,168 275,160 284,168 294,160 303,168 313,168 322,168 331,183 341,183 350,191 360,199 369,191 378,183 388,183 397,183 407,183 416,176 425,176 435,176 444,176 454,176 463,176 472,168 482,152 491,168 501,152 510,152" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,160 59,152 68,160 78,152 87,144 96,144 106,137 115,137 125,129 134,129 143,144 153,152 162,160 172,152 181,152 190,137 200,129 209,121 219,113 228,129 237,121 247,129 256,121 266,113 275,98 284,98 294,90 303,75 313,82 322,67 331,75 341,82 350,75 360,82 369,82 378,82 388,82 397,90 407,98 416,98 425,82 435,90 444,98 454,106 463,98 472,98 482,98 491,90 501,90 510,90" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,168 59,176 68,168 78,160 87,160 96,144 106,137 115,137 125,121 134,106 143,113 153,121 162,106 172,106 181,98 190,98 200,106 209,98 219,106 228,106 237,98 247,90 256,90 266,106 275,106 284,113 294,113 303,113 313,106 322,90 331,98 341,106 350,106 360,113 369,98 378,106 388,113 397,106 407,106 416,90 425,98 435,98 444,98 454,98 463,98 472,98 482,98 491,98 501,106 510,106" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-down-line" points="40,168 49,168 59,152 68,144 78,144 87,152 96,160 106,152 115,160 125,152 134,152 143,160 153,160 162,168 172,176 181,176 190,183 200,176 209,176 219,176 228,168 237,160 247,160 256,160 266,152 275,152 284,160 294,168 303,168 313,168 322,183 331,199 341,199 350,199 360,191 369,191 378,199 388,191 397,207 407,214 416,207 425,222 435,214 444,214 454,214 463,207 472,199 482,207 491,199 501,191 510,191" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,168 59,152 68,160 78,160 87,160 96,152 106,152 115,137 125,137 134,121 143,121 153,113 162,121 172,113 181,106 190,106 200,98 209,90 219,98 228,106 237,90 247,82 256,75 266,75 275,90 284,82 294,98 303,98 313,98 322,106 331,121 341,129 350,121 360,121 369,113 378,106 388,113 397,106 407,106 416,98 425,90 435,90 444,75 454,67 463,59 472,67 482,67 491,75 501,67 510,75" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,168 59,152 68,137 78,144 87,137 96,144 106,152 115,160 125,168 134,152 143,137 153,137 162,137 172,144 181,144 190,137 200,129 209,113 219,98 228,106 237,98 247,113 256,106 266,113 275,113 284,129 294,129 303,113 313,106 322,106 331,106 341,98 350,106 360,98 369,90 378,82 388,90 397,75 407,82 416,90 425,90 435,90 444,82 454,67 463,59 472,75 482,75 491,67 501,59 510,51" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,160 59,160 68,144 78,137 87,137 96,137 106,137 115,129 125,144 134,137 143,137 153,144 162,129 172,129 181,121 190,121 200,121 209,121 219,121 228,129 237,121 247,121 256,113 266,121 275,121 284,129 294,129 303,129 313,137 322,137 331,129 341,121 350,121 360,113 369,113 378,106 388,113 397,121 407,113 416,113 425,113 435,121 444,129 454,129 463,137 472,129 482,121 491,129 501,129 510,113" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,176 59,191 68,191 78,199 87,199 96,199 106,183 115,183 125,191 134,183 143,168 153,168 162,160 172,152 181,144 190,137 200,137 209,137 219,137 228,137 237,137 247,137 256,144 266,129 275,113 284,113 294,113 303,113 313,113 322,129 331,129 341,144 350,152 360,152 369,144 378,144 388,152 397,144 407,137 416,137 425,144 435,144 444,137 454,137 463,129 472,144 482,137 491,121 501,121 510,129" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,160 59,160 68,168 78,168 87,168 96,176 106,176 115,176 125,191 134,191 143,183 153,183 162,168 172,176 181,183 190,183 200,168 209,168 219,168 228,160 237,160 247,152 256,144 266,144 275,137 284,137 294,137 303,129 313,113 322,106 331,98 341,98 350,106 360,98 369,98 378,106 388,106 397,113 407,113 416,106 425,90 435,90 444,82 454,82 463,82 472,82 482,75 491,67 501,67 510,67" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,160 59,168 68,168 78,176 87,168 96,168 106,183 115,176 125,183 134,183 143,191 153,199 162,199 172,199 181,199 190,199 200,183 209,183 219,183 228,176 237,168 247,168 256,176 266,176 275,176 284,168 294,183 303,183 313,176 322,176 331,168 341,168 350,176 360,160 369,152 378,152 388,168 397,168 407,152 416,160 425,144 435,144 444,152 454,152 463,160 472,152 482,152 491,152 501,152 510,152" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,168 59,160 68,168 78,168 87,176 96,160 106,144 115,137 125,129 134,121 143,129 153,113 162,98 172,90 181,82 190,90 200,90 209,90 219,90 228,90 237,82 247,82 256,90 266,90 275,90 284,98 294,98 303,98 313,98 322,98 331,98 341,106 350,98 360,98 369,98 378,82 388,82 397,67 407,59 416,51 425,59 435,51 444,51 454,43 463,43 472,51 482,43 491,36 501,43 510,51" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,176 59,160 68,152 78,144 87,160 96,144 106,129 115,129 125,129 134,121 143,106 153,106 162,106 172,106 181,113 190,106 200,113 209,113 219,113 228,98 237,90 247,90 256,98 266,106 275,113 284,121 294,113 303,106 313,106 322,113 331,106 341,90 350,90 360,90 369,82 378,75 388,75 397,75 407,75 416,67 425,67 435,59 444,67 454,51 463,51 472,51 482,43 491,51 501,51 510,51" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,160 59,160 68,176 78,168 87,168 96,160 106,168 115,176 125,183 134,176 143,168 153,168 162,160 172,152 181,152 190,160 200,152 209,152 219,160 228,160 237,160 247,160 256,160 266,152 275,144 284,144 294,137 303,129 313,144 322,137 331,121 341,129 350,121 360,121 369,121 378,121 388,121 397,106 407,113 416,121 425,106 435,113 444,113 454,106 463,106 472,98 482,106 491,98 501,90 510,82" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,152 59,160 68,152 78,144 87,137 96,137 106,137 115,137 125,144 134,137 143,137 153,129 162,129 172,113 181,113 190,106 200,98 209,106 219,106 228,98 237,90 247,90 256,98 266,106 275,106 284,113 294,121 303,129 313,137 322,129 331,113 341,106 350,113 360,121 369,129 378,121 388,121 397,129 407,137 416,137 425,144 435,144 444,152 454,160 463,160 472,168 482,152 491,137 501,144 510,129" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-up-line" points="40,168 49,176 59,168 68,160 78,160 87,160 96,160 106,152 115,152 125,152 134,137 143,137 153,129 162,121 172,113 181,98 190,90 200,82 209,98 219,98 228,90 237,98 247,106 256,113 266,113 275,121 284,121 294,106 303,113 313,98 322,113 331,106 341,90 350,82 360,90 369,90 378,90 388,82 397,82 407,82 416,82 425,90 435,75 444,75 454,75 463,82 472,75 482,75 491,75 501,75 510,82" style="stroke-width:1.2" opacity=".55"/><polyline class="fig-ink-line" points="40,168 510,90" style="stroke-width:3"/><text class="fig-sub" x="0" y="14">누적 손익(R)</text><text class="fig-sub" x="48" y="46">굵은 선 = 기대 경로 (+0.10R × 거래 수)</text><text class="fig-sub" x="48" y="64">파란 선 = 200번 뒤 손실로 끝난 경로</text><text class="fig-sub" x="275" y="254" text-anchor="middle">거래 횟수</text></svg><figcaption>승률 55%, 이익 +1R / 손실 −1R 전략을 200번 거래하는 가상 경로 16개다. 기대 손익은 +20R이지만 이론상 약 7%의 경로는 200번 뒤에도 마이너스로 끝난다(그림에는 1개). 5장의 손절 기준이 필요한 이유다.</figcaption></figure>
-  <div class="learn-sources"><strong>읽을거리</strong><ul><li><a href="https://www.cfainstitute.org/" target="_blank" rel="noopener noreferrer">CFA Institute · 퀀트 투자·성과 검증 학습자료</a></li><li><a href="https://www.jstor.org/" target="_blank" rel="noopener noreferrer">JSTOR · 시장 효율성과 기술적 분석 연구 검색</a></li><li><a href="https://doi.org/10.1038/075450a0" target="_blank" rel="noopener noreferrer">Galton (1907) · Vox Populi, Nature</a></li><li><a href="https://doi.org/10.1007/BF00122574" target="_blank" rel="noopener noreferrer">Tversky &amp; Kahneman (1992) · Cumulative Prospect Theory</a></li><li><a href="https://doi.org/10.1111/0022-1082.00072" target="_blank" rel="noopener noreferrer">Odean (1998) · Are Investors Reluctant to Realize Their Losses?</a></li><li><a href="https://doi.org/10.1093/rfs/4.3.389" target="_blank" rel="noopener noreferrer">Harris (1991) · Stock Price Clustering and Discreteness</a></li><li><a href="https://doi.org/10.1111/j.1540-6261.1992.tb04681.x" target="_blank" rel="noopener noreferrer">Brock, Lakonishok &amp; LeBaron (1992) · Simple Technical Trading Rules</a></li><li><a href="https://doi.org/10.1111/0022-1082.00265" target="_blank" rel="noopener noreferrer">Lo, Mamaysky &amp; Wang (2000) · Foundations of Technical Analysis</a></li><li><a href="https://doi.org/10.1093/rfs/hhv059" target="_blank" rel="noopener noreferrer">Harvey, Liu &amp; Zhu (2016) · …and the Cross-Section of Expected Returns</a></li><li><a href="https://doi.org/10.1111/jofi.12365" target="_blank" rel="noopener noreferrer">McLean &amp; Pontiff (2016) · Does Academic Research Destroy Stock Return Predictability?</a></li></ul></div>
+  <div class="learn-sources"><strong>읽을거리</strong><ul><li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/backtesting-and-simulation" target="_blank" rel="noopener noreferrer">CFA Institute · 백테스트와 시뮬레이션</a></li><li><a href="https://rpc.cfainstitute.org/research/foundation/2025/causality-factor-investing" target="_blank" rel="noopener noreferrer">CFA Research Foundation · 상관관계와 인과관계</a></li><li><a href="https://www.cfainstitute.org/" target="_blank" rel="noopener noreferrer">CFA Institute · 퀀트 투자·성과 검증 학습자료</a></li><li><a href="https://www.jstor.org/" target="_blank" rel="noopener noreferrer">JSTOR · 시장 효율성과 기술적 분석 연구 검색</a></li><li><a href="https://doi.org/10.1038/075450a0" target="_blank" rel="noopener noreferrer">Galton (1907) · Vox Populi, Nature</a></li><li><a href="https://doi.org/10.1007/BF00122574" target="_blank" rel="noopener noreferrer">Tversky &amp; Kahneman (1992) · Cumulative Prospect Theory</a></li><li><a href="https://doi.org/10.1111/0022-1082.00072" target="_blank" rel="noopener noreferrer">Odean (1998) · Are Investors Reluctant to Realize Their Losses?</a></li><li><a href="https://doi.org/10.1093/rfs/4.3.389" target="_blank" rel="noopener noreferrer">Harris (1991) · Stock Price Clustering and Discreteness</a></li><li><a href="https://doi.org/10.1111/j.1540-6261.1992.tb04681.x" target="_blank" rel="noopener noreferrer">Brock, Lakonishok &amp; LeBaron (1992) · Simple Technical Trading Rules</a></li><li><a href="https://doi.org/10.1111/0022-1082.00265" target="_blank" rel="noopener noreferrer">Lo, Mamaysky &amp; Wang (2000) · Foundations of Technical Analysis</a></li><li><a href="https://doi.org/10.1093/rfs/hhv059" target="_blank" rel="noopener noreferrer">Harvey, Liu &amp; Zhu (2016) · …and the Cross-Section of Expected Returns</a></li><li><a href="https://doi.org/10.1111/jofi.12365" target="_blank" rel="noopener noreferrer">McLean &amp; Pontiff (2016) · Does Academic Research Destroy Stock Return Predictability?</a></li></ul></div>
 </section>
 
   <section class="learn-sec">

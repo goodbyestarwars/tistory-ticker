@@ -55,5 +55,15 @@ class LearnSearchContract(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
+class LearnTopButton(unittest.TestCase):
+    def test_shared_script_adds_one_top_button(self):
+        js = open(os.path.join(ROOT, 'js', 'learn-search.js'), encoding='utf-8').read()
+        self.assertEqual(js.count("btn.className = 'learn-top-btn'"), 1)
+        self.assertIn("scrollTo({ top: 0", js)
+        self.assertIn('.learn-top-btn.visible', open(os.path.join(ROOT, 'css', 'legal.css'), encoding='utf-8').read())
+        for name in pages():
+            self.assertIn('css/legal.css', open(os.path.join(LEARN, name), encoding='utf-8').read(), name)
+
+
 if __name__ == '__main__':
     unittest.main()

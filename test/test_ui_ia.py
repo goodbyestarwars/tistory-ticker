@@ -1753,8 +1753,18 @@ class UiInformationArchitectureTest(unittest.TestCase):
         for token in ("애프터마켓", "프리마켓", "시간외 종가", "16:00 ~ 20:00"):
             self.assertIn(token, market)
         chart = self.read("learn/chart.html")
-        for token in ("샛별형", "저녁별형", "망치형", "유성형", "도지", "저점상승형", "에너지"):
-            self.assertIn(token, chart)
+        # 2026-12-31 사용자 지시: 3장은 읽는 기초만, 이름 붙은 모양은 차트 이야기 한 곳에만 둔다.
+        patterns = self.read("learn/chart-patterns.html")
+        for token in ("샛별형", "저녁별형", "유성형", "도지", "저점상승형", "에너지"):
+            self.assertIn(token, patterns)
+            self.assertNotIn(token, chart)
+        for key in ("double-bottom", "triple-bottom", "inverse-head-shoulders", "v-bottom", "head-shoulders",
+                    "double-top", "diamond-top", "cup-handle", "bull-flag", "bear-flag", "pennant",
+                    "ascending-triangle", "descending-triangle", "rising-wedge", "falling-wedge"):
+            self.assertEqual(patterns.count('id="pattern-%s"' % key), 1)
+        # 옛 주소(chart.html#sec-3 등)는 차트 이야기 안내 단락으로 이어진다.
+        for old in ("sec-3", "sec-10", "sec-11", "x-cases", "advanced-chart"):
+            self.assertEqual(chart.count('id="%s"' % old), 1)
         company = self.read("learn/company.html")
         for token in ("배당주는 왜 사나", "배당수익률", "배당락", "두 마리 토끼"):
             self.assertIn(token, company)

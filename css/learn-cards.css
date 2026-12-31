@@ -327,3 +327,22 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main details summary { font-family:
   html.lsk-on body.learn-page .legal-wrap .lsk-toc a { color: #5b6a85; }
   html.lsk-on body.learn-page .legal-wrap .lsk-toc li.is-on a { color: var(--lsk-strong); }
 }
+
+/* 차트 패턴 카드(learn/chart-patterns.html): 그림이 먼저, 설명은 짧게. 넓은 화면 두 칸, 휴대폰 한 칸(.learn-grid) */
+body.learn-page .legal-wrap .pt-card { scroll-margin-top: 24px; --pt-bg: var(--learn-box-inset, #fff); }
+body.learn-page .legal-wrap .pt-card .pt-fig { margin: 12px 0; padding: 8px; border-radius: 10px; background: var(--pt-bg); }
+body.learn-page .legal-wrap .pt-fig :is(.fig-up-line, .fig-down-line) { stroke-width: 2.5; stroke-linecap: round; }
+body.learn-page .legal-wrap .pt-fig .pt-dot { fill: var(--pt-bg); stroke: var(--learn-ink); stroke-width: 2; }
+body.learn-page .legal-wrap .pt-fig text { paint-order: stroke; stroke: var(--pt-bg); stroke-width: 4px; stroke-linejoin: round; }
+body.learn-page .legal-wrap .pt-fig .fig-acc-line { stroke: #7a5a9e; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .pt-card .learn-fig.pt-fig { margin: 12px 0; padding: 8px; background: var(--pt-bg); }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .learn-fig.pt-fig > svg { width: 100%; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .pt-card h3 { margin: 0; font-size: 19px; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .pt-card :is(p, li) { margin-bottom: 8px; font-size: 16px; line-height: 1.7; }
+html.lsk-on body.learn-page .legal-wrap .lsk-main .pt-card > :last-child { margin-bottom: 0; }
+@media (prefers-color-scheme: dark) {
+  body.learn-page .legal-wrap .pt-fig .fig-acc-line { stroke: #c3a5e8; }
+}
+@media (max-width: 1000px) {
+  body.learn-page .legal-wrap .pt-grid { grid-template-columns: 1fr; }
+}
