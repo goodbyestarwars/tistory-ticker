@@ -256,7 +256,7 @@
         } else if (zoomKind === 'weather') {
           var speed = weather ? finiteOrNull(weather.wind_speed_10m) : null;
           main = badge.getAttribute('title') || '날씨 정보를 받지 못했습니다';
-          note = '서울시청 기준' + (weather && weather.time ? ' · ' + String(weather.time).slice(11, 16) + ' 자료' : '')
+          note = '서울시청 기준' + (weather && weather.observedAt ? ' · ' + weather.observedAt + ' 기상청 관측' : weather && weather.time ? ' · ' + String(weather.time).slice(11, 16) + ' 자료' : '')
             + (speed !== null ? ' · 바람 ' + Math.round(speed) + 'm/s' : '');
         }
         zoomEl.querySelector('.hdc-zoom-main').textContent = main;
@@ -286,6 +286,23 @@
         }
         var perHour = amount * 3600 / (Number(weather.interval) || 3600);
         return perHour >= 3 ? 4 : perHour >= 1 ? 3 : perHour >= 0.5 ? 2 : 1;
+      }
+
+      // 2026-12-31 사용자 지시: 기온·눈비는 기상청 관측값(VM /weather/now)으로 맞추고, 하늘 상태와 바람은 Open-Meteo를 그대로 쓴다.
+      // 관측이 2시간 넘게 지났거나 값이 없으면 Open-Meteo만 쓴다. 진눈깨비는 눈으로 그린다.
+      function withObserved(base, obs, now) {
+        var temp = obs && obs.available ? finiteOrNull(obs.temperature) : null, seen = Date.parse(obs && obs.observedAt || '');
+        var wet = { none: null, rain: 'rain', snow: 'snow', sleet: 'snow' }, type = obs && obs.precipitation;
+        if (!base || temp === null || !Object.prototype.hasOwnProperty.call(wet, type) || !(now - seen <= 2 * 60 * 60 * 1000)) return base;
+        var out = {}, mm = finiteOrNull(obs.rainMm1h), was = weatherKind(base.weather_code, base.wet_bulb_temperature_2m);
+        Object.keys(base).forEach(function (key) { out[key] = base[key]; });
+        out.temperature_2m = temp;
+        out.observedAt = new Date(seen + 9 * 60 * 60 * 1000).toISOString().slice(11, 16);
+        // 비가 안 오는 관측인데 예보가 비·눈이면 흐림으로 둔다. 뇌우는 관측이 비일 때만 남긴다.
+        out.kind = wet[type] ? (was === 'storm' && type === 'rain' ? 'storm' : wet[type]) : was === 'rain' || was === 'snow' || was === 'storm' ? 'cloudy' : was;
+        out.label = type === 'sleet' ? '진눈깨비' : '';
+        if (wet[type] === 'rain' && mm !== null) { out.precipitation = mm; out.interval = 3600; }
+        return out;
       }
 
       function finiteOrNull(value) {
@@ -350,7 +367,8 @@
 
       function paintWeather() {
         if (!weatherEl) return;
-        var kind = weather && weatherKind(weather.weather_code, weather.wet_bulb_temperature_2m);
+        var kind = weather && (weather.kind || weatherKind(weather.weather_code, weather.wet_bulb_temperature_2m));
+        var label = weather && weather.label || LABELS[kind];
         var rawTemp = weather ? weather.temperature_2m : null;
         var temp = rawTemp === null || rawTemp === undefined || rawTemp === '' ? null : Number(rawTemp);
         // 결측·실패는 0℃나 맑음으로 바꾸지 않고 '–'(미수신)으로 둔다.
@@ -372,8 +390,8 @@
         setSky(kind);
         iconEl.innerHTML = DEFS + ICONS[kind](isDay);
         tempEl.textContent = Math.round(temp) + '°';
-        condEl.textContent = LABELS[kind];
-        weatherEl.setAttribute('title', '서울 ' + LABELS[kind] + ' ' + Math.round(temp) + '°C');
+        condEl.textContent = label;
+        weatherEl.setAttribute('title', '서울 ' + label + ' ' + Math.round(temp) + '°C');
       }
 
       function loadWeather(now) {
@@ -381,8 +399,11 @@
         var http = window.NineHttp;
         if (!http || typeof http.json !== 'function') return;
         weatherLoading = true;
-        http.json(WEATHER_URL, { timeoutMs: 10000, ttlMs: WEATHER_TTL_MS }).then(function (data) {
-          weather = data && data.current ? data.current : null;
+        var api = window.NineAPI;
+        var observed = api && typeof api.weatherNow === 'function' ? api.weatherNow().catch(function () { return null; }) : Promise.resolve(null);
+        Promise.all([http.json(WEATHER_URL, { timeoutMs: 10000, ttlMs: WEATHER_TTL_MS }), observed]).then(function (got) {
+          var data = got[0];
+          weather = withObserved(data && data.current ? data.current : null, got[1], Date.now());
           weatherAt = Date.now();
           renderWeather();
         }, function () {

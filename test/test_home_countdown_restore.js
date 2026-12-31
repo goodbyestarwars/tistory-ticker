@@ -8,7 +8,7 @@ const source = fs.readFileSync('js/home-switch-countdown.js', 'utf8');
 function node() {
   return { textContent: '', innerHTML: '', hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] ?? null; }, removeAttribute(k) { delete this.attrs[k]; } };
 }
-function boot(iso, reply, storms) {
+function boot(iso, reply, storms, observed) {
   const parts = {};
   for (const k of ['.hdc-time', '.hdc-hand--h', '.hdc-hand--m', '.hdc-hand--s', '.hdc-badge--cal', '.hdc-month', '.hdc-day', '.hdc-weekday', '.hdc-weather', '.hdc-icon', '.hdc-temp', '.hdc-cond']) parts[k] = node();
   const clock = Object.assign(node(), { isConnected: true, classList: { add() {} }, querySelector: q => parts[q] });
@@ -19,7 +19,7 @@ function boot(iso, reply, storms) {
   vm.runInNewContext(source, {
     Date: FixedDate, Number, Math, String, isFinite,
     document: { body: { id: 'tt-body-index' }, hidden: false, querySelector: () => clock, createElement: () => node(), addEventListener() {} },
-    window: { NineHttp: http, addEventListener() {} },
+    Promise, Object, window: { NineHttp: http, NineAPI: observed && { weatherNow: observed }, addEventListener() {} },
     setInterval: fn => intervals.push(fn)
   });
   return { clock, parts, calls, stormCalls, tick: () => intervals[0](), advance: ms => { now += ms; } };
@@ -87,6 +87,21 @@ const flush = () => new Promise(r => setImmediate(r));
     assert.equal(bar.attrs['data-sky'], sky, `wet bulb ${code}/${wet}`);
     assert.equal(w.parts['.hdc-cond'].textContent, label);
     if (sky === 'snow') assert.equal(bar.attrs['data-rain'], undefined, '눈이면 웅덩이 없음');
+  }
+  // 기상청 관측이 있으면 기온·눈비를 관측값으로, 없거나 오래됐거나 실패하면 Open-Meteo 그대로.
+  const seen = '2026-12-31T15:00:00+09:00', obs = o => Object.assign({ available: true, observedAt: seen, temperature: -0.6, precipitation: 'snow', rainMm1h: 0 }, o);
+  for (const [name, reply, code, label, temp, sky, level] of [
+    ['snow', () => Promise.resolve(obs()), 55, '눈', '-1°', 'snow', undefined], ['sleet', () => Promise.resolve(obs({ precipitation: 'sleet' })), 3, '진눈깨비', '-1°', 'snow', undefined],
+    ['rain', () => Promise.resolve(obs({ precipitation: 'rain', temperature: 3.2, rainMm1h: 1.5 })), 3, '비', '3°', 'rain', '3'],
+    ['dry', () => Promise.resolve(obs({ precipitation: 'none', temperature: 5 })), 61, '흐림', '5°', undefined, undefined], ['dry clear', () => Promise.resolve(obs({ precipitation: 'none', temperature: 5 })), 0, '맑음', '5°', undefined, undefined],
+    ['old', () => Promise.resolve(obs({ observedAt: '2026-12-31T12:00:00+09:00' })), 61, '비', '4°', 'rain', '1'], ['off', () => Promise.resolve({ available: false }), 61, '비', '4°', 'rain', '1'],
+    ['bad', () => Promise.resolve(obs({ temperature: null })), 61, '비', '4°', 'rain', '1'], ['fail', () => Promise.reject(new Error('x')), 61, '비', '4°', 'rain', '1']
+  ]) {
+    const bar = node();
+    const w = boot('2026-12-31T06:30:00Z', () => Promise.resolve({ current: { temperature_2m: 4, weather_code: code, is_day: 1, precipitation: 0.05, interval: 900, wet_bulb_temperature_2m: 3 } }), null, reply);
+    w.parts['.hdc-weather'].closest = () => bar;
+    for (let i = 0; i < 4; i++) await flush();
+    assert.deepEqual([w.parts['.hdc-cond'].textContent, w.parts['.hdc-temp'].textContent, bar.attrs['data-sky'], bar.attrs['data-rain']], [label, temp, sky, level], 'observed ' + name);
   }
   // 웅덩이 개수 단계: 15분 강수량은 시간당으로 바꾸고, 양이 없으면 날씨 코드로 정한다. 비가 아니면 단계 없음.
   for (const [code, precipitation, interval, level] of [
