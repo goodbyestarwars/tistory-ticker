@@ -13,7 +13,7 @@
 
       // 사이트 기준 시간대(KST)·대표 위치(서울 시청). 위치 권한은 묻지 않는다.
       var WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978'
-        + '&current=temperature_2m,weather_code,is_day,precipitation,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul';
+        + '&current=temperature_2m,weather_code,is_day,precipitation,wet_bulb_temperature_2m,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul';
       var WEATHER_TTL_MS = 30 * 60 * 1000;
       // 2026-12-28 사용자 지시: 바람이 강하거나 태풍이 가까우면 회오리바람. 서울 풍속 9m/s 또는 순간풍속 14m/s 이상
       // (최근 1년 약 20일). 태풍은 GDACS(무료·키 없음) 최신 중심이 한반도 중심에서 800km 안이고 24시간 안에 갱신된 것만 본다.
@@ -60,15 +60,19 @@
       };
       var LABELS = { clear: '맑음', partly: '구름 조금', cloudy: '흐림', fog: '안개', rain: '비', snow: '눈', storm: '뇌우' };
 
-      function weatherKind(code) {
+      // 2026-12-31 사용자 신고("눈 오는데 비가 오네"): 서울 값은 일본 기상청 모델이라 눈을 비로 줄 때가 있다.
+      // 비 코드여도 습구온도(습도를 반영한 온도)가 0.3℃ 이하면 눈으로 본다. 김포공항 관측 193시간 대조 근거는 WORK_HISTORY. 값이 없으면 코드 그대로 쓴다.
+      var SNOW_WET_BULB_C = 0.3;
+      function weatherKind(code, wetBulb) {
         code = Number(code);
+        wetBulb = finiteOrNull(wetBulb);
         if (code === 0 || code === 1) return 'clear';
         if (code === 2) return 'partly';
         if (code === 3) return 'cloudy';
         if (code === 45 || code === 48) return 'fog';
         if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
         if (code >= 95) return 'storm';
-        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return wetBulb !== null && wetBulb <= SNOW_WET_BULB_C ? 'snow' : 'rain';
         return null;
       }
 
@@ -346,7 +350,7 @@
 
       function paintWeather() {
         if (!weatherEl) return;
-        var kind = weather && weatherKind(weather.weather_code);
+        var kind = weather && weatherKind(weather.weather_code, weather.wet_bulb_temperature_2m);
         var rawTemp = weather ? weather.temperature_2m : null;
         var temp = rawTemp === null || rawTemp === undefined || rawTemp === '' ? null : Number(rawTemp);
         // 결측·실패는 0℃나 맑음으로 바꾸지 않고 '–'(미수신)으로 둔다.
