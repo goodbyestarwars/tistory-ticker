@@ -49,4 +49,8 @@ const ctx={window:{},document:{readyState:'loading',addEventListener(){}},consol
 const V={};vm.runInNewContext(fs.readFileSync('data/scanner-validation.js','utf8'),{window:V});
 const shown=Object.values(api.scannerGroups).flat().concat(V.SCANNER_VALIDATION.strategies.filter(s=>s.adopted).map(s=>s.key)),doc=fs.readFileSync('docs/stock-search/scanner/REMOVED_SCANNERS.md','utf8');
 for(const m of api.menuTabs)assert.equal(doc.includes('`'+m.key+'`'),!shown.includes(m.key),m.key+': 삭제 이력과 메뉴가 어긋난다');
+// 5) 운영센터 추천 목록: 삭제한 검색기는 빼고, 이미 낸 주문의 이름표는 남긴다
+const ops=fs.readFileSync('js/auto-trader.js','utf8'),live=new Function(/var REMOVED_SCANNERS = .*?;/.exec(ops)[0]+grab(ops,'liveCandidates')+'return {live:liveCandidates,gone:REMOVED_SCANNERS};')();
+assert.deepEqual(live.live([{scanner:'revSideBreakout'},{scanner:'quietLeaderPullback'},{scanner:'bottomTurn'}]),[{scanner:'bottomTurn'}]);assert.deepEqual(live.live(null),[]);
+assert.ok(!/[^.]cand\.rows \|\| \[\];/.test(ops) && ops.includes("SIDE_ENTRY: '역배열 끝 옆배열 돌파 진입'"));
 console.log('test_scanner_cleanup ok');
