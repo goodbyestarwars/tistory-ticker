@@ -23,7 +23,7 @@ f=T[(T.index>=20250101)]; print('코스피는 60일선 위인데 동일가중은
 # 매년 다시뽑기 결과도 2024까지만
 w=pd.read_pickle('wf5.pkl'); print('매년다시뽑기',row(w))
 # 5년 화면용(2021~2024)
-x=ev(cool(np.flatnonzero(b&((M&sum(1<<ltr[z] for z in 'CNPY'))==sum(1<<ltr[z] for z in 'CNPY'))&(d.kup.values==1)&(dt>=20210101)))); 
+x=ev(cool(np.flatnonzero(b&((M&sum(1<<ltr[z] for z in 'CNPY'))==sum(1<<ltr[z] for z in 'CNPY'))&(d.kup.values==1)&(dt>=20210101))));
 for n,a,z in (('21~24',20210101,20250101),('25~',20250101,20270101)):
     r=x[(x.dt>=a)&(x.dt<z)].ret*100; print(n,len(r),r.mean().round(2),(r>0).mean().round(3), r.sort_values().iloc[:-10].mean().round(2))
 print('=== 화면 수치')

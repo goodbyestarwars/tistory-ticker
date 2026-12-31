@@ -1,7 +1,7 @@
 import pandas as pd,numpy as np
 from port import *
 q=pd.read_parquet('nowd/panel.parquet',columns=['dt','mk','C','ok','Code','Marcap','Close','m60']); I=pd.read_parquet('nowd/idx.parquet'); k=I[0]; r=k.pct_change()
-raw=pd.read_parquet('nowd/raw.parquet',columns=['Date','Code','mk','Marcap']); kp=raw[raw.mk==0]; tot=kp.groupby('Date').Marcap.sum(); 
+raw=pd.read_parquet('nowd/raw.parquet',columns=['Date','Code','mk','Marcap']); kp=raw[raw.mk==0]; tot=kp.groupby('Date').Marcap.sum();
 top=kp[kp.Code.isin(['005930','000660'])].groupby('Date').Marcap.sum()/tot*100
 # 두 종목 뺀 코스피, 동일가중
 q['r']=q.groupby('Code',sort=False).C.pct_change(); q['pm']=q.groupby('Code',sort=False).Marcap.shift()
