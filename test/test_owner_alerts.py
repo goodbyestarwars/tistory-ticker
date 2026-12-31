@@ -96,6 +96,11 @@ class OwnerAlertTests(unittest.TestCase):
             self.assertNotIn(bad, text)
         self.assertEqual(self.run_at('2026-12-30 08:01'), [])
 
+    def test_channel_breakout_waiting_rows_are_not_alerts(self):
+        self.src.groups = {'channelBreakout': [dict(row('000100', '돌파함'), patternDetail={'channelBreakout': {'state': 'signal'}}),
+                                               dict(row('000200', '기다림'), patternDetail={'channelBreakout': {'state': 'wait'}})]}
+        self.assertEqual(['돌파함'], [r['name'] for r in O._scan(self.src)['shapeSelection']['groups']['channelBreakout']])
+
     def test_morning_says_unfinished_scan_instead_of_empty(self):
         self.src.day = '2026-12-28'
         text = self.run_at('2026-12-30 08:00')[0]['text']

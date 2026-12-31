@@ -34,6 +34,17 @@ class BrokerQuotesTest(unittest.TestCase):
         self.assertEqual(95100.0 * 5846279000, row['marketCap'])
         self.assertEqual((200000, 50000), (row['week52High'], row['week52Low']))
 
+    def test_day_open_high_low_only_for_todays_regular_session(self):
+        def row(hour, **extra):
+            with patch.object(broker_quotes, '_raw', return_value=[raw('005930', open_pric='-181000', **extra)]), \
+                 patch.object(broker_quotes, 'listing', return_value={}), patch.object(broker_quotes, 'week52', return_value={}):
+                return broker_quotes.fetch_screen(['005930'], datetime(2026, 12, 24, hour, 0, tzinfo=broker_quotes.KST))[0]
+        live = row(14, dt='20261224')
+        self.assertEqual((181000.0, 184400.0, 181600.0), (live['dayOpen'], live['dayHigh'], live['dayLow']))
+        self.assertNotIn('dayOpen', row(14, dt='20261223'))              # 오늘 체결 전: 전날 값
+        self.assertNotIn('dayOpen', row(17, dt='20261224'))              # 정규장 밖
+        self.assertNotIn('dayOpen', row(14, dt='20261224', low_pric=''))  # 하나라도 비면 넣지 않음
+
     def test_after_market_price_overrides_only_with_a_real_trade(self):
         now = datetime(2026, 12, 24, 16, 0, tzinfo=broker_quotes.KST)
         row = {'price': 1.0, 'market_state': 'closed', 'quote_time': None}

@@ -36,7 +36,8 @@ NEWS_PER_MESSAGE = 3
 TURNOVER_REF = {'KOSPI': 150000, 'KOSDAQ': 60000}   # 억원. js/investor-flow.js TURNOVER_REF와 같은 값
 # 화면에 보이는 검색기만(js/pattern-scan.js SCANNER_GROUPS + data/scanner-validation.js adopted). 사용자가 지운 검색기는 넣지 않는다.
 SCANNERS = (('sectorRebound', '업종 급락 반등'), ('oversoldRebound', '낙폭과대 반등'), ('themeRotation', '순환매 저녁 눌림'),
-            ('eveningDip', '저녁 눌림 종가배팅'), ('summitRest', '정상 앞 숨고르기'), ('fanLeader', '부챗살 주도주'), ('bottomTurn', '바닥 반전'))
+            ('eveningDip', '저녁 눌림 종가배팅'), ('summitRest', '정상 앞 숨고르기'),
+            ('channelBreakout', '하락 채널 돌파'), ('fanLeader', '부챗살 주도주'), ('bottomTurn', '바닥 반전'))
 EVENING = ('themeRotation', 'eveningDip')
 EVERY = {'quotes': 60, 'flow': 300, 'news': 900, 'scan': 60, 'market': 60}
 
@@ -467,7 +468,9 @@ def _scan(src):
     if _scan_memo['stamp'] != stamp:
         shape = src.scan_cache().get('shapeSelection') or {}
         keep = ('code', 'name', 'changeRate')
-        groups = {k: [{f: r.get(f) for f in keep} for r in (shape.get('groups') or {}).get(k) or []] if k in (shape.get('groups') or {}) else None
+        # 하락 채널 돌파의 대기 종목은 아직 조건에 든 것이 아니라 알림에서 뺀다.
+        waiting = lambda r: ((r.get('patternDetail') or {}).get('channelBreakout') or {}).get('state') == 'wait'  # noqa: E731
+        groups = {k: [{f: r.get(f) for f in keep} for r in (shape.get('groups') or {}).get(k) or [] if not waiting(r)] if k in (shape.get('groups') or {}) else None
                   for k in [s for s, _ in SCANNERS if s not in EVENING] + ['sectorTurn']}
         _scan_memo.update(stamp=stamp, cache={'shapeSelection': {'dataDate': shape.get('dataDate'), 'groups': groups}})
     return _scan_memo['cache']
