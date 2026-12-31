@@ -1719,7 +1719,29 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, settledFlowOf: settledFlowOf, lineBreakOf: lineBreakOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  // 2026-12-31 사용자 지시(이름 "정상 앞 숨고르기"): 1년 고점 바로 아래에서 급등 없이 쉬는 종목(중장기, 일반검색기).
+  //  근거 docs/stock-search/studies/AZ_COMBO_STUDY_2026-12-31.md의 C·N·Y(대기)와 C·N·Y·P(거래가 붙은 날). 닫힌 일봉만 쓴다. 주문 의미 없음.
+  //  고점은 고가 기준 최근 250봉, 급등은 종가 등락률, 장중에 오름은 시가→종가 합이 전일 종가→시가 합보다 큰지로 본다.
+  function summitRestOf(bars) {
+    var out={version:'summit-rest-v1',hit:null},N=Array.isArray(bars)?bars.length:0,t=N-1,i;
+    if(N<131 || !(bars[t].close>=1000) || avgAmount20(bars)<1e9)return out;
+    var c=bars[t].close,top=0,topAt=t,low=Infinity,low60=Infinity,vol=0,day=0,gap=0,jump=-Infinity;
+    for(i=Math.max(0,N-250);i<N;i++)if(bars[i].high>top){top=bars[i].high;topAt=i;}
+    if(!(1-c/top<=.10))return out;
+    for(i=N-20;i<N;i++){jump=Math.max(jump,bars[i].close/bars[i-1].close-1);low=Math.min(low,bars[i].low);}
+    if(!(jump<.07))return out;
+    for(i=N-60;i<N;i++){day+=Math.log(bars[i].close/bars[i].open);gap+=Math.log(bars[i].open/bars[i-1].close);low60=Math.min(low60,bars[i].low);}
+    if(!(day>gap))return out;
+    for(i=t-20;i<t;i++)vol+=bars[i].volume;vol/=20;
+    if(!(vol>0))return out;
+    var ratio=bars[t].volume/vol;
+    out.hit={state:ratio>=2 && c>bars[t-1].close?'signal':'wait',volumeRatio:ratio,fromHighPct:(c/top-1)*100,highPrice:top,highDate:bars[topAt].date,startDate:bars[N-20].date,
+      maxJumpPct:jump*100,dayGainPct:(Math.exp(day)-1)*100,gapGainPct:(Math.exp(gap)-1)*100,bottomPrice:low,toBottomPct:(low/c-1)*100,
+      gapIndex:(1-c/top)*100+(c/low60-1)*100};
+    return out;
+  }
+
+  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, settledFlowOf: settledFlowOf, lineBreakOf: lineBreakOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, summitRestOf: summitRestOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;

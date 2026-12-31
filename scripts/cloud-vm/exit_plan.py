@@ -59,11 +59,44 @@ BOTTOM_RULES = {
     'exit-bt1': dict(version='exit-bt1', stopLossPct=-20, takeProfitPct=20, protectMa=None, maxHoldDays=10),
 }
 
+# 2026-12-31 사용자 지시: 정상 앞 숨고르기(중장기, 일반검색기) 전용 exit-sm1. 다음 날 시가 매수 · 종가가 신호일까지의 20일 저점 아래면 다음 날 시가 매도 ·
+# +20%를 넘은 뒤에는 고점 대비 -20%에 닿으면 매도 · 최대 120거래일. 근거 docs/stock-search/studies/AZ_COMBO_STUDY_2026-12-31.md(연구 비용 0.35%, 추적은 공통 0.7%).
+SUMMIT_RULES = {
+    'exit-sm1': dict(version='exit-sm1', floorLowDays=20, trailArmPct=20, trailPct=-20, protectMa=None, maxHoldDays=120),
+}
+
 
 def _ma(closes, k, period):
     if k < period - 1:
         return None
     return sum(closes[k - period + 1:k + 1]) / period
+
+
+def _simulate_floor(bars, i, rule):
+    """손절이 비율이 아니라 신호일까지의 N일 저점(종가 판정)인 규칙. 반환 형식은 simulate와 같다. i 이후 봉은 청산 판정에만 쓴다."""
+    n = len(bars)
+    if i + 1 >= n:
+        return dict(status='no_entry')
+    entry = float(bars[i + 1]['open'])
+    if not entry > 0:
+        return dict(status='no_entry')
+    hold, first = int(rule['maxHoldDays']), max(0, i + 1 - int(rule['floorLowDays']))
+    floor = min(float(b['low']) for b in bars[first:i + 1])
+    arm, peak = entry * (1 + rule['trailArmPct'] / 100.0), entry
+    for k in range(i + 1, min(i + 1 + hold, n)):
+        b, days = bars[k], k - i
+        # 고점 추적선은 전날까지의 최고가로 긋는다(같은 봉 안의 순서는 알 수 없다).
+        line = peak * (1 + rule['trailPct'] / 100.0)
+        if peak >= arm and float(b['low']) <= line:
+            return dict(status='closed', ret=min(float(b['open']), line) / entry - 1 - COST, days=days, reason='trailStop', exitDate=b['date'])
+        if float(b['close']) < floor:
+            if k + 1 < n:
+                return dict(status='closed', ret=float(bars[k + 1]['open']) / entry - 1 - COST, days=days + 1, reason='stopLoss', exitDate=bars[k + 1]['date'])
+            return dict(status='open', ret=float(b['close']) / entry - 1 - COST, days=days, reason='pendingStop')
+        peak = max(peak, float(b['high']))
+    if i + hold <= n - 1:
+        return dict(status='closed', ret=float(bars[i + hold]['close']) / entry - 1 - COST, days=hold, reason='maxHold', exitDate=bars[i + hold]['date'])
+    return dict(status='open', ret=float(bars[-1]['close']) / entry - 1 - COST, days=n - 1 - i, reason='holding')
 
 
 def simulate(bars, i, rule):
@@ -74,6 +107,8 @@ def simulate(bars, i, rule):
       open     아직 보유 중(ret은 마지막 종가 기준 평가, 비용 차감). 보호 신호 뒤 다음 시가가 아직 없으면 reason=pendingExit
       no_entry 다음 거래일 봉이 아직 없음
     """
+    if rule.get('floorLowDays'):
+        return _simulate_floor(bars, i, rule)
     n = len(bars)
     if i + 1 >= n:
         return dict(status='no_entry')

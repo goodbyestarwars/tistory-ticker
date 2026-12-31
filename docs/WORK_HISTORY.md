@@ -4,6 +4,12 @@
 - 기록: 삭제 이력 `docs/stock-search/scanner/REMOVED_SCANNERS.md` 신설, `CLAUDE.md`에 먼저 찾아보는 규칙 추가, 수박지표 검증 결론을 `RESULTS.md`에 추가. 상세는 `SCANNER_CHANGELOG` SCN-20261231-CLEANUP.
 - 검증: 새 시험 `test/test_scanner_cleanup.js`, 전체 JS 시험의 실패 목록은 변경 전과 같음, 운영 화면에 새 코드를 넣어 확인. 배포: master → Pages, 서버(`signalRun`)는 평일 20:00 이후 자동 반영. 주문·실계좌 변경 없음.
 
+## 2026-12-31 검색기 "정상 앞 숨고르기" 추가, 급등장 성적 분리
+- 목적: 사용자 지시(이름 직접 정함)와 "2025~26년 급등장을 어떻게 볼지 판단해 달라"는 요청.
+- 변경: `js/auto-wave.js` `summitRestOf`, `shape_scan.js/.py`, `exit_plan.py`(저점 종가 이탈 규칙), `js/pattern-scan.js`·`js/scanner-terminal.js`(메뉴·대기/거래 붙음 표시). 급등장은 빼지도 섞지도 않고 따로 적는 기준을 `PRINCIPLES.md`에 추가.
+- 검증: `test/test_summit_rest.js` 추가, JS 시험 전체 전후 비교에서 새 실패 없음, PC·모바일 화면 확인. 상세는 `SCANNER_CHANGELOG` SCN-20261231-SUMMIT-REST.
+- 배포: master → Pages·VM. 미완료: 서버 재계산 뒤 첫 결과 확인.
+
 ## 2026-12-31 차트 흐름 칸 이동은 2일 확인
 - 목적: 사용자 확정("2일 확인으로 반영"). 경계에서 왔다 갔다 하는 칸 이동을 줄인다.
 - `js/auto-wave.js` `settledFlowOf` 추가, 서버 스캔(`chart_flow_scan`)과 종목 상세(`js/foreign-flow.js`)가 함께 쓴다. 아직 옮기지 않은 종목은 '이동 중' 표시. 이용방법 문구 추가.
