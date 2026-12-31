@@ -1,6 +1,6 @@
 # 공공데이터 2차 경로 설정
 
-승인된 공공데이터포털 서비스키는 VM의 `scripts/cloud-vm/.env`에만 넣습니다. GitHub Pages와 저장소에는 키를 넣지 않습니다.
+승인된 공공데이터포털 서비스키는 VM의 `~/kiwoom-api/.env`(API가 실제로 읽는 파일)에만 넣습니다. GitHub Pages와 저장소에는 키를 넣지 않습니다.
 
 ```dotenv
 DATA_GO_KR_SERVICE_KEY=발급받은_서비스키
