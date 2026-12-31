@@ -50,6 +50,7 @@ const functions = [
   '  function actName(',
   '  function orderRows(',
   '  function orderTable(',
+  '  function liveCandidates(',
   '  function activityHtml(',
   '  function csvCell(',
   '  function reviewCandidate(',
@@ -62,7 +63,8 @@ const setup = [
   'var ORDERS_FIRST=30, activityOpen={orders:false,candidates:false};',
   'var reviewDay="2026-11-06", orderDay="2026-11-06", lastActivity=null, lastControl=null;',
   'var ACT_REASON={ENTRY:"신규 진입"}, ACT_STATE={ACK:"접수됨 · 체결 확인 전"};',
-  'var SCANNER_LABEL={doubleBottom:"쌍바닥"};',
+  'var SCANNER_LABEL={doubleBottom:"쌍바닥",revSideBreakout:"역배열 끝 옆배열 돌파"};',
+  /var REMOVED_SCANNERS = .*?;/.exec(src)[0],
   'var POS_QUOTE_TTL_MS=30000, posQuotes={key:"",at:0,map:{},loading:false};',
   'var reRenders=0, lastHtml="", csvSaved=null;',
   'function renderControl(c){reRenders++;lastHtml=activityHtml(c.activity);}',
@@ -106,4 +108,11 @@ ctx.f.downloadActivity('cands');
 assert.ok(ctx.f.csv().lines[0].includes(',000080,하이트진로,'), 'CSV candidate name');
 assert.ok(ctx.f.actName({code:'999999',name:''}).includes('<b>999999</b>'), 'unknown code unchanged');
 assert.ok(ctx.f.actName({code:'021240',name:'서버 제공 이름'}).includes('서버 제공 이름'), 'server name wins');
+// 2026-12-31: 삭제한 검색기는 추천 목록·CSV에 나오지 않는다.
+const mixed = { ...activity, candidates: { scanDate: '2026-11-05', rows: activity.candidates.rows.concat([{ code: '281740', name: '제외 대상', scanner: 'revSideBreakout', score: 90, basePrice: 1000, reasons: [] }]) } };
+ctx.f.setControl({ activity: mixed });
+const mixedHtml = ctx.f.activityHtml(mixed);
+assert.ok(mixedHtml.includes('텔레그램 추천 종목 (1종목') && mixedHtml.includes('쌍바닥') && !/옆배열|제외 대상/.test(mixedHtml), 'removed scanner hidden');
+ctx.f.downloadActivity('cands');
+assert.equal(ctx.f.csv().lines.length, 1, 'removed scanner not in CSV');
 console.log('자동매매 주문·보유·추천 종목명/CSV 공통 사전 폴백 검증 통과');
