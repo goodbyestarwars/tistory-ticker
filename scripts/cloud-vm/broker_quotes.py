@@ -240,6 +240,10 @@ def fetch_screen(codes, now, ranges=True):
             row['week52High'] = max(high, today_high)
         if low:
             row['week52Low'] = min(low, today_low) if today_low else low
+        # 2027-01-01 하락 채널 돌파 장중 판정: 정규장 시가·고가·저가. 오늘 체결이 없으면 넣지 않아 전날 값으로 오인하지 않게 한다.
+        today_open = abs(_number(raw.get('open_pric')) or 0)
+        if regular and str(raw.get('dt') or '') == now.strftime('%Y%m%d') and today_open and today_high and today_low:
+            row.update(dayOpen=today_open, dayHigh=today_high, dayLow=today_low)
         shares = _number(raw.get('stkcnt'))       # 천주
         if shares and shares > 0:
             row['listedShares'] = int(shares * 1000)

@@ -46,7 +46,7 @@
     drawing: { file: 'js/chart-drawing.js', global: 'NineChartDrawing', v: '20261228-pen-undo' },
     wave: { file: 'js/chart-wave-overlay.js', global: 'NineChartWave', v: '20261105-shape-selection', needs: ['data', 'autowave'] },
     divergence: { file: 'js/chart-divergence.js', global: 'NineChartDivergence', v: '20261022-div1', needs: ['wave'] },
-    autowave: { file: 'js/auto-wave.js', global: 'AutoWave', v: '20261230-line-break' },
+    autowave: { file: 'js/auto-wave.js', global: 'AutoWave', v: '20270101-channel-breakout' },
     sr: { file: 'js/chart-sr.js', global: 'NineChartSR', v: '20261226-coin-stock' },
     vp: { file: 'js/volume-profile-analysis.js', global: 'NineVolumeProfile', v: '20261019-vp1' }
   };

@@ -1741,7 +1741,71 @@ function setupShapesOf(bars){
     return out;
   }
 
-  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, settledFlowOf: settledFlowOf, lineBreakOf: lineBreakOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, summitRestOf: summitRestOf, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
+  // 2027-01-01 사용자 지시("내가 원하는 조건이야. 이걸 만들어"): 역배열로 내려오던 하락 채널의 윗선을 큰 양봉으로 넘는 종목(하락 채널 돌파, 일반검색기).
+  //  채널·이동평균선·구름·다진 구간은 전날까지의 닫힌 일봉으로만 정한다(channelSetupOf). 당일은 가격만 본다(channelTrigger).
+  //  그래서 장중 화면과 마감 뒤 스캔이 같은 식을 쓴다. 근거 docs/stock-search/studies/CHANNEL_BREAKOUT_STUDY_2027-01-01.md. 주문 의미 없음.
+  function quantileOf(values,q){var a=values.slice().sort(function(x,y){return x-y;}),p=(a.length-1)*q,i=Math.floor(p);return a[i]+(a[Math.min(i+1,a.length-1)]-a[i])*(p-i);}
+  function channelSetupOf(bars) {
+    var n=Array.isArray(bars)?bars.length:0,t=n-1,i;
+    if(n<230 || !(bars[t].close>=1000) || avgAmount20(bars)<1e9)return null;
+    function sma(len){var s=0;for(var q=n-len;q<n;q++)s+=bars[q].close;return s/len;}
+    function low(a,b){var v=Infinity;for(var q=a;q<b;q++)v=Math.min(v,bars[q].low);return v;}
+    function high(a,b){var v=0;for(var q=a;q<b;q++)v=Math.max(v,bars[q].high);return v;}
+    var m60=sma(60),m120=sma(120),m224=sma(224),close=bars[t].close;
+    if(!(m60<m120 && m120<m224 && close<m60*1.02))return null;
+    var baseLow=low(n-10,n),baseHigh=high(n-10,n);
+    if(!(baseLow>=low(n-60,n-10)*.93 && baseHigh/baseLow-1<=.22))return null;          // 막판 급락이 아니라 다지는 중
+    for(i=n-99;i<n;i++)if(!(Math.abs(Math.log(bars[i].close/bars[i-1].close))<=.36))return null;
+    var best=null;
+    for(var w=35;w<=100;w+=5){
+      var a=n-w,sx=0,sy=0,sxx=0,sxy=0,x,y,C=[],up=[],dn=[],sse=0,sst=0,ok=true;
+      for(x=0;x<w;x++){y=Math.log(bars[a+x].close);C.push(y);sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;}
+      var k=(w*sxy-sx*sy)/(w*sxx-sx*sx),c0=(sy-k*sx)/w;
+      if(!(k*w<=-.12))continue;
+      for(x=0;x<w;x++){var f=c0+k*x;sse+=(C[x]-f)*(C[x]-f);sst+=(C[x]-sy/w)*(C[x]-sy/w);up.push(Math.log(bars[a+x].high)-f);dn.push(Math.log(bars[a+x].low)-f);}
+      var r2=1-sse/sst;if(!(r2>=.6))continue;
+      var U=quantileOf(up,.95),L=quantileOf(dn,.05),width=U-L;if(!(width<=.30))continue;
+      for(x=w-5;x<w;x++)if(C[x]>c0+k*x+U+.02)ok=false;                                 // 이미 넘은 채널은 새 돌파가 아니다
+      if(!ok)continue;
+      var touch=0,cut=[0,Math.ceil(w/3),Math.ceil(w/3)+Math.ceil((w-Math.ceil(w/3))/2),w];
+      for(i=0;i<3;i++){var tu=false,tl=false;for(x=cut[i];x<cut[i+1];x++){if(up[x]>U-.25*width)tu=true;if(dn[x]<L+.25*width)tl=true;}touch+=(tu?1:0)+(tl?1:0);}
+      if(touch<5)continue;
+      var score=r2+w/400;
+      if(!best || score>best.score)best={score:score,days:w,k:k,c0:c0,U:U,L:L,r2:r2};
+    }
+    if(!best)return null;
+    function mid(end,len){return (high(end-len+1,end+1)+low(end-len+1,end+1))/2;}
+    var e=n-25,cloudTop=Math.max((mid(e,9)+mid(e,26))/2,mid(e,52));                      // 다음 봉 자리의 구름 윗선(26봉 앞에 그린다)
+    var line=function(x,off){return Math.exp(best.c0+best.k*x+off);},upper=line(best.days,best.U);
+    var goal=Math.max(upper*Math.exp(.005),close*1.05),tick=goal<2000?1:goal<5000?5:goal<20000?10:goal<50000?50:goal<200000?100:goal<500000?500:1000;
+    var trigger=Math.ceil(goal/tick-1e-6)*tick,ceiling=Math.min(m120,cloudTop*1.03),vol=0;
+    for(i=n-20;i<n;i++)vol+=bars[i].volume;
+    return {days:best.days,startDate:bars[n-best.days].date,lastDate:bars[t].date,prevClose:close,fit:best.r2,
+      topStart:line(0,best.U),topPrice:upper,lowStart:line(0,best.L),lowPrice:line(best.days,best.L),channelPct:(Math.exp(best.k*best.days)-1)*100,
+      triggerPrice:trigger,ceilingPrice:ceiling,toTriggerPct:(trigger/close-1)*100,ma60:m60,ma120:m120,cloudTop:cloudTop,bottomPrice:baseLow,avgVolume:vol/20};
+  }
+  // 당일 가격만 보는 판정. 마감 뒤에는 그날 일봉, 장중에는 현재가·시가·고가·저가를 넣는다. 값이 모자라면 missing으로 남기고 통과로 보지 않는다.
+  function channelTrigger(setup, day) {
+    var p=Number(day && day.close),o=Number(day && day.open),h=Number(day && day.high),l=Number(day && day.low);
+    if(!setup || !(p>0) || !(o>0) || !(h>0) || !(l>0))return 'missing';
+    if(p>=setup.ceilingPrice)return 'over';
+    if(p<setup.triggerPrice)return 'below';
+    return p>o && (p-l)/Math.max(h-l,1e-9)>=.55?'hit':'weak';
+  }
+  function channelBreakoutOf(bars) {
+    var out={version:'channel-breakout-v1',hit:null},n=Array.isArray(bars)?bars.length:0;if(n<230)return out;
+    var last=bars[n-1],s=n>230?channelSetupOf(bars.slice(0,-1)):null;
+    if(s && channelTrigger(s,last)==='hit'){
+      out.hit=Object.assign(s,{state:'signal',changePct:(last.close/s.prevClose-1)*100,volumeRatio:s.avgVolume>0?last.volume/s.avgVolume:null,bottomPrice:Math.min(s.bottomPrice,last.low)});
+      out.hit.toBottomPct=(out.hit.bottomPrice/last.close-1)*100;
+      return out;
+    }
+    s=channelSetupOf(bars);
+    if(s && s.toTriggerPct<=10 && s.triggerPrice<s.ceilingPrice)out.hit=Object.assign(s,{state:'wait',volumeRatio:s.avgVolume>0?last.volume/s.avgVolume:null,toBottomPct:(s.bottomPrice/last.close-1)*100});
+    return out;
+  }
+
+  var api = { applyBigTrend: applyBigTrend, chartFlowOf: chartFlowOf, settledFlowOf: settledFlowOf, lineBreakOf: lineBreakOf, quietnessOf: quietnessOf, accumulationOf: accumulationOf, selectShapesOf: selectShapesOf, relativeContextOf: relativeContextOf, relativeStrengthOf: relativeStrengthOf, edgeSignalsOf: edgeSignalsOf, breakoutEdgesOf: breakoutEdgesOf, oversoldReboundOf: oversoldReboundOf, maRebreakOf: maRebreakOf, sectorReboundOf: sectorReboundOf, fanLeaderOf: fanLeaderOf, bottomTurnOf: bottomTurnOf, surgePullbackOf: surgePullbackOf, convergeTurnOf: convergeTurnOf, summitRestOf: summitRestOf, channelBreakoutOf: channelBreakoutOf, channelTrigger: channelTrigger, myWayOf: myWayOf, shapeOf: shapeOf, pullbackOf: pullbackOf, analyze: analyze, detectWaves: detectWaves, defaults: DEFAULTS, version: VERSION, levels: LEVELS,
     atrSeries: atrSeries, smaSeries: smaSeries, cloudSeries: cloudSeries, isSideways: isSideways, hashBars: hashBars, makeZigzag: makeZigzag };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AutoWave = api;
