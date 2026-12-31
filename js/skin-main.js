@@ -41,6 +41,110 @@ document.documentElement.classList.add('skin-ready');
   });
 })();
 
+/* ── 이야기 글 그래프 색(2027-01-01 사용자 지시, 이야기 시리즈 공통) ──
+   청록 글자는 검정, 막대는 회색이고 강조한 막대만 검정, 한 가지 색뿐인 단독 그래프는 검정으로 보인다.
+   단독 막대그래프가 시간 순서면 막대 대신 선으로 그린다. +·-가 붙은 상승/하락 막대의 빨강·파랑은 뜻이 있어 그대로 둔다.
+   글마다 색이 인라인으로 박혀 있어 CSS로는 못 바꾼다. 모양은 css/briefing-post.css .nbp-bar·.nbp-line, 원본 글은 바뀌지 않는다. */
+window.NineStoryCharts = (function () {
+  function rgb(color) {
+    var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((color || '').trim()), h = m && m[1];
+    if (h) { if (h.length === 3) h = h.replace(/./g, '$&$&'); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+    m = /^rgb\((\d+), ?(\d+), ?(\d+)\)$/.exec(color || '');
+    return m ? [+m[1], +m[2], +m[3]] : null;
+  }
+  // 'gray'(무채색·아주 어두운 색), 'teal'(청록), 'color'(그 밖의 색), null(색 아님)
+  function kind(color) {
+    var c = rgb(color);
+    if (!c) return null;
+    var max = Math.max.apply(null, c), d = max - Math.min.apply(null, c);
+    if (d / (max || 1) <= .2 || max <= 0x40) return 'gray';
+    var hue = 60 * (max === c[0] ? ((c[1] - c[2]) / d + 6) % 6 : max === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4);
+    return hue >= 160 && hue <= 200 ? 'teal' : 'color';
+  }
+  // 시간 순서 이름표: 첫 칸이 날짜이고 셋 중 둘 이상이 날짜. '2020 → 2022' 같은 구간 비교는 아니다.
+  function isTimeline(labels) {
+    function dated(s) { return /^\s*(작년|올해|연초|연말|(19|20)\d{2}|\d{2}\.\d{1,2}|\d{1,2}(월|\/\d))/.test(s) && !/[→➔]/.test(s); }
+    return labels.length >= 3 && dated(labels[0]) && labels.filter(dated).length * 3 >= labels.length * 2;
+  }
+  function text(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function line(rows) {
+    var sizes = rows.map(function (r) { return r.size; }), n = rows.length;
+    var min = Math.min.apply(null, sizes), max = Math.max.apply(null, sizes);
+    var box = document.createElement('div'), plot = document.createElement('div'), axis = document.createElement('div');
+    function spot(r, i) { return [(i + .5) / n * 100, max > min ? 76 - (r.size - min) / (max - min) * 54 : 50]; }
+    box.className = 'nbp-line'; plot.className = 'nbp-line-plot'; axis.className = 'nbp-line-axis';
+    axis.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';
+    plot.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + rows.map(function (r, i) {
+      return spot(r, i).map(function (v) { return v.toFixed(2); }).join(',');
+    }).join(' ') + '"/></svg>';
+    rows.forEach(function (r, i) {
+      var at = spot(r, i);
+      var dot = document.createElement('span'), name = document.createElement('span');
+      dot.className = 'nbp-line-dot'; dot.style.left = at[0] + '%'; dot.style.top = at[1] + '%';
+      dot.title = r.label + ' ' + r.value;
+      // 이웃이 더 높으면 숫자를 점 아래에 둬서 선과 겹치지 않게 한다.
+      if ([rows[i - 1], rows[i + 1]].reduce(function (sum, near) { return near ? sum + near.size - r.size : sum; }, 0) > 0) dot.classList.add('is-low');
+      name.textContent = r.label;
+      // 점이 많으면 처음·끝·최고·최저만 적는다.
+      if (n <= 8 || !i || i === n - 1 || r.size === max || r.size === min) {
+        var value = document.createElement('b'); value.textContent = r.value; dot.appendChild(value);
+      } else name.className = 'is-quiet';
+      plot.appendChild(dot); axis.appendChild(name);
+    });
+    box.appendChild(plot); box.appendChild(axis);
+    return box;
+  }
+  function apply(body) {
+    var each = function (selector, fn) { Array.prototype.forEach.call(body.querySelectorAll(selector), fn); };
+    // 글자: 청록만 지워 본문·표의 검정을 따르게 한다(상승 빨강·하락 파랑은 그대로).
+    each('[style]', function (el) { if (!el.closest('svg') && kind(el.style.color) === 'teal') el.style.removeProperty('color'); });
+    // 그림(SVG) 선 그래프: 색이 한 가지뿐이면 검정. 여러 계열을 색으로 나눈 그림은 그대로.
+    each('svg', function (svg) {
+      var marks = [], colors = {};
+      Array.prototype.forEach.call(svg.querySelectorAll('[fill], [stroke]'), function (el) {
+        ['fill', 'stroke'].forEach(function (a) {
+          var value = el.getAttribute(a), k = kind(value);
+          if (k === 'teal' || k === 'color') { marks.push([el, a]); colors[value.toLowerCase()] = 1; }
+        });
+      });
+      if (!svg.querySelector('polyline, path') || Object.keys(colors).length !== 1) return;
+      marks.forEach(function (m) { m[0].setAttribute(m[1], 'var(--nbp-ink)'); });
+    });
+    // 막대: 색이 칠해진 빈 칸(폭 %)을 같은 상자끼리 묶어 판단한다. 표 안의 막대는 제외.
+    var panels = [];
+    each('div[style], span[style], i[style]', function (bar) {
+      var size = parseFloat(/%/.test(bar.style.width) ? bar.style.width : /%/.test(bar.style.flexBasis) ? bar.style.flexBasis : '');
+      if (!(size >= 0) || !kind(bar.style.backgroundColor) || text(bar) || bar.closest('table, svg')) return;
+      var row = bar.parentElement;
+      while (row !== body && !text(row)) row = row.parentElement;
+      if (row === body || row.children.length < 2) return;
+      var group = panels.filter(function (p) { return p.el === row.parentElement; })[0];
+      if (!group) panels.push(group = { el: row.parentElement, rows: [] });
+      group.rows.push({ row: row, bar: bar, size: size, color: bar.style.backgroundColor, label: text(row.firstElementChild), value: text(row.lastElementChild),
+        said: Array.prototype.map.call(row.children, text).join(' ') });
+    });
+    panels.forEach(function (p) {
+      var rows = p.rows, count = {};
+      rows.forEach(function (r) { count[r.color] = (count[r.color] || 0) + 1; });
+      var base = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; })[0], single = Object.keys(count).length === 1;
+      // 상승/하락 막대(값에 + 또는 -)는 색이 뜻이라 그대로 둔다.
+      if (kind(base) !== 'teal' && rows.some(function (r) { return /(^|\s)[+\-−–]\s?\d/.test(r.said); })) return;
+      var oneEach = rows.every(function (r, i) { return !i || r.row !== rows[i - 1].row; });
+      if (single && oneEach && isTimeline(rows.map(function (r) { return r.label; }))) {
+        p.el.insertBefore(line(rows), rows[0].row);
+        rows.forEach(function (r) { r.row.remove(); });
+        return;
+      }
+      rows.forEach(function (r) {
+        r.bar.style.removeProperty('background'); r.bar.style.removeProperty('background-color');
+        r.bar.classList.add('nbp-bar');
+        if (single || (r.color !== base && kind(r.color) !== 'gray')) r.bar.classList.add('nbp-bar-on');
+      });
+    });
+  }
+  return { kind: kind, isTimeline: isTimeline, apply: apply };
+})();
+
 /* ── 마켓 브리핑 글 본문 공통 디자인(2026-11-20) ──
    글마다 제목·표에 박힌 장식용 인라인 스타일(검은 굵은 윗줄·회색 배경·고정 글자색)은 CSS 파일보다 우선해서,
    !important를 쌓는 대신 장식 속성만 지우고 css/briefing-post.css를 입힌다.
@@ -55,7 +159,7 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
   if (!document.querySelector('link[data-briefing-post-css]')) {
     var postCss = document.createElement('link');
     postCss.rel = 'stylesheet';
-    postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20261216-final';
+    postCss.href = 'https://goodbyestarwars.github.io/tistory-ticker/css/briefing-post.css?v=20270101-mono-chart';
     postCss.setAttribute('data-briefing-post-css', '1');
     var html = document.documentElement, done = function () { html.classList.remove('nbp-wait'); };
     html.classList.add('nbp-wait');
@@ -228,6 +332,8 @@ window.NineStyleBriefingPost = function styleBriefingPost() {
     });
   });
   body.querySelectorAll('b, strong').forEach(function (b) { if (neutralInk(b)) strip(b, ['color']); });
+
+  window.NineStoryCharts.apply(body);
 
   // 4) 상자·가로줄: 검은 테두리 상자는 공통 옅은 패널, 굵은 가로줄은 공통 얇은 선.
   body.querySelectorAll('div[style]').forEach(function (d) {
