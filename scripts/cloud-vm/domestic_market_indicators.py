@@ -294,7 +294,14 @@ def _fetch_kis_history_range(appkey, appsecret, market, start, end):
         end.replace('-', ''), 'D', max_pages=CHART_LONG_MAX_PAGES)
     # Missing volume is not an actual zero-volume observation.
     raw = [r for r in raw if _number(r.get('acml_vol')) is not None and _number(r.get('acml_vol')) >= 0]
-    return [r for r in _sort_rows(raw, limit=CHART_LONG_MAX_BARS, market=market)
+    # 시장 전체 거래대금(acml_tr_pbmn, 백만원)을 억원으로 함께 저장한다. 없거나 0이면 넣지 않는다(0원으로 바꾸지 않음).
+    turnover = {}
+    for r in raw:
+        amount = _number(r.get('acml_tr_pbmn'))
+        if amount is not None and amount > 0:
+            turnover[_date(r.get('stck_bsop_date'))] = round(amount / 100, 1)
+    return [dict(r, turnover=turnover[r['date']]) if r['date'] in turnover else r
+            for r in _sort_rows(raw, limit=CHART_LONG_MAX_BARS, market=market)
             if start <= r['date'] <= end]
 
 

@@ -119,6 +119,8 @@ html.dark .ibd .ibd-tip { background:var(--dk-card); color:var(--dk-text); }
 .ibd .ibd-zero { stroke:var(--ibd-line-strong); stroke-width:1; }
 .ibd .ibd-ref { stroke:var(--ibd-sub); stroke-width:1; stroke-dasharray:4 4; opacity:.7; }
 .ibd .ibd-ref-label { fill:var(--ibd-sub); font-size:10.5px; font-family:"Pretendard Variable", Pretendard,"Malgun Gothic",sans-serif; }
+.ibd .ibd-ref-label.is-over { fill:rgb(var(--ibd-ink)); font-weight:600; paint-order:stroke; stroke:var(--page-bg, #fffefc); stroke-width:4px; stroke-linejoin:round; }
+html.dark .ibd .ibd-ref-label.is-over { stroke:var(--dk-bg); }
 .ibd .ibd-mline { fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
 .ibd .ibd-secline { fill:none; stroke:var(--ibd-secline); stroke-width:1.7; stroke-dasharray:1.5 3.5; stroke-linecap:round; }
 .ibd .ibd-axis-sec { fill:var(--ibd-sub); }

@@ -112,3 +112,31 @@ def test_incremental_kis_stops_at_lower_bound_even_with_continuation_header():
             {'output2': [{'stck_bsop_date':'20261023'}, {'stck_bsop_date':'20261022'}]}, 'M')) as request:
         dmi.kis_client.fetch_index_period_chart('token','key','secret','0001','20261023','20261023', max_pages=20)
     assert request.call_count == 1
+
+
+def test_turnover_is_stored_in_eok_and_missing_is_not_zero():
+    base = {'bstp_nmix_oprc':'10','bstp_nmix_hgpr':'12','bstp_nmix_lwpr':'9','bstp_nmix_prpr':'11','acml_vol':'5'}
+    rows = [dict(base, stck_bsop_date='20261229', acml_tr_pbmn='10954979'), dict(base, stck_bsop_date='20261230'),
+            dict(base, stck_bsop_date='20261228', acml_tr_pbmn='0')]
+    with patch.object(dmi.kis_client, 'get_token', return_value='fake'), patch.object(dmi.kis_client, 'fetch_index_period_chart', return_value=({}, rows)):
+        got = {r['date']: r for r in dmi._fetch_kis_history_range('k', 's', 'KOSPI', '2026-12-28', '2026-12-30')}
+    assert got['2026-12-29']['turnover'] == 109549.8
+    assert 'turnover' not in got['2026-12-30'] and 'turnover' not in got['2026-12-28']
+
+
+def test_turnover_backfill_runs_once_and_keeps_confirmed_prices():
+    with tempfile.TemporaryDirectory() as path, patch.object(history, 'DIRECTORY', path):
+        history._jobs.clear()
+        day = (datetime.now(history.KST) - timedelta(days=3)).strftime('%Y-%m-%d')
+        # 거래대금을 저장하기 전 판의 파일: 최근에 성공했어도 한 번은 채운다.
+        history._save('KOSPI', {'version': 1, 'source': 'kis', 'lastAttempt': 0, 'lastSuccess': time.time(),
+                                'rows': [dict(candle(day), confirmed=True)]})
+        starts = []
+        def fetch(market, start, end):
+            starts.append(start)
+            return [dict(candle(day, 999), turnover=1234.5)]
+        history.get('KOSPI', fetch)
+        wait_job()
+        row = history.get('KOSPI', fetch)['rows'][0]
+        assert row['turnover'] == 1234.5 and row['volume'] == 100 and row['confirmed']
+        assert len(starts) == 1 and starts[0] < day

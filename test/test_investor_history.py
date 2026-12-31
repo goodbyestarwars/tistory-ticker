@@ -157,6 +157,21 @@ class StorageAndHistoryTests(unittest.TestCase):
         self.assertFalse(after['provisional'])
         self.assertIsNone(during['rows'][0]['indexClose'], '지수 종가가 없으면 0 이 아니라 None')
 
+    def test_turnover_joins_by_date_and_marks_open_session(self):
+        rows = [{'date': '20261008', 'ind': 1, 'frgn': 2, 'orgn': -3}, {'date': '20261012', 'ind': 1, 'frgn': 2, 'orgn': -3}]
+        conn = db_schema.get_conn()
+        db_schema.upsert_investor_trend_rows(conn, 'KOSPI', rows)
+        conn.close()
+        stored = {'rows': [{'date': '2026-10-08', 'turnover': 150000.0}, {'date': '2026-10-12'}]}
+        with mock.patch.object(investor_trend.index_daily_history, 'peek', return_value=stored):
+            opened = investor_trend.get_history('kospi', 30, now=datetime(2026, 10, 12, 14, 0, tzinfo=investor_trend.KST))
+            closed = investor_trend.get_history('kospi', 30, now=datetime(2026, 10, 12, 15, 45, tzinfo=investor_trend.KST))
+        by_date = {r['date']: r['turnover'] for r in opened['rows']}
+        self.assertEqual(by_date['2026-10-08'], 150000.0)
+        self.assertIsNone(by_date['2026-10-12'], '없는 거래대금을 0으로 바꾸지 않는다')
+        self.assertTrue(opened['turnover']['provisional'])
+        self.assertFalse(closed['turnover']['provisional'])
+
     def test_days_window_and_empty_history(self):
         rows = []
         for day in range(1, 29):

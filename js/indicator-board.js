@@ -650,13 +650,16 @@
         if (titles.left) svg += '<text class="ibd-axis ibd-axis-title" text-anchor="start" x="' + (hasSec ? 2 : width - m.r + 6) + '" y="' + (m.t - 12) + '">' + esc(titles.left) + '</text>';
         if (titles.right && hasSec) svg += '<text class="ibd-axis ibd-axis-title ibd-axis-sec" text-anchor="end" x="' + (width - 2) + '" y="' + (m.t - 12) + '">' + esc(titles.right) + '</text>';
       }
+      // 막대 그래프는 기준선을 막대 위에 그린다(아래에 두면 선과 글자가 막대에 가려진다).
+      var refSvg = '';
       if (spec.refLines) spec.refLines.forEach(function (r) {
-        svg += '<line class="ibd-ref" x1="' + m.l + '" x2="' + (width - m.r) + '" y1="' + y(r.value).toFixed(1) + '" y2="' + y(r.value).toFixed(1) + '"/>'
-          + '<text class="ibd-ref-label" text-anchor="end" x="' + (width - m.r - 4) + '" y="' + (y(r.value) - 4).toFixed(1) + '">' + esc(r.label) + '</text>';
+        refSvg += '<line class="ibd-ref" x1="' + m.l + '" x2="' + (width - m.r) + '" y1="' + y(r.value).toFixed(1) + '" y2="' + y(r.value).toFixed(1) + '"/>'
+          + '<text class="ibd-ref-label' + (bars ? ' is-over' : '') + '" text-anchor="end" x="' + (width - m.r - 4) + '" y="' + (y(r.value) - 4).toFixed(1) + '">' + esc(r.label) + '</text>';
       });
+      if (!bars) svg += refSvg;
       if (withZero && sc.lo < 0 && sc.hi > 0) svg += '<line class="ibd-zero" x1="' + m.l + '" x2="' + (width - m.r) + '" y1="' + y(0).toFixed(1) + '" y2="' + y(0).toFixed(1) + '"/>';
       if (bars) {
-        svg += barsSvg(vis, geo, y, y(Math.max(sc.lo, Math.min(sc.hi, 0))), sc);
+        svg += barsSvg(vis, geo, y, y(Math.max(sc.lo, Math.min(sc.hi, 0))), sc) + refSvg;
       } else {
         vis.forEach(function (s) {
           var d = '', pen = false;

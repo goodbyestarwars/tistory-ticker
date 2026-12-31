@@ -1,3 +1,8 @@
+## 2026-12-31 국내 투자자 수급에 시장 거래대금 그래프
+- 목적: 사용자 지시("우리 그래프 스타일로, 시장지표 > 국내 투자자수급"). 고정 10조는 2026년 들어 코스피가 밑돈 날이 없어(일봉 추정, 1/2~11/18) 구분이 안 되므로 직전 20거래일 평균을 주 기준으로 하고 10조는 참고선으로 둔다.
+- 변경: `js/investor-flow.js`(막대·표), `js/indicator-board.js`·`css/indicator-board.css`(막대 그래프의 기준선을 막대 위로), `scripts/cloud-vm/index_daily_history.py`·`domestic_market_indicators.py`(KIS 업종 일봉 거래대금 저장, 기존 확정 봉에 480일분 한 번 채움. 확정 가격·거래량은 바꾸지 않음), `investor_trend.py`(`turnover`). 새 수집 주체 없음. 검색기·주문 변경 없음.
+- 검증: `test/test_index_daily_history.py`·`test/test_investor_history.py`·`test/test_investor_flow.js`에 추가. 전체 시험의 실패 목록을 변경 전과 비교. PC 860px·모바일 375px, 밝은·어두운 화면, 장중·자료 없음 상태. 배포: master → Pages·VM. 미완료: 실제 장중(2027년 첫 거래일) 같은 시각 비교 문구 확인.
+
 ## 2026-12-31 차트 이야기에 패턴 15가지, 주식 이야기 3장은 기초만, 이야기 공통 '맨 위로' 버튼
 - 목적: 사용자 지시(차트 패턴 모음 그림과 참고 계정 반영, 3장과 겹치지 않게, 위쪽 검색으로 한 번에 가기).
 - 변경: `learn/chart-patterns.html`에 패턴 15가지를 직접 그린 SVG(모양·돌파·되돌림·목표가)와 확인·목표가·틀린 자리로 정리하고, 되돌림·추세선·손익비 그림을 더했다. 기존 네 모양 그림은 여기에 합쳤다. `learn/chart.html`에서 이름 붙은 캔들·응축·모멘텀·검증 연구실을 옮기고 기초만 남겼다. 옛 주소(`#sec-3`·`#sec-10`·`#sec-11`·`#x-cases`·`#advanced-chart`)는 차트 이야기 안내 단락으로 이어진다. `js/learn-search.js`·`css/legal.css`에 공통 버튼, `css/learn-cards.css`에 패턴 카드 모양, `learn/index.html` 차례 문구, 검색 색인 재생성.

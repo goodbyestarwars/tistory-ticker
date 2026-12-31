@@ -52,6 +52,24 @@ assert.equal(cum.days, 0);
 cum = C.cumulative(rows, 250);
 assert.equal(cum.days, 5);
 
+// ── 시장 거래대금: 마감된 마지막 거래일을 직전 20거래일 평균과 비교 ──
+const tv = (n, f) => Array.from({ length: n }, (_, i) => ({ date: new Date(Date.UTC(2026, 8, 1) + i * 86400000).toISOString().slice(0, 10), turnover: f(i) }));
+let ts = C.turnoverStats(tv(21, (i) => (i === 20 ? 160000 : 200000)), false);
+assert.equal(ts.avg, 200000, '평균에 비교하는 날 자신은 넣지 않는다');
+assert.equal(ts.pct, 80);
+assert.equal(ts.state, '한산');
+assert.equal(C.turnoverStats(tv(21, (i) => (i === 20 ? 220000 : 200000)), false).state, '평소 수준', '110%까지는 평소');
+assert.equal(C.turnoverStats(tv(21, (i) => (i === 20 ? 230000 : 200000)), false).state, '활발');
+assert.equal(C.turnoverStats(tv(22, (i) => (i === 21 ? 5000 : 200000)), true).pct, 100, '장중 누적은 비교에서 뺀다');
+assert.equal(C.turnoverStats(tv(20, () => 200000), false).pct, null, '직전 20일이 모자라면 비교하지 않는다');
+assert.equal(C.turnoverStats([], false).last, null);
+let tspec = C.turnoverSpec(tv(25, () => 200000), 5, 'KOSPI', 'kospi', false);
+assert.equal(tspec.dates.length, 5);
+assert.equal(tspec.refLines.length, 2, '코스피는 평균선과 10조 선');
+assert.equal(C.turnoverSpec(tv(25, () => 105000), 5, 'KOSPI', 'kospi', false).refLines.length, 1, '두 선이 겹치면 평균선만');
+assert.equal(C.turnoverSpec(tv(25, () => 50000), 5, 'KOSDAQ', 'kosdaq', false).refLines.length, 1);
+assert.equal(C.turnoverSpec(tv(25, () => null), 5, 'KOSPI', 'kospi', false).dates.length, 0, '자료가 없으면 빈 상태');
+
 // ── 연속 순매수·순매도 ──
 assert.equal(JSON.stringify(C.streak(rows, 'foreign')), JSON.stringify({ sign: 1, days: 1 }));
 assert.equal(JSON.stringify(C.streak([mk('a', 1), mk('b', 2), mk('c', 3), mk('d', -1)], 'foreign')), JSON.stringify({ sign: -1, days: 1 }));
