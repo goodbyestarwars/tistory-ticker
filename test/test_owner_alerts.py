@@ -108,13 +108,15 @@ class OwnerAlertTests(unittest.TestCase):
         self.assertEqual(self.run_at('2026-12-30 08:01'), [])
 
     def test_channel_breakout_waiting_rows_are_not_alerts(self):
-        self.src.groups = {'channelBreakout': [dict(row('000100', '돌파함'), patternDetail={'channelBreakout': {'state': 'signal'}}),
+        self.src.groups = {'channelBreakout': [dict(row('000100', '돌파함'), patternDetail={'channelBreakout': {'state': 'signal', 'prime': True}}),
                                                dict(row('000200', '기다림'), patternDetail={'channelBreakout': {'state': 'wait'}})]}
-        self.assertEqual(['돌파함'], [r['name'] for r in O._scan(self.src)['shapeSelection']['groups']['channelBreakout']])
+        rows = O._scan(self.src)['shapeSelection']['groups']['channelBreakout']
+        self.assertEqual(['돌파함'], [r['name'] for r in rows])
+        self.assertTrue(O.names(rows).startswith('일품 '))
 
     def channel_run(self, prices, start='10:00', day='2026-12-30'):
         """대기 두 종목(돌파 가격 1,050원, 천장 1,200원)을 1분 간격으로 돌린다. 값은 (현재가, 시가, 고가, 저가)."""
-        wait = {'state': 'wait', 'triggerPrice': 1050, 'ceilingPrice': 1200}
+        wait = {'state': 'wait', 'triggerPrice': 1050, 'ceilingPrice': 1200, 'topPrice': 1040}
         self.src.groups = {'channelBreakout': [dict(row(c, n), patternDetail={'channelBreakout': dict(wait)}) for c, n in (('000100', '가<대기>'), ('000200', '나대기'))]}
         out, first = [], at(day + ' ' + start)
         for i, p in enumerate(prices):
@@ -129,7 +131,14 @@ class OwnerAlertTests(unittest.TestCase):
         self.assertEqual(1, len(sent))                                                                                  # 묶어서 하루 한 번
         for want in ('가&lt;대기&gt;', '나대기', '1,060원 (+5.50%)', '돌파 가격 1,050원', '확정이 아닙니다'):
             self.assertIn(want, sent[0])
+        self.assertNotIn('일품', sent[0])
         self.assertEqual([], self.channel_run([{}, {'000100': hit}, {'000100': hit}], '13:00'))
+
+    def test_channel_breakout_prime_comes_first(self):
+        text = self.channel_run([{'000100': (1060, 1000, 1065, 990), '000200': (1060, 1030, 1065, 1025)}] * 2)[0]
+        self.assertLess(text.index('일품</b> '), text.index('가&lt;대기&gt;'))
+        self.assertLess(text.index('나대기'), text.index('가&lt;대기&gt;'))
+        self.assertEqual(1, text.count('일품'))
 
     def test_channel_breakout_needs_session_and_fresh_scan(self):
         hit = [{'000100': (1060, 1000, 1065, 990)}] * 3

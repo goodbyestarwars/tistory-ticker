@@ -21,6 +21,13 @@ assert.ok(!isSignal(next(w.triggerPrice,{open:w.triggerPrice*1.01,high:w.trigger
 // 장중 판정은 마감 판정과 같은 식이고, 값이 모자라면 통과로 보지 않는다.
 const T=AW.channelTrigger,q=c=>({close:c,open:w.prevClose,high:c*1.003,low:w.prevClose*.995});
 assert.deepStrictEqual([T(w,q(w.triggerPrice)),T(w,q(w.triggerPrice-10)),T(w,Object.assign(q(w.triggerPrice),{high:w.triggerPrice*1.1})),T(w,q(w.ceilingPrice)),T(w,{close:w.triggerPrice}),T(null,q(1)),T(w,null)],['hit','below','weak','over','missing','missing','missing']);
+// 일품: 몸통 절반 이상이 윗선 위. 저가까지 위면 몸통 전부가 위라 따로 보지 않는다.
+const G=(o,c)=>AW.channelGrade(100,{open:o,close:c});
+assert.deepStrictEqual([G(95,105),G(95.1,105),G(94,105),G(101,105),G(90,99),G(105,101),G(null,105)].map(g=>g.prime),[true,true,false,true,false,false,false]);
+assert.strictEqual(AW.channelGrade(null,{open:1,close:2}).prime,false);assert.strictEqual(G(101,105).bodyAbove,1);
+assert.strictEqual(s.prime,AW.channelGrade(s.topPrice,next(w.triggerPrice)[300]).prime);assert.ok(AW.channelBreakoutOf(next(w.triggerPrice,{open:w.triggerPrice/1.004,low:w.triggerPrice/1.01})).hit.prime,'윗선 근처에서 시작한 양봉은 일품');
+const pairs=[95,94].map(o=>({setup:{topPrice:100,triggerPrice:104,ceilingPrice:120},day:{close:105,open:o,high:105.1,low:o}}));
+assert.deepStrictEqual(JSON.parse(cp.execFileSync(process.execPath,['scripts/cloud-vm/channel_trigger.js'],{input:JSON.stringify(pairs),encoding:'utf8'})),['prime','hit']);
 const none=(o,t)=>assert.strictEqual(AW.channelBreakoutOf(make(o)).hit,null,t);
 none({slope:.002},'오르는 종목');none({slope:-.0002},'내려오지 않은 횡보');none({crash:.25},'막판 급락');none({vol:3e4},'거래대금 10억원 미만');none({n:229},'봉 부족');
 // 서버 묶음·추적 키·주문 경계
@@ -54,8 +61,8 @@ const label=(o={})=>{const c={trade:true,last:'2027-01-04',scan:'2027-01-04',sta
   class D extends Date{constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}}
   const f=new Function('global','Date','selection','QUOTE_FRESH_MS',grab(term,'krToday')+grab(term,'channelScanFresh')+grab(term,'classifyChannel')+'return classifyChannel;')({AutoWave:AW,MarketHours:{isKrTradingDay:()=>c.trade,lastKrSessionDate:()=>c.last}},D,()=>({dataDate:c.scan}),120000);
   return f({channel:c.signal?s:w},c.none?null:{at:now-c.at,data:{price:c.price,dayOpen:c.noOpen?undefined:w.prevClose,dayHigh:w.triggerPrice*1.003,dayLow:w.prevClose*.995,market_state:c.state}});};
-assert.deepStrictEqual([{}, {price:w.triggerPrice-10},{state:'post'},{scan:'2027-01-03'},{trade:false},{at:300000},{none:true},{noOpen:true},{price:w.bottomPrice-10}].map(o=>label(o).label),['장중 돌파 중','돌파 대기','돌파 대기','돌파 대기','돌파 대기','시세 미수신','시세 미수신','시세 미수신','저점 이탈']);
-assert.ok(/확정 아님/.test(label().detail));assert.strictEqual(label({signal:true}),null,'이미 돌파한 종목은 장중 판정 대상이 아니다');
+assert.deepStrictEqual([{}, {price:w.triggerPrice-10},{state:'post'},{scan:'2027-01-03'},{trade:false},{at:300000},{none:true},{noOpen:true},{price:w.bottomPrice-10}].map(o=>label(o).label),['일품 · 장중 돌파 중','돌파 대기','돌파 대기','돌파 대기','돌파 대기','시세 미수신','시세 미수신','시세 미수신','저점 이탈']);
+assert.ok(/확정 아님/.test(label().detail));assert.ok(/watch\.map|picked\.watch/.test(src)&&/card\.hidden = r\.channel\.state === 'wait' && cls\.key !== 'new'/.test(term)&&/ps-pick\[hidden\] \{ display:none; \}/.test(fs.readFileSync('css/pattern-scan.css','utf8')),'넘기 전 종목은 목록에 보이지 않는다');assert.strictEqual(label({signal:true}),null,'이미 돌파한 종목은 장중 판정 대상이 아니다');
 // 매도 계산(exit-cb1): 11거래일 저점 종가 이탈 → 다음 시가, +15% 뒤 고점 -12%, 20일.
 cp.execFileSync('python3',['-c',`
 import sys;sys.path.insert(0,'scripts/cloud-vm')

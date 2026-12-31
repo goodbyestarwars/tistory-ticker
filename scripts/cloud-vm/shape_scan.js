@@ -195,14 +195,14 @@ const RESMOM_TOP=.4;
    promoteRow(stock,daily,on?'summitRest':'summitRestWait',getRs(),{summitRest:hit},SUMMIT_REST_EXIT,on?'다음 날 시가 매수 · 종가가 20일 저점 아래면 다음 날 시가 매도 · +20% 넘으면 고점 -20%에 매도 · 최대 120거래일':'거래량이 평소의 2배로 붙으며 오르는 날을 기다림',
      [(on?'거래가 붙음 · 평소의 ':'대기 · 거래량 평소의 ')+(hit.volumeRatio*100).toFixed(0)+'%','1년 고점 대비 '+hit.fromHighPct.toFixed(1)+'% · 20일 저점까지 '+hit.toBottomPct.toFixed(1)+'% · 틈 지수 '+hit.gapIndex.toFixed(0)],(on?85:60)+near);
  };
- // 2027-01-01 하락 채널 돌파: 돌파한 종목이 위(채널이 곧은 순), 대기는 넘어야 할 가격이 가까운 순(정렬만, 성적 근거 없음). 목록이 넘치면 먼 대기부터 잘린다.
+ // 2027-01-01 하락 채널 돌파: 일품(몸통 절반 이상이 윗선 위) → 나머지 돌파(채널이 곧은 순) → 대기 순서다. 대기는 화면 후보가 아니라 장중 확인용이고 넘어야 할 가격이 가까운 순(정렬만, 성적 근거 없음). 목록이 넘치면 먼 대기부터 잘린다.
  const channel=(stock,daily,history,getRs)=>{
    const hit=AW.channelBreakoutOf(history).hit;if(!hit)return;
    const on=hit.state==='signal',won=v=>Math.round(v).toLocaleString('ko-KR')+'원';
    promoteRow(stock,daily,on?'channelBreakout':'channelBreakoutWait',getRs(),{channelBreakout:hit},CHANNEL_BREAKOUT_EXIT,on?'다음 날 시가 매수 · 종가가 다진 구간 저점 아래면 다음 날 시가 매도 · +15% 넘으면 고점 -12%에 매도 · 최대 20거래일':'다음 거래일에 '+won(hit.triggerPrice)+' 이상으로 오르는 양봉을 기다림',
-     [(on?'채널 윗선 돌파 · 하루 +'+hit.changePct.toFixed(1)+'% · 거래량 평소의 '+(hit.volumeRatio*100).toFixed(0)+'%':'대기 · '+won(hit.triggerPrice)+'까지 +'+hit.toTriggerPct.toFixed(1)+'%'),
+     [(on?'채널 윗선 돌파 · 몸통 '+Math.round(hit.bodyAbove*100)+'%가 윗선 위 · 하루 +'+hit.changePct.toFixed(1)+'% · 거래량 평소의 '+(hit.volumeRatio*100).toFixed(0)+'%':'돌파 기준 '+won(hit.triggerPrice)+' · 전날 종가에서 +'+hit.toTriggerPct.toFixed(1)+'%'),
       hit.startDate+'부터 '+hit.days+'거래일 하락 채널('+hit.channelPct.toFixed(0)+'%) · 다진 저점까지 '+hit.toBottomPct.toFixed(1)+'%'],
-     on?85+10*hit.fit:60+2*(10-hit.toTriggerPct)+hit.fit);
+     on?(hit.prime?90:80)+5*hit.fit:60+2*(10-hit.toTriggerPct)+hit.fit);
  };
  const input=readline.createInterface({input:fs.createReadStream(process.argv[2]),crlfDelay:Infinity});
  for await(const line of input){
