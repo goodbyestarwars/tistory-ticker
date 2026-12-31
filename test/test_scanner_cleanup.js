@@ -37,6 +37,13 @@ assert.deepEqual(ev.bars(rows,'2026-12-30').map(b=>b.time),['09:00','19:55'],'�
 assert.equal(ev.status({state:'holding',buy:20550,buyTime:'1950'},20550),'저녁 19:50에 20,550원 체결');
 assert.ok(ev.status({state:'unfilled'},20100).includes('미체결'));assert.ok(ev.status(null,20100).includes('20:05 이후'));
 assert.ok(!/에서 3% 낮은 매수가/.test(term) && !/종가보다 3% 낮은 가격에/.test(src),'저녁 비율은 검색기마다 다르다');
+// 3-1) 손절이 없는 종가배팅도 근거 칸이 새로 그려진다(빈 손절가에서 멈추면 앞 종목의 근거·분봉이 남는다)
+const cells={},host={querySelector:q=>cells[q]=cells[q]||{innerHTML:''}},evidence=levels=>{new Function('state','T','esc','num','selection','classify','kst','shortDate','sourceName','cell','row','detail',grab(term,'renderEvidence')+'renderEvidence(row,detail);')(
+  {host},()=>({state:()=>({tab:'eveningDip'}),rule:()=>({gate:''})}),String,Number,()=>null,()=>({key:'none',label:'',detail:'',noLevel:true}),String,String,String,(a,b)=>'<dt>'+a+'</dt><dd>'+b+'</dd>',{code:'000100',name:'합성',date:'2026-12-30',keys:[],lines:[],reasons:[],hasPlan:true,levels},{tab:'eveningDip'});return cells['#stEvidence'].innerHTML;};
+const dipHtml=evidence({buyPct:-5,buy:109600,nextOpen:true,stopPct:null,stop:null,take:null,trailPct:null,after:''});
+assert.ok(dipHtml.includes('109,600원 · 종가 -5%') && dipHtml.includes('손절 없음 · 다음 날 09:00 시가 매도') && !/null/.test(dipHtml),dipHtml);
+assert.ok(evidence({buyPct:-3,buy:111900,stopPct:-7,stop:104100,take:null,trailPct:7,trailArm:10,after:''}).includes('104,100원'));
+assert.ok(/floorLine = levels\.stop \|\| levels\.buy/.test(src) && !/minValue: levels\.stop/.test(src),'일봉 차트 축도 빈 손절가를 쓰지 않는다');
 // 4) 삭제 이력: 메뉴에서 뺀 검색기는 모두 이유가 적혀 있다
 const ctx={window:{},document:{readyState:'loading',addEventListener(){}},console};vm.runInNewContext(src,ctx);const api=ctx.window.PatternScan;
 const V={};vm.runInNewContext(fs.readFileSync('data/scanner-validation.js','utf8'),{window:V});
