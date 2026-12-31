@@ -1604,7 +1604,7 @@ else document.addEventListener('nine:guest-home', loadMobileTabs, { once: true }
     if (realtimeMount && window.MutationObserver) new MutationObserver(decoratePanelLinks).observe(realtimeMount, {childList:true, subtree:false});
     // Own the dependency at the asynchronous dashboard mount as well as in the skin.
     // The shared module guards duplicate loads and rebinds its existing timer.
-    loadHomeScript('https://goodbyestarwars.github.io/tistory-ticker/js/home-switch-countdown.js?v=20261229-caldial2', 'HomeSwitchCountdown')
+    loadHomeScript('https://goodbyestarwars.github.io/tistory-ticker/js/home-switch-countdown.js?v=20261231-snow', 'HomeSwitchCountdown')
       .then(function (countdown) { countdown.refresh(); })
       .catch(function (error) { console.warn('홈 원형 시계 초기화 실패', error); });
 

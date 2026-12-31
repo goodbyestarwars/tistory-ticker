@@ -78,6 +78,16 @@ const flush = () => new Promise(r => setImmediate(r));
     await flush(); await flush();
     assert.equal(bar.attrs['data-sky'], sky, `weather code ${code}`);
   }
+  // 비 코드라도 습구온도 0.3℃ 이하면 눈(2026-12-31 실제 응답: 코드 55, 0.4℃, 습구 -0.2℃). 값이 없거나 높으면 비, 뇌우·흐림은 그대로.
+  for (const [code, wet, sky, label] of [[55, -0.2, 'snow', '눈'], [61, 0.3, 'snow', '눈'], [61, 0.4, 'rain', '비'], [55, null, 'rain', '비'], [55, undefined, 'rain', '비'], [95, -1, 'storm', '뇌우'], [3, -5, undefined, '흐림']]) {
+    const bar = node();
+    const w = boot('2026-12-31T06:07:30Z', () => Promise.resolve({ current: { temperature_2m: 0.4, weather_code: code, is_day: 1, precipitation: 0.28, interval: 900, wet_bulb_temperature_2m: wet } }));
+    w.parts['.hdc-weather'].closest = () => bar;
+    await flush(); await flush();
+    assert.equal(bar.attrs['data-sky'], sky, `wet bulb ${code}/${wet}`);
+    assert.equal(w.parts['.hdc-cond'].textContent, label);
+    if (sky === 'snow') assert.equal(bar.attrs['data-rain'], undefined, '눈이면 웅덩이 없음');
+  }
   // 웅덩이 개수 단계: 15분 강수량은 시간당으로 바꾸고, 양이 없으면 날씨 코드로 정한다. 비가 아니면 단계 없음.
   for (const [code, precipitation, interval, level] of [
     [51, 0, 900, '1'], [53, 0.1, 900, '1'], [53, 0.15, 900, '2'], [61, 0.25, 900, '3'], [95, 0.75, 900, '4'], [61, 1, 3600, '3'],
