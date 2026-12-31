@@ -266,9 +266,28 @@
       options: [{ key: 'all', label: '전체' }, { key: 'any', label: '고가가 닿음', values: ['below', 'above'] },
         { key: 'below', label: '닿고 종가는 아래' }, { key: 'above', label: '닿고 종가도 위' }] },
     { key: 'cloud', label: '일목 구름', field: 'cloudPos', note: '일목 구름은 마지막 거래일 종가가 구름의 위·안·아래 중 어디인지 봅니다(9·26·52일)',
-      options: [{ key: 'all', label: '전체' }, { key: 'in', label: '구름 안' }, { key: 'above', label: '구름 위' }, { key: 'below', label: '구름 아래' }] }
+      options: [{ key: 'all', label: '전체' }, { key: 'in', label: '구름 안' }, { key: 'above', label: '구름 위' }, { key: 'below', label: '구름 아래' }] },
+    // 2026-12-31 사용자 확정: 필터는 매수 조건이 아니라 보고 싶은 시각이다. 기준: docs/CHART_FLOW_V2_2026-12-17.md
+    { key: 'chase', label: '추격 거리', field: 'chasePos', note: '추격 거리는 종가가 20일선에서 하루 평균 변동폭(14일)의 몇 배 떨어졌는지 봅니다. 위아래 1배 안이 근처, 1~2배 위가 벌어짐, 2배 넘게 위가 많이 뜸입니다',
+      options: [{ key: 'all', label: '전체' }, { key: 'near', label: '20일선 근처' }, { key: 'far', label: '벌어짐' }, { key: 'over', label: '많이 뜸' }, { key: 'below', label: '20일선 아래' }] },
+    { key: 'year', label: '1년 위치', field: 'yearPos', note: '1년 위치는 최근 250거래일 고가에서 10% 안이면 고점 근처, 저가에서 20% 안이면 저점 근처입니다. 둘 다 해당하면 고점 근처로 봅니다',
+      options: [{ key: 'all', label: '전체' }, { key: 'high', label: '고점 근처' }, { key: 'mid', label: '중간' }, { key: 'low', label: '저점 근처' }] },
+    { key: 'hold', label: '지수 하락일', field: 'indexHold', note: '지수 하락일은 최근 20거래일 중 소속 시장 지수가 내린 날만 모아 비교합니다. 지수 하락폭의 0.6배까지 빠지면 덜 빠짐, 1.3배를 넘으면 더 빠짐입니다',
+      options: [{ key: 'all', label: '전체' }, { key: 'held', label: '덜 빠짐' }, { key: 'same', label: '비슷' }, { key: 'weak', label: '더 빠짐' }] },
+    { key: 'volume', label: '거래량', field: 'volumePace', note: '거래량은 20일 평균의 0.6배 미만이면 마름, 1.5배 이상이면 급증입니다',
+      options: [{ key: 'all', label: '전체' }, { key: 'dry', label: '마름' }, { key: 'normal', label: '보통' }, { key: 'surge', label: '급증' }] },
+    { key: 'close', label: '종가 위치', field: 'closePos', note: '종가 위치는 그날 고가와 저가 사이에서 위 30%면 위쪽, 아래 30%면 밀림입니다. 저녁 거래까지 들어간 일봉이라 15:30 종가와 다를 수 있습니다',
+      options: [{ key: 'all', label: '전체' }, { key: 'upper', label: '위쪽' }, { key: 'mid', label: '중간' }, { key: 'lower', label: '밀림' }] },
+    { key: 'flow', label: '수급 5일', field: 'flow5', note: '수급은 최근 5거래일 외국인·기관 순매수를 각각 더해 누가 샀는지 봅니다',
+      options: [{ key: 'all', label: '전체' }, { key: 'both', label: '외국인·기관 모두' }, { key: 'foreign', label: '외국인만' }, { key: 'inst', label: '기관만' }, { key: 'none', label: '둘 다 안 삼' }] }
   ];
-  var flowFilters = { ma: 'all', touch: 'all', cloud: 'all' };
+  var flowFilters = {};
+  FLOW_FILTERS.forEach(function (filter) { flowFilters[filter.key] = 'all'; });
+  var flowReverse = false;   // 반대로 보기: 고른 조건에서 벗어난 종목
+  function volumePace(volume, average) {
+    if (volume == null || !(average > 0)) return null;
+    return volume / average < 0.6 ? 'dry' : volume / average >= 1.5 ? 'surge' : 'normal';
+  }
   // 흐름을 가리지 않고 전체 종목에서 필터로 찾는 목록(카드 분류에는 넣지 않는다).
   var ALL_FLOW = { key: 'all', label: '전체 종목', tone: 'neutral', description: '차트 흐름을 가리지 않고 아래 조건으로만 찾습니다.' };
   function flowFilterReady(filter) {
@@ -281,6 +300,12 @@
       var option = filter.options.find(function (item) { return item.key === value; });
       return (option && option.values || [value]).indexOf(row[filter.field]) >= 0;
     });
+  }
+  function activeFlowFilters() { return FLOW_FILTERS.filter(function (filter) { return flowFilters[filter.key] !== 'all'; }); }
+  // 조건에서 벗어난 종목. 고른 조건의 값이 없는 종목(자료 부족)은 벗어났다고 하지 않고 어느 쪽에도 넣지 않는다.
+  function missesFlowFilters(row) {
+    var active = activeFlowFilters();
+    return active.length > 0 && active.every(function (filter) { return row[filter.field] != null; }) && !matchesFlowFilters(row);
   }
   function flowSelectHtml(label, attrs, options, selected) {
     return '<label>' + label + '<select class="ff-explore-sort"' + attrs + '>' + options.map(function (item) {
@@ -299,6 +324,7 @@
   var flowView = 'flow';
   var flowSortKey = 'signal';
   var flowVisibleCount = SIGNAL_PAGE_SIZE;
+  var flowNotesOpen = false;
   var signalRequestSeq = 0;
   var searchRequestSeq = 0; // 2026-08-21 코드 감사: search()에 늦게 도착한 이전 요청 응답이
                             // 최신 검색 결과를 덮어쓰지 않도록 loadSignalSummary와 동일한
@@ -485,6 +511,12 @@
       maAlign: row.maAlign || null,
       ma224Touch: row.ma224Touch || null,
       cloudPos: row.cloudPos || null,
+      chasePos: row.chasePos || null,
+      yearPos: row.yearPos || null,
+      indexHold: row.indexHold || null,
+      closePos: row.closePos || null,
+      flow5: row.flow5 || null,
+      volumePace: volumePace(finiteNumber(row.volume), finiteNumber(row.volumeAvg20)),
       lineBreak: row.chartFlow && row.chartFlow.lineBreak || null,
       turn: row.chartFlow && row.chartFlow.turn || null,
       moving: row.chartFlow && row.chartFlow.moving || null,
@@ -819,7 +851,9 @@
     var meta = flowMeta(key);
     var base = filteredRows || (key === 'all' ? allFlowRows() : flowRows(key));
     var ready = FLOW_FILTERS.map(flowFilterReady);
-    var all = base.filter(matchesFlowFilters);
+    var picked = activeFlowFilters().length > 0, reverse = picked && flowReverse;
+    var missed = picked ? base.filter(missesFlowFilters) : [];
+    var all = reverse ? missed : base.filter(matchesFlowFilters);
     var split = !filteredRows && isFlatFlow(key);
     var rows = sortFlowRows(split ? all.filter(function (row) { return matchesFlat(row, flatFilter); }) : all);
     var chips = split ? '<div class="ff-flat-split">' + FLAT_FILTERS.map(function (f) {
@@ -827,10 +861,11 @@
       return '<button type="button" data-flat-filter="' + f.key + '"' + (flatFilter === f.key ? ' class="active"' : '') + '>' + f.label + ' ' + n.toLocaleString('ko-KR') + '</button>';
     }).join('') + '</div>' : '';
     var shown = rows.slice(0, flowVisibleCount);
-    var head = '<div class="ff-flow-list-head"><div><h3>' + escapeHtml(meta.label) + ' · ' + rows.length.toLocaleString('ko-KR') + '종목</h3><p>' + escapeHtml(meta.description) + '<br>'
-      + FLOW_FILTERS.map(function (filter, i) { return escapeHtml(filter.note + (ready[i] ? '' : ' · 값은 다음 저녁 스캔부터 채워집니다')); }).join('<br>') + '</p></div><div class="ff-flow-controls">'
+    var head = '<div class="ff-flow-list-head"><div><h3>' + escapeHtml(meta.label) + (reverse ? ' · 조건에서 벗어난 ' : ' · ') + rows.length.toLocaleString('ko-KR') + '종목</h3><p>' + escapeHtml(meta.description) + '</p>'
+      + '<details class="ff-flow-notes"' + (flowNotesOpen ? ' open' : '') + '><summary>필터 기준</summary><p>' + FLOW_FILTERS.map(function (filter, i) { return escapeHtml(filter.note + (ready[i] ? '' : ' · 값은 다음 저녁 스캔부터 채워집니다')); }).join('<br>') + '</p></details></div><div class="ff-flow-controls">'
       + flowSelectHtml('정렬', '', FLOW_SORT_META, flowSortKey)
-      + FLOW_FILTERS.map(function (filter, i) { return flowSelectHtml(filter.label, ' data-flow-filter="' + filter.key + '"' + (ready[i] ? '' : ' disabled'), filter.options, flowFilters[filter.key]); }).join('') + '</div></div>';
+      + FLOW_FILTERS.map(function (filter, i) { return flowSelectHtml(filter.label, ' data-flow-filter="' + filter.key + '"' + (ready[i] ? '' : ' disabled'), filter.options, flowFilters[filter.key]); }).join('')
+      + (picked ? '<div class="ff-flow-lens"><button type="button" data-flow-reverse aria-pressed="' + reverse + '">반대로 보기 ' + missed.length.toLocaleString('ko-KR') + '</button><button type="button" data-flow-reset>조건 지우기</button></div>' : '') + '</div></div>';
     head += chips;
     if (!rows.length) return '<section class="ff-flow-results">' + head + '<div class="ff-flow-empty">' + (base.length ? '고른 조건에 맞는 종목이 없습니다. 필터나 묶음을 전체로 바꿔 보세요.' : '현재 엔진에서 이 흐름으로 분류된 종목이 없습니다.') + '</div></section>';
     var tableHead = flowTableHead();
@@ -1234,6 +1269,17 @@
         renderExplore(container);
         return;
       }
+      var lens = e.target.closest ? e.target.closest('[data-flow-reverse], [data-flow-reset]') : null;
+      if (lens) {
+        var reset = lens.hasAttribute('data-flow-reset');
+        flowReverse = !reset && !flowReverse;
+        if (reset) FLOW_FILTERS.forEach(function (filter) { flowFilters[filter.key] = 'all'; });
+        flowVisibleCount = SIGNAL_PAGE_SIZE;
+        renderExplore(container);
+        var lensNext = container.querySelector(reset ? '.ff-explore-sort' : '[data-flow-reverse]');
+        if (lensNext) lensNext.focus({ preventScroll: true });
+        return;
+      }
       var flatButton = e.target.closest ? e.target.closest('[data-flat-filter]') : null;
       if (flatButton) {
         flatFilter = flatButton.getAttribute('data-flat-filter');
@@ -1279,6 +1325,11 @@
       }
     });
 
+    // 목록을 다시 그려도 '필터 기준'은 펼친 상태를 지킨다(toggle은 위로 올라오지 않아 capture로 받는다).
+    container.addEventListener('toggle', function (e) {
+      if (e.target.classList && e.target.classList.contains('ff-flow-notes')) flowNotesOpen = e.target.open;
+    }, true);
+
     /* 정렬 <select>는 click이 아니라 change로 받는다. 2026-09-06 리포트("차트 흐름
        정렬이 선택이 안 된다")의 원인이 여기였다 - 위 click 위임에서 처리하면 (1) 클릭
        시점의 select.value는 아직 고르기 전 값이고 (2) 그 자리에서 renderExplore()가
@@ -1287,7 +1338,10 @@
       var sortSelect = e.target && e.target.closest ? e.target.closest('.ff-explore-sort') : null;
       if (!sortSelect) return;
       var filterKey = sortSelect.getAttribute('data-flow-filter');
-      if (filterKey) flowFilters[filterKey] = sortSelect.value || 'all';
+      if (filterKey) {
+        flowFilters[filterKey] = sortSelect.value || 'all';
+        if (!activeFlowFilters().length) flowReverse = false;
+      }
       else flowSortKey = sortSelect.value || 'signal';
       flowVisibleCount = SIGNAL_PAGE_SIZE;
       renderExplore(container);

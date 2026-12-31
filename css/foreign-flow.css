@@ -1740,8 +1740,17 @@ html.dark #foreign-flow .ff-junk small { color: var(--nd-mute, #9C9EA2); }
 #foreign-flow .ff-flow-list-head h3 { margin: 0; color: var(--nc-strong, #1C2827); font-size: 15px; }
 #foreign-flow .ff-flow-list-head p { margin: 3px 0 0; color: var(--nc-sub, #656A75); font-size: 11.5px; }
 #foreign-flow .ff-flow-list-head > div:first-child { flex: 1 1 320px; }
-#foreign-flow .ff-flow-controls { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 8px 14px; }
+#foreign-flow .ff-flow-controls { display: flex; flex: 1 1 520px; flex-wrap: wrap; justify-content: flex-end; gap: 8px 14px; }
 #foreign-flow .ff-explore-sort:disabled { opacity: .55; }
+#foreign-flow .ff-flow-notes { margin-top: 5px; color: var(--nc-sub, #656A75); font-size: 11.5px; }
+#foreign-flow .ff-flow-notes summary { width: fit-content; cursor: pointer; }
+#foreign-flow .ff-flow-lens { display: flex; flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+#foreign-flow .ff-flow-lens button { padding: 6px 11px; border: 1px solid var(--nc-line, #ECE8E1); border-radius: 999px; background: transparent; color: var(--nc-sub, #656A75); font-family: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
+#foreign-flow .ff-flow-lens button[aria-pressed="true"] { border-color: var(--nc-down, #1261C4); color: var(--nc-down, #1261C4); font-weight: 700; }
+html.dark #foreign-flow .ff-flow-list-head h3 { color: var(--dk-text); }
+html.dark #foreign-flow .ff-flow-notes { color: var(--nd-mute, #9C9EA2); }
+html.dark #foreign-flow .ff-flow-lens button { border-color: var(--dk-line); color: var(--nd-mute, #9C9EA2); }
+html.dark #foreign-flow .ff-flow-lens button[aria-pressed="true"] { border-color: var(--dk-text); color: var(--dk-text); }
 #foreign-flow .ff-flow-list-head label { display: inline-flex; align-items: center; gap: 6px; color: var(--nc-sub, #656A75); font-size: 11.5px; white-space: nowrap; }
 #foreign-flow .ff-explore-sort { font-family: inherit; padding: 6px 8px; border: 1px solid var(--nc-line, #ECE8E1); border-radius: 6px; background: var(--nc-card, #FFFFFF); color: var(--nc-strong, #1C2827); font-size: 11.5px; }
 #foreign-flow .ff-flow-table-head,
@@ -1871,6 +1880,8 @@ html.dark #foreign-flow .ff-flow-card .ff-flow-line:not(.ff-hl) path {
   #foreign-flow .ff-flow-controls { display: grid; flex: 1 1 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #foreign-flow .ff-flow-list-head label { align-items: stretch; flex-direction: column; gap: 4px; }
   #foreign-flow .ff-explore-sort { min-height: 40px; }
+  #foreign-flow .ff-flow-lens { grid-column: 1 / -1; justify-content: flex-start; }
+  #foreign-flow .ff-flow-lens button { min-height: 40px; }
 }
 
 /* 리스트 행의 랭킹 metric 컬럼(예: "수급점수 82점") - 이름과 점수/시세 사이 */

@@ -48,4 +48,13 @@ f.flowFilters.touch = 'any';
 assert.deepEqual(touch.filter(f.matchesFlowFilters).map((r) => r.ma224Touch), ['below', 'above'], '224일선 터치는 자료 부족을 빼고 두 경우를 함께 찾는다');
 f.flowFilters.cloud = 'above';
 assert.equal(touch.filter(f.matchesFlowFilters).length, 0, '필터는 함께 걸린다');
+// 보는 시각 필터(2026-12-31): 거래량은 화면에서 계산하고, 반대로 보기는 벗어난 종목만 보여 준다.
+f.flowFilters.cloud = 'all'; f.flowFilters.touch = 'all';
+assert.deepEqual([[59, 100], [60, 100], [150, 100], [0, 100], [null, 100], [10, 0]].map((v) => f.volumePace(v[0], v[1])), ['dry', 'normal', 'surge', 'dry', null, null]);
+const lens = [{ volumePace: 'dry', yearPos: 'high' }, { volumePace: 'surge', yearPos: 'high' }, { volumePace: 'dry', yearPos: null }, { volumePace: null, yearPos: 'low' }];
+assert.equal(lens.filter(f.missesFlowFilters).length, 0, '조건을 고르지 않으면 벗어난 종목도 없다');
+f.flowFilters.volume = 'dry'; f.flowFilters.year = 'high';
+assert.deepEqual(lens.filter(f.matchesFlowFilters), [lens[0]]);
+assert.deepEqual(lens.filter(f.missesFlowFilters), [lens[1]], '자료가 없는 종목은 벗어났다고 하지 않는다');
+assert.ok(f.FLOW_FILTERS.every((x) => x.field && x.options[0].key === 'all' && f.flowFilters[x.key]));
 console.log('volume average highlight and moving-average filter checks passed');
