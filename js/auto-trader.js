@@ -50,9 +50,9 @@
     STOP_3: '손절 주문 전송', STOP_EMERGENCY: '비상 손절 주문 전송', TRAIL_2_5: '추적 청산(익절) 주문 전송',
     LEADER_STOP_10: '주도주 칸 손절 주문 전송', LEADER_MA60: '주도주 칸 매도 주문 전송', LEADER_MAX_HOLD: '주도주 칸 기간 만료 매도 전송',
     LEADER_SW_STOP_3: '주도주 칸 손절 주문 전송', LEADER_SW_TRAIL: '주도주 칸 추적 매도 주문 전송', LEADER_SW_TAKE_30: '주도주 칸 익절 주문 전송', LEADER_SW_MAX_HOLD: '주도주 칸 기간 만료 매도 전송',
-    LEADER_NO_ENTRY: '주도주 칸 진입 없음',
+    LEADER_NO_ENTRY: '진입 조건 없음',
     SIDE_STOP_10: '옆배열 돌파 손절 주문 전송', SIDE_TAKE_15: '옆배열 돌파 익절 주문 전송', SIDE_MAX_HOLD: '옆배열 돌파 기간 만료 매도 전송',
-    SIDE_NO_ENTRY: '옆배열 돌파 칸 진입 없음',
+    SIDE_NO_ENTRY: '진입 조건 없음',
     BOTTOM_STOP_20: '바닥 반전 손절 주문 전송', BOTTOM_TAKE_20: '바닥 반전 익절 주문 전송', BOTTOM_MAX_HOLD: '바닥 반전 기간 만료 매도 전송',
     SWING_STOP_10: '스윙 손절 주문 전송', SWING_MA60: '스윙 매도 주문 전송', SWING_MAX_HOLD: '스윙 기간 만료 매도 전송',
     PRICE_UNAVAILABLE: '현재가 확인 불가', CLOSED_OR_STOPPED: '장 시간 밖 또는 정지',
@@ -446,6 +446,9 @@
     EVENING_ENTRY: '저녁 지정가 매수', EVENING_NEXT_OPEN: '저녁 눌림 종가배팅 매도(다음 날 시가)', EVENING_STOP_7: '순환매 저녁 눌림 손절(-7%)', EVENING_TRAIL_7: '순환매 저녁 눌림 매도(+10% 뒤 고점 -7%)', EVENING_MAX_HOLD: '순환매 저녁 눌림 매도(5거래일)' };
   var ACT_STATE = { ACK: '접수됨 · 체결 확인 전', FILLED: '체결', UNKNOWN: '확인 필요', SENT: '전송됨' };
   var SCANNER_LABEL = { pullback: '눌림목', maCloudBreakout: '구름대 돌파', doubleBottom: '쌍바닥', invHeadShoulders: '역헤드앤숄더', quietLeaderPullback: '주도주 조용한 눌림', revSideBreakout: '역배열 끝 옆배열 돌파', bottomTurn: '바닥 반전', themeRotation: '순환매 저녁 눌림', eveningDip: '저녁 눌림 종가배팅' };
+  // 2026-12-31 사용자 지시("대시보드에서 지워"): 삭제한 검색기는 추천 목록·CSV에 올리지 않는다. 이미 낸 주문의 이름표(ACT_REASON·SCANNER_LABEL)는 실거래 기록이라 남긴다.
+  var REMOVED_SCANNERS = { revSideBreakout: 1, quietLeaderPullback: 1 };
+  function liveCandidates(rows) { return (rows || []).filter(function (r) { return r && !REMOVED_SCANNERS[r.scanner]; }); }
   var ORDERS_FIRST = 30;
   var reviewDay = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
   var orderDay = reviewDay;
@@ -698,7 +701,7 @@
 
   function activityHtml(a) {
     if (!a) return '<section class="at-card at-act"><h3>주문 내역</h3><p class="at-empty">에이전트가 아직 내역을 올리지 않았습니다. 설치 직후에는 최대 1분 걸립니다.</p></section>';
-    var orders = a.orders || [], positions = a.positions || [], cand = a.candidates || {}, rows = cand.rows || [];
+    var orders = a.orders || [], positions = a.positions || [], cand = a.candidates || {}, rows = liveCandidates(cand.rows);
     // The private VM name cache is not exhaustive; resolve missing names from the
     // shared site dictionary for orders, open positions and research candidates.
     if (!global.KRX_MAP && orders.concat(positions, rows).some(function (r) { return r && r.code && !r.name; })) loadKrxMap();
@@ -766,7 +769,7 @@
     var cand = a.candidates || {}, days = [{ scanDate: cand.scanDate, rows: cand.rows || [] }].concat(cand.history || []), lines = [];
     days.forEach(function (d) {
       if (!d.scanDate || d.scanDate !== cand.scanDate) return;
-      (d.rows || []).forEach(function (r) {
+      liveCandidates(d.rows).forEach(function (r) {
         lines.push([d.scanDate, SCANNER_LABEL[r.scanner] || r.scanner, r.code, r.name || krxName(r.code), r.score == null ? '' : Math.round(r.score), r.basePrice, (r.reasons || []).join(' | ')].map(csvCell).join(','));
       });
     });

@@ -3,6 +3,11 @@
 - 변경: 근거 칸에 '손절 없음 · 다음 날 09:00 시가 매도' 표시, 일봉 차트 축 범위는 저녁 매수가 사용(`js/pattern-scan.js`). 판정·주문 변경 없음.
 - 검증: `test/test_scanner_cleanup.js`에 재현 시험 추가(수정 전 실패, 수정 후 통과). 배포: master → Pages.
 
+## 2026-12-31 운영센터 추천 목록에서 삭제한 검색기 제거
+- 목적: 사용자 지시("대시보드에서 지워", 역배열 끝 옆배열 돌파).
+- 변경: `js/auto-trader.js` 텔레그램 추천 종목 목록·CSV에서 옆배열 돌파와 주도주 조용한 눌림을 뺀다. 두 칸의 '진입 없음' 문구는 '진입 조건 없음'으로 통일. 과거 주문 내역·판단 로그는 실거래 기록이라 그대로 둔다. 주문·설정 변경 없음.
+- 검증: `test/test_scanner_cleanup.js`에 추가. 운영센터는 비밀번호 잠금이라 실제 자료로는 미확인. 배포: master → Pages.
+
 ## 2026-12-31 검색기 정리와 저녁 검색기 분봉
 - 목적: 사용자 지시("삭제할 건 삭제하고, 통합할 건 통합해", 삭제 이유를 남겨 다시 말할 때 답할 것).
 - 변경: 주도주 조용한 눌림 삭제, 급락 전환을 업종 급락 반등에 통합, 낙폭과대 반등은 급락일에만 표시하고 연속 포착은 첫 포착일·지난 신호로 구분, 저녁 검색기 두 개에 그날 5분봉과 지정가. `js/pattern-scan.js`·`js/scanner-terminal.js`·`js/market-temp.js`·`css/scanner-terminal.css`·`data/scanner-validation.js`·`scripts/cloud-vm/shape_scan.js`·`legal/guide.html`.
