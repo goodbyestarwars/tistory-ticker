@@ -40,8 +40,8 @@ assert.ok(/<div class="ps-scan-info">'\+market\+researchExitHtml\(activeTab\)\+s
   {
     const g=/var SCANNER_GROUPS = \{[\s\S]*?\n  \};/.exec(src)[0],lv=(t,p)=>run(t,null,g+grab('isGeneralScanner')+grab('expectedLevels')+'return expectedLevels('+p+',activeTab);');
     assert.deepEqual([lv('oversoldRebound',30650).stop,lv('oversoldRebound',30650).take],[27600,36800]);
-    for(const t of ['sectorRebound','sectorTurn'])assert.deepEqual([lv(t,100000).stop,lv(t,100000).take],[92000,120000],t);
-    for(const t of ['fanLeader','leaderPullback','bottomTurn'])assert.equal(lv(t,100000),null,t+' 가격 표시 없음');
+    for(const t of ['sectorRebound'])assert.deepEqual([lv(t,100000).stop,lv(t,100000).take],[92000,120000],t);
+    for(const t of ['fanLeader','leaderPullback','bottomTurn','sectorTurn'])assert.equal(lv(t,100000),null,t+' 가격 표시 없음');
     // 급등 후 20일선 눌림은 서버가 준 지지선 가격을 쓰지만, 2026-12-29 메뉴에서 숨겨 일반검색기가 아니므로 가격을 내지 않는다.
     const sp=d=>run('surgePullback',null,g+grab('isGeneralScanner')+grab('expectedLevels')+'return expectedLevels(100000,activeTab,'+JSON.stringify(d)+');');
     assert.equal(sp({surgePullback:{supportPrice:85000}}),null,'숨긴 검색기는 가격 표시 없음');

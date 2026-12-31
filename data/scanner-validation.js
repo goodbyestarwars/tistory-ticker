@@ -14,7 +14,8 @@ window.SCANNER_VALIDATION = {
   promotionRule: { minClosed: 100, minPf: 1.3, minAvgPct: 1.0, rule: 'exit-v2' },
   strategies: [
     {
-      key: 'leaderPullback', label: '주도주 조용한 눌림', horizon: 'swing', adopted: true, monitorKey: 'pattern:edge:quietLeaderPullback',
+      // 2026-12-31 사용자 지시로 자동매매 검색기 탭에서 삭제. 이유와 되살리는 기준은 docs/stock-search/scanner/REMOVED_SCANNERS.md. 신호 기록은 계속 쌓는다.
+      key: 'leaderPullback', label: '주도주 조용한 눌림', horizon: 'swing', adopted: false, removedAt: '2026-12-31', monitorKey: 'pattern:edge:quietLeaderPullback',
       buy: '거래대금 상위 15% 대형 주도주가 120봉 상승 뒤 눌림/반등 중이고 조용함이 그날 상위 30%. KOSPI 종가가 60일선 위일 때만 매수후보, 같은 WICS 업종은 가장 조용한 1종목. 실계좌 칸은 전 거래일 확정 후보를 다음 거래일 지정가로 매수(기준가 +2% 이상이면 추격 안 함).',
       sell: '종가가 -3% 아래로 마감하고 다음 거래일 시가도 손절선 아래면 매도(장중 터치만으로는 팔지 않음) · +30% 익절 · +8% 오른 뒤에는 최고 종가에서 -8% · 최대 10거래일(exit-sw1, 2026-12-10 이후 매수분). 아래 성적은 이전 매도 기준(exit-v3) 값이고 지금 기준은 5년 1,686건 거래당 -0.01%.',
       backtest: {
@@ -28,7 +29,7 @@ window.SCANNER_VALIDATION = {
         note: '누적 낙폭은 진입일 순 매매 수익 단순 합의 %p. 이전 exit-v2(장중 -10%)는 1.19/10.28/9.56%, PF 1.18/3.49/3.27. 손절 1건 평균은 -11%→-13%로 커진다.'
       },
       intraday: null,
-      real: { note: '채택 전략이지만 전략별 체결·손익 집계 없음. 실계좌 주문 스위치는 자동매매 화면에서 따로 확인.' }
+      real: { note: '2026-12-26 실계좌 신규 매수 끔, 2026-12-31 화면에서 삭제. 전략별 체결·손익 집계 없음.' }
     },
     {
       // 2026-12-26 사용자 지시로 자동매매 검색기 탭으로 옮김. 모의 계좌는 2026-12-29 사용자 지시로 없앴고 실계좌에도 연결하지 않았다.

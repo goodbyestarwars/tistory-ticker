@@ -11,6 +11,7 @@
 | 기준 확인, 새 기법 검증 | [원칙과 검증 기준](PRINCIPLES.md) |
 | 봐 둔 자리·원칙 기록 | [종목검색 노트](NOTES.md) |
 | 이미 해 본 검증인지 확인 | [검증 결론 모음](RESULTS.md) |
+| 삭제한 검색기를 다시 거론할 때 | [삭제·통합한 검색기와 이유](scanner/REMOVED_SCANNERS.md) |
 | 검색기 코드 수정 | [차트·검색기 세부 정책](../policies/chart-and-scanner.md), [변경·검증 대장](scanner/SCANNER_CHANGELOG.md) |
 | 검색기 선정 조건 | [검색기 5개 통합 명세](scanner/SCANNER_FIVE_GROUPS_2026-10-19.md) 맨 아래 최신 절 |
 | 자동매매 매수·매도 규칙 | [매매 규칙](../../quant-autotrade/docs/TRADING_RULES.md) |

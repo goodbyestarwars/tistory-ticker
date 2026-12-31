@@ -1,3 +1,9 @@
+## 2026-12-31 검색기 정리와 저녁 검색기 분봉
+- 목적: 사용자 지시("삭제할 건 삭제하고, 통합할 건 통합해", 삭제 이유를 남겨 다시 말할 때 답할 것).
+- 변경: 주도주 조용한 눌림 삭제, 급락 전환을 업종 급락 반등에 통합, 낙폭과대 반등은 급락일에만 표시하고 연속 포착은 첫 포착일·지난 신호로 구분, 저녁 검색기 두 개에 그날 5분봉과 지정가. `js/pattern-scan.js`·`js/scanner-terminal.js`·`js/market-temp.js`·`css/scanner-terminal.css`·`data/scanner-validation.js`·`scripts/cloud-vm/shape_scan.js`·`legal/guide.html`.
+- 기록: 삭제 이력 `docs/stock-search/scanner/REMOVED_SCANNERS.md` 신설, `CLAUDE.md`에 먼저 찾아보는 규칙 추가, 수박지표 검증 결론을 `RESULTS.md`에 추가. 상세는 `SCANNER_CHANGELOG` SCN-20261231-CLEANUP.
+- 검증: 새 시험 `test/test_scanner_cleanup.js`, 전체 JS 시험의 실패 목록은 변경 전과 같음, 운영 화면에 새 코드를 넣어 확인. 배포: master → Pages, 서버(`signalRun`)는 평일 20:00 이후 자동 반영. 주문·실계좌 변경 없음.
+
 ## 2026-12-31 차트 흐름 칸 이동은 2일 확인
 - 목적: 사용자 확정("2일 확인으로 반영"). 경계에서 왔다 갔다 하는 칸 이동을 줄인다.
 - `js/auto-wave.js` `settledFlowOf` 추가, 서버 스캔(`chart_flow_scan`)과 종목 상세(`js/foreign-flow.js`)가 함께 쓴다. 아직 옮기지 않은 종목은 '이동 중' 표시. 이용방법 문구 추가.
