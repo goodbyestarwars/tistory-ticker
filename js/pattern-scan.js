@@ -266,7 +266,7 @@
     if(!gate)return '';
     if(gate.market)return '<p class="ps-buy-gate"><b>시장 참고</b> · '+(!gate.known?'KOSPI 60일선을 확인하지 못했습니다.':'KOSPI가 60일선 '+((gate.down?gate.open:!gate.open)?'아래':'위')+'입니다. 이 검색기는 이런 날 과거 평균이 '+(gate.open?'이익':'손실')+'이었습니다.')+'</p>';
     if(gate.until)return '<p class="ps-buy-gate"><b>'+(gate.open?'오늘 저녁 '+gate.until+'까지':'매수 시간이 지난 후보')+'</b> · '+(gate.open?'종가보다 '+gate.dip+'% 낮은 가격에 걸어 두고, 체결되지 않으면 사지 않습니다.':'그날 저녁에만 사는 검색기입니다. 다음 결과는 거래일 15:35쯤 나옵니다.')+'</p>';
-    var found=gate.count==null?'오늘 걸린 종목 수를 확인하지 못했습니다':'오늘 '+gate.count+'종목';
+    var found=gate.count==null?'오늘 걸린 종목 수를 확인하지 못했습니다':'오늘 '+gate.count+'종목'+(gate.open?'이':'만')+' 걸렸습니다';
     return '<p class="ps-buy-gate"><b>'+(gate.open?'급락일':'오늘은 살 날이 아닙니다')+'</b> · '+found+(gate.count==null?'.':'. 과거에는 '+gate.min+'종목 이상 걸린 날의 평균이 이익, 그보다 적은 날은 손실이었습니다.')+'</p>';
   }
   // 2026-12-31 사용자 지시: 종목 수 기준(buyMin)이 있는 검색기는 기준에 못 미친 날 종목을 목록에 올리지 않는다. 서버 기록은 그대로 쌓인다.
@@ -2110,7 +2110,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     var total=yes.length+manual.length,gate=buyGate(activeTab,selection);
     list.innerHTML='<div class="ps-scan-info">'+market+researchExitHtml(activeTab)+scorecardHtml(leaderInfoHtml(selection))+'</div><h3>'+'매수후보 '+total+'</h3>'+(total || gateClosed(gate)?buyGateHtml(gate):'')+'<p class="ps-state-meaning ps-scan-base">'+(selection?'기준일 '+escapeHtml(selection.dataDate)+' 일봉':'')+'</p>'
       +(total?yes.map(function(r){return simpleRowHtml(r,false,selection && selection.dataDate);}).join('')+manual.map(function(r){return simpleRowHtml(r,true,selection && selection.dataDate);}).join('')
-        :'<p class="ps-state-empty">'+(known?'오늘은 매수후보가 없습니다.':(activeTab==='themeRotation' || activeTab==='eveningDip') && !scanError?'아직 결과가 없습니다.':'자료를 확인하지 못했습니다.')+'</p>'+(past.length?'':emptyReasonHtml(selection,known,model)))
+        :gateClosed(gate)?'':'<p class="ps-state-empty">'+(known?'오늘은 매수후보가 없습니다.':(activeTab==='themeRotation' || activeTab==='eveningDip') && !scanError?'아직 결과가 없습니다.':'자료를 확인하지 못했습니다.')+'</p>'+(past.length?'':emptyReasonHtml(selection,known,model)))
       +(past.length?'<h3 class="ps-past-title">지난 신호 '+past.length+'</h3><p class="ps-state-meaning">며칠째 조건에 걸려 있지만, 첫 신호대로 샀다면 이미 끝난 종목입니다. 매수후보로 세지 않습니다.</p>'
         +past.map(function(r){return simpleRowHtml(r,false,selection && selection.dataDate);}).join(''):'');
     list.querySelectorAll('.ps-state-detail').forEach(function(button){button.addEventListener('click',function(){

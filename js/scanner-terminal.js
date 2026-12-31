@@ -557,13 +557,16 @@
     level(info.close, 'sub', '종가', LWC.LineStyle.Dotted);
     level(info.limit, 'up', '지정가', LWC.LineStyle.Dashed);
     var marks = [], evening = bars.filter(function (b) { return b.time >= '15:40'; })[0], at = info.track && info.track.buy && info.track.buyTime;
-    if (evening) marks.push({ time: evening.date, position: 'aboveBar', shape: 'circle', color: ui.chartTone('sub'), text: '저녁 시작' });
+    if (evening) marks.push({ time: evening.date, position: 'aboveBar', shape: 'circle', tone: 'sub', text: '저녁 시작' });
     if (at) {
       var hhmm = String(at).replace(/^(\d{2})(\d{2})$/, '$1:$2'), hit = bars.filter(function (b) { return b.time <= hhmm; }).pop();
-      if (hit) marks.push({ time: hit.date, position: 'belowBar', shape: 'arrowUp', color: ui.chartTone('up'), text: '체결' });
+      if (hit) marks.push({ time: hit.date, position: 'belowBar', shape: 'arrowUp', tone: 'up', text: '체결' });
     }
-    if (marks.length && LWC.createSeriesMarkers) LWC.createSeriesMarkers(series, marks);
-    chart.timeScale().fitContent();
+    if (marks.length && LWC.createSeriesMarkers) {
+      var drawn = LWC.createSeriesMarkers(series, []);
+      ui.onChartColors(chart, function () { drawn.setMarkers(marks.map(function (m) { return { time: m.time, position: m.position, shape: m.shape, color: ui.chartTone(m.tone), text: m.text }; })); });
+    }
+    chart.timeScale().setVisibleLogicalRange({ from: -2, to: bars.length + Math.round(bars.length * .22) });   // 오른쪽을 비워 늦은 저녁 체결이 가격 이름표에 가리지 않게 한다.
   }
   function sourceName(key) {
     if (key === 'ninepayLive') return '9Pay 장중 A/B';
