@@ -493,7 +493,7 @@
               series: [{ key, label, color, values: [수...|null], summary: [{ label, text, tone, sub }] }],   // summary 는 stacked 패널 머리의 요약 수치
               fmt(v, signed), axisFmt(v, step), zero: true, secondary: { label, values, fmt, axisFmt } | null,
               tipHeads: ['열1 머리글', '열2 머리글'] + series[].tipExtra: { label, values }   // 툴팁을 [tipExtra 값 | 기본 값] 두 열 표로(선택)
-              refLines: [{ value, label }], axisTitles: { left, right }, guides: { weeks, months, years }, note, ariaLabel, emptyText }
+              refLines: [{ value, label, start(글자를 왼쪽에), below(글자를 선 아래에) }], axisTitles: { left, right }, guides: { weeks, months, years }, note, ariaLabel, emptyText }
      범례 버튼으로 계열을 숨기거나 보인다. 거래가 없는 날은 날짜 자체가 없다(0으로 채우지 않는다). 막대 간격은 거래일(또는 집계 구간)마다 일정하다. */
   function createChart(host, options) {
     var copts = options || {};
@@ -650,11 +650,12 @@
         if (titles.left) svg += '<text class="ibd-axis ibd-axis-title" text-anchor="start" x="' + (hasSec ? 2 : width - m.r + 6) + '" y="' + (m.t - 12) + '">' + esc(titles.left) + '</text>';
         if (titles.right && hasSec) svg += '<text class="ibd-axis ibd-axis-title ibd-axis-sec" text-anchor="end" x="' + (width - 2) + '" y="' + (m.t - 12) + '">' + esc(titles.right) + '</text>';
       }
-      // 막대 그래프는 기준선을 막대 위에 그린다(아래에 두면 선과 글자가 막대에 가려진다).
-      var refSvg = '';
+      // 막대 그래프는 기준선을, start 를 준 기준선은 왼쪽에 적은 글자를 도형 위에 올린다(아래에 두면 글자가 가려진다).
+      var refSvg = '', refText = '';
       if (spec.refLines) spec.refLines.forEach(function (r) {
-        refSvg += '<line class="ibd-ref" x1="' + m.l + '" x2="' + (width - m.r) + '" y1="' + y(r.value).toFixed(1) + '" y2="' + y(r.value).toFixed(1) + '"/>'
-          + '<text class="ibd-ref-label' + (bars ? ' is-over' : '') + '" text-anchor="end" x="' + (width - m.r - 4) + '" y="' + (y(r.value) - 4).toFixed(1) + '">' + esc(r.label) + '</text>';
+        refSvg += '<line class="ibd-ref" x1="' + m.l + '" x2="' + (width - m.r) + '" y1="' + y(r.value).toFixed(1) + '" y2="' + y(r.value).toFixed(1) + '"/>';
+        var text = '<text class="ibd-ref-label' + (bars || r.start ? ' is-over' : '') + '" text-anchor="' + (r.start ? 'start' : 'end') + '" x="' + (r.start ? m.l + 4 : width - m.r - 4) + '" y="' + (y(r.value) + (r.below ? 13 : -4)).toFixed(1) + '">' + esc(r.label) + '</text>';
+        if (r.start) refText += text; else refSvg += text;
       });
       if (!bars) svg += refSvg;
       if (withZero && sc.lo < 0 && sc.hi > 0) svg += '<line class="ibd-zero" x1="' + m.l + '" x2="' + (width - m.r) + '" y1="' + y(0).toFixed(1) + '" y2="' + y(0).toFixed(1) + '"/>';
@@ -671,6 +672,7 @@
           for (var li = s.values.length - 1; li >= 0; li--) if (s.values[li] != null && isFinite(s.values[li])) { svg += '<circle class="ibd-last" cx="' + geo.xc(li).toFixed(1) + '" cy="' + y(s.values[li]).toFixed(1) + '" r="3.2" style="fill:' + s.color + '"/>'; break; }
         });
       }
+      svg += refText;
       if (hasSec) {
         var secScale = scaleOf(spec.secondary.values, false);
         var ys = function (v) { return m.t + plotH * (1 - (v - secScale.lo) / (secScale.hi - secScale.lo)); };
