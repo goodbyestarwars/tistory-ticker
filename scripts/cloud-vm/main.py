@@ -78,6 +78,7 @@ import chart_drawings
 import option_flow
 import option_window
 import order_book
+import kma_weather
 import public_data
 import binance_flow
 import volume_surge_live
@@ -5108,6 +5109,13 @@ def binance_kr_equity_endpoint(request: Request):
     """
     _check_rate_limit('binance_kr_equity', request, max_per_window=30)
     return envelope(binance_flow.get_payload())
+
+
+@app.get('/weather/now')
+def weather_now_endpoint(request: Request):
+    """서울시청 현재 기온·눈비(기상청 관측, 10분 캐시). 키가 없거나 실패하면 available=false."""
+    _check_rate_limit('weather_now', request, max_per_window=30)
+    return envelope(kma_weather.current())
 
 
 @app.get('/kofia-market')

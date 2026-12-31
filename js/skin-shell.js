@@ -1175,8 +1175,9 @@
   }
   function usMarketBreadth() { return data(VM + '/us-market-breadth', {timeoutMs: 25000}); }
   function marketParticipation(market) { return data(VM + '/market-participation?market=' + (market === 'us' ? 'us' : 'domestic'), {timeoutMs: 25000}); }
+  function weatherNow() { return data(VM + '/weather/now', {timeoutMs: 8000}); }
   function worldIndices() { return domain('/world-indices', null, function (body) { return body.source === 'KIS' && Array.isArray(body.items); }, {timeoutMs:12000, fallback:false}); }
-  global.NineAPI = { worldIndices:worldIndices, industryMap:industryMap, marketParticipation: marketParticipation, usMarketBreadth: usMarketBreadth, vmUrl: VM, gasUrl: GAS, data: data, unwrap: unwrap, reportedValuation: reportedValuation, flowChart: chart, strategyScan: strategy, domesticQuotes:quotes,
+  global.NineAPI = { weatherNow:weatherNow, worldIndices:worldIndices, industryMap:industryMap, marketParticipation: marketParticipation, usMarketBreadth: usMarketBreadth, vmUrl: VM, gasUrl: GAS, data: data, unwrap: unwrap, reportedValuation: reportedValuation, flowChart: chart, strategyScan: strategy, domesticQuotes:quotes,
     contracts:{domesticQuotes:{price:'KRW',volume:'shares',changeRate:'percent',time:'retrieval',maxBatch:300}} };
 })(typeof window !== 'undefined' ? window : globalThis);
 /* End NineAPI */

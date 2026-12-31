@@ -37,6 +37,8 @@ DATA_GO_KR_NPS_SERVICE_KEY=국민연금_국내주식투자정보_키
 
 ## 금융투자협회 종합통계
 
+홈 날씨의 기상청 관측값(`/weather/now`, 기상청_단기예보 조회서비스 초단기실황)은 `DATA_GO_KR_WEATHER_SERVICE_KEY`를 쓰고, 없으면 `DATA_GO_KR_SERVICE_KEY`를 씁니다. 키를 넣은 뒤 API 서비스를 다시 시작해야 읽힙니다.
+
 KOFIA 보조지표를 사용하려면 VM `.env`에 `DATA_GO_KR_KOFIA_SERVICE_KEY`를 설정합니다. `/kofia-market`이 신용융자 잔고·투자자예탁금·반대매매 비중의 최근 추이를 제공하며, 시장온도 응답의 `kofia` 필드와 시장 구성요소의 `creditRisk` 행에 연결됩니다.
 
 `creditRisk`가 설정되면 시장 구성요소에 10점 항목으로 합산됩니다. 최근 신용융자 추세, 예탁금 대비 비율, 반대매매 비중을 기준으로 안정·주의·과열을 판정하며, 기준은 규제선이 아닌 화면용 운영 기준입니다.
