@@ -174,8 +174,11 @@ class DeployRestartScopeTest(unittest.TestCase):
         """사용자 지시(2026-09-14): 20:00까지는 스캔을 돌리지 않는다."""
         start = self.script.index('run_search_scan_refresh_after_deploy() {')
         body = self.script[start:self.script.index('\n}\n', start)]
-        gate = body.index('if [ "$kst_dow" -le 5 ] && [ "$kst_hm" -ge 800 ] && [ "$kst_hm" -lt 2000 ]; then')
-        self.assertIn('kst_hm=$((10#$(TZ=Asia/Seoul date +%H%M)))', body)
+        gate = body.index('if api_deploy_window_protected; then')
+        shared = self.script[self.script.index('api_deploy_window_protected() {'):]
+        shared = shared[:shared.index('\n}\n')]
+        self.assertIn('kst_hm=$((10#$(TZ=Asia/Seoul date +%H%M)))', shared)
+        self.assertIn('[ "$kst_dow" -le 5 ] && [ "$kst_hm" -ge 800 ] && [ "$kst_hm" -lt 2000 ] || return 1', shared)
         self.assertLess(gate, body.index('"$APP_DIR/rescan_patterns.py"'))
         self.assertLess(gate, body.index('"$APP_DIR/strategy_scan.py"'))
 
@@ -199,7 +202,7 @@ class DeployRestartScopeTest(unittest.TestCase):
         body = self.script[start:self.script.index('\n}\n', start)]
         for path in ('scripts/cloud-vm/shape_scan.py', 'scripts/cloud-vm/shape_scan.js', 'js/auto-wave.js'):
             self.assertIn(path, body)
-        gate = body.index('if [ "$kst_dow" -le 5 ] && [ "$kst_hm" -ge 800 ] && [ "$kst_hm" -lt 2000 ]; then')
+        gate = body.index('if api_deploy_window_protected; then')
         run = body.index('scheduled_job.py" refresh-shape "$PYTHON" "$APP_DIR/shape_scan.py"')
         self.assertLess(gate, run)
         self.assertLess(body.index('git diff --quiet "$LAST_DEPLOYED" "$REMOTE" -- $shape_rule_paths'), run)
