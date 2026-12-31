@@ -1,3 +1,8 @@
+## 2027-01-01 이야기 시리즈 표·그래프 색 통일
+- 목적: 사용자 지시. 표 왼쪽 정렬·검은 글자, 청록 제거, 막대 회색(강조만 검정), 단독 그래프는 검은 선.
+- `js/skin-main.js` `NineStoryCharts` 추가(글에 박힌 색을 화면에서만 바꿈), `css/briefing-post.css`, `css/learn-cards.css`. 글 작성 양식·스킬·UI 가이드에 규칙 저장.
+- 검증: 실제 글 6편(1327·1320·1321·1319·1313·1311)과 채권 이야기를 PC로, 1320·1327은 375px·다크로도 확인. `test/test_story_mono_charts.js` 추가. 배포: master → Pages.
+
 ## 2027-01-01 하락 채널 돌파: 윗선을 넘은 종목만 표시, 일품 구분
 - 목적: 사용자 지적(KT·이노션·한국카본·오스코텍 등 윗선을 넘지 않은 종목이 후보에 섞임). 넘은 종목만 후보로, 몸통 절반 이상이 윗선 위면 일품으로 맨 위.
 - 변경: `js/auto-wave.js`(channelGrade), `js/chart-core.js`(버전), `js/pattern-scan.js`, `js/scanner-terminal.js`, `css/pattern-scan.css`, `scripts/cloud-vm/`(shape_scan.js·channel_trigger.js·owner_alerts.py), 시험, 대장·연구 문서. 대기 종목은 숨겨 두고 장중에 넘었을 때만 표시.

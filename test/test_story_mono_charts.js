@@ -1,0 +1,22 @@
+/* 이야기 글 그래프 색(2027-01-01): 청록 판정·시간순 이름표 판정과 스타일 계약. 화면은 브라우저에서 확인한다. */
+'use strict';
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const js = read('js/skin-main.js'), css = read('css/briefing-post.css'), learn = read('css/learn-cards.css');
+const from = js.indexOf('window.NineStoryCharts = ('), end = js.indexOf('\n})();', from) + 6;
+const window = {}; new Function('window', js.slice(from, end))(window);
+const { kind, isTimeline } = window.NineStoryCharts;
+['#075759', '#2A8583', '#267a9c', '#0f766e', 'rgb(42, 133, 131)'].forEach(c => assert.equal(kind(c), 'teal', c));
+['#DE3B3B', '#3A7FD9', '#d60000', '#1261c4', '#2563eb', '#d97706', '#e8a39e'].forEach(c => assert.equal(kind(c), 'color', c));
+['#888888', '#bbb', '#1C2827', '#172b3a', '#94a3b8', '#fff'].forEach(c => assert.equal(kind(c), 'gray', c));
+['none', 'currentColor', 'var(--x)', '', null].forEach(c => assert.equal(kind(c), null));
+assert(isTimeline(['2019~2020', '2021~2024', '2026.8~12.9 직접보유', '거래 완료 가정']));
+assert(isTimeline(['작년 말', '1월', '6/22 최고']));
+assert(!isTimeline(['2020.04.17 → 2022.02.03', '2020.04.17 → 2022.10.13', '2026.11.30 → 12.09']));
+assert(!isTimeline(['차입금', '자기자금', '기타']) && !isTimeline(['2025', '2026']));
+assert(js.includes('window.NineStoryCharts.apply(body);'));
+['nbp-bar', 'nbp-bar-on', 'nbp-line', 'nbp-line-plot', 'nbp-line-dot', 'nbp-line-axis'].forEach(c => assert(css.includes('.' + c), c));
+assert(/letter-spacing: 0;\n\s*color: var\(--text-strong\);\n\s*text-align: left;/.test(css.replace(/\r/g, '')));
+assert(/--read-table-pad\); text-align: left;/.test(learn));
+assert(!css.includes('#075759'));
+console.log('story mono chart checks passed');

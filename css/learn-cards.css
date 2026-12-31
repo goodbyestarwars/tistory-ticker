@@ -247,7 +247,7 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main table {
 html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(thead, tbody, tfoot, tr, th, td, col, colgroup) { border: 0; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(td, th) {
   font: 400 var(--read-table)/var(--read-table-line) var(--read-ui);
-  padding: var(--read-table-pad); text-align: center; vertical-align: middle; letter-spacing: 0; color: var(--lsk-body); overflow-wrap: break-word; word-break: keep-all; white-space: normal;
+  padding: var(--read-table-pad); text-align: left; vertical-align: middle; letter-spacing: 0; color: var(--lsk-strong); overflow-wrap: break-word; word-break: keep-all; white-space: normal;
 }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table th { font-weight: 700; color: var(--lsk-strong); background: var(--lsk-panel); }
 /* 공통 표 수식어: 첫 열(날짜·기간)은 글자 중간에서 끊지 않는다 */
@@ -256,7 +256,7 @@ html.lsk-on body.learn-page .legal-wrap .lsk-main table.learn-nowrap td:first-ch
 html.lsk-on body.learn-page .legal-wrap .lsk-main table { border-collapse: separate; border-spacing: 0; }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table tbody :is(td, th) { border-bottom: 1px solid var(--lsk-rule); }
 html.lsk-on body.learn-page .legal-wrap .lsk-main table tbody tr:last-child > :is(td, th) { border-bottom: 0; }
-/* 긴 글 열은 왼쪽 정렬(learn-cards.js가 열 단위로 .t-left 표시), 짧은 값 열은 가운데 */
+/* 스크롤 읽기 표는 모든 칸 왼쪽 정렬(2027-01-01 사용자 지시, 이야기 시리즈 공통). 카드형은 긴 글 열만 .t-left */
 html.lsk-on body.learn-page .legal-wrap .lsk-main table :is(td, th).t-left,
 body.learn-page .legal-wrap .lc-body table :is(td, th).t-left,
 body.learn-page .legal-wrap .learn-table :is(td, th).t-left { text-align: left; }

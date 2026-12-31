@@ -17,22 +17,33 @@ description: 티스토리 포스팅 HTML을 작성·수정·재출력할 때 사
 
 ## 제목(H2) 디자인 (2026-12-10 사용자 확정 — 위·아래 얇은 선)
 
-큰 제목과 모든 소제목은 예외 없이 같은 모양을 쓴다: 위·아래 1px 얇은 선(#ECE8E1) 사이 청록 명조. 둥근 띠·배경·굵은 윗선은 쓰지 않는다.
+큰 제목과 모든 소제목은 예외 없이 같은 모양을 쓴다: 위·아래 1px 얇은 선(#ECE8E1) 사이 검은 명조. 둥근 띠·배경·굵은 윗선은 쓰지 않는다.
 
 ```html
-<h2 style="margin:36px 0 14px;padding:10px 2px;border:0;border-top:1px solid #ECE8E1;border-bottom:1px solid #ECE8E1;background:none;color:#075759;font-family:'Noto Serif KR',serif;font-size:1.12em;font-weight:700;line-height:1.45;">제목 텍스트</h2>
+<h2 style="margin:36px 0 14px;padding:10px 2px;border:0;border-top:1px solid #ECE8E1;border-bottom:1px solid #ECE8E1;background:none;color:#111111;font-family:'Noto Serif KR',serif;font-size:1.12em;font-weight:700;line-height:1.45;">제목 텍스트</h2>
 ```
 
-- 위·아래 1px `#ECE8E1` 선, 배경 없음, 글자색 청록 `#075759`(사이트 강조색), 명조 700.
+- 위·아래 1px `#ECE8E1` 선, 배경 없음, 글자색 검정 `#111111`(2027-01-01, 청록 금지), 명조 700.
 - **제목에 번호(1. 2. Q1. 등)를 붙이지 않는다(2026-12-10 사용자 확정).**
 - 글자 크기는 사이트와 같은 `1.12em`. 크기로 위계를 주지 않는다.
 - **글 첫 제목(기준일 줄 바로 아래)만 `margin:0 0 14px`** 로 위 여백을 없앤다. 기준일 줄 아래 18px과 겹쳐 빈칸이 커지지 않게 한다.
 - 사이트에서는 `css/briefing-post.css`가 같은 모양을 다크 모드 색까지 맞춰 다시 입힌다. 인라인은 앱·RSS용 폴백이다.
 
+## 표·그래프 색 (2027-01-01 사용자 확정, 이야기 시리즈 공통)
+
+시장 이야기와 경제 이야기에 똑같이 적용한다.
+
+- **표**: 머리칸과 모든 칸 왼쪽 정렬, 글자는 검정. 표 안 링크도 검정.
+- **청록 글자 금지**: 제목·본문·표 어디에도 청록(`#075759` 등)을 쓰지 않는다. 상승 빨강·하락 파랑만 예외.
+- **막대그래프**: 보통 막대는 회색 `#C9CBCE`, 강조할 막대만 검정 `#111111`. 청록 막대 금지.
+- **단독 그래프**(한 가지 값만 보여 주는 그래프): 검정. 시간 순서면 막대 대신 **검은 선 그래프**로 그린다.
+- +·-로 오르내림을 보이는 막대는 빨강·파랑을 유지하고, 여러 대상을 색으로 나눈 선·원그래프는 구분색을 유지한다.
+- 이미 올린 글은 사이트가 자동으로 바꿔 보인다(`js/skin-main.js` `NineStoryCharts`, `css/briefing-post.css` `.nbp-bar`·`.nbp-line`). 새 글은 처음부터 이 색으로 쓴다.
+
 ## 표(Table) 규칙
 
 - 표는 항상 `<table>` HTML로 작성한다. **마켓 브리핑 표는 본문 전체 폭(`width:100%;max-width:100%`)을 사용한다(2026-12-06 사용자 확정).**
-- **표·그래프 상자는 배경 `#FAF8F3`, 가운데 정렬(2026-12-10 사용자 확정).** 표는 바깥 `<div>` 패널 안에 두고 칸 글자도 가운데 정렬한다.
+- **표·그래프 상자는 배경 `#FAF8F3`, 상자 위치는 가운데(2026-12-10 사용자 확정).** 표는 바깥 `<div>` 패널 안에 두고 칸 글자는 왼쪽 정렬한다(2027-01-01).
 - 기존 `620px` 고정 너비·바깥 `680px` 최대 너비를 새 글에 넣지 않는다. 사이트 공통 처리도 옛 글의 이 제한을 해제한다.
 - 모바일에서는 긴 설명 셀을 줄바꿈하고, 실제로 넘치는 표만 바깥 상자 안에서 가로 스크롤한다(바깥 상자의 `overflow-x:auto`).
 - 열 비율은 `<colgroup>`으로 지정한다. 각 `<td>`에 개별 width를 흩어 넣지 않는다.
@@ -41,28 +52,28 @@ description: 티스토리 포스팅 HTML을 작성·수정·재출력할 때 사
 
 ```html
 <div style="max-width:100%;overflow-x:auto;box-sizing:border-box;margin:8px auto 20px;padding:6px 12px;border-radius:14px;background:#FAF8F3;">
-  <table style="width:100%;max-width:100%;margin:0 auto;border-collapse:collapse;font-family:inherit;font-size:inherit;text-align:center;">
+  <table style="width:100%;max-width:100%;margin:0 auto;border-collapse:collapse;font-family:inherit;font-size:inherit;text-align:left;">
     <colgroup>
       <col style="width:50%;">
       <col style="width:50%;">
     </colgroup>
     <thead>
       <tr>
-        <th style="padding:8px 10px;border-bottom:1px solid #ECE8E1;font-weight:700;text-align:center;">항목</th>
-        <th style="padding:8px 10px;border-bottom:1px solid #ECE8E1;font-weight:700;text-align:center;">내용</th>
+        <th style="padding:8px 10px;border-bottom:1px solid #ECE8E1;font-weight:700;text-align:left;">항목</th>
+        <th style="padding:8px 10px;border-bottom:1px solid #ECE8E1;font-weight:700;text-align:left;">내용</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td style="padding:8px 10px;border-bottom:1px solid #ECE8E1;text-align:center;">-</td>
-        <td style="padding:8px 10px;border-bottom:1px solid #ECE8E1;text-align:center;">-</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #ECE8E1;text-align:left;">-</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #ECE8E1;text-align:left;">-</td>
       </tr>
     </tbody>
   </table>
 </div>
 ```
 
-열이 2개보다 많으면 `<colgroup>`의 `<col>` 개수·비율만 조정한다. 패널·가운데 정렬·머리줄 모양은 열 수와 무관하게 그대로 유지한다.
+열이 2개보다 많으면 `<colgroup>`의 `<col>` 개수·비율만 조정한다. 패널·왼쪽 정렬·머리줄 모양은 열 수와 무관하게 그대로 유지한다.
 
 ### 그래프 상자
 
@@ -103,8 +114,8 @@ SVG·그림 그래프도 같은 패널에 가운데로 둔다.
 포스팅 HTML을 출력하기 전에 반드시 확인한다:
 
 1. 깨진 문자(인코딩 깨짐, `�` 등)나 의도치 않은 반복 문자가 없는지
-2. 모든 제목(h2)이 위·아래 얇은 선·#075759·1.12em 그대로 통일돼 있는지
-3. 표·그래프가 #FAF8F3 패널·가운데 정렬인지, 본문 전체 폭인지(620/680px 제한 없음), `colgroup` 비율이 실제 열 수와 맞는지
+2. 모든 제목(h2)이 위·아래 얇은 선·검정 #111111·1.12em 그대로 통일돼 있는지
+3. 표·그래프가 #FAF8F3 패널인지, 표 칸이 왼쪽 정렬·검은 글자인지, 막대가 회색(강조만 검정)이고 단독 그래프가 검은 선인지, 본문 전체 폭인지(620/680px 제한 없음), `colgroup` 비율이 실제 열 수와 맞는지
 4. 투자 주체 표 제목이 정확히 "오늘의 행동"인지
 5. 제목 번호 없음, 출처가 `뉴스이름 | 제목` 링크, 글 끝 작성기준 한 줄인지
 6. `skin.html`/`style.css`를 건드리지 않았는지 - 이 스킬은 포스트 본문 HTML만 다룬다
