@@ -591,8 +591,9 @@ html body :is(a, a *, button, u, ins),
 html body a:is(:hover, :focus, :active, :visited) { text-decoration-line: none !important; }
 
 /* 이야기 공통 '맨 위로' 버튼(js/learn-search.js). 사이트 본체의 .scroll-top-btn과 같은 자리·동작이다. 이야기 문서는 style.css를 읽지 않아 모양만 여기 둔다. */
-.learn-top-btn { position: fixed; right: 18px; bottom: 24px; z-index: 30; display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--pb-sheen), linear-gradient(var(--pb-float), var(--pb-float)); -webkit-backdrop-filter: var(--pb-blur); backdrop-filter: var(--pb-blur); color: var(--pb-ink); box-shadow: var(--pb-lens); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+.learn-top-btn { position: fixed; right: 18px; bottom: 24px; z-index: 30; display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--nc-line, #ECE8E1); border-radius: 50%; background: var(--nc-card, #fff); color: var(--nc-strong, #1C2827); box-shadow: 0 4px 16px rgba(20, 33, 61, .18); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
 .learn-top-btn.visible { opacity: 1; visibility: visible; }
 .learn-top-btn:focus-visible { outline: 2px solid #1261c4; outline-offset: 3px; }
+@media (prefers-color-scheme: dark) { .learn-top-btn { border-color: var(--nd-line, #34415b); background: var(--nd-panel, #26364b); color: var(--nd-ink, #e8eef7); } }
 @media (max-width: 640px) { .learn-top-btn { right: 14px; bottom: 18px; } }
 @media print { .learn-top-btn { display: none; } }

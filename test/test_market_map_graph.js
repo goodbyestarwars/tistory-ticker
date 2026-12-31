@@ -85,16 +85,16 @@ wicsState.sector = 'IT';
 data = map.graphData(wicsState);
 assert.deepEqual(Array.from(data.nodes.filter(n => n.kind === 'group').map(n => n.key)), ['반도체']);
 
-// 지구본 왼쪽 위 표시: 전체는 국내 증시, 분야를 고르면 그 분야와 확인된 종목 평균.
+// 태양계 보기의 가운데: 전체는 국내 증시(행성=분야), 분야를 고르면 그 분야(행성=종목)와 확인된 종목 평균.
 let center = map.graphData(Object.assign({}, state, { mode: 'wics', market: 'ALL' })).center;
 assert.deepEqual([center.detail, center.name, center.note], [false, '국내 증시', '업종 2개']);
 center = map.graphData(Object.assign({}, wicsState)).center;
 assert.deepEqual([center.detail, center.name, center.note], [true, 'IT', '-0.25%']);
-// 위로 가기 버튼이 갈 단계: 세부 업종→상위 업종, 업종·검색→국내 증시, 맨 위는 없음.
+// 태양을 누르면 갈 위 단계: 세부 업종→상위 업종, 업종·검색→국내 증시, 맨 위는 없음.
 const up = extra => map.graphData(Object.assign({}, state, { mode: 'wics', market: 'ALL' }, extra)).center.up;
 assert.deepEqual([up({}), up({ sector: 'IT' }), up({ sector: 'IT', industry: '반도체' }), up({ search: '삼성' })], ['', '국내 증시', 'IT', '국내 증시']);
-assert.ok(graphSrc.includes('opts.onUp()') && src.includes('onUp:function(){goUp(state);}'), '위로 가기 버튼은 상위 단계 이동에 연결한다');
-assert.ok(src.includes('data-mtm-view="globe"') && src.includes("graphStyle:'globe'"), '기본 보기는 지구본, 관계도는 전환으로 보존');
+assert.ok(graphSrc.includes('opts.onUp()') && src.includes('onUp:function(){goUp(state);}'), '태양 누르기는 상위 단계 이동에 연결한다');
+assert.ok(src.includes('data-mtm-view="solar"') && src.includes("graphStyle:'solar'"), '기본 보기는 태양계, 관계도는 전환으로 보존');
 
 // 렌더러·연결·스타일 계약
 assert.ok(graphSrc.includes('MarketMapGraph') && graphSrc.includes('requestAnimationFrame'));
