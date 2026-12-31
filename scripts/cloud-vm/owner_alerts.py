@@ -5,10 +5,11 @@
 보유 종목이 들어 있으므로 응답·상태 파일은 공개하지 않는다(관리자·서명 전용, .gitignore). 주문과는 연결하지 않는다.
 
   morning  거래일 08:00      직전 거래일 검색기 전체 현황 + 내 종목 오늘 일정
+  holiday  휴장일 08:00      해외 증시·환율·유가, 주요 뉴스, 내 종목 다가오는 일정(2027-01-01 사용자 지시)
   yes      그때그때          검색기 조건에 새로 든 종목(장 마감 직후 저녁 검색기, 밤 전체 스캔)
   report   거래일 20:10      시장·거래대금 + 검색기 + 매매 + 내 종목
   move     08:00~20:00       내 종목 당일 등락률 5% 단위
-  news     07:00~22:00       내 종목 뉴스·공시 제목(링크). 장중 15분, 그 밖 1시간마다 한 메시지로
+  news     07:00~22:00       내 종목 뉴스·공시 제목(링크). 휴장일에도 보낸다. 장중 15분, 휴장일 30분, 그 밖 1시간마다 한 메시지로
   flow     09:30~16:00       내 종목 외국인+기관 순매수가 플러스에서 마이너스로 바뀐 때
   market   09:00~15:30       코스피 하락일 판정(하루 한 번)
   channel  09:00~15:30       하락 채널 돌파 대기 종목이 장중에 돌파 가격을 넘은 때(종목당 하루 한 번)
@@ -42,6 +43,9 @@ TURNOVER_REF = {'KOSPI': 150000, 'KOSDAQ': 60000}   # 억원. js/investor-flow.j
 SCANNERS = (('sectorRebound', '업종 급락 반등'), ('oversoldRebound', '낙폭과대 반등'), ('themeRotation', '순환매 저녁 눌림'),
             ('eveningDip', '저녁 눌림 종가배팅'), ('summitRest', '정상 앞 숨고르기'),
             ('channelBreakout', '하락 채널 돌파'), ('fanLeader', '부챗살 주도주'), ('bottomTurn', '바닥 반전'))
+WORLD = (('SP500_INDEX', 'S&P500'), ('NASDAQ_INDEX', '나스닥'), ('DOW_INDEX', '다우'), ('SOX', '반도체지수'))
+PRICES = (('USDKRW', '원/달러', '{:,.1f}원'), ('WTI', '국제유가(WTI)', '{:,.2f}달러'), ('BTC', '비트코인', '{:,.0f}원'))
+MARKET_WORDS = ('증시', '코스피', '코스닥', '금리', '환율', '달러', '유가', '관세', '반도체', '연준', '물가', '수출', 'GDP', '고용', '나스닥', 'S&P')
 EVENING = ('themeRotation', 'eveningDip')
 EVERY = {'quotes': 60, 'flow': 300, 'news': 900, 'scan': 60, 'market': 60, 'channel': 50}
 
@@ -229,6 +233,45 @@ def today_events(rows, held, today):
         if (e.get('kstDate') or e.get('start')) == today and str(e.get('symbol') or '') in held and e.get('status') != 'reported':
             out.append(str(e.get('title') or '').lstrip('$'))
     return out[:10]
+
+
+# ---- 1-2) 휴장일 08:00 ----
+def _age_hours(row, now):
+    try:
+        at = datetime.fromisoformat(str(row.get('source_at') or row.get('updated_at')).replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return (now - (at if at.tzinfo else at.replace(tzinfo=timezone.utc))).total_seconds() / 3600
+
+
+def holiday(state, now, held, prices, items, events):
+    """국내 장이 쉬는 날에도 볼 만한 것만 보낸다. 하루 넘은 값(일요일의 금요일 종가 등)은 넣지 않는다."""
+    rows = {r.get('symbol'): r for r in prices or [] if r.get('price') is not None and 0 <= (_age_hours(r, now) or 99) <= 24}
+    upcoming = market_clock.next_kr_trading_day(now.date()).isoformat()
+    lines = [head('🌿', '휴장일 소식 · %s' % day_label(state['day'])), '다음 거래일 %s' % day_label(upcoming)]
+    world = ['%s %s %s (%s)' % (tone(rows[k].get('change_rate')), esc(label), '{:,.2f}'.format(rows[k]['price']), pct(rows[k].get('change_rate')))
+             for k, label in WORLD if k in rows]
+    money = ['▪ %s %s (%s)' % (label, form.format(rows[k]['price']), pct(rows[k].get('change_rate'))) for k, label, form in PRICES if k in rows]
+    if world:
+        lines += ['', '<b>미국 증시</b>'] + world
+    if money:
+        lines += ['', '<b>환율·유가·코인</b>'] + money
+    titles = [link(i) for i in items or [] if any(w in str(i.get('title') or '') for w in MARKET_WORDS)][:5]
+    if titles:
+        lines += ['', '<b>주요 뉴스</b>'] + ['▪ ' + t for t in titles]
+    if events:
+        lines += ['', '<b>내 종목 다가오는 일정</b>'] + ['▪ ' + esc(t) for t in events]
+    push(state, now, 'owner:holiday:' + state['day'], '\n'.join(lines))
+
+
+def coming_events(rows, held, now, days=7):
+    last = (now + timedelta(days=days)).strftime('%Y-%m-%d')
+    found = {}
+    for e in rows or []:
+        day = e.get('kstDate') or e.get('start') or ''
+        if now.strftime('%Y-%m-%d') <= day <= last and str(e.get('symbol') or '') in held and e.get('status') != 'reported':
+            found['%s %s' % (day_label(day), str(e.get('title') or '').lstrip('$'))] = day
+    return sorted(found, key=found.get)[:10]
 
 
 # ---- 2) 조건 충족 ----
@@ -509,6 +552,18 @@ class Sources:
         import earnings_calendar
         return earnings_calendar.read_month(now.year, now.month)
 
+    def world_prices(self):
+        import db_schema
+        conn = db_schema.get_conn(read_only=True)
+        try:
+            return db_schema.load_all_future_prices(conn)
+        finally:
+            conn.close()
+
+    def market_news(self):
+        import domestic_news
+        return domestic_news.get_news(limit=40, item_kind='news')['items']
+
     def market_day(self):
         import market_day
         return market_day.cached()
@@ -567,6 +622,16 @@ def step(state, now, src):
                 report(state, now, held, got, groups, evening_date, {m: src.history(m) for m in TURNOVER_REF}, control)
             once('report:' + today, send)
 
+    def holiday_step():
+        if trading or not 480 <= hm < 600:
+            return
+
+        def send():
+            later = now + timedelta(days=7)
+            rows = list(src.events(now)) + (list(src.events(later)) if later.month != now.month else [])
+            holiday(state, now, held, src.world_prices(), src.market_news(), coming_events(rows, held, now))
+        once('holiday:' + today, send)
+
     def quote_step():
         if trading and held and 480 <= hm < 1200 and due(state, 'quotes', now):
             prices.update(src.quotes(list(held), today))
@@ -579,7 +644,7 @@ def step(state, now, src):
 
     def news_step():
         # 보유 종목 기사는 평일 하루 100건 안팎(2026-12-30 실측)이라 장중 15분, 그 밖에는 1시간마다 묶어 보낸다.
-        every = EVERY['news'] if trading and 540 <= hm < 930 else 3600
+        every = 1800 if not trading else EVERY['news'] if 540 <= hm < 930 else 3600
         if held and 420 <= hm < 1320 and due(state, 'news', now, every):
             news(state, now, held, src.news, src.disclosures)
 
@@ -595,7 +660,7 @@ def step(state, now, src):
         if shape['channelWaits'] and shape['dataDate'] == market_clock.prev_kr_trading_day(now.date()).isoformat():
             channel_breakouts(state, now, shape['channelWaits'], src.channel_quotes([w['code'] for w in shape['channelWaits']], now))
 
-    for name, fn in (('scan', scan_step), ('quotes', quote_step), ('flow', flow_step), ('news', news_step), ('market', market_step), ('channel', channel_step)):
+    for name, fn in (('scan', scan_step), ('holiday', holiday_step), ('quotes', quote_step), ('flow', flow_step), ('news', news_step), ('market', market_step), ('channel', channel_step)):
         guard(name, fn)
     return state
 
