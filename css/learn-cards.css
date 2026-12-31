@@ -180,6 +180,7 @@ body.learn-page .lc-body .etf-table-scroll .learn-table { min-width: 0; font-siz
 body.learn-page .legal-wrap.orderbook-story { font-family: "Pretendard Variable", Pretendard, sans-serif; }
 body.learn-page .orderbook-story :is(h1,h2,h3) { font-family: "Noto Serif KR Site", serif; }
 #obTrainer :is(input,select,button) { max-width: 100%; font: inherit; color: inherit; background: var(--learn-box); border: 1px solid var(--learn-box-border); border-radius: .4em; padding: .25em .5em; }
+#obTrainer button { padding: .4em 1em; border: 0; border-radius: 999px; background: var(--pb-glass); box-shadow: var(--pb-lens); color: var(--pb-ink); }
 #obTrainer input { width: 9em; }
 #obTrainer label { display: inline-block; max-width: 100%; }
 
