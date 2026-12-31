@@ -627,6 +627,9 @@
     }
 
     /* 한 장짜리 차트: 묶음 막대 또는 선 */
+    /* split = { value, up, down }: 기준값 이상이면 up, 미만이면 down 색. */
+    function colorAt(s, v) { return s.split && v != null ? (v >= s.split.value ? s.split.up : s.split.down) : s.color; }
+
     function drawSingle(spec, vis, sc, width, n, withZero) {
       var bars = spec.type === 'bars';
       var hasSec = !!(spec.secondary && spec.secondary.values && spec.secondary.values.some(function (v) { return v != null; }));
@@ -668,8 +671,16 @@
             if (v == null || !isFinite(v)) { pen = false; return; }
             d += (pen ? 'L' : 'M') + geo.xc(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true;
           });
-          svg += '<path class="ibd-mline" d="' + d + '" style="stroke:' + s.color + '"/>';
-          for (var li = s.values.length - 1; li >= 0; li--) if (s.values[li] != null && isFinite(s.values[li])) { svg += '<circle class="ibd-last" cx="' + geo.xc(li).toFixed(1) + '" cy="' + y(s.values[li]).toFixed(1) + '" r="3.2" style="fill:' + s.color + '"/>'; break; }
+          if (s.split) {
+            // 기준값 위·아래를 다른 색으로: 같은 선을 두 번 그리고 기준값 높이에서 잘라, 꺾이는 자리가 아니라 기준선과 만나는 자리에서 색이 바뀐다.
+            var cutY = Math.max(m.t, Math.min(m.t + plotH, y(s.split.value))), bottomY = height - m.b + 4;
+            [['up', 0, cutY], ['down', cutY, bottomY - cutY]].forEach(function (part) {
+              var clipId = uid + '-' + s.key + '-' + part[0];
+              svg += '<clipPath id="' + clipId + '"><rect x="0" y="' + part[1].toFixed(1) + '" width="' + width + '" height="' + Math.max(0, part[2]).toFixed(1) + '"/></clipPath>'
+                + '<path class="ibd-mline" d="' + d + '" clip-path="url(#' + clipId + ')" style="stroke:' + s.split[part[0]] + '"/>';
+            });
+          } else svg += '<path class="ibd-mline" d="' + d + '" style="stroke:' + s.color + '"/>';
+          for (var li = s.values.length - 1; li >= 0; li--) if (s.values[li] != null && isFinite(s.values[li])) { svg += '<circle class="ibd-last" cx="' + geo.xc(li).toFixed(1) + '" cy="' + y(s.values[li]).toFixed(1) + '" r="3.2" style="fill:' + colorAt(s, s.values[li]) + '"/>'; break; }
         });
       }
       svg += refText;
@@ -766,7 +777,7 @@
         } else {
           rows = v.vis.map(function (s) {
             var val = s.values[i], f = (s.fmt || v.spec.fmt || defaultFmt);
-            return '<div class="ibd-tip-row"><i class="ibd-swatch" style="background:' + s.color + '"></i><span>' + esc(s.label) + '</span><b>' + (val == null ? '-' : esc(f(val, true))) + '</b></div>';
+            return '<div class="ibd-tip-row"><i class="ibd-swatch" style="background:' + colorAt(s, val) + '"></i><span>' + esc(s.label) + '</span><b>' + (val == null ? '-' : esc(f(val, true))) + '</b></div>';
           }).join('');
         }
         if (v.spec.secondary && v.spec.secondary.values[i] != null) {

@@ -29,6 +29,8 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 
 import access_policy
+import access_trial
+import owner_alerts
 import discussion_intro
 import site_colors
 import guestbook_backup
@@ -1248,7 +1250,8 @@ def _api_key_guess_blocked(request):
 
 # 서버 간 읽기 전용 HMAC 허용 경로. 서명 문장이 'GET <경로>'라 경로마다 서명이 달라 다른 경로·메서드에 재사용되지 않는다.
 # /volume-surge-live: 자동매매 VM 텔레그램 봇의 거래량 급증 관찰 알림(2026-11-20, 11-11 관리자 전용 전환 뒤 401로 끊겼던 것 복구).
-AGENT_SIGNED_READ_PATHS = ('/pattern-scan', '/volume-surge-live', '/health/9pay')
+# /owner-alerts: 운영자 본인용 텔레그램 알림 문구(2027-01-01). 보유 종목이 들어 있어 관리자·서명만 읽는다.
+AGENT_SIGNED_READ_PATHS = ('/pattern-scan', '/volume-surge-live', '/health/9pay', '/owner-alerts')
 
 
 def _has_research_scan_signature(request):
@@ -1278,6 +1281,11 @@ async def restrict_stock_data(request: Request, call_next):
     return await call_next(request)
 
 
+def _trial_enabled():
+    """관리자가 화면 설정에서 시장지표를 일반회원에게 끄면 맛보기도 함께 닫힌다."""
+    return bool(access_policy.load_state()['roles'][access_trial.SCREEN]['member'])
+
+
 def _access_denied(request_like):
     """관리자면 None, 아니면 (401|403|503) JSON 응답. HTTP/WebSocket 공용."""
     from fastapi.responses import JSONResponse
@@ -1285,6 +1293,9 @@ def _access_denied(request_like):
         return JSONResponse({'detail': 'login unavailable'}, status_code=503)
     session = GOOGLE_AUTH.read_session(GOOGLE_AUTH.browser_cookie(request_like.cookies))
     if not session:
+        if _trial_enabled() and access_trial.allows(request_like.cookies.get(access_trial.COOKIE), GOOGLE_AUTH.session_secret,
+                                                    request_like.scope.get('method'), request_like.url.path):
+            return None  # 비회원 5분 맛보기: 시장 전체 자료 GET만(2027-01-01). 웹소켓은 method가 없어 해당하지 않는다.
         return JSONResponse({'detail': 'login required'}, status_code=401)
     if _site_admin(session):
         return None
@@ -1443,7 +1454,38 @@ def access_policy_get(request: Request):
     session = GOOGLE_AUTH.read_session(GOOGLE_AUTH.browser_cookie(request.cookies)) if GOOGLE_AUTH.configured else None
     data = access_policy.view(bool(session), _site_admin(session), access_policy.is_member(session))
     data['naverConfigured'] = False  # 로그인 랜딩의 네이버 버튼 표시용
+    screen = data['screens'][access_trial.SCREEN]
+    if not session and GOOGLE_AUTH.configured and not screen['allowed'] and _trial_enabled():
+        data['trial'] = dict(access_trial.status(request.cookies.get(access_trial.COOKIE), GOOGLE_AUTH.session_secret), screen=access_trial.SCREEN)
+        if data['trial']['state'] == 'active':
+            screen['allowed'] = True
     return JSONResponse(envelope(data), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
+
+
+@app.post('/access-trial')
+def access_trial_start(request: Request):
+    """비회원 시장지표 5분 맛보기 시작. 진행 중이면 남은 시간만, 오늘 이미 썼으면 used를 돌려준다."""
+    if request.headers.get('origin') not in ALLOWED_BROWSER_ORIGINS:
+        raise HTTPException(status_code=403, detail='허용되지 않은 요청 출처입니다.')
+    _check_rate_limit('access_trial', request, max_per_window=10)
+    if not GOOGLE_AUTH.configured or not _trial_enabled():
+        raise HTTPException(status_code=503, detail='맛보기를 사용할 수 없습니다.')
+    secret = GOOGLE_AUTH.session_secret
+    value = request.cookies.get(access_trial.COOKIE)
+    state = access_trial.status(value, secret)
+    fresh = state['state'] == 'available'
+    if fresh:
+        if access_trial.take_start(request.client.host if request.client else ''):
+            value = access_trial.issue(secret)
+            state = access_trial.status(value, secret)
+        else:
+            fresh, state = False, dict(state, state='used')
+    response = JSONResponse(envelope(state), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
+    if fresh:
+        response.set_cookie(access_trial.COOKIE, value, max_age=access_trial.COOKIE_MAX_AGE, httponly=True, secure=True, samesite='none', path='/')
+        name, content = response.raw_headers[-1]
+        response.raw_headers[-1] = (name, content + b'; Partitioned')
+    return response
 
 
 @app.put('/access-policy')
@@ -1954,6 +1996,14 @@ def lab_hf_reentry(request: Request):
     _autotrader_admin(request)
     _check_rate_limit('lab_hf_reentry', request, max_per_window=30)
     return JSONResponse(envelope(lab.snapshot()), headers={'Cache-Control': 'no-store', 'Vary': 'Cookie'})
+
+
+@app.get('/owner-alerts')
+def owner_alerts_endpoint(request: Request, response: Response):
+    """운영자 본인용 텔레그램 알림 문구. Google VM 봇이 서명해 읽어 보낸다(이 서버는 텔레그램에 접속하지 않는다)."""
+    _check_rate_limit('owner_alerts', request, max_per_window=20)
+    response.headers['Cache-Control'] = 'no-store'
+    return envelope(owner_alerts.snapshot())
 
 
 @app.get('/health/9pay')

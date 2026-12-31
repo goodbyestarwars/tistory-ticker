@@ -8,8 +8,8 @@
   var doc = global.document;
   if (!doc || !doc.head || global.self !== global.top) return;
   var BASE = 'https://goodbyestarwars.github.io/tistory-ticker/';
-  var GATE = BASE + 'js/access-gate.js?v=20261227-group-url2';
-  var LANDING = BASE + 'js/access-landing.js?v=20261126-safari-session';
+  var GATE = BASE + 'js/access-gate.js?v=20270101-trial';
+  var LANDING = BASE + 'js/access-landing.js?v=20270101-trial';
   function link(attrs) {
     var tag = doc.createElement('link');
     Object.keys(attrs).forEach(function (k) { tag.setAttribute(k, attrs[k]); });

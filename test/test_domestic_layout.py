@@ -54,7 +54,7 @@ class DomesticLayoutTests(unittest.TestCase):
         self.assertNotIn('#7a4fb5', read('css/indicator-board.css'))
         # 막대는 계열(투자자) 색 하나로만 칠한다 - 순매수·순매도 방향은 0선 위아래로만 구분
         board = read('js/indicator-board.js')
-        self.assertIn("style=\"fill:' + s.color", board)
+        self.assertIn("style=\"fill:' + colorAt(s, s.values[li])", board)
 
     def test_index_overlay_on_investor_chart_is_dark_gray_dotted(self):
         css = read('css/indicator-board.css')

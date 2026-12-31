@@ -22,6 +22,8 @@
 - 체결강도 순위는 기존 `/market-board` 국내 응답만 5분 슬롯으로 `volume_power_observations`에 저장한다(`volume_power_log.py`, 새 호출·폴러 없음, 400일). 연구 자료이며 주문·검색기 판정에 쓰지 않는다(2026-11-14).
 - 연구 후보 조회 `GET /pattern-scan`은 기존 제어 비밀의 HMAC(`timestamp + '.' + 'GET /pattern-scan'`, 60초 창)으로 서버 간 읽기만 허용한다. 다른 경로·메서드·제어 요청에 서명을 재사용하지 않는다. 연구 클라이언트는 기존 로컬 `CONTROL_SECRET`만 사용하며 키를 URL/로그/Git에 남기지 않는다.
 - 상태 주소(2026-12-30): `/health/realtime`·`/health/scanner`는 신호·후보 종목이 들어 있어 종목 시세와 같은 관리자 전용이다. `/health/9pay`는 관리자 외에 같은 HMAC 방식(`GET /health/9pay`)으로 서명한 자동매매 수신부만 읽는다. 새 상태 주소에 종목·신호를 넣으면 `RESTRICTED_PREFIXES`에 함께 올린다.
+- 비회원 5분 맛보기(2027-01-01 사용자 결정): 비회원으로 입장한 사람이 시장지표를 열면 5분 동안 볼 수 있다. 판정은 서버 `access_trial.py`가 서명한 쿠키(`__Host-ninepay_trial`)로 하고, KST 하루 1회·접속 주소당 하루 3회까지 시작한다(주소는 메모리에만 둔다). 열리는 것은 시장지표가 읽는 `/futures`·`/investor-trend`·`/market-participation`·`/option-flow` GET뿐이며 종목 시세·웹소켓은 그대로 막는다. 관리자가 시장지표의 일반회원 표시를 끄면 맛보기도 닫힌다. 화면(`js/access-gate.js`)은 남은 시간을 보여 주고 끝나면 새로 열어 안내만 표시한다. 쿠키를 지우면 접속 주소 한도 안에서 다시 시작할 수 있다.
+- 운영자 알림(2027-01-01): `GET /owner-alerts`는 관리자·X-API-Key와 `GET /owner-alerts` HMAC 서명만 읽는다. 보유 종목이 들어 있어 응답·상태 파일(`owner_alerts_state.json`)을 공개하지 않는다.
 - 로그아웃(2026-12-30): 그 브라우저의 세션을 서버 거부 목록(`session_revocations_state.json`, 해시와 만료 시각만)에 올려 복사된 쿠키도 거부한다. 다른 기기 로그인은 유지한다.
 - 종목 단위 시세 REST와 혼합 원천시세 `/futures`(모든 하위 경로 포함)는 관리자 전용(비로그인 401·일반 회원 403)이고, `/ws/quotes` 및 `/ws/market-indicators`도 연결 수락 전에 서버 관리자 세션을 확인한다(2026-11-12). `indicators` 화면의 회원용 접근 등급은 기존대로 두되 제한 시세가 보이지 않을 수 있다. 뉴스·마켓브리핑·캘린더 및 다른 API는 이번 변경 대상이 아니다. 새 종목 시세 API는 `access_policy.RESTRICTED_PREFIXES`에 넣는다. 일반 회원에게 인증만으로 제한 시세를 열지 않는다. 상세·배포 순서는 `docs/ACCESS_POLICY_2026-11-11.md`.
 

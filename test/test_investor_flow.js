@@ -63,15 +63,17 @@ assert.equal(C.turnoverStats(tv(21, (i) => (i === 20 ? 230000 : 200000)), false)
 assert.equal(C.turnoverStats(tv(22, (i) => (i === 21 ? 5000 : 200000)), true).pct, 100, '장중 누적은 비교에서 뺀다');
 assert.equal(C.turnoverStats(tv(20, () => 200000), false).pct, null, '직전 20일이 모자라면 비교하지 않는다');
 assert.equal(C.turnoverStats([], false).last, null);
-const book = (a, b, open) => ({ kospi: { rows: tv(25, () => a), open }, kosdaq: { rows: tv(25, () => b), open } });
-let tspec = C.turnoverSpec(book(200000, 70000, false), 5);
+const book = (v, open) => ({ rows: tv(25, () => v), open });
+let tspec = C.turnoverSpec('kospi', book(200000, false), 5);
 assert.equal(tspec.type, 'lines');
 assert.equal(tspec.dates.length, 5);
-assert.equal(tspec.series.map((s) => s.key).join(), 'kospi,kosdaq', '두 시장을 함께 그린다');
-assert.equal(tspec.refLines.map((r) => r.value).join(), '100000,50000', '코스피 10조, 코스닥 5조');
-assert.equal(C.turnoverSpec(book(200000, 70000, true), 99).dates.length, 24, '장중 누적은 선에서 뺀다');
-assert.equal(C.turnoverSpec(book(200000, null, false), 5).series.length, 1, '한 시장 자료가 없으면 그 선만 빠진다');
-assert.equal(C.turnoverSpec(book(null, null, false), 5).dates.length, 0, '자료가 없으면 빈 상태');
+assert.equal(tspec.series.length, 1, '시장마다 그래프를 따로 그린다');
+assert.equal(tspec.refLines[0].value, 150000, '코스피 15조');
+assert.equal(C.turnoverSpec('kosdaq', book(70000, false), 5).refLines[0].value, 60000, '코스닥 6조');
+assert.equal(tspec.series[0].split.value, 150000);
+assert.ok(/num-up/.test(tspec.series[0].split.up) && /num-down/.test(tspec.series[0].split.down), '기준선 위 빨강, 아래 파랑');
+assert.equal(C.turnoverSpec('kospi', book(200000, true), 99).dates.length, 24, '장중 누적은 선에서 뺀다');
+assert.equal(C.turnoverSpec('kospi', book(null, false), 5).series.length, 0, '자료가 없으면 빈 상태');
 
 // ── 연속 순매수·순매도 ──
 assert.equal(JSON.stringify(C.streak(rows, 'foreign')), JSON.stringify({ sign: 1, days: 1 }));
