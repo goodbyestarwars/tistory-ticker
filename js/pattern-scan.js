@@ -3355,9 +3355,10 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
           var drawn = x[0] && candleSeries.createPriceLine({ price: x[0], color: x[1], lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: x[2] });
           if (drawn) global.NineUI.followTone(chart, x[1], function (next) { drawn.applyOptions({ color: next }); });
         });
+        var floorLine = levels.stop || levels.buy;   // 종가배팅은 손절가가 없어 저녁 매수가로 축 범위를 잡는다.
         var guide = chart.addSeries(LWC.LineSeries, { visible: true, lineVisible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
-          autoscaleInfoProvider: function () { return { priceRange: { minValue: levels.stop, maxValue: levels.take || levels.stop } }; } });
-        guide.setData([{ time: daily[daily.length - 1].date, value: levels.stop }]);
+          autoscaleInfoProvider: function () { return { priceRange: { minValue: floorLine, maxValue: levels.take || floorLine } }; } });
+        guide.setData([{ time: daily[daily.length - 1].date, value: floorLine }]);
       }
 
       if (psIchimokuEnabled) addIchimokuOverlay(daily);

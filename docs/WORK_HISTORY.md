@@ -1,3 +1,8 @@
+## 2026-12-31 저녁 눌림 종가배팅의 근거·분봉이 앞 종목 것으로 남던 오류
+- 원인: 종가배팅은 손절가가 없는데 `js/scanner-terminal.js` `renderEvidence`가 빈 값을 숫자로 바꾸려다 멈춰, 근거와 5분봉이 갱신되지 않았다. 배포 뒤 운영 화면 확인에서 발견.
+- 변경: 근거 칸에 '손절 없음 · 다음 날 09:00 시가 매도' 표시, 일봉 차트 축 범위는 저녁 매수가 사용(`js/pattern-scan.js`). 판정·주문 변경 없음.
+- 검증: `test/test_scanner_cleanup.js`에 재현 시험 추가(수정 전 실패, 수정 후 통과). 배포: master → Pages.
+
 ## 2026-12-31 검색기 정리와 저녁 검색기 분봉
 - 목적: 사용자 지시("삭제할 건 삭제하고, 통합할 건 통합해", 삭제 이유를 남겨 다시 말할 때 답할 것).
 - 변경: 주도주 조용한 눌림 삭제, 급락 전환을 업종 급락 반등에 통합, 낙폭과대 반등은 급락일에만 표시하고 연속 포착은 첫 포착일·지난 신호로 구분, 저녁 검색기 두 개에 그날 5분봉과 지정가. `js/pattern-scan.js`·`js/scanner-terminal.js`·`js/market-temp.js`·`css/scanner-terminal.css`·`data/scanner-validation.js`·`scripts/cloud-vm/shape_scan.js`·`legal/guide.html`.
