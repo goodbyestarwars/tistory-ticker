@@ -51,6 +51,7 @@ import domestic_quotes
 import earnings_calendar
 import finnhub_realtime
 import foreign_flow_compute
+import investor_daily
 import foreign_futures
 import home_session_chart
 import market_temp
@@ -388,6 +389,7 @@ _ETF_COMPONENTS_TTL = 10 * 60
 _etf_components_cache = OrderedDict()  # code -> (t, data)
 _investor_flow_cache_mem = OrderedDict()
 _foreign_flow_cache_mem = OrderedDict()
+_investor_daily_cache_mem = OrderedDict()
 # fundamentals_cache.json 파싱 결과(파일 mtime/크기가 바뀔 때만 재파싱) - /fundamentals/{code}용.
 _fundamentals_cache_mem = {}
 _daily_scan_cache_mem = {}
@@ -3145,6 +3147,28 @@ def foreign_flow_endpoint(request: Request, code: str = Path(..., min_length=6, 
     result['retrieved_at'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     result['data_status'] = 'provisional' if provisional else 'daily'
     _live_cache_put(_foreign_flow_cache_mem, cache_key, result)
+    return envelope(result)
+
+
+@app.get('/foreign-flow/{code}/daily')
+def investor_daily_endpoint(request: Request, code: str = Path(..., min_length=6, max_length=6),
+                            days: int = Query(investor_daily.YEAR_DAYS)):
+    """종목분석 투자자별 일별 매매 1년치(키움 [0796] 구성). 금액은 추정이 아니라 KIS가 주는 실제 금액(백만원)."""
+    _check_rate_limit('investor_daily', request)
+    code = code.upper()
+    if not code.isalnum():
+        raise HTTPException(status_code=400, detail='종목코드를 확인해 주세요.')
+    days = investor_daily.PAGE_ROWS if days <= investor_daily.PAGE_ROWS else investor_daily.YEAR_DAYS
+    cache_key = '%s:%d' % (code, days)
+    cached = _live_cache_get(_investor_daily_cache_mem, cache_key)
+    if cached is not None:
+        return envelope(cached)
+    try:
+        result = investor_daily.fetch(code, days, os.environ.get('KIS_APPKEY'), os.environ.get('KIS_APPSECRET'), get_kiwoom_token)
+    except Exception as e:
+        raise _upstream_http_exception('투자자별 일별 매매를 불러오지 못했습니다.', e) from e
+    if result['complete']:
+        _live_cache_put(_investor_daily_cache_mem, cache_key, result)
     return envelope(result)
 
 
