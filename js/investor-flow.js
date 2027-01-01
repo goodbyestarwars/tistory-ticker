@@ -238,11 +238,11 @@
     };
   }
 
-  /* 02 투자자별 매매동향 - 투자자별 순매수 추이(일별 막대 · 누적 선 · 실제 매수·매도 · 요약). 시장 전환·기간은 이 안의 모든 그래프·표가 같이 따른다. */
+  /* 01 투자자별 매매동향과 02 시장 거래대금(opts.turnoverHost, 기간은 따로 고른다) - 투자자별 순매수 추이(일별 막대 · 누적 선 · 실제 매수·매도 · 요약). 시장 전환·기간은 이 안의 모든 그래프·표가 같이 따른다. */
   function mount(host, options) {
     var opts = options || {};
     var IB = global.IndicatorBoard;
-    var state = { market: 'kospi', period: 'm', showIndex: true, data: {}, error: null, loading: false };
+    var state = { market: 'kospi', period: 'm', turnPeriod: 'm', showIndex: true, data: {}, error: null, loading: false };
     var charts = {};
     var timer = null;
     var api = opts.apiBase || API;
@@ -255,7 +255,7 @@
 
     host.innerHTML = '<div class="ibd ifl">'
       + '<div class="mi-sub-title">투자자별 순매수 추이</div>'
-      + '<div class="mi-sub-cap">외국인·기관·개인의 순매수를 기간 누적 선으로 봅니다. 시장과 기간을 고르면 아래 그래프와 표가 모두 따라 바뀝니다. 그래프에 마우스를 올리면 그날의 당일 순매수와 기간 누적 순매수가 함께 나옵니다.</div>'
+      + '<div class="mi-sub-cap">외국인·기관·개인의 순매수를 기간 누적 선으로 봅니다. 시장과 기간을 고르면 이 박스의 그래프와 표가 모두 따라 바뀝니다. 그래프에 마우스를 올리면 그날의 당일 순매수와 기간 누적 순매수가 함께 나옵니다.</div>'
       + '<div class="ifl-controls">' + seg('시장', MARKETS, 'kospi', 'data-if-market') + seg('기간', PERIODS, 'm', 'data-if-period')
       + '<span class="ifl-asof nt-stamp" data-if-asof></span></div>'
       + '<div class="ifl-state" data-if-state role="status" hidden></div>'
@@ -264,14 +264,16 @@
       + '<div class="ifl-cap" data-if-linecap></div><div data-if-lines></div>'
       + '<table class="ifl-table" data-if-cumtable><caption class="ibd-sr">투자자별 기간 누적 순매수</caption><thead><tr><th>투자자</th><th class="num">기간 누적 순매수</th><th class="num">최근 1일</th><th class="num">연속 일수</th></tr></thead><tbody></tbody></table>'
       + '<div class="ifl-note">' + esc(NOTE_NET) + '</div><div class="ifl-note" data-if-basis></div></section>'
-      + '<section class="ifl-sec"><div class="mi-sub2-title">시장 거래대금</div>'
-      + '<div class="ifl-cap" data-if-turncap></div><div class="ifl-pair">' + MARKETS.map(function (m) { return '<div><div class="ifl-minih">' + esc(m.label) + '</div><div data-if-turnover="' + m.key + '"></div></div>'; }).join('') + '</div>'
-      + '<table class="ifl-table" data-if-turntable><caption class="ibd-sr">시장 거래대금 비교</caption><thead><tr><th>시장</th><th class="num">거래대금</th><th class="num">직전 20일 평균</th><th class="num">평소 대비</th></tr></thead><tbody></tbody></table>'
-      + '<div class="ifl-note">평소의 90~110%는 평소 수준, 그 아래는 한산, 위는 활발로 적습니다. 거래가 얼마나 활발한지만 보여 주며 오르고 내리는 방향이나 매수·매도 신호가 아닙니다.</div></section>'
       + '<section class="ifl-sec ifl-summary"><div class="mi-sub2-title">투자자별 순매수 요약</div><div data-if-summary></div></section>'
       + '</div>';
+    // 시장 거래대금은 번호가 다른 박스(02)에 그린다. 자리를 받지 못하면 추이 아래에 둔다.
+    var turnHost = opts.turnoverHost || host.appendChild(document.createElement('div'));
+    turnHost.innerHTML = '<div class="ibd ifl"><div class="ifl-controls">' + seg('거래대금 기간', PERIODS, 'm', 'data-if-turnperiod') + '</div>'
+      + '<div class="ifl-cap" data-if-turncap></div><div class="ifl-pair">' + MARKETS.map(function (m) { return '<div><div class="ifl-minih">' + esc(m.label) + '</div><div data-if-turnover="' + m.key + '"></div></div>'; }).join('') + '</div>'
+      + '<table class="ifl-table" data-if-turntable><caption class="ibd-sr">시장 거래대금 비교</caption><thead><tr><th>시장</th><th class="num">거래대금</th><th class="num">직전 20일 평균</th><th class="num">평소 대비</th></tr></thead><tbody></tbody></table>'
+      + '<div class="ifl-note">평소의 90~110%는 평소 수준, 그 아래는 한산, 위는 활발로 적습니다. 거래가 얼마나 활발한지만 보여 주며 오르고 내리는 방향이나 매수·매도 신호가 아닙니다.</div></div>';
     var root = host.querySelector('.ifl');
-    function q(sel) { return root.querySelector(sel); }
+    function q(sel) { return root.querySelector(sel) || turnHost.querySelector(sel); }
     charts.lines = IB.createChart(q('[data-if-lines]'), { height: 240, emptyText: '선택한 기간의 자료가 없습니다.' });
 
     MARKETS.forEach(function (m) { charts['turnover-' + m.key] = IB.createChart(q('[data-if-turnover="' + m.key + '"]'), { height: 180, emptyText: '거래대금 자료를 아직 받지 못했습니다.' }); });
@@ -284,12 +286,15 @@
         var on = b.getAttribute('data-if-market') === state.market;
         b.classList.toggle('is-active', on); b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
       });
-      Array.prototype.forEach.call(root.querySelectorAll('[data-if-period]'), function (b) {
-        var p = periodOf(b.getAttribute('data-if-period'));
-        var on = p.key === state.period, short = rows.length && rows.length < p.n;
-        b.classList.toggle('is-active', on); b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
-        b.disabled = !!short;
-        b.title = short ? '확보된 자료가 ' + rows.length + '거래일이라 선택할 수 없습니다' : (p.n + '거래일 기준');
+      var kospi = state.data.kospi, turnRows = (kospi && kospi.rows) || [];
+      [[root, 'data-if-period', state.period, rows], [turnHost, 'data-if-turnperiod', state.turnPeriod, turnRows]].forEach(function (group) {
+        Array.prototype.forEach.call(group[0].querySelectorAll('[' + group[1] + ']'), function (b) {
+          var p = periodOf(b.getAttribute(group[1])), have = group[3].length;
+          var on = p.key === group[2], short = have && have < p.n;
+          b.classList.toggle('is-active', on); b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+          b.disabled = !!short;
+          b.title = short ? '확보된 자료가 ' + have + '거래일이라 선택할 수 없습니다' : (p.n + '거래일 기준');
+        });
       });
     }
 
@@ -338,7 +343,7 @@
         var now = state.sameTime && state.sameTime[m.key.toUpperCase()];
         if (now && now.status === 'ok' && now.index100 != null) live.push(m.label + ' ' + fmtEok(now.current / 1e8) + '(최근 5거래일 같은 시각의 ' + Math.round(now.index100) + '%, ' + String(now.asOf).slice(11, 16) + ')');
       });
-      MARKETS.forEach(function (m) { charts['turnover-' + m.key].update(turnoverSpec(m.key, book[m.key], periodOf(state.period).n)); });
+      MARKETS.forEach(function (m) { charts['turnover-' + m.key].update(turnoverSpec(m.key, book[m.key], periodOf(state.turnPeriod).n)); });
       q('[data-if-turncap]').textContent = '정규시장에서 하루 동안 사고판 금액입니다. 점선은 지수가 하루 1% 안팎 오른 날의 보통 거래대금으로, 코스피 ' + turnoverRefText('kospi') + '·코스닥 ' + turnoverRefText('kosdaq') + '입니다. 이 선 위는 빨간색, 아래는 파란색입니다.'
         + (anyOpen ? (live.length ? ' 오늘은 지금까지 ' + live.join(', ') + '입니다.' : ' 오늘 값은 마감 뒤에 더해집니다.') : '');
       q('[data-if-turntable] tbody').innerHTML = MARKETS.map(function (m) {
@@ -396,6 +401,10 @@
       var pk = t.closest('[data-if-period]');
       if (pk && !pk.disabled) { state.period = pk.getAttribute('data-if-period'); renderAll(); return; }
     });
+    turnHost.addEventListener('click', function (event) {
+      var pk = event.target.closest ? event.target.closest('[data-if-turnperiod]') : null;
+      if (pk && !pk.disabled) { state.turnPeriod = pk.getAttribute('data-if-turnperiod'); setButtons(); renderTurnover(); }
+    });
     q('[data-if-index]').addEventListener('change', function (e) { state.showIndex = !!e.target.checked; renderLines(); });
 
     renderAll();
@@ -405,10 +414,10 @@
       var rows = rowsOf(), cur = periodOf(state.period);
       if (rows.length && rows.length < cur.n) {
         var ok = PERIODS.filter(function (x) { return rows.length >= x.n; }).pop();
-        if (ok) { state.period = ok.key; renderAll(); }
+        if (ok) { state.period = state.turnPeriod = ok.key; renderAll(); }
       }
     });
-    timer = setInterval(function () { if (!document.hidden && document.body.contains(root) && root.offsetParent !== null) MARKETS.forEach(function (m) { load(m.key, true); }); }, TTL_MS);
+    timer = setInterval(function () { if (!document.hidden && document.body.contains(root) && (root.offsetParent !== null || turnHost.offsetParent !== null)) MARKETS.forEach(function (m) { load(m.key, true); }); }, TTL_MS);
 
     return {
       update: function () { /* 투자자별 자료는 자체 API 를 쓰므로 부모가 넘기는 funds 는 쓰지 않는다 */ },

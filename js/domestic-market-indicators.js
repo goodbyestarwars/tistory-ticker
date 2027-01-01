@@ -261,6 +261,23 @@
     try { return global.localStorage.getItem(collapseStorageKey(market)) === '1'; } catch (e) { return false; }
   }
 
+  // 번호 박스 머리줄의 [숨기기]/[펼치기] 버튼. 접은 상태는 key별로 이 브라우저에 저장한다.
+  function sectionCollapseButton(key, collapsed, className) {
+    return '<button type="button" class="dmi-section-collapse' + (className ? ' ' + className : '') + '" data-dmi-collapse="' + key + '" aria-expanded="' + !collapsed + '">' + (collapsed ? '펼치기' : '숨기기') + '</button>';
+  }
+
+  function toggleSection(event) {
+    var button = event.target.closest ? event.target.closest('[data-dmi-collapse]') : null;
+    var section = button && button.closest('.mi-block');
+    if (!section) return false;
+    var collapsed = !section.classList.contains('dmi-collapsed');
+    section.classList.toggle('dmi-collapsed', collapsed);
+    button.textContent = collapsed ? '펼치기' : '숨기기';
+    button.setAttribute('aria-expanded', String(!collapsed));
+    saveCollapsed(button.getAttribute('data-dmi-collapse'), collapsed);
+    return true;
+  }
+
   function saveCollapsed(market, collapsed) {
     try { global.localStorage.setItem(collapseStorageKey(market), collapsed ? '1' : '0'); } catch (e) { /* 무시 */ }
   }
@@ -1005,7 +1022,7 @@
     if (flowJob) return flowJob;
     flowJob = new Promise(function (resolve) {
       var script = document.createElement('script');
-      script.src = FUND_BOARD_BASE + 'js/investor-flow.js?v=20261223-futures-final';
+      script.src = FUND_BOARD_BASE + 'js/investor-flow.js?v=20270101-turnover';
       script.onload = script.onerror = function () { resolve(); };
       document.head.appendChild(script);
     });
@@ -1032,12 +1049,14 @@
     Promise.all([ensureChartBoard(), ensureInvestorFlow()]).then(function () {
       if (!global.IndicatorBoard || !global.IndicatorBoard.createChart || !global.InvestorFlow) {
         if (trendHost) trendHost.innerHTML = '<div class="dmi-invflow-fail">투자자별 순매수 추이 화면을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
+        var turnoverHost = root.querySelector('.dmi-turnover-host');
+        if (turnoverHost) turnoverHost.innerHTML = '<div class="dmi-invflow-fail">시장 거래대금 화면을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
         if (balanceHost) balanceHost.innerHTML = '<div class="dmi-invflow-fail">고객예탁금·신용잔고 흐름 화면을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
         return;
       }
       if (trendHost && !(flowInstance && trendHost.querySelector('.ifl'))) {
         trendHost.innerHTML = '';
-        flowInstance = global.InvestorFlow.mount(trendHost, { funds: funds });
+        flowInstance = global.InvestorFlow.mount(trendHost, { funds: funds, turnoverHost: root.querySelector('.dmi-turnover-host') });
       }
       if (balanceHost) {
         if (balanceInstance && balanceHost.querySelector('.ifl')) balanceInstance.update(funds);
@@ -1067,22 +1086,29 @@
     if (!root || root.getAttribute('data-dmi-ready') === '1') return;
     root.setAttribute('data-dmi-ready', '1');
     installStyle();
+    var trendCollapsed = loadCollapsed('investor-trend');
+    var turnCollapsed = loadCollapsed('investor-turnover');
+    var rankCollapsed = loadCollapsed('investor-rank');
+    root.addEventListener('click', toggleSection);
     root.innerHTML = '<div class="dmi-shell">'
-      + '<section class="mi-block mi-block--first dmi-block dmi-investor-section">'
-      + '<div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">01</span><span class="mi-block-name">투자자별 매매동향</span></h3></div>'
+      + '<section class="mi-block mi-block--first dmi-block dmi-investor-section' + (trendCollapsed ? ' dmi-collapsed' : '') + '">'
+      + '<div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">01</span><span class="mi-block-name">투자자별 매매동향</span></h3>' + sectionCollapseButton('investor-trend', trendCollapsed) + '</div>'
       + '<div class="mi-block-desc mi-tab-explainer">개인·외국인·기관의 순매수(억원)를 표와 그래프로 봅니다. 양수는 순매수, 음수는 순매도이며 거래일만 표시합니다.</div>'
       + '<div class="mi-sub"><div class="mi-sub-title">최근 10거래일 순매수</div>'
       + '<div class="mi-sub-cap">KOSPI·KOSDAQ 각각 개인·외국인·기관의 일별 순매수(억원)입니다. 오늘 장중 흐름은 <a href="/page/market?view=temp">증시온도</a>에서 봅니다.</div>'
       + '<div class="dmi-flow-grid"><div class="dmi-flow-card">데이터 준비 중</div><div class="dmi-flow-card">데이터 준비 중</div></div></div>'
       + '<div class="mi-sub dmi-invflow-host"><div class="dmi-invflow-loading">불러오는 중...</div></div></section>'
-      + '<section class="mi-block dmi-block dmi-investor-rank"><div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">02</span><span class="mi-block-name">종목별 순매수·순매도 상위</span></h3></div>'
+      + '<section class="mi-block dmi-block dmi-investor-turnover' + (turnCollapsed ? ' dmi-collapsed' : '') + '"><div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">02</span><span class="mi-block-name">시장 거래대금</span></h3>' + sectionCollapseButton('investor-turnover', turnCollapsed) + '</div>'
+      + '<div class="mi-block-desc">코스피·코스닥에서 하루 동안 사고판 금액을 평소와 비교합니다.</div>'
+      + '<div class="dmi-turnover-host"><div class="dmi-invflow-loading">불러오는 중...</div></div></section>'
+      + '<section class="mi-block dmi-block dmi-investor-rank' + (rankCollapsed ? ' dmi-collapsed' : '') + '"><div class="mi-block-head dmi-subheading"><h3 class="mi-block-title"><span class="mi-block-no">03</span><span class="mi-block-name">종목별 순매수·순매도 상위</span></h3>' + sectionCollapseButton('investor-rank', rankCollapsed) + '</div>'
       + '<div class="mi-block-desc">외국인·기관은 누가 샀는지(투자자), 외국계 창구는 어느 증권사로 주문했는지(모간·골드만 등) 기준이라 순위가 다릅니다. 모두 장중 가집계라 값이 바뀔 수 있습니다.</div>'
-      + '<div class="dmi-interval-tabs dmi-rank-tabs" role="group" aria-label="순위 기준">' + RANK_VIEWS.map(function (view, i) {
+      + '<div class="dmi-rank-body"><div class="dmi-interval-tabs dmi-rank-tabs" role="group" aria-label="순위 기준">' + RANK_VIEWS.map(function (view, i) {
         return '<button type="button" class="dmi-tab' + (i ? '' : ' is-active') + '" data-dmi-rank-tab="' + view.key + '" aria-pressed="' + !i + '">' + view.label + '</button>';
       }).join('') + '</div>'
       + RANK_VIEWS.map(function (view, i) {
         return '<div data-dmi-rank-view="' + view.key + '"' + (i ? ' hidden' : '') + '><div class="mi-sub-cap">' + view.note + '</div><div class="dmi-rank-grid">순위 확인 중...</div></div>';
-      }).join('') + '<div class="mi-sub-cap" data-dmi-broker-note hidden></div></section></div>';
+      }).join('') + '<div class="mi-sub-cap" data-dmi-broker-note hidden></div></div></section></div>';
     function rankGrid(key) { return root.querySelector('[data-dmi-rank-view="' + key + '"] .dmi-rank-grid'); }
     root.querySelector('.dmi-rank-tabs').addEventListener('click', function (event) {
       var picked = event.target.closest('[data-dmi-rank-tab]');
@@ -1097,6 +1123,7 @@
       renderInvestorFlow(root, data.funds || {});
     }).catch(function () {
       root.querySelector('.dmi-flow-grid').textContent = '투자자 수급 데이터를 불러오지 못했습니다.';
+      renderInvestorFlow(root, {});
     });
     window.NineHttp.json('https://goodbyestar.cloud/investor-trend/stock-ranks').then(function (payload) {
       var data = payload && payload.success && payload.data;
@@ -1150,7 +1177,7 @@
       + '<div class="dmi-chart-grid">' + chartPanel('KOSPI', { name: 'KOSPI' }) + chartPanel('KOSDAQ', { name: 'KOSDAQ' }) + '</div></div></section>'
       + '<section class="mi-block dmi-block dmi-funds-section' + (fundsCollapsed ? ' dmi-collapsed' : '') + '">'
       + blockHead('02', '증시자금', '',
-        '<button type="button" class="dmi-section-collapse dmi-funds-collapse" aria-expanded="' + (fundsCollapsed ? 'false' : 'true') + '">' + (fundsCollapsed ? '펼치기' : '숨기기') + '</button>')
+        sectionCollapseButton('funds', fundsCollapsed, 'dmi-funds-collapse'))
       + '<div class="mi-block-desc">고객예탁금·신용잔고·신용대주잔고·예탁증권담보융자와 프로그램 매매(차익·비차익)입니다.</div>'
       + '<div class="dmi-funds-body">'
       + '<div class="mi-sub"><div class="mi-sub-title">지표별 현황과 추이</div>'
@@ -1228,17 +1255,7 @@
         }
         return;
       }
-      var fundsCollapseButton = event.target.closest ? event.target.closest('.dmi-funds-collapse') : null;
-      if (fundsCollapseButton) {
-        var fundsSection = fundsCollapseButton.closest('.dmi-funds-section');
-        if (!fundsSection) return;
-        var isFundsCollapsed = !fundsSection.classList.contains('dmi-collapsed');
-        fundsSection.classList.toggle('dmi-collapsed', isFundsCollapsed);
-        fundsCollapseButton.textContent = isFundsCollapsed ? '펼치기' : '숨기기';
-        fundsCollapseButton.setAttribute('aria-expanded', isFundsCollapsed ? 'false' : 'true');
-        saveCollapsed('funds', isFundsCollapsed);
-        return;
-      }
+      if (toggleSection(event)) return;
       var collapseButton = event.target.closest ? event.target.closest('.dmi-collapse-btn') : null;
       if (collapseButton) {
         // 2026-08-14 발견: 버튼 자신도 data-dmi-panel 속성을 갖고 있어서
