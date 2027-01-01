@@ -1,3 +1,6 @@
+## 2027-01-02 재료 전후 외국인·기관 매매 검증 기록
+- 목적: 사용자 의견("기관·외국인은 뉴스 나오면 다 판다")을 5년 공시·수급으로 확인. 결과는 `docs/stock-search/RESULTS.md`, 계산은 `scripts/research/prenews_*.py`. 검색기·주문 변경 없음.
+
 ## 2027-01-01 종목분석 수급: 키움 [0796]과 같은 투자자별 일별 표 1년치
 - 목적: 사용자 요청("키움 1년치 화면이랑 똑같이, 한 화면에 2주치"). 기존 표는 5일치와 합산뿐이고 금액이 수량×종가 추정이라 키움과 어긋났음.
 - 변경: `scripts/cloud-vm/investor_daily.py`·`GET /foreign-flow/{code}/daily`(KIS FHPTJ04160001 통합, 실제 금액), 저장 표 `kis_investor_daily`, 화면 `js/investor-daily.js`(새 파일: 13개 투자자·누적 기간·금액/수량·매수/매도 전환은 기존 표로 표현할 수 없음), `js/foreign-flow.js`, `css/foreign-flow.css`. 10거래일이 보이고 나머지는 표 안에서 스크롤. 못 받으면 예전 합산 표를 표시. 검색기·자동매매가 쓰는 수급 계산은 바꾸지 않음.
