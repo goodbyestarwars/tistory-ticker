@@ -83,7 +83,7 @@ Tistory 스킨(`ghlee.tistory.com`)에 GitHub Pages 정적 자산으로 로드�
 | `investor-trend-widget.js` | 320 | 홈 전용 투자자별(개인/외국인/기관) 매매동향 표 | `window.InvestorTrendWidget`, `#investor-trend-widget` | VM `/investor-trend` |
 | `investor-flow.js` | 약 430 | 국내시장지표 02 '투자자별 매매동향'의 순매수 추이(일별 막대·누적 선·총매수매도 지원 여부·요약)와 03 '증시자금'의 고객예탁금·신용잔고 흐름 | `window.InvestorFlow.mount`(02)·`mountBalance`(03), `_calc`(테스트용 순수 계산) | VM `/investor-trend/history` + 부모가 넘긴 `funds.series` |
 | `stock-search-panel.js` | 446 | 사이드바 종목검색 드롭다운(즐겨찾기/최근검색) | `window.StockSearchPanel`, `#navSearchInput` | GAS `?codes=`, `data/krx_map.js` 지연로드 |
-| `ticker-tooltip-v5.js` | 492 | 본문 내 `$종목명` 자동 감지 → 뱃지/툴팁 | `window.TickerTooltip`, `.post-single-body` | GAS `?codes=`, 네이버 차트 이미지 |
+| `ticker-tooltip-v5.js` | 492 | 본문 내 `$종목명` 자동 감지 → 뱃지/툴팁 | `window.TickerTooltip`, `.post-single-body` | `data/krx_map.js`(시세 요청 없음) |
 | `watchlist.js` | 534 | 관심종목(MY) 카드, localStorage 저장, 실시간 체결가 | `window.Watchlist{add,remove,has}`, `#watchlist` | GAS `?codes=`, WS `wss://goodbyestar.cloud/ws/quotes` |
 | `marketcap-bubble.js` | 644 | 시가총액 트리맵(스퀘어파이드) | `window.MarketcapBubble`, `#marketcap-bubble` | GAS `?bubble=1` |
 | `home-widgets.js` | 691 | 홈 카드 8개 순서/숨김 관리(드래그앤드롭) | `window.HomeDashboardWidgets.init`, `.home-widget-grid` | GAS(`?market=0`), VM WS |

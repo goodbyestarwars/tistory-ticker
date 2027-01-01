@@ -1,20 +1,17 @@
 /**
  * 글 내 티커 자동 툴팁 (1단계 MVP)
- * 본문의 $삼성전자, $005930 같은 표기를 감지해 등락 뱃지 + 호버/탭 툴팁을 붙인다.
- * 의존성 없음 (vanilla JS). GAS 프록시 → 네이버 금융 polling API 중계 패턴 사용.
+ * 본문의 $삼성전자, $005930 같은 표기를 감지해 로고+이름 뱃지 + 호버/탭 툴팁을 붙인다.
+ * 의존성 없음 (vanilla JS). 종목명 사전(data/krx_map.js)만 쓰고 시세는 요청하지 않는다.
  */
 (function (global) {
   'use strict';
 
-  var GAS_TICKER_URL = 'https://goodbyestar.cloud/gas';
   var KRX_MAP_JS = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'data/krx_map.js';
   var krxMapPromise = null;
 
   // .post-single-body: 퍼머링크(글 상세) 본문, .post-excerpt: 메인/목록 화면 요약
   var CONTENT_SELECTORS = ['.post-single-body', '.post-excerpt', '.entry-content', '.article_view'];
   var TICKER_REGEX = /\$([가-힣A-Za-z0-9]{1,20})/g;
-  var FETCH_TIMEOUT_MS = 3000;
-  var SESSION_CACHE_TTL_MS = 5 * 60 * 1000;
   var HOVER_DELAY_MS = 200;
   var NAVER_ITEM_URL = 'https://finance.naver.com/item/main.naver?code=';
   var STOCK_ICON_BASE = ((typeof NineAsset !== 'undefined' && NineAsset.base) || 'https://goodbyestarwars.github.io/tistory-ticker/') + 'img/stock-icons/';
@@ -56,32 +53,6 @@
     return krxMapPromise;
   }
 
-  function fetchTickerData(codes) {
-    return global.NineAPI.domesticQuotes(codes, {timeoutMs:FETCH_TIMEOUT_MS});
-  }
-
-  // ---- sessionStorage 캐시 (5분) ----
-
-  function getCached(code) {
-    try {
-      var raw = sessionStorage.getItem('ticker_cache_' + code);
-      if (!raw) return null;
-      var obj = JSON.parse(raw);
-      if (!obj || (Date.now() - obj.ts) > SESSION_CACHE_TTL_MS) return null;
-      return obj.data;
-    } catch (err) {
-      return null;
-    }
-  }
-
-  function setCached(code, data) {
-    try {
-      sessionStorage.setItem('ticker_cache_' + code, JSON.stringify({ ts: Date.now(), data: data }));
-    } catch (err) {
-      // sessionStorage quota/불가 환경 - 무시
-    }
-  }
-
   // ---- 본문 파싱 ----
 
   // 메인/목록 화면에는 카드마다 .post-excerpt가 여러 개 있을 수 있으므로
@@ -115,6 +86,20 @@
     return null;
   }
 
+  // '$삼성전자와'처럼 이름 뒤에 조사가 붙으면 조사를 뗀 이름으로 찾는다(조사는 글자로 남긴다).
+  // 사전에 그대로 있는 이름이 항상 먼저다.
+  var PARTICLE = /^(?:은|는|이|가|을|를|과|와|의|도|만|로|으로|에|에서|에게|에는|엔|보다|처럼|부터|까지|마저|조차|뿐|나|이나|라|이라|란|이란|며|이며|고|이고|든|이든|랑|이랑)(?:은|는|도|만|의|이|가|을|를)?$/;
+  function resolveName(text) {
+    var code = resolveCode(text);
+    if (code) return { name: text, code: code };
+    for (var cut = text.length - 1; cut > 0 && text.length - cut <= 4; cut--) {
+      if (!PARTICLE.test(text.slice(cut))) continue;
+      code = resolveCode(text.slice(0, cut));
+      if (code) return { name: text.slice(0, cut), code: code };
+    }
+    return null;
+  }
+
   // root 내 텍스트 노드를 순회하며 { node, items:[{start,end,raw,code}] } 목록을 만든다.
   // (pre/code/a 내부는 건드리지 않음)
   function collectMatches(root) {
@@ -132,16 +117,15 @@
       while ((m = re.exec(text))) {
         // 띄어쓰기가 든 종목명($LS ELECTRIC, $CJ ENM, $JYP Ent.)은 뒤 낱말을 붙인 이름이 사전에 있으면
         // 그 긴 이름을 쓴다. 'LS'만 잡아 LS(지주)로 바뀌고 'ELECTRIC'이 떨어져 남던 문제(2026-12-02, 1312번 글).
-        var raw = m[1], end = m.index + m[0].length, code = resolveCode(raw);
+        var found = resolveName(m[1]), raw = found ? found.name : m[1], end = m.index + 1 + raw.length;
         for (var k = 0; k < 2; k++) {
           var next = /^ ([가-힣A-Za-z0-9&.]{1,20})(?![가-힣A-Za-z0-9&])/.exec(text.slice(end));
-          if (!next) break;
-          var longer = resolveCode(raw + ' ' + next[1]);
-          if (!longer) break;
-          raw = raw + ' ' + next[1]; end += next[0].length; code = longer;
+          var longer = next && resolveName(raw + ' ' + next[1]);
+          if (!longer || longer.name.length <= raw.length + 1) break;
+          found = longer; raw = longer.name; end = m.index + 1 + raw.length;
         }
-        if (!code) continue; // 매핑에 없는 종목명 -> 원문 유지, 스킵
-        items.push({ start: m.index, end: end, raw: raw, code: code });
+        if (!found) continue; // 매핑에 없는 종목명 -> 원문 유지, 스킵
+        items.push({ start: m.index, end: end, raw: raw, code: found.code });
         re.lastIndex = end;
       }
       if (items.length) matches.push({ node: node, items: items });
@@ -167,7 +151,7 @@
         if (data) {
           frag.appendChild(createBadge(data));
         } else {
-          // GAS 응답에 없던 종목(실패/미발견) -> 원문 그대로
+          // 종목명 사전에 없는 코드 -> 원문 그대로
           frag.appendChild(document.createTextNode(text.slice(item.start, item.end)));
         }
         cursor = item.end;
@@ -360,66 +344,41 @@
 
   // ---- 초기화 ----
 
+  // 이름과 코드는 공개 종목명 사전(krx_map.js)에서만 얻는다. 시세는 요청하지 않는다.
+  function namesByCode(rootMatches) {
+    var dataMap = {};
+    rootMatches.forEach(function (rm) {
+      rm.matches.forEach(function (entry) {
+        entry.items.forEach(function (item) {
+          if (dataMap[item.code]) return;
+          var name = item.raw === item.code
+            ? Object.keys(state.krxMap).filter(function (key) { return state.krxMap[key] === item.code; })[0]
+            : item.raw;
+          if (name) dataMap[item.code] = { code: item.code, name: name };
+        });
+      });
+    });
+    return dataMap;
+  }
+
   function init() {
-    var roots = findContentRoots();
+    var roots = findContentRoots().filter(function (root) { return root.textContent.indexOf('$') !== -1; });
     if (!roots.length) return;
 
     TickerTooltip.loadKrxMap().then(function (map) {
       state.krxMap = map || {};
-
       var rootMatches = roots.map(function (root) {
         return { root: root, matches: collectMatches(root) };
       });
-      var matches = rootMatches.reduce(function (acc, rm) {
-        return acc.concat(rm.matches);
-      }, []);
-      if (!matches.length) return;
-
-      var uniqueCodes = [];
-      matches.forEach(function (entry) {
-        entry.items.forEach(function (item) {
-          if (uniqueCodes.indexOf(item.code) === -1) uniqueCodes.push(item.code);
-        });
-      });
-
-      var dataMap = {};
-      var codesToFetch = [];
-      uniqueCodes.forEach(function (code) {
-        var cached = getCached(code);
-        if (cached) dataMap[code] = cached;
-        else codesToFetch.push(code);
-      });
-
-      if (!codesToFetch.length) {
-        applyReplacements(matches, dataMap);
-        renderMentionedBoxes(rootMatches, dataMap);
-        return;
-      }
-
-      TickerTooltip.fetchTickerData(codesToFetch)
-        .then(function (list) {
-          (list || []).forEach(function (item) {
-            if (!item || !item.code) return;
-            dataMap[item.code] = item;
-            setCached(item.code, item);
-          });
-          applyReplacements(matches, dataMap);
-          renderMentionedBoxes(rootMatches, dataMap);
-        })
-        .catch(function (err) {
-          logError('[ticker-tooltip] 시세 조회 실패', err);
-          // 실패해도 캐시로 확보된 종목만 반영, 나머지는 원문 유지
-          applyReplacements(matches, dataMap);
-          renderMentionedBoxes(rootMatches, dataMap);
-        });
-    });
+      var dataMap = namesByCode(rootMatches);
+      rootMatches.forEach(function (rm) { applyReplacements(rm.matches, dataMap); });
+      renderMentionedBoxes(rootMatches, dataMap);
+    }).catch(function (err) { logError('[ticker-tooltip] 종목명 사전을 불러오지 못함', err); });
   }
 
   var TickerTooltip = {
     init: init,
-    loadKrxMap: loadKrxMap,
-    fetchTickerData: fetchTickerData,
-    config: { GAS_TICKER_URL: GAS_TICKER_URL }
+    loadKrxMap: loadKrxMap
   };
   global.TickerTooltip = TickerTooltip;
 
@@ -427,20 +386,11 @@
   // 파싱하고 GAS 시세까지 불러서 첫 페인트와 경쟁했다(라이브 측정: krx_map 1326~1934ms,
   // wics-map 1939~2145ms, FCP 2400ms - 이 두 파싱이 끝나자마자 페인트됨).
   // 본문 종목 배지는 글 내용 "장식"이라 첫 화면 필수가 아니므로 load 이후 유휴 시간으로
-  // 미룬다. 최종 결과는 같고 실행 순서만 바뀐다(배지 표시는 체감상 그대로 - 어차피
-  // krx_map + GAS 시세를 기다려야 나온다).
-  /* 화면 접근 정책(2026-11-11): 본문 종목 배지는 종목 시세(/domestic-quotes, 관리자 전용)를 쓰므로 서버가 확인한
-     관리자에게만 시작한다. 비회원·일반 회원 화면에서는 시세 요청 자체를 보내지 않는다(기존 NineAccess.whenAdmin 재사용).
-     게이트가 아직 로드 중이면 로드를 기다리고, 게이트가 없는 구형 스킨에서만 기존처럼 바로 시작한다. */
-  function initForAdmin() {
-    if (global.NineAccess) { global.NineAccess.whenAdmin(init); return; }
-    var tag = document.getElementById('nine-access-gate-js');
-    if (!tag) { init(); return; }
-    tag.addEventListener('load', function () { if (global.NineAccess) global.NineAccess.whenAdmin(init); }, { once: true });
-  }
+  // 미룬다. 최종 결과는 같고 실행 순서만 바뀐다.
+  /* 이름·로고만 쓰고 시세(/domestic-quotes, 관리자 전용)를 부르지 않으므로 모든 방문자에게 똑같이 표시한다(2027-01-01). */
   function bootWhenIdle() {
-    if (typeof global.requestIdleCallback === 'function') global.requestIdleCallback(function () { initForAdmin(); }, { timeout: 2000 });
-    else global.setTimeout(initForAdmin, 200);
+    if (typeof global.requestIdleCallback === 'function') global.requestIdleCallback(function () { init(); }, { timeout: 2000 });
+    else global.setTimeout(init, 200);
   }
   if (document.readyState === 'complete') bootWhenIdle();
   else global.addEventListener('load', bootWhenIdle, { once: true });
