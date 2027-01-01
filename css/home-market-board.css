@@ -1347,7 +1347,9 @@ body#tt-body-index .home-editorial-page #homeRealtimeBoard table[data-col-sizes]
 #homeRealtimeBoard .col-size-handle { position: absolute; top: 0; bottom: 0; right: 0; width: 9px; cursor: col-resize; touch-action: none; user-select: none; }
 #homeRealtimeBoard .col-size-handle::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 3px; background: currentColor; opacity: 0; }
 #homeRealtimeBoard .col-size-handle:is(:hover, :focus-visible, .is-dragging)::after { opacity: .7; }
-@media (max-width: 720px) { #homeRealtimeBoard .col-size-handle { display: none; } }
+#homeRealtimeBoard .hrt-cols-reset { min-height: 0; padding: 2px 4px; border: 0; background: none; font: 500 12px/1 var(--font-ui); cursor: pointer; white-space: nowrap; }
+#homeRealtimeBoard .hrt-cols-reset[hidden] { display: none; }
+@media (max-width: 720px) { #homeRealtimeBoard :is(.col-size-handle, .hrt-cols-reset) { display: none; } }
 body#tt-body-index .home-editorial-page #homeRealtimeBoard .hrt-sort { display: inline; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; white-space: nowrap; cursor: pointer; }
 .hrt-sort::after { content: '↕'; margin-left: 3px; opacity: .35; }
 th[aria-sort="descending"] > .hrt-sort::after { content: '▼'; opacity: 1; }

@@ -86,6 +86,21 @@
    * 경계를 두 번 누르면 그 칸이 기본 너비로 돌아간다. 칸 구성이 같은 표끼리 너비를 함께 쓰고 브라우저(storageKey)에 저장한다.
    * 제목 줄을 다시 그린 뒤에는 같은 인자로 다시 부르면 된다. 칸이 몇 개만 보이는 휴대폰 폭에서는 쓰지 않는다. */
   var COLUMN_MIN=44,columnTables=0,wideScreen=global.matchMedia?global.matchMedia('(min-width: 721px)'):null;
+  // 이 이름으로 저장한 칸 너비가 하나라도 있는지. 바뀔 때마다 window에 'column-sizes-change'를 알린다.
+  function hasColumnSizes(storageKey){
+    try{return Object.keys(JSON.parse(global.localStorage.getItem(storageKey))||{}).length>0;}catch(error){return false;}
+  }
+  function columnsChanged(storageKey){
+    if(global.dispatchEvent&&global.CustomEvent)global.dispatchEvent(new global.CustomEvent('column-sizes-change',{detail:storageKey}));
+  }
+  // 같은 이름을 쓰는 표의 칸 너비를 모두 기본값으로(지금 안 보이는 표의 저장값 포함).
+  function resetColumns(storageKey){
+    try{global.localStorage.removeItem(storageKey);}catch(error){/* 저장소를 못 쓰면 지울 값도 없다 */}
+    Array.prototype.forEach.call(document.querySelectorAll('table[data-col-sizes]'),function(table){
+      if(table._columnKey===storageKey)table._applyColumnSizes();
+    });
+    columnsChanged(storageKey);
+  }
   function resizableColumns(table,storageKey) {
     var row=table&&table.tHead&&table.tHead.rows[0];
     if(!row)return;
@@ -97,6 +112,7 @@
       var all=readAll();
       if(sizes)all[signature]=sizes.map(function(size){return [Math.ceil(size[0]),size[1]];});else delete all[signature];
       try{global.localStorage.setItem(storageKey,JSON.stringify(all));}catch(error){/* 저장 못 해도 이번 화면에는 적용된다 */}
+      columnsChanged(storageKey);
     }
     function saved(){
       var sizes=readAll()[signature];
@@ -168,6 +184,7 @@
       });
       cell.appendChild(handle);
     });
+    table._columnKey=storageKey;
     table._applyColumnSizes=function(){apply(saved());};
     if(wideScreen&&wideScreen.addEventListener&&!table._columnSizeWatch){
       table._columnSizeWatch=function(){if(document.contains(table))table._applyColumnSizes();else wideScreen.removeEventListener('change',table._columnSizeWatch);};
@@ -175,5 +192,5 @@
     }
     table._applyColumnSizes();
   }
-  global.SiteInteractions={carousel:carousel,isExcluded:isExcluded,resizableColumns:resizableColumns};
+  global.SiteInteractions={carousel:carousel,isExcluded:isExcluded,resizableColumns:resizableColumns,resetColumns:resetColumns,hasColumnSizes:hasColumnSizes};
 })(window);

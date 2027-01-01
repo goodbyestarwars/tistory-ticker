@@ -675,13 +675,31 @@
     }).join('');
   }
 
-  // 칸 너비 조절(공통 js/site-interactions.js). 제목 줄을 새로 그릴 때마다 손잡이를 다시 붙인다.
+  // 칸 너비 조절(공통 js/site-interactions.js). 외국계 매매·VI 표(js/home-trade-feeds.js)도 같은 이름으로 저장한다.
+  var COLUMN_KEY = 'home-board-cols';
+  function withColumns(run) {
+    if (!(global.SiteInteractionsReady || global.SiteInteractions)) return;
+    (global.SiteInteractionsReady || Promise.resolve(global.SiteInteractions)).then(function (module) {
+      if (module && module.resizableColumns) run(module);
+    }).catch(function () { /* 너비 조절만 빠진다 */ });
+  }
+
+  // 제목 줄을 새로 그릴 때마다 손잡이를 다시 붙인다.
   function sizeColumns() {
     var table = state.mount && state.mount.querySelector('.hrt-table-wrap table');
-    if (!table || !(global.SiteInteractionsReady || global.SiteInteractions)) return;
-    (global.SiteInteractionsReady || Promise.resolve(global.SiteInteractions)).then(function (module) {
-      if (module && module.resizableColumns && document.contains(table)) module.resizableColumns(table, 'home-board-cols');
-    }).catch(function () { /* 너비 조절만 빠진다 */ });
+    if (!table) return;
+    withColumns(function (module) {
+      if (document.contains(table)) module.resizableColumns(table, COLUMN_KEY);
+      updateColumnReset();
+    });
+  }
+
+  // [너비 초기화]는 직접 바꾼 칸이 있을 때만 보인다.
+  function updateColumnReset() {
+    withColumns(function (module) {
+      var button = state.mount && state.mount.querySelector('[data-hrt-cols-reset]');
+      if (button) button.hidden = !(module.hasColumnSizes && module.hasColumnSizes(COLUMN_KEY));
+    });
   }
 
   function renderTableHead() {
@@ -718,7 +736,8 @@
     if (widgetActions) widgetActions.remove();
     mount.setAttribute('data-hrt-active', state.active);
     state.rendered = false; // 새 껍데기는 첫 그림을 다시 그려야 한다
-    mount.innerHTML = '<div class="hrt-head"><div><strong>실시간 종목판</strong><span data-hrt-session></span></div>'
+    mount.innerHTML = '<div class="hrt-head"><div><strong>실시간 종목판</strong><span data-hrt-session></span>'
+      + '<button type="button" class="ui-btn-text hrt-cols-reset" data-hrt-cols-reset title="종목판 모든 탭의 칸 너비를 처음 크기로" hidden>너비 초기화</button></div>'
       + '<div class="hrt-head-actions"><button type="button" class="hrt-etf-toggle" data-hrt-etf-toggle aria-pressed="false">ETF·ETN 제외</button>'
       + '<small data-hrt-updated>시세 확인 중 · <span data-hrt-connection>실시간 연결 중</span></small></div></div>'
       + '<div class="hrt-tabs" role="tablist" aria-label="실시간 종목 정렬">'
@@ -1271,6 +1290,10 @@
     mount.setAttribute('data-hrt-ready', '1');
     buildShell(mount);
     mount.addEventListener('click', function (event) {
+      if (event.target.closest && event.target.closest('[data-hrt-cols-reset]')) {
+        withColumns(function (module) { module.resetColumns(COLUMN_KEY); });
+        return;
+      }
       var etfToggle = event.target.closest ? event.target.closest('[data-hrt-etf-toggle]') : null;
       if (etfToggle) {
         state.includeEtf = !state.includeEtf;
@@ -1298,6 +1321,7 @@
       renderRows();
     });
     // 홈 탭에서 이 섹션이 다시 활성이 되면, 비활성 동안 쌓인 값으로 한 번 다시 그린다(새 구독·폴링 없음).
+    global.addEventListener('column-sizes-change', updateColumnReset);
     global.addEventListener('home-mtab-activate', function (event) {
       var group = event && event.detail && event.detail.group;
       if (group === 'stocks' && state.data && state.dirty) renderRows();

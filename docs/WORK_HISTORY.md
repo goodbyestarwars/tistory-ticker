@@ -1,3 +1,8 @@
+## 2027-01-01 실시간 종목판 [너비 초기화] 버튼
+- 목적: 사용자 요청("버튼 만들어줘"). 넓힌 표 칸을 한 번에 기본 너비로.
+- 변경: `js/site-interactions.js`(공통 `resetColumns`·`hasColumnSizes`), `js/home-realtime-table.js`, `css/home-market-board.css`. 제목 옆에 두고 바꾼 칸이 있을 때만 표시, 종목판 모든 탭(외국계 매매·VI 포함)에 적용. 휴대폰 폭에서는 숨김.
+- 검증: `test/test_site_interactions.js`에 시험 추가, 운영 화면에 새 코드를 끼워 확인. 배포: master → Pages.
+
 ## 2027-01-01 이야기 시리즈 표·그래프 색 통일
 - 목적: 사용자 지시. 표 왼쪽 정렬·검은 글자, 청록 제거, 막대 회색(강조만 검정), 단독 그래프는 검은 선.
 - `js/skin-main.js` `NineStoryCharts` 추가(글에 박힌 색을 화면에서만 바꿈), `css/briefing-post.css`, `css/learn-cards.css`. 글 작성 양식·스킬·UI 가이드에 규칙 저장.
