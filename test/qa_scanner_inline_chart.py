@@ -102,7 +102,7 @@ async def main():
                     assert row_height<(150 if width>500 else 250),row_height  # 모바일: 모양 선정 안내 줄(shape-context) 포함
                     assert await evaluate('document.querySelectorAll("#psDetail").length')==1
                     assert await evaluate('document.querySelectorAll("[data-ps-draw]").length')==0,'drawing tools were removed'
-                    assert await evaluate('document.querySelectorAll("[data-ps-ma]").length')==4
+                    assert await evaluate('document.querySelectorAll("[data-ps-ma]").length')==5   # 5·20·60·112·224일선
                     assert '패턴별 근거' in await evaluate('document.querySelector(".ps-detail-evidence").innerText')
                     assert not await evaluate('document.querySelector("[data-ps-chart-next]").disabled'),'stock navigation must stay available'
                     await evaluate('document.querySelector("[data-ps-ma=\\"5\\"]").click()')
