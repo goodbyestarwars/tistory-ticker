@@ -294,6 +294,8 @@ html.dark .dmi-fund-card:nth-child(3n + 3) {
 .dmi-section-collapse:hover { border-color: var(--nc-ink, #273332); }
 .dmi-funds-section .dmi-subheading { align-items: center; }
 .dmi-funds-section.dmi-collapsed .dmi-funds-body { display: none; }
+/* 투자자 수급 01·02·03도 접으면 제목과 설명만 남긴다. */
+#domestic-investor-flow .mi-block.dmi-collapsed > :not(.mi-block-head, .mi-block-desc) { display: none; }
 
 /* 차트 패널의 네모 외곽선과 코스피·코스닥 사이 세로선을 제거한다.
    공통 style.css의 카드 규칙이 이미 캐시된 운영 스킨에 남아 있어도 이 페이지

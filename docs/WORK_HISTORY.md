@@ -1,3 +1,8 @@
+## 2027-01-01 국내 투자자 수급: 02 시장 거래대금 분리, 번호 박스 [숨기기] 버튼
+- 목적: 사용자 요청. 국내시장지표처럼 투자자 수급의 번호 박스도 접을 수 있게. 01 투자자별 매매동향 · 02 시장 거래대금 · 03 종목별 순매수·순매도 상위.
+- 변경: `js/domestic-market-indicators.js`(증시자금 버튼 동작을 공통 함수로 빼서 함께 사용), `js/investor-flow.js`(거래대금을 02 자리에 그리고 기간을 따로 고름), `css/domestic-market-indicators.css`. 접은 상태는 박스별로 브라우저에 저장.
+- 검증: `test/test_dmi_section_collapse.js` 추가, 운영 화면에 새 코드를 끼워 PC·모바일 확인. 배포: master → Pages.
+
 ## 2027-01-01 실시간 종목판 [너비 초기화] 버튼
 - 목적: 사용자 요청("버튼 만들어줘"). 넓힌 표 칸을 한 번에 기본 너비로.
 - 변경: `js/site-interactions.js`(공통 `resetColumns`·`hasColumnSizes`), `js/home-realtime-table.js`, `css/home-market-board.css`. 제목 옆에 두고 바꾼 칸이 있을 때만 표시, 종목판 모든 탭(외국계 매매·VI 포함)에 적용. 휴대폰 폭에서는 숨김.
