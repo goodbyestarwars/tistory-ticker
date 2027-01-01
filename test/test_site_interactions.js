@@ -68,14 +68,16 @@ function columnFixture({wide=true,store={}}={}) {
   const cells=['stock','price','amount'].map((name,i)=>{const cell=new Node();cell.attrs['data-field']=name;cell.textContent=name;cell.getBoundingClientRect=()=>({width:widths[i]});return cell;});
   const table=new Node();table.parentNode=new Node();table.tHead={rows:[{cells}]};table.offsetWidth=470;table.getBoundingClientRect=()=>({width:470});
   f.document.createElement=()=>new Node();f.document.contains=()=>true;
-  f.window.localStorage={getItem:k=>store[k]===undefined?null:store[k],setItem:(k,v)=>{store[k]=v;}};
+  f.window.localStorage={getItem:k=>store[k]===undefined?null:store[k],setItem:(k,v)=>{store[k]=v;},removeItem:k=>{delete store[k];}};
+  f.document.querySelectorAll=()=>[table];
+  const changes=[];f.window.CustomEvent=class{constructor(type,init){this.type=type;this.detail=init.detail;}};f.window.dispatchEvent=e=>changes.push(e.type+':'+e.detail);
   f.window.matchMedia=q=>Object.assign(new f.Target(),{matches:q.includes('min-width')?wide:true});
   delete f.window.SiteInteractions;vm.runInContext(source,f.context);
   const use=()=>f.window.SiteInteractions.resizableColumns(table,'cols');use();
   const css=()=>table.parentNode.children.map(c=>c.textContent).join('');
   // 칸별 [너비, 잘림 여부]
   const sizes=()=>{const found=[...css().matchAll(/nth-child\((\d)\)[^{]*\{min-width:(\d+)px([^}]*)\}/g)].map(m=>[+m[2],m[3].includes('max-width:'+m[2]+'px')]);return found.length?found:null;};
-  return {cells,table,store,use,sizes,handle:i=>cells[i].querySelector()};
+  return {cells,table,store,use,sizes,changes,api:()=>f.window.SiteInteractions,handle:i=>cells[i].querySelector()};
 }
 test('dragging a column border fixes only that column, saves it, and double-click restores defaults',()=>{
   const f=columnFixture(),after=[[300,false],[120,true],[90,false]];assert.equal(f.sizes(),null);
@@ -88,6 +90,14 @@ test('dragging a column border fixes only that column, saves it, and double-clic
   f.handle(2).fire('pointerdown',{clientX:100});f.handle(2).fire('pointermove',{clientX:110});f.handle(2).fire('pointerup');
   f.handle(1).fire('dblclick');assert.deepEqual(f.sizes(),[[300,false],[0,false],[100,true]]);
   f.handle(2).fire('dblclick');assert.equal(f.sizes(),null);assert.equal(f.store.cols,'{}');
+});
+test('one reset restores every table sharing the key and leaves other keys alone',()=>{
+  const f=columnFixture({store:{other:'{"a":1}'}}),api=f.api();assert.equal(api.hasColumnSizes('cols'),false);
+  f.handle(1).fire('pointerdown',{clientX:100});f.handle(1).fire('pointermove',{clientX:140});f.handle(1).fire('pointerup');
+  assert.equal(api.hasColumnSizes('cols'),true);assert.deepEqual(f.changes,['column-sizes-change:cols']);
+  api.resetColumns('other');assert.notEqual(f.sizes(),null);
+  f.store.cols=JSON.stringify({...JSON.parse(f.store.cols),'another|tab':[[90,1],[80,0]]});
+  api.resetColumns('cols');assert.equal(f.sizes(),null);assert.equal(f.store.cols,undefined);assert.equal(api.hasColumnSizes('cols'),false);
 });
 test('columns keep a minimum width, ignore broken storage, and stay default on phones',()=>{
   const f=columnFixture();f.handle(1).fire('pointerdown',{clientX:500});f.handle(1).fire('pointermove',{clientX:0});f.handle(1).fire('pointerup');
