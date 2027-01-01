@@ -378,6 +378,50 @@
   font-weight: 700;
   text-align: center;
 }
+/* ---- 투자자별 일별 매매 1년치(js/investor-daily.js, 2027-01-01) ----
+   줄 높이를 고정해 머리글·누적 아래에 10거래일(2주)이 보이고 나머지는 표 안에서 스크롤한다. */
+#foreign-flow .ffi { --ffi-row: 33px; --ffi-head: var(--nc-panel, #FAF8F3); --ffi-bg: var(--nc-card, #FFFFFF); --ffi-alt: var(--table-even, #F3F3F3); --ffi-line: var(--ui-rule, #ECE8E1); --ui-table-cell-border: 1px; margin: 12px 0 18px; }
+html.dark #foreign-flow .ffi { --ffi-head: var(--dk-inner); --ffi-bg: var(--dk-card); --ffi-alt: var(--table-even, #202123); --ffi-line: var(--dk-line); }
+#foreign-flow .ffi-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 8px; }
+#foreign-flow .ffi-seg { display: inline-flex; border: 1px solid var(--ffi-line); border-radius: 4px; overflow: hidden; }
+#foreign-flow .ffi-seg button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 0; background: var(--ffi-bg); color: var(--nc-sub, #656A75); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+#foreign-flow .ffi-seg button + button { border-left: 1px solid var(--ffi-line); }
+#foreign-flow .ffi-seg button[aria-pressed="true"] { background: var(--ui-ink, #1C2827); color: var(--ui-surface, #FFFFFF); }
+html.dark #foreign-flow .ffi-seg button[aria-pressed="true"] { background: var(--dk-active); }
+#foreign-flow .ffi-label, #foreign-flow .ffi-unit, #foreign-flow .ffi-note { color: var(--nc-sub, #656A75); font-size: 13px; }
+#foreign-flow .ffi-note { margin: 8px 0 0; }
+#foreign-flow .ffi-dates { display: inline-flex; align-items: center; gap: 6px; }
+#foreign-flow .ffi-dates input { min-height: 34px; padding: 0 6px; border: 1px solid var(--ffi-line); border-radius: 4px; background: var(--ffi-bg); color: inherit; font: inherit; font-size: 14px; }
+html.dark #foreign-flow .ffi-dates input { color-scheme: dark; }
+#foreign-flow .ffi-scroll { max-height: calc(var(--ffi-row) * 12 + 14px); overflow: auto; border: 1px solid var(--ffi-line); background: var(--ffi-bg); overscroll-behavior-x: contain; }
+#foreign-flow .ffi-table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+#foreign-flow .ffi-table :is(th, td) { box-sizing: border-box; height: var(--ffi-row); padding: 0 7px; border: 0 solid var(--ffi-line); background: var(--ffi-bg); font-size: 13px; line-height: 1.2; text-align: right; white-space: nowrap; }
+#foreign-flow .ffi-table tbody tr.ffi-alt > :is(th, td) { background: var(--ffi-alt); }
+/* 다크는 공통 규칙이 칸 바탕을 --dk-card로 칠한다 - 주 단위 음영 줄만 그 값을 바꾼다 */
+html.dark #foreign-flow .ffi-table tbody tr.ffi-alt { --dk-card: color-mix(in srgb, #FFFFFF 7%, #1A1B1D); }
+#foreign-flow .ffi-table tbody tr:hover > :is(th, td) { background: var(--nc-hover, #F6F3EC); }
+html.dark #foreign-flow .ffi-table tbody tr:hover > :is(th, td) { background: var(--dk-hover); }
+#foreign-flow .ffi-table tbody th { position: sticky; left: 0; z-index: 1; font-weight: 500; text-align: center; }
+#foreign-flow .ffi-table tbody th i { font-style: normal; }
+#foreign-flow .ffi-table thead :is(th, td) { position: sticky; top: 0; z-index: 2; background: var(--ffi-head); font-weight: 700; }
+#foreign-flow .ffi-table thead tr:first-child th { text-align: center; }
+#foreign-flow .ffi-table thead tr.ffi-total > :is(th, td) { top: var(--ffi-row); }
+#foreign-flow .ffi-table thead tr > th:first-child { left: 0; z-index: 3; }
+#foreign-flow .ffi-table thead tr.ffi-total > th,
+#foreign-flow .ffi-table thead tr.ffi-total > td[colspan] { text-align: center; }
+#foreign-flow .ffi-table thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* 머리글 바탕은 공통 규칙(ui-system.css)이 --ui-table-head-surface로 칠하므로 그 값만 바꾼다 */
+#foreign-flow .ffi-table thead .ffi-h-ind { --ui-table-head-surface: color-mix(in srgb, #2E9E5B 14%, var(--ffi-head)); }
+#foreign-flow .ffi-table thead .ffi-h-foreign { --ui-table-head-surface: color-mix(in srgb, #D9A400 18%, var(--ffi-head)); }
+#foreign-flow .ffi-table thead .ffi-h-inst { --ui-table-head-surface: color-mix(in srgb, #2F6FDE 14%, var(--ffi-head)); }
+#foreign-flow .ffi-table .ff-buy { color: var(--num-up); }
+#foreign-flow .ffi-table .ff-sell { color: var(--num-down); }
+@media (max-width: 768px) {
+  #foreign-flow .ffi-seg { max-width: 100%; overflow-x: auto; }
+  #foreign-flow .ffi-seg button { min-height: 40px; }
+  #foreign-flow .ffi-range .ffi-seg button { padding: 0 6px; font-size: 13px; }
+  #foreign-flow .ffi-dates input { min-height: 40px; font-size: 16px; }
+}
 #foreign-flow .ff-buy { color: var(--num-up); }
 #foreign-flow .ff-sell { color: var(--num-down); }
 #foreign-flow .ff-flat { color: var(--nc-sub, #656A75); }

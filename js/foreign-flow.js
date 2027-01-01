@@ -2690,7 +2690,7 @@
     wireChartHover(box.querySelector('.ff-chart-net'), data.daily, 'net');
     wireChartHover(box.querySelector('.ff-chart-ratio'), data.daily, 'ratio');
     wireFlowPeriod(box, data.code, data.name);
-    wireViewTabs(box, data.code, data.name, chartData, aptCurrentPrice);
+    wireViewTabs(box, data.code, data.name, chartData, aptCurrentPrice, data);
     wireMovingAverageToggle(box);
     wireIchimokuToggle(box, chartData);
     wireVolumeProfileToggle(box, chartData);
@@ -2966,7 +2966,7 @@
       + '</div>';
   }
 
-  function wireViewTabs(box, code, name, chartData, currentPrice) {
+  function wireViewTabs(box, code, name, chartData, currentPrice, flowData) {
     var tabs = box.querySelectorAll('.ff-view-tab');
     var flowBox = box.querySelector('#ffViewFlow');
     var aptBox = box.querySelector('#ffViewApt');
@@ -2986,6 +2986,7 @@
         if (view === 'flow' && flowBox && !flowBox.dataset.brokerLoaded) {
           flowBox.dataset.brokerLoaded = '1';
           loadBrokerFlow_(flowBox, code);
+          loadInvestorDaily_(flowBox, code, flowData);
         }
         if (aptBox) aptBox.hidden = view !== 'apt';
         if (chartBox) chartBox.hidden = view !== 'chart';
@@ -5260,11 +5261,31 @@
       + '<span class="ff-badge ' + toneBadgeCls + '">' + tone.label + '</span>'
       + '<span class="ff-extra-interp-text">' + escapeHtml(flowInterpText(data)) + '</span>'
       + '</div>'
-      + buildRollingTable(data)
+      + '<div class="ffi" data-ff-investor-daily><p class="ffi-note">투자자별 일별 매매를 불러오는 중입니다.</p></div>'
       + buildFlowPeriodButtons(data.daily.length)
       + buildFlowChartsWrap(data.daily)
-      + '<div class="ff-footnote">※ 추정대금은 순매매량 × 당일 종가로 계산한 <b>추정치</b>이며 실제 거래대금과 다를 수 있습니다.</div>'
       + '</div>';
+  }
+
+  // ---- 투자자별 일별 매매 1년치(키움 [0796] 구성, 2027-01-01) ----
+  // 표는 js/investor-daily.js가 그린다. 자료나 파일을 못 받으면 예전 합산 표(종가로 계산한 추정대금)를 대신 보여 준다.
+  var INVESTOR_DAILY_URL = CHART_BASE + 'js/investor-daily.js?v=20270101-year';
+  function loadInvestorDaily_(box, code, data) {
+    var mount = box.querySelector('[data-ff-investor-daily]');
+    if (!mount) return;
+    function ready() {
+      if (global.NineInvestorDaily) return Promise.resolve();
+      return new Promise(function (resolve, reject) {
+        var tag = document.createElement('script');
+        tag.src = INVESTOR_DAILY_URL;
+        tag.onload = resolve; tag.onerror = reject;
+        document.head.appendChild(tag);
+      });
+    }
+    ready().then(function () { return global.NineInvestorDaily.mount(mount, code); }).catch(function () {
+      mount.innerHTML = buildRollingTable(data)
+        + '<div class="ff-footnote">투자자별 일별 자료를 받지 못해 합산 표를 보여 줍니다. 추정대금은 순매매량 × 당일 종가로 계산한 <b>추정치</b>입니다.</div>';
+    });
   }
 
   // 기간 버튼 클릭 시 /foreign-flow?days=를 다시 불러 순매매량/보유율 차트만 교체한다

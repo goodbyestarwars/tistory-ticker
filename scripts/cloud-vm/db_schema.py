@@ -183,6 +183,14 @@ CREATE TABLE IF NOT EXISTS kis_flow_cache (
     PRIMARY KEY (code, target_days)
 );
 
+-- 2027-01-01: 종목분석 투자자별 일별 표(investor_daily.py). 조회된 종목만 최근 252거래일 확정 행을 한 줄로 저장한다.
+CREATE TABLE IF NOT EXISTS kis_investor_daily (
+    code TEXT PRIMARY KEY,
+    updated_at TEXT,
+    complete INTEGER NOT NULL DEFAULT 0,
+    rows_json TEXT NOT NULL
+);
+
 -- 2026-08-23: 평균 투자의견(invest_opinion.py, KIS 종목투자의견)을 종목분석 페이지에서는
 -- 온디맨드 라이브 호출(VM 메모리 캐시)로 쓰지만, 차트검색/전략검색처럼 한 번에 수십 종목을
 -- 나열하는 페이지에서 행마다 라이브 호출하면 너무 느려서(사용자 확인) 하루 1회 배치로
