@@ -49,7 +49,7 @@
   // 근거선·표시의 빨강·파랑은 관리자 '색상 설정'의 상승·하락 색이다(NineUI.chartTone).
   function tone(key) { return global.NineUI.chartTone(key); }
   // 실시간 시세 차트와 같은 가격 이동평균선 규격.
-  var MA_COLORS = { ma5: '#d24f45', ma20: '#1261c4', ma60: '#0ca678' };
+  var MA_COLORS = { ma5: '#d24f45', ma20: '#1261c4', ma60: '#0ca678', ma112: '#7048e8' };
   var MA240_COLOR = '#8b5cf6';
 
   function ma224Color() {
@@ -61,6 +61,7 @@
       { key: 'ma5', period: 5, label: '5일선', color: MA_COLORS.ma5 },
       { key: 'ma20', period: 20, label: '20일선', color: MA_COLORS.ma20 },
       { key: 'ma60', period: 60, label: '60일선', color: MA_COLORS.ma60 },
+      { key: 'ma112', period: 112, label: '112일선', color: MA_COLORS.ma112 },
       { key: 'ma224', period: 224, label: '224일선', color: ma224Color() }
     ];
   }
@@ -3339,7 +3340,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
       psCandleStyleOff = global.NineChartCore.installCandleStyle(
         chart, candleSeries, container.closest('.ps-detail').querySelector('.ps-chart-options'));
 
-      // 패턴 종류와 관계없이 실시간 시세 차트와 같은 5·20·60·224일선을 항상 표시한다.
+      // 패턴 종류와 관계없이 실시간 시세 차트와 같은 5·20·60·112·224일선을 항상 표시한다.
       var ma224Series = null;
       standardMovingAverageStudies().forEach(function (study) {
         var series = addMaLine(chart, daily, study.period, study.color);
@@ -3420,7 +3421,7 @@ gapVolumeClose:'전일 고가 위 갭(+2% 이상)·전일까지 우상향·거�
     var pts = global.NineChartCore.movingAveragePoints(daily, 'close', period);
     if (pts.length < 2) return null;
     return global.NineChartCore.addMovingAverageLine(chart, global.LightweightCharts,
-      { color: color, width: period === 224 ? 3 : 1 }, pts);
+      { color: color, width: period === 224 ? 3 : period === 112 ? 1.5 : 1 }, pts);
   }
 
   // 종가 N일 단순이동평균에 배율을 곱한 엔벨로프선(공파산 탭의 파란점선 전용) - 점선으로
