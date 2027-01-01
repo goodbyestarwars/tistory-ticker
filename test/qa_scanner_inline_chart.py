@@ -106,9 +106,9 @@ async def main():
                     assert '패턴별 근거' in await evaluate('document.querySelector(".ps-detail-evidence").innerText')
                     assert not await evaluate('document.querySelector("[data-ps-chart-next]").disabled'),'stock navigation must stay available'
                     await evaluate('document.querySelector("[data-ps-ma=\\"5\\"]").click()')
-                    assert not await evaluate('qaMaSeries[qaMaSeries.length-4].options().visible')
+                    assert not await evaluate('qaMaSeries[qaMaSeries.length-5].options().visible')
                     await evaluate('document.querySelector("[data-ps-ma=\\"5\\"]").click()')
-                    assert await evaluate('qaMaSeries[qaMaSeries.length-4].options().visible')
+                    assert await evaluate('qaMaSeries[qaMaSeries.length-5].options().visible')
                     assert await evaluate('qaChart.panes().length')==2
                     await evaluate('document.querySelector("[data-ps-volume]").click()')
                     assert await evaluate('qaChart.panes().length')==1
