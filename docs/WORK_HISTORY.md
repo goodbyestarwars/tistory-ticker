@@ -1,7 +1,12 @@
+## 2027-01-01 차트검색 차트에 112일선 추가
+- 목적: 사용자 요청. 차트검색 상세 차트의 이동평균선에 112일선이 없던 것을 추가.
+- 변경: `js/pattern-scan.js`, `css/pattern-scan.css`. 종목분석과 같은 보라색·굵기, 켜고 끄는 스위치 포함. 검색 조건·후보 계산은 바꾸지 않음.
+- 검증: `test/test_scanner_ma_lines.js` 추가, 운영 화면에 새 코드를 끼워 선·스위치 확인. 배포: master → Pages.
+
 ## 2027-01-01 국내 투자자 수급: 02 시장 거래대금 분리, 번호 박스 [숨기기] 버튼
 - 목적: 사용자 요청. 국내시장지표처럼 투자자 수급의 번호 박스도 접을 수 있게. 01 투자자별 매매동향 · 02 시장 거래대금 · 03 종목별 순매수·순매도 상위.
 - 변경: `js/domestic-market-indicators.js`(증시자금 버튼 동작을 공통 함수로 빼서 함께 사용), `js/investor-flow.js`(거래대금을 02 자리에 그리고 기간을 따로 고름), `css/domestic-market-indicators.css`. 접은 상태는 박스별로 브라우저에 저장.
-- 검증: `test/test_dmi_section_collapse.js` 추가, 운영 화면에 새 코드를 끼워 PC·모바일 확인. 배포: master → Pages.
+- 검증: `test/test_dmi_section_collapse.js` 추가, 운영 화면에 새 코드를 끼워 선·스위치 확인. 배포: master → Pages.
 
 ## 2027-01-01 실시간 종목판 [너비 초기화] 버튼
 - 목적: 사용자 요청("버튼 만들어줘"). 넓힌 표 칸을 한 번에 기본 너비로.
